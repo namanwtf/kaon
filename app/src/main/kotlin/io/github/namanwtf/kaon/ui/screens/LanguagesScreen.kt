@@ -1,0 +1,140 @@
+package io.github.namanwtf.kaon.ui.screens
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
+import io.github.namanwtf.kaon.keyboard.LayoutRepository
+import io.github.namanwtf.kaon.ui.components.BodyNote
+import io.github.namanwtf.kaon.ui.components.MinTarget
+import io.github.namanwtf.kaon.ui.components.PrefsModel
+import io.github.namanwtf.kaon.ui.components.RowDivider
+import io.github.namanwtf.kaon.ui.components.SectionTitle
+import io.github.namanwtf.kaon.ui.components.SettingsGroup
+import io.github.namanwtf.kaon.ui.components.SettingsScaffold
+import io.github.namanwtf.kaon.ui.components.SwitchRow
+import io.github.namanwtf.kaon.ui.state.LayoutSelection
+
+/** The shipped language layouts as (id, display name), read from the layout assets. */
+@Composable
+fun rememberLanguageLayouts(): List<Pair<String, String>> {
+    val context = LocalContext.current
+    return remember { LayoutRepository(AssetLayoutSource(context.assets)).languages() }
+}
+
+@Composable
+fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
+    val languages = rememberLanguageLayouts()
+    val names = remember(languages) { languages.toMap() }
+    val known = remember(languages) { languages.map { it.first } }
+    val selection = LayoutSelection.of(known, model.read { enabledLayouts })
+    val current = model.read { currentLayout }
+
+    fun commit(next: LayoutSelection) {
+        model.prefs.enabledLayouts = next.enabled
+        model.prefs.currentLayout = next.startLayout(model.prefs.currentLayout)
+    }
+
+    SettingsScaffold(stringResource(R.string.ui_lang_title), onBack) {
+        BodyNote(stringResource(R.string.ui_lang_intro))
+
+        SectionTitle(stringResource(R.string.ui_lang_in_use))
+        SettingsGroup(Modifier.animateContentSize()) {
+            selection.enabled.forEachIndexed { index, id ->
+                if (index > 0) RowDivider()
+                val name = names[id] ?: id
+                EnabledLayoutRow(
+                    name = name,
+                    lastUsed = id == selection.startLayout(current),
+                    canMoveUp = selection.canMoveUp(id),
+                    canMoveDown = selection.canMoveDown(id),
+                    canRemove = selection.canDisable(id),
+                    onUp = { commit(selection.moveUp(id)) },
+                    onDown = { commit(selection.moveDown(id)) },
+                    onRemove = { commit(selection.toggle(id)) },
+                )
+            }
+        }
+        if (selection.enabled.size == 1) BodyNote(stringResource(R.string.ui_lang_last_cannot))
+
+        val more = selection.disabled
+        if (more.isNotEmpty()) {
+            SectionTitle(stringResource(R.string.ui_lang_more))
+            SettingsGroup(Modifier.animateContentSize()) {
+                more.forEachIndexed { index, id ->
+                    if (index > 0) RowDivider()
+                    val name = names[id] ?: id
+                    SwitchRow(
+                        title = name,
+                        checked = false,
+                        onCheckedChange = { commit(selection.toggle(id)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EnabledLayoutRow(
+    name: String,
+    lastUsed: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    canRemove: Boolean,
+    onUp: () -> Unit,
+    onDown: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(0.dp),
+    ) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            if (lastUsed) {
+                Text(
+                    stringResource(R.string.ui_lang_last_used),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        RowIconButton(Icons.Filled.KeyboardArrowUp, canMoveUp, onUp, stringResource(R.string.ui_lang_move_up, name))
+        RowIconButton(Icons.Filled.KeyboardArrowDown, canMoveDown, onDown, stringResource(R.string.ui_lang_move_down, name))
+        RowIconButton(Icons.Filled.Close, canRemove, onRemove, stringResource(R.string.ui_lang_remove, name))
+    }
+}
+
+@Composable
+private fun RowIconButton(icon: ImageVector, enabled: Boolean, onClick: () -> Unit, description: String) {
+    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(MinTarget)) {
+        Icon(icon, contentDescription = description)
+    }
+}

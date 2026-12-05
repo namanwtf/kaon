@@ -1,0 +1,86 @@
+package io.github.namanwtf.kaon.ui.components
+
+import android.view.ViewGroup
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
+import io.github.namanwtf.kaon.keyboard.FieldVariant
+import io.github.namanwtf.kaon.keyboard.KeyboardView
+import io.github.namanwtf.kaon.keyboard.LayerKind
+import io.github.namanwtf.kaon.keyboard.LayoutRepository
+import io.github.namanwtf.kaon.keyboard.OneHandedMode
+import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
+
+/**
+ * The real Kaon keyboard view, embedded, drawn with the user's current settings: theme, key height, one-handed mode,
+ * number row, key preview, haptics and sound. It is not connected to a text field: tapping keys shows the press
+ * animation, preview bubble and feedback so the settings can be felt.
+ */
+@Composable
+fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repo = remember { LayoutRepository(AssetLayoutSource(context.assets)) }
+    val description = stringResource(R.string.ui_preview_description)
+    // The frame behind the keyboard takes the keyboard's own background so the corners do not flash a different colour.
+    val theme = model.read { SystemPalette.resolve(context, this) }
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .background(Color(theme.background), RoundedCornerShape(24.dp))
+            .semantics { contentDescription = description }
+            // room above the top row for the key preview bubbles, which rise out of the view
+            // (the insets also keep the view's square corners inside the card's rounded ones; same colour, so no seam)
+            .padding(start = 8.dp, end = 8.dp, top = 28.dp, bottom = 12.dp),
+    ) {
+        AndroidView(
+            modifier = Modifier.fillMaxWidth(),
+            factory = { ctx ->
+                KeyboardView(ctx).also { kv ->
+                    kv.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                }
+            },
+            update = { kv ->
+                // the previews of the top row draw outside the view: do not clip them to it
+                (kv.parent as? ViewGroup)?.apply {
+                    clipChildren = false
+                    clipToPadding = false
+                }
+                model.read {
+                    kv.keyPreviewEnabled = keyPreview
+                    kv.longPressDelayMs = longPressDelayMs.toLong()
+                    kv.heightPercent = keyHeightPercent
+                    kv.oneHanded = when {
+                        !oneHanded -> OneHandedMode.OFF
+                        oneHandedRight -> OneHandedMode.RIGHT
+                        else -> OneHandedMode.LEFT
+                    }
+                    kv.feedback.haptics = haptics
+                    kv.feedback.strength = vibrationStrength
+                    kv.feedback.sound = sound
+                    kv.feedback.volume = soundVolume
+                    val layout = repo.resolve(currentLayout, LayerKind.LETTERS, FieldVariant.TEXT, numberRow)
+                    // The label goes first: setting it invalidates the space key using the geometry of the layout that
+                    // is current, which only exists once the view has been measured with that layout.
+                    if (kv.spaceLabel != layout.name) kv.spaceLabel = layout.name
+                    kv.setLayout(layout)
+                    kv.setTheme(SystemPalette.resolve(context, this), animate = true)
+                }
+            },
+        )
+    }
+}

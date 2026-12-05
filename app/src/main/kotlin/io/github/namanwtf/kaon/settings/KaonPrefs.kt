@@ -243,9 +243,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getString(Keys.CURRENT_LAYOUT, Defaults.CURRENT_LAYOUT) ?: Defaults.CURRENT_LAYOUT
         set(v) = put(Keys.CURRENT_LAYOUT, v)
 
-    /** Restores every setting to its default. */
+    /**
+     * Restores every setting to its default. Every stored key is removed one by one instead of calling
+     * [SharedPreferences.Editor.clear]: `clear()` only notifies change listeners from Android 11, while removed keys are
+     * reported to the listeners of every [KaonPrefs] instance (the keyboard service and the settings each have their own)
+     * on every Android version.
+     */
     fun resetAll() {
-        prefs.edit().clear().apply()
+        val editor = prefs.edit()
+        for (key in prefs.all.keys.toList()) editor.remove(key)
+        editor.apply()
     }
 
     private fun put(key: String, v: Boolean) = prefs.edit().putBoolean(key, v).apply()

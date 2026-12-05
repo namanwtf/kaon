@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the settings app (SettingsActivity and the screens under ui/). -->
+<resources>
+    <!-- common -->
+    <string name="ui_back">Back</string>
+    <string name="ui_cancel">Cancel</string>
+    <string name="ui_open_link">Open page</string>
+    <string name="ui_error_no_app">No app found to open this link.</string>
+
+    <!-- home -->
+    <string name="ui_home_tagline">A private keyboard that goes easy on your battery.</string>
+    <string name="ui_home_status_enable">Kaon is not turned on yet. Turn it on in your phone\'s keyboard settings.</string>
+    <string name="ui_home_status_switch">Kaon is on, but it is not the keyboard you are typing with. Switch to it to start.</string>
+    <string name="ui_home_status_ready">Kaon is your keyboard. Happy typing.</string>
+    <string name="ui_home_continue_setup">Continue setup</string>
+    <string name="ui_nav_typing">Typing</string>
+    <string name="ui_nav_typing_summary">Capitals, corrections, suggestions</string>
+    <string name="ui_nav_gestures">Gestures and swipe typing</string>
+    <string name="ui_nav_gestures_summary">Flicks, swipes and the space-bar trackpad</string>
+    <string name="ui_nav_appearance">Appearance</string>
+    <string name="ui_nav_appearance_summary">Theme, key size, vibration and sound</string>
+    <string name="ui_nav_languages">Languages and layouts</string>
+    <string name="ui_nav_languages_summary">%1$d in use</string>
+    <string name="ui_nav_voice">Voice typing</string>
+    <string name="ui_nav_voice_unavailable">Optional add-on, not available yet</string>
+    <string name="ui_nav_voice_not_installed">Add-on not installed</string>
+    <string name="ui_nav_voice_needs_setup">Add-on needs setup</string>
+    <string name="ui_nav_voice_ready">Add-on ready</string>
+    <string name="ui_nav_privacy">Privacy</string>
+    <string name="ui_nav_privacy_summary">Nothing leaves your phone</string>
+    <string name="ui_nav_about">About</string>
+    <string name="ui_nav_about_summary">Version %1$s, GPL-3.0</string>
+
+    <!-- typing -->
+    <string name="ui_typing_title">Typing</string>
+    <string name="ui_typing_section_help">Writing help</string>
+    <string name="ui_typing_section_keys">Keys</string>
+    <string name="ui_auto_cap">Auto-capitalise</string>
+    <string name="ui_auto_cap_summary">Start sentences with a capital letter.</string>
+    <string name="ui_auto_correct">Auto-correct</string>
+    <string name="ui_auto_correct_summary">Fix misspelt words when you type a space or punctuation.</string>
+    <string name="ui_suggestions">Suggestions</string>
+    <string name="ui_suggestions_summary">Show word suggestions above the keys.</string>
+    <string name="ui_double_space">Double space for a full stop</string>
+    <string name="ui_double_space_summary">Tap the space bar twice to end a sentence.</string>
+    <string name="ui_smart_punct">Smart punctuation</string>
+    <string name="ui_smart_punct_summary">Tidy the spaces around punctuation after you pick a suggestion.</string>
+    <string name="ui_number_row">Number row</string>
+    <string name="ui_number_row_summary">Show the digits above the letters.</string>
+    <string name="ui_key_preview">Key preview</string>
+    <string name="ui_key_preview_summary">Show a bubble above the key you press.</string>
+    <string name="ui_long_press">Long-press delay</string>
+    <string name="ui_long_press_summary">How long to hold a key before its extra characters appear.</string>
+    <string name="ui_value_ms">%1$d ms</string>
+    <string name="ui_value_percent">%1$d%%</string>
+
+    <!-- gestures -->
+    <string name="ui_gestures_title">Gestures and swipe</string>
+    <string name="ui_gestures_section_swipe">Swipe typing</string>
+    <string name="ui_gestures_section_gestures">Gestures</string>
+    <string name="ui_swipe_typing">Swipe typing</string>
+    <string name="ui_swipe_typing_summary">Glide your finger across the letters to type a whole word.</string>
+    <string name="ui_swipe_typing_anim">Animation: a finger glides across the letters h, e, l, o and the word hello appears.</string>
+    <string name="ui_g_flick">Flick up for a prediction</string>
+    <string name="ui_g_flick_summary">Flick up from a key to insert the word Kaon predicts.</string>
+    <string name="ui_g_flick_anim">Animation: a finger flicks up from a key and a predicted word is inserted.</string>
+    <string name="ui_g_delete">Swipe left to delete words</string>
+    <string name="ui_g_delete_summary">Slide left on the delete key to remove whole words at a time.</string>
+    <string name="ui_g_delete_anim">Animation: a finger slides left from the delete key and a word disappears letter by letter.</string>
+    <string name="ui_g_symbols">Swipe down for symbols</string>
+    <string name="ui_g_symbols_summary">Swipe down on a key to switch to the numbers and symbols page.</string>
+    <string name="ui_g_symbols_anim">Animation: a finger swipes down on the keyboard and the letter keys change to numbers and symbols.</string>
+    <string name="ui_g_trackpad">Space-bar trackpad</string>
+    <string name="ui_g_trackpad_summary">Slide along the space bar to move the text cursor.</string>
+    <string name="ui_g_trackpad_anim">Animation: a finger slides along the space bar and the text cursor moves with it.</string>
+
+    <!-- appearance -->
+    <string name="ui_appearance_title">Appearance</string>
+    <string name="ui_ap_section_preview">Preview</string>
+    <string name="ui_ap_preview_hint">This is the real keyboard. Tap its keys to feel your vibration and sound settings.</string>
+    <string name="ui_preview_description">Keyboard preview</string>
+    <string name="ui_ap_section_theme">Theme</string>
+    <string name="ui_theme_system">System</string>
+    <string name="ui_theme_light">Light</string>
+    <string name="ui_theme_dark">Dark</string>
+    <string name="ui_ap_dynamic">Material You colours</string>
+    <string name="ui_ap_dynamic_summary">Use your wallpaper\'s colours instead of Kaon\'s blue and violet.</string>
+    <string name="ui_ap_amoled">Pure black</string>
+    <string name="ui_ap_amoled_summary">A true black background in dark mode. Saves power on OLED screens.</string>
+    <string name="ui_ap_section_size">Size and position</string>
+    <string name="ui_ap_key_height">Key height</string>
+    <string name="ui_ap_one_handed">One-handed mode</string>
+    <string name="ui_ap_one_handed_summary">Squeeze the keys towards one side of the screen.</string>
+    <string name="ui_ap_side">Side</string>
+    <string name="ui_side_left">Left</string>
+    <string name="ui_side_right">Right</string>
+    <string name="ui_ap_section_feedback">Feedback</string>
+    <string name="ui_ap_haptics">Vibrate on key press</string>
+    <string name="ui_ap_strength">Vibration strength</string>
+    <string name="ui_ap_strength_system">System default</string>
+    <string name="ui_ap_sound">Key sound</string>
+    <string name="ui_ap_sound_summary">Play a soft click when you press a key.</string>
+    <string name="ui_ap_volume">Click volume</string>
+
+    <!-- languages -->
+    <string name="ui_lang_title">Languages and layouts</string>
+    <string name="ui_lang_intro">The globe key on the keyboard visits the layouts you turn on, in this order.</string>
+    <string name="ui_lang_in_use">In use</string>
+    <string name="ui_lang_more">More layouts</string>
+    <string name="ui_lang_last_used">Last used</string>
+    <string name="ui_lang_last_cannot">At least one layout stays on.</string>
+    <string name="ui_lang_move_up">Move %1$s up</string>
+    <string name="ui_lang_move_down">Move %1$s down</string>
+    <string name="ui_lang_remove">Turn off %1$s</string>
+
+    <!-- voice -->
+    <string name="ui_voice_title">Voice typing</string>
+    <string name="ui_voice_intro">Kaon Voice is a separate, optional add-on that turns your speech into text on your phone.</string>
+    <string name="ui_voice_intro_unavailable">Voice typing is planned as a separate, optional add-on.</string>
+    <string name="ui_voice_unavailable">Voice typing is not available in this build yet. The keyboard does not need it.</string>
+    <string name="ui_voice_not_installed">The Kaon Voice add-on is not installed. It is optional, and the keyboard works fully without it.</string>
+    <string name="ui_voice_needs_setup">The add-on is installed. Open it once to allow the microphone and get the speech model ready.</string>
+    <string name="ui_voice_ready">The add-on is ready. Use the microphone key on the keyboard to dictate.</string>
+    <string name="ui_voice_install">Install add-on</string>
+    <string name="ui_voice_open_setup">Open add-on setup</string>
+    <string name="ui_voice_privacy_title">Why it is a separate app</string>
+    <string name="ui_voice_privacy_body">The keyboard has no microphone access and no internet access. The add-on holds the only microphone permission, has no internet access either, and listens only while you are dictating. Your speech is turned into text on your phone and never leaves it.</string>
+
+    <!-- privacy -->
+    <string name="ui_privacy_title">Privacy</string>
+    <string name="ui_priv_headline">Kaon cannot send anything anywhere.</string>
+    <string name="ui_priv_point_network">The keyboard app has no internet permission, so nothing you type can leave your phone.</string>
+    <string name="ui_priv_point_learning">Words Kaon learns stay on this phone, in the app\'s private storage.</string>
+    <string name="ui_priv_point_incognito">In password fields and in fields that ask for private typing, Kaon learns nothing.</string>
+    <string name="ui_priv_point_none">No analytics, no crash reports, no accounts.</string>
+    <string name="ui_priv_incognito">Never learn</string>
+    <string name="ui_priv_incognito_summary">Incognito everywhere: Kaon stops learning from anything you type.</string>
+    <string name="ui_priv_section_learned">Learned words</string>
+    <string name="ui_priv_learned_intro">Kaon remembers the words you use so it can suggest them. You can clear them, or move them to another phone.</string>
+    <string name="ui_priv_learned_intro_unavailable">Kaon remembers the words you use so it can suggest them. Clearing, exporting and importing them is not available in this build yet.</string>
+    <string name="ui_priv_learned_count">Learned words: %1$d</string>
+    <string name="ui_priv_clear">Clear learned words</string>
+    <string name="ui_priv_clear_summary">Forget everything Kaon has learned.</string>
+    <string name="ui_priv_clear_confirm_title">Clear learned words?</string>
+    <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing. It cannot be undone.</string>
+    <string name="ui_priv_clear_confirm_yes">Clear</string>
+    <string name="ui_priv_export">Export learned words</string>
+    <string name="ui_priv_export_summary">Save them to a file you choose.</string>
+    <string name="ui_priv_import">Import learned words</string>
+    <string name="ui_priv_import_summary">Add words from a file you exported before.</string>
+    <string name="ui_priv_not_available">Not available in this version yet.</string>
+    <string name="ui_priv_done_clear">Learned words cleared.</string>
+    <string name="ui_priv_done_export">Exported.</string>
+    <string name="ui_priv_done_import">Imported.</string>
+    <string name="ui_priv_failed_generic">That did not work.</string>
+
+    <!-- about -->
+    <string name="ui_about_title">About</string>
+    <string name="ui_about_version">Version %1$s</string>
+    <string name="ui_about_licence">Kaon is free software under the GNU General Public License, version 3.</string>
+    <string name="ui_about_source">Source code</string>
+    <string name="ui_about_source_summary">github.com/namanwtf/kaon</string>
+    <string name="ui_about_licence_text">Read the licence</string>
+    <string name="ui_about_oss">Open-source licences</string>
+    <string name="ui_about_oss_summary">The projects Kaon is built on</string>
+    <string name="ui_about_credits">Credits</string>
+    <string name="ui_about_reset">Reset all settings</string>
+    <string name="ui_about_reset_summary">Put every setting back to its default.</string>
+    <string name="ui_about_reset_confirm_title">Reset all settings?</string>
+    <string name="ui_about_reset_confirm_body">Every setting goes back to its default. Words Kaon has learned are not touched.</string>
+    <string name="ui_about_reset_confirm_yes">Reset</string>
+    <string name="ui_licences_title">Open-source licences</string>
+    <string name="ui_licences_intro">Kaon is built on the work of these projects. Thank you.</string>
+    <string name="ui_licence_line">%1$s licence</string>
+
+    <!-- onboarding -->
+    <string name="ui_ob_progress">Step %1$d of %2$d</string>
+    <string name="ui_ob_step_enable">Turn on</string>
+    <string name="ui_ob_step_switch">Switch</string>
+    <string name="ui_ob_step_try">Try it</string>
+    <string name="ui_ob_step_customise">Make it yours</string>
+    <string name="ui_ob_enable_title">Turn Kaon on</string>
+    <string name="ui_ob_enable_body">Open your phone\'s keyboard settings and switch Kaon on. Android shows a standard warning for every keyboard. Kaon has no internet access, so nothing you type can leave your phone.</string>
+    <string name="ui_ob_enable_button">Open keyboard settings</string>
+    <string name="ui_ob_enable_done">Kaon is turned on.</string>
+    <string name="ui_ob_switch_title">Switch to Kaon</string>
+    <string name="ui_ob_switch_body">Choose Kaon as the keyboard you type with. You can change it back any time from the keyboard picker.</string>
+    <string name="ui_ob_switch_button">Choose keyboard</string>
+    <string name="ui_ob_switch_done">Kaon is your current keyboard.</string>
+    <string name="ui_ob_try_title">Try it out</string>
+    <string name="ui_ob_try_body">Tap the box and type something. Try gliding across the letters to swipe-type a word.</string>
+    <string name="ui_ob_try_label">Type here</string>
+    <string name="ui_ob_try_not_ready">Switch to Kaon first to try it here.</string>
+    <string name="ui_ob_custom_title">Make it yours</string>
+    <string name="ui_ob_custom_body">You can change all of this later in the settings.</string>
+    <string name="ui_ob_gestures">Gestures</string>
+    <string name="ui_ob_gestures_summary">Flicks, swipes and the space-bar trackpad.</string>
+    <string name="ui_ob_next">Next</string>
+    <string name="ui_ob_back">Back</string>
+    <string name="ui_ob_skip">Skip setup</string>
+    <string name="ui_ob_finish">Finish</string>
+</resources>

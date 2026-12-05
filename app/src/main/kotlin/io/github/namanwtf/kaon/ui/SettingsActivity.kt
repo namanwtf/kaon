@@ -1,14 +1,103 @@
 package io.github.namanwtf.kaon.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.namanwtf.kaon.BuildConfig
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.state.ImeStatus
+import io.github.namanwtf.kaon.ui.state.KaonUiHooks
+import io.github.namanwtf.kaon.ui.state.UiPrefs
+import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 
-class SettingsActivity : ComponentActivity() {
+/**
+ * The launcher screen and the keyboard's settings entry. Opens straight into Compose: preferences are plain
+ * SharedPreferences (already in memory after the first read), the keyboard layouts are only read when a screen that
+ * needs them opens, and the system state (is Kaon on, is it selected) is two cheap settings reads.
+ */
+class SettingsActivity : ComponentActivity(), PlatformActions {
+
+    private val prefs by lazy { KaonPrefs.from(this) }
+    private val uiPrefs by lazy { UiPrefs.from(this) }
+    private val voice by lazy { KaonUiHooks.voiceAddon(this) }
+    private val learned by lazy { KaonUiHooks.learnedData(this) }
+
+    private var imeStatus by mutableStateOf(ImeStatus.NONE)
+    private var voiceState by mutableStateOf(VoiceAddonState.NOT_INSTALLED)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { Text("Kaon") } }
+        enableEdgeToEdge()
+        refreshState()
+        setContent {
+            SettingsApp(
+                prefs = prefs,
+                uiPrefs = uiPrefs,
+                imeStatus = imeStatus,
+                voiceState = voiceState,
+                voice = voice,
+                learned = learned,
+                versionName = BuildConfig.VERSION_NAME,
+                platform = this,
+            )
+        }
+    }
+
+    // The state can only change while the user is in the system settings or the picker, i.e. while this screen is
+    // paused or without window focus: read it when it comes back. No polling, no broadcast receivers.
+    override fun onResume() {
+        super.onResume()
+        refreshState()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) refreshState()
+    }
+
+    private fun refreshState() {
+        val resolver = contentResolver
+        val enabled = ImeStatus.parseEnabledList(Settings.Secure.getString(resolver, Settings.Secure.ENABLED_INPUT_METHODS))
+        val default = Settings.Secure.getString(resolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        val status = ImeStatus.evaluate(enabled, default, packageName)
+        if (status != imeStatus) imeStatus = status
+        val v = voice.state()
+        if (v != voiceState) voiceState = v
+    }
+
+    override fun openImeSettings() {
+        launch(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+    }
+
+    override fun showImePicker() {
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showInputMethodPicker()
+    }
+
+    override fun openUrl(url: String) {
+        launch(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
+    override fun startIntent(intent: Intent) {
+        launch(intent)
+    }
+
+    private fun launch(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.ui_error_no_app, Toast.LENGTH_SHORT).show()
+        }
     }
 }

@@ -1,0 +1,55 @@
+package io.github.namanwtf.kaon.ui.state
+
+/** One entry of the credits and open-source licences screens. Texts live in code: they are names, licences and links. */
+data class Credit(
+    val name: String,
+    val licence: String,
+    val url: String,
+    /** What Kaon uses it for, as a short English sentence. */
+    val usedFor: String,
+)
+
+object Credits {
+    const val APP_LICENCE = "GPL-3.0"
+    const val APP_LICENCE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
+    const val SOURCE_URL = "https://github.com/namanwtf/kaon"
+
+    val all: List<Credit> = listOf(
+        Credit(
+            name = "CleverKeys",
+            licence = "GPL-3.0",
+            url = "https://github.com/tribixbite/CleverKeys",
+            usedFor = "The neural swipe-typing approach and its trained encoder.",
+        ),
+        Credit(
+            name = "ONNX Runtime",
+            licence = "MIT",
+            url = "https://github.com/microsoft/onnxruntime",
+            usedFor = "Runs the swipe-typing model on your phone.",
+        ),
+        Credit(
+            name = "whisper.cpp",
+            licence = "MIT",
+            url = "https://github.com/ggml-org/whisper.cpp",
+            usedFor = "Used by the optional Kaon Voice add-on: offline speech recognition.",
+        ),
+        Credit(
+            name = "Silero VAD",
+            licence = "MIT",
+            url = "https://github.com/snakers4/silero-vad",
+            usedFor = "Used by the optional Kaon Voice add-on: detects when you start and stop speaking.",
+        ),
+        Credit(
+            name = "wordfreq",
+            licence = "CC BY-SA 4.0",
+            url = "https://github.com/rspeer/wordfreq",
+            usedFor = "Word-frequency data behind the dictionaries and the swipe test lexicon.",
+        ),
+        Credit(
+            name = "Jetpack Compose and AndroidX",
+            licence = "Apache-2.0",
+            url = "https://developer.android.com/jetpack",
+            usedFor = "The settings screens.",
+        ),
+    )
+}

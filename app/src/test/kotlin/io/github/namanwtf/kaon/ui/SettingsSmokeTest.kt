@@ -1,0 +1,208 @@
+package io.github.namanwtf.kaon.ui
+
+import android.content.Context
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.test.core.app.ApplicationProvider
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
+import io.github.namanwtf.kaon.ui.screens.AboutScreen
+import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
+import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
+import io.github.namanwtf.kaon.ui.screens.GesturesScreen
+import io.github.namanwtf.kaon.ui.screens.HomeScreen
+import io.github.namanwtf.kaon.ui.screens.OnboardingScreen
+import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
+import io.github.namanwtf.kaon.ui.screens.TypingScreen
+import io.github.namanwtf.kaon.ui.screens.VoiceScreen
+import io.github.namanwtf.kaon.ui.state.DataActionResult
+import io.github.namanwtf.kaon.ui.state.ImeStatus
+import io.github.namanwtf.kaon.ui.state.LearnedDataActions
+import io.github.namanwtf.kaon.ui.state.NoLearnedData
+import io.github.namanwtf.kaon.ui.state.OnboardingState
+import io.github.namanwtf.kaon.ui.state.UiThemeSpec
+import io.github.namanwtf.kaon.ui.state.VoiceAddonState
+import io.github.namanwtf.kaon.ui.theme.KaonTheme
+import java.io.File
+import java.io.FileOutputStream
+import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Renders the real screens under Robolectric and pokes them. Not a replacement for looking at them on a device.
+ * Set the environment variable `KAON_SCREENSHOTS` to a directory to also write PNGs of what was drawn.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
+class SettingsSmokeTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private lateinit var prefs: KaonPrefs
+    private val dark = UiThemeSpec(dark = true, dynamic = false, amoled = false)
+    private val light = UiThemeSpec(dark = false, dynamic = false, amoled = false)
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        prefs = KaonPrefs.from(context)
+    }
+
+    private fun shot(name: String) {
+        val dir = System.getenv("KAON_SCREENSHOTS") ?: return
+        File(dir).mkdirs()
+        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        FileOutputStream(File(dir, "$name.png")).use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun homeListsEverySection() {
+        rule.setContent {
+            KaonTheme(dark) {
+                HomeScreen(rememberPrefsModel(prefs), ImeStatus.NONE, VoiceAddonState.NOT_INSTALLED, false, "1.0", onNavigate = {})
+            }
+        }
+        for (t in listOf("Typing", "Gestures and swipe typing", "Appearance", "Languages and layouts", "Voice typing", "Privacy", "About")) {
+            rule.onNodeWithText(t).assertExists()
+        }
+        rule.onNodeWithText("Continue setup").assertExists()
+        shot("home_dark")
+    }
+
+    @Test
+    fun typingSwitchesWriteThroughToThePrefs() {
+        rule.setContent { KaonTheme(light) { TypingScreen(rememberPrefsModel(prefs)) {} } }
+        val node = rule.onNodeWithText("Auto-correct")
+        node.assertExists()
+        assertTrue(prefs.autoCorrect)
+        node.performClick()
+        rule.waitForIdle()
+        assertTrue(!prefs.autoCorrect, "the row click turns auto-correct off")
+        shot("typing_light")
+    }
+
+    @Test
+    fun gesturesScreenShowsAllGesturesAndTheirSwitches() {
+        rule.setContent { KaonTheme(dark) { GesturesScreen(rememberPrefsModel(prefs)) {} } }
+        assertTrue(rule.onAllNodesWithText("Swipe typing").fetchSemanticsNodes().size >= 2, "heading and card title")
+        rule.onNodeWithText("Flick up for a prediction").assertExists()
+        shot("gestures_dark")
+    }
+
+    @Test
+    fun voiceScreenOffersTheInstallButtonOnlyWhenMissing() {
+        var installs = 0
+        rule.setContent {
+            KaonTheme(dark) { VoiceScreen(VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = { installs++ }, onOpenSetup = {}, onBack = {}) }
+        }
+        rule.onNodeWithText("Install add-on").performClick()
+        assertEquals(1, installs)
+        shot("voice_dark")
+    }
+
+    @Test
+    fun privacyActionsSayWhenTheyAreNotAvailableYet() {
+        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), NoLearnedData) {} } }
+        rule.onNodeWithText("Clear learned words").performClick()
+        rule.onNodeWithText("Not available in this version yet.").assertExists()
+        shot("privacy_dark")
+    }
+
+    @Test
+    fun incognitoSwitchIsBoundToThePref() {
+        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), NoLearnedData) {} } }
+        rule.onNodeWithText("Never learn").performClick()
+        rule.waitForIdle()
+        assertTrue(prefs.incognitoForce)
+    }
+
+    @Test
+    fun onboardingFirstStepWaitsForTheUser() {
+        rule.setContent {
+            KaonTheme(dark) {
+                OnboardingScreen(OnboardingState(), rememberPrefsModel(prefs), {}, {}, {}, {}, {}, {})
+            }
+        }
+        rule.onNodeWithText("Turn Kaon on").assertExists()
+        rule.onNodeWithText("Open keyboard settings").assertExists()
+        shot("onboarding_dark")
+    }
+
+    @Test
+    fun aboutShowsTheVersionAndLicence() {
+        rule.setContent { KaonTheme(light) { AboutScreen("0.1.0-test", {}, {}, {}, {}) } }
+        rule.onNodeWithText("Version 0.1.0-test").assertExists()
+        shot("about_light")
+    }
+
+    @Test
+    fun appearanceEmbedsTheRealKeyboardAndBindsItsControls() {
+        rule.setContent { KaonTheme(dark) { AppearanceScreen(rememberPrefsModel(prefs)) {} } }
+        rule.onNodeWithText("Key height").assertExists()
+        rule.onNodeWithText("Light").performClick()
+        rule.waitForIdle()
+        assertEquals(ThemeMode.LIGHT, prefs.themeMode)
+        rule.onNodeWithText("One-handed mode").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(prefs.oneHanded)
+        shot("appearance")
+    }
+
+    @Test
+    fun languagesListsShippedLayoutsAndKeepsOneOn() {
+        rule.setContent { KaonTheme(dark) { LanguagesScreen(rememberPrefsModel(prefs)) {} } }
+        rule.onNodeWithText("Deutsch", substring = true).assertExists()
+        rule.onNodeWithText("Deutsch", substring = true).performClick()
+        rule.waitForIdle()
+        assertEquals(2, prefs.enabledLayouts.size, prefs.enabledLayouts.toString())
+        shot("languages")
+    }
+
+    @Test
+    fun voiceScreenMakesNoClaimsWhenTheAddonIsNotAvailable() {
+        rule.setContent {
+            KaonTheme(dark) { VoiceScreen(VoiceAddonState.NOT_INSTALLED, canInstall = false, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
+        }
+        rule.onNodeWithText("Voice typing is not available in this build yet.", substring = true).assertExists()
+        assertTrue(rule.onAllNodesWithText("Install add-on").fetchSemanticsNodes().isEmpty(), "no dead install button")
+        assertTrue(rule.onAllNodesWithText("microphone", substring = true).fetchSemanticsNodes().isEmpty(), "no microphone claims")
+        shot("voice_unavailable")
+    }
+
+    @Test
+    fun voiceScreenMentionsTheMicrophoneKeyOnlyWhenReady() {
+        rule.setContent {
+            KaonTheme(dark) { VoiceScreen(VoiceAddonState.READY, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
+        }
+        rule.onNodeWithText("microphone key", substring = true).assertExists()
+    }
+
+    @Test
+    fun aThrowingClearShowsTheGenericFailureNotTheExceptionText() {
+        val throwing = object : LearnedDataActions {
+            override val isAvailable = true
+            override fun clear(): DataActionResult = throw IllegalStateException("secret-internal-detail")
+        }
+        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), throwing) {} } }
+        rule.onNodeWithText("Clear learned words").performScrollTo().performClick()
+        rule.onNodeWithText("Clear", substring = false).performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("That did not work.").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(rule.onAllNodesWithText("secret-internal-detail", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+}

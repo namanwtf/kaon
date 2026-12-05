@@ -1,0 +1,197 @@
+package io.github.namanwtf.kaon.ui.screens
+
+import android.os.Build
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.components.BodyNote
+import io.github.namanwtf.kaon.ui.components.GestureIllustration
+import io.github.namanwtf.kaon.ui.components.KeyboardPreview
+import io.github.namanwtf.kaon.ui.components.PrefSwitchRow
+import io.github.namanwtf.kaon.ui.components.PrefsModel
+import io.github.namanwtf.kaon.ui.components.Reveal
+import io.github.namanwtf.kaon.ui.components.RowDivider
+import io.github.namanwtf.kaon.ui.components.SectionTitle
+import io.github.namanwtf.kaon.ui.components.SegmentedChoice
+import io.github.namanwtf.kaon.ui.components.SettingsGroup
+import io.github.namanwtf.kaon.ui.components.SettingsScaffold
+import io.github.namanwtf.kaon.ui.components.SliderRow
+import io.github.namanwtf.kaon.ui.state.GestureKind
+import io.github.namanwtf.kaon.ui.state.UiThemeSpec
+
+@Composable
+fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
+    SettingsScaffold(stringResource(R.string.ui_typing_title), onBack) {
+        SectionTitle(stringResource(R.string.ui_typing_section_help))
+        SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_auto_cap, KaonPrefs::autoCapitalise, summary = R.string.ui_auto_cap_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_auto_correct, KaonPrefs::autoCorrect, summary = R.string.ui_auto_correct_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_suggestions, KaonPrefs::suggestions, summary = R.string.ui_suggestions_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_double_space, KaonPrefs::doubleSpacePeriod, summary = R.string.ui_double_space_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_smart_punct, KaonPrefs::smartPunctuation, summary = R.string.ui_smart_punct_summary)
+        }
+        SectionTitle(stringResource(R.string.ui_typing_section_keys))
+        SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_number_row, KaonPrefs::numberRow, summary = R.string.ui_number_row_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_key_preview, KaonPrefs::keyPreview, summary = R.string.ui_key_preview_summary)
+            RowDivider()
+            val delay = model.read { longPressDelayMs }
+            SliderRow(
+                title = stringResource(R.string.ui_long_press),
+                summary = stringResource(R.string.ui_long_press_summary),
+                valueText = stringResource(R.string.ui_value_ms, delay),
+                value = delay,
+                range = 150..1000,
+                step = 50,
+                onValueChange = { model.prefs.longPressDelayMs = it },
+            )
+        }
+    }
+}
+
+@Composable
+fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
+    SettingsScaffold(stringResource(R.string.ui_gestures_title), onBack) {
+        SectionTitle(stringResource(R.string.ui_gestures_section_swipe))
+        GestureCard(
+            model = model,
+            kind = GestureKind.SWIPE_TYPING,
+            title = R.string.ui_swipe_typing,
+            summary = R.string.ui_swipe_typing_summary,
+            animation = R.string.ui_swipe_typing_anim,
+            prop = KaonPrefs::swipeTyping,
+        )
+        SectionTitle(stringResource(R.string.ui_gestures_section_gestures))
+        GestureCard(model, GestureKind.FLICK_UP, R.string.ui_g_flick, R.string.ui_g_flick_summary, R.string.ui_g_flick_anim, KaonPrefs::gestureFlickUp)
+        GestureCard(model, GestureKind.SWIPE_LEFT_DELETE, R.string.ui_g_delete, R.string.ui_g_delete_summary, R.string.ui_g_delete_anim, KaonPrefs::gestureSwipeLeftDelete)
+        GestureCard(model, GestureKind.SWIPE_DOWN_SYMBOLS, R.string.ui_g_symbols, R.string.ui_g_symbols_summary, R.string.ui_g_symbols_anim, KaonPrefs::gestureSwipeDownSymbols)
+        GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad)
+    }
+}
+
+/** An illustration on top and the switch with its one-line explanation below. */
+@Composable
+private fun GestureCard(
+    model: PrefsModel,
+    kind: GestureKind,
+    @StringRes title: Int,
+    @StringRes summary: Int,
+    @StringRes animation: Int,
+    prop: kotlin.reflect.KMutableProperty1<KaonPrefs, Boolean>,
+) {
+    SettingsGroup {
+        GestureIllustration(kind, stringResource(animation), Modifier.padding(12.dp))
+        PrefSwitchRow(model, title, prop, summary = summary)
+    }
+}
+
+@Composable
+fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
+    SettingsScaffold(stringResource(R.string.ui_appearance_title), onBack) {
+        SectionTitle(stringResource(R.string.ui_ap_section_preview))
+        KeyboardPreview(model)
+        BodyNote(stringResource(R.string.ui_ap_preview_hint))
+
+        SectionTitle(stringResource(R.string.ui_ap_section_theme))
+        SettingsGroup {
+            val mode = model.read { themeMode }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                SegmentedChoice(
+                    options = listOf(
+                        ThemeMode.SYSTEM to stringResource(R.string.ui_theme_system),
+                        ThemeMode.LIGHT to stringResource(R.string.ui_theme_light),
+                        ThemeMode.DARK to stringResource(R.string.ui_theme_dark),
+                    ),
+                    selected = mode,
+                    onSelect = { model.prefs.themeMode = it },
+                )
+            }
+            if (Build.VERSION.SDK_INT >= UiThemeSpec.DYNAMIC_MIN_SDK) {
+                RowDivider()
+                PrefSwitchRow(model, R.string.ui_ap_dynamic, KaonPrefs::dynamicColor, summary = R.string.ui_ap_dynamic_summary)
+            }
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_ap_amoled, KaonPrefs::amoledBlack, summary = R.string.ui_ap_amoled_summary)
+        }
+
+        SectionTitle(stringResource(R.string.ui_ap_section_size))
+        SettingsGroup {
+            val height = model.read { keyHeightPercent }
+            SliderRow(
+                title = stringResource(R.string.ui_ap_key_height),
+                valueText = stringResource(R.string.ui_value_percent, height),
+                value = height,
+                range = KaonPrefs.MIN_KEY_HEIGHT..KaonPrefs.MAX_KEY_HEIGHT,
+                step = 5,
+                onValueChange = { model.prefs.keyHeightPercent = it },
+            )
+            RowDivider()
+            val oneHanded = model.read { oneHanded }
+            PrefSwitchRow(model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded, summary = R.string.ui_ap_one_handed_summary)
+            Reveal(oneHanded) {
+                val right = model.read { oneHandedRight }
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.ui_ap_side),
+                        Modifier.padding(start = 4.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    SegmentedChoice(
+                        options = listOf(false to stringResource(R.string.ui_side_left), true to stringResource(R.string.ui_side_right)),
+                        selected = right,
+                        onSelect = { model.prefs.oneHandedRight = it },
+                    )
+                }
+            }
+        }
+
+        SectionTitle(stringResource(R.string.ui_ap_section_feedback))
+        SettingsGroup {
+            val haptics = model.read { haptics }
+            PrefSwitchRow(model, R.string.ui_ap_haptics, KaonPrefs::haptics)
+            Reveal(haptics) {
+                RowDivider()
+                val strength = model.read { vibrationStrength }
+                SliderRow(
+                    title = stringResource(R.string.ui_ap_strength),
+                    valueText = if (strength == 0) stringResource(R.string.ui_ap_strength_system) else stringResource(R.string.ui_value_percent, strength),
+                    value = strength,
+                    range = 0..100,
+                    step = 10,
+                    onValueChange = { model.prefs.vibrationStrength = it },
+                )
+            }
+            RowDivider()
+            val sound = model.read { sound }
+            PrefSwitchRow(model, R.string.ui_ap_sound, KaonPrefs::sound, summary = R.string.ui_ap_sound_summary)
+            Reveal(sound) {
+                RowDivider()
+                val volume = model.read { soundVolume }
+                SliderRow(
+                    title = stringResource(R.string.ui_ap_volume),
+                    valueText = stringResource(R.string.ui_value_percent, volume),
+                    value = volume,
+                    range = 0..100,
+                    step = 10,
+                    onValueChange = { model.prefs.soundVolume = it },
+                )
+            }
+        }
+    }
+}
