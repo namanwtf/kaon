@@ -45,13 +45,20 @@ VOICE_COMPONENTS = {
     "service": (".service.VoiceService",),
     "activity": (".ui.OnboardingActivity",),
 }
-# The components of the keyboard APK, exactly. Matched on the class name's tail so the debug build's package suffix
-# does not matter. Nothing may be missing and nothing else may be there.
+# The components the keyboard APK may declare. Matched on the class name's tail so the debug build's package suffix
+# does not matter. Anything that is not listed here fails the check; not everything listed has to be there (see
+# KEYBOARD_REQUIRED_COMPONENTS), so that a harmless dependency change does not break a release.
 KEYBOARD_COMPONENTS = {
     "service": (".ime.KaonInputMethodService",),
     "activity": (".ui.SettingsActivity",),
     "provider": ("androidx.startup.InitializationProvider",),
     "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
+}
+# What a keyboard APK cannot work without: the input method service and the settings screen that enables it. The start-up
+# provider and the profile installer's receiver come from dependencies and are only allowed, not required.
+KEYBOARD_REQUIRED_COMPONENTS = {
+    "service": KEYBOARD_COMPONENTS["service"],
+    "activity": KEYBOARD_COMPONENTS["activity"],
 }
 # Added by the debug build only (--debug): the bare editor of the emulator tests, Compose's preview host and the
 # empty activity of ui-test-manifest.
@@ -159,6 +166,16 @@ def component_problems(components, allowed_components=None, what="the voice add-
     return problems
 
 
+def keyboard_problems(components, debug=False):
+    """Problems with the keyboard APK's components: the service and the settings activity must be there, and nothing
+    outside KEYBOARD_COMPONENTS (plus the debug build's test activities when [debug]) may be."""
+    allowed = {k: tuple(v) for k, v in KEYBOARD_COMPONENTS.items()}
+    if debug:
+        for k, v in KEYBOARD_DEBUG_COMPONENTS.items():
+            allowed[k] = allowed.get(k, ()) + v
+    return component_problems(components, allowed, "the keyboard", required=KEYBOARD_REQUIRED_COMPONENTS)
+
+
 def _indent(line):
     return len(line) - len(line.lstrip())
 
@@ -240,11 +257,7 @@ def main():
         if args.voice:
             problems += component_problems(components)
         else:
-            allowed = {k: tuple(v) for k, v in KEYBOARD_COMPONENTS.items()}
-            if args.debug:
-                for k, v in KEYBOARD_DEBUG_COMPONENTS.items():
-                    allowed[k] = allowed.get(k, ()) + v
-            problems += component_problems(components, allowed, "the keyboard", required=KEYBOARD_COMPONENTS)
+            problems += keyboard_problems(components, debug=args.debug)
             problems += initializer_problems(initializers)
         with zipfile.ZipFile(apk) as z:
             for name in z.namelist():

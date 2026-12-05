@@ -15,6 +15,8 @@ Part of <i>Cosmos</i>, a suite of open-source Android apps, with <a href="https:
 Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder,
 gesture handling, voice typing and settings. It offers:
 
+* **32 languages** with their own keyboard layouts and word lists (English has QWERTY and Dvorak); the layouts of
+  23 of them are new in 0.1.1 and not yet reviewed by native speakers.
 * **Swipe typing with Kaon's own open-source engine** (no Google gesture library, nothing to download).
 * **BlackBerry-style gestures**, each one switchable: flick up from a key to insert its predicted word, swipe left to
   delete the previous word, swipe down for numbers and symbols, drag on the space bar to move the cursor.
@@ -40,7 +42,7 @@ Obtainium set the APK filter to `^kaon-[0-9]` for the keyboard, or `^kaon-voice-
 * The keyboard app declares **no INTERNET permission**: it cannot send anything anywhere. CI fails if that changes
   (`tools/privacy_check.py`).
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
-  device. Incognito fields are respected: nothing is learned from them.
+  device. Incognito fields, and fields that ask for no suggestions, are respected: nothing is learned from them.
 * No background services, wake locks or polling. The swipe engine (a 3 MB model and the word list) is created when the
   keyboard is shown with swipe typing on, does nothing while no finger is swiping, and is freed 45 seconds after the
   keyboard hides (one timer, no polling) or as soon as you switch swipe typing off; the voice model is loaded only while
@@ -68,4 +70,4 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 
 Everything is built in CI (GitHub Actions). Locally: JDK 21, the Android SDK (platform 37, NDK 28.0.13004108) and
 `./gradlew :app:assembleDebug` (the `voice` add-on additionally needs NDK/CMake and the whisper.cpp checkout, see
-[docs/VOICE.md](docs/VOICE.md); a bare `./gradlew assembleDebug` builds it too). Modules: `app` (keyboard), `prediction`, `swipe`, `gestures`, `voicecleanup` (pure Kotlin, fast unit tests). Release signing keys are never stored in the repository.
+[docs/VOICE.md](docs/VOICE.md); a bare `./gradlew assembleDebug` builds it too). Modules: `app` (keyboard), `prediction`, `swipe`, `gestures`, `voicecleanup` (pure Kotlin, fast unit tests), `voiceclient` (the keyboard's side of the voice protocol) and `voice` (the add-on). Release signing keys are never stored in the repository.

@@ -21,7 +21,7 @@ enum class AutoShift { NONE, ONCE, LOCK }
  *  - picking a suggestion commits it plus a space; punctuation typed right after that space replaces it
  *  - two spaces in a row type ". "
  *  - sentence starts ask the keyboard for a capital via [Listener.onAutoShift]
- *  - nothing is ever shown to the provider's learning hooks in incognito fields
+ *  - nothing is ever shown to the provider's learning hooks in incognito fields or in fields that ask for no suggestions
  */
 class InputLogic(
     private val provider: SuggestionProvider,
@@ -402,7 +402,10 @@ class InputLogic(
         return true
     }
 
-    /** Shows the words of a dictated text to the provider (never in an incognito field), each with the word before it. */
+    /**
+     * Shows the words of a dictated text to the provider, each with the word before it. Only called where [learns] (so never
+     * in an incognito field or in a field that asks for no suggestions).
+     */
     private fun learnFrom(text: String, wordBefore: String?) {
         var previous = wordBefore
         var count = 0

@@ -66,7 +66,6 @@ class ScreenshotTour {
     val rules: RuleChain = RuleChain.outerRule(Screenshots.gate).around(ime)
 
     private val prefs get() = KaonPrefs.from(context)
-    private val shots = Screenshots.Shots(first = 1)
 
     private var scenario: ActivityScenario<EditorTestActivity>? = null
 
@@ -76,13 +75,19 @@ class ScreenshotTour {
         scenario = null
     }
 
+    /** Light mode takes pictures 01 to 26 (see [pass]); leave room before [DARK_FIRST] when adding some. */
     @Test
-    fun keyboardTour() {
+    fun keyboardTourLight() = tour(mode = "light", dark = false, first = 1)
+
+    /** Dark mode takes 27 to 32; a separate test, so that each of the two has its own time limit. */
+    @Test
+    fun keyboardTourDark() = tour(mode = "dark", dark = true, first = DARK_FIRST)
+
+    private fun tour(mode: String, dark: Boolean, first: Int) {
         // restores the day/night setting of the device even if a step throws
         val nightBefore = NightModeRule.current(device)
         try {
-            pass(mode = "light", dark = false)
-            pass(mode = "dark", dark = true)
+            pass(mode = mode, dark = dark, shots = Screenshots.Shots(first))
         } finally {
             step("restore night mode") { device.executeShellCommand("cmd uimode night $nightBefore") }
         }
@@ -90,7 +95,7 @@ class ScreenshotTour {
 
     // ---- one pass in one colour mode ----
 
-    private fun pass(mode: String, dark: Boolean) {
+    private fun pass(mode: String, dark: Boolean, shots: Screenshots.Shots) {
         val full = !dark
         closeEditor()
         NightModeRule.set(device, dark)
@@ -198,7 +203,7 @@ class ScreenshotTour {
             settle(200)
         }
         if (full) {
-            step("layouts") { layouts() }
+            step("layouts") { layouts(shots) }
             for ((name, type) in FIELD_TYPES) {
                 step("field $name") {
                     open(type) ?: return@step
@@ -211,7 +216,7 @@ class ScreenshotTour {
     // ---- layouts ----
 
     /** Switches through the layouts with the globe key (the keyboard changes language only that way) and types a few letters in each. */
-    private fun layouts() {
+    private fun layouts(shots: Screenshots.Shots) {
         val repo = LayoutRepository(AssetLayoutSource(context.assets))
         val usable = LAYOUTS.filter { repo.getOrNull(it)?.isLetterPage == true }
         val enabled = listOf(LayoutRepository.DEFAULT_LANGUAGE) + usable
@@ -340,6 +345,9 @@ class ScreenshotTour {
 
     companion object {
         private const val STEP_MS = TouchInjector.STEP_MS
+
+        /** The first picture number of the dark pass: the light pass takes 26 (01 to 26) when every step works. */
+        private const val DARK_FIRST = 27
 
         /** The layouts shown (those missing from the build are skipped). */
         private val LAYOUTS = listOf("fr_azerty", "de_qwertz", "ru_jcuken", "hi_inscript", "ar_standard", "he_standard", "tr_q", "uk_jcuken")

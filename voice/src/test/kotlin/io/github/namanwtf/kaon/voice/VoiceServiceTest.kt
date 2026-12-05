@@ -51,12 +51,21 @@ class VoiceServiceTest {
     private val stranger = 10_003
     /** Signed with the add-on's key, but not the keyboard (another app of the same developer, or a leaked key). */
     private val sameKeyOtherApp = 10_004
-    private val trustedUids = setOf(keyboard, secondKeyboard, sameKeyOtherApp)
+    /** Owns the keyboard package name but is signed with another key (a spoofed or re-signed keyboard). */
+    private val wrongKeyKeyboard = 10_005
+    /** A shared uid: the keyboard plus another package, signed with the add-on's key. */
+    private val sharedUidKeyboard = 10_006
+    /** A shared uid that includes the keyboard package but is signed with another key. */
+    private val sharedUidWrongKey = 10_007
+    private val trustedUids = setOf(keyboard, secondKeyboard, sameKeyOtherApp, sharedUidKeyboard)
     private val packages = mapOf(
         keyboard to arrayOf("io.github.namanwtf.kaon"),
         secondKeyboard to arrayOf("io.github.namanwtf.kaon.debug"),
         stranger to arrayOf("com.example.stranger"),
         sameKeyOtherApp to arrayOf("com.example.samekey"),
+        wrongKeyKeyboard to arrayOf("io.github.namanwtf.kaon"),
+        sharedUidKeyboard to arrayOf("com.example.sibling", "io.github.namanwtf.kaon"),
+        sharedUidWrongKey to arrayOf("com.example.sibling", "io.github.namanwtf.kaon"),
     )
 
     /** Blocks in read() until abort() or stop(), like a quiet microphone. */
@@ -158,6 +167,28 @@ class VoiceServiceTest {
         idle()
         assertTrue(c.events.isEmpty(), "only the keyboard is served: ${c.whats()}")
         assertTrue(mics.isEmpty())
+    }
+
+    @Test fun aUidThatOwnsTheKeyboardPackageButIsNotSignedLikeTheAddonIsIgnored() {
+        val c = Client()
+        service.handle(msg(wrongKeyKeyboard, P.MSG_START, c.messenger, DictationOptions()))
+        service.handle(msg(wrongKeyKeyboard, P.MSG_QUERY_STATUS, c.messenger))
+        idle()
+        assertTrue(c.events.isEmpty(), "the package name alone proves nothing, the signature must match: ${c.whats()}")
+        assertTrue(mics.isEmpty())
+    }
+
+    @Test fun aSharedUidThatIncludesTheKeyboardIsServedWhenSignedLikeTheAddon() {
+        val c = Client()
+        startOk(c, uid = sharedUidKeyboard)
+        assertTrue(P.EVT_READY in c.whats())
+    }
+
+    @Test fun aSharedUidThatIncludesTheKeyboardIsIgnoredWhenNotSignedLikeTheAddon() {
+        val c = Client()
+        service.handle(msg(sharedUidWrongKey, P.MSG_QUERY_STATUS, c.messenger))
+        idle()
+        assertTrue(c.events.isEmpty())
     }
 
     @Test fun aUidWithoutKnownPackagesIsIgnored() {
@@ -304,7 +335,7 @@ class VoiceServiceTest {
         assertTrue(mics.single().released)
     }
 
-    @Test fun cancelFromAnsecondKeyboardOrAnotherReplyTargetIsIgnored() {
+    @Test fun cancelFromASecondKeyboardOrAnotherReplyTargetIsIgnored() {
         val c = Client()
         startOk(c)
         service.handle(msg(secondKeyboard, P.MSG_CANCEL, c.messenger)) // right target, wrong uid

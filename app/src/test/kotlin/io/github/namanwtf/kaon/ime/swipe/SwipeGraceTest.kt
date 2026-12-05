@@ -42,7 +42,16 @@ class SwipeGraceTest {
         override fun close() { closed.incrementAndGet() }
     }
 
+    /** The real single-thread executor, counting every task submitted to it. */
+    private class CountingExecutor(private val inner: ExecutorService, private val submitted: AtomicInteger) : ExecutorService by inner {
+        override fun execute(command: Runnable) {
+            submitted.incrementAndGet()
+            inner.execute(command)
+        }
+    }
+
     private val loads = AtomicInteger()
+    private val jobs = AtomicInteger()
     private val engines = AtomicInteger()
     private val closed = AtomicInteger()
     private val executors = ArrayList<ExecutorService>()
@@ -61,7 +70,7 @@ class SwipeGraceTest {
         words = source,
         deliver = { it.run() },
         engineFactory = { engines.incrementAndGet(); SwipeEngine(CountingModel(closed)) },
-        executorFactory = { SwipeTypingController.singleThread().also { executors += it } },
+        executorFactory = { SwipeTypingController.singleThread().also { executors += it }.let { CountingExecutor(it, jobs) } },
         timer = timer,
     ).also {
         it.output = SwipeTypingController.Output { w -> received = w; latch.countDown() }
@@ -105,7 +114,9 @@ class SwipeGraceTest {
         enable() // onLetterKeys warms up
         ctl.warmUp() // onStartInputView warms up too
         ctl.warmUp()
+        assertEquals(1, jobs.get(), "warm-ups for the same keyboard must not queue more work")
         drain()
+        assertEquals(1, jobs.get())
         assertEquals(1, engines.get())
         assertEquals(1, loads.get())
         assertEquals(1, executors.size)

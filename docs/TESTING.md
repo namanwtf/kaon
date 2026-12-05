@@ -88,6 +88,7 @@ the test APK's own storage is deleted when Gradle uninstalls the APKs). The work
 into `app/build/ui-screenshots`, together with `screenshot-log.txt` (the `KaonShots` log lines), and uploads it as the
 artifact `ui-screenshots` (kept 14 days, uploaded whether the tests passed or not). Locally:
 
+    adb shell rm -rf /data/local/tmp/kaon-shots   # first: pictures of an earlier run would be mixed in
     ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true \
         -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.ScreenshotTour
     adb pull /data/local/tmp/kaon-shots .
@@ -97,7 +98,8 @@ Each picture is taken with `UiAutomation.takeScreenshot()` and streamed into the
 
 Files are named `NN-name-mode.png`, numbered in the order taken, so they sort:
 
-* `01` to `39`, `ScreenshotTour`, keyboard in the Kaon palette. Light mode: letters, shifted, symbols 1 and 2, number row,
+* `01` to `32`, `ScreenshotTour`, keyboard in the Kaon palette: `01` to `26` from `keyboardTourLight`, `27` to `32` from
+  `keyboardTourDark` (two tests, so that each has its own time limit). Light mode: letters, shifted, symbols 1 and 2, number row,
   suggestions strip with typed text, flick hints, key preview (finger down), long-press popup (finger down), swipe typing
   mid-stroke (finger still down) and the result, one-handed mode, Material You colours, then the layouts `fr_azerty`,
   `de_qwertz`, `ru_jcuken`, `hi_inscript`, `ar_standard`, `he_standard`, `tr_q`, `uk_jcuken` (a few letters typed in each),

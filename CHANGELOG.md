@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+Adds keyboards for 23 more languages (33 layouts for 32 languages in all) and tightens what the keyboard and the voice
+add-on keep, run and trust. Nothing else about typing, swipe typing, gestures or dictation was redesigned. Like 0.1.0
+it has only been run on an Android emulator, not on a real phone: please read "Known gaps" before relying on it.
 
 ### Added
 
@@ -40,6 +44,17 @@
   a Russian word spelled with letters Ukrainian also has can still be there), and the Catalan list no longer holds the
   Spanish words with ñ. Both lists were rebuilt with `tools/dicts/build_dicts.py` and wordfreq 3.1.1 (the builder
   reproduces the other lists byte for byte).
+
+### Known gaps
+
+- Still not run on a real phone: the keyboard, swipe typing, gestures and settings are tested on an emulator, and
+  dictation only with unit tests, never against the real add-on and microphone.
+- None of the 23 new layouts has been reviewed by a native speaker; Íslenska, Български and Hindi are marked
+  experimental in the app, and the Arabic and Hebrew layouts are unreviewed too.
+- The swipe engine (a 3 MB model and the word list) now stays in memory for 45 seconds after the keyboard hides; what
+  that costs on a phone has not been measured.
+- Battery use, speed and speech-recognition accuracy are unmeasured on a phone, and the swipe accuracy figures are from
+  synthetic paths (see `swipe/docs/swipe-accuracy.md`).
 
 ## 0.1.0
 

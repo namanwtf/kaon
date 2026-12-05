@@ -143,13 +143,8 @@ def keyboard_tree(backup="false", initializers=("androidx.profileinstaller.Profi
 class KeyboardPolicy(unittest.TestCase):
     def problems(self, tree, debug=False):
         comps = pc.parse_components(tree)
-        allowed = {k: tuple(v) for k, v in pc.KEYBOARD_COMPONENTS.items()}
-        if debug:
-            for k, v in pc.KEYBOARD_DEBUG_COMPONENTS.items():
-                allowed[k] = allowed.get(k, ()) + v
         attrs, inits = pc.parse_application(tree)
-        return (pc.component_problems(comps, allowed, "the keyboard", required=pc.KEYBOARD_COMPONENTS)
-                + pc.backup_problems(attrs) + pc.initializer_problems(inits))
+        return pc.keyboard_problems(comps, debug=debug) + pc.backup_problems(attrs) + pc.initializer_problems(inits)
 
     def test_the_expected_keyboard_manifest_passes(self):
         self.assertEqual([], self.problems(keyboard_tree()))
@@ -167,10 +162,27 @@ class KeyboardPolicy(unittest.TestCase):
             self.assertEqual(1, len(problems), (kind, problems))
             self.assertIn(name, problems[0])
 
-    def test_a_missing_component_fails(self):
-        for kind in ("service", "activity", "provider", "receiver"):
+    def test_a_missing_service_or_settings_activity_fails(self):
+        for kind in ("service", "activity"):
             problems = self.problems(keyboard_tree(drop=(kind,)))
             self.assertTrue(any("missing" in p for p in problems), (kind, problems))
+
+    def test_dependency_components_may_be_absent(self):
+        # a future AndroidX change may drop the start-up provider or the profile installer's receiver
+        for kind in ("provider", "receiver"):
+            self.assertEqual([], self.problems(keyboard_tree(drop=(kind,), initializers=())), kind)
+        self.assertEqual([], self.problems(keyboard_tree(drop=("provider", "receiver"), initializers=())))
+
+    def test_a_present_dependency_component_is_still_allowed(self):
+        self.assertEqual([], self.problems(keyboard_tree()))
+
+    def test_anything_outside_the_allow_list_still_fails_when_dependency_components_are_absent(self):
+        extra = f"""          E: receiver (line=99)
+            A: {NS}name(0x01010003)="x.BootReceiver" (Raw: "x")
+"""
+        problems = self.problems(keyboard_tree(drop=("receiver",), extra=extra))
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("x.BootReceiver", problems[0])
 
     def test_emoji_and_process_lifecycle_initializers_fail(self):
         problems = self.problems(keyboard_tree(initializers=(
