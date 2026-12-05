@@ -16,8 +16,13 @@ import java.util.concurrent.RejectedExecutionException
  * Swipe typing for the keyboard view: captures the stroke on the main thread (no allocation per point), decodes it on one
  * background thread and hands the words back on the main thread.
  *
- *  - The worker thread, the neural session and the lexicon exist only while the keyboard is shown: [warmUp] (or the first
- *    swipe) creates them, [release] closes everything and stops the thread. Nothing runs or polls in between.
+ *  - The worker thread, the neural session and the lexicon exist only while the keyboard is shown, and only when swipe
+ *    typing is on for the field: [warmUp] (or the first swipe) creates them, [release] closes everything and stops the
+ *    thread. [warmUp] does nothing when everything is ready already, so calling it on every show is free.
+ *  - When the keyboard hides, [hide] keeps them for [GRACE_MS] by arming ONE one-shot timer (no polling, no repeating
+ *    work) so that showing it again soon, which is what happens when switching between fields, does not rebuild the model
+ *    and the lexicon. When the timer fires, or [release] is called (the service is destroyed, swipe typing is switched
+ *    off), everything is freed. Without a timer, [hide] frees at once.
  *  - Everything that touches the engine and the lexicon runs on the worker, one job at a time, so they need no locking.
  *  - A result is delivered only if the field, language or keyboard visibility did not change since the swipe ([invalidate],
  *    [release]); stale words are dropped.
@@ -32,7 +37,15 @@ class SwipeTypingController(
     private val engineFactory: () -> SwipeEngine = { SwipeEngine.withBundledModel() },
     private val executorFactory: () -> ExecutorService = { singleThread() },
     private val topWords: Int = 3,
+    private val timer: SwipeReleaseTimer? = null,
+    private val graceMs: Long = GRACE_MS,
 ) : SwipeTypingHost {
+
+    /** A one-shot timer on the main thread; a fake in the tests. */
+    interface SwipeReleaseTimer {
+        fun postDelayed(delayMs: Long, task: Runnable)
+        fun cancel(task: Runnable)
+    }
 
     /** Receives the decoded words, best first, already cased. Called on the main thread. */
     fun interface Output {
@@ -41,9 +54,17 @@ class SwipeTypingController(
 
     var output: Output? = null
 
-    /** Switched by the service from the swipe preference and the field type; the view asks through [isEnabled]. */
+    /**
+     * Switched by the service from the swipe preference and the field type; the view asks through [isEnabled]. Turning it
+     * off frees the model and the lexicon at once.
+     */
     @Volatile
     var allowed = false
+        set(value) {
+            val was = field
+            field = value
+            if (was && !value) release()
+        }
 
     /** Layout id of the keyboard, selects the word list. */
     @Volatile
@@ -63,6 +84,11 @@ class SwipeTypingController(
     private val buffer = StrokeBuffer()
     private var layout: SwipeLayout? = null
     private var worker: Worker? = null
+
+    /** What [worker] has been asked to prepare (language and letters), so that [warmUp] can tell when nothing is left to do. */
+    private var warmKey: String? = null
+    private val releaseTask = Runnable { release() }
+    private var releasePending = false
 
     @Volatile
     private var generation = 0
@@ -106,12 +132,18 @@ class SwipeTypingController(
         buffer.clear()
     }
 
-    /** Starts loading the model and the lexicon in the background so the first swipe is not slow. No-op when disabled. */
+    /**
+     * Starts loading the model and the lexicon in the background so the first swipe is not slow. No-op when disabled and
+     * when this language and layout are prepared (or being prepared) already. Cancels the release armed by [hide].
+     */
     fun warmUp() {
         val l = layout ?: return
         if (!isEnabled()) return
+        cancelPendingRelease()
         val lang = languageId
-        submit { w -> prepare(w, l, lang) }
+        val key = keyOf(l, lang)
+        if (worker != null && warmKey == key) return
+        if (submit { w -> prepare(w, l, lang) }) warmKey = key
     }
 
     /** Drops results of swipes that are still being decoded, e.g. when the field or the language changed. */
@@ -120,9 +152,34 @@ class SwipeTypingController(
         buffer.clear()
     }
 
-    /** The keyboard is hidden or the service ends: stop the thread and free the model and the lexicon. */
+    /**
+     * The keyboard is hidden: drop what is in flight and free everything after [GRACE_MS] (at once without a timer).
+     * A [warmUp] or a swipe before that keeps what is already built.
+     */
+    fun hide() {
+        invalidate()
+        val t = timer
+        if (t == null) {
+            release()
+            return
+        }
+        if (worker == null) return
+        cancelPendingRelease()
+        releasePending = true
+        t.postDelayed(graceMs, releaseTask)
+    }
+
+    private fun cancelPendingRelease() {
+        if (!releasePending) return
+        releasePending = false
+        timer?.cancel(releaseTask)
+    }
+
+    /** The service ends, swipe typing is off, or the grace period is over: stop the thread and free the model and the lexicon. */
     fun release() {
         invalidate()
+        cancelPendingRelease()
+        warmKey = null
         val w = worker ?: return
         worker = null
         try {
@@ -139,6 +196,7 @@ class SwipeTypingController(
     }
 
     private fun submit(job: (Worker) -> Unit): Boolean {
+        cancelPendingRelease()
         val w = worker ?: Worker(executorFactory()).also { worker = it }
         return try {
             w.executor.execute {
@@ -177,8 +235,10 @@ class SwipeTypingController(
         return SwipeResults.format(candidates, shifted, topWords, CaseText.localeOf(KdicDictionaries.languageOf(lang)))
     }
 
+    private fun keyOf(layout: SwipeLayout, lang: String) = lang + "|" + String(layout.letters)
+
     private fun lexiconFor(w: Worker, layout: SwipeLayout, lang: String): SwipeLexicon {
-        val key = lang + "|" + String(layout.letters)
+        val key = keyOf(layout, lang)
         val cached = w.lexicon
         if (cached != null && key == w.lexiconKey) return cached
         val built = SwipeLexiconBuilder.build(layout.letters, words.load(lang))
@@ -189,6 +249,9 @@ class SwipeTypingController(
 
     companion object {
         private const val WARM_POINTS = 24
+
+        /** How long the model and the lexicon are kept after the keyboard hides, so a quick re-show does not rebuild them. */
+        const val GRACE_MS = 45_000L
 
         /** A daemon thread at slightly below normal priority; it exists only while the keyboard is shown. */
         fun singleThread(): ExecutorService = Executors.newSingleThreadExecutor { r ->

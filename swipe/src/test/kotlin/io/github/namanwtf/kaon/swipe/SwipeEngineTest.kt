@@ -18,6 +18,12 @@ import org.junit.Test
 /** End-to-end decoding with the bundled encoder over the 50k-word English test lexicon. */
 class SwipeEngineTest {
 
+    @Test
+    fun theBundledEncoderIsTheOneThatModelSha256Names() {
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(SwipeTestData.modelBytes)
+        assertEquals(OnnxEmissionModel.MODEL_SHA256, digest.joinToString("") { "%02x".format(it) })
+    }
+
     companion object {
         private val engine by lazy { SwipeEngine.withModel(SwipeTestData.modelBytes) }
 

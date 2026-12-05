@@ -101,5 +101,104 @@ class ComponentPolicy(unittest.TestCase):
         self.assertIn("foreground", problems[0])
 
 
+NS = "http://schemas.android.com/apk/res/android:"
+
+
+def keyboard_tree(backup="false", initializers=("androidx.profileinstaller.ProfileInstallerInitializer",), extra="", drop=()):
+    """The shape of `aapt2 dump xmltree` for the keyboard's release manifest (what the real tool prints)."""
+    meta = "".join(f"""              E: meta-data (line=67)
+                A: {NS}name(0x01010003)="{i}" (Raw: "{i}")
+                A: {NS}value(0x01010024)="androidx.startup" (Raw: "androidx.startup")
+""" for i in initializers)
+    backup_line = f"        A: {NS}allowBackup(0x01010280)={backup}\n" if backup is not None else ""
+    parts = {
+        "service": f"""          E: service (line=37)
+            A: {NS}name(0x01010003)="io.github.namanwtf.kaon.ime.KaonInputMethodService" (Raw: "x")
+            A: {NS}exported(0x01010010)=true
+              E: intent-filter (line=42)
+                  E: action (line=43)
+                    A: {NS}name(0x01010003)="android.view.InputMethod" (Raw: "x")
+              E: meta-data (line=46)
+                A: {NS}name(0x01010003)="android.view.im" (Raw: "android.view.im")
+""",
+        "activity": f"""          E: activity (line=51)
+            A: {NS}name(0x01010003)="io.github.namanwtf.kaon.ui.SettingsActivity" (Raw: "x")
+""",
+        "provider": f"""          E: provider (line=63)
+            A: {NS}name(0x01010003)="androidx.startup.InitializationProvider" (Raw: "x")
+{meta}""",
+        "receiver": f"""          E: receiver (line=85)
+            A: {NS}name(0x01010003)="androidx.profileinstaller.ProfileInstallReceiver" (Raw: "x")
+""",
+    }
+    body = "".join(v for k, v in parts.items() if k not in drop)
+    return f"""N: android={NS[:-1]} (line=2)
+  E: manifest (line=2)
+    A: package="io.github.namanwtf.kaon" (Raw: "io.github.namanwtf.kaon")
+      E: application (line=28)
+        A: {NS}label(0x01010001)=@0x7f090003
+{backup_line}{body}{extra}"""
+
+
+class KeyboardPolicy(unittest.TestCase):
+    def problems(self, tree, debug=False):
+        comps = pc.parse_components(tree)
+        allowed = {k: tuple(v) for k, v in pc.KEYBOARD_COMPONENTS.items()}
+        if debug:
+            for k, v in pc.KEYBOARD_DEBUG_COMPONENTS.items():
+                allowed[k] = allowed.get(k, ()) + v
+        attrs, inits = pc.parse_application(tree)
+        return (pc.component_problems(comps, allowed, "the keyboard", required=pc.KEYBOARD_COMPONENTS)
+                + pc.backup_problems(attrs) + pc.initializer_problems(inits))
+
+    def test_the_expected_keyboard_manifest_passes(self):
+        self.assertEqual([], self.problems(keyboard_tree()))
+
+    def test_backup_enabled_or_unset_fails(self):
+        self.assertTrue(self.problems(keyboard_tree(backup="true")))
+        self.assertTrue(self.problems(keyboard_tree(backup=None)))
+
+    def test_an_extra_component_fails(self):
+        for kind, name in (("receiver", "x.BootReceiver"), ("service", "x.Sync"), ("provider", "x.P"), ("activity", "x.A")):
+            extra = f"""          E: {kind} (line=99)
+            A: {NS}name(0x01010003)="{name}" (Raw: "x")
+"""
+            problems = self.problems(keyboard_tree(extra=extra))
+            self.assertEqual(1, len(problems), (kind, problems))
+            self.assertIn(name, problems[0])
+
+    def test_a_missing_component_fails(self):
+        for kind in ("service", "activity", "provider", "receiver"):
+            problems = self.problems(keyboard_tree(drop=(kind,)))
+            self.assertTrue(any("missing" in p for p in problems), (kind, problems))
+
+    def test_emoji_and_process_lifecycle_initializers_fail(self):
+        problems = self.problems(keyboard_tree(initializers=(
+            "androidx.emoji2.text.EmojiCompatInitializer",
+            "androidx.lifecycle.ProcessLifecycleInitializer",
+            "androidx.profileinstaller.ProfileInstallerInitializer")))
+        self.assertEqual(2, len(problems))
+        self.assertTrue(any("Emoji" in p for p in problems))
+        self.assertTrue(any("ProcessLifecycle" in p for p in problems))
+
+    def test_the_service_meta_data_is_not_taken_for_an_initializer(self):
+        _, inits = pc.parse_application(keyboard_tree())
+        self.assertEqual(["androidx.profileinstaller.ProfileInstallerInitializer"], inits)
+
+    def test_debug_activities_are_only_allowed_with_the_debug_flag(self):
+        extra = f"""          E: activity (line=99)
+            A: {NS}name(0x01010003)="io.github.namanwtf.kaon.testing.EditorTestActivity" (Raw: "x")
+"""
+        self.assertTrue(self.problems(keyboard_tree(extra=extra)))
+        self.assertEqual([], self.problems(keyboard_tree(extra=extra), debug=True))
+
+    def test_voice_addon_backup_is_checked_too(self):
+        attrs, _ = pc.parse_application(XMLTREE_VOICE_NO_BACKUP)
+        self.assertTrue(pc.backup_problems(attrs))
+
+
+XMLTREE_VOICE_NO_BACKUP = XMLTREE
+
+
 if __name__ == "__main__":
     unittest.main()

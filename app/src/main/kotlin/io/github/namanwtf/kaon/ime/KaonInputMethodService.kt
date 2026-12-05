@@ -94,10 +94,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.flickPredictor = FlickPredictors.factory(this)
         val main = Handler(Looper.getMainLooper())
         mainHandler = main
-        swipe = SwipeTypingController(KaonPrediction.swipeWordSource(this), deliver = { main.post(it) })
+        val timer = HandlerTimer(main)
+        swipe = SwipeTypingController(KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer)
         swipe.output = SwipeTypingController.Output { logic.onSwipeWords(it) }
         voice = VoiceClient(this)
-        dictation = DictationController(VoiceClientEngine(voice), ServiceDictationHost(), HandlerTimer(main))
+        dictation = DictationController(VoiceClientEngine(voice), ServiceDictationHost(), timer)
         prefs.addListener(prefListener)
     }
 
@@ -198,11 +199,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onWindowHidden() {
-        // the keyboard is gone: stop the swipe thread and free the model and the lexicon, save what was learned and free the
-        // dictionary
+        // the keyboard is gone: the swipe model and lexicon are freed after a short grace period (one timer, no polling), what
+        // was learned is saved and the dictionary freed
         keyboardView?.cancelTouches()
         dictation.cancel() // never record while the keyboard is not on screen
-        swipe.release()
+        swipe.hide()
         provider.release()
         logic.releaseFlickWords()
         super.onWindowHidden()
@@ -404,7 +405,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
     }
 
-    private class HandlerTimer(private val handler: Handler) : DictationTimer {
+    private class HandlerTimer(private val handler: Handler) : DictationTimer, SwipeTypingController.SwipeReleaseTimer {
         override fun postDelayed(delayMs: Long, task: Runnable) {
             handler.postDelayed(task, delayMs)
         }

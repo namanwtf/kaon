@@ -41,8 +41,10 @@ Obtainium set the APK filter to `^kaon-[0-9]` for the keyboard, or `^kaon-voice-
   (`tools/privacy_check.py`).
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
   device. Incognito fields are respected: nothing is learned from them.
-* No background services, wake locks or polling. The swipe engine only runs while your finger is on the keyboard; the
-  voice model is loaded only while you dictate.
+* No background services, wake locks or polling. The swipe engine (a 3 MB model and the word list) is created when the
+  keyboard is shown with swipe typing on, does nothing while no finger is swiping, and is freed 45 seconds after the
+  keyboard hides (one timer, no polling) or as soon as you switch swipe typing off; the voice model is loaded only while
+  you dictate.
 
 ## Credits and licences
 

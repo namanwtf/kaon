@@ -69,7 +69,7 @@ picks and pairs counted (they are read from memory; a word the user keeps choosi
 of the same letter). Rare names, abbreviations and codes far below the best word of the prefix are left out, so a key that
 only has such words shows nothing. Asking writes nothing, takes well under a millisecond, and returns nothing for an
 incognito request. A word that a flick inserts is learned afterwards by the typing logic as a typed word, with its word pair;
-it does not count as a picked suggestion. For a language without a (readable) dictionary it falls back to
+it does not count as a picked suggestion. In incognito and "no suggestions" fields nothing a gesture inserts, swiped words included, is learned. For a language without a (readable) dictionary it falls back to
 `SeedFlickPredictor`: the suggestion candidates for the current prefix, then the most frequent words of the swipe word list.
 That list is read from the same dictionary files, so with no dictionary there are no words either and the flick just types
 the key. `FlickPredictors.factory` is the single place to swap it. What is drawn

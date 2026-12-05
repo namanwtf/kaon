@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail if a Kaon APK could reach the network, track the user, or run in the background.
 
-Usage: privacy_check.py [--aapt2 PATH] [--voice] [--allow PERMISSION]... APK...
+Usage: privacy_check.py [--aapt2 PATH] [--voice] [--debug] [--allow PERMISSION]... APK...
 
 Checks, per APK:
   * the permission list contains only the permissions in ALLOWED_PERMISSIONS
@@ -11,6 +11,10 @@ Checks, per APK:
     grant it); the add-on may then declare RECORD_AUDIO and nothing else;
   * with --voice, the manifest may contain only the add-on's dictation service and its onboarding activity: no
     receivers (boot or otherwise), no providers, no other services, and no foreground-service types;
+  * for the keyboard, the manifest declares exactly: the input method service, the settings activity, androidx
+    start-up's provider (with the profile installer as its only initializer) and the profile install receiver, and
+    nothing else (--debug adds the debug-only test and tooling activities of the debug build);
+  * every APK sets android:allowBackup="false";
   * no analytics / crash-reporting / ad SDK class names appear in the dex files.
 """
 import argparse
@@ -41,6 +45,22 @@ VOICE_COMPONENTS = {
     "service": (".service.VoiceService",),
     "activity": (".ui.OnboardingActivity",),
 }
+# The components of the keyboard APK, exactly. Matched on the class name's tail so the debug build's package suffix
+# does not matter. Nothing may be missing and nothing else may be there.
+KEYBOARD_COMPONENTS = {
+    "service": (".ime.KaonInputMethodService",),
+    "activity": (".ui.SettingsActivity",),
+    "provider": ("androidx.startup.InitializationProvider",),
+    "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
+}
+# Added by the debug build only (--debug): the bare editor of the emulator tests, Compose's preview host and the
+# empty activity of ui-test-manifest.
+KEYBOARD_DEBUG_COMPONENTS = {
+    "activity": (".testing.EditorTestActivity", "androidx.compose.ui.tooling.PreviewActivity", "androidx.activity.ComponentActivity"),
+}
+# androidx start-up initializers the keyboard may run at process start. EmojiCompat (may fetch a font from a
+# system provider) and ProcessLifecycle are removed in the manifest; anything new must be reviewed.
+ALLOWED_INITIALIZERS = {"androidx.profileinstaller.ProfileInstallerInitializer"}
 COMPONENT_KINDS = ("activity", "activity-alias", "service", "receiver", "provider")
 # Package-private permission added by AndroidX for non-exported receivers.
 DYNAMIC_RECEIVER = re.compile(r"\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$")
@@ -117,30 +137,95 @@ def parse_components(xmltree):
     return [(c["kind"], c["name"], c["attrs"]) for c in comps]
 
 
-def component_problems(components):
-    """Problems with the manifest components of the Kaon Voice add-on (see VOICE_COMPONENTS)."""
+def component_problems(components, allowed_components=None, what="the voice add-on", required=None):
+    """Problems with the manifest components: each must be in [allowed_components] (default: the voice add-on's, see
+    VOICE_COMPONENTS), and each one in [required] (same shape) must be there."""
+    allowed_components = VOICE_COMPONENTS if allowed_components is None else allowed_components
     problems = []
+    seen = set()
     for kind, name, attrs in components:
-        allowed = VOICE_COMPONENTS.get(kind, ())
-        if not any(name.endswith(tail) for tail in allowed):
-            problems.append(f"unexpected {kind} in the voice add-on: {name or '(no name)'}")
-        elif "foregroundServiceType" in attrs:
+        allowed = allowed_components.get(kind, ())
+        match = next((tail for tail in allowed if name.endswith(tail)), None)
+        if match is None:
+            problems.append(f"unexpected {kind} in {what}: {name or '(no name)'}")
+            continue
+        seen.add((kind, match))
+        if "foregroundServiceType" in attrs:
             problems.append(f"foreground service type is not allowed: {name}")
+    for kind, tails in (required or {}).items():
+        for tail in tails:
+            if (kind, tail) not in seen:
+                problems.append(f"expected {kind} is missing from {what}: {tail}")
     return problems
 
 
-def manifest_components(aapt2, apk):
+def _indent(line):
+    return len(line) - len(line.lstrip())
+
+
+def parse_application(xmltree):
+    """Returns (android attributes of <application>, android:name of every <meta-data> of the <provider> elements)
+    from the text of `aapt2 dump xmltree --file AndroidManifest.xml`."""
+    attrs = {}
+    initializers = []
+    section = None  # "application" | "provider-meta" | None
+    in_provider = None  # indentation of the provider element
+    for line in xmltree.splitlines():
+        m = re.match(r"^(\s*)E: (\S+)", line)
+        if m:
+            indent, tag = len(m.group(1)), m.group(2)
+            if in_provider is not None and indent <= in_provider:
+                in_provider = None
+            if tag == "application":
+                section = "application"
+            elif tag == "provider":
+                section, in_provider = None, indent
+            elif tag == "meta-data" and in_provider is not None and indent > in_provider:
+                section = "provider-meta"
+            else:
+                section = None
+            continue
+        a = re.match(r"^\s*A: (?:http://schemas\.android\.com/apk/res/android:)?([A-Za-z0-9_.:-]+?)(?:\(0x[0-9a-f]+\))?=(.*)$", line)
+        if not a:
+            continue
+        value = a.group(2)
+        q = re.match(r'^"(.*?)"(?: \(Raw:.*)?$', value)
+        value = q.group(1) if q else value
+        if section == "application":
+            attrs[a.group(1)] = value
+        elif section == "provider-meta" and a.group(1) == "name":
+            initializers.append(value)
+    return attrs, initializers
+
+
+def backup_problems(app_attrs):
+    """allowBackup must be explicitly false: an app's data (including what Kaon learned) must not be copied to a cloud backup."""
+    if app_attrs.get("allowBackup") != "false":
+        return [f'android:allowBackup must be "false" (it is {app_attrs.get("allowBackup", "not set, which means true")})']
+    return []
+
+
+def initializer_problems(initializers):
+    return [f"androidx start-up initializer not allowed: {i}" for i in initializers if i not in ALLOWED_INITIALIZERS]
+
+
+def manifest_text(aapt2, apk):
     out = subprocess.run([aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", apk],
                          capture_output=True, text=True, check=True).stdout
     if "E: manifest" not in out:
         sys.exit(f"could not read the manifest of {apk}")
-    return parse_components(out)
+    return out
+
+
+def manifest_components(aapt2, apk):
+    return parse_components(manifest_text(aapt2, apk))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--aapt2")
     ap.add_argument("--voice", action="store_true", help="this is the Kaon Voice add-on: RECORD_AUDIO is allowed, nothing else")
+    ap.add_argument("--debug", action="store_true", help="this is the debug keyboard: its test and tooling activities are expected")
     ap.add_argument("--allow", action="append", default=[], help="extra permission to allow (never INTERNET or RECORD_AUDIO)")
     ap.add_argument("apks", nargs="+")
     args = ap.parse_args()
@@ -148,8 +233,19 @@ def main():
     failed = False
     for apk in args.apks:
         problems = permission_problems(permissions(aapt2, apk), voice=args.voice, extra=args.allow)
+        manifest = manifest_text(aapt2, apk)
+        components = parse_components(manifest)
+        app_attrs, initializers = parse_application(manifest)
+        problems += backup_problems(app_attrs)
         if args.voice:
-            problems += component_problems(manifest_components(aapt2, apk))
+            problems += component_problems(components)
+        else:
+            allowed = {k: tuple(v) for k, v in KEYBOARD_COMPONENTS.items()}
+            if args.debug:
+                for k, v in KEYBOARD_DEBUG_COMPONENTS.items():
+                    allowed[k] = allowed.get(k, ()) + v
+            problems += component_problems(components, allowed, "the keyboard", required=KEYBOARD_COMPONENTS)
+            problems += initializer_problems(initializers)
         with zipfile.ZipFile(apk) as z:
             for name in z.namelist():
                 if name.endswith(".dex"):

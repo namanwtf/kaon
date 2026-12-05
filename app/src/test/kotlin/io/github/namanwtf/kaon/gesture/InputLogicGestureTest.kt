@@ -269,6 +269,15 @@ class InputLogicGestureTest {
         assertTrue(provider.committed.isEmpty())
     }
 
+    @Test
+    fun aFlickWordIsNotLearnedInAFieldThatAsksForNoSuggestions() {
+        val ed = FakeTextEditor()
+        start(ed, profile(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS))
+        logic.onFlickWord("word")
+        assertEquals("word |", ed.dump())
+        assertTrue(provider.committed.isEmpty())
+    }
+
     // ---- which fields get words ----
 
     private fun answerWithG() {

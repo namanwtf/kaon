@@ -138,8 +138,8 @@ artefacts, so the keyboard does not do it again: `DictationText` runs only a nar
 Whisper artefacts, line breaks turned into spaces in single-line fields). Fillers, stutters, spoken punctuation and
 capitalisation are not applied a second time.
 
-**Learning.** Dictated words are added to the on-device user dictionary only outside incognito mode and password fields,
-at most 60 words per dictation.
+**Learning.** Dictated words are added to the on-device user dictionary only outside incognito mode, password fields and fields that ask for no suggestions
+(`TYPE_TEXT_FLAG_NO_SUGGESTIONS`), at most 60 words per dictation.
 
 **Settings.** *Voice typing* (home screen) explains the add-on, shows its state (not installed, installed, needs setup,
 signed with a different key), has *Install add-on* (a browser intent to the release page; the keyboard makes no request
@@ -163,14 +163,29 @@ instrumented test that only needs the add-on to be absent; none of it ran agains
 
 ## Trust: who may talk to the service
 
-`VoiceService` is exported (another process has to bind it) but not open. It trusts **any app signed with the same
-certificate as the add-on (the Kaon release key), not only the keyboard**: another Kaon app signed with that key could
-dictate through it too, and any app that is not signed with it is ignored. For **every** message it checks
-`packageManager.checkSignatures(msg.sendingUid, Process.myUid()) == SIGNATURE_MATCH` and **ignores the message
-without any reply** otherwise (`CALLER_REJECTED` stays in the protocol for old clients but is never sent). Never
-answering an untrusted caller means a caller that sends and dies cannot cause anything, and nothing it sends reaches
-the running session. The client does the mirror check before binding, and ignores events whose `sendingUid` is not
-the add-on's.
+`VoiceService` is exported (another process has to bind it) but not open. It serves **the Kaon keyboard only**: a
+message is acted on only if its sending uid (a) owns the keyboard package, `io.github.namanwtf.kaon` or its `.debug`
+build (`getPackagesForUid(sendingUid)` contains it), **and** (b) is signed with the same certificate as the add-on
+(`packageManager.checkSignatures(msg.sendingUid, Process.myUid()) == SIGNATURE_MATCH`). Any other message is
+**ignored without any reply** and before its data is read (`CALLER_REJECTED` stays in the protocol for old clients but
+is never sent). So another app signed with the Kaon key is not served either, which narrows what a leaked or reused
+key could do, and an app that is not signed with it is ignored. Never answering an untrusted caller means a caller that
+sends and dies cannot cause anything, and nothing it sends reaches the running session. The client does the mirror
+check before binding, and ignores events whose `sendingUid` is not the add-on's.
+
+The verdict for a uid is computed once (two Binder calls, `getPackagesForUid` and `checkSignatures`) and kept in memory
+until the last client unbinds (at most 64 uids; the cache is cleared if a flood of distinct uids fills it), so an app
+that floods the service with messages costs one map lookup per message on the main thread, not a Binder call. The
+package name alone is not trusted: a rogue app cannot claim the keyboard's package because Android allows one install
+per package name, and the signature check still has to match.
+
+A signature-level custom permission on the service (`android:permission`) was considered and **not** added. It would
+make Android refuse the bind itself, but the keyboard would have to declare `uses-permission` for a permission that the
+add-on defines. When the keyboard is installed before the add-on (the usual order: the add-on is optional) the
+permission does not exist yet and the grant depends on how the platform re-evaluates it at the add-on's install; it
+cannot be verified without devices from several Android versions, and getting it wrong would silently break dictation.
+It would also add a permission to the keyboard's manifest, which CI keeps to an exact list. The code-level check above
+does the same job without install-order risk; its remaining cost (a Binder call per new uid) is paid once per binding.
 
 Only the client that started the active dictation (same uid **and** same reply messenger) can stop or cancel it. If
 a reply to that client cannot be delivered, or its process dies (death recipient on its reply binder), only that

@@ -27,9 +27,12 @@ import java.util.concurrent.atomic.AtomicReference
 /**
  * The dictation service the keyboard binds to (see [P] for the protocol).
  *
- * Trust: the service is exported, but every message is checked with
- * `checkSignatures(sendingUid, myUid) == SIGNATURE_MATCH`, so only an app signed with the same certificate
- * as this add-on is served. A debug keyboard and a release add-on (or the other way round) do not match.
+ * Trust: the service is exported, but a message is served only if its sender is the keyboard: the sending uid
+ * must own the keyboard package (`getPackagesForUid`, see [KEYBOARD_PACKAGES]) AND be signed with the same
+ * certificate as this add-on (`checkSignatures(sendingUid, myUid) == SIGNATURE_MATCH`). Another app signed with
+ * the same key is not served. A debug keyboard and a release add-on (or the other way round) do not match.
+ * The verdict for a uid is computed once and kept until the last client unbinds, so a flood of messages from a
+ * stranger costs one map lookup each, not a Binder call (the message data is not even read).
  * Untrusted callers get no reply at all: nothing they send can influence the active session, and a caller that
  * sends and then dies cannot disturb anyone else.
  *
@@ -57,6 +60,32 @@ class VoiceService : Service() {
         packageManager.checkSignatures(uid, Process.myUid()) == PackageManager.SIGNATURE_MATCH
     }
 
+    /** The packages that run under this uid (null when unknown). Replaceable for tests. */
+    internal var packagesOf: (Int) -> Array<String>? = { uid -> packageManager.getPackagesForUid(uid) }
+
+    /** uid -> may it talk to this service? Main thread only; cleared when the last client unbinds. */
+    private val verdicts = HashMap<Int, Boolean>()
+
+    internal val cachedVerdicts: Int get() = verdicts.size
+
+    /** Calls to [trust] and [packagesOf] made so far, for the tests. */
+    internal var checks = 0
+        private set
+
+    private fun mayTalk(uid: Int): Boolean {
+        verdicts[uid]?.let { return it }
+        checks++
+        val verdict = isKeyboard(uid) && trust(uid)
+        if (verdicts.size >= MAX_VERDICTS) verdicts.clear() // a flood of distinct uids cannot grow this without bound
+        verdicts[uid] = verdict
+        return verdict
+    }
+
+    private fun isKeyboard(uid: Int): Boolean {
+        val packages = packagesOf(uid) ?: return false
+        return packages.any { it in KEYBOARD_PACKAGES }
+    }
+
     /** Builds the session (null = no speech model). Replaceable for tests. */
     internal var sessionFactory: (Context, SessionConfig, SessionListener) -> DictationSession? =
         { context, config, listener -> SessionFactory.create(context, config, listener) }
@@ -66,6 +95,7 @@ class VoiceService : Service() {
     /** The last client unbound: whatever it was dictating is no longer wanted. */
     override fun onUnbind(intent: Intent): Boolean {
         cancelActive()
+        verdicts.clear()
         return false
     }
 
@@ -79,8 +109,8 @@ class VoiceService : Service() {
     }
 
     internal fun handle(msg: Message) {
-        // Untrusted callers are ignored without a reply.
-        if (!trust(msg.sendingUid)) return
+        // Untrusted callers are ignored without a reply, before any of their data is touched.
+        if (!mayTalk(msg.sendingUid)) return
         val replyTo = msg.replyTo
         when (msg.what) {
             P.MSG_START -> if (replyTo != null) start(msg, replyTo)
@@ -212,6 +242,9 @@ class VoiceService : Service() {
     }
 
     private companion object {
+        /** The keyboard's release and debug package names: the only apps that may use the add-on. */
+        val KEYBOARD_PACKAGES = setOf(P.KEYBOARD_PACKAGE, P.KEYBOARD_DEBUG_PACKAGE)
+        const val MAX_VERDICTS = 64
         val LANGUAGE = Regex("^(auto|[a-z]{2,3})$")
     }
 }

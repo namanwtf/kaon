@@ -162,7 +162,7 @@
     <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing. It cannot be undone.</string>
     <string name="ui_priv_clear_confirm_yes">Clear</string>
     <string name="ui_priv_export">Export learned words</string>
-    <string name="ui_priv_export_summary">Save them to a file you choose.</string>
+    <string name="ui_priv_export_summary">Save them to a file you choose. The file holds the words you typed in plain text, so keep it private.</string>
     <string name="ui_priv_import">Import learned words</string>
     <string name="ui_priv_import_summary">Add words from a file you exported before.</string>
     <string name="ui_priv_not_available">Not available in this version yet.</string>

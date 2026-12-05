@@ -42,6 +42,12 @@ class InputLogicProviderHooksTest {
     }
 
     @Test
+    fun aFieldThatAsksForNoSuggestionsIsStartedAsNotLearning() {
+        logic.startInput(FakeTextEditor(), profile(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS))
+        assertEquals(listOf("fr_azerty" to true), provider.started)
+    }
+
+    @Test
     fun tappingASuggestionIsReportedAsAPick() {
         logic.startInput(FakeTextEditor(), profile(InputType.TYPE_CLASS_TEXT))
         logic.onText("h")

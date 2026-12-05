@@ -215,6 +215,24 @@ class InputLogicSwipeTest {
     }
 
     @Test
+    fun nothingIsLearnedInAFieldThatAsksForNoSuggestions() {
+        start(profile(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS))
+        logic.onSwipeWords(listOf("hello", "hells"))
+        assertEquals("hello |", ed.dump())
+        assertTrue(provider.committed.isEmpty())
+        logic.onCandidate(1)
+        assertEquals("hells |", ed.dump())
+        assertTrue(provider.committed.isEmpty())
+    }
+
+    @Test
+    fun swipedWordsAreStillLearnedInAnOrdinaryField() {
+        start()
+        logic.onSwipeWords(listOf("hello"))
+        assertEquals(listOf<Pair<String, String?>>("hello" to null), provider.committed)
+    }
+
+    @Test
     fun swipeWordsAreIgnoredInFieldsThatAreNotPlainText() {
         for (type in listOf(
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,

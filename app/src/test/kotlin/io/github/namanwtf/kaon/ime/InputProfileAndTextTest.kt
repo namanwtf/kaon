@@ -70,6 +70,14 @@ class InputProfileTest {
     }
 
     @Test
+    fun noSuggestionsFlagIsReportedOnlyForTextFields() {
+        assertTrue(text(flags = InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).noSuggestions)
+        assertFalse(text().noSuggestions)
+        assertFalse(InputProfile.from(InputType.TYPE_CLASS_NUMBER, 0, null, 0).noSuggestions)
+        assertFalse(InputProfile.NONE.noSuggestions)
+    }
+
+    @Test
     fun personNamesAreNotAutoCorrected() {
         val p = text(InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
         assertTrue(p.composing)

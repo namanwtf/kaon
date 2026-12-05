@@ -47,9 +47,17 @@ class VoiceServiceTest {
     private lateinit var service: VoiceService
 
     private val keyboard = 10_001
-    private val otherSignedApp = 10_002
+    private val secondKeyboard = 10_002
     private val stranger = 10_003
-    private val trustedUids = setOf(keyboard, otherSignedApp)
+    /** Signed with the add-on's key, but not the keyboard (another app of the same developer, or a leaked key). */
+    private val sameKeyOtherApp = 10_004
+    private val trustedUids = setOf(keyboard, secondKeyboard, sameKeyOtherApp)
+    private val packages = mapOf(
+        keyboard to arrayOf("io.github.namanwtf.kaon"),
+        secondKeyboard to arrayOf("io.github.namanwtf.kaon.debug"),
+        stranger to arrayOf("com.example.stranger"),
+        sameKeyOtherApp to arrayOf("com.example.samekey"),
+    )
 
     /** Blocks in read() until abort() or stop(), like a quiet microphone. */
     private class QuietMic : AudioSource {
@@ -78,6 +86,7 @@ class VoiceServiceTest {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
         service = Robolectric.setupService(VoiceService::class.java)
         service.trust = { it in trustedUids }
+        service.packagesOf = { packages[it] }
         service.sessionFactory = { _, config, listener ->
             if (!haveModel) null else {
                 configs += config
@@ -142,6 +151,61 @@ class VoiceServiceTest {
         assertTrue(mics.isEmpty(), "no session may be created for an untrusted caller")
     }
 
+    @Test fun anAppSignedWithTheSameKeyThatIsNotTheKeyboardIsIgnored() {
+        val c = Client()
+        service.handle(msg(sameKeyOtherApp, P.MSG_START, c.messenger, DictationOptions()))
+        service.handle(msg(sameKeyOtherApp, P.MSG_QUERY_STATUS, c.messenger))
+        idle()
+        assertTrue(c.events.isEmpty(), "only the keyboard is served: ${c.whats()}")
+        assertTrue(mics.isEmpty())
+    }
+
+    @Test fun aUidWithoutKnownPackagesIsIgnored() {
+        val c = Client()
+        service.packagesOf = { null }
+        service.handle(msg(keyboard, P.MSG_QUERY_STATUS, c.messenger))
+        idle()
+        assertTrue(c.events.isEmpty())
+    }
+
+    @Test fun theDebugKeyboardIsServedToo() {
+        val c = Client()
+        startOk(c, uid = secondKeyboard)
+        assertTrue(P.EVT_READY in c.whats())
+    }
+
+    @Test fun aFloodFromAStrangerCostsOneCheckNotOnePerMessage() {
+        val c = Client()
+        repeat(500) { service.handle(msg(stranger, P.MSG_QUERY_STATUS, c.messenger)) }
+        idle()
+        assertEquals(1, service.checks, "the verdict is cached per uid")
+        assertTrue(c.events.isEmpty())
+    }
+
+    @Test fun theKeyboardsVerdictIsCachedToo() {
+        val c = Client()
+        startOk(c)
+        repeat(50) { service.handle(msg(keyboard, P.MSG_QUERY_STATUS, c.messenger)) }
+        idle()
+        assertEquals(1, service.checks)
+    }
+
+    @Test fun theVerdictsAreForgottenWhenTheLastClientUnbinds() {
+        val c = Client()
+        service.handle(msg(stranger, P.MSG_QUERY_STATUS, c.messenger))
+        service.onUnbind(Intent())
+        service.handle(msg(stranger, P.MSG_QUERY_STATUS, c.messenger))
+        assertEquals(2, service.checks)
+    }
+
+    @Test fun aFloodOfDistinctUidsDoesNotGrowTheCacheWithoutBound() {
+        val c = Client()
+        repeat(1000) { service.handle(msg(20_000 + it, P.MSG_QUERY_STATUS, c.messenger)) }
+        assertEquals(1000, service.checks)
+        assertTrue(service.cachedVerdicts <= 64, "cache size ${service.cachedVerdicts}")
+        assertTrue(c.events.isEmpty())
+    }
+
     @Test fun anUntrustedCallerThatSendsAndDiesCannotDisturbTheKeyboardsSession() {
         val kb = Client()
         startOk(kb)
@@ -156,7 +220,7 @@ class VoiceServiceTest {
     @Test fun aTrustedSecondCallerWithADeadReplyTargetDoesNotCancelTheRunningSession() {
         val kb = Client()
         startOk(kb)
-        service.handle(msg(otherSignedApp, P.MSG_START, deadMessenger(), DictationOptions()))
+        service.handle(msg(secondKeyboard, P.MSG_START, deadMessenger(), DictationOptions()))
         idle()
         assertFalse(mics.single().aborted)
     }
@@ -167,7 +231,7 @@ class VoiceServiceTest {
         val first = Client()
         val second = Client()
         startOk(first)
-        service.handle(msg(otherSignedApp, P.MSG_START, second.messenger, DictationOptions()))
+        service.handle(msg(secondKeyboard, P.MSG_START, second.messenger, DictationOptions()))
         idle()
         assertEquals(listOf(VoiceError.BUSY), second.errors())
         assertEquals(listOf(EndReason.ERROR), second.endReasons())
@@ -240,10 +304,10 @@ class VoiceServiceTest {
         assertTrue(mics.single().released)
     }
 
-    @Test fun cancelFromAnotherSignedAppOrAnotherReplyTargetIsIgnored() {
+    @Test fun cancelFromAnsecondKeyboardOrAnotherReplyTargetIsIgnored() {
         val c = Client()
         startOk(c)
-        service.handle(msg(otherSignedApp, P.MSG_CANCEL, c.messenger)) // right target, wrong uid
+        service.handle(msg(secondKeyboard, P.MSG_CANCEL, c.messenger)) // right target, wrong uid
         service.handle(msg(keyboard, P.MSG_CANCEL, Client().messenger)) // right uid, wrong target
         service.handle(msg(keyboard, P.MSG_CANCEL, null))
         idle()

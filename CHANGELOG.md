@@ -17,6 +17,21 @@
 
 ### Changed
 
+- Swipe typing: the engine is no longer rebuilt every time the keyboard appears. It is prepared once per show (and not
+  at all when swipe typing is off or the field is a password, email, URL or number field), kept for 45 seconds after
+  the keyboard hides so that switching between fields is instant, and then freed by a single timer; switching swipe
+  typing off or closing the keyboard service frees it at once.
+- Kaon Voice add-on: the dictation service now serves only the Kaon keyboard (its package must own the sending uid, on
+  top of the existing same-signature check), remembers that verdict per app while bound, and ignores other apps'
+  messages cheaply, so a flood of messages from another app costs almost nothing.
+- The keyboard no longer starts androidx's EmojiCompat and ProcessLifecycle initializers when it starts (EmojiCompat can
+  ask a system font provider for a downloadable emoji font, which does not fit an app that never needs the network;
+  neither is used). `tools/privacy_check.py` now also fails the build if the keyboard declares any component other
+  than its input method service, settings activity, start-up provider and profile installer receiver, if an
+  unexpected start-up initializer appears, or if `allowBackup` is not `false`.
+- The Export learned words screen says that the file holds the typed words in plain text.
+- Swiped, flicked and dictated words are no longer learned in fields that ask for no suggestions (the same fields where
+  typed words were already not learned).
 - Capital letters follow the language of the keyboard, not the phone's: with a Turkish keyboard a shifted swipe of
   "iyi" gives "İyi", a shifted flick gives "İyi" (caps lock "İYİ", "ılık" becomes "ILIK"), and the flick lands on the
   dotless ı key. Other languages are unchanged.

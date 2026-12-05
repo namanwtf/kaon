@@ -23,7 +23,8 @@ data class EnterAction(val kind: EnterKind, val actionId: Int, val label: String
  *
  * @property layer which page to open: the language layout, the numeric pad or the phone pad
  * @property variant extra keys for email / URL fields, number row for passwords
- * @property incognito nothing typed here may be learned (password fields and apps that ask for no personalised learning)
+ * @property incognito nothing typed here may be learned (password fields and apps that ask for no personalised learning);
+ *   fields that ask for no suggestions are not learned from either, see [noSuggestions]
  * @property composing whether the word being typed may be shown as underlined composing text with suggestions
  * @property autoCorrect whether auto-correction may run here at all
  * @property enter what the enter key does
@@ -50,6 +51,15 @@ data class InputProfile(
      */
     val allowsDictation: Boolean
         get() = layer == LayerKind.LETTERS && variant == FieldVariant.TEXT && !isPassword
+
+    /**
+     * The app asked for no suggestions in this text field (`TYPE_TEXT_FLAG_NO_SUGGESTIONS`, set by apps for search boxes,
+     * codes, usernames and other text that is not prose). Nothing typed, swiped, flicked or dictated here is learned,
+     * even though the field is not [incognito] in every other respect.
+     */
+    val noSuggestions: Boolean
+        get() = (inputType and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT &&
+            (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
 
     companion object {
         /** Profile used when no field is attached. */

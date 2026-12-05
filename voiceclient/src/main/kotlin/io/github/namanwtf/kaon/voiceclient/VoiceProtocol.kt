@@ -28,6 +28,11 @@ object VoiceProtocol {
     const val ADDON_PACKAGE = "io.github.namanwtf.kaon.voice"
     /** Debug builds of the add-on carry this suffix, like the debug keyboard. */
     const val ADDON_DEBUG_PACKAGE = "$ADDON_PACKAGE.debug"
+
+    /** The keyboard: the only app the add-on serves (besides being signed with the same key). */
+    const val KEYBOARD_PACKAGE = "io.github.namanwtf.kaon"
+    const val KEYBOARD_DEBUG_PACKAGE = "$KEYBOARD_PACKAGE.debug"
+
     const val SERVICE_CLASS = "io.github.namanwtf.kaon.voice.service.VoiceService"
     const val ONBOARDING_CLASS = "io.github.namanwtf.kaon.voice.ui.OnboardingActivity"
 

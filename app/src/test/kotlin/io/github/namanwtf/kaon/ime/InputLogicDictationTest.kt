@@ -240,6 +240,15 @@ class InputLogicDictationTest {
     }
 
     @Test
+    fun nothingIsLearnedInAFieldThatAsksForNoSuggestions() {
+        start(profile(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS))
+        provider.committed.clear()
+        assertTrue(logic.insertDictation("hello big world."))
+        assertEquals("hello big world. |", ed.dump())
+        assertTrue(provider.committed.isEmpty())
+    }
+
+    @Test
     fun nothingIsLearnedWhenIncognitoIsForcedInTheSettings() {
         logic.config.incognitoForce = true
         start()

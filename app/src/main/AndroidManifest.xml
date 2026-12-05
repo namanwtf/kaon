@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Only vibration for key feedback. No INTERNET, no microphone (dictation lives in the separate Kaon Voice add-on). -->
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -35,5 +36,24 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- androidx start-up runs the initializers its libraries declare at every process start. Two of them are
+             not wanted: EmojiCompat can ask a system font provider for a downloadable emoji font (the keyboard
+             never needs the network, and draws emoji with the system font), and ProcessLifecycle only exists to
+             serve EmojiCompat here. Nothing in the app uses either. The profile installer stays: it only reads the
+             baseline profile bundled in the APK. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge"
+            tools:ignore="MissingClass">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+            <meta-data
+                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+                tools:node="remove" />
+        </provider>
     </application>
 </manifest>

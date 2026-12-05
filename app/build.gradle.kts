@@ -130,7 +130,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material:material-icons-core")
-    implementation("androidx.datastore:datastore-preferences:1.3.0")
     // Runtime for the swipe engine's neural encoder (the :swipe module compiles against the desktop artifact of the same
     // ai.onnxruntime API and version). 1.23.0 has minSdk 24 (below ours) and ships 16 KB page aligned native libraries;
     // 1.20.0 did not, and on 16 KB devices its JNI shim failed to load. Keep both versions in step.

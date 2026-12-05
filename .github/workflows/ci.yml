@@ -40,7 +40,7 @@ jobs:
       - name: Debug APK
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :app:assembleDebug
       - name: Privacy check (no network permission, no trackers)
-        run: python3 -I tools/privacy_check.py app/build/outputs/apk/debug/*.apk
+        run: python3 -I tools/privacy_check.py --debug app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: kaon-debug-apk

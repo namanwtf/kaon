@@ -121,6 +121,13 @@ class InputLogic(
     val currentCandidates: List<Candidate> get() = candidates
     val incognito: Boolean get() = profile.incognito || config.incognitoForce
 
+    /**
+     * Whether words typed, swiped, flicked or dictated in this field may be shown to the provider for learning. False in
+     * incognito fields and in fields that ask for no suggestions (the app says its text is not prose). Every learning
+     * hook goes through this one check.
+     */
+    private val learns: Boolean get() = !incognito && !profile.noSuggestions
+
     private val smartText: Boolean get() = profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT
 
     // ---- field lifecycle ----
@@ -129,7 +136,7 @@ class InputLogic(
         this.editor?.finishComposingText()
         this.editor = editor
         this.profile = profile
-        provider.onInputStarted(languageId, incognito)
+        provider.onInputStarted(languageId, !learns)
         prepareFlickWords(languageId)
         resetTransientState()
         if (editor?.expectedSelection(probe) == true) pushState(probe[0], probe[1], probe[2], probe[3], base = true)
@@ -328,7 +335,7 @@ class InputLogic(
         composing.append(ac.typed)
         ed.setComposingText(composing)
         rejectedWord = ac.typed
-        if (!incognito) provider.onAutoCorrectRejected(ac.typed, ac.corrected, languageId)
+        if (learns) provider.onAutoCorrectRejected(ac.typed, ac.corrected, languageId)
         return true
     }
 
@@ -352,7 +359,7 @@ class InputLogic(
      * on, and a selection is replaced. Nothing is sent: no Enter, no editor action, whatever the text says.
      *
      * Not done (returns false) in password fields and everywhere [InputProfile.allowsDictation] is false. In an incognito
-     * field nothing is shown to the provider for learning; elsewhere the words are, like typed ones. One backspace
+     * field, and in a field that asks for no suggestions, nothing is shown to the provider for learning; elsewhere the words are, like typed ones. One backspace
      * right after removes the whole insertion again ([undoDictation]).
      */
     fun insertDictation(raw: String, language: String? = null): Boolean {
@@ -388,7 +395,7 @@ class InputLogic(
             spaceAutoInserted = spaceWanted
             pendingSpaceAfter = null
             lastSpaceAt = NEVER
-            if (!incognito) learnFrom(text, TextUtil.previousWords(before, 0, 1).lastOrNull())
+            if (learns) learnFrom(text, TextUtil.previousWords(before, 0, 1).lastOrNull())
         }
         afterEdit()
         lastDictation = DictationCommit(inserted, replaced) // after afterEdit(), which does not touch it
@@ -429,7 +436,7 @@ class InputLogic(
     /**
      * A swipe produced [words] (best first, already cased). The best one is committed followed by a space, after finishing
      * any word being typed; all of them go to the strip so a tap can swap the choice. Backspace right after removes the
-     * word again. Learning happens only outside incognito fields. Does nothing unless this is a plain text field.
+     * word again. Learning happens only where [learns] (not in incognito or no-suggestion fields). Does nothing unless this is a plain text field.
      */
     fun onSwipeWords(words: List<String>) {
         val ed = editor ?: return
@@ -454,7 +461,7 @@ class InputLogic(
             spaceAutoInserted = true
             pendingSpaceAfter = null
             lastSpaceAt = clock()
-            if (!incognito) provider.onWordCommitted(best, previous, languageId)
+            if (learns) provider.onWordCommitted(best, previous, languageId)
             candidates = words.take(SLOTS).mapIndexed { i, w ->
                 Candidate(w, if (i == 0) CandidateKind.TYPED else CandidateKind.CORRECTION)
             }
@@ -479,7 +486,7 @@ class InputLogic(
             lastSwipe = SwipeCommit(cand.text)
             spaceAutoInserted = true
             lastSpaceAt = clock()
-            if (!incognito) {
+            if (learns) {
                 val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
                 provider.onWordCommitted(cand.text, previous, languageId)
             }
@@ -536,7 +543,7 @@ class InputLogic(
                 val text = before.subSequence(before.length - n, before.length).toString()
                 ed.deleteSurroundingText(n, 0)
                 // only plain text fields that learn take part in undo: nothing typed in a password or incognito field is kept
-                if (profile.composing && !incognito) deleted = WordDeletion(text, ed.textBefore(ANCHOR_LENGTH).toString())
+                if (profile.composing && learns) deleted = WordDeletion(text, ed.textBefore(ANCHOR_LENGTH).toString())
             }
         }
         afterEdit()
@@ -590,7 +597,7 @@ class InputLogic(
      * A flick up on a letter key: [word] (already cased) is inserted the way a picked suggestion is: it replaces the word
      * being typed, gets a space after it and adds the missing space before it when it follows a word directly. It is shown
      * to the provider for learning as a typed word (with its word pair), not as a picked suggestion (no pick boost), and
-     * never in an incognito field, where the gesture is off anyway.
+     * never in an incognito or no-suggestion field, where the gesture is off anyway.
      */
     fun onFlickWord(word: String) {
         val ed = editor ?: return
@@ -619,7 +626,7 @@ class InputLogic(
         spaceAutoInserted = spaceWanted && smartText
         pendingSpaceAfter = null
         lastSpaceAt = if (spaceAutoInserted) clock() else NEVER
-        if (!incognito) {
+        if (learns) {
             provider.onWordCommitted(text, previous, languageId)
             if (picked) provider.onSuggestionPicked(text, previous, languageId)
         }
@@ -782,7 +789,7 @@ class InputLogic(
         ed.commitText(out)
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator) else null
         rejectedWord = null
-        if (!incognito) provider.onWordCommitted(out, previous, languageId)
+        if (learns) provider.onWordCommitted(out, previous, languageId)
     }
 
     private fun afterEdit() {
@@ -825,7 +832,7 @@ class InputLogic(
      * layout changes). Nothing is asked of it, and nothing is prepared where it would not be used anyway.
      */
     fun prepareFlickWords(layoutId: String) {
-        if (config.flickWords && config.suggestions && !incognito) flickPredictor?.prepare(layoutId)
+        if (config.flickWords && config.suggestions && learns) flickPredictor?.prepare(layoutId)
     }
 
     /** The keyboard is hidden: the flick-up predictor frees what it holds. */
@@ -836,7 +843,7 @@ class InputLogic(
     /** The words of the flick-up gesture: none unless the field shows suggestions and is not incognito. */
     private fun publishFlickWords(request: SuggestionRequest?, result: List<Candidate>) {
         val predictor = flickPredictor
-        val words = if (request != null && predictor != null && config.flickWords && config.suggestions && !incognito) {
+        val words = if (request != null && predictor != null && config.flickWords && config.suggestions && learns) {
             predictor.predict(request, result)
         } else emptyList()
         if (words == lastFlickWords) return

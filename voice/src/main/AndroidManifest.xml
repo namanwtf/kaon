@@ -22,7 +22,8 @@
         android:theme="@style/Theme.KaonVoice">
 
         <!-- Bound by the Kaon keyboard only while dictating. Exported so another app can bind it, but every
-             message is rejected unless the caller is signed with this app's certificate (checked in code). -->
+             message is ignored unless the sender is the keyboard package AND is signed with this app's
+             certificate (checked in code, once per uid). No signature-level permission: see docs/VOICE.md. -->
         <service
             android:name=".service.VoiceService"
             android:exported="true"
