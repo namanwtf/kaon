@@ -123,7 +123,9 @@ jobs:
           for f in "${apks[@]}"; do
             case "$f" in *-unsigned.apk) echo "::error::$f is not signed"; exit 1 ;; esac
             "$bt/apksigner" verify --verbose --print-certs "$f" > "$RUNNER_TEMP/certs.txt"
-            cert="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt")"
+            # apksigner labels signers by scheme ("V2 Signer: ...", "Signer #1 ..."): take every
+            # certificate digest it prints and require that they are all the same single value.
+            cert="$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | sort -u)"
             want="$(tr -d ':' <<< "$EXPECTED_CERT_SHA256" | tr 'A-F' 'a-f')"
             if [ "$cert" != "$want" ]; then echo "::error::$f is signed with $cert, expected $want"; exit 1; fi
             package="$("$bt/aapt2" dump badging "$f" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
