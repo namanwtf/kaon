@@ -1,0 +1,37 @@
+Kaon swipe engine (module :swipe) - third-party notices
+========================================================
+
+The module is licensed GPL-3.0-only, like the rest of Kaon.
+
+CleverKeys (https://github.com/tribixbite/CleverKeys), GPL-3.0-only
+  - Source files whose header says "Derived from CleverKeys" are modified ports of the
+    CleverKeys swipe code: SwipeFeaturizer, SwipeLayout, Emissions (and the EmissionModel
+    interface), OnnxEmissionModel, SwipeBeamDecoder, SwipeEngine, and the test
+    SwipeGoldenParityTest.
+  - Kaon-original (no CleverKeys code): SwipeLexicon (array trie, builder, word folding; it keeps
+    the CleverKeys scoring convention logFreq = ln(freq + 1e-10)), GeometricEmissionModel, and
+    the tests SwipeEngineTest, SwipeLexiconTest, SwipeAccuracyBenchmarkTest, SyntheticSwipes,
+    SwipeTestData.
+  - src/main/resources/swipe/kaon_swipe_encoder.onnx is the CleverKeys CTC swipe encoder
+    (src/main/assets/models/ctc_swipe_encoder.onnx), unmodified, distributed by CleverKeys under
+    GPL-3.0. Per CleverKeys' own NOTICE it was trained from scratch by CleverKeys on data derived
+    from the swipe.futo.org dataset and the How-We-Swipe dataset, which CleverKeys states are
+    MIT-licensed, and no FUTO model weights or outputs were used. These are CleverKeys'
+    statements; Kaon has not audited the training. Details in
+    src/main/resources/swipe/NOTICE.txt.
+  - src/test/resources/swipe/ctc_golden.json is a CleverKeys test fixture
+    (src/test/resources/ctc/ctc_golden.json): reference featurizer/decoder outputs.
+  - src/test/resources/swipe/swipes.jsonl is copied from the CleverKeys repository
+    (model/swipes.jsonl): two recorded swipe traces ("counsel", "now") on a 360 px QWERTY grid.
+    CleverKeys distributes it under GPL-3.0 and does not document which dataset the traces come
+    from. Test fixture only, not shipped.
+
+ONNX Runtime (https://github.com/microsoft/onnxruntime), MIT License,
+Copyright (c) Microsoft Corporation
+  - Used through its Java API (com.microsoft.onnxruntime:onnxruntime[-android]); compile-only
+    here, supplied at runtime by the application. Not bundled in this module.
+
+wordfreq (https://github.com/rspeer/wordfreq), data CC BY-SA 4.0
+  - src/test/resources/swipe/en_wordfreq_50k.tsv (test and benchmark fixture only, not shipped)
+    is a selection of the most frequent words of the CleverKeys English lexicon, which
+    CleverKeys derived from wordfreq data; see the header of that file.

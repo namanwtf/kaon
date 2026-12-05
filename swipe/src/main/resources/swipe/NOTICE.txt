@@ -1,0 +1,24 @@
+Kaon swipe encoder (swipe/kaon_swipe_encoder.onnx)
+==================================================
+
+The file kaon_swipe_encoder.onnx is the CTC swipe-emission encoder of CleverKeys
+(https://github.com/tribixbite/CleverKeys, file src/main/assets/models/ctc_swipe_encoder.onnx),
+copied unmodified and renamed.
+
+  SHA-256: 84718e6ebc8020176f27b9668e50922a765c96838307b640a8db9ab0549e88e5
+  License: GNU General Public License v3.0 only (GPL-3.0-only)
+  Copyright (C) tribixbite and contributors
+
+Provenance, as stated in the CleverKeys NOTICE: the encoder was trained from scratch by the
+CleverKeys project and is distributed under GPL-3.0. Its training data was derived from
+
+  - the swipe.futo.org dataset (FUTO), MIT License
+    https://huggingface.co/datasets/futo-org/swipe.futo.org
+  - the How-We-Swipe shape-writing dataset (Luis A. Leiva, Sunjun Kim, Wenzhe Cui, Xiaojun Bi,
+    Antti Oulasvirta), MIT License, https://osf.io/sj67f/
+
+According to the same NOTICE, no FUTO model weights and no FUTO model outputs were used in
+training. Kaon does not include any FUTO model weights.
+
+Graph contract: inputs features [1,2,64] float32, layout_keys [1,64,2] float32,
+layout_mask [1,64] bool; output log_emissions [1,32,65] float32 (blank at column 64).
