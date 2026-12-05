@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "kaon"
+
+include(":app")          // the keyboard (Android): input method service, keyboard view, settings
+include(":prediction")   // dictionary, next-word prediction, autocorrect (pure Kotlin)
+include(":gestures")     // flick / trackpad / delete-word gesture classifier (pure Kotlin)
+include(":voicecleanup") // rules-based dictation clean-up (pure Kotlin)

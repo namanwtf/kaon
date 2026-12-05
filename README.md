@@ -1,2 +1,58 @@
-# kaon
-Kaon — private, powerful open-source Android keyboard. Part of the Cosmos suite.
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Kaon" width="128">
+</p>
+
+<h1 align="center">Kaon</h1>
+<p align="center"><b>A private, beautiful keyboard that goes easy on your battery.</b><br>
+Part of <i>Cosmos</i>, a suite of open-source Android apps, with <a href="https://github.com/namanwtf/atom">Atom</a> (assistant) and <a href="https://github.com/namanwtf/orbit">Orbit</a> (maps).</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue"></a>
+  <a href="https://github.com/namanwtf/kaon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/namanwtf/kaon/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="No INTERNET permission" src="https://img.shields.io/badge/network-none-success">
+</p>
+
+Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder,
+gesture handling, voice typing and settings. It offers:
+
+* **Swipe typing with Kaon's own open-source engine** (no Google gesture library, nothing to download).
+* **BlackBerry-style gestures**, each one switchable: flick up from a key to insert its predicted word, swipe left to
+  delete the previous word, swipe down for numbers and symbols, drag on the space bar to move the cursor.
+* **On-device voice typing** that cleans up fillers, stutters and self-corrections and adds punctuation. The speech
+  model runs on your phone, only while you dictate, and ships in a separate add-on so the keyboard itself never needs
+  the network.
+* **A distinctive, Material You design** with smooth animations.
+
+See [CHANGELOG.md](CHANGELOG.md) for what each release contains and what is still missing.
+
+## Install
+
+Download the APK from the [latest release](https://github.com/namanwtf/kaon/releases/latest), or add this repository
+to [Obtainium](https://obtainium.imranr.dev/). Almost every phone needs `kaon-<version>-arm64-v8a.apk`. Then open
+Kaon and follow the setup. Releases are signed with the project key; the certificate SHA-256 is printed in each
+release's notes.
+
+## Privacy and battery
+
+* The keyboard app declares **no INTERNET permission**: it cannot send anything anywhere. CI fails if that changes
+  (`tools/privacy_check.py`).
+* No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
+  device. Incognito fields are respected: nothing is learned from them.
+* No background services, wake locks or polling. The swipe engine only runs while your finger is on the keyboard; the
+  voice model is loaded only while you dictate.
+
+## Credits and licences
+
+Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).
+
+* [CleverKeys](https://github.com/tribixbite/CleverKeys) (GPL-3.0): the neural swipe-typing approach and its trained
+  CTC encoder, which is distributed under GPL-3.0 and was trained on MIT-licensed data (see `NOTICE`).
+* [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT): runs the swipe model.
+* [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) and Silero VAD (MIT): voice typing in the Kaon Voice add-on.
+* [wordfreq](https://github.com/rspeer/wordfreq) (word-frequency data, CC BY-SA 4.0): the word lists behind the
+  dictionaries and the swipe test lexicon.
+
+## Building
+
+Everything is built in CI (GitHub Actions). Locally: JDK 21, the Android SDK (platform 37, NDK 28.0.13004108) and
+`./gradlew assembleDebug`. Modules: `app` (keyboard), `prediction`, `swipe`, `gestures`, `voicecleanup` (pure Kotlin, fast unit tests). Release signing keys are never stored in the repository.

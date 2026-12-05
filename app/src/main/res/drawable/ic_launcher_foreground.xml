@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kaon mark: a kaon decays into a V of two curved tracks; together with the stem it reads as a K. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M38,31 L38,77"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFE5EDFF" />
+    <path
+        android:pathData="M38,54 Q56,50 75,31"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeColor="#FF4F8BFF" />
+    <path
+        android:pathData="M38,54 Q56,58 75,77"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFA06BFF" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M31.5,54 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" />
+</vector>
