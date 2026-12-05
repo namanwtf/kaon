@@ -10,9 +10,12 @@ import kotlin.math.hypot
 import kotlin.math.max
 
 /**
- * Injects single-finger touches through [UiAutomation], in screen coordinates. Events carry real timestamps and the pauses
- * between them are the gesture's own timing (a tap lasts [TAP_MS], a stroke moves at a fixed speed); they are part of
- * what is being simulated, not a wait for the app, so they are the one place where the tests pace themselves.
+ * Injects single-finger touches through [UiAutomation], in screen coordinates. The pauses between events are the gesture's
+ * own pacing (a tap lasts [TAP_MS], a stroke moves at a fixed speed); they are part of what is being simulated, not a wait
+ * for the app, so they are the one place where the tests pace themselves. The timestamps on the events are the intended
+ * ones (down time plus the planned offset), not the moment each was sent: a slow or busy emulator can make a sleep
+ * overrun, and a gesture meant to last 120 ms must not turn into a 300 ms drag that the keyboard rightly reads as slow.
+ * Events are never stamped in the future, because a sleep never ends early.
  */
 class TouchInjector(private val automation: UiAutomation) {
 
@@ -20,7 +23,7 @@ class TouchInjector(private val automation: UiAutomation) {
         val down = SystemClock.uptimeMillis()
         inject(down, down, MotionEvent.ACTION_DOWN, x, y)
         SystemClock.sleep(TAP_MS)
-        inject(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y)
+        inject(down, down + TAP_MS, MotionEvent.ACTION_UP, x, y)
     }
 
     /**
@@ -33,6 +36,7 @@ class TouchInjector(private val automation: UiAutomation) {
         val down = SystemClock.uptimeMillis()
         inject(down, down, MotionEvent.ACTION_DOWN, first.x, first.y)
         var last = first
+        var planned = down
         var lifted = false
         try {
             for (i in 1 until points.size) {
@@ -42,16 +46,18 @@ class TouchInjector(private val automation: UiAutomation) {
                 for (s in 1..steps) {
                     val f = s.toFloat() / steps
                     SystemClock.sleep(stepMs)
-                    inject(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, from.x + (to.x - from.x) * f, from.y + (to.y - from.y) * f)
+                    planned += stepMs
+                    inject(down, planned, MotionEvent.ACTION_MOVE, from.x + (to.x - from.x) * f, from.y + (to.y - from.y) * f)
                 }
                 last = to
             }
             SystemClock.sleep(stepMs)
+            planned += stepMs
             lifted = true
-            inject(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, last.x, last.y)
+            inject(down, planned, MotionEvent.ACTION_UP, last.x, last.y)
         } finally {
             // never leave a finger down on the device if an injection failed half way
-            if (!lifted) runCatching { inject(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, last.x, last.y) }
+            if (!lifted) runCatching { inject(down, maxOf(planned, down), MotionEvent.ACTION_CANCEL, last.x, last.y) }
         }
     }
 
