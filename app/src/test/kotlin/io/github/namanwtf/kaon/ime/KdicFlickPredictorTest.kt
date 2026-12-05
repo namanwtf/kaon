@@ -1,13 +1,21 @@
 package io.github.namanwtf.kaon.ime
 
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gesture.NoFlickWords
 import io.github.namanwtf.kaon.gesture.SeedFlickPredictor
 import io.github.namanwtf.kaon.ime.PredictionTestSupport.request
 import io.github.namanwtf.kaon.ime.swipe.KdicSwipeWordSource
+import java.io.ByteArrayInputStream
+import java.io.InputStream
+import java.util.concurrent.AbstractExecutorService
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -126,6 +134,213 @@ class KdicFlickPredictorTest {
             assertEquals(w.word[3].toString(), w.letter)
         }
         assertEquals(emptyList(), predictor(NoFlickWords).predict(request("l'", language = "fr_azerty"), emptyList()))
+    }
+
+    @Test
+    fun accentsAreFoldedWhenCheckingThatAWordContinuesWhatWasTyped() {
+        // "ec" is the start of "\u00e9cole" once accents are ignored, and the key of the next letter is o
+        dicts.get("fr_azerty")
+        val fr = byLetter(predictor(NoFlickWords).predict(request("ec", language = "fr_azerty"), emptyList()))
+        assertEquals("\u00e9cole", fr["o"], fr.toString())
+        assertEquals("\u00e9crit", fr["r"])
+        for ((letter, w) in fr) {
+            assertEquals(w[2].toString(), letter, w)
+            assertTrue(w.length > 2)
+        }
+        // the case of what was typed is kept in front of the letter that follows
+        assertEquals("\u00c9cole", byLetter(predictor(NoFlickWords).predict(request("Ec", language = "fr_azerty"), emptyList()))["o"])
+
+        dicts.get("de_qwertz")
+        val de = byLetter(predictor(NoFlickWords).predict(request("ub", language = "de_qwertz"), emptyList()))
+        assertEquals("\u00fcber", de["e"], de.toString())
+        assertEquals("\u00fcbrigens", de["r"])
+
+        dicts.get("es_qwerty")
+        val es = byLetter(predictor(NoFlickWords).predict(request("ac", language = "es_qwerty"), emptyList()))
+        assertEquals("\u00e1cido", es["i"], es.toString())
+        assertEquals("acci\u00f3n", es["c"])
+    }
+
+    @Test
+    fun aPrefixThatIsNotTheStartOfTheWordIsNotOffered() {
+        dicts.get("fr_azerty")
+        for (w in predictor(NoFlickWords).predict(request("ec", language = "fr_azerty"), emptyList())) {
+            assertEquals(w.word.substring(0, 2).lowercase().replace('\u00e9', 'e'), "ec", w.word)
+        }
+    }
+
+    @Test
+    fun aDictionaryWordTheUserKeepsPickingTakesItsKey() {
+        dicts.get("en_qwerty")
+        val before = byLetter(predictor().predict(request("th"), emptyList()))
+        assertEquals("this", before["i"])
+        val user = store.dictionary("en")
+        repeat(3) { user.learnPick("think", true) }
+        assertEquals("think", byLetter(predictor().predict(request("th"), emptyList()))["i"])
+        assertEquals(emptyList(), user.learnedWords(), "a dictionary word is not a learned new word")
+    }
+
+    @Test
+    fun aDictionaryPairTheUserTypesOftenTakesItsKey() {
+        dicts.get("en_qwerty")
+        val user = store.dictionary("en")
+        repeat(3) { user.learnBigram("bring", "thing", previousKnown = true, nextKnown = true) }
+        assertEquals("thing", byLetter(predictor().predict(request("th", previous = listOf("bring")), emptyList()))["i"])
+        assertEquals("this", byLetter(predictor().predict(request("th", previous = listOf("give")), emptyList()))["i"])
+    }
+
+    @Test
+    fun rareNamesAndCodesDoNotFillKeys() {
+        dicts.get("en_qwerty")
+        val words = byLetter(predictor().predict(request("i"), emptyList()))
+        for (junk in listOf("ix", "iwo", "izmir")) assertFalse(junk in words.values, "$junk in ${words.values}")
+        assertTrue(words.size >= 10, words.toString())
+        assertEquals("in", words["n"])
+        dicts.get("fr_azerty")
+        val fr = byLetter(predictor().predict(request("l", language = "fr_azerty"), emptyList()))
+        for (junk in listOf("lnh", "lfp")) assertFalse(junk in fr.values, "$junk in ${fr.values}")
+        assertEquals("la", fr["a"])
+    }
+
+    @Test
+    fun aDamagedDictionaryFallsBackWithoutCrashing() {
+        val damaged = object : DictionarySource {
+            override fun has(language: String) = language == "en"
+            override fun open(language: String): InputStream = ByteArrayInputStream("this is not a dictionary".toByteArray())
+        }
+        val p = KdicFlickPredictor(KdicDictionaries(damaged), store, marker)
+        assertEquals(listOf(FlickWord("q", "quokka")), p.predict(request("th"), emptyList()))
+        assertEquals(1, marker.calls)
+        assertFalse(p.isBuilt)
+        p.prepare("en_qwerty") // a background build of a damaged file is not an error either
+        p.release()
+    }
+
+    @Test
+    fun withNoUsableDictionaryTheSeedFallbackHasNothingToGoOn() {
+        // the seed list is read from the same dictionary files: no dictionary, no words, and the flick types the key
+        val none = object : DictionarySource {
+            override fun has(language: String) = false
+            override fun open(language: String): InputStream = error("no file")
+        }
+        val d = KdicDictionaries(none)
+        val p = KdicFlickPredictor(d, store, SeedFlickPredictor(KdicSwipeWordSource(d)))
+        assertEquals(emptyList(), p.predict(request("th"), emptyList()))
+        assertEquals(emptyList(), p.predict(request(""), emptyList()))
+    }
+
+    /** Runs what it is given only when the test says so, to see what happens on which thread. */
+    private class ManualExecutor : AbstractExecutorService() {
+        val queued = ArrayList<Runnable>()
+        var shutdowns = 0
+        private var down = false
+        override fun execute(command: Runnable) {
+            if (down) throw java.util.concurrent.RejectedExecutionException()
+            queued += command
+        }
+        fun runAll() { while (queued.isNotEmpty()) queued.removeAt(0).run() }
+        override fun shutdown() { shutdowns++; down = true }
+        override fun shutdownNow(): MutableList<Runnable> { shutdowns++; down = true; return queued.toMutableList().also { queued.clear() } }
+        override fun isShutdown() = down
+        override fun isTerminated() = down
+        override fun awaitTermination(timeout: Long, unit: TimeUnit) = true
+    }
+
+    @Test
+    fun prepareBuildsTheEngineOnTheBackgroundThreadNotAtTheFirstQuestion() {
+        val ex = ManualExecutor()
+        val p = KdicFlickPredictor(dicts, store, marker) { ex }
+        assertFalse(p.isBuilt)
+        p.prepare("en_qwerty")
+        assertFalse(p.isBuilt, "nothing is built on the calling thread")
+        assertEquals(1, ex.queued.size)
+        ex.runAll()
+        assertTrue(p.isBuilt, "the background task built it")
+        assertNotNull(dicts.peek("en_qwerty"))
+        assertEquals("that", byLetter(p.predict(request("th"), emptyList()))["a"])
+        assertEquals(0, marker.calls)
+        // a language without a dictionary is not prepared at all
+        val before = ex.queued.size
+        p.prepare("xx_qwerty")
+        assertEquals(before, ex.queued.size)
+    }
+
+    @Test
+    fun releaseDropsTheEngineAndTheDictionaryItHeld() {
+        val ex = ManualExecutor()
+        val p = KdicFlickPredictor(dicts, store, marker) { ex }
+        p.predict(request("th"), emptyList())
+        assertTrue(p.isBuilt)
+        p.release()
+        assertFalse(p.isBuilt)
+        dicts.release()
+        // asking again after the keyboard is shown again builds a fresh one
+        assertEquals("that", byLetter(p.predict(request("th"), emptyList()))["a"])
+        assertTrue(p.isBuilt)
+    }
+
+    @Test
+    fun aPreparationThatIsStillQueuedWhenTheKeyboardIsHiddenBuildsNothing() {
+        val ex = ManualExecutor()
+        val p = KdicFlickPredictor(dicts, store, marker) { ex }
+        p.prepare("en_qwerty")
+        val task = ex.queued.single()
+        p.release()
+        assertEquals(1, ex.shutdowns)
+        task.run() // the task was already running when the keyboard went away
+        assertFalse(p.isBuilt, "it must not hold a dictionary nobody asked for")
+        assertEquals(null, dicts.peek("en_qwerty"))
+        // and a new input starts a new thread
+        val made = ArrayList<ManualExecutor>()
+        val q = KdicFlickPredictor(dicts, store, marker) { ManualExecutor().also { made += it } }
+        q.prepare("en_qwerty"); q.release(); q.prepare("en_qwerty")
+        assertEquals(2, made.size)
+        assertEquals(1, made[1].queued.size)
+    }
+
+    // ---- through the typing logic: which fields get words at all ----
+
+    private class Recorder : InputLogic.Listener {
+        var flick: List<FlickWord> = emptyList()
+        override fun onSuggestions(candidates: List<Candidate>) {}
+        override fun onAutoShift(shift: AutoShift) {}
+        override fun onFlickWords(words: List<FlickWord>) { flick = words }
+    }
+
+    private fun typeInto(profile: InputProfile, text: String, ex: ManualExecutor): Pair<Recorder, KdicFlickPredictor> {
+        val recorder = Recorder()
+        val predictor = KdicFlickPredictor(dicts, store, NoFlickWords) { ex }
+        val logic = InputLogic(PredictionTestSupport.provider(store, dicts), recorder).also {
+            it.flickPredictor = predictor
+            it.config.flickWords = true
+        }
+        logic.startInput(FakeTextEditor(), profile)
+        for (ch in text) logic.onText(ch.toString())
+        return recorder to predictor
+    }
+
+    @Test
+    fun aPlainTextFieldPublishesWordsThroughTheRealPredictor() {
+        val ex = ManualExecutor()
+        val (recorder, predictor) = typeInto(InputProfile.from(InputType.TYPE_CLASS_TEXT, 0, null, 0), "th", ex)
+        assertEquals("that", byLetter(recorder.flick)["a"], recorder.flick.toString())
+        assertEquals(1, ex.queued.size, "input start prepared the predictor on the background thread")
+        assertTrue(predictor.isBuilt)
+    }
+
+    @Test
+    fun incognitoAndPasswordFieldsPublishNoWordsAndNeverTouchThePredictor() {
+        val fields = mapOf(
+            "incognito" to InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, null, 0),
+            "password" to InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, 0, null, 0),
+        )
+        for ((name, profile) in fields) {
+            val ex = ManualExecutor()
+            val (recorder, predictor) = typeInto(profile, "th", ex)
+            assertEquals(emptyList(), recorder.flick, name)
+            assertFalse(predictor.isBuilt, "$name: the engine was never built")
+            assertEquals(0, ex.queued.size, "$name: nothing was prepared")
+        }
     }
 
     @Test

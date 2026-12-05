@@ -74,7 +74,11 @@ engine.nextWords(previousWord)                                              // a
 * The flick-up gesture's words come from `PredictionEngine.flickWords(typed, previousWord, atSentenceStart)`: one best word per
   next letter (`KdicFlickPredictor` puts each on its key). It walks the typed prefix's subtree once, adds the same bigram, user
   pick and learned-word evidence as `predict`, and with nothing typed uses a table of the best word per first letter that is
-  built on the first call (3 to 8 ms on a desktop JVM, see `warmUp`). About 0.05 ms per call on a desktop JVM.
+  built once per engine (3 to 8 ms on a desktop JVM, see `warmUp`; the app does it on a background thread). It keeps the three
+  best words of each letter before the user's evidence is added, so a word the user picked or paired can take a letter from a
+  more frequent one, and it drops words more than 3.5 score points below the best frequency-only word of the prefix or below
+  an absolute floor (rare names, codes), unless the user's own data or the bigram tables vouch for them. Vowel signs of
+  Indic scripts count as letters. About 0.05 ms per call on a desktop JVM.
 * Swipe typing uses the same dictionary (`KdicSwipeWordSource`): every language with a dictionary and a letter layout can
   swipe. The lexicon (about 60 000 words, 2.4 MB) is built lazily on the swipe thread; on a desktop JVM that takes
   0.2 to 0.7 s the first time, so it starts when the keyboard is shown.

@@ -125,6 +125,7 @@ class InputLogic(
         this.editor = editor
         this.profile = profile
         provider.onInputStarted(languageId, incognito)
+        prepareFlickWords(languageId)
         resetTransientState()
         if (editor?.expectedSelection(probe) == true) pushState(probe[0], probe[1], probe[2], probe[3], base = true)
         refreshSuggestions()
@@ -486,9 +487,10 @@ class InputLogic(
     }
 
     /**
-     * A flick up on a letter key: [word] (already cased) is inserted as a picked suggestion would be: it replaces the word
-     * being typed, gets a space after it, is shown to the provider for learning (never in an incognito field, where the
-     * gesture is off anyway) and adds the missing space before it when it follows a word directly.
+     * A flick up on a letter key: [word] (already cased) is inserted the way a picked suggestion is: it replaces the word
+     * being typed, gets a space after it and adds the missing space before it when it follows a word directly. It is shown
+     * to the provider for learning as a typed word (with its word pair), not as a picked suggestion (no pick boost), and
+     * never in an incognito field, where the gesture is off anyway.
      */
     fun onFlickWord(word: String) {
         val ed = editor ?: return
@@ -714,6 +716,19 @@ class InputLogic(
         candidates = result
         publish(if (config.suggestions) result else emptyList())
         publishFlickWords(request, result)
+    }
+
+    /**
+     * Lets the flick-up predictor get ready for [layoutId] off the main thread (called when input starts and when the
+     * layout changes). Nothing is asked of it, and nothing is prepared where it would not be used anyway.
+     */
+    fun prepareFlickWords(layoutId: String) {
+        if (config.flickWords && config.suggestions && !incognito) flickPredictor?.prepare(layoutId)
+    }
+
+    /** The keyboard is hidden: the flick-up predictor frees what it holds. */
+    fun releaseFlickWords() {
+        flickPredictor?.release()
     }
 
     /** The words of the flick-up gesture: none unless the field shows suggestions and is not incognito. */

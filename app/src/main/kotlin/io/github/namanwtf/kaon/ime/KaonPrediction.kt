@@ -35,8 +35,9 @@ object KaonPrediction {
         KdicSuggestionProvider(dictionaries(context), learnedData(context))
 
     /**
-     * The words behind the flick-up gesture: the prediction engine's per-letter best words, falling back to the provider's
-     * candidates and the most frequent words of the swipe word list for a language without a dictionary.
+     * The words behind the flick-up gesture: the prediction engine's per-letter best words. For a language without a
+     * (readable) dictionary the fallback is the provider's candidates and the swipe word list, which is read from the same
+     * dictionaries, so there it yields nothing either.
      */
     fun flickPredictor(context: Context): FlickPredictor {
         val dicts = dictionaries(context)

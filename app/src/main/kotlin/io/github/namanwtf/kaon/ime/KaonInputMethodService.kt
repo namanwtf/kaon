@@ -85,6 +85,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         prefs.removeListener(prefListener)
         swipe.release()
         provider.release()
+        logic.releaseFlickWords()
         super.onDestroy()
     }
 
@@ -94,7 +95,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val kv = KeyboardView(this)
         kv.listener = this
         kv.gestureHost = ServiceGestureHost()
-        kv.swipeHost = LetterKeyForwarder(swipe, provider)
+        kv.swipeHost = LetterKeyForwarder(swipe, provider) { logic.prepareFlickWords(it) }
         gestures = KeyboardGestureInterpreter(
             view = kv,
             swipeTypingLive = { swipe.isEnabled() },
@@ -171,6 +172,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView?.cancelTouches()
         swipe.release()
         provider.release()
+        logic.releaseFlickWords()
         super.onWindowHidden()
     }
 
@@ -333,12 +335,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView?.applyAutoShift(shift)
     }
 
-    /** The view publishes its letter keys to one host; swipe typing and the suggestion provider both need them. */
-    private class LetterKeyForwarder(private val swipe: SwipeTypingHost, private val provider: SuggestionProvider) :
+    /** The view publishes its letter keys to one host; swipe typing, the suggestion provider and the flick words all need them. */
+    private class LetterKeyForwarder(
+        private val swipe: SwipeTypingHost,
+        private val provider: SuggestionProvider,
+        private val prepareFlick: (String) -> Unit,
+    ) :
         SwipeTypingHost by swipe {
         override fun onLetterKeys(geometry: LetterKeyGeometry) {
             swipe.onLetterKeys(geometry)
             provider.onLetterKeys(geometry)
+            prepareFlick(geometry.layoutId)
         }
     }
 

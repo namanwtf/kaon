@@ -60,13 +60,19 @@ Haptic ticks follow the existing haptics settings (in-app switch and the system'
 
 ## Predicting the words
 
-`FlickPredictor` is the interface (`predict(request, candidates)` returns a word per letter). The default
-`KdicFlickPredictor` asks the prediction engine (`PredictionEngine.flickWords`): for each letter that can come next, the
-best word that continues what is typed (nothing typed: the best next word after the previous word, capitalised at the start
-of a sentence), ranked like the suggestion strip, with the user's learned words and pairs counted. It reads and learns
-nothing, answers in well under a millisecond, and returns nothing for an incognito request. For a language without a
-dictionary it falls back to `SeedFlickPredictor`: the suggestion candidates for the current prefix, then the most frequent
-words of the swipe word list. `FlickPredictors.factory` is the single place to swap it. What is drawn
+`FlickPredictor` is the interface (`predict(request, candidates)` returns a word per letter; `prepare` and `release` let it
+build and free its engine off the main thread when the keyboard is shown and hidden). The default `KdicFlickPredictor` asks
+the prediction engine (`PredictionEngine.flickWords`): for each letter that can come next, the best word that continues what
+is typed (ignoring case and accents: "ec" offers "école" in French), or with nothing typed the best next word after the
+previous word, capitalised at the start of a sentence. It is ranked like the suggestion strip, with the user's learned words,
+picks and pairs counted (they are read from memory; a word the user keeps choosing can take a key from a more frequent word
+of the same letter). Rare names, abbreviations and codes far below the best word of the prefix are left out, so a key that
+only has such words shows nothing. Asking writes nothing, takes well under a millisecond, and returns nothing for an
+incognito request. A word that a flick inserts is learned afterwards by the typing logic as a typed word, with its word pair;
+it does not count as a picked suggestion. For a language without a (readable) dictionary it falls back to
+`SeedFlickPredictor`: the suggestion candidates for the current prefix, then the most frequent words of the swipe word list.
+That list is read from the same dictionary files, so with no dictionary there are no words either and the flick just types
+the key. `FlickPredictors.factory` is the single place to swap it. What is drawn
 on the key is the word the flick inserts, with these differences: shift capitalises the word on the key (with caps lock the
 hint shows it capitalised while the insert is all capitals), and a word too long for the key is cut with an ellipsis on the
 key while the whole word is inserted.

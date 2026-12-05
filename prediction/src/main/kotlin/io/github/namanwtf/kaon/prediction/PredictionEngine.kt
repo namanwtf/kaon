@@ -291,8 +291,12 @@ class PredictionEngine(
      * same bonus as in [predict]; words the user picked before are boosted. Case follows [typed] ("Th" gives "That").
      *
      * Costs about as much as one [predict] call (one walk over the subtree of [typed]); with nothing typed it uses a table
-     * of the best word per first letter that is built once per engine (see [warmUp]). Words that are not letters-only
-     * continuations (an apostrophe next, the typed word itself, offensive words) are left out.
+     * of the best words per first letter that is built once per engine (see [warmUp]). Words that are not letters-only
+     * continuations (an apostrophe next, the typed word itself, offensive words) are left out, and so are rare words far
+     * below the best word of the prefix that nothing but their frequency speaks for (see the floor below), so a key that
+     * only has such words gets none. A vowel sign or virama counts as a letter (typing "\u0915" offers "\u0915\u093e", "\u0915\u0947").
+     * Each letter keeps its few best words before the user's evidence is added, so a word the user picked, typed or paired
+     * often can take the letter from a more frequent one.
      *
      * @param typed the word being typed, possibly empty
      * @param previousWord the word before it, or null at the start of a sentence
@@ -314,16 +318,15 @@ class PredictionEngine(
             } else {
                 val sink = LetterBest(dict, n, config, penalty)
                 TrieSearch.completions(dict, lowers[i].toCharArray(), config.costs, sink)
-                for (k in 0 until sink.words.size) {
-                    val w = sink.words[k] ?: continue
-                    merge(cands, Cand(w, sink.scores[k], sink.costs[k], sink.extras[k], dict, sink.nodes[k], null, false))
+                sink.forEachSlot { k ->
+                    merge(cands, Cand(sink.words[k]!!, sink.scores[k], sink.costs[k], sink.extras[k], dict, sink.nodes[k], null, false))
                 }
             }
         }
         if (user != null) {
             if (n > 0) {
                 for (w in user.completions(lowers[0])) {
-                    if (w.inDictionary || w.word.length <= n || !Character.isLetter(w.word[n])) continue
+                    if (w.inDictionary || w.word.length <= n || !isWordChar(w.word[n])) continue
                     val extra = w.word.length - n
                     merge(cands, Cand(w.word, w.zipf - config.completionPenalty * extra, 0f, extra, null, -1, w.form, true))
                 }
@@ -339,17 +342,34 @@ class PredictionEngine(
         if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, composed)
         else if (n == 0 && atSentenceStart) addStarterEvidence(cands)
 
-        // the best word of each next letter
-        val bestOfLetter = HashMap<Char, Cand>()
+        // the best word of each next letter. Words that only have their frequency to recommend them must not be far below
+        // the best such word of this prefix (the rare abbreviations and names that fill the long tail of a letter), nor
+        // below an absolute floor; words the user's own picks, words or pairs, or the bigram tables, speak for are exempt.
         val typedFold = foldString(lowers[0])
+        val pool = ArrayList<Cand>()
+        var best = Float.NEGATIVE_INFINITY
         for (c in cands.values) {
             val w = c.word
-            if (w.length <= n || !Character.isLetter(w[n]) || !foldString(w).startsWith(typedFold)) continue
-            val key = Character.toLowerCase(w[n])
+            if (w.length <= n || !isWordChar(w[n]) || !foldString(w).startsWith(typedFold)) continue
+            pool += c
+            if (!c.fromUser && !c.bigramApplied && c.score > best) best = c.score
+        }
+        val floor = maxOf(best - FLICK_DROP, FLICK_MIN_SCORE)
+        val bestOfLetter = HashMap<Char, Cand>()
+        for (c in pool) {
+            if (!c.fromUser && !c.bigramApplied && c.score < floor) continue
+            val key = Character.toLowerCase(c.word[n])
             val old = bestOfLetter[key]
             if (old == null || c.score > old.score) bestOfLetter[key] = c
         }
         return bestOfLetter.values.sortedByDescending { it.score }.map { it.toSuggestion(style, null).copy(kind = SuggestionKind.COMPLETION) }
+    }
+
+    /** True if [word] continues [typed] letter for letter, ignoring case and accents ("ec" continues "école"). */
+    fun continues(typed: String, word: String): Boolean {
+        val t = foldString(nfc(typed).lowercase())
+        val w = foldString(nfc(word).lowercase())
+        return w.length > t.length && w.startsWith(t)
     }
 
     /** Builds what [flickWords] needs for an empty word now (a few milliseconds), so the first flick does not. */
@@ -384,32 +404,61 @@ class PredictionEngine(
         dictionaries.map { dict ->
             val sink = LetterBest(dict, 0, config, 0f)
             TrieSearch.allWords(dict, sink)
-            List(sink.words.size) { k ->
-                sink.words[k]?.let { LetterWord(it, sink.nodes[k], sink.scores[k], sink.extras[k]) }
-            }.filterNotNull()
+            val out = ArrayList<LetterWord>()
+            sink.forEachSlot { k -> out += LetterWord(sink.words[k]!!, sink.nodes[k], sink.scores[k], sink.extras[k]) }
+            out
         }
     }
 
     private class LetterWord(val word: String, val node: Int, val score: Float, val extra: Int)
 
-    /** Keeps the best-scoring word for each letter at position [n], so one walk over a subtree answers all letters. */
+    /**
+     * Keeps the [PER_LETTER] best-scoring words for each letter at position [n], so one walk over a subtree answers all
+     * letters, and a word of a letter that is not its best by frequency can still win once the user's evidence is added.
+     */
     private class LetterBest(val dict: KdicDictionary, val n: Int, val config: PredictionConfig, val penalty: Float) : CandidateSink {
-        val words = arrayOfNulls<String>(dict.alphabetChars.size)
+        private val symbols = dict.alphabetChars.size
+        val words = arrayOfNulls<String>(symbols * PER_LETTER)
         val scores = FloatArray(words.size)
         val nodes = IntArray(words.size)
         val costs = FloatArray(words.size)
         val extras = IntArray(words.size)
+        val sizes = IntArray(symbols)
 
         override fun accept(node: Int, buf: CharArray, len: Int, freq: Int, flags: Int, cost: Float, extra: Int) {
             if (len <= n || config.suppressOffensive && flags and WordFlags.OFFENSIVE != 0) return
             val c = buf[n]
-            if (!Character.isLetter(c)) return
+            if (!isWordChar(c)) return
             val sym = dict.symbolOfChar(c)
-            if (sym < 0 || sym >= words.size) return
+            if (sym < 0 || sym >= symbols) return
             val score = freq / 32f - config.costWeight * cost - config.completionPenalty * extra - penalty
-            if (words[sym] != null && score <= scores[sym]) return
-            words[sym] = String(buf, 0, len)
-            scores[sym] = score; nodes[sym] = node; costs[sym] = cost; extras[sym] = extra
+            val base = sym * PER_LETTER
+            var size = sizes[sym]
+            for (i in 0 until size) {
+                if (nodes[base + i] == node) {
+                    if (score <= scores[base + i]) return
+                    for (j in i until size - 1) move(base + j + 1, base + j)
+                    size--
+                    break
+                }
+            }
+            if (size == PER_LETTER && score <= scores[base + size - 1]) return
+            var pos = size
+            while (pos > 0 && scores[base + pos - 1] < score) pos--
+            if (size == PER_LETTER) size--
+            for (j in size downTo pos + 1) move(base + j - 1, base + j)
+            words[base + pos] = String(buf, 0, len)
+            scores[base + pos] = score; nodes[base + pos] = node; costs[base + pos] = cost; extras[base + pos] = extra
+            sizes[sym] = size + 1
+        }
+
+        private fun move(from: Int, to: Int) {
+            words[to] = words[from]; scores[to] = scores[from]; nodes[to] = nodes[from]; costs[to] = costs[from]; extras[to] = extras[from]
+        }
+
+        /** The slots in use, as indices into the arrays. */
+        inline fun forEachSlot(action: (Int) -> Unit) {
+            for (sym in 0 until symbols) for (k in 0 until sizes[sym]) action(sym * PER_LETTER + k)
         }
     }
 
@@ -475,6 +524,7 @@ class PredictionEngine(
                     for (dict in dictionaries) {
                         val node = dict.find(w)
                         if (node >= 0) {
+                            if (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0) break
                             val extra = w.length - typedFold.length
                             cands[w] = Cand(w, dict.freqAt(node) / 32f - config.completionPenalty * extra + bonus, 0f, extra, dict, node, null, true)
                             break
@@ -669,6 +719,22 @@ class PredictionEngine(
 
     companion object {
         private val LN2 = Math.log(2.0)
+
+        /** How many words of each next letter [flickWords] keeps, so evidence about the second best can lift it. */
+        private const val PER_LETTER = 3
+
+        /** [flickWords] drops words more than this many score points below the best word of the prefix (rare names, codes). */
+        private const val FLICK_DROP = 3.5f
+
+        /** ... and words below this score at all, so a key with only such words shows nothing. */
+        private const val FLICK_MIN_SCORE = 2.5f
+
+        /** A letter, or a mark that belongs to one (a Devanagari vowel sign or virama is a letter of its own on the keyboard). */
+        private fun isWordChar(c: Char): Boolean {
+            if (Character.isLetter(c)) return true
+            val t = Character.getType(c)
+            return t == Character.NON_SPACING_MARK.toInt() || t == Character.COMBINING_SPACING_MARK.toInt()
+        }
 
         /** Edit cost of writing "ss" for the German eszett. */
         private const val ESZETT_COST = 0.3f

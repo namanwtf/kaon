@@ -40,6 +40,10 @@ class InputLogicGestureTest {
     private class Predictor : FlickPredictor {
         var answer: (SuggestionRequest, List<Candidate>) -> List<FlickWord> = { _, _ -> emptyList() }
         val asked = ArrayList<SuggestionRequest>()
+        val prepared = ArrayList<String>()
+        var released = 0
+        override fun prepare(languageId: String) { prepared += languageId }
+        override fun release() { released++ }
         override fun predict(request: SuggestionRequest, candidates: List<Candidate>): List<FlickWord> {
             asked += request
             return answer(request, candidates)
@@ -382,6 +386,28 @@ class InputLogicGestureTest {
         assertTrue(recorder.flick.isNotEmpty())
         start(FakeTextEditor(), profile(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD))
         assertTrue(recorder.flick.isEmpty())
+    }
+
+    @Test
+    fun thePredictorIsPreparedWhenInputStartsAndReleasedWithTheKeyboard() {
+        start(FakeTextEditor())
+        assertEquals(listOf("en_qwerty"), predictor.prepared)
+        logic.prepareFlickWords("de_qwertz")
+        assertEquals(listOf("en_qwerty", "de_qwertz"), predictor.prepared)
+        logic.releaseFlickWords()
+        assertEquals(1, predictor.released)
+    }
+
+    @Test
+    fun nothingIsPreparedWhereTheWordsWouldNotBeUsed() {
+        start(FakeTextEditor(), profile(imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING))
+        start(FakeTextEditor(), profile(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD))
+        logic.config.flickWords = false
+        start(FakeTextEditor())
+        logic.config.flickWords = true
+        logic.config.suggestions = false
+        start(FakeTextEditor())
+        assertTrue(predictor.prepared.isEmpty(), predictor.prepared.toString())
     }
 
     @Test

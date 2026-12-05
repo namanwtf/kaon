@@ -21,14 +21,23 @@ data class FlickWord(val letter: String, val word: String)
  *    typed, it is the next word), so the flick completes the word on the key of its next letter;
  *  - answer within about a millisecond or two: no disk, no allocation worth mentioning;
  *  - never called for password, incognito or no-suggestion fields, so an implementation never has to check, and must not
- *    store anything about [request]: this is a question, not a learning event (words the user inserts are learned through
- *    the suggestion provider like a picked suggestion).
+ *    store anything about [request]: this is a question, not a learning event (a word the user inserts is learned afterwards
+ *    by the typing logic, as a typed word is: it is not counted as a picked suggestion).
  *
  * [candidates] are what the suggestion provider returned for the same request: they are already context-aware, so the
  * fallback below ranks them first. An engine with its own per-letter ranking can ignore them.
  */
 interface FlickPredictor {
     fun predict(request: SuggestionRequest, candidates: List<Candidate>): List<FlickWord>
+
+    /**
+     * The keyboard is shown (or its layout changed) for [languageId]: get ready for the questions to come. May start a
+     * background thread, must not block; the default does nothing.
+     */
+    fun prepare(languageId: String) {}
+
+    /** The keyboard is hidden: free what [prepare] and [predict] built. The default does nothing. */
+    fun release() {}
 }
 
 /** Where the keyboard gets its [FlickPredictor]: the prediction engine's, unless a test or tool replaces [factory]. */
@@ -43,10 +52,11 @@ object NoFlickWords : FlickPredictor {
 }
 
 /**
- * The fallback while the prediction engine cannot answer yet (there is no dictionary for the language; see `KdicFlickPredictor`): the provider's own candidates first (each on the key of the letter
- * that comes next in it), then the most frequent words of the bundled seed list that continue the typed prefix, so most
- * letter keys have a word. The seed list is the dictionary's own word list, the one swipe typing uses too; without one
- * only the provider's candidates count.
+ * The simple fallback of `KdicFlickPredictor`, used when it has no engine to ask (no dictionary for the language, or a
+ * damaged file): the provider's own candidates first (each on the key of the letter that comes next in it), then the most
+ * frequent words of the [SwipeWordSource] list that continue the typed prefix, so most letter keys have a word. The default
+ * word source reads the same dictionary files as the engine, so for a language without a (readable) dictionary this has no
+ * words either and only the candidates the provider passes in count; with none of those the flick just types the key.
  */
 class SeedFlickPredictor(private val source: SwipeWordSource) : FlickPredictor {
     private var loadedFor: String? = null
