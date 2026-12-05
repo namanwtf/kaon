@@ -74,7 +74,8 @@ jobs:
           script: |
             adb shell settings put secure show_ime_with_hard_keyboard 1
             adb logcat -c
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES || { mkdir -p app/build/e2e; adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; exit 1; }
+            adb shell rm -rf /data/local/tmp/kaon-shots
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true; status=$?; mkdir -p app/build/e2e app/build/ui-screenshots; adb pull /data/local/tmp/kaon-shots/. app/build/ui-screenshots || true; adb logcat -d -s KaonShots > app/build/ui-screenshots/screenshot-log.txt || true; if [ $status -ne 0 ]; then adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; fi; exit $status
 
       - name: Upload test reports
         if: always()
@@ -87,3 +88,14 @@ jobs:
             app/build/e2e
           if-no-files-found: ignore
           retention-days: 7
+
+      # Pictures of the keyboard and the settings app (ScreenshotTour, SettingsScreenshotTour; see docs/TESTING.md): NN-name-mode.png
+      # files, there so that the design can be looked at. Uploaded whether the tests passed or not.
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: app/build/ui-screenshots
+          if-no-files-found: warn
+          retention-days: 14
