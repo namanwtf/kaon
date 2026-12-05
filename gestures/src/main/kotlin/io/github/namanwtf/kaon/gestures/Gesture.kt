@@ -1,4 +1,4 @@
 package io.github.namanwtf.kaon.gestures
 
-/** What a finished touch on the keyboard means. Real classifier lands in the gestures PR. */
-enum class GestureKind { TAP, FLICK_UP, FLICK_DOWN, FLICK_LEFT, FLICK_RIGHT, TRACKPAD, SWIPE_TYPING }
+/** Coarse class of a finished touch; every [GestureEvent] maps to exactly one of these (see [GestureEvent.kind]). */
+enum class GestureKind { TAP, FLICK_UP, FLICK_DOWN, FLICK_LEFT, FLICK_RIGHT, TRACKPAD, SWIPE_TYPING, LONG_PRESS, CANCELLED }
