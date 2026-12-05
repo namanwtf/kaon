@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kaon_navy">#FF070A14</color>
+    <color name="kaon_card">#FF111729</color>
+    <color name="kaon_blue">#FF4F8BFF</color>
+    <color name="kaon_text">#FFE5EDFF</color>
+    <color name="kaon_muted">#FF93A0BF</color>
+    <color name="kaon_ok">#FF5FD08A</color>
+    <color name="kaon_warn">#FFFFB454</color>
+</resources>

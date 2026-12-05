@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kaon Voice</string>
+    <string name="tagline">Offline dictation for the Kaon keyboard</string>
+
+    <string name="privacy_title">Your voice stays on this phone</string>
+    <string name="privacy_body">This app has no internet permission, so it cannot send audio or text anywhere. The microphone is used only while you dictate. The speech model is loaded when dictation starts and released right after. Nothing is recorded or saved.</string>
+
+    <string name="mic_title">Microphone</string>
+    <string name="mic_granted">Allowed</string>
+    <string name="mic_denied">Not allowed yet. Dictation needs the microphone.</string>
+    <string name="mic_blocked">Blocked. Allow the microphone for Kaon Voice in system settings.</string>
+    <string name="mic_allow">Allow microphone</string>
+    <string name="mic_open_settings">Open settings</string>
+
+    <string name="model_title">Speech model</string>
+    <string name="model_bundled">%1$s, included in this app (%2$s)</string>
+    <string name="model_imported">%1$s, imported (%2$s)</string>
+    <string name="model_missing">Model missing. This build does not include a speech model. Import one below or install an official release.</string>
+    <string name="model_verified">Checksum matches the value recorded when this app was built.</string>
+    <string name="model_checking">Checking the model checksum…</string>
+    <string name="model_unverified">Checksum not in the pin list (SHA-256 %1$s).</string>
+    <string name="model_vad_on">Voice detection: Silero model.</string>
+    <string name="model_vad_off">Voice detection: simple energy detector (Silero model not included).</string>
+    <string name="model_import">Import a model file…</string>
+    <string name="model_import_hint">Use your own whisper.cpp ggml model instead of the bundled one. The file is copied into this app\'s private storage and its SHA-256 is checked.</string>
+    <string name="model_remove">Remove imported model</string>
+    <string name="model_importing">Copying and checking… %1$s</string>
+    <string name="import_verified">Imported and verified: %1$s</string>
+    <string name="import_failed">Import failed: %1$s</string>
+    <string name="import_unknown_title">Unknown model file</string>
+    <string name="import_unknown_body">Its SHA-256 is\n\n%1$s\n\nCompare it with the checksum published where you downloaded the file. Use it only if they match.</string>
+    <string name="import_use">Use it</string>
+    <string name="import_cancel">Cancel</string>
+    <string name="import_removed">Imported model removed.</string>
+
+    <string name="try_title">Try it</string>
+    <string name="try_hint">Speak after pressing the button. Speech ends when you pause.</string>
+    <string name="try_start">Start dictation</string>
+    <string name="try_stop">Stop</string>
+    <string name="try_listening">Listening…</string>
+    <string name="try_no_speech">Nothing heard.</string>
+    <string name="try_error">Could not dictate: %1$s</string>
+
+    <string name="about_body">Speech recognition by whisper.cpp %1$s with OpenAI Whisper models (MIT licence). Voice detection by Silero VAD (MIT licence). Version %2$s.</string>
+</resources>

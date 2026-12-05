@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kaon Voice mark: a microphone drawn in the Kaon palette. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF4F8BFF"
+        android:pathData="M54,28 a8,8 0 0,1 8,8 L62,54 a8,8 0 0,1 -16,0 L46,36 a8,8 0 0,1 8,-8 z" />
+    <path
+        android:pathData="M39,50 Q39,68 54,68 Q69,68 69,50"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFA06BFF" />
+    <path
+        android:pathData="M54,68 L54,80 M45,80 L63,80"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeColor="#FFE5EDFF" />
+</vector>

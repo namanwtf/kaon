@@ -1,0 +1,398 @@
+package io.github.namanwtf.kaon.voice.session
+
+import io.github.namanwtf.kaon.voice.audio.AudioLevel
+import io.github.namanwtf.kaon.voice.audio.EndpointConfig
+import io.github.namanwtf.kaon.voice.audio.Endpointer
+import io.github.namanwtf.kaon.voice.audio.EnergyVad
+import io.github.namanwtf.kaon.voice.audio.PcmBuffer
+import io.github.namanwtf.kaon.voice.audio.SilenceWatch
+import io.github.namanwtf.kaon.voice.audio.SpeechDetector
+import io.github.namanwtf.kaon.voice.engine.Recognizer
+import io.github.namanwtf.kaon.voice.text.DictationTextCleaner
+import io.github.namanwtf.kaon.voiceclient.EndReason
+import io.github.namanwtf.kaon.voiceclient.VoiceError
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+
+/** 16 kHz mono float PCM source (the microphone in production). */
+interface AudioSource {
+    /** Opens the device and starts recording. */
+    fun start(): Boolean
+
+    /** Blocks until [count] samples are available. Returns the number read, or <= 0 on failure. */
+    fun read(buffer: FloatArray, count: Int): Int
+
+    fun stop()
+
+    /**
+     * Unblocks a [read] that is waiting on the device, from any thread, without releasing it ([stop] does that,
+     * on the capture thread). Used by cancel and by the wall-clock watchdog.
+     */
+    fun abort() = stop()
+}
+
+interface SessionListener {
+    fun onReady()
+    fun onSpeechStarted()
+    fun onPartial(text: String)
+    fun onFinal(text: String, language: String?, utterance: Int)
+    fun onLevel(level: Float)
+    fun onError(error: VoiceError, message: String?)
+
+    /** Exactly once, last. */
+    fun onEnded(reason: EndReason)
+}
+
+data class SessionConfig(
+    val language: String = "auto",
+    val partials: Boolean = true,
+    val continuous: Boolean = false,
+    val maxSeconds: Int = 60,
+    val threads: Int = 2,
+    val prompt: String? = null,
+    val endpoint: EndpointConfig = EndpointConfig(),
+    /** First partial after this much speech, then one every [partialStepMs] (only when the model keeps up). */
+    val partialFirstMs: Int = 1_200,
+    val partialStepMs: Int = 1_500,
+    /** In continuous mode: silence after an utterance that ends the whole dictation. */
+    val idleAfterFinalMs: Int = 6_000,
+    /** How long to wait for the model to finish the last transcription. */
+    val finishTimeoutMs: Long = 120_000,
+    /** How long a cancelled session waits for the aborted model run to return before handing the model to a releaser thread. */
+    val cancelWaitMs: Long = 10_000,
+    /** Wall-clock safety net: the dictation is ended this long after [maxSeconds] even if the microphone stalls. */
+    val watchdogGraceMs: Long = 3_000,
+)
+
+/**
+ * One dictation: records, finds the utterance boundaries, runs the model, delivers partial and final text.
+ *
+ * Threads: a capture thread (microphone + voice-activity detection, cheap) and a single decode thread (model
+ * load and transcription, heavy). The microphone starts first and keeps buffering while the model loads, so
+ * the first words are not lost. The model is closed before [SessionListener.onEnded] is delivered.
+ *
+ * Android-free on purpose: the microphone, the model and the detector are injected, so the whole flow is
+ * unit-tested on the JVM with fakes.
+ */
+class DictationSession(
+    private val config: SessionConfig,
+    private val audio: AudioSource,
+    detector: SpeechDetector,
+    private val loadRecognizer: () -> Recognizer?,
+    private val cleaner: DictationTextCleaner,
+    private val listener: SessionListener,
+    /** Called once at the end, e.g. to free the native detector. */
+    private val onClose: () -> Unit = {},
+) {
+    private var detector: SpeechDetector = detector
+    private val cancelled = AtomicBoolean(false)
+    private val stopRequested = AtomicBoolean(false)
+    private val started = AtomicBoolean(false)
+    private val ended = AtomicBoolean(false)
+
+    @Volatile private var recognizer: Recognizer? = null
+    @Volatile private var modelFailed = false
+    /** Also the abort ticket of a partial decode (never 0, which means "no ticket"). */
+    @Volatile private var generation = 1
+    private val watchdogFired = AtomicBoolean(false)
+    @Volatile private var watchdog: ScheduledExecutorService? = null
+    private val lifecycleLock = Any()
+    private var over = false // guarded by lifecycleLock: the session no longer wants a model
+    private val partialQueued = AtomicBoolean(false)
+    private val delivered = AtomicInteger(0)
+
+    private val decoder: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-voice-decode") }
+    private var captureThread: Thread? = null
+
+    fun start() {
+        check(started.compareAndSet(false, true)) { "already started" }
+        // One-shot timer, alive only for this session: if the microphone stalls (a blocked read never returns),
+        // the dictation still ends and the microphone is released. It exists before the capture thread starts,
+        // so run() can always shut it down, however quickly the session ends.
+        watchdog = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "kaon-voice-watchdog").apply { isDaemon = true } }
+            .also {
+                it.schedule({
+                    watchdogFired.set(true)
+                    abortAudio()
+                }, config.maxSeconds * 1000L + config.watchdogGraceMs, TimeUnit.MILLISECONDS)
+            }
+        captureThread = Thread(::run, "kaon-voice-capture").also { it.start() }
+    }
+
+    /** "I am done": finish the current utterance now and end. */
+    fun stop() {
+        stopRequested.set(true)
+    }
+
+    /** Throw everything away and end. */
+    fun cancel() {
+        cancelled.set(true)
+        recognizer?.cancel()
+        abortAudio() // a capture thread blocked in a microphone read must not keep the microphone open
+    }
+
+    private fun abortAudio() {
+        try { audio.abort() } catch (_: Throwable) {}
+    }
+
+    /** Test helper: blocks until the capture thread has finished. */
+    fun join(timeoutMs: Long): Boolean {
+        val t = captureThread ?: return true
+        t.join(timeoutMs)
+        return !t.isAlive
+    }
+
+    // --- capture thread ----------------------------------------------------------------------------
+
+    private fun run() {
+        var reason = EndReason.DONE
+        try {
+            if (!audio.start()) {
+                emitError(VoiceError.MIC_FAILED, "microphone could not be opened")
+                reason = EndReason.ERROR
+                return
+            }
+            emit { listener.onReady() }
+            decoder.execute(::loadModel)
+            reason = loop()
+        } catch (t: Throwable) {
+            emitError(VoiceError.INTERNAL, t.message)
+            reason = EndReason.ERROR
+        } finally {
+            watchdog?.shutdownNow()
+            try { audio.stop() } catch (_: Throwable) {}
+            reason = finishDecoding(reason)
+            try { onClose() } catch (_: Throwable) {}
+            if (ended.compareAndSet(false, true)) listener.onEnded(reason)
+        }
+    }
+
+    private fun loadModel() {
+        if (cancelled.get()) return
+        val r = loadRecognizer()
+        if (r == null) {
+            modelFailed = true
+            emitError(VoiceError.MODEL_FAILED, "the speech model could not be loaded")
+        } else {
+            adopt(r)
+        }
+    }
+
+    /** Takes ownership of a freshly loaded model, or closes it if the session is already over (late load). */
+    private fun adopt(r: Recognizer) {
+        val keep = synchronized(lifecycleLock) {
+            if (cancelled.get() || over) false else { recognizer = r; true }
+        }
+        if (!keep) closeQuietly(r)
+    }
+
+    private fun closeQuietly(r: Recognizer) {
+        try { r.close() } catch (_: Throwable) {}
+    }
+
+    private fun loop(): EndReason {
+        val frame = detector.frameSize
+        val chunk = FloatArray(frame * CHUNK_FRAMES)
+        val probs = FloatArray(CHUNK_FRAMES)
+        val buffer = PcmBuffer()
+        val endpointer = Endpointer(config.endpoint)
+        val silence = SilenceWatch()
+        val preroll = endpointer.prerollSamples(frame)
+        val maxSamples = config.maxSeconds.toLong() * SAMPLE_RATE
+        val firstPartial = config.partialFirstMs * SAMPLE_RATE / 1000
+        val stepPartial = config.partialStepMs * SAMPLE_RATE / 1000
+        val tailTrim = (config.endpoint.hangoverMs - TAIL_KEEP_MS).coerceAtLeast(0) * SAMPLE_RATE / 1000
+        var total = 0L
+        var utterances = 0
+        var lastPartialSize = 0
+
+        fun deliver(trimTail: Boolean) {
+            utterances++
+            val end = if (trimTail) (buffer.size - tailTrim).coerceAtLeast(frame) else buffer.size
+            submitFinal(buffer.snapshot(), end, utterances)
+            buffer.clear()
+            lastPartialSize = 0
+        }
+
+        while (true) {
+            if (cancelled.get()) return EndReason.CANCELLED
+            if (modelFailed) return EndReason.ERROR
+
+            val n = readFully(chunk)
+            if (n < chunk.size) {
+                if (watchdogFired.get() && !cancelled.get()) { // wall-clock limit reached while the mic stalled
+                    if (endpointer.inSpeech) deliver(trimTail = false)
+                    return EndReason.MAX_DURATION
+                }
+                emitError(VoiceError.MIC_FAILED, "microphone stopped delivering audio")
+                return EndReason.ERROR
+            }
+            total += n
+            if (silence.onChunk(chunk, n)) {
+                emitError(VoiceError.MIC_SILENCED, "the system is blocking microphone input")
+                return EndReason.ERROR
+            }
+            emit { listener.onLevel(AudioLevel.of(chunk, n)) }
+
+            var got = detector.process(chunk, n, probs)
+            if (got < 0) { // the neural detector failed: carry on with the energy detector
+                detector = EnergyVad(frame)
+                got = detector.process(chunk, n, probs)
+            }
+            buffer.append(chunk, n)
+
+            var event = Endpointer.Event.NONE
+            for (i in 0 until got) {
+                val e = endpointer.onFrame(probs[i])
+                if (e != Endpointer.Event.NONE) { event = e; break }
+            }
+
+            when (event) {
+                Endpointer.Event.SPEECH_STARTED -> emit { listener.onSpeechStarted() }
+                Endpointer.Event.SPEECH_ENDED, Endpointer.Event.MAX_LENGTH -> {
+                    deliver(trimTail = event == Endpointer.Event.SPEECH_ENDED)
+                    if (!config.continuous) return EndReason.DONE
+                    endpointer.reset()
+                    endpointer.setNoSpeechTimeoutMs(config.idleAfterFinalMs)
+                }
+                Endpointer.Event.NO_SPEECH_TIMEOUT ->
+                    return if (utterances == 0) EndReason.NO_SPEECH else EndReason.DONE
+                Endpointer.Event.NONE -> {}
+            }
+
+            if (stopRequested.get()) {
+                if (endpointer.inSpeech) deliver(trimTail = false)
+                return EndReason.DONE
+            }
+            if (total >= maxSamples) {
+                if (endpointer.inSpeech) deliver(trimTail = false)
+                return EndReason.MAX_DURATION
+            }
+
+            if (!endpointer.inSpeech) {
+                buffer.keepLast(preroll)
+            } else if (config.partials && !partialQueued.get() && modelFailed.not()) {
+                val due = if (lastPartialSize == 0) buffer.size >= firstPartial else buffer.size - lastPartialSize >= stepPartial
+                if (due) {
+                    lastPartialSize = buffer.size
+                    submitPartial(buffer.snapshot())
+                }
+            }
+        }
+    }
+
+    private fun readFully(chunk: FloatArray): Int {
+        var got = 0
+        while (got < chunk.size) {
+            if (cancelled.get()) return got
+            val tmp = if (got == 0) chunk else FloatArray(chunk.size - got)
+            val r = audio.read(tmp, chunk.size - got)
+            if (r <= 0) return got
+            if (got != 0) System.arraycopy(tmp, 0, chunk, got, r)
+            got += r
+        }
+        return got
+    }
+
+    // --- decode thread -----------------------------------------------------------------------------
+
+    private fun submitPartial(pcm: FloatArray) {
+        val gen = generation // doubles as the abort ticket
+        partialQueued.set(true)
+        decoder.execute {
+            try {
+                if (cancelled.get() || gen != generation) return@execute
+                val rec = recognizer ?: return@execute
+                val res = rec.transcribe(pcm, pcm.size, config.language, config.threads, true, config.prompt, gen)
+                if (res != null && gen == generation && !cancelled.get()) {
+                    val text = cleaner.clean(res.text, res.language)
+                    if (text.isNotEmpty()) emit { listener.onPartial(text) }
+                }
+            } catch (t: Throwable) {
+                // A failed partial is not an error: the final decides.
+            } finally {
+                partialQueued.set(false)
+            }
+        }
+    }
+
+    private fun submitFinal(pcm: FloatArray, length: Int, index: Int) {
+        val stale = generation
+        generation = stale + 1 // queued partials of this utterance become stale
+        recognizer?.abort(stale) // and a running one is stopped; the final below (ticket 0) is not affected
+        decoder.execute {
+            if (cancelled.get()) return@execute
+            val rec = recognizer ?: return@execute
+            try {
+                val res = rec.transcribe(pcm, length, config.language, config.threads, false, config.prompt)
+                if (res != null && !cancelled.get()) {
+                    val text = cleaner.clean(res.text, res.language)
+                    if (text.isNotEmpty()) {
+                        delivered.incrementAndGet()
+                        emit { listener.onFinal(text, res.language, index) }
+                    }
+                }
+            } catch (t: Throwable) {
+                emitError(VoiceError.INTERNAL, t.message)
+            }
+        }
+    }
+
+    /**
+     * Waits for the model to finish (or aborts it when cancelled), frees it, and decides the end reason.
+     * If the decode thread does not finish in time the model is still always released: a daemon thread closes it
+     * as soon as the aborted decode returns, so nothing leaks until process death.
+     */
+    private fun finishDecoding(reason: EndReason): EndReason {
+        if (cancelled.get() || reason == EndReason.ERROR) {
+            recognizer?.cancel()
+            decoder.shutdownNow()
+        } else {
+            decoder.shutdown()
+        }
+        val finished = try {
+            decoder.awaitTermination(if (cancelled.get()) config.cancelWaitMs else config.finishTimeoutMs, TimeUnit.MILLISECONDS)
+        } catch (e: InterruptedException) {
+            false
+        }
+        val rec = synchronized(lifecycleLock) {
+            over = true
+            recognizer.also { recognizer = null }
+        }
+        if (rec != null) {
+            if (finished) {
+                closeQuietly(rec)
+            } else {
+                decoder.shutdownNow()
+                rec.cancel() // stop the decode that is still running
+                Thread({ closeQuietly(rec) }, "kaon-voice-release").apply { isDaemon = true }.start()
+            }
+        }
+        return when {
+            cancelled.get() -> EndReason.CANCELLED
+            reason == EndReason.DONE && delivered.get() == 0 -> EndReason.NO_SPEECH
+            reason == EndReason.MAX_DURATION && delivered.get() == 0 -> EndReason.NO_SPEECH
+            else -> reason
+        }
+    }
+
+    private inline fun emit(block: () -> Unit) {
+        if (!cancelled.get() && !ended.get()) block()
+    }
+
+    private fun emitError(error: VoiceError, message: String?) {
+        emit { listener.onError(error, message) }
+    }
+
+    private companion object {
+        const val SAMPLE_RATE = 16_000
+        /** 4 frames x 32 ms = 128 ms per read: low latency, few JNI calls. */
+        const val CHUNK_FRAMES = 4
+        /** Silence kept at the end of an utterance sent to the model. */
+        const val TAIL_KEEP_MS = 250
+    }
+}

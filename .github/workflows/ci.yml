@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      # whisper.cpp, shallow and sparse: only CMakeLists.txt, cmake/, include/, src/ and ggml/ (see the script).
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -29,11 +32,13 @@ jobs:
       - name: Android SDK platform and NDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
       - name: Unit tests
-        run: ./gradlew --no-daemon test testDebugUnitTest
+        run: |
+          ./gradlew --no-daemon test testDebugUnitTest
+          python3 -I tools/test_privacy_check.py
       - name: Debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon :app:assembleDebug
       - name: Privacy check (no network permission, no trackers)
         run: python3 -I tools/privacy_check.py app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
@@ -49,12 +54,16 @@ jobs:
           path: '**/build/reports'
           retention-days: 7
 
-  lint:
-    name: Lint
+  # The optional Kaon Voice add-on: a separate APK with the speech model and the only RECORD_AUDIO permission.
+  voice:
+    name: Voice add-on (whisper.cpp, model fetch, debug APK)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # whisper.cpp, shallow and sparse: only CMakeLists.txt, cmake/, include/, src/ and ggml/ (see the script).
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -63,7 +72,84 @@ jobs:
       - name: Android SDK platform and NDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      # The download is verified against tools/voice/models.sha256. While a pin is UNPINNED the computed hash is
+      # printed in the job summary: copy it into models.sha256 (trust on first use), see docs/VOICE.md.
+      - uses: actions/cache@v4
+        with:
+          path: voice/src/main/assets/models
+          key: voice-models-${{ hashFiles('tools/voice/models.sha256') }}
+      - name: Fetch speech models
+        run: tools/voice/fetch_models.sh
+      - name: Unit tests
+        run: ./gradlew --no-daemon :voiceclient:testDebugUnitTest :voice:testDebugUnitTest
+      - name: Debug APK
+        run: ./gradlew --no-daemon :voice:assembleDebug
+      - name: Privacy check (microphone only, no network permission)
+        run: python3 -I tools/privacy_check.py --voice voice/build/outputs/apk/debug/*.apk
+      # The minified release variant (R8, resource shrinking, release wiring), unsigned, one ABI: proves the
+      # release configuration still builds and passes the same checks before it reaches the release workflow.
+      - name: Release build (unsigned, arm64-v8a) and privacy check
+        run: |
+          ./gradlew --no-daemon -Pkaon.abis=arm64-v8a :voice:assembleRelease
+          python3 -I tools/privacy_check.py --voice voice/build/outputs/apk/release/*.apk
+          tools/voice/verify_apk_models.sh --allow-unpinned voice/build/outputs/apk/release/*.apk
+      # The models inside the built APK hash to the pins (UNPINNED is tolerated here, with its hash printed).
+      - name: Models inside the APK match the pins
+        run: tools/voice/verify_apk_models.sh --allow-unpinned voice/build/outputs/apk/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaon-voice-debug-apk
+          path: voice/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: voice-reports
+          path: '**/build/reports'
+          retention-days: 7
+
+  # A plain recursive clone (full submodule checkout, no sparse step) must keep building the native code. One ABI
+  # is enough to prove it.
+  voice-plain-clone:
+    name: Voice add-on builds from a plain recursive clone
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Debug APK (x86_64 only)
+        run: ./gradlew --no-daemon -Pkaon.abis=x86_64 :voice:assembleDebug
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      # whisper.cpp, shallow and sparse: only CMakeLists.txt, cmake/, include/, src/ and ggml/ (see the script).
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
       - name: Lint
         run: ./gradlew --no-daemon lintDebug
       - uses: actions/upload-artifact@v4

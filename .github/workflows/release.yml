@@ -1,9 +1,13 @@
 name: Release
 
-# On every push to main: build the minified release APKs (one per ABI + universal), sign them with the
-# repository release key, verify the signature against the expected certificate, and - if the version in
-# app/build.gradle.kts has no GitHub Release yet - publish it. A versionName ending in "-dev" is built,
-# signed and verified (the build is uploaded as a workflow artifact) but never published.
+# On every push to main: build the minified release APKs (one per ABI + universal) of the keyboard (:app) and
+# of the optional Kaon Voice add-on (:voice), sign them with the same repository release key, verify the
+# signatures against the expected certificate, and - if the version in app/build.gradle.kts has no GitHub
+# Release yet - publish them (kaon-<version>-<abi>.apk and kaon-voice-<voice version>-<abi>.apk). A versionName
+# ending in "-dev" is built, signed and verified (the build is uploaded as a workflow artifact) but never
+# published; the keyboard and the add-on are judged separately, so a "-dev" add-on is simply left out of a
+# keyboard release. The add-on bundles the speech model: the build refuses models whose SHA-256 is not pinned in
+# tools/voice/models.sha256, and the models inside the built APKs are hashed again against the pins.
 on:
   push:
     branches: [main]
@@ -19,6 +23,7 @@ concurrency:
 env:
   EXPECTED_CERT_SHA256: C9:42:E4:97:45:8C:F9:40:BF:12:AB:0D:B5:F8:E8:36:02:34:CC:3B:50:29:CD:06:60:80:3D:B2:3C:41:83:D9
   APPLICATION_ID: io.github.namanwtf.kaon
+  VOICE_APPLICATION_ID: io.github.namanwtf.kaon.voice
 
 jobs:
   release:
@@ -31,6 +36,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      # whisper.cpp, shallow and sparse: only CMakeLists.txt, cmake/, include/, src/ and ggml/ (see the script).
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -39,7 +47,7 @@ jobs:
       - name: Android SDK platform and NDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
 
       - name: Version
         id: version
@@ -52,6 +60,18 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Kaon $name (versionCode $code)"
+          vname="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' voice/build.gradle.kts | head -n 1)"
+          vcode="$(sed -n 's/^ *versionCode = \([0-9]*\)/\1/p' voice/build.gradle.kts | head -n 1)"
+          [[ "$vname" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::could not read a valid versionName from voice/build.gradle.kts (got '$vname')"; exit 1; }
+          [[ "$vcode" =~ ^[0-9]+$ ]] || { echo "::error::could not read a numeric versionCode from voice/build.gradle.kts (got '$vcode')"; exit 1; }
+          echo "voice_name=$vname" >> "$GITHUB_OUTPUT"
+          echo "voice_code=$vcode" >> "$GITHUB_OUTPUT"
+          echo "Kaon Voice $vname (versionCode $vcode)"
+
+      # Downloads the speech models and refuses any whose SHA-256 is not pinned (or does not match its pin).
+      # Runs before the signing key is loaded.
+      - name: Fetch and verify the speech models
+        run: tools/voice/fetch_models.sh --require-pinned
 
       # The keystore exists only in $RUNNER_TEMP, only for the steps below, and is deleted at the end
       # (the "Remove the keystore" step runs even when the build fails). If the JDK cannot open it, or it
@@ -102,7 +122,7 @@ jobs:
         run: |
           set -euo pipefail
           export KAON_RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/kaon-release.p12"
-          ./gradlew --no-daemon -Pkaon.splitAbis=true assembleRelease
+          ./gradlew --no-daemon -Pkaon.splitAbis=true :app:assembleRelease :voice:assembleRelease
 
       - name: Remove the keystore
         if: always()
@@ -113,33 +133,64 @@ jobs:
         if: steps.key.outputs.ok == 'true'
         env:
           VERSION: ${{ steps.version.outputs.name }}
+          VOICE_VERSION: ${{ steps.version.outputs.voice_name }}
         run: |
           set -euo pipefail
           bt="$ANDROID_HOME/build-tools/37.0.0"
           out="$RUNNER_TEMP/dist"; rm -rf "$out"; mkdir -p "$out"
           shopt -s nullglob
-          apks=(app/build/outputs/apk/release/*.apk)
-          [ "${#apks[@]}" -gt 0 ] || { echo "::error::no release APKs were built"; exit 1; }
-          for f in "${apks[@]}"; do
-            case "$f" in *-unsigned.apk) echo "::error::$f is not signed"; exit 1 ;; esac
-            "$bt/apksigner" verify --verbose --print-certs "$f" > "$RUNNER_TEMP/certs.txt"
-            # apksigner labels signers by scheme ("V2 Signer: ...", "Signer #1 ..."): take every
-            # certificate digest it prints and require that they are all the same single value.
-            cert="$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | sort -u)"
-            want="$(tr -d ':' <<< "$EXPECTED_CERT_SHA256" | tr 'A-F' 'a-f')"
-            if [ "$cert" != "$want" ]; then echo "::error::$f is signed with $cert, expected $want"; exit 1; fi
-            package="$("$bt/aapt2" dump badging "$f" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
-            [ "$package" = "$APPLICATION_ID" ] || { echo "::error::$f has package $package"; exit 1; }
-            abi="$(basename "$f" .apk)"; abi="${abi#*-}"; abi="${abi%-release}"
-            case "$abi" in arm64-v8a|armeabi-v7a|x86_64|universal) ;; *) echo "::error::cannot tell the ABI of $f (got '$abi')"; exit 1 ;; esac
-            cp "$f" "$out/kaon-$VERSION-$abi.apk"
+          want="$(tr -d ':' <<< "$EXPECTED_CERT_SHA256" | tr 'A-F' 'a-f')"
+
+          # verify_module <gradle module> <asset name prefix> <version> <expected package>
+          # Both APK families must be signed with the one release certificate: the add-on only serves a keyboard
+          # signed with the same certificate as itself.
+          verify_module() {
+            local module="$1" asset="$2" version="$3" expected="$4"
+            local apks=("$module"/build/outputs/apk/release/*.apk)
+            [ "${#apks[@]}" -gt 0 ] || { echo "::error::no release APKs were built for $module"; exit 1; }
+            local f cert package abi
+            for f in "${apks[@]}"; do
+              case "$f" in *-unsigned.apk) echo "::error::$f is not signed"; exit 1 ;; esac
+              "$bt/apksigner" verify --verbose --print-certs "$f" > "$RUNNER_TEMP/certs.txt"
+              # apksigner labels signers by scheme ("V2 Signer: ...", "Signer #1 ..."): take every
+              # certificate digest it prints and require that they are all the same single value.
+              cert="$(sed -n 's/^.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | sort -u)"
+              if [ "$cert" != "$want" ]; then echo "::error::$f is signed with $cert, expected $want"; exit 1; fi
+              package="$("$bt/aapt2" dump badging "$f" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+              [ "$package" = "$expected" ] || { echo "::error::$f has package $package, expected $expected"; exit 1; }
+              # app-arm64-v8a-release.apk -> arm64-v8a ; voice-universal-release.apk -> universal
+              abi="$(basename "$f" .apk)"; abi="${abi#*-}"; abi="${abi%-release}"
+              case "$abi" in arm64-v8a|armeabi-v7a|x86_64|universal) ;; *) echo "::error::cannot tell the ABI of $f (got '$abi')"; exit 1 ;; esac
+              cp "$f" "$out/$asset-$version-$abi.apk"
+            done
+          }
+          verify_module app kaon "$VERSION" "$APPLICATION_ID"
+          verify_module voice kaon-voice "$VOICE_VERSION" "$VOICE_APPLICATION_ID"
+
+          # The add-on must really contain the models, and the keyboard none.
+          # (Listing to a file first: under pipefail, `unzip -l | grep -q` can fail on SIGPIPE.)
+          for f in "$out"/kaon-voice-"$VOICE_VERSION"-*.apk; do
+            unzip -l "$f" > "$RUNNER_TEMP/listing.txt"
+            grep -q 'assets/models/ggml-base-q5_1.bin' "$RUNNER_TEMP/listing.txt" || { echo "::error::$f has no speech model"; exit 1; }
+            grep -q 'assets/models/ggml-silero-v6.2.0.bin' "$RUNNER_TEMP/listing.txt" || { echo "::error::$f has no voice-detection model"; exit 1; }
           done
-          python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" "$out"/*.apk
+          for f in "$out"/kaon-"$VERSION"-*.apk; do
+            unzip -l "$f" > "$RUNNER_TEMP/listing.txt"
+            if grep -q 'assets/models/' "$RUNNER_TEMP/listing.txt"; then echo "::error::$f unexpectedly contains a model"; exit 1; fi
+          done
+
+          # The models inside the finished add-on APKs are exactly the pinned ones (not only the files that were
+          # downloaded before the build), and nothing else is under assets/models/.
+          tools/voice/verify_apk_models.sh "$out"/kaon-voice-"$VOICE_VERSION"-*.apk
+
+          # Keyboard: no microphone, no network. Add-on: microphone only, no network, no extra components.
+          python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" "$out"/kaon-"$VERSION"-*.apk
+          python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" --voice "$out"/kaon-voice-"$VOICE_VERSION"-*.apk
           (cd "$out" && sha256sum -- *.apk > SHA256SUMS.txt)
           cat "$out/SHA256SUMS.txt"
           echo "dist=$out" >> "$GITHUB_OUTPUT"
           {
-            echo "### Kaon $VERSION"
+            echo "### Kaon $VERSION and Kaon Voice $VOICE_VERSION"
             echo
             echo "Signature verified against certificate SHA-256 \`$EXPECTED_CERT_SHA256\`."
             echo
@@ -161,6 +212,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.name }}
+          VOICE_VERSION: ${{ steps.version.outputs.voice_name }}
           DIST: ${{ steps.apks.outputs.dist }}
         run: |
           set -euo pipefail
@@ -177,13 +229,28 @@ jobs:
             echo "Release $tag already exists, nothing published." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # Publish the keyboard always; the add-on only when its own version is not a "-dev" build.
+          pub="$RUNNER_TEMP/publish"; rm -rf "$pub"; mkdir -p "$pub"
+          cp "$DIST"/kaon-"$VERSION"-*.apk "$pub"/
+          voice_published=0
+          if [[ "$VOICE_VERSION" == *-dev ]]; then
+            echo "Kaon Voice $VOICE_VERSION is a -dev build: not published." >> "$GITHUB_STEP_SUMMARY"
+          else
+            cp "$DIST"/kaon-voice-"$VOICE_VERSION"-*.apk "$pub"/
+            voice_published=1
+          fi
+          (cd "$pub" && sha256sum -- *.apk > SHA256SUMS.txt)
           python3 -I tools/release_notes.py CHANGELOG.md "$VERSION" > "$RUNNER_TEMP/notes.md"
           {
             echo
             echo "**Which APK?** Almost every phone: \`kaon-$VERSION-arm64-v8a.apk\`. Older 32-bit phones: \`armeabi-v7a\`; emulators: \`x86_64\`; unsure: \`universal\`."
+            if [ "$voice_published" = 1 ]; then
+              echo
+              echo "**Offline dictation (optional):** install \`kaon-voice-$VOICE_VERSION-<same ABI>.apk\` (Kaon Voice add-on, about 60 MB with the speech model) next to the keyboard and open it once to allow the microphone. The keyboard itself never has microphone or internet access."
+            fi
             echo
             echo "Signing certificate SHA-256: \`$EXPECTED_CERT_SHA256\`"
           } >> "$RUNNER_TEMP/notes.md"
-          gh release create "$tag" "$DIST"/*.apk "$DIST/SHA256SUMS.txt" \
+          gh release create "$tag" "$pub"/*.apk "$pub/SHA256SUMS.txt" \
             --target "$GITHUB_SHA" --title "Kaon $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
           echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"

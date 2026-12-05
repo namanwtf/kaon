@@ -55,4 +55,5 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 ## Building
 
 Everything is built in CI (GitHub Actions). Locally: JDK 21, the Android SDK (platform 37, NDK 28.0.13004108) and
-`./gradlew assembleDebug`. Modules: `app` (keyboard), `prediction`, `swipe`, `gestures`, `voicecleanup` (pure Kotlin, fast unit tests). Release signing keys are never stored in the repository.
+`./gradlew :app:assembleDebug` (the `voice` add-on additionally needs NDK/CMake and the whisper.cpp checkout, see
+[docs/VOICE.md](docs/VOICE.md); a bare `./gradlew assembleDebug` builds it too). Modules: `app` (keyboard), `prediction`, `swipe`, `gestures`, `voicecleanup` (pure Kotlin, fast unit tests). Release signing keys are never stored in the repository.
