@@ -122,7 +122,7 @@ jobs:
         run: |
           set -euo pipefail
           export KAON_RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/kaon-release.p12"
-          ./gradlew --no-daemon -Pkaon.splitAbis=true :app:assembleRelease :voice:assembleRelease
+          tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true :app:assembleRelease :voice:assembleRelease
 
       - name: Remove the keystore
         if: always()

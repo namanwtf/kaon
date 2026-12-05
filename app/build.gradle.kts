@@ -94,6 +94,9 @@ android {
         abortOnError = true
         warningsAsErrors = false
         checkReleaseBuilds = true
+        // Lint reads the main sources only; analysing test sources would resolve the large test-only
+        // runtime jars on every lint run for no benefit (test code is not shipped).
+        ignoreTestSources = true
     }
 }
 
