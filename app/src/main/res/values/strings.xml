@@ -8,6 +8,7 @@
     <string name="key_shift_on">Shift, on for the next letter</string>
     <string name="key_shift_locked">Caps lock, on</string>
     <string name="key_delete">Delete</string>
+    <string name="key_delete_word">Delete previous word</string>
     <string name="key_space">Space</string>
     <string name="key_space_language">Space, %1$s</string>
     <string name="key_comma">Comma</string>

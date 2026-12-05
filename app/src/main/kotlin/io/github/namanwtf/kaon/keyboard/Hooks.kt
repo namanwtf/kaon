@@ -29,29 +29,33 @@ interface KeyboardListener {
     fun onOneHandedExit()
 }
 
-/** Gesture directions for [GestureHost.onFlick]. */
-enum class FlickDirection { UP, DOWN, LEFT, RIGHT }
-
 /**
- * Receives the gestures a [TouchInterpreter] recognises. The input method service implements it; the gestures PR
- * decides what each one does. All callbacks come on the main thread.
+ * What the gesture interpreter asks of whoever owns the keyboard (the input method service). Every method is one finished
+ * decision: the interpreter has already checked the preference, the field and the key. All callbacks come on the main
+ * thread. The shift state has already been lowered (one-shot shift is used up) for the two that type text.
  */
 interface GestureHost {
-    /** A quick flick that started on key [key] (null when it started outside any key). */
-    fun onFlick(direction: FlickDirection, key: KeyDef?)
+    /** Flick up on a letter key: type [word], already cased for the shift state, as a picked suggestion (word and a space). */
+    fun onFlickWord(word: String) {}
 
-    /** Cursor control: a slide on the space bar / keyboard turned into a trackpad. */
+    /** Flick down on a letter key: type its number or symbol [text] as if its key had been pressed. */
+    fun onFlickSymbol(text: String) {}
+
+    /** Flick down on the ?123 / =\< key: show [target] (this is the same as tapping that key). */
+    fun onFlickLayer(target: LayerKind) {}
+
+    /** Swipe left on the letter keys: delete the word before the cursor (one undo step, see [onUndoWordDeletion]). */
+    fun onDeleteWord() {}
+
+    /** Swipe right (optional): put back the word the last swipe left deleted, if the text before the cursor is unchanged. */
+    fun onUndoWordDeletion() {}
+
+    /** Cursor control: a slide on the space bar (or a held key) turned into a trackpad. */
     fun onTrackpadStart() {}
 
     /** Move the cursor by [columns] characters (negative = left) and [rows] lines (negative = up). */
     fun onTrackpadMove(columns: Int, rows: Int) {}
     fun onTrackpadEnd() {}
-
-    /** Swipe left on the delete key: delete a word (or [words] words). */
-    fun onDeleteWords(words: Int) {}
-
-    /** Swipe down on a key: show the symbols page. */
-    fun onSwipeDownSymbols() {}
 }
 
 /** One touch sample, reused for every call so the touch path never allocates. Valid only during the call. */
@@ -69,6 +73,9 @@ class TouchSample {
     /** Key index the pointer went down on (-1 if none) and the key currently under it. */
     var downKeyIndex = -1
     var keyIndex = -1
+
+    /** How many fingers are on the keyboard right now, this one included. */
+    var activePointers = 1
     var downKey: KeyDef? = null
     var key: KeyDef? = null
 }
@@ -82,11 +89,29 @@ enum class TouchClaim {
     CLAIMED,
 }
 
+/** What the view does when a pointer that nobody claimed goes up (see [TouchInterpreter.onUp]). */
+enum class UpResult {
+    /** Nothing was recognised: the view finishes the touch as usual (type the key, or hand the stroke to swipe typing). */
+    UNHANDLED,
+
+    /** A gesture finished with this lift: the view types nothing and drops a swipe-typing stroke that was being collected. */
+    CONSUMED,
+
+    /**
+     * The movement was a flick that has no meaning here (for example nothing to insert): the view drops the swipe-typing
+     * stroke, which it surely is not, and presses the key the finger went down on, like a tap would.
+     */
+    TYPE_DOWN_KEY,
+}
+
 /**
  * Plug-in point for gesture recognition. The view hands every pointer's events to the interpreter before acting on them.
  * Return [TouchClaim.CLAIMED] from [onMove] (or [onDown]) to take over the pointer: the view then cancels the key press
  * without typing anything and keeps calling [onMove]/[onUp] for that pointer only. Call methods on [host] to report
  * what was recognised.
+ *
+ * A gesture that can only be told apart from swipe typing when the finger lifts (a flick from a letter) cannot claim
+ * early: it reports itself from [onUp] with [UpResult.CONSUMED].
  *
  * The default [TapOnlyInterpreter] never claims anything, so the keyboard behaves like a plain tap keyboard.
  */
@@ -94,9 +119,15 @@ interface TouchInterpreter {
     fun onDown(sample: TouchSample, host: GestureHost): TouchClaim = TouchClaim.NONE
     fun onMove(sample: TouchSample, host: GestureHost): TouchClaim = TouchClaim.NONE
 
-    /** The pointer went up. For a claimed pointer this is where a gesture ends. */
-    fun onUp(sample: TouchSample, host: GestureHost, claimed: Boolean) {}
+    /** The pointer went up. [claimed] is true when this interpreter took the pointer over; the result is then ignored. */
+    fun onUp(sample: TouchSample, host: GestureHost, claimed: Boolean): UpResult = UpResult.UNHANDLED
     fun onCancel(pointerId: Int, host: GestureHost) {}
+
+    /**
+     * True while the movement of this pointer so far still looks like a flick: the view then keeps the key the finger went
+     * down on pressed instead of letting the press follow the finger onto a neighbouring key (and its preview).
+     */
+    fun holdsKeyPress(sample: TouchSample): Boolean = false
 }
 
 object TapOnlyInterpreter : TouchInterpreter

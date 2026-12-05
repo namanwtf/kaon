@@ -145,11 +145,29 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     }
 
     override fun moveCursor(delta: Int, extend: Boolean) {
+        keyMoves++
         val to = (selStart + delta).coerceIn(0, text.length)
         if (extend) selEnd = maxOf(selEnd, to) else {
             selStart = to
             selEnd = to
         }
+    }
+
+    /** False models a field that does not let the keyboard set the selection: the caret then moves by key presses only. */
+    var setSelectionWorks = true
+    val lineMoves = ArrayList<Int>()
+    var keyMoves = 0
+
+    override fun moveCursorBy(units: Int): Boolean {
+        if (!setSelectionWorks || selStart != selEnd) return false
+        val to = (selStart + units).coerceIn(0, text.length)
+        selStart = to
+        selEnd = to
+        return true
+    }
+
+    override fun moveCursorLines(lines: Int) {
+        lineMoves += lines
     }
 
     /** The user moved the cursor (as an app would), ending any composing region. */

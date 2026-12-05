@@ -47,6 +47,15 @@ interface TextEditor {
     fun moveCursor(delta: Int, extend: Boolean)
 
     /**
+     * Moves the caret by [units] UTF-16 units by setting the selection (one call whatever the distance). Returns false, and
+     * does nothing, when that is not possible: no selection set at all, text selected, or the editor's position unknown.
+     */
+    fun moveCursorBy(units: Int): Boolean = false
+
+    /** Moves the caret [lines] visual lines (negative = up) with up/down key presses, so wrapped text is followed. */
+    fun moveCursorLines(lines: Int) {}
+
+    /**
      * Where the editor expects the selection and the composing region to be after the edits made through this object:
      * fills `out[0..3]` with selection start, selection end, composing start and composing end (-1 = no composing region)
      * and returns true. Returns false when that is not known (the field never told us where its cursor is, or an edit whose
@@ -179,6 +188,23 @@ class InputConnectionEditor(
             ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, key, 0, meta))
             ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, key, 0, meta))
         }
+    }
+
+    override fun moveCursorBy(units: Int): Boolean {
+        if (!known || selS != selE) return false
+        val to = (selS + units).coerceAtLeast(0)
+        if (!ic.setSelection(to, to)) return false
+        selS = to
+        selE = to
+        compS = -1
+        compE = -1
+        return true
+    }
+
+    override fun moveCursorLines(lines: Int) {
+        known = false
+        val key = if (lines < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN
+        repeat(kotlin.math.abs(lines)) { sendKey(key) }
     }
 
     private fun sendKey(code: Int) {

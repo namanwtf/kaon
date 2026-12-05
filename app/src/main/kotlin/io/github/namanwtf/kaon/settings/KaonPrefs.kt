@@ -68,17 +68,29 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Glide over the letters to type a word. */
         const val SWIPE_TYPING = "swipe_typing"
 
-        /** Boolean. Gesture: flick up on a key. */
+        /**
+         * Boolean. Gesture: flick up on a letter key inserts the word shown on it. Off in password, incognito and
+         * no-suggestion fields and whenever the suggestion strip is switched off, whatever this says.
+         */
         const val GESTURE_FLICK_UP = "gesture_flick_up"
 
-        /** Boolean. Gesture: swipe left on the delete key to delete words. */
+        /** Boolean. Draw the predicted word as a small hint on each key it belongs to (only matters with [GESTURE_FLICK_UP]). */
+        const val GESTURE_FLICK_UP_HINTS = "gesture_flick_up_hints"
+
+        /** Boolean. Gesture: a quick swipe left on the letter keys deletes the previous word. */
         const val GESTURE_SWIPE_LEFT_DELETE = "gesture_swipe_left_delete"
 
-        /** Boolean. Gesture: swipe down for the symbols page. */
+        /** Boolean. Gesture: swipe down on a letter types its number or symbol; on the ?123 key it opens that page. */
         const val GESTURE_SWIPE_DOWN_SYMBOLS = "gesture_swipe_down_symbols"
 
         /** Boolean. Gesture: slide on the space bar to move the cursor. */
         const val GESTURE_TRACKPAD = "gesture_trackpad"
+
+        /** Boolean. Gesture: hold a key without a popup (still), then drag to move the cursor. Off by default. */
+        const val GESTURE_TRACKPAD_LONG_PRESS = "gesture_trackpad_long_press"
+
+        /** Boolean. Gesture: a quick swipe right on the letter keys puts back the word the last swipe left deleted. Off by default. */
+        const val GESTURE_SWIPE_RIGHT_UNDO = "gesture_swipe_right_undo"
 
         /** Boolean. Never learn from what is typed, in any field. */
         const val INCOGNITO_FORCE = "incognito_force"
@@ -95,8 +107,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, AUTO_CAPITALISE, AUTO_CORRECT, SUGGESTIONS,
-            DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_SWIPE_LEFT_DELETE,
-            GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, INCOGNITO_FORCE, LONG_PRESS_DELAY_MS, ENABLED_LAYOUTS,
+            DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS,
+            GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
+            GESTURE_SWIPE_RIGHT_UNDO, INCOGNITO_FORCE, LONG_PRESS_DELAY_MS, ENABLED_LAYOUTS,
             CURRENT_LAYOUT,
         )
     }
@@ -121,9 +134,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SMART_PUNCTUATION = true
         const val SWIPE_TYPING = true
         const val GESTURE_FLICK_UP = true
+        const val GESTURE_FLICK_UP_HINTS = true
         const val GESTURE_SWIPE_LEFT_DELETE = true
         const val GESTURE_SWIPE_DOWN_SYMBOLS = true
         const val GESTURE_TRACKPAD = true
+
+        /** Off: holding a key and dragging can collide with a swipe that starts hesitantly. */
+        const val GESTURE_TRACKPAD_LONG_PRESS = false
+
+        /** Off: a second, optional gesture on the same axis as swipe typing. */
+        const val GESTURE_SWIPE_RIGHT_UNDO = false
         const val INCOGNITO_FORCE = false
         const val LONG_PRESS_DELAY_MS = 350
         const val ENABLED_LAYOUTS = "en_qwerty"
@@ -218,6 +238,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var gestureFlickUp: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP, Defaults.GESTURE_FLICK_UP)
         set(v) = put(Keys.GESTURE_FLICK_UP, v)
+    var gestureFlickUpHints: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP_HINTS, Defaults.GESTURE_FLICK_UP_HINTS)
+        set(v) = put(Keys.GESTURE_FLICK_UP_HINTS, v)
     var gestureSwipeLeftDelete: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_SWIPE_LEFT_DELETE, Defaults.GESTURE_SWIPE_LEFT_DELETE)
         set(v) = put(Keys.GESTURE_SWIPE_LEFT_DELETE, v)
@@ -227,6 +250,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var gestureTrackpad: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_TRACKPAD, Defaults.GESTURE_TRACKPAD)
         set(v) = put(Keys.GESTURE_TRACKPAD, v)
+    var gestureTrackpadLongPress: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_TRACKPAD_LONG_PRESS, Defaults.GESTURE_TRACKPAD_LONG_PRESS)
+        set(v) = put(Keys.GESTURE_TRACKPAD_LONG_PRESS, v)
+    var gestureSwipeRightUndo: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_SWIPE_RIGHT_UNDO, Defaults.GESTURE_SWIPE_RIGHT_UNDO)
+        set(v) = put(Keys.GESTURE_SWIPE_RIGHT_UNDO, v)
     var incognitoForce: Boolean
         get() = prefs.getBoolean(Keys.INCOGNITO_FORCE, Defaults.INCOGNITO_FORCE)
         set(v) = put(Keys.INCOGNITO_FORCE, v)

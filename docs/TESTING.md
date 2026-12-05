@@ -65,10 +65,10 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
 
 ## Gesture tests
 
-They need the keyboard service to use the gesture classifier. They are skipped (reported as skipped, not passed, and before
-any device setup) unless the instrumentation argument `kaonGestures=true` is given. In CI that comes from the repository
-variable `KAON_E2E_GESTURES`: once the gesture wiring is merged, set it to `true` (Settings, Secrets and variables,
-Actions, Variables) and the tests run. The expectations follow `ActionPolicy` in the `:gestures` module: flick down on `e`
+They need the keyboard service to use the gesture classifier, which it now does. They are skipped (reported as skipped, not
+passed, and before any device setup) unless the instrumentation argument `kaonGestures=true` is given (so a plain local run skips them). In CI that comes
+from the repository variable `KAON_E2E_GESTURES`, which defaults to `true`; set it to `false` (Settings, Secrets and
+variables, Actions, Variables) to skip them. The expectations follow `ActionPolicy` in the `:gestures` module: flick down on `e`
 types `3`, flick up on a letter inserts the first predicted word for it, flick left on any letter key deletes the word
 before the cursor, a slide along the space bar moves the cursor, flick down on the symbols key opens the symbols page.
 The flick-up test is the loosest (it needs a word starting with the letter, not a specific one); tighten it when the

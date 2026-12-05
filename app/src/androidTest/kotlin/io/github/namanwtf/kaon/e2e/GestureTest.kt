@@ -21,9 +21,9 @@ import org.junit.runners.model.Statement
  *  * flick left on a letter key deletes the word before the cursor (any letter key, not only the delete key)
  *  * a slide along the space bar moves the cursor
  *
- * They are skipped, as an assumption before any setup, until the keyboard service has the gesture classifier wired in.
- * Switch them on with the instrumentation argument `kaonGestures=true` (the e2e workflow takes it from the repository
- * variable `KAON_E2E_GESTURES`, see docs/TESTING.md). There are no "gesture switched off" checks here.
+ * They are skipped, as an assumption before any setup, unless the instrumentation argument `kaonGestures=true` is given
+ * (the e2e workflow passes it, taking it from the repository variable `KAON_E2E_GESTURES`, which defaults to true; see
+ * docs/TESTING.md). There are no "gesture switched off" checks here.
  */
 @RunWith(AndroidJUnit4::class)
 class GestureTest : KeyboardTestBase() {

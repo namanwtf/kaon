@@ -62,16 +62,22 @@
     <string name="ui_swipe_typing_summary">Glide your finger across the letters to type a whole word.</string>
     <string name="ui_swipe_typing_anim">Animation: a finger glides across the letters h, e, l, o and the word hello appears.</string>
     <string name="ui_g_flick">Flick up for a prediction</string>
-    <string name="ui_g_flick_summary">Flick up from a key to insert the word Kaon predicts.</string>
+    <string name="ui_g_flick_summary">Flick up from a letter to insert the word shown on that key. Needs suggestions switched on and a normal text field (not a password, email or web address field).</string>
     <string name="ui_g_flick_anim">Animation: a finger flicks up from a key and a predicted word is inserted.</string>
     <string name="ui_g_delete">Swipe left to delete words</string>
-    <string name="ui_g_delete_summary">Slide left on the delete key to remove whole words at a time.</string>
-    <string name="ui_g_delete_anim">Animation: a finger slides left from the delete key and a word disappears letter by letter.</string>
+    <string name="ui_g_delete_summary">Slide left anywhere on the letters to remove the previous word. A slow or long slide is swipe typing instead.</string>
+    <string name="ui_g_delete_anim">Animation: a finger slides left across the keys and the last word disappears letter by letter.</string>
     <string name="ui_g_symbols">Swipe down for symbols</string>
-    <string name="ui_g_symbols_summary">Swipe down on a key to switch to the numbers and symbols page.</string>
-    <string name="ui_g_symbols_anim">Animation: a finger swipes down on the keyboard and the letter keys change to numbers and symbols.</string>
+    <string name="ui_g_symbols_summary">Swipe down on a key to type its number or symbol. On the symbols key it opens the numbers and symbols page.</string>
+    <string name="ui_g_symbols_anim">Animation: a finger swipes down on a key, and the keys show the numbers and symbols that a swipe down types.</string>
     <string name="ui_g_trackpad">Space-bar trackpad</string>
-    <string name="ui_g_trackpad_summary">Slide along the space bar to move the text cursor.</string>
+    <string name="ui_g_trackpad_summary">Slide along the space bar to move the text cursor, with a small tick for each step.</string>
+    <string name="ui_g_hints">Show predicted words on the keys</string>
+    <string name="ui_g_hints_summary">A small hint on each letter shows the word a flick up would insert.</string>
+    <string name="ui_g_undo">Swipe right to bring the word back</string>
+    <string name="ui_g_undo_summary">Slide right to undo the last word you deleted by swiping left.</string>
+    <string name="ui_g_trackpad_hold">Hold a key to move the cursor</string>
+    <string name="ui_g_trackpad_hold_summary">Press and hold a letter or symbol key, then slide to move the text cursor. Needs the space-bar trackpad switch.</string>
     <string name="ui_g_trackpad_anim">Animation: a finger slides along the space bar and the text cursor moves with it.</string>
 
     <!-- appearance -->

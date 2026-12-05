@@ -31,9 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      # The gesture tests run once the keyboard service has the gesture classifier wired in: set the repository variable
-      # KAON_E2E_GESTURES to "true" (Settings, Secrets and variables, Actions, Variables). Until then they are reported as skipped.
-      KAON_E2E_GESTURES: ${{ vars.KAON_E2E_GESTURES || 'false' }}
+      # The gesture tests run by default now that the keyboard service has the gesture classifier wired in. To skip them, set the
+      # repository variable KAON_E2E_GESTURES to "false" (Settings, Secrets and variables, Actions, Variables).
+      KAON_E2E_GESTURES: ${{ vars.KAON_E2E_GESTURES || 'true' }}
     steps:
       - uses: actions/checkout@v4
 

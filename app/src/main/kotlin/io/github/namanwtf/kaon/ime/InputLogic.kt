@@ -1,6 +1,10 @@
 package io.github.namanwtf.kaon.ime
 
 import android.text.TextUtils
+import io.github.namanwtf.kaon.gesture.FlickPredictor
+import io.github.namanwtf.kaon.gesture.FlickWord
+import io.github.namanwtf.kaon.gestures.CursorMove
+import io.github.namanwtf.kaon.gestures.DeleteWordLogic
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
 
@@ -29,6 +33,12 @@ class InputLogic(
 
         /** Automatic capitalisation advice after the text changed. */
         fun onAutoShift(shift: AutoShift)
+
+        /**
+         * The words a flick up on each letter key inserts now (see [FlickPredictor]); an empty list when there are none,
+         * which includes every password, incognito and no-suggestion field. Called only when the list changed.
+         */
+        fun onFlickWords(words: List<FlickWord>) {}
     }
 
     class Config {
@@ -38,11 +48,23 @@ class InputLogic(
         var doubleSpacePeriod = true
         var smartPunctuation = true
         var incognitoForce = false
+
+        /** Ask [flickPredictor] for the words of the flick-up gesture (the service switches it from the preference). */
+        var flickWords = false
     }
+
+    /** Where the flick-up words come from; null = none. */
+    var flickPredictor: FlickPredictor? = null
 
     val config = Config()
     var languageId: String = "en_qwerty"
     var locale: String = "en-US"
+
+    /**
+     * The current language is written right to left. The trackpad then moves the caret towards the side the finger moves
+     * (a drag to the right goes visually right, which is backwards in the text).
+     */
+    var rtl: Boolean = false
 
     private var editor: TextEditor? = null
     private var profile: InputProfile = InputProfile.NONE
@@ -68,6 +90,12 @@ class InputLogic(
     private var pendingSpaceAfter: Char? = null
 
     private var lastSpaceAt = NEVER
+
+    /** The last word a swipe left deleted, while the text before the cursor is still what it left, so a swipe right can put it back. */
+    private class WordDeletion(val text: String, val anchor: String)
+    private var lastWordDeletion: WordDeletion? = null
+
+    private var lastFlickWords: List<FlickWord> = emptyList()
 
     /**
      * The last few states (selection start/end, composing start/end) the field should have been in after our own edits,
@@ -107,6 +135,7 @@ class InputLogic(
         editor = null
         resetTransientState()
         publish(emptyList())
+        publishFlickWords(null, emptyList())
     }
 
     /** Re-evaluates strip and capitalisation, e.g. after a setting changed. */
@@ -120,6 +149,7 @@ class InputLogic(
         candidates = emptyList()
         lastAutoCorrect = null
         lastSwipe = null
+        lastWordDeletion = null
         rejectedWord = null
         spaceAutoInserted = false
         pendingSpaceAfter = null
@@ -309,6 +339,7 @@ class InputLogic(
         if (!smartText) return
         ed.batch {
             lastAutoCorrect = null
+            lastWordDeletion = null
             rejectedWord = null
             if (ed.hasSelection() && composing.isEmpty()) ed.commitText("")
             if (composing.isNotEmpty()) {
@@ -376,37 +407,53 @@ class InputLogic(
         ed.setComposingText(composing)
     }
 
-    /** Deletes the word before the cursor (or the composing word). Used by the swipe-left-on-delete gesture. */
+    /**
+     * Deletes the word before the cursor (the swipe-left gesture), by the rules of [DeleteWordLogic]: trailing spaces and
+     * the unit before them, or one line break, one emoji, one punctuation run. The word being typed counts like any other
+     * (it is committed as it is first: nothing is corrected, shown to the provider or learned). One call to the field, so
+     * the editor's own undo takes it back in one step, and [undoWordDeletion] puts it back. A selection is left alone (nothing happens).
+     */
     fun deleteWord() {
         val ed = editor ?: return
+        // a selection is never deleted by a gesture: it could not be taken back by the swipe right
+        if (ed.hasSelection()) return
+        var deleted: WordDeletion? = null
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
             pendingSpaceAfter = null
             spaceAutoInserted = false
+            lastSpaceAt = NEVER
+            rejectedWord = null
             if (composing.isNotEmpty()) {
                 composing.setLength(0)
-                ed.setComposingText("")
                 ed.finishComposingText()
-            } else if (ed.hasSelection()) {
-                ed.sendBackspace()
-            } else {
-                val before = ed.textBefore(WORD_LOOKBACK)
-                var i = before.length
-                while (i > 0 && before[i - 1].isWhitespace()) i--
-                if (i > 0) {
-                    val wordy = TextUtil.isWordCodePoint(Character.codePointBefore(before, i), true)
-                    while (i > 0) {
-                        val cp = Character.codePointBefore(before, i)
-                        if (cp == '\n'.code || Character.isWhitespace(cp) || TextUtil.isWordCodePoint(cp, true) != wordy) break
-                        i -= Character.charCount(cp)
-                    }
-                }
-                val n = before.length - i
-                if (n > 0) ed.deleteSurroundingText(n, 0) else ed.sendBackspace()
+            }
+            val before = ed.textBefore(DeleteWordLogic.MAX_LOOKBACK)
+            val n = DeleteWordLogic.charsToDelete(before)
+            if (n > 0) {
+                val text = before.subSequence(before.length - n, before.length).toString()
+                ed.deleteSurroundingText(n, 0)
+                // only plain text fields that learn take part in undo: nothing typed in a password or incognito field is kept
+                if (profile.composing && !incognito) deleted = WordDeletion(text, ed.textBefore(ANCHOR_LENGTH).toString())
             }
         }
         afterEdit()
+        lastWordDeletion = deleted // after afterEdit(), which forgets older ones
+    }
+
+    /**
+     * Puts back the word the last [deleteWord] removed, if nothing else was typed or moved since (the text before the cursor
+     * is exactly what the deletion left). Returns whether it did.
+     */
+    fun undoWordDeletion(): Boolean {
+        val ed = editor ?: return false
+        val d = lastWordDeletion ?: return false
+        lastWordDeletion = null
+        if (composing.isNotEmpty() || ed.hasSelection() || ed.textBefore(ANCHOR_LENGTH).toString() != d.anchor) return false
+        ed.batch { ed.commitText(d.text) }
+        afterEdit()
+        return true
     }
 
     fun onEnter() {
@@ -433,28 +480,42 @@ class InputLogic(
         val ed = editor ?: return
         val cand = candidates.getOrNull(index) ?: return
         if (replaceSwipeWord(ed, cand)) return
-        ed.batch {
-            lastAutoCorrect = null
-            lastSwipe = null
-            rejectedWord = null
-            val before = composing.isEmpty()
-            val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
-            if (before) restorePendingSpace(ed, cand.text)
-            val next = ed.textAfter(1)
-            val spaceWanted = next.isEmpty() || !(next[0].isWhitespace() || TextUtil.SMART_CLOSERS.indexOf(next[0]) >= 0)
-            // next-word suggestion right after a word without a space: add the missing space first
-            if (before) {
-                val last = ed.textBefore(1).lastOrNull()
-                if (last != null && !last.isWhitespace() && TextUtil.OPENERS.indexOf(last) < 0 && last != '-' && last != '/') ed.commitText(" ")
-            }
-            composing.setLength(0)
-            ed.commitText(if (spaceWanted && smartText) cand.text + " " else cand.text)
-            spaceAutoInserted = spaceWanted && smartText
-            pendingSpaceAfter = null
-            lastSpaceAt = if (spaceAutoInserted) clock() else NEVER
-            if (!incognito) provider.onWordCommitted(cand.text, previous, languageId)
-        }
+        ed.batch { pickWord(ed, cand.text) }
         afterEdit()
+    }
+
+    /**
+     * A flick up on a letter key: [word] (already cased) is inserted as a picked suggestion would be: it replaces the word
+     * being typed, gets a space after it, is shown to the provider for learning (never in an incognito field, where the
+     * gesture is off anyway) and adds the missing space before it when it follows a word directly.
+     */
+    fun onFlickWord(word: String) {
+        val ed = editor ?: return
+        if (word.isEmpty()) return
+        ed.batch { pickWord(ed, word) }
+        afterEdit()
+    }
+
+    private fun pickWord(ed: TextEditor, text: String) {
+        lastAutoCorrect = null
+        lastSwipe = null
+        rejectedWord = null
+        val before = composing.isEmpty()
+        val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
+        if (before) restorePendingSpace(ed, text)
+        val next = ed.textAfter(1)
+        val spaceWanted = next.isEmpty() || !(next[0].isWhitespace() || TextUtil.SMART_CLOSERS.indexOf(next[0]) >= 0)
+        // next-word suggestion right after a word without a space: add the missing space first
+        if (before) {
+            val last = ed.textBefore(1).lastOrNull()
+            if (last != null && !last.isWhitespace() && TextUtil.OPENERS.indexOf(last) < 0 && last != '-' && last != '/') ed.commitText(" ")
+        }
+        composing.setLength(0)
+        ed.commitText(if (spaceWanted && smartText) "$text " else text)
+        spaceAutoInserted = spaceWanted && smartText
+        pendingSpaceAfter = null
+        lastSpaceAt = if (spaceAutoInserted) clock() else NEVER
+        if (!incognito) provider.onWordCommitted(text, previous, languageId)
     }
 
     /**
@@ -498,6 +559,7 @@ class InputLogic(
         }
         lastAutoCorrect = null
         lastSwipe = null
+        lastWordDeletion = null
         rejectedWord = null
         spaceAutoInserted = false
         pendingSpaceAfter = null
@@ -508,14 +570,51 @@ class InputLogic(
     }
 
     /**
-     * The cursor is moved by us (the trackpad gesture): [delta] characters, negative = left. The composing word ends, and
-     * the state that depended on the old position is forgotten, as for any other move.
+     * The cursor is moved by us (the trackpad gesture): [columns] characters (negative = left; a character is a whole
+     * cluster, so an emoji is one step) and [rows] lines (negative = up). The composing word ends, and the state that
+     * depended on the old position is forgotten, as for any other move.
+     *
+     * Columns are worked out on the text around the caret ([CursorMove]) and applied with one `setSelection`; when the
+     * field's caret position is not known (or text is selected) they are sent as arrow key presses instead. Rows are always
+     * up/down key presses: only the field knows where soft-wrapped lines break. They are ignored in single-line fields (the key
+     * press would move the focus to another view) and at the start or end of the text. In a right-to-left language the
+     * columns follow the finger on the screen, not the order of the text.
      */
-    fun moveCursor(delta: Int) {
+    fun moveCursor(columns: Int, rows: Int = 0) {
         val ed = editor ?: return
-        if (delta == 0) return
-        ed.moveCursor(delta, false)
+        // only a multi-line field has other lines: up and down key presses in a single-line field move the focus away
+        val lines = if (rows != 0 && profile.multiLine) rowsWithinText(ed, rows) else 0
+        if (columns == 0 && lines == 0) return
+        lastWordDeletion = null
+        ed.batch {
+            if (composing.isNotEmpty()) {
+                composing.setLength(0)
+                ed.finishComposingText()
+            }
+            if (lines != 0) ed.moveCursorLines(lines)
+            if (columns != 0) moveColumns(ed, columns)
+        }
         cursorMoved(ed)
+    }
+
+    /** [rows] without the ones that go past the start (up) or the end (down) of the text, where the key press would leave the field. */
+    private fun rowsWithinText(ed: TextEditor, rows: Int): Int {
+        val has = if (rows < 0) ed.textBefore(1).isNotEmpty() else ed.textAfter(1).isNotEmpty()
+        return if (has) rows else 0
+    }
+
+    private fun moveColumns(ed: TextEditor, visualSteps: Int) {
+        // the text runs the other way in right-to-left languages: the caret goes towards the finger on the screen
+        val steps = if (rtl) -visualSteps else visualSteps
+        if (!ed.hasSelection()) {
+            val before = ed.textBefore(MOVE_LOOKBACK)
+            val around = StringBuilder(before).append(ed.textAfter(MOVE_LOOKBACK))
+            val delta = CursorMove.moveChars(around, before.length, steps) - before.length
+            if (delta == 0) return // at the start or the end of the text
+            if (ed.moveCursorBy(delta)) return
+        }
+        // the arrow keys are resolved visually by the field, so the finger's direction is the right one
+        ed.moveCursor(visualSteps, false)
     }
 
     private fun matchesOwnState(selStart: Int, selEnd: Int, candStart: Int, candEnd: Int, now: Long): Boolean {
@@ -579,6 +678,7 @@ class InputLogic(
     }
 
     private fun afterEdit() {
+        lastWordDeletion = null
         refreshSuggestions()
         updateAutoShift()
     }
@@ -588,6 +688,7 @@ class InputLogic(
         if (ed == null || !profile.composing || (!config.suggestions && !config.autoCorrect)) {
             candidates = emptyList()
             publish(emptyList())
+            publishFlickWords(null, emptyList())
             return
         }
         val typed = composing.toString()
@@ -608,6 +709,18 @@ class InputLogic(
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
         candidates = result
         publish(if (config.suggestions) result else emptyList())
+        publishFlickWords(request, result)
+    }
+
+    /** The words of the flick-up gesture: none unless the field shows suggestions and is not incognito. */
+    private fun publishFlickWords(request: SuggestionRequest?, result: List<Candidate>) {
+        val predictor = flickPredictor
+        val words = if (request != null && predictor != null && config.flickWords && config.suggestions && !incognito) {
+            predictor.predict(request, result)
+        } else emptyList()
+        if (words == lastFlickWords) return
+        lastFlickWords = words
+        listener.onFlickWords(words)
     }
 
     private fun publish(list: List<Candidate>) = listener.onSuggestions(list)
@@ -652,5 +765,11 @@ class InputLogic(
         const val DOUBLE_SPACE_MS = 1100L
         private const val NEVER = Long.MIN_VALUE
         private const val WORD_LOOKBACK = 64
+
+        /** Characters either side of the caret the trackpad looks at to find where a step lands. */
+        private const val MOVE_LOOKBACK = 64
+
+        /** How much text before the caret identifies "the same place" for [undoWordDeletion]. */
+        private const val ANCHOR_LENGTH = 24
     }
 }

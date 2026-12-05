@@ -14,11 +14,14 @@ import android.view.inputmethod.InputMethodSubtype
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import io.github.namanwtf.kaon.gesture.FlickPredictors
+import io.github.namanwtf.kaon.gesture.FlickWord
+import io.github.namanwtf.kaon.gesture.GestureConfig
+import io.github.namanwtf.kaon.gesture.KeyboardGestureInterpreter
 import io.github.namanwtf.kaon.ime.swipe.AssetSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.FieldVariant
-import io.github.namanwtf.kaon.keyboard.FlickDirection
 import io.github.namanwtf.kaon.keyboard.GestureHost
 import io.github.namanwtf.kaon.keyboard.KeyDef
 import io.github.namanwtf.kaon.keyboard.KeyboardListener
@@ -50,6 +53,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private lateinit var session: KeyboardSession
     private lateinit var logic: InputLogic
     private lateinit var swipe: SwipeTypingController
+    private var gestures: KeyboardGestureInterpreter? = null
 
     private var container: LinearLayout? = null
     private var keyboardView: KeyboardView? = null
@@ -67,6 +71,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
         logic = InputLogic(SuggestionProviders.factory(this), this)
+        logic.flickPredictor = FlickPredictors.factory(this)
         val main = Handler(Looper.getMainLooper())
         swipe = SwipeTypingController(AssetSwipeWordSource(assets), deliver = { main.post(it) })
         swipe.output = SwipeTypingController.Output { logic.onSwipeWords(it) }
@@ -86,6 +91,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.listener = this
         kv.gestureHost = ServiceGestureHost()
         kv.swipeHost = swipe
+        gestures = KeyboardGestureInterpreter(
+            view = kv,
+            swipeTypingLive = { swipe.isEnabled() },
+            symbolsPage = { repo.resolve(session.languageId, LayerKind.SYMBOLS1, FieldVariant.TEXT, false) },
+        ).also { kv.touchInterpreter = it }
         val sv = SuggestionStripView(this)
         sv.onCandidateClick = { logic.onCandidate(it) }
         kv.themeObserver = { t ->
@@ -204,6 +214,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.smartPunctuation = prefs.smartPunctuation
         c.incognitoForce = prefs.incognitoForce
 
+        // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
+        val gc = GestureConfig.from(prefs, profile)
+        c.flickWords = gc.predictsWords
+        kv.flickHintsVisible = gc.hints
+        gestures?.config = gc
+
         val t = SystemPalette.resolve(this, prefs)
         if (t != theme) {
             theme = t
@@ -246,6 +262,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun applyLanguageToLogic() {
         logic.languageId = session.languageId
         logic.locale = session.language().locale
+        logic.rtl = session.language().rtl
     }
 
     private fun setLanguage(id: String) {
@@ -310,24 +327,26 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView?.applyAutoShift(shift)
     }
 
-    // ---- gesture glue: the gestures PR decides when these fire ----
+    override fun onFlickWords(words: List<FlickWord>) {
+        keyboardView?.setFlickWords(words)
+    }
+
+    // ---- gestures: the interpreter has decided, this does it ----
 
     private inner class ServiceGestureHost : GestureHost {
-        override fun onFlick(direction: FlickDirection, key: KeyDef?) {}
+        override fun onFlickWord(word: String) = logic.onFlickWord(word)
 
-        override fun onTrackpadMove(columns: Int, rows: Int) {
-            // through the typing logic's own editor, so the move is known: composing ends and nothing stale survives
-            logic.moveCursor(columns)
-            // line moves are sent as up/down key presses by the gestures PR
+        override fun onFlickSymbol(text: String) = logic.onText(text)
+
+        override fun onFlickLayer(target: LayerKind) = onLayerSwitch(target)
+
+        override fun onDeleteWord() = logic.deleteWord()
+
+        override fun onUndoWordDeletion() {
+            logic.undoWordDeletion()
         }
 
-        override fun onDeleteWords(words: Int) {
-            repeat(words.coerceAtLeast(1)) { logic.deleteWord() }
-        }
-
-        override fun onSwipeDownSymbols() {
-            onLayerSwitch(LayerKind.SYMBOLS1)
-        }
+        override fun onTrackpadMove(columns: Int, rows: Int) = logic.moveCursor(columns, rows)
     }
 
     companion object {

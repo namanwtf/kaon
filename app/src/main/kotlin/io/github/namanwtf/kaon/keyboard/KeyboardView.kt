@@ -21,6 +21,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.gesture.FlickCase
+import io.github.namanwtf.kaon.gesture.FlickHintFader
+import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.ime.AutoShift
 import io.github.namanwtf.kaon.ime.EnterAction
 import io.github.namanwtf.kaon.ime.EnterKind
@@ -122,9 +125,16 @@ class KeyboardView(context: Context) : View(context) {
     private var sizeLower = FloatArray(0)
     private var sizeUpper = FloatArray(0)
 
+    // flick-up hints: what a flick inserts (wanted), what is drawn (shown, in both cases, fitted to the key) and its fade
+    private var flickWords: List<FlickWord> = emptyList()
+    private val flickFader = FlickHintFader()
+    private var flickShownLower = arrayOfNulls<String>(0)
+    private var flickShownUpper = arrayOfNulls<String>(0)
+
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT }
+    private val flickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val overlayPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val fm = Paint.FontMetrics()
     private val clip = Rect()
@@ -239,6 +249,17 @@ class KeyboardView(context: Context) : View(context) {
             pressCount.fill(0, 0, n)
             pressLevel.fill(0f, 0, n)
         }
+        // a new page: the old hints belong to the old keys and go at once
+        flickFader.reset(n)
+        if (flickShownLower.size < n) {
+            flickShownLower = arrayOfNulls(n)
+            flickShownUpper = arrayOfNulls(n)
+        } else {
+            flickShownLower.fill(null)
+            flickShownUpper.fill(null)
+        }
+        layoutVersion++
+        applyFlickWords(newLayout)
         for (i in 0 until n) {
             roleOf[i] = when (newLayout.keys[i].type) {
                 KeyType.SHIFT, KeyType.DELETE, KeyType.LAYER_SWITCH, KeyType.LANGUAGE_SWITCH -> ROLE_SPECIAL
@@ -300,6 +321,45 @@ class KeyboardView(context: Context) : View(context) {
         onShiftVisualChange()
     }
 
+    /** The page being shown, for plug-ins that map touches to keys. */
+    val currentLayout: KeyboardLayout? get() = layout
+
+    /** Changes whenever the keys moved or changed (new page, new size), so a plug-in knows when to rebuild what it cached. */
+    var layoutVersion = 0
+        private set
+
+    /** A gesture typed text: a one-shot shift is used up, like after a character key. */
+    fun consumeShift() {
+        if (shift.onCharacterTyped()) onShiftVisualChange()
+    }
+
+    /**
+     * The words a flick up on a letter key inserts (see [flickWordFor]); they replace the previous ones, and the hints
+     * on the keys fade to the new words. Words for letters the page has no key for are ignored.
+     */
+    fun setFlickWords(words: List<FlickWord>) {
+        val l = layout
+        flickWords = words
+        if (l == null) return
+        applyFlickWords(l)
+    }
+
+    /** Draw the predicted words on their keys (they are inserted either way). */
+    var flickHintsVisible = true
+        set(value) {
+            if (field != value) {
+                field = value
+                startAnimation()
+            }
+        }
+
+    /** The word a flick up on key [keyIndex] inserts, or null if it has none. */
+    fun flickWordFor(keyIndex: Int): String? = flickFader.wanted.getOrNull(keyIndex)
+
+    /** The hint word drawn on key [keyIndex] (as fitted to the key, shift off) and how opaque it is, 0..1; for tests. */
+    fun flickHintShown(keyIndex: Int): String? = flickShownLower.getOrNull(keyIndex)
+    fun flickHintLevel(keyIndex: Int): Float = flickFader.level.getOrNull(keyIndex) ?: 0f
+
     /** Where the keys currently are; for tests and for plug-ins that need to know. */
     fun keyRect(index: Int, out: Rect): Boolean {
         if (index !in 0 until geometry.keyCount) return false
@@ -350,6 +410,8 @@ class KeyboardView(context: Context) : View(context) {
         computeTextSizes(l)
         laidOutWidth = w
         needsRelayout = false
+        layoutVersion++
+        refitFlickHints()
         publishLetterKeys()
     }
 
@@ -462,6 +524,7 @@ class KeyboardView(context: Context) : View(context) {
                     textPaint.textSize = if (shifted) sizeUpper[i] else sizeLower[i]
                     drawCenteredText(c, label, cx, cy)
                 }
+                if (key.type == KeyType.LETTER && flickFader.level[i] > 0f) drawFlickHint(c, i, cx, b, shifted)
                 val hint = key.hint
                 if (hint != null) {
                     hintPaint.color = theme.hintText
@@ -472,6 +535,17 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
     }
+
+    /** The word a flick up on this key inserts: small, low contrast, at the bottom of the key, fading with [flickLevel]. */
+    private fun drawFlickHint(c: Canvas, i: Int, cx: Float, bottom: Float, shifted: Boolean) {
+        val text = (if (shifted) flickShownUpper[i] else flickShownLower[i]) ?: return
+        flickPaint.textSize = baseTextSize * FLICK_TEXT
+        flickPaint.color = withAlpha(theme.hintText, flickFader.level[i] * FLICK_MAX_ALPHA)
+        c.drawText(text, cx, bottom - rowHeight * 0.115f, flickPaint)
+    }
+
+    private fun withAlpha(color: Int, factor: Float): Int =
+        (((color ushr 24) * factor).toInt().coerceIn(0, 255) shl 24) or (color and 0x00FFFFFF)
 
     private fun drawEnter(c: Canvas, cx: Float, cy: Float, keyWidth: Float, fg: Int) {
         if (enterAction.kind == EnterKind.CUSTOM && !enterAction.label.isNullOrEmpty()) {
@@ -566,6 +640,7 @@ class KeyboardView(context: Context) : View(context) {
             typeface = tf
             textPaint.typeface = tf
             hintPaint.typeface = tf
+            flickPaint.typeface = tf
         }
         for (d in icons.special) d.setTint(t.specialKeyText)
         for (d in icons.accent) d.setTint(t.accentKeyText)
@@ -625,6 +700,7 @@ class KeyboardView(context: Context) : View(context) {
         s.key = t.key
         s.downKeyIndex = t.downKeyIndex
         s.downKey = t.downKey
+        s.activePointers = activePointers
     }
 
     private fun onDown(id: Int, x: Float, y: Float, time: Long) {
@@ -735,6 +811,14 @@ class KeyboardView(context: Context) : View(context) {
         if (t.keyIndex < 0) return
         if (touchInterpreter.onMove(sample, gestureHost) == TouchClaim.CLAIMED) {
             t.claimed = true
+            if (t.swipeCandidate) cancelSwipe(t) // a gesture, not a word
+            // a claimed press of the shift key is not a shift tap: let go of the hold without toggling it
+            val down = t.downKey
+            if (down != null && down.type == KeyType.SHIFT && t.pressedIndex >= 0) {
+                val before = shift.state
+                shift.cancelHold()
+                if (before != shift.state) onShiftVisualChange()
+            }
             releaseVisuals(t)
             return
         }
@@ -758,6 +842,8 @@ class KeyboardView(context: Context) : View(context) {
             }
             return
         }
+        // a quick straight movement that may be a flick keeps its key: the press does not follow the finger onto a neighbour
+        if (touchInterpreter.holdsKeyPress(sample)) return
         // slide to a neighbouring key, but only once the finger is clearly outside the pressed one
         val old = t.keyIndex
         val oldKey = t.key ?: return
@@ -793,17 +879,24 @@ class KeyboardView(context: Context) : View(context) {
         val l = layout
         fillSample(t, x, y, time)
         var handled = false
+        var up = UpResult.UNHANDLED
         if (t.claimed) {
             touchInterpreter.onUp(sample, gestureHost, true)
             handled = true
         } else {
-            touchInterpreter.onUp(sample, gestureHost, false)
+            up = touchInterpreter.onUp(sample, gestureHost, false)
+            if (up == UpResult.CONSUMED) handled = true // a gesture finished with the lift: no key, no swipe word
         }
         if (!handled && l != null) {
             val key = t.key
             when {
                 t.onSideButton && x >= sideLeft && x <= sideRight -> listener?.onOneHandedExit()
                 key == null || t.dropOnUp -> {}
+                up == UpResult.TYPE_DOWN_KEY -> {
+                    // a flick with nothing to do: a plain press of the key it started on, never a swipe word
+                    if (t.swipeCandidate) cancelSwipe(t)
+                    t.downKey?.let { commitKey(it) }
+                }
                 t.popupOpen -> commitPopup(t, key)
                 t.longPressFired -> {} // the long press already did its job (the language picker opened)
                 t.swiping -> {
@@ -990,7 +1083,61 @@ class KeyboardView(context: Context) : View(context) {
             invalidateKey(i)
             if (next != target) more = true
         }
+        if (stepFlickHints(dt)) more = true
         if (more) postOnAnimation(animateFrame) else animating = false
+    }
+
+    /** Fades hints out and in towards the wanted words; true while anything is still changing. */
+    private fun stepFlickHints(dt: Float): Boolean {
+        val more = flickFader.step(dt, geometry.keyCount, flickHintsVisible)
+        for (k in 0 until flickFader.changedCount) {
+            val i = flickFader.changedAt(k)
+            if (flickFader.swappedAt(k)) fitFlickHint(i, flickFader.shown[i])
+            invalidateKey(i)
+        }
+        return more
+    }
+
+    private fun fitFlickHint(i: Int, word: String?) {
+        if (word == null || i >= geometry.keyCount) {
+            flickShownLower[i] = word
+            flickShownUpper[i] = word?.let { FlickCase.shifted(it) }
+            return
+        }
+        flickPaint.textSize = baseTextSize * FLICK_TEXT
+        val maxWidth = geometry.keyWidth(i) * 0.94f
+        flickShownLower[i] = fitText(word, maxWidth)
+        flickShownUpper[i] = fitText(FlickCase.shifted(word), maxWidth)
+    }
+
+    /** [text] cut at a letter boundary, with an ellipsis, so that it is at most [maxWidth] wide. */
+    private fun fitText(text: String, maxWidth: Float): String {
+        if (maxWidth <= 0f || flickPaint.measureText(text) <= maxWidth) return text
+        val ellipsis = flickPaint.measureText("\u2026")
+        var end = text.length
+        while (end > 1 && flickPaint.measureText(text, 0, end) + ellipsis > maxWidth) end = text.offsetByCodePoints(end, -1)
+        return text.substring(0, end) + "\u2026"
+    }
+
+    /** The keys changed size: hints that are showing are fitted again. */
+    private fun refitFlickHints() {
+        for (i in 0 until minOf(geometry.keyCount, flickShownLower.size)) {
+            val w = flickFader.shown[i]
+            if (w != null) fitFlickHint(i, w)
+        }
+    }
+
+    private fun applyFlickWords(l: KeyboardLayout) {
+        val n = l.keys.size
+        if (flickFader.wanted.size < n) return
+        flickFader.clearWanted(n)
+        for (fw in flickWords) {
+            for (i in 0 until n) {
+                val k = l.keys[i]
+                if (k.type == KeyType.LETTER && k.text == fw.letter && flickFader.wanted[i] == null) flickFader.setWanted(i, fw.word)
+            }
+        }
+        startAnimation()
     }
 
     // ---- invalidation ----
@@ -1010,6 +1157,12 @@ class KeyboardView(context: Context) : View(context) {
     private fun invalidateSpaceKey() {
         val l = layout ?: return
         for (i in l.keys.indices) if (l.keys[i].type == KeyType.SPACE) invalidateKey(i)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // a fade that was running when the view was taken off the screen goes on (one step ends at once if there is none)
+        startAnimation()
     }
 
     override fun onDetachedFromWindow() {
@@ -1070,11 +1223,19 @@ class KeyboardView(context: Context) : View(context) {
                 node.isCheckable = true
                 node.isChecked = shift.state != ShiftState.OFF
             }
+            // the swipe left of the letter area, for people who do not use gestures
+            if (key.type == KeyType.DELETE) {
+                node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(ACTION_DELETE_WORD, resources.getString(R.string.key_delete_word)))
+            }
         }
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
-            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
             val key = layout?.keys?.getOrNull(id) ?: return false
+            if (action == ACTION_DELETE_WORD && key.type == KeyType.DELETE) {
+                gestureHost.onDeleteWord()
+                return true
+            }
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
             when (key.type) {
                 KeyType.SHIFT -> {
                     val before = shift.state
@@ -1135,18 +1296,23 @@ class KeyboardView(context: Context) : View(context) {
         }
     }
 
-    private object NoGestures : GestureHost {
-        override fun onFlick(direction: FlickDirection, key: KeyDef?) {}
-    }
+    private object NoGestures : GestureHost
 
     companion object {
         const val MAX_POINTERS = 10
+
+        /** Custom accessibility action of the delete key: delete the previous word. */
+        const val ACTION_DELETE_WORD = 0x4B_0001
         private const val MAX_POPUP_COLS = 7
         private const val REPEAT_START_MS = 400L
         private const val REPEAT_SLOW_MS = 70L
         private const val REPEAT_FAST_MS = 35L
         private const val PRESS_IN_MS = 40f
         private const val PRESS_OUT_MS = 140f
+
+        /** Size of a key's flick hint relative to the key's own text size, and its strongest opacity (the theme's hint colour). */
+        private const val FLICK_TEXT = 0.46f
+        private const val FLICK_MAX_ALPHA = 0.9f
         private const val ROLE_NORMAL: Byte = 0
         private const val ROLE_SPECIAL: Byte = 1
         private const val ROLE_ACCENT: Byte = 2

@@ -63,6 +63,14 @@ class KeyFeedback(context: Context) {
         }
     }
 
+    /**
+     * One step of a continuous gesture (the cursor moving over a character): the system's lightest tick. Follows the same
+     * switches as key presses: nothing when haptics are off in Kaon or in the system, whatever the strength setting says.
+     */
+    fun tick(view: View) {
+        if (haptics && systemHaptics) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    }
+
     private fun vibrate(view: View) {
         val v = vibrator
         if (strength <= 0 || v == null || !v.hasVibrator()) {

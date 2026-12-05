@@ -77,10 +77,19 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             prop = KaonPrefs::swipeTyping,
         )
         SectionTitle(stringResource(R.string.ui_gestures_section_gestures))
-        GestureCard(model, GestureKind.FLICK_UP, R.string.ui_g_flick, R.string.ui_g_flick_summary, R.string.ui_g_flick_anim, KaonPrefs::gestureFlickUp)
-        GestureCard(model, GestureKind.SWIPE_LEFT_DELETE, R.string.ui_g_delete, R.string.ui_g_delete_summary, R.string.ui_g_delete_anim, KaonPrefs::gestureSwipeLeftDelete)
+        GestureCard(model, GestureKind.FLICK_UP, R.string.ui_g_flick, R.string.ui_g_flick_summary, R.string.ui_g_flick_anim, KaonPrefs::gestureFlickUp) {
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_g_hints, KaonPrefs::gestureFlickUpHints, summary = R.string.ui_g_hints_summary, enabled = model.read { gestureFlickUp })
+        }
+        GestureCard(model, GestureKind.SWIPE_LEFT_DELETE, R.string.ui_g_delete, R.string.ui_g_delete_summary, R.string.ui_g_delete_anim, KaonPrefs::gestureSwipeLeftDelete) {
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_g_undo, KaonPrefs::gestureSwipeRightUndo, summary = R.string.ui_g_undo_summary, enabled = model.read { gestureSwipeLeftDelete })
+        }
         GestureCard(model, GestureKind.SWIPE_DOWN_SYMBOLS, R.string.ui_g_symbols, R.string.ui_g_symbols_summary, R.string.ui_g_symbols_anim, KaonPrefs::gestureSwipeDownSymbols)
-        GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad)
+        GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad) {
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_g_trackpad_hold, KaonPrefs::gestureTrackpadLongPress, summary = R.string.ui_g_trackpad_hold_summary, enabled = model.read { gestureTrackpad })
+        }
     }
 }
 
@@ -93,10 +102,12 @@ private fun GestureCard(
     @StringRes summary: Int,
     @StringRes animation: Int,
     prop: kotlin.reflect.KMutableProperty1<KaonPrefs, Boolean>,
+    extra: @Composable () -> Unit = {},
 ) {
     SettingsGroup {
         GestureIllustration(kind, stringResource(animation), Modifier.padding(12.dp))
         PrefSwitchRow(model, title, prop, summary = summary)
+        extra()
     }
 }
 
