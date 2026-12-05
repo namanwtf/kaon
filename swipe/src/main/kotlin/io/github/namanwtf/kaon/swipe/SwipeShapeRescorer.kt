@@ -1,0 +1,180 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package io.github.namanwtf.kaon.swipe
+
+import kotlin.math.hypot
+import kotlin.math.min
+
+/**
+ * Settings of the shape rescoring stage ([SwipeShapeRescorer]).
+ *
+ * @property weight score units subtracted per key unit of mean distance between the stroke and a
+ *   candidate's ideal path (the same units as [SwipeCandidate.score]).
+ * @property pool how many of the decoder's best candidates are rescored (the decoder is asked
+ *   for at least this many).
+ * @property points number of arc-length samples both paths are reduced to.
+ * @property maxDistance per-sample distance cap in key units, so one wild point (an overshoot,
+ *   a stray start) cannot dominate the mean.
+ */
+data class ShapeRescoring(
+    val weight: Double = DEFAULT_WEIGHT,
+    val pool: Int = DEFAULT_POOL,
+    val points: Int = DEFAULT_POINTS,
+    val maxDistance: Double = DEFAULT_MAX_DISTANCE,
+) {
+    init {
+        require(weight >= 0.0 && weight.isFinite()) { "weight must be finite and >= 0" }
+        require(pool >= 1) { "pool must be >= 1" }
+        require(points >= 4) { "points must be >= 4" }
+        require(maxDistance > 0.0) { "maxDistance must be > 0" }
+    }
+
+    companion object {
+        const val DEFAULT_WEIGHT = 3.0
+        const val DEFAULT_POOL = 12
+        const val DEFAULT_POINTS = 32
+        const val DEFAULT_MAX_DISTANCE = 3.0
+    }
+}
+
+/**
+ * Re-ranks the decoder's best candidates by how well each one's ideal path (the polyline through
+ * the centres of its keys) fits the stroke.
+ *
+ * Why: the CTC encoder reads a few key visits per swipe and is sure about the letters it saw, not
+ * about the ones it missed, and the decoder normalises the log-likelihood by word length, so a
+ * word whose extra letters the encoder overlooked ("the" for "there", where the finger goes
+ * t-h-e-r-e) loses only a fraction of the evidence it should. A stroke that wanders a key width
+ * past the end of a short word or ends one key away from a candidate's last letter ("help" for
+ * "hello": o and p are neighbours) is exactly what the shape comparison sees.
+ *
+ * Both paths are resampled to [ShapeRescoring.points] points at uniform arc length, in key units
+ * (x by the key width, y by the row pitch, so one key is 1 in either direction), and compared
+ * point by point (the shape channel of SHARK2-style gesture keyboards). The final score is
+ * `score - weight * meanDistance`. Unlike the CTC, this sees the whole path, but it knows
+ * nothing about timing: that stays with the encoder.
+ *
+ * One instance is not thread-safe (scratch arrays); [SwipeEngine] serialises calls.
+ */
+internal class SwipeShapeRescorer(val config: ShapeRescoring) {
+
+    private val n = config.points
+    private val strokeX = DoubleArray(n)
+    private val strokeY = DoubleArray(n)
+    private val wordX = DoubleArray(n)
+    private val wordY = DoubleArray(n)
+
+    private var scaleLayout: SwipeLayout? = null
+    private var invKeyW = 1.0
+    private var invRowH = 1.0
+
+    // polyline scratch
+    private var polyX = DoubleArray(16)
+    private var polyY = DoubleArray(16)
+
+    private fun updateScale(layout: SwipeLayout) {
+        if (scaleLayout === layout) return
+        val (w, h) = KeyScale.estimate(layout.padded.keys, layout.padded.numLetters)
+        invKeyW = 1.0 / w
+        invRowH = 1.0 / h
+        scaleLayout = layout
+    }
+
+    /**
+     * Returns [candidates] re-scored and re-sorted, at most [topK]; candidates whose letters are
+     * not all on the layout keep their score. The stroke is given in the layout's normalised
+     * frame (first [m] points).
+     */
+    fun rescore(
+        candidates: List<SwipeCandidate>, nx: DoubleArray, ny: DoubleArray, m: Int,
+        layout: SwipeLayout, lexicon: SwipeLexicon, topK: Int,
+    ): List<SwipeCandidate> {
+        if (candidates.size < 2 || m < 2 || config.weight == 0.0) return candidates.take(topK)
+        updateScale(layout)
+        if (!resampleStroke(nx, ny, m)) return candidates.take(topK)
+        val count = min(candidates.size, config.pool)
+        val out = ArrayList<SwipeCandidate>(candidates.size)
+        for (i in 0 until count) {
+            val c = candidates[i]
+            val cost = shapeCost(c.surface, layout, lexicon)
+            out += if (cost < 0.0) c else c.copy(score = c.score - config.weight * cost)
+        }
+        // beyond the pool: keep the decoder's order and score, below every rescored candidate in practice
+        for (i in count until candidates.size) out += candidates[i]
+        out.sortByDescending { it.score }
+        return if (out.size > topK) out.subList(0, topK).toList() else out
+    }
+
+    /** Resamples the stroke into [strokeX]/[strokeY]; false if it has no length. */
+    private fun resampleStroke(nx: DoubleArray, ny: DoubleArray, m: Int): Boolean {
+        if (polyX.size < m) {
+            polyX = DoubleArray(m)
+            polyY = DoubleArray(m)
+        }
+        for (i in 0 until m) {
+            polyX[i] = nx[i] * invKeyW
+            polyY[i] = ny[i] * invRowH
+        }
+        return resample(polyX, polyY, m, strokeX, strokeY)
+    }
+
+    /**
+     * Shape cost of [surface] against the resampled stroke (mean capped distance in key units),
+     * or -1 if the word cannot be drawn on this layout.
+     */
+    private fun shapeCost(surface: String, layout: SwipeLayout, lexicon: SwipeLexicon): Double {
+        val path = WordFolding.fold(surface, lexicon::columnOf) ?: return -1.0
+        if (path.isEmpty()) return -1.0
+        if (polyX.size < path.length) {
+            polyX = DoubleArray(path.length)
+            polyY = DoubleArray(path.length)
+        }
+        var k = 0
+        var last = -1
+        for (ch in path) {
+            val col = layout.indexOf(ch)
+            if (col < 0) return -1.0
+            if (col == last) continue // a doubled letter is one key visit
+            last = col
+            polyX[k] = layout.centersX[col] * invKeyW
+            polyY[k] = layout.centersY[col] * invRowH
+            k++
+        }
+        if (k == 1) {
+            wordX.fill(polyX[0])
+            wordY.fill(polyY[0])
+        } else if (!resample(polyX, polyY, k, wordX, wordY)) {
+            return -1.0
+        }
+        val cap = config.maxDistance
+        var sum = 0.0
+        for (i in 0 until n) {
+            val d = hypot(strokeX[i] - wordX[i], strokeY[i] - wordY[i])
+            sum += if (d < cap) d else cap
+        }
+        return sum / n
+    }
+
+    /** Uniform arc-length resampling of the polyline `(px, py)[0, m)` into [n] points; false if it has no length. */
+    private fun resample(px: DoubleArray, py: DoubleArray, m: Int, outX: DoubleArray, outY: DoubleArray): Boolean {
+        var total = 0.0
+        for (i in 1 until m) total += hypot(px[i] - px[i - 1], py[i] - py[i - 1])
+        if (!(total > 1e-9)) return false
+        var seg = 0
+        var segStart = 0.0
+        var segLen = hypot(px[1] - px[0], py[1] - py[0])
+        for (j in 0 until n) {
+            val target = total * j / (n - 1)
+            while (seg < m - 2 && segStart + segLen < target) {
+                segStart += segLen
+                seg++
+                segLen = hypot(px[seg + 1] - px[seg], py[seg + 1] - py[seg])
+            }
+            val f = if (segLen > 1e-12) ((target - segStart) / segLen).coerceIn(0.0, 1.0) else 0.0
+            outX[j] = px[seg] + f * (px[seg + 1] - px[seg])
+            outY[j] = py[seg] + f * (py[seg + 1] - py[seg])
+        }
+        return true
+    }
+}

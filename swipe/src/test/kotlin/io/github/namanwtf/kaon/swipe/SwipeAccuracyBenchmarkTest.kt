@@ -27,17 +27,17 @@ import kotlin.random.Random
 class SwipeAccuracyBenchmarkTest {
 
     private val samples = 3000
-    private val seed = 20261205L
+    internal val seed = 20261205L
 
-    private val layout: SwipeLayout by lazy {
+    internal val layout: SwipeLayout by lazy {
         val g = SwipeTestData.goldenLayout
         SwipeLayout(g.letters, g.centersX, g.centersY, 0f, 0f, 1080f, 480f, 108f)
     }
 
-    private class Sample(val word: String, val trace: SyntheticSwipes.Trace)
+    internal class Sample(val word: String, val trace: SyntheticSwipes.Trace)
 
     /** How test words are drawn from the dictionary. */
-    private enum class Weighting(val label: String) {
+    internal enum class Weighting(val label: String) {
         /** Probability proportional to 1/rank of the dictionary frequency (Zipf: like running text). */
         ZIPF("usage-weighted (1/frequency rank)"),
 
@@ -45,7 +45,7 @@ class SwipeAccuracyBenchmarkTest {
         RAW("proportional to raw 0..255 frequency"),
     }
 
-    private fun sampleWords(count: Int, weighting: Weighting): List<Sample> {
+    internal fun sampleWords(count: Int, weighting: Weighting, seed: Long = this.seed): List<Sample> {
         val lex = SwipeTestData.enLexicon
         val entries = ArrayList<Triple<String, String, Int>>()
         lex.forEachWord { w, f ->
@@ -77,9 +77,9 @@ class SwipeAccuracyBenchmarkTest {
         return out
     }
 
-    private class Result(val name: String, val top1: Double, val top3: Double, val top5: Double, val medianMs: Double, val p95Ms: Double)
+    internal class Result(val name: String, val top1: Double, val top3: Double, val top5: Double, val medianMs: Double, val p95Ms: Double)
 
-    private fun run(name: String, engine: SwipeEngine, data: List<Sample>): Result {
+    internal fun run(name: String, engine: SwipeEngine, data: List<Sample>): Result {
         val lex = SwipeTestData.enLexicon
         // warm up (JIT, ONNX session)
         for (s in data.take(30)) engine.decode(s.trace.xs, s.trace.ys, s.trace.ts, s.trace.size, layout, lex, 5)
@@ -107,6 +107,9 @@ class SwipeAccuracyBenchmarkTest {
             tuneGeometric()
             return
         }
+        // "before" = the decoder as shipped before the ranking fix: original double-letter handling, no shape rescoring
+        val neuralBefore = SwipeEngine(OnnxEmissionModel(SwipeTestData.modelBytes), neuralParams = SwipeScoringParams.tunedV2(), neuralShape = null)
+        val geometricBefore = SwipeEngine(null, fallbackParams = SwipeScoringParams.geometric(), fallbackShape = null)
         val neuralEngine = SwipeEngine.withModel(SwipeTestData.modelBytes)
         val geometricEngine = SwipeEngine.geometricOnly()
         val tables = LinkedHashMap<Weighting, List<Result>>()
@@ -114,10 +117,19 @@ class SwipeAccuracyBenchmarkTest {
             val data = sampleWords(samples, w)
             val neural = run("neural encoder (ONNX)", neuralEngine, data)
             assertTrue("neural model failed: ${neuralEngine.neuralFailure}", neuralEngine.usesNeuralModel)
+            val neuralOld = run("neural encoder (ONNX), before ranking fix", neuralBefore, data)
             val geometric = run("geometric fallback", geometricEngine, data)
-            tables[w] = listOf(neural, geometric)
+            val geometricOld = run("geometric fallback, before ranking fix", geometricBefore, data)
+            tables[w] = listOf(neural, neuralOld, geometric, geometricOld)
+            // the ranking fix must not cost overall accuracy (0.5 points of slack)
+            for ((now, old) in listOf(neural to neuralOld, geometric to geometricOld)) {
+                assertTrue("${now.name} top-1 ${now.top1} vs ${old.top1} (${w.label})", now.top1 >= old.top1 - 0.005)
+                assertTrue("${now.name} top-3 ${now.top3} vs ${old.top3} (${w.label})", now.top3 >= old.top3 - 0.005)
+                assertTrue("${now.name} top-5 ${now.top5} vs ${old.top5} (${w.label})", now.top5 >= old.top5 - 0.005)
+            }
         }
         neuralEngine.close()
+        neuralBefore.close()
 
         val report = buildReport(tables, SwipeTestData.enLexicon)
         println(report)
@@ -127,8 +139,10 @@ class SwipeAccuracyBenchmarkTest {
 
         val zipf = tables[Weighting.ZIPF]!!
         assertTrue("neural top-3 ${zipf[0].top3}", zipf[0].top3 > 0.93)
-        assertTrue("geometric top-3 ${zipf[1].top3}", zipf[1].top3 > 0.75)
+        assertTrue("geometric top-3 ${zipf[2].top3}", zipf[2].top3 > 0.75)
         assertTrue("neural top-3 on the long tail ${tables[Weighting.RAW]!![0].top3}", tables[Weighting.RAW]!![0].top3 > 0.85)
+        // the budget is a few milliseconds per swipe on a desktop JVM (a phone is several times slower)
+        assertTrue("neural median decode ${zipf[0].medianMs} ms", zipf[0].medianMs < 10.0)
     }
 
     private fun pct(v: Double) = String.format(Locale.ROOT, "%.1f%%", v * 100)
@@ -152,6 +166,7 @@ class SwipeAccuracyBenchmarkTest {
         appendLine("- Words: $samples per table (seeded), key paths of 3+ letters, from the 50k-word English test list (wordfreq-derived frequencies on a 0..255 scale). Usage-weighted draws favour common words like running text does; raw-frequency draws are dominated by the rarer half of the list, whose words lose to more frequent neighbours by design of the frequency prior.")
         appendLine("- Lexicon: all ${lex.wordCount} words of that list (${lex.nodeCount} trie nodes, ~${String.format(Locale.ROOT, "%.1f", lex.approxMemoryBytes() / 1e6)} MB of trie arrays).")
         appendLine("- Layout: QWERTY with the key centres of the golden fixture, letter area 1080 x 480 px (keys 108 x 160 px).")
+        appendLine("- \"before ranking fix\" rows: `SwipeScoringParams.tunedV2` (doubled letters need their own frame) and no shape rescoring; the unlabelled rows are the engine defaults (free doubled letters, shape rescoring of the best 12 candidates).")
         appendLine("- Traces: Catmull-Rom spline through the key centres, Gaussian landing noise sd 0.18 key width, corner cutting up to 25%, 6-14 key widths/s, partial minimum-jerk slow-down at keys, 0-60 ms dwell at both ends, 60-120 Hz sampling with jitter, 1 px tremor.")
         appendLine("- Correct = the exact surface form (case and apostrophes included) is among the top-k candidates.")
         appendLine("- Latency: wall time of `SwipeEngine.decode` (featurize + emissions + beam) on the JVM after warm-up, single thread.")

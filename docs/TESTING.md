@@ -51,13 +51,11 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   test taps the wrong places, so look here first).
 * `TypingTest`: letters, spaces, punctuation, shift, automatic capitalisation (sentence and all-caps fields), backspace,
   the symbols page, the number row.
-* `SwipeTypingTest`: sliding through the letters of `world`, `quick`, `this` types exactly that word and a space; two
-  swipes; backspace removes a swiped word; taps still work with swipe typing on. `hello` and `there` are written but
-  `@Ignore`d: on a perfect path through the key centres the neural decoder returns `help` before `hello` and `the` before
-  `there` (reproduced on the JVM with the `:swipe` engine and the app's word list; the geometric fallback gets both). Remove
-  the `@Ignore` when the decoder ranks them first.
-* `GestureTest`: flick up, swipe left to delete a word, swipe down, space-bar trackpad. Skipped until the gesture classifier
-  is wired into the keyboard service (see below).
+* `SwipeTypingTest`: sliding through the letters of `world`, `quick`, `this`, `hello`, `there` types exactly that word and a
+  space; two swipes; backspace removes a swiped word; taps still work with swipe typing on. `hello` and `there` caught a
+  ranking problem on the first emulator run (the neural decoder returned `help` and `the`), fixed in `:swipe` by free doubled
+  letters and stroke-shape rescoring.
+* `GestureTest`: flick up, swipe left to delete a word, swipe down, space-bar trackpad. Run by default in CI.
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one

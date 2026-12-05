@@ -39,6 +39,14 @@ class SwipeLexicon internal constructor(
         for (i in alphabet.indices) put(alphabet[i], i)
     }
 
+    /** Bit per node: it has a child with the same letter (the "ll" of "hello"). */
+    private val hasDoubleChild = LongArray((nodeColumn.size + 63) ushr 6).also { bits ->
+        for (n in 1 until nodeColumn.size) {
+            val p = nodeParent[n]
+            if (p > 0 && nodeColumn[p] == nodeColumn[n]) bits[p ushr 6] = bits[p ushr 6] or (1L shl (p and 63))
+        }
+    }
+
     val nodeCount: Int get() = nodeColumn.size
     val wordCount: Int get() = entryFreq.size
 
@@ -70,6 +78,9 @@ class SwipeLexicon internal constructor(
         val e = poolStart[entry + 1]
         return if (s == e) keyPath(node) else String(pool, s, e - s)
     }
+
+    /** The child of [node] that repeats its own letter ("hel" -> "hell"), or -1 when there is none. */
+    internal fun doubleChild(node: Int): Int = if (hasDoubleChild[node ushr 6] and (1L shl (node and 63)) != 0L) child(node, column(node)) else -1
 
     /** Child of [node] for alphabet column [col], or -1. */
     fun child(node: Int, col: Int): Int {
@@ -108,7 +119,7 @@ class SwipeLexicon internal constructor(
     fun approxMemoryBytes(): Long {
         val n = nodeCount.toLong()
         val e = wordCount.toLong()
-        return n * (1 + 1 + 4 + 4 + 1 + 4) + 4 + e * (1 + 4) + 4 + pool.size * 2L + alphabet.size * 2L
+        return n * (1 + 1 + 4 + 4 + 1 + 4) + n / 8 + 4 + e * (1 + 4) + 4 + pool.size * 2L + alphabet.size * 2L
     }
 
     /** Visits every (surface, frequency) entry. */

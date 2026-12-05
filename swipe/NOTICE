@@ -9,9 +9,9 @@ CleverKeys (https://github.com/tribixbite/CleverKeys), GPL-3.0-only
     interface), OnnxEmissionModel, SwipeBeamDecoder, SwipeEngine, and the test
     SwipeGoldenParityTest.
   - Kaon-original (no CleverKeys code): SwipeLexicon (array trie, builder, word folding; it keeps
-    the CleverKeys scoring convention logFreq = ln(freq + 1e-10)), GeometricEmissionModel, and
-    the tests SwipeEngineTest, SwipeLexiconTest, SwipeAccuracyBenchmarkTest, SyntheticSwipes,
-    SwipeTestData.
+    the CleverKeys scoring convention logFreq = ln(freq + 1e-10)), GeometricEmissionModel, KeyScale,
+    SwipeShapeRescorer, and the tests SwipeEngineTest, SwipeLexiconTest, SwipeAccuracyBenchmarkTest,
+    SyntheticSwipes, SwipeTestData, RankingEval, SwipeRankingRegressionTest, SwipeRankingUnitTest.
   - src/main/resources/swipe/kaon_swipe_encoder.onnx is the CleverKeys CTC swipe encoder
     (src/main/assets/models/ctc_swipe_encoder.onnx), unmodified, distributed by CleverKeys under
     GPL-3.0. Per CleverKeys' own NOTICE it was trained from scratch by CleverKeys on data derived

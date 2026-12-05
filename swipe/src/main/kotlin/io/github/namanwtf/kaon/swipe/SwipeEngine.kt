@@ -8,7 +8,8 @@ import java.io.Closeable
 import kotlin.math.sqrt
 
 /**
- * Swipe-typing facade: raw touch path → featurize → emissions → beam search over a lexicon.
+ * Swipe-typing facade: raw touch path → featurize → emissions → beam search over a lexicon →
+ * shape rescoring of the best candidates ([ShapeRescoring]; pass null to turn it off).
  *
  * Uses the neural [OnnxEmissionModel] when one is supplied and can be created; if creating or
  * running it fails (no native library, bad model), the engine switches permanently to the
@@ -22,14 +23,18 @@ import kotlin.math.sqrt
 class SwipeEngine(
     neural: EmissionModel?,
     private val fallback: EmissionModel = GeometricEmissionModel(),
-    neuralParams: SwipeScoringParams = SwipeScoringParams.tunedV2(),
-    fallbackParams: SwipeScoringParams = SwipeScoringParams.geometric(),
+    neuralParams: SwipeScoringParams = SwipeScoringParams.tunedV3(),
+    fallbackParams: SwipeScoringParams = SwipeScoringParams.geometricV3(),
+    neuralShape: ShapeRescoring? = ShapeRescoring(),
+    fallbackShape: ShapeRescoring? = ShapeRescoring(),
 ) : Closeable {
 
     @Volatile
     private var neural: EmissionModel? = neural
     private val neuralDecoder = SwipeBeamDecoder(neuralParams)
     private val fallbackDecoder = SwipeBeamDecoder(fallbackParams)
+    private val neuralRescorer = neuralShape?.let { SwipeShapeRescorer(it) }
+    private val fallbackRescorer = fallbackShape?.let { SwipeShapeRescorer(it) }
 
     // scratch for normalised points, grown on demand
     private var nx = DoubleArray(256)
@@ -134,6 +139,7 @@ class SwipeEngine(
 
         var emissions: Emissions? = null
         var decoder = fallbackDecoder
+        var rescorer = fallbackRescorer
         val model = neural
         if (model != null) {
             try {
@@ -142,6 +148,7 @@ class SwipeEngine(
                 if (out.isFinite()) {
                     emissions = out
                     decoder = neuralDecoder
+                    rescorer = neuralRescorer
                 }
             } catch (e: Exception) {
                 disableNeural(e)
@@ -150,7 +157,10 @@ class SwipeEngine(
             }
         }
         if (emissions == null) emissions = fallback.emit(features, padded)
-        return decoder.decode(emissions.remap(columnMap(layout, lexicon)), lexicon, topK)
+        val remapped = emissions.remap(columnMap(layout, lexicon))
+        if (rescorer == null) return decoder.decode(remapped, lexicon, topK)
+        val pool = maxOf(topK, rescorer.config.pool)
+        return rescorer.rescore(decoder.decode(remapped, lexicon, pool), nx, ny, m, layout, lexicon, topK)
     }
 
     private fun disableNeural(e: Throwable) {

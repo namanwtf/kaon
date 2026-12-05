@@ -12,7 +12,8 @@ import kotlin.random.Random
  * A trace is a Catmull-Rom spline through the centres of the word's keys (consecutive repeated
  * letters collapse to one key), with
  *  - Gaussian landing noise per key ([landingSd] key widths),
- *  - corner cutting: interior waypoints pulled towards the midpoint of their neighbours,
+ *  - corner cutting: interior waypoints pulled towards the midpoint of their neighbours (or, with
+ *    [overshoot], pushed past the key),
  *  - per-swipe speed, a per-segment blend of constant and minimum-jerk velocity (slowing down
  *    near keys by a random amount), a short dwell at the start and the end,
  *  - 60-120 Hz sampling with interval jitter and 1 px tremor.
@@ -23,6 +24,12 @@ class SyntheticSwipes(
     private val layout: SwipeLayout,
     seed: Long,
     private val landingSd: Double = 0.18,
+    /**
+     * Largest overshoot, as a fraction of a waypoint's offset to the midpoint of its neighbours: the
+     * corner is pushed OUT instead of cut by a random amount up to this (0 = never overshoot,
+     * the default of the accuracy benchmark; drawing it does not change the random sequence).
+     */
+    private val overshoot: Double = 0.0,
 ) {
     private val rnd = Random(seed)
 
@@ -56,7 +63,7 @@ class SyntheticSwipes(
         val wx = DoubleArray(n) { cx(cols[it]) + gauss() * landingSd * kw }
         val wy = DoubleArray(n) { cy(cols[it]) + gauss() * landingSd * kw }
         // corner cutting
-        val cut = rnd.nextDouble(0.0, 0.25)
+        val cut = rnd.nextDouble(0.0, 0.25).let { if (overshoot > 0.0) it - overshoot * rnd.nextDouble() else it }
         val px = wx.copyOf()
         val py = wy.copyOf()
         for (i in 1 until n - 1) {

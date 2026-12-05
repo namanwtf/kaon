@@ -117,29 +117,10 @@ class GeometricEmissionModel(
         }
     }
 
-    /** Key width = median horizontal gap to the nearest key in the same row; row pitch likewise. */
     private fun estimateKeySize(layout: SwipeFeaturizer.PaddedLayout) {
-        val k = layout.numLetters
-        val keys = layout.keys
-        val sameRowEps = 0.02
-        val gaps = ArrayList<Double>()
-        for (i in 0 until k) {
-            var best = Double.MAX_VALUE
-            for (j in 0 until k) {
-                if (i == j || kotlin.math.abs(keys[2 * i + 1] - keys[2 * j + 1]) > sameRowEps) continue
-                val d = kotlin.math.abs((keys[2 * i] - keys[2 * j]).toDouble())
-                if (d > 1e-6 && d < best) best = d
-            }
-            if (best < Double.MAX_VALUE) gaps.add(best)
-        }
-        val rows = (0 until k).map { keys[2 * it + 1].toDouble() }.sorted()
-        val rowGaps = ArrayList<Double>()
-        for (i in 1 until rows.size) {
-            val d = rows[i] - rows[i - 1]
-            if (d > sameRowEps) rowGaps.add(d)
-        }
-        keyW = if (gaps.isEmpty()) 0.1 else gaps.sorted()[gaps.size / 2]
-        rowH = if (rowGaps.isEmpty()) keyW else rowGaps.sorted()[rowGaps.size / 2]
+        val (w, h) = KeyScale.estimate(layout.keys, layout.numLetters)
+        keyW = w
+        rowH = h
     }
 
     companion object {

@@ -14,6 +14,13 @@ data class SwipeCandidate(val surface: String, val score: Double, val freq: Int)
  *
  * Final score of a complete word: `ctc / max(len,1)^gamma + beta*len + lambda*logFreq`;
  * hypotheses are pruned per frame by `score / max(depth,1)^gammaPrune + betaPrune*depth`.
+ *
+ * [doubleLetterPenalty] controls repeated letters ("ll" in "hello"). A finger passes a key once
+ * and the encoder emits that letter once, so a lexicon path with a doubled letter needs a second
+ * letter frame that the encoder never produces: such words lose to a one-letter-different
+ * neighbour ("help"). When this is non-null the doubled letter needs no frame: entering the
+ * first letter also offers the doubled node, at this (non-negative) log-score cost per extra
+ * letter. Null keeps the original behaviour (the second letter needs its own frame).
  */
 data class SwipeScoringParams(
     val gamma: Double,
@@ -22,21 +29,39 @@ data class SwipeScoringParams(
     val gammaPrune: Double,
     val betaPrune: Double,
     val beamWidth: Int,
+    val doubleLetterPenalty: Double? = null,
 ) {
     init {
         require(beamWidth >= 1) { "beamWidth must be >= 1" }
+        require(doubleLetterPenalty == null || (doubleLetterPenalty >= 0.0 && doubleLetterPenalty.isFinite())) {
+            "doubleLetterPenalty must be null or a finite value >= 0"
+        }
     }
 
     companion object {
-        /** The preset validated for the bundled encoder (beam 100). */
+        /**
+         * The preset validated against the bundled encoder's reference outputs (beam 100), with the
+         * original double-letter handling. [tunedV3] is what the engine uses.
+         */
         @JvmStatic
         fun tunedV2(beamWidth: Int = 100) = SwipeScoringParams(
             gamma = 0.9, lambda = 4.0, beta = 0.25, gammaPrune = 0.25, betaPrune = 0.9882, beamWidth = beamWidth,
         )
 
+        /** [tunedV2] with free double letters ([doubleLetterPenalty]); the engine's default for the neural encoder. */
+        @JvmStatic
+        fun tunedV3(beamWidth: Int = 100) = tunedV2(beamWidth).copy(doubleLetterPenalty = DEFAULT_DOUBLE_LETTER_PENALTY)
+
         /** Preset for [GeometricEmissionModel] emissions, tuned on the synthetic benchmark. */
         @JvmStatic
         fun geometric(beamWidth: Int = 100) = tunedV2(beamWidth).copy(lambda = 3.0)
+
+        /** [geometric] with free double letters; the engine's default for the geometric fallback. */
+        @JvmStatic
+        fun geometricV3(beamWidth: Int = 100) = geometric(beamWidth).copy(doubleLetterPenalty = DEFAULT_DOUBLE_LETTER_PENALTY)
+
+        /** Log-score cost of a doubled letter that has no frame of its own (0 = free, the best value on the synthetic sets). */
+        const val DEFAULT_DOUBLE_LETTER_PENALTY = 0.0
     }
 }
 
@@ -58,6 +83,7 @@ class SwipeBeamDecoder(val params: SwipeScoringParams = SwipeScoringParams.tuned
 
     private val width = params.beamWidth
     private val lpOnly = params.gammaPrune == 0.0 && params.betaPrune == 0.0
+    private val doublePenalty = params.doubleLetterPenalty ?: -1.0
 
     // current beam
     private var beamNode = IntArray(width)
@@ -118,7 +144,18 @@ class SwipeBeamDecoder(val params: SwipeScoringParams = SwipeScoringParams.tuned
                 val count = lexicon.children(node)
                 for (c in 0 until count) {
                     val child = first + c
-                    offer(child, false, score + values[row + lexicon.column(child)])
+                    val childScore = score + values[row + lexicon.column(child)]
+                    offer(child, false, childScore)
+                    if (doublePenalty >= 0.0) {
+                        // a doubled letter needs no frame of its own, only the penalty
+                        var dup = lexicon.doubleChild(child)
+                        var s = childScore
+                        while (dup >= 0) {
+                            s -= doublePenalty
+                            offer(dup, false, s)
+                            dup = lexicon.doubleChild(dup)
+                        }
+                    }
                 }
                 // C: repeat own letter
                 if (!beamBlank[h] && node != 0) {
