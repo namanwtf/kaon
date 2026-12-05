@@ -1,0 +1,33 @@
+# Project-written Devanagari spellings of common Hindi profanity (the LDNOOBW list for Hindi is romanised and cannot
+# match a Devanagari dictionary). Words that are also everyday vocabulary are left out.
+मादरचोद
+बहनचोद
+बहेनचोद
+भोसड़ी
+भोसड़ीके
+भोसड़ा
+चूतिया
+चूतिये
+चूत
+गांड
+गांडू
+गान्डू
+लंड
+लौड़ा
+लौडा
+लौड़े
+रंडी
+रण्डी
+रंडियां
+हरामी
+हरामजादा
+हरामज़ादा
+हरामजादे
+हरामखोर
+बकचोद
+चोदना
+चोद
+चुदाई
+चुदवाना
+झांटू
+झाट

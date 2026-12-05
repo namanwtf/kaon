@@ -1,0 +1,173 @@
+# Prediction, auto-correct and user learning
+
+Module `:prediction` (pure Kotlin/JVM, no Android imports). Dictionary format: [kdic-format.md](kdic-format.md);
+how the dictionaries are built: `tools/dicts/README.md`.
+
+## Using it from the keyboard
+
+```kotlin
+val en = KdicDictionary.read(context.assets.open("dicts/en.kdic"))         // ~3 ms, about 0.8 MB heap for English (the 0.57 MB file plus 4 bytes per word)
+val de = KdicDictionary.read(context.assets.open("dicts/de.kdic"))
+val user = UserDictionary.deserialize(file.readBytes())                     // or UserDictionary() on first run
+val nb = neighbours(letters, centres)                                       // letter keys of the CURRENT layout
+val engine = PredictionEngine(listOf(en, de), user, nb)                     // first = primary language
+
+val p = engine.predict(typedWord, previousWord, max = 3, atSentenceStart = false)
+p.suggestions        // strip content, best first, typed word not repeated
+p.autoCorrect        // non-null: apply when the user ends the word (it is also suggestions[0])
+engine.nextWords(previousWord)                                              // after a space; null = sentence start
+```
+
+* `Predictor.suggest(prefix, previousWord, max)` is the simple interface (strings only).
+* The engine keeps no state between calls and is safe to share between threads; `UserDictionary` is synchronized.
+* Build the `KeyNeighbours` again when the layout changes (`neighbours(letters, centres)` takes the letter keys and
+  their centres in any consistent unit; `neighboursFromRows` is a shortcut for row-based layouts). Without it
+  (`KeyNeighbours.NONE`) every wrong key costs the same and accuracy drops a little.
+* Learning: call `user.learnTypedWord(word, knownInDictionary)` when the user finishes a word that they typed
+  and kept, `user.learnPick(word, inDictionary)` when they tap a suggestion, `user.learnBigram(previous, next,
+  previousKnown, nextKnown)` for each pair of consecutive words (`""` = sentence start; the flags say whether the word is
+  in a main dictionary). Save with `user.serialize()` (UTF-8 text, a few hundred KB at most) and restore with
+  `UserDictionary.deserialize(bytes)`; the app does the file I/O. `exportWordList()` / `importWordList()` give a plain
+  word list in the user's own spelling ("Kaon", "iPhone"), `load(bytes, merge = true)` merges a backup, `clear()` /
+  `forget(word)` delete. Entries decay with a 120-day half-life and are capped (5 000 words, 20 000 pairs, 1 000 pending
+  words, 2 000 pending pairs).
+  * A word is learned after it was typed twice, a tapped suggestion immediately. A pair is stored only when **both
+    words are known** (dictionary, or already learned) and it was seen twice. **Anything below the threshold (a word
+    typed once, a pair seen once) is kept in memory only and is never written to disk**, so a once-typed secret or typo
+    does not reach the file. A pair can never hide a word that `learnedWords()` does not list.
+  * Keys are lower-cased with the language's own rules: create the dictionary with `UserDictionary(locale =
+    kdic.locale)` (or `deserialize(bytes, locale = ...)`), exactly as the engine does, otherwise Turkish "I" and the
+    dotted capital would be looked up under different keys. `load()` and `importWordList()` skip lines whose key is not
+    in that form and refuse inputs larger than `UserDictionary.MAX_FILE_BYTES` (4 MB; a real file is a few hundred KB).
+  * **What the filter can and cannot do.** Only plain words (letters, apostrophes, hyphens; at least two letters; one
+    letter only inside a known pair, e.g. "I") are ever stored: no numbers, e-mail addresses, URLs or symbols. A
+    password that is made of letters only ("correcthorse") looks like a word, and a second typing would learn it. **The
+    only protection against that is `user.learningEnabled = false`**, which the keyboard must set for password,
+    incognito and no-personalised-learning fields: every `learn*` call then does nothing (tested), reads still work.
+  * The caller decides what is learned. Do **not** call `learnTypedWord` for a word that was auto-corrected away or
+    that the user backspaced (the user rejected it); `learnPick` the spelling the user then chose instead.
+  * `load()`, `importWordList()`, `forget()` and `clear()` are explicit user actions and work while `learningEnabled`
+    is false. `load()` and `importWordList()` stop adding at twice the cap while parsing (a 10 MB file cannot use
+    more than a few hundred KB), ignore damaged lines, clamp dates to today and normalise text to NFC.
+* Apostrophes: only en, fr and uk dictionaries contain words with them. The engine treats `'` as a letter.
+* Input is normalised to NFC before every lookup (a typed "e" + combining accent finds "é"); `Prediction.typed` is the text as passed in.
+
+## How suggestions are ranked
+
+`score = zipf(word) - 2.4 x editCost - 0.15 x extraLetters + userBoost + bigramBonus`
+
+* `zipf = freq / 32` (a Zipf-like log scale: one point is 10x more frequent).
+* Candidates: (a) completions of the typed text (case and accents ignored; an accent mismatch costs 0.1), found by a
+  subtree walk; (b) words within a weighted edit distance of the whole typed word, found by a depth-first walk over
+  the trie with one DP row per depth and pruning (`TrieSearch`). Budget by typed length: 3 letters 1.05, 4-5: 1.55,
+  6+: 2.05 (cost units).
+* Edit costs (`EditCosts`): transposition 0.4, adjacent-key substitution 0.5, other substitution 1.2 (x1.5 for the
+  first letter), missing letter 0.85, extra letter 1.1, doubled letter 0.7, missing apostrophe 0.1, accent 0.1.
+  Adjacent keys come from the layout (`neighbours`).
+* `previousWord`: followers in the dictionary bigram table get up to +2.0; the user's own pairs up to +2.5. Followers
+  that match the typed prefix are added even if they are not frequent enough to be found otherwise.
+* Several dictionaries are searched and merged; later dictionaries lose 0.25 points each.
+* Offensive-flagged words are never candidates.
+
+## Auto-correct rule (conservative)
+
+`Prediction.autoCorrect` is non-null only if all hold:
+
+1. the typed word is not a number, URL, all-caps or mixed-case token, and (when capitalised) `atSentenceStart` is set
+   (otherwise it may be a name);
+2. it is not a valid word of any active dictionary or learned by the user, or it is a rare one (zipf < 3.4) and the
+   candidate is at least 3.0 zipf points more frequent (`rareValidMargin`) and costs at most 0.75;
+3. the best candidate is a real correction (same length class, not a longer completion), costs at most 0.75 / 1.25 / 1.6
+   (3 letters / 4-7 / 8+), has zipf >= 3.8 and leads the runner-up by at least 1.0 score points;
+4. exceptions: an apostrophe-only difference ("im" -> "I'm", "dont" -> "don't") is allowed when the typed word is
+   not itself a word ("brides" is not turned into "bride's"); "cant", "wont", "whats" are valid words but are forced to
+   the contractions (an English rule: applied when English is the primary dictionary, or when no other active
+   dictionary has the word); a typed word whose dictionary spelling has capitals ("i", "paris", "iphone", "usa") is
+   re-capitalised;
+5. never applied: when the typed word ends in an apostrophe ("parents'", "players'": possessive plurals) or when the
+   correction would drop a typed apostrophe ("ma'am" is not "mama"); and for German never for a pure "ss" for "ß"
+   difference ("weiss" stays; "weiß" is offered as the first suggestion, because Swiss writing uses "ss").
+
+Capitalisation is only forced for the entries of `tools/dicts/proper/en.txt`. The list leaves out every name that is also
+an ordinary lower-case word (mars, mason, ken, joe, sam, leo, ben, dan, mike, harry, led, ram, un...), so a lower-case
+typed word that is a common word is never rewritten; the cost is that such names are not capitalised for the user.
+(Known remaining case: lower-case "china" becomes "China".)
+
+Typed capitalisation is preserved on suggestions: "teh" -> "the", "Teh" -> "The", "TEH" -> "THE"; proper nouns, acronyms
+and brands show their dictionary spelling ("Paris", "USA", "iPhone", "I'm").
+
+## Measured accuracy (run by `./gradlew :prediction:test`, reports in `prediction/build/reports/prediction/`)
+
+**English typo table** (`src/test/resources/typos_en.tsv`): 454 hand-written typos with the expected correction
+(transpositions, adjacent-key slips, doubled/missed/extra letters, common misspellings, missing apostrophes, a few with
+a previous word). The rows were shuffled with a fixed seed into two halves. The cost weights were tuned (coordinate
+descent, then rounded by hand) on the **dev** half only; the **test** half was not looked at until the parameters were
+frozen. Top-1 = expected word is first, top-3 = among the first three, auto = what space would apply.
+
+| split | n | top-1 | top-3 | auto-correct right | auto-correct wrong | left alone |
+|---|---|---|---|---|---|---|
+| dev (tuned on) | 227 | 96.9 % | 99.6 % | 84.6 % | 0.4 % | 15.0 % |
+| test (held out) | 227 | 96.0 % | 98.7 % | 84.1 % | 0.4 % | 15.4 % |
+
+Honesty about the held-out half: the cost weights were frozen before it was looked at, but one parameter was changed
+after the review round, `rareValidMargin` (2.0 to 3.0), and that choice was checked against the **whole** 454-row table
+(dev and test together) next to the false-positive numbers below. The table did not change (identical for margins 2.0, 2.5
+and 3.0), so nothing was fitted to it, but the test half is not untouched for this one parameter.
+
+Held-out by kind: adjacent-key slips 100 / 100 % (top-1 / top-3), transpositions 96.4 / 100 %, doubled/missed/extra
+letters and misspellings 92.4 / 96.7 %, missing apostrophes 100 / 100 %.
+
+Caveats, honestly: the table was written by the author of the engine, for words that are in the dictionary, mostly
+one error per word, so real-world numbers will be lower. A second, automatic check (not used for tuning) applies
+one random slip (not the first letter) to 2 918 of the 3 000 most frequent 5-10 letter words: top-1 90.3 %, top-3
+94.1 %, auto-correct right 88-90 % for adjacent/transposed/doubled/inserted letters (52 % for dropped letters, which are
+left alone 41 % of the time), **wrong 3.3-7.3 %**, because many single slips give a different valid-looking neighbour of
+a similar frequency.
+
+**False positives: correct words that auto-correct changes** (`AccuracyTest.correctlyTypedWordsAreNotAutoCorrected`,
+every non-offensive word of `en.kdic` typed exactly as spelled; the replacement is compared with the typed string, so a
+capitalisation rewrite counts separately). Numbers of the shipped dictionary:
+
+| measure | result |
+|---|---|
+| frequency-weighted tokens (each word counted as often as it is used) | **0.010 %** are replaced by another word |
+| all 59 931 dictionary words | 108 (0.18 %) replaced; 600 more only re-capitalised ("london" -> "London", intended) |
+| rare words (zipf < 3.4, 43 195 of them) | **105 (0.24 %)** replaced, e.g. "ans" -> "and", "tue" -> "the", "haas" -> "has" |
+| valid words that the dictionary does not contain (99 modern words and compounds) | **11 (11 %)** replaced, e.g. backend -> backed, yeet -> yet, vlog -> blog, fanfic -> fabric |
+
+Read this honestly. The two cheap numbers (weighted tokens, frequent words) are small because the engine never touches a
+word with zipf >= 3.4. The 0.24 % of rare words are mostly dictionary-tail typos that are themselves one slip from a
+frequent word. **The 11 % are the real cost**: a correct word that is not in the 60 000-word dictionary looks exactly
+like a typo and is replaced when a frequent word is one cheap edit away (the user can backspace to undo, and a word typed
+twice is learned). Only 3 of the 108 are by design: "cant" -> "can't", "wont" -> "won't", "whats" -> "what's".
+Earlier versions replaced about 1.7-2.0 % of the rare valid words, mainly plurals with an added "'s" ("brides" ->
+"bride's"); that rule now needs a non-word, and the rare-word margin was raised from 2.0 to 3.0 zipf points. For
+reference the same run with the old margin gives 0.95 % of rare words and 0.030 % weighted tokens; the typo table
+above is identical for margins 2.0, 2.5 and 3.0. The shipped engine does not use a stronger rule for the out-of-dictionary
+words because it cannot tell them from typos.
+
+**Every language**: for each of the 34 dictionaries, 321-373 frequent words with two swapped letters are corrected
+into the top 3 100 % of the time (with no layout information); this only shows that every dictionary works with the
+engine, not language-specific quality. Multilingual typing is covered by tests (a German word typed with English as
+primary language is valid, never auto-corrected, and typos in either language are corrected).
+
+**Damaged or forged dictionary files** (`KdicHostileInputTest`): header bit flips, forged word and section counts, a
+forged sibling skip (including the 13-byte trie that used to make `contains` loop), forged bigram and cased counts,
+100 000-deep tries, every truncation, and thousands of random mutants with a recomputed checksum. `read()` either
+throws `KdicFormatException` or returns a dictionary on which every query and the engine run safely; no hang, no
+out-of-memory, no other exception type.
+
+**Speed** (desktop JVM, 60k-word English dictionary, 15 004 mixed queries: every prefix of a word, typos, next-word):
+`predict()` p50 0.29 ms, p95 1.1 ms, p99 1.3 ms; long typo'd words (9+ letters, the worst case) p50 1.03 ms, p95 1.3 ms
+(thread CPU time). Loading `en.kdic` (parse, CRC-32 over the whole file, structural scan) takes about 3 ms on this machine. Android's runtime is slower than a desktop JIT: expect a few ms
+at worst, so run prediction off the main thread or accept one frame of latency for long words.
+
+## Not done / limits
+
+* Elision languages (French "l'homme", Italian "dell'arte"): the engine does not split on the apostrophe; the app
+  should treat the apostrophe as a word break unless the word before it is in the dictionary.
+* No capitalisation data except for English (see `tools/dicts/README.md`), no next-word table except for English.
+* Names that are also everyday words are not capitalised (see above); a typed lower-case "china" becomes "China".
+* No morphological or grammatical model: "their/there/they're", "its/it's" and the like are not disambiguated beyond
+  the bigram bonus, and valid words are never replaced.
+* The suggestion cost model was only tuned on English with a QWERTY layout.

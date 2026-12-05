@@ -1,0 +1,104 @@
+# Hand-written conversational next-word table for English (written for Kaon, CC0).
+# Format: "word: follower follower ..." most likely first. "^" is the start of a sentence.
+# The published book-text bigrams (see README) have no chat style and no apostrophes ("i'm", "don't");
+# this table fills the most important gaps. It is a fallback, not a language model.
+^: I The It We You My Thanks Hi Hey Hello Yes No Ok What How Can Please That This There He She They So But And Just
+i: am have think was will don't love can would need want know just got see
+i'm: not sorry going so a just on the at in
+i'll: be see do call send let try get check
+i've: been got never always just had
+i'd: like love be say rather
+you: are can have know want will should could need the
+you're: welcome not a the going right so
+you'll: be have see need like
+you've: been got
+we: are have will can should need could were did
+we're: going not in all here
+we'll: see be have talk
+they: are have were will say did could
+they're: not going all in the
+he: is was has said will had says
+he's: not a the been going
+she: is was has said will had says
+she's: not a the been going
+it: is was will would has can
+it's: a not the been so just going
+that: is was the you's we
+that's: a the not what great right
+there: is are was were will
+there's: a no the nothing
+what: is are do did time the about
+what's: up the going your that
+how: are is do much many about long to
+how's: it the your
+when: are is do did will you
+where: are is do did you
+why: is are do did not
+who: is are was did can
+the: best same first most only other next new way
+a: lot few little bit good great new long
+an: hour idea amazing
+to: be the do go see have get make take
+of: the course a my this
+in: the a my this order
+on: the my a my way
+for: the a you me your
+with: the a you my me
+at: the home least all
+from: the a my home
+by: the a
+is: it the a not that there
+are: you we they the there not
+was: a the not it going
+were: you not going
+will: be you do not
+would: be you like have
+could: you be not
+should: be we i you
+can: you i be we
+can't: wait believe get do
+don't: know think want worry have forget
+do: you not it
+does: it the not
+did: you it not
+doesn't: matter work
+didn't: know have
+won't: be
+wasn't: a
+isn't: it
+aren't: you
+thank: you
+thanks: for a so
+please: let send call help
+good: morning night evening luck idea
+happy: birthday new to
+see: you the
+sounds: good great like
+looking: forward for good
+talk: to soon later
+let: me us
+let's: go see do talk meet
+have: a to you been
+has: been a
+had: a to been
+get: it the a back to
+got: it a the to
+go: to home back
+going: to
+want: to
+need: to a
+love: you it
+miss: you
+sorry: for
+nice: to
+right: now
+no: problem worries way
+yes: please of
+ok: thanks
+hey: there
+hi: there
+kind: of
+sort: of
+out: of
+because: of
+instead: of

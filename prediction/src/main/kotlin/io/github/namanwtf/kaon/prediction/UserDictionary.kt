@@ -1,0 +1,475 @@
+package io.github.namanwtf.kaon.prediction
+
+import java.util.Locale
+import java.util.TreeMap
+
+/** A word the user dictionary can offer, with a frequency on the same Zipf-like scale as the dictionaries (0..8). */
+data class UserWord(val word: String, val form: String, val zipf: Float, val inDictionary: Boolean)
+
+/**
+ * What Kaon learns from the user, on the device only: new words (after [Config.learnThreshold] uses), words the user
+ * picked from the suggestions, and word pairs for next-word prediction.
+ *
+ *  * `learningEnabled = false` (incognito, password and other sensitive fields) turns every `learn*` call into a
+ *    no-op; reading still works.
+ *  * Entries decay with a half-life ([Config.halfLifeDays]); the lists have hard size caps and drop the weakest
+ *    entries first.
+ *  * Only plain words are accepted (letters, apostrophes and hyphens, 2..[Config.maxWordLength] characters): numbers,
+ *    e-mail addresses, URLs and anything with symbols are never stored, which also keeps most passwords out.
+ *  * [serialize] / [deserialize] turn the whole thing into a small UTF-8 text file; the app does the file I/O.
+ *  * Word pairs are stored only after they were seen [Config.learnThreshold] times and only when both words are known
+ *    (in a main dictionary, as stated by the caller, or already learned), so a pair never hides a word that
+ *    [learnedWords] does not list.
+ *  * Anything seen fewer times than the threshold (a word typed once, a pair seen once) is kept in memory only and is
+ *    never written by [serialize]: a word that was typed once, perhaps by mistake or a secret, does not reach the disk.
+ *
+ * Privacy limits, stated plainly: the plain-word filter cannot tell a password made of letters ("correcthorse") from a
+ * word. Such a string is kept out only by `learningEnabled = false`, which the keyboard sets for password, incognito and
+ * no-personalised-learning fields. [load], [importWordList] and [forget] ignore `learningEnabled` (they are explicit user
+ * actions). Callers must not report words the user did not choose: not the word an auto-correction replaced, and not
+ * a word that was backspaced away (when the user then picks a spelling on purpose, [learnPick] that one).
+ *
+ * All public methods are synchronized, so one instance can be shared between the IME thread and a background saver.
+ *
+ * @param clock returns the current day number (days since the epoch); injectable for tests.
+ */
+class UserDictionary(
+    @Volatile var learningEnabled: Boolean = true,
+    val config: Config = Config(),
+    /**
+     * Case rules for the keys. Must be the locale of the dictionary this one belongs to ([KdicDictionary.locale]; the engine
+     * lower-cases with it), otherwise Turkish "I" and "\u0130" would be looked up under different keys.
+     */
+    val locale: Locale = Locale.ROOT,
+    private val clock: () -> Long = { System.currentTimeMillis() / MILLIS_PER_DAY },
+) {
+    data class Config(
+        /** A word that is not in any dictionary is learned after this many uses. */
+        val learnThreshold: Int = 2,
+        val maxWords: Int = 5000,
+        val maxBigrams: Int = 20000,
+        val maxPending: Int = 1000,
+        /** Pairs seen fewer than [learnThreshold] times; memory only. */
+        val maxPendingBigrams: Int = 2000,
+        val maxWordLength: Int = 32,
+        val halfLifeDays: Float = 120f,
+        /** Entries whose decayed weight falls below this are dropped. */
+        val minWeight: Float = 0.25f,
+        /** Cap for any weight, so one obsessive word cannot dominate for years. */
+        val maxWeight: Float = 64f,
+    )
+
+    private class Entry(var weight: Float, var lastDay: Long, var inDictionary: Boolean, var form: String, var caps: Int, var uses: Int)
+    private class Pending(var count: Int, var lastDay: Long)
+
+    private val words = TreeMap<String, Entry>()
+    private val pending = HashMap<String, Pending>()
+    private val pendingBigrams = HashMap<String, Pending>()
+    private val bigrams = HashMap<String, HashMap<String, Entry>>()
+    private var bigramCount = 0
+
+    // -----------------------------------------------------------------------------------------------------------------
+    // Learning
+
+    /**
+     * Call when the user finishes a word (space, punctuation, suggestion picked...). [knownInDictionary] says whether
+     * any active dictionary has the word. Unknown words are counted and learned once seen [Config.learnThreshold]
+     * times; known words are ignored here (use [learnPick] for the words the user explicitly chooses).
+     */
+    @Synchronized
+    fun learnTypedWord(wordIn: String, knownInDictionary: Boolean) {
+        val word = nfc(wordIn)
+        if (!learningEnabled || knownInDictionary || !acceptable(word)) return
+        val key = lower(word)
+        val today = clock()
+        val e = words[key]
+        if (e != null) {
+            touch(e, today, 1f)
+            record(e, word)
+            return
+        }
+        val p = pending.getOrPut(key) { Pending(0, today) }
+        p.count++
+        p.lastDay = today
+        if (p.count >= config.learnThreshold) {
+            pending.remove(key)
+            val ne = Entry(p.count.toFloat(), today, false, word, 0, 0)
+            record(ne, word)
+            words[key] = ne
+            enforceCaps(today)
+        } else if (pending.size > config.maxPending) {
+            val oldest = pending.entries.minByOrNull { it.value.lastDay }
+            if (oldest != null) pending.remove(oldest.key)
+        }
+    }
+
+    /** Call when the user taps a suggestion: boosts that word. Words not in any dictionary are learned at once. */
+    @Synchronized
+    fun learnPick(wordIn: String, inDictionary: Boolean) {
+        val word = nfc(wordIn)
+        if (!learningEnabled || !acceptable(word)) return
+        val key = lower(word)
+        val today = clock()
+        val e = words[key]
+        if (e != null) {
+            touch(e, today, 1.5f)
+            record(e, word)
+        } else {
+            val ne = Entry(1.5f, today, inDictionary, word, 0, 0)
+            record(ne, word)
+            words[key] = ne
+            pending.remove(key)
+            enforceCaps(today)
+        }
+    }
+
+    /**
+     * Call for each pair of consecutive words the user commits; [previous] is empty for the start of a sentence.
+     * [previousKnown] / [nextKnown] say whether the word is in a main dictionary. A pair is stored only if both words
+     * are known (in a dictionary or already learned) and it has been seen [Config.learnThreshold] times, so one
+     * stray entry never becomes a suggestion. One-letter words ("I", "a") are allowed here.
+     */
+    @Synchronized
+    fun learnBigram(previousIn: String, nextIn: String, previousKnown: Boolean = false, nextKnown: Boolean = false) {
+        if (!learningEnabled) return
+        val previous = nfc(previousIn)
+        val next = nfc(nextIn)
+        if (previous.isNotEmpty() && !acceptableInPair(previous)) return
+        if (!acceptableInPair(next)) return
+        val a = lower(previous)
+        val b = lower(next)
+        if (a.isNotEmpty() && !previousKnown && !words.containsKey(a)) return
+        if (!nextKnown && !words.containsKey(b)) return
+        val today = clock()
+        val m = bigrams.getOrPut(a) { HashMap() }
+        val e = m[b]
+        if (e != null) {
+            touch(e, today, 1f)
+            return
+        }
+        if (m.isEmpty()) bigrams.remove(a)
+        val key = a + '\u0000' + b
+        val p = pendingBigrams.getOrPut(key) { Pending(0, today) }
+        p.count++
+        p.lastDay = today
+        if (p.count >= config.learnThreshold) {
+            pendingBigrams.remove(key)
+            bigrams.getOrPut(a) { HashMap() }[b] = Entry(p.count.toFloat(), today, false, b, 0, 0)
+            bigramCount++
+            enforceCaps(today)
+        } else if (pendingBigrams.size > config.maxPendingBigrams) {
+            pendingBigrams.entries.minByOrNull { it.value.lastDay }?.let { pendingBigrams.remove(it.key) }
+        }
+    }
+
+    /** Removes one word (and every pair containing it). */
+    @Synchronized
+    fun forget(word: String) {
+        val key = lower(word)
+        words.remove(key)
+        pending.remove(key)
+        if (bigrams.remove(key) != null) recount()
+        var changed = false
+        for (m in bigrams.values) if (m.remove(key) != null) changed = true
+        if (changed) recount()
+        bigrams.values.removeAll { it.isEmpty() }
+    }
+
+    /** Forgets everything. */
+    @Synchronized
+    fun clear() {
+        words.clear()
+        pending.clear()
+        bigrams.clear()
+        pendingBigrams.clear()
+        bigramCount = 0
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+    // Queries (also available when learning is disabled)
+
+    @get:Synchronized
+    val wordCount: Int get() = words.size
+
+    @get:Synchronized
+    val bigramTotal: Int get() = bigramCount
+
+    /** True if [word] (any case) is a learned word that is not in the main dictionaries. */
+    @Synchronized
+    fun isLearnedWord(word: String): Boolean = words[lower(word)]?.inDictionary == false
+
+    /** Extra Zipf-scale score for a main-dictionary word the user has picked before (0 if none). */
+    @Synchronized
+    fun boostFor(word: String): Float {
+        val e = words[lower(word)] ?: return 0f
+        if (!e.inDictionary) return 0f
+        return minOf(MAX_BOOST, BOOST_PER_LOG2 * log2(1f + effective(e, clock())))
+    }
+
+    /** Learned words (not in the main dictionaries) and picked dictionary words starting with [prefix] (lower-case). */
+    @Synchronized
+    fun completions(prefix: String, limit: Int = 12): List<UserWord> {
+        if (prefix.isEmpty() || words.isEmpty()) return emptyList()
+        val today = clock()
+        return words.subMap(prefix, prefix + '￿').entries
+            .map { toUserWord(it.key, it.value, today) }
+            .sortedByDescending { it.zipf }
+            .take(limit)
+    }
+
+    /** Learned words that could be corrections of [typed]: same length +-2 and not obviously different. */
+    @Synchronized
+    fun nearWords(typed: String, bound: Float, costs: EditCosts, neighbours: KeyNeighbours): List<Pair<UserWord, Float>> {
+        if (words.isEmpty()) return emptyList()
+        val today = clock()
+        val out = ArrayList<Pair<UserWord, Float>>()
+        for ((k, e) in words) {
+            if (e.inDictionary || kotlin.math.abs(k.length - typed.length) > 2) continue
+            val d = weightedDistance(typed, k, costs, neighbours, bound)
+            if (d <= bound) out.add(toUserWord(k, e, today) to d)
+        }
+        return out
+    }
+
+    /** Words the user typed after [previous] ("" for sentence start), strongest first, with a weight (>= minWeight). */
+    @Synchronized
+    fun followersOf(previous: String, limit: Int = 8): List<Pair<String, Float>> {
+        val m = bigrams[lower(previous)] ?: return emptyList()
+        val today = clock()
+        return m.entries.map { it.key to effective(it.value, today) }
+            .filter { it.second >= config.minWeight }
+            .sortedByDescending { it.second }
+            .take(limit)
+    }
+
+    /** Learned word list (the words themselves, in the spelling the user uses: "Kaon", "iPhone"), sorted, for showing or exporting. */
+    @Synchronized
+    fun learnedWords(): List<String> =
+        words.entries.filter { !it.value.inDictionary }.map { it.value.form }.sortedWith(String.CASE_INSENSITIVE_ORDER.thenBy { it })
+
+    // -----------------------------------------------------------------------------------------------------------------
+    // Maintenance
+
+    /** Drops decayed entries and enforces the size caps. Called automatically while learning; also call before saving. */
+    @Synchronized
+    fun maintain() = enforceCaps(clock(), force = true)
+
+    // -----------------------------------------------------------------------------------------------------------------
+    // Serialisation
+
+    /** The whole dictionary as a small UTF-8 text file (see [deserialize]). Safe to write to app-private storage. */
+    @Synchronized
+    fun serialize(): ByteArray {
+        enforceCaps(clock(), force = true)
+        val sb = StringBuilder()
+        sb.append(HEADER).append('\n')
+        for ((k, e) in words) {
+            sb.append("W\t").append(k).append('\t').append(e.form).append('\t').append(fmt(e.weight)).append('\t')
+                .append(e.lastDay).append('\t').append(if (e.inDictionary) 1 else 0).append('\t').append(e.caps)
+                .append('\t').append(e.uses).append('\n')
+        }
+        for ((a, m) in bigrams) for ((b, e) in m) {
+            sb.append("B\t").append(a).append('\t').append(b).append('\t').append(fmt(e.weight)).append('\t').append(e.lastDay).append('\n')
+        }
+        return sb.toString().toByteArray(Charsets.UTF_8)
+    }
+
+    /**
+     * Replaces the contents with data produced by [serialize]. Unreadable lines are skipped; a file that does not start
+     * with the right header is rejected with [IllegalArgumentException] and leaves the dictionary unchanged.
+     * With [merge] the data is added to what is already here (the larger weight wins).
+     */
+    @Synchronized
+    fun load(bytes: ByteArray, merge: Boolean = false) {
+        require(bytes.size <= MAX_FILE_BYTES) { "user dictionary file too large" }
+        val lines = String(bytes, Charsets.UTF_8).lineSequence().iterator()
+        require(lines.hasNext() && lines.next().trimEnd('\r') == HEADER) { "not a Kaon user dictionary" }
+        if (!merge) clear()
+        val today = clock()
+        // a hostile or huge file must not grow the maps without bound while it is parsed: stop adding at twice the cap
+        // (the weakest entries are dropped by enforceCaps afterwards)
+        val wordRoom = config.maxWords * 2
+        val bigramRoom = config.maxBigrams * 2
+        var bigramsSeen = bigramCount
+        while (lines.hasNext()) {
+            val line = lines.next().trimEnd('\r')
+            if (line.length > MAX_LINE) continue
+            val f = line.split('\t')
+            try {
+                when (f[0]) {
+                    "W" -> if (f.size >= 8 && words.size < wordRoom && acceptable(f[1]) && isKey(f[1])) {
+                        val weight = f[3].toFloat()
+                        if (weight.isFinite()) {
+                            val form = if (lower(f[2]) == f[1]) nfc(f[2]) else f[1]
+                            val e = Entry(
+                                weight.coerceIn(0f, config.maxWeight), clampDay(f[4].toLong(), today), f[5] == "1", form,
+                                f[6].toInt().coerceAtLeast(0), f[7].toInt().coerceAtLeast(0),
+                            )
+                            val old = words[f[1]]
+                            if (old == null || old.weight < e.weight) words[f[1]] = e
+                        }
+                    }
+                    "B" -> if (f.size >= 5 && bigramsSeen < bigramRoom && (f[1].isEmpty() || (acceptableInPair(f[1]) && isKey(f[1]))) && acceptableInPair(f[2]) && isKey(f[2])) {
+                        val weight = f[3].toFloat()
+                        if (weight.isFinite()) {
+                            val m = bigrams.getOrPut(f[1]) { HashMap() }
+                            val e = Entry(weight.coerceIn(0f, config.maxWeight), clampDay(f[4].toLong(), today), false, f[2], 0, 0)
+                            val old = m[f[2]]
+                            if (old == null) bigramsSeen++
+                            if (old == null || old.weight < e.weight) m[f[2]] = e
+                        }
+                    }
+                }
+            } catch (_: RuntimeException) {
+                // skip a damaged line
+            }
+        }
+        bigrams.values.removeAll { it.isEmpty() }
+        recount()
+        enforceCaps(today, force = true)
+    }
+
+    /** A day number from a file cannot be in the future (it would never decay) or absurdly old (the age would overflow). */
+    private fun clampDay(day: Long, today: Long): Long = day.coerceIn(today - MAX_AGE_DAYS, today)
+
+    /** Learned words, one per line, to share or back up as plain text. */
+    @Synchronized
+    fun exportWordList(): String = learnedWords().joinToString("\n")
+
+    /** Adds words from a plain-text list (one per line) as if the user had taught them. Returns how many were added. */
+    @Synchronized
+    fun importWordList(text: String): Int {
+        require(text.length <= MAX_FILE_BYTES) { "word list too large" }
+        var n = 0
+        val today = clock()
+        for (line in text.lineSequence()) {
+            if (words.size >= config.maxWords * 2) break
+            val w = nfc(line.trim())
+            if (!acceptable(w)) continue
+            val key = lower(w)
+            if (words.containsKey(key)) continue
+            words[key] = Entry(config.learnThreshold.toFloat() + 1f, today, false, w, 0, 1)
+            n++
+        }
+        enforceCaps(today)
+        return n
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+
+    /** True if [k] is already in the form [lower] produces; lines whose key is not (written with other rules) are skipped. */
+    private fun isKey(k: String): Boolean = lower(k) == k
+
+    /** The key of a word: composed (NFC) and lower-cased with the dictionary's own rules, exactly as the engine does it. */
+    private fun lower(word: String): String = nfc(word).lowercase(locale)
+
+    private fun nfc(s: String): String =
+        if (java.text.Normalizer.isNormalized(s, java.text.Normalizer.Form.NFC)) s else java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC)
+
+    /** Words in pairs may be one letter long ("I", "a"). */
+    private fun acceptableInPair(word: String): Boolean =
+        acceptable(word) || (word.length == 1 && Character.isLetter(word[0]))
+
+    private fun acceptable(word: String): Boolean {
+        if (word.length < 2 || word.length > config.maxWordLength) return false
+        var letters = 0
+        for (c in word) {
+            when {
+                Character.isLetter(c) -> letters++
+                c == '\'' || c == '’' || c == '-' || Character.getType(c) == Character.NON_SPACING_MARK.toInt() ||
+                    Character.getType(c) == Character.COMBINING_SPACING_MARK.toInt() -> Unit
+                else -> return false
+            }
+        }
+        return letters >= 2 && Character.isLetter(word[0])
+    }
+
+    private fun record(e: Entry, typed: String) {
+        e.uses++
+        if (typed[0].isUpperCase()) e.caps++
+        val mixed = typed.drop(1).any { it.isUpperCase() } && typed.any { it.isLowerCase() } // "iPhone", "McDonald"
+        val lower = typed.lowercase(locale)
+        e.form = when {
+            mixed -> typed
+            e.caps * 2 > e.uses -> lower.replaceFirstChar { it.titlecase(locale) }
+            else -> lower
+        }
+    }
+
+    private fun touch(e: Entry, today: Long, add: Float) {
+        e.weight = minOf(config.maxWeight, effective(e, today) + add)
+        e.lastDay = today
+    }
+
+    private fun effective(e: Entry, today: Long): Float {
+        val age = (today - e.lastDay).coerceAtLeast(0)
+        if (age == 0L) return e.weight
+        return e.weight * Math.pow(0.5, age.toDouble() / config.halfLifeDays).toFloat()
+    }
+
+    private fun toUserWord(key: String, e: Entry, today: Long): UserWord {
+        val w = effective(e, today)
+        val zipf = if (e.inDictionary) 0f else minOf(MAX_LEARNED_ZIPF, LEARNED_BASE_ZIPF + LEARNED_PER_LOG2 * log2(1f + w))
+        return UserWord(key, e.form, zipf, e.inDictionary)
+    }
+
+    private fun recount() {
+        bigramCount = bigrams.values.sumOf { it.size }
+    }
+
+    private fun enforceCaps(today: Long, force: Boolean = false) {
+        val over = words.size > config.maxWords || bigramCount > config.maxBigrams || pending.size > config.maxPending
+        if (!over && !force) return
+        // 1. drop decayed entries
+        words.entries.removeAll { effective(it.value, today) < config.minWeight }
+        for (m in bigrams.values) m.entries.removeAll { effective(it.value, today) < config.minWeight }
+        bigrams.values.removeAll { it.isEmpty() }
+        pending.entries.removeAll { today - it.value.lastDay > config.halfLifeDays }
+        pendingBigrams.entries.removeAll { today - it.value.lastDay > config.halfLifeDays }
+        recount()
+        // 2. hard caps: evict the weakest
+        if (words.size > config.maxWords) {
+            val drop = words.entries.sortedBy { effective(it.value, today) }.take(words.size - config.maxWords).map { it.key }
+            drop.forEach { words.remove(it) }
+        }
+        if (bigramCount > config.maxBigrams) {
+            val all = bigrams.flatMap { (a, m) -> m.map { Triple(a, it.key, effective(it.value, today)) } }
+            all.sortedBy { it.third }.take(bigramCount - config.maxBigrams).forEach { (a, b, _) -> bigrams[a]?.remove(b) }
+            bigrams.values.removeAll { it.isEmpty() }
+            recount()
+        }
+        if (pending.size > config.maxPending) {
+            pending.entries.sortedBy { it.value.lastDay }.take(pending.size - config.maxPending).map { it.key }
+                .forEach { pending.remove(it) }
+        }
+    }
+
+    private fun fmt(f: Float): String = String.format(java.util.Locale.ROOT, "%.3f", f)
+
+    private fun log2(x: Float): Float = (Math.log(x.toDouble()) / Math.log(2.0)).toFloat()
+
+    companion object {
+        private const val MILLIS_PER_DAY = 86_400_000L
+        private const val HEADER = "KAON-USERDICT 1"
+        private const val MAX_LINE = 400
+
+        /** Larger than anything [serialize] writes at the default caps (a few hundred KB) by a wide margin. */
+        const val MAX_FILE_BYTES = 4_000_000
+        private const val MAX_AGE_DAYS = 36_500L
+        const val MAX_BOOST = 1.6f
+        private const val BOOST_PER_LOG2 = 0.55f
+        private const val LEARNED_BASE_ZIPF = 3.4f
+        private const val LEARNED_PER_LOG2 = 0.7f
+        private const val MAX_LEARNED_ZIPF = 6.2f
+
+        /** Parses a file produced by [serialize] into a new dictionary. Throws [IllegalArgumentException] if invalid. */
+        @JvmStatic
+        fun deserialize(
+            bytes: ByteArray,
+            learningEnabled: Boolean = true,
+            config: Config = Config(),
+            locale: Locale = Locale.ROOT,
+            clock: () -> Long = { System.currentTimeMillis() / MILLIS_PER_DAY },
+        ): UserDictionary = UserDictionary(learningEnabled, config, locale, clock).also { it.load(bytes) }
+    }
+}

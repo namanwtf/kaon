@@ -14,3 +14,5 @@ voice/src/main/assets/models/*
 !voice/src/main/assets/models/.gitkeep
 .cxx/
 __pycache__/
+*.pyc
+tools/dicts/venv/

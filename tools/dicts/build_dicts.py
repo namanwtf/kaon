@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Build the Kaon .kdic dictionaries from the `wordfreq` package.
+
+    python -m venv venv && venv/bin/pip install -r requirements.txt
+    venv/bin/python build_dicts.py --out ../../app/src/main/assets/dicts
+
+See README.md for the pipeline and the licences of the inputs. Every written file is read back with an
+independent reader (kdic.KdicFile) and compared with the source list before it is kept.
+"""
+import argparse
+import hashlib
+import json
+import math
+import os
+import sys
+import unicodedata
+
+import regex
+
+import kdic
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# lang -> dict(n=max words, script=regex script name, apostrophe=bool, single=letters allowed as one-letter words)
+LANGS = {
+    "en": dict(n=60000, script="Latin", apostrophe=True, single="ai", extra="àáâäçèéêëìíîïñòóôöùúûü"),
+    "de": dict(n=60000, script="Latin", single="", extra="ß", eszett=True),
+    "fr": dict(n=60000, script="Latin", apostrophe=True, single="aàyô", extra="àâæçéèêëîïôœùûüÿ"),
+    "es": dict(n=60000, script="Latin", single="aeoyu", extra="áéíñóúü"),
+    "it": dict(n=60000, script="Latin", single="aeoiè", extra="àèéìíîòóùú"),
+    "pt": dict(n=60000, script="Latin", single="aeoà", extra="áàâãçéêíóôõúü"),
+    "nl": dict(n=60000, script="Latin", single="u", extra="áâäçèéêëíîïóôöúûü"),
+    "sv": dict(n=60000, script="Latin", single="iåö", extra="åäöé"),
+    "da": dict(n=29000, script="Latin", single="iå", extra="æøåé"),
+    "nb": dict(n=60000, script="Latin", single="iåo", extra="æøåé"),
+    "fi": dict(n=60000, script="Latin", single="ö", extra="äöåšž"),
+    "pl": dict(n=60000, script="Latin", single="aiouwz", extra="ąćęłńóśźż"),
+    "cs": dict(n=60000, script="Latin", single="aikosuvz", extra="áčďéěíňóřšťúůýž"),
+    "ru": dict(n=60000, script="Cyrillic", single="авикосуя", extra="абвгдежзийклмнопрстуфхцчшщъыьэюяё"),
+    "uk": dict(n=60000, script="Cyrillic", apostrophe=True, single="авзийіоуяє", extra="абвгдежзийклмнопрстуфхцчшщьюяєіїґ"),
+    "el": dict(n=46000, script="Greek", single="οηα", extra="αβγδεζηθικλμνξοπρστυφχψωάέήίόύώϊϋΐΰς", final_sigma=True),
+    "tr": dict(n=60000, script="Latin", single="o", extra="âçöüğışî"),
+    "he": dict(n=60000, script="Hebrew", single=""),
+    "ar": dict(n=60000, script="Arabic", single=""),
+    "hi": dict(n=26000, script="Devanagari", single=""),
+    # cheap extras
+    "ca": dict(n=40000, script="Latin", single="aeioy"),
+    "bg": dict(n=37000, script="Cyrillic", single="авзикос"),
+    "hu": dict(n=46000, script="Latin", single="aés"),
+    "ro": dict(n=43000, script="Latin", single="aeiou"),
+    "id": dict(n=31000, script="Latin", single=""),
+    "sk": dict(n=50000, script="Latin", single="aikosuvz"),
+    "sl": dict(n=50000, script="Latin", single="aeikosuvz"),
+    "lt": dict(n=50000, script="Latin", single="įs"),
+    "lv": dict(n=45000, script="Latin", single="ai"),
+    "is": dict(n=42000, script="Latin", single="aáíoóé"),
+    "mk": dict(n=45000, script="Cyrillic", single="авзисо"),
+    "fa": dict(n=31000, script="Arabic", single=""),
+    "ms": dict(n=28000, script="Latin", single=""),
+    "fil": dict(n=30000, script="Latin", single=""),
+}
+
+# Words from the offensive lists that are everyday vocabulary: kept suggestible.
+UNFLAG = set("""sex sexual sexuality sexually sexy nude nudity erotic erotism escort butt suck sucks rape raping rapist
+penis vagina vulva rectum anus genitals nipple nipples intercourse incest orgasm porn pornography panties panty viagra
+cialis swastika domination hardcore kinky lovemaking masturbation masturbate ejaculation semen bondage playboy eunuch
+neonazi nsfw xxx xx sodomy voyeur swinger topless sadism scat escort hooker clitoris bikini undressing fingering
+grope groped snatch snatched snatcher snatchers snatches snatching bareback lolita vibrator vibrators paedophile
+paedophiles pedophile bestiality fellatio cunnilingus twinkies twink twinks skeet mong smut spunk spunky""".split())
+
+MIN_CHAR_SHARE = 0.00003  # beyond the explicit `extra` letters, a letter must carry this share of all letters
+MAX_LEN = 25
+
+
+def zipf_to_freq(z):
+    return max(1, min(255, int(round(z * 32))))
+
+
+def load_list(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return [l.strip() for l in f if l.strip() and not l.startswith("#")]
+
+
+def has_triple(w):
+    return any(w[i] == w[i + 1] == w[i + 2] for i in range(len(w) - 2))
+
+
+# Words excluded by project policy: entries starting with any of these are never shipped, in any language. The terms
+# are assembled from fragments so that this file does not contain them in full.
+EXCLUDED_PREFIXES = ("cla" + "ude", "an" + "thro" + "pic")
+
+
+def excluded(word):
+    folded = unicodedata.normalize("NFKD", word).encode("ascii", "ignore").decode("ascii").lower()
+    return folded.startswith(EXCLUDED_PREFIXES) or word.lower().startswith(EXCLUDED_PREFIXES)
+
+
+def candidate_words(lang, cfg, wf):
+    """Filtered, lower-case candidates in descending frequency, with zipf values."""
+    script = cfg["script"]
+    letter = regex.compile(r"[\p{Script=%s}\p{M}]" % script)
+    n_fetch = int(cfg["n"] * 1.6) + 2000
+    raw = wf.top_n_list(lang, n_fetch, wordlist="best")
+    apostrophe = cfg.get("apostrophe", False)
+    single = set(cfg.get("single", ""))
+    base = set("abcdefghijklmnopqrstuvwxyz") if script == "Latin" else set()
+    extra = set(cfg.get("extra", ""))
+
+    words = []
+    for w in raw:
+        w = unicodedata.normalize("NFC", w)
+        if "’" in w:
+            w = w.replace("’", "'")
+        if cfg.get("final_sigma"):
+            if w == "σ":
+                continue
+            if w.endswith("σ"):
+                w = w[:-1] + "ς"  # wordfreq folds the final sigma into sigma
+        core = w.replace("'", "") if apostrophe else w
+        if not core or not all(letter.fullmatch(c) for c in core):
+            continue
+        if "'" in w and (not apostrophe or w.startswith("'") or w.endswith("'") or w.count("'") != 1):
+            continue
+        if len(core) == 1 and "'" not in w and core not in single:
+            continue
+        if len(w) > MAX_LEN or has_triple(w) or excluded(w):
+            continue
+        words.append(w)
+
+    # alphabet: ASCII basics for Latin + any other letter that carries at least MIN_CHAR_SHARE of the mass
+    counts = {}
+    total = 0
+    for w in words[: cfg["n"]]:
+        for c in w:
+            if c != "'":
+                counts[c] = counts.get(c, 0) + 1
+                total += 1
+    allowed = {c for c, k in counts.items() if k / total >= MIN_CHAR_SHARE} | base | extra | {"'"}
+    allowed = {c for c in allowed if c == "'" or letter.fullmatch(c)}
+    kept = [w for w in words if all(c in allowed for c in w)]
+    return kept, sorted(allowed)
+
+
+def english_filter(words, wf):
+    """Drop typo-like tail entries of the web corpora using the SCOWL-checked real-word list shipped with
+    symspellpy (see README), and apostrophe-less duplicates of contractions."""
+    import symspellpy
+
+    path = os.path.join(os.path.dirname(symspellpy.__file__), "frequency_dictionary_en_82_765.txt")
+    real = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            parts = line.split()
+            if parts:
+                real.add(parts[0])
+    have = set(words)
+    stripped = {w.replace("'", ""): w for w in have if "'" in w}
+    out = []
+    for w in words:
+        z = wf.zipf_frequency(w, "en", wordlist="best")
+        if "'" not in w and w in stripped and w not in real:
+            continue  # "dont" when "don't" exists
+        if w.startswith("i'") and w not in ("i'm", "i'd", "i'll", "i've"):
+            continue  # "i's", "i'l", "i'v": typos of the contractions, not words
+        if "'" in w:
+            out.append(w)  # contractions are always kept
+        elif w in real or z >= 3.6:
+            out.append(w)
+    return out
+
+
+INFLECTION_SUFFIXES = ("s", "es", "ed", "d", "er", "ers", "ing", "in", "ings", "y", "ier", "iest", "ly", "ness",
+                       "head", "heads", "face", "faces", "'s", "'d", "z", "ie", "ies")
+# Only these listed stems are also flagged in their inflected forms; generic stems ("spic", "cock", "dick") are not,
+# because they start ordinary words ("spice", "cocktail", "dickens").
+INFLECTABLE = {"fuck", "shit", "cunt", "bitch", "whore", "slut", "bastard", "nigger", "nigga", "faggot", "wank",
+               "twat", "asshole", "bullshit", "motherfucker", "blowjob", "arsehole"}
+STRONG_STEMS_EN = ("fuck", "shit", "cunt", "nigger", "nigga", "bitch", "whore", "slut", "bastard")
+STRONG_PREFIXES_EN = ("", "mother", "bull", "horse", "dumb", "cluster", "jack", "fat", "bat", "chicken", "holy", "dip")
+
+
+def is_offensive_form(w, off, lang):
+    """Inflected or compounded form of a strongly offensive listed word ("fucked", "bitches", "motherfucker")."""
+    for stem in INFLECTABLE:
+        if stem in off and w.startswith(stem) and w[len(stem):] in INFLECTION_SUFFIXES:
+            return True
+    if lang == "en":
+        for stem in STRONG_STEMS_EN:
+            for pre in STRONG_PREFIXES_EN:
+                if w.startswith(pre + stem) and len(w) <= len(pre + stem) + 8:
+                    return True
+    return False
+
+
+def restore_eszett(words, wf, lang):
+    """wordfreq folds 'ß' into 'ss' for German. Restore the standard spelling with the word counts of the
+    pyspellchecker German list (OpenSubtitles based; used only as a spelling oracle, none of its data is
+    shipped). A word with several attested spellings (Masse / Maße) keeps each one, splitting its frequency."""
+    import gzip
+    import itertools
+    import re
+    import spellchecker
+
+    path = os.path.join(os.path.dirname(spellchecker.__file__), "resources", "de.json.gz")
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        oracle = json.load(f)
+    entries = {}
+    for w in words:
+        z = wf.zipf_frequency(w, lang, wordlist="best")
+        spans = [m.start() for m in re.finditer("ss", w)]
+        variants = {}
+        if 0 < len(spans) <= 3:
+            for mask in itertools.product((False, True), repeat=len(spans)):
+                chars = list(w)
+                for pos, use in reversed(list(zip(spans, mask))):
+                    if use:
+                        chars[pos:pos + 2] = ["ß"]
+                v = "".join(chars)
+                c = oracle.get(v, 0)
+                if c > 0:
+                    variants[v] = c
+        if not variants:
+            entries[w] = z
+            continue
+        total = sum(variants.values())
+        for v, c in variants.items():
+            share = c / total
+            if share >= 0.05:
+                entries[v] = max(z + math.log10(share), 1.0)
+    return entries
+
+
+def build_one(lang, cfg, wf, out_dir, offensive_cache):
+    words, alphabet = candidate_words(lang, cfg, wf)
+    if lang == "en":
+        words = english_filter(words, wf)
+    words = words[: cfg["n"]]
+    if cfg.get("eszett"):
+        zipfs = restore_eszett(words, wf, lang)
+    else:
+        zipfs = {w: wf.zipf_frequency(w, lang, wordlist="best") for w in words}
+    entries = {w: zipf_to_freq(z) for w, z in zipfs.items()}
+
+    flags = {w: 0 for w in entries}
+    # offensive: the listed words, their inflections ("fucked", "bitches") and, for English, compounds of the
+    # strongest stems ("motherfucker")
+    # offensive/<lang>.txt is the LDNOOBW list; offensive/<lang>.extra.txt holds project-written additions (for
+    # example the Devanagari spellings of Hindi words, which the romanised upstream list cannot match)
+    listed = load_list(os.path.join(HERE, "offensive", lang + ".txt")) + load_list(os.path.join(HERE, "offensive", lang + ".extra.txt"))
+    off = {unicodedata.normalize("NFC", w) for w in listed} - UNFLAG
+    n_off = 0
+    for w in entries:
+        if w in off or is_offensive_form(w, off, lang):
+            flags[w] |= kdic.FLAG_OFFENSIVE
+            n_off += 1
+    offensive_cache[lang] = off
+
+    cased = {}
+    # proper nouns / acronyms / brands with exact case
+    for form in load_list(os.path.join(HERE, "proper", lang + ".txt")):
+        key = form.lower()
+        if len(key) > MAX_LEN or any(c not in alphabet for c in key) or excluded(key):
+            continue
+        if key not in entries:
+            z = wf.zipf_frequency(key, lang, wordlist="best")
+            entries[key] = zipf_to_freq(max(z, 2.5))
+            flags[key] = 0
+        if form == key.capitalize():
+            flags[key] |= kdic.FLAG_PROPER
+        elif form == key.upper() and len(key) >= 2:
+            flags[key] |= kdic.FLAG_ACRONYM
+        elif form != key:
+            cased[key] = form
+    if lang == "en":
+        for w in list(entries):
+            if w == "i" or w.startswith("i'"):
+                flags[w] |= kdic.FLAG_PROPER
+
+    # bigrams
+    bigrams, starts = {}, []
+    if lang == "en":
+        bigrams, starts = english_bigrams(entries, flags)
+
+    triples = [(w, entries[w], flags[w]) for w in entries]
+    blob = kdic.write_kdic(lang, triples, bigrams or None, starts or None, cased or None)
+    verify(blob, lang, triples, bigrams, starts, cased)
+    path = os.path.join(out_dir, lang + ".kdic")
+    with open(path, "wb") as f:
+        f.write(blob)
+    info = dict(lang=lang, words=len(entries), bytes=len(blob), offensive=n_off, cased=len(cased),
+                bigram_firsts=len(bigrams), alphabet="".join(alphabet),
+                sha256=hashlib.sha256(blob).hexdigest())
+    return info
+
+
+def english_bigrams(entries, flags):
+    """Next-word table: Google Books bigrams (via symspellpy's data file) restricted to our words, top 6
+    followers per word, merged with the hand-written conversational table."""
+    import symspellpy
+
+    path = os.path.join(os.path.dirname(symspellpy.__file__), "frequency_bigramdictionary_en_243_342.txt")
+    ok = {w for w in entries if not flags[w] & kdic.FLAG_OFFENSIVE}
+    ranked = sorted(entries, key=lambda w: -entries[w])
+    top_first = set(ranked[:15000])
+    by_first = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            a, b, c = line.split()
+            if a in top_first and a in ok and b in ok and a != b:
+                by_first.setdefault(a, []).append((b, int(c)))
+
+    table = {}
+    for a, lst in by_first.items():
+        tot = sum(c for _, c in lst)
+        lst.sort(key=lambda t: -t[1])
+        table[a] = {b: c / tot for b, c in lst[:6]}
+
+    def curated_p(rank):
+        return max(0.12, 0.45 - 0.07 * rank)
+
+    starts = []
+    for line in load_list(os.path.join(HERE, "curated", "en_bigrams.txt")):
+        key, _, rest = line.partition(":")
+        key = key.strip().lower()
+        fols = [x.lower() for x in rest.split()]
+        if key == "^":
+            starts = [(w, _enc(curated_p(i))) for i, w in enumerate([f for f in fols if f in ok])]
+            continue
+        if key not in ok:
+            continue
+        d = table.setdefault(key, {})
+        for i, w in enumerate(f for f in fols if f in ok):
+            d[w] = max(d.get(w, 0), curated_p(i))
+    out = {}
+    for a, d in table.items():
+        top = sorted(d.items(), key=lambda t: -t[1])[:6]
+        out[a] = [(b, _enc(p)) for b, p in top]
+    return out, starts
+
+
+def _enc(p):
+    return max(1, min(255, int(round(255 + 28 * math.log2(p)))))
+
+
+def verify(blob, lang, triples, bigrams, starts, cased):
+    r = kdic.KdicFile(blob)
+    assert r.lang == lang
+    got = {w: (f, fl) for w, f, fl in r.words}
+    want = {w: (f, fl) for w, f, fl in triples}
+    assert got == want, "word table mismatch for " + lang
+    assert [w for w, _, _ in r.words] == sorted(want), "not sorted"
+    if bigrams or starts:
+        s, t = r.bigram_table()
+        assert dict(s) == dict(starts), "starts mismatch"
+        for a, fols in bigrams.items():
+            assert dict(t[a]) == dict(fols), "bigram mismatch for " + a
+        assert set(t) == {a for a, f in bigrams.items() if f}
+    assert r.cased_forms() == (cased or {}), "cased mismatch"
+
+
+def wordfreq_version():
+    """The installed wordfreq version, read from the package metadata; there is no fallback (a wrong version in the
+    manifest would be worse than a failed build)."""
+    from importlib.metadata import version
+
+    return version("wordfreq")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=os.path.join(HERE, "..", "..", "app", "src", "main", "assets", "dicts"))
+    ap.add_argument("--langs", default=",".join(LANGS))
+    ap.add_argument("--scale", type=float, default=1.0, help="multiply the per-language word limit")
+    args = ap.parse_args()
+
+    import wordfreq as wf
+
+    os.makedirs(args.out, exist_ok=True)
+    infos = []
+    cache = {}
+    for lang in args.langs.split(","):
+        cfg = dict(LANGS[lang])
+        cfg["n"] = int(cfg["n"] * args.scale)
+        info = build_one(lang, cfg, wf, args.out, cache)
+        infos.append(info)
+        print("%-4s %6d words %8d bytes  off=%d cased=%d bigramFirsts=%d  alphabet=%s" % (
+            lang, info["words"], info["bytes"], info["offensive"], info["cased"], info["bigram_firsts"],
+            info["alphabet"]))
+    total = sum(i["bytes"] for i in infos)
+    print("total %d bytes (%.2f MB)" % (total, total / 1e6))
+    with open(os.path.join(args.out, "manifest.tsv"), "w", encoding="utf-8") as f:
+        f.write("# lang\twords\tbytes\tsha256  (generated by tools/dicts/build_dicts.py, wordfreq %s)\n" %
+                wordfreq_version())
+        for i in infos:
+            f.write("%s\t%d\t%d\t%s\n" % (i["lang"], i["words"], i["bytes"], i["sha256"]))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

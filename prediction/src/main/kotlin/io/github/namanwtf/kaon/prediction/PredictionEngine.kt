@@ -1,0 +1,589 @@
+package io.github.namanwtf.kaon.prediction
+
+import java.text.Normalizer
+import java.util.Locale
+
+/** What a suggestion is. */
+enum class SuggestionKind { COMPLETION, CORRECTION, NEXT_WORD }
+
+/**
+ * One entry for the suggestion strip.
+ *
+ * @property text what to insert, already in the right case ("Paris", "I'm", "THE" for typed "TEH").
+ * @property score internal ranking score (higher is better); only meaningful for comparing within one result.
+ * @property fromUser true when the word comes from (or was boosted by) the user's learned dictionary.
+ */
+data class Suggestion(
+    val text: String,
+    val score: Float,
+    val kind: SuggestionKind,
+    val fromUser: Boolean = false,
+)
+
+/**
+ * Result of [PredictionEngine.predict].
+ *
+ * @property typed the word as typed.
+ * @property suggestions best first, never contains [typed] itself. If [autoCorrect] is not null it is `suggestions[0]`.
+ * @property autoCorrect the replacement to apply automatically when the user ends the word (space, punctuation), or
+ *   null if the typed word should be left alone.
+ * @property typedIsValid true if the typed word is a word of an active dictionary or the user dictionary.
+ */
+data class Prediction(
+    val typed: String,
+    val suggestions: List<Suggestion>,
+    val autoCorrect: Suggestion?,
+    val typedIsValid: Boolean,
+)
+
+/** Tuning of the ranking and of the auto-correct rule. The defaults are what ships. */
+data class PredictionConfig(
+    val costs: EditCosts = EditCosts(),
+    /** Zipf-scale points lost per unit of edit cost (1.0 = one clear mistake = roughly a 80x less likely word). */
+    val costWeight: Float = 2.4f,
+    /** Zipf points lost per letter a completion adds beyond what was typed. */
+    val completionPenalty: Float = 0.15f,
+    /** Zipf points lost by words of the 2nd, 3rd... active dictionary relative to the first. */
+    val secondaryDictionaryPenalty: Float = 0.25f,
+    /** Never suggest words flagged offensive (they are still accepted when typed in full). */
+    val suppressOffensive: Boolean = true,
+    val candidatesPerDictionary: Int = 24,
+    /** Master switch for [Prediction.autoCorrect]. */
+    val autoCorrect: Boolean = true,
+    /** A typed word that is in a dictionary with at least this Zipf frequency is never auto-corrected. */
+    val validWordProtectZipf: Float = 3.4f,
+    /** Auto-correct only into words at least this frequent. */
+    val autoCorrectMinZipf: Float = 3.8f,
+    /** Auto-correct only if the best candidate beats the runner-up by this many score points. */
+    val autoCorrectMargin: Float = 1.0f,
+    /** A rare valid typed word is only replaced by a word at least this much more frequent. */
+    val rareValidMargin: Float = 3.0f,
+    /** Re-capitalise typed words the dictionary spells with capitals ("i" -> "I", "paris" -> "Paris", "ok" -> "OK"). */
+    val fixKnownCapitalisation: Boolean = true,
+    /** Bonus scale for words that follow the previous word in the bigram table. */
+    val bigramBonus: Float = 2.0f,
+    /** Score bonus for a contraction whose only difference from the typed word is the apostrophe ("im" -> "I'm"). */
+    val contractionBonus: Float = 1.5f,
+    /** Largest total edit cost searched for a typed word of 3-5 letters. */
+    val budgetShort: Float = 1.55f,
+    /** ... 6-8 letters. */
+    val budgetMedium: Float = 2.05f,
+    /** ... 9 or more letters. */
+    val budgetLong: Float = 2.05f,
+) {
+    /** Largest total edit cost allowed for a typed word of [length] letters. */
+    fun fuzzyBudget(length: Int): Float = when {
+        length <= 1 -> 0f
+        length == 2 -> 0.65f
+        length == 3 -> minOf(1.05f, budgetShort)
+        length <= 5 -> budgetShort
+        length <= 8 -> budgetMedium
+        else -> budgetLong
+    }
+
+    /** Largest edit cost for which a correction may be applied automatically. */
+    fun autoCorrectBudget(length: Int): Float = when {
+        length <= 2 -> 0f
+        length == 3 -> 0.75f
+        length <= 7 -> 1.25f
+        else -> 1.6f
+    }
+}
+
+/**
+ * The prediction and auto-correct engine: completions, typo correction, next-word prediction, capitalisation and
+ * contractions across the user's active languages, plus what the [UserDictionary] has learned.
+ *
+ * The first dictionary is the primary language. A typed word that is valid in ANY active dictionary or learned by the
+ * user is never auto-corrected, so bilingual typing is not "fixed" into the other language.
+ *
+ * The engine keeps no state between calls (dictionaries are immutable and [UserDictionary] is synchronized), so one
+ * instance can be used from several threads. A call takes about 0.3 ms typically and about 1 ms at the 95th
+ * percentile on a desktop JVM (see `SpeedTest`).
+ *
+ * @param neighbours key neighbours of the current layout ([neighbours] builds them from key centres); with
+ *   [KeyNeighbours.NONE] every substitution costs the same.
+ */
+class PredictionEngine(
+    private val dictionaries: List<KdicDictionary>,
+    private val user: UserDictionary? = null,
+    private val neighbours: KeyNeighbours = KeyNeighbours.NONE,
+    val config: PredictionConfig = PredictionConfig(),
+) : Predictor {
+
+    init {
+        require(dictionaries.isNotEmpty()) { "at least one dictionary is required" }
+    }
+
+    private val englishDictionary: KdicDictionary? = dictionaries.firstOrNull { it.language.startsWith("en") }
+
+    /** True if [word] is valid in any active dictionary or has been learned by the user. */
+    fun isValidWord(word: String): Boolean {
+        if (word.isEmpty()) return false
+        val w = nfc(word)
+        for (d in dictionaries) if (d.contains(w.lowercase(d.locale))) return true
+        return user?.isLearnedWord(w) == true
+    }
+
+    override fun suggest(prefix: String, previousWord: String?, max: Int): List<String> =
+        predict(prefix, previousWord, max).suggestions.map { it.text }
+
+    /**
+     * Suggestions and the auto-correct decision for [typed].
+     *
+     * @param typed the word being typed (letters and apostrophes; anything else yields no suggestions)
+     * @param previousWord the previous word in the sentence, or null at the start of a sentence
+     * @param max number of suggestions wanted
+     * @param atSentenceStart true if [typed] starts a sentence: allows auto-correcting capitalised words, which are
+     *   otherwise assumed to be names and left alone
+     */
+    fun predict(typed: String, previousWord: String? = null, max: Int = 3, atSentenceStart: Boolean = false): Prediction {
+        // dictionaries hold composed (NFC) text: "e" + combining acute must find "\u00e9"
+        val composed = nfc(typed)
+        val p = predictComposed(composed, previousWord?.let { nfc(it) }, max, atSentenceStart)
+        return if (composed == typed) p else p.copy(typed = typed)
+    }
+
+    private fun predictComposed(typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean): Prediction {
+        if (max <= 0) return Prediction(typed, emptyList(), null, isValidWord(typed))
+        if (typed.isEmpty()) return Prediction(typed, nextWords(previousWord, max), null, true)
+        if (!isWordLike(typed)) return Prediction(typed, emptyList(), null, false)
+
+        val style = CaseStyle.of(typed)
+        val prevKey = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(it) }
+
+        // ---- candidates from every dictionary --------------------------------------------------------------------
+        val cands = HashMap<String, Cand>()
+        var typedValid = false
+        var typedZipf = -1f
+        val lowers = Array(dictionaries.size) { typed.lowercase(dictionaries[it].locale) }
+        for ((i, dict) in dictionaries.withIndex()) {
+            val lower = lowers[i]
+            val sink = TopK(config.candidatesPerDictionary, dict, config, if (i == 0) 0f else config.secondaryDictionaryPenalty * i)
+            val arr = lower.toCharArray()
+            TrieSearch.completions(dict, arr, config.costs, sink)
+            val budget = config.fuzzyBudget(arr.size)
+            if (budget > 0f) TrieSearch.fuzzy(dict, arr, budget, config.costs, neighbours, sink)
+            val node = dict.find(lower)
+            if (node >= 0) {
+                typedValid = true
+                typedZipf = maxOf(typedZipf, dict.freqAt(node) / 32f)
+            }
+            addEszettVariant(cands, dict, lower, i)
+            for (k in 0 until sink.size) {
+                val word = sink.words[k]!!
+                val c = Cand(word, sink.scores[k], sink.costs[k], sink.extras[k], dict, sink.nodes[k], null, false)
+                merge(cands, c)
+            }
+        }
+
+        for (c in cands.values) {
+            if (c.dict != null && c.word.indexOf('\'') >= 0 && c.word.replace("'", "") == lowers[0].replace("'", "") &&
+                lowers[0].indexOf('\'') < 0
+            ) {
+                c.score += config.contractionBonus
+                c.apostropheOnly = true
+            }
+        }
+
+        // ---- the user's own words ------------------------------------------------------------------------------------
+        val primaryLower = lowers[0]
+        if (user != null) {
+            val lowerForUser = primaryLower
+            if (user.isLearnedWord(lowerForUser)) {
+                typedValid = true
+                typedZipf = maxOf(typedZipf, 6f)
+            }
+            for (w in user.completions(lowerForUser)) {
+                if (w.inDictionary) continue
+                val extra = maxOf(0, w.word.length - lowerForUser.length)
+                merge(cands, Cand(w.word, w.zipf - config.completionPenalty * extra, 0f, extra, null, -1, w.form, true))
+            }
+            val budget = config.fuzzyBudget(lowerForUser.length)
+            if (budget > 0f) {
+                for ((w, cost) in user.nearWords(lowerForUser, budget, config.costs, neighbours)) {
+                    if (w.word == lowerForUser) continue
+                    merge(cands, Cand(w.word, w.zipf - config.costWeight * cost, cost, 0, null, -1, w.form, true))
+                }
+            }
+        }
+
+        // ---- boosts: user picks, bigrams -----------------------------------------------------------------------------
+        if (user != null) {
+            for (c in cands.values) if (c.dict != null) {
+                val b = user.boostFor(c.word)
+                if (b > 0f) {
+                    c.score += b
+                    c.fromUser = true
+                }
+            }
+        }
+        if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, typed)
+
+        // ---- rank -----------------------------------------------------------------------------------------------------
+        val typedKey = lowers[0]
+        val ranked = cands.values.filter { it.word != typedKey }.sortedByDescending { it.score }
+
+        // ---- auto-correct --------------------------------------------------------------------------------------------
+        val auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, ranked, atSentenceStart) else null
+
+        val out = ArrayList<Suggestion>(max)
+        if (auto != null) out.add(auto.first.toSuggestion(style, auto.second))
+        for (c in ranked) {
+            if (out.size >= max) break
+            if (auto != null && c === auto.first) continue
+            val s = c.toSuggestion(style, null)
+            if (out.any { it.text == s.text }) continue
+            out.add(s)
+        }
+        val autoSuggestion = if (auto != null) out[0] else null
+        return Prediction(typed, out.take(max), autoSuggestion, typedValid)
+    }
+
+    /**
+     * Likely next words after [previousWord] (null or empty at the start of a sentence), from the dictionary bigram
+     * tables and the user's own pairs. Empty if nothing is known.
+     */
+    fun nextWords(previousWord: String?, max: Int = 3): List<Suggestion> {
+        val prev = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }
+        val atStart = prev == null
+        val scores = HashMap<String, Cand>()
+        for ((i, dict) in dictionaries.withIndex()) {
+            val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
+            val list = if (atStart) dict.sentenceStarters() else dict.followersOf(prev!!.lowercase(dict.locale))
+            for (f in list) {
+                val node = dict.find(f.word)
+                if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) continue
+                val s = 2.2f + 0.3f * log2(f.probability) - penalty
+                merge(scores, Cand(f.word, s, 0f, 0, dict, node, null, false))
+            }
+        }
+        if (user != null) {
+            for ((w, weight) in user.followersOf(prev ?: "")) {
+                val s = 2.2f + 0.6f * log2(1f + weight)
+                val existing = scores[w]
+                if (existing != null) {
+                    existing.score += s - 1.5f
+                    existing.fromUser = true
+                } else {
+                    var found: Cand? = null
+                    for (dict in dictionaries) {
+                        val node = dict.find(w)
+                        if (node >= 0) {
+                            found = Cand(w, s, 0f, 0, dict, node, null, true)
+                            break
+                        }
+                    }
+                    scores[w] = found ?: Cand(w, s, 0f, 0, null, -1, user.completions(w, 1).firstOrNull()?.form ?: w, true)
+                }
+            }
+        }
+        val style = if (atStart) CaseStyle.CAPITALISED else CaseStyle.LOWER
+        return scores.values.sortedByDescending { it.score }.take(max).map {
+            Suggestion(it.display(style), it.score, SuggestionKind.NEXT_WORD, it.fromUser)
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /**
+     * "weiss" for "wei\u00df": Swiss spelling and plain keyboards write ss for \u00df. A dictionary word that differs from the typed
+     * one only by that is offered cheaply, but never applied automatically (it is correct in Switzerland).
+     */
+    private fun addEszettVariant(cands: HashMap<String, Cand>, dict: KdicDictionary, lower: String, index: Int) {
+        if (lower.indexOf("ss") < 0 || dict.symbolOfChar('\u00df') < 0) return
+        val variant = lower.replace("ss", "\u00df")
+        val node = dict.find(variant)
+        if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) return
+        val cost = ESZETT_COST
+        val penalty = if (index == 0) 0f else config.secondaryDictionaryPenalty * index
+        val c = Cand(variant, dict.freqAt(node) / 32f - config.costWeight * cost - penalty, cost, 0, dict, node, null, false)
+        c.eszettVariant = true
+        merge(cands, c)
+    }
+
+    private fun merge(map: HashMap<String, Cand>, c: Cand) {
+        val old = map[c.word]
+        if (old == null || c.score > old.score) {
+            if (old != null && old.fromUser) c.fromUser = true
+            map[c.word] = c
+        }
+    }
+
+    private fun addBigramEvidence(cands: HashMap<String, Cand>, prevKey: String, lowers: Array<String>, typed: String) {
+        val typedFold = foldString(lowers[0])
+        // dictionary bigrams
+        for ((i, dict) in dictionaries.withIndex()) {
+            if (!dict.hasBigrams) continue
+            val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
+            for (f in dict.followersOf(prevKey.lowercase(dict.locale))) {
+                val bonus = bigramBonus(f.probability)
+                val existing = cands[f.word]
+                if (existing != null) {
+                    if (!existing.bigramApplied) {
+                        existing.score += bonus
+                        existing.bigramApplied = true
+                    }
+                } else if (foldString(f.word).startsWith(typedFold)) {
+                    val node = dict.find(f.word)
+                    if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) continue
+                    val extra = f.word.length - typedFold.length
+                    val c = Cand(f.word, dict.freqAt(node) / 32f - config.completionPenalty * extra - penalty + bonus, 0f, extra, dict, node, null, false)
+                    c.bigramApplied = true
+                    cands[f.word] = c
+                }
+            }
+        }
+        // the user's own pairs
+        if (user != null) {
+            for ((w, weight) in user.followersOf(prevKey)) {
+                val bonus = minOf(2.5f, 0.8f + 0.5f * log2(1f + weight))
+                val existing = cands[w]
+                if (existing != null) {
+                    existing.score += bonus
+                    existing.fromUser = true
+                } else if (foldString(w).startsWith(typedFold)) {
+                    for (dict in dictionaries) {
+                        val node = dict.find(w)
+                        if (node >= 0) {
+                            val extra = w.length - typedFold.length
+                            cands[w] = Cand(w, dict.freqAt(node) / 32f - config.completionPenalty * extra + bonus, 0f, extra, dict, node, null, true)
+                            break
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun bigramBonus(p: Float): Float = maxOf(0f, config.bigramBonus + 0.3f * log2(p))
+
+    /** Returns the winning candidate and, for case-only fixes, the exact text to use. */
+    private fun decideAutoCorrect(
+        typed: String, typedKey: String, style: CaseStyle, typedValid: Boolean, typedZipf: Float,
+        ranked: List<Cand>, atSentenceStart: Boolean,
+    ): Pair<Cand, String?>? {
+        val n = typedKey.length
+
+        // 1. contractions that are also words ("cant", "wont") and capitalisation of known spellings
+        val en = englishDictionary
+        if (en != null && style != CaseStyle.UPPER) {
+            val target = FORCED_CONTRACTIONS[typedKey]
+            // an English rule: only when English is the primary language, or no other active dictionary has the word
+            // ("cant" or "wont" may be ordinary words of another language the user writes in)
+            val englishRules = en === dictionaries.first() || dictionaries.none { it !== en && it.contains(typedKey.lowercase(it.locale)) }
+            if (target != null && englishRules) {
+                val node = en.find(target)
+                if (node >= 0 && user?.isLearnedWord(typedKey) != true) {
+                    return Cand(target, 100f, 0f, 0, en, node, null, false).also { it.forced = true } to null
+                }
+            }
+        }
+        if (config.fixKnownCapitalisation && style == CaseStyle.LOWER && typedValid) {
+            for (dict in dictionaries) {
+                val lower = typed.lowercase(dict.locale)
+                val node = dict.find(lower)
+                if (node < 0) continue
+                val shown = dict.displayFormAt(node, lower)
+                if (shown != typed && dict.flagsAt(node) and WordFlags.OFFENSIVE == 0) {
+                    return Cand(lower, 100f, 0f, 0, dict, node, shown, false).also { it.forced = true } to shown
+                }
+                break
+            }
+        }
+
+        // 2. real corrections
+        if (typedKey.endsWith('\'') || typedKey.endsWith('\u2019')) return null // "parents'": possessive plural, not a typo
+        if (n < 3 && typedValid) return null
+        if (style == CaseStyle.UPPER || style == CaseStyle.MIXED) return null
+        if (style == CaseStyle.CAPITALISED && !atSentenceStart) return null
+        if (typedValid && typedZipf >= config.validWordProtectZipf) return null
+        val budget = config.autoCorrectBudget(n)
+
+        var best: Cand? = null
+        var second = -Float.MAX_VALUE
+        for (c in ranked) {
+            val isCorrection = c.extra == 0 && c.cost > 0f
+            if (best == null) {
+                if (isCorrection && c.apostropheOnly && !typedValid) {
+                    best = c // "im" -> "I'm": adding the apostrophe is the whole difference (never for a real word: "brides" stays)
+                } else if (isCorrection) {
+                    if (budget <= 0f || c.cost > budget || c.zipf() < config.autoCorrectMinZipf) return null
+                    if (typedValid && c.zipf() - typedZipf < config.rareValidMargin) return null
+                    if (c.cost > 0.75f && typedValid) return null
+                    best = c
+                } else {
+                    // the best-scoring candidate is not a correction: do not auto-correct
+                    return null
+                }
+            } else {
+                second = c.score
+                break
+            }
+        }
+        val b = best ?: return null
+        if (b.score - second < config.autoCorrectMargin) return null
+        if (b.eszettVariant) return null
+        // dropping a typed apostrophe is never the fix ("ma'am" -> "mama", "kids'" -> "kids")
+        if (b.word.count { it == '\'' } < typedKey.count { it == '\'' || it == '\u2019' }) return null
+        return b to null
+    }
+
+    private fun isWordLike(s: String): Boolean {
+        var letters = 0
+        for (c in s) {
+            if (Character.isLetter(c)) letters++
+            else if (c == '\'' || c == '’') continue
+            else {
+                val t = Character.getType(c)
+                if (t != Character.NON_SPACING_MARK.toInt() && t != Character.COMBINING_SPACING_MARK.toInt()) return false
+            }
+        }
+        return letters > 0
+    }
+
+    private fun nfc(s: String): String = if (Normalizer.isNormalized(s, Normalizer.Form.NFC)) s else Normalizer.normalize(s, Normalizer.Form.NFC)
+
+    private fun normalisePrevious(w: String): String = w.trim().replace('’', '\'').trimEnd('.', ',', '!', '?', ';', ':')
+
+    private fun foldString(s: String): String {
+        val sb = StringBuilder(s.length)
+        for (c in s) sb.append(Folding.fold(c))
+        return sb.toString()
+    }
+
+    private fun log2(x: Float): Float = (Math.log(x.toDouble()) / LN2).toFloat()
+
+    // ---------------------------------------------------------------------------------------------------------------
+
+    private class Cand(
+        val word: String,
+        var score: Float,
+        val cost: Float,
+        val extra: Int,
+        val dict: KdicDictionary?,
+        val node: Int,
+        val userForm: String?,
+        var fromUser: Boolean,
+    ) {
+        var bigramApplied = false
+        var apostropheOnly = false
+
+        /** Differs from the typed word only by "ss" for "\u00df". */
+        var eszettVariant = false
+
+        /** Set for replacements that are corrections even though they cost nothing (contractions, capital letters). */
+        var forced = false
+
+        fun zipf(): Float = if (dict != null && node >= 0) dict.freqAt(node) / 32f else 4f
+
+        fun display(style: CaseStyle): String {
+            val shown = when {
+                dict != null && node >= 0 -> dict.displayFormAt(node, word)
+                userForm != null -> userForm
+                else -> word
+            }
+            return style.apply(shown, word, dict?.locale ?: Locale.ROOT)
+        }
+
+        fun toSuggestion(style: CaseStyle, exact: String?): Suggestion {
+            val text = exact ?: display(style)
+            val kind = if (extra == 0 && (cost > 0f || forced)) SuggestionKind.CORRECTION else SuggestionKind.COMPLETION
+            return Suggestion(text, score, kind, fromUser)
+        }
+    }
+
+    private class TopK(
+        val k: Int, val dict: KdicDictionary, val config: PredictionConfig, val penalty: Float,
+    ) : CandidateSink {
+        val scores = FloatArray(maxOf(k, 0))
+        val nodes = IntArray(maxOf(k, 0))
+        val costs = FloatArray(maxOf(k, 0))
+        val extras = IntArray(maxOf(k, 0))
+        val words = arrayOfNulls<String>(maxOf(k, 0))
+        var size = 0
+
+        override fun accept(node: Int, buf: CharArray, len: Int, freq: Int, flags: Int, cost: Float, extra: Int) {
+            if (k <= 0 || config.suppressOffensive && flags and WordFlags.OFFENSIVE != 0) return
+            val score = freq / 32f - config.costWeight * cost - config.completionPenalty * extra - penalty
+            if (size == k && score <= scores[size - 1]) return
+            for (i in 0 until size) {
+                if (nodes[i] == node) {
+                    if (score <= scores[i]) return
+                    remove(i)
+                    break
+                }
+            }
+            var pos = size
+            while (pos > 0 && scores[pos - 1] < score) pos--
+            if (size == k) {
+                if (pos >= k) return
+                size--
+            }
+            for (i in size downTo pos + 1) {
+                scores[i] = scores[i - 1]; nodes[i] = nodes[i - 1]; costs[i] = costs[i - 1]
+                extras[i] = extras[i - 1]; words[i] = words[i - 1]
+            }
+            scores[pos] = score; nodes[pos] = node; costs[pos] = cost; extras[pos] = extra
+            words[pos] = String(buf, 0, len)
+            size++
+        }
+
+        private fun remove(i: Int) {
+            for (j in i until size - 1) {
+                scores[j] = scores[j + 1]; nodes[j] = nodes[j + 1]; costs[j] = costs[j + 1]
+                extras[j] = extras[j + 1]; words[j] = words[j + 1]
+            }
+            size--
+        }
+    }
+
+    companion object {
+        private val LN2 = Math.log(2.0)
+
+        /** Edit cost of writing "ss" for the German eszett. */
+        private const val ESZETT_COST = 0.3f
+
+        /**
+         * English words that are also valid words but are far more often a missing-apostrophe contraction.
+         * (Other apostrophe-less forms such as "dont" or "im" are not in the dictionary and are corrected by the
+         * normal rule at a tiny cost.)
+         */
+        private val FORCED_CONTRACTIONS = mapOf("cant" to "can't", "wont" to "won't", "whats" to "what's")
+    }
+}
+
+/** The capitalisation pattern of a typed word, re-applied to suggestions. */
+internal enum class CaseStyle {
+    LOWER, CAPITALISED, UPPER, MIXED;
+
+    /** [shown] is the dictionary spelling of [word] ("Paris", "iPhone", "the"). */
+    fun apply(shown: String, word: String, locale: Locale): String = when (this) {
+        LOWER, MIXED -> shown
+        CAPITALISED -> if (shown == word) KdicDictionary.capitalise(shown, locale) else shown
+        UPPER -> shown.uppercase(locale)
+    }
+
+    companion object {
+        fun of(typed: String): CaseStyle {
+            var upper = 0
+            var lower = 0
+            var firstUpper = false
+            var seen = 0
+            for (c in typed) {
+                if (!Character.isLetter(c)) continue
+                if (Character.isUpperCase(c)) {
+                    upper++
+                    if (seen == 0) firstUpper = true
+                } else if (Character.isLowerCase(c)) lower++
+                seen++
+            }
+            return when {
+                upper == 0 -> LOWER
+                lower == 0 -> if (upper == 1) CAPITALISED else UPPER
+                firstUpper && upper == 1 -> CAPITALISED
+                else -> MIXED
+            }
+        }
+    }
+}
