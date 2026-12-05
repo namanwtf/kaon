@@ -1,0 +1,207 @@
+package io.github.namanwtf.kaon.keyboard
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.os.Bundle
+import android.text.TextUtils
+import android.view.MotionEvent
+import android.view.View
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.customview.widget.ExploreByTouchHelper
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.ime.Candidate
+import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
+import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
+
+/**
+ * The three-slot suggestion strip above the keys. Tapping a slot reports its index to [onCandidateClick]. When there is
+ * nothing to suggest and the field is incognito it shows a small incognito marker instead.
+ */
+@SuppressLint("ViewConstructor")
+class SuggestionStripView(context: Context) : View(context) {
+
+    var onCandidateClick: ((Int) -> Unit)? = null
+
+    var incognito = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
+    private val density = resources.displayMetrics.density
+    private var theme: KeyboardTheme = KeyboardThemes.kaonDark()
+    private var candidates: List<Candidate> = emptyList()
+    private val shown = arrayOfNulls<String>(SLOTS)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val boldFace: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    private val fm = Paint.FontMetrics()
+    private val incognitoIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_incognito)!!.mutate()
+    private val incognitoLabel = context.getString(R.string.incognito_hint)
+    private var pressedSlot = -1
+    private val textPx = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, TEXT_SP, resources.displayMetrics)
+    private val smallPx = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
+
+    private val a11y = SlotAccessibility()
+
+    init {
+        isClickable = true
+        contentDescription = context.getString(R.string.suggestions_description)
+        ViewCompat.setAccessibilityDelegate(this, a11y)
+    }
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        a11y.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+
+    /** Each suggestion is a virtual view, so TalkBack can read and activate it. */
+    private inner class SlotAccessibility : ExploreByTouchHelper(this@SuggestionStripView) {
+        override fun getVirtualViewAt(x: Float, y: Float): Int {
+            val slot = (x / (width / SLOTS.toFloat())).toInt().coerceIn(0, SLOTS - 1)
+            return if (candidates.getOrNull(slot) != null) slot else INVALID_ID
+        }
+
+        override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
+            for (i in 0 until minOf(SLOTS, candidates.size)) virtualViewIds.add(i)
+        }
+
+        override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
+            val c = candidates.getOrNull(id)
+            val slotW = width / SLOTS
+            node.contentDescription = if (c == null) "" else context.getString(R.string.suggestion_slot, c.text)
+            node.className = "android.widget.Button"
+            node.setBoundsInParent(Rect(id * slotW, 0, (id + 1) * slotW, height))
+            node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+            node.isClickable = true
+        }
+
+        override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK || candidates.getOrNull(id) == null) return false
+            onCandidateClick?.invoke(id)
+            return true
+        }
+    }
+
+    fun setTheme(t: KeyboardTheme) {
+        theme = t
+        incognitoIcon.setTint(t.hintText)
+        invalidate()
+    }
+
+    fun setCandidates(list: List<Candidate>) {
+        candidates = list
+        a11y.invalidateRoot()
+        relayoutText()
+        invalidate()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), (HEIGHT_DP * density).toInt())
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        relayoutText()
+    }
+
+    /** Ellipsizes each candidate to its slot once, so drawing allocates nothing. */
+    private fun relayoutText() {
+        val slotW = width / SLOTS.toFloat() - 16f * density
+        paint.textSize = textPx
+        for (i in 0 until SLOTS) {
+            val c = candidates.getOrNull(i)
+            shown[i] = if (c == null || slotW <= 0f) null else {
+                paint.typeface = if (c.autoCorrect) boldFace else Typeface.DEFAULT
+                TextUtils.ellipsize(c.text, android.text.TextPaint(paint), slotW, TextUtils.TruncateAt.END).toString()
+            }
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawColor(theme.stripBackground)
+        val slotW = width / SLOTS.toFloat()
+        paint.textSize = textPx
+        val any = candidates.isNotEmpty()
+        if (!any) {
+            if (incognito) drawIncognito(canvas)
+            return
+        }
+        for (i in 0 until SLOTS) {
+            val text = shown[i] ?: continue
+            val c = candidates[i]
+            if (i == pressedSlot) {
+                paint.color = theme.specialKeyFill
+                canvas.drawRoundRect(i * slotW + 4f * density, 4f * density, (i + 1) * slotW - 4f * density, height - 4f * density, 12f * density, 12f * density, paint)
+            }
+            paint.typeface = if (c.autoCorrect) boldFace else Typeface.DEFAULT
+            paint.color = if (c.autoCorrect) theme.stripAccentText else theme.stripText
+            paint.getFontMetrics(fm)
+            canvas.drawText(text, i * slotW + slotW * 0.5f, height * 0.5f - (fm.ascent + fm.descent) * 0.5f, paint)
+            if (i > 0) {
+                paint.color = theme.stripDivider
+                canvas.drawRect(i * slotW - 0.5f * density, height * 0.28f, i * slotW + 0.5f * density, height * 0.72f, paint)
+            }
+        }
+    }
+
+    private fun drawIncognito(canvas: Canvas) {
+        val half = (9f * density).toInt()
+        val cx = width / 2
+        val cy = height / 2
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = smallPx
+        paint.color = theme.hintText
+        val textW = paint.measureText(incognitoLabel)
+        val total = half * 2 + 6f * density + textW
+        val left = cx - total / 2f
+        incognitoIcon.setBounds(left.toInt(), cy - half, left.toInt() + half * 2, cy + half)
+        incognitoIcon.draw(canvas)
+        paint.textAlign = Paint.Align.LEFT
+        paint.getFontMetrics(fm)
+        canvas.drawText(incognitoLabel, left + half * 2 + 6f * density, cy - (fm.ascent + fm.descent) * 0.5f, paint)
+        paint.textAlign = Paint.Align.CENTER
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        val slot = (e.x / (width / SLOTS.toFloat())).toInt().coerceIn(0, SLOTS - 1)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                val s = if (candidates.getOrNull(slot) != null) slot else -1
+                if (s != pressedSlot) {
+                    pressedSlot = s
+                    invalidate()
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                val hit = pressedSlot
+                pressedSlot = -1
+                invalidate()
+                if (hit >= 0 && hit == slot) {
+                    onCandidateClick?.invoke(hit)
+                    performClick()
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                pressedSlot = -1
+                invalidate()
+            }
+        }
+        return true
+    }
+
+    override fun performClick(): Boolean = super.performClick()
+
+    companion object {
+        const val SLOTS = 3
+        private const val HEIGHT_DP = 44f
+        private const val TEXT_SP = 17f
+    }
+}

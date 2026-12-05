@@ -1,0 +1,11 @@
+# Русский, ЙЦУКЕН.
+name: Русский (ЙЦУКЕН)
+locale: ru-RU
+script: cyrillic
+lettersLabel: АБВ
+letters: йцукенгшщзхфывапролджэячсмитьбю
+---
+й[1] ц[2] у[3] к[4] е[5ё] н[6] г[7] ш[8] щ[9] з[0] х[ъ]
+ф ы в а п р о л д ж э
+{shift}*1 я ч с м и т ь б ю {delete}*1
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

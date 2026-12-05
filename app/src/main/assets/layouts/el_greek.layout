@@ -1,0 +1,11 @@
+# Ελληνικά (standard Greek). Long-press a vowel for its accented forms.
+name: Ελληνικά
+locale: el-GR
+script: greek
+lettersLabel: ΑΒΓ
+letters: ςερτυθιοπασδφγηξκλζχψωβνμ
+---
+ς[1] ε[2έ] ρ[3] τ[4] υ[5ύϋΰ] θ[6] ι[7ίϊΐ] ο[8ό] π[9]
+α[ά] σ δ φ γ η[ή] ξ κ λ
+{shift}*1 ζ χ ψ ω[ώ] β ν μ {delete}*1
+{layer:symbols}*1.5 {lang} {comma} {space}*3 {period}[,?!:;'"-…] {enter}*1.5

@@ -1,0 +1,10 @@
+# English (US), QWERTY. Long-press a key for accents; the top row's first popup is its digit.
+name: English (QWERTY)
+locale: en-US
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3éèêëē] r[4] t[5] y[6ýÿ] u[7ùúûüū] i[8ìíîïī] o[9óòôöõœø] p[0]
+{gap:0.5} a[àáâäæãåā] s[ßśš] d f g h j k l[ł] {gap:0.5}
+{shift}*1.5 z[žźż] x c[çćč] v b n[ñń] m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

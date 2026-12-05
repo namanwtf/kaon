@@ -1,0 +1,8 @@
+# Symbols, page 1. Shared by every language.
+name: Symbols 1
+kind: symbols1
+---
+1[¹½⅓¼⅛] 2[²⅔] 3[³¾⅜] 4[⁴] 5[⁵⅝] 6[⁶] 7[⁷⅞] 8[⁸] 9[⁹] 0[⁰°∅]
+@ # $[€£¥¢₹₽] _ & -[–—•] +[±] ( ) /
+{layer:symbols2} \* "[“”„«»] '[‘’‚‹›] : ; ! ?[¿] {delete}
+{layer:letters} {lang} {comma} {space} {period}[…] {enter}

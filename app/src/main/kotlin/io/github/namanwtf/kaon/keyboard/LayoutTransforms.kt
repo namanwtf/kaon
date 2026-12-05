@@ -1,0 +1,71 @@
+package io.github.namanwtf.kaon.keyboard
+
+/** What kind of text field the keyboard is typing into; changes the bottom row and the number row. */
+enum class FieldVariant { TEXT, EMAIL, URL, PASSWORD }
+
+/** Pure functions that derive a layout from another one. */
+object LayoutTransforms {
+    private val URL_SUFFIXES = listOf(".net", ".org", ".edu", ".gov", ".io", ".co")
+
+    /** Prepends a row with the layout's digits and drops digit popups from the keys below (they are redundant now). */
+    fun withNumberRow(layout: KeyboardLayout): KeyboardLayout {
+        if (!layout.isLetterPage) return layout
+        if (layout.rows.firstOrNull()?.let { row -> row.keys.all { it.type == KeyType.TEXT && it.text in digitSet(layout) } } == true) return layout
+        val digits = layout.digits.codePoints().toArray().map { String(Character.toChars(it)) }
+        val numberRow = RowDef(digits.map { KeyDef.text(KeyType.TEXT, it) })
+        val stripped = layout.rows.map { row ->
+            RowDef(row.keys.map { k ->
+                if (k.hint == null && k.popups.none { it in digits }) k
+                else k.copy(
+                    popups = k.popups.filter { it !in digits },
+                    shiftedPopups = k.shiftedPopups.filter { it !in digits },
+                    hint = null,
+                )
+            })
+        }
+        return layout.withRows(listOf(numberRow) + stripped)
+    }
+
+    private fun digitSet(layout: KeyboardLayout): Set<String> =
+        layout.digits.codePoints().toArray().map { String(Character.toChars(it)) }.toSet()
+
+    /** Adds the extra keys an email or URL field wants around the space bar. */
+    fun forVariant(layout: KeyboardLayout, variant: FieldVariant): KeyboardLayout {
+        if (!layout.isLetterPage) return layout
+        return when (variant) {
+            FieldVariant.TEXT -> layout
+            FieldVariant.PASSWORD -> withNumberRow(layout)
+            FieldVariant.EMAIL -> editBottomRow(layout) { keys, spaceAt ->
+                val at = KeyDef.text(KeyType.TEXT, "@", 1f, listOf("_", "-", "+"))
+                keys.also { it.add(spaceAt, at) }.shrinkSpace(1f)
+            }
+            FieldVariant.URL -> editBottomRow(layout) { keys, spaceAt ->
+                val slash = KeyDef.text(KeyType.TEXT, "/", 1f, listOf("\\", "|", "?", "#"))
+                keys.add(spaceAt, slash)
+                val dotCom = KeyDef.text(KeyType.TEXT, ".com", 1.5f, URL_SUFFIXES)
+                // after the space bar (which moved one to the right)
+                keys.add(spaceAt + 2, dotCom)
+                keys.shrinkSpace(2.5f)
+            }
+        }
+    }
+
+    private fun MutableList<KeyDef>.shrinkSpace(by: Float): MutableList<KeyDef> {
+        val i = indexOfFirst { it.type == KeyType.SPACE }
+        if (i >= 0) this[i] = this[i].copy(weight = (this[i].weight - by).coerceAtLeast(1.5f))
+        return this
+    }
+
+    private inline fun editBottomRow(
+        layout: KeyboardLayout,
+        edit: (MutableList<KeyDef>, Int) -> MutableList<KeyDef>,
+    ): KeyboardLayout {
+        val b = layout.bottomRowIndex()
+        if (b < 0) return layout
+        val keys = layout.rows[b].keys.toMutableList()
+        val spaceAt = keys.indexOfFirst { it.type == KeyType.SPACE }
+        val newRows = layout.rows.toMutableList()
+        newRows[b] = RowDef(edit(keys, spaceAt))
+        return layout.withRows(newRows)
+    }
+}

@@ -1,0 +1,10 @@
+# Français, AZERTY.
+name: Français (AZERTY)
+locale: fr-FR
+script: latin
+letters: azertyuiopqsdfghjklmwxcvbn
+---
+a[1àâæáä] z[2] e[3éèêë€] r[4] t[5] y[6ÿ] u[7ùûüú] i[8îïìí] o[9ôœöòó] p[0]
+q s[ß] d f g h j k l m
+{shift}*1.5 w x c[çćč] v b n[ñ] ' {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

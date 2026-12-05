@@ -1,0 +1,168 @@
+package io.github.namanwtf.kaon.ime
+
+import android.text.TextUtils
+
+/** A small in-memory text field with a cursor, a selection and a composing region, for testing [InputLogic] on the JVM. */
+class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextEditor {
+    val text = StringBuilder(initial)
+    var selStart = cursor
+    var selEnd = cursor
+    private var compStart = -1
+    private var compEnd = -1
+
+    var capsEnabled = true
+    var allCaps = false
+    var actionResult = true
+    val actions = ArrayList<Int>()
+    var enters = 0
+    var batchDepth = 0
+    var maxBatchDepth = 0
+    var unbalanced = false
+
+    val composing: String get() = if (compStart < 0) "" else text.substring(compStart, compEnd)
+    val cursor: Int get() = selStart
+
+    /** Text with the cursor shown as "|" and the composing region in square brackets, for readable assertions. */
+    fun dump(): String {
+        val sb = StringBuilder()
+        for (i in 0..text.length) {
+            if (i == compStart) sb.append('[')
+            if (i == selStart) sb.append('|')
+            if (i == compEnd && compStart >= 0) sb.append(']')
+            if (i < text.length) sb.append(text[i])
+        }
+        return sb.toString()
+    }
+
+    override fun beginBatchEdit() {
+        batchDepth++
+        maxBatchDepth = maxOf(maxBatchDepth, batchDepth)
+    }
+
+    override fun endBatchEdit() {
+        if (batchDepth == 0) unbalanced = true else batchDepth--
+    }
+
+    /** How often the logic asked for the text before the cursor (each is a binder call on a real field). */
+    var textBeforeCalls = 0
+
+    override fun textBefore(n: Int): CharSequence {
+        textBeforeCalls++
+        return text.substring(maxOf(0, selStart - n), selStart)
+    }
+    override fun textAfter(n: Int): CharSequence = text.substring(selEnd, minOf(text.length, selEnd + n))
+    override fun hasSelection(): Boolean = selStart != selEnd
+
+    private fun replaceRegion(start: Int, end: Int, with: CharSequence) {
+        text.replace(start, end, with.toString())
+    }
+
+    override fun commitText(text: CharSequence) {
+        val (s, e) = if (compStart >= 0) compStart to compEnd else selStart to selEnd
+        replaceRegion(s, e, text)
+        selStart = s + text.length
+        selEnd = selStart
+        compStart = -1
+        compEnd = -1
+    }
+
+    override fun setComposingText(text: CharSequence) {
+        val (s, e) = if (compStart >= 0) compStart to compEnd else selStart to selEnd
+        replaceRegion(s, e, text)
+        selStart = s + text.length
+        selEnd = selStart
+        if (text.isEmpty()) {
+            compStart = -1
+            compEnd = -1
+        } else {
+            compStart = s
+            compEnd = selStart
+        }
+    }
+
+    override fun finishComposingText() {
+        compStart = -1
+        compEnd = -1
+    }
+
+    override fun deleteSurroundingText(before: Int, after: Int) {
+        check(compStart < 0) { "deleteSurroundingText with a composing region is not modelled" }
+        val s = maxOf(0, selStart - before)
+        val e = minOf(text.length, selEnd + after)
+        text.delete(selEnd, e)
+        text.delete(s, selStart)
+        selStart = s
+        selEnd = s
+    }
+
+    override fun sendBackspace() {
+        if (selStart != selEnd) {
+            text.delete(selStart, selEnd)
+            selEnd = selStart
+        } else if (selStart > 0) {
+            val n = Character.charCount(Character.codePointBefore(text, selStart))
+            text.delete(selStart - n, selStart)
+            selStart -= n
+            selEnd = selStart
+            if (compStart >= 0) finishComposingText()
+        }
+    }
+
+    override fun sendForwardDelete() {
+        if (selStart < text.length) text.deleteCharAt(selStart)
+    }
+
+    override fun sendEnter() {
+        enters++
+        text.replace(selStart, selEnd, "\n")
+        selStart += 1
+        selEnd = selStart
+        finishComposingText()
+    }
+
+    override fun performEditorAction(actionId: Int): Boolean {
+        actions += actionId
+        return actionResult
+    }
+
+    override fun capsMode(): Int {
+        if (allCaps) return TextUtils.CAP_MODE_CHARACTERS
+        if (!capsEnabled) return 0
+        val before = text.substring(0, selStart)
+        if (before.isEmpty()) return TextUtils.CAP_MODE_SENTENCES
+        if (before.endsWith("\n")) return TextUtils.CAP_MODE_SENTENCES
+        val trimmed = before.trimEnd(' ')
+        if (trimmed.length < before.length && trimmed.isNotEmpty() && trimmed.last() in ".?!") return TextUtils.CAP_MODE_SENTENCES
+        return 0
+    }
+
+    override fun expectedSelection(out: IntArray): Boolean {
+        out[0] = selStart
+        out[1] = selEnd
+        out[2] = compStart
+        out[3] = compEnd
+        return true
+    }
+
+    override fun moveCursor(delta: Int, extend: Boolean) {
+        val to = (selStart + delta).coerceIn(0, text.length)
+        if (extend) selEnd = maxOf(selEnd, to) else {
+            selStart = to
+            selEnd = to
+        }
+    }
+
+    /** The user moved the cursor (as an app would), ending any composing region. */
+    fun userMovesCursor(to: Int) {
+        selStart = to
+        selEnd = to
+        finishComposingText()
+    }
+
+    fun select(start: Int, end: Int) {
+        selStart = start
+        selEnd = end
+    }
+
+    fun compositionRange(): Pair<Int, Int> = compStart to compEnd
+}

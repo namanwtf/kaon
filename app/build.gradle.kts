@@ -60,9 +60,23 @@ android {
         }
     }
 
+    packaging {
+        // The universal APK of a split build would otherwise carry every ABI any dependency ships, including 32-bit x86
+        // (ONNX Runtime does). Kaon supports exactly kaonAbis.
+        jniLibs {
+            excludes += setOf("lib/x86/**", "lib/mips/**", "lib/mips64/**", "lib/riscv64/**")
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
     }
 
     compileOptions {
@@ -79,10 +93,12 @@ android {
 
 dependencies {
     implementation(project(":prediction"))
+    implementation(project(":swipe"))
     implementation(project(":gestures"))
     implementation(project(":voicecleanup"))
 
     implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.customview:customview:1.1.0") // ExploreByTouchHelper: TalkBack access to the canvas-drawn keys
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
@@ -91,9 +107,15 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.datastore:datastore-preferences:1.3.0")
+    // Runtime for the swipe engine's neural encoder (the :swipe module compiles against the desktop artifact of the same
+    // ai.onnxruntime API and version). 1.23.0 has minSdk 24 (below ours) and ships 16 KB page aligned native libraries;
+    // 1.20.0 did not, and on 16 KB devices its JNI shim failed to load. Keep both versions in step.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
-    testImplementation(kotlin("test"))
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.4.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16.1") // view tests: the keyboard view is drawn and touched on a canvas
+    testImplementation("androidx.test:core:1.7.0")
 }

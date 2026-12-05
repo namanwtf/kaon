@@ -1,0 +1,97 @@
+package io.github.namanwtf.kaon.keyboard
+
+import android.content.Context
+import android.media.AudioManager
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.provider.Settings
+import android.view.HapticFeedbackConstants
+import android.view.View
+
+/**
+ * Key press haptics and click sounds. Haptics use the vibrator with the user's strength (0 = the system's own
+ * keyboard-tap feedback); sounds are off unless switched on. Haptics also follow the system's "touch feedback" switch:
+ * with it off nothing vibrates, whatever the strength setting says. Nothing here allocates per key press except what the
+ * platform does inside `vibrate`.
+ */
+class KeyFeedback(context: Context) {
+    private val resolver = context.contentResolver
+
+    /** The system touch feedback setting; re-read by [refreshSystemSettings], not on every key press. */
+    private var systemHaptics = true
+
+    var haptics = true
+    var strength = 50
+    var sound = false
+
+    /** 0..100 */
+    var volume = 50
+
+    private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    }
+    private val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+
+    // One effect per strength, rebuilt only when the strength changes.
+    private var effect: VibrationEffect? = null
+    private var effectStrength = -1
+
+    /** Re-reads the system's touch feedback switch. Call when settings change or the keyboard is shown. */
+    fun refreshSystemSettings() {
+        systemHaptics = try {
+            Settings.System.getInt(resolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0
+        } catch (_: RuntimeException) {
+            true
+        }
+    }
+
+    /** A key went down. */
+    fun keyDown(view: View, type: KeyType) {
+        if (haptics && systemHaptics) vibrate(view)
+        if (sound) playClick(type)
+    }
+
+    /** A long press opened a popup (or the language picker). */
+    fun longPress(view: View) {
+        if (haptics && systemHaptics) {
+            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        }
+    }
+
+    private fun vibrate(view: View) {
+        val v = vibrator
+        if (strength <= 0 || v == null || !v.hasVibrator()) {
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            return
+        }
+        if (effectStrength != strength) {
+            effect = VibrationEffect.createOneShot(durationMs(strength).toLong(), amplitude(strength, v.hasAmplitudeControl()))
+            effectStrength = strength
+        }
+        v.vibrate(effect!!)
+    }
+
+    private fun playClick(type: KeyType) {
+        val fx = when (type) {
+            KeyType.SPACE -> AudioManager.FX_KEYPRESS_SPACEBAR
+            KeyType.DELETE -> AudioManager.FX_KEYPRESS_DELETE
+            KeyType.ENTER -> AudioManager.FX_KEYPRESS_RETURN
+            else -> AudioManager.FX_KEYPRESS_STANDARD
+        }
+        audio?.playSoundEffect(fx, volume / 100f)
+    }
+
+    companion object {
+        /** Vibration length in ms for a strength of 1..100: 8 ms (light) to 22 ms (firm). */
+        fun durationMs(strength: Int): Int = 8 + (strength.coerceIn(1, 100) * 14 / 100)
+
+        /** Vibration amplitude 1..255, or the device default when it cannot vary amplitude. */
+        fun amplitude(strength: Int, hasAmplitudeControl: Boolean): Int =
+            if (hasAmplitudeControl) (strength.coerceIn(1, 100) * 255 / 100).coerceAtLeast(1) else VibrationEffect.DEFAULT_AMPLITUDE
+    }
+}

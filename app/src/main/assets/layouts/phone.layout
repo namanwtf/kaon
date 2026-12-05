@@ -1,0 +1,8 @@
+# Dial pad for phone fields. Long-press 0 for +.
+name: Phone
+kind: phone
+---
+1 2 3 -[().]
+4 5 6 {comma}[;]
+7 8 9 {delete}*1
+\* 0[+] # {enter}*1

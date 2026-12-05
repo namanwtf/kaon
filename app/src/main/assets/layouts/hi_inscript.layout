@@ -1,0 +1,12 @@
+# हिन्दी (Devanagari InScript). Shift gives the second form of each key (written key^shifted).
+# Long-press the top row for Devanagari digits. EXPERIMENTAL: a partial InScript (no ृ ॅ ॉ ऑ ऋ or nukta yet), not reviewed by a native speaker.
+name: हिन्दी (InScript, experimental)
+locale: hi-IN
+script: devanagari
+lettersLabel: कखग
+letters: ौैाीूबहगदजडोे्िुपरकतचटॆंमनवलसय
+---
+ौ^औ[१] ै^ऐ[२] ा^आ[३] ी^ई[४] ू^ऊ[५] ब^भ[६] ह^ङ[७] ग^घ[८] द^ध[९] ज^झ[०] ड^ढ[ञ]
+ो^ओ े^ए ्^अ ि^इ ु^उ प^फ र^ऱ क^ख त^थ च^छ ट^ठ
+{shift}*1.5 ॆ^ऎ ं^ँ म^ण न^ऩ व^ऴ ल^ळ स^श[ष] य^य़ {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

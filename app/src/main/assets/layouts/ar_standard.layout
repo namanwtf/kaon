@@ -1,0 +1,12 @@
+# العربية (Arabic). Right-to-left script: no shift key. Long-press for Arabic-Indic digits and hamza forms.
+name: العربية
+locale: ar
+script: arabic
+dir: rtl
+lettersLabel: أبج
+letters: ضصثقفغعهخحجشسيبلاتنمكطظزرذدءةوى
+---
+ض[١] ص[٢] ث[٣] ق[٤] ف[٥] غ[٦] ع[٧] ه[٨] خ[٩] ح[٠] ج
+ش س ي[ئ] ب ل ا[أإآ] ت ن م ك ط
+ظ ز ر ذ د ء ة و[ؤ] ى {delete}*2
+{layer:symbols}*1.5 {lang} {comma:،} {space}*5 {period}[؟,!:;'"-…] {enter}*1.5

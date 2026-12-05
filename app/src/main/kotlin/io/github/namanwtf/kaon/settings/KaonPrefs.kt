@@ -1,0 +1,263 @@
+package io.github.namanwtf.kaon.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
+
+/**
+ * Thin typed wrapper over [SharedPreferences] holding every Kaon setting. Plain app storage (the keyboard is only used
+ * after the first unlock). The settings screen and the keyboard both use this class; the keyboard listens with
+ * [addListener] so changes made in settings apply immediately.
+ *
+ * Every key is a constant in [Keys] with its default in [Defaults]; each property below documents what it does.
+ */
+class KaonPrefs(private val prefs: SharedPreferences) {
+
+    object Keys {
+        /** Boolean. Vibrate on key press. */
+        const val HAPTICS = "haptics_enabled"
+
+        /** Int 0..100. How strong the vibration is; 0 = the system's own keyboard-tap feedback. */
+        const val VIBRATION_STRENGTH = "vibration_strength"
+
+        /** Boolean. Play a click sound on key press. Off by default. */
+        const val SOUND = "key_sound"
+
+        /** Int 0..100. Click volume. */
+        const val SOUND_VOLUME = "sound_volume"
+
+        /** Boolean. Show the magnified key bubble above a pressed key. */
+        const val KEY_PREVIEW = "key_preview"
+
+        /** Boolean. Show a row of digits above the letters. */
+        const val NUMBER_ROW = "number_row"
+
+        /** String: "system", "light" or "dark". */
+        const val THEME_MODE = "theme_mode"
+
+        /** Boolean. Use Material You colours (Android 12+); otherwise the Kaon palette. */
+        const val DYNAMIC_COLOR = "dynamic_color"
+
+        /** Boolean. Pure black background in dark mode. */
+        const val AMOLED_BLACK = "amoled_black"
+
+        /** Int 60..150. Key height in percent of the default. */
+        const val KEY_HEIGHT_PERCENT = "key_height_percent"
+
+        /** Boolean. Squeeze the keys to one side of the screen. */
+        const val ONE_HANDED = "one_handed"
+
+        /** String: "left" or "right". Which side one-handed mode hugs. */
+        const val ONE_HANDED_SIDE = "one_handed_side"
+
+        /** Boolean. Capitalise the first letter of sentences automatically. */
+        const val AUTO_CAPITALISE = "auto_capitalise"
+
+        /** Boolean. Replace misspelt words when space or punctuation is typed. */
+        const val AUTO_CORRECT = "auto_correct"
+
+        /** Boolean. Show the suggestion strip. */
+        const val SUGGESTIONS = "suggestions"
+
+        /** Boolean. Two spaces type ". ". */
+        const val DOUBLE_SPACE_PERIOD = "double_space_period"
+
+        /** Boolean. Tidy the spaces around punctuation after a suggestion was picked. */
+        const val SMART_PUNCTUATION = "smart_punctuation"
+
+        /** Boolean. Glide over the letters to type a word. */
+        const val SWIPE_TYPING = "swipe_typing"
+
+        /** Boolean. Gesture: flick up on a key. */
+        const val GESTURE_FLICK_UP = "gesture_flick_up"
+
+        /** Boolean. Gesture: swipe left on the delete key to delete words. */
+        const val GESTURE_SWIPE_LEFT_DELETE = "gesture_swipe_left_delete"
+
+        /** Boolean. Gesture: swipe down for the symbols page. */
+        const val GESTURE_SWIPE_DOWN_SYMBOLS = "gesture_swipe_down_symbols"
+
+        /** Boolean. Gesture: slide on the space bar to move the cursor. */
+        const val GESTURE_TRACKPAD = "gesture_trackpad"
+
+        /** Boolean. Never learn from what is typed, in any field. */
+        const val INCOGNITO_FORCE = "incognito_force"
+
+        /** Int ms. How long a key must be held to open its popup. */
+        const val LONG_PRESS_DELAY_MS = "long_press_delay_ms"
+
+        /** String, comma separated layout ids (see assets/layouts). The globe key cycles through these. */
+        const val ENABLED_LAYOUTS = "enabled_layouts"
+
+        /** String, a layout id. The language the keyboard was last using. */
+        const val CURRENT_LAYOUT = "current_layout"
+
+        val ALL = listOf(
+            HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
+            AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, AUTO_CAPITALISE, AUTO_CORRECT, SUGGESTIONS,
+            DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_SWIPE_LEFT_DELETE,
+            GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, INCOGNITO_FORCE, LONG_PRESS_DELAY_MS, ENABLED_LAYOUTS,
+            CURRENT_LAYOUT,
+        )
+    }
+
+    object Defaults {
+        const val HAPTICS = true
+        const val VIBRATION_STRENGTH = 50
+        const val SOUND = false
+        const val SOUND_VOLUME = 50
+        const val KEY_PREVIEW = true
+        const val NUMBER_ROW = false
+        const val THEME_MODE = "system"
+        const val DYNAMIC_COLOR = true
+        const val AMOLED_BLACK = false
+        const val KEY_HEIGHT_PERCENT = 100
+        const val ONE_HANDED = false
+        const val ONE_HANDED_SIDE = "right"
+        const val AUTO_CAPITALISE = true
+        const val AUTO_CORRECT = true
+        const val SUGGESTIONS = true
+        const val DOUBLE_SPACE_PERIOD = true
+        const val SMART_PUNCTUATION = true
+        const val SWIPE_TYPING = true
+        const val GESTURE_FLICK_UP = true
+        const val GESTURE_SWIPE_LEFT_DELETE = true
+        const val GESTURE_SWIPE_DOWN_SYMBOLS = true
+        const val GESTURE_TRACKPAD = true
+        const val INCOGNITO_FORCE = false
+        const val LONG_PRESS_DELAY_MS = 350
+        const val ENABLED_LAYOUTS = "en_qwerty"
+        const val CURRENT_LAYOUT = "en_qwerty"
+    }
+
+    /** Called with the key that changed (or null when everything was cleared). */
+    fun interface Listener {
+        fun onPrefChanged(key: String?)
+    }
+
+    private val listeners = LinkedHashSet<Listener>()
+
+    // SharedPreferences only keeps a weak reference to its listeners, so this one is a field.
+    private val platformListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        for (l in listeners.toList()) l.onPrefChanged(key)
+    }
+    private var registered = false
+
+    fun addListener(listener: Listener) {
+        listeners += listener
+        if (!registered) {
+            prefs.registerOnSharedPreferenceChangeListener(platformListener)
+            registered = true
+        }
+    }
+
+    fun removeListener(listener: Listener) {
+        listeners -= listener
+        if (listeners.isEmpty() && registered) {
+            prefs.unregisterOnSharedPreferenceChangeListener(platformListener)
+            registered = false
+        }
+    }
+
+    var haptics: Boolean
+        get() = prefs.getBoolean(Keys.HAPTICS, Defaults.HAPTICS)
+        set(v) = put(Keys.HAPTICS, v)
+    var vibrationStrength: Int
+        get() = prefs.getInt(Keys.VIBRATION_STRENGTH, Defaults.VIBRATION_STRENGTH).coerceIn(0, 100)
+        set(v) = put(Keys.VIBRATION_STRENGTH, v.coerceIn(0, 100))
+    var sound: Boolean
+        get() = prefs.getBoolean(Keys.SOUND, Defaults.SOUND)
+        set(v) = put(Keys.SOUND, v)
+    var soundVolume: Int
+        get() = prefs.getInt(Keys.SOUND_VOLUME, Defaults.SOUND_VOLUME).coerceIn(0, 100)
+        set(v) = put(Keys.SOUND_VOLUME, v.coerceIn(0, 100))
+    var keyPreview: Boolean
+        get() = prefs.getBoolean(Keys.KEY_PREVIEW, Defaults.KEY_PREVIEW)
+        set(v) = put(Keys.KEY_PREVIEW, v)
+    var numberRow: Boolean
+        get() = prefs.getBoolean(Keys.NUMBER_ROW, Defaults.NUMBER_ROW)
+        set(v) = put(Keys.NUMBER_ROW, v)
+    var themeMode: ThemeMode
+        get() = ThemeMode.fromId(prefs.getString(Keys.THEME_MODE, Defaults.THEME_MODE))
+        set(v) = put(Keys.THEME_MODE, v.id)
+    var dynamicColor: Boolean
+        get() = prefs.getBoolean(Keys.DYNAMIC_COLOR, Defaults.DYNAMIC_COLOR)
+        set(v) = put(Keys.DYNAMIC_COLOR, v)
+    var amoledBlack: Boolean
+        get() = prefs.getBoolean(Keys.AMOLED_BLACK, Defaults.AMOLED_BLACK)
+        set(v) = put(Keys.AMOLED_BLACK, v)
+    var keyHeightPercent: Int
+        get() = prefs.getInt(Keys.KEY_HEIGHT_PERCENT, Defaults.KEY_HEIGHT_PERCENT).coerceIn(MIN_KEY_HEIGHT, MAX_KEY_HEIGHT)
+        set(v) = put(Keys.KEY_HEIGHT_PERCENT, v.coerceIn(MIN_KEY_HEIGHT, MAX_KEY_HEIGHT))
+    var oneHanded: Boolean
+        get() = prefs.getBoolean(Keys.ONE_HANDED, Defaults.ONE_HANDED)
+        set(v) = put(Keys.ONE_HANDED, v)
+
+    /** True when one-handed mode hugs the right edge. */
+    var oneHandedRight: Boolean
+        get() = prefs.getString(Keys.ONE_HANDED_SIDE, Defaults.ONE_HANDED_SIDE) != "left"
+        set(v) = put(Keys.ONE_HANDED_SIDE, if (v) "right" else "left")
+    var autoCapitalise: Boolean
+        get() = prefs.getBoolean(Keys.AUTO_CAPITALISE, Defaults.AUTO_CAPITALISE)
+        set(v) = put(Keys.AUTO_CAPITALISE, v)
+    var autoCorrect: Boolean
+        get() = prefs.getBoolean(Keys.AUTO_CORRECT, Defaults.AUTO_CORRECT)
+        set(v) = put(Keys.AUTO_CORRECT, v)
+    var suggestions: Boolean
+        get() = prefs.getBoolean(Keys.SUGGESTIONS, Defaults.SUGGESTIONS)
+        set(v) = put(Keys.SUGGESTIONS, v)
+    var doubleSpacePeriod: Boolean
+        get() = prefs.getBoolean(Keys.DOUBLE_SPACE_PERIOD, Defaults.DOUBLE_SPACE_PERIOD)
+        set(v) = put(Keys.DOUBLE_SPACE_PERIOD, v)
+    var smartPunctuation: Boolean
+        get() = prefs.getBoolean(Keys.SMART_PUNCTUATION, Defaults.SMART_PUNCTUATION)
+        set(v) = put(Keys.SMART_PUNCTUATION, v)
+    var swipeTyping: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_TYPING, Defaults.SWIPE_TYPING)
+        set(v) = put(Keys.SWIPE_TYPING, v)
+    var gestureFlickUp: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP, Defaults.GESTURE_FLICK_UP)
+        set(v) = put(Keys.GESTURE_FLICK_UP, v)
+    var gestureSwipeLeftDelete: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_SWIPE_LEFT_DELETE, Defaults.GESTURE_SWIPE_LEFT_DELETE)
+        set(v) = put(Keys.GESTURE_SWIPE_LEFT_DELETE, v)
+    var gestureSwipeDownSymbols: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_SWIPE_DOWN_SYMBOLS, Defaults.GESTURE_SWIPE_DOWN_SYMBOLS)
+        set(v) = put(Keys.GESTURE_SWIPE_DOWN_SYMBOLS, v)
+    var gestureTrackpad: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_TRACKPAD, Defaults.GESTURE_TRACKPAD)
+        set(v) = put(Keys.GESTURE_TRACKPAD, v)
+    var incognitoForce: Boolean
+        get() = prefs.getBoolean(Keys.INCOGNITO_FORCE, Defaults.INCOGNITO_FORCE)
+        set(v) = put(Keys.INCOGNITO_FORCE, v)
+    var longPressDelayMs: Int
+        get() = prefs.getInt(Keys.LONG_PRESS_DELAY_MS, Defaults.LONG_PRESS_DELAY_MS).coerceIn(150, 1000)
+        set(v) = put(Keys.LONG_PRESS_DELAY_MS, v.coerceIn(150, 1000))
+
+    /** Layout ids the globe key cycles through, never empty. */
+    var enabledLayouts: List<String>
+        get() = (prefs.getString(Keys.ENABLED_LAYOUTS, Defaults.ENABLED_LAYOUTS) ?: Defaults.ENABLED_LAYOUTS)
+            .split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct().ifEmpty { listOf(Defaults.ENABLED_LAYOUTS) }
+        set(v) = put(Keys.ENABLED_LAYOUTS, v.joinToString(","))
+    var currentLayout: String
+        get() = prefs.getString(Keys.CURRENT_LAYOUT, Defaults.CURRENT_LAYOUT) ?: Defaults.CURRENT_LAYOUT
+        set(v) = put(Keys.CURRENT_LAYOUT, v)
+
+    /** Restores every setting to its default. */
+    fun resetAll() {
+        prefs.edit().clear().apply()
+    }
+
+    private fun put(key: String, v: Boolean) = prefs.edit().putBoolean(key, v).apply()
+    private fun put(key: String, v: Int) = prefs.edit().putInt(key, v).apply()
+    private fun put(key: String, v: String) = prefs.edit().putString(key, v).apply()
+
+    companion object {
+        const val FILE_NAME = "kaon_prefs"
+        const val MIN_KEY_HEIGHT = 60
+        const val MAX_KEY_HEIGHT = 150
+
+        fun from(context: Context): KaonPrefs =
+            KaonPrefs(context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE))
+    }
+}

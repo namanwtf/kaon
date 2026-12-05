@@ -1,0 +1,113 @@
+package io.github.namanwtf.kaon.ime
+
+enum class CandidateKind {
+    /** Exactly what the user typed. */
+    TYPED,
+
+    /** A longer word that starts with what was typed. */
+    COMPLETION,
+
+    /** A correction of what was typed. */
+    CORRECTION,
+
+    /** A prediction of the next word (nothing typed yet). */
+    NEXT_WORD,
+}
+
+/**
+ * One entry of the suggestion strip.
+ *
+ * @property autoCorrect true if this is the word that replaces the typed one when the user types a space or punctuation.
+ *   At most one candidate of a result should have it; it is drawn emphasised.
+ */
+data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.COMPLETION, val autoCorrect: Boolean = false)
+
+/**
+ * What the keyboard asks the prediction engine.
+ *
+ * @property composing the word being typed (empty between words: then next-word predictions are wanted)
+ * @property previousWords up to two words typed before, oldest first, lower or mixed case as typed
+ * @property languageId layout id such as "en_qwerty", so the provider can pick a dictionary
+ * @property locale BCP-47 tag such as "en-US"
+ * @property maxResults how many candidates fit in the strip (3)
+ * @property incognito the field must not be learned from; the provider must not store anything for it
+ * @property allowAutoCorrect false in fields (URL, email...) and for users who switched correction off
+ */
+data class SuggestionRequest(
+    val composing: String,
+    val previousWords: List<String>,
+    val languageId: String,
+    val locale: String,
+    val maxResults: Int = 3,
+    val incognito: Boolean = false,
+    val allowAutoCorrect: Boolean = true,
+)
+
+/**
+ * The prediction engine as the keyboard sees it. The prediction module implements this later; [StubSuggestionProvider]
+ * stands in until then.
+ *
+ * All calls come on the main thread while the user types, so implementations must answer within a few milliseconds.
+ */
+interface SuggestionProvider {
+    /** Candidates for the strip, best first, at most [SuggestionRequest.maxResults]. */
+    fun suggest(request: SuggestionRequest): List<Candidate>
+
+    /**
+     * The user finished [word] (typed it, or picked it from the strip). Only called outside incognito fields.
+     * [previousWord] is the word before it, if any. Providers learn here.
+     */
+    fun onWordCommitted(word: String, previousWord: String?, languageId: String) {}
+
+    /**
+     * The user undid an auto-correction with backspace: [typed] was what they wanted, [corrected] was wrongly applied.
+     * Only called outside incognito fields.
+     */
+    fun onAutoCorrectRejected(typed: String, corrected: String, languageId: String) {}
+}
+
+/**
+ * A stand-in that completes a handful of very common English words, so the strip and candidate handling can be seen
+ * working before the real prediction module exists. It never corrects (no candidate is flagged [Candidate.autoCorrect]).
+ */
+class StubSuggestionProvider : SuggestionProvider {
+    override fun suggest(request: SuggestionRequest): List<Candidate> {
+        val typed = request.composing
+        if (typed.isEmpty()) {
+            val last = request.previousWords.lastOrNull()?.lowercase() ?: return emptyList()
+            return NEXT[last]?.map { Candidate(it, CandidateKind.NEXT_WORD) }?.take(request.maxResults) ?: emptyList()
+        }
+        val lower = typed.lowercase()
+        val out = ArrayList<Candidate>(request.maxResults)
+        out += Candidate(typed, CandidateKind.TYPED)
+        for (w in WORDS) {
+            if (out.size >= request.maxResults) break
+            if (w.length > lower.length && w.startsWith(lower)) out += Candidate(matchCase(typed, w), CandidateKind.COMPLETION)
+        }
+        return out
+    }
+
+    private fun matchCase(typed: String, word: String): String = when {
+        typed.length > 1 && typed.all { it.isUpperCase() } -> word.uppercase()
+        typed.first().isUpperCase() -> word.replaceFirstChar { it.uppercase() }
+        else -> word
+    }
+
+    private companion object {
+        val WORDS = listOf(
+            "the", "be", "to", "of", "and", "have", "that", "for", "you", "with", "not", "this", "but", "his", "they",
+            "from", "say", "her", "she", "will", "one", "all", "would", "there", "their", "what", "about", "which",
+            "when", "make", "can", "like", "time", "just", "know", "take", "people", "into", "year", "your", "good",
+            "some", "could", "them", "see", "other", "than", "then", "now", "look", "only", "come", "its", "over",
+            "think", "also", "back", "after", "use", "two", "how", "our", "work", "first", "well", "way", "even",
+            "new", "want", "because", "any", "these", "give", "day", "most", "thanks", "hello", "please", "today",
+        )
+        val NEXT = mapOf(
+            "i" to listOf("am", "will", "have"),
+            "thank" to listOf("you", "you!", "u"),
+            "how" to listOf("are", "is", "do"),
+            "see" to listOf("you", "the", "if"),
+            "good" to listOf("morning", "night", "luck"),
+        )
+    }
+}

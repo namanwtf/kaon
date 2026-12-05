@@ -1,0 +1,90 @@
+package io.github.namanwtf.kaon.ime
+
+/** Small text helpers shared by the typing logic. Pure. */
+object TextUtil {
+    const val SENTENCE_END = ".!?…。।؟"
+
+    /** Closing punctuation that eats the automatically inserted space before it. */
+    const val SMART_CLOSERS = ".,!?;:)]}%…"
+
+    /** Punctuation after which the next word gets its space back (see [InputLogic]). */
+    const val SPACE_AFTER = ".,!?;:"
+
+    /** Characters that may follow a word and still allow ". " by double space. */
+    const val PERIOD_AFTER = ")]}'\"%’”"
+
+    /** Characters before which a pending space is inserted. */
+    const val OPENERS = "([{\"“‘¿¡"
+
+    fun isApostrophe(cp: Int) = cp == '\''.code || cp == 0x2019
+
+    fun isLetterOrMark(cp: Int): Boolean {
+        if (Character.isLetter(cp)) return true
+        return when (Character.getType(cp)) {
+            Character.NON_SPACING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt(), Character.ENCLOSING_MARK.toInt() -> true
+            else -> false
+        }
+    }
+
+    /**
+     * Whether code point [cp] belongs to a word. Digits and apostrophes only count inside a word
+     * ([inWord] = a word is being typed), so "123" and "'quoted'" do not start composing but "don't" and "abc1" stay whole.
+     */
+    fun isWordCodePoint(cp: Int, inWord: Boolean): Boolean {
+        if (isLetterOrMark(cp)) return true
+        if (!inWord) return false
+        return Character.isDigit(cp) || isApostrophe(cp)
+    }
+
+    /** True if [text] is exactly one word character (see [isWordCodePoint]). Longer strings never are. */
+    fun isWordText(text: String, inWord: Boolean): Boolean {
+        if (text.isEmpty()) return false
+        val cp = text.codePointAt(0)
+        if (Character.charCount(cp) != text.length) return false
+        return isWordCodePoint(cp, inWord)
+    }
+
+    private fun isWordish(cp: Int) = isLetterOrMark(cp) || Character.isDigit(cp) || isApostrophe(cp)
+
+    /** The word at the end of [before] (letters, marks, and digits/apostrophes inside it), at most [max] characters. */
+    fun trailingWord(before: CharSequence, max: Int = 48): String {
+        var i = before.length
+        while (i > 0 && before.length - i < max) {
+            val cp = Character.codePointBefore(before, i)
+            if (!isWordish(cp)) break
+            i -= Character.charCount(cp)
+        }
+        // a word starts with a letter
+        while (i < before.length && !isLetterOrMark(Character.codePointAt(before, i))) {
+            i += Character.charCount(Character.codePointAt(before, i))
+        }
+        return before.subSequence(i, before.length).toString()
+    }
+
+    /**
+     * The last [n] words before the cursor, oldest first, ignoring the last [skipTail] characters (the composing word).
+     * Stops at a sentence end or a line break: words from an earlier sentence are not context.
+     */
+    fun previousWords(before: CharSequence, skipTail: Int, n: Int = 2): List<String> {
+        var i = (before.length - skipTail).coerceAtLeast(0)
+        val words = ArrayList<String>(n)
+        while (words.size < n) {
+            var broke = false
+            while (i > 0) {
+                val cp = Character.codePointBefore(before, i)
+                if (isWordish(cp)) break
+                if (cp < 0x10000 && (SENTENCE_END.indexOf(cp.toChar()) >= 0 || cp == '\n'.code)) broke = true
+                i -= Character.charCount(cp)
+            }
+            if (i == 0 || broke) break
+            val end = i
+            while (i > 0) {
+                val cp = Character.codePointBefore(before, i)
+                if (!isWordish(cp)) break
+                i -= Character.charCount(cp)
+            }
+            words.add(0, before.subSequence(i, end).toString())
+        }
+        return words
+    }
+}

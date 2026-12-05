@@ -1,4 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kaon</string>
+    <string name="keyboard_description">Keyboard</string>
+    <string name="suggestions_description">Suggestions</string>
+    <!-- Spoken descriptions of the keys (TalkBack) -->
+    <string name="key_shift">Shift</string>
+    <string name="key_shift_on">Shift, on for the next letter</string>
+    <string name="key_shift_locked">Caps lock, on</string>
+    <string name="key_delete">Delete</string>
+    <string name="key_space">Space</string>
+    <string name="key_space_language">Space, %1$s</string>
+    <string name="key_comma">Comma</string>
+    <string name="key_period">Period</string>
+    <string name="key_enter">Enter</string>
+    <string name="key_go">Go</string>
+    <string name="key_search">Search</string>
+    <string name="key_send">Send</string>
+    <string name="key_next">Next</string>
+    <string name="key_previous">Previous</string>
+    <string name="key_done">Done</string>
+    <string name="key_symbols">Symbols</string>
+    <string name="key_more_symbols">More symbols</string>
+    <string name="key_letters">Letters</string>
+    <string name="key_numbers">Numbers</string>
+    <string name="key_language">Next language</string>
+    <string name="suggestion_slot">Suggestion: %1$s</string>
+    <string name="incognito_hint">Incognito: nothing is learned</string>
+    <string name="subtype_en_us">English (US)</string>
+    <string name="subtype_en_dvorak">English (Dvorak)</string>
+    <string name="subtype_de">Deutsch</string>
+    <string name="subtype_fr">Français</string>
+    <string name="subtype_es">Español</string>
+    <string name="subtype_ru">Русский</string>
+    <string name="subtype_el">Ελληνικά</string>
+    <string name="subtype_he">עברית</string>
+    <string name="subtype_ar">العربية</string>
+    <string name="subtype_hi">हिन्दी (experimental)</string>
 </resources>

@@ -1,0 +1,12 @@
+# עברית (Hebrew standard). Right-to-left script: no shift key.
+name: עברית
+locale: he-IL
+script: hebrew
+dir: rtl
+lettersLabel: אבג
+letters: קראטוןםפשדגכעיחלךףזסבהנמצתץ
+---
+{gap:0.5} ׳[״] ק[1] ר[2] א[3] ט[4] ו[5] ן[6] ם[7] פ[8] {gap:0.5}
+ש[0] ד ג כ ע י ח ל ך ף
+ז ס ב ה נ מ צ ת ץ {delete}*1
+{layer:symbols}*1.5 {lang} {comma} {space} {period}[,?!:;'"-…] {enter}*1.5

@@ -1,0 +1,67 @@
+package io.github.namanwtf.kaon.ime.swipe
+
+import io.github.namanwtf.kaon.keyboard.FieldVariant
+import io.github.namanwtf.kaon.keyboard.KeyType
+import io.github.namanwtf.kaon.keyboard.KeyboardGeometry
+import io.github.namanwtf.kaon.keyboard.LayerKind
+import io.github.namanwtf.kaon.keyboard.LayoutRepository
+import io.github.namanwtf.kaon.keyboard.LayoutSource
+import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
+import java.io.File
+
+/** The shipped layouts and word lists, read from the module's source tree, and a way to lay a keyboard out on the JVM. */
+object SwipeTestSupport {
+    private val layoutDir = File("src/main/assets/layouts")
+    val seedFile = File("src/main/assets/dicts/en_swipe_seed.tsv")
+
+    val repo = LayoutRepository(object : LayoutSource {
+        override fun ids() = layoutDir.listFiles { f -> f.name.endsWith(".layout") }!!.map { it.name.removeSuffix(".layout") }.sorted()
+        override fun read(id: String): String? = File(layoutDir, "$id.layout").takeIf { it.exists() }?.readText(Charsets.UTF_8)
+    })
+
+    /** A phone-ish 1080 px wide keyboard: rows of 150 px, gaps of 10 px. */
+    fun geometry(languageId: String = "en_qwerty", layer: LayerKind = LayerKind.LETTERS): Pair<LetterKeyGeometry, KeyboardGeometry> {
+        val layout = repo.resolve(languageId, layer, FieldVariant.TEXT, false)
+        val g = KeyboardGeometry()
+        g.layout(layout, 1080f, 0f, 1080f, 150f, 10f, 10f, 6f, 8f)
+        val idx = layout.keys.indices.filter { layout.keys[it].type == KeyType.LETTER }
+        val geo = LetterKeyGeometry(
+            letters = idx.map { layout.keys[it].text },
+            left = FloatArray(idx.size) { g.left[idx[it]] },
+            top = FloatArray(idx.size) { g.top[idx[it]] },
+            right = FloatArray(idx.size) { g.right[idx[it]] },
+            bottom = FloatArray(idx.size) { g.bottom[idx[it]] },
+            viewWidth = 1080f,
+            viewHeight = 700f,
+            layoutId = layout.id,
+        )
+        return geo to g
+    }
+
+    /** Centre of the key for [letter] in [geo]. */
+    fun centre(geo: LetterKeyGeometry, letter: Char): Pair<Float, Float> {
+        val i = geo.letters.indexOf(letter.toString())
+        require(i >= 0) { "no key $letter" }
+        return (geo.left[i] + geo.right[i]) / 2f to (geo.top[i] + geo.bottom[i]) / 2f
+    }
+
+    /** Points of a finger moving through the centres of the keys of [word], 8 points per segment, 12 ms apart. */
+    fun trace(geo: LetterKeyGeometry, word: String, t0: Long = 1000L): List<Triple<Float, Float, Long>> {
+        val centres = word.map { centre(geo, it) }.fold(ArrayList<Pair<Float, Float>>()) { acc, c ->
+            if (acc.lastOrNull() != c) acc += c
+            acc
+        }
+        val out = ArrayList<Triple<Float, Float, Long>>()
+        var t = t0
+        out += Triple(centres[0].first, centres[0].second, t)
+        for (s in 1 until centres.size) {
+            val (ax, ay) = centres[s - 1]
+            val (bx, by) = centres[s]
+            for (k in 1..8) {
+                t += 12
+                out += Triple(ax + (bx - ax) * k / 8f, ay + (by - ay) * k / 8f, t)
+            }
+        }
+        return out
+    }
+}

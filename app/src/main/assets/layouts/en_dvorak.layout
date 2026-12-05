@@ -1,0 +1,10 @@
+# English (US), Dvorak.
+name: English (Dvorak)
+locale: en-US
+script: latin
+letters: pyfgcrlaoeuidhtnsqjkxbmwvz
+---
+'[1"] ,[2] .[3] p[4] y[5ý] f[6] g[7] c[8çćč] r[9] l[0ł] /
+a[àáâäæãåā] o[óòôöõœø] e[éèêëē] u[ùúûüū] i[ìíîïī] d h t n[ñń] s[ßśš] -
+{shift}*1 q j k x b m w v z[žźż] {delete}*1
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

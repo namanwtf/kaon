@@ -1,9 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One subtype per shipped layout; KeyboardLayoutSet names the file in assets/layouts. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="io.github.namanwtf.kaon.ui.SettingsActivity"
     android:supportsSwitchingToNextInputMethod="true">
     <subtype
-        android:label="English"
+        android:label="@string/subtype_en_us"
         android:imeSubtypeLocale="en_US"
-        android:imeSubtypeMode="keyboard" />
+        android:languageTag="en-US"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=en_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_en_dvorak"
+        android:imeSubtypeLocale="en_US"
+        android:languageTag="en-US"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=en_dvorak"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_de"
+        android:imeSubtypeLocale="de_DE"
+        android:languageTag="de-DE"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=de_qwertz"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_fr"
+        android:imeSubtypeLocale="fr_FR"
+        android:languageTag="fr-FR"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=fr_azerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_es"
+        android:imeSubtypeLocale="es_ES"
+        android:languageTag="es-ES"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=es_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_ru"
+        android:imeSubtypeLocale="ru_RU"
+        android:languageTag="ru-RU"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ru_jcuken" />
+    <subtype
+        android:label="@string/subtype_el"
+        android:imeSubtypeLocale="el_GR"
+        android:languageTag="el-GR"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=el_greek" />
+    <subtype
+        android:label="@string/subtype_he"
+        android:imeSubtypeLocale="iw_IL"
+        android:languageTag="iw-IL"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=he_standard" />
+    <subtype
+        android:label="@string/subtype_ar"
+        android:imeSubtypeLocale="ar"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ar_standard" />
+    <subtype
+        android:label="@string/subtype_hi"
+        android:imeSubtypeLocale="hi_IN"
+        android:languageTag="hi-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=hi_inscript" />
 </input-method>

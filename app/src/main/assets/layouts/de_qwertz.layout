@@ -1,0 +1,10 @@
+# Deutsch, QWERTZ with ü ö ä ß on their own keys.
+name: Deutsch (QWERTZ)
+locale: de-DE
+script: latin
+letters: qwertzuiopüasdfghjklöäyxcvbnmß
+---
+q[1] w[2] e[3éèêë] r[4] t[5] z[6] u[7úùû] i[8íìî] o[9óòôõœ] p[0] ü
+a[àáâãå] s d f g h j k l ö ä
+{shift}*1.5 y x c[çćč] v b n[ñń] m ß {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

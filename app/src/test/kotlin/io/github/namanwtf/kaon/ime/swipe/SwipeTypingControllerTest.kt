@@ -1,0 +1,248 @@
+package io.github.namanwtf.kaon.ime.swipe
+
+import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
+import io.github.namanwtf.kaon.swipe.SwipeEngine
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** Drives the controller the way the keyboard view does, with synthetic strokes through the key centres of real words. */
+class SwipeTypingControllerTest {
+
+    private val seedWords by lazy { SwipeTestSupport.seedFile.bufferedReader(Charsets.UTF_8).use { SwipeSeed.parse(it) } }
+    private val loads = AtomicInteger()
+    private val engines = AtomicInteger()
+    private val executors = ArrayList<ExecutorService>()
+
+    private val source = object : SwipeWordSource {
+        override fun isAvailable(languageId: String) = languageId.startsWith("en_")
+        override fun load(languageId: String): List<Pair<String, Int>> {
+            loads.incrementAndGet()
+            return seedWords
+        }
+    }
+
+    private var latch = CountDownLatch(1)
+    private var received: List<String>? = null
+    private val deliveries = ArrayList<Runnable>()
+    private var holdDeliveries = false
+
+    private val ctl = SwipeTypingController(
+        words = source,
+        deliver = { r -> if (holdDeliveries) synchronized(deliveries) { deliveries += r } else r.run() },
+        engineFactory = { engines.incrementAndGet(); SwipeEngine.geometricOnly() },
+        executorFactory = { SwipeTypingController.singleThread().also { executors += it } },
+    ).also {
+        it.output = SwipeTypingController.Output { w ->
+            received = w
+            latch.countDown()
+        }
+    }
+
+    private val geo: LetterKeyGeometry = SwipeTestSupport.geometry().first
+
+    @AfterTest
+    fun tearDown() {
+        ctl.release()
+        executors.forEach { it.awaitTermination(5, TimeUnit.SECONDS) }
+    }
+
+    private fun swipe(word: String, shifted: Boolean = false, endEarly: Int = 0): Boolean {
+        val pts = SwipeTestSupport.trace(geo, word)
+        latch = CountDownLatch(1)
+        received = null
+        val (x0, y0, t0) = pts.first()
+        ctl.onStrokeStart(x0, y0, t0)
+        for (p in pts.subList(1, pts.size - 1 - endEarly)) ctl.onStrokePoint(p.first, p.second, p.third)
+        val last = pts[pts.size - 1 - endEarly]
+        return ctl.onStrokeEnd(last.first, last.second, last.third, shifted)
+    }
+
+    private fun await(): List<String>? {
+        latch.await(10, TimeUnit.SECONDS)
+        return received
+    }
+
+    private fun enable() {
+        ctl.allowed = true
+        ctl.languageId = "en_qwerty"
+        ctl.onLetterKeys(geo)
+    }
+
+    @Test
+    fun aSwipeThroughTheKeysOfAWordProducesThatWord() {
+        enable()
+        for (w in listOf("hello", "world", "this", "from", "people")) {
+            assertTrue(swipe(w), w)
+            val result = assertNotNull(await(), "no result for $w")
+            assertTrue(w in result, "$w not in $result")
+            assertTrue(result.size <= 3)
+        }
+    }
+
+    @Test
+    fun theBestWordIsFirstForClearSwipes() {
+        enable()
+        swipe("hello")
+        assertEquals("hello", await()?.first())
+    }
+
+    @Test
+    fun shiftCapitalisesTheResults() {
+        enable()
+        swipe("hello", shifted = true)
+        assertTrue(await()!!.all { it.first().isUpperCase() })
+    }
+
+    @Test
+    fun nothingHappensWhileDisallowed() {
+        ctl.allowed = false
+        ctl.onLetterKeys(geo)
+        assertFalse(ctl.isEnabled())
+        assertFalse(swipe("hello"))
+        assertEquals(0, engines.get())
+        assertTrue(executors.isEmpty(), "no thread when switched off")
+    }
+
+    @Test
+    fun languagesWithoutAWordListAreNotEnabled() {
+        enable()
+        ctl.languageId = "de_qwertz"
+        assertFalse(ctl.isEnabled())
+        assertFalse(swipe("hello"))
+    }
+
+    @Test
+    fun withoutLetterKeysThereIsNothingToDecode() {
+        ctl.allowed = true
+        assertFalse(ctl.isEnabled())
+        ctl.onLetterKeys(SwipeTestSupport.geometry(layer = io.github.namanwtf.kaon.keyboard.LayerKind.SYMBOLS1).first)
+        assertFalse(ctl.isEnabled())
+    }
+
+    @Test
+    fun aStrokeWithTooFewPointsIsHandedBackAsATap() {
+        enable()
+        ctl.onStrokeStart(10f, 10f, 0)
+        assertFalse(ctl.onStrokeEnd(12f, 10f, 5, false))
+        assertEquals(null, received)
+    }
+
+    @Test
+    fun aCancelledStrokeLeavesNothingBehind() {
+        enable()
+        val pts = SwipeTestSupport.trace(geo, "hello")
+        ctl.onStrokeStart(pts[0].first, pts[0].second, pts[0].third)
+        for (p in pts.subList(1, 20)) ctl.onStrokePoint(p.first, p.second, p.third)
+        ctl.onStrokeCancel()
+        // the next stroke starts clean: a lone point afterwards is a tap, not the tail of the cancelled stroke
+        ctl.onStrokeStart(5f, 5f, 99_000)
+        assertFalse(ctl.onStrokeEnd(6f, 5f, 99_010, false))
+    }
+
+    @Test
+    fun consecutiveSwipesDoNotMixPoints() {
+        enable()
+        swipe("hello")
+        assertEquals("hello", await()?.first())
+        swipe("world")
+        assertEquals("world", await()?.first())
+    }
+
+    @Test
+    fun theEngineAndLexiconAreBuiltOnceAndReused() {
+        enable() // warms up
+        swipe("hello")
+        await()
+        swipe("world")
+        await()
+        assertEquals(1, engines.get())
+        assertEquals(1, loads.get())
+        assertEquals(1, executors.size)
+    }
+
+    @Test
+    fun warmUpPreparesBeforeTheFirstSwipe() {
+        enable()
+        ctl.release() // queues the teardown behind the warm-up job
+        executors[0].awaitTermination(10, TimeUnit.SECONDS)
+        assertEquals(1, engines.get())
+        assertEquals(1, loads.get())
+    }
+
+    @Test
+    fun noThreadAndNoModelUntilKeyboardIsUsed() {
+        assertEquals(0, engines.get())
+        assertTrue(executors.isEmpty())
+        ctl.allowed = true
+        assertTrue(executors.isEmpty(), "enabling alone starts nothing")
+    }
+
+    @Test
+    fun releaseStopsTheThreadAndASwipeAfterwardsStartsANewOne() {
+        enable()
+        swipe("hello")
+        await()
+        ctl.release()
+        assertTrue(executors[0].isShutdown)
+        assertTrue(executors[0].awaitTermination(5, TimeUnit.SECONDS), "worker thread ended")
+        swipe("world")
+        assertEquals("world", await()?.first())
+        assertEquals(2, executors.size)
+        assertEquals(2, engines.get(), "the model is loaded again after the keyboard was hidden")
+    }
+
+    @Test
+    fun resultsOfAnInvalidatedSwipeAreDropped() {
+        enable()
+        holdDeliveries = true
+        swipe("hello")
+        // wait for the worker to finish: the delivery is queued but not yet run
+        val t0 = System.nanoTime()
+        while (synchronized(deliveries) { deliveries.isEmpty() } && System.nanoTime() - t0 < 10e9) Thread.sleep(5)
+        assertEquals(1, deliveries.size)
+        ctl.invalidate() // e.g. the field changed meanwhile
+        deliveries.forEach { it.run() }
+        assertEquals(null, received)
+    }
+
+    @Test
+    fun resultsOfASwipeStillCurrentAreDelivered() {
+        enable()
+        holdDeliveries = true
+        swipe("hello")
+        val t0 = System.nanoTime()
+        while (synchronized(deliveries) { deliveries.isEmpty() } && System.nanoTime() - t0 < 10e9) Thread.sleep(5)
+        deliveries.forEach { it.run() }
+        assertEquals("hello", received?.first())
+    }
+
+    @Test
+    fun aLongSlowStrokeStillDecodes() {
+        enable()
+        // stretch the trace to far more points than the buffer holds
+        val pts = SwipeTestSupport.trace(geo, "hello")
+        latch = CountDownLatch(1)
+        received = null
+        ctl.onStrokeStart(pts[0].first, pts[0].second, pts[0].third)
+        var t = pts[0].third
+        for (i in 1 until pts.size) {
+            val (ax, ay) = pts[i - 1].first to pts[i - 1].second
+            val (bx, by) = pts[i].first to pts[i].second
+            for (k in 1..60) {
+                t += 2
+                ctl.onStrokePoint(ax + (bx - ax) * k / 60f, ay + (by - ay) * k / 60f, t)
+            }
+        }
+        val last = pts.last()
+        assertTrue(ctl.onStrokeEnd(last.first, last.second, t + 2, false))
+        assertTrue("hello" in await().orEmpty())
+    }
+}

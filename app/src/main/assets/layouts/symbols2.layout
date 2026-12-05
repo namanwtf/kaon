@@ -1,0 +1,8 @@
+# Symbols, page 2. Shared by every language.
+name: Symbols 2
+kind: symbols2
+---
+~ ` | • √ {text:π} ÷ × ¶ ∆
+£ ¢ € ¥ \^ ° = \{ \} \\
+{layer:symbols} % ©[✓] ®[™] < > \[ \] {delete}
+{layer:letters} {lang} {comma} {space} {period} {enter}

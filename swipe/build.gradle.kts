@@ -1,11 +1,11 @@
 // Kaon swipe-typing engine: pure Kotlin/JVM library, no Android dependencies.
 // ONNX Runtime is compileOnly: the app supplies com.microsoft.onnxruntime:onnxruntime-android at
-// runtime (same ai.onnxruntime Java API); the JVM unit tests use the desktop artifact.
+// runtime (same ai.onnxruntime Java API, same version); the JVM unit tests use the desktop artifact.
 plugins {
     kotlin("jvm")
 }
 
-val onnxRuntimeVersion = "1.20.0" // onnxruntime-android 1.21+ requires minSdk 24
+val onnxRuntimeVersion = "1.23.0" // same version as the app's onnxruntime-android (its AAR has minSdk 24, below the app's 26)
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
