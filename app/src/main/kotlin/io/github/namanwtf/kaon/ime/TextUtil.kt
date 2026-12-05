@@ -18,6 +18,9 @@ object TextUtil {
 
     fun isApostrophe(cp: Int) = cp == '\''.code || cp == 0x2019
 
+    /** The Catalan middle dot of "l·l" (col·legi): a word character inside a word, like an apostrophe. */
+    fun isMiddleDot(cp: Int) = cp == 0x00B7
+
     fun isLetterOrMark(cp: Int): Boolean {
         if (Character.isLetter(cp)) return true
         return when (Character.getType(cp)) {
@@ -27,13 +30,13 @@ object TextUtil {
     }
 
     /**
-     * Whether code point [cp] belongs to a word. Digits and apostrophes only count inside a word
+     * Whether code point [cp] belongs to a word. Digits, apostrophes and the middle dot only count inside a word
      * ([inWord] = a word is being typed), so "123" and "'quoted'" do not start composing but "don't" and "abc1" stay whole.
      */
     fun isWordCodePoint(cp: Int, inWord: Boolean): Boolean {
         if (isLetterOrMark(cp)) return true
         if (!inWord) return false
-        return Character.isDigit(cp) || isApostrophe(cp)
+        return Character.isDigit(cp) || isApostrophe(cp) || isMiddleDot(cp)
     }
 
     /** True if [text] is exactly one word character (see [isWordCodePoint]). Longer strings never are. */
@@ -44,7 +47,7 @@ object TextUtil {
         return isWordCodePoint(cp, inWord)
     }
 
-    private fun isWordish(cp: Int) = isLetterOrMark(cp) || Character.isDigit(cp) || isApostrophe(cp)
+    private fun isWordish(cp: Int) = isLetterOrMark(cp) || Character.isDigit(cp) || isApostrophe(cp) || isMiddleDot(cp)
 
     /** The word at the end of [before] (letters, marks, and digits/apostrophes inside it), at most [max] characters. */
     fun trailingWord(before: CharSequence, max: Int = 48): String {

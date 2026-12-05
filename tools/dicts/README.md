@@ -24,7 +24,9 @@ plus ca bg hu ro id sk sl lt lv is mk fa ms fil), `manifest.tsv` (words, bytes, 
    per-language list (en: a, i; es: a e o y u; ...). Rare letters from other languages are dropped through an alphabet
    whitelist (`extra` in `LANGS`, plus any letter carrying at least 0.003 % of the letters in the list). Words that
    start with a term of `EXCLUDED_PREFIXES` (excluded by project policy; the terms are assembled from fragments in
-   the source) are dropped in every language, also from the hand-written proper-noun list.
+   the source) are dropped in every language, also from the hand-written proper-noun list. `banned` letters in `LANGS` put
+   a word out (uk: the Russian-only ы э ъ ё, 187 words; ca: Spanish ñ); `middot` keeps Catalan `l·l` words (col·legi,
+   il·lusió: 305 words) with the dot as a word character.
 3. **Repairs of wordfreq's normalisation**: German "ss" is turned back into "ß" where the standard spelling uses it
    (`restore_eszett`, spelling counts from pyspellchecker's German list; "Masse"/"Maße" both survive with the frequency
    split); the Greek final sigma ("τουσ") is restored to "ς".

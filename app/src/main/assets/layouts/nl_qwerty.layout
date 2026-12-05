@@ -1,0 +1,10 @@
+# Nederlands, QWERTY (the Dutch keyboard is US-international QWERTY). Accents and the trema on long press.
+name: Nederlands (QWERTY)
+locale: nl-NL
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3éëèê€] r[4] t[5] y[6] u[7úüùû] i[8íïìî] o[9óöòô] p[0]
+{gap:0.5} a[áäàâ] s d f g h j k l {gap:0.5}
+{shift}*1.5 z x c[ç] v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

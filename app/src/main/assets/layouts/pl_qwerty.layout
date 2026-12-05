@@ -1,0 +1,10 @@
+# Polski, QWERTY (the Polish programmer layout). The nine Polish letters are on long press of their Latin base letter.
+name: Polski (QWERTY)
+locale: pl-PL
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3ę] r[4] t[5] y[6] u[7] i[8] o[9ó] p[0]
+{gap:0.5} a[ą] s[ś] d f g h j k l[ł] {gap:0.5}
+{shift}*1.5 z[żź] x c[ć] v b n[ń] m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

@@ -1,0 +1,10 @@
+# Bahasa Indonesia, QWERTY (no special letters). Accents for loan words on long press.
+name: Bahasa Indonesia (QWERTY)
+locale: id-ID
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3éèêë] r[4] t[5] y[6] u[7úü] i[8í] o[9óô] p[0]
+{gap:0.5} a[áà] s d f g h j k l {gap:0.5}
+{shift}*1.5 z x c v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

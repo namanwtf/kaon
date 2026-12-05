@@ -1,0 +1,10 @@
+# Latviešu, QWERTY. The Latvian letters ā č ē ģ ī ķ ļ ņ š ū ž are on long press of their Latin base letter.
+name: Latviešu (QWERTY)
+locale: lv-LV
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3ē] r[4] t[5] y[6] u[7ū] i[8ī] o[9] p[0]
+{gap:0.5} a[ā] s[š] d f g[ģ] h j k[ķ] l[ļ] {gap:0.5}
+{shift}*1.5 z[ž] x c[č] v b n[ņ] m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

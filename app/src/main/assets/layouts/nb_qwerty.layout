@@ -1,0 +1,10 @@
+# Norsk bokmål, QWERTY with å ø æ on their own keys as on the Norwegian keyboard (ø before æ).
+name: Norsk bokmål (QWERTY)
+locale: nb-NO
+script: latin
+letters: qwertyuiopåasdfghjkløæzxcvbnm
+---
+q[1] w[2] e[3éèêë] r[4] t[5] y[6ý] u[7üúùû] i[8íìîï] o[9óòôö] p[0] å
+a[áàâä] s d f g h j k l ø æ
+{shift}*2 z x c[ç] v b n[ñ] m {delete}*2
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

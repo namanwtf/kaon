@@ -1,0 +1,10 @@
+# Čeština, QWERTZ (the Czech keyboard). The háčky and čárky are on long press of the Latin base letter.
+name: Čeština (QWERTZ)
+locale: cs-CZ
+script: latin
+letters: qwertzuiopasdfghjklyxcvbnm
+---
+q[1] w[2] e[3éě] r[4ř] t[5ť] z[6ž] u[7úů] i[8í] o[9ó] p[0]
+{gap:0.5} a[á] s[š] d[ď] f g h j k l {gap:0.5}
+{shift}*1.5 y[ý] x c[č] v b n[ň] m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

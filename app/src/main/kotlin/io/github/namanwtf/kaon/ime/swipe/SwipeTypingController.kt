@@ -1,5 +1,7 @@
 package io.github.namanwtf.kaon.ime.swipe
 
+import io.github.namanwtf.kaon.ime.CaseText
+import io.github.namanwtf.kaon.ime.KdicDictionaries
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
 import io.github.namanwtf.kaon.swipe.SwipeEngine
@@ -172,7 +174,7 @@ class SwipeTypingController(
         val eng = w.engine ?: engineFactory().also { w.engine = it }
         val lex = lexiconFor(w, layout, lang)
         val candidates = eng.decode(stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lex)
-        return SwipeResults.format(candidates, shifted, topWords)
+        return SwipeResults.format(candidates, shifted, topWords, CaseText.localeOf(KdicDictionaries.languageOf(lang)))
     }
 
     private fun lexiconFor(w: Worker, layout: SwipeLayout, lang: String): SwipeLexicon {

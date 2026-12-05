@@ -206,7 +206,7 @@ class SwipeWordSourceTest {
     fun everyLayoutLanguageHasADictionaryAndSwipeWords() {
         val dicts = SwipeTestSupport.dictionaries
         val source = KdicSwipeWordSource(dicts)
-        for (id in listOf("en_qwerty", "en_dvorak", "de_qwertz", "fr_azerty", "es_qwerty", "ru_jcuken", "el_greek", "he_standard", "ar_standard", "hi_inscript")) {
+        for (id in SwipeTestSupport.repo.languageIds) {
             assertTrue(source.isAvailable(id), id)
             assertTrue(source.load(id).size > 20_000, id)
         }

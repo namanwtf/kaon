@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Keyboard layouts for 23 more languages, each with its word list for suggestions, autocorrect and swipe typing:
+  Italiano, Português, Türkçe (Turkish Q), Nederlands, Polski, Svenska, Dansk, Norsk bokmål, Suomi, Čeština,
+  Slovenčina, Slovenščina, Magyar, Română, Català, Bahasa Indonesia, Bahasa Melayu, Filipino, Lietuvių, Latviešu,
+  Українська and (experimental, not yet reviewed by native speakers) Íslenska and Български. Accents and special
+  letters are on long press or on their own keys, following the national keyboard where there is one. None of these
+  layouts has been checked by a native speaker yet.
+- Catalan: the middle dot of "l·l" is on long press of l, is part of a word while typing, and the Catalan word list
+  keeps `col·legi`, `il·lusió`, `intel·ligent` and 302 more whole (before, only the fragments `col`, `legi` were there;
+  those fragments stay in the list).
+- The language list in Settings is sorted by name.
+
+### Changed
+
+- Capital letters follow the language of the keyboard, not the phone's: with a Turkish keyboard a shifted swipe of
+  "iyi" gives "İyi", a shifted flick gives "İyi" (caps lock "İYİ", "ılık" becomes "ILIK"), and the flick lands on the
+  dotless ı key. Other languages are unchanged.
+- The Portuguese layout is called "Português (Brasil)" (the same QWERTY is used in Portugal).
+- Dictionaries: the Ukrainian list no longer contains the 187 Russian words that carry ы, э, ъ or ё (это, было, ...;
+  a Russian word spelled with letters Ukrainian also has can still be there), and the Catalan list no longer holds the
+  Spanish words with ñ. Both lists were rebuilt with `tools/dicts/build_dicts.py` and wordfreq 3.1.1 (the builder
+  reproduces the other lists byte for byte).
+
 ## 0.1.0
 
 First release of Kaon, a private keyboard that goes easy on your battery. It has only been run on an Android 14

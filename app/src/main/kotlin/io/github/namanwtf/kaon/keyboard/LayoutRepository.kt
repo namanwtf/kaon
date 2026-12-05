@@ -43,8 +43,11 @@ class LayoutRepository(private val source: LayoutSource) {
 
     fun getOrNull(id: String): KeyboardLayout? = runCatching { get(id) }.getOrNull()
 
-    /** The language layouts with their names, for pickers: pairs of (id, name). */
-    fun languages(): List<Pair<String, String>> = languageIds.map { it to get(it).name }
+    /** The language layouts with their names, for pickers: pairs of (id, name), sorted by name (accents and case ignored). */
+    fun languages(): List<Pair<String, String>> {
+        val collator = java.text.Collator.getInstance(java.util.Locale.ROOT).apply { strength = java.text.Collator.PRIMARY }
+        return languageIds.map { it to get(it).name }.sortedWith { a, b -> collator.compare(a.second, b.second) }
+    }
 
     /**
      * The page to show for a request.

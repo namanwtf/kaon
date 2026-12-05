@@ -1,0 +1,10 @@
+# Slovenčina, QWERTZ (the Slovak keyboard). The mäkčene and dĺžne are on long press of the Latin base letter.
+name: Slovenčina (QWERTZ)
+locale: sk-SK
+script: latin
+letters: qwertzuiopasdfghjklyxcvbnm
+---
+q[1] w[2] e[3é] r[4ŕ] t[5ť] z[6ž] u[7ú] i[8í] o[9óô] p[0]
+{gap:0.5} a[áä] s[š] d[ď] f g h j k l[ľĺ] {gap:0.5}
+{shift}*1.5 y[ý] x c[č] v b n[ň] m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

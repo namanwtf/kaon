@@ -17,6 +17,9 @@ class ShippedLayoutsTest {
 
     private val languages = listOf(
         "en_qwerty", "en_dvorak", "de_qwertz", "fr_azerty", "es_qwerty", "ru_jcuken", "el_greek", "he_standard", "ar_standard", "hi_inscript",
+        "it_qwerty", "pt_qwerty", "tr_q", "nl_qwerty", "pl_qwerty", "sv_qwerty", "da_qwerty", "nb_qwerty", "fi_qwerty", "cs_qwertz", "sk_qwertz",
+        "sl_qwertz", "hu_qwertz", "ro_qwerty", "ca_qwerty", "id_qwerty", "ms_qwerty", "fil_qwerty", "lt_qwerty", "lv_qwerty", "is_qwerty",
+        "uk_jcuken", "bg_bds",
     )
 
     @Test
@@ -60,6 +63,17 @@ class ShippedLayoutsTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun theLanguagePickerListsLayoutsByDisplayNameNotFileName() {
+        val names = repo.languages().map { it.second }
+        val collator = java.text.Collator.getInstance(java.util.Locale.ROOT).apply { strength = java.text.Collator.PRIMARY }
+        assertEquals(names.sortedWith(collator), names)
+        assertEquals(repo.languageIds.sorted(), repo.languages().map { it.first }.sorted(), "same layouts, only the order differs")
+        val latin = names.filter { it[0] in 'A'..'Z' || it[0] in "ČÍ" }
+        assertTrue(latin.indexOf("Čeština (QWERTZ)") < latin.indexOf("Dansk (QWERTY)"), "Čeština sorts with C, before Dansk: $latin")
+        assertTrue(names.indexOf("Português (Brasil)") > names.indexOf("Polski (QWERTY)"))
     }
 
     @Test
@@ -128,7 +142,7 @@ class ShippedLayoutsTest {
 
     @Test
     fun shiftedFormsExistForCasedScripts() {
-        for (id in listOf("en_qwerty", "de_qwertz", "fr_azerty", "es_qwerty", "ru_jcuken", "el_greek", "en_dvorak")) {
+        for (id in languages.filter { it != "hi_inscript" && repo.get(it).script !in setOf("hebrew", "arabic") }) {
             val l = repo.get(id)
             assertTrue(l.keys.filter { it.type == KeyType.LETTER && it.text != "ß" }.all { it.hasCase }, "$id has an uncased letter")
         }

@@ -79,7 +79,7 @@ class KdicFlickPredictor(
             // the gesture inserts the word in place of what was typed, so it must continue it, letter for letter (accents
             // and case aside: "ec" -> "\u00e9cole"), and sits on the key of the letter that follows
             if (!b.engine.continues(typed, full)) continue
-            out += FlickWord(Character.toLowerCase(full[typed.length]).toString(), full)
+            out += FlickWord(CaseText.lower(full[typed.length].toString(), dictionary.locale), full)
         }
         return out
     }

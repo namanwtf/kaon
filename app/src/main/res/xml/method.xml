@@ -67,4 +67,163 @@
         android:languageTag="hi-IN"
         android:imeSubtypeMode="keyboard"
         android:imeSubtypeExtraValue="KeyboardLayoutSet=hi_inscript" />
+    <subtype
+        android:label="@string/subtype_it"
+        android:imeSubtypeLocale="it_IT"
+        android:languageTag="it-IT"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=it_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_pt"
+        android:imeSubtypeLocale="pt_BR"
+        android:languageTag="pt-BR"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=pt_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_tr"
+        android:imeSubtypeLocale="tr_TR"
+        android:languageTag="tr-TR"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=tr_q"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_nl"
+        android:imeSubtypeLocale="nl_NL"
+        android:languageTag="nl-NL"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=nl_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_pl"
+        android:imeSubtypeLocale="pl_PL"
+        android:languageTag="pl-PL"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=pl_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_sv"
+        android:imeSubtypeLocale="sv_SE"
+        android:languageTag="sv-SE"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=sv_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_da"
+        android:imeSubtypeLocale="da_DK"
+        android:languageTag="da-DK"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=da_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_nb"
+        android:imeSubtypeLocale="nb_NO"
+        android:languageTag="nb-NO"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=nb_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_fi"
+        android:imeSubtypeLocale="fi_FI"
+        android:languageTag="fi-FI"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=fi_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_cs"
+        android:imeSubtypeLocale="cs_CZ"
+        android:languageTag="cs-CZ"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=cs_qwertz"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_sk"
+        android:imeSubtypeLocale="sk_SK"
+        android:languageTag="sk-SK"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=sk_qwertz"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_sl"
+        android:imeSubtypeLocale="sl_SI"
+        android:languageTag="sl-SI"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=sl_qwertz"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_hu"
+        android:imeSubtypeLocale="hu_HU"
+        android:languageTag="hu-HU"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=hu_qwertz"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_ro"
+        android:imeSubtypeLocale="ro_RO"
+        android:languageTag="ro-RO"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ro_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_ca"
+        android:imeSubtypeLocale="ca_ES"
+        android:languageTag="ca-ES"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ca_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_id"
+        android:imeSubtypeLocale="id_ID"
+        android:languageTag="id-ID"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=id_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_ms"
+        android:imeSubtypeLocale="ms_MY"
+        android:languageTag="ms-MY"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ms_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_fil"
+        android:imeSubtypeLocale="fil_PH"
+        android:languageTag="fil-PH"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=fil_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_lt"
+        android:imeSubtypeLocale="lt_LT"
+        android:languageTag="lt-LT"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=lt_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_lv"
+        android:imeSubtypeLocale="lv_LV"
+        android:languageTag="lv-LV"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=lv_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_is"
+        android:imeSubtypeLocale="is_IS"
+        android:languageTag="is-IS"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=is_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_uk"
+        android:imeSubtypeLocale="uk_UA"
+        android:languageTag="uk-UA"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=uk_jcuken" />
+    <subtype
+        android:label="@string/subtype_bg"
+        android:imeSubtypeLocale="bg_BG"
+        android:languageTag="bg-BG"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=bg_bds" />
 </input-method>

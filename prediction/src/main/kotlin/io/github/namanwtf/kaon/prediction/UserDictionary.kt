@@ -376,7 +376,7 @@ class UserDictionary(
         for (c in word) {
             when {
                 Character.isLetter(c) -> letters++
-                c == '\'' || c == '’' || c == '-' || Character.getType(c) == Character.NON_SPACING_MARK.toInt() ||
+                c == '\'' || c == '’' || c == '-' || c == '\u00b7' || Character.getType(c) == Character.NON_SPACING_MARK.toInt() ||
                     Character.getType(c) == Character.COMBINING_SPACING_MARK.toInt() -> Unit
                 else -> return false
             }

@@ -1,0 +1,10 @@
+# Lietuvių, QWERTY. The Lithuanian letters ą č ę ė į š ų ū ž are on long press of their Latin base letter.
+name: Lietuvių (QWERTY)
+locale: lt-LT
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3ęė] r[4] t[5] y[6] u[7ųū] i[8į] o[9] p[0]
+{gap:0.5} a[ą] s[š] d f g h j k l {gap:0.5}
+{shift}*1.5 z[ž] x c[č] v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

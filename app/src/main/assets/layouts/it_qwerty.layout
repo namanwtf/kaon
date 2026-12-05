@@ -1,0 +1,10 @@
+# Italiano, QWERTY (the layout Italian phones use). Accented vowels on long press; the apostrophe has its own key for elision (l'ho, un po').
+name: Italiano (QWERTY)
+locale: it-IT
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3èéêë] r[4] t[5] y[6] u[7ùúûü] i[8ìíîï] o[9òóôö] p[0]
+{gap:0.5} a[àáâä] s d f g h j k l {gap:0.5}
+{shift}*1 z x c v b n m ' {delete}*1
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

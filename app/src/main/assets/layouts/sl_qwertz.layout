@@ -1,0 +1,10 @@
+# Slovenščina, QWERTZ (the Slovenian keyboard). č š ž (and ć đ for names) on long press of the Latin base letter.
+name: Slovenščina (QWERTZ)
+locale: sl-SI
+script: latin
+letters: qwertzuiopasdfghjklyxcvbnm
+---
+q[1] w[2] e[3] r[4] t[5] z[6ž] u[7] i[8] o[9] p[0]
+{gap:0.5} a s[š] d[đ] f g h j k l {gap:0.5}
+{shift}*1.5 y x c[čć] v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

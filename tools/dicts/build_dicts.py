@@ -21,7 +21,9 @@ import kdic
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# lang -> dict(n=max words, script=regex script name, apostrophe=bool, single=letters allowed as one-letter words)
+# lang -> dict(n=max words, script=regex script name, apostrophe=bool, single=letters allowed as one-letter words,
+#              extra=letters always kept, banned=letters that put a word out (words of a neighbouring language that
+#              wordfreq mixes in), middot=True keeps Catalan "l·l" words such as col·legi)
 LANGS = {
     "en": dict(n=60000, script="Latin", apostrophe=True, single="ai", extra="àáâäçèéêëìíîïñòóôöùúûü"),
     "de": dict(n=60000, script="Latin", single="", extra="ß", eszett=True),
@@ -37,14 +39,15 @@ LANGS = {
     "pl": dict(n=60000, script="Latin", single="aiouwz", extra="ąćęłńóśźż"),
     "cs": dict(n=60000, script="Latin", single="aikosuvz", extra="áčďéěíňóřšťúůýž"),
     "ru": dict(n=60000, script="Cyrillic", single="авикосуя", extra="абвгдежзийклмнопрстуфхцчшщъыьэюяё"),
-    "uk": dict(n=60000, script="Cyrillic", apostrophe=True, single="авзийіоуяє", extra="абвгдежзийклмнопрстуфхцчшщьюяєіїґ"),
+    "uk": dict(n=60000, script="Cyrillic", apostrophe=True, single="авзийіоуяє", extra="абвгдежзийклмнопрстуфхцчшщьюяєіїґ",
+               banned="ыэъё"),  # Russian-only letters: the words that carry them (это, было, ...) are not Ukrainian
     "el": dict(n=46000, script="Greek", single="οηα", extra="αβγδεζηθικλμνξοπρστυφχψωάέήίόύώϊϋΐΰς", final_sigma=True),
     "tr": dict(n=60000, script="Latin", single="o", extra="âçöüğışî"),
     "he": dict(n=60000, script="Hebrew", single=""),
     "ar": dict(n=60000, script="Arabic", single=""),
     "hi": dict(n=26000, script="Devanagari", single=""),
     # cheap extras
-    "ca": dict(n=40000, script="Latin", single="aeioy"),
+    "ca": dict(n=40000, script="Latin", single="aeioy", middot=True, banned="ñ"),  # ñ: Spanish words in Catalan text
     "bg": dict(n=37000, script="Cyrillic", single="авзикос"),
     "hu": dict(n=46000, script="Latin", single="aés"),
     "ro": dict(n=43000, script="Latin", single="aeiou"),
@@ -67,6 +70,9 @@ cialis swastika domination hardcore kinky lovemaking masturbation masturbate eja
 neonazi nsfw xxx xx sodomy voyeur swinger topless sadism scat escort hooker clitoris bikini undressing fingering
 grope groped snatch snatched snatcher snatchers snatches snatching bareback lolita vibrator vibrators paedophile
 paedophiles pedophile bestiality fellatio cunnilingus twinkies twink twinks skeet mong smut spunk spunky""".split())
+
+# Catalan "l·l" (col·legi, il·lusió): one middle dot between two l, the only place the dot occurs
+MIDDOT_WORD = regex.compile(r"[^\u00b7]*l\u00b7l[^\u00b7]*")
 
 MIN_CHAR_SHARE = 0.00003  # beyond the explicit `extra` letters, a letter must carry this share of all letters
 MAX_LEN = 25
@@ -107,6 +113,8 @@ def candidate_words(lang, cfg, wf):
     single = set(cfg.get("single", ""))
     base = set("abcdefghijklmnopqrstuvwxyz") if script == "Latin" else set()
     extra = set(cfg.get("extra", ""))
+    banned = set(cfg.get("banned", ""))
+    middot = cfg.get("middot", False)
 
     words = []
     for w in raw:
@@ -118,7 +126,12 @@ def candidate_words(lang, cfg, wf):
                 continue
             if w.endswith("σ"):
                 w = w[:-1] + "ς"  # wordfreq folds the final sigma into sigma
+        if banned and any(c in banned for c in w):
+            continue
+        if "\u00b7" in w and not (middot and MIDDOT_WORD.fullmatch(w)):
+            continue
         core = w.replace("'", "") if apostrophe else w
+        core = core.replace("\u00b7", "")
         if not core or not all(letter.fullmatch(c) for c in core):
             continue
         if "'" in w and (not apostrophe or w.startswith("'") or w.endswith("'") or w.count("'") != 1):
@@ -134,11 +147,14 @@ def candidate_words(lang, cfg, wf):
     total = 0
     for w in words[: cfg["n"]]:
         for c in w:
-            if c != "'":
+            if c != "'" and c != "\u00b7":
                 counts[c] = counts.get(c, 0) + 1
                 total += 1
     allowed = {c for c, k in counts.items() if k / total >= MIN_CHAR_SHARE} | base | extra | {"'"}
     allowed = {c for c in allowed if c == "'" or letter.fullmatch(c)}
+    allowed -= banned
+    if middot:
+        allowed.add("\u00b7")
     kept = [w for w in words if all(c in allowed for c in w)]
     return kept, sorted(allowed)
 

@@ -55,4 +55,27 @@
     <string name="subtype_he">עברית</string>
     <string name="subtype_ar">العربية</string>
     <string name="subtype_hi">हिन्दी (experimental)</string>
+    <string name="subtype_it">Italiano</string>
+    <string name="subtype_pt">Português (Brasil)</string>
+    <string name="subtype_tr">Türkçe</string>
+    <string name="subtype_nl">Nederlands</string>
+    <string name="subtype_pl">Polski</string>
+    <string name="subtype_sv">Svenska</string>
+    <string name="subtype_da">Dansk</string>
+    <string name="subtype_nb">Norsk bokmål</string>
+    <string name="subtype_fi">Suomi</string>
+    <string name="subtype_cs">Čeština</string>
+    <string name="subtype_sk">Slovenčina</string>
+    <string name="subtype_sl">Slovenščina</string>
+    <string name="subtype_hu">Magyar</string>
+    <string name="subtype_ro">Română</string>
+    <string name="subtype_ca">Català</string>
+    <string name="subtype_id">Bahasa Indonesia</string>
+    <string name="subtype_ms">Bahasa Melayu</string>
+    <string name="subtype_fil">Filipino</string>
+    <string name="subtype_lt">Lietuvių</string>
+    <string name="subtype_lv">Latviešu</string>
+    <string name="subtype_is">Íslenska (experimental)</string>
+    <string name="subtype_uk">Українська</string>
+    <string name="subtype_bg">Български (experimental)</string>
 </resources>

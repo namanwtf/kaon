@@ -1,0 +1,10 @@
+# Íslenska, QWERTY with ð æ ö þ on their own keys. EXPERIMENTAL: the placement of those four keys follows the usual phone arrangement but was not checked against a native keyboard.
+name: Íslenska (QWERTY, experimental)
+locale: is-IS
+script: latin
+letters: qwertyuiopðasdfghjklæözxcvbnmþ
+---
+q[1] w[2] e[3é] r[4] t[5] y[6ý] u[7ú] i[8í] o[9ó] p[0] ð
+a[á] s d f g h j k l æ ö
+{shift}*1.5 z x c v b n m þ {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

@@ -1,0 +1,10 @@
+# Português (Brasil; the same QWERTY serves Portugal), QWERTY with ç on its own key as on the ABNT2 and Portuguese keyboards; accents on long press.
+name: Português (Brasil)
+locale: pt-BR
+script: latin
+letters: qwertyuiopasdfghjklçzxcvbnm
+---
+q[1] w[2] e[3éê] r[4] t[5] y[6] u[7úü] i[8í] o[9óõô] p[0]
+a[áàâã] s d f g h j k l ç
+{shift}*1.5 z x c v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

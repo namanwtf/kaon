@@ -1,0 +1,11 @@
+# Українська, ЙЦУКЕН (the Ukrainian keyboard): і ї є on their own keys, ґ on long press of г, and a key for the apostrophe (м'ясо, п'ять).
+name: Українська (ЙЦУКЕН)
+locale: uk-UA
+script: cyrillic
+lettersLabel: АБВ
+letters: йцукенгшщзхїфівапролджєячсмитьбю
+---
+й[1] ц[2] у[3] к[4] е[5] н[6] г[7ґ] ш[8] щ[9] з[0] х ї
+{gap:0.5} ф і в а п р о л д ж є {gap:0.5}
+{shift}*1 я ч с м и т ь б ю ' {delete}*1
+{layer:symbols}*1.5 {lang} {comma} {space}*6 {period}[,?!:;'"-…] {enter}*1.5

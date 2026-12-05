@@ -1,0 +1,10 @@
+# Svenska, QWERTY with å ä ö on their own keys as on the Swedish keyboard. Long press ö and ä for ø and æ.
+name: Svenska (QWERTY)
+locale: sv-SE
+script: latin
+letters: qwertyuiopåasdfghjklöäzxcvbnm
+---
+q[1] w[2] e[3éèêë] r[4] t[5] y[6ý] u[7üúùû] i[8íìîï] o[9óòô] p[0] å
+a[áàâ] s d f g h j k l ö[ø] ä[æ]
+{shift}*2 z x c[ç] v b n[ñ] m {delete}*2
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

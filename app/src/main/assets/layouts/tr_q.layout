@@ -1,0 +1,10 @@
+# Türkçe, Turkish Q (the national standard): ı ğ ü on the top row, ş i on the middle row, ö ç on the bottom row. Shift maps i to İ and ı to I.
+name: Türkçe (Q)
+locale: tr-TR
+script: latin
+letters: qwertyuıopğüasdfghjklşizxcvbnmöç
+---
+q[1] w[2] e[3] r[4] t[5] y[6] u[7û] ı[8] o[9] p[0] ğ ü
+{gap:0.5} a[â] s d f g h j k l ş i[î] {gap:0.5}
+{shift}*1.5 z x c v b n m ö ç {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*6 {period}[,?!:;'"-…] {enter}*1.5

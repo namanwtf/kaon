@@ -25,6 +25,7 @@ import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.dictation.DictationPhase
 import io.github.namanwtf.kaon.dictation.DictationProblem
 import io.github.namanwtf.kaon.gesture.FlickCase
+import io.github.namanwtf.kaon.ime.CaseText
 import io.github.namanwtf.kaon.gesture.FlickHintFader
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.ime.AutoShift
@@ -1242,16 +1243,18 @@ class KeyboardView(context: Context) : View(context) {
         return more
     }
 
+    private fun flickLocale(): java.util.Locale = CaseText.localeOf(layout?.locale ?: "")
+
     private fun fitFlickHint(i: Int, word: String?) {
         if (word == null || i >= geometry.keyCount) {
             flickShownLower[i] = word
-            flickShownUpper[i] = word?.let { FlickCase.shifted(it) }
+            flickShownUpper[i] = word?.let { FlickCase.shifted(it, flickLocale()) }
             return
         }
         flickPaint.textSize = baseTextSize * FLICK_TEXT
         val maxWidth = geometry.keyWidth(i) * 0.94f
         flickShownLower[i] = fitText(word, maxWidth)
-        flickShownUpper[i] = fitText(FlickCase.shifted(word), maxWidth)
+        flickShownUpper[i] = fitText(FlickCase.shifted(word, flickLocale()), maxWidth)
     }
 
     /** [text] cut at a letter boundary, with an ellipsis, so that it is at most [maxWidth] wide. */

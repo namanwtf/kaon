@@ -1,0 +1,10 @@
+# Magyar, QWERTZ. é á ő on their own keys (the most frequent accented letters); ó ö ú ü ű on long press of o and u; í on i.
+name: Magyar (QWERTZ)
+locale: hu-HU
+script: latin
+letters: qwertzuiopőasdfghjkléáyxcvbnm
+---
+q[1] w[2] e[3] r[4] t[5] z[6] u[7úüű] i[8í] o[9óö] p[0] ő
+a s d f g h j k l é á
+{shift}*2 y x c v b n m {delete}*2
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

@@ -1,0 +1,10 @@
+# Română, QWERTY. ă â î ș ț (comma below, as in the dictionary) on long press of a i s t.
+name: Română (QWERTY)
+locale: ro-RO
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3] r[4] t[5ț] y[6] u[7] i[8î] o[9] p[0]
+{gap:0.5} a[ăâ] s[ș] d f g h j k l {gap:0.5}
+{shift}*1.5 z x c v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

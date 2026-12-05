@@ -1,0 +1,10 @@
+# Català, QWERTY. Accents and ç on long press, and the middle dot of l·l (col·legi) on long press of l; the apostrophe has its own key for elision (l'amic, d'aigua).
+name: Català (QWERTY)
+locale: ca-ES
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3éè] r[4] t[5] y[6] u[7úü] i[8íï] o[9òó] p[0]
+{gap:0.5} a[àá] s d f g h j k l[·] {gap:0.5}
+{shift}*1 z x c[ç] v b n[ñ] m ' {delete}*1
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

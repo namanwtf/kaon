@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.gesture
 
 import android.graphics.Rect
 import io.github.namanwtf.kaon.gestures.ActionPolicy
+import io.github.namanwtf.kaon.ime.CaseText
 import io.github.namanwtf.kaon.gestures.FlickDir
 import io.github.namanwtf.kaon.gestures.GestureClassifier
 import io.github.namanwtf.kaon.gestures.GestureEvent
@@ -194,7 +195,7 @@ class KeyboardGestureInterpreter(
         when (val action = policy.actionFor(event, key)) {
             is KeyAction.InsertPredictedWord -> {
                 val word = view.flickWordFor(index) ?: return
-                val cased = FlickCase.apply(word, view.shiftState) // before the one-shot shift is used up
+                val cased = FlickCase.apply(word, view.shiftState, CaseText.localeOf(layout.locale)) // before the one-shot shift is used up
                 view.consumeShift()
                 view.feedback.tick(view)
                 outcome = Outcome.CONSUMED

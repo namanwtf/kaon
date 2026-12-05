@@ -1,0 +1,11 @@
+# Български, БДС (the Bulgarian standard keyboard). EXPERIMENTAL: written from the standard BDS arrangement, not checked by a native speaker.
+name: Български (БДС, experimental)
+locale: bg-BG
+script: cyrillic
+lettersLabel: АБВ
+letters: уеишщксдзцьяаожгтнвмчюйъфхпрлб
+---
+у[1] е[2] и[3ѝ] ш[4] щ[5] к[6] с[7] д[8] з[9] ц[0]
+ь я а о ж г т н в м ч
+{shift}*1 ю й ъ ф х п р л б {delete}*1
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

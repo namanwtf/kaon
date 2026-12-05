@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.gesture
 
 import android.content.Context
 import io.github.namanwtf.kaon.ime.Candidate
+import io.github.namanwtf.kaon.ime.CaseText
 import io.github.namanwtf.kaon.ime.CandidateKind
 import io.github.namanwtf.kaon.ime.SuggestionRequest
 import io.github.namanwtf.kaon.ime.KaonPrediction
@@ -63,32 +64,33 @@ class SeedFlickPredictor(private val source: SwipeWordSource) : FlickPredictor {
     private var seed: List<String> = emptyList() // most frequent first
 
     override fun predict(request: SuggestionRequest, candidates: List<Candidate>): List<FlickWord> {
+        val locale = CaseText.localeOf(request.locale.ifEmpty { request.languageId })
         val typedRaw = request.composing
-        val typed = typedRaw.lowercase()
+        val typed = CaseText.lower(typedRaw, locale)
         val out = ArrayList<FlickWord>(MAX_WORDS)
         val taken = HashSet<String>(MAX_WORDS * 2)
         for (c in candidates) {
             if (c.kind == CandidateKind.TYPED) continue
-            add(out, taken, typed, c.text)
+            add(out, taken, typed, c.text, locale)
         }
         for (w in seedFor(request.languageId)) {
             if (out.size >= MAX_WORDS) break
-            if (w.length > typed.length && w.startsWith(typed)) add(out, taken, typed, matchCase(typedRaw, w))
+            if (w.length > typed.length && w.startsWith(typed)) add(out, taken, typed, matchCase(typedRaw, w, locale), locale)
         }
         return out
     }
 
-    private fun add(out: MutableList<FlickWord>, taken: MutableSet<String>, typedLower: String, word: String) {
-        if (word.length <= typedLower.length || !word.lowercase().startsWith(typedLower)) return
+    private fun add(out: MutableList<FlickWord>, taken: MutableSet<String>, typedLower: String, word: String, locale: java.util.Locale) {
+        if (word.length <= typedLower.length || !CaseText.lower(word, locale).startsWith(typedLower)) return
         val cp = word.codePointAt(typedLower.length)
-        val letter = String(Character.toChars(Character.toLowerCase(cp)))
+        val letter = CaseText.lower(String(Character.toChars(cp)), locale)
         if (taken.add(letter)) out += FlickWord(letter, word)
     }
 
-    /** The typed prefix keeps its capitals: "He" completes to "Hello", "HE" to "HELLO". */
-    private fun matchCase(typed: String, word: String): String = when {
-        typed.length > 1 && typed.all { it.isUpperCase() } -> word.uppercase()
-        typed.isNotEmpty() && typed[0].isUpperCase() -> word.replaceFirstChar { it.uppercase() }
+    /** The typed prefix keeps its capitals: "He" completes to "Hello", "HE" to "HELLO" (Turkish "İy" to "İyi", "IL" to "ILIK"). */
+    private fun matchCase(typed: String, word: String, locale: java.util.Locale): String = when {
+        typed.length > 1 && typed.all { it.isUpperCase() } -> CaseText.upper(word, locale)
+        typed.isNotEmpty() && typed[0].isUpperCase() -> CaseText.capitalizeFirst(word, locale)
         else -> word
     }
 

@@ -1,0 +1,10 @@
+# Suomi, QWERTY with å ä ö on their own keys as on the Finnish keyboard. š and ž (used in loan words and names) on long press.
+name: Suomi (QWERTY)
+locale: fi-FI
+script: latin
+letters: qwertyuiopåasdfghjklöäzxcvbnm
+---
+q[1] w[2] e[3é] r[4] t[5] y[6] u[7ü] i[8] o[9] p[0] å
+a s[š] d f g h j k l ö ä
+{shift}*2 z[ž] x c v b n m {delete}*2
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

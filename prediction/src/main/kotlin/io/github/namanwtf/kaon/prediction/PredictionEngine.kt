@@ -612,7 +612,7 @@ class PredictionEngine(
         var letters = 0
         for (c in s) {
             if (Character.isLetter(c)) letters++
-            else if (c == '\'' || c == '’') continue
+            else if (c == '\'' || c == '’' || c == '\u00b7') continue // apostrophes and the Catalan middle dot (col·legi)
             else {
                 val t = Character.getType(c)
                 if (t != Character.NON_SPACING_MARK.toInt() && t != Character.COMBINING_SPACING_MARK.toInt()) return false
