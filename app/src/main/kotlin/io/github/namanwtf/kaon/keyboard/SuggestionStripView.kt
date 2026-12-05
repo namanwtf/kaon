@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Bundle
@@ -21,6 +22,12 @@ import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
 
 /**
+ * What the strip shows while a dictation is going on or has failed: a line of [text] (a running transcript when
+ * [transcript] is true, so the end of it matters) and, when there is something to do about a problem, a pill button.
+ */
+class VoiceStripStatus(val text: String, val transcript: Boolean, val actionLabel: String? = null)
+
+/**
  * The three-slot suggestion strip above the keys. Tapping a slot reports its index to [onCandidateClick]. When there is
  * nothing to suggest and the field is incognito it shows a small incognito marker instead.
  */
@@ -28,6 +35,13 @@ import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
 class SuggestionStripView(context: Context) : View(context) {
 
     var onCandidateClick: ((Int) -> Unit)? = null
+
+    /** The pill button of the voice status was tapped. */
+    var onVoiceAction: (() -> Unit)? = null
+
+    /** While not null the strip shows the dictation status instead of suggestions. */
+    var voice: VoiceStripStatus? = null
+        private set
 
     var incognito = false
         set(value) {
@@ -47,6 +61,9 @@ class SuggestionStripView(context: Context) : View(context) {
     private val incognitoIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_incognito)!!.mutate()
     private val incognitoLabel = context.getString(R.string.incognito_hint)
     private var pressedSlot = -1
+    private val pill = RectF()
+    private var pillPressed = false
+    private var voiceShown: CharSequence = ""
     private val textPx = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, TEXT_SP, resources.displayMetrics)
     private val smallPx = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
 
@@ -64,15 +81,30 @@ class SuggestionStripView(context: Context) : View(context) {
     /** Each suggestion is a virtual view, so TalkBack can read and activate it. */
     private inner class SlotAccessibility : ExploreByTouchHelper(this@SuggestionStripView) {
         override fun getVirtualViewAt(x: Float, y: Float): Int {
+            if (voice != null) return if (pill.contains(x, y)) 0 else INVALID_ID
             val slot = (x / (width / SLOTS.toFloat())).toInt().coerceIn(0, SLOTS - 1)
             return if (candidates.getOrNull(slot) != null) slot else INVALID_ID
         }
 
         override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
+            val v = voice
+            if (v != null) {
+                if (v.actionLabel != null) virtualViewIds.add(0)
+                return
+            }
             for (i in 0 until minOf(SLOTS, candidates.size)) virtualViewIds.add(i)
         }
 
         override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
+            val v = voice
+            if (v != null) {
+                node.contentDescription = v.actionLabel ?: ""
+                node.className = "android.widget.Button"
+                node.setBoundsInParent(Rect(pill.left.toInt(), pill.top.toInt(), pill.right.toInt(), pill.bottom.toInt()))
+                node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+                node.isClickable = true
+                return
+            }
             val c = candidates.getOrNull(id)
             val slotW = width / SLOTS
             node.contentDescription = if (c == null) "" else context.getString(R.string.suggestion_slot, c.text)
@@ -83,7 +115,12 @@ class SuggestionStripView(context: Context) : View(context) {
         }
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
-            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK || candidates.getOrNull(id) == null) return false
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
+            if (voice != null) {
+                onVoiceAction?.invoke()
+                return true
+            }
+            if (candidates.getOrNull(id) == null) return false
             onCandidateClick?.invoke(id)
             return true
         }
@@ -93,6 +130,38 @@ class SuggestionStripView(context: Context) : View(context) {
         theme = t
         incognitoIcon.setTint(t.hintText)
         invalidate()
+    }
+
+    /** Shows (or, with null, hides) the dictation status. A change is announced to screen readers. */
+    fun setVoiceStatus(status: VoiceStripStatus?) {
+        val changed = status?.text != voice?.text || status?.actionLabel != voice?.actionLabel
+        voice = status
+        pillPressed = false
+        relayoutVoice()
+        a11y.invalidateRoot()
+        invalidate()
+        // the live transcript changes many times a second: only the state words are announced
+        if (status != null && changed && !status.transcript) announceForAccessibility(status.text)
+    }
+
+    /** Fits the status line and places the pill; the transcript keeps its end when it does not fit. */
+    private fun relayoutVoice() {
+        val v = voice ?: return
+        if (width <= 0) return
+        val pad = 16f * density
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = smallPx * 1.15f
+        var right = width - pad
+        if (v.actionLabel != null) {
+            val pw = paint.measureText(v.actionLabel) + 28f * density
+            val ph = 30f * density
+            pill.set(width - pad - pw, (height - ph) / 2f, width - pad, (height + ph) / 2f)
+            right = pill.left - 10f * density
+        } else pill.setEmpty()
+        val avail = (right - pad).coerceAtLeast(0f)
+        voiceShown = TextUtils.ellipsize(
+            v.text, android.text.TextPaint(paint), avail, if (v.transcript) TextUtils.TruncateAt.START else TextUtils.TruncateAt.END,
+        )
     }
 
     fun setCandidates(list: List<Candidate>) {
@@ -109,6 +178,7 @@ class SuggestionStripView(context: Context) : View(context) {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         relayoutText()
+        relayoutVoice()
     }
 
     /** Ellipsizes each candidate to its slot once, so drawing allocates nothing. */
@@ -126,6 +196,10 @@ class SuggestionStripView(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawColor(theme.stripBackground)
+        if (voice != null) {
+            drawVoice(canvas)
+            return
+        }
         val slotW = width / SLOTS.toFloat()
         paint.textSize = textPx
         val any = candidates.isNotEmpty()
@@ -151,6 +225,25 @@ class SuggestionStripView(context: Context) : View(context) {
         }
     }
 
+    private fun drawVoice(canvas: Canvas) {
+        val v = voice ?: return
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = smallPx * 1.15f
+        paint.textAlign = Paint.Align.LEFT
+        paint.getFontMetrics(fm)
+        val baseline = height * 0.5f - (fm.ascent + fm.descent) * 0.5f
+        paint.color = if (v.transcript) theme.stripText else theme.stripAccentText
+        canvas.drawText(voiceShown, 0, voiceShown.length, 16f * density, baseline, paint)
+        if (v.actionLabel != null && !pill.isEmpty) {
+            paint.color = if (pillPressed) theme.accentKeyFillPressed else theme.accentKeyFill
+            canvas.drawRoundRect(pill, pill.height() / 2f, pill.height() / 2f, paint)
+            paint.color = theme.accentKeyText
+            paint.textAlign = Paint.Align.CENTER
+            canvas.drawText(v.actionLabel, pill.centerX(), baseline, paint)
+        }
+        paint.textAlign = Paint.Align.CENTER
+    }
+
     private fun drawIncognito(canvas: Canvas) {
         val half = (9f * density).toInt()
         val cx = width / 2
@@ -171,6 +264,7 @@ class SuggestionStripView(context: Context) : View(context) {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (voice != null) return onVoiceTouch(e)
         val slot = (e.x / (width / SLOTS.toFloat())).toInt().coerceIn(0, SLOTS - 1)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
@@ -191,6 +285,33 @@ class SuggestionStripView(context: Context) : View(context) {
             }
             MotionEvent.ACTION_CANCEL -> {
                 pressedSlot = -1
+                invalidate()
+            }
+        }
+        return true
+    }
+
+    /** In voice mode the only touch target is the pill. */
+    private fun onVoiceTouch(e: MotionEvent): Boolean {
+        val on = voice?.actionLabel != null && pill.contains(e.x, e.y)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                if (on != pillPressed) {
+                    pillPressed = on
+                    invalidate()
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                val hit = pillPressed && on
+                pillPressed = false
+                invalidate()
+                if (hit) {
+                    onVoiceAction?.invoke()
+                    performClick()
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                pillPressed = false
                 invalidate()
             }
         }

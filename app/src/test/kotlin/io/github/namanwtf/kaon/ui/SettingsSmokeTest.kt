@@ -109,7 +109,7 @@ class SettingsSmokeTest {
     fun voiceScreenOffersTheInstallButtonOnlyWhenMissing() {
         var installs = 0
         rule.setContent {
-            KaonTheme(dark) { VoiceScreen(VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = { installs++ }, onOpenSetup = {}, onBack = {}) }
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = { installs++ }, onOpenSetup = {}, onBack = {}) }
         }
         rule.onNodeWithText("Install add-on").performClick()
         assertEquals(1, installs)
@@ -177,9 +177,9 @@ class SettingsSmokeTest {
     @Test
     fun voiceScreenMakesNoClaimsWhenTheAddonIsNotAvailable() {
         rule.setContent {
-            KaonTheme(dark) { VoiceScreen(VoiceAddonState.NOT_INSTALLED, canInstall = false, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.NOT_INSTALLED, canInstall = false, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
         }
-        rule.onNodeWithText("Voice typing is not available in this build yet.", substring = true).assertExists()
+        rule.onNodeWithText("Voice typing is not available in this build.", substring = true).assertExists()
         assertTrue(rule.onAllNodesWithText("Install add-on").fetchSemanticsNodes().isEmpty(), "no dead install button")
         assertTrue(rule.onAllNodesWithText("microphone", substring = true).fetchSemanticsNodes().isEmpty(), "no microphone claims")
         shot("voice_unavailable")
@@ -188,9 +188,69 @@ class SettingsSmokeTest {
     @Test
     fun voiceScreenMentionsTheMicrophoneKeyOnlyWhenReady() {
         rule.setContent {
-            KaonTheme(dark) { VoiceScreen(VoiceAddonState.READY, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.READY, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
         }
-        rule.onNodeWithText("microphone key", substring = true).assertExists()
+        rule.onNodeWithText("The add-on is ready.", substring = true).assertExists()
+    }
+
+    @Test
+    fun voiceScreenExplainsAnAddonThatIsNotSignedLikeTheKeyboardAndLinksToTheRelease() {
+        var installs = 0
+        rule.setContent {
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.UNTRUSTED, canInstall = true, canOpenSetup = false, onInstall = { installs++ }, onOpenSetup = {}, onBack = {}) }
+        }
+        rule.onNodeWithText("signed with a different key", substring = true).assertExists()
+        rule.onNodeWithText("Install add-on").performClick()
+        assertEquals(1, installs)
+        assertTrue(rule.onAllNodesWithText("Open add-on setup").fetchSemanticsNodes().isEmpty(), "no setup screen of an add-on we do not trust")
+    }
+
+    @Test
+    fun voiceScreenSendsAnInstalledAddonToItsSetupWhenItNeedsIt() {
+        var opens = 0
+        rule.setContent {
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.NEEDS_SETUP, canInstall = true, canOpenSetup = true, onInstall = {}, onOpenSetup = { opens++ }, onBack = {}) }
+        }
+        rule.onNodeWithText("Open add-on setup").performClick()
+        assertEquals(1, opens)
+        assertTrue(rule.onAllNodesWithText("Install add-on").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun voiceScreenExplainsTheAddonAndWhatTheKeyboardDoesNotHave() {
+        rule.setContent {
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
+        }
+        rule.onNodeWithText("separate, optional add-on", substring = true).assertExists()
+        rule.onNodeWithText("The keyboard has no microphone access and no internet access.", substring = true).performScrollTo().assertExists()
+        rule.onNodeWithText("never goes online", substring = true).assertExists()
+    }
+
+    @Test
+    fun voiceSwitchesAreBoundToThePrefsAndDefaultSensibly() {
+        rule.setContent {
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.READY, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
+        }
+        assertTrue(prefs.voiceKey)
+        assertTrue(prefs.voiceLiveText)
+        assertTrue(!prefs.voiceAutoLanguage, "a fixed language is the default: faster and more reliable")
+        rule.onNodeWithText("Microphone key").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(!prefs.voiceKey)
+        rule.onNodeWithText("Show words while you speak").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(!prefs.voiceLiveText)
+        rule.onNodeWithText("Detect the language").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(prefs.voiceAutoLanguage)
+    }
+
+    @Test
+    fun homeSaysWhenTheAddonDoesNotMatch() {
+        rule.setContent {
+            KaonTheme(dark) { HomeScreen(rememberPrefsModel(prefs), ImeStatus.NONE, VoiceAddonState.UNTRUSTED, true, "1.0", onNavigate = {}) }
+        }
+        rule.onNodeWithText("Add-on does not match this keyboard").assertExists()
     }
 
     @Test

@@ -22,10 +22,11 @@
     <string name="ui_nav_languages">Languages and layouts</string>
     <string name="ui_nav_languages_summary">%1$d in use</string>
     <string name="ui_nav_voice">Voice typing</string>
-    <string name="ui_nav_voice_unavailable">Optional add-on, not available yet</string>
+    <string name="ui_nav_voice_unavailable">Optional add-on, not available in this build</string>
     <string name="ui_nav_voice_not_installed">Add-on not installed</string>
     <string name="ui_nav_voice_needs_setup">Add-on needs setup</string>
     <string name="ui_nav_voice_ready">Add-on ready</string>
+    <string name="ui_nav_voice_untrusted">Add-on does not match this keyboard</string>
     <string name="ui_nav_privacy">Privacy</string>
     <string name="ui_nav_privacy_summary">Nothing leaves your phone</string>
     <string name="ui_nav_about">About</string>
@@ -121,14 +122,24 @@
 
     <!-- voice -->
     <string name="ui_voice_title">Voice typing</string>
-    <string name="ui_voice_intro">Kaon Voice is a separate, optional add-on that turns your speech into text on your phone.</string>
-    <string name="ui_voice_intro_unavailable">Voice typing is planned as a separate, optional add-on.</string>
-    <string name="ui_voice_unavailable">Voice typing is not available in this build yet. The keyboard does not need it.</string>
-    <string name="ui_voice_not_installed">The Kaon Voice add-on is not installed. It is optional, and the keyboard works fully without it.</string>
+    <string name="ui_voice_intro">Kaon Voice is a separate, optional add-on that turns your speech into text on your phone, with no internet. The keyboard only receives the text.</string>
+    <string name="ui_voice_intro_unavailable">Voice typing is an optional add-on that this build does not offer.</string>
+    <string name="ui_voice_unavailable">Voice typing is not available in this build. The keyboard does not need it.</string>
+    <string name="ui_voice_not_installed">The Kaon Voice add-on is not installed. It is optional, and the keyboard works fully without it. The button opens the download page in your browser; the keyboard itself never goes online.</string>
+    <string name="ui_voice_untrusted">An add-on is installed, but it is signed with a different key than this keyboard, so the keyboard will not use it. Install the add-on from the same release as the keyboard.</string>
     <string name="ui_voice_needs_setup">The add-on is installed. Open it once to allow the microphone and get the speech model ready.</string>
     <string name="ui_voice_ready">The add-on is ready. Use the microphone key on the keyboard to dictate.</string>
     <string name="ui_voice_install">Install add-on</string>
     <string name="ui_voice_open_setup">Open add-on setup</string>
+    <string name="ui_voice_section_dictation">Dictation</string>
+    <string name="ui_voice_key">Microphone key</string>
+    <string name="ui_voice_key_summary">Show a microphone key next to the space bar once the add-on is installed. Not shown in password, email and web address fields.</string>
+    <string name="ui_voice_live">Show words while you speak</string>
+    <string name="ui_voice_live_summary">Shows the text on the suggestion strip as it is recognised. Switch it off to save a little battery.</string>
+    <string name="ui_voice_auto_language">Detect the language</string>
+    <string name="ui_voice_auto_language_summary">Let the add-on work out which language you speak, instead of using the keyboard\'s current language. Slower, and less sure for short phrases.</string>
+    <string name="ui_voice_how_title">How it works</string>
+    <string name="ui_voice_how_body">Tap the microphone key, speak, and tap it again when you are done. The text is typed where the cursor is, and never sent for you. One backspace right after removes all of it. Nothing is dictated into a password field, and nothing from a dictation is learned in an incognito field.</string>
     <string name="ui_voice_privacy_title">Why it is a separate app</string>
     <string name="ui_voice_privacy_body">The keyboard has no microphone access and no internet access. The add-on holds the only microphone permission, has no internet access either, and listens only while you are dictating. Your speech is turned into text on your phone and never leaves it.</string>
 

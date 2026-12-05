@@ -44,6 +44,13 @@ data class InputProfile(
             ((inputType and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER &&
                 (inputType and InputType.TYPE_MASK_VARIATION) == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
 
+    /**
+     * Dictation may write here: a plain text field (not a number, phone, email or URL field) that is not a password
+     * field. The microphone key is only offered, and a transcript only inserted, where this is true.
+     */
+    val allowsDictation: Boolean
+        get() = layer == LayerKind.LETTERS && variant == FieldVariant.TEXT && !isPassword
+
     companion object {
         /** Profile used when no field is attached. */
         val NONE = InputProfile(LayerKind.LETTERS, FieldVariant.TEXT, false, false, false, EnterAction.NEWLINE, 0, false)

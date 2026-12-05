@@ -95,6 +95,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Never learn from what is typed, in any field. */
         const val INCOGNITO_FORCE = "incognito_force"
 
+        /** Boolean. Show the microphone key on the bottom row (only once the Kaon Voice add-on is installed). */
+        const val VOICE_KEY = "voice_key"
+
+        /** Boolean. Show the running transcript on the strip while speaking (asks the add-on for partial results). */
+        const val VOICE_LIVE_TEXT = "voice_live_text"
+
+        /** Boolean. Let the add-on detect the spoken language instead of using the active layout's language. */
+        const val VOICE_AUTO_LANGUAGE = "voice_auto_language"
+
         /** Int ms. How long a key must be held to open its popup. */
         const val LONG_PRESS_DELAY_MS = "long_press_delay_ms"
 
@@ -109,8 +118,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, AUTO_CAPITALISE, AUTO_CORRECT, SUGGESTIONS,
             DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS,
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
-            GESTURE_SWIPE_RIGHT_UNDO, INCOGNITO_FORCE, LONG_PRESS_DELAY_MS, ENABLED_LAYOUTS,
-            CURRENT_LAYOUT,
+            GESTURE_SWIPE_RIGHT_UNDO, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
+            ENABLED_LAYOUTS, CURRENT_LAYOUT,
         )
     }
 
@@ -145,6 +154,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Off: a second, optional gesture on the same axis as swipe typing. */
         const val GESTURE_SWIPE_RIGHT_UNDO = false
         const val INCOGNITO_FORCE = false
+        const val VOICE_KEY = true
+        const val VOICE_LIVE_TEXT = true
+
+        /** Off: a fixed language (the layout's) is faster and more reliable for short phrases. */
+        const val VOICE_AUTO_LANGUAGE = false
         const val LONG_PRESS_DELAY_MS = 350
         const val ENABLED_LAYOUTS = "en_qwerty"
         const val CURRENT_LAYOUT = "en_qwerty"
@@ -259,6 +273,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var incognitoForce: Boolean
         get() = prefs.getBoolean(Keys.INCOGNITO_FORCE, Defaults.INCOGNITO_FORCE)
         set(v) = put(Keys.INCOGNITO_FORCE, v)
+    var voiceKey: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_KEY, Defaults.VOICE_KEY)
+        set(v) = put(Keys.VOICE_KEY, v)
+    var voiceLiveText: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_LIVE_TEXT, Defaults.VOICE_LIVE_TEXT)
+        set(v) = put(Keys.VOICE_LIVE_TEXT, v)
+    var voiceAutoLanguage: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_AUTO_LANGUAGE, Defaults.VOICE_AUTO_LANGUAGE)
+        set(v) = put(Keys.VOICE_AUTO_LANGUAGE, v)
     var longPressDelayMs: Int
         get() = prefs.getInt(Keys.LONG_PRESS_DELAY_MS, Defaults.LONG_PRESS_DELAY_MS).coerceIn(150, 1000)
         set(v) = put(Keys.LONG_PRESS_DELAY_MS, v.coerceIn(150, 1000))

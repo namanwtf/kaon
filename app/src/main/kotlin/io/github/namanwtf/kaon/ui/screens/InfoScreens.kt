@@ -56,6 +56,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun VoiceScreen(
+    model: PrefsModel,
     state: VoiceAddonState,
     canInstall: Boolean,
     canOpenSetup: Boolean,
@@ -72,6 +73,7 @@ fun VoiceScreen(
             !available -> R.string.ui_voice_unavailable to Glyph.INFO
             state == VoiceAddonState.NOT_INSTALLED -> R.string.ui_voice_not_installed to Glyph.MIC
             state == VoiceAddonState.NEEDS_SETUP -> R.string.ui_voice_needs_setup to Glyph.MIC
+            state == VoiceAddonState.UNTRUSTED -> R.string.ui_voice_untrusted to Glyph.INFO
             else -> R.string.ui_voice_ready to Glyph.CHECK
         }
         val ready = state == VoiceAddonState.READY
@@ -91,7 +93,7 @@ fun VoiceScreen(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             action = {
                 when (state) {
-                    VoiceAddonState.NOT_INSTALLED ->
+                    VoiceAddonState.NOT_INSTALLED, VoiceAddonState.UNTRUSTED ->
                         if (canInstall) KaonButton(stringResource(R.string.ui_voice_install), onInstall)
                     VoiceAddonState.NEEDS_SETUP ->
                         if (canOpenSetup) KaonButton(stringResource(R.string.ui_voice_open_setup), onOpenSetup)
@@ -100,6 +102,16 @@ fun VoiceScreen(
             },
         )
         if (available) {
+            SectionTitle(stringResource(R.string.ui_voice_section_dictation))
+            SettingsGroup {
+                PrefSwitchRow(model, R.string.ui_voice_key, KaonPrefs::voiceKey, summary = R.string.ui_voice_key_summary)
+                RowDivider()
+                PrefSwitchRow(model, R.string.ui_voice_live, KaonPrefs::voiceLiveText, summary = R.string.ui_voice_live_summary)
+                RowDivider()
+                PrefSwitchRow(model, R.string.ui_voice_auto_language, KaonPrefs::voiceAutoLanguage, summary = R.string.ui_voice_auto_language_summary)
+            }
+            SectionTitle(stringResource(R.string.ui_voice_how_title))
+            BodyNote(stringResource(R.string.ui_voice_how_body))
             SectionTitle(stringResource(R.string.ui_voice_privacy_title))
             SettingsGroup {
                 Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {

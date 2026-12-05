@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
 import android.text.TextUtils
+import io.github.namanwtf.kaon.dictation.DictationText
 import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gestures.CursorMove
@@ -80,6 +81,10 @@ class InputLogic(
     private class SwipeCommit(val word: String)
     private var lastSwipe: SwipeCommit? = null
 
+    /** The text of the last dictation (with the spaces added around it), while backspace can still remove it in one step. */
+    private class DictationCommit(val text: String, val replaced: String?)
+    private var lastDictation: DictationCommit? = null
+
     /** A word whose auto-correction was undone: it is not auto-corrected again while it stays the composing word. */
     private var rejectedWord: String? = null
 
@@ -151,6 +156,7 @@ class InputLogic(
         candidates = emptyList()
         lastAutoCorrect = null
         lastSwipe = null
+        lastDictation = null
         lastWordDeletion = null
         rejectedWord = null
         spaceAutoInserted = false
@@ -169,6 +175,7 @@ class InputLogic(
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
+            lastDictation = null
             val inWord = composing.isNotEmpty()
             if (profile.composing && TextUtil.isWordText(text, inWord)) {
                 typeWordChar(ed, text)
@@ -234,6 +241,7 @@ class InputLogic(
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
+            lastDictation = null
             val now = clock()
             if (tryDoublePeriod(ed, now)) return@batch
             pendingSpaceAfter = null
@@ -274,18 +282,22 @@ class InputLogic(
             when {
                 composing.isNotEmpty() -> {
                     lastSwipe = null
+                    lastDictation = null
                     deleteFromComposing(ed)
                 }
                 ed.hasSelection() -> {
                     lastAutoCorrect = null
                     lastSwipe = null
+                    lastDictation = null
                     ed.sendBackspace()
                 }
+                repeatCount == 0 && undoDictation(ed) -> {}
                 repeatCount == 0 && undoSwipe(ed) -> {}
                 repeatCount == 0 && undoAutoCorrect(ed) -> {}
                 else -> {
                     lastAutoCorrect = null
                     lastSwipe = null
+                    lastDictation = null
                     ed.sendBackspace()
                     if (repeatCount == 0) reopenWord(ed)
                 }
@@ -324,9 +336,93 @@ class InputLogic(
     private fun undoSwipe(ed: TextEditor): Boolean {
         val sw = lastSwipe ?: return false
         lastSwipe = null
+        lastDictation = null
         val tail = sw.word + " "
         if (ed.textBefore(tail.length).toString() != tail) return false
         ed.deleteSurroundingText(tail.length, 0)
+        return true
+    }
+
+    /** True when a transcript may be written into the current field (see [InputProfile.allowsDictation]). */
+    val dictationAllowed: Boolean get() = editor != null && profile.allowsDictation
+
+    /**
+     * Writes a dictated [raw] transcript into the field as one piece of text: the word being typed is finished first (as
+     * typed, nothing is corrected), a space is added before it when it follows a word and one after it when the text goes
+     * on, and a selection is replaced. Nothing is sent: no Enter, no editor action, whatever the text says.
+     *
+     * Not done (returns false) in password fields and everywhere [InputProfile.allowsDictation] is false. In an incognito
+     * field nothing is shown to the provider for learning; elsewhere the words are, like typed ones. One backspace
+     * right after removes the whole insertion again ([undoDictation]).
+     */
+    fun insertDictation(raw: String, language: String? = null): Boolean {
+        val ed = editor ?: return false
+        if (!profile.allowsDictation) return false
+        val text = DictationText.prepare(raw, language, profile.multiLine)
+        if (text.isEmpty()) return false
+        var inserted = ""
+        var replaced: String? = null
+        ed.batch {
+            lastAutoCorrect = null
+            lastSwipe = null
+            lastDictation = null
+            lastWordDeletion = null
+            rejectedWord = null
+            if (composing.isNotEmpty()) finishWord(ed, " ", allowCorrection = false)
+            else if (ed.hasSelection()) {
+                // kept in memory only, until the next edit, so one backspace can bring the replaced text back
+                replaced = ed.selectedText()?.toString()?.takeIf { it.length <= MAX_RESTORABLE_SELECTION }
+                ed.commitText("")
+            }
+            val sb = StringBuilder()
+            val before = ed.textBefore(WORD_LOOKBACK)
+            val last = before.lastOrNull()
+            if (last != null && !last.isWhitespace() && TextUtil.OPENERS.indexOf(last) < 0 && last != '-' && last != '/') sb.append(' ')
+            sb.append(text)
+            val next = ed.textAfter(1)
+            val spaceWanted = smartText && !text.last().isWhitespace() &&
+                (next.isEmpty() || !(next[0].isWhitespace() || TextUtil.SMART_CLOSERS.indexOf(next[0]) >= 0))
+            if (spaceWanted) sb.append(' ')
+            inserted = sb.toString()
+            ed.commitText(inserted)
+            spaceAutoInserted = spaceWanted
+            pendingSpaceAfter = null
+            lastSpaceAt = NEVER
+            if (!incognito) learnFrom(text, TextUtil.previousWords(before, 0, 1).lastOrNull())
+        }
+        afterEdit()
+        lastDictation = DictationCommit(inserted, replaced) // after afterEdit(), which does not touch it
+        return true
+    }
+
+    /** Shows the words of a dictated text to the provider (never in an incognito field), each with the word before it. */
+    private fun learnFrom(text: String, wordBefore: String?) {
+        var previous = wordBefore
+        var count = 0
+        var i = 0
+        while (i < text.length && count < MAX_LEARNED_DICTATION_WORDS) {
+            val cp = text.codePointAt(i)
+            if (!TextUtil.isLetterOrMark(cp)) {
+                i += Character.charCount(cp)
+                continue
+            }
+            var j = i
+            while (j < text.length && TextUtil.isWordCodePoint(text.codePointAt(j), true)) j += Character.charCount(text.codePointAt(j))
+            val word = text.substring(i, j)
+            provider.onWordCommitted(word, previous, languageId)
+            previous = word
+            count++
+            i = j
+        }
+    }
+
+    /** Backspace right after a dictation removes all of it (with the spaces added around it). */
+    private fun undoDictation(ed: TextEditor): Boolean {
+        val d = lastDictation ?: return false
+        lastDictation = null
+        if (ed.textBefore(d.text.length).toString() != d.text) return false
+        ed.deleteSurroundingText(d.text.length, 0)
+        if (!d.replaced.isNullOrEmpty()) ed.commitText(d.replaced) // the caller's batch makes this one step
         return true
     }
 
@@ -341,6 +437,7 @@ class InputLogic(
         if (!smartText) return
         ed.batch {
             lastAutoCorrect = null
+            lastDictation = null
             lastWordDeletion = null
             rejectedWord = null
             if (ed.hasSelection() && composing.isEmpty()) ed.commitText("")
@@ -373,6 +470,7 @@ class InputLogic(
         val tail = sw.word + " "
         if (ed.textBefore(tail.length).toString() != tail) {
             lastSwipe = null
+            lastDictation = null
             return false
         }
         ed.batch {
@@ -423,6 +521,7 @@ class InputLogic(
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
+            lastDictation = null
             pendingSpaceAfter = null
             spaceAutoInserted = false
             lastSpaceAt = NEVER
@@ -463,6 +562,7 @@ class InputLogic(
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
+            lastDictation = null
             pendingSpaceAfter = null
             spaceAutoInserted = false
             lastSpaceAt = NEVER
@@ -502,6 +602,7 @@ class InputLogic(
     private fun pickWord(ed: TextEditor, text: String, picked: Boolean) {
         lastAutoCorrect = null
         lastSwipe = null
+        lastDictation = null
         rejectedWord = null
         val before = composing.isEmpty()
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
@@ -565,6 +666,7 @@ class InputLogic(
         }
         lastAutoCorrect = null
         lastSwipe = null
+        lastDictation = null
         lastWordDeletion = null
         rejectedWord = null
         spaceAutoInserted = false
@@ -790,5 +892,11 @@ class InputLogic(
 
         /** How much text before the caret identifies "the same place" for [undoWordDeletion]. */
         private const val ANCHOR_LENGTH = 24
+
+        /** A dictation can be long; only its first words are shown to the provider for learning. */
+        private const val MAX_LEARNED_DICTATION_WORDS = 60
+
+        /** A longer selection replaced by dictation is not remembered for the undo (it is held in memory until the next edit). */
+        private const val MAX_RESTORABLE_SELECTION = 4_000
     }
 }

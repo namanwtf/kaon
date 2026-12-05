@@ -60,6 +60,13 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     override fun onResume() {
         super.onResume()
         refreshState()
+        // the add-on's own state (microphone, model) is only known by asking it: once per visit, answered in a moment
+        voice.refresh { voiceState = voice.state() }
+    }
+
+    override fun onDestroy() {
+        voice.release()
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

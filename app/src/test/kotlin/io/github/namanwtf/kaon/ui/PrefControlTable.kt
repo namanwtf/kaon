@@ -45,6 +45,9 @@ val PREF_CONTROLS: List<PrefControl> = listOf(
     PrefControl(KaonPrefs.Keys.GESTURE_SWIPE_DOWN_SYMBOLS, Route.GESTURES, R.string.ui_g_symbols),
     PrefControl(KaonPrefs.Keys.GESTURE_TRACKPAD, Route.GESTURES, R.string.ui_g_trackpad),
     PrefControl(KaonPrefs.Keys.INCOGNITO_FORCE, Route.PRIVACY, R.string.ui_priv_incognito),
+    PrefControl(KaonPrefs.Keys.VOICE_KEY, Route.VOICE, R.string.ui_voice_key),
+    PrefControl(KaonPrefs.Keys.VOICE_LIVE_TEXT, Route.VOICE, R.string.ui_voice_live),
+    PrefControl(KaonPrefs.Keys.VOICE_AUTO_LANGUAGE, Route.VOICE, R.string.ui_voice_auto_language),
     PrefControl(KaonPrefs.Keys.LONG_PRESS_DELAY_MS, Route.TYPING, R.string.ui_long_press),
     PrefControl(KaonPrefs.Keys.ENABLED_LAYOUTS, Route.LANGUAGES, R.string.ui_lang_in_use),
     // the language the keyboard last used is shown on the layouts screen as "Last used"

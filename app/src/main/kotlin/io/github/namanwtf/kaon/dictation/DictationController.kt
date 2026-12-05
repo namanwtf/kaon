@@ -1,0 +1,330 @@
+package io.github.namanwtf.kaon.dictation
+
+import io.github.namanwtf.kaon.voiceclient.DictationOptions
+import io.github.namanwtf.kaon.voiceclient.EndReason
+import io.github.namanwtf.kaon.voiceclient.VoiceClient
+import io.github.namanwtf.kaon.voiceclient.VoiceError
+
+/** Where a dictation is. The keyboard draws the mic key and the status strip from it. */
+enum class DictationPhase {
+    /** Nothing is happening. */
+    IDLE,
+
+    /** The add-on is being reached; the microphone is not recording yet. */
+    CONNECTING,
+
+    /** The microphone is recording. */
+    LISTENING,
+
+    /** Recording stopped; the add-on is turning the speech into text. */
+    WORKING,
+
+    /** Something went wrong; see [DictationUi.problem]. */
+    ERROR,
+}
+
+/** What the user can do about a [DictationProblem] from the keyboard. */
+enum class DictationAction {
+    NONE,
+
+    /** Open the page the add-on is downloaded from. */
+    GET_ADDON,
+
+    /** Open the add-on's own screen (microphone permission, speech model). */
+    OPEN_SETUP,
+}
+
+/**
+ * Why a dictation did not happen. [transient] problems go away by themselves after a few seconds; the others stay until
+ * the user acts, taps the mic key again or types.
+ */
+enum class DictationProblem(val transient: Boolean, val action: DictationAction) {
+    /** The add-on is not installed. */
+    ADDON_MISSING(false, DictationAction.GET_ADDON),
+
+    /** The installed add-on is signed with another key than this keyboard, so it is not trusted. */
+    ADDON_UNTRUSTED(false, DictationAction.GET_ADDON),
+
+    /** The add-on speaks another protocol version. */
+    ADDON_VERSION(false, DictationAction.GET_ADDON),
+
+    /** The add-on has not been given the microphone permission. */
+    MIC_PERMISSION(false, DictationAction.OPEN_SETUP),
+
+    /** The add-on has no speech model. */
+    NO_MODEL(false, DictationAction.OPEN_SETUP),
+
+    /** Android delivered only silence to the add-on (microphone blocked for background use). */
+    MIC_BLOCKED(false, DictationAction.OPEN_SETUP),
+
+    /** The microphone could not be opened (another app has it, or there is none). */
+    MIC_UNAVAILABLE(true, DictationAction.NONE),
+
+    /** Nothing was said. */
+    NO_SPEECH(true, DictationAction.NONE),
+
+    /** Anything else: the add-on stopped, could not be bound, failed to load its model. */
+    FAILED(true, DictationAction.NONE),
+}
+
+/**
+ * What the UI shows: the phase, the problem when [DictationPhase.ERROR], the running transcript while speaking (shown on
+ * the strip only, never written into the field before it is final) and whether speech has been heard.
+ */
+data class DictationUi(
+    val phase: DictationPhase = DictationPhase.IDLE,
+    val problem: DictationProblem? = null,
+    val partial: String = "",
+    val speaking: Boolean = false,
+) {
+    /** True from the tap on the mic key until the dictation is over (also while an error is shown: no). */
+    val busy: Boolean get() = phase == DictationPhase.CONNECTING || phase == DictationPhase.LISTENING || phase == DictationPhase.WORKING
+
+    companion object {
+        val IDLE = DictationUi()
+    }
+}
+
+/** The part of [VoiceClient] the controller needs, so the state machine is tested without Android. */
+interface DictationEngine {
+    fun availability(): VoiceClient.Availability
+
+    /** False if a dictation is already running or the add-on cannot be used. */
+    fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean
+
+    /** Ask for the transcript of what has been said so far, then end. */
+    fun stop()
+
+    /** Throw the dictation away at once and free the binding (no callbacks follow). */
+    fun release()
+}
+
+/** [DictationEngine] backed by the real client. */
+class VoiceClientEngine(private val client: VoiceClient) : DictationEngine {
+    override fun availability(): VoiceClient.Availability = client.availability()
+    override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean = client.start(options, callback)
+    override fun stop() = client.stop()
+    override fun release() = client.release()
+}
+
+/** One-shot timer on the main thread; a fake in the tests. */
+interface DictationTimer {
+    fun postDelayed(delayMs: Long, task: Runnable)
+    fun cancel(task: Runnable)
+}
+
+/** What the controller needs from the keyboard. All calls are on the main thread. */
+interface DictationHost {
+    /** Dictation is allowed in the current field (a plain text field: never a password). */
+    fun canDictate(): Boolean
+
+    /** The language to ask for: an ISO 639-1 code or "auto". */
+    fun language(): String
+
+    /** Show running transcripts while speaking (costs a little CPU in the add-on). */
+    fun livePartials(): Boolean
+
+    /** Writes the final text into the field. Returns false if the field refused it (it is no longer a field dictation may write to). */
+    fun insert(text: String, language: String?): Boolean
+
+    /** The phase, the problem or the transcript changed. */
+    fun onChanged(ui: DictationUi)
+
+    /** The microphone level (0..1) changed; a few times per second while listening. */
+    fun onLevel(level: Float)
+}
+
+/**
+ * The dictation state machine: one tap on the mic key starts, the next stops, a tap while working cancels. Pure Kotlin
+ * (the client and the clock are injected), so it is unit tested on the JVM.
+ *
+ * Every dictation gets a number; callbacks of an older dictation (one that was cancelled, or replaced) are ignored, so a
+ * late answer from the add-on can never write into the field or change the UI after the user moved on.
+ *
+ * Nothing runs while idle: no polling, no timer except the one-shot that clears a transient error.
+ */
+class DictationController(
+    private val engine: DictationEngine,
+    private val host: DictationHost,
+    private val timer: DictationTimer,
+) {
+    var ui: DictationUi = DictationUi.IDLE
+        private set
+
+    private var current = 0
+    private val clearError = Runnable { dismissProblem() }
+
+    /** The user tapped the mic key. */
+    fun onMicTapped() {
+        when (ui.phase) {
+            DictationPhase.IDLE, DictationPhase.ERROR -> begin()
+            DictationPhase.CONNECTING -> cancel()
+            DictationPhase.LISTENING -> {
+                // the add-on finishes the utterance and sends the transcript, then ends
+                set(DictationUi(DictationPhase.WORKING, partial = ui.partial, speaking = ui.speaking))
+                engine.stop()
+            }
+            DictationPhase.WORKING -> cancel()
+        }
+    }
+
+    /**
+     * The user typed or moved on while the microphone was open: the dictation is thrown away. While the add-on is only
+     * turning speech into text it goes on (the text lands where the cursor is by then), and an error is just dismissed.
+     */
+    fun onUserTyped() {
+        when (ui.phase) {
+            DictationPhase.CONNECTING, DictationPhase.LISTENING -> cancel()
+            DictationPhase.ERROR -> dismissProblem()
+            else -> {}
+        }
+    }
+
+    /** Throws away whatever is running or shown, at once, and goes back to idle. Safe to call at any time. */
+    fun cancel() {
+        current++
+        timer.cancel(clearError)
+        engine.release() // idempotent; also drops a client still shutting down after its last event
+        set(DictationUi.IDLE)
+    }
+
+    /** Hides a shown problem. */
+    fun dismissProblem() {
+        timer.cancel(clearError)
+        if (ui.phase == DictationPhase.ERROR) set(DictationUi.IDLE)
+    }
+
+    /** The keyboard is going away. */
+    fun release() {
+        current++
+        timer.cancel(clearError)
+        engine.release()
+        ui = DictationUi.IDLE
+    }
+
+    // ---- starting ----
+
+    private fun begin() {
+        timer.cancel(clearError)
+        // a client that is still shutting down the previous dictation (the add-on's last event has not arrived) would refuse to start
+        engine.release()
+        if (!host.canDictate()) {
+            set(DictationUi.IDLE)
+            return
+        }
+        when (engine.availability()) {
+            VoiceClient.Availability.NOT_INSTALLED -> return fail(DictationProblem.ADDON_MISSING)
+            VoiceClient.Availability.SIGNATURE_MISMATCH -> return fail(DictationProblem.ADDON_UNTRUSTED)
+            VoiceClient.Availability.AVAILABLE -> {}
+        }
+        val id = ++current
+        set(DictationUi(DictationPhase.CONNECTING))
+        val options = DictationOptions(
+            language = host.language(),
+            partials = host.livePartials(),
+            continuous = false,
+            maxSeconds = MAX_SECONDS,
+        )
+        val started = engine.start(options, Session(id))
+        // false: another dictation of this client is still shutting down, or the bind was refused. A refused bind also
+        // reports itself through the callback, which names the reason; only a silent refusal needs a generic message here.
+        if (!started && id == current && ui.phase == DictationPhase.CONNECTING) fail(DictationProblem.FAILED, id)
+    }
+
+    private inner class Session(private val id: Int) : VoiceClient.Callback {
+        private fun live() = id == current
+
+        /** One dictation inserts one transcript: a repeated final event of this session is ignored. */
+        private var finalHandled = false
+
+        override fun onReady() {
+            if (live() && ui.phase == DictationPhase.CONNECTING) set(ui.copy(phase = DictationPhase.LISTENING))
+        }
+
+        override fun onSpeechStarted() {
+            if (live() && ui.busy && !ui.speaking) set(ui.copy(speaking = true))
+        }
+
+        override fun onPartial(text: String) {
+            if (!live() || !ui.busy || !host.livePartials()) return
+            val shown = if (text.length > MAX_PARTIAL) text.takeLast(MAX_PARTIAL) else text
+            if (shown != ui.partial) set(ui.copy(partial = shown))
+        }
+
+        override fun onLevel(level: Float) {
+            if (live() && ui.phase == DictationPhase.LISTENING) host.onLevel(level.coerceIn(0f, 1f))
+        }
+
+        override fun onFinal(text: String, language: String?, utterance: Int) {
+            if (!live() || !ui.busy || finalHandled) return
+            finalHandled = true
+            if (text.isNotBlank()) host.insert(text, language)
+            if (ui.partial.isNotEmpty()) set(ui.copy(partial = ""))
+        }
+
+        override fun onError(error: VoiceError, message: String?) {
+            if (live() && ui.busy) fail(problemFor(error), id)
+        }
+
+        override fun onEnded(reason: EndReason) {
+            if (!live()) return
+            when {
+                ui.phase == DictationPhase.ERROR -> {} // the error already says why
+                reason == EndReason.NO_SPEECH -> fail(DictationProblem.NO_SPEECH, id)
+                reason == EndReason.ERROR -> fail(DictationProblem.FAILED, id)
+                else -> set(DictationUi.IDLE)
+            }
+        }
+    }
+
+    private fun fail(problem: DictationProblem, id: Int = current) {
+        if (id != current) return
+        set(DictationUi(DictationPhase.ERROR, problem))
+        timer.cancel(clearError)
+        if (problem.transient) timer.postDelayed(ERROR_SHOWN_MS, clearError)
+    }
+
+    private fun set(next: DictationUi) {
+        if (next == ui) return
+        ui = next
+        host.onChanged(next)
+    }
+
+    companion object {
+        /** Hard cap of one dictation, in seconds (the add-on clamps it to 5..300). */
+        const val MAX_SECONDS = 60
+
+        /** How long a transient problem stays on the strip. */
+        const val ERROR_SHOWN_MS = 4_000L
+
+        /** The strip only has room for the end of a long transcript. */
+        private const val MAX_PARTIAL = 240
+
+        fun problemFor(error: VoiceError): DictationProblem = when (error) {
+            VoiceError.ADDON_MISSING -> DictationProblem.ADDON_MISSING
+            VoiceError.ADDON_UNTRUSTED, VoiceError.CALLER_REJECTED -> DictationProblem.ADDON_UNTRUSTED
+            VoiceError.VERSION_MISMATCH -> DictationProblem.ADDON_VERSION
+            VoiceError.MIC_PERMISSION -> DictationProblem.MIC_PERMISSION
+            VoiceError.NO_MODEL -> DictationProblem.NO_MODEL
+            VoiceError.MIC_SILENCED -> DictationProblem.MIC_BLOCKED
+            VoiceError.MIC_FAILED -> DictationProblem.MIC_UNAVAILABLE
+            VoiceError.BIND_FAILED, VoiceError.SERVICE_DIED, VoiceError.BUSY, VoiceError.MODEL_FAILED, VoiceError.INTERNAL ->
+                DictationProblem.FAILED
+        }
+    }
+}
+
+/**
+ * The language to ask the add-on for. [layoutLocale] is the active layout's locale ("en-US", "hi-IN", "ar"). A fixed
+ * language is faster and more reliable for short phrases than letting the model detect it; [auto] lets it detect.
+ */
+fun dictationLanguage(layoutLocale: String, auto: Boolean): String {
+    if (auto) return "auto"
+    val code = layoutLocale.substringBefore('-').substringBefore('_').lowercase()
+    return when {
+        code == "fil" -> "tl" // Whisper's code for Filipino
+        code == "nb" || code == "nn" -> "no"
+        code.length in 2..3 && code.all { it in 'a'..'z' } -> code
+        else -> "auto"
+    }
+}

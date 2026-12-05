@@ -15,6 +15,9 @@ enum class VoiceAddonState {
 
     /** Installed and ready: the mic key on the keyboard works. */
     READY,
+
+    /** An add-on is installed but signed with another key than this keyboard, so the keyboard will not talk to it. */
+    UNTRUSTED,
 }
 
 /**
@@ -30,14 +33,24 @@ interface VoiceAddonStatus {
 
     /**
      * Where the add-on can be downloaded, or null when there is nowhere to get it from in this build. The settings only
-     * show an "Install add-on" button when this is not null (the voice integration returns [VoiceAddon.RELEASES_URL]).
+     * show an "Install add-on" button when this is not null (the real implementation returns [VoiceAddon.RELEASES_URL]).
      */
     fun installUrl(): String? = null
+
+    /**
+     * Asks the add-on for its own state (microphone permission, speech model), which a package lookup cannot tell, and calls
+     * [onChanged] on the main thread if [state] now answers differently. Called when the settings come to the front.
+     */
+    fun refresh(onChanged: () -> Unit) {}
+
+    /** Frees anything [refresh] holds. Called when the settings close. */
+    fun release() {}
 }
 
 /**
- * The default until the voice integration registers a real one: the add-on is never reported as installed and there is
- * no download target, so the settings say that voice typing is not available in this build yet.
+ * A stand-in for builds and tests without the voice integration: the add-on is never reported as installed and there is
+ * no download target, so the settings say that voice typing is not available in this build. The keyboard registers the
+ * real one ([io.github.namanwtf.kaon.dictation.KaonVoiceAddonStatus]) by default.
  */
 object NotInstalledVoiceAddon : VoiceAddonStatus {
     override fun state(): VoiceAddonState = VoiceAddonState.NOT_INSTALLED
@@ -88,7 +101,7 @@ object NoLearnedData : LearnedDataActions
  */
 object KaonUiHooks {
     @Volatile
-    var voiceAddon: (Context) -> VoiceAddonStatus = { NotInstalledVoiceAddon }
+    var voiceAddon: (Context) -> VoiceAddonStatus = { io.github.namanwtf.kaon.dictation.KaonVoiceAddonStatus(it) }
 
     @Volatile
     var learnedData: (Context) -> LearnedDataActions = { io.github.namanwtf.kaon.ime.KaonPrediction.settingsLearnedData(it) }

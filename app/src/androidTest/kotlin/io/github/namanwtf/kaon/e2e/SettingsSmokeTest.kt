@@ -84,6 +84,30 @@ class SettingsSmokeTest {
         assertTrue("a second tap switches it back", prefs.gestureFlickUp == before)
     }
 
+    /**
+     * Voice typing without the add-on, which the test device does not have: the settings say so plainly, offer the download
+     * (an intent to the browser: the keyboard makes no request itself) and the key switch writes the preference the keyboard
+     * reads. The microphone key itself does not exist on the keyboard in this state.
+     */
+    @Test
+    fun voiceScreenSaysTheAddonIsMissingAndItsKeySwitchWorks() {
+        val navLabel = string("ui_nav_voice")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(navLabel).fetchSemanticsNodes().isNotEmpty() }
+        scrollAndClick(compose.onNodeWithText(navLabel))
+
+        val notInstalled = string("ui_voice_not_installed")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(notInstalled).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(string("ui_voice_install")).assertExists()
+
+        val prefs = KaonPrefs.from(context)
+        val before = prefs.voiceKey
+        val row = compose.onNode(hasText(string("ui_voice_key")) and isToggleable())
+        scrollAndClick(row)
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { prefs.voiceKey != before }
+        scrollAndClick(row)
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { prefs.voiceKey == before }
+    }
+
     private fun scrollAndClick(node: SemanticsNodeInteraction) {
         try {
             node.performScrollTo()

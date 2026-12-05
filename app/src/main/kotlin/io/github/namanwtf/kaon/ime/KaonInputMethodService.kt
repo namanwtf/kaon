@@ -1,6 +1,8 @@
 package io.github.namanwtf.kaon.ime
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -14,11 +16,21 @@ import android.view.inputmethod.InputMethodSubtype
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import io.github.namanwtf.kaon.dictation.DictationAction
+import io.github.namanwtf.kaon.dictation.DictationController
+import io.github.namanwtf.kaon.dictation.DictationHost
+import io.github.namanwtf.kaon.dictation.DictationPhase
+import io.github.namanwtf.kaon.dictation.DictationProblem
+import io.github.namanwtf.kaon.dictation.DictationTimer
+import io.github.namanwtf.kaon.dictation.DictationUi
+import io.github.namanwtf.kaon.dictation.VoiceClientEngine
+import io.github.namanwtf.kaon.dictation.dictationLanguage
 import io.github.namanwtf.kaon.gesture.FlickPredictors
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gesture.GestureConfig
 import io.github.namanwtf.kaon.gesture.KeyboardGestureInterpreter
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
+import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.GestureHost
@@ -33,9 +45,11 @@ import io.github.namanwtf.kaon.keyboard.OneHandedMode
 import io.github.namanwtf.kaon.keyboard.ShiftState
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
 import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
+import io.github.namanwtf.kaon.keyboard.VoiceStripStatus
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.voiceclient.VoiceClient
 
 /** Where the keyboard gets its [SuggestionProvider]: the real prediction engine unless a test or tool replaces [factory]. */
 object SuggestionProviders {
@@ -56,6 +70,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private lateinit var provider: SuggestionProvider
     private lateinit var swipe: SwipeTypingController
     private var gestures: KeyboardGestureInterpreter? = null
+    private lateinit var voice: VoiceClient
+    private lateinit var dictation: DictationController
+    private lateinit var mainHandler: Handler
 
     private var container: LinearLayout? = null
     private var keyboardView: KeyboardView? = null
@@ -76,13 +93,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic = InputLogic(provider, this)
         logic.flickPredictor = FlickPredictors.factory(this)
         val main = Handler(Looper.getMainLooper())
+        mainHandler = main
         swipe = SwipeTypingController(KaonPrediction.swipeWordSource(this), deliver = { main.post(it) })
         swipe.output = SwipeTypingController.Output { logic.onSwipeWords(it) }
+        voice = VoiceClient(this)
+        dictation = DictationController(VoiceClientEngine(voice), ServiceDictationHost(), HandlerTimer(main))
         prefs.addListener(prefListener)
     }
 
     override fun onDestroy() {
         prefs.removeListener(prefListener)
+        dictation.release()
         swipe.release()
         provider.release()
         logic.releaseFlickWords()
@@ -102,7 +123,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             symbolsPage = { repo.resolve(session.languageId, LayerKind.SYMBOLS1, FieldVariant.TEXT, false) },
         ).also { kv.touchInterpreter = it }
         val sv = SuggestionStripView(this)
-        sv.onCandidateClick = { logic.onCandidate(it) }
+        sv.onCandidateClick = { dictation.onUserTyped(); logic.onCandidate(it) }
+        sv.onVoiceAction = ::onVoiceAction
         kv.themeObserver = { t ->
             sv.setTheme(t)
             container?.setBackgroundColor(t.background)
@@ -136,6 +158,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         return root
     }
 
+    /** Kind, id and app of the field the current dictation (if any) was started in. */
+    private var dictationField: Triple<Int, Int, String?>? = null
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         profile = InputProfile.from(info)
@@ -146,6 +171,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             ic?.let { InputConnectionEditor(it, info?.inputType ?: 0, info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1) },
             profile,
         )
+        // a new field is a new place to write: a dictation of the old one must not land here. A restart in the same field
+        // (the app re-reading its state) keeps it; a restart that changed the field's kind or id is a different field.
+        val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
+        if (!restarting || field != dictationField) dictation.cancel()
+        dictationField = field
         keyboardView?.let {
             if (!restarting) it.resetShift()
             it.setEnterAction(profile.enter)
@@ -160,6 +190,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        if (finishingInput) dictation.cancel()
         keyboardView?.cancelTouches()
         swipe.invalidate()
         logic.finishInput()
@@ -170,6 +201,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // the keyboard is gone: stop the swipe thread and free the model and the lexicon, save what was learned and free the
         // dictionary
         keyboardView?.cancelTouches()
+        dictation.cancel() // never record while the keyboard is not on screen
         swipe.release()
         provider.release()
         logic.releaseFlickWords()
@@ -240,6 +272,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             session.numberRow = prefs.numberRow
             refreshLayout()
         }
+        updateVoiceKey()
         logic.refresh()
         updateStrip()
         updateSwipe()
@@ -263,7 +296,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun updateStrip() {
         val sv = strip ?: return
         sv.incognito = logic.incognito
-        val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS)
+        val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS) ||
+            dictation.ui.phase != DictationPhase.IDLE
         sv.visibility = if (show) View.VISIBLE else View.GONE
     }
 
@@ -287,12 +321,120 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.warmUp()
     }
 
+    // ---- dictation ----
+
+    /**
+     * The mic key is on the bottom row of plain text fields when the user wants it and an add-on is installed (a package
+     * lookup; a missing add-on shows no dead key). Called when a field starts and when a setting changes.
+     */
+    private fun updateVoiceKey() {
+        val want = prefs.voiceKey && voice.availability() != VoiceClient.Availability.NOT_INSTALLED
+        if (session.voiceKey != want) {
+            session.voiceKey = want
+            refreshLayout()
+        }
+    }
+
+    /** Shows the dictation on the mic key and on the strip. */
+    private fun renderDictation(ui: DictationUi) {
+        keyboardView?.setDictation(ui.phase, ui.problem)
+        val status = when (ui.phase) {
+            DictationPhase.IDLE -> null
+            DictationPhase.CONNECTING -> VoiceStripStatus(getString(R.string.voice_status_starting), transcript = false)
+            DictationPhase.LISTENING ->
+                if (ui.partial.isNotEmpty()) VoiceStripStatus(ui.partial, transcript = true)
+                else VoiceStripStatus(getString(R.string.voice_status_listening), transcript = false)
+            DictationPhase.WORKING ->
+                if (ui.partial.isNotEmpty()) VoiceStripStatus(ui.partial, transcript = true)
+                else VoiceStripStatus(getString(R.string.voice_status_working), transcript = false)
+            DictationPhase.ERROR -> {
+                val problem = ui.problem ?: DictationProblem.FAILED
+                VoiceStripStatus(
+                    getString(problemText(problem)),
+                    transcript = false,
+                    actionLabel = when (problem.action) {
+                        DictationAction.GET_ADDON -> getString(R.string.voice_action_get)
+                        DictationAction.OPEN_SETUP -> getString(R.string.voice_action_setup)
+                        DictationAction.NONE -> null
+                    },
+                )
+            }
+        }
+        strip?.setVoiceStatus(status)
+        updateStrip()
+    }
+
+    private fun problemText(problem: DictationProblem): Int = when (problem) {
+        DictationProblem.ADDON_MISSING -> R.string.voice_problem_addon_missing
+        DictationProblem.ADDON_UNTRUSTED -> R.string.voice_problem_addon_untrusted
+        DictationProblem.ADDON_VERSION -> R.string.voice_problem_addon_version
+        DictationProblem.MIC_PERMISSION -> R.string.voice_problem_mic_permission
+        DictationProblem.NO_MODEL -> R.string.voice_problem_no_model
+        DictationProblem.MIC_BLOCKED -> R.string.voice_problem_mic_blocked
+        DictationProblem.MIC_UNAVAILABLE -> R.string.voice_problem_mic_unavailable
+        DictationProblem.NO_SPEECH -> R.string.voice_problem_no_speech
+        DictationProblem.FAILED -> R.string.voice_problem_failed
+    }
+
+    /** The pill on the strip: open the page the add-on is downloaded from, or the add-on's own setup screen. */
+    private fun onVoiceAction() {
+        val problem = dictation.ui.problem ?: return
+        val intent = when (problem.action) {
+            DictationAction.GET_ADDON -> VoiceClient.installIntent()
+            DictationAction.OPEN_SETUP -> VoiceClient.onboardingIntent(voice.resolvePackage() ?: io.github.namanwtf.kaon.voiceclient.VoiceProtocol.ADDON_PACKAGE)
+            DictationAction.NONE -> return
+        }
+        try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: ActivityNotFoundException) {
+            // no browser, or the add-on screen is gone: the problem stays on the strip, there is nothing more to do here
+        } catch (_: SecurityException) {
+        }
+        dictation.dismissProblem()
+    }
+
+    private inner class ServiceDictationHost : DictationHost {
+        override fun canDictate(): Boolean = logic.dictationAllowed
+        override fun language(): String = dictationLanguage(session.language().locale, prefs.voiceAutoLanguage)
+        override fun livePartials(): Boolean = prefs.voiceLiveText
+        override fun insert(text: String, language: String?): Boolean = logic.insertDictation(text, language)
+        override fun onChanged(ui: DictationUi) = renderDictation(ui)
+        override fun onLevel(level: Float) {
+            keyboardView?.setDictationLevel(level)
+        }
+    }
+
+    private class HandlerTimer(private val handler: Handler) : DictationTimer {
+        override fun postDelayed(delayMs: Long, task: Runnable) {
+            handler.postDelayed(task, delayMs)
+        }
+
+        override fun cancel(task: Runnable) = handler.removeCallbacks(task)
+    }
+
     // ---- KeyboardListener ----
 
-    override fun onText(text: String, key: KeyDef, fromPopup: Boolean) = logic.onText(text)
-    override fun onDelete(repeatCount: Int) = logic.onDelete(repeatCount)
-    override fun onSpace() = logic.onSpace()
-    override fun onEnter() = logic.onEnter()
+    override fun onMic() = dictation.onMicTapped()
+
+    override fun onText(text: String, key: KeyDef, fromPopup: Boolean) {
+        dictation.onUserTyped()
+        logic.onText(text)
+    }
+
+    override fun onDelete(repeatCount: Int) {
+        dictation.onUserTyped()
+        logic.onDelete(repeatCount)
+    }
+
+    override fun onSpace() {
+        dictation.onUserTyped()
+        logic.onSpace()
+    }
+
+    override fun onEnter() {
+        dictation.onUserTyped()
+        logic.onEnter()
+    }
 
     override fun onLayerSwitch(target: LayerKind) {
         session.switchLayer(target)
@@ -356,13 +498,22 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- gestures: the interpreter has decided, this does it ----
 
     private inner class ServiceGestureHost : GestureHost {
-        override fun onFlickWord(word: String) = logic.onFlickWord(word)
+        override fun onFlickWord(word: String) {
+            dictation.onUserTyped()
+            logic.onFlickWord(word)
+        }
 
-        override fun onFlickSymbol(text: String) = logic.onText(text)
+        override fun onFlickSymbol(text: String) {
+            dictation.onUserTyped()
+            logic.onText(text)
+        }
 
         override fun onFlickLayer(target: LayerKind) = onLayerSwitch(target)
 
-        override fun onDeleteWord() = logic.deleteWord()
+        override fun onDeleteWord() {
+            dictation.onUserTyped()
+            logic.deleteWord()
+        }
 
         override fun onUndoWordDeletion() {
             logic.undoWordDeletion()

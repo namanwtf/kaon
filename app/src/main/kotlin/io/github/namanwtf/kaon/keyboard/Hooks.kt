@@ -27,6 +27,9 @@ interface KeyboardListener {
 
     /** The button next to the keys in one-handed mode was tapped. */
     fun onOneHandedExit()
+
+    /** The microphone key was tapped (it only exists when dictation is switched on and the add-on is installed). */
+    fun onMic() {}
 }
 
 /**

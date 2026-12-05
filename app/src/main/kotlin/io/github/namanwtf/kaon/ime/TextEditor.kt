@@ -20,6 +20,9 @@ interface TextEditor {
     /** True when text is selected. */
     fun hasSelection(): Boolean
 
+    /** The selected text, or null when nothing is selected or it is not known. Held in memory only, never logged. */
+    fun selectedText(): CharSequence? = null
+
     /** Replaces the composing text (or the selection) with [text] and ends composing; the cursor ends after it. */
     fun commitText(text: CharSequence)
 
@@ -91,6 +94,7 @@ class InputConnectionEditor(
     override fun textBefore(n: Int): CharSequence = ic.getTextBeforeCursor(n, 0) ?: ""
     override fun textAfter(n: Int): CharSequence = ic.getTextAfterCursor(n, 0) ?: ""
     override fun hasSelection(): Boolean = !ic.getSelectedText(0).isNullOrEmpty()
+    override fun selectedText(): CharSequence? = ic.getSelectedText(0)?.takeIf { it.isNotEmpty() }
 
     override fun commitText(text: CharSequence) {
         ic.commitText(text, 1)

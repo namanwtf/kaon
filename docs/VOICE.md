@@ -43,8 +43,8 @@ Modules:
 | Module | Kind | Role |
 | --- | --- | --- |
 | `:voice` | Android application | the add-on: service, onboarding screen, audio, model, JNI + whisper.cpp |
-| `:voiceclient` | Android library, no permissions | `VoiceClient` and the wire protocol (`VoiceProtocol`); the keyboard depends on it later, the add-on shares the protocol constants |
-| `:voicecleanup` | pure Kotlin | written transcript clean-up (`TranscriptCleaner`), used by the add-on |
+| `:voiceclient` | Android library, no permissions | `VoiceClient` and the wire protocol (`VoiceProtocol`); the keyboard depends on it, the add-on shares the protocol constants |
+| `:voicecleanup` | pure Kotlin | written transcript clean-up (`TranscriptCleaner`), used by the add-on, and by the keyboard for a guard pass |
 | `third_party/whisper.cpp` | git submodule | pinned to release tag **v1.9.6** |
 
 ### One dictation
@@ -89,9 +89,77 @@ voice.start(DictationOptions(language = "auto"), object : VoiceClient.Callback {
 })
 ```
 
-`:app` needs `implementation(project(":voiceclient"))` (not wired yet: the module exists so the keyboard PR can add the
-one line). `:voiceclient`'s manifest only adds `<queries>` for the add-on's package names (package visibility), so
-the merged keyboard manifest still has no extra permissions.
+`:app` depends on `:voiceclient` (`implementation(project(":voiceclient"))`). `:voiceclient`'s manifest only adds
+`<queries>` for the add-on's package names (package visibility), so the merged keyboard manifest has no extra
+permissions: `tools/privacy_check.py` still passes on the keyboard APK.
+
+## In the keyboard
+
+The code is in `app/.../dictation/` (`DictationController`, `DictationText`, `KaonVoiceAddon`) with the hooks in
+`KaonInputMethodService`, `InputLogic`, `KeyboardView`, `SuggestionStripView` and the settings Voice screen.
+
+**The mic key.** On the letters pages of a plain text field, a microphone key sits between the language-switch key and
+the space bar (the space bar gives up the width). It exists only when the *Microphone key* switch (Settings, Voice
+typing, on by default) is on **and** the add-on is installed (state is not `NOT_INSTALLED`); with no add-on the keyboard
+is exactly as before. It is not shown in password, email, web-address, number or other fields that do not take free
+text (`InputProfile.allowsDictation`), and the same check is repeated when a result arrives, so a dictation started in
+one field is never inserted into another.
+
+**Tap to start, tap to stop.** There is no push-to-talk. One tap starts a dictation (`continuous = false`, at most 60 s),
+a tap while it listens stops it and transcribes what was said, a tap while it transcribes cancels it. Typing (or picking a suggestion) while it is
+connecting or listening cancels it; while it is already transcribing, typing does not, so the result still arrives and
+lands where the cursor is by then. Moving to another field (a restart of the same field does not count; a changed field
+type or id does), hiding the keyboard or closing the input cancels it in every state.
+
+**States.** `IDLE`, `CONNECTING`, `LISTENING` (mic key in the accent colour, a ring that follows the voice level,
+partial text in the suggestion strip), `WORKING` (a spinning arc), `ERROR` (a message and, where there is one, an
+action button in the strip). Errors: add-on missing (button: Get add-on, opens the release page in the browser),
+signed with a different key (the same button), add-on too old, microphone permission not granted or model missing
+(button: Open, starts the add-on's onboarding activity, which is where `RECORD_AUDIO` is requested: the keyboard never
+asks), microphone busy, no speech heard, other failure. Transient errors clear themselves after 4 s. The screen-reader
+descriptions of the key and strip follow the state, and changes are announced.
+
+**Battery.** No polling, no timers while idle. The mic animation runs only while the state is `LISTENING` or `WORKING`,
+the keyboard is visible and the system animations are enabled; it is throttled to about 30 frames per second and
+stops when the window is hidden. The only timer is the 4 s one-shot that clears a transient error.
+
+**Insertion.** Partial text is shown in the suggestion strip, not written into the field (switch *Show words while you speak* off to
+hide it), so a half-recognised phrase never lands in the app. The final text goes in with one `commitText`: a pending
+composing word is finished first without autocorrect, a selection is replaced, a space is added before it unless the
+previous character is whitespace (or there is none), an opening bracket, a hyphen or a slash, and a space after it unless the next
+character is whitespace or a closer. Nothing is sent (no Enter, no IME action). **One backspace right after a dictation
+removes the whole insertion** and puts back the text it replaced, if a selection was replaced (the text comes back as plain
+text with the caret after it, the selection itself is not re-created; the replaced text is kept in memory only, never
+logged or stored, is not kept for selections over 4000 characters, and is forgotten by any other edit). A transcript is
+inserted once: a repeated final event of the same dictation is ignored.
+
+**Cleanup.** The add-on already runs the full `:voicecleanup` pipeline (`TranscriptCleaner`) and removes Whisper's
+artefacts, so the keyboard does not do it again: `DictationText` runs only a narrow, idempotent guard pass (spacing and
+Whisper artefacts, line breaks turned into spaces in single-line fields). Fillers, stutters, spoken punctuation and
+capitalisation are not applied a second time.
+
+**Learning.** Dictated words are added to the on-device user dictionary only outside incognito mode and password fields,
+at most 60 words per dictation.
+
+**Settings.** *Voice typing* (home screen) explains the add-on, shows its state (not installed, installed, needs setup,
+signed with a different key), has *Install add-on* (a browser intent to the release page; the keyboard makes no request
+itself) and *Open add-on setup*, plus the three switches: *Microphone key*, *Show words while you speak* and *Detect the language* (default
+off: the language of the active layout is passed, which is faster and more reliable).
+
+### Not verified on a device
+
+There was no device, emulator or microphone while this was written. The wiring is covered by JVM and Robolectric tests
+(state machine, status detection, insertion, field gating, the key and strip drawing, the settings screen) and by one
+instrumented test that only needs the add-on to be absent; none of it ran against the real add-on. In particular:
+
+* that the system lets the add-on record while bound from the input method (`BIND_INCLUDE_CAPABILITIES`, see below);
+* that the add-on's onboarding activity can be started from the keyboard on every Android version (it is started with
+  `NEW_TASK`; a failure is caught and shown as an error);
+* how the animation feels and what it costs;
+* the add-on reports no "speech ended" event, so the key goes from listening to transcribing only on the user's tap or
+  when the add-on ends the session;
+* the keyboard does not adjust capitalisation to the middle of a sentence: the text is inserted as the add-on cleaned it;
+* the key is shown optimistically as ready until the status query returns.
 
 ## Trust: who may talk to the service
 

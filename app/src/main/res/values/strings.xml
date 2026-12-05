@@ -25,8 +25,26 @@
     <string name="key_letters">Letters</string>
     <string name="key_numbers">Numbers</string>
     <string name="key_language">Next language</string>
+    <string name="key_mic">Dictate</string>
+    <string name="key_mic_stop">Stop dictating</string>
+    <string name="key_mic_cancel">Cancel dictation</string>
     <string name="suggestion_slot">Suggestion: %1$s</string>
     <string name="incognito_hint">Incognito: nothing is learned</string>
+    <!-- What the strip says while dictating (the Kaon Voice add-on) -->
+    <string name="voice_status_starting">Starting the microphone…</string>
+    <string name="voice_status_listening">Listening…</string>
+    <string name="voice_status_working">Writing it down…</string>
+    <string name="voice_problem_addon_missing">Voice typing needs the Kaon Voice add-on.</string>
+    <string name="voice_problem_addon_untrusted">The Kaon Voice add-on is not signed like this keyboard.</string>
+    <string name="voice_problem_addon_version">The Kaon Voice add-on is out of date.</string>
+    <string name="voice_problem_mic_permission">Allow the microphone in Kaon Voice.</string>
+    <string name="voice_problem_no_model">Kaon Voice has no speech model yet.</string>
+    <string name="voice_problem_mic_blocked">Android blocked the microphone here.</string>
+    <string name="voice_problem_mic_unavailable">The microphone is not available.</string>
+    <string name="voice_problem_no_speech">Did not hear anything. Tap the mic to try again.</string>
+    <string name="voice_problem_failed">Dictation did not work. Tap the mic to try again.</string>
+    <string name="voice_action_get">Get add-on</string>
+    <string name="voice_action_setup">Open</string>
     <string name="subtype_en_us">English (US)</string>
     <string name="subtype_en_dvorak">English (Dvorak)</string>
     <string name="subtype_de">Deutsch</string>

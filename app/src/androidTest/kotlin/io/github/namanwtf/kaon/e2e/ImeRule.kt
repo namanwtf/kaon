@@ -113,6 +113,8 @@ class ImeRule(private val configure: KaonPrefs.() -> Unit = {}) : TestRule {
             prefs.gestureSwipeLeftDelete = false
             prefs.gestureSwipeDownSymbols = false
             prefs.gestureTrackpad = false
+            // no microphone key: with the Voice add-on installed it would shift the space bar and every tap the robot computes
+            prefs.voiceKey = false
         }
     }
 }

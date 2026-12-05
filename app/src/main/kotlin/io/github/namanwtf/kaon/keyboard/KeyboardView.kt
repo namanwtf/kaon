@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
@@ -21,6 +22,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.dictation.DictationPhase
+import io.github.namanwtf.kaon.dictation.DictationProblem
 import io.github.namanwtf.kaon.gesture.FlickCase
 import io.github.namanwtf.kaon.gesture.FlickHintFader
 import io.github.namanwtf.kaon.gesture.FlickWord
@@ -173,6 +176,9 @@ class KeyboardView(context: Context) : View(context) {
         val previous = load(R.drawable.ic_key_previous)
         val done = load(R.drawable.ic_key_done)
         val exit = load(R.drawable.ic_key_one_handed_exit)
+
+        /** Tinted per state by the mic key itself (see [micTint]). */
+        val mic = load(R.drawable.ic_key_mic)
         val special = listOf(shift, shiftFilled, backspace, globe, exit)
         val accent = listOf(enter, go, search, send, next, previous, done)
         val onAccent = listOf(capsLock)
@@ -220,6 +226,21 @@ class KeyboardView(context: Context) : View(context) {
 
     private val sample = TouchSample()
 
+    // ---- dictation: the mic key and its animation ----
+
+    private var micPhase = DictationPhase.IDLE
+    private var micProblem: DictationProblem? = null
+    private var micKeyIndex = -1
+    private var micLevelTarget = 0f
+    private var micLevelShown = 0f
+    private var micTintApplied = 0
+    private var lastMicFrameMs = 0L
+    private val micArc = RectF()
+
+    /** Frames the mic key's animation has drawn so far; tests check that it runs while listening and stops after. */
+    internal var micFrames = 0
+        private set
+
     private val animateFrame = Runnable { stepAnimations() }
     private var animating = false
     private var lastFrameMs = 0L
@@ -262,11 +283,12 @@ class KeyboardView(context: Context) : View(context) {
         applyFlickWords(newLayout)
         for (i in 0 until n) {
             roleOf[i] = when (newLayout.keys[i].type) {
-                KeyType.SHIFT, KeyType.DELETE, KeyType.LAYER_SWITCH, KeyType.LANGUAGE_SWITCH -> ROLE_SPECIAL
+                KeyType.SHIFT, KeyType.DELETE, KeyType.LAYER_SWITCH, KeyType.LANGUAGE_SWITCH, KeyType.MIC -> ROLE_SPECIAL
                 KeyType.ENTER -> ROLE_ACCENT
                 else -> ROLE_NORMAL
             }
         }
+        micKeyIndex = newLayout.keys.indexOfFirst { it.type == KeyType.MIC }
         needsRelayout = true
         requestLayout()
         invalidate()
@@ -319,6 +341,29 @@ class KeyboardView(context: Context) : View(context) {
         fieldCapsLock = false
         shift.reset()
         onShiftVisualChange()
+    }
+
+    /** What the mic key shows. Does nothing to the typing: only the key's look, its description and its animation change. */
+    fun setDictation(phase: DictationPhase, problem: DictationProblem?) {
+        if (phase == micPhase && problem == micProblem) return
+        micPhase = phase
+        micProblem = problem
+        if (phase != DictationPhase.LISTENING) {
+            micLevelTarget = 0f
+            micLevelShown = 0f
+        }
+        lastMicFrameMs = SystemClock.uptimeMillis()
+        if (micKeyIndex >= 0) {
+            invalidateKey(micKeyIndex)
+            a11y.invalidateVirtualView(micKeyIndex)
+        }
+        startAnimation()
+    }
+
+    /** The voice level (0..1) while listening; the halo of the mic key follows it. */
+    fun setDictationLevel(level: Float) {
+        micLevelTarget = level.coerceIn(0f, 1f)
+        if (micPhase == DictationPhase.LISTENING) startAnimation()
     }
 
     /** The page being shown, for plug-ins that map touches to keys. */
@@ -494,6 +539,9 @@ class KeyboardView(context: Context) : View(context) {
         if (key.type == KeyType.SHIFT && shift.state == ShiftState.LOCKED) {
             fill = theme.accentKeyFill; pressed = theme.accentKeyFillPressed; fg = theme.accentKeyText
         }
+        if (key.type == KeyType.MIC && micPhase.let { it != DictationPhase.IDLE && it != DictationPhase.ERROR }) {
+            fill = theme.accentKeyFill; pressed = theme.accentKeyFillPressed; fg = theme.accentKeyText
+        }
         keyPaint.color = if (level > 0f) KeyboardTheme.lerpColor(fill, pressed, level) else fill
         val inset = level * 1.2f * density
         c.drawRoundRect(l + inset, t + inset, r - inset, b - inset, cornerRadius, cornerRadius, keyPaint)
@@ -511,6 +559,7 @@ class KeyboardView(context: Context) : View(context) {
             }
             KeyType.DELETE -> drawIcon(c, icons.backspace, cx, cy, r - l)
             KeyType.LANGUAGE_SWITCH -> drawIcon(c, icons.globe, cx, cy, r - l)
+            KeyType.MIC -> drawMic(c, cx, cy, r - l, b - t)
             KeyType.ENTER -> drawEnter(c, cx, cy, r - l, fg)
             KeyType.SPACE -> if (spaceLabel.isNotEmpty()) {
                 textPaint.color = theme.hintText
@@ -564,6 +613,66 @@ class KeyboardView(context: Context) : View(context) {
             else -> icons.enter
         }
         drawIcon(c, icon, cx, cy, keyWidth)
+    }
+
+    /**
+     * The mic key. Idle: a Kaon blue microphone. Connecting and listening: the key turns blue, the microphone navy, and a
+     * soft halo breathes with the voice level. Working: a spinner arc turns where the microphone was. Problem: the
+     * microphone in a warm colour, with a slash when the add-on is missing or not trusted.
+     */
+    private fun drawMic(c: Canvas, cx: Float, cy: Float, keyWidth: Float, keyHeight: Float) {
+        val half = minOf(rowHeight * 0.46f, keyWidth * 0.6f) * 0.5f
+        val animated = ValueAnimator.areAnimatorsEnabled()
+        when (micPhase) {
+            DictationPhase.LISTENING -> {
+                val level = if (animated) micLevelShown else 0.35f
+                val maxR = minOf(keyWidth, keyHeight - vGap) * 0.5f * 0.94f
+                val r = half * 1.25f + (maxR - half * 1.25f) * level.coerceIn(0f, 1f)
+                keyPaint.color = withAlpha(theme.accentKeyText, 0.22f)
+                c.drawCircle(cx, cy, r, keyPaint)
+                drawMicIcon(c, cx, cy, half, theme.accentKeyText)
+            }
+            DictationPhase.CONNECTING -> drawMicIcon(c, cx, cy, half, theme.accentKeyText)
+            DictationPhase.WORKING -> {
+                val sweep = 110f
+                val start = if (animated) (SystemClock.uptimeMillis() % SPIN_PERIOD_MS) * 360f / SPIN_PERIOD_MS else 0f
+                micArc.set(cx - half * 0.85f, cy - half * 0.85f, cx + half * 0.85f, cy + half * 0.85f)
+                keyPaint.style = Paint.Style.STROKE
+                keyPaint.strokeCap = Paint.Cap.ROUND
+                keyPaint.strokeWidth = maxOf(2f * density, half * 0.2f)
+                keyPaint.color = withAlpha(theme.accentKeyText, 0.28f)
+                c.drawArc(micArc, 0f, 360f, false, keyPaint)
+                keyPaint.color = theme.accentKeyText
+                c.drawArc(micArc, start, sweep, false, keyPaint)
+                keyPaint.style = Paint.Style.FILL
+                keyPaint.strokeWidth = 0f
+            }
+            DictationPhase.ERROR -> {
+                val warm = if (theme.isDark) WARM_DARK else WARM_LIGHT
+                drawMicIcon(c, cx, cy, half, warm)
+                val p = micProblem
+                if (p == DictationProblem.ADDON_MISSING || p == DictationProblem.ADDON_UNTRUSTED) {
+                    keyPaint.style = Paint.Style.STROKE
+                    keyPaint.strokeCap = Paint.Cap.ROUND
+                    keyPaint.strokeWidth = maxOf(2f * density, half * 0.16f)
+                    keyPaint.color = warm
+                    c.drawLine(cx - half * 0.8f, cy - half * 0.8f, cx + half * 0.8f, cy + half * 0.8f, keyPaint)
+                    keyPaint.style = Paint.Style.FILL
+                    keyPaint.strokeWidth = 0f
+                }
+            }
+            DictationPhase.IDLE -> drawMicIcon(c, cx, cy, half, theme.accentKeyFill)
+        }
+    }
+
+    private fun drawMicIcon(c: Canvas, cx: Float, cy: Float, half: Float, tint: Int) {
+        if (tint != micTintApplied) {
+            icons.mic.setTint(tint)
+            micTintApplied = tint
+        }
+        val h = half.toInt()
+        icons.mic.setBounds(cx.toInt() - h, cy.toInt() - h, cx.toInt() + h, cy.toInt() + h)
+        icons.mic.draw(c)
     }
 
     private fun drawIcon(c: Canvas, icon: Drawable, cx: Float, cy: Float, keyWidth: Float) {
@@ -645,6 +754,7 @@ class KeyboardView(context: Context) : View(context) {
         for (d in icons.special) d.setTint(t.specialKeyText)
         for (d in icons.accent) d.setTint(t.accentKeyText)
         for (d in icons.onAccent) d.setTint(t.accentKeyText)
+        micTintApplied = 0 // the mic key tints itself per state
         themeObserver?.invoke(t)
         val l = layout
         if (l != null && laidOutWidth > 0) {
@@ -929,6 +1039,7 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.ENTER -> listener?.onEnter()
             KeyType.LAYER_SWITCH -> key.target?.let { listener?.onLayerSwitch(it) }
             KeyType.LANGUAGE_SWITCH -> listener?.onLanguageSwitch()
+            KeyType.MIC -> listener?.onMic()
             KeyType.SHIFT, KeyType.DELETE, KeyType.GAP -> {}
         }
     }
@@ -994,12 +1105,19 @@ class KeyboardView(context: Context) : View(context) {
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility != VISIBLE && isAttachedToWindow) cancelAllPointers()
+        if (visibility != VISIBLE && isAttachedToWindow) {
+            cancelAllPointers()
+            // nothing animates while the keyboard is hidden; it picks up again when it is shown
+            removeCallbacks(animateFrame)
+            animating = false
+        } else if (visibility == VISIBLE && isAttachedToWindow) startAnimation()
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
         if (visibility != VISIBLE && isAttachedToWindow) cancelAllPointers()
+        // shown again: a mic halo or spinner that stopped while the view was hidden goes on (a step ends at once if nothing animates)
+        else if (visibility == VISIBLE && isAttachedToWindow) startAnimation()
     }
 
     private fun cancelAllPointers() {
@@ -1084,7 +1202,33 @@ class KeyboardView(context: Context) : View(context) {
             if (next != target) more = true
         }
         if (stepFlickHints(dt)) more = true
-        if (more) postOnAnimation(animateFrame) else animating = false
+        val micMore = stepMic(now)
+        when {
+            more -> postOnAnimation(animateFrame)
+            micMore -> postOnAnimationDelayed(animateFrame, MIC_FRAME_MS) // 30 frames a second are plenty for a halo
+            else -> animating = false
+        }
+    }
+
+    /**
+     * Moves the mic key's halo (listening) or spinner (working). True while it needs another frame: only while the key is
+     * on screen in one of those two states and the system allows animations (battery saver and the "remove animations"
+     * setting switch them off, then the key is drawn still).
+     */
+    private fun stepMic(now: Long): Boolean {
+        val k = micKeyIndex
+        if (k < 0 || (micPhase != DictationPhase.LISTENING && micPhase != DictationPhase.WORKING)) return false
+        if (!isShown || windowVisibility != VISIBLE || !ValueAnimator.areAnimatorsEnabled()) return false
+        if (micPhase == DictationPhase.LISTENING) {
+            // ease towards the latest level; the level itself fades between the add-on's reports (about 8 a second)
+            val dt = (now - lastMicFrameMs).coerceIn(1L, 100L)
+            lastMicFrameMs = now
+            micLevelShown += (micLevelTarget - micLevelShown) * (dt / 90f).coerceAtMost(1f)
+            micLevelTarget *= (1f - dt / 400f).coerceAtLeast(0f)
+        }
+        invalidateKey(k)
+        micFrames++
+        return true
     }
 
     /** Fades hints out and in towards the wanted words; true while anything is still changing. */
@@ -1291,6 +1435,13 @@ class KeyboardView(context: Context) : View(context) {
                     },
                 )
                 KeyType.LANGUAGE_SWITCH -> res.getString(R.string.key_language)
+                KeyType.MIC -> res.getString(
+                    when (micPhase) {
+                        DictationPhase.CONNECTING, DictationPhase.LISTENING -> R.string.key_mic_stop
+                        DictationPhase.WORKING -> R.string.key_mic_cancel
+                        else -> R.string.key_mic
+                    },
+                )
                 else -> key.labelFor(shift.isUpperCase).ifEmpty { key.text }
             }
         }
@@ -1309,6 +1460,14 @@ class KeyboardView(context: Context) : View(context) {
         private const val REPEAT_FAST_MS = 35L
         private const val PRESS_IN_MS = 40f
         private const val PRESS_OUT_MS = 140f
+
+        /** Frame spacing of the mic key's halo and spinner, and the spinner's turn time. */
+        private const val MIC_FRAME_MS = 33L
+        private const val SPIN_PERIOD_MS = 900L
+
+        /** The mic key's colour for a problem, on a dark and on a light key. */
+        private const val WARM_DARK = 0xFFFFA070.toInt()
+        private const val WARM_LIGHT = 0xFFC2410C.toInt()
 
         /** Size of a key's flick hint relative to the key's own text size, and its strongest opacity (the theme's hint colour). */
         private const val FLICK_TEXT = 0.46f

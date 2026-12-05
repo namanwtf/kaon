@@ -119,6 +119,7 @@ dependencies {
     implementation(project(":swipe"))
     implementation(project(":gestures"))
     implementation(project(":voicecleanup"))
+    implementation(project(":voiceclient")) // the dictation client: no permissions, only <queries> for the add-on
 
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.customview:customview:1.1.0") // ExploreByTouchHelper: TalkBack access to the canvas-drawn keys

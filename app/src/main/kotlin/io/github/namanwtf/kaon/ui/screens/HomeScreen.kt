@@ -68,6 +68,7 @@ fun HomeScreen(
                         if (voiceInstallable) R.string.ui_nav_voice_not_installed else R.string.ui_nav_voice_unavailable
                     VoiceAddonState.NEEDS_SETUP -> R.string.ui_nav_voice_needs_setup
                     VoiceAddonState.READY -> R.string.ui_nav_voice_ready
+                    VoiceAddonState.UNTRUSTED -> R.string.ui_nav_voice_untrusted
                 },
             ),
             { onNavigate(Route.VOICE) },

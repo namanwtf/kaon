@@ -90,7 +90,11 @@ class KeyboardRobot(
     private fun visibleBounds(): Rect? =
         device.findObject(By.desc(keyboardDescription))?.visibleBounds
 
-    /** The layout the keyboard shows right now, as far as the robot knows. */
+    /**
+     * The layout the keyboard shows right now, as far as the robot knows. It is resolved without the microphone key, which
+     * is only added on a device with the Voice add-on and the "Microphone key" setting on; [ImeRule] switches that setting
+     * off, so the computed key positions match the real keyboard whether or not the add-on is installed.
+     */
     fun layout(): KeyboardLayout = repo.resolve(language, layer, FieldVariant.TEXT, prefs.numberRow)
 
     /** Height the keyboard view has for [rows] rows, by the same formula the view uses. */

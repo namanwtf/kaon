@@ -51,15 +51,23 @@ class LayoutRepository(private val source: LayoutSource) {
      *
      * @param languageId language layout id, falls back to [DEFAULT_LANGUAGE] if unknown
      * @param layer which page; for [LayerKind.LETTERS] the language layout, otherwise the shared page
+     * @param voiceKey add the microphone key to a plain text letters page
      */
-    fun resolve(languageId: String, layer: LayerKind, variant: FieldVariant, numberRow: Boolean): KeyboardLayout {
-        val key = "$languageId|${layer.id}|${variant.name}|$numberRow"
+    fun resolve(
+        languageId: String,
+        layer: LayerKind,
+        variant: FieldVariant,
+        numberRow: Boolean,
+        voiceKey: Boolean = false,
+    ): KeyboardLayout {
+        val key = "$languageId|${layer.id}|${variant.name}|$numberRow|$voiceKey"
         return derived.getOrPut(key) {
             when (layer) {
                 LayerKind.LETTERS -> {
                     val base = getOrNull(languageId) ?: get(DEFAULT_LANGUAGE)
                     val withVariant = LayoutTransforms.forVariant(base, variant)
-                    if (numberRow) LayoutTransforms.withNumberRow(withVariant) else withVariant
+                    val withNumbers = if (numberRow) LayoutTransforms.withNumberRow(withVariant) else withVariant
+                    if (voiceKey) LayoutTransforms.withVoiceKey(withNumbers, variant) else withNumbers
                 }
                 else -> relabelLettersKey(get(layer.id), getOrNull(languageId)?.lettersLabel ?: "ABC")
             }

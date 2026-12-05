@@ -1,0 +1,401 @@
+package io.github.namanwtf.kaon.dictation
+
+import io.github.namanwtf.kaon.voiceclient.DictationOptions
+import io.github.namanwtf.kaon.voiceclient.EndReason
+import io.github.namanwtf.kaon.voiceclient.VoiceClient
+import io.github.namanwtf.kaon.voiceclient.VoiceError
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** The dictation state machine on the JVM: a fake add-on connection, a fake keyboard and a fake clock. */
+class DictationControllerTest {
+
+    private class FakeEngine : DictationEngine {
+        var availability = VoiceClient.Availability.AVAILABLE
+        var acceptStart = true
+        var callback: VoiceClient.Callback? = null
+        var options: DictationOptions? = null
+        var starts = 0
+        var stops = 0
+        var releases = 0
+
+        override fun availability() = availability
+        override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean {
+            starts++
+            this.options = options
+            this.callback = callback
+            return acceptStart
+        }
+        override fun stop() { stops++ }
+        override fun release() { releases++ }
+    }
+
+    private class FakeHost : DictationHost {
+        var allowed = true
+        var language = "en"
+        var live = true
+        var insertResult = true
+        val inserted = ArrayList<Pair<String, String?>>()
+        val changes = ArrayList<DictationUi>()
+        val levels = ArrayList<Float>()
+        override fun canDictate() = allowed
+        override fun language() = language
+        override fun livePartials() = live
+        override fun insert(text: String, language: String?): Boolean { inserted += text to language; return insertResult }
+        override fun onChanged(ui: DictationUi) { changes += ui }
+        override fun onLevel(level: Float) { levels += level }
+    }
+
+    private class FakeTimer : DictationTimer {
+        val pending = LinkedHashMap<Runnable, Long>()
+        override fun postDelayed(delayMs: Long, task: Runnable) { pending[task] = delayMs }
+        override fun cancel(task: Runnable) { pending.remove(task) }
+        fun fire() { val t = pending.keys.toList(); pending.clear(); t.forEach { it.run() } }
+    }
+
+    private val engine = FakeEngine()
+    private val host = FakeHost()
+    private val timer = FakeTimer()
+    private val controller = DictationController(engine, host, timer)
+
+    private val cb get() = engine.callback!!
+    private val phase get() = controller.ui.phase
+
+    private fun listening() {
+        controller.onMicTapped()
+        cb.onReady()
+        assertEquals(DictationPhase.LISTENING, phase)
+    }
+
+    // ---- the happy path ----
+
+    @Test
+    fun aTapStartsAndTheAddonReadyEventStartsListening() {
+        assertEquals(DictationPhase.IDLE, phase)
+        controller.onMicTapped()
+        assertEquals(DictationPhase.CONNECTING, phase)
+        assertEquals(1, engine.starts)
+        cb.onReady()
+        assertEquals(DictationPhase.LISTENING, phase)
+    }
+
+    @Test
+    fun theOptionsFollowTheKeyboardAndAskForOneUtterance() {
+        host.language = "hi"
+        host.live = false
+        controller.onMicTapped()
+        val o = engine.options!!
+        assertEquals("hi", o.language)
+        assertFalse(o.partials)
+        assertFalse(o.continuous)
+        assertEquals(DictationController.MAX_SECONDS, o.maxSeconds)
+    }
+
+    @Test
+    fun partialsAreShownAndTheFinalIsInsertedOnce() {
+        listening()
+        cb.onSpeechStarted()
+        assertTrue(controller.ui.speaking)
+        cb.onPartial("hello wor")
+        assertEquals("hello wor", controller.ui.partial)
+        cb.onPartial("hello world")
+        cb.onFinal("Hello world.", "en", 0)
+        assertEquals(listOf<Pair<String, String?>>("Hello world." to "en"), host.inserted)
+        assertEquals("", controller.ui.partial)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(DictationUi.IDLE, controller.ui)
+    }
+
+    @Test
+    fun aSecondTapStopsAndWorkingFollowsUntilTheFinalArrives() {
+        listening()
+        cb.onPartial("so")
+        controller.onMicTapped()
+        assertEquals(DictationPhase.WORKING, phase)
+        assertEquals(1, engine.stops)
+        assertEquals("so", controller.ui.partial) // the last words stay on the strip while it works
+        cb.onFinal("So.", "en", 0)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(listOf<Pair<String, String?>>("So." to "en"), host.inserted)
+        assertEquals(DictationPhase.IDLE, phase)
+    }
+
+    @Test
+    fun aTapWhileWorkingThrowsTheDictationAwayAndFreesTheClient() {
+        listening()
+        controller.onMicTapped() // stop
+        val releasesBefore = engine.releases
+        controller.onMicTapped() // cancel
+        assertEquals(DictationPhase.IDLE, phase)
+        assertTrue(engine.releases > releasesBefore)
+        cb.onFinal("late words", "en", 0) // a late answer of the cancelled dictation
+        assertTrue(host.inserted.isEmpty(), "nothing is written after a cancel")
+    }
+
+    @Test
+    fun aTapWhileConnectingCancels() {
+        controller.onMicTapped()
+        controller.onMicTapped()
+        assertEquals(DictationPhase.IDLE, phase)
+    }
+
+    @Test
+    fun aBlankFinalInsertsNothing() {
+        listening()
+        cb.onFinal("   ", "en", 0)
+        cb.onEnded(EndReason.DONE)
+        assertTrue(host.inserted.isEmpty())
+        assertEquals(DictationPhase.IDLE, phase)
+    }
+
+    @Test
+    fun levelsAreForwardedOnlyWhileListeningAndClamped() {
+        controller.onMicTapped()
+        cb.onLevel(0.5f) // still connecting
+        assertTrue(host.levels.isEmpty())
+        cb.onReady()
+        cb.onLevel(0.5f)
+        cb.onLevel(7f)
+        assertEquals(listOf(0.5f, 1f), host.levels)
+    }
+
+    @Test
+    fun withoutLivePartialsNoTranscriptIsShown() {
+        host.live = false
+        listening()
+        cb.onPartial("hello")
+        assertEquals("", controller.ui.partial)
+    }
+
+    @Test
+    fun aLongPartialKeepsItsEnd() {
+        listening()
+        cb.onPartial("a".repeat(1000) + "END")
+        assertTrue(controller.ui.partial.endsWith("END"))
+        assertTrue(controller.ui.partial.length <= 240)
+    }
+
+    // ---- problems ----
+
+    @Test
+    fun aMissingAddonIsAProblemWithAnInstallActionAndNothingIsStarted() {
+        engine.availability = VoiceClient.Availability.NOT_INSTALLED
+        controller.onMicTapped()
+        assertEquals(DictationPhase.ERROR, phase)
+        assertEquals(DictationProblem.ADDON_MISSING, controller.ui.problem)
+        assertEquals(DictationAction.GET_ADDON, controller.ui.problem!!.action)
+        assertEquals(0, engine.starts)
+        assertTrue(timer.pending.isEmpty(), "this problem stays until the user acts")
+    }
+
+    @Test
+    fun anAddonSignedWithAnotherKeyIsNotUsed() {
+        engine.availability = VoiceClient.Availability.SIGNATURE_MISMATCH
+        controller.onMicTapped()
+        assertEquals(DictationProblem.ADDON_UNTRUSTED, controller.ui.problem)
+        assertEquals(0, engine.starts)
+    }
+
+    @Test
+    fun theMicrophonePermissionAndTheModelPointToTheAddonSetup() {
+        controller.onMicTapped()
+        cb.onError(VoiceError.MIC_PERMISSION, "open Kaon Voice once to allow the microphone")
+        assertEquals(DictationProblem.MIC_PERMISSION, controller.ui.problem)
+        assertEquals(DictationAction.OPEN_SETUP, controller.ui.problem!!.action)
+        cb.onEnded(EndReason.ERROR)
+        assertEquals(DictationProblem.MIC_PERMISSION, controller.ui.problem, "the end of the session does not hide the reason")
+
+        controller.onMicTapped()
+        cb.onError(VoiceError.NO_MODEL, null)
+        assertEquals(DictationProblem.NO_MODEL, controller.ui.problem)
+        assertEquals(DictationAction.OPEN_SETUP, controller.ui.problem!!.action)
+    }
+
+    @Test
+    fun everyProtocolErrorMapsToAProblem() {
+        for (e in VoiceError.entries) assertTrue(DictationController.problemFor(e) in DictationProblem.entries, "$e")
+        assertEquals(DictationProblem.MIC_BLOCKED, DictationController.problemFor(VoiceError.MIC_SILENCED))
+        assertEquals(DictationProblem.ADDON_UNTRUSTED, DictationController.problemFor(VoiceError.CALLER_REJECTED))
+        assertEquals(DictationProblem.ADDON_VERSION, DictationController.problemFor(VoiceError.VERSION_MISMATCH))
+    }
+
+    @Test
+    fun aTransientProblemClearsItselfAfterAFewSeconds() {
+        listening()
+        cb.onEnded(EndReason.NO_SPEECH)
+        assertEquals(DictationProblem.NO_SPEECH, controller.ui.problem)
+        assertEquals(1, timer.pending.size)
+        assertEquals(DictationController.ERROR_SHOWN_MS, timer.pending.values.single())
+        timer.fire()
+        assertEquals(DictationUi.IDLE, controller.ui)
+    }
+
+    @Test
+    fun aDeadServiceShowsAGenericProblem() {
+        listening()
+        cb.onError(VoiceError.SERVICE_DIED, null)
+        cb.onEnded(EndReason.ERROR)
+        assertEquals(DictationProblem.FAILED, controller.ui.problem)
+    }
+
+    @Test
+    fun aClientThatRefusesToStartShowsAGenericProblem() {
+        engine.acceptStart = false
+        controller.onMicTapped()
+        assertEquals(DictationPhase.ERROR, phase)
+        assertEquals(DictationProblem.FAILED, controller.ui.problem)
+    }
+
+    @Test
+    fun tappingTheMicAfterAProblemTriesAgain() {
+        engine.availability = VoiceClient.Availability.NOT_INSTALLED
+        controller.onMicTapped()
+        engine.availability = VoiceClient.Availability.AVAILABLE
+        controller.onMicTapped()
+        assertEquals(DictationPhase.CONNECTING, phase)
+        assertEquals(1, engine.starts)
+        assertNull(controller.ui.problem)
+    }
+
+    @Test
+    fun aPendingErrorTimerDoesNotHideANewDictation() {
+        listening()
+        cb.onEnded(EndReason.NO_SPEECH)
+        controller.onMicTapped() // start again before the problem timed out
+        assertTrue(timer.pending.isEmpty())
+        assertEquals(DictationPhase.CONNECTING, phase)
+    }
+
+    // ---- gating and cancelling ----
+
+    @Test
+    fun nothingStartsWhereDictationIsNotAllowed() {
+        host.allowed = false
+        controller.onMicTapped()
+        assertEquals(DictationPhase.IDLE, phase)
+        assertEquals(0, engine.starts)
+    }
+
+    @Test
+    fun typingWhileTheMicrophoneIsOpenCancels() {
+        listening()
+        controller.onUserTyped()
+        assertEquals(DictationPhase.IDLE, phase)
+        cb.onFinal("ghost", "en", 0)
+        assertTrue(host.inserted.isEmpty())
+    }
+
+    @Test
+    fun typingWhileItWorksLetsTheTextArrive() {
+        listening()
+        controller.onMicTapped()
+        controller.onUserTyped()
+        assertEquals(DictationPhase.WORKING, phase)
+        cb.onFinal("Still here.", "en", 0)
+        assertEquals(1, host.inserted.size)
+    }
+
+    @Test
+    fun typingDismissesAProblem() {
+        engine.availability = VoiceClient.Availability.NOT_INSTALLED
+        controller.onMicTapped()
+        controller.onUserTyped()
+        assertEquals(DictationPhase.IDLE, phase)
+    }
+
+    @Test
+    fun cancelAlwaysFreesTheClientEvenWhenNothingSeemsToRun() {
+        val before = engine.releases
+        controller.cancel() // idle: a client still shutting down after its last event must be released too
+        assertEquals(before + 1, engine.releases)
+        controller.cancel()
+        assertEquals(before + 2, engine.releases)
+    }
+
+    @Test
+    fun aRepeatedFinalOfTheSameDictationIsInsertedOnlyOnce() {
+        listening()
+        cb.onFinal("Hello world.", "en", 0)
+        cb.onFinal("Hello world.", "en", 1)
+        cb.onFinal("Something else.", "en", 2)
+        assertEquals(listOf<Pair<String, String?>>("Hello world." to "en"), host.inserted)
+    }
+
+    @Test
+    fun aNewDictationInsertsItsOwnFinalAgain() {
+        listening()
+        cb.onFinal("One.", "en", 0)
+        cb.onEnded(EndReason.DONE)
+        listening()
+        cb.onFinal("Two.", "en", 0)
+        assertEquals(listOf<Pair<String, String?>>("One." to "en", "Two." to "en"), host.inserted)
+    }
+
+    @Test
+    fun cancelIsSafeAtAnyTime() {
+        controller.cancel()
+        assertEquals(DictationPhase.IDLE, phase)
+        listening()
+        controller.cancel()
+        assertEquals(DictationPhase.IDLE, phase)
+        assertTrue(engine.releases > 0)
+    }
+
+    @Test
+    fun anOldDictationCanNeverChangeANewOne() {
+        listening()
+        val old = cb
+        controller.cancel()
+        controller.onMicTapped()
+        val phaseBefore = controller.ui
+        old.onReady()
+        old.onPartial("stale")
+        old.onError(VoiceError.NO_MODEL, null)
+        old.onEnded(EndReason.ERROR)
+        assertEquals(phaseBefore, controller.ui)
+    }
+
+    @Test
+    fun theFieldRefusingTheTextIsNotAnError() {
+        host.insertResult = false
+        listening()
+        cb.onFinal("Hello.", "en", 0)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(DictationPhase.IDLE, phase)
+    }
+
+    @Test
+    fun releaseFreesTheClientAndGoesQuiet() {
+        listening()
+        controller.release()
+        assertEquals(DictationPhase.IDLE, phase)
+        assertTrue(timer.pending.isEmpty())
+        cb.onFinal("late", "en", 0)
+        assertTrue(host.inserted.isEmpty())
+    }
+
+    @Test
+    fun anEndedSessionWithoutAFinalIsQuietlyIdle() {
+        listening()
+        cb.onEnded(EndReason.CANCELLED)
+        assertEquals(DictationPhase.IDLE, phase)
+        assertTrue(host.inserted.isEmpty())
+    }
+
+    // ---- the language ----
+
+    @Test
+    fun theLanguageComesFromTheLayoutLocaleUnlessDetectionIsOn() {
+        assertEquals("en", dictationLanguage("en-US", auto = false))
+        assertEquals("hi", dictationLanguage("hi-IN", auto = false))
+        assertEquals("ar", dictationLanguage("ar", auto = false))
+        assertEquals("tl", dictationLanguage("fil-PH", auto = false))
+        assertEquals("no", dictationLanguage("nb-NO", auto = false))
+        assertEquals("auto", dictationLanguage("en-US", auto = true))
+        assertEquals("auto", dictationLanguage("", auto = false))
+        assertEquals("auto", dictationLanguage("123", auto = false))
+    }
+}

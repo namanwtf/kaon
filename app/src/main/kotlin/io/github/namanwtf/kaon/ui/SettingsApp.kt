@@ -135,6 +135,7 @@ fun SettingsApp(
                     Route.APPEARANCE -> AppearanceScreen(model) { nav = nav.pop() }
                     Route.LANGUAGES -> LanguagesScreen(model) { nav = nav.pop() }
                     Route.VOICE -> VoiceScreen(
+                        model = model,
                         state = voiceState,
                         canInstall = voiceInstallUrl != null,
                         canOpenSetup = voice.onboardingIntent() != null,

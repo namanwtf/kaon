@@ -52,6 +52,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     }
     override fun textAfter(n: Int): CharSequence = text.substring(selEnd, minOf(text.length, selEnd + n))
     override fun hasSelection(): Boolean = selStart != selEnd
+    override fun selectedText(): CharSequence? = if (selStart < selEnd) text.substring(selStart, selEnd) else null
 
     private fun replaceRegion(start: Int, end: Int, with: CharSequence) {
         text.replace(start, end, with.toString())

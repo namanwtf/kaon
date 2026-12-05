@@ -20,6 +20,9 @@ enum class KeyType {
     COMMA,
     PERIOD,
 
+    /** The microphone key: starts and stops dictation through the Kaon Voice add-on. Added by [LayoutTransforms.withVoiceKey]. */
+    MIC,
+
     /** Empty space inside a row (never drawn, never hit). */
     GAP,
 }

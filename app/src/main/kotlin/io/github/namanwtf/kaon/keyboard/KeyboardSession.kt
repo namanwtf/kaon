@@ -19,6 +19,9 @@ class KeyboardSession(private val repo: LayoutRepository) {
         private set
     var numberRow: Boolean = false
 
+    /** Show the microphone key on plain text pages (the keyboard sets it when dictation is switched on and the add-on is installed). */
+    var voiceKey: Boolean = false
+
     fun setLanguage(id: String) {
         languageId = if (repo.getOrNull(id)?.isLetterPage == true) id else LayoutRepository.DEFAULT_LANGUAGE
         layer = LayerKind.LETTERS
@@ -43,7 +46,7 @@ class KeyboardSession(private val repo: LayoutRepository) {
     /** The page to draw now. */
     fun current(): KeyboardLayout =
         if (fieldLayer != LayerKind.LETTERS) repo.resolve(languageId, fieldLayer, FieldVariant.TEXT, false)
-        else repo.resolve(languageId, layer, variant, numberRow)
+        else repo.resolve(languageId, layer, variant, numberRow, voiceKey)
 
     /** The language layout of the current language (for its name and locale). */
     fun language(): KeyboardLayout = repo.get(languageId)

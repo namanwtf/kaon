@@ -50,6 +50,29 @@ object LayoutTransforms {
         }
     }
 
+    /**
+     * Puts the microphone key into the bottom row of a plain text letters page, right after the language key (or before
+     * the space bar when there is none). It takes its width from the space bar, so the other keys keep their size. Email,
+     * URL and password pages are left alone: dictation is not offered there.
+     */
+    fun withVoiceKey(layout: KeyboardLayout, variant: FieldVariant): KeyboardLayout {
+        if (!layout.isLetterPage || variant != FieldVariant.TEXT) return layout
+        if (layout.keys.any { it.type == KeyType.MIC }) return layout
+        val b = layout.bottomRowIndex()
+        if (b < 0) return layout
+        val keys = layout.rows[b].keys.toMutableList()
+        val lang = keys.indexOfFirst { it.type == KeyType.LANGUAGE_SWITCH }
+        val at = if (lang >= 0) lang + 1 else keys.indexOfFirst { it.type == KeyType.SPACE }
+        if (at < 0) return layout
+        keys.add(at, KeyDef.special(KeyType.MIC, MIC_WEIGHT))
+        keys.shrinkSpace(MIC_WEIGHT)
+        val rows = layout.rows.toMutableList()
+        rows[b] = RowDef(keys)
+        return layout.withRows(rows)
+    }
+
+    const val MIC_WEIGHT = 1f
+
     private fun MutableList<KeyDef>.shrinkSpace(by: Float): MutableList<KeyDef> {
         val i = indexOfFirst { it.type == KeyType.SPACE }
         if (i >= 0) this[i] = this[i].copy(weight = (this[i].weight - by).coerceAtLeast(1.5f))

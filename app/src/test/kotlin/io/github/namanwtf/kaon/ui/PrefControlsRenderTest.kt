@@ -14,9 +14,11 @@ import io.github.namanwtf.kaon.ui.screens.GesturesScreen
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
 import io.github.namanwtf.kaon.ui.screens.TypingScreen
+import io.github.namanwtf.kaon.ui.screens.VoiceScreen
 import io.github.namanwtf.kaon.ui.state.NoLearnedData
 import io.github.namanwtf.kaon.ui.state.Route
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
+import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -58,6 +60,7 @@ class PrefControlsRenderTest {
                     Route.APPEARANCE -> AppearanceScreen(model) {}
                     Route.LANGUAGES -> LanguagesScreen(model) {}
                     Route.PRIVACY -> PrivacyScreen(model, NoLearnedData) {}
+                    Route.VOICE -> VoiceScreen(model, VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {})
                     else -> error("${current.route} holds no preference controls")
                 }
             }
