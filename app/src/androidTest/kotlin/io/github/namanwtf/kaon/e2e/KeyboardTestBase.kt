@@ -1,0 +1,54 @@
+package io.github.namanwtf.kaon.e2e
+
+import android.content.Intent
+import android.text.InputType
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.testing.EditorTestActivity
+import org.junit.After
+
+/**
+ * Base of the keyboard tests. A subclass declares its own `@get:Rule val ime = ImeRule { ... }` with the settings it
+ * needs, then calls [openEditor] to get a text field with the keyboard up and a [KeyboardRobot] to drive it.
+ */
+abstract class KeyboardTestBase {
+    protected val instrumentation = InstrumentationRegistry.getInstrumentation()
+    protected val context get() = instrumentation.targetContext
+    protected val prefs get() = KaonPrefs.from(context)
+
+    private val scenarios = ArrayList<ActivityScenario<EditorTestActivity>>()
+
+    /**
+     * Opens the test activity with a focused field of [inputType] and waits until the keyboard is showing.
+     * The default is plain text with no automatic capitalisation.
+     */
+    protected fun openEditor(inputType: Int = InputType.TYPE_CLASS_TEXT): KeyboardRobot {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), EditorTestActivity::class.java)
+            .putExtra(EditorTestActivity.EXTRA_INPUT_TYPE, inputType)
+        val scenario = ActivityScenario.launch<EditorTestActivity>(intent)
+        scenarios += scenario
+        val robot = KeyboardRobot(instrumentation, scenario)
+        try {
+            robot.awaitKeyboard()
+        } catch (e: AssertionError) {
+            throw AssertionError(e.message + "\n--- dumpsys input_method ---\n" + dumpImeState(), e)
+        }
+        return robot
+    }
+
+    /** What the system says about input methods; attached to failures so a CI log shows why no keyboard appeared. */
+    protected fun dumpImeState(): String = try {
+        androidx.test.uiautomator.UiDevice.getInstance(instrumentation).executeShellCommand("dumpsys input_method").take(6000)
+    } catch (e: Exception) {
+        "(dumpsys failed: $e)"
+    }
+
+    @After
+    fun closeEditors() {
+        val open = scenarios.toList()
+        scenarios.clear()
+        open.forEach { it.close() }
+    }
+}

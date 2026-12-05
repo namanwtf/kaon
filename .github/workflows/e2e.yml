@@ -1,0 +1,89 @@
+name: E2E
+
+# Emulator tests: the real keyboard on an Android 14 emulator, driven by touch events (app/src/androidTest, see docs/TESTING.md).
+# Unit tests, lint and the privacy check are in ci.yml.
+on:
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'fastlane/**'
+      - 'LICENSE'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'fastlane/**'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    name: Keyboard on an emulator (API 34)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # The gesture tests run once the keyboard service has the gesture classifier wired in: set the repository variable
+      # KAON_E2E_GESTURES to "true" (Settings, Secrets and variables, Actions, Variables). Until then they are reported as skipped.
+      KAON_E2E_GESTURES: ${{ vars.KAON_E2E_GESTURES || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Hardware acceleration: GitHub's Linux runners expose KVM, but only root can open it until this rule is added.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108"
+
+      # Build the two APKs first so a compile error fails fast, before an emulator is booted (about two minutes).
+      - name: Build the app and test APKs
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Emulator tests
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb shell settings put secure show_ime_with_hard_keyboard 1
+            adb logcat -c
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES || { mkdir -p app/build/e2e; adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; exit 1; }
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: |
+            app/build/reports/androidTests
+            app/build/outputs/androidTest-results
+            app/build/e2e
+          if-no-files-found: ignore
+          retention-days: 7

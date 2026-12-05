@@ -31,6 +31,8 @@ android {
             ndk { abiFilters += kaonAbis }
         }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // no emulator test may hang the job: the runner fails a test that takes longer than this
+        testInstrumentationRunnerArguments["timeout_msec"] = "180000"
     }
 
     // Release signing: the CI release job writes the keystore to the runner's temp dir and passes
@@ -118,6 +120,15 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    // Emulator tests (see docs/TESTING.md): they drive the real keyboard through the accessibility layer.
+    androidTestImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test:rules:1.7.0")
+    androidTestImplementation("androidx.test:core-ktx:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.4.0")
     testImplementation("junit:junit:4.13.2")

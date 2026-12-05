@@ -68,9 +68,15 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     }
 
     private fun refreshState() {
-        val resolver = contentResolver
-        val enabled = ImeStatus.parseEnabledList(Settings.Secure.getString(resolver, Settings.Secure.ENABLED_INPUT_METHODS))
-        val default = Settings.Secure.getString(resolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        // Settings.Secure.ENABLED_INPUT_METHODS throws a SecurityException for apps targeting Android 14 or later (found by
+        // the emulator tests: the settings app crashed on launch), so the enabled keyboards come from the input method manager.
+        val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        val enabled = manager?.enabledInputMethodList?.map { it.id }.orEmpty()
+        val default = try {
+            Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+        } catch (_: SecurityException) {
+            null
+        }
         val status = ImeStatus.evaluate(enabled, default, packageName)
         if (status != imeStatus) imeStatus = status
         val v = voice.state()
