@@ -124,6 +124,7 @@ class InputLogic(
         this.editor?.finishComposingText()
         this.editor = editor
         this.profile = profile
+        provider.onInputStarted(languageId, incognito)
         resetTransientState()
         if (editor?.expectedSelection(probe) == true) pushState(probe[0], probe[1], probe[2], probe[3], base = true)
         refreshSuggestions()
@@ -480,7 +481,7 @@ class InputLogic(
         val ed = editor ?: return
         val cand = candidates.getOrNull(index) ?: return
         if (replaceSwipeWord(ed, cand)) return
-        ed.batch { pickWord(ed, cand.text) }
+        ed.batch { pickWord(ed, cand.text, picked = true) }
         afterEdit()
     }
 
@@ -492,11 +493,11 @@ class InputLogic(
     fun onFlickWord(word: String) {
         val ed = editor ?: return
         if (word.isEmpty()) return
-        ed.batch { pickWord(ed, word) }
+        ed.batch { pickWord(ed, word, picked = false) }
         afterEdit()
     }
 
-    private fun pickWord(ed: TextEditor, text: String) {
+    private fun pickWord(ed: TextEditor, text: String, picked: Boolean) {
         lastAutoCorrect = null
         lastSwipe = null
         rejectedWord = null
@@ -515,7 +516,10 @@ class InputLogic(
         spaceAutoInserted = spaceWanted && smartText
         pendingSpaceAfter = null
         lastSpaceAt = if (spaceAutoInserted) clock() else NEVER
-        if (!incognito) provider.onWordCommitted(text, previous, languageId)
+        if (!incognito) {
+            provider.onWordCommitted(text, previous, languageId)
+            if (picked) provider.onSuggestionPicked(text, previous, languageId)
+        }
     }
 
     /**

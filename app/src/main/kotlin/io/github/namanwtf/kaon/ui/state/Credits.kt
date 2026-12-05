@@ -46,6 +46,18 @@ object Credits {
             usedFor = "Word-frequency data behind the dictionaries and the swipe test lexicon.",
         ),
         Credit(
+            name = "LDNOOBW",
+            licence = "CC BY 4.0",
+            url = "https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words",
+            usedFor = "The lists that mark offensive words so they are never suggested.",
+        ),
+        Credit(
+            name = "SymSpell and symspellpy",
+            licence = "MIT",
+            url = "https://github.com/mammothb/symspellpy",
+            usedFor = "Next-word data derived from Google Books Ngrams, and the filter for typo-like dictionary entries.",
+        ),
+        Credit(
             name = "Jetpack Compose and AndroidX",
             licence = "Apache-2.0",
             url = "https://developer.android.com/jetpack",

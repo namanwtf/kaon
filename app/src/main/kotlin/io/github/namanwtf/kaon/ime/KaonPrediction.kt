@@ -1,0 +1,47 @@
+package io.github.namanwtf.kaon.ime
+
+import android.content.Context
+import io.github.namanwtf.kaon.gesture.FlickPredictor
+import io.github.namanwtf.kaon.gesture.SeedFlickPredictor
+import io.github.namanwtf.kaon.ime.swipe.KdicSwipeWordSource
+import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
+import java.io.File
+
+/**
+ * The process-wide prediction objects: the dictionary cache and the learned data. The keyboard service and the settings
+ * screen run in one process and must see the same learned data, so both get it from here.
+ */
+object KaonPrediction {
+    private var dictionaries: KdicDictionaries? = null
+    private var store: UserDictionaryStore? = null
+
+    @Synchronized
+    fun dictionaries(context: Context): KdicDictionaries =
+        dictionaries ?: KdicDictionaries(AssetDictionarySource(context.applicationContext.assets)).also { dictionaries = it }
+
+    /** Learned words live in the app's private `files/learned` folder. */
+    @Synchronized
+    fun learnedData(context: Context): UserDictionaryStore =
+        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned")).also { store = it }
+
+    /** What the settings screen binds its "clear / export / import learned words" actions to. */
+    fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context))
+
+    /** The same actions in the form the settings screen takes (see `KaonUiHooks.learnedData`). */
+    fun settingsLearnedData(context: Context): io.github.namanwtf.kaon.ui.state.LearnedDataActions =
+        SettingsLearnedDataActions(learnedDataActions(context))
+
+    fun suggestionProvider(context: Context): SuggestionProvider =
+        KdicSuggestionProvider(dictionaries(context), learnedData(context))
+
+    /**
+     * The words behind the flick-up gesture: the prediction engine's per-letter best words, falling back to the provider's
+     * candidates and the most frequent words of the swipe word list for a language without a dictionary.
+     */
+    fun flickPredictor(context: Context): FlickPredictor {
+        val dicts = dictionaries(context)
+        return KdicFlickPredictor(dicts, learnedData(context), SeedFlickPredictor(KdicSwipeWordSource(dicts)))
+    }
+
+    fun swipeWordSource(context: Context): SwipeWordSource = KdicSwipeWordSource(dictionaries(context))
+}

@@ -1,5 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
+import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
+
 enum class CandidateKind {
     /** Exactly what the user typed. */
     TYPED,
@@ -44,8 +46,8 @@ data class SuggestionRequest(
 )
 
 /**
- * The prediction engine as the keyboard sees it. The prediction module implements this later; [StubSuggestionProvider]
- * stands in until then.
+ * The prediction engine as the keyboard sees it. [KdicSuggestionProvider] is the real implementation;
+ * [StubSuggestionProvider] stands in for tests and tools.
  *
  * All calls come on the main thread while the user types, so implementations must answer within a few milliseconds.
  */
@@ -64,6 +66,24 @@ interface SuggestionProvider {
      * Only called outside incognito fields.
      */
     fun onAutoCorrectRejected(typed: String, corrected: String, languageId: String) {}
+
+    /**
+     * The user tapped [word] on the strip (after [onWordCommitted]). Only called outside incognito fields. A tapped word
+     * is an explicit choice, so providers may learn it faster than one that was merely typed.
+     */
+    fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {}
+
+    /**
+     * A field was attached (or the language changed). [incognito] is true when nothing typed in it may be learned, also in
+     * fields where no suggestions are asked for (password fields). Providers load their dictionary in the background here.
+     */
+    fun onInputStarted(languageId: String, incognito: Boolean) {}
+
+    /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
+    fun onLetterKeys(geometry: LetterKeyGeometry) {}
+
+    /** The keyboard window is hidden: save what was learned and free the dictionaries and background threads. */
+    fun release() {}
 }
 
 /**

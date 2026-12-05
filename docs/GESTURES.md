@@ -61,8 +61,12 @@ Haptic ticks follow the existing haptics settings (in-app switch and the system'
 ## Predicting the words
 
 `FlickPredictor` is the interface (`predict(request, candidates)` returns a word per letter). The default
-`SeedFlickPredictor` ranks the existing suggestion candidates for the current prefix and falls back to the seed word list
-(`en_swipe_seed.tsv`); `FlickPredictors.factory` is the single place to swap in the dictionary engine later. What is drawn
+`KdicFlickPredictor` asks the prediction engine (`PredictionEngine.flickWords`): for each letter that can come next, the
+best word that continues what is typed (nothing typed: the best next word after the previous word, capitalised at the start
+of a sentence), ranked like the suggestion strip, with the user's learned words and pairs counted. It reads and learns
+nothing, answers in well under a millisecond, and returns nothing for an incognito request. For a language without a
+dictionary it falls back to `SeedFlickPredictor`: the suggestion candidates for the current prefix, then the most frequent
+words of the swipe word list. `FlickPredictors.factory` is the single place to swap it. What is drawn
 on the key is the word the flick inserts, with these differences: shift capitalises the word on the key (with caps lock the
 hint shows it capitalised while the insert is all capitals), and a word too long for the key is cut with an ellipsis on the
 key while the whole word is inserted.
@@ -81,7 +85,7 @@ the fitted strings are made when a word is set, so drawing a frame only reads th
 - The device test `GestureTest` (branch `e2e`) uses the same distances and timings: flick down 1.2 key heights in 100 ms,
   swipe left 1.5 in 120 ms, space drag -3 and +1.5 in 600 ms. The preference names it uses
   (`gestureSwipeDownSymbols`, `gestureSwipeLeftDelete`, `gestureTrackpad`, `gestureFlickUp`) are the ones above, and the
-  Gestures screen writes the same keys. `SeedWordsOnDeviceDataTest` checks its flick-up expectation with the real seed list:
+  Gestures screen writes the same keys. `SeedWordsOnDeviceDataTest` checks its flick-up expectation with the real dictionary and the engine's predictor:
   in an empty field the key g has a word starting with g and the flick leaves exactly that word in the field.
 
 ## Not covered by gestures

@@ -47,6 +47,7 @@ import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.state.Credits
 import io.github.namanwtf.kaon.ui.state.DataActionResult
+import io.github.namanwtf.kaon.ui.state.DictionaryNotice
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import kotlinx.coroutines.Dispatchers
@@ -347,6 +348,19 @@ fun LicencesScreen(onOpenUrl: (String) -> Unit, onBack: () -> Unit) {
                     Text(credit.url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+        }
+        // the word lists need their own attribution (CC BY-SA 4.0 and others): shown in full, as shipped with the dictionaries
+        SectionTitle(stringResource(R.string.ui_dict_notice_title))
+        BodyNote(stringResource(R.string.ui_dict_notice_intro))
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val notice = remember { DictionaryNotice.load(context) }
+        SettingsGroup {
+            Text(
+                notice,
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         KaonTonalButton(stringResource(R.string.ui_about_licence_text), { onOpenUrl(Credits.APP_LICENCE_URL) })
     }

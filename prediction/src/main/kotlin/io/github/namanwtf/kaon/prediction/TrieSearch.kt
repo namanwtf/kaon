@@ -45,6 +45,32 @@ internal object TrieSearch {
         Completer(dict, typed, typedFold, costs, sink).run()
     }
 
+    /** Every word of the dictionary, as a completion of the empty word (`extra` is the word's length). */
+    fun allWords(dict: KdicDictionary, sink: CandidateSink) {
+        if (dict.wordCount == 0) return
+        val buf = CharArray(MAX_DEPTH + 2)
+        val alpha = dict.alphabetChars
+        fun walk(p: Int, depth: Int) {
+            if (dict.isWordAt(p)) sink.accept(p, buf, depth, dict.freqAt(p), dict.flagsAt(p), 0f, depth)
+            if (dict.hasChildAt(p) && depth < MAX_DEPTH) {
+                var q = dict.childrenStart(p)
+                while (true) {
+                    buf[depth] = alpha[dict.symbolAt(q)]
+                    walk(q, depth + 1)
+                    q = dict.nextSibling(q)
+                    if (q < 0) break
+                }
+            }
+        }
+        var p = dict.trieBegin
+        while (true) {
+            buf[0] = alpha[dict.symbolAt(p)]
+            walk(p, 1)
+            p = dict.nextSibling(p)
+            if (p < 0) break
+        }
+    }
+
     fun fuzzy(
         dict: KdicDictionary, typed: CharArray, maxCost: Float, costs: EditCosts, neighbours: KeyNeighbours,
         sink: CandidateSink,

@@ -7,12 +7,27 @@ import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.LayoutSource
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
+import io.github.namanwtf.kaon.ime.DictionarySource
+import io.github.namanwtf.kaon.ime.KdicDictionaries
+import io.github.namanwtf.kaon.prediction.KdicDictionary
 import java.io.File
+import java.io.InputStream
 
 /** The shipped layouts and word lists, read from the module's source tree, and a way to lay a keyboard out on the JVM. */
 object SwipeTestSupport {
     private val layoutDir = File("src/main/assets/layouts")
-    val seedFile = File("src/main/assets/dicts/en_swipe_seed.tsv")
+    private val dictDir = File("src/main/assets/dicts")
+
+    /** The shipped dictionaries, read from the module's source tree. */
+    val dictionaries = KdicDictionaries(object : DictionarySource {
+        override fun has(language: String) = File(dictDir, "$language.kdic").isFile
+        override fun open(language: String): InputStream = File(dictDir, "$language.kdic").inputStream()
+    })
+
+    val englishDictionary: KdicDictionary by lazy { KdicDictionary.read(File(dictDir, "en.kdic").readBytes()) }
+
+    /** The 2000 most frequent English swipe words: a small lexicon that keeps the controller tests quick. */
+    val englishWords: List<Pair<String, Int>> by lazy { KdicSwipeWordSource.words(englishDictionary).take(2000) }
 
     val repo = LayoutRepository(object : LayoutSource {
         override fun ids() = layoutDir.listFiles { f -> f.name.endsWith(".layout") }!!.map { it.name.removeSuffix(".layout") }.sorted()

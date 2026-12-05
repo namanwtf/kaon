@@ -4,7 +4,7 @@ import android.content.Context
 import io.github.namanwtf.kaon.ime.Candidate
 import io.github.namanwtf.kaon.ime.CandidateKind
 import io.github.namanwtf.kaon.ime.SuggestionRequest
-import io.github.namanwtf.kaon.ime.swipe.AssetSwipeWordSource
+import io.github.namanwtf.kaon.ime.KaonPrediction
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
 
 /** A word that a flick up on the letter key [letter] (lower case, as the key's text) inserts. */
@@ -31,10 +31,10 @@ interface FlickPredictor {
     fun predict(request: SuggestionRequest, candidates: List<Candidate>): List<FlickWord>
 }
 
-/** Where the keyboard gets its [FlickPredictor]; replace [factory] to plug in a real prediction engine. */
+/** Where the keyboard gets its [FlickPredictor]: the prediction engine's, unless a test or tool replaces [factory]. */
 object FlickPredictors {
     @Volatile
-    var factory: (Context) -> FlickPredictor = { SeedFlickPredictor(AssetSwipeWordSource(it.assets)) }
+    var factory: (Context) -> FlickPredictor = { KaonPrediction.flickPredictor(it) }
 }
 
 /** No words at all: flick up types the key like a tap. */
@@ -43,9 +43,9 @@ object NoFlickWords : FlickPredictor {
 }
 
 /**
- * The fallback until the prediction engine is plugged in: the provider's own candidates first (each on the key of the letter
+ * The fallback while the prediction engine cannot answer yet (there is no dictionary for the language; see `KdicFlickPredictor`): the provider's own candidates first (each on the key of the letter
  * that comes next in it), then the most frequent words of the bundled seed list that continue the typed prefix, so most
- * letter keys have a word. The seed list is the English one the swipe typing decoder also uses; for a language without one
+ * letter keys have a word. The seed list is the dictionary's own word list, the one swipe typing uses too; without one
  * only the provider's candidates count.
  */
 class SeedFlickPredictor(private val source: SwipeWordSource) : FlickPredictor {

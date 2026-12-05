@@ -52,6 +52,38 @@ engine.nextWords(previousWord)                                              // a
 * Apostrophes: only en, fr and uk dictionaries contain words with them. The engine treats `'` as a letter.
 * Input is normalised to NFC before every lookup (a typed "e" + combining accent finds "é"); `Prediction.typed` is the text as passed in.
 
+## How the app uses it (`:app`, package `io.github.namanwtf.kaon.ime`)
+
+* `KdicSuggestionProvider` implements `SuggestionProvider` with the engine. It is created by `SuggestionProviders.factory`
+  (default) through `KaonPrediction`, the process-wide holder of the dictionary cache and the learned data.
+* `KdicDictionaries` keeps exactly **one** dictionary in memory, the active layout's language (layout id `de_qwertz` -> `de.kdic`),
+  read lazily from `assets/dicts/` on a background thread when input starts or the layout is shown (the first keystroke
+  loads it itself if needed). `release()` (keyboard window hidden) frees it, saves the learned data and stops the thread.
+* The keyboard view already publishes its letter keys; the service forwards them to the provider, which builds
+  `neighbours(letters, centres)` from the real key rectangles. Any layout works, not only QWERTY.
+* Auto-correct honours the "auto-correct" setting and the field type through `SuggestionRequest.allowAutoCorrect`;
+  the strip shows the typed word, then the suggestions (the auto-correct word in bold).
+* `UserDictionaryStore` keeps one `UserDictionary` per language in `files/learned/userdict_<lang>.txt` (app-private).
+  A change schedules **one** save 30 s later on a background thread (temporary file, atomic rename); nothing is written per key.
+  Learning is off (`learningEnabled = false`) in incognito and password fields, in fields that ask for no personalised
+  learning, and with the "never learn" setting. The words typed in an ordinary field are stored as plain words and
+  word pairs; they never leave the device (the app has no network code) and can be cleared, exported and imported.
+* `LearnedDataActions` (`learnedWordCount`, `clearAll`, `exportTo`, `importFrom`) is the interface for the settings screen;
+  `LearnedDataActions.NONE` does nothing, `KaonPrediction.learnedDataActions(context)` is the real implementation. The
+  export is a private backup format; `importFrom` also accepts a plain word list. Call them off the main thread.
+* The flick-up gesture's words come from `PredictionEngine.flickWords(typed, previousWord, atSentenceStart)`: one best word per
+  next letter (`KdicFlickPredictor` puts each on its key). It walks the typed prefix's subtree once, adds the same bigram, user
+  pick and learned-word evidence as `predict`, and with nothing typed uses a table of the best word per first letter that is
+  built on the first call (3 to 8 ms on a desktop JVM, see `warmUp`). About 0.05 ms per call on a desktop JVM.
+* Swipe typing uses the same dictionary (`KdicSwipeWordSource`): every language with a dictionary and a letter layout can
+  swipe. The lexicon (about 60 000 words, 2.4 MB) is built lazily on the swipe thread; on a desktop JVM that takes
+  0.2 to 0.7 s the first time, so it starts when the keyboard is shown.
+* French, Italian and Catalan elision ("l'h" -> "l'homme", "qu'el" -> "qu'elle"): the engine works on the part after the
+  apostrophe and the head is put back in front of the suggestions; learning and next-word context use that part too.
+  English keeps apostrophes inside words.
+* Packaging: `*.kdic` are stored uncompressed in the APK (`noCompress`), and only the dictionaries of languages that have a
+  layout are packaged (`-Pkaon.allDictionaries=true` packages all 34).
+
 ## How suggestions are ranked
 
 `score = zipf(word) - 2.4 x editCost - 0.15 x extraLetters + userBoost + bigramBonus`
@@ -164,8 +196,10 @@ at worst, so run prediction off the main thread or accept one frame of latency f
 
 ## Not done / limits
 
-* Elision languages (French "l'homme", Italian "dell'arte"): the engine does not split on the apostrophe; the app
-  should treat the apostrophe as a word break unless the word before it is in the dictionary.
+* Elision is handled in the app layer (`Elision`) for fr, it and ca with a fixed list of heads; other elision languages
+  are not covered.
+* Only one language is searched at a time (the layout's): a word of another language is not "valid" unless the user
+  learned it. The engine itself supports several dictionaries (see `PredictionEngine`), the app does not use that yet.
 * No capitalisation data except for English (see `tools/dicts/README.md`), no next-word table except for English.
 * Names that are also everyday words are not capitalised (see above); a typed lower-case "china" becomes "China".
 * No morphological or grammatical model: "their/there/they're", "its/it's" and the like are not disambiguated beyond

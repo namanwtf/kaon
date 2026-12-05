@@ -245,11 +245,11 @@ class GesturePureTest {
     fun theBundledEnglishListGivesNearlyEveryLetterAWord() {
         val bundled = object : SwipeWordSource {
             override fun isAvailable(languageId: String) = true
-            override fun load(languageId: String) = io.github.namanwtf.kaon.ime.swipe.SwipeSeed.parse(SwipeTestSupport.seedFile.reader())
+            override fun load(languageId: String) = SwipeTestSupport.englishWords
         }
         val m = SeedFlickPredictor(bundled).map(request())
         val missing = ('a'..'z').filter { m[it.toString()] == null }
-        assertEquals(listOf('x', 'z'), missing, "no word of the 2000 starts with x or z: those keys have no hint and type their letter")
+        assertTrue(missing.size <= 3, "only rare letters may lack a word among the 2000 most frequent; missing $missing")
         for ((letter, word) in m) assertTrue(word.startsWith(letter))
     }
 

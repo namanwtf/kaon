@@ -16,7 +16,7 @@ import kotlin.test.assertTrue
 /** Drives the controller the way the keyboard view does, with synthetic strokes through the key centres of real words. */
 class SwipeTypingControllerTest {
 
-    private val seedWords by lazy { SwipeTestSupport.seedFile.bufferedReader(Charsets.UTF_8).use { SwipeSeed.parse(it) } }
+    private val seedWords by lazy { SwipeTestSupport.englishWords }
     private val loads = AtomicInteger()
     private val engines = AtomicInteger()
     private val executors = ArrayList<ExecutorService>()

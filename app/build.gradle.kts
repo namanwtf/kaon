@@ -8,6 +8,15 @@ plugins {
 val kaonAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
 val splitAbis = project.findProperty("kaon.splitAbis")?.toString() == "true"
 
+// Dictionaries (assets/dicts/<language>.kdic) are packaged only for the languages that have a letter layout
+// (assets/layouts/<language>_*.layout): a dictionary without a layout could never be used, and the 34 files together are
+// 10 MB. Adding a layout brings its dictionary in automatically; -Pkaon.allDictionaries=true packages every dictionary.
+val shipAllDictionaries = project.findProperty("kaon.allDictionaries")?.toString() == "true"
+val layoutLanguages = file("src/main/assets/layouts").listFiles().orEmpty().map { it.name.substringBefore('_') }.toSet()
+val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
+    .filter { it.name.endsWith(".kdic") && it.name.removeSuffix(".kdic") !in layoutLanguages }
+    .map { it.name }.sorted()
+
 android {
     namespace = "io.github.namanwtf.kaon"
     compileSdk = 37
@@ -75,9 +84,14 @@ android {
         buildConfig = true
     }
 
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
+    // The dictionaries are already compact (KDIC is a packed trie) and are read in one go: storing them uncompressed lets the
+    // installer map them straight from the APK, and they are not decompressed into memory twice.
+    androidResources {
+        noCompress += "kdic"
+        if (!shipAllDictionaries && unusedDictionaries.isNotEmpty()) {
+            // AGP's default ignore list, plus the dictionaries nothing can use
+            ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:" +
+                unusedDictionaries.joinToString(":")
         }
     }
 

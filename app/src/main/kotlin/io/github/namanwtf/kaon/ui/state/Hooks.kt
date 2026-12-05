@@ -91,5 +91,5 @@ object KaonUiHooks {
     var voiceAddon: (Context) -> VoiceAddonStatus = { NotInstalledVoiceAddon }
 
     @Volatile
-    var learnedData: (Context) -> LearnedDataActions = { NoLearnedData }
+    var learnedData: (Context) -> LearnedDataActions = { io.github.namanwtf.kaon.ime.KaonPrediction.settingsLearnedData(it) }
 }

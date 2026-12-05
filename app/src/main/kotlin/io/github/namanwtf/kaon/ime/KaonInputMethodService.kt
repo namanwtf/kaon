@@ -18,7 +18,6 @@ import io.github.namanwtf.kaon.gesture.FlickPredictors
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gesture.GestureConfig
 import io.github.namanwtf.kaon.gesture.KeyboardGestureInterpreter
-import io.github.namanwtf.kaon.ime.swipe.AssetSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.FieldVariant
@@ -29,17 +28,19 @@ import io.github.namanwtf.kaon.keyboard.KeyboardSession
 import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
+import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.keyboard.OneHandedMode
 import io.github.namanwtf.kaon.keyboard.ShiftState
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
+import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 import io.github.namanwtf.kaon.settings.KaonPrefs
 
-/** Where the prediction module plugs in: replace [factory] to give the keyboard a real [SuggestionProvider]. */
+/** Where the keyboard gets its [SuggestionProvider]: the real prediction engine unless a test or tool replaces [factory]. */
 object SuggestionProviders {
     @Volatile
-    var factory: (Context) -> SuggestionProvider = { StubSuggestionProvider() }
+    var factory: (Context) -> SuggestionProvider = { KaonPrediction.suggestionProvider(it) }
 }
 
 /**
@@ -52,6 +53,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private lateinit var repo: LayoutRepository
     private lateinit var session: KeyboardSession
     private lateinit var logic: InputLogic
+    private lateinit var provider: SuggestionProvider
     private lateinit var swipe: SwipeTypingController
     private var gestures: KeyboardGestureInterpreter? = null
 
@@ -70,10 +72,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
-        logic = InputLogic(SuggestionProviders.factory(this), this)
+        provider = SuggestionProviders.factory(this)
+        logic = InputLogic(provider, this)
         logic.flickPredictor = FlickPredictors.factory(this)
         val main = Handler(Looper.getMainLooper())
-        swipe = SwipeTypingController(AssetSwipeWordSource(assets), deliver = { main.post(it) })
+        swipe = SwipeTypingController(KaonPrediction.swipeWordSource(this), deliver = { main.post(it) })
         swipe.output = SwipeTypingController.Output { logic.onSwipeWords(it) }
         prefs.addListener(prefListener)
     }
@@ -81,6 +84,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onDestroy() {
         prefs.removeListener(prefListener)
         swipe.release()
+        provider.release()
         super.onDestroy()
     }
 
@@ -90,7 +94,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val kv = KeyboardView(this)
         kv.listener = this
         kv.gestureHost = ServiceGestureHost()
-        kv.swipeHost = swipe
+        kv.swipeHost = LetterKeyForwarder(swipe, provider)
         gestures = KeyboardGestureInterpreter(
             view = kv,
             swipeTypingLive = { swipe.isEnabled() },
@@ -162,9 +166,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onWindowHidden() {
-        // the keyboard is gone: stop the swipe thread and free the model and the lexicon
+        // the keyboard is gone: stop the swipe thread and free the model and the lexicon, save what was learned and free the
+        // dictionary
         keyboardView?.cancelTouches()
         swipe.release()
+        provider.release()
         super.onWindowHidden()
     }
 
@@ -325,6 +331,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onAutoShift(shift: AutoShift) {
         keyboardView?.applyAutoShift(shift)
+    }
+
+    /** The view publishes its letter keys to one host; swipe typing and the suggestion provider both need them. */
+    private class LetterKeyForwarder(private val swipe: SwipeTypingHost, private val provider: SuggestionProvider) :
+        SwipeTypingHost by swipe {
+        override fun onLetterKeys(geometry: LetterKeyGeometry) {
+            swipe.onLetterKeys(geometry)
+            provider.onLetterKeys(geometry)
+        }
     }
 
     override fun onFlickWords(words: List<FlickWord>) {

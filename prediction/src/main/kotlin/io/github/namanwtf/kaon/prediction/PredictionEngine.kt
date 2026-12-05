@@ -284,6 +284,135 @@ class PredictionEngine(
         }
     }
 
+    /**
+     * The words behind a "flick up on a key" gesture: for each letter that can come next after [typed] (nothing typed =
+     * the first letter of the next word), the one best word that continues [typed] with that letter, best first. Context
+     * counts: words that follow [previousWord] (or start a sentence) in the bigram tables and the user's own pairs get the
+     * same bonus as in [predict]; words the user picked before are boosted. Case follows [typed] ("Th" gives "That").
+     *
+     * Costs about as much as one [predict] call (one walk over the subtree of [typed]); with nothing typed it uses a table
+     * of the best word per first letter that is built once per engine (see [warmUp]). Words that are not letters-only
+     * continuations (an apostrophe next, the typed word itself, offensive words) are left out.
+     *
+     * @param typed the word being typed, possibly empty
+     * @param previousWord the word before it, or null at the start of a sentence
+     * @param atSentenceStart with nothing typed: capitalise the words and prefer sentence starters
+     */
+    fun flickWords(typed: String, previousWord: String? = null, atSentenceStart: Boolean = false): List<Suggestion> {
+        val composed = nfc(typed)
+        if (composed.isNotEmpty() && (!isWordLike(composed) || composed.length > TrieSearch.MAX_DEPTH - 2)) return emptyList()
+        val n = composed.length
+        val style = if (n == 0) (if (atSentenceStart) CaseStyle.CAPITALISED else CaseStyle.LOWER) else CaseStyle.of(composed)
+        val prevKey = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }?.takeIf { it.isNotEmpty() }
+
+        val cands = HashMap<String, Cand>()
+        val lowers = Array(dictionaries.size) { composed.lowercase(dictionaries[it].locale) }
+        for ((i, dict) in dictionaries.withIndex()) {
+            val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
+            if (n == 0) {
+                for (b in firstLetterBest[i]) merge(cands, Cand(b.word, b.score - penalty, 0f, b.extra, dict, b.node, null, false))
+            } else {
+                val sink = LetterBest(dict, n, config, penalty)
+                TrieSearch.completions(dict, lowers[i].toCharArray(), config.costs, sink)
+                for (k in 0 until sink.words.size) {
+                    val w = sink.words[k] ?: continue
+                    merge(cands, Cand(w, sink.scores[k], sink.costs[k], sink.extras[k], dict, sink.nodes[k], null, false))
+                }
+            }
+        }
+        if (user != null) {
+            if (n > 0) {
+                for (w in user.completions(lowers[0])) {
+                    if (w.inDictionary || w.word.length <= n || !Character.isLetter(w.word[n])) continue
+                    val extra = w.word.length - n
+                    merge(cands, Cand(w.word, w.zipf - config.completionPenalty * extra, 0f, extra, null, -1, w.form, true))
+                }
+            }
+            for (c in cands.values) if (c.dict != null) {
+                val b = user.boostFor(c.word)
+                if (b > 0f) {
+                    c.score += b
+                    c.fromUser = true
+                }
+            }
+        }
+        if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, composed)
+        else if (n == 0 && atSentenceStart) addStarterEvidence(cands)
+
+        // the best word of each next letter
+        val bestOfLetter = HashMap<Char, Cand>()
+        val typedFold = foldString(lowers[0])
+        for (c in cands.values) {
+            val w = c.word
+            if (w.length <= n || !Character.isLetter(w[n]) || !foldString(w).startsWith(typedFold)) continue
+            val key = Character.toLowerCase(w[n])
+            val old = bestOfLetter[key]
+            if (old == null || c.score > old.score) bestOfLetter[key] = c
+        }
+        return bestOfLetter.values.sortedByDescending { it.score }.map { it.toSuggestion(style, null).copy(kind = SuggestionKind.COMPLETION) }
+    }
+
+    /** Builds what [flickWords] needs for an empty word now (a few milliseconds), so the first flick does not. */
+    fun warmUp() {
+        firstLetterBest
+    }
+
+    private fun addStarterEvidence(cands: HashMap<String, Cand>) {
+        for ((i, dict) in dictionaries.withIndex()) {
+            val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
+            for (f in dict.sentenceStarters()) {
+                val bonus = bigramBonus(f.probability)
+                val existing = cands[f.word]
+                if (existing != null) {
+                    if (!existing.bigramApplied) {
+                        existing.score += bonus
+                        existing.bigramApplied = true
+                    }
+                } else {
+                    val node = dict.find(f.word)
+                    if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) continue
+                    val c = Cand(f.word, dict.freqAt(node) / 32f - config.completionPenalty * f.word.length - penalty + bonus, 0f, f.word.length, dict, node, null, false)
+                    c.bigramApplied = true
+                    cands[f.word] = c
+                }
+            }
+        }
+    }
+
+    /** The best word per first letter of each dictionary, in the scale of [predict]'s scores; built once, on first use. */
+    private val firstLetterBest: List<List<LetterWord>> by lazy {
+        dictionaries.map { dict ->
+            val sink = LetterBest(dict, 0, config, 0f)
+            TrieSearch.allWords(dict, sink)
+            List(sink.words.size) { k ->
+                sink.words[k]?.let { LetterWord(it, sink.nodes[k], sink.scores[k], sink.extras[k]) }
+            }.filterNotNull()
+        }
+    }
+
+    private class LetterWord(val word: String, val node: Int, val score: Float, val extra: Int)
+
+    /** Keeps the best-scoring word for each letter at position [n], so one walk over a subtree answers all letters. */
+    private class LetterBest(val dict: KdicDictionary, val n: Int, val config: PredictionConfig, val penalty: Float) : CandidateSink {
+        val words = arrayOfNulls<String>(dict.alphabetChars.size)
+        val scores = FloatArray(words.size)
+        val nodes = IntArray(words.size)
+        val costs = FloatArray(words.size)
+        val extras = IntArray(words.size)
+
+        override fun accept(node: Int, buf: CharArray, len: Int, freq: Int, flags: Int, cost: Float, extra: Int) {
+            if (len <= n || config.suppressOffensive && flags and WordFlags.OFFENSIVE != 0) return
+            val c = buf[n]
+            if (!Character.isLetter(c)) return
+            val sym = dict.symbolOfChar(c)
+            if (sym < 0 || sym >= words.size) return
+            val score = freq / 32f - config.costWeight * cost - config.completionPenalty * extra - penalty
+            if (words[sym] != null && score <= scores[sym]) return
+            words[sym] = String(buf, 0, len)
+            scores[sym] = score; nodes[sym] = node; costs[sym] = cost; extras[sym] = extra
+        }
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
 
     /**

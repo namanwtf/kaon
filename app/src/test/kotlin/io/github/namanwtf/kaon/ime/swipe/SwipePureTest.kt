@@ -2,11 +2,12 @@ package io.github.namanwtf.kaon.ime.swipe
 
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
+import io.github.namanwtf.kaon.prediction.WordFlags
 import io.github.namanwtf.kaon.swipe.SwipeCandidate
-import java.io.StringReader
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -182,30 +183,35 @@ class SwipeLayoutsTest {
 }
 
 class SwipeWordSourceTest {
-    @Test
-    fun seedFilesAreNamedAfterTheLanguage() {
-        assertEquals("en_swipe_seed.tsv", SwipeSeed.fileName("en_qwerty"))
-        assertEquals("en_swipe_seed.tsv", SwipeSeed.fileName("en_dvorak"))
-        assertEquals("de_swipe_seed.tsv", SwipeSeed.fileName("de_qwertz"))
-        assertEquals("dicts/en_swipe_seed.tsv", SwipeSeed.assetPath("en_qwerty"))
-    }
+    private val en = SwipeTestSupport.englishDictionary
 
     @Test
-    fun parseSkipsCommentsAndBrokenLines() {
-        val text = "# header\n\nthe\t255\nbad line\n\t5\nword\tx\nlong\t900\nzero\t0\nok\t7\n"
-        assertEquals(listOf("the" to 255, "long" to 255, "zero" to 1, "ok" to 7), SwipeSeed.parse(StringReader(text)))
-    }
-
-    @Test
-    fun theBundledEnglishListIsWellFormed() {
-        val words = SwipeTestSupport.seedFile.bufferedReader(Charsets.UTF_8).use { SwipeSeed.parse(it) }
-        assertEquals(2000, words.size)
-        assertEquals("the", words.first().first)
-        assertTrue(words.all { (w, f) -> w.length >= 2 && w.all { it in 'a'..'z' } && f in 1..255 })
-        assertEquals(words.size, words.map { it.first }.toSet().size, "no duplicates")
+    fun theEnglishDictionaryGivesAFullLexicon() {
+        val words = KdicSwipeWordSource.words(en)
+        assertTrue(words.size > 55_000, "got ${words.size}")
+        assertTrue(words.all { (w, f) -> w.isNotEmpty() && f in 1..255 })
         assertTrue(words.zipWithNext().all { (a, b) -> a.second >= b.second }, "most frequent first")
-        val header = SwipeTestSupport.seedFile.readLines().takeWhile { it.startsWith("#") }
-        assertTrue(header.isNotEmpty())
+        assertEquals("the", words.first().first.lowercase())
+    }
+
+    @Test
+    fun offensiveWordsAreLeftOutAndNamesKeepTheirCapitals() {
+        val surfaces = KdicSwipeWordSource.words(en).map { it.first }.toSet()
+        assertTrue("Paris" in surfaces)
+        assertTrue("I'm" in surfaces)
+        assertTrue(en.words().none { en.flags(it) and WordFlags.OFFENSIVE != 0 && en.displayForm(it) in surfaces })
+    }
+
+    @Test
+    fun everyLayoutLanguageHasADictionaryAndSwipeWords() {
+        val dicts = SwipeTestSupport.dictionaries
+        val source = KdicSwipeWordSource(dicts)
+        for (id in listOf("en_qwerty", "en_dvorak", "de_qwertz", "fr_azerty", "es_qwerty", "ru_jcuken", "el_greek", "he_standard", "ar_standard", "hi_inscript")) {
+            assertTrue(source.isAvailable(id), id)
+            assertTrue(source.load(id).size > 20_000, id)
+        }
+        assertFalse(source.isAvailable("xx_qwerty"))
+        assertTrue(source.load("xx_qwerty").isEmpty())
     }
 }
 
