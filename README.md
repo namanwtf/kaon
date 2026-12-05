@@ -32,6 +32,9 @@ to [Obtainium](https://obtainium.imranr.dev/). Almost every phone needs `kaon-<v
 Kaon and follow the setup. Releases are signed with the project key; the certificate SHA-256 is printed in each
 release's notes.
 
+Each release also holds the optional voice add-on (`kaon-voice-<version>-<abi>.apk`, needed only for dictation). In
+Obtainium set the APK filter to `^kaon-[0-9]` for the keyboard, or `^kaon-voice-` for the add-on.
+
 ## Privacy and battery
 
 * The keyboard app declares **no INTERNET permission**: it cannot send anything anywhere. CI fails if that changes

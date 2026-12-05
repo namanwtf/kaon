@@ -2,20 +2,42 @@
 
 ## 0.1.0
 
-First release of Kaon.
+First release of Kaon, a private keyboard that goes easy on your battery. It has only been run on an Android 14
+emulator so far, not yet on a real phone: please read "Known gaps" before relying on it.
 
-## Unreleased
+### What it does
 
-### Added
+- **Typing**: Kaon's own keyboard with 10 layouts (English QWERTY and Dvorak, French AZERTY, German QWERTZ, Spanish,
+  Russian, Greek, Hebrew, Arabic and Hindi), a number row option, symbols pages, automatic capitalisation, and Material
+  You colours with a Kaon palette.
+- **Swipe typing**: an open-source neural decoder that ships with the app (built on the GPL-3.0 CleverKeys encoder; no
+  Google library, nothing downloaded).
+- **Suggestions and autocorrect** from on-device word lists for English, French, German, Spanish, Russian, Greek, Hebrew,
+  Arabic and Hindi (more lists are prepared and will ship together with their keyboard layouts), with learning of the
+  words you use. Learned words stay on the phone and are never learned in incognito or password fields.
+- **Gestures**, each one switchable in Settings: flick up on a key to insert the word the engine ranks first for it,
+  swipe left to delete the previous word, swipe down on a key for its number or symbol, and slide on the space bar
+  to move the cursor.
+- **Voice typing** through the optional Kaon Voice add-on: a microphone key, on-device speech recognition (whisper.cpp
+  and Silero VAD), punctuation and capitalisation, and clean-up of fillers, stutters and self-corrections in English and
+  Hindi ("at 5, no wait, 6" becomes "at 6"; other languages get only basic tidy-up of sound tags, spacing and
+  capitalisation). The model is loaded only while you dictate. The keyboard itself has no microphone or network
+  permission; the add-on asks for the microphone.
 
-- Voice typing in the keyboard, through the optional Kaon Voice add-on: a microphone key next to the space bar (letters
-  pages of text fields only, off in password, email and address fields), tap to start and tap to stop. Dictation state
-  (listening, working, error, add-on missing) shows on the key and in the suggestion strip, with partial text. The
-  result is inserted as one step, never sent, and one backspace undoes it.
-- Settings, Voice typing: what the add-on is, its status, a link to its release page, and switches for the microphone
-  key, live text and automatic language detection.
+### Privacy and battery
 
-### Privacy
+- No `INTERNET` permission in the keyboard (CI fails if it appears), no analytics, no accounts, no wake locks, no
+  polling; the only service in the keyboard is the keyboard itself.
+- The release APKs are signed with the project key; the certificate SHA-256 is in the release notes of each release.
 
-- The keyboard still declares no `INTERNET` and no `RECORD_AUDIO`; the microphone permission is requested by the
-  add-on's own setup screen. Dictated words are learned only outside incognito mode and password fields.
+### Known gaps
+
+- Not yet tested on a real phone. Typing, swipe typing, settings and the gestures are tested on an emulator; dictation
+  has only unit tests, not a run against the real add-on and microphone.
+- Swipe accuracy figures are from synthetic paths, not recordings of real fingers (see `swipe/docs/swipe-accuracy.md`).
+- Dictation: the add-on's microphone route from an input method is unverified; listening ends when you tap the key.
+- Only 10 keyboard layouts for 9 languages: Italian, Portuguese, Turkish and others are not included yet. The Hindi
+  (marked experimental in the app), Arabic and Hebrew layouts have had no review by native speakers.
+- Battery use, memory and speed have not been measured on a phone, and speech recognition accuracy (the small speech
+  model, Hindi, accented speech) is unmeasured.
+- Flick-up hints and the first-letter word table are built on a background thread; their timing on a phone is unmeasured.

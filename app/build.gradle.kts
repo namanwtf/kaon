@@ -35,7 +35,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 100
-        versionName = "0.1.0-dev"
+        versionName = "0.1.0"
         if (!splitAbis) {
             ndk { abiFilters += kaonAbis }
         }
