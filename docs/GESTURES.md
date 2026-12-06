@@ -12,6 +12,7 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 | Swipe right | same | undoes that word deletion (on by default, but it only acts while swipe left is on and a deleted word is waiting; with nothing to undo the slide is an ordinary slide and the key under the finger types) |
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
 | Drag | space bar, from half a key height | trackpad: moves the caret by characters, and by lines on larger vertical moves (multi-line fields only); a haptic tick per step. In right-to-left languages the caret follows the finger on the screen |
+| (trackpad details) | | the caret is read from the field before the first step (Android 12+), so a keyboard that was hidden and shown again, or a fold or rotation, never moves it from an old position; the text around the caret is read once per drag and the suggestion strip and capitalisation are refreshed when the drag ends (known limit: the text read for a drag is trusted for 1.5 s between steps, so an app that rewrites text around the caret mid-drag without moving it is not noticed until the next step reads again) |
 | Hold, then drag | a letter or symbol key without a popup (not shift, enter, the layer key, delete or the globe) | the same trackpad (off by default; needs the space-bar trackpad switch too) |
 
 If a flick has no meaning (no word on the key, no symbol, switch off) the key the finger went down on is typed, so no

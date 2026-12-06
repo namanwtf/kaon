@@ -162,17 +162,24 @@ class UserDictionary(
         }
     }
 
-    /** Removes one word (and every pair containing it). */
+    /** Removes one word (and every pair containing it). Returns whether there was anything to remove. */
     @Synchronized
-    fun forget(word: String) {
+    fun forget(word: String): Boolean {
         val key = lower(word)
-        words.remove(key)
-        pending.remove(key)
-        if (bigrams.remove(key) != null) recount()
+        var removed = words.remove(key) != null
+        if (pending.remove(key) != null) removed = true
+        if (bigrams.remove(key) != null) {
+            removed = true
+            recount()
+        }
         var changed = false
         for (m in bigrams.values) if (m.remove(key) != null) changed = true
-        if (changed) recount()
+        if (changed) {
+            removed = true
+            recount()
+        }
         bigrams.values.removeAll { it.isEmpty() }
+        return removed
     }
 
     /** Forgets everything. */
@@ -381,12 +388,22 @@ class UserDictionary(
                 else -> return false
             }
         }
+        // a closing apostrophe, hyphen or middle dot is a quote or a dash that ended the word, not part of it ("teachers'")
+        val last = word[word.length - 1]
+        if (last == '\'' || last == '’' || last == '-' || last == '\u00b7') return false
         return letters >= 2 && Character.isLetter(word[0])
     }
 
     private fun record(e: Entry, typed: String) {
         e.uses++
-        if (typed[0].isUpperCase()) e.caps++
+        // "NASA": typed in capitals on purpose, or caps lock on? Only an entry's first sighting is taken as its spelling; later
+        // all-caps typing neither counts as a capital first letter nor changes the stored case
+        val allCaps = typed.none { it.isLowerCase() } && typed.count { it.isUpperCase() } >= 2
+        if (allCaps) {
+            if (e.uses == 1 && !e.inDictionary) e.form = typed
+            return
+        }
+        if (typed[0].isUpperCase() && typed.drop(1).none { it.isUpperCase() }) e.caps++
         val mixed = typed.drop(1).any { it.isUpperCase() } && typed.any { it.isLowerCase() } // "iPhone", "McDonald"
         val lower = typed.lowercase(locale)
         e.form = when {

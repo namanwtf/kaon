@@ -22,6 +22,63 @@ class UserDictionaryTest {
         assertTrue(u.completions("kao").any { it.word == "kaonic" })
     }
 
+    @Test fun aWordEndingInAnApostropheOrAHyphenIsNeverStored() {
+        val u = dict()
+        repeat(3) {
+            u.learnTypedWord("teachers'", knownInDictionary = false)
+            u.learnTypedWord("kaonz\u2019", knownInDictionary = false)
+            u.learnTypedWord("well-", knownInDictionary = false)
+            u.learnPick("yes'", inDictionary = false)
+        }
+        assertEquals(0, u.wordCount)
+        assertEquals(emptyList(), u.learnedWords())
+        u.learnTypedWord("o'clockz", knownInDictionary = false)
+        u.learnTypedWord("o'clockz", knownInDictionary = false)
+        assertEquals(listOf("o'clockz"), u.learnedWords(), "an apostrophe inside the word is fine")
+    }
+
+    @Test fun storedWordsWithATrailingApostropheFromAnOlderVersionAreDroppedOnLoad() {
+        val old = "KAON-USERDICT 1\nW\tteachers'\tteachers'\t3.000\t20000\t0\t0\t3\nW\tkaonic\tkaonic\t3.000\t20000\t0\t0\t3\n"
+        val u = UserDictionary.deserialize(old.toByteArray(), clock = { day })
+        assertEquals(listOf("kaonic"), u.learnedWords())
+    }
+
+    @Test fun forgetSaysWhetherThereWasAnythingToForget() {
+        val u = dict()
+        repeat(2) { u.learnTypedWord("kaonic", false); u.learnBigram("the", "kaonic", previousKnown = true, nextKnown = false) }
+        assertTrue(u.forget("Kaonic"))
+        assertFalse(u.isLearnedWord("kaonic"))
+        assertEquals(0, u.bigramTotal)
+        assertFalse(u.forget("kaonic"))
+        u.learnTypedWord("lonely", false) // seen once: pending only
+        assertTrue(u.forget("lonely"))
+    }
+
+    @Test fun anAllCapitalsWordIsLearnedAsTyped() {
+        val u = dict()
+        repeat(2) { u.learnTypedWord("QWXZ", knownInDictionary = false) }
+        assertEquals(listOf("QWXZ"), u.learnedWords())
+        // used in lower case afterwards the majority wins, as for any word
+        repeat(3) { u.learnTypedWord("qwxz", knownInDictionary = false) }
+        assertEquals(listOf("qwxz"), u.learnedWords())
+    }
+
+    @Test fun capsLockTypingDoesNotChangeTheStoredCase() {
+        val u = dict()
+        repeat(3) { u.learnTypedWord("kaonic", false) }
+        assertEquals(listOf("kaonic"), u.learnedWords())
+        repeat(5) { u.learnTypedWord("KAONIC", false) }
+        assertEquals(listOf("kaonic"), u.learnedWords(), "all-caps typing is not evidence of a capitalised word")
+        // nor does it count as a capital first letter
+        repeat(3) { u.learnTypedWord("kaonic", false) }
+        assertEquals(listOf("kaonic"), u.learnedWords())
+        val v = dict()
+        repeat(2) { v.learnTypedWord("Kaonic", false) }
+        assertEquals(listOf("Kaonic"), v.learnedWords(), "a capital first letter on its own still counts")
+        repeat(4) { v.learnTypedWord("KAONIC", false) }
+        assertEquals(listOf("Kaonic"), v.learnedWords())
+    }
+
     @Test fun dictionaryWordsAreNotLearnedAsNewWords() {
         val u = dict()
         repeat(5) { u.learnTypedWord("hello", knownInDictionary = true) }

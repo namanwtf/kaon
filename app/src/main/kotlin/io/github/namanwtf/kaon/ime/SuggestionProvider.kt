@@ -62,8 +62,9 @@ interface SuggestionProvider {
     fun onWordCommitted(word: String, previousWord: String?, languageId: String) {}
 
     /**
-     * The user undid an auto-correction with backspace: [typed] was what they wanted, [corrected] was wrongly applied.
-     * Only called outside incognito fields.
+     * The user undid an auto-correction with backspace and then finished the word as typed: [typed] was what they wanted,
+     * [corrected] was wrongly applied. Not called at the undo itself (the user may still be fixing the word by hand), and
+     * only outside incognito fields.
      */
     fun onAutoCorrectRejected(typed: String, corrected: String, languageId: String) {}
 
@@ -72,6 +73,13 @@ interface SuggestionProvider {
      * is an explicit choice, so providers may learn it faster than one that was merely typed.
      */
     fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {}
+
+    /**
+     * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user
+     * taught and the pairs it is part of. Returns whether there was anything to forget (a word of the dictionary that was
+     * never picked has nothing to forget).
+     */
+    fun forgetWord(word: String, languageId: String): Boolean = false
 
     /**
      * A field was attached (or the language changed). [incognito] is true when nothing typed in it may be learned, also in

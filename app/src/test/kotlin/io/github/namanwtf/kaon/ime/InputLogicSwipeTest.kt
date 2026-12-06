@@ -161,12 +161,42 @@ class InputLogicSwipeTest {
     }
 
     @Test
-    fun doubleSpaceAfterASwipeMakesAPeriod() {
+    fun aSpaceTapAfterASwipeOnlyConfirmsTheSpaceTheSwipeAdded() {
         start()
         logic.onSwipeWords(listOf("hello"))
         now += 300
         logic.onSpace()
+        assertEquals("hello |", ed.dump())
+    }
+
+    @Test
+    fun twoSpaceTapsAfterASwipeMakeAPeriod() {
+        start()
+        logic.onSwipeWords(listOf("hello"))
+        now += 300
+        logic.onSpace()
+        now += 200
+        logic.onSpace()
         assertEquals("hello. |", ed.dump())
+    }
+
+    @Test
+    fun aSpaceTapAfterAnAlternativeWasPickedFromTheStripDoesNotMakeAPeriod() {
+        start()
+        logic.onSwipeWords(listOf("hello", "hullo"))
+        logic.onCandidate(1)
+        now += 100
+        logic.onSpace()
+        assertEquals("hullo |", ed.dump())
+    }
+
+    @Test
+    fun aSpaceTapAfterAFlickedWordDoesNotMakeAPeriod() {
+        start()
+        logic.onFlickWord("hello")
+        now += 100
+        logic.onSpace()
+        assertEquals("hello |", ed.dump())
     }
 
     @Test

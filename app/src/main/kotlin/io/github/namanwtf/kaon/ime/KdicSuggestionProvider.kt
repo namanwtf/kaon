@@ -96,12 +96,13 @@ class KdicSuggestionProvider(
         if (!store.learningEnabled) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
-        val w = Elision.content(word, lang)
+        val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
         val user = store.dictionary(lang)
         user.learnTypedWord(w, known(dict, w))
         // pairs are kept only when both words are real words (dictionary or already learned) and were seen twice
-        val prev = previousWord?.let { Elision.content(it, lang) }.orEmpty()
+        val prev = previousWord?.let { learnable(it, lang, dict) }.orEmpty()
+        if (previousWord != null && previousWord.isNotEmpty() && prev.isEmpty() && Elision.content(previousWord, lang).isNotEmpty()) return // a cut word: no pair
         user.learnBigram(prev, w, previousKnown = prev.isNotEmpty() && known(dict, prev), nextKnown = known(dict, w))
         store.changed(lang)
     }
@@ -110,7 +111,7 @@ class KdicSuggestionProvider(
         if (!store.learningEnabled) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
-        val w = Elision.content(word, lang)
+        val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
         store.dictionary(lang).learnPick(w, known(dict, w))
         store.changed(lang)
@@ -120,14 +121,41 @@ class KdicSuggestionProvider(
         if (!store.learningEnabled) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
-        val w = Elision.content(typed, lang)
+        val w = learnable(typed, lang, dict)
         if (w.isEmpty()) return
         // the user undid the correction: that spelling is what they want, so it counts as chosen
         store.dictionary(lang).learnPick(w, known(dict, w))
         store.changed(lang)
     }
 
-    private fun known(dict: KdicDictionary, word: String) = dict.contains(word.lowercase(dict.locale))
+    /**
+     * The part of [word] worth learning: without the elided head ("l'homme" -> "homme"), with the straight apostrophe (the
+     * dictionaries spell "don't" that way, so "don\u2019t" is the same word), and without a closing apostrophe or middle dot,
+     * which is a quote or a plural possessive ("teachers'", "'yes'"), not part of the word. When [dict] is given and the word
+     * had such an ending, what is left is only worth learning if it is a word of the dictionary: the ending of an unknown word
+     * may be a cut (Italian "po'" for "poco"), and a shortened form must not be stored as a word of its own. Empty means
+     * nothing to learn.
+     */
+    private fun learnable(word: String, lang: String, dict: KdicDictionary? = null): String {
+        val content = Elision.content(word, lang).replace('\u2019', '\'')
+        val stripped = content.trimEnd('\'', '\u00b7')
+        if (dict != null && stripped.length != content.length && !known(dict, stripped)) return ""
+        return stripped
+    }
+
+    override fun forgetWord(word: String, languageId: String): Boolean {
+        val lang = KdicDictionaries.languageOf(languageId)
+        val w = learnable(word, lang)
+        if (w.isEmpty()) return false
+        val user = store.dictionary(lang)
+        // only what the user taught the keyboard: a word of the dictionary (and its pairs) is not theirs to wipe by a slow tap
+        if (!user.isLearnedWord(w)) return false
+        val forgotten = user.forget(w)
+        if (forgotten) store.changed(lang)
+        return forgotten
+    }
+
+    private fun known(dict: KdicDictionary, word: String) = dict.contains(word.replace('\u2019', '\'').lowercase(dict.locale))
 
     // ---- lifecycle ----
 

@@ -157,6 +157,75 @@ class KdicSuggestionProviderTest {
     }
 
     @Test
+    fun aClosingApostropheIsNotPartOfTheLearnedWord() {
+        provider.suggest(request("x"))
+        // "teachers'" is a known word with a possessive mark: nothing to learn, and the pair is kept for the word itself
+        repeat(3) { provider.onWordCommitted("teachers'", "the", "en_qwerty") }
+        assertEquals(emptyList(), store.dictionary("en").learnedWords())
+        assertTrue("teachers" in texts(provider.suggest(request("", previous = listOf("the")))), "the pair the -> teachers")
+        // an unknown word with such an ending may be a quote or a cut: it is not stored at all, neither whole nor shortened
+        repeat(3) { provider.onWordCommitted("zorblax'", "the", "en_qwerty") }
+        provider.onSuggestionPicked("quuxify\u2019", null, "en_qwerty")
+        provider.onAutoCorrectRejected("flarbo'", "flarbs", "en_qwerty")
+        assertEquals(emptyList(), store.dictionary("en").learnedWords())
+    }
+
+    @Test
+    fun aCutItalianWordIsNotStoredAsAShortenedWord() {
+        val lang = "it_qwerty"
+        provider.onInputStarted(lang, false)
+        provider.suggest(SuggestionRequest("po", emptyList(), lang, "it-IT"))
+        repeat(3) { provider.onWordCommitted("po'", "un", lang) }
+        repeat(3) { provider.onWordCommitted("qwxzo'", "un", lang) }
+        provider.onSuggestionPicked("po'", null, lang)
+        assertEquals(emptyList(), store.dictionary("it").learnedWords())
+    }
+
+    @Test
+    fun forgettingALearnedWordRemovesItAndItsPairs() {
+        provider.suggest(request("x"))
+        provider.onSuggestionPicked("zorblax", "the", "en_qwerty")
+        repeat(3) { provider.onWordCommitted("zorblax", "the", "en_qwerty") }
+        assertTrue("zorblax" in texts(provider.suggest(request("zorb"))))
+        assertTrue(provider.forgetWord("zorblax", "en_qwerty"))
+        assertEquals(emptyList(), store.dictionary("en").learnedWords())
+        assertFalse("zorblax" in texts(provider.suggest(request("zorb"))))
+        assertFalse(provider.forgetWord("zorblax", "en_qwerty"), "nothing left to forget")
+        assertFalse(provider.forgetWord("hello", "en_qwerty"), "a dictionary word that was never picked")
+    }
+
+    @Test
+    fun aCommonWordIsNotForgettableAndItsPairsSurvive() {
+        provider.suggest(request("x"))
+        provider.onSuggestionPicked("the", null, "en_qwerty")
+        repeat(3) { provider.onWordCommitted("the", "of", "en_qwerty") }
+        repeat(3) { provider.onWordCommitted("zorblax", "the", "en_qwerty") }
+        assertFalse(provider.forgetWord("the", "en_qwerty"), "a word of the dictionary is not the user's to forget")
+        assertTrue(store.dictionary("en").boostFor("the") > 0f, "its pick boost stays")
+        assertTrue(store.dictionary("en").bigramTotal > 0, "and so do the pairs")
+        assertFalse(provider.forgetWord("tomato", "en_qwerty"), "never picked")
+    }
+
+    @Test
+    fun anApostropheFormOfALearnedWordIsForgottenToo() {
+        provider.suggest(request("x"))
+        provider.onSuggestionPicked("zorblax", null, "en_qwerty")
+        assertTrue(provider.forgetWord("zorblax'", "en_qwerty"))
+        assertEquals(emptyList(), store.dictionary("en").learnedWords())
+    }
+
+    @Test
+    fun theCurlyApostropheDoesNotMakeADictionaryWordUnknown() {
+        provider.suggest(request("x"))
+        repeat(3) {
+            provider.onWordCommitted("don\u2019t", "I", "en_qwerty")
+            provider.onWordCommitted("I\u2019m", "the", "en_qwerty")
+            provider.onWordCommitted("can\u2019t", "I", "en_qwerty")
+        }
+        assertEquals(emptyList(), store.dictionary("en").learnedWords())
+    }
+
+    @Test
     fun manyLearnEventsScheduleOneSave() {
         provider.suggest(request("x"))
         repeat(50) { provider.onWordCommitted("word$it".replace(Regex("[0-9]"), "q"), "a", "en_qwerty") }
