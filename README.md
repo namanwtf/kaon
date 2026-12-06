@@ -97,6 +97,8 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
   Garbe) and its Python port [symspellpy](https://github.com/mammothb/symspellpy) (MIT, copyright (c) 2025 mmb L, user mammothb): the
   English next-word table and the filter for typo-like entries. Full terms of every dictionary source:
   `app/src/main/assets/dicts/NOTICE.txt`.
+* [Unicode emoji data and CLDR annotations](https://github.com/unicode-org/cldr) (Unicode License v3): the emoji, their names
+  and search keywords. Provenance and the licence text: [docs/EMOJI.md](docs/EMOJI.md), `app/src/main/assets/emoji/NOTICE.txt`.
 
 ## Building
 

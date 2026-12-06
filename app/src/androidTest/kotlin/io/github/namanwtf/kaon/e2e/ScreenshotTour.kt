@@ -11,7 +11,9 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.LayerKind
@@ -32,7 +34,7 @@ import kotlin.math.max
 /**
  * Takes pictures of the real keyboard on the emulator so that somebody can look at it: the letters page, shifted, both
  * symbols pages, the number row, suggestions, the flick hints, a key preview, a long-press popup, a swipe in progress,
- * one-handed mode, the palettes (Kaon, Material You, black), a few layouts and field types, in light and dark mode.
+ * the toolbar in the empty strip, the emoji panel, its skin-tone popup and the Undo chip, one-handed mode, the palettes (Kaon, Material You, black), a few layouts and field types, in light and dark mode.
  * The settings app has its own tour, [SettingsScreenshotTour].
  *
  * These are pictures, not assertions: nothing here checks what is on the screen, every step is allowed to fail (it is logged
@@ -75,11 +77,11 @@ class ScreenshotTour {
         scenario = null
     }
 
-    /** Light mode takes pictures 01 to 27 (see [pass]); leave room before [DARK_FIRST] when adding some. */
+    /** Light mode takes pictures 01 to 32 (see [pass]); leave room before [DARK_FIRST] when adding some. */
     @Test
     fun keyboardTourLight() = tour(mode = "light", dark = false, first = 1)
 
-    /** Dark mode takes 28 to 33; a separate test, so that each of the two has its own time limit. */
+    /** Dark mode takes 41 on; a separate test, so that each of the two has its own time limit. */
     @Test
     fun keyboardTourDark() = tour(mode = "dark", dark = true, first = DARK_FIRST)
 
@@ -173,6 +175,10 @@ class ScreenshotTour {
             settle(200)
         }
         if (full) {
+            step("toolbar, emoji panel and tone popup") { emojiPictures(shots, mode) }
+            step("undo chip") { undoPicture(shots, mode) }
+        }
+        if (full) {
             step("swipe") {
                 robot.clearText()
                 heldSwipe(robot, "hello", stopAtFraction = 0.6f) { shots.take("swipe-mid-stroke-$mode") }
@@ -211,6 +217,46 @@ class ScreenshotTour {
                 }
             }
         }
+    }
+
+    // ---- toolbar, emoji panel, undo chip ----
+
+    private fun emojiPictures(shots: Screenshots.Shots, mode: String) {
+        val robot = open() ?: return
+        settle(500)
+        shots.take("toolbar-idle-$mode")
+        val toolbarEmoji = context.getString(io.github.namanwtf.kaon.R.string.toolbar_emoji)
+        device.wait(Until.findObject(By.desc(toolbarEmoji)), 5000)?.click() ?: return
+        settle(900)
+        shots.take("emoji-panel-$mode")
+        device.wait(Until.findObject(By.desc(context.getString(io.github.namanwtf.kaon.R.string.emoji_cat_people))), 3000)?.click()
+        settle(600)
+        val wave = device.wait(Until.findObject(By.desc("waving hand")), 3000)
+        if (wave != null) {
+            val p = wave.visibleCenter
+            val finger = Finger(instrumentation.uiAutomation)
+            try {
+                finger.down(p.x.toFloat(), p.y.toFloat())
+                SystemClock.sleep(prefs.longPressDelayMs + 400L)
+                settle(150)
+                shots.take("emoji-tone-popup-$mode")
+            } finally {
+                finger.cancel(p.x.toFloat(), p.y.toFloat())
+            }
+            settle(200)
+        }
+        device.wait(Until.findObject(By.desc(context.getString(io.github.namanwtf.kaon.R.string.emoji_back_to_letters))), 3000)?.click()
+        robot.awaitKeyboard()
+    }
+
+    /** A word typed and then taken away with the swipe-left gesture on the delete key shows the Undo chip for a few seconds. */
+    private fun undoPicture(shots: Screenshots.Shots, mode: String) {
+        val robot = open() ?: return
+        robot.type("one two three")
+        settle(300)
+        robot.dragFrom(robot.indexOfType(KeyType.DELETE), -2.5f, 0f, 350)
+        settle(250)
+        shots.take("undo-chip-$mode")
     }
 
     // ---- layouts ----
@@ -346,8 +392,8 @@ class ScreenshotTour {
     companion object {
         private const val STEP_MS = TouchInjector.STEP_MS
 
-        /** The first picture number of the dark pass: the light pass takes 27 (01 to 27) when every step works. */
-        private const val DARK_FIRST = 28
+        /** The first picture number of the dark pass: the light pass takes 32 (01 to 32) when every step works. */
+        private const val DARK_FIRST = 41
 
         /** The layouts shown (those missing from the build are skipped). */
         private val LAYOUTS = listOf("fr_azerty", "de_qwertz", "ru_jcuken", "hi_inscript", "ar_standard", "he_standard", "tr_q", "uk_jcuken", "hi_latn_qwerty")

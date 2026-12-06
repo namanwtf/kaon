@@ -5,11 +5,14 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
@@ -31,6 +34,8 @@ import io.github.namanwtf.kaon.gestures.GestureSensitivity
 import io.github.namanwtf.kaon.keyboard.BigScreenWidth
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.keyboard.emoji.EmojiStore
+import io.github.namanwtf.kaon.ui.components.ActionRow
 import io.github.namanwtf.kaon.ui.components.AnchoredSection
 import io.github.namanwtf.kaon.ui.components.BigScreenSketch
 import io.github.namanwtf.kaon.ui.components.BodyNote
@@ -91,6 +96,37 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
                     range = 150..1000,
                     step = 50,
                     onValueChange = { model.prefs.longPressDelayMs = it },
+                )
+            }
+        }
+        SectionTitle(stringResource(R.string.ui_toolbar_section))
+        SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_toolbar_button, KaonPrefs::toolbarButton, summary = R.string.ui_toolbar_button_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_suggest_emoji, KaonPrefs::suggestEmoji, summary = R.string.ui_suggest_emoji_summary)
+            RowDivider()
+            val context = LocalContext.current
+            var cleared by remember { mutableStateOf(false) }
+            var confirm by rememberSaveable { mutableStateOf(false) }
+            ActionRow(
+                title = stringResource(R.string.ui_emoji_clear),
+                summary = stringResource(if (cleared) R.string.ui_emoji_cleared else R.string.ui_emoji_clear_summary),
+                onClick = { confirm = true },
+                destructive = true,
+            )
+            if (confirm) {
+                AlertDialog(
+                    onDismissRequest = { confirm = false },
+                    title = { Text(stringResource(R.string.ui_emoji_clear_confirm_title)) },
+                    text = { Text(stringResource(R.string.ui_emoji_clear_confirm_body)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirm = false
+                            EmojiStore.from(context).clear()
+                            cleared = true
+                        }) { Text(stringResource(R.string.ui_emoji_clear_confirm_yes)) }
+                    },
+                    dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.ui_cancel)) } },
                 )
             }
         }

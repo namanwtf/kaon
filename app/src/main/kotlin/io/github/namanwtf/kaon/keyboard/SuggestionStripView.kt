@@ -29,9 +29,29 @@ import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
  */
 class VoiceStripStatus(val text: String, val transcript: Boolean, val actionLabel: String? = null)
 
+/** One button of the toolbar: an [id] its owner understands, the [label] of its pill and its [iconRes] (a vector drawable, tinted). */
+class ToolbarItem(val id: Int, val label: String, val iconRes: Int)
+
+/**
+ * What the strip shows while the user searches emoji: the [query] typed so far and the [results] to tap (what is drawn and
+ * what is inserted; [labels] are their spoken names). [hint] is shown while the query is empty, [empty] when nothing matches.
+ */
+class StripSearch(
+    val query: String,
+    val results: List<String>,
+    val labels: List<String>,
+    val hint: String,
+    val empty: String,
+)
+
 /**
  * The three-slot suggestion strip above the keys. Tapping a slot reports its index to [onCandidateClick]. When there is
- * nothing to suggest and the field is incognito it shows a small incognito marker instead.
+ * nothing to suggest and the field is incognito it shows a small incognito marker as well.
+ *
+ * The strip keeps its height whatever it shows. With a toolbar ([toolbarItems]) the row is never blank: without suggestions
+ * the toolbar's buttons are laid out in it; with suggestions a small toggle at the left end opens them over the suggestions.
+ * A short Undo chip ([showUndo]) takes the right end for a few seconds, and while the emoji search is on ([setSearch]) the row
+ * is the search: the query, the results and a way back.
  */
 @SuppressLint("ViewConstructor")
 class SuggestionStripView(context: Context) : View(context) {
@@ -47,8 +67,58 @@ class SuggestionStripView(context: Context) : View(context) {
     /** The pill button of the voice status was tapped. */
     var onVoiceAction: (() -> Unit)? = null
 
+    /** A toolbar button was tapped (its [ToolbarItem.id]). */
+    var onToolbarItem: ((Int) -> Unit)? = null
+
+    /** The toolbar toggle was tapped; the owner flips [toolbarOpen] (and so keeps the state when the view is rebuilt). */
+    var onToolbarToggle: (() -> Unit)? = null
+
+    /** The Undo chip was tapped. */
+    var onUndoChip: (() -> Unit)? = null
+
+    /** An emoji suggestion was tapped (its index in the list given to [setEmojiSuggestions]). */
+    var onEmojiSuggestion: ((Int) -> Unit)? = null
+
+    var onSearchResult: ((Int) -> Unit)? = null
+    var onSearchBack: (() -> Unit)? = null
+
     /** While not null the strip shows the dictation status instead of suggestions. */
     var voice: VoiceStripStatus? = null
+        private set
+
+    /**
+     * The toolbar's buttons. Empty (the default) means no toolbar: the row then behaves as it always did, and is blank when
+     * there is nothing to suggest.
+     */
+    var toolbarItems: List<ToolbarItem> = emptyList()
+        set(value) {
+            field = value
+            toolbarIcons = value.map { ContextCompat.getDrawable(context, it.iconRes)!!.mutate().also { d -> d.setTint(theme.specialKeyText) } }
+            pressedTarget = TARGET_NONE
+            relayoutAll()
+            a11y.invalidateRoot()
+            invalidate()
+        }
+
+    /** The toolbar is opened over the suggestions (matters only while there are suggestions; without them it is always shown). */
+    var toolbarOpen = false
+        set(value) {
+            if (field != value) {
+                field = value
+                pressedTarget = TARGET_NONE
+                relayoutAll()
+                a11y.invalidateRoot()
+                invalidate()
+            }
+        }
+
+    /** The text of the Undo chip while it is shown, null otherwise. */
+    var undoLabel: String? = null
+        private set
+    private var undoDescription = ""
+
+    /** The emoji search being shown instead of the row, or null. */
+    var search: StripSearch? = null
         private set
 
     var incognito = false
@@ -64,10 +134,14 @@ class SuggestionStripView(context: Context) : View(context) {
     private var candidates: List<Candidate> = emptyList()
     private val shown = arrayOfNulls<String>(SLOTS)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val boldFace: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     private val fm = Paint.FontMetrics()
     private val incognitoIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_incognito)!!.mutate()
     private val incognitoLabel = context.getString(R.string.incognito_hint)
+    private val toggleIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_tb_toggle)!!.mutate()
+    private val closeIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_tb_close)!!.mutate()
+    private var toolbarIcons: List<Drawable> = emptyList()
     private var pressedSlot = -1
     private var longPressed = false
     private val longPress = Runnable {
@@ -80,10 +154,50 @@ class SuggestionStripView(context: Context) : View(context) {
         }
     }
     private val pill = RectF()
-    private var pillPressed = false
+    private var voicePillPressed = false
     private var voiceShown: CharSequence = ""
     private val textPx = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, TEXT_SP, resources.displayMetrics)
     private val smallPx = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 13f, resources.displayMetrics)
+
+    // ---- layout of the row (pixels), worked out when the size or the content changes, never while drawing ----
+
+    /** Left edge of the first suggestion slot (after the toggle) and the width of one slot. */
+    private var slotsLeft = 0f
+    private var slotW = 0f
+
+    /** Slots that are drawn and can be tapped: all, or one less while the Undo chip is on top of the last. */
+    private var visibleSlots = SLOTS
+
+    /** The row shows the toolbar's buttons (no suggestions, or the toolbar is open). */
+    private var buttonsInline = false
+    private val toggleRect = RectF()
+    private var toggleShown = false
+    private var toggleIsClose = false
+    private var pillRects = Array(0) { RectF() }
+    private var pillTextVisible = true
+    private val chipRect = RectF()
+    private var chipShown = false
+
+    // emoji suggestions: up to two small chips at the right end of the row (one on a narrow strip)
+    private var emojiGlyphs: List<String> = emptyList()
+    private var emojiLabels: List<String> = emptyList()
+    private val emojiRects = Array(MAX_EMOJI) { RectF() }
+    private var emojiVisible = 0
+    /** Right edge of the area the suggestions and toolbar buttons may use: the left edge of the emoji chips, or the end of the row. */
+    private var contentRight = 0f
+    private var pressedTarget = TARGET_NONE
+
+    // the search row
+    private val searchBackRect = RectF()
+    private val searchQueryRect = RectF()
+    private var resultsLeft = 0f
+    private var resultScroll = 0f
+    private var resultDownX = 0f
+    private var resultLastX = 0f
+    private var resultDragging = false
+    private var pressedResult = -1
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var queryShown: CharSequence = ""
 
     private val a11y = SlotAccessibility()
 
@@ -91,17 +205,25 @@ class SuggestionStripView(context: Context) : View(context) {
         isClickable = true
         contentDescription = context.getString(R.string.suggestions_description)
         ViewCompat.setAccessibilityDelegate(this, a11y)
+        toggleIcon.setTint(theme.specialKeyText)
+        closeIcon.setTint(theme.specialKeyText)
     }
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =
         a11y.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
 
-    /** Each suggestion is a virtual view, so TalkBack can read and activate it. */
+    /** Each suggestion, button and result is a virtual view, so TalkBack can read and activate it. */
     private inner class SlotAccessibility : ExploreByTouchHelper(this@SuggestionStripView) {
         override fun getVirtualViewAt(x: Float, y: Float): Int {
             if (voice != null) return if (pill.contains(x, y)) 0 else INVALID_ID
-            val slot = (x / (width / SLOTS.toFloat())).toInt().coerceIn(0, SLOTS - 1)
-            return if (candidates.getOrNull(slot) != null) slot else INVALID_ID
+            if (search != null) return searchIdAt(x, y)
+            return when (val t = targetAt(x, y)) {
+                TARGET_NONE -> INVALID_ID
+                TARGET_TOGGLE -> ID_TOGGLE
+                TARGET_CHIP -> ID_CHIP
+                in TARGET_EMOJI until TARGET_EMOJI + MAX_EMOJI -> ID_EMOJI + (t - TARGET_EMOJI)
+                else -> if (t >= TARGET_PILL) ID_PILLS + (t - TARGET_PILL) else t - TARGET_SLOT
+            }
         }
 
         override fun getVisibleVirtualViews(virtualViewIds: MutableList<Int>) {
@@ -110,7 +232,20 @@ class SuggestionStripView(context: Context) : View(context) {
                 if (v.actionLabel != null) virtualViewIds.add(0)
                 return
             }
-            for (i in 0 until minOf(SLOTS, candidates.size)) virtualViewIds.add(i)
+            val s = search
+            if (s != null) {
+                virtualViewIds.add(ID_BACK)
+                for (i in s.results.indices) virtualViewIds.add(ID_RESULTS + i)
+                return
+            }
+            if (toggleShown) virtualViewIds.add(ID_TOGGLE)
+            if (buttonsInline) {
+                for (i in toolbarItems.indices) virtualViewIds.add(ID_PILLS + i)
+            } else {
+                for (i in 0 until minOf(visibleSlots, candidates.size)) virtualViewIds.add(i)
+            }
+            if (chipShown) virtualViewIds.add(ID_CHIP)
+            for (i in 0 until emojiVisible) virtualViewIds.add(ID_EMOJI + i)
         }
 
         override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
@@ -123,13 +258,50 @@ class SuggestionStripView(context: Context) : View(context) {
                 node.isClickable = true
                 return
             }
-            val c = candidates.getOrNull(id)
-            val slotW = width / SLOTS
-            node.contentDescription = if (c == null) "" else context.getString(R.string.suggestion_slot, c.text)
             node.className = "android.widget.Button"
-            node.setBoundsInParent(Rect(id * slotW, 0, (id + 1) * slotW, height))
             node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
             node.isClickable = true
+            node.setBoundsInParent(Rect()) // a view that is not on the row (any more) has no place; the cases below give the others theirs
+            val s = search
+            when {
+                s != null && id == ID_BACK -> {
+                    node.contentDescription = context.getString(R.string.emoji_search_back)
+                    setBounds(node, searchBackRect)
+                }
+                s != null -> {
+                    val i = id - ID_RESULTS
+                    node.contentDescription = s.labels.getOrNull(i) ?: s.results.getOrNull(i) ?: ""
+                    val left = resultsLeft + i * RESULT_DP * density - resultScroll
+                    node.setBoundsInParent(Rect(left.toInt(), 0, (left + RESULT_DP * density).toInt(), height))
+                }
+                id == ID_TOGGLE -> {
+                    node.contentDescription = context.getString(if (toggleIsClose) R.string.toolbar_close else R.string.toolbar_open)
+                    setBounds(node, toggleHit)
+                }
+                id == ID_CHIP -> {
+                    node.contentDescription = undoDescription
+                    setBounds(node, chipHit)
+                }
+                id in ID_EMOJI until ID_EMOJI + MAX_EMOJI -> {
+                    val i = id - ID_EMOJI
+                    node.contentDescription = emojiLabels.getOrNull(i) ?: emojiGlyphs.getOrNull(i) ?: ""
+                    setBounds(node, emojiHit[i])
+                }
+                id >= ID_PILLS -> {
+                    val i = id - ID_PILLS
+                    node.contentDescription = toolbarItems.getOrNull(i)?.label ?: ""
+                    pillHit.getOrNull(i)?.let { setBounds(node, it) }
+                }
+                else -> {
+                    val c = candidates.getOrNull(id)
+                    node.contentDescription = if (c == null) "" else context.getString(R.string.suggestion_slot, c.text)
+                    node.setBoundsInParent(Rect(slotTextLeft[id.coerceIn(0, SLOTS - 1)].toInt(), 0, slotTextRight[id.coerceIn(0, SLOTS - 1)].toInt(), height))
+                }
+            }
+        }
+
+        private fun setBounds(node: AccessibilityNodeInfoCompat, r: RectF) {
+            node.setBoundsInParent(Rect(r.left.toInt(), r.top.toInt(), r.right.toInt(), r.bottom.toInt()))
         }
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
@@ -138,15 +310,41 @@ class SuggestionStripView(context: Context) : View(context) {
                 onVoiceAction?.invoke()
                 return true
             }
-            if (candidates.getOrNull(id) == null) return false
-            onCandidateClick?.invoke(id)
+            val s = search
+            if (s != null) {
+                if (id == ID_BACK) onSearchBack?.invoke() else if (id - ID_RESULTS in s.results.indices) onSearchResult?.invoke(id - ID_RESULTS) else return false
+                return true
+            }
+            when {
+                id == ID_TOGGLE -> onToolbarToggle?.invoke()
+                id == ID_CHIP -> onUndoChip?.invoke()
+                id in ID_EMOJI until ID_EMOJI + MAX_EMOJI -> {
+                    if (id - ID_EMOJI >= emojiVisible) return false
+                    onEmojiSuggestion?.invoke(id - ID_EMOJI)
+                }
+                id >= ID_PILLS -> toolbarItems.getOrNull(id - ID_PILLS)?.let { onToolbarItem?.invoke(it.id) } ?: return false
+                else -> {
+                    if (candidates.getOrNull(id) == null) return false
+                    onCandidateClick?.invoke(id)
+                }
+            }
             return true
         }
+    }
+
+    private fun searchIdAt(x: Float, y: Float): Int {
+        val s = search ?: return ExploreByTouchHelper.INVALID_ID
+        if (searchBackRect.contains(x, y)) return ID_BACK
+        val i = resultIndexAt(x)
+        return if (i in s.results.indices) ID_RESULTS + i else ExploreByTouchHelper.INVALID_ID
     }
 
     fun setTheme(t: KeyboardTheme) {
         theme = t
         incognitoIcon.setTint(t.hintText)
+        toggleIcon.setTint(t.specialKeyText)
+        closeIcon.setTint(t.specialKeyText)
+        for (d in toolbarIcons) d.setTint(t.specialKeyText)
         invalidate()
     }
 
@@ -154,12 +352,51 @@ class SuggestionStripView(context: Context) : View(context) {
     fun setVoiceStatus(status: VoiceStripStatus?) {
         val changed = status?.text != voice?.text || status?.actionLabel != voice?.actionLabel
         voice = status
-        pillPressed = false
+        voicePillPressed = false
         relayoutVoice()
         a11y.invalidateRoot()
         invalidate()
         // the live transcript changes many times a second: only the state words are announced
         if (status != null && changed && !status.transcript) announceForAccessibility(status.text)
+    }
+
+    /** Puts the Undo chip on the right end of the row ([label] is its text, [description] what a screen reader says), or removes it with null. */
+    fun showUndo(label: String?, description: String = label ?: "") {
+        if (label == undoLabel && description == undoDescription) return
+        undoLabel = label
+        undoDescription = description
+        if (label == null && pressedTarget == TARGET_CHIP) pressedTarget = TARGET_NONE
+        relayoutAll()
+        a11y.invalidateRoot()
+        invalidate()
+    }
+
+    /**
+     * Shows emoji suggestions ([glyphs], what is drawn and inserted; [labels], what a screen reader says) as small chips at the
+     * right end of the row, or removes them with an empty list. At most one fits on a narrow strip, two on a wide one; text
+     * suggestions keep their place, only a little narrower. The Undo chip and the open toolbar take the place when they need it.
+     */
+    fun setEmojiSuggestions(glyphs: List<String>, labels: List<String> = glyphs) {
+        if (glyphs == emojiGlyphs && labels == emojiLabels) return
+        emojiGlyphs = glyphs
+        emojiLabels = labels
+        if (pressedTarget >= TARGET_EMOJI && pressedTarget < TARGET_EMOJI + MAX_EMOJI) pressedTarget = TARGET_NONE
+        relayoutAll()
+        a11y.invalidateRoot()
+        invalidate()
+    }
+
+    /** Turns the emoji search row on (with its query and results) or off (null). */
+    fun setSearch(state: StripSearch?) {
+        val wasOff = search == null
+        search = state
+        if (wasOff || state == null) resultScroll = 0f
+        pressedResult = -1
+        pressedTarget = TARGET_NONE
+        relayoutAll()
+        a11y.invalidateRoot()
+        invalidate()
+        if (state != null && wasOff) announceForAccessibility(state.hint)
     }
 
     /** Fits the status line and places the pill; the transcript keeps its end when it does not fit. */
@@ -185,7 +422,7 @@ class SuggestionStripView(context: Context) : View(context) {
     fun setCandidates(list: List<Candidate>) {
         candidates = list
         a11y.invalidateRoot()
-        relayoutText()
+        relayoutAll()
         invalidate()
     }
 
@@ -195,21 +432,215 @@ class SuggestionStripView(context: Context) : View(context) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        relayoutText()
+        relayoutAll()
         relayoutVoice()
     }
 
+    private fun relayoutAll() {
+        relayoutRow()
+        relayoutText()
+        relayoutSearch()
+    }
+
+    /**
+     * Works out what the row shows (suggestions, toolbar buttons, toggle, chip) and where. Everything is laid out for a
+     * left-to-right row and mirrored at the end for a right-to-left one ([rtl]). The three suggestion slots keep the width they
+     * always had: the toggle sits over the near end of the first slot (the last one in a right-to-left row) and only that slot's
+     * text and tap area give way to it. Every tap area is as tall as the row and at least [MIN_HIT_DP] wide, whatever is drawn.
+     */
+    private fun relayoutRow() {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val hasToolbar = toolbarItems.isNotEmpty()
+        val hasCandidates = candidates.isNotEmpty()
+        buttonsInline = hasToolbar && (!hasCandidates || toolbarOpen)
+        toggleShown = hasToolbar && hasCandidates
+        toggleIsClose = toggleShown && toolbarOpen
+        chipShown = undoLabel != null
+        val pad = 6f * density
+        val btn = 36f * density
+        toggleRect.set(pad, (h - btn) / 2f, pad + btn, (h + btn) / 2f)
+        setHit(toggleHit, toggleRect, w, h)
+        // the chip
+        var right = w - pad
+        if (chipShown) {
+            paint.typeface = boldFace
+            paint.textSize = smallPx
+            val cw = paint.measureText(undoLabel) + 28f * density
+            val ch = 30f * density
+            chipRect.set(w - pad - cw, (h - ch) / 2f, w - pad, (h + ch) / 2f)
+            setHit(chipHit, chipRect, w, h)
+            right = chipRect.left - pad
+        } else {
+            chipRect.setEmpty()
+            chipHit.setEmpty()
+        }
+        // on a left-to-right row the chip takes the place of the last slot; on a right-to-left one the slots give it its room
+        visibleSlots = if (chipShown && hasCandidates && !buttonsInline && !rtl) SLOTS - 1 else SLOTS
+        // the emoji chips: not over the Undo chip, and not while the toolbar is open over the suggestions
+        val room = if (w >= WIDE_DP * density) MAX_EMOJI else 1
+        emojiVisible = if (chipShown || (hasToolbar && hasCandidates && toolbarOpen)) 0 else minOf(emojiGlyphs.size, room)
+        var areaRight = w
+        if (emojiVisible > 0) {
+            val cw = 40f * density
+            val chh = 32f * density
+            var x = w - pad
+            for (i in emojiVisible - 1 downTo 0) {
+                emojiRects[i].set(x - cw, (h - chh) / 2f, x, (h + chh) / 2f)
+                setHit(emojiHit[i], emojiRects[i], w, h)
+                x -= cw + pad
+            }
+            areaRight = x + pad / 2f
+            for (i in emojiVisible until MAX_EMOJI) {
+                emojiRects[i].setEmpty()
+                emojiHit[i].setEmpty()
+            }
+        } else for (i in 0 until MAX_EMOJI) {
+            emojiRects[i].setEmpty()
+            emojiHit[i].setEmpty()
+        }
+        if (!chipShown) right = if (emojiVisible > 0) areaRight - pad else right
+        // the pills
+        val n = toolbarItems.size
+        if (pillRects.size != n) {
+            pillRects = Array(n) { RectF() }
+            pillHit = Array(n) { RectF() }
+            pillWidths = FloatArray(n)
+        }
+        var pillsEnd = 0f
+        if (buttonsInline) {
+            var x = if (toggleShown) toggleHit.right else pad
+            val ph = 32f * density
+            val top = (h - ph) / 2f
+            paint.typeface = Typeface.DEFAULT
+            paint.textSize = smallPx * 1.05f
+            val icon = 18f * density
+            var full = 0f
+            for (i in 0 until n) {
+                pillWidths[i] = 14f * density + icon + 6f * density + paint.measureText(toolbarItems[i].label) + 14f * density
+                full += pillWidths[i] + pad
+            }
+            pillTextVisible = x + full <= right
+            for (i in 0 until n) {
+                val pw = if (pillTextVisible) pillWidths[i] else ph + 8f * density
+                pillRects[i].set(x, top, x + pw, top + ph)
+                setHit(pillHit[i], pillRects[i], w, h, pad / 2f)
+                x += pw + pad
+            }
+            pillsEnd = x
+        } else {
+            for (r in pillRects) r.setEmpty()
+            for (r in pillHit) r.setEmpty()
+        }
+        // what is reserved at the end of the row beside the slots: the emoji chips, or on a right-to-left row the Undo chip
+        val side = when {
+            emojiVisible > 0 -> w - areaRight
+            chipShown && rtl -> w - chipRect.left + pad
+            else -> 0f
+        }
+        // the free space of the row beside the pills (where the incognito marker goes)
+        freeFrom = pillsEnd
+        freeTo = if (chipShown) chipRect.left else areaRight
+        if (rtl) {
+            flip(toggleRect, w); flip(toggleHit, w); flip(chipRect, w); flip(chipHit, w)
+            for (i in 0 until MAX_EMOJI) { flip(emojiRects[i], w); flip(emojiHit[i], w) }
+            for (i in 0 until n) { flip(pillRects[i], w); flip(pillHit[i], w) }
+            val from = freeFrom
+            freeFrom = w - freeTo
+            freeTo = if (buttonsInline) w - from else w
+        }
+        // the slots: as wide as ever; a chip beside them (emoji, or Undo on a right-to-left row) narrows them together
+        slotsLeft = if (rtl) side else 0f
+        contentRight = if (rtl) w else areaRight
+        slotW = ((contentRight - slotsLeft) / SLOTS).coerceAtLeast(0f)
+        toggleSlot = if (toggleShown && !buttonsInline) (if (rtl) SLOTS - 1 else 0) else -1
+        for (i in 0 until SLOTS) {
+            var l = slotsLeft + i * slotW
+            var r = l + slotW
+            if (i == toggleSlot) {
+                if (rtl) r = minOf(r, toggleHit.left) else l = maxOf(l, toggleHit.right)
+            }
+            slotTextLeft[i] = l
+            slotTextRight[i] = maxOf(l, r)
+        }
+    }
+
+    private fun setHit(hit: RectF, drawn: RectF, w: Float, h: Float, spread: Float = 0f) {
+        val half = MIN_HIT_DP * density / 2f
+        val cx = drawn.centerX()
+        hit.set(maxOf(0f, minOf(drawn.left - spread, cx - half)), 0f, minOf(w, maxOf(drawn.right + spread, cx + half)), h)
+    }
+
+    private fun flip(r: RectF, w: Float) {
+        if (r.isEmpty) return
+        val l = w - r.right
+        r.right = w - r.left
+        r.left = l
+    }
+
+    /** The row is laid out right to left (mirrors the toggle, the pills and the chips). */
+    var rtl = false
+        set(value) {
+            if (field != value) {
+                field = value
+                pressedTarget = TARGET_NONE
+                relayoutAll()
+                a11y.invalidateRoot()
+                invalidate()
+            }
+        }
+
+    private var freeFrom = 0f
+    private var freeTo = 0f
+    private var toggleSlot = -1
+    private val slotTextLeft = FloatArray(SLOTS)
+    private val slotTextRight = FloatArray(SLOTS)
+    private val toggleHit = RectF()
+    private val chipHit = RectF()
+    private val emojiHit = Array(MAX_EMOJI) { RectF() }
+    private var pillHit = Array(0) { RectF() }
+    private var pillWidths = FloatArray(0)
+
     /** Ellipsizes each candidate to its slot once, so drawing allocates nothing. */
     private fun relayoutText() {
-        val slotW = width / SLOTS.toFloat() - 16f * density
         paint.textSize = textPx
         for (i in 0 until SLOTS) {
             val c = candidates.getOrNull(i)
-            shown[i] = if (c == null || slotW <= 0f) null else {
+            val avail = slotTextRight[i] - slotTextLeft[i] - 16f * density
+            shown[i] = if (c == null || avail <= 0f || i >= visibleSlots) null else {
                 paint.typeface = if (c.autoCorrect) boldFace else Typeface.DEFAULT
-                TextUtils.ellipsize(c.text, android.text.TextPaint(paint), slotW, TextUtils.TruncateAt.END).toString()
+                TextUtils.ellipsize(c.text, android.text.TextPaint(paint), avail, TextUtils.TruncateAt.END).toString()
             }
         }
+    }
+
+    private fun relayoutSearch() {
+        val s = search ?: return
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f) return
+        val pad = 6f * density
+        val btn = 36f * density
+        searchBackRect.set(pad, (h - btn) / 2f, pad + btn, (h + btn) / 2f)
+        val queryW = (w * 0.34f).coerceIn(96f * density, 240f * density)
+        searchQueryRect.set(searchBackRect.right + pad, 4f * density, searchBackRect.right + pad + queryW, h - 4f * density)
+        resultsLeft = searchQueryRect.right + pad
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = textPx
+        val text = s.query.ifEmpty { s.hint }
+        queryShown = TextUtils.ellipsize(text, android.text.TextPaint(paint), searchQueryRect.width() - 20f * density, if (s.query.isEmpty()) TextUtils.TruncateAt.END else TextUtils.TruncateAt.START)
+        resultScroll = resultScroll.coerceIn(0f, maxResultScroll())
+    }
+
+    private fun maxResultScroll(): Float {
+        val s = search ?: return 0f
+        return (s.results.size * RESULT_DP * density - (width - resultsLeft)).coerceAtLeast(0f)
+    }
+
+    private fun resultIndexAt(x: Float): Int {
+        if (x < resultsLeft) return -1
+        return ((x - resultsLeft + resultScroll) / (RESULT_DP * density)).toInt()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -218,29 +649,153 @@ class SuggestionStripView(context: Context) : View(context) {
             drawVoice(canvas)
             return
         }
-        val slotW = width / SLOTS.toFloat()
-        paint.textSize = textPx
-        val any = candidates.isNotEmpty()
-        if (!any) {
-            if (incognito) drawIncognito(canvas)
+        if (search != null) {
+            drawSearch(canvas)
             return
         }
-        for (i in 0 until SLOTS) {
+        paint.textSize = textPx
+        val any = candidates.isNotEmpty()
+        if (buttonsInline) {
+            drawToolbar(canvas)
+        } else if (any) {
+            drawCandidates(canvas)
+        }
+        if (toggleShown) drawToggle(canvas)
+        if (!any && !buttonsInline && incognito) drawIncognito(canvas, slotsLeft, contentRight, true)
+        if (!any && buttonsInline && incognito) drawIncognito(canvas, freeFrom, freeTo, false)
+        if (chipShown) drawChip(canvas)
+        if (emojiVisible > 0) drawEmojiChips(canvas)
+    }
+
+    private fun drawCandidates(canvas: Canvas) {
+        for (i in 0 until visibleSlots) {
             val text = shown[i] ?: continue
             val c = candidates[i]
+            val left = slotsLeft + i * slotW
+            val textLeft = slotTextLeft[i]
+            val textRight = slotTextRight[i]
             if (i == pressedSlot) {
                 paint.color = theme.specialKeyFill
-                canvas.drawRoundRect(i * slotW + 4f * density, 4f * density, (i + 1) * slotW - 4f * density, height - 4f * density, 12f * density, 12f * density, paint)
+                canvas.drawRoundRect(textLeft + 4f * density, 4f * density, textRight - 4f * density, height - 4f * density, 12f * density, 12f * density, paint)
             }
             paint.typeface = if (c.autoCorrect) boldFace else Typeface.DEFAULT
             paint.color = if (c.autoCorrect) theme.stripAccentText else theme.stripText
+            paint.textSize = textPx
             paint.getFontMetrics(fm)
-            canvas.drawText(text, i * slotW + slotW * 0.5f, height * 0.5f - (fm.ascent + fm.descent) * 0.5f, paint)
+            canvas.drawText(text, (textLeft + textRight) * 0.5f, height * 0.5f - (fm.ascent + fm.descent) * 0.5f, paint)
             if (i > 0) {
                 paint.color = theme.stripDivider
-                canvas.drawRect(i * slotW - 0.5f * density, height * 0.28f, i * slotW + 0.5f * density, height * 0.72f, paint)
+                canvas.drawRect(left - 0.5f * density, height * 0.28f, left + 0.5f * density, height * 0.72f, paint)
             }
         }
+    }
+
+    private fun drawToggle(canvas: Canvas) {
+        val pressed = pressedTarget == TARGET_TOGGLE
+        paint.color = if (pressed) theme.specialKeyFillPressed else if (toggleIsClose) theme.specialKeyFill else theme.stripDivider
+        canvas.drawRoundRect(toggleRect, 12f * density, 12f * density, paint)
+        val d = if (toggleIsClose) closeIcon else toggleIcon
+        val half = 9f * density
+        d.setBounds((toggleRect.centerX() - half).toInt(), (toggleRect.centerY() - half).toInt(), (toggleRect.centerX() + half).toInt(), (toggleRect.centerY() + half).toInt())
+        d.draw(canvas)
+    }
+
+    private fun drawToolbar(canvas: Canvas) {
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = smallPx * 1.05f
+        val icon = 18f * density
+        for (i in toolbarItems.indices) {
+            val r = pillRects[i]
+            paint.color = if (pressedTarget == TARGET_PILL + i) theme.specialKeyFillPressed else theme.specialKeyFill
+            canvas.drawRoundRect(r, r.height() / 2f, r.height() / 2f, paint)
+            val d = toolbarIcons[i]
+            val iconCx = if (pillTextVisible) r.left + 14f * density + icon / 2f else r.centerX()
+            d.setBounds((iconCx - icon / 2f).toInt(), (r.centerY() - icon / 2f).toInt(), (iconCx + icon / 2f).toInt(), (r.centerY() + icon / 2f).toInt())
+            d.draw(canvas)
+            if (pillTextVisible) {
+                paint.color = theme.specialKeyText
+                paint.textAlign = Paint.Align.LEFT
+                paint.getFontMetrics(fm)
+                canvas.drawText(toolbarItems[i].label, r.left + 14f * density + icon + 6f * density, r.centerY() - (fm.ascent + fm.descent) / 2f, paint)
+                paint.textAlign = Paint.Align.CENTER
+            }
+        }
+    }
+
+    private fun drawEmojiChips(canvas: Canvas) {
+        emojiPaint.textSize = 20f * density
+        emojiPaint.getFontMetrics(fm)
+        for (i in 0 until emojiVisible) {
+            val r = emojiRects[i]
+            paint.color = if (pressedTarget == TARGET_EMOJI + i) theme.specialKeyFillPressed else theme.stripDivider
+            canvas.drawRoundRect(r, r.height() / 2f, r.height() / 2f, paint)
+            canvas.drawText(emojiGlyphs[i], r.centerX(), r.centerY() - (fm.ascent + fm.descent) / 2f, emojiPaint)
+        }
+    }
+
+    private fun drawChip(canvas: Canvas) {
+        val label = undoLabel ?: return
+        paint.color = if (pressedTarget == TARGET_CHIP) theme.accentKeyFillPressed else theme.accentKeyFill
+        canvas.drawRoundRect(chipRect, chipRect.height() / 2f, chipRect.height() / 2f, paint)
+        paint.typeface = boldFace
+        paint.textSize = smallPx
+        paint.color = theme.accentKeyText
+        paint.getFontMetrics(fm)
+        canvas.drawText(label, chipRect.centerX(), chipRect.centerY() - (fm.ascent + fm.descent) / 2f, paint)
+    }
+
+    private fun drawSearch(canvas: Canvas) {
+        val s = search ?: return
+        // the way back
+        paint.color = if (pressedTarget == TARGET_SEARCH_BACK) theme.specialKeyFillPressed else theme.specialKeyFill
+        canvas.drawRoundRect(searchBackRect, 12f * density, 12f * density, paint)
+        val half = 9f * density
+        closeIcon.setBounds((searchBackRect.centerX() - half).toInt(), (searchBackRect.centerY() - half).toInt(), (searchBackRect.centerX() + half).toInt(), (searchBackRect.centerY() + half).toInt())
+        closeIcon.draw(canvas)
+        // the query, in a field-like pill
+        paint.color = theme.keyFill
+        canvas.drawRoundRect(searchQueryRect, searchQueryRect.height() / 2f, searchQueryRect.height() / 2f, paint)
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = textPx
+        paint.textAlign = Paint.Align.LEFT
+        paint.getFontMetrics(fm)
+        val base = searchQueryRect.centerY() - (fm.ascent + fm.descent) / 2f
+        val left = searchQueryRect.left + 14f * density
+        paint.color = if (s.query.isEmpty()) theme.hintText else theme.keyText
+        canvas.drawText(queryShown, 0, queryShown.length, left, base, paint)
+        if (s.query.isNotEmpty()) {
+            val cx = left + paint.measureText(queryShown, 0, queryShown.length) + 1f * density
+            paint.color = theme.stripAccentText
+            canvas.drawRect(cx, searchQueryRect.centerY() - textPx * 0.6f, cx + 1.5f * density, searchQueryRect.centerY() + textPx * 0.6f, paint)
+        }
+        paint.textAlign = Paint.Align.CENTER
+        // the results
+        val cell = RESULT_DP * density
+        val save = canvas.save()
+        canvas.clipRect(resultsLeft, 0f, width.toFloat(), height.toFloat())
+        if (s.results.isEmpty()) {
+            if (s.query.isNotEmpty()) {
+                paint.color = theme.hintText
+                paint.textAlign = Paint.Align.LEFT
+                canvas.drawText(s.empty, resultsLeft + 6f * density, base, paint)
+                paint.textAlign = Paint.Align.CENTER
+            }
+        } else {
+            emojiPaint.textSize = cell * 0.56f
+            emojiPaint.getFontMetrics(fm)
+            val eBase = height / 2f - (fm.ascent + fm.descent) / 2f
+            val from = (resultScroll / cell).toInt().coerceAtLeast(0)
+            val to = minOf(s.results.size - 1, ((resultScroll + width - resultsLeft) / cell).toInt())
+            for (i in from..to) {
+                val x = resultsLeft + i * cell - resultScroll
+                if (i == pressedResult) {
+                    paint.color = theme.specialKeyFill
+                    canvas.drawRoundRect(x + 2f * density, 4f * density, x + cell - 2f * density, height - 4f * density, 10f * density, 10f * density, paint)
+                }
+                canvas.drawText(s.results[i], x + cell / 2f, eBase, emojiPaint)
+            }
+        }
+        canvas.restoreToCount(save)
     }
 
     private fun drawVoice(canvas: Canvas) {
@@ -253,7 +808,7 @@ class SuggestionStripView(context: Context) : View(context) {
         paint.color = if (v.transcript) theme.stripText else theme.stripAccentText
         canvas.drawText(voiceShown, 0, voiceShown.length, 16f * density, baseline, paint)
         if (v.actionLabel != null && !pill.isEmpty) {
-            paint.color = if (pillPressed) theme.accentKeyFillPressed else theme.accentKeyFill
+            paint.color = if (voicePillPressed) theme.accentKeyFillPressed else theme.accentKeyFill
             canvas.drawRoundRect(pill, pill.height() / 2f, pill.height() / 2f, paint)
             paint.color = theme.accentKeyText
             paint.textAlign = Paint.Align.CENTER
@@ -262,52 +817,146 @@ class SuggestionStripView(context: Context) : View(context) {
         paint.textAlign = Paint.Align.CENTER
     }
 
-    private fun drawIncognito(canvas: Canvas) {
+    /** The incognito marker in the free space between [from] and [to]: centred, or at the right end; the words are left out when they do not fit. */
+    private fun drawIncognito(canvas: Canvas, from: Float, to: Float, centred: Boolean) {
         val half = (9f * density).toInt()
-        val cx = width / 2
         val cy = height / 2
         paint.typeface = Typeface.DEFAULT
         paint.textSize = smallPx
         paint.color = theme.hintText
         val textW = paint.measureText(incognitoLabel)
-        val total = half * 2 + 6f * density + textW
-        val left = cx - total / 2f
+        val withText = half * 2 + 6f * density + textW
+        val free = to - from - 12f * density
+        val showText = withText <= free
+        val total = if (showText) withText else half * 2f
+        if (free < total) return
+        val left = if (centred) from + (to - from) / 2f - total / 2f else if (rtl) from + 8f * density else to - 8f * density - total
         incognitoIcon.setBounds(left.toInt(), cy - half, left.toInt() + half * 2, cy + half)
         incognitoIcon.draw(canvas)
+        if (!showText) return
         paint.textAlign = Paint.Align.LEFT
         paint.getFontMetrics(fm)
         canvas.drawText(incognitoLabel, left + half * 2 + 6f * density, cy - (fm.ascent + fm.descent) * 0.5f, paint)
         paint.textAlign = Paint.Align.CENTER
     }
 
+    // ---- touch ----
+
+    /** What is under ([x], [y]) in the normal row: a toggle, a toolbar pill, the chip, a suggestion slot, or nothing. */
+    private fun targetAt(x: Float, y: Float): Int {
+        if (chipShown && chipHit.contains(x, y)) return TARGET_CHIP
+        for (i in 0 until emojiVisible) if (emojiHit[i].contains(x, y)) return TARGET_EMOJI + i
+        if (toggleShown && toggleHit.contains(x, y)) return TARGET_TOGGLE
+        if (buttonsInline) {
+            for (i in toolbarItems.indices) if (pillHit[i].contains(x, y)) return TARGET_PILL + i
+            return TARGET_NONE
+        }
+        if (candidates.isEmpty() || x < slotsLeft || x >= contentRight || slotW <= 0f) return TARGET_NONE
+        val slot = ((x - slotsLeft) / slotW).toInt().coerceIn(0, visibleSlots - 1)
+        return if (candidates.getOrNull(slot) != null) TARGET_SLOT + slot else TARGET_NONE
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (voice != null) return onVoiceTouch(e)
-        val slot = (e.x / (width / SLOTS.toFloat())).toInt().coerceIn(0, SLOTS - 1)
+        if (search != null) return onSearchTouch(e)
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                val s = if (candidates.getOrNull(slot) != null) slot else -1
-                if (e.actionMasked == MotionEvent.ACTION_DOWN) longPressed = false else if (longPressed) return true
-                if (s != pressedSlot) {
-                    pressedSlot = s
+            MotionEvent.ACTION_DOWN -> {
+                longPressed = false
+                pressedTarget = targetAt(e.x, e.y)
+                pressedSlot = if (pressedTarget in TARGET_SLOT until TARGET_SLOT + SLOTS) pressedTarget - TARGET_SLOT else -1
+                removeCallbacks(longPress)
+                if (pressedSlot >= 0 && onCandidateLongClick != null) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
+                invalidate()
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (longPressed) return true
+                val t = targetAt(e.x, e.y)
+                if (t != pressedTarget) {
+                    // a finger that slides from one suggestion to the next moves the press with it; a button is left, not slid onto
+                    val slotToSlot = pressedSlot >= 0 && t in TARGET_SLOT until TARGET_SLOT + SLOTS
+                    pressedTarget = if (slotToSlot || t == TARGET_NONE) t else TARGET_NONE
+                    pressedSlot = if (slotToSlot) t - TARGET_SLOT else -1
                     removeCallbacks(longPress)
-                    if (s >= 0 && !longPressed && onCandidateLongClick != null) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
+                    if (slotToSlot && onCandidateLongClick != null) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
                     invalidate()
                 }
             }
             MotionEvent.ACTION_UP -> {
                 removeCallbacks(longPress)
-                val hit = pressedSlot
+                val hit = pressedTarget
+                val slot = pressedSlot
+                val wasLong = longPressed
+                pressedTarget = TARGET_NONE
                 pressedSlot = -1
                 invalidate()
-                if (hit >= 0 && hit == slot && !longPressed) {
-                    onCandidateClick?.invoke(hit)
+                if (!wasLong && hit != TARGET_NONE && hit == targetAt(e.x, e.y)) {
+                    when {
+                        hit == TARGET_TOGGLE -> onToolbarToggle?.invoke()
+                        hit == TARGET_CHIP -> onUndoChip?.invoke()
+                        hit in TARGET_EMOJI until TARGET_EMOJI + MAX_EMOJI -> onEmojiSuggestion?.invoke(hit - TARGET_EMOJI)
+                        hit >= TARGET_PILL -> toolbarItems.getOrNull(hit - TARGET_PILL)?.let { onToolbarItem?.invoke(it.id) }
+                        slot >= 0 -> onCandidateClick?.invoke(slot)
+                    }
                     performClick()
                 }
             }
             MotionEvent.ACTION_CANCEL -> {
                 removeCallbacks(longPress)
+                pressedTarget = TARGET_NONE
                 pressedSlot = -1
+                invalidate()
+            }
+        }
+        return true
+    }
+
+    /** In search mode: the way back, and a row of results that scrolls sideways. */
+    private fun onSearchTouch(e: MotionEvent): Boolean {
+        val s = search ?: return true
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                resultDownX = e.x
+                resultLastX = e.x
+                resultDragging = false
+                pressedResult = -1
+                pressedTarget = TARGET_NONE
+                if (searchBackRect.contains(e.x, e.y)) pressedTarget = TARGET_SEARCH_BACK
+                else if (e.x >= resultsLeft) pressedResult = resultIndexAt(e.x).takeIf { it in s.results.indices } ?: -1
+                invalidate()
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (pressedTarget == TARGET_SEARCH_BACK) return true
+                if (!resultDragging && kotlin.math.abs(e.x - resultDownX) > touchSlop) {
+                    resultDragging = true
+                    pressedResult = -1
+                }
+                if (resultDragging) {
+                    resultScroll = (resultScroll - (e.x - resultLastX)).coerceIn(0f, maxResultScroll())
+                    resultLastX = e.x
+                    invalidate()
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                val back = pressedTarget == TARGET_SEARCH_BACK && searchBackRect.contains(e.x, e.y)
+                val r = pressedResult
+                val hit = if (r >= 0 && !resultDragging && resultIndexAt(e.x) == r) r else -1
+                pressedTarget = TARGET_NONE
+                pressedResult = -1
+                resultDragging = false
+                invalidate()
+                if (back) {
+                    onSearchBack?.invoke()
+                    performClick()
+                } else if (hit >= 0) {
+                    onSearchResult?.invoke(hit)
+                    performClick()
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                pressedTarget = TARGET_NONE
+                pressedResult = -1
+                resultDragging = false
                 invalidate()
             }
         }
@@ -324,14 +973,14 @@ class SuggestionStripView(context: Context) : View(context) {
         val on = voice?.actionLabel != null && pill.contains(e.x, e.y)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                if (on != pillPressed) {
-                    pillPressed = on
+                if (on != voicePillPressed) {
+                    voicePillPressed = on
                     invalidate()
                 }
             }
             MotionEvent.ACTION_UP -> {
-                val hit = pillPressed && on
-                pillPressed = false
+                val hit = voicePillPressed && on
+                voicePillPressed = false
                 invalidate()
                 if (hit) {
                     onVoiceAction?.invoke()
@@ -339,7 +988,7 @@ class SuggestionStripView(context: Context) : View(context) {
                 }
             }
             MotionEvent.ACTION_CANCEL -> {
-                pillPressed = false
+                voicePillPressed = false
                 invalidate()
             }
         }
@@ -352,5 +1001,28 @@ class SuggestionStripView(context: Context) : View(context) {
         const val SLOTS = 3
         private const val HEIGHT_DP = 44f
         private const val TEXT_SP = 17f
+        private const val RESULT_DP = 44f
+
+        /** The least width (dp) of a tap area; all of them are as tall as the row. */
+        private const val MIN_HIT_DP = 48f
+
+        private const val TARGET_NONE = -1
+        private const val TARGET_SEARCH_BACK = 1
+        private const val TARGET_TOGGLE = 2
+        private const val TARGET_CHIP = 3
+        private const val TARGET_SLOT = 10
+        private const val TARGET_EMOJI = 30
+        private const val MAX_EMOJI = 2
+        /** A strip at least this wide (dp) has room for two emoji chips. */
+        private const val WIDE_DP = 520f
+        private const val TARGET_PILL = 100
+
+        // virtual view ids: 0..2 are the suggestion slots (and 0 the voice pill), as before
+        private const val ID_TOGGLE = 20
+        private const val ID_CHIP = 21
+        private const val ID_EMOJI = 30
+        private const val ID_BACK = 22
+        private const val ID_PILLS = 100
+        private const val ID_RESULTS = 1000
     }
 }

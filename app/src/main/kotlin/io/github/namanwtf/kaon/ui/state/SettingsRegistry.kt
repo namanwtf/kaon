@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.ui.state
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.registry.aboutSettings
 import io.github.namanwtf.kaon.ui.state.registry.appearanceSettings
+import io.github.namanwtf.kaon.ui.state.registry.emojiSettings
 import io.github.namanwtf.kaon.ui.state.registry.gesturesSettings
 import io.github.namanwtf.kaon.ui.state.registry.languagesSettings
 import io.github.namanwtf.kaon.ui.state.registry.pageEntries
@@ -48,7 +49,7 @@ object SettingsRegistry {
             // lines between the slots are there so that two features changing their own slot never touch adjacent lines.
             // slot: bigscreen
             //
-            // slot: emoji
+            emojiSettings,
             //
             statsSettings,
             //
