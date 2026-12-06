@@ -559,14 +559,6 @@ class SuggestionBarServiceTest {
     }
 
     @Test
-    @Config(sdk = [30])
-    fun aClipMarkedSensitiveIsHiddenOnOlderAndroidToo() {
-        copy("my note", sensitive = true)
-        startService()
-        assertEquals("Paste", strip.clipLabel)
-    }
-
-    @Test
     fun theChipSurvivesAFoldOrUnfold() {
         copy("keep me")
         startService()

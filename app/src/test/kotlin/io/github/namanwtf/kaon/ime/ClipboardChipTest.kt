@@ -129,13 +129,21 @@ class ClipboardChipTest {
         assertNotNull(ClipboardChip.read(app, now) { false })
     }
 
+    /**
+     * Password managers set the mark on every Android version, not only on 13 and later where the constant was added: the
+     * key is spelled out and the clipboard code asks no version (the simulated devices of these tests are recent ones).
+     */
     @Test
-    @Config(sdk = [30])
-    fun theSensitiveMarkIsHonouredOnOlderAndroid() {
+    fun theSensitiveMarkIsHonouredOnEveryAndroidVersion() {
+        assertEquals("android.content.extra.IS_SENSITIVE", ClipboardChip.EXTRA_IS_SENSITIVE)
         val clip = ClipData.newPlainText("secret", "my note")
-        clip.description.extras = PersistableBundle().apply { putBoolean(ClipboardChip.EXTRA_IS_SENSITIVE, true) }
+        clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
         copy(clip, now - 1_000)
         assertTrue(assertNotNull(ClipboardChip.read(app, now)).hidden)
+        val source = io.github.namanwtf.kaon.ui.withoutKotlinComments(
+            java.io.File(io.github.namanwtf.kaon.ui.repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ime/ClipboardChip.kt").readText(),
+        )
+        assertFalse("SDK_INT" in source || "Build.VERSION" in source, "the clipboard code must not depend on the Android version")
     }
 
     @Test
