@@ -8,6 +8,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -83,7 +84,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var profile: InputProfile = InputProfile.NONE
     private var theme: KeyboardTheme? = null
 
-    private val prefListener = KaonPrefs.Listener { applySettings(animateTheme = true) }
+    // Several preferences can change in one go ("reset all" removes every key, one notification each): apply them once.
+    private val applyRunnable = Runnable { applySettings(animateTheme = true) }
+
+    private val prefListener = KaonPrefs.Listener { key ->
+        // the settings app (the languages screen, "reset all") changed the current language: the open keyboard follows
+        if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
+        mainHandler.removeCallbacks(applyRunnable)
+        mainHandler.post(applyRunnable)
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -108,6 +117,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onDestroy() {
         prefs.removeListener(prefListener)
+        mainHandler.removeCallbacks(applyRunnable)
         dictation.release()
         swipe.release()
         provider.release()
@@ -244,9 +254,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
         val id = newSubtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY)
-        if (id.isNotEmpty() && id != session.languageId) {
-            setLanguage(id)
-        }
+        if (id.isEmpty() || id == session.languageId) return
+        // the system answering an earlier request of ours (see [announceLanguage]) with a language we have already left
+        if (SystemClock.uptimeMillis() - announcedAt < ANNOUNCE_WINDOW_MS) return
+        setLanguage(id, announce = false)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -338,7 +349,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.incognito = logic.incognito
         val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS) ||
             dictation.ui.phase != DictationPhase.IDLE
-        sv.visibility = if (show) View.VISIBLE else View.GONE
+        // INVISIBLE, not GONE: the keyboard keeps one height from field to field (an address bar, a password field and a text
+        // box would otherwise differ by a strip and make the app behind it re-layout), and a preview over a top-row key
+        // has the strip's space to rise into
+        sv.visibility = if (show) View.VISIBLE else View.INVISIBLE
     }
 
     private fun applyLanguageToLogic() {
@@ -347,9 +361,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.rtl = session.language().rtl
     }
 
-    private fun setLanguage(id: String) {
+    /**
+     * The language changed inside the app (globe key, settings screen, reset). [announce] tells the system which subtype is
+     * now in use, so that its keyboard switcher, the picker and what it re-announces after another keyboard was used all
+     * agree with what the user sees; false when the system itself just told us (the long-press picker).
+     */
+    private fun setLanguage(id: String, announce: Boolean = true) {
         session.setLanguage(id)
         prefs.currentLayout = session.languageId
+        if (announce) announceLanguage(session.languageId)
         applyLanguageToLogic()
         val ic = currentInputConnection
         logic.startInput(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile)
@@ -360,6 +380,45 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         updateSwipe()
         swipe.warmUp()
     }
+
+    /** The language the settings app stored is not the one on the keyboard (any more): switch to it. */
+    private fun followStoredLanguage() {
+        val id = prefs.currentLayout
+        if (inputViewStarted) {
+            setLanguage(id)
+            return
+        }
+        // no field is being edited: only the state changes, nothing is read from or written to an editor
+        session.setLanguage(id)
+        if (prefs.currentLayout != session.languageId) prefs.currentLayout = session.languageId
+        applyLanguageToLogic()
+        refreshLayout()
+        updateSwipe()
+    }
+
+    /**
+     * Tells the system that this keyboard's current subtype is the one of [layoutId] (API 28+, through the keyboard's own
+     * subtype list; any failure is ignored, the keyboard then simply works as before). The system answers with
+     * [onCurrentInputMethodSubtypeChanged]; answers arriving shortly after are not taken for a choice of the user.
+     */
+    private fun announceLanguage(layoutId: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        announcedAt = SystemClock.uptimeMillis()
+        swallow {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager ?: return@swallow
+            val own = imm.inputMethodList.firstOrNull { it.packageName == packageName } ?: return@swallow
+            if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == layoutId) return@swallow
+            for (i in 0 until own.subtypeCount) {
+                val subtype = own.getSubtypeAt(i)
+                if (subtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == layoutId) {
+                    switchInputMethod(own.id, subtype)
+                    return@swallow
+                }
+            }
+        }
+    }
+
+    private var announcedAt = Long.MIN_VALUE / 2
 
     // ---- dictation ----
 
@@ -565,5 +624,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     companion object {
         /** Key in a subtype's extra value that names the layout, e.g. `KeyboardLayoutSet=de_qwertz`. */
         const val SUBTYPE_LAYOUT_KEY = "KeyboardLayoutSet"
+
+        /** How long after announcing a language to the system its answers are not read as a choice made in the picker. */
+        private const val ANNOUNCE_WINDOW_MS = 1500L
     }
 }

@@ -1,0 +1,144 @@
+package io.github.namanwtf.kaon.ime
+
+import android.app.Application
+import android.content.Context
+import android.os.Looper
+import android.os.SystemClock
+import android.text.InputType
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodSubtype
+import android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder
+import androidx.test.core.app.ApplicationProvider
+import io.github.namanwtf.kaon.keyboard.KeyboardView
+import io.github.namanwtf.kaon.keyboard.SuggestionStripView
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+import kotlin.test.assertEquals
+
+/** The language on the keyboard, in the settings and in the system's subtype list must not drift apart. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class LanguageStateTest {
+    private val app: Application = ApplicationProvider.getApplicationContext()
+    private lateinit var service: KaonInputMethodService
+    private lateinit var root: ViewGroup
+    private lateinit var keyboard: KeyboardView
+    private lateinit var strip: SuggestionStripView
+    private lateinit var prefs: KaonPrefs
+
+    @Before
+    fun setUp() {
+        app.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        SuggestionProviders.factory = { StubSuggestionProvider() }
+        prefs = KaonPrefs.from(app)
+        prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz", "fr_azerty")
+        service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        root = service.onCreateInputView() as ViewGroup
+        keyboard = root.getChildAt(1) as KeyboardView
+        strip = root.getChildAt(0) as SuggestionStripView
+        startField(InputType.TYPE_CLASS_TEXT)
+    }
+
+    @After
+    fun tearDown() {
+        SuggestionProviders.factory = { KaonPrediction.suggestionProvider(it) }
+    }
+
+    private fun startField(inputType: Int) {
+        val ic = BaseInputConnection(root, false)
+        var c: Class<*>? = service.javaClass
+        while (c != null) {
+            for (f in c.declaredFields) {
+                if (f.name == "mInputConnection" && InputConnection::class.java.isAssignableFrom(f.type)) {
+                    f.isAccessible = true
+                    f.set(service, ic)
+                }
+            }
+            c = c.superclass
+        }
+        service.onStartInputView(EditorInfo().apply { this.inputType = inputType }, false)
+    }
+
+    private fun subtype(layout: String): InputMethodSubtype =
+        InputMethodSubtypeBuilder().setSubtypeMode("keyboard").setSubtypeExtraValue("KeyboardLayoutSet=$layout").build()
+
+    /** The system's callback is protected; this is what it calls. */
+    private fun systemAnnounces(subtype: InputMethodSubtype) {
+        val m = KaonInputMethodService::class.java.getDeclaredMethod("onCurrentInputMethodSubtypeChanged", InputMethodSubtype::class.java)
+        m.isAccessible = true
+        m.invoke(service, subtype)
+    }
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+    private val shown get() = keyboard.currentLayout!!.id
+
+    @Test
+    fun theGlobeKeyCyclesAndStoresTheLanguage() {
+        assertEquals("en_qwerty", shown)
+        keyboard.listener!!.onLanguageSwitch()
+        assertEquals("de_qwertz", shown)
+        assertEquals("de_qwertz", prefs.currentLayout)
+    }
+
+    @Test
+    fun aLanguageChosenInTheSettingsReachesTheOpenKeyboard() {
+        prefs.currentLayout = "fr_azerty"
+        idle()
+        assertEquals("fr_azerty", shown)
+    }
+
+    @Test
+    fun resetAllBringsTheOpenKeyboardBackToTheDefaultLanguage() {
+        keyboard.listener!!.onLanguageSwitch()
+        assertEquals("de_qwertz", shown)
+        prefs.resetAll()
+        idle()
+        assertEquals("en_qwerty", shown, "the live language follows the reset")
+        assertEquals("en_qwerty", prefs.currentLayout)
+    }
+
+    @Test
+    fun aChoiceInTheSystemPickerSwitchesTheLanguage() {
+        SystemClock.setCurrentTimeMillis(SystemClock.currentThreadTimeMillis() + 60_000)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+        systemAnnounces(subtype("fr_azerty"))
+        assertEquals("fr_azerty", shown)
+        assertEquals("fr_azerty", prefs.currentLayout)
+    }
+
+    @Test
+    fun theSystemsLateAnswerToAnEarlierGlobeTapIsNotTakenForAChoice() {
+        keyboard.listener!!.onLanguageSwitch() // en -> de, announced to the system
+        keyboard.listener!!.onLanguageSwitch() // de -> fr before the system answered the first one
+        assertEquals("fr_azerty", shown)
+        systemAnnounces(subtype("de_qwertz")) // the answer for the first tap arrives
+        assertEquals("fr_azerty", shown, "the user's last tap wins")
+        systemAnnounces(subtype("fr_azerty"))
+        assertEquals("fr_azerty", shown)
+    }
+
+    @Test
+    fun theStripKeepsItsSpaceInFieldsWithoutSuggestions() {
+        startField(InputType.TYPE_CLASS_TEXT)
+        val heightField = strip.visibility
+        startField(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        assertEquals(View.INVISIBLE, strip.visibility, "hidden but still measured: the keyboard keeps one height")
+        startField(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        assertEquals(View.INVISIBLE, strip.visibility)
+        assertEquals(View.VISIBLE, heightField, "and a plain text field shows it")
+    }
+}
