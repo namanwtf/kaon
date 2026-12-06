@@ -68,7 +68,7 @@
     <string name="ui_g_flick_summary">Flick up from a letter to insert the word shown on that key. Needs suggestions switched on and a normal text field (not a password, email or web address field).</string>
     <string name="ui_g_flick_anim">Animation: a finger flicks up from a key and a predicted word is inserted.</string>
     <string name="ui_g_delete">Swipe left to delete words</string>
-    <string name="ui_g_delete_summary">Slide left anywhere on the letters to remove the previous word. A slow or long slide is swipe typing instead.</string>
+    <string name="ui_g_delete_summary">Off by default. A quick, short slide left on the letters removes the previous word. With swipe typing on, a slow or long slide types a word instead; with it off, any quick slide left deletes.</string>
     <string name="ui_g_delete_anim">Animation: a finger slides left across the keys and the last word disappears letter by letter.</string>
     <string name="ui_g_symbols">Swipe down for symbols</string>
     <string name="ui_g_symbols_summary">Swipe down on a key to type its number or symbol. On the symbols key it opens the numbers and symbols page.</string>
@@ -78,7 +78,7 @@
     <string name="ui_g_hints">Show predicted words on the keys</string>
     <string name="ui_g_hints_summary">A small hint on each letter shows the word a flick up would insert.</string>
     <string name="ui_g_undo">Swipe right to bring the word back</string>
-    <string name="ui_g_undo_summary">Slide right to undo the last word you deleted by swiping left.</string>
+    <string name="ui_g_undo_summary">Slide right to put back the last word you deleted by swiping left. Works together with swipe left.</string>
     <string name="ui_g_trackpad_hold">Hold a key to move the cursor</string>
     <string name="ui_g_trackpad_hold_summary">Press and hold a letter or symbol key, then slide to move the text cursor. Needs the space-bar trackpad switch.</string>
     <string name="ui_g_trackpad_anim">Animation: a finger slides along the space bar and the text cursor moves with it.</string>
@@ -215,7 +215,7 @@
     <string name="ui_ob_custom_title">Make it yours</string>
     <string name="ui_ob_custom_body">You can change all of this later in the settings.</string>
     <string name="ui_ob_gestures">Gestures</string>
-    <string name="ui_ob_gestures_summary">Flicks, swipes and the space-bar trackpad.</string>
+    <string name="ui_ob_gestures_summary">Flick up for a word, swipe down for a symbol and the space-bar trackpad. Deleting words by swiping left is a separate switch in the Gestures settings.</string>
     <string name="ui_ob_next">Next</string>
     <string name="ui_ob_back">Back</string>
     <string name="ui_ob_skip">Skip setup</string>

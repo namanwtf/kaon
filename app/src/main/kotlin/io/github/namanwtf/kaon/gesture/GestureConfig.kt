@@ -16,8 +16,10 @@ import io.github.namanwtf.kaon.gestures.GestureSettings
  *    Otherwise no word is predicted, shown or inserted and the movement is a plain key press.
  *  - Swipe left, swipe down and the trackpad follow their own switches in every text field (moving the caret or deleting a
  *    word reveals nothing). The number and phone pads have no letters and no space bar, so nothing applies there.
- *  - Swipe right (undo) and the hold-a-key trackpad are off unless the user turns them on; the hold-a-key trackpad also
- *    needs the trackpad switch.
+ *  - Swipe left (delete a word) is off unless the user turns it on: a glide from a letter is what people try first and it
+ *    must not delete text. Swipe right (undo) is on by default but only acts together with swipe left: with nothing that
+ *    could have been deleted it would only swallow a slide to the neighbouring key.
+ *  - The hold-a-key trackpad is off unless the user turns it on; it also needs the trackpad switch.
  *
  * @property hints draw the predicted words on the keys
  */
@@ -60,7 +62,7 @@ data class GestureConfig(
                 hints = predictions && prefs.gestureFlickUpHints,
                 flickDown = prefs.gestureSwipeDownSymbols,
                 swipeLeftDelete = prefs.gestureSwipeLeftDelete,
-                swipeRightUndo = prefs.gestureSwipeRightUndo,
+                swipeRightUndo = prefs.gestureSwipeRightUndo && prefs.gestureSwipeLeftDelete,
                 spaceTrackpad = prefs.gestureTrackpad,
                 // an extra way to start the trackpad: it follows the trackpad switch as well as its own
                 longPressTrackpad = prefs.gestureTrackpad && prefs.gestureTrackpadLongPress,

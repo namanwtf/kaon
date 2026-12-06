@@ -77,7 +77,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Draw the predicted word as a small hint on each key it belongs to (only matters with [GESTURE_FLICK_UP]). */
         const val GESTURE_FLICK_UP_HINTS = "gesture_flick_up_hints"
 
-        /** Boolean. Gesture: a quick swipe left on the letter keys deletes the previous word. */
+        /** Boolean. Gesture: a quick swipe left on the letter keys deletes the previous word. Off by default. */
         const val GESTURE_SWIPE_LEFT_DELETE = "gesture_swipe_left_delete"
 
         /** Boolean. Gesture: swipe down on a letter types its number or symbol; on the ?123 key it opens that page. */
@@ -89,7 +89,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Gesture: hold a key without a popup (still), then drag to move the cursor. Off by default. */
         const val GESTURE_TRACKPAD_LONG_PRESS = "gesture_trackpad_long_press"
 
-        /** Boolean. Gesture: a quick swipe right on the letter keys puts back the word the last swipe left deleted. Off by default. */
+        /** Boolean. Gesture: a quick swipe right on the letter keys puts back the word the last swipe left deleted. On by default, effective only with swipe left. */
         const val GESTURE_SWIPE_RIGHT_UNDO = "gesture_swipe_right_undo"
 
         /** Boolean. Never learn from what is typed, in any field. */
@@ -148,15 +148,20 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         val SWIPE_TYPING: Boolean = io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT
         const val GESTURE_FLICK_UP = true
         const val GESTURE_FLICK_UP_HINTS = true
-        const val GESTURE_SWIPE_LEFT_DELETE = true
+
+        /**
+         * Off: a glide from a letter is what people try first on a touch keyboard, and with swipe typing off a quick
+         * leftward glide would delete a whole word. Opt-in; users who switched it on keep their saved value.
+         */
+        const val GESTURE_SWIPE_LEFT_DELETE = false
         const val GESTURE_SWIPE_DOWN_SYMBOLS = true
         const val GESTURE_TRACKPAD = true
 
         /** Off: holding a key and dragging can collide with a swipe that starts hesitantly. */
         const val GESTURE_TRACKPAD_LONG_PRESS = false
 
-        /** Off: a second, optional gesture on the same axis as swipe typing. */
-        const val GESTURE_SWIPE_RIGHT_UNDO = false
+        /** On, but only acts while swipe left is on: it puts back the word that gesture deleted (see [GestureConfig.from]). */
+        const val GESTURE_SWIPE_RIGHT_UNDO = true
         const val INCOGNITO_FORCE = false
         const val VOICE_KEY = true
         const val VOICE_LIVE_TEXT = true

@@ -32,14 +32,48 @@ class GesturePureTest {
     // ---- the switches and their defaults ----
 
     @Test
-    fun theDefaultsHaveEveryGestureOnExceptTheTwoRiskyOnes() {
+    fun theDefaultsHaveEveryGestureOnExceptTheOnesThatCanLoseText() {
         assertTrue(prefs.gestureFlickUp)
         assertTrue(prefs.gestureFlickUpHints)
-        assertTrue(prefs.gestureSwipeLeftDelete)
+        assertFalse(prefs.gestureSwipeLeftDelete, "a glide from a letter must not delete a word out of the box")
         assertTrue(prefs.gestureSwipeDownSymbols)
         assertTrue(prefs.gestureTrackpad)
         assertFalse(prefs.gestureTrackpadLongPress, "holding a key and dragging can collide with a hesitant swipe")
-        assertFalse(prefs.gestureSwipeRightUndo, "optional, off by default like the classifier's flick right")
+        assertTrue(prefs.gestureSwipeRightUndo, "on, but it only acts together with swipe left")
+    }
+
+    @Test
+    fun savedValuesSurviveTheChangeOfDefaults() {
+        // a user who switched swipe left on (or off) before the default changed keeps exactly that
+        val fake = FakeSharedPreferences()
+        fake.edit().putBoolean(KaonPrefs.Keys.GESTURE_SWIPE_LEFT_DELETE, true).putBoolean(KaonPrefs.Keys.GESTURE_SWIPE_RIGHT_UNDO, false).apply()
+        val saved = KaonPrefs(fake)
+        assertTrue(saved.gestureSwipeLeftDelete)
+        assertFalse(saved.gestureSwipeRightUndo)
+        val c = GestureConfig.from(saved, profile())
+        assertTrue(c.swipeLeftDelete)
+        assertFalse(c.swipeRightUndo)
+    }
+
+    @Test
+    fun theFirstRunSwitchDoesNotTouchSwipeLeft() {
+        io.github.namanwtf.kaon.ui.screens.setAllGestures(prefs, false)
+        assertFalse(prefs.gestureFlickUp || prefs.gestureSwipeDownSymbols || prefs.gestureTrackpad)
+        io.github.namanwtf.kaon.ui.screens.setAllGestures(prefs, true)
+        assertTrue(prefs.gestureFlickUp && prefs.gestureSwipeDownSymbols && prefs.gestureTrackpad)
+        assertFalse(prefs.gestureSwipeLeftDelete, "switching 'gestures' on at first run must not switch on deleting words")
+        prefs.gestureSwipeLeftDelete = true
+        io.github.namanwtf.kaon.ui.screens.setAllGestures(prefs, false)
+        assertTrue(prefs.gestureSwipeLeftDelete, "and it does not switch off what the user chose")
+    }
+
+    @Test
+    fun swipeRightUndoNeverActsWithoutSwipeLeft() {
+        assertTrue(prefs.gestureSwipeRightUndo)
+        assertFalse(prefs.gestureSwipeLeftDelete)
+        GestureConfig.from(prefs, profile()).let { assertFalse(it.swipeLeftDelete); assertFalse(it.swipeRightUndo) }
+        prefs.gestureSwipeLeftDelete = true
+        GestureConfig.from(prefs, profile()).let { assertTrue(it.swipeLeftDelete); assertTrue(it.swipeRightUndo) }
     }
 
     @Test
@@ -67,7 +101,7 @@ class GesturePureTest {
     fun aPlainTextFieldGetsTheDefaultGestures() {
         val c = GestureConfig.from(prefs, profile())
         assertEquals(
-            GestureConfig(flickUp = true, hints = true, flickDown = true, swipeLeftDelete = true, spaceTrackpad = true),
+            GestureConfig(flickUp = true, hints = true, flickDown = true, swipeLeftDelete = false, spaceTrackpad = true),
             c,
         )
     }
@@ -77,6 +111,8 @@ class GesturePureTest {
         prefs.gestureFlickUp = false
         assertEquals(false to false, GestureConfig.from(prefs, profile()).let { it.flickUp to it.hints })
         prefs.resetAll()
+        prefs.gestureSwipeLeftDelete = true
+        assertTrue(GestureConfig.from(prefs, profile()).swipeLeftDelete)
         prefs.gestureSwipeLeftDelete = false
         assertFalse(GestureConfig.from(prefs, profile()).swipeLeftDelete)
         assertTrue(GestureConfig.from(prefs, profile()).flickUp)
@@ -93,6 +129,7 @@ class GesturePureTest {
 
     @Test
     fun theOptionalGesturesFollowTheirOwnSwitches() {
+        prefs.gestureSwipeLeftDelete = true
         prefs.gestureSwipeRightUndo = true
         prefs.gestureTrackpadLongPress = true
         val c = GestureConfig.from(prefs, profile())
@@ -111,6 +148,7 @@ class GesturePureTest {
             "email" to profile(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),
             "url" to profile(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI),
         )
+        prefs.gestureSwipeLeftDelete = true
         for ((name, p) in fields) {
             val c = GestureConfig.from(prefs, p)
             assertFalse(c.flickUp, name)

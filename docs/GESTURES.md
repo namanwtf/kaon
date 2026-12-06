@@ -8,8 +8,8 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 | Gesture | Where | Result |
 |---|---|---|
 | Flick up | a letter key | inserts the word shown on that key (plus the usual trailing space handling); undo restores what was there |
-| Swipe left | anywhere on the letter area (fast, short, straight) | deletes the previous word (`DeleteWordLogic`); the word is remembered so it can be undone. With text selected nothing happens (a gesture never deletes a selection) |
-| Swipe right | same | undoes that word deletion (off by default) |
+| Swipe left | anywhere on the letter area (fast, short, straight) | deletes the previous word (`DeleteWordLogic`); the word is remembered so it can be undone. With text selected nothing happens (a gesture never deletes a selection). **Off by default**: with swipe typing off, a glide from a letter is the first thing people try and must not delete text |
+| Swipe right | same | undoes that word deletion (on by default, but it only acts while swipe left is on) |
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
 | Drag | space bar, from half a key height | trackpad: moves the caret by characters, and by lines on larger vertical moves (multi-line fields only); a haptic tick per step. In right-to-left languages the caret follows the finger on the screen |
 | Hold, then drag | a letter or symbol key without a popup (not shift, enter, the layer key, delete or the globe) | the same trackpad (off by default; needs the space-bar trackpad switch too) |
@@ -24,15 +24,15 @@ keystroke is swallowed.
 | `swipe_typing` | **off** (0.1.2) | glide across the letters to type a word. Off by default in 0.1.2: a crash on one phone could not be reproduced and the swipe model's native code is the main suspect, so it is opt-in until confirmed on real hardware. Switch it on at the top of the Gestures and swipe screen |
 | `gesture_flick_up` | on | flick up inserts the predicted word |
 | `gesture_flick_up_hints` | on | draw that word as a small hint on the key |
-| `gesture_swipe_left_delete` | on | swipe left deletes the previous word |
+| `gesture_swipe_left_delete` | **off** | swipe left deletes the previous word (opt-in; a saved value from an earlier version is kept) |
 | `gesture_swipe_down_symbols` | on | swipe down inserts symbol / switches layer |
 | `gesture_trackpad` | on | space bar drag moves the caret |
 | `gesture_trackpad_long_press` | off | hold a key, then drag, moves the caret (can clash with long-press habits) |
-| `gesture_swipe_right_undo` | off | swipe right undoes the last word deletion |
+| `gesture_swipe_right_undo` | on | swipe right undoes the last word deletion; only acts while `gesture_swipe_left_delete` is on, so with the default settings a slide to the right is just typing |
 
 All of these are on the Gestures screen of the settings (the hints, swipe-right and hold-to-move switches sit inside the card
-of the gesture they belong to and are dimmed while that gesture is off; hold-to-move follows the space-bar trackpad switch). The first-run "all gestures" switch sets the four
-main ones only.
+of the gesture they belong to and are dimmed while that gesture is off; hold-to-move follows the space-bar trackpad switch). The first-run "all gestures" switch sets flick up, swipe down and the trackpad only; it never changes
+swipe left (deleting words stays an explicit choice).
 
 Haptic ticks follow the existing haptics settings (in-app switch and the system's touch feedback).
 

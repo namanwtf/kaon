@@ -75,7 +75,9 @@ class KaonPrefsTest {
         assertTrue(prefs.autoCorrect)
         assertTrue(prefs.suggestions)
         assertFalse(prefs.swipeTyping) // opt-in in 0.1.2 (see SwipeDefaultTest)
-        assertTrue(prefs.gestureFlickUp && prefs.gestureSwipeLeftDelete && prefs.gestureSwipeDownSymbols && prefs.gestureTrackpad)
+        assertTrue(prefs.gestureFlickUp && prefs.gestureSwipeDownSymbols && prefs.gestureTrackpad)
+        assertFalse(prefs.gestureSwipeLeftDelete) // opt-in: a glide must not delete a word
+        assertTrue(prefs.gestureSwipeRightUndo)
         assertFalse(prefs.incognitoForce)
         assertEquals(listOf("en_qwerty"), prefs.enabledLayouts)
     }

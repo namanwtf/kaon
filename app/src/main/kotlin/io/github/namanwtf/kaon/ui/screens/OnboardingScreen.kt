@@ -236,7 +236,7 @@ private fun CustomiseStep(model: PrefsModel) {
         }
     }
     SettingsGroup {
-        val on = model.read { gestureFlickUp && gestureSwipeLeftDelete && gestureSwipeDownSymbols && gestureTrackpad }
+        val on = model.read { gestureFlickUp && gestureSwipeDownSymbols && gestureTrackpad }
         SwitchRow(
             title = stringResource(R.string.ui_ob_gestures),
             summary = stringResource(R.string.ui_ob_gestures_summary),
@@ -246,9 +246,12 @@ private fun CustomiseStep(model: PrefsModel) {
     }
 }
 
+/**
+ * The first-run switch covers the gestures that cannot delete text. "Swipe left to delete words" is
+ * not part of it: it stays what the user set in the Gestures settings (off unless they turned it on).
+ */
 internal fun setAllGestures(prefs: KaonPrefs, enabled: Boolean) {
     prefs.gestureFlickUp = enabled
-    prefs.gestureSwipeLeftDelete = enabled
     prefs.gestureSwipeDownSymbols = enabled
     prefs.gestureTrackpad = enabled
 }
