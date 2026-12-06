@@ -21,8 +21,14 @@ class DictationControllerTest {
         var starts = 0
         var stops = 0
         var releases = 0
+        var setup: DictationProblem? = null
+        var timeoutMs = 0L
+        var noAnswer = DictationProblem.FAILED
 
         override fun availability() = availability
+        override fun setupNeeded() = setup
+        override fun connectTimeoutMs() = timeoutMs
+        override fun noAnswerProblem() = noAnswer
         override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean {
             starts++
             this.options = options
@@ -47,6 +53,8 @@ class DictationControllerTest {
         override fun insert(text: String, language: String?): Boolean { inserted += text to language; return insertResult }
         override fun onChanged(ui: DictationUi) { changes += ui }
         override fun onLevel(level: Float) { levels += level }
+        val setups = ArrayList<DictationProblem>()
+        override fun openVoiceSetup(problem: DictationProblem): Boolean { setups += problem; return true }
     }
 
     private class FakeTimer : DictationTimer {
@@ -273,10 +281,89 @@ class DictationControllerTest {
 
     @Test
     fun nothingStartsWhereDictationIsNotAllowed() {
+        // changed on purpose (voice fix): the tap used to go back to idle without a word, which looks like a dead key;
+        // it now says so on the strip for a moment
         host.allowed = false
         controller.onMicTapped()
-        assertEquals(DictationPhase.IDLE, phase)
+        assertEquals(DictationPhase.ERROR, phase)
+        assertEquals(DictationProblem.NOT_HERE, controller.ui.problem)
         assertEquals(0, engine.starts)
+        timer.fire()
+        assertEquals(DictationPhase.IDLE, phase, "the message goes away by itself")
+    }
+
+    // ---- built in: setup first, never a silent tap ----
+
+    @Test
+    fun aMissingSetupStepIsShownAndOpensTheSetupScreenWithoutStarting() {
+        for (p in listOf(DictationProblem.NEED_MODEL, DictationProblem.NEED_MIC)) {
+            engine.setup = p
+            controller.onMicTapped()
+            assertEquals(DictationPhase.ERROR, phase)
+            assertEquals(p, controller.ui.problem)
+            assertEquals(DictationAction.KAON_SETUP, controller.ui.problem!!.action)
+            assertEquals(p, host.setups.last(), "the setup screen opens on the tap")
+            assertEquals(0, engine.starts, "nothing records before the setup is done")
+            controller.cancel()
+        }
+    }
+
+    @Test
+    fun aSetupProblemWithoutAScreenIsOnlyShown() {
+        engine.setup = DictationProblem.ENGINE_OFF
+        controller.onMicTapped()
+        assertEquals(DictationProblem.ENGINE_OFF, controller.ui.problem)
+        assertTrue(host.setups.isEmpty())
+        assertEquals(0, engine.starts)
+    }
+
+    @Test
+    fun anEngineThatNeverAnswersIsGivenUpWithAMessage() {
+        engine.timeoutMs = 8_000
+        engine.noAnswer = DictationProblem.ADDON_NO_ANSWER
+        controller.onMicTapped()
+        assertEquals(DictationPhase.CONNECTING, phase)
+        assertEquals(8_000L, timer.pending.values.single())
+        val before = engine.releases
+        timer.fire()
+        assertEquals(DictationPhase.ERROR, phase)
+        assertEquals(DictationProblem.ADDON_NO_ANSWER, controller.ui.problem)
+        assertTrue(engine.releases > before, "the stuck binding is dropped")
+        cb.onReady() // far too late
+        assertEquals(DictationPhase.ERROR, phase)
+    }
+
+    @Test
+    fun theNoAnswerTimerIsCancelledByReadyCancelAndRelease() {
+        engine.timeoutMs = 5_000
+        controller.onMicTapped()
+        cb.onReady()
+        assertTrue(timer.pending.isEmpty(), "ready: no timer left running")
+        controller.cancel()
+        controller.onMicTapped()
+        assertEquals(1, timer.pending.size)
+        controller.cancel()
+        assertTrue(timer.pending.isEmpty(), "cancel: no timer left running")
+        controller.onMicTapped()
+        controller.release()
+        assertTrue(timer.pending.isEmpty(), "release (keyboard closed): no timer left running")
+    }
+
+    @Test
+    fun noTimerWithoutATimeout() {
+        controller.onMicTapped()
+        assertTrue(timer.pending.isEmpty())
+    }
+
+    @Test
+    fun errorsAreWordedByTheEngine() {
+        val words = object : DictationEngine by engine {
+            override fun problemFor(error: VoiceError) = DictationProblem.MODEL_DAMAGED
+        }
+        val c = DictationController(words, host, timer)
+        c.onMicTapped()
+        cb.onError(VoiceError.MODEL_FAILED, null)
+        assertEquals(DictationProblem.MODEL_DAMAGED, c.ui.problem)
     }
 
     @Test

@@ -2,11 +2,14 @@ package io.github.namanwtf.kaon.dictation
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import io.github.namanwtf.kaon.ui.state.VoiceAddon
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import io.github.namanwtf.kaon.ui.state.VoiceAddonStatus
 import io.github.namanwtf.kaon.voiceclient.AddonStatus
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
+import io.github.namanwtf.kaon.voiceclient.VoiceProtocol
 
 /** What the add-on probe can say; the real one wraps [VoiceClient], tests use a fake. */
 interface AddonProbe {
@@ -73,4 +76,11 @@ class KaonVoiceAddonStatus(private val probe: AddonProbe) : VoiceAddonStatus {
     override fun installUrl(): String = VoiceAddon.RELEASES_URL
 
     override fun release() = probe.release()
+
+    /** The add-on's page in Android's settings (Uninstall is there): no permission is needed to open it, unlike an uninstall request. */
+    override fun appInfoIntent(): Intent? {
+        if (probe.availability() == VoiceClient.Availability.NOT_INSTALLED) return null
+        val pkg = probe.resolvePackage() ?: VoiceProtocol.ADDON_PACKAGE
+        return Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
+    }
 }

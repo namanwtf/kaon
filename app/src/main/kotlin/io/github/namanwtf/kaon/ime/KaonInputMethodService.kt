@@ -24,10 +24,14 @@ import io.github.namanwtf.kaon.dictation.DictationController
 import io.github.namanwtf.kaon.dictation.DictationHost
 import io.github.namanwtf.kaon.dictation.DictationPhase
 import io.github.namanwtf.kaon.dictation.DictationProblem
+import io.github.namanwtf.kaon.dictation.DictationTexts
 import io.github.namanwtf.kaon.dictation.DictationTimer
 import io.github.namanwtf.kaon.dictation.DictationUi
-import io.github.namanwtf.kaon.dictation.VoiceClientEngine
+import io.github.namanwtf.kaon.dictation.KeyboardVoiceEngine
+import io.github.namanwtf.kaon.dictation.VoiceModels
+import io.github.namanwtf.kaon.dictation.VoiceSetupLauncher
 import io.github.namanwtf.kaon.dictation.dictationLanguage
+import io.github.namanwtf.kaon.dictation.voiceKeyWanted
 import io.github.namanwtf.kaon.gesture.FlickPredictors
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gesture.GestureConfig
@@ -139,7 +143,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
         voice = VoiceClient(this)
-        dictation = DictationController(VoiceClientEngine(voice), ServiceDictationHost(), timer)
+        // voice typing: built in (the downloaded model), or the older add-on while the model is not there; nothing loads until a tap
+        dictation = DictationController(KeyboardVoiceEngine.forKeyboard(this, voice, main), ServiceDictationHost(), timer)
         val emojiRepo = EmojiRepository(
             AssetEmojiSource(assets), File(cacheDir, "emoji_support.bin"), EmojiHooks.executor(), { main.post(it) }, EmojiHooks.probe(),
             { Triple(Build.VERSION.SDK_INT, Build.FINGERPRINT, EmojiSupport.fontStamp()) },
@@ -227,6 +232,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             addView(kv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // the emoji panel takes the keys' place while it is open (see renderEmoji)
             addView(pv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            // the microphone stops with the screen, and nothing is written while nobody looks
+            onScreenOff = { dictation.cancel() }
         }
         // From Android 15 (the keyboard window is edge to edge for apps targeting 35+) keep the keys clear of the navigation
         // bar, the rounded corners and any display cutout, on every side (landscape puts the bar at the side). Before that
@@ -284,6 +291,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         lastEditorInfo = info
         profile = InputProfile.from(info)
         addonInstalled = null
+        builtInVoiceReady = null
         // A rotation, fold or unfold makes the system rebuild the keyboard window and start the input view again with
         // restarting = false, although nothing about the field changed: that is a restart, not a new field.
         val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
@@ -589,7 +597,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * lookup; a missing add-on shows no dead key). Called when a field starts and when a setting changes.
      */
     private fun updateVoiceKey() {
-        val want = prefs.voiceKey && addonInstalled()
+        val want = voiceKeyWanted(prefs.voiceKey, builtInVoiceReady(), ::addonInstalled)
         if (session.voiceKey != want) {
             session.voiceKey = want
             refreshLayout()
@@ -604,6 +612,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         addonInstalled ?: orElse(false) { voice.availability() != VoiceClient.Availability.NOT_INSTALLED }.also { addonInstalled = it }
 
     private var addonInstalled: Boolean? = null
+
+    /** The built-in speech model is downloaded (a file lookup, kept until the next field starts like [addonInstalled]). */
+    private fun builtInVoiceReady(): Boolean =
+        builtInVoiceReady ?: orElse(false) { VoiceModels(this).speechReady }.also { builtInVoiceReady = it }
+
+    private var builtInVoiceReady: Boolean? = null
 
     /** Shows the dictation on the mic key and on the strip. */
     private fun renderDictation(ui: DictationUi) {
@@ -620,13 +634,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             DictationPhase.ERROR -> {
                 val problem = ui.problem ?: DictationProblem.FAILED
                 VoiceStripStatus(
-                    getString(problemText(problem)),
+                    getString(DictationTexts.problem(problem)),
                     transcript = false,
-                    actionLabel = when (problem.action) {
-                        DictationAction.GET_ADDON -> getString(R.string.voice_action_get)
-                        DictationAction.OPEN_SETUP -> getString(R.string.voice_action_setup)
-                        DictationAction.NONE -> null
-                    },
+                    actionLabel = DictationTexts.action(problem.action)?.let(::getString),
                 )
             }
         }
@@ -634,22 +644,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         updateStrip()
     }
 
-    private fun problemText(problem: DictationProblem): Int = when (problem) {
-        DictationProblem.ADDON_MISSING -> R.string.voice_problem_addon_missing
-        DictationProblem.ADDON_UNTRUSTED -> R.string.voice_problem_addon_untrusted
-        DictationProblem.ADDON_VERSION -> R.string.voice_problem_addon_version
-        DictationProblem.MIC_PERMISSION -> R.string.voice_problem_mic_permission
-        DictationProblem.NO_MODEL -> R.string.voice_problem_no_model
-        DictationProblem.MIC_BLOCKED -> R.string.voice_problem_mic_blocked
-        DictationProblem.MIC_UNAVAILABLE -> R.string.voice_problem_mic_unavailable
-        DictationProblem.NO_SPEECH -> R.string.voice_problem_no_speech
-        DictationProblem.FAILED -> R.string.voice_problem_failed
-    }
-
-    /** The pill on the strip: open the page the add-on is downloaded from, or the add-on's own setup screen. */
+    /** The pill on the strip: Kaon's own voice setup, the page the add-on is downloaded from, or the add-on's own setup screen. */
     private fun onVoiceAction() {
         val problem = dictation.ui.problem ?: return
         val intent = when (problem.action) {
+            DictationAction.KAON_SETUP -> {
+                // if Android refuses to open it, the message and its button stay on the strip
+                if (VoiceSetupLauncher.open(this, problem)) dictation.dismissProblem()
+                return
+            }
             DictationAction.GET_ADDON -> VoiceClient.installIntent()
             DictationAction.OPEN_SETUP -> VoiceClient.onboardingIntent(voice.resolvePackage() ?: io.github.namanwtf.kaon.voiceclient.VoiceProtocol.ADDON_PACKAGE)
             DictationAction.NONE -> return
@@ -672,6 +675,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override fun onLevel(level: Float) {
             keyboardView?.setDictationLevel(level)
         }
+        override fun openVoiceSetup(problem: DictationProblem): Boolean = VoiceSetupLauncher.open(this@KaonInputMethodService, problem)
     }
 
     private class HandlerTimer(private val handler: Handler) : DictationTimer, SwipeTypingController.SwipeReleaseTimer {

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Voice typing built into the keyboard: the setup screen the mic key opens, and the speech model in Settings, Voice typing.
+     Every promise here must stay true: the microphone is used only while you dictate, nothing you say leaves the phone, and
+     the only download is the model, once, on a tap, from Kaon's GitHub release (checked against the SHA-256 in the app). -->
+<resources>
+    <!-- The class the keyboard starts for voice setup, as a component name (see VoiceSetupLauncher and docs/UPDATES.md,
+         "What the closure check cannot see"). VoiceWiringServiceTest pins it to the real class. -->
+    <string name="voice_setup_component" translatable="false">io.github.namanwtf.kaon.ui.VoiceSetupActivity</string>
+    <!-- the setup screen -->
+    <string name="ui_vsetup_mic_title">Voice typing</string>
+    <string name="ui_vsetup_mic_body">To turn your speech into text, Kaon needs the microphone. It listens only while you dictate, and what you say never leaves this phone.</string>
+    <string name="ui_vsetup_mic_blocked_body">Android will not ask again. To use voice typing, allow the microphone for Kaon in its app settings.</string>
+    <string name="ui_vsetup_allow">Allow</string>
+    <string name="ui_vsetup_not_now">Not now</string>
+    <string name="ui_vsetup_open_settings">Open settings</string>
+    <string name="ui_vsetup_model_title">Download the speech model?</string>
+    <string name="ui_vsetup_model_body">Voice typing needs a speech model of about %1$d MB. Kaon downloads it once from its release page on GitHub, checks it, and keeps it on this phone. Wi-Fi is recommended.</string>
+    <string name="ui_vsetup_model_damaged">The speech model on this phone could not be loaded. Download it again to fix it.</string>
+    <string name="ui_vsetup_download">Download</string>
+    <string name="ui_vsetup_cancel">Cancel</string>
+    <string name="ui_vsetup_close">Close</string>
+    <string name="ui_vsetup_downloading">Downloading the speech model… %1$d%%</string>
+    <string name="ui_vsetup_downloading_unknown">Downloading the speech model…</string>
+    <string name="ui_vsetup_ready_title">Voice typing is ready</string>
+    <string name="ui_vsetup_ready_body">Tap the microphone on the keyboard and speak. Tap it again when you are done.</string>
+    <string name="ui_vsetup_done">Done</string>
+    <string name="ui_vsetup_err_checksum">The download did not match the speech model this version of Kaon expects, so it was deleted. Try again later.</string>
+    <string name="ui_vsetup_err_unpinned">This build of Kaon has no checksum for the speech model, so it will not download it.</string>
+    <string name="ui_vsetup_err_space">There is not enough free space. The speech model needs about %1$d MB.</string>
+    <string name="ui_vsetup_err_missing">The speech model is not on Kaon\'s release page yet. Try again later.</string>
+
+    <!-- Settings, Voice typing -->
+    <string name="ui_voice_intro_builtin">Voice typing is built into Kaon. Your speech is turned into text on this phone, with no internet. The microphone is used only while you dictate.</string>
+    <string name="ui_voice_section_model">Speech model</string>
+    <string name="ui_voice_model_missing">The speech model is not on this phone. Voice typing needs it once: about %1$d MB from Kaon\'s release page on GitHub, checked and kept on this phone. Wi-Fi is recommended. Nothing is downloaded before you tap.</string>
+    <string name="ui_voice_model_ready">The speech model is on this phone (%1$s MB). Voice typing works without the internet.</string>
+    <string name="ui_voice_model_download">Download speech model</string>
+    <string name="ui_voice_model_remove">Remove speech model</string>
+    <string name="ui_voice_model_remove_confirm">Voice typing stops working until you download the model again (about %1$d MB).</string>
+    <string name="ui_voice_model_remove_yes">Remove</string>
+    <string name="ui_voice_mic_needed">Kaon is not allowed to use the microphone yet. It is asked for only when you set up voice typing.</string>
+    <string name="ui_voice_mic_allow">Allow microphone</string>
+    <string name="ui_voice_addon_section">Kaon Voice add-on</string>
+    <string name="ui_voice_addon_not_needed">Voice typing is now built into Kaon, so the Kaon Voice add-on is no longer used. You can uninstall it.</string>
+    <string name="ui_voice_addon_uninstall">Uninstall Kaon Voice</string>
+    <string name="ui_voice_addon_fallback">Until the speech model is downloaded, Kaon keeps using the Kaon Voice add-on you have installed.</string>
+    <string name="ui_voice_privacy_builtin_title">Your voice stays on this phone</string>
+    <string name="ui_voice_privacy_builtin_body">Kaon uses the microphone only after you tap the mic key, and stops when you tap again, switch fields, close the keyboard or turn the screen off. Speech is turned into text on this phone and never sent anywhere; no recording is kept. The only download is the speech model, once, when you tap Download.</string>
+    <string name="ui_nav_voice_builtin_ready">Ready</string>
+    <string name="ui_nav_voice_builtin_setup">Download the speech model to start</string>
+</resources>

@@ -31,6 +31,18 @@ val qaSwipeDefault: String = when (val v = project.findProperty("kaon.qaSwipeDef
     else -> throw GradleException("-Pkaon.qaSwipeDefault must be exactly 'true' or 'false', not '$v'")
 }
 
+// The SHA-256 pins of the two speech model files the keyboard downloads on the first use of voice typing (Settings, Voice typing),
+// compiled into the app from tools/voice/models.sha256, the same pins the add-on build checks its bundled copies against. A file
+// whose hash is not exactly this is deleted and never loaded. A pin that is still UNPINNED (or missing) becomes "", and the app
+// then refuses to download that file at all.
+val voiceModelPins: Map<String, String> = rootProject.file("tools/voice/models.sha256").readLines()
+    .map { it.substringBefore('#').trim() }
+    .filter { it.isNotEmpty() }
+    .mapNotNull { line ->
+        val parts = line.split(Regex("\\s+"), limit = 2)
+        if (parts.size == 2 && Regex("[0-9a-f]{64}").matches(parts[0])) parts[1].trim() to parts[0] else null
+    }.toMap()
+
 androidComponents {
     // the QA build type is built and installed, not unit tested (the debug and release variants already are)
     beforeVariants(selector().withBuildType("qa")) { variant ->
@@ -42,6 +54,8 @@ androidComponents {
 android {
     namespace = "io.github.namanwtf.kaon"
     compileSdk = 37
+    // voice typing's native library comes from :voiceengine; the NDK is named so that packaging can strip its debug symbols
+    ndkVersion = "28.0.13004108"
 
     splits {
         abi {
@@ -65,6 +79,9 @@ android {
         // the keyboard runs, and a crash on one real phone could not be reproduced. The qa build type turns it on so that CI
         // still runs the model under R8 (see tools/ci/minified_smoke.sh). KaonPrefs.Defaults reads this.
         buildConfigField("boolean", "SWIPE_TYPING_DEFAULT", "false")
+        // voice typing's speech model files and their pins (see voiceModelPins above)
+        buildConfigField("String", "VOICE_SPEECH_SHA256", "\"${voiceModelPins["ggml-base-q5_1.bin"].orEmpty()}\"")
+        buildConfigField("String", "VOICE_VAD_SHA256", "\"${voiceModelPins["ggml-silero-v6.2.0.bin"].orEmpty()}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // no emulator test may hang the job: the runner fails a test that takes longer than this
         testInstrumentationRunnerArguments["timeout_msec"] = "180000"
@@ -168,7 +185,8 @@ dependencies {
     implementation(project(":swipe"))
     implementation(project(":gestures"))
     implementation(project(":voicecleanup"))
-    implementation(project(":voiceclient")) // the dictation client: no permissions, only <queries> for the add-on
+    implementation(project(":voiceclient")) // the client of the older Kaon Voice add-on: no permissions, only <queries> for it
+    implementation(project(":voiceengine")) // voice typing built in: whisper.cpp (JNI), voice detector, microphone, session
     implementation(project(":updater"))     // the user-tapped update check: the only network code (reached from the settings screens only)
 
     implementation("androidx.core:core-ktx:1.19.1")

@@ -36,6 +36,17 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
     /** What the last measure decided (for tests). */
     val plan = BigScreen.Plan()
 
+    /**
+     * Called when the screen goes off while the keyboard's window is attached (voice typing stops its microphone then). Android
+     * tells every view of a window ([View.onScreenStateChanged]), so no broadcast receiver is needed and nothing runs between.
+     */
+    var onScreenOff: (() -> Unit)? = null
+
+    override fun onScreenStateChanged(screenState: Int) {
+        super.onScreenStateChanged(screenState)
+        if (screenState == SCREEN_STATE_OFF) onScreenOff?.invoke()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val density = resources.displayMetrics.density
         val total = MeasureSpec.getSize(widthMeasureSpec)
