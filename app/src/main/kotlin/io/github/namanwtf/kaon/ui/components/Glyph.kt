@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Small line icons drawn with canvas primitives on a 24 x 24 grid (no icon library needed). Decorative. */
-enum class Glyph { KEYBOARD, GESTURE, PALETTE, GLOBE, MIC, SHIELD, INFO, CHECK, LAYERS, UPDATE, STATS, BOOK, SPARK, UNDO, SMILE, STRIP, FLICK }
+enum class Glyph { KEYBOARD, GESTURE, PALETTE, GLOBE, MIC, SHIELD, INFO, CHECK, LAYERS, UPDATE, STATS }
 
 @Composable
 fun GlyphIcon(glyph: Glyph, tint: Color, modifier: Modifier = Modifier, size: Dp = 24.dp) {
@@ -111,59 +111,6 @@ private fun DrawScope.drawGlyph(glyph: Glyph, tint: Color) {
             line(6.5f, 19f, 6.5f, 13f)
             line(12f, 19f, 12f, 5.5f)
             line(17.5f, 19f, 17.5f, 10f)
-        }
-        Glyph.BOOK -> {
-            drawRoundRect(tint, p(4.5f, 4f), Size(15f * u, 16f * u), CornerRadius(2.5f * u), stroke)
-            line(9f, 4.5f, 9f, 19.5f)
-            line(12.5f, 9f, 16f, 9f)
-            line(12.5f, 12.5f, 16f, 12.5f)
-        }
-        Glyph.SPARK -> {
-            val bolt = Path().apply {
-                moveTo(13.5f * u, 3f * u)
-                lineTo(6f * u, 13.5f * u)
-                lineTo(12f * u, 13.5f * u)
-                lineTo(10.5f * u, 21f * u)
-                lineTo(18f * u, 10.5f * u)
-                lineTo(12f * u, 10.5f * u)
-                close()
-            }
-            drawPath(bolt, tint, style = stroke)
-        }
-        Glyph.UNDO -> {
-            line(9f, 5f, 5f, 9f)
-            line(5f, 9f, 9f, 13f)
-            val back = Path().apply {
-                moveTo(5f * u, 9f * u)
-                lineTo(14f * u, 9f * u)
-                cubicTo(17.5f * u, 9f * u, 19.5f * u, 11.5f * u, 19.5f * u, 14f * u)
-                cubicTo(19.5f * u, 16.8f * u, 17.5f * u, 19f * u, 14f * u, 19f * u)
-                lineTo(9f * u, 19f * u)
-            }
-            drawPath(back, tint, style = stroke)
-        }
-        Glyph.SMILE -> {
-            drawCircle(tint, 9f * u, p(12f, 12f), style = stroke)
-            dot(9f, 10f, 1.1f)
-            dot(15f, 10f, 1.1f)
-            val smile = Path().apply {
-                moveTo(8.3f * u, 14.2f * u)
-                cubicTo(9.5f * u, 17f * u, 14.5f * u, 17f * u, 15.7f * u, 14.2f * u)
-            }
-            drawPath(smile, tint, style = stroke)
-        }
-        Glyph.STRIP -> {
-            // the suggestion strip: three slots, the middle one picked
-            drawRoundRect(tint, p(2.5f, 7.5f), Size(19f * u, 9f * u), CornerRadius(3f * u), stroke)
-            line(9f, 9.5f, 9f, 14.5f)
-            line(15f, 9.5f, 15f, 14.5f)
-        }
-        Glyph.FLICK -> {
-            // an arrow up out of a key
-            drawRoundRect(tint, p(5f, 13f), Size(14f * u, 7f * u), CornerRadius(2.5f * u), stroke)
-            line(12f, 10f, 12f, 3.8f)
-            line(12f, 3.8f, 8.8f, 7f)
-            line(12f, 3.8f, 15.2f, 7f)
         }
         Glyph.LAYERS -> {
             val top = Path().apply {

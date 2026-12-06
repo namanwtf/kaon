@@ -5,6 +5,9 @@ import android.content.Intent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -462,10 +465,10 @@ class StatsScreenTest {
             KaonTheme(theme) {
                 val c = MaterialTheme.colorScheme
                 val pairs = listOf(
-                    "learned number" to (c.onPrimaryContainer to c.primaryContainer),
+                    "learned number" to (c.onSurface to c.surfaceContainer),
+                    "learned note" to (c.onSurfaceVariant to c.surfaceContainer),
                     "card number" to (c.onSurface to c.surfaceContainer),
                     "card label" to (c.onSurfaceVariant to c.surfaceContainer),
-                    "badge glyph" to (c.onPrimaryContainer to c.primaryContainer),
                     "off notice" to (c.onSurface to c.surfaceContainerHigh),
                     "bar on track" to (c.primary to c.surfaceContainerHighest),
                 )
@@ -486,4 +489,31 @@ class StatsScreenTest {
 
     @Test
     fun theCardColoursPassContrastInLight() = checkContrast(light)
+
+    // ---- the app's own look ----
+
+    private fun assertEveryCardIsOnTheStandardSurface(theme: UiThemeSpec) {
+        fill()
+        var expected = Color.Unspecified
+        rule.setContent {
+            KaonTheme(theme) {
+                expected = MaterialTheme.colorScheme.surfaceContainer
+                StatsScreen(stats, Learned()) {}
+            }
+        }
+        rule.waitForIdle()
+        for (tag in listOf("stat_learned", "stat_share", "stat_words", "stat_swiped", "stat_saved")) {
+            val node = rule.onNodeWithTag(tag, useUnmergedTree = true)
+            node.performScrollTo()
+            val px = node.captureToImage().toPixelMap()
+            // a point inside the card at its top edge, between the rounded corners, where there is only the surface
+            assertEquals(expected.toArgb(), px[px.width / 2, 3].toArgb(), "$tag is on the standard card surface")
+        }
+    }
+
+    @Test
+    fun theCardsAreOnTheStandardSurfaceInDark() = assertEveryCardIsOnTheStandardSurface(dark)
+
+    @Test
+    fun theCardsAreOnTheStandardSurfaceInLight() = assertEveryCardIsOnTheStandardSurface(light)
 }

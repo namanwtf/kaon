@@ -56,7 +56,6 @@ import io.github.namanwtf.kaon.ui.components.ActionRow
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.Callout
 import io.github.namanwtf.kaon.ui.components.Glyph
-import io.github.namanwtf.kaon.ui.components.GlyphBadge
 import io.github.namanwtf.kaon.ui.components.GlyphIcon
 import io.github.namanwtf.kaon.ui.components.RowDivider
 import io.github.namanwtf.kaon.ui.components.SectionTitle
@@ -70,7 +69,7 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** One small card of the grid: what it shows is a total, what it says is a label. */
-private class StatCardSpec(val tag: String, val glyph: Glyph, val value: Long, @StringRes val label: Int)
+private class StatCardSpec(val tag: String, val value: Long, @StringRes val label: Int)
 
 /**
  * A number on one line that is never cut off: if it does not fit its width at the size of [style], it is drawn smaller until it
@@ -200,74 +199,53 @@ private fun locale(): Locale {
 
 /** The cards of the grid, in the order they are shown. The optional ones (see [Counter.optional]) only once they are above zero. */
 private fun cards(s: StatsSnapshot): List<StatCardSpec> = buildList {
-    add(StatCardSpec("words", Glyph.KEYBOARD, s.wordsTyped, R.string.ui_stats_words))
-    add(StatCardSpec("swiped", Glyph.GESTURE, s[Counter.WORDS_SWIPED], R.string.ui_stats_swiped))
-    add(StatCardSpec("picked", Glyph.STRIP, s[Counter.WORDS_PICKED], R.string.ui_stats_picked))
-    add(StatCardSpec("flicked", Glyph.FLICK, s[Counter.WORDS_FLICKED], R.string.ui_stats_flicked))
-    add(StatCardSpec("saved", Glyph.SPARK, s[Counter.TAPS_SAVED], R.string.ui_stats_saved))
-    add(StatCardSpec("corrected", Glyph.CHECK, s[Counter.AUTOCORRECTED], R.string.ui_stats_corrected))
-    add(StatCardSpec("undone", Glyph.UNDO, s[Counter.AUTOCORRECT_UNDONE], R.string.ui_stats_undone))
-    if (s[Counter.EMOJI_PICKED] > 0) add(StatCardSpec("emoji", Glyph.SMILE, s[Counter.EMOJI_PICKED], R.string.ui_stats_emoji))
+    add(StatCardSpec("words", s.wordsTyped, R.string.ui_stats_words))
+    add(StatCardSpec("swiped", s[Counter.WORDS_SWIPED], R.string.ui_stats_swiped))
+    add(StatCardSpec("picked", s[Counter.WORDS_PICKED], R.string.ui_stats_picked))
+    add(StatCardSpec("flicked", s[Counter.WORDS_FLICKED], R.string.ui_stats_flicked))
+    add(StatCardSpec("saved", s[Counter.TAPS_SAVED], R.string.ui_stats_saved))
+    add(StatCardSpec("corrected", s[Counter.AUTOCORRECTED], R.string.ui_stats_corrected))
+    add(StatCardSpec("undone", s[Counter.AUTOCORRECT_UNDONE], R.string.ui_stats_undone))
+    if (s[Counter.EMOJI_PICKED] > 0) add(StatCardSpec("emoji", s[Counter.EMOJI_PICKED], R.string.ui_stats_emoji))
 }
 
-/** "Words learned": the large card, in the container colour that stands for the app. */
+/** "Words learned": the large card, on the same card surface as every group in Settings ([SettingsGroup]); no accent colour. */
 @Composable
 private fun LearnedCard(count: Int?, locale: Locale) {
     val label = stringResource(R.string.ui_stats_learned)
     val shown = count?.let { StatsFormat.display(it.toLong(), locale) } ?: "–"
     val spoken = count?.let { StatsFormat.number(it.toLong(), locale) } ?: stringResource(R.string.ui_stats_unknown)
     val description = stringResource(R.string.ui_stats_card_a11y, spoken, label)
-    val ink = MaterialTheme.colorScheme.onPrimaryContainer
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .testTag("stat_learned")
-            .clip(MaterialTheme.shapes.extraLarge)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(22.dp)
-            .clearAndSetSemantics { contentDescription = description },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlyphIcon(Glyph.BOOK, ink, size = 24.dp)
-            Text(label, style = MaterialTheme.typography.titleMedium, color = ink)
+    SettingsGroup(Modifier.testTag("stat_learned").clearAndSetSemantics { contentDescription = description }) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            FitNumber(shown, MaterialTheme.typography.displaySmall, MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.ui_stats_learned_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        FitNumber(shown, MaterialTheme.typography.displaySmall, ink)
-        Text(stringResource(R.string.ui_stats_learned_note), style = MaterialTheme.typography.bodyMedium, color = ink)
     }
 }
 
-/** "Share of words by swiping": the percent and a thin bar. */
+/** "Share of words by swiping": the percent and a thin bar in the app's one accent, the primary colour (as the sliders use it). */
 @Composable
 private fun ShareCard(s: StatsSnapshot, locale: Locale) {
     val label = stringResource(R.string.ui_stats_share)
     val percent = StatsFormat.percent(s.swipeShare, locale)
     val description = stringResource(R.string.ui_stats_card_a11y, percent, label)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .testTag("stat_share")
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(horizontal = 20.dp, vertical = 18.dp)
-            .clearAndSetSemantics { contentDescription = description },
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            GlyphBadge(Glyph.GESTURE)
-            Column(Modifier.weight(1f)) {
+    SettingsGroup(Modifier.testTag("stat_share").clearAndSetSemantics { contentDescription = description }) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column {
                 FitNumber(percent, MaterialTheme.typography.headlineMedium, MaterialTheme.colorScheme.onSurface)
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            LinearProgressIndicator(
+                progress = { if (s.swipeShare <= 0.0) 0f else StatsFormat.percentValue(s.swipeShare) / 100f },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
+            )
         }
-        LinearProgressIndicator(
-            progress = { if (s.swipeShare <= 0.0) 0f else StatsFormat.percentValue(s.swipeShare) / 100f },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-        )
     }
 }
 
@@ -303,7 +281,7 @@ private fun StatGrid(cards: List<StatCardSpec>, locale: Locale) {
     }
 }
 
-private val CARD_GAP = 8.dp
+private val CARD_GAP = 8.dp // the scaffold's own spacing between items
 private const val MAX_TWO_COLUMN_FONT_SCALE = 1.5f
 private val CARD_PADDING = 16.dp
 
@@ -311,18 +289,8 @@ private val CARD_PADDING = 16.dp
 private fun StatCard(card: StatCardSpec, locale: Locale, compactFrom: Long, modifier: Modifier = Modifier) {
     val label = stringResource(card.label)
     val description = stringResource(R.string.ui_stats_card_a11y, StatsFormat.number(card.value, locale), label)
-    Column(
-        modifier
-            .testTag("stat_${card.tag}")
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .heightIn(min = 120.dp)
-            .padding(CARD_PADDING)
-            .clearAndSetSemantics { contentDescription = description },
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        GlyphBadge(card.glyph)
-        Column {
+    SettingsGroup(modifier.testTag("stat_${card.tag}").clearAndSetSemantics { contentDescription = description }) {
+        Column(Modifier.padding(CARD_PADDING).heightIn(min = 72.dp), verticalArrangement = Arrangement.Center) {
             FitNumber(StatsFormat.display(card.value, locale, compactFrom), MaterialTheme.typography.headlineMedium, MaterialTheme.colorScheme.onSurface)
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
