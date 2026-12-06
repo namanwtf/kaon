@@ -42,6 +42,14 @@ class MultiPointerRobustnessTest {
         assertNull(r.view.flickCueWord)
     }
 
+    @Test fun aSecondFingerDuringAFlickDownIsAbortedAsBefore() {
+        // only a flick up that is already clear is kept when a second finger lands; a down stroke still waiting is aborted
+        val r = GestureRig(swipeTyping = true)
+        r.dragWithSecondFinger(r.indexOfLetter("g"), 0f, 1.2f, durationMs = 110, second = r.indexOfLetter("a"), secondDownMs = 30)
+        assertTrue(r.events.log.none { it.startsWith("symbol:") || it.startsWith("word:") }, r.events.log.toString())
+        assertTrue("text:a" in r.events.log, "the second finger typed its key: ${r.events.log}")
+    }
+
     @Test fun aSecondFingerDuringADeleteSwipeDeletesNothing() {
         val r = GestureRig(swipeTyping = false)
         r.dragWithSecondFinger(r.indexOfLetter("g"), -1.5f, 0f, durationMs = 110, second = r.indexOfLetter("a"), secondDownMs = 30)

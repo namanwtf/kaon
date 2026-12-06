@@ -29,7 +29,7 @@ keystroke is swallowed.
 | `gesture_swipe_down_symbols` | on | swipe down inserts symbol / switches layer |
 | `gesture_trackpad` | on | space bar drag moves the caret |
 | `gesture_trackpad_long_press` | off | hold a key, then drag, moves the caret (can clash with long-press habits) |
-| `gesture_sensitivity` | `normal` | `light` / `normal` / `firm`: how much movement gestures need before they start (x1.25 / x1 / x0.8 of the distances; the trackpad's speed and the safety rules are not scaled). Normal is exactly what every earlier version did. Flick up has its own profile per choice (see "Flick up rules") |
+| `gesture_sensitivity` | `normal` | `light` / `normal` / `firm`: how much movement gestures need before they start (x1.25 / x1 / x0.8 of the distances; the trackpad's speed and the safety rules are not scaled). Normal keeps the earlier distances, straightness and path for flick up (and everything else as before); flick up adds only the decision at the lift, a recoil latch, a 480 ms route for long strokes and 700 ms to lift. Flick up has its own profile per choice (see "Flick up rules") |
 | `gesture_delete_run` | **off** | several quick swipes left in a row delete 1, then 2 (from the 4th), then 3 words (from the 8th); a pause of 0.7 s, or a swipe that deleted nothing, starts over. Needs swipe left |
 | `big_screen_width` | `comfortable` | keyboard width on big screens (Full is the old edge-to-edge keyboard), see docs/BIG_SCREENS.md |
 | `faster_backspace` | off | the held delete key starts a little sooner and eases up to speed (see "Held delete key"). Off: the timing every earlier version had |
@@ -45,8 +45,9 @@ Haptic ticks follow the existing haptics settings (in-app switch and the system'
 ## Flick up rules
 
 Flick up inserts text, so it is decided at the lift (the finger can still slide back) and has these rules at Normal sensitivity
-(`GestureSettings`). They are the rules every earlier version had, so a flick that worked before still works; what is new is only
-that the decision waits for the lift, the cue, and a longer allowed total time.
+(`GestureSettings`). The distance, straightness and path are the same as before, so a deliberate flick that worked before still
+works. What is new: the decision is taken at the lift, a recoil latch (a flick that was clear stays a flick if the thumb eases
+back as it leaves), a 480 ms route for long strokes, 700 ms to lift, and the cue.
 
 | Rule | Normal |
 |---|---|
@@ -57,6 +58,7 @@ that the decision waits for the lift, the cue, and a longer allowed total time.
 | path | at most 2.0 key heights |
 | time | at most 700 ms from touch to lift (time to rest on the cue) |
 | recoil | a stroke that was clearly a flick at some point is judged on that, so a thumb that eases back a few percent as it leaves the glass (3 to 10 % of the stroke) still flicks. Only a slide back to about the start (less than 0.8 of the farthest point, or no longer above where it started) cancels it |
+| at the lift | the stroke must also still be inside the limits: its farthest point at most the path limit (so a drag on to 3 key heights is not a flick) and its sideways distance at most 0.70 of its largest upward travel (so a quick up followed by a long sideways drift is not a flick) |
 
 Light is more sensitive than Normal (0.48 key heights and 19 dp, straightness 0.70, path 2.2, distances x1.25 shorter for the
 other gestures) and Firm is the careful rule set (0.85 key heights and 36 dp, straightness 0.85, path 1.7). Flick up on a key
@@ -66,7 +68,7 @@ There is no separate "older, more sensitive flick up" switch any more: Normal is
 `FlickUpIntentTest`, `FlickUpThumbTest` (a table of synthetic thumb traces on 28 dp keys, the cover screen and the unfolded
 screen in both widths: fast short flick, slow long flick, 0.6 to 0.9 key heights, recoil of 3 to 10 %, sideways drift, tap with
 wobble, slow drag through the strip row, diagonal; each row shows Light, Normal and Firm next to what the previous version
-accepted, and Normal accepts at least what that version accepted; the result is written to
+accepted, and Normal accepts what that version accepted except the strokes that qualified and then went on as a long drag or a sideways drift, which are must-not-flick rows; the result is written to
 `gestures/build/reports/flick-up-thumb-table.txt`) and a 16000-stroke population test check them.
 
 What you see is what you get: a flick inserts the word the strip offers for the key the touch started on, and while the finger
@@ -85,8 +87,9 @@ above the finger still shows it.
 ## The space bar
 
 A tap types a space and a slow drag is the trackpad, exactly as in every earlier version (there is no swipe along the space bar
-to change language; the globe key does that, and it is untouched: it switches to the next enabled language and a long press
-opens the system keyboard picker). The bar's label is the language name ("English") centred on one line, cut with an ellipsis
+to change language; the globe key does that, and it is untouched: with several enabled languages it cycles them and a long press
+opens the system keyboard picker). With one enabled language the globe passes on to the next system keyboard
+(`switchToNextInputMethod`, the picker as the fallback); with several it cycles them. The bar's label is the language name ("English") centred on one line, cut with an ellipsis
 when it does not fit; only when two layouts of the same language are enabled is the layout added in a calmer colour ("English
 · QWERTY"). The setting "Full name on the space bar" brings back the old whole-layout-name label. TalkBack reads "Space,
 English, QWERTY layout". `SpaceBarTextTest`, `SpaceBarViewTest` and `ExistingBehaviourKeptTest` cover it.
@@ -103,6 +106,13 @@ every 85 ms for 6 deletes, easing linearly to 35 ms over the next 20 deletes (ab
 Off by default (`gesture_delete_run`, needs swipe left). With it on, quick swipes left in a row delete 1 word, then 2 (from the
 4th) and 3 (from the 8th). The run ends only when the next swipe comes more than 700 ms after the previous one, or when a swipe
 deleted nothing; typing a key between two swipes inside that time does not end it. (`DeleteRun`, `DeleteRunGestureTest`.)
+
+## Holding the press while a flick is possible
+
+While a stroke from a key can still become a flick, the key's press is held back (not typed, no popup). For a stroke that goes
+up this now lasts up to 480 ms (the flick-up long-stroke window) with the flick-up sideways tolerance of 0.70; before it was
+250 ms and a sideways tolerance of 0.65; the other directions are unchanged. This applies when swipe typing is off (with it on, a letter stroke is decided
+at the lift anyway). A tap or a stroke that is not going up is typed on lift as before.
 
 ## Arbitration
 

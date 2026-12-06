@@ -139,6 +139,34 @@ class FlickUpIntentTest {
         assertNull(c.pendingFlick())
     }
 
+    @Test fun aSecondFingerCommitsOnlyAFlickUp() {
+        // up: already clear, so it is kept
+        val up = GestureClassifier(GestureSettings(swipeTypingEnabled = false))
+        up.onDown(120f, 1030f, 0, key)
+        up.onMove(120f, 985f, 70)
+        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(5)), up.commitPendingFlick())
+        // down and left (pending only while swipe typing waits for the lift): the second finger commits nothing, as on main
+        for ((x, y) in listOf(120f to 1075f, 75f to 1030f)) {
+            val c = GestureClassifier()
+            c.onDown(120f, 1030f, 0, key)
+            c.onMove(x, y, 60)
+            assertEquals(GestureClassifier.Phase.PENDING, c.phase)
+            assertEquals(emptyList(), c.commitPendingFlick(), "no event for a stroke that is not a flick up ($x,$y)")
+            assertEquals(GestureClassifier.Phase.PENDING, c.phase, "left for the caller to abort")
+        }
+    }
+
+    @Test fun anArmedFlickThatBecomesALongDragOrADriftIsNoFlickAtTheLift() {
+        // quick up 1.2 key heights, then a long way sideways
+        val side = up(58f, 80).dropLast(1) + listOf(PointerEvent(PointerAction.MOVE, 120f + 40f, 1030f - 58f, 200), PointerEvent(PointerAction.MOVE, 120f + 90f, 1030f - 58f, 320))
+        assertNoFlick(classify(side + PointerEvent(PointerAction.UP, 210f, 972f, 330)), "up then sideways")
+        // quick up, then on up to three key heights
+        val long = up(58f, 80).dropLast(1) + listOf(PointerEvent(PointerAction.MOVE, 120f, 1030f - 100f, 300), PointerEvent(PointerAction.MOVE, 120f, 1030f - 150f, 500))
+        assertNoFlick(classify(long + PointerEvent(PointerAction.UP, 120f, 880f, 510)), "up and on to three key heights")
+        // the same quick up that stays put or recoils slightly is still a flick
+        assertEquals(1, classify(up(58f, 80).dropLast(1) + PointerEvent(PointerAction.UP, 120f, 972f + 4f, 400)).count { it is GestureEvent.FlickUp })
+    }
+
     // ---- sensitivity ----
 
     private fun at(sens: GestureSensitivity) = sens.applyTo(GestureSettings(swipeTypingEnabled = false))

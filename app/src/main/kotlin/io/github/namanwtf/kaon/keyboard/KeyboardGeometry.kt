@@ -205,11 +205,11 @@ enum class BigScreenWidth(val id: String) {
  *  | phone sideways, 900 x 411      | any         | 900       | 52 (1.00)     | 85   x 47  | 1.8   |
  *  | unfolded, 840 wide             | comfortable | 600       | 59.4 (1.14)   | 54.5 x 54.4| 1.00  |
  *  | unfolded, 840 wide             | left/right  | 520       | 54.5 (1.05)   | 46.5 x 49.5| 0.94  |
- *  | unfolded, 840 wide             | full        | 840       | 65 (1.25)     | 78.5 x 60  | 1.31  |
+ *  | unfolded, 840 wide             | full        | 840       | 52 (1.00)     | 78.5 x 47  | 1.67  |
  *  | unfolded sideways, 900 wide    | comfortable | 600       | 59.4 (1.14)   | 54.5 x 54.4| 1.00  |
- *  | unfolded sideways, 900 wide    | full        | 900       | 65 (1.25)     | 84.5 x 60  | 1.41  |
+ *  | unfolded sideways, 900 wide    | full        | 900       | 52 (1.00)     | 84.5 x 47  | 1.80  |
  *
- * (the numbers are checked by BigScreenTest.) The row height grows with the square root-ish of the width (exponent 0.6) up to
+ * (the numbers are checked by BigScreenTest.) Full is the keyboard as it always was: no boost. In the other modes the row height grows with the square root-ish of the width (exponent 0.6) up to
  * 25 %, so keys stay close to as wide as they are tall without the keyboard growing too tall for the screen.
  */
 object BigScreen {

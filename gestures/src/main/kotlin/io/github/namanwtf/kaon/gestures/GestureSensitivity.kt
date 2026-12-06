@@ -3,7 +3,8 @@ package io.github.namanwtf.kaon.gestures
 /**
  * The one "Gesture sensitivity" choice: how much movement a gesture needs before it starts.
  *
- * Normal is the standard behaviour, the one every earlier version had. Light needs a shorter stroke (a quarter less) and
+ * Normal is the standard behaviour. For flick up it keeps the earlier distance, straightness and path; flick up adds only the
+ * decision at the lift, a recoil latch, a 480 ms route for long strokes and 700 ms to lift. Light needs a shorter stroke (a quarter less) and
  * Firm a longer, straighter one. It scales when flicks and the trackpad START, never how fast the caret
  * moves once the trackpad runs.
  *
