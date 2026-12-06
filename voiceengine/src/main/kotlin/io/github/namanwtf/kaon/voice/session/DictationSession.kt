@@ -173,7 +173,13 @@ class DictationSession(
 
     private fun loadModel() {
         if (cancelled.get()) return
-        val r = loadRecognizer()
+        // A library that does not load (UnsatisfiedLinkError) or a model that does not fit in memory is an Error, not an
+        // Exception: thrown on this executor's thread it would end the whole process (the keyboard, when it runs in-process).
+        val r = try {
+            loadRecognizer()
+        } catch (t: Throwable) {
+            null
+        }
         if (r == null) {
             modelFailed = true
             emitError(VoiceError.MODEL_FAILED, "the speech model could not be loaded")
