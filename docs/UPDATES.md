@@ -59,8 +59,10 @@ compromised release; what protects against a replaced APK is the signing key che
 Release files are accepted only under the repository the release document itself names (its page link), not under a
 fixed `owner/name`: if the repository is renamed or moved, GitHub redirects the request (same host, allowed) and the
 new name is followed; files of a different repository than the release's own are still ignored, and the signing key
-check above is what ultimately decides. A 404 on the latest release (nothing published) is shown as "no published
-release", not as an HTTP error.
+check above is what ultimately decides. The trust anchor is therefore the release document served by `api.github.com` for
+the fixed `/repos/namanwtf/kaon` path (the owner's account), not the page link inside it, and the signing key is the
+final check. A 404 on the latest release is shown as "No published release was found", not as an HTTP error (and
+not as a claim that the repository is gone).
 
 Other rules: only the latest *published* release is considered (drafts and pre-releases are ignored); an update is
 offered only when its version is **higher** than the installed one (never a downgrade); the APK is chosen by your phone's
