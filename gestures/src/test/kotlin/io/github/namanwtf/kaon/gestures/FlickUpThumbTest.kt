@@ -38,6 +38,10 @@ class FlickUpThumbTest {
         val onSmallKeys: Boolean = true,
         /** Rows the earlier rule accepted that are refused on purpose: the finger slid back, or rested far too long. */
         val cancelledOnPurpose: Boolean = false,
+        /** After the first movement the finger carries on: this much more sideways and upward (key heights) over [thenMs]. */
+        val thenSideH: Float = 0f,
+        val thenUpH: Float = 0f,
+        val thenMs: Long = 0,
     )
 
     private val table = listOf(
@@ -64,6 +68,11 @@ class FlickUpThumbTest {
         Trace("slow long drag, 800 ms", 1.45f, 0f, 800, false),
         Trace("diagonal, 45 degrees", 1.2f, 1.2f, 100, false),
         Trace("diagonal, 40 degrees", 1.2f, 1.0f, 100, false),
+        // a quick up stroke that qualifies and then goes on as a long drag is not a flick (the lift looks at where it went)
+        Trace("quick up, then 1.5 key heights sideways over 300 ms", 1.2f, 0f, 100, false, cancelledOnPurpose = true, thenSideH = 1.5f, thenMs = 300),
+        Trace("quick up, then 0.9 key heights sideways over 200 ms", 1.2f, 0f, 100, false, cancelledOnPurpose = true, thenSideH = 0.9f, thenMs = 200),
+        Trace("quick up, then on up to 3.6 key heights over 550 ms", 1.2f, 0f, 100, false, cancelledOnPurpose = true, thenUpH = 2.4f, thenMs = 550),
+        Trace("quick up, then diagonal drag over 400 ms", 1.0f, 0f, 90, false, cancelledOnPurpose = true, thenSideH = 1.8f, thenUpH = 1.0f, thenMs = 400),
         Trace("flick then slide back", 1.1f, 0f, 100, false, returnTo = 0.1f, cancelledOnPurpose = true),
         Trace("flick, rests 900 ms on the word", 1.1f, 0f, 100, false, holdMs = 900, cancelledOnPurpose = true),
     )
@@ -86,6 +95,14 @@ class FlickUpThumbTest {
             )
         }
         var last = t.ms
+        if (t.thenMs > 0) {
+            val from = list.last()
+            val n = (t.thenMs / 20).toInt().coerceAtLeast(2)
+            for (k in 1..n) {
+                last = t.ms + k * t.thenMs / n
+                list += PointerEvent(PointerAction.MOVE, from.x + t.thenSideH * hPx * k / n, from.y - t.thenUpH * hPx * k / n, last)
+            }
+        }
         if (t.recoil > 0f) {
             val from = list.last()
             for (k in 1..4) {

@@ -92,6 +92,8 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     private var tCross = -1L
     private var tCrossUp = -1L
     private var upArmed = false
+    /** The largest upward travel of this stroke, so that a late sideways drift is judged against what the thumb really did upwards. */
+    private var maxUp = 0f
     private var tCrossUpLarge = -1L
     private var longPressChecked = false
     private var longPressArmed = false
@@ -132,7 +134,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         this.key = key
         t0 = timeMs; lastT = timeMs
         x0 = px; y0 = py; curX = px; curY = py
-        path = 0f; anchorX = px; anchorY = py; maxDist = 0f; tCross = -1L; tCrossUp = -1L; tCrossUpLarge = -1L; upArmed = false
+        path = 0f; anchorX = px; anchorY = py; maxDist = 0f; tCross = -1L; tCrossUp = -1L; tCrossUpLarge = -1L; upArmed = false; maxUp = 0f
         longPressChecked = false; longPressArmed = false
         accX = 0f; accY = 0f; speedEma = 0f
         keyW = max(1f, key.bounds.width)
@@ -251,6 +253,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         val dy = y - y0
         val dist = hypot(dx, dy)
         if (dist > maxDist) maxDist = dist
+        if (-dy > maxUp) maxUp = -dy
         if (tCross < 0 && (abs(dy) >= flickMinV || abs(dx) >= flickMinH)) tCross = t
         if (tCrossUp < 0 && -dy >= flickMinVUp) tCrossUp = t
         if (tCrossUpLarge < 0 && -dy >= flickLargeVUp) tCrossUpLarge = t
@@ -374,6 +377,10 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
             if (!upArmed) return null
             if (t - t0 > settings.flickUpMaxTotalMillis) return null
             if (hypot(curX - x0, curY - y0) < RETURN_FRACTION * maxDist || curY >= y0) return null
+            // arming looked at the stroke at one moment; the lift also looks at where it went since: a long drag (more than
+            // the path limit) or a sideways drift wider than the angle allows against the largest upward travel is no flick
+            if (maxDist > flickUpMaxPath) return null
+            if (abs(curX - x0) > settings.flickUpAxisTolerance * maxUp) return null
             return FlickDir.UP
         }
         val s = settings
@@ -414,7 +421,8 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
      * that was already clear is kept and not turned into a key press by the second finger. Nothing otherwise.
      */
     fun commitPendingFlick(): List<GestureEvent> {
-        val dir = pendingFlick() ?: return emptyList()
+        // only a flick up waits for the lift; any other stroke is aborted by the second finger, as it always was
+        val dir = pendingFlick()?.takeIf { it == FlickDir.UP } ?: return emptyList()
         phase = Phase.RESOLVED
         return listOf(flickEvent(dir))
     }

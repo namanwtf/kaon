@@ -1784,9 +1784,11 @@ class KeyboardView(context: Context) : View(context) {
      */
     private fun refreshCue() {
         if (activePointers == 0) return
+        // now, not the time of the last touch event: a finger at rest sends none, and the 700 ms limit runs in real time
+        val now = SystemClock.uptimeMillis()
         for (t in trackers) if (t.active && !t.claimed && t.downKeyIndex >= 0) {
-            fillSample(t, t.lastX, t.lastY, sample.timeMs)
-            updateCue(t)
+            fillSample(t, t.lastX, t.lastY, now)
+            updateCue(t, now)
         }
     }
 

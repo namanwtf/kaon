@@ -56,8 +56,9 @@ class KeyTextRenderTest {
         Size("inner screen, comfortable 600 dp", 600f, 420, 1.0f, BigScreen.rowBoost(600f)),
         Size("inner screen, comfortable, font 1.3", 600f, 420, 1.3f, BigScreen.rowBoost(600f)),
         Size("inner screen, left/right 520 dp", 520f, 420, 1.0f, BigScreen.rowBoost(520f)),
-        Size("inner screen, full 840 dp", 840f, 420, 1.0f, BigScreen.rowBoost(840f)),
-        Size("inner screen landscape, full 900 dp", 900f, 420, 1.0f, BigScreen.rowBoost(900f)),
+        Size("inner screen, comfortable 840 dp window", 600f, 420, 1.0f, BigScreen.rowBoost(600f)),
+        Size("inner screen, full 840 dp (no boost)", 840f, 420, 1.0f, 1.0f),
+        Size("inner screen landscape, full 900 dp (no boost)", 900f, 420, 1.0f, 1.0f),
     )
 
     private fun viewFor(s: Size, percent: Int = 100, layoutId: String? = null, onlyEvery: Int = 1): Pair<KeyboardView, Context> {
