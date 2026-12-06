@@ -3,7 +3,7 @@
 # dictionary spells them (the keyboard capitalises at the start of a sentence).
 # The Hindi pairs of the Dakshina Wikipedia text (see README) are formal; this table adds the way people write messages.
 ^: kya main aaj tum haan nahi ok hi hello kal bhai yaar abhi mujhe hum aap kaise good thanks sorry
-kya: hua tum haal kar baat aap hai kaise
+kya: hai hua tum haal kar baat aap kaise
 kya: kaam
 kaise: ho hain ho
 kaise: kar ho gaya

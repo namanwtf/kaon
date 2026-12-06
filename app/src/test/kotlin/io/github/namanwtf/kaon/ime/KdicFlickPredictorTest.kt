@@ -80,7 +80,8 @@ class KdicFlickPredictorTest {
         val words = byLetter(p.predict(request("", previous = listOf("thank")), emptyList()))
         assertEquals("you", words["y"])
         for ((letter, w) in words) assertTrue(w.lowercase().startsWith(letter), "$w on $letter")
-        assertTrue(words.size in 1..6, "only the likely next words: $words")
+        // only the words the pairs speak for after "thank" (you, god, everyone...), not a word on every key
+        assertTrue(words.size in 1..13, "only the likely next words: $words")
         for (junk in listOf("zone", "xi", "quite", "even", "very", "right")) assertTrue(junk !in words.values, "$junk: $words")
         // the start of a sentence: the common first words, capitalised; keys without one stay empty
         val start = byLetter(p.predict(request(""), emptyList()))
@@ -110,9 +111,10 @@ class KdicFlickPredictorTest {
         // a correction does not continue what was typed: it changes nothing
         val typo = listOf(Candidate("thw", CandidateKind.TYPED), Candidate("the", CandidateKind.CORRECTION, autoCorrect = true))
         assertTrue(p.predict(request("thw"), typo).none { it.word == "the" })
-        // the 0.1.6 rule is left exactly as it was
+        // the same with the 0.1.6 rule
         p.setFillEveryKey(true)
-        assertEquals(byLetter(p.predict(request("th"), emptyList())), byLetter(p.predict(request("th"), strip)))
+        assertEquals(FlickWord("o", "those"), p.predict(request("th"), strip).first())
+        assertEquals(1, p.predict(request("th"), strip).count { it.letter == "o" })
     }
 
     @Test
@@ -121,6 +123,39 @@ class KdicFlickPredictorTest {
         val words = predictor().predict(request(""), emptyList())
         assertTrue(words.isNotEmpty())
         assertTrue(words.all { it.word[0].isUpperCase() }, words.joinToString { it.word })
+    }
+
+    @Test
+    fun aFieldThatDoesNotCapitaliseGetsLowerCaseSentenceStarts() {
+        dicts.get("en_qwerty")
+        for (every in listOf(false, true)) {
+            val p = predictor().also { it.setFillEveryKey(every) }
+            val words = byLetter(p.predict(request("").copy(capitaliseSentenceStart = false), emptyList()))
+            assertEquals("the", words["t"], "$every: $words")
+            assertEquals("I", words["i"], "the pronoun keeps its capital: $words")
+        }
+    }
+
+    @Test
+    fun theTableForFillingEveryKeyIsBuiltOnlyWhenTheSettingIsOn() {
+        val ex = ManualExecutor()
+        val p = KdicFlickPredictor(dicts, store, marker) { ex }
+        p.prepare("en_qwerty")
+        ex.runAll()
+        assertTrue(p.isBuilt)
+        // turning the setting on builds the table in the background, once; turning it off and on again does no harm
+        p.setFillEveryKey(true)
+        assertEquals(1, ex.queued.size, "one background task for the table")
+        p.setFillEveryKey(true)
+        assertEquals(1, ex.queued.size, "already on: nothing more")
+        ex.runAll()
+        assertEquals("Zone", byLetter(p.predict(request(""), emptyList()))["z"])
+        p.setFillEveryKey(false)
+        assertEquals(0, ex.queued.size, "turning it off builds nothing")
+        // with no engine yet nothing is queued: prepare builds what the setting needs
+        val q = KdicFlickPredictor(dicts, store, marker) { ex }
+        q.setFillEveryKey(true)
+        assertEquals(0, ex.queued.size)
     }
 
     @Test
@@ -207,9 +242,10 @@ class KdicFlickPredictorTest {
 
         dicts.get("es_qwerty")
         val es = byLetter(predictor(NoFlickWords).predict(request("ac", language = "es_qwerty"), emptyList()))
+        assertEquals("\u00e1cido", es["i"], es.toString())
         assertEquals("acci\u00f3n", es["c"])
         for ((letter, w) in es) assertEquals(CaseText.lower(w[2].toString(), java.util.Locale.ROOT), letter, w)
-        // "\u00e1cido" is too rare for the contextual words; the 0.1.6 rule shows it on the i key
+        // and with the 0.1.6 rule
         val esEvery = byLetter(predictor(NoFlickWords).also { it.setFillEveryKey(true) }.predict(request("ac", language = "es_qwerty"), emptyList()))
         assertEquals("\u00e1cido", esEvery["i"], esEvery.toString())
     }
@@ -226,7 +262,7 @@ class KdicFlickPredictorTest {
     fun aDictionaryWordTheUserKeepsPickingTakesItsKey() {
         dicts.get("en_qwerty")
         val before = byLetter(predictor().predict(request("th", previous = mid), emptyList()))
-        assertTrue(before["i"] != "think", before.toString())
+        assertEquals("this", before["i"])
         val user = store.dictionary("en")
         repeat(3) { user.learnPick("think", true) }
         assertEquals("think", byLetter(predictor().predict(request("th", previous = mid), emptyList()))["i"])
@@ -250,10 +286,11 @@ class KdicFlickPredictorTest {
         dicts.get("en_qwerty")
         for (every in listOf(true, false)) {
             val p = predictor().also { it.setFillEveryKey(every) }
-            val words = byLetter(p.predict(request("i"), emptyList()))
+            // inside a sentence: at its start the contextual rule gives the common first words (It, Is, If, In) most of "i"
+            val words = byLetter(p.predict(request("i", previous = if (every) emptyList() else mid), emptyList()))
             for (junk in listOf("ix", "iwo", "izmir")) assertFalse(junk in words.values, "$junk in ${words.values}")
-            // the 0.1.6 rule fills most keys; the contextual one only those with a likely word
-            assertTrue(words.size >= (if (every) 10 else 3), words.toString())
+            // the 0.1.6 rule fills most keys; the contextual one the keys of the words likely here ("know i": if, it, in...)
+            assertTrue(words.size >= (if (every) 10 else 4), words.toString())
             assertEquals("in", words["n"])
             dicts.get("fr_azerty")
             val fr = byLetter(p.predict(request("l", language = "fr_azerty"), emptyList()))

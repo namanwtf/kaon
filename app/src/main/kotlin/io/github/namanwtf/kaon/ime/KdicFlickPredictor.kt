@@ -17,7 +17,9 @@ import java.util.concurrent.RejectedExecutionException
  * shows a word only where the sentence so far gives real evidence for it (the dictionary's word pairs and sentence starters,
  * the user's own pairs, the typed letters), so keys without a likely word stay empty; [setFillEveryKey] (the "Fill every key
  * with a word" setting) brings back the 0.1.6 rule, which fills every key, from plain frequency where nothing else speaks.
- * The strip's best word, when it continues what was typed, is always the word of its key, so the two never disagree.
+ * The strip's best word, when it continues what was typed, is always the word of its key (with either rule), so the two never
+ * disagree. At the start of a sentence the words are capitalised only where the field and the settings capitalise sentences
+ * ([SuggestionRequest.capitaliseSentenceStart]).
  * Words the user picked or typed often rank higher, so the hints follow the person: the engine reads the learned words, picks
  * and word pairs from memory, so a word the user keeps choosing can take a key even when a more frequent word of the same
  * letter exists.
@@ -30,10 +32,11 @@ import java.util.concurrent.RejectedExecutionException
  * German); the key a word sits on is the letter that comes next in it.
  *
  * The dictionary is the one the suggestion provider uses ([KdicDictionaries] holds it once), so it is normally in memory
- * already. The engine and its one-off table for the empty word (the best words per first letter, a few milliseconds) are
- * built by [prepare] on a background thread when the keyboard is shown or the layout changes; if a question arrives before
- * that is done, it builds them itself (the same few milliseconds, once). Every later call is one walk over the typed
- * prefix's subtree: well under a millisecond. [release] (keyboard hidden) drops the engine, and with it the reference
+ * already. The engine is built by [prepare] on a background thread when the keyboard is shown or the layout changes, with the
+ * one-off table for the empty word (the best words per first letter, a few milliseconds) only where it is read: the
+ * "Fill every key" rule, and languages without word pairs; turning the setting on builds it then, in the background. If a
+ * question arrives before that is done, it builds what it needs itself (the same few milliseconds, once). Every later call
+ * is one walk over the typed prefix's subtree: well under a millisecond. [release] (keyboard hidden) drops the engine, and with it the reference
  * to the dictionary, so [KdicDictionaries.release] really frees it.
  *
  * When there is no dictionary for the language, or its file is damaged, [fallback] answers: the provider's own candidates
@@ -66,7 +69,11 @@ class KdicFlickPredictor(
     private var fillEveryKey = false
 
     override fun setFillEveryKey(on: Boolean) {
+        val was = fillEveryKey
         fillEveryKey = on
+        // the 0.1.6 rule reads a table of the best words per first letter (a few milliseconds to build): built ahead, in the
+        // background, when the setting is turned on with an engine already there; otherwise [prepare] builds it
+        if (on && !was) built?.let { b -> runInBackground { b.engine.warmUp(fillEveryKey = true) } }
     }
 
     override fun setReadyListener(listener: Runnable?) {
@@ -109,8 +116,10 @@ class KdicFlickPredictor(
         if (parts != null && word.isEmpty()) return emptyList() // "l'" : nothing to complete yet
         val previous = request.previousWords.lastOrNull()?.let { Elision.content(it, lang) }?.takeIf { it.isNotEmpty() }
 
-        val every = fillEveryKey
-        val found = b.engine.flickWords(word, previous, atSentenceStart = request.previousWords.isEmpty(), fillEveryKey = every)
+        val found = b.engine.flickWords(
+            word, previous, atSentenceStart = request.previousWords.isEmpty(), fillEveryKey = fillEveryKey,
+            capitalise = request.capitaliseSentenceStart,
+        )
         val out = ArrayList<FlickWord>(found.size + 1)
         for (s in found) {
             val full = head + s.text
@@ -119,14 +128,14 @@ class KdicFlickPredictor(
             if (!b.engine.continues(typed, full)) continue
             out += FlickWord(CaseText.lower(full[typed.length].toString(), dictionary.locale), full)
         }
-        if (!every) putStripTopFirst(out, typed, candidates, b.engine, dictionary)
+        putStripTopFirst(out, typed, candidates, b.engine, dictionary)
         return out
     }
 
     /**
-     * The strip's best word (its first candidate after the typed word) is the word of its key: what the middle of the strip
-     * offers, a flick on that key inserts. It replaces the key's word if the two differ and comes first. Nothing changes when
-     * that word does not continue what was typed (a correction) or is already there.
+     * The strip's best word (its first candidate after the typed word) is the word of its key, with either rule: what the
+     * middle of the strip offers, a flick on that key inserts. It replaces the key's word if the two differ and comes first.
+     * Nothing changes when that word does not continue what was typed (a correction) or is already there.
      */
     private fun putStripTopFirst(out: ArrayList<FlickWord>, typed: String, candidates: List<Candidate>, engine: PredictionEngine, dictionary: KdicDictionary) {
         val top = candidates.firstOrNull { it.kind != CandidateKind.TYPED }?.text ?: return
@@ -142,6 +151,18 @@ class KdicFlickPredictor(
 
     override fun prepare(languageId: String) {
         if (!dictionaries.isAvailable(languageId)) return
+        runInBackground { gen ->
+            if (gen != generation) return@runInBackground // released since: do not build for nobody
+            val d = dictionaries.get(languageId) ?: return@runInBackground
+            if (gen != generation) return@runInBackground // released while the dictionary was being read
+            val had = built
+            engineFor(languageId, d, gen)
+            if (built !== had && gen == generation) readyListener?.run()
+        }
+    }
+
+    /** Runs [work] on the background thread (started if need be) with the current [generation]; a failure is dropped. */
+    private fun runInBackground(work: (gen: Int) -> Unit) {
         val gen: Int
         val ex = synchronized(stateLock) {
             gen = generation
@@ -150,12 +171,7 @@ class KdicFlickPredictor(
         try {
             ex.execute {
                 try {
-                    if (gen != generation) return@execute // released since: do not build for nobody
-                    val d = dictionaries.get(languageId) ?: return@execute
-                    if (gen != generation) return@execute // released while the dictionary was being read
-                    val had = built
-                    engineFor(languageId, d, gen)
-                    if (built !== had && gen == generation) readyListener?.run()
+                    work(gen)
                 } catch (_: Throwable) {
                     // the first question will try again
                 }
@@ -189,7 +205,7 @@ class KdicFlickPredictor(
         val user = store.dictionary(lang)
         built?.let { if (it.language == lang && it.dictionary === dictionary && it.user === user) return it }
         val engine = PredictionEngine(listOf(dictionary), user)
-        engine.warmUp()
+        engine.warmUp(fillEveryKey = fillEveryKey)
         val b = Built(lang, dictionary, user, engine)
         synchronized(stateLock) { if (gen == generation) built = b }
         b

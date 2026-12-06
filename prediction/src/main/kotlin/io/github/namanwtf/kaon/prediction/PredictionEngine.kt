@@ -98,22 +98,34 @@ data class PredictionConfig(
     val flickUserPairMax: Float = 0.7f,
     /**
      * With nothing typed after a word, a key shows a word only if the estimated probability that it is the next word is at
-     * least this. Set where a shown word stops being right at least once in three times the user goes to its key (measured on
-     * the development text: 33 % for estimates of 1.8-3.2 %, 25 % below).
+     * least this. Set low, so most keys that the word pairs speak for get a word and the keys help build the sentence (the
+     * owner's wish): on the development text a shown word in the 0.56-1 % band is still right 29 % of the times the user goes
+     * to its key (33 % for 1.8-3.2 %), while the keys without pair evidence stay empty whatever this is (FlickEvaluationTest,
+     * FlickTuning). 0.1.7 before this: 1.8 %, about 5.4 keys after a word instead of 8.1, with 3 points fewer hits.
      */
-    val flickMinNext: Float = 0.018f,
+    val flickMinNext: Float = 0.006f,
     /**
-     * The same at the start of a sentence, where nothing narrows the choice and the first words of messages are spread thinly
-     * (the commonest has about a tenth, the twentieth about a hundredth): a starter shows if its share of the sentence starts is
-     * at least about 1.3 % (with [flickPairWeight] 0.6: the first 20 of the hand-ordered list), so the common ones do and a
-     * letter without one stays empty.
+     * The same at the start of a sentence, where nothing narrows the choice and the first words of messages are spread thinly:
+     * with [flickPairWeight] 0.6 a starter shows if its share of the starters' weight is at least 0.67 %: the first 26 of the
+     * hand-ordered list of 64 (weighted 0.5 x 0.9^rank, at least 0.01, see tools/dicts), about 16 keys with one word per
+     * letter, so a letter without a common first word stays empty.
      */
-    val flickMinStart: Float = 0.008f,
+    val flickMinStart: Float = 0.004f,
     /**
-     * With letters typed, a key shows a word only if the estimated probability that it is the word being typed is at least this
-     * (on the development text a shown word is right 34 % of the times its key is the next one for estimates of 1-1.8 %, 28 % below).
+     * With letters typed, a key shows a word only if the estimated probability that it is the word being typed is at least this.
+     * Low on purpose: the typed letters are evidence of their own. A word in the 0.1-0.18 % band is right only about one time
+     * in six that the user goes to its key (development text), but an empty key there would type the same letter, and on the
+     * held-out play the low threshold gives more hits than 0.1.6 and than 1 % (47.9 % for 1 letter typed, 46.3 % and 44.7 %)
+     * and fewer wrong words than 0.1.6 (49.6 %, 53.7 %), though more than 1 % did (37.3 %): the trade-off for keys that help
+     * build the word (FlickEvaluationTest). Only the long tail of rare words is cut.
      */
-    val flickMinTyped: Float = 0.01f,
+    val flickMinTyped: Float = 0.001f,
+    /**
+     * A language without any word pairs or sentence starters fills the keys with nothing typed from its most frequent words
+     * (one per letter), but only words at least this frequent on the Zipf scale (about the 100 most frequent words of a
+     * language: its function words), so not the long tail 0.1.6 showed.
+     */
+    val flickFallbackZipf: Float = 6.2f,
     /** Largest total edit cost searched for a typed word of 3-5 letters. */
     val budgetShort: Float = 1.55f,
     /** ... 6-8 letters. */
@@ -324,7 +336,8 @@ class PredictionEngine(
 
     /**
      * Likely next words after [previousWord] (null or empty at the start of a sentence), from the dictionary bigram
-     * tables and the user's own pairs. Empty if nothing is known.
+     * tables and the user's own pairs. Empty if nothing is known. A dictionary pair whose next word is on the never-unprompted
+     * list ([UnpromptedWords]) is not used, also when an older dictionary still has it.
      */
     fun nextWords(previousWord: String?, max: Int = 3): List<Suggestion> {
         val prev = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }
@@ -334,6 +347,7 @@ class PredictionEngine(
             val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
             val list = if (atStart) dict.sentenceStarters() else dict.followersOf(prev!!.lowercase(dict.locale))
             for (f in list) {
+                if (UnpromptedWords.blocked(f.word)) continue // never offered unprompted (the user's own pairs may still)
                 val node = dict.find(f.word)
                 if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) continue
                 val s = 2.2f + 0.3f * log2(f.probability) - penalty
@@ -369,34 +383,72 @@ class PredictionEngine(
     /**
      * The words behind a "flick up on a key" gesture: for each letter that can come next after [typed] (nothing typed =
      * the first letter of the next word), at most one word that continues [typed] with that letter, best first, never the
-     * same word twice. Case follows [typed] ("Th" gives "That"); at the start of a sentence the words are capitalised.
+     * same word twice. Case follows [typed] ("Th" gives "That"); at the start of a sentence the words are capitalised when
+     * [capitalise] is true (the field and the settings capitalise sentences).
      *
      * The default rule (contextual) ranks by how likely each word is HERE: an estimate of P(word | previous word, sentence
      * start, typed letters) that mixes the dictionary's word pairs (or its sentence starters), the user's own pairs, and the
-     * plain word frequency, the last one weighted down where pairs are known ([PredictionConfig.flickPairWeight]). A key shows a word only when
-     * that estimate reaches a calibrated threshold, and with nothing typed only words that the pairs, the starters or the
-     * user's pairs speak for can appear at all: a key without such evidence stays empty (a flick there types the key). So
-     * after "thank" the y key has "you" and a key with no plausible next word has nothing, instead of the most frequent word
-     * of its letter. Words the user picked before weigh more, and the user's learned words take part like dictionary words.
+     * plain word frequency, the last one weighted down where pairs are known ([PredictionConfig.flickPairWeight]). A key shows
+     * a word only when that estimate reaches a calibrated threshold, and with nothing typed only words that the pairs, the
+     * starters or the user's pairs speak for can appear at all: a key without such evidence stays empty (a flick there types
+     * the key). So after "thank" the y key has "you" and a key with no plausible next word has nothing, instead of the most
+     * frequent word of its letter. Words the user picked before weigh more, and the user's learned words take part like
+     * dictionary words. With nothing typed, a dictionary pair whose next word is on the never-unprompted list
+     * ([UnpromptedWords]) does not count; the user's own pairs do.
+     *
+     * A dictionary with no word pairs and no sentence starters at all (most languages but English and Hinglish) has nothing
+     * to rank by with nothing typed; there the keys a context does not fill show that language's most frequent words, one per
+     * letter, if they are frequent enough ([PredictionConfig.flickFallbackZipf]): the function words ("der", "und", "ich"),
+     * as 0.1.6 did, but not its long tail.
      *
      * [fillEveryKey] = true is the 0.1.6 rule (the "Fill every key with a word" setting): the best word of every letter, with
      * the pairs and the user's evidence as a bonus and plain frequency everywhere else, so most keys have a word; rare words
      * far below the best word of the prefix are still left out (see the floor in it).
      *
      * Costs about as much as one [predict] call (one walk over the subtree of [typed]); with nothing typed the contextual rule
-     * reads only the pair lists, and the 0.1.6 rule uses a table of the best words per first letter that is built once per
-     * engine (see [warmUp]). Words that are not letters-only continuations (an apostrophe next, the typed word itself, offensive
-     * words) are left out. A vowel sign or virama counts as a letter (typing "\u0915" offers "\u0915\u093e", "\u0915\u0947").
+     * reads only the pair lists, and the 0.1.6 rule (and the languages without pairs) use a table of the best words per
+     * first letter that is built once per engine (see [warmUp]). Words that are not letters-only continuations (an apostrophe
+     * next, the typed word itself, offensive words) are left out. A vowel sign or virama counts as a letter (typing "क"
+     * offers "का", "के"). May be called from any thread (the working buffers are per thread).
      *
      * @param typed the word being typed, possibly empty
      * @param previousWord the word before it, or null at the start of a sentence
-     * @param atSentenceStart with nothing typed: capitalise the words and use the sentence starters
+     * @param atSentenceStart with nothing typed: use the sentence starters (and capitalise, see [capitalise])
      * @param fillEveryKey the 0.1.6 rule instead of the contextual one
+     * @param capitalise with nothing typed at the start of a sentence: capitalise the words (false where the field or the
+     *   settings do not capitalise sentences)
      */
-    fun flickWords(typed: String, previousWord: String? = null, atSentenceStart: Boolean = false, fillEveryKey: Boolean = false): List<Suggestion> =
-        if (fillEveryKey) flickWordsEveryKey(typed, previousWord, atSentenceStart) else contextualFlickWords(typed, previousWord, atSentenceStart)
+    fun flickWords(
+        typed: String,
+        previousWord: String? = null,
+        atSentenceStart: Boolean = false,
+        fillEveryKey: Boolean = false,
+        capitalise: Boolean = true,
+    ): List<Suggestion> =
+        if (fillEveryKey) flickWordsEveryKey(typed, previousWord, atSentenceStart, capitalise)
+        else contextualFlickWords(typed, previousWord, atSentenceStart, capitalise)
 
-    private class FlickCand(val word: String, val dict: KdicDictionary?, val node: Int, val form: String?, val zipf: Float) {
+    /**
+     * Words to fill the rest of the strip between words when the word pairs ([nextWords]) know fewer than it has slots: the
+     * 0.1.6 flick-up words for an empty word (the best word of each first letter, with the pairs, the sentence starters and
+     * the user's evidence as a bonus and plain word frequency everywhere else), best first, at most [max]. Words that are
+     * never offered unprompted ([UnpromptedWords]) are not among them, unless the user's own pairs bring them. Unlike the
+     * flick-up keys this always has words, so the strip is never half empty. The first call builds the table of the best
+     * words per first letter (a few milliseconds, once per engine; [warmUp] with `fillEveryKey = true` builds it ahead).
+     */
+    fun fillerWords(previousWord: String?, atSentenceStart: Boolean, max: Int = 3, capitalise: Boolean = true): List<Suggestion> {
+        if (max <= 0) return emptyList()
+        val all = flickWordsEveryKey("", previousWord, atSentenceStart, capitalise)
+        val out = ArrayList<Suggestion>(minOf(max, all.size))
+        for (s in all) {
+            if (out.size >= max) break
+            out += s.copy(kind = SuggestionKind.NEXT_WORD)
+        }
+        return out
+    }
+
+    /** A candidate of [contextualFlickWords]; [fold] is the word without case and accents, computed once. */
+    private class FlickCand(val word: String, val fold: String, val dict: KdicDictionary?, val node: Int, val form: String?, val zipf: Float) {
         var dictPair = 0f
         var userPair = 0f
         var boost = 0f
@@ -404,19 +456,40 @@ class PredictionEngine(
         var p = 0f
     }
 
+    /** The working buffers of [contextualFlickWords], one set per thread, so a call allocates little and threads never share. */
+    private class FlickScratch(dictionaries: List<KdicDictionary>, config: PredictionConfig) {
+        val cands = HashMap<String, FlickCand>(64)
+        val bestOfLetter = HashMap<Char, FlickCand>(48)
+        val order = ArrayList<FlickCand>(48)
+        val shown = HashSet<String>(48)
+        val sinks = Array(dictionaries.size) { i ->
+            LetterBest(dictionaries[i], 0, config, if (i == 0) 0f else config.secondaryDictionaryPenalty * i)
+        }
+
+        fun clear() {
+            cands.clear(); bestOfLetter.clear(); order.clear(); shown.clear()
+        }
+    }
+
+    private val flickScratch = ThreadLocal.withInitial { FlickScratch(dictionaries, config) }
+
     /** The contextual rule of [flickWords]. */
-    private fun contextualFlickWords(typed: String, previousWord: String?, atSentenceStart: Boolean): List<Suggestion> {
+    private fun contextualFlickWords(typed: String, previousWord: String?, atSentenceStart: Boolean, capitalise: Boolean): List<Suggestion> {
         val composed = nfc(typed)
         if (composed.isNotEmpty() && (!isWordLike(composed) || composed.length > TrieSearch.MAX_DEPTH - 2)) return emptyList()
         val n = composed.length
-        val style = if (n == 0) (if (atSentenceStart) CaseStyle.CAPITALISED else CaseStyle.LOWER) else CaseStyle.of(composed)
+        val style = if (n == 0) (if (atSentenceStart && capitalise) CaseStyle.CAPITALISED else CaseStyle.LOWER) else CaseStyle.of(composed)
         val prevKey = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }?.takeIf { it.isNotEmpty() }
         // what the pairs are about: the previous word, or "" for the start of a sentence; null when neither is known
         val context: String? = prevKey ?: if (atSentenceStart) "" else null
-        if (n == 0 && context == null) return emptyList()
+        // a language without any pairs or starters: its most frequent words fill the keys a context leaves empty
+        val fallback = n == 0 && !dictionaries[0].hasBigrams
+        if (n == 0 && context == null && !fallback) return emptyList()
         val lowers = Array(dictionaries.size) { composed.lowercase(dictionaries[it].locale) }
         val typedFold = foldString(lowers[0])
-        val cands = HashMap<String, FlickCand>()
+        val scratch = flickScratch.get()
+        scratch.clear()
+        val cands = scratch.cands
 
         fun continuation(w: String) = w.length > n && isWordChar(w[n])
 
@@ -429,12 +502,13 @@ class PredictionEngine(
             for (f in list) {
                 val p = f.probability * scale
                 dictMass += p
-                if (!foldString(f.word).startsWith(typedFold)) continue
+                val fold = foldString(f.word)
+                if (!fold.startsWith(typedFold)) continue
                 dictPrefix += p
-                if (!continuation(f.word)) continue
+                if (!continuation(f.word) || n == 0 && UnpromptedWords.blocked(f.word)) continue
                 val node = dict.find(f.word)
                 if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) continue
-                val c = cands.getOrPut(f.word) { FlickCand(f.word, dict, node, null, dict.freqAt(node) / 32f) }
+                val c = cands.getOrPut(f.word) { FlickCand(f.word, fold, dict, node, null, dict.freqAt(node) / 32f) }
                 c.dictPair = maxOf(c.dictPair, p)
             }
         }
@@ -445,7 +519,8 @@ class PredictionEngine(
         if (user != null && context != null) {
             for ((w, weight) in user.followersOf(context)) {
                 userMass += weight
-                if (!foldString(w).startsWith(typedFold)) continue
+                val fold = foldString(w)
+                if (!fold.startsWith(typedFold)) continue
                 userPrefix += weight
                 if (!continuation(w)) continue
                 var c = cands[w]
@@ -455,13 +530,13 @@ class PredictionEngine(
                         val node = dict.find(w)
                         if (node < 0) continue
                         if (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0) offensive = true
-                        else c = FlickCand(w, dict, node, null, dict.freqAt(node) / 32f)
+                        else c = FlickCand(w, fold, dict, node, null, dict.freqAt(node) / 32f)
                         break
                     }
                     if (offensive) continue
                     if (c == null) {
                         val learned = user.completions(w, 1).firstOrNull { it.word == w } ?: continue
-                        c = FlickCand(w, null, -1, learned.form, learned.zipf)
+                        c = FlickCand(w, fold, null, -1, learned.form, learned.zipf)
                     }
                     cands[w] = c
                 }
@@ -474,13 +549,13 @@ class PredictionEngine(
         var uniMass = 0f
         if (n > 0) {
             for ((i, dict) in dictionaries.withIndex()) {
-                val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
-                val sink = LetterBest(dict, n, config, penalty)
+                val sink = scratch.sinks[i]
+                sink.reset(n)
                 TrieSearch.completions(dict, lowers[i].toCharArray(), config.costs, sink)
-                uniMass += sink.mass * pow10(-penalty)
+                uniMass += sink.mass * pow10(-sink.penalty)
                 sink.forEachSlot { k ->
                     val w = sink.words[k]!!
-                    if (w !in cands) cands[w] = FlickCand(w, dict, sink.nodes[k], null, dict.freqAt(sink.nodes[k]) / 32f - penalty)
+                    if (w !in cands) cands[w] = FlickCand(w, foldString(w), dict, sink.nodes[k], null, dict.freqAt(sink.nodes[k]) / 32f - sink.penalty)
                 }
             }
             if (user != null) {
@@ -488,51 +563,75 @@ class PredictionEngine(
                     if (w.inDictionary) continue
                     uniMass += pow10(w.zipf - 9f)
                     if (!continuation(w.word)) continue
-                    if (w.word !in cands) cands[w.word] = FlickCand(w.word, null, -1, w.form, w.zipf).also { it.fromUser = true }
+                    if (w.word !in cands) cands[w.word] = FlickCand(w.word, foldString(w.word), null, -1, w.form, w.zipf).also { it.fromUser = true }
                 }
             }
         }
-        if (cands.isEmpty()) return emptyList()
 
         // ---- the estimate: P(word | context, typed) ------------------------------------------------------------------------
-        val lu = if (userMass > 0f) minOf(config.flickUserPairMax, userMass / (userMass + config.flickUserPairPrior)) else 0f
-        val ld = if (dictMass > 0f) (1f - lu) * config.flickPairWeight else 0f
-        val l0 = 1f - lu - ld
-        val z = if (n == 0) 1f else {
-            (if (userMass > 0f) lu * userPrefix / userMass else 0f) + (if (dictMass > 0f) ld * dictPrefix / dictMass else 0f) + l0 * uniMass
-        }
-        if (z <= 0f) return emptyList()
-        val minimum = if (n > 0) config.flickMinTyped else if (context == "") config.flickMinStart else config.flickMinNext
-        val bestOfLetter = HashMap<Char, FlickCand>()
-        for (c in cands.values) {
-            if (!foldString(c.word).startsWith(typedFold)) continue
-            if (user != null && c.dict != null) {
-                c.boost = user.boostFor(c.word)
-                if (c.boost > 0f) c.fromUser = true
+        val bestOfLetter = scratch.bestOfLetter
+        if (cands.isNotEmpty()) {
+            val lu = if (userMass > 0f) minOf(config.flickUserPairMax, userMass / (userMass + config.flickUserPairPrior)) else 0f
+            val ld = if (dictMass > 0f) (1f - lu) * config.flickPairWeight else 0f
+            val l0 = 1f - lu - ld
+            val z = if (n == 0) 1f else {
+                (if (userMass > 0f) lu * userPrefix / userMass else 0f) + (if (dictMass > 0f) ld * dictPrefix / dictMass else 0f) + l0 * uniMass
             }
-            val pair = (if (userMass > 0f) lu * c.userPair / userMass else 0f) + (if (dictMass > 0f) ld * c.dictPair / dictMass else 0f)
-            if (n == 0 && pair <= 0f) continue // with nothing typed, only words the context speaks for
-            c.p = minOf(1f, (pair + l0 * pow10(c.zipf - 9f + c.boost)) / z)
-            if (c.p < minimum) continue
-            val key = Character.toLowerCase(c.word[n])
-            val old = bestOfLetter[key]
-            if (old == null || c.p > old.p) bestOfLetter[key] = c
+            val minimum = if (n > 0) config.flickMinTyped else if (context == "") config.flickMinStart else config.flickMinNext
+            if (z > 0f) for (c in cands.values) {
+                if (!c.fold.startsWith(typedFold)) continue
+                if (user != null && c.dict != null) {
+                    c.boost = user.boostFor(c.word)
+                    if (c.boost > 0f) c.fromUser = true
+                }
+                val pair = (if (userMass > 0f) lu * c.userPair / userMass else 0f) + (if (dictMass > 0f) ld * c.dictPair / dictMass else 0f)
+                if (n == 0 && pair <= 0f) continue // with nothing typed, only words the context speaks for
+                c.p = minOf(1f, (pair + l0 * pow10(c.zipf - 9f + c.boost)) / z)
+                if (c.p < minimum) continue
+                val key = Character.toLowerCase(c.word[n])
+                val old = bestOfLetter[key]
+                if (old == null || c.p > old.p) bestOfLetter[key] = c
+            }
         }
-        val out = ArrayList<Suggestion>(bestOfLetter.size)
-        val shown = HashSet<String>()
-        for (c in bestOfLetter.values.sortedByDescending { it.p }) {
-            val s = Cand(c.word, c.p, 0f, c.word.length - n, c.dict, c.node, c.form, c.fromUser).toSuggestion(style, null)
-            if (shown.add(s.text.lowercase())) out += s.copy(kind = SuggestionKind.COMPLETION)
+
+        // ---- a language without pairs: its most frequent words on the keys still empty ------------------------------------
+        if (fallback) {
+            val dict = dictionaries[0]
+            for (b in firstLetterBest[0]) {
+                val zipf = dict.freqAt(b.node) / 32f
+                if (zipf < config.flickFallbackZipf || UnpromptedWords.blocked(b.word) || !continuation(b.word)) continue
+                if (dict.flagsAt(b.node) and (WordFlags.PROPER or WordFlags.ACRONYM) != 0) continue
+                val key = Character.toLowerCase(b.word[0])
+                // below every contextual word (those are at least the threshold), in the order of frequency
+                val p = pow10(zipf - 9f) * FALLBACK_SCALE
+                if (bestOfLetter[key] == null) bestOfLetter[key] = FlickCand(b.word, b.word, dict, b.node, null, zipf).also { it.p = p }
+            }
         }
+        if (bestOfLetter.isEmpty()) return emptyList()
+
+        val order = scratch.order
+        order.addAll(bestOfLetter.values)
+        order.sortByDescending { it.p }
+        val out = ArrayList<Suggestion>(order.size)
+        for (c in order) {
+            val shown = when {
+                c.dict != null && c.node >= 0 -> c.dict.displayFormAt(c.node, c.word)
+                c.form != null -> c.form
+                else -> c.word
+            }
+            val text = style.apply(shown, c.word, c.dict?.locale ?: Locale.ROOT)
+            if (scratch.shown.add(text.lowercase())) out += Suggestion(text, c.p, SuggestionKind.COMPLETION, c.fromUser)
+        }
+        scratch.clear() // no candidate outlives the call
         return out
     }
 
     /** The 0.1.6 rule (the "Fill every key with a word" setting): the best word per letter, frequency where nothing else speaks. */
-    private fun flickWordsEveryKey(typed: String, previousWord: String?, atSentenceStart: Boolean): List<Suggestion> {
+    private fun flickWordsEveryKey(typed: String, previousWord: String?, atSentenceStart: Boolean, capitalise: Boolean): List<Suggestion> {
         val composed = nfc(typed)
         if (composed.isNotEmpty() && (!isWordLike(composed) || composed.length > TrieSearch.MAX_DEPTH - 2)) return emptyList()
         val n = composed.length
-        val style = if (n == 0) (if (atSentenceStart) CaseStyle.CAPITALISED else CaseStyle.LOWER) else CaseStyle.of(composed)
+        val style = if (n == 0) (if (atSentenceStart && capitalise) CaseStyle.CAPITALISED else CaseStyle.LOWER) else CaseStyle.of(composed)
         val prevKey = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }?.takeIf { it.isNotEmpty() }
 
         val cands = HashMap<String, Cand>()
@@ -540,7 +639,10 @@ class PredictionEngine(
         for ((i, dict) in dictionaries.withIndex()) {
             val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
             if (n == 0) {
-                for (b in firstLetterBest[i]) merge(cands, Cand(b.word, b.score - penalty, 0f, b.extra, dict, b.node, null, false))
+                for (b in firstLetterBest[i]) {
+                    if (UnpromptedWords.blocked(b.word)) continue // never unprompted; the user's own pairs may still bring it
+                    merge(cands, Cand(b.word, b.score - penalty, 0f, b.extra, dict, b.node, null, false))
+                }
             } else {
                 val sink = LetterBest(dict, n, config, penalty)
                 TrieSearch.completions(dict, lowers[i].toCharArray(), config.costs, sink)
@@ -599,15 +701,21 @@ class PredictionEngine(
         return w.length > t.length && w.startsWith(t)
     }
 
-    /** Builds what [flickWords] needs for an empty word now (a few milliseconds), so the first flick does not. */
-    fun warmUp() {
-        firstLetterBest
+    /**
+     * Builds ahead what [flickWords] needs for an empty word, so the first flick does not: the table of the best words per
+     * first letter (a few milliseconds, once per engine) when the 0.1.6 rule is wanted ([fillEveryKey], also [fillerWords])
+     * or the dictionary has no word pairs (its keys are filled from that table); and the dictionaries' sentence starters.
+     */
+    fun warmUp(fillEveryKey: Boolean = true) {
+        for (d in dictionaries) d.sentenceStarters()
+        if (fillEveryKey || !dictionaries[0].hasBigrams) firstLetterBest
     }
 
     private fun addStarterEvidence(cands: HashMap<String, Cand>) {
         for ((i, dict) in dictionaries.withIndex()) {
             val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
             for (f in dict.sentenceStarters()) {
+                if (UnpromptedWords.blocked(f.word)) continue
                 val bonus = bigramBonus(f.probability)
                 val existing = cands[f.word]
                 if (existing != null) {
@@ -643,7 +751,7 @@ class PredictionEngine(
      * Keeps the [PER_LETTER] best-scoring words for each letter at position [n], so one walk over a subtree answers all
      * letters, and a word of a letter that is not its best by frequency can still win once the user's evidence is added.
      */
-    private class LetterBest(val dict: KdicDictionary, val n: Int, val config: PredictionConfig, val penalty: Float) : CandidateSink {
+    private class LetterBest(val dict: KdicDictionary, var n: Int, val config: PredictionConfig, val penalty: Float) : CandidateSink {
         private val symbols = dict.alphabetChars.size
         val words = arrayOfNulls<String>(symbols * PER_LETTER)
         val scores = FloatArray(words.size)
@@ -654,6 +762,14 @@ class PredictionEngine(
 
         /** The summed frequency (as a probability, see [pow10]) of every word offered, the typed word itself included. */
         var mass = 0f
+
+        /** Empties the sink for another walk, the next letter being at [n] (the buffers are reused, see FlickScratch). */
+        fun reset(n: Int) {
+            this.n = n
+            mass = 0f
+            sizes.fill(0)
+            words.fill(null)
+        }
 
         override fun accept(node: Int, buf: CharArray, len: Int, freq: Int, flags: Int, cost: Float, extra: Int) {
             mass += WORD_PROBABILITY[freq]
@@ -726,6 +842,7 @@ class PredictionEngine(
             if (!dict.hasBigrams) continue
             val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
             for (f in dict.followersOf(prevKey.lowercase(dict.locale))) {
+                if (typedFold.isEmpty() && UnpromptedWords.blocked(f.word)) continue // with nothing typed: never unprompted
                 val bonus = bigramBonus(f.probability)
                 val existing = cands[f.word]
                 if (existing != null) {
@@ -978,6 +1095,9 @@ class PredictionEngine(
 
         /** ... and words below this score at all, so a key with only such words shows nothing. */
         private const val FLICK_MIN_SCORE = 2.5f
+
+        /** The most frequent words of a language without pairs rank below every contextual flick-up word: their share times this. */
+        private const val FALLBACK_SCALE = 0.01f
 
         /** A letter, or a mark that belongs to one (a Devanagari vowel sign or virama is a letter of its own on the keyboard). */
         private fun isWordChar(c: Char): Boolean {

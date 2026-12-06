@@ -32,11 +32,15 @@ object FlickEvaluation {
 
     fun play(): List<List<String>> = load("flick_eval_play_en.txt")
     fun chat(): List<List<String>> = load("flick_eval_chat_en.txt")
+    fun chat2(): List<List<String>> = load("flick_eval_chat2_en.txt")
 
     /** The development part of the play (the first 40 % of the lines) and the test part (the rest). */
     fun playDev(): Corpus = play().let { Corpus("play, development part", it.subList(0, it.size * 2 / 5)) }
     fun playTest(): Corpus = play().let { Corpus("play, test part", it.subList(it.size * 2 / 5, it.size)) }
     fun chatTest(): Corpus = Corpus("chat messages", chat())
+
+    /** Written before the curated chat pairs (tools/dicts/curated/en_chat_pairs.txt), by the same authors: not independent. */
+    fun chat2Test(): Corpus = Corpus("chat messages, second set", chat2())
 
     class Numbers {
         var positions = 0

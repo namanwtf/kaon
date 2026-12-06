@@ -316,6 +316,26 @@ def build_one(lang, cfg, wf, out_dir, offensive_cache):
 EXTRA_MIN_SHARE = 0.01
 
 
+def never_unprompted():
+    """curated/never_unprompted.txt: words no pair or sentence start may have as its next word (sexual and identity words,
+    web spam). The app holds the same list (UnpromptedWords.kt) and a test keeps the two equal."""
+    return {w.lower() for line in load_list(os.path.join(HERE, "curated", "never_unprompted.txt")) for w in line.split()}
+
+
+# A word with at least SPAM_MIN never-list words among its SPAM_WINDOW most frequent followers in the source is treated as
+# web spam's context (311 words of the source; see README): it keeps only followers among the SPAM_COMMON most frequent words
+# that are not such contexts themselves.
+SPAM_WINDOW = 30
+SPAM_MIN = 2
+SPAM_COMMON = 1000
+
+
+def chat_p(rank):
+    """Probability given to the follower of [rank] in curated/en_chat_pairs.txt: below the best book-text and en_bigrams.txt
+    followers of a word (so the strip's first words hardly change), above the long tail (so it takes its key's letter)."""
+    return max(0.03, 0.10 * 0.85 ** rank)
+
+
 def english_bigrams(entries, flags):
     """Next-word table: Google Books bigrams (via symspellpy's data file) restricted to our words, top 6
     followers per word, merged with the hand-written conversational table."""
@@ -323,26 +343,43 @@ def english_bigrams(entries, flags):
 
     path = os.path.join(os.path.dirname(symspellpy.__file__), "frequency_bigramdictionary_en_243_342.txt")
     ok = {w for w in entries if not flags[w] & kdic.FLAG_OFFENSIVE}
+    never = never_unprompted()
+    follower_ok = ok - never
     ranked = sorted(entries, key=lambda w: -entries[w])
     top_first = set(ranked[:15000])
+    common = set(ranked[:SPAM_COMMON])
+    spam_contexts = set()
     by_first = {}
+    source = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
             a, b, c = line.split()
+            source.setdefault(a, []).append((b, int(c)))
             if a in top_first and a in ok and b in ok and a != b:
+                # the shares are of all followers in the source; a follower on the never list is only left out of the table
                 by_first.setdefault(a, []).append((b, int(c)))
+    for a, lst in source.items():
+        lst.sort(key=lambda t: -t[1])
+        if sum(1 for b, _ in lst[:SPAM_WINDOW] if b in never) >= SPAM_MIN:
+            spam_contexts.add(a)
 
     table = {}
     letter_best = {}
     for a, lst in by_first.items():
         lst.sort(key=lambda t: -t[1])
         tot = sum(c for _, c in lst)
-        table[a] = {b: c / tot for b, c in lst[:6]}
+        kept = [(b, c) for b, c in lst if b in follower_ok]
+        if a in spam_contexts:
+            # a spam magnet ("hot", "free", "cute", "dog": web pages list "hot teens", "free porn"): what else follows it
+            # in the source is the same pages' vocabulary, so only its followers among the most common words are kept,
+            # and not those that are spam magnets themselves ("hot girls", "cute young")
+            kept = [(b, c) for b, c in kept if b in common and b not in spam_contexts]
+        table[a] = {b: c / tot for b, c in kept[:6]}
         # the flick-up keys want the best follower of each first letter, not only the six best overall: keep the most
         # frequent follower of every further letter too, if it is not rare among the followers of the word
         extra = {}
-        for b, c in lst[6:]:
-            if c / tot < EXTRA_MIN_SHARE:
+        for b, c in kept[6:]:
+            if c / tot < EXTRA_MIN_SHARE or a in spam_contexts:
                 break
             extra.setdefault(b[0], (b, c / tot))
         letter_best[a] = extra
@@ -357,21 +394,31 @@ def english_bigrams(entries, flags):
         fols = [x.lower() for x in rest.split()]
         if key == "^":
             # sentence starters: a smooth decay along the hand-ordered list, so its order counts all the way down
-            starts = [(w, _enc(max(0.01, 0.5 * 0.9 ** i))) for i, w in enumerate([f for f in fols if f in ok])]
+            starts = [(w, _enc(max(0.01, 0.5 * 0.9 ** i))) for i, w in enumerate([f for f in fols if f in follower_ok])]
             continue
         if key not in ok:
             continue
         d = table.setdefault(key, {})
-        for i, w in enumerate(f for f in fols if f in ok):
+        for i, w in enumerate(f for f in fols if f in follower_ok):
             d[w] = max(d.get(w, 0), curated_p(i))
-    out = {}
+    merged = {}
     for a, d in table.items():
         top = sorted(d.items(), key=lambda t: -t[1])[:6]
         letters = {b[0] for b, _ in top}
         for letter, (b, p) in sorted(letter_best.get(a, {}).items()):
             if letter not in letters and b not in d:
                 top.append((b, p))
-        out[a] = [(b, _enc(p)) for b, p in top]
+        merged[a] = dict(top)
+    # the hand-written chat pairs: every listed follower is kept (not cut to the six best), see chat_p
+    for line in load_list(os.path.join(HERE, "curated", "en_chat_pairs.txt")):
+        key, _, rest = line.partition(":")
+        key = key.strip().lower()
+        if key not in ok:
+            continue
+        d = merged.setdefault(key, {})
+        for i, w in enumerate(f for f in (x.lower() for x in rest.split()) if f in follower_ok and f != key):
+            d[w] = max(d.get(w, 0), chat_p(i))
+    out = {a: [(b, _enc(p)) for b, p in sorted(d.items(), key=lambda t: -t[1])] for a, d in merged.items() if d}
     return out, starts
 
 
@@ -412,10 +459,14 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "..", "..", "app", "src", "main", "assets", "dicts"))
     ap.add_argument("--langs", default=",".join(list(LANGS) + list(SPECIAL)))
     ap.add_argument("--scale", type=float, default=1.0, help="multiply the per-language word limit")
+    ap.add_argument("--check", action="store_true",
+                    help="build into a temporary folder and only compare with the manifest in --out (exit 1 if a file differs)")
     args = ap.parse_args()
 
     import wordfreq as wf
 
+    if args.check:
+        return check(args)
     os.makedirs(args.out, exist_ok=True)
     infos = []
     cache = {}
@@ -449,6 +500,38 @@ def main():
                 wordfreq_version())
         for lang in sorted(rows, key=lambda l: order.index(l) if l in order else len(order)):
             f.write(rows[lang] + "\n")
+
+
+def check(args):
+    """--check: rebuild the given languages from the inputs in this folder and compare each with its manifest line, so a
+    change to a curated list without the rebuilt dictionary (or the other way round) is caught."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    rows = {}
+    for line in open(os.path.join(args.out, "manifest.tsv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            parts = line.rstrip("\n").split("\t")
+            rows[parts[0]] = parts
+    langs = args.langs.split(",")
+    bad = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        # hi-latn reads en.kdic: the shipped one, unless en is rebuilt here too
+        if "en" not in langs and os.path.exists(os.path.join(args.out, "en.kdic")):
+            shutil.copy(os.path.join(args.out, "en.kdic"), tmp)
+        cmd = [sys.executable, os.path.abspath(__file__), "--out", tmp, "--langs", ",".join(langs), "--scale", str(args.scale)]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
+        for lang in langs:
+            blob = open(os.path.join(tmp, lang + ".kdic"), "rb").read()
+            sha = hashlib.sha256(blob).hexdigest()
+            want = rows.get(lang)
+            if want is None or want[3] != sha or int(want[2]) != len(blob):
+                bad += 1
+                print("%s: built %d bytes %s, manifest says %s" % (lang, len(blob), sha, want[2:] if want else "nothing"))
+            else:
+                print("%s: same as shipped (%d bytes)" % (lang, len(blob)))
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 # Held-out evaluation text for the flick-up words (FlickEvaluationTest): everyday chat messages written for Kaon
 # (CC0) before the contextual flick ranking was tuned, and not changed to fit it. All of it is test data.
+# Written by the same authors as the curated word tables, so not independent of them: a check, not a neutral benchmark.
 Hi, how are you doing today?
 I am on my way, will be there in ten minutes.
 Thank you so much for the help yesterday.

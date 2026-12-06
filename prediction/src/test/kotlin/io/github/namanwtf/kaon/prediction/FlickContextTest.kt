@@ -20,7 +20,7 @@ class FlickContextTest {
             "en",
             listOf(
                 WordEntry("the", z(7.5)), WordEntry("you", z(6.8)), WordEntry("year", z(5.5)), WordEntry("yellow", z(4.5)),
-                WordEntry("yard", z(4.0)), WordEntry("bright", z(4.8)), WordEntry("thank", z(5.0)), WordEntry("light", z(5.2)),
+                WordEntry("yard", z(3.6)), WordEntry("bright", z(4.8)), WordEntry("thank", z(5.0)), WordEntry("light", z(5.2)),
                 WordEntry("zone", z(4.5)), WordEntry("xi", z(4.0)), WordEntry("i", z(7.2)), WordEntry("we", z(6.6)),
                 WordEntry("zebra", z(3.5)), WordEntry("kaon", z(2.0)), WordEntry("sun", z(5.0)), WordEntry("star", z(4.9)),
             ),
@@ -67,7 +67,7 @@ class FlickContextTest {
     }
 
     @Test fun theThresholdAlsoHoldsWithLettersTyped() {
-        // "yard" is a real y-word, but far too rare next to "you" and "year" to be the word being typed
+        // "yard" is a real y-word, but far too rare next to "you" and "year" to be the word being typed (under 0.1 %)
         val y = byKey("y", engine().flickWords("y"))
         assertEquals("you", y['o'])
         assertEquals("year", y['e'])
@@ -154,6 +154,26 @@ class FlickContextTest {
         assertEquals(listOf("up"), words)
     }
 
+    @Test fun sentenceStartWordsStayLowerCaseWhereTheFieldDoesNotCapitalise() {
+        assertEquals(listOf("i", "the", "we"), engine().flickWords("", null, atSentenceStart = true, capitalise = false).map { it.text.lowercase() })
+        assertEquals("the", byKey("", engine().flickWords("", null, atSentenceStart = true, capitalise = false))['t'])
+        assertEquals("the", byKey("", engine().flickWords("", null, atSentenceStart = true, fillEveryKey = true, capitalise = false))['t'])
+        // a typed capital still decides the case of what follows it
+        assertEquals("The", byKey("T", engine().flickWords("T", null, atSentenceStart = true, capitalise = false))['h'])
+    }
+
+    @Test fun fillerWordsAlwaysFillTheStrip() {
+        // "zebra" has no pairs: the contextual keys are empty, the strip's filler still has words, best first
+        assertEquals(emptyList(), engine().flickWords("", "zebra"))
+        val filler = engine().fillerWords("zebra", atSentenceStart = false, max = 3)
+        assertEquals(3, filler.size)
+        assertEquals(listOf("the", "i", "you"), filler.map { it.text.lowercase() })
+        assertTrue(filler.all { it.kind == SuggestionKind.NEXT_WORD })
+        assertEquals(filler.map { it.text }, engine().flickWords("", "zebra", fillEveryKey = true).take(3).map { it.text })
+        assertEquals(listOf("I", "The"), engine().fillerWords(null, atSentenceStart = true, max = 2).map { it.text })
+        assertEquals(emptyList(), engine().fillerWords("zebra", atSentenceStart = false, max = 0))
+    }
+
     // ---- other languages ------------------------------------------------------------------------------------------------
 
     @Test fun hinglishUsesItsOwnPairsAndStarters() {
@@ -163,25 +183,50 @@ class FlickContextTest {
         val followers = d.followersOf("kya").map { it.word }.toSet()
         assertTrue(after.isNotEmpty())
         for (s in after) assertTrue(s.text.lowercase() in followers, "${s.text} after kya")
+        // the most common follower of "kya" is on its key
+        assertEquals("hai", byKey("", after)['h'])
         val start = hi.flickWords("", null, atSentenceStart = true)
         val starters = d.sentenceStarters().map { it.word }.toSet()
         assertTrue(start.size >= 5, start.toString())
         for (s in start) assertTrue(s.text.lowercase() in starters && s.text[0].isUpperCase(), s.text)
     }
 
-    @Test fun aLanguageWithoutWordPairsShowsWordsOnceLettersAreTyped() {
-        // German has no pair table: with nothing typed only the user's own pairs could speak, so nothing is shown
+    @Test fun aLanguageWithoutWordPairsShowsItsMostFrequentWords() {
+        // German has no pair table and no starters: with nothing typed its most frequent words fill the keys, one per letter,
+        // as in 0.1.6, but only the function words (not 0.1.6's long tail), and never a name
+        val deDict = TestDicts.load("de")
         val de = TestDicts.engine("de")
-        assertEquals(emptyList(), de.flickWords("", "und"))
-        assertEquals(emptyList(), de.flickWords("", null, atSentenceStart = true))
+        val after = de.flickWords("", "und")
+        val texts = after.map { it.text }
+        for (w in listOf("der", "und", "in", "nicht", "zu", "mit")) assertTrue(w in texts, "$w missing in $texts")
+        assertTrue(after.size in 12..26, "$texts")
+        for (s in after) {
+            val node = deDict.find(s.text.lowercase(deDict.locale))
+            assertTrue(node >= 0 && deDict.freqAt(node) / 32f >= de.config.flickFallbackZipf, s.text)
+            assertEquals(0, deDict.flagsAt(node) and (WordFlags.PROPER or WordFlags.ACRONYM), s.text)
+        }
+        val letters = after.map { it.text[0].lowercaseChar() }
+        assertEquals(letters.distinct(), letters)
+        // capitalised at the start of a sentence, unless the field does not capitalise
+        assertEquals("Der", de.flickWords("", null, atSentenceStart = true).first().text)
+        assertEquals("der", de.flickWords("", null, atSentenceStart = true, capitalise = false).first().text)
         // the typed letters are evidence of their own
         val sch = de.flickWords("sch")
         assertTrue(sch.size >= 3, sch.toString())
         for (s in sch) assertTrue(s.text.lowercase().startsWith("sch"), s.text)
-        // and the user's own pairs work there as anywhere
-        val user = UserDictionary(true, locale = TestDicts.load("de").locale) { 20000L }
+        // and the user's own pairs come first and take their key
+        val user = UserDictionary(true, locale = deDict.locale) { 20000L }
         repeat(4) { user.learnBigram("guten", "morgen", previousKnown = true, nextKnown = true) }
-        assertEquals("morgen", byKey("", PredictionEngine(listOf(TestDicts.load("de")), user).flickWords("", "guten"))['m'])
+        val guten = PredictionEngine(listOf(deDict), user).flickWords("", "guten")
+        assertEquals("morgen", guten.first().text)
+        assertEquals(listOf("morgen"), guten.filter { it.text.startsWith("m") }.map { it.text })
+    }
+
+    @Test fun everyLanguageWithoutPairsFillsSomeKeys() {
+        for (lang in listOf("fr", "es", "it", "pt", "nl", "pl", "ru", "tr", "sv")) {
+            val words = TestDicts.engine(lang).flickWords("", null, atSentenceStart = true)
+            assertTrue(words.size >= 8, "$lang: $words")
+        }
     }
 
     // ---- the shipped English dictionary --------------------------------------------------------------------------------
@@ -208,7 +253,8 @@ class FlickContextTest {
         // and not the frequent words of unrelated letters
         for (previous in listOf("thank", "want", "I", "of", "going")) {
             val k = keys(previous)
-            assertTrue(k.size <= 10, "$previous: $k")
+            // the thresholds are low (the keys should help build the sentence), but only words the pairs speak for show
+            assertTrue(k.size <= 18, "$previous: $k")
             for (junk in listOf("zone", "xi", "quite", "even", "very")) assertTrue(junk !in k.values, "$previous: $k")
         }
     }

@@ -9,7 +9,7 @@ class FlickTuning {
         val dict = TestDicts.load("en")
         val dev = FlickEvaluation.playDev()
         for (lambda in (System.getProperty("kaon.split") ?: "").split(",").filter { it.isNotEmpty() }.map { it.toFloat() }.ifEmpty { listOf(0.6f) }) {
-            val engine = TestDicts.engine("en", config = PredictionConfig(flickPairWeight = lambda, flickMinNext = 0f, flickMinTyped = 0f))
+            val engine = TestDicts.engine("en", config = PredictionConfig(flickPairWeight = lambda, flickMinNext = 0f, flickMinStart = 0f, flickMinTyped = 0f))
             // buckets of log10 p, per typed group (0, 1+)
             val count = Array(3) { IntArray(40) }
             val onKey = Array(3) { IntArray(40) }

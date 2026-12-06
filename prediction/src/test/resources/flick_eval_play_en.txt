@@ -1,8 +1,8 @@
 # Held-out evaluation text for the flick-up words (FlickEvaluationTest). Source: Oscar Wilde, "The Importance of Being
-# Earnest" (1895), Project Gutenberg eBook #844, public domain; spoken lines only, extracted with
-# tools/dicts/eval/extract_play.py (speaker names and stage directions removed, one sentence per line, 2 sentences left out for the
-# repository's word rules). The first 40 %
-# of the lines are the development part (used to set the thresholds), the rest is the test part (never used for tuning).
+# Earnest" (1895), public domain (provenance: tools/dicts/README.md); spoken lines only, extracted with
+# tools/dicts/eval/extract_play.py (speaker names and stage directions removed, one sentence per line, 2 sentences left out
+# for the repository's word rules). The first 40 % of the lines are the development part (used to set the thresholds), the
+# rest is the test part (never used for tuning).
 Did you hear what I was playing, Lane?
 I didn't think it polite to listen, sir.
 I'm sorry for that, for your sake.
