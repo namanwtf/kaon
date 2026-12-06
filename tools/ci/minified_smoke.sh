@@ -9,7 +9,8 @@
 # build CI normally uses, with swipe typing on so that the swipe model runs under R8) or "off" (the shipped default: no swipe
 # model must run and ONNX Runtime must not be loaded).
 # A third scenario opens Kaon's Updates screen and checks that it renders (it never taps "Check for updates": CI does not call GitHub).
-# A fourth opens Voice typing and checks that the in-app add-on download button renders (it never taps it either).
+# A fourth opens Voice typing and checks that the speech model's download button renders (it never taps it either), and that
+# the add-on download is no longer offered to someone who does not have the add-on.
 # Needs `adb` with one device, and python3. The logcat is written to <output dir>/logcat.txt whatever happens.
 #
 # What decides "crashed" is tools/ci/crash_patterns.py (a Java crash of the app, any native `Fatal signal`, the tombstone
@@ -305,9 +306,10 @@ else
 fi
 adb logcat -d -b all > "$out/logcat-updates.txt"
 if crashed; then fail "scenario 3: crash in the log"; fi
-# ---- scenario 4: Voice typing with the in-app add-on download (opened, never tapped: CI makes no request to GitHub) ----------
-# The emulator has no Kaon Voice add-on, so the screen offers "Download add-on (about N MB)" and the browser page as a fallback.
-log "scenario 4: the Voice typing screen renders with the add-on download button"
+# ---- scenario 4: Voice typing with the speech model download (opened, never tapped: CI makes no request to GitHub) ----------
+# Voice typing is built in: the screen offers "Download speech model" (about 57 MB, once). The emulator has no Kaon Voice add-on,
+# so the add-on's download is not offered (it was, in 0.1.6).
+log "scenario 4: the Voice typing screen renders with the speech model download button"
 adb shell am force-stop "$pkg"
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
 adb logcat -c
@@ -315,7 +317,7 @@ adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /d
 voice_shown=0
 for attempt in $(seq 1 14); do
   dump_ui
-  if python3 -I "$here/ui_find.py" "$out/ui.xml" --starts "Download add-on (about " > /dev/null; then voice_shown=1; break; fi
+  if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Download speech model" > /dev/null; then voice_shown=1; break; fi
   if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Choose input method" > /dev/null; then
     adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
     adb shell input keyevent KEYCODE_BACK; sleep 2; continue
@@ -324,13 +326,19 @@ for attempt in $(seq 1 14); do
     log "attempt $attempt: the settings app is not on screen, starting it again"
     adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null; sleep 2; continue
   fi
+  # on the Voice typing screen already (its title is "Voice typing" too): scroll to the button instead of tapping the title
+  if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Speech model" > /dev/null; then
+    log "attempt $attempt: on the Voice typing screen, scrolling to the download button"
+    adb shell input swipe $((width / 2)) $((height * 6 / 10)) $((width / 2)) $((height * 3 / 10)) 300; sleep 1; continue
+  fi
   if row="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --prefix "Voice typing")"; then log "attempt $attempt: tapping Voice typing at $row"; tap $row; sleep 2; continue; fi
   if skip="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Skip setup")"; then log "attempt $attempt: tapping Skip setup at $skip"; tap $skip; sleep 2; continue; fi
   adb shell input swipe $((width / 2)) $((height * 5 / 10)) $((width / 2)) $((height * 2 / 10)) 300; sleep 1
 done
 if [ "$voice_shown" = 1 ]; then
   log "the Voice typing screen is shown with its download button"
-  grep -q 'Nothing is requested before you tap' "$out/ui.xml" || fail "scenario 4: the Voice typing screen does not say that nothing is requested before a tap"
+  grep -q 'Nothing is downloaded before you tap' "$out/ui.xml" || fail "scenario 4: the Voice typing screen does not say that nothing is downloaded before a tap"
+  ! grep -q 'Download add-on' "$out/ui.xml" || fail "scenario 4: the add-on download is still offered to someone who does not have the add-on"
 else
   fail "scenario 4: could not open the Voice typing screen with the download button ($(grep -o -E '(text|content-desc)="[^"]+"' "$out/ui.xml" | head -8 | tr '\n' ' ' | cut -c1-220))"
 fi

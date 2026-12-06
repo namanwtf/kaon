@@ -4,7 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Voice typing's setup screen, as the keyboard opens it (by class name, the way the mic key does): the microphone step when
+ * Voice typing's setup screen, as the keyboard opens it (by component name, the way the mic key does): the microphone step when
  * Kaon may not use the microphone yet, and then the one-time model download offer. The Download button is never tapped: no
  * test downloads the 57 MB model or calls GitHub.
  */
