@@ -61,7 +61,7 @@ class KaonPrefsTest {
     @Test
     fun defaultsAreTheDocumentedOnes() {
         assertTrue(prefs.haptics)
-        assertEquals(50, prefs.vibrationStrength)
+        assertEquals(0, prefs.vibrationStrength) // the platform's keyboard tap; a custom buzz is opt-in
         assertFalse(prefs.sound)
         assertTrue(prefs.keyPreview)
         assertFalse(prefs.numberRow)

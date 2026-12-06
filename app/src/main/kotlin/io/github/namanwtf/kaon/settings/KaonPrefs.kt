@@ -125,7 +125,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
     object Defaults {
         const val HAPTICS = true
-        const val VIBRATION_STRENGTH = 50
+        /** 0: the system's own keyboard-tap haptic, which the phone's maker tuned for its motor; a custom buzz is opt-in. */
+        const val VIBRATION_STRENGTH = 0
         const val SOUND = false
         const val SOUND_VOLUME = 50
         const val KEY_PREVIEW = true

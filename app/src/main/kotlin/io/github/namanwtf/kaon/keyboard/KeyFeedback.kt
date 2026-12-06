@@ -11,8 +11,8 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 
 /**
- * Key press haptics and click sounds. Haptics use the vibrator with the user's strength (0 = the system's own
- * keyboard-tap feedback); sounds are off unless switched on. Haptics also follow the system's "touch feedback" switch:
+ * Key press haptics and click sounds. Haptics are the system's own keyboard-tap feedback unless the user chose a strength
+ * (then the vibrator plays a short buzz of that strength); sounds are off unless switched on. Haptics also follow the system's "touch feedback" switch:
  * with it off nothing vibrates, whatever the strength setting says. Nothing here allocates per key press except what the
  * platform does inside `vibrate`.
  */
@@ -23,7 +23,8 @@ class KeyFeedback(context: Context) {
     private var systemHaptics = true
 
     var haptics = true
-    var strength = 50
+    /** 0 = the platform's keyboard-tap haptic (the default: tuned by the maker for the phone's motor); 1..100 = our own buzz. */
+    var strength = 0
     var sound = false
 
     /** 0..100 */
