@@ -13,3 +13,8 @@ Only the Python standard library is used. The output is deterministic.
 
 `curated_suggest_<lang>.txt` is the hand-written list behind the emoji suggestions (word, then one or two emoji). It is
 original to Kaon and released under CC0.
+
+`deny_suggest_<lang>.txt` lists words that never suggest an emoji (religion, sexual orientation, health, death and violence, drugs
+and drink, countries and flags, insults, everyday words with another meaning). Those emoji are still in the panel and the search.
+The generator refuses a curated word that is on it, and `app/src/test/.../EmojiSuggestionQualityTest` checks the committed result.
+`python3 -I tools/test_build_emoji.py` tests the rules without network access.

@@ -1,5 +1,7 @@
 # Emoji suggested for common English words, written for Kaon (CC0). One line per word: the word, then one or two emoji.
-# These come first; the generator adds more words from the Unicode names and CLDR keywords (see build_emoji.py).
+# These come first; the generator adds only the words that are the whole name of an emoji (pizza, taco), never a very common
+# word, so every common word here was chosen by a person. Words of deny_suggest_en.txt (religion, health, drink, nationality and so on)
+# are refused by the generator. No hand sign that is rude in some places (the OK hand) is used.
 # The emoji must exist in the emoji list (a variation selector may be left out).
 love ❤️ 😍
 loved ❤️ 😍
@@ -24,7 +26,6 @@ cry 😭 😢
 crying 😭 😢
 sorry 😔 🙏
 please 🙏 🥺
-pray 🙏 🤲
 thanks 🙏 😊
 thank 🙏 😊
 thankyou 🙏 😊
@@ -47,15 +48,15 @@ welcome 🤗 👋
 yes 👍 ✅
 yeah 👍 😄
 yep 👍 ✅
-ok 👌 👍
-okay 👌 👍
+ok 👍 ✅
+okay 👍 ✅
 good 👍 😊
 great 👍 🎉
 nice 👍 😊
 awesome 🤩 👍
 amazing 🤩 😍
 wonderful 🤩 ✨
-perfect 👌 💯
+perfect 💯 ✨
 cool 😎 👍
 best 🏆 💯
 congrats 🎉 👏
@@ -80,8 +81,6 @@ confused 😕 🤔
 think 🤔 💭
 thinking 🤔 💭
 idea 💡 🤔
-sick 🤒 🤢
-ill 🤒 🤧
 hungry 🍽️ 😋
 food 🍽️ 🍕
 eat 🍽️ 😋
@@ -90,9 +89,6 @@ lunch 🥪 🍽️
 breakfast 🍳 🥞
 coffee ☕
 tea 🍵 ☕
-beer 🍺 🍻
-cheers 🍻 🥂
-wine 🍷 🥂
 water 💧 🚰
 hot 🔥 🥵
 cold 🥶 ❄️
@@ -139,8 +135,6 @@ trip 🧳 ✈️
 beach 🏖️ 🌊
 holiday 🏖️ 🎄
 vacation 🏖️ 🌴
-christmas 🎄 🎅
-easter 🐰 🐣
 dog 🐶 🐕
 puppy 🐶 🐕
 cat 🐱 🐈
@@ -197,10 +191,6 @@ hope 🤞 🙏
 wish 🤞 🌠
 dream 💭 😴
 dreams 💭 🌈
-bless 🙏 😇
-blessed 🙏 😇
-angel 😇 👼
-devil 😈 👿
 ghost 👻 🎃
 halloween 🎃 👻
 clap 👏 🙌
@@ -213,4 +203,3 @@ rocket 🚀 ✨
 space 🚀 🌌
 earth 🌍 🌎
 world 🌍 🌎
-india 🇮🇳

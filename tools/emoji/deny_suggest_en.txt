@@ -1,0 +1,43 @@
+# Words that never suggest an emoji, however the word is spelled in an emoji name or in the curated list (CC0, written for Kaon).
+# They stay in the panel and in the search; they are only never offered while typing. The generator refuses a curated word that
+# is listed here, and derives nothing for them. Words separated by spaces, lower case, no accents. Add words, do not remove them.
+#
+# religion and belief
+god gods goddess jesus christ christian christians christianity christmas easter lent advent muslim muslims islam islamic
+quran koran allah mosque hindu hindus hinduism diwali holi jewish jew jews judaism hanukkah synagogue torah sikh sikhism
+buddha buddhist buddhism church temple shrine prayer prayers pray praying worship religion religious faith bless blessed
+blessing angel angels devil demon demons satan heaven hell sin sinful atheist pope priest nun monk cross crucifix om karma
+amen halal kosher ramadan eid hijab turban kippah menorah
+# sexual orientation, gender and identity
+gay gays lesbian lesbians bisexual queer trans transgender transsexual homosexual straight lgbt lgbtq pride rainbow
+nonbinary intersex asexual
+# sex and the body
+sex sexy sexual nude naked porn erotic horny breast breasts boob boobs penis vagina butt ass anus condom pregnant pregnancy
+period menstrual abortion fertile virgin kinky fetish rape
+# health conditions
+cancer tumor diabetes diabetic depression depressed anxiety suicide suicidal autism autistic adhd bipolar asthma epilepsy
+dementia alzheimer alzheimers covid corona coronavirus virus infection infected disease sick ill illness vomit cough flu
+fever disabled disability blind deaf mute cripple paralyzed hiv aids stroke seizure anorexia bulimia overdose
+# death, violence and weapons
+die dies died dying dead death kill kills killed killing murder murdered suicide corpse coffin grave funeral skeleton skull
+bone bones blood bloody gore wound wounded shoot shot shooting gun guns pistol rifle knife dagger sword bomb bombs explosion
+terror terrorist terrorism war weapon weapons violence violent abuse abused assault attack stab hang hanged hanging torture
+victim hostage kidnap
+# drugs and alcohol
+drug drugs cocaine heroin weed marijuana cannabis pill pills syringe needle smoke smoking cigarette cigarettes cigar tobacco
+vape alcohol alcoholic beer beers wine vodka whiskey whisky tequila liquor drunk drunken booze cocktail champagne cheers
+bar pub brandy rum gin sake toast
+# nationality, country and flag words
+flag flags country nation nationality national indian india indians pakistan pakistani china chinese america american
+americans usa russia russian ukraine ukrainian israel israeli palestine palestinian iran iranian iraq iraqi afghan afghanistan
+korea korean japan japanese taiwan tibet kashmir african arab arabs asian european english british britain french german
+mexican latino white black
+# body-shaming and insults
+fat fatty obese ugly stupid dumb idiot moron loser freak retard retarded skinny bald weirdo creep slut whore bitch bastard
+damn crap shit fuck fucking piss dick cock pussy poop poo turd
+# money and gambling that read as pressure
+gamble gambling casino lottery bet bets betting
+# names that are also everyday words with another meaning, or that are awkward or medical to be offered unasked
+mate turkey seal ram ewe hole hook knot label ledger receipt thread scroll wing shower joker goblin ogre razor plunger toilet
+hamsa kaaba headstone crutch stethoscope thermometer microbe dna dizzy blowfish pager trackball placard moai alembic amphora
+sauropod abacus briefs bikini lipstick mirror package ticket wheel scissors needle chains

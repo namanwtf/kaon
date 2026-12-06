@@ -29,6 +29,23 @@ class EmojiSuggestMeasureTest {
         assertTrue(heap < 512 * 1024, "heap: $heap")
     }
 
+    @Test
+    fun theWholeEmojiDataIsAFewMegabytesAtMost() {
+        val keep = ArrayList<Any>()
+        var repo: EmojiRepository? = null
+        val full = heapOf {
+            val r = EmojiTestSupport.repository()
+            r.ensureLoaded("en_qwerty")
+            r.data!!.buildSearch()
+            repo = r
+            r
+        }
+        val names = heapOf { EmojiTestSupport.realList() }
+        println("SUGGEST-MEASURE heap: full EmojiData with names, search and word index ~${full / 1024} KiB; emoji list with names alone ~${names / 1024} KiB")
+        assertTrue(full < 6 * 1024 * 1024, "full data: $full")
+        keep += repo!!
+    }
+
     private fun heapOf(build: () -> Any?): Long {
         val rt = Runtime.getRuntime()
         repeat(3) { System.gc() }

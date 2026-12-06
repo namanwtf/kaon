@@ -57,7 +57,7 @@ class EmojiAssetsTest {
     @Test
     fun theSuggestionWordsFitTheList() {
         val index = EmojiTestSupport.realIndex(list)
-        assertTrue(index.size in 1500..6000, "words: ${index.size}")
+        assertTrue(index.size in 300..1500, "words: ${index.size}")
     }
 
     @Test
@@ -81,7 +81,7 @@ class EmojiAssetsTest {
         assertEquals("🍕", first("pizza"))
         assertEquals("🎂", first("birthday"))
         assertEquals("🎉", list.entries[run { val b = "birthday".toCharArray(); index.secondEmoji(index.find(b, b.size)) }].text)
-        assertEquals("🇮🇳", first("india"))
+        assertEquals("👍", first("ok"), "the OK hand is not used: it is rude in some places")
     }
 
     @Test

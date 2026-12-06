@@ -34,13 +34,19 @@ Output files (all UTF-8, LF, tab separated; lines starting with '#' are comments
                   digits of the SHA-1 of its emoji list, so a names file for a different emoji.txt is noticed.
                   Another language is another names file: add its code to LANGS (the CLDR file must exist) and rebuild.
   suggest_<lang>.txt  the words that suggest an emoji while typing (the "Suggest emoji" setting), one line per word:
-                    "<word>\t<index> [<index>]"   one or two emoji, as zero-based positions in emoji.txt, best first
+                    "<word>\t<index> [<index>] [p<n>]"   one or two emoji, as zero-based positions in emoji.txt, best first;
+                    "p<n>" (optional): the word may already be suggested after its first n letters (see prefix_starts())
                   The first non-comment line is "set <n> <hash>" like the names file. Words are folded (lower case, accents
-                  and apostrophes removed, at least 3 letters). The lists come from tools/emoji/curated_suggest_<lang>.txt
-                  (written for Kaon, CC0: authoritative, used first) and from the English names and keywords, by the rules
-                  in derive_suggestions(): a word that is the whole name of an emoji, the last word of a name, or a keyword
-                  that few emoji share. People, symbols and very common words are left out. Another language: add
-                  curated_suggest_<lang>.txt (optional) and its code to LANGS.
+                  and apostrophes removed). A word gets a suggestion only if
+                    - tools/emoji/curated_suggest_<lang>.txt (written for Kaon, CC0) lists it: every common word is there on purpose, or
+                    - it is the whole name of an emoji ("pizza", "taco": derive_suggestions()), is not among the most frequent
+                      words of the language (swipe/src/test/resources/swipe/en_wordfreq_50k.tsv, top 2,000), and the emoji is not a
+                      person, a symbol or a flag.
+                  Nothing is derived from keywords or from parts of names. tools/emoji/deny_suggest_<lang>.txt (religion, sexual
+                  orientation, health, death and violence, drugs and drink, countries and flags, insults, and everyday words with
+                  another meaning) removes any word, and the generator stops if the curated file names one. Those emoji stay in
+                  the panel and in the search. Another language: add curated_suggest_<lang>.txt, deny_suggest_<lang>.txt and its
+                  code to LANGS.
 """
 import argparse
 import hashlib
@@ -193,9 +199,10 @@ call calls help love like play game games point score win lose private bar view 
 """.split())
 
 # tier C is for concrete things: smileys keywords are fuzzy, the curated file covers those
-TIER_C_SKIP = ("smileys", "people", "symbols", "flags")
+COMMON_WORDS = "swipe/src/test/resources/swipe/en_wordfreq_50k.tsv"
+COMMON_TOP = 2000
 
-TIER_CATS_SKIP = ("people", "symbols")
+TIER_CATS_SKIP = ("people", "symbols", "flags")
 
 
 def fold_word(w):
@@ -220,62 +227,74 @@ def words_of(text):
     return out
 
 
-def derive_suggestions(order, cat_of, names, kws):
-    """Words -> up to two emoji indices, derived from the English names and keywords.
+def read_word_list(path):
+    """A word list file: words separated by spaces, comment lines start with '# '. Returns the folded words."""
+    out = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("# ") and line != "#":
+                out.update(fold_word(w) for w in line.split())
+    return out
 
-    Tier A: the word is the whole name of an emoji ("pizza", "taco").
-    Tier B: the word is the last word of a name and at most four names end with it ("birthday cake" -> "cake").
-    Tier C: the word is a name word or keyword of at most two emoji and has 4 or more letters.
-    People and symbols are never derived (the curated file can name them). Tier A wins over B over C, then panel order.
-    """
-    use = {}   # word -> set of emoji that carry it as a name word or keyword
-    last = {}  # word -> emoji whose name ends with it
-    for i in range(len(order)):
-        if cat_of[i] in TIER_CATS_SKIP:
-            continue
-        ws = set(words_of(names[i])) | set(w for k in kws[i] for w in words_of(k))
-        for w in ws:
-            use.setdefault(w, set()).add(i)
-        nw = words_of(names[i])
-        if nw:
-            last.setdefault(nw[-1], []).append(i)
-    cand = {}  # word -> [(tier, index)]
-    for i in range(len(order)):
-        if cat_of[i] in TIER_CATS_SKIP:
-            continue
-        name = names[i]
-        if cat_of[i] == "flags":
-            m = re.match(r"flag: ([A-Za-zÀ-ɏ' ]+)$", name)
-            if m and " " not in m.group(1).strip():
-                w = fold_word(m.group(1))
-                if len(w) >= 4:
-                    cand.setdefault(w, []).append((0, i))
-            continue
-        nw = words_of(name)
-        if len(nw) == 1 and ":" not in name:
-            cand.setdefault(nw[0], []).append((0, i))
-    for w, idxs in last.items():
-        if len(idxs) <= 4:
-            for i in idxs:
-                if cat_of[i] != "flags":
-                    cand.setdefault(w, []).append((1, i))
-    for w, idxs in use.items():
-        if len(w) >= 4 and len(idxs) <= 2:
-            for i in idxs:
-                if cat_of[i] not in TIER_C_SKIP:
-                    cand.setdefault(w, []).append((2, i))
+
+def common_words(path, limit):
+    """The first [limit] words of the English test lexicon (most frequent first), folded."""
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or not line.strip():
+                continue
+            out.append(fold_word(line.split("\t")[0].split()[0]))
+            if len(out) >= limit:
+                break
+    return set(out)
+
+
+def derive_suggestions(order, cat_of, names, deny, common):
+    """Words -> up to two emoji indices, derived from the English names: only the words that are the whole name of an
+    emoji ("pizza", "taco", "banana"), as a plain single word, and only for things, animals, food, places and activities.
+    Nothing is derived from keywords or from parts of names, from people, symbols or flags, from the deny list
+    (tools/emoji/deny_suggest_<lang>.txt) or from the most frequent words of the language: those are suggested only when
+    the curated file names them, so every common word has been looked at by a person."""
     out = {}
-    for w, items in cand.items():
-        if w in STOP:
+    for i in range(len(order)):
+        if cat_of[i] in TIER_CATS_SKIP or ":" in names[i]:
             continue
-        seen, picked = set(), []
-        for tier, i in sorted(items):
-            if i not in seen:
-                seen.add(i)
-                picked.append((tier, i))
-        best = picked[0][0]
-        picked = [p for p in picked if p[0] == best][:2]
-        out[w] = [i for _, i in picked]
+        nw = words_of(names[i])
+        if len(nw) != 1 or fold_word(names[i]) != nw[0]:
+            continue
+        w = nw[0]
+        if w in STOP or w in deny or w in common:
+            continue
+        out.setdefault(w, [])
+        if len(out[w]) < 2:
+            out[w].append(i)
+    return out
+
+
+PREFIX_MIN = 5
+ENDINGS = ("", "s", "es", "d", "ed", "ing", "er", "ers", "y", "ies")
+
+
+def prefix_starts(words, lexicon):
+    """word -> the shortest typed prefix (at least PREFIX_MIN letters, shorter than the word) at which the word may already be
+    suggested, or no entry. A prefix qualifies only if no word of [lexicon] (the 50,000 most frequent words) starts with it
+    unless that word is the suggested word with an ending ("birthd" for birthday: only birthday and birthdays begin with it),
+    so a common word that merely begins like the suggested one ("compa" for company, compass) never shows its emoji."""
+    out = {}
+    lex = sorted(lexicon)
+    for w in words:
+        for n in range(PREFIX_MIN, len(w)):
+            pre = w[:n]
+            clash = False
+            for c in lex:
+                if c.startswith(pre) and not (c.startswith(w) and c[len(w):] in ENDINGS):
+                    clash = True
+                    break
+            if not clash:
+                out[w] = n
+                break
     return out
 
 
@@ -346,14 +365,12 @@ def build(cache):
             "set %d %s" % (len(order), digest),
         ]
         missing = 0
-        kw_all = []
         for s, name in order:
             kws = ann.get(s.replace(text_of([VS16]), ""))
             if kws is None:
                 missing += 1
                 kws = []
             kws = [k for k in kws if "\t" not in k and "|" not in k]
-            kw_all.append(kws)
             out.append(name + "\t" + "|".join(kws))
         if missing > len(order) // 50:
             sys.exit("%s: %d emoji have no annotation" % (lang, missing))
@@ -361,7 +378,13 @@ def build(cache):
         files["names_%s.txt" % lang] = "\n".join(out) + "\n"
 
         curated = parse_curated(os.path.join(os.path.dirname(os.path.abspath(__file__)), "curated_suggest_%s.txt" % lang), order)
-        derived = derive_suggestions(order, cat_of, [n for _, n in order], kw_all)
+        here = os.path.dirname(os.path.abspath(__file__))
+        deny = read_word_list(os.path.join(here, "deny_suggest_%s.txt" % lang))
+        common = common_words(os.path.join(here, "..", "..", COMMON_WORDS), COMMON_TOP)
+        clash = sorted(set(curated) & deny)
+        if clash:
+            sys.exit("curated_suggest_%s.txt names words of the deny list: %s" % (lang, ", ".join(clash)))
+        derived = derive_suggestions(order, cat_of, [n for _, n in order], deny, common)
         merged = dict(derived)
         merged.update(curated)
         sug = [
@@ -369,8 +392,9 @@ def build(cache):
             "# From tools/emoji/curated_suggest_%s.txt (CC0) and the names and keywords of names_%s.txt (Unicode License v3, see NOTICE.txt)." % (lang, lang),
             "set %d %s" % (len(order), digest),
         ]
+        starts = prefix_starts(merged, common_words(os.path.join(here, "..", "..", COMMON_WORDS), 60000))
         for w in sorted(merged):
-            sug.append(w + "\t" + " ".join(str(i) for i in merged[w]))
+            sug.append(w + "\t" + " ".join(str(i) for i in merged[w]) + (" p%d" % starts[w] if w in starts else ""))
         print("%s: %d suggestion words (%d curated, %d derived only)" % (lang, len(merged), len(curated), len(set(derived) - set(curated))))
         files["suggest_%s.txt" % lang] = "\n".join(sug) + "\n"
     return files

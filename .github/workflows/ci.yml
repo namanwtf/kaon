@@ -37,6 +37,7 @@ jobs:
         run: |
           tools/ci/retry_on_download_error.sh ./gradlew --no-daemon test testDebugUnitTest
           python3 -I tools/test_privacy_check.py
+          python3 -I tools/test_build_emoji.py
           python3 -I tools/test_crash_patterns.py
       - name: Debug APK
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :app:assembleDebug
