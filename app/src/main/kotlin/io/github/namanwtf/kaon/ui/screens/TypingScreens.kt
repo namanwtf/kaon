@@ -8,10 +8,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
+import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.BodyNote
@@ -76,6 +83,15 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             animation = R.string.ui_swipe_typing_anim,
             prop = KaonPrefs::swipeTyping,
         )
+        // Where the neural swipe model is off on this phone (see NeuralGuard) say so plainly, and without alarm.
+        val appContext = LocalContext.current.applicationContext
+        // the guard reads a file and /proc/cpuinfo (and may write its markers): not on the main thread
+        val neuralStatus by produceState(NeuralStatus.AVAILABLE, appContext) {
+            value = withContext(Dispatchers.IO) { NeuralGuards.get(appContext).status() }
+        }
+        val simpleDecoder = neuralStatus != NeuralStatus.AVAILABLE
+        if (!model.read { swipeTyping }) BodyNote(stringResource(R.string.ui_swipe_off_hint))
+        else if (simpleDecoder) BodyNote(stringResource(R.string.ui_swipe_decoder_simple))
         SectionTitle(stringResource(R.string.ui_gestures_section_gestures))
         GestureCard(model, GestureKind.FLICK_UP, R.string.ui_g_flick, R.string.ui_g_flick_summary, R.string.ui_g_flick_anim, KaonPrefs::gestureFlickUp) {
             RowDivider()

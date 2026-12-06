@@ -17,7 +17,8 @@ gesture handling, voice typing and settings. It offers:
 
 * **32 languages** with their own keyboard layouts and word lists (English has QWERTY and Dvorak); the layouts of
   23 of them are new in 0.1.1 and not yet reviewed by native speakers.
-* **Swipe typing with Kaon's own open-source engine** (no Google gesture library, nothing to download).
+* **Swipe typing with Kaon's own open-source engine** (no Google gesture library, nothing to download). It is **off by
+  default in 0.1.2** and opt-in: turn it on under Settings, Gestures and swipe (the first switch). See below.
 * **BlackBerry-style gestures**, each one switchable: flick up from a key to insert its predicted word, swipe left to
   delete the previous word, swipe down for numbers and symbols, drag on the space bar to move the cursor.
 * **On-device voice typing** that cleans up fillers, stutters and self-corrections and adds punctuation. The speech
@@ -26,6 +27,17 @@ gesture handling, voice typing and settings. It offers:
 * **A distinctive, Material You design** with smooth animations.
 
 See [CHANGELOG.md](CHANGELOG.md) for what each release contains and what is still missing.
+
+## Swipe typing is off by default in 0.1.2
+
+Kaon 0.1.1 closed down on a real phone (an Honor Magic V6, Android 16) when its keyboard began to show. The crash could
+not be reproduced and the phone gave no stack trace; the main suspect is swipe typing's neural model, which is the only
+native code of Kaon's own (ONNX Runtime). So in 0.1.2 swipe typing is opt-in until it has been confirmed on real
+hardware: with it off, none of Kaon's own swipe code runs, so the swipe model's ONNX Runtime native library is not
+loaded (Android itself and Compose have native code of their own; Compose's graphics-path library is loaded only on
+Android 13 and older, when a path is iterated, and not on Android 14 and newer). To use it, open Kaon's settings,
+Gestures and swipe, and turn on Swipe typing. On a phone whose CPU the model is not trusted with, or where it crashed once, the
+simple decoder is used and the settings say so. Details: [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
@@ -43,8 +55,10 @@ Obtainium set the APK filter to `^kaon-[0-9]` for the keyboard, or `^kaon-voice-
   (`tools/privacy_check.py`).
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
   device. Incognito fields, and fields that ask for no suggestions, are respected: nothing is learned from them.
-* No background services, wake locks or polling. The swipe engine (a 3 MB model and the word list) is created when the
-  keyboard is shown with swipe typing on, does nothing while no finger is swiping, and is freed 45 seconds after the
+* No background services, wake locks or polling. With swipe typing off (the default in 0.1.2) none of Kaon's own swipe
+  code runs and the swipe model's ONNX Runtime library is not loaded. With it on, the swipe engine (a 3 MB model and the
+  word list) is created when the keyboard is shown on a phone where the model has already run once without trouble, and
+  otherwise at the first swipe; it does nothing while no finger is swiping, and is freed 45 seconds after the
   keyboard hides (one timer, no polling) or as soon as you switch swipe typing off; the voice model is loaded only while
   you dictate.
 

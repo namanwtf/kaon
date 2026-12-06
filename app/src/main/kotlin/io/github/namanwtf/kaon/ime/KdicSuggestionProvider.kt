@@ -174,7 +174,7 @@ class KdicSuggestionProvider(
             ex.execute {
                 try {
                     ensure(layoutId)
-                } catch (_: RuntimeException) {
+                } catch (_: Throwable) {
                     // the first suggest() will try again
                 }
             }

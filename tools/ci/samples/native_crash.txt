@@ -1,0 +1,9 @@
+12-06 06:15:01.700  2436  2436 I ActivityManager: Start proc 2436:io.github.namanwtf.kaon.qa/u0a212 for service {io.github.namanwtf.kaon.qa/io.github.namanwtf.kaon.ime.KaonInputMethodService}
+12-06 06:15:02.011  2436  2545 F libc    : Fatal signal 4 (SIGILL), code 1 (ILL_ILLOPC), fault addr 0x7a1c2b3c40 in tid 2545 (kaon-swipe), pid 2436 (amanwtf.kaon.qa)
+12-06 06:15:02.078  2601  2601 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-06 06:15:02.078  2601  2601 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.036.A1/11228894:userdebug/dev-keys'
+12-06 06:15:02.078  2601  2601 F DEBUG   : Cmdline: io.github.namanwtf.kaon.qa
+12-06 06:15:02.078  2601  2601 F DEBUG   : pid: 2436, tid: 2545, name: kaon-swipe  >>> io.github.namanwtf.kaon.qa <<<
+12-06 06:15:02.078  2601  2601 F DEBUG   : signal 4 (SIGILL), code 1 (ILL_ILLOPC), fault addr 0x7a1c2b3c40
+12-06 06:15:02.370  1001  1022 I libprocessgroup: Successfully killed process cgroup uid 10212 pid 2436 in 12 ms
+12-06 06:15:02.379  1001  1001 W ActivityManager: Process io.github.namanwtf.kaon.qa (pid 2436) has died: fg  IME

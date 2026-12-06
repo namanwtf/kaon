@@ -35,6 +35,8 @@ class SwipeTypingController(
     private val words: SwipeWordSource,
     private val deliver: (Runnable) -> Unit,
     private val engineFactory: () -> SwipeEngine = { SwipeEngine.withBundledModel() },
+    private val geometricFactory: () -> SwipeEngine = { SwipeEngine.geometricOnly() },
+    private val guard: NeuralGuard,
     private val executorFactory: () -> ExecutorService = { singleThread() },
     private val topWords: Int = 3,
     private val timer: SwipeReleaseTimer? = null,
@@ -202,8 +204,9 @@ class SwipeTypingController(
             w.executor.execute {
                 try {
                     job(w)
-                } catch (_: Exception) {
-                    // a failed swipe types nothing; the engine never throws, a word source might
+                } catch (_: Throwable) {
+                    // A failed swipe types nothing. Swipe typing is optional: nothing it does, an Error included (a missing
+                    // native library, an out of memory), may end the process that is also the keyboard.
                 }
             }
             true
@@ -215,23 +218,47 @@ class SwipeTypingController(
     // ---- worker thread ----
 
     private fun prepare(w: Worker, layout: SwipeLayout, lang: String) {
-        val fresh = w.engine == null
-        val eng = w.engine ?: engineFactory().also { w.engine = it }
         val lex = lexiconFor(w, layout, lang)
+        // Until the neural model has run once on this device, it is not built when the keyboard shows (see [NeuralGuard]):
+        // the first swipe builds it. Opening the keyboard only ever loads words.
+        if (w.engine == null && !guard.proven) return
+        val fresh = w.engine == null
+        val eng = engineOf(w)
         if (fresh) {
             // one throw-away decode creates the native session now instead of during the first real swipe
             val n = WARM_POINTS
             val xs = FloatArray(n) { layout.originX + layout.width * (0.1f + 0.8f * it / (n - 1)) }
             val ys = FloatArray(n) { layout.originY + layout.height * 0.5f }
             val ts = LongArray(n) { it * 10L }
-            eng.decode(xs, ys, ts, n, layout, lex, 1)
+            decodeGuarded(eng, xs, ys, ts, n, layout, lex, 1)
+        }
+    }
+
+    /** The worker's engine: the neural one, or the model-free one where the guard says the model must not be used. */
+    private fun engineOf(w: Worker): SwipeEngine = w.engine ?: run {
+        val e = if (guard.mayUseNeural()) engineFactory() else geometricFactory()
+        w.engine = e
+        e
+    }
+
+    /** The first decode creates the native session: bracketed by the guard's sentinel until the model is proven. */
+    private fun decodeGuarded(
+        eng: SwipeEngine, xs: FloatArray, ys: FloatArray, ts: LongArray, n: Int,
+        layout: SwipeLayout, lex: SwipeLexicon, topK: Int = SwipeEngine.DEFAULT_TOP_K,
+    ): List<io.github.namanwtf.kaon.swipe.SwipeCandidate> {
+        val first = eng.usesNeuralModel && !guard.proven
+        if (first) guard.beginFirstUse()
+        try {
+            return eng.decode(xs, ys, ts, n, layout, lex, topK)
+        } finally {
+            if (first) guard.endFirstUse(eng.neuralHasRun)
         }
     }
 
     private fun decodeJob(w: Worker, stroke: Stroke, layout: SwipeLayout, lang: String, shifted: Boolean): List<String> {
-        val eng = w.engine ?: engineFactory().also { w.engine = it }
+        val eng = engineOf(w)
         val lex = lexiconFor(w, layout, lang)
-        val candidates = eng.decode(stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lex)
+        val candidates = decodeGuarded(eng, stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lex)
         return SwipeResults.format(candidates, shifted, topWords, CaseText.localeOf(KdicDictionaries.languageOf(lang)))
     }
 

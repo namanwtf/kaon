@@ -32,7 +32,7 @@ object SystemPalette {
                 accent1_700 = c(android.R.color.system_accent1_700),
                 accent1_800 = c(android.R.color.system_accent1_800),
             )
-        } catch (_: android.content.res.Resources.NotFoundException) {
+        } catch (_: Exception) {
             null
         }
     }

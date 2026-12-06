@@ -1,0 +1,252 @@
+#!/usr/bin/env bash
+# Runs the MINIFIED build (the "qa" build type: R8 and resource shrinking exactly as in release) on a running emulator,
+# the way a person meets it on first use: a fresh install, Kaon enabled and selected, every setting at its default,
+# Kaon's own onboarding walked to the "Try it" box, a tap on the box (the keyboard opens), then keys tapped and strokes
+# slid on the keyboard. Fails when the app crashed, its process was replaced, or the keyboard never showed.
+#
+# usage: [KAON_SWIPE_DEFAULT=on|off] tools/ci/minified_smoke.sh path/to/app-<abi>-qa.apk [output dir]
+# KAON_SWIPE_DEFAULT says how the QA APK was built (-Pkaon.qaSwipeDefault, see app/build.gradle.kts): "on" (the default; the
+# build CI normally uses, with swipe typing on so that the swipe model runs under R8) or "off" (the shipped default: no swipe
+# model must run and ONNX Runtime must not be loaded).
+# Needs `adb` with one device, and python3. The logcat is written to <output dir>/logcat.txt whatever happens.
+#
+# What decides "crashed" is tools/ci/crash_patterns.py (a Java crash of the app, any native `Fatal signal`, the tombstone
+# header or ActivityManager/event-log entries for the package) and a changed process id or start time of the app between
+# the moment the keyboard is up and the end of the typing: a plain "is a process there" is not enough, the system
+# restarts the default keyboard when it dies.
+set -uo pipefail
+
+apk="${1:?usage: $0 apk [outdir]}"
+out="${2:-app/build/e2e-minified}"
+mkdir -p "$out"
+here="$(cd "$(dirname "$0")" && pwd)"
+
+swipe_default="${KAON_SWIPE_DEFAULT:-on}"
+pkg=io.github.namanwtf.kaon.qa
+ime="$pkg/io.github.namanwtf.kaon.ime.KaonInputMethodService"
+failures=0
+
+fail() { echo "::error::$*"; failures=$((failures + 1)); }
+log() { echo "[minified-smoke] $*"; }
+
+# Prints the evidence (and returns 0) when the log shows a crash of the app.
+crashed() {
+  adb logcat -d -b all 2>/dev/null | python3 -I "$here/crash_patterns.py" "$pkg"
+  [ "${PIPESTATUS[1]}" -eq 1 ]
+}
+
+# "pid:start time in ticks" of the app's process (the one that runs the keyboard and the settings), or nothing
+process_id() {
+  local pid
+  pid="$(adb shell pidof "$pkg" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+  [ -n "$pid" ] || return 0
+  echo "$pid:$(adb shell cat "/proc/$pid/stat" 2>/dev/null | tr -d '\r' | awk '{print $22}')"
+}
+
+# Native code of the app's own APK that the process has mapped as executable (what loading a library from the APK, or from the
+# app's lib directory, looks like in /proc/<pid>/maps: the libraries are mapped out of base.apk, so the name of the library
+# does not show; a mapping of the APK with the x permission is native code from it). Sets native_maps (one "count path" line
+# per file) and returns 0 when the maps could be read, 1 when not. Reading needs root on the emulator (`adb root` here,
+# `su` as a fallback); "could be read" is judged by libc.so, which every process has, being in them.
+native_maps=""
+read_native_maps() {
+  local pid maps how
+  pid="$(process_id | cut -d: -f1)"
+  [ -n "$pid" ] || return 1
+  # root only now (restarting adbd does not touch the app), so that nothing before this runs differently from a normal phone
+  log "adb root: $(adb root 2>&1 | tr -d '\r' | head -1)"; adb wait-for-device
+  for how in "cat /proc/$pid/maps" "su 0 cat /proc/$pid/maps" "su root cat /proc/$pid/maps"; do
+    maps="$(adb shell "$how" 2>&1 | tr -d '\r')"
+    if grep -q "libc.so" <<< "$maps"; then   # (here-strings: with pipefail, `echo | grep -q` fails on SIGPIPE)
+      native_maps="$(grep -E ' r-xp .*/data/app/.*\.(apk|so)$' <<< "$maps" | sed 's/^.* //' | sort | uniq -c || true)"
+      return 0
+    fi
+    echo "[minified-smoke] maps via '$how' not readable: $(echo "$maps" | head -2 | tr '\n' ' ' | cut -c1-200)" >&2
+  done
+  echo "[minified-smoke] adb id: $(adb shell id 2>&1 | tr -d '\r'); ro.debuggable=$(adb shell getprop ro.debuggable | tr -d '\r')" >&2
+  return 1
+}
+
+dump_ui() {
+  local tries
+  for tries in 1 2 3; do
+    adb shell uiautomator dump /sdcard/kaon-ui.xml > /dev/null 2>&1
+    adb pull /sdcard/kaon-ui.xml "$out/ui.xml" > /dev/null 2>&1
+    # A slow emulator can put a "<process> isn't responding" dialog (seen with "System UI") over everything, which hides the
+    # screen under test. Press "Wait" on it and look again. An ANR of the app itself is still found in the log by
+    # crash_patterns.py ("ANR in <package>"), so this hides nothing that decides the verdict.
+    if grep -q "isn.t responding" "$out/ui.xml" 2>/dev/null && wait_btn="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --text Wait)"; then
+      log "dismissing: $(grep -o -E 'text="[^"]*isn.t responding[^"]*"' "$out/ui.xml" | head -1)"
+      tap $wait_btn; sleep 2
+    else
+      return 0
+    fi
+  done
+}
+
+tap() { adb shell input tap "$1" "$2"; }
+
+keyboard_shown() {
+  adb shell dumpsys input_method 2>/dev/null | grep -qE "mInputShown=true|isInputShown=true|mImeWindowVis=0x[1-9a-f]"
+}
+
+# polls instead of sleeping a fixed time: up to 30 s for the keyboard
+wait_keyboard() {
+  for i in $(seq 1 30); do
+    keyboard_shown && return 0
+    [ $((i % 6)) = 0 ] && dump_ui   # (also clears an "isn't responding" dialog, see dump_ui)
+    sleep 1
+  done
+  return 1
+}
+
+adb wait-for-device
+adb shell settings put secure show_ime_with_hard_keyboard 1
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+
+log "installing $apk"
+adb uninstall "$pkg" > /dev/null 2>&1 || true
+adb install -r "$apk" || { fail "adb install failed"; exit 1; }
+adb logcat -c
+
+# Enable and select Kaon (the onboarding does this through system screens a script cannot drive).
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  adb shell ime enable "$ime" > /dev/null 2>&1
+  adb shell ime set "$ime" > /dev/null 2>&1
+  [ "$(adb shell settings get secure default_input_method | tr -d '\r')" = "$ime" ] && break
+  sleep 2
+done
+log "default keyboard: $(adb shell settings get secure default_input_method | tr -d '\r')"
+log "android $(adb shell getprop ro.build.version.release | tr -d '\r') (api $(adb shell getprop ro.build.version.sdk | tr -d '\r')), page size $(adb shell getconf PAGE_SIZE | tr -d '\r')"
+
+size="$(adb shell wm size | tr -d '\r' | sed -n 's/.*: *\([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)"
+width="${size% *}"; height="${size#* }"
+log "screen ${width}x${height}"
+
+# The keyboard fills the bottom of the screen. One round: tap along its letter rows, then slide long strokes along and across
+# them. [offset] moves the rows by a few percent of the screen height, so that repeated rounds do not all land on the same
+# pixels (the exact rows depend on the screen and the keyboard height).
+exercise_keyboard() {
+  local off="${1:-0}"
+  local y1=$((height * (66 + off) / 100)) y2=$((height * (74 + off) / 100)) y3=$((height * (82 + off) / 100))
+  for x in 10 20 30 40 50 60 70 80 90; do
+    tap $((width * x / 100)) $y1; tap $((width * x / 100)) $y2
+  done
+  for x in 15 35 55 75; do tap $((width * x / 100)) $y3; done
+  # long, slow strokes along the rows: these are swipe typing, not flicks
+  adb shell input swipe $((width * 8 / 100)) $y1 $((width * 92 / 100)) $y1 450
+  adb shell input swipe $((width * 10 / 100)) $y2 $((width * 90 / 100)) $y2 450
+  adb shell input swipe $((width * 10 / 100)) $y1 $((width * 90 / 100)) $y2 400
+  adb shell input swipe $((width * 20 / 100)) $y2 $((width * 80 / 100)) $y3 400
+  adb shell input swipe $((width * 85 / 100)) $y2 $((width * 15 / 100)) $y2 150
+  adb shell input swipe $((width * 50 / 100)) $((height * 90 / 100)) $((width * 70 / 100)) $((height * 90 / 100)) 400
+  adb shell input swipe $((width * 50 / 100)) $y2 $((width * 50 / 100)) $((height * 78 / 100)) 120
+  sleep 2
+}
+
+# The app logs one line (no user data) when the neural swipe model has really run. Polls up to $1 seconds for it.
+wait_swipe_model() {
+  for _ in $(seq 1 "$1"); do
+    adb logcat -d -s KaonSwipe 2>/dev/null | grep -q "neural swipe model ran" && return 0
+    sleep 1
+  done
+  return 1
+}
+
+# ---- scenario 1: Kaon's own onboarding, first run ----------------------------------------------------------------
+log "scenario 1: onboarding"
+adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null
+field=""
+for _ in $(seq 1 12); do
+  dump_ui
+  if field="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --class EditText)"; then break; fi
+  field=""
+  log "screen: $(grep -o -E '(text|content-desc)="[^"]+"' "$out/ui.xml" | head -8 | tr '\n' ' ' | cut -c1-220)"
+  if next="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --text Next)"; then tap $next; sleep 1; else sleep 2; fi
+done
+before=""
+swiped=0
+if [ -z "$field" ]; then
+  fail "never found the text box of the onboarding"
+else
+  log "tapping the text box at $field"
+  tap $field
+  if wait_keyboard; then
+    log "keyboard is shown"
+    before="$(process_id)"
+    log "app process $before"
+    # up to three rounds: the swipe model is built at the first swipe that reaches the decoder, which needs the layout and
+    # the word list to be ready; give each round up to 20 s to show that it ran
+    if [ "$swipe_default" = on ]; then
+      for round in 0 1 2; do
+        exercise_keyboard $((round * 3))
+        if wait_swipe_model 20; then swiped=1; break; fi
+        log "no neural swipe model line after round $((round + 1))"
+      done
+    else
+      exercise_keyboard 0
+      exercise_keyboard 3
+    fi
+  else
+    fail "scenario 1: the keyboard did not show"
+  fi
+fi
+after="$(process_id)"
+if [ -z "$after" ]; then fail "scenario 1: the app process is gone"
+elif [ -n "$before" ] && [ "$before" != "$after" ]; then fail "scenario 1: the app process changed ($before -> $after): it died and was restarted"
+else log "scenario 1: the same process all along ($after)"; fi
+adb logcat -d -b all > "$out/logcat-onboarding.txt"
+if crashed; then fail "scenario 1: crash in the log"; fi
+if [ -n "$field" ]; then
+  if read_native_maps; then maps_ok=1; else maps_ok=0; fi
+  [ "$maps_ok" = 1 ] && log "native code of the app mapped in its process: ${native_maps:-none}"
+  if [ "$swipe_default" = on ]; then
+    # R8 must not have broken the swipe model's native bridge: the model really ran (the app logs one line, no user data,
+    # when it does). The emulator is x86_64, so this says nothing about an arm64 phone, only about the minified code.
+    if [ "$swiped" = 1 ] && grep -q "KaonSwipe.*neural swipe model ran" "$out/logcat-onboarding.txt"; then log "the neural swipe model ran"
+    else fail "scenario 1: the neural swipe model never ran in the minified build in three rounds ($(grep -h 'KaonSwipe' "$out/logcat-onboarding.txt" | head -3))"; fi
+    # the control for the swipe-off leg: once the model ran, native code of the APK must show in the maps, or the check
+    # in that leg could never fail
+    if [ "$maps_ok" = 0 ]; then log "process maps are not readable here: the control for the swipe-off check could not be made"
+    elif [ -z "$native_maps" ]; then fail "scenario 1: the model ran but no native code of the APK is mapped: the maps check cannot be trusted"; fi
+  else
+    # the shipped default: swipe typing is off, so no model line and no native code of the APK in the process (the ONNX
+    # Runtime libraries are the only ones it holds that load without a path being drawn; see docs/TESTING.md)
+    if grep -q "KaonSwipe" "$out/logcat-onboarding.txt"; then fail "scenario 1: swipe typing is off by default but the swipe code logged: $(grep -h 'KaonSwipe' "$out/logcat-onboarding.txt" | head -3)"
+    else log "no swipe model line, as it must be with swipe typing off"; fi
+    if [ "$maps_ok" = 0 ]; then fail "scenario 1: process maps are not readable here, so 'no ONNX Runtime loaded' cannot be shown"
+    elif [ -n "$native_maps" ]; then fail "scenario 1: swipe typing is off by default but native code of the APK is mapped: $native_maps"
+    else log "no native code of the APK is mapped in the process, so ONNX Runtime is not loaded"; fi
+  fi
+fi
+
+# ---- scenario 2: a plain editor (the debug-only test screen is part of the qa build) ------------------------------------
+log "scenario 2: plain editor"
+adb shell am force-stop "$pkg"
+adb logcat -c
+adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.testing.EditorTestActivity" > /dev/null
+before=""
+if wait_keyboard; then
+  log "keyboard is shown"
+  before="$(process_id)"
+  exercise_keyboard
+else
+  fail "scenario 2: the keyboard did not show"
+fi
+after="$(process_id)"
+if [ -z "$after" ]; then fail "scenario 2: the app process is gone"
+elif [ -n "$before" ] && [ "$before" != "$after" ]; then fail "scenario 2: the app process changed ($before -> $after): it died and was restarted"
+else log "scenario 2: the same process all along ($after)"; fi
+adb logcat -d -b all > "$out/logcat-editor.txt"
+if crashed; then fail "scenario 2: crash in the log"; fi
+
+adb shell screencap -p /sdcard/kaon-final.png && adb pull /sdcard/kaon-final.png "$out/final.png" > /dev/null 2>&1
+cat "$out/logcat-onboarding.txt" "$out/logcat-editor.txt" > "$out/logcat.txt"
+adb shell dumpsys input_method > "$out/dumpsys-input-method.txt" 2>&1
+
+if [ "$failures" -ne 0 ]; then log "FAILED ($failures)"; exit 1; fi
+log "ok"

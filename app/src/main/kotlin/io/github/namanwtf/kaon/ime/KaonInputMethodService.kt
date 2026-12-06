@@ -29,6 +29,7 @@ import io.github.namanwtf.kaon.gesture.FlickPredictors
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gesture.GestureConfig
 import io.github.namanwtf.kaon.gesture.KeyboardGestureInterpreter
+import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
@@ -89,13 +90,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
-        provider = SuggestionProviders.factory(this)
+        provider = SafeSuggestionProvider(SuggestionProviders.factory(this))
         logic = InputLogic(provider, this)
-        logic.flickPredictor = FlickPredictors.factory(this)
+        logic.flickPredictor = SafeFlickPredictor(FlickPredictors.factory(this))
         val main = Handler(Looper.getMainLooper())
         mainHandler = main
         val timer = HandlerTimer(main)
-        swipe = SwipeTypingController(KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer)
+        swipe = SwipeTypingController(
+            KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer, guard = NeuralGuards.get(this),
+        )
         swipe.output = SwipeTypingController.Output { logic.onSwipeWords(it) }
         voice = VoiceClient(this)
         dictation = DictationController(VoiceClientEngine(voice), ServiceDictationHost(), timer)
@@ -241,7 +244,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             prefs.oneHandedRight -> OneHandedMode.RIGHT
             else -> OneHandedMode.LEFT
         }
-        kv.feedback.refreshSystemSettings()
+        swallow { kv.feedback.refreshSystemSettings() }
         kv.feedback.haptics = prefs.haptics
         kv.feedback.strength = prefs.vibrationStrength
         kv.feedback.sound = prefs.sound
@@ -329,7 +332,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * lookup; a missing add-on shows no dead key). Called when a field starts and when a setting changes.
      */
     private fun updateVoiceKey() {
-        val want = prefs.voiceKey && voice.availability() != VoiceClient.Availability.NOT_INSTALLED
+        val want = prefs.voiceKey && orElse(false) { voice.availability() != VoiceClient.Availability.NOT_INSTALLED }
         if (session.voiceKey != want) {
             session.voiceKey = want
             refreshLayout()

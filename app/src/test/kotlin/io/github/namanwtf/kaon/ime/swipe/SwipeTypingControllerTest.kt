@@ -36,6 +36,7 @@ class SwipeTypingControllerTest {
 
     private val ctl = SwipeTypingController(
         words = source,
+        guard = OpenNeuralGuard,
         deliver = { r -> if (holdDeliveries) synchronized(deliveries) { deliveries += r } else r.run() },
         engineFactory = { engines.incrementAndGet(); SwipeEngine.geometricOnly() },
         executorFactory = { SwipeTypingController.singleThread().also { executors += it } },

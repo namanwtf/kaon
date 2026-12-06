@@ -21,6 +21,7 @@ keystroke is swallowed.
 
 | Key | Default | Meaning |
 |---|---|---|
+| `swipe_typing` | **off** (0.1.2) | glide across the letters to type a word. Off by default in 0.1.2: a crash on one phone could not be reproduced and the swipe model's native code is the main suspect, so it is opt-in until confirmed on real hardware. Switch it on at the top of the Gestures and swipe screen |
 | `gesture_flick_up` | on | flick up inserts the predicted word |
 | `gesture_flick_up_hints` | on | draw that word as a small hint on the key |
 | `gesture_swipe_left_delete` | on | swipe left deletes the previous word |
@@ -29,7 +30,7 @@ keystroke is swallowed.
 | `gesture_trackpad_long_press` | off | hold a key, then drag, moves the caret (can clash with long-press habits) |
 | `gesture_swipe_right_undo` | off | swipe right undoes the last word deletion |
 
-All seven are on the Gestures screen of the settings (the hints, swipe-right and hold-to-move switches sit inside the card
+All of these are on the Gestures screen of the settings (the hints, swipe-right and hold-to-move switches sit inside the card
 of the gesture they belong to and are dimmed while that gesture is off; hold-to-move follows the space-bar trackpad switch). The first-run "all gestures" switch sets the four
 main ones only.
 

@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.1.2
+
+A fix for 0.1.1, which closed down on at least one real phone (an Honor Magic V6, Android 16) the moment its keyboard
+began to show on the second screen of Kaon's own setup. The one change you will notice is that swipe typing is now off
+by default; the rest is safeguards and checks, and no other feature was changed.
+
+### Changed
+
+- **Swipe typing is off by default.** It is opt-in until it has been confirmed on real hardware: the swipe model is the
+  only native code of Kaon's own (ONNX Runtime) and the main suspect for the crash below, which could not be
+  reproduced. With it off, none of Kaon's own swipe code runs, which means the swipe model's ONNX Runtime native library
+  is not loaded. Android itself and the Compose UI library still have native code of their own (Compose's graphics-path
+  library is loaded only on Android 13 and older, when a path is iterated; on Android 14 and newer it is not), so this
+  does not mean that no native code runs at all. To use swipe typing: Settings, Gestures and swipe, switch on Swipe
+  typing. While it is off, a note under that row says it is off by default for now; the note goes away once you switch
+  it on. The setup screen no longer suggests gliding over the letters. Anyone who has switched it on or off in the settings keeps that choice; everyone else gets the new default.
+
+### Fixed
+
+- The keyboard (and with it the settings app, which shares its process) could be taken down by its optional parts.
+  The most likely cause is swipe typing's neural model: it runs in ONNX Runtime native code, which contains matrix
+  kernels for the ARM scalable matrix extension (SME, in the newest Snapdragon chips), and a crash in native code
+  cannot be caught. This has NOT been reproduced or confirmed: CI only has x86_64 emulators, no arm64 phone and no SME
+  hardware was available, and the first run on the phone shows no stack trace. What changed, whatever the cause:
+  - The neural model is not used at all on a CPU that lists SME in `/proc/cpuinfo`; swipe typing then uses the model-free
+    decoder (less accurate, never crashes in native code). The swipe settings say so ("Using the simple decoder on this
+    phone") wherever the model is off.
+  - The first time the model is created on a phone it is bracketed by a marker written to disk first. If the process dies
+    inside it, the marker is still there at the next start and the model is switched off on that phone: one bad start,
+    then the model-free decoder, never a loop. The verdict is remembered together with Kaon's version code and the
+    phone's system build, so a new Kaon release or a system update gives the model one new try.
+  - Until the model has run once without trouble it is not built when the keyboard shows, only when a swipe needs it,
+    so the swipe model can no longer be what crashes the keyboard as it opens.
+  - Failures in the other optional features (suggestions, flick-up words, dictation, key vibration and sound, system
+    colours) are now caught where they meet the keyboard, and Errors on the background threads of suggestions, flick
+    words and swipe typing are caught too, so they degrade to "no suggestions", "no words" or "no vibration" instead of
+    ending the process. Nothing is logged about what was typed. This catches Java exceptions and Errors only: it cannot
+    stop a crash in native code, which is what the guard above is for.
+- The shipped (minified) build is now run on emulators in CI at first run, through Kaon's own setup screen, with every
+  setting at its default, and the build fails when the app crashes or its process is replaced. Four runs use a CI build
+  with swipe typing switched on (Android 14, Android 16, Android 16 with 16 KB pages and an Android 16 tablet image), so
+  that the swipe model is still run under minification and shown to have run. A fifth run (Android 16) uses the build
+  as shipped, with swipe typing off, and checks that no swipe model runs and ONNX Runtime is not loaded. Before, CI only ever ran the debug build with every
+  setting pinned. It cannot stand in for an arm64 phone.
+
+### Known gaps
+
+- Not run on a real phone, arm64 or otherwise: the fix for the crash above is unproven on the device that showed it.
+  If 0.1.2 still closes down on keyboard open, swipe typing is not the cause.
+
 ## 0.1.1
 
 Adds keyboards for 23 more languages (33 layouts for 32 languages in all) and tightens what the keyboard and the voice

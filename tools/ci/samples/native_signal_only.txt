@@ -1,0 +1,1 @@
+12-06 06:15:02.011  2436  2545 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 2545 (kaon-swipe), pid 2436 (amanwtf.kaon.qa)

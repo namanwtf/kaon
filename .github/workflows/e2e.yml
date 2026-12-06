@@ -99,3 +99,90 @@ jobs:
           path: app/build/ui-screenshots
           if-no-files-found: warn
           retention-days: 14
+
+  # The code that ships is minified (R8) and shrunk; the job above only ever runs the debug build. This one builds the
+  # "qa" build type (the release configuration, signed with the debug key; see app/build.gradle.kts), installs it on a fresh
+  # emulator with every setting at its default and walks Kaon's own first-run onboarding to its text box, opens the keyboard
+  # and types on it (tools/ci/minified_smoke.sh). It fails when the app crashes or its process is replaced. Run on API 34, API 36,
+  # API 36 with 16 KB pages and an API 36 tablet. A real arm64 phone is still the one thing it cannot be: the emulators are x86_64.
+  minified:
+    name: Minified build, first run (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the same API as the debug job above
+          - name: API 34
+            api: 34
+            target: default
+            profile: pixel_6
+          # Android 16 is what the phone that crashed runs: edge-to-edge for the keyboard window, the targetSdk 37 behaviours
+          - name: API 36
+            api: 36
+            target: google_apis
+            profile: pixel_6
+          # the same with 16 KB memory pages, as many Android 16 phones have
+          - name: API 36, 16 KB pages
+            api: 36
+            target: google_apis_ps16k
+            profile: pixel_6
+          # a tablet-sized screen, like the unfolded inner display of a foldable
+          - name: API 36, tablet
+            api: 36
+            target: google_apis_tablet
+            profile: pixel_tablet
+          # the build as shipped: swipe typing OFF by default. The legs above run the qa build with it on, so that the swipe
+          # model runs under R8; this one checks that with it off no model runs and ONNX Runtime is not loaded.
+          - name: API 36, shipped default (swipe off)
+            api: 36
+            target: google_apis
+            profile: pixel_6
+            swipe: 'off'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108"
+
+      # split per ABI like the release workflow does: the x86_64 APK is what the emulator installs
+      - name: Build the minified QA APKs
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true -Pkaon.qaSwipeDefault=${{ matrix.swipe == 'off' && 'false' || 'true' }} :app:assembleQa
+
+      - name: Run it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.target }}
+          profile: ${{ matrix.profile }}
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: KAON_SWIPE_DEFAULT=${{ matrix.swipe || 'on' }} tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/e2e-minified
+
+      - name: Upload the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: minified-e2e-${{ matrix.api }}-${{ matrix.target }}-swipe-${{ matrix.swipe || 'on' }}
+          path: app/build/e2e-minified
+          if-no-files-found: ignore
+          retention-days: 7

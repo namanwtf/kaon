@@ -1,0 +1,11 @@
+12-06 06:15:01.700  1001  1001 I ActivityManager: Start proc 2436:io.github.namanwtf.kaon.qa/u0a212 for service {io.github.namanwtf.kaon.qa/io.github.namanwtf.kaon.ime.KaonInputMethodService}
+12-06 06:15:01.900  2436  2436 I KaonSwipe: neural swipe model ran
+12-06 06:15:02.000  2436  2436 D InputMethodService: showWindow: draw
+12-06 06:15:03.000  1001  1001 I am_proc_start: [0,2436,10212,io.github.namanwtf.kaon.qa,service,{io.github.namanwtf.kaon.qa/io.github.namanwtf.kaon.ime.KaonInputMethodService}]
+12-06 06:15:04.000  1001  1001 I am_create_service: [0,111,.ime.KaonInputMethodService,10212,2436]
+12-06 06:15:04.500  900   900  E AndroidRuntime: Process: some.other.app, PID: 900
+12-06 06:15:05.000  3000  3000 W ActivityManager: Process io.github.namanwtf.kaon.qa2 (pid 3000) has died: fg  TOP
+12-06 06:15:06.000  1001  1001 I am_proc_died: [0,3000,io.github.namanwtf.kaon.qa2,200,2000]
+12-06 06:15:07.000  3000  3000 E AndroidRuntime: FATAL EXCEPTION: main
+12-06 06:15:07.001  3000  3000 E AndroidRuntime: Process: io.github.namanwtf.kaon.qa2, PID: 3000
+12-06 06:15:08.000  4100  4150 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 4150 (RenderThread), pid 4100 (ogle.android.gms)

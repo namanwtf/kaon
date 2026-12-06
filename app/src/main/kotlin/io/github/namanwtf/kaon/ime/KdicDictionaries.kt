@@ -53,6 +53,8 @@ class KdicDictionaries(private val source: DictionarySource) {
             null
         } catch (e: RuntimeException) {
             null // KdicFormatException and friends: a damaged file means no suggestions, not a crash
+        } catch (e: OutOfMemoryError) {
+            null // no room for the words: no suggestions, the keyboard stays up
         }
         language = lang
         dictionary = d

@@ -29,13 +29,21 @@ class KeyFeedback(context: Context) {
     /** 0..100 */
     var volume = 50
 
-    private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-    } else {
-        @Suppress("DEPRECATION")
-        context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    private val vibrator: Vibrator? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+    } catch (_: Exception) {
+        null
     }
-    private val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private val audio = try {
+        context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    } catch (_: Exception) {
+        null
+    }
 
     // One effect per strength, rebuilt only when the strength changes.
     private var effect: VibrationEffect? = null
@@ -45,21 +53,28 @@ class KeyFeedback(context: Context) {
     fun refreshSystemSettings() {
         systemHaptics = try {
             Settings.System.getInt(resolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0
-        } catch (_: RuntimeException) {
+        } catch (_: Exception) {
             true
         }
     }
 
     /** A key went down. */
     fun keyDown(view: View, type: KeyType) {
-        if (haptics && systemHaptics) vibrate(view)
-        if (sound) playClick(type)
+        // feedback is a nicety: a vibrator or audio service that throws (a vendor ROM, a revoked permission) must not end a key press
+        try {
+            if (haptics && systemHaptics) vibrate(view)
+            if (sound) playClick(type)
+        } catch (_: Exception) {
+        }
     }
 
     /** A long press opened a popup (or the language picker). */
     fun longPress(view: View) {
         if (haptics && systemHaptics) {
-            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            try {
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -68,7 +83,12 @@ class KeyFeedback(context: Context) {
      * switches as key presses: nothing when haptics are off in Kaon or in the system, whatever the strength setting says.
      */
     fun tick(view: View) {
-        if (haptics && systemHaptics) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (haptics && systemHaptics) {
+            try {
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun vibrate(view: View) {

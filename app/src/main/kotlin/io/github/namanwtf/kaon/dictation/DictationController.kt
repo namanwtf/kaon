@@ -101,10 +101,17 @@ interface DictationEngine {
 
 /** [DictationEngine] backed by the real client. */
 class VoiceClientEngine(private val client: VoiceClient) : DictationEngine {
-    override fun availability(): VoiceClient.Availability = client.availability()
-    override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean = client.start(options, callback)
-    override fun stop() = client.stop()
-    override fun release() = client.release()
+    // Dictation is an optional add-on: whatever the package manager or the bind throws (a SecurityException, a dead binder,
+    // a vendor ROM's surprise), the keyboard degrades to "no dictation", it does not go down with it.
+    override fun availability(): VoiceClient.Availability =
+        try { client.availability() } catch (_: Exception) { VoiceClient.Availability.NOT_INSTALLED }
+
+    override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean =
+        try { client.start(options, callback) } catch (_: Exception) { false }
+
+    override fun stop() = try { client.stop() } catch (_: Exception) {}
+
+    override fun release() = try { client.release() } catch (_: Exception) {}
 }
 
 /** One-shot timer on the main thread; a fake in the tests. */

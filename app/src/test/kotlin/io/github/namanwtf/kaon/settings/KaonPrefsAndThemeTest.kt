@@ -74,7 +74,7 @@ class KaonPrefsTest {
         assertTrue(prefs.autoCapitalise)
         assertTrue(prefs.autoCorrect)
         assertTrue(prefs.suggestions)
-        assertTrue(prefs.swipeTyping)
+        assertFalse(prefs.swipeTyping) // opt-in in 0.1.2 (see SwipeDefaultTest)
         assertTrue(prefs.gestureFlickUp && prefs.gestureSwipeLeftDelete && prefs.gestureSwipeDownSymbols && prefs.gestureTrackpad)
         assertFalse(prefs.incognitoForce)
         assertEquals(listOf("en_qwerty"), prefs.enabledLayouts)

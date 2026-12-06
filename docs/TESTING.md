@@ -63,6 +63,55 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one
   toggleable node whose merged text holds its title and summary, which is what the test matches.
 
+## The minified build (first run)
+
+The build people install is minified with R8 and its resources are shrunk; the emulator tests above run the debug build,
+which is neither, with every setting pinned by `ImeRule`. Bugs of the "works in debug" kind (R8 removing or renaming
+something, a default setting nobody tests) therefore need their own check: the `minified` job in `e2e.yml`.
+
+* The `qa` build type (`app/build.gradle.kts`) is the release configuration (same R8 and resource shrinking, same
+  `proguard-rules.pro`, split per ABI like the release workflow) signed with the debug key, with its own application id
+  (`.qa`) and the debug-only `EditorTestActivity`. It is never published.
+* `tools/ci/minified_smoke.sh` installs it on a fresh emulator, enables and selects Kaon, leaves every setting at its
+  default, opens Kaon's own onboarding, walks it to the "Try it" text box (`tools/ci/ui_find.py` reads the `uiautomator`
+  dump), taps the box so that the keyboard opens, then taps and slides over the keys; it repeats that in a plain editor. The
+  job has five legs (all x86_64 emulators), see "What each leg tests" below. It fails when:
+  * the log (all buffers) shows a Java crash of the app (`FATAL EXCEPTION`, then `Process: <package>`), a native `Fatal
+    signal N` of the app (the kernel names the process by the last 15 characters of its package name, which is matched,
+    so another process's signal does not fail the run), the tombstone header `>>> <package> <<<`, `ANR in <package>`, `Process <package> (pid N) has died`, or
+    `am_crash` / `am_anr` / `am_proc_died` for the package (`tools/ci/crash_patterns.py`);
+  * the app's process id or start time differs between the keyboard being up and the end of the typing (the system restarts
+    a keyboard that died, so "a process exists" proves nothing), or no process is left;
+  * the keyboard does not show within 30 s;
+  * on the swipe-on legs, the neural swipe model did not run (the app logs one line, `KaonSwipe: neural swipe model ran`,
+    no user data); on the swipe-off leg, any `KaonSwipe` line appears, or any native code of the APK is mapped as executable
+    in the app's process (read from `/proc/<pid>/maps` after `adb root`, which is done only at that point; Android maps the libraries out of the APK, so the
+    check is "an executable mapping of the app's own APK", not a library name. If the maps cannot be read the swipe-off leg
+    fails rather than pass without evidence).
+  A slow emulator sometimes shows a "System UI isn't responding" dialog over everything; the script presses "Wait" on any
+  such dialog and looks again (an ANR of the app itself is still found in the log and fails the run).
+  The log is uploaded as the `minified-e2e-<api>-<target>-swipe-<on|off>` artifacts. The Java detection was proven on a throwaway branch
+  with a deliberate uncaught Error; the native patterns are unit tested against realistic log lines
+  (`python3 -I tools/test_crash_patterns.py`, samples in `tools/ci/samples/`, run in `ci.yml`), not against a real
+  native crash.
+* What each leg tests. All five install the minified `qa` APK and run the same onboarding and plain-editor scenarios.
+  The `qa` build type has `SWIPE_TYPING_DEFAULT` true so that CI runs the swipe model under R8; the shipped release build
+  has it false.
+  * API 34, API 36, API 36 with 16 KB pages, API 36 tablet: the `qa` build as is (swipe typing on by default). Beyond the
+    common checks, the swipe model must have run (log line) and, when the maps are readable, native code of the APK must be
+    mapped: this is the control that shows the swipe-off check can fail.
+  * API 36, shipped default (swipe off): the same `qa` build built with `-Pkaon.qaSwipeDefault=false`, so its
+    swipe-typing default is the one users get. Beyond the common checks, no `KaonSwipe` line may appear and
+    no native code of the APK may be mapped: the ONNX Runtime libraries are the only native code the APK loads on these
+    Android versions without a path being drawn (Compose's graphics-path library is only loaded on Android 13 and older).
+    That is the claim that, with swipe typing off, the swipe model's native library
+    is not loaded. It says nothing about Android's or Compose's own native code.
+* What it cannot be is an arm64 phone: the emulators are x86_64, so a crash in native code that only arm64 (or one CPU
+  feature such as SME) reaches is invisible to it. `NeuralGuard` (in `ime/swipe`) mitigates that class of failure for the
+  swipe model; it does not remove it.
+* `MinifiedBuildRulesTest` (JVM, seconds) fails when a shipped source looks something up by name (`getIdentifier`,
+  `Class.forName`, `ServiceLoader`...): those break under R8 and the resource shrinker unless a keep rule is added.
+
 ## Gesture tests
 
 They need the keyboard service to use the gesture classifier, which it now does. They are skipped (reported as skipped, not

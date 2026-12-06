@@ -97,7 +97,7 @@ class KdicFlickPredictor(
                     if (synchronized(this) { gen != generation }) return@execute // released since: do not build for nobody
                     val d = dictionaries.get(languageId) ?: return@execute
                     synchronized(this) { if (gen == generation) engineFor(languageId, d) }
-                } catch (_: RuntimeException) {
+                } catch (_: Throwable) {
                     // the first question will try again
                 }
             }

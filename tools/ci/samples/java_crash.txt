@@ -1,0 +1,6 @@
+12-06 06:15:01.700  2436  2436 I ActivityManager: Start proc 2436:io.github.namanwtf.kaon.qa/u0a212 for service {io.github.namanwtf.kaon.qa/io.github.namanwtf.kaon.ime.KaonInputMethodService}
+12-06 06:15:01.719  2436  2545 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-06 06:15:01.719  2436  2545 E AndroidRuntime: Process: io.github.namanwtf.kaon.qa, PID: 2436
+12-06 06:15:01.719  2436  2545 E AndroidRuntime: java.lang.NoClassDefFoundError: Failed resolution of: Lai/onnxruntime/OrtEnvironment;
+12-06 06:15:01.719  2436  2545 E AndroidRuntime: 	at io.github.namanwtf.kaon.swipe.OnnxEmissionModel.ensureLoaded(Unknown Source:0)
+12-06 06:15:01.790  1001  1001 W ActivityManager: Process io.github.namanwtf.kaon.qa (pid 2436) has died: fg  IME

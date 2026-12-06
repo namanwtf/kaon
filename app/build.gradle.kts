@@ -17,6 +17,14 @@ val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
     .filter { it.name.endsWith(".kdic") && it.name.removeSuffix(".kdic") !in layoutLanguages }
     .map { it.name }.sorted()
 
+androidComponents {
+    // the QA build type is built and installed, not unit tested (the debug and release variants already are)
+    beforeVariants(selector().withBuildType("qa")) { variant ->
+        (variant as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = false
+        (variant as? com.android.build.api.variant.HasAndroidTestBuilder)?.androidTest?.enable = false
+    }
+}
+
 android {
     namespace = "io.github.namanwtf.kaon"
     compileSdk = 37
@@ -34,11 +42,15 @@ android {
         applicationId = "io.github.namanwtf.kaon"
         minSdk = 26
         targetSdk = 37
-        versionCode = 101
-        versionName = "0.1.1"
+        versionCode = 102
+        versionName = "0.1.2"
         if (!splitAbis) {
             ndk { abiFilters += kaonAbis }
         }
+        // Swipe typing is OFF by default in the shipped builds (release and debug): its neural model is the only native code
+        // the keyboard runs, and a crash on one real phone could not be reproduced. The qa build type turns it on so that CI
+        // still runs the model under R8 (see tools/ci/minified_smoke.sh). KaonPrefs.Defaults reads this.
+        buildConfigField("boolean", "SWIPE_TYPING_DEFAULT", "false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // no emulator test may hang the job: the runner fails a test that takes longer than this
         testInstrumentationRunnerArguments["timeout_msec"] = "180000"
@@ -68,6 +80,29 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+        }
+        // QA: exactly the release configuration (R8 minification, resource shrinking, the same proguard files), signed with the
+        // debug key, with its own application id so it installs next to anything else, and carrying the debug-only
+        // EditorTestActivity. It exists so the emulator can run the code that ships (see tools/ci/minified_smoke.sh and the
+        // "minified" job in e2e.yml); it is never published. Keep it in step with `release`: it must not diverge in shrinking.
+        create("qa") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".qa"
+            versionNameSuffix = "-qa"
+            matchingFallbacks += "release"
+            isDebuggable = false
+            // the one deliberate difference from release: CI exercises the neural swipe model in the minified build
+            // (-Pkaon.qaSwipeDefault=false builds the qa type with the shipped default, for the CI leg that runs it)
+            buildConfigField("boolean", "SWIPE_TYPING_DEFAULT", project.findProperty("kaon.qaSwipeDefault")?.toString() ?: "true")
+        }
+    }
+
+    sourceSets {
+        // the test screen the emulator can type into (a bare EditText); a debug-only source set otherwise
+        getByName("qa") {
+            kotlin.directories.add("src/debug/kotlin")
+            manifest.srcFile("src/debug/AndroidManifest.xml")
         }
     }
 

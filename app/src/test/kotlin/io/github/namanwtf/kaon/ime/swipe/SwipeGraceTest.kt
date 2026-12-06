@@ -69,6 +69,7 @@ class SwipeGraceTest {
     private val ctl = SwipeTypingController(
         words = source,
         deliver = { it.run() },
+        guard = OpenNeuralGuard,
         engineFactory = { engines.incrementAndGet(); SwipeEngine(CountingModel(closed)) },
         executorFactory = { SwipeTypingController.singleThread().also { executors += it }.let { CountingExecutor(it, jobs) } },
         timer = timer,
@@ -237,6 +238,7 @@ class SwipeGraceTest {
         val plain = SwipeTypingController(
             words = source,
             deliver = { it.run() },
+            guard = OpenNeuralGuard,
             engineFactory = { engines.incrementAndGet(); SwipeEngine.geometricOnly() },
             executorFactory = { SwipeTypingController.singleThread().also { executors += it } },
         )

@@ -141,7 +141,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SUGGESTIONS = true
         const val DOUBLE_SPACE_PERIOD = true
         const val SMART_PUNCTUATION = true
-        const val SWIPE_TYPING = true
+        /**
+         * Off in every shipped build (see `SWIPE_TYPING_DEFAULT` in app/build.gradle.kts): swipe typing is opt-in in 0.1.2, so that no
+         * native code runs when the keyboard opens. Only the `qa` build type (CI) turns it on.
+         */
+        val SWIPE_TYPING: Boolean = io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT
         const val GESTURE_FLICK_UP = true
         const val GESTURE_FLICK_UP_HINTS = true
         const val GESTURE_SWIPE_LEFT_DELETE = true

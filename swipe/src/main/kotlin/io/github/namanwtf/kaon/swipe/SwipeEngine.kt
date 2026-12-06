@@ -56,6 +56,11 @@ class SwipeEngine(
     var lastDecodeError: Throwable? = null
         private set
 
+    /** True once the neural model has produced emissions for a swipe (so its native session exists and has run). */
+    @Volatile
+    var neuralHasRun: Boolean = false
+        private set
+
     /** True while the neural model is in use (it may still fail on first use). */
     val usesNeuralModel: Boolean get() = neural != null
 
@@ -144,6 +149,7 @@ class SwipeEngine(
         if (model != null) {
             try {
                 val out = model.emit(features, padded)
+                neuralHasRun = true
                 // a model that produces non-finite output is not trusted for this swipe
                 if (out.isFinite()) {
                     emissions = out

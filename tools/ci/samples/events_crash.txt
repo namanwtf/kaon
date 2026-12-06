@@ -1,0 +1,1 @@
+12-06 06:15:02.100  1001  1022 I am_crash: [2436,0,io.github.namanwtf.kaon.qa,551485000,java.lang.NoClassDefFoundError,deliberate,Thread.java,0]
