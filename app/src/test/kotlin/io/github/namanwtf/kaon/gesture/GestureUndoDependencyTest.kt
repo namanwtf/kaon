@@ -16,6 +16,7 @@ class GestureUndoDependencyTest {
     @Test
     fun undoNeedsDeleteToBeOn() {
         prefs.gestureSwipeRightUndo = true
+        prefs.gestureSwipeLeftDelete = true
         assertTrue(GestureConfig.from(prefs, profile).swipeRightUndo)
         prefs.gestureSwipeLeftDelete = false
         assertFalse(GestureConfig.from(prefs, profile).swipeRightUndo, "its row shows as disabled, so it must not stay active")
