@@ -104,7 +104,7 @@ object TextUtil {
     private fun isCodeToken(t: CharSequence): Boolean {
         if (t.isEmpty()) return false
         val s = t.toString()
-        if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("www.") || s.indexOf('@') > 0) return false // an address in a sentence
+        if (s.contains("://") || s.startsWith("www.") || s.indexOf('@') > 0) return false // an address in a sentence
         if (SNAKE.containsMatchIn(s) || CAMEL.containsMatchIn(s) || CALL.containsMatchIn(s)) return true
         if (s == "=" || CODE_SYMBOLS.any { s.contains(it) }) return true
         if (s.length > 2 && (s.startsWith("/") || s.startsWith("~/") || s.startsWith("./") || s.startsWith("../")) && s.any { it.isLetter() }) return true
