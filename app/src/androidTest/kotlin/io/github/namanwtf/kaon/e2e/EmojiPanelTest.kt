@@ -56,9 +56,14 @@ class EmojiPanelTest : KeyboardTestBase() {
         find(context.getString(R.string.toolbar_emoji)).click()
         find("grinning face", Waits.SLOW_TIMEOUT_MS).click()
         Waits.untilEquals("the field", "😀") { robot.text() }
-        val panel = find(context.getString(R.string.emoji_panel_description))
-        assertTrue("the panel (${panel.visibleBounds}) takes the keys' place (${keys})", kotlin.math.abs(panel.visibleBounds.height() - keys.height()) <= 4)
-        find(context.getString(R.string.emoji_delete)).click()
+        // the panel's own buttons lie inside the place the keys had (the panel root is called "Emoji", like the toolbar button, so it is not looked up by name)
+        val delete = find(context.getString(R.string.emoji_delete))
+        val back = find(context.getString(R.string.emoji_back_to_letters))
+        for ((name, button) in listOf("delete" to delete, "back" to back)) {
+            val b = button.visibleBounds
+            assertTrue("the $name button ($b) lies inside the keys' place ($keys)", b.top >= keys.top - 4 && b.bottom <= keys.bottom + 4 && b.left >= keys.left - 4 && b.right <= keys.right + 4)
+        }
+        delete.click()
         Waits.untilEquals("the field after backspace in the panel", "") { robot.text() }
     }
 }
