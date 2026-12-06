@@ -15,6 +15,7 @@ import android.view.inputmethod.InputConnection
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.LayerKind
+import io.github.namanwtf.kaon.keyboard.ShiftState
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
@@ -156,5 +157,38 @@ class ViewRecreationTest {
         root = service.onCreateInputView() as ViewGroup
         startField()
         assertEquals(LayerKind.LETTERS, keyboardOf(root).currentLayout!!.kind)
+    }
+
+    private fun lockCapsOn(view: KeyboardView) {
+        // two quick taps on shift, as the touch handling does (the machine is private to the view)
+        val f = KeyboardView::class.java.getDeclaredField("shift").apply { isAccessible = true }
+        val machine = f.get(view) as io.github.namanwtf.kaon.keyboard.ShiftStateMachine
+        machine.onShiftDown(); machine.onShiftUp(1_000)
+        machine.onShiftDown(); machine.onShiftUp(1_100)
+    }
+
+    @Test
+    fun aConfigurationChangeInTheSameFieldKeepsCapsLock() {
+        root = service.onCreateInputView() as ViewGroup
+        startField()
+        lockCapsOn(keyboardOf(root))
+        assertEquals(ShiftState.LOCKED, keyboardOf(root).shiftState)
+
+        service.onConfigurationChanged(Configuration(app.resources.configuration))
+        root = service.onCreateInputView() as ViewGroup
+        startField()
+        assertEquals(ShiftState.LOCKED, keyboardOf(root).shiftState, "caps lock survives the fold or rotation")
+    }
+
+    @Test
+    fun anotherFieldStartsWithShiftOffEvenAfterAConfigurationChange() {
+        root = service.onCreateInputView() as ViewGroup
+        startField(fieldId = 3)
+        lockCapsOn(keyboardOf(root))
+
+        service.onConfigurationChanged(Configuration(app.resources.configuration))
+        root = service.onCreateInputView() as ViewGroup
+        startField(fieldId = 9)
+        assertEquals(ShiftState.OFF, keyboardOf(root).shiftState)
     }
 }

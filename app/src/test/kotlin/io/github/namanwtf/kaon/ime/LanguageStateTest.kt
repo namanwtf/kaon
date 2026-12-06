@@ -3,7 +3,6 @@ package io.github.namanwtf.kaon.ime
 import android.app.Application
 import android.content.Context
 import android.os.Looper
-import android.os.SystemClock
 import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
@@ -25,8 +24,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.Duration
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The language on the keyboard, in the settings and in the system's subtype list must not drift apart. */
 @RunWith(RobolectricTestRunner::class)
@@ -113,8 +112,6 @@ class LanguageStateTest {
 
     @Test
     fun aChoiceInTheSystemPickerSwitchesTheLanguage() {
-        SystemClock.setCurrentTimeMillis(SystemClock.currentThreadTimeMillis() + 60_000)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
         systemAnnounces(subtype("fr_azerty"))
         assertEquals("fr_azerty", shown)
         assertEquals("fr_azerty", prefs.currentLayout)
@@ -131,14 +128,39 @@ class LanguageStateTest {
         assertEquals("fr_azerty", shown)
     }
 
+    /** The strip's and the whole keyboard's measured heights, in pixels, on a 1080 px wide screen. */
+    private fun measured(): Pair<Int, Int> {
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        return strip.measuredHeight to root.measuredHeight
+    }
+
     @Test
     fun theStripKeepsItsSpaceInFieldsWithoutSuggestions() {
         startField(InputType.TYPE_CLASS_TEXT)
-        val heightField = strip.visibility
+        val (stripHeight, total) = measured()
+        assertEquals(View.VISIBLE, strip.visibility, "a plain text field shows the strip")
+        assertTrue(stripHeight > 0 && total > stripHeight)
+
         startField(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
-        assertEquals(View.INVISIBLE, strip.visibility, "hidden but still measured: the keyboard keeps one height")
+        assertEquals(View.INVISIBLE, strip.visibility)
+        assertEquals(stripHeight to total, measured(), "hidden but still measured: the keyboard keeps one height")
+
         startField(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         assertEquals(View.INVISIBLE, strip.visibility)
-        assertEquals(View.VISIBLE, heightField, "and a plain text field shows it")
+        assertEquals(stripHeight to total, measured())
+    }
+
+    @Test
+    fun aLanguageChosenWhileTheKeyboardIsHiddenIsAnnouncedSoALateSystemAnswerCannotRevertIt() {
+        service.onWindowHidden()
+        prefs.currentLayout = "fr_azerty"
+        idle()
+        assertEquals("fr_azerty", shown)
+        systemAnnounces(subtype("en_qwerty")) // the system still has the old subtype and says so
+        assertEquals("fr_azerty", shown)
+        assertEquals("fr_azerty", prefs.currentLayout)
     }
 }

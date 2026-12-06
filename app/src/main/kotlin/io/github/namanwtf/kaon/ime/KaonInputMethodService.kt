@@ -136,6 +136,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // The system calls this again after a rotation, fold or unfold, and the new views start in their built-in default
         // look: whatever theme this service applied to the previous views must be applied to these as well.
         theme = null
+        // the shift or caps lock the user set on the old view is put on the new one when the same field starts again
+        if (configRestartPending) keyboardView?.shiftState?.takeIf { it != ShiftState.OFF }?.let { carriedShift = it }
         val kv = KeyboardView(this)
         kv.listener = this
         kv.gestureHost = ServiceGestureHost()
@@ -190,6 +192,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** The system rebuilt the keyboard window for a configuration change and will start the input view again. */
     private var configRestartPending = false
 
+    /** Shift or caps lock of the view that a configuration change replaced, for the new view. */
+    private var carriedShift: ShiftState? = null
+
     /** An input view was started and has not been finished or hidden since. */
     private var inputViewStarted = false
 
@@ -214,8 +219,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // (the app re-reading its state) keeps it; a restart that changed the field's kind or id is a different field.
         if (!restart || field != lastField) dictation.cancel()
         lastField = field
+        val shiftToKeep = carriedShift
+        carriedShift = null
         keyboardView?.let {
-            if (!restart) it.resetShift()
+            if (!restart) it.resetShift() else if (shiftToKeep != null) it.restoreShift(shiftToKeep)
             it.setEnterAction(profile.enter)
         }
         applySettings(animateTheme = false) // ends in logic.refresh()
@@ -228,6 +235,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onFinishInputView(finishingInput: Boolean) {
         configRestartPending = false
+        carriedShift = null
         inputViewStarted = false
         if (finishingInput) dictation.cancel()
         keyboardView?.cancelTouches()
@@ -238,6 +246,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onWindowHidden() {
         configRestartPending = false
+        carriedShift = null
         inputViewStarted = false
         // the keyboard is gone: the swipe model and lexicon are freed after a short grace period (one timer, no polling), what
         // was learned is saved and the dictionary freed
@@ -302,6 +311,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.feedback.volume = prefs.soundVolume
 
         val c = logic.config
+        val flickWasWanted = c.flickWords && c.suggestions
         c.autoCapitalise = prefs.autoCapitalise
         c.autoCorrect = prefs.autoCorrect
         c.suggestions = prefs.suggestions
@@ -312,6 +322,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
         val gc = GestureConfig.from(prefs, profile)
         c.flickWords = gc.predictsWords
+        // switched on while a field is open: the hints need the engine, which is otherwise only prepared when a field starts
+        if (inputViewStarted && !flickWasWanted && c.flickWords && c.suggestions) logic.prepareFlickWords(session.languageId)
         kv.flickHintsVisible = gc.hints
         gestures?.config = gc
 
@@ -407,6 +419,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // no field is being edited: only the state changes, nothing is read from or written to an editor
         session.setLanguage(id)
         if (prefs.currentLayout != session.languageId) prefs.currentLayout = session.languageId
+        announceLanguage(session.languageId) // so that a stale system subtype cannot switch the language back later
         applyLanguageToLogic()
         refreshLayout()
         updateSwipe()
