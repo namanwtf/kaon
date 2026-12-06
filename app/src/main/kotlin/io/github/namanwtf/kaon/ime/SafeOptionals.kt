@@ -47,6 +47,8 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
 
     override fun onCarefulCorrection(on: Boolean) = swallow { inner.onCarefulCorrection(on) }
 
+    override fun onWordsWanted(wanted: Boolean) = swallow { inner.onWordsWanted(wanted) }
+
     override fun forgetWord(word: String, languageId: String): Boolean = orElse(false) { inner.forgetWord(word, languageId) }
 
     override fun release() = swallow { inner.release() }

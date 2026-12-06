@@ -1757,6 +1757,8 @@ class KeyboardView(context: Context) : View(context) {
             cellWidth = cellW, cellHeight = rowHeight * 0.95f, maxCols = MAX_POPUP_COLS, gap = 4f * density,
         )
         t.popupSel = t.popup.indexAt(t.lastX, t.lastY)
+        // an action (the comma's gear) is never what a plain hold chooses: the finger has to slide onto it
+        if (PopupActions.isAction(items.getOrElse(t.popupSel) { "" })) t.popupSel = items.indexOfFirst { !PopupActions.isAction(it) }
         t.popupOpen = true
         t.longPressFired = true
         feedback.longPress(this)
@@ -2178,12 +2180,22 @@ class KeyboardView(context: Context) : View(context) {
             if (key.type == KeyType.DELETE) {
                 node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(ACTION_DELETE_WORD, resources.getString(R.string.key_delete_word)))
             }
+            // what the long-press popup offers besides characters (the comma's gear, emoji, other keyboards), as actions of the key
+            for (item in key.popups) {
+                val i = PopupActions.ALL.indexOf(item)
+                if (i >= 0) node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(ACTION_POPUP_FIRST + i, resources.getString(POPUP_ACTION_LABELS[i])))
+            }
         }
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
             val key = layout?.keys?.getOrNull(id) ?: return false
             if (action == ACTION_DELETE_WORD && key.type == KeyType.DELETE) {
                 gestureHost.onDeleteWord()
+                return true
+            }
+            val popupAction = PopupActions.ALL.getOrNull(action - ACTION_POPUP_FIRST)
+            if (popupAction != null && popupAction in key.popups) {
+                listener?.onPopupAction(popupAction)
                 return true
             }
             if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
@@ -2266,6 +2278,10 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Custom accessibility action of the delete key: delete the previous word. */
         const val ACTION_DELETE_WORD = 0x4B_0001
+
+        /** Accessibility actions for [PopupActions.ALL], in that order: this id plus the index. */
+        const val ACTION_POPUP_FIRST = 0x4B_0010
+        private val POPUP_ACTION_LABELS = intArrayOf(R.string.toolbar_settings, R.string.key_emoji, R.string.popup_keyboards)
         private const val MAX_POPUP_COLS = 7
 
         /** A swipe starts once the finger is this many touch slops (the system's tap tolerance) from where it went down, at least. */

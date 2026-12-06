@@ -82,7 +82,20 @@ class PopupActionKeyTest {
     }
 
     @Test
-    fun holdingTheCommaOffersTheSettingsAndChoosingThemTypesNothing() {
+    fun holdingTheCommaAndLettingGoTypesAComma() {
+        val view = attached()
+        view.longPressDelayMs = 300
+        val rec = Recorder().also { view.listener = it }
+        val (x, y) = centreOf(view, KeyType.COMMA)
+        touch(view, MotionEvent.ACTION_DOWN, x, y)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        touch(view, MotionEvent.ACTION_UP, x, y)
+        assertEquals(listOf(","), rec.texts)
+        assertTrue(rec.actions.isEmpty(), "an action needs the finger to move onto it: ${rec.actions}")
+    }
+
+    @Test
+    fun slidingOntoTheGearOpensTheSettingsAndTypesNothing() {
         val view = attached()
         view.longPressDelayMs = 300
         val rec = Recorder().also { view.listener = it }
@@ -92,9 +105,28 @@ class PopupActionKeyTest {
         // the open popup draws its gear (an icon, not the private-use character)
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bmp))
-        touch(view, MotionEvent.ACTION_UP, x, y)
+        val r = Rect()
+        assertTrue(view.keyRect(layout.keys.indexOfFirst { it.type == KeyType.COMMA }, r))
+        val gearX = x + 3 * maxOf(r.width(), r.height()) // past the last cell: the nearest cell is the gear, after the comma
+        touch(view, MotionEvent.ACTION_MOVE, gearX, y)
+        touch(view, MotionEvent.ACTION_UP, gearX, y)
         assertEquals(listOf(PopupActions.SETTINGS), rec.actions)
-        assertTrue(rec.texts.none { PopupActions.isAction(it) }, "an action is never typed: ${rec.texts}")
+        assertTrue(rec.texts.isEmpty(), "an action is never typed: ${rec.texts}")
+    }
+
+    @Test
+    fun aScreenReaderOffersTheCommaActionsByName() {
+        val view = attached()
+        val rec = Recorder().also { view.listener = it }
+        val i = layout.keys.indexOfFirst { it.type == KeyType.COMMA }
+        val provider = androidx.core.view.ViewCompat.getAccessibilityDelegate(view)!!.getAccessibilityNodeProvider(view)!!
+        val node = provider.createAccessibilityNodeInfo(i)!!
+        val custom = node.actionList.filter { it.id == KeyboardView.ACTION_POPUP_FIRST }
+        assertEquals(listOf("Settings"), custom.map { it.label.toString() })
+        assertTrue(provider.performAction(i, KeyboardView.ACTION_POPUP_FIRST, null))
+        assertEquals(listOf(PopupActions.SETTINGS), rec.actions)
+        assertTrue(rec.texts.isEmpty())
+        assertTrue(node.actionList.none { it.id == KeyboardView.ACTION_POPUP_FIRST + 2 }, "only the actions the key offers")
     }
 
     @Test

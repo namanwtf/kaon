@@ -54,11 +54,13 @@ with an ellipsis, the layout keeps up to half the width, and if nothing fits not
 "Full name on the space bar" (`space_bar_full_name`) brings back the older "English (QWERTY)".
 
 There is no swipe along the space bar and no arrows or slide animation on it: a tap types a space, a slow drag is the trackpad, and
-the globe key changes language, as in every earlier version. Appearance:
+the globe key changes language, as in every earlier version. With only one enabled layout there is no globe key (its width goes
+to the space bar) and the space bar has no name, as on other keyboards; "Globe key and language name with one layout"
+(`one_language_globe`, off by default) brings both back as in 0.1.6. Appearance:
 
 | case | space bar |
 |---|---|
-| one language | `English` |
+| one layout | blank (with `one_language_globe` on: `English`) |
 | two languages (English, Deutsch) | `English` / `Deutsch` |
 | two layouts of one language | `English · QWERTY`, `English · Dvorak` (layout smaller and lighter) |
 | long name on a narrow bar | `Bahasa Indon…`, the layout part kept: `Bahasa… · Dvorak` |

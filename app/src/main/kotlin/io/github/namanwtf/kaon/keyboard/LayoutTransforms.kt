@@ -114,8 +114,10 @@ object LayoutTransforms {
     }
 
     /**
-     * Adds [actions] (see [PopupActions]) to the long-press popup of the comma key of a letters page, after the characters it
-     * already offers; a comma without a popup gets one. Other pages and keys are left as they are.
+     * Adds [actions] (see [PopupActions]) to the long-press popup of the comma key of a letters page. The popup starts with
+     * the comma itself, the entry under the finger when the popup opens (holding the key and letting go types a comma), then
+     * the characters the key already offers, then the actions: an action needs the finger to slide onto it. Other pages and
+     * keys are left as they are.
      */
     fun withCommaActions(layout: KeyboardLayout, actions: List<String>): KeyboardLayout {
         if (actions.isEmpty() || !layout.isLetterPage || layout.keys.none { it.type == KeyType.COMMA }) return layout
@@ -123,11 +125,17 @@ object LayoutTransforms {
             if (row.keys.none { it.type == KeyType.COMMA }) row
             else RowDef(row.keys.map { k ->
                 if (k.type != KeyType.COMMA) k
-                else k.copy(popups = k.popups.filter { it !in actions } + actions, shiftedPopups = k.shiftedPopups.filter { it !in actions } + actions)
+                else k.copy(
+                    popups = commaFirst(k.text, k.popups) + actions,
+                    shiftedPopups = commaFirst(k.shiftedText, k.shiftedPopups) + actions,
+                )
             })
         }
         return layout.withRows(rows)
     }
+
+    private fun commaFirst(comma: String, popups: List<String>): List<String> =
+        listOf(comma) + popups.filter { it != comma && !PopupActions.isAction(it) }
 
     private fun MutableList<KeyDef>.shrinkSpace(by: Float): MutableList<KeyDef> {
         val i = indexOfFirst { it.type == KeyType.SPACE }

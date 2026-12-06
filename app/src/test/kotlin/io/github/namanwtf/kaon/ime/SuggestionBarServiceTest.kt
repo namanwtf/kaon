@@ -148,10 +148,11 @@ class SuggestionBarServiceTest {
     }
 
     @Test
-    fun switchingTheSettingOffBringsTheOldMicKeyBackExactly() {
+    fun switchingBothSettingsOffBringsTheOldRowBackExactly() {
         install(VoiceProtocol.ADDON_PACKAGE)
         startService()
         prefs.stripMic = false
+        prefs.emojiKey = false
         idle()
         assertFalse(strip.micShown)
         assertTrue(has(KeyType.MIC))
@@ -162,6 +163,40 @@ class SuggestionBarServiceTest {
         prefs.stripMic = false
         idle()
         assertEquals(old, keyboard.currentLayout!!.rows.last().keys.map { it.type to it.weight })
+    }
+
+    @Test
+    fun theEmojiKeyIsItsOwnSettingAndTheMicSettingOnlyMovesTheMic() {
+        install(VoiceProtocol.ADDON_PACKAGE)
+        startService()
+        assertTrue(prefs.emojiKey, "on by default")
+        prefs.stripMic = false
+        idle()
+        assertTrue(has(KeyType.MIC) && has(KeyType.EMOJI), "the mic back on the row, the emoji key stays")
+        assertFalse(strip.micShown)
+        prefs.emojiKey = false
+        idle()
+        assertTrue(has(KeyType.MIC))
+        assertFalse(has(KeyType.EMOJI))
+        prefs.stripMic = true
+        idle()
+        assertTrue(strip.micShown)
+        assertFalse(has(KeyType.MIC) || has(KeyType.EMOJI), "the mic on the bar, no emoji key")
+        prefs.emojiKey = true
+        idle()
+        assertTrue(has(KeyType.EMOJI))
+        assertFalse(has(KeyType.MIC))
+    }
+
+    @Test
+    fun withoutTheAddonTheEmojiKeySettingStillWorks() {
+        prefs.emojiKey = false
+        startService()
+        assertFalse(has(KeyType.EMOJI))
+        assertFalse(has(KeyType.MIC))
+        prefs.emojiKey = true
+        idle()
+        assertTrue(has(KeyType.EMOJI))
     }
 
     @Test
@@ -285,12 +320,34 @@ class SuggestionBarServiceTest {
         prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz")
         idle()
         assertEquals(listOf(PopupActions.SETTINGS), comma().popups.filter { PopupActions.isAction(it) })
+        assertEquals(",", comma().popups.first(), "the comma first: holding and letting go types it")
         prefs.stripMic = false
+        idle()
+        assertEquals(listOf(PopupActions.SETTINGS), comma().popups.filter { PopupActions.isAction(it) }, "the emoji key is still there")
+        prefs.emojiKey = false
         idle()
         assertEquals(listOf(PopupActions.SETTINGS, PopupActions.EMOJI), comma().popups.filter { PopupActions.isAction(it) }, "no emoji key: emoji is here")
         prefs.commaSettings = false
         idle()
         assertTrue(comma().popups.none { PopupActions.isAction(it) }, "off: the comma as before")
+    }
+
+    @Test
+    fun withTheGlobeHiddenTheCommaAlwaysOffersTheKeyboards() {
+        prefs.enabledLayouts = listOf("en_qwerty")
+        prefs.commaSettings = false
+        startService()
+        assertFalse(has(KeyType.LANGUAGE_SWITCH))
+        assertEquals(listOf(PopupActions.KEYBOARDS), comma().popups.filter { PopupActions.isAction(it) }, "the only way to other keyboards")
+        assertEquals(",", comma().popups.first())
+        prefs.oneLanguageGlobe = true
+        idle()
+        assertTrue(has(KeyType.LANGUAGE_SWITCH))
+        assertTrue(comma().popups.none { PopupActions.isAction(it) }, "the globe is back: the comma as in 0.1.6")
+        prefs.oneLanguageGlobe = false
+        prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz")
+        idle()
+        assertTrue(comma().popups.none { PopupActions.isAction(it) })
     }
 
     @Test
@@ -318,12 +375,16 @@ class SuggestionBarServiceTest {
 
     private val clipboard get() = app.getSystemService(ClipboardManager::class.java)
 
+    private var copies = 0
+
     private fun copy(text: String, agoMs: Long = 5_000, sensitive: Boolean = false) {
         val clip = ClipData.newPlainText("t", text)
-        if (sensitive) clip.description.extras = android.os.PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        if (sensitive) clip.description.extras = android.os.PersistableBundle().apply { putBoolean(ClipboardChip.EXTRA_IS_SENSITIVE, true) }
         clipboard.setPrimaryClip(clip)
-        // the system stamps a clip when it is copied (so does the simulation, with its own clock): stamp it as the keyboard will see it
-        ClipDescription::class.java.getMethod("setTimestamp", Long::class.javaPrimitiveType).invoke(clipboard.primaryClipDescription, System.currentTimeMillis() - agoMs)
+        // the system stamps a clip when it is copied (so does the simulation, with its own clock): stamp it as the keyboard will see it.
+        // Each copy of a test gets its own millisecond, as two real copies do (the keyboard tells clips apart by their stamp)
+        copies++
+        ClipDescription::class.java.getMethod("setTimestamp", Long::class.javaPrimitiveType).invoke(clipboard.primaryClipDescription, System.currentTimeMillis() - agoMs + copies)
     }
 
     @Test
@@ -404,6 +465,105 @@ class SuggestionBarServiceTest {
         assertEquals("Paste", strip.clipLabel)
         strip.onClipChip!!.invoke()
         assertEquals("my note", ic!!.getTextBeforeCursor(100, 0).toString(), "a tap still pastes it")
+    }
+
+    @Test
+    fun aClipPastedOrDismissedIsNeverOfferedAgain() {
+        copy("one")
+        startService()
+        strip.onClipChip!!.invoke()
+        idle()
+        field(fieldId = 2)
+        assertNull(strip.clipLabel, "pasted: not in another field")
+        field(fieldId = 1)
+        assertNull(strip.clipLabel, "nor back in the first")
+
+        copy("two")
+        field(fieldId = 3)
+        assertEquals("two", strip.clipLabel, "a new clip is offered")
+        strip.onClipDismiss!!.invoke()
+        field(fieldId = 4)
+        assertNull(strip.clipLabel, "dismissed: not in another field")
+        service.onWindowHidden()
+        field(fieldId = 3)
+        assertNull(strip.clipLabel, "nor where it was dismissed")
+    }
+
+    @Test
+    fun aClipIsOfferedOnceInEachField() {
+        copy("hello there")
+        startService()
+        assertEquals("hello there", strip.clipLabel)
+        keyboard.listener!!.onText("a", keys().first { it.type == KeyType.LETTER }, false)
+        assertNull(strip.clipLabel, "typing")
+        service.onWindowHidden()
+        field(fieldId = 1)
+        assertNull(strip.clipLabel, "the same field again: already offered there")
+        field(fieldId = 2)
+        assertEquals("hello there", strip.clipLabel, "another field: offered")
+        field(fieldId = 1)
+        assertNull(strip.clipLabel, "and the first field still remembers it")
+    }
+
+    @Test
+    fun webAndEmailAddressFieldsOfferTheChip() {
+        copy("hello there")
+        startService(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        assertEquals("hello there", strip.clipLabel, "web address")
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, fieldId = 2)
+        assertEquals("hello there", strip.clipLabel, "email address")
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, fieldId = 3)
+        assertNull(strip.clipLabel, "a web password field")
+        field(InputType.TYPE_CLASS_NUMBER, fieldId = 4)
+        assertNull(strip.clipLabel, "the number pad")
+    }
+
+    @Test
+    fun aRestartThatTurnsTheFieldIntoAPasswordOrIncognitoFieldTakesTheChipAway() {
+        copy("hello there")
+        startService()
+        assertEquals("hello there", strip.clipLabel)
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, fieldId = 1, restarting = true)
+        assertNull(strip.clipLabel, "now a password field")
+
+        copy("again")
+        field(fieldId = 2)
+        assertEquals("again", strip.clipLabel)
+        field(InputType.TYPE_CLASS_TEXT, fieldId = 2, imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, restarting = true)
+        assertNull(strip.clipLabel, "now incognito")
+
+        copy("third")
+        field(fieldId = 3)
+        assertEquals("third", strip.clipLabel)
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, fieldId = 3, restarting = true)
+        assertEquals("third", strip.clipLabel, "a restart that changes nothing that matters keeps it")
+    }
+
+    @Test
+    fun theChipCanBeDismissedWithAScreenReader() {
+        copy("hello there")
+        startService()
+        val delegate = androidx.core.view.ViewCompat.getAccessibilityDelegate(strip)!!
+        val provider = delegate.getAccessibilityNodeProvider(strip)!!
+        root.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        val ids = ArrayList<Int>()
+        delegate.javaClass.getDeclaredMethod("getVisibleVirtualViews", MutableList::class.java).apply { isAccessible = true }.invoke(delegate, ids)
+        val chip = ids.first { id -> provider.createAccessibilityNodeInfo(id)?.actionList?.any { it.id == SuggestionStripView.ACTION_DISMISS_CLIP } == true }
+        val action = provider.createAccessibilityNodeInfo(chip)!!.actionList.first { it.id == SuggestionStripView.ACTION_DISMISS_CLIP }
+        assertEquals("Dismiss", action.label.toString())
+        assertTrue(provider.performAction(chip, SuggestionStripView.ACTION_DISMISS_CLIP, null))
+        assertNull(strip.clipLabel)
+        field(fieldId = 2)
+        assertNull(strip.clipLabel, "dismissed for good")
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun aClipMarkedSensitiveIsHiddenOnOlderAndroidToo() {
+        copy("my note", sensitive = true)
+        startService()
+        assertEquals("Paste", strip.clipLabel)
     }
 
     @Test

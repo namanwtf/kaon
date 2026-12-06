@@ -205,7 +205,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.onEmojiSuggestion = { emoji.chooseSuggestion(it); refreshUndo() }
         sv.onMic = ::onMic
         sv.onClipChip = ::onClipChip
-        sv.onClipDismiss = { hideClip() }
+        sv.onClipDismiss = { clipDone(); hideClip() }
         val pv = EmojiPanelView(this)
         pv.sizeSource = kv
         pv.listener = PanelListener()
@@ -329,7 +329,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.invalidate()
         updateSwipe()
         swipe.warmUp()
-        if (!restart) offerClip() else if (clipOffer != null) clipEdits = logic.edits
+        when {
+            !restart -> offerClip()
+            // a restart that changed what the field is (a password shown or hidden, incognito): the chip only where it may be
+            clipOffer != null && !clipAllowedHere() -> hideClip()
+            clipOffer != null -> clipEdits = logic.edits
+        }
         showClip()
     }
 
@@ -600,27 +605,33 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /**
      * Voice typing is offered when the user wants it and an add-on is installed (a package lookup; a missing add-on shows no
-     * dead mic). The one condition for the mic key and the mic on the strip alike.
+     * dead mic). The one condition for the mic key and the mic on the strip alike: whatever changes when voice is offered
+     * (voice built into the keyboard) changes only this function.
      */
     private fun voiceOffered(): Boolean = prefs.voiceKey && addonInstalled()
 
     /**
      * The bottom row and the strip's mic, from the settings and the field. Called when a field starts and when a setting changes.
      *
-     *  - "Mic in the suggestion bar" on (the default): the mic is at the end of the strip in fields dictation may write to, and the
-     *    bottom row has an emoji key where the mic key was. Off: the mic key is on the bottom row as before and the strip has no mic.
-     *  - The globe key and the language on the space bar only with two or more languages (or when the user wants them anyway).
-     *  - The comma's long-press offers the settings, and what has no key of its own: the emoji panel, the keyboard picker.
+     *  - "Mic in the suggestion bar" (on by default) decides where the mic goes when voice typing is offered: at the end of the
+     *    strip in fields dictation may write to, or as the mic key on the bottom row as before.
+     *  - "Emoji key on the bottom row" (on by default): an emoji key on plain text letters pages. Both off is the 0.1.6 row.
+     *  - The globe key and the language on the space bar only with two or more layouts (or when the user wants them anyway).
+     *  - The comma's long-press: its own comma first (a plain hold still types it), then the settings, and what has no key of
+     *    its own: the emoji panel, and the keyboard picker whenever the globe is hidden (even with the comma setting off, so
+     *    that other keyboards can always be reached from the keys).
      */
     private fun updateBottomRow() {
         val voice = voiceOffered()
         val stripMic = prefs.stripMic
         strip?.micShown = stripMic && voice && profile.allowsDictation
         val languageKey = prefs.oneLanguageGlobe || usableLanguages().size >= 2
-        val emojiKey = stripMic
-        val actions = if (!prefs.commaSettings) emptyList() else buildList {
-            add(PopupActions.SETTINGS)
-            if (!emojiKey && profile.variant == FieldVariant.TEXT && !profile.isPassword) add(PopupActions.EMOJI)
+        val emojiKey = prefs.emojiKey
+        val actions = buildList {
+            if (prefs.commaSettings) {
+                add(PopupActions.SETTINGS)
+                if (!emojiKey && profile.variant == FieldVariant.TEXT && !profile.isPassword) add(PopupActions.EMOJI)
+            }
             if (!languageKey) add(PopupActions.KEYBOARDS)
         }
         val want = voice && !stripMic
@@ -1023,14 +1034,45 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var clipEdits = 0L
     private val clipExpire = Runnable { hideClip() }
 
-    /** A new field starts: look at the clipboard once, in a plain text field where suggestions are shown and learning is allowed. */
+    /**
+     * The time stamp (only that, a number: no text) of the last clip the user pasted from the chip or dismissed: that clip is
+     * never offered again. And of the clip last offered, with the fields it was offered in (kind, id and app, at most
+     * [CLIP_FIELDS_KEPT]): back in one of them (the keyboard hidden and shown, after typing took the chip away) it is not
+     * offered a second time there. A new clip starts the list again.
+     */
+    private var clipDoneStamp = 0L
+    private var clipOfferedStamp = 0L
+    private val clipOfferedFields = ArrayList<Triple<Int, Int, String?>>(CLIP_FIELDS_KEPT)
+
+    /**
+     * The chip may be offered in this field: the setting is on, the letters of a text field (plain, email or web address) that is
+     * not a password field, does not ask for no suggestions and is not incognito (forced incognito included).
+     */
+    private fun clipAllowedHere(): Boolean =
+        prefs.clipboardSuggest && profile.layer == LayerKind.LETTERS && !profile.isPassword && !profile.noSuggestions && logic.learningAllowed
+
+    /** A new field starts: look at the clipboard once, where [clipAllowedHere]. */
     private fun offerClip() {
         hideClip()
-        if (!prefs.clipboardSuggest || !profile.composing || !profile.allowsDictation || !logic.learningAllowed) return
-        val offer = ClipboardChip.read(this) ?: return
+        if (!clipAllowedHere()) return
+        val field = lastField
+        val offer = ClipboardChip.read(this) { stamp -> stamp == clipDoneStamp || (stamp == clipOfferedStamp && field in clipOfferedFields) } ?: return
         clipOffer = offer
+        if (offer.timestamp != clipOfferedStamp) {
+            clipOfferedStamp = offer.timestamp
+            clipOfferedFields.clear()
+        }
+        if (field != null) {
+            if (clipOfferedFields.size >= CLIP_FIELDS_KEPT) clipOfferedFields.removeAt(0)
+            clipOfferedFields += field
+        }
         clipEdits = logic.edits
         mainHandler.postDelayed(clipExpire, (ClipboardChip.WINDOW_MS - offer.ageMs).coerceAtLeast(1L))
+    }
+
+    /** The user pasted the offered clip or dismissed it: it is not offered again. */
+    private fun clipDone() {
+        clipOffer?.let { clipDoneStamp = it.timestamp }
     }
 
     private fun showClip() {
@@ -1055,6 +1097,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val offer = clipOffer ?: return
         if (searching) return
         dictation.onUserTyped()
+        clipDone()
         hideClip()
         logic.pasteText(offer.text)
         refreshUndo()
@@ -1146,5 +1189,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         /** How long after announcing a language to the system its answers are not read as a choice made in the picker. */
         private const val ANNOUNCE_WINDOW_MS = 1500L
+
+        /** How many fields the keyboard remembers the current clip was offered in (kind, id and app of each; no text). */
+        private const val CLIP_FIELDS_KEPT = 16
     }
 }

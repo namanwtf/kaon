@@ -357,11 +357,14 @@ class DexPolicy(unittest.TestCase):
         read = "invoke-virtual {v0}, Landroid/content/ClipboardManager;.getPrimaryClipDescription:()Landroid/content/ClipDescription; // method@1"
         self.assertEqual([], self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ime/ClipboardChip;", [read])))
         for m in ("setPrimaryClip:(Landroid/content/ClipData;)V", "clearPrimaryClip:()V",
-                  "addPrimaryClipChangedListener:(Landroid/content/ClipboardManager$OnPrimaryClipChangedListener;)V"):
+                  "addPrimaryClipChangedListener:(Landroid/content/ClipboardManager$OnPrimaryClipChangedListener;)V",
+                  "setText:(Ljava/lang/CharSequence;)V"):
             line = f"invoke-virtual {{v0, v1}}, Landroid/content/ClipboardManager;.{m} // method@2"
             problems = self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ime/KaonInputMethodService;", [line]))
             self.assertEqual(1, len(problems), (m, problems))
             self.assertIn("clipboard", problems[0])
+        old = "invoke-virtual {v0, v1}, Landroid/text/ClipboardManager;.setText:(Ljava/lang/CharSequence;)V // method@4"
+        self.assertEqual(1, len(self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ime/Foo;", [old]))))
         # a library's own copy action (Compose text fields in the settings) is not ours
         lib = ("Landroidx/compose/ui/platform/AndroidClipboardManager;", ["invoke-virtual {v0, v1}, Landroid/content/ClipboardManager;.setPrimaryClip:(Landroid/content/ClipData;)V // method@3"])
         self.assertEqual([], self.problems((UPD, []), lib))

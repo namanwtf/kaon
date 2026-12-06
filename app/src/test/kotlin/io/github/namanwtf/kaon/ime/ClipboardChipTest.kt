@@ -83,6 +83,68 @@ class ClipboardChipTest {
     }
 
     @Test
+    fun cardNumbersPassingTheLuhnCheckLookSecret() {
+        for (s in listOf("4111 1111 1111 1111", "4111-1111-1111-1111", "4111111111111111", "my card 5500 0000 0000 0004 thanks", "378282246310005", "6011000990139424"))
+            assertTrue(ClipboardChip.looksSecret(s), s)
+        for (s in listOf("4111 1111 1111 1112", "1234 5678 9012 3456", "Order 123456789012 shipped"))
+            assertFalse(ClipboardChip.looksSecret(s), "not a card number: $s")
+        assertTrue(ClipboardChip.luhn("79927398713".padStart(12, '0')))
+        assertFalse(ClipboardChip.luhn("1234"), "too short for a card")
+    }
+
+    @Test
+    fun accountNumbersShapedLikeAnIbanLookSecret() {
+        for (s in listOf("DE89 3704 0044 0532 0130 00", "DE89370400440532013000", "gb82 west 1234 5698 7654 32", "FR1420041010050500013M02606"))
+            assertTrue(ClipboardChip.looksSecret(s), s)
+        for (s in listOf("AB12 Main Street Apartment 4", "DE89 is the code for Germany"))
+            assertFalse(ClipboardChip.looksSecret(s), "a sentence: $s")
+    }
+
+    @Test
+    fun longTokensAndMixedWordsLookSecret() {
+        val jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
+        for (s in listOf(jwt, "a".repeat(65), "abc1234567", "ABCD123456", "ghp_" + "x".repeat(36) + "1"))
+            assertTrue(ClipboardChip.looksSecret(s), s)
+        assertFalse(ClipboardChip.looksSecret("abc123456"), "nine characters of two kinds")
+    }
+
+    @Test
+    fun ordinaryTextAddressesAndLinksAreShown() {
+        for (s in listOf(
+            "See you at five", "221B Baker Street, London NW1 6XE", "1600 Amphitheatre Parkway, Mountain View, CA 94043",
+            "Meeting moved to 3pm", "https://example.com/watch?v=dQw4w9WgXcQ&t=42s",
+            "https://example.com/" + "path/".repeat(20) + "file1.html", "www.example.com/page2", "first.last2024@example.co.uk",
+            "Thanks! Call me on +44 20 7946 0958", "Donaudampfschifffahrtsgesellschaftskapitän",
+        )) assertFalse(ClipboardChip.looksSecret(s), s)
+    }
+
+    @Test
+    fun aClipAlreadyDealtWithIsNotReadAndTheOfferKeepsItsTimeStamp() {
+        copy(ClipData.newPlainText("note", "See you at five"), now - 10_000)
+        val offer = assertNotNull(ClipboardChip.read(app, now))
+        assertEquals(now - 10_000, offer.timestamp)
+        val asked = ArrayList<Long>()
+        assertNull(ClipboardChip.read(app, now) { asked += it; it == offer.timestamp })
+        assertEquals(listOf(now - 10_000), asked, "asked with the clip's time stamp")
+        assertNotNull(ClipboardChip.read(app, now) { false })
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun theSensitiveMarkIsHonouredOnOlderAndroid() {
+        val clip = ClipData.newPlainText("secret", "my note")
+        clip.description.extras = PersistableBundle().apply { putBoolean(ClipboardChip.EXTRA_IS_SENSITIVE, true) }
+        copy(clip, now - 1_000)
+        assertTrue(assertNotNull(ClipboardChip.read(app, now)).hidden)
+    }
+
+    @Test
+    fun htmlTextIsOfferedAsText() {
+        copy(ClipData.newHtmlText("page", "Hello there", "<b>Hello</b> there"), now - 1_000)
+        assertEquals("Hello there", assertNotNull(ClipboardChip.read(app, now)).text)
+    }
+
+    @Test
     fun thePreviewIsOneShortLine() {
         val offer = assertNotNull(ClipboardChip.offer("  first line\n\n second\tline  " + "x".repeat(200), sensitive = false, ageMs = 0))
         assertFalse('\n' in offer.preview || '\t' in offer.preview)

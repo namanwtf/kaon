@@ -124,6 +124,14 @@ class KdicSuggestionProvider(
         careful = on
     }
 
+    /** The strip shows words ([onWordsWanted]); off, the table that tops up the words between words is not built ahead. */
+    @Volatile
+    private var wordsWanted = true
+
+    override fun onWordsWanted(wanted: Boolean) {
+        wordsWanted = wanted
+    }
+
     @Volatile
     private var active: Active? = null
 
@@ -406,7 +414,7 @@ class KdicSuggestionProvider(
                 user,
             )
             // the table of the best words per first letter, which tops up the words between words, is built here, off the main thread
-            if (careful) built.engine.warmUp() else built.plain.warmUp()
+            if (wordsWanted) { if (careful) built.engine.warmUp() else built.plain.warmUp() }
             // released while this was loading: the answer is still right for the caller, but nothing may keep the dictionary
             synchronized(stateLock) { if (gen == generation) active = built }
             return built

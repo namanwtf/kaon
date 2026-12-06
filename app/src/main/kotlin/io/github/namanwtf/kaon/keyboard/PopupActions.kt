@@ -6,11 +6,11 @@ package io.github.namanwtf.kaon.keyboard
  * layout means to type; the keyboard view draws its icon and reports it with [KeyboardListener.onPopupAction] (never as text).
  */
 object PopupActions {
-    const val SETTINGS = ""
-    const val EMOJI = ""
-    const val KEYBOARDS = ""
+    const val SETTINGS = "\uE0A1"
+    const val EMOJI = "\uE0A2"
+    const val KEYBOARDS = "\uE0A3"
 
     val ALL = listOf(SETTINGS, EMOJI, KEYBOARDS)
 
-    fun isAction(item: String): Boolean = item.length == 1 && item[0] in ''..''
+    fun isAction(item: String): Boolean = item.length == 1 && item[0] in '\uE0A1'..'\uE0A3'
 }

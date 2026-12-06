@@ -4,6 +4,8 @@
     <string name="key_emoji">Emoji</string>
     <!-- The microphone at the end of the suggestion strip (TalkBack) -->
     <string name="strip_mic">Voice typing</string>
+    <string name="popup_keyboards">Choose keyboard</string>
+    <string name="clip_chip_dismiss">Dismiss</string>
     <!-- The chip that offers recently copied text at the start of the strip -->
     <string name="clip_chip_paste">Paste</string>
     <string name="clip_chip_description">Paste copied text: %1$s</string>
@@ -11,11 +13,13 @@
 
     <!-- settings for the suggestion bar, the bottom row and the comma key -->
     <string name="ui_voice_strip_mic">Mic in the suggestion bar</string>
-    <string name="ui_voice_strip_mic_summary">The microphone sits at the right end of the suggestion bar, and the key next to the space bar opens emoji. Off: the microphone key is on the bottom row as before.</string>
-    <string name="ui_lang_one_globe">Globe key and language name with one language</string>
-    <string name="ui_lang_one_globe_summary">With only one language there is nothing to switch, so the globe key and the name on the space bar are hidden. Switch this on to show them anyway.</string>
+    <string name="ui_voice_strip_mic_summary">The microphone sits at the right end of the suggestion bar. Off: it is a key on the bottom row, as before.</string>
+    <string name="ui_lang_one_globe">Globe key and language name with one layout</string>
+    <string name="ui_lang_one_globe_summary">With only one layout there is nothing to switch, so the globe key and the name on the space bar are hidden, and holding the comma key offers other keyboards. Switch this on to show them anyway.</string>
+    <string name="ui_emoji_key">Emoji key on the bottom row</string>
+    <string name="ui_emoji_key_summary">A key next to the comma opens the emoji panel. Off: holding the comma key offers emoji instead.</string>
     <string name="ui_clipboard_suggest">Show recently copied text</string>
-    <string name="ui_clipboard_suggest_summary">For a minute after you copy text, the suggestion bar offers to paste it when the keyboard opens. Never in password, private or incognito fields. Text that looks like a password or code is not shown. Nothing is saved.</string>
+    <string name="ui_clipboard_suggest_summary">For a minute after you copy text, the suggestion bar offers to paste it when the keyboard opens. Never in password, no-suggestion or incognito fields. Text that looks private is offered without showing it. The text is not saved.</string>
     <string name="ui_comma_settings">Settings on the comma key</string>
-    <string name="ui_comma_settings_summary">Hold the comma key to open Kaon\'s settings, next to its punctuation.</string>
+    <string name="ui_comma_settings_summary">Hold the comma key and slide onto the gear to open Kaon\'s settings. Holding and letting go still types a comma.</string>
 </resources>

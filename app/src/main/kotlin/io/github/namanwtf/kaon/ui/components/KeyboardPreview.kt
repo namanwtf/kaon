@@ -79,7 +79,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                     // the emoji key where the mic key was while the mic is in the suggestion bar
                     val enabled = enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
                     val languageKey = oneLanguageGlobe || enabled.size >= 2
-                    val layout = repo.resolve(currentLayout, LayerKind.LETTERS, FieldVariant.TEXT, numberRow, emojiKey = stripMic, languageKey = languageKey)
+                    val layout = repo.resolve(currentLayout, LayerKind.LETTERS, FieldVariant.TEXT, numberRow, emojiKey = emojiKey, languageKey = languageKey)
                     // The label goes first: setting it invalidates the space key using the geometry of the layout that
                     // is current, which only exists once the view has been measured with that layout.
                     val text = when {

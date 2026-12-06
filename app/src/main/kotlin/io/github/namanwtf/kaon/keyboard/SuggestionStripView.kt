@@ -235,6 +235,9 @@ class SuggestionStripView(context: Context) : View(context) {
     private val micHit = RectF()
     private var voiceMicPressed = false
     private val clipRect = RectF()
+
+    /** For cutting the chip's text to fit (relayout only). */
+    private val clipTextPaint = android.text.TextPaint()
     private val clipHit = RectF()
     private var clipShown = false
     private var clipShownText = ""
@@ -369,6 +372,9 @@ class SuggestionStripView(context: Context) : View(context) {
                 id == ID_CLIP -> {
                     node.contentDescription = clipDescription
                     setBounds(node, clipHit)
+                    if (clipShown && onClipDismiss != null) {
+                        node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(ACTION_DISMISS_CLIP, context.getString(R.string.clip_chip_dismiss)))
+                    }
                 }
                 id in ID_EMOJI until ID_EMOJI + MAX_EMOJI -> {
                     val i = id - ID_EMOJI
@@ -393,6 +399,11 @@ class SuggestionStripView(context: Context) : View(context) {
         }
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
+            if (action == ACTION_DISMISS_CLIP && id == ID_CLIP && voice == null && search == null) {
+                if (!clipShown) return false
+                onClipDismiss?.invoke()
+                return true
+            }
             if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
             if (id == ID_MIC) {
                 if (!micShown) return false
@@ -637,7 +648,7 @@ class SuggestionStripView(context: Context) : View(context) {
             val ch = 32f * density
             val frame = 12f * density + icon + 6f * density + 14f * density
             val maxW = ((right - startX) * 0.42f).coerceAtLeast(MIN_HIT_DP * density)
-            clipShownText = TextUtils.ellipsize(clipLabel, android.text.TextPaint(paint), (maxW - frame).coerceAtLeast(0f), TextUtils.TruncateAt.END).toString()
+            clipShownText = TextUtils.ellipsize(clipLabel, clipTextPaint.also { it.set(paint) }, (maxW - frame).coerceAtLeast(0f), TextUtils.TruncateAt.END).toString()
             val cw = if (clipShownText.isEmpty()) 12f * density * 2f + icon else frame + paint.measureText(clipShownText)
             clipRect.set(startX + pad, (h - ch) / 2f, startX + pad + cw, (h + ch) / 2f)
             setHit(clipHit, clipRect, endX, h)
@@ -1242,6 +1253,9 @@ class SuggestionStripView(context: Context) : View(context) {
         private const val ID_BACK = 22
         private const val ID_MIC = 23
         private const val ID_CLIP = 24
+
+        /** Custom accessibility action of the copied-text chip: dismiss it (what holding it does). */
+        const val ACTION_DISMISS_CLIP = 0x4B_0020
         private const val ID_PILLS = 100
         private const val ID_RESULTS = 1000
     }

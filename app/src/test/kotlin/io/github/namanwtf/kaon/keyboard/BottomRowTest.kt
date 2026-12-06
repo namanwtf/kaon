@@ -91,7 +91,7 @@ class BottomRowTest {
     }
 
     @Test
-    fun theCommaOffersTheSettingsAfterItsOwnCharacters() {
+    fun theCommaOffersItselfFirstThenItsCharactersThenTheActions() {
         val actions = listOf(PopupActions.SETTINGS)
         for (id in languages) {
             val plain = repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, false)
@@ -100,7 +100,8 @@ class BottomRowTest {
             val b = with.keys.filter { it.type == KeyType.COMMA }
             assertEquals(a.size, b.size, id)
             for (i in a.indices) {
-                assertEquals(a[i].popups + actions, b[i].popups, "$id: the characters first, then the gear")
+                assertEquals(listOf(a[i].text) + a[i].popups.filter { it != a[i].text } + actions, b[i].popups, "$id: the comma, its characters, then the gear")
+                assertEquals(a[i].text, b[i].popups.first(), "$id: the comma is what a plain hold types")
                 assertEquals(a[i].label, b[i].label)
             }
             // nothing else changes
@@ -128,7 +129,7 @@ class BottomRowTest {
             }
         }
         assertFalse(PopupActions.isAction(","))
-        assertFalse(PopupActions.isAction("x"))
+        assertFalse(PopupActions.isAction("\uE0A1x"))
     }
 
     @Test

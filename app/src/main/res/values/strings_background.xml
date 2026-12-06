@@ -39,7 +39,7 @@
     <string name="ui_bg_never_jobs">No alarms, scheduled jobs or background timers that wake it while you are not using it.</string>
     <string name="ui_bg_never_wake_lock">No wake locks: it never keeps your phone awake.</string>
     <string name="ui_bg_never_clipboard">It never changes what you copy and never watches the clipboard: no listener and no clipboard history.</string>
-    <string name="ui_bg_never_clipboard_read">No clipboard reading in the background. Only when the keyboard opens in a text field does it look for text copied in the last minute, to offer it on the suggestion bar. Never in password or incognito fields, nothing is kept, and Settings, Privacy can switch it off.</string>
+    <string name="ui_bg_never_clipboard_read">No clipboard reading in the background. Only when the keyboard opens in a text field does it look for text copied in the last minute, to offer it on the suggestion bar. Never in password, no-suggestion or incognito fields; the text is not kept, and Settings, Privacy can switch it off.</string>
     <string name="ui_bg_never_notifications">No notifications, and no listening to the notifications of other apps.</string>
     <string name="ui_bg_never_accessibility">No accessibility service: it cannot watch your screen or other apps.</string>
     <string name="ui_bg_never_boot">Nothing starts when your phone starts.</string>

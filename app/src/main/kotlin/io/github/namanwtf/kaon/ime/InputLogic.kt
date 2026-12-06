@@ -218,6 +218,7 @@ class InputLogic(
         this.editor = editor
         this.profile = profile
         provider.onCarefulCorrection(config.carefulCorrection)
+        provider.onWordsWanted(config.suggestions)
         provider.onEnabledLanguages(enabledLanguages)
         provider.onInputStarted(languageId, !learns)
         prepareFlickWords(languageId)

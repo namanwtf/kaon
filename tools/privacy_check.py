@@ -29,7 +29,8 @@ Checks, per APK:
     nothing else (--debug adds the debug-only test and tooling activities of the debug build);
   * every APK sets android:allowBackup="false";
   * no analytics / crash-reporting / ad SDK class names appear in the dex files;
-  * no class of ours changes the clipboard or listens to it (setPrimaryClip, clearPrimaryClip, addPrimaryClipChangedListener):
+  * no class of ours changes the clipboard or listens to it (setPrimaryClip, clearPrimaryClip, addPrimaryClipChangedListener,
+    and setText of android.content.ClipboardManager or the older android.text.ClipboardManager):
     the keyboard only reads a clip copied a moment ago, when it opens in a field (ime/ClipboardChip.kt, held to that by
     BackgroundFactsTest). Library classes are not held to it (Compose's text fields can copy text the user selects in the settings).
 """
@@ -292,7 +293,8 @@ _NET_TYPES = (
 )
 NET_REF = re.compile(r"L(" + _NET_TYPES + r")(?:\$[\w$]+)?;|(Ljava/net/URL;)\.(?:openConnection|openStream|getContent)\b")
 # Changing the clipboard or listening to it: none of our classes may (reading a recent clip when the keyboard opens is allowed).
-CLIP_WRITE_REF = re.compile(r"Landroid/content/ClipboardManager;\.(setPrimaryClip|clearPrimaryClip|addPrimaryClipChangedListener|setText)\b")
+# android.text.ClipboardManager is the older class (setText writes the clipboard); android.content.ClipboardManager extends it.
+CLIP_WRITE_REF = re.compile(r"Landroid/(?:content|text)/ClipboardManager;\.(setPrimaryClip|clearPrimaryClip|addPrimaryClipChangedListener|setText)\b")
 CLASS_DESCRIPTOR = re.compile(r"Class descriptor\s+:\s+'([^']+)'")
 CONST_STRING = re.compile(r'const-string(?:/jumbo)?\s+\w+,\s+"((?:[^"\\]|\\.)*)"')
 # Every class of ours that a class mentions anywhere (calls, fields, types, constants, superclass, interfaces).

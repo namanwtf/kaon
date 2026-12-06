@@ -26,6 +26,20 @@ class TouchInjector(private val automation: UiAutomation) {
         inject(down, down + TAP_MS, MotionEvent.ACTION_UP, x, y)
     }
 
+    /** Presses at ([x], [y]), keeps the finger still for [durationMs] and lifts it there: a long press. */
+    fun hold(x: Float, y: Float, durationMs: Long) {
+        val down = SystemClock.uptimeMillis()
+        inject(down, down, MotionEvent.ACTION_DOWN, x, y)
+        var lifted = false
+        try {
+            SystemClock.sleep(durationMs)
+            lifted = true
+            inject(down, down + durationMs, MotionEvent.ACTION_UP, x, y)
+        } finally {
+            if (!lifted) runCatching { inject(down, down + durationMs, MotionEvent.ACTION_CANCEL, x, y) }
+        }
+    }
+
     /**
      * Presses at the first point, moves along the polyline in steps of at most [stepPx] pixels, [stepMs] apart, and lifts at
      * the last point.

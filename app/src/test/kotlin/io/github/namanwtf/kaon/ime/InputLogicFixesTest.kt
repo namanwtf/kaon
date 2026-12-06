@@ -27,6 +27,8 @@ class InputLogicFixesTest {
         override fun onWordCommitted(word: String, previousWord: String?, languageId: String) {
             committed += word
         }
+        val wordsWanted = ArrayList<Boolean>()
+        override fun onWordsWanted(wanted: Boolean) { wordsWanted += wanted }
     }
 
     private class Recorder : InputLogic.Listener {
@@ -50,6 +52,16 @@ class InputLogicFixesTest {
             if (ch == ' ') logic.onSpace() else logic.onText(ch.toString())
             now += 150
         }
+    }
+
+    @Test
+    fun theProviderIsToldWhetherTheStripShowsWordsWhenAFieldStarts() {
+        logic.startInput(null, profile())
+        logic.config.suggestions = false
+        logic.startInput(null, profile())
+        logic.config.suggestions = true
+        logic.startInput(null, profile())
+        assertEquals(listOf(true, false, true), provider.wordsWanted)
     }
 
     // ---- M3: a fragment next to a word ----

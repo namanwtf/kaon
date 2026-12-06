@@ -260,6 +260,7 @@ class ScreenshotTour {
         val prefs = this.prefs
         try {
             prefs.stripMic = true
+            prefs.emojiKey = true
             prefs.oneLanguageGlobe = false
             prefs.commaSettings = true
             prefs.toolbarButton = false
@@ -290,6 +291,7 @@ class ScreenshotTour {
             }
         } finally {
             prefs.stripMic = false
+            prefs.emojiKey = false
             prefs.oneLanguageGlobe = true
             prefs.commaSettings = false
             prefs.toolbarButton = true
