@@ -40,6 +40,9 @@ import io.github.namanwtf.kaon.ui.state.SpeechModelState
 
 /** The steps of voice typing's setup screen; only the missing ones are shown. */
 enum class VoiceSetupStep {
+    /** The built-in engine is off on this phone after it crashed once: say so, with Try again. */
+    ENGINE_OFF,
+
     /** Ask for the microphone. */
     MICROPHONE,
 
@@ -53,8 +56,18 @@ enum class VoiceSetupStep {
     READY,
 }
 
-/** Which step the screen shows for this state. The microphone comes first: without it a downloaded model is of no use. */
-fun voiceSetupStep(micGranted: Boolean, micBlocked: Boolean, model: SpeechModelState, redownload: Boolean): VoiceSetupStep = when {
+/**
+ * Which step the screen shows for this state. An engine that is off comes first (nothing else would help); then the
+ * microphone: without it a downloaded model is of no use.
+ */
+fun voiceSetupStep(
+    micGranted: Boolean,
+    micBlocked: Boolean,
+    model: SpeechModelState,
+    redownload: Boolean,
+    engineOff: Boolean = false,
+): VoiceSetupStep = when {
+    engineOff -> VoiceSetupStep.ENGINE_OFF
     !micGranted && micBlocked -> VoiceSetupStep.MICROPHONE_BLOCKED
     !micGranted -> VoiceSetupStep.MICROPHONE
     model is SpeechModelState.Ready && !redownload -> VoiceSetupStep.READY
@@ -78,8 +91,16 @@ fun VoiceSetupScreen(
     onCancelDownload: () -> Unit,
     onDismissError: () -> Unit,
     onClose: () -> Unit,
+    /** The built-in engine is off after a crash on this phone ([VoiceSetupStep.ENGINE_OFF]). */
+    engineOff: Boolean = false,
+    /** "Try again" on that step. */
+    onRetryEngine: () -> Unit = {},
+    /** A trusted Kaon Voice add-on is installed and may be used until the model is downloaded. */
+    addonOffered: Boolean = false,
+    /** "Use the Kaon Voice app for now": remembered until the model is downloaded; the screen closes. */
+    onUseAddon: () -> Unit = {},
 ) {
-    val step = voiceSetupStep(micGranted, micBlocked, model, redownload)
+    val step = voiceSetupStep(micGranted, micBlocked, model, redownload, engineOff)
     val outside = remember { MutableInteractionSource() }
     // a tap beside the card is "Not now", except while a download runs (it would keep running unseen)
     Box(
@@ -106,7 +127,7 @@ fun VoiceSetupScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Box(
                         Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium).padding(10.dp),
-                    ) { GlyphIcon(if (step == VoiceSetupStep.READY) Glyph.CHECK else Glyph.MIC, MaterialTheme.colorScheme.onSecondaryContainer) }
+                    ) { GlyphIcon(when (step) { VoiceSetupStep.READY -> Glyph.CHECK; VoiceSetupStep.ENGINE_OFF -> Glyph.INFO; else -> Glyph.MIC }, MaterialTheme.colorScheme.onSecondaryContainer) }
                     Text(
                         stringResource(titleOf(step)),
                         style = MaterialTheme.typography.headlineSmall,
@@ -115,15 +136,23 @@ fun VoiceSetupScreen(
                     )
                 }
                 when (step) {
+                    VoiceSetupStep.ENGINE_OFF -> {
+                        Body(stringResource(R.string.ui_voice_engine_off_body))
+                        Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_close), onClose); KaonButton(stringResource(R.string.ui_voice_engine_off_retry), onRetryEngine) }
+                    }
                     VoiceSetupStep.MICROPHONE -> {
                         Body(stringResource(R.string.ui_vsetup_mic_body))
                         Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_not_now), onClose); KaonButton(stringResource(R.string.ui_vsetup_allow), onAllowMic) }
+                        if (addonOffered) UseAddon(onUseAddon)
                     }
                     VoiceSetupStep.MICROPHONE_BLOCKED -> {
                         Body(stringResource(R.string.ui_vsetup_mic_blocked_body))
                         Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_not_now), onClose); KaonButton(stringResource(R.string.ui_vsetup_open_settings), onOpenAppSettings) }
                     }
-                    VoiceSetupStep.DOWNLOAD -> DownloadStep(model, redownload, onDownload, onCancelDownload, onDismissError, onClose)
+                    VoiceSetupStep.DOWNLOAD -> {
+                        DownloadStep(model, redownload, onDownload, onCancelDownload, onDismissError, onClose)
+                        if (addonOffered && !model.busy) UseAddon(onUseAddon)
+                    }
                     VoiceSetupStep.READY -> {
                         Body(stringResource(R.string.ui_vsetup_ready_body))
                         Buttons { KaonButton(stringResource(R.string.ui_vsetup_done), onClose) }
@@ -134,7 +163,14 @@ fun VoiceSetupScreen(
     }
 }
 
+/** The quiet way out for someone who has the older add-on: a text button under the step's own buttons. */
+@Composable
+private fun UseAddon(onUseAddon: () -> Unit) {
+    Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_use_addon), onUseAddon) }
+}
+
 private fun titleOf(step: VoiceSetupStep): Int = when (step) {
+    VoiceSetupStep.ENGINE_OFF -> R.string.ui_voice_engine_off_title
     VoiceSetupStep.MICROPHONE, VoiceSetupStep.MICROPHONE_BLOCKED -> R.string.ui_vsetup_mic_title
     VoiceSetupStep.DOWNLOAD -> R.string.ui_vsetup_model_title
     VoiceSetupStep.READY -> R.string.ui_vsetup_ready_title

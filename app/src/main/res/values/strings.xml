@@ -53,7 +53,10 @@
     <string name="voice_problem_model_damaged">The speech model could not be loaded. Download it again.</string>
     <string name="voice_problem_addon_no_answer">Kaon Voice did not answer. Set up the built-in voice typing instead.</string>
     <string name="voice_problem_mic_silenced">Android blocked the microphone. Tap the mic to try again.</string>
-    <string name="voice_problem_engine_off">Voice typing stopped working on this phone, so it is off until the next update.</string>
+    <string name="voice_problem_engine_off">Voice typing stopped working on this phone, so it is off. Tap Set up to try again.</string>
+    <string name="voice_problem_addon_failed">Kaon Voice did not work. Set up the built-in voice typing instead.</string>
+    <string name="voice_problem_addon_mic_silenced">Android blocked the microphone of Kaon Voice. Set up the built-in voice typing instead.</string>
+    <string name="voice_problem_still_finishing">Still finishing the last dictation. Tap the mic again in a moment.</string>
     <string name="voice_problem_not_here">Voice typing does not work in this field.</string>
     <string name="voice_action_kaon_setup">Set up</string>
     <string name="subtype_en_us">English (US)</string>

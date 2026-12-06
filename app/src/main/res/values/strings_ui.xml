@@ -180,7 +180,7 @@
     <string name="ui_voice_open_setup">Open add-on setup</string>
     <string name="ui_voice_section_dictation">Dictation</string>
     <string name="ui_voice_key">Microphone key</string>
-    <string name="ui_voice_key_summary">Show a microphone key next to the space bar once voice typing is set up. Not shown in password, email and web address fields.</string>
+    <string name="ui_voice_key_summary">Show a microphone key next to the space bar. Its first tap sets up voice typing. Not shown in password, email and web address fields.</string>
     <string name="ui_voice_live">Show words while you speak</string>
     <string name="ui_voice_live_summary">Shows the text on the suggestion strip as it is recognised. Switch it off to save a little battery.</string>
     <string name="ui_voice_auto_language">Detect the language</string>

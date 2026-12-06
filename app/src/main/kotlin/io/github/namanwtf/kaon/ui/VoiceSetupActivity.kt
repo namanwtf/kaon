@@ -16,18 +16,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.dictation.DictationProblem
+import io.github.namanwtf.kaon.dictation.VoiceEngineGuard
 import io.github.namanwtf.kaon.dictation.VoiceSetupLauncher
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.screens.VoiceSetupScreen
+import io.github.namanwtf.kaon.ui.state.KaonUiHooks
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
+import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
 import io.github.namanwtf.kaon.updates.SpeechModelController
 
 /**
- * The small screen the keyboard opens on the first tap of the microphone when voice typing is not set up yet: first the
- * microphone permission (one sentence why, Allow or Not now; when Android will not ask again, the app's settings page), then
- * the one-time speech model download (what, how big, from where, Wi-Fi recommended; Download or Cancel, with progress), then
- * "ready". It shows only the steps that are missing, and closes itself at the end; the user goes back to typing.
+ * The small screen the keyboard opens on the first tap of the microphone when voice typing is not set up yet (also after
+ * the Kaon Voice add-on failed, and when the built-in engine is off after a crash, with Try again): first the microphone
+ * permission (one sentence why, Allow or Not now; when Android will not ask again, the app's settings page), then the
+ * one-time speech model download (what, how big, from where, Wi-Fi recommended; Download or Cancel, with progress), then
+ * "ready". It shows only the steps that are missing, and closes itself at the end; the user goes back to typing. Someone who
+ * has the older Kaon Voice add-on is also offered "Use the Kaon Voice app for now", remembered until the model is downloaded.
  *
  * Nothing is asked at install or when the keyboard starts: only from here, after the user tapped the mic. Not exported: only
  * Kaon itself can open it. It holds no state of its own that matters across a fold (the download is the process's
@@ -39,6 +44,12 @@ class VoiceSetupActivity : ComponentActivity() {
     private val speech by lazy { SpeechModelController.get(this) }
 
     private var micGranted by mutableStateOf(false)
+
+    /** The built-in engine is off after a crash here (read on create and resume; Try again clears it). */
+    private var engineOff by mutableStateOf(false)
+
+    /** A trusted Kaon Voice add-on is installed (a package lookup, on create and resume). */
+    private var addonInstalled by mutableStateOf(false)
 
     /** Android answered "no" and will not show its dialog again: only the app's settings page can allow it now. */
     private var micBlocked by mutableStateOf(false)
@@ -53,6 +64,9 @@ class VoiceSetupActivity : ComponentActivity() {
         micGranted = hasMic()
         micBlocked = savedInstanceState?.getBoolean(KEY_BLOCKED) ?: false
         val reason = intent?.getStringExtra(VoiceSetupLauncher.EXTRA_REASON)
+        // the add-on is offered for now, unless it is the add-on that just failed (its failures lead here)
+        val addonFailed = reason in ADDON_FAILURES
+        readState()
         setContent {
             val spec = UiThemeSpec.resolve(prefs.themeMode, isSystemInDarkTheme(), prefs.dynamicColor, prefs.amoledBlack, Build.VERSION.SDK_INT)
             // "download again" for a model that did not load: remembered across a fold, forgotten once the download started
@@ -75,6 +89,16 @@ class VoiceSetupActivity : ComponentActivity() {
                     onCancelDownload = speech::cancel,
                     onDismissError = speech::dismiss,
                     onClose = ::finish,
+                    engineOff = engineOff,
+                    onRetryEngine = {
+                        VoiceEngineGuard.reset(this)
+                        engineOff = false
+                    },
+                    addonOffered = addonInstalled && !addonFailed,
+                    onUseAddon = {
+                        prefs.voiceUseAddon = true
+                        finish()
+                    },
                 )
             }
         }
@@ -85,12 +109,18 @@ class VoiceSetupActivity : ComponentActivity() {
         // back from the app's settings page, or the permission was changed meanwhile
         micGranted = hasMic()
         if (micGranted) micBlocked = false
+        readState()
         speech.refresh()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_BLOCKED, micBlocked)
+    }
+
+    private fun readState() {
+        engineOff = VoiceEngineGuard.isOff(this)
+        addonInstalled = KaonUiHooks.voiceAddon(this).state().let { it == VoiceAddonState.READY || it == VoiceAddonState.NEEDS_SETUP }
     }
 
     private fun hasMic(): Boolean = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -102,5 +132,10 @@ class VoiceSetupActivity : ComponentActivity() {
 
     private companion object {
         const val KEY_BLOCKED = "mic_blocked"
+        val ADDON_FAILURES = setOf(
+            DictationProblem.ADDON_FAILED.name,
+            DictationProblem.ADDON_MIC_SILENCED.name,
+            DictationProblem.ADDON_NO_ANSWER.name,
+        )
     }
 }

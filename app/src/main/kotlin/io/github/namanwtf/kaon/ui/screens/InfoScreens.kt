@@ -115,10 +115,11 @@ private fun ColumnScope.VoiceSettingsSections(model: PrefsModel, @StringRes priv
 }
 
 /**
- * Settings, Voice typing with voice typing built in: the speech model (download, progress, remove), the microphone
- * permission, and the Kaon Voice add-on only for people who have it: while the model is not downloaded it is still used, as
- * before (with its own setup and update); once the model is there, a note says it can be uninstalled. The add-on is no longer
- * offered for download to people who do not have it.
+ * Settings, Voice typing with voice typing built in: the speech model first (download, progress, remove; "stopped working"
+ * with Try again after a crash), the microphone permission, and below them the Kaon Voice add-on, only for people who have
+ * it: while the model is not downloaded the mic key can use it if they choose so ("Use Kaon Voice for now", also offered by
+ * the setup screen); once the model is there, a note says it can be uninstalled. The add-on is no longer offered for download
+ * to people who do not have it.
  */
 @Composable
 private fun BuiltInVoiceScreen(
@@ -145,6 +146,10 @@ private fun BuiltInVoiceScreen(
                 }
             } else {
                 BodyNote(stringResource(R.string.ui_voice_addon_fallback))
+                // the user's choice (also offered by the setup screen): the mic key uses the add-on until the model is downloaded
+                SettingsGroup {
+                    PrefSwitchRow(model, R.string.ui_voice_use_addon, KaonPrefs::voiceUseAddon, summary = R.string.ui_voice_use_addon_summary)
+                }
                 VoiceAddonCards(state, true, canOpenSetup, canOpenPage = canInstall, install = addonInstall, onOpenSetup = onOpenSetup, onOpenPage = onInstall)
             }
         }

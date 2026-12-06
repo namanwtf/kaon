@@ -17,6 +17,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.test.core.app.ApplicationProvider
+import io.github.namanwtf.kaon.dictation.VoiceModels
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
@@ -127,16 +128,67 @@ class VoiceWiringServiceTest {
     // ---- the key ----
 
     @Test
-    fun noMicKeyWithoutTheAddon() {
+    fun aFreshInstallShowsTheMicKeyAndItsFirstTapOpensTheSetup() {
+        // changed on purpose (the owner's decision): no model and no add-on used to mean no key at all, so voice typing could
+        // only be found in Settings; now the key is there and its first tap starts the setup (microphone, then the download)
         startService()
-        assertFalse(hasMicKey(), "a missing add-on shows no dead key")
+        assertTrue(hasMicKey(), "no model, no add-on: the key is there")
+        val mic = keyboard.currentLayout!!.keys.first { it.type == KeyType.MIC }
+        keyboard.listener!!.onMic()
+        idle()
+        assertEquals(SETUP, shadowOf(app).nextStartedActivity?.component?.className, "the first tap opens the setup")
+        assertEquals(emptyList(), shadowOf(app).boundServiceConnections, "nothing recorded, nothing bound")
+        assertNotNull(mic)
     }
 
     @Test
-    fun theMicKeyAppearsOnceTheAddonIsInstalled() {
+    fun theMicKeyIsThereWithAnAddonInstalledAsBefore() {
         install(VoiceProtocol.ADDON_PACKAGE)
         startService()
         assertTrue(hasMicKey())
+    }
+
+    @Test
+    fun anInstalledAddonNobodyChoseIsNotUsedWhileTheModelIsMissingTheTapOpensKaonsSetup() {
+        // the owner's own case: the add-on is installed, the built-in model is not downloaded
+        withFakeAddon(chosen = false)
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        assertEquals("Voice typing needs its speech model, about 57 MB, once.", strip.voice?.text)
+        assertEquals("Set up", strip.voice?.actionLabel)
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals(SETUP, started?.component?.className)
+        assertEquals("NEED_MODEL", started?.getStringExtra(io.github.namanwtf.kaon.dictation.VoiceSetupLauncher.EXTRA_REASON))
+        assertEquals(emptyList(), shadowOf(app).boundServiceConnections, "the add-on is not bound")
+    }
+
+    @Test
+    fun anAddonThatFailsLeadsToTheBuiltInSetup() {
+        val addon = withFakeAddon()
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        addon.send(VoiceProtocol.EVT_ERROR) { putInt(VoiceProtocol.KEY_ERROR, io.github.namanwtf.kaon.voiceclient.VoiceError.MODEL_FAILED.code) }
+        idle()
+        assertEquals("Kaon Voice did not work. Set up the built-in voice typing instead.", strip.voice?.text)
+        assertEquals("Set up", strip.voice?.actionLabel)
+        strip.onVoiceAction!!.invoke()
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals(SETUP, started?.component?.className)
+        assertEquals("ADDON_FAILED", started?.getStringExtra(io.github.namanwtf.kaon.dictation.VoiceSetupLauncher.EXTRA_REASON))
+    }
+
+    @Test
+    fun anAddonWhoseMicrophoneAndroidSilencedLeadsToTheBuiltInSetup() {
+        val addon = withFakeAddon()
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        addon.send(VoiceProtocol.EVT_ERROR) { putInt(VoiceProtocol.KEY_ERROR, io.github.namanwtf.kaon.voiceclient.VoiceError.MIC_SILENCED.code) }
+        idle()
+        assertEquals("Android blocked the microphone of Kaon Voice. Set up the built-in voice typing instead.", strip.voice?.text)
+        assertEquals("Set up", strip.voice?.actionLabel)
     }
 
     @Test
@@ -170,10 +222,17 @@ class VoiceWiringServiceTest {
         assertEquals(emptyList(), shadowOf(app).boundServiceConnections, "nothing recorded, nothing bound")
     }
 
+    /** The speech model as the downloader leaves it: the file and its pin note (the pin of this build). */
+    private fun putModel(): java.io.File {
+        val dir = java.io.File(app.noBackupFilesDir, "voice").apply { mkdirs() }
+        java.io.File(dir, VoiceModels.SPEECH_FILE).writeBytes(ByteArray(64))
+        java.io.File(dir, VoiceModels.SPEECH_FILE + VoiceModels.NOTE_SUFFIX).writeText(VoiceModels.SPEECH_SHA256)
+        return dir
+    }
+
     @Test
     fun withTheModelButNoMicrophonePermissionTheSetupAsksForIt() {
-        val dir = java.io.File(app.noBackupFilesDir, "voice").apply { mkdirs() }
-        java.io.File(dir, "ggml-base-q5_1.bin").writeBytes(ByteArray(64))
+        val dir = putModel()
         try {
             install(VoiceProtocol.ADDON_PACKAGE)
             startService()
@@ -209,16 +268,42 @@ class VoiceWiringServiceTest {
     }
 
     @Test
-    fun anAddonInstalledMeanwhileShowsUpWithTheNextFieldNotOnEveryTypingSetting() {
+    fun aModelWithoutItsPinNoteIsNotTrustedAndTheTapOpensTheSetup() {
+        val dir = java.io.File(app.noBackupFilesDir, "voice").apply { mkdirs() }
+        java.io.File(dir, VoiceModels.SPEECH_FILE).writeBytes(ByteArray(64)) // e.g. left by an older build, or put there by hand
+        try {
+            startService()
+            keyboard.listener!!.onMic()
+            idle()
+            assertEquals("Voice typing needs its speech model, about 57 MB, once.", strip.voice?.text)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aModelDownloadedMeanwhileIsUsedFromTheNextField() {
         startService()
-        assertFalse(hasMicKey())
-        install(VoiceProtocol.ADDON_PACKAGE)
-        val prefs = KaonPrefs.from(app)
-        prefs.numberRow = !prefs.numberRow
-        shadowOf(Looper.getMainLooper()).idle()
-        assertFalse(hasMicKey(), "the package lookup is not repeated for every setting change")
-        field(InputType.TYPE_CLASS_TEXT)
-        assertTrue(hasMicKey(), "a new field looks again")
+        keyboard.listener!!.onMic()
+        idle()
+        assertEquals("Voice typing needs its speech model, about 57 MB, once.", strip.voice?.text)
+        val dir = putModel()
+        try {
+            field(InputType.TYPE_CLASS_TEXT) // back from the setup screen: the field starts again and the model is read again
+            awaitVoiceIo()
+            keyboard.listener!!.onMic()
+            idle()
+            assertEquals("Voice typing needs the microphone. Tap Set up.", strip.voice?.text, "the model counts now; the microphone is next")
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    /** The model's presence is read on the voice I/O thread when a field starts; wait for that read. */
+    private fun awaitVoiceIo() {
+        val done = java.util.concurrent.CountDownLatch(1)
+        io.github.namanwtf.kaon.dictation.VoiceReadiness.IO.execute { done.countDown() }
+        assertTrue(done.await(5, java.util.concurrent.TimeUnit.SECONDS))
     }
 
     @Test
@@ -270,7 +355,12 @@ class VoiceWiringServiceTest {
         }
     }
 
-    private fun withFakeAddon(): FakeAddon {
+    /**
+     * An add-on that answers. Changed on purpose: while the model is missing the add-on is used only when the user chose
+     * "Use the Kaon Voice app for now" ([chosen]); before, an installed add-on was always used then.
+     */
+    private fun withFakeAddon(chosen: Boolean = true): FakeAddon {
+        KaonPrefs.from(app).voiceUseAddon = chosen
         install(VoiceProtocol.ADDON_PACKAGE)
         val fake = FakeAddon()
         shadowOf(app).setComponentNameAndServiceForBindService(ComponentName(VoiceProtocol.ADDON_PACKAGE, VoiceProtocol.SERVICE_CLASS), fake.binder)
@@ -391,6 +481,7 @@ class VoiceWiringServiceTest {
 
     @Test
     fun anAddonThatNeverAnswersIsGivenUpWithAMessage() {
+        KaonPrefs.from(app).voiceUseAddon = true
         install(VoiceProtocol.ADDON_PACKAGE)
         // a binder that takes the messages and never answers (a vendor block, or a caller the add-on does not trust)
         val silent = Messenger(Handler(Looper.getMainLooper()) { true }).binder

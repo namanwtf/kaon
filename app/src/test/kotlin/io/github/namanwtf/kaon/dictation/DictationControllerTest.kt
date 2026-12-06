@@ -310,10 +310,20 @@ class DictationControllerTest {
 
     @Test
     fun aSetupProblemWithoutAScreenIsOnlyShown() {
+        // the previous dictation is still freeing the microphone and the model: said briefly, nothing opens, nothing starts
+        engine.setup = DictationProblem.STILL_FINISHING
+        controller.onMicTapped()
+        assertEquals(DictationProblem.STILL_FINISHING, controller.ui.problem)
+        assertTrue(host.setups.isEmpty())
+        assertEquals(0, engine.starts)
+    }
+
+    @Test
+    fun anEngineSwitchedOffAfterACrashOpensTheSetupWhichOffersTryAgain() {
         engine.setup = DictationProblem.ENGINE_OFF
         controller.onMicTapped()
         assertEquals(DictationProblem.ENGINE_OFF, controller.ui.problem)
-        assertTrue(host.setups.isEmpty())
+        assertEquals(listOf(DictationProblem.ENGINE_OFF), host.setups)
         assertEquals(0, engine.starts)
     }
 

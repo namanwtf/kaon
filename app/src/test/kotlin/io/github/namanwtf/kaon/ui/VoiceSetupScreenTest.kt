@@ -16,6 +16,7 @@ import io.github.namanwtf.kaon.ui.screens.VoiceScreen
 import io.github.namanwtf.kaon.ui.screens.VoiceSetupScreen
 import io.github.namanwtf.kaon.ui.screens.VoiceSetupStep
 import io.github.namanwtf.kaon.ui.screens.voiceSetupStep
+import io.github.namanwtf.kaon.ui.screens.voiceSummary
 import io.github.namanwtf.kaon.ui.state.BuiltInVoice
 import io.github.namanwtf.kaon.ui.state.NoUpdates
 import io.github.namanwtf.kaon.ui.state.SpeechModelHost
@@ -79,13 +80,24 @@ class VoiceSetupScreenTest {
         assertEquals(VoiceSetupStep.DOWNLOAD, voiceSetupStep(true, false, SpeechModelState.Downloading(1, 2), false))
         assertEquals(VoiceSetupStep.DOWNLOAD, voiceSetupStep(true, false, ready, true), "a model that did not load is offered again")
         assertEquals(VoiceSetupStep.READY, voiceSetupStep(true, false, ready, false))
+        // an engine switched off after a crash comes before everything else: nothing else would help
+        assertEquals(VoiceSetupStep.ENGINE_OFF, voiceSetupStep(false, false, SpeechModelState.Missing, false, engineOff = true))
+        assertEquals(VoiceSetupStep.ENGINE_OFF, voiceSetupStep(true, false, ready, false, engineOff = true))
     }
 
     private class Taps {
         val list = ArrayList<String>()
     }
 
-    private fun setup(mic: Boolean, blocked: Boolean, speech: FakeSpeech, taps: Taps, redownload: Boolean = false) {
+    private fun setup(
+        mic: Boolean,
+        blocked: Boolean,
+        speech: FakeSpeech,
+        taps: Taps,
+        redownload: Boolean = false,
+        engineOff: Boolean = false,
+        addon: Boolean = false,
+    ) {
         rule.setContent {
             KaonTheme(theme) {
                 VoiceSetupScreen(
@@ -93,9 +105,53 @@ class VoiceSetupScreenTest {
                     onAllowMic = { taps.list += "allow" }, onOpenAppSettings = { taps.list += "settings" },
                     onDownload = { taps.list += "download" }, onCancelDownload = { taps.list += "cancel" },
                     onDismissError = { taps.list += "dismiss" }, onClose = { taps.list += "close" },
+                    engineOff = engineOff, onRetryEngine = { taps.list += "retry" },
+                    addonOffered = addon, onUseAddon = { taps.list += "addon" },
                 )
             }
         }
+    }
+
+    @Test
+    fun anEngineSwitchedOffAfterACrashSaysSoAndOffersTryAgain() {
+        val taps = Taps()
+        setup(mic = true, blocked = false, FakeSpeech(SpeechModelState.Ready(60_000_000)), taps, engineOff = true)
+        rule.onNodeWithText("Voice typing stopped working").assertExists()
+        rule.onNodeWithText("switched it off to keep the keyboard working", substring = true).assertExists()
+        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText("Close").performClick()
+        assertEquals(listOf("retry", "close"), taps.list)
+    }
+
+    @Test
+    fun someoneWithTheAddonIsOfferedToUseItForNowOnTheMicrophoneAndDownloadSteps() {
+        val taps = Taps()
+        val speech = FakeSpeech()
+        var mic by mutableStateOf(false)
+        rule.setContent {
+            KaonTheme(theme) {
+                VoiceSetupScreen(
+                    micGranted = mic, micBlocked = false, model = speech.state, redownload = false,
+                    onAllowMic = {}, onOpenAppSettings = {}, onDownload = {}, onCancelDownload = {}, onDismissError = {}, onClose = {},
+                    addonOffered = true, onUseAddon = { taps.list += "addon" },
+                )
+            }
+        }
+        rule.onNodeWithText("Use the Kaon Voice app for now").performClick()
+        mic = true
+        rule.waitForIdle()
+        rule.onNodeWithText("Download the speech model?").assertExists()
+        rule.onNodeWithText("Use the Kaon Voice app for now").performClick()
+        assertEquals(listOf("addon", "addon"), taps.list)
+        speech.state = SpeechModelState.Downloading(1, 2)
+        rule.waitForIdle()
+        assertTrue(gone("Use the Kaon Voice app for now"), "not while the download runs")
+    }
+
+    @Test
+    fun withoutAnAddonNothingIsOffered() {
+        setup(mic = true, blocked = false, FakeSpeech(), Taps())
+        assertTrue(gone("Kaon Voice app"))
     }
 
     @Test
@@ -151,6 +207,8 @@ class VoiceSetupScreenTest {
         speech.state = SpeechModelState.Failed(UpdateError(ErrorKind.CHECKSUM_MISMATCH, "ggml-base-q5_1.bin"))
         rule.waitForIdle()
         rule.onNodeWithText("did not match the speech model", substring = true).assertExists()
+        rule.onNodeWithText("Update Kaon", substring = true).assertExists()
+        assertTrue(gone("Try again later"), "a checksum mismatch does not go away by waiting")
         rule.onNodeWithText("Try again").performClick()
         assertEquals("download", taps.list.last())
 
@@ -176,16 +234,34 @@ class VoiceSetupScreenTest {
 
     // ---- Settings, Voice typing ----
 
-    private fun settings(state: VoiceAddonState, speech: FakeSpeech, mic: Boolean = true, taps: Taps = Taps()) {
+    private fun settings(state: VoiceAddonState, speech: FakeSpeech, mic: Boolean = true, taps: Taps = Taps(), engineOff: Boolean = false) {
         rule.setContent {
             KaonTheme(theme) {
                 VoiceScreen(
                     rememberPrefsModel(prefs), state, canInstall = true, canOpenSetup = true,
                     onInstall = { taps.list += "page" }, onOpenSetup = { taps.list += "addon-setup" }, onBack = {}, addonInstall = NoUpdates,
-                    builtIn = BuiltInVoice(speech, mic, onAllowMic = { taps.list += "mic" }, onUninstallAddon = { taps.list += "uninstall" }),
+                    builtIn = BuiltInVoice(
+                        speech, mic, onAllowMic = { taps.list += "mic" }, onUninstallAddon = { taps.list += "uninstall" },
+                        engineOff = engineOff, onRetryEngine = { taps.list += "retry" },
+                    ),
                 )
             }
         }
+    }
+
+    @Test
+    fun settingsSayWhenTheEngineIsOffAndTryAgainClearsIt() {
+        val taps = Taps()
+        settings(VoiceAddonState.NOT_INSTALLED, FakeSpeech(SpeechModelState.Ready(59_707_625)), taps = taps, engineOff = true)
+        rule.onNodeWithText("Voice typing stopped working", substring = true).assertExists()
+        rule.onNodeWithText("Try again").performClick()
+        assertEquals(listOf("retry"), taps.list)
+    }
+
+    @Test
+    fun withoutEngineTroubleThereIsNoTryAgain() {
+        settings(VoiceAddonState.NOT_INSTALLED, FakeSpeech(SpeechModelState.Ready(59_707_625)))
+        assertTrue(gone("stopped working"))
     }
 
     @Test
@@ -229,13 +305,35 @@ class VoiceSetupScreenTest {
     }
 
     @Test
-    fun withoutTheModelAnInstalledAddonKeepsWorkingAsBefore() {
+    fun withoutTheModelTheDownloadComesFirstAndTheAddonCanBeUsedForNowIfChosen() {
+        // changed on purpose: the add-on used to be "kept using" silently; now the built-in download comes first and the add-on
+        // is used only when chosen here or on the setup screen
         val taps = Taps()
         settings(VoiceAddonState.NEEDS_SETUP, FakeSpeech(), taps = taps)
-        rule.onNodeWithText("keeps using the Kaon Voice add-on", substring = true).performScrollTo().assertExists()
+        val download = rule.onNodeWithText("Download speech model").fetchSemanticsNode().boundsInRoot.top
+        val addonNote = rule.onNodeWithText("can use the Kaon Voice add-on you have installed", substring = true).fetchSemanticsNode().boundsInRoot.top
+        assertTrue(download < addonNote, "the built-in download card is above the add-on")
+        assertEquals(false, prefs.voiceUseAddon)
+        rule.onNodeWithText("Use Kaon Voice for now").performScrollTo().performClick()
+        assertEquals(true, prefs.voiceUseAddon)
         rule.onNodeWithText("Open add-on setup").performScrollTo().performClick()
         assertEquals(listOf("addon-setup"), taps.list)
         assertTrue(gone("Uninstall Kaon Voice"))
+    }
+
+    @Test
+    fun theHomeRowNeverCallsVoiceReadyThroughTheAddonWhileTheModelIsMissing() {
+        val ready = io.github.namanwtf.kaon.R.string.ui_nav_voice_builtin_ready
+        val setup = io.github.namanwtf.kaon.R.string.ui_nav_voice_builtin_setup
+        val forNow = io.github.namanwtf.kaon.R.string.ui_nav_voice_builtin_addon
+        assertEquals(ready, voiceSummary(true, VoiceAddonState.READY, true, addonChosen = true))
+        assertEquals(setup, voiceSummary(false, VoiceAddonState.READY, true, addonChosen = false), "the owner's case: points at the download")
+        assertEquals(forNow, voiceSummary(false, VoiceAddonState.READY, true, addonChosen = true))
+        assertEquals(setup, voiceSummary(false, VoiceAddonState.NEEDS_SETUP, true, addonChosen = true))
+        assertEquals(setup, voiceSummary(false, VoiceAddonState.NOT_INSTALLED, true, addonChosen = true))
+        val text = ApplicationProvider.getApplicationContext<Context>().getString(forNow)
+        assertTrue("Download the speech model" in text, "even then the row names the built-in path: $text")
+        assertEquals(io.github.namanwtf.kaon.R.string.ui_nav_voice_ready, voiceSummary(null, VoiceAddonState.READY, true, false), "without voice built in: as in 0.1.6")
     }
 
     @Test

@@ -1,6 +1,9 @@
 package io.github.namanwtf.kaon.dictation
 
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuard
+import io.github.namanwtf.kaon.voice.engine.ModelSource
+import io.github.namanwtf.kaon.voice.engine.SileroVad
+import io.github.namanwtf.kaon.voice.engine.WhisperContext
 import io.github.namanwtf.kaon.voice.session.FileSessions
 import io.github.namanwtf.kaon.voice.session.SessionConfig
 import io.github.namanwtf.kaon.voice.session.SessionListener
@@ -8,6 +11,7 @@ import io.github.namanwtf.kaon.voiceclient.DictationOptions
 import io.github.namanwtf.kaon.voiceclient.EndReason
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 import io.github.namanwtf.kaon.voiceclient.VoiceError
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Voice typing inside the keyboard's own process: the microphone, the voice detector and whisper.cpp
@@ -21,7 +25,13 @@ import io.github.namanwtf.kaon.voiceclient.VoiceError
  *
  * The session's events come from its own threads; [post] moves every one of them to the keyboard's main thread, where the
  * [VoiceClient.Callback] expects them. A [guard] remembers a native crash (the process dying while the model runs) so that it
- * can never repeat: the same sentinel scheme as the swipe model's, with its own state.
+ * can never repeat: the same sentinel scheme as the swipe model's, with its own state. The sentinel is written on the session's
+ * decode thread right before the model loads (never on the main thread), and a first use counts as proven only when the model
+ * loaded and one transcription returned; any other ending clears the sentinel without proving anything.
+ *
+ * One session at a time, including its end: after [release] the cancelled session still frees its microphone and its model
+ * on its own threads, and a new dictation is refused ([finishing]) until that session's last event arrived, so two models
+ * are never in memory together.
  */
 class BuiltInEngine(
     private val sessions: SessionMaker,
@@ -44,32 +54,43 @@ class BuiltInEngine(
     private var running: Running? = null
     private var generation = 0
 
+    /** Sessions started whose last event (onEnded, on the session's thread) has not come yet. */
+    private val open = AtomicInteger(0)
+
     /** May the native code run on this phone (false after it crashed here once; see [guard]). */
     val allowed: Boolean get() = guard?.mayUseNeural() ?: true
+
+    /** A cancelled dictation is still freeing its microphone and model: a new one has to wait a moment. */
+    val finishing: Boolean get() = running == null && open.get() > 0
 
     override fun availability(): VoiceClient.Availability = VoiceClient.Availability.AVAILABLE
 
     override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean {
-        if (running != null) return false
+        if (running != null || open.get() > 0) return false
         val gen = ++generation
-        var modelRan = false
         val listener = object : SessionListener {
+            @Volatile private var modelRan = false
             private fun deliver(block: () -> Unit) = post(Runnable { if (gen == generation) block() })
             override fun onReady() = deliver { callback.onReady() }
             override fun onSpeechStarted() = deliver { callback.onSpeechStarted() }
-            override fun onPartial(text: String) {
-                modelRan = true
-                deliver { callback.onPartial(text) }
-            }
-            override fun onFinal(text: String, language: String?, utterance: Int) {
-                modelRan = true
-                deliver { callback.onFinal(text, language, utterance) }
-            }
+            override fun onPartial(text: String) = deliver { callback.onPartial(text) }
+            override fun onFinal(text: String, language: String?, utterance: Int) = deliver { callback.onFinal(text, language, utterance) }
             override fun onLevel(level: Float) = deliver { callback.onLevel(level) }
             override fun onError(error: VoiceError, message: String?) = deliver { callback.onError(error, message) }
+
+            // the decode thread, right before the native model loads: the sentinel is durable before any native code runs
+            override fun onModelLoading() {
+                guard?.let { runCatching { it.beginFirstUse() } }
+            }
+
+            override fun onModelRan() {
+                modelRan = true
+            }
+
             override fun onEnded(reason: EndReason) {
-                // the session is over (microphone released, model freed): it no longer counts as a first use that might crash
-                guardEnd(ran = modelRan || reason != EndReason.ERROR)
+                // the session is over (microphone released, model freed): proven only if the model loaded and ran
+                guardEnd(ran = modelRan)
+                open.decrementAndGet()
                 post(Runnable {
                     if (gen != generation) return@Runnable
                     running = null
@@ -83,12 +104,13 @@ class BuiltInEngine(
             null
         } ?: return false
         running = session
-        guard?.let { runCatching { it.beginFirstUse() } }
+        open.incrementAndGet()
         return try {
             session.start()
             true
         } catch (_: Throwable) {
             running = null
+            open.decrementAndGet()
             guardEnd(ran = false)
             false
         }
@@ -111,12 +133,17 @@ class BuiltInEngine(
     }
 
     companion object {
-        /** The real sessions: the downloaded model files, the device microphone. */
+        /**
+         * The real sessions: the downloaded model files, the device microphone. Nothing is read here (the tap's main thread):
+         * the speech model is checked and loaded on the session's decode thread, the voice detector (used only when its pin
+         * note matches) on the capture thread.
+         */
         fun files(models: VoiceModels): SessionMaker = SessionMaker { options, listener ->
-            if (!models.speechReady) return@SessionMaker null
             val session = FileSessions.create(
                 speech = models.speech,
                 vad = models.vad,
+                loadSpeech = { if (models.speechReady) WhisperContext.load(ModelSource.File(it.path)) else null },
+                loadVad = { if (models.vadReady) SileroVad.load(ModelSource.File(it.path)) else null },
                 config = SessionConfig(
                     language = options.language,
                     partials = options.partials,

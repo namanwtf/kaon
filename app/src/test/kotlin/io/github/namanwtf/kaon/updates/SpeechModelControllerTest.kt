@@ -26,7 +26,8 @@ class SpeechModelControllerTest {
     private val bytes = ByteArray(100_000) { (it % 251).toByte() }
     private val pin = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     private val dir: File = Files.createTempDirectory("voice").toFile()
-    private val models = VoiceModels(dir)
+    private val models = VoiceModels(dir, speechPin = pin, vadPin = pin)
+    private var readyCalls = 0
 
     /** Serves the file straight from "github.com" (no redirect needed for these tests). */
     private var status = 200
@@ -50,12 +51,15 @@ class SpeechModelControllerTest {
         },
         background = Executor { queue += it },
         onMain = { it() },
+        onReady = { readyCalls++ },
     )
 
     @Test
     fun startsFromWhatIsOnThePhone() {
         assertEquals(SpeechModelState.Missing, controller().state)
         File(dir, VoiceModels.SPEECH_FILE).writeBytes(ByteArray(10))
+        assertEquals(SpeechModelState.Missing, controller().state, "a file without its pin note is not trusted")
+        File(dir, VoiceModels.SPEECH_FILE + VoiceModels.NOTE_SUFFIX).writeText(pin)
         assertIs<SpeechModelState.Ready>(controller().state)
     }
 
@@ -65,9 +69,12 @@ class SpeechModelControllerTest {
         c.download()
         assertIs<SpeechModelState.Downloading>(c.state)
         assertTrue(queue.isNotEmpty(), "the work is on the background thread, not on the tap's")
+        assertEquals(0, readyCalls)
         runBackground()
-        assertEquals(SpeechModelState.Ready(bytes.size.toLong()), c.state)
+        // the model and its pin note (the SHA-256 it was verified against, 64 characters)
+        assertEquals(SpeechModelState.Ready(bytes.size.toLong() + 64), c.state)
         assertTrue(models.speechReady, "the keyboard now finds the model")
+        assertEquals(1, readyCalls, "\"use the add-on for now\" ends here")
     }
 
     @Test
@@ -77,6 +84,7 @@ class SpeechModelControllerTest {
         runBackground()
         val failed = assertIs<SpeechModelState.Failed>(c.state)
         assertEquals(ErrorKind.CHECKSUM_MISMATCH, failed.error.kind)
+        assertEquals(0, readyCalls, "a failed download leaves the user's choice alone")
         assertFalse(models.speechReady)
         assertEquals(0L, models.bytesOnDisk())
         c.dismiss()

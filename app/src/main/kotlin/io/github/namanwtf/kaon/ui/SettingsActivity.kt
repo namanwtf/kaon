@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.BuildConfig
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.dictation.VoiceEngineGuard
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.ui.state.BuiltInVoice
@@ -57,6 +58,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     // voice typing built in: the speech model's one-time download (nothing happens until a tap) and the microphone permission
     private val speech by lazy { SpeechModelController.get(this) }
     private var micGranted by mutableStateOf(false)
+    private var voiceEngineOff by mutableStateOf(false)
 
     private var imeStatus by mutableStateOf(ImeStatus.NONE)
     private var voiceState by mutableStateOf(VoiceAddonState.NOT_INSTALLED)
@@ -83,6 +85,11 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                     micGranted = micGranted,
                     onAllowMic = { launch(Intent(this, VoiceSetupActivity::class.java)) },
                     onUninstallAddon = { voice.appInfoIntent()?.let(::launch) },
+                    engineOff = voiceEngineOff,
+                    onRetryEngine = {
+                        VoiceEngineGuard.reset(this)
+                        voiceEngineOff = false
+                    },
                 ),
             )
         }
@@ -136,6 +143,8 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         if (v != voiceState) voiceState = v
         val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (mic != micGranted) micGranted = mic
+        val off = VoiceEngineGuard.isOff(this)
+        if (off != voiceEngineOff) voiceEngineOff = off
         speech.refresh()
     }
 

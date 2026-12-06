@@ -5,10 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Handler
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuard
-import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
-import io.github.namanwtf.kaon.ime.swipe.PersistentNeuralGuard
-import io.github.namanwtf.kaon.ime.swipe.PrefsGuardState
 import io.github.namanwtf.kaon.voiceclient.DictationOptions
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 import io.github.namanwtf.kaon.voiceclient.VoiceError
@@ -18,49 +15,70 @@ enum class VoiceRoute {
     /** Voice typing built into the keyboard: the downloaded model, this app's microphone permission. */
     BUILT_IN,
 
-    /** The older, separate Kaon Voice add-on (installed, signed like this keyboard), while the built-in model is not there. */
+    /**
+     * The older, separate Kaon Voice add-on (installed, signed like this keyboard): only when the user chose it on the setup
+     * screen while the model is not downloaded, or when the built-in engine is off on this phone after a crash.
+     */
     ADDON,
 
-    /** Neither: the built-in model has to be downloaded first. */
+    /** The built-in model has to be downloaded first: the setup screen (microphone, then the download). */
     NEEDS_MODEL,
 }
 
 /**
- * The keyboard's choice for one dictation. Built in when its model is downloaded; the add-on, exactly as before, for people who
- * already have it and have not downloaded the model; otherwise the one-time model download is offered. Never the add-on once
- * the built-in model is ready (Settings, Voice typing then says the add-on can be uninstalled).
+ * The keyboard's choice for one dictation.
+ *
+ *  - The verified model is on the phone and the engine is not switched off: built in, always (the add-on is never used then;
+ *    Settings, Voice typing says it can be uninstalled).
+ *  - The model is missing: Kaon's own setup (microphone, then the one-time download). The setup screen offers "Use the Kaon
+ *    Voice app for now" when a trusted add-on is installed; [addonChosen] is that choice, remembered until the model is
+ *    downloaded, and only then is the add-on used.
+ *  - The built-in engine is off after a crash on this phone: the add-on if there is one, otherwise the built-in route, which
+ *    says so (and offers Try again).
  */
-fun chooseVoiceRoute(builtInModelReady: Boolean, addon: () -> VoiceClient.Availability): VoiceRoute = when {
-    builtInModelReady -> VoiceRoute.BUILT_IN
-    addon() == VoiceClient.Availability.AVAILABLE -> VoiceRoute.ADDON
+fun chooseVoiceRoute(
+    modelReady: Boolean,
+    engineAllowed: Boolean,
+    addonChosen: Boolean,
+    addon: () -> VoiceClient.Availability,
+): VoiceRoute = when {
+    modelReady && engineAllowed -> VoiceRoute.BUILT_IN
+    (!engineAllowed || addonChosen) && addon() == VoiceClient.Availability.AVAILABLE -> VoiceRoute.ADDON
+    modelReady -> VoiceRoute.BUILT_IN
     else -> VoiceRoute.NEEDS_MODEL
 }
 
 /**
- * The engine the keyboard's [DictationController] talks to: picks the route on every tap ([setupNeeded], cheap: one file lookup,
- * and the add-on's package lookup only when the model is not there) and hands the dictation to the built-in engine or to the
- * add-on's client. The errors of each are put in the words that fit it: the built-in engine's model and microphone problems
- * lead to Kaon's own setup screen, the add-on's to the add-on's screen, as in 0.1.6.
+ * The engine the keyboard's [DictationController] talks to: picks the route on every tap ([setupNeeded]: no disk work, the
+ * model's presence comes from [VoiceReadiness], read when the field started; the add-on's package lookup only when it could
+ * be used) and hands the dictation to the built-in engine or to the add-on's client. The errors of each are put in the words
+ * that fit it, and every failure of the add-on leads to Kaon's own setup.
  */
 class KeyboardVoiceEngine(
     private val builtIn: BuiltInEngine,
     private val addon: DictationEngine,
     private val modelReady: () -> Boolean,
     private val micGranted: () -> Boolean,
+    private val addonChosen: () -> Boolean = { false },
+    private val warm: () -> Unit = {},
 ) : DictationEngine {
 
     /** The route of the dictation that is being started or is running. */
     var route: VoiceRoute = VoiceRoute.NEEDS_MODEL
         private set
 
+    override fun warmUp() = warm()
+
     override fun setupNeeded(): DictationProblem? {
-        route = chooseVoiceRoute(modelReady()) { addon.availability() }
+        val allowed = builtIn.allowed
+        route = chooseVoiceRoute(modelReady(), allowed, addonChosen()) { addon.availability() }
         return when (route) {
             VoiceRoute.ADDON -> null
             // the setup screen asks for the microphone first when it is not allowed yet, then offers the download
             VoiceRoute.NEEDS_MODEL -> DictationProblem.NEED_MODEL
             VoiceRoute.BUILT_IN -> when {
-                !builtIn.allowed -> DictationProblem.ENGINE_OFF
+                !allowed -> DictationProblem.ENGINE_OFF
+                builtIn.finishing -> DictationProblem.STILL_FINISHING
                 !micGranted() -> DictationProblem.NEED_MIC
                 else -> null
             }
@@ -87,7 +105,7 @@ class KeyboardVoiceEngine(
     }
 
     override fun problemFor(error: VoiceError): DictationProblem =
-        if (route == VoiceRoute.ADDON) DictationController.problemFor(error) else builtInProblem(error, micGranted())
+        if (route == VoiceRoute.ADDON) addonProblem(error) else builtInProblem(error, micGranted())
 
     /** The add-on is another app: binding it can take a moment, but never this long. The built-in microphone opens at once. */
     override fun connectTimeoutMs(): Long = if (route == VoiceRoute.ADDON) ADDON_TIMEOUT_MS else BUILT_IN_TIMEOUT_MS
@@ -100,27 +118,28 @@ class KeyboardVoiceEngine(
         const val BUILT_IN_TIMEOUT_MS = 5_000L
 
         /** The crash sentinel's own preferences file (the swipe model's is separate: one does not switch off the other). */
-        const val GUARD_FILE = "kaon_voice_guard"
+        const val GUARD_FILE = VoiceEngineGuard.FILE
 
         /**
          * The keyboard's engine: the built-in one over the downloaded files (events posted on [main]), the add-on through
-         * [voice]. Nothing is read or loaded here; the guard's small preferences file is first read on a mic tap.
+         * [voice]. Nothing is read or loaded here; what the first tap needs is read off the main thread by [warmUp].
          */
-        fun forKeyboard(context: Context, voice: VoiceClient, main: Handler): KeyboardVoiceEngine {
+        fun forKeyboard(context: Context, voice: VoiceClient, main: Handler, addonChosen: () -> Boolean): KeyboardVoiceEngine {
             val app = context.applicationContext ?: context
             val models = VoiceModels(context)
-            val guard = LazyGuard {
-                PersistentNeuralGuard(
-                    PrefsGuardState(app.getSharedPreferences(GUARD_FILE, Context.MODE_PRIVATE)),
-                    cpuHasSme = { false }, // whisper.cpp is built without the matrix kernels the swipe model's runtime picks
-                    stamp = NeuralGuards.stampOf(app),
-                )
-            }
+            val guard = LazyGuard { VoiceEngineGuard.create(app) }
+            val readiness = VoiceReadiness({ models.speechReady }, VoiceReadiness.IO)
             return KeyboardVoiceEngine(
                 builtIn = BuiltInEngine(BuiltInEngine.files(models), post = { main.post(it) }, guard = guard),
                 addon = VoiceClientEngine(voice),
-                modelReady = { models.speechReady },
+                modelReady = readiness::modelReady,
                 micGranted = { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
+                addonChosen = addonChosen,
+                // the model's pin note, and the sentinel's preferences (loaded into memory, so the tap reads them from there)
+                warm = {
+                    readiness.refresh()
+                    VoiceReadiness.IO.execute { runCatching { guard.status() } }
+                },
             )
         }
 
@@ -133,6 +152,17 @@ class KeyboardVoiceEngine(
             VoiceError.NO_MODEL -> DictationProblem.NEED_MODEL
             VoiceError.MODEL_FAILED -> DictationProblem.MODEL_DAMAGED
             else -> DictationProblem.FAILED
+        }
+
+        /**
+         * What the user is told when the add-on reports [error]: its own setup problems keep its words and its button (as in
+         * 0.1.6); when it fails (it stopped, could not be bound, could not load its model, or Android silenced its microphone)
+         * the button leads to Kaon's own voice typing instead.
+         */
+        fun addonProblem(error: VoiceError): DictationProblem = when (error) {
+            VoiceError.MIC_SILENCED -> DictationProblem.ADDON_MIC_SILENCED
+            VoiceError.MODEL_FAILED, VoiceError.SERVICE_DIED, VoiceError.BIND_FAILED, VoiceError.INTERNAL -> DictationProblem.ADDON_FAILED
+            else -> DictationController.problemFor(error)
         }
     }
 }

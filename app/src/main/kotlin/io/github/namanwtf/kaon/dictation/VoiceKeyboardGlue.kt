@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.dictation
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.annotation.StringRes
 import io.github.namanwtf.kaon.R
 
@@ -25,6 +26,9 @@ object DictationTexts {
         DictationProblem.MIC_SILENCED -> R.string.voice_problem_mic_silenced
         DictationProblem.ENGINE_OFF -> R.string.voice_problem_engine_off
         DictationProblem.NOT_HERE -> R.string.voice_problem_not_here
+        DictationProblem.ADDON_FAILED -> R.string.voice_problem_addon_failed
+        DictationProblem.ADDON_MIC_SILENCED -> R.string.voice_problem_addon_mic_silenced
+        DictationProblem.STILL_FINISHING -> R.string.voice_problem_still_finishing
     }
 
     @StringRes
@@ -63,11 +67,14 @@ object VoiceSetupLauncher {
     }
 }
 
+/** The ABIs Kaon ships voice typing's native library for (app/build.gradle.kts, voiceengine/build.gradle.kts). */
+val VOICE_ABIS: Set<String> = setOf("arm64-v8a", "armeabi-v7a", "x86_64")
+
 /**
- * Whether the mic key is on the keyboard: the user's switch, and voice typing being usable without a setup step (the built-in
- * model is downloaded, or the older add-on is installed). Before the one-time setup the key is left off, so the keyboard looks
- * exactly as it did for people who never set up voice typing; the setup starts from the strip's microphone button or from
- * Settings, Voice typing.
+ * Whether voice typing is offered (the mic key, and any other place that offers dictation): the user's switch is on, the field
+ * takes dictated text, and the phone can run the built-in engine (one of [VOICE_ABIS]). Nothing has to be set up first: on a
+ * fresh install the key is there, and its first tap opens the setup (the microphone, then the one-time download). This is the
+ * one rule for every place that offers voice.
  */
-fun voiceKeyWanted(switchOn: Boolean, builtInReady: Boolean, addonInstalled: () -> Boolean): Boolean =
-    switchOn && (builtInReady || addonInstalled())
+fun voiceOffered(switchOn: Boolean, fieldAllowsDictation: Boolean, abis: Array<String> = Build.SUPPORTED_ABIS): Boolean =
+    switchOn && fieldAllowsDictation && abis.any { it in VOICE_ABIS }

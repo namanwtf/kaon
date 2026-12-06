@@ -117,8 +117,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Never learn from what is typed, in any field. */
         const val INCOGNITO_FORCE = "incognito_force"
 
-        /** Boolean. Show the microphone key on the bottom row (only once the Kaon Voice add-on is installed). */
+        /** Boolean. Show the microphone key on the bottom row (its first tap sets voice typing up). */
         const val VOICE_KEY = "voice_key"
+
+        /**
+         * Boolean. Dictate with the separate Kaon Voice add-on while the built-in speech model is not downloaded (chosen on the
+         * setup screen or in Settings, Voice typing; ignored once the model is there). Off: a tap leads to Kaon's own setup.
+         */
+        const val VOICE_USE_ADDON = "voice_use_addon"
 
         /** Boolean. Show the running transcript on the strip while speaking (asks the add-on for partial results). */
         const val VOICE_LIVE_TEXT = "voice_live_text"
@@ -146,7 +152,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
             DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS,
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
-            GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
+            GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, VOICE_USE_ADDON, LONG_PRESS_DELAY_MS,
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
         )
     }
@@ -208,6 +214,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** Off: a fixed language (the layout's) is faster and more reliable for short phrases. */
         const val VOICE_AUTO_LANGUAGE = false
+
+        /** Off: without the speech model a tap opens Kaon's own setup; the add-on is used only when the user chose it. */
+        const val VOICE_USE_ADDON = false
         const val LONG_PRESS_DELAY_MS = 350
         const val ENABLED_LAYOUTS = "en_qwerty"
         const val CURRENT_LAYOUT = "en_qwerty"
@@ -352,6 +361,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var voiceLiveText: Boolean
         get() = prefs.getBoolean(Keys.VOICE_LIVE_TEXT, Defaults.VOICE_LIVE_TEXT)
         set(v) = put(Keys.VOICE_LIVE_TEXT, v)
+    var voiceUseAddon: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_USE_ADDON, Defaults.VOICE_USE_ADDON)
+        set(v) = put(Keys.VOICE_USE_ADDON, v)
     var voiceAutoLanguage: Boolean
         get() = prefs.getBoolean(Keys.VOICE_AUTO_LANGUAGE, Defaults.VOICE_AUTO_LANGUAGE)
         set(v) = put(Keys.VOICE_AUTO_LANGUAGE, v)

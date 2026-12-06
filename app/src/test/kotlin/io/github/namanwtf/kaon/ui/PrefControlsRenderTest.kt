@@ -84,7 +84,12 @@ class PrefControlsRenderTest {
                 Route.APPEARANCE -> AppearanceScreen(model) {}
                 Route.LANGUAGES -> LanguagesScreen(model) {}
                 Route.PRIVACY -> PrivacyScreen(model, NoLearnedData, onOpenBackground = {}) {}
-                Route.VOICE -> VoiceScreen(model, VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {})
+                // the screen the app shows (voice typing built in), with an add-on installed and the model missing, so that the
+                // add-on's "Use Kaon Voice for now" row is there too (changed on purpose: it used to render the 0.1.6 add-on screen)
+                Route.VOICE -> VoiceScreen(
+                    model, VoiceAddonState.READY, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {},
+                    builtIn = io.github.namanwtf.kaon.ui.state.BuiltInVoice(io.github.namanwtf.kaon.ui.state.NoSpeechModel, micGranted = true, onAllowMic = {}, onUninstallAddon = {}),
+                )
                 Route.STATS -> StatsScreen(TypingStats.UNATTACHED, NoLearnedData) {}
                 Route.LEARNED_WORDS -> LearnedWordsScreen(NoLearnedData) {}
                 Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}, {})

@@ -43,6 +43,14 @@ internal fun SpeechModelCards(builtIn: BuiltInVoice) {
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
 
     SectionTitle(stringResource(R.string.ui_voice_section_model))
+    if (builtIn.engineOff) {
+        AddonCard(
+            stringResource(R.string.ui_voice_engine_off_title) + "\n" + stringResource(R.string.ui_voice_engine_off_body),
+            Glyph.INFO,
+            bad,
+            live,
+        ) { KaonButton(stringResource(R.string.ui_voice_engine_off_retry), builtIn.onRetryEngine) }
+    }
     when (state) {
         SpeechModelState.Missing ->
             AddonCard(stringResource(R.string.ui_voice_model_missing, VoiceModels.APPROX_MEGABYTES), Glyph.MIC, primary, live) {

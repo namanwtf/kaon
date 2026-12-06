@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.dictation.VoiceModels
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.SpeechModelHost
 import io.github.namanwtf.kaon.ui.state.SpeechModelState
 import io.github.namanwtf.kaon.updater.CancelToken
@@ -33,6 +34,8 @@ class SpeechModelController(
     private val downloader: () -> ModelDownloader,
     private val background: Executor,
     private val onMain: (() -> Unit) -> Unit,
+    /** The model was downloaded and verified: the mic key goes back to the built-in voice typing (see [create]). */
+    private val onReady: () -> Unit = {},
 ) : SpeechModelHost {
 
     override var state: SpeechModelState by mutableStateOf(readState())
@@ -74,6 +77,7 @@ class SpeechModelController(
                 if (token === t) {
                     token = null
                     state = if (result is SpeechModelState.Failed && result.error.kind == ErrorKind.CANCELLED) SpeechModelState.Missing else result
+                    if (result is SpeechModelState.Ready) runCatching(onReady)
                 }
             }
         }
@@ -121,6 +125,8 @@ class SpeechModelController(
                 },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-speech-model").apply { isDaemon = true } },
                 onMain = mainThread(),
+                // "Use the Kaon Voice app for now" ends once the model is here
+                onReady = { KaonPrefs.from(app).voiceUseAddon = false },
             )
         }
 

@@ -20,14 +20,23 @@ class KeyboardVoiceEngineTest {
     // ---- the route ----
 
     @Test
-    fun theDownloadedModelWinsTheAddonIsTheFallbackOtherwiseTheSetup() {
+    fun theDownloadedModelWinsAMissingModelLeadsToTheSetupAndTheAddonOnlyWhenChosenOrTheEngineIsOff() {
         var asked = 0
         val addon = { asked++; VoiceClient.Availability.AVAILABLE }
-        assertEquals(VoiceRoute.BUILT_IN, chooseVoiceRoute(true, addon))
+        assertEquals(VoiceRoute.BUILT_IN, chooseVoiceRoute(modelReady = true, engineAllowed = true, addonChosen = true, addon = addon))
         assertEquals(0, asked, "with the model there, the add-on is not even looked up")
-        assertEquals(VoiceRoute.ADDON, chooseVoiceRoute(false, addon))
-        assertEquals(VoiceRoute.NEEDS_MODEL, chooseVoiceRoute(false) { VoiceClient.Availability.NOT_INSTALLED })
-        assertEquals(VoiceRoute.NEEDS_MODEL, chooseVoiceRoute(false) { VoiceClient.Availability.SIGNATURE_MISMATCH }, "an add-on with another key is never used")
+        // the owner's case: the add-on is installed, the model is missing: Kaon's own setup, not the add-on
+        assertEquals(VoiceRoute.NEEDS_MODEL, chooseVoiceRoute(modelReady = false, engineAllowed = true, addonChosen = false, addon = addon))
+        assertEquals(0, asked, "an add-on nobody chose is not even looked up")
+        // "Use the Kaon Voice app for now" on the setup screen
+        assertEquals(VoiceRoute.ADDON, chooseVoiceRoute(modelReady = false, engineAllowed = true, addonChosen = true, addon = addon))
+        assertEquals(VoiceRoute.NEEDS_MODEL, chooseVoiceRoute(false, true, true) { VoiceClient.Availability.NOT_INSTALLED }, "chosen, then uninstalled")
+        assertEquals(VoiceRoute.NEEDS_MODEL, chooseVoiceRoute(false, true, true) { VoiceClient.Availability.SIGNATURE_MISMATCH }, "an add-on with another key is never used")
+        // the built-in engine is off after a crash: the add-on if there is one, otherwise the built-in route says so
+        assertEquals(VoiceRoute.ADDON, chooseVoiceRoute(modelReady = true, engineAllowed = false, addonChosen = false, addon = addon))
+        assertEquals(VoiceRoute.ADDON, chooseVoiceRoute(modelReady = false, engineAllowed = false, addonChosen = false, addon = addon))
+        assertEquals(VoiceRoute.BUILT_IN, chooseVoiceRoute(true, false, false) { VoiceClient.Availability.NOT_INSTALLED })
+        assertEquals(VoiceRoute.NEEDS_MODEL, chooseVoiceRoute(false, false, false) { VoiceClient.Availability.NOT_INSTALLED })
     }
 
     private class FakeAddon : DictationEngine {
@@ -72,7 +81,9 @@ class KeyboardVoiceEngineTest {
     private val addon = FakeAddon()
     private var modelReady = false
     private var mic = true
-    private val engine = KeyboardVoiceEngine(builtIn, addon, { modelReady }, { mic })
+    private var chosen = false
+    private var warmed = 0
+    private val engine = KeyboardVoiceEngine(builtIn, addon, { modelReady }, { mic }, addonChosen = { chosen }, warm = { warmed++ })
 
     @Test
     fun withoutModelAndAddonTheSetupIsNeededAndNothingStarts() {
@@ -83,8 +94,19 @@ class KeyboardVoiceEngineTest {
     }
 
     @Test
-    fun anInstalledAddonIsStillUsedUntilTheModelIsThereAsBefore() {
+    fun anInstalledAddonDoesNotHideTheSetupWhileTheModelIsMissing() {
         addon.availability = VoiceClient.Availability.AVAILABLE
+        assertEquals(DictationProblem.NEED_MODEL, engine.setupNeeded())
+        assertEquals(VoiceRoute.NEEDS_MODEL, engine.route)
+        assertEquals(DictationAction.KAON_SETUP, DictationProblem.NEED_MODEL.action, "the tap opens Kaon's own setup")
+        assertFalse(engine.start(DictationOptions(), object : VoiceClient.Callback {}))
+        assertEquals(0, addon.starts)
+    }
+
+    @Test
+    fun theAddonIsUsedWhenTheUserChoseItForNowAndItsFailuresLeadToKaonsSetup() {
+        addon.availability = VoiceClient.Availability.AVAILABLE
+        chosen = true
         assertNull(engine.setupNeeded())
         assertEquals(VoiceRoute.ADDON, engine.route)
         assertTrue(engine.start(DictationOptions(), object : VoiceClient.Callback {}))
@@ -92,10 +114,40 @@ class KeyboardVoiceEngineTest {
         engine.stop()
         assertEquals(1, addon.stops)
         assertEquals(KeyboardVoiceEngine.ADDON_TIMEOUT_MS, engine.connectTimeoutMs())
+        // no answer, and every way it fails: a message whose button opens the built-in setup
         assertEquals(DictationProblem.ADDON_NO_ANSWER, engine.noAnswerProblem())
-        // the add-on's errors keep the add-on's words and buttons
+        assertEquals(DictationProblem.ADDON_MIC_SILENCED, engine.problemFor(VoiceError.MIC_SILENCED))
+        for (e in listOf(VoiceError.MODEL_FAILED, VoiceError.SERVICE_DIED, VoiceError.BIND_FAILED, VoiceError.INTERNAL)) {
+            assertEquals(DictationProblem.ADDON_FAILED, engine.problemFor(e), "$e")
+        }
+        for (p in listOf(DictationProblem.ADDON_NO_ANSWER, DictationProblem.ADDON_MIC_SILENCED, DictationProblem.ADDON_FAILED)) {
+            assertEquals(DictationAction.KAON_SETUP, p.action, "$p leads to the built-in setup")
+            assertFalse(p.transient, "$p stays until the user acts")
+        }
+        // its own setup problems keep its words and its button, as in 0.1.6
         assertEquals(DictationProblem.MIC_PERMISSION, engine.problemFor(VoiceError.MIC_PERMISSION))
         assertEquals(DictationProblem.NO_MODEL, engine.problemFor(VoiceError.NO_MODEL))
+        // once the model is downloaded, the built-in engine again, whatever was chosen
+        modelReady = true
+        assertNull(engine.setupNeeded())
+        assertEquals(VoiceRoute.BUILT_IN, engine.route)
+    }
+
+    @Test
+    fun withTheEngineOffAfterACrashAnInstalledAddonIsUsedOtherwiseTheSetupSaysSo() {
+        modelReady = true
+        guard.allowed = false
+        assertEquals(DictationProblem.ENGINE_OFF, engine.setupNeeded())
+        assertEquals(DictationAction.KAON_SETUP, DictationProblem.ENGINE_OFF.action, "its button opens the setup, which has Try again")
+        addon.availability = VoiceClient.Availability.AVAILABLE
+        assertNull(engine.setupNeeded())
+        assertEquals(VoiceRoute.ADDON, engine.route)
+    }
+
+    @Test
+    fun warmUpIsPassedOn() {
+        engine.warmUp()
+        assertEquals(1, warmed)
     }
 
     @Test
@@ -157,15 +209,52 @@ class KeyboardVoiceEngineTest {
     fun eventsArePostedToTheMainThreadAndTheGuardBracketsTheFirstUse() {
         val r = Recorder()
         assertTrue(builtIn.start(DictationOptions(), r))
-        assertEquals(listOf("begin"), guard.calls)
+        assertTrue(guard.calls.isEmpty(), "the sentinel is written on the decode thread, right before the model loads, not on the tap")
         listener!!.onReady()
+        listener!!.onModelLoading()
+        assertEquals(listOf("begin"), guard.calls)
         listener!!.onFinal("Hi.", "en", 0)
+        listener!!.onModelRan()
         assertTrue(r.events.isEmpty(), "nothing is delivered on the session's thread")
         listener!!.onEnded(EndReason.DONE)
         assertEquals(listOf("begin", "end:true"), guard.calls)
         drain()
         assertEquals(listOf("ready", "final:Hi.", "ended:DONE"), r.events)
         assertTrue(builtIn.start(DictationOptions(), r), "a new dictation can start after the last one ended")
+    }
+
+    @Test
+    fun aDictationThatEndsBeforeAnyTranscriptionReturnedProvesNothing() {
+        // stopped while the model was still loading, or no speech at all: the sentinel is cleared without proving
+        builtIn.start(DictationOptions(), Recorder())
+        listener!!.onModelLoading()
+        listener!!.onEnded(EndReason.DONE)
+        assertEquals(listOf("begin", "end:false"), guard.calls)
+        guard.calls.clear()
+        // ended before the model even started loading (the user tapped again at once)
+        drain()
+        builtIn.start(DictationOptions(), Recorder())
+        listener!!.onEnded(EndReason.CANCELLED)
+        assertEquals(listOf("end:false"), guard.calls, "end without begin is harmless: the guard ignores it")
+    }
+
+    @Test
+    fun aNewDictationWaitsUntilTheCancelledOneHasReallyEnded() {
+        modelReady = true
+        assertNull(engine.setupNeeded())
+        assertTrue(engine.start(DictationOptions(), Recorder()))
+        val old = listener!!
+        engine.release()
+        // the old session is still freeing its microphone and model on its own threads
+        assertTrue(builtIn.finishing)
+        assertEquals(DictationProblem.STILL_FINISHING, engine.setupNeeded())
+        assertTrue(DictationProblem.STILL_FINISHING.transient)
+        assertEquals(DictationAction.NONE, DictationProblem.STILL_FINISHING.action)
+        assertFalse(builtIn.start(DictationOptions(), Recorder()), "never two sessions (two models) at once")
+        old.onEnded(EndReason.CANCELLED)
+        assertFalse(builtIn.finishing)
+        assertNull(engine.setupNeeded())
+        assertTrue(engine.start(DictationOptions(), Recorder()))
     }
 
     @Test
@@ -206,13 +295,15 @@ class KeyboardVoiceEngineTest {
             }
         }, { posted += it }, guard)
         assertFalse(throwing.start(DictationOptions(), Recorder()))
-        assertEquals(listOf("begin", "end:false"), guard.calls)
+        assertEquals(listOf("end:false"), guard.calls, "nothing proven; any sentinel is cleared")
+        assertFalse(throwing.finishing)
         assertFalse(throwing.start(DictationOptions(), Recorder()), "it can be tried again (and fails the same way)")
     }
 
     @Test
     fun aModelThatFailsCountsAsAFirstUseThatDidNotRun() {
         builtIn.start(DictationOptions(), Recorder())
+        listener!!.onModelLoading()
         listener!!.onError(VoiceError.MODEL_FAILED, null)
         listener!!.onEnded(EndReason.ERROR)
         assertEquals(listOf("begin", "end:false"), guard.calls)
@@ -221,23 +312,46 @@ class KeyboardVoiceEngineTest {
     // ---- the files and the key ----
 
     @Test
-    fun theModelFilesLiveInThePrivateFolderAndOnlyAWholeFileCounts() {
+    fun theModelFilesLiveInThePrivateFolderAndOnlyAFileWithItsPinNoteCounts() {
         val dir = Files.createTempDirectory("voice").toFile()
-        val m = VoiceModels(dir)
+        val speechPin = "a".repeat(64)
+        val vadPin = "b".repeat(64)
+        val m = VoiceModels(dir, speechPin, vadPin)
         assertFalse(m.speechReady)
         File(dir, VoiceModels.SPEECH_FILE + ".part").writeBytes(ByteArray(10))
         assertFalse(m.speechReady, "a partial download is not a model")
         File(dir, VoiceModels.SPEECH_FILE).writeBytes(ByteArray(10))
+        assertFalse(m.speechReady, "a file without its pin note (written at the rename after the hash matched) is not trusted")
+        File(dir, VoiceModels.SPEECH_FILE + VoiceModels.NOTE_SUFFIX).writeText("c".repeat(64))
+        assertFalse(m.speechReady, "a file verified for another pin (another Kaon version) counts as missing")
+        File(dir, VoiceModels.SPEECH_FILE + VoiceModels.NOTE_SUFFIX).writeText(speechPin.uppercase() + "\n")
         assertTrue(m.speechReady)
         assertFalse(m.complete)
         File(dir, VoiceModels.VAD_FILE).writeBytes(ByteArray(3))
+        File(dir, VoiceModels.VAD_FILE + VoiceModels.NOTE_SUFFIX).writeText(vadPin)
         assertTrue(m.complete)
-        assertEquals(23L, m.bytesOnDisk())
+        File(dir, VoiceModels.SPEECH_FILE).writeBytes(ByteArray(0))
+        assertFalse(m.speechReady, "an empty file is not a model, whatever its note says")
+        File(dir, VoiceModels.SPEECH_FILE).writeBytes(ByteArray(10))
+        assertEquals(10L + 64 + 1 + 3 + 64 + 10, m.bytesOnDisk())
         assertTrue(m.remove())
         assertFalse(m.speechReady)
         assertEquals(0L, m.bytesOnDisk())
+        assertFalse(VoiceModels(dir, "", "").speechReady, "an unpinned build trusts nothing")
         assertEquals(io.github.namanwtf.kaon.updater.VoiceModelSource.SPEECH, VoiceModels.SPEECH_FILE, "the downloader and the keyboard agree on the names")
         assertEquals(io.github.namanwtf.kaon.updater.VoiceModelSource.VAD, VoiceModels.VAD_FILE)
+        assertEquals(io.github.namanwtf.kaon.updater.ModelDownloader.PIN_SUFFIX, VoiceModels.NOTE_SUFFIX, "and on the pin note")
+    }
+
+    @Test
+    fun aFileTheRealDownloaderPutInPlaceIsTrustedByTheKeyboard() {
+        val dir = Files.createTempDirectory("voice").toFile()
+        val bytes = "model".toByteArray()
+        val pin = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        File(dir, VoiceModels.SPEECH_FILE).writeBytes(bytes)
+        File(dir, VoiceModels.SPEECH_FILE + VoiceModels.NOTE_SUFFIX).writeText(pin)
+        assertTrue(io.github.namanwtf.kaon.updater.ModelDownloader.isInPlace(dir, VoiceModels.SPEECH_FILE, pin))
+        assertTrue(VoiceModels(dir, pin, pin).speechReady)
     }
 
     @Test
@@ -252,12 +366,22 @@ class KeyboardVoiceEngineTest {
     }
 
     @Test
-    fun theMicKeyShowsOnceVoiceTypingIsUsable() {
-        var looked = 0
-        assertFalse(voiceKeyWanted(false, true) { looked++; true }, "the user's switch is off")
-        assertTrue(voiceKeyWanted(true, true) { looked++; true })
-        assertEquals(0, looked, "no package lookup when the model is there")
-        assertTrue(voiceKeyWanted(true, false) { true }, "an installed add-on, as before")
-        assertFalse(voiceKeyWanted(true, false) { false }, "neither: as before, no key (setup starts from the strip or Settings)")
+    fun voiceIsOfferedWhenTheSwitchIsOnTheFieldTakesDictationAndThePhoneCanRunTheEngineNothingElse() {
+        val phone = arrayOf("arm64-v8a", "armeabi-v7a", "armeabi")
+        assertTrue(voiceOffered(switchOn = true, fieldAllowsDictation = true, abis = phone), "a fresh install: no model, no add-on, the key is there")
+        assertFalse(voiceOffered(switchOn = false, fieldAllowsDictation = true, abis = phone), "the user's switch is off")
+        assertFalse(voiceOffered(switchOn = true, fieldAllowsDictation = false, abis = phone), "a password, email or web address field")
+        assertTrue(voiceOffered(true, true, arrayOf("armeabi-v7a", "armeabi")))
+        assertTrue(voiceOffered(true, true, arrayOf("x86_64", "x86")))
+        assertFalse(voiceOffered(true, true, arrayOf("x86")), "no native library for this phone")
+        assertFalse(voiceOffered(true, true, emptyArray()))
+        assertEquals(setOf("arm64-v8a", "armeabi-v7a", "x86_64"), VOICE_ABIS)
+    }
+
+    @Test
+    fun theAbisOfferedAreTheOnesTheNativeLibraryIsBuiltFor() {
+        val root = File(System.getProperty("user.dir")).let { if (File(it, "voiceengine").isDirectory) it else it.parentFile }
+        val gradle = root.resolve("voiceengine/build.gradle.kts").readText()
+        for (abi in VOICE_ABIS) assertTrue(gradle.contains("\"$abi\""), "voiceengine builds $abi")
     }
 }

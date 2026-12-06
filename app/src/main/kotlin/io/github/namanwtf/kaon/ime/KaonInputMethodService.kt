@@ -28,10 +28,9 @@ import io.github.namanwtf.kaon.dictation.DictationTexts
 import io.github.namanwtf.kaon.dictation.DictationTimer
 import io.github.namanwtf.kaon.dictation.DictationUi
 import io.github.namanwtf.kaon.dictation.KeyboardVoiceEngine
-import io.github.namanwtf.kaon.dictation.VoiceModels
 import io.github.namanwtf.kaon.dictation.VoiceSetupLauncher
 import io.github.namanwtf.kaon.dictation.dictationLanguage
-import io.github.namanwtf.kaon.dictation.voiceKeyWanted
+import io.github.namanwtf.kaon.dictation.voiceOffered
 import io.github.namanwtf.kaon.gesture.FlickPredictors
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gesture.GestureConfig
@@ -143,8 +142,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
         voice = VoiceClient(this)
-        // voice typing: built in (the downloaded model), or the older add-on while the model is not there; nothing loads until a tap
-        dictation = DictationController(KeyboardVoiceEngine.forKeyboard(this, voice, main), ServiceDictationHost(), timer)
+        // voice typing: built in (the downloaded model), or the older add-on when the user chose it for now; nothing loads until a tap
+        dictation = DictationController(KeyboardVoiceEngine.forKeyboard(this, voice, main) { prefs.voiceUseAddon }, ServiceDictationHost(), timer)
         val emojiRepo = EmojiRepository(
             AssetEmojiSource(assets), File(cacheDir, "emoji_support.bin"), EmojiHooks.executor(), { main.post(it) }, EmojiHooks.probe(),
             { Triple(Build.VERSION.SDK_INT, Build.FINGERPRINT, EmojiSupport.fontStamp()) },
@@ -290,8 +289,6 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val freshInfo = info == null || info !== lastEditorInfo
         lastEditorInfo = info
         profile = InputProfile.from(info)
-        addonInstalled = null
-        builtInVoiceReady = null
         // A rotation, fold or unfold makes the system rebuild the keyboard window and start the input view again with
         // restarting = false, although nothing about the field changed: that is a restart, not a new field.
         val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
@@ -593,31 +590,18 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- dictation ----
 
     /**
-     * The mic key is on the bottom row of plain text fields when the user wants it and an add-on is installed (a package
-     * lookup; a missing add-on shows no dead key). Called when a field starts and when a setting changes.
+     * The mic key is on the bottom row of plain text fields when the user wants it and the phone can run voice typing
+     * ([voiceOffered]); before voice typing is set up its first tap opens the setup. Called when a field starts and when a
+     * setting changes; it also lets the engine read, off the main thread, what the next tap needs.
      */
     private fun updateVoiceKey() {
-        val want = voiceKeyWanted(prefs.voiceKey, builtInVoiceReady(), ::addonInstalled)
+        val want = voiceOffered(prefs.voiceKey, profile.allowsDictation)
+        if (want) dictation.warmUp()
         if (session.voiceKey != want) {
             session.voiceKey = want
             refreshLayout()
         }
     }
-
-    /**
-     * Whether an add-on is installed. Asking costs package lookups, so the answer is kept until the next field starts: an add-on
-     * installed or removed meanwhile shows up with the next field, not in the middle of typing (and not on every setting change).
-     */
-    private fun addonInstalled(): Boolean =
-        addonInstalled ?: orElse(false) { voice.availability() != VoiceClient.Availability.NOT_INSTALLED }.also { addonInstalled = it }
-
-    private var addonInstalled: Boolean? = null
-
-    /** The built-in speech model is downloaded (a file lookup, kept until the next field starts like [addonInstalled]). */
-    private fun builtInVoiceReady(): Boolean =
-        builtInVoiceReady ?: orElse(false) { VoiceModels(this).speechReady }.also { builtInVoiceReady = it }
-
-    private var builtInVoiceReady: Boolean? = null
 
     /** Shows the dictation on the mic key and on the strip. */
     private fun renderDictation(ui: DictationUi) {

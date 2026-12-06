@@ -3,5 +3,6 @@
 <resources>
     <string name="ui_kw_voice_key">microphone, mic, dictate, dictation, speech, speak, talk, voice button</string>
     <string name="ui_kw_voice_live">live text, partial, words while speaking, transcript, battery</string>
+    <string name="ui_kw_voice_use_addon">kaon voice app, add-on, separate app, old voice app, for now</string>
     <string name="ui_kw_voice_auto_language">detect language, spoken language, speech language, automatic language</string>
 </resources>

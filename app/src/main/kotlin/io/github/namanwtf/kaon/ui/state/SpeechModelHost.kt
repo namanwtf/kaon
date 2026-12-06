@@ -64,4 +64,8 @@ class BuiltInVoice(
     val onAllowMic: () -> Unit,
     /** Opens Android's page of the Kaon Voice add-on, where it can be uninstalled. */
     val onUninstallAddon: () -> Unit,
+    /** The built-in engine is off on this phone after it crashed once (its sentinel, see VoiceEngineGuard). */
+    val engineOff: Boolean = false,
+    /** "Try again": forgets that verdict; the next dictation is a guarded first use again. */
+    val onRetryEngine: () -> Unit = {},
 )

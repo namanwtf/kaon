@@ -24,7 +24,7 @@
     <string name="ui_vsetup_ready_title">Voice typing is ready</string>
     <string name="ui_vsetup_ready_body">Tap the microphone on the keyboard and speak. Tap it again when you are done.</string>
     <string name="ui_vsetup_done">Done</string>
-    <string name="ui_vsetup_err_checksum">The download did not match the speech model this version of Kaon expects, so it was deleted. Try again later.</string>
+    <string name="ui_vsetup_err_checksum">The download did not match the speech model this version of Kaon expects, so it was deleted. Update Kaon to get the matching model.</string>
     <string name="ui_vsetup_err_unpinned">This build of Kaon has no checksum for the speech model, so it will not download it.</string>
     <string name="ui_vsetup_err_space">There is not enough free space. The speech model needs about %1$d MB.</string>
     <string name="ui_vsetup_err_missing">The speech model is not on Kaon\'s release page yet. Try again later.</string>
@@ -43,7 +43,14 @@
     <string name="ui_voice_addon_section">Kaon Voice add-on</string>
     <string name="ui_voice_addon_not_needed">Voice typing is now built into Kaon, so the Kaon Voice add-on is no longer used. You can uninstall it.</string>
     <string name="ui_voice_addon_uninstall">Uninstall Kaon Voice</string>
-    <string name="ui_voice_addon_fallback">Until the speech model is downloaded, Kaon keeps using the Kaon Voice add-on you have installed.</string>
+    <string name="ui_voice_addon_fallback">The built-in voice typing needs the speech model above. Until you download it, the mic key can use the Kaon Voice add-on you have installed instead.</string>
+    <string name="ui_voice_use_addon">Use Kaon Voice for now</string>
+    <string name="ui_voice_use_addon_summary">Until the speech model is downloaded, the mic key dictates with the Kaon Voice add-on. Downloading the model turns this off.</string>
+    <string name="ui_nav_voice_builtin_addon">Using Kaon Voice for now. Download the speech model to switch</string>
+    <string name="ui_voice_engine_off_title">Voice typing stopped working</string>
+    <string name="ui_voice_engine_off_body">The speech engine stopped Kaon on this phone once, so Kaon switched it off to keep the keyboard working. You can try it again; if it stops Kaon again, it is switched off again.</string>
+    <string name="ui_voice_engine_off_retry">Try again</string>
+    <string name="ui_vsetup_use_addon">Use the Kaon Voice app for now</string>
     <string name="ui_voice_privacy_builtin_title">Your voice stays on this phone</string>
     <string name="ui_voice_privacy_builtin_body">Kaon uses the microphone only after you tap the mic key, and stops when you tap again, switch fields, close the keyboard or turn the screen off. Speech is turned into text on this phone and never sent anywhere; no recording is kept. The only download is the speech model, once, when you tap Download.</string>
     <string name="ui_nav_voice_builtin_ready">Ready</string>

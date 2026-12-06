@@ -84,11 +84,23 @@ enum class DictationProblem(val transient: Boolean, val action: DictationAction)
     /** Built-in voice typing: Android delivered only silence (the microphone is blocked for the keyboard right now). */
     MIC_SILENCED(true, DictationAction.NONE),
 
-    /** Built-in voice typing crashed on this phone once, so it is off until Kaon or the system is updated. */
-    ENGINE_OFF(false, DictationAction.NONE),
+    /**
+     * Built-in voice typing crashed on this phone once, so it is off (until Kaon or the system is updated, or the user tries it
+     * again from the setup screen or Settings, Voice typing). The button opens the setup screen, which offers Try again.
+     */
+    ENGINE_OFF(false, DictationAction.KAON_SETUP),
 
     /** The field does not take dictated text (it is not a plain text field, or the app has not connected it yet). */
     NOT_HERE(true, DictationAction.NONE),
+
+    /** The Kaon Voice add-on stopped, could not be reached or could not load its model: Kaon's own voice typing is offered. */
+    ADDON_FAILED(false, DictationAction.KAON_SETUP),
+
+    /** Android gave the Kaon Voice add-on only silence (a microphone blocked for another app): Kaon's own voice typing is offered. */
+    ADDON_MIC_SILENCED(false, DictationAction.KAON_SETUP),
+
+    /** The last dictation is still freeing the microphone and the model (it was just cancelled): a tap a moment later works. */
+    STILL_FINISHING(true, DictationAction.NONE),
 }
 
 /**
@@ -129,6 +141,12 @@ interface DictationEngine {
     fun connectTimeoutMs(): Long = 0
 
     fun noAnswerProblem(): DictationProblem = DictationProblem.FAILED
+
+    /**
+     * Reads what [setupNeeded] will need (files, a small preferences file) off the main thread, so that the tap itself does
+     * no disk work. Called when a field starts; one short task, nothing stays running.
+     */
+    fun warmUp() {}
 
     /** False if a dictation is already running or the add-on cannot be used. */
     fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean
@@ -258,6 +276,9 @@ class DictationController(
         if (ui.phase == DictationPhase.ERROR) set(DictationUi.IDLE)
     }
 
+    /** A field starts: let the engine read what the next tap needs, off the main thread ([DictationEngine.warmUp]). */
+    fun warmUp() = engine.warmUp()
+
     /** The keyboard is going away. */
     fun release() {
         current++
@@ -347,7 +368,8 @@ class DictationController(
             when {
                 ui.phase == DictationPhase.ERROR -> {} // the error already says why
                 reason == EndReason.NO_SPEECH -> fail(DictationProblem.NO_SPEECH, id)
-                reason == EndReason.ERROR -> fail(DictationProblem.FAILED, id)
+                // an end without a reason given: the engine in use words it (the add-on's leads to Kaon's own voice typing)
+                reason == EndReason.ERROR -> fail(engine.problemFor(VoiceError.INTERNAL), id)
                 else -> set(DictationUi.IDLE)
             }
             timer.cancel(noAnswer)
