@@ -1,0 +1,197 @@
+package io.github.namanwtf.kaon.updater
+
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.security.MessageDigest
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** The one-time download of voice typing's model files: pins, resume, cancel, hosts and size caps. No network. */
+class ModelDownloaderTest {
+
+    private val speech = Random(7).nextBytes(300_000)
+    private val vad = Random(8).nextBytes(20_000)
+    private fun hex(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+
+    private val speechUrl = VoiceModelSource.url(VoiceModelSource.SPEECH)
+    private val vadUrl = VoiceModelSource.url(VoiceModelSource.VAD)
+    private val cdn = "https://release-assets.githubusercontent.com/github-production-release-asset/"
+
+    /** github.com redirects to the download host, which honours `Range` like GitHub's does. */
+    private inner class RangeHttp : HttpClient {
+        val files = HashMap<String, ByteArray>()
+        val requests = ArrayList<Pair<String, Map<String, String>>>()
+        var ignoreRange = false
+        var cutAfter: Int = -1 // the connection breaks after this many bytes of a body (once)
+        var onBody: (() -> Unit)? = null
+
+        fun serve(name: String, bytes: ByteArray) {
+            files[name] = bytes
+        }
+
+        override fun get(url: String, headers: Map<String, String>): HttpResponse {
+            requests += url to headers
+            if (url.startsWith(UpdateSource.DOWNLOAD_PREFIX)) {
+                val name = url.substringAfterLast('/')
+                return reply(302, ByteArray(0), mapOf("Location" to "$cdn$name?sig=x"))
+            }
+            val name = url.removePrefix(cdn).substringBefore('?')
+            val bytes = files[name] ?: return reply(404, ByteArray(0))
+            val range = headers["Range"]
+            if (range != null && !ignoreRange) {
+                val from = range.removePrefix("bytes=").removeSuffix("-").toInt()
+                if (from >= bytes.size) return reply(416, ByteArray(0))
+                return reply(206, bytes.copyOfRange(from, bytes.size), mapOf("Content-Range" to "bytes $from-${bytes.size - 1}/${bytes.size}"))
+            }
+            return reply(200, bytes)
+        }
+
+        private fun reply(status: Int, body: ByteArray, headers: Map<String, String> = emptyMap()) = object : HttpResponse {
+            override val status = status
+            override val contentLength = body.size.toLong()
+            override fun header(name: String) = headers.entries.firstOrNull { it.key.equals(name, true) }?.value
+            override val body: InputStream
+                get() {
+                    onBody?.invoke()
+                    val cut = cutAfter
+                    if (cut < 0) return ByteArrayInputStream(body)
+                    cutAfter = -1
+                    return object : InputStream() {
+                        var i = 0
+                        override fun read(): Int {
+                            if (i >= cut) throw IOException("connection reset")
+                            return if (i < body.size) body[i++].toInt() and 0xff else -1
+                        }
+                    }
+                }
+            override fun close() {}
+        }
+    }
+
+    private val http = RangeHttp().apply {
+        serve(VoiceModelSource.SPEECH, speech)
+        serve(VoiceModelSource.VAD, vad)
+    }
+    private val dir = tempDir("models")
+    private fun downloader(
+        speechPin: String = hex(speech),
+        vadPin: String = hex(vad),
+        files: List<ModelFile> = VoiceModelSource.files(speechPin, vadPin).map { it.copy(approxBytes = if (it.name == VoiceModelSource.SPEECH) speech.size.toLong() else vad.size.toLong()) },
+        policy: HostPolicy = HostPolicy.GITHUB,
+        free: Long = Long.MAX_VALUE,
+    ) = ModelDownloader(Fetcher(http, policy), dir, files, freeBytes = { free })
+
+    private fun kind(block: () -> Unit) = assertFailsWith<UpdateException> { block() }.error.kind
+    private fun names() = dir.listFiles().orEmpty().map { it.name }.sorted()
+
+    @Test
+    fun downloadsBothFilesFromTheFixedReleaseVerifiesThemAndLeavesNothingElse() {
+        val seen = ArrayList<Pair<Long, Long>>()
+        downloader().download(CancelToken()) { done, all -> seen += done to all }
+        assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech))
+        assertTrue(File(dir, VoiceModelSource.VAD).readBytes().contentEquals(vad))
+        assertEquals(listOf(VoiceModelSource.SPEECH, VoiceModelSource.VAD).sorted(), names(), "no .part file stays")
+        assertEquals("https://github.com/namanwtf/kaon/releases/download/voice-models-1/ggml-base-q5_1.bin", http.requests.first().first)
+        assertEquals((speech.size + vad.size).toLong(), seen.last().first)
+        assertTrue(seen.zipWithNext().all { (a, b) -> b.first >= a.first }, "progress only goes forward")
+        assertTrue(downloader().missing().isEmpty())
+    }
+
+    @Test
+    fun aHashMismatchDeletesTheFileAndNothingIsRenamed() {
+        assertEquals(ErrorKind.CHECKSUM_MISMATCH, kind { downloader(speechPin = "0".repeat(64)).download(CancelToken()) })
+        assertEquals(emptyList(), names(), "neither the bad bytes nor a final file stay")
+        assertFalse(File(dir, VoiceModelSource.SPEECH).exists())
+    }
+
+    @Test
+    fun anUnpinnedFileIsNeverDownloaded() {
+        assertEquals(ErrorKind.NO_CHECKSUM, kind { downloader(vadPin = "").download(CancelToken()) })
+        assertEquals(ErrorKind.NO_CHECKSUM, kind { downloader(speechPin = "UNPINNED").download(CancelToken()) })
+        assertTrue(http.requests.isEmpty(), "not a single request")
+    }
+
+    @Test
+    fun aBrokenConnectionKeepsThePartAndTheNextTryAsksOnlyForTheRest() {
+        http.cutAfter = 100_000
+        assertEquals(ErrorKind.NETWORK, kind { downloader().download(CancelToken()) })
+        val part = File(dir, VoiceModelSource.SPEECH + ModelDownloader.PART)
+        assertEquals(100_000L, part.length(), "what arrived is kept")
+        http.requests.clear()
+        downloader().download(CancelToken())
+        assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech), "the joined file is the pinned one")
+        assertEquals("bytes=100000-", http.requests.first { it.first.startsWith(cdn) }.second["Range"])
+        assertFalse(part.exists())
+    }
+
+    @Test
+    fun aServerThatIgnoresTheRangeStartsTheFileOver() {
+        http.cutAfter = 50_000
+        runCatching { downloader().download(CancelToken()) }
+        http.ignoreRange = true
+        downloader().download(CancelToken())
+        assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech), "the 200 answer replaced the part, not appended to it")
+    }
+
+    @Test
+    fun aPartThatIsAlreadyCompleteIsVerifiedAndKept() {
+        dir.mkdirs()
+        File(dir, VoiceModelSource.SPEECH + ModelDownloader.PART).writeBytes(speech)
+        downloader().download(CancelToken())
+        assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech))
+    }
+
+    @Test
+    fun cancelStopsAndDeletesThePartialFile() {
+        val token = CancelToken()
+        http.onBody = { token.cancel() }
+        assertEquals(ErrorKind.CANCELLED, kind { downloader().download(token) })
+        assertEquals(emptyList(), names(), "a cancelled download leaves nothing")
+    }
+
+    @Test
+    fun aRedirectOffTheAllowedHostsIsRefusedAndTheStartMustBeAllowedToo() {
+        val strict = HostPolicy(setOf("github.com"))
+        assertEquals(ErrorKind.REDIRECT_REFUSED, kind { downloader(policy = strict).download(CancelToken()) })
+        assertTrue(http.requests.none { it.first.startsWith(cdn) }, "the refused host is never asked")
+        assertTrue(VoiceModelSource.url("x").startsWith("https://github.com/namanwtf/kaon/releases/download/voice-models-1/"))
+        assertTrue(HostPolicy.GITHUB.allows(VoiceModelSource.url(VoiceModelSource.SPEECH)))
+    }
+
+    @Test
+    fun aFileBiggerThanItsCapIsRefusedAndDeleted() {
+        val small = VoiceModelSource.files(hex(speech), hex(vad)).map { it.copy(maxBytes = 1_000, approxBytes = 500) }
+        assertEquals(ErrorKind.TOO_LARGE, kind { downloader(files = small).download(CancelToken()) })
+        assertEquals(emptyList(), names())
+    }
+
+    @Test
+    fun notEnoughFreeSpaceStopsBeforeAnyRequest() {
+        assertEquals(ErrorKind.STORAGE, kind { downloader(free = 1_000_000).download(CancelToken()) })
+        assertTrue(http.requests.isEmpty())
+    }
+
+    @Test
+    fun theRealPinsAreWellFormedAndTheCapsLeaveRoomForTheRealFiles() {
+        val real = VoiceModelSource.files("a".repeat(64), "b".repeat(64))
+        assertTrue(real.all { it.pinned })
+        assertTrue(real.all { it.approxBytes < it.maxBytes })
+        assertEquals(listOf("ggml-base-q5_1.bin", "ggml-silero-v6.2.0.bin"), real.map { it.name })
+        assertFalse(ModelFile("x", "A".repeat(64), 1, 2).pinned, "pins are lower-case hex, as tools/voice/models.sha256 writes them")
+    }
+
+    @Test
+    fun cleanPartialsKeepsFinishedFiles() {
+        dir.mkdirs()
+        File(dir, "a.bin").writeText("done")
+        File(dir, "b.bin.part").writeText("half")
+        downloader().cleanPartials()
+        assertEquals(listOf("a.bin"), names())
+    }
+}
