@@ -200,6 +200,34 @@ class SwipeEngine(
         /** A path shorter than this many key widths is a tap. */
         const val MIN_LENGTH_KEY_WIDTHS = 1.2
 
+        /**
+         * True when [decode] would answer nothing because the stroke is too short to be a swipe: fewer than [MIN_POINTS]
+         * finite points or a path shorter than [MIN_LENGTH_KEY_WIDTHS] key widths of [layout]. Same rule as the decoder uses,
+         * so a caller can hand such a touch back to plain typing instead of waiting for an empty answer.
+         */
+        @JvmStatic
+        fun isTap(xs: FloatArray, ys: FloatArray, n: Int, layout: SwipeLayout): Boolean {
+            if (n < MIN_POINTS || n > xs.size || n > ys.size) return true
+            var m = 0
+            var length = 0.0
+            var px = 0f
+            var py = 0f
+            for (i in 0 until n) {
+                val x = xs[i]
+                val y = ys[i]
+                if (!x.isFinite() || !y.isFinite()) continue
+                if (m > 0) {
+                    val dx = (x - px).toDouble()
+                    val dy = (y - py).toDouble()
+                    length += sqrt(dx * dx + dy * dy)
+                }
+                px = x
+                py = y
+                m++
+            }
+            return m < MIN_POINTS || length < MIN_LENGTH_KEY_WIDTHS * layout.keyWidth
+        }
+
         /** Engine over the given encoder bytes; null means geometric only. */
         @JvmStatic
         fun withModel(modelBytes: ByteArray?): SwipeEngine {

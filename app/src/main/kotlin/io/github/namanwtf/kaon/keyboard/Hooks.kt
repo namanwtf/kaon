@@ -173,4 +173,10 @@ interface SwipeTypingHost {
 
     /** The stroke was abandoned (second finger, cancel). */
     fun onStrokeCancel()
+
+    /**
+     * The user typed, deleted or inserted something other than a swipe word (a key, a popup choice, a flick). A word whose
+     * stroke ended earlier and that is still being decoded is stale now and must not be inserted after the new text.
+     */
+    fun onTyping() {}
 }

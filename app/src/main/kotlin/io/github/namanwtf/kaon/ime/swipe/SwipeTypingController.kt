@@ -25,9 +25,9 @@ import java.util.concurrent.RejectedExecutionException
  *    off), everything is freed. Without a timer, [hide] frees at once.
  *  - Everything that touches the engine and the lexicon runs on the worker, one job at a time, so they need no locking.
  *  - A result is delivered only if the field, language or keyboard visibility did not change since the swipe ([invalidate],
- *    [release]); stale words are dropped.
- *  - The view only reports a stroke that left its first key, and a stroke that is too short for the engine is handed back
- *    (return false) so the view types the key under the finger.
+ *    [release]) and nothing else was typed in between ([onTyping]); stale words are dropped.
+ *  - The view only reports a stroke that left its first key, and a stroke that is too short for the engine
+ *    ([SwipeEngine.isTap]) is handed back (return false) so the view types the key under the finger.
  *
  * Main-thread API: everything except the internals of [decodeJob]. [deliver] must post to the main thread.
  */
@@ -121,6 +121,9 @@ class SwipeTypingController(
         }
         val stroke = buffer.snapshot()
         buffer.clear()
+        // too short for the decoder (the view starts a stroke after about one key height, the decoder wants 1.2 key widths,
+        // which is further on a wide keyboard): the touch is typing, the view types the key under the finger
+        if (SwipeEngine.isTap(stroke.xs, stroke.ys, stroke.size, l)) return false
         val lang = languageId
         val gen = generation
         val ok = submit { w ->
@@ -132,6 +135,15 @@ class SwipeTypingController(
 
     override fun onStrokeCancel() {
         buffer.clear()
+    }
+
+    /**
+     * Other text was typed after a stroke ended: a word that is still being decoded would land after that text, in the wrong
+     * place. It is dropped (the swipe is lost, which is better than a word inserted out of order). A stroke that is in
+     * progress is not touched.
+     */
+    override fun onTyping() {
+        generation++
     }
 
     /**

@@ -103,6 +103,20 @@ class SwipeEngineTest {
     }
 
     @Test
+    fun isTapAgreesWithTheDecoderAboutShortStrokes() {
+        val layout = gridLayout()
+        val kw = layout.keyWidth
+        fun line(len: Float, n: Int = 10) = FloatArray(n) { 50f + len * it / (n - 1) } to FloatArray(n) { 40f }
+        val (sx, sy) = line(kw * 1.1f)
+        assertTrue("1.1 key widths is under the limit", SwipeEngine.isTap(sx, sy, sx.size, layout))
+        val (lx, ly) = line(kw * 1.3f)
+        assertFalse("1.3 key widths is a swipe", SwipeEngine.isTap(lx, ly, lx.size, layout))
+        assertTrue("two samples are a tap", SwipeEngine.isTap(lx, ly, 2, layout))
+        val nan = lx.copyOf().also { it[3] = Float.NaN }
+        assertFalse("a non-finite sample is skipped, the rest still counts", SwipeEngine.isTap(nan, ly, nan.size, layout))
+    }
+
+    @Test
     fun brokenModelFallsBackToGeometric() {
         val broken = SwipeEngine.withModel(ByteArray(100) { 1 })
         val layout = gridLayout()

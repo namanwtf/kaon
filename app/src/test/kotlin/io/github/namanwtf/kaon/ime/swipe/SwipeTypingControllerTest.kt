@@ -137,6 +137,59 @@ class SwipeTypingControllerTest {
     }
 
     @Test
+    fun aManyPointStrokeShorterThanTheEngineTapLengthIsHandedBack() {
+        enable()
+        // a slide from one key to its neighbour: plenty of points, but under 1.2 key widths of path (the engine answers nothing)
+        val (x0, y0) = SwipeTestSupport.centre(geo, 'g')
+        val (x1, y1) = SwipeTestSupport.centre(geo, 'h')
+        ctl.onStrokeStart(x0, y0, 0)
+        for (i in 1..9) ctl.onStrokePoint(x0 + (x1 - x0) * i / 10f, y0 + (y1 - y0) * i / 10f, i * 10L)
+        assertFalse(ctl.onStrokeEnd(x1, y1, 100, false), "the view must type the key under the finger")
+        assertEquals(null, received)
+        assertTrue(executors.isEmpty() || engines.get() == 0, "nothing was decoded")
+    }
+
+    @Test
+    fun aTwoLetterPathBetweenNeighbouringKeysIsATapButALongerPathIsASwipe() {
+        enable()
+        assertFalse(swipe("as"), "neighbouring keys: one key width of path")
+        assertTrue(swipe("is"), "two keys apart or more is a swipe")
+        assertNotNull(await())
+    }
+
+    @Test
+    fun aWordThatArrivesAfterOtherTextWasTypedIsDropped() {
+        enable()
+        holdDeliveries = true
+        assertTrue(swipe("hello"))
+        // the user taps a key before the decoder is done
+        ctl.onTyping()
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while (synchronized(deliveries) { deliveries.isEmpty() } && System.nanoTime() < deadline) Thread.sleep(10) // the delivery is parked
+        assertTrue(synchronized(deliveries) { deliveries.isNotEmpty() }, "the worker finished")
+        synchronized(deliveries) { deliveries.forEach { it.run() } }
+        assertEquals(null, received, "the word would have landed after the new text")
+        // the next swipe is delivered normally
+        holdDeliveries = false
+        assertTrue(swipe("world"))
+        assertTrue("world" in await().orEmpty())
+    }
+
+    @Test
+    fun typingWhileAStrokeIsInProgressDoesNotSpoilTheStroke() {
+        enable()
+        val pts = SwipeTestSupport.trace(geo, "hello")
+        latch = CountDownLatch(1)
+        received = null
+        ctl.onStrokeStart(pts[0].first, pts[0].second, pts[0].third)
+        ctl.onTyping() // a second finger typed while this one is still down
+        for (p in pts.subList(1, pts.size - 1)) ctl.onStrokePoint(p.first, p.second, p.third)
+        val last = pts.last()
+        assertTrue(ctl.onStrokeEnd(last.first, last.second, last.third, false))
+        assertTrue("hello" in await().orEmpty())
+    }
+
+    @Test
     fun aCancelledStrokeLeavesNothingBehind() {
         enable()
         val pts = SwipeTestSupport.trace(geo, "hello")
