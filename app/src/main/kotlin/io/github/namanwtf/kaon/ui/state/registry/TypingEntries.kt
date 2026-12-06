@@ -1,0 +1,19 @@
+package io.github.namanwtf.kaon.ui.state.registry
+
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.state.Route
+import io.github.namanwtf.kaon.ui.state.SettingEntry
+import io.github.namanwtf.kaon.ui.state.SettingGroups
+
+/** The registry lines of the typing screen(s); the synonyms are in `res/values/strings_search_typing.xml`. */
+internal val typingSettings: List<SettingEntry> = listOf(
+    setting(id = "typing.auto_cap", route = Route.TYPING, title = R.string.ui_auto_cap, summary = R.string.ui_auto_cap_summary, keywords = R.string.ui_kw_auto_cap, key = KaonPrefs.Keys.AUTO_CAPITALISE),
+    setting(id = "typing.auto_correct", route = Route.TYPING, title = R.string.ui_auto_correct, summary = R.string.ui_auto_correct_summary, keywords = R.string.ui_kw_auto_correct, key = KaonPrefs.Keys.AUTO_CORRECT),
+    setting(id = "typing.suggestions", route = Route.TYPING, title = R.string.ui_suggestions, summary = R.string.ui_suggestions_summary, keywords = R.string.ui_kw_suggestions, key = KaonPrefs.Keys.SUGGESTIONS),
+    setting(id = "typing.double_space", route = Route.TYPING, title = R.string.ui_double_space, summary = R.string.ui_double_space_summary, keywords = R.string.ui_kw_double_space, key = KaonPrefs.Keys.DOUBLE_SPACE_PERIOD),
+    setting(id = "typing.smart_punct", route = Route.TYPING, title = R.string.ui_smart_punct, summary = R.string.ui_smart_punct_summary, keywords = R.string.ui_kw_smart_punct, key = KaonPrefs.Keys.SMART_PUNCTUATION),
+    setting(id = "typing.number_row", route = Route.TYPING, title = R.string.ui_number_row, summary = R.string.ui_number_row_summary, keywords = R.string.ui_kw_number_row, key = KaonPrefs.Keys.NUMBER_ROW),
+    setting(id = "typing.key_preview", route = Route.TYPING, title = R.string.ui_key_preview, summary = R.string.ui_key_preview_summary, keywords = R.string.ui_kw_key_preview, key = KaonPrefs.Keys.KEY_PREVIEW),
+    setting(id = "typing.long_press", route = Route.TYPING, title = R.string.ui_long_press, summary = R.string.ui_long_press_summary, keywords = R.string.ui_kw_long_press, key = KaonPrefs.Keys.LONG_PRESS_DELAY_MS, group = SettingGroups.TYPING_FINE_TUNING),
+)

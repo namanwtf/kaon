@@ -1,0 +1,19 @@
+package io.github.namanwtf.kaon.ui.state.registry
+
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.state.Route
+import io.github.namanwtf.kaon.ui.state.SettingEntry
+import io.github.namanwtf.kaon.ui.state.SettingGroups
+
+/** The registry lines of the gestures screen(s); the synonyms are in `res/values/strings_search_gestures.xml`. */
+internal val gesturesSettings: List<SettingEntry> = listOf(
+    setting(id = "gestures.swipe_typing", route = Route.GESTURES, title = R.string.ui_swipe_typing, summary = R.string.ui_swipe_typing_summary, keywords = R.string.ui_kw_swipe_typing, key = KaonPrefs.Keys.SWIPE_TYPING),
+    setting(id = "gestures.flick", route = Route.GESTURES, title = R.string.ui_g_flick, summary = R.string.ui_g_flick_summary, keywords = R.string.ui_kw_flick, key = KaonPrefs.Keys.GESTURE_FLICK_UP),
+    setting(id = "gestures.flick_hints", route = Route.GESTURES, title = R.string.ui_g_hints, summary = R.string.ui_g_hints_summary, keywords = R.string.ui_kw_flick_hints, key = KaonPrefs.Keys.GESTURE_FLICK_UP_HINTS),
+    setting(id = "gestures.symbols", route = Route.GESTURES, title = R.string.ui_g_symbols, summary = R.string.ui_g_symbols_summary, keywords = R.string.ui_kw_symbols, key = KaonPrefs.Keys.GESTURE_SWIPE_DOWN_SYMBOLS),
+    setting(id = "gestures.trackpad", route = Route.GESTURES, title = R.string.ui_g_trackpad, summary = R.string.ui_g_trackpad_summary, keywords = R.string.ui_kw_trackpad, key = KaonPrefs.Keys.GESTURE_TRACKPAD),
+    setting(id = "gestures.delete", route = Route.GESTURES, title = R.string.ui_g_delete, summary = R.string.ui_g_delete_summary, keywords = R.string.ui_kw_delete, key = KaonPrefs.Keys.GESTURE_SWIPE_LEFT_DELETE, group = SettingGroups.GESTURES_ADVANCED),
+    setting(id = "gestures.undo", route = Route.GESTURES, title = R.string.ui_g_undo, summary = R.string.ui_g_undo_summary, keywords = R.string.ui_kw_undo, key = KaonPrefs.Keys.GESTURE_SWIPE_RIGHT_UNDO, group = SettingGroups.GESTURES_ADVANCED),
+    setting(id = "gestures.trackpad_hold", route = Route.GESTURES, title = R.string.ui_g_trackpad_hold, summary = R.string.ui_g_trackpad_hold_summary, keywords = R.string.ui_kw_trackpad_hold, key = KaonPrefs.Keys.GESTURE_TRACKPAD_LONG_PRESS),
+)

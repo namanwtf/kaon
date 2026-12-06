@@ -3,16 +3,19 @@ package io.github.namanwtf.kaon.ui
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.GestureKind
 import io.github.namanwtf.kaon.ui.state.GestureMotion
+import io.github.namanwtf.kaon.ui.state.SettingsRegistry
+import io.github.namanwtf.kaon.ui.state.UiPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class PrefControlCoverageTest {
     @Test
-    fun everyPreferenceKeyIsInTheControlTableExactlyOnce() {
+    fun everyPreferenceKeyIsInTheRegistryExactlyOnce() {
         val tableKeys = PREF_CONTROLS.map { it.key }
-        assertEquals(tableKeys.size, tableKeys.toSet().size, "a key is listed twice")
-        assertEquals(KaonPrefs.Keys.ALL.toSet(), tableKeys.toSet(), "keys without a control, or controls for unknown keys")
+        assertEquals(tableKeys.size, tableKeys.toSet().size, "a key is listed twice: ${tableKeys.groupBy { it }.filterValues { it.size > 1 }.keys}")
+        val expected = KaonPrefs.Keys.ALL.toSet() + (uiPrefKeys() - SettingsRegistry.notSettings)
+        assertEquals(expected, tableKeys.toSet(), "keys without a registry entry, or entries for unknown keys")
     }
 
     @Test

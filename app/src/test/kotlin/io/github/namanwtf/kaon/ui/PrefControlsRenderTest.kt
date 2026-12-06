@@ -1,26 +1,43 @@
 package io.github.namanwtf.kaon.ui
 
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.components.SettingAnchored
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
+import io.github.namanwtf.kaon.ui.screens.AboutScreen
 import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
 import io.github.namanwtf.kaon.ui.screens.GesturesScreen
+import io.github.namanwtf.kaon.ui.screens.HomeScreen
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
 import io.github.namanwtf.kaon.ui.screens.TypingScreen
+import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
 import io.github.namanwtf.kaon.ui.screens.VoiceScreen
+import io.github.namanwtf.kaon.ui.state.DisclosureState
+import io.github.namanwtf.kaon.ui.state.ImeStatus
+import io.github.namanwtf.kaon.ui.state.SettingEntry
+import io.github.namanwtf.kaon.ui.state.SettingFocus
+import io.github.namanwtf.kaon.ui.state.SettingTarget
+import io.github.namanwtf.kaon.ui.state.LocalDisclosure
+import io.github.namanwtf.kaon.ui.state.LocalSettingFocus
 import io.github.namanwtf.kaon.ui.state.NoLearnedData
+import io.github.namanwtf.kaon.ui.state.NoUpdates
 import io.github.namanwtf.kaon.ui.state.Route
+import io.github.namanwtf.kaon.ui.state.SettingsRegistry
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -47,23 +64,68 @@ class PrefControlsRenderTest {
         prefs = KaonPrefs.from(context)
     }
 
+    private val theme = UiThemeSpec(dark = true, dynamic = false, amoled = false)
+
+    @androidx.compose.runtime.Composable
+    private fun ScreenOf(
+        route: Route,
+        model: io.github.namanwtf.kaon.ui.components.PrefsModel,
+        disclosure: DisclosureState = DisclosureState.allOpen(), // every collapsible group open, so that every row is there to be found
+        focus: SettingFocus = SettingFocus(),
+    ) {
+        CompositionLocalProvider(LocalDisclosure provides disclosure, LocalSettingFocus provides focus) {
+            when (route) {
+                Route.HOME -> HomeScreen(model, ImeStatus(enabled = true, selected = true), VoiceAddonState.NOT_INSTALLED, voiceInstallable = true, versionName = "1") {}
+                Route.TYPING -> TypingScreen(model) {}
+                Route.GESTURES -> GesturesScreen(model) {}
+                Route.APPEARANCE -> AppearanceScreen(model) {}
+                Route.LANGUAGES -> LanguagesScreen(model) {}
+                Route.PRIVACY -> PrivacyScreen(model, NoLearnedData, onOpenBackground = {}) {}
+                Route.VOICE -> VoiceScreen(model, VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {})
+                Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}) {}
+                Route.ABOUT -> AboutScreen("1", {}, {}, {}) {}
+                else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")
+            }
+        }
+    }
+
+    /** The screens that hold controls: every route that has a setting or button in the registry (layout names are not settings of their own). */
+    private val controlRoutes: List<Route> = Route.entries.filter { r ->
+        r != Route.LANGUAGES && SettingsRegistry.entries.any { it.route == r && it.kind != SettingEntry.Kind.PAGE }
+    }
+
+    /**
+     * The other direction: every switch and slider a screen really shows is in the registry, so that a setting added to a
+     * screen without a registry line (and so missing from search) fails here. Layout names are not settings of their own.
+     */
+    @Test
+    fun everySwitchAndSliderOnAScreenIsInTheRegistry() {
+        var current by mutableStateOf(Route.TYPING)
+        rule.setContent { KaonTheme(theme) { ScreenOf(current, rememberPrefsModel(prefs)) } }
+        val unregistered = ArrayList<String>()
+        assertTrue(controlRoutes.size >= 7, "the routes with controls were not found: $controlRoutes")
+        for (route in controlRoutes) {
+            prefs.resetAll()
+            // switch on every switch that reveals more rows, so that all rows are shown
+            for (e in SettingsRegistry.entries) if (e.route == route) prefs.revealFor(e)
+            current = route
+            rule.waitForIdle()
+            val known = SettingsRegistry.entries.filter { it.route == route }.mapNotNull { e -> e.anchorRes?.let { context.getString(it) } }.toSet()
+            val switches = rule.onAllNodes(androidx.compose.ui.test.isToggleable()).fetchSemanticsNodes()
+                .mapNotNull { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.firstOrNull()?.text }
+            val sliders = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo)).fetchSemanticsNodes()
+                .mapNotNull { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.firstOrNull() }
+            for (name in switches + sliders) if (name !in known) unregistered += "$route: '$name'"
+            assertTrue(switches.size + sliders.size > 0 || route == Route.ABOUT || route == Route.PRIVACY, "$route: found no switch or slider, so the check proves nothing")
+        }
+        assertTrue(unregistered.isEmpty(), "rows on a screen with no line in SettingsRegistry (they cannot be found by search): $unregistered")
+    }
+
     @Test
     fun everyKeyHasAControlOnItsScreen() {
-        val theme = UiThemeSpec(dark = true, dynamic = false, amoled = false)
         var current by mutableStateOf(PREF_CONTROLS.first())
         rule.setContent {
-            KaonTheme(theme) {
-                val model = rememberPrefsModel(prefs)
-                when (current.route) {
-                    Route.TYPING -> TypingScreen(model) {}
-                    Route.GESTURES -> GesturesScreen(model) {}
-                    Route.APPEARANCE -> AppearanceScreen(model) {}
-                    Route.LANGUAGES -> LanguagesScreen(model) {}
-                    Route.PRIVACY -> PrivacyScreen(model, NoLearnedData) {}
-                    Route.VOICE -> VoiceScreen(model, VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {})
-                    else -> error("${current.route} holds no preference controls")
-                }
-            }
+            KaonTheme(theme) { ScreenOf(current.route, rememberPrefsModel(prefs)) }
         }
         val missing = ArrayList<String>()
         for (c in PREF_CONTROLS) {
@@ -75,5 +137,96 @@ class PrefControlsRenderTest {
             if (rule.onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()) missing += "${c.key}: '$label' on ${c.route}"
         }
         assertTrue(missing.isEmpty(), "controls missing: $missing")
+    }
+
+    @Test
+    fun theControlOfTheThemeAndOfTheSideIsStillCheckedItselfAndNotOnlyItsHeading() {
+        // what the table always checked: the choice "Dark" and the choice "Right", not the heading above them
+        assertEquals(io.github.namanwtf.kaon.R.string.ui_theme_dark, PREF_CONTROLS.single { it.key == KaonPrefs.Keys.THEME_MODE }.label)
+        assertEquals(io.github.namanwtf.kaon.R.string.ui_side_right, PREF_CONTROLS.single { it.key == KaonPrefs.Keys.ONE_HANDED_SIDE }.label)
+    }
+
+    /** Every text the registry says search scrolls to is really on its screen, for settings, buttons and the headings of sections. */
+    @Test
+    fun everyAnchorTextOfTheRegistryIsOnItsScreen() {
+        var current by mutableStateOf(SettingsRegistry.entries.first { it.kind != SettingEntry.Kind.PAGE })
+        rule.setContent { KaonTheme(theme) { ScreenOf(current.route, rememberPrefsModel(prefs)) } }
+        val missing = ArrayList<String>()
+        for (e in SettingsRegistry.entries) {
+            val res = e.anchorRes ?: continue
+            if (e.route == Route.LANGUAGES && e.kind == SettingEntry.Kind.SETTING && e.id != "languages.in_use") continue
+            prefs.resetAll()
+            prefs.revealFor(e)
+            current = e
+            rule.waitForIdle()
+            val text = context.getString(res)
+            if (rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()) missing += "${e.id}: '$text' on ${e.route}"
+        }
+        assertTrue(missing.isEmpty(), "the jump to these rows would find nothing: $missing")
+    }
+
+    /** A page is a row somewhere: on Home, or a link inside another screen. */
+    @Test
+    fun everyPageEntryIsARowOnSomeScreen() {
+        var current by mutableStateOf(Route.HOME)
+        rule.setContent { KaonTheme(theme) { ScreenOf(current, rememberPrefsModel(prefs)) } }
+        val found = HashSet<String>()
+        for (route in listOf(Route.HOME) + controlRoutes) {
+            current = route
+            rule.waitForIdle()
+            for (e in SettingsRegistry.entries) {
+                if (e.kind != SettingEntry.Kind.PAGE) continue
+                if (rule.onAllNodesWithText(context.getString(e.title)).fetchSemanticsNodes().isNotEmpty()) found += e.id
+            }
+        }
+        val missing = SettingsRegistry.entries.filter { it.kind == SettingEntry.Kind.PAGE && it.id !in found }.map { it.id }
+        assertTrue(missing.isEmpty(), "pages that no screen links to by their title: $missing")
+    }
+
+    /** Collapsed groups hide exactly the rows the registry says are in them, and no others. */
+    @Test
+    fun theGroupOfAnEntryIsTheGroupItsScreenPutsItIn() {
+        val closed = DisclosureState(object : DisclosureState.Store {
+            override fun read(id: String) = false
+            override fun write(id: String, open: Boolean) {}
+        })
+        var current by mutableStateOf(SettingsRegistry.entries.first { it.kind != SettingEntry.Kind.PAGE })
+        rule.setContent { KaonTheme(theme) { ScreenOf(current.route, rememberPrefsModel(prefs), closed) } }
+        val wrong = ArrayList<String>()
+        for (e in SettingsRegistry.entries) {
+            if (e.kind == SettingEntry.Kind.PAGE || e.route == Route.LANGUAGES) continue
+            prefs.resetAll()
+            prefs.revealFor(e)
+            current = e
+            rule.waitForIdle()
+            val present = rule.onAllNodesWithText(context.getString(e.anchorRes ?: e.title)).fetchSemanticsNodes().isNotEmpty()
+            if (e.group == null && !present) wrong += "${e.id} has no group in the registry but is not shown while every group is folded"
+            if (e.group != null && present) wrong += "${e.id} says it is in group '${e.group}' but is shown while that group is folded"
+        }
+        assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
+    }
+
+    /** The row gets the "show me" behaviour: asked for by its anchor text, it marks itself (and so would scroll and glow). */
+    @Test
+    fun everyRowReactsToARequestToShowIt() {
+        var current by mutableStateOf(SettingsRegistry.entries.first { it.kind != SettingEntry.Kind.PAGE })
+        var nonce = 0
+        rule.setContent {
+            val e = current
+            val focus = remember(e) { SettingFocus(SettingTarget(context.getString(e.anchorRes ?: e.title), ++nonce)) }
+            KaonTheme(theme) { ScreenOf(e.route, rememberPrefsModel(prefs), focus = focus) }
+        }
+        val deaf = ArrayList<String>()
+        for (e in SettingsRegistry.entries) {
+            if (e.kind == SettingEntry.Kind.PAGE) continue
+            if (e.route == Route.LANGUAGES && e.id != "languages.in_use") continue
+            prefs.resetAll()
+            prefs.revealFor(e)
+            current = e
+            rule.waitForIdle()
+            val marked = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SettingAnchored)).fetchSemanticsNodes().size
+            if (marked == 0) deaf += "${e.id} ('${context.getString(e.anchorRes ?: e.title)}' on ${e.route})"
+        }
+        assertTrue(deaf.isEmpty(), "rows without Modifier.settingAnchor (a search result could not show them): $deaf")
     }
 }

@@ -1,0 +1,91 @@
+# Settings: search, groups and the background page
+
+This page is for people who change the settings app. The user-facing wording lives in `app/src/main/res/values/strings_*.xml`.
+
+## One list of settings: `SettingsRegistry`
+
+The settings are listed once, in small files next to each other: `app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry/`
+(`TypingEntries.kt`, `GesturesEntries.kt`, `AppearanceEntries.kt` ...), one file per screen or feature. Each line is one setting
+(id, screen, title, description, synonyms, the stored preference it edits). `SettingsRegistry.entries` joins the files, one list
+per line, with a slot (a comment line) for each feature that is still to come. Settings search is built from it, and tests hold
+it against the code:
+
+| Test | What it catches |
+|---|---|
+| `PrefControlCoverageTest` | a key in `KaonPrefs.Keys.ALL` (or in `UiPrefs`, found by reflection) with no registry entry, or an entry for a key that does not exist |
+| `PrefControlsRenderTest` | an entry whose control is not on its screen (for the theme and the one-handed side: the choice itself); a switch or slider on a screen that has no entry; an anchor text (a heading, a button) that is not on its screen; a page that no screen links to; an entry whose `group` is not the group its screen really puts the row in; a row without `settingAnchor` |
+| `SettingsRegistryTest` | duplicate ids, missing or empty texts, synonym lists that are not clean lower case, a screen without a page entry, two rows of one screen with the same text, a row revealed by a switch on another screen, a registry line that passes its resources by position, a registry file that `SettingsRegistry.entries` does not list |
+| `PreferenceCompatibilityTest` | any stored key or default of 0.1.5 that changed or disappeared |
+
+### Adding a setting
+
+1. Build the row on its screen (`PrefSwitchRow`, `SliderRow`, `SwitchRow`, `ActionRow`). The row's title is its anchor: nothing else to
+   add to the row.
+2. Add one line to the registry file of your screen or feature, every argument by name (all the resources are plain `Int`s, so
+   by position two could be swapped unseen):
+   `setting(id = "area.name", route = Route.APPEARANCE, title = R.string.ui_title, summary = R.string.ui_summary, keywords = R.string.ui_kw_name, key = KaonPrefs.Keys.NAME)`.
+   Options: `revealedBy = SettingEntry.Reveal(parentId, KaonPrefs::someSwitch)` (the row only exists while a switch is on; any
+   boolean preference property will do), `group` (it sits in a collapsible group), `available = { env -> ... }` (not on every
+   phone: `env` has the SDK, whether voice typing is offered, and the `Context`; `Available.DYNAMIC_COLOUR` and `Available.VOICE_ADDON`
+   are ready made), `anchor` (scroll to a heading instead of the title), `searchable = false`. `page(...)` is a screen,
+   `action(...)` a button.
+3. Add the synonyms to `res/values/strings_search_<feature>.xml` (`ui_kw_name`, comma separated, lower case).
+4. A **new feature file** (say `registry/EmojiEntries.kt` with `internal val emojiSettings: List<SettingEntry> = listOf(...)`)
+   is listed once in `SettingsRegistry.entries`: replace your slot's comment (`// slot: emoji`) with `emojiSettings,`. The comment
+   lines between the slots keep two features from changing adjacent lines, so their merges do not conflict. A feature that is
+   a screen of its own also adds its `Route` at the END of the `Route` enum and a `page(...)` line.
+
+If you forget step 2, `PrefControlCoverageTest` and `PrefControlsRenderTest` fail and say which key or row is missing.
+
+### How search works
+
+- The index is built the first time the Search screen opens, off the main thread (`SearchIndexSource`); nothing runs when the
+  settings start (`SettingsApp` takes the factory as a parameter so that a test can count the builds). It holds the registry plus
+  one item per language layout, which is found by its own name and by the language's English name and the phone's ("french"
+  finds "Francais"); the generic words ("language") belong to the Languages entry, not to thirty layouts.
+- Matching (`SettingsIndex`) ignores case and accents (and folds o-with-stroke, ae, l-with-stroke, sharp s). Bands: title above
+  description above synonym; inside a band, a match at the start beats one at a word start beats one inside a word. A word may be
+  typed half way (`vib`), and from four letters up one wrong letter still matches. Ties: shorter title, then registry order. A
+  word with combining marks (Devanagari, Arabic) is one word. The query is cut at 100 characters.
+- Every word typed should match. When some row matches all of them only such rows are shown; when none does ("how to change the
+  theme", or one word that means nothing here) the rows that match the most words are shown. Filler words ("how", "to", "the",
+  "turn", "off" ...) are left out when something else was typed. At most 30 results are shown at first, with "Showing 30 of N" and a
+  "Show all N" button.
+- Tapping a result pushes the screen and sets a "show this row" request (`SettingFocus`, saved with the navigation, withdrawn
+  after four seconds). The row whose title equals the request (or the section: heading and card together, `AnchoredSection`)
+  scrolls into view with 24 dp of room above and 96 dp below, so that it is not under the navigation bar, and glows for about
+  three seconds (`GlowPlan`; with animations switched off in the system there is no fade, the highlight just stays and goes). A
+  result for a row that is hidden by a switch that is off points at that switch and the row says "Turn this on to see ...". A
+  result inside a collapsible group opens the group first.
+- TalkBack: a polite live region (`SettingFocusAnnouncer`) says "Showing ..." (and the hint). Input focus is not requested: in
+  touch mode a switch does not take it. (Needs a real phone to check how TalkBack speaks it.)
+- The search text is kept while you look at a result (Back returns to the same results) and across a fold or rotation, and is
+  emptied when Search itself is left.
+- It works offline and reads nothing but Kaon's own strings.
+
+## Collapsible groups: `DisclosureGroup`
+
+A card with a title, a summary and an arrow that folds the settings under it. What the user chose is stored in `UiPrefs`
+(`group_open_<id>`), so it is the same next time and after a fold or unfold. **A group that holds a setting that already existed
+starts open** (`defaultOpen = true`): the owner's rule for 0.1.6 is that nothing is hidden by default. Only brand-new settings may
+sit in a group that starts closed. Groups today: `typing_fine_tuning` (long-press delay), `gestures_advanced` (the "Delete and undo swipes" card: swipe left to
+delete words with its undo; its summary says how many of the two are on, undo counting only while it can act). The gesture cards are
+in the order they always had, and "Hold a key to move the cursor" stays on the space-bar trackpad card.
+
+## "What Kaon does in the background"
+
+Settings, Privacy, `BackgroundScreen`. Every list on it comes from `BackgroundFacts`, and `BackgroundFactsTest` holds the lists
+against reality:
+
+- the permissions of the merged manifest equal `BackgroundFacts.permissions` (and the manifest file says the same);
+- every service, receiver, provider and activity Android knows about is in `BackgroundFacts.components` and the other way round;
+  the keyboard service needs `BIND_INPUT_METHOD`; the start-up provider runs only the profile installer; the speed-up receiver
+  needs `DUMP` and listens for nothing at boot; `allowBackup` is off;
+- the hosts shown equal the updater's `HostPolicy.GITHUB`;
+- no shipped source (comments removed; the removal knows strings, so a string like `"*/*"` does not hide the lines after it) matches the patterns behind each "Kaon does not ..." sentence (alarms and jobs, wake locks,
+  clipboard, notifications, accessibility, boot, own services, analytics); the only receiver registered while running is the one
+  waiting for an install result (`app/.../updates/ApkInstaller.kt`, by path); (that the keyboard has no network code is pinned by `NetworkIsolationTest` in `:updater` and by `tools/privacy_check.py`);
+- the Kaon Voice add-on asks for the microphone and nothing else; learned words are in `files/learned`.
+
+If you add a feature that does any of those things, a test fails on purpose: change the feature, or change the page and the fact
+list together, so the page stays true.

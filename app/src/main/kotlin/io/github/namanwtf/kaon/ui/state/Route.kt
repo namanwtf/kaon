@@ -12,7 +12,11 @@ enum class Route(val id: String) {
     PRIVACY("privacy"),
     UPDATES("updates"),
     ABOUT("about"),
-    LICENCES("licences");
+    LICENCES("licences"),
+
+    // new screens go at the end, so that the order of the routes above (and what depends on it) never changes
+    BACKGROUND("background"),
+    SEARCH("search");
 
     companion object {
         fun fromId(id: String): Route? = entries.firstOrNull { it.id == id }

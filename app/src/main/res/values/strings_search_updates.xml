@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the updates entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_updates_auto">automatic, automatically, check, version, startup, open, internet, network, privacy, new version</string>
+</resources>

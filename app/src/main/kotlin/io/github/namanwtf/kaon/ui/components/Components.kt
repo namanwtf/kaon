@@ -241,6 +241,7 @@ fun SwitchRow(
     Row(
         modifier
             .fillMaxWidth()
+            .settingAnchor(title)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .heightIn(min = 64.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp)
@@ -251,6 +252,10 @@ fun SwitchRow(
             Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             if (summary != null) {
                 Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            // a search result for a setting that is hidden until this switch is on: say so, under the row it points at
+            settingHint(title)?.let { hint ->
+                Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
         // the row handles the click and the semantics; the switch only draws the state (and animates its thumb)
@@ -275,6 +280,7 @@ fun SliderRow(
     Column(
         modifier
             .fillMaxWidth()
+            .settingAnchor(title)
             .padding(horizontal = 20.dp, vertical = 12.dp)
             .alpha(if (enabled) 1f else 0.5f),
     ) {
@@ -421,6 +427,7 @@ fun ActionRow(
     Column(
         modifier
             .fillMaxWidth()
+            .settingAnchor(title)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 64.dp)
             .padding(horizontal = 20.dp, vertical = 14.dp)

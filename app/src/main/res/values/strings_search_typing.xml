@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the typing entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_auto_cap">capital, capitals, capital letters, uppercase, upper case, shift, sentence, first letter, capitalise, capitalize</string>
+    <string name="ui_kw_auto_correct">autocorrect, spelling, spell check, typo, typos, mistake, mistakes, fix words, replace words, correction</string>
+    <string name="ui_kw_suggestions">predictions, prediction, word bar, suggestion bar, autocomplete, complete words, next word, strip</string>
+    <string name="ui_kw_double_space">period, full stop, dot, space twice, two spaces, end sentence</string>
+    <string name="ui_kw_smart_punct">punctuation, comma, commas, spacing, spaces, tidy, clean up</string>
+    <string name="ui_kw_number_row">digits, numbers, numeric, top row, figures, 1234</string>
+    <string name="ui_kw_key_preview">popup, pop-up, bubble, magnify, bigger letter, preview, key press</string>
+    <string name="ui_kw_long_press">hold, held, delay, accents, extra characters, popup, timing, how long, speed, slow, fast</string>
+</resources>

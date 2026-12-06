@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
@@ -69,6 +70,43 @@ class SettingsScreenshotTour {
 
     @Test
     fun settingsTourDark() = tour(Screenshots.Shots(first = 60), "dark", full = false)
+
+    /** Search: the empty box, a query with results, the screen a result opens, and the Background page. Files 80 to 89. */
+    @Test
+    fun searchTourLight() = searchTour(Screenshots.Shots(first = 80), "light")
+
+    @Test
+    fun searchTourDark() = searchTour(Screenshots.Shots(first = 85), "dark")
+
+    private fun searchTour(shots: Screenshots.Shots, mode: String) {
+        val tagline = string("ui_home_tagline")
+        step("search") {
+            waitForText(tagline)
+            clickText(string("ui_search_entry"))
+            compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            settle(500)
+            shots.take("search-empty-$mode")
+            compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("dark")
+            settle(500)
+            shots.take("search-results-$mode")
+            device.pressBack() // hides the keyboard
+            settle(300)
+            clickText(string("ui_ap_section_theme"))
+            settle(900)
+            shots.take("search-result-opened-$mode")
+        }
+        step("background page") {
+            device.pressBack(); device.pressBack()
+            waitForText(tagline)
+            openFromHome(string("ui_nav_privacy"), tagline)
+            clickText(string("ui_bg_title"))
+            settle(500)
+            shots.take("background-$mode")
+            compose.onRoot().performTouchInput { swipeUp() }
+            settle()
+            shots.take("background-more-$mode")
+        }
+    }
 
     /** The first-run setup (the emulator has Kaon switched on and selected, so it opens on "Try it"), then Back to the first step. */
     @Test

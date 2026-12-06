@@ -101,7 +101,7 @@ fun VoiceScreen(
 }
 
 @Composable
-fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () -> Unit) {
+fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackground: () -> Unit, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<PrivacyMessage?>(null) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
@@ -160,6 +160,13 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () -> 
         }
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_priv_incognito, KaonPrefs::incognitoForce, summary = R.string.ui_priv_incognito_summary)
+        }
+        SettingsGroup {
+            ActionRow(
+                title = stringResource(R.string.ui_bg_title),
+                summary = stringResource(R.string.ui_bg_intro_short),
+                onClick = onOpenBackground,
+            )
         }
 
         SectionTitle(stringResource(R.string.ui_priv_section_learned))

@@ -29,7 +29,9 @@ import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.components.AnchoredSection
 import io.github.namanwtf.kaon.ui.components.BodyNote
+import io.github.namanwtf.kaon.ui.components.DisclosureGroup
 import io.github.namanwtf.kaon.ui.components.GestureIllustration
 import io.github.namanwtf.kaon.ui.components.KeyboardPreview
 import io.github.namanwtf.kaon.ui.components.PrefSwitchRow
@@ -41,7 +43,9 @@ import io.github.namanwtf.kaon.ui.components.SegmentedChoice
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.components.SliderRow
+import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.state.GestureKind
+import io.github.namanwtf.kaon.ui.state.SettingGroups
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 
 @Composable
@@ -64,17 +68,26 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_number_row, KaonPrefs::numberRow, summary = R.string.ui_number_row_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_key_preview, KaonPrefs::keyPreview, summary = R.string.ui_key_preview_summary)
-            RowDivider()
-            val delay = model.read { longPressDelayMs }
-            SliderRow(
-                title = stringResource(R.string.ui_long_press),
-                summary = stringResource(R.string.ui_long_press_summary),
-                valueText = stringResource(R.string.ui_value_ms, delay),
-                value = delay,
-                range = 150..1000,
-                step = 50,
-                onValueChange = { model.prefs.longPressDelayMs = it },
-            )
+        }
+        // timings most people never touch: can be folded away (open to begin with, so nothing is hidden), remembered open or closed
+        DisclosureGroup(
+            id = SettingGroups.TYPING_FINE_TUNING,
+            defaultOpen = true,
+            title = stringResource(R.string.ui_typing_fine_tuning),
+            summary = stringResource(R.string.ui_typing_fine_tuning_summary),
+        ) {
+            SettingsGroup {
+                val delay = model.read { longPressDelayMs }
+                SliderRow(
+                    title = stringResource(R.string.ui_long_press),
+                    summary = stringResource(R.string.ui_long_press_summary),
+                    valueText = stringResource(R.string.ui_value_ms, delay),
+                    value = delay,
+                    range = 150..1000,
+                    step = 50,
+                    onValueChange = { model.prefs.longPressDelayMs = it },
+                )
+            }
         }
     }
 }
@@ -105,9 +118,21 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_hints, KaonPrefs::gestureFlickUpHints, summary = R.string.ui_g_hints_summary, enabled = model.read { gestureFlickUp })
         }
-        GestureCard(model, GestureKind.SWIPE_LEFT_DELETE, R.string.ui_g_delete, R.string.ui_g_delete_summary, R.string.ui_g_delete_anim, KaonPrefs::gestureSwipeLeftDelete) {
-            RowDivider()
-            PrefSwitchRow(model, R.string.ui_g_undo, KaonPrefs::gestureSwipeRightUndo, summary = R.string.ui_g_undo_summary, enabled = model.read { gestureSwipeLeftDelete })
+        // The gesture that can delete by surprise is off by default. It and its undo sit in a group that can be folded away; the
+        // group starts open (so nothing that existed is hidden) and remembers what the user chose. The order of the cards is the
+        // order they always had: flick, delete and undo, symbols, space bar.
+        // undo only counts while it can act (its row is greyed out while deleting is off), so the number is what the rows below show
+        val deleteAndUndoOn = model.read { (if (gestureSwipeLeftDelete) 1 else 0) + (if (gestureSwipeLeftDelete && gestureSwipeRightUndo) 1 else 0) }
+        DisclosureGroup(
+            id = SettingGroups.GESTURES_ADVANCED,
+            defaultOpen = true,
+            title = stringResource(R.string.ui_g_advanced),
+            summary = stringResource(R.string.ui_g_advanced_summary, deleteAndUndoOn, 2),
+        ) {
+            GestureCard(model, GestureKind.SWIPE_LEFT_DELETE, R.string.ui_g_delete, R.string.ui_g_delete_summary, R.string.ui_g_delete_anim, KaonPrefs::gestureSwipeLeftDelete) {
+                RowDivider()
+                PrefSwitchRow(model, R.string.ui_g_undo, KaonPrefs::gestureSwipeRightUndo, summary = R.string.ui_g_undo_summary, enabled = model.read { gestureSwipeLeftDelete })
+            }
         }
         GestureCard(model, GestureKind.SWIPE_DOWN_SYMBOLS, R.string.ui_g_symbols, R.string.ui_g_symbols_summary, R.string.ui_g_symbols_anim, KaonPrefs::gestureSwipeDownSymbols)
         GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad) {
@@ -142,6 +167,7 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
         KeyboardPreview(model)
         BodyNote(stringResource(R.string.ui_ap_preview_hint))
 
+        AnchoredSection(stringResource(R.string.ui_ap_section_theme)) {
         SectionTitle(stringResource(R.string.ui_ap_section_theme))
         SettingsGroup {
             val mode = model.read { themeMode }
@@ -163,6 +189,7 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_ap_amoled, KaonPrefs::amoledBlack, summary = R.string.ui_ap_amoled_summary)
         }
+        }
 
         SectionTitle(stringResource(R.string.ui_ap_section_size))
         SettingsGroup {
@@ -180,9 +207,10 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded, summary = R.string.ui_ap_one_handed_summary)
             Reveal(oneHanded) {
                 val right = model.read { oneHandedRight }
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val side = stringResource(R.string.ui_ap_side)
+                Column(Modifier.settingAnchor(side).padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        stringResource(R.string.ui_ap_side),
+                        side,
                         Modifier.padding(start = 4.dp),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

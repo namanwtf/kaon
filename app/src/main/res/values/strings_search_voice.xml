@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the voice entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_voice_key">microphone, mic, dictate, dictation, speech, speak, talk, voice button</string>
+    <string name="ui_kw_voice_live">live text, partial, words while speaking, transcript, battery</string>
+    <string name="ui_kw_voice_auto_language">detect language, spoken language, speech language, automatic language</string>
+</resources>
