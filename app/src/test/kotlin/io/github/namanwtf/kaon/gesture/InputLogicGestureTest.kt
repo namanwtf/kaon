@@ -187,6 +187,17 @@ class InputLogicGestureTest {
     }
 
     @Test
+    fun theLogicSaysWhetherThereIsAWordToPutBack() {
+        val ed = FakeTextEditor("keep this words")
+        start(ed)
+        assertFalse(logic.canUndoWordDeletion(), "fresh state: nothing deleted")
+        logic.deleteWord()
+        assertTrue(logic.canUndoWordDeletion())
+        assertTrue(logic.undoWordDeletion())
+        assertFalse(logic.canUndoWordDeletion(), "used up")
+    }
+
+    @Test
     fun onlyTheNewestDeletionCanBeUndone() {
         val ed = FakeTextEditor("a b c")
         start(ed)

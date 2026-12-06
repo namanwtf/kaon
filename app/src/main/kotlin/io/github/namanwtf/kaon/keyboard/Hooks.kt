@@ -53,6 +53,12 @@ interface GestureHost {
     /** Swipe right (optional): put back the word the last swipe left deleted, if the text before the cursor is unchanged. */
     fun onUndoWordDeletion() {}
 
+    /**
+     * Whether [onUndoWordDeletion] has a word to put back right now. Asked when a finger goes down: with nothing to undo,
+     * swipe right is not a gesture and a slide to the right is just typing (the key under the finger).
+     */
+    fun canUndoWordDeletion(): Boolean = true
+
     /** Cursor control: a slide on the space bar (or a held key) turned into a trackpad. */
     fun onTrackpadStart() {}
 

@@ -17,8 +17,9 @@ import io.github.namanwtf.kaon.gestures.GestureSettings
  *  - Swipe left, swipe down and the trackpad follow their own switches in every text field (moving the caret or deleting a
  *    word reveals nothing). The number and phone pads have no letters and no space bar, so nothing applies there.
  *  - Swipe left (delete a word) is off unless the user turns it on: a glide from a letter is what people try first and it
- *    must not delete text. Swipe right (undo) is on by default but only acts together with swipe left: with nothing that
- *    could have been deleted it would only swallow a slide to the neighbouring key.
+ *    must not delete text. Swipe right (undo) is on by default but only acts together with swipe left, and only while a
+ *    deleted word is waiting ([io.github.namanwtf.kaon.keyboard.GestureHost.canUndoWordDeletion]): with nothing to put
+ *    back it would only swallow a slide to the neighbouring key.
  *  - The hold-a-key trackpad is off unless the user turns it on; it also needs the trackpad switch.
  *
  * @property hints draw the predicted words on the keys

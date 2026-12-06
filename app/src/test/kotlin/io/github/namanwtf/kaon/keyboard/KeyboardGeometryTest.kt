@@ -24,7 +24,7 @@ class KeyboardGeometryTest {
     @Test
     fun anInvalidatedGeometryHasNoKeysUntilItIsLaidOutAgain() {
         val g = geo(layout("a b c d"))
-        assertEquals(1, g.keyAt(500f, 50f).coerceAtMost(1))
+        assertEquals(1, g.keyAt(400f, 50f), "x = 400 is on the second of four keys while the page is laid out")
         g.invalidate()
         assertEquals(0, g.keyCount)
         assertEquals(-1, g.keyAt(500f, 50f), "a touch cannot index a page that is not laid out")

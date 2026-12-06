@@ -63,6 +63,10 @@ class KeyboardGestureInterpreter(
     private var policy = ActionPolicy()
     private var appliedSwipeTyping = false
 
+    /** Whether a deleted word is waiting to be put back (asked of the host at each touch); swipe right needs it. */
+    private var undoAvailable = true
+    private var appliedUndo = true
+
     private var table: Array<KeyTouch?> = emptyArray()
     private var tableLayout: KeyboardLayout? = null
     private var tableVersion = -1
@@ -81,10 +85,13 @@ class KeyboardGestureInterpreter(
 
     private fun applySettings(force: Boolean) {
         val swipe = swipeTypingLive()
-        if (!force && swipe == appliedSwipeTyping) return
+        if (!force && swipe == appliedSwipeTyping && undoAvailable == appliedUndo) return
         appliedSwipeTyping = swipe
+        appliedUndo = undoAvailable
         val density = view.resources.displayMetrics.density
+        // with nothing to undo swipe right is not a gesture at all: the movement stays a slide to the next key
         classifier.settings = config.toGestureSettings(density, view.longPressDelayMs, swipe, touchSlop)
+            .let { if (undoAvailable) it else it.copy(flickRightEnabled = false) }
         policy = ActionPolicy(classifier.settings, config.toActionSettings())
     }
 
@@ -96,6 +103,7 @@ class KeyboardGestureInterpreter(
             if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad) abortGesture(host)
             return TouchClaim.NONE
         }
+        undoAvailable = config.swipeRightUndo && host.canUndoWordDeletion()
         applySettings(force = false)
         // the long-press delay may have been changed in the settings since
         if (classifier.settings.longPressMillis != view.longPressDelayMs) applySettings(force = true)

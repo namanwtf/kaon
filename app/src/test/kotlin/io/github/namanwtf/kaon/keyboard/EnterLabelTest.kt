@@ -61,4 +61,30 @@ class EnterLabelTest {
             for (d in drawn) assertTrue(d.width <= w, "$label drawn as '${d.text}' is ${d.width} px in a key of $w px")
         }
     }
+
+    /** The enter key's pixels, drawn on a keyboard [width] px wide with this action. */
+    private fun enterKeyPixels(width: Int, action: EnterAction): Pair<Rect, IntArray> {
+        val view = KeyboardView(ApplicationProvider.getApplicationContext())
+        view.setLayout(layout)
+        view.setEnterAction(action)
+        view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        val rect = Rect()
+        assertTrue(view.keyRect(layout.keys.indexOfFirst { it.type == KeyType.ENTER }, rect))
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bmp))
+        val px = IntArray(rect.width() * rect.height())
+        bmp.getPixels(px, 0, rect.width(), rect.left, rect.top, rect.width(), rect.height())
+        return rect to px
+    }
+
+    @Test
+    fun aKeyTooNarrowForAnyLetterFallsBackToTheEnterIconNotABlankKey() {
+        val width = 120 // ten keys in a row: the enter key is a few pixels wide
+        val (rect, withLabel) = enterKeyPixels(width, EnterAction(EnterKind.CUSTOM, 0, "WWWWWWWWWWWW"))
+        val (_, plain) = enterKeyPixels(width, EnterAction.NEWLINE)
+        assertTrue(rect.width() > 0)
+        assertTrue(withLabel.toSet().size > 1, "the key is not one flat colour: an icon is drawn on it")
+        assertTrue(withLabel.contentEquals(plain), "the key looks like the plain enter key")
+    }
 }

@@ -44,6 +44,8 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     override fun onFlickLayer(target: LayerKind) { log += "flickLayer:$target"; onFlickLayerHook?.invoke(target) }
     override fun onDeleteWord() { log += "deleteWord" }
     override fun onUndoWordDeletion() { log += "undoWord" }
+    var undoAvailable = true
+    override fun canUndoWordDeletion() = undoAvailable
     override fun onTrackpadStart() { log += "trackStart" }
     override fun onTrackpadMove(columns: Int, rows: Int) { log += "track:$columns,$rows"; moves += columns to rows }
     override fun onTrackpadEnd() { log += "trackEnd" }
@@ -114,7 +116,7 @@ class GestureRig(
         layoutView()
     }
 
-    private fun layoutView() {
+    fun layoutView() {
         view.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         view.layout(0, 0, view.measuredWidth, view.measuredHeight)
     }

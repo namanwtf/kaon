@@ -472,6 +472,8 @@ class KeyboardView(context: Context) : View(context) {
         layoutVersion++
         refitFlickHints()
         publishLetterKeys()
+        // setLayout may have stopped the hint fade while the geometry was empty (a frame ran before this measure): go on
+        startAnimation()
     }
 
     private fun computeTextSizes(l: KeyboardLayout) {
@@ -740,9 +742,12 @@ class KeyboardView(context: Context) : View(context) {
         if (enterAction.kind == EnterKind.CUSTOM && !enterAction.label.isNullOrEmpty()) {
             textPaint.color = fg
             val shown = enterText(enterAction.label!!, keyWidth * 0.84f)
-            textPaint.textSize = enterFitSize // after enterText: it measures at its own sizes
-            if (shown.isNotEmpty()) drawCenteredText(c, shown, cx, cy)
-            return
+            if (shown.isNotEmpty()) {
+                textPaint.textSize = enterFitSize // after enterText: it measures at its own sizes
+                drawCenteredText(c, shown, cx, cy)
+                return
+            }
+            // not even a letter and the ellipsis fit: the plain enter arrow, never a blank key
         }
         val icon = when (enterAction.kind) {
             EnterKind.GO -> icons.go
@@ -829,18 +834,18 @@ class KeyboardView(context: Context) : View(context) {
     private var enterFitSize = 0f
 
     /**
-     * The label an app gave the enter key ("Sign in", "Weiter"), made to fit the key: the text shrinks a little first, and
-     * what still does not fit is cut like the space bar's name. Cached, so a redraw does no work unless something changed.
+     * The label an app gave the enter key ("Sign in", "Weiter"), made to fit the key: the text shrinks a little first (down to 70 % of its size), and
+     * what still does not fit is cut like the space bar's name, and if not even one letter and the ellipsis fit the caller draws the enter icon instead. Cached, so a redraw does no work unless something changed.
      * The text size to draw it at is left in [enterFitSize].
      */
     private fun enterText(label: String, available: Float): String {
         if (enterFitLabel != label || enterFitWidth != available || enterFitBase != baseTextSize) {
             val full = baseTextSize * 0.7f
+            val floor = full * 0.7f // never smaller than 70 % of the normal label size
             var size = full
             textPaint.textSize = size
-            var guard = 0
-            while (textPaint.measureText(label) > available && size > full * 0.7f && guard++ < 4) {
-                size *= 0.9f
+            while (textPaint.measureText(label) > available && size > floor) {
+                size = maxOf(size * 0.9f, floor) // at most four steps: 1, 0.9, 0.81, 0.729, 0.7
                 textPaint.textSize = size
             }
             enterFitText = SpaceLabel.fit(label, available) { textPaint.measureText(it) }
@@ -1189,6 +1194,11 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun swipePoint(t: Tracker, x: Float, y: Float, time: Long) {
         swipeHost?.onStrokePoint(x, y, time)
+        // a pause longer than the trail's life empties it (and stops it); the next movement of a swipe in progress brings it back
+        if (t.swiping && !trailShown) {
+            trailShown = true
+            startAnimation()
+        }
         trailAdd(x, y)
     }
 

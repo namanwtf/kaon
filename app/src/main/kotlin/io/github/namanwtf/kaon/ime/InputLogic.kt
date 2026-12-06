@@ -557,6 +557,9 @@ class InputLogic(
      * Puts back the word the last [deleteWord] removed, if nothing else was typed or moved since (the text before the cursor
      * is exactly what the deletion left). Returns whether it did.
      */
+    /** True while a word deleted by [deleteWord] is waiting to be put back (anything typed or moved since forgets it). */
+    fun canUndoWordDeletion(): Boolean = lastWordDeletion != null
+
     fun undoWordDeletion(): Boolean {
         val ed = editor ?: return false
         val d = lastWordDeletion ?: return false

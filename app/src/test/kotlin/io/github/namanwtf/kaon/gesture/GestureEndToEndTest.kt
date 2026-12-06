@@ -179,6 +179,34 @@ class GestureEndToEndTest {
         assertEquals(listOf("undoWord"), on.events.log)
     }
 
+    @Test
+    fun aSlideRightWithNothingToUndoIsAnOrdinarySlideToTheNextKey() {
+        for (swipeTyping in listOf(false, true)) {
+            val r = rig(swipeTyping = swipeTyping, config = GestureRig.ALL_ON.copy(swipeRightUndo = true))
+            r.events.undoAvailable = false
+            r.dragFrom(r.indexOfLetter("f"), 1.5f, 0f, durationMs = 120)
+            assertEquals(listOf("text:g"), r.events.log, "swipe typing $swipeTyping: the key under the finger, nothing swallowed")
+        }
+    }
+
+    @Test
+    fun aSlideRightWithADeletedWordWaitingPutsItBack() {
+        val r = rig(swipeTyping = false, config = GestureRig.ALL_ON.copy(swipeRightUndo = true))
+        r.events.undoAvailable = true
+        r.dragFrom(r.indexOfLetter("f"), 1.5f, 0f, durationMs = 120)
+        assertEquals(listOf("undoWord"), r.events.log)
+    }
+
+    @Test
+    fun theUndoStateIsReadAtEachTouch() {
+        val r = rig(swipeTyping = false, config = GestureRig.ALL_ON.copy(swipeRightUndo = true))
+        r.events.undoAvailable = false
+        r.dragFrom(r.indexOfLetter("f"), 1.5f, 0f, durationMs = 120)
+        r.events.undoAvailable = true
+        r.dragFrom(r.indexOfLetter("f"), 1.5f, 0f, durationMs = 120)
+        assertEquals(listOf("text:g", "undoWord"), r.events.log)
+    }
+
     // ---- who wins: swipe typing or swipe left ----
 
     @Test
@@ -583,6 +611,24 @@ class GestureEndToEndTest {
     }
 
     // ---- the hints on the keys ----
+
+    @Test
+    fun theHintsAppearAgainWhenTheLettersComeBackAfterAnotherPage() {
+        val r = rig(attach = true)
+        val letters = r.layout
+        val g = r.indexOfLetter("g")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
+        assertEquals(1f, r.view.flickHintLevel(g))
+        r.showLayer(LayerKind.SYMBOLS1)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
+        // like the real frame order: the animation step runs before the measure of the new page
+        r.view.setLayout(letters)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        r.layoutView()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
+        assertEquals(1f, r.view.flickHintLevel(g), "the hint fades in on the page that came back")
+        assertEquals("good", r.view.flickHintShown(g))
+    }
 
     @Test
     fun theWordsAreHintsOnTheirKeysAndFadeIn() {

@@ -523,6 +523,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             logic.undoWordDeletion()
         }
 
+        override fun canUndoWordDeletion(): Boolean = logic.canUndoWordDeletion()
+
         override fun onTrackpadMove(columns: Int, rows: Int) = logic.moveCursor(columns, rows)
     }
 

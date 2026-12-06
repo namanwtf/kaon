@@ -89,6 +89,27 @@ class SwipeTrailTest {
     }
 
     @Test
+    fun theTrailComesBackWhenTheFingerMovesAgainAfterALongPause() {
+        val r = GestureRig(swipeTyping = true, attach = true)
+        val (x0, y0) = r.centre(r.indexOfLetter("g"))
+        val f = GestureRig.Finger(0, x0, y0)
+        val t0 = SystemClock.uptimeMillis()
+        r.send(t0, t0, MotionEvent.ACTION_DOWN, listOf(f))
+        for (i in 1..14) {
+            f.x = x0 - i * 12f
+            r.send(t0, t0 + i * 8L, MotionEvent.ACTION_MOVE, listOf(f))
+        }
+        assertTrue(r.view.trailPoints > 1)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400)) // the finger rests mid-swipe
+        assertEquals(0, r.view.trailPoints, "the old tail has faded")
+        for (i in 15..20) {
+            f.x = x0 - i * 12f
+            r.send(t0, t0 + 400L + i * 8L, MotionEvent.ACTION_MOVE, listOf(f))
+        }
+        assertTrue(r.view.trailPoints >= 2, "the trail follows the finger again: ${r.view.trailPoints}")
+    }
+
+    @Test
     fun aCancelledStrokeTakesTheTrailAwayAtOnce() {
         val r = GestureRig(swipeTyping = true)
         startSwipe(r, steps = 14)
