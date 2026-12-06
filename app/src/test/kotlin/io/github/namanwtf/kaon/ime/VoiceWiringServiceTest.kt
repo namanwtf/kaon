@@ -146,6 +146,19 @@ class VoiceWiringServiceTest {
     }
 
     @Test
+    fun anAddonInstalledMeanwhileShowsUpWithTheNextFieldNotOnEveryTypingSetting() {
+        startService()
+        assertFalse(hasMicKey())
+        install(VoiceProtocol.ADDON_PACKAGE)
+        val prefs = KaonPrefs.from(app)
+        prefs.numberRow = !prefs.numberRow
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(hasMicKey(), "the package lookup is not repeated for every setting change")
+        field(InputType.TYPE_CLASS_TEXT)
+        assertTrue(hasMicKey(), "a new field looks again")
+    }
+
+    @Test
     fun theSettingSwitchesTheKeyOffAndOn() {
         install(VoiceProtocol.ADDON_PACKAGE)
         startService()

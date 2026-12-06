@@ -196,6 +196,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         profile = InputProfile.from(info)
+        addonInstalled = null
         // A rotation, fold or unfold makes the system rebuild the keyboard window and start the input view again with
         // restarting = false, although nothing about the field changed: that is a restart, not a new field.
         val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
@@ -442,12 +443,21 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * lookup; a missing add-on shows no dead key). Called when a field starts and when a setting changes.
      */
     private fun updateVoiceKey() {
-        val want = prefs.voiceKey && orElse(false) { voice.availability() != VoiceClient.Availability.NOT_INSTALLED }
+        val want = prefs.voiceKey && addonInstalled()
         if (session.voiceKey != want) {
             session.voiceKey = want
             refreshLayout()
         }
     }
+
+    /**
+     * Whether an add-on is installed. Asking costs package lookups, so the answer is kept until the next field starts: an add-on
+     * installed or removed meanwhile shows up with the next field, not in the middle of typing (and not on every setting change).
+     */
+    private fun addonInstalled(): Boolean =
+        addonInstalled ?: orElse(false) { voice.availability() != VoiceClient.Availability.NOT_INSTALLED }.also { addonInstalled = it }
+
+    private var addonInstalled: Boolean? = null
 
     /** Shows the dictation on the mic key and on the strip. */
     private fun renderDictation(ui: DictationUi) {

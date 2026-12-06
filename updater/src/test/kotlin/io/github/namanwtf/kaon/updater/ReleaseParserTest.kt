@@ -68,4 +68,39 @@ class ReleaseParserTest {
         val cut = ReleaseNotes.plain("a".repeat(9) + emoji + emoji, maxChars = 10).removeSuffix("...")
         assertTrue(!Character.isHighSurrogate(cut.last()), "ends with a lone high surrogate")
     }
+
+    // ---- a repository that was renamed or moved ----
+
+    private fun movedTo(repo: String) = releaseJson().replace("github.com/namanwtf/kaon/", "github.com/$repo/")
+
+    @Test
+    fun aRenamedRepositoryStillOffersItsOwnDownloads() {
+        val r = ReleaseParser.parse(movedTo("newowner/kaon-keyboard"))
+        assertEquals(6, r.assets.size, "files under the repository the release names are accepted")
+        assertTrue(r.assets.all { it.url.startsWith("https://github.com/newowner/kaon-keyboard/releases/download/") })
+        assertEquals("https://github.com/newowner/kaon-keyboard/releases/tag/v0.1.3", r.pageUrl)
+        assertEquals("kaon-0.1.3-arm64-v8a.apk", AssetSelection.keyboardApk(r, listOf("arm64-v8a"))!!.name)
+    }
+
+    @Test
+    fun filesOfADifferentRepositoryThanTheReleasesAreStillIgnored() {
+        val json = movedTo("newowner/kaon-keyboard").replace(
+            """"name":"kaon-0.1.3-universal.apk","state":"uploaded","size":5,"download_count":3,"browser_download_url":"https://github.com/newowner/kaon-keyboard/""",
+            """"name":"kaon-0.1.3-universal.apk","state":"uploaded","size":5,"download_count":3,"browser_download_url":"https://github.com/namanwtf/kaon/""",
+        )
+        val names = ReleaseParser.parse(json).assets.map { it.name }
+        assertTrue("kaon-0.1.3-universal.apk" !in names, "mixed repositories are not trusted")
+        assertEquals(5, names.size)
+    }
+
+    @Test
+    fun aPageLinkThatIsNotARepositoryReleaseLinkIsNotUsed() {
+        for (link in listOf("https://github.com/../x/releases/tag/v1", "https://github.com/a/../releases/tag/v1", "http://github.com/a/b/releases/tag/v1",
+            "https://github.com.evil.example/a/b/releases/tag/v1", "https://github.com/a/b/issues/1")) {
+            val json = releaseJson().replace("https://github.com/namanwtf/kaon/releases/tag/v0.1.3", link)
+            val r = ReleaseParser.parse(json)
+            assertEquals(UpdateSource.RELEASES_PAGE, r.pageUrl, link)
+            assertEquals(6, r.assets.size, "and the files are looked for under the original repository: $link")
+        }
+    }
 }

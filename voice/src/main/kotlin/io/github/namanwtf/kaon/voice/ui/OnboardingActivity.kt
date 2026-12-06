@@ -54,7 +54,14 @@ class OnboardingActivity : Activity() {
     private lateinit var tryOutput: TextView
 
     private var session: DictationSession? = null
-    private var micAskedOnce = false
+    /**
+     * True once this screen has asked for the microphone. Remembered across runs: after a permanent denial, Android shows no
+     * dialog any more, and only a remembered "asked before" lets the screen send the user to the system settings at once
+     * instead of after one tap that seems to do nothing.
+     */
+    private var micAskedOnce: Boolean
+        get() = getSharedPreferences(UI_PREFS, MODE_PRIVATE).getBoolean(KEY_MIC_ASKED, false)
+        set(v) = getSharedPreferences(UI_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_MIC_ASKED, v).apply()
 
     /** Set when the screen goes away: a running import stops at its next chunk and removes its temp file. */
     @Volatile private var importCancelled = false
@@ -406,5 +413,7 @@ class OnboardingActivity : Activity() {
     private companion object {
         const val REQ_MIC = 1
         const val REQ_PICK_MODEL = 2
+        const val UI_PREFS = "kaon_voice_ui"
+        const val KEY_MIC_ASKED = "mic_asked"
     }
 }

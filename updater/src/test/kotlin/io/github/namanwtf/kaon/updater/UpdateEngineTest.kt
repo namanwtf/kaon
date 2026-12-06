@@ -71,6 +71,29 @@ class UpdateEngineTest {
     }
 
     @Test
+    fun noPublishedReleaseIsSaidPlainlyNotAsAnHttpError() {
+        http.routes[UpdateSource.LATEST_RELEASE_URL] = FakeHttp.Reply(status = 404)
+        assertEquals(ErrorKind.NO_STABLE_RELEASE, assertFailsWith<UpdateException> { engine().check() }.error.kind)
+        http.routes[UpdateSource.LATEST_RELEASE_URL] = FakeHttp.Reply(status = 500)
+        val e = assertFailsWith<UpdateException> { engine().check() }.error
+        assertEquals(ErrorKind.HTTP, e.kind)
+        assertEquals("500", e.detail)
+    }
+
+    @Test
+    fun aRenamedRepositoryIsFollowedAndItsDownloadsVerifiedAsBefore() {
+        val moved = "https://api.github.com/repositories/42/releases/latest"
+        http.redirect(UpdateSource.LATEST_RELEASE_URL, moved, status = 301)
+        http.text(moved, releaseJson(apkSize = apkBytes.size.toLong()).replace("github.com/namanwtf/kaon/", "github.com/newowner/kaon-keyboard/"))
+        val offer = assertIs<CheckResult.Available>(engine().check()).offer
+        assertTrue(offer.apk.url.startsWith("https://github.com/newowner/kaon-keyboard/releases/download/"))
+        http.text(offer.checksums.url, "$apkHash  kaon-0.1.3-arm64-v8a.apk\n")
+        http.routes[offer.apk.url] = FakeHttp.Reply(body = apkBytes)
+        val verified = engine().download(offer, CancelToken()) { _, _ -> }
+        assertTrue(verified.file.isFile)
+    }
+
+    @Test
     fun aReleaseWithoutAnApkForThePhoneOrWithoutChecksumsIsReportedAtCheckTime() {
         serveRelease()
         // the universal APK is there, so even an unknown ABI gets an offer

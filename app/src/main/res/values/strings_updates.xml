@@ -24,7 +24,7 @@
     <string name="ui_upd_ready">Downloaded and checked: the checksum, the package name and the signing key all match this app. Tap Install; Android asks you to confirm.</string>
     <string name="ui_upd_install">Install</string>
     <string name="ui_upd_discard">Delete download</string>
-    <string name="ui_upd_needs_permission">Android needs your permission before Kaon can install an update. Allow it in the screen that opened, come back and tap Install again.</string>
+    <string name="ui_upd_needs_permission">Android needs your permission before Kaon can install an update. Allow it in the screen that opened, come back and tap Install again. A download is not kept if Android closes Kaon meanwhile; then check and download again.</string>
     <string name="ui_upd_dismiss">Dismiss</string>
     <string name="ui_upd_installing">Handing the update to Android...</string>
     <string name="ui_upd_waiting">Waiting for you to confirm in Android\'s installer.</string>

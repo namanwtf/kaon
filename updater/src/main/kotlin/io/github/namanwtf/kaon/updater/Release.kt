@@ -10,8 +10,18 @@ object UpdateSource {
     /** The page the app opens in the browser (the add-on, release notes). Not fetched by the updater. */
     const val RELEASES_PAGE = "https://github.com/$REPOSITORY/releases/latest"
 
-    /** Release asset links must start like this. */
+    /**
+     * Release asset links must start like this, with the repository the release itself belongs to (see [ReleaseParser]: the
+     * release document names it, so a renamed or transferred repository still works). This is the one for [REPOSITORY], used
+     * when the release document does not name its repository.
+     */
     const val DOWNLOAD_PREFIX = "https://github.com/$REPOSITORY/releases/download/"
+
+    /** `owner/name` of a release page link (`https://github.com/<owner>/<name>/releases/...`), or null for any other link. */
+    fun repositoryOfReleaseLink(link: String): String? =
+        Regex("""^https://github\.com/([A-Za-z0-9][A-Za-z0-9._-]{0,99})/([A-Za-z0-9._-]{1,100})/releases/.*$""").matchEntire(link)
+            ?.takeIf { it.groupValues[1].any { c -> c != '.' } && it.groupValues[2].any { c -> c != '.' } } // no "." or ".."
+            ?.let { "${it.groupValues[1]}/${it.groupValues[2]}" }
 
     const val CHECKSUMS_NAME = "SHA256SUMS.txt"
 
@@ -52,6 +62,13 @@ object ReleaseParser {
         val version = SemVer.parse(tag) ?: throw UpdateException(ErrorKind.NO_STABLE_RELEASE, "tag is not a version")
         if (version.isPreRelease) throw UpdateException(ErrorKind.NO_STABLE_RELEASE, "pre-release version")
 
+        // The repository the release belongs to, as GitHub reports it: when the repository was renamed or moved, the request
+        // for `namanwtf/kaon` is redirected (to the same host) and the release then names the new owner and name. Its files
+        // are accepted only under that same repository, never under a different one.
+        val pageLink = root["html_url"] as? String
+        val repository = pageLink?.let { UpdateSource.repositoryOfReleaseLink(it) } ?: UpdateSource.REPOSITORY
+        val downloadPrefix = "https://github.com/$repository/releases/download/"
+
         val assets = ArrayList<ReleaseAsset>()
         val rawAssets = root["assets"]
         if (rawAssets != null && rawAssets !is List<*>) throw UpdateException(ErrorKind.BAD_RESPONSE, "assets is not a list")
@@ -60,14 +77,13 @@ object ReleaseParser {
             val name = m["name"] as? String ?: continue
             val url = m["browser_download_url"] as? String ?: continue
             if (name.isEmpty() || name.length > 128 || name.any { it == '/' || it == '\\' || it < ' ' }) continue
-            if (!url.startsWith(UpdateSource.DOWNLOAD_PREFIX)) continue
+            if (!url.startsWith(downloadPrefix)) continue
             if (m["state"] != null && m["state"] != "uploaded") continue
             val size = (m["size"] as? Long) ?: -1L
             assets += ReleaseAsset(name, url, size)
         }
 
-        val page = (root["html_url"] as? String)?.takeIf { it.startsWith("https://github.com/${UpdateSource.REPOSITORY}/") }
-            ?: UpdateSource.RELEASES_PAGE
+        val page = pageLink?.takeIf { UpdateSource.repositoryOfReleaseLink(it) != null } ?: UpdateSource.RELEASES_PAGE
         return Release(
             tag = tag,
             version = version,

@@ -89,7 +89,13 @@ class UpdateEngine(
     fun check(cancel: CancelToken = CancelToken()): CheckResult {
         val have = SemVer.parse(installed.versionName)
             ?: throw UpdateException(ErrorKind.BAD_RESPONSE, "the installed version is not a version")
-        val json = fetcher.getText(UpdateSource.LATEST_RELEASE_URL, ReleaseParser.MAX_BYTES, "application/vnd.github+json", cancel)
+        val json = try {
+            fetcher.getText(UpdateSource.LATEST_RELEASE_URL, ReleaseParser.MAX_BYTES, "application/vnd.github+json", cancel)
+        } catch (e: UpdateException) {
+            // GitHub answers 404 for "latest" when nothing has been published (yet): that is not a fault to retry later
+            if (e.error.kind == ErrorKind.HTTP && e.error.detail == "404") throw UpdateException(ErrorKind.NO_STABLE_RELEASE, "no release published", e)
+            throw e
+        }
         val release = ReleaseParser.parse(json)
         // never a downgrade, and nothing to do for the same version
         if (release.version <= have) return CheckResult.UpToDate(have, release.version)
