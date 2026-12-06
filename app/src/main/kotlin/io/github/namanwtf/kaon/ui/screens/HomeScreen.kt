@@ -75,6 +75,7 @@ fun HomeScreen(
             { onNavigate(Route.VOICE) },
         )
         NavRow(Glyph.SHIELD, stringResource(R.string.ui_nav_privacy), stringResource(R.string.ui_nav_privacy_summary), { onNavigate(Route.PRIVACY) })
+        NavRow(Glyph.STATS, stringResource(R.string.ui_nav_stats), stringResource(R.string.ui_nav_stats_summary), { onNavigate(Route.STATS) })
         NavRow(
             Glyph.UPDATE,
             stringResource(R.string.ui_nav_updates),

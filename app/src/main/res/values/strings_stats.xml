@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- home -->
+    <string name="ui_nav_stats">Typing stats</string>
+    <string name="ui_nav_stats_summary">Words, swipes and taps saved, on this phone only</string>
+
+    <!-- the Typing stats screen -->
+    <string name="ui_stats_title">Typing stats</string>
+    <string name="ui_stats_empty">Numbers grow as you type.</string>
+    <string name="ui_stats_off">Counting is off. Nothing is counted until you switch it on again. The numbers below are from before.</string>
+    <string name="ui_stats_off_empty">Counting is off. Nothing is counted.</string>
+
+    <string name="ui_stats_learned">Words learned</string>
+    <string name="ui_stats_learned_note">Grows as you type. Stays on this phone.</string>
+    <string name="ui_stats_words">Words typed</string>
+    <string name="ui_stats_share">Share of words by swiping</string>
+    <string name="ui_stats_swiped">Words swiped</string>
+    <string name="ui_stats_picked">From suggestions</string>
+    <string name="ui_stats_flicked">Flicked up</string>
+    <string name="ui_stats_saved">Taps saved</string>
+    <string name="ui_stats_corrected">Auto-corrections</string>
+    <string name="ui_stats_undone">Corrections undone</string>
+    <string name="ui_stats_emoji">Emoji picked</string>
+    <string name="ui_stats_unknown">Not available</string>
+    <!-- what TalkBack reads for a card: the number, then the label -->
+    <string name="ui_stats_card_a11y">%1$s %2$s</string>
+
+    <string name="ui_stats_estimate_note">Taps saved is an estimate. For a swiped, suggested or flicked word it counts the letters you did not tap, less one for the touch you made instead.</string>
+
+    <string name="ui_stats_section_counting">Counting</string>
+    <string name="ui_stats_switch">Count my typing</string>
+    <string name="ui_stats_switch_summary">Keep a few totals about how you type. Nothing is counted in password fields or private typing.</string>
+    <string name="ui_stats_reset">Reset stats</string>
+    <string name="ui_stats_reset_summary">Set every number on this page back to zero.</string>
+    <string name="ui_stats_reset_confirm_title">Reset typing stats?</string>
+    <string name="ui_stats_reset_confirm_body">Every number on this page goes back to zero. Your learned words and your settings are not touched.</string>
+    <string name="ui_stats_reset_confirm_yes">Reset</string>
+
+    <string name="ui_stats_kept_title">What is kept</string>
+    <string name="ui_stats_kept_body">Only the totals shown here, as plain numbers, in Kaon\'s private storage on this phone. Kaon never keeps the words, the apps, the kind of field or the time you typed. Nothing is counted in password fields, in fields that ask for no suggestions, or while private typing is on. Nothing is shared, and there is no way to send or export these numbers.</string>
+
+    <!-- one line for the Privacy screen -->
+    <string name="ui_priv_point_stats">Typing stats are a few totals on this phone, never your words. You can switch them off or reset them under Typing stats.</string>
+</resources>

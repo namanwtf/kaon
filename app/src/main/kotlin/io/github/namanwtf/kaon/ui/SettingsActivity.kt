@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.BuildConfig
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.KaonUiHooks
 import io.github.namanwtf.kaon.ui.state.UiPrefs
@@ -34,6 +35,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     private val uiPrefs by lazy { UiPrefs.from(this) }
     private val voice by lazy { KaonUiHooks.voiceAddon(this) }
     private val learned by lazy { KaonUiHooks.learnedData(this) }
+    private val stats by lazy { TypingStats.get(this) }
 
     // The updater: created here, by the settings app, and nowhere else (the keyboard service never touches it). It does nothing
     // until a tap, or until onCreate below if the user switched "check when settings open" on.
@@ -57,6 +59,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 versionName = BuildConfig.VERSION_NAME,
                 platform = this,
                 updates = updates,
+                stats = stats,
             )
         }
         // Leftovers of an earlier update are removed at every start, also when Android restored the screen after the process

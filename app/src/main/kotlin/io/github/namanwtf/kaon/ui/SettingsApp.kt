@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.AboutScreen
 import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
@@ -40,6 +41,7 @@ import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
 import io.github.namanwtf.kaon.ui.screens.LicencesScreen
 import io.github.namanwtf.kaon.ui.screens.OnboardingScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
+import io.github.namanwtf.kaon.ui.screens.StatsScreen
 import io.github.namanwtf.kaon.ui.screens.TypingScreen
 import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
 import io.github.namanwtf.kaon.ui.screens.VoiceScreen
@@ -84,6 +86,7 @@ fun SettingsApp(
     versionName: String,
     platform: PlatformActions,
     updates: UpdatesHost = NoUpdates,
+    stats: TypingStats = TypingStats.UNATTACHED,
 ) {
     val model = rememberPrefsModel(prefs)
     val voiceInstallUrl = voice.installUrl()
@@ -164,6 +167,7 @@ fun SettingsApp(
                         onBack = { nav = nav.pop() },
                     )
                     Route.PRIVACY -> PrivacyScreen(model, learned) { nav = nav.pop() }
+                    Route.STATS -> StatsScreen(stats, learned) { nav = nav.pop() }
                     Route.UPDATES -> UpdatesScreen(updates, versionName, platform::openUrl) { nav = nav.pop() }
                     Route.ABOUT -> AboutScreen(
                         versionName = versionName,

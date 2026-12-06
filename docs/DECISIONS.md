@@ -113,3 +113,11 @@ change, and on hide) but keeps the dictionary in memory for the next show; it is
 file being read, and neither does freeing it: a release while a load is queued or running marks a new generation, the load
 finishes (or is skipped), finds it is stale and keeps nothing, and nobody is told it is ready. A language without a
 dictionary, or with a damaged file, is tried once and then left alone.
+
+## Typing stats: totals only, on the phone, counted where learning is allowed
+**Date:** December 2026. Settings, Typing stats shows a few totals (words by method, taps saved, auto-corrections and how many
+were undone) next to the size of the learned-words store. *Chosen:* whole numbers only, in their own private preferences file;
+counted in memory and written with one `apply()` when the keyboard hides or at most every five minutes; never in password,
+incognito or no-suggestion fields; a master switch (on by default, because the totals are harmless) and a confirmed reset; no
+export, no sharing, no network. *Left out:* a per-day history (a record of when you type is more than the totals need) and
+any chart. See [STATS.md](STATS.md).
