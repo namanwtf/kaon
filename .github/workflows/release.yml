@@ -11,15 +11,22 @@ name: Release
 #
 # The job voice-models keeps the fixed release `voice-models-1` complete: the two model files the keyboard downloads once, on the
 # user's tap, for its built-in voice typing (updater/.../ModelDownload.kt). It is a pre-release, never "latest", so the update check
-# (GitHub's /releases/latest) never sees it. It runs on main and on a manual run from any branch, and does nothing when the release
-# already holds both files.
+# (GitHub's /releases/latest) never sees it. It runs on main, and on a manual run from another branch only when its input
+# voice_models is ticked; it does nothing when the release already holds both files.
+#
+# The workflow's token can only read; each job that publishes asks for write access itself.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      voice_models:
+        description: 'Also run the speech model job (voice-models-1) from a branch other than main'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
@@ -37,6 +44,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -266,8 +275,12 @@ jobs:
 
   voice-models:
     name: Speech model release (voice-models-1)
+    # it writes a release: on main, or when a manual run asks for it explicitly
+    if: github.ref == 'refs/heads/main' || inputs.voice_models
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     env:
       TAG: voice-models-1
       GH_TOKEN: ${{ github.token }}
@@ -281,8 +294,18 @@ jobs:
         id: state
         run: |
           set -euo pipefail
-          if names="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | select(.state == "uploaded") | .name' 2> "$RUNNER_TEMP/gh.err")"; then
+          if release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" 2> "$RUNNER_TEMP/gh.err")"; then
             found=1
+            names="$(jq -r '.assets[] | select(.state == "uploaded") | .name' <<< "$release")"
+            # An upload that broke off leaves its asset in the state "starter": it blocks a new upload under the same name
+            # and GitHub does not remove it. Say which one and how to delete it, rather than failing later on a name clash.
+            stuck="$(jq -r '.assets[] | select(.state != "uploaded") | "\(.id) \(.name) \(.state)"' <<< "$release")"
+            if [ -n "$stuck" ]; then
+              while read -r id name state; do
+                echo "::error title=Unfinished upload in $TAG::$name is stuck in the state '$state' (asset $id), an upload that did not finish. Delete it with: gh api -X DELETE repos/$GITHUB_REPOSITORY/releases/assets/$id   then run this workflow again."
+              done <<< "$stuck"
+              exit 1
+            fi
           elif grep -q "HTTP 404" "$RUNNER_TEMP/gh.err"; then
             found=0; names=""
           else
