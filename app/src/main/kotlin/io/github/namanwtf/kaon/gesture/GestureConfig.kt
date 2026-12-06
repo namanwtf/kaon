@@ -60,7 +60,8 @@ data class GestureConfig(
                 hints = predictions && prefs.gestureFlickUpHints,
                 flickDown = prefs.gestureSwipeDownSymbols,
                 swipeLeftDelete = prefs.gestureSwipeLeftDelete,
-                swipeRightUndo = prefs.gestureSwipeRightUndo,
+                // the settings row is greyed out while "swipe left to delete" is off, so the gesture must be off too
+                swipeRightUndo = prefs.gestureSwipeLeftDelete && prefs.gestureSwipeRightUndo,
                 spaceTrackpad = prefs.gestureTrackpad,
                 // an extra way to start the trackpad: it follows the trackpad switch as well as its own
                 longPressTrackpad = prefs.gestureTrackpad && prefs.gestureTrackpadLongPress,

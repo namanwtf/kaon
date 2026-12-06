@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -46,6 +47,7 @@ import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
 import io.github.namanwtf.kaon.ui.state.NavState
 import io.github.namanwtf.kaon.ui.state.OnboardingState
+import io.github.namanwtf.kaon.ui.state.OnboardingStep
 import io.github.namanwtf.kaon.ui.state.Route
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
@@ -103,14 +105,18 @@ fun SettingsApp(
         }
         Surface(color = background) {
             var nav by rememberSaveable(stateSaver = NavSaver) { mutableStateOf(NavState.initial(uiPrefs.onboardingDone)) }
-            var onboarding by remember { mutableStateOf(OnboardingState().onStatus(imeStatus)) }
-            // The status arrives from the activity on every resume / focus change; feed it to the flow.
-            LaunchedEffect(imeStatus) { onboarding = onboarding.onStatus(imeStatus) }
+            // The step survives the activity being recreated (fold, unfold, rotation); the status is read again from the
+            // system, which also clamps a step that is no longer reachable. The status arrives from the activity on every
+            // resume / focus change.
+            var stepOrdinal by rememberSaveable { mutableIntStateOf(OnboardingState().onStatus(imeStatus).index) }
+            val onboarding = OnboardingState(OnboardingStep.entries[stepOrdinal.coerceIn(0, OnboardingStep.entries.size - 1)], imeStatus)
+                .onStatus(imeStatus)
+            LaunchedEffect(onboarding.step) { stepOrdinal = onboarding.index }
 
             fun leaveOnboarding() {
                 uiPrefs.onboardingDone = true
                 nav = nav.finishOnboarding()
-                onboarding = OnboardingState().onStatus(imeStatus)
+                stepOrdinal = OnboardingState().onStatus(imeStatus).index
             }
 
             // Onboarding has its own handler for its steps (registered later, so it wins); on its first step, back leaves it:
@@ -133,8 +139,8 @@ fun SettingsApp(
                         model = model,
                         onOpenImeSettings = platform::openImeSettings,
                         onShowPicker = platform::showImePicker,
-                        onNext = { onboarding = onboarding.next() },
-                        onBack = { onboarding = onboarding.back() },
+                        onNext = { stepOrdinal = onboarding.next().index },
+                        onBack = { stepOrdinal = onboarding.back().index },
                         onSkip = ::leaveOnboarding,
                         onFinish = ::leaveOnboarding,
                     )
