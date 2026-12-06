@@ -39,6 +39,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
+import io.github.namanwtf.kaon.dictation.VoiceSetupLauncher
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -130,6 +131,8 @@ class SuggestionBarServiceTest {
         field(restarting = false)
     }
 
+    private val VOICE_SETUP: String = io.github.namanwtf.kaon.ui.VoiceSetupActivity::class.java.name
+
     private fun keys() = keyboard.currentLayout!!.keys
     private fun has(type: KeyType) = keys().any { it.type == type }
     private fun comma() = keys().first { it.type == KeyType.COMMA }
@@ -200,8 +203,31 @@ class SuggestionBarServiceTest {
     }
 
     @Test
-    fun withoutTheAddonThereIsNoDeadMicButTheEmojiKeyIsThere() {
+    fun withoutTheAddonTheMicIsOnTheBarAndItsFirstTapOpensTheVoiceSetup() {
+        // changed on purpose: voice typing is built in now, so a fresh install offers the mic without the add-on (it used to
+        // show no mic then); with no speech model yet, its first tap goes through the dictation controller to the setup
         startService()
+        assertTrue(strip.micShown, "no add-on: the mic is on the bar")
+        assertFalse(has(KeyType.MIC), "and not on the row as well")
+        assertTrue(has(KeyType.EMOJI))
+        strip.onMic!!.invoke()
+        idle()
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals(VOICE_SETUP, started?.component?.className, "the first tap opens the voice setup")
+        assertEquals("NEED_MODEL", started?.getStringExtra(VoiceSetupLauncher.EXTRA_REASON))
+        assertEquals("Set up", strip.voice?.actionLabel, "the bar says what is missing, with its button")
+        assertFalse(strip.micActive, "nothing is recording")
+        assertEquals(emptyList(), shadowOf(app).boundServiceConnections, "nothing bound")
+    }
+
+    @Test
+    fun theVoiceSwitchOffTakesTheMicAwayEverywhere() {
+        prefs.voiceKey = false
+        startService()
+        assertFalse(strip.micShown)
+        assertFalse(has(KeyType.MIC))
+        prefs.stripMic = false
+        idle()
         assertFalse(strip.micShown)
         assertFalse(has(KeyType.MIC))
         assertTrue(has(KeyType.EMOJI))
@@ -226,6 +252,8 @@ class SuggestionBarServiceTest {
 
     @Test
     fun theMicOnTheBarStartsTheDictationAndShowsWhileItRuns() {
+        // the add-on is used while the speech model is missing only when the user chose it ("Use the Kaon Voice app for now")
+        prefs.voiceUseAddon = true
         install(VoiceProtocol.ADDON_PACKAGE)
         val received = ArrayList<Int>()
         val binder = Messenger(Handler(Looper.getMainLooper()) { msg -> received += msg.what; true }).binder

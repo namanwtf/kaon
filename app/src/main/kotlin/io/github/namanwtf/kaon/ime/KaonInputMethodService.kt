@@ -630,7 +630,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val voice = voiceIsOffered()
         if (voice) dictation.warmUp()
         val stripMic = prefs.stripMic
-        strip?.micShown = stripMic && voice && profile.allowsDictation
+        strip?.micShown = stripMic && voice
         val languageKey = prefs.oneLanguageGlobe || usableLanguages().size >= 2
         val emojiKey = prefs.emojiKey
         val actions = buildList {

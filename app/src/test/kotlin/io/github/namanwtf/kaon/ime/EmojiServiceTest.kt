@@ -178,12 +178,31 @@ class EmojiServiceTest {
         idle()
         layoutAll()
         assertEquals(0, bounds(strip, 100).width())
+        // voice typing is offered from a fresh install now (built in), so the mic sits at the strip's end: drawn there, and
+        // nothing anywhere else in the empty row, as in 0.1.5
+        assertTrue(strip.micShown)
+        val mic = bounds(strip, ID_MIC)
+        assertTrue(inkedPixels(except = mic) == 0, "nothing is drawn in the empty row besides the mic: ${inkedPixels(except = mic)}")
+        assertTrue(inkedPixels() > 0, "the mic is drawn")
+        // with the mic on the bottom row instead (the 0.1.6 strip), the row is empty
+        prefs.stripMic = false
+        idle()
+        layoutAll()
+        assertFalse(strip.micShown)
+        assertEquals(0, inkedPixels(), "nothing is drawn in the empty row, as in 0.1.5")
+    }
+
+    /** Pixels of the strip, drawn alone, that are not its background (outside [except], if given). */
+    private fun inkedPixels(except: Rect? = null): Int {
         val bmp = Bitmap.createBitmap(strip.width, strip.height, Bitmap.Config.ARGB_8888)
         strip.draw(Canvas(bmp))
         val bg = bmp.getPixel(0, 0)
         var inked = 0
-        for (y in 0 until bmp.height) for (x in 0 until bmp.width) if (bmp.getPixel(x, y) != bg) inked++
-        assertEquals(0, inked, "nothing is drawn in the empty row, as in 0.1.5")
+        for (y in 0 until bmp.height) for (x in 0 until bmp.width) {
+            if (except != null && except.contains(x, y)) continue
+            if (bmp.getPixel(x, y) != bg) inked++
+        }
+        return inked
     }
 
     @Test
@@ -588,12 +607,15 @@ class EmojiServiceTest {
         idle()
         assertTrue(strip.toolbarItems.isEmpty(), "no toolbar on the symbols page")
         layoutAll()
-        val bmp = Bitmap.createBitmap(strip.width, strip.height, Bitmap.Config.ARGB_8888)
-        strip.draw(Canvas(bmp))
-        val bg = bmp.getPixel(0, 0)
-        var inked = 0
-        for (y in 0 until bmp.height) for (x in 0 until bmp.width) if (bmp.getPixel(x, y) != bg) inked++
-        assertEquals(0, inked, "the strip is as empty there as it always was")
+        // the mic (voice typing is offered from a fresh install) keeps its place at the end; the rest is as empty as it always was
+        val mic = if (strip.micShown) bounds(strip, ID_MIC) else null
+        assertEquals(0, inkedPixels(except = mic), "the strip is as empty there as it always was")
+        prefs.stripMic = false
+        idle()
+        layoutAll()
+        assertEquals(0, inkedPixels(), "with the mic on the bottom row, the strip is as empty there as it always was")
+        prefs.stripMic = true
+        idle()
         keyboard.listener!!.onLayerSwitch(LayerKind.LETTERS)
         idle()
         assertTrue(strip.toolbarItems.isNotEmpty())
@@ -680,5 +702,10 @@ class EmojiServiceTest {
         layoutAll()
         assertTrue(emojiDataLoaded(), "the panel that was open asks for its data again")
         assertTrue(panel.visibility == View.VISIBLE)
+    }
+
+    private companion object {
+        /** The strip's mic, as its accessibility helper numbers it. */
+        const val ID_MIC = 23
     }
 }

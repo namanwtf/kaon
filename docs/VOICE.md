@@ -233,8 +233,9 @@ one field is never inserted into another.
 
 **The mic in the suggestion bar.** Since the release after 0.1.6, the microphone sits at the right end of the suggestion bar
 by default (setting *Mic in the suggestion bar*, Settings, Voice typing), under the same conditions as the mic key (the
-*Microphone key* switch on, the add-on installed, a field that allows dictation; one function, `voiceOffered()` in the
-service, decides whether voice is offered). The bottom row's emoji key (setting *Emoji key on the bottom row*, Typing, on
+*Microphone key* switch on, a field that allows dictation, a phone the native library is built for; the one rule,
+`voiceOffered()` in `dictation/VoiceKeyboardGlue.kt`, decides for both). Its first tap, like the key's, opens the setup
+while the microphone or the speech model is missing. The bottom row's emoji key (setting *Emoji key on the bottom row*, Typing, on
 by default) is separate: it is there with or without voice. It calls the same entry point (`DictationController.onMicTapped`), is drawn filled while a dictation runs
 (a tap stops it, as on the key), and stays at the end of the bar while the voice status shows. In a right-to-left language
 it is at the left end. With the setting off, the strip has no mic and the mic key is back on the bottom row; with *Emoji key on the bottom row*
