@@ -113,13 +113,19 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** String, a layout id. The language the keyboard was last using. */
         const val CURRENT_LAYOUT = "current_layout"
 
+        /** Boolean. Show the toolbar on the suggestion strip (emoji, settings; more later). On by default. */
+        const val TOOLBAR_BUTTON = "toolbar_button"
+
+        /** Boolean. Suggest an emoji for a word that names one ("love", "pizza") as a small chip in the suggestion strip. On by default. */
+        const val SUGGEST_EMOJI = "suggest_emoji"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, AUTO_CAPITALISE, AUTO_CORRECT, SUGGESTIONS,
             DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS,
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
             GESTURE_SWIPE_RIGHT_UNDO, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
-            ENABLED_LAYOUTS, CURRENT_LAYOUT,
+            ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
         )
     }
 
@@ -172,6 +178,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LONG_PRESS_DELAY_MS = 350
         const val ENABLED_LAYOUTS = "en_qwerty"
         const val CURRENT_LAYOUT = "en_qwerty"
+        const val TOOLBAR_BUTTON = true
+        const val SUGGEST_EMOJI = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -304,6 +312,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var currentLayout: String
         get() = prefs.getString(Keys.CURRENT_LAYOUT, Defaults.CURRENT_LAYOUT) ?: Defaults.CURRENT_LAYOUT
         set(v) = put(Keys.CURRENT_LAYOUT, v)
+
+    var toolbarButton: Boolean
+        get() = prefs.getBoolean(Keys.TOOLBAR_BUTTON, Defaults.TOOLBAR_BUTTON)
+        set(v) = put(Keys.TOOLBAR_BUTTON, v)
+
+    var suggestEmoji: Boolean
+        get() = prefs.getBoolean(Keys.SUGGEST_EMOJI, Defaults.SUGGEST_EMOJI)
+        set(v) = put(Keys.SUGGEST_EMOJI, v)
 
     /**
      * Restores every setting to its default. Every stored key is removed one by one instead of calling

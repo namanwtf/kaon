@@ -52,4 +52,6 @@ val PREF_CONTROLS: List<PrefControl> = listOf(
     PrefControl(KaonPrefs.Keys.ENABLED_LAYOUTS, Route.LANGUAGES, R.string.ui_lang_in_use),
     // the language the keyboard last used is shown on the layouts screen as "Last used"
     PrefControl(KaonPrefs.Keys.CURRENT_LAYOUT, Route.LANGUAGES, R.string.ui_lang_last_used),
+    PrefControl(KaonPrefs.Keys.TOOLBAR_BUTTON, Route.TYPING, R.string.ui_toolbar_button),
+    PrefControl(KaonPrefs.Keys.SUGGEST_EMOJI, Route.TYPING, R.string.ui_suggest_emoji),
 )

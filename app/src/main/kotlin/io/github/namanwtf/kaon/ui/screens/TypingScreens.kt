@@ -29,6 +29,8 @@ import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.keyboard.emoji.EmojiStore
+import io.github.namanwtf.kaon.ui.components.ActionRow
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.GestureIllustration
 import io.github.namanwtf.kaon.ui.components.KeyboardPreview
@@ -74,6 +76,23 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
                 range = 150..1000,
                 step = 50,
                 onValueChange = { model.prefs.longPressDelayMs = it },
+            )
+        }
+        SectionTitle(stringResource(R.string.ui_toolbar_section))
+        SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_toolbar_button, KaonPrefs::toolbarButton, summary = R.string.ui_toolbar_button_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_suggest_emoji, KaonPrefs::suggestEmoji, summary = R.string.ui_suggest_emoji_summary)
+            RowDivider()
+            val context = LocalContext.current
+            var cleared by remember { mutableStateOf(false) }
+            ActionRow(
+                title = stringResource(R.string.ui_emoji_clear),
+                summary = stringResource(if (cleared) R.string.ui_emoji_cleared else R.string.ui_emoji_clear_summary),
+                onClick = {
+                    EmojiStore.from(context).clear()
+                    cleared = true
+                },
             )
         }
     }

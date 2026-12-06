@@ -58,6 +58,12 @@ object Credits {
             usedFor = "Next-word data derived from Google Books Ngrams, and the filter for typo-like dictionary entries.",
         ),
         Credit(
+            name = "Unicode emoji data and CLDR",
+            licence = "Unicode License v3",
+            url = "https://github.com/unicode-org/cldr",
+            usedFor = "The emoji, their names and the search keywords of the emoji panel and the emoji suggestions.",
+        ),
+        Credit(
             name = "Jetpack Compose and AndroidX",
             licence = "Apache-2.0",
             url = "https://developer.android.com/jetpack",

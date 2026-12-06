@@ -9,6 +9,12 @@ import io.github.namanwtf.kaon.gestures.DeleteWordLogic
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
 
+/** What an Undo chip can take back. */
+enum class UndoKind { WORD_DELETION, AUTO_CORRECTION }
+
+/** One thing that can be undone now; [token] tells a new deletion or correction from the same one seen again. */
+class UndoOffer internal constructor(val kind: UndoKind, internal val token: Any)
+
 /** What automatic capitalisation wants the shift key to be. */
 enum class AutoShift { NONE, ONCE, LOCK }
 
@@ -40,6 +46,14 @@ class InputLogic(
          * which includes every password, incognito and no-suggestion field. Called only when the list changed.
          */
         fun onFlickWords(words: List<FlickWord>) {}
+
+        /**
+         * The word emoji could be suggested for: [word] is being typed, or was just finished by a space when [completed]; it is
+         * empty when there is none. [startsSentence]: no word comes before it in its sentence. Called only when it changed, and
+         * only where [Config.emojiContext] is on and the field is an ordinary text field that is not incognito, not a password
+         * field and not one that asked for no suggestions (an empty word is sent when it turns off).
+         */
+        fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean) {}
     }
 
     class Config {
@@ -52,6 +66,9 @@ class InputLogic(
 
         /** Ask [flickPredictor] for the words of the flick-up gesture (the service switches it from the preference). */
         var flickWords = false
+
+        /** Tell the listener which word emoji could be suggested for ([Listener.onEmojiContext]); the service sets it from the preference. */
+        var emojiContext = false
     }
 
     /** Where the flick-up words come from; null = none. */
@@ -104,6 +121,10 @@ class InputLogic(
     private var lastWordDeletion: WordDeletion? = null
 
     private var lastFlickWords: List<FlickWord> = emptyList()
+
+    private var emojiWord = ""
+    private var emojiCompleted = false
+    private var emojiStarts = false
 
     /**
      * The last few states (selection start/end, composing start/end) the field should have been in after our own edits,
@@ -629,6 +650,74 @@ class InputLogic(
         return true
     }
 
+    /**
+     * Whether what the user does in this field may be remembered (their recent emoji, for example): false in password and
+     * incognito fields and in fields that ask for no suggestions, the same rule that stops words from being learned.
+     */
+    val learningAllowed: Boolean get() = learns
+
+    /**
+     * Inserts [text], an emoji sequence (surrogate pairs, variation selectors and joiners are kept as one piece), at the cursor,
+     * replacing a selection. The word being typed is finished first, as typed (nothing is corrected, and it is shown to the
+     * provider for learning only where [learningAllowed]). The emoji itself is never shown to the provider. With [suggestion] (an
+     * emoji suggested for the word before the cursor) it is spaced like a picked suggestion: a space before it unless there is
+     * one, and one after it unless text follows right behind (that space goes again when punctuation is typed next); otherwise no
+     * space is added. Returns false when no field is attached.
+     */
+    fun insertEmoji(text: String, suggestion: Boolean = false): Boolean {
+        val ed = editor ?: return false
+        if (text.isEmpty()) return false
+        ed.batch {
+            lastAutoCorrect = null
+            lastSwipe = null
+            lastDictation = null
+            rejectedWord = null
+            if (composing.isNotEmpty()) finishWord(ed, "", allowCorrection = false)
+            if (suggestion) {
+                // after the word it was suggested for, spaced like a picked suggestion: a space before it unless there is one (or an opener), and one after unless text follows closely
+                val last = ed.textBefore(1).lastOrNull()
+                if (last != null && !last.isWhitespace() && TextUtil.OPENERS.indexOf(last) < 0 && last != '-' && last != '/') ed.commitText(" ")
+                val next = ed.textAfter(1)
+                val spaceWanted = next.isEmpty() || !(next[0].isWhitespace() || TextUtil.SMART_CLOSERS.indexOf(next[0]) >= 0)
+                ed.commitText(if (spaceWanted && smartText) "$text " else text)
+                spaceAutoInserted = spaceWanted && smartText
+            } else {
+                ed.commitText(text)
+                spaceAutoInserted = false
+            }
+            pendingSpaceAfter = null
+            lastSpaceAt = NEVER
+            previousWordsCache = null
+        }
+        afterEdit()
+        return true
+    }
+
+    /** What an Undo chip could take back now: the word the last gesture deleted, else the last auto-correction. Null when neither. */
+    fun undoOffer(): UndoOffer? {
+        lastWordDeletion?.let { return UndoOffer(UndoKind.WORD_DELETION, it) }
+        val ac = lastAutoCorrect
+        if (ac != null && composing.isEmpty()) return UndoOffer(UndoKind.AUTO_CORRECTION, ac)
+        return null
+    }
+
+    /** Takes back [offer] by the paths that already exist (the swipe right, the backspace after a correction). False when it is stale. */
+    fun performUndo(offer: UndoOffer): Boolean {
+        val ed = editor ?: return false
+        val current: Any? = if (offer.kind == UndoKind.WORD_DELETION) lastWordDeletion else lastAutoCorrect
+        if (current == null || offer.token !== current) return false
+        return when (offer.kind) {
+            UndoKind.WORD_DELETION -> undoWordDeletion()
+            UndoKind.AUTO_CORRECTION -> {
+                if (composing.isNotEmpty() || ed.hasSelection()) return false
+                var done = false
+                ed.batch { done = undoAutoCorrect(ed) }
+                afterEdit()
+                done
+            }
+        }
+    }
+
     fun onEnter() {
         val ed = editor ?: return
         ed.batch {
@@ -966,13 +1055,15 @@ class InputLogic(
             candidates = emptyList()
             publish(emptyList())
             publishFlickWords(null, emptyList())
+            publishEmojiContext("", emptyList(), null)
             return
         }
         val typed = composing.toString()
         // the words before the one being typed do not change while it grows: ask the field once per word
         var previous = previousWordsCache?.takeIf { typed.isNotEmpty() }
+        var before: CharSequence? = null
         if (previous == null) {
-            val before = ed.textBefore(WORD_LOOKBACK)
+            before = ed.textBefore(WORD_LOOKBACK)
             previous = TextUtil.previousWords(before, typed.length, 2)
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
@@ -993,6 +1084,41 @@ class InputLogic(
         candidates = result
         publish(if (config.suggestions) result else emptyList())
         publishFlickWords(request, result)
+        publishEmojiContext(typed, previous, before)
+    }
+
+    /**
+     * Tells the listener which word emoji could be suggested for. Nothing is sent where nothing may be learned (incognito,
+     * password and no-suggestion fields) or the field is not plain text (URL, email, numbers), and nothing again while it is unchanged.
+     */
+    private fun publishEmojiContext(typed: String, previous: List<String>, before: CharSequence?) {
+        var word = ""
+        var completed = false
+        var starts = false
+        if (config.emojiContext && config.suggestions && learns && smartText && !profile.isPassword) {
+            if (typed.isNotEmpty()) {
+                if (!composingGlued && !composingFragment) {
+                    word = typed
+                    starts = previous.isEmpty()
+                }
+            } else if (before != null && previous.isNotEmpty() && endsWithWordAndSpace(before)) {
+                word = previous[previous.size - 1]
+                completed = true
+                starts = previous.size < 2
+            }
+        }
+        if (word == emojiWord && completed == emojiCompleted && starts == emojiStarts) return
+        emojiWord = word
+        emojiCompleted = completed
+        emojiStarts = starts
+        listener.onEmojiContext(word, completed, starts)
+    }
+
+    /** The text ends with a word and one space after it (not an emoji, a number sign or the like in between). */
+    private fun endsWithWordAndSpace(before: CharSequence): Boolean {
+        val n = before.length
+        if (n < 2 || before[n - 1] != ' ') return false
+        return Character.isLetterOrDigit(Character.codePointBefore(before, n - 1))
     }
 
     /**
