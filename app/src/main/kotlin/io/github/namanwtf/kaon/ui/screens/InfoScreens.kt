@@ -203,6 +203,7 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
                 content = MaterialTheme.colorScheme.onSurface,
             )
         }
+        BodyNote(stringResource(R.string.ui_priv_point_stats))
     }
 
     if (confirmClear) {

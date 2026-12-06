@@ -139,3 +139,17 @@ change, and on hide) but keeps the dictionary in memory for the next show; it is
 file being read, and neither does freeing it: a release while a load is queued or running marks a new generation, the load
 finishes (or is skipped), finds it is stale and keeps nothing, and nobody is told it is ready. A language without a
 dictionary, or with a damaged file, is tried once and then left alone.
+
+## Typing stats: totals only, on the phone, counted where learning is allowed
+**Date:** December 2026. Settings, Typing stats shows a few totals (words by method, taps saved, auto-corrections and how many
+were undone) next to the size of the learned-words store. *Chosen:* whole numbers only, in their own private preferences file;
+counted in memory and written with one `apply()` when the keyboard hides or at most every five minutes; never in password,
+incognito or no-suggestion fields; a master switch and a confirmed reset; no export, no sharing, no network. *Left out:* a
+per-day history (a record of when you type is more than the totals need) and any chart. See [STATS.md](STATS.md).
+
+**Counting is on by default, deliberately.** A page of totals that starts empty and needs a switch before it shows anything
+would be a page most people never see. The reasons it is safe to start on: the numbers are aggregate counters, with no
+content (no word, app, field kind or time of a key press); they live in a private file that is not backed up and has no export
+or share path; and they are strictly less sensitive than the learned-words store, which already holds the words themselves and
+is on by default. The switch is on the page itself, one tap away, and turning it off keeps what was counted until Reset. To start
+off instead, change `PrefsStatsStore.DEFAULT_ENABLED` to `false` (one line in `stats/StatsStore.kt`); nothing else depends on it.

@@ -244,10 +244,11 @@ class SettingsScreenshotTour {
             "languages" to "ui_nav_languages",
             "voice" to "ui_nav_voice",
             "privacy" to "ui_nav_privacy",
+            "stats" to "ui_nav_stats",
             "updates" to "ui_nav_updates",
             "about" to "ui_nav_about",
         )
-        private val DARK_SCREENS = setOf("gestures", "appearance", "languages")
-        private val LONG_SCREENS = setOf("gestures", "appearance")
+        private val DARK_SCREENS = setOf("gestures", "appearance", "languages", "stats")
+        private val LONG_SCREENS = setOf("gestures", "appearance", "stats")
     }
 }

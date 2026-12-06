@@ -8,6 +8,7 @@ import io.github.namanwtf.kaon.gestures.CursorMove
 import io.github.namanwtf.kaon.gestures.DeleteWordLogic
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
+import io.github.namanwtf.kaon.stats.TypingStats
 
 /** What automatic capitalisation wants the shift key to be. */
 enum class AutoShift { NONE, ONCE, LOCK }
@@ -56,6 +57,9 @@ class InputLogic(
 
     /** Where the flick-up words come from; null = none. */
     var flickPredictor: FlickPredictor? = null
+
+    /** Where the typing stats are counted (totals only, see [TypingStats]); null = not counted. Only reached through [counter]. */
+    var stats: TypingStats? = null
 
     val config = Config()
     var languageId: String = "en_qwerty"
@@ -161,6 +165,9 @@ class InputLogic(
      * hook goes through this one check.
      */
     private val learns: Boolean get() = !incognito && !profile.noSuggestions
+
+    /** [stats], but only where words may be counted: where [learns], the keyboard handles whole words ([InputProfile.composing]), and never in a password field. */
+    private val counter: TypingStats? get() = if (learns && profile.composing && !profile.isPassword) stats else null
 
     private val smartText: Boolean get() = profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT
 
@@ -389,6 +396,7 @@ class InputLogic(
         ed.setComposingText(composing)
         rejectedWord = ac.typed
         rejectedCorrection = ac.corrected
+        counter?.autocorrectUndone()
         // nothing is learned yet: the user may be about to fix the word by hand. It counts as chosen only if the word is
         // finished as it is (see finishWord)
         return true
@@ -402,6 +410,7 @@ class InputLogic(
         val tail = sw.word + " "
         if (ed.textBefore(tail.length).toString() != tail) return false
         ed.deleteSurroundingText(tail.length, 0)
+        counter?.swipeUndone(sw.word)
         return true
     }
 
@@ -521,6 +530,7 @@ class InputLogic(
             pendingSpaceAfter = null
             lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
             if (learns) provider.onWordCommitted(best, previous, languageId)
+            counter?.wordSwiped(best)
             candidates = words.take(SLOTS).mapIndexed { i, w ->
                 Candidate(w, if (i == 0) CandidateKind.TYPED else CandidateKind.CORRECTION)
             }
@@ -542,6 +552,7 @@ class InputLogic(
         ed.batch {
             ed.deleteSurroundingText(tail.length, 0)
             ed.commitText(cand.text + " ")
+            counter?.swipeSwapped(sw.word, cand.text)
             lastSwipe = SwipeCommit(cand.text)
             spaceAutoInserted = true
             lastSpaceAt = NEVER
@@ -693,6 +704,8 @@ class InputLogic(
         lastDictation = null
         rejectedWord = null
         val before = composing.isEmpty()
+        val typedChars = composing.codePointCount(0, composing.length)
+        val sameAsTyped = composing.isNotEmpty() && text.contentEquals(composing) // the strip's own "as typed" slot
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
         if (before) restorePendingSpace(ed, text)
         val next = ed.textAfter(1)
@@ -711,6 +724,8 @@ class InputLogic(
             provider.onWordCommitted(text, previous, languageId)
             if (picked) provider.onSuggestionPicked(text, previous, languageId)
         }
+        // choosing the word exactly as it was typed is still a typed word, not a suggestion
+        if (sameAsTyped) counter?.wordTapped(text, corrected = false) else counter?.wordChosen(text, typedChars, byFlick = !picked)
     }
 
     /**
@@ -948,6 +963,7 @@ class InputLogic(
             // the user undid a correction and then kept the word as typed: only now is it a word they chose
             if (rejected != null && out == rejected && rejectedAs != null) provider.onAutoCorrectRejected(rejected, rejectedAs, languageId)
             provider.onWordCommitted(out, previous, languageId)
+            counter?.wordTapped(out, corrected = out != typed)
         }
         composingGlued = false
         composingFragment = false

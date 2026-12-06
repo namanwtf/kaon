@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the typing stats entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_page_stats">statistics, numbers, counters, words typed, swiping, taps saved, learned words, autocorrect, typing</string>
+    <string name="ui_kw_stats_count">count, counting, track, tracking, statistics, privacy, turn off, stop counting</string>
+    <string name="ui_kw_stats_reset">clear, zero, delete, start over, statistics, numbers</string>
+</resources>

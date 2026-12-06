@@ -7,6 +7,7 @@ import io.github.namanwtf.kaon.ui.state.registry.gesturesSettings
 import io.github.namanwtf.kaon.ui.state.registry.languagesSettings
 import io.github.namanwtf.kaon.ui.state.registry.pageEntries
 import io.github.namanwtf.kaon.ui.state.registry.privacySettings
+import io.github.namanwtf.kaon.ui.state.registry.statsSettings
 import io.github.namanwtf.kaon.ui.state.registry.typingSettings
 import io.github.namanwtf.kaon.ui.state.registry.updatesSettings
 import io.github.namanwtf.kaon.ui.state.registry.voiceSettings
@@ -49,7 +50,7 @@ object SettingsRegistry {
             //
             // slot: emoji
             //
-            // slot: stats
+            statsSettings,
             //
             // slot: predict
             //

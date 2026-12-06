@@ -158,11 +158,16 @@ class SettingsRegistryTest {
 
     @Test
     fun theSlotsForOtherFeaturesAreSeparatedByLines() {
-        // two features that each replace their own slot comment must not change adjacent lines (that is a merge conflict)
+        // two features that each replace their own slot comment must not change adjacent lines (that is a merge conflict):
+        // between the lists of the slot block there is always a comment line, whether the slot is still open or taken
         val lines = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/SettingsRegistry.kt").readLines().map { it.trim() }
-        val slots = lines.indices.filter { lines[it].startsWith("// slot: ") }
-        assertTrue(slots.size >= 4)
-        for ((a, b) in slots.zipWithNext()) assertTrue(b - a >= 2, "slots '${lines[a]}' and '${lines[b]}' are on adjacent lines")
+        val start = lines.indexOfFirst { it.startsWith("// lines between the slots") }
+        val end = lines.indexOfFirst { it.startsWith(").flatten()") }
+        assertTrue(start in 0 until end, "the slot block of SettingsRegistry.entries is missing")
+        val block = (start + 1 until end).filter { !lines[it].startsWith("//") && lines[it].isNotEmpty() }
+        val slotLines = (start + 1 until end).filter { lines[it].startsWith("// slot: ") || it in block }
+        assertTrue(slotLines.size >= 4, "the four slots (bigscreen, emoji, stats, predict) are gone")
+        for ((a, b) in slotLines.zipWithNext()) assertTrue(b - a >= 2, "'${lines[a]}' and '${lines[b]}' are on adjacent lines")
     }
 
     @Test

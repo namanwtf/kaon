@@ -53,6 +53,7 @@ import io.github.namanwtf.kaon.keyboard.VoiceStripStatus
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 
 /** Where the keyboard gets its [SuggestionProvider]: the real prediction engine unless a test or tool replaces [factory]. */
@@ -71,6 +72,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private lateinit var repo: LayoutRepository
     private lateinit var session: KeyboardSession
     private lateinit var logic: InputLogic
+    private lateinit var stats: TypingStats
     private lateinit var provider: SuggestionProvider
     private lateinit var swipe: SwipeTypingController
     private var gestures: KeyboardGestureInterpreter? = null
@@ -103,6 +105,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         session.setLanguage(prefs.currentLayout)
         provider = SafeSuggestionProvider(SuggestionProviders.factory(this))
         logic = InputLogic(provider, this)
+        stats = TypingStats.get(this)
+        logic.stats = stats
         logic.flickPredictor = SafeFlickPredictor(FlickPredictors.factory(this))
         val main = Handler(Looper.getMainLooper())
         mainHandler = main
@@ -127,6 +131,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.release()
         provider.release()
         logic.releaseFlickWords()
+        stats.flush() // last, and it never throws: nothing above can be skipped because of it
         super.onDestroy()
     }
 
@@ -257,6 +262,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView?.cancelTouches()
         swipe.invalidate()
         logic.finishInput()
+        stats.flush()
         super.onFinishInputView(finishingInput)
     }
 
@@ -272,6 +278,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
         // otherwise read them again) until the system says it needs the memory, see onTrimMemory
         provider.onHidden()
+        stats.flush()
         super.onWindowHidden()
     }
 
