@@ -2,17 +2,24 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Vibration for key feedback. No microphone (dictation lives in the separate Kaon Voice add-on).
+    <!-- Vibration for key feedback.
 
-         INTERNET and REQUEST_INSTALL_PACKAGES are for ONE thing: the "Check for updates" screen in Settings. It asks
+         RECORD_AUDIO is for voice typing, built into the keyboard: Android asks the user only after they tap the mic key
+         (never at install or when the keyboard starts), and the keyboard opens the microphone only while the user dictates,
+         with the keyboard on screen. No foreground service, no recording in the background; speech becomes text on the phone
+         and is never sent anywhere (docs/VOICE.md).
+
+         INTERNET and REQUEST_INSTALL_PACKAGES are for the "Check for updates" screen in Settings. It asks
          api.github.com for the latest release, and only when the user taps; a second tap downloads the APK from
-         github.com and a third hands it to Android's installer. No background work: no service, receiver, job or alarm
+         github.com and a third hands it to Android's installer. INTERNET also fetches voice typing's speech model, once,
+         when the user taps Download (a fixed GitHub release of Kaon, checked against the SHA-256 compiled into the app). No background work: no service, receiver, job or alarm
          exists for it. The keyboard service never touches the network. Allowed hosts, https only: see
          updater/src/main/kotlin/.../Http.kt and res/xml/network_security_config.xml; docs/UPDATES.md says it all.
          tools/privacy_check.py fails the build if anything else is added. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:allowBackup="false"
@@ -47,6 +54,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Voice typing's setup (the microphone permission, the one-time speech model download), opened by the keyboard
+             on a mic tap or by the settings. Not exported; its own task, so closing it returns to the app being typed in. -->
+        <activity
+            android:name=".ui.VoiceSetupActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="@string/ui_vsetup_mic_title"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Kaon.Setup" />
 
         <!-- androidx start-up runs the initializers its libraries declare at every process start. Two of them are
              not wanted: EmojiCompat can ask a system font provider for a downloadable emoji font (the keyboard

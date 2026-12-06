@@ -120,6 +120,10 @@ class VoiceWiringServiceTest {
 
     private fun hasMicKey() = keyboard.currentLayout!!.keys.any { it.type == KeyType.MIC }
 
+    private companion object {
+        val SETUP: String = io.github.namanwtf.kaon.ui.VoiceSetupActivity::class.java.name
+    }
+
     // ---- the key ----
 
     @Test
@@ -137,12 +141,71 @@ class VoiceWiringServiceTest {
 
     @Test
     fun anAddonSignedWithAnotherKeyStillShowsTheKeySoTheUserLearnsWhy() {
+        // changed on purpose with the built-in voice typing: the tap used to say "different signing key" with "Get add-on"
+        // (the add-on's download, which is no longer offered); an add-on with another key is never used, so the tap now
+        // offers the built-in voice typing's setup, which opens at once
         install(VoiceProtocol.ADDON_PACKAGE, "ffee0011")
         startService()
         assertTrue(hasMicKey())
         keyboard.listener!!.onMic()
         assertNotNull(strip.voice)
-        assertEquals("Get add-on", strip.voice!!.actionLabel)
+        assertEquals("Voice typing needs its speech model, about 57 MB, once.", strip.voice!!.text)
+        assertEquals("Set up", strip.voice!!.actionLabel)
+        assertEquals(SETUP, shadowOf(app).nextStartedActivity?.component?.className)
+    }
+
+    // ---- built in: the first tap ----
+
+    @Test
+    fun withoutModelAndAddonTheTapSaysWhatIsMissingAndOpensTheSetup() {
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        assertEquals("Voice typing needs its speech model, about 57 MB, once.", strip.voice?.text)
+        assertEquals("Set up", strip.voice?.actionLabel)
+        assertEquals(View.VISIBLE, strip.visibility)
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals(SETUP, started?.component?.className)
+        assertEquals(app.packageName, started?.component?.packageName)
+        assertEquals(emptyList(), shadowOf(app).boundServiceConnections, "nothing recorded, nothing bound")
+    }
+
+    @Test
+    fun withTheModelButNoMicrophonePermissionTheSetupAsksForIt() {
+        val dir = java.io.File(app.noBackupFilesDir, "voice").apply { mkdirs() }
+        java.io.File(dir, "ggml-base-q5_1.bin").writeBytes(ByteArray(64))
+        try {
+            install(VoiceProtocol.ADDON_PACKAGE)
+            startService()
+            assertTrue(hasMicKey())
+            keyboard.listener!!.onMic()
+            idle()
+            assertEquals("Voice typing needs the microphone. Tap Set up.", strip.voice?.text)
+            assertEquals(SETUP, shadowOf(app).nextStartedActivity?.component?.className)
+            assertEquals(emptyList(), shadowOf(app).boundServiceConnections, "with the model there, the add-on is not used")
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun theStripButtonOpensTheSetupAgain() {
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        shadowOf(app).nextStartedActivity
+        strip.onVoiceAction!!.invoke()
+        assertEquals(SETUP, shadowOf(app).nextStartedActivity?.component?.className)
+    }
+
+    @Test
+    fun aFieldThatTakesNoDictationSaysSoInsteadOfDoingNothing() {
+        install(VoiceProtocol.ADDON_PACKAGE)
+        startService(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        keyboard.listener!!.onMic() // the strip's own mic button can call this anywhere
+        idle()
+        assertEquals("Voice typing does not work in this field.", strip.voice?.text)
+        assertEquals(emptyList(), shadowOf(app).boundServiceConnections)
     }
 
     @Test
@@ -287,6 +350,58 @@ class VoiceWiringServiceTest {
         service.onWindowHidden()
         idle()
         assertNull(strip.voice, "hiding the keyboard stops it")
+    }
+
+    @Test
+    fun theScreenGoingOffStopsTheMicrophoneAndWritesNothing() {
+        val addon = withFakeAddon()
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        addon.send(VoiceProtocol.EVT_READY)
+        idle()
+        (root as io.github.namanwtf.kaon.keyboard.BigScreenFrame).onScreenStateChanged(View.SCREEN_STATE_OFF)
+        idle()
+        assertNull(strip.voice)
+        assertTrue(VoiceProtocol.MSG_CANCEL in addon.received)
+    }
+
+    @Test
+    fun aFoldOrUnfoldKeepsTheDictationGoingAndTheWordsArrive() {
+        val addon = withFakeAddon()
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        addon.send(VoiceProtocol.EVT_READY)
+        idle()
+        val folded = android.content.res.Configuration(app.resources.configuration).apply { screenWidthDp = 600; smallestScreenWidthDp = 600 }
+        service.onConfigurationChanged(folded)
+        idle()
+        assertFalse(VoiceProtocol.MSG_STOP in addon.received || VoiceProtocol.MSG_CANCEL in addon.received, "a fold does not end it (as in 0.1.6)")
+        // the system rebuilds the window: the new strip shows the running dictation at once
+        root = service.onCreateInputView() as ViewGroup
+        keyboard = findView(root, KeyboardView::class.java)
+        strip = findView(root, SuggestionStripView::class.java)
+        assertNotNull(strip.voice)
+        addon.send(VoiceProtocol.EVT_FINAL) { putString(VoiceProtocol.KEY_TEXT, "Folded.") }
+        addon.send(VoiceProtocol.EVT_ENDED) { putInt(VoiceProtocol.KEY_REASON, 0) }
+        idle()
+        assertNull(strip.voice)
+    }
+
+    @Test
+    fun anAddonThatNeverAnswersIsGivenUpWithAMessage() {
+        install(VoiceProtocol.ADDON_PACKAGE)
+        // a binder that takes the messages and never answers (a vendor block, or a caller the add-on does not trust)
+        val silent = Messenger(Handler(Looper.getMainLooper()) { true }).binder
+        shadowOf(app).setComponentNameAndServiceForBindService(ComponentName(VoiceProtocol.ADDON_PACKAGE, VoiceProtocol.SERVICE_CLASS), silent)
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        assertEquals("Starting the microphone\u2026", strip.voice?.text)
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(9))
+        assertEquals("Kaon Voice did not answer. Set up the built-in voice typing instead.", strip.voice?.text)
+        assertEquals("Set up", strip.voice?.actionLabel)
     }
 
     @Test
