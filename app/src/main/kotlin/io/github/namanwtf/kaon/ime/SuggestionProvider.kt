@@ -102,6 +102,12 @@ interface SuggestionProvider {
      */
     fun onCarefulCorrection(on: Boolean) {}
 
+    /**
+     * Whether the strip shows words at all ("Suggestions" on), told when input starts. Providers may skip work that only the
+     * words between words need (the table of best words per letter) while it is off.
+     */
+    fun onWordsWanted(wanted: Boolean) {}
+
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}
 

@@ -237,7 +237,13 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Tinted per state by the mic key itself (see [micTint]). */
         val mic = load(R.drawable.ic_key_mic)
-        val special = listOf(shift, shiftFilled, backspace, globe, exit)
+        val emoji = load(R.drawable.ic_tb_emoji)
+
+        /** The icons of the action entries of a popup ([PopupActions]), tinted when drawn (see [drawPopupIcon]). */
+        val popupSettings = load(R.drawable.ic_tb_settings)
+        val popupEmoji = load(R.drawable.ic_tb_emoji)
+        val popupKeyboards = load(R.drawable.ic_key_globe)
+        val special = listOf(shift, shiftFilled, backspace, globe, exit, emoji)
         val accent = listOf(enter, go, search, send, next, previous, done)
         val onAccent = listOf(capsLock)
     }
@@ -353,7 +359,7 @@ class KeyboardView(context: Context) : View(context) {
         applyFlickWords(newLayout)
         for (i in 0 until n) {
             roleOf[i] = when (newLayout.keys[i].type) {
-                KeyType.SHIFT, KeyType.DELETE, KeyType.LAYER_SWITCH, KeyType.LANGUAGE_SWITCH, KeyType.MIC -> ROLE_SPECIAL
+                KeyType.SHIFT, KeyType.DELETE, KeyType.LAYER_SWITCH, KeyType.LANGUAGE_SWITCH, KeyType.MIC, KeyType.EMOJI -> ROLE_SPECIAL
                 KeyType.ENTER -> ROLE_ACCENT
                 else -> ROLE_NORMAL
             }
@@ -884,10 +890,15 @@ class KeyboardView(context: Context) : View(context) {
 
     // ---- drawing ----
 
+    private val backgroundPaint = Paint()
+
     override fun onDraw(canvas: Canvas) {
         val l = layout ?: return
         canvas.getClipBounds(clip)
-        canvas.drawColor(theme.background)
+        // only within the view: the column above lets previews rise into the strip (clipChildren = false), so drawColor here
+        // would fill the strip as well and hide the suggestions under the keys' background
+        backgroundPaint.color = theme.background
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
         val shifted = shift.isUpperCase
         val n = geometry.keyCount
         for (i in 0 until n) {
@@ -939,6 +950,7 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.DELETE -> drawIcon(c, icons.backspace, cx, cy, r - l)
             KeyType.LANGUAGE_SWITCH -> drawIcon(c, icons.globe, cx, cy, r - l)
             KeyType.MIC -> drawMic(c, cx, cy, r - l, b - t)
+            KeyType.EMOJI -> drawIcon(c, icons.emoji, cx, cy, r - l)
             KeyType.ENTER -> drawEnter(c, cx, cy, r - l, fg)
             KeyType.SPACE -> drawSpaceBar(c, i, l, t, r, b)
             else -> {
@@ -1225,9 +1237,33 @@ class KeyboardView(context: Context) : View(context) {
                 c.drawRoundRect(cl + 1f, ct + 1f, cl + p.cellWidth - 1f, ct + p.cellHeight - 1f, cornerRadius * 0.8f, cornerRadius * 0.8f, overlayPaint)
             }
             textPaint.color = if (selected) theme.popupHighlightText else theme.popupText
+            val item = t.popupItems[i]
+            if (PopupActions.isAction(item)) {
+                drawPopupIcon(c, item, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f, textPaint.color)
+                continue
+            }
             textPaint.textSize = baseTextSize * 1.05f
-            drawCenteredText(c, t.popupItems[i], cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
+            drawCenteredText(c, item, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
         }
+    }
+
+    private val popupTintApplied = IntArray(3)
+
+    /** The icon of a popup action entry, in [tint] (set only when it changes, so drawing allocates nothing). */
+    private fun drawPopupIcon(c: Canvas, item: String, cx: Float, cy: Float, tint: Int) {
+        val slot = PopupActions.ALL.indexOf(item)
+        val icon = when (item) {
+            PopupActions.SETTINGS -> icons.popupSettings
+            PopupActions.EMOJI -> icons.popupEmoji
+            else -> icons.popupKeyboards
+        }
+        if (slot >= 0 && popupTintApplied[slot] != tint) {
+            icon.setTint(tint)
+            popupTintApplied[slot] = tint
+        }
+        val half = (rowHeight * 0.22f).toInt()
+        icon.setBounds(cx.toInt() - half, cy.toInt() - half, cx.toInt() + half, cy.toInt() + half)
+        icon.draw(c)
     }
 
     // ---- theme ----
@@ -1607,12 +1643,17 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.LAYER_SWITCH -> key.target?.let { listener?.onLayerSwitch(it) }
             KeyType.LANGUAGE_SWITCH -> listener?.onLanguageSwitch()
             KeyType.MIC -> listener?.onMic()
+            KeyType.EMOJI -> listener?.onEmojiKey()
             KeyType.SHIFT, KeyType.DELETE, KeyType.GAP -> {}
         }
     }
 
     private fun commitPopup(t: Tracker, key: KeyDef) {
         val item = t.popupItems.getOrNull(t.popupSel) ?: return
+        if (PopupActions.isAction(item)) {
+            listener?.onPopupAction(item) // an action, not text: nothing is typed and the shift stays as it is
+            return
+        }
         noteTyped()
         if (shift.onCharacterTyped()) onShiftVisualChange()
         listener?.onText(item, key, true)
@@ -1725,6 +1766,8 @@ class KeyboardView(context: Context) : View(context) {
             cellWidth = cellW, cellHeight = rowHeight * 0.95f, maxCols = MAX_POPUP_COLS, gap = 4f * density,
         )
         t.popupSel = t.popup.indexAt(t.lastX, t.lastY)
+        // an action (the comma's gear) is never what a plain hold chooses: the finger has to slide onto it
+        if (PopupActions.isAction(items.getOrElse(t.popupSel) { "" })) t.popupSel = items.indexOfFirst { !PopupActions.isAction(it) }
         t.popupOpen = true
         t.longPressFired = true
         feedback.longPress(this)
@@ -2157,12 +2200,22 @@ class KeyboardView(context: Context) : View(context) {
             if (key.type == KeyType.DELETE) {
                 node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(ACTION_DELETE_WORD, resources.getString(R.string.key_delete_word)))
             }
+            // what the long-press popup offers besides characters (the comma's gear, emoji, other keyboards), as actions of the key
+            for (item in key.popups) {
+                val i = PopupActions.ALL.indexOf(item)
+                if (i >= 0) node.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(ACTION_POPUP_FIRST + i, resources.getString(POPUP_ACTION_LABELS[i])))
+            }
         }
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
             val key = layout?.keys?.getOrNull(id) ?: return false
             if (action == ACTION_DELETE_WORD && key.type == KeyType.DELETE) {
                 gestureHost.onDeleteWord()
+                return true
+            }
+            val popupAction = PopupActions.ALL.getOrNull(action - ACTION_POPUP_FIRST)
+            if (popupAction != null && popupAction in key.popups) {
+                listener?.onPopupAction(popupAction)
                 return true
             }
             if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
@@ -2225,6 +2278,7 @@ class KeyboardView(context: Context) : View(context) {
                     },
                 )
                 KeyType.LANGUAGE_SWITCH -> res.getString(R.string.key_language)
+                KeyType.EMOJI -> res.getString(R.string.key_emoji)
                 KeyType.MIC -> res.getString(
                     when (micPhase) {
                         DictationPhase.CONNECTING, DictationPhase.LISTENING -> R.string.key_mic_stop
@@ -2244,6 +2298,10 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Custom accessibility action of the delete key: delete the previous word. */
         const val ACTION_DELETE_WORD = 0x4B_0001
+
+        /** Accessibility actions for [PopupActions.ALL], in that order: this id plus the index. */
+        const val ACTION_POPUP_FIRST = 0x4B_0010
+        private val POPUP_ACTION_LABELS = intArrayOf(R.string.toolbar_settings, R.string.key_emoji, R.string.popup_keyboards)
         private const val MAX_POPUP_COLS = 7
 
         /** A swipe starts once the finger is this many touch slops (the system's tap tolerance) from where it went down, at least. */

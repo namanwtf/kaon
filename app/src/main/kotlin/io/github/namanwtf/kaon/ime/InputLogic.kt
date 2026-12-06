@@ -188,6 +188,13 @@ class InputLogic(
     private var winValid = false
     private var winAt = 0L
 
+    /**
+     * Counts the edits this logic made to the field (typing, deleting, picking, pasting...). Only ever grows; the strip's
+     * copied-text chip compares it with the count when the chip was offered to see whether the user has typed since.
+     */
+    var edits = 0L
+        private set
+
     val isComposing: Boolean get() = composing.isNotEmpty()
     val composingText: String get() = composing.toString()
     val currentCandidates: List<Candidate> get() = candidates
@@ -212,6 +219,7 @@ class InputLogic(
         this.editor = editor
         this.profile = profile
         provider.onCarefulCorrection(config.carefulCorrection)
+        provider.onWordsWanted(config.suggestions)
         provider.onEnabledLanguages(enabledLanguages)
         provider.onInputStarted(languageId, !learns)
         prepareFlickWords(languageId)
@@ -953,6 +961,29 @@ class InputLogic(
         return true
     }
 
+    /**
+     * Pastes [text] (the copied text the strip offered) at the cursor, replacing a selection, as one edit. Nothing of it is
+     * shown to the provider: pasted text is not typed text and is never learned. Returns false when no field is attached.
+     */
+    fun pasteText(text: String): Boolean {
+        val ed = editor ?: return false
+        if (text.isEmpty()) return false
+        ed.batch {
+            lastAutoCorrect = null
+            lastSwipe = null
+            lastDictation = null
+            rejectedWord = null
+            if (composing.isNotEmpty()) finishWord(ed, "", allowCorrection = false)
+            ed.commitText(text)
+            spaceAutoInserted = false
+            pendingSpaceAfter = null
+            lastSpaceAt = NEVER
+            previousWordsCache = null
+        }
+        afterEdit()
+        return true
+    }
+
     /** What an Undo chip could take back now: the word the last gesture deleted, else the last auto-correction. Null when neither. */
     fun undoOffer(): UndoOffer? {
         lastWordDeletion?.let { return UndoOffer(UndoKind.WORD_DELETION, it) }
@@ -1446,6 +1477,7 @@ class InputLogic(
         } finally {
             endBatchEdit()
             recordOwnState()
+            edits++
         }
     }
 

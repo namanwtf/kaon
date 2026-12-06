@@ -23,6 +23,9 @@ enum class KeyType {
     /** The microphone key: starts and stops dictation through the Kaon Voice add-on. Added by [LayoutTransforms.withVoiceKey]. */
     MIC,
 
+    /** The emoji key: opens the emoji panel. Added by [LayoutTransforms.withEmojiKey] where the microphone key was. */
+    EMOJI,
+
     /** Empty space inside a row (never drawn, never hit). */
     GAP,
 }

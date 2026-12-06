@@ -22,6 +22,15 @@ class KeyboardSession(private val repo: LayoutRepository) {
     /** Show the microphone key on plain text pages (the keyboard sets it when dictation is switched on and the add-on is installed). */
     var voiceKey: Boolean = false
 
+    /** Show the emoji key on plain text pages (where the microphone key goes; the keyboard sets one or the other). */
+    var emojiKey: Boolean = false
+
+    /** Show the globe key; false with only one language in use (see `KaonPrefs.Keys.ONE_LANGUAGE_GLOBE`). */
+    var languageKey: Boolean = true
+
+    /** What a long press on the comma key offers besides its characters ([PopupActions]). */
+    var commaActions: List<String> = emptyList()
+
     fun setLanguage(id: String) {
         languageId = if (repo.getOrNull(id)?.isLetterPage == true) id else LayoutRepository.DEFAULT_LANGUAGE
         layer = LayerKind.LETTERS
@@ -45,8 +54,8 @@ class KeyboardSession(private val repo: LayoutRepository) {
 
     /** The page to draw now. */
     fun current(): KeyboardLayout =
-        if (fieldLayer != LayerKind.LETTERS) repo.resolve(languageId, fieldLayer, FieldVariant.TEXT, false)
-        else repo.resolve(languageId, layer, variant, numberRow, voiceKey)
+        if (fieldLayer != LayerKind.LETTERS) repo.resolve(languageId, fieldLayer, FieldVariant.TEXT, false, languageKey = languageKey)
+        else repo.resolve(languageId, layer, variant, numberRow, voiceKey, emojiKey, languageKey, commaActions)
 
     /** The language layout of the current language (for its name and locale). */
     fun language(): KeyboardLayout = repo.get(languageId)

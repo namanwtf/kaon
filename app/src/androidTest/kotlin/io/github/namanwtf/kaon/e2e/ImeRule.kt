@@ -115,6 +115,15 @@ class ImeRule(private val configure: KaonPrefs.() -> Unit = {}) : TestRule {
             prefs.gestureTrackpad = false
             // no microphone key: with the Voice add-on installed it would shift the space bar and every tap the robot computes
             prefs.voiceKey = false
+            // the bottom row and the strip as the robot computes them (KeyboardRobot.layout resolves the plain page): the globe
+            // with one language, no emoji key, no comma actions, the toolbar as it was by default up to 0.1.6, no copied-text chip
+            // (NewDefaultsTest runs with the defaults instead)
+            prefs.oneLanguageGlobe = true
+            prefs.stripMic = false
+            prefs.emojiKey = false
+            prefs.commaSettings = false
+            prefs.toolbarButton = true
+            prefs.clipboardSuggest = false
         }
     }
 }

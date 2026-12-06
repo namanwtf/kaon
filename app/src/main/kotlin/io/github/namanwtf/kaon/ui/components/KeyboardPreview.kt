@@ -75,11 +75,18 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                     kv.feedback.strength = vibrationStrength
                     kv.feedback.sound = sound
                     kv.feedback.volume = soundVolume
-                    val layout = repo.resolve(currentLayout, LayerKind.LETTERS, FieldVariant.TEXT, numberRow)
+                    // the bottom row as the keyboard shows it: the globe and the language's name with two or more languages,
+                    // the emoji key where the mic key was while the mic is in the suggestion bar
+                    val enabled = enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
+                    val languageKey = oneLanguageGlobe || enabled.size >= 2
+                    val layout = repo.resolve(currentLayout, LayerKind.LETTERS, FieldVariant.TEXT, numberRow, emojiKey = emojiKey, languageKey = languageKey)
                     // The label goes first: setting it invalidates the space key using the geometry of the layout that
                     // is current, which only exists once the view has been measured with that layout.
-                    val enabled = enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
-                    val text = if (spaceBarFullName) SpaceBarText.full(layout) else SpaceBarText.of(layout, enabled)
+                    val text = when {
+                        !languageKey -> SpaceBarText("", "", "")
+                        spaceBarFullName -> SpaceBarText.full(layout)
+                        else -> SpaceBarText.of(layout, enabled)
+                    }
                     if (kv.spaceLabel != text.language || kv.spaceVariant != text.variant) kv.setSpaceBar(text.language, text.variant, "")
                     kv.setLayout(layout)
                     kv.setTheme(SystemPalette.resolve(context, this), animate = true)

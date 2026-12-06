@@ -124,6 +124,14 @@ class KdicSuggestionProvider(
         careful = on
     }
 
+    /** The strip shows words ([onWordsWanted]); off, the table that tops up the words between words is not built ahead. */
+    @Volatile
+    private var wordsWanted = true
+
+    override fun onWordsWanted(wanted: Boolean) {
+        wordsWanted = wanted
+    }
+
     @Volatile
     private var active: Active? = null
 
@@ -167,9 +175,7 @@ class KdicSuggestionProvider(
 
         val previous = request.previousWords.lastOrNull()
             ?.let { Elision.content(it, a.language) }?.takeIf { it.isNotEmpty() }
-        if (typed.isEmpty()) {
-            return (if (request.careful) a.engine else a.plain).nextWords(previous, max).map { Candidate(it.text, CandidateKind.NEXT_WORD) }
-        }
+        if (typed.isEmpty()) return nextWords(if (request.careful) a.engine else a.plain, request, previous, max)
         if (typed.any { it.isDigit() }) return emptyList()
 
         val parts = Elision.split(typed, a.language)
@@ -185,6 +191,25 @@ class KdicSuggestionProvider(
             if (out.size >= max) break
             val kind = if (s.kind == SuggestionKind.CORRECTION) CandidateKind.CORRECTION else CandidateKind.COMPLETION
             out += Candidate(head + s.text, kind, autoCorrect = auto != null && s.text == auto.text)
+        }
+        return out
+    }
+
+    /**
+     * The words for the strip between words: the word pairs of the dictionary and the user's own ([PredictionEngine.nextWords]),
+     * best first. A word with fewer known followers than the strip has slots ("zebra") is topped up with the best words for
+     * this place in the sentence, the same ones the flick-up hints offer ([PredictionEngine.flickWords] with nothing typed:
+     * sentence starters, or frequent words that suit the word before), so the strip is not left half empty. Not in incognito
+     * fields: those keep exactly what the word pairs give.
+     */
+    private fun nextWords(engine: PredictionEngine, request: SuggestionRequest, previous: String?, max: Int): List<Candidate> {
+        val pairs = engine.nextWords(previous, max)
+        if (pairs.size >= max || request.incognito) return pairs.map { Candidate(it.text, CandidateKind.NEXT_WORD) }
+        val out = ArrayList<Candidate>(max)
+        for (s in pairs) out += Candidate(s.text, CandidateKind.NEXT_WORD)
+        for (s in engine.flickWords("", previous, atSentenceStart = request.previousWords.isEmpty())) {
+            if (out.size >= max) break
+            if (out.none { it.text.equals(s.text, ignoreCase = true) }) out += Candidate(s.text, CandidateKind.NEXT_WORD)
         }
         return out
     }
@@ -388,6 +413,8 @@ class KdicSuggestionProvider(
                 others.signature,
                 user,
             )
+            // the table of the best words per first letter, which tops up the words between words, is built here, off the main thread
+            if (wordsWanted) { if (careful) built.engine.warmUp() else built.plain.warmUp() }
             // released while this was loading: the answer is still right for the caller, but nothing may keep the dictionary
             synchronized(stateLock) { if (gen == generation) active = built }
             return built

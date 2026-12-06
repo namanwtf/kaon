@@ -25,6 +25,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The language on the keyboard, in the settings and in the system's subtype list must not drift apart. */
@@ -99,12 +100,16 @@ class LanguageStateTest {
         assertTrue(keyboard.currentLayout!!.keys.any { it.type == io.github.namanwtf.kaon.keyboard.KeyType.LANGUAGE_SWITCH })
         keyboard.listener!!.onLanguageSwitch()
         assertEquals("de_qwertz", shown)
-        // one enabled language: a tap has nowhere to go and the language stays; the key itself is as on main
+        // one enabled language: a tap has nowhere to go and the language stays
         prefs.enabledLayouts = listOf("de_qwertz")
         idle()
         keyboard.listener!!.onLanguageSwitch()
         assertEquals("de_qwertz", shown)
-        assertTrue(keyboard.currentLayout!!.keys.any { it.type == io.github.namanwtf.kaon.keyboard.KeyType.LANGUAGE_SWITCH })
+        // deliberate change: with one language the globe key is left out (as on other keyboards), unless the user keeps it
+        assertFalse(keyboard.currentLayout!!.keys.any { it.type == io.github.namanwtf.kaon.keyboard.KeyType.LANGUAGE_SWITCH })
+        prefs.oneLanguageGlobe = true
+        idle()
+        assertTrue(keyboard.currentLayout!!.keys.any { it.type == io.github.namanwtf.kaon.keyboard.KeyType.LANGUAGE_SWITCH }, "the key as on 0.1.6")
     }
 
     @Test

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain microphone outline drawn for Kaon (a capsule, its stand and foot), in the stroke style of the toolbar icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:pathData="M12,3.4a2.7,2.7 0,0 1,2.7 2.7v5a2.7,2.7 0,0 1,-5.4 0v-5a2.7,2.7 0,0 1,2.7 -2.7z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M6.4,11.2a5.6,5.6 0,0 0,11.2 0M12,16.8v3.4M9.2,20.2h5.6" />
+</vector>

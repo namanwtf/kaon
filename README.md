@@ -70,6 +70,17 @@ keyboard can fetch and install it for you: Settings, Voice typing, **Download ad
   keyboard downloads it, and only when you tap.
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
   device. Incognito fields, and fields that ask for no suggestions, are respected: nothing is learned from them.
+* Clipboard: when the keyboard opens in a text field (plain, email or web address), Kaon asks Android how old the copied
+  item is and what kind it is; only text copied in the last minute is then read, and offered as a chip on the suggestion bar
+  (tap to paste, hold to dismiss; it goes when you type, when the keyboard hides or when the minute is over). It is never read
+  in password, incognito or no-suggestion fields, and nothing listens to the clipboard in the background; Kaon never changes
+  it. The text is held in memory only while the chip shows and is never saved, logged, learned or sent. A clip that was
+  pasted or dismissed is not offered again, and a clip is offered at most once in each field: for that Kaon keeps, in memory
+  while it runs, the clip's time stamp (a number, not the text) and the fields it was offered in (their kind, id and app,
+  the last 16). A clip already dealt with is not read again. Reading the text copies the
+  whole item from the system (Android cannot tell its size first); text over 20,000 characters is then dropped. Text that
+  the copying app marks as sensitive, or that looks like a password, a one-time code, a card or account number or a key, is
+  offered as "Paste" without a preview. Settings, Privacy, **Show recently copied text** switches it off.
 * No background services, wake locks or polling. With swipe typing off (the default in 0.1.2) none of Kaon's own swipe
   code runs and the swipe model's ONNX Runtime library is not loaded. With it on, the swipe engine (a 3 MB model and the
   word list) is created when the keyboard is shown on a phone where the model has already run once without trouble, and

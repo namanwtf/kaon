@@ -83,7 +83,10 @@ against reality:
   needs `DUMP` and listens for nothing at boot; `allowBackup` is off;
 - the hosts shown equal the updater's `HostPolicy.GITHUB`;
 - no shipped source (comments removed; the removal knows strings, so a string like `"*/*"` does not hide the lines after it) matches the patterns behind each "Kaon does not ..." sentence (alarms and jobs, wake locks,
-  clipboard, notifications, accessibility, boot, own services, analytics); the only receiver registered while running is the one
+  changing or watching the clipboard, notifications, accessibility, boot, own services, analytics); the clipboard is read in one file
+  only, `app/.../ime/ClipboardChip.kt` (by path), which asks how old the clip is before it reads the text, and the keyboard calls it
+  in one place, when an input view starts for a new field (the copied-text chip, "Show recently copied text" in Privacy; `tools/privacy_check.py`
+  also fails an APK whose own classes change or watch the clipboard); the only receiver registered while running is the one
   waiting for an install result (`app/.../updates/ApkInstaller.kt`, by path); (that the keyboard has no network code is pinned by `NetworkIsolationTest` in `:updater` and by `tools/privacy_check.py`);
 - the Kaon Voice add-on asks for the microphone and nothing else; learned words are in `files/learned`.
 

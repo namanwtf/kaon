@@ -73,6 +73,70 @@ object LayoutTransforms {
 
     const val MIC_WEIGHT = 1f
 
+    /**
+     * Puts the emoji key where [withVoiceKey] puts the microphone key (right after the language key, or before the space bar),
+     * taking its width from the space bar. Plain text letters pages only, like the microphone key.
+     */
+    fun withEmojiKey(layout: KeyboardLayout, variant: FieldVariant): KeyboardLayout {
+        if (!layout.isLetterPage || variant != FieldVariant.TEXT) return layout
+        if (layout.keys.any { it.type == KeyType.EMOJI }) return layout
+        val b = layout.bottomRowIndex()
+        if (b < 0) return layout
+        val keys = layout.rows[b].keys.toMutableList()
+        val lang = keys.indexOfFirst { it.type == KeyType.LANGUAGE_SWITCH }
+        val at = if (lang >= 0) lang + 1 else keys.indexOfFirst { it.type == KeyType.SPACE }
+        if (at < 0) return layout
+        keys.add(at, KeyDef.special(KeyType.EMOJI, MIC_WEIGHT))
+        keys.shrinkSpace(MIC_WEIGHT)
+        val rows = layout.rows.toMutableList()
+        rows[b] = RowDef(keys)
+        return layout.withRows(rows)
+    }
+
+    /**
+     * Leaves out the globe key (only one language is in use: there is nothing to switch to). Its width goes to the space bar of
+     * its row, so the other keys keep their size; a row without a space bar gives it to the key that took its place.
+     */
+    fun withoutLanguageKey(layout: KeyboardLayout): KeyboardLayout {
+        if (layout.keys.none { it.type == KeyType.LANGUAGE_SWITCH }) return layout
+        val rows = layout.rows.map { row ->
+            val lang = row.keys.indexOfFirst { it.type == KeyType.LANGUAGE_SWITCH }
+            if (lang < 0) return@map row
+            val weight = row.keys[lang].weight
+            val keys = row.keys.toMutableList()
+            keys.removeAt(lang)
+            val space = keys.indexOfFirst { it.type == KeyType.SPACE }
+            val heir = if (space >= 0) space else lang.coerceAtMost(keys.size - 1)
+            if (heir >= 0) keys[heir] = keys[heir].copy(weight = keys[heir].weight + weight)
+            RowDef(keys)
+        }
+        return layout.withRows(rows)
+    }
+
+    /**
+     * Adds [actions] (see [PopupActions]) to the long-press popup of the comma key of a letters page. The popup starts with
+     * the comma itself, the entry under the finger when the popup opens (holding the key and letting go types a comma), then
+     * the characters the key already offers, then the actions: an action needs the finger to slide onto it. Other pages and
+     * keys are left as they are.
+     */
+    fun withCommaActions(layout: KeyboardLayout, actions: List<String>): KeyboardLayout {
+        if (actions.isEmpty() || !layout.isLetterPage || layout.keys.none { it.type == KeyType.COMMA }) return layout
+        val rows = layout.rows.map { row ->
+            if (row.keys.none { it.type == KeyType.COMMA }) row
+            else RowDef(row.keys.map { k ->
+                if (k.type != KeyType.COMMA) k
+                else k.copy(
+                    popups = commaFirst(k.text, k.popups) + actions,
+                    shiftedPopups = commaFirst(k.shiftedText, k.shiftedPopups) + actions,
+                )
+            })
+        }
+        return layout.withRows(rows)
+    }
+
+    private fun commaFirst(comma: String, popups: List<String>): List<String> =
+        listOf(comma) + popups.filter { it != comma && !PopupActions.isAction(it) }
+
     private fun MutableList<KeyDef>.shrinkSpace(by: Float): MutableList<KeyDef> {
         val i = indexOfFirst { it.type == KeyType.SPACE }
         if (i >= 0) this[i] = this[i].copy(weight = (this[i].weight - by).coerceAtLeast(1.5f))

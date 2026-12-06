@@ -27,9 +27,11 @@ import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.AnchoredSection
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.MinTarget
+import io.github.namanwtf.kaon.ui.components.PrefSwitchRow
 import io.github.namanwtf.kaon.ui.components.PrefsModel
 import io.github.namanwtf.kaon.ui.components.RowDivider
 import io.github.namanwtf.kaon.ui.components.SectionTitle
@@ -82,6 +84,9 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
         }
         }
         if (selection.enabled.size == 1) BodyNote(stringResource(R.string.ui_lang_last_cannot))
+        SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_lang_one_globe, KaonPrefs::oneLanguageGlobe, summary = R.string.ui_lang_one_globe_summary)
+        }
 
         val more = selection.disabled
         if (more.isNotEmpty()) {

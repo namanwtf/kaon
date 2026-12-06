@@ -235,6 +235,38 @@ class KdicSuggestionProviderTest {
 
     // ---- lifecycle ----
 
+    private fun field(o: Any, name: String): Any? {
+        var c: Class<*>? = o.javaClass
+        while (c != null) {
+            c.declaredFields.firstOrNull { it.name == name }?.let { it.isAccessible = true; return it.get(o) }
+            c = c.superclass
+        }
+        error("no field $name")
+    }
+
+    /** The table of the best words per first letter (built ahead by the warm-up) exists for the engine in use. */
+    private fun warmed(p: KdicSuggestionProvider): Boolean {
+        val active = assertNotNull(field(p, "active"))
+        val plain = field(active, "plain\$delegate") as Lazy<*>
+        if (!plain.isInitialized()) return false
+        return (field(plain.value!!, "firstLetterBest\$delegate") as Lazy<*>).isInitialized()
+    }
+
+    @Test
+    fun theWordsBetweenWordsAreOnlyPreparedWhenTheStripShowsWords() {
+        provider.suggest(request("hello"))
+        assertTrue(warmed(provider), "words shown: prepared ahead")
+
+        val other = PredictionTestSupport.provider(PredictionTestSupport.store(PredictionTestSupport.tempDir(), scheduler), KdicDictionaries(PredictionTestSupport.source))
+        try {
+            other.onWordsWanted(false)
+            other.suggest(request("hello"))
+            assertFalse(warmed(other), "no words on the strip: nothing prepared ahead")
+        } finally {
+            other.release()
+        }
+    }
+
     @Test
     fun releaseFreesTheDictionaryAndSavesInTheBackground() {
         provider.suggest(request("x"))

@@ -28,7 +28,11 @@ Checks, per APK:
     start-up's provider (with the profile installer as its only initializer) and the profile install receiver, and
     nothing else (--debug adds the debug-only test and tooling activities of the debug build);
   * every APK sets android:allowBackup="false";
-  * no analytics / crash-reporting / ad SDK class names appear in the dex files.
+  * no analytics / crash-reporting / ad SDK class names appear in the dex files;
+  * no class of ours changes the clipboard or listens to it (setPrimaryClip, clearPrimaryClip, addPrimaryClipChangedListener,
+    and setText of android.content.ClipboardManager or the older android.text.ClipboardManager):
+    the keyboard only reads a clip copied a moment ago, when it opens in a field (ime/ClipboardChip.kt, held to that by
+    BackgroundFactsTest). Library classes are not held to it (Compose's text fields can copy text the user selects in the settings).
 """
 import argparse
 import glob
@@ -288,6 +292,9 @@ _NET_TYPES = (
     r"java/nio/channels/(?:Socket|ServerSocket|Datagram|AsynchronousSocket|AsynchronousServerSocket)\w*"
 )
 NET_REF = re.compile(r"L(" + _NET_TYPES + r")(?:\$[\w$]+)?;|(Ljava/net/URL;)\.(?:openConnection|openStream|getContent)\b")
+# Changing the clipboard or listening to it: none of our classes may (reading a recent clip when the keyboard opens is allowed).
+# android.text.ClipboardManager is the older class (setText writes the clipboard); android.content.ClipboardManager extends it.
+CLIP_WRITE_REF = re.compile(r"Landroid/(?:content|text)/ClipboardManager;\.(setPrimaryClip|clearPrimaryClip|addPrimaryClipChangedListener|setText)\b")
 CLASS_DESCRIPTOR = re.compile(r"Class descriptor\s+:\s+'([^']+)'")
 CONST_STRING = re.compile(r'const-string(?:/jumbo)?\s+\w+,\s+"((?:[^"\\]|\\.)*)"')
 # Every class of ours that a class mentions anywhere (calls, fields, types, constants, superclass, interfaces).
@@ -438,6 +445,7 @@ class DexScan:
         self.references = {}        # our class -> the set of our other classes it mentions (the graph the closure walks)
         self.updater_urls = []      # (class, string) of every string constant with "://" in the updater package
         self.own_cleartext = []     # (class, string) of every http:// string constant in one of our classes
+        self.own_clip_writes = []   # (class, method) of every call of ours that changes or watches the clipboard
 
     def feed(self, lines):
         cls = None
@@ -454,6 +462,8 @@ class DexScan:
             for n in NET_REF.finditer(line):
                 self.network_refs.setdefault(cls, set()).add((n.group(1) or "java/net/URL.open*"))
             if cls.startswith(OWN_PREFIX):
+                for w in CLIP_WRITE_REF.finditer(line):
+                    self.own_clip_writes.append((cls, w.group(1)))
                 refs = self.references.setdefault(cls, set())
                 for r in KAON_CLASS_REF.finditer(line):
                     if r.group(1) != cls:
@@ -527,6 +537,8 @@ def dex_problems(scan, updater=False, voice=False):
         problems.append(f"network class used outside the updater package: {cls[1:-1]} uses {', '.join(sorted(types))}")
     for cls, text in scan.own_cleartext:
         problems.append(f"plain http:// URL in {cls[1:-1]}: {text}")
+    for cls, method in scan.own_clip_writes:
+        problems.append(f"{cls[1:-1]} changes or watches the clipboard ({method})")
     if updater:
         if scan.updater_classes == 0:
             problems.append("no class of the updater package (io.github.namanwtf.kaon.updater) is in the dex files: its class names must be "

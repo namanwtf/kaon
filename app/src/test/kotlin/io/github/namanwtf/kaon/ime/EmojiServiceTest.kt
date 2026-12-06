@@ -74,6 +74,9 @@ class EmojiServiceTest {
         EmojiHooks.executorFactory = { EmojiTestSupport.direct }
         EmojiHooks.probeFactory = { EmojiTestSupport.FakeProbe() }
         prefs = KaonPrefs.from(app)
+        // these tests are about the toolbar, which is off by default since the suggestion bar has the mic and the emoji key
+        // its own place: switch it on as a user would
+        prefs.toolbarButton = true
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         root = service.onCreateInputView() as ViewGroup
         startField()
@@ -184,9 +187,11 @@ class EmojiServiceTest {
     }
 
     @Test
-    fun theToolbarIsOnByDefault() {
-        assertTrue(KaonPrefs.Defaults.TOOLBAR_BUTTON)
-        assertTrue(prefs.toolbarButton)
+    fun theToolbarIsOffByDefaultAndEmojiSuggestionsOn() {
+        // deliberate change: the toolbar was on by default up to 0.1.6; the emoji key and the strip's mic replace it
+        assertFalse(KaonPrefs.Defaults.TOOLBAR_BUTTON)
+        app.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        assertFalse(KaonPrefs.from(app).toolbarButton)
         assertTrue(KaonPrefs.Defaults.SUGGEST_EMOJI)
     }
 

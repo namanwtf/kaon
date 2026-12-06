@@ -15,7 +15,7 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
 | Drag | space bar, from half a key height | trackpad: moves the caret by characters, and by lines on larger vertical moves (multi-line fields only); a haptic tick per step. In right-to-left languages the caret follows the finger on the screen |
 | (trackpad details) | | the caret is read from the field before the first step (Android 12+), so a keyboard that was hidden and shown again, or a fold or rotation, never moves it from an old position; the text around the caret is read once per drag and the suggestion strip and capitalisation are refreshed when the drag ends (known limit: the text read for a drag is trusted for 1.5 s between steps, so an app that rewrites text around the caret mid-drag without moving it is not noticed until the next step reads again) |
-| Hold, then drag | a letter or symbol key without a popup (not shift, enter, the layer key, delete or the globe) | the same trackpad (off by default; needs the space-bar trackpad switch too) |
+| Hold, then drag | a letter or symbol key without a popup (not shift, enter, the layer key, delete or the globe; and not the comma while it has its long-press popup: the settings gear, or the keyboard picker when the globe is hidden) | the same trackpad (off by default; needs the space-bar trackpad switch too) |
 
 If a flick has no meaning (no word on the key, no symbol, switch off) the key the finger went down on is typed, so no
 keystroke is swallowed.
@@ -141,9 +141,12 @@ above the finger still shows it.
 ## The space bar
 
 A tap types a space and a slow drag is the trackpad, exactly as in every earlier version (there is no swipe along the space bar
-to change language; the globe key does that, and it is untouched: with several enabled languages it cycles them and a long press
-opens the system keyboard picker). With one enabled language the globe passes on to the next system keyboard
-(`switchToNextInputMethod`, the picker as the fallback); with several it cycles them. The bar's label is the language name ("English") centred on one line, cut with an ellipsis
+to change language; the globe key does that: with several enabled layouts it cycles them and a long press opens the system
+keyboard picker). With one enabled layout there is no globe key and the space bar has no label, as on other keyboards; holding
+the comma then offers "Choose keyboard" (the system picker; slide onto it, as letting go without moving types a comma), so
+other keyboards can always be reached from the keys, whether or not the comma's settings gear is switched on. The
+setting "Globe key and language name with one layout" brings the globe back; it then passes on to the next system keyboard
+(`switchToNextInputMethod`, the picker as the fallback), as in 0.1.6. With two or more layouts the bar's label is the language name ("English") centred on one line, cut with an ellipsis
 when it does not fit; only when two layouts of the same language are enabled is the layout added in a calmer colour ("English
 · QWERTY"). The setting "Full name on the space bar" brings back the old whole-layout-name label. TalkBack reads "Space,
 English, QWERTY layout". `SpaceBarTextTest`, `SpaceBarViewTest` and `ExistingBehaviourKeptTest` cover it.
