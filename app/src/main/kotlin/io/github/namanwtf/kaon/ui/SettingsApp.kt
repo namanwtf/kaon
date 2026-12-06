@@ -40,6 +40,7 @@ import io.github.namanwtf.kaon.ui.screens.LicencesScreen
 import io.github.namanwtf.kaon.ui.screens.OnboardingScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
 import io.github.namanwtf.kaon.ui.screens.TypingScreen
+import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
 import io.github.namanwtf.kaon.ui.screens.VoiceScreen
 import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
@@ -48,6 +49,9 @@ import io.github.namanwtf.kaon.ui.state.OnboardingState
 import io.github.namanwtf.kaon.ui.state.Route
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
+import io.github.namanwtf.kaon.ui.state.NoUpdates
+import io.github.namanwtf.kaon.ui.state.UpdatesHost
+import io.github.namanwtf.kaon.updater.UpdateState
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import io.github.namanwtf.kaon.ui.state.VoiceAddonStatus
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
@@ -77,6 +81,7 @@ fun SettingsApp(
     learned: LearnedDataActions,
     versionName: String,
     platform: PlatformActions,
+    updates: UpdatesHost = NoUpdates,
 ) {
     val model = rememberPrefsModel(prefs)
     val voiceInstallUrl = voice.installUrl()
@@ -119,7 +124,10 @@ fun SettingsApp(
                 label = "nav",
             ) { state ->
                 when (state.top) {
-                    Route.HOME -> HomeScreen(model, imeStatus, voiceState, voiceInstallUrl != null, versionName) { nav = nav.push(it) }
+                    Route.HOME -> HomeScreen(
+                        model, imeStatus, voiceState, voiceInstallUrl != null, versionName,
+                        updateVersion = (updates.state as? UpdateState.Available)?.offer?.release?.version?.toString(),
+                    ) { nav = nav.push(it) }
                     Route.ONBOARDING -> OnboardingScreen(
                         state = onboarding,
                         model = model,
@@ -144,6 +152,7 @@ fun SettingsApp(
                         onBack = { nav = nav.pop() },
                     )
                     Route.PRIVACY -> PrivacyScreen(model, learned) { nav = nav.pop() }
+                    Route.UPDATES -> UpdatesScreen(updates, versionName, platform::openUrl) { nav = nav.pop() }
                     Route.ABOUT -> AboutScreen(
                         versionName = versionName,
                         onOpenLicences = { nav = nav.push(Route.LICENCES) },

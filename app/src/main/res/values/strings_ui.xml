@@ -28,7 +28,7 @@
     <string name="ui_nav_voice_ready">Add-on ready</string>
     <string name="ui_nav_voice_untrusted">Add-on does not match this keyboard</string>
     <string name="ui_nav_privacy">Privacy</string>
-    <string name="ui_nav_privacy_summary">Nothing leaves your phone</string>
+    <string name="ui_nav_privacy_summary">What stays here, and the update check</string>
     <string name="ui_nav_about">About</string>
     <string name="ui_nav_about_summary">Version %1$s, GPL-3.0</string>
 
@@ -127,7 +127,7 @@
     <string name="ui_voice_intro">Kaon Voice is a separate, optional add-on that turns your speech into text on your phone, with no internet. The keyboard only receives the text.</string>
     <string name="ui_voice_intro_unavailable">Voice typing is an optional add-on that this build does not offer.</string>
     <string name="ui_voice_unavailable">Voice typing is not available in this build. The keyboard does not need it.</string>
-    <string name="ui_voice_not_installed">The Kaon Voice add-on is not installed. It is optional, and the keyboard works fully without it. The button opens the download page in your browser; the keyboard itself never goes online.</string>
+    <string name="ui_voice_not_installed">The Kaon Voice add-on is not installed. It is optional, and the keyboard works fully without it. The button opens the download page in your browser; this screen makes no request itself.</string>
     <string name="ui_voice_untrusted">An add-on is installed, but it is signed with a different key than this keyboard, so the keyboard will not use it. Install the add-on from the same release as the keyboard.</string>
     <string name="ui_voice_needs_setup">The add-on is installed. Open it once to allow the microphone and get the speech model ready.</string>
     <string name="ui_voice_ready">The add-on is ready. Use the microphone key on the keyboard to dictate.</string>
@@ -143,12 +143,12 @@
     <string name="ui_voice_how_title">How it works</string>
     <string name="ui_voice_how_body">Tap the microphone key, speak, and tap it again when you are done. The text is typed where the cursor is, and never sent for you. One backspace right after removes all of it. Nothing is dictated into a password field, and nothing from a dictation is learned in an incognito field.</string>
     <string name="ui_voice_privacy_title">Why it is a separate app</string>
-    <string name="ui_voice_privacy_body">The keyboard has no microphone access and no internet access. The add-on holds the only microphone permission, has no internet access either, and listens only while you are dictating. Your speech is turned into text on your phone and never leaves it.</string>
+    <string name="ui_voice_privacy_body">The keyboard has no microphone access. The add-on holds the only microphone permission, has no internet access at all, and listens only while you are dictating. The update check you start yourself is the only thing in Kaon that goes online, and it sends nothing you dictate or type. Your speech is turned into text on your phone and never leaves it.</string>
 
     <!-- privacy -->
     <string name="ui_privacy_title">Privacy</string>
-    <string name="ui_priv_headline">Kaon cannot send anything anywhere.</string>
-    <string name="ui_priv_point_network">The keyboard app has no internet permission, so nothing you type can leave your phone.</string>
+    <string name="ui_priv_headline">The update check never sends what you type.</string>
+    <string name="ui_priv_point_network">Kaon goes online only for the update check in Settings, Updates: one request to GitHub for the newest release when you tap Check (or, if you switched it on, when you open the settings), and a download if you tap again. It talks only to GitHub and sends nothing you typed. The keyboard\'s typing code has no network code; tests and build checks enforce that, but Android gives the internet permission to the whole app, so it is not a wall the system builds.</string>
     <string name="ui_priv_point_learning">Words Kaon learns stay on this phone, in the app\'s private storage.</string>
     <string name="ui_priv_point_incognito">In password fields and in fields that ask for private typing, Kaon learns nothing.</string>
     <string name="ui_priv_point_none">No analytics, no crash reports, no accounts.</string>
@@ -201,7 +201,7 @@
     <string name="ui_ob_step_try">Try it</string>
     <string name="ui_ob_step_customise">Make it yours</string>
     <string name="ui_ob_enable_title">Turn Kaon on</string>
-    <string name="ui_ob_enable_body">Open your phone\'s keyboard settings and switch Kaon on. Android shows a standard warning for every keyboard. Kaon has no internet access, so nothing you type can leave your phone.</string>
+    <string name="ui_ob_enable_body">Open your phone\'s keyboard settings and switch Kaon on. Android shows a standard warning for every keyboard. Kaon goes online only for the update check in its settings, which sends nothing you type.</string>
     <string name="ui_ob_enable_button">Open keyboard settings</string>
     <string name="ui_ob_enable_done">Kaon is turned on.</string>
     <string name="ui_ob_switch_title">Switch to Kaon</string>
@@ -209,7 +209,7 @@
     <string name="ui_ob_switch_button">Choose keyboard</string>
     <string name="ui_ob_switch_done">Kaon is your current keyboard.</string>
     <string name="ui_ob_try_title">Try it out</string>
-    <string name="ui_ob_try_body">Tap the box and type something. Swipe typing is off for now; you can turn it on under Gestures and swipe in the settings.</string>
+    <string name="ui_ob_try_body">Tap the box and type something. Swipe typing is off for now; you can turn it on under Gestures and swipe typing in the settings.</string>
     <string name="ui_ob_try_label">Type here</string>
     <string name="ui_ob_try_not_ready">Switch to Kaon first to try it here.</string>
     <string name="ui_ob_custom_title">Make it yours</string>

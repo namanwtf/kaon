@@ -9,11 +9,14 @@ Dictation for the Kaon keyboard is a **separate small app**, `Kaon Voice`
 * **A small keyboard APK.** The multilingual Whisper base model is about 57 MB. Bundled into the keyboard it would
   make every install many times bigger for the people who never dictate. The keyboard APK stays free of it (the
   add-on is about 60 MB on its own; the keyboard ships its own, much smaller, models and dictionaries).
-* **A keyboard that is verifiably offline.** The keyboard declares neither `INTERNET` nor `RECORD_AUDIO`. CI
-  (`tools/privacy_check.py`) fails the build if either appears in the keyboard APK. The add-on holds the only
-  microphone permission, and CI fails if it ever declares `INTERNET` or anything but `RECORD_AUDIO`. A keyboard sees
-  every keystroke including passwords; keeping the microphone and the 50 MB native model out of that process keeps
-  its attack surface and its audit story small.
+* **A keyboard with no microphone and almost no network.** The keyboard declares no `RECORD_AUDIO`. Since 0.1.3 it does
+  declare `INTERNET`, for one thing only: the update check the user taps in Settings, Updates ([UPDATES.md](UPDATES.md)).
+  CI (`tools/privacy_check.py`) fails the build if `RECORD_AUDIO` appears in the keyboard APK, or if `INTERNET` appears
+  without the update-check flag. The add-on holds the only microphone permission, has **no `INTERNET`**, and CI fails if
+  it ever declares `INTERNET` or anything but `RECORD_AUDIO`; so audio and dictated text cannot leave the phone from the
+  add-on. A keyboard sees every keystroke including passwords; keeping the microphone and the 50 MB native model out of
+  that process keeps its attack surface and its audit story small. The add-on is not updated from the keyboard: the
+  update screen only says when a newer add-on is in the release and opens the release page in the browser.
 * **The model costs only those who want it.** People who never dictate never download, store or update it.
 * **Independent lifecycle.** The model, the native library and the permission prompt can change without touching the
   keyboard, and the keyboard can ship without any of it.
@@ -25,7 +28,8 @@ the add-on is installed, and `VoiceClient.installIntent()` opens the releases pa
 
 ```
 Kaon keyboard (:app)                              Kaon Voice add-on (:voice)
- no RECORD_AUDIO, no INTERNET                      RECORD_AUDIO only, no INTERNET
+ no RECORD_AUDIO, INTERNET for the update               RECORD_AUDIO only, no INTERNET
+ check only (docs/UPDATES.md)
  +-------------------------+   bind (Messenger)   +------------------------------------+
  | :voiceclient            | -------------------> | VoiceService                       |
  |  VoiceClient            |  START/STOP/CANCEL   |  checks caller signature           |
@@ -221,7 +225,8 @@ method, which is visible while the keyboard is shown.
 
 * The add-on has **no `INTERNET`** permission (and none for network state), so it cannot upload audio or text.
   `tools/privacy_check.py --voice` allows `RECORD_AUDIO` and nothing else, in CI and in the release job; `--allow`
-  can never grant `RECORD_AUDIO` (or `INTERNET`) to any other APK. With `--voice` the manifest may also contain only
+  can never grant `RECORD_AUDIO` (or `INTERNET` or `REQUEST_INSTALL_PACKAGES`) to any other APK, and `--updater` cannot be
+  combined with `--voice`. With `--voice` the manifest may also contain only
   the dictation service and the onboarding activity: any receiver (boot or other), provider, additional service or
   foreground-service type fails the check.
 * Audio exists only in memory while a dictation runs, is never written to disk and never logged. The model output is

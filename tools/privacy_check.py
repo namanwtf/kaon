@@ -1,12 +1,23 @@
 #!/usr/bin/env python3
-"""Fail if a Kaon APK could reach the network, track the user, or run in the background.
+"""Fail if a Kaon APK could reach the network (beyond the keyboard's one allowed use), track the user, or run in the background.
 
-Usage: privacy_check.py [--aapt2 PATH] [--voice] [--debug] [--allow PERMISSION]... APK...
+Usage: privacy_check.py [--aapt2 PATH] [--voice | --updater] [--debug] [--allow PERMISSION]... APK...
 
 Checks, per APK:
   * the permission list contains only the permissions in ALLOWED_PERMISSIONS
-    (no INTERNET, no ACCESS_NETWORK_STATE, no WAKE_LOCK, no FOREGROUND_SERVICE ...);
-  * INTERNET is never allowed, for any APK, whatever else is passed;
+    (no ACCESS_NETWORK_STATE, no WAKE_LOCK, no FOREGROUND_SERVICE ...);
+  * INTERNET and REQUEST_INSTALL_PACKAGES are allowed for exactly one thing: the keyboard's user-tapped "Check for updates"
+    screen (docs/UPDATES.md). They are accepted only for the keyboard, only when --updater is given, and then BOTH must be
+    declared. Never for the Kaon Voice add-on (--voice, which cannot be combined with --updater), and --allow cannot grant them;
+  * with --updater: usesCleartextTraffic is "false" and a network security config forbids cleartext traffic and trusts only
+    system certificate authorities;
+  * network classes (java.net connections and sockets, javax.net, okhttp, android.net connectivity, WebView, DownloadManager,
+    URL.openConnection) are referenced from no class of the dex files except the updater's own package
+    (io.github.namanwtf.kaon.updater, only with --updater), found with the SDK's dexdump; no class of the keyboard (service,
+    view, gestures, dictation, settings prefs) may reach the updater, the update glue or the Updates screen, directly or through
+    any chain of helper classes (the transitive closure of the class reference graph), and the string URLs in the updater's
+    classes must be https URLs to the allowed GitHub hosts;
+  * no native library (.so) imports socket, connect, getaddrinfo and the like (readelf --dyn-syms; every APK, voice included);
   * RECORD_AUDIO is allowed only for the Kaon Voice add-on, and only when --voice is given (--allow cannot
     grant it); the add-on may then declare RECORD_AUDIO and nothing else;
   * with --voice, the manifest may contain only the add-on's dictation service and its onboarding activity: no
@@ -21,8 +32,10 @@ import argparse
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 # The keyboard needs nothing but vibration. Anything else must be allowed explicitly per run with --allow,
@@ -32,12 +45,15 @@ ALLOWED_PERMISSIONS = {
 }
 # The Kaon Voice add-on (--voice) may use the microphone and nothing else.
 VOICE_PERMISSIONS = {"android.permission.RECORD_AUDIO"}
+# The keyboard's user-tapped update check (--updater): it asks GitHub for the latest release, downloads the APK when the user
+# taps again and hands it to Android's installer when the user taps a third time. Both permissions or neither.
+UPDATER_PERMISSIONS = {"android.permission.INTERNET", "android.permission.REQUEST_INSTALL_PACKAGES"}
 # Never allowed, not even with --allow.
 NEVER_ALLOWED = {
-    "android.permission.INTERNET",
     "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.ACCESS_WIFI_STATE",
     "android.permission.CHANGE_NETWORK_STATE",
+    "android.permission.CHANGE_WIFI_STATE",
 }
 # The only components the Kaon Voice add-on may declare (matched on the class name's tail, so the debug build's
 # package suffix does not matter).
@@ -101,11 +117,13 @@ def permissions(aapt2, apk):
     return perms
 
 
-def permission_problems(perms, voice=False, extra=()):
+def permission_problems(perms, voice=False, extra=(), updater=False):
     """Returns a list of problem strings for a set of declared permissions."""
-    # RECORD_AUDIO can only ever be granted by --voice, never by --allow.
-    granted_extra = set(extra) - NEVER_ALLOWED - VOICE_PERMISSIONS
-    allowed = (VOICE_PERMISSIONS if voice else ALLOWED_PERMISSIONS) | granted_extra
+    if voice and updater:
+        return ["--voice and --updater cannot be combined: the add-on never gets INTERNET"]
+    # RECORD_AUDIO, INTERNET and REQUEST_INSTALL_PACKAGES can only ever be granted by their own flag, never by --allow.
+    granted_extra = set(extra) - NEVER_ALLOWED - VOICE_PERMISSIONS - UPDATER_PERMISSIONS
+    allowed = (VOICE_PERMISSIONS if voice else ALLOWED_PERMISSIONS | (UPDATER_PERMISSIONS if updater else set())) | granted_extra
     problems = []
     for perm in sorted(perms):
         if DYNAMIC_RECEIVER.search(perm):
@@ -114,8 +132,14 @@ def permission_problems(perms, voice=False, extra=()):
             problems.append(f"network permission is never allowed: {perm}")
         elif perm == "android.permission.RECORD_AUDIO" and not voice:
             problems.append("RECORD_AUDIO is only allowed in the Kaon Voice add-on (--voice)")
+        elif perm in UPDATER_PERMISSIONS and not updater:
+            problems.append(f"{perm} is only allowed in the keyboard, for its user-tapped update check (--updater); "
+                            "the Kaon Voice add-on never gets it")
         elif perm not in allowed:
             problems.append(f"permission not allowed: {perm}")
+    if updater:
+        for perm in sorted(UPDATER_PERMISSIONS - set(perms)):
+            problems.append(f"--updater was given but {perm} is not declared: drop the flag or restore the permission")
     return problems
 
 
@@ -226,6 +250,296 @@ def initializer_problems(initializers):
     return [f"androidx start-up initializer not allowed: {i}" for i in initializers if i not in ALLOWED_INITIALIZERS]
 
 
+# ---- network: cleartext, network security config, and which classes may reach network classes ----------------------------------
+
+# The only hosts the updater talks to (https only): GitHub's API, and github.com with the hosts it redirects release downloads
+# to. tools/privacy_check.py and updater/.../Http.kt (HostPolicy) must say the same; the dex check below enforces it.
+ALLOWED_HOSTS = {
+    "api.github.com",
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+}
+# The one package that may open connections. Class names are kept by app/proguard-rules.pro so that this works on minified APKs.
+UPDATER_PREFIX = "Lio/github/namanwtf/kaon/updater/"
+# Only the settings screens and the glue (packages ui and updates) may use the updater. The keyboard (service, view, gestures,
+# dictation, prediction) must not refer to the updater, the glue, the Updates screen or its host interface.
+KEYBOARD_PREFIXES = (
+    "Lio/github/namanwtf/kaon/ime/", "Lio/github/namanwtf/kaon/keyboard/", "Lio/github/namanwtf/kaon/gesture/",
+    "Lio/github/namanwtf/kaon/dictation/", "Lio/github/namanwtf/kaon/settings/",
+)
+OWN_PREFIX = "Lio/github/namanwtf/kaon/"
+# Library classes of UNMINIFIED builds that mention sockets or URL.openConnection without anything of ours calling them
+# (androidx.core's traffic stats and link helpers, Kotlin's URL.readText, kotlinx.coroutines' service loader). R8 removes them from
+# the minified builds; if one of our own classes started to call them it would reference the network type itself and fail.
+LIBRARY_EXEMPT_PREFIXES = (
+    "Landroidx/core/net/", "Landroidx/core/text/util/LinkifyCompat", "Lkotlin/io/", "Lkotlinx/coroutines/internal/FastServiceLoader",
+)
+
+_NET_TYPES = (
+    r"java/net/(?:Http|Https)?URLConnection|java/net/(?:Server|Datagram|Multicast)?Socket|java/net/DatagramPacket|"
+    r"java/net/(?:InetAddress|Inet4Address|Inet6Address|InetSocketAddress|SocketAddress|Proxy|ProxySelector|CookieHandler|CookieManager|ResponseCache)|"
+    r"javax/net/[\w/$]+|"
+    r"android/net/(?:ConnectivityManager|Network|NetworkInfo|NetworkCapabilities|NetworkRequest|TrafficStats|LocalSocket|LocalServerSocket|"
+    r"http/[\w/$]+|wifi/[\w/$]+|nsd/[\w/$]+)|"
+    r"okhttp3?/[\w/$]+|com/squareup/okhttp/[\w/$]+|android/webkit/WebView|android/app/DownloadManager|"
+    r"java/nio/channels/(?:Socket|ServerSocket|Datagram|AsynchronousSocket|AsynchronousServerSocket)\w*"
+)
+NET_REF = re.compile(r"L(" + _NET_TYPES + r")(?:\$[\w$]+)?;|(Ljava/net/URL;)\.(?:openConnection|openStream|getContent)\b")
+CLASS_DESCRIPTOR = re.compile(r"Class descriptor\s+:\s+'([^']+)'")
+CONST_STRING = re.compile(r'const-string(?:/jumbo)?\s+\w+,\s+"((?:[^"\\]|\\.)*)"')
+# Every class of ours that a class mentions anywhere (calls, fields, types, constants, superclass, interfaces).
+KAON_CLASS_REF = re.compile(r"(Lio/github/namanwtf/kaon/[\w/$]+;)")
+# What the keyboard must never reach, directly or through any chain of classes: the updater, the glue, the Updates screen and
+# its host interface.
+FORBIDDEN_FOR_KEYBOARD = (
+    UPDATER_PREFIX, "Lio/github/namanwtf/kaon/updates/", "Lio/github/namanwtf/kaon/ui/state/UpdatesHost",
+    "Lio/github/namanwtf/kaon/ui/state/NoUpdates", "Lio/github/namanwtf/kaon/ui/screens/UpdatesScreen",
+)
+# Intermediate classes the closure does not walk through (there are none: the keyboard's packages and the shared ones do not
+# lead to the updater at all). Adding a class here is a decision to review: it says "this class is shared and never calls the
+# updater", and docs/UPDATES.md names it.
+TRANSITIVE_ALLOW = frozenset()
+
+
+# Imports of C library networking in a .so. Native code of ours cannot use the Java network classes the dex check looks for, so
+# this looks at what the libraries ask the system for. (Checked by name, so it is a tripwire, not a proof: a library can also make
+# system calls without importing any of these.)
+NATIVE_NET_SYMBOLS = frozenset({
+    "socket", "socketpair", "connect", "bind", "listen", "accept", "accept4", "sendto", "sendmsg", "sendmmsg", "recvfrom", "recvmsg",
+    "recvmmsg", "getaddrinfo", "freeaddrinfo", "gethostbyname", "gethostbyname2", "gethostbyaddr", "getnameinfo", "getsockname",
+    "getpeername", "getsockopt", "setsockopt", "android_getaddrinfofornet", "android_getaddrinfofornetcontext",
+})
+NATIVE_NET_PREFIXES = ("curl_", "SSL_", "ares_", "nghttp2_")
+
+
+def native_symbol_problems(lib_name, dyn_syms_output):
+    """Problems with one library, from the text of `readelf --dyn-syms -W`: networking functions it imports (undefined symbols)."""
+    hits = set()
+    for line in dyn_syms_output.splitlines():
+        cols = line.split()
+        # Num: Value Size Type Bind Vis Ndx Name
+        if len(cols) >= 8 and cols[6] == "UND":
+            name = cols[7].split("@")[0]
+            if name in NATIVE_NET_SYMBOLS or name.startswith(NATIVE_NET_PREFIXES):
+                hits.add(name)
+    return [f"native library {lib_name} imports networking functions: {', '.join(sorted(hits))}"] if hits else []
+
+
+def native_problems(apk, readelf=None):
+    readelf = readelf or shutil.which("readelf") or shutil.which("llvm-readelf")
+    problems = []
+    with zipfile.ZipFile(apk) as z:
+        libs = sorted(n for n in z.namelist() if n.startswith("lib/") and n.endswith(".so"))
+        if libs and not readelf:
+            return ["readelf (binutils) was not found: the native libraries cannot be checked for networking imports"]
+        with tempfile.TemporaryDirectory() as tmp:
+            for n in libs:
+                path = os.path.join(tmp, "lib.so")
+                with open(path, "wb") as f:
+                    f.write(z.read(n))
+                out = subprocess.run([readelf, "--dyn-syms", "-W", path], capture_output=True, text=True)
+                if out.returncode != 0 or "Symbol table" not in out.stdout:
+                    problems.append(f"could not read the symbols of {n} with readelf: {out.stderr.strip()[:120]}")
+                else:
+                    problems += native_symbol_problems(n, out.stdout)
+    return problems
+
+
+def find_dexdump(aapt2):
+    path = os.path.join(os.path.dirname(aapt2), "dexdump")
+    if not os.path.exists(path):
+        sys.exit(f"dexdump not found next to aapt2 ({path}): the dex checks need the SDK build-tools")
+    return path
+
+
+def cleartext_problems(app_attrs):
+    """The manifest must switch cleartext traffic off and point at a network security config."""
+    problems = []
+    if app_attrs.get("usesCleartextTraffic") != "false":
+        problems.append(f'android:usesCleartextTraffic must be "false" (it is {app_attrs.get("usesCleartextTraffic", "not set")})')
+    if not str(app_attrs.get("networkSecurityConfig", "")).startswith("@"):
+        problems.append("android:networkSecurityConfig is not set: the app needs a config that forbids cleartext traffic")
+    return problems
+
+
+def resource_file(resources_dump, resource_ref):
+    """The file of a resource reference (`@0x7f0c0001`) from the text of `aapt2 dump resources`, or None."""
+    wanted = resource_ref.lstrip("@")
+    lines = resources_dump.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(r"^\s*resource (0x[0-9a-f]+) ", line)
+        if m and m.group(1) == wanted:
+            for follow in lines[i + 1:i + 4]:
+                f = re.search(r"\(file\) (\S+) type=XML", follow)
+                if f:
+                    return f.group(1)
+            return None
+    return None
+
+
+def network_security_config_problems(xmltree):
+    """Problems with the text of `aapt2 dump xmltree` of the network security config: cleartext off everywhere (the base config
+    must say so itself), no domain rules, no debug overrides or pinning, system certificate authorities only."""
+    problems = []
+    current = None
+    base_says_false = False
+    saw_base = False
+    for line in xmltree.splitlines():
+        m = re.match(r"^\s*E: (\S+)", line)
+        if m:
+            current = m.group(1)
+            saw_base = saw_base or current == "base-config"
+            if current in ("domain-config", "debug-overrides", "pin-set"):
+                problems.append(f"network security config has <{current}>: the base config must be the only rule")
+            continue
+        a = re.match(r"^\s*A: (?:http://schemas\.android\.com/apk/res/android:)?([A-Za-z0-9_.:-]+?)(?:\(0x[0-9a-f]+\))?=(.*)$", line)
+        if not a:
+            continue
+        name, value = a.group(1), a.group(2).strip()
+        if name == "cleartextTrafficPermitted":
+            if value != "false":
+                problems.append(f"network security config permits cleartext traffic ({value})")
+            elif current == "base-config":
+                base_says_false = True
+        elif name == "src" and not value.startswith('"system"'):
+            problems.append(f"network security config trusts certificates other than the system's: {value}")
+    if not saw_base:
+        problems.append("network security config has no <base-config>")
+    elif not base_says_false:
+        problems.append('network security config\'s <base-config> does not say cleartextTrafficPermitted="false"')
+    return problems
+
+
+def network_config_problems(aapt2, apk, app_attrs):
+    ref = str(app_attrs.get("networkSecurityConfig", ""))
+    if not ref.startswith("@"):
+        return []  # cleartext_problems already reports it
+    dump = subprocess.run([aapt2, "dump", "resources", apk], capture_output=True, text=True, check=True).stdout
+    path = resource_file(dump, ref)
+    if path is None:
+        return [f"could not find the network security config {ref} in {apk}"]
+    tree = subprocess.run([aapt2, "dump", "xmltree", "--file", path, apk], capture_output=True, text=True)
+    if tree.returncode != 0 or "network-security-config" not in tree.stdout:
+        return [f"could not read the network security config {path} of {apk}"]
+    return network_security_config_problems(tree.stdout)
+
+
+class DexScan:
+    """What the dex files of an APK say about network use: which classes reference network types, which of ours use the
+    updater, the URLs in the updater's own strings."""
+
+    def __init__(self):
+        self.classes = 0
+        self.updater_classes = 0
+        self.network_refs = {}      # class descriptor -> set of network type names
+        self.references = {}        # our class -> the set of our other classes it mentions (the graph the closure walks)
+        self.updater_urls = []      # (class, string) of every string constant with "://" in the updater package
+        self.own_cleartext = []     # (class, string) of every http:// string constant in one of our classes
+
+    def feed(self, lines):
+        cls = None
+        for line in lines:
+            m = CLASS_DESCRIPTOR.search(line)
+            if m:
+                cls = m.group(1)
+                self.classes += 1
+                if cls.startswith(UPDATER_PREFIX):
+                    self.updater_classes += 1
+                continue
+            if cls is None:
+                continue
+            for n in NET_REF.finditer(line):
+                self.network_refs.setdefault(cls, set()).add((n.group(1) or "java/net/URL.open*"))
+            if cls.startswith(OWN_PREFIX):
+                refs = self.references.setdefault(cls, set())
+                for r in KAON_CLASS_REF.finditer(line):
+                    if r.group(1) != cls:
+                        refs.add(r.group(1))
+                c = CONST_STRING.search(line)
+                if c:
+                    text = c.group(1)
+                    if "://" in text and cls.startswith(UPDATER_PREFIX):
+                        self.updater_urls.append((cls, text))
+                    if text.startswith("http://"):
+                        self.own_cleartext.append((cls, text))
+
+
+def keyboard_reaches_forbidden(references, allow=TRANSITIVE_ALLOW):
+    """Chains from a keyboard class to something it must not reach, following every reference of our classes (the transitive
+    closure, not only direct references: a helper class between the two does not hide the way). Returns one chain per
+    forbidden class that is reachable, as a list of descriptors starting at a keyboard class."""
+    roots = sorted(c for c in references if c.startswith(KEYBOARD_PREFIXES))
+    parent = {c: None for c in roots}
+    queue = list(roots)
+    chains = []
+    seen_forbidden = set()
+    while queue:
+        cur = queue.pop(0)
+        for nxt in sorted(references.get(cur, ())):
+            if nxt in parent or nxt in allow:
+                continue
+            parent[nxt] = cur
+            if nxt.startswith(FORBIDDEN_FOR_KEYBOARD):
+                if nxt not in seen_forbidden:
+                    seen_forbidden.add(nxt)
+                    chain = [nxt]
+                    while parent[chain[-1]] is not None:
+                        chain.append(parent[chain[-1]])
+                    chains.append(chain[::-1])
+                continue  # no need to look beyond it
+            queue.append(nxt)
+    return chains
+
+
+def scan_dex(dexdump, apk):
+    scan = DexScan()
+    with zipfile.ZipFile(apk) as z, tempfile.TemporaryDirectory() as tmp:
+        for name in sorted(n for n in z.namelist() if re.fullmatch(r"classes\d*\.dex", n)):
+            path = os.path.join(tmp, name)
+            with open(path, "wb") as f:
+                f.write(z.read(name))
+            proc = subprocess.Popen([dexdump, "-d", path], stdout=subprocess.PIPE, text=True, errors="replace")
+            scan.feed(proc.stdout)
+            if proc.wait() != 0:
+                sys.exit(f"dexdump failed on {name} of {apk}")
+    return scan
+
+
+def url_host(url):
+    m = re.match(r"^([a-z][a-z0-9+.-]*)://([^/:?#@]*)(?::\d+)?(?:[/?#]|$)", url)
+    return (m.group(1), m.group(2).lower()) if m else (None, None)
+
+
+def dex_problems(scan, updater=False, voice=False):
+    """Problems found by [scan]: network classes outside the updater package, the keyboard reaching the updater, URLs."""
+    problems = []
+    allowed = (UPDATER_PREFIX,) if updater else ()
+    for cls, types in sorted(scan.network_refs.items()):
+        if cls.startswith(allowed) if allowed else False:
+            continue
+        if cls.startswith(LIBRARY_EXEMPT_PREFIXES):
+            continue
+        if voice and not cls.startswith(OWN_PREFIX):
+            continue  # the add-on's libraries are Kotlin's and its own modules; only its own classes are held to this
+        problems.append(f"network class used outside the updater package: {cls[1:-1]} uses {', '.join(sorted(types))}")
+    for cls, text in scan.own_cleartext:
+        problems.append(f"plain http:// URL in {cls[1:-1]}: {text}")
+    if updater:
+        if scan.updater_classes == 0:
+            problems.append("no class of the updater package (io.github.namanwtf.kaon.updater) is in the dex files: its class names must be "
+                            "kept (app/proguard-rules.pro) for this check to mean anything, or --updater is wrong")
+        for chain in keyboard_reaches_forbidden(scan.references):
+            problems.append("the keyboard reaches the updater or the Updates screen (directly or through helper classes): "
+                            + " -> ".join(c[1:-1] for c in chain))
+        for cls, text in scan.updater_urls:
+            scheme, host = url_host(text)
+            if scheme != "https" or host not in ALLOWED_HOSTS:
+                problems.append(f"URL in {cls[1:-1]} is not https to an allowed host ({', '.join(sorted(ALLOWED_HOSTS))}): {text}")
+    return problems
+
+
+
 def manifest_text(aapt2, apk):
     out = subprocess.run([aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", apk],
                          capture_output=True, text=True, check=True).stdout
@@ -242,14 +556,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--aapt2")
     ap.add_argument("--voice", action="store_true", help="this is the Kaon Voice add-on: RECORD_AUDIO is allowed, nothing else")
+    ap.add_argument("--updater", action="store_true",
+                    help="this is the keyboard WITH its update check: INTERNET and REQUEST_INSTALL_PACKAGES are allowed and required, "
+                         "with the network checks (cleartext off, network classes only in the updater package)")
     ap.add_argument("--debug", action="store_true", help="this is the debug keyboard: its test and tooling activities are expected")
     ap.add_argument("--allow", action="append", default=[], help="extra permission to allow (never INTERNET or RECORD_AUDIO)")
     ap.add_argument("apks", nargs="+")
     args = ap.parse_args()
+    if args.voice and args.updater:
+        ap.error("--voice and --updater cannot be combined")
     aapt2 = find_aapt2(args.aapt2)
     failed = False
     for apk in args.apks:
-        problems = permission_problems(permissions(aapt2, apk), voice=args.voice, extra=args.allow)
+        problems = permission_problems(permissions(aapt2, apk), voice=args.voice, extra=args.allow, updater=args.updater)
         manifest = manifest_text(aapt2, apk)
         components = parse_components(manifest)
         app_attrs, initializers = parse_application(manifest)
@@ -259,6 +578,9 @@ def main():
         else:
             problems += keyboard_problems(components, debug=args.debug)
             problems += initializer_problems(initializers)
+        if args.updater:
+            problems += cleartext_problems(app_attrs)
+            problems += network_config_problems(aapt2, apk, app_attrs)
         with zipfile.ZipFile(apk) as z:
             for name in z.namelist():
                 if name.endswith(".dex"):
@@ -266,6 +588,8 @@ def main():
                     for marker in TRACKER_MARKERS:
                         if marker in data:
                             problems.append(f"tracker/analytics class prefix {marker.decode()} in {name}")
+        problems += dex_problems(scan_dex(find_dexdump(aapt2), apk), updater=args.updater, voice=args.voice)
+        problems += native_problems(apk)
         if problems:
             failed = True
             print(f"FAIL {apk}")

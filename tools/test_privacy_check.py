@@ -11,6 +11,7 @@ _spec.loader.exec_module(pc)
 
 REC = "android.permission.RECORD_AUDIO"
 NET = "android.permission.INTERNET"
+INSTALL = "android.permission.REQUEST_INSTALL_PACKAGES"
 VIB = "android.permission.VIBRATE"
 
 
@@ -34,6 +35,36 @@ class PermissionPolicy(unittest.TestCase):
     def test_internet_cannot_be_allowed_by_flag(self):
         self.assertTrue(pc.permission_problems({NET}, extra=[NET]))
         self.assertTrue(pc.permission_problems({NET}, voice=True, extra=[NET]))
+        self.assertTrue(pc.permission_problems({NET, INSTALL, VIB}, extra=[NET, INSTALL]))
+
+    def test_allow_flag_cannot_grant_internet_or_the_installer_permission_to_the_keyboard(self):
+        # `--allow android.permission.INTERNET` on a keyboard APK (with or without --updater's other effects) is not a way in
+        for perm in (NET, INSTALL):
+            self.assertTrue(pc.permission_problems({VIB, perm}, extra=[perm]), perm)
+            self.assertTrue(pc.permission_problems({VIB, NET, INSTALL}, extra=[perm]), perm)
+            self.assertTrue(pc.permission_problems({REC, perm}, voice=True, extra=[perm]), perm)
+
+    def test_the_keyboard_with_its_update_check_may_have_internet_and_the_installer_permission(self):
+        self.assertEqual([], pc.permission_problems({VIB, NET, INSTALL}, updater=True))
+
+    def test_the_update_check_needs_both_permissions_and_the_flag_cannot_hide_a_missing_one(self):
+        for perms in ({VIB}, {VIB, NET}, {VIB, INSTALL}):
+            self.assertTrue(pc.permission_problems(perms, updater=True), perms)
+
+    def test_nothing_else_is_allowed_with_the_update_check(self):
+        self.assertTrue(pc.permission_problems({VIB, NET, INSTALL, REC}, updater=True))
+        self.assertTrue(pc.permission_problems({VIB, NET, INSTALL, "android.permission.WAKE_LOCK"}, updater=True))
+        for p in ("ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE", "CHANGE_NETWORK_STATE", "CHANGE_WIFI_STATE"):
+            self.assertTrue(pc.permission_problems({VIB, NET, INSTALL, "android.permission." + p}, updater=True, extra=["android.permission." + p]), p)
+
+    def test_the_voice_addon_never_gets_internet_or_the_installer_permission(self):
+        self.assertTrue(pc.permission_problems({REC, NET}, voice=True))
+        self.assertTrue(pc.permission_problems({REC, INSTALL}, voice=True))
+        self.assertTrue(pc.permission_problems({REC, NET, INSTALL}, voice=True, updater=True))
+
+    def test_without_the_flag_the_keyboard_has_neither(self):
+        self.assertTrue(pc.permission_problems({VIB, NET, INSTALL}))
+        self.assertTrue(pc.permission_problems({VIB, INSTALL}))
 
     def test_allow_flag_cannot_grant_recording_to_the_keyboard(self):
         self.assertTrue(pc.permission_problems({REC}, extra=[REC]))
@@ -210,6 +241,223 @@ class KeyboardPolicy(unittest.TestCase):
 
 
 XMLTREE_VOICE_NO_BACKUP = XMLTREE
+
+
+CONFIG_OK = """E: network-security-config (line=4)
+    E: base-config (line=5)
+      A: cleartextTrafficPermitted=false
+        E: trust-anchors (line=6)
+            E: certificates (line=7)
+              A: src="system" (Raw: "system")
+"""
+
+RESOURCES = """resource 0x7f0c0000 xml/method
+      () (file) res/xml/method.xml type=XML
+    resource 0x7f0c0001 xml/network_security_config
+      () (file) res/8G.xml type=XML
+    resource 0x7f0d0000 raw/other
+      () (file) res/raw/other.bin type=FILE
+"""
+
+
+class NetworkConfigPolicy(unittest.TestCase):
+    def test_cleartext_must_be_switched_off_and_a_config_named(self):
+        ok = {"usesCleartextTraffic": "false", "networkSecurityConfig": "@0x7f0c0001"}
+        self.assertEqual([], pc.cleartext_problems(ok))
+        self.assertTrue(pc.cleartext_problems({**ok, "usesCleartextTraffic": "true"}))
+        self.assertTrue(pc.cleartext_problems({"networkSecurityConfig": "@0x7f0c0001"}))
+        self.assertTrue(pc.cleartext_problems({"usesCleartextTraffic": "false"}))
+
+    def test_finds_the_config_file_even_when_resource_paths_are_shortened(self):
+        self.assertEqual("res/8G.xml", pc.resource_file(RESOURCES, "@0x7f0c0001"))
+        self.assertEqual("res/xml/method.xml", pc.resource_file(RESOURCES, "@0x7f0c0000"))
+        self.assertIsNone(pc.resource_file(RESOURCES, "@0x7f0c0002"))
+
+    def test_the_shipped_config_passes(self):
+        self.assertEqual([], pc.network_security_config_problems(CONFIG_OK))
+
+    def test_cleartext_anywhere_fails(self):
+        self.assertTrue(pc.network_security_config_problems(CONFIG_OK.replace("=false", "=true")))
+        extra = CONFIG_OK + """    E: domain-config (line=12)
+      A: cleartextTrafficPermitted=true
+"""
+        problems = pc.network_security_config_problems(extra)
+        self.assertTrue(any("domain-config" in p for p in problems))
+        self.assertTrue(any("cleartext" in p for p in problems))
+
+    def test_the_base_config_must_say_false_itself(self):
+        self.assertTrue(pc.network_security_config_problems(CONFIG_OK.replace("      A: cleartextTrafficPermitted=false\n", "")))
+        self.assertTrue(pc.network_security_config_problems("E: network-security-config (line=4)\n"))
+
+    def test_user_certificates_debug_overrides_and_pinning_fail(self):
+        self.assertTrue(pc.network_security_config_problems(CONFIG_OK.replace('"system" (Raw: "system")', '"user" (Raw: "user")')))
+        self.assertTrue(pc.network_security_config_problems(CONFIG_OK + "    E: debug-overrides (line=9)\n"))
+
+
+def dexdump(*classes):
+    """A fragment shaped like `dexdump -d`: (descriptor, [instruction lines]) per class."""
+    out = []
+    for desc, lines in classes:
+        out.append(f"  Class descriptor  : '{desc}'")
+        out += [f"      {l}" for l in lines]
+    return out
+
+
+UPD = "Lio/github/namanwtf/kaon/updater/Fetcher;"
+CONN = "invoke-virtual {v1}, Ljava/net/HttpURLConnection;.disconnect:()V // method@1eb9"
+
+
+def scan(*classes):
+    s = pc.DexScan()
+    s.feed(dexdump(*classes))
+    return s
+
+
+class DexPolicy(unittest.TestCase):
+    def problems(self, *classes, updater=True, voice=False):
+        return pc.dex_problems(scan(*classes), updater=updater, voice=voice)
+
+    def test_connections_in_the_updater_package_are_fine(self):
+        self.assertEqual([], self.problems((UPD, [CONN]), ("Lio/github/namanwtf/kaon/ui/screens/UpdatesScreen;", ["invoke-interface {v0}, Lio/github/namanwtf/kaon/ui/state/UpdatesHost;.check:()V"])))
+
+    def test_a_connection_anywhere_else_fails(self):
+        for cls in ("Lio/github/namanwtf/kaon/ime/KaonInputMethodService;", "Lio/github/namanwtf/kaon/updates/UpdateController;", "La/b;", "Lcom/somelib/Http;"):
+            problems = self.problems((UPD, [CONN]), (cls, [CONN]))
+            self.assertEqual(1, len(problems), (cls, problems))
+            self.assertIn(cls[1:-1], problems[0])
+
+    def test_without_the_flag_not_even_the_updater_package_may(self):
+        self.assertTrue(self.problems((UPD, [CONN]), updater=False))
+
+    def test_sockets_okhttp_webview_and_url_connections_are_network_classes(self):
+        for ref in ("Ljava/net/InetAddress;", "Ljava/net/Inet6Address;", "Ljava/net/InetSocketAddress;", "Ljava/net/Proxy;",
+                    "Ljava/net/Proxy$Type;", "Ljava/net/ProxySelector;", "Ljava/net/CookieManager;",
+                    "Ljava/net/Socket;", "Ljava/net/ServerSocket;", "Ljavax/net/ssl/SSLSocketFactory;", "Lokhttp3/OkHttpClient;", "Lokhttp3/OkHttpClient$Builder;",
+                    "Landroid/webkit/WebView;", "Landroid/net/ConnectivityManager;", "Landroid/net/http/HttpEngine;", "Landroid/app/DownloadManager;",
+                    "Ljava/nio/channels/SocketChannel;", "Ljava/net/HttpURLConnection;", "Ljava/net/URLConnection;"):
+            self.assertTrue(self.problems((UPD, []), ("Lx/Y;", [f"const-class v0, {ref} // type@1"])), ref)
+        self.assertTrue(self.problems((UPD, []), ("Lx/Y;", ["invoke-virtual {v0}, Ljava/net/URL;.openConnection:()Ljava/net/URLConnection; // method@1"])))
+        self.assertTrue(self.problems((UPD, []), ("Lx/Y;", ["invoke-virtual {v0}, Ljava/net/URL;.openStream:()Ljava/io/InputStream; // method@1"])))
+
+    def test_harmless_types_are_not_flagged(self):
+        for ref in ("Landroid/net/Uri;", "Ljava/net/URI;", "Ljava/net/URL;", "Ljava/net/UnknownHostException;", "Ljava/net/URLEncoder;", "Ljava/net/URISyntaxException;"):
+            self.assertEqual([], self.problems(("Lx/Y;", [f"const-class v0, {ref} // type@1"]), (UPD, [])), ref)
+
+    def test_library_helpers_of_unminified_builds_are_exempt_but_our_calls_to_them_are_not(self):
+        lib = ("Landroidx/core/net/DatagramSocketWrapper;", ["iget-object v0, v0, Ljava/net/Socket;.x"])
+        self.assertEqual([], self.problems((UPD, []), lib))
+        ours = ("Lio/github/namanwtf/kaon/ime/Foo;", ["invoke-static {v0}, Landroidx/core/net/ConnectivityManagerCompat;.isMetered:(Landroid/net/ConnectivityManager;)Z"])
+        self.assertTrue(self.problems((UPD, []), ours))
+
+    def test_the_voice_addon_is_held_to_it_for_its_own_classes(self):
+        self.assertTrue(self.problems(("Lio/github/namanwtf/kaon/voice/Foo;", [CONN]), updater=False, voice=True))
+        self.assertEqual([], self.problems(("Lkotlin/Lib;", [CONN]), updater=False, voice=True))
+
+    def test_the_keyboard_must_not_reach_the_updater(self):
+        for ref in ("Lio/github/namanwtf/kaon/updater/UpdateEngine;", "Lio/github/namanwtf/kaon/updates/UpdateController;",
+                    "Lio/github/namanwtf/kaon/ui/state/UpdatesHost;", "Lio/github/namanwtf/kaon/ui/screens/UpdatesScreenKt;"):
+            for cls in ("ime/KaonInputMethodService", "keyboard/KeyboardView", "gesture/FlickCase", "dictation/DictationController", "settings/KaonPrefs"):
+                problems = self.problems((UPD, []), (f"Lio/github/namanwtf/kaon/{cls};", [f"new-instance v0, {ref} // type@3"]))
+                self.assertEqual(1, len(problems), (cls, ref, problems))
+
+    def test_one_helper_between_the_keyboard_and_the_updater_does_not_hide_the_way(self):
+        # the case a direct-reference check misses: ime.TextUtil -> ui.state.ProbeHook -> updates.UpdateController
+        helper = ("Lio/github/namanwtf/kaon/ui/state/ProbeHook;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/updates/UpdateController;.get:()V"])
+        caller = ("Lio/github/namanwtf/kaon/ime/TextUtil;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/ui/state/ProbeHook;.run:()V"])
+        problems = self.problems((UPD, []), caller, helper, ("Lio/github/namanwtf/kaon/updates/UpdateController;", []))
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("ime/TextUtil -> io/github/namanwtf/kaon/ui/state/ProbeHook -> io/github/namanwtf/kaon/updates/UpdateController", problems[0])
+
+    def test_a_long_chain_and_a_cycle_are_followed(self):
+        def link(i, nxt):
+            return (f"Lio/github/namanwtf/kaon/ui/state/H{i};", [f"invoke-static {{v0}}, {nxt};.x:()V"])
+        chain = [("Lio/github/namanwtf/kaon/gesture/Start;", [f"invoke-static {{v0}}, Lio/github/namanwtf/kaon/ui/state/H0;.x:()V"])]
+        chain += [link(i, f"Lio/github/namanwtf/kaon/ui/state/H{i + 1}") for i in range(6)]
+        chain += [link(6, "Lio/github/namanwtf/kaon/ui/state/H0"), link(7, "Lio/github/namanwtf/kaon/ui/screens/UpdatesScreenKt")]
+        chain[7] = ("Lio/github/namanwtf/kaon/ui/state/H6;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/ui/state/H0;.x:()V",
+                                                              "invoke-static {v0}, Lio/github/namanwtf/kaon/ui/state/H7;.x:()V"])
+        problems = self.problems((UPD, []), *chain)
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("gesture/Start", problems[0])
+        self.assertIn("UpdatesScreenKt", problems[0])
+
+    def test_a_superclass_or_interface_counts_as_a_reference(self):
+        lines = ["Superclass        : 'Lio/github/namanwtf/kaon/ui/state/Base;'"]
+        base = ("Lio/github/namanwtf/kaon/ui/state/Base;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/updater/UpdateEngine;.x:()V"])
+        self.assertEqual(1, len(self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ime/Sub;", lines), base)))
+
+    def test_an_allowed_intermediate_class_is_not_walked_through(self):
+        refs = {"Lio/github/namanwtf/kaon/ime/A;": {"Lio/github/namanwtf/kaon/ui/state/Shared;"},
+                "Lio/github/namanwtf/kaon/ui/state/Shared;": {"Lio/github/namanwtf/kaon/updates/UpdateController;"}}
+        self.assertTrue(pc.keyboard_reaches_forbidden(refs))
+        self.assertEqual([], pc.keyboard_reaches_forbidden(refs, allow={"Lio/github/namanwtf/kaon/ui/state/Shared;"}))
+        self.assertEqual(frozenset(), pc.TRANSITIVE_ALLOW)  # nothing is allowed today: a change here is a decision to review
+
+    def test_the_settings_screens_and_the_glue_may_use_the_updater(self):
+        self.assertEqual([], self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ui/SettingsApp;", ["new-instance v0, Lio/github/namanwtf/kaon/updates/UpdateController;"]),
+                                           ("Lio/github/namanwtf/kaon/updates/UpdateController;", ["new-instance v0, Lio/github/namanwtf/kaon/updater/UpdateEngine;"])))
+
+    def test_the_keyboard_may_use_the_settings_hooks_that_are_not_the_updater(self):
+        self.assertEqual([], self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ime/KaonPrediction;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/ui/state/Hooks;.x"])))
+
+    def test_an_obfuscated_build_fails_closed(self):
+        problems = self.problems(("La;", [CONN]))
+        self.assertTrue(any("no class of the updater package" in p for p in problems))
+        self.assertTrue(any("outside the updater package" in p for p in problems))
+
+    def test_urls_in_the_updater_must_be_https_to_the_allowed_hosts(self):
+        def with_url(u):
+            return self.problems((UPD, [f'const-string v0, "{u}" // string@1']))
+        for u in ("https://api.github.com/repos/namanwtf/kaon/releases/latest", "https://github.com/namanwtf/kaon/releases/download/",
+                  "https://objects.githubusercontent.com/", "https://release-assets.githubusercontent.com", "https://github.com"):
+            self.assertEqual([], with_url(u), u)
+        for u in ("http://api.github.com/x", "https://example.com/x", "https://github.com.evil.example/", "https://evil.example/github.com",
+                  "ftp://github.com/x", "https://raw.githubusercontent.com/x", "https://user@github.com/x"):
+            self.assertTrue(with_url(u), u)
+
+    def test_a_plain_http_string_anywhere_in_our_code_fails(self):
+        problems = self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ui/state/Credits;", ['const-string v0, "http://example.com/" // string@1']))
+        self.assertTrue(any("http://" in p for p in problems))
+        self.assertEqual([], self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ui/state/Credits;", ['const-string v0, "https://example.com/" // string@1'])))
+
+
+class NativeLibraries(unittest.TestCase):
+    READELF = """Symbol table '.dynsym' contains 4 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND\x20
+     1: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND malloc@LIBC (2)
+     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND %s
+     3: 0000000000001000    40 FUNC    GLOBAL DEFAULT   12 %s
+"""
+
+    def test_libraries_that_import_networking_functions_fail(self):
+        for sym in ("socket", "connect", "getaddrinfo@LIBC (2)", "curl_easy_init", "SSL_connect", "sendto", "gethostbyname"):
+            self.assertTrue(pc.native_symbol_problems("lib/x/libfoo.so", self.READELF % (sym, "ok")), sym)
+
+    def test_a_library_that_only_defines_such_a_name_or_imports_harmless_ones_passes(self):
+        self.assertEqual([], pc.native_symbol_problems("lib/x/libfoo.so", self.READELF % ("memcpy@LIBC (2)", "connect")))
+
+    def test_the_three_libraries_of_the_keyboard_pass_when_a_build_is_at_hand(self):
+        import glob
+        import shutil
+        apks = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "build", "outputs", "apk", "*", "*.apk"))
+        if not apks or not shutil.which("readelf"):
+            self.skipTest("no built keyboard APK or no readelf here; CI runs the check on the real APKs")
+        for apk in apks:
+            self.assertEqual([], pc.native_problems(apk), apk)
+
+
+class HostListsAgree(unittest.TestCase):
+    def test_the_hosts_the_dex_check_allows_are_the_hosts_the_updater_may_call(self):
+        http = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "updater", "src", "main", "kotlin",
+                            "io", "github", "namanwtf", "kaon", "updater", "Http.kt")
+        import re
+        with open(http, encoding="utf-8") as f:
+            text = f.read()
+        block = re.search(r"val GITHUB = HostPolicy\(\s*setOf\((.*?)\)\s*,?\s*\)", text, re.S)
+        self.assertTrue(block, "HostPolicy.GITHUB was not found in Http.kt: update this test with it")
+        hosts = set(re.findall(r'"([^"]+)"', block.group(1)))
+        self.assertEqual(hosts, pc.ALLOWED_HOSTS)
 
 
 if __name__ == "__main__":

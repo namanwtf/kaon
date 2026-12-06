@@ -1,5 +1,5 @@
-// Keyboard-side client for the Kaon Voice add-on. Declares no permissions (only <queries>), so a keyboard
-// that depends on it still has no INTERNET and no RECORD_AUDIO. Also holds the wire protocol, which the
+// Keyboard-side client for the Kaon Voice add-on. Declares no permissions (only <queries>), so depending on
+// it adds no INTERNET and no RECORD_AUDIO. Also holds the wire protocol, which the
 // add-on shares (:voice depends on this module).
 plugins {
     id("com.android.library")

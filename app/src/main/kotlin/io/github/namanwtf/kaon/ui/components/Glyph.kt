@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Small line icons drawn with canvas primitives on a 24 x 24 grid (no icon library needed). Decorative. */
-enum class Glyph { KEYBOARD, GESTURE, PALETTE, GLOBE, MIC, SHIELD, INFO, CHECK, LAYERS }
+enum class Glyph { KEYBOARD, GESTURE, PALETTE, GLOBE, MIC, SHIELD, INFO, CHECK, LAYERS, UPDATE }
 
 @Composable
 fun GlyphIcon(glyph: Glyph, tint: Color, modifier: Modifier = Modifier, size: Dp = 24.dp) {
@@ -92,6 +92,19 @@ private fun DrawScope.drawGlyph(glyph: Glyph, tint: Color) {
         Glyph.CHECK -> {
             line(5f, 12.5f, 9.8f, 17.2f)
             line(9.8f, 17.2f, 19f, 7.2f)
+        }
+        Glyph.UPDATE -> {
+            // an arrow down into a tray
+            line(12f, 4f, 12f, 14.5f)
+            line(12f, 14.5f, 7.8f, 10.3f)
+            line(12f, 14.5f, 16.2f, 10.3f)
+            val tray = Path().apply {
+                moveTo(4.5f * u, 15f * u)
+                lineTo(4.5f * u, 19.5f * u)
+                lineTo(19.5f * u, 19.5f * u)
+                lineTo(19.5f * u, 15f * u)
+            }
+            drawPath(tray, tint, style = stroke)
         }
         Glyph.LAYERS -> {
             val top = Path().apply {

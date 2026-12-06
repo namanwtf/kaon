@@ -10,6 +10,7 @@ enum class Route(val id: String) {
     LANGUAGES("languages"),
     VOICE("voice"),
     PRIVACY("privacy"),
+    UPDATES("updates"),
     ABOUT("about"),
     LICENCES("licences");
 

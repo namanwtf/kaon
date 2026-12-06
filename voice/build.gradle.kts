@@ -1,5 +1,5 @@
-// Kaon Voice: the optional dictation add-on. A separate APK so the keyboard stays small and verifiably
-// offline (no RECORD_AUDIO, no INTERNET in the keyboard) and the speech model ships only to people who
+// Kaon Voice: the optional dictation add-on. A separate APK so the keyboard stays small, has no RECORD_AUDIO and
+// holds INTERNET only for its user-tapped update check, and the speech model ships only to people who
 // want it. This module has RECORD_AUDIO and no INTERNET. See docs/VOICE.md.
 plugins {
     id("com.android.application")
@@ -33,8 +33,8 @@ android {
         applicationId = "io.github.namanwtf.kaon.voice"
         minSdk = 26
         targetSdk = 37
-        versionCode = 102
-        versionName = "0.1.2"
+        versionCode = 103
+        versionName = "0.1.3"
         if (!splitAbis) {
             ndk { abiFilters += kaonAbis }
         }

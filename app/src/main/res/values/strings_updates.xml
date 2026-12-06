@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- home -->
+    <string name="ui_nav_updates">Updates</string>
+    <string name="ui_nav_updates_summary">Check GitHub for a newer version, only when you tap</string>
+    <string name="ui_nav_updates_available">Version %1$s is available</string>
+
+    <!-- the Updates screen -->
+    <string name="ui_upd_title">Updates</string>
+    <string name="ui_upd_intro">Kaon only goes online when you ask, or when you have switched on the check below. When you tap Check for updates, it asks GitHub for the newest Kaon release. Downloading and installing are separate taps, and Android asks you to confirm the install.</string>
+    <string name="ui_upd_installed">You have Kaon %1$s.</string>
+    <string name="ui_upd_test_build">This is a test build, which a release cannot replace. Checking works; downloading is switched off.</string>
+    <string name="ui_upd_check">Check for updates</string>
+    <string name="ui_upd_check_again">Check again</string>
+    <string name="ui_upd_checking">Asking GitHub for the latest release...</string>
+    <string name="ui_upd_up_to_date">You are up to date. The latest release is %1$s, you have %2$s.</string>
+    <string name="ui_upd_available">Kaon %1$s is available. You have %2$s.</string>
+    <string name="ui_upd_available_size">Kaon %1$s is available (%3$s MB). You have %2$s.</string>
+    <string name="ui_upd_download">Download</string>
+    <string name="ui_upd_downloading">Downloading... %1$d%%</string>
+    <string name="ui_upd_downloading_unknown">Downloading...</string>
+    <string name="ui_upd_checking_download">Checking the download...</string>
+    <string name="ui_upd_cancel">Cancel</string>
+    <string name="ui_upd_ready">Downloaded and checked: the checksum, the package name and the signing key all match this app. Tap Install; Android asks you to confirm.</string>
+    <string name="ui_upd_install">Install</string>
+    <string name="ui_upd_discard">Delete download</string>
+    <string name="ui_upd_needs_permission">Android needs your permission before Kaon can install an update. Allow it in the screen that opened, come back and tap Install again.</string>
+    <string name="ui_upd_dismiss">Dismiss</string>
+    <string name="ui_upd_installing">Handing the update to Android...</string>
+    <string name="ui_upd_waiting">Waiting for you to confirm in Android\'s installer.</string>
+    <string name="ui_upd_show_installer">Show the installer</string>
+    <string name="ui_upd_try_again">Try again</string>
+    <string name="ui_upd_notes_title">What is new</string>
+    <string name="ui_upd_voice">A newer Kaon Voice add-on (%1$s) is in this release. The add-on is not installed from here: open the release page to get it.</string>
+    <string name="ui_upd_open_release">Open the release page</string>
+    <string name="ui_upd_section_options">Options</string>
+    <string name="ui_upd_auto">Check when Kaon settings opens</string>
+    <string name="ui_upd_auto_summary">Off by default. If you turn it on, Kaon asks GitHub once each time you open its settings from the launcher, only while they are on screen. Typing never triggers it.</string>
+    <string name="ui_upd_section_sent">What is sent</string>
+    <string name="ui_upd_sent_body">One plain HTTPS request to api.github.com with the name Kaon-Updater, then, if you tap Download, the APK and its checksum list from github.com. GitHub sees your IP address and the time, as any website does. The update check sends nothing else: no account, no device id, no cookies, no analytics, and nothing you typed. Only the update code in Kaon\'s source uses the network. Android gives the permission to the whole app, so keeping typing apart from it is checked by Kaon\'s tests and build checks, not enforced by the system.</string>
+
+    <!-- failures: one sentence each -->
+    <string name="ui_upd_err_network">Could not reach GitHub. Check your connection and try again.</string>
+    <string name="ui_upd_err_http">GitHub answered with an error (%1$s). Try again later.</string>
+    <string name="ui_upd_err_rate">GitHub is asking for a pause. Try again in a while.</string>
+    <string name="ui_upd_err_bad_response">GitHub\'s answer was not what Kaon expected, so nothing was changed.</string>
+    <string name="ui_upd_err_too_large">The file is bigger than Kaon allows, so it was not downloaded.</string>
+    <string name="ui_upd_err_redirect">The download pointed somewhere Kaon does not trust, so it was stopped.</string>
+    <string name="ui_upd_err_no_release">There is no published release to offer right now.</string>
+    <string name="ui_upd_err_no_apk">The newest release has no download for this phone.</string>
+    <string name="ui_upd_err_no_checksum">The newest release has no checksum list, so it cannot be verified and was not downloaded.</string>
+    <string name="ui_upd_err_checksum">The download does not match its published checksum, so it was deleted.</string>
+    <string name="ui_upd_err_unreadable">The download is not a readable app, so it was deleted.</string>
+    <string name="ui_upd_err_package">The download is a different app (%1$s), so it was deleted.</string>
+    <string name="ui_upd_err_not_newer">The download is not newer than this version, so it was deleted.</string>
+    <string name="ui_upd_err_signer">The download is not signed with the same key as this app, so it was deleted.</string>
+    <string name="ui_upd_err_storage">Kaon could not write the file. Free some space and try again.</string>
+    <string name="ui_upd_err_cancelled">Cancelled.</string>
+    <string name="ui_upd_err_test_build">This is a test build: a release cannot replace it.</string>
+    <string name="ui_upd_err_install">Android did not install the update.</string>
+    <string name="ui_upd_err_install_detail">Android did not install the update: %1$s</string>
+</resources>

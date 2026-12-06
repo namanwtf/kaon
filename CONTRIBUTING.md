@@ -4,15 +4,19 @@ Thanks for helping. Kaon is a private, battery-friendly keyboard, so a few rules
 
 ## Ground rules
 
-* **No network.** The keyboard declares no `INTERNET` permission and CI fails if that changes
-  (`tools/privacy_check.py`). Do not add analytics, crash reporters, or anything that talks to a server.
+* **No network, except the update check the user taps.** The one network feature is Settings, Updates (`:updater` and
+  `app/.../updates`, see `docs/UPDATES.md`): it runs only on a tap, talks only to GitHub over HTTPS, and sends nothing
+  of the user's. Network code (`java.net`, sockets, HTTP libraries) may exist only in `:updater`, the keyboard service
+  must never reach it, and `INTERNET` is declared only by the keyboard (never the Kaon Voice add-on); CI fails if that
+  changes (`NetworkIsolationTest`, `tools/privacy_check.py`). Do not add analytics, crash reporters, or anything else that
+  talks to a server.
 * **No background work.** No wake locks, polling or foreground services. The only services are the keyboard itself and
   the Kaon Voice add-on's dictation service.
 * **Learned data stays on the device** and is never learned in incognito or password fields.
 * **Everything is built in CI.** For a small change you can just open a pull request: the checks (build, unit tests,
   lint, privacy check, and emulator tests for code changes) run for you.
 * To run tests locally you need a JDK 21 and the Android SDK (`ANDROID_HOME` set). Then `./gradlew test` runs the whole
-  unit suite, and for one module, for example `./gradlew :prediction:test` (also `:swipe`, `:gestures`, `:voicecleanup`).
+  unit suite, and for one module, for example `./gradlew :prediction:test` (also `:swipe`, `:gestures`, `:voicecleanup`, `:updater`).
 * Keep pull requests small and focused, and describe what changed and why in the commit message.
 * Kaon is GPL-3.0. Do not paste in code you cannot license that way, and do not copy code from other keyboards. The
   few third-party pieces are credited in the README and `NOTICE` files.
@@ -39,7 +43,7 @@ Look for issues labelled **good first issue**. Typical ones:
 
 * [ ] Tests added or updated for behaviour changes.
 * [ ] The unit tests pass (or CI is green).
-* [ ] No new permissions, no network, no tracking.
+* [ ] No new permissions, no new network use (the update check is the only one), no tracking.
 * [ ] Docs updated when behaviour changes (`docs/`, module `docs/` folders), and a line in `CHANGELOG.md` for
       user-visible changes (add an "Unreleased" section at the top if there is none).
 

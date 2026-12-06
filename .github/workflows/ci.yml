@@ -40,8 +40,10 @@ jobs:
           python3 -I tools/test_crash_patterns.py
       - name: Debug APK
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :app:assembleDebug
-      - name: Privacy check (no network permission, no trackers)
-        run: python3 -I tools/privacy_check.py --debug app/build/outputs/apk/debug/*.apk
+      # INTERNET and REQUEST_INSTALL_PACKAGES are allowed for the keyboard's user-tapped update check only (--updater): cleartext
+      # off, network classes only in the updater package, URLs only to GitHub. See docs/UPDATES.md.
+      - name: Privacy check (network only for the update check, no trackers)
+        run: python3 -I tools/privacy_check.py --debug --updater app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: kaon-debug-apk
@@ -86,7 +88,7 @@ jobs:
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :voiceclient:testDebugUnitTest :voice:testDebugUnitTest
       - name: Debug APK
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon :voice:assembleDebug
-      - name: Privacy check (microphone only, no network permission)
+      - name: Privacy check (microphone only, no network permission, no network classes)
         run: python3 -I tools/privacy_check.py --voice voice/build/outputs/apk/debug/*.apk
       # The minified release variant (R8, resource shrinking, release wiring), unsigned, one ABI: proves the
       # release configuration still builds and passes the same checks before it reaches the release workflow.

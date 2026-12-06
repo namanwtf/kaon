@@ -17,6 +17,15 @@ val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
     .filter { it.name.endsWith(".kdic") && it.name.removeSuffix(".kdic") !in layoutLanguages }
     .map { it.name }.sorted()
 
+// -Pkaon.qaSwipeDefault=true|false: whether the qa build type has swipe typing on by default (see the qa build type below). Anything
+// else is an error: the value goes straight into the generated BuildConfig, where a typo would not fail the build but would
+// silently build with another default (or not compile at all).
+val qaSwipeDefault: String = when (val v = project.findProperty("kaon.qaSwipeDefault")?.toString()) {
+    null -> "true"
+    "true", "false" -> v
+    else -> throw GradleException("-Pkaon.qaSwipeDefault must be exactly 'true' or 'false', not '$v'")
+}
+
 androidComponents {
     // the QA build type is built and installed, not unit tested (the debug and release variants already are)
     beforeVariants(selector().withBuildType("qa")) { variant ->
@@ -42,8 +51,8 @@ android {
         applicationId = "io.github.namanwtf.kaon"
         minSdk = 26
         targetSdk = 37
-        versionCode = 102
-        versionName = "0.1.2"
+        versionCode = 103
+        versionName = "0.1.3"
         if (!splitAbis) {
             ndk { abiFilters += kaonAbis }
         }
@@ -94,7 +103,7 @@ android {
             isDebuggable = false
             // the one deliberate difference from release: CI exercises the neural swipe model in the minified build
             // (-Pkaon.qaSwipeDefault=false builds the qa type with the shipped default, for the CI leg that runs it)
-            buildConfigField("boolean", "SWIPE_TYPING_DEFAULT", project.findProperty("kaon.qaSwipeDefault")?.toString() ?: "true")
+            buildConfigField("boolean", "SWIPE_TYPING_DEFAULT", qaSwipeDefault)
         }
     }
 
@@ -155,6 +164,7 @@ dependencies {
     implementation(project(":gestures"))
     implementation(project(":voicecleanup"))
     implementation(project(":voiceclient")) // the dictation client: no permissions, only <queries> for the add-on
+    implementation(project(":updater"))     // the user-tapped update check: the only network code (reached from the settings screens only)
 
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.customview:customview:1.1.0") // ExploreByTouchHelper: TalkBack access to the canvas-drawn keys

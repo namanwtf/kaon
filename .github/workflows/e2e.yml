@@ -59,6 +59,9 @@ jobs:
       - name: Build the app and test APKs
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
 
+      - name: Privacy check of the debug APK (network only for the update check)
+        run: python3 -I tools/privacy_check.py --debug --updater app/build/outputs/apk/debug/*.apk
+
       - name: Emulator tests
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
@@ -163,6 +166,11 @@ jobs:
       # split per ABI like the release workflow does: the x86_64 APK is what the emulator installs
       - name: Build the minified QA APKs
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true -Pkaon.qaSwipeDefault=${{ matrix.swipe == 'off' && 'false' || 'true' }} :app:assembleQa
+
+      # The minified (R8) APKs are the ones whose dex is closest to the release: the check that only the updater package reaches
+      # network classes (it needs the kept class names, app/proguard-rules.pro) is only meaningful here.
+      - name: Privacy check of the minified APKs (network only for the update check)
+        run: python3 -I tools/privacy_check.py --debug --updater app/build/outputs/apk/qa/*.apk
 
       - name: Run it on an emulator
         uses: reactivecircus/android-emulator-runner@v2.38.0

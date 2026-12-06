@@ -21,6 +21,7 @@ import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.KaonUiHooks
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
+import io.github.namanwtf.kaon.updates.UpdateController
 
 /**
  * The launcher screen and the keyboard's settings entry. Opens straight into Compose: preferences are plain
@@ -33,6 +34,10 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     private val uiPrefs by lazy { UiPrefs.from(this) }
     private val voice by lazy { KaonUiHooks.voiceAddon(this) }
     private val learned by lazy { KaonUiHooks.learnedData(this) }
+
+    // The updater: created here, by the settings app, and nowhere else (the keyboard service never touches it). It does nothing
+    // until a tap, or until onCreate below if the user switched "check when settings open" on.
+    private val updates by lazy { UpdateController.get(this) }
 
     private var imeStatus by mutableStateOf(ImeStatus.NONE)
     private var voiceState by mutableStateOf(VoiceAddonState.NOT_INSTALLED)
@@ -51,8 +56,16 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 learned = learned,
                 versionName = BuildConfig.VERSION_NAME,
                 platform = this,
+                updates = updates,
             )
         }
+        // Leftovers of an earlier update are removed at every start, also when Android restored the screen after the process
+        // had been killed (it does nothing while a download or an install of this process is under way). The opt-in check
+        // runs only for a fresh start from the launcher or the system's keyboard settings entry (action MAIN), not after a
+        // rotation or a restore, and not when another app starts this activity with some other intent. SettingsActivity is
+        // exported, so any app can still start it with a MAIN intent: that triggers at most one check, with the switch on.
+        updates.cleanLeftovers()
+        updates.checkOnOpenIfEnabled(intent?.action, restored = savedInstanceState != null)
     }
 
     // The state can only change while the user is in the system settings or the picker, i.e. while this screen is

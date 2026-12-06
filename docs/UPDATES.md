@@ -1,0 +1,171 @@
+# In-app updates
+
+From 0.1.3 the keyboard app can check for a newer release, download it and hand it to Android's installer, **only when
+you tap**. This reverses the earlier rule that the keyboard has no `INTERNET` permission, on purpose (see
+[DECISIONS.md](DECISIONS.md)); this page says exactly what it does, what it costs in privacy, and how that is held in
+place. The Kaon Voice add-on is not affected: it has no `INTERNET` permission and is never updated from the keyboard.
+
+## What you see
+
+Settings, **Updates** (a row on the home list):
+
+1. **Check for updates** (one tap): one request to GitHub for the newest release. The screen says whether you are up to
+   date, or shows the new version, its release notes (plain text, cut at 1200 characters) and the size.
+2. **Download** (second tap): the APK for your phone and the release's checksum list are downloaded; progress is shown
+   and **Cancel** works at any time. The file is then checked (below).
+3. **Install** (third tap): the checked file is handed to Android's own installer, which asks you to confirm. If Android
+   has not yet allowed Kaon to install apps ("Install unknown apps"), the system screen for that opens first and you come
+   back and tap Install again.
+
+There is one option, **Check when Kaon settings opens**, **off by default**. If you turn it on, the check of step 1 runs
+once each time you open the settings app (a fresh start, not a rotation), only while the settings are on screen. It never
+downloads or installs anything by itself.
+
+## What goes over the network
+
+Only these, HTTPS only (`usesCleartextTraffic=false` and a network security config that allows no cleartext traffic and
+trusts only the system certificate authorities):
+
+| When | Request | Host |
+|---|---|---|
+| Check | `GET /repos/namanwtf/kaon/releases/latest` | `api.github.com` |
+| Download | `GET` of `SHA256SUMS.txt` and of `kaon-<version>-<abi>.apk` from the release | `github.com`, which redirects to `release-assets.githubusercontent.com` or `objects.githubusercontent.com` |
+
+Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
+are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
+apps, no telemetry. What GitHub necessarily sees is what any web request shows: your IP address, the time, the TLS
+handshake, and that the client calls itself Kaon-Updater and asked for these two files. A redirect to any other host,
+to plain http, with user info or on another port is refused; so are more than five redirects.
+
+Not sent, ever: anything you type, your learned words, your settings, which languages you use.
+
+## How the download is checked
+
+Before the installer sees the file (and the file is deleted when any of these fails):
+
+1. Its SHA-256 equals the entry for it in `SHA256SUMS.txt` of the same release (a size over 100 MB, a size different from
+   the release's listing, or a cut-off download also fail).
+2. `PackageManager.getPackageArchiveInfo` can read it, and its **package name is ours**, its **version code is higher**
+   than the installed one, and its **signing certificates (all of them) are exactly those of the installed app**.
+3. When the file is handed to Android's installer it is hashed again **while it is copied into the install session**, and
+   the digest must still equal the one it was verified with in step 1; if the file changed on disk in between, the
+   session is abandoned and the file deleted. (The signer check of step 2 is not repeated: the bytes that reach the
+   session are the bytes that passed it.)
+4. Later, Android's installer applies its own rule, which is the same: an update must be signed by the same key.
+
+The checksum list comes from the same GitHub release as the APK, so step 1 catches corruption and mix-ups, not a
+compromised release; what protects against a replaced APK is the signing key check (2 and 3).
+
+Other rules: only the latest *published* release is considered (drafts and pre-releases are ignored); an update is
+offered only when its version is **higher** than the installed one (never a downgrade); the APK is chosen by your phone's
+ABI list in its own order of preference, falling back to the universal APK. If the release has a newer Kaon Voice add-on
+than the one installed, the screen only says so and offers to open the release page in your browser; it never
+downloads or installs the add-on. Debug and QA builds (other application ids) can check but not download.
+
+Files live in the app's cache folder `updates/`, are deleted after the installer has taken them, on failure, when you
+discard the download, and every time the settings start with nothing in progress (also after Android restored the
+screen following a killed process). While the file is being handed over, or the installer's confirmation is on screen,
+**Dismiss** gives the attempt up: the install session is abandoned, the file deleted and the offer shown again; a late
+answer of the abandoned session is ignored. A Dismiss that comes while the session is still being created is caught too:
+the installer step checks a cancelled flag right after the session exists and again before the commit, and the flag is
+set before the session is abandoned, so a Dismiss is noticed before the commit (tested with a fake PackageInstaller that
+cancels at exactly that point). A Dismiss that lands in the instant between the last check and the system's own commit can
+still lose that race: the session is then committed but no confirmation is ever shown to the user, and Android never
+installs an update without the user's confirmation.
+
+The optional check ("Check when Kaon settings opens", off by default) runs once, only when the settings are started with
+the `MAIN` action (the launcher, or the keyboard's entry in Android's input settings), never after a rotation or a
+restore, and never from the keyboard. `SettingsActivity` is exported (it is the launcher entry), so any app can start it
+with a `MAIN` intent; with the switch on that costs one request to GitHub, which carries nothing about you or the
+caller. With the switch off, starting the activity does nothing on the network.
+
+## What it adds to the app
+
+* Permissions `INTERNET` and `REQUEST_INSTALL_PACKAGES` (the second only so that Android lets the app ask to install an
+  update). Nothing else: no network state, no foreground service, no wake lock.
+* No new component at all: no service, receiver, job, alarm or provider. The installer's result arrives on a receiver
+  that is registered only while an install session is open. No FileProvider is needed either: the APK is streamed into a
+  `PackageInstaller` session.
+* Code: `updater/` (a pure Kotlin module: the only code that opens a connection, through `HttpURLConnection`, no new
+  dependency) and `app/.../updates/` (the glue: one background thread, PackageManager, PackageInstaller), reached from
+  the settings screens only.
+
+## How it is held in place
+
+The honest statement first: this is a **code and review boundary, not an operating-system one**. The keyboard service and
+the updater share a process and a UID, and Android grants `INTERNET` to the whole app. A keyboard that holds `INTERNET`
+could, in principle, be changed to send typing; what stops that is that the code to do it cannot be added without failing
+these checks (and without a reviewer seeing the diff), not that the system forbids it. The checks:
+
+* `updater/.../NetworkIsolationTest` (runs with `./gradlew test`): no source of any other module uses `java.net`,
+  `javax.net`, sockets, OkHttp, Retrofit, Ktor, `HttpURLConnection`, `WebView`, `DownloadManager`,
+  `ConnectivityManager`, `ProcessBuilder` or the like; no native source uses sockets; `INTERNET` and
+  `REQUEST_INSTALL_PACKAGES` are declared only in the keyboard's main manifest, never network *state*; only `:app`
+  depends on `:updater`, and `:updater` depends on no module.
+* `app/.../updates/UpdaterBoundaryTest`: only the `ui` and `updates` packages refer to the updater; the keyboard
+  service and its packages (`ime`, `keyboard`, `gesture`, `dictation`, `settings`) reach neither the updater, nor the
+  glue, nor the Updates screen **through any chain of helper files**: it builds a file-level reference graph of the
+  sources and walks its transitive closure from every keyboard file (a helper in `ui/state` that the keyboard calls and
+  that calls the glue is found, and a test with exactly that case proves it). A source scan cannot see a member that is
+  only implied by type inference, so the source scan is a tripwire that over-approximates (a name two files declare links
+  to both) and the APK check below is the authoritative one. The manifest has no application class, receiver,
+  boot hook, job service or extra service.
+* `tools/privacy_check.py --updater` on every built keyboard APK (debug in CI, the minified QA builds in the emulator
+  jobs, the signed release APKs before publishing): `INTERNET` and `REQUEST_INSTALL_PACKAGES` only with the flag and
+  only together; cleartext off and a network security config with a single base rule and no user certificates; in the
+  **dex files** (read with the SDK's `dexdump`), network classes (sockets, `HttpURLConnection`, `InetAddress`, proxies,
+  cookie handlers, OkHttp, WebView, `DownloadManager`, ...) are referenced only by classes of the updater package; the
+  class reference graph of our own classes is walked from every keyboard class (service, view, gestures, dictation,
+  settings preferences) and fails if it reaches the updater, the glue, the Updates screen or its host interface, directly
+  or through any number of helper classes, printing the chain; every URL string in the updater is https to one of the
+  four hosts above; and no native library (`.so`, checked with `readelf --dyn-syms`) imports `socket`, `connect`,
+  `getaddrinfo` and the like (a tripwire by name, not a proof). Intermediate classes could be exempted from the walk in
+  `TRANSITIVE_ALLOW` in the script; it is empty, and filling it is a decision to review. `--allow` cannot grant
+  `INTERNET` or `REQUEST_INSTALL_PACKAGES`, and a Python test compares the hosts the check allows with the ones in
+  `HostPolicy.GITHUB`.
+  The same script rejects `INTERNET` for the voice add-on whatever flag is given. The class names are kept by an R8 rule
+  so that this works on the minified APKs, and the check fails if it cannot find them.
+* Unit tests: version comparison (SemVer), release JSON parsing (drafts, pre-releases, malformed documents, foreign
+  asset links), asset choice by ABI, checksum parsing and verification, redirect handling, size limits and cancellation
+  against a fake HTTP client, the package/version/signer decision, the digest check at the installer, the controller's
+  states (including Dismiss while installing and while waiting), and every state of the Updates screen.
+* The emulator jobs open the Updates screen on the minified build and on the debug build. **No test taps "Check for
+  updates"**: nothing in CI calls GitHub.
+
+### What the closure check cannot see
+
+The walk follows references that are written down in the code (in the dex files: calls, fields, types, constants,
+superclasses, interfaces). It does **not** see:
+
+* a **runtime registry**: an interface or `Runnable` held in a shared object that the settings side fills in at run time
+  and the keyboard calls (the keyboard would never name the updater, only the interface);
+* **reflection and class names in strings** (`Class.forName("...")`, a component name in an `Intent`);
+* what happens in another process.
+
+These are closed by review, not by the tool: a change that adds a callback hook shared between the keyboard and the
+settings side is exactly what a reviewer must read. The URL check only covers the updater's own strings.
+
+Code in the keyboard that needs to open the settings must **start them by action or component string** (an `Intent` with
+the class name as a string, or the `MAIN` action and the package), never by writing `SettingsActivity` in the keyboard's
+sources: the activity's class references the settings app, and with it the Updates screen, so the closure check would
+(rightly) fail. If a reference is ever really needed, the class in between goes into `TRANSITIVE_ALLOW` in
+`tools/privacy_check.py` with a written reason, and a test pins the entry (the one that pins the list empty today,
+`test_an_allowed_intermediate_class_is_not_walked_through`, is changed in the same commit).
+
+## Turning it off
+
+There is no setting that removes the permission. If you do not want the keyboard to have it: do not tap Check for updates
+(it never runs on its own unless you switch on the option), do not allow "Install unknown apps" for Kaon, or install
+updates by hand or with a store app (Obtainium, for example) as before. A phone or ROM that lets you revoke the network
+permission of an app can do so; the keyboard works without it.
+
+## Not verified
+
+* No real phone: the check, the download and the install were exercised only against fakes in unit tests, and the screen
+  only on emulators without a tap on the button. The first real run is the first time the code talks to GitHub and to
+  Android's installer (session API, the confirmation, the "Install unknown apps" screen on real devices, the behaviour of
+  OEM installers).
+* The signer comparison uses the app's *current* signers; a key rotation (APK Signature Scheme v3 lineage) would be
+  refused as a mismatch until this is changed. Kaon has not rotated its key.
+* GitHub's anonymous API limit (60 requests an hour per IP) is reported as "asking for a pause"; shared networks can
+  reach it.

@@ -57,8 +57,9 @@ class ThreadSaveScheduler : SaveScheduler {
 
 /**
  * The user's learned words and word pairs, one [UserDictionary] per language, kept in app-private files
- * (`userdict_<language>.txt` in [dir]). The data never leaves the device: there is no network code anywhere in the app,
- * and the only ways out are the explicit export and import below.
+ * (`userdict_<language>.txt` in [dir]). The data never leaves the device: there is no network code in the keyboard (the only
+ * network code is the settings' user-tapped update check, which sends nothing of this), and the only ways out are the explicit
+ * export and import below.
  *
  *  - A language's file is read the first time it is needed.
  *  - [changed] marks a language dirty; the file is written once, [saveDelayMs] after the first change (not on every key),

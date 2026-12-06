@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.1.3
+
+**New signing key.** Kaon moved to a fresh repository and a new release signing key. Android refuses to install an app over
+one signed with a different key, so if an earlier Kaon (0.1.0 to 0.1.2, or the first 0.1.3) is installed, **uninstall it once
+before installing this release**. Your settings and learned words are lost with the uninstall. From this release on, updates
+install over each other and the in-app updater accepts only releases signed with the same key.
+
+Kaon can now update itself, when you ask it to. This is a deliberate change of one of Kaon's rules, so it comes first.
+
+### Changed
+
+- **The keyboard app now has the `INTERNET` permission, and `REQUEST_INSTALL_PACKAGES`.** Until now it had neither. They
+  are there for one thing: Settings, Updates. Nothing goes online by itself. When you tap **Check for updates**, Kaon asks
+  `api.github.com` for the latest release of namanwtf/kaon (one request, with the user agent `Kaon-Updater` and nothing
+  about you or your phone). If a newer version exists you can tap **Download**, which fetches the APK and its
+  `SHA256SUMS.txt` from GitHub, and then **Install**, which hands the file to Android's own installer, which asks you to
+  confirm. Kaon deletes the download unless its SHA-256 matches, it is Kaon's package, its version is higher and it is
+  signed with exactly the same certificate as the installed app; and the file is hashed again while it is copied into
+  the installer, so one that changed in between is refused. It never offers a downgrade or a pre-release. While the
+  file is being handed over or Android's confirmation is on screen, **Dismiss** gives the attempt up.
+- **How little it is used.** No background work, no polling, no alarms, no boot hook, no service. The keyboard itself
+  (the part that sees what you type) has no network code. There is an optional switch, off by default, "Check when
+  Kaon settings opens", which repeats the check step when you open the settings app from the launcher (not after a
+  rotation, and not when another app starts it with a different intent; the settings screen is exported, so an app can
+  still start it and cause that one check while the switch is on). HTTPS only, GitHub hosts only, cleartext traffic
+  refused.
+- **What this does not do.** Android grants `INTERNET` to the whole app, not to parts of it, so the separation between
+  typing and the updater is a rule enforced in the source and in CI (all network code is in one module, tests and the
+  APK check fail if network classes appear elsewhere, or if any keyboard class can reach the updater through any chain
+  of helper classes, or if a native library imports networking functions; a callback registered at run time or a class
+  named in a string is not seen by them and is left to review), not a wall the system enforces. See
+  [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/UPDATES.md](docs/UPDATES.md). If you do not accept that, stay on
+  0.1.2 or earlier.
+- **The Kaon Voice add-on is unchanged.** It still has no `INTERNET` permission and no network code, and CI still fails
+  if it ever gets one. Only its version number moves, to 0.1.3. The updater does not install the add-on: it only says
+  when a newer add-on is in the release and opens the release page in your browser.
+- The wording that said the keyboard has no internet access (settings, setup, README) now says what is true, and no
+  longer claims more than is enforced: the privacy screen says the update check never sends what you type, not that
+  nothing can ever leave the phone.
+
+### Fixed
+
+- Small leftovers from 0.1.2 (their own commit, ab431013): wording in the testing notes, the settings row is named
+  "Gestures and swipe typing" where the docs and the setup screen mean it, the `-Pkaon.qaSwipeDefault` build option now
+  only accepts `true` or `false`, and a very long line in this changelog is wrapped.
+
+### Not verified
+
+- The update flow has not been run on a real phone, and no test calls GitHub. The install step through Android's
+  installer has not been seen working on a device; it is covered by unit tests with fakes only.
+
 ## 0.1.2
 
 A fix for 0.1.1, which closed down on at least one real phone (an Honor Magic V6, Android 16) the moment its keyboard
@@ -13,9 +64,10 @@ by default; the rest is safeguards and checks, and no other feature was changed.
   reproduced. With it off, none of Kaon's own swipe code runs, which means the swipe model's ONNX Runtime native library
   is not loaded. Android itself and the Compose UI library still have native code of their own (Compose's graphics-path
   library is loaded only on Android 13 and older, when a path is iterated; on Android 14 and newer it is not), so this
-  does not mean that no native code runs at all. To use swipe typing: Settings, Gestures and swipe, switch on Swipe
-  typing. While it is off, a note under that row says it is off by default for now; the note goes away once you switch
-  it on. The setup screen no longer suggests gliding over the letters. Anyone who has switched it on or off in the settings keeps that choice; everyone else gets the new default.
+  does not mean that no native code runs at all. To use swipe typing: Settings, Gestures and swipe typing, switch on
+  Swipe typing. While it is off, a note under that row says it is off by default for now; the note goes away once you
+  switch it on. The setup screen no longer suggests gliding over the letters. Anyone who has switched it on or off in
+  the settings keeps that choice; everyone else gets the new default.
 
 ### Fixed
 
@@ -42,8 +94,8 @@ by default; the rest is safeguards and checks, and no other feature was changed.
   setting at its default, and the build fails when the app crashes or its process is replaced. Four runs use a CI build
   with swipe typing switched on (Android 14, Android 16, Android 16 with 16 KB pages and an Android 16 tablet image), so
   that the swipe model is still run under minification and shown to have run. A fifth run (Android 16) uses the build
-  as shipped, with swipe typing off, and checks that no swipe model runs and ONNX Runtime is not loaded. Before, CI only ever ran the debug build with every
-  setting pinned. It cannot stand in for an arm64 phone.
+  as shipped, with swipe typing off, and checks that no swipe model runs and ONNX Runtime is not loaded. Before, CI
+  only ever ran the debug build with every setting pinned. It cannot stand in for an arm64 phone.
 
 ### Known gaps
 

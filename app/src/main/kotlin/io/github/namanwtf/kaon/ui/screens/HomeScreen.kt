@@ -26,6 +26,7 @@ fun HomeScreen(
     voice: VoiceAddonState,
     voiceInstallable: Boolean,
     versionName: String,
+    updateVersion: String? = null,
     onNavigate: (Route) -> Unit,
 ) {
     SettingsScaffold(
@@ -74,6 +75,12 @@ fun HomeScreen(
             { onNavigate(Route.VOICE) },
         )
         NavRow(Glyph.SHIELD, stringResource(R.string.ui_nav_privacy), stringResource(R.string.ui_nav_privacy_summary), { onNavigate(Route.PRIVACY) })
+        NavRow(
+            Glyph.UPDATE,
+            stringResource(R.string.ui_nav_updates),
+            if (updateVersion != null) stringResource(R.string.ui_nav_updates_available, updateVersion) else stringResource(R.string.ui_nav_updates_summary),
+            { onNavigate(Route.UPDATES) },
+        )
         NavRow(Glyph.INFO, stringResource(R.string.ui_nav_about), stringResource(R.string.ui_nav_about_summary, versionName), { onNavigate(Route.ABOUT) })
     }
 }

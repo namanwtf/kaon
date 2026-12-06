@@ -9,7 +9,7 @@ Part of <i>Cosmos</i>, a suite of open-source Android apps, with <a href="https:
 <p align="center">
   <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue"></a>
   <a href="https://github.com/namanwtf/kaon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/namanwtf/kaon/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="No INTERNET permission" src="https://img.shields.io/badge/network-none-success">
+  <img alt="Network: only the update check you tap" src="https://img.shields.io/badge/network-update%20check%20only-yellow">
 </p>
 
 Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder,
@@ -18,12 +18,13 @@ gesture handling, voice typing and settings. It offers:
 * **32 languages** with their own keyboard layouts and word lists (English has QWERTY and Dvorak); the layouts of
   23 of them are new in 0.1.1 and not yet reviewed by native speakers.
 * **Swipe typing with Kaon's own open-source engine** (no Google gesture library, nothing to download). It is **off by
-  default in 0.1.2** and opt-in: turn it on under Settings, Gestures and swipe (the first switch). See below.
+  default in 0.1.2** and opt-in: turn it on under Settings, Gestures and swipe typing (the first switch). See below.
 * **BlackBerry-style gestures**, each one switchable: flick up from a key to insert its predicted word, swipe left to
   delete the previous word, swipe down for numbers and symbols, drag on the space bar to move the cursor.
 * **On-device voice typing** that cleans up fillers, stutters and self-corrections and adds punctuation. The speech
-  model runs on your phone, only while you dictate, and ships in a separate add-on so the keyboard itself never needs
-  the network.
+  model runs on your phone, only while you dictate, and ships in a separate add-on that has no internet access at all.
+* **Updates you start yourself** (0.1.3): Settings, Updates checks GitHub for a newer release when you tap, then
+  downloads it, verifies it and hands it to Android's installer on two more taps. See [docs/UPDATES.md](docs/UPDATES.md).
 * **A distinctive, Material You design** with smooth animations.
 
 See [CHANGELOG.md](CHANGELOG.md) for what each release contains and what is still missing.
@@ -36,7 +37,7 @@ native code of Kaon's own (ONNX Runtime). So in 0.1.2 swipe typing is opt-in unt
 hardware: with it off, none of Kaon's own swipe code runs, so the swipe model's ONNX Runtime native library is not
 loaded (Android itself and Compose have native code of their own; Compose's graphics-path library is loaded only on
 Android 13 and older, when a path is iterated, and not on Android 14 and newer). To use it, open Kaon's settings,
-Gestures and swipe, and turn on Swipe typing. On a phone whose CPU the model is not trusted with, or where it crashed once, the
+Gestures and swipe typing, and turn on Swipe typing. On a phone whose CPU the model is not trusted with, or where it crashed once, the
 simple decoder is used and the settings say so. Details: [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
@@ -51,8 +52,17 @@ Obtainium set the APK filter to `^kaon-[0-9]` for the keyboard, or `^kaon-voice-
 
 ## Privacy and battery
 
-* The keyboard app declares **no INTERNET permission**: it cannot send anything anywhere. CI fails if that changes
-  (`tools/privacy_check.py`).
+* **Network, since 0.1.3: only the update check you tap.** The keyboard app declares `INTERNET` (and
+  `REQUEST_INSTALL_PACKAGES`) for one feature, Settings, Updates: **Check for updates** asks `api.github.com` for the newest
+  release, a second tap downloads the APK and its checksum list from `github.com`, a third hands it to Android's
+  installer. Over HTTPS only, with the name `Kaon-Updater` and nothing else of yours: no account, no device id, no
+  cookies, no telemetry, nothing you type. It never runs on its own (the option "Check when Kaon settings opens" is off
+  by default), and there is no background service, job, alarm or boot hook for it. Before 0.1.3 the keyboard had no
+  `INTERNET` permission at all; this was a deliberate change, with its trade-off written down in
+  [docs/DECISIONS.md](docs/DECISIONS.md). It is a code boundary enforced by tests and by CI (`tools/privacy_check.py`
+  reads the finished APK), not an operating-system one: the app holds the permission as a whole. Details, and what is not
+  verified: [docs/UPDATES.md](docs/UPDATES.md). The Kaon Voice add-on still has **no `INTERNET` permission** and is not
+  updated from the keyboard.
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
   device. Incognito fields, and fields that ask for no suggestions, are respected: nothing is learned from them.
 * No background services, wake locks or polling. With swipe typing off (the default in 0.1.2) none of Kaon's own swipe

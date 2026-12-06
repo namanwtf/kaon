@@ -108,6 +108,28 @@ class SettingsSmokeTest {
         compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { prefs.voiceKey == before }
     }
 
+    /**
+     * The Updates screen opens and says what it is, offers the check (which this test never taps: no request goes to GitHub from a
+     * test), and its "check when settings open" switch is off and writes the flag the settings read at start.
+     */
+    @Test
+    fun updatesScreenOpensOffersTheCheckAndItsAutomaticSwitchIsOffByDefault() {
+        val navLabel = string("ui_nav_updates")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(navLabel).fetchSemanticsNodes().isNotEmpty() }
+        scrollAndClick(compose.onNodeWithText(navLabel))
+        val check = string("ui_upd_check")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(check).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(string("ui_upd_intro")).assertExists()
+
+        val ui = context.getSharedPreferences(UI_STATE_FILE, Context.MODE_PRIVATE)
+        assertTrue("the automatic check is off by default", !ui.getBoolean("check_updates_on_open", false))
+        val row = compose.onNode(hasText(string("ui_upd_auto")) and isToggleable())
+        scrollAndClick(row)
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { ui.getBoolean("check_updates_on_open", false) }
+        scrollAndClick(row)
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { !ui.getBoolean("check_updates_on_open", false) }
+    }
+
     private fun scrollAndClick(node: SemanticsNodeInteraction) {
         try {
             node.performScrollTo()

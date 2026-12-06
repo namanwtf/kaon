@@ -206,6 +206,7 @@ class SettingsScreenshotTour {
             "languages" to "ui_nav_languages",
             "voice" to "ui_nav_voice",
             "privacy" to "ui_nav_privacy",
+            "updates" to "ui_nav_updates",
             "about" to "ui_nav_about",
         )
         private val DARK_SCREENS = setOf("gestures", "appearance", "languages")

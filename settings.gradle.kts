@@ -22,3 +22,4 @@ include(":gestures")     // flick / trackpad / delete-word gesture classifier (p
 include(":voicecleanup") // rules-based dictation clean-up (pure Kotlin)
 include(":voiceclient")  // keyboard-side client for the Kaon Voice add-on (Android library, no permissions)
 include(":voice")        // the Kaon Voice add-on app: offline dictation with whisper.cpp (separate APK)
+include(":updater")      // the user-tapped update check and download (pure Kotlin): the only module with network code

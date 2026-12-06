@@ -24,7 +24,7 @@ class MinifiedBuildRulesTest {
     )
 
     private fun sources(): List<File> {
-        val roots = listOf("src/main", "../voiceclient/src/main", "../prediction/src/main", "../swipe/src/main", "../gestures/src/main")
+        val roots = listOf("src/main", "../voiceclient/src/main", "../updater/src/main", "../prediction/src/main", "../swipe/src/main", "../gestures/src/main")
         return roots.map { File(it) }.filter { it.isDirectory }
             .flatMap { it.walkTopDown().filter { f -> f.isFile && (f.extension == "kt" || f.extension == "java") }.toList() }
     }

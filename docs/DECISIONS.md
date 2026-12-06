@@ -23,11 +23,12 @@ sandbox Kaon was built in could not reach huggingface.co or osf.io to confirm th
 64 letter keys works; a geometric (distance-based) emission model with the same decoder is the fallback if the
 neural model cannot load.
 
-## Voice: separate add-on APK, no INTERNET anywhere
-The keyboard APK declares no INTERNET permission, and no RECORD_AUDIO either. Dictation runs in a separate "Kaon
+## Voice: separate add-on APK, no INTERNET for the add-on
+The keyboard APK declared no INTERNET permission (until 0.1.3, see "In-app updates" below), and no RECORD_AUDIO. Dictation runs in a separate "Kaon
 Voice" add-on (whisper.cpp + Silero VAD, multilingual base model bundled in the add-on) that owns the microphone
-permission, has no INTERNET permission, and only talks to a Kaon keyboard signed with the same key. Reason: the
-50+ MB model costs only those who install the add-on, and the main APK stays tiny and verifiably offline. Transcript
+permission, has no INTERNET permission (and still has none), and only talks to a Kaon keyboard signed with the same
+key. Reason: the 50+ MB model costs only those who install the add-on, and the main APK stays small, with the
+microphone and the model out of the process that sees every keystroke. Transcript
 cleanup (fillers, stutters, self-corrections, punctuation) is rules-based and lives in the keyboard; no on-device
 language model, because rules fit the battery budget and are predictable.
 
@@ -37,3 +38,48 @@ release key and verifies the signature against the expected certificate. A GitHu
 version in `app/build.gradle.kts` has no release yet; versions ending in `-dev` are built and verified but not
 published. The keystore is written to the runner's temp directory only and deleted at the end of the job; if the JDK
 cannot load it, the release steps are skipped.
+
+## In-app updates: the keyboard gets INTERNET, for a check the user taps (0.1.3)
+**Date:** December 2026. **Decided by:** the project owner, explicitly and informed, after the alternatives below were
+laid out. **This reverses** the earlier rule that the keyboard APK has no `INTERNET` permission (the Kaon Voice add-on
+keeps its "no INTERNET" rule unchanged).
+
+*Why.* A keyboard that can only be updated by hand is a keyboard people leave on a version with a known crash. Store apps
+(Obtainium and similar) work, but not everyone has one, and a self-contained "is there a newer Kaon? download, verify,
+install" flow, the way the sibling Atom app does it, is what the owner wants.
+
+*What was chosen.* A built-in updater in the keyboard APK, which does nothing until the user taps: Settings, Updates,
+**Check for updates** (one request to `api.github.com`), then **Download** (the APK and `SHA256SUMS.txt` from
+`github.com`), then **Install** (Android's own installer, which asks to confirm). An optional switch, off by default,
+repeats the first step when the settings open. Full description: [UPDATES.md](UPDATES.md).
+
+*Alternatives considered.* (1) Keep the keyboard offline and ship the updater as a second add-on APK (like Voice):
+keeps the keyboard's manifest clean, but the user then has to find and install an updater by hand first, which defeats the
+point. (2) Only a link to the releases page in the browser, no download: no permission needed, but nothing is verified and
+the user does the work. (3) Built into the keyboard: chosen.
+
+*The trade-off, stated plainly.* The keyboard process now holds `INTERNET`, and it sees every keystroke, passwords
+included. Android grants the permission per app, not per class, so the separation between "the code that handles typing"
+and "the code that checks for updates" is a boundary in the source and in CI, not one the operating system enforces: a
+future change (or a compromised dependency or build) could in principle send typing out, and the checks below are what
+should make that visible, not what makes it impossible. The code is on GitHub and the APKs are built there; a user who
+does not accept this trade-off can stay on 0.1.2 or earlier, or keep updating by hand. (There is no build flag that
+leaves the updater out: a source build would have to remove the `:updater` module, its glue and the two permissions by hand.)
+
+*Mitigations (all enforced in CI).* Network only on a user tap, no background work of any kind (no service, receiver,
+job, alarm, boot hook, wake lock); only GitHub hosts, HTTPS only, cleartext off in the manifest and in a network
+security config; a generic User-Agent and no identifiers, cookies or telemetry; all network code in one pure Kotlin
+module (`:updater`) with no dependency on the keyboard code, and a test that fails if network classes appear in any other
+module; a test that the keyboard service and its packages do not reach the updater, directly or through any chain of
+helper files (the transitive closure of the reference graph); `tools/privacy_check.py --updater` checks the finished APK,
+including in its dex files that only the updater package references network classes, that none of the keyboard's classes
+reach the updater through any chain of classes, that the native libraries import no networking functions, and that URLs
+in the updater are https to the four allowed hosts (the closure follows written-down references only: it does not see a
+callback that the settings side registers at run time in a shared object, reflection or class names in strings, so
+those stay a matter for review; the source test over-approximates and the dex check is the authoritative one; the
+keyboard must start the settings by action or component string, not by naming `SettingsActivity`; see UPDATES.md); the add-on still cannot have `INTERNET`; the download is deleted unless
+its SHA-256 matches the release's checksum list, its package is ours, its version code is higher and it is signed by
+exactly the installed app's certificates; never a downgrade, never a pre-release.
+
+*Not covered.* A compromised GitHub release is only caught by the signing-key check, not by the checksum (the checksum
+list is in the same release). Nothing here has run on a real phone yet.

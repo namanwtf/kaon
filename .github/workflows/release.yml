@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  EXPECTED_CERT_SHA256: C9:42:E4:97:45:8C:F9:40:BF:12:AB:0D:B5:F8:E8:36:02:34:CC:3B:50:29:CD:06:60:80:3D:B2:3C:41:83:D9
+  EXPECTED_CERT_SHA256: A2:C3:B9:10:C2:C4:C4:D1:AF:28:57:AB:3E:DE:9E:24:8B:2B:E5:D7:0A:40:42:E5:FD:96:70:85:A7:C0:AE:BF
   APPLICATION_ID: io.github.namanwtf.kaon
   VOICE_APPLICATION_ID: io.github.namanwtf.kaon.voice
 
@@ -183,8 +183,10 @@ jobs:
           # downloaded before the build), and nothing else is under assets/models/.
           tools/voice/verify_apk_models.sh "$out"/kaon-voice-"$VOICE_VERSION"-*.apk
 
-          # Keyboard: no microphone, no network. Add-on: microphone only, no network, no extra components.
-          python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" "$out"/kaon-"$VERSION"-*.apk
+          # Keyboard: no microphone; INTERNET and REQUEST_INSTALL_PACKAGES only for its user-tapped update check (--updater: https
+          # only, network classes only in the updater package, URLs only to GitHub). Add-on: microphone only, no network, no
+          # extra components.
+          python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" --updater "$out"/kaon-"$VERSION"-*.apk
           python3 -I tools/privacy_check.py --aapt2 "$bt/aapt2" --voice "$out"/kaon-voice-"$VOICE_VERSION"-*.apk
           (cd "$out" && sha256sum -- *.apk > SHA256SUMS.txt)
           cat "$out/SHA256SUMS.txt"
@@ -246,7 +248,7 @@ jobs:
             echo "**Which APK?** Almost every phone: \`kaon-$VERSION-arm64-v8a.apk\`. Older 32-bit phones: \`armeabi-v7a\`; emulators: \`x86_64\`; unsure: \`universal\`."
             if [ "$voice_published" = 1 ]; then
               echo
-              echo "**Offline dictation (optional):** install \`kaon-voice-$VOICE_VERSION-<same ABI>.apk\` (Kaon Voice add-on, about 60 MB with the speech model) next to the keyboard and open it once to allow the microphone. The keyboard itself never has microphone or internet access."
+              echo "**Offline dictation (optional):** install \`kaon-voice-$VOICE_VERSION-<same ABI>.apk\` (Kaon Voice add-on, about 60 MB with the speech model) next to the keyboard and open it once to allow the microphone. The keyboard has no microphone access, and goes online only when you tap Check for updates in its settings; the add-on has no internet access."
             fi
             echo
             echo "Signing certificate SHA-256: \`$EXPECTED_CERT_SHA256\`"

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kaon goes online only for the user-tapped update check (see docs/UPDATES.md), and only over HTTPS: no plain-text
+     traffic to any host, system certificate authorities only (no user-added ones, no pinning to maintain). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

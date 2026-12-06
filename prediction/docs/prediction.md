@@ -67,7 +67,7 @@ engine.nextWords(previousWord)                                              // a
   A change schedules **one** save 30 s later on a background thread (temporary file, atomic rename); nothing is written per key.
   Learning is off (`learningEnabled = false`) in incognito and password fields, in fields that ask for no personalised
   learning, and with the "never learn" setting. The words typed in an ordinary field are stored as plain words and
-  word pairs; they never leave the device (the app has no network code) and can be cleared, exported and imported.
+  word pairs; they never leave the device (the keyboard has no network code; only the settings' user-tapped update check goes online, and it never sends them) and can be cleared, exported and imported.
 * `LearnedDataActions` (`learnedWordCount`, `clearAll`, `exportTo`, `importFrom`) is the interface for the settings screen;
   `LearnedDataActions.NONE` does nothing, `KaonPrediction.learnedDataActions(context)` is the real implementation. The
   export is a private backup format; `importFrom` also accepts a plain word list. Call them off the main thread.

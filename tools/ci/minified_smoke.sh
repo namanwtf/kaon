@@ -8,6 +8,7 @@
 # KAON_SWIPE_DEFAULT says how the QA APK was built (-Pkaon.qaSwipeDefault, see app/build.gradle.kts): "on" (the default; the
 # build CI normally uses, with swipe typing on so that the swipe model runs under R8) or "off" (the shipped default: no swipe
 # model must run and ONNX Runtime must not be loaded).
+# A third scenario opens Kaon's Updates screen and checks that it renders (it never taps "Check for updates": CI does not call GitHub).
 # Needs `adb` with one device, and python3. The logcat is written to <output dir>/logcat.txt whatever happens.
 #
 # What decides "crashed" is tools/ci/crash_patterns.py (a Java crash of the app, any native `Fatal signal`, the tombstone
@@ -215,7 +216,7 @@ if [ -n "$field" ]; then
     elif [ -z "$native_maps" ]; then fail "scenario 1: the model ran but no native code of the APK is mapped: the maps check cannot be trusted"; fi
   else
     # the shipped default: swipe typing is off, so no model line and no native code of the APK in the process (the ONNX
-    # Runtime libraries are the only ones it holds that load without a path being drawn; see docs/TESTING.md)
+    # Runtime libraries are the only ones it holds that load without a path being iterated; see docs/TESTING.md)
     if grep -q "KaonSwipe" "$out/logcat-onboarding.txt"; then fail "scenario 1: swipe typing is off by default but the swipe code logged: $(grep -h 'KaonSwipe' "$out/logcat-onboarding.txt" | head -3)"
     else log "no swipe model line, as it must be with swipe typing off"; fi
     if [ "$maps_ok" = 0 ]; then fail "scenario 1: process maps are not readable here, so 'no ONNX Runtime loaded' cannot be shown"
@@ -244,8 +245,49 @@ else log "scenario 2: the same process all along ($after)"; fi
 adb logcat -d -b all > "$out/logcat-editor.txt"
 if crashed; then fail "scenario 2: crash in the log"; fi
 
+# ---- scenario 3: the Updates screen (opened, never tapped: CI makes no request to GitHub) -----------------------------------
+# The screen renders in the minified build with its manifest permissions and network security config, and opening it makes no
+# request: Check for updates is the only thing that does, and nothing here taps it.
+log "scenario 3: the Updates screen renders"
+adb shell am force-stop "$pkg"
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+adb logcat -c
+adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null
+updates_shown=0
+for attempt in $(seq 1 14); do
+  dump_ui
+  if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Check for updates" > /dev/null; then updates_shown=1; break; fi
+  # a system dialog left over from the editor scenario (the input method picker, seen on API 34) covers the app: close it
+  if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Choose input method" > /dev/null; then
+    log "closing the input method picker that is on screen (attempt $attempt)"
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+    adb shell input keyevent KEYCODE_BACK; sleep 2; continue
+  fi
+  # the settings app is not on screen (it left to the launcher): start it again; setup is done or skipped by now
+  if ! grep -q "package=\"$pkg\"" "$out/ui.xml"; then
+    log "attempt $attempt: the settings app is not on screen, starting it again"
+    adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null; sleep 2; continue
+  fi
+  if row="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --prefix Updates)"; then log "attempt $attempt: tapping Updates at $row"; tap $row; sleep 2; continue; fi
+  # first run of this fresh install: the onboarding is still on screen, leave it ("Skip setup" is on every step)
+  if skip="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Skip setup")"; then log "attempt $attempt: tapping Skip setup at $skip"; tap $skip; sleep 2; continue; fi
+  # the home list can be longer than the screen; the swipe stays in the upper half so that it never lands on a keyboard
+  log "attempt $attempt: $(grep -o -E 'text="[^"]+"' "$out/ui.xml" | head -4 | tr '\n' ' ' | cut -c1-160)"
+  adb shell input swipe $((width / 2)) $((height * 5 / 10)) $((width / 2)) $((height * 2 / 10)) 300; sleep 1
+done
+if [ "$updates_shown" = 1 ]; then
+  log "the Updates screen is shown: $(grep -o -E 'text="Kaon only goes online[^"]{0,60}' "$out/ui.xml" | head -1)"
+  grep -q 'Kaon only goes online when you ask' "$out/ui.xml" || fail "scenario 3: the Updates screen does not say that Kaon only goes online when you ask"
+else
+  fail "scenario 3: could not open the Updates screen ($(grep -o -E '(text|content-desc)="[^"]+"' "$out/ui.xml" | head -8 | tr '\n' ' ' | cut -c1-220))"
+fi
+adb logcat -d -b all > "$out/logcat-updates.txt"
+if crashed; then fail "scenario 3: crash in the log"; fi
+# the manifest as installed: both permissions granted at install (normal permissions), and nothing else of the network kind
+log "permissions: $(adb shell dumpsys package "$pkg" | tr -d '\r' | grep -E 'android.permission.(INTERNET|REQUEST_INSTALL_PACKAGES|ACCESS_NETWORK_STATE)' | sed 's/^ *//' | sort -u | tr '\n' ' ')"
+
 adb shell screencap -p /sdcard/kaon-final.png && adb pull /sdcard/kaon-final.png "$out/final.png" > /dev/null 2>&1
-cat "$out/logcat-onboarding.txt" "$out/logcat-editor.txt" > "$out/logcat.txt"
+cat "$out/logcat-onboarding.txt" "$out/logcat-editor.txt" "$out/logcat-updates.txt" > "$out/logcat.txt"
 adb shell dumpsys input_method > "$out/dumpsys-input-method.txt" 2>&1
 
 if [ "$failures" -ne 0 ]; then log "FAILED ($failures)"; exit 1; fi

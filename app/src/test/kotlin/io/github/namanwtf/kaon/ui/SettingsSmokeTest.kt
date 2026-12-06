@@ -78,7 +78,7 @@ class SettingsSmokeTest {
                 HomeScreen(rememberPrefsModel(prefs), ImeStatus.NONE, VoiceAddonState.NOT_INSTALLED, false, "1.0", onNavigate = {})
             }
         }
-        for (t in listOf("Typing", "Gestures and swipe typing", "Appearance", "Languages and layouts", "Voice typing", "Privacy", "About")) {
+        for (t in listOf("Typing", "Gestures and swipe typing", "Appearance", "Languages and layouts", "Voice typing", "Privacy", "Updates", "About")) {
             rule.onNodeWithText(t).assertExists()
         }
         rule.onNodeWithText("Continue setup").assertExists()
@@ -119,7 +119,7 @@ class SettingsSmokeTest {
     @Test
     fun privacyActionsSayWhenTheyAreNotAvailableYet() {
         rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), NoLearnedData) {} } }
-        rule.onNodeWithText("Clear learned words").performClick()
+        rule.onNodeWithText("Clear learned words").performScrollTo().performClick()
         rule.onNodeWithText("Not available in this version yet.").assertExists()
         shot("privacy_dark")
     }
@@ -222,8 +222,9 @@ class SettingsSmokeTest {
             KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
         }
         rule.onNodeWithText("separate, optional add-on", substring = true).assertExists()
-        rule.onNodeWithText("The keyboard has no microphone access and no internet access.", substring = true).performScrollTo().assertExists()
-        rule.onNodeWithText("never goes online", substring = true).assertExists()
+        rule.onNodeWithText("The keyboard has no microphone access.", substring = true).performScrollTo().assertExists()
+        rule.onNodeWithText("is the only thing in Kaon that goes online", substring = true).assertExists()
+        rule.onNodeWithText("this screen makes no request itself", substring = true).assertExists()
     }
 
     @Test

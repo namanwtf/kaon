@@ -8,7 +8,16 @@ Kaon is tested at three levels. Each pull request runs all of them in GitHub Act
 | Keyboard logic: layouts, geometry, shift, typing brain (`InputLogic`), settings | `app/src/test` | JVM (no device) | `ci.yml` |
 | End to end: the real keyboard on an emulator, typed on with injected touches | `app/src/androidTest` | Android 14 emulator | `e2e.yml` |
 
-Lint (`lintDebug`) and the privacy check (no network permission, no trackers) are in `ci.yml`.
+The updater has its own pure-JVM module (`updater`, JVM tests with a fake HTTP client: SemVer, release parsing, asset
+choice by ABI, checksums, redirects, size caps, certificate comparison). `NetworkIsolationTest` there fails if network
+classes or the `INTERNET` permission show up anywhere but in that module and the keyboard manifest, and
+`UpdaterBoundaryTest` (in `app`) fails if any keyboard file reaches the updater, the update glue or the Updates screen,
+directly or through any chain of helper files (a fixture with a one-hop helper proves the walk). The same closure is
+checked on the finished APK's classes by `privacy_check.py` (`tools/test_privacy_check.py` has the one-hop and long-chain
+fixtures). No test talks to GitHub.
+
+Lint (`lintDebug`) and the privacy check (`tools/privacy_check.py`: permissions, components, network security config,
+the hosts and network classes in the dex files, no trackers) are in `ci.yml`.
 
 ## Running the emulator tests
 
@@ -103,7 +112,7 @@ something, a default setting nobody tests) therefore need their own check: the `
   * API 36, shipped default (swipe off): the same `qa` build built with `-Pkaon.qaSwipeDefault=false`, so its
     swipe-typing default is the one users get. Beyond the common checks, no `KaonSwipe` line may appear and
     no native code of the APK may be mapped: the ONNX Runtime libraries are the only native code the APK loads on these
-    Android versions without a path being drawn (Compose's graphics-path library is only loaded on Android 13 and older).
+    Android versions without a path being iterated (Compose's graphics-path library is only loaded on Android 13 and older).
     That is the claim that, with swipe typing off, the swipe model's native library
     is not loaded. It says nothing about Android's or Compose's own native code.
 * What it cannot be is an arm64 phone: the emulators are x86_64, so a crash in native code that only arm64 (or one CPU
