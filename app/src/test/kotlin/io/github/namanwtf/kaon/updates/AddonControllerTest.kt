@@ -46,6 +46,11 @@ class AddonControllerTest {
     private val installer = FakeInstaller()
     private var installedCount = 0
 
+    // hooks that let a test press Cancel at an exact moment of the chain
+    private var onGet: (String) -> Unit = {}
+    private var afterMain: (UpdateController) -> Unit = {}
+    private var onInspect: () -> Unit = {}
+
     private class ManualExecutor : Executor {
         val queue = ArrayDeque<Runnable>()
         override fun execute(command: Runnable) { queue.add(command) }
@@ -72,6 +77,7 @@ class AddonControllerTest {
     private val http = object : HttpClient {
         override fun get(url: String, headers: Map<String, String>): HttpResponse {
             requested += url
+            onGet(url)
             val body = routes[url]
             return object : HttpResponse {
                 override val status = if (body == null) 404 else 200
@@ -100,16 +106,19 @@ class AddonControllerTest {
         canSelfUpdate: Boolean = true,
     ): UpdateController {
         val context = UpdateContext(UpdateTarget.VOICE, installedAddon, versionName, setOf("aa"), listOf("arm64-v8a"), canSelfUpdate)
-        return UpdateController(
+        lateinit var self: UpdateController
+        self = UpdateController(
             uiPrefs = null,
-            engineFactory = { UpdateEngine(Fetcher(http), context, { inspected }, work) },
+            engineFactory = { UpdateEngine(Fetcher(http), context, { onInspect(); inspected }, work) },
             installer = installer,
             background = executor,
-            onMain = { it() },
+            onMain = { it(); afterMain(self) },
             launch = { true },
             canSelfUpdate = canSelfUpdate,
             chain = true,
-        ).also { it.onInstalled = { installedCount++ } }
+        )
+        self.onInstalled = { installedCount++ }
+        return self
     }
 
     private val sums = base + "SHA256SUMS.txt"
@@ -179,17 +188,117 @@ class AddonControllerTest {
     }
 
     @Test
-    fun cancelDuringTheDownloadGoesBackToTheStartWithNothingLeft() {
+    fun cancelDuringTheDownloadGoesBackToTheStartWithNothingLeftAndNothingStartsAfterwards() {
         val c = controller()
-        c.download()
-        executor.runAll()
-        // a second run, cancelled while the check is running
-        val d = controller()
-        d.download()
-        d.cancel()
-        executor.runAll()
-        assertEquals(UpdateState.Idle, d.state)
-        assertEquals(emptyList(), work.list()!!.toList().filter { it.endsWith(".part") })
+        onGet = { url -> if (url == apkUrl) c.cancel() } // Cancel arrives while the add-on is being fetched
+        c.download(); executor.runAll()
+        assertEquals(UpdateState.Idle, c.state)
+        assertNull(installer.installed, "the installer is never reached")
+        assertEquals(emptyList(), work.list()!!.toList(), "no file, no .part")
+        assertTrue(executor.queue.isEmpty())
+    }
+
+    @Test
+    fun cancelAtTheLateAnswerOfTheCheckEndsTheChainAtTheStart() {
+        val c = controller()
+        // the answer is in (the engine has returned), and Cancel comes before the chain posts its next step
+        afterMain = { self -> if (self.state is UpdateState.Idle || self.state is UpdateState.Available) self.cancel() }
+        c.download(); executor.runAll()
+        assertTrue(c.state is UpdateState.Idle || c.state is UpdateState.Available, "no download started: ${c.state}")
+        assertEquals(listOf("https://api.github.com/repos/namanwtf/kaon/releases/latest"), requested, "only the question went out")
+        assertNull(installer.installed)
+    }
+
+    @Test
+    fun cancelWhileVerifyingNeverReachesTheInstaller() {
+        val c = controller()
+        onInspect = { c.cancel() } // the file is complete and its package is being read
+        c.download(); executor.runAll()
+        assertNull(installer.installed, "a cancelled attempt does not install")
+        assertFalse(c.state is UpdateState.Installing || c.state is UpdateState.WaitingForConfirmation, "${c.state}")
+        assertTrue(executor.queue.isEmpty())
+    }
+
+    @Test
+    fun cancelOnceTheFileIsReadyNeverReachesTheInstaller() {
+        val c = controller()
+        afterMain = { self -> if (self.state is UpdateState.Ready) self.cancel() }
+        c.download(); executor.runAll()
+        assertNull(installer.installed)
+        assertIs<UpdateState.Ready>(c.state) // verified and kept for a deliberate Install tap, or deleted with "Delete download"
+        c.dismiss()
+        assertEquals(UpdateState.Idle, c.state)
+        assertEquals(emptyList(), work.list()!!.toList())
+    }
+
+    @Test
+    fun cancelDuringTheCheckGoesBackToTheStartWithoutADownload() {
+        val c = controller()
+        onGet = { c.cancel() }
+        c.download(); executor.runAll()
+        assertEquals(UpdateState.Idle, c.state)
+        assertEquals(1, requested.size)
+    }
+
+    @Test
+    fun theKeyboardsControllerAndTheAddonsRunAtOnceWithoutSharingAnything() {
+        val kbBytes = "kb-bytes".toByteArray()
+        val kbHash = MessageDigest.getInstance("SHA-256").digest(kbBytes).joinToString("") { "%02x".format(it) }
+        routes[sums] = "$apkHash  kaon-voice-0.1.5-arm64-v8a.apk\n$kbHash  kaon-0.1.6-arm64-v8a.apk\n".toByteArray()
+        routes[base + "kaon-0.1.6-arm64-v8a.apk"] = kbBytes
+        routes["https://api.github.com/repos/namanwtf/kaon/releases/latest"] = release().replace("\"size\":5", "\"size\":${kbBytes.size}").toByteArray()
+        val kbWork = java.nio.file.Files.createTempDirectory("kb").toFile()
+        val kbExecutor = ManualExecutor()
+        val kbInstaller = FakeInstaller()
+        val kbApp = io.github.namanwtf.kaon.updater.InstalledApp(ApkFacts(io.github.namanwtf.kaon.updater.InstalledApp.RELEASE_PACKAGE, 100, setOf("aa")), "0.1.0", listOf("arm64-v8a"))
+        val kb = UpdateController(
+            uiPrefs = null,
+            engineFactory = { UpdateEngine(Fetcher(http), kbApp, { ApkFacts(kbApp.facts.packageName, 106, setOf("aa")) }, kbWork) },
+            installer = kbInstaller, background = kbExecutor, onMain = { it() }, launch = { true }, canSelfUpdate = true,
+        )
+        val addon = controller()
+
+        kb.check(); kbExecutor.runAll()
+        assertIs<UpdateState.Available>(kb.state)
+        kb.download() // queued, not run yet
+        addon.download(); executor.runAll()
+        assertIs<UpdateState.Installing>(addon.state)
+        kbExecutor.runAll()
+        assertIs<UpdateState.Ready>(kb.state, "the keyboard's own flow went on by its own taps, untouched by the add-on's")
+        installer.listener!!(InstallEvent.NeedsConfirmation(Intent("fake.CONFIRM")))
+        assertIs<UpdateState.WaitingForConfirmation>(addon.state)
+        assertIs<UpdateState.Ready>(kb.state, "a result of the add-on's session does not touch the keyboard's state")
+
+        assertEquals(File(work, "kaon-voice-update.apk"), installer.installed)
+        assertEquals(File(kbWork, "kaon-update.apk"), (kb.state as UpdateState.Ready).file)
+        assertTrue(File(work, "kaon-voice-update.apk").isFile && File(kbWork, "kaon-update.apk").isFile)
+        kb.cleanLeftovers() // keeps a verified download, and in any case only ever looks in its own folder
+        kbExecutor.runAll()
+        assertTrue(File(work, "kaon-voice-update.apk").isFile, "the keyboard's cleanup never touches the add-on's folder")
+        kb.dismiss()
+        assertTrue(File(work, "kaon-voice-update.apk").isFile)
+        assertNull(kbInstaller.installed)
+        assertTrue(work != kbWork)
+    }
+
+    @Test
+    fun aRecreatedScreensHookReplacesTheOldOneAndTheOldOneCannotClearIt() {
+        val c = controller()
+        var first = 0
+        var second = 0
+        val oldHook: () -> Unit = { first++ }
+        val newHook: () -> Unit = { second++ }
+        c.onInstalled = oldHook
+        // fold: the new activity sets its hook, then (in either order) the old one is destroyed
+        c.onInstalled = newHook
+        c.clearInstalledHook(oldHook)
+        c.download(); executor.runAll()
+        installer.listener!!(InstallEvent.NeedsConfirmation(Intent("fake.CONFIRM")))
+        installer.listener!!(InstallEvent.Success)
+        assertEquals(0, first)
+        assertEquals(1, second, "the install finished after the screen was recreated and the live screen heard it")
+        c.clearInstalledHook(newHook)
+        assertNull(c.onInstalled)
     }
 
     @Test

@@ -83,6 +83,14 @@ fun copyVerified(file: File, out: OutputStream, expectedSha256: String): Long {
     return total
 }
 
+/** The ids of the open sessions [own] (id to the package each was created for) that belong to [sessionPackage]; the rest are left alone. */
+internal fun sessionsToAbandon(own: List<Pair<Int, String?>>, sessionPackage: String): List<Int> =
+    own.filter { it.second == sessionPackage }.map { it.first }
+
+/** The action the installer's result comes back on: one for the keyboard's update, one for the add-on's, so the two never hear each other's answer. */
+internal fun resultAction(appPackage: String, target: UpdateTarget): String =
+    appPackage + if (target.versionedByRelease) ".UPDATE_INSTALL_STATUS" else ".ADDON_INSTALL_STATUS"
+
 /** The few PackageInstaller session calls [runInstallSession] needs, so that its ordering can be tested without a device. */
 interface SessionOps {
     fun create(): Int
@@ -137,16 +145,18 @@ class SessionInstallerGateway(private val context: Context, private val target: 
     override fun install(apk: VerifiedApk, cancelled: () -> Boolean, onEvent: (InstallEvent) -> Unit) {
         val file = apk.file
         val installer = app.packageManager.packageInstaller
-        // sessions an earlier process left behind (killed while waiting) would only pile up; the keyboard's update abandons them
-        // all, as before; the add-on's install touches only sessions of its own package, so that it never abandons the keyboard's
-        installer.mySessions.filter { target.versionedByRelease || it.appPackageName == sessionPackage }.forEach { s -> runCatching { installer.abandonSession(s.sessionId) } }
+        // sessions an earlier process left behind (killed while waiting) would only pile up; only those of this target's own package
+        // are abandoned, so that neither install ever abandons the other's pending confirmation (every session the keyboard's
+        // update created has the keyboard's package, so its behaviour is unchanged)
+        sessionsToAbandon(installer.mySessions.map { it.sessionId to it.appPackageName }, sessionPackage)
+            .forEach { id -> runCatching { installer.abandonSession(id) } }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             // also Android's own check that the file is the package this session is for
             setAppPackageName(sessionPackage)
             setSize(file.length())
             if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
         }
-        val action = app.packageName + if (target.versionedByRelease) ".UPDATE_INSTALL_STATUS" else ".ADDON_INSTALL_STATUS"
+        val action = resultAction(app.packageName, target)
         unregister()
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context, intent: Intent) {

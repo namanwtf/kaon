@@ -21,17 +21,19 @@ class UpdateTarget private constructor(
     val maxApkBytes: Long,
     /** The name of the file in the work directory. */
     val workFileName: String,
+    /** About how big the download is, for a button that must show it before anything is requested (the real size is shown later). */
+    val approxMegabytes: Int,
 ) {
     companion object {
         /** The keyboard: about 40 MB, so 100 MB leaves room for growth and still stops a wrong or hostile response. */
-        val KEYBOARD = UpdateTarget("keyboard", "io.github.namanwtf.kaon", "kaon", true, 100L * 1024 * 1024, "kaon-update.apk")
+        val KEYBOARD = UpdateTarget("keyboard", "io.github.namanwtf.kaon", "kaon", true, 100L * 1024 * 1024, "kaon-update.apk", 40)
 
         /**
          * The Kaon Voice add-on: about 60 MB (the speech model is inside), and the universal APK, which holds the libraries
          * of every ABI, is the biggest. 128 MB is twice that: enough that a model upgrade does not need a new keyboard
          * release, still a hard bound on what one tap can write to the phone.
          */
-        val VOICE = UpdateTarget("voice", "io.github.namanwtf.kaon.voice", "kaon-voice", false, 128L * 1024 * 1024, "kaon-voice-update.apk")
+        val VOICE = UpdateTarget("voice", "io.github.namanwtf.kaon.voice", "kaon-voice", false, 128L * 1024 * 1024, "kaon-voice-update.apk", 60)
     }
 }
 

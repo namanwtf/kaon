@@ -97,7 +97,8 @@ class SettingsSmokeTest {
 
         val notInstalled = string("ui_voice_not_installed")
         compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(notInstalled).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText(string("ui_voice_download")).assertExists()
+        // the button shows the size from one constant in the updater, so the test matches the part of the label that does not change
+        compose.onNodeWithText(string("ui_voice_download").substringBefore("%"), substring = true).assertExists()
 
         val prefs = KaonPrefs.from(context)
         val before = prefs.voiceKey

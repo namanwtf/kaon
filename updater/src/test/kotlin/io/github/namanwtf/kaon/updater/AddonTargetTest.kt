@@ -223,6 +223,26 @@ class AddonTargetTest {
     }
 
     @Test
+    fun aRedirectOfTheAddonToAnotherHostPlainHttpOrAnotherPortIsRefusedAndLeavesNothing() {
+        for (to in listOf("https://evil.example/kaon-voice.apk", "http://github.com/x.apk", "https://github.com:8443/x.apk", "https://user@github.com/x.apk")) {
+            val e = engine()
+            val o = offer(e)
+            serveFiles()
+            http.redirect(addonUrl, to)
+            assertEquals(ErrorKind.REDIRECT_REFUSED, assertFailsWith<UpdateException> { e.download(o, CancelToken()) { _, _ -> } }.error.kind, to)
+            assertEquals(emptyList(), work.list()!!.toList())
+            assertTrue(http.requests.none { it.first == to }, "never requested: $to")
+        }
+        // and the allowed hop of GitHub's own (release-assets host) still works for the add-on
+        val e = engine()
+        val o = offer(e)
+        serveFiles()
+        http.redirect(addonUrl, "https://release-assets.githubusercontent.com/x/kaon-voice.apk")
+        http.routes["https://release-assets.githubusercontent.com/x/kaon-voice.apk"] = FakeHttp.Reply(body = apkBytes)
+        assertEquals(apkHash, e.download(o, CancelToken()) { _, _ -> }.sha256)
+    }
+
+    @Test
     fun anOfferForTheOtherTargetIsRefused() {
         val kbOffer = run {
             serveRelease(releaseJson("kaon-0.1.6-arm64-v8a.apk", "SHA256SUMS.txt"))

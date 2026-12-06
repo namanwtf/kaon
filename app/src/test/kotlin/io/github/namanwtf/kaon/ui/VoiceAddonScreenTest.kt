@@ -161,7 +161,6 @@ class VoiceAddonScreenTest {
             ErrorKind.NETWORK to "Could not reach GitHub",
             ErrorKind.RATE_LIMITED to "GitHub is asking for a pause",
             ErrorKind.NO_STABLE_RELEASE to "No published release was found.",
-            ErrorKind.NO_ADDON to "The newest release has no Kaon Voice add-on.",
             ErrorKind.NO_MATCHING_APK to "The newest release has no add-on download for this phone.",
             ErrorKind.CHECKSUM_MISMATCH to "does not match its published checksum",
             ErrorKind.SIGNER_MISMATCH to "not signed with the same key as this keyboard",
@@ -177,6 +176,12 @@ class VoiceAddonScreenTest {
             rule.onNodeWithText(text, substring = true).assertExists()
             rule.onNodeWithText("Try again").assertExists()
         }
+        // a release without the add-on: trying again is useless, the page link is shown instead
+        host.state = UpdateState.Failed(UpdateError(ErrorKind.NO_ADDON), null)
+        rule.waitForIdle()
+        rule.onNodeWithText("The newest release has no Kaon Voice add-on.").assertExists()
+        assertTrue(gone("Try again"))
+        rule.onNodeWithText("Open the download page instead").assertExists()
         // an add-on with the old key: uninstall first, and trying again would be pointless
         host.state = UpdateState.Failed(UpdateError(ErrorKind.ADDON_SIGNER_DIFFERS), null)
         rule.waitForIdle()

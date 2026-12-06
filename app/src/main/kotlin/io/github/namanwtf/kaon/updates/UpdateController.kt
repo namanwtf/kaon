@@ -82,18 +82,21 @@ class UpdateController(
         state = UpdateState.Checking
         background.execute {
             val result = run(token) { engine -> engine.check(token) }
-            set(
-                when (result) {
-                    is Outcome.Done -> when (val r = result.value) {
-                        is CheckResult.Available -> UpdateState.Available(r.offer)
-                        is CheckResult.UpToDate -> UpdateState.UpToDate(r.latest.toString())
-                    }
-                    is Outcome.Error -> if (result.error.kind == ErrorKind.CANCELLED) UpdateState.Idle else UpdateState.Failed(result.error)
-                },
-            )
+            // a Cancel that came just after the answer must not let the same tap go on: the chain then ends at the start
+            val cancelledLate = thenDownload && token.isCancelled && result is Outcome.Done
+            val next = when (result) {
+                is Outcome.Done -> when (val r = result.value) {
+                    is CheckResult.Available -> UpdateState.Available(r.offer)
+                    is CheckResult.UpToDate -> UpdateState.UpToDate(r.latest.toString())
+                }
+                is Outcome.Error -> if (result.error.kind == ErrorKind.CANCELLED) UpdateState.Idle else UpdateState.Failed(result.error)
+            }
+            set(if (cancelledLate) UpdateState.Idle else next)
             // the same tap goes on to the download (posted after the state above, so it sees it)
             val done = (result as? Outcome.Done)?.value as? CheckResult.Available
-            if (thenDownload && done != null) onMain { if ((state as? UpdateState.Available)?.offer === done.offer) download() }
+            if (thenDownload && done != null && !token.isCancelled) {
+                onMain { if (!token.isCancelled && (state as? UpdateState.Available)?.offer === done.offer) download() }
+            }
         }
     }
 
@@ -132,12 +135,17 @@ class UpdateController(
             when (result) {
                 is Outcome.Done -> {
                     set(UpdateState.Ready(offer, result.value))
-                    if (chain) onMain { if (state is UpdateState.Ready) install() }
+                    if (chain && !token.isCancelled) onMain { if (!token.isCancelled && state is UpdateState.Ready) install() }
                 }
                 is Outcome.Error ->
                     set(if (result.error.kind == ErrorKind.CANCELLED) backToStart(offer) else UpdateState.Failed(result.error, offer))
             }
         }
+    }
+
+    /** Clears [onInstalled] only if it is still [owner]'s: a recreated settings screen may already have set its own. */
+    fun clearInstalledHook(owner: () -> Unit) {
+        if (onInstalled === owner) onInstalled = null
     }
 
     /** Where a cancelled, dismissed or refused attempt lands: the offer again for the keyboard, the start for the add-on. */

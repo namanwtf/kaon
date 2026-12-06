@@ -33,7 +33,7 @@ interface VoiceAddonStatus {
 
     /**
      * Where the add-on can be downloaded, or null when there is nowhere to get it from in this build. The settings only
-     * show an "Install add-on" button when this is not null (the real implementation returns [VoiceAddon.RELEASES_URL]).
+     * show the "Download add-on" screen and its "Open the download page instead" link when this is not null (the real implementation returns [VoiceAddon.RELEASES_URL]).
      */
     fun installUrl(): String? = null
 

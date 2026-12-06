@@ -285,7 +285,7 @@ fi
 adb logcat -d -b all > "$out/logcat-updates.txt"
 if crashed; then fail "scenario 3: crash in the log"; fi
 # ---- scenario 4: Voice typing with the in-app add-on download (opened, never tapped: CI makes no request to GitHub) ----------
-# The emulator has no Kaon Voice add-on, so the screen offers "Download add-on (about 60 MB)" and the browser page as a fallback.
+# The emulator has no Kaon Voice add-on, so the screen offers "Download add-on (about N MB)" and the browser page as a fallback.
 log "scenario 4: the Voice typing screen renders with the add-on download button"
 adb shell am force-stop "$pkg"
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
@@ -294,7 +294,7 @@ adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /d
 voice_shown=0
 for attempt in $(seq 1 14); do
   dump_ui
-  if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Download add-on (about 60 MB)" > /dev/null; then voice_shown=1; break; fi
+  if python3 -I "$here/ui_find.py" "$out/ui.xml" --starts "Download add-on (about " > /dev/null; then voice_shown=1; break; fi
   if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Choose input method" > /dev/null; then
     adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
     adb shell input keyevent KEYCODE_BACK; sleep 2; continue

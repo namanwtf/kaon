@@ -27,6 +27,7 @@ import io.github.namanwtf.kaon.updater.ErrorKind
 import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateOffer
 import io.github.namanwtf.kaon.updater.UpdateState
+import io.github.namanwtf.kaon.updater.UpdateTarget
 
 /**
  * The card(s) at the top of Settings, Voice typing: where the Kaon Voice add-on is, and how to get or update it. [install] is
@@ -60,10 +61,10 @@ internal fun VoiceAddonCards(
     }
     if (state == VoiceAddonState.NOT_INSTALLED) {
         if (inFlight(flow)) {
-            FlowCard(flow, install, installed = false, live = live)
+            FlowCard(flow, install, installed = false, live = live, canOpenPage = canOpenPage, onOpenPage = onOpenPage)
         } else {
             AddonCard(stringResource(R.string.ui_voice_not_installed), Glyph.MIC, primary, live) {
-                KaonButton(stringResource(R.string.ui_voice_download), install::download)
+                KaonButton(stringResource(R.string.ui_voice_download, UpdateTarget.VOICE.approxMegabytes), install::download)
                 if (canOpenPage) KaonTextButton(stringResource(R.string.ui_voice_download_page), onOpenPage)
             }
         }
@@ -81,7 +82,7 @@ internal fun VoiceAddonCards(
     }
     if (state == VoiceAddonState.UNTRUSTED) return
     when {
-        inFlight(flow) -> FlowCard(flow, install, installed = true, live = live)
+        inFlight(flow) -> FlowCard(flow, install, installed = true, live = live, canOpenPage = canOpenPage, onOpenPage = onOpenPage)
         flow is UpdateState.UpToDate ->
             AddonCard(stringResource(R.string.ui_voice_up_to_date, flow.latest), Glyph.CHECK, good, live) {
                 KaonTonalButton(stringResource(R.string.ui_upd_check_again), install::check)
@@ -104,7 +105,7 @@ private fun inFlight(s: UpdateState): Boolean =
 
 /** The steps of one download-and-install attempt: asking, downloading with progress, verifying, the installer, or the reason it stopped. */
 @Composable
-private fun FlowCard(flow: UpdateState, host: UpdatesHost, installed: Boolean, live: Modifier) {
+private fun FlowCard(flow: UpdateState, host: UpdatesHost, installed: Boolean, live: Modifier, canOpenPage: Boolean, onOpenPage: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val primary = colors.primaryContainer to colors.onPrimaryContainer
     val good = colors.tertiaryContainer to colors.onTertiaryContainer
@@ -144,9 +145,11 @@ private fun FlowCard(flow: UpdateState, host: UpdatesHost, installed: Boolean, l
             // a failed download retries the download; a failed question (no offer yet) asks again: the whole download for an
             // add-on that is not installed, only the check for one that is
             val again = if (flow.offer != null || !installed) host::download else host::check
-            if (flow.error.kind != ErrorKind.ADDON_SIGNER_DIFFERS && flow.error.kind != ErrorKind.TEST_BUILD) {
-                KaonButton(stringResource(R.string.ui_upd_try_again), again)
-            }
+            val kind = flow.error.kind
+            // trying again cannot help an old key (uninstall first), a test build, or a release that has no add-on: the page can
+            val retry = kind != ErrorKind.ADDON_SIGNER_DIFFERS && kind != ErrorKind.TEST_BUILD && kind != ErrorKind.NO_ADDON
+            if (retry) KaonButton(stringResource(R.string.ui_upd_try_again), again)
+            else if (canOpenPage && kind != ErrorKind.ADDON_SIGNER_DIFFERS) KaonTextButton(stringResource(R.string.ui_voice_download_page), onOpenPage)
             KaonTonalButton(stringResource(R.string.ui_upd_dismiss), host::dismiss)
         }
         else -> Unit

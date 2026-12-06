@@ -59,7 +59,8 @@ keyboard can fetch and install it for you: Settings, Voice typing, **Download ad
   `REQUEST_INSTALL_PACKAGES`) for one feature, Settings, Updates: **Check for updates** asks `api.github.com` for the newest
   release, a second tap downloads the APK and its checksum list from `github.com`, a third hands it to Android's
   installer. Since 0.1.6 the same, with the same hosts, serves **Download add-on** / **Update add-on** in Voice typing: the
-  add-on's APK and the checksum list, checked (checksum, package name, signing key) before Android's installer is asked. Over HTTPS only, with the name `Kaon-Updater` and nothing else of yours: no account, no device id, no
+  add-on's APK and the checksum list, checked (checksum, package name, signing key) before Android's installer is
+  asked. Over HTTPS only, with the name `Kaon-Updater` and nothing else of yours: no account, no device id, no
   cookies, no telemetry, nothing you type. It never runs on its own (the option "Check when Kaon settings opens" is off
   by default), and there is no background service, job, alarm or boot hook for it. Before 0.1.3 the keyboard had no
   `INTERNET` permission at all; this was a deliberate change, with its trade-off written down in

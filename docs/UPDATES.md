@@ -118,8 +118,9 @@ What you see, all on taps:
 How the add-on file differs from the keyboard's:
 
 * **Which file.** `kaon-voice-<version>-<abi>.apk`, by your phone's ABI order with the universal APK as the fallback. The
-  add-on has its **own version**, which can be older than the release it is published in (a keyboard release without an
-  add-on change still carries the add-on): the highest stable add-on version in the release is taken, and only that
+  add-on has its **own version**, which can be older than the release it is published in (the release workflow normally
+  attaches the add-on's current file to every keyboard release, but not when the add-on's version is a `-dev` build; such a
+  release has no add-on and the screen says so): the highest stable add-on version in the release is taken, and only that
   version (an older file never stands in for a newer one that has nothing for your phone). It is offered when no add-on is
   installed, or when its version is higher than the installed one's.
 * **Size limit.** 128 MB (the keyboard's is 100 MB): the add-on is about 60 MB with its speech model, and the universal
