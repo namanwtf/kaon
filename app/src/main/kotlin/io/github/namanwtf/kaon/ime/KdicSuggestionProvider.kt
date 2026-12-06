@@ -54,6 +54,13 @@ class KdicSuggestionProvider(
     @Volatile
     private var active: Active? = null
 
+    /** Counts [release] calls; guarded by [stateLock] when it changes. Work that started before a release does not publish. */
+    @Volatile
+    private var generation = 0
+
+    /** Held for a few instructions (never across a read), so [release] on the main thread does not wait for a load. */
+    private val stateLock = Any()
+
     @Volatile
     private var keys: KeyNeighbours = KeyNeighbours.NONE
 
@@ -183,10 +190,15 @@ class KdicSuggestionProvider(
     }
 
     override fun release() {
-        active = null
-        loading = null
-        executor?.shutdown()
-        executor = null
+        val ex: ExecutorService?
+        synchronized(stateLock) {
+            generation++
+            active = null
+            loading = null
+            ex = executor
+            executor = null
+        }
+        ex?.shutdown() // a queued load still runs, sees the new generation and does nothing
         dictionaries.release()
         store.release()
     }
@@ -195,25 +207,35 @@ class KdicSuggestionProvider(
         if (!dictionaries.isAvailable(layoutId)) return
         if (!loadOnCaller && ready(layoutId) != null) return // nothing to do: the next question is answered at once
         val queued = KdicDictionaries.languageOf(layoutId)
-        if (loading == queued) return
-        loading = queued
-        val ex = executor ?: executorFactory().also { executor = it }
+        val gen: Int
+        val ex: ExecutorService
+        synchronized(stateLock) {
+            if (loading == queued) return
+            loading = queued
+            gen = generation
+            ex = executor ?: executorFactory().also { executor = it }
+        }
         try {
             ex.execute {
                 try {
+                    if (gen != generation) return@execute // released since it was queued: nothing to load for nobody
                     val had = ready(layoutId)
                     val a = ensure(layoutId)
-                    if (a != null && a !== had) readyListener?.run()
+                    if (a != null && a !== had && gen == generation) readyListener?.run()
                 } catch (_: Throwable) {
                     // the first suggest() will try again
                 } finally {
-                    if (loading == queued) loading = null
+                    synchronized(stateLock) { if (gen == generation && loading == queued) loading = null }
                 }
             }
         } catch (_: RejectedExecutionException) {
             // shut down by release(): the next input starts a fresh one
-            executor = null
-            loading = null
+            synchronized(stateLock) {
+                if (gen == generation) {
+                    executor = null
+                    loading = null
+                }
+            }
         }
     }
 
@@ -239,10 +261,12 @@ class KdicSuggestionProvider(
         val lang = KdicDictionaries.languageOf(layoutId)
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         synchronized(this) {
+            val gen = generation
             val dict = dictionaries.get(layoutId) ?: return null
             val user: UserDictionary = store.dictionary(lang)
             val built = Active(lang, dict, nb, PredictionEngine(listOf(dict), user, nb))
-            active = built
+            // released while this was loading: the answer is still right for the caller, but nothing may keep the dictionary
+            synchronized(stateLock) { if (gen == generation) active = built }
             return built
         }
     }

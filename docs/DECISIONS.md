@@ -110,4 +110,6 @@ thread: a background thread loads them when input starts, until then the strip s
 hints are absent, and both ask again as soon as the load is done. Hiding the keyboard saves what was learned (30 s after a
 change, and on hide) but keeps the dictionary in memory for the next show; it is freed when Android reports memory pressure
 (`onTrimMemory`) while the keyboard is hidden, and when the service ends. Looking at the loaded dictionary never waits for a
-file being read. A language without a dictionary, or with a damaged file, is tried once and then left alone.
+file being read, and neither does freeing it: a release while a load is queued or running marks a new generation, the load
+finishes (or is skipped), finds it is stale and keeps nothing, and nobody is told it is ready. A language without a
+dictionary, or with a damaged file, is tried once and then left alone.

@@ -193,4 +193,119 @@ class BackgroundLoadingTest {
         }, loadOnCaller = false) { ManualExecutor() }
         assertEquals("quokka", flick.predict(request("q", language = "xx_nothing"), emptyList()).single().word)
     }
+
+    // ---- a release while a load is queued or running ----
+
+    /** A source whose read stops until the test lets it go. */
+    private class SlowSource : DictionarySource {
+        val reading = CountDownLatch(1)
+        val letGo = CountDownLatch(1)
+        override fun has(language: String) = PredictionTestSupport.source.has(language)
+        override fun open(language: String): InputStream {
+            reading.countDown()
+            letGo.await(10, TimeUnit.SECONDS)
+            return PredictionTestSupport.source.open(language)
+        }
+    }
+
+    private fun assertReturnsQuickly(what: String, block: () -> Unit) {
+        val started = System.nanoTime()
+        block()
+        assertTrue((System.nanoTime() - started) < TimeUnit.SECONDS.toNanos(2), "$what did not wait for the file read")
+    }
+
+    @Test
+    fun aLoadQueuedBeforeAReleaseDoesNothingWhenItRuns() {
+        var told = 0
+        provider.setReadyListener { told++ }
+        provider.suggest(request("teh")) // queued
+        provider.release()
+        executor.runAll()
+        assertEquals(0, source.opened.get(), "nothing was read for a keyboard that was released")
+        assertEquals(0, told)
+        assertFalse(dicts.isLoaded("en_qwerty"))
+    }
+
+    @Test
+    fun afterAReleaseTheNextQuestionQueuesAFreshLoadWhichWorks() {
+        var told = 0
+        provider.setReadyListener { told++ }
+        provider.suggest(request("teh"))
+        provider.release()
+        provider.suggest(request("teh")) // a new generation: queued again
+        executor.runAll() // the stale one is a no-op, the fresh one loads
+        assertEquals(1, source.opened.get(), "read once, not twice")
+        assertEquals(1, told)
+        assertEquals("the", provider.suggest(request("teh"))[1].text)
+    }
+
+    @Test
+    fun aReleaseDuringTheReadDoesNotWaitAndKeepsNothing() {
+        val slow = SlowSource()
+        val d = KdicDictionaries(slow)
+        val ex = ManualExecutor()
+        val p = KdicSuggestionProvider(d, store, loadOnCaller = false) { ex }
+        var told = 0
+        p.setReadyListener { told++ }
+        p.suggest(request("teh"))
+        val loader = thread { ex.runAll() }
+        assertTrue(slow.reading.await(10, TimeUnit.SECONDS))
+
+        assertReturnsQuickly("release") { p.release() }
+        slow.letGo.countDown()
+        loader.join(10_000)
+
+        assertFalse(d.isLoaded("en_qwerty"), "the dictionary read for a released keyboard is not kept")
+        assertNull(d.peek("en_qwerty"))
+        assertEquals(0, told, "and nobody is told it is ready")
+        assertEquals(listOf("teh"), p.suggest(request("teh")).map { it.text }, "the next question starts over")
+    }
+
+    @Test
+    fun aReleaseDuringTheReadLeavesTheSharedDictionaryFreeToo() {
+        val slow = SlowSource()
+        val d = KdicDictionaries(slow)
+        var got: Any? = null
+        val loader = thread { got = d.get("en_qwerty") }
+        assertTrue(slow.reading.await(10, TimeUnit.SECONDS))
+        assertReturnsQuickly("release") { d.release() }
+        slow.letGo.countDown()
+        loader.join(10_000)
+        assertNotNull(got, "the caller that asked still gets its dictionary")
+        assertFalse(d.isLoaded("en_qwerty"), "but it is not held")
+    }
+
+    @Test
+    fun theFlickPredictorBuildsNothingForAReleasedKeyboard() {
+        val ex = ManualExecutor()
+        val flick = KdicFlickPredictor(dicts, store, NoFlickWords, loadOnCaller = false) { ex }
+        var told = 0
+        flick.setReadyListener { told++ }
+        flick.prepare("en_qwerty") // queued
+        flick.release()
+        ex.runAll()
+        assertEquals(0, source.opened.get())
+        assertFalse(flick.isBuilt)
+        assertEquals(0, told)
+    }
+
+    @Test
+    fun theFlickPredictorDropsAnEngineThatWasBeingPreparedWhenTheKeyboardWasReleased() {
+        val slow = SlowSource()
+        val d = KdicDictionaries(slow)
+        val ex = ManualExecutor()
+        val flick = KdicFlickPredictor(d, store, NoFlickWords, loadOnCaller = false) { ex }
+        var told = 0
+        flick.setReadyListener { told++ }
+        flick.prepare("en_qwerty")
+        val loader = thread { ex.runAll() }
+        assertTrue(slow.reading.await(10, TimeUnit.SECONDS))
+
+        assertReturnsQuickly("release") { flick.release() }
+        slow.letGo.countDown()
+        loader.join(10_000)
+
+        assertFalse(flick.isBuilt, "the engine built after the release is not kept")
+        assertEquals(0, told)
+    }
 }

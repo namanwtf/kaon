@@ -41,6 +41,16 @@ class KdicDictionaries(private val source: DictionarySource) {
     @Volatile
     private var slot = Slot(null, null)
 
+    /** Serialises file reads only: [release] never takes it, so freeing the dictionary does not wait for a read. */
+    private val readLock = Any()
+
+    /** Guards [slot] changes and [generation]; held for a few instructions, never across a read. */
+    private val stateLock = Any()
+
+    /** Counts [release] calls: a read that finds it changed was released while it ran and is not kept. */
+    @Volatile
+    private var generation = 0
+
     /** True if a dictionary file exists for the language of [layoutId] (see [languageOf]). */
     fun isAvailable(layoutId: String): Boolean = source.has(languageOf(layoutId))
 
@@ -56,11 +66,11 @@ class KdicDictionaries(private val source: DictionarySource) {
         return load(lang)
     }
 
-    @Synchronized
-    private fun load(lang: String): KdicDictionary? {
+    private fun load(lang: String): KdicDictionary? = synchronized(readLock) {
         val held = slot
         if (held.language == lang) return held.dictionary // another thread read it while this one waited
         if (!source.has(lang)) return null
+        val gen = generation
         val d = try {
             source.open(lang).use { KdicDictionary.read(it) }
         } catch (e: IOException) {
@@ -70,8 +80,9 @@ class KdicDictionaries(private val source: DictionarySource) {
         } catch (e: OutOfMemoryError) {
             null // no room for the words: no suggestions, the keyboard stays up
         }
-        slot = Slot(lang, d)
-        return d
+        // released while the file was being read: the caller still gets the words it asked for, but nothing keeps them
+        synchronized(stateLock) { if (gen == generation) slot = Slot(lang, d) }
+        d
     }
 
     /** The dictionary if it is in memory already, else null. Never reads a file and never waits for one being read. */
@@ -83,10 +94,15 @@ class KdicDictionaries(private val source: DictionarySource) {
     /** True once the language of [layoutId] was read (or found unreadable): [peek] then says all there is to say. */
     fun isLoaded(layoutId: String): Boolean = languageOf(layoutId) == slot.language
 
-    /** Frees the dictionary (the keyboard is hidden for good, or memory is short). */
-    @Synchronized
+    /**
+     * Frees the dictionary (the keyboard is hidden for good, or memory is short). Never waits for a file being read; that
+     * read finishes, finds it was released and drops its result.
+     */
     fun release() {
-        slot = Slot(null, null)
+        synchronized(stateLock) {
+            generation++
+            slot = Slot(null, null)
+        }
     }
 
     companion object {

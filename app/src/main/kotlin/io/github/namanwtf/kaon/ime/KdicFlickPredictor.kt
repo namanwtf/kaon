@@ -65,7 +65,13 @@ class KdicFlickPredictor(
     @Volatile
     private var built: Built? = null
     private var executor: ExecutorService? = null
+
+    /** Counts [release] calls; changed under [stateLock]. An engine built by work that began before a release is not kept. */
+    @Volatile
     private var generation = 0
+
+    /** Guards [built], [executor] and [generation] changes; held for a few instructions, never while building or reading. */
+    private val stateLock = Any()
 
     /** True while an engine is held in memory (for tests and diagnostics). */
     internal val isBuilt: Boolean get() = built != null
@@ -105,17 +111,18 @@ class KdicFlickPredictor(
     override fun prepare(languageId: String) {
         if (!dictionaries.isAvailable(languageId)) return
         val gen: Int
-        val ex = synchronized(this) {
+        val ex = synchronized(stateLock) {
             gen = generation
             executor ?: executorFactory().also { executor = it }
         }
         try {
             ex.execute {
                 try {
-                    if (synchronized(this) { gen != generation }) return@execute // released since: do not build for nobody
+                    if (gen != generation) return@execute // released since: do not build for nobody
                     val d = dictionaries.get(languageId) ?: return@execute
+                    if (gen != generation) return@execute // released while the dictionary was being read
                     val had = built
-                    synchronized(this) { if (gen == generation) engineFor(languageId, d) }
+                    engineFor(languageId, d, gen)
                     if (built !== had && gen == generation) readyListener?.run()
                 } catch (_: Throwable) {
                     // the first question will try again
@@ -123,13 +130,13 @@ class KdicFlickPredictor(
             }
         } catch (_: RejectedExecutionException) {
             // shut down by release(): the next input starts a fresh one
-            synchronized(this) { executor = null }
+            synchronized(stateLock) { if (gen == generation) executor = null }
         }
     }
 
     override fun release() {
         val ex: ExecutorService?
-        synchronized(this) {
+        synchronized(stateLock) {
             built = null
             generation++
             ex = executor
@@ -144,13 +151,18 @@ class KdicFlickPredictor(
         return if (b.language == KdicDictionaries.languageOf(languageId) && b.dictionary === dictionary) b else null
     }
 
-    @Synchronized
-    private fun engineFor(languageId: String, dictionary: KdicDictionary): Built {
+    /** The engine for this dictionary, built if need be; kept only if [release] was not called since [gen]. */
+    private fun engineFor(languageId: String, dictionary: KdicDictionary, gen: Int = generation): Built = synchronized(buildLock) {
         val lang = KdicDictionaries.languageOf(languageId)
         val user = store.dictionary(lang)
         built?.let { if (it.language == lang && it.dictionary === dictionary && it.user === user) return it }
         val engine = PredictionEngine(listOf(dictionary), user)
         engine.warmUp()
-        return Built(lang, dictionary, user, engine).also { built = it }
+        val b = Built(lang, dictionary, user, engine)
+        synchronized(stateLock) { if (gen == generation) built = b }
+        b
     }
+
+    /** One engine is built at a time; [release] never takes it. */
+    private val buildLock = Any()
 }
