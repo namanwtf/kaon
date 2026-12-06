@@ -36,7 +36,7 @@ data class GestureConfig(
     val predictsWords: Boolean get() = flickUp
 
     /** The classifier's settings for this configuration. [swipeTyping] is whether the view collects swipe-typing strokes. */
-    fun toGestureSettings(density: Float, longPressMs: Long, swipeTyping: Boolean): GestureSettings = GestureSettings(
+    fun toGestureSettings(density: Float, longPressMs: Long, swipeTyping: Boolean, touchSlopPx: Float = 0f): GestureSettings = GestureSettings(
         flickUpEnabled = flickUp,
         flickDownEnabled = flickDown,
         flickLeftEnabled = swipeLeftDelete,
@@ -46,12 +46,19 @@ data class GestureConfig(
         swipeTypingEnabled = swipeTyping,
         longPressMillis = longPressMs,
         density = density,
+        touchSlopPx = touchSlopPx,
+        minFlickVerticalDp = MIN_FLICK_VERTICAL_DP,
+        minFlickHorizontalDp = MIN_FLICK_HORIZONTAL_DP,
     )
 
     fun toActionSettings(): ActionSettings = ActionSettings(flickRightAction = FlickRightAction.UNDO_WORD, flickDownInsertsAlternate = true)
 
     companion object {
         val OFF = GestureConfig()
+
+        /** Shortest flick in dp, whatever the key height: about the height of a key at the default size for up and down. */
+        const val MIN_FLICK_VERTICAL_DP = 24f
+        const val MIN_FLICK_HORIZONTAL_DP = 36f
 
         fun from(prefs: KaonPrefs, profile: InputProfile): GestureConfig {
             if (profile.layer != LayerKind.LETTERS) return OFF

@@ -51,6 +51,44 @@ class GestureClassifierTest {
         assertIs<GestureEvent.Tap>(out.single())
     }
 
+    // ---- floors for small keyboards ------------------------------------------------------------------------------
+
+    /** A key of a shrunk keyboard at density 2: 100 px wide and 52 px (26 dp) tall. */
+    private val smallKey = KeyTouch(7, KeyRect(100f, 1000f, 200f, 1052f), KeyType.LETTER)
+    private val floored = GestureSettings(density = 2f, minFlickVerticalDp = 24f, minFlickHorizontalDp = 36f)
+
+    @Test fun withoutFloorsATinyKeyFlicksAfterAFewPixels() {
+        // 0.6 key heights = 31 px: a thumb that rolls on lifting is enough
+        val out = classify(smallKey, path(p(150f, 1040f, 0), p(150f, 1020f, 30), p(150f, 1008f, 60)))
+        assertIs<GestureEvent.FlickUp>(out.single())
+    }
+
+    @Test fun theDpFloorKeepsARollingThumbAFlickFreeTap() {
+        // the same 32 px of travel is 16 dp: under the 24 dp floor, so it is a tap
+        val out = classify(smallKey, path(p(150f, 1040f, 0), p(150f, 1020f, 30), p(150f, 1008f, 60)), floored)
+        assertIs<GestureEvent.Tap>(out.single())
+    }
+
+    @Test fun aDeliberateFlickStillWorksOnTheTinyKeyWithTheFloor() {
+        // 60 px = 30 dp
+        val out = classify(smallKey, path(p(150f, 1048f, 0), p(150f, 1030f, 30), p(150f, 1000f, 60), p(150f, 986f, 80)), floored)
+        assertIs<GestureEvent.FlickUp>(out.single())
+    }
+
+    @Test fun theHorizontalFloorAppliesToo() {
+        // 52 px of travel is 26 dp; without the floor 1 key height (52 px) is enough, with 36 dp (72 px) it is not
+        val move = path(p(120f, 1026f, 0), p(100f, 1026f, 30), p(68f, 1026f, 60))
+        assertIs<GestureEvent.FlickLeft>(classify(smallKey, move, GestureSettings(density = 2f)).single())
+        assertIs<GestureEvent.Tap>(classify(smallKey, move, floored).single())
+    }
+
+    @Test fun theSystemTouchSlopIsALowerBoundForTheTapSlop() {
+        // 0.3 key heights = 15.6 px, but the system says 30 px of wobble is still a touch: a 40 px drift is not enough for a flick
+        val s = GestureSettings(density = 2f, touchSlopPx = 30f)
+        val out = classify(smallKey, path(p(150f, 1040f, 0), p(150f, 1015f, 30), p(150f, 1000f, 60)), s)
+        assertIs<GestureEvent.Tap>(out.single())
+    }
+
     // ---- flicks --------------------------------------------------------------------------------------------------
 
     @Test fun flickUp() {

@@ -182,6 +182,11 @@ class GesturePureTest {
         assertFalse(s.flickDownEnabled || s.spaceTrackpadEnabled)
         assertEquals(420L, s.longPressMillis)
         assertEquals(2.5f, s.density)
+        // the floors for small keyboards and the system's touch slop reach the classifier
+        val floors = GestureConfig.OFF.toGestureSettings(2f, 300, false, touchSlopPx = 21f)
+        assertEquals(21f, floors.touchSlopPx)
+        assertEquals(GestureConfig.MIN_FLICK_VERTICAL_DP, floors.minFlickVerticalDp)
+        assertEquals(GestureConfig.MIN_FLICK_HORIZONTAL_DP, floors.minFlickHorizontalDp)
         assertFalse(GestureConfig.OFF.toGestureSettings(1f, 300, false).let { it.flickUpEnabled || it.flickLeftEnabled || it.spaceTrackpadEnabled })
     }
 

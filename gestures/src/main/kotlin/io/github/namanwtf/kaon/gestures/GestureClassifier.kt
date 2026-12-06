@@ -131,12 +131,13 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         accX = 0f; accY = 0f; speedEma = 0f
         keyW = max(1f, key.bounds.width)
         keyH = max(1f, key.bounds.height)
-        slop = max(s.tapSlopKeyHeights * keyH, s.minSlopDp * s.density)
+        slop = max(max(s.tapSlopKeyHeights * keyH, s.minSlopDp * s.density), s.touchSlopPx)
         pathStep = max(0.05f * keyH, 1f)
         val sens = s.sensitivity
         // thresholds never fall below 1.5 x slop, so jitter alone can never satisfy them
-        flickMinV = max(s.flickMinVerticalKeyHeights * keyH / sens, slop * 1.5f)
-        flickMinH = max(s.flickMinHorizontalKeyHeights * keyH / sens, slop * 1.5f)
+        // and never below the dp floors, so a small keyboard does not turn a rolling thumb into a flick
+        flickMinV = max(max(s.flickMinVerticalKeyHeights * keyH / sens, slop * 1.5f), s.minFlickVerticalDp * s.density)
+        flickMinH = max(max(s.flickMinHorizontalKeyHeights * keyH / sens, slop * 1.5f), s.minFlickHorizontalDp * s.density)
         flickMaxPath = max(s.flickMaxPathKeyHeights * keyH, max(flickMinV, flickMinH) * 1.2f)
         swipePath = max(s.swipeStartKeyWidths * keyW, flickMaxPath)
         spaceTrackpadStart = max(s.spaceTrackpadStartKeyHeights * keyH / sens, slop * 1.2f)

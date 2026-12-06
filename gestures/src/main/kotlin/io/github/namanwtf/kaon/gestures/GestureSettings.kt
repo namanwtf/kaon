@@ -24,6 +24,18 @@ data class GestureSettings(
     val sensitivity: Float = 1f,
     val density: Float = 1f,
     val minSlopDp: Float = 3f,
+    /**
+     * The system's touch slop in pixels (ViewConfiguration.getScaledTouchSlop): the tap slop is never smaller. 0 = not used,
+     * which is what the pure tests assume.
+     */
+    val touchSlopPx: Float = 0f,
+    /**
+     * Floors for the flick distances in dp (times [density]). Distances are multiples of the key's height, which is small
+     * when the user shrinks the keyboard (60 %: a flick up would fire at 16 dp and a thumb that rolls on lifting inserts a
+     * word). 0 = no floor.
+     */
+    val minFlickVerticalDp: Float = 0f,
+    val minFlickHorizontalDp: Float = 0f,
 
     // ---- tap / flick ----------------------------------------------------------------------------------------------
     /** Movement up to this (key heights) is jitter and never prevents a tap. */

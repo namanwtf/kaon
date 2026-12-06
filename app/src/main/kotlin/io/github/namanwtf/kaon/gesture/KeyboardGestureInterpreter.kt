@@ -58,6 +58,7 @@ class KeyboardGestureInterpreter(
             applySettings(force = true)
         }
 
+    private val touchSlop = android.view.ViewConfiguration.get(view.context).scaledTouchSlop.toFloat()
     private val classifier = GestureClassifier()
     private var policy = ActionPolicy()
     private var appliedSwipeTyping = false
@@ -83,7 +84,7 @@ class KeyboardGestureInterpreter(
         if (!force && swipe == appliedSwipeTyping) return
         appliedSwipeTyping = swipe
         val density = view.resources.displayMetrics.density
-        classifier.settings = config.toGestureSettings(density, view.longPressDelayMs, swipe)
+        classifier.settings = config.toGestureSettings(density, view.longPressDelayMs, swipe, touchSlop)
         policy = ActionPolicy(classifier.settings, config.toActionSettings())
     }
 
