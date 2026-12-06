@@ -73,4 +73,58 @@ class OnboardingRestorationTest {
         rule.waitForIdle()
         rule.onNodeWithText("You can change all of this later in the settings.").assertExists()
     }
+
+    private fun content(status: ImeStatus = ImeStatus(enabled = true, selected = true)) = rule.setContent {
+        SettingsApp(
+            prefs = KaonPrefs.from(context),
+            uiPrefs = UiPrefs.from(context),
+            imeStatus = status,
+            voiceState = VoiceAddonState.NOT_INSTALLED,
+            voice = noVoice,
+            learned = NoLearnedData,
+            versionName = "test",
+            platform = noPlatform,
+        )
+    }
+
+    @Test
+    fun backOnAFinishedStepStaysThereAndNextGoesForwardAgain() {
+        content()
+        rule.onNodeWithText("Try it out").assertExists()
+        rule.onNodeWithText("Back").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Switch to Kaon").assertExists() // not bounced forward by the status that is already complete
+        rule.onNodeWithText("Back").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Turn Kaon on").assertExists()
+        rule.onNodeWithText("Next").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Switch to Kaon").assertExists()
+        rule.onNodeWithText("Next").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Try it out").assertExists()
+    }
+
+    @Test
+    fun anEarlierStepIsKeptWhenTheActivityIsRecreated() {
+        val tester = StateRestorationTester(rule)
+        tester.setContent {
+            SettingsApp(
+                prefs = KaonPrefs.from(context),
+                uiPrefs = UiPrefs.from(context),
+                imeStatus = ImeStatus(enabled = true, selected = true),
+                voiceState = VoiceAddonState.NOT_INSTALLED,
+                voice = noVoice,
+                learned = NoLearnedData,
+                versionName = "test",
+                platform = noPlatform,
+            )
+        }
+        rule.onNodeWithText("Back").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Switch to Kaon").assertExists()
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        rule.onNodeWithText("Switch to Kaon").assertExists()
+    }
 }

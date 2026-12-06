@@ -105,18 +105,24 @@ fun SettingsApp(
         }
         Surface(color = background) {
             var nav by rememberSaveable(stateSaver = NavSaver) { mutableStateOf(NavState.initial(uiPrefs.onboardingDone)) }
-            // The step survives the activity being recreated (fold, unfold, rotation); the status is read again from the
-            // system, which also clamps a step that is no longer reachable. The status arrives from the activity on every
-            // resume / focus change.
+            // The step survives the activity being recreated (fold, unfold, rotation). The flow reacts to the system status
+            // only when the status CHANGES (resume, window focus), exactly as before: a user who presses Back on a finished
+            // step stays there. A restored step is only clamped to what the status allows, it is not advanced again.
             var stepOrdinal by rememberSaveable { mutableIntStateOf(OnboardingState().onStatus(imeStatus).index) }
-            val onboarding = OnboardingState(OnboardingStep.entries[stepOrdinal.coerceIn(0, OnboardingStep.entries.size - 1)], imeStatus)
-                .onStatus(imeStatus)
-            LaunchedEffect(onboarding.step) { stepOrdinal = onboarding.index }
+            var onboarding by remember {
+                val saved = OnboardingState(OnboardingStep.entries[stepOrdinal.coerceIn(0, OnboardingStep.entries.size - 1)], imeStatus)
+                mutableStateOf(if (saved.step.ordinal > saved.furthest.ordinal) saved.copy(step = saved.furthest) else saved)
+            }
+            LaunchedEffect(imeStatus) {
+                if (onboarding.status != imeStatus) onboarding = onboarding.onStatus(imeStatus)
+                stepOrdinal = onboarding.index
+            }
 
             fun leaveOnboarding() {
                 uiPrefs.onboardingDone = true
                 nav = nav.finishOnboarding()
-                stepOrdinal = OnboardingState().onStatus(imeStatus).index
+                onboarding = OnboardingState().onStatus(imeStatus)
+                stepOrdinal = onboarding.index
             }
 
             // Onboarding has its own handler for its steps (registered later, so it wins); on its first step, back leaves it:
@@ -139,8 +145,8 @@ fun SettingsApp(
                         model = model,
                         onOpenImeSettings = platform::openImeSettings,
                         onShowPicker = platform::showImePicker,
-                        onNext = { stepOrdinal = onboarding.next().index },
-                        onBack = { stepOrdinal = onboarding.back().index },
+                        onNext = { onboarding = onboarding.next(); stepOrdinal = onboarding.index },
+                        onBack = { onboarding = onboarding.back(); stepOrdinal = onboarding.index },
                         onSkip = ::leaveOnboarding,
                         onFinish = ::leaveOnboarding,
                     )
