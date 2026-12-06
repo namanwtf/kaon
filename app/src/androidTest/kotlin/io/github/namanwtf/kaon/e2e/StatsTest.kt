@@ -14,7 +14,7 @@ import org.junit.runner.RunWith
 
 /**
  * The typing stats count real key presses on the real keyboard (the settings and the keyboard share one process, so the
- * totals are read straight from the object both use), and count nothing in a password field or with the switch off.
+ * totals are read straight from the object both use), and count nothing in a field that asks for no suggestions or with the switch off.
  */
 @RunWith(AndroidJUnit4::class)
 class StatsTest : KeyboardTestBase() {
@@ -48,8 +48,9 @@ class StatsTest : KeyboardTestBase() {
     }
 
     @Test
-    fun nothingIsCountedInAPasswordField() {
-        val keyboard = openEditor(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+    fun nothingIsCountedInAFieldThatAsksForNoSuggestions() {
+        // (a password field has a different key layout than the robot taps; the unit tests cover it)
+        val keyboard = openEditor(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
         keyboard.type("secret words ")
         keyboard.assertText("secret words ")
         assertTrue(stats.snapshot().isEmpty)

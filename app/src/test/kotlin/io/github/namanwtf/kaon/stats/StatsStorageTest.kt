@@ -121,10 +121,11 @@ class StatsStorageTest {
     }
 
     @Test
-    fun theStatsCodeHasNoNetworkNoBackgroundWorkAndNoTimers() {
+    fun theStatsCodeHasNoBackgroundWorkNoTimersAndNoClipboard() {
+        // network classes are held out of every module but the updater by the updater's own NetworkIsolationTest
         val forbidden = Regex(
-            "java\\.net|javax\\.net|okhttp|HttpURLConnection|WorkManager|JobScheduler|AlarmManager|BroadcastReceiver|" +
-                "Handler|Executor|Thread\\(|Timer|WakeLock|ClipboardManager|Service\\b|ContentResolver|Intent\\b",
+            "WorkManager|JobScheduler|AlarmManager|BroadcastReceiver|Handler|Executor|Thread\\(|Timer|WakeLock|" +
+                "ClipboardManager|Service\\b|ContentResolver|Intent\\b",
         )
         val root = File("src/main/kotlin/io/github/namanwtf/kaon/stats")
         val files = root.listFiles { f -> f.name.endsWith(".kt") }.orEmpty()
