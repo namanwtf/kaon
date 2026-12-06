@@ -19,4 +19,7 @@ internal val appearanceSettings: List<SettingEntry> = listOf(
     setting(id = "appearance.strength", route = Route.APPEARANCE, title = R.string.ui_ap_strength, summary = null, keywords = R.string.ui_kw_strength, key = KaonPrefs.Keys.VIBRATION_STRENGTH, revealedBy = SettingEntry.Reveal("appearance.haptics", KaonPrefs::haptics)),
     setting(id = "appearance.sound", route = Route.APPEARANCE, title = R.string.ui_ap_sound, summary = R.string.ui_ap_sound_summary, keywords = R.string.ui_kw_sound, key = KaonPrefs.Keys.SOUND),
     setting(id = "appearance.volume", route = Route.APPEARANCE, title = R.string.ui_ap_volume, summary = null, keywords = R.string.ui_kw_volume, key = KaonPrefs.Keys.SOUND_VOLUME, revealedBy = SettingEntry.Reveal("appearance.sound", KaonPrefs::sound)),
+    // the width of the keyboard on big screens is four choices under a heading: the heading is what the jump scrolls to
+    setting(id = "appearance.big_width", route = Route.APPEARANCE, title = R.string.ui_ap_big_width, summary = R.string.ui_ap_big_width_summary, keywords = R.string.ui_kw_big_width, key = KaonPrefs.Keys.BIG_SCREEN_WIDTH),
+    setting(id = "appearance.space_full", route = Route.APPEARANCE, title = R.string.ui_ap_space_full, summary = R.string.ui_ap_space_full_summary, keywords = R.string.ui_kw_space_full, key = KaonPrefs.Keys.SPACE_BAR_FULL_NAME),
 )

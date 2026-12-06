@@ -27,9 +27,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
+import io.github.namanwtf.kaon.gestures.GestureSensitivity
+import io.github.namanwtf.kaon.keyboard.BigScreenWidth
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.AnchoredSection
+import io.github.namanwtf.kaon.ui.components.BigScreenSketch
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.DisclosureGroup
 import io.github.namanwtf.kaon.ui.components.GestureIllustration
@@ -68,6 +71,8 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_number_row, KaonPrefs::numberRow, summary = R.string.ui_number_row_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_key_preview, KaonPrefs::keyPreview, summary = R.string.ui_key_preview_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_faster_backspace, KaonPrefs::fasterBackspace, summary = R.string.ui_faster_backspace_summary)
         }
         // timings most people never touch: can be folded away (open to begin with, so nothing is hidden), remembered open or closed
         DisclosureGroup(
@@ -132,12 +137,33 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             GestureCard(model, GestureKind.SWIPE_LEFT_DELETE, R.string.ui_g_delete, R.string.ui_g_delete_summary, R.string.ui_g_delete_anim, KaonPrefs::gestureSwipeLeftDelete) {
                 RowDivider()
                 PrefSwitchRow(model, R.string.ui_g_undo, KaonPrefs::gestureSwipeRightUndo, summary = R.string.ui_g_undo_summary, enabled = model.read { gestureSwipeLeftDelete })
+                RowDivider()
+                PrefSwitchRow(model, R.string.ui_g_delete_run, KaonPrefs::gestureDeleteRun, summary = R.string.ui_g_delete_run_summary, enabled = model.read { gestureSwipeLeftDelete })
             }
         }
         GestureCard(model, GestureKind.SWIPE_DOWN_SYMBOLS, R.string.ui_g_symbols, R.string.ui_g_symbols_summary, R.string.ui_g_symbols_anim, KaonPrefs::gestureSwipeDownSymbols)
         GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_trackpad_hold, KaonPrefs::gestureTrackpadLongPress, summary = R.string.ui_g_trackpad_hold_summary, enabled = model.read { gestureTrackpad })
+        }
+        AnchoredSection(stringResource(R.string.ui_gestures_section_sensitivity)) {
+        SectionTitle(stringResource(R.string.ui_gestures_section_sensitivity))
+        SettingsGroup {
+            val sensitivity = model.read { GestureSensitivity.fromId(gestureSensitivity) }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.ui_g_sens_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ui_g_sens_summary), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SegmentedChoice(
+                    options = listOf(
+                        GestureSensitivity.LIGHT to stringResource(R.string.ui_sens_light),
+                        GestureSensitivity.NORMAL to stringResource(R.string.ui_sens_normal),
+                        GestureSensitivity.FIRM to stringResource(R.string.ui_sens_firm),
+                    ),
+                    selected = sensitivity,
+                    onSelect = { model.prefs.gestureSensitivity = it.id },
+                )
+            }
+        }
         }
     }
 }
@@ -188,6 +214,8 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             }
             RowDivider()
             PrefSwitchRow(model, R.string.ui_ap_amoled, KaonPrefs::amoledBlack, summary = R.string.ui_ap_amoled_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_ap_space_full, KaonPrefs::spaceBarFullName, summary = R.string.ui_ap_space_full_summary)
         }
         }
 
@@ -222,6 +250,27 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
                     )
                 }
             }
+        }
+
+        AnchoredSection(stringResource(R.string.ui_ap_big_width)) {
+        SectionTitle(stringResource(R.string.ui_ap_big_width))
+        SettingsGroup {
+            val bigWidth = model.read { BigScreenWidth.fromId(bigScreenWidth) }
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.ui_ap_big_width_summary), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SegmentedChoice(
+                    options = listOf(
+                        BigScreenWidth.FULL to stringResource(R.string.ui_bs_full),
+                        BigScreenWidth.COMFORTABLE to stringResource(R.string.ui_bs_comfortable),
+                        BigScreenWidth.LEFT to stringResource(R.string.ui_bs_left),
+                        BigScreenWidth.RIGHT to stringResource(R.string.ui_bs_right),
+                    ),
+                    selected = bigWidth,
+                    onSelect = { model.prefs.bigScreenWidth = it.id },
+                )
+            }
+            BigScreenSketch(bigWidth)
+        }
         }
 
         SectionTitle(stringResource(R.string.ui_ap_section_feedback))

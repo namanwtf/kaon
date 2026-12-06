@@ -47,8 +47,11 @@ interface GestureHost {
     /** Flick down on the ?123 / =\< key: show [target] (this is the same as tapping that key). */
     fun onFlickLayer(target: LayerKind) {}
 
-    /** Swipe left on the letter keys: delete the word before the cursor (one undo step, see [onUndoWordDeletion]). */
-    fun onDeleteWord() {}
+    /**
+     * Swipe left on the letter keys: delete the [words] words before the cursor (one undo step, see [onUndoWordDeletion]).
+     * Returns whether anything was deleted: a swipe that did nothing gives no feedback.
+     */
+    fun onDeleteWord(words: Int = 1): Boolean = false
 
     /** Swipe right (optional): put back the word the last swipe left deleted, if the text before the cursor is unchanged. */
     fun onUndoWordDeletion() {}
@@ -137,6 +140,15 @@ interface TouchInterpreter {
      * down on pressed instead of letting the press follow the finger onto a neighbouring key (and its preview).
      */
     fun holdsKeyPress(sample: TouchSample): Boolean = false
+
+    /**
+     * True while lifting the finger now would be a flick up that inserts the word of the key the finger went down on. The view
+     * then shows that word rising above the key, so the user sees what a lift does and can slide back to take it back.
+     */
+    fun flickCue(sample: TouchSample): Boolean = false
+
+    /** The event time after which [flickCue] can no longer be true for this pointer, whatever it does; [Long.MAX_VALUE] if never. */
+    fun flickCueDeadline(sample: TouchSample): Long = Long.MAX_VALUE
 }
 
 object TapOnlyInterpreter : TouchInterpreter

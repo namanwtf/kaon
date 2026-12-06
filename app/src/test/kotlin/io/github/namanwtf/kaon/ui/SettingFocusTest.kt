@@ -8,6 +8,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -203,9 +204,11 @@ class SettingFocusTest {
         prefs.oneHanded = true
         val window = 420
         inShortWindow(window, SettingFocus(SettingTarget("Side", 1))) { AppearanceScreen(rememberPrefsModel(prefs)) {} }
-        val right = rule.onNodeWithText("Right").getBoundsInRoot()
+        // "Right" is also a choice of the keyboard width on big screens, further down: the one under the Side label is the first
+        val rightChoice = rule.onAllNodesWithText("Right")[0]
+        val right = rightChoice.getBoundsInRoot()
         assertTrue(right.bottom <= window.dp - 48.dp, "the choices under the Side label end at ${right.bottom}")
-        rule.onNodeWithText("Right").assertIsDisplayed()
+        rightChoice.assertIsDisplayed()
     }
 
     @Test

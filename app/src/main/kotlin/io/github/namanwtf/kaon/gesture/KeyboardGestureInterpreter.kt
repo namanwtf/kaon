@@ -4,6 +4,7 @@ import android.graphics.Rect
 import io.github.namanwtf.kaon.gestures.ActionPolicy
 import io.github.namanwtf.kaon.ime.CaseText
 import io.github.namanwtf.kaon.gestures.FlickDir
+import io.github.namanwtf.kaon.gestures.DeleteRun
 import io.github.namanwtf.kaon.gestures.GestureClassifier
 import io.github.namanwtf.kaon.gestures.GestureEvent
 import io.github.namanwtf.kaon.gestures.KeyAction
@@ -61,6 +62,8 @@ class KeyboardGestureInterpreter(
     private val touchSlop = android.view.ViewConfiguration.get(view.context).scaledTouchSlop.toFloat()
     private val classifier = GestureClassifier()
     private var policy = ActionPolicy()
+    private val deleteRun = DeleteRun()
+    private var eventMs = 0L
     private var appliedSwipeTyping = false
 
     /** Whether a deleted word is waiting to be put back (asked of the host at each touch); swipe right needs it. */
@@ -100,6 +103,8 @@ class KeyboardGestureInterpreter(
     override fun onDown(sample: TouchSample, host: GestureHost): TouchClaim {
         if (sample.activePointers > 1 || pointerId != NONE) {
             // a second finger: the first one's gesture is over (typing continues), the new one is never a gesture
+            // (a flick up that is already clear when the second finger lands stays a flick, as when it was decided early)
+            if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad) dispatch(classifier.commitPendingFlick(), host)
             if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad) abortGesture(host)
             return TouchClaim.NONE
         }
@@ -115,18 +120,21 @@ class KeyboardGestureInterpreter(
         downIndex = index
         trackpad = false
         outcome = Outcome.NOTHING
+        eventMs = sample.timeMs
         dispatch(classifier.onDown(sample.x, sample.y, sample.timeMs, touch), host)
         return claim()
     }
 
     override fun onMove(sample: TouchSample, host: GestureHost): TouchClaim {
         if (sample.pointerId != pointerId) return TouchClaim.NONE
+        eventMs = sample.timeMs
         dispatch(classifier.onMove(sample.x, sample.y, sample.timeMs), host)
         return claim()
     }
 
     override fun onUp(sample: TouchSample, host: GestureHost, claimed: Boolean): UpResult {
         if (sample.pointerId != pointerId) return UpResult.UNHANDLED
+        eventMs = sample.timeMs
         dispatch(classifier.onUp(sample.x, sample.y, sample.timeMs), host)
         val result = when {
             outcome == Outcome.CONSUMED || trackpad -> UpResult.CONSUMED
@@ -147,15 +155,17 @@ class KeyboardGestureInterpreter(
         if (sample.pointerId != pointerId || classifier.phase != GestureClassifier.Phase.PENDING) return false
         val key = downKey ?: return false
         val s = classifier.settings
-        if (sample.timeMs - sample.downTimeMs > s.flickMaxMillis) return false
         val dx = sample.x - sample.downX
         val dy = sample.y - sample.downY
+        val vertical = abs(dy) >= abs(dx)
+        // flick up has its own, wider rules (a slower stroke, more sideways drift into the next key)
+        val up = vertical && dy < 0
+        if (sample.timeMs - sample.downTimeMs > (if (up) maxOf(s.flickUpSlowMillis, s.flickUpMaxMillis) else s.flickMaxMillis)) return false
         val height = key.bounds.height
         if (hypot(dx, dy) < MIN_HOLD_HEIGHTS * height) return false
-        val vertical = abs(dy) >= abs(dx)
         val major = if (vertical) abs(dy) else abs(dx)
         val minor = if (vertical) abs(dx) else abs(dy)
-        if (minor > s.flickAxisTolerance * major) return false
+        if (minor > (if (up) s.flickUpAxisTolerance else s.flickAxisTolerance) * major) return false
         val dir = if (vertical) (if (dy < 0) FlickDir.UP else FlickDir.DOWN) else (if (dx < 0) FlickDir.LEFT else FlickDir.RIGHT)
         if (!key.supports(dir)) return false
         return when (dir) {
@@ -165,6 +175,13 @@ class KeyboardGestureInterpreter(
             FlickDir.RIGHT -> s.flickRightEnabled
         }
     }
+
+    /** True while a lift now would be a flick up that inserts the word of the key the touch started on (the view shows it). */
+    override fun flickCue(sample: TouchSample): Boolean =
+        sample.pointerId == pointerId && config.flickUp && classifier.pendingFlick(sample.timeMs) == FlickDir.UP
+
+    override fun flickCueDeadline(sample: TouchSample): Long =
+        if (sample.pointerId == pointerId) classifier.flickUpDeadlineMs() ?: Long.MAX_VALUE else Long.MAX_VALUE
 
     // ---- decisions ----
 
@@ -226,10 +243,12 @@ class KeyboardGestureInterpreter(
                 host.onFlickLayer(target)
             }
             KeyAction.DeletePreviousWord -> {
-                view.feedback.tick(view)
                 outcome = Outcome.CONSUMED
                 view.noteTyped()
-                host.onDeleteWord()
+                // several quick swipes in a row take more than one word each, if the user asked for it
+                val words = if (config.deleteRun) deleteRun.next(eventMs) else 1
+                // a swipe that deleted nothing (start of the text, a selection) gives no buzz and ends the run
+                if (host.onDeleteWord(words)) view.feedback.tick(view) else deleteRun.reset()
             }
             KeyAction.UndoWord -> {
                 view.feedback.tick(view)

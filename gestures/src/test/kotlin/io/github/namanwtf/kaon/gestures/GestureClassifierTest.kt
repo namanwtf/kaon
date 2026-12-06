@@ -224,9 +224,19 @@ class GestureClassifierTest {
     }
 
     @Test fun letterFlickWithSwipeTypingOffCommitsEarly() {
+        // a flick down from a letter is decided as soon as its distance is reached
+        val c = GestureClassifier(GestureSettings(swipeTypingEnabled = false))
+        c.onDown(150f, 1030f, 0, letter)
+        assertEquals(listOf<GestureEvent>(GestureEvent.FlickDown(7)), c.onMove(150f, 1125f, 60))
+    }
+
+    @Test fun flickUpFromALetterAlwaysWaitsForTheLiftEvenWithSwipeTypingOff() {
+        // deliberate change: the finger may still slide back (the cue is shown while it is down), so nothing is inserted before the lift
         val c = GestureClassifier(GestureSettings(swipeTypingEnabled = false))
         c.onDown(150f, 1100f, 0, letter)
-        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), c.onMove(150f, 1005f, 60))
+        assertEquals(emptyList(), c.onMove(150f, 1005f, 60))
+        assertEquals(GestureClassifier.Phase.PENDING, c.phase)
+        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), c.onUp(150f, 1000f, 80))
     }
 
     // ---- swipe typing --------------------------------------------------------------------------------------------

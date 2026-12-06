@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -76,6 +77,9 @@ class KeyboardView(context: Context) : View(context) {
     var keyPreviewEnabled = true
     var longPressDelayMs = 350L
 
+    /** "Faster held backspace": a gentler start that speeds up over about two seconds. Off: the pacing the key has always had. */
+    var fasterBackspace = false
+
     var heightPercent = 100
         set(value) {
             if (field != value) {
@@ -96,12 +100,53 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
 
-    /** Text on the space bar (usually the language name); empty for none. */
+    /** Text on the space bar: the language's own name; empty for none. */
     var spaceLabel: String = ""
         set(value) {
+            if (field == value) return
             field = value
-            invalidateSpaceKey()
+            if (!settingBar) spaceTextChanged()
         }
+
+    private var settingBar = false
+
+    /** Sets everything the space bar shows at once, so it is fitted and redrawn once, not once per part. */
+    fun setSpaceBar(label: String, variant: String, description: String) {
+        spaceDescription = description
+        val changed = label != spaceLabel || variant != spaceVariant
+        settingBar = true
+        spaceLabel = label
+        spaceVariant = variant
+        settingBar = false
+        if (changed) spaceTextChanged()
+    }
+
+    /** The layout, small and lighter after the name; only set when another enabled layout is of the same language. */
+    var spaceVariant: String = ""
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!settingBar) spaceTextChanged()
+        }
+
+    /** What a screen reader says for the space bar (without "Space, "); empty uses [spaceLabel]. */
+    var spaceDescription: String = ""
+        set(value) {
+            field = value
+            a11y.invalidateRoot()
+        }
+
+    /** The one-handed side button and a big screen keep the keys' rows tall: 1 on a phone (see [BigScreen.rowBoost]). */
+    private var rowBoost = 1f
+
+    /** Row height factor for a big screen; set by [BigScreenFrame] before each measure. */
+    fun setRowBoost(boost: Float) {
+        val b = boost.coerceIn(1f, BigScreen.MAX_BOOST)
+        if (b != rowBoost) {
+            rowBoost = b
+            needsRelayout = true
+        }
+    }
 
     // ---- state ----
 
@@ -136,12 +181,19 @@ class KeyboardView(context: Context) : View(context) {
     private val flickFader = FlickHintFader()
     private var flickShownLower = arrayOfNulls<String>(0)
     private var flickShownUpper = arrayOfNulls<String>(0)
+    private var flickShownCaps = arrayOfNulls<String>(0)
+    private var flickSize = FloatArray(0)
 
+    private val textPlan = KeyTextPlan()
+    private var wordInkAbove = 0f
+    private var wordInkBelow = 0f
+    private val inkRect = Rect()
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT }
     private val flickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val overlayPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val variantPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val fm = Paint.FontMetrics()
     private val clip = Rect()
     private val dirty = Rect()
@@ -284,13 +336,18 @@ class KeyboardView(context: Context) : View(context) {
             pressLevel.fill(0f, 0, n)
         }
         // a new page: the old hints belong to the old keys and go at once
+        wordInkAbove = 0f
+        wordInkBelow = 0f
         flickFader.reset(n)
         if (flickShownLower.size < n) {
             flickShownLower = arrayOfNulls(n)
             flickShownUpper = arrayOfNulls(n)
+            flickShownCaps = arrayOfNulls(n)
+            flickSize = FloatArray(n)
         } else {
             flickShownLower.fill(null)
             flickShownUpper.fill(null)
+            flickShownCaps.fill(null)
         }
         layoutVersion++
         applyFlickWords(newLayout)
@@ -413,15 +470,34 @@ class KeyboardView(context: Context) : View(context) {
         set(value) {
             if (field != value) {
                 field = value
+                // the letters make room for the words (or take it back): the plan, not a new layout
+                if (laidOutWidth > 0) {
+                    computeTextPlan()
+                    refitFlickHints()
+                    invalidate()
+                }
                 startAnimation()
             }
         }
 
-    /** The word a flick up on key [keyIndex] inserts, or null if it has none. */
-    fun flickWordFor(keyIndex: Int): String? = flickFader.wanted.getOrNull(keyIndex)
+    /**
+     * The word a flick up on key [keyIndex] inserts, or null if it inserts none (the flick is then a plain press of the key).
+     * What you see is what you get: the word the strip offers is inserted, except while a different, older word is still
+     * drawn on that key in clear strength (the first 90 ms after the text changed, before it has faded out). Then the key is
+     * typed instead of a word that is not the one on screen. A word that is not drawn yet is inserted at once, as it always
+     * was, and the cue bubble shows it while the finger is down.
+     */
+    fun flickWordFor(keyIndex: Int): String? {
+        val wanted = flickFader.wanted.getOrNull(keyIndex) ?: return null
+        if (!flickHintsVisible || !textPlan.hintFits) return wanted
+        val shown = flickFader.shown[keyIndex]
+        if (shown != null && shown != wanted && flickFader.level[keyIndex] >= FLICK_SEEN_LEVEL) return null
+        return wanted
+    }
 
     /** The hint word drawn on key [keyIndex] (as fitted to the key, shift off) and how opaque it is, 0..1; for tests. */
     fun flickHintShown(keyIndex: Int): String? = flickShownLower.getOrNull(keyIndex)
+    internal fun flickHintShownFor(keyIndex: Int, state: ShiftState): String? = flickTextFor(keyIndex, state)
     fun flickHintLevel(keyIndex: Int): Float = flickFader.level.getOrNull(keyIndex) ?: 0f
 
     /** Where the keys currently are; for tests and for plug-ins that need to know. */
@@ -437,7 +513,7 @@ class KeyboardView(context: Context) : View(context) {
         val w = MeasureSpec.getSize(widthMeasureSpec).takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         updateMetrics()
         val rows = layout?.rows?.size ?: 4
-        val rowH = KeyboardMetrics.rowHeightPx(density, heightPercent, rows, resources.displayMetrics.heightPixels)
+        val rowH = KeyboardMetrics.rowHeightPx(density, heightPercent, rows, resources.displayMetrics.heightPixels, rowBoost)
         val h = KeyboardGeometry.totalHeight(rows, rowH, padTop, padBottom)
         setMeasuredDimension(w, h.toInt())
         if (needsRelayout || w != laidOutWidth) relayout(w)
@@ -461,7 +537,7 @@ class KeyboardView(context: Context) : View(context) {
         if (w <= 0) return
         updateMetrics()
         val rows = l.rows.size
-        rowHeight = KeyboardMetrics.rowHeightPx(density, heightPercent, rows, resources.displayMetrics.heightPixels)
+        rowHeight = KeyboardMetrics.rowHeightPx(density, heightPercent, rows, resources.displayMetrics.heightPixels, rowBoost)
         val areaWidth = if (oneHanded == OneHandedMode.OFF) w.toFloat() else w * KeyboardMetrics.ONE_HANDED_WIDTH
         val areaLeft = if (oneHanded == OneHandedMode.RIGHT) w - areaWidth else 0f
         sideLeft = if (oneHanded == OneHandedMode.RIGHT) 0f else areaWidth
@@ -473,6 +549,7 @@ class KeyboardView(context: Context) : View(context) {
         baseTextSize = rowHeight * 0.40f
         cornerRadius = theme.cornerRadiusFraction * (rowHeight - vGap)
         computeTextSizes(l)
+        computeTextPlan()
         laidOutWidth = w
         needsRelayout = false
         layoutVersion++
@@ -490,6 +567,140 @@ class KeyboardView(context: Context) : View(context) {
             sizeLower[i] = fitSize(k.label, k.type, maxW)
             sizeUpper[i] = fitSize(k.shiftedLabel, k.type, maxW)
         }
+    }
+
+    /** How far the letters, digits and hint words of this page reach above and below their baselines, measured in the real font. */
+    private fun computeTextPlan() {
+        val l = layout ?: return
+        val ref = 100f
+        textPaint.typeface = typeface
+        textPaint.textSize = ref
+        var above = 0f
+        var below = 0f
+        var digit = 0f
+        var hasDigit = false
+        for (k in l.keys) {
+            if (k.type != KeyType.LETTER) continue
+            for (label in arrayOf(k.label, k.shiftedLabel)) {
+                if (label.isEmpty()) continue
+                textPaint.getTextBounds(label, 0, label.length, inkRect)
+                above = maxOf(above, -inkRect.top / ref)
+                below = maxOf(below, inkRect.bottom / ref)
+            }
+            val h = k.hint
+            if (h != null) {
+                hasDigit = true
+                textPaint.getTextBounds(h, 0, h.length, inkRect)
+                digit = maxOf(digit, -inkRect.top / ref)
+            }
+        }
+        // the hint words are drawn with the same font: the Latin sample, the script of this layout, and the words on the keys
+        var hintAbove = 0f
+        var hintBelow = 0f
+        fun measureHint(text: String) {
+            textPaint.getTextBounds(text, 0, text.length, inkRect)
+            hintAbove = maxOf(hintAbove, -inkRect.top / ref)
+            hintBelow = maxOf(hintBelow, inkRect.bottom / ref)
+        }
+        measureHint(HINT_INK_SAMPLE)
+        for (script in scriptsOf(l)) measureHint(HINT_SCRIPT_SAMPLES[script] ?: continue)
+        for (w in flickWords) measureHint(w.word)
+        hintAbove = maxOf(hintAbove, wordInkAbove)
+        hintBelow = maxOf(hintBelow, wordInkBelow)
+        textPaint.getFontMetrics(fm)
+        val letterMid = -(fm.ascent + fm.descent) * 0.5f / ref
+        hintPaint.typeface = typeface
+        hintPaint.textSize = ref
+        hintPaint.getFontMetrics(fm)
+        val digitAscent = -fm.ascent / ref
+        val latin = KeyTextPlan.LATIN
+        val ink = KeyTextPlan.Ink(
+            maxOf(above, latin.letterAbove), maxOf(below, latin.letterBelow), maxOf(digit, latin.digitAbove),
+            maxOf(hintAbove, latin.hintAbove), maxOf(hintBelow, latin.hintBelow),
+            letterMid, digitAscent,
+        )
+        textPlan.compute(rowHeight - vGap, density, baseTextSize, flickHintsVisible, hasDigit, ink)
+    }
+
+    /** The scripts the letters of [l] are written in (Latin is always measured). Not on the draw path. */
+    private fun scriptsOf(l: KeyboardLayout): Set<Character.UnicodeScript> {
+        val out = java.util.EnumSet.noneOf(Character.UnicodeScript::class.java)
+        for (k in l.keys) {
+            if (k.type != KeyType.LETTER || k.label.isEmpty()) continue
+            val script = Character.UnicodeScript.of(k.label.codePointAt(0))
+            if (script in HINT_SCRIPT_SAMPLES) out.add(script)
+        }
+        return out
+    }
+
+    /**
+     * The ink of the words on the keys can reach further than the samples (a stacked mark, a long descender): when it does, the
+     * plan is made again, once, for this page. The reach only grows until the next page, so the letters never move back and forth.
+     */
+    private fun growWordInk(words: List<FlickWord>) {
+        if (laidOutWidth <= 0 || words.isEmpty()) return
+        val ref = 100f
+        textPaint.typeface = typeface
+        textPaint.textSize = ref
+        var above = wordInkAbove
+        var below = wordInkBelow
+        for (w in words) {
+            textPaint.getTextBounds(w.word, 0, w.word.length, inkRect)
+            above = maxOf(above, -inkRect.top / ref)
+            below = maxOf(below, inkRect.bottom / ref)
+        }
+        if (above > wordInkAbove + 0.005f || below > wordInkBelow + 0.005f) {
+            wordInkAbove = above
+            wordInkBelow = below
+            computeTextPlan()
+            refitFlickHints()
+            invalidate()
+        }
+    }
+
+    // where the letter and the digit of key [i] are drawn (see KeyTextPlan); filled by placeLetter, read at once
+    private var placedLetterSize = 0f
+    private var placedLetterBase = 0f
+    private var placedDigitSize = 0f
+    private var placedDigitBase = 0f
+
+    /**
+     * Places the letter and the digit of key [i]: the plain placement (where they always were), blended towards the word
+     * placement by how much of its word the key shows. No allocation.
+     */
+    private fun placeLetter(i: Int, key: KeyDef, top: Float, bottom: Float, size: Float, state: ShiftState) {
+        val adjusted = textPlan.plainAdjusted && key.hint != null
+        val keyH = bottom - top
+        var ls = if (adjusted) minOf(size, textPlan.plainLetterSize) else size
+        var lb: Float
+        var ds: Float
+        var db: Float
+        if (adjusted) {
+            lb = top + textPlan.plainLetterBaseline
+            ds = textPlan.plainDigitSize
+            db = top + textPlan.plainDigitBaseline
+        } else {
+            textPaint.textSize = ls
+            textPaint.getFontMetrics(fm)
+            lb = top + keyH * 0.5f - (fm.ascent + fm.descent) * 0.5f
+            ds = baseTextSize * 0.5f
+            hintPaint.textSize = ds
+            hintPaint.getFontMetrics(fm)
+            db = top - fm.ascent + 0.08f * keyH
+        }
+        if (textPlan.hintFits && i < flickFader.level.size) {
+            val lv = flickFader.level[i]
+            if (lv > 0f && flickTextFor(i, state) != null) {
+                ls += (minOf(size, textPlan.letterSize) - ls) * lv
+                lb += (top + textPlan.letterBaseline - lb) * lv
+                ds += (textPlan.digitSize - ds) * lv
+                db += (top + textPlan.digitBaseline - db) * lv
+            }
+        }
+        placedLetterSize = ls
+        placedLetterBase = lb
+        placedDigitSize = ds
+        placedDigitBase = db
     }
 
     private fun fitSize(label: String, type: KeyType, maxWidth: Float): Float {
@@ -627,7 +838,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private val exclusionLeft = Rect()
     private val exclusionRight = Rect()
-    private val exclusionRects = listOf(exclusionLeft, exclusionRight)
+    private val exclusionList = ArrayList<Rect>(2)
 
     /**
      * Keeps the system's back gesture off the left and right edge strips of the keys (a slide that starts at the first or
@@ -635,21 +846,38 @@ class KeyboardView(context: Context) : View(context) {
      * navigation would otherwise take the touch. The system honours at most [EXCLUSION_MAX_HEIGHT_DP] per edge, so the strips
      * cover the lowest rows up to that height. API 29 and later; does nothing before.
      */
-    private fun updateGestureExclusion(w: Int, h: Int) {
+    private fun updateGestureExclusion(w: Int, h: Int, leftEdge: Boolean, rightEdge: Boolean) {
         if (w <= 0 || h <= 0) return
         val edge = minOf(EXCLUSION_EDGE_DP * density, w / 4f).toInt()
         val bottom = (h - padBottom).toInt().coerceIn(0, h)
         val top = maxOf(padTop.toInt(), bottom - (EXCLUSION_MAX_HEIGHT_DP * density).toInt()).coerceIn(0, bottom)
-        if (exclusionLeft.right == edge && exclusionLeft.top == top && exclusionLeft.bottom == bottom && exclusionRight.left == w - edge) return
-        exclusionLeft.set(0, top, edge, bottom)
-        exclusionRight.set(w - edge, top, w, bottom)
-        ViewCompat.setSystemGestureExclusionRects(this, exclusionRects)
+        // an edge of the keys that is not at the edge of the window (a centred or side-hugging keyboard on a big screen) has
+        // no back gesture to keep off it
+        val l = if (leftEdge) edge else 0
+        val r = if (rightEdge) w - edge else w
+        if (exclusionLeft.right == l && exclusionLeft.top == top && exclusionLeft.bottom == bottom && exclusionRight.left == r) return
+        exclusionLeft.set(0, top, l, bottom)
+        exclusionRight.set(r, top, w, bottom)
+        exclusionList.clear()
+        if (leftEdge) exclusionList += exclusionLeft
+        if (rightEdge) exclusionList += exclusionRight
+        ViewCompat.setSystemGestureExclusionRects(this, exclusionList)
+    }
+
+    /** True when this view's left (right) edge is the window's: the keyboard is not centred or hugging the other side. */
+    private fun touchesWindowEdge(left: Boolean): Boolean {
+        val p = parent as? View ?: return true
+        val slack = density
+        return if (left) this.left <= p.paddingLeft + slack else this.right >= p.width - p.paddingRight - slack
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
-        updateGestureExclusion(right - left, bottom - top)
+        updateGestureExclusion(right - left, bottom - top, touchesWindowEdge(true), touchesWindowEdge(false))
     }
+
+    /** The strips handed to the system (for tests): empty on a side that is not at the window's edge. */
+    internal fun gestureExclusionStrips(): List<Rect> = exclusionList.map { Rect(it) }
 
     // ---- drawing ----
 
@@ -670,6 +898,7 @@ class KeyboardView(context: Context) : View(context) {
         if (oneHanded != OneHandedMode.OFF) drawSideButton(canvas)
         if (trailShown && trailSize > 1) drawTrail(canvas)
         drawOverlays(canvas, l, shifted)
+        drawCue(canvas)
     }
 
     private fun drawKey(c: Canvas, key: KeyDef, i: Int, l: Float, t: Float, r: Float, b: Float, shifted: Boolean) {
@@ -708,37 +937,55 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.LANGUAGE_SWITCH -> drawIcon(c, icons.globe, cx, cy, r - l)
             KeyType.MIC -> drawMic(c, cx, cy, r - l, b - t)
             KeyType.ENTER -> drawEnter(c, cx, cy, r - l, fg)
-            KeyType.SPACE -> if (spaceLabel.isNotEmpty()) {
-                textPaint.color = theme.hintText
-                textPaint.textSize = baseTextSize * 0.6f
-                val shown = spaceText(r - l - 2f * hGap)
-                if (shown.isNotEmpty()) drawCenteredText(c, shown, cx, cy)
-            }
+            KeyType.SPACE -> drawSpaceBar(c, i, l, t, r, b)
             else -> {
                 val label = key.labelFor(shifted)
+                val letter = key.type == KeyType.LETTER
                 if (label.isNotEmpty()) {
                     textPaint.color = fg
-                    textPaint.textSize = if (shifted) sizeUpper[i] else sizeLower[i]
-                    drawCenteredText(c, label, cx, cy)
+                    val size = if (shifted) sizeUpper[i] else sizeLower[i]
+                    if (letter) {
+                        // the letter, the digit and the flick word share one plan, so they never touch (see KeyTextPlan)
+                        placeLetter(i, key, t, b, size, shift.state)
+                        textPaint.textSize = placedLetterSize
+                        c.drawText(label, cx, placedLetterBase, textPaint)
+                    } else {
+                        textPaint.textSize = size
+                        drawCenteredText(c, label, cx, cy)
+                    }
                 }
-                if (key.type == KeyType.LETTER && flickFader.level[i] > 0f) drawFlickHint(c, i, cx, b, shifted)
+                if (letter && textPlan.hintFits && flickFader.level[i] > 0f) drawFlickHint(c, i, cx, t, shifted)
                 val hint = key.hint
                 if (hint != null) {
                     hintPaint.color = theme.hintText
-                    hintPaint.textSize = baseTextSize * 0.5f
-                    hintPaint.getFontMetrics(fm)
-                    c.drawText(hint, r - 0.12f * (r - l), t - fm.ascent + 0.08f * (b - t), hintPaint)
+                    if (letter) {
+                        if (label.isEmpty()) placeLetter(i, key, t, b, 0f, shift.state)
+                        hintPaint.textSize = placedDigitSize
+                        c.drawText(hint, r - 0.12f * (r - l), placedDigitBase, hintPaint)
+                    } else {
+                        hintPaint.textSize = baseTextSize * 0.5f
+                        hintPaint.getFontMetrics(fm)
+                        c.drawText(hint, r - 0.12f * (r - l), t - fm.ascent + 0.08f * (b - t), hintPaint)
+                    }
                 }
             }
         }
     }
 
     /** The word a flick up on this key inserts: small, low contrast, at the bottom of the key, fading with [flickLevel]. */
-    private fun drawFlickHint(c: Canvas, i: Int, cx: Float, bottom: Float, shifted: Boolean) {
-        val text = (if (shifted) flickShownUpper[i] else flickShownLower[i]) ?: return
-        flickPaint.textSize = baseTextSize * FLICK_TEXT
-        flickPaint.color = withAlpha(theme.hintText, flickFader.level[i] * FLICK_MAX_ALPHA)
-        c.drawText(text, cx, bottom - rowHeight * 0.115f, flickPaint)
+    private fun drawFlickHint(c: Canvas, i: Int, cx: Float, top: Float, shifted: Boolean) {
+        val text = flickTextFor(i, shift.state) ?: return
+        flickPaint.textSize = flickSize[i]
+        val cued = cueKey == i
+        flickPaint.color = if (cued) theme.keyText else withAlpha(theme.hintText, flickFader.level[i] * FLICK_MAX_ALPHA)
+        c.drawText(text, cx, top + textPlan.hintBaseline, flickPaint)
+    }
+
+    /** The hint of key [i] as it looks (and is inserted) for the shift state: nothing, first letter, or all capitals. */
+    private fun flickTextFor(i: Int, state: ShiftState): String? = when (state) {
+        ShiftState.OFF -> flickShownLower[i]
+        ShiftState.ONCE -> flickShownUpper[i]
+        ShiftState.LOCKED -> flickShownCaps[i]
     }
 
     private fun withAlpha(color: Int, factor: Float): Int =
@@ -861,19 +1108,64 @@ class KeyboardView(context: Context) : View(context) {
         return enterFitText
     }
 
+    // ---- the space bar: the language's name, and its layout when two enabled layouts share a language ----
+
+    private val mainMeasure: (String) -> Float = { textPaint.measureText(it) }
+    private val variantMeasure: (String) -> Float = { variantPaint.measureText(it) }
     private var spaceFitLabel = ""
+    private var spaceFitVariant = ""
     private var spaceFitWidth = -1f
     private var spaceFitSize = -1f
-    private var spaceFitText = ""
+    private var spaceFitted = SpaceLabel.Fitted("", "")
+    private var spaceMainW = 0f
+    private var spaceVariantW = 0f
+    private var spaceSepW = 0f
 
-    /** The space bar text, fitted to the bar. Cached so a redraw does no work unless the label, width or text size changed. */
-    private fun spaceText(available: Float): String {
-        val size = textPaint.textSize
-        if (spaceFitLabel != spaceLabel || spaceFitWidth != available || spaceFitSize != size) {
-            spaceFitText = SpaceLabel.fit(spaceLabel, available) { textPaint.measureText(it) }
-            spaceFitLabel = spaceLabel; spaceFitWidth = available; spaceFitSize = size
+    private fun spaceTextChanged() {
+        spaceFitWidth = -1f
+        a11y.invalidateRoot()
+        invalidateSpaceKey()
+    }
+
+    /** Sizes and fits the bar's text for [available] pixels. Cached: a redraw does no work unless something changed. */
+    private fun fitSpaceText(available: Float) {
+        val size = baseTextSize
+        if (spaceFitLabel == spaceLabel && spaceFitVariant == spaceVariant && spaceFitWidth == available && spaceFitSize == size) return
+        textPaint.textSize = size * SPACE_TEXT
+        variantPaint.typeface = typeface
+        variantPaint.textSize = size * SPACE_TEXT * SPACE_VARIANT_SCALE
+        spaceFitted = SpaceLabel.fitBoth(spaceLabel, spaceVariant, available, mainMeasure, variantMeasure)
+        spaceMainW = textPaint.measureText(spaceFitted.main)
+        spaceVariantW = if (spaceFitted.variant.isEmpty()) 0f else variantPaint.measureText(spaceFitted.variant)
+        spaceSepW = if (spaceFitted.variant.isEmpty()) 0f else variantPaint.measureText(SpaceBarText.SEPARATOR)
+        spaceFitLabel = spaceLabel; spaceFitVariant = spaceVariant; spaceFitWidth = available; spaceFitSize = size
+    }
+
+    // the space bar's readable colours: worked out once per theme, not at every frame
+    private var spaceMainColor = SpaceBarColors.main(theme)
+    private var spaceVariantColor = SpaceBarColors.variant(theme)
+
+    private fun drawSpaceBar(c: Canvas, i: Int, l: Float, t: Float, r: Float, b: Float) {
+        val cx = (l + r) * 0.5f
+        val cy = (t + b) * 0.5f
+        if (spaceLabel.isEmpty()) return
+        fitSpaceText(r - l - 2f * hGap)
+        val fitted = spaceFitted
+        if (fitted.isEmpty) return
+        // one line, centred as a whole: name, separator and layout side by side on the name's baseline
+        textPaint.textSize = baseTextSize * SPACE_TEXT
+        textPaint.getFontMetrics(fm)
+        val baseline = cy - (fm.ascent + fm.descent) * 0.5f
+        val total = spaceMainW + spaceSepW + spaceVariantW
+        var x = cx - total * 0.5f
+        textPaint.color = spaceMainColor
+        c.drawText(fitted.main, x + spaceMainW * 0.5f, baseline, textPaint)
+        if (fitted.variant.isNotEmpty()) {
+            x += spaceMainW
+            variantPaint.color = spaceVariantColor
+            c.drawText(SpaceBarText.SEPARATOR, x + spaceSepW * 0.5f, baseline, variantPaint)
+            c.drawText(fitted.variant, x + spaceSepW + spaceVariantW * 0.5f, baseline, variantPaint)
         }
-        return spaceFitText
     }
 
     private fun drawCenteredText(c: Canvas, text: String, cx: Float, cy: Float) {
@@ -939,14 +1231,23 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun applyTheme(t: KeyboardTheme) {
         theme = t
+        spaceMainColor = SpaceBarColors.main(t)
+        spaceVariantColor = SpaceBarColors.variant(t)
         val tf = if (t.fontFamily == null) Typeface.DEFAULT else Typeface.create(t.fontFamily, Typeface.NORMAL)
         if (tf !== typeface) {
             typeface = tf
             textPaint.typeface = tf
             hintPaint.typeface = tf
             flickPaint.typeface = tf
+            variantPaint.typeface = tf
             spaceFitWidth = -1f // the fitted space bar text was measured with the old font
             enterFitWidth = -1f
+            // the ink of letters, digits and words is that of the new font: the text plan and the fitted words are made again
+            if (laidOutWidth > 0 && layout != null) {
+                computeTextSizes(layout!!)
+                computeTextPlan()
+                refitFlickHints()
+            }
         }
         for (d in icons.special) d.setTint(t.specialKeyText)
         for (d in icons.accent) d.setTint(t.accentKeyText)
@@ -1037,6 +1338,8 @@ class KeyboardView(context: Context) : View(context) {
         t.longPressFired = false; t.longPressArmed = false; t.repeatCount = 0; t.popupOpen = false; t.previewShown = false
         t.onSideButton = !restingFinger && k < 0 && oneHanded != OneHandedMode.OFF && x >= sideLeft && x <= sideRight
         activePointers++
+        // a second finger either keeps a flick that was already clear (the interpreter commits it) or ends it: no cue either way
+        if (activePointers > 1) hideCue()
         if (k < 0) return
 
         val key = l.keys[k]
@@ -1083,7 +1386,7 @@ class KeyboardView(context: Context) : View(context) {
                 t.repeatCount = 0
                 noteTyped()
                 listener?.onDelete(0)
-                postDelayed(t.repeat, REPEAT_START_MS)
+                postDelayed(t.repeat, BackspaceRepeat.startMs(fasterBackspace))
             }
             else -> {
                 if (keyPreviewEnabled && key.isTypingKey && key.label.isNotBlank()) showPreview(t, k, key)
@@ -1146,7 +1449,10 @@ class KeyboardView(context: Context) : View(context) {
                 removeCallbacks(t.longPress)
             }
         }
-        if (touchInterpreter.onMove(sample, gestureHost) == TouchClaim.CLAIMED) {
+        val claim = touchInterpreter.onMove(sample, gestureHost)
+        if (claim != TouchClaim.CLAIMED) updateCue(t)
+        if (claim == TouchClaim.CLAIMED) {
+            hideCue()
             t.claimed = true
             if (t.swipeCandidate) cancelSwipe(t) // a gesture, not a word
             // a claimed press of the shift key is not a shift tap: let go of the hold without toggling it
@@ -1224,6 +1530,7 @@ class KeyboardView(context: Context) : View(context) {
         if (!t.active) return
         val l = layout
         fillSample(t, x, y, time)
+        hideCue()
         var handled = false
         var up = UpResult.UNHANDLED
         if (t.claimed) {
@@ -1304,6 +1611,7 @@ class KeyboardView(context: Context) : View(context) {
 
     /** End of a pointer's life: shift release, timers, visuals. */
     private fun releasePointer(t: Tracker, cancelled: Boolean = false) {
+        if (cueKey >= 0 && cueKey == t.downKeyIndex) hideCue()
         val key = t.downKey
         if (key != null && key.type == KeyType.SHIFT && t.pressedIndex >= 0) {
             val before = shift.state
@@ -1419,7 +1727,131 @@ class KeyboardView(context: Context) : View(context) {
         t.repeatCount++
         noteTyped()
         listener?.onDelete(t.repeatCount)
-        postDelayed(t.repeat, if (t.repeatCount < 12) REPEAT_SLOW_MS else REPEAT_FAST_MS)
+        postDelayed(t.repeat, BackspaceRepeat.delayAfter(t.repeatCount, fasterBackspace))
+    }
+
+    // ---- the flick cue: while the finger is down and a lift now would insert the key's word, the word rises above the key ----
+
+    /** Key whose flick word is on offer right now (-1 = none), the word as it would be typed, and the bubble's place. */
+    private var cueKey = -1
+    private var cueWord = ""
+    private var cueStart = 0L
+    private var cueL = 0f
+    private var cueT = 0f
+    private var cueR = 0f
+    private var cueB = 0f
+
+    /** The word on offer while the finger is down (for tests); null when none. */
+    internal val flickCueWord: String? get() = if (cueKey >= 0) cueWord else null
+    internal val flickCueKey: Int get() = cueKey
+
+    /** Shows, updates or hides the cue for pointer [t]: it follows what the interpreter says a lift would do, and the word on offer. */
+    private fun updateCue(t: Tracker, atMs: Long = sample.timeMs) {
+        sample.timeMs = atMs
+        var want = if (t.downKeyIndex >= 0 && !t.claimed && touchInterpreter.flickCue(sample)) t.downKeyIndex else -1
+        var cased = ""
+        if (want >= 0) {
+            val word = flickWordFor(want)
+            val l = layout
+            if (word == null || l == null) want = -1 else cased = FlickCase.apply(word, shift.state, CaseText.localeOf(l.locale))
+        }
+        if (want == cueKey && (want < 0 || cased == cueWord)) return
+        hideCue()
+        if (want < 0) {
+            // back to a plain press: the key's preview comes back
+            val k = t.pressedIndex
+            val key = t.key
+            if (k >= 0 && key != null && keyPreviewEnabled && key.isTypingKey && key.label.isNotBlank() && !t.previewShown && !t.popupOpen) showPreview(t, k, key)
+            return
+        }
+        hidePreview(t)
+        showCue(want, cased)
+    }
+
+    private var cueDeadline = 0L
+    private val cueExpire = Runnable {
+        val k = cueKey
+        if (k < 0) return@Runnable
+        for (t in trackers) if (t.active && t.downKeyIndex == k && !t.claimed) {
+            fillSample(t, t.lastX, t.lastY, cueDeadline + 1L)
+            updateCue(t, cueDeadline + 1L)
+        }
+    }
+
+    /**
+     * The words (or the shift state) changed while a finger is down: the cue shows what a lift would insert now, or goes
+     * when nothing would be inserted any more, and comes back when the new word is ready.
+     */
+    private fun refreshCue() {
+        if (activePointers == 0) return
+        for (t in trackers) if (t.active && !t.claimed && t.downKeyIndex >= 0) {
+            fillSample(t, t.lastX, t.lastY, sample.timeMs)
+            updateCue(t)
+        }
+    }
+
+    private fun showCue(k: Int, word: String) {
+        textPaint.textSize = baseTextSize * CUE_TEXT
+        val kl = geometry.left[k]
+        val kr = geometry.right[k]
+        val kt = geometry.top[k]
+        val w = maxOf((kr - kl) * 1.25f, minOf(textPaint.measureText(word) + 20f * density, width.toFloat()))
+        val topLimit = -top.toFloat() + 2f * density
+        val h = minOf(rowHeight * 0.95f, kt - 3f * density - topLimit).coerceAtLeast(rowHeight * 0.6f)
+        var l = (kl + kr) * 0.5f - w * 0.5f
+        if (l < 0f) l = 0f
+        if (l + w > width) l = width - w
+        cueL = l; cueR = l + w
+        cueB = kt - 3f * density
+        cueT = cueB - h
+        if (cueT < topLimit) {
+            cueT = topLimit
+            cueB = cueT + h
+        }
+        cueKey = k
+        cueWord = word
+        cueStart = SystemClock.uptimeMillis().coerceAtLeast(1L)
+        // a finger that rests sends no more samples: the cue ends by itself when the stroke has lasted too long to be a flick
+        removeCallbacks(cueExpire)
+        val deadline = touchInterpreter.flickCueDeadline(sample)
+        if (deadline != Long.MAX_VALUE) {
+            cueDeadline = deadline
+            postDelayed(cueExpire, (deadline - sample.timeMs + 1L).coerceAtLeast(1L))
+        }
+        invalidateRect(cueL, cueT - CUE_RISE_DP * density, cueR, cueB)
+        invalidateKey(k)
+        startAnimation()
+    }
+
+    private fun hideCue() {
+        if (cueKey < 0) return
+        val k = cueKey
+        cueKey = -1
+        cueStart = 0L
+        removeCallbacks(cueExpire)
+        invalidateRect(cueL, cueT - CUE_RISE_DP * density, cueR, cueB)
+        invalidateKey(k)
+    }
+
+    private fun stepCue(now: Long): Boolean {
+        if (cueKey < 0 || cueStart == 0L) return false
+        invalidateRect(cueL, cueT - CUE_RISE_DP * density, cueR, cueB)
+        if (now - cueStart >= CUE_RISE_MS) {
+            cueStart = 0L
+            return false
+        }
+        return true
+    }
+
+    private fun drawCue(c: Canvas) {
+        if (cueKey < 0) return
+        val u = if (cueStart == 0L) 1f else ((SystemClock.uptimeMillis() - cueStart).toFloat() / CUE_RISE_MS).coerceIn(0f, 1f)
+        val rise = (1f - u) * CUE_RISE_DP * density
+        overlayPaint.color = theme.previewFill
+        c.drawRoundRect(cueL, cueT + rise, cueR, cueB + rise, cornerRadius, cornerRadius, overlayPaint)
+        textPaint.color = theme.previewText
+        textPaint.textSize = baseTextSize * CUE_TEXT
+        drawCenteredText(c, cueWord, (cueL + cueR) * 0.5f, (cueT + cueB) * 0.5f + rise)
     }
 
     // ---- shift ----
@@ -1457,6 +1889,7 @@ class KeyboardView(context: Context) : View(context) {
         }
         if (stepFlickHints(dt)) more = true
         if (stepTrail(now)) more = true
+        if (stepCue(now)) more = true
         val micMore = stepMic(now)
         when {
             more -> postOnAnimation(animateFrame)
@@ -1494,6 +1927,7 @@ class KeyboardView(context: Context) : View(context) {
             if (flickFader.swappedAt(k)) fitFlickHint(i, flickFader.shown[i])
             invalidateKey(i)
         }
+        if (flickFader.changedCount > 0) refreshCue()
         return more
     }
 
@@ -1501,22 +1935,44 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun fitFlickHint(i: Int, word: String?) {
         if (word == null || i >= geometry.keyCount) {
-            flickShownLower[i] = word
-            flickShownUpper[i] = word?.let { FlickCase.shifted(it, flickLocale()) }
+            flickShownLower[i] = null
+            flickShownUpper[i] = null
+            flickShownCaps[i] = null
             return
         }
-        flickPaint.textSize = baseTextSize * FLICK_TEXT
-        val maxWidth = geometry.keyWidth(i) * 0.94f
+        val locale = flickLocale()
+        val upper = FlickCase.apply(word, ShiftState.ONCE, locale)
+        val caps = FlickCase.apply(word, ShiftState.LOCKED, locale)
+        // room: the key's width less a margin on each side, so the word never touches the edge of its key
+        val kw = geometry.keyWidth(i)
+        val maxWidth = kw - 2f * maxOf(2f * density, 0.05f * kw)
+        // one size for the key, set by its widest form (capitals), so the word does not jump when shift is pressed
+        var size = textPlan.hintSize
+        val minSize = minOf(KeyTextPlan.MIN_HINT_DP * density, size)
+        flickPaint.textSize = size
+        while (flickPaint.measureText(caps) > maxWidth && size > minSize) {
+            size = maxOf(size * 0.92f, minSize)
+            flickPaint.textSize = size
+        }
+        flickSize[i] = size
+        // what is still too wide is cut at a letter boundary with an ellipsis; a key too narrow for even that shows nothing
         flickShownLower[i] = fitText(word, maxWidth)
-        flickShownUpper[i] = fitText(FlickCase.shifted(word, flickLocale()), maxWidth)
+        flickShownUpper[i] = fitText(upper, maxWidth)
+        flickShownCaps[i] = fitText(caps, maxWidth)
+        if (flickShownLower[i] == null) {
+            flickShownUpper[i] = null
+            flickShownCaps[i] = null
+        }
     }
 
-    /** [text] cut at a letter boundary, with an ellipsis, so that it is at most [maxWidth] wide. */
-    private fun fitText(text: String, maxWidth: Float): String {
-        if (maxWidth <= 0f || flickPaint.measureText(text) <= maxWidth) return text
+    /** [text] cut at a letter boundary, with an ellipsis, so that it is at most [maxWidth] wide; null if not even one letter and the ellipsis fit. */
+    private fun fitText(text: String, maxWidth: Float): String? {
+        if (maxWidth <= 0f) return null
+        if (flickPaint.measureText(text) <= maxWidth) return text
         val ellipsis = flickPaint.measureText("\u2026")
         var end = text.length
         while (end > 1 && flickPaint.measureText(text, 0, end) + ellipsis > maxWidth) end = text.offsetByCodePoints(end, -1)
+        if (flickPaint.measureText(text, 0, end) + ellipsis > maxWidth) return null
         return text.substring(0, end) + "\u2026"
     }
 
@@ -1538,8 +1994,57 @@ class KeyboardView(context: Context) : View(context) {
                 if (k.type == KeyType.LETTER && k.text == fw.letter && flickFader.wanted[i] == null) flickFader.setWanted(i, fw.word)
             }
         }
+        growWordInk(flickWords)
+        refreshCue()
         startAnimation()
     }
+
+    /**
+     * Test hooks: the ink rectangles of the letter, the digit and the flick word of key [i], exactly as drawn (same paints,
+     * sizes and baselines), in the view's coordinates. A rectangle is left empty when that text is not drawn. Returns false
+     * for a key without geometry.
+     */
+    internal fun keyTextBounds(i: Int, state: ShiftState, letterOut: RectF, digitOut: RectF, hintOut: RectF): Boolean {
+        val l = layout ?: return false
+        if (i !in 0 until geometry.keyCount || i >= l.keys.size) return false
+        val key = l.keys[i]
+        letterOut.setEmpty(); digitOut.setEmpty(); hintOut.setEmpty()
+        if (key.type != KeyType.LETTER) return true
+        val cx = geometry.centerX(i)
+        val top = geometry.top[i]
+        val bottom = geometry.bottom[i]
+        val label = key.labelFor(state != ShiftState.OFF)
+        placeLetter(i, key, top, bottom, if (state != ShiftState.OFF) sizeUpper[i] else sizeLower[i], state)
+        val scratch = Paint(textPaint).apply { textAlign = Paint.Align.LEFT; textSize = placedLetterSize }
+        if (label.isNotEmpty()) inkOf(scratch, label, cx - scratch.measureText(label) / 2f, placedLetterBase, letterOut)
+        key.hint?.let {
+            val p = Paint(hintPaint).apply { textAlign = Paint.Align.LEFT; textSize = placedDigitSize }
+            val right = geometry.right[i] - 0.12f * geometry.keyWidth(i)
+            inkOf(p, it, right - p.measureText(it), placedDigitBase, digitOut)
+        }
+        val word = flickTextFor(i, state)
+        if (word != null && textPlan.hintFits && flickFader.level[i] > 0f) {
+            val p = Paint(flickPaint).apply { textAlign = Paint.Align.LEFT; textSize = flickSize[i] }
+            inkOf(p, word, cx - p.measureText(word) / 2f, top + textPlan.hintBaseline, hintOut)
+        }
+        return true
+    }
+
+    private fun inkOf(p: Paint, text: String, x: Float, baseline: Float, out: RectF) {
+        p.getTextBounds(text, 0, text.length, inkRect)
+        out.set(x + inkRect.left, baseline + inkRect.top, x + inkRect.right, baseline + inkRect.bottom)
+    }
+
+    internal fun keyHeightPx(): Float = if (geometry.keyCount > 0) geometry.keyHeight(0) else 0f
+    internal fun keyWidthPx(): Float = layout?.keys?.indexOfFirst { it.type == KeyType.LETTER }?.takeIf { it >= 0 && it < geometry.keyCount }?.let { geometry.keyWidth(it) } ?: 0f
+
+    /** Test hook: runs the hint fade to its end at once. */
+    internal fun settleHintsForTest() {
+        repeat(40) { stepFlickHints(100f) }
+    }
+
+    /** True while a frame is scheduled: nothing animates at rest (for tests). */
+    internal val isAnimating: Boolean get() = animating
 
     // ---- invalidation ----
 
@@ -1565,7 +2070,7 @@ class KeyboardView(context: Context) : View(context) {
         // a fade that was running when the view was taken off the screen goes on (one step ends at once if there is none)
         startAnimation()
         // the exclusion rects are handed to the window when the view is attached: say them again for a view that was laid out before
-        if (exclusionLeft.right > 0) ViewCompat.setSystemGestureExclusionRects(this, exclusionRects)
+        if (exclusionList.isNotEmpty()) ViewCompat.setSystemGestureExclusionRects(this, exclusionList)
     }
 
     override fun onDetachedFromWindow() {
@@ -1671,7 +2176,11 @@ class KeyboardView(context: Context) : View(context) {
                     },
                 )
                 KeyType.DELETE -> res.getString(R.string.key_delete)
-                KeyType.SPACE -> if (spaceLabel.isEmpty()) res.getString(R.string.key_space) else res.getString(R.string.key_space_language, spaceLabel)
+                KeyType.SPACE -> when {
+                    spaceLabel.isEmpty() -> res.getString(R.string.key_space)
+                    spaceDescription.isNotEmpty() -> res.getString(R.string.key_space_language, spaceDescription)
+                    else -> res.getString(R.string.key_space_language, spaceLabel)
+                }
                 KeyType.COMMA -> res.getString(R.string.key_comma)
                 KeyType.PERIOD -> res.getString(R.string.key_period)
                 KeyType.ENTER -> res.getString(
@@ -1728,9 +2237,6 @@ class KeyboardView(context: Context) : View(context) {
         /** System gesture exclusion: width of the strip at each edge, and the most height per edge the system honours. */
         private const val EXCLUSION_EDGE_DP = 32f
         private const val EXCLUSION_MAX_HEIGHT_DP = 200f
-        private const val REPEAT_START_MS = 400L
-        private const val REPEAT_SLOW_MS = 70L
-        private const val REPEAT_FAST_MS = 35L
         private const val PRESS_IN_MS = 40f
         private const val PRESS_OUT_MS = 140f
 
@@ -1743,8 +2249,31 @@ class KeyboardView(context: Context) : View(context) {
         private const val WARM_LIGHT = 0xFFC2410C.toInt()
 
         /** Size of a key's flick hint relative to the key's own text size, and its strongest opacity (the theme's hint colour). */
-        private const val FLICK_TEXT = 0.46f
         private const val FLICK_MAX_ALPHA = 0.9f
+
+        /** The cue bubble: text size relative to the key text, how far it rises and for how long. */
+        private const val CUE_TEXT = 1.05f
+        private const val CUE_RISE_DP = 8f
+        private const val CUE_RISE_MS = 110L
+
+        /** The space bar's text: size relative to the key text size and the layout part relative to the name. */
+        private const val SPACE_TEXT = 0.6f
+        private const val SPACE_VARIANT_SCALE = 0.82f
+
+        /** A hint counts as seen (a flick may insert it) from this opacity on. */
+        private const val FLICK_SEEN_LEVEL = 0.5f
+
+        /** Text whose ink reaches as high and as low as a hint word's can (an ascender and a descender). */
+        private const val HINT_INK_SAMPLE = "Hbdfghjpqy"
+
+        /** Ink samples of other scripts (tall marks above, long ones below): measured for the page when its letters use that script. */
+        private val HINT_SCRIPT_SAMPLES: Map<Character.UnicodeScript, String> = mapOf(
+            Character.UnicodeScript.CYRILLIC to "ЙЩдфруЁёЂђ",
+            Character.UnicodeScript.GREEK to "ΆΏάέφψξ",
+            Character.UnicodeScript.DEVANAGARI to "कृष्णा हिंदी ऐऑ द्ध ट्ट",
+            Character.UnicodeScript.ARABIC to "أبجدهوزخ ئؤ آ ًٌ",
+            Character.UnicodeScript.HEBREW to "שלום ץךףק",
+        )
         private const val ROLE_NORMAL: Byte = 0
         private const val ROLE_SPECIAL: Byte = 1
         private const val ROLE_ACCENT: Byte = 2

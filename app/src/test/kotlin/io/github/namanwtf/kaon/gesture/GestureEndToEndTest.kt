@@ -649,6 +649,10 @@ class GestureEndToEndTest {
         val g = r.indexOfLetter("g")
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600))
         r.view.setFlickWords(listOf(FlickWord("g", "great")))
+        // deliberate change: while the old word is still drawn in full the key is typed (the word on screen is not the one on
+        // offer); as soon as it has faded to under half, 60 ms later, the new word is inserted at once, before it has faded in
+        assertEquals(null, r.view.flickWordFor(g), "the old word is still on screen")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(60))
         assertEquals("great", r.view.flickWordFor(g), "the gesture inserts the new word at once")
         r.dragFrom(g, 0f, -1.2f, durationMs = 100)
         assertEquals(listOf("word:great"), r.events.log)

@@ -16,4 +16,5 @@ internal val typingSettings: List<SettingEntry> = listOf(
     setting(id = "typing.number_row", route = Route.TYPING, title = R.string.ui_number_row, summary = R.string.ui_number_row_summary, keywords = R.string.ui_kw_number_row, key = KaonPrefs.Keys.NUMBER_ROW),
     setting(id = "typing.key_preview", route = Route.TYPING, title = R.string.ui_key_preview, summary = R.string.ui_key_preview_summary, keywords = R.string.ui_kw_key_preview, key = KaonPrefs.Keys.KEY_PREVIEW),
     setting(id = "typing.long_press", route = Route.TYPING, title = R.string.ui_long_press, summary = R.string.ui_long_press_summary, keywords = R.string.ui_kw_long_press, key = KaonPrefs.Keys.LONG_PRESS_DELAY_MS, group = SettingGroups.TYPING_FINE_TUNING),
+    setting(id = "typing.faster_backspace", route = Route.TYPING, title = R.string.ui_faster_backspace, summary = R.string.ui_faster_backspace_summary, keywords = R.string.ui_kw_faster_backspace, key = KaonPrefs.Keys.FASTER_BACKSPACE),
 )

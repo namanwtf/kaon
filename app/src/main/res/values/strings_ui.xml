@@ -65,7 +65,7 @@
     <string name="ui_swipe_decoder_simple">Using the simple decoder on this phone. Swipe typing works the same way, a little less precisely.</string>
     <string name="ui_swipe_typing_anim">Animation: a finger glides across the letters h, e, l, o and the word hello appears.</string>
     <string name="ui_g_flick">Flick up for a prediction</string>
-    <string name="ui_g_flick_summary">Flick up from a letter to insert the word shown on that key. Needs suggestions switched on and a normal text field (not a password, email or web address field).</string>
+    <string name="ui_g_flick_summary">Flick up from a letter to insert the word shown on that key. While your finger is still down the word rises above the key; slide back down to cancel it. A slow drag never inserts anything. Needs suggestions switched on and a normal text field (not a password, email or web address field).</string>
     <string name="ui_g_flick_anim">Animation: a finger flicks up from a key and a predicted word is inserted.</string>
     <string name="ui_g_delete">Swipe left to delete words</string>
     <string name="ui_g_delete_summary">Off by default. A quick, short slide left on the letters removes the previous word. With swipe typing on, a slow or long slide types a word instead; with it off, any quick slide left deletes.</string>
@@ -81,6 +81,14 @@
     <string name="ui_g_undo_summary">Slide right to put back the last word you deleted by swiping left. Works together with swipe left.</string>
     <string name="ui_g_trackpad_hold">Hold a key to move the cursor</string>
     <string name="ui_g_trackpad_hold_summary">Press and hold a letter or symbol key, then slide to move the text cursor. Needs the space-bar trackpad switch.</string>
+    <string name="ui_gestures_section_sensitivity">Sensitivity</string>
+    <string name="ui_g_sens_title">Gesture sensitivity</string>
+    <string name="ui_g_sens_summary">How far your finger has to move before a gesture starts. Light needs a shorter movement, Firm a longer and straighter one (it also makes flick up, which inserts a word, more deliberate). Normal is how it has always been. Typing and the speed of the cursor are not changed.</string>
+    <string name="ui_sens_light">Light</string>
+    <string name="ui_sens_normal">Normal</string>
+    <string name="ui_sens_firm">Firm</string>
+    <string name="ui_g_delete_run">Delete faster with repeated swipes</string>
+    <string name="ui_g_delete_run_summary">Several quick swipes left in a row delete up to three words each. A pause, or a swipe that deletes nothing, starts over. Needs swipe left.</string>
     <string name="ui_g_trackpad_anim">Animation: a finger slides along the space bar and the text cursor moves with it.</string>
 
     <!-- appearance -->
@@ -103,6 +111,21 @@
     <string name="ui_ap_side">Side</string>
     <string name="ui_side_left">Left</string>
     <string name="ui_side_right">Right</string>
+    <string name="ui_ap_big_width">Keyboard width on big screens</string>
+    <string name="ui_ap_big_width_summary">On a tablet or the unfolded inner screen of a foldable, keys that stretch across the whole width are far apart. Comfortable keeps them at a good size in the middle; Left and Right keep them under one thumb; Full is the keyboard edge to edge as it has always been. Phones and the cover screen always use the full width. The empty areas beside the keyboard are part of the keyboard\'s window: touches there do not reach the app underneath.</string>
+    <string name="ui_bs_full">Full</string>
+    <string name="ui_bs_comfortable">Comfortable</string>
+    <string name="ui_bs_left">Left</string>
+    <string name="ui_bs_right">Right</string>
+    <string name="ui_bs_sketch">Sketch of a wide screen with the keyboard at the bottom: %1$s.</string>
+    <string name="ui_bs_sketch_full">across the whole width</string>
+    <string name="ui_bs_sketch_comfortable">in the middle</string>
+    <string name="ui_bs_sketch_left">at the left edge</string>
+    <string name="ui_bs_sketch_right">at the right edge</string>
+    <string name="ui_faster_backspace">Faster held backspace</string>
+    <string name="ui_faster_backspace_summary">Off by default. Holding backspace starts a little sooner and speeds up gently over about two seconds, instead of the usual fixed pace.</string>
+    <string name="ui_ap_space_full">Full name on the space bar</string>
+    <string name="ui_ap_space_full_summary">Show the layout\'s whole name, for example English (QWERTY), instead of only the language, English.</string>
     <string name="ui_ap_section_feedback">Feedback</string>
     <string name="ui_ap_haptics">Vibrate on key press</string>
     <string name="ui_ap_strength">Vibration strength</string>

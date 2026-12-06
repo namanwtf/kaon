@@ -162,10 +162,120 @@ object KeyboardMetrics {
     /** Share of the width the keys use in one-handed mode. */
     const val ONE_HANDED_WIDTH = 0.8f
 
-    fun rowHeightPx(density: Float, scalePercent: Int, rows: Int, screenHeightPx: Int): Float {
+    /** [rowBoost] (1 on phones, up to [BigScreen.MAX_BOOST] on big screens) comes from [BigScreen.plan]. */
+    fun rowHeightPx(density: Float, scalePercent: Int, rows: Int, screenHeightPx: Int, rowBoost: Float = 1f): Float {
         val scale = scalePercent.coerceIn(MIN_SCALE_PERCENT, MAX_SCALE_PERCENT) / 100f
-        val wanted = BASE_ROW_DP * density * scale
+        val wanted = BASE_ROW_DP * density * scale * rowBoost
         val cap = screenHeightPx * MAX_SCREEN_SHARE / rows.coerceAtLeast(1)
         return minOf(wanted, cap)
+    }
+}
+
+/** How wide the keyboard is on a big screen (an unfolded foldable, a tablet). Phones are never affected. */
+enum class BigScreenWidth(val id: String) {
+    /** Edge to edge, as on a phone. */
+    FULL("full"),
+
+    /** At most [BigScreen.COMFORTABLE_MAX_DP] wide, centred (the default). */
+    COMFORTABLE("comfortable"),
+
+    /** At most [BigScreen.SIDE_MAX_DP] wide, against the left edge: for a thumb. */
+    LEFT("left"),
+
+    /** The same, against the right edge. */
+    RIGHT("right");
+
+    companion object {
+        fun fromId(id: String?): BigScreenWidth = entries.firstOrNull { it.id == id } ?: COMFORTABLE
+    }
+}
+
+/**
+ * Where the keyboard goes on a big screen, from the real width of the window it is in (never a device name), so that an
+ * unfold, a fold, a rotation and a resized multi-window all just give another answer.
+ *
+ * "Big" means the window is at least [MIN_WINDOW_DP] wide AND the display's smallest side is at least [MIN_SMALLEST_DP]: a
+ * phone turned sideways is wide but short, and its keys are still within reach of both thumbs, so it keeps the full width.
+ *
+ * Key sizes this gives (dp; one row of ten keys, 5 dp gaps, row height 52 dp x boost, the key itself 5 dp smaller each way):
+ *
+ *  | window                         | mode        | keys area | row (boost)   | key w x h  | w / h |
+ *  |--------------------------------|-------------|-----------|---------------|------------|-------|
+ *  | cover screen, 411              | any         | 411       | 52 (1.00)     | 35.6 x 47  | 0.76  |
+ *  | phone sideways, 900 x 411      | any         | 900       | 52 (1.00)     | 85   x 47  | 1.8   |
+ *  | unfolded, 840 wide             | comfortable | 600       | 59.4 (1.14)   | 54.5 x 54.4| 1.00  |
+ *  | unfolded, 840 wide             | left/right  | 520       | 54.5 (1.05)   | 46.5 x 49.5| 0.94  |
+ *  | unfolded, 840 wide             | full        | 840       | 65 (1.25)     | 78.5 x 60  | 1.31  |
+ *  | unfolded sideways, 900 wide    | comfortable | 600       | 59.4 (1.14)   | 54.5 x 54.4| 1.00  |
+ *  | unfolded sideways, 900 wide    | full        | 900       | 65 (1.25)     | 84.5 x 60  | 1.41  |
+ *
+ * (the numbers are checked by BigScreenTest.) The row height grows with the square root-ish of the width (exponent 0.6) up to
+ * 25 %, so keys stay close to as wide as they are tall without the keyboard growing too tall for the screen.
+ */
+object BigScreen {
+    const val MIN_WINDOW_DP = 600f
+    const val MIN_SMALLEST_DP = 600f
+    const val COMFORTABLE_MAX_DP = 600f
+    const val SIDE_MAX_DP = 520f
+
+    /** Row height starts growing from this keyboard width, exponent and ceiling. */
+    const val BOOST_FROM_DP = 480f
+    const val BOOST_EXPONENT = 0.6f
+    const val MAX_BOOST = 1.25f
+
+    /** The answer of [plan]; reused so that measuring allocates nothing. */
+    class Plan {
+        /** Pixels between the left edge of the available width and the keyboard. */
+        var left = 0
+        var width = 0
+
+        /** Pixels left empty on the right. */
+        var right = 0
+        var rowBoost = 1f
+
+        /** True when the window counts as a big screen. */
+        var big = false
+    }
+
+    /** The mode that is really applied: one-handed mode on a big screen puts the keyboard on that side, whatever was chosen except Full. */
+    fun effectiveMode(mode: BigScreenWidth, oneHanded: OneHandedMode): BigScreenWidth = when {
+        mode == BigScreenWidth.FULL || oneHanded == OneHandedMode.OFF -> mode
+        oneHanded == OneHandedMode.LEFT -> BigScreenWidth.LEFT
+        else -> BigScreenWidth.RIGHT
+    }
+
+    fun isBig(availableDp: Float, smallestWidthDp: Int): Boolean = availableDp >= MIN_WINDOW_DP && smallestWidthDp >= MIN_SMALLEST_DP
+
+    fun rowBoost(areaWidthDp: Float): Float =
+        if (areaWidthDp <= BOOST_FROM_DP) 1f
+        else Math.pow((areaWidthDp / BOOST_FROM_DP).toDouble(), BOOST_EXPONENT.toDouble()).toFloat().coerceAtMost(MAX_BOOST)
+
+    /** Fills [out] for a window with [availablePx] of width (what the keyboard may use). */
+    fun plan(mode: BigScreenWidth, availablePx: Int, density: Float, smallestWidthDp: Int, out: Plan) {
+        out.left = 0
+        out.width = availablePx.coerceAtLeast(0)
+        out.right = 0
+        out.rowBoost = 1f
+        out.big = false
+        if (availablePx <= 0 || density <= 0f) return
+        val availableDp = availablePx / density
+        if (!isBig(availableDp, smallestWidthDp)) return
+        out.big = true
+        val capDp = when (mode) {
+            BigScreenWidth.FULL -> availableDp
+            BigScreenWidth.COMFORTABLE -> COMFORTABLE_MAX_DP
+            BigScreenWidth.LEFT, BigScreenWidth.RIGHT -> SIDE_MAX_DP
+        }
+        val width = minOf(availablePx.toFloat(), capDp * density).toInt()
+        val free = availablePx - width
+        out.width = width
+        out.left = when (mode) {
+            BigScreenWidth.FULL, BigScreenWidth.LEFT -> 0
+            BigScreenWidth.RIGHT -> free
+            BigScreenWidth.COMFORTABLE -> free / 2
+        }
+        out.right = free - out.left
+        // Full is the keyboard as it has always been: edge to edge and the usual row height
+        out.rowBoost = if (mode == BigScreenWidth.FULL) 1f else rowBoost(width / density)
     }
 }

@@ -50,6 +50,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** String: "left" or "right". Which side one-handed mode hugs. */
         const val ONE_HANDED_SIDE = "one_handed_side"
 
+        /** String: "full", "comfortable", "left" or "right". How wide the keyboard is on a big screen (an unfolded foldable, a tablet). */
+        const val BIG_SCREEN_WIDTH = "big_screen_width"
+
         /** Boolean. Capitalise the first letter of sentences automatically. */
         const val AUTO_CAPITALISE = "auto_capitalise"
 
@@ -92,6 +95,18 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Gesture: a quick swipe right on the letter keys puts back the word the last swipe left deleted. On by default, effective only with swipe left. */
         const val GESTURE_SWIPE_RIGHT_UNDO = "gesture_swipe_right_undo"
 
+        /** Boolean. A held backspace starts a little sooner and speeds up over about two seconds. */
+        const val FASTER_BACKSPACE = "faster_backspace"
+
+        /** Boolean. Show the layout's whole name ("English (QWERTY)") on the space bar instead of the language's own name. */
+        const val SPACE_BAR_FULL_NAME = "space_bar_full_name"
+
+        /** String: "light", "normal" or "firm". How much movement the gestures need before they start. */
+        const val GESTURE_SENSITIVITY = "gesture_sensitivity"
+
+        /** Boolean. Several quick swipes left in a row delete more than one word each (up to three). Only with swipe left. */
+        const val GESTURE_DELETE_RUN = "gesture_delete_run"
+
         /** Boolean. Never learn from what is typed, in any field. */
         const val INCOGNITO_FORCE = "incognito_force"
 
@@ -115,10 +130,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
-            AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, AUTO_CAPITALISE, AUTO_CORRECT, SUGGESTIONS,
+            AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, SUGGESTIONS,
             DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS,
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
-            GESTURE_SWIPE_RIGHT_UNDO, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
+            GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
             ENABLED_LAYOUTS, CURRENT_LAYOUT,
         )
     }
@@ -137,6 +152,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val KEY_HEIGHT_PERCENT = 100
         const val ONE_HANDED = false
         const val ONE_HANDED_SIDE = "right"
+
+        /** Comfortable: on a big screen the keyboard is at most 600 dp wide and centred; phones are never affected. */
+        const val BIG_SCREEN_WIDTH = "comfortable"
         const val AUTO_CAPITALISE = true
         const val AUTO_CORRECT = true
         const val SUGGESTIONS = true
@@ -163,6 +181,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On, but only acts while swipe left is on: it puts back the word that gesture deleted (see [GestureConfig.from]). */
         const val GESTURE_SWIPE_RIGHT_UNDO = true
+
+        const val GESTURE_SENSITIVITY = "normal"
+        const val SPACE_BAR_FULL_NAME = false
+        const val FASTER_BACKSPACE = false
+
+        /** Off: every swipe left deletes exactly one word. */
+        const val GESTURE_DELETE_RUN = false
         const val INCOGNITO_FORCE = false
         const val VOICE_KEY = true
         const val VOICE_LIVE_TEXT = true
@@ -241,6 +266,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var oneHandedRight: Boolean
         get() = prefs.getString(Keys.ONE_HANDED_SIDE, Defaults.ONE_HANDED_SIDE) != "left"
         set(v) = put(Keys.ONE_HANDED_SIDE, if (v) "right" else "left")
+    /** One of the four ids of [io.github.namanwtf.kaon.keyboard.BigScreenWidth]. */
+    var bigScreenWidth: String
+        get() = io.github.namanwtf.kaon.keyboard.BigScreenWidth.fromId(prefs.getString(Keys.BIG_SCREEN_WIDTH, Defaults.BIG_SCREEN_WIDTH)).id
+        set(v) = put(Keys.BIG_SCREEN_WIDTH, io.github.namanwtf.kaon.keyboard.BigScreenWidth.fromId(v).id)
     var autoCapitalise: Boolean
         get() = prefs.getBoolean(Keys.AUTO_CAPITALISE, Defaults.AUTO_CAPITALISE)
         set(v) = put(Keys.AUTO_CAPITALISE, v)
@@ -280,6 +309,20 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var gestureSwipeRightUndo: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_SWIPE_RIGHT_UNDO, Defaults.GESTURE_SWIPE_RIGHT_UNDO)
         set(v) = put(Keys.GESTURE_SWIPE_RIGHT_UNDO, v)
+
+    /** One of the ids of [io.github.namanwtf.kaon.gestures.GestureSensitivity]. */
+    var gestureSensitivity: String
+        get() = io.github.namanwtf.kaon.gestures.GestureSensitivity.fromId(prefs.getString(Keys.GESTURE_SENSITIVITY, Defaults.GESTURE_SENSITIVITY)).id
+        set(v) = put(Keys.GESTURE_SENSITIVITY, io.github.namanwtf.kaon.gestures.GestureSensitivity.fromId(v).id)
+    var fasterBackspace: Boolean
+        get() = prefs.getBoolean(Keys.FASTER_BACKSPACE, Defaults.FASTER_BACKSPACE)
+        set(v) = put(Keys.FASTER_BACKSPACE, v)
+    var spaceBarFullName: Boolean
+        get() = prefs.getBoolean(Keys.SPACE_BAR_FULL_NAME, Defaults.SPACE_BAR_FULL_NAME)
+        set(v) = put(Keys.SPACE_BAR_FULL_NAME, v)
+    var gestureDeleteRun: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_DELETE_RUN, Defaults.GESTURE_DELETE_RUN)
+        set(v) = put(Keys.GESTURE_DELETE_RUN, v)
     var incognitoForce: Boolean
         get() = prefs.getBoolean(Keys.INCOGNITO_FORCE, Defaults.INCOGNITO_FORCE)
         set(v) = put(Keys.INCOGNITO_FORCE, v)

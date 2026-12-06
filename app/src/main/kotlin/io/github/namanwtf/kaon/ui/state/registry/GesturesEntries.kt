@@ -16,4 +16,6 @@ internal val gesturesSettings: List<SettingEntry> = listOf(
     setting(id = "gestures.delete", route = Route.GESTURES, title = R.string.ui_g_delete, summary = R.string.ui_g_delete_summary, keywords = R.string.ui_kw_delete, key = KaonPrefs.Keys.GESTURE_SWIPE_LEFT_DELETE, group = SettingGroups.GESTURES_ADVANCED),
     setting(id = "gestures.undo", route = Route.GESTURES, title = R.string.ui_g_undo, summary = R.string.ui_g_undo_summary, keywords = R.string.ui_kw_undo, key = KaonPrefs.Keys.GESTURE_SWIPE_RIGHT_UNDO, group = SettingGroups.GESTURES_ADVANCED),
     setting(id = "gestures.trackpad_hold", route = Route.GESTURES, title = R.string.ui_g_trackpad_hold, summary = R.string.ui_g_trackpad_hold_summary, keywords = R.string.ui_kw_trackpad_hold, key = KaonPrefs.Keys.GESTURE_TRACKPAD_LONG_PRESS),
+    setting(id = "gestures.sensitivity", route = Route.GESTURES, title = R.string.ui_g_sens_title, summary = R.string.ui_g_sens_summary, keywords = R.string.ui_kw_sensitivity, key = KaonPrefs.Keys.GESTURE_SENSITIVITY, anchor = R.string.ui_gestures_section_sensitivity),
+    setting(id = "gestures.delete_run", route = Route.GESTURES, title = R.string.ui_g_delete_run, summary = R.string.ui_g_delete_run_summary, keywords = R.string.ui_kw_delete_run, key = KaonPrefs.Keys.GESTURE_DELETE_RUN, group = SettingGroups.GESTURES_ADVANCED),
 )

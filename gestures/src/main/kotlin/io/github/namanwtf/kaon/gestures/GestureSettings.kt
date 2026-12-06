@@ -5,7 +5,9 @@ package io.github.namanwtf.kaon.gestures
  * landed on (so they scale with screen size, density and keyboard height automatically); only the minimum slop
  * is absolute (dp * [density]) so tiny keys still tolerate sensor jitter.
  *
- * [sensitivity] > 1 makes flicks and the trackpad trigger sooner (distance thresholds are divided by it).
+ * [sensitivity] > 1 makes flicks and the space-bar trackpad start trigger sooner, < 1 makes them need a
+ * longer stroke (their distance thresholds are divided by it). It decides WHEN a gesture starts, never how fast the caret
+ * moves once the trackpad runs, so the trackpad step is not scaled.
  */
 data class GestureSettings(
     // ---- individual switches -------------------------------------------------------------------------------------
@@ -54,6 +56,36 @@ data class GestureSettings(
     val flickAxisTolerance: Float = 0.65f,
     /** displacement / path length must be at least this (rejects curved paths). */
     val flickMinStraightness: Float = 0.75f,
+
+    // ---- flick up (insert the word on the key): the same rules as the other flicks, plus what the cue and the lift need ----
+    // Flick up is decided at the lift (the finger may still slide back to cancel) but is armed as soon as the stroke has
+    // been a flick at any moment, so a thumb that recoils on lifting cannot cancel it. The values below are the standard
+    // ("Normal") ones, the ones flick up has always had; Light and Firm replace them (see GestureSensitivity).
+    /** Minimum upward travel, in key heights (the dp floor [minFlickVerticalDp] applies as well). */
+    val flickUpMinKeyHeights: Float = 0.6f,
+    /** Further floor for the upward travel in dp (times [density], divided by [sensitivity]); 0 = only [minFlickVerticalDp]. */
+    val flickUpMinDp: Float = 0f,
+    /** The minimum travel must be reached this soon after touch-down: a slow drag upward is not a flick. */
+    val flickUpMaxMillis: Long = 250,
+    /**
+     * A slower flick is accepted when its travel is clearly large: [flickUpSlowKeyHeights] key heights (and at least
+     * [flickUpSlowMinDp]) within this long. Short and slow stays a slide, long and unhurried is a deliberate stroke.
+     * 0 = switched off.
+     */
+    val flickUpSlowMillis: Long = 480,
+    val flickUpSlowKeyHeights: Float = 1.3f,
+    val flickUpSlowMinDp: Float = 56f,
+    /** |sideways| / |upwards| must stay below this: 0.70 is 35 degrees off the vertical (the word of the key the touch STARTED on is inserted). */
+    val flickUpAxisTolerance: Float = 0.70f,
+    /** displacement / path length must be at least this, at the moment the flick is armed (a lift recoil does not count). */
+    val flickUpMinStraightness: Float = 0.75f,
+    /** Longest path in key heights; a finger that keeps travelling further up (out of the keyboard, over the strip) is not flicking. */
+    val flickUpMaxPathKeyHeights: Float = 2.0f,
+    /**
+     * Longest time from touch-down to lift. Long enough that the finger can rest on the hint word that is shown while it is
+     * down, and slide back to cancel; what makes a flick a flick is [flickUpMaxMillis].
+     */
+    val flickUpMaxTotalMillis: Long = 700,
 
     // ---- long press / trackpad / swipe typing --------------------------------------------------------------------
     val longPressMillis: Long = 300,

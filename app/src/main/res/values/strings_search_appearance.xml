@@ -11,4 +11,6 @@
     <string name="ui_kw_strength">vibration, intensity, haptic, strong, weak, buzz, stronger, softer</string>
     <string name="ui_kw_sound">click, noise, audio, tap sound, loud, silent, mute, clicking</string>
     <string name="ui_kw_volume">click volume, loud, quiet, louder, quieter, sound level</string>
+    <string name="ui_kw_big_width">tablet, foldable, fold, unfolded, wide screen, large screen, keyboard width, narrower, centred, centered, left, right, stretch, full width</string>
+    <string name="ui_kw_space_full">space bar, spacebar, label, language name, layout name, qwerty, dvorak, full name</string>
 </resources>

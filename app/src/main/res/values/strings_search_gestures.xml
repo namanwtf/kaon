@@ -9,4 +9,6 @@
     <string name="ui_kw_delete">delete word, backspace, erase, remove word, swipe left, glide left, accidental</string>
     <string name="ui_kw_undo">restore, bring back, put back, undelete, swipe right, redo</string>
     <string name="ui_kw_trackpad_hold">cursor, caret, move cursor, hold, long press, drag, trackpad</string>
+    <string name="ui_kw_sensitivity">sensitivity, light, firm, normal, gestures, flick, swipe, how far, accidental, too easy, too hard</string>
+    <string name="ui_kw_delete_run">delete words, repeated swipes, swipe delete, faster, several words, run</string>
 </resources>

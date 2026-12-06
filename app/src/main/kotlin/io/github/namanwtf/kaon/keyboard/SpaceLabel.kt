@@ -41,4 +41,29 @@ internal object SpaceLabel {
         '\u0E3A', '\u1039', '\u200D' -> true
         else -> false
     }
+
+    /** The two parts of the space bar text once fitted: [main] and [variant] (empty when it is left out), and the width of the separator. */
+    class Fitted(val main: String, val variant: String) {
+        val isEmpty: Boolean get() = main.isEmpty()
+    }
+
+    /**
+     * Fits "main · variant" into [available]: the variant keeps up to [VARIANT_SHARE] of the width (it is what tells two
+     * layouts of one language apart), the name gets the rest and is cut with an ellipsis if it must be. When not even the
+     * name fits next to the variant the variant is left out. [measureMain] and [measureVariant] measure in the two sizes.
+     */
+    fun fitBoth(main: String, variant: String, available: Float, measureMain: (String) -> Float, measureVariant: (String) -> Float): Fitted {
+        if (variant.isEmpty()) return Fitted(fit(main, available, measureMain), "")
+        val sep = measureVariant(SpaceBarText.SEPARATOR)
+        if (measureMain(main) + sep + measureVariant(variant) <= available) return Fitted(main, variant)
+        val v = fit(variant, available * VARIANT_SHARE, measureVariant)
+        if (v.isNotEmpty()) {
+            val m = fit(main, available - sep - measureVariant(v), measureMain)
+            // a name cut to nothing but its ellipsis tells nobody anything: leave the variant out instead
+            if (m.length > 1 || (m.isNotEmpty() && m != ELLIPSIS)) return Fitted(m, v)
+        }
+        return Fitted(fit(main, available, measureMain), "")
+    }
+
+    private const val VARIANT_SHARE = 0.5f
 }
