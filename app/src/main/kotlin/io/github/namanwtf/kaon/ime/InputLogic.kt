@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.dictation.DictationText
 import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gestures.CursorMove
+import io.github.namanwtf.kaon.gestures.DeleteSlide
 import io.github.namanwtf.kaon.gestures.DeleteWordLogic
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
@@ -255,6 +256,10 @@ class InputLogic(
         cursorBurst = false
         burstDirty = false
         winValid = false
+        slideAnchor = -1
+        slideSelected = 0
+        slideUnits = 0
+        slideText = ""
     }
 
     // ---- key input ----
@@ -678,6 +683,94 @@ class InputLogic(
         if (composing.isNotEmpty() || ed.hasSelection() || ed.textBefore(ANCHOR_LENGTH).toString() != d.anchor) return false
         ed.batch { ed.commitText(d.text) }
         afterEdit()
+        return true
+    }
+
+    // ---- slide left from backspace (0.1.7): the words before the caret are selected while the finger slides, deleted on the lift ----
+
+    /** Caret when the slide began (-1: no slide), and how many chars the first k units before it take (see [DeleteSlide]). */
+    private var slideAnchor = -1
+    private val slideChars = IntArray(DeleteSlide.MAX_UNITS + 1)
+    private var slideUnits = 0
+    private var slideSelected = 0
+    private var slideText = ""
+
+    /** A slide from the delete key may select words now: a field, and nothing selected (a selection keeps the old behaviour). */
+    fun deleteSlideAvailable(): Boolean = editor?.hasSelection() == false
+
+    /**
+     * The finger slid left from the delete key. The word being typed is committed as it is (nothing corrected or learned), and
+     * the text before the caret is read once. False when it cannot be done here (no field, a selection, the caret unknown).
+     */
+    fun beginDeleteSlide(): Boolean {
+        val ed = editor ?: return false
+        if (ed.hasSelection()) return false
+        if (composing.isNotEmpty()) ed.batch {
+            composing.setLength(0)
+            ed.finishComposingText()
+        }
+        val caret = ed.caretPosition()
+        if (caret < 0) return false
+        val before = ed.textBefore(DELETE_SLIDE_LOOKBACK)
+        slideUnits = DeleteSlide.boundaries(before, byCharacter = profile.isPassword, out = slideChars).coerceAtLeast(0)
+        slideText = before.toString()
+        slideAnchor = caret
+        slideSelected = 0
+        return true
+    }
+
+    /**
+     * Selects the [units] words (characters in a password field) before the caret, so the user sees what a lift deletes; 0 puts
+     * the caret back. Returns the number of chars selected (it stops growing at the start of the text).
+     */
+    fun selectForDeleteSlide(units: Int): Int {
+        val ed = editor ?: return 0
+        if (slideAnchor < 0) return 0
+        val n = slideChars[units.coerceIn(0, slideUnits)]
+        if (n == slideSelected) return n
+        var ok = false
+        ed.batch { ok = ed.setSelection(slideAnchor - n, slideAnchor) }
+        if (ok) slideSelected = n
+        return slideSelected
+    }
+
+    /**
+     * The finger lifted ([delete]) or the slide was abandoned. A lift deletes the selected text in one step, which the swipe right
+     * and the Undo chip can put back (in fields that learn, as for a swipe left); otherwise the caret goes back where it was.
+     * Returns whether anything was deleted.
+     */
+    fun endDeleteSlide(delete: Boolean): Boolean {
+        val anchor = slideAnchor
+        val n = slideSelected
+        val text = slideText
+        slideAnchor = -1
+        slideSelected = 0
+        slideUnits = 0
+        slideText = ""
+        val ed = editor ?: return false
+        if (anchor < 0) return false
+        if (!delete || n == 0) {
+            if (n > 0) ed.batch { ed.setSelection(anchor, anchor) }
+            return false
+        }
+        var deleted: WordDeletion? = null
+        ed.batch {
+            lastAutoCorrect = null
+            lastSwipe = null
+            lastDictation = null
+            pendingSpaceAfter = null
+            spaceAutoInserted = false
+            lastSpaceAt = NEVER
+            rejectedWord = null
+            ed.setSelection(anchor, anchor)
+            ed.deleteSurroundingText(n, 0)
+            // only plain text fields that learn take part in undo: nothing typed in a password or incognito field is kept
+            if (profile.composing && learns && !profile.isPassword) {
+                deleted = WordDeletion(text.substring(text.length - n), ed.textBefore(ANCHOR_LENGTH).toString())
+            }
+        }
+        afterEdit()
+        lastWordDeletion = deleted // after afterEdit(), which forgets older ones
         return true
     }
 
@@ -1240,6 +1333,9 @@ class InputLogic(
 
         /** How much text before the caret identifies "the same place" for [undoWordDeletion]. */
         private const val ANCHOR_LENGTH = 24
+
+        /** How much text before the caret a slide from the delete key reads (once, when it starts): far more than 64 words need. */
+        private const val DELETE_SLIDE_LOOKBACK = 2048
 
         /** A dictation can be long; only its first words are shown to the provider for learning. */
         private const val MAX_LEARNED_DICTATION_WORDS = 60

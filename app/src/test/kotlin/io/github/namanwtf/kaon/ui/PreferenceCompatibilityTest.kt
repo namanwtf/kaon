@@ -117,4 +117,23 @@ class PreferenceCompatibilityTest {
         assertEquals(true, p.gestureSwipeDownSymbols); assertEquals(true, p.gestureTrackpad); assertEquals(true, p.gestureSwipeRightUndo)
         assertEquals(350, p.longPressDelayMs); assertEquals(listOf("en_qwerty"), p.enabledLayouts)
     }
+
+    /** Keys new in 0.1.7 (added, never changed later): key to the default an empty store reads. */
+    private val gestures017: Map<String, Any> = linkedMapOf(
+        "gesture_backspace_slide" to true,
+    )
+
+    @Test
+    fun theGestureKeysOf017AreRegisteredWithTheirDefaults() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in gestures017.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015, "'$key' is not new")
+        }
+        assertEquals("gesture_backspace_slide", KaonPrefs.Keys.GESTURE_BACKSPACE_SLIDE)
+        assertEquals(gestures017["gesture_backspace_slide"], KaonPrefs.Defaults.GESTURE_BACKSPACE_SLIDE)
+        assertEquals(true, KaonPrefs.from(context).gestureBackspaceSlide)
+    }
 }

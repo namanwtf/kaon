@@ -90,6 +90,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Gesture: a quick swipe left on the letter keys deletes the previous word. Off by default. */
         const val GESTURE_SWIPE_LEFT_DELETE = "gesture_swipe_left_delete"
 
+        /**
+         * Boolean. Gesture (0.1.7): slide left from the delete key to select the words before the caret, one more per half key
+         * width; the lift deletes them. On by default (sliding from delete did nothing before).
+         */
+        const val GESTURE_BACKSPACE_SLIDE = "gesture_backspace_slide"
+
         /** Boolean. Gesture: swipe down on a letter types its number or symbol; on the ?123 key it opens that page. */
         const val GESTURE_SWIPE_DOWN_SYMBOLS = "gesture_swipe_down_symbols"
 
@@ -148,6 +154,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
             GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
+            GESTURE_BACKSPACE_SLIDE,
         )
     }
 
@@ -187,6 +194,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          * leftward glide would delete a whole word. Opt-in; users who switched it on keep their saved value.
          */
         const val GESTURE_SWIPE_LEFT_DELETE = false
+        /** On: new in 0.1.7 and additive, a slide from the delete key did nothing before; a tap and a hold are unchanged. */
+        const val GESTURE_BACKSPACE_SLIDE = true
         const val GESTURE_SWIPE_DOWN_SYMBOLS = true
         const val GESTURE_TRACKPAD = true
 
@@ -317,6 +326,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var gestureSwipeLeftDelete: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_SWIPE_LEFT_DELETE, Defaults.GESTURE_SWIPE_LEFT_DELETE)
         set(v) = put(Keys.GESTURE_SWIPE_LEFT_DELETE, v)
+    var gestureBackspaceSlide: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_BACKSPACE_SLIDE, Defaults.GESTURE_BACKSPACE_SLIDE)
+        set(v) = put(Keys.GESTURE_BACKSPACE_SLIDE, v)
     var gestureSwipeDownSymbols: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_SWIPE_DOWN_SYMBOLS, Defaults.GESTURE_SWIPE_DOWN_SYMBOLS)
         set(v) = put(Keys.GESTURE_SWIPE_DOWN_SYMBOLS, v)

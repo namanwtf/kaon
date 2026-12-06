@@ -756,6 +756,9 @@ class KeyboardView(context: Context) : View(context) {
     /** Points of the trail right now (for tests). */
     internal val trailPoints: Int get() = if (trailShown) trailSize else 0
 
+    /** The trail is drawn: not while a lift would be a flick up (the word rising above the key is what the finger is doing). */
+    internal val trailVisible: Boolean get() = trailShown && trailSize > 1 && cueKey < 0
+
     private fun trailAdd(x: Float, y: Float) {
         if (!x.isFinite() || !y.isFinite()) return
         val minStep = TRAIL_MIN_STEP_DP * density
@@ -896,7 +899,7 @@ class KeyboardView(context: Context) : View(context) {
             drawKey(canvas, l.keys[i], i, left, top, right, bottom, shifted)
         }
         if (oneHanded != OneHandedMode.OFF) drawSideButton(canvas)
-        if (trailShown && trailSize > 1) drawTrail(canvas)
+        if (trailVisible) drawTrail(canvas)
         drawOverlays(canvas, l, shifted)
         drawCue(canvas)
     }

@@ -101,9 +101,22 @@ class GesturePureTest {
     fun aPlainTextFieldGetsTheDefaultGestures() {
         val c = GestureConfig.from(prefs, profile())
         assertEquals(
-            GestureConfig(flickUp = true, hints = true, flickDown = true, swipeLeftDelete = false, spaceTrackpad = true),
+            // 0.1.7: the slide from backspace is new and on by default (it did nothing before)
+            GestureConfig(flickUp = true, hints = true, flickDown = true, swipeLeftDelete = false, spaceTrackpad = true, deleteSlide = true),
             c,
         )
+    }
+
+    @Test
+    fun theBackspaceSlideFollowsItsOwnSwitchOnly() {
+        prefs.gestureBackspaceSlide = false
+        val off = GestureConfig.from(prefs, profile())
+        assertFalse(off.deleteSlide)
+        assertEquals(GestureConfig.from(prefs.also { it.gestureBackspaceSlide = true }, profile()).copy(deleteSlide = false), off)
+        prefs.resetAll()
+        // in a password field too (by character there); never in a number or phone pad
+        assertTrue(GestureConfig.from(prefs, profile(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)).deleteSlide)
+        assertFalse(GestureConfig.from(prefs, profile(android.text.InputType.TYPE_CLASS_NUMBER)).deleteSlide)
     }
 
     @Test

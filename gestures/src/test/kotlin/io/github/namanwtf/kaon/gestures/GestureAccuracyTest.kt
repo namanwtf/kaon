@@ -99,7 +99,9 @@ class GestureAccuracyTest {
         for (t in listOf(up, down, left, right)) assertTrue(t.rate(t.label) > 0.95, "${t.label} recall ${t.rate(t.label)}")
         assertTrue(taps.rate(GestureKind.TAP) > 0.99, "tap recall")
         assertTrue(tapsOnSpace.rate(GestureKind.TAP) > 0.99, "space tap -> trackpad false positives")
-        assertTrue(swipe.rate(GestureKind.SWIPE_TYPING) > 0.97, "swipe recall ${swipe.rate(GestureKind.SWIPE_TYPING)}")
+        // 0.96 since the long flick up (0.1.7): 8 of these 300 random paths are straight lines within 35 degrees of the vertical
+        // going up (a flick up by its shape); real swiped words turn at their keys, see SwipeWordsVsFlickUpTest in :swipe
+        assertTrue(swipe.rate(GestureKind.SWIPE_TYPING) > 0.96, "swipe recall ${swipe.rate(GestureKind.SWIPE_TYPING)}")
         assertTrue(trackSpace.rate(GestureKind.TRACKPAD) > 0.97, "space trackpad recall")
         assertTrue(trackLp.rate(GestureKind.TRACKPAD) > 0.97, "long-press trackpad recall")
         assertTrue(longPress.rate(GestureKind.LONG_PRESS) > 0.97, "long press recall")

@@ -1,0 +1,215 @@
+package io.github.namanwtf.kaon.gesture
+
+import android.os.Looper
+import android.view.MotionEvent
+import io.github.namanwtf.kaon.gestures.DeleteSlide
+import io.github.namanwtf.kaon.keyboard.KeyType
+import java.time.Duration
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/**
+ * "Slide left from backspace to delete words" on the real view and interpreter: the finger goes down on delete (which deletes
+ * one character at once, as it always did), slides left, and the words before the caret are selected, one more per half key
+ * width; the lift deletes them.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class DeleteSlideGestureTest {
+
+    // attached, so that the view's timers (the hold repeat) run
+    private fun rig(slide: Boolean = true) = GestureRig(config = GestureRig.ALL_ON.copy(deleteSlide = slide), attach = true)
+
+    private fun GestureRig.deleteKey() = indexOfType(KeyType.DELETE)
+    private fun GestureRig.keyWidth() = rect(indexOfLetter("g")).width().toFloat()
+    private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+
+    /** Down on delete, then through the x offsets (pixels from the down point) 16 ms apart, then lift; the looper runs between. */
+    private fun GestureRig.slide(dxs: List<Float>, dy: Float = 0f, idleBetweenMs: Long = 0) {
+        val (x, y) = centre(deleteKey())
+        val f = GestureRig.Finger(0, x, y)
+        val t0 = 50_000L
+        send(t0, t0, MotionEvent.ACTION_DOWN, listOf(f))
+        var t = t0
+        for (dx in dxs) {
+            t += 16
+            f.x = x + dx
+            f.y = y + dy * (dx / (dxs.minOrNull() ?: -1f))
+            send(t0, t, MotionEvent.ACTION_MOVE, listOf(f))
+            if (idleBetweenMs > 0) idle(idleBetweenMs)
+        }
+        send(t0, t + 16, MotionEvent.ACTION_UP, listOf(f))
+    }
+
+    private fun steps(from: Float, to: Float, n: Int = 24) = (1..n).map { from + (to - from) * it / n }
+
+    @Test
+    fun eachHalfKeyOfTravelSelectsOneMoreWordAndTheLiftDeletesThem() {
+        val r = rig()
+        val w = r.keyWidth()
+        r.slide(steps(0f, -3f * w))
+        val log = r.events.log
+        assertEquals("delete", log.first(), "the touch-down still deletes one character, as a tap does")
+        assertEquals(1, log.count { it == "delete" })
+        assertEquals("slideStart", log[1])
+        val units = r.events.slideUnits
+        assertEquals((1..units.last()).toList(), units, "one word at a time, never skipping one")
+        // about 6 words for three key widths (one at the slop, then one per half key width)
+        assertTrue(units.last() in 5..6, "$units")
+        assertEquals("slideDelete:${units.last()}", log.last())
+        assertTrue(r.events.texts.isEmpty(), "nothing typed")
+    }
+
+    @Test
+    fun slidingBackGivesWordsBackAndBackAtTheStartNothingIsDeleted() {
+        val r = rig()
+        val w = r.keyWidth()
+        r.slide(steps(0f, -2f * w) + steps(-2f * w, -1f * w, 12))
+        val units = r.events.slideUnits
+        val top = units.max()
+        assertTrue(units.last() < top, "the selection shrank: $units")
+        assertTrue(r.events.log.last().startsWith("slideDelete:"))
+
+        val back = rig()
+        back.slide(steps(0f, -2f * w) + steps(-2f * w, 0f))
+        assertEquals(0, back.events.slideUnits.last(), "${back.events.slideUnits}")
+        assertEquals(listOf("delete", "slideStart", "slideCancel"), back.events.log, "back at the start the slide cancels")
+    }
+
+    @Test
+    fun aShortWobbleBelowTheSlopIsStillAPlainTap() {
+        val r = rig()
+        r.slide(listOf(-3f, -6f, -4f))
+        assertEquals(listOf("delete"), r.events.log)
+    }
+
+    @Test
+    fun theHoldRepeatNeverStartsOnceTheSlideHasBegun() {
+        val r = rig()
+        val w = r.keyWidth()
+        // the finger is already past the slop after 32 ms and stays there for a second and a half: no repeat
+        r.slide(listOf(-0.4f * w, -1.2f * w) + List(6) { -1.2f * w }, idleBetweenMs = 250)
+        assertEquals(1, r.events.log.count { it == "delete" }, "${r.events.log}")
+        assertEquals("slideDelete:2", r.events.log.last())
+    }
+
+    @Test
+    fun aHoldThatThenSlidesStopsTheRepeat() {
+        val r = rig()
+        val w = r.keyWidth()
+        val (x, y) = r.centre(r.deleteKey())
+        val f = GestureRig.Finger(0, x, y)
+        r.send(0, 0, MotionEvent.ACTION_DOWN, listOf(f))
+        idle(700) // the repeat runs: 400 ms, then every 70 ms
+        val repeated = r.events.log.count { it == "delete" }
+        assertTrue(repeated > 2, "the hold repeats as before: ${r.events.log}")
+        f.x = x - 1.5f * w
+        r.send(0, 716, MotionEvent.ACTION_MOVE, listOf(f))
+        idle(1000)
+        assertEquals(repeated, r.events.log.count { it == "delete" }, "the repeat stopped when the slide began")
+        r.send(0, 1800, MotionEvent.ACTION_UP, listOf(f))
+        assertTrue(r.events.log.last().startsWith("slideDelete:"))
+    }
+
+    @Test
+    fun aPlainTapAndAPlainHoldAreExactlyAsBefore() {
+        fun run(slide: Boolean, holdMs: Long, faster: Boolean): List<String> {
+            val r = rig(slide)
+            r.view.fasterBackspace = faster
+            val (x, y) = r.centre(r.deleteKey())
+            val f = GestureRig.Finger(0, x, y)
+            r.send(0, 0, MotionEvent.ACTION_DOWN, listOf(f))
+            idle(holdMs)
+            r.send(0, holdMs, MotionEvent.ACTION_UP, listOf(f))
+            idle(500)
+            return r.events.log.toList()
+        }
+        for (faster in listOf(false, true)) for (hold in listOf(40L, 600L, 1500L)) {
+            assertEquals(run(false, hold, faster), run(true, hold, faster), "hold $hold ms, faster backspace $faster")
+        }
+        assertEquals(listOf("delete"), run(true, 40, false))
+        assertTrue(run(true, 1500, false).size > 10, "a long hold repeats")
+    }
+
+    @Test
+    fun upAndDownOnDeleteAreIgnored() {
+        val r = rig()
+        val h = r.keyHeight
+        r.dragFrom(r.deleteKey(), 0f, -2f, durationMs = 120)
+        r.dragFrom(r.deleteKey(), 0f, 1f, durationMs = 120)
+        r.dragFrom(r.deleteKey(), 0.5f, 0f, durationMs = 120)
+        assertEquals(listOf("delete", "delete", "delete"), r.events.log, "no slide, no trackpad, no word (key height $h)")
+        assertTrue(r.events.slideUnits.isEmpty())
+    }
+
+    @Test
+    fun aSlideThatWandersUpOrDownStillCountsOnlyItsLeftwardTravel() {
+        val r = rig()
+        val w = r.keyWidth()
+        r.slide(steps(0f, -2f * w), dy = -1.5f * r.keyHeight)
+        assertTrue(r.events.log.last().startsWith("slideDelete:"), "${r.events.log}")
+        assertTrue(r.events.slideUnits.last() in 3..4)
+    }
+
+    @Test
+    fun switchedOffSlidingFromDeleteDoesWhatItDidBefore() {
+        val r = rig(slide = false)
+        r.dragFrom(r.deleteKey(), -3f, 0f, durationMs = 200)
+        assertEquals(listOf("delete"), r.events.log)
+        assertTrue(r.events.slideUnits.isEmpty())
+    }
+
+    @Test
+    fun withTextSelectedTheDeleteKeyKeepsItsOldBehaviour() {
+        val r = rig()
+        r.events.slideAvailable = false
+        r.slide(steps(0f, -3f * r.keyWidth()))
+        assertEquals(listOf("delete"), r.events.log)
+    }
+
+    @Test
+    fun whenTheOwnerCannotStartTheSlideNothingHappens() {
+        val r = rig()
+        r.events.slideStartResult = false
+        r.slide(steps(0f, -3f * r.keyWidth()))
+        assertEquals(listOf("delete", "slideStart"), r.events.log)
+        assertTrue(r.events.slideUnits.isEmpty())
+    }
+
+    @Test
+    fun aCancelledTouchPutsTheCaretBack() {
+        val r = rig()
+        val w = r.keyWidth()
+        val (x, y) = r.centre(r.deleteKey())
+        val f = GestureRig.Finger(0, x, y)
+        r.send(0, 0, MotionEvent.ACTION_DOWN, listOf(f))
+        f.x = x - 2f * w
+        r.send(0, 30, MotionEvent.ACTION_MOVE, listOf(f))
+        r.send(0, 60, MotionEvent.ACTION_CANCEL, listOf(f))
+        assertEquals(listOf("delete", "slideStart", "slideCancel"), r.events.log)
+    }
+
+    @Test
+    fun aSecondFingerDoesNotEndTheSlide() {
+        val r = rig()
+        r.dragWithSecondFinger(r.deleteKey(), dxHeights = -6f, dyHeights = 0f, durationMs = 300, second = r.indexOfLetter("q"), secondDownMs = 200)
+        val log = r.events.log
+        assertTrue(log.any { it.startsWith("slideDelete:") }, "$log")
+        assertTrue("slideCancel" !in log)
+    }
+
+    @Test
+    fun theStepIsHalfAKeyWidth() {
+        val r = rig()
+        val w = r.keyWidth()
+        assertEquals(0.5f, DeleteSlide.STEP_KEY_WIDTHS)
+        // just past the slop plus 2.5 steps: three words
+        r.slide(steps(0f, -(r.keyHeight * 0.3f + 2.5f * 0.5f * w)))
+        assertEquals(3, r.events.slideUnits.last(), "${r.events.slideUnits}")
+    }
+}

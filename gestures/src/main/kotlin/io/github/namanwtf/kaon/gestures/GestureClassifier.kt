@@ -33,6 +33,12 @@ import kotlin.math.max
  *      250 ms, is `>= flickMinVertical` away and has left the key rectangle (plus slop): a slow slide off the key; or
  *    - the path is curved (`d/path < 0.6`), `d >= 0.5 H` and the finger left the key.
  *    -> [GestureEvent.SwipeTypingCandidate]; every later sample belongs to the swipe engine.
+ *    None of these is decided while the stroke may still be a long flick up (see 4b): it goes mainly up (within the flick-up
+ *    angle), is straight (farthest distance / path up to it at least [GestureSettings.flickUpLongMinStraightness], and no point
+ *    farther from the line start-finger than [GestureSettings.flickUpLongMaxBow] of its length), has not
+ *    come back, started as fast as a flick up must, and is younger than [GestureSettings.flickUpLongMaxTotalMillis]. The moment
+ *    one of those fails (the path bends, reverses or turns sideways, as every swiped word does) the rules above apply again;
+ *    the app has kept every sample, so nothing of the stroke is lost.
  * 4. **Flick**: the major axis displacement is `>= 0.6 H` (up/down) or `>= 1.0 H` (left/right); the minor axis is at
  *    most 0.65 x major (about 33 degrees from the axis); that distance was first reached within 250 ms of touch-down;
  *    `path <= 2.0 H`; `d/path >= 0.75` (straight). On lift it must additionally hold that the stroke lasted at most
@@ -40,6 +46,12 @@ import kotlin.math.max
  *    Keys that cannot be swipe-typing starts (not a letter, or swipe typing off) commit the flick as soon as the
  *    conditions hold; letters wait for the lift because the same early motion may still turn into a swipe-typing
  *    path (e.g. `a` -> `q` is exactly one key up).
+ * 4b. **Long flick up** (0.1.7): a flick up that the rules above refuse because it went too far (out of the keyboard, over
+ *    the suggestion bar) or took longer than 700 ms is still a flick up when, at some moment, it was at least
+ *    `flickUpSlowKeyHeights` (1.3 H) up, within the flick-up angle, straight (see 3) and had started fast enough
+ *    (`flickUpMaxMillis` / `flickUpSlowMillis`), and at the lift: the stroke lasted at most `flickUpLongMaxTotalMillis`
+ *    (800 ms), is still straight up to its farthest point, ended at 80 % of its farthest point at least and drifted sideways
+ *    no more than the angle allows. It is reported as [GestureEvent.FlickUp] with `long = true`.
  *    Space (trackpad on) and delete never flick. A flick whose direction is switched off in the settings, or that
  *    the key does not declare in [KeyTouch.supportedFlicks], is treated as a tap (the key is simply pressed).
  * 5. **Tap**: everything else on lift. Jitter, slow drift inside the dead zone (`slop` .. flick distance) and
@@ -95,6 +107,20 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     /** The largest upward travel of this stroke, so that a late sideways drift is judged against what the thumb really did upwards. */
     private var maxUp = 0f
     private var tCrossUpLarge = -1L
+    /** Path length when the farthest point so far was reached: the straightness of the stroke up to there ignores a recoil after it. */
+    private var pathAtMax = 0f
+    /** The stroke has been a long flick up at some moment (see 4b). */
+    private var longArmed = false
+    /** The last final flick-up evaluation accepted the stroke only by the long rule. */
+    private var finalUpLong = false
+
+    // a coarse copy of the stroke (one point per BEND_STEP key heights of travel), for the long flick up's bend test; allocated once
+    private val bendX = FloatArray(BEND_POINTS)
+    private val bendY = FloatArray(BEND_POINTS)
+    private var bendN = 0
+    private var bendLastX = 0f
+    private var bendLastY = 0f
+    private var bendStep = 1f
     private var longPressChecked = false
     private var longPressArmed = false
 
@@ -135,12 +161,15 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         t0 = timeMs; lastT = timeMs
         x0 = px; y0 = py; curX = px; curY = py
         path = 0f; anchorX = px; anchorY = py; maxDist = 0f; tCross = -1L; tCrossUp = -1L; tCrossUpLarge = -1L; upArmed = false; maxUp = 0f
+        pathAtMax = 0f; longArmed = false; finalUpLong = false
+        bendN = 0; bendLastX = px; bendLastY = py
         longPressChecked = false; longPressArmed = false
         accX = 0f; accY = 0f; speedEma = 0f
         keyW = max(1f, key.bounds.width)
         keyH = max(1f, key.bounds.height)
         slop = max(max(s.tapSlopKeyHeights * keyH, s.minSlopDp * s.density), s.touchSlopPx)
         pathStep = max(0.05f * keyH, 1f)
+        bendStep = max(BEND_STEP * keyH, 1f)
         val sens = s.sensitivity
         // thresholds never fall below 1.5 x slop, so jitter alone can never satisfy them
         // and never below the dp floors, so a small keyboard does not turn a rolling thumb into a flick
@@ -192,7 +221,8 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         when (phase) {
             Phase.PENDING -> {
                 val dir = evalFlick(timeMs, isFinal = true)
-                if (dir != null && flickAllowed(dir)) out += flickEvent(dir) else out += GestureEvent.Tap(k.keyId, fx, fy)
+                if (dir != null && flickAllowed(dir)) out += flickEvent(dir, long = dir == FlickDir.UP && finalUpLong)
+                else out += GestureEvent.Tap(k.keyId, fx, fy)
             }
             Phase.TRACKPAD -> out += GestureEvent.TrackpadEnd
             else -> {}
@@ -249,16 +279,30 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
             anchorX = x; anchorY = y
         }
         curX = x; curY = y; lastT = t
+        if (hypot(x - bendLastX, y - bendLastY) >= bendStep) {
+            if (bendN == BEND_POINTS) {
+                // full: keep every other point and space the next ones twice as far (the whole stroke stays covered)
+                for (i in 0 until BEND_POINTS / 2) { bendX[i] = bendX[2 * i + 1]; bendY[i] = bendY[2 * i + 1] }
+                bendN = BEND_POINTS / 2
+                bendStep *= 2f
+            }
+            bendX[bendN] = x; bendY[bendN] = y; bendN++
+            bendLastX = x; bendLastY = y
+        }
         val dx = x - x0
         val dy = y - y0
         val dist = hypot(dx, dy)
-        if (dist > maxDist) maxDist = dist
+        if (dist > maxDist) {
+            maxDist = dist
+            pathAtMax = path
+        }
         if (-dy > maxUp) maxUp = -dy
         if (tCross < 0 && (abs(dy) >= flickMinV || abs(dx) >= flickMinH)) tCross = t
         if (tCrossUp < 0 && -dy >= flickMinVUp) tCrossUp = t
         if (tCrossUpLarge < 0 && -dy >= flickLargeVUp) tCrossUpLarge = t
         // flick up is armed the first time the stroke is a flick up; a lift recoil afterwards cannot undo that
         if (!upArmed && phase == Phase.PENDING && evalFlickUp(t, isFinal = false) != null) upArmed = true
+        if (!longArmed && phase == Phase.PENDING && longFlickUpNow(t)) longArmed = true
         when (phase) {
             Phase.TRACKPAD -> trackpadMove(x - prevX, y - prevY, t - prevT, out)
             Phase.PENDING -> decideEarly(t, dist, out)
@@ -310,6 +354,8 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     }
 
     private fun shouldSwipe(k: KeyTouch, t: Long, dist: Float): Boolean {
+        // a straight stroke upward may still be a long flick up toward the suggestion bar: swipe typing waits until it bends
+        if (mayBeLongFlickUp(t)) return false
         if (path >= swipePath && dist >= flickMinV) return true
         val outside = k.bounds.isOutside(curX, curY, slop)
         if (!outside) return false
@@ -351,7 +397,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         val ay = abs(dy)
         val vertical = ay >= ax
         // an armed flick up is judged on its own at the lift, wherever the finger has drifted to since
-        if (isFinal && upArmed) return evalFlickUp(t, true)
+        if (isFinal && (upArmed || longArmed)) return evalFlickUpFinal(t)
         if (vertical && dy < 0) return evalFlickUp(t, isFinal)
         val major = if (vertical) ay else ax
         val minor = if (vertical) ax else ay
@@ -399,6 +445,81 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         return FlickDir.UP
     }
 
+    /** Flick up at the lift: by the rules of the quick flick, or else by the long one (4b); [finalUpLong] says which. */
+    private fun evalFlickUpFinal(t: Long): FlickDir? {
+        finalUpLong = false
+        if (upArmed && evalFlickUp(t, isFinal = true) != null) return FlickDir.UP
+        if (longArmed && longFlickUpFinal(t)) {
+            finalUpLong = true
+            return FlickDir.UP
+        }
+        return null
+    }
+
+    /**
+     * Straight enough for a long flick up: (1) farthest distance / path length up to there (a recoil after it does not count) at
+     * least [GestureSettings.flickUpLongMinStraightness], which rules out going back and forth; and (2) no point of the stroke
+     * farther from the straight line between the start and the finger than [GestureSettings.flickUpLongMaxBow] times its
+     * length, which rules out a turn, an S or a corner (a thumb arc bows a few percent).
+     */
+    private fun straightForLongFlick(): Boolean {
+        if (pathAtMax <= 0f || maxDist < settings.flickUpLongMinStraightness * pathAtMax) return false
+        val cx = curX - x0
+        val cy = curY - y0
+        val len = hypot(cx, cy)
+        if (len <= 0f) return false
+        val limit = settings.flickUpLongMaxBow * len * len // compared with |cross| = distance * len
+        for (i in 0 until bendN) {
+            if (abs(cx * (bendY[i] - y0) - cy * (bendX[i] - x0)) > limit) return false
+        }
+        return true
+    }
+
+    /** The upward start was as fast as a flick up must be: the minimum travel within 250 ms, or 1.3 H within 480 ms. */
+    private fun upStartedFast(): Boolean {
+        val s = settings
+        val quick = tCrossUp >= 0 && tCrossUp - t0 <= s.flickUpMaxMillis
+        val slowButLarge = s.flickUpSlowMillis > 0 && tCrossUpLarge >= 0 && tCrossUpLarge - t0 <= s.flickUpSlowMillis
+        return quick || slowButLarge
+    }
+
+    /** Is the stroke a long flick up at this very moment (it arms it, see 4b)? */
+    private fun longFlickUpNow(t: Long): Boolean {
+        val s = settings
+        if (s.flickUpLongMaxTotalMillis <= 0 || t - t0 > s.flickUpLongMaxTotalMillis) return false
+        val up = y0 - curY
+        if (up < flickLargeVUp) return false
+        if (abs(curX - x0) > s.flickUpAxisTolerance * up) return false
+        return upStartedFast() && straightForLongFlick()
+    }
+
+    /** At the lift: an armed long flick up that is still one (time, straightness, no return, no sideways drift). */
+    private fun longFlickUpFinal(t: Long): Boolean {
+        val s = settings
+        if (t - t0 > s.flickUpLongMaxTotalMillis) return false
+        if (curY >= y0) return false
+        if (hypot(curX - x0, curY - y0) < RETURN_FRACTION * maxDist) return false
+        if (abs(curX - x0) > s.flickUpAxisTolerance * maxUp) return false
+        return straightForLongFlick()
+    }
+
+    /**
+     * While the stroke from a letter goes straight up (it may turn out to be a long flick up), swipe typing must not claim it.
+     * False as soon as it bends, comes back, turns sideways, started too slowly or lasted too long, or flick up is off here.
+     */
+    private fun mayBeLongFlickUp(t: Long): Boolean {
+        val s = settings
+        if (s.flickUpLongMaxTotalMillis <= 0 || t - t0 > s.flickUpLongMaxTotalMillis) return false
+        if (!flickAllowed(FlickDir.UP)) return false
+        val dx = curX - x0
+        val up = y0 - curY
+        if (up <= 0f || abs(dx) > s.flickUpAxisTolerance * up) return false
+        if (!straightForLongFlick()) return false
+        if (hypot(dx, up) < RETURN_FRACTION * maxDist) return false
+        // a slow start rules it out once the time a flick up has to reach its distance is over
+        return upStartedFast() || t - t0 <= max(s.flickUpMaxMillis, s.flickUpSlowMillis)
+    }
+
     /**
      * The flick the stroke so far would be if the finger lifted now, or null. Asked while the finger is down so that the
      * keyboard can show what a flick up would insert (and stop showing it when the finger slides back or the stroke is too
@@ -414,7 +535,8 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
      * The time after which a lift would no longer be a flick up however the finger moves (the stroke has lasted too long),
      * or null while no stroke is down. A finger that rests still sends no samples, so the cue needs this to end on time.
      */
-    fun flickUpDeadlineMs(): Long? = if (phase == Phase.PENDING) t0 + settings.flickUpMaxTotalMillis else null
+    fun flickUpDeadlineMs(): Long? =
+        if (phase == Phase.PENDING) t0 + max(settings.flickUpMaxTotalMillis, settings.flickUpLongMaxTotalMillis) else null
 
     /**
      * Decides the stroke now if a flick up is pending (see [pendingFlick]): used when another finger lands, so that a flick
@@ -424,7 +546,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         // only a flick up waits for the lift; any other stroke is aborted by the second finger, as it always was
         val dir = pendingFlick()?.takeIf { it == FlickDir.UP } ?: return emptyList()
         phase = Phase.RESOLVED
-        return listOf(flickEvent(dir))
+        return listOf(flickEvent(dir, long = finalUpLong))
     }
 
     private fun flickAllowed(dir: FlickDir): Boolean {
@@ -441,10 +563,10 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         }
     }
 
-    private fun flickEvent(dir: FlickDir): GestureEvent {
+    private fun flickEvent(dir: FlickDir, long: Boolean = false): GestureEvent {
         val id = key!!.keyId
         return when (dir) {
-            FlickDir.UP -> GestureEvent.FlickUp(id)
+            FlickDir.UP -> GestureEvent.FlickUp(id, long)
             FlickDir.DOWN -> GestureEvent.FlickDown(id)
             FlickDir.LEFT -> GestureEvent.FlickLeft(id)
             FlickDir.RIGHT -> GestureEvent.FlickRight(id)
@@ -457,5 +579,11 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
 
         /** A flick must end at least this fraction of its farthest excursion away from the start. */
         const val RETURN_FRACTION = 0.8f
+
+        /** The bend test of the long flick up keeps one point per this many key heights of travel... */
+        const val BEND_STEP = 0.1f
+
+        /** ...and at most this many: when full, every other one is dropped and the spacing doubles. */
+        const val BEND_POINTS = 100
     }
 }

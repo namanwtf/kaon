@@ -184,6 +184,10 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_trackpad_hold, KaonPrefs::gestureTrackpadLongPress, summary = R.string.ui_g_trackpad_hold_summary, enabled = model.read { gestureTrackpad })
         }
+        // 0.1.7: a slide from the delete key; a plain switch below the cards that were there before (their order is unchanged)
+        SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_g_backspace_slide, KaonPrefs::gestureBackspaceSlide, summary = R.string.ui_g_backspace_slide_summary)
+        }
         AnchoredSection(stringResource(R.string.ui_gestures_section_sensitivity)) {
         SectionTitle(stringResource(R.string.ui_gestures_section_sensitivity))
         SettingsGroup {
