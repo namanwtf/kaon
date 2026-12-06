@@ -26,7 +26,8 @@ class LayoutParseException(val line: Int, message: String) : Exception(if (line 
  *  - base is one character, or `{kind}` / `{kind:arg}` with kind one of
  *    shift, delete, enter, space, lang, comma[:char], period[:char], layer:(letters|symbols|symbols2), text:STRING, gap[:weight];
  *  - `^X` gives the character typed while shift is on when it is not simply the upper case (Devanagari etc.);
- *  - popups are the characters offered on long press, one per character, `{abc}` for a longer string;
+ *  - popups are the characters offered on long press, one per character, `{abc}` for a longer string. A first popup that is an
+ *    ASCII digit on a letter key becomes the corner hint; with other popups present it is moved to the end of the list;
  *  - a backslash escapes the next character (`\{ \[ \] \* \^ \# \\`), which is how those characters become keys.
  * A line whose first character is `#` is a comment; empty lines are ignored.
  */
@@ -305,13 +306,17 @@ object LayoutParser {
         return if (up.codePointCount(0, up.length) == s.codePointCount(0, s.length)) up else s
     }
 
-    private fun typingKey(base: String, shifted: String?, popups: List<String>, weight: Float, ctx: Context): KeyDef {
+    private fun typingKey(base: String, shifted: String?, written: List<String>, weight: Float, ctx: Context): KeyDef {
         val cp = base.codePointAt(0)
         val type = if (isLetterLike(cp)) KeyType.LETTER else KeyType.TEXT
         val shiftedText = shifted ?: if (type == KeyType.LETTER) shift(base, ctx.locale) else base
-        val shiftedPopups = if (shifted != null) popups else popups.map { shift(it, ctx.locale) }
-        val first = popups.firstOrNull()
+        // A layout writes the digit of a top-row key first (`e[3éèê]`) and it is shown as the key's corner hint. In the popup
+        // it goes last when the key has accents: the first entry is what a long press and release types, and holding "e"
+        // must give an accent, not a "3" (a swipe down on the key types the digit).
+        val first = written.firstOrNull()
         val hint = if (first != null && first.length == 1 && first[0] in '0'..'9' && !(base[0] in '0'..'9')) first else null
+        val popups = if (hint != null && written.size > 1) written.drop(1) + hint else written
+        val shiftedPopups = if (shifted != null) popups else popups.map { shift(it, ctx.locale) }
         return KeyDef(type, displayLabel(base), base, displayLabel(shiftedText), shiftedText, popups, shiftedPopups, weight, null, hint)
     }
 

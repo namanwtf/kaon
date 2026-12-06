@@ -69,6 +69,30 @@ class LayoutParserTest {
     }
 
     @Test
+    fun theDigitGoesLastInThePopupWhenTheKeyHasAccentsSoAPlainLongPressTypesTheAccent() {
+        val l = parse("e[3éèê] q[1] a[àá]")
+        val e = l.keys[0]
+        assertEquals("3", e.hint, "still shown as the corner hint")
+        assertEquals(listOf("é", "è", "ê", "3"), e.popups, "the first entry is what a long press types: an accent")
+        assertEquals(listOf("É", "È", "Ê", "3"), e.shiftedPopups)
+        assertEquals(listOf("1"), l.keys[1].popups, "a key with only its digit keeps it")
+        assertEquals(listOf("à", "á"), l.keys[2].popups)
+    }
+
+    @Test
+    fun noShippedLanguageOffersADigitAsTheFirstPopupOfAKeyThatAlsoHasLetters() {
+        for (id in io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport.repo.languageIds) {
+            val l = io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport.repo.get(id)
+            for (k in l.keys) {
+                if (k.popups.size > 1 && k.hint != null) {
+                    assertTrue(k.popups.first() != k.hint, "$id: ${k.text} would type its digit on a plain long press")
+                    assertEquals(k.hint, k.popups.last(), "$id: ${k.text}")
+                }
+            }
+        }
+    }
+
+    @Test
     fun specialKeysAreRecognised() {
         val l = parse("{shift} {delete} {enter} {space} {lang} {comma} {period} {layer:symbols} {layer:symbols2} {layer:letters}")
         assertEquals(

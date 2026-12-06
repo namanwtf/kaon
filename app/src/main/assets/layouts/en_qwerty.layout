@@ -1,4 +1,4 @@
-# English (US), QWERTY. Long-press a key for accents; the top row's first popup is its digit.
+# English (US), QWERTY. Long-press a key for accents; a top row key's digit is written first and shown as its corner hint (the keyboard puts it last in the popup).
 name: English (QWERTY)
 locale: en-US
 script: latin

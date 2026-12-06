@@ -18,8 +18,10 @@ object KeyboardThemes {
             background = bg,
             keyFill = if (amoled) 0xFF14182A.toInt() else 0xFF1B2238.toInt(),
             keyFillPressed = 0xFF34426F.toInt(),
-            specialKeyFill = if (amoled) 0xFF0B0E1B.toInt() else 0xFF101629.toInt(),
-            specialKeyFillPressed = 0xFF2A3560.toInt(),
+            // shift, delete, ?123 and the globe sit a step above the letter keys, so they read as keys on the dark background
+            // (1.48:1 and 1.45:1 against it; they used to be darker than the letters and almost vanished at 1.1:1)
+            specialKeyFill = if (amoled) 0xFF222842.toInt() else 0xFF252E4C.toInt(),
+            specialKeyFillPressed = if (amoled) 0xFF38446F.toInt() else 0xFF3A4878.toInt(),
             accentKeyFill = BLUE,
             accentKeyFillPressed = 0xFF7AA6FF.toInt(),
             keyText = 0xFFE8ECF8.toInt(),

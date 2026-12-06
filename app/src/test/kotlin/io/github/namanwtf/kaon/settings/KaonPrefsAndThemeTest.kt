@@ -234,6 +234,26 @@ class KeyboardThemesTest {
     }
 
     @Test
+    fun theSpecialKeysOfTheDarkThemesStandOutFromTheBackground() {
+        // shift, delete, ?123 and the globe were 1.10:1 against the background in the Kaon dark themes
+        for ((name, t) in allThemes()) {
+            if (!t.isDark) continue
+            assertTrue(KeyboardThemes.contrast(t.specialKeyFill, t.background) >= 1.4, "$name special vs background")
+            // and the special key is a press away from itself: the pressed fill is clearly different
+            assertTrue(KeyboardThemes.contrast(t.specialKeyFillPressed, t.specialKeyFill) >= 1.2, "$name special pressed vs resting")
+        }
+    }
+
+    @Test
+    fun theSpecialKeysAreNotHeavyEither() {
+        // not brighter than a step above the letter keys: they must not out-shout the letters
+        for ((name, t) in allThemes()) {
+            if (!t.isDark) continue
+            assertTrue(KeyboardThemes.contrast(t.specialKeyFill, t.keyFill) <= 1.6, "$name special vs letter keys")
+        }
+    }
+
+    @Test
     fun darkAndLightFlagsMatchTheColours() {
         for ((name, t) in allThemes()) {
             val dark = KeyboardThemes.luminance(t.background) < 0.2

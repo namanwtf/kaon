@@ -739,8 +739,9 @@ class KeyboardView(context: Context) : View(context) {
     private fun drawEnter(c: Canvas, cx: Float, cy: Float, keyWidth: Float, fg: Int) {
         if (enterAction.kind == EnterKind.CUSTOM && !enterAction.label.isNullOrEmpty()) {
             textPaint.color = fg
-            textPaint.textSize = baseTextSize * 0.7f
-            drawCenteredText(c, enterAction.label!!, cx, cy)
+            val shown = enterText(enterAction.label!!, keyWidth * 0.84f)
+            textPaint.textSize = enterFitSize // after enterText: it measures at its own sizes
+            if (shown.isNotEmpty()) drawCenteredText(c, shown, cx, cy)
             return
         }
         val icon = when (enterAction.kind) {
@@ -819,6 +820,34 @@ class KeyboardView(context: Context) : View(context) {
         val half = (minOf(rowHeight * 0.46f, keyWidth * 0.6f) * 0.5f).toInt()
         icon.setBounds(cx.toInt() - half, cy.toInt() - half, cx.toInt() + half, cy.toInt() + half)
         icon.draw(c)
+    }
+
+    private var enterFitLabel = ""
+    private var enterFitWidth = -1f
+    private var enterFitBase = -1f
+    private var enterFitText = ""
+    private var enterFitSize = 0f
+
+    /**
+     * The label an app gave the enter key ("Sign in", "Weiter"), made to fit the key: the text shrinks a little first, and
+     * what still does not fit is cut like the space bar's name. Cached, so a redraw does no work unless something changed.
+     * The text size to draw it at is left in [enterFitSize].
+     */
+    private fun enterText(label: String, available: Float): String {
+        if (enterFitLabel != label || enterFitWidth != available || enterFitBase != baseTextSize) {
+            val full = baseTextSize * 0.7f
+            var size = full
+            textPaint.textSize = size
+            var guard = 0
+            while (textPaint.measureText(label) > available && size > full * 0.7f && guard++ < 4) {
+                size *= 0.9f
+                textPaint.textSize = size
+            }
+            enterFitText = SpaceLabel.fit(label, available) { textPaint.measureText(it) }
+            enterFitSize = size
+            enterFitLabel = label; enterFitWidth = available; enterFitBase = baseTextSize
+        }
+        return enterFitText
     }
 
     private var spaceFitLabel = ""
@@ -906,6 +935,7 @@ class KeyboardView(context: Context) : View(context) {
             hintPaint.typeface = tf
             flickPaint.typeface = tf
             spaceFitWidth = -1f // the fitted space bar text was measured with the old font
+            enterFitWidth = -1f
         }
         for (d in icons.special) d.setTint(t.specialKeyText)
         for (d in icons.accent) d.setTint(t.accentKeyText)

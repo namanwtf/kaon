@@ -137,5 +137,6 @@ class SwipeTrailTest {
         r.send(t0, t0 + 720, MotionEvent.ACTION_UP, listOf(f))
         assertEquals(1, r.events.texts.size)
         assertTrue(r.events.texts[0] != "e", "a popup entry was chosen: ${r.events.log}")
+        assertTrue(r.events.texts[0] != "3", "an accent, not the key's digit: ${r.events.log}")
     }
 }
