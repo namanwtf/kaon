@@ -342,7 +342,7 @@ class SuggestionStripToolbarTest {
         tapCentre(s, bounds(s, 30))
         tapCentre(s, bounds(s, 31))
         assertEquals(listOf(0, 1), got)
-        assertTrue(bounds(s, 30).right <= bounds(s, 31).left, "side by side")
+        assertTrue(bounds(s, 30).centerX() < bounds(s, 31).centerX(), "side by side (their tap areas may touch, they are wider than what is drawn)")
         assertEquals("heart eyes", node(s, 31)!!.contentDescription.toString())
     }
 
@@ -356,7 +356,7 @@ class SuggestionStripToolbarTest {
         s.onCandidateClick = { picked += it }
         for (i in 0..2) tap(s, bounds(s, i).exactCenterX())
         assertEquals(listOf(0, 1, 2), picked)
-        assertTrue(bounds(s, 2).right <= bounds(s, 30).left, "the words end where the emoji chip begins")
+        assertTrue(bounds(s, 2).right <= bounds(s, 30).centerX(), "the words end where the emoji chip begins")
     }
 
     @Test
@@ -510,5 +510,120 @@ class SuggestionStripToolbarTest {
         s.onToolbarItem = { got += it }
         tapCentre(s, bounds(s, 100))
         assertEquals(listOf(1), got)
+    }
+
+    // ---- the toggle costs the words nothing, tap areas, right to left ----
+
+    @Test
+    fun theSuggestionSlotsKeepTheirWidthWhenTheToggleIsThere() {
+        val plain = strip(360)
+        plain.setCandidates(words)
+        relayout(plain, 360)
+        val withToolbar = strip(360)
+        withToolbar.toolbarItems = items
+        withToolbar.setCandidates(words)
+        relayout(withToolbar, 360)
+        // the second and third slot are exactly where they were, and so are the right edge and the divider of the first
+        assertEquals(bounds(plain, 1), bounds(withToolbar, 1))
+        assertEquals(bounds(plain, 2), bounds(withToolbar, 2))
+        assertEquals(bounds(plain, 0).right, bounds(withToolbar, 0).right)
+        // only the toggle's own tap area is taken from the first one
+        assertEquals(bounds(withToolbar, 20).right, bounds(withToolbar, 0).left)
+        val picked = ArrayList<Int>()
+        withToolbar.onCandidateClick = { picked += it }
+        for (i in 0..2) tap(withToolbar, bounds(withToolbar, i).exactCenterX())
+        assertEquals(listOf(0, 1, 2), picked)
+    }
+
+    @Test
+    fun withoutAToolbarNothingMovesAtAll() {
+        val a = strip(360)
+        a.setCandidates(words)
+        relayout(a, 360)
+        for (i in 0..2) assertEquals(Rect(i * 120, 0, (i + 1) * 120, a.height), bounds(a, i))
+        val picked = ArrayList<Int>()
+        a.onCandidateClick = { picked += it }
+        tap(a, 24f) // where the toggle would be: with no toolbar this is the first suggestion
+        assertEquals(listOf(0), picked)
+    }
+
+    @Test
+    fun everyTapAreaIsAsTallAsTheRowAndAtLeastFortyEightWide() {
+        val idle = strip(360)
+        idle.toolbarItems = items
+        relayout(idle, 360)
+        for (id in listOf(100, 101)) {
+            val r = bounds(idle, id)
+            assertEquals(idle.height, r.height(), "pill $id")
+            assertTrue(r.width() >= 48, "pill $id is ${r.width()} wide")
+        }
+        val withWords = strip(360)
+        withWords.toolbarItems = items
+        withWords.setCandidates(words)
+        withWords.setEmojiSuggestions(listOf("🍕"))
+        relayout(withWords, 360)
+        for (id in listOf(20, 30)) {
+            val r = bounds(withWords, id)
+            assertEquals(withWords.height, r.height(), "target $id")
+            assertTrue(r.width() >= 48, "target $id is ${r.width()} wide")
+        }
+        withWords.showUndo("Undo")
+        relayout(withWords, 360)
+        val chip = bounds(withWords, 21)
+        assertEquals(withWords.height, chip.height())
+        assertTrue(chip.width() >= 48)
+        // a tap just beside what is drawn still counts: the toggle is drawn 36 wide from x = 6
+        val hits = ArrayList<Int>()
+        withWords.onToolbarToggle = { hits += 1 }
+        tap(withWords, 45f, 3f)
+        assertEquals(listOf(1), hits)
+    }
+
+    @Test
+    fun aRightToLeftRowMirrorsTheToggleThePillsAndTheChips() {
+        val w = 360
+        val idle = strip(w)
+        idle.toolbarItems = items
+        idle.rtl = true
+        relayout(idle, w)
+        assertTrue(bounds(idle, 100).centerX() > bounds(idle, 101).centerX(), "the first button is at the right")
+        assertTrue(bounds(idle, 100).right > w - 20)
+
+        val s = strip(w)
+        s.toolbarItems = items
+        s.rtl = true
+        s.setCandidates(words)
+        relayout(s, w)
+        assertEquals(w, bounds(s, 20).right, "the toggle is at the right end")
+        // the three slots are where they were, the toggle sits over the last one
+        assertEquals(Rect(0, 0, 120, s.height), bounds(s, 0))
+        assertEquals(Rect(120, 0, 240, s.height), bounds(s, 1))
+        assertEquals(bounds(s, 20).left, bounds(s, 2).right)
+        val picked = ArrayList<Int>()
+        s.onCandidateClick = { picked += it }
+        for (i in 0..2) tap(s, bounds(s, i).exactCenterX())
+        assertEquals(listOf(0, 1, 2), picked)
+
+        // an emoji chip and the Undo chip are at the left end, and no word is taken away
+        s.setEmojiSuggestions(listOf("🍕"))
+        relayout(s, w)
+        assertTrue(bounds(s, 30).left < 20)
+        s.setEmojiSuggestions(emptyList())
+        s.showUndo("Undo")
+        relayout(s, w)
+        assertTrue(bounds(s, 21).left < 20, "the Undo chip is at the left end")
+        val again = ArrayList<Int>()
+        s.onCandidateClick = { again += it }
+        for (i in 0..2) tap(s, bounds(s, i).exactCenterX())
+        assertEquals(listOf(0, 1, 2), again)
+    }
+
+    @Test
+    fun theStripDoesNotChangeItsToolbarIconTintWhileDrawing() {
+        // no setTint in onDraw: drawing twice gives the same picture and touches nothing
+        val s = strip(360)
+        s.toolbarItems = items
+        relayout(s, 360)
+        assertEquals(inked(s), inked(s))
     }
 }

@@ -57,6 +57,7 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
 
 ## What is covered
 
+* `EmojiPanelTest`: the empty strip shows the Emoji and Settings buttons; the Emoji button swaps the keys for the panel at the same height; an emoji tapped in it lands in the field whole; backspace in the panel deletes it; the way back brings the letters back (found through the accessibility tree).
 * `ImeSmokeTest`: Kaon is enabled and selected; the keyboard appears for a text field with the size its layout implies; the
   key positions the robot computes agree with the ones the keyboard reports to accessibility (if this fails, every other
   test taps the wrong places, so look here first).
@@ -139,7 +140,7 @@ keyboard and the settings app on the emulator and take full-screen pictures, so 
 a phone. Like the gesture tests they are skipped (before any device setup) unless the instrumentation argument
 `kaonScreenshots=true` is given; the e2e workflow always passes it. Nothing in them asserts what is on the screen, and
 a step that fails (a layout that is missing, a screen that cannot be reached, a picture that cannot be saved) is logged
-under the logcat tag `KaonShots` and skipped, so the tours never fail the run. They add about a minute and a half.
+under the logcat tag `KaonShots` and skipped, so the tours never fail the run. The keyboard tour includes the toolbar in the empty strip, the emoji panel, the skin-tone popup and the Undo chip (light pass; the screen is the emulator's, so the tablet job shows the unfolded width). They add about a minute and a half.
 
 Where the pictures are: the tours write PNGs to `/data/local/tmp/kaon-shots` on the emulator (a directory the shell owns;
 the test APK's own storage is deleted when Gradle uninstalls the APKs). The workflow pulls that directory with `adb pull`

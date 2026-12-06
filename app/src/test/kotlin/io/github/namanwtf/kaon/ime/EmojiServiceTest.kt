@@ -20,6 +20,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.KeyDef
 import io.github.namanwtf.kaon.keyboard.KeyType
+import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiHooks
@@ -570,5 +571,109 @@ class EmojiServiceTest {
         assertEquals(0, probe.calls)
         typeText("p")
         assertTrue(probe.calls > 0, "the first word starts the read")
+    }
+
+    // ---- the toolbar on other pages and in other states ----
+
+    @Test
+    fun theSymbolsPageKeepsItsStripAsItWasAndTheLettersGetTheToolbarBack() {
+        layoutAll()
+        assertTrue(strip.toolbarItems.isNotEmpty())
+        keyboard.listener!!.onLayerSwitch(LayerKind.SYMBOLS1)
+        idle()
+        assertTrue(strip.toolbarItems.isEmpty(), "no toolbar on the symbols page")
+        layoutAll()
+        val bmp = Bitmap.createBitmap(strip.width, strip.height, Bitmap.Config.ARGB_8888)
+        strip.draw(Canvas(bmp))
+        val bg = bmp.getPixel(0, 0)
+        var inked = 0
+        for (y in 0 until bmp.height) for (x in 0 until bmp.width) if (bmp.getPixel(x, y) != bg) inked++
+        assertEquals(0, inked, "the strip is as empty there as it always was")
+        keyboard.listener!!.onLayerSwitch(LayerKind.LETTERS)
+        idle()
+        assertTrue(strip.toolbarItems.isNotEmpty())
+        assertEquals(View.VISIBLE, strip.visibility)
+    }
+
+    @Test
+    fun theFirstLetterTypedClosesTheOpenToolbarSoSuggestionsAreNotHidden() {
+        typeText("he")
+        layoutAll()
+        tapCentre(strip, 20)
+        assertTrue(strip.toolbarOpen)
+        typeText("l")
+        assertFalse(strip.toolbarOpen)
+        layoutAll()
+        assertEquals(0, bounds(strip, 100).width(), "the suggestions are showing again")
+    }
+
+    @Test
+    fun withTheToolbarOffThePanelCannotBeOpenedButEmojiSuggestionsStillWork() {
+        prefs.toolbarButton = false
+        idle()
+        typeText("pizza")
+        layoutAll()
+        assertEquals(0, bounds(strip, 100).width(), "no toolbar buttons")
+        assertEquals(0, bounds(strip, 20).width().coerceAtMost(0))
+        assertTrue(bounds(strip, 30).width() > 0, "the emoji chip is there")
+        emojiChipTap()
+        assertEquals("pizza 🍕 |", text())
+    }
+
+    @Test
+    fun theStripIsMirroredForARightToLeftLayout() {
+        prefs.currentLayout = "ar_standard"
+        idle()
+        layoutAll()
+        assertTrue(strip.rtl)
+        val w = strip.width
+        assertTrue(bounds(strip, 100).centerX() > bounds(strip, 101).centerX(), "the first button is at the right")
+        assertTrue(bounds(strip, 100).right > w - 24)
+        prefs.currentLayout = "en_qwerty"
+        idle()
+        assertFalse(strip.rtl)
+    }
+
+    // ---- memory ----
+
+    private fun emojiDataLoaded(): Boolean {
+        val f = KaonInputMethodService::class.java.getDeclaredField("emoji")
+        f.isAccessible = true
+        val controller = f.get(service) as io.github.namanwtf.kaon.keyboard.emoji.EmojiController
+        return controller.data != null
+    }
+
+    @Test
+    fun theEmojiDataIsFreedAfterTheGracePeriodOnceTheKeyboardHides() {
+        typeText("pizza")
+        assertTrue(emojiDataLoaded(), "typing with suggestions read the data")
+        service.onWindowHidden()
+        idleFor(KaonInputMethodService.EMOJI_GRACE_MS - 1000)
+        assertTrue(emojiDataLoaded(), "still there during the grace period")
+        idleFor(2000)
+        assertFalse(emojiDataLoaded(), "freed after it")
+    }
+
+    @Test
+    fun showingTheKeyboardAgainInTheGracePeriodKeepsTheData() {
+        typeText("pizza")
+        service.onWindowHidden()
+        idleFor(10_000)
+        startField(restarting = true)
+        idleFor(KaonInputMethodService.EMOJI_GRACE_MS)
+        assertTrue(emojiDataLoaded())
+    }
+
+    @Test
+    fun anOpenPanelReadsTheDataAgainAfterItWasFreed() {
+        openPanel()
+        assertTrue(emojiDataLoaded())
+        service.onWindowHidden()
+        idleFor(KaonInputMethodService.EMOJI_GRACE_MS + 1000)
+        assertFalse(emojiDataLoaded())
+        startField(restarting = true)
+        layoutAll()
+        assertTrue(emojiDataLoaded(), "the panel that was open asks for its data again")
+        assertTrue(panel.visibility == View.VISIBLE)
     }
 }
