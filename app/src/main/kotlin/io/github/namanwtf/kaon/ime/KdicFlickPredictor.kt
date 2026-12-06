@@ -42,10 +42,23 @@ class KdicFlickPredictor(
     private val dictionaries: KdicDictionaries,
     private val store: UserDictionaryStore,
     private val fallback: FlickPredictor,
+    /**
+     * True (tests, tools): [predict] reads the dictionary and builds the engine itself when [prepare] is not done. False (the
+     * keyboard): [predict] never reads a file or builds anything; it answers with no words until [prepare] has finished and
+     * then calls the [ReadyNotifier] listener, so the hints appear a moment after the keyboard, never a stall of it.
+     */
+    private val loadOnCaller: Boolean = true,
     private val executorFactory: () -> ExecutorService = {
         Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-flick").apply { isDaemon = true } }
     },
-) : FlickPredictor {
+) : FlickPredictor, ReadyNotifier {
+
+    @Volatile
+    private var readyListener: Runnable? = null
+
+    override fun setReadyListener(listener: Runnable?) {
+        readyListener = listener
+    }
 
     private class Built(val language: String, val dictionary: KdicDictionary, val user: UserDictionary, val engine: PredictionEngine)
 
@@ -62,8 +75,13 @@ class KdicFlickPredictor(
         // the engine answers in composed (NFC) form, so the position of the next letter is counted in that form
         val typed = Normalizer.normalize(request.composing, Normalizer.Form.NFC)
         if (typed.any { it.isDigit() }) return emptyList()
-        val dictionary = dictionaries.get(request.languageId) ?: return fallback.predict(request, candidates)
-        val b = engineFor(request.languageId, dictionary)
+        val dictionary = (if (loadOnCaller) dictionaries.get(request.languageId) else dictionaries.peek(request.languageId))
+            ?: return if (loadOnCaller || !dictionaries.isAvailable(request.languageId) || dictionaries.isLoaded(request.languageId)) {
+                fallback.predict(request, candidates)
+            } else {
+                emptyList() // still being read in the background: no words yet, [prepare] tells when there are
+            }
+        val b = if (loadOnCaller) engineFor(request.languageId, dictionary) else builtFor(request.languageId, dictionary) ?: return emptyList()
 
         val lang = b.language
         val parts = Elision.split(typed, lang)
@@ -96,7 +114,9 @@ class KdicFlickPredictor(
                 try {
                     if (synchronized(this) { gen != generation }) return@execute // released since: do not build for nobody
                     val d = dictionaries.get(languageId) ?: return@execute
+                    val had = built
                     synchronized(this) { if (gen == generation) engineFor(languageId, d) }
+                    if (built !== had && gen == generation) readyListener?.run()
                 } catch (_: Throwable) {
                     // the first question will try again
                 }
@@ -116,6 +136,12 @@ class KdicFlickPredictor(
             executor = null
         }
         ex?.shutdownNow()
+    }
+
+    /** The engine built by [prepare] if it is for this dictionary; no waiting, no building. */
+    private fun builtFor(languageId: String, dictionary: KdicDictionary): Built? {
+        val b = built ?: return null
+        return if (b.language == KdicDictionaries.languageOf(languageId) && b.dictionary === dictionary) b else null
     }
 
     @Synchronized

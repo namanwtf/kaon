@@ -131,7 +131,17 @@ class UserDictionaryStore(
         }
     }
 
-    /** The keyboard is hidden: save in the background, then free the memory. */
+    /** The keyboard is hidden: write what changed in the background, and keep everything in memory. */
+    fun saveInBackground() {
+        val has = synchronized(lock) {
+            pendingSave?.run()
+            pendingSave = null
+            dirty.isNotEmpty()
+        }
+        if (has) scheduler.run { saveNow() }
+    }
+
+    /** The keyboard is hidden for good (or memory is short): save in the background, then free the memory. */
     fun release() {
         val seen = synchronized(lock) {
             pendingSave?.run()

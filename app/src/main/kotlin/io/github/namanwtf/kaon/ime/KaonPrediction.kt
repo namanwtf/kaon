@@ -32,7 +32,7 @@ object KaonPrediction {
         SettingsLearnedDataActions(learnedDataActions(context))
 
     fun suggestionProvider(context: Context): SuggestionProvider =
-        KdicSuggestionProvider(dictionaries(context), learnedData(context))
+        KdicSuggestionProvider(dictionaries(context), learnedData(context), loadOnCaller = false)
 
     /**
      * The words behind the flick-up gesture: the prediction engine's per-letter best words. For a language without a
@@ -41,7 +41,7 @@ object KaonPrediction {
      */
     fun flickPredictor(context: Context): FlickPredictor {
         val dicts = dictionaries(context)
-        return KdicFlickPredictor(dicts, learnedData(context), SeedFlickPredictor(KdicSwipeWordSource(dicts)))
+        return KdicFlickPredictor(dicts, learnedData(context), SeedFlickPredictor(KdicSwipeWordSource(dicts)), loadOnCaller = false)
     }
 
     fun swipeWordSource(context: Context): SwipeWordSource = KdicSwipeWordSource(dictionaries(context))

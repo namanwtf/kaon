@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -105,6 +106,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.flickPredictor = SafeFlickPredictor(FlickPredictors.factory(this))
         val main = Handler(Looper.getMainLooper())
         mainHandler = main
+        // the dictionary and the learned words are read on a background thread: when they are in, ask for suggestions again
+        val askAgain = Runnable { main.post { if (inputViewStarted) logic.refresh() } }
+        (provider as? ReadyNotifier)?.setReadyListener(askAgain)
+        (logic.flickPredictor as? ReadyNotifier)?.setReadyListener(askAgain)
         val timer = HandlerTimer(main)
         swipe = SwipeTypingController(
             KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer, guard = NeuralGuards.get(this),
@@ -212,9 +217,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             if (!restart) it.resetShift()
             it.setEnterAction(profile.enter)
         }
-        applySettings(animateTheme = false)
+        applySettings(animateTheme = false) // ends in logic.refresh()
         refreshLayout()
-        logic.refresh()
         updateStrip()
         swipe.invalidate()
         updateSwipe()
@@ -239,9 +243,20 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView?.cancelTouches()
         dictation.cancel() // never record while the keyboard is not on screen
         swipe.hide()
-        provider.release()
-        logic.releaseFlickWords()
+        // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
+        // otherwise read them again) until the system says it needs the memory, see onTrimMemory
+        provider.onHidden()
         super.onWindowHidden()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // not while the keyboard is on screen: dropping them then would only make the next key wait for a reload
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && !inputViewStarted) {
+            provider.release()
+            logic.releaseFlickWords()
+        }
     }
 
     override fun onUpdateSelection(

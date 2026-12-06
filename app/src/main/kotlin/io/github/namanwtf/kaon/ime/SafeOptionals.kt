@@ -10,7 +10,19 @@ import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
  * thread ends both. These wrappers sit at the boundary and turn any failure, an Error included, into "no suggestions" / "no
  * words": they print nothing (what was typed must not end up in a log) and carry on.
  */
-class SafeSuggestionProvider(private val inner: SuggestionProvider) : SuggestionProvider {
+/**
+ * Something that loads its data in the background and, when it is ready, wants the keyboard to ask it again (the strip and
+ * the flick words are blank until then). [listener] is called on the loading thread: post to the main thread from it.
+ */
+interface ReadyNotifier {
+    fun setReadyListener(listener: Runnable?)
+}
+
+class SafeSuggestionProvider(private val inner: SuggestionProvider) : SuggestionProvider, ReadyNotifier {
+    override fun setReadyListener(listener: Runnable?) = swallow { (inner as? ReadyNotifier)?.setReadyListener(listener) }
+
+    override fun onHidden() = swallow { inner.onHidden() }
+
     override fun suggest(request: SuggestionRequest): List<Candidate> = try {
         inner.suggest(request)
     } catch (_: Throwable) {
@@ -34,7 +46,9 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
     override fun release() = swallow { inner.release() }
 }
 
-class SafeFlickPredictor(private val inner: FlickPredictor) : FlickPredictor {
+class SafeFlickPredictor(private val inner: FlickPredictor) : FlickPredictor, ReadyNotifier {
+    override fun setReadyListener(listener: Runnable?) = swallow { (inner as? ReadyNotifier)?.setReadyListener(listener) }
+
     override fun predict(request: SuggestionRequest, candidates: List<Candidate>): List<FlickWord> = try {
         inner.predict(request, candidates)
     } catch (_: Throwable) {
