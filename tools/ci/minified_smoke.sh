@@ -331,7 +331,14 @@ for attempt in $(seq 1 14); do
     log "attempt $attempt: on the Voice typing screen, scrolling to the download button"
     adb shell input swipe $((width / 2)) $((height * 6 / 10)) $((width / 2)) $((height * 3 / 10)) 300; sleep 1; continue
   fi
-  if row="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --prefix "Voice typing")"; then log "attempt $attempt: tapping Voice typing at $row"; tap $row; sleep 2; continue; fi
+  if row="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --prefix "Voice typing")"; then
+    # a row cut off by the bottom edge has its centre on the navigation bar, where a tap goes Home: scroll it up first
+    if [ "${row##* }" -gt $((height * 88 / 100)) ]; then
+      log "attempt $attempt: Voice typing is at the bottom edge ($row), scrolling"
+      adb shell input swipe $((width / 2)) $((height * 6 / 10)) $((width / 2)) $((height * 3 / 10)) 300; sleep 1; continue
+    fi
+    log "attempt $attempt: tapping Voice typing at $row"; tap $row; sleep 2; continue
+  fi
   if skip="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Skip setup")"; then log "attempt $attempt: tapping Skip setup at $skip"; tap $skip; sleep 2; continue; fi
   adb shell input swipe $((width / 2)) $((height * 5 / 10)) $((width / 2)) $((height * 2 / 10)) 300; sleep 1
 done
