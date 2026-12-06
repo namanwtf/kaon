@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.gestures.ActionPolicy
 import io.github.namanwtf.kaon.ime.CaseText
 import io.github.namanwtf.kaon.gestures.FlickDir
 import io.github.namanwtf.kaon.gestures.DeleteRun
+import io.github.namanwtf.kaon.gestures.DeleteSlide
 import io.github.namanwtf.kaon.gestures.GestureClassifier
 import io.github.namanwtf.kaon.gestures.GestureEvent
 import io.github.namanwtf.kaon.gestures.KeyAction
@@ -36,8 +37,23 @@ import kotlin.math.hypot
  *    never reported. For letters the decision waits for the lift ([UpResult.CONSUMED]) because the start of a swipe word
  *    and the start of a flick look alike. With swipe typing off (the switch, a field that is not plain text, or a language
  *    without words) the flick is decided as soon as the distance is reached.
+ *  - **Flick up beats swipe typing while the stroke goes straight up** (0.1.7): a thumb flick toward the suggestion bar is
+ *    long and may be slow, so the classifier keeps swipe typing from claiming a stroke from a letter that goes mainly up and
+ *    stays straight (a natural thumb arc allowed), and at the lift calls it a flick up however far it went (the long flick
+ *    up, at most 800 ms at Normal; with swipe typing on it must end above the letter rows or go 2.5 key heights up, so short
+ *    straight swiped words stay words). The moment the path bends, reverses or turns sideways it is swipe typing; the view
+ *    has fed every sample to the swipe engine from touch-down, and nothing is decoded before the lift. A press held on its
+ *    key only for a long flick that did not come follows the finger at the lift, as before ([UpResult.FOLLOW_FINGER]).
  *  - A flick that has no meaning (no word on the key, no symbol, switch off, key without that flick) is a key press of the
- *    key the finger went down on: a keystroke is never swallowed ([UpResult.TYPE_DOWN_KEY]).
+ *    key the finger went down on: a keystroke is never swallowed ([UpResult.TYPE_DOWN_KEY]). A long flick up with no word
+ *    on its key is left to the view as before ([UpResult.UNHANDLED]: swipe typing, or the key under the finger).
+ *  - **Slide left from backspace** (0.1.7, its own switch): the delete key keeps its tap (one character, at touch-down) and
+ *    its hold (the repeat). Once the finger has slid left past the slop the pointer is claimed (the repeat stops or never
+ *    starts); one half key width further the touch-down's delete is taken back and the first word before the caret is
+ *    selected, then one more per half key width (characters in a password field); sliding back gives words back, back at the
+ *    start nothing is selected and nothing deleted; the lift deletes what the moves selected, in one step. Up and down
+ *    movement is ignored, and a second finger types nothing while the slide is under way. A field that already has a
+ *    selection when the finger goes down keeps the old behaviour.
  *  - Trackpad: the space bar drags from half a key height; holding a key without a popup and dragging does the same when the
  *    user switched that on. It claims the pointer, so nothing is typed. The long-press popup of a key wins over the hold.
  *
@@ -84,6 +100,17 @@ class KeyboardGestureInterpreter(
     /** What the stroke has led to so far. */
     private var outcome = Outcome.NOTHING
 
+    // slide left from backspace: possible for this touch, under way, units selected, and its distances in pixels
+    private var slideArmed = false
+    private var sliding = false
+    private var slideUnits = 0
+    private var slideChars = 0
+    private var slideSlop = 0f
+    private var slideStep = 1f
+
+    /** The last move's press was held on the down key only because a long flick up was still possible (see [holdsKeyPress]). */
+    private var heldOnlyForLongFlick = false
+
     private enum class Outcome { NOTHING, CONSUMED, TYPE_KEY }
 
     private fun applySettings(force: Boolean) {
@@ -102,10 +129,13 @@ class KeyboardGestureInterpreter(
 
     override fun onDown(sample: TouchSample, host: GestureHost): TouchClaim {
         if (sample.activePointers > 1 || pointerId != NONE) {
+            // while the first finger slides from delete with words selected, a second finger types nothing: a key typed into
+            // the selection would replace it (swallowed; the slide goes on)
+            if (sliding) return TouchClaim.CLAIMED
             // a second finger: the first one's gesture is over (typing continues), the new one is never a gesture
             // (a flick up that is already clear when the second finger lands stays a flick, as when it was decided early)
-            if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad) dispatch(classifier.commitPendingFlick(), host)
-            if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad) abortGesture(host)
+            if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad && !sliding) dispatch(classifier.commitPendingFlick(), host)
+            if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad && !sliding) abortGesture(host)
             return TouchClaim.NONE
         }
         undoAvailable = config.swipeRightUndo && host.canUndoWordDeletion()
@@ -122,12 +152,21 @@ class KeyboardGestureInterpreter(
         outcome = Outcome.NOTHING
         eventMs = sample.timeMs
         dispatch(classifier.onDown(sample.x, sample.y, sample.timeMs, touch), host)
+        // asked before the view's press deletes anything: with text selected the delete key stays what it always was
+        slideArmed = touch.type == TouchKeyType.DELETE && config.deleteSlide && host.onDeleteSlideArm()
+        if (slideArmed) {
+            val density = view.resources.displayMetrics.density
+            slideSlop = maxOf(SLIDE_SLOP_HEIGHTS * touch.bounds.height, SLIDE_SLOP_DP * density, touchSlop)
+            val keyWidth = view.keyWidthPx().takeIf { it > 0f } ?: touch.bounds.height
+            slideStep = maxOf(1f, DeleteSlide.STEP_KEY_WIDTHS * keyWidth)
+        }
         return claim()
     }
 
     override fun onMove(sample: TouchSample, host: GestureHost): TouchClaim {
         if (sample.pointerId != pointerId) return TouchClaim.NONE
         eventMs = sample.timeMs
+        if (slideArmed) return slideMove(sample, host)
         dispatch(classifier.onMove(sample.x, sample.y, sample.timeMs), host)
         return claim()
     }
@@ -135,10 +174,20 @@ class KeyboardGestureInterpreter(
     override fun onUp(sample: TouchSample, host: GestureHost, claimed: Boolean): UpResult {
         if (sample.pointerId != pointerId) return UpResult.UNHANDLED
         eventMs = sample.timeMs
+        if (sliding) {
+            // the lift deletes what the moves selected (nothing when the finger came back to the start); the lift's own position
+            // decides nothing, so a finger that jumps as it leaves the glass cannot add a word
+            if (host.onDeleteSlideEnd(delete = slideUnits > 0 && slideChars > 0)) view.noteTyped()
+            classifier.onCancel()
+            clear()
+            return UpResult.CONSUMED
+        }
         dispatch(classifier.onUp(sample.x, sample.y, sample.timeMs), host)
         val result = when {
             outcome == Outcome.CONSUMED || trackpad -> UpResult.CONSUMED
             outcome == Outcome.TYPE_KEY -> UpResult.TYPE_DOWN_KEY
+            // held for a long flick up that did not come (the lift was too late): the press goes where 0.1.6 would have put it
+            heldOnlyForLongFlick -> UpResult.FOLLOW_FINGER
             else -> UpResult.UNHANDLED
         }
         clear()
@@ -152,7 +201,19 @@ class KeyboardGestureInterpreter(
 
     /** True while the stroke can still become a flick in a direction that is switched on for the key. */
     override fun holdsKeyPress(sample: TouchSample): Boolean {
-        if (sample.pointerId != pointerId || classifier.phase != GestureClassifier.Phase.PENDING) return false
+        if (sample.pointerId != pointerId || classifier.phase != GestureClassifier.Phase.PENDING) {
+            heldOnlyForLongFlick = false
+            return false
+        }
+        val held = holdsByShortRules(sample)
+        // a lift now would be a flick up (also a long one, toward the bar): the press stays on the key whose word it inserts
+        val long = !held && classifier.pendingFlick(sample.timeMs) == FlickDir.UP
+        heldOnlyForLongFlick = long
+        return held || long
+    }
+
+    /** The rules of 0.1.6: a quick straight movement that may still be a flick holds the press. */
+    private fun holdsByShortRules(sample: TouchSample): Boolean {
         val key = downKey ?: return false
         val s = classifier.settings
         val dx = sample.x - sample.downX
@@ -185,7 +246,36 @@ class KeyboardGestureInterpreter(
 
     // ---- decisions ----
 
-    private fun claim() = if (outcome == Outcome.CONSUMED || trackpad) TouchClaim.CLAIMED else TouchClaim.NONE
+    private fun claim() = if (outcome == Outcome.CONSUMED || trackpad || sliding) TouchClaim.CLAIMED else TouchClaim.NONE
+
+    /** A move of a finger that went down on delete with the slide possible: starts the slide past the slop, then follows it. */
+    private fun slideMove(sample: TouchSample, host: GestureHost): TouchClaim {
+        // only leftward travel counts; up and down are ignored (the delete key has no trackpad)
+        val travel = sample.downX - sample.x
+        if (!sliding) {
+            if (travel < slideSlop) {
+                dispatch(classifier.onMove(sample.x, sample.y, sample.timeMs), host)
+                return claim()
+            }
+            if (!host.onDeleteSlideStart()) {
+                slideArmed = false
+                dispatch(classifier.onMove(sample.x, sample.y, sample.timeMs), host)
+                return claim()
+            }
+            sliding = true
+            slideUnits = 0
+            slideChars = 0
+        }
+        val units = DeleteSlide.unitsFor(travel, slideSlop, slideStep, slideUnits)
+        if (units != slideUnits) {
+            slideUnits = units
+            val chars = host.onDeleteSlideSelect(units)
+            // one light tick per word that joins or leaves the selection (none at the start of the text, where nothing changes)
+            if (chars != slideChars) view.feedback.tick(view)
+            slideChars = chars
+        }
+        return TouchClaim.CLAIMED
+    }
 
     private fun dispatch(events: List<GestureEvent>, host: GestureHost) {
         for (e in events) {
@@ -220,7 +310,12 @@ class KeyboardGestureInterpreter(
         outcome = Outcome.TYPE_KEY
         when (val action = policy.actionFor(event, key)) {
             is KeyAction.InsertPredictedWord -> {
-                val word = view.flickWordFor(index) ?: return
+                // no word on the key: a quick flick presses the key (as always); a long stroke toward the bar is left to what it
+                // always was before the long flick up existed (swipe typing, or the key under the finger)
+                val word = view.flickWordFor(index) ?: run {
+                    if ((event as? GestureEvent.FlickUp)?.long == true) outcome = Outcome.NOTHING
+                    return
+                }
                 val cased = FlickCase.apply(word, view.shiftState, CaseText.localeOf(layout.locale)) // before the one-shot shift is used up
                 view.consumeShift()
                 view.feedback.tick(view)
@@ -261,6 +356,7 @@ class KeyboardGestureInterpreter(
 
     /** The gesture finger is gone for another reason (a second finger, a cancel, the layout changed): nothing is typed by it. */
     private fun abortGesture(host: GestureHost) {
+        if (sliding) host.onDeleteSlideEnd(delete = false)
         val wasTrackpad = trackpad
         classifier.onCancel()
         clear()
@@ -268,6 +364,11 @@ class KeyboardGestureInterpreter(
     }
 
     private fun clear() {
+        heldOnlyForLongFlick = false
+        slideArmed = false
+        sliding = false
+        slideUnits = 0
+        slideChars = 0
         pointerId = NONE
         downKey = null
         downIndex = -1
@@ -290,6 +391,10 @@ class KeyboardGestureInterpreter(
             if (!view.keyRect(i, rect)) null
             else touchFor(i, layout.keys[i], rect)
         }
+        // where the letter rows start: with swipe typing on, a long flick up must end above them (see GestureClassifier 4b)
+        var top = Float.NaN
+        for (k in table) if (k != null && k.type == TouchKeyType.LETTER && (top.isNaN() || k.bounds.top < top)) top = k.bounds.top
+        classifier.letterAreaTop = top
     }
 
     private fun touchFor(index: Int, key: KeyDef, r: Rect): KeyTouch {
@@ -317,5 +422,9 @@ class KeyboardGestureInterpreter(
 
         /** From this far (in key heights) a fast straight movement counts as a flick that holds the key press. */
         const val MIN_HOLD_HEIGHTS = 0.35f
+
+        /** The slide from the delete key starts after this much leftward travel: the tap slop of the classifier (0.3 key heights, 3 dp, system slop). */
+        const val SLIDE_SLOP_HEIGHTS = 0.30f
+        const val SLIDE_SLOP_DP = 3f
     }
 }

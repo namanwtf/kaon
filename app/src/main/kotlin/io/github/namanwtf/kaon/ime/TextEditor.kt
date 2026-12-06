@@ -84,6 +84,19 @@ interface TextEditor {
 
     /** The field reported this state: take it as the truth from now on. */
     fun syncSelection(selStart: Int, selEnd: Int, compStart: Int, compEnd: Int) {}
+
+    /** Where the caret is (UTF-16 index in the field) when nothing is selected; -1 when text is selected or it cannot be told. */
+    fun caretPosition(): Int = -1
+
+    /** Selects [start]..[end] (equal: places the caret). False, and nothing changes, when the field does not take it. */
+    fun setSelection(start: Int, end: Int): Boolean = false
+
+    /**
+     * True only when the field's selection is [start]..[end] now. Where the platform can ask the field (Android 12+) the answer
+     * is the field's own, and false when it cannot say (a terminal, a web field that ignored the selection); before that it is
+     * what this editor knows from its own edits and the field's reports.
+     */
+    fun confirmSelection(start: Int, end: Int): Boolean = false
 }
 
 /**
@@ -280,6 +293,45 @@ class InputConnectionEditor(
         compS = caret - n
         compE = caret
         return true
+    }
+
+    override fun caretPosition(): Int {
+        // the field's own answer first (API 31+, a tiny call): our idea of the caret may be old (see the class comment)
+        if (liveSelection()) {
+            known = true
+            selS = liveS
+            selE = liveE
+            return if (liveS == liveE) liveS else -1
+        }
+        if (known) return if (selS == selE) selS else -1
+        val et = try {
+            ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest().apply { hintMaxChars = 0; hintMaxLines = 0 }, 0)
+        } catch (_: RuntimeException) {
+            null
+        } ?: return -1
+        if (et.selectionStart < 0 || et.selectionStart != et.selectionEnd) return -1
+        return et.startOffset + et.selectionStart
+    }
+
+    override fun setSelection(start: Int, end: Int): Boolean {
+        if (start < 0 || end < 0 || !ic.setSelection(start, end)) return false
+        known = true
+        selS = start
+        selE = end
+        compS = -1
+        compE = -1
+        return true
+    }
+
+    override fun confirmSelection(start: Int, end: Int): Boolean {
+        if (apiLevel >= Build.VERSION_CODES.S) {
+            if (!liveSelection()) return false
+            known = true
+            selS = liveS
+            selE = liveE
+            return liveS == start && liveE == end
+        }
+        return known && selS == start && selE == end
     }
 
     override fun moveCursorLines(lines: Int) {

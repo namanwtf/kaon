@@ -87,6 +87,8 @@
     <string name="ui_sens_light">Light</string>
     <string name="ui_sens_normal">Normal</string>
     <string name="ui_sens_firm">Firm</string>
+    <string name="ui_g_backspace_slide">Slide left from backspace to delete words</string>
+    <string name="ui_g_backspace_slide_summary">Hold backspace and slide left: each step selects one more word, so you see what will go. Slide back to keep words, lift to delete. In password fields it goes by letter. A tap and a hold work as before.</string>
     <string name="ui_g_delete_run">Delete faster with repeated swipes</string>
     <string name="ui_g_delete_run_summary">Several quick swipes left in a row delete up to three words each. A pause, or a swipe that deletes nothing, starts over. Needs swipe left.</string>
     <string name="ui_g_trackpad_anim">Animation: a finger slides along the space bar and the text cursor moves with it.</string>

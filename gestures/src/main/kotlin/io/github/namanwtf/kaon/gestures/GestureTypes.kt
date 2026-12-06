@@ -75,8 +75,12 @@ sealed class GestureEvent {
     /** Finger held still for the long-press time on a key that is not used for the trackpad (popup / repeat). */
     data class LongPress(val keyId: Int) : GestureEvent()
 
-    /** Swipe up from a key: insert that key's predicted word. */
-    data class FlickUp(val keyId: Int) : GestureEvent()
+    /**
+     * Swipe up from a key: insert that key's predicted word. [long] is true when only the long flick up (a thumb stroke toward
+     * the suggestion bar, see [GestureClassifier]) accepted it: with no word to insert, the app treats such a stroke as it
+     * always did (swipe typing or the key under the finger) rather than as a key press.
+     */
+    data class FlickUp(val keyId: Int, val long: Boolean = false) : GestureEvent()
 
     /** Swipe down from a key: number / symbol of that key, or layer switch. */
     data class FlickDown(val keyId: Int) : GestureEvent()

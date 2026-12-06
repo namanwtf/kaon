@@ -52,6 +52,19 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     override fun onTrackpadEnd() { log += "trackEnd" }
     val moves = ArrayList<Pair<Int, Int>>()
 
+    // slide left from backspace: each unit stands for a 4-char word, the text holds [slideWords] of them
+    var slideAvailable = true
+    var slideStartResult = true
+    var slideWords = 50
+    val slideUnits = ArrayList<Int>()
+    override fun onDeleteSlideArm() = slideAvailable
+    override fun onDeleteSlideStart(): Boolean { log += "slideStart"; return slideStartResult }
+    override fun onDeleteSlideSelect(units: Int): Int { slideUnits += units; return 4 * minOf(units, slideWords) }
+    override fun onDeleteSlideEnd(delete: Boolean): Boolean {
+        log += if (delete) "slideDelete:${slideUnits.lastOrNull() ?: 0}" else "slideCancel"
+        return delete
+    }
+
     // swipe typing host
     var swipeEnabled = true
     var swipeWordFound = false

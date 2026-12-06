@@ -25,6 +25,8 @@ dependencies {
     testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    // SwipeWordsVsFlickUpTest: swiped words run through the touch-gesture classifier (test only, no dependency of the engine)
+    testImplementation(project(":gestures"))
 }
 
 tasks.test {

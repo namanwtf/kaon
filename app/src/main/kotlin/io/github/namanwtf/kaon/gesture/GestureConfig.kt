@@ -25,6 +25,8 @@ import io.github.namanwtf.kaon.gestures.GestureSettings
  *
  *  - Several quick swipes left delete more than one word each only with their own switch (off by default) and only with swipe left.
  *  - Flick up has its own profile per sensitivity (Normal is the rules flick up has always had, Firm is stricter, Light looser).
+ *  - Slide left from backspace (0.1.7) follows its own switch in every text field (in a password field it selects characters,
+ *    see [io.github.namanwtf.kaon.ime.InputLogic.beginDeleteSlide]); the number and phone pads have none.
  *
  * @property hints draw the predicted words on the keys
  */
@@ -38,6 +40,8 @@ data class GestureConfig(
     val longPressTrackpad: Boolean = false,
     val deleteRun: Boolean = false,
     val sensitivity: GestureSensitivity = GestureSensitivity.NORMAL,
+    /** Slide left from backspace to select words, deleted on the lift (0.1.7; on by default, see [KaonPrefs.gestureBackspaceSlide]). */
+    val deleteSlide: Boolean = false,
 ) {
     /** True when the typing logic should ask the [FlickPredictor] for words. */
     val predictsWords: Boolean get() = flickUp
@@ -83,6 +87,7 @@ data class GestureConfig(
                 longPressTrackpad = prefs.gestureTrackpad && prefs.gestureTrackpadLongPress,
                 deleteRun = prefs.gestureDeleteRun && prefs.gestureSwipeLeftDelete,
                 sensitivity = GestureSensitivity.fromId(prefs.gestureSensitivity),
+                deleteSlide = prefs.gestureBackspaceSlide,
             )
         }
     }

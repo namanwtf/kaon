@@ -62,6 +62,28 @@ interface GestureHost {
      */
     fun canUndoWordDeletion(): Boolean = true
 
+    /**
+     * Slide left from the delete key (0.1.7). Called when a finger goes down on delete, before that touch deletes anything: may a
+     * slide select words in this field now? If so the owner remembers the text as it is, so that a slide can work on it as it
+     * was before the touch-down's delete. False (the default) keeps the delete key as it always was; so does a selection.
+     */
+    fun onDeleteSlideArm(): Boolean = false
+
+    /** The finger slid left from delete past the slop (the hold repeat stops). False: not possible here, nothing happens. */
+    fun onDeleteSlideStart(): Boolean = false
+
+    /**
+     * Select the [units] words (characters in a password field) before the caret; returns how many chars are selected now. The
+     * first time [units] is more than 0, the touch-down's delete is taken back first.
+     */
+    fun onDeleteSlideSelect(units: Int): Int = 0
+
+    /**
+     * The slide is over: [delete] the selection in one step (the finger lifted with words selected), else put everything back
+     * as it was at touch-down. Returns whether anything was deleted.
+     */
+    fun onDeleteSlideEnd(delete: Boolean): Boolean = false
+
     /** Cursor control: a slide on the space bar (or a held key) turned into a trackpad. */
     fun onTrackpadStart() {}
 
@@ -114,6 +136,12 @@ enum class UpResult {
      * stroke, which it surely is not, and presses the key the finger went down on, like a tap would.
      */
     TYPE_DOWN_KEY,
+
+    /**
+     * Nothing was recognised, but the press was held on the key the finger went down on only because the stroke might still
+     * have been a long flick up (0.1.7): the view lets the press follow the finger first, as it would have before, then types.
+     */
+    FOLLOW_FINGER,
 }
 
 /**

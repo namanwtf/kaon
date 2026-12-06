@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.dictation.DictationText
 import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gestures.CursorMove
+import io.github.namanwtf.kaon.gestures.DeleteSlide
 import io.github.namanwtf.kaon.gestures.DeleteWordLogic
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
@@ -255,6 +256,14 @@ class InputLogic(
         cursorBurst = false
         burstDirty = false
         winValid = false
+        slide = Slide.IDLE
+        slideAnchor = -1
+        slideSelected = 0
+        slideUnits = 0
+        slideText = ""
+        armBefore = ""
+        armComposing = ""
+        lastDeleteUndo = DeleteUndo.NONE
     }
 
     // ---- key input ----
@@ -378,6 +387,8 @@ class InputLogic(
     /** Backspace. [repeatCount] 0 for the first press, more while the key is held. */
     fun onDelete(repeatCount: Int) {
         val ed = editor ?: return
+        lastDeleteUndo = DeleteUndo.NONE
+        val swiped = lastSwipe?.word
         ed.batch {
             pendingSpaceAfter = null
             spaceAutoInserted = false
@@ -394,9 +405,12 @@ class InputLogic(
                     lastDictation = null
                     ed.sendBackspace()
                 }
-                repeatCount == 0 && undoDictation(ed) -> {}
-                repeatCount == 0 && undoSwipe(ed) -> {}
-                repeatCount == 0 && undoAutoCorrect(ed) -> {}
+                repeatCount == 0 && undoDictation(ed) -> lastDeleteUndo = DeleteUndo.DICTATION
+                repeatCount == 0 && undoSwipe(ed) -> {
+                    lastDeleteUndo = DeleteUndo.SWIPE
+                    lastDeleteUndoWord = swiped.orEmpty()
+                }
+                repeatCount == 0 && undoAutoCorrect(ed) -> lastDeleteUndo = DeleteUndo.AUTO_CORRECT
                 else -> {
                     lastAutoCorrect = null
                     lastSwipe = null
@@ -681,6 +695,221 @@ class InputLogic(
         return true
     }
 
+    // ---- slide left from backspace (0.1.7): the words before the caret are selected while the finger slides, deleted on the lift ----
+    //
+    // The touch-down on delete has already deleted (a character, or a whole swiped word, an auto-correction or a dictation) by the
+    // time the finger slides. So the text and the state are remembered at touch-down ([armDeleteSlide]); when the slide selects its
+    // first word that delete is taken back (if the text is still what the delete left), the slide works on the text as it was at
+    // touch-down, a cancel puts everything back as it was, and the undo record covers exactly what the slide deleted.
+
+    private enum class Slide { IDLE, ARMED, CLAIMED, ACTIVE, ABANDONED }
+    private var slide = Slide.IDLE
+
+    // at touch-down: the caret, the text before it, and the state that the touch-down's delete may change
+    private var armCaret = -1
+    private var armBefore = ""
+    private var armComposing = ""
+    private var armAutoCorrect: AutoCorrection? = null
+    private var armSwipe: SwipeCommit? = null
+    private var armDictation: DictationCommit? = null
+    private var armWordDeletion: WordDeletion? = null
+    private var armRejectedWord: String? = null
+    private var armRejectedCorrection: String? = null
+    private var armSpaceAutoInserted = false
+    private var armPendingSpaceAfter: Char? = null
+    private var armLastSpaceAt = NEVER
+
+    /** Which take-back the last first backspace did (it is given back to the stats when the slide undoes that backspace). */
+    private enum class DeleteUndo { NONE, SWIPE, AUTO_CORRECT, DICTATION }
+    private var lastDeleteUndo = DeleteUndo.NONE
+    private var lastDeleteUndoWord = ""
+
+    // while the slide is active: the caret, how many chars the first k units before it take, the units there are, what is selected
+    private var slideAnchor = -1
+    private val slideChars = IntArray(DeleteSlide.MAX_UNITS + 1)
+    private var slideUnits = 0
+    private var slideSelected = 0
+    private var slideText = ""
+
+    /**
+     * The finger went down on the delete key and may slide (called before that touch deletes anything). Remembers the caret, the
+     * text before it and the state the delete may change. False when no slide can select here: no field, a selection (the
+     * delete key keeps its old behaviour then), or the caret cannot be told.
+     */
+    fun armDeleteSlide(): Boolean {
+        slide = Slide.IDLE
+        val ed = editor ?: return false
+        if (ed.hasSelection()) return false
+        val caret = ed.caretPosition()
+        if (caret < 0) return false
+        armCaret = caret
+        armBefore = ed.textBefore(DELETE_SLIDE_LOOKBACK).toString()
+        armComposing = composing.toString()
+        armAutoCorrect = lastAutoCorrect
+        armSwipe = lastSwipe
+        armDictation = lastDictation
+        armWordDeletion = lastWordDeletion
+        armRejectedWord = rejectedWord
+        armRejectedCorrection = rejectedCorrection
+        armSpaceAutoInserted = spaceAutoInserted
+        armPendingSpaceAfter = pendingSpaceAfter
+        armLastSpaceAt = lastSpaceAt
+        slide = Slide.ARMED
+        return true
+    }
+
+    /** The finger slid left from the delete key past the slop (nothing is selected yet). False when it was not armed. */
+    fun beginDeleteSlide(): Boolean {
+        if (slide != Slide.ARMED || editor == null) {
+            slide = Slide.IDLE
+            return false
+        }
+        slide = Slide.CLAIMED
+        return true
+    }
+
+    /**
+     * Selects the [units] words (characters in a password field) before the caret, so the user sees what a lift deletes; 0 puts
+     * the caret back. The first time [units] is more than 0 the touch-down's delete is taken back. Returns the number of chars
+     * selected (it stops growing at the start of the text); 0 once the slide was abandoned (the text changed under it).
+     */
+    fun selectForDeleteSlide(units: Int): Int {
+        val ed = editor ?: return 0
+        if (slide == Slide.CLAIMED) {
+            if (units <= 0) return 0
+            slide = if (takeBackTouchDownDelete(ed)) Slide.ACTIVE else Slide.ABANDONED
+        }
+        if (slide != Slide.ACTIVE) return 0
+        val n = slideChars[units.coerceIn(0, slideUnits)]
+        if (n == slideSelected) return n
+        var ok = false
+        ed.batch { ok = ed.setSelection(slideAnchor - n, slideAnchor) }
+        if (ok) slideSelected = n
+        return slideSelected
+    }
+
+    /**
+     * Puts the text back as it was at touch-down, if it is still exactly what the delete left (same text, the caret where the
+     * delete left it), and reads the units before the caret. False when it is not: the slide is abandoned and nothing changes.
+     */
+    private fun takeBackTouchDownDelete(ed: TextEditor): Boolean {
+        val c1 = ed.caretPosition()
+        if (c1 < 0 || armCaret < 0) return false
+        val now = ed.textBefore(DELETE_SLIDE_LOOKBACK)
+        val then = armBefore
+        val c0 = armCaret
+        val startThen = c0 - then.length
+        val startNow = c1 - now.length
+        // the first place where the two differ: before it the text is the same, after it the delete removed and wrote things
+        val from = maxOf(startThen, startNow)
+        var p = from
+        val until = minOf(c0, c1)
+        while (p < until && then[p - startThen] == now[p - startNow]) p++
+        if (from > 0 && p == from && (c0 != c1 || p != until)) return false // the change reaches past what was read: cannot tell
+        val removed = then.substring(p - startThen)
+        val written = now.subSequence(p - startNow, now.length).toString()
+        // the delete writes at most the end of the word it reopens or puts back (an auto-correction undone): anything else is not ours
+        if (written.isNotEmpty() && !composing.endsWith(written)) return false
+        var ok = true
+        // the field may still report the state the delete left: that report is ours, not a change by the app
+        pushState(c1, c1, if (composing.isEmpty()) -1 else c1 - composing.length, if (composing.isEmpty()) -1 else c1, base = false)
+        ed.batch {
+            if (composing.isNotEmpty()) {
+                composing.setLength(0)
+                ed.finishComposingText()
+            }
+            if (removed.isNotEmpty() || written.isNotEmpty()) {
+                ok = if (written.isNotEmpty()) ed.setSelection(p, c1) else true
+                if (ok) ed.commitText(removed)
+            }
+        }
+        if (!ok) return false
+        when (lastDeleteUndo) {
+            DeleteUndo.SWIPE -> counter?.swipeRestored(lastDeleteUndoWord)
+            DeleteUndo.AUTO_CORRECT -> counter?.autocorrectUndoTakenBack()
+            else -> {}
+        }
+        lastDeleteUndo = DeleteUndo.NONE
+        lastAutoCorrect = null
+        lastSwipe = null
+        lastDictation = null
+        rejectedWord = null
+        previousWordsCache = null
+        slideUnits = DeleteSlide.boundaries(then, byCharacter = profile.isPassword, out = slideChars).coerceAtLeast(0)
+        slideText = then
+        slideAnchor = c0
+        slideSelected = 0
+        return true
+    }
+
+    /**
+     * The finger lifted ([delete]) or the slide was given up. A lift deletes the selection in one step, but only if the field's
+     * selection is still exactly the one the slide made and holds the text it selected (otherwise nothing is deleted: the app or
+     * another touch changed the text). The swipe right and the Undo chip can put it back (in fields that learn). Without a
+     * delete, everything goes back as it was at touch-down: the text, the word being typed (with its suggestions) and what a
+     * backspace would take back. Returns whether anything was deleted.
+     */
+    fun endDeleteSlide(delete: Boolean): Boolean {
+        val state = slide
+        val anchor = slideAnchor
+        val n = slideSelected
+        val text = slideText
+        slide = Slide.IDLE
+        slideAnchor = -1
+        slideSelected = 0
+        slideUnits = 0
+        slideText = ""
+        val ed = editor ?: return false
+        // claimed but nothing ever selected: the touch-down's delete stands, as for a tap; abandoned: the text is not ours to touch
+        if (state != Slide.ACTIVE || anchor < 0) return false
+        if (delete && n > 0) {
+            val expected = text.substring(text.length - n)
+            if (!ed.confirmSelection(anchor - n, anchor) || ed.selectedText()?.toString() != expected) return false
+            var deleted: WordDeletion? = null
+            ed.batch {
+                pendingSpaceAfter = null
+                spaceAutoInserted = false
+                lastSpaceAt = NEVER
+                ed.commitText("")
+                // only plain text fields that learn take part in undo: nothing typed in a password or incognito field is kept
+                if (profile.composing && learns && !profile.isPassword) {
+                    deleted = WordDeletion(expected, ed.textBefore(ANCHOR_LENGTH).toString())
+                }
+            }
+            afterEdit()
+            lastWordDeletion = deleted // after afterEdit(), which forgets older ones
+            return true
+        }
+        // cancelled: the caret back where it was, then the word being typed and the take-backs as they were at touch-down
+        val word = armComposing
+        var reopened = false
+        ed.batch {
+            ed.setSelection(anchor, anchor)
+            if (word.isNotEmpty() && profile.composing && text.endsWith(word)) {
+                reopened = ed.setComposingRegionBefore(word)
+                if (!reopened) {
+                    ed.deleteSurroundingText(word.length, 0)
+                    ed.setComposingText(word)
+                }
+                composing.setLength(0)
+                composing.append(word)
+            }
+        }
+        regionPending = reopened
+        lastAutoCorrect = armAutoCorrect
+        lastSwipe = armSwipe
+        lastDictation = armDictation
+        rejectedWord = armRejectedWord
+        rejectedCorrection = armRejectedCorrection
+        spaceAutoInserted = armSpaceAutoInserted
+        pendingSpaceAfter = armPendingSpaceAfter
+        lastSpaceAt = armLastSpaceAt
+        previousWordsCache = null
+        afterEdit()
+        lastWordDeletion = armWordDeletion // after afterEdit(), which forgets it
+        return false
+    }
+
     /**
      * Whether what the user does in this field may be remembered (their recent emoji, for example): false in password and
      * incognito fields and in fields that ask for no suggestions, the same rule that stops words from being learned.
@@ -867,6 +1096,8 @@ class InputLogic(
                 if (!ignored) return
             }
         }
+        // a slide from delete that is selecting words stops here: the text or the caret is no longer what it selected
+        if (slide == Slide.ACTIVE) slide = Slide.ABANDONED
         val fits = composing.isNotEmpty() && candStart >= 0 && candEnd >= 0 && selStart == candEnd && selEnd == candEnd &&
             candEnd - candStart == composing.length
         ed.syncSelection(selStart, selEnd, candStart, candEnd)
@@ -1240,6 +1471,9 @@ class InputLogic(
 
         /** How much text before the caret identifies "the same place" for [undoWordDeletion]. */
         private const val ANCHOR_LENGTH = 24
+
+        /** How much text before the caret a slide from the delete key reads (once, when it starts): far more than 64 words need. */
+        private const val DELETE_SLIDE_LOOKBACK = 2048
 
         /** A dictation can be long; only its first words are shown to the provider for learning. */
         private const val MAX_LEARNED_DICTATION_WORDS = 60

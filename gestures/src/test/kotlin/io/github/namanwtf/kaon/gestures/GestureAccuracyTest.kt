@@ -100,6 +100,9 @@ class GestureAccuracyTest {
         assertTrue(taps.rate(GestureKind.TAP) > 0.99, "tap recall")
         assertTrue(tapsOnSpace.rate(GestureKind.TAP) > 0.99, "space tap -> trackpad false positives")
         assertTrue(swipe.rate(GestureKind.SWIPE_TYPING) > 0.97, "swipe recall ${swipe.rate(GestureKind.SWIPE_TYPING)}")
+        // the long flick up (0.1.7) takes the random paths that are a long straight line up (2 of 300 were a flick up in 0.1.6,
+        // 4 now); pinned so that it cannot grow unnoticed
+        assertTrue((swipe.counts[GestureKind.FLICK_UP] ?: 0) <= 4, "swipe paths read as a flick up: ${swipe.counts[GestureKind.FLICK_UP]}")
         assertTrue(trackSpace.rate(GestureKind.TRACKPAD) > 0.97, "space trackpad recall")
         assertTrue(trackLp.rate(GestureKind.TRACKPAD) > 0.97, "long-press trackpad recall")
         assertTrue(longPress.rate(GestureKind.LONG_PRESS) > 0.97, "long press recall")

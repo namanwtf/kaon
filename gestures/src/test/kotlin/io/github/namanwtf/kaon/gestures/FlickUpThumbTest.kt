@@ -71,7 +71,8 @@ class FlickUpThumbTest {
         // a quick up stroke that qualifies and then goes on as a long drag is not a flick (the lift looks at where it went)
         Trace("quick up, then 1.5 key heights sideways over 300 ms", 1.2f, 0f, 100, false, cancelledOnPurpose = true, thenSideH = 1.5f, thenMs = 300),
         Trace("quick up, then 0.9 key heights sideways over 200 ms", 1.2f, 0f, 100, false, cancelledOnPurpose = true, thenSideH = 0.9f, thenMs = 200),
-        Trace("quick up, then on up to 3.6 key heights over 550 ms", 1.2f, 0f, 100, false, cancelledOnPurpose = true, thenUpH = 2.4f, thenMs = 550),
+        // since 0.1.7 a long straight flick toward the suggestion bar is a flick up (the long flick up); it used to be refused for its length
+        Trace("quick up, then on up to 3.6 key heights over 550 ms", 1.2f, 0f, 100, true, thenUpH = 2.4f, thenMs = 550),
         Trace("quick up, then diagonal drag over 400 ms", 1.0f, 0f, 90, false, cancelledOnPurpose = true, thenSideH = 1.8f, thenUpH = 1.0f, thenMs = 400),
         Trace("flick then slide back", 1.1f, 0f, 100, false, returnTo = 0.1f, cancelledOnPurpose = true),
         Trace("flick, rests 900 ms on the word", 1.1f, 0f, 100, false, holdMs = 900, cancelledOnPurpose = true),

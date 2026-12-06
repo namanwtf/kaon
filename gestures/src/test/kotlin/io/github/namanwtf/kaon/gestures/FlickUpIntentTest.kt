@@ -160,9 +160,12 @@ class FlickUpIntentTest {
         // quick up 1.2 key heights, then a long way sideways
         val side = up(58f, 80).dropLast(1) + listOf(PointerEvent(PointerAction.MOVE, 120f + 40f, 1030f - 58f, 200), PointerEvent(PointerAction.MOVE, 120f + 90f, 1030f - 58f, 320))
         assertNoFlick(classify(side + PointerEvent(PointerAction.UP, 210f, 972f, 330)), "up then sideways")
-        // quick up, then on up to three key heights
+        // quick up, then on up to three key heights: since 0.1.7 that is the long flick up toward the suggestion bar (the owner's
+        // thumb flick from the bottom rows); before, it was refused for its length. Lifted far too late it is still nothing.
         val long = up(58f, 80).dropLast(1) + listOf(PointerEvent(PointerAction.MOVE, 120f, 1030f - 100f, 300), PointerEvent(PointerAction.MOVE, 120f, 1030f - 150f, 500))
-        assertNoFlick(classify(long + PointerEvent(PointerAction.UP, 120f, 880f, 510)), "up and on to three key heights")
+        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(5, long = true)), classify(long + PointerEvent(PointerAction.UP, 120f, 880f, 510)), "up and on to three key heights")
+        assertNoFlick(classify(long + PointerEvent(PointerAction.MOVE, 120f, 880f, 700) + PointerEvent(PointerAction.UP, 120f, 880f, 900)), "the same, lifted after 900 ms")
+        assertNoFlick(classify(long + PointerEvent(PointerAction.UP, 120f, 880f, 510), GestureSettings(swipeTypingEnabled = false, flickUpLongMaxTotalMillis = 0)), "without the long flick up (0.1.6)")
         // the same quick up that stays put or recoils slightly is still a flick
         assertEquals(1, classify(up(58f, 80).dropLast(1) + PointerEvent(PointerAction.UP, 120f, 972f + 4f, 400)).count { it is GestureEvent.FlickUp })
     }

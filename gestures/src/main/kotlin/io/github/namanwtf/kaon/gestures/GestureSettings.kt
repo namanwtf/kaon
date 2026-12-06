@@ -87,6 +87,28 @@ data class GestureSettings(
      */
     val flickUpMaxTotalMillis: Long = 700,
 
+    // ---- long flick up: a thumb stroke toward the suggestion bar (0.1.7) ----
+    // A real thumb flick toward the bar often starts on the middle or bottom row, runs past the top of the keyboard and slows at
+    // the end: longer than [flickUpMaxPathKeyHeights] and sometimes slower than [flickUpMaxTotalMillis]. Such a stroke still inserts
+    // the word when it went at least [flickUpSlowKeyHeights] up (reached as fast as a flick up must start: [flickUpMaxMillis] /
+    // [flickUpSlowMillis]), stayed straight and stayed within [flickUpAxisTolerance] of the vertical, however far it went (inside the
+    // keyboard or out of it). While a stroke from a letter is such a stroke, swipe typing does not claim it; as soon as it bends,
+    // reverses or turns sideways it is swipe typing again (a swiped word changes direction).
+    /** Longest time from touch-down to lift for a long flick up. 0 = no long flick up (the rules of 0.1.6). */
+    val flickUpLongMaxTotalMillis: Long = 800,
+    /**
+     * Straightness a long flick up needs: farthest distance from the start / path length up to that point. A natural thumb arc
+     * (bow at most a tenth of the stroke) keeps it above 0.97; a stroke that turns by half a key after two rows is below 0.85.
+     */
+    val flickUpLongMinStraightness: Float = 0.85f,
+    /**
+     * Largest bow of a long flick up: no point of the stroke may be farther from the straight line between the start and the
+     * finger than this fraction of that line's length. A thumb that pivots at its base (radius 6 cm or more) bows a 2 to 4 cm
+     * stroke by 2 to 9 %, and sensor jitter adds about 2 % on the shortest long flick; a swiped word that turns by half a key after
+     * two rows bows 17 % or more.
+     */
+    val flickUpLongMaxBow: Float = 0.15f,
+
     // ---- long press / trackpad / swipe typing --------------------------------------------------------------------
     val longPressMillis: Long = 300,
     /** Drag distance on the space bar before the trackpad starts (key heights). */
