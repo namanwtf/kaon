@@ -1,5 +1,59 @@
 # Changelog
 
+## 0.1.6
+
+The biggest batch so far: an emoji panel, a typing stats screen, a search box in Settings, Hinglish, a calmer layout on big
+screens, and a careful auto-correct you can turn on. Everything that worked in 0.1.5 still works. A new feature that changes
+how the keyboard behaves has a setting to get the old behaviour back. Nothing here has been tried on a real foldable phone;
+it is checked by unit tests and by the emulators in CI.
+
+### Added
+
+- **Emoji.** A toolbar row in the suggestion strip (Emoji and Settings) opens an emoji panel: categories, search, recent emoji
+  and remembered skin tones. When the word you type names an emoji ("love", "pizza"), a small emoji button appears in the
+  suggestion row, and a chip lets you undo it. The emoji data is bundled in the app; nothing goes online. Settings, Typing has
+  **Show toolbar button** and **Suggest emoji**; with the button off, emoji suggestions still work.
+- **Typing stats** (Settings, Typing stats). A calm screen of plain counters: words learned, words typed, words by swiping and
+  by suggestion, taps saved (an estimate), and auto-corrections you undid. They are only counts, kept in a small private file
+  on your phone, never the words themselves. Nothing is counted in password fields or in private (incognito) typing. **Count my
+  typing** switches counting off and **Reset** clears it.
+- **Search in Settings**, and a **What runs in the background** page that explains in a few lines what Kaon does and does not do
+  when you are not typing.
+- **Hinglish** (Hindi written in English letters) as a language, with its own dictionary built from public word lists.
+- **Install Kaon Voice from the keyboard.** Settings, Voice can download the add-on, check it and hand it to Android to
+  install, when you tap it. Updates also covers the add-on. Same hosts, same signature check as the keyboard's own update.
+- **Careful auto-correct** (Settings, Typing; **off by default**, so auto-correct works exactly as in 0.1.5 until you turn it
+  on). When on, short words and names are fixed only for a clear reason, words from another language you have enabled are left
+  alone, and a correction you undid is not made again.
+- **Learned words** (Settings, Privacy): see the words Kaon learned from you and remove any of them.
+- **Gesture sensitivity** (Settings, Gestures): Light, Normal or Firm for the flick-up and slide gestures. Normal keeps the
+  0.1.5 distances and speeds.
+- **Faster held backspace** (Settings, Typing; off by default).
+- **The space bar shows the language name** ("English"). Settings, Appearance, **Full name on the space bar** restores the
+  old label.
+
+### Changed (new defaults)
+
+- **On a big screen the keyboard is centred and narrower** ("Comfortable", from a 600 dp wide window). Settings, Appearance,
+  **Keyboard width on big screens** lets you choose Full (the 0.1.5 look), or put it to the left or right. Phones and the
+  cover screen of a foldable always use the full width.
+- **The emoji button is on, emoji suggestions are on, and Count my typing is on.** Each has a switch.
+- **A flick-up on a key is decided when you lift your finger**, shows a small cue of the character, and slides back to cancel.
+  The distances and times are the 0.1.5 ones on Normal.
+- **Updates shows a "Verifying" step** while it checks the download before offering to install.
+- Clearing learned words also clears your recent emoji and skin tones, and keeps your typing totals.
+
+### Fixed
+
+- Long-pressing a suggestion to make Kaon forget a word now works for any word Kaon learned (and only those).
+
+### Known limits
+
+- Flick-up feel, folding and unfolding, TalkBack, emoji glyph drawing and battery use have not been measured on a real phone.
+- The Hinglish dictionary and the layouts for the newer languages have not been read by native speakers.
+- Swipe accuracy was measured on synthetic swipes only.
+- There is still no clipboard history and no way to type in two languages at once; they are next.
+
 ## 0.1.5
 
 A bug-fix release from a full read-through of the keyboard. Nothing here has been tried on a real foldable phone yet; it is
