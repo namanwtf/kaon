@@ -47,7 +47,7 @@ class SwipeWordsVsFlickUpTest {
     private val rows = arrayOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
     private val rowOffset = floatArrayOf(0.5f, 1.0f, 2.0f) // key centre of the first key of each row, in key widths
 
-    private class Geometry(val layout: SwipeLayout, val w: Float, val h: Float, val cx: Map<Char, Float>, val cy: Map<Char, Float>)
+    private class Geometry(val layout: SwipeLayout, val w: Float, val h: Float, val cx: Map<Char, Float>, val cy: Map<Char, Float>, val top: Float)
 
     /** QWERTY letter keys in pixels, the strip and the number row above them (the keys start 1.2 key heights down). */
     private fun geometry(s: Screen): Geometry {
@@ -69,7 +69,7 @@ class SwipeWordsVsFlickUpTest {
             l, FloatArray(l.size) { cx[l[it]]!! / width }, FloatArray(l.size) { (cy[l[it]]!! - top) / height },
             0f, top, width, height, w,
         )
-        return Geometry(layout, w, h, cx, cy)
+        return Geometry(layout, w, h, cx, cy, top)
     }
 
     private fun settings(long: Boolean): GestureSettings {
@@ -91,8 +91,9 @@ class SwipeWordsVsFlickUpTest {
     )
 
     /** What the classifier makes of a swiped word: "flick up", "other flick" or "swipe" (anything else leaves the stroke to the engine). */
-    private fun verdict(s: GestureSettings, key: KeyTouch, ev: List<PointerEvent>): String {
-        val out = GestureClassifier(s).replay(key, ev)
+    private fun verdict(s: GestureSettings, key: KeyTouch, ev: List<PointerEvent>, letterTop: Float): String {
+        // the app tells the classifier where the letter rows start (KeyboardGestureInterpreter)
+        val out = GestureClassifier(s).also { it.letterAreaTop = letterTop }.replay(key, ev)
         return when {
             out.any { it is GestureEvent.FlickUp } -> "flick up"
             out.any { it is GestureEvent.FlickDown || it is GestureEvent.FlickLeft || it is GestureEvent.FlickRight } -> "other flick"
@@ -139,8 +140,8 @@ class SwipeWordsVsFlickUpTest {
                     val trace = gen.generate(wp.second) ?: return@repeat
                     val ev = events(trace)
                     val key = keyOf(g, wp.second[0])
-                    val before = verdict(old, key, ev) != "swipe"
-                    val after = verdict(new, key, ev) != "swipe"
+                    val before = verdict(old, key, ev, g.top) != "swipe"
+                    val after = verdict(new, key, ev, g.top) != "swipe"
                     c.n++
                     c.weight += weight
                     if (before) { c.stolenOld++; c.wOld += weight }
@@ -157,12 +158,12 @@ class SwipeWordsVsFlickUpTest {
             report.appendLine()
             report.appendLine("Newly read as a flick on ${sc.name} (word: times of 3): " + c.newlyStolen.entries.take(60).joinToString(", ") { "${it.key}: ${it.value}" })
             report.appendLine()
-            // the long flick up may cost very little swiping. What it takes are two-letter words that are one straight line up
-            // from the bottom row to the top row ("by", "no", "mi"): a flick and a swipe of them are the same movement. Words of
-            // three letters or more turn at a key, so practically none of them may be taken.
-            if (c.wNew / c.weight - c.wOld / c.weight > 0.01) failures += "${sc.name}: weighted ${pct(c.wOld / c.weight)} -> ${pct(c.wNew / c.weight)}"
-            if (pNew - pOld > 0.002) failures += "${sc.name}: ${pct(pOld)} -> ${pct(pNew)}"
-            if (c.longWordsNewlyStolen > c.n / 2000) failures += "${sc.name}: ${c.longWordsNewlyStolen} swipes of 3+ letter words taken by the long flick up"
+            // with swipe typing on, the long flick up must end above the letters (in the bar) or travel 2.5 key heights, so a swiped
+            // word, which ends on its last key inside the letters, is practically never taken: at most a stray two-letter swipe
+            // that overshoots ("ni", "cr"), no measurable change, and never a word of three letters or more
+            if (c.wNew / c.weight - c.wOld / c.weight > 0.001) failures += "${sc.name}: weighted ${pct(c.wOld / c.weight)} -> ${pct(c.wNew / c.weight)}"
+            if (pNew - pOld > 0.0005) failures += "${sc.name}: ${pct(pOld)} -> ${pct(pNew)}"
+            if (c.longWordsNewlyStolen > 0) failures += "${sc.name}: ${c.longWordsNewlyStolen} swipes of 3+ letter words taken by the long flick up"
         }
         val out = File("build/reports/swipe-vs-flick.md")
         out.parentFile.mkdirs()
@@ -199,8 +200,8 @@ class SwipeWordsVsFlickUpTest {
             val key = KeyTouch(1, KeyRect(cx - kw / 2, cy - kh / 2, cx + kw / 2, cy + kh / 2), KeyType.LETTER)
             val ev = events(s.trace)
             if (right) decoded++
-            if (right && verdict(old, key, ev) == "swipe") keptOld++
-            if (right && verdict(new, key, ev) == "swipe") keptNew++
+            if (right && verdict(old, key, ev, layout.originY) == "swipe") keptOld++
+            if (right && verdict(new, key, ev, layout.originY) == "swipe") keptNew++
         }
         engine.close()
         val n = data.size.toDouble()

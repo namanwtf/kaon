@@ -111,8 +111,11 @@ class LongFlickUpTest {
         return out
     }
 
+    /** The letter rows start below the bar in every grid: the app tells the classifier where. */
+    private fun classifier(s: GestureSettings) = GestureClassifier(s).also { it.letterAreaTop = 40f * density }
+
     private fun run(key: KeyTouch, ev: List<PointerEvent>, swipe: Boolean, sens: GestureSensitivity = GestureSensitivity.NORMAL) =
-        GestureClassifier(settings(swipe, sens)).replay(key, ev)
+        classifier(settings(swipe, sens)).replay(key, ev)
 
     private fun assertFlickUp(key: KeyTouch, ev: List<PointerEvent>, what: String, long: Boolean? = null) {
         for (swipe in listOf(true, false)) {
@@ -247,9 +250,57 @@ class LongFlickUpTest {
         }
     }
 
+    /** Two-letter words that are a straight stroke up on QWERTY, from the bottom or middle row to the row above. */
+    private val straightWords = listOf("no", "by", "mi", "mo", "ny")
+
+    @Test fun shortStraightSwipedWordsStayWordsWithSwipeTypingOn() {
+        for (s in screens) {
+            val g = Grid(s)
+            for (w in straightWords) for (speed in listOf(5f, 7f, 9f, 12f, 16f)) for (seed in 1..3) {
+                val ev = swipe(g, w, speed, seed)
+                val key = g.key(w[0])
+                val on = run(key, ev, swipe = true)
+                assertTrue(on.none { it is GestureEvent.FlickUp && it.long }, "${s.name}: \"$w\" at $speed keys/s, swipe typing on: $on")
+                // whatever the quick flick of 0.1.6 made of it, it still does; nothing more
+                val old = classifier(settings(swipe = true).copy(flickUpLongMaxTotalMillis = 0)).replay(key, ev)
+                assertEquals(old.any { it is GestureEvent.FlickUp }, on.any { it is GestureEvent.FlickUp }, "${s.name}: \"$w\" at $speed keys/s: $on vs 0.1.6 $old")
+            }
+        }
+    }
+
+    @Test fun aLongFlickThatEndsInsideTheLettersNeedsTwoAndAHalfKeyHeightsWithSwipeTypingOn() {
+        val g = Grid(outer)
+        val k = g.key('b')
+        // b (bottom row) up to the middle of the top row: 2 key heights, still inside the letters
+        val toTopRow = stroke(g.cx('b'), g.cy('b'), g.cx('b'), g.cy('t'), 420, easeOut = true)
+        assertTrue(run(k, toTopRow, swipe = true).none { it is GestureEvent.FlickUp && it.long })
+        assertTrue(run(k, toTopRow, swipe = false).any { it is GestureEvent.FlickUp }, "with swipe typing off nothing competes")
+        // up to the bar: clearly above the letters
+        assertFlickUp(k, stroke(g.cx('b'), g.cy('b'), g.cx('b'), g.barY, 420, easeOut = true), "into the bar", long = true)
+        // a long stroke that stays inside a tall keyboard (no letters above it known): 2.6 key heights is enough
+        val tall = GestureClassifier(settings(swipe = true)).replay(k, stroke(g.cx('b'), g.cy('b'), g.cx('b'), g.cy('b') - 2.6f * g.h, 420))
+        assertTrue(tall.any { it is GestureEvent.FlickUp && it.long }, tall.toString())
+    }
+
+    @Test fun aThumbThatHooksHalfAKeyAsItLiftsStillFlicks() {
+        for (s in screens) {
+            val g = Grid(s)
+            val k = g.key('b')
+            for ((hx, hy) in listOf(0.5f to 0f, -0.5f to 0f, 0.35f to 0.35f, -0.35f to 0.35f)) {
+                val ev = stroke(g.cx('b'), g.cy('b'), g.cx('b'), g.cy('b') - 3f * g.h, 380).dropLast(1).let { e ->
+                    val l = e.last()
+                    val out = ArrayList(e)
+                    for (i in 1..5) out += PointerEvent(PointerAction.MOVE, l.x + hx * g.h * i / 5, l.y + hy * g.h * i / 5, l.timeMs + 8L * i)
+                    out + PointerEvent(PointerAction.UP, out.last().x, out.last().y, out.last().timeMs + 8)
+                }
+                assertFlickUp(k, ev, "${s.name}: 3 key heights up, then a hook of ($hx, $hy) key heights", long = true)
+            }
+        }
+    }
+
     @Test fun swipeTypingTakesOverTheMomentAStraightUpStrokeBends() {
         val g = Grid(inner)
-        val c = GestureClassifier(settings(swipe = true))
+        val c = classifier(settings(swipe = true))
         val ev = swipe(g, "bye", 9f)
         val decided = ArrayList<Pair<Long, GestureEvent>>()
         c.onDown(ev[0].x, ev[0].y, ev[0].timeMs, g.key('b'))
@@ -271,7 +322,7 @@ class LongFlickUpTest {
 
     @Test fun whileTheStrokeGoesStraightUpNothingIsDecided() {
         val g = Grid(outer)
-        val c = GestureClassifier(settings(swipe = true))
+        val c = classifier(settings(swipe = true))
         val ev = stroke(g.cx('b'), g.cy('b'), g.cx('b'), -20f * density, 380)
         c.onDown(ev[0].x, ev[0].y, 0, g.key('b'))
         for (e in ev.drop(1).dropLast(1)) assertEquals(emptyList(), c.onMove(e.x, e.y, e.timeMs), "at $e")
@@ -312,10 +363,10 @@ class LongFlickUpTest {
         val g = Grid(outer)
         val k = g.key('b')
         val ev = stroke(g.cx('b'), g.cy('b'), g.cx('b'), g.barY, 300)
-        val off = GestureClassifier(settings(swipe = true).copy(flickUpLongMaxTotalMillis = 0)).replay(k, ev)
+        val off = classifier(settings(swipe = true).copy(flickUpLongMaxTotalMillis = 0)).replay(k, ev)
         assertTrue(off.none { it is GestureEvent.FlickUp } && off.any { it is GestureEvent.SwipeTypingCandidate }, off.toString())
         // and flick up switched off (no suggestions in this field): swipe typing claims the stroke as before
-        val noFlick = GestureClassifier(settings(swipe = true).copy(flickUpEnabled = false)).replay(k, ev)
+        val noFlick = classifier(settings(swipe = true).copy(flickUpEnabled = false)).replay(k, ev)
         assertTrue(noFlick.single() is GestureEvent.SwipeTypingCandidate, noFlick.toString())
     }
 

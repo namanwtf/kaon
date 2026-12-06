@@ -1492,7 +1492,11 @@ class KeyboardView(context: Context) : View(context) {
         }
         // a quick straight movement that may be a flick keeps its key: the press does not follow the finger onto a neighbour
         if (touchInterpreter.holdsKeyPress(sample)) return
-        // slide to a neighbouring key, but only once the finger is clearly outside the pressed one
+        followFinger(t, x, y)
+    }
+
+    /** Slides the press to a neighbouring key, but only once the finger is clearly outside the pressed one. */
+    private fun followFinger(t: Tracker, x: Float, y: Float) {
         val old = t.keyIndex
         val oldKey = t.key ?: return
         if (!(oldKey.isTypingKey || oldKey.type == KeyType.SPACE)) return
@@ -1572,7 +1576,9 @@ class KeyboardView(context: Context) : View(context) {
                 }
                 else -> {
                     if (t.swipeCandidate) { clearTrail(); swipeHost?.onStrokeCancel() }
-                    commitKey(key)
+                    // a press held only for a long flick up that did not come goes where the finger is, as it did before 0.1.7
+                    if (up == UpResult.FOLLOW_FINGER) followFinger(t, x, y)
+                    commitKey(t.key ?: key)
                 }
             }
         }
@@ -1758,7 +1764,18 @@ class KeyboardView(context: Context) : View(context) {
             val l = layout
             if (word == null || l == null) want = -1 else cased = FlickCase.apply(word, shift.state, CaseText.localeOf(l.locale))
         }
-        if (want == cueKey && (want < 0 || cased == cueWord)) return
+        if (want == cueKey && (want < 0 || cased == cueWord)) {
+            // the same cue: its end may have moved (a quick flick that turned into a long one has 800 ms, not 700)
+            if (want >= 0) {
+                val deadline = touchInterpreter.flickCueDeadline(sample)
+                if (deadline != cueDeadline && deadline != Long.MAX_VALUE) {
+                    removeCallbacks(cueExpire)
+                    cueDeadline = deadline
+                    postDelayed(cueExpire, (deadline - sample.timeMs + 1L).coerceAtLeast(1L))
+                }
+            }
+            return
+        }
         hideCue()
         if (want < 0) {
             // back to a plain press: the key's preview comes back

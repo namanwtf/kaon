@@ -50,8 +50,11 @@ import kotlin.math.max
  *    the suggestion bar) or took longer than 700 ms is still a flick up when, at some moment, it was at least
  *    `flickUpSlowKeyHeights` (1.3 H) up, within the flick-up angle, straight (see 3) and had started fast enough
  *    (`flickUpMaxMillis` / `flickUpSlowMillis`), and at the lift: the stroke lasted at most `flickUpLongMaxTotalMillis`
- *    (800 ms), is still straight up to its farthest point, ended at 80 % of its farthest point at least and drifted sideways
- *    no more than the angle allows. It is reported as [GestureEvent.FlickUp] with `long = true`.
+ *    (800 ms), is still straight up to its highest point (a hook of at most [LONG_TAIL_FRACTION] of the path after it is
+ *    left out), ended at 80 % of its farthest point at least and drifted sideways no more than the angle allows. With swipe
+ *    typing on it must also end [LONG_ABOVE_TOP_KEYS] key heights above [letterAreaTop] (in the bar or beyond) or have gone
+ *    [LONG_SWIPE_MIN_UP_KEYS] key heights up, so that short straight swiped words ("no", "by") stay words. It is reported
+ *    as [GestureEvent.FlickUp] with `long = true`.
  *    Space (trackpad on) and delete never flick. A flick whose direction is switched off in the settings, or that
  *    the key does not declare in [KeyTouch.supportedFlicks], is treated as a tap (the key is simply pressed).
  * 5. **Tap**: everything else on lift. Jitter, slow drift inside the dead zone (`slop` .. flick distance) and
@@ -111,8 +114,20 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     private var pathAtMax = 0f
     /** The stroke has been a long flick up at some moment (see 4b). */
     private var longArmed = false
-    /** The last final flick-up evaluation accepted the stroke only by the long rule. */
-    private var finalUpLong = false
+    /** Swipe typing would have claimed the stroke but waited because it might be a long flick up: if it is none, it is swipe typing. */
+    private var swipeHeld = false
+    /** The highest point so far, the path length and the number of bend points kept when it was reached (see [straightForLongFlick]). */
+    private var topX = 0f
+    private var topY = 0f
+    private var pathAtTop = 0f
+    private var bendNAtTop = 0
+
+    /**
+     * Top of the letter rows in view pixels (NaN: not known). With swipe typing on, a long flick up must end clearly above it,
+     * in the suggestion bar or beyond, or travel [LONG_SWIPE_MIN_UP_KEYS] key heights (see 4b): a short swiped word such as
+     * "no" or "by" is a straight line inside the letters.
+     */
+    var letterAreaTop: Float = Float.NaN
 
     // a coarse copy of the stroke (one point per BEND_STEP key heights of travel), for the long flick up's bend test; allocated once
     private val bendX = FloatArray(BEND_POINTS)
@@ -161,7 +176,8 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         t0 = timeMs; lastT = timeMs
         x0 = px; y0 = py; curX = px; curY = py
         path = 0f; anchorX = px; anchorY = py; maxDist = 0f; tCross = -1L; tCrossUp = -1L; tCrossUpLarge = -1L; upArmed = false; maxUp = 0f
-        pathAtMax = 0f; longArmed = false; finalUpLong = false
+        pathAtMax = 0f; longArmed = false; swipeHeld = false
+        topX = px; topY = py; pathAtTop = 0f; bendNAtTop = 0
         bendN = 0; bendLastX = px; bendLastY = py
         longPressChecked = false; longPressArmed = false
         accX = 0f; accY = 0f; speedEma = 0f
@@ -221,7 +237,9 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         when (phase) {
             Phase.PENDING -> {
                 val dir = evalFlick(timeMs, isFinal = true)
-                if (dir != null && flickAllowed(dir)) out += flickEvent(dir, long = dir == FlickDir.UP && finalUpLong)
+                if (dir != null && flickAllowed(dir)) out += flickEvent(dir, long = dir == FlickDir.UP && finalUpKind(timeMs) == UP_LONG)
+                // held back only for the long flick up, which it did not become: what the rules of 0.1.6 had decided on the way
+                else if (swipeHeld && settings.swipeTypingEnabled && k.type == KeyType.LETTER) out += GestureEvent.SwipeTypingCandidate(k.keyId, x0, y0, t0)
                 else out += GestureEvent.Tap(k.keyId, fx, fy)
             }
             Phase.TRACKPAD -> out += GestureEvent.TrackpadEnd
@@ -284,6 +302,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
                 // full: keep every other point and space the next ones twice as far (the whole stroke stays covered)
                 for (i in 0 until BEND_POINTS / 2) { bendX[i] = bendX[2 * i + 1]; bendY[i] = bendY[2 * i + 1] }
                 bendN = BEND_POINTS / 2
+                bendNAtTop /= 2 // the kept points are the odd ones: as many as there were odd indices below it
                 bendStep *= 2f
             }
             bendX[bendN] = x; bendY[bendN] = y; bendN++
@@ -296,7 +315,10 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
             maxDist = dist
             pathAtMax = path
         }
-        if (-dy > maxUp) maxUp = -dy
+        if (-dy > maxUp) {
+            maxUp = -dy
+            topX = x; topY = y; pathAtTop = path; bendNAtTop = bendN
+        }
         if (tCross < 0 && (abs(dy) >= flickMinV || abs(dx) >= flickMinH)) tCross = t
         if (tCrossUp < 0 && -dy >= flickMinVUp) tCrossUp = t
         if (tCrossUpLarge < 0 && -dy >= flickLargeVUp) tCrossUpLarge = t
@@ -354,8 +376,18 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     }
 
     private fun shouldSwipe(k: KeyTouch, t: Long, dist: Float): Boolean {
+        if (!swipeByShape(k, t, dist)) return false
         // a straight stroke upward may still be a long flick up toward the suggestion bar: swipe typing waits until it bends
-        if (mayBeLongFlickUp(t)) return false
+        // (or, if it never does, until the lift)
+        if (mayBeLongFlickUp(t)) {
+            swipeHeld = true
+            return false
+        }
+        return true
+    }
+
+    /** The rules of swipe typing on their own (3): long, slow off the key, or curved. */
+    private fun swipeByShape(k: KeyTouch, t: Long, dist: Float): Boolean {
         if (path >= swipePath && dist >= flickMinV) return true
         val outside = k.bounds.isOutside(curX, curY, slop)
         if (!outside) return false
@@ -445,15 +477,14 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         return FlickDir.UP
     }
 
-    /** Flick up at the lift: by the rules of the quick flick, or else by the long one (4b); [finalUpLong] says which. */
-    private fun evalFlickUpFinal(t: Long): FlickDir? {
-        finalUpLong = false
-        if (upArmed && evalFlickUp(t, isFinal = true) != null) return FlickDir.UP
-        if (longArmed && longFlickUpFinal(t)) {
-            finalUpLong = true
-            return FlickDir.UP
-        }
-        return null
+    /** Flick up at the lift: by the rules of the quick flick, or else by the long one (4b). */
+    private fun evalFlickUpFinal(t: Long): FlickDir? = if (finalUpKind(t) != UP_NONE) FlickDir.UP else null
+
+    /** Which rule a lift now would be a flick up by: [UP_SHORT], [UP_LONG] or [UP_NONE]. Changes nothing. */
+    private fun finalUpKind(t: Long): Int = when {
+        upArmed && evalFlickUp(t, isFinal = true) != null -> UP_SHORT
+        longArmed && longFlickUpFinal(t) -> UP_LONG
+        else -> UP_NONE
     }
 
     /**
@@ -463,13 +494,21 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
      * length, which rules out a turn, an S or a corner (a thumb arc bows a few percent).
      */
     private fun straightForLongFlick(): Boolean {
-        if (pathAtMax <= 0f || maxDist < settings.flickUpLongMinStraightness * pathAtMax) return false
-        val cx = curX - x0
-        val cy = curY - y0
+        // a short tail after the highest point (a thumb hooking sideways or down as it lifts) is left out: the stroke is judged
+        // up to there; a longer one is judged whole, against where the finger is now
+        val tailOnly = pathAtTop > 0f && path - pathAtTop <= LONG_TAIL_FRACTION * pathAtTop
+        val ex = if (tailOnly) topX else curX
+        val ey = if (tailOnly) topY else curY
+        val n = if (tailOnly) bendNAtTop else bendN
+        val cx = ex - x0
+        val cy = ey - y0
         val len = hypot(cx, cy)
         if (len <= 0f) return false
+        val reach = if (tailOnly) len else maxDist
+        val along = if (tailOnly) pathAtTop else pathAtMax
+        if (along <= 0f || reach < settings.flickUpLongMinStraightness * along) return false
         val limit = settings.flickUpLongMaxBow * len * len // compared with |cross| = distance * len
-        for (i in 0 until bendN) {
+        for (i in 0 until n) {
             if (abs(cx * (bendY[i] - y0) - cy * (bendX[i] - x0)) > limit) return false
         }
         return true
@@ -498,6 +537,11 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         val s = settings
         if (t - t0 > s.flickUpLongMaxTotalMillis) return false
         if (curY >= y0) return false
+        // with swipe typing on, short straight swiped words ("no", "by") stay words: the stroke must end clearly above the
+        // letters (in the bar or beyond) or be long
+        if (s.swipeTypingEnabled && maxUp < LONG_SWIPE_MIN_UP_KEYS * keyH &&
+            !(letterAreaTop.isFinite() && curY <= letterAreaTop - LONG_ABOVE_TOP_KEYS * keyH)
+        ) return false
         if (hypot(curX - x0, curY - y0) < RETURN_FRACTION * maxDist) return false
         if (abs(curX - x0) > s.flickUpAxisTolerance * maxUp) return false
         return straightForLongFlick()
@@ -535,8 +579,12 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
      * The time after which a lift would no longer be a flick up however the finger moves (the stroke has lasted too long),
      * or null while no stroke is down. A finger that rests still sends no samples, so the cue needs this to end on time.
      */
-    fun flickUpDeadlineMs(): Long? =
-        if (phase == Phase.PENDING) t0 + max(settings.flickUpMaxTotalMillis, settings.flickUpLongMaxTotalMillis) else null
+    fun flickUpDeadlineMs(): Long? = when {
+        phase != Phase.PENDING -> null
+        // the long rule's time only once the stroke has been a long flick; a quick flick keeps its own
+        longArmed -> t0 + max(settings.flickUpMaxTotalMillis, settings.flickUpLongMaxTotalMillis)
+        else -> t0 + settings.flickUpMaxTotalMillis
+    }
 
     /**
      * Decides the stroke now if a flick up is pending (see [pendingFlick]): used when another finger lands, so that a flick
@@ -545,8 +593,9 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     fun commitPendingFlick(): List<GestureEvent> {
         // only a flick up waits for the lift; any other stroke is aborted by the second finger, as it always was
         val dir = pendingFlick()?.takeIf { it == FlickDir.UP } ?: return emptyList()
+        val long = finalUpKind(lastT) == UP_LONG
         phase = Phase.RESOLVED
-        return listOf(flickEvent(dir, long = finalUpLong))
+        return listOf(flickEvent(dir, long = long))
     }
 
     private fun flickAllowed(dir: FlickDir): Boolean {
@@ -579,6 +628,22 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
 
         /** A flick must end at least this fraction of its farthest excursion away from the start. */
         const val RETURN_FRACTION = 0.8f
+
+        /**
+         * A tail after the highest point of at most this share of the path up to there is left out of the long flick's bend
+         * test: a thumb that hooks half a key height as it lifts after a 3 key-height flick (17 %) still flicks.
+         */
+        const val LONG_TAIL_FRACTION = 0.2f
+
+        /** With swipe typing on, a long flick up that does not end above the letters must travel this many key heights up. */
+        const val LONG_SWIPE_MIN_UP_KEYS = 2.5f
+
+        /** "Clearly above the letters": this many key heights above the top of the letter rows. */
+        const val LONG_ABOVE_TOP_KEYS = 0.3f
+
+        private const val UP_NONE = 0
+        private const val UP_SHORT = 1
+        private const val UP_LONG = 2
 
         /** The bend test of the long flick up keeps one point per this many key heights of travel... */
         const val BEND_STEP = 0.1f

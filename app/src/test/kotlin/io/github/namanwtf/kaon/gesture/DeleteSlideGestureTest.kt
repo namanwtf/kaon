@@ -59,8 +59,8 @@ class DeleteSlideGestureTest {
         assertEquals("slideStart", log[1])
         val units = r.events.slideUnits
         assertEquals((1..units.last()).toList(), units, "one word at a time, never skipping one")
-        // about 6 words for three key widths (one at the slop, then one per half key width)
-        assertTrue(units.last() in 5..6, "$units")
+        // 5 words for three key widths (the first one a half key width past the slop, then one per half key width)
+        assertTrue(units.last() in 4..5, "$units")
         assertEquals("slideDelete:${units.last()}", log.last())
         assertTrue(r.events.texts.isEmpty(), "nothing typed")
     }
@@ -95,7 +95,7 @@ class DeleteSlideGestureTest {
         // the finger is already past the slop after 32 ms and stays there for a second and a half: no repeat
         r.slide(listOf(-0.4f * w, -1.2f * w) + List(6) { -1.2f * w }, idleBetweenMs = 250)
         assertEquals(1, r.events.log.count { it == "delete" }, "${r.events.log}")
-        assertEquals("slideDelete:2", r.events.log.last())
+        assertEquals("slideDelete:1", r.events.log.last())
     }
 
     @Test
@@ -195,12 +195,36 @@ class DeleteSlideGestureTest {
     }
 
     @Test
-    fun aSecondFingerDoesNotEndTheSlide() {
+    fun aSecondFingerTypesNothingAndDoesNotEndTheSlide() {
         val r = rig()
         r.dragWithSecondFinger(r.deleteKey(), dxHeights = -6f, dyHeights = 0f, durationMs = 300, second = r.indexOfLetter("q"), secondDownMs = 200)
         val log = r.events.log
         assertTrue(log.any { it.startsWith("slideDelete:") }, "$log")
         assertTrue("slideCancel" !in log)
+        assertTrue(r.events.texts.isEmpty(), "the key under the second finger is swallowed, not typed into the selection: $log")
+    }
+
+    @Test
+    fun aTapThatDriftsLessThanAStepPastTheSlopSelectsNothing() {
+        val r = rig()
+        val w = r.keyWidth()
+        r.slide(listOf(-0.2f * w, -0.35f * w, -0.4f * w))
+        assertEquals(listOf("delete", "slideStart", "slideCancel"), r.events.log, "the touch-down's delete stands, nothing selected")
+        assertTrue(r.events.slideUnits.isEmpty())
+    }
+
+    @Test
+    fun theLiftSampleAloneDecidesNothing() {
+        val r = rig()
+        val w = r.keyWidth()
+        val (x, y) = r.centre(r.deleteKey())
+        val f = GestureRig.Finger(0, x, y)
+        r.send(0, 0, MotionEvent.ACTION_DOWN, listOf(f))
+        f.x = x - 0.4f * w
+        r.send(0, 20, MotionEvent.ACTION_MOVE, listOf(f))
+        f.x = x - 4f * w // the finger jumps as it leaves the glass
+        r.send(0, 30, MotionEvent.ACTION_UP, listOf(f))
+        assertEquals(listOf("delete", "slideStart", "slideCancel"), r.events.log)
     }
 
     @Test
@@ -208,8 +232,8 @@ class DeleteSlideGestureTest {
         val r = rig()
         val w = r.keyWidth()
         assertEquals(0.5f, DeleteSlide.STEP_KEY_WIDTHS)
-        // just past the slop plus 2.5 steps: three words
-        r.slide(steps(0f, -(r.keyHeight * 0.3f + 2.5f * 0.5f * w)))
+        // the slop, one step for the first word, then 2.5 more steps: three words
+        r.slide(steps(0f, -(r.keyHeight * 0.3f + 3.5f * 0.5f * w)))
         assertEquals(3, r.events.slideUnits.last(), "${r.events.slideUnits}")
     }
 }

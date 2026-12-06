@@ -121,6 +121,77 @@ class LongFlickUpViewTest {
     }
 
     @Test
+    fun aPressHeldForALongFlickThatComesTooLateTypesTheKeyUnderTheFingerAsBefore() {
+        val r = rig(swipe = false)
+        r.words("v" to "very")
+        // up two rows over 600 ms (the old rules let go of the press after 480 ms), rest, lift at 900 ms: no flick
+        val f = r.thumbFlick("v", heights = 2f, ms = 600, driftWidths = 0.4f, lift = false) // ends on a key, not in a gap
+        r.send(70_000L, 70_900L, MotionEvent.ACTION_UP, listOf(f))
+        val under = r.view.currentLayout!!.keys.indices.firstOrNull { r.rect(it).contains(f.x.toInt(), f.y.toInt()) }
+        val expected = under?.let { r.view.currentLayout!!.keys[it].text }
+        assertTrue(expected != null && expected != "v", "the finger ended on another letter: $expected")
+        assertEquals(listOf("text:$expected"), r.events.log, "the key under the finger, as 0.1.6 typed it")
+    }
+
+    private fun idle(ms: Long) = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(ms))
+
+    /** Straight up from [letter] by [heights] key heights in [ms], in real (looper) time, the finger staying down. */
+    private fun GestureRig.liveFlick(letter: String, heights: Float, ms: Long): Long {
+        val (x, y) = centre(indexOfLetter(letter))
+        val f = GestureRig.Finger(0, x, y)
+        val t0 = android.os.SystemClock.uptimeMillis()
+        send(t0, t0, MotionEvent.ACTION_DOWN, listOf(f))
+        val steps = (ms / 10).toInt()
+        for (s in 1..steps) {
+            idle(10)
+            val p = s.toFloat() / steps
+            f.y = y - heights * keyHeight * (1f - (1f - p) * (1f - p))
+            send(t0, android.os.SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, listOf(f))
+        }
+        return t0
+    }
+
+    /** Runs the looper until [ms] after [t0]. */
+    private fun idleUntil(t0: Long, ms: Long) = idle((t0 + ms - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0L))
+
+    @Test
+    fun theCueOfALongFlickLastsItsWhole800Ms() {
+        val r = GestureRig(swipeTyping = false, attach = true, config = GestureRig.ALL_ON.copy(swipeLeftDelete = false))
+        r.words("v" to "very")
+        val t0 = r.liveFlick("v", heights = 3.5f, ms = 250)
+        assertEquals("very", r.view.flickCueWord)
+        idleUntil(t0, 760)
+        assertEquals("very", r.view.flickCueWord, "760 ms after touch-down a long flick is still on offer")
+        idleUntil(t0, 820)
+        assertNull(r.view.flickCueWord, "past 800 ms the long flick's time is over")
+    }
+
+    @Test
+    fun theCueOfAQuickFlickEndsAt700Ms() {
+        val r = GestureRig(swipeTyping = false, attach = true, config = GestureRig.ALL_ON.copy(swipeLeftDelete = false))
+        r.words("v" to "very")
+        val t0 = r.liveFlick("v", heights = 1.1f, ms = 100) // a quick, short flick: never a long one
+        assertEquals("very", r.view.flickCueWord)
+        idleUntil(t0, 660)
+        assertEquals("very", r.view.flickCueWord, "660 ms")
+        idleUntil(t0, 720)
+        assertNull(r.view.flickCueWord, "past 700 ms, as in 0.1.6")
+    }
+
+    @Test
+    fun aShortStraightSwipedWordIsAWordEvenWithAWordOnItsKey() {
+        val r = rig()
+        r.events.swipeWordFound = true
+        r.words("n" to "nothing", "b" to "because")
+        for ((a, b) in listOf("n" to "o", "b" to "y")) {
+            val (ax, ay) = r.centre(r.indexOfLetter(a))
+            val (bx, by) = r.centre(r.indexOfLetter(b))
+            r.path((0..14).map { (ax + (bx - ax) * it / 14f) to (ay + (by - ay) * it / 14f) }, stepMs = 12)
+        }
+        assertEquals(listOf("swipeWord", "swipeWord"), r.events.log, "\"no\" and \"by\" swiped with swipe typing on")
+    }
+
+    @Test
     fun aLiftAfterTheGenerousTimeIsNoFlick() {
         val r = rig(swipe = false)
         r.words("g" to "good")

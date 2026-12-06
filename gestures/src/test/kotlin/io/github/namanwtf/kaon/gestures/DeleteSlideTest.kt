@@ -14,20 +14,23 @@ class DeleteSlideTest {
     }
 
     @Test
-    fun nothingBelowTheSlopThenOneUnitPerStep() {
+    fun nothingUntilOneFullStepBeyondTheSlopThenOneUnitPerStep() {
         assertEquals(0, DeleteSlide.unitsFor(0f, slop, step, 0))
         assertEquals(0, DeleteSlide.unitsFor(13f, slop, step, 0))
         assertEquals(0, DeleteSlide.unitsFor(-200f, slop, step, 0), "rightward travel selects nothing")
+        // past the slop the slide has begun, but a tap that drifts selects nothing: the first word needs one more full step
+        assertEquals(0, DeleteSlide.unitsFor(slop + 0.5f * step, slop, step, 0))
+        assertEquals(0, DeleteSlide.unitsFor(slop + 0.9f * step, slop, step, 0))
         // the hysteresis: a boundary counts once passed by 15 % of a step
-        assertEquals(0, DeleteSlide.unitsFor(slop + 0.1f * step, slop, step, 0))
-        assertEquals(1, DeleteSlide.unitsFor(slop + 0.2f * step, slop, step, 0))
-        assertEquals(2, DeleteSlide.unitsFor(slop + 1.2f * step, slop, step, 1))
-        assertEquals(4, DeleteSlide.unitsFor(slop + 3.5f * step, slop, step, 1), "a fast finger may skip a count")
+        assertEquals(0, DeleteSlide.unitsFor(slop + 1.1f * step, slop, step, 0))
+        assertEquals(1, DeleteSlide.unitsFor(slop + 1.2f * step, slop, step, 0))
+        assertEquals(2, DeleteSlide.unitsFor(slop + 2.2f * step, slop, step, 1))
+        assertEquals(4, DeleteSlide.unitsFor(slop + 4.5f * step, slop, step, 1), "a fast finger may skip a count")
     }
 
     @Test
     fun aFingerRestingOnABoundaryDoesNotFlicker() {
-        val b = slop + 2f * step // the boundary between 2 and 3
+        val b = slop + 3f * step // the boundary between 2 and 3
         val wobble = listOf(b + 0.2f * step, b - 0.05f * step, b + 0.05f * step, b - 0.1f * step, b + 0.1f * step)
         assertEquals(listOf(3, 3, 3, 3, 3), follow(listOf(b - step, b - 0.5f * step) + wobble).drop(2))
         assertEquals(2, DeleteSlide.unitsFor(b - 0.2f * step, slop, step, 3), "clearly back: one word less")
@@ -35,7 +38,7 @@ class DeleteSlideTest {
 
     @Test
     fun backToTheStartIsNothingAndTheCountIsCapped() {
-        assertEquals(listOf(1, 3, 1, 0), follow(listOf(slop + 0.3f * step, slop + 2.3f * step, slop + 0.3f * step, 0f)))
+        assertEquals(listOf(1, 3, 1, 0), follow(listOf(slop + 1.3f * step, slop + 3.3f * step, slop + 1.3f * step, 0f)))
         assertEquals(DeleteSlide.MAX_UNITS, DeleteSlide.unitsFor(1_000_000f, slop, step, 0))
     }
 

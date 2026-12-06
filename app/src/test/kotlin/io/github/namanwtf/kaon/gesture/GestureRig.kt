@@ -57,7 +57,7 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     var slideStartResult = true
     var slideWords = 50
     val slideUnits = ArrayList<Int>()
-    override fun deleteSlideAvailable() = slideAvailable
+    override fun onDeleteSlideArm() = slideAvailable
     override fun onDeleteSlideStart(): Boolean { log += "slideStart"; return slideStartResult }
     override fun onDeleteSlideSelect(units: Int): Int { slideUnits += units; return 4 * minOf(units, slideWords) }
     override fun onDeleteSlideEnd(delete: Boolean): Boolean {

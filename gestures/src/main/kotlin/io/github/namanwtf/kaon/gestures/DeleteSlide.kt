@@ -4,8 +4,9 @@ import kotlin.math.floor
 
 /**
  * "Slide left from backspace to delete words" (0.1.7): the finger goes down on the delete key and slides left. Past the slop
- * the first word before the caret is selected, and every further [STEP_KEY_WIDTHS] of a key width to the left adds the word
- * before it; sliding back right gives words back, and back at the start nothing is selected. Lifting deletes the selection in
+ * the slide has begun (the hold repeat stops) but nothing is selected yet: the first word before the caret is selected one full
+ * step ([STEP_KEY_WIDTHS] of a key width) further, so a tap that drifts a little is still a tap, and every further step adds
+ * the word before it; sliding back right gives words back, and back at the start nothing is selected. Lifting deletes the selection in
  * one step. Pure: the caller passes the distances and the text.
  *
  * Half a key width per word: a thumb travels the 8 to 9 keys between the delete key and the left edge of the keyboard in one
@@ -23,11 +24,11 @@ object DeleteSlide {
     const val MAX_UNITS = 64
 
     /**
-     * How many units [travel] pixels of leftward travel select, given the [current] count: 0 below [slop], then 1, and one more
-     * per [step]. A count changes only once its boundary is passed by [HYSTERESIS] of a step.
+     * How many units [travel] pixels of leftward travel select, given the [current] count: 0 until one full [step] beyond the
+     * [slop], then 1, and one more per [step]. A count changes only once its boundary is passed by [HYSTERESIS] of a step.
      */
     fun unitsFor(travel: Float, slop: Float, step: Float, current: Int): Int {
-        fun raw(t: Float): Int = if (t < slop) 0 else (1 + floor((t - slop) / step).toInt()).coerceAtMost(MAX_UNITS)
+        fun raw(t: Float): Int = if (t < slop + step) 0 else floor((t - slop) / step).toInt().coerceAtMost(MAX_UNITS)
         val h = HYSTERESIS * step
         val up = raw(travel - h)
         if (up > current) return up
@@ -49,14 +50,24 @@ object DeleteSlide {
         val limit = minOf(MAX_UNITS, out.size - 1)
         var end = textBeforeCursor.length
         var k = 0
+        val prefix = Slice(textBeforeCursor, 0, end) // a view, so no unit copies the text before it
         while (k < limit && end > 0) {
+            prefix.end = end
             val n = if (byCharacter) end - Graphemes.prevBoundary(textBeforeCursor, end)
-            else DeleteWordLogic.charsToDelete(textBeforeCursor.subSequence(0, end))
+            else DeleteWordLogic.charsToDelete(prefix)
             if (n <= 0) break
             end -= n
             k++
             out[k] = textBeforeCursor.length - end
         }
         return k
+    }
+
+    /** Chars [start] until [end] of [base], without copying them (sub-sequences are views too). */
+    private class Slice(private val base: CharSequence, private val start: Int, var end: Int) : CharSequence {
+        override val length: Int get() = end - start
+        override fun get(index: Int): Char = base[start + index]
+        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = Slice(base, start + startIndex, start + endIndex)
+        override fun toString(): String = base.subSequence(start, end).toString()
     }
 }

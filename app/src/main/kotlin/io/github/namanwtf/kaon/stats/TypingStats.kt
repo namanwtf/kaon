@@ -105,6 +105,19 @@ class TypingStats(
         }
     }
 
+    /** [swipeUndone] was taken back (a slide from the delete key put the swiped word back, 0.1.7): the word counts again. */
+    @Synchronized
+    fun swipeRestored(word: CharSequence) {
+        try {
+            if (!enabled || !hasLetter(word)) return
+            counts[Counter.WORDS_SWIPED.ordinal]++
+            counts[Counter.TAPS_SAVED.ordinal] += swipeSaved(word).toLong()
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
+    }
+
     /** A tap on the strip swapped the swiped word [old] for [new]: still one swiped word, the saving follows the new length. */
     @Synchronized
     fun swipeSwapped(old: CharSequence, new: CharSequence) {
@@ -144,6 +157,19 @@ class TypingStats(
             if (!enabled) return
             counts[Counter.AUTOCORRECT_UNDONE.ordinal]++
             take(Counter.WORDS_TAPPED, 1)
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
+    }
+
+    /** [autocorrectUndone] was taken back (a slide from the delete key put the correction back, 0.1.7). */
+    @Synchronized
+    fun autocorrectUndoTakenBack() {
+        try {
+            if (!enabled) return
+            take(Counter.AUTOCORRECT_UNDONE, 1)
+            counts[Counter.WORDS_TAPPED.ordinal]++
             touched()
         } catch (_: RuntimeException) {
             // a stats failure must never reach typing

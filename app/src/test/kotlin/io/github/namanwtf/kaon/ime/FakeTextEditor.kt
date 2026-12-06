@@ -201,7 +201,13 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     /** Every selection the keyboard set, in order (start to end). */
     val selectionsSet = ArrayList<Pair<Int, Int>>()
 
+    /** A field that says yes to a selection and does nothing (some terminals and web fields). */
+    var ignoresSetSelection = false
+
+    override fun confirmSelection(start: Int, end: Int): Boolean = selStart == start && selEnd == end
+
     override fun setSelection(start: Int, end: Int): Boolean {
+        if (ignoresSetSelection) return true
         if (!setSelectionWorks || start < 0 || end > text.length || start > end) return false
         finishComposingText()
         selStart = start

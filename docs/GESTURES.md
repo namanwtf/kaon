@@ -9,7 +9,7 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 |---|---|---|
 | Flick up | a letter key | inserts the word shown on that key (plus the usual trailing space handling); undo restores what was there. The word of the key the touch STARTED on is inserted, even if the thumb drifts sideways onto the next key. While the finger is still down the word rises above the key (the cue); sliding back down takes it back. Decided at the lift, so a recoil of the thumb as it leaves the glass does not cancel it |
 | Long flick up (0.1.7) | a letter key | the same word, for a thumb flick toward the suggestion bar that is longer or slower than the flick above: from any row, past the top of the keyboard into the bar or beyond, up to 800 ms, with a natural thumb arc. Also with swipe typing on; a stroke that bends or turns back is still a swipe word (see "Long flick up") |
-| Slide left | the delete key (0.1.7) | selects the words before the caret, one more per half key width of travel to the left, so the selection shows what will go; sliding back gives words back, back at the start nothing is selected; the lift deletes the selection in one step, and the swipe right / Undo chip can bring it back (fields that learn only). A light haptic tick per word. In a password field it goes by character. With text already selected, the delete key does what it always did (see "Slide left from backspace") |
+| Slide left | the delete key (0.1.7) | selects the words before the caret, the first one half a key width past the slop and one more per half key width of travel to the left after that, so the selection shows what will go; sliding back gives words back, back at the start nothing is selected; the lift deletes the selection in one step, and the swipe right / Undo chip can bring it back (fields that learn only). A light haptic tick per word. In a password field it goes by character. With text already selected, the delete key does what it always did (see "Slide left from backspace") |
 | Swipe left | anywhere on the letter area (fast, short, straight) | deletes the previous word (`DeleteWordLogic`); the word is remembered so it can be undone. With text selected nothing happens (a gesture never deletes a selection). **Off by default**: with swipe typing off, a glide from a letter is the first thing people try and must not delete text |
 | Swipe right | same | undoes that word deletion (on by default, but it only acts while swipe left is on and a deleted word is waiting; with nothing to undo the slide is an ordinary slide and the key under the finger types) |
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
@@ -87,8 +87,10 @@ A second rule, next to the one above, accepts such a stroke from a letter. It mu
 | distance | at least 1.3 key heights (and 56 dp) up | shorter strokes are the ordinary flick |
 | length | none: into the bar or beyond | the thumb does not stop at the top of the keys |
 | angle | sideways at most 0.70 of the upward travel (about 35 degrees) | the same as the ordinary flick up; a 30 degree drift passes |
-| straightness | farthest distance / path at least 0.85 | jitter costs about 2 %, a thumb arc 2 to 9 % |
-| bend | no point more than 15 % of the chord away from the straight line from the start to the finger | a thumb arc bows the stroke 2 to 9 % of its length; a word that turns half a key aside after two rows bows 17 % or more |
+| straightness | distance of the highest point / path up to it at least 0.85 | jitter costs about 2 %, a thumb arc 2 to 9 % |
+| bend | no point up to the highest one more than 15 % of the chord away from the straight line from the start to that point | a thumb arc bows the stroke 2 to 9 % of its length; a word that turns half a key aside after two rows bows 17 % or more |
+| tail | what the finger does after its highest point is ignored by the two rules above while it is at most 20 % of the path up to there (then the whole stroke is judged as before) | a thumb hooks a few dp sideways or down as it leaves the glass; a 0.5 key height hook at the end of a 3 key height flick still flicks |
+| with swipe typing on | the stroke ends at least 0.3 key heights above the top letter row, or has gone at least 2.5 key heights up | a two-letter swipe word that is a straight vertical line (no, by, mi, mo, ny) ends on a letter and is shorter than 2.5 key heights, so it stays a word; a flick toward the bar leaves the letters. The ordinary short flick is unchanged |
 | no return | the finger still at least 0.8 of its farthest distance from the start, and above it | sliding back cancels, as for the ordinary flick |
 | time | at most 800 ms from touch to lift | a slow thumb flick toward the bar takes 400 to 650 ms; much longer is a drag |
 
@@ -97,16 +99,21 @@ their level). While a stroke from a letter goes up like this, swipe typing does 
 turns sideways, started too slowly or has lasted too long, rule 3 applies again with the whole stroke. Nothing is lost by
 waiting: the view hands every sample to the swipe engine from touch-down and the engine decodes only at the lift, so a stroke
 that bends late is decoded from all its points. While the long flick is on offer the cue above the finger shows the word and
-the swipe trail is hidden (`KeyboardView.trailVisible`); at the lift the swipe stroke is dropped, never decoded.
+the swipe trail is hidden (`KeyboardView.trailVisible`); at the lift the swipe stroke is dropped, never decoded. A stroke that
+swipe typing would have claimed and that was held back only for a possible long flick is handed to swipe typing at the lift
+when it turns out not to be one, so a swipe word is never lost to the wait.
 
 A long flick on a key with no word does what that stroke did before 0.1.7 (a swipe word with swipe typing on, otherwise the
-key or nothing, as then); only the ordinary short flick types the key.
+key or nothing, as then); only the ordinary short flick types the key. A press that was held only because it might become a
+long flick, and that then is none (too slow, it came back), ends as the same press did in 0.1.6: the key under the finger
+types (`UpResult.FOLLOW_FINGER`).
 
 Swipe words that start upward: of the 10000 most frequent English words, swiped three ways on four key sizes, 0.30 % (outer
-screen) became a flick up before and 0.40 % after; inner screen Comfortable 0.27 % to 0.34 %. Every newly taken word is a two-letter
-word that is a straight vertical line on QWERTY (by, no, mo, mi, cr ...); with a word on the start key such a stroke now inserts
-that word. The swipe decoder's accuracy over 3000 frequency-weighted words, after the flick takes what it takes, is 92.87 %
-before and after. `SwipeWordsVsFlickUpTest` (in `:swipe`, writes `swipe/build/reports/swipe-vs-flick.md`) measures it;
+screen) became a flick up before and 0.30 % after (weighted by frequency 1.47 % and 1.47 %); inner screen Comfortable 0.27 % to
+0.28 % (0.68 % and 0.68 %); inner screen full width 0.17 % and 0.17 % (0.39 % to 0.40 %); the benchmark keyboard 0.35 % and
+0.35 % (0.89 % and 0.89 %). No word of three letters or more is newly taken. The swipe decoder's accuracy over 3000
+frequency-weighted words, after the flick takes what it takes, is 92.87 % before and after. `GestureAccuracyTest` keeps swipe
+recall at 97 % or more and pins the share of swipe strokes that become a flick up at 4 of 300 (2 in 0.1.6). `SwipeWordsVsFlickUpTest` (in `:swipe`, writes `swipe/build/reports/swipe-vs-flick.md`) measures it;
 `LongFlickUpTest` (in `:gestures`) has the traces (fast short flick, long flick from the bottom row into the bar, from the
 middle row out of the window, slow 600 ms flick, thumb arcs, 30 degree drift, slow drags and late lifts, words that start
 upward such as quiet, type, were, you, ok, hi, with swipe typing on and off, at the outer screen and the unfolded Comfortable
@@ -126,7 +133,8 @@ cut with an ellipsis; the whole word is inserted. `FlickWordAndCueTest` covers l
 typed between display and flick, and hints off.
 
 The cue follows the keyboard: when the predicted words change under the finger it shows the new word (or goes if the key has
-none), it goes when the stroke has taken longer than the flick allows (700 ms) or when a second finger lands (the flick that was
+none), it goes when the stroke has taken longer than the flick allows (700 ms; 800 ms only while the stroke can still be a long
+flick up, at Normal) or when a second finger lands (the flick that was
 already clear is committed first, the second finger then types its key). If the key is too short to draw the word on it, the cue
 above the finger still shows it.
 
@@ -153,23 +161,34 @@ On by default (`gesture_backspace_slide`, 0.1.7). The finger goes down on delete
 once and starts the hold repeat timer (400 ms, or 350 ms with faster backspace). Once the finger has moved left past the slop
 (0.3 key heights, at least 3 dp and the system touch slop) the pointer is claimed: the repeat stops, or never starts. Then:
 
-- the first word before the caret is selected at the slop, and one more for every half key width further left (18 dp on the
+- the first word before the caret is selected half a key width past the slop (a tap that drifts a little selects nothing), and
+  one more for every half key width further left (18 dp on the
   outer screen, 27 dp unfolded: a thumb travels the 8 to 9 keys to the left edge in one slide, far more words than a slide is
   used for, and each step is still wide enough to stop on the word wanted). A step changes only once its boundary is passed by
   15 % of a step, so a resting finger does not flicker. At most 64 words.
 - the word boundaries are those of delete word (`DeleteWordLogic`: trailing spaces go with the word, a punctuation run, an emoji
   or a line break is a unit of its own); in a password field one character (a whole grapheme, never half an emoji) per step.
+- the delete of the touch-down is part of the slide. When the first word is selected, what that delete removed (a character,
+  a swiped word and its space, an auto-correction it reverted, a dictation) is put back first, as it was, and the swipe and
+  auto-correction undo state with it; the words are then those of the text as it was at touch-down. If the text is no longer
+  what it was (the app changed it), the slide selects nothing and the tap's delete stands.
 - the word being typed is finished as typed (nothing corrected or learned) and is the first unit.
 - sliding back right gives words back; back at the start nothing is selected. Up and down movement is ignored (no trackpad on
-  delete). A second finger does not end the slide.
-- the lift deletes the selection in one step. In fields that learn, the swipe right and the Undo chip can put it back, as for a
-  swipe left. A lift with nothing selected, or a cancelled touch, puts the caret back where it was.
+  delete). Only movement decides: the lift sample on its own never selects a word.
+- a second finger that lands during the slide is swallowed: it types nothing and does not end the slide.
+- the lift deletes the selection in one step (`commitText("")` on it), but only if the selection is still exactly the one the
+  slide made and holds the same text (on Android 12 and later it is read back from the field first). Otherwise nothing is
+  deleted. In fields that learn, the swipe right and the Undo chip put back exactly what the slide deleted, as for a swipe left.
+- a lift with nothing selected, or a cancelled touch, puts everything back as it was at touch-down: the text, the caret, and the
+  word being typed, which is composing again with its suggestions.
+- if the field reports a change the keyboard did not make while the slide is under way (the app edited the text or moved the
+  caret), the slide is abandoned: the lift deletes nothing.
 - a light haptic tick each time the selection changes, following the haptics settings.
 - a field that already has a selection when the finger goes down: the delete key does what it always did.
 
-Known limit: the character deleted at touch-down (the tap) stays deleted when the slide is cancelled, and undo brings back what
-the slide deleted, not that character. (`DeleteSlide`, `InputLogic.beginDeleteSlide` / `selectForDeleteSlide` /
-`endDeleteSlide`, `DeleteSlideLogicTest`, `DeleteSlideGestureTest`.)
+(`DeleteSlide`, `InputLogic.armDeleteSlide` / `beginDeleteSlide` / `selectForDeleteSlide` / `endDeleteSlide`,
+`TextEditor.confirmSelection`, `DeleteSlideLogicTest`, `DeleteSlideGestureTest`.) Typing statistics count a swiped word or an
+auto-correction that the slide put back as not undone.
 
 ## Swipe-delete runs
 
