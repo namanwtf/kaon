@@ -645,6 +645,19 @@ class InputLogic(
     }
 
     /**
+     * The user long-pressed suggestion [index] of the strip: forget the word, if it is one the keyboard has learned (a word
+     * the user taught it, or a word of the dictionary it was told to prefer). Returns the word that was forgotten, or null when
+     * there was nothing to forget. The strip is refreshed so the word is gone from it.
+     */
+    fun onCandidateLongPress(index: Int): String? {
+        val ed = editor ?: return null
+        val cand = candidates.getOrNull(index) ?: return null
+        if (!provider.forgetWord(cand.text, languageId)) return null
+        refreshSuggestions()
+        return cand.text
+    }
+
+    /**
      * A flick up on a letter key: [word] (already cased) is inserted the way a picked suggestion is: it replaces the word
      * being typed, gets a space after it and adds the missing space before it when it follows a word directly. It is shown
      * to the provider for learning as a typed word (with its word pair), not as a picked suggestion (no pick boost), and

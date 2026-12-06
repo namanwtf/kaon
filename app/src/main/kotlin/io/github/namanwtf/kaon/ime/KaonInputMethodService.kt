@@ -128,6 +128,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         ).also { kv.touchInterpreter = it }
         val sv = SuggestionStripView(this)
         sv.onCandidateClick = { dictation.onUserTyped(); logic.onCandidate(it) }
+        sv.onCandidateLongClick = { i ->
+            // hold a suggestion to forget a word the keyboard learned
+            val forgotten = logic.onCandidateLongPress(i)
+            if (forgotten != null) android.widget.Toast.makeText(this, getString(R.string.suggestion_forgotten, forgotten), android.widget.Toast.LENGTH_SHORT).show()
+            forgotten != null
+        }
         sv.onVoiceAction = ::onVoiceAction
         kv.themeObserver = { t ->
             sv.setTheme(t)

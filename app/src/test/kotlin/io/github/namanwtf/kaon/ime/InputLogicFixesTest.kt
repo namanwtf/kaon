@@ -11,6 +11,12 @@ import kotlin.test.assertTrue
 class InputLogicFixesTest {
 
     private class Provider : SuggestionProvider {
+        val forgotten = ArrayList<String>()
+        var forgettable = setOf<String>()
+        override fun forgetWord(word: String, languageId: String): Boolean {
+            forgotten += word
+            return word in forgettable
+        }
         var respond: (SuggestionRequest) -> List<Candidate> = { emptyList() }
         val requests = ArrayList<SuggestionRequest>()
         val committed = ArrayList<String>()
@@ -210,6 +216,32 @@ class InputLogicFixesTest {
         logic.moveCursor(1)
         assertTrue(ed.keyMoves > 0)
         logic.endCursorBurst()
+    }
+
+    // ---- M2: forgetting a learned word from the strip ----
+
+    @Test
+    fun aLongPressOnALearnedSuggestionForgetsItAndRefreshesTheStrip() {
+        provider.respond = { r -> if (r.composing == "zor") listOf(Candidate("zor", CandidateKind.TYPED), Candidate("zorblax", CandidateKind.COMPLETION)) else emptyList() }
+        provider.forgettable = setOf("zorblax")
+        val ed = FakeTextEditor("")
+        logic.startInput(ed, profile())
+        type("zor")
+        val calls = recorder.suggestionCalls
+        assertEquals("zorblax", logic.onCandidateLongPress(1))
+        assertEquals(listOf("zorblax"), provider.forgotten)
+        assertTrue(recorder.suggestionCalls > calls)
+        assertEquals("[zor|]", ed.dump(), "the text is not touched")
+    }
+
+    @Test
+    fun aLongPressOnAWordThereIsNothingToForgetDoesNothing() {
+        provider.respond = { r -> if (r.composing == "zor") listOf(Candidate("zor", CandidateKind.TYPED), Candidate("zorro", CandidateKind.COMPLETION)) else emptyList() }
+        val ed = FakeTextEditor("")
+        logic.startInput(ed, profile())
+        type("zor")
+        assertEquals(null, logic.onCandidateLongPress(1))
+        assertEquals(null, logic.onCandidateLongPress(2), "no such slot")
     }
 
     // ---- M10: Hindi ----

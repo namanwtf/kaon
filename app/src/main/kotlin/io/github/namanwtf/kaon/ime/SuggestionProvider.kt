@@ -75,6 +75,13 @@ interface SuggestionProvider {
     fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {}
 
     /**
+     * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user
+     * taught and the pairs it is part of. Returns whether there was anything to forget (a word of the dictionary that was
+     * never picked has nothing to forget).
+     */
+    fun forgetWord(word: String, languageId: String): Boolean = false
+
+    /**
      * A field was attached (or the language changed). [incognito] is true when nothing typed in it may be learned, also in
      * fields where no suggestions are asked for (password fields). Providers load their dictionary in the background here.
      */

@@ -169,6 +169,28 @@ class KdicSuggestionProviderTest {
     }
 
     @Test
+    fun forgettingALearnedWordRemovesItAndItsPairs() {
+        provider.suggest(request("x"))
+        provider.onSuggestionPicked("zorblax", "the", "en_qwerty")
+        repeat(3) { provider.onWordCommitted("zorblax", "the", "en_qwerty") }
+        assertTrue("zorblax" in texts(provider.suggest(request("zorb"))))
+        assertTrue(provider.forgetWord("zorblax", "en_qwerty"))
+        assertEquals(emptyList(), store.dictionary("en").learnedWords())
+        assertFalse("zorblax" in texts(provider.suggest(request("zorb"))))
+        assertFalse(provider.forgetWord("zorblax", "en_qwerty"), "nothing left to forget")
+        assertFalse(provider.forgetWord("hello", "en_qwerty"), "a dictionary word that was never picked")
+    }
+
+    @Test
+    fun forgettingADictionaryWordTheUserPickedTakesBackItsBoost() {
+        provider.suggest(request("x"))
+        provider.onSuggestionPicked("tomato", null, "en_qwerty")
+        assertTrue(store.dictionary("en").boostFor("tomato") > 0f)
+        assertTrue(provider.forgetWord("tomato", "en_qwerty"))
+        assertEquals(0f, store.dictionary("en").boostFor("tomato"))
+    }
+
+    @Test
     fun manyLearnEventsScheduleOneSave() {
         provider.suggest(request("x"))
         repeat(50) { provider.onWordCommitted("word$it".replace(Regex("[0-9]"), "q"), "a", "en_qwerty") }

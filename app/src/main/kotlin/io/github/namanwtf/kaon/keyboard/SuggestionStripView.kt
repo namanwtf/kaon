@@ -10,8 +10,10 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.TextUtils
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -35,6 +37,12 @@ class VoiceStripStatus(val text: String, val transcript: Boolean, val actionLabe
 class SuggestionStripView(context: Context) : View(context) {
 
     var onCandidateClick: ((Int) -> Unit)? = null
+
+    /**
+     * A suggestion was held. Return true when that did something (then the release does not pick the suggestion), false to
+     * let the release pick it as usual.
+     */
+    var onCandidateLongClick: ((Int) -> Boolean)? = null
 
     /** The pill button of the voice status was tapped. */
     var onVoiceAction: (() -> Unit)? = null
@@ -61,6 +69,16 @@ class SuggestionStripView(context: Context) : View(context) {
     private val incognitoIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_incognito)!!.mutate()
     private val incognitoLabel = context.getString(R.string.incognito_hint)
     private var pressedSlot = -1
+    private var longPressed = false
+    private val longPress = Runnable {
+        val slot = pressedSlot
+        if (slot >= 0 && onCandidateLongClick?.invoke(slot) == true) {
+            longPressed = true
+            pressedSlot = -1
+            invalidate()
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        }
+    }
     private val pill = RectF()
     private var pillPressed = false
     private var voiceShown: CharSequence = ""
@@ -269,26 +287,36 @@ class SuggestionStripView(context: Context) : View(context) {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 val s = if (candidates.getOrNull(slot) != null) slot else -1
+                if (e.actionMasked == MotionEvent.ACTION_DOWN) longPressed = false else if (longPressed) return true
                 if (s != pressedSlot) {
                     pressedSlot = s
+                    removeCallbacks(longPress)
+                    if (s >= 0 && !longPressed && onCandidateLongClick != null) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
                     invalidate()
                 }
             }
             MotionEvent.ACTION_UP -> {
+                removeCallbacks(longPress)
                 val hit = pressedSlot
                 pressedSlot = -1
                 invalidate()
-                if (hit >= 0 && hit == slot) {
+                if (hit >= 0 && hit == slot && !longPressed) {
                     onCandidateClick?.invoke(hit)
                     performClick()
                 }
             }
             MotionEvent.ACTION_CANCEL -> {
+                removeCallbacks(longPress)
                 pressedSlot = -1
                 invalidate()
             }
         }
         return true
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(longPress)
+        super.onDetachedFromWindow()
     }
 
     /** In voice mode the only touch target is the pill. */

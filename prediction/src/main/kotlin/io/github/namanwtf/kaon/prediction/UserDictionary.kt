@@ -162,17 +162,24 @@ class UserDictionary(
         }
     }
 
-    /** Removes one word (and every pair containing it). */
+    /** Removes one word (and every pair containing it). Returns whether there was anything to remove. */
     @Synchronized
-    fun forget(word: String) {
+    fun forget(word: String): Boolean {
         val key = lower(word)
-        words.remove(key)
-        pending.remove(key)
-        if (bigrams.remove(key) != null) recount()
+        var removed = words.remove(key) != null
+        if (pending.remove(key) != null) removed = true
+        if (bigrams.remove(key) != null) {
+            removed = true
+            recount()
+        }
         var changed = false
         for (m in bigrams.values) if (m.remove(key) != null) changed = true
-        if (changed) recount()
+        if (changed) {
+            removed = true
+            recount()
+        }
         bigrams.values.removeAll { it.isEmpty() }
+        return removed
     }
 
     /** Forgets everything. */

@@ -134,6 +134,15 @@ class KdicSuggestionProvider(
     private fun learnable(word: String, lang: String): String =
         Elision.content(word, lang).trimEnd('\'', '\u2019', '\u00b7')
 
+    override fun forgetWord(word: String, languageId: String): Boolean {
+        val lang = KdicDictionaries.languageOf(languageId)
+        val w = learnable(word, lang)
+        if (w.isEmpty()) return false
+        val forgotten = store.dictionary(lang).forget(w)
+        if (forgotten) store.changed(lang)
+        return forgotten
+    }
+
     private fun known(dict: KdicDictionary, word: String) = dict.contains(word.lowercase(dict.locale))
 
     // ---- lifecycle ----

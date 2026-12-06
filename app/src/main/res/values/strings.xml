@@ -29,6 +29,7 @@
     <string name="key_mic_stop">Stop dictating</string>
     <string name="key_mic_cancel">Cancel dictation</string>
     <string name="suggestion_slot">Suggestion: %1$s</string>
+    <string name="suggestion_forgotten">Forgot \u201c%1$s\u201d</string>
     <string name="incognito_hint">Incognito: nothing is learned</string>
     <!-- What the strip says while dictating (the Kaon Voice add-on) -->
     <string name="voice_status_starting">Starting the microphone…</string>

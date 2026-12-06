@@ -43,6 +43,17 @@ class UserDictionaryTest {
         assertEquals(listOf("kaonic"), u.learnedWords())
     }
 
+    @Test fun forgetSaysWhetherThereWasAnythingToForget() {
+        val u = dict()
+        repeat(2) { u.learnTypedWord("kaonic", false); u.learnBigram("the", "kaonic", previousKnown = true, nextKnown = false) }
+        assertTrue(u.forget("Kaonic"))
+        assertFalse(u.isLearnedWord("kaonic"))
+        assertEquals(0, u.bigramTotal)
+        assertFalse(u.forget("kaonic"))
+        u.learnTypedWord("lonely", false) // seen once: pending only
+        assertTrue(u.forget("lonely"))
+    }
+
     @Test fun dictionaryWordsAreNotLearnedAsNewWords() {
         val u = dict()
         repeat(5) { u.learnTypedWord("hello", knownInDictionary = true) }
