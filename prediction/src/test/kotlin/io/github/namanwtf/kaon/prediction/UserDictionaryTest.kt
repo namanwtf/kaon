@@ -54,6 +54,15 @@ class UserDictionaryTest {
         assertTrue(u.forget("lonely"))
     }
 
+    @Test fun anAllCapitalsWordIsLearnedAsTyped() {
+        val u = dict()
+        repeat(2) { u.learnTypedWord("QWXZ", knownInDictionary = false) }
+        assertEquals(listOf("QWXZ"), u.learnedWords())
+        // used in lower case afterwards the majority wins, as for any word
+        repeat(3) { u.learnTypedWord("qwxz", knownInDictionary = false) }
+        assertEquals(listOf("qwxz"), u.learnedWords())
+    }
+
     @Test fun dictionaryWordsAreNotLearnedAsNewWords() {
         val u = dict()
         repeat(5) { u.learnTypedWord("hello", knownInDictionary = true) }

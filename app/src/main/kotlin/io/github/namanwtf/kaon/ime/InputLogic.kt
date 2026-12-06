@@ -495,6 +495,7 @@ class InputLogic(
             lastDictation = null
             lastWordDeletion = null
             rejectedWord = null
+            previousWordsCache = null // the word before the next one typed is the swiped one
             if (ed.hasSelection() && composing.isEmpty()) ed.commitText("")
             if (composing.isNotEmpty()) {
                 finishWord(ed, " ", allowCorrection = true)
@@ -894,8 +895,9 @@ class InputLogic(
 
     // ---- helpers ----
 
+    /** What ends a word and lets its auto-correction run: a space, punctuation, and the characters that close a quote or a bracket. */
     private fun isCorrectionTrigger(sep: String): Boolean =
-        sep == " " || (sep.length == 1 && ".,!?;:".indexOf(sep[0]) >= 0)
+        sep == " " || (sep.length == 1 && ".,!?;:)]}\"\u201D\u2026".indexOf(sep[0]) >= 0)
 
     /** Commits the composing word, auto-correcting it if allowed and a correction exists. */
     private fun finishWord(ed: TextEditor, separator: String, allowCorrection: Boolean) {

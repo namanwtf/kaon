@@ -218,6 +218,29 @@ class InputLogicFixesTest {
         logic.endCursorBurst()
     }
 
+    // ---- L1, L6 ----
+
+    @Test
+    fun aWordIsCorrectedBeforeAClosingBracketOrQuote() {
+        provider.respond = { r -> if (r.composing == "teh") listOf(Candidate("the", autoCorrect = r.allowAutoCorrect)) else emptyList() }
+        val ed = FakeTextEditor("")
+        logic.startInput(ed, profile())
+        type("(teh) \"teh\" \u201Cteh\u201D teh\u2026")
+        assertEquals("(the) \"the\" \u201Cthe\u201D the\u2026", ed.text.toString())
+    }
+
+    @Test
+    fun theWordTypedAfterASwipeIsPredictedFromTheSwipedWord() {
+        provider.respond = { emptyList() }
+        val ed = FakeTextEditor("")
+        logic.startInput(ed, profile())
+        type("ab")
+        provider.requests.clear()
+        logic.onSwipeWords(listOf("hello"))
+        type("w")
+        assertEquals(listOf("hello"), provider.requests.last { it.composing == "w" }.previousWords.takeLast(1))
+    }
+
     // ---- M2: forgetting a learned word from the strip ----
 
     @Test

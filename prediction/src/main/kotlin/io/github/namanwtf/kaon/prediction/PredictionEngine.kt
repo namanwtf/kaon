@@ -140,8 +140,18 @@ class PredictionEngine(
     fun predict(typed: String, previousWord: String? = null, max: Int = 3, atSentenceStart: Boolean = false): Prediction {
         // dictionaries hold composed (NFC) text: "e" + combining acute must find "\u00e9"
         val composed = nfc(typed)
-        val p = predictComposed(composed, previousWord?.let { nfc(it) }, max, atSentenceStart)
+        // the dictionaries spell "don't" with the straight apostrophe; a word typed with the curly one (from the symbols page, or
+        // by the app's own keyboard layer) is the same word: look it up straight, give the answers back curly
+        val curly = composed.indexOf('\u2019') >= 0 && composed.indexOf('\'') < 0
+        val lookedUp = if (curly) composed.replace('\u2019', '\'') else composed
+        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart)
+        if (curly) p = p.withCurlyApostrophes()
         return if (composed == typed) p else p.copy(typed = typed)
+    }
+
+    private fun Prediction.withCurlyApostrophes(): Prediction {
+        fun Suggestion.curly() = if (text.indexOf('\'') < 0) this else copy(text = text.replace('\'', '\u2019'))
+        return copy(suggestions = suggestions.map { it.curly() }, autoCorrect = autoCorrect?.curly())
     }
 
     private fun predictComposed(typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean): Prediction {

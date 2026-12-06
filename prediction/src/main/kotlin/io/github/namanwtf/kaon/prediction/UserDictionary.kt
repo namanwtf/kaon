@@ -397,7 +397,8 @@ class UserDictionary(
     private fun record(e: Entry, typed: String) {
         e.uses++
         if (typed[0].isUpperCase()) e.caps++
-        val mixed = typed.drop(1).any { it.isUpperCase() } && typed.any { it.isLowerCase() } // "iPhone", "McDonald"
+        val mixed = (typed.drop(1).any { it.isUpperCase() } && typed.any { it.isLowerCase() }) || // "iPhone", "McDonald"
+            (typed.none { it.isLowerCase() } && typed.count { it.isUpperCase() } >= 2) // "NASA"
         val lower = typed.lowercase(locale)
         e.form = when {
             mixed -> typed

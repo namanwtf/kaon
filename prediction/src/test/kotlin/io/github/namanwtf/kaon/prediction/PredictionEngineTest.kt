@@ -19,6 +19,16 @@ class PredictionEngineTest {
         assertTrue(en.suggest("xyl", null, 3).first().startsWith("xyl"), "rare prefix completes first")
     }
 
+    @Test fun aWordTypedWithTheCurlyApostropheIsTheSameWord() {
+        val p = en.predict("don\u2019t", null, 3)
+        assertTrue(p.typedIsValid)
+        assertNull(p.autoCorrect, "a valid word is left alone")
+        assertTrue(en.predict("I\u2019m", null, 3).typedIsValid)
+        val s = en.predict("couldn\u2019", null, 3).suggestions.map { it.text }
+        assertTrue("couldn\u2019t" in s, "$s")
+        assertTrue(s.none { it.contains('\'') }, "$s")
+    }
+
     @Test fun typoCorrection() {
         assertEquals("the", top("teh"))
         assertEquals("receive", top("recieve"))
