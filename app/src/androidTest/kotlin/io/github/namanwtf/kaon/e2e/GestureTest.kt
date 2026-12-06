@@ -17,7 +17,8 @@ import org.junit.runners.model.Statement
  * Touch gestures, with the outcomes the gesture policy (`ActionPolicy` in the :gestures module) defines:
  *
  *  * flick down on a letter key inserts the key's number (`e` gives `3`); on the symbols key it shows the symbols page
- *  * flick up on a letter key inserts the word the prediction engine ranks first for that letter
+ *  * flick up on a letter key inserts the word the prediction engine ranks first for that letter (by default only keys
+ *    whose word fits the sentence have one; with "Fill every key with a word" every key has one, as in 0.1.6)
  *  * flick left on a letter key deletes the word before the cursor (any letter key, not only the delete key)
  *  * a slide along the space bar moves the cursor
  *
@@ -54,18 +55,31 @@ class GestureTest : KeyboardTestBase() {
     fun flickUpOnALetterInsertsAPredictedWord() {
         prefs.gestureFlickUp = true
         prefs.suggestions = true
-        val keyboard = openEditor()
-        val g = keyboard.indexOfText("g")
-        keyboard.dragFrom(g, 0f, -1.2f, durationMs = 100)
-        Waits.until("a predicted word starting with g to be inserted") {
+        // an empty field is the start of a sentence: by default only keys with a word that starts sentences show one ("The" on t)
+        flickUntilAWordIsInserted(openEditor(), "t")
+    }
+
+    @Test
+    fun withFillEveryKeyAKeyWithoutContextStillGetsAWord() {
+        prefs.gestureFlickUp = true
+        prefs.suggestions = true
+        prefs.gestureFlickFillEveryKey = true
+        // g has no sentence starter strong enough for the default rule; filling every key (the 0.1.6 behaviour) puts a word there
+        flickUntilAWordIsInserted(openEditor(), "g")
+    }
+
+    private fun flickUntilAWordIsInserted(keyboard: KeyboardRobot, letter: String) {
+        val key = keyboard.indexOfText(letter)
+        keyboard.dragFrom(key, 0f, -1.2f, durationMs = 100)
+        Waits.until("a predicted word starting with $letter to be inserted") {
             val text = keyboard.text().trim()
-            if (text.equals("g", ignoreCase = true)) {
+            if (text.equals(letter, ignoreCase = true)) {
                 // the words are read in the background after the keyboard appears; a flick before they are in types the key
                 keyboard.clearText()
-                keyboard.dragFrom(g, 0f, -1.2f, durationMs = 100)
+                keyboard.dragFrom(key, 0f, -1.2f, durationMs = 100)
                 false
             } else {
-                text.length > 1 && text.startsWith("g", ignoreCase = true)
+                text.length > 1 && text.startsWith(letter, ignoreCase = true)
             }
         }
     }

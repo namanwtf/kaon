@@ -21,9 +21,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * What the device test `GestureTest.flickUpOnALetterInsertsAPredictedWord` relies on, with the real dictionaries from the
- * app's assets and the real engine's predictor: in an empty field the key g has a word that starts with g, and a flick on
- * it leaves exactly that word in the field. The default factory is the engine's predictor.
+ * What the device tests in `GestureTest` rely on, with the real dictionaries from the app's assets and the real engine's
+ * predictor: in an empty field the key t has a word that starts with t by default (`flickUpOnALetterInsertsAPredictedWord`),
+ * the key g has one with "Fill every key with a word" on (`withFillEveryKeyAKeyWithoutContextStillGetsAWord`), and a flick
+ * leaves exactly that word in the field. The default factory is the engine's predictor.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
