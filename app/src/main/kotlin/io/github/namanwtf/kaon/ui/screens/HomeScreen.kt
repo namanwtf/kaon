@@ -28,6 +28,8 @@ fun HomeScreen(
     voiceInstallable: Boolean,
     versionName: String,
     updateVersion: String? = null,
+    /** Voice typing built in: whether its speech model is on the phone (null: the add-on's summary, as before). */
+    voiceModelReady: Boolean? = null,
     onNavigate: (Route) -> Unit,
 ) {
     SettingsScaffold(
@@ -72,12 +74,11 @@ fun HomeScreen(
             Glyph.MIC,
             stringResource(R.string.ui_nav_voice),
             stringResource(
-                when (voice) {
-                    VoiceAddonState.NOT_INSTALLED ->
-                        if (voiceInstallable) R.string.ui_nav_voice_not_installed else R.string.ui_nav_voice_unavailable
-                    VoiceAddonState.NEEDS_SETUP -> R.string.ui_nav_voice_needs_setup
-                    VoiceAddonState.READY -> R.string.ui_nav_voice_ready
-                    VoiceAddonState.UNTRUSTED -> R.string.ui_nav_voice_untrusted
+                when {
+                    voiceModelReady == true -> R.string.ui_nav_voice_builtin_ready
+                    // an add-on someone already set up keeps working until the model is downloaded
+                    voiceModelReady == false && voice != VoiceAddonState.READY -> R.string.ui_nav_voice_builtin_setup
+                    else -> addonSummary(voice, voiceInstallable)
                 },
             ),
             { onNavigate(Route.VOICE) },
@@ -92,4 +93,12 @@ fun HomeScreen(
         )
         NavRow(Glyph.INFO, stringResource(R.string.ui_nav_about), stringResource(R.string.ui_nav_about_summary, versionName), { onNavigate(Route.ABOUT) })
     }
+}
+
+private fun addonSummary(voice: VoiceAddonState, voiceInstallable: Boolean): Int = when (voice) {
+    VoiceAddonState.NOT_INSTALLED ->
+        if (voiceInstallable) R.string.ui_nav_voice_not_installed else R.string.ui_nav_voice_unavailable
+    VoiceAddonState.NEEDS_SETUP -> R.string.ui_nav_voice_needs_setup
+    VoiceAddonState.READY -> R.string.ui_nav_voice_ready
+    VoiceAddonState.UNTRUSTED -> R.string.ui_nav_voice_untrusted
 }

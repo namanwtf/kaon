@@ -180,11 +180,11 @@
     <string name="ui_voice_open_setup">Open add-on setup</string>
     <string name="ui_voice_section_dictation">Dictation</string>
     <string name="ui_voice_key">Microphone key</string>
-    <string name="ui_voice_key_summary">Show a microphone key next to the space bar once the add-on is installed. Not shown in password, email and web address fields.</string>
+    <string name="ui_voice_key_summary">Show a microphone key next to the space bar once voice typing is set up. Not shown in password, email and web address fields.</string>
     <string name="ui_voice_live">Show words while you speak</string>
     <string name="ui_voice_live_summary">Shows the text on the suggestion strip as it is recognised. Switch it off to save a little battery.</string>
     <string name="ui_voice_auto_language">Detect the language</string>
-    <string name="ui_voice_auto_language_summary">Let the add-on work out which language you speak, instead of using the keyboard\'s current language. Slower, and less sure for short phrases.</string>
+    <string name="ui_voice_auto_language_summary">Let voice typing work out which language you speak, instead of using the keyboard\'s current language. Slower, and less sure for short phrases.</string>
     <string name="ui_voice_how_title">How it works</string>
     <string name="ui_voice_how_body">Tap the microphone key, speak, and tap it again when you are done. The text is typed where the cursor is, and never sent for you. One backspace right after removes all of it. Nothing is dictated into a password field, and nothing from a dictation is learned in an incognito field.</string>
     <string name="ui_voice_privacy_title">Why it is a separate app</string>
@@ -193,7 +193,7 @@
     <!-- privacy -->
     <string name="ui_privacy_title">Privacy</string>
     <string name="ui_priv_headline">The update check never sends what you type.</string>
-    <string name="ui_priv_point_network">Kaon goes online only for the update check in Settings, Updates: one request to GitHub for the newest release when you tap Check (or, if you switched it on, when you open the settings), and a download if you tap again. It talks only to GitHub and sends nothing you typed. The keyboard\'s typing code has no network code; tests and build checks enforce that, but Android gives the internet permission to the whole app, so it is not a wall the system builds.</string>
+    <string name="ui_priv_point_network">Kaon goes online only when you tap: in Updates, to ask GitHub for the newest release and download it (or, if you switched it on, when you open the settings), and in Voice typing, to download the speech model once. It sends nothing you typed or said. The typing code has no network code; tests and build checks enforce that, but Android gives the internet permission to the whole app, so it is not a wall the system builds.</string>
     <string name="ui_priv_point_learning">Words Kaon learns stay on this phone, in the app\'s private storage.</string>
     <string name="ui_priv_point_incognito">In password fields and in fields that ask for private typing, Kaon learns nothing.</string>
     <string name="ui_priv_point_none">No analytics, no crash reports, no accounts.</string>

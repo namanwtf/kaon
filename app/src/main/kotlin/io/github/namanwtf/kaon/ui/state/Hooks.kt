@@ -45,6 +45,9 @@ interface VoiceAddonStatus {
 
     /** Frees anything [refresh] holds. Called when the settings close. */
     fun release() {}
+
+    /** Android's page of the installed add-on (where it can be uninstalled), or null when none is installed. */
+    fun appInfoIntent(): Intent? = null
 }
 
 /**
