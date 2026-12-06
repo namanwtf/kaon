@@ -311,7 +311,8 @@ class InputLogic(
     }
 
     /** What a double space turns into: a full stop and a space, or the Devanagari danda for Hindi. */
-    private fun sentenceEnd(): String = if (locale.startsWith("hi", ignoreCase = true)) "\u0964 " else ". "
+    private fun sentenceEnd(): String =
+        if (locale.startsWith("hi", ignoreCase = true) && !locale.contains("-Latn", ignoreCase = true)) "\u0964 " else ". " // Hinglish: Latin letters, full stop
 
     private fun tryDoublePeriod(ed: TextEditor, now: Long): Boolean {
         if (!config.doubleSpacePeriod || !smartText || composing.isNotEmpty()) return false

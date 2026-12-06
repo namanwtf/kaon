@@ -156,11 +156,11 @@ Each picture is taken with `UiAutomation.takeScreenshot()` and streamed into the
 
 Files are named `NN-name-mode.png`, numbered in the order taken, so they sort:
 
-* `01` to `32`, `ScreenshotTour`, keyboard in the Kaon palette: `01` to `26` from `keyboardTourLight`, `27` to `32` from
+* `01` to `33`, `ScreenshotTour`, keyboard in the Kaon palette: `01` to `27` from `keyboardTourLight`, `28` to `33` from
   `keyboardTourDark` (two tests, so that each has its own time limit). Light mode: letters, shifted, symbols 1 and 2, number row,
   suggestions strip with typed text, flick hints, key preview (finger down), long-press popup (finger down), swipe typing
   mid-stroke (finger still down) and the result, one-handed mode, Material You colours, then the layouts `fr_azerty`,
-  `de_qwertz`, `ru_jcuken`, `hi_inscript`, `ar_standard`, `he_standard`, `tr_q`, `uk_jcuken` (a few letters typed in each),
+  `de_qwertz`, `ru_jcuken`, `hi_inscript`, `ar_standard`, `he_standard`, `tr_q`, `uk_jcuken`, `hi_latn_qwerty` (Hinglish; a few letters typed in each),
   then the email, URL, password, number and phone fields. Dark mode (`cmd uimode night yes`): letters, symbols 1,
   suggestions, popup, the black palette and Material You. The device's day/night setting is put back afterwards.
 * `40` to `59` (light) and `60` to `79` (dark), `SettingsScreenshotTour`: the home screen, then each screen reachable from it

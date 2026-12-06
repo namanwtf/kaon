@@ -1,0 +1,15 @@
+# Hinglish: Hindi written in English letters, on a plain QWERTY keyboard (the keys of English (QWERTY)).
+# Hindi spelled in Latin letters needs no accents, so the letters carry no long-press accents; the top row writes digits on a
+# long press and the full stop key offers the usual punctuation. The dictionary holds romanised Hindi words and the most
+# frequent English words together, because the two are mixed in every message.
+# The name is kept short because the space bar shows it. Voice typing (the microphone key) is the system's Hindi speech
+# recognition for now and inserts Devanagari, not romanised text.
+name: Hinglish
+locale: hi-Latn-IN
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3] r[4] t[5] y[6] u[7] i[8] o[9] p[0]
+{gap:0.5} a s d f g h j k l {gap:0.5}
+{shift}*1.5 z x c v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

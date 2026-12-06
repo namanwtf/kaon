@@ -88,7 +88,7 @@ engine.nextWords(previousWord)                                              // a
   apostrophe and the head is put back in front of the suggestions; learning and next-word context use that part too.
   English keeps apostrophes inside words.
 * Packaging: `*.kdic` are stored uncompressed in the APK (`noCompress`), and only the dictionaries of languages that have a
-  layout are packaged (`-Pkaon.allDictionaries=true` packages all 34).
+  layout are packaged (`-Pkaon.allDictionaries=true` packages all 35).
 
 ## How suggestions are ranked
 
@@ -198,7 +198,7 @@ reference the same run with the old margin gives 0.95 % of rare words and 0.030 
 above is identical for margins 2.0, 2.5 and 3.0. The shipped engine does not use a stronger rule for the out-of-dictionary
 words because it cannot tell them from typos.
 
-**Every language**: for each of the 34 dictionaries, 321-373 frequent words with two swapped letters are corrected
+**Every language**: for each of the 35 dictionaries, 321-373 frequent words with two swapped letters are corrected
 into the top 3 100 % of the time (with no layout information); this only shows that every dictionary works with the
 engine, not language-specific quality. Multilingual typing is covered by tests (a German word typed with English as
 primary language is valid, never auto-corrected, and typos in either language are corrected).

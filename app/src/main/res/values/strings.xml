@@ -56,6 +56,7 @@
     <string name="subtype_he">עברית</string>
     <string name="subtype_ar">العربية</string>
     <string name="subtype_hi">हिन्दी (experimental)</string>
+    <string name="subtype_hi_latn">Hinglish</string>
     <string name="subtype_it">Italiano</string>
     <string name="subtype_pt">Português (Brasil)</string>
     <string name="subtype_tr">Türkçe</string>

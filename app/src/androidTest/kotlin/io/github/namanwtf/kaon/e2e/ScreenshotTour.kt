@@ -75,11 +75,11 @@ class ScreenshotTour {
         scenario = null
     }
 
-    /** Light mode takes pictures 01 to 26 (see [pass]); leave room before [DARK_FIRST] when adding some. */
+    /** Light mode takes pictures 01 to 27 (see [pass]); leave room before [DARK_FIRST] when adding some. */
     @Test
     fun keyboardTourLight() = tour(mode = "light", dark = false, first = 1)
 
-    /** Dark mode takes 27 to 32; a separate test, so that each of the two has its own time limit. */
+    /** Dark mode takes 28 to 33; a separate test, so that each of the two has its own time limit. */
     @Test
     fun keyboardTourDark() = tour(mode = "dark", dark = true, first = DARK_FIRST)
 
@@ -346,11 +346,11 @@ class ScreenshotTour {
     companion object {
         private const val STEP_MS = TouchInjector.STEP_MS
 
-        /** The first picture number of the dark pass: the light pass takes 26 (01 to 26) when every step works. */
-        private const val DARK_FIRST = 27
+        /** The first picture number of the dark pass: the light pass takes 27 (01 to 27) when every step works. */
+        private const val DARK_FIRST = 28
 
         /** The layouts shown (those missing from the build are skipped). */
-        private val LAYOUTS = listOf("fr_azerty", "de_qwertz", "ru_jcuken", "hi_inscript", "ar_standard", "he_standard", "tr_q", "uk_jcuken")
+        private val LAYOUTS = listOf("fr_azerty", "de_qwertz", "ru_jcuken", "hi_inscript", "ar_standard", "he_standard", "tr_q", "uk_jcuken", "hi_latn_qwerty")
 
         private val FIELD_TYPES = listOf(
             "email" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),
