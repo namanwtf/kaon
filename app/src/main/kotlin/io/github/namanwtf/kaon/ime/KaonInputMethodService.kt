@@ -15,6 +15,7 @@ import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.namanwtf.kaon.dictation.DictationAction
 import io.github.namanwtf.kaon.dictation.DictationController
@@ -117,6 +118,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onCreateInputView(): View {
+        // The system calls this again after a rotation, fold or unfold, and the new views start in their built-in default
+        // look: whatever theme this service applied to the previous views must be applied to these as well.
+        theme = null
         val kv = KeyboardView(this)
         kv.listener = this
         kv.gestureHost = ServiceGestureHost()
@@ -158,17 +162,32 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView = kv
         strip = sv
         applySettings(animateTheme = false)
+        kv.setEnterAction(profile.enter)
         refreshLayout()
+        // a dictation that is running or has failed is shown on the new mic key and strip as well
+        renderDictation(dictation.ui)
         return root
     }
 
-    /** Kind, id and app of the field the current dictation (if any) was started in. */
-    private var dictationField: Triple<Int, Int, String?>? = null
+    /** Kind, id and app of the field the input view was last started for (a dictation belongs to it). */
+    private var lastField: Triple<Int, Int, String?>? = null
+
+    /** The system rebuilt the keyboard window for a configuration change and will start the input view again. */
+    private var configRestartPending = false
+
+    /** An input view was started and has not been finished or hidden since. */
+    private var inputViewStarted = false
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         profile = InputProfile.from(info)
-        session.startField(profile.layer, profile.variant, keepPage = restarting)
+        // A rotation, fold or unfold makes the system rebuild the keyboard window and start the input view again with
+        // restarting = false, although nothing about the field changed: that is a restart, not a new field.
+        val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
+        val restart = restarting || (configRestartPending && field == lastField)
+        configRestartPending = false
+        inputViewStarted = true
+        session.startField(profile.layer, profile.variant, keepPage = restart)
         applyLanguageToLogic()
         val ic = currentInputConnection
         logic.startInput(
@@ -177,11 +196,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         )
         // a new field is a new place to write: a dictation of the old one must not land here. A restart in the same field
         // (the app re-reading its state) keeps it; a restart that changed the field's kind or id is a different field.
-        val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
-        if (!restarting || field != dictationField) dictation.cancel()
-        dictationField = field
+        if (!restart || field != lastField) dictation.cancel()
+        lastField = field
         keyboardView?.let {
-            if (!restarting) it.resetShift()
+            if (!restart) it.resetShift()
             it.setEnterAction(profile.enter)
         }
         applySettings(animateTheme = false)
@@ -194,6 +212,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        configRestartPending = false
+        inputViewStarted = false
         if (finishingInput) dictation.cancel()
         keyboardView?.cancelTouches()
         swipe.invalidate()
@@ -202,6 +222,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onWindowHidden() {
+        configRestartPending = false
+        inputViewStarted = false
         // the keyboard is gone: the swipe model and lexicon are freed after a short grace period (one timer, no polling), what
         // was learned is saved and the dictionary freed
         keyboardView?.cancelTouches()
@@ -228,6 +250,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        // only a keyboard that is on screen is started again by the system; a hidden one is simply shown later as a new field
+        configRestartPending = inputViewStarted
         super.onConfigurationChanged(newConfig)
         applySettings(animateTheme = true)
     }
@@ -271,6 +295,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             @Suppress("DEPRECATION")
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.window?.navigationBarColor = t.background
             container?.setBackgroundColor(t.background)
+            applyNavigationBarAppearance(t)
         }
         if (session.numberRow != prefs.numberRow) {
             session.numberRow = prefs.numberRow
@@ -280,6 +305,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.refresh()
         updateStrip()
         updateSwipe()
+    }
+
+    /**
+     * Dark or light icons on the navigation bar under the keyboard, to match the keyboard's own colours rather than the
+     * system's day/night setting (the icons would otherwise be unreadable on Kaon Light in a dark system, or the reverse).
+     */
+    private fun applyNavigationBarAppearance(t: KeyboardTheme) {
+        swallow {
+            val w = window?.window ?: return@swallow
+            WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars = !t.isDark
+        }
     }
 
     /**
