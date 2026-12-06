@@ -275,6 +275,7 @@ object BigScreen {
             BigScreenWidth.COMFORTABLE -> free / 2
         }
         out.right = free - out.left
-        out.rowBoost = rowBoost(width / density)
+        // Full is the keyboard as it has always been: edge to edge and the usual row height
+        out.rowBoost = if (mode == BigScreenWidth.FULL) 1f else rowBoost(width / density)
     }
 }

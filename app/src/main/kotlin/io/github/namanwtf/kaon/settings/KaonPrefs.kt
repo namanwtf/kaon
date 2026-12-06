@@ -95,11 +95,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Gesture: a quick swipe right on the letter keys puts back the word the last swipe left deleted. On by default, effective only with swipe left. */
         const val GESTURE_SWIPE_RIGHT_UNDO = "gesture_swipe_right_undo"
 
-        /** Boolean. Gesture: a quick swipe along the space bar changes the language. */
-        const val GESTURE_SPACE_SWIPE_LANGUAGE = "gesture_space_swipe_language"
-
-        /** Boolean. Flick up with the looser rules of earlier versions (shorter, slower, more sideways). Off: the careful rules. */
-        const val GESTURE_FLICK_UP_CLASSIC = "gesture_flick_up_classic"
+        /** Boolean. A held backspace starts a little sooner and speeds up over about two seconds. */
+        const val FASTER_BACKSPACE = "faster_backspace"
 
         /** Boolean. Show the layout's whole name ("English (QWERTY)") on the space bar instead of the language's own name. */
         const val SPACE_BAR_FULL_NAME = "space_bar_full_name"
@@ -136,7 +133,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, SUGGESTIONS,
             DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS,
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
-            GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SPACE_SWIPE_LANGUAGE, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, GESTURE_FLICK_UP_CLASSIC, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
+            GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
             ENABLED_LAYOUTS, CURRENT_LAYOUT,
         )
     }
@@ -185,11 +182,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** On, but only acts while swipe left is on: it puts back the word that gesture deleted (see [GestureConfig.from]). */
         const val GESTURE_SWIPE_RIGHT_UNDO = true
 
-        /** Off: a slide along the space bar moves the cursor only; the language changes with the globe key. */
-        const val GESTURE_SPACE_SWIPE_LANGUAGE = false
         const val GESTURE_SENSITIVITY = "normal"
-        const val GESTURE_FLICK_UP_CLASSIC = false
         const val SPACE_BAR_FULL_NAME = false
+        const val FASTER_BACKSPACE = false
 
         /** Off: every swipe left deletes exactly one word. */
         const val GESTURE_DELETE_RUN = false
@@ -314,17 +309,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var gestureSwipeRightUndo: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_SWIPE_RIGHT_UNDO, Defaults.GESTURE_SWIPE_RIGHT_UNDO)
         set(v) = put(Keys.GESTURE_SWIPE_RIGHT_UNDO, v)
-    var gestureSpaceSwipeLanguage: Boolean
-        get() = prefs.getBoolean(Keys.GESTURE_SPACE_SWIPE_LANGUAGE, Defaults.GESTURE_SPACE_SWIPE_LANGUAGE)
-        set(v) = put(Keys.GESTURE_SPACE_SWIPE_LANGUAGE, v)
 
     /** One of the ids of [io.github.namanwtf.kaon.gestures.GestureSensitivity]. */
     var gestureSensitivity: String
         get() = io.github.namanwtf.kaon.gestures.GestureSensitivity.fromId(prefs.getString(Keys.GESTURE_SENSITIVITY, Defaults.GESTURE_SENSITIVITY)).id
         set(v) = put(Keys.GESTURE_SENSITIVITY, io.github.namanwtf.kaon.gestures.GestureSensitivity.fromId(v).id)
-    var gestureFlickUpClassic: Boolean
-        get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP_CLASSIC, Defaults.GESTURE_FLICK_UP_CLASSIC)
-        set(v) = put(Keys.GESTURE_FLICK_UP_CLASSIC, v)
+    var fasterBackspace: Boolean
+        get() = prefs.getBoolean(Keys.FASTER_BACKSPACE, Defaults.FASTER_BACKSPACE)
+        set(v) = put(Keys.FASTER_BACKSPACE, v)
     var spaceBarFullName: Boolean
         get() = prefs.getBoolean(Keys.SPACE_BAR_FULL_NAME, Defaults.SPACE_BAR_FULL_NAME)
         set(v) = put(Keys.SPACE_BAR_FULL_NAME, v)

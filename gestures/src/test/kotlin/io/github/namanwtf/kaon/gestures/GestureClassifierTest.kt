@@ -59,7 +59,7 @@ class GestureClassifierTest {
 
     @Test fun withoutFloorsATinyKeyFlicksAfterAFewPixels() {
         // 0.6 key heights = 31 px: a thumb that rolls on lifting is enough
-        val out = classify(smallKey, path(p(150f, 1040f, 0), p(150f, 1020f, 30), p(150f, 1008f, 60)), GestureSettings(flickUpMinDp = 0f, flickUpMinKeyHeights = 0.6f))
+        val out = classify(smallKey, path(p(150f, 1040f, 0), p(150f, 1020f, 30), p(150f, 1008f, 60)))
         assertIs<GestureEvent.FlickUp>(out.single())
     }
 
@@ -71,7 +71,7 @@ class GestureClassifierTest {
 
     @Test fun aDeliberateFlickStillWorksOnTheTinyKeyWithTheFloor() {
         // 60 px = 30 dp
-        val out = classify(smallKey, path(p(150f, 1048f, 0), p(150f, 1020f, 30), p(150f, 985f, 60), p(150f, 966f, 80)), floored)
+        val out = classify(smallKey, path(p(150f, 1048f, 0), p(150f, 1030f, 30), p(150f, 1000f, 60), p(150f, 986f, 80)), floored)
         assertIs<GestureEvent.FlickUp>(out.single())
     }
 
@@ -92,8 +92,7 @@ class GestureClassifierTest {
     // ---- flicks --------------------------------------------------------------------------------------------------
 
     @Test fun flickUp() {
-        // flick up is deliberate: 135 px = 0.96 key heights in 75 ms (the other flicks need 0.6 H, see FlickUpIntentTest)
-        val out = classify(letter, path(p(150f, 1100f, 0), p(150f, 1050f, 30), p(150f, 990f, 60), p(151f, 965f, 90)))
+        val out = classify(letter, path(p(150f, 1100f, 0), p(150f, 1060f, 30), p(150f, 1010f, 60), p(151f, 1004f, 90)))
         assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), out)
     }
 
@@ -145,7 +144,7 @@ class GestureClassifierTest {
         val c = GestureClassifier()
         c.onDown(150f, 1100f, 0, key)
         assertEquals(emptyList(), c.onMove(150f, 1080f, 20))
-        val early = c.onMove(150f, 965f, 60)
+        val early = c.onMove(150f, 1005f, 60)
         assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(9)), early)
         assertEquals(GestureClassifier.Phase.RESOLVED, c.phase)
         assertEquals(emptyList(), c.onUp(150f, 1000f, 90)) // nothing more
@@ -219,9 +218,9 @@ class GestureClassifierTest {
     @Test fun letterFlickWaitsForLiftBecauseItMayBecomeSwipeTyping() {
         val c = GestureClassifier()
         c.onDown(150f, 1100f, 0, letter)
-        assertEquals(emptyList(), c.onMove(150f, 965f, 60))
+        assertEquals(emptyList(), c.onMove(150f, 1005f, 60))
         assertEquals(GestureClassifier.Phase.PENDING, c.phase)
-        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), c.onUp(150f, 960f, 80))
+        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), c.onUp(150f, 1000f, 80))
     }
 
     @Test fun letterFlickWithSwipeTypingOffCommitsEarly() {
@@ -232,12 +231,12 @@ class GestureClassifierTest {
     }
 
     @Test fun flickUpFromALetterAlwaysWaitsForTheLiftEvenWithSwipeTypingOff() {
-        // the finger may still slide back (the cue is shown while it is down), so nothing is inserted before the lift
+        // deliberate change: the finger may still slide back (the cue is shown while it is down), so nothing is inserted before the lift
         val c = GestureClassifier(GestureSettings(swipeTypingEnabled = false))
         c.onDown(150f, 1100f, 0, letter)
-        assertEquals(emptyList(), c.onMove(150f, 965f, 60))
+        assertEquals(emptyList(), c.onMove(150f, 1005f, 60))
         assertEquals(GestureClassifier.Phase.PENDING, c.phase)
-        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), c.onUp(150f, 960f, 80))
+        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), c.onUp(150f, 1000f, 80))
     }
 
     // ---- swipe typing --------------------------------------------------------------------------------------------
@@ -462,9 +461,9 @@ class GestureClassifierTest {
     }
 
     @Test fun sensitivityLowersFlickDistance() {
-        val ev = path(p(150f, 1030f, 0), p(150f, 1065f, 30), p(150f, 1100f, 60)) // 70 px down
+        val ev = path(p(150f, 1100f, 0), p(150f, 1065f, 30), p(150f, 1030f, 60)) // 70 px up
         assertIs<GestureEvent.Tap>(classify(letter, ev).single())
-        assertEquals(listOf<GestureEvent>(GestureEvent.FlickDown(7)), classify(letter, ev, GestureSettings(sensitivity = 1.5f)))
+        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), classify(letter, ev, GestureSettings(sensitivity = 1.5f)))
     }
 
     @Test fun smallKeysUseTheDensityBasedSlop() {
@@ -488,8 +487,8 @@ class GestureClassifierTest {
         val c = GestureClassifier()
         repeat(3) {
             c.onDown(150f, 1100f, it * 1000L, letter)
-            c.onMove(150f, 1040f, it * 1000L + 30)
-            val out = c.onUp(150f, 970f, it * 1000L + 80)
+            c.onMove(150f, 1060f, it * 1000L + 30)
+            val out = c.onUp(150f, 1004f, it * 1000L + 80)
             assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp(7)), out)
         }
     }

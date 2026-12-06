@@ -38,8 +38,6 @@ import kotlin.math.hypot
  *    without words) the flick is decided as soon as the distance is reached.
  *  - A flick that has no meaning (no word on the key, no symbol, switch off, key without that flick) is a key press of the
  *    key the finger went down on: a keystroke is never swallowed ([UpResult.TYPE_DOWN_KEY]).
- *  - Space bar: a quick straight swipe changes the language (when switched on), a slower drag is the trackpad; the stroke is
- *    still undecided for 200 ms so that its lift can tell them apart.
  *  - Trackpad: the space bar drags from half a key height; holding a key without a popup and dragging does the same when the
  *    user switched that on. It claims the pointer, so nothing is typed. The long-press popup of a key wins over the hold.
  *
@@ -161,8 +159,8 @@ class KeyboardGestureInterpreter(
         val dy = sample.y - sample.downY
         val vertical = abs(dy) >= abs(dx)
         // flick up has its own, wider rules (a slower stroke, more sideways drift into the next key)
-        val up = vertical && dy < 0 && !s.flickUpClassic
-        if (sample.timeMs - sample.downTimeMs > (if (up) s.flickUpSlowMillis else s.flickMaxMillis)) return false
+        val up = vertical && dy < 0
+        if (sample.timeMs - sample.downTimeMs > (if (up) maxOf(s.flickUpSlowMillis, s.flickUpMaxMillis) else s.flickMaxMillis)) return false
         val height = key.bounds.height
         if (hypot(dx, dy) < MIN_HOLD_HEIGHTS * height) return false
         val major = if (vertical) abs(dy) else abs(dx)
@@ -180,7 +178,10 @@ class KeyboardGestureInterpreter(
 
     /** True while a lift now would be a flick up that inserts the word of the key the touch started on (the view shows it). */
     override fun flickCue(sample: TouchSample): Boolean =
-        sample.pointerId == pointerId && config.flickUp && classifier.pendingFlick() == FlickDir.UP
+        sample.pointerId == pointerId && config.flickUp && classifier.pendingFlick(sample.timeMs) == FlickDir.UP
+
+    override fun flickCueDeadline(sample: TouchSample): Long =
+        if (sample.pointerId == pointerId) classifier.flickUpDeadlineMs() ?: Long.MAX_VALUE else Long.MAX_VALUE
 
     // ---- decisions ----
 
@@ -204,7 +205,6 @@ class KeyboardGestureInterpreter(
                 }
                 is GestureEvent.FlickUp, is GestureEvent.FlickDown, is GestureEvent.FlickLeft, is GestureEvent.FlickRight ->
                     flick(e, host)
-                is GestureEvent.SpaceSwipe -> spaceSwipe(e, host)
                 // taps, long presses (the view's own timer opens popups and repeats delete) and swipe typing (the view
                 // collects the stroke itself) need nothing from here
                 else -> {}
@@ -257,17 +257,6 @@ class KeyboardGestureInterpreter(
             }
             else -> if (action !is KeyAction.CommitKey) outcome = Outcome.NOTHING
         }
-    }
-
-    /** A swipe along the space bar: the language changes the way the globe key does; a buzz only if it did. */
-    private fun spaceSwipe(e: GestureEvent.SpaceSwipe, host: GestureHost) {
-        val key = downKey ?: return
-        outcome = Outcome.CONSUMED // a swipe is never a space
-        val action = policy.actionFor(e, key)
-        if (action !is KeyAction.ChangeLanguage) return
-        // the new name slides in from the side the finger is heading to
-        view.spaceSlideDirection = if (action.forward) -1 else 1
-        if (host.onSpaceSwipe(action.forward)) view.feedback.tick(view)
     }
 
     /** The gesture finger is gone for another reason (a second finger, a cancel, the layout changed): nothing is typed by it. */

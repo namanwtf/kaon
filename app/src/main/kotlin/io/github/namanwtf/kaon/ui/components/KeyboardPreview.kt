@@ -64,6 +64,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                 model.read {
                     kv.keyPreviewEnabled = keyPreview
                     kv.longPressDelayMs = longPressDelayMs.toLong()
+                    kv.fasterBackspace = fasterBackspace
                     kv.heightPercent = keyHeightPercent
                     kv.oneHanded = when {
                         !oneHanded -> OneHandedMode.OFF
@@ -79,7 +80,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                     // is current, which only exists once the view has been measured with that layout.
                     val enabled = enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
                     val text = if (spaceBarFullName) SpaceBarText.full(layout) else SpaceBarText.of(layout, enabled)
-                    if (kv.spaceLabel != text.language || kv.spaceVariant != text.variant) kv.setSpaceBar(text.language, text.variant, "", false)
+                    if (kv.spaceLabel != text.language || kv.spaceVariant != text.variant) kv.setSpaceBar(text.language, text.variant, "")
                     kv.setLayout(layout)
                     kv.setTheme(SystemPalette.resolve(context, this), animate = true)
                 }

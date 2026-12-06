@@ -53,12 +53,6 @@ interface GestureHost {
      */
     fun onDeleteWord(words: Int = 1): Boolean = false
 
-    /**
-     * A swipe along the space bar: go to the next ([forward]) or previous language, the way the globe key does. Returns whether
-     * the language changed (false with a single language, which is not a reason for a buzz).
-     */
-    fun onSpaceSwipe(forward: Boolean): Boolean = false
-
     /** Swipe right (optional): put back the word the last swipe left deleted, if the text before the cursor is unchanged. */
     fun onUndoWordDeletion() {}
 
@@ -152,6 +146,9 @@ interface TouchInterpreter {
      * then shows that word rising above the key, so the user sees what a lift does and can slide back to take it back.
      */
     fun flickCue(sample: TouchSample): Boolean = false
+
+    /** The event time after which [flickCue] can no longer be true for this pointer, whatever it does; [Long.MAX_VALUE] if never. */
+    fun flickCueDeadline(sample: TouchSample): Long = Long.MAX_VALUE
 }
 
 object TapOnlyInterpreter : TouchInterpreter

@@ -36,6 +36,13 @@ class KeyTextRenderTest {
         "Mmmmmmmmmm", "Wwwwwwwwww", "Understanding", "Absolutely", "Beautiful", "Cheers",
     )
 
+    /** Words in the script of each tested layout: marks above and below the line, stacked signs, tall and deep letters. */
+    private val scriptWords = mapOf(
+        "hi_inscript" to listOf("नमस्ते", "धन्यवाद", "कृपया", "अभिनन्दन", "प्रश्न", "हिंदी", "ऑफिस", "शुभकामनाएं", "द्वारा", "ट्रेन", "ऐसा", "उन्हें"),
+        "ar_standard" to listOf("مرحبا", "شكراً", "أهلاً", "إنشاء", "مسؤول", "الجامعة", "المؤسسة", "ٱلْحَمْد", "رَمَضان", "بِسْمِ", "آمين"),
+        "ru_jcuken" to listOf("Здравствуйте", "спасибо", "пожалуйста", "Щербаков", "дружба", "ёлка", "Йошкар", "Предложение", "руководитель", "функция"),
+    )
+
     private class Size(val name: String, val widthDp: Float, val densityDpi: Int, val fontScale: Float, val boost: Float)
 
     private val sizes = listOf(
@@ -53,7 +60,9 @@ class KeyTextRenderTest {
         Size("inner screen landscape, full 900 dp", 900f, 420, 1.0f, BigScreen.rowBoost(900f)),
     )
 
-    private fun viewFor(s: Size, percent: Int = 100): Pair<KeyboardView, Context> {
+    private fun viewFor(s: Size, percent: Int = 100, layoutId: String? = null, onlyEvery: Int = 1): Pair<KeyboardView, Context> {
+        val layout = if (layoutId == null) this.layout else SwipeTestSupport.repo.resolve(layoutId, LayerKind.LETTERS, FieldVariant.TEXT, false)
+        val words = scriptWords[layoutId] ?: this.words
         val cfg = Configuration(base.resources.configuration).apply { densityDpi = s.densityDpi; fontScale = s.fontScale }
         val ctx = base.createConfigurationContext(cfg)
         // a real phone screen: the row height is capped by the screen height, and the default test screen is tiny
@@ -65,7 +74,7 @@ class KeyTextRenderTest {
         v.heightPercent = percent
         v.setRowBoost(s.boost)
         v.setLayout(layout)
-        v.setFlickWords(layout.keys.filter { it.type == KeyType.LETTER }.mapIndexed { n, k -> FlickWord(k.text, words[n % words.size]) })
+        v.setFlickWords(layout.keys.filter { it.type == KeyType.LETTER }.mapIndexed { n, k -> FlickWord(k.text, words[n % words.size]) }.filterIndexed { n, _ -> n % onlyEvery == 0 })
         val w = (s.widthDp * ctx.resources.displayMetrics.density).toInt()
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         v.layout(0, 0, v.measuredWidth, v.measuredHeight)
@@ -77,17 +86,20 @@ class KeyTextRenderTest {
 
     @Test fun letterDigitAndHintNeverTouch() {
         val report = StringBuilder()
-        for (s in sizes) for (percent in listOf(60, 100, 150)) {
-            val (v, ctx) = viewFor(s, percent)
+        // the Latin page and the pages of other scripts: Devanagari (marks above and below), Arabic, Cyrillic
+        for (id in listOf(null, "hi_inscript", "ar_standard", "ru_jcuken")) for (s in sizes) for (percent in listOf(60, 100, 150)) {
+            if (id != null && percent == 60 && s !== sizes[0]) continue
+            val (v, ctx) = viewFor(s, percent, id)
+            val lay = v.currentLayout!!
             val d = ctx.resources.displayMetrics.density
             val letter = RectF(); val digit = RectF(); val hint = RectF(); val key = android.graphics.Rect()
             var shown = 0; var keys = 0
-            for (state in ShiftState.entries) for (i in layout.keys.indices) {
-                if (layout.keys[i].type != KeyType.LETTER) continue
+            for (state in ShiftState.entries) for (i in lay.keys.indices) {
+                if (lay.keys[i].type != KeyType.LETTER) continue
                 assertTrue(v.keyTextBounds(i, state, letter, digit, hint))
                 v.keyRect(i, key)
                 keys++
-                val where = "${s.name} @$percent% key '${layout.keys[i].text}' $state"
+                val where = "${id ?: "en_qwerty"} ${s.name} @$percent% key '${lay.keys[i].text}' $state"
                 assertTrue(!intersects(letter, hint), "letter and hint touch: $where $letter $hint")
                 assertTrue(!intersects(digit, hint), "digit and hint touch: $where")
                 assertTrue(!intersects(letter, digit), "letter and digit touch: $where $letter $digit")
@@ -100,9 +112,50 @@ class KeyTextRenderTest {
                 assertTrue(letter.top >= key.top && letter.bottom <= key.bottom, "the letter leaves its key: $where $letter in $key")
             }
             val rowDp = v.keyHeightPx() / d
-            report.append("%-52s @%3d%%: key %.1f x %.1f dp, %d of %d hints drawn\n".format(s.name, percent, v.keyWidthPx() / d, rowDp, shown / 3, keys / 3))
+            report.append("%-12s %-52s @%3d%%: key %.1f x %.1f dp, %d of %d hints drawn\n".format(id ?: "en_qwerty", s.name, percent, v.keyWidthPx() / d, rowDp, shown / 3, keys / 3))
         }
         println("KEYTEXT\n$report")
+    }
+
+    @Test fun lettersOnKeysWithoutAWordStayExactlyWhereTheyWereWithoutHints() {
+        for (s in listOf(sizes[0], sizes[3], sizes[4], sizes[7])) for (percent in listOf(100, 150)) {
+            val (withWords, _) = viewFor(s, percent, onlyEvery = 3)
+            val (noHints, _) = viewFor(s, percent)
+            noHints.flickHintsVisible = false
+            noHints.settleHintsForTest()
+            val lay = withWords.currentLayout!!
+            val a = RectF(); val b = RectF(); val da = RectF(); val db = RectF(); val h = RectF(); val key = android.graphics.Rect()
+            var plain = 0; var moved = 0
+            for (i in lay.keys.indices) {
+                if (lay.keys[i].type != KeyType.LETTER) continue
+                withWords.keyTextBounds(i, ShiftState.OFF, a, da, h)
+                noHints.keyTextBounds(i, ShiftState.OFF, b, db, RectF())
+                if (h.isEmpty) {
+                    plain++
+                    assertEquals(b.top, a.top, 0.001f, "no word on '${lay.keys[i].text}': the letter did not move (${s.name} @$percent%)")
+                    assertEquals(b.bottom, a.bottom, 0.001f)
+                    assertEquals(b.left, a.left, 0.001f)
+                    assertEquals(db.top, da.top, 0.001f, "nor did its digit")
+                    // and that place is the middle of the key, as it has always been
+                    withWords.keyRect(i, key)
+                    assertEquals(key.exactCenterY(), (a.top + a.bottom) / 2f, key.height() * 0.14f, "the letter sits in the middle of its key")
+                } else moved++
+            }
+            assertTrue(plain > moved, "most keys had no word in this setup: $plain plain, $moved with a word")
+            assertTrue(moved > 0)
+        }
+    }
+
+    @Test fun aKeyWithAWordMovesItsLetterUpAndNothingElse() {
+        val (v, _) = viewFor(sizes[0])
+        val (off, _) = viewFor(sizes[0]).also { it.first.flickHintsVisible = false; it.first.settleHintsForTest() }
+        val i = v.currentLayout!!.keys.indexOfFirst { it.type == KeyType.LETTER && it.text == "g" }
+        val a = RectF(); val b = RectF(); val h = RectF(); val x = RectF()
+        v.keyTextBounds(i, ShiftState.OFF, a, x, h)
+        off.keyTextBounds(i, ShiftState.OFF, b, x, RectF())
+        assertTrue(!h.isEmpty)
+        assertTrue(a.bottom <= b.bottom + 0.001f, "never lower than before: ${a.bottom} vs ${b.bottom}")
+        assertEquals(b.left, a.left, 1f, "the letter keeps its column")
     }
 
     @Test fun renderingToABitmapDrawsTheHintAndKeepsTheGapBetweenLetterAndHintClean() {

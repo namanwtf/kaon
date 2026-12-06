@@ -126,8 +126,8 @@ class ActionPolicyTest {
     @Test fun endToEndFlickThroughClassifierAndPolicy() {
         val c = GestureClassifier()
         c.onDown(50f, 120f, 0, KeyTouch(1, rect, KeyType.LETTER))
-        c.onMove(50f, 70f, 30)
-        val ev = c.onUp(50f, 0f, 70)
+        c.onMove(50f, 80f, 30)
+        val ev = c.onUp(50f, 20f, 70)
         assertEquals(listOf<KeyAction>(KeyAction.InsertPredictedWord(1)), ev.map { policy.actionFor(it, letter) })
     }
 }

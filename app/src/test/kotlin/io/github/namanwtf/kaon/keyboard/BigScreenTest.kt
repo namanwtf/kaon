@@ -45,6 +45,7 @@ class BigScreenTest {
         assertEquals(520f, widthDp(left), 1f); assertEquals(0, left.left)
         val right = plan(BigScreenWidth.RIGHT, 840f, 700)
         assertEquals(520f, widthDp(right), 1f); assertEquals(0, right.right)
+        assertEquals(1f, full.rowBoost, "Full is the old geometry exactly: edge to edge, the usual row height")
         for (p in listOf(full, comfy, left, right)) assertEquals(840 * density, (p.left + p.width + p.right).toFloat(), 2f)
     }
 
@@ -70,9 +71,9 @@ class BigScreenTest {
             Row("phone sideways 900x411", BigScreenWidth.COMFORTABLE, 900f, 411, 900f, 52f),
             Row("inner portrait comfortable", BigScreenWidth.COMFORTABLE, 840f, 700, 600f, 59.4f),
             Row("inner portrait left", BigScreenWidth.LEFT, 840f, 700, 520f, 54.5f),
-            Row("inner portrait full", BigScreenWidth.FULL, 840f, 700, 840f, 65f),
+            Row("inner portrait full", BigScreenWidth.FULL, 840f, 700, 840f, 52f),
             Row("inner landscape comfortable", BigScreenWidth.COMFORTABLE, 900f, 700, 600f, 59.4f),
-            Row("inner landscape full", BigScreenWidth.FULL, 900f, 700, 900f, 65f),
+            Row("inner landscape full", BigScreenWidth.FULL, 900f, 700, 900f, 52f),
         )
         for (r in rows) {
             val p = plan(r.mode, r.window, r.smallest)

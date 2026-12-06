@@ -68,6 +68,8 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_key_preview, KaonPrefs::keyPreview, summary = R.string.ui_key_preview_summary)
             RowDivider()
+            PrefSwitchRow(model, R.string.ui_faster_backspace, KaonPrefs::fasterBackspace, summary = R.string.ui_faster_backspace_summary)
+            RowDivider()
             val delay = model.read { longPressDelayMs }
             SliderRow(
                 title = stringResource(R.string.ui_long_press),
@@ -107,8 +109,6 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
         GestureCard(model, GestureKind.FLICK_UP, R.string.ui_g_flick, R.string.ui_g_flick_summary, R.string.ui_g_flick_anim, KaonPrefs::gestureFlickUp) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_hints, KaonPrefs::gestureFlickUpHints, summary = R.string.ui_g_hints_summary, enabled = model.read { gestureFlickUp })
-            RowDivider()
-            PrefSwitchRow(model, R.string.ui_g_flick_classic, KaonPrefs::gestureFlickUpClassic, summary = R.string.ui_g_flick_classic_summary, enabled = model.read { gestureFlickUp })
         }
         GestureCard(model, GestureKind.SWIPE_LEFT_DELETE, R.string.ui_g_delete, R.string.ui_g_delete_summary, R.string.ui_g_delete_anim, KaonPrefs::gestureSwipeLeftDelete) {
             RowDivider()
@@ -120,8 +120,6 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
         GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_trackpad_hold, KaonPrefs::gestureTrackpadLongPress, summary = R.string.ui_g_trackpad_hold_summary, enabled = model.read { gestureTrackpad })
-            RowDivider()
-            PrefSwitchRow(model, R.string.ui_g_space_swipe, KaonPrefs::gestureSpaceSwipeLanguage, summary = R.string.ui_g_space_swipe_summary)
         }
         SectionTitle(stringResource(R.string.ui_gestures_section_sensitivity))
         SettingsGroup {
@@ -188,6 +186,8 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             }
             RowDivider()
             PrefSwitchRow(model, R.string.ui_ap_amoled, KaonPrefs::amoledBlack, summary = R.string.ui_ap_amoled_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_ap_space_full, KaonPrefs::spaceBarFullName, summary = R.string.ui_ap_space_full_summary)
         }
 
         SectionTitle(stringResource(R.string.ui_ap_section_size))
@@ -239,8 +239,6 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
                 )
             }
             BigScreenSketch(bigWidth)
-            RowDivider()
-            PrefSwitchRow(model, R.string.ui_ap_space_full, KaonPrefs::spaceBarFullName, summary = R.string.ui_ap_space_full_summary)
         }
 
         SectionTitle(stringResource(R.string.ui_ap_section_feedback))

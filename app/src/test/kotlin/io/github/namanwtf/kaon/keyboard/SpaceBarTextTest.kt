@@ -33,12 +33,35 @@ class SpaceBarTextTest {
         assertEquals("Dvorak", SpaceBarText.of(d, listOf(q, d)).variant)
     }
 
+    @Test fun aRegionInBracketsIsPartOfTheLanguageNotALayout() {
+        val pt = layout("pt_qwerty")
+        val t = SpaceBarText.of(pt, listOf(pt))
+        assertEquals("Português (Brasil)", t.language); assertEquals("", t.variant); assertEquals("", t.layoutName)
+        assertEquals("Português (Brasil)", SpaceBarText.of(pt, listOf(pt, layout("en_qwerty"))).full)
+        // real layout words are still layouts
+        assertEquals("Русский", SpaceBarText.languageOf("Русский (ЙЦУКЕН)")); assertEquals("ЙЦУКЕН", SpaceBarText.layoutOf("Русский (ЙЦУКЕН)"))
+        assertEquals("Български", SpaceBarText.languageOf("Български (БДС, experimental)"))
+        assertEquals("Türkçe", SpaceBarText.languageOf("Türkçe (Q)"))
+        assertEquals("Íslenska", SpaceBarText.languageOf("Íslenska (QWERTY, experimental)"))
+        assertEquals("English", SpaceBarText.languageOf("English (Dvorak)"))
+    }
+
+    @Test fun twoLayoutsOfOneLanguageAreDistinguishableEvenWithoutABracketOnOne() {
+        val both = listOf("el_greek" to "Ελληνικά", "el_qwerty" to "Ελληνικά (QWERTY)")
+        assertEquals("Ελληνικά", SpaceBarText.ofNames("el_greek", "Ελληνικά", both).full)
+        assertEquals("Ελληνικά · QWERTY", SpaceBarText.ofNames("el_qwerty", "Ελληνικά (QWERTY)", both).full)
+        // same name on both: the id tells them apart
+        val same = listOf("el_greek" to "Ελληνικά", "el_polytonic" to "Ελληνικά")
+        assertEquals("Ελληνικά · Greek", SpaceBarText.ofNames("el_greek", "Ελληνικά", same).full)
+        assertEquals("Ελληνικά · Polytonic", SpaceBarText.ofNames("el_polytonic", "Ελληνικά", same).full)
+    }
+
     @Test fun theOlderLookIsTheWholeLayoutName() {
         assertEquals("English (QWERTY)", SpaceBarText.full(layout("en_qwerty")).full)
     }
 
     @Test fun everyShippedLayoutHasALanguageAndNoBrackets() {
-        for (id in listOf("en_qwerty", "en_dvorak", "de_qwertz", "fr_azerty", "ru_jcuken", "hi_inscript", "pt_qwerty", "ar_standard", "he_standard")) {
+        for (id in listOf("en_qwerty", "en_dvorak", "de_qwertz", "fr_azerty", "ru_jcuken", "hi_inscript", "ar_standard", "he_standard")) {
             val t = SpaceBarText.of(layout(id), listOf(layout(id)))
             assertTrue(t.language.isNotEmpty() && '(' !in t.language && ')' !in t.language, id)
         }

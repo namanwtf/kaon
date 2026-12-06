@@ -94,6 +94,20 @@ class LanguageStateTest {
     }
 
     @Test
+    fun theGlobeKeyIsUntouchedByTheSpaceBarWork() {
+        // several enabled languages: the key is on the letters page and cycles
+        assertTrue(keyboard.currentLayout!!.keys.any { it.type == io.github.namanwtf.kaon.keyboard.KeyType.LANGUAGE_SWITCH })
+        keyboard.listener!!.onLanguageSwitch()
+        assertEquals("de_qwertz", shown)
+        // one enabled language: a tap has nowhere to go and the language stays; the key itself is as on main
+        prefs.enabledLayouts = listOf("de_qwertz")
+        idle()
+        keyboard.listener!!.onLanguageSwitch()
+        assertEquals("de_qwertz", shown)
+        assertTrue(keyboard.currentLayout!!.keys.any { it.type == io.github.namanwtf.kaon.keyboard.KeyType.LANGUAGE_SWITCH })
+    }
+
+    @Test
     fun aLanguageChosenInTheSettingsReachesTheOpenKeyboard() {
         prefs.currentLayout = "fr_azerty"
         idle()

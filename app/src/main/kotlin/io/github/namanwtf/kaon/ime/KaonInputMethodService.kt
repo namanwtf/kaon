@@ -319,6 +319,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val kv = keyboardView ?: return
         kv.keyPreviewEnabled = prefs.keyPreview && !profile.isPassword
         kv.longPressDelayMs = prefs.longPressDelayMs.toLong()
+        kv.fasterBackspace = prefs.fasterBackspace
         kv.heightPercent = prefs.keyHeightPercent
         kv.oneHanded = when {
             !prefs.oneHanded -> OneHandedMode.OFF
@@ -345,13 +346,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.incognitoForce = prefs.incognitoForce
 
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
-        val gc = GestureConfig.from(prefs, profile, canSwitchLanguage = session.canSwitchLanguage(prefs.enabledLayouts))
+        val gc = GestureConfig.from(prefs, profile)
         c.flickWords = gc.predictsWords
         // switched on while a field is open: the hints need the engine, which is otherwise only prepared when a field starts
         if (inputViewStarted && !flickWasWanted && c.flickWords && c.suggestions) logic.prepareFlickWords(session.languageId)
         kv.flickHintsVisible = gc.hints
         gestures?.config = gc
-        applySpaceBar(kv, gc.spaceSwipe)
+        applySpaceBar(kv)
 
         val t = SystemPalette.resolve(this, prefs)
         if (t != theme) {
@@ -395,21 +396,21 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun refreshLayout() {
         val kv = keyboardView ?: return
         kv.setLayout(session.current())
-        applySpaceBar(kv, GestureConfig.from(prefs, profile, session.canSwitchLanguage(prefs.enabledLayouts)).spaceSwipe)
+        applySpaceBar(kv)
     }
 
-    /** The language's own name on the space bar, the layout only when two enabled layouts share a language, thin chevrons when swiping changes the language. */
-    private fun applySpaceBar(kv: KeyboardView, chevrons: Boolean) {
+    /** The language's own name on the space bar, the layout only when two enabled layouts share a language,. */
+    private fun applySpaceBar(kv: KeyboardView) {
         val current = session.language()
         if (prefs.spaceBarFullName) {
             // the older look: the layout's whole name ("English (QWERTY)")
-            kv.setSpaceBar(current.name, "", current.name, chevrons)
+            kv.setSpaceBar(current.name, "", current.name)
             return
         }
         val enabled = prefs.enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
         val text = SpaceBarText.of(current, enabled)
         val description = if (text.layoutName.isEmpty()) text.language else getString(R.string.key_layout_description, text.language, text.layoutName)
-        kv.setSpaceBar(text.language, text.variant, description, chevrons)
+        kv.setSpaceBar(text.language, text.variant, description)
     }
 
     private fun updateStrip() {
@@ -690,12 +691,6 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override fun onDeleteWord(words: Int): Boolean {
             dictation.onUserTyped()
             return logic.deleteWord(words)
-        }
-
-        override fun onSpaceSwipe(forward: Boolean): Boolean {
-            val next = session.adjacentLanguage(prefs.enabledLayouts, forward) ?: return false
-            setLanguage(next) // the same path as the globe key: announced to the system, the logic and the swipe decoder follow
-            return true
         }
 
         override fun onUndoWordDeletion() {

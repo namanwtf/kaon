@@ -68,11 +68,11 @@ class SpaceBarViewTest {
 
     @Test fun theSpokenDescriptionIsComplete() {
         val v = view()
-        v.setSpaceBar("English", "", "English, QWERTY layout", false)
+        v.setSpaceBar("English", "", "English, QWERTY layout")
         assertEquals("Space, English, QWERTY layout", description(v))
-        v.setSpaceBar("", "", "", false)
+        v.setSpaceBar("", "", "")
         assertEquals("Space", description(v))
-        v.setSpaceBar("Deutsch", "", "", false)
+        v.setSpaceBar("Deutsch", "", "")
         assertEquals("Space, Deutsch", description(v))
     }
 
@@ -80,7 +80,7 @@ class SpaceBarViewTest {
         for (width in listOf(1080, 720, 480, 320)) {
             val v = view(width)
             for ((name, variant) in listOf("English" to "", "English" to "Dvorak", "Bahasa Indonesia" to "", "Српски са дугим именом" to "QWERTY", "हिन्दी" to "InScript")) {
-                v.setSpaceBar(name, variant, "", false)
+                v.setSpaceBar(name, variant, "")
                 val bmp = render(v)
                 val key = Rect(); v.keyRect(spaceIndex(), key)
                 val ink = inkInSpace(v, bmp)
@@ -93,48 +93,15 @@ class SpaceBarViewTest {
         }
     }
 
-    @Test fun chevronsAppearOnlyWhenAskedAndStayInsideTheBar() {
+    @Test fun aLabelChangeIsPlainAndNeverAnimates() {
         val v = view()
-        v.setSpaceBar("English", "", "", false)
-        val plain = inkInSpace(v, render(v))
-        v.setSpaceBar("English", "", "", true)
-        val withChevrons = inkInSpace(v, render(v))
-        val key = Rect(); v.keyRect(spaceIndex(), key)
-        assertTrue(withChevrons.width() > plain.width(), "chevrons add ink at the ends: $plain vs $withChevrons")
-        assertTrue(withChevrons.left > key.left && withChevrons.right < key.right)
-        // dim at rest: the chevron pixels are fainter than the label's
-        v.setSpaceBar("English", "", "", true)
-    }
-
-    @Test fun theLabelSlidesInOnceAndThenEverythingStops() {
-        val v = view()
-        v.setSpaceBar("English", "", "", true)
+        v.setSpaceBar("English", "", "")
+        v.setSpaceBar("Deutsch", "", "")
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-        assertFalse(v.spaceSlideRunning)
-        v.spaceSlideDirection = -1
-        v.setSpaceBar("Deutsch", "", "", true)
-        assertTrue(v.spaceSlideRunning, "the new name slides in")
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-        assertFalse(v.spaceSlideRunning)
         assertFalse(v.isAnimating)
-        val frames = v.spaceSlideFrames
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
-        assertEquals(frames, v.spaceSlideFrames, "no frames once it has stopped")
-        // the same text again is no change and no animation
-        v.setSpaceBar("Deutsch", "", "", true)
-        assertFalse(v.spaceSlideRunning)
-        // the first text on an empty bar does not slide either
-        v.setSpaceBar("", "", "", true)
-        v.setSpaceBar("English", "", "", true)
-        assertFalse(v.spaceSlideRunning)
-    }
-
-    @Test fun theSlideCanBeSwitchedOff() {
-        val v = view()
-        v.spaceSlideEnabled = false
-        v.setSpaceBar("English", "", "", false)
-        v.setSpaceBar("Deutsch", "", "", false)
-        assertFalse(v.spaceSlideRunning)
+        val key = Rect(); v.keyRect(spaceIndex(), key)
+        val ink = inkInSpace(v, render(v))
+        assertTrue(ink.left > key.left && ink.right < key.right, "the name only, inside the bar")
     }
 
     @Test fun theOlderPropertySettersStillWork() {

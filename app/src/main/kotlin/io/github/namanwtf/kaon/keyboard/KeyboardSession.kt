@@ -55,20 +55,12 @@ class KeyboardSession(private val repo: LayoutRepository) {
      * The language after the current one in [enabled] (wrapping), or null if there is no other usable one.
      * Unknown ids are skipped.
      */
-    fun nextLanguage(enabled: List<String>): String? = adjacentLanguage(enabled, forward = true)
-
-    /** The language before the current one in [enabled] (wrapping), or null if there is no other usable one. */
-    fun previousLanguage(enabled: List<String>): String? = adjacentLanguage(enabled, forward = false)
-
-    /** True when there is another usable language to go to: what makes a swipe along the space bar worth offering. */
-    fun canSwitchLanguage(enabled: List<String>): Boolean = nextLanguage(enabled) != null
-
-    fun adjacentLanguage(enabled: List<String>, forward: Boolean): String? {
+    fun nextLanguage(enabled: List<String>): String? {
         val usable = enabled.filter { repo.getOrNull(it)?.isLetterPage == true }.distinct()
         if (usable.size < 2 && usable.firstOrNull() == languageId) return null
         if (usable.isEmpty()) return null
         val at = usable.indexOf(languageId)
-        val next = if (at < 0) (if (forward) usable.first() else usable.last()) else usable[(at + if (forward) 1 else -1).mod(usable.size)]
+        val next = usable[(at + 1) % usable.size]
         return if (next == languageId) null else next
     }
 }

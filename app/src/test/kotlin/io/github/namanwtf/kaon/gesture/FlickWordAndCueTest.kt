@@ -150,11 +150,28 @@ class FlickWordAndCueTest {
         assertEquals(listOf("text:e"), r.events.log, "a lift after sliding back is a plain press of the key")
     }
 
+    @Test fun aWordThatCannotBeDrawnOnTheKeyStillShowsInTheCueAndIsInserted() {
+        val r = rig()
+        r.view.heightPercent = 35
+        r.view.setRowBoost(0.5f)
+        r.layoutView()
+        r.words("e" to "Please")
+        r.settle()
+        val e = r.indexOfLetter("e")
+        val letter = android.graphics.RectF(); val digit = android.graphics.RectF(); val hint = android.graphics.RectF()
+        assertTrue(r.view.keyTextBounds(e, ShiftState.OFF, letter, digit, hint))
+        assertTrue(hint.isEmpty, "the keys are too short for a readable word: it is not drawn on the key")
+        val f = r.hold(e, -1.2f)
+        assertEquals("Please", r.view.flickCueWord, "the cue bubble above the finger shows the word instead")
+        r.send(lastDown, lastTime + 100, MotionEvent.ACTION_UP, listOf(f))
+        assertEquals(listOf("word:Please"), r.events.log)
+    }
+
     @Test fun theCueGoesWhenTheStrokeTurnsSlow() {
         val r = rig()
         r.words("e" to "Please")
         r.settle()
-        val f = r.hold(r.indexOfLetter("e"), -0.6f, ms = 60)
+        val f = r.hold(r.indexOfLetter("e"), -0.45f, ms = 60)
         assertNull(r.view.flickCueWord, "not far enough yet")
         // keep dragging up slowly: 700 ms in total is no flick
         val steps = 20
@@ -189,5 +206,62 @@ class FlickWordAndCueTest {
         r2.settle()
         r2.hold(r2.indexOfLetter("q"), -1.2f)
         assertNull(r2.view.flickCueWord)
+    }
+
+    // ---- the cue follows what a lift would do ----
+
+    @Test fun theCueFollowsTheWordWhenThePredictionsChangeUnderTheFinger() {
+        val r = rig()
+        val e = r.indexOfLetter("e")
+        r.words("e" to "Please")
+        r.settle()
+        r.hold(e, -1.2f)
+        assertEquals("Please", r.view.flickCueWord)
+        r.words("e" to "Pleasant")
+        assertNull(r.view.flickCueWord, "the old word is still the one drawn: nothing is on offer for a moment")
+        r.settle()
+        assertEquals("Pleasant", r.view.flickCueWord, "the cue is back with the new word")
+        r.words()
+        r.settle()
+        assertNull(r.view.flickCueWord, "no word any more: no cue")
+    }
+
+    @Test fun aLiftAfterTheWordWasWithdrawnTypesTheKey() {
+        val r = rig()
+        val e = r.indexOfLetter("e")
+        r.words("e" to "Please")
+        r.settle()
+        val f = r.hold(e, -1.2f)
+        r.words()
+        r.settle()
+        r.send(lastDown, lastTime + 50, MotionEvent.ACTION_UP, listOf(f))
+        assertEquals(listOf("text:e"), r.events.log)
+    }
+
+    @Test fun theCueEndsOnItsOwnWhenTheFingerRestsPastTheTimeLimit() {
+        val r = GestureRig(swipeTyping = false, attach = true, config = GestureRig.ALL_ON.copy(swipeLeftDelete = false))
+        r.words("e" to "Please")
+        r.settle()
+        val f = r.hold(r.indexOfLetter("e"), -1.2f)
+        assertEquals("Please", r.view.flickCueWord)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(300))
+        assertEquals("Please", r.view.flickCueWord, "still inside the 700 ms of a flick")
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
+        assertNull(r.view.flickCueWord, "700 ms after touch-down a lift is no flick any more: the cue is gone without a move")
+        r.send(lastDown, lastTime + 800, MotionEvent.ACTION_UP, listOf(f))
+        assertEquals(listOf("text:e"), r.events.log, "and the lift types the key")
+    }
+
+    @Test fun aSecondFingerThatCommitsTheFlickTakesTheCueAway() {
+        val r = rig()
+        r.words("e" to "Please")
+        r.settle()
+        val f = r.hold(r.indexOfLetter("e"), -1.2f)
+        assertEquals("Please", r.view.flickCueWord)
+        val (ax, ay) = r.centre(r.indexOfLetter("a"))
+        val g = GestureRig.Finger(1, ax, ay)
+        r.send(lastDown, lastTime + 10, MotionEvent.ACTION_POINTER_DOWN, listOf(f, g), actionIndex = 1)
+        assertNull(r.view.flickCueWord, "the second finger decided the first one's stroke")
+        assertEquals(listOf("word:Please"), r.events.log, "a flick that was already clear stays a flick")
     }
 }

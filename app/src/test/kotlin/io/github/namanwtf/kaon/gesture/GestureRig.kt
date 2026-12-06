@@ -43,9 +43,7 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     var onFlickLayerHook: ((LayerKind) -> Unit)? = null
     override fun onFlickLayer(target: LayerKind) { log += "flickLayer:$target"; onFlickLayerHook?.invoke(target) }
     var deleteResult = true
-    var spaceSwipeResult = true
     override fun onDeleteWord(words: Int): Boolean { log += if (words == 1) "deleteWord" else "deleteWord x$words"; return deleteResult }
-    override fun onSpaceSwipe(forward: Boolean): Boolean { log += if (forward) "spaceNext" else "spacePrevious"; return spaceSwipeResult }
     override fun onUndoWordDeletion() { log += "undoWord" }
     var undoAvailable = true
     override fun canUndoWordDeletion() = undoAvailable

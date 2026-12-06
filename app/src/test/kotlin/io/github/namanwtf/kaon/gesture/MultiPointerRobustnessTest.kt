@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class MultiPointerRobustnessTest {
-    private fun rig() = GestureRig(swipeTyping = false, config = GestureRig.ALL_ON.copy(spaceSwipe = true))
+    private fun rig() = GestureRig(swipeTyping = false, config = GestureRig.ALL_ON)
 
     @Test fun overlappingFingersOnDifferentKeysTypeBothKeys() {
         val r = rig()
@@ -24,12 +24,12 @@ class MultiPointerRobustnessTest {
         assertNull(r.view.flickCueWord)
     }
 
-    @Test fun aSecondFingerOnTheSpaceBarDuringASwipeStartsNoLanguageChange() {
+    @Test fun aSecondFingerDuringAQuickSpaceBarDragStartsNoPhantomGesture() {
         val r = rig()
         val space = r.indexOfType(KeyType.SPACE)
-        // finger one begins a swipe along the space bar; finger two lands on a letter 40 ms in
+        // finger one begins a quick drag along the space bar; finger two lands on a letter 40 ms in
         r.dragWithSecondFinger(space, 1.4f, 0f, durationMs = 110, second = r.indexOfLetter("a"), secondDownMs = 40)
-        assertTrue(r.events.log.none { it == "spaceNext" || it == "spacePrevious" }, r.events.log.toString())
+        assertTrue(r.events.log.none { it.startsWith("space") && it != "space" }, r.events.log.toString())
         assertTrue("text:a" in r.events.log, "the second finger typed its key: ${r.events.log}")
     }
 
@@ -69,10 +69,9 @@ class MultiPointerRobustnessTest {
         r.view.setFlickWords(listOf(FlickWord("e", "Please")))
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
         assertFalse(r.view.isAnimating, "hints faded in and the frame loop stopped")
-        r.view.setSpaceBar("English", "", "", true)
-        r.view.setSpaceBar("Deutsch", "", "", true) // slides
+        r.view.setSpaceBar("English", "", "")
+        r.view.setSpaceBar("Deutsch", "", "")
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2))
-        assertFalse(r.view.isAnimating, "the slide ended and the loop stopped")
-        assertFalse(r.view.spaceSlideRunning)
+        assertFalse(r.view.isAnimating, "a label change never starts an animation")
     }
 }
