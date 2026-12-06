@@ -33,8 +33,8 @@ done
 # is looked up once from the repository's main branch (Hugging Face names it in the x-repo-commit header) and printed, like an
 # UNPINNED hash; --require-pinned refuses it.
 models=(
-  "ggml-base-q5_1.bin|ggerganov/whisper.cpp|UNRESOLVED|50000000|200000000"
-  "ggml-silero-v6.2.0.bin|ggml-org/whisper-vad|UNRESOLVED|500000|20000000"
+  "ggml-base-q5_1.bin|ggerganov/whisper.cpp|5359861c739e955e79d9a303bcbc70fb988958b1|50000000|200000000"
+  "ggml-silero-v6.2.0.bin|ggml-org/whisper-vad|9ffd54a1e1ee413ddf265af9913beaf518d1639b|500000|20000000"
 )
 
 pin_for() {
