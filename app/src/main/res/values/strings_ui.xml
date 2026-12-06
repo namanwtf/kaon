@@ -109,11 +109,12 @@
     <string name="ui_ap_strength_system">System default</string>
     <string name="ui_ap_sound">Key sound</string>
     <string name="ui_ap_sound_summary">Play a soft click when you press a key.</string>
+    <string name="ui_ap_sound_system_off">Android\'s \u201cTouch sounds\u201d switch is off, so you will hear no key sound. Turn it on in Android\'s Sound settings (the name varies by phone).</string>
     <string name="ui_ap_volume">Click volume</string>
 
     <!-- languages -->
     <string name="ui_lang_title">Languages and layouts</string>
-    <string name="ui_lang_intro">The globe key on the keyboard visits the layouts you turn on, in this order.</string>
+    <string name="ui_lang_intro">The globe key on the keyboard visits the layouts you turn on, in this order. Holding the globe opens Android\'s own keyboard list, which keeps its own language choices.</string>
     <string name="ui_lang_in_use">In use</string>
     <string name="ui_lang_more">More layouts</string>
     <string name="ui_lang_last_used">Last used</string>
