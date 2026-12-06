@@ -46,8 +46,9 @@ class VoiceMicKeyTest : KeyboardTestBase() {
             Waits.SLOW_TIMEOUT_MS,
         )
         assertNotNull("the setup screen opened on the first tap (title '$micStep' or '$modelStep')", shown)
+        val title = shown!!.text // read before Back: the node is gone (stale) once the screen closes
         device.pressBack()
-        device.wait(Until.gone(By.text(shown!!.text)), Waits.DEFAULT_TIMEOUT_MS)
+        device.wait(Until.gone(By.text(title)), Waits.DEFAULT_TIMEOUT_MS)
         assertTrue("nothing was downloaded", VoiceModels(context).bytesOnDisk() == 0L)
     }
 }

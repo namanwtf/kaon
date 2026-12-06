@@ -104,8 +104,12 @@ class WhisperContext private constructor(handle: Long) : Recognizer {
             return frames.coerceIn(384, 1500)
         }
 
-        /** Flash attention when a model is loaded without saying (see docs/VOICE.md, "Memory", for the measurements). */
-        const val FLASH_ATTENTION = false
+        /**
+         * Flash attention when a model is loaded without saying: on, as whisper.cpp's own default. Measured on the x86_64
+         * emulator (docs/VOICE.md, "Memory"): about 55 MB less memory at the peak of a dictation and a little faster, the
+         * same text. Not run on an arm phone yet.
+         */
+        const val FLASH_ATTENTION = true
 
         private val loadLock = Any()
 

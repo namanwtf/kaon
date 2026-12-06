@@ -119,9 +119,9 @@ bool to_utf8(JNIEnv * env, jstring s, std::string & out) {
     return true;
 }
 
-// Flash attention for the models loaded from now on (WhisperContext.load sets it right before a load). Off by default;
-// see docs/VOICE.md, "Memory", for what it changes on a phone.
-std::atomic<bool> g_flash_attn{false};
+// Flash attention for the models loaded from now on (WhisperContext.load sets it right before a load). On by default, as
+// in whisper.cpp itself: it lowers the peak memory of a dictation (docs/VOICE.md, "Memory").
+std::atomic<bool> g_flash_attn{true};
 
 whisper_context_params model_params() {
     whisper_context_params cp = whisper_context_default_params();

@@ -437,7 +437,7 @@ Romanised dictation is not built: it would need a transliteration step after rec
 spelling per word would have to be shown or learned, since Hinglish has no standard spelling. Until then, the text that
 dictation inserts on that layout is Devanagari.
 
-## Latency, memory and battery (estimates, not measured)
+## Latency and battery (estimates, not measured)
 
 Nothing below was measured on a device; there was none. They are planning numbers from whisper.cpp's published
 behaviour, to be replaced by measurements.
@@ -447,12 +447,38 @@ behaviour, to be replaced by measurements.
   with 4 threads (the encoder pass over the 30 s window dominates and is fixed-cost); faster on flagships, slower on
   old 32-bit phones.
 * Partials: estimated every 1.5-2.5 s with the shortened window.
-* Memory while dictating: estimated 150-250 MB native (model plus compute buffers). Zero when idle.
+* Memory while dictating: see "Memory" below (measured on an emulator). Zero when idle.
 * Battery: dictation is short bursts of 2-4 CPU cores for a few seconds per utterance, then nothing. There is no
   background cost between dictations. The build targets baseline ARMv8 NEON; whisper.cpp's dot-product code paths are
   not enabled, so a variant built for `armv8.2-a+dotprod` selected at run time is a known follow-up that should cut
   inference time substantially on phones from 2018 on.
 * Size: add-on release APK, arm64: about 60 MB (1.8 MB code + 57 MB model + 0.9 MB VAD). Universal APK: about 65 MB.
+
+## Memory
+
+Measured by `VoiceModelOnDeviceTest` in the E2E workflow's keyboard job (run 47711401667, 2026-12-06): the API 34 x86_64
+emulator (4 GB RAM, 2 cores), the debug build of the keyboard app, `ggml-base-q5_1.bin` and the Silero detector downloaded with
+the app's own downloader from `voice-models-1` (60,592,851 bytes in 4.4 s, pins checked). One load, then a partial (shortened
+window) and a final transcription of a generated 3 s signal (silence and a 440 Hz tone, made in the test), 4 threads. PSS is
+what `dumpsys meminfo` reports, sampled every 200 ms; "Native Heap PSS" is `dumpsys meminfo` while the model was loaded;
+"allocated" is `Debug.getNativeHeapAllocatedSize()` sampled every 10 ms.
+
+| | flash attention off | flash attention on |
+| --- | --- | --- |
+| process PSS, peak over the baseline | +204 MB (192 to 397 MB) | +136 MB (204 to 340 MB) |
+| process PSS while loaded (`dumpsys meminfo`, TOTAL PSS) | 406 MB | 348 MB |
+| Native Heap PSS while loaded | 260 MB | 208 MB |
+| native heap allocated, peak over the baseline | +713 MB | +652 MB |
+| after close (allocated) | 49.6 MB (baseline 50.8) | 41.8 MB (baseline 49.6) |
+| load / partial + final | 54 ms / 35.8 s | 59 ms / 29.4 s |
+| text | "you" | "you" |
+
+* Flash attention is **on** (`WhisperContext.FLASH_ATTENTION`, also whisper.cpp's own default): about 55 MB less at the peak
+  (PSS and Native Heap PSS), a little faster, the same output. Both the keyboard and the add-on load with it.
+* "Allocated" is far above PSS because whisper.cpp reserves its compute and KV-cache buffers up front and touches only part
+  of them for a short dictation; what the phone really spends is the PSS line, and it all goes when the dictation ends.
+* Only x86_64 was measured (the CI emulators); arm64 and armeabi-v7a run the same code and were not run on a device. An
+  emulator's timings say nothing about a phone's: the 30 s are a software-emulated CPU on a shared CI runner.
 
 ## Building
 
