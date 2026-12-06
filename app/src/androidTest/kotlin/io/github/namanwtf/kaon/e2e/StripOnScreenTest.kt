@@ -33,6 +33,7 @@ class StripOnScreenTest : KeyboardTestBase() {
         val band = StripBand.find(device, context)
         assertTrue("the strip is above the keys: strip $band, keys $keys", band.bottom <= keys.top + 2 && band.height() > 0)
         StripBand.assertInk(instrumentation, band, "at field start")
+        StripBand.assertItemDrawn(device, instrumentation, context, "at field start")
     }
 
     @Test
@@ -43,6 +44,7 @@ class StripOnScreenTest : KeyboardTestBase() {
         emoji!!.click()
         assertNotNull("the panel did not open", device.wait(Until.findObject(By.desc(context.getString(R.string.emoji_back_to_letters))), Waits.SLOW_TIMEOUT_MS))
         StripBand.assertInk(instrumentation, StripBand.find(device, context), "with the emoji panel open")
+        StripBand.assertItemDrawn(device, instrumentation, context, "with the emoji panel open")
     }
 }
 
@@ -56,28 +58,51 @@ object StripBand {
     }
 
     /**
-     * The strip's background is the colour most of the band has; whatever it shows is drawn in other colours. Looked at
-     * again for a few seconds (the first words come once the dictionary has loaded), then asserted.
+     * The band's background is the colour most of it has; whatever the strip shows is drawn in other colours. A row that is
+     * nearly all ink is a hairline across the band, not content, and is not counted. Looked at again for a few seconds (the
+     * first words come once the dictionary has loaded), then asserted: a blank band, as on the phone with 0.1.6, has none.
      */
-    fun assertInk(instrumentation: android.app.Instrumentation, band: Rect, what: String) {
+    fun assertInk(instrumentation: android.app.Instrumentation, area: Rect, what: String, min: Int = MIN_INK) {
         val deadline = android.os.SystemClock.uptimeMillis() + Waits.DEFAULT_TIMEOUT_MS
         var ink: Int
         do {
             Waits.frames(3)
-            ink = ink(instrumentation, band)
-        } while (ink <= band.width() * 2 && android.os.SystemClock.uptimeMillis() < deadline)
-        assertTrue("the strip band ($band) is blank on screen $what: $ink pixels differ from its background", ink > band.width() * 2)
+            ink = ink(instrumentation, area)
+        } while (ink <= min && android.os.SystemClock.uptimeMillis() < deadline)
+        assertTrue("nothing drawn in the strip ($area) on screen $what: $ink pixels of content", ink > min)
     }
 
-    private fun ink(instrumentation: android.app.Instrumentation, band: Rect): Int {
+    /** Pixels of content in [area] of the screen: not its background colour, and not in a row that is a line across it. */
+    fun ink(instrumentation: android.app.Instrumentation, area: Rect): Int {
         val shot = instrumentation.uiAutomation.takeScreenshot()
         assertNotNull("no screenshot", shot)
+        fun at(x: Int, y: Int) = shot!!.getPixel(x.coerceIn(0, shot.width - 1), y.coerceIn(0, shot.height - 1))
         val counts = HashMap<Int, Int>()
-        for (y in band.top until band.bottom) for (x in band.left until band.right) {
-            val c = shot!!.getPixel(x.coerceIn(0, shot.width - 1), y.coerceIn(0, shot.height - 1))
-            counts[c] = (counts[c] ?: 0) + 1
-        }
+        for (y in area.top until area.bottom) for (x in area.left until area.right) at(x, y).let { counts[it] = (counts[it] ?: 0) + 1 }
         val background = counts.maxByOrNull { it.value }!!.key
-        return counts.filterKeys { it != background }.values.sum()
+        var ink = 0
+        for (y in area.top until area.bottom) {
+            var row = 0
+            for (x in area.left until area.right) if (at(x, y) != background) row++
+            if (row < area.width() * 4 / 5) ink += row
+        }
+        return ink
     }
+
+    /**
+     * Something the strip offers (a word, a toolbar button, an emoji), as a screen reader finds it, is drawn where it says it
+     * is: content in its own bounds, not only somewhere in the band.
+     */
+    fun assertItemDrawn(device: UiDevice, instrumentation: android.app.Instrumentation, context: android.content.Context, what: String) {
+        val desc = context.getString(R.string.suggestions_description)
+        val item = Waits.poll("something on the strip $what", Waits.SLOW_TIMEOUT_MS) {
+            device.findObject(By.desc(desc))?.children?.firstOrNull { c ->
+                !c.contentDescription.isNullOrEmpty() && c.visibleBounds.width() > 0 && c.visibleBounds.height() > 0
+            }
+        }
+        assertInk(instrumentation, item.visibleBounds, "where '${item.contentDescription}' is, $what", min = 20)
+    }
+
+    /** About a short word's glyphs at the strip's text size; a blank band has none. */
+    const val MIN_INK = 150
 }

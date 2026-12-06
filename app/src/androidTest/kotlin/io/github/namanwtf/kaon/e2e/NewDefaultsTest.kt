@@ -41,7 +41,15 @@ class NewDefaultsTest : KeyboardTestBase() {
     @Test
     fun theBarShowsWordsAtFieldStart() {
         openEditor()
-        StripBand.assertInk(instrumentation, StripBand.find(device, context), "at field start with the defaults")
+        val band = StripBand.find(device, context)
+        // a word the bar offers, as a screen reader finds it ("Suggestion: The"), and its letters drawn where it is
+        val prefix = context.getString(R.string.suggestion_slot, "")
+        val word = Waits.poll("a word on the bar at field start", Waits.SLOW_TIMEOUT_MS) {
+            device.findObject(By.descStartsWith(prefix))?.takeIf { (it.contentDescription?.length ?: 0) > prefix.length }
+        }
+        val slot = word.visibleBounds
+        StripBand.assertInk(instrumentation, slot, "where '${word.contentDescription}' is", min = 20)
+        StripBand.assertInk(instrumentation, band, "at field start with the defaults")
     }
 
     @Test
@@ -59,6 +67,7 @@ class NewDefaultsTest : KeyboardTestBase() {
         key!!.click()
         assertNotNull("the panel did not open", device.wait(Until.findObject(By.desc(desc(R.string.emoji_back_to_letters))), Waits.SLOW_TIMEOUT_MS))
         StripBand.assertInk(instrumentation, StripBand.find(device, context), "with the emoji panel open")
+        StripBand.assertItemDrawn(device, instrumentation, context, "with the emoji panel open")
     }
 
     @Test
