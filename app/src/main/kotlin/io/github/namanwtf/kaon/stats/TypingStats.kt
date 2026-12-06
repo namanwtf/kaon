@@ -35,18 +35,18 @@ class TypingStats(
     private val clock: () -> Long = { System.nanoTime() / 1_000_000L },
     private val flushIntervalMs: Long = FLUSH_INTERVAL_MS,
 ) {
-    private val counts: LongArray = store.read().copyOf(Counter.entries.size)
+    private val counts: LongArray = try { store.read().copyOf(Counter.entries.size) } catch (_: RuntimeException) { LongArray(Counter.entries.size) }
     private var dirty = false
     private var lastFlush = clock()
 
     /** Counting is on. Off: nothing is counted at all; the totals so far stay until [reset]. */
     @get:Synchronized
-    var enabled: Boolean = store.readEnabled()
+    var enabled: Boolean = try { store.readEnabled() } catch (_: RuntimeException) { PrefsStatsStore.DEFAULT_ENABLED }
         @Synchronized set(value) {
             if (field == value) return
             if (!value) flush() // what was counted before the switch is kept
             field = value
-            store.writeEnabled(value)
+            try { store.writeEnabled(value) } catch (_: RuntimeException) { /* the switch still holds for this run */ }
         }
 
     // ---- recorders: the input path ----
@@ -54,9 +54,13 @@ class TypingStats(
     /** The hook for any other feature: one line, `stats.record(Counter.EMOJI_PICKED)`. */
     @Synchronized
     fun record(counter: Counter, n: Int = 1) {
-        if (!enabled || n <= 0) return
-        counts[counter.ordinal] += n.toLong()
-        touched()
+        try {
+            if (!enabled || n <= 0) return
+            counts[counter.ordinal] += n.toLong()
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
     }
 
     /**
@@ -65,37 +69,53 @@ class TypingStats(
      */
     @Synchronized
     fun wordTapped(word: CharSequence, corrected: Boolean) {
-        if (!enabled || !hasLetter(word)) return
-        counts[Counter.WORDS_TAPPED.ordinal]++
-        if (corrected) counts[Counter.AUTOCORRECTED.ordinal]++
-        touched()
+        try {
+            if (!enabled || !hasLetter(word)) return
+            counts[Counter.WORDS_TAPPED.ordinal]++
+            if (corrected) counts[Counter.AUTOCORRECTED.ordinal]++
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
     }
 
     /** A swipe committed [word]: one word, and [swipeSaved] taps saved. */
     @Synchronized
     fun wordSwiped(word: CharSequence) {
-        if (!enabled || !hasLetter(word)) return
-        counts[Counter.WORDS_SWIPED.ordinal]++
-        counts[Counter.TAPS_SAVED.ordinal] += swipeSaved(word).toLong()
-        touched()
+        try {
+            if (!enabled || !hasLetter(word)) return
+            counts[Counter.WORDS_SWIPED.ordinal]++
+            counts[Counter.TAPS_SAVED.ordinal] += swipeSaved(word).toLong()
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
     }
 
     /** The user took back the swipe that committed [word] (backspace right after): it is as if it never happened. */
     @Synchronized
     fun swipeUndone(word: CharSequence) {
-        if (!enabled || !hasLetter(word)) return
-        take(Counter.WORDS_SWIPED, 1)
-        take(Counter.TAPS_SAVED, swipeSaved(word).toLong())
-        touched()
+        try {
+            if (!enabled || !hasLetter(word)) return
+            take(Counter.WORDS_SWIPED, 1)
+            take(Counter.TAPS_SAVED, swipeSaved(word).toLong())
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
     }
 
     /** A tap on the strip swapped the swiped word [old] for [new]: still one swiped word, the saving follows the new length. */
     @Synchronized
     fun swipeSwapped(old: CharSequence, new: CharSequence) {
-        if (!enabled || !hasLetter(new)) return
-        val delta = swipeSaved(new) - swipeSaved(old)
-        if (delta > 0) counts[Counter.TAPS_SAVED.ordinal] += delta.toLong() else take(Counter.TAPS_SAVED, -delta.toLong())
-        touched()
+        try {
+            if (!enabled || !hasLetter(new)) return
+            val delta = swipeSaved(new) - swipeSaved(old)
+            if (delta > 0) counts[Counter.TAPS_SAVED.ordinal] += delta.toLong() else take(Counter.TAPS_SAVED, -delta.toLong())
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
     }
 
     /**
@@ -104,10 +124,14 @@ class TypingStats(
      */
     @Synchronized
     fun wordChosen(word: CharSequence, typed: Int, byFlick: Boolean) {
-        if (!enabled || !hasLetter(word)) return
-        counts[(if (byFlick) Counter.WORDS_FLICKED else Counter.WORDS_PICKED).ordinal]++
-        counts[Counter.TAPS_SAVED.ordinal] += tapsSaved(word, typed).toLong()
-        touched()
+        try {
+            if (!enabled || !hasLetter(word)) return
+            counts[(if (byFlick) Counter.WORDS_FLICKED else Counter.WORDS_PICKED).ordinal]++
+            counts[Counter.TAPS_SAVED.ordinal] += tapsSaved(word, typed).toLong()
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
     }
 
     /**
@@ -116,10 +140,14 @@ class TypingStats(
      */
     @Synchronized
     fun autocorrectUndone() {
-        if (!enabled) return
-        counts[Counter.AUTOCORRECT_UNDONE.ordinal]++
-        take(Counter.WORDS_TAPPED, 1)
-        touched()
+        try {
+            if (!enabled) return
+            counts[Counter.AUTOCORRECT_UNDONE.ordinal]++
+            take(Counter.WORDS_TAPPED, 1)
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
     }
 
     // ---- reading and keeping ----
@@ -135,9 +163,13 @@ class TypingStats(
     @Synchronized
     fun flush() {
         if (!dirty) return
-        dirty = false
-        lastFlush = clock()
-        store.write(counts)
+        lastFlush = safeClock() // a failing write is not retried at every word
+        try {
+            store.write(counts)
+            dirty = false
+        } catch (_: Throwable) {
+            // the totals stay in memory and are written the next time; a stats failure must never reach typing
+        }
     }
 
     /** Sets every total to zero, now (the switch [enabled] is left as it is). */
@@ -145,9 +177,15 @@ class TypingStats(
     fun reset() {
         counts.fill(0L)
         dirty = false
-        lastFlush = clock()
-        store.write(counts)
+        try {
+            lastFlush = clock()
+            store.write(counts)
+        } catch (_: Throwable) {
+            dirty = true
+        }
     }
+
+    private fun safeClock(): Long = try { clock() } catch (_: RuntimeException) { lastFlush }
 
     private fun touched() {
         dirty = true

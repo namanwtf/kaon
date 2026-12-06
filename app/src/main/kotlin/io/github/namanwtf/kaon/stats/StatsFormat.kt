@@ -11,9 +11,9 @@ object StatsFormat {
     /** From here a card shows a short form (`1.2M`) so that it fits at any font size; TalkBack still reads [number]. */
     const val COMPACT_FROM = 1_000_000L
 
-    /** What a card shows: [number] below a million, the locale's short form above (`1.2M`, `1,2 Mio.`). */
-    fun display(value: Long, locale: Locale): String {
-        if (value < COMPACT_FROM) return number(value, locale)
+    /** What a card shows: [number] below [compactFrom] (a million, or a hundred thousand in narrow cards), the locale's short form above (`1.2M`, `1,2 Mio.`). */
+    fun display(value: Long, locale: Locale, compactFrom: Long = COMPACT_FROM): String {
+        if (value < compactFrom) return number(value, locale)
         return try {
             android.icu.text.CompactDecimalFormat.getInstance(locale, android.icu.text.CompactDecimalFormat.CompactStyle.SHORT).format(value)
         } catch (_: Exception) {

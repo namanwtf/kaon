@@ -298,12 +298,55 @@ class InputLogicStatsTest {
     }
 
     @Test
+    fun choosingTheWordAsItWasTypedFromTheStripIsATappedWord() {
+        start()
+        type("teh")
+        logic.onCandidate(1) // the strip's "as typed" slot, not the correction
+        val s = counts()
+        assertEquals("teh |", ed.dump())
+        assertEquals(1, s[Counter.WORDS_TAPPED])
+        assertEquals(0, s[Counter.WORDS_PICKED], "nothing was suggested, so nothing was picked")
+        assertEquals(0, s[Counter.TAPS_SAVED])
+        assertEquals(0, s[Counter.AUTOCORRECTED])
+    }
+
+    @Test
+    fun aRealSuggestionIsStillPickedNotTapped() {
+        start()
+        type("teh")
+        logic.onCandidate(0) // "the"
+        assertEquals(1, counts()[Counter.WORDS_PICKED])
+        assertEquals(0, counts()[Counter.WORDS_TAPPED])
+    }
+
+    /** Runs the same keys on a keyboard with a stats object and on one without: the field and the strip must match at every step. */
+    @Test
     fun withoutAStatsObjectTypingWorksAsBefore() {
         val plain = InputLogic(Provider(), Listener()) { now }
-        val field = FakeTextEditor()
-        plain.startInput(field, profile())
-        for (ch in "teh ") if (ch == ' ') plain.onSpace() else plain.onText(ch.toString())
-        assertEquals("the |", field.dump())
+        val plainField = FakeTextEditor()
+        plain.startInput(plainField, profile())
+        start()
+        val steps: List<Pair<String, (InputLogic) -> Unit>> = listOf(
+            "finish a corrected word" to { l -> for (ch in "teh ") if (ch == ' ') l.onSpace() else l.onText(ch.toString()) },
+            "undo the correction" to { l -> l.onDelete(0) },
+            "finish a plain word" to { l -> for (ch in " hello ") if (ch == ' ') l.onSpace() else l.onText(ch.toString()) },
+            "punctuation and enter" to { l -> l.onText("x"); l.onText(","); l.onText("y"); l.onEnter() },
+            "swipe commit" to { l -> l.onSwipeWords(listOf("hells", "hello", "hi")) },
+            "swap the swiped word" to { l -> l.onCandidate(2) },
+            "swipe commit again" to { l -> l.onSwipeWords(listOf("swiped")) },
+            "undo the swipe" to { l -> l.onDelete(0) },
+            "pick a completion" to { l -> for (ch in "wor") l.onText(ch.toString()); l.onCandidate(2) },
+            "pick the as-typed slot" to { l -> for (ch in "teh") l.onText(ch.toString()); l.onCandidate(1) },
+            "pick a next word" to { l -> l.onCandidate(0) },
+            "flick a word" to { l -> for (ch in "wo") l.onText(ch.toString()); l.onFlickWord("world") },
+            "dictation" to { l -> l.insertDictation("said aloud") },
+        )
+        for ((name, step) in steps) {
+            step(plain)
+            step(logic)
+            assertEquals(plainField.dump(), ed.dump(), "the text after: $name")
+        }
+        assertTrue(counts().wordsTyped > 0, "the with-stats keyboard did count")
     }
 
     @Test

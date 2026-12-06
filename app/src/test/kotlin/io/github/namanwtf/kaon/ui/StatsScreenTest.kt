@@ -6,7 +6,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -168,12 +171,95 @@ class StatsScreenTest {
         fill(); show(light, 2f); everyCardIsOnScreen()
     }
 
+    /**
+     * No number of the screen is cut off. The numbers are the texts that do not wrap (one line, no soft wrap): one is cut off when
+     * its natural width is more than the width it was given. (Wrapping texts cannot be cut off at their width.)
+     * Returns the font sizes of those texts, in the order found.
+     */
+    private fun assertNoTextClipped(what: String): List<Float> {
+        val nodes = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        assertTrue(nodes.size > 20, "$what: only ${nodes.size} texts found")
+        val sizes = ArrayList<Float>()
+        var numbers = 0
+        for (n in nodes) {
+            val out = ArrayList<TextLayoutResult>()
+            n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(out)
+            for (r in out) {
+                if (r.layoutInput.softWrap) continue
+                numbers++
+                sizes += r.layoutInput.style.fontSize.value
+                assertTrue(
+                    r.multiParagraph.intrinsics.maxIntrinsicWidth <= n.size.width + 1f,
+                    "$what: \"${r.layoutInput.text.text}\" is cut off (${r.multiParagraph.intrinsics.maxIntrinsicWidth} in ${n.size.width})",
+                )
+            }
+        }
+        assertTrue(numbers >= 9, "$what: only $numbers numbers found")
+        return sizes
+    }
+
+    @Test
+    fun numbersAreNotShrunkWhenTheyFit() {
+        fill()
+        var headline = 0f
+        var display = 0f
+        rule.setContent {
+            KaonTheme(dark) {
+                headline = MaterialTheme.typography.headlineMedium.fontSize.value
+                display = MaterialTheme.typography.displaySmall.fontSize.value
+                StatsScreen(stats, Learned()) {}
+            }
+        }
+        rule.waitForIdle()
+        val sizes = assertNoTextClipped("1x")
+        assertEquals(setOf(headline, display), sizes.toSet(), "the theme's headline and display sizes, untouched")
+    }
+
     @Test
     fun hugeNumbersStillFitTheirCardsAtTwiceTheFont() {
         stats.record(Counter.TAPS_SAVED, 987_654_321)
         stats.record(Counter.WORDS_TAPPED, 1_234_567)
         show(dark, 2f)
         everyCardIsOnScreen()
+        assertNoTextClipped("2x font")
+    }
+
+    private fun widestNumbersFit(theme: UiThemeSpec, scale: Float) {
+        stats.record(Counter.TAPS_SAVED, 999_999)
+        stats.record(Counter.AUTOCORRECTED, 99_999)
+        stats.record(Counter.AUTOCORRECT_UNDONE, 100_000)
+        stats.record(Counter.WORDS_PICKED, 12_345_678)
+        stats.record(Counter.WORDS_SWIPED, 88_888)
+        show(theme, scale, learned = Learned(987_654))
+        assertNoTextClipped("${scale}x")
+        // what is spoken is still the whole number
+        assertTrue(description("stat_saved").startsWith("999,999 "), description("stat_saved"))
+        assertTrue(description("stat_picked").startsWith("12,345,678 "), description("stat_picked"))
+    }
+
+    @Test
+    fun theWidestNumbersAreNotCutOffAtNormalFontInDark() = widestNumbersFit(dark, 1f)
+
+    @Test
+    fun theWidestNumbersAreNotCutOffAtNormalFontInLight() = widestNumbersFit(light, 1f)
+
+    @Test
+    fun theWidestNumbersAreNotCutOffAt115PercentFont() = widestNumbersFit(dark, 1.15f)
+
+    @Test
+    fun theWidestNumbersAreNotCutOffAt130PercentFontInLight() = widestNumbersFit(light, 1.3f)
+
+    @Test
+    fun theWidestNumbersAreNotCutOffAt150PercentFont() = widestNumbersFit(dark, 1.5f)
+
+    @Test
+    fun theWidestNumbersAreNotCutOffAtTwiceTheFontInLight() = widestNumbersFit(light, 2f)
+
+    @Test
+    fun theTapsSavedCardSaysItIsAnEstimate() {
+        show()
+        assertTrue(description("stat_saved").endsWith("Taps saved (estimate)"), description("stat_saved"))
     }
 
     @Test

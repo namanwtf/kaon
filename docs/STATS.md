@@ -8,9 +8,14 @@ how little it costs. Code: `app/src/main/kotlin/io/github/namanwtf/kaon/stats/`,
 
 One whole number per entry of `Counter`, in the app's own private preferences file `kaon_stats` (separate from the settings, so
 "Reset all settings" does not touch it). Nothing else: no text, no word, no app, no kind of field, no time of any key press, no
-per-day history. The file has `n_<name>` numbers and one `enabled` switch. There is no network code, no sharing and no export
-button for it. `StatsStorageTest` checks the file's keys and value types, that typed words never reach it, that `TypingStats`
-holds only numbers, and that the stats code uses no network, timer, thread, receiver, job or clipboard API.
+per-day history. The file has eight `n_<name>` numbers (one long per `Counter`) and one `enabled` switch. There is no sharing and
+no export button for it, and the file is not part of any backup (`allowBackup` is off). The one trace of time is the file's own
+modification time, which the system keeps for any file: it shows when the totals were last written (the keyboard hiding, or at
+most every five minutes of use), not when any word was typed.
+
+`StatsStorageTest` checks the file's keys and value types, that typed words never reach it, that `TypingStats` holds only numbers,
+and that the stats code uses no timer, thread, receiver, job or clipboard API. That the stats code has no network use is checked
+for every module, this one included, by the updater module's `NetworkIsolationTest`.
 
 | Total | Exactly what it counts |
 |---|---|
@@ -40,14 +45,19 @@ swiped word for another from the strip keeps one swiped word and follows the new
 
 The recorders are only reached through `InputLogic.counter`, which is the stats object only where `learns` (not incognito, no
 "no personalised learning" flag, not "no suggestions") and the field is one where Kaon handles whole words (not email, URL,
-password) and it is not a password field of any kind. The master switch **Count my typing** (on by default) turns everything
-off; the totals so far stay until **Reset stats**.
+password) and it is not a password field of any kind. Email address and web address fields are therefore not counted either, and
+the screen's "What is kept" text says so. The master switch **Count my typing** (on by default, see
+[DECISIONS.md](DECISIONS.md)) turns everything off; the totals so far stay until **Reset stats**.
+
+A stats failure never reaches typing: every recorder catches `RuntimeException`, a failing write keeps the totals in memory for
+the next flush (and is not retried at every word), and with no stats object attached (`InputLogic.stats == null`) typing is
+exactly what it was before this feature (tested step by step).
 
 ## Cost
 
 * **On the input path:** one method call per finished word (not per key): it looks at the letters of that one word, adds to an
   in-memory `LongArray` slot, sets a flag and reads the clock once. No allocation, no I/O.
-* **Disk:** one `SharedPreferences.apply()` of nine numbers when the keyboard hides, a field is left or the service ends, and
+* **Disk:** one `SharedPreferences.apply()` of eight numbers when the keyboard hides, a field is left or the service ends, and
   otherwise at most once per five minutes of use, only when a word was counted since the last write. Nothing is written when
   nothing changed. A process that is killed loses at most those five minutes.
 * **No timers, jobs, threads or receivers.** Nothing runs while the keyboard is not in use.

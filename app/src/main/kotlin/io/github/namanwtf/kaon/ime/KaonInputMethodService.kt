@@ -125,13 +125,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onDestroy() {
-        stats.flush()
         prefs.removeListener(prefListener)
         mainHandler.removeCallbacks(applyRunnable)
         dictation.release()
         swipe.release()
         provider.release()
         logic.releaseFlickWords()
+        stats.flush() // last, and it never throws: nothing above can be skipped because of it
         super.onDestroy()
     }
 

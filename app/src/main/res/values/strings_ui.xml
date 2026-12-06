@@ -160,7 +160,7 @@
     <string name="ui_priv_learned_intro_unavailable">Kaon remembers the words you use so it can suggest them. Clearing, exporting and importing them is not available in this build yet.</string>
     <string name="ui_priv_learned_count">Learned words: %1$d</string>
     <string name="ui_priv_clear">Clear learned words</string>
-    <string name="ui_priv_clear_summary">Forget everything Kaon has learned.</string>
+    <string name="ui_priv_clear_summary">Forget everything Kaon has learned. Your typing totals are kept.</string>
     <string name="ui_priv_clear_confirm_title">Clear learned words?</string>
     <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing. It cannot be undone.</string>
     <string name="ui_priv_clear_confirm_yes">Clear</string>
@@ -187,7 +187,7 @@
     <string name="ui_about_reset">Reset all settings</string>
     <string name="ui_about_reset_summary">Put every setting back to its default.</string>
     <string name="ui_about_reset_confirm_title">Reset all settings?</string>
-    <string name="ui_about_reset_confirm_body">Every setting goes back to its default. Words Kaon has learned are not touched.</string>
+    <string name="ui_about_reset_confirm_body">Every setting goes back to its default. Words Kaon has learned are not touched. Typing stats are kept; reset them under Typing stats.</string>
     <string name="ui_about_reset_confirm_yes">Reset</string>
     <string name="ui_licences_title">Open-source licences</string>
     <string name="ui_licences_intro">Kaon is built on the work of these projects. Thank you.</string>

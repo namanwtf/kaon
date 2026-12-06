@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,6 +39,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -67,6 +71,28 @@ import java.util.Locale
 
 /** One small card of the grid: what it shows is a total, what it says is a label. */
 private class StatCardSpec(val tag: String, val glyph: Glyph, val value: Long, @StringRes val label: Int)
+
+/**
+ * A number on one line that is never cut off: if it does not fit its width at the size of [style], it is drawn smaller until it
+ * does (a safety net; the grid picks the number of columns and the short form so that this is rare).
+ */
+@Composable
+private fun FitNumber(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    var scale by remember(text, style) { mutableFloatStateOf(1f) }
+    val sized = if (scale >= 1f) style else style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
+    Text(
+        text,
+        modifier,
+        color = color,
+        style = sized,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        onTextLayout = { if (it.didOverflowWidth && scale > MIN_NUMBER_SCALE) scale *= 0.92f },
+    )
+}
+
+private const val MIN_NUMBER_SCALE = 0.45f
 
 /**
  * Settings, Typing stats: a few totals about how you type, kept on this phone (see [TypingStats]). A large card for the words
@@ -206,7 +232,7 @@ private fun LearnedCard(count: Int?, locale: Locale) {
             GlyphIcon(Glyph.BOOK, ink, size = 24.dp)
             Text(label, style = MaterialTheme.typography.titleMedium, color = ink)
         }
-        Text(shown, style = MaterialTheme.typography.displaySmall, color = ink, maxLines = 1, overflow = TextOverflow.Clip)
+        FitNumber(shown, MaterialTheme.typography.displaySmall, ink)
         Text(stringResource(R.string.ui_stats_learned_note), style = MaterialTheme.typography.bodyMedium, color = ink)
     }
 }
@@ -230,7 +256,7 @@ private fun ShareCard(s: StatsSnapshot, locale: Locale) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             GlyphBadge(Glyph.GESTURE)
             Column(Modifier.weight(1f)) {
-                Text(percent, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                FitNumber(percent, MaterialTheme.typography.headlineMedium, MaterialTheme.colorScheme.onSurface)
                 Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -245,19 +271,30 @@ private fun ShareCard(s: StatsSnapshot, locale: Locale) {
     }
 }
 
-/** The small cards: two columns, one where the font is large or the window narrow. */
+/**
+ * The small cards: two columns where the widest number a card can show (99,999: bigger ones use the short form) fits inside one
+ * at the current font size, otherwise one column, where numbers up to 999,999 are written out.
+ */
 @Composable
 private fun StatGrid(cards: List<StatCardSpec>, locale: Locale) {
-    val fontScale = LocalDensity.current.fontScale
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.headlineMedium
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (fontScale > 1.15f || maxWidth < 300.dp) 1 else 2
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val twoColumnInner = (maxWidth - CARD_GAP) / 2 - CARD_PADDING * 2
+        val widest = remember(locale, style, density) {
+            measurer.measure(StatsFormat.number(99_999, locale), style, maxLines = 1, softWrap = false).size.width
+        }
+        // two columns only where the widest number fits a card, and not at very large text, where one wide card reads better
+        val columns = if (density.fontScale <= MAX_TWO_COLUMN_FONT_SCALE && with(density) { twoColumnInner.toPx() } >= widest) 2 else 1
+        val compactFrom = if (columns == 2) 100_000L else StatsFormat.COMPACT_FROM
+        Column(verticalArrangement = Arrangement.spacedBy(CARD_GAP)) {
             for (row in cards.chunked(columns)) {
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
                 ) {
-                    for (card in row) StatCard(card, locale, Modifier.weight(1f).fillMaxHeight())
+                    for (card in row) StatCard(card, locale, compactFrom, Modifier.weight(1f).fillMaxHeight())
                     // a last card alone in its row keeps its width
                     if (row.size < columns) Spacer(Modifier.weight((columns - row.size).toFloat()))
                 }
@@ -266,8 +303,12 @@ private fun StatGrid(cards: List<StatCardSpec>, locale: Locale) {
     }
 }
 
+private val CARD_GAP = 8.dp
+private const val MAX_TWO_COLUMN_FONT_SCALE = 1.5f
+private val CARD_PADDING = 16.dp
+
 @Composable
-private fun StatCard(card: StatCardSpec, locale: Locale, modifier: Modifier = Modifier) {
+private fun StatCard(card: StatCardSpec, locale: Locale, compactFrom: Long, modifier: Modifier = Modifier) {
     val label = stringResource(card.label)
     val description = stringResource(R.string.ui_stats_card_a11y, StatsFormat.number(card.value, locale), label)
     Column(
@@ -276,19 +317,13 @@ private fun StatCard(card: StatCardSpec, locale: Locale, modifier: Modifier = Mo
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .heightIn(min = 120.dp)
-            .padding(16.dp)
+            .padding(CARD_PADDING)
             .clearAndSetSemantics { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         GlyphBadge(card.glyph)
         Column {
-            Text(
-                StatsFormat.display(card.value, locale),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-            )
+            FitNumber(StatsFormat.display(card.value, locale, compactFrom), MaterialTheme.typography.headlineMedium, MaterialTheme.colorScheme.onSurface)
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

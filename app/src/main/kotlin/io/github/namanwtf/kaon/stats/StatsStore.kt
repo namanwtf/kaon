@@ -33,7 +33,7 @@ class PrefsStatsStore(private val prefs: SharedPreferences) : StatsStore {
         editor.apply()
     }
 
-    override fun readEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, true)
+    override fun readEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, DEFAULT_ENABLED)
 
     override fun writeEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
@@ -42,12 +42,15 @@ class PrefsStatsStore(private val prefs: SharedPreferences) : StatsStore {
     companion object {
         const val FILE_NAME = "kaon_stats"
         const val KEY_ENABLED = "enabled"
+
+        /** Whether counting is on until the user says otherwise. Deliberately on: see docs/DECISIONS.md, "Typing stats". The one line to flip. */
+        const val DEFAULT_ENABLED = true
         const val PREFIX = "n_"
     }
 }
 
 /** Totals kept only while the process lives: for previews, tests and builds without storage. */
-class MemoryStatsStore(private var enabled: Boolean = true) : StatsStore {
+class MemoryStatsStore(private var enabled: Boolean = PrefsStatsStore.DEFAULT_ENABLED) : StatsStore {
     private var values = LongArray(Counter.entries.size)
 
     /** How many times [write] was called (tests count disk writes with it). */

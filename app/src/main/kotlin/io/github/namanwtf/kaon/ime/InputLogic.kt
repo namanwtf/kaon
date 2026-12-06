@@ -704,6 +704,7 @@ class InputLogic(
         rejectedWord = null
         val before = composing.isEmpty()
         val typedChars = composing.codePointCount(0, composing.length)
+        val sameAsTyped = composing.isNotEmpty() && text.contentEquals(composing) // the strip's own "as typed" slot
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
         if (before) restorePendingSpace(ed, text)
         val next = ed.textAfter(1)
@@ -722,7 +723,8 @@ class InputLogic(
             provider.onWordCommitted(text, previous, languageId)
             if (picked) provider.onSuggestionPicked(text, previous, languageId)
         }
-        counter?.wordChosen(text, typedChars, byFlick = !picked)
+        // choosing the word exactly as it was typed is still a typed word, not a suggestion
+        if (sameAsTyped) counter?.wordTapped(text, corrected = false) else counter?.wordChosen(text, typedChars, byFlick = !picked)
     }
 
     /**

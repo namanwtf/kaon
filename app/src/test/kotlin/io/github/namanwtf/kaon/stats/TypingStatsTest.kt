@@ -311,4 +311,93 @@ class TypingStatsTest {
         assertEquals(100, StatsFormat.percentValue(7.0), "out of range is clamped")
         assertEquals(0, StatsFormat.percentValue(-1.0))
     }
+
+    // ---- a stats failure never reaches typing ----
+
+    /** A store whose every call fails the way a full disk or a broken preferences file can. */
+    private class BrokenStore(private val error: Throwable = IllegalStateException("broken")) : StatsStore {
+        var writeAttempts = 0
+        var failWrites = true
+        var failReads = true
+        private val good = MemoryStatsStore()
+        override fun read(): LongArray = if (failReads) throw error else good.read()
+        override fun write(values: LongArray) {
+            writeAttempts++
+            if (failWrites) throw error
+            good.write(values)
+        }
+        override fun readEnabled(): Boolean = if (failReads) throw error else true
+        override fun writeEnabled(enabled: Boolean) = throw error
+    }
+
+    @Test
+    fun aStoreThatCannotBeReadStartsAtZeroAndCountingOn() {
+        val s = TypingStats(BrokenStore(), { now })
+        assertTrue(s.snapshot().isEmpty)
+        assertTrue(s.enabled, "the default holds when the switch cannot be read")
+        s.wordTapped("hello", corrected = false)
+        assertEquals(1, s.snapshot().wordsTyped)
+    }
+
+    @Test
+    fun everyRecorderSurvivesAFailingStoreAndAFailingClock() {
+        var broken = false
+        val failing = BrokenStore()
+        val s = TypingStats(failing, { if (broken) throw IllegalStateException("clock") else now }, 1_000L)
+        broken = true
+        s.record(Counter.EMOJI_PICKED)
+        s.wordTapped("hello", corrected = true)
+        s.wordSwiped("hello")
+        s.swipeSwapped("hello", "hi")
+        s.swipeUndone("hi")
+        s.wordChosen("because", 3, byFlick = false)
+        s.autocorrectUndone()
+        s.flush()
+        s.reset()
+        s.enabled = false
+        assertFalse(s.enabled, "the switch holds for this run even when it cannot be written")
+    }
+
+    @Test
+    fun aFailedWriteKeepsTheTotalsAndIsWrittenNextTime() {
+        val failing = BrokenStore()
+        val s = TypingStats(failing, { now })
+        s.wordTapped("hello", corrected = false)
+        s.flush()
+        assertEquals(1, failing.writeAttempts)
+        assertEquals(1, s.snapshot().wordsTyped, "still counted in memory")
+        failing.failWrites = false
+        s.flush()
+        assertEquals(2, failing.writeAttempts, "the totals were still marked as unwritten")
+        s.flush()
+        assertEquals(2, failing.writeAttempts, "and are written once")
+    }
+
+    @Test
+    fun aFailingWriteIsNotRetriedAtEveryWord() {
+        val failing = BrokenStore()
+        val s = TypingStats(failing, { now }, 1_000L)
+        s.wordTapped("a1", corrected = false)
+        now += 1_000
+        s.wordTapped("b2", corrected = false) // the interval passed: one attempt
+        assertEquals(1, failing.writeAttempts)
+        repeat(50) { s.wordTapped("word", corrected = false) }
+        assertEquals(1, failing.writeAttempts, "the next try waits for the next interval")
+    }
+
+    @Test
+    fun anErrorThatIsNotARuntimeExceptionDuringAWriteStaysInTheFlush() {
+        val s = TypingStats(BrokenStore(java.io.IOError(RuntimeException("disk"))).also { it.failReads = false }, { now })
+        s.wordTapped("hello", corrected = false)
+        s.flush()
+        assertEquals(1, s.snapshot().wordsTyped)
+    }
+
+    @Test
+    fun aResetThatCannotBeWrittenStillZeroesWhatTheScreenShows() {
+        val s = TypingStats(BrokenStore(), { now })
+        s.wordTapped("hello", corrected = false)
+        s.reset()
+        assertTrue(s.snapshot().isEmpty)
+    }
 }
