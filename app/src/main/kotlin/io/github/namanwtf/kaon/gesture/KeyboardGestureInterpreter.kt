@@ -199,6 +199,7 @@ class KeyboardGestureInterpreter(
                 view.consumeShift()
                 view.feedback.tick(view)
                 outcome = Outcome.CONSUMED
+                view.noteTyped()
                 host.onFlickWord(cased)
             }
             is KeyAction.InsertAlternate -> {
@@ -206,6 +207,7 @@ class KeyboardGestureInterpreter(
                 view.consumeShift()
                 view.feedback.tick(view)
                 outcome = Outcome.CONSUMED
+                view.noteTyped()
                 host.onFlickSymbol(text)
             }
             is KeyAction.SwitchLayer -> {
@@ -217,6 +219,7 @@ class KeyboardGestureInterpreter(
             KeyAction.DeletePreviousWord -> {
                 view.feedback.tick(view)
                 outcome = Outcome.CONSUMED
+                view.noteTyped()
                 host.onDeleteWord()
             }
             KeyAction.UndoWord -> {

@@ -120,6 +120,15 @@ class KeyboardGeometry {
         }
     }
 
+    /**
+     * Forgets the keys: [keyAt] answers -1 and nothing is drawn until the next [layout]. For the moment between a new page
+     * being set on the view and the view being measured, when the arrays still describe the old page.
+     */
+    fun invalidate() {
+        keyCount = 0
+        rowCount = 0
+    }
+
     /** Index of the key under (x, y), or -1 when the point is outside the keyboard's area horizontally. */
     fun keyAt(x: Float, y: Float): Int {
         if (keyCount == 0 || x < hitMinX || x > hitMaxX) return -1

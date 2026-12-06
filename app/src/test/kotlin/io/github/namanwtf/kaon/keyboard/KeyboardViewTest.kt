@@ -150,6 +150,11 @@ class KeyboardViewTest {
         view.oneHanded = OneHandedMode.RIGHT
         view.setLayout(SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.SYMBOLS1, FieldVariant.TEXT, false))
         view.spaceLabel = "again"
+        // changed on purpose (it used to answer with the old page's rectangles): until the new page is measured nothing may
+        // index its keys with the old geometry
+        assertFalse(view.keyRect(0, Rect()))
+        view.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
         assertTrue(view.keyRect(0, Rect()))
     }
 

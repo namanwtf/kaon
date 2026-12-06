@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
+import android.view.ViewConfiguration
 import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -105,6 +106,7 @@ class KeyboardView(context: Context) : View(context) {
     // ---- state ----
 
     private val density = resources.displayMetrics.density
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private var layout: KeyboardLayout? = null
     private val geometry = KeyboardGeometry()
     private val shift = ShiftStateMachine()
@@ -154,6 +156,9 @@ class KeyboardView(context: Context) : View(context) {
     private var rowHeight = 0f
     private var hysteresis = 0f
     private var swipeSlop = 0f
+
+    /** Finger travel (px) that ends a pending long press: the finger is going somewhere, not holding the key. */
+    private var longPressSlop = 0f
     private var baseTextSize = 0f
     private var laidOutWidth = -1
     private var needsRelayout = true
@@ -208,6 +213,11 @@ class KeyboardView(context: Context) : View(context) {
         /** The swipe was abandoned after it started (a second finger came down): lifting this finger types nothing. */
         var dropOnUp = false
         var longPressFired = false
+
+        /** Where the key under this pointer was pressed (down, or the slide onto a neighbour); the long press is measured from here. */
+        var pressX = 0f
+        var pressY = 0f
+        var longPressArmed = false
         var repeatCount = 0
         var onSideButton = false
         var popupOpen = false
@@ -259,6 +269,8 @@ class KeyboardView(context: Context) : View(context) {
         if (newLayout === layout) return
         cancelAllPointers()
         layout = newLayout
+        // the geometry describes the previous page until the next measure: no touch or draw may index the new keys with it
+        geometry.invalidate()
         a11y.invalidateRoot()
         val n = newLayout.keys.size
         if (pressCount.size < n) {
@@ -450,7 +462,8 @@ class KeyboardView(context: Context) : View(context) {
         sideRight = if (oneHanded == OneHandedMode.RIGHT) areaLeft else w.toFloat()
         geometry.layout(l, w.toFloat(), areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop)
         hysteresis = rowHeight * 0.22f
-        swipeSlop = rowHeight * 0.9f
+        swipeSlop = maxOf(rowHeight * 0.9f, SWIPE_SLOP_TOUCH_SLOPS * touchSlop)
+        longPressSlop = maxOf(rowHeight * 0.45f, 2f * touchSlop)
         baseTextSize = rowHeight * 0.40f
         cornerRadius = theme.cornerRadiusFraction * (rowHeight - vGap)
         computeTextSizes(l)
@@ -506,6 +519,130 @@ class KeyboardView(context: Context) : View(context) {
         host.onLetterKeys(LetterKeyGeometry(letters, le, to, ri, bo, width.toFloat(), height.toFloat(), l.id))
     }
 
+    // ---- swipe trail: a short fading line behind the finger while a swipe-typing stroke is in progress ----
+
+    private val trailX = FloatArray(TRAIL_CAPACITY)
+    private val trailY = FloatArray(TRAIL_CAPACITY)
+    private val trailT = LongArray(TRAIL_CAPACITY)
+    private var trailFirst = 0
+    private var trailSize = 0
+
+    /** The trail is on screen: a swipe is under way or has just ended and its tail is still fading. */
+    private var trailShown = false
+    private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+
+    /** Points of the trail right now (for tests). */
+    internal val trailPoints: Int get() = if (trailShown) trailSize else 0
+
+    private fun trailAdd(x: Float, y: Float) {
+        if (!x.isFinite() || !y.isFinite()) return
+        val minStep = TRAIL_MIN_STEP_DP * density
+        if (trailSize > 0) {
+            val last = (trailFirst + trailSize - 1) % TRAIL_CAPACITY
+            val dx = x - trailX[last]
+            val dy = y - trailY[last]
+            if (dx * dx + dy * dy < minStep * minStep) return
+        }
+        if (trailSize == TRAIL_CAPACITY) {
+            trailFirst = (trailFirst + 1) % TRAIL_CAPACITY
+            trailSize--
+        }
+        val i = (trailFirst + trailSize) % TRAIL_CAPACITY
+        trailX[i] = x; trailY[i] = y; trailT[i] = SystemClock.uptimeMillis()
+        trailSize++
+        if (trailShown) {
+            if (trailSize > 1) {
+                val p = (i + TRAIL_CAPACITY - 1) % TRAIL_CAPACITY
+                val pad = TRAIL_WIDTH_DP * density
+                invalidateRect(minOf(x, trailX[p]) - pad, minOf(y, trailY[p]) - pad, maxOf(x, trailX[p]) + pad, maxOf(y, trailY[p]) + pad)
+            }
+            startAnimation()
+        }
+    }
+
+    private fun clearTrail() {
+        if (trailSize > 0 && trailShown) invalidateTrail()
+        trailSize = 0
+        trailFirst = 0
+        trailShown = false
+    }
+
+    private fun invalidateTrail() {
+        var l = Float.MAX_VALUE; var t = Float.MAX_VALUE; var r = -Float.MAX_VALUE; var b = -Float.MAX_VALUE
+        for (k in 0 until trailSize) {
+            val i = (trailFirst + k) % TRAIL_CAPACITY
+            if (trailX[i] < l) l = trailX[i]
+            if (trailX[i] > r) r = trailX[i]
+            if (trailY[i] < t) t = trailY[i]
+            if (trailY[i] > b) b = trailY[i]
+        }
+        if (l > r) return
+        val pad = TRAIL_WIDTH_DP * density
+        invalidateRect(l - pad, t - pad, r + pad, b + pad)
+    }
+
+    /** One animation frame of the trail: the oldest points expire. True while there is a trail left to fade. */
+    private fun stepTrail(now: Long): Boolean {
+        if (!trailShown) return false
+        if (trailSize > 0) invalidateTrail()
+        while (trailSize > 0 && now - trailT[trailFirst] >= TRAIL_LIFE_MS) {
+            trailFirst = (trailFirst + 1) % TRAIL_CAPACITY
+            trailSize--
+        }
+        if (trailSize == 0) {
+            trailShown = false
+            return false
+        }
+        return true
+    }
+
+    private fun drawTrail(c: Canvas) {
+        val now = SystemClock.uptimeMillis()
+        val base = theme.accentKeyFill
+        var prev = (trailFirst) % TRAIL_CAPACITY
+        for (k in 1 until trailSize) {
+            val i = (trailFirst + k) % TRAIL_CAPACITY
+            val life = 1f - (now - trailT[i]).coerceAtLeast(0L).toFloat() / TRAIL_LIFE_MS
+            if (life > 0f) {
+                trailPaint.color = withAlpha(base, TRAIL_MAX_ALPHA * life)
+                trailPaint.strokeWidth = TRAIL_WIDTH_DP * density * (0.35f + 0.65f * life)
+                c.drawLine(trailX[prev], trailY[prev], trailX[i], trailY[i], trailPaint)
+            }
+            prev = i
+        }
+    }
+
+    // ---- system back gesture: the edges of the keys belong to the keyboard ----
+
+    private val exclusionLeft = Rect()
+    private val exclusionRight = Rect()
+    private val exclusionRects = listOf(exclusionLeft, exclusionRight)
+
+    /**
+     * Keeps the system's back gesture off the left and right edge strips of the keys (a slide that starts at the first or
+     * last key of a row, swipe typing from `q` or `p`, a slide towards the middle from the delete key), where the gesture
+     * navigation would otherwise take the touch. The system honours at most [EXCLUSION_MAX_HEIGHT_DP] per edge, so the strips
+     * cover the lowest rows up to that height. API 29 and later; does nothing before.
+     */
+    private fun updateGestureExclusion(w: Int, h: Int) {
+        if (w <= 0 || h <= 0) return
+        val edge = minOf(EXCLUSION_EDGE_DP * density, w / 4f).toInt()
+        val bottom = (h - padBottom).toInt().coerceIn(0, h)
+        val top = maxOf(padTop.toInt(), bottom - (EXCLUSION_MAX_HEIGHT_DP * density).toInt()).coerceIn(0, bottom)
+        if (exclusionLeft.right == edge && exclusionLeft.top == top && exclusionLeft.bottom == bottom && exclusionRight.left == w - edge) return
+        exclusionLeft.set(0, top, edge, bottom)
+        exclusionRight.set(w - edge, top, w, bottom)
+        ViewCompat.setSystemGestureExclusionRects(this, exclusionRects)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        updateGestureExclusion(right - left, bottom - top)
+    }
+
     // ---- drawing ----
 
     override fun onDraw(canvas: Canvas) {
@@ -523,6 +660,7 @@ class KeyboardView(context: Context) : View(context) {
             drawKey(canvas, l.keys[i], i, left, top, right, bottom, shifted)
         }
         if (oneHanded != OneHandedMode.OFF) drawSideButton(canvas)
+        if (trailShown && trailSize > 1) drawTrail(canvas)
         drawOverlays(canvas, l, shifted)
     }
 
@@ -790,6 +928,10 @@ class KeyboardView(context: Context) : View(context) {
         if (layout == null) return false
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                // ACTION_DOWN is the first finger of a new touch sequence: no pointer can genuinely be down. A tracker that is
+                // still active lost its UP or CANCEL; it would otherwise count as a second finger for good and switch off
+                // swipe typing and the gestures until the view is hidden.
+                if (e.actionMasked == MotionEvent.ACTION_DOWN && activePointers > 0) cancelAllPointers()
                 val i = e.actionIndex
                 onDown(e.getPointerId(i), e.getX(i), e.getY(i), e.eventTime)
             }
@@ -836,7 +978,11 @@ class KeyboardView(context: Context) : View(context) {
         val l = layout ?: return
         val t = trackers[id]
         if (t.active) releasePointer(t)
-        val k = geometry.keyAt(x, y)
+        // A swipe is under way (the first finger has left its key) and another finger lands: a resting thumb or palm, not a
+        // keystroke. It is tracked so that its lift is understood, but it types nothing and the swipe goes on.
+        val restingFinger = activePointers > 0 && swipeUnderWay(t)
+        var k = if (restingFinger) -1 else geometry.keyAt(x, y)
+        if (k >= l.keys.size) k = -1 // the geometry can lag behind the page for a moment
         t.active = true
         t.pointerId = id
         t.keyIndex = k
@@ -847,8 +993,8 @@ class KeyboardView(context: Context) : View(context) {
         t.downX = x; t.downY = y; t.downTime = time
         t.lastX = x; t.lastY = y
         t.claimed = false; t.swipeCandidate = false; t.swiping = false; t.dropOnUp = false
-        t.longPressFired = false; t.repeatCount = 0; t.popupOpen = false; t.previewShown = false
-        t.onSideButton = k < 0 && oneHanded != OneHandedMode.OFF && x >= sideLeft && x <= sideRight
+        t.longPressFired = false; t.longPressArmed = false; t.repeatCount = 0; t.popupOpen = false; t.previewShown = false
+        t.onSideButton = !restingFinger && k < 0 && oneHanded != OneHandedMode.OFF && x >= sideLeft && x <= sideRight
         activePointers++
         if (k < 0) return
 
@@ -867,9 +1013,17 @@ class KeyboardView(context: Context) : View(context) {
             val host = swipeHost
             if (host != null && host.isEnabled()) {
                 t.swipeCandidate = true
+                clearTrail()
                 host.onStrokeStart(x, y, time)
+                trailAdd(x, y)
             }
         }
+    }
+
+    /** True if a pointer other than [self] is in the middle of a swipe-typing stroke that has left its first key. */
+    private fun swipeUnderWay(self: Tracker): Boolean {
+        for (o in trackers) if (o !== self && o.active && o.swiping) return true
+        return false
     }
 
     /** Visual and audible press of key [k] by pointer [t], plus the timers that belong to it. */
@@ -886,12 +1040,17 @@ class KeyboardView(context: Context) : View(context) {
             }
             KeyType.DELETE -> {
                 t.repeatCount = 0
+                noteTyped()
                 listener?.onDelete(0)
                 postDelayed(t.repeat, REPEAT_START_MS)
             }
             else -> {
                 if (keyPreviewEnabled && key.isTypingKey && key.label.isNotBlank()) showPreview(t, k, key)
-                if (key.popups.isNotEmpty() || key.type == KeyType.LANGUAGE_SWITCH) postDelayed(t.longPress, longPressDelayMs)
+                if (key.popups.isNotEmpty() || key.type == KeyType.LANGUAGE_SWITCH) {
+                    t.pressX = t.lastX; t.pressY = t.lastY
+                    t.longPressArmed = true
+                    postDelayed(t.longPress, longPressDelayMs)
+                }
             }
         }
     }
@@ -937,6 +1096,15 @@ class KeyboardView(context: Context) : View(context) {
             return
         }
         if (t.keyIndex < 0) return
+        // the finger is going somewhere: the long press (popup, language picker) is not coming any more
+        if (t.longPressArmed && !t.popupOpen) {
+            val mx = x - t.pressX
+            val my = y - t.pressY
+            if (mx * mx + my * my > longPressSlop * longPressSlop) {
+                t.longPressArmed = false
+                removeCallbacks(t.longPress)
+            }
+        }
         if (touchInterpreter.onMove(sample, gestureHost) == TouchClaim.CLAIMED) {
             t.claimed = true
             if (t.swipeCandidate) cancelSwipe(t) // a gesture, not a word
@@ -965,6 +1133,8 @@ class KeyboardView(context: Context) : View(context) {
                 val dy = y - t.downY
                 if (dx * dx + dy * dy > swipeSlop * swipeSlop) {
                     t.swiping = true
+                    trailShown = true
+                    startAnimation()
                     releaseVisuals(t)
                 }
             }
@@ -989,6 +1159,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun swipePoint(t: Tracker, x: Float, y: Float, time: Long) {
         swipeHost?.onStrokePoint(x, y, time)
+        trailAdd(x, y)
     }
 
     private fun cancelSwipe(t: Tracker) {
@@ -996,6 +1167,7 @@ class KeyboardView(context: Context) : View(context) {
             if (t.swiping) t.dropOnUp = true // the finger already left its key: do not type that key when it lifts
             t.swipeCandidate = false
             t.swiping = false
+            clearTrail()
             swipeHost?.onStrokeCancel()
         }
     }
@@ -1028,15 +1200,22 @@ class KeyboardView(context: Context) : View(context) {
                 t.popupOpen -> commitPopup(t, key)
                 t.longPressFired -> {} // the long press already did its job (the language picker opened)
                 t.swiping -> {
+                    trailAdd(x, y)
                     val consumed = swipeHost?.onStrokeEnd(x, y, time, shift.isUpperCase) == true
                     t.swipeCandidate = false
+                    t.swiping = false
                     if (!consumed) {
-                        val nk = geometry.keyAt(x, y)
-                        if (nk >= 0) commitKey(l.keys[nk])
-                    } else if (shift.onCharacterTyped()) onShiftVisualChange()
+                        // no word (a stroke too short for the decoder, swipe typing gone): it was typing, so type the key under
+                        // the finger, like a slide to a neighbouring key; never a key with an action of its own
+                        clearTrail()
+                        val nk = geometry.keyAt(x, y).takeIf { it in l.keys.indices }
+                        val under = nk?.let { l.keys[it] }
+                        val typed = if (under != null && (under.isTypingKey || under.type == KeyType.SPACE)) under else t.downKey
+                        typed?.let { commitKey(it) }
+                    } else if (shift.onCharacterTyped()) onShiftVisualChange() // the trail fades out by itself
                 }
                 else -> {
-                    if (t.swipeCandidate) swipeHost?.onStrokeCancel()
+                    if (t.swipeCandidate) { clearTrail(); swipeHost?.onStrokeCancel() }
                     commitKey(key)
                 }
             }
@@ -1044,8 +1223,16 @@ class KeyboardView(context: Context) : View(context) {
         releasePointer(t)
     }
 
+    /** The user typed, deleted or inserted something by other means than a swipe word: a word still being decoded is stale. */
+    fun noteTyped() {
+        swipeHost?.onTyping()
+    }
+
     private fun commitKey(key: KeyDef) {
         val up = shift.isUpperCase
+        if (key.type == KeyType.LETTER || key.type == KeyType.TEXT || key.type == KeyType.COMMA || key.type == KeyType.PERIOD ||
+            key.type == KeyType.SPACE || key.type == KeyType.ENTER
+        ) noteTyped()
         when (key.type) {
             KeyType.LETTER, KeyType.TEXT, KeyType.COMMA, KeyType.PERIOD -> {
                 // lower a one-shot shift first: the listener may raise it again (a quote or bracket at the start of a sentence)
@@ -1064,6 +1251,7 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun commitPopup(t: Tracker, key: KeyDef) {
         val item = t.popupItems.getOrNull(t.popupSel) ?: return
+        noteTyped()
         if (shift.onCharacterTyped()) onShiftVisualChange()
         listener?.onText(item, key, true)
     }
@@ -1148,6 +1336,7 @@ class KeyboardView(context: Context) : View(context) {
         }
         activePointers = 0
         if (pressCount.isNotEmpty()) pressCount.fill(0)
+        clearTrail()
         startAnimation()
     }
 
@@ -1182,6 +1371,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun onRepeat(t: Tracker) {
         if (!t.active || t.key?.type != KeyType.DELETE) return
         t.repeatCount++
+        noteTyped()
         listener?.onDelete(t.repeatCount)
         postDelayed(t.repeat, if (t.repeatCount < 12) REPEAT_SLOW_MS else REPEAT_FAST_MS)
     }
@@ -1220,6 +1410,7 @@ class KeyboardView(context: Context) : View(context) {
             if (next != target) more = true
         }
         if (stepFlickHints(dt)) more = true
+        if (stepTrail(now)) more = true
         val micMore = stepMic(now)
         when {
             more -> postOnAnimation(animateFrame)
@@ -1327,6 +1518,8 @@ class KeyboardView(context: Context) : View(context) {
         super.onAttachedToWindow()
         // a fade that was running when the view was taken off the screen goes on (one step ends at once if there is none)
         startAnimation()
+        // the exclusion rects are handed to the window when the view is attached: say them again for a view that was laid out before
+        if (exclusionLeft.right > 0) ViewCompat.setSystemGestureExclusionRects(this, exclusionRects)
     }
 
     override fun onDetachedFromWindow() {
@@ -1475,6 +1668,20 @@ class KeyboardView(context: Context) : View(context) {
         /** Custom accessibility action of the delete key: delete the previous word. */
         const val ACTION_DELETE_WORD = 0x4B_0001
         private const val MAX_POPUP_COLS = 7
+
+        /** A swipe starts once the finger is this many touch slops (the system's tap tolerance) from where it went down, at least. */
+        private const val SWIPE_SLOP_TOUCH_SLOPS = 3f
+
+        /** The swipe trail: points kept, the fewest dp between two of them, how long a point lives, its width and strongest opacity. */
+        private const val TRAIL_CAPACITY = 64
+        private const val TRAIL_MIN_STEP_DP = 3f
+        private const val TRAIL_LIFE_MS = 240L
+        private const val TRAIL_WIDTH_DP = 5f
+        private const val TRAIL_MAX_ALPHA = 0.8f
+
+        /** System gesture exclusion: width of the strip at each edge, and the most height per edge the system honours. */
+        private const val EXCLUSION_EDGE_DP = 32f
+        private const val EXCLUSION_MAX_HEIGHT_DP = 200f
         private const val REPEAT_START_MS = 400L
         private const val REPEAT_SLOW_MS = 70L
         private const val REPEAT_FAST_MS = 35L

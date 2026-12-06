@@ -66,6 +66,8 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
         return swipeWordFound
     }
     override fun onStrokeCancel() { strokeCancels++ }
+    var typings = 0
+    override fun onTyping() { typings++ }
 
     /** Everything that reached the owner except the plain key taps' bookkeeping. */
     fun gestures() = log.filter { it.startsWith("word:") || it.startsWith("symbol:") || it.startsWith("deleteWord") || it.startsWith("track") || it.startsWith("flickLayer") || it.startsWith("undoWord") }
@@ -142,7 +144,7 @@ class GestureRig(
 
     class Finger(val id: Int, var x: Float, var y: Float)
 
-    private fun send(downTime: Long, time: Long, action: Int, fingers: List<Finger>, actionIndex: Int = 0) {
+    fun send(downTime: Long, time: Long, action: Int, fingers: List<Finger>, actionIndex: Int = 0) {
         val n = fingers.size
         val props = Array(n) { MotionEvent.PointerProperties().apply { id = fingers[it].id; toolType = MotionEvent.TOOL_TYPE_FINGER } }
         val coords = Array(n) { MotionEvent.PointerCoords().apply { x = fingers[it].x; y = fingers[it].y; pressure = 1f; size = 1f } }

@@ -22,6 +22,18 @@ class KeyboardGeometryTest {
     }
 
     @Test
+    fun anInvalidatedGeometryHasNoKeysUntilItIsLaidOutAgain() {
+        val g = geo(layout("a b c d"))
+        assertEquals(1, g.keyAt(500f, 50f).coerceAtMost(1))
+        g.invalidate()
+        assertEquals(0, g.keyCount)
+        assertEquals(-1, g.keyAt(500f, 50f), "a touch cannot index a page that is not laid out")
+        g.layout(layout("a b"), 1000f, 0f, 1000f, 100f, 10f, 10f, 5f, 0f)
+        assertEquals(2, g.keyCount)
+        assertEquals(1, g.keyAt(900f, 50f))
+    }
+
+    @Test
     fun weightsScaleKeyWidths() {
         val g = geo(layout("a*3 b"))
         assertEquals(3f, (g.keyWidth(0) + 10f) / (g.keyWidth(1) + 10f), 0.01f)
