@@ -1,8 +1,10 @@
 package io.github.namanwtf.kaon.keyboard
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -102,7 +104,17 @@ class KeyFeedback(context: Context) {
             effect = VibrationEffect.createOneShot(durationMs(strength).toLong(), amplitude(strength, v.hasAmplitudeControl()))
             effectStrength = strength
         }
-        v.vibrate(effect!!)
+        vibrateAsTouch(v, effect!!)
+    }
+
+    /** The vibration is declared as touch feedback, so the system treats it like any other (its own touch feedback rules apply). */
+    @Suppress("DEPRECATION")
+    private fun vibrateAsTouch(v: Vibrator, effect: VibrationEffect) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+        } else {
+            v.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build())
+        }
     }
 
     private fun playClick(type: KeyType) {

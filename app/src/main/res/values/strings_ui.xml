@@ -109,11 +109,12 @@
     <string name="ui_ap_strength_system">System default</string>
     <string name="ui_ap_sound">Key sound</string>
     <string name="ui_ap_sound_summary">Play a soft click when you press a key.</string>
+    <string name="ui_ap_sound_system_off">Android\'s \u201cTouch sounds\u201d switch is off, so you will hear no key sound. Turn it on in Android\'s Sound settings (the name varies by phone).</string>
     <string name="ui_ap_volume">Click volume</string>
 
     <!-- languages -->
     <string name="ui_lang_title">Languages and layouts</string>
-    <string name="ui_lang_intro">The globe key on the keyboard visits the layouts you turn on, in this order.</string>
+    <string name="ui_lang_intro">The globe key on the keyboard visits the layouts you turn on, in this order. Holding the globe opens Android\'s own keyboard list, which keeps its own language choices.</string>
     <string name="ui_lang_in_use">In use</string>
     <string name="ui_lang_more">More layouts</string>
     <string name="ui_lang_last_used">Last used</string>
@@ -128,7 +129,7 @@
     <string name="ui_voice_intro_unavailable">Voice typing is an optional add-on that this build does not offer.</string>
     <string name="ui_voice_unavailable">Voice typing is not available in this build. The keyboard does not need it.</string>
     <string name="ui_voice_not_installed">The Kaon Voice add-on is not installed. It is optional, and the keyboard works fully without it. The button opens the download page in your browser; this screen makes no request itself.</string>
-    <string name="ui_voice_untrusted">An add-on is installed, but it is signed with a different key than this keyboard, so the keyboard will not use it. Install the add-on from the same release as the keyboard.</string>
+    <string name="ui_voice_untrusted">An add-on is installed, but it is signed with a different key than this keyboard (Kaon changed its signing key in 0.1.3), so the keyboard will not use it. Uninstall the old add-on in Android\'s app settings, then install the new one from the Kaon releases page.</string>
     <string name="ui_voice_needs_setup">The add-on is installed. Open it once to allow the microphone and get the speech model ready.</string>
     <string name="ui_voice_ready">The add-on is ready. Use the microphone key on the keyboard to dictate.</string>
     <string name="ui_voice_install">Install add-on</string>

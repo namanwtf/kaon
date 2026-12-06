@@ -55,10 +55,18 @@ class GestureTest : KeyboardTestBase() {
         prefs.gestureFlickUp = true
         prefs.suggestions = true
         val keyboard = openEditor()
-        keyboard.dragFrom(keyboard.indexOfText("g"), 0f, -1.2f, durationMs = 100)
+        val g = keyboard.indexOfText("g")
+        keyboard.dragFrom(g, 0f, -1.2f, durationMs = 100)
         Waits.until("a predicted word starting with g to be inserted") {
             val text = keyboard.text().trim()
-            text.length > 1 && text.startsWith("g", ignoreCase = true)
+            if (text.equals("g", ignoreCase = true)) {
+                // the words are read in the background after the keyboard appears; a flick before they are in types the key
+                keyboard.clearText()
+                keyboard.dragFrom(g, 0f, -1.2f, durationMs = 100)
+                false
+            } else {
+                text.length > 1 && text.startsWith("g", ignoreCase = true)
+            }
         }
     }
 

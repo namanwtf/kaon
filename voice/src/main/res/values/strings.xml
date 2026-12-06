@@ -8,7 +8,7 @@
 
     <string name="mic_title">Microphone</string>
     <string name="mic_granted">Allowed</string>
-    <string name="mic_denied">Not allowed yet. Dictation needs the microphone.</string>
+    <string name="mic_denied">Not allowed yet. Dictation needs the microphone. When Android asks, choose \u201cWhile using the app\u201d: \u201cOnly this time\u201d runs out before the next dictation.</string>
     <string name="mic_blocked">Blocked. Allow the microphone for Kaon Voice in system settings.</string>
     <string name="mic_allow">Allow microphone</string>
     <string name="mic_open_settings">Open settings</string>

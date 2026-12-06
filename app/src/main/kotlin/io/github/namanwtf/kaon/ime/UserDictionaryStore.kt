@@ -73,6 +73,8 @@ class UserDictionaryStore(
     private val dir: File,
     private val scheduler: SaveScheduler = ThreadSaveScheduler(),
     private val saveDelayMs: Long = SAVE_DELAY_MS,
+    /** Reads a learned-data file; replaced in tests to hold a read in progress. */
+    private val readBytes: (File) -> ByteArray = File::readBytes,
 ) {
     private val lock = Any()
     private val ioLock = Any()
@@ -96,11 +98,31 @@ class UserDictionaryStore(
     @Volatile
     var activeLanguage: String = "en"
 
-    /** The learned data of [language] (a dictionary language code such as "en"), loaded on first use. */
-    fun dictionary(language: String): UserDictionary = synchronized(lock) {
+    /** Counts [clearAll] calls, so a file read that overlapped one is read again instead of bringing back what was cleared. */
+    private var clears = 0L
+
+    /**
+     * The learned data of [language] (a dictionary language code such as "en"), loaded on first use. The file is read
+     * outside the lock, so [changed] and [learningEnabled] (called on the typing thread) never wait for it; two threads that
+     * ask at the same moment may both read, and both get the instance that was published first.
+     */
+    fun dictionary(language: String): UserDictionary {
         val lang = checkedLanguage(language)
-        uses++
-        loaded.getOrPut(lang) { readFile(lang) }
+        while (true) {
+            val epoch = synchronized(lock) {
+                uses++
+                loaded[lang]?.let { return it }
+                clears
+            }
+            val read = readFile(lang)
+            synchronized(lock) {
+                if (clears != epoch) return@synchronized // cleared meanwhile: what was read may be gone, read again
+                loaded[lang]?.let { return it }
+                read.learningEnabled = learningEnabled
+                loaded[lang] = read
+                return read
+            }
+        }
     }
 
     /** [language] learned something: write it soon. */
@@ -131,7 +153,17 @@ class UserDictionaryStore(
         }
     }
 
-    /** The keyboard is hidden: save in the background, then free the memory. */
+    /** The keyboard is hidden: write what changed in the background, and keep everything in memory. */
+    fun saveInBackground() {
+        val has = synchronized(lock) {
+            pendingSave?.run()
+            pendingSave = null
+            dirty.isNotEmpty()
+        }
+        if (has) scheduler.run { saveNow() }
+    }
+
+    /** The keyboard is hidden for good (or memory is short): save in the background, then free the memory. */
     fun release() {
         val seen = synchronized(lock) {
             pendingSave?.run()
@@ -166,6 +198,7 @@ class UserDictionaryStore(
                 val all = languages()
                 for (l in all) loaded[l]?.clear()
                 dirty.clear()
+                clears++
                 pendingSave?.run()
                 pendingSave = null
                 for (l in all) fileFor(l).delete()
@@ -177,7 +210,8 @@ class UserDictionaryStore(
     /** Writes a backup of everything learned (words, pairs and counters) to [out]. The stream is not closed. */
     fun exportTo(out: OutputStream) {
         saveNow()
-        val parts = synchronized(lock) { languages().map { it to dictionary(it).serialize() } }
+        val loadedNow = languages().map { it to dictionary(it) } // reads outside the lock
+        val parts = synchronized(lock) { loadedNow.map { (lang, d) -> lang to d.serialize() } }
         val head = ByteBuffer.allocate(MAGIC.size + 4).put(MAGIC).putInt(parts.size).array()
         out.write(head)
         for ((lang, bytes) in parts) {
@@ -232,7 +266,7 @@ class UserDictionaryStore(
         val f = fileFor(language)
         val locale = java.util.Locale.forLanguageTag(language) // the same case rules as the dictionary of that language
         val d = try {
-            if (f.isFile && f.length() <= MAX_IMPORT_BYTES) UserDictionary.deserialize(f.readBytes(), locale = locale) else UserDictionary(locale = locale)
+            if (f.isFile && f.length() <= MAX_IMPORT_BYTES) UserDictionary.deserialize(readBytes(f), locale = locale) else UserDictionary(locale = locale)
         } catch (e: Exception) {
             UserDictionary(locale = locale) // an unreadable file starts again empty; the next save replaces it
         }

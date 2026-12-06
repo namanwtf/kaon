@@ -219,4 +219,54 @@ class UserDictionaryStoreTest {
         while (!f.isFile && System.currentTimeMillis() < deadline) Thread.sleep(10)
         assertTrue(f.isFile)
     }
+
+    @Test
+    fun aFileBeingReadDoesNotBlockTheTypingThreadsCalls() {
+        learn(store, "en", "zorblax")
+        store.saveNow()
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val letGo = java.util.concurrent.CountDownLatch(1)
+        val slow = UserDictionaryStore(dir, ManualScheduler(), 30_000L) { f ->
+            reading.countDown()
+            letGo.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            f.readBytes()
+        }
+        var got: io.github.namanwtf.kaon.prediction.UserDictionary? = null
+        val loader = kotlin.concurrent.thread { got = slow.dictionary("en") }
+        assertTrue(reading.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        val started = System.nanoTime()
+        slow.learningEnabled = false // what the typing thread does at the start of every field
+        slow.changed("de")
+        assertTrue(System.nanoTime() - started < java.util.concurrent.TimeUnit.SECONDS.toNanos(2), "no wait for the file")
+        letGo.countDown()
+        loader.join(10_000)
+        assertEquals(listOf("zorblax"), got!!.learnedWords())
+        assertFalse(got!!.learningEnabled, "the setting made meanwhile applies to what was read")
+        assertTrue(got === slow.dictionary("en"), "and it is the one instance from then on")
+    }
+
+    @Test
+    fun aReadThatOverlappedClearAllDoesNotBringTheWordsBack() {
+        learn(store, "en", "zorblax")
+        store.saveNow()
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val letGo = java.util.concurrent.CountDownLatch(1)
+        var first = true
+        val slow = UserDictionaryStore(dir, ManualScheduler(), 30_000L) { f ->
+            val bytes = f.readBytes() // the old content
+            if (first) {
+                first = false
+                reading.countDown()
+                letGo.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            }
+            bytes
+        }
+        var got: io.github.namanwtf.kaon.prediction.UserDictionary? = null
+        val loader = kotlin.concurrent.thread { got = slow.dictionary("en") }
+        assertTrue(reading.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        slow.clearAll()
+        letGo.countDown()
+        loader.join(10_000)
+        assertEquals(emptyList(), got!!.learnedWords())
+    }
 }

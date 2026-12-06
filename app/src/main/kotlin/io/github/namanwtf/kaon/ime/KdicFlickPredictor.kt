@@ -42,17 +42,36 @@ class KdicFlickPredictor(
     private val dictionaries: KdicDictionaries,
     private val store: UserDictionaryStore,
     private val fallback: FlickPredictor,
+    /**
+     * True (tests, tools): [predict] reads the dictionary and builds the engine itself when [prepare] is not done. False (the
+     * keyboard): [predict] never reads a file or builds anything; it answers with no words until [prepare] has finished and
+     * then calls the [ReadyNotifier] listener, so the hints appear a moment after the keyboard, never a stall of it.
+     */
+    private val loadOnCaller: Boolean = true,
     private val executorFactory: () -> ExecutorService = {
         Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-flick").apply { isDaemon = true } }
     },
-) : FlickPredictor {
+) : FlickPredictor, ReadyNotifier {
+
+    @Volatile
+    private var readyListener: Runnable? = null
+
+    override fun setReadyListener(listener: Runnable?) {
+        readyListener = listener
+    }
 
     private class Built(val language: String, val dictionary: KdicDictionary, val user: UserDictionary, val engine: PredictionEngine)
 
     @Volatile
     private var built: Built? = null
     private var executor: ExecutorService? = null
+
+    /** Counts [release] calls; changed under [stateLock]. An engine built by work that began before a release is not kept. */
+    @Volatile
     private var generation = 0
+
+    /** Guards [built], [executor] and [generation] changes; held for a few instructions, never while building or reading. */
+    private val stateLock = Any()
 
     /** True while an engine is held in memory (for tests and diagnostics). */
     internal val isBuilt: Boolean get() = built != null
@@ -62,8 +81,13 @@ class KdicFlickPredictor(
         // the engine answers in composed (NFC) form, so the position of the next letter is counted in that form
         val typed = Normalizer.normalize(request.composing, Normalizer.Form.NFC)
         if (typed.any { it.isDigit() }) return emptyList()
-        val dictionary = dictionaries.get(request.languageId) ?: return fallback.predict(request, candidates)
-        val b = engineFor(request.languageId, dictionary)
+        val dictionary = (if (loadOnCaller) dictionaries.get(request.languageId) else dictionaries.peek(request.languageId))
+            ?: return if (loadOnCaller || !dictionaries.isAvailable(request.languageId) || dictionaries.isLoaded(request.languageId)) {
+                fallback.predict(request, candidates)
+            } else {
+                emptyList() // still being read in the background: no words yet, [prepare] tells when there are
+            }
+        val b = if (loadOnCaller) engineFor(request.languageId, dictionary) else builtFor(request.languageId, dictionary) ?: return emptyList()
 
         val lang = b.language
         val parts = Elision.split(typed, lang)
@@ -87,29 +111,32 @@ class KdicFlickPredictor(
     override fun prepare(languageId: String) {
         if (!dictionaries.isAvailable(languageId)) return
         val gen: Int
-        val ex = synchronized(this) {
+        val ex = synchronized(stateLock) {
             gen = generation
             executor ?: executorFactory().also { executor = it }
         }
         try {
             ex.execute {
                 try {
-                    if (synchronized(this) { gen != generation }) return@execute // released since: do not build for nobody
+                    if (gen != generation) return@execute // released since: do not build for nobody
                     val d = dictionaries.get(languageId) ?: return@execute
-                    synchronized(this) { if (gen == generation) engineFor(languageId, d) }
+                    if (gen != generation) return@execute // released while the dictionary was being read
+                    val had = built
+                    engineFor(languageId, d, gen)
+                    if (built !== had && gen == generation) readyListener?.run()
                 } catch (_: Throwable) {
                     // the first question will try again
                 }
             }
         } catch (_: RejectedExecutionException) {
             // shut down by release(): the next input starts a fresh one
-            synchronized(this) { executor = null }
+            synchronized(stateLock) { if (gen == generation) executor = null }
         }
     }
 
     override fun release() {
         val ex: ExecutorService?
-        synchronized(this) {
+        synchronized(stateLock) {
             built = null
             generation++
             ex = executor
@@ -118,13 +145,24 @@ class KdicFlickPredictor(
         ex?.shutdownNow()
     }
 
-    @Synchronized
-    private fun engineFor(languageId: String, dictionary: KdicDictionary): Built {
+    /** The engine built by [prepare] if it is for this dictionary; no waiting, no building. */
+    private fun builtFor(languageId: String, dictionary: KdicDictionary): Built? {
+        val b = built ?: return null
+        return if (b.language == KdicDictionaries.languageOf(languageId) && b.dictionary === dictionary) b else null
+    }
+
+    /** The engine for this dictionary, built if need be; kept only if [release] was not called since [gen]. */
+    private fun engineFor(languageId: String, dictionary: KdicDictionary, gen: Int = generation): Built = synchronized(buildLock) {
         val lang = KdicDictionaries.languageOf(languageId)
         val user = store.dictionary(lang)
         built?.let { if (it.language == lang && it.dictionary === dictionary && it.user === user) return it }
         val engine = PredictionEngine(listOf(dictionary), user)
         engine.warmUp()
-        return Built(lang, dictionary, user, engine).also { built = it }
+        val b = Built(lang, dictionary, user, engine)
+        synchronized(stateLock) { if (gen == generation) built = b }
+        b
     }
+
+    /** One engine is built at a time; [release] never takes it. */
+    private val buildLock = Any()
 }

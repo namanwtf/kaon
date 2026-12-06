@@ -33,10 +33,16 @@ import java.util.concurrent.RejectedExecutionException
 class KdicSuggestionProvider(
     private val dictionaries: KdicDictionaries,
     private val store: UserDictionaryStore,
+    /**
+     * True (tests, tools): a question that finds nothing loaded reads the dictionary and the learned words itself, on the
+     * calling thread. False (the keyboard): [suggest] never reads a file; until the background load is done it answers with
+     * the typed word only and calls the [ReadyNotifier] listener when it can do better.
+     */
+    private val loadOnCaller: Boolean = true,
     private val executorFactory: () -> ExecutorService = {
         Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-dict").apply { isDaemon = true } }
     },
-) : SuggestionProvider {
+) : SuggestionProvider, ReadyNotifier {
 
     private class Active(
         val language: String,
@@ -48,8 +54,26 @@ class KdicSuggestionProvider(
     @Volatile
     private var active: Active? = null
 
+    /** Counts [release] calls; guarded by [stateLock] when it changes. Work that started before a release does not publish. */
+    @Volatile
+    private var generation = 0
+
+    /** Held for a few instructions (never across a read), so [release] on the main thread does not wait for a load. */
+    private val stateLock = Any()
+
     @Volatile
     private var keys: KeyNeighbours = KeyNeighbours.NONE
+
+    @Volatile
+    private var readyListener: Runnable? = null
+
+    /** The layout whose load is queued or running, so that a burst of questions queues it once. */
+    @Volatile
+    private var loading: String? = null
+
+    override fun setReadyListener(listener: Runnable?) {
+        readyListener = listener
+    }
 
     @Volatile
     private var keysLanguage: String = ""
@@ -61,7 +85,7 @@ class KdicSuggestionProvider(
 
     override fun suggest(request: SuggestionRequest): List<Candidate> {
         store.learningEnabled = !request.incognito
-        val a = ensure(request.languageId)
+        val a = if (loadOnCaller) ensure(request.languageId) else readyOrLoad(request.languageId)
         val typed = request.composing
         val max = request.maxResults
         if (a == null) return if (typed.isEmpty() || max < 1) emptyList() else listOf(Candidate(typed, CandidateKind.TYPED))
@@ -187,42 +211,90 @@ class KdicSuggestionProvider(
         preload(geometry.layoutId)
     }
 
+    override fun onHidden() {
+        // what was learned is written in the background; the dictionary and the learned words stay in memory for the next
+        // time the keyboard is shown, which is then instant (the service calls release() when the system is short of memory)
+        store.saveInBackground()
+    }
+
     override fun release() {
-        active = null
-        executor?.shutdown()
-        executor = null
+        val ex: ExecutorService?
+        synchronized(stateLock) {
+            generation++
+            active = null
+            loading = null
+            ex = executor
+            executor = null
+        }
+        ex?.shutdown() // a queued load still runs, sees the new generation and does nothing
         dictionaries.release()
         store.release()
     }
 
     private fun preload(layoutId: String) {
         if (!dictionaries.isAvailable(layoutId)) return
-        val ex = executor ?: executorFactory().also { executor = it }
+        if (!loadOnCaller && ready(layoutId) != null) return // nothing to do: the next question is answered at once
+        val queued = KdicDictionaries.languageOf(layoutId)
+        val gen: Int
+        val ex: ExecutorService
+        synchronized(stateLock) {
+            if (loading == queued) return
+            loading = queued
+            gen = generation
+            ex = executor ?: executorFactory().also { executor = it }
+        }
         try {
             ex.execute {
                 try {
-                    ensure(layoutId)
+                    if (gen != generation) return@execute // released since it was queued: nothing to load for nobody
+                    val had = ready(layoutId)
+                    val a = ensure(layoutId)
+                    if (a != null && a !== had && gen == generation) readyListener?.run()
                 } catch (_: Throwable) {
                     // the first suggest() will try again
+                } finally {
+                    synchronized(stateLock) { if (gen == generation && loading == queued) loading = null }
                 }
             }
         } catch (_: RejectedExecutionException) {
             // shut down by release(): the next input starts a fresh one
-            executor = null
+            synchronized(stateLock) {
+                if (gen == generation) {
+                    executor = null
+                    loading = null
+                }
+            }
         }
+    }
+
+    /** The engine for [layoutId]'s language if it is built and current: a few volatile reads, no file, no waiting. */
+    private fun ready(layoutId: String): Active? {
+        val lang = KdicDictionaries.languageOf(layoutId)
+        val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
+        val a = active
+        return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.dictionary) a else null
+    }
+
+    /** [ready], and if it is not, the load is started in the background (unless it is known to be impossible). */
+    private fun readyOrLoad(layoutId: String): Active? {
+        ready(layoutId)?.let { return it }
+        // a language without a dictionary, or with a damaged file, stays without: nothing to wait for
+        if (!(dictionaries.isLoaded(layoutId) && dictionaries.peek(layoutId) == null)) preload(layoutId)
+        return null
     }
 
     /** The engine for [layoutId]'s language, built (and the dictionary and user data loaded) on first use. */
     private fun ensure(layoutId: String): Active? {
+        ready(layoutId)?.let { return it }
         val lang = KdicDictionaries.languageOf(layoutId)
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
-        val a = active
-        if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.dictionary) return a
         synchronized(this) {
+            val gen = generation
             val dict = dictionaries.get(layoutId) ?: return null
             val user: UserDictionary = store.dictionary(lang)
             val built = Active(lang, dict, nb, PredictionEngine(listOf(dict), user, nb))
-            active = built
+            // released while this was loading: the answer is still right for the caller, but nothing may keep the dictionary
+            synchronized(stateLock) { if (gen == generation) active = built }
             return built
         }
     }

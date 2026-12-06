@@ -119,6 +119,13 @@ class ShiftStateMachine(private val doubleTapMs: Long = 350L) {
         isAuto = false
     }
 
+    /** Puts back a state the user had chosen before the keyboard view was rebuilt (rotation, fold). */
+    fun restore(saved: ShiftState) {
+        if (held) return
+        state = saved
+        isAuto = false
+    }
+
     fun reset() {
         state = ShiftState.OFF
         isAuto = false

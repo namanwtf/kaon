@@ -83,3 +83,33 @@ exactly the installed app's certificates; never a downgrade, never a pre-release
 
 *Not covered.* A compromised GitHub release is only caught by the signing-key check, not by the checksum (the checksum
 list is in the same release). Nothing here has run on a real phone yet.
+
+## One language, two lists: the app's list owns it, the system follows
+
+The keyboard has two notions of "language": the layouts the user turned on in Settings (`enabled_layouts`, what the globe key
+visits) and the subtypes Android keeps per keyboard (the system picker, the navigation-bar switcher, what the system
+re-announces when Kaon becomes the active keyboard again). Before, the two drifted: switching with the globe never told the
+system, so after another keyboard had been used the system could announce its older subtype and silently put the keyboard
+back to a previous language; a language chosen in Settings, or "Reset all", changed the stored language but not the open
+keyboard.
+
+Decision: **the app's own state is the source of truth** for which layout is shown, and it tells the system. On every
+language change made inside Kaon (globe key, Settings, reset) the keyboard announces the matching subtype to the system
+(`switchInputMethod(own id, subtype)`, API 28+; any failure is ignored and the keyboard simply works as before). A choice in
+the system picker (long-press on the globe, or the navigation-bar switcher) is an explicit user action and is followed, but it
+does not add the language to the globe's list. Answers the system sends within 1.5 s of an announcement are not read as a
+choice (so two quick taps on the globe cannot make the keyboard bounce back), and an open keyboard follows a language that
+Settings writes. What is *not* done: the list of Settings is not derived from Android's enabled subtype list, because that
+would make the keyboard's behaviour depend on a system screen most people never open; the globe's list stays Kaon's.
+
+## Dictionaries and learned words: loaded once, in the background, kept until memory is short
+
+The `.kdic` dictionary (0.2 to 0.6 MB) and the learned words used to be read on the typing thread the first time suggestions
+were asked for after each show of the keyboard, and freed on every hide. Now the keyboard never reads them on the typing
+thread: a background thread loads them when input starts, until then the strip shows the typed word only and the flick-up
+hints are absent, and both ask again as soon as the load is done. Hiding the keyboard saves what was learned (30 s after a
+change, and on hide) but keeps the dictionary in memory for the next show; it is freed when Android reports memory pressure
+(`onTrimMemory`) while the keyboard is hidden, and when the service ends. Looking at the loaded dictionary never waits for a
+file being read, and neither does freeing it: a release while a load is queued or running marks a new generation, the load
+finishes (or is skipped), finds it is stale and keeps nothing, and nobody is told it is ready. A language without a
+dictionary, or with a damaged file, is tried once and then left alone.

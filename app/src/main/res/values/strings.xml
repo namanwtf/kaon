@@ -36,7 +36,7 @@
     <string name="voice_status_listening">Listening…</string>
     <string name="voice_status_working">Writing it down…</string>
     <string name="voice_problem_addon_missing">Voice typing needs the Kaon Voice add-on.</string>
-    <string name="voice_problem_addon_untrusted">The Kaon Voice add-on is not signed like this keyboard.</string>
+    <string name="voice_problem_addon_untrusted">The installed Kaon Voice add-on has a different signing key. Uninstall it, then install the new add-on.</string>
     <string name="voice_problem_addon_version">The Kaon Voice add-on is out of date.</string>
     <string name="voice_problem_mic_permission">Allow the microphone in Kaon Voice.</string>
     <string name="voice_problem_no_model">Kaon Voice has no speech model yet.</string>

@@ -8,6 +8,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
@@ -220,5 +228,32 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
                 )
             }
         }
+        val touchSounds = rememberSystemTouchSounds()
+        if (model.read { sound } && !touchSounds) BodyNote(stringResource(R.string.ui_ap_sound_system_off))
     }
+}
+
+/**
+ * Whether Android's own "Touch sounds" switch is on. The key click is one of the system's sound effects, so with that switch
+ * off (the default on some phones) Android plays nothing, whatever Kaon's setting says. Read again every time the screen
+ * comes back to the front, because the switch is changed in Android's settings.
+ */
+@Composable
+private fun rememberSystemTouchSounds(): Boolean {
+    val context = LocalContext.current
+    val view = LocalView.current
+    var on by remember { mutableStateOf(systemTouchSounds(context)) }
+    DisposableEffect(view) {
+        val owner = view.findViewTreeLifecycleOwner()
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) on = systemTouchSounds(context) }
+        owner?.lifecycle?.addObserver(observer)
+        onDispose { owner?.lifecycle?.removeObserver(observer) }
+    }
+    return on
+}
+
+internal fun systemTouchSounds(context: android.content.Context): Boolean = try {
+    android.provider.Settings.System.getInt(context.contentResolver, android.provider.Settings.System.SOUND_EFFECTS_ENABLED, 1) != 0
+} catch (_: Exception) {
+    true
 }

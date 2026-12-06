@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -8,6 +9,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -15,6 +17,7 @@ import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.namanwtf.kaon.dictation.DictationAction
 import io.github.namanwtf.kaon.dictation.DictationController
@@ -82,7 +85,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var profile: InputProfile = InputProfile.NONE
     private var theme: KeyboardTheme? = null
 
-    private val prefListener = KaonPrefs.Listener { applySettings(animateTheme = true) }
+    // Several preferences can change in one go ("reset all" removes every key, one notification each): apply them once.
+    private val applyRunnable = Runnable { applySettings(animateTheme = true) }
+
+    private val prefListener = KaonPrefs.Listener { key ->
+        // the settings app (the languages screen, "reset all") changed the current language: the open keyboard follows
+        if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
+        mainHandler.removeCallbacks(applyRunnable)
+        mainHandler.post(applyRunnable)
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -95,6 +106,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.flickPredictor = SafeFlickPredictor(FlickPredictors.factory(this))
         val main = Handler(Looper.getMainLooper())
         mainHandler = main
+        // the dictionary and the learned words are read on a background thread: when they are in, ask for suggestions again
+        val askAgain = Runnable { main.post { if (inputViewStarted) logic.refresh() } }
+        (provider as? ReadyNotifier)?.setReadyListener(askAgain)
+        (logic.flickPredictor as? ReadyNotifier)?.setReadyListener(askAgain)
         val timer = HandlerTimer(main)
         swipe = SwipeTypingController(
             KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer, guard = NeuralGuards.get(this),
@@ -107,6 +122,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onDestroy() {
         prefs.removeListener(prefListener)
+        mainHandler.removeCallbacks(applyRunnable)
         dictation.release()
         swipe.release()
         provider.release()
@@ -117,6 +133,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onCreateInputView(): View {
+        // The system calls this again after a rotation, fold or unfold, and the new views start in their built-in default
+        // look: whatever theme this service applied to the previous views must be applied to these as well.
+        theme = null
+        // the shift or caps lock the user set on the old view is put on the new one when the same field starts again
+        if (configRestartPending) keyboardView?.shiftState?.takeIf { it != ShiftState.OFF }?.let { carriedShift = it }
         val kv = KeyboardView(this)
         kv.listener = this
         kv.gestureHost = ServiceGestureHost()
@@ -164,12 +185,24 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView = kv
         strip = sv
         applySettings(animateTheme = false)
+        kv.setEnterAction(profile.enter)
         refreshLayout()
+        // a dictation that is running or has failed is shown on the new mic key and strip as well
+        renderDictation(dictation.ui)
         return root
     }
 
-    /** Kind, id and app of the field the current dictation (if any) was started in. */
-    private var dictationField: Triple<Int, Int, String?>? = null
+    /** Kind, id and app of the field the input view was last started for (a dictation belongs to it). */
+    private var lastField: Triple<Int, Int, String?>? = null
+
+    /** The system rebuilt the keyboard window for a configuration change and will start the input view again. */
+    private var configRestartPending = false
+
+    /** Shift or caps lock of the view that a configuration change replaced, for the new view. */
+    private var carriedShift: ShiftState? = null
+
+    /** An input view was started and has not been finished or hidden since. */
+    private var inputViewStarted = false
 
     /**
      * The EditorInfo of the last [onStartInputView]. The system gives the same instance again when the keyboard is shown
@@ -182,7 +215,14 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val freshInfo = info == null || info !== lastEditorInfo
         lastEditorInfo = info
         profile = InputProfile.from(info)
-        session.startField(profile.layer, profile.variant, keepPage = restarting)
+        addonInstalled = null
+        // A rotation, fold or unfold makes the system rebuild the keyboard window and start the input view again with
+        // restarting = false, although nothing about the field changed: that is a restart, not a new field.
+        val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
+        val restart = restarting || (configRestartPending && field == lastField)
+        configRestartPending = false
+        inputViewStarted = true
+        session.startField(profile.layer, profile.variant, keepPage = restart)
         applyLanguageToLogic()
         val ic = currentInputConnection
         logic.startInput(
@@ -193,16 +233,16 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         )
         // a new field is a new place to write: a dictation of the old one must not land here. A restart in the same field
         // (the app re-reading its state) keeps it; a restart that changed the field's kind or id is a different field.
-        val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
-        if (!restarting || field != dictationField) dictation.cancel()
-        dictationField = field
+        if (!restart || field != lastField) dictation.cancel()
+        lastField = field
+        val shiftToKeep = carriedShift
+        carriedShift = null
         keyboardView?.let {
-            if (!restarting) it.resetShift()
+            if (!restart) it.resetShift() else if (shiftToKeep != null) it.restoreShift(shiftToKeep)
             it.setEnterAction(profile.enter)
         }
-        applySettings(animateTheme = false)
+        applySettings(animateTheme = false) // ends in logic.refresh()
         refreshLayout()
-        logic.refresh()
         updateStrip()
         swipe.invalidate()
         updateSwipe()
@@ -210,6 +250,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        configRestartPending = false
+        carriedShift = null
+        inputViewStarted = false
         if (finishingInput) dictation.cancel()
         keyboardView?.cancelTouches()
         swipe.invalidate()
@@ -218,14 +261,28 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     override fun onWindowHidden() {
+        configRestartPending = false
+        carriedShift = null
+        inputViewStarted = false
         // the keyboard is gone: the swipe model and lexicon are freed after a short grace period (one timer, no polling), what
         // was learned is saved and the dictionary freed
         keyboardView?.cancelTouches()
         dictation.cancel() // never record while the keyboard is not on screen
         swipe.hide()
-        provider.release()
-        logic.releaseFlickWords()
+        // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
+        // otherwise read them again) until the system says it needs the memory, see onTrimMemory
+        provider.onHidden()
         super.onWindowHidden()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // not while the keyboard is on screen: dropping them then would only make the next key wait for a reload
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && !inputViewStarted) {
+            provider.release()
+            logic.releaseFlickWords()
+        }
     }
 
     override fun onUpdateSelection(
@@ -238,12 +295,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
         val id = newSubtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY)
-        if (id.isNotEmpty() && id != session.languageId) {
-            setLanguage(id)
-        }
+        if (id.isEmpty() || id == session.languageId) return
+        // the system answering an earlier request of ours (see [announceLanguage]) with a language we have already left
+        if (SystemClock.uptimeMillis() - announcedAt < ANNOUNCE_WINDOW_MS) return
+        setLanguage(id, announce = false)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        // only a keyboard that is on screen is started again by the system; a hidden one is simply shown later as a new field
+        configRestartPending = inputViewStarted
         super.onConfigurationChanged(newConfig)
         applySettings(animateTheme = true)
     }
@@ -267,6 +327,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.feedback.volume = prefs.soundVolume
 
         val c = logic.config
+        val flickWasWanted = c.flickWords && c.suggestions
         c.autoCapitalise = prefs.autoCapitalise
         c.autoCorrect = prefs.autoCorrect
         c.suggestions = prefs.suggestions
@@ -277,6 +338,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
         val gc = GestureConfig.from(prefs, profile)
         c.flickWords = gc.predictsWords
+        // switched on while a field is open: the hints need the engine, which is otherwise only prepared when a field starts
+        if (inputViewStarted && !flickWasWanted && c.flickWords && c.suggestions) logic.prepareFlickWords(session.languageId)
         kv.flickHintsVisible = gc.hints
         gestures?.config = gc
 
@@ -287,6 +350,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             @Suppress("DEPRECATION")
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.window?.navigationBarColor = t.background
             container?.setBackgroundColor(t.background)
+            applyNavigationBarAppearance(t)
         }
         if (session.numberRow != prefs.numberRow) {
             session.numberRow = prefs.numberRow
@@ -296,6 +360,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.refresh()
         updateStrip()
         updateSwipe()
+    }
+
+    /**
+     * Dark or light icons on the navigation bar under the keyboard, to match the keyboard's own colours rather than the
+     * system's day/night setting (the icons would otherwise be unreadable on Kaon Light in a dark system, or the reverse).
+     */
+    private fun applyNavigationBarAppearance(t: KeyboardTheme) {
+        swallow {
+            val w = window?.window ?: return@swallow
+            WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars = !t.isDark
+        }
     }
 
     /**
@@ -318,7 +393,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.incognito = logic.incognito
         val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS) ||
             dictation.ui.phase != DictationPhase.IDLE
-        sv.visibility = if (show) View.VISIBLE else View.GONE
+        // INVISIBLE, not GONE: the keyboard keeps one height from field to field (an address bar, a password field and a text
+        // box would otherwise differ by a strip and make the app behind it re-layout), and a preview over a top-row key
+        // has the strip's space to rise into
+        sv.visibility = if (show) View.VISIBLE else View.INVISIBLE
     }
 
     private fun applyLanguageToLogic() {
@@ -327,9 +405,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.rtl = session.language().rtl
     }
 
-    private fun setLanguage(id: String) {
+    /**
+     * The language changed inside the app (globe key, settings screen, reset). [announce] tells the system which subtype is
+     * now in use, so that its keyboard switcher, the picker and what it re-announces after another keyboard was used all
+     * agree with what the user sees; false when the system itself just told us (the long-press picker).
+     */
+    private fun setLanguage(id: String, announce: Boolean = true) {
         session.setLanguage(id)
         prefs.currentLayout = session.languageId
+        if (announce) announceLanguage(session.languageId)
         applyLanguageToLogic()
         val ic = currentInputConnection
         logic.startInput(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile)
@@ -341,6 +425,46 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.warmUp()
     }
 
+    /** The language the settings app stored is not the one on the keyboard (any more): switch to it. */
+    private fun followStoredLanguage() {
+        val id = prefs.currentLayout
+        if (inputViewStarted) {
+            setLanguage(id)
+            return
+        }
+        // no field is being edited: only the state changes, nothing is read from or written to an editor
+        session.setLanguage(id)
+        if (prefs.currentLayout != session.languageId) prefs.currentLayout = session.languageId
+        announceLanguage(session.languageId) // so that a stale system subtype cannot switch the language back later
+        applyLanguageToLogic()
+        refreshLayout()
+        updateSwipe()
+    }
+
+    /**
+     * Tells the system that this keyboard's current subtype is the one of [layoutId] (API 28+, through the keyboard's own
+     * subtype list; any failure is ignored, the keyboard then simply works as before). The system answers with
+     * [onCurrentInputMethodSubtypeChanged]; answers arriving shortly after are not taken for a choice of the user.
+     */
+    private fun announceLanguage(layoutId: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        announcedAt = SystemClock.uptimeMillis()
+        swallow {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager ?: return@swallow
+            val own = imm.inputMethodList.firstOrNull { it.packageName == packageName } ?: return@swallow
+            if (imm.currentInputMethodSubtype?.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == layoutId) return@swallow
+            for (i in 0 until own.subtypeCount) {
+                val subtype = own.getSubtypeAt(i)
+                if (subtype.getExtraValueOf(SUBTYPE_LAYOUT_KEY) == layoutId) {
+                    switchInputMethod(own.id, subtype)
+                    return@swallow
+                }
+            }
+        }
+    }
+
+    private var announcedAt = Long.MIN_VALUE / 2
+
     // ---- dictation ----
 
     /**
@@ -348,12 +472,21 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * lookup; a missing add-on shows no dead key). Called when a field starts and when a setting changes.
      */
     private fun updateVoiceKey() {
-        val want = prefs.voiceKey && orElse(false) { voice.availability() != VoiceClient.Availability.NOT_INSTALLED }
+        val want = prefs.voiceKey && addonInstalled()
         if (session.voiceKey != want) {
             session.voiceKey = want
             refreshLayout()
         }
     }
+
+    /**
+     * Whether an add-on is installed. Asking costs package lookups, so the answer is kept until the next field starts: an add-on
+     * installed or removed meanwhile shows up with the next field, not in the middle of typing (and not on every setting change).
+     */
+    private fun addonInstalled(): Boolean =
+        addonInstalled ?: orElse(false) { voice.availability() != VoiceClient.Availability.NOT_INSTALLED }.also { addonInstalled = it }
+
+    private var addonInstalled: Boolean? = null
 
     /** Shows the dictation on the mic key and on the strip. */
     private fun renderDictation(ui: DictationUi) {
@@ -551,5 +684,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     companion object {
         /** Key in a subtype's extra value that names the layout, e.g. `KeyboardLayoutSet=de_qwertz`. */
         const val SUBTYPE_LAYOUT_KEY = "KeyboardLayoutSet"
+
+        /** How long after announcing a language to the system its answers are not read as a choice made in the picker. */
+        private const val ANNOUNCE_WINDOW_MS = 1500L
     }
 }

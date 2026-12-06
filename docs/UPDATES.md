@@ -56,11 +56,24 @@ Before the installer sees the file (and the file is deleted when any of these fa
 The checksum list comes from the same GitHub release as the APK, so step 1 catches corruption and mix-ups, not a
 compromised release; what protects against a replaced APK is the signing key check (2 and 3).
 
+Release files are accepted only under the repository the release document itself names (its page link), not under a
+fixed `owner/name`: if the repository is renamed or moved, GitHub redirects the request (same host, allowed) and the
+new name is followed; files of a different repository than the release's own are still ignored, and the signing key
+check above is what ultimately decides. The trust anchor is therefore the release document served by `api.github.com` for
+the fixed `/repos/namanwtf/kaon` path (the owner's account), not the page link inside it, and the signing key is the
+final check. A 404 on the latest release is shown as "No published release was found", not as an HTTP error (and
+not as a claim that the repository is gone).
+
 Other rules: only the latest *published* release is considered (drafts and pre-releases are ignored); an update is
 offered only when its version is **higher** than the installed one (never a downgrade); the APK is chosen by your phone's
 ABI list in its own order of preference, falling back to the universal APK. If the release has a newer Kaon Voice add-on
 than the one installed, the screen only says so and offers to open the release page in your browser; it never
 downloads or installs the add-on. Debug and QA builds (other application ids) can check but not download.
+
+A downloaded file is **not** kept across a restart of the app: it is deleted at every start of the settings (below), so if
+Android closes Kaon while you are in the "Install unknown apps" screen, you check and download again (the screen says so).
+Keeping a verified file and re-checking it after a restart is possible but was not built: it adds stored state, and a
+file that waits on disk is something to defend, for a case that costs one more tap.
 
 Files live in the app's cache folder `updates/`, are deleted after the installer has taken them, on failure, when you
 discard the download, and every time the settings start with nothing in progress (also after Android restored the

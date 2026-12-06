@@ -90,7 +90,13 @@ interface SuggestionProvider {
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}
 
-    /** The keyboard window is hidden: save what was learned and free the dictionaries and background threads. */
+    /**
+     * The keyboard window is hidden: save what was learned. What is held in memory stays for the next time the keyboard is
+     * shown (loading it again is the slow part), until [release] is called. The default frees everything, like [release].
+     */
+    fun onHidden() = release()
+
+    /** Save what was learned and free the dictionaries and background threads (the service ends, or memory is short). */
     fun release() {}
 }
 

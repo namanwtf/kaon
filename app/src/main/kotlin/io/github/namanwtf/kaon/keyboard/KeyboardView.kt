@@ -356,6 +356,12 @@ class KeyboardView(context: Context) : View(context) {
         onShiftVisualChange()
     }
 
+    /** The view was rebuilt in the same field (rotation, fold): bring back the shift or caps lock the user had set. */
+    fun restoreShift(saved: ShiftState) {
+        shift.restore(saved)
+        onShiftVisualChange()
+    }
+
     /** What the mic key shows. Does nothing to the typing: only the key's look, its description and its animation change. */
     fun setDictation(phase: DictationPhase, problem: DictationProblem?) {
         if (phase == micPhase && problem == micProblem) return

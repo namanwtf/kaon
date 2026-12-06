@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -46,6 +47,7 @@ import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
 import io.github.namanwtf.kaon.ui.state.NavState
 import io.github.namanwtf.kaon.ui.state.OnboardingState
+import io.github.namanwtf.kaon.ui.state.OnboardingStep
 import io.github.namanwtf.kaon.ui.state.Route
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
@@ -103,14 +105,24 @@ fun SettingsApp(
         }
         Surface(color = background) {
             var nav by rememberSaveable(stateSaver = NavSaver) { mutableStateOf(NavState.initial(uiPrefs.onboardingDone)) }
-            var onboarding by remember { mutableStateOf(OnboardingState().onStatus(imeStatus)) }
-            // The status arrives from the activity on every resume / focus change; feed it to the flow.
-            LaunchedEffect(imeStatus) { onboarding = onboarding.onStatus(imeStatus) }
+            // The step survives the activity being recreated (fold, unfold, rotation). The flow reacts to the system status
+            // only when the status CHANGES (resume, window focus), exactly as before: a user who presses Back on a finished
+            // step stays there. A restored step is only clamped to what the status allows, it is not advanced again.
+            var stepOrdinal by rememberSaveable { mutableIntStateOf(OnboardingState().onStatus(imeStatus).index) }
+            var onboarding by remember {
+                val saved = OnboardingState(OnboardingStep.entries[stepOrdinal.coerceIn(0, OnboardingStep.entries.size - 1)], imeStatus)
+                mutableStateOf(if (saved.step.ordinal > saved.furthest.ordinal) saved.copy(step = saved.furthest) else saved)
+            }
+            LaunchedEffect(imeStatus) {
+                if (onboarding.status != imeStatus) onboarding = onboarding.onStatus(imeStatus)
+                stepOrdinal = onboarding.index
+            }
 
             fun leaveOnboarding() {
                 uiPrefs.onboardingDone = true
                 nav = nav.finishOnboarding()
                 onboarding = OnboardingState().onStatus(imeStatus)
+                stepOrdinal = onboarding.index
             }
 
             // Onboarding has its own handler for its steps (registered later, so it wins); on its first step, back leaves it:
@@ -133,8 +145,8 @@ fun SettingsApp(
                         model = model,
                         onOpenImeSettings = platform::openImeSettings,
                         onShowPicker = platform::showImePicker,
-                        onNext = { onboarding = onboarding.next() },
-                        onBack = { onboarding = onboarding.back() },
+                        onNext = { onboarding = onboarding.next(); stepOrdinal = onboarding.index },
+                        onBack = { onboarding = onboarding.back(); stepOrdinal = onboarding.index },
                         onSkip = ::leaveOnboarding,
                         onFinish = ::leaveOnboarding,
                     )

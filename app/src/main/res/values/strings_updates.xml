@@ -24,7 +24,7 @@
     <string name="ui_upd_ready">Downloaded and checked: the checksum, the package name and the signing key all match this app. Tap Install; Android asks you to confirm.</string>
     <string name="ui_upd_install">Install</string>
     <string name="ui_upd_discard">Delete download</string>
-    <string name="ui_upd_needs_permission">Android needs your permission before Kaon can install an update. Allow it in the screen that opened, come back and tap Install again.</string>
+    <string name="ui_upd_needs_permission">Android needs your permission before Kaon can install an update. Allow it in the screen that opened, come back and tap Install again. A download is not kept if Android closes Kaon meanwhile; then check and download again.</string>
     <string name="ui_upd_dismiss">Dismiss</string>
     <string name="ui_upd_installing">Handing the update to Android...</string>
     <string name="ui_upd_waiting">Waiting for you to confirm in Android\'s installer.</string>
@@ -46,7 +46,7 @@
     <string name="ui_upd_err_bad_response">GitHub\'s answer was not what Kaon expected, so nothing was changed.</string>
     <string name="ui_upd_err_too_large">The file is bigger than Kaon allows, so it was not downloaded.</string>
     <string name="ui_upd_err_redirect">The download pointed somewhere Kaon does not trust, so it was stopped.</string>
-    <string name="ui_upd_err_no_release">There is no published release to offer right now.</string>
+    <string name="ui_upd_err_no_release">No published release was found.</string>
     <string name="ui_upd_err_no_apk">The newest release has no download for this phone.</string>
     <string name="ui_upd_err_no_checksum">The newest release has no checksum list, so it cannot be verified and was not downloaded.</string>
     <string name="ui_upd_err_checksum">The download does not match its published checksum, so it was deleted.</string>
