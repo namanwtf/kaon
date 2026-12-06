@@ -299,6 +299,13 @@ Honest limits: the **base** model is the smallest practical size. Accuracy is cl
 or Latin script depending on how it is spoken; whisper does not transliterate on request). The import path exists so
 a larger model can be used on phones that can afford it. Measured accuracy per language: not measured.
 
+**Voice typing on the Hinglish layout (`hi_latn_qwerty`) inserts Devanagari Hindi for now.** The layout's language is
+Hindi, so the model is asked for `hi`, and it writes Hindi in Devanagari, not in the Latin letters the layout types.
+Romanised dictation is not built: it would need a transliteration step after recognition (the rules of
+`tools/dicts/hinglish_rules.py` go from Devanagari to Latin letters, so a first version is possible), and the choice of
+spelling per word would have to be shown or learned, since Hinglish has no standard spelling. Until then, the text that
+dictation inserts on that layout is Devanagari.
+
 ## Latency, memory and battery (estimates, not measured)
 
 Nothing below was measured on a device; there was none. They are planning numbers from whisper.cpp's published

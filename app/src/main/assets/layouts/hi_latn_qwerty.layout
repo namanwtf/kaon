@@ -2,7 +2,9 @@
 # Hindi spelled in Latin letters needs no accents, so the letters carry no long-press accents; the top row writes digits on a
 # long press and the full stop key offers the usual punctuation. The dictionary holds romanised Hindi words and the most
 # frequent English words together, because the two are mixed in every message.
-name: Hinglish (Hindi in English letters)
+# The name is kept short because the space bar shows it. Voice typing (the microphone key) is the system's Hindi speech
+# recognition for now and inserts Devanagari, not romanised text.
+name: Hinglish
 locale: hi-Latn-IN
 script: latin
 letters: qwertyuiopasdfghjklzxcvbnm

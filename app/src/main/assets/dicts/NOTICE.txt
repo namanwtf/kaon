@@ -98,9 +98,10 @@ binary format (prediction/docs/kdic-format.md).
    dataset: Brian Roark, Lawrence Wolf-Sonkin, Christo Kirov, Sabrina J. Mielke, Cibu Johny, Isin Demirsahin and Keith Hall,
    "Processing South Asian Languages Written in the Latin Script: the Dakshina Dataset", Proceedings of LREC 2020, pages
    2413-2423, https://github.com/google-research-datasets/dakshina, licensed under CC BY-SA 4.0
-   (https://creativecommons.org/licenses/by-sa/4.0/). What was changed: only the Hindi part is used; the word lexicon and the
+   (https://creativecommons.org/licenses/by-sa/4.0/). The romanised text of Dakshina comes from Wikipedia, whose text is
+   itself licensed CC BY-SA. What was changed: only the Hindi part is used; the word lexicon and the
    romanised sentences were reduced to counts of (Hindi word, spelling) and (word, next word) pairs
-   (tools/dicts/hinglish/*.tsv.gz), and the spellings were merged with the rules, with the hand-written chat spellings of the
+   (tools/dicts/hinglish/*.tsv.gz, with the licence and the changes written down in tools/dicts/hinglish/README.md), and the spellings were merged with the rules, with the hand-written chat spellings of the
    most frequent words (tools/dicts/hinglish/chat_words.tsv, CC0) and with the English words and frequencies of en.kdic.
    The Hindi list of the offensive-word source (3) is already romanised and is used for the flags of this dictionary too.
    Next-word pairs: the Dakshina pairs above and a hand-written conversational table (tools/dicts/curated/hinglish_bigrams.txt,

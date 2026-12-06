@@ -9,13 +9,14 @@ val kaonAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
 val splitAbis = project.findProperty("kaon.splitAbis")?.toString() == "true"
 
 // Dictionaries (assets/dicts/<language>.kdic) are packaged only for the languages that have a letter layout
-// (assets/layouts/<language>_*.layout): a dictionary without a layout could never be used, and the 34 files together are
-// 10 MB. Adding a layout brings its dictionary in automatically; -Pkaon.allDictionaries=true packages every dictionary.
+// (assets/layouts/<language>_*.layout): a dictionary without a layout could never be used, and the 35 files together are
+// 10.5 MB. Adding a layout brings its dictionary in automatically; -Pkaon.allDictionaries=true packages every dictionary.
 val shipAllDictionaries = project.findProperty("kaon.allDictionaries")?.toString() == "true"
 // A layout of a language in Latin letters (hi_latn_qwerty, Hinglish) uses the dictionary "hi-latn", not the one of its script's "hi".
+// The same rule as KdicDictionaries.languageOf (a test compares the two): the second part of the name is "latn".
 val layoutLanguages = file("src/main/assets/layouts").listFiles().orEmpty().map {
-    val parts = it.name.split('_')
-    if (parts.size >= 3 && parts[1] == "latn") "${parts[0]}-latn" else parts[0]
+    val parts = it.name.split('_', '-')
+    if (parts.size >= 2 && parts[1].equals("latn", ignoreCase = true)) "${parts[0].lowercase()}-latn" else it.name.substringBefore('_')
 }.toSet()
 val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
     .filter { it.name.endsWith(".kdic") && it.name.removeSuffix(".kdic") !in layoutLanguages }

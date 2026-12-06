@@ -112,6 +112,29 @@ class HinglishDictionaryTest {
         }
     }
 
+    @Test fun aValidEnglishWordIsNeverAutoCorrectedIntoAHindiLookAlike() {
+        // yay -> yah, ouch -> kuch, noon -> hoon, surf -> sirf ...: every word of the list that is a common English word
+        // (en.kdic frequency >= 100, zipf 3.1) is protected, typed in full, with or without a word before it. A change of
+        // letter case only is not a correction.
+        val english = TestDicts.load("en")
+        val checked = ArrayList<String>()
+        val changed = ArrayList<String>()
+        for (w in dict.words()) {
+            if (w.length < 3 || !english.contains(w) || english.frequency(w) < 100) continue
+            checked += w
+            for (prev in listOf(null, "ok")) {
+                val c = engine.predict(w, prev, 3).autoCorrect
+                if (c != null && !c.text.equals(w, ignoreCase = true)) changed += "$w -> ${c.text}"
+            }
+        }
+        println("Hinglish: ${checked.size} common English words typed in full, auto-corrected: ${changed.size} $changed")
+        assertTrue(checked.size > 5_000, "only ${checked.size} words checked")
+        assertEquals(emptyList(), changed)
+        // the reported ones
+        for (w in listOf("yay", "ouch", "noon", "surf", "skate", "rage", "meta", "isle", "heh", "woo", "inn", "fur", "abs", "aide"))
+            assertTrue(dict.frequency(w) >= 109, "$w ${dict.frequency(w)}")
+    }
+
     @Test fun commonTyposAreCorrected() {
         var fixed = 0
         val missed = ArrayList<String>()
@@ -138,6 +161,21 @@ class HinglishDictionaryTest {
         for (w in listOf("land", "chod", "ghar", "yaar", "bhai", "dost", "kaam", "hello", "class")) {
             if (dict.contains(w)) assertEquals(0, dict.flags(w) and WordFlags.OFFENSIVE, w)
         }
+        // the rule: a strongly abusive word is flagged in every spelling, an ordinary word that is sometimes an insult in none
+        val strong = listOf(
+            listOf("chut", "choot", "chutiya", "chutiye", "chootiya"), listOf("gaand", "gand", "gaandu", "gaandoo"),
+            listOf("madarchod", "maadarchod"), listOf("randi", "raand"), listOf("harami", "haraami", "haramkhor", "haraamkhor"),
+            listOf("bhosdi", "bhosdike", "bhosri", "bhosda"), listOf("bhadva", "bhadwa", "bhadve", "bhadwe"), listOf("lauda", "laude"),
+        )
+        for (group in strong) {
+            val present = group.filter { dict.contains(it) }
+            assertTrue(present.size >= 2, "$group")
+            assertEquals(1, present.map { dict.flags(it) and WordFlags.OFFENSIVE }.toSet().size, "$present are not flagged alike")
+            assertTrue(dict.flags(present[0]) and WordFlags.OFFENSIVE != 0, "$present")
+        }
+        val ordinary = listOf("kutta", "kutte", "kuttiya", "suar", "saala", "sala", "saale", "saali", "sali", "kamina", "kamine", "bakchodi")
+        for (w in ordinary) if (dict.contains(w)) assertEquals(0, dict.flags(w) and WordFlags.OFFENSIVE, "$w is an ordinary word")
+        assertTrue(ordinary.count { dict.contains(it) } >= 6)
         // never suggested, but accepted when typed in full
         assertFalse(engine.predict("chutiy", null, 8).suggestions.any { it.text == "chutiya" })
         assertTrue(engine.predict("chutiya", null, 3).typedIsValid)

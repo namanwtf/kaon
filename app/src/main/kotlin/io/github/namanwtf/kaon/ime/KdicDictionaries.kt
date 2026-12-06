@@ -115,12 +115,11 @@ class KdicDictionaries(private val source: DictionarySource) {
          */
         fun languageOf(layoutId: String): String {
             val lang = layoutId.substringBefore('_').substringBefore('-').lowercase()
-            val second = layoutId.split('_', '-').getOrNull(1)
-            if (second != null && second.equals(LATIN_SCRIPT, ignoreCase = true) && lang in LATIN_VARIANTS) return "$lang-$LATIN_SCRIPT"
+            val parts = layoutId.split('_', '-')
+            if (parts.size >= 2 && parts[1].equals(LATIN_SCRIPT, ignoreCase = true)) return "$lang-$LATIN_SCRIPT"
             return ALIASES[lang] ?: lang
         }
 
         private const val LATIN_SCRIPT = "latn"
-        private val LATIN_VARIANTS = setOf("hi")
     }
 }

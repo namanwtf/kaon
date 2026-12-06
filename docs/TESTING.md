@@ -156,7 +156,7 @@ Each picture is taken with `UiAutomation.takeScreenshot()` and streamed into the
 
 Files are named `NN-name-mode.png`, numbered in the order taken, so they sort:
 
-* `01` to `32`, `ScreenshotTour`, keyboard in the Kaon palette: `01` to `26` from `keyboardTourLight`, `27` to `32` from
+* `01` to `33`, `ScreenshotTour`, keyboard in the Kaon palette: `01` to `27` from `keyboardTourLight`, `28` to `33` from
   `keyboardTourDark` (two tests, so that each has its own time limit). Light mode: letters, shifted, symbols 1 and 2, number row,
   suggestions strip with typed text, flick hints, key preview (finger down), long-press popup (finger down), swipe typing
   mid-stroke (finger still down) and the result, one-handed mode, Material You colours, then the layouts `fr_azerty`,

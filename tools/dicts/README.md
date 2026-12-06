@@ -10,9 +10,10 @@ venv/bin/python build_dicts.py                  # all languages, ~40 s
 venv/bin/python build_dicts.py --langs en,de    # a subset
 ```
 
-Outputs: `<lang>.kdic` for 35 languages (34 from wordfreq, and `hi-latn`, Hinglish, see the last section) (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
-plus ca bg hu ro id sk sl lt lv is mk fa ms fil; `hi-latn` is built by `build_hinglish.py`, called last by `build_dicts.py`), `manifest.tsv` (words, bytes, sha-256) and the hand-written
-`NOTICE.txt` next to them. Total about 10.2 MB; `en.kdic` is 566 KB (60 035 words).
+Outputs: `<lang>.kdic` for 35 languages (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
+plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which `build_hinglish.py` builds, called last by
+`build_dicts.py`; see the last section), `manifest.tsv` (words, bytes, sha-256) and the hand-written
+`NOTICE.txt` next to them. Total about 10.5 MB; `en.kdic` is 566 KB (60 035 words).
 
 ## Pipeline
 
@@ -41,6 +42,8 @@ plus ca bg hu ro id sk sl lt lv is mk fa ms fil; `hi-latn` is built by `build_hi
    so `hi.extra.txt` has the Devanagari spellings (19 words of `hi.kdic` are flagged). Entries are NFC-normalised before
    matching. Russian: only 53 of the 108 upstream entries are Cyrillic; the rest cannot match. Nothing is removed: flagged words stay valid when typed, they are
    just never suggested (switchable in `PredictionConfig.suppressOffensive`).
+   The rule for every language: a strongly abusive word is flagged in all its spelling variants; an ordinary word that is only
+   sometimes used as an insult (dog, pig, brother-in-law) is flagged in none. For Hinglish see the last section.
 6. **Proper nouns, acronyms, brands** (`proper/en.txt`, hand-written, about 600 entries): `Paris`, `USA`, `iPhone`...
    give the capitalisation flag or an exact-case form. Words missing from wordfreq's list are added with zipf 2.5.
    `i` and every `i'...` get the capitalisation flag, so "im" becomes "I'm". **Names that are also ordinary lower-case
@@ -86,7 +89,7 @@ English first (the default run does).
 | wordfreq 3.1.1, Hindi list (the one `hi.kdic` is built from) | which Hindi words exist and how frequent they are | CC BY-SA 4.0 (see `NOTICE.txt`) |
 | Dakshina dataset, Hindi part (Roark et al., LREC 2020; `hinglish/dakshina_hi_pairs.tsv.gz`, `hinglish/dakshina_hi_bigrams.tsv.gz`) | how native speakers wrote the words in Latin letters (25 000 lexicon words with attested spellings, 10 000 hand-romanised sentences) and which words follow which (Wikipedia text) | CC BY-SA 4.0, credit and share-alike in `NOTICE.txt`; the tables are derived by `fetch_dakshina.py` from pinned input files |
 | `hinglish_rules.py` | rule-based romanisation: schwa deletion, double long vowels inside a word, nasal endings, glides (liye, gaye), several spellings per word with a prior | written for Kaon, CC0 |
-| `hinglish/chat_words.tsv` | the chat spelling of about 230 very frequent words (mein/me, yeh, wo, hume, theek, accha...), which replaces rules and annotators for them | written for Kaon, CC0 |
+| `hinglish/chat_words.tsv` | the chat spelling of about 230 very frequent words (mein/me, yeh, wo, hume, theek, accha...) and 25 chat words with no Devanagari form (nhi, bht, plz, tq...), which replaces rules and annotators for them | written for Kaon, CC0 |
 | `en.kdic` (top 30 000 words) | English words and frequencies; apostrophe-less contractions (dont, im, cant) are added because nobody types the apostrophe in chat | CC BY-SA 4.0 (wordfreq, Google Books) |
 | `offensive/hi.txt` (already romanised) and `offensive/hi.extra.txt` | offensive flags | LDNOOBW CC BY 4.0, CC0 |
 | `curated/hinglish_bigrams.txt` | conversational next-word pairs | written for Kaon, CC0 |
@@ -104,29 +107,43 @@ Nothing from other keyboards' sources, dictionaries or emoji tables is used.
   (about a quarter of a Hinglish message is English, and English lists are headed by words Hindi grammar replaces), and
   articles, prepositions and auxiliaries (the, of, and, in...) with a further 35 %. Strings that are both (me, to, hi, is, main,
   bas) add the two parts. The conversational words of `chat_words.tsv` get 3 times their Wikipedia frequency. Words under
-  frequency 88 (zipf 2.75) are dropped: 46 586 words, 340 KB (English: 580 KB). The next-word table has followers for the 4 000
+  frequency 88 (zipf 2.75) are dropped: 55 859 words, 401 KB (English: 566 KB). The next-word table has followers for the 4 000
   most frequent words only (it would be a third of the file otherwise).
+* English floor: every English word with frequency 100 or more in `en.kdic` (zipf 3.1) is shipped with at least 109 (zipf 3.4,
+  `PredictionConfig.validWordProtectZipf`). The 15 % share would otherwise put words like yay, noon, surf, rage or meta under
+  the protection line, and the engine would turn them into the Hindi look-alikes yah, hoon, sirf, rahe, mera. Where a Hindi word
+  is also written the same, it still adds its own frequency, so me/main, ho/who, kar/car, bas/bus rank as before (tested). A word
+  is above the floor only if it is common in English; rarer English words (naan, 83) stay under the line and may be corrected.
 * Risky look-alikes (me/main, ho/who, ye/yes, kar/car, na/no, bas/bus, ki/key): both are valid words, the Hindi one is the
   more frequent, and a valid word of zipf 3.4 or more is never auto-corrected, so none is swapped (tested).
-* Offensive: the romanised Hindi list of LDNOOBW; strings that are also ordinary English words (land) or everyday Hindi (chod,
-  from "leave") are not flagged (`UNFLAG_HINGLISH`).
+* Offensive: the romanised Hindi list of LDNOOBW, with one rule for all spelling variants: **a strongly abusive word is flagged in
+  every spelling** (chut, choot, chutiya, chutiye, chootiya; gaand, gand, gaandu; madarchod, maadarchod; bhadva, bhadwa, bhadve,
+  bhadwe; randi, raand; harami, haraami...), and **an ordinary word that is only sometimes used as an insult is flagged in none**
+  (kutta, kutte, kuttiya, suar, saala, sala, saali, sali, kamina, kamine, bakchodi; chod, from "leave"; maal; jhat). Strings that
+  are also ordinary English words (land) are not flagged either. The ordinary ones are listed in `UNFLAG_HINGLISH`, the extra
+  spellings of strong ones in `FLAG_HINGLISH`; `HinglishDictionaryTest` checks that every group is flagged alike. The flag only
+  hides a word from suggestions; typed in full it is accepted.
 * The words are only a-z: the keyboard has no other keys, and the dictionary language is `hi-latn` (own learned-words file).
 
 **Quality** (on `prediction/src/test/resources/hinglish_corpus.txt`: 151 everyday messages, 687 words, written before the
 dictionary and not changed to fit it; `HinglishDictionaryTest` prints the numbers)
 
-* coverage: 99.6 % of the words are in the dictionary (missing: dawai, mangwa, timepass);
-* completion of the typed first letters, the word is the first / among the first three suggestions: 1 letter 12.9 % / 31.6 %,
-  2 letters 32.9 % / 56.4 %, 3 letters 51.7 % / 78.6 %;
-* auto-correct changes none of the valid words of the corpus, and none of the risky pairs;
-* typos: the intended word is in the top three for 8 of 11 mistyped words.
+* coverage: 100 % of the words are in the dictionary (the corpus was written first and not changed; its three gaps, dawai,
+  mangwa and timepass, were then added to `chat_words.tsv` as everyday words, so coverage rose from 99.6 %);
+* completion of the typed first letters, the word is the first / among the first three suggestions: 1 letter 12.8 % / 31.4 %,
+  2 letters 32.7 % / 56.1 %, 3 letters 51.3 % / 78.3 %;
+* auto-correct changes none of the valid words of the corpus, none of the risky pairs, and none of the 23 003 English words of
+  `en.kdic` (frequency 100 or more, length 3 or more) typed in full;
+* typos: the intended word is in the top three for 9 of 11 mistyped words (bhaee -> bhai is missed; kese is a valid chat
+  spelling and is left alone). nhi and thnx are valid chat words now, so the two typo pairs were rewritten to nahii and thankss.
 
 Limits: Hinglish spelling is not standardised, so a user whose habit is "kyu" or "kya" in another spelling than the
 two or three kept gets the word suggested only after more letters, and the keyboard learns what they type. The Hindi
 vocabulary comes from a Wikipedia-and-news weighted list; chat vocabulary is covered by the frequent words and the chat
 list, but slang is thin. There is no Hinglish text corpus of messages that we may use; the evaluation corpus is small.
 
-**Dictation** (not part of this): the voice add-on writes Hindi in Devanagari. A romanised output would use the same
+**Dictation** (not part of this): the voice add-on writes Hindi in Devanagari, so voice typing on the Hinglish layout inserts
+Devanagari Hindi for now (docs/VOICE.md). A romanised output would use the same
 rules (`hinglish_rules.variants`, first spelling) on the recognised text and run in the keyboard (no change to the add-on);
 it is feasible, but the rules give one spelling, English words said in a Hindi sentence come out in Devanagari from the
 recogniser and would need a Devanagari-to-English table, and the rules need to be ported to Kotlin.

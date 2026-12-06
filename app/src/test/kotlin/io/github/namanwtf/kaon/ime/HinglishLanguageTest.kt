@@ -43,7 +43,7 @@ class HinglishLanguageTest {
     fun theLayoutIsAnEnglishLikeQwertyKeyboardNamedInPlainWords() {
         val l = repo.get(id)
         assertTrue(l.isLetterPage)
-        assertEquals("Hinglish (Hindi in English letters)", l.name)
+        assertEquals("Hinglish", l.name, "short: the space bar, Settings > Languages and the keyboard picker all show it")
         assertEquals("hi-Latn-IN", l.locale)
         assertEquals("latin", l.script)
         fun letterRows(layoutId: String) = repo.get(layoutId).rows.map { r -> r.keys.filter { it.type == KeyType.LETTER }.joinToString("") { it.text } }
@@ -62,7 +62,7 @@ class HinglishLanguageTest {
     @Test
     fun theLanguagePickerListsItAndStillListsTheDevanagariHindi() {
         val names = repo.languages().toMap()
-        assertEquals("Hinglish (Hindi in English letters)", names[id])
+        assertEquals("Hinglish", names[id])
         assertTrue(names.getValue("hi_inscript").startsWith("हिन्दी"))
         assertEquals(34, names.size, "33 languages and layouts of before, and Hinglish")
     }
@@ -92,9 +92,33 @@ class HinglishLanguageTest {
             "fil_qwerty" to "fil", "in-ID" to "id", "tr_q" to "tr", "pt_qwerty" to "pt", "uk_jcuken" to "uk", "ar_standard" to "ar", "bg_bds" to "bg",
         )
         for ((layout, lang) in expected) assertEquals(lang, KdicDictionaries.languageOf(layout), layout)
-        for (existing in repo.languageIds.filter { it != id }) {
-            assertEquals(existing.substringBefore('_'), KdicDictionaries.languageOf(existing).let { if (existing.startsWith("he")) "he" else it }.let { if (existing.startsWith("nb")) "nb" else it }, existing)
+    }
+
+    @Test
+    fun everyShippedLayoutMapsToADictionaryThatIsPackagedForIt() {
+        // the layout files and the dictionary language of each: nothing is mapped to a language that has no file
+        for (layout in repo.languageIds) {
+            val lang = KdicDictionaries.languageOf(layout)
+            assertTrue(File("src/main/assets/dicts/$lang.kdic").isFile, "$layout -> $lang")
         }
+    }
+
+    @Test
+    fun theLatinScriptRuleIsTheSameInTheCodeAndInTheGradlePackagingRule() {
+        // build.gradle.kts and languageOf read a '-Latn' id the same way: the second part of the id is the script.
+        // Documented behaviour: a second part "Latn" (hi_Latn, hi-Latn-IN, hi_latn_qwerty) means the Latin-letter dictionary; hi_IN_Latn does not.
+        val gradle = File("build.gradle.kts").readText()
+        assertTrue("parts.size >= 2 && parts[1].equals(\"latn\", ignoreCase = true)" in gradle, "the packaging rule")
+        for (id in listOf("hi_latn_qwerty", "hi-Latn", "hi_Latn", "hi-Latn-IN", "hi_Latn_IN")) assertEquals("hi-latn", KdicDictionaries.languageOf(id), id)
+        // the region in second place is not a script
+        for ((id, lang) in mapOf("hi_IN_Latn" to "hi", "hi-IN" to "hi", "hi_inscript" to "hi", "en_US" to "en"))
+            assertEquals(lang, KdicDictionaries.languageOf(id), id)
+        val packaged = File("src/main/assets/layouts").listFiles()!!.map {
+            val parts = it.name.split('_', '-')
+            if (parts.size >= 2 && parts[1].equals("latn", ignoreCase = true)) "${parts[0].lowercase()}-latn" else it.name.substringBefore('_')
+        }.toSet()
+        assertEquals(setOf("hi-latn"), packaged.filter { it.endsWith("-latn") }.toSet(), "the one Latin-script layout of today")
+        assertTrue(KdicDictionaries.languageOf(id) in packaged, "the code and the packaging rule give the same language")
     }
 
     @Test
@@ -112,15 +136,9 @@ class HinglishLanguageTest {
 
     @Test
     fun theDictionaryIsPackagedBecauseALayoutNeedsIt() {
-        val gradle = File("build.gradle.kts").readText()
-        assertTrue("parts[1] == \"latn\"" in gradle, "the packaging rule maps hi_latn_qwerty to hi-latn")
-        val packaged = File("src/main/assets/layouts").listFiles()!!.map {
-            val parts = it.name.split('_')
-            if (parts.size >= 3 && parts[1] == "latn") "${parts[0]}-latn" else parts[0]
-        }.toSet()
-        assertTrue("hi-latn" in packaged && "hi" in packaged && "en" in packaged)
         assertTrue(File("src/main/assets/dicts/hi-latn.kdic").isFile)
         assertTrue(File("src/main/assets/dicts/hi-latn.kdic").length() < 450_000)
+        assertTrue(File("src/main/assets/layouts/hi_latn_qwerty.layout").isFile)
     }
 
     // ---- typing ----

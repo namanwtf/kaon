@@ -53,10 +53,20 @@ ENGLISH_FUNCTION_SHARE = 0.35
 EVIDENCE_PSEUDO = 4.0        # rules count as this many observations when mixed with Dakshina
 MIN_SHARE = 0.12             # a spelling below this share of its word's frequency is dropped...
 MAX_SPELLINGS = 3            # ...and at most this many are kept (curated words: as many as listed, up to 4)
+ENGLISH_FLOOR_FROM = 100     # an English word this frequent in en.kdic (zipf 3.1)...
+ENGLISH_FLOOR = 109          # ...is shipped with at least this frequency (zipf 3.4 = PredictionConfig.validWordProtectZipf), so that a
+                             # valid English word is never auto-corrected into a Hindi look-alike (yay -> yah, noon -> hoon)
 MIN_FREQ = 88                # file frequency (32 x zipf) below which a word is not shipped (zipf 2.75)
 MAX_LEN = 20
-# On the offensive list as a slang word, but ordinary Hindi for most people who type it: chod (leave), maal (goods), jhat (at once).
-UNFLAG_HINGLISH = frozenset(['chod', 'chodo', 'chodna', 'chodta', 'chodte', 'maal', 'jhat', 'tatti', 'hawas', 'laura', 'pataka'])
+# On the offensive list, but ordinary Hindi for most people who type it. The rule (also in README.md): a strongly abusive word is
+# flagged in every spelling variant; an ordinary word that is only sometimes used as an insult is not flagged in any variant.
+# chod (leave), maal (goods), jhat (at once), kutta (dog), suar (pig), saala (brother-in-law), kamina (scoundrel).
+UNFLAG_HINGLISH = frozenset([
+    'chod', 'chodo', 'chodna', 'chodta', 'chodte', 'maal', 'jhat', 'tatti', 'hawas', 'laura', 'pataka',
+    'kutta', 'kutte', 'kuttiya', 'kutiya', 'suar', 'suwar', 'saala', 'sala', 'saale', 'sale', 'saali', 'sali',
+    'kamina', 'kamine', 'kaminey', 'kamini', 'bakchodi'])
+# Spellings of strongly abusive words that LDNOOBW lists in one spelling only (bhadva): flagged like their siblings.
+FLAG_HINGLISH = frozenset(['bhadwa', 'bhadwe', 'bhadwaa'])
 CHAT_BOOST = 3.0            # the words of chat_words.tsv are conversational; the Hindi word list is mostly Wikipedia and news
 BIGRAM_FIRSTS = 4000        # next-word table: only the most frequent words get followers (the table is about a third of the file otherwise)
 
@@ -203,12 +213,14 @@ def build(out_dir, verbose=True):
         if len(w) == 1 and w not in ("a", "i", "o"):
             continue
         freq = build_dicts.zipf_to_freq(math.log10(m))
+        if w in en and en[w][0] >= ENGLISH_FLOOR_FROM:
+            freq = max(freq, ENGLISH_FLOOR)
         if freq < MIN_FREQ:
             continue
         entries[w] = freq
         fl = 0
         english_word_ok = w in en_flags and not en_flags[w] & kdic.FLAG_OFFENSIVE
-        listed = w in offensive and not english_word_ok and w not in UNFLAG_HINGLISH
+        listed = (w in offensive or w in FLAG_HINGLISH) and not english_word_ok and w not in UNFLAG_HINGLISH
         if listed or (en_flags.get(w, 0) & kdic.FLAG_OFFENSIVE and hindi_mass.get(w, 0) < 0.2 * m):
             fl |= kdic.FLAG_OFFENSIVE
         # capitalisation of English proper nouns and acronyms, unless the same letters are also a Hindi word
