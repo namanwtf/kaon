@@ -45,10 +45,9 @@ class BackgroundFactsTest {
     // the permission some AndroidX versions declare and hold themselves, to protect their own receiver registrations
     private fun isOwnReceiverPermission(p: String) = p.endsWith(".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
 
-    /** Where the sources are: tests run in the app module's directory. */
-    private fun root() = File(".").absoluteFile.let { if (it.name == ".") it.parentFile else it }.let { if (File(it, "src/main").isDirectory) it.parentFile else it }
+    private fun root() = repoRoot()
 
-    private fun file(path: String): File = File(root(), path).also { assertTrue(it.isFile, "missing ${it.path}: do the tests run in the module directory?") }
+    private fun file(path: String): File = repoFile(path)
 
     // ---- the manifest ----
 
@@ -145,7 +144,9 @@ class BackgroundFactsTest {
         }.filter { it.name != "BackgroundFacts.kt" } // the list of what to look for names every pattern
     }
 
-    private fun withoutComments(text: String) = text.replace(Regex("/\\*.*?\\*/", RegexOption.DOT_MATCHES_ALL), "").replace(Regex("(?m)//.*$"), "").replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
+    /** The text a scan looks at: a source without its comments (string literals kept as they are), a manifest without its XML comments. */
+    private fun scanned(f: File): String =
+        if (f.extension == "xml") f.readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "") else withoutKotlinComments(f.readText())
 
     @Test
     fun noShippedSourceDoesWhatThePageSaysKaonNeverDoes() {
@@ -153,7 +154,7 @@ class BackgroundFactsTest {
         assertTrue(files.size > 100, "the scan found only ${files.size} sources: are the tests running from the app module?")
         val hits = ArrayList<String>()
         for (f in files) {
-            val text = withoutComments(f.readText())
+            val text = scanned(f)
             for (never in BackgroundFacts.never) for (p in never.patterns) {
                 if (p.containsMatchIn(text)) hits += "${f.relativeTo(root())}: matches ${p.pattern} ('${never.id}')"
             }
@@ -174,11 +175,37 @@ class BackgroundFactsTest {
 
     @Test
     fun theOnlyReceiverRegisteredWhileRunningIsTheOneWaitingForAnInstallResult() {
-        val users = shippedSources().filter { Regex("\\bregisterReceiver\\s*\\(").containsMatchIn(withoutComments(it.readText())) }.map { it.name }
+        // by path from the repository root, so that a file of the same name in another module does not pass for it
+        val users = shippedSources().filter { Regex("\\bregisterReceiver\\s*\\(").containsMatchIn(scanned(it)) }.map { it.relativeTo(root()).invariantSeparatorsPath }
         assertEquals(listOf(BackgroundFacts.RUNTIME_RECEIVER_FILE), users, "the page lists one receiver that exists only during an install")
     }
 
     // "The keyboard itself has no network code": pinned by NetworkIsolationTest (:updater) and tools/privacy_check.py, not repeated here.
+
+    @Test
+    fun theScanSeesEverythingAfterAStringThatLooksLikeTheEndOfAComment() {
+        // `arrayOf("*/*")` once made the scan skip about 36 lines of InfoScreens.kt: a string is not a comment
+        val code = "val a = arrayOf(\"*/*\")\nval b = 1 // ClipboardManager in a comment\nval c = \"// not a comment\"\n/* ClipData /* nested */ still comment */\nval d = ClipData.newPlainText(\"x\", \"y\")\n"
+        val seen = withoutKotlinComments(code)
+        assertTrue("ClipData.newPlainText" in seen, "code after the string was dropped: $seen")
+        assertTrue("ClipboardManager" !in seen && "nested" !in seen && "still comment" !in seen, "comments were kept: $seen")
+        assertTrue("\"// not a comment\"" in seen && "arrayOf(\"*/*\")" in seen, "a string was cut: $seen")
+        assertEquals(code.count { it == '\n' }, seen.count { it == '\n' }, "lines are kept so that a hit can be found")
+        val info = withoutKotlinComments(file("app/src/main/kotlin/io/github/namanwtf/kaon/ui/screens/InfoScreens.kt").readText())
+        assertTrue("fun LicencesScreen" in info && "fun AboutScreen" in info, "the scan of InfoScreens.kt stops early")
+    }
+
+    @Test
+    fun theNeverPatternsCatchWhatTheyAreMeantFor() {
+        fun hits(id: String, code: String) = BackgroundFacts.never.single { it.id == id }.patterns.any { it.containsMatchIn(code) }
+        assertTrue(hits("clipboard", "val c = LocalClipboard.current"))
+        assertTrue(hits("clipboard", "ClipData.newPlainText(a, b)"))
+        assertTrue(hits("clipboard", "getSystemService(\"clipboard\")"))
+        assertTrue(hits("notifications", "NotificationChannel(id, name, 3)"))
+        assertTrue(hits("notifications", "Notification.Builder(context)"))
+        assertTrue(hits("own_services", "startForeground(1, n)"))
+        assertTrue(!hits("clipboard", "val clipping = 1"))
+    }
 
     // ---- the add-on and the data ----
 

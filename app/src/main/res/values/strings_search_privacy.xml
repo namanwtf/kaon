@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the privacy entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_incognito">private, never learn, learning, history, memory, stop learning, remember, forget, privacy</string>
+    <string name="ui_kw_clear">delete, forget, erase, learned words, personal dictionary, remove words, wipe, privacy, data</string>
+    <string name="ui_kw_export">backup, transfer, move to another phone, save words, file, learned words, privacy, data</string>
+    <string name="ui_kw_import">restore, transfer, move to this phone, load words, file, learned words, data</string>
+</resources>

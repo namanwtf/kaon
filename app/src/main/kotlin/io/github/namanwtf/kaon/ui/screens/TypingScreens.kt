@@ -29,6 +29,7 @@ import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.components.AnchoredSection
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.DisclosureGroup
 import io.github.namanwtf.kaon.ui.components.GestureIllustration
@@ -117,26 +118,26 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_hints, KaonPrefs::gestureFlickUpHints, summary = R.string.ui_g_hints_summary, enabled = model.read { gestureFlickUp })
         }
-        GestureCard(model, GestureKind.SWIPE_DOWN_SYMBOLS, R.string.ui_g_symbols, R.string.ui_g_symbols_summary, R.string.ui_g_symbols_anim, KaonPrefs::gestureSwipeDownSymbols)
-        GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad)
-
-        // The two gestures that can act by surprise (one deletes, one moves the cursor while you hold a key) are off by default.
-        // They sit in a group that can be folded away; it starts open, so nothing that existed is hidden, and the summary says
-        // how many are on.
-        val advancedOn = model.read { listOf(gestureSwipeLeftDelete, gestureTrackpadLongPress).count { it } }
+        // The gesture that can delete by surprise is off by default. It and its undo sit in a group that can be folded away; the
+        // group starts open (so nothing that existed is hidden) and remembers what the user chose. The order of the cards is the
+        // order they always had: flick, delete and undo, symbols, space bar.
+        // undo only counts while it can act (its row is greyed out while deleting is off), so the number is what the rows below show
+        val deleteAndUndoOn = model.read { (if (gestureSwipeLeftDelete) 1 else 0) + (if (gestureSwipeLeftDelete && gestureSwipeRightUndo) 1 else 0) }
         DisclosureGroup(
             id = SettingGroups.GESTURES_ADVANCED,
             defaultOpen = true,
             title = stringResource(R.string.ui_g_advanced),
-            summary = stringResource(R.string.ui_g_advanced_summary, advancedOn, 2),
+            summary = stringResource(R.string.ui_g_advanced_summary, deleteAndUndoOn, 2),
         ) {
             GestureCard(model, GestureKind.SWIPE_LEFT_DELETE, R.string.ui_g_delete, R.string.ui_g_delete_summary, R.string.ui_g_delete_anim, KaonPrefs::gestureSwipeLeftDelete) {
                 RowDivider()
                 PrefSwitchRow(model, R.string.ui_g_undo, KaonPrefs::gestureSwipeRightUndo, summary = R.string.ui_g_undo_summary, enabled = model.read { gestureSwipeLeftDelete })
             }
-            SettingsGroup {
-                PrefSwitchRow(model, R.string.ui_g_trackpad_hold, KaonPrefs::gestureTrackpadLongPress, summary = R.string.ui_g_trackpad_hold_summary, enabled = model.read { gestureTrackpad })
-            }
+        }
+        GestureCard(model, GestureKind.SWIPE_DOWN_SYMBOLS, R.string.ui_g_symbols, R.string.ui_g_symbols_summary, R.string.ui_g_symbols_anim, KaonPrefs::gestureSwipeDownSymbols)
+        GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad) {
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_g_trackpad_hold, KaonPrefs::gestureTrackpadLongPress, summary = R.string.ui_g_trackpad_hold_summary, enabled = model.read { gestureTrackpad })
         }
     }
 }
@@ -166,7 +167,8 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
         KeyboardPreview(model)
         BodyNote(stringResource(R.string.ui_ap_preview_hint))
 
-        SectionTitle(stringResource(R.string.ui_ap_section_theme), anchored = true)
+        AnchoredSection(stringResource(R.string.ui_ap_section_theme)) {
+        SectionTitle(stringResource(R.string.ui_ap_section_theme))
         SettingsGroup {
             val mode = model.read { themeMode }
             Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
@@ -187,6 +189,7 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_ap_amoled, KaonPrefs::amoledBlack, summary = R.string.ui_ap_amoled_summary)
         }
+        }
 
         SectionTitle(stringResource(R.string.ui_ap_section_size))
         SettingsGroup {
@@ -204,11 +207,11 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded, summary = R.string.ui_ap_one_handed_summary)
             Reveal(oneHanded) {
                 val right = model.read { oneHandedRight }
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val side = stringResource(R.string.ui_ap_side)
+                val side = stringResource(R.string.ui_ap_side)
+                Column(Modifier.settingAnchor(side).padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         side,
-                        Modifier.settingAnchor(side).padding(start = 4.dp),
+                        Modifier.padding(start = 4.dp),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

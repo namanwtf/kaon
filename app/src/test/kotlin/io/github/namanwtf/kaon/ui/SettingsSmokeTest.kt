@@ -118,7 +118,7 @@ class SettingsSmokeTest {
 
     @Test
     fun privacyActionsSayWhenTheyAreNotAvailableYet() {
-        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), NoLearnedData) {} } }
+        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), NoLearnedData, onOpenBackground = {}) {} } }
         rule.onNodeWithText("Clear learned words").performScrollTo().performClick()
         rule.onNodeWithText("Not available in this version yet.").assertExists()
         shot("privacy_dark")
@@ -126,7 +126,7 @@ class SettingsSmokeTest {
 
     @Test
     fun incognitoSwitchIsBoundToThePref() {
-        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), NoLearnedData) {} } }
+        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), NoLearnedData, onOpenBackground = {}) {} } }
         rule.onNodeWithText("Never learn").performClick()
         rule.waitForIdle()
         assertTrue(prefs.incognitoForce)
@@ -260,7 +260,7 @@ class SettingsSmokeTest {
             override val isAvailable = true
             override fun clear(): DataActionResult = throw IllegalStateException("secret-internal-detail")
         }
-        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), throwing) {} } }
+        rule.setContent { KaonTheme(dark) { PrivacyScreen(rememberPrefsModel(prefs), throwing, onOpenBackground = {}) {} } }
         rule.onNodeWithText("Clear learned words").performScrollTo().performClick()
         rule.onNodeWithText("Clear", substring = false).performClick()
         rule.waitUntil(5_000) { rule.onAllNodesWithText("That did not work.").fetchSemanticsNodes().isNotEmpty() }

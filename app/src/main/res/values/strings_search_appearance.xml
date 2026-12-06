@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the appearance entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_theme">dark, dark mode, light, light mode, night, day, mode, colour, color, system, appearance</string>
+    <string name="ui_kw_dynamic">material you, wallpaper, colour, color, accent, monet, dynamic, android 12, matching</string>
+    <string name="ui_kw_amoled">black, oled, battery, dark, true black, power, saving</string>
+    <string name="ui_kw_key_height">size, tall, short, big, small, bigger, taller, scale, height, resize</string>
+    <string name="ui_kw_one_handed">one hand, thumb, shrink, small keyboard, narrow, reach, single hand</string>
+    <string name="ui_kw_side">left, right, left-handed, right-handed, hand, side, edge</string>
+    <string name="ui_kw_haptics">vibrate, vibration, buzz, haptic, haptics, feedback, tap, rumble</string>
+    <string name="ui_kw_strength">vibration, intensity, haptic, strong, weak, buzz, stronger, softer</string>
+    <string name="ui_kw_sound">click, noise, audio, tap sound, loud, silent, mute, clicking</string>
+    <string name="ui_kw_volume">click volume, loud, quiet, louder, quieter, sound level</string>
+</resources>

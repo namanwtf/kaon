@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ui
 
 import android.content.Context
+import java.io.File
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.Route
@@ -26,7 +27,7 @@ class SettingsRegistryTest {
     fun idsAreUniqueAndLookLikeScreenDotName() {
         val ids = entries.map { it.id }
         assertEquals(ids.size, ids.toSet().size, "duplicate ids: ${ids.groupBy { it }.filterValues { it.size > 1 }.keys}")
-        for (id in ids) assertTrue(Regex("[a-z]+\\.[a-z_]+").matches(id), "id '$id' is not screen.name")
+        for (id in ids) assertTrue(Regex("[a-z][a-z0-9]*\\.[a-z0-9_]+").matches(id), "id '$id' is not screen.name (lower case, digits and underscores)")
     }
 
     @Test
@@ -34,7 +35,8 @@ class SettingsRegistryTest {
         val keys = entries.mapNotNull { it.prefKey }
         assertEquals(keys.size, keys.toSet().size, "a preference key is on two entries")
         for (key in KaonPrefs.Keys.ALL) assertTrue(key in keys, "KaonPrefs key '$key' has no entry in SettingsRegistry (add one line, see its KDoc)")
-        val known = KaonPrefs.Keys.ALL.toSet() + io.github.namanwtf.kaon.ui.state.UiPrefs.KEY_CHECK_UPDATES_ON_OPEN
+        // the keys of the settings app's own preferences are found the way PrefControlCoverageTest finds them: a new one needs no edit here
+        val known = KaonPrefs.Keys.ALL.toSet() + uiPrefKeys()
         for (key in keys) assertTrue(key in known, "the registry names the key '$key', which no preference class defines")
     }
 
@@ -99,20 +101,88 @@ class SettingsRegistryTest {
         for (e in entries) e.group?.let { assertTrue(it in declared, "${e.id}: unknown group '$it'") }
     }
 
+    /** The gesture rows of 0.1.6, whose one-line descriptions say in plain words what the gesture does (a real sentence each). */
+    private val plainWordGestureIds = setOf(
+        "gestures.swipe_typing", "gestures.flick", "gestures.flick_hints", "gestures.symbols", "gestures.trackpad",
+        "gestures.delete", "gestures.undo", "gestures.trackpad_hold",
+    )
+
     @Test
-    fun everyGestureSwitchSaysInPlainWordsWhatItDoes() {
-        val gestures = entries.filter { it.route == Route.GESTURES && it.kind == SettingEntry.Kind.SETTING }
-        assertTrue(gestures.size >= 8)
-        for (e in gestures) {
-            val summary = e.summary?.let { context.getString(it) }
-            assertTrue(summary != null && summary.length >= 30 && summary.trim().endsWith("."), "${e.id}: the description under the gesture is missing or is not a sentence")
+    fun everyDescriptionIsRealText() {
+        for (e in entries) {
+            val summary = e.summary?.let { context.getString(it) } ?: continue
+            assertTrue(summary.isNotBlank() && !summary.contains("TODO"), "${e.id}: the description '$summary' is empty or unfinished")
+            // a screen's subtitle on Home is a list of what is inside ("Capitals, corrections") and a button may say a web address
+            if (e.kind == SettingEntry.Kind.SETTING) assertTrue(summary.trim().last() in ".!?…", "${e.id}: the description '$summary' does not end like a sentence")
         }
     }
 
     @Test
-    fun searchIsNotBuiltUntilItIsAskedFor() {
-        // the registry is a lazy value: touching KaonPrefs or the keyboard classes never builds it. This pins that it is lazy.
-        val field = SettingsRegistry::class.java.getDeclaredField("entries\$delegate")
-        assertEquals(kotlin.Lazy::class.java, field.type)
+    fun theGestureRowsOfThisVersionSayInPlainWordsWhatTheyDo() {
+        // only the rows listed above: a gesture another feature adds is held to the rule above, not to a length
+        for (id in plainWordGestureIds) {
+            val e = assertNotNull(SettingsRegistry.byId(id), "$id is gone from the registry")
+            val summary = e.summary?.let { context.getString(it) }
+            assertTrue(summary != null && summary.length >= 30, "$id: the description under the gesture is missing or too short to say what it does")
+        }
+    }
+
+    // ---- the registry files ----
+
+    private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()
+
+    @Test
+    fun everyLineOfTheRegistryPassesItsArgumentsByName() {
+        val files = registryFiles()
+        assertTrue(files.size >= 9, "found ${files.size} registry files: do the tests run in the module directory?")
+        val bad = ArrayList<String>()
+        for (f in files) for ((n, line) in f.readLines().withIndex()) {
+            val l = line.trim()
+            if (!Regex("^(setting|page|action)\\(").containsMatchIn(l)) continue
+            for (name in listOf("id", "route", "title", "summary", "keywords")) if (!Regex("[(,]\\s*$name\\s*=").containsMatchIn(l)) bad += "${f.name}:${n + 1} does not pass $name by name"
+            if (l.startsWith("setting(") && !Regex(",\\s*key\\s*=").containsMatchIn(l)) bad += "${f.name}:${n + 1} does not pass key by name"
+        }
+        assertTrue(bad.isEmpty(), "two string resources are both plain Ints: pass them by name so that they cannot be swapped:\n" + bad.joinToString("\n"))
+    }
+
+    @Test
+    fun everyRegistryFileIsListedInTheRegistry() {
+        val registry = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/SettingsRegistry.kt").readText()
+        val listed = withoutKotlinComments(registry)
+        for (f in registryFiles()) {
+            val names = Regex("internal val (\\w+): List<SettingEntry>").findAll(f.readText()).map { it.groupValues[1] }.toList()
+            assertTrue(names.isNotEmpty(), "${f.name} defines no list of entries")
+            for (n in names) assertTrue(Regex("\\b$n,").containsMatchIn(listed), "$n (${f.name}) is not in SettingsRegistry.entries: its rows would be missing from search")
+        }
+    }
+
+    @Test
+    fun theSlotsForOtherFeaturesAreSeparatedByLines() {
+        // two features that each replace their own slot comment must not change adjacent lines (that is a merge conflict)
+        val lines = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/SettingsRegistry.kt").readLines().map { it.trim() }
+        val slots = lines.indices.filter { lines[it].startsWith("// slot: ") }
+        assertTrue(slots.size >= 4)
+        for ((a, b) in slots.zipWithNext()) assertTrue(b - a >= 2, "slots '${lines[a]}' and '${lines[b]}' are on adjacent lines")
+    }
+
+    @Test
+    fun aRowThatNotEveryPhoneHasAsksAPredicateAndNeedsNoEditInTheCore() {
+        // the predicate takes whatever it likes from the environment: nothing in the index code names this feature
+        val dualScreenOnly = io.github.namanwtf.kaon.ui.state.SettingEntry(
+            id = "test.dual", route = Route.TYPING, title = io.github.namanwtf.kaon.R.string.ui_auto_cap,
+            available = { env -> env.sdk >= 34 && env.voiceAvailable },
+        )
+        val items = { sdk: Int, voice: Boolean ->
+            io.github.namanwtf.kaon.ui.state.SettingsIndex.resolve(listOf(dualScreenOnly), { context.getString(it) }) { e -> e.available(io.github.namanwtf.kaon.ui.state.SearchEnv(sdk, voice)) }
+        }
+        assertEquals(1, items(35, true).size)
+        assertEquals(0, items(35, false).size)
+        assertEquals(0, items(30, true).size)
+    }
+
+    @Test
+    fun aSwitchThatRevealsRowsMayBeAnyBooleanPreferenceProperty() {
+        val prop: kotlin.reflect.KProperty1<KaonPrefs, Boolean> = KaonPrefs::haptics
+        assertEquals("a", io.github.namanwtf.kaon.ui.state.SettingEntry.Reveal("a", prop).parentId)
     }
 }

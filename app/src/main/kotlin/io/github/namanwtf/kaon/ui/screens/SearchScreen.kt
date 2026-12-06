@@ -18,11 +18,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -56,6 +59,7 @@ import io.github.namanwtf.kaon.ui.state.Route
 import io.github.namanwtf.kaon.ui.state.SearchHit
 import io.github.namanwtf.kaon.ui.state.SearchIndexSource
 import io.github.namanwtf.kaon.ui.state.SearchItem
+import io.github.namanwtf.kaon.ui.state.SearchResults
 import io.github.namanwtf.kaon.ui.state.SettingEntry
 import io.github.namanwtf.kaon.ui.state.SettingsIndex
 
@@ -82,7 +86,7 @@ fun SearchScreen(
     SettingsScaffold(stringResource(R.string.ui_search_title), onBack) {
         OutlinedTextField(
             value = query,
-            onValueChange = onQueryChange,
+            onValueChange = { onQueryChange(it.take(SettingsIndex.MAX_QUERY)) },
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
             singleLine = true,
             shape = MaterialTheme.shapes.extraLarge,
@@ -109,8 +113,10 @@ fun SearchScreen(
             terms.isEmpty() -> Suggestions(onQueryChange)
             current == null -> Unit // the index is built in a moment, the first time only
             else -> {
-                val hits = remember(current, query) { current.search(query) }
-                Results(hits, query) {
+                // thirty at first; the rest on request, with the real number said either way
+                var limit by rememberSaveable(query) { mutableIntStateOf(SettingsIndex.MAX_RESULTS) }
+                val found = remember(current, query, limit) { current.find(query, limit) }
+                Results(found, query, onShowAll = { limit = Int.MAX_VALUE }) {
                     focusManager.clearFocus()
                     onOpen(it)
                 }
@@ -133,10 +139,15 @@ private fun Suggestions(onPick: (String) -> Unit) {
 }
 
 @Composable
-private fun Results(hits: List<SearchHit>, query: String, onOpen: (SearchItem) -> Unit) {
+private fun Results(found: SearchResults, query: String, onShowAll: () -> Unit, onOpen: (SearchItem) -> Unit) {
     val resources = LocalContext.current.resources
+    val hits = found.hits
     // announced by TalkBack as the list changes while typing
-    val count = if (hits.isEmpty()) stringResource(R.string.ui_search_none, query.trim()) else resources.getQuantityString(R.plurals.ui_search_count, hits.size, hits.size)
+    val count = when {
+        hits.isEmpty() -> stringResource(R.string.ui_search_none, query.trim())
+        found.total > hits.size -> stringResource(R.string.ui_search_count_of, hits.size, found.total)
+        else -> resources.getQuantityString(R.plurals.ui_search_count, hits.size, hits.size)
+    }
     BodyNote(count, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     if (hits.isEmpty()) {
         BodyNote(stringResource(R.string.ui_search_none_hint))
@@ -147,6 +158,9 @@ private fun Results(hits: List<SearchHit>, query: String, onOpen: (SearchItem) -
             if (i > 0) RowDivider()
             ResultRow(hit, onOpen)
         }
+    }
+    if (found.total > hits.size) {
+        TextButton(onClick = onShowAll, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ui_search_show_all, found.total)) }
     }
 }
 

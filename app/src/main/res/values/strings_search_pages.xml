@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the pages entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_page_typing">writing, keys, text, letters, spelling, capital letters</string>
+    <string name="ui_kw_page_gestures">swipe, glide, slide, flick, touch, finger, motion</string>
+    <string name="ui_kw_page_appearance">look, theme, colour, color, dark mode, size, vibration, sound, feedback, design</string>
+    <string name="ui_kw_page_languages">language, layout, keyboard language, multilingual, globe, translate</string>
+    <string name="ui_kw_page_voice">dictation, speech, microphone, mic, talk, speak, voice to text, add-on</string>
+    <string name="ui_kw_page_privacy">private, data, learned words, tracking, incognito, safe, secure, internet, network</string>
+    <string name="ui_kw_page_background">background, permissions, internet, network, services, battery, tracking, what runs, data, private, privacy, safe</string>
+    <string name="ui_kw_page_updates">update, upgrade, new version, download, install, release, github, internet, network, privacy</string>
+    <string name="ui_kw_page_about">version, licence, license, credits, source code, open source, reset</string>
+    <string name="ui_kw_page_licences">licence, license, open source, credits, libraries, legal, gpl</string>
+</resources>

@@ -47,7 +47,7 @@ class SettingsIndexRankingTest {
     }
 
     @Test
-    fun everyWordTypedHasToMatchSomewhere() {
+    fun rowsThatMatchEveryWordTypedComeFirstAndAloneWhenThereAreSome() {
         val index = SettingsIndex(listOf(item("a", "Key sound"), item("b", "Key height"), item("c", "Click volume", null, "sound")))
         assertEquals(listOf("a"), index.search("key sound").map { it.item.id })
         assertEquals(setOf("a", "b"), index.search("key").map { it.item.id }.toSet())
@@ -183,6 +183,42 @@ class SettingsSearchScenarioTest {
         assertEquals(Route.LANGUAGES, hit.item.route)
         assertEquals("Français (AZERTY)", hit.item.anchor)
         assertTrue(idx.search("language").any { it.item.title == "Languages and layouts" })
+        // the language names people type are English ones ("french"), the layout names are native ("Français")
+        assertEquals("Français (AZERTY)", idx.search("french").first().item.title)
+        assertEquals("Français (AZERTY)", idx.search("azerty").first { it.item.id.startsWith("layout.") }.item.title)
+    }
+
+    private fun realLayouts() = io.github.namanwtf.kaon.keyboard.LayoutRepository(io.github.namanwtf.kaon.keyboard.AssetLayoutSource(context.assets)).languages()
+
+    @Test
+    fun everyLanguageIsFoundByItsEnglishNameAsWellAsItsOwn() {
+        val layouts = realLayouts()
+        assertTrue(layouts.size > 20, "the layouts were not read: $layouts")
+        val idx = index(layouts = layouts)
+        val expected = mapOf("french" to "fr_azerty", "german" to "de_qwertz", "spanish" to "es_qwerty", "russian" to "ru_jcuken", "arabic" to "ar_standard", "hindi" to "hi_inscript", "greek" to "el_greek", "hebrew" to "he_standard", "ukrainian" to "uk_jcuken", "turkish" to "tr_q", "polish" to "pl_qwerty", "dutch" to "nl_qwerty", "swedish" to "sv_qwerty", "portuguese" to "pt_qwerty", "italian" to "it_qwerty")
+        for ((word, id) in expected) {
+            val hits = idx.search(word, limit = 50).map { it.item.id }
+            assertTrue("layout.$id" in hits, "'$word' does not find the layout $id: $hits")
+        }
+        // and by the name the layout shows
+        assertTrue(idx.search("deutsch").first().item.id == "layout.de_qwertz")
+        assertTrue(idx.search("francais").first().item.id == "layout.fr_azerty")
+    }
+
+    @Test
+    fun theWordLanguageDoesNotAnswerWithEveryLayout() {
+        val idx = index(layouts = realLayouts())
+        val layoutHits = idx.search("language", limit = 100).count { it.item.id.startsWith("layout.") }
+        assertEquals(0, layoutHits, "generic words belong to the Languages entry, not to thirty near-identical layouts")
+        assertTrue(idx.find("language").total < SettingsIndex.MAX_RESULTS, "'language' should not hit the cap of ${SettingsIndex.MAX_RESULTS}")
+    }
+
+    @Test
+    fun aQuestionFindsTheSettingItAsksAbout() {
+        assertTrue(titles("turn off vibration").take(3).containsAll(listOf("Vibrate on key press", "Vibration strength")), "the switch and its strength: ${titles("turn off vibration")}")
+        assertEquals("Theme", titles("how to change the theme").first())
+        assertTrue("Key height" in titles("make the keyboard taller please"))
+        assertTrue("Vibrate on key press" in titles("vibrate zzzzzz"), "a word that means nothing here does not hide the answer")
     }
 
     @Test
@@ -218,5 +254,67 @@ class SettingsSearchScenarioTest {
         repeat(200) { idx.search("vib") }
         val perSearchMs = (System.nanoTime() - start) / 200 / 1_000_000.0
         assertTrue(perSearchMs < 5.0, "a search took $perSearchMs ms")
+    }
+}
+
+
+/** Fallback matching, filler words, folding and the size of a result, on small made-up items. */
+class SettingsIndexQueryTest {
+    private fun ids(index: SettingsIndex, q: String) = index.search(q).map { it.item.id }
+
+    @Test
+    fun whenNoRowMatchesEveryWordTheRowsThatMatchTheMostWordsAreReturned() {
+        val index = SettingsIndex(listOf(item("x", "Key theme"), item("y", "Key height"), item("z", "Theme")))
+        assertEquals(listOf("x"), ids(index, "key theme"), "a row that matches both words beats rows that match one")
+        assertEquals(listOf("x"), ids(index, "key theme zzzz"), "a word that matches nothing is skipped")
+        assertEquals(listOf("z", "x"), ids(index, "theme zzzz"), "rows with the one word that matches, the shorter title first")
+        assertEquals(emptyList(), ids(index, "zzzz qqqq"))
+    }
+
+    @Test
+    fun fillerWordsAreLeftOutUnlessNothingElseWasTyped() {
+        val index = SettingsIndex(listOf(item("v", "Vibration", null, "buzz"), item("o", "Turn off the lights")))
+        assertEquals(listOf("v"), ids(index, "how do I turn off vibration"))
+        assertEquals(listOf("o"), ids(index, "turn off"), "only filler words: they are taken as typed")
+        assertEquals(listOf("v"), ids(index, "the buzz"))
+        assertEquals(listOf("a", "the", "to"), SettingsIndex.searchTerms("a the to"))
+    }
+
+    @Test
+    fun theTotalIsReportedWhenTheListIsCut() {
+        val index = SettingsIndex((1..40).map { item("l$it", "Layout $it") })
+        val r = index.find("layout", limit = 30)
+        assertEquals(30, r.hits.size)
+        assertEquals(40, r.total)
+        assertEquals(40, index.find("layout", limit = Int.MAX_VALUE).hits.size)
+        assertEquals(0, index.find("   ").total)
+    }
+
+    @Test
+    fun lettersThatAreNotAccentsFoldToThePlainLetter() {
+        assertEquals("soren lodz dorde strase", SettingsIndex.fold("Søren Łódź Đorđe Straße"))
+        assertEquals("aoo", SettingsIndex.fold("æœø"))
+        val index = SettingsIndex(listOf(item("a", "Søren"), item("b", "Łódź")))
+        assertEquals(listOf("a"), ids(index, "soren"))
+        assertEquals(listOf("b"), ids(index, "lodz"))
+    }
+
+    @Test
+    fun aWordWithCombiningMarksIsOneWord() {
+        // Devanagari vowel signs and the virama, Arabic diacritics: not letters on their own, but part of the word before them
+        val hindi = "हिन्दी"
+        val arabic = "عَرَبِيّ"
+        assertEquals(listOf(hindi), SettingsIndex.terms(hindi))
+        assertEquals(listOf(arabic), SettingsIndex.terms(arabic))
+        assertEquals(listOf(hindi, "typing"), SettingsIndex.terms("$hindi, typing"))
+        val index = SettingsIndex(listOf(item("h", hindi), item("t", "Typing")))
+        assertEquals(listOf("h"), ids(index, hindi))
+        assertEquals(listOf("h"), ids(index, "हिन्"), "half a word still finds it")
+    }
+
+    @Test
+    fun aVeryLongQueryIsCut() {
+        assertEquals(SettingsIndex.MAX_QUERY, SettingsIndex.terms("a".repeat(500)).single().length)
+        assertEquals(6, SettingsIndex.terms((1..30).joinToString(" ") { "w$it" }).size)
     }
 }

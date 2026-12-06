@@ -1,0 +1,13 @@
+package io.github.namanwtf.kaon.ui.state.registry
+
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.state.Route
+import io.github.namanwtf.kaon.ui.state.SettingEntry
+
+/** The registry lines of the languages screen(s); the synonyms are in `res/values/strings_search_languages.xml`. */
+internal val languagesSettings: List<SettingEntry> = listOf(
+    // the list of layouts in use sits under the heading "In use"; every layout by name is added to the index when search opens
+    setting(id = "languages.in_use", route = Route.LANGUAGES, title = R.string.ui_search_languages_in_use, summary = R.string.ui_lang_intro, keywords = R.string.ui_kw_languages, key = KaonPrefs.Keys.ENABLED_LAYOUTS, anchor = R.string.ui_lang_in_use),
+    setting(id = "languages.last_used", route = Route.LANGUAGES, title = R.string.ui_lang_last_used, summary = null, keywords = null, key = KaonPrefs.Keys.CURRENT_LAYOUT, searchable = false),
+)

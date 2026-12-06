@@ -1,5 +1,22 @@
 package io.github.namanwtf.kaon.ui.components
 
+import android.content.Context
+import android.provider.Settings
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.unit.IntSize
+import io.github.namanwtf.kaon.ui.state.SettingFocus
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -36,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -50,33 +66,100 @@ import kotlinx.coroutines.delay
 /** How long the screen gets to finish sliding in before the row is scrolled to. */
 private const val SETTLE_MS = 180L
 
+/** How much of the screen around the row is brought into view with it: the row sits under the keyboard-free bottom bar otherwise. */
+private val MARGIN_ABOVE = 24.dp
+private val MARGIN_BELOW = 96.dp
+
+/**
+ * How long the row that was asked for stays highlighted: [holdMs] fully, then [fadeMs] fading out (about three seconds in all).
+ * When the phone has animations switched off (developer option "Animator duration scale", or "Remove animations" in the
+ * accessibility settings) there is no fade: the highlight stays as it is for the same time and then goes.
+ */
+class GlowPlan(val holdMs: Long, val fadeMs: Long) {
+    val totalMs: Long get() = holdMs + fadeMs
+
+    companion object {
+        const val TOTAL_MS = 3_000L
+        private const val FADE_MS = 800L
+        fun of(animationsOn: Boolean) = if (animationsOn) GlowPlan(TOTAL_MS - FADE_MS, FADE_MS) else GlowPlan(TOTAL_MS, 0)
+    }
+}
+
+/** False when the user has switched system animations off (the animator duration scale is 0). */
+fun animationsEnabled(context: Context): Boolean =
+    runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }.getOrDefault(true)
+
+/** Set on the row (or section) that a search result asked to show, for as long as the request lasts: lets tests and services find it. */
+val SettingAnchored = SemanticsPropertyKey<Boolean>("SettingAnchored")
+var SemanticsPropertyReceiver.settingAnchored by SettingAnchored
+
 /**
  * Makes the row that carries [text] findable by settings search. Nothing changes until a search result asks for exactly this
- * text; then the row scrolls into view, glows for about two seconds and TalkBack says what was found. A row that is not asked
- * for pays one state read, no layout and no drawing.
+ * text; then, once the screen has settled, the row is scrolled into view with room above it and below it (so that it does not
+ * end up under the navigation bar) and it glows for about three seconds (see [GlowPlan]). What TalkBack says is said once for
+ * the whole app by [SettingFocusAnnouncer]. (Input focus is not requested: in touch mode a switch or a button does not take
+ * it, so it would do nothing.) A row that is not asked for pays one state read, no layout and no drawing.
+ *
+ * Put it on the row itself, or on the [AnchoredSection] around a heading and the card that belongs to it, so that the controls
+ * under a heading come into view with the heading.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Modifier.settingAnchor(text: String): Modifier {
     val target = LocalSettingFocus.current.target
     if (target == null || target.anchor != text) return this
+    return activeAnchor(target.nonce)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.activeAnchor(nonce: Int): Modifier {
     val requester = remember { BringIntoViewRequester() }
-    val glow = remember(target.nonce) { Animatable(0f) }
-    val view = LocalView.current
-    val announcement = stringResource(R.string.ui_search_showing, text)
-    LaunchedEffect(target.nonce) {
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+    val context = LocalContext.current
+    val plan = remember(nonce) { GlowPlan.of(animationsEnabled(context)) }
+    val glow = remember(nonce) { Animatable(1f) }
+    LaunchedEffect(nonce) {
         delay(SETTLE_MS)
-        requester.bringIntoView()
-        @Suppress("DEPRECATION")
-        view.announceForAccessibility(announcement)
-        glow.snapTo(1f)
-        delay(900)
-        glow.animateTo(0f, tween(900))
+        val above = with(density) { MARGIN_ABOVE.toPx() }
+        val below = with(density) { MARGIN_BELOW.toPx() }
+        requester.bringIntoView(Rect(0f, -above, size.width.toFloat(), size.height + below))
+        delay(plan.holdMs)
+        if (plan.fadeMs > 0) glow.animateTo(0f, tween(plan.fadeMs.toInt())) else glow.snapTo(0f)
     }
     val colour = MaterialTheme.colorScheme.primary
     return this
+        .onSizeChanged { size = it }
         .bringIntoViewRequester(requester)
+        .semantics { settingAnchored = true }
         .drawBehind { drawRect(colour, alpha = 0.16f * glow.value) }
+}
+
+/** The line that tells what to do about the row that was asked for, or null: "Turn this on to see ..." for a switch that hides it. */
+@Composable
+fun settingHint(title: String): String? = LocalSettingFocus.current.target?.takeIf { it.anchor == title }?.hint
+
+/**
+ * A heading together with the card of settings under it, as one thing to scroll to: wrap both in it (same spacing as the
+ * screen's own) and give it the heading's text, so that a search result for the section shows the controls and not only the title.
+ */
+@Composable
+fun AnchoredSection(anchor: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().settingAnchor(anchor), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+}
+
+/**
+ * Says what search found, for TalkBack: a polite live region that sits unseen at the top of the settings and changes its text
+ * when a result asks to show a row. (The old way, `announceForAccessibility`, is deprecated and speaks without moving focus.)
+ */
+@Composable
+fun SettingFocusAnnouncer(focus: SettingFocus) {
+    val target = focus.target
+    val text = if (target == null) "" else {
+        val showing = stringResource(R.string.ui_search_showing, target.anchor)
+        if (target.hint != null) "$showing. ${target.hint}" else showing
+    }
+    Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = text })
 }
 
 /**

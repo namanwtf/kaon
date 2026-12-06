@@ -1,5 +1,6 @@
 package io.github.namanwtf.kaon.ui
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
@@ -30,10 +31,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
+import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.components.SettingFocusAnnouncer
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.AboutScreen
 import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
@@ -95,6 +99,8 @@ fun SettingsApp(
     versionName: String,
     platform: PlatformActions,
     updates: UpdatesHost = NoUpdates,
+    /** How the search index is made when search is first opened; tests pass their own to see that nothing is built before. */
+    searchSourceFactory: (Context, Boolean) -> SearchIndexSource = SearchIndexSource::forContext,
 ) {
     val model = rememberPrefsModel(prefs)
     val voiceInstallUrl = voice.installUrl()
@@ -132,15 +138,23 @@ fun SettingsApp(
         Surface(color = background) {
             var nav by rememberSaveable(stateSaver = NavSaver) { mutableStateOf(NavState.initial(uiPrefs.onboardingDone)) }
             var searchQuery by rememberSaveable { mutableStateOf("") }
+            // The words typed in search are kept while a result is looked at (Back returns to the same results) and across a
+            // fold or rotation, but not once Search itself has been left: the next visit starts empty.
+            val searchOpen = Route.SEARCH in nav.stack
+            LaunchedEffect(searchOpen) { if (!searchOpen) searchQuery = "" }
             val context = LocalContext.current
+            val resources = LocalResources.current
             val voiceAvailable = voiceState != VoiceAddonState.NOT_INSTALLED || voiceInstallUrl != null
             // built the first time search opens (off the main thread), never when the settings start
-            val searchSource = remember(voiceAvailable) { SearchIndexSource.forContext(context, voiceAvailable) }
+            val searchSource = remember(voiceAvailable, searchSourceFactory) { searchSourceFactory(context, voiceAvailable) }
 
             fun openResult(item: SearchItem) {
                 // Open the folded group that holds it, or the switch that reveals it, then show the row after the screen is in.
                 item.groupFor(prefs)?.let { disclosure.setOpen(it, true) }
-                item.anchorFor(prefs)?.let { focus.show(it) }
+                // a setting that is hidden until a switch is on: show the switch, and say what to do with it
+                val hiddenBehindSwitch = item.revealedBy?.let { !it.prop.get(prefs) } == true
+                val hint = if (hiddenBehindSwitch) resources.getString(R.string.ui_search_turn_on_to_see, item.title) else null
+                item.anchorFor(prefs)?.let { focus.show(it, hint) }
                 nav = nav.push(item.route)
             }
             // The step survives the activity being recreated (fold, unfold, rotation). The flow reacts to the system status
@@ -216,11 +230,16 @@ fun SettingsApp(
                 }
             }
         }
+        SettingFocusAnnouncer(focus)
         }
     }
 }
 
-/** How long a "show me this setting" request stays valid. Plenty for the screen change, the scroll and the glow. */
+/**
+ * How long a "show me this setting" request stays valid: the screen change (about 0.3 s), the scroll, and the highlight of
+ * about three seconds (`GlowPlan`), with a little to spare. After that it is withdrawn, so that opening the screen later does
+ * not scroll again.
+ */
 private const val FOCUS_LIFETIME_MS = 4_000L
 
 /** Shared axis (x) between ordinary screens, fade through when the onboarding is involved. */

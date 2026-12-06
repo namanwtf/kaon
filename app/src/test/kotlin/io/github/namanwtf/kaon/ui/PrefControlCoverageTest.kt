@@ -10,13 +10,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class PrefControlCoverageTest {
-    /** The keys of the settings app's own state that are options the user can change (the rest is bookkeeping). */
-    private fun uiPrefKeys(): Set<String> =
-        UiPrefs::class.java.declaredFields
-            .filter { it.name.startsWith("KEY_") && it.name != "KEY_GROUP_PREFIX" && java.lang.reflect.Modifier.isStatic(it.modifiers) }
-            .map { it.isAccessible = true; it.get(null) as String }
-            .toSet()
-
     @Test
     fun everyPreferenceKeyIsInTheRegistryExactlyOnce() {
         val tableKeys = PREF_CONTROLS.map { it.key }

@@ -101,13 +101,18 @@ class DisclosureGroupTest {
         for (t in listOf("Swipe typing", "Flick up for a prediction", "Swipe left to delete words", "Swipe right to bring the word back", "Swipe down for symbols", "Space-bar trackpad", "Hold a key to move the cursor")) {
             assertTrue(rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty(), "'$t' is hidden by default")
         }
-        rule.onNodeWithText("Advanced gestures").assertExists()
-        rule.onNodeWithText("Swipe left to delete, hold a key to move the cursor. 0 of 2 switched on.").assertExists()
+        rule.onNodeWithText("Delete and undo swipes").assertExists()
+        val summary = { n: Int -> "Swipe left to delete a word, swipe right to bring it back. $n of 2 switched on." }
+        rule.onNodeWithText(summary(0)).assertExists() // undo is on by default but cannot act while deleting is off: it does not count
         prefs.gestureSwipeLeftDelete = true
         rule.waitForIdle()
-        rule.onNodeWithText("Swipe left to delete, hold a key to move the cursor. 1 of 2 switched on.").assertExists()
+        rule.onNodeWithText(summary(2)).assertExists()
+        prefs.gestureSwipeRightUndo = false
+        rule.waitForIdle()
+        rule.onNodeWithText(summary(1)).assertExists()
+        prefs.gestureSwipeRightUndo = true
         // the user can fold the group; it stays folded
-        rule.onNodeWithText("Advanced gestures").performScrollTo().performClick()
+        rule.onNodeWithText("Delete and undo swipes").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Swipe left to delete words").assertDoesNotExist()
         assertEquals(false, UiPrefs.from(context).groupOpen(io.github.namanwtf.kaon.ui.state.SettingGroups.GESTURES_ADVANCED))
@@ -139,14 +144,35 @@ class DisclosureGroupTest {
                 }
             }
         }
-        rule.onNodeWithText("Advanced gestures").performScrollTo().performClick()
+        rule.onNodeWithText("Delete and undo swipes").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Swipe left to delete words").assertDoesNotExist()
         tester.emulateSavedInstanceStateRestore()
         rule.waitForIdle()
         rule.onNodeWithText("Swipe left to delete words").assertDoesNotExist()
-        rule.onNodeWithText("Advanced gestures").performScrollTo().performClick()
+        rule.onNodeWithText("Delete and undo swipes").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Swipe left to delete words").assertExists()
+    }
+
+    @Test
+    fun theGestureCardsAreInTheOrderTheyAlwaysHadAndTheCursorHoldStaysWithTheTrackpad() {
+        val prefs = KaonPrefs.from(context)
+        rule.setContent {
+            KaonTheme(theme) {
+                CompositionLocalProvider(LocalDisclosure provides remember { DisclosureState.of(UiPrefs.from(context)) }) {
+                    GesturesScreen(rememberPrefsModel(prefs)) {}
+                }
+            }
+        }
+        val order = listOf(
+            "Swipe typing", "Flick up for a prediction", "Swipe left to delete words", "Swipe right to bring the word back",
+            "Swipe down for symbols", "Space-bar trackpad", "Hold a key to move the cursor",
+        )
+        val tops = order.map { t -> rule.onAllNodesWithText(t).fetchSemanticsNodes().first().positionInRoot.y }
+        assertEquals(tops.sorted(), tops, "the gesture cards moved: $order at $tops")
+        // the hold row is in the trackpad card: no other title between the trackpad's and the hold row's
+        val between = rule.onAllNodesWithText("Swipe down for symbols").fetchSemanticsNodes().first().positionInRoot.y
+        assertTrue(tops[6] > tops[5] && tops[5] > between)
     }
 }

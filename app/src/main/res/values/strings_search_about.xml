@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the about entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_source">source code, github, open source, code, repository, developer</string>
+    <string name="ui_kw_licence">licence, license, gpl, legal, terms, open source</string>
+    <string name="ui_kw_reset">reset, defaults, default settings, restore, factory, clear settings, start again</string>
+</resources>

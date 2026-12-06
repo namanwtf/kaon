@@ -46,16 +46,19 @@ object BackgroundFacts {
     val never: List<Never> = listOf(
         Never("jobs", R.string.ui_bg_never_jobs, regexes("AlarmManager", "JobScheduler", "JobService", "WorkManager", "\\bsetExact", "\\bsetAlarmClock")),
         Never("wake_lock", R.string.ui_bg_never_wake_lock, regexes("WAKE_LOCK", "newWakeLock")),
-        Never("clipboard", R.string.ui_bg_never_clipboard, regexes("ClipboardManager", "CLIPBOARD_SERVICE", "primaryClip")),
-        Never("notifications", R.string.ui_bg_never_notifications, regexes("NotificationManager", "NotificationCompat", "NotificationListenerService", "POST_NOTIFICATIONS")),
+        Never("clipboard", R.string.ui_bg_never_clipboard, regexes("ClipboardManager", "CLIPBOARD_SERVICE", "primaryClip", "LocalClipboard", "\\bClipData\\b", "getSystemService\\s*\\(\\s*\"clipboard\"")),
+        Never("notifications", R.string.ui_bg_never_notifications, regexes("NotificationManager", "NotificationCompat", "NotificationListenerService", "POST_NOTIFICATIONS", "NotificationChannel", "Notification\\.Builder")),
         Never("accessibility", R.string.ui_bg_never_accessibility, regexes("AccessibilityService", "BIND_ACCESSIBILITY_SERVICE")),
         Never("boot", R.string.ui_bg_never_boot, regexes("BOOT_COMPLETED", "LOCKED_BOOT_COMPLETED", "RECEIVE_BOOT")),
-        Never("own_services", R.string.ui_bg_never_services, regexes("\\bstartService\\s*\\(", "startForegroundService", "JobIntentService", "FOREGROUND_SERVICE")),
+        Never("own_services", R.string.ui_bg_never_services, regexes("\\bstartService\\s*\\(", "startForegroundService", "\\bstartForeground\\s*\\(", "JobIntentService", "FOREGROUND_SERVICE")),
         Never("analytics", R.string.ui_bg_never_analytics, regexes("(?i)firebase", "(?i)crashlytics", "(?i)sentry", "(?i)bugsnag", "(?i)mixpanel", "(?i)com\\.amplitude", "(?i)appcenter", "com\\.google\\.android\\.gms")),
     )
 
-    /** The one place a receiver is registered while the app runs: waiting for Android's reply to an install the user started. */
-    const val RUNTIME_RECEIVER_FILE = "ApkInstaller.kt"
+    /**
+     * The one place a receiver is registered while the app runs: waiting for Android's reply to an install the user started.
+     * The path from the repository root, so that a file of the same name in another module does not pass for it.
+     */
+    const val RUNTIME_RECEIVER_FILE = "app/src/main/kotlin/io/github/namanwtf/kaon/updates/ApkInstaller.kt"
 
     /** The hosts the update check may talk to (see `HostPolicy.GITHUB` in the updater; the test compares them). */
     val updateHosts: List<String> = listOf("api.github.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")

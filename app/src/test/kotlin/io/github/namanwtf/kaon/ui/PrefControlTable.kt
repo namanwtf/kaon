@@ -1,9 +1,13 @@
 package io.github.namanwtf.kaon.ui
 
 import androidx.annotation.StringRes
+import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.Route
+import io.github.namanwtf.kaon.ui.state.SettingEntry
 import io.github.namanwtf.kaon.ui.state.SettingsRegistry
+import io.github.namanwtf.kaon.ui.state.UiPrefs
+import kotlin.reflect.KMutableProperty1
 
 /**
  * Every stored preference and the settings control that edits it: the screen it is on and the text that control (or its
@@ -11,6 +15,10 @@ import io.github.namanwtf.kaon.ui.state.SettingsRegistry
  * hand: [setUp] puts the prefs in the state in which the control is visible (some rows are revealed by another switch).
  * A preference key without a registry entry fails [PrefControlCoverageTest]; an entry whose control is not on its screen
  * fails the Robolectric check in [PrefControlsRenderTest].
+ *
+ * For the two preferences whose control is not one row with a title (the theme is three choices under a heading, the side is
+ * two choices under a label) the table keeps what it always checked: the choice itself ([CONTROL_TEXT]). Whether the
+ * heading or label that search scrolls to is on the screen is checked separately, for every entry.
  */
 class PrefControl(
     val key: String,
@@ -19,8 +27,29 @@ class PrefControl(
     val setUp: KaonPrefs.() -> Unit = {},
 )
 
+/** The text of the control itself where the registry's text is a heading or label above it (as the table always had it). */
+val CONTROL_TEXT: Map<String, Int> = mapOf(
+    KaonPrefs.Keys.THEME_MODE to R.string.ui_theme_dark,
+    KaonPrefs.Keys.ONE_HANDED_SIDE to R.string.ui_side_right,
+)
+
+/** Puts the switches that reveal [entry]'s row on, as the screen needs them to show it. */
+fun KaonPrefs.revealFor(entry: SettingEntry) {
+    val reveal = entry.revealedBy ?: return
+    @Suppress("UNCHECKED_CAST")
+    val prop = reveal.prop as? KMutableProperty1<KaonPrefs, Boolean>
+        ?: error("${entry.id}: the switch that reveals it is read-only, so a test cannot turn it on: set it up by hand")
+    prop.set(this, true)
+}
+
+/** The keys of the settings app's own state that are options the user can change (the rest is bookkeeping), found by reflection. */
+fun uiPrefKeys(): Set<String> =
+    UiPrefs::class.java.declaredFields
+        .filter { it.name.startsWith("KEY_") && it.name != "KEY_GROUP_PREFIX" && java.lang.reflect.Modifier.isStatic(it.modifiers) }
+        .map { it.isAccessible = true; it.get(null) as String }
+        .toSet()
+
 val PREF_CONTROLS: List<PrefControl> = SettingsRegistry.entries.mapNotNull { e ->
     val key = e.prefKey ?: return@mapNotNull null
-    val reveal = e.revealedBy
-    PrefControl(key, e.route, e.anchorRes ?: e.title, if (reveal == null) ({}) else ({ reveal.prop.set(this, true) }))
+    PrefControl(key, e.route, CONTROL_TEXT[key] ?: e.anchorRes ?: e.title, { revealFor(e) })
 }

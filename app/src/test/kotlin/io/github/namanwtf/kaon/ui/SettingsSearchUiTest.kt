@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -10,16 +11,24 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.NoLearnedData
+import io.github.namanwtf.kaon.ui.state.Route
+import io.github.namanwtf.kaon.ui.state.SearchIndexSource
+import io.github.namanwtf.kaon.ui.state.SearchItem
+import io.github.namanwtf.kaon.ui.state.SettingEntry
+import io.github.namanwtf.kaon.ui.state.SettingsIndex
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import io.github.namanwtf.kaon.ui.state.VoiceAddonStatus
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -61,7 +70,7 @@ class SettingsSearchUiTest {
     }
 
     @androidx.compose.runtime.Composable
-    private fun App() = SettingsApp(
+    private fun App(factory: (Context, Boolean) -> SearchIndexSource = SearchIndexSource::forContext) = SettingsApp(
         prefs = prefs,
         uiPrefs = UiPrefs.from(context),
         imeStatus = ImeStatus(enabled = true, selected = true),
@@ -70,6 +79,7 @@ class SettingsSearchUiTest {
         learned = NoLearnedData,
         versionName = "test",
         platform = noPlatform,
+        searchSourceFactory = factory,
     )
 
     private fun openSearch() {
@@ -131,7 +141,7 @@ class SettingsSearchUiTest {
         openSearch()
         type("swipe left to delete")
         rule.onNodeWithText("Swipe left to delete words").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Advanced gestures").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Delete and undo swipes").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
         // the switch itself is there: the group was opened for it
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Swipe left to delete words").fetchSemanticsNodes().isNotEmpty() }
@@ -166,10 +176,114 @@ class SettingsSearchUiTest {
     }
 
     @Test
-    fun theIndexIsNotBuiltBeforeSearchIsOpened() {
-        val source = io.github.namanwtf.kaon.ui.state.SearchIndexSource.forContext(context, voiceAvailable = false)
+    fun nothingIsBuiltBeforeSearchIsOpened() {
+        var built = 0
+        rule.setContent { App { _, _ -> SearchIndexSource { built++; SettingsIndex(emptyList()) } } }
+        rule.waitForIdle()
+        rule.onNodeWithText("Search settings").assertExists() // the home screen is up
+        assertEquals(0, built, "the index was built at start-up")
+        // visiting other screens builds nothing either
+        rule.onNodeWithText("Typing").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.waitForIdle()
+        assertEquals(0, built, "the index was built by visiting a screen")
+        openSearch()
+        rule.waitUntil(5_000) { built == 1 }
+        rule.waitForIdle()
+        assertEquals(1, built, "the index is built once, when search opens")
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.waitForIdle()
+        openSearch()
+        rule.waitForIdle()
+        assertEquals(1, built, "and kept for the rest of the visit")
+    }
+
+    @Test
+    fun theSourceBuildsNothingUntilItIsAskedToLoad() {
+        var built = 0
+        val source = SearchIndexSource { built++; SettingsIndex(emptyList()) }
         assertEquals(null, source.ready)
+        assertEquals(0, built)
+        kotlinx.coroutines.runBlocking { source.load(); source.load() }
+        assertEquals(1, built)
+    }
+
+    @Test
+    fun theQueryIsEmptyAgainAfterSearchIsLeftButNotWhileAResultIsLookedAt() {
         rule.setContent { App() }
-        rule.onNodeWithText("Search settings").assertExists() // the home screen is up, and no index exists yet
+        openSearch()
+        type("vibrate")
+        // leaving Search by Back: the next visit starts empty
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.waitForIdle()
+        openSearch()
+        rule.onNodeWithText("Find a setting by its name", substring = true).assertExists()
+        rule.onAllNodesWithText("Vibrate on key press").assertCountEquals(0)
+        // a result pushed and Back from it: the same results
+        type("vibrate")
+        rule.onNodeWithText("Vibrate on key press").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Size and position").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Vibrate on key press").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun theQueryOfAnOpenSearchSurvivesAFoldButAClosedOneIsNotBroughtBack() {
+        val tester = StateRestorationTester(rule)
+        tester.setContent { App() }
+        openSearch()
+        type("sound")
+        rule.onNodeWithContentDescription("Back").performClick()
+        rule.waitForIdle()
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        openSearch()
+        rule.onNodeWithText("Find a setting by its name", substring = true).assertExists()
+    }
+
+    @Test
+    fun aResultThatIsHiddenBehindASwitchThatIsOffSaysWhatToDo() {
+        prefs.haptics = false
+        rule.setContent { App() }
+        openSearch()
+        type("vibration strength")
+        rule.onNodeWithText("Vibration strength").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Turn this on to see Vibration strength").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun theRowThatWasAskedForIsAnnouncedToTalkBackThroughALiveRegion() {
+        rule.setContent { App() }
+        openSearch()
+        type("key height")
+        rule.onNodeWithText("Key height").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Showing Key height")).fetchSemanticsNodes().isNotEmpty() }
+        val node = rule.onNode(androidx.compose.ui.test.hasContentDescription("Showing Key height")).fetchSemanticsNode()
+        assertEquals(androidx.compose.ui.semantics.LiveRegionMode.Polite, node.config[androidx.compose.ui.semantics.SemanticsProperties.LiveRegion])
+        // the row itself is marked as the one that was asked for
+        rule.waitUntil(5_000) { rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(io.github.namanwtf.kaon.ui.components.SettingAnchored)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun aLongListSaysHowManyThereReallyAreAndCanShowAll() {
+        val items = (1..45).map { SearchItem("l$it", Route.TYPING, "Layout $it", null, emptyList(), "Layout $it", SettingEntry.Kind.SETTING) }
+        val source = SearchIndexSource { SettingsIndex(items) }
+        var query by androidx.compose.runtime.mutableStateOf("layout")
+        rule.setContent { io.github.namanwtf.kaon.ui.theme.KaonTheme(io.github.namanwtf.kaon.ui.state.UiThemeSpec(dark = true, dynamic = false, amoled = false)) { io.github.namanwtf.kaon.ui.screens.SearchScreen(query, { query = it }, source, {}, {}) } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Showing 30 of 45 results").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Show all 45 results").performScrollTo().performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("45 results").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText("Show all 45 results").assertCountEquals(0)
+    }
+
+    @Test
+    fun theQueryIsCutAtAHundredCharacters() {
+        rule.setContent { App() }
+        openSearch()
+        rule.onNode(hasSetTextAction()).performTextInput("x".repeat(250))
+        rule.waitForIdle()
+        val text = rule.onNode(hasSetTextAction()).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
+        assertEquals(SettingsIndex.MAX_QUERY, text.length)
     }
 }

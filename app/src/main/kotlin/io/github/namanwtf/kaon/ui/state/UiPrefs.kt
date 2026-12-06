@@ -23,7 +23,7 @@ class UiPrefs(private val prefs: SharedPreferences) {
 
     /**
      * Whether a collapsible group of settings is open, or null when the user never touched it (the group then keeps its own
-     * default, which is closed). Remembered across visits and restarts.
+     * default, which is open for every group that holds a setting that existed before groups did). Remembered across visits and restarts.
      */
     fun groupOpen(id: String): Boolean? = if (prefs.contains(KEY_GROUP_PREFIX + id)) prefs.getBoolean(KEY_GROUP_PREFIX + id, false) else null
 

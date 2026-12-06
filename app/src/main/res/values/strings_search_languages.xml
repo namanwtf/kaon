@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the languages entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_languages">language, layout, layouts, keyboard language, globe, qwerty, azerty, qwertz, add language, switch language, multilingual, bilingual</string>
+</resources>

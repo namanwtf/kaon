@@ -37,8 +37,11 @@ fun HomeScreen(
     ) {
         BodyNote(stringResource(R.string.ui_home_tagline))
         Spacer(Modifier.height(8.dp))
-        SearchEntry(stringResource(R.string.ui_search_entry), { onNavigate(Route.SEARCH) })
-        Spacer(Modifier.height(4.dp))
+        // Search comes first once Kaon is set up; while setup is unfinished its call to action stays the first thing on the screen
+        if (status.ready) {
+            SearchEntry(stringResource(R.string.ui_search_entry), { onNavigate(Route.SEARCH) })
+            Spacer(Modifier.height(4.dp))
+        }
 
         if (status.ready) {
             Callout(
@@ -55,6 +58,8 @@ fun HomeScreen(
                 content = MaterialTheme.colorScheme.onPrimaryContainer,
                 action = { KaonButton(stringResource(R.string.ui_home_continue_setup), { onNavigate(Route.ONBOARDING) }) },
             )
+            Spacer(Modifier.height(4.dp))
+            SearchEntry(stringResource(R.string.ui_search_entry), { onNavigate(Route.SEARCH) })
         }
         Spacer(Modifier.height(8.dp))
 

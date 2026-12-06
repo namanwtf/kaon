@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
+import io.github.namanwtf.kaon.ui.components.AnchoredSection
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.MinTarget
 import io.github.namanwtf.kaon.ui.components.PrefsModel
@@ -61,7 +62,8 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
     SettingsScaffold(stringResource(R.string.ui_lang_title), onBack) {
         BodyNote(stringResource(R.string.ui_lang_intro))
 
-        SectionTitle(stringResource(R.string.ui_lang_in_use), anchored = true)
+        AnchoredSection(stringResource(R.string.ui_lang_in_use)) {
+        SectionTitle(stringResource(R.string.ui_lang_in_use))
         SettingsGroup(Modifier.animateContentSize()) {
             selection.enabled.forEachIndexed { index, id ->
                 if (index > 0) RowDivider()
@@ -77,6 +79,7 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
                     onRemove = { commit(selection.toggle(id)) },
                 )
             }
+        }
         }
         if (selection.enabled.size == 1) BodyNote(stringResource(R.string.ui_lang_last_cannot))
 

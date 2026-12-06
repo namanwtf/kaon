@@ -5,8 +5,9 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
- * Which collapsible groups of settings are open. Every group starts closed; what the user opens or closes is remembered in the
- * settings app's own preferences ([UiPrefs]) so that it is the same next time, after a rotation, and after a fold or unfold.
+ * Which collapsible groups of settings are open. A group starts the way its own `defaultOpen` says (open for everything that
+ * existed before groups did); what the user opens or closes is remembered in the settings app's own preferences ([UiPrefs]) so
+ * that it is the same next time, after a rotation, and after a fold or unfold.
  * Without a [Store] (previews, tests) the state lives only as long as this object.
  */
 @Stable

@@ -128,7 +128,7 @@ fun VoiceScreen(
 }
 
 @Composable
-fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackground: () -> Unit = {}, onBack: () -> Unit) {
+fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackground: () -> Unit, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<PrivacyMessage?>(null) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }

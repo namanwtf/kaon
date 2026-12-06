@@ -169,12 +169,11 @@ fun SettingsScaffold(
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier, anchored: Boolean = false) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         modifier = modifier
             .fillMaxWidth()
-            .then(if (anchored) Modifier.settingAnchor(text) else Modifier)
             .padding(start = 8.dp, top = 20.dp, bottom = 4.dp)
             .semantics { heading() },
         style = MaterialTheme.typography.labelLarge,
@@ -253,6 +252,10 @@ fun SwitchRow(
             Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             if (summary != null) {
                 Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            // a search result for a setting that is hidden until this switch is on: say so, under the row it points at
+            settingHint(title)?.let { hint ->
+                Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
         // the row handles the click and the semantics; the switch only draws the state (and animates its thumb)
