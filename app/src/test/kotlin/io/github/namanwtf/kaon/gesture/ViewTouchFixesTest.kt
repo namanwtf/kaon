@@ -92,12 +92,13 @@ class ViewTouchFixesTest {
     @Test
     fun aTouchSequenceThatNeverEndedDoesNotTurnTheNextFirstFingerIntoASecondOne() {
         val r = GestureRig(swipeTyping = true)
-        val a = GestureRig.Finger(0, r.centre(r.indexOfLetter("g")).first, r.centre(r.indexOfLetter("g")).second)
-        r.send(1_000, 1_000, MotionEvent.ACTION_DOWN, listOf(a)) // and no UP, no CANCEL ever
+        val g = r.centre(r.indexOfLetter("g"))
+        r.send(1_000, 1_000, MotionEvent.ACTION_DOWN, listOf(GestureRig.Finger(3, g.first, g.second))) // pointer 3: no UP, no CANCEL ever
         assertEquals(1, r.events.strokeStarts)
-        val b = GestureRig.Finger(0, r.centre(r.indexOfLetter("h")).first, r.centre(r.indexOfLetter("h")).second)
-        r.send(5_000, 5_000, MotionEvent.ACTION_DOWN, listOf(b)) // a new sequence
-        assertEquals(2, r.events.strokeStarts, "the second touch started its own stroke")
+        val h = r.centre(r.indexOfLetter("h"))
+        val b = GestureRig.Finger(0, h.first, h.second)
+        r.send(5_000, 5_000, MotionEvent.ACTION_DOWN, listOf(b)) // a new sequence, by another pointer id
+        assertEquals(2, r.events.strokeStarts, "the new touch started its own stroke")
         r.send(5_000, 5_040, MotionEvent.ACTION_UP, listOf(b))
         assertEquals(listOf("text:h"), r.events.log)
     }

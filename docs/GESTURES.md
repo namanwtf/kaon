@@ -50,6 +50,37 @@ Haptic ticks follow the existing haptics settings (in-app switch and the system'
 4. Once a trackpad drag or a flick claims the pointer, the view neither types the key, nor slides to a neighbour key, nor
    starts a popup or delete repeat.
 
+## Touch handling of the view
+
+- **A stroke the decoder does not take types.** The view starts a swipe after the finger has gone about one key height
+  (at least three times the system touch slop) from where it landed. The decoder answers nothing for a path shorter than 1.2
+  key widths (`SwipeEngine.isTap`), and on a wide keyboard that is further than the view's limit. The controller hands such a
+  stroke back, and the view types the key under the finger (so a slide to the neighbouring key corrects the letter and a
+  one-shot shift is spent on it). If the finger ends on a key with an action of its own (delete, enter, a layer key), the key
+  it started on is typed instead.
+- **Resting second finger.** A finger that lands while another finger's swipe is under way (it has left its first key) is
+  ignored: it types nothing, and the swipe word is kept. A finger that lands before the first has left its key is rolling
+  typing, as before: the swipe is dropped and both keys type on lift.
+- **Lost touches.** `ACTION_DOWN` starts a new touch sequence, so any pointer still marked active from before lost its UP
+  or CANCEL. Everything is reset at that point, otherwise that pointer would count as a second finger and switch swipe
+  typing and the gestures off until the keyboard was hidden.
+- **Back gesture.** From Android 10 the view gives the system gesture exclusion rects for a 32 dp strip at the left and right
+  edges over the lowest rows (the system honours at most 200 dp of height per edge). Without them a slide that starts at
+  the first or last key of a row turned into Back. Whether a given maker's system honours the rects for the keyboard window
+  has not been checked on a device.
+- **Swipe trail.** While a swipe is in progress a line in the accent colour follows the finger and fades out within a
+  quarter of a second after the lift. It is a fixed ring of 64 points, drawn as short segments, nothing is allocated per
+  point or per frame, and the animation loop stops when the tail is gone.
+- **Words that arrive late.** If anything else is typed (a key, a popup choice, a flick, a delete) while a swipe word is
+  still being decoded, the word is dropped: inserting it after the new text would put it in the wrong place.
+- **Long press.** The timer that opens a key's popup (or the language picker) is cancelled when the finger moves away from
+  where the key was pressed by more than half a key height (at least twice the touch slop).
+- **Small keyboards.** The flick distances never fall below 24 dp (up, down) and 36 dp (left, right), and the tap slop is
+  never smaller than the system touch slop, so shrinking the keyboard to 60 % does not turn a thumb that rolls on lifting
+  into a flick.
+- **Haptics.** A key press plays the platform's keyboard-tap haptic by default; a vibration strength chosen in the settings
+  plays Kaon's own short buzz instead. Both follow the haptics switch and the system's touch feedback setting.
+
 ## Fields and privacy
 
 - Flick up predicts, shows and inserts nothing in password, email, URL and "no suggestions" fields, in incognito
