@@ -18,6 +18,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -28,27 +29,37 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import kotlinx.coroutines.delay
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.AboutScreen
 import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
+import io.github.namanwtf.kaon.ui.screens.BackgroundScreen
 import io.github.namanwtf.kaon.ui.screens.GesturesScreen
 import io.github.namanwtf.kaon.ui.screens.HomeScreen
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
 import io.github.namanwtf.kaon.ui.screens.LicencesScreen
 import io.github.namanwtf.kaon.ui.screens.OnboardingScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
+import io.github.namanwtf.kaon.ui.screens.SearchScreen
 import io.github.namanwtf.kaon.ui.screens.TypingScreen
 import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
 import io.github.namanwtf.kaon.ui.screens.VoiceScreen
+import io.github.namanwtf.kaon.ui.state.DisclosureState
 import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
 import io.github.namanwtf.kaon.ui.state.NavState
 import io.github.namanwtf.kaon.ui.state.OnboardingState
 import io.github.namanwtf.kaon.ui.state.OnboardingStep
+import io.github.namanwtf.kaon.ui.state.LocalDisclosure
+import io.github.namanwtf.kaon.ui.state.LocalSettingFocus
 import io.github.namanwtf.kaon.ui.state.Route
+import io.github.namanwtf.kaon.ui.state.SearchIndexSource
+import io.github.namanwtf.kaon.ui.state.SearchItem
+import io.github.namanwtf.kaon.ui.state.SettingFocus
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 import io.github.namanwtf.kaon.ui.state.NoUpdates
@@ -103,8 +114,35 @@ fun SettingsApp(
                 controller.isAppearanceLightNavigationBars = !spec.dark
             }
         }
+        // Which collapsible groups are open is remembered in the settings app's own preferences; "show me this setting" (from
+        // search) is saved with the navigation, so a fold, unfold or rotation does not lose it.
+        val disclosure = remember(uiPrefs) { DisclosureState.of(uiPrefs) }
+        val focus = rememberSaveable(saver = SettingFocus.Saver) { SettingFocus() }
+        val focusNonce = focus.target?.nonce
+        LaunchedEffect(focusNonce) {
+            // a request that found no row (or was answered long ago) must not scroll a screen the user opens later
+            if (focusNonce != null) {
+                delay(FOCUS_LIFETIME_MS)
+                focus.clear(focusNonce)
+            }
+        }
+        // (the body below is deliberately not re-indented: other branches add screens to the `when`, and an untouched
+        // indentation keeps those merges trivial)
+        CompositionLocalProvider(LocalDisclosure provides disclosure, LocalSettingFocus provides focus) {
         Surface(color = background) {
             var nav by rememberSaveable(stateSaver = NavSaver) { mutableStateOf(NavState.initial(uiPrefs.onboardingDone)) }
+            var searchQuery by rememberSaveable { mutableStateOf("") }
+            val context = LocalContext.current
+            val voiceAvailable = voiceState != VoiceAddonState.NOT_INSTALLED || voiceInstallUrl != null
+            // built the first time search opens (off the main thread), never when the settings start
+            val searchSource = remember(voiceAvailable) { SearchIndexSource.forContext(context, voiceAvailable) }
+
+            fun openResult(item: SearchItem) {
+                // Open the folded group that holds it, or the switch that reveals it, then show the row after the screen is in.
+                item.groupFor(prefs)?.let { disclosure.setOpen(it, true) }
+                item.anchorFor(prefs)?.let { focus.show(it) }
+                nav = nav.push(item.route)
+            }
             // The step survives the activity being recreated (fold, unfold, rotation). The flow reacts to the system status
             // only when the status CHANGES (resume, window focus), exactly as before: a user who presses Back on a finished
             // step stays there. A restored step is only clamped to what the status allows, it is not advanced again.
@@ -163,7 +201,9 @@ fun SettingsApp(
                         onOpenSetup = { voice.onboardingIntent()?.let(platform::startIntent) },
                         onBack = { nav = nav.pop() },
                     )
-                    Route.PRIVACY -> PrivacyScreen(model, learned) { nav = nav.pop() }
+                    Route.PRIVACY -> PrivacyScreen(model, learned, onOpenBackground = { nav = nav.push(Route.BACKGROUND) }) { nav = nav.pop() }
+                    Route.BACKGROUND -> BackgroundScreen { nav = nav.pop() }
+                    Route.SEARCH -> SearchScreen(searchQuery, { searchQuery = it }, searchSource, ::openResult) { nav = nav.pop() }
                     Route.UPDATES -> UpdatesScreen(updates, versionName, platform::openUrl) { nav = nav.pop() }
                     Route.ABOUT -> AboutScreen(
                         versionName = versionName,
@@ -176,8 +216,12 @@ fun SettingsApp(
                 }
             }
         }
+        }
     }
 }
+
+/** How long a "show me this setting" request stays valid. Plenty for the screen change, the scroll and the glow. */
+private const val FOCUS_LIFETIME_MS = 4_000L
 
 /** Shared axis (x) between ordinary screens, fade through when the onboarding is involved. */
 private fun navTransition(from: NavState, to: NavState): ContentTransform {

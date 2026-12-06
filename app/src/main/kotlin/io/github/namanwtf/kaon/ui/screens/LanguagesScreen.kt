@@ -35,6 +35,7 @@ import io.github.namanwtf.kaon.ui.components.SectionTitle
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.components.SwitchRow
+import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.state.LayoutSelection
 
 /** The shipped language layouts as (id, display name), read from the layout assets. */
@@ -60,7 +61,7 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
     SettingsScaffold(stringResource(R.string.ui_lang_title), onBack) {
         BodyNote(stringResource(R.string.ui_lang_intro))
 
-        SectionTitle(stringResource(R.string.ui_lang_in_use))
+        SectionTitle(stringResource(R.string.ui_lang_in_use), anchored = true)
         SettingsGroup(Modifier.animateContentSize()) {
             selection.enabled.forEachIndexed { index, id ->
                 if (index > 0) RowDivider()
@@ -111,6 +112,7 @@ private fun EnabledLayoutRow(
     Row(
         Modifier
             .fillMaxWidth()
+            .settingAnchor(name)
             .heightIn(min = 64.dp)
             .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -13,6 +13,7 @@ import io.github.namanwtf.kaon.ui.components.Callout
 import io.github.namanwtf.kaon.ui.components.Glyph
 import io.github.namanwtf.kaon.ui.components.KaonButton
 import io.github.namanwtf.kaon.ui.components.NavRow
+import io.github.namanwtf.kaon.ui.components.SearchEntry
 import io.github.namanwtf.kaon.ui.components.PrefsModel
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.state.ImeStatus
@@ -36,6 +37,8 @@ fun HomeScreen(
     ) {
         BodyNote(stringResource(R.string.ui_home_tagline))
         Spacer(Modifier.height(8.dp))
+        SearchEntry(stringResource(R.string.ui_search_entry), { onNavigate(Route.SEARCH) })
+        Spacer(Modifier.height(4.dp))
 
         if (status.ready) {
             Callout(

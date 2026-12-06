@@ -169,11 +169,12 @@ fun SettingsScaffold(
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, anchored: Boolean = false) {
     Text(
         text,
         modifier = modifier
             .fillMaxWidth()
+            .then(if (anchored) Modifier.settingAnchor(text) else Modifier)
             .padding(start = 8.dp, top = 20.dp, bottom = 4.dp)
             .semantics { heading() },
         style = MaterialTheme.typography.labelLarge,
@@ -241,6 +242,7 @@ fun SwitchRow(
     Row(
         modifier
             .fillMaxWidth()
+            .settingAnchor(title)
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .heightIn(min = 64.dp)
             .padding(horizontal = 20.dp, vertical = 12.dp)
@@ -275,6 +277,7 @@ fun SliderRow(
     Column(
         modifier
             .fillMaxWidth()
+            .settingAnchor(title)
             .padding(horizontal = 20.dp, vertical = 12.dp)
             .alpha(if (enabled) 1f else 0.5f),
     ) {
@@ -421,6 +424,7 @@ fun ActionRow(
     Column(
         modifier
             .fillMaxWidth()
+            .settingAnchor(title)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 64.dp)
             .padding(horizontal = 20.dp, vertical = 14.dp)

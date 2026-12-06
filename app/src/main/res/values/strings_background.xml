@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "What Kaon does in the background" (Settings, Privacy). Every list on that page comes from BackgroundFacts, and
+     BackgroundFactsTest checks it against the manifest and the sources: when you change a sentence here, check it is still true. -->
+<resources>
+    <string name="ui_bg_title">What Kaon does in the background</string>
+    <string name="ui_bg_intro_short">What runs, what can go online, and where your data lives.</string>
+    <string name="ui_bg_headline">Kaon has no background jobs. It runs when you type and when you use its settings, and the only thing that can go online is the update check.</string>
+
+    <string name="ui_bg_section_permissions">Permissions</string>
+    <string name="ui_bg_permissions_intro">Android keeps a list of what an app may do. Kaon asks for these %1$d things and nothing else: no microphone, camera, contacts, location, storage or notifications.</string>
+    <string name="ui_bg_perm_vibrate">Vibrate</string>
+    <string name="ui_bg_perm_vibrate_what">Lets the keys give a small buzz when you press them. You can switch it off under Appearance.</string>
+    <string name="ui_bg_perm_internet">Internet</string>
+    <string name="ui_bg_perm_internet_what">Used only by the update check in Settings, Updates. The keyboard never uses it. Android gives this permission to the whole app, so keeping typing away from it is done by Kaon\'s code and checked by its tests and build, not enforced by Android.</string>
+    <string name="ui_bg_perm_install">Install apps</string>
+    <string name="ui_bg_perm_install_what">Lets Kaon hand a downloaded update to Android\'s installer after you tap Install. Android asks you to confirm, and only accepts an update signed with the same key as this app.</string>
+
+    <string name="ui_bg_section_network">What can go online</string>
+    <string name="ui_bg_net_update">Only the update check. When you tap Check for updates, Kaon asks GitHub for the newest release. If you tap Download, it fetches the update and a checksum list from GitHub.</string>
+    <string name="ui_bg_net_hosts">The only hosts it may talk to, over secure connections only: %1$s.</string>
+    <string name="ui_bg_net_option">One option, off until you switch it on, runs the check once each time you open Kaon\'s settings from the launcher. Typing never starts a check.</string>
+    <string name="ui_bg_net_never_sent">Nothing you type, no learned words, no settings and no device or account identifier is sent. GitHub sees your IP address and the time, as any website does.</string>
+    <string name="ui_bg_net_keyboard">The keyboard itself has no network code. This is checked when Kaon is built.</string>
+
+    <string name="ui_bg_section_runs">What runs, and when</string>
+    <string name="ui_bg_runs_intro">These are all the parts of Kaon that Android knows about.</string>
+    <string name="ui_bg_c_keyboard">The keyboard</string>
+    <string name="ui_bg_c_keyboard_what">A service that Android starts when a text field needs the keyboard you chose. It has no timers and does not check anything on its own.</string>
+    <string name="ui_bg_c_settings">The settings</string>
+    <string name="ui_bg_c_settings_what">The screens you are looking at. They run only while they are open.</string>
+    <string name="ui_bg_c_startup">Start-up helper</string>
+    <string name="ui_bg_c_startup_what">Comes with a library. When Kaon starts it runs one task, which installs a speed-up file shipped inside the app. It does not use the network.</string>
+    <string name="ui_bg_c_profile">Speed-up installer</string>
+    <string name="ui_bg_c_profile_what">Comes with the same library. Android\'s own tools can ask it to install or save that speed-up file; it is protected by a permission only the system and developer tools hold. It does nothing at boot and nothing by itself.</string>
+    <string name="ui_bg_install_title">While an update installs</string>
+    <string name="ui_bg_install_what">After you tap Install, Kaon waits inside the app for Android\'s reply, and stops waiting when the reply comes or you cancel. No other app can send it anything.</string>
+
+    <string name="ui_bg_section_never">What Kaon does not do</string>
+    <string name="ui_bg_never_jobs">No alarms, scheduled jobs or timers that wake it while you are not using it.</string>
+    <string name="ui_bg_never_wake_lock">No wake locks: it never keeps your phone awake.</string>
+    <string name="ui_bg_never_clipboard">No clipboard access: it does not read or change what you copy.</string>
+    <string name="ui_bg_never_notifications">No notifications, and no listening to the notifications of other apps.</string>
+    <string name="ui_bg_never_accessibility">No accessibility service: it cannot watch your screen or other apps.</string>
+    <string name="ui_bg_never_boot">Nothing starts when your phone starts.</string>
+    <string name="ui_bg_never_services">It starts no services of its own. Only Android starts the keyboard.</string>
+    <string name="ui_bg_never_analytics">No analytics, no crash reports, no ads and no accounts.</string>
+
+    <string name="ui_bg_section_voice">Voice typing</string>
+    <string name="ui_bg_voice_separate">Voice typing is a separate, optional app, Kaon Voice. It holds the only microphone permission and has no internet permission. The keyboard accepts it only if it is signed with the same key.</string>
+    <string name="ui_bg_voice_connect">The keyboard only checks whether the add-on is installed. While you dictate it talks to the add-on on your phone, and the add-on sends back text.</string>
+
+    <string name="ui_bg_section_data">Your data</string>
+    <string name="ui_bg_data_learned">The words Kaon learns are kept in a private folder (%1$s) inside Kaon\'s own storage. Other apps cannot read it, and Kaon never sends it anywhere.</string>
+    <string name="ui_bg_data_when">Nothing is learned in password fields, in fields that ask for private typing, or while Never learn is on in Privacy.</string>
+    <string name="ui_bg_data_backup">Kaon\'s data is left out of Android\'s backups, so it is not copied to any cloud backup.</string>
+    <string name="ui_bg_data_clear">To clear what Kaon has learned, use Clear learned words in Privacy. Android\'s Settings, Apps, Kaon, Storage, can clear everything, settings included. Reset all settings in About leaves learned words alone.</string>
+    <string name="ui_bg_data_sees">A keyboard has to see the text field you are typing in. Kaon uses it on your phone for capital letters and suggestions, and keeps none of it except the words it learns.</string>
+
+    <string name="ui_bg_section_check">Check it yourself</string>
+    <string name="ui_bg_check_android">Android\'s Settings, Apps, Kaon, Permissions shows what is allowed. The list above is the whole list.</string>
+    <string name="ui_bg_check_build">Kaon\'s source is open. Its build fails when a new permission, service, receiver or piece of network code appears, and a test fails when this page and the app disagree.</string>
+</resources>

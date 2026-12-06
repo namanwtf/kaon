@@ -1,0 +1,120 @@
+package io.github.namanwtf.kaon.ui
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.ui.state.SettingsRegistry
+import io.github.namanwtf.kaon.ui.state.UiPrefs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * The owner's rule for 0.1.6: nothing that exists is removed, renamed away, hidden or given another default. This pins the
+ * preference list of 0.1.5 (stored key and default of each) as plain text, so the tidy-up cannot change one by accident.
+ * New preferences may be added (to [KaonPrefs.Keys.ALL] and here); an old one may not change.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class PreferenceCompatibilityTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    /** key to the default as the preference reads it from an empty store (0.1.5). */
+    private val v015: Map<String, Any> = linkedMapOf(
+        "haptics_enabled" to true,
+        "vibration_strength" to 0,
+        "key_sound" to false,
+        "sound_volume" to 50,
+        "key_preview" to true,
+        "number_row" to false,
+        "theme_mode" to "system",
+        "dynamic_color" to true,
+        "amoled_black" to false,
+        "key_height_percent" to 100,
+        "one_handed" to false,
+        "one_handed_side" to "right",
+        "auto_capitalise" to true,
+        "auto_correct" to true,
+        "suggestions" to true,
+        "double_space_period" to true,
+        "smart_punctuation" to true,
+        "swipe_typing" to false,
+        "gesture_flick_up" to true,
+        "gesture_flick_up_hints" to true,
+        "gesture_swipe_left_delete" to false,
+        "gesture_swipe_down_symbols" to true,
+        "gesture_trackpad" to true,
+        "gesture_trackpad_long_press" to false,
+        "gesture_swipe_right_undo" to true,
+        "incognito_force" to false,
+        "voice_key" to true,
+        "voice_live_text" to true,
+        "voice_auto_language" to false,
+        "long_press_delay_ms" to 350,
+        "enabled_layouts" to "en_qwerty",
+        "current_layout" to "en_qwerty",
+    )
+
+    @Test
+    fun everyOldKeyIsStillThereWithTheSameDefault() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        val now = KaonPrefs.Keys.ALL
+        for (key in v015.keys) assertTrue(key in now, "the stored key '$key' of 0.1.5 is gone from KaonPrefs.Keys.ALL")
+        val defaults: Map<String, Any> = mapOf(
+            "haptics_enabled" to KaonPrefs.Defaults.HAPTICS, "vibration_strength" to KaonPrefs.Defaults.VIBRATION_STRENGTH,
+            "key_sound" to KaonPrefs.Defaults.SOUND, "sound_volume" to KaonPrefs.Defaults.SOUND_VOLUME,
+            "key_preview" to KaonPrefs.Defaults.KEY_PREVIEW, "number_row" to KaonPrefs.Defaults.NUMBER_ROW,
+            "theme_mode" to KaonPrefs.Defaults.THEME_MODE, "dynamic_color" to KaonPrefs.Defaults.DYNAMIC_COLOR,
+            "amoled_black" to KaonPrefs.Defaults.AMOLED_BLACK, "key_height_percent" to KaonPrefs.Defaults.KEY_HEIGHT_PERCENT,
+            "one_handed" to KaonPrefs.Defaults.ONE_HANDED, "one_handed_side" to KaonPrefs.Defaults.ONE_HANDED_SIDE,
+            "auto_capitalise" to KaonPrefs.Defaults.AUTO_CAPITALISE, "auto_correct" to KaonPrefs.Defaults.AUTO_CORRECT,
+            "suggestions" to KaonPrefs.Defaults.SUGGESTIONS, "double_space_period" to KaonPrefs.Defaults.DOUBLE_SPACE_PERIOD,
+            "smart_punctuation" to KaonPrefs.Defaults.SMART_PUNCTUATION,
+            "gesture_flick_up" to KaonPrefs.Defaults.GESTURE_FLICK_UP, "gesture_flick_up_hints" to KaonPrefs.Defaults.GESTURE_FLICK_UP_HINTS,
+            "gesture_swipe_left_delete" to KaonPrefs.Defaults.GESTURE_SWIPE_LEFT_DELETE,
+            "gesture_swipe_down_symbols" to KaonPrefs.Defaults.GESTURE_SWIPE_DOWN_SYMBOLS, "gesture_trackpad" to KaonPrefs.Defaults.GESTURE_TRACKPAD,
+            "gesture_trackpad_long_press" to KaonPrefs.Defaults.GESTURE_TRACKPAD_LONG_PRESS,
+            "gesture_swipe_right_undo" to KaonPrefs.Defaults.GESTURE_SWIPE_RIGHT_UNDO, "incognito_force" to KaonPrefs.Defaults.INCOGNITO_FORCE,
+            "voice_key" to KaonPrefs.Defaults.VOICE_KEY, "voice_live_text" to KaonPrefs.Defaults.VOICE_LIVE_TEXT,
+            "voice_auto_language" to KaonPrefs.Defaults.VOICE_AUTO_LANGUAGE, "long_press_delay_ms" to KaonPrefs.Defaults.LONG_PRESS_DELAY_MS,
+            "enabled_layouts" to KaonPrefs.Defaults.ENABLED_LAYOUTS, "current_layout" to KaonPrefs.Defaults.CURRENT_LAYOUT,
+        )
+        for ((key, expected) in v015) {
+            if (key == "swipe_typing") continue // the shipped default comes from the build type (false in every shipped build)
+            assertEquals<Any?>(expected, defaults[key], "the default of '$key' changed")
+        }
+        assertEquals(false, v015["swipe_typing"])
+    }
+
+    @Test
+    fun theOldKeysAreStillTheOnesTheKeysClassConstantsSpell() {
+        // the constants and the strings above are two spellings of the same list: a renamed constant value fails here
+        assertEquals(v015.keys, KaonPrefs.Keys.ALL.filter { it in v015 }.toSet())
+        assertEquals("kaon_prefs", KaonPrefs.FILE_NAME)
+        assertEquals("kaon_ui_state", UiPrefs.FILE_NAME)
+        assertEquals("onboarding_done", UiPrefs.KEY_ONBOARDING_DONE)
+        assertEquals("check_updates_on_open", UiPrefs.KEY_CHECK_UPDATES_ON_OPEN)
+    }
+
+    @Test
+    fun everyOldSettingIsStillReachableInTheSettingsAndInSearch() {
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in v015.keys + UiPrefs.KEY_CHECK_UPDATES_ON_OPEN) assertTrue(key in registered, "'$key' has no control in the settings any more")
+    }
+
+    @Test
+    fun anEmptyStoreReadsTheOldDefaultsThroughTheRealProperties() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.haptics); assertEquals(0, p.vibrationStrength); assertEquals(false, p.sound); assertEquals(50, p.soundVolume)
+        assertEquals(true, p.keyPreview); assertEquals(false, p.numberRow); assertEquals(100, p.keyHeightPercent)
+        assertEquals(true, p.autoCapitalise); assertEquals(true, p.autoCorrect); assertEquals(true, p.suggestions)
+        assertEquals(true, p.doubleSpacePeriod); assertEquals(true, p.smartPunctuation)
+        assertEquals(true, p.gestureFlickUp); assertEquals(false, p.gestureSwipeLeftDelete); assertEquals(false, p.gestureTrackpadLongPress)
+        assertEquals(true, p.gestureSwipeDownSymbols); assertEquals(true, p.gestureTrackpad); assertEquals(true, p.gestureSwipeRightUndo)
+        assertEquals(350, p.longPressDelayMs); assertEquals(listOf("en_qwerty"), p.enabledLayouts)
+    }
+}

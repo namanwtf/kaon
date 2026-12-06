@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of settings search, of the collapsible groups, and the synonyms (ui_kw_*) that settings search also matches.
+     A synonym list is comma separated, lower case, one word or short phrase each: what a person might type for the setting
+     when they do not know what Kaon calls it. Add the synonyms of a new setting in the block of its screen below. -->
+<resources>
+    <!-- search -->
+    <string name="ui_search_title">Search settings</string>
+    <string name="ui_search_entry">Search settings</string>
+    <string name="ui_search_hint">Search settings</string>
+    <string name="ui_search_clear">Clear search</string>
+    <string name="ui_search_intro">Find a setting by its name, by what it does, or by a word you would use for it. It works without internet and looks at nothing but Kaon\'s own settings.</string>
+    <string name="ui_search_try">Try</string>
+    <string name="ui_search_try_1">vibrate</string>
+    <string name="ui_search_try_2">dark</string>
+    <string name="ui_search_try_3">privacy</string>
+    <string name="ui_search_try_4">language</string>
+    <string name="ui_search_none">Nothing found for “%1$s”.</string>
+    <string name="ui_search_none_hint">Try a shorter or simpler word, or look at the lists on the home screen.</string>
+    <plurals name="ui_search_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="ui_search_open_in">Show in %1$s</string>
+    <string name="ui_search_screen">Screen</string>
+    <string name="ui_search_showing">Showing %1$s</string>
+    <string name="ui_search_languages_in_use">Languages in use</string>
+    <string name="ui_search_theme_summary">Follow the system, or always light or dark.</string>
+
+    <!-- collapsible groups -->
+    <string name="ui_group_expanded">Expanded</string>
+    <string name="ui_group_collapsed">Collapsed</string>
+    <string name="ui_group_open">Expand</string>
+    <string name="ui_group_close">Collapse</string>
+    <string name="ui_typing_fine_tuning">Fine tuning</string>
+    <string name="ui_typing_fine_tuning_summary">How long a key is held before its extra characters appear</string>
+    <string name="ui_g_advanced">Advanced gestures</string>
+    <string name="ui_g_advanced_summary">Swipe left to delete, hold a key to move the cursor. %1$d of %2$d switched on.</string>
+
+    <!-- synonyms: screens -->
+    <string name="ui_kw_page_typing">writing, keys, text, letters, spelling, capital letters</string>
+    <string name="ui_kw_page_gestures">swipe, glide, slide, flick, touch, finger, motion</string>
+    <string name="ui_kw_page_appearance">look, theme, colour, color, dark mode, size, vibration, sound, feedback, design</string>
+    <string name="ui_kw_page_languages">language, layout, keyboard language, multilingual, globe, translate</string>
+    <string name="ui_kw_page_voice">dictation, speech, microphone, mic, talk, speak, voice to text, add-on</string>
+    <string name="ui_kw_page_privacy">private, data, learned words, tracking, incognito, safe, secure, internet, network</string>
+    <string name="ui_kw_page_background">background, permissions, internet, network, services, battery, tracking, what runs, data, private, privacy, safe</string>
+    <string name="ui_kw_page_updates">update, upgrade, new version, download, install, release, github, internet, network, privacy</string>
+    <string name="ui_kw_page_about">version, licence, license, credits, source code, open source, reset</string>
+    <string name="ui_kw_page_licences">licence, license, open source, credits, libraries, legal, gpl</string>
+
+    <!-- synonyms: typing -->
+    <string name="ui_kw_auto_cap">capital, capitals, capital letters, uppercase, upper case, shift, sentence, first letter, capitalise, capitalize</string>
+    <string name="ui_kw_auto_correct">autocorrect, spelling, spell check, typo, typos, mistake, mistakes, fix words, replace words, correction</string>
+    <string name="ui_kw_suggestions">predictions, prediction, word bar, suggestion bar, autocomplete, complete words, next word, strip</string>
+    <string name="ui_kw_double_space">period, full stop, dot, space twice, two spaces, end sentence</string>
+    <string name="ui_kw_smart_punct">punctuation, comma, commas, spacing, spaces, tidy, clean up</string>
+    <string name="ui_kw_number_row">digits, numbers, numeric, top row, figures, 1234</string>
+    <string name="ui_kw_key_preview">popup, pop-up, bubble, magnify, bigger letter, preview, key press</string>
+    <string name="ui_kw_long_press">hold, held, delay, accents, extra characters, popup, timing, how long, speed, slow, fast</string>
+
+    <!-- synonyms: gestures -->
+    <string name="ui_kw_swipe_typing">glide, gesture typing, slide, swipe, word gesture, trace, draw words, shape writing</string>
+    <string name="ui_kw_flick">flick, quick word, predicted word, swipe up, insert word, shortcut, up</string>
+    <string name="ui_kw_flick_hints">hint, hints, labels, small words, words on keys, predicted words</string>
+    <string name="ui_kw_symbols">numbers, digits, special characters, punctuation, swipe down, symbol, down</string>
+    <string name="ui_kw_trackpad">cursor, caret, move cursor, space bar, spacebar, slide, pointer, touchpad, trackpad, edit text</string>
+    <string name="ui_kw_delete">delete word, backspace, erase, remove word, swipe left, glide left, accidental</string>
+    <string name="ui_kw_undo">restore, bring back, put back, undelete, swipe right, redo</string>
+    <string name="ui_kw_trackpad_hold">cursor, caret, move cursor, hold, long press, drag, trackpad</string>
+
+    <!-- synonyms: appearance -->
+    <string name="ui_kw_theme">dark, dark mode, light, light mode, night, day, mode, colour, color, system, appearance</string>
+    <string name="ui_kw_dynamic">material you, wallpaper, colour, color, accent, monet, dynamic, android 12, matching</string>
+    <string name="ui_kw_amoled">black, oled, battery, dark, true black, power, saving</string>
+    <string name="ui_kw_key_height">size, tall, short, big, small, bigger, taller, scale, height, resize</string>
+    <string name="ui_kw_one_handed">one hand, thumb, shrink, small keyboard, narrow, reach, single hand</string>
+    <string name="ui_kw_side">left, right, left-handed, right-handed, hand, side, edge</string>
+    <string name="ui_kw_haptics">vibrate, vibration, buzz, haptic, haptics, feedback, tap, rumble</string>
+    <string name="ui_kw_strength">vibration, intensity, haptic, strong, weak, buzz, stronger, softer</string>
+    <string name="ui_kw_sound">click, noise, audio, tap sound, loud, silent, mute, clicking</string>
+    <string name="ui_kw_volume">click volume, loud, quiet, louder, quieter, sound level</string>
+
+    <!-- synonyms: languages -->
+    <string name="ui_kw_languages">language, layout, layouts, keyboard language, globe, qwerty, azerty, qwertz, add language, switch language, multilingual, bilingual</string>
+    <string name="ui_kw_layout">language, layout, keyboard language, add language</string>
+
+    <!-- synonyms: voice -->
+    <string name="ui_kw_voice_key">microphone, mic, dictate, dictation, speech, speak, talk, voice button</string>
+    <string name="ui_kw_voice_live">live text, partial, words while speaking, transcript, battery</string>
+    <string name="ui_kw_voice_auto_language">detect language, spoken language, speech language, automatic language</string>
+
+    <!-- synonyms: privacy -->
+    <string name="ui_kw_incognito">private, never learn, learning, history, memory, stop learning, remember, forget, privacy</string>
+    <string name="ui_kw_clear">delete, forget, erase, learned words, personal dictionary, remove words, wipe, privacy, data</string>
+    <string name="ui_kw_export">backup, transfer, move to another phone, save words, file, learned words, privacy, data</string>
+    <string name="ui_kw_import">restore, transfer, move to this phone, load words, file, learned words, data</string>
+
+    <!-- synonyms: updates -->
+    <string name="ui_kw_updates_auto">automatic, automatically, check, version, startup, open, internet, network, privacy, new version</string>
+
+    <!-- synonyms: about -->
+    <string name="ui_kw_source">source code, github, open source, code, repository, developer</string>
+    <string name="ui_kw_licence">licence, license, gpl, legal, terms, open source</string>
+    <string name="ui_kw_reset">reset, defaults, default settings, restore, factory, clear settings, start again</string>
+</resources>

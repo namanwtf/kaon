@@ -2,7 +2,10 @@ package io.github.namanwtf.kaon.e2e
 
 import android.content.Context
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -128,6 +131,35 @@ class SettingsSmokeTest {
         compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { ui.getBoolean("check_updates_on_open", false) }
         scrollAndClick(row)
         compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { !ui.getBoolean("check_updates_on_open", false) }
+    }
+
+    /** Search finds a setting by a synonym ("buzz"), opens its screen, and the Background page opens from Privacy. */
+    @Test
+    fun searchFindsASettingBySynonymAndOpensItsScreen() {
+        val entry = string("ui_search_entry")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(entry).fetchSemanticsNodes().isNotEmpty() }
+        scrollAndClick(compose.onNodeWithText(entry))
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasSetTextAction()).performTextInput("buzz")
+        val target = string("ui_ap_haptics")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(target).fetchSemanticsNodes().isNotEmpty() }
+        scrollAndClick(compose.onAllNodesWithText(target).onFirst())
+        // the Appearance screen: its own title is in the app bar
+        val title = string("ui_appearance_title")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(string("ui_ap_section_feedback")).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun theBackgroundPageOpensFromPrivacy() {
+        val navLabel = string("ui_nav_privacy")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(navLabel).fetchSemanticsNodes().isNotEmpty() }
+        scrollAndClick(compose.onNodeWithText(navLabel))
+        val link = string("ui_bg_title")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(link).fetchSemanticsNodes().isNotEmpty() }
+        scrollAndClick(compose.onAllNodesWithText(link).onFirst())
+        val headline = string("ui_bg_headline")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(headline).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun scrollAndClick(node: SemanticsNodeInteraction) {
