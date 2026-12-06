@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -58,6 +57,9 @@ internal fun filterLearned(all: List<LearnedWordItem>, query: String): List<Lear
     return if (q.isEmpty()) all else all.filter { it.word.contains(q, ignoreCase = true) || it.undoneTo?.contains(q, ignoreCase = true) == true }
 }
 
+/** What the line under the list says: a string resource and, if it has a placeholder, the word it names. */
+private class LearnedMessage(val res: Int, val arg: String = "")
+
 /** How long the "Removed" message stays. */
 internal const val LEARNED_MESSAGE_MS = 4_000L
 
@@ -73,7 +75,6 @@ internal fun LearnedWordItem.label(): String = if (undoneTo == null) word else "
 @Composable
 fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
     val focus: FocusManager = LocalFocusManager.current
     var words by remember { mutableStateOf<List<LearnedWordItem>?>(null) }
     var failedToLoad by remember { mutableStateOf(false) }
@@ -83,7 +84,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
     var askWord by rememberSaveable { mutableStateOf("") }
     var askLanguage by rememberSaveable { mutableStateOf("") }
     var askUndoneTo by rememberSaveable { mutableStateOf("") }
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<LearnedMessage?>(null) }
 
     fun reload() {
         scope.launch {
@@ -154,7 +155,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
         }
         AnimatedVisibility(message != null) {
             Callout(
-                text = message.orEmpty(),
+                text = message?.let { if (it.arg.isEmpty()) stringResource(it.res) else stringResource(it.res, it.arg) }.orEmpty(),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 container = MaterialTheme.colorScheme.surfaceContainerHigh,
                 content = MaterialTheme.colorScheme.onSurface,
@@ -189,8 +190,10 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
                     askWord = ""
                     scope.launch {
                         val r = withContext(Dispatchers.IO) { runCatching { actions.forget(item) }.getOrElse { DataActionResult.Failed } }
-                        message = if (r is DataActionResult.Done) context.getString(R.string.ui_learned_removed_named, item.label())
-                        else context.getString(R.string.ui_learned_remove_failed_named, item.label())
+                        message = LearnedMessage(
+                            if (r is DataActionResult.Done) R.string.ui_learned_removed_named else R.string.ui_learned_remove_failed_named,
+                            item.label(),
+                        )
                         reload()
                     }
                 }) { Text(stringResource(R.string.ui_learned_remove)) }
@@ -209,7 +212,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
                     confirmAll = false
                     scope.launch {
                         val r = withContext(Dispatchers.IO) { runCatching { actions.clear() }.getOrElse { DataActionResult.Failed } }
-                        message = context.getString(if (r is DataActionResult.Done) R.string.ui_learned_cleared else R.string.ui_learned_clear_failed)
+                        message = LearnedMessage(if (r is DataActionResult.Done) R.string.ui_learned_cleared else R.string.ui_learned_clear_failed)
                         query = ""
                         reload()
                     }
