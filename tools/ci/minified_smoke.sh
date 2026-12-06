@@ -128,6 +128,19 @@ size="$(adb shell wm size | tr -d '\r' | sed -n 's/.*: *\([0-9]*\)x\([0-9]*\).*/
 width="${size% *}"; height="${size#* }"
 log "screen ${width}x${height}"
 
+# On a big screen (a tablet, an unfolded foldable: at least 600 dp wide) Kaon's default is a keyboard at most 600 dp wide,
+# centred (setting "Keyboard width on big screens"). [kx] maps a percentage of the keyboard's own width to a screen pixel.
+density="$(adb shell wm density | tr -d '\r' | sed -n 's/.*: *\([0-9]*\).*/\1/p' | tail -1)"
+kb_left=0; kb_width=$width
+if [ -n "$density" ] && [ "$density" -gt 0 ]; then
+  width_dp=$((width * 160 / density))
+  if [ "$width_dp" -ge 600 ]; then
+    kb_width=$((600 * density / 160)); kb_left=$(((width - kb_width) / 2))
+    log "big screen (${width_dp} dp wide): the keyboard is $kb_width px wide, from $kb_left"
+  fi
+fi
+kx() { echo $((kb_left + kb_width * $1 / 100)); }
+
 # The keyboard fills the bottom of the screen. One round: tap along its letter rows, then slide long strokes along and across
 # them. [offset] moves the rows by a few percent of the screen height, so that repeated rounds do not all land on the same
 # pixels (the exact rows depend on the screen and the keyboard height).
@@ -135,17 +148,17 @@ exercise_keyboard() {
   local off="${1:-0}"
   local y1=$((height * (66 + off) / 100)) y2=$((height * (74 + off) / 100)) y3=$((height * (82 + off) / 100))
   for x in 10 20 30 40 50 60 70 80 90; do
-    tap $((width * x / 100)) $y1; tap $((width * x / 100)) $y2
+    tap $(kx $x) $y1; tap $(kx $x) $y2
   done
-  for x in 15 35 55 75; do tap $((width * x / 100)) $y3; done
+  for x in 15 35 55 75; do tap $(kx $x) $y3; done
   # long, slow strokes along the rows: these are swipe typing, not flicks
-  adb shell input swipe $((width * 8 / 100)) $y1 $((width * 92 / 100)) $y1 450
-  adb shell input swipe $((width * 10 / 100)) $y2 $((width * 90 / 100)) $y2 450
-  adb shell input swipe $((width * 10 / 100)) $y1 $((width * 90 / 100)) $y2 400
-  adb shell input swipe $((width * 20 / 100)) $y2 $((width * 80 / 100)) $y3 400
-  adb shell input swipe $((width * 85 / 100)) $y2 $((width * 15 / 100)) $y2 150
-  adb shell input swipe $((width * 50 / 100)) $((height * 90 / 100)) $((width * 70 / 100)) $((height * 90 / 100)) 400
-  adb shell input swipe $((width * 50 / 100)) $y2 $((width * 50 / 100)) $((height * 78 / 100)) 120
+  adb shell input swipe $(kx 8) $y1 $(kx 92) $y1 450
+  adb shell input swipe $(kx 10) $y2 $(kx 90) $y2 450
+  adb shell input swipe $(kx 10) $y1 $(kx 90) $y2 400
+  adb shell input swipe $(kx 20) $y2 $(kx 80) $y3 400
+  adb shell input swipe $(kx 85) $y2 $(kx 15) $y2 150
+  adb shell input swipe $(kx 50) $((height * 90 / 100)) $(kx 70) $((height * 90 / 100)) 400
+  adb shell input swipe $(kx 50) $y2 $(kx 50) $((height * 78 / 100)) 120
   sleep 2
 }
 
