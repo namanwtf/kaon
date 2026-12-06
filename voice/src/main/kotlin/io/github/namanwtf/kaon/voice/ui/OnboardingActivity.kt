@@ -55,9 +55,10 @@ class OnboardingActivity : Activity() {
 
     private var session: DictationSession? = null
     /**
-     * True once this screen has asked for the microphone. Remembered across runs: after a permanent denial, Android shows no
-     * dialog any more, and only a remembered "asked before" lets the screen send the user to the system settings at once
-     * instead of after one tap that seems to do nothing.
+     * True once Android answered a request for the microphone with "no". Remembered across runs: after a permanent denial
+     * Android shows no dialog any more, and only a remembered refusal lets the screen send the user to the system settings at
+     * once instead of after one tap that seems to do nothing. It is cleared whenever the permission is granted, so a grant that
+     * later runs out ("Only this time") or an "Ask every time" setting shows the normal Allow button again, not "Blocked".
      */
     private var micAskedOnce: Boolean
         get() = getSharedPreferences(UI_PREFS, MODE_PRIVATE).getBoolean(KEY_MIC_ASKED, false)
@@ -169,6 +170,7 @@ class OnboardingActivity : Activity() {
     private fun refresh() {
         // Microphone
         val granted = micGranted()
+        if (granted && micAskedOnce) micAskedOnce = false
         micStatus.text = when {
             granted -> getString(R.string.mic_granted)
             micAskedOnce && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> getString(R.string.mic_blocked)
@@ -233,13 +235,13 @@ class OnboardingActivity : Activity() {
         if (micAskedOnce && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
         } else {
-            micAskedOnce = true
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
         }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_MIC && grantResults.isNotEmpty()) micAskedOnce = grantResults[0] != PackageManager.PERMISSION_GRANTED
         refresh()
     }
 
