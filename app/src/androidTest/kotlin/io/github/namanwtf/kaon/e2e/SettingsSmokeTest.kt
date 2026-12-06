@@ -88,20 +88,23 @@ class SettingsSmokeTest {
     }
 
     /**
-     * Voice typing without the add-on, which the test device does not have: the settings say so plainly, offer the in-app download
-     * (a button this test never taps: nothing in CI calls GitHub) and the key switch writes the preference the keyboard
-     * reads. The microphone key itself does not exist on the keyboard in this state.
+     * Voice typing, built in, on a device without the speech model and without the add-on: the settings offer the one-time
+     * model download (a button this test never taps: nothing in CI calls GitHub), no longer the add-on's download (changed on
+     * purpose with the built-in voice typing), and the key switch writes the preference the keyboard reads.
      */
     @Test
-    fun voiceScreenSaysTheAddonIsMissingAndItsKeySwitchWorks() {
+    fun voiceScreenOffersTheSpeechModelAndItsKeySwitchWorks() {
         val navLabel = string("ui_nav_voice")
         compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(navLabel).fetchSemanticsNodes().isNotEmpty() }
         scrollAndClick(compose.onNodeWithText(navLabel))
 
-        val notInstalled = string("ui_voice_not_installed")
-        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(notInstalled).fetchSemanticsNodes().isNotEmpty() }
-        // the button shows the size from one constant in the updater, so the test matches the part of the label that does not change
-        compose.onNodeWithText(string("ui_voice_download").substringBefore("%"), substring = true).assertExists()
+        val download = string("ui_voice_model_download")
+        compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(download).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(string("ui_voice_intro_builtin")).assertExists()
+        assertTrue(
+            "the add-on is no longer offered for download",
+            compose.onAllNodesWithText(string("ui_voice_download").substringBefore("("), substring = true).fetchSemanticsNodes().isEmpty(),
+        )
 
         val prefs = KaonPrefs.from(context)
         val before = prefs.voiceKey

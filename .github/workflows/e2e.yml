@@ -37,6 +37,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # voice typing is built into the keyboard: its native code (whisper.cpp, shallow and sparse, see the script) is part of the app
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
+
       # Hardware acceleration: GitHub's Linux runners expose KVM, but only root can open it until this rule is added.
       - name: Enable KVM
         run: |
@@ -53,11 +57,12 @@ jobs:
       - name: Android SDK platform and NDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
 
       # Build the two APKs first so a compile error fails fast, before an emulator is booted (about two minutes).
       - name: Build the app and test APKs
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+        # the emulator is x86_64: voice typing's native library is built for that ABI only here, to save build time
+        run: ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Privacy check of the debug APK (network only for the update check)
         run: python3 -I tools/privacy_check.py --debug --updater app/build/outputs/apk/debug/*.apk
@@ -78,7 +83,7 @@ jobs:
             adb shell settings put secure show_ime_with_hard_keyboard 1
             adb logcat -c
             adb shell rm -rf /data/local/tmp/kaon-shots
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true; status=$?; mkdir -p app/build/e2e app/build/ui-screenshots; adb pull /data/local/tmp/kaon-shots/. app/build/ui-screenshots || true; adb logcat -d -s KaonShots > app/build/ui-screenshots/screenshot-log.txt || true; if [ $status -ne 0 ]; then adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; fi; exit $status
+            ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true; status=$?; mkdir -p app/build/e2e app/build/ui-screenshots; adb pull /data/local/tmp/kaon-shots/. app/build/ui-screenshots || true; adb logcat -d -s KaonShots > app/build/ui-screenshots/screenshot-log.txt || true; if [ $status -ne 0 ]; then adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; fi; exit $status
 
       - name: Upload test reports
         if: always()
@@ -146,6 +151,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -161,11 +169,11 @@ jobs:
       - name: Android SDK platform and NDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
 
       # split per ABI like the release workflow does: the x86_64 APK is what the emulator installs
       - name: Build the minified QA APKs
-        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true -Pkaon.qaSwipeDefault=${{ matrix.swipe == 'off' && 'false' || 'true' }} :app:assembleQa
+        run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.splitAbis=true -Pkaon.abis=x86_64 -Pkaon.qaSwipeDefault=${{ matrix.swipe == 'off' && 'false' || 'true' }} :app:assembleQa
 
       # The minified (R8) APKs are the ones whose dex is closest to the release: the check that only the updater package reaches
       # network classes (it needs the kept class names, app/proguard-rules.pro) is only meaningful here.

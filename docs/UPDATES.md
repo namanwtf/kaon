@@ -35,6 +35,7 @@ trusts only the system certificate authorities):
 | Check | `GET /repos/namanwtf/kaon/releases/latest` | `api.github.com` |
 | Download | `GET` of `SHA256SUMS.txt` and of `kaon-<version>-<abi>.apk` from the release | `github.com`, which redirects to `release-assets.githubusercontent.com` or `objects.githubusercontent.com` |
 | Download add-on, Update add-on (Voice typing) | the same release request, then `GET` of `SHA256SUMS.txt` and of `kaon-voice-<version>-<abi>.apk` | the same hosts |
+| Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
 are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
@@ -42,7 +43,11 @@ apps, no telemetry. What GitHub necessarily sees is what any web request shows: 
 handshake, and that the client calls itself Kaon-Updater and asked for these two files. A redirect to any other host,
 to plain http, with user info or on another port is refused; so are more than five redirects.
 
-Not sent, ever: anything you type, your learned words, your settings, which languages you use.
+Not sent, ever: anything you type or say, your learned words, your settings, which languages you use.
+
+The speech model's files are accepted only when their SHA-256 matches the pin compiled into the app from
+`tools/voice/models.sha256` (see [VOICE.md](VOICE.md), "Built in"); the release `voice-models-1` is a pre-release that is never
+marked latest, so the check above (`/releases/latest`) never sees it.
 
 ## How the download is checked
 
@@ -153,7 +158,8 @@ release assets of the same repository, so there is no new host.
 ## What it adds to the app
 
 * Permissions `INTERNET` and `REQUEST_INSTALL_PACKAGES` (the second only so that Android lets the app ask to install an
-  update). Nothing else: no network state, no foreground service, no wake lock.
+  update). Nothing else for the updater: no network state, no foreground service, no wake lock. (`RECORD_AUDIO` is voice
+  typing's, see VOICE.md; it has nothing to do with the network.)
 * No new component at all: no service, receiver, job, alarm or provider. The installer's result arrives on a receiver
   that is registered only while an install session is open. No FileProvider is needed either: the APK is streamed into a
   `PackageInstaller` session.
