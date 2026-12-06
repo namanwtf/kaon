@@ -169,7 +169,8 @@ class SettingsSmokeTest {
     fun languagesListsShippedLayoutsAndKeepsOneOn() {
         rule.setContent { KaonTheme(dark) { LanguagesScreen(rememberPrefsModel(prefs)) {} } }
         rule.onNodeWithText("Deutsch", substring = true).assertExists()
-        rule.onNodeWithText("Deutsch", substring = true).performClick()
+        // scrolled to: the screen has one more row above the list since the globe setting
+        rule.onNodeWithText("Deutsch", substring = true).performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(2, prefs.enabledLayouts.size, prefs.enabledLayouts.toString())
         shot("languages")

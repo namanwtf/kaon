@@ -62,6 +62,7 @@ import io.github.namanwtf.kaon.keyboard.emoji.UndoChipState
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.keyboard.OneHandedMode
+import io.github.namanwtf.kaon.keyboard.PopupActions
 import io.github.namanwtf.kaon.keyboard.ShiftState
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
 import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
@@ -181,7 +182,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         gestures = KeyboardGestureInterpreter(
             view = kv,
             swipeTypingLive = { swipe.isEnabled() },
-            symbolsPage = { repo.resolve(session.languageId, LayerKind.SYMBOLS1, FieldVariant.TEXT, false) },
+            symbolsPage = { repo.resolve(session.languageId, LayerKind.SYMBOLS1, FieldVariant.TEXT, false, languageKey = session.languageKey) },
         ).also { kv.touchInterpreter = it }
         val sv = SuggestionStripView(this)
         sv.onCandidateClick = { dictation.onUserTyped(); logic.onCandidate(it) }
@@ -202,6 +203,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.onSearchResult = { emoji.chooseResult(it); refreshUndo() }
         sv.onSearchBack = { emoji.closeSearch() }
         sv.onEmojiSuggestion = { emoji.chooseSuggestion(it); refreshUndo() }
+        sv.onMic = ::onMic
+        sv.onClipChip = ::onClipChip
+        sv.onClipDismiss = { hideClip() }
         val pv = EmojiPanelView(this)
         pv.sizeSource = kv
         pv.listener = PanelListener()
@@ -256,6 +260,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         renderEmoji()
         showEmojiSuggestions(emoji.suggestions)
         refreshUndo()
+        showClip() // a fold or unfold keeps the copied-text chip that was on the old strip
         return root
     }
 
@@ -324,6 +329,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.invalidate()
         updateSwipe()
         swipe.warmUp()
+        if (!restart) offerClip() else if (clipOffer != null) clipEdits = logic.edits
+        showClip()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -336,6 +343,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.finishInput()
         stats.flush()
         refreshUndo() // nothing to undo once the field is gone
+        if (finishingInput) hideClip()
         super.onFinishInputView(finishingInput)
     }
 
@@ -347,6 +355,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // was learned is saved and the dictionary freed
         keyboardView?.cancelTouches()
         dictation.cancel() // never record while the keyboard is not on screen
+        hideClip() // the copied text is not kept while the keyboard is hidden
         swipe.hide()
         // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
         // otherwise read them again) until the system says it needs the memory, see onTrimMemory
@@ -451,7 +460,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             session.numberRow = prefs.numberRow
             refreshLayout()
         }
-        updateVoiceKey()
+        updateBottomRow()
         panel?.longPressDelayMs = prefs.longPressDelayMs.toLong()
         applyToolbar()
         logic.refresh()
@@ -489,13 +498,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** The language's own name on the space bar, the layout only when two enabled layouts share a language,. */
     private fun applySpaceBar(kv: KeyboardView) {
         val current = session.language()
+        if (!session.languageKey) {
+            // one language: nothing to tell apart, so the space bar stays plain (as on other keyboards)
+            kv.setSpaceBar("", "", "")
+            return
+        }
         if (prefs.spaceBarFullName) {
             // the older look: the layout's whole name ("English (QWERTY)")
             kv.setSpaceBar(current.name, "", current.name)
             return
         }
-        val enabled = prefs.enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
-        val text = SpaceBarText.of(current, enabled)
+        val text = SpaceBarText.of(current, usableLanguages())
         val description = if (text.layoutName.isEmpty()) text.language else getString(R.string.key_layout_description, text.language, text.layoutName)
         kv.setSpaceBar(text.language, text.variant, description)
     }
@@ -504,7 +517,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val sv = strip ?: return
         sv.incognito = logic.incognito
         val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS) ||
-            dictation.ui.phase != DictationPhase.IDLE || toolbarApplied || undoShown || emoji.mode == EmojiController.Mode.SEARCH
+            dictation.ui.phase != DictationPhase.IDLE || toolbarApplied || undoShown || emoji.mode == EmojiController.Mode.SEARCH ||
+            sv.micShown || sv.clipLabel != null
         // INVISIBLE, not GONE: the keyboard keeps one height from field to field (an address bar, a password field and a text
         // box would otherwise differ by a strip and make the app behind it re-layout), and a preview over a top-row key
         // has the strip's space to rise into
@@ -585,16 +599,42 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- dictation ----
 
     /**
-     * The mic key is on the bottom row of plain text fields when the user wants it and an add-on is installed (a package
-     * lookup; a missing add-on shows no dead key). Called when a field starts and when a setting changes.
+     * Voice typing is offered when the user wants it and an add-on is installed (a package lookup; a missing add-on shows no
+     * dead mic). The one condition for the mic key and the mic on the strip alike.
      */
-    private fun updateVoiceKey() {
-        val want = prefs.voiceKey && addonInstalled()
-        if (session.voiceKey != want) {
+    private fun voiceOffered(): Boolean = prefs.voiceKey && addonInstalled()
+
+    /**
+     * The bottom row and the strip's mic, from the settings and the field. Called when a field starts and when a setting changes.
+     *
+     *  - "Mic in the suggestion bar" on (the default): the mic is at the end of the strip in fields dictation may write to, and the
+     *    bottom row has an emoji key where the mic key was. Off: the mic key is on the bottom row as before and the strip has no mic.
+     *  - The globe key and the language on the space bar only with two or more languages (or when the user wants them anyway).
+     *  - The comma's long-press offers the settings, and what has no key of its own: the emoji panel, the keyboard picker.
+     */
+    private fun updateBottomRow() {
+        val voice = voiceOffered()
+        val stripMic = prefs.stripMic
+        strip?.micShown = stripMic && voice && profile.allowsDictation
+        val languageKey = prefs.oneLanguageGlobe || usableLanguages().size >= 2
+        val emojiKey = stripMic
+        val actions = if (!prefs.commaSettings) emptyList() else buildList {
+            add(PopupActions.SETTINGS)
+            if (!emojiKey && profile.variant == FieldVariant.TEXT && !profile.isPassword) add(PopupActions.EMOJI)
+            if (!languageKey) add(PopupActions.KEYBOARDS)
+        }
+        val want = voice && !stripMic
+        if (session.voiceKey != want || session.emojiKey != emojiKey || session.languageKey != languageKey || session.commaActions != actions) {
             session.voiceKey = want
+            session.emojiKey = emojiKey
+            session.languageKey = languageKey
+            session.commaActions = actions
             refreshLayout()
         }
     }
+
+    /** The enabled layouts the keyboard can show (letters pages), as the space bar and the globe key count them. */
+    private fun usableLanguages() = prefs.enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
 
     /**
      * Whether an add-on is installed. Asking costs package lookups, so the answer is kept until the next field starts: an add-on
@@ -608,6 +648,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** Shows the dictation on the mic key and on the strip. */
     private fun renderDictation(ui: DictationUi) {
         keyboardView?.setDictation(ui.phase, ui.problem)
+        strip?.micActive = ui.phase == DictationPhase.CONNECTING || ui.phase == DictationPhase.LISTENING || ui.phase == DictationPhase.WORKING
         val status = when (ui.phase) {
             DictationPhase.IDLE -> null
             DictationPhase.CONNECTING -> VoiceStripStatus(getString(R.string.voice_status_starting), transcript = false)
@@ -734,6 +775,20 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onLanguagePicker() {
         (getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showInputMethodPicker()
+    }
+
+    override fun onEmojiKey() {
+        toolbarOpen = false
+        strip?.toolbarOpen = false
+        if (emoji.mode == EmojiController.Mode.CLOSED) emoji.openPanel() else emoji.closeAll()
+    }
+
+    override fun onPopupAction(action: String) {
+        when (action) {
+            PopupActions.SETTINGS -> openSettings()
+            PopupActions.EMOJI -> onEmojiKey()
+            PopupActions.KEYBOARDS -> onLanguagePicker()
+        }
     }
 
     override fun onShiftChanged(state: ShiftState) {}
@@ -939,6 +994,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /** Looks at what can be undone and shows, moves or removes the chip; one timer for the next change, and none while nothing is offered. */
     private fun refreshUndo() {
+        if (clipOffer != null && logic.edits != clipEdits) hideClip() // something was typed: the offer is over
         val sv = strip ?: return
         val now = SystemClock.uptimeMillis()
         val offer = if (inputViewStarted) logic.undoOffer() else null
@@ -956,6 +1012,52 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             } else sv.showUndo(null)
             updateStrip()
         }
+    }
+
+    // ---- the copied-text chip (see ClipboardChip) ----
+
+    /** What was copied a moment ago, while the strip offers it; null otherwise. Never stored anywhere else. */
+    private var clipOffer: ClipOffer? = null
+
+    /** [InputLogic.edits] when the offer was made: any edit since then ends it. */
+    private var clipEdits = 0L
+    private val clipExpire = Runnable { hideClip() }
+
+    /** A new field starts: look at the clipboard once, in a plain text field where suggestions are shown and learning is allowed. */
+    private fun offerClip() {
+        hideClip()
+        if (!prefs.clipboardSuggest || !profile.composing || !profile.allowsDictation || !logic.learningAllowed) return
+        val offer = ClipboardChip.read(this) ?: return
+        clipOffer = offer
+        clipEdits = logic.edits
+        mainHandler.postDelayed(clipExpire, (ClipboardChip.WINDOW_MS - offer.ageMs).coerceAtLeast(1L))
+    }
+
+    private fun showClip() {
+        val sv = strip ?: return
+        val offer = clipOffer
+        when {
+            offer == null -> sv.setClip(null)
+            offer.hidden -> sv.setClip(getString(R.string.clip_chip_paste), getString(R.string.clip_chip_description_hidden))
+            else -> sv.setClip(offer.preview, getString(R.string.clip_chip_description, offer.preview))
+        }
+        updateStrip()
+    }
+
+    private fun hideClip() {
+        mainHandler.removeCallbacks(clipExpire)
+        if (clipOffer == null && strip?.clipLabel == null) return
+        clipOffer = null
+        showClip()
+    }
+
+    private fun onClipChip() {
+        val offer = clipOffer ?: return
+        if (searching) return
+        dictation.onUserTyped()
+        hideClip()
+        logic.pasteText(offer.text)
+        refreshUndo()
     }
 
     private fun onUndoChip() {

@@ -237,7 +237,13 @@ class KeyboardView(context: Context) : View(context) {
 
         /** Tinted per state by the mic key itself (see [micTint]). */
         val mic = load(R.drawable.ic_key_mic)
-        val special = listOf(shift, shiftFilled, backspace, globe, exit)
+        val emoji = load(R.drawable.ic_tb_emoji)
+
+        /** The icons of the action entries of a popup ([PopupActions]), tinted when drawn (see [drawPopupIcon]). */
+        val popupSettings = load(R.drawable.ic_tb_settings)
+        val popupEmoji = load(R.drawable.ic_tb_emoji)
+        val popupKeyboards = load(R.drawable.ic_key_globe)
+        val special = listOf(shift, shiftFilled, backspace, globe, exit, emoji)
         val accent = listOf(enter, go, search, send, next, previous, done)
         val onAccent = listOf(capsLock)
     }
@@ -353,7 +359,7 @@ class KeyboardView(context: Context) : View(context) {
         applyFlickWords(newLayout)
         for (i in 0 until n) {
             roleOf[i] = when (newLayout.keys[i].type) {
-                KeyType.SHIFT, KeyType.DELETE, KeyType.LAYER_SWITCH, KeyType.LANGUAGE_SWITCH, KeyType.MIC -> ROLE_SPECIAL
+                KeyType.SHIFT, KeyType.DELETE, KeyType.LAYER_SWITCH, KeyType.LANGUAGE_SWITCH, KeyType.MIC, KeyType.EMOJI -> ROLE_SPECIAL
                 KeyType.ENTER -> ROLE_ACCENT
                 else -> ROLE_NORMAL
             }
@@ -881,10 +887,15 @@ class KeyboardView(context: Context) : View(context) {
 
     // ---- drawing ----
 
+    private val backgroundPaint = Paint()
+
     override fun onDraw(canvas: Canvas) {
         val l = layout ?: return
         canvas.getClipBounds(clip)
-        canvas.drawColor(theme.background)
+        // only within the view: the column above lets previews rise into the strip (clipChildren = false), so drawColor here
+        // would fill the strip as well and hide the suggestions under the keys' background
+        backgroundPaint.color = theme.background
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
         val shifted = shift.isUpperCase
         val n = geometry.keyCount
         for (i in 0 until n) {
@@ -936,6 +947,7 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.DELETE -> drawIcon(c, icons.backspace, cx, cy, r - l)
             KeyType.LANGUAGE_SWITCH -> drawIcon(c, icons.globe, cx, cy, r - l)
             KeyType.MIC -> drawMic(c, cx, cy, r - l, b - t)
+            KeyType.EMOJI -> drawIcon(c, icons.emoji, cx, cy, r - l)
             KeyType.ENTER -> drawEnter(c, cx, cy, r - l, fg)
             KeyType.SPACE -> drawSpaceBar(c, i, l, t, r, b)
             else -> {
@@ -1222,9 +1234,33 @@ class KeyboardView(context: Context) : View(context) {
                 c.drawRoundRect(cl + 1f, ct + 1f, cl + p.cellWidth - 1f, ct + p.cellHeight - 1f, cornerRadius * 0.8f, cornerRadius * 0.8f, overlayPaint)
             }
             textPaint.color = if (selected) theme.popupHighlightText else theme.popupText
+            val item = t.popupItems[i]
+            if (PopupActions.isAction(item)) {
+                drawPopupIcon(c, item, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f, textPaint.color)
+                continue
+            }
             textPaint.textSize = baseTextSize * 1.05f
-            drawCenteredText(c, t.popupItems[i], cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
+            drawCenteredText(c, item, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
         }
+    }
+
+    private val popupTintApplied = IntArray(3)
+
+    /** The icon of a popup action entry, in [tint] (set only when it changes, so drawing allocates nothing). */
+    private fun drawPopupIcon(c: Canvas, item: String, cx: Float, cy: Float, tint: Int) {
+        val slot = PopupActions.ALL.indexOf(item)
+        val icon = when (item) {
+            PopupActions.SETTINGS -> icons.popupSettings
+            PopupActions.EMOJI -> icons.popupEmoji
+            else -> icons.popupKeyboards
+        }
+        if (slot >= 0 && popupTintApplied[slot] != tint) {
+            icon.setTint(tint)
+            popupTintApplied[slot] = tint
+        }
+        val half = (rowHeight * 0.22f).toInt()
+        icon.setBounds(cx.toInt() - half, cy.toInt() - half, cx.toInt() + half, cy.toInt() + half)
+        icon.draw(c)
     }
 
     // ---- theme ----
@@ -1598,12 +1634,17 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.LAYER_SWITCH -> key.target?.let { listener?.onLayerSwitch(it) }
             KeyType.LANGUAGE_SWITCH -> listener?.onLanguageSwitch()
             KeyType.MIC -> listener?.onMic()
+            KeyType.EMOJI -> listener?.onEmojiKey()
             KeyType.SHIFT, KeyType.DELETE, KeyType.GAP -> {}
         }
     }
 
     private fun commitPopup(t: Tracker, key: KeyDef) {
         val item = t.popupItems.getOrNull(t.popupSel) ?: return
+        if (PopupActions.isAction(item)) {
+            listener?.onPopupAction(item) // an action, not text: nothing is typed and the shift stays as it is
+            return
+        }
         noteTyped()
         if (shift.onCharacterTyped()) onShiftVisualChange()
         listener?.onText(item, key, true)
@@ -2205,6 +2246,7 @@ class KeyboardView(context: Context) : View(context) {
                     },
                 )
                 KeyType.LANGUAGE_SWITCH -> res.getString(R.string.key_language)
+                KeyType.EMOJI -> res.getString(R.string.key_emoji)
                 KeyType.MIC -> res.getString(
                     when (micPhase) {
                         DictationPhase.CONNECTING, DictationPhase.LISTENING -> R.string.key_mic_stop

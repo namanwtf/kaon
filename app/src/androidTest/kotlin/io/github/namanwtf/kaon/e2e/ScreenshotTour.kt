@@ -177,6 +177,7 @@ class ScreenshotTour {
         if (full) {
             step("toolbar, emoji panel and tone popup") { emojiPictures(shots, mode) }
             step("undo chip") { undoPicture(shots, mode) }
+            step("suggestion bar as it comes") { barPictures(shots, mode) }
         }
         if (full) {
             step("swipe") {
@@ -247,6 +248,54 @@ class ScreenshotTour {
         }
         device.wait(Until.findObject(By.desc(context.getString(io.github.namanwtf.kaon.R.string.emoji_back_to_letters))), 3000)?.click()
         robot.awaitKeyboard()
+    }
+
+    /**
+     * The suggestion bar and the bottom row with this version's defaults (the tour's baseline keeps the 0.1.6 row the robot
+     * computes its taps from): sentence starters, the mic at the right end when the add-on is installed, the emoji key, no globe
+     * with one language; then the chip with text copied a moment ago, and the comma's long-press with the settings gear.
+     * Keys are found by what a screen reader calls them, not by the robot's geometry.
+     */
+    private fun barPictures(shots: Screenshots.Shots, mode: String) {
+        val prefs = this.prefs
+        try {
+            prefs.stripMic = true
+            prefs.oneLanguageGlobe = false
+            prefs.commaSettings = true
+            prefs.toolbarButton = false
+            prefs.clipboardSuggest = true
+            open() ?: return
+            settle(700)
+            shots.take("bar-start-$mode")
+            step("copied-text chip") {
+                val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("tour", "See you at five"))
+                open() ?: return@step
+                settle(700)
+                shots.take("bar-copied-text-$mode")
+            }
+            step("comma settings") {
+                val comma = device.wait(Until.findObject(By.desc(context.getString(io.github.namanwtf.kaon.R.string.key_comma))), 3000) ?: return@step
+                val p = comma.visibleCenter
+                val finger = Finger(instrumentation.uiAutomation)
+                try {
+                    finger.down(p.x.toFloat(), p.y.toFloat())
+                    SystemClock.sleep(prefs.longPressDelayMs + 350L)
+                    settle(100)
+                    shots.take("comma-popup-$mode")
+                } finally {
+                    finger.cancel(p.x.toFloat(), p.y.toFloat())
+                }
+                settle(200)
+            }
+        } finally {
+            prefs.stripMic = false
+            prefs.oneLanguageGlobe = true
+            prefs.commaSettings = false
+            prefs.toolbarButton = true
+            prefs.clipboardSuggest = false
+            settle(300)
+        }
     }
 
     /** A word typed and then taken away with the swipe-left gesture on the delete key shows the Undo chip for a few seconds. */

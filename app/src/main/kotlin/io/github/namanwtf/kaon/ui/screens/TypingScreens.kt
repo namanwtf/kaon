@@ -105,6 +105,8 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_toolbar_button, KaonPrefs::toolbarButton, summary = R.string.ui_toolbar_button_summary)
             RowDivider()
+            PrefSwitchRow(model, R.string.ui_comma_settings, KaonPrefs::commaSettings, summary = R.string.ui_comma_settings_summary)
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_suggest_emoji, KaonPrefs::suggestEmoji, summary = R.string.ui_suggest_emoji_summary)
             RowDivider()
             val context = LocalContext.current

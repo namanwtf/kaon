@@ -52,6 +52,11 @@ class StripSearch(
  * the toolbar's buttons are laid out in it; with suggestions a small toggle at the left end opens them over the suggestions.
  * A short Undo chip ([showUndo]) takes the right end for a few seconds, and while the emoji search is on ([setSearch]) the row
  * is the search: the query, the results and a way back.
+ *
+ * With [micShown] a microphone sits at the right end of the row (the left end of a right-to-left row), outside everything
+ * else: from the end, the microphone, then the Undo chip or the emoji chips, then the suggestions; it stays while a dictation
+ * is shown, as the way to stop it. A chip with recently copied text ([setClip]) takes the start of the row, after the toolbar
+ * toggle; the suggestions share what is left between the two ends.
  */
 @SuppressLint("ViewConstructor")
 class SuggestionStripView(context: Context) : View(context) {
@@ -78,6 +83,15 @@ class SuggestionStripView(context: Context) : View(context) {
 
     /** An emoji suggestion was tapped (its index in the list given to [setEmojiSuggestions]). */
     var onEmojiSuggestion: ((Int) -> Unit)? = null
+
+    /** The microphone at the end of the row was tapped. */
+    var onMic: (() -> Unit)? = null
+
+    /** The chip with the copied text was tapped (paste it). */
+    var onClipChip: (() -> Unit)? = null
+
+    /** The chip with the copied text was held (put it away without pasting). */
+    var onClipDismiss: (() -> Unit)? = null
 
     var onSearchResult: ((Int) -> Unit)? = null
     var onSearchBack: (() -> Unit)? = null
@@ -112,6 +126,34 @@ class SuggestionStripView(context: Context) : View(context) {
             }
         }
 
+    /** The microphone at the end of the row: in fields where dictation is offered and the user wants it on the strip. */
+    var micShown = false
+        set(value) {
+            if (field != value) {
+                field = value
+                if (!value && pressedTarget == TARGET_MIC) pressedTarget = TARGET_NONE
+                relayoutAll()
+                relayoutVoice()
+                a11y.invalidateRoot()
+                invalidate()
+            }
+        }
+
+    /** A dictation is under way: the microphone is drawn filled and a tap stops it. */
+    var micActive = false
+        set(value) {
+            if (field != value) {
+                field = value
+                a11y.invalidateRoot()
+                invalidate()
+            }
+        }
+
+    /** The text of the copied-text chip while it is shown, null otherwise. */
+    var clipLabel: String? = null
+        private set
+    private var clipDescription = ""
+
     /** The text of the Undo chip while it is shown, null otherwise. */
     var undoLabel: String? = null
         private set
@@ -141,9 +183,21 @@ class SuggestionStripView(context: Context) : View(context) {
     private val incognitoLabel = context.getString(R.string.incognito_hint)
     private val toggleIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_tb_toggle)!!.mutate()
     private val closeIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_tb_close)!!.mutate()
+    private val micIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_strip_mic)!!.mutate()
+    private val micIconActive: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_strip_mic)!!.mutate()
+    private val clipIcon: Drawable = ContextCompat.getDrawable(context, R.drawable.ic_strip_clip)!!.mutate()
     private var toolbarIcons: List<Drawable> = emptyList()
     private var pressedSlot = -1
     private var longPressed = false
+    private val clipLongPress = Runnable {
+        if (pressedTarget == TARGET_CLIP && clipShown) {
+            longPressed = true
+            pressedTarget = TARGET_NONE
+            invalidate()
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            onClipDismiss?.invoke()
+        }
+    }
     private val longPress = Runnable {
         val slot = pressedSlot
         if (slot >= 0 && onCandidateLongClick?.invoke(slot) == true) {
@@ -177,6 +231,16 @@ class SuggestionStripView(context: Context) : View(context) {
     private var pillTextVisible = true
     private val chipRect = RectF()
     private var chipShown = false
+    private val micRect = RectF()
+    private val micHit = RectF()
+    private var voiceMicPressed = false
+    private val clipRect = RectF()
+    private val clipHit = RectF()
+    private var clipShown = false
+    private var clipShownText = ""
+
+    /** How many slots share the room of the suggestions: three, or two beside the copied-text chip on a narrow row. */
+    private var slotCount = SLOTS
 
     // emoji suggestions: up to two small chips at the right end of the row (one on a narrow strip)
     private var emojiGlyphs: List<String> = emptyList()
@@ -207,6 +271,13 @@ class SuggestionStripView(context: Context) : View(context) {
         ViewCompat.setAccessibilityDelegate(this, a11y)
         toggleIcon.setTint(theme.specialKeyText)
         closeIcon.setTint(theme.specialKeyText)
+        tintOwnIcons(theme)
+    }
+
+    private fun tintOwnIcons(t: KeyboardTheme) {
+        micIcon.setTint(t.specialKeyText)
+        micIconActive.setTint(t.accentKeyText)
+        clipIcon.setTint(t.specialKeyText)
     }
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean =
@@ -215,12 +286,14 @@ class SuggestionStripView(context: Context) : View(context) {
     /** Each suggestion, button and result is a virtual view, so TalkBack can read and activate it. */
     private inner class SlotAccessibility : ExploreByTouchHelper(this@SuggestionStripView) {
         override fun getVirtualViewAt(x: Float, y: Float): Int {
-            if (voice != null) return if (pill.contains(x, y)) 0 else INVALID_ID
+            if (voice != null) return if (micShown && micHit.contains(x, y)) ID_MIC else if (pill.contains(x, y)) 0 else INVALID_ID
             if (search != null) return searchIdAt(x, y)
             return when (val t = targetAt(x, y)) {
                 TARGET_NONE -> INVALID_ID
                 TARGET_TOGGLE -> ID_TOGGLE
                 TARGET_CHIP -> ID_CHIP
+                TARGET_MIC -> ID_MIC
+                TARGET_CLIP -> ID_CLIP
                 in TARGET_EMOJI until TARGET_EMOJI + MAX_EMOJI -> ID_EMOJI + (t - TARGET_EMOJI)
                 else -> if (t >= TARGET_PILL) ID_PILLS + (t - TARGET_PILL) else t - TARGET_SLOT
             }
@@ -230,6 +303,7 @@ class SuggestionStripView(context: Context) : View(context) {
             val v = voice
             if (v != null) {
                 if (v.actionLabel != null) virtualViewIds.add(0)
+                if (micShown) virtualViewIds.add(ID_MIC)
                 return
             }
             val s = search
@@ -239,6 +313,7 @@ class SuggestionStripView(context: Context) : View(context) {
                 return
             }
             if (toggleShown) virtualViewIds.add(ID_TOGGLE)
+            if (clipShown) virtualViewIds.add(ID_CLIP)
             if (buttonsInline) {
                 for (i in toolbarItems.indices) virtualViewIds.add(ID_PILLS + i)
             } else {
@@ -246,9 +321,18 @@ class SuggestionStripView(context: Context) : View(context) {
             }
             if (chipShown) virtualViewIds.add(ID_CHIP)
             for (i in 0 until emojiVisible) virtualViewIds.add(ID_EMOJI + i)
+            if (micShown) virtualViewIds.add(ID_MIC)
         }
 
         override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
+            if (id == ID_MIC) {
+                node.contentDescription = context.getString(if (micActive) R.string.key_mic_stop else R.string.strip_mic)
+                node.className = "android.widget.Button"
+                node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+                node.isClickable = true
+                node.setBoundsInParent(if (micShown) Rect(micHit.left.toInt(), micHit.top.toInt(), micHit.right.toInt(), micHit.bottom.toInt()) else Rect())
+                return
+            }
             val v = voice
             if (v != null) {
                 node.contentDescription = v.actionLabel ?: ""
@@ -282,6 +366,10 @@ class SuggestionStripView(context: Context) : View(context) {
                     node.contentDescription = undoDescription
                     setBounds(node, chipHit)
                 }
+                id == ID_CLIP -> {
+                    node.contentDescription = clipDescription
+                    setBounds(node, clipHit)
+                }
                 id in ID_EMOJI until ID_EMOJI + MAX_EMOJI -> {
                     val i = id - ID_EMOJI
                     node.contentDescription = emojiLabels.getOrNull(i) ?: emojiGlyphs.getOrNull(i) ?: ""
@@ -306,6 +394,11 @@ class SuggestionStripView(context: Context) : View(context) {
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
             if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
+            if (id == ID_MIC) {
+                if (!micShown) return false
+                onMic?.invoke()
+                return true
+            }
             if (voice != null) {
                 onVoiceAction?.invoke()
                 return true
@@ -318,6 +411,7 @@ class SuggestionStripView(context: Context) : View(context) {
             when {
                 id == ID_TOGGLE -> onToolbarToggle?.invoke()
                 id == ID_CHIP -> onUndoChip?.invoke()
+                id == ID_CLIP -> if (clipShown) onClipChip?.invoke() else return false
                 id in ID_EMOJI until ID_EMOJI + MAX_EMOJI -> {
                     if (id - ID_EMOJI >= emojiVisible) return false
                     onEmojiSuggestion?.invoke(id - ID_EMOJI)
@@ -345,6 +439,7 @@ class SuggestionStripView(context: Context) : View(context) {
         toggleIcon.setTint(t.specialKeyText)
         closeIcon.setTint(t.specialKeyText)
         for (d in toolbarIcons) d.setTint(t.specialKeyText)
+        tintOwnIcons(t)
         invalidate()
     }
 
@@ -366,6 +461,20 @@ class SuggestionStripView(context: Context) : View(context) {
         undoLabel = label
         undoDescription = description
         if (label == null && pressedTarget == TARGET_CHIP) pressedTarget = TARGET_NONE
+        relayoutAll()
+        a11y.invalidateRoot()
+        invalidate()
+    }
+
+    /**
+     * Puts the chip with recently copied text at the start of the row ([label] is what it shows: a short preview, or a word
+     * such as "Paste" when the text is not shown; [description] what a screen reader says), or removes it with null.
+     */
+    fun setClip(label: String?, description: String = label ?: "") {
+        if (label == clipLabel && description == clipDescription) return
+        clipLabel = label
+        clipDescription = description
+        if (label == null && pressedTarget == TARGET_CLIP) pressedTarget = TARGET_NONE
         relayoutAll()
         a11y.invalidateRoot()
         invalidate()
@@ -406,18 +515,25 @@ class SuggestionStripView(context: Context) : View(context) {
         val pad = 16f * density
         paint.typeface = Typeface.DEFAULT
         paint.textSize = smallPx * 1.15f
-        var right = width - pad
+        // the microphone keeps its place at the end of the row (it stops the dictation): the status uses the rest
+        val micW = if (micShown) MIC_DP * density else 0f
+        voiceLeft = pad + if (rtl) micW else 0f
+        val end = width - if (rtl) 0f else micW
+        var right = end - (if (micShown && !rtl) 4f * density else pad)
         if (v.actionLabel != null) {
             val pw = paint.measureText(v.actionLabel) + 28f * density
             val ph = 30f * density
-            pill.set(width - pad - pw, (height - ph) / 2f, width - pad, (height + ph) / 2f)
+            pill.set(right - pw, (height - ph) / 2f, right, (height + ph) / 2f)
             right = pill.left - 10f * density
         } else pill.setEmpty()
-        val avail = (right - pad).coerceAtLeast(0f)
+        val avail = (right - voiceLeft).coerceAtLeast(0f)
         voiceShown = TextUtils.ellipsize(
             v.text, android.text.TextPaint(paint), avail, if (v.transcript) TextUtils.TruncateAt.START else TextUtils.TruncateAt.END,
         )
     }
+
+    /** Where the status line starts (after the microphone on a right-to-left row). */
+    private var voiceLeft = 0f
 
     fun setCandidates(list: List<Candidate>) {
         candidates = list
@@ -443,10 +559,12 @@ class SuggestionStripView(context: Context) : View(context) {
     }
 
     /**
-     * Works out what the row shows (suggestions, toolbar buttons, toggle, chip) and where. Everything is laid out for a
-     * left-to-right row and mirrored at the end for a right-to-left one ([rtl]). The three suggestion slots keep the width they
-     * always had: the toggle sits over the near end of the first slot (the last one in a right-to-left row) and only that slot's
-     * text and tap area give way to it. Every tap area is as tall as the row and at least [MIN_HIT_DP] wide, whatever is drawn.
+     * Works out what the row shows (suggestions, toolbar buttons, toggle, chips, microphone) and where. Everything is laid out
+     * for a left-to-right row and mirrored at the end for a right-to-left one ([rtl]). The microphone ([micShown]) takes a fixed
+     * place at the end and everything else is laid out in the room before it, as it always was without it. The three
+     * suggestion slots keep the width they always had: the toggle sits over the near end of the first slot (the last one in a
+     * right-to-left row) and only that slot's text and tap area give way to it; the copied-text chip ([setClip]) does take its
+     * room from the slots. Every tap area is as tall as the row and at least [MIN_HIT_DP] wide, whatever is drawn.
      */
     private fun relayoutRow() {
         val w = width.toFloat()
@@ -458,37 +576,46 @@ class SuggestionStripView(context: Context) : View(context) {
         toggleShown = hasToolbar && hasCandidates
         toggleIsClose = toggleShown && toolbarOpen
         chipShown = undoLabel != null
+        clipShown = clipLabel != null
         val pad = 6f * density
         val btn = 36f * density
+        // the microphone, at the very end; [endX] is where the rest of the row ends
+        val micW = if (micShown) MIC_DP * density else 0f
+        val endX = w - micW
+        if (micShown) {
+            micRect.set(endX + (micW - btn) / 2f, (h - btn) / 2f, endX + (micW + btn) / 2f, (h + btn) / 2f)
+            setHit(micHit, micRect, w, h)
+        } else {
+            micRect.setEmpty()
+            micHit.setEmpty()
+        }
         toggleRect.set(pad, (h - btn) / 2f, pad + btn, (h + btn) / 2f)
-        setHit(toggleHit, toggleRect, w, h)
+        setHit(toggleHit, toggleRect, endX, h)
         // the chip
-        var right = w - pad
+        var right = endX - pad
         if (chipShown) {
             paint.typeface = boldFace
             paint.textSize = smallPx
             val cw = paint.measureText(undoLabel) + 28f * density
             val ch = 30f * density
-            chipRect.set(w - pad - cw, (h - ch) / 2f, w - pad, (h + ch) / 2f)
-            setHit(chipHit, chipRect, w, h)
+            chipRect.set(endX - pad - cw, (h - ch) / 2f, endX - pad, (h + ch) / 2f)
+            setHit(chipHit, chipRect, endX, h)
             right = chipRect.left - pad
         } else {
             chipRect.setEmpty()
             chipHit.setEmpty()
         }
-        // on a left-to-right row the chip takes the place of the last slot; on a right-to-left one the slots give it its room
-        visibleSlots = if (chipShown && hasCandidates && !buttonsInline && !rtl) SLOTS - 1 else SLOTS
         // the emoji chips: not over the Undo chip, and not while the toolbar is open over the suggestions
         val room = if (w >= WIDE_DP * density) MAX_EMOJI else 1
         emojiVisible = if (chipShown || (hasToolbar && hasCandidates && toolbarOpen)) 0 else minOf(emojiGlyphs.size, room)
-        var areaRight = w
+        var areaRight = endX
         if (emojiVisible > 0) {
             val cw = 40f * density
             val chh = 32f * density
-            var x = w - pad
+            var x = endX - pad
             for (i in emojiVisible - 1 downTo 0) {
                 emojiRects[i].set(x - cw, (h - chh) / 2f, x, (h + chh) / 2f)
-                setHit(emojiHit[i], emojiRects[i], w, h)
+                setHit(emojiHit[i], emojiRects[i], endX, h)
                 x -= cw + pad
             }
             areaRight = x + pad / 2f
@@ -501,6 +628,25 @@ class SuggestionStripView(context: Context) : View(context) {
             emojiHit[i].setEmpty()
         }
         if (!chipShown) right = if (emojiVisible > 0) areaRight - pad else right
+        // the copied-text chip: at the start, after the toggle; at most about two fifths of the row
+        val startX = if (toggleShown) toggleHit.right else 0f
+        if (clipShown) {
+            paint.typeface = Typeface.DEFAULT
+            paint.textSize = smallPx
+            val icon = 18f * density
+            val ch = 32f * density
+            val frame = 12f * density + icon + 6f * density + 14f * density
+            val maxW = ((right - startX) * 0.42f).coerceAtLeast(MIN_HIT_DP * density)
+            clipShownText = TextUtils.ellipsize(clipLabel, android.text.TextPaint(paint), (maxW - frame).coerceAtLeast(0f), TextUtils.TruncateAt.END).toString()
+            val cw = if (clipShownText.isEmpty()) 12f * density * 2f + icon else frame + paint.measureText(clipShownText)
+            clipRect.set(startX + pad, (h - ch) / 2f, startX + pad + cw, (h + ch) / 2f)
+            setHit(clipHit, clipRect, endX, h)
+        } else {
+            clipShownText = ""
+            clipRect.setEmpty()
+            clipHit.setEmpty()
+        }
+        val startReserve = if (clipShown) clipHit.right else 0f
         // the pills
         val n = toolbarItems.size
         if (pillRects.size != n) {
@@ -510,7 +656,7 @@ class SuggestionStripView(context: Context) : View(context) {
         }
         var pillsEnd = 0f
         if (buttonsInline) {
-            var x = if (toggleShown) toggleHit.right else pad
+            var x = maxOf(if (toggleShown) toggleHit.right else pad, if (clipShown) clipRect.right + pad else 0f)
             val ph = 32f * density
             val top = (h - ph) / 2f
             paint.typeface = Typeface.DEFAULT
@@ -525,7 +671,7 @@ class SuggestionStripView(context: Context) : View(context) {
             for (i in 0 until n) {
                 val pw = if (pillTextVisible) pillWidths[i] else ph + 8f * density
                 pillRects[i].set(x, top, x + pw, top + ph)
-                setHit(pillHit[i], pillRects[i], w, h, pad / 2f)
+                setHit(pillHit[i], pillRects[i], endX, h, pad / 2f)
                 x += pw + pad
             }
             pillsEnd = x
@@ -535,26 +681,31 @@ class SuggestionStripView(context: Context) : View(context) {
         }
         // what is reserved at the end of the row beside the slots: the emoji chips, or on a right-to-left row the Undo chip
         val side = when {
-            emojiVisible > 0 -> w - areaRight
-            chipShown && rtl -> w - chipRect.left + pad
+            emojiVisible > 0 -> endX - areaRight
+            chipShown && rtl -> endX - chipRect.left + pad
             else -> 0f
         }
         // the free space of the row beside the pills (where the incognito marker goes)
-        freeFrom = pillsEnd
+        freeFrom = maxOf(pillsEnd, startReserve)
         freeTo = if (chipShown) chipRect.left else areaRight
         if (rtl) {
             flip(toggleRect, w); flip(toggleHit, w); flip(chipRect, w); flip(chipHit, w)
+            flip(micRect, w); flip(micHit, w); flip(clipRect, w); flip(clipHit, w)
             for (i in 0 until MAX_EMOJI) { flip(emojiRects[i], w); flip(emojiHit[i], w) }
             for (i in 0 until n) { flip(pillRects[i], w); flip(pillHit[i], w) }
             val from = freeFrom
             freeFrom = w - freeTo
-            freeTo = if (buttonsInline) w - from else w
+            freeTo = if (buttonsInline || clipShown) w - from else w
         }
-        // the slots: as wide as ever; a chip beside them (emoji, or Undo on a right-to-left row) narrows them together
-        slotsLeft = if (rtl) side else 0f
-        contentRight = if (rtl) w else areaRight
-        slotW = ((contentRight - slotsLeft) / SLOTS).coerceAtLeast(0f)
-        toggleSlot = if (toggleShown && !buttonsInline) (if (rtl) SLOTS - 1 else 0) else -1
+        // the slots: as wide as ever; a chip beside them (emoji, or Undo on a right-to-left row) narrows them together, and so
+        // do the microphone and the copied-text chip
+        slotsLeft = if (rtl) (w - endX) + side else startReserve
+        contentRight = if (rtl) w - startReserve else areaRight
+        slotCount = if (clipShown && (contentRight - slotsLeft) / SLOTS < MIN_SLOT_DP * density) SLOTS - 1 else SLOTS
+        slotW = ((contentRight - slotsLeft) / slotCount).coerceAtLeast(0f)
+        // on a left-to-right row the Undo chip takes the place of the last slot; on a right-to-left one the slots give it its room
+        visibleSlots = if (chipShown && hasCandidates && !buttonsInline && !rtl) slotCount - 1 else slotCount
+        toggleSlot = if (toggleShown && !buttonsInline && !clipShown) (if (rtl) slotCount - 1 else 0) else -1
         for (i in 0 until SLOTS) {
             var l = slotsLeft + i * slotW
             var r = l + slotW
@@ -644,9 +795,12 @@ class SuggestionStripView(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(theme.stripBackground)
+        // the row's own bounds only (the column it is in does not clip its children, see the keyboard view)
+        paint.color = theme.stripBackground
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
         if (voice != null) {
             drawVoice(canvas)
+            if (micShown) drawMicButton(canvas)
             return
         }
         if (search != null) {
@@ -665,6 +819,44 @@ class SuggestionStripView(context: Context) : View(context) {
         if (!any && buttonsInline && incognito) drawIncognito(canvas, freeFrom, freeTo, false)
         if (chipShown) drawChip(canvas)
         if (emojiVisible > 0) drawEmojiChips(canvas)
+        if (clipShown) drawClip(canvas)
+        if (micShown) drawMicButton(canvas)
+    }
+
+    /** The microphone: a plain outline at rest, filled with the accent while a dictation is under way. */
+    private fun drawMicButton(canvas: Canvas) {
+        val pressed = pressedTarget == TARGET_MIC || voiceMicPressed
+        val r = micRect.height() / 2f
+        if (micActive) {
+            paint.color = if (pressed) theme.accentKeyFillPressed else theme.accentKeyFill
+            canvas.drawRoundRect(micRect, r, r, paint)
+        } else if (pressed) {
+            paint.color = theme.specialKeyFillPressed
+            canvas.drawRoundRect(micRect, r, r, paint)
+        }
+        val d = if (micActive) micIconActive else micIcon
+        val half = 11f * density
+        d.setBounds((micRect.centerX() - half).toInt(), (micRect.centerY() - half).toInt(), (micRect.centerX() + half).toInt(), (micRect.centerY() + half).toInt())
+        d.draw(canvas)
+    }
+
+    /** The copied-text chip: a quiet pill with a clipboard and the start of the text. */
+    private fun drawClip(canvas: Canvas) {
+        val r = clipRect
+        paint.color = if (pressedTarget == TARGET_CLIP) theme.specialKeyFillPressed else theme.specialKeyFill
+        canvas.drawRoundRect(r, r.height() / 2f, r.height() / 2f, paint)
+        val icon = 18f * density
+        val iconLeft = r.left + 12f * density
+        clipIcon.setBounds(iconLeft.toInt(), (r.centerY() - icon / 2f).toInt(), (iconLeft + icon).toInt(), (r.centerY() + icon / 2f).toInt())
+        clipIcon.draw(canvas)
+        if (clipShownText.isEmpty()) return
+        paint.typeface = Typeface.DEFAULT
+        paint.textSize = smallPx
+        paint.color = theme.stripText
+        paint.textAlign = Paint.Align.LEFT
+        paint.getFontMetrics(fm)
+        canvas.drawText(clipShownText, iconLeft + icon + 6f * density, r.centerY() - (fm.ascent + fm.descent) / 2f, paint)
+        paint.textAlign = Paint.Align.CENTER
     }
 
     private fun drawCandidates(canvas: Canvas) {
@@ -806,7 +998,7 @@ class SuggestionStripView(context: Context) : View(context) {
         paint.getFontMetrics(fm)
         val baseline = height * 0.5f - (fm.ascent + fm.descent) * 0.5f
         paint.color = if (v.transcript) theme.stripText else theme.stripAccentText
-        canvas.drawText(voiceShown, 0, voiceShown.length, 16f * density, baseline, paint)
+        canvas.drawText(voiceShown, 0, voiceShown.length, voiceLeft, baseline, paint)
         if (v.actionLabel != null && !pill.isEmpty) {
             paint.color = if (voicePillPressed) theme.accentKeyFillPressed else theme.accentKeyFill
             canvas.drawRoundRect(pill, pill.height() / 2f, pill.height() / 2f, paint)
@@ -844,7 +1036,9 @@ class SuggestionStripView(context: Context) : View(context) {
 
     /** What is under ([x], [y]) in the normal row: a toggle, a toolbar pill, the chip, a suggestion slot, or nothing. */
     private fun targetAt(x: Float, y: Float): Int {
+        if (micShown && micHit.contains(x, y)) return TARGET_MIC
         if (chipShown && chipHit.contains(x, y)) return TARGET_CHIP
+        if (clipShown && clipHit.contains(x, y)) return TARGET_CLIP
         for (i in 0 until emojiVisible) if (emojiHit[i].contains(x, y)) return TARGET_EMOJI + i
         if (toggleShown && toggleHit.contains(x, y)) return TARGET_TOGGLE
         if (buttonsInline) {
@@ -866,7 +1060,9 @@ class SuggestionStripView(context: Context) : View(context) {
                 pressedTarget = targetAt(e.x, e.y)
                 pressedSlot = if (pressedTarget in TARGET_SLOT until TARGET_SLOT + SLOTS) pressedTarget - TARGET_SLOT else -1
                 removeCallbacks(longPress)
+                removeCallbacks(clipLongPress)
                 if (pressedSlot >= 0 && onCandidateLongClick != null) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
+                if (pressedTarget == TARGET_CLIP && onClipDismiss != null) postDelayed(clipLongPress, ViewConfiguration.getLongPressTimeout().toLong())
                 invalidate()
             }
             MotionEvent.ACTION_MOVE -> {
@@ -878,12 +1074,14 @@ class SuggestionStripView(context: Context) : View(context) {
                     pressedTarget = if (slotToSlot || t == TARGET_NONE) t else TARGET_NONE
                     pressedSlot = if (slotToSlot) t - TARGET_SLOT else -1
                     removeCallbacks(longPress)
+                    removeCallbacks(clipLongPress)
                     if (slotToSlot && onCandidateLongClick != null) postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
                     invalidate()
                 }
             }
             MotionEvent.ACTION_UP -> {
                 removeCallbacks(longPress)
+                removeCallbacks(clipLongPress)
                 val hit = pressedTarget
                 val slot = pressedSlot
                 val wasLong = longPressed
@@ -894,6 +1092,8 @@ class SuggestionStripView(context: Context) : View(context) {
                     when {
                         hit == TARGET_TOGGLE -> onToolbarToggle?.invoke()
                         hit == TARGET_CHIP -> onUndoChip?.invoke()
+                        hit == TARGET_MIC -> onMic?.invoke()
+                        hit == TARGET_CLIP -> onClipChip?.invoke()
                         hit in TARGET_EMOJI until TARGET_EMOJI + MAX_EMOJI -> onEmojiSuggestion?.invoke(hit - TARGET_EMOJI)
                         hit >= TARGET_PILL -> toolbarItems.getOrNull(hit - TARGET_PILL)?.let { onToolbarItem?.invoke(it.id) }
                         slot >= 0 -> onCandidateClick?.invoke(slot)
@@ -903,6 +1103,7 @@ class SuggestionStripView(context: Context) : View(context) {
             }
             MotionEvent.ACTION_CANCEL -> {
                 removeCallbacks(longPress)
+                removeCallbacks(clipLongPress)
                 pressedTarget = TARGET_NONE
                 pressedSlot = -1
                 invalidate()
@@ -965,30 +1166,39 @@ class SuggestionStripView(context: Context) : View(context) {
 
     override fun onDetachedFromWindow() {
         removeCallbacks(longPress)
+        removeCallbacks(clipLongPress)
         super.onDetachedFromWindow()
     }
 
-    /** In voice mode the only touch target is the pill. */
+    /** In voice mode the touch targets are the pill and the microphone (which stops the dictation). */
     private fun onVoiceTouch(e: MotionEvent): Boolean {
         val on = voice?.actionLabel != null && pill.contains(e.x, e.y)
+        val onMic = micShown && micHit.contains(e.x, e.y)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                if (on != voicePillPressed) {
+                if (on != voicePillPressed || onMic != voiceMicPressed) {
                     voicePillPressed = on
+                    voiceMicPressed = onMic
                     invalidate()
                 }
             }
             MotionEvent.ACTION_UP -> {
                 val hit = voicePillPressed && on
+                val micHitNow = voiceMicPressed && onMic
                 voicePillPressed = false
+                voiceMicPressed = false
                 invalidate()
                 if (hit) {
                     onVoiceAction?.invoke()
+                    performClick()
+                } else if (micHitNow) {
+                    this.onMic?.invoke()
                     performClick()
                 }
             }
             MotionEvent.ACTION_CANCEL -> {
                 voicePillPressed = false
+                voiceMicPressed = false
                 invalidate()
             }
         }
@@ -1010,6 +1220,14 @@ class SuggestionStripView(context: Context) : View(context) {
         private const val TARGET_SEARCH_BACK = 1
         private const val TARGET_TOGGLE = 2
         private const val TARGET_CHIP = 3
+        private const val TARGET_MIC = 4
+        private const val TARGET_CLIP = 5
+
+        /** The width (dp) the microphone takes at the end of the row: a 48 dp tap area. */
+        private const val MIC_DP = 48f
+
+        /** Narrower slots than this (dp) beside the copied-text chip: two slots instead of three. */
+        private const val MIN_SLOT_DP = 84f
         private const val TARGET_SLOT = 10
         private const val TARGET_EMOJI = 30
         private const val MAX_EMOJI = 2
@@ -1022,6 +1240,8 @@ class SuggestionStripView(context: Context) : View(context) {
         private const val ID_CHIP = 21
         private const val ID_EMOJI = 30
         private const val ID_BACK = 22
+        private const val ID_MIC = 23
+        private const val ID_CLIP = 24
         private const val ID_PILLS = 100
         private const val ID_RESULTS = 1000
     }

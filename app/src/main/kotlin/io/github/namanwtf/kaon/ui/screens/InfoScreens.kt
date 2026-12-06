@@ -80,6 +80,8 @@ fun VoiceScreen(
             SettingsGroup {
                 PrefSwitchRow(model, R.string.ui_voice_key, KaonPrefs::voiceKey, summary = R.string.ui_voice_key_summary)
                 RowDivider()
+                PrefSwitchRow(model, R.string.ui_voice_strip_mic, KaonPrefs::stripMic, summary = R.string.ui_voice_strip_mic_summary)
+                RowDivider()
                 PrefSwitchRow(model, R.string.ui_voice_live, KaonPrefs::voiceLiveText, summary = R.string.ui_voice_live_summary)
                 RowDivider()
                 PrefSwitchRow(model, R.string.ui_voice_auto_language, KaonPrefs::voiceAutoLanguage, summary = R.string.ui_voice_auto_language_summary)
@@ -161,6 +163,8 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
         }
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_priv_incognito, KaonPrefs::incognitoForce, summary = R.string.ui_priv_incognito_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_clipboard_suggest, KaonPrefs::clipboardSuggest, summary = R.string.ui_clipboard_suggest_summary)
         }
         SettingsGroup {
             ActionRow(

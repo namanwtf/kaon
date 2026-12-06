@@ -66,6 +66,9 @@ class VoiceWiringServiceTest {
     @Before
     fun setUp() {
         app.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        // these tests are about the mic key on the bottom row: since the mic moved to the suggestion bar by default, that key
+        // is what "Mic in the suggestion bar" off gives (StripMicServiceTest covers the mic on the strip)
+        KaonPrefs.from(app).stripMic = false
         SuggestionProviders.factory = { StubSuggestionProvider() }
         install(app.packageName)
     }

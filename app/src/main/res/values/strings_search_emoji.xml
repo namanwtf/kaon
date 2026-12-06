@@ -4,4 +4,5 @@
     <string name="ui_kw_toolbar_button">toolbar, emoji button, settings button, shortcut, strip, suggestion bar, buttons above the keys</string>
     <string name="ui_kw_suggest_emoji">emoji, emoticons, suggestions, smileys, emoji suggestions, hearts, faces</string>
     <string name="ui_kw_emoji_clear">recent emoji, emoji history, forget emoji, skin tone, clear, delete, privacy</string>
+    <string name="ui_kw_comma_settings">comma key, long press, hold comma, settings shortcut, gear</string>
 </resources>

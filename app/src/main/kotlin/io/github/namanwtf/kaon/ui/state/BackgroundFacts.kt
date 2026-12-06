@@ -39,20 +39,29 @@ object BackgroundFacts {
     /**
      * Something Kaon does not do, said on the page, with the code patterns that would make the sentence false. The test scans
      * every shipped source (comments removed) and fails when a pattern appears, so adding such a feature means changing this
-     * page on purpose.
+     * page on purpose. [onlyIn], when set, is the one file (path from the repository root) that may match: the sentence then
+     * says what that file does and nothing else may.
      */
-    class Never(val id: String, @StringRes val text: Int, val patterns: List<Regex>)
+    class Never(val id: String, @StringRes val text: Int, val patterns: List<Regex>, val onlyIn: String? = null)
 
     val never: List<Never> = listOf(
         Never("jobs", R.string.ui_bg_never_jobs, regexes("AlarmManager", "JobScheduler", "JobService", "WorkManager", "\\bsetExact", "\\bsetAlarmClock")),
         Never("wake_lock", R.string.ui_bg_never_wake_lock, regexes("WAKE_LOCK", "newWakeLock")),
-        Never("clipboard", R.string.ui_bg_never_clipboard, regexes("ClipboardManager", "CLIPBOARD_SERVICE", "primaryClip", "LocalClipboard", "\\bClipData\\b", "getSystemService\\s*\\(\\s*\"clipboard\"")),
+        Never("clipboard", R.string.ui_bg_never_clipboard, regexes("setPrimaryClip", "clearPrimaryClip", "PrimaryClipChangedListener", "LocalClipboard", "\\bClipData\\b")),
+        Never(
+            "clipboard_read", R.string.ui_bg_never_clipboard_read,
+            regexes("ClipboardManager", "CLIPBOARD_SERVICE", "primaryClip", "getSystemService\\s*\\(\\s*\"clipboard\""),
+            onlyIn = CLIPBOARD_FILE,
+        ),
         Never("notifications", R.string.ui_bg_never_notifications, regexes("NotificationManager", "NotificationCompat", "NotificationListenerService", "POST_NOTIFICATIONS", "NotificationChannel", "Notification\\.Builder")),
         Never("accessibility", R.string.ui_bg_never_accessibility, regexes("AccessibilityService", "BIND_ACCESSIBILITY_SERVICE")),
         Never("boot", R.string.ui_bg_never_boot, regexes("BOOT_COMPLETED", "LOCKED_BOOT_COMPLETED", "RECEIVE_BOOT")),
         Never("own_services", R.string.ui_bg_never_services, regexes("\\bstartService\\s*\\(", "startForegroundService", "\\bstartForeground\\s*\\(", "JobIntentService", "FOREGROUND_SERVICE")),
         Never("analytics", R.string.ui_bg_never_analytics, regexes("(?i)firebase", "(?i)crashlytics", "(?i)sentry", "(?i)bugsnag", "(?i)mixpanel", "(?i)com\\.amplitude", "(?i)appcenter", "com\\.google\\.android\\.gms")),
     )
+
+    /** The one file that reads the clipboard (see `ClipboardChip`): when the keyboard opens, for text copied a moment ago. */
+    const val CLIPBOARD_FILE = "app/src/main/kotlin/io/github/namanwtf/kaon/ime/ClipboardChip.kt"
 
     /**
      * The one place a receiver is registered while the app runs: waiting for Android's reply to an install the user started.

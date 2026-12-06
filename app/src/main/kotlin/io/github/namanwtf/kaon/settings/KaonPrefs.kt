@@ -135,11 +135,35 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** String, a layout id. The language the keyboard was last using. */
         const val CURRENT_LAYOUT = "current_layout"
 
-        /** Boolean. Show the toolbar on the suggestion strip (emoji, settings; more later). On by default. */
+        /**
+         * Boolean. Show the toolbar on the suggestion strip (emoji, settings; more later). On in 0.1.6; off from 0.1.7, where the
+         * strip is for words, the emoji key sits on the bottom row and the settings are on the comma key's long press.
+         */
         const val TOOLBAR_BUTTON = "toolbar_button"
 
         /** Boolean. Suggest an emoji for a word that names one ("love", "pizza") as a small chip in the suggestion strip. On by default. */
         const val SUGGEST_EMOJI = "suggest_emoji"
+
+        /**
+         * Boolean. The microphone sits at the right end of the suggestion strip and the bottom row has an emoji key where the
+         * microphone key was. Off: the microphone key on the bottom row as in 0.1.6, no emoji key. On by default.
+         */
+        const val STRIP_MIC = "strip_mic"
+
+        /**
+         * Boolean. Show the globe key and the language's name on the space bar even with only one language in use (as in 0.1.6).
+         * Off by default: with one language there is nothing to switch, so the globe is left out and the space bar is plain.
+         */
+        const val ONE_LANGUAGE_GLOBE = "one_language_globe"
+
+        /**
+         * Boolean. When the keyboard opens in an ordinary text field shortly after something was copied, offer that text as a
+         * chip on the strip (read once at that moment, never kept). On by default.
+         */
+        const val CLIPBOARD_SUGGEST = "clipboard_suggest"
+
+        /** Boolean. A long press on the comma key offers Kaon's settings (and the emoji panel or other keyboards when they have no key). On by default. */
+        const val COMMA_SETTINGS = "comma_settings"
 
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
@@ -148,6 +172,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
             GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
+            STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS,
         )
     }
 
@@ -211,8 +236,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LONG_PRESS_DELAY_MS = 350
         const val ENABLED_LAYOUTS = "en_qwerty"
         const val CURRENT_LAYOUT = "en_qwerty"
-        const val TOOLBAR_BUTTON = true
+        /** Off from 0.1.7 (on in 0.1.6): the strip shows words, with the microphone at its end; a user who switched it on keeps it. */
+        const val TOOLBAR_BUTTON = false
         const val SUGGEST_EMOJI = true
+        const val STRIP_MIC = true
+        const val ONE_LANGUAGE_GLOBE = false
+        const val CLIPBOARD_SUGGEST = true
+        const val COMMA_SETTINGS = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -375,6 +405,22 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var suggestEmoji: Boolean
         get() = prefs.getBoolean(Keys.SUGGEST_EMOJI, Defaults.SUGGEST_EMOJI)
         set(v) = put(Keys.SUGGEST_EMOJI, v)
+
+    var stripMic: Boolean
+        get() = prefs.getBoolean(Keys.STRIP_MIC, Defaults.STRIP_MIC)
+        set(v) = put(Keys.STRIP_MIC, v)
+
+    var oneLanguageGlobe: Boolean
+        get() = prefs.getBoolean(Keys.ONE_LANGUAGE_GLOBE, Defaults.ONE_LANGUAGE_GLOBE)
+        set(v) = put(Keys.ONE_LANGUAGE_GLOBE, v)
+
+    var clipboardSuggest: Boolean
+        get() = prefs.getBoolean(Keys.CLIPBOARD_SUGGEST, Defaults.CLIPBOARD_SUGGEST)
+        set(v) = put(Keys.CLIPBOARD_SUGGEST, v)
+
+    var commaSettings: Boolean
+        get() = prefs.getBoolean(Keys.COMMA_SETTINGS, Defaults.COMMA_SETTINGS)
+        set(v) = put(Keys.COMMA_SETTINGS, v)
 
     /**
      * Restores every setting to its default. Every stored key is removed one by one instead of calling

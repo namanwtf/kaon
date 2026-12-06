@@ -30,6 +30,12 @@ interface KeyboardListener {
 
     /** The microphone key was tapped (it only exists when dictation is switched on and the add-on is installed). */
     fun onMic() {}
+
+    /** The emoji key was tapped (it sits where the microphone key was when the microphone is on the strip). */
+    fun onEmojiKey() {}
+
+    /** An action entry of a long-press popup was chosen (one of [PopupActions]); nothing is typed. */
+    fun onPopupAction(action: String) {}
 }
 
 /**

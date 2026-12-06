@@ -55,6 +55,9 @@ class LayoutRepository(private val source: LayoutSource) {
      * @param languageId language layout id, falls back to [DEFAULT_LANGUAGE] if unknown
      * @param layer which page; for [LayerKind.LETTERS] the language layout, otherwise the shared page
      * @param voiceKey add the microphone key to a plain text letters page
+     * @param emojiKey add the emoji key to a plain text letters page (where the microphone key would go)
+     * @param languageKey keep the globe key; false leaves it out of every page and gives its width to the space bar
+     * @param commaActions [PopupActions] added to the comma key's long press on a letters page
      */
     fun resolve(
         languageId: String,
@@ -62,18 +65,24 @@ class LayoutRepository(private val source: LayoutSource) {
         variant: FieldVariant,
         numberRow: Boolean,
         voiceKey: Boolean = false,
+        emojiKey: Boolean = false,
+        languageKey: Boolean = true,
+        commaActions: List<String> = emptyList(),
     ): KeyboardLayout {
-        val key = "$languageId|${layer.id}|${variant.name}|$numberRow|$voiceKey"
+        val key = "$languageId|${layer.id}|${variant.name}|$numberRow|$voiceKey|$emojiKey|$languageKey|${commaActions.joinToString("")}"
         return derived.getOrPut(key) {
-            when (layer) {
+            val page = when (layer) {
                 LayerKind.LETTERS -> {
                     val base = getOrNull(languageId) ?: get(DEFAULT_LANGUAGE)
                     val withVariant = LayoutTransforms.forVariant(base, variant)
                     val withNumbers = if (numberRow) LayoutTransforms.withNumberRow(withVariant) else withVariant
-                    if (voiceKey) LayoutTransforms.withVoiceKey(withNumbers, variant) else withNumbers
+                    val withVoice = if (voiceKey) LayoutTransforms.withVoiceKey(withNumbers, variant) else withNumbers
+                    val withEmoji = if (emojiKey) LayoutTransforms.withEmojiKey(withVoice, variant) else withVoice
+                    LayoutTransforms.withCommaActions(withEmoji, commaActions)
                 }
                 else -> relabelLettersKey(get(layer.id), getOrNull(languageId)?.lettersLabel ?: "ABC")
             }
+            if (languageKey) page else LayoutTransforms.withoutLanguageKey(page)
         }
     }
 

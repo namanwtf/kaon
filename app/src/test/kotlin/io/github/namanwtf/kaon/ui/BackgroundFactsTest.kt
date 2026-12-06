@@ -155,11 +155,27 @@ class BackgroundFactsTest {
         val hits = ArrayList<String>()
         for (f in files) {
             val text = scanned(f)
+            val path = f.relativeTo(root()).invariantSeparatorsPath
             for (never in BackgroundFacts.never) for (p in never.patterns) {
+                if (never.onlyIn == path) continue
                 if (p.containsMatchIn(text)) hits += "${f.relativeTo(root())}: matches ${p.pattern} ('${never.id}')"
             }
         }
         assertTrue(hits.isEmpty(), "the page 'What Kaon does in the background' says Kaon never does this; either remove the feature or change BackgroundFacts.never and the page:\n" + hits.joinToString("\n"))
+    }
+
+    @Test
+    fun onlyTheCopiedTextChipReadsTheClipboardAndOnlyWhenTheKeyboardOpens() {
+        val read = BackgroundFacts.never.single { it.id == "clipboard_read" }
+        val readers = shippedSources().filter { f -> read.patterns.any { it.containsMatchIn(scanned(f)) } }.map { it.relativeTo(root()).invariantSeparatorsPath }
+        assertEquals(listOf(BackgroundFacts.CLIPBOARD_FILE), readers, "one file reads the clipboard")
+        val chip = scanned(file(BackgroundFacts.CLIPBOARD_FILE))
+        // it asks how old the clip is before it reads the text, and keeps no reference to the clipboard
+        assertTrue(chip.indexOf("primaryClipDescription") in 0 until chip.indexOf("primaryClip ?:"), "the age is checked first")
+        for (bad in listOf("Thread", "Executor", "postDelayed", "Listener", "SharedPreferences", "Log.")) assertTrue(bad !in chip, "ClipboardChip uses $bad")
+        // and the keyboard asks it only when an input view starts for a field
+        val service = scanned(file("app/src/main/kotlin/io/github/namanwtf/kaon/ime/KaonInputMethodService.kt"))
+        assertEquals(1, Regex("ClipboardChip\\.read\\(").findAll(service).count(), "one place asks for the clipboard")
     }
 
     @Test
@@ -200,7 +216,11 @@ class BackgroundFactsTest {
         fun hits(id: String, code: String) = BackgroundFacts.never.single { it.id == id }.patterns.any { it.containsMatchIn(code) }
         assertTrue(hits("clipboard", "val c = LocalClipboard.current"))
         assertTrue(hits("clipboard", "ClipData.newPlainText(a, b)"))
-        assertTrue(hits("clipboard", "getSystemService(\"clipboard\")"))
+        assertTrue(hits("clipboard_read", "getSystemService(\"clipboard\")"))
+        assertTrue(hits("clipboard_read", "cm.primaryClip"))
+        assertTrue(hits("clipboard", "cm.setPrimaryClip(clip)"))
+        assertTrue(hits("clipboard", "cm.clearPrimaryClip()"))
+        assertTrue(hits("clipboard", "cm.addPrimaryClipChangedListener(l)"))
         assertTrue(hits("notifications", "NotificationChannel(id, name, 3)"))
         assertTrue(hits("notifications", "Notification.Builder(context)"))
         assertTrue(hits("own_services", "startForeground(1, n)"))

@@ -9,6 +9,7 @@ import io.github.namanwtf.kaon.ui.state.SettingEntry
 /** The registry lines of the voice screen(s); the synonyms are in `res/values/strings_search_voice.xml`. */
 internal val voiceSettings: List<SettingEntry> = listOf(
     setting(id = "voice.key", route = Route.VOICE, title = R.string.ui_voice_key, summary = R.string.ui_voice_key_summary, keywords = R.string.ui_kw_voice_key, key = KaonPrefs.Keys.VOICE_KEY, available = Available.VOICE_ADDON),
+    setting(id = "voice.strip_mic", route = Route.VOICE, title = R.string.ui_voice_strip_mic, summary = R.string.ui_voice_strip_mic_summary, keywords = R.string.ui_kw_voice_strip_mic, key = KaonPrefs.Keys.STRIP_MIC, available = Available.VOICE_ADDON),
     setting(id = "voice.live", route = Route.VOICE, title = R.string.ui_voice_live, summary = R.string.ui_voice_live_summary, keywords = R.string.ui_kw_voice_live, key = KaonPrefs.Keys.VOICE_LIVE_TEXT, available = Available.VOICE_ADDON),
     setting(id = "voice.auto_language", route = Route.VOICE, title = R.string.ui_voice_auto_language, summary = R.string.ui_voice_auto_language_summary, keywords = R.string.ui_kw_voice_auto_language, key = KaonPrefs.Keys.VOICE_AUTO_LANGUAGE, available = Available.VOICE_ADDON),
 )

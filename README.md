@@ -70,6 +70,11 @@ keyboard can fetch and install it for you: Settings, Voice typing, **Download ad
   keyboard downloads it, and only when you tap.
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
   device. Incognito fields, and fields that ask for no suggestions, are respected: nothing is learned from them.
+* Clipboard: when the keyboard opens in a plain text field, Kaon looks once at what was copied, and only if it was copied
+  in the last minute it offers it as a chip on the suggestion bar (tap to paste, hold to dismiss). It is never read in the
+  background, never in password, incognito or no-suggestion fields, never changed, saved, logged or learned. Text that the
+  copying app marks as sensitive, or that looks like a password or a one-time code, is offered as "Paste" without a preview.
+  Settings, Privacy, **Show recently copied text** switches it off.
 * No background services, wake locks or polling. With swipe typing off (the default in 0.1.2) none of Kaon's own swipe
   code runs and the swipe model's ONNX Runtime library is not loaded. With it on, the swipe engine (a 3 MB model and the
   word list) is created when the keyboard is shown on a phone where the model has already run once without trouble, and

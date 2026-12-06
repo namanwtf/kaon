@@ -7,7 +7,9 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 
 * **Toolbar.** On the suggestion strip of a normal text field, a small toggle button opens a row of pills: Emoji and Settings
   (more arrive later). When the strip has no suggestions the same row is shown as the idle state, so the strip is never a
-  blank gap. The strip keeps its height, so the window never jumps. Settings, Typing, "Show toolbar button" (default on).
+  blank gap. The strip keeps its height, so the window never jumps. Settings, Typing, "Show toolbar button" (default on in
+  0.1.6; off since, as the emoji key on the bottom row, the comma's settings gear and the mic in the suggestion bar took over
+  what it offered; switching it on brings it back as it was).
   Not shown in password, URL, email and number fields, or on the symbols pages (the letters page only). The three suggestion
   slots keep the width they had: the toggle sits over the near end of the first slot (the last one in a right-to-left row), so
   only that slot's text and tap area give way to it (48 dp of about 120 dp on a phone); the other two do not move. Every
