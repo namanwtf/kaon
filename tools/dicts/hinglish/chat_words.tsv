@@ -1,0 +1,235 @@
+# Chat spellings of the most frequent Hindi words, written for Kaon (CC0).
+# Format: <Devanagari word> TAB <spelling> <spelling> ... best first (at most 4 are used). The listed spellings replace what the
+# rules and the Dakshina annotators gave for that word: the annotators wrote Wikipedia-style spellings (men, yah, hame,
+# vo), people typing a message write mein / me, yeh, hume, wo.
+# Lines starting with + are chat words that have no Devanagari form: +word TAB zipf-like frequency (log10 per billion).
+में	mein me
+मे	me mein
+मैं	main mai
+मैने	maine
+मैंने	maine
+हैं	hain
+नहीं	nahi nahin
+नही	nahi nahin
+लिए	liye
+लिये	liye
+यह	yeh yah
+ये	ye yeh
+वो	wo woh vo
+वह	woh wo vah
+वे	we wo
+वाला	wala vala
+वाली	wali vali
+वाले	wale vale
+साथ	saath sath
+कुछ	kuch kuchh
+पहले	pehle pahle
+गए	gaye
+गये	gaye
+गई	gayi gai
+गयी	gayi gai
+हुए	hue huye
+हुई	hui
+फिर	phir fir
+हूँ	hoon hun
+हूं	hoon hun
+हम	hum ham
+हमें	hume hamein
+हमे	hume hamein
+उन्हें	unhe unhein
+उन्होंने	unhone
+तुम्हें	tumhe tumhein
+तुम्हारा	tumhara tumhaara
+तुम्हारी	tumhari
+तुम्हारे	tumhare
+आपको	aapko apko
+आपके	aapke apke
+आपकी	aapki apki
+आपका	aapka apka
+अच्छा	accha achha acha
+अच्छी	acchi achhi achi
+अच्छे	acche achhe ache
+जाएगा	jayega jaega
+जायेगा	jayega
+आएगा	aayega ayega
+आयेगा	aayega
+आएंगे	aayenge
+क्यों	kyun kyon kyu
+क्योंकि	kyunki kyonki
+यहाँ	yahan yaha
+यहां	yahan yaha
+वहाँ	wahan vahan
+वहां	wahan vahan
+कहाँ	kahan kaha
+कहां	kahan kaha
+जहाँ	jahan jaha
+हाँ	haan han
+हां	haan han
+ठीक	theek thik
+ज्यादा	zyada jyada
+ज़्यादा	zyada jyada
+जरूर	zaroor zarur
+ज़रूर	zaroor zarur
+धन्यवाद	dhanyavad dhanyawad
+शुक्रिया	shukriya
+ओके	ok okay
+जाओ	jao jaao
+आओ	aao
+यार	yaar yar
+प्यार	pyaar pyar
+चाहिए	chahiye
+चाहता	chahta
+चाहती	chahti
+करूँगा	karunga
+करूंगा	karunga
+जाऊँगा	jaunga
+जाऊंगा	jaunga
+आऊंगा	aaunga
+आऊँगा	aaunga
+सरकार	sarkar
+सभी	sabhi
+बहुत	bahut
+कैसे	kaise
+कैसा	kaisa
+कैसी	kaisi
+कौन	kaun
+क्या	kya
+किसी	kisi
+कितना	kitna
+कितने	kitne
+कितनी	kitni
+पास	paas pas
+दोनों	dono donon
+उसे	use usse
+इसे	ise isse
+मुझसे	mujhse
+मुझको	mujhko
+तुझे	tujhe
+तुझको	tujhko
+हमारा	hamara humara
+हमारी	hamari humari
+हमारे	hamare humare
+उनका	unka
+उनकी	unki
+उनके	unke
+सारे	saare sare
+सारा	saara sara
+पानी	paani pani
+सुबह	subah
+रात	raat
+कल	kal
+आज	aaj
+अभी	abhi
+हमेशा	hamesha
+वापस	wapas vapas
+जल्दी	jaldi
+धीरे	dheere dhire
+थोड़ा	thoda
+थोड़ी	thodi
+छोटा	chhota chota
+बड़ा	bada
+बड़ी	badi
+बड़े	bade
+बुरा	bura
+शायद	shayad
+मजा	maza maja
+मज़ा	maza maja
+बढ़िया	badhiya
+बिलकुल	bilkul
+बिल्कुल	bilkul
+सिर्फ	sirf
+बस	bas
+भाई	bhai
+दोस्त	dost
+लड़का	ladka
+लड़की	ladki
+बच्चा	bachcha baccha bacha
+बच्चे	bachche bacche
+बच्चों	bachchon bacchon
+कहते	kehte kahte
+कहना	kehna kahna
+रहना	rehna rahna
+रहता	rehta rahta
+रहती	rehti rahti
+रहते	rehte rahte
+रहने	rehne rahne
+समझ	samajh
+समय	samay
+सकता	sakta
+सकते	sakte
+सकती	sakti
+होगा	hoga
+होगी	hogi
+होंगे	honge
+करेंगे	karenge
+करें	karein kare
+दें	dein de
+देखो	dekho
+सुनो	suno
+बोलो	bolo
+चलो	chalo
+रुको	ruko
+सोचो	socho
+पूछो	pucho
+मिलो	milo
+तेरा	tera
+तेरे	tere
+तेरी	teri
+मेरा	mera
+मेरी	meri
+मेरे	mere
+इसमें	isme ismein
+उसमें	usme usmein
+जिसमें	jisme jismein
+किसमें	kisme
+घर	ghar
+दिल	dil
+अपना	apna
+अपनी	apni
+अपने	apne
+सब	sab
+सबको	sabko
+सबसे	sabse
+नाम	naam
+काम	kaam
+बात	baat
+बातें	baatein
+आँख	aankh
+आंख	aankh
+आँखें	aankhen
+माँ	maa
+मां	maa
+पापा	papa
+मम्मी	mummy
+भैया	bhaiya
+दीदी	didi
+भाभी	bhabhi
+चाय	chai
+खाना	khana khaana
+पीना	peena pina
+सोना	sona
+रोना	rona
+हँसना	hasna
+हंसना	hasna
+गाना	gaana gana
+पैसा	paisa
+पैसे	paise
+रुपये	rupaye
+रूपये	rupaye
+स्कूल	school
+ऑफिस	office
+फोन	phone
+मोबाइल	mobile
+कॉल	call
+मैसेज	message
+फोटो	photo
+वीडियो	video
+टाइम	time
+प्लीज	please
+सॉरी	sorry
+थैंक्स	thanks
+ओह	oh
+अरे	arre are
+अच्छे	acche achhe ache
+हैलो	hello
+हेलो	hello

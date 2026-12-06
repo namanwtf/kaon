@@ -1,0 +1,168 @@
+# Hinglish test corpus: everyday messaging, romanised Hindi mixed with English, written for Kaon (CC0).
+# One message per line, in the spellings people commonly use. Hinglish has no standard spelling, so the corpus
+# uses the most usual variant of each word; a few lines use another usual variant on purpose.
+# Written before the dictionary was built and not changed to fit it. After the line "## typos" come
+# "typed<TAB>intended" pairs: a mistake and the word meant.
+kya haal hai
+main kal office aaunga
+bahut accha hai yaar
+tum kahan ho abhi
+kal milte hain phir
+mujhe nahi pata
+aaj ka din bahut lamba tha
+kya kar rahe ho
+khana khaya kya
+ghar pahunch gaya hoon
+chalo theek hai
+mujhe bhi chalna hai
+kitne baje milna hai
+main thodi der mein call karta hoon
+tumhara phone nahi lag raha
+ye kaam kal tak ho jayega
+bhai ek baat bata
+kab aa rahe ho
+mujhe neend aa rahi hai
+aaj raat ko movie dekhte hain
+tum bahut achhe ho
+mere paas time nahi hai
+kal exam hai padhai karni hai
+isme koi problem nahi hai
+sab theek hai na
+mera bhai kal aayega
+please mujhe address bhej do
+main abhi busy hoon baad mein baat karte hain
+jaldi aao yaar
+ye kitne ka hai
+bahut mehnga hai thoda kam karo
+paisa kab milega
+kal subah meeting hai
+kya tum free ho aaj
+mujhe kuch samajh nahi aaya
+phir se bolo na
+main ghar pe hoon
+tum kab ghar aoge
+woh kya bol raha tha
+usne mujhe kal bataya
+hum log kal shopping jaa rahe hain
+maine uska number save kar liya
+tumne khana banaya kya
+meri baat suno
+kuch bhi ho jaye main aaunga
+aap kaise hain
+aap kahan rehte hain
+main theek hoon aap sunao
+dhanyavaad bhai
+bahut bahut shukriya
+happy birthday dost
+bahut bahut badhai ho
+good morning sab ko
+good night sweet dreams
+kal milte hain bye
+thanks yaar tumne bahut help ki
+sorry main late ho gaya
+koi baat nahi
+mujhe maaf karna
+main tumse bahut pyaar karta hoon
+tum meri zindagi ho
+mujhe tumhari yaad aa rahi hai
+dil mein bas tum ho
+kab tak wait karna padega
+train kitne baje ki hai
+bus nahi mili
+auto wala bahut paisa maang raha hai
+raste mein bahut traffic hai
+main station pe khada hoon
+aaj barish ho rahi hai
+mausam bahut accha hai
+garmi bahut zyada hai
+chai peene chalein
+ek cup coffee mangwa lo
+dinner mein kya banega
+mummy ne kaha ghar jaldi aana
+papa office se aa gaye
+didi ki shaadi hai next month
+mera dost kal delhi ja raha hai
+school kab khulega
+teacher ne homework diya hai
+class mein kya hua
+result kab aayega
+job ke liye apply kar diya
+boss ne meeting cancel kar di
+salary aaj aa gayi
+kal se kaam shuru hoga
+project ka deadline kal hai
+mail check karo please
+file bhej di maine
+laptop kharab ho gaya hai
+wifi nahi chal raha
+internet bahut slow hai
+phone ki battery low hai
+charger mil jayega kya
+photo bhejo na
+video call karte hain
+message dekha kya
+reply kyun nahi kiya
+kaun hai woh
+kis ka phone hai ye
+kyun nahi aaye kal
+kaise ho gaya ye sab
+kitna time lagega
+kahan se aa rahe ho
+kidhar ho tum
+ab kya karna hai
+sach bol raha hoon
+mujhe yakeen nahi ho raha
+kya baat hai bahut khush lag rahe ho
+mujhe gussa aa raha hai
+main thak gaya hoon
+thoda aaram kar lo
+dawai le li kya
+doctor ne kya bola
+tabiyat kaisi hai ab
+jaldi theek ho jao
+sab log bahut yaad aate hain
+bachpan ke din bahut acche the
+yaar ye gaana sun
+match kaun jeeta
+cricket dekhne chalte hain
+kal sunday hai chutti hai
+kahin ghoomne chalein
+weekend pe plan banate hain
+kuch khaas nahi bas timepass
+aur sunao kya chal raha hai
+chill kar yaar tension mat le
+bas ho gaya ab
+mat jao yahan se
+ruko main aa raha hoon
+sunna zara ek minute
+dekho mujhe kuch kehna hai
+bilkul sahi bola tumne
+haan bhai pakka aaunga
+nahi yaar mujhse nahi hoga
+shayad kal aa jaun
+agar time mila to zaroor aaunga
+jo bhi ho main saath hoon
+arre wah kya baat hai
+pehle khana kha lo phir baat karte hain
+tumhe kya chahiye
+mujhe ek glass paani chahiye
+kal se gym jaunga pakka
+isko kaise kholte hain
+mera naam rahul hai
+yeh bahut zaroori hai
+sirf ek baar aur try karo
+kuch der baad call karna
+main office se nikal gaya hoon
+dost ke ghar jaa raha hoon
+## typos
+nhi	nahi
+kyaa	kya
+bahuth	bahut
+mujhee	mujhe
+tuum	tum
+hia	hai
+thnx	thanks
+bhaee	bhai
+acchaa	accha
+kese	kaise
+sbse	sabse

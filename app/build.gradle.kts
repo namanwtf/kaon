@@ -12,7 +12,11 @@ val splitAbis = project.findProperty("kaon.splitAbis")?.toString() == "true"
 // (assets/layouts/<language>_*.layout): a dictionary without a layout could never be used, and the 34 files together are
 // 10 MB. Adding a layout brings its dictionary in automatically; -Pkaon.allDictionaries=true packages every dictionary.
 val shipAllDictionaries = project.findProperty("kaon.allDictionaries")?.toString() == "true"
-val layoutLanguages = file("src/main/assets/layouts").listFiles().orEmpty().map { it.name.substringBefore('_') }.toSet()
+// A layout of a language in Latin letters (hi_latn_qwerty, Hinglish) uses the dictionary "hi-latn", not the one of its script's "hi".
+val layoutLanguages = file("src/main/assets/layouts").listFiles().orEmpty().map {
+    val parts = it.name.split('_')
+    if (parts.size >= 3 && parts[1] == "latn") "${parts[0]}-latn" else parts[0]
+}.toSet()
 val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
     .filter { it.name.endsWith(".kdic") && it.name.removeSuffix(".kdic") !in layoutLanguages }
     .map { it.name }.sorted()

@@ -99,6 +99,7 @@ class KdicFormatTest {
 
     /** A handful of very common words per language; proves each shipped file is the right language and readable. */
     private val sampleWords = mapOf(
+        "hi-latn" to listOf("hai", "nahi", "kya", "bahut", "accha", "mujhe", "the", "please"),
         "en" to listOf("the", "and", "hello", "don't", "i'm", "because", "tomorrow"),
         "de" to listOf("und", "nicht", "straße", "dass", "über", "schön", "wetter"),
         "fr" to listOf("le", "est", "à", "où", "été", "bonjour", "aujourd'hui"),

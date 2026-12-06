@@ -10,8 +10,8 @@ venv/bin/python build_dicts.py                  # all languages, ~40 s
 venv/bin/python build_dicts.py --langs en,de    # a subset
 ```
 
-Outputs: `<lang>.kdic` for 34 languages (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
-plus ca bg hu ro id sk sl lt lv is mk fa ms fil), `manifest.tsv` (words, bytes, sha-256) and the hand-written
+Outputs: `<lang>.kdic` for 35 languages (34 from wordfreq, and `hi-latn`, Hinglish, see the last section) (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
+plus ca bg hu ro id sk sl lt lv is mk fa ms fil; `hi-latn` is built by `build_hinglish.py`, called last by `build_dicts.py`), `manifest.tsv` (words, bytes, sha-256) and the hand-written
 `NOTICE.txt` next to them. Total about 10.2 MB; `en.kdic` is 566 KB (60 035 words).
 
 ## Pipeline
@@ -69,3 +69,64 @@ plus ca bg hu ro id sk sl lt lv is mk fa ms fil), `manifest.tsv` (words, bytes, 
 * No Chinese, Japanese, Korean or Vietnamese (they need segmentation or a different input method).
 * Apostrophes: only en, fr and uk dictionaries contain words with apostrophes. For French/Italian elision
   ("l'homme") the app should treat the apostrophe as a word break unless the word before it is in the dictionary.
+
+## Hinglish (`hi-latn.kdic`)
+
+Hinglish is Hindi written in Latin letters, mixed with English words, typed on a QWERTY keyboard. It has no standard
+spelling ("nahi", "nahin", "nhi"; "accha", "achha", "acha"), so the dictionary is an honest approximation: the usual spellings
+of the Hindi words that people write in messages, plus the most frequent English words, ranked together in one list (so the
+app needs no two-language machinery for it). `build_hinglish.py` builds it, deterministically (two runs give the same bytes);
+`python build_dicts.py --langs hi-latn` runs it and keeps `manifest.tsv` in step. It reads the committed `en.kdic`, so build
+English first (the default run does).
+
+**Data and licences**
+
+| Input | What for | Licence |
+|---|---|---|
+| wordfreq 3.1.1, Hindi list (the one `hi.kdic` is built from) | which Hindi words exist and how frequent they are | CC BY-SA 4.0 (see `NOTICE.txt`) |
+| Dakshina dataset, Hindi part (Roark et al., LREC 2020; `hinglish/dakshina_hi_pairs.tsv.gz`, `hinglish/dakshina_hi_bigrams.tsv.gz`) | how native speakers wrote the words in Latin letters (25 000 lexicon words with attested spellings, 10 000 hand-romanised sentences) and which words follow which (Wikipedia text) | CC BY-SA 4.0, credit and share-alike in `NOTICE.txt`; the tables are derived by `fetch_dakshina.py` from pinned input files |
+| `hinglish_rules.py` | rule-based romanisation: schwa deletion, double long vowels inside a word, nasal endings, glides (liye, gaye), several spellings per word with a prior | written for Kaon, CC0 |
+| `hinglish/chat_words.tsv` | the chat spelling of about 230 very frequent words (mein/me, yeh, wo, hume, theek, accha...), which replaces rules and annotators for them | written for Kaon, CC0 |
+| `en.kdic` (top 30 000 words) | English words and frequencies; apostrophe-less contractions (dont, im, cant) are added because nobody types the apostrophe in chat | CC BY-SA 4.0 (wordfreq, Google Books) |
+| `offensive/hi.txt` (already romanised) and `offensive/hi.extra.txt` | offensive flags | LDNOOBW CC BY 4.0, CC0 |
+| `curated/hinglish_bigrams.txt` | conversational next-word pairs | written for Kaon, CC0 |
+
+Nothing from other keyboards' sources, dictionaries or emoji tables is used.
+
+**Choices**
+
+* Spellings of a Hindi word: the Dakshina annotators wrote Wikipedia-style spellings (`men` for में, `yah`, `hame`, `vo`);
+  people typing a message write `mein`/`me`, `yeh`, `hume`, `wo`. So the most frequent words come from `chat_words.tsv`, the rest
+  from the rules mixed with the annotators (rules count as 4 observations, so a word that 4 annotators wrote counts half and
+  half; a spelling must hold 12 % of the word's mass, at most 3 spellings per word). Words that are English in Hindi
+  clothes keep the English spelling the annotators gave (company, police, school).
+* Ranking: every spelling gets its share of the Hindi word's frequency; English words enter with 15 % of their frequency
+  (about a quarter of a Hinglish message is English, and English lists are headed by words Hindi grammar replaces), and
+  articles, prepositions and auxiliaries (the, of, and, in...) with a further 35 %. Strings that are both (me, to, hi, is, main,
+  bas) add the two parts. The conversational words of `chat_words.tsv` get 3 times their Wikipedia frequency. Words under
+  frequency 88 (zipf 2.75) are dropped: 46 586 words, 340 KB (English: 580 KB). The next-word table has followers for the 4 000
+  most frequent words only (it would be a third of the file otherwise).
+* Risky look-alikes (me/main, ho/who, ye/yes, kar/car, na/no, bas/bus, ki/key): both are valid words, the Hindi one is the
+  more frequent, and a valid word of zipf 3.4 or more is never auto-corrected, so none is swapped (tested).
+* Offensive: the romanised Hindi list of LDNOOBW; strings that are also ordinary English words (land) or everyday Hindi (chod,
+  from "leave") are not flagged (`UNFLAG_HINGLISH`).
+* The words are only a-z: the keyboard has no other keys, and the dictionary language is `hi-latn` (own learned-words file).
+
+**Quality** (on `prediction/src/test/resources/hinglish_corpus.txt`: 151 everyday messages, 687 words, written before the
+dictionary and not changed to fit it; `HinglishDictionaryTest` prints the numbers)
+
+* coverage: 99.6 % of the words are in the dictionary (missing: dawai, mangwa, timepass);
+* completion of the typed first letters, the word is the first / among the first three suggestions: 1 letter 12.9 % / 31.6 %,
+  2 letters 32.9 % / 56.4 %, 3 letters 51.7 % / 78.6 %;
+* auto-correct changes none of the valid words of the corpus, and none of the risky pairs;
+* typos: the intended word is in the top three for 8 of 11 mistyped words.
+
+Limits: Hinglish spelling is not standardised, so a user whose habit is "kyu" or "kya" in another spelling than the
+two or three kept gets the word suggested only after more letters, and the keyboard learns what they type. The Hindi
+vocabulary comes from a Wikipedia-and-news weighted list; chat vocabulary is covered by the frequent words and the chat
+list, but slang is thin. There is no Hinglish text corpus of messages that we may use; the evaluation corpus is small.
+
+**Dictation** (not part of this): the voice add-on writes Hindi in Devanagari. A romanised output would use the same
+rules (`hinglish_rules.variants`, first spelling) on the recognised text and run in the keyboard (no change to the add-on);
+it is feasible, but the rules give one spelling, English words said in a Hindi sentence come out in Devanagari from the
+recogniser and would need a Devanagari-to-English table, and the rules need to be ported to Kotlin.

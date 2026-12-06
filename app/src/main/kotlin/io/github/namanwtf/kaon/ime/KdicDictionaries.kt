@@ -108,10 +108,19 @@ class KdicDictionaries(private val source: DictionarySource) {
     companion object {
         private val ALIASES = mapOf("no" to "nb", "nn" to "nb", "iw" to "he", "tl" to "fil", "in" to "id")
 
-        /** `en_qwerty` -> `en`, `de-CH_qwertz` -> `de`: the dictionary language of a layout id or language tag. */
+        /**
+         * `en_qwerty` -> `en`, `de-CH_qwertz` -> `de`: the dictionary language of a layout id or language tag. A language in
+         * Latin letters whose own script is another one carries it: `hi_latn_qwerty` and `hi-Latn-IN` -> `hi-latn` (Hinglish),
+         * so that it does not share the dictionary and the learned words of the Devanagari `hi`.
+         */
         fun languageOf(layoutId: String): String {
             val lang = layoutId.substringBefore('_').substringBefore('-').lowercase()
+            val second = layoutId.split('_', '-').getOrNull(1)
+            if (second != null && second.equals(LATIN_SCRIPT, ignoreCase = true) && lang in LATIN_VARIANTS) return "$lang-$LATIN_SCRIPT"
             return ALIASES[lang] ?: lang
         }
+
+        private const val LATIN_SCRIPT = "latn"
+        private val LATIN_VARIANTS = setOf("hi")
     }
 }

@@ -226,4 +226,12 @@
         android:languageTag="bg-BG"
         android:imeSubtypeMode="keyboard"
         android:imeSubtypeExtraValue="KeyboardLayoutSet=bg_bds" />
+    <!-- Hindi written in Latin letters; one more language, the Devanagari hi_inscript subtype above is unchanged. -->
+    <subtype
+        android:label="@string/subtype_hi_latn"
+        android:imeSubtypeLocale="hi_IN"
+        android:languageTag="hi-Latn-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=hi_latn_qwerty"
+        android:isAsciiCapable="true" />
 </input-method>

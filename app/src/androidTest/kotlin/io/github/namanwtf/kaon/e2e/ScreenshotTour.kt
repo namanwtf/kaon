@@ -350,7 +350,7 @@ class ScreenshotTour {
         private const val DARK_FIRST = 27
 
         /** The layouts shown (those missing from the build are skipped). */
-        private val LAYOUTS = listOf("fr_azerty", "de_qwertz", "ru_jcuken", "hi_inscript", "ar_standard", "he_standard", "tr_q", "uk_jcuken")
+        private val LAYOUTS = listOf("fr_azerty", "de_qwertz", "ru_jcuken", "hi_inscript", "ar_standard", "he_standard", "tr_q", "uk_jcuken", "hi_latn_qwerty")
 
         private val FIELD_TYPES = listOf(
             "email" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),

@@ -46,6 +46,12 @@ object Credits {
             usedFor = "Word-frequency data behind the dictionaries and the swipe test lexicon.",
         ),
         Credit(
+            name = "Dakshina dataset",
+            licence = "CC BY-SA 4.0",
+            url = "https://github.com/google-research-datasets/dakshina",
+            usedFor = "How native speakers write Hindi in English letters, which shaped the spellings of the Hinglish dictionary.",
+        ),
+        Credit(
             name = "LDNOOBW",
             licence = "CC BY 4.0",
             url = "https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words",

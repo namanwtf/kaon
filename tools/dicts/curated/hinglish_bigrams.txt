@@ -1,0 +1,99 @@
+# Hand-written conversational next-word table for Hinglish (written for Kaon, CC0).
+# Format: "word: follower follower ..." most likely first. "^" is the start of a message. Words are lower case, as the
+# dictionary spells them (the keyboard capitalises at the start of a sentence).
+# The Hindi pairs of the Dakshina Wikipedia text (see README) are formal; this table adds the way people write messages.
+^: kya main aaj tum haan nahi ok hi hello kal bhai yaar abhi mujhe hum aap kaise good thanks sorry
+kya: hua tum haal kar baat aap hai kaise
+kya: kaam
+kaise: ho hain ho
+kaise: kar ho gaya
+kab: aa tak milte aaoge
+kahan: ho hai se ja
+kyun: nahi kya
+kyu: nahi
+kitna: time hai
+kitne: baje log
+main: theek abhi kal bhi ghar tumse
+mai: theek abhi
+mujhe: nahi lagta pata bhi kuch neend yaad
+tumhe: kya pata kaise
+tum: kahan kya kab bhi theek ho
+aap: kaise kahan kya log
+hum: log kal bhi sab
+hume: nahi pata
+hamein: nahi
+nahi: pata hai yaar bhai to
+nahin: hai pata
+haan: yaar bhai theek bilkul to main
+theek: hai ho hai na
+accha: hai to ok lagta tha
+achha: hai to
+bahut: accha achha badiya mast zyada
+bohot: accha
+thoda: sa der aur
+der: se baad lagegi
+ghar: pe aa jaa par pahunch
+office: mein me se jaana
+kal: milte subah ko aaunga tak se
+aaj: raat shaam kal ka ki
+abhi: nahi aa tak kar hoon
+phir: se milte baat kal bhi
+bas: ab yahi itna ho
+yaar: tu tum kya ye
+bhai: kya ek tu sun
+sun: na yaar zara
+dekh: na yaar kya
+bol: na kya
+chalo: theek phir ab
+chal: na yaar theek
+ho: gaya jayega raha gayi sakta
+hai: na kya to
+hain: na to
+tha: na kya
+thi: na
+raha: hai hoon tha
+rahi: hai hoon thi
+rahe: hain ho the
+karna: hai padega hoga
+karo: na please
+kar: lo diya do raha lena
+de: do na
+lo: na
+le: lo aa jao
+jao: na
+aao: na
+aa: jao raha gaya
+jaldi: aao karo aa
+please: mujhe bhej bata help
+thanks: yaar bhai a bro
+thank: you
+good: morning night evening
+happy: birthday
+sorry: yaar
+mat: karo jao kar bolo
+koi: baat nahi problem
+baat: hai karo karte nahi
+sab: theek kuch log ko
+kuch: nahi bhi der aur
+log: kya
+wo: kya bhi nahi
+woh: kya bhi
+ye: kya hai to
+yeh: kya hai
+to: kya phir main
+toh: kya phir
+bhi: nahi hai ho
+aur: kya bhi
+lekin: main mujhe
+agar: tum main time
+ki: baat
+ka: kya naam
+ke: liye baad saath
+liye: hai
+saath: mein me chal
+mein: hai bhi
+me: hai bhi
+se: hai bhi
+par: hai bhi
+ko: bhi hai
+ne: kaha bataya

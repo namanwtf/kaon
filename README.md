@@ -83,6 +83,9 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) and Silero VAD (MIT): voice typing in the Kaon Voice add-on.
 * [wordfreq](https://github.com/rspeer/wordfreq) (word-frequency data, CC BY-SA 4.0): the word lists behind the
   dictionaries and the swipe test lexicon.
+* [Dakshina](https://github.com/google-research-datasets/dakshina) (Roark et al., Google, CC BY-SA 4.0): the Hindi
+  romanisations that native speakers wrote, which shaped the spellings of the Hinglish dictionary (changed: reduced to word
+  counts and word pairs).
 * [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (List of Dirty, Naughty,
   Obscene, and Otherwise Bad Words, CC BY 4.0): the lists that mark words as offensive so they are never suggested.
 * Google Books Ngrams (data free to use with acknowledgement of the Google Books Ngram Viewer,
