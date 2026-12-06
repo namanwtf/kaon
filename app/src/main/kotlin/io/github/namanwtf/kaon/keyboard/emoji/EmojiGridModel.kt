@@ -1,0 +1,128 @@
+package io.github.namanwtf.kaon.keyboard.emoji
+
+/**
+ * One emoji cell. [display] is what is drawn and inserted (the skin-tone variant when one was chosen), [entry] is the list
+ * entry it belongs to (null for a recent emoji that is no longer in the list), [tone] is the tone [display] shows (-1 none).
+ */
+class EmojiItem(val display: String, val entry: EmojiEntry?, val tone: Int = -1)
+
+/** A titled run of cells: a category, or the recent emoji. [tab] is the glyph on its tab. */
+class EmojiSection(val key: Int, val title: String, val tab: String, val items: List<EmojiItem>, val isRecents: Boolean = false) {
+    companion object {
+        const val RECENTS_KEY = -1
+    }
+}
+
+/**
+ * The geometry of the scrolling grid, with no Android in it: sections one after the other, each a title row and rows of
+ * [columns] cells. [layout] must be called before anything else is asked. Heights are in pixels (any unit, as long as it is
+ * the same everywhere).
+ */
+class EmojiGridModel {
+    var sections: List<EmojiSection> = emptyList()
+        private set
+    var columns = 1
+        private set
+    var cellHeight = 1f
+        private set
+    var headerHeight = 0f
+        private set
+
+    /** Total height of all rows. */
+    var contentHeight = 0f
+        private set
+
+    // one entry per row
+    private var rowTop = FloatArray(0)
+    private var rowSection = IntArray(0)
+
+    /** Index (in the section) of the first item of the row; -1 for a title row. */
+    private var rowFirst = IntArray(0)
+    private var rowCount = 0
+    private var sectionStart = IntArray(0)
+
+    fun layout(sections: List<EmojiSection>, columns: Int, cellHeight: Float, headerHeight: Float) {
+        this.sections = sections
+        this.columns = columns.coerceAtLeast(1)
+        this.cellHeight = cellHeight
+        this.headerHeight = headerHeight
+        var rows = 0
+        for (s in sections) if (s.items.isNotEmpty()) rows += 1 + (s.items.size + this.columns - 1) / this.columns
+        rowTop = FloatArray(rows + 1)
+        rowSection = IntArray(rows)
+        rowFirst = IntArray(rows)
+        sectionStart = IntArray(sections.size)
+        var r = 0
+        var y = 0f
+        for (si in sections.indices) {
+            val s = sections[si]
+            if (s.items.isEmpty()) {
+                sectionStart[si] = -1
+                continue
+            }
+            sectionStart[si] = r
+            rowTop[r] = y; rowSection[r] = si; rowFirst[r] = -1; r++
+            y += headerHeight
+            var i = 0
+            while (i < s.items.size) {
+                rowTop[r] = y; rowSection[r] = si; rowFirst[r] = i; r++
+                y += cellHeight
+                i += this.columns
+            }
+        }
+        rowTop[r] = y
+        rowCount = r
+        contentHeight = y
+    }
+
+    val rows: Int get() = rowCount
+
+    fun rowTopOf(row: Int): Float = rowTop[row]
+    fun rowBottomOf(row: Int): Float = rowTop[row + 1]
+    fun isHeader(row: Int): Boolean = rowFirst[row] < 0
+    fun sectionOfRow(row: Int): Int = rowSection[row]
+
+    /** First item (index in its section) of cell row [row], or -1 for a title row. */
+    fun firstItemOfRow(row: Int): Int = rowFirst[row]
+
+    /** The row that contains vertical position [y] (in content coordinates), or -1 above the first or below the last. */
+    fun rowAt(y: Float): Int {
+        if (rowCount == 0 || y < 0f || y >= rowTop[rowCount]) return -1
+        var lo = 0
+        var hi = rowCount - 1
+        while (lo < hi) {
+            val mid = (lo + hi + 1) ushr 1
+            if (rowTop[mid] <= y) lo = mid else hi = mid - 1
+        }
+        return lo
+    }
+
+    /** The cell at content position ([x] within [width], [y]): the section and the item in it, or null where there is none. */
+    fun cellAt(x: Float, y: Float, width: Float, rtl: Boolean, out: IntArray): Boolean {
+        val row = rowAt(y)
+        if (row < 0 || rowFirst[row] < 0 || width <= 0f || x < 0f || x >= width) return false
+        var col = (x / (width / columns)).toInt().coerceIn(0, columns - 1)
+        if (rtl) col = columns - 1 - col
+        val section = sections[rowSection[row]]
+        val item = rowFirst[row] + col
+        if (item >= section.items.size) return false
+        out[0] = rowSection[row]
+        out[1] = item
+        return true
+    }
+
+    /** Where section [index] starts (the top of its title row), or 0 for a section that is empty or unknown. */
+    fun sectionTop(index: Int): Float {
+        val r = sectionStart.getOrNull(index) ?: return 0f
+        return if (r < 0) 0f else rowTop[r]
+    }
+
+    /** The section a viewer at scroll offset [scrollY] is reading (the one at the top edge; the last one when scrolled to the end). */
+    fun sectionAt(scrollY: Float): Int {
+        val row = rowAt(scrollY.coerceIn(0f, (contentHeight - 1f).coerceAtLeast(0f)))
+        return if (row < 0) 0 else rowSection[row]
+    }
+
+    /** Largest scroll offset for a viewport of [viewport] pixels. */
+    fun maxScroll(viewport: Float): Float = (contentHeight - viewport).coerceAtLeast(0f)
+}

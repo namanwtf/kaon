@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accessibility actions of the emoji panel -->
+    <item name="emoji_action_remove" type="id" />
+    <item name="emoji_action_tone_0" type="id" />
+    <item name="emoji_action_tone_1" type="id" />
+    <item name="emoji_action_tone_2" type="id" />
+    <item name="emoji_action_tone_3" type="id" />
+    <item name="emoji_action_tone_4" type="id" />
+    <item name="emoji_action_tone_5" type="id" />
+</resources>
