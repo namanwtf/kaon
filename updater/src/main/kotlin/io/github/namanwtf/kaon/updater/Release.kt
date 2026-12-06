@@ -18,10 +18,19 @@ object UpdateSource {
     const val DOWNLOAD_PREFIX = "https://github.com/$REPOSITORY/releases/download/"
 
     /** `owner/name` of a release page link (`https://github.com/<owner>/<name>/releases/...`), or null for any other link. */
-    fun repositoryOfReleaseLink(link: String): String? =
-        Regex("""^https://github\.com/([A-Za-z0-9][A-Za-z0-9._-]{0,99})/([A-Za-z0-9._-]{1,100})/releases/.*$""").matchEntire(link)
-            ?.takeIf { it.groupValues[1].any { c -> c != '.' } && it.groupValues[2].any { c -> c != '.' } } // no "." or ".."
-            ?.let { "${it.groupValues[1]}/${it.groupValues[2]}" }
+    fun repositoryOfReleaseLink(link: String): String? {
+        if (!link.startsWith(GITHUB_PREFIX)) return null
+        val parts = link.substring(GITHUB_PREFIX.length).split('/', limit = 4)
+        if (parts.size < 3 || parts[2] != "releases") return null
+        val (owner, name) = parts
+        if (!OWNER.matches(owner) || !NAME.matches(name)) return null
+        if (owner.all { it == '.' } || name.all { it == '.' }) return null // no "." or ".."
+        return "$owner/$name"
+    }
+
+    private const val GITHUB_PREFIX = "https://github.com/"
+    private val OWNER = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
+    private val NAME = Regex("[A-Za-z0-9._-]{1,100}")
 
     const val CHECKSUMS_NAME = "SHA256SUMS.txt"
 
