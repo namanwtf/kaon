@@ -84,6 +84,7 @@ fun SettingsApp(
     versionName: String,
     platform: PlatformActions,
     updates: UpdatesHost = NoUpdates,
+    addonInstall: UpdatesHost = NoUpdates,
 ) {
     val model = rememberPrefsModel(prefs)
     val voiceInstallUrl = voice.installUrl()
@@ -162,9 +163,10 @@ fun SettingsApp(
                         onInstall = { voiceInstallUrl?.let(platform::openUrl) },
                         onOpenSetup = { voice.onboardingIntent()?.let(platform::startIntent) },
                         onBack = { nav = nav.pop() },
+                        addonInstall = addonInstall,
                     )
                     Route.PRIVACY -> PrivacyScreen(model, learned) { nav = nav.pop() }
-                    Route.UPDATES -> UpdatesScreen(updates, versionName, platform::openUrl) { nav = nav.pop() }
+                    Route.UPDATES -> UpdatesScreen(updates, versionName, platform::openUrl, { nav = nav.pop() }, onOpenVoice = { nav = nav.push(Route.VOICE) })
                     Route.ABOUT -> AboutScreen(
                         versionName = versionName,
                         onOpenLicences = { nav = nav.push(Route.LICENCES) },

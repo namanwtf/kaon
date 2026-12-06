@@ -84,6 +84,32 @@ exactly the installed app's certificates; never a downgrade, never a pre-release
 *Not covered.* A compromised GitHub release is only caught by the signing-key check, not by the checksum (the checksum
 list is in the same release). Nothing here has run on a real phone yet.
 
+## The Kaon Voice add-on is downloaded and installed from the keyboard's settings (0.1.6)
+**Date:** December 2026. **Decided by:** the project owner's request: the add-on should install inside the app, like the
+keyboard's own update, instead of sending the user to a browser page.
+
+*What was chosen.* Settings, Voice typing gets **Download add-on (about 60 MB)** (and, with the add-on installed, **Check for
+add-on update** / **Update add-on**). One tap asks GitHub for the latest release, downloads and verifies the add-on, and hands
+it to Android's installer (which asks the user to confirm). It is the keyboard's updater, generalised by a small `UpdateTarget`
+(which package, which asset name, which size limit): no second copy of the code, no new permission, no new host, no new
+component. The add-on stays offline and unchanged; `tools/privacy_check.py --voice` still fails it on `INTERNET`.
+
+*Rules kept.* Network only on a tap; HTTPS to the same four hosts; every redirect hop checked; the file is accepted only when
+its SHA-256 is in the release's `SHA256SUMS.txt`, its package is `io.github.namanwtf.kaon.voice`, its version code is higher than
+the installed add-on's (or none is installed) and **all its signing certificates are exactly the keyboard's own** (the add-on
+is signed with the same release key; the existing signer-equality check generalises to "the keyboard's"). An installed
+add-on signed with another key is refused with "uninstall it first" before any request, because Android would refuse the
+update anyway. The size cap for the add-on is 128 MB (the keyboard's stays at 100 MB): about twice the add-on's size, so a
+model change does not need a new keyboard build, and still a fixed bound.
+
+*Alternatives considered.* (1) Keep the browser link only: nothing verified, and the user does the work; kept as the small
+"Open the download page instead" fallback. (2) Make the add-on update itself: it would need `INTERNET`, which it must never have.
+(3) A separate downloader app: one more thing to install first, which is the problem being solved.
+
+*Cost.* The keyboard's reachable network code grows by one more caller of the same code path (the Voice typing screen); the
+isolation tests and the APK check name the new classes and still prove that the keyboard cannot reach them. Nothing has run
+against the real GitHub or a real installer yet (see UPDATES.md, "Not verified").
+
 ## One language, two lists: the app's list owns it, the system follows
 
 The keyboard has two notions of "language": the layouts the user turned on in Settings (`enabled_layouts`, what the globe key

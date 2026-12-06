@@ -18,6 +18,7 @@ import io.github.namanwtf.kaon.updater.UpdateError
 import io.github.namanwtf.kaon.updater.UpdateException
 import io.github.namanwtf.kaon.updater.UpdateOffer
 import io.github.namanwtf.kaon.updater.UpdateState
+import io.github.namanwtf.kaon.updater.UpdateTarget
 import io.github.namanwtf.kaon.updater.UrlConnectionClient
 import java.io.File
 import java.util.concurrent.Executor
@@ -39,7 +40,17 @@ class UpdateController(
     private val onMain: (() -> Unit) -> Unit,
     private val launch: (Intent) -> Boolean,
     override val canSelfUpdate: Boolean,
+    /**
+     * True for the Kaon Voice add-on: one tap on [download] with nothing offered yet asks GitHub, downloads, verifies and hands
+     * the file to Android's installer (Android's confirmation is the user's last word), and an attempt that is cancelled,
+     * dismissed or refused in the installer ends at the start rather than at an offer. The keyboard's own update keeps its
+     * three separate taps.
+     */
+    private val chain: Boolean = false,
 ) : UpdatesHost {
+
+    /** Called on the main thread when Android reports that the install succeeded (the add-on is there now). */
+    var onInstalled: (() -> Unit)? = null
 
     override var state: UpdateState by mutableStateOf(UpdateState.Idle)
         private set
@@ -62,28 +73,46 @@ class UpdateController(
 
     private fun set(s: UpdateState) = onMain { state = s }
 
-    override fun check() {
+    override fun check() = startCheck(thenDownload = false)
+
+    private fun startCheck(thenDownload: Boolean) {
         if (state.busy) return
         val token = CancelToken()
         cancel = token
         state = UpdateState.Checking
         background.execute {
             val result = run(token) { engine -> engine.check(token) }
-            set(
-                when (result) {
-                    is Outcome.Done -> when (val r = result.value) {
-                        is CheckResult.Available -> UpdateState.Available(r.offer)
-                        is CheckResult.UpToDate -> UpdateState.UpToDate(r.latest.toString())
-                    }
-                    is Outcome.Error -> if (result.error.kind == ErrorKind.CANCELLED) UpdateState.Idle else UpdateState.Failed(result.error)
-                },
-            )
+            // a Cancel that came just after the answer must not let the same tap go on: the chain then ends at the start
+            val cancelledLate = thenDownload && token.isCancelled && result is Outcome.Done
+            val next = when (result) {
+                is Outcome.Done -> when (val r = result.value) {
+                    is CheckResult.Available -> UpdateState.Available(r.offer)
+                    is CheckResult.UpToDate -> UpdateState.UpToDate(r.latest.toString())
+                }
+                is Outcome.Error -> if (result.error.kind == ErrorKind.CANCELLED) UpdateState.Idle else UpdateState.Failed(result.error)
+            }
+            set(if (cancelledLate) UpdateState.Idle else next)
+            // the same tap goes on to the download (posted after the state above, so it sees it)
+            val done = (result as? Outcome.Done)?.value as? CheckResult.Available
+            if (thenDownload && done != null && !token.isCancelled) {
+                onMain { if (!token.isCancelled && (state as? UpdateState.Available)?.offer === done.offer) download() }
+            }
         }
     }
 
     override fun download() {
-        val offer = offerOf(state) ?: return
+        val offer = offerOf(state)
         if (state.busy) return
+        if (offer == null) {
+            // nothing offered yet: for the add-on that is the one tap on "Download add-on", which asks GitHub first
+            if (!chain) return
+            if (!canSelfUpdate) {
+                state = UpdateState.Failed(UpdateError(ErrorKind.TEST_BUILD)) // before any request
+                return
+            }
+            startCheck(thenDownload = true)
+            return
+        }
         if (!canSelfUpdate) {
             state = UpdateState.Failed(UpdateError(ErrorKind.TEST_BUILD), offer)
             return
@@ -94,7 +123,7 @@ class UpdateController(
         background.execute {
             var last = 0L
             val result = run(token) { engine ->
-                engine.download(offer, token) { done, total ->
+                engine.download(offer, token, verifying = { set(UpdateState.Verifying(offer)) }) { done, total ->
                     // the screen needs a few updates a second, not one per chunk
                     val now = System.nanoTime()
                     if (now - last > 150_000_000L) {
@@ -104,12 +133,23 @@ class UpdateController(
                 }
             }
             when (result) {
-                is Outcome.Done -> set(UpdateState.Ready(offer, result.value))
+                is Outcome.Done -> {
+                    set(UpdateState.Ready(offer, result.value))
+                    if (chain && !token.isCancelled) onMain { if (!token.isCancelled && state is UpdateState.Ready) install() }
+                }
                 is Outcome.Error ->
-                    set(if (result.error.kind == ErrorKind.CANCELLED) UpdateState.Available(offer) else UpdateState.Failed(result.error, offer))
+                    set(if (result.error.kind == ErrorKind.CANCELLED) backToStart(offer) else UpdateState.Failed(result.error, offer))
             }
         }
     }
+
+    /** Clears [onInstalled] only if it is still [owner]'s: a recreated settings screen may already have set its own. */
+    fun clearInstalledHook(owner: () -> Unit) {
+        if (onInstalled === owner) onInstalled = null
+    }
+
+    /** Where a cancelled, dismissed or refused attempt lands: the offer again for the keyboard, the start for the add-on. */
+    private fun backToStart(offer: UpdateOffer): UpdateState = if (chain) UpdateState.Idle else UpdateState.Available(offer)
 
     override fun install() {
         val current = state
@@ -157,8 +197,11 @@ class UpdateController(
                 state = UpdateState.WaitingForConfirmation(offer)
                 installer.openConfirmation(event.confirm)
             }
-            InstallEvent.Success -> { file.delete(); installFile = null; pendingConfirmation = null; state = UpdateState.Idle }
-            InstallEvent.Aborted -> { file.delete(); installFile = null; pendingConfirmation = null; state = UpdateState.Available(offer) }
+            InstallEvent.Success -> {
+                file.delete(); installFile = null; pendingConfirmation = null; state = UpdateState.Idle
+                onInstalled?.invoke()
+            }
+            InstallEvent.Aborted -> { file.delete(); installFile = null; pendingConfirmation = null; state = backToStart(offer) }
             is InstallEvent.Failed -> {
                 file.delete()
                 installFile = null
@@ -189,7 +232,7 @@ class UpdateController(
             installFile?.delete()
             installFile = null
             pendingConfirmation = null
-            state = UpdateState.Available(offer)
+            state = backToStart(offer)
             return
         }
         if (s.busy) return
@@ -246,13 +289,24 @@ class UpdateController(
         @Volatile
         private var instance: UpdateController? = null
 
+        @Volatile
+        private var addonInstance: UpdateController? = null
+
         /** The one controller of this process, created by the first settings screen that asks (never by the keyboard service). */
         fun get(context: Context): UpdateController = instance ?: synchronized(this) {
             instance ?: create(context.applicationContext).also { instance = it }
         }
 
+        /**
+         * The one controller of this process for the Kaon Voice add-on (Settings, Voice typing), created by the first settings
+         * screen that asks. Its own work folder, its own installer sessions and its own thread: nothing is shared with the
+         * keyboard's update, so each cleans up only after itself.
+         */
+        fun addon(context: Context): UpdateController = addonInstance ?: synchronized(this) {
+            addonInstance ?: createAddon(context.applicationContext).also { addonInstance = it }
+        }
+
         private fun create(app: Context): UpdateController {
-            val main = Handler(Looper.getMainLooper())
             val workDir = File(app.cacheDir, "updates")
             return UpdateController(
                 uiPrefs = UiPrefs.from(app),
@@ -261,10 +315,31 @@ class UpdateController(
                 },
                 installer = SessionInstallerGateway(app),
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-updater").apply { isDaemon = true } },
-                onMain = { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) },
+                onMain = mainThread(),
                 launch = { intent -> runCatching { app.startActivity(intent) }.isSuccess },
                 canSelfUpdate = app.packageName == io.github.namanwtf.kaon.updater.InstalledApp.RELEASE_PACKAGE,
             )
+        }
+
+        private fun createAddon(app: Context): UpdateController {
+            val workDir = File(app.cacheDir, "updates-addon")
+            return UpdateController(
+                uiPrefs = null, // "check when settings open" is the keyboard's switch; the add-on has none
+                engineFactory = {
+                    PackageFacts.addonContext(app)?.let { UpdateEngine(Fetcher(UrlConnectionClient()), it, PackageFacts.inspector(app), workDir) }
+                },
+                installer = SessionInstallerGateway(app, UpdateTarget.VOICE),
+                background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-updater-addon").apply { isDaemon = true } },
+                onMain = mainThread(),
+                launch = { intent -> runCatching { app.startActivity(intent) }.isSuccess },
+                canSelfUpdate = app.packageName == io.github.namanwtf.kaon.updater.InstalledApp.RELEASE_PACKAGE,
+                chain = true,
+            )
+        }
+
+        private fun mainThread(): (() -> Unit) -> Unit {
+            val main = Handler(Looper.getMainLooper())
+            return { block -> if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block) }
         }
     }
 }

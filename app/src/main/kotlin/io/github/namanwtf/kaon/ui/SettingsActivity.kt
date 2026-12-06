@@ -39,6 +39,15 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     // until a tap, or until onCreate below if the user switched "check when settings open" on.
     private val updates by lazy { UpdateController.get(this) }
 
+    // The same for the Kaon Voice add-on (Settings, Voice typing): its own controller, work folder and installer session. It does
+    // nothing until a tap on "Download add-on" or "Check for add-on update".
+    private val addonInstall by lazy { UpdateController.addon(this) }
+
+    private val installedHook: () -> Unit = {
+        voiceState = voice.state()
+        voice.refresh { voiceState = voice.state() }
+    }
+
     private var imeStatus by mutableStateOf(ImeStatus.NONE)
     private var voiceState by mutableStateOf(VoiceAddonState.NOT_INSTALLED)
 
@@ -57,8 +66,14 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 versionName = BuildConfig.VERSION_NAME,
                 platform = this,
                 updates = updates,
+                addonInstall = addonInstall,
             )
         }
+        // when Android reports that the add-on is installed, read its state again at once (it asks the add-on about its microphone
+        // permission and model), so the screen goes on to "open the add-on once" without a restart; the activity can be recreated
+        // (fold, rotation), so the hook is set here and cleared in onDestroy
+        addonInstall.onInstalled = installedHook
+        addonInstall.cleanLeftovers()
         // Leftovers of an earlier update are removed at every start, also when Android restored the screen after the process
         // had been killed (it does nothing while a download or an install of this process is under way). The opt-in check
         // runs only for a fresh start from the launcher or the system's keyboard settings entry (action MAIN), not after a
@@ -78,6 +93,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
     }
 
     override fun onDestroy() {
+        addonInstall.clearInstalledHook(installedHook) // not a newer activity's hook, if it was set first
         voice.release()
         super.onDestroy()
     }

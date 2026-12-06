@@ -12,6 +12,7 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import io.github.namanwtf.kaon.updater.ErrorKind
 import io.github.namanwtf.kaon.updater.UpdateException
+import io.github.namanwtf.kaon.updater.UpdateTarget
 import io.github.namanwtf.kaon.updater.VerifiedApk
 import java.io.File
 import java.io.OutputStream
@@ -82,6 +83,14 @@ fun copyVerified(file: File, out: OutputStream, expectedSha256: String): Long {
     return total
 }
 
+/** The ids of the open sessions [own] (id to the package each was created for) that belong to [sessionPackage]; the rest are left alone. */
+internal fun sessionsToAbandon(own: List<Pair<Int, String?>>, sessionPackage: String): List<Int> =
+    own.filter { it.second == sessionPackage }.map { it.first }
+
+/** The action the installer's result comes back on: one for the keyboard's update, one for the add-on's, so the two never hear each other's answer. */
+internal fun resultAction(appPackage: String, target: UpdateTarget): String =
+    appPackage + if (target.versionedByRelease) ".UPDATE_INSTALL_STATUS" else ".ADDON_INSTALL_STATUS"
+
 /** The few PackageInstaller session calls [runInstallSession] needs, so that its ordering can be tested without a device. */
 interface SessionOps {
     fun create(): Int
@@ -120,10 +129,13 @@ fun runInstallSession(ops: SessionOps, apk: VerifiedApk, cancelled: () -> Boolea
  * manifest, nothing at boot), so no component of this app is exposed for it. No FileProvider is needed either: the file never
  * leaves the app, it is streamed into the session.
  */
-class SessionInstallerGateway(private val context: Context) : InstallerGateway {
+class SessionInstallerGateway(private val context: Context, private val target: UpdateTarget = UpdateTarget.KEYBOARD) : InstallerGateway {
     private val app = context.applicationContext
     @Volatile private var receiver: BroadcastReceiver? = null
     @Volatile private var openSession = -1
+
+    /** The package the session installs: the keyboard replaces itself (whatever its application id), the add-on is the add-on's. */
+    private val sessionPackage: String get() = if (target.versionedByRelease) app.packageName else target.packageName
 
     override fun canInstall(): Boolean = app.packageManager.canRequestPackageInstalls()
 
@@ -133,14 +145,18 @@ class SessionInstallerGateway(private val context: Context) : InstallerGateway {
     override fun install(apk: VerifiedApk, cancelled: () -> Boolean, onEvent: (InstallEvent) -> Unit) {
         val file = apk.file
         val installer = app.packageManager.packageInstaller
-        // sessions an earlier process left behind (killed while waiting) would only pile up
-        installer.mySessions.forEach { s -> runCatching { installer.abandonSession(s.sessionId) } }
+        // sessions an earlier process left behind (killed while waiting) would only pile up; only those of this target's own package
+        // are abandoned, so that neither install ever abandons the other's pending confirmation (every session the keyboard's
+        // update created has the keyboard's package, so its behaviour is unchanged)
+        sessionsToAbandon(installer.mySessions.map { it.sessionId to it.appPackageName }, sessionPackage)
+            .forEach { id -> runCatching { installer.abandonSession(id) } }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(app.packageName)
+            // also Android's own check that the file is the package this session is for
+            setAppPackageName(sessionPackage)
             setSize(file.length())
             if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
         }
-        val action = app.packageName + ".UPDATE_INSTALL_STATUS"
+        val action = resultAction(app.packageName, target)
         unregister()
         val r = object : BroadcastReceiver() {
             override fun onReceive(c: Context, intent: Intent) {

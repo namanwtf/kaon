@@ -128,11 +128,32 @@
     <string name="ui_voice_intro">Kaon Voice is a separate, optional add-on that turns your speech into text on your phone, with no internet. The keyboard only receives the text.</string>
     <string name="ui_voice_intro_unavailable">Voice typing is an optional add-on that this build does not offer.</string>
     <string name="ui_voice_unavailable">Voice typing is not available in this build. The keyboard does not need it.</string>
-    <string name="ui_voice_not_installed">The Kaon Voice add-on is not installed. It is optional, and the keyboard works fully without it. The button opens the download page in your browser; this screen makes no request itself.</string>
-    <string name="ui_voice_untrusted">An add-on is installed, but it is signed with a different key than this keyboard (Kaon changed its signing key in 0.1.3), so the keyboard will not use it. Uninstall the old add-on in Android\'s app settings, then install the new one from the Kaon releases page.</string>
+    <string name="ui_voice_not_installed">The Kaon Voice add-on is not installed. It is optional, and the keyboard works fully without it. When you tap the button, Kaon downloads the add-on from GitHub, checks it, and Android asks you to confirm the install. Nothing is requested before you tap.</string>
+    <string name="ui_voice_untrusted">An add-on is installed, but it is signed with a different key than this keyboard (Kaon changed its signing key in 0.1.3), so the keyboard will not use it and cannot update it. Uninstall the old add-on in Android\'s app settings first; when you come back, this screen offers the new one to download.</string>
     <string name="ui_voice_needs_setup">The add-on is installed. Open it once to allow the microphone and get the speech model ready.</string>
     <string name="ui_voice_ready">The add-on is ready. Use the microphone key on the keyboard to dictate.</string>
-    <string name="ui_voice_install">Install add-on</string>
+    <string name="ui_voice_download">Download add-on (about %1$d MB)</string>
+    <string name="ui_voice_download_page">Open the download page instead</string>
+    <string name="ui_voice_downloading">Downloading the add-on... %1$d%%</string>
+    <string name="ui_voice_downloading_unknown">Downloading the add-on...</string>
+    <string name="ui_voice_verifying">Verifying the download: checksum, package name and signing key...</string>
+    <string name="ui_voice_ready_to_install">Downloaded and verified. Tap Install; Android asks you to confirm.</string>
+    <string name="ui_voice_needs_permission">Android needs your permission before Kaon can install the add-on. Allow it in the screen that opened, come back and tap Install. A download is not kept if Android closes Kaon meanwhile; then tap Download again.</string>
+    <string name="ui_voice_installing">Handing the add-on to Android...</string>
+    <string name="ui_voice_update_hint">Kaon asks GitHub for a newer add-on only when you tap.</string>
+    <string name="ui_voice_check_update">Check for add-on update</string>
+    <string name="ui_voice_up_to_date">Up to date. Kaon Voice %1$s is the newest add-on.</string>
+    <string name="ui_voice_update_available">A newer add-on is available: Kaon Voice %1$s.</string>
+    <string name="ui_voice_update_available_size">A newer add-on is available: Kaon Voice %1$s (about %2$s MB).</string>
+    <string name="ui_voice_update">Update add-on</string>
+    <string name="ui_voice_err_no_addon">The newest release has no Kaon Voice add-on.</string>
+    <string name="ui_voice_err_no_apk">The newest release has no add-on download for this phone.</string>
+    <string name="ui_voice_err_not_newer">The downloaded add-on is not newer than the one you have, so it was deleted.</string>
+    <string name="ui_voice_err_signer">The downloaded add-on is not signed with the same key as this keyboard, so it was deleted.</string>
+    <string name="ui_voice_err_old_key">The add-on on this phone is signed with a different key than this keyboard. Uninstall it in Android\'s app settings first, then download it again here.</string>
+    <string name="ui_voice_err_test_build">This is a test build: it is not signed with Kaon\'s release key, so it cannot install the release add-on. Use the download page instead.</string>
+    <string name="ui_voice_err_install">Android did not install the add-on.</string>
+    <string name="ui_voice_err_install_detail">Android did not install the add-on: %1$s</string>
     <string name="ui_voice_open_setup">Open add-on setup</string>
     <string name="ui_voice_section_dictation">Dictation</string>
     <string name="ui_voice_key">Microphone key</string>
@@ -144,7 +165,7 @@
     <string name="ui_voice_how_title">How it works</string>
     <string name="ui_voice_how_body">Tap the microphone key, speak, and tap it again when you are done. The text is typed where the cursor is, and never sent for you. One backspace right after removes all of it. Nothing is dictated into a password field, and nothing from a dictation is learned in an incognito field.</string>
     <string name="ui_voice_privacy_title">Why it is a separate app</string>
-    <string name="ui_voice_privacy_body">The keyboard has no microphone access. The add-on holds the only microphone permission, has no internet access at all, and listens only while you are dictating. The update check you start yourself is the only thing in Kaon that goes online, and it sends nothing you dictate or type. Your speech is turned into text on your phone and never leaves it.</string>
+    <string name="ui_voice_privacy_body">The keyboard has no microphone access. The add-on holds the only microphone permission, has no internet access at all, and listens only while you are dictating. The only things in Kaon that go online are the update check and the add-on download, and only when you tap; neither sends anything you dictate or type. Your speech is turned into text on your phone and never leaves it.</string>
 
     <!-- privacy -->
     <string name="ui_privacy_title">Privacy</string>

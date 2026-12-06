@@ -248,7 +248,7 @@ jobs:
             echo "**Which APK?** Almost every phone: \`kaon-$VERSION-arm64-v8a.apk\`. Older 32-bit phones: \`armeabi-v7a\`; emulators: \`x86_64\`; unsure: \`universal\`."
             if [ "$voice_published" = 1 ]; then
               echo
-              echo "**Offline dictation (optional):** install \`kaon-voice-$VOICE_VERSION-<same ABI>.apk\` (Kaon Voice add-on, about 60 MB with the speech model) next to the keyboard and open it once to allow the microphone. The keyboard has no microphone access, and goes online only when you tap Check for updates in its settings; the add-on has no internet access."
+              echo "**Offline dictation (optional):** install \`kaon-voice-$VOICE_VERSION-<same ABI>.apk\` (Kaon Voice add-on, about 60 MB with the speech model) next to the keyboard (or tap Download add-on in the keyboard's settings, Voice typing) and open it once to allow the microphone. The keyboard has no microphone access, and goes online only when you tap Check for updates or Download add-on in its settings; the add-on has no internet access."
             fi
             echo
             echo "Signing certificate SHA-256: \`$EXPECTED_CERT_SHA256\`"

@@ -53,6 +53,12 @@ enum class ErrorKind {
     /** A debug or QA build: it has another application id than the releases, so a release cannot replace it. */
     TEST_BUILD,
 
+    /** The release carries no Kaon Voice add-on (the keyboard's release page may be a build without one). */
+    NO_ADDON,
+
+    /** The add-on on the phone is signed with another key than this keyboard, so Android would refuse an update over it: uninstall it first. */
+    ADDON_SIGNER_DIFFERS,
+
     /** Android's installer refused or failed ([UpdateError.detail] holds its short message). */
     INSTALL_FAILED,
 }

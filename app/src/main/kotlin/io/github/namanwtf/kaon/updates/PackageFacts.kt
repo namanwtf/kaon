@@ -9,6 +9,8 @@ import io.github.namanwtf.kaon.updater.ApkCheck
 import io.github.namanwtf.kaon.updater.ApkFacts
 import io.github.namanwtf.kaon.updater.ApkInspector
 import io.github.namanwtf.kaon.updater.InstalledApp
+import io.github.namanwtf.kaon.updater.UpdateContext
+import io.github.namanwtf.kaon.updater.UpdateTarget
 import io.github.namanwtf.kaon.voiceclient.VoiceProtocol
 import java.io.File
 
@@ -20,15 +22,17 @@ object PackageFacts {
         if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
 
     /** The facts of this installed app, or null if the system cannot tell (no signing certificates). */
-    fun installed(context: Context): ApkFacts? {
+    fun installed(context: Context): ApkFacts? = packageInfo(context, context.packageName)?.let(::facts)
+
+    /** The system's record of [packageName] with its signing certificates, or null when it is not installed (or not visible to us). */
+    private fun packageInfo(context: Context, packageName: String): PackageInfo? {
         val pm = context.packageManager
-        val info = try {
-            if (Build.VERSION.SDK_INT >= 33) pm.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(SIGNATURE_FLAG.toLong()))
-            else @Suppress("DEPRECATION") pm.getPackageInfo(context.packageName, SIGNATURE_FLAG)
+        return try {
+            if (Build.VERSION.SDK_INT >= 33) pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(SIGNATURE_FLAG.toLong()))
+            else @Suppress("DEPRECATION") pm.getPackageInfo(packageName, SIGNATURE_FLAG)
         } catch (_: PackageManager.NameNotFoundException) {
-            return null
+            null
         }
-        return facts(info)
     }
 
     /** The facts of the APK at [file], or null if the system cannot parse it. */
@@ -72,6 +76,23 @@ object PackageFacts {
             }
         }
         return null
+    }
+
+    /**
+     * The phone as the add-on's download sees it: the release add-on's package if it is installed (its facts, its version name),
+     * the keyboard's own certificates as the ones a download must carry, the phone's ABIs. Null when the keyboard's own
+     * signature cannot be read. A debug or QA keyboard may not install it ([UpdateContext.canInstall]): its key is not the
+     * release key.
+     */
+    fun addonContext(context: Context): UpdateContext? {
+        val own = installed(context) ?: return null
+        val info = packageInfo(context, UpdateTarget.VOICE.packageName)
+        val addon = info?.let(::facts)
+        val name = info?.versionName?.removeSuffix("-debug")?.removeSuffix("-qa")
+        return UpdateContext(
+            UpdateTarget.VOICE, addon, name, own.signers, Build.SUPPORTED_ABIS.toList(),
+            canInstall = own.packageName == InstalledApp.RELEASE_PACKAGE,
+        )
     }
 
     fun inspector(context: Context): ApkInspector = ApkInspector { archive(context.applicationContext, it) }
