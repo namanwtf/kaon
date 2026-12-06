@@ -63,6 +63,10 @@ interface TextEditor {
      * and the app's own bookkeeping are kept), after checking that they really are [expected]. Returns false, and does
      * nothing, when that cannot be done safely (the editor cannot tell where its caret is, text is selected, the text
      * differs); the caller then deletes and re-inserts the word.
+     *
+     * Whether the field really took the region cannot be read back without an extra binder call (neither getSurroundingText
+     * nor getTextBeforeCursor says anything about composing spans); [InputLogic] instead watches the field's next selection
+     * report for the missing composing region, which costs nothing.
      */
     fun setComposingRegionBefore(expected: CharSequence): Boolean = false
 

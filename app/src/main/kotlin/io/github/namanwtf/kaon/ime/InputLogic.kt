@@ -129,6 +129,14 @@ class InputLogic(
     private var composingFragment = false
 
     /**
+     * A word was reopened with a composing region and the field has not reported back yet; [sawComposingReport]: this field
+     * has reported a composing region before, so it is one that reports them. A report without one right after the reopen then
+     * means it ignored the region (see [onSelectionUpdate]). Nothing is asked of the field for this.
+     */
+    private var regionPending = false
+    private var sawComposingReport = false
+
+    /**
      * A trackpad drag is under way ([beginCursorBurst] .. [endCursorBurst]): every step then only moves the caret, and what
      * depends on the caret position (strip, capitalisation) is worked out once at the end. [burstDirty]: a step was made
      * and that is still owed. The text around the caret is read once and followed from step to step ([win]).
@@ -198,6 +206,8 @@ class InputLogic(
         previousWordsCache = null
         composingGlued = false
         composingFragment = false
+        regionPending = false
+        sawComposingReport = false
         stateCount = 0
         cursorBurst = false
         burstDirty = false
@@ -265,7 +275,7 @@ class InputLogic(
         pendingSpaceAfter = null
         if (ed.textBefore(1).lastOrNull() != p) return
         val first = next.firstOrNull() ?: return
-        if (isWordChar(first) || TextUtil.OPENERS.indexOf(first) >= 0) ed.commitText(" ")
+        if (first.isLetterOrDigit() || TextUtil.OPENERS.indexOf(first) >= 0) ed.commitText(" ")
     }
 
     private fun clearFlagsAfterPlainCommit() {
@@ -300,9 +310,6 @@ class InputLogic(
         afterEdit()
     }
 
-    /** A letter, a digit, or a combining mark (the vowel signs that end most Hindi words are marks, not letters). */
-    private fun isWordChar(c: Char) = c.isLetterOrDigit() || TextUtil.isLetterOrMark(c.code)
-
     /** What a double space turns into: a full stop and a space, or the Devanagari danda for Hindi. */
     private fun sentenceEnd(): String = if (locale.startsWith("hi", ignoreCase = true)) "\u0964 " else ". "
 
@@ -310,10 +317,12 @@ class InputLogic(
         if (!config.doubleSpacePeriod || !smartText || composing.isNotEmpty()) return false
         if (lastSpaceAt == NEVER || now - lastSpaceAt > DOUBLE_SPACE_MS) return false
         if (ed.hasSelection()) return false
-        val before = ed.textBefore(2)
-        if (before.length < 2 || before[1] != ' ') return false
-        val c = before[0]
-        if (!(isWordChar(c) || TextUtil.PERIOD_AFTER.indexOf(c) >= 0)) return false
+        // a few characters back: the vowel signs that end Hindi words are marks that belong to the letter under them
+        val before = ed.textBefore(DOUBLE_SPACE_LOOKBACK)
+        val sp = before.length - 1
+        if (sp < 1 || before[sp] != ' ') return false
+        val c = before[sp - 1]
+        if (!(c.isLetterOrDigit() || TextUtil.PERIOD_AFTER.indexOf(c) >= 0 || TextUtil.endsInWord(before, sp))) return false
         ed.deleteSurroundingText(1, 0)
         ed.commitText(sentenceEnd())
         lastSpaceAt = NEVER
@@ -561,6 +570,7 @@ class InputLogic(
         // attached to the text (spans, links) and sees no edit; where that is not possible, rewrite it
         val reopened = ed.setComposingRegionBefore(word)
         if (!reopened) ed.deleteSurroundingText(word.length, 0)
+        regionPending = reopened
         composing.setLength(0)
         composing.append(word)
         if (!reopened) ed.setComposingText(composing)
@@ -654,6 +664,8 @@ class InputLogic(
         val ed = editor ?: return null
         val cand = candidates.getOrNull(index) ?: return null
         if (!provider.forgetWord(cand.text, languageId)) return null
+        // the strip now shows what the field's text asks for, not the swipe's alternatives: a tap must not swap the swiped word
+        lastSwipe = null
         refreshSuggestions()
         return cand.text
     }
@@ -713,10 +725,20 @@ class InputLogic(
         val ed = editor ?: return
         val now = clock()
         val known = ed.expectedSelection(probe)
+        if (candStart >= 0) sawComposingReport = true
         if (known) {
-            if (matchesOwnState(selStart, selEnd, candStart, candEnd, now)) return
-            // some editors (web views) never report a composing region: the cursor where we left it is still our echo
-            if (composing.isNotEmpty() && candStart < 0 && candEnd < 0 && selStart == probe[0] && selEnd == probe[1]) return
+            if (matchesOwnState(selStart, selEnd, candStart, candEnd, now)) {
+                if (candStart >= 0) regionPending = false
+                return
+            }
+            // some editors (web views) never report a composing region: the cursor where we left it is still our echo, unless
+            // this one does report them and has just been asked to reopen a word: it then ignored the region, and typing on
+            // would insert the word again instead of replacing it, so the word is dropped from composing (it stays in the text)
+            if (composing.isNotEmpty() && candStart < 0 && candEnd < 0 && selStart == probe[0] && selEnd == probe[1]) {
+                val ignored = regionPending && sawComposingReport
+                regionPending = false
+                if (!ignored) return
+            }
         }
         val fits = composing.isNotEmpty() && candStart >= 0 && candEnd >= 0 && selStart == candEnd && selEnd == candEnd &&
             candEnd - candStart == composing.length
@@ -907,8 +929,9 @@ class InputLogic(
         val rejectedAs = rejectedCorrection
         if (allowCorrection && config.autoCorrect && profile.autoCorrect && typed != rejectedWord) {
             val fix = candidates.firstOrNull { it.autoCorrect }
-            // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence
-            val loneI = separator == "." && typed.codePointCount(0, typed.length) == 1 && fix?.text.equals(typed, ignoreCase = true)
+            // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence, and before a
+            // bracket it is a list marker ("i)")
+            val loneI = (separator == "." || separator == ")") && typed.codePointCount(0, typed.length) == 1 && fix?.text.equals(typed, ignoreCase = true)
             if (fix != null && fix.text != typed && !loneI) out = fix.text
         }
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1).lastOrNull()
@@ -1017,6 +1040,7 @@ class InputLogic(
     }
 
     private inline fun TextEditor.batch(block: () -> Unit) {
+        regionPending = false
         beginBatchEdit()
         try {
             block()
@@ -1035,6 +1059,7 @@ class InputLogic(
         const val DOUBLE_SPACE_MS = 1100L
         private const val NEVER = Long.MIN_VALUE
         private const val WORD_LOOKBACK = 64
+        private const val DOUBLE_SPACE_LOOKBACK = 8
 
         /** Characters either side of the caret the trackpad looks at to find where a step lands. */
         private const val MOVE_LOOKBACK = 64

@@ -33,7 +33,8 @@ class InputLogicFixesTest {
         var suggestionCalls = 0
         var shiftCalls = 0
         var shift = AutoShift.NONE
-        override fun onSuggestions(candidates: List<Candidate>) { suggestionCalls++ }
+        var strip: List<Candidate> = emptyList()
+        override fun onSuggestions(candidates: List<Candidate>) { suggestionCalls++; strip = candidates }
         override fun onAutoShift(shift: AutoShift) { shiftCalls++; this.shift = shift }
     }
 
@@ -77,10 +78,14 @@ class InputLogicFixesTest {
     @Test
     fun theRestOfAWordTypedAfterHoldingBackspaceIsNotJudgedAlone() {
         provider.respond = { r -> if (r.composing == "rld") listOf(Candidate("old", autoCorrect = r.allowAutoCorrect)) else emptyList() }
-        val ed = FakeTextEditor("wo")
+        val ed = FakeTextEditor("world")
         logic.startInput(ed, profile())
+        repeat(3) { logic.onDelete(1) } // held: the word is not reopened, and the field is left with "wo"
+        assertEquals("wo|", ed.dump())
+        assertFalse(logic.isComposing)
         type("rld ")
         assertEquals("world ", ed.text.toString())
+        assertTrue(provider.requests.filter { it.composing == "rld" }.none { it.allowAutoCorrect })
     }
 
     @Test
@@ -122,8 +127,14 @@ class InputLogicFixesTest {
 
     @Test
     fun aDragReadsTheTextAroundTheCaretOnceAndRefreshesOnlyAtTheEnd() {
-        val ed = FakeTextEditor(longText, 100)
+        // with nothing typed the strip shows the word before the caret, so it shows where the caret is
+        provider.respond = { r -> if (r.composing.isEmpty()) listOf(Candidate(r.previousWords.lastOrNull() ?: "-", CandidateKind.NEXT_WORD)) else emptyList() }
+        val ed = FakeTextEditor(longText, 110)
         logic.startInput(ed, profile())
+        val wordAt100 = TextUtil.previousWords(longText.substring(0, 110), 0, 1).last()
+        val wordAt90 = TextUtil.previousWords(longText.substring(0, 100), 0, 1).last()
+        assertTrue(wordAt100 != wordAt90)
+        assertEquals(listOf(wordAt100), recorder.strip.map { it.text })
         val strip = recorder.suggestionCalls
         val shifts = recorder.shiftCalls
         val before = ed.textBeforeCalls
@@ -131,15 +142,17 @@ class InputLogicFixesTest {
         val checks = ed.selectionChecks
         logic.beginCursorBurst()
         repeat(10) { logic.moveCursor(-1) }
-        assertEquals(90, ed.cursor)
+        assertEquals(100, ed.cursor)
         assertEquals(before + 1, ed.textBeforeCalls, "one read of the text before the caret for the whole drag")
         assertEquals(after + 1, ed.textAfterCalls)
         assertEquals(checks + 1, ed.selectionChecks)
         assertEquals(strip, recorder.suggestionCalls, "no strip work during the drag")
+        assertEquals(listOf(wordAt100), recorder.strip.map { it.text }, "the strip is not touched during the drag")
         assertEquals(shifts, recorder.shiftCalls, "no capitalisation work during the drag")
         logic.endCursorBurst()
         assertEquals(strip + 1, recorder.suggestionCalls)
         assertEquals(shifts + 1, recorder.shiftCalls)
+        assertEquals(listOf(wordAt90), recorder.strip.map { it.text }, "at the end the strip follows the caret's final place")
     }
 
     @Test
@@ -258,6 +271,20 @@ class InputLogicFixesTest {
     }
 
     @Test
+    fun forgettingAfterASwipeLeavesTheSwipedWordAloneWhenANextWordIsTapped() {
+        provider.respond = { r -> if (r.composing.isEmpty()) listOf(Candidate("next", CandidateKind.NEXT_WORD)) else emptyList() }
+        provider.forgettable = setOf("zorblax")
+        val ed = FakeTextEditor("")
+        logic.startInput(ed, profile())
+        logic.onSwipeWords(listOf("zorblax", "zorbax"))
+        assertEquals("zorblax |", ed.dump())
+        assertEquals("zorblax", logic.onCandidateLongPress(0))
+        assertEquals(listOf("next"), logic.currentCandidates.map { it.text })
+        logic.onCandidate(0)
+        assertEquals("zorblax next |", ed.dump(), "the next word goes after the swiped one, it does not replace it")
+    }
+
+    @Test
     fun aLongPressOnAWordThereIsNothingToForgetDoesNothing() {
         provider.respond = { r -> if (r.composing == "zor") listOf(Candidate("zor", CandidateKind.TYPED), Candidate("zorro", CandidateKind.COMPLETION)) else emptyList() }
         val ed = FakeTextEditor("")
@@ -265,6 +292,61 @@ class InputLogicFixesTest {
         type("zor")
         assertEquals(null, logic.onCandidateLongPress(1))
         assertEquals(null, logic.onCandidateLongPress(2), "no such slot")
+    }
+
+    // ---- review: emoji are not word characters ----
+
+    @Test
+    fun doubleSpaceAfterAnEmojiGivesTwoSpacesNotAFullStop() {
+        for (emoji in listOf("\u2764\uFE0F", "\u2764\uFE0E", "1\uFE0F\u20E3", "\uD83D\uDC4D", "\uD83D\uDC68\u200D\uD83D\uDC69")) {
+            val ed = FakeTextEditor("love you $emoji")
+            logic.startInput(ed, profile())
+            logic.onSpace()
+            now += 200
+            logic.onSpace()
+            assertEquals("love you $emoji  ", ed.text.toString(), emoji)
+        }
+    }
+
+    @Test
+    fun aWordTypedRightAfterAnEmojiIsCorrectedAndLearnedLikeAnyOther() {
+        provider.respond = { r -> if (r.composing == "teh") listOf(Candidate("the", autoCorrect = r.allowAutoCorrect)) else emptyList() }
+        for (emoji in listOf("\u2764\uFE0F", "1\uFE0F\u20E3", "\uD83D\uDC4D")) {
+            provider.committed.clear()
+            val ed = FakeTextEditor(emoji)
+            logic.startInput(ed, profile())
+            type("teh ")
+            assertEquals(emoji + "the ", ed.text.toString(), emoji)
+            assertEquals(listOf("the"), provider.committed, emoji)
+        }
+    }
+
+    // ---- review: a field that ignores the composing region ----
+
+    @Test
+    fun aFieldThatIgnoredTheComposingRegionIsNotComposedInto() {
+        val ed = FakeTextEditor("say hello")
+        logic.startInput(ed, profile())
+        // this field has reported composing regions before
+        type("x")
+        logic.onSelectionUpdate(ed.selStart, ed.selEnd, ed.compositionRange().first, ed.compositionRange().second)
+        logic.onDelete(0) // removes the x
+        logic.onDelete(0) // removes an l and reopens "hell" where it stands
+        assertEquals("say [hell|]", ed.dump())
+        assertTrue(logic.isComposing)
+        // the field took the region but reports none: it did not take it
+        logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        assertFalse(logic.isComposing)
+    }
+
+    @Test
+    fun aFieldThatNeverReportsAComposingRegionKeepsTheReopenedWord() {
+        val ed = FakeTextEditor("say hello")
+        logic.startInput(ed, profile())
+        logic.onDelete(0)
+        assertTrue(logic.isComposing)
+        logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        assertTrue(logic.isComposing, "a web view style field: its report is just the echo")
     }
 
     // ---- M10: Hindi ----

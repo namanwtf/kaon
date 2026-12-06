@@ -96,6 +96,13 @@ class NonProseTokensTest {
     }
 
     @Test
+    fun aLoneIBeforeABracketIsAListMarkerNotThePronoun() {
+        start()
+        type("i) ii) then i ")
+        assertEquals("i) ii) then I ", text())
+    }
+
+    @Test
     fun aLoneIStillBecomesCapitalOnASpaceAndTitlesStillGetTheirCapitalBeforeAPeriod() {
         start()
         type("then i am ")

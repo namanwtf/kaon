@@ -63,6 +63,22 @@ class UserDictionaryTest {
         assertEquals(listOf("qwxz"), u.learnedWords())
     }
 
+    @Test fun capsLockTypingDoesNotChangeTheStoredCase() {
+        val u = dict()
+        repeat(3) { u.learnTypedWord("kaonic", false) }
+        assertEquals(listOf("kaonic"), u.learnedWords())
+        repeat(5) { u.learnTypedWord("KAONIC", false) }
+        assertEquals(listOf("kaonic"), u.learnedWords(), "all-caps typing is not evidence of a capitalised word")
+        // nor does it count as a capital first letter
+        repeat(3) { u.learnTypedWord("kaonic", false) }
+        assertEquals(listOf("kaonic"), u.learnedWords())
+        val v = dict()
+        repeat(2) { v.learnTypedWord("Kaonic", false) }
+        assertEquals(listOf("Kaonic"), v.learnedWords(), "a capital first letter on its own still counts")
+        repeat(4) { v.learnTypedWord("KAONIC", false) }
+        assertEquals(listOf("Kaonic"), v.learnedWords())
+    }
+
     @Test fun dictionaryWordsAreNotLearnedAsNewWords() {
         val u = dict()
         repeat(5) { u.learnTypedWord("hello", knownInDictionary = true) }

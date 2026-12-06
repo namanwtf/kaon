@@ -126,14 +126,19 @@ engine.nextWords(previousWord)                                              // a
    correction would drop a typed apostrophe ("ma'am" is not "mama"); and for German never for a pure "ss" for "ß"
    difference ("weiss" stays; "weiß" is offered as the first suggestion, because Swiss writing uses "ss").
 
-6. (the keyboard, `InputLogic`, adds these before it asks the engine) never for a piece of a larger token: a word typed
+6. (the keyboard, `InputLogic`, adds these before it asks the engine) never for a piece of a larger token (this also stops
+   the engine forcing a dictionary spelling's capitals on it, which is an auto-correct; the automatic shift at a sentence
+   start is separate): a word typed
    right after a digit or one of `@ # / \ _ . - : & + = ~` ("gmail" of john@gmail.com, "ms" of 5ms, "tag" of #tag, "app" of
-   kaon.app) or right after letters of an existing word (the "ing" typed after "work"); a lone "i" before a period is
-   left alone ("i.e."); words are corrected before a closing bracket or quote as well as before a space or punctuation.
+   kaon.app) or right after letters of an existing word (the "ing" typed after "work"); a lone "i" before a period or a
+   closing bracket is left alone ("i.e.", the list marker "i)"); words are corrected before a closing bracket or quote as well as before a space or punctuation.
    Known limit: the first piece of a bare host ("google" of google.com) cannot be told from a word until the period.
    An undone auto-correction is only learned when the word is then finished as typed, not at the undo itself.
    A word typed with the curly apostrophe is looked up as the straight one, and answers come back curly.
-   A long press on a suggestion in the strip forgets a learned word (`SuggestionProvider.forgetWord`).
+   A long press on a suggestion in the strip forgets a word the user taught the keyboard (`SuggestionProvider.forgetWord`;
+   never a word of the dictionary, whose pairs and pick boost stay; on any other word the release picks it as usual).
+   A word with a closing apostrophe that is not a dictionary word once the apostrophe is removed ("po'", "zorblax'") is not
+   learned at all. All-capitals typing does not change a learned word's stored case.
 
 Capitalisation is only forced for the entries of `tools/dicts/proper/en.txt`. The list leaves out every name that is also
 an ordinary lower-case word (mars, mason, ken, joe, sam, leo, ben, dan, mike, harry, led, ram, un...), so a lower-case
