@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.1.5
+
+A bug-fix release from a full read-through of the keyboard. Nothing here has been tried on a real foldable phone yet; it is
+checked by unit tests and by the emulators in CI.
+
+### Changed
+
+- **Swipe left to delete the previous word is now off by default, and swipe right to undo is on.** With swipe typing off, a
+  quick glide to the left from any letter used to delete a whole word. You can switch the delete gesture back on in Settings,
+  Gestures. If you had never touched that switch it follows the new default; a choice you made is kept.
+- **A tap of the space bar right after a swiped, flicked or picked word no longer turns into a full stop.** That word already
+  ends in a space. The next tap is the first space of a double space.
+- **Haptics default to the system keyboard tap.** If you chose a strength yourself it is kept.
+
+### Fixed
+
+- **After folding, unfolding or rotating the phone the keyboard kept its default dark look.** The theme, the background and
+  the navigation bar icons now follow your setting, and the symbols page, Caps Lock and a running dictation stay as they were.
+- **A slide on the keyboard that is too short to be a swipe typed nothing** (most visible on a wide screen). It now types the
+  key under the finger.
+- **Sliding from the edge keys could trigger Android's Back gesture.** The edges of the keyboard now ask the system to keep
+  them for the keyboard. Whether a given phone honours that is not verified.
+- **Two fingers:** a resting second finger no longer drops a swipe word, and a touch that never ended can no longer switch
+  gestures off until the keyboard is hidden.
+- **The space-bar slide could jump the cursor to the wrong place** after the keyboard was hidden and shown again, or after a
+  rotation.
+- **Auto-correct and capital letters no longer touch pieces of emails, web addresses, handles and numbers:** `john@gmail.com`
+  stays as typed, `5ms` stays `5ms`.
+- **Pressing backspace to undo an auto-correction no longer teaches Kaon the typo.** Words ending in an apostrophe or a
+  hyphen are no longer learned, an emoji no longer counts as part of a word, and an all-caps word keeps its case.
+- **A swipe now shows a fading trail**, and a swipe word that arrives after you typed something else is dropped instead of
+  landing in the wrong place.
+- **Swipe typing, flick hints and the long-press popup:** the flick hints come back after a page switch; a long-press on a
+  top-row letter with accents gives the accent, not the digit; the popup no longer opens once your finger has moved away.
+- **The dictionary and your learned words are no longer read on the main thread every time the keyboard opens.** The first
+  keys after it appears can have no suggestions for a moment.
+- **Key shapes:** the Shift, delete and ?123 keys are easier to see in the dark themes, and the enter key's label (such as
+  "Sign in") is fitted to the key instead of running over its neighbours.
+- **Settings:** the first-run steps survive a fold or rotation and no longer get stuck on Back; the language you set in
+  Settings or reset follows into the open keyboard and the system; the update check says so when there is no published
+  release, and keeps working if the repository is renamed; the Kaon Voice add-on says to uninstall an add-on signed with
+  another key and no longer shows "Blocked" after an "Only this time" microphone grant ends; a note appears under the key
+  sound switch when Android's touch sounds are off.
+- **The suggestion bar keeps its height in address and email fields,** so the keyboard no longer changes height between fields.
+
+### Added
+
+- **Long-press a suggestion that Kaon learned to make it forget the word.** A word from the dictionary is unaffected.
+
+### Known limits
+
+- The keyboard still stretches across the whole inner screen of a foldable, with wide, short keys; a narrower layout for big
+  screens is next.
+- There is no emoji panel, no clipboard and no way to type in two languages at once.
+- Slides starting at the very top row can still reach the Back gesture on some phones.
+
 ## 0.1.4
 
 ### Fixed

@@ -20,7 +20,8 @@ gesture handling, voice typing and settings. It offers:
 * **Swipe typing with Kaon's own open-source engine** (no Google gesture library, nothing to download). It is **off by
   default in 0.1.2** and opt-in: turn it on under Settings, Gestures and swipe typing (the first switch). See below.
 * **BlackBerry-style gestures**, each one switchable: flick up from a key to insert its predicted word, swipe left to
-  delete the previous word, swipe down for numbers and symbols, drag on the space bar to move the cursor.
+  delete the previous word (off until you switch it on), swipe down for numbers and symbols, drag on the space bar to move the
+  cursor.
 * **On-device voice typing** that cleans up fillers, stutters and self-corrections and adds punctuation. The speech
   model runs on your phone, only while you dictate, and ships in a separate add-on that has no internet access at all.
 * **Updates you start yourself** (0.1.3): Settings, Updates checks GitHub for a newer release when you tap, then
