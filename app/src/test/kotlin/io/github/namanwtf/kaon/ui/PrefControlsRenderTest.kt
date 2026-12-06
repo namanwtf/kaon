@@ -82,7 +82,7 @@ class PrefControlsRenderTest {
                 Route.LANGUAGES -> LanguagesScreen(model) {}
                 Route.PRIVACY -> PrivacyScreen(model, NoLearnedData, onOpenBackground = {}) {}
                 Route.VOICE -> VoiceScreen(model, VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {})
-                Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}) {}
+                Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}, {})
                 Route.ABOUT -> AboutScreen("1", {}, {}, {}) {}
                 else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")
             }
