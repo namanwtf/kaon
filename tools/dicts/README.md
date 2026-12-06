@@ -13,7 +13,7 @@ venv/bin/python build_dicts.py --langs en,de    # a subset
 Outputs: `<lang>.kdic` for 35 languages (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
 plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which `build_hinglish.py` builds, called last by
 `build_dicts.py`; see the last section), `manifest.tsv` (words, bytes, sha-256) and the hand-written
-`NOTICE.txt` next to them. Total about 10.5 MB; `en.kdic` is 566 KB (60 035 words).
+`NOTICE.txt` next to them. Total about 10.5 MB; `en.kdic` is 613 KB (60 035 words; 566 KB before the per-letter followers of 0.1.7).
 
 ## Pipeline
 
@@ -51,11 +51,16 @@ plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which 
    a listed entry is capitalised whenever it is typed in lower case, and `CorrectnessRegressionTest` checks the words.
 7. **English next-word table**: from the 243 342 Google Books bigrams in symspellpy's data file: both words must be in
    our dictionary and not offensive; the 15 000 most frequent first words keep their 6 most frequent followers
-   (probability = count / total of the kept followers). Then merged with `curated/en_bigrams.txt` (about 100 lines of
-   conversational pairs and sentence starters I wrote, CC0). **This is book text, not chat**: "i am", "thank you" and
+   (probability = count / total of all followers of the word in that file), plus, since 0.1.7, the most frequent follower
+   of each further first letter if it has at least 1 % of the followers (`EXTRA_MIN_SHARE`): the flick-up keys show the
+   best next word per letter, so the table must know more than the six best overall. This adds 48 351 bytes to `en.kdic`
+   (bigram section 189 257 -> 237 608 bytes); the six best and their probabilities are unchanged, so the strip's next words are
+   too. Then merged with `curated/en_bigrams.txt` (about 100 lines of conversational pairs and sentence starters written
+   for Kaon, CC0). The sentence starters (its `^` line, 66 words ordered by how commonly they start a message) get weights
+   that fall smoothly along the list (0.5 x 0.9^rank), so the order counts all the way down. **This is book text, not chat**: "i am", "thank you" and
    "of the" are right, but it has no apostrophes ("i'm") and the curated table only patches the most important gaps.
    Other languages have no bigram table (wordfreq has no bigram data); next-word prediction there comes from the user's
-   own history only.
+   own history only. There are no word triples: none of the licensed sources has them (the Google Books file is bigrams only).
 8. **Write and verify**: `kdic.write_kdic` writes the file, then the independent reader `kdic.KdicFile` decodes it and
    the build asserts that every word, frequency, flag, bigram and cased form round-trips and the list is sorted.
    The module tests (`./gradlew :prediction:test`) additionally load every shipped file with the Kotlin reader, check
@@ -147,3 +152,12 @@ Devanagari Hindi for now (docs/VOICE.md). A romanised output would use the same
 rules (`hinglish_rules.variants`, first spelling) on the recognised text and run in the keyboard (no change to the add-on);
 it is feasible, but the rules give one spelling, English words said in a Hindi sentence come out in Devanagari from the
 recogniser and would need a Devanagari-to-English table, and the rules need to be ported to Kotlin.
+
+## Evaluation of the flick-up words (`eval/`)
+
+`PredictionEngine.flickWords` is measured by `FlickEvaluationTest` (module `:prediction`) on held-out text that no dictionary
+or threshold was built from: the spoken lines of Oscar Wilde's "The Importance of Being Earnest" (1895, Project Gutenberg
+eBook #844, public domain; `eval/extract_play.py` turns the Gutenberg text into one sentence per line, the result is
+`prediction/src/test/resources/flick_eval_play_en.txt`; its first 40 % set the thresholds, the rest is test data), and 119
+everyday messages written for Kaon before the tuning (`flick_eval_chat_en.txt`, CC0). The numbers are in
+`prediction/build/reports/prediction/flick-eval.txt` after a test run; `-Pkaon.tune=flick` prints the calibration table.

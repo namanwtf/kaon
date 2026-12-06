@@ -311,6 +311,11 @@ def build_one(lang, cfg, wf, out_dir, offensive_cache):
     return info
 
 
+# A follower beyond the six best is kept (as the best of its first letter) only if it has at least this share of all the
+# followers of the word in the source table.
+EXTRA_MIN_SHARE = 0.01
+
+
 def english_bigrams(entries, flags):
     """Next-word table: Google Books bigrams (via symspellpy's data file) restricted to our words, top 6
     followers per word, merged with the hand-written conversational table."""
@@ -328,10 +333,19 @@ def english_bigrams(entries, flags):
                 by_first.setdefault(a, []).append((b, int(c)))
 
     table = {}
+    letter_best = {}
     for a, lst in by_first.items():
-        tot = sum(c for _, c in lst)
         lst.sort(key=lambda t: -t[1])
+        tot = sum(c for _, c in lst)
         table[a] = {b: c / tot for b, c in lst[:6]}
+        # the flick-up keys want the best follower of each first letter, not only the six best overall: keep the most
+        # frequent follower of every further letter too, if it is not rare among the followers of the word
+        extra = {}
+        for b, c in lst[6:]:
+            if c / tot < EXTRA_MIN_SHARE:
+                break
+            extra.setdefault(b[0], (b, c / tot))
+        letter_best[a] = extra
 
     def curated_p(rank):
         return max(0.12, 0.45 - 0.07 * rank)
@@ -342,7 +356,8 @@ def english_bigrams(entries, flags):
         key = key.strip().lower()
         fols = [x.lower() for x in rest.split()]
         if key == "^":
-            starts = [(w, _enc(curated_p(i))) for i, w in enumerate([f for f in fols if f in ok])]
+            # sentence starters: a smooth decay along the hand-ordered list, so its order counts all the way down
+            starts = [(w, _enc(max(0.01, 0.5 * 0.9 ** i))) for i, w in enumerate([f for f in fols if f in ok])]
             continue
         if key not in ok:
             continue
@@ -352,6 +367,10 @@ def english_bigrams(entries, flags):
     out = {}
     for a, d in table.items():
         top = sorted(d.items(), key=lambda t: -t[1])[:6]
+        letters = {b[0] for b, _ in top}
+        for letter, (b, p) in sorted(letter_best.get(a, {}).items()):
+            if letter not in letters and b not in d:
+                top.append((b, p))
         out[a] = [(b, _enc(p)) for b, p in top]
     return out, starts
 

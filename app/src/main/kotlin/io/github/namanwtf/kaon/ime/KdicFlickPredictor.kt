@@ -11,11 +11,16 @@ import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
 /**
- * The words of the flick-up gesture from the prediction engine ([PredictionEngine.flickWords]): on each letter key the best
- * word that continues what is being typed with that letter, or, with nothing typed, the best next word that starts with it
- * (after the previous word: "thank" puts "you" on the y key). Words the user picked or typed often rank higher, so the
- * hints follow the person: the engine reads the learned words, picks and word pairs from memory, so a word the user keeps
- * choosing can take a key even when a more frequent word of the same letter exists.
+ * The words of the flick-up gesture from the prediction engine ([PredictionEngine.flickWords]): on a letter key the word that
+ * continues what is being typed with that letter, or, with nothing typed, the next word that starts with it (after the previous
+ * word: "thank" puts "you" on the y key; at the start of a sentence the common first words: I, The, We, Hi...). By default a key
+ * shows a word only where the sentence so far gives real evidence for it (the dictionary's word pairs and sentence starters,
+ * the user's own pairs, the typed letters), so keys without a likely word stay empty; [setFillEveryKey] (the "Fill every key
+ * with a word" setting) brings back the 0.1.6 rule, which fills every key, from plain frequency where nothing else speaks.
+ * The strip's best word, when it continues what was typed, is always the word of its key, so the two never disagree.
+ * Words the user picked or typed often rank higher, so the hints follow the person: the engine reads the learned words, picks
+ * and word pairs from memory, so a word the user keeps choosing can take a key even when a more frequent word of the same
+ * letter exists.
  *
  * It is a question, not a learning event: this class reads learned data and writes nothing, and a request from an incognito
  * field gets no words at all (the typing logic never asks for those, this is the second lock). What a flick inserts is
@@ -55,6 +60,14 @@ class KdicFlickPredictor(
 
     @Volatile
     private var readyListener: Runnable? = null
+
+    /** The "Fill every key with a word" setting: the 0.1.6 rule. Off (the default): only words the context speaks for. */
+    @Volatile
+    private var fillEveryKey = false
+
+    override fun setFillEveryKey(on: Boolean) {
+        fillEveryKey = on
+    }
 
     override fun setReadyListener(listener: Runnable?) {
         readyListener = listener
@@ -96,8 +109,9 @@ class KdicFlickPredictor(
         if (parts != null && word.isEmpty()) return emptyList() // "l'" : nothing to complete yet
         val previous = request.previousWords.lastOrNull()?.let { Elision.content(it, lang) }?.takeIf { it.isNotEmpty() }
 
-        val found = b.engine.flickWords(word, previous, atSentenceStart = request.previousWords.isEmpty())
-        val out = ArrayList<FlickWord>(found.size)
+        val every = fillEveryKey
+        val found = b.engine.flickWords(word, previous, atSentenceStart = request.previousWords.isEmpty(), fillEveryKey = every)
+        val out = ArrayList<FlickWord>(found.size + 1)
         for (s in found) {
             val full = head + s.text
             // the gesture inserts the word in place of what was typed, so it must continue it, letter for letter (accents
@@ -105,7 +119,25 @@ class KdicFlickPredictor(
             if (!b.engine.continues(typed, full)) continue
             out += FlickWord(CaseText.lower(full[typed.length].toString(), dictionary.locale), full)
         }
+        if (!every) putStripTopFirst(out, typed, candidates, b.engine, dictionary)
         return out
+    }
+
+    /**
+     * The strip's best word (its first candidate after the typed word) is the word of its key: what the middle of the strip
+     * offers, a flick on that key inserts. It replaces the key's word if the two differ and comes first. Nothing changes when
+     * that word does not continue what was typed (a correction) or is already there.
+     */
+    private fun putStripTopFirst(out: ArrayList<FlickWord>, typed: String, candidates: List<Candidate>, engine: PredictionEngine, dictionary: KdicDictionary) {
+        val top = candidates.firstOrNull { it.kind != CandidateKind.TYPED }?.text ?: return
+        if (!engine.continues(typed, top)) return
+        val cp = top.codePointAt(typed.length)
+        if (!Character.isLetter(cp) && Character.getType(cp) != Character.NON_SPACING_MARK.toInt() && Character.getType(cp) != Character.COMBINING_SPACING_MARK.toInt()) return
+        val letter = CaseText.lower(String(Character.toChars(cp)), dictionary.locale)
+        val at = out.indexOfFirst { it.letter == letter }
+        if (at == 0 && out[0].word == top) return
+        if (at >= 0) out.removeAt(at)
+        out.add(0, FlickWord(letter, top))
     }
 
     override fun prepare(languageId: String) {

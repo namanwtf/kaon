@@ -35,8 +35,9 @@ class FlickWordsTest {
         assertTrue(byLetter['e']?.text in listOf("the", "then", "there", "them", "these"), byLetter['e']?.text)
     }
 
+    // 0.1.6 rule ("Fill every key with a word"); the contextual default leaves keys without evidence empty (FlickContextTest)
     @Test fun nothingTypedGivesAWordForMostLetters() {
-        val words = en.flickWords("")
+        val words = en.flickWords("", fillEveryKey = true)
         val firsts = words.map { it.text.lowercase()[0] }
         assertEquals(firsts.distinct(), firsts)
         assertTrue(firsts.size >= 20, "only ${firsts.size} letters have a word")
@@ -128,7 +129,8 @@ class FlickWordsTest {
     }
 
     @Test fun rareNamesAndCodesDoNotFillLetterSlots() {
-        fun texts(e: PredictionEngine, typed: String) = e.flickWords(typed).map { it.text.lowercase() }
+        // the 0.1.6 rule: it fills keys from frequency, so this is where junk could get in
+        fun texts(e: PredictionEngine, typed: String) = e.flickWords(typed, fillEveryKey = true).map { it.text.lowercase() }
         val fr = TestDicts.engine("fr")
         val i = texts(en, "i")
         for (junk in listOf("ix", "iwo", "izmir", "ike")) assertTrue(junk !in i, "$junk in $i")
@@ -139,15 +141,18 @@ class FlickWordsTest {
         for (real in listOf("in", "is", "it", "if", "idea", "image")) assertTrue(real in i, "$real missing in $i")
         for (real in listOf("la", "le", "lui", "loi")) assertTrue(real in l, "$real missing in $l")
         // a letter that only has junk shows nothing
-        assertTrue(en.flickWords("i").none { letterOf("i", it) == 'z' })
-        assertTrue(en.flickWords("th").none { letterOf("th", it) == 'w' }, "thwart is too rare: ${texts(en, "th")}")
+        for (every in listOf(true, false)) {
+            assertTrue(en.flickWords("i", fillEveryKey = every).none { letterOf("i", it) == 'z' })
+            assertTrue(en.flickWords("th", fillEveryKey = every).none { letterOf("th", it) == 'w' }, "thwart is too rare: ${texts(en, "th")}")
+        }
     }
 
+    // the floor of the 0.1.6 rule, in its score scale (the contextual rule has its own threshold: FlickContextTest)
     @Test fun theQualityFloorHoldsForEveryPrefix() {
         for ((lang, prefixes) in listOf("en" to listOf("", "a", "s", "t", "th", "pro", "un", "x"), "fr" to listOf("", "l", "d", "ec"), "de" to listOf("", "e", "sch"))) {
             val engine = TestDicts.engine(lang)
             for (p in prefixes) {
-                val words = engine.flickWords(p)
+                val words = engine.flickWords(p, fillEveryKey = true)
                 if (words.isEmpty()) continue
                 val best = words.maxOf { it.score }
                 for (w in words) assertTrue(w.score >= best - 3.5f - 0.01f && w.score >= 2.5f, "$lang '$p': ${w.text} ${w.score} vs best $best")
@@ -155,13 +160,14 @@ class FlickWordsTest {
         }
     }
 
+    // the 0.1.6 rule ("Fill every key with a word")
     @Test fun mostKeysStayFilledWhereRealWordsExist() {
         for ((lang, min) in listOf("en" to 20, "fr" to 24, "de" to 24, "es" to 24, "ru" to 24, "hi" to 30)) {
-            val words = TestDicts.engine(lang).flickWords("")
+            val words = TestDicts.engine(lang).flickWords("", fillEveryKey = true)
             assertTrue(words.size >= min, "$lang: only ${words.size} first letters have a word")
         }
-        assertTrue(en.flickWords("s").size >= 12, en.flickWords("s").joinToString { it.text })
-        assertTrue(en.flickWords("a").size >= 12)
+        assertTrue(en.flickWords("s", fillEveryKey = true).size >= 12, en.flickWords("s", fillEveryKey = true).joinToString { it.text })
+        assertTrue(en.flickWords("a", fillEveryKey = true).size >= 12)
     }
 
     @Test fun hindiVowelSignsAreLettersOfTheirOwn() {
@@ -173,8 +179,9 @@ class FlickWordsTest {
         }
         // the signs are marks, not letters in the Unicode sense: this is what the old check rejected
         assertTrue(!Character.isLetter('\u093e'))
-        // and with nothing typed the first letters come as before
-        assertTrue(hi.flickWords("").size >= 30)
+        // and with nothing typed the first letters come as before (0.1.6 rule; Hindi has no word pairs, so the contextual
+        // rule shows words there only from the user's own pairs)
+        assertTrue(hi.flickWords("", fillEveryKey = true).size >= 30)
     }
 
     @Test fun accentsDoNotHideContinuations() {
@@ -195,8 +202,9 @@ class FlickWordsTest {
         assertTrue(words.isNotEmpty())
         for (w in words) assertTrue(w.text.lowercase().startsWith("sch") && w.text.length > 3, w.text)
         val fr = TestDicts.engine("fr")
-        val accented = fr.flickWords("\u00e9")
+        val accented = fr.flickWords("\u00e9", fillEveryKey = true)
         assertTrue(accented.size >= 8, accented.joinToString { it.text })
+        for (w in fr.flickWords("\u00e9")) assertTrue(fr.continues("\u00e9", w.text), w.text)
         for (w in accented) assertTrue(fr.continues("\u00e9", w.text), w.text)
         assertTrue(accented.any { it.text.startsWith("\u00e9") }, "words that start with the accented letter itself")
     }

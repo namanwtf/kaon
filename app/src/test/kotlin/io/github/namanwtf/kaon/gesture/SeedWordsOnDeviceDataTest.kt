@@ -50,6 +50,9 @@ class SeedWordsOnDeviceDataTest {
 
     @Test
     fun anEmptyFieldGivesTheKeyGAWordAndTheFlickInsertsIt() {
+        // the 0.1.6 rule ("Fill every key with a word") puts a word on g; the contextual default only on keys with a common
+        // first word of a message (the next test)
+        logic.flickPredictor?.setFillEveryKey(true)
         val ed = FakeTextEditor()
         logic.startInput(ed, InputProfile.from(android.text.InputType.TYPE_CLASS_TEXT, 0, null, 0))
         val g = assertNotNull(words.firstOrNull { it.letter == "g" }, "the key g has a word; got ${words.map { it.letter }}")
@@ -59,5 +62,16 @@ class SeedWordsOnDeviceDataTest {
         val text = ed.dump().replace("|", "").trim()
         assertTrue(text.length > 1 && text.startsWith("g", ignoreCase = true), text)
         assertEquals(g.word, text)
+    }
+
+    @Test
+    fun anEmptyFieldGivesTheKeyTTheAndTheFlickInsertsIt() {
+        val ed = FakeTextEditor()
+        logic.startInput(ed, InputProfile.from(android.text.InputType.TYPE_CLASS_TEXT, 0, null, 0))
+        val t = assertNotNull(words.firstOrNull { it.letter == "t" }, "the key t has a word; got ${words.map { it.letter }}")
+        assertEquals("The", t.word)
+        assertTrue(words.none { it.letter == "z" || it.letter == "x" }, "no common first word there: ${words.map { it.word }}")
+        logic.onFlickWord(t.word)
+        assertEquals("The", ed.dump().replace("|", "").trim())
     }
 }
