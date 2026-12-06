@@ -20,9 +20,9 @@ internal object SpaceLabel {
         val base = short.ifEmpty { label }
         // Cut only between user-perceived characters, so a Hindi conjunct, a combining mark or an emoji is never split.
         val breaks = BreakIterator.getCharacterInstance().apply { setText(base) }
-        var n = breaks.last()
+        breaks.last()
         while (true) {
-            n = breaks.preceding(n)
+            val n = breaks.previous()
             if (n <= 0 || n == BreakIterator.DONE) break
             val cut = base.substring(0, n).trimEnd() + ELLIPSIS
             if (measure(cut) <= available) return cut
