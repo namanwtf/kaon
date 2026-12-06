@@ -767,6 +767,7 @@ class KeyboardView(context: Context) : View(context) {
             textPaint.typeface = tf
             hintPaint.typeface = tf
             flickPaint.typeface = tf
+            spaceFitWidth = -1f // the fitted space bar text was measured with the old font
         }
         for (d in icons.special) d.setTint(t.specialKeyText)
         for (d in icons.accent) d.setTint(t.accentKeyText)

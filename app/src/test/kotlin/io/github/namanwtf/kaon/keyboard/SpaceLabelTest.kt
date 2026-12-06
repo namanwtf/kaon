@@ -34,4 +34,25 @@ class SpaceLabelTest {
         assertEquals("", SpaceLabel.fit("", 100f, measure))
         assertEquals("", SpaceLabel.fit("English", 0f, measure))
     }
+
+    @Test fun neverSplitsAHindiConjunctOrAnEmoji() {
+        val hindi = "\u0939\u093F\u0928\u094D\u0926\u0940" // हिन्दी
+        for (w in 0..80 step 5) {
+            val out = SpaceLabel.fit(hindi, w.toFloat(), measure)
+            assertTrue("width $w gave '$out'", measure(out) <= w)
+            val body = out.removeSuffix("\u2026")
+            // a cut never leaves a virama, or the start of a combining sequence, dangling at the end
+            assertTrue("'$out' ends mid-cluster", body.isEmpty() || body.last() != '\u094D')
+        }
+        val family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67 Kaon"
+        for (w in 0..120 step 5) {
+            val out = SpaceLabel.fit(family, w.toFloat(), measure)
+            assertTrue(out.none { Character.isHighSurrogate(it) } || !out.removeSuffix("\u2026").endsWith("\uD83D"))
+        }
+    }
+
+    @Test fun labelStartingWithABracketIsStillFitted() {
+        assertEquals("(QWERTY)", SpaceLabel.fit("(QWERTY)", 100f, measure))
+        assertTrue(measure(SpaceLabel.fit("(QWERTY)", 40f, measure)) <= 40f)
+    }
 }

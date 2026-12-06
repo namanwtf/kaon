@@ -1,5 +1,7 @@
 package io.github.namanwtf.kaon.keyboard
 
+import java.text.BreakIterator
+
 /**
  * Chooses what the space bar shows so the text never spills over the keys beside it.
  *
@@ -16,9 +18,12 @@ internal object SpaceLabel {
         val short = label.substringBefore('(').trim()
         if (short.isNotEmpty() && measure(short) <= available) return short
         val base = short.ifEmpty { label }
-        var n = base.length
-        while (n > 1) {
-            n--
+        // Cut only between user-perceived characters, so a Hindi conjunct, a combining mark or an emoji is never split.
+        val breaks = BreakIterator.getCharacterInstance().apply { setText(base) }
+        var n = breaks.last()
+        while (true) {
+            n = breaks.preceding(n)
+            if (n <= 0 || n == BreakIterator.DONE) break
             val cut = base.substring(0, n).trimEnd() + ELLIPSIS
             if (measure(cut) <= available) return cut
         }
