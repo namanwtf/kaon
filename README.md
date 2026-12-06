@@ -25,7 +25,8 @@ gesture handling, voice typing and settings. It offers:
 * **On-device voice typing**, built into the keyboard, that cleans up fillers, stutters and self-corrections and adds
   punctuation. The speech model runs on your phone, only while you dictate, and your voice never leaves it. The first time you
   tap the mic, Kaon asks for the microphone and offers to download the speech model (about 57 MB) once from its GitHub
-  release; the APK itself stays small. (The older separate Kaon Voice add-on keeps working for people who have it.)
+  release; the APK itself stays small. (People who have the older separate Kaon Voice add-on can keep using it until the
+  model is downloaded: the setup screen offers "Use the Kaon Voice app for now".)
 * **Updates you start yourself** (0.1.3): Settings, Updates checks GitHub for a newer release when you tap, then
   downloads it, verifies it and hands it to Android's installer on two more taps. See [docs/UPDATES.md](docs/UPDATES.md).
 * **A distinctive, Material You design** with smooth animations.
@@ -72,7 +73,8 @@ voice typing is built into the keyboard now. In Obtainium set the APK filter to 
   app). The Kaon Voice add-on still has **no `INTERNET` permission**.
 * **Microphone, since 2026-12: only while you dictate.** The keyboard declares `RECORD_AUDIO` for voice typing. Android asks
   the first time you tap the mic key, never before. The microphone is open only after you tap the mic, with the keyboard on
-  screen, and stops when you tap again, switch fields, close the keyboard, fold or unfold the phone or turn the screen off.
+  screen, and stops when you tap again, switch fields, close the keyboard or turn the screen off (a fold or unfold keeps it
+  going, in the same field).
   Speech is turned into text on the phone; no recording is kept or sent. No foreground service, nothing in the background
   (checked in CI by `tools/privacy_check.py`). The decision and its trade-off: [docs/DECISIONS.md](docs/DECISIONS.md).
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your

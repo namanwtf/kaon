@@ -3,10 +3,16 @@
 Voice typing is **built into the keyboard** (since the owner's decision of 2026-12-06, [DECISIONS.md](DECISIONS.md)). It runs
 OpenAI's Whisper speech model through [whisper.cpp](https://github.com/ggml-org/whisper.cpp) entirely on the phone, inside the
 keyboard's own process. The model is not in the APK: it is downloaded once, on the user's tap. The older separate app, the
-`Kaon Voice` add-on (`io.github.namanwtf.kaon.voice`), still works for people who have it, until the model is downloaded;
-the sections after "Built in" describe it.
+`Kaon Voice` add-on (`io.github.namanwtf.kaon.voice`), can still be used by people who have it until the model is
+downloaded, when they choose it on the setup screen ("Use the Kaon Voice app for now"); the sections after "Built in" describe
+it.
 
 ## Built in
+
+**The mic key.** It is on the keyboard when the *Microphone key* switch is on (the default), the field takes dictation (not
+in password, email, web address, number and phone fields) and the phone is one the native library is built for (arm64-v8a,
+armeabi-v7a, x86_64). Nothing has to be set up first: on a fresh install the key is there and its first tap starts the setup.
+This is one rule, `voiceOffered()` in `dictation/VoiceKeyboardGlue.kt`, for every place that offers dictation.
 
 **First tap of the mic key.** If Kaon may not use the microphone yet, or the speech model is not on the phone, the strip says
 so with a **Set up** button and a small Kaon screen opens at once (`ui/VoiceSetupActivity`, a card over the app being typed
@@ -15,7 +21,9 @@ dictate, and what you say never leaves this phone."* with **Allow** / **Not now*
 ask again, **Open settings** opens Kaon's page in Android's settings); then *"Voice typing needs a speech model of about 57 MB.
 Kaon downloads it once from its release page on GitHub, checks it, and keeps it on this phone. Wi-Fi is recommended."* with
 **Download** / **Cancel**, a progress bar, Cancel during the download, and the reason with **Try again** after a failure;
-then "Voice typing is ready". Nothing is asked at install or when the keyboard starts. The screen is not exported, and the
+then "Voice typing is ready". Someone who has a trusted Kaon Voice add-on installed is also offered **Use the Kaon Voice app
+for now** on the microphone and download steps: the choice (`voice_use_addon`, also a switch in Settings, Voice typing) is
+remembered until the model is downloaded, which clears it. Nothing is asked at install or when the keyboard starts. The screen is not exported, and the
 keyboard starts it by a component name kept in a string resource (`VoiceSetupLauncher`, `voice_setup_component`), so the
 keyboard's code never refers to the settings side that holds the download code.
 
@@ -26,9 +34,15 @@ it ends it releases the microphone and frees the model; between dictations nothi
 detector is opened on first use, and a detector that cannot be loaded falls back to the energy detector. A model that cannot
 be loaded (a damaged file, not enough memory, a missing native library) ends the dictation with "The speech model could not
 be loaded. Download it again." and a Set up button, never with a crash. A native crash while the model runs (the process
-dies) is remembered by the same sentinel scheme as the swipe model's (own file `kaon_voice_guard`), and the built-in engine
-then stays off on that phone ("Voice typing stopped working on this phone, so it is off until the next update") until Kaon
-or the system is updated.
+dies) is remembered by the same sentinel scheme as the swipe model's (own file `kaon_voice_guard`): the sentinel is written on
+the session's decode thread right before the model loads, and a first use counts as proven only when the model loaded **and**
+one transcription returned; any other ending (stopped while loading, no speech, an error) clears the sentinel without proving
+anything. After a crash the built-in engine is off on that phone: the tap uses an installed add-on if there is one; otherwise
+the strip says "Voice typing stopped working on this phone, so it is off. Tap Set up to try again." and the setup screen (and
+Settings, Voice typing) show **Try again**, which forgets the verdict (the next dictation is again a guarded first use; a
+second crash switches it off again). An update of Kaon or of the system also clears it, as before. A new dictation is not
+started while the previous one is still freeing its microphone and model ("Still finishing the last dictation"), so two
+models are never in memory together.
 
 **When the microphone stops.** A second tap (the words are written), typing, another field, the keyboard hiding, closing the
 input, and the screen going off (seen by the keyboard's own root view, `View.onScreenStateChanged`: no broadcast receiver;
@@ -37,11 +51,12 @@ window, the dictation keeps going in the same field and the new window shows it 
 during the fold, the hide stops it like any other hide. If the microphone does not start within 5 s the dictation ends
 with a message, and the add-on gets 8 s to answer (it used to wait for ever).
 
-**Which engine.** On every tap (`KeyboardVoiceEngine`, one file lookup): the downloaded model wins; without it, a trusted
-add-on that is installed is used exactly as before; otherwise the setup opens. The mic key is shown when the *Microphone key*
-switch is on and voice typing is usable without a setup step (the model is downloaded, or the add-on is installed). People
-who have neither see the keyboard exactly as before; they start the setup from Settings, Voice typing (or from the strip's
-microphone button where that exists). This keeps a key off the keyboard that would only open a setup screen.
+**Which engine.** On every tap (`chooseVoiceRoute` in `KeyboardVoiceEngine`; no disk work on the tap: whether the verified
+model is there is read on a background thread when the field starts, `VoiceReadiness`): the downloaded model wins; without
+it, Kaon's own setup opens (microphone, then the download), also when an add-on is installed; the add-on is used only when the
+user chose "Use the Kaon Voice app for now", or when the built-in engine is off after a crash. Every failure of the add-on
+(it stopped, could not be bound, could not load its model, Android silenced its microphone, or it did not answer in 8 s)
+shows a message whose **Set up** button opens the built-in setup.
 
 **The download.** `updater/.../ModelDownload.kt` (`ModelDownloader`, the only network code is still in `:updater`), driven by
 `updates/SpeechModelController` on a tap in the setup screen or in Settings, Voice typing:
@@ -58,20 +73,27 @@ microphone button where that exists). This keeps a key off the keyboard that wou
   `objects.githubusercontent.com`); every hop is checked against the updater's `HostPolicy.GITHUB` (the same four hosts, HTTPS
   only, no new host), with the same generic User-Agent and no other header except `Range`.
 * Each file is written as `<name>.part` in `noBackupFilesDir/voice/`, then hashed; only a file whose SHA-256 matches its pin is
-  renamed (atomically, same folder) to its final name, so the keyboard only ever sees a verified file. A broken connection
+  renamed (atomically, same folder) to its final name, and next to it a pin note `<name>.sha256` holds the pin it was verified
+  against. A file is trusted only when its note equals the pin of the running build (a file without a note, or verified for
+  another build's pin, counts as missing and is downloaded again); checking is a file lookup and a 64-byte read, never a hash
+  of the whole file. A broken connection
   keeps the part and the next try asks for the rest with an HTTP range request (a server that sends the whole file instead
-  starts it over); a wrong hash, a file over its cap, or Cancel deletes the part. Before it starts it checks for the room
+  starts it over, and one whose answer starts at another byte than asked deletes the part); a body without a length that ends
+  before the file's known size is kept as a part and continued; a wrong hash, a file over its cap, or Cancel deletes the part. Before it starts it checks for the room
   still needed plus 50 MB.
 * The release `voice-models-1` is a pre-release that is never marked latest, so the update check, which reads
   `/releases/latest`, never sees it (and would refuse a non-version tag anyway). The job `voice-models` in
-  `.github/workflows/release.yml` creates it (or adds a missing file) from `tools/voice/fetch_models.sh --require-pinned`, and
-  checks what is published against the pins.
+  `.github/workflows/release.yml` creates it (or adds a missing file) from `tools/voice/fetch_models.sh --require-pinned` (the
+  Hugging Face files are taken at pinned commits), and checks what is published against the pins. It runs on main, or on a
+  manual run with its input `voice_models`; it is the only job besides the app release with write access, and an upload that
+  broke off (an asset stuck in the state `starter`) stops it with the command that deletes that asset.
 * **Remove speech model** in Settings, Voice typing deletes the files (after a confirmation); voice typing then asks again.
 
 **Settings, Voice typing.** The speech model (not downloaded with **Download speech model**, downloading with a percentage and
 Cancel, on the phone with its size and **Remove speech model**, or why the last download stopped), a card with **Allow
-microphone** while Kaon may not use it, the three existing switches unchanged, and, only for people who have the add-on:
-while the model is not downloaded, the add-on's cards as in 0.1.6; once it is, a note that the add-on is no longer used with
+microphone** while Kaon may not use it, **Voice typing stopped working** with **Try again** after a crash, the three existing
+switches unchanged, and, below the speech model and only for people who have the add-on: while the model is not downloaded,
+the switch **Use Kaon Voice for now** and the add-on's cards as in 0.1.6; once it is, a note that the add-on is no longer used with
 **Uninstall Kaon Voice** (it opens the add-on's page in Android's settings, where Uninstall is: an uninstall request from the
 app would need `REQUEST_DELETE_PACKAGES`). **Download add-on** is no longer offered to people who do not have it.
 

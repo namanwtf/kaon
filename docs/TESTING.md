@@ -119,6 +119,10 @@ something, a default setting nobody tests) therefore need their own check: the `
 * What it cannot be is an arm64 phone: the emulators are x86_64, so a crash in native code that only arm64 (or one CPU
   feature such as SME) reaches is invisible to it. `NeuralGuard` (in `ime/swipe`) mitigates that class of failure for the
   swipe model; it does not remove it.
+* Every leg also runs `NativeVoiceTest` on its emulator (the debug build, `connectedDebugAndroidTest` with that class only):
+  voice typing's `libkaonwhisper.so` loads in the keyboard app (also with 16 KB memory pages) and its entry points refuse an
+  empty path, a missing file and a file that is not a model without a crash. On a fresh install the mic key is on the
+  keyboard, so a blind tap of the script can open the voice setup screen: the script logs that and closes it with Back.
 * `MinifiedBuildRulesTest` (JVM, seconds) fails when a shipped source looks something up by name (`getIdentifier`,
   `Class.forName`, `ServiceLoader`...): those break under R8 and the resource shrinker unless a keep rule is added.
 
@@ -132,6 +136,22 @@ types `3`, flick up on a letter inserts the first predicted word for it, flick l
 before the cursor, a slide along the space bar moves the cursor, flick down on the symbols key opens the symbols page.
 The flick-up test is the loosest (it needs a word starting with the letter, not a specific one); tighten it when the
 prediction engine's behaviour for it is fixed.
+
+## Voice typing on the emulator
+
+`VoiceMicKeyTest` checks the first tap through the real path: with the *Microphone key* switch on and no model, the key is
+on the keyboard (the robot's layout includes it exactly when `voiceOffered()` says so, and the accessibility node "Dictate"
+is where the robot computes it), and a real touch on it opens the voice setup screen. `VoiceSetupTest` opens that screen the
+way the keyboard does and walks the microphone and download steps without downloading.
+
+`VoiceModelOnDeviceTest` is skipped unless the instrumentation argument `kaonVoiceModel=true` is given; the keyboard job of the
+e2e workflow gives it. It downloads the two model files (about 60 MB) from the `voice-models-1` release with the app's own
+downloader (checked against the pins) into the app's voice folder, loads the model, transcribes a generated 3 s test signal
+(silence and a 440 Hz tone, made in the test: no recording, nobody's voice) once with flash attention off and once on, and
+runs the voice detector. Meanwhile it samples the native heap every 10 ms and the process's PSS every 200 ms and adds a
+`dumpsys meminfo` summary while the model is loaded. The lines go to the logcat tag `KaonVoiceMem` and to
+`/data/local/tmp/kaon-voice-mem.txt`; the workflow prints them at the end of the step and keeps them as
+`e2e-reports/voice-memory.txt`. The files are deleted afterwards. Results: docs/VOICE.md, "Memory".
 
 ## Screenshots
 

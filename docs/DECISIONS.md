@@ -171,13 +171,16 @@ install.
 *What was chosen.* The add-on's engine (whisper.cpp, the Silero voice detector, the clean-up) is now a library module,
 `:voiceengine`, used by both the keyboard and the add-on. The keyboard runs it in its own process, only after a tap on the
 mic key, only while the keyboard is on screen, and frees the model when the dictation ends; nothing is loaded when the keyboard
-starts. On the first tap a small Kaon screen asks for the microphone (Allow / Not now; Android's app settings when it will not
-ask again), then offers the speech model: about 57 MB, downloaded once from the fixed GitHub release `voice-models-1` of this
-repository, checked against the SHA-256 pins compiled into the app (`tools/voice/models.sha256`), kept in the app's private
-no-backup folder. The APK carries the native library only (see VOICE.md for the sizes), not the model.
+starts. The mic key is on the keyboard from a fresh install (the *Microphone key* switch, in fields that take dictation, on
+phones the native library is built for). On its first tap a small Kaon screen asks for the microphone (Allow / Not now;
+Android's app settings when it will not ask again), then offers the speech model: about 57 MB, downloaded once from the fixed
+GitHub release `voice-models-1` of this repository, checked against the SHA-256 pins compiled into the app
+(`tools/voice/models.sha256`), kept in the app's private no-backup folder. The APK carries the native library only (see VOICE.md for the sizes), not the model.
 
-*The old add-on.* Someone who has the Kaon Voice add-on and has not downloaded the model keeps using the add-on, exactly as
-before. Once the model is downloaded the keyboard uses its own engine, and Settings, Voice typing says the add-on can be
+*The old add-on.* Someone who has the Kaon Voice add-on and has not downloaded the model gets Kaon's own setup on the mic tap
+(the owner's decision after review: the add-on had kept the built-in path out of sight), with **Use the Kaon Voice app for
+now**, remembered until the model is downloaded (also a switch in Settings, Voice typing); every failure of the add-on leads
+to the built-in setup. Once the model is downloaded the keyboard uses its own engine, and Settings, Voice typing says the add-on can be
 uninstalled (the button opens its page in Android's settings: an uninstall request would need `REQUEST_DELETE_PACKAGES`, one
 more permission). The in-app "Download add-on" is no longer offered to people who do not have it. The add-on APK is still
 built; whether releases keep shipping it is decided later.
