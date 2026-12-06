@@ -4,7 +4,9 @@ import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.KeyCentre
 import io.github.namanwtf.kaon.prediction.KeyNeighbours
+import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.prediction.PredictionEngine
+import io.github.namanwtf.kaon.prediction.SessionBoost
 import io.github.namanwtf.kaon.prediction.SuggestionKind
 import io.github.namanwtf.kaon.prediction.UserDictionary
 import io.github.namanwtf.kaon.prediction.neighbours
@@ -27,6 +29,10 @@ import java.util.concurrent.RejectedExecutionException
  *    learning, and the "never learn" setting. [InputLogic] already withholds the learning calls there; the flag makes it
  *    hold even if a call slips through.
  *  - French, Italian and Catalan elision ("l'h" -> "l'homme") is handled by [Elision].
+ *  - Words the user typed lately get a small ranking boost that is kept in memory only ([SessionBoost]), and an auto-correction
+ *    the user undid and kept their spelling against is remembered with the learned words and not made again.
+ *  - The dictionaries of the user's other enabled languages (same writing system) only say that a typed word is a real word
+ *    there, so it is not "corrected" into the current language (see `docs/MULTILANGUAGE.md`).
  *
  * The strip shows the typed word first (tap it to keep or learn it), then the suggestions, best first.
  */
@@ -49,7 +55,63 @@ class KdicSuggestionProvider(
         val dictionary: KdicDictionary,
         val keys: KeyNeighbours,
         val engine: PredictionEngine,
-    )
+        /** The other languages this engine was built for (their codes joined), whether or not each could be loaded. */
+        val othersSig: String,
+        val user: UserDictionary,
+    ) {
+        /**
+         * The engine of 0.1.5: no guards, no memory of undone corrections, no recent-word boost, no other languages. Used while
+         * the user's "Careful auto-correct" setting is off. Built on first use (it shares the dictionary and the learned words).
+         */
+        val plain: PredictionEngine by lazy {
+            PredictionEngine(listOf(dictionary), user, keys, PredictionConfig(slipGuards = false, honourReverted = false))
+        }
+    }
+
+    /** The last request's "careful" flag: whether undone corrections are remembered and recent words counted. */
+    @Volatile
+    private var careful = true
+
+    /** Words typed lately, in memory only. */
+    private val session = SessionBoost()
+
+    /** The languages of the layouts the user switched on, as dictionary codes, in the user's order. */
+    @Volatile
+    private var enabled: List<String> = emptyList()
+
+    /** [othersFor] for [othersCacheLang], so the question of every keystroke allocates nothing. */
+    @Volatile
+    private var othersCache: List<String> = emptyList()
+
+    @Volatile
+    private var othersCacheLang: String = ""
+
+    @Volatile
+    private var othersCacheSig: String = ""
+
+    /** The dictionary codes of the other languages to hold next to [lang]: enabled, same writing system, with a dictionary. */
+    private fun othersFor(lang: String): List<String> {
+        if (othersCacheLang == lang) return othersCache
+        val script = KdicDictionaries.scriptOf(lang)
+        val list = enabled.filter { it != lang && KdicDictionaries.scriptOf(it) == script && dictionaries.isAvailable(it) }
+            .take(KdicDictionaries.MAX_OTHERS)
+        othersCache = list
+        othersCacheSig = list.joinToString(",")
+        othersCacheLang = lang
+        return list
+    }
+
+    private fun othersSigFor(lang: String): String {
+        othersFor(lang)
+        return othersCacheSig
+    }
+
+    override fun onEnabledLanguages(languageIds: List<String>) {
+        val langs = languageIds.map { KdicDictionaries.languageOf(it) }.distinct()
+        if (langs == enabled) return
+        enabled = langs
+        othersCacheLang = "" // work out again for the language in use
+    }
 
     @Volatile
     private var active: Active? = null
@@ -85,6 +147,8 @@ class KdicSuggestionProvider(
 
     override fun suggest(request: SuggestionRequest): List<Candidate> {
         store.learningEnabled = !request.incognito
+        session.recording = !request.incognito
+        careful = request.careful
         val a = if (loadOnCaller) ensure(request.languageId) else readyOrLoad(request.languageId)
         val typed = request.composing
         val max = request.maxResults
@@ -93,7 +157,7 @@ class KdicSuggestionProvider(
         val previous = request.previousWords.lastOrNull()
             ?.let { Elision.content(it, a.language) }?.takeIf { it.isNotEmpty() }
         if (typed.isEmpty()) {
-            return a.engine.nextWords(previous, max).map { Candidate(it.text, CandidateKind.NEXT_WORD) }
+            return (if (request.careful) a.engine else a.plain).nextWords(previous, max).map { Candidate(it.text, CandidateKind.NEXT_WORD) }
         }
         if (typed.any { it.isDigit() }) return emptyList()
 
@@ -102,7 +166,7 @@ class KdicSuggestionProvider(
         val word = parts?.tail ?: typed
         if (word.isEmpty()) return emptyList() // "l'" : nothing to complete yet
 
-        val prediction = a.engine.predict(word, previous, max, atSentenceStart = request.previousWords.isEmpty())
+        val prediction = (if (request.careful) a.engine else a.plain).predict(word, previous, max, atSentenceStart = request.previousWords.isEmpty())
         val auto = prediction.autoCorrect?.takeIf { request.allowAutoCorrect }
         val out = ArrayList<Candidate>(max)
         if (max >= 2) out += Candidate(typed, CandidateKind.TYPED)
@@ -123,6 +187,7 @@ class KdicSuggestionProvider(
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
         val user = store.dictionary(lang)
+        if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
         user.learnTypedWord(w, known(dict, w))
         // pairs are kept only when both words are real words (dictionary or already learned) and were seen twice
         val prev = previousWord?.let { learnable(it, lang, dict) }.orEmpty()
@@ -137,6 +202,7 @@ class KdicSuggestionProvider(
         val dict = dictionaries.peek(languageId) ?: return
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
+        if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
         store.dictionary(lang).learnPick(w, known(dict, w))
         store.changed(lang)
     }
@@ -147,8 +213,12 @@ class KdicSuggestionProvider(
         val dict = dictionaries.peek(languageId) ?: return
         val w = learnable(typed, lang, dict)
         if (w.isEmpty()) return
-        // the user undid the correction: that spelling is what they want, so it counts as chosen
-        store.dictionary(lang).learnPick(w, known(dict, w))
+        // the user undid the correction: that spelling is what they want, so it counts as chosen, and this exact correction
+        // (typed word to corrected word) is not made again
+        val user = store.dictionary(lang)
+        user.learnPick(w, known(dict, w))
+        val fixed = learnable(corrected, lang)
+        if (careful && fixed.isNotEmpty()) user.rememberReverted(w, fixed)
         store.changed(lang)
     }
 
@@ -185,6 +255,7 @@ class KdicSuggestionProvider(
 
     override fun onInputStarted(languageId: String, incognito: Boolean) {
         store.learningEnabled = !incognito
+        session.recording = !incognito
         store.activeLanguage = KdicDictionaries.languageOf(languageId)
         preload(languageId)
     }
@@ -226,6 +297,7 @@ class KdicSuggestionProvider(
             ex = executor
             executor = null
         }
+        session.clear()
         ex?.shutdown() // a queued load still runs, sees the new generation and does nothing
         dictionaries.release()
         store.release()
@@ -272,7 +344,9 @@ class KdicSuggestionProvider(
         val lang = KdicDictionaries.languageOf(layoutId)
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         val a = active
-        return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.dictionary) a else null
+        return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.dictionary &&
+            a.othersSig == othersSigFor(lang)
+        ) a else null
     }
 
     /** [ready], and if it is not, the load is started in the background (unless it is known to be impossible). */
@@ -292,7 +366,14 @@ class KdicSuggestionProvider(
             val gen = generation
             val dict = dictionaries.get(layoutId) ?: return null
             val user: UserDictionary = store.dictionary(lang)
-            val built = Active(lang, dict, nb, PredictionEngine(listOf(dict), user, nb))
+            val others = othersFor(lang)
+            val otherDictionaries = others.mapNotNull { dictionaries.getOther(it) } // a few ms each, on the loading thread
+            val built = Active(
+                lang, dict, nb,
+                PredictionEngine(listOf(dict), user, nb, PredictionConfig(), session, otherDictionaries),
+                othersSigFor(lang),
+                user,
+            )
             // released while this was loading: the answer is still right for the caller, but nothing may keep the dictionary
             synchronized(stateLock) { if (gen == generation) active = built }
             return built

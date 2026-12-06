@@ -55,6 +55,9 @@ class ThreadSaveScheduler : SaveScheduler {
     }
 }
 
+/** One word the keyboard has learned, and the language ("en") it was learned in. */
+data class LearnedWord(val language: String, val word: String)
+
 /**
  * The user's learned words and word pairs, one [UserDictionary] per language, kept in app-private files
  * (`userdict_<language>.txt` in [dir]). The data never leaves the device: there is no network code in the keyboard (the only
@@ -190,6 +193,18 @@ class UserDictionaryStore(
 
     /** Number of learned words over all languages (words that are not in a shipped dictionary). */
     fun learnedWordCount(): Int = languages().sumOf { dictionary(it).learnedWords().size }
+
+    /** Every learned word of every language (words that are not in a shipped dictionary), by word. Reads files: not on the main thread. */
+    fun learnedWordList(): List<LearnedWord> =
+        languages().flatMap { lang -> dictionary(lang).learnedWords().map { LearnedWord(lang, it) } }
+            .sortedWith(compareBy<LearnedWord, String>(String.CASE_INSENSITIVE_ORDER) { it.word }.thenBy { it.word }.thenBy { it.language })
+
+    /** Forgets one learned word (and the word pairs it is part of) of [language]; true if it was there. Saved soon. */
+    fun forgetLearnedWord(language: String, word: String): Boolean {
+        val removed = dictionary(language).forget(word)
+        if (removed) changed(language)
+        return removed
+    }
 
     /** Forgets everything learned, in every language, in memory and on disk. */
     fun clearAll() {

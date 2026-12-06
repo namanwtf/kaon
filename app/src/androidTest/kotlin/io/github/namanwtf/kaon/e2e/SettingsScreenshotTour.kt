@@ -143,6 +143,14 @@ class SettingsScreenshotTour {
                     settle()
                     shots.take("$name-more-$mode")
                 }
+                if (name == "privacy" && full) step("learned words") {
+                    clickText(string("ui_learned_open"))
+                    waitForText(string("ui_learned_title"))
+                    settle(500)
+                    shots.take("learned-words-$mode")
+                    device.pressBack()
+                    settle(400)
+                }
                 if (name == "about" && full) step("licences") {
                     clickText(string("ui_about_oss"))
                     settle(500)

@@ -50,6 +50,9 @@ class InputLogic(
         var smartPunctuation = true
         var incognitoForce = false
 
+        /** Careful auto-correct (see `KaonPrefs.Keys.CAREFUL_CORRECTION`): off gives the behaviour of 0.1.5. */
+        var carefulCorrection = true
+
         /** Ask [flickPredictor] for the words of the flick-up gesture (the service switches it from the preference). */
         var flickWords = false
     }
@@ -60,6 +63,9 @@ class InputLogic(
     val config = Config()
     var languageId: String = "en_qwerty"
     var locale: String = "en-US"
+
+    /** The layouts the user has switched on, current one included; the provider uses them to know the user's other languages. */
+    var enabledLanguages: List<String> = emptyList()
 
     /**
      * The current language is written right to left. The trackpad then moves the caret towards the side the finger moves
@@ -125,6 +131,12 @@ class InputLogic(
      */
     private var composingGlued = false
 
+    /**
+     * The text just before the composing word looks like source code or a command line (see [TextUtil.looksLikeCode]): it is
+     * not auto-corrected there either. Computed with [previousWordsCache].
+     */
+    private var composingInCode = false
+
     /** The composing word continues a word that is already in the text (the "ing" typed after "work"): judged alone it means nothing. */
     private var composingFragment = false
 
@@ -171,6 +183,7 @@ class InputLogic(
         this.editor = editor
         this.profile = profile
         provider.onInputStarted(languageId, !learns)
+        provider.onEnabledLanguages(enabledLanguages)
         prepareFlickWords(languageId)
         resetTransientState()
         if (editor?.expectedSelection(probe) == true) pushState(probe[0], probe[1], probe[2], probe[3], base = true)
@@ -205,6 +218,7 @@ class InputLogic(
         lastSpaceAt = NEVER
         previousWordsCache = null
         composingGlued = false
+        composingInCode = false
         composingFragment = false
         regionPending = false
         sawComposingReport = false
@@ -949,6 +963,7 @@ class InputLogic(
             provider.onWordCommitted(out, previous, languageId)
         }
         composingGlued = false
+        composingInCode = false
         composingFragment = false
     }
 
@@ -975,6 +990,7 @@ class InputLogic(
             val before = ed.textBefore(WORD_LOOKBACK)
             previous = TextUtil.previousWords(before, typed.length, 2)
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
+            composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
@@ -985,8 +1001,9 @@ class InputLogic(
             locale = locale,
             maxResults = SLOTS,
             incognito = incognito,
+            careful = config.carefulCorrection,
             allowAutoCorrect = config.autoCorrect && profile.autoCorrect && typed != rejectedWord &&
-                !(typed.isNotEmpty() && (composingGlued || composingFragment)),
+                !(typed.isNotEmpty() && (composingGlued || composingInCode || composingFragment)),
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }

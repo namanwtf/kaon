@@ -148,6 +148,57 @@ typed word that is a common word is never rewritten; the cost is that such names
 Typed capitalisation is preserved on suggestions: "teh" -> "the", "Teh" -> "The", "TEH" -> "THE"; proper nouns, acronyms
 and brands show their dictionary spelling ("Paris", "USA", "iPhone", "I'm").
 
+## Careful auto-correct (0.1.6)
+
+One switch, Settings > Typing > "Careful auto-correct" (on by default; `KaonPrefs.carefulCorrection`). Off gives exactly the
+behaviour of 0.1.5 (`PredictionConfig(slipGuards = false, honourReverted = false)`, no recent-word boost, no other languages,
+no code check; tests compare both). What it adds, all of it only making correction more careful or more targeted:
+
+* **Slip classification** (`Slips`): the single edit between the typed word and a candidate is a swap, a neighbouring key (from the
+  layout the keyboard shows; never the first letter), a doubled letter, an apostrophe or an accent (likely slips), or a missing /
+  extra letter, a far-away key or more than one edit (not likely).
+* **Short-word guard**: a typed word of up to 4 letters is only auto-corrected for a likely slip into a word at least Zipf 4.5.
+  Longer words are as before, except that a likely slip needs a lead of 0.7 score points over the runner-up instead of 1.0 (a
+  slip is the most trustworthy correction) and an apostrophe-only contraction ("dont") needs 0.3.
+  Without layout information (`KeyNeighbours.NONE`) the guards do nothing.
+* **Undone corrections** (`UserDictionary.rememberReverted`): when the user undoes an auto-correction and then finishes the word
+  unchanged, that pair (typed to corrected, case ignored) is not made again, but stays on the strip. Stored with the learned
+  words (`R` lines in `userdict_<lang>.txt`, ignored by older versions), at most 300, forgotten after a year, never recorded while
+  learning is off (incognito, password fields, "never learn"), cleared by "clear learned data". Plain words only.
+* **Words the user typed twice** are never corrected (learned words, as before); capitalised, ALL-CAPS and mixed-case words
+  (camelCase) are never corrected (as before; now covered by tests).
+* **Code**: the word after one of the two previous whitespace-separated pieces that is snake_case, camelCase, a path, a file name,
+  a call, a flag, a shell variable or contains an operator is not auto-corrected (`TextUtil.looksLikeCode`).
+* **Other enabled languages**: a typed word that another enabled language (same script, at most 3) knows is judged like a word
+  of a second dictionary, see `docs/MULTILANGUAGE.md`.
+* **Recent words** (`SessionBoost`): a word of the dictionary that the user typed lately gets up to +0.9 score points (a
+  fraction of one Zipf step), +0.45 per use, halving every 15 minutes, 200 words at most, memory only (never written, gone with
+  the process, never recorded in incognito or password fields). Words not in a dictionary are never offered because of it.
+
+### Measured on our own corpus (`guards_en.tsv`, 291 rows we wrote for this; shipped `en.kdic`, QWERTY)
+
+Numbers from `GuardCorpusTest` (also written to `build/reports/prediction/guard-corpus.txt`). "Right" = result as expected; "wrong"
+= changed into something unexpected (re-capitalisation such as "spotify" -> "Spotify" is counted separately and not as wrong).
+
+| category (rows) | 0.1.5 right / wrong | 0.1.6 right / wrong |
+|---|---|---|
+| TS: slips in short words (47) | 36 / 1 | 35 / 1 |
+| TL: slips in longer words (69) | 53 / 1 | 53 / 1 |
+| CO: contractions without apostrophe (28) | 27 / 0 | 27 / 0 |
+| VS: correct short words, slang (67) | 62 / 4 | 63 / 3 |
+| VN: names, brands, tech words (50) | 40 / 2 | 41 / 1 |
+| UC: all capitals (20) | 20 / 0 | 20 / 0 |
+| CV: valid words that look like contractions (10) | 10 / 0 | 10 / 0 |
+
+Only three rows differ: "wasm" and "vlog" are no longer turned into "was" and "blog" (gained), and "yhe" is no longer turned
+into "the" (lost: a first-letter slip in a short word is left to the strip).
+
+On the older 454-row typo table the right auto-corrections are unchanged (84.4 %, wrong 0.4 %), and the replaced share of correct
+dictionary words fell from 108 to 95 (0.18 % to 0.16 %; rare words 105 to 92). The honest reading: the engine was already
+conservative, so the guards remove two wrong changes in the corpus and cost one short fix. The corpus is small and written by us; real
+typing will differ. What stays wrong: correct words missing from the dictionary that are one likely slip from a frequent word
+("oof", "nit", "yeet", "gradle").
+
 ## Measured accuracy (run by `./gradlew :prediction:test`, reports in `prediction/build/reports/prediction/`)
 
 **English typo table** (`src/test/resources/typos_en.tsv`): 454 hand-written typos with the expected correction
@@ -218,8 +269,9 @@ at worst, so run prediction off the main thread or accept one frame of latency f
 
 * Elision is handled in the app layer (`Elision`) for fr, it and ca with a fixed list of heads; other elision languages
   are not covered.
-* Only one language is searched at a time (the layout's): a word of another language is not "valid" unless the user
-  learned it. The engine itself supports several dictionaries (see `PredictionEngine`), the app does not use that yet.
+* Only one language is searched at a time (the layout's). Since 0.1.6 the other enabled languages are also asked whether a
+  typed word is a word (never searched), see `docs/MULTILANGUAGE.md`. The engine itself supports searching several
+  dictionaries (see `PredictionEngine`); the app does not use that yet.
 * No capitalisation data except for English (see `tools/dicts/README.md`), no next-word table except for English.
 * Names that are also everyday words are not capitalised (see above); a typed lower-case "china" becomes "China".
 * No morphological or grammatical model: "their/there/they're", "its/it's" and the like are not disambiguated beyond

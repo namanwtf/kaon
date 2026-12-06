@@ -128,7 +128,7 @@ fun VoiceScreen(
 }
 
 @Composable
-fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () -> Unit) {
+fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenLearnedWords: (() -> Unit)? = null, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<PrivacyMessage?>(null) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
@@ -195,6 +195,14 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () -> 
         )
         count?.let { BodyNote(stringResource(R.string.ui_priv_learned_count, it)) }
         SettingsGroup {
+            if (onOpenLearnedWords != null && actions.isAvailable) {
+                ActionRow(
+                    title = stringResource(R.string.ui_learned_open),
+                    summary = stringResource(R.string.ui_learned_open_summary),
+                    onClick = onOpenLearnedWords,
+                )
+                RowDivider()
+            }
             ActionRow(
                 title = stringResource(R.string.ui_priv_clear),
                 summary = stringResource(R.string.ui_priv_clear_summary),

@@ -57,6 +57,10 @@ class UserDictionary(
         val minWeight: Float = 0.25f,
         /** Cap for any weight, so one obsessive word cannot dominate for years. */
         val maxWeight: Float = 64f,
+        /** Undone auto-corrections that are remembered (see [rememberReverted]); the oldest are dropped first. */
+        val maxReverted: Int = 300,
+        /** An undone correction is forgotten after this many days without being undone again. */
+        val revertedDays: Int = 365,
     )
 
     private class Entry(var weight: Float, var lastDay: Long, var inDictionary: Boolean, var form: String, var caps: Int, var uses: Int)
@@ -65,6 +69,9 @@ class UserDictionary(
     private val words = TreeMap<String, Entry>()
     private val pending = HashMap<String, Pending>()
     private val pendingBigrams = HashMap<String, Pending>()
+
+    /** Undone auto-corrections: "typed TAB corrected" (both lower case) to the day it was last undone. Oldest first. */
+    private val reverted = LinkedHashMap<String, Long>()
     private val bigrams = HashMap<String, HashMap<String, Entry>>()
     private var bigramCount = 0
 
@@ -168,6 +175,7 @@ class UserDictionary(
         val key = lower(word)
         var removed = words.remove(key) != null
         if (pending.remove(key) != null) removed = true
+        if (reverted.keys.removeAll { it.substringBefore('\t') == key || it.substringAfter('\t') == key }) removed = true
         if (bigrams.remove(key) != null) {
             removed = true
             recount()
@@ -182,9 +190,37 @@ class UserDictionary(
         return removed
     }
 
+    /**
+     * The user undid the automatic correction of [typed] into [corrected] and then finished the word as typed. Remembers the
+     * pair, so [isReverted] is true and the engine does not make that same correction again (case is ignored: undoing
+     * "teh" -> "the" also covers "Teh"). Kept on the device with the learned words, capped at [Config.maxReverted], cleared
+     * with them, and only while [learningEnabled] (never in incognito or password fields). Only plain words are kept.
+     */
+    @Synchronized
+    fun rememberReverted(typed: String, corrected: String) {
+        if (!learningEnabled) return
+        val key = revertedKey(typed, corrected) ?: return
+        reverted.remove(key)
+        reverted[key] = clock()
+        enforceRevertedCap()
+    }
+
+    /** True if the user undid exactly this correction before (see [rememberReverted]). */
+    @Synchronized
+    fun isReverted(typed: String, corrected: String): Boolean {
+        if (reverted.isEmpty()) return false
+        val key = revertedKey(typed, corrected) ?: return false
+        return reverted.containsKey(key)
+    }
+
+    /** Number of undone corrections that are remembered. */
+    @get:Synchronized
+    val revertedCount: Int get() = reverted.size
+
     /** Forgets everything. */
     @Synchronized
     fun clear() {
+        reverted.clear()
         words.clear()
         pending.clear()
         bigrams.clear()
@@ -278,6 +314,7 @@ class UserDictionary(
         for ((a, m) in bigrams) for ((b, e) in m) {
             sb.append("B\t").append(a).append('\t').append(b).append('\t').append(fmt(e.weight)).append('\t').append(e.lastDay).append('\n')
         }
+        for ((k, day) in reverted) sb.append("R\t").append(k).append('\t').append(day).append('\n')
         return sb.toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -314,6 +351,14 @@ class UserDictionary(
                             )
                             val old = words[f[1]]
                             if (old == null || old.weight < e.weight) words[f[1]] = e
+                        }
+                    }
+                    "R" -> if (f.size >= 4 && reverted.size < config.maxReverted * 2) {
+                        val key = revertedKey(f[1], f[2])
+                        if (key != null) {
+                            val day = clampDay(f[3].toLong(), today)
+                            val old = reverted[key]
+                            if (old == null || old < day) reverted[key] = day
                         }
                     }
                     "B" -> if (f.size >= 5 && bigramsSeen < bigramRoom && (f[1].isEmpty() || (acceptableInPair(f[1]) && isKey(f[1]))) && acceptableInPair(f[2]) && isKey(f[2])) {
@@ -430,11 +475,44 @@ class UserDictionary(
         return UserWord(key, e.form, zipf, e.inDictionary)
     }
 
+    /**
+     * The key of an undone correction: both words composed, lower-cased with the dictionary's rules, with the straight
+     * apostrophe. Null if either is not a plain word (letters, apostrophes, hyphens, the middle dot), is empty or too long.
+     */
+    private fun revertedKey(typed: String, corrected: String): String? {
+        val a = revertedWord(typed) ?: return null
+        val b = revertedWord(corrected) ?: return null
+        return a + '\t' + b
+    }
+
+    private fun revertedWord(word: String): String? {
+        val w = lower(word.replace('\u2019', '\''))
+        if (w.isEmpty() || w.length > config.maxWordLength) return null
+        var letters = 0
+        for (c in w) {
+            when {
+                Character.isLetter(c) -> letters++
+                c == '\'' || c == '-' || c == '\u00b7' || Character.getType(c) == Character.NON_SPACING_MARK.toInt() ||
+                    Character.getType(c) == Character.COMBINING_SPACING_MARK.toInt() -> Unit
+                else -> return null
+            }
+        }
+        return if (letters > 0) w else null
+    }
+
+    private fun enforceRevertedCap(today: Long = clock()) {
+        reverted.entries.removeAll { today - it.value > config.revertedDays }
+        if (reverted.size > config.maxReverted) {
+            reverted.entries.sortedBy { it.value }.take(reverted.size - config.maxReverted).map { it.key }.forEach { reverted.remove(it) }
+        }
+    }
+
     private fun recount() {
         bigramCount = bigrams.values.sumOf { it.size }
     }
 
     private fun enforceCaps(today: Long, force: Boolean = false) {
+        enforceRevertedCap(today)
         val over = words.size > config.maxWords || bigramCount > config.maxBigrams || pending.size > config.maxPending
         if (!over && !force) return
         // 1. drop decayed entries

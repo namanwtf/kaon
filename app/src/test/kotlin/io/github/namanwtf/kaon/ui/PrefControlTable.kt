@@ -33,6 +33,7 @@ val PREF_CONTROLS: List<PrefControl> = listOf(
     PrefControl(KaonPrefs.Keys.ONE_HANDED_SIDE, Route.APPEARANCE, R.string.ui_side_right, { oneHanded = true }),
     PrefControl(KaonPrefs.Keys.AUTO_CAPITALISE, Route.TYPING, R.string.ui_auto_cap),
     PrefControl(KaonPrefs.Keys.AUTO_CORRECT, Route.TYPING, R.string.ui_auto_correct),
+    PrefControl(KaonPrefs.Keys.CAREFUL_CORRECTION, Route.TYPING, R.string.ui_careful_correct),
     PrefControl(KaonPrefs.Keys.SUGGESTIONS, Route.TYPING, R.string.ui_suggestions),
     PrefControl(KaonPrefs.Keys.DOUBLE_SPACE_PERIOD, Route.TYPING, R.string.ui_double_space),
     PrefControl(KaonPrefs.Keys.SMART_PUNCTUATION, Route.TYPING, R.string.ui_smart_punct),

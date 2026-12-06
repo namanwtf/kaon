@@ -37,6 +37,7 @@ import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
 import io.github.namanwtf.kaon.ui.screens.GesturesScreen
 import io.github.namanwtf.kaon.ui.screens.HomeScreen
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
+import io.github.namanwtf.kaon.ui.screens.LearnedWordsScreen
 import io.github.namanwtf.kaon.ui.screens.LicencesScreen
 import io.github.namanwtf.kaon.ui.screens.OnboardingScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
@@ -163,7 +164,8 @@ fun SettingsApp(
                         onOpenSetup = { voice.onboardingIntent()?.let(platform::startIntent) },
                         onBack = { nav = nav.pop() },
                     )
-                    Route.PRIVACY -> PrivacyScreen(model, learned) { nav = nav.pop() }
+                    Route.PRIVACY -> PrivacyScreen(model, learned, onOpenLearnedWords = { nav = nav.push(Route.LEARNED_WORDS) }) { nav = nav.pop() }
+                    Route.LEARNED_WORDS -> LearnedWordsScreen(learned) { nav = nav.pop() }
                     Route.UPDATES -> UpdatesScreen(updates, versionName, platform::openUrl) { nav = nav.pop() }
                     Route.ABOUT -> AboutScreen(
                         versionName = versionName,

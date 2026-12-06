@@ -64,6 +64,24 @@ data class PredictionConfig(
     val bigramBonus: Float = 2.0f,
     /** Score bonus for a contraction whose only difference from the typed word is the apostrophe ("im" -> "I'm"). */
     val contractionBonus: Float = 1.5f,
+    /**
+     * The guards added in 0.1.6 (see [Slips]): in a short word only a likely slip is fixed automatically, and a correction that
+     * is not a likely slip needs a clearer lead. False gives the behaviour of 0.1.5 (the corpus test compares both). They need
+     * the key neighbours of the layout; without them ([KeyNeighbours.NONE]) they do nothing.
+     */
+    val slipGuards: Boolean = true,
+    /** Typed words of up to this many letters are "short" for the guard above. */
+    val shortWordMaxLetters: Int = 4,
+    /** A short word is only auto-corrected into a word at least this frequent (Zipf scale). */
+    val shortWordMinZipf: Float = 4.5f,
+    /** Lead over the runner-up that an automatic correction needs when it is a likely slip. */
+    val slipMargin: Float = 0.7f,
+    /** Lead needed when the correction is not a likely slip (a missing or extra letter, a far-away key): longer words only. */
+    val unlikelySlipMargin: Float = 1.0f,
+    /** Honour the corrections the user undid ([UserDictionary.isReverted]). False: they are made again, as in 0.1.5. */
+    val honourReverted: Boolean = true,
+    /** Lead needed when the only difference is the apostrophe of a contraction and the typed word is not a word ("dont"). */
+    val contractionMargin: Float = 0.3f,
     /** Largest total edit cost searched for a typed word of 3-5 letters. */
     val budgetShort: Float = 1.55f,
     /** ... 6-8 letters. */
@@ -109,6 +127,14 @@ class PredictionEngine(
     private val user: UserDictionary? = null,
     private val neighbours: KeyNeighbours = KeyNeighbours.NONE,
     val config: PredictionConfig = PredictionConfig(),
+    /** Words typed lately (memory only); null for none. See [SessionBoost]. */
+    private val session: SessionBoost? = null,
+    /**
+     * Dictionaries of the user's other enabled languages. They are never searched and never suggest anything: they only say
+     * that a typed word is a real word somewhere, so it is not "corrected" into the main language ([isValidWord], and the
+     * auto-correct rule). Looking a word up costs a few microseconds each.
+     */
+    private val otherLanguages: List<KdicDictionary> = emptyList(),
 ) : Predictor {
 
     init {
@@ -122,6 +148,7 @@ class PredictionEngine(
         if (word.isEmpty()) return false
         val w = nfc(word)
         for (d in dictionaries) if (d.contains(w.lowercase(d.locale))) return true
+        for (d in otherLanguages) if (d.contains(w.lowercase(d.locale))) return true
         return user?.isLearnedWord(w) == true
     }
 
@@ -187,6 +214,16 @@ class PredictionEngine(
             }
         }
 
+        // a word of one of the user's other languages is a real word too: judged like a word of a second dictionary (a frequent
+        // one is never corrected, a rare one only by a much more frequent word), so bilingual typing is not "fixed" into this language
+        for (d in otherLanguages) {
+            val node = d.find(typed.lowercase(d.locale))
+            if (node >= 0) {
+                typedValid = true
+                typedZipf = maxOf(typedZipf, d.freqAt(node) / 32f)
+            }
+        }
+
         for (c in cands.values) {
             if (c.dict != null && c.word.indexOf('\'') >= 0 && c.word.replace("'", "") == lowers[0].replace("'", "") &&
                 lowers[0].indexOf('\'') < 0
@@ -228,6 +265,7 @@ class PredictionEngine(
                 }
             }
         }
+        if (session != null) for (c in cands.values) if (c.dict != null) c.score += session.boostFor(c.word)
         if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, typed)
 
         // ---- rank -----------------------------------------------------------------------------------------------------
@@ -235,7 +273,9 @@ class PredictionEngine(
         val ranked = cands.values.filter { it.word != typedKey }.sortedByDescending { it.score }
 
         // ---- auto-correct --------------------------------------------------------------------------------------------
-        val auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, ranked, atSentenceStart) else null
+        var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, ranked, atSentenceStart) else null
+        // the user undid exactly this correction before and kept their spelling: it stays a suggestion, it is not applied again
+        if (auto != null && user != null && config.honourReverted && user.isReverted(typedKey, auto.first.toSuggestion(style, auto.second).text)) auto = null
 
         val out = ArrayList<Suggestion>(max)
         if (auto != null) out.add(auto.first.toSuggestion(style, auto.second))
@@ -349,6 +389,7 @@ class PredictionEngine(
                 }
             }
         }
+        if (session != null) for (c in cands.values) if (c.dict != null) c.score += session.boostFor(c.word)
         if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, composed)
         else if (n == 0 && atSentenceStart) addStarterEvidence(cands)
 
@@ -560,7 +601,9 @@ class PredictionEngine(
             val target = FORCED_CONTRACTIONS[typedKey]
             // an English rule: only when English is the primary language, or no other active dictionary has the word
             // ("cant" or "wont" may be ordinary words of another language the user writes in)
-            val englishRules = en === dictionaries.first() || dictionaries.none { it !== en && it.contains(typedKey.lowercase(it.locale)) }
+            val englishRules = en === dictionaries.first() ||
+                (dictionaries.none { it !== en && it.contains(typedKey.lowercase(it.locale)) } &&
+                    otherLanguages.none { it.contains(typedKey.lowercase(it.locale)) })
             if (target != null && englishRules) {
                 val node = en.find(target)
                 if (node >= 0 && user?.isLearnedWord(typedKey) != true) {
@@ -611,7 +654,14 @@ class PredictionEngine(
             }
         }
         val b = best ?: return null
-        if (b.score - second < config.autoCorrectMargin) return null
+        var margin = config.autoCorrectMargin
+        if (config.slipGuards && neighbours.letters.isNotEmpty() && !b.forced) {
+            val slip = Slips.classify(typedKey, b.word, neighbours)
+            if (n <= config.shortWordMaxLetters && (!slip.likely || b.zipf() < config.shortWordMinZipf)) return null
+            margin = if (slip.likely) config.slipMargin else config.unlikelySlipMargin
+        }
+        if (config.slipGuards && b.apostropheOnly && !typedValid) margin = minOf(margin, config.contractionMargin)
+        if (b.score - second < margin) return null
         if (b.eszettVariant) return null
         // dropping a typed apostrophe is never the fix ("ma'am" -> "mama", "kids'" -> "kids")
         if (b.word.count { it == '\'' } < typedKey.count { it == '\'' || it == '\u2019' }) return null

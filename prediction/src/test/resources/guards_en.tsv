@@ -1,0 +1,302 @@
+# typed	expected ("=" = must be left exactly as typed)	category	previous word	1 = starts a sentence
+# Written for this repository (the typos and the words are our own); used by GuardCorpusTest to compare auto-correct with and
+# without the 0.1.6 guards. Categories:
+#   TS  slip in a short word (3-4 letters): a swap, a neighbouring key, a doubled letter, a missing letter
+#   TL  slip in a longer word (5+ letters)
+#   VS  a correct short word, slang or abbreviation that must not change
+#   VN  a name, brand or technical word typed on purpose (lower case in mid-sentence, or capitalised): must not change
+#   UC  a word in capitals: must not change
+#   CO  a contraction typed without its apostrophe: the contraction is the right answer
+#   CV  a valid word that looks like a contraction without its apostrophe: must not change
+teh	the	TS		
+adn	and	TS		
+hte	the	TS		
+taht	that	TS		
+wiht	with	TS		
+jsut	just	TS		
+yuo	you	TS		
+nad	and	TS		
+ahve	have	TS		
+tiem	time	TS		
+waht	what	TS		
+thsi	this	TS		
+frmo	from	TS		
+owrk	work	TS		
+bakc	back	TS		
+tge	the	TS		
+thw	the	TS		
+ypu	you	TS		
+yoi	you	TS		
+thr	the	TS		
+tje	the	TS		
+yhe	the	TS		
+abd	and	TS		
+thhe	the	TS		
+yyou	you	TS		
+annd	and	TS		
+buut	but	TS		
+wich	which	TS		
+thnk	think	TS		
+hav	have	TS		
+knwo	know	TS		
+giev	give	TS		
+liek	like	TS		
+meen	mean	TS		
+goood	good	TS		
+whn	when	TS		
+thn	then	TS		
+fo	of	TS		
+cna	can	TS		
+ot	to	TS		
+tjat	that	TS		
+whem	when	TS		
+wotk	work	TS		
+yeaf	year	TS		
+fron	from	TS		
+ginf	good	TS		
+wirk	work	TS		
+tomorow	tomorrow	TL		
+definately	definitely	TL		
+recieve	receive	TL		
+seperate	separate	TL		
+occured	occurred	TL		
+untill	until	TL		
+beleive	believe	TL		
+wierd	weird	TL		
+thier	their	TL		
+becuase	because	TL		
+alot	a lot	TL		
+freind	friend	TL		
+proffesional	professional	TL		
+adress	address	TL		
+embarass	embarrass	TL		
+tommorrow	tomorrow	TL		
+goverment	government	TL		
+accomodate	accommodate	TL		
+neccessary	necessary	TL		
+acheive	achieve	TL		
+calender	calendar	TL		
+comming	coming	TL		
+diffrent	different	TL		
+enviroment	environment	TL		
+foriegn	foreign	TL		
+happend	happened	TL		
+intresting	interesting	TL		
+knowlege	knowledge	TL		
+mispell	misspell	TL		
+noticable	noticeable	TL		
+persistant	persistent	TL		
+reccomend	recommend	TL		
+sucessful	successful	TL		
+tounge	tongue	TL		
+wether	whether	TL		
+writting	writing	TL		
+arguement	argument	TL		
+begining	beginning	TL		
+buisness	business	TL		
+cheif	chief	TL		
+dissapear	disappear	TL		
+excersize	exercise	TL		
+fourty	forty	TL		
+gaurd	guard	TL		
+heigth	height	TL		
+immediatly	immediately	TL		
+jewlery	jewelry	TL		
+libary	library	TL		
+mesage	message	TL		
+nervus	nervous	TL		
+oppurtunity	opportunity	TL		
+paralel	parallel	TL		
+quater	quarter	TL		
+realy	really	TL		
+shedule	schedule	TL		
+tecnology	technology	TL		
+usally	usually	TL		
+vaccum	vacuum	TL		
+wensday	wednesday	TL		
+yesturday	yesterday	TL		
+programing	programming	TL		
+pasword	password	TL		
+meting	meeting	TL		
+projetc	project	TL		
+quetion	question	TL		
+somthing	something	TL		
+pleaes	please	TL		
+thansk	thanks	TL		
+helo	hello	TL		
+ok	=	VS		
+lol	=	VS		
+idk	=	VS		
+brb	=	VS		
+tbh	=	VS		
+imo	=	VS		
+omg	=	VS		
+btw	=	VS		
+fyi	=	VS		
+asap	=	VS		
+ur	=	VS		
+bro	=	VS		
+tho	=	VS		
+nah	=	VS		
+yep	=	VS		
+yup	=	VS		
+nope	=	VS		
+hmm	=	VS		
+oof	=	VS		
+yo	=	VS		
+kk	=	VS		
+wtf	=	VS		
+gonna	=	VS		
+wanna	=	VS		
+gotta	=	VS		
+kinda	=	VS		
+dunno	=	VS		
+lemme	=	VS		
+gimme	=	VS		
+cuz	=	VS		
+thx	=	VS		
+pls	=	VS		
+plz	=	VS		
+np	=	VS		
+rn	=	VS		
+irl	=	VS		
+tmrw	=	VS		
+dm	=	VS		
+pic	=	VS		
+app	=	VS		
+wifi	=	VS		
+emoji	=	VS		
+vlog	=	VS		
+yeet	=	VS		
+meme	=	VS		
+tbd	=	VS		
+eta	=	VS		
+pm	=	VS		
+am	=	VS		
+go	=	VS		
+we	=	VS		
+or	=	VS		
+so	=	VS		
+if	=	VS		
+oh	=	VS		
+ah	=	VS		
+eh	=	VS		
+hi	=	VS		
+was	=	VS		
+sit	=	VS		
+fit	=	VS		
+dot	=	VS		
+tan	=	VS		
+rub	=	VS		
+nit	=	VS		
+mot	=	VS		
+fen	=	VS		
+kaon	=	VN	my keyboard is	
+sasha	=	VN	hello	
+xiaomi	=	VN	my	
+spotify	=	VN	on	
+nvidia	=	VN	the	
+figma	=	VN	in	
+github	=	VN	on	
+ubuntu	=	VN	running	
+kotlin	=	VN	written in	
+pixel	=	VN	my	
+oneplus	=	VN	a	
+samsung	=	VN	a	
+tiktok	=	VN	on	
+reddit	=	VN	on	
+discord	=	VN	on	
+telegram	=	VN	on	
+pytorch	=	VN	with	
+docker	=	VN	use	
+kubernetes	=	VN	on	
+postgres	=	VN	use	
+nginx	=	VN	use	
+redis	=	VN	use	
+grpc	=	VN	over	
+yaml	=	VN	in	
+json	=	VN	in	
+regex	=	VN	a	
+wasm	=	VN	to	
+gradle	=	VN	with	
+bluetooth	=	VN	over	
+airpods	=	VN	my	
+Spotify	=	VN	on	
+Nvidia	=	VN	the	
+Sasha	=	VN	hello	
+Priya	=	VN	with	
+Mateo	=	VN	with	
+Ananya	=	VN	with	
+Zoe	=	VN	with	
+Kai	=	VN	with	
+Noor	=	VN	with	
+Ravi	=	VN	with	
+Tomasz	=	VN	with	
+Siobhan	=	VN	with	
+Ng	=	VN	with	
+Xu	=	VN	with	
+Oyelaran	=	VN	with	
+Llewellyn	=	VN	with	
+Bjorn	=	VN	with	
+Zanzibar	=	VN	to	
+Reykjavik	=	VN	in	
+Ulaanbaatar	=	VN	in	
+NASA	=	UC	the	
+HTTP	=	UC	use	
+TEH	=	UC	the	
+USB	=	UC	a	
+CPU	=	UC	the	
+GPU	=	UC	the	
+RAM	=	UC	the	
+HDMI	=	UC	the	
+SQL	=	UC	in	
+JSON	=	UC	in	
+API	=	UC	the	
+NFC	=	UC	the	
+LED	=	UC	the	
+OK	=	UC	is	
+LOL	=	UC	haha	
+ASAP	=	UC	do it	
+FYI	=	UC	just	
+WHAT	=	UC	but	
+HELP	=	UC	please	
+STOP	=	UC	please	
+dont	don't	CO		
+im	I'm	CO		
+cant	can't	CO		
+wont	won't	CO		
+isnt	isn't	CO		
+doesnt	doesn't	CO		
+didnt	didn't	CO		
+wasnt	wasn't	CO		
+werent	weren't	CO		
+arent	aren't	CO		
+havent	haven't	CO		
+hasnt	hasn't	CO		
+hadnt	hadn't	CO		
+wouldnt	wouldn't	CO		
+couldnt	couldn't	CO		
+shouldnt	shouldn't	CO		
+ive	I've	CO		
+youre	you're	CO		
+theyre	they're	CO		
+thats	that's	CO		
+whats	what's	CO		
+theres	there's	CO		
+heres	here's	CO		
+youve	you've	CO		
+weve	we've	CO		
+theyve	they've	CO		
+youll	you'll	CO		
+theyll	they'll	CO		
+its	=	CV		
+were	=	CV		
+well	=	CV		
+ill	=	CV		
+hell	=	CV		
+shed	=	CV		
+wed	=	CV		
+id	=	CV		
+shell	=	CV		
+
+lets	=	CV		

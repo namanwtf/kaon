@@ -33,6 +33,9 @@ class AssetDictionarySource(private val assets: AssetManager) : DictionarySource
  * The dictionary of the language being typed: exactly one is held in memory (about 0.6 MB for English); asking for another
  * language replaces it, [release] drops it. Shared by the suggestion provider and the swipe word source so the file is read
  * once. Thread safe.
+ *
+ * Besides it, up to [MAX_OTHERS] dictionaries of the user's other enabled languages can be held ([getOther]), only to tell
+ * that a typed word is a real word of one of them (see `docs/MULTILANGUAGE.md`); they are never searched.
  */
 class KdicDictionaries(private val source: DictionarySource) {
     /** What is held: the language asked for last and its dictionary (null: none, or the file is damaged). One volatile read. */
@@ -85,6 +88,43 @@ class KdicDictionaries(private val source: DictionarySource) {
         d
     }
 
+    /** Dictionaries of other enabled languages, by language code, oldest request first. Guarded by [stateLock]. */
+    private val others = LinkedHashMap<String, KdicDictionary>()
+
+    /**
+     * The dictionary of the language [language] (a code such as "de") as an "other language": read on first use, kept next
+     * to the main one; null if there is none or the file is damaged. Reads like [get], so call it on a background thread.
+     * At most [MAX_OTHERS] are held; asking for one more drops the one asked for longest ago.
+     */
+    fun getOther(language: String): KdicDictionary? {
+        val lang = languageOf(language)
+        synchronized(stateLock) { others[lang]?.let { return it } }
+        synchronized(readLock) {
+            synchronized(stateLock) { others[lang]?.let { return it } }
+            if (!source.has(lang)) return null
+            val gen = generation
+            val d = try {
+                source.open(lang).use { KdicDictionary.read(it) }
+            } catch (e: IOException) {
+                null
+            } catch (e: RuntimeException) {
+                null
+            } catch (e: OutOfMemoryError) {
+                null
+            }
+            if (d != null) synchronized(stateLock) {
+                if (gen == generation) {
+                    others[lang] = d
+                    while (others.size > MAX_OTHERS) others.remove(others.keys.first())
+                }
+            }
+            return d
+        }
+    }
+
+    /** The other-language dictionary if it is in memory already, else null. Never reads a file. */
+    fun peekOther(language: String): KdicDictionary? = synchronized(stateLock) { others[languageOf(language)] }
+
     /** The dictionary if it is in memory already, else null. Never reads a file and never waits for one being read. */
     fun peek(layoutId: String): KdicDictionary? {
         val s = slot
@@ -102,11 +142,33 @@ class KdicDictionaries(private val source: DictionarySource) {
         synchronized(stateLock) {
             generation++
             slot = Slot(null, null)
+            others.clear()
         }
     }
 
     companion object {
+        /** How many other-language dictionaries are held next to the main one (about 1 MB each of heap). */
+        const val MAX_OTHERS = 3
+
         private val ALIASES = mapOf("no" to "nb", "nn" to "nb", "iw" to "he", "tl" to "fil", "in" to "id")
+        private val CYRILLIC = setOf("bg", "mk", "ru", "uk", "sr", "be")
+        private val ARABIC = setOf("ar", "fa", "ur")
+
+        /**
+         * The writing system of a dictionary language, in four letters, enough to tell which languages can be typed on the same
+         * letter keys: Latin words can only be typed on a Latin layout, so a Russian dictionary says nothing about English typing.
+         */
+        fun scriptOf(language: String): String {
+            val lang = languageOf(language)
+            return when {
+                lang in CYRILLIC -> "cyrl"
+                lang in ARABIC -> "arab"
+                lang == "el" -> "grek"
+                lang == "he" -> "hebr"
+                lang == "hi" -> "deva"
+                else -> "latn"
+            }
+        }
 
         /** `en_qwerty` -> `en`, `de-CH_qwertz` -> `de`: the dictionary language of a layout id or language tag. */
         fun languageOf(layoutId: String): String {
