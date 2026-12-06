@@ -15,14 +15,17 @@ Dictation for the Kaon keyboard is a **separate small app**, `Kaon Voice`
   without the update-check flag. The add-on holds the only microphone permission, has **no `INTERNET`**, and CI fails if
   it ever declares `INTERNET` or anything but `RECORD_AUDIO`; so audio and dictated text cannot leave the phone from the
   add-on. A keyboard sees every keystroke including passwords; keeping the microphone and the 50 MB native model out of
-  that process keeps its attack surface and its audit story small. The add-on is not updated from the keyboard: the
-  update screen only says when a newer add-on is in the release and opens the release page in the browser.
+  that process keeps its attack surface and its audit story small. From 0.1.6 the keyboard can download and install the
+  add-on for you, on a tap in Settings, Voice typing (**Download add-on**, later **Update add-on**): the same checked
+  download as the keyboard's own update ([UPDATES.md](UPDATES.md), "The Kaon Voice add-on"), with the same hosts and
+  nothing else going online. The add-on stays offline; only the keyboard downloads it.
 * **The model costs only those who want it.** People who never dictate never download, store or update it.
 * **Independent lifecycle.** The model, the native library and the permission prompt can change without touching the
   keyboard, and the keyboard can ship without any of it.
 
 The cost is one more APK to install. The keyboard handles that gracefully: `VoiceClient.isAvailable()` is false until
-the add-on is installed, and `VoiceClient.installIntent()` opens the releases page.
+the add-on is installed, and the settings install it in-app (one tap, Android's confirmation); `VoiceClient.installIntent()`
+and the screen's "Open the download page instead" link open the releases page in the browser as a fallback.
 
 ## Architecture
 
@@ -146,8 +149,11 @@ capitalisation are not applied a second time.
 (`TYPE_TEXT_FLAG_NO_SUGGESTIONS`), at most 60 words per dictation.
 
 **Settings.** *Voice typing* (home screen) explains the add-on, shows its state (not installed, installed, needs setup,
-signed with a different key), has *Install add-on* (a browser intent to the release page; the keyboard makes no request
-itself) and *Open add-on setup*, plus the three switches: *Microphone key*, *Show words while you speak* and *Detect the language* (default
+signed with a different key), has *Download add-on (about 60 MB)* (one tap: the latest release is asked for, the add-on is
+downloaded and verified, and Android's installer asks for confirmation; progress and Cancel are shown, and nothing is
+requested before the tap), *Check for add-on update* / *Update add-on* when it is installed, a small *Open the download page
+instead* link (a browser intent, no request by the keyboard) and *Open add-on setup* (the microphone step the add-on handles
+itself, right after the install), plus the three switches: *Microphone key*, *Show words while you speak* and *Detect the language* (default
 off: the language of the active layout is passed, which is faster and more reliable).
 
 ### Not verified on a device
@@ -235,7 +241,8 @@ method, which is visible while the keyboard is shown.
   freed before the end event. No idle caching, no foreground service, no wake lock other than the open
   `AudioRecord`, no boot receiver, no polling, no timers while idle.
 * Models are loaded from the APK (`assets/models/`) or from a file the user imported into the add-on's private
-  storage. Nothing is downloaded by the app at run time.
+  storage. Nothing is downloaded by the add-on at run time. (The keyboard, not the add-on, downloads the add-on's own APK
+  when you tap Download add-on or Update add-on; the add-on never learns of it.)
 * `allowBackup` is off.
 * Native code: whisper.cpp built CPU-only, no OpenMP, no GPU backends. Without the `INTERNET` permission the system
   refuses sockets anyway; a manual check of the arm64 `libkaonwhisper.so` found no `socket`/`connect`/`getaddrinfo`/`curl`

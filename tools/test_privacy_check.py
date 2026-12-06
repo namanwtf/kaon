@@ -397,6 +397,39 @@ class DexPolicy(unittest.TestCase):
         self.assertEqual([], self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ui/SettingsApp;", ["new-instance v0, Lio/github/namanwtf/kaon/updates/UpdateController;"]),
                                            ("Lio/github/namanwtf/kaon/updates/UpdateController;", ["new-instance v0, Lio/github/namanwtf/kaon/updater/UpdateEngine;"])))
 
+    def test_the_add_on_download_glue_and_screen_are_settings_side_only(self):
+        # Voice typing downloads the add-on through the same updater: its glue (package updates) and its card (ui.screens) may use it
+        glue = ("Lio/github/namanwtf/kaon/updates/SessionInstallerGateway;", ["new-instance v0, Lio/github/namanwtf/kaon/updater/UpdateTarget;"])
+        card = ("Lio/github/namanwtf/kaon/ui/screens/VoiceAddonCardKt;", ["invoke-interface {v0}, Lio/github/namanwtf/kaon/ui/state/UpdatesHost;.download:()V"])
+        self.assertEqual([], self.problems((UPD, []), glue, card, ("Lio/github/namanwtf/kaon/ui/SettingsApp;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/ui/screens/VoiceAddonCardKt;.x:()V"])))
+        # but nothing of the keyboard may reach the card (it holds the host interface) or the glue, directly or through a helper
+        for target in ("Lio/github/namanwtf/kaon/ui/screens/VoiceAddonCardKt;", "Lio/github/namanwtf/kaon/updates/UpdateController;"):
+            direct = ("Lio/github/namanwtf/kaon/dictation/DictationController;", [f"invoke-static {{v0}}, {target}.x:()V"])
+            self.assertEqual(1, len(self.problems((UPD, []), direct, glue, card)), target)
+        helper = ("Lio/github/namanwtf/kaon/ui/state/AddonHelper;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/ui/screens/VoiceAddonCardKt;.x:()V"])
+        via = ("Lio/github/namanwtf/kaon/ime/KaonInputMethodService;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/ui/state/AddonHelper;.x:()V"])
+        self.assertEqual(1, len(self.problems((UPD, []), via, helper, card)))
+
+    def test_the_keyboard_may_read_the_add_ons_state_without_reaching_the_updater(self):
+        # dictation asks "is the add-on installed" through ui.state.VoiceAddonStatus: a plain interface and enum, no updater
+        self.assertEqual([], self.problems((UPD, []), ("Lio/github/namanwtf/kaon/dictation/KaonVoiceAddonStatus;", [
+            "invoke-static {v0}, Lio/github/namanwtf/kaon/ui/state/VoiceAddonState;.values:()V",
+            "invoke-static {v0}, Lio/github/namanwtf/kaon/ui/state/VoiceAddon;.x:()V"])))
+
+    def test_the_add_on_stays_offline_whatever_the_keyboard_can_download(self):
+        self.assertTrue(pc.permission_problems({REC, NET, INSTALL}, voice=True))
+        self.assertTrue(pc.permission_problems({REC, NET}, voice=True, extra=[NET]))
+        # a voice APK with the updater's classes in it is held to the no-network rule for its own classes
+        self.assertTrue(self.problems(("Lio/github/namanwtf/kaon/voice/Download;", [CONN]), updater=False, voice=True))
+        self.assertEqual(frozenset({"android.permission.RECORD_AUDIO"}), frozenset(pc.VOICE_PERMISSIONS))
+
+    def test_the_keyboards_permissions_are_the_same_with_the_add_on_download(self):
+        # the download needs no permission beyond the two the update check already declares
+        self.assertEqual({"android.permission.INTERNET", "android.permission.REQUEST_INSTALL_PACKAGES"}, set(pc.UPDATER_PERMISSIONS))
+        self.assertEqual([], pc.permission_problems({VIB, NET, INSTALL}, updater=True))
+        self.assertTrue(pc.permission_problems({VIB, NET, INSTALL, "android.permission.READ_EXTERNAL_STORAGE"}, updater=True))
+        self.assertTrue(pc.permission_problems({VIB, NET, INSTALL, "android.permission.REQUEST_DELETE_PACKAGES"}, updater=True))
+
     def test_the_keyboard_may_use_the_settings_hooks_that_are_not_the_updater(self):
         self.assertEqual([], self.problems((UPD, []), ("Lio/github/namanwtf/kaon/ime/KaonPrediction;", ["invoke-static {v0}, Lio/github/namanwtf/kaon/ui/state/Hooks;.x"])))
 

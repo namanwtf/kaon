@@ -3,7 +3,9 @@
 From 0.1.3 the keyboard app can check for a newer release, download it and hand it to Android's installer, **only when
 you tap**. This reverses the earlier rule that the keyboard has no `INTERNET` permission, on purpose (see
 [DECISIONS.md](DECISIONS.md)); this page says exactly what it does, what it costs in privacy, and how that is held in
-place. The Kaon Voice add-on is not affected: it has no `INTERNET` permission and is never updated from the keyboard.
+place. From 0.1.6 the same code also downloads and installs the optional **Kaon Voice add-on** on a tap in Settings, Voice
+typing (see "The Kaon Voice add-on" below), under every rule of this page. The add-on itself is unchanged: it has no
+`INTERNET` permission and never goes online.
 
 ## What you see
 
@@ -16,6 +18,8 @@ Settings, **Updates** (a row on the home list):
 3. **Install** (third tap): the checked file is handed to Android's own installer, which asks you to confirm. If Android
    has not yet allowed Kaon to install apps ("Install unknown apps"), the system screen for that opens first and you come
    back and tap Install again.
+
+The Kaon Voice add-on has its own, shorter path in Settings, **Voice typing**; see "The Kaon Voice add-on" below.
 
 There is one option, **Check when Kaon settings opens**, **off by default**. If you turn it on, the check of step 1 runs
 once each time you open the settings app (a fresh start, not a rotation), only while the settings are on screen. It never
@@ -30,6 +34,7 @@ trusts only the system certificate authorities):
 |---|---|---|
 | Check | `GET /repos/namanwtf/kaon/releases/latest` | `api.github.com` |
 | Download | `GET` of `SHA256SUMS.txt` and of `kaon-<version>-<abi>.apk` from the release | `github.com`, which redirects to `release-assets.githubusercontent.com` or `objects.githubusercontent.com` |
+| Download add-on, Update add-on (Voice typing) | the same release request, then `GET` of `SHA256SUMS.txt` and of `kaon-voice-<version>-<abi>.apk` | the same hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
 are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
@@ -43,8 +48,8 @@ Not sent, ever: anything you type, your learned words, your settings, which lang
 
 Before the installer sees the file (and the file is deleted when any of these fails):
 
-1. Its SHA-256 equals the entry for it in `SHA256SUMS.txt` of the same release (a size over 100 MB, a size different from
-   the release's listing, or a cut-off download also fail).
+1. Its SHA-256 equals the entry for it in `SHA256SUMS.txt` of the same release (a size over the limit of its target, 100 MB
+   for the keyboard and 128 MB for the add-on, a size different from the release's listing, or a cut-off download also fail).
 2. `PackageManager.getPackageArchiveInfo` can read it, and its **package name is ours**, its **version code is higher**
    than the installed one, and its **signing certificates (all of them) are exactly those of the installed app**.
 3. When the file is handed to Android's installer it is hashed again **while it is copied into the install session**, and
@@ -67,8 +72,8 @@ not as a claim that the repository is gone).
 Other rules: only the latest *published* release is considered (drafts and pre-releases are ignored); an update is
 offered only when its version is **higher** than the installed one (never a downgrade); the APK is chosen by your phone's
 ABI list in its own order of preference, falling back to the universal APK. If the release has a newer Kaon Voice add-on
-than the one installed, the screen only says so and offers to open the release page in your browser; it never
-downloads or installs the add-on. Debug and QA builds (other application ids) can check but not download.
+than the one installed, the Updates screen says so, with a button to Voice typing, where it can be updated, and the release-page button as
+before (it never downloads the add-on from the Updates screen). Debug and QA builds (other application ids) can check but not download.
 
 A downloaded file is **not** kept across a restart of the app: it is deleted at every start of the settings (below), so if
 Android closes Kaon while you are in the "Install unknown apps" screen, you check and download again (the screen says so).
@@ -91,6 +96,58 @@ the `MAIN` action (the launcher, or the keyboard's entry in Android's input sett
 restore, and never from the keyboard. `SettingsActivity` is exported (it is the launcher entry), so any app can start it
 with a `MAIN` intent; with the switch on that costs one request to GitHub, which carries nothing about you or the
 caller. With the switch off, starting the activity does nothing on the network.
+
+## The Kaon Voice add-on
+
+Settings, **Voice typing** can fetch and install the add-on instead of sending you to a browser. It is the same engine, with
+a small `UpdateTarget` that says what differs (`:updater`, `Target.kt`): the keyboard, or the add-on.
+
+What you see, all on taps:
+
+* Add-on **not installed**: one button, **Download add-on (about 60 MB)**. That one tap asks GitHub for the latest release
+  (one request), downloads `SHA256SUMS.txt` and the add-on, shows the progress with **Cancel**, then "Verifying", then hands
+  the file to Android's installer, which asks you to confirm. If Android has not yet allowed Kaon to install apps, the
+  system screen for that opens and you come back and tap Install. The add-on's own first-run steps (microphone permission,
+  speech model) then show on the same screen as before. A small link, **Open the download page instead**, remains for a
+  browser download.
+* Add-on **installed**: **Check for add-on update** (one request). The answer is "Up to date" or **Update add-on** (about the
+  size shown), which downloads and installs as above. Nothing is checked when the screen opens.
+* The screen cannot know that a newer add-on exists without asking GitHub, so it never says so by itself; the Updates
+  screen mentions a newer add-on when its own check has found one.
+
+How the add-on file differs from the keyboard's:
+
+* **Which file.** `kaon-voice-<version>-<abi>.apk`, by your phone's ABI order with the universal APK as the fallback. The
+  add-on has its **own version**, which can be older than the release it is published in (a keyboard release without an
+  add-on change still carries the add-on): the highest stable add-on version in the release is taken, and only that
+  version (an older file never stands in for a newer one that has nothing for your phone). It is offered when no add-on is
+  installed, or when its version is higher than the installed one's.
+* **Size limit.** 128 MB (the keyboard's is 100 MB): the add-on is about 60 MB with its speech model, and the universal
+  APK holds every ABI's libraries. Twice that leaves room for a model change, and it is still a hard bound on what one tap
+  can write to the phone. A release that lists more, or a body that grows past it, is refused and deleted.
+* **Checks before the installer sees it** (the rules of "How the download is checked", for the add-on's package): the
+  checksum entry; the **package name equals `io.github.namanwtf.kaon.voice`** (a test compares it with the add-on's build
+  file); the **version code is higher** than the installed add-on's (an absent add-on has none to compare with); and **all
+  signing certificates equal the keyboard's own installed certificates**. The add-on is signed with the same release key as
+  the keyboard, and the keyboard talks only to an add-on signed like itself (docs/VOICE.md), so "same as the keyboard's"
+  is the rule that matters. A debug or QA build of the keyboard (another key and application id) cannot install the
+  release add-on: it says so before any request.
+* **An old add-on with another key** (signed before Kaon changed its key in 0.1.3) cannot be updated: Android refuses an
+  update across keys, and the keyboard would not use it. When the installed add-on's certificates differ from the keyboard's,
+  the screen says to uninstall it in Android's app settings first, and makes no request; after the uninstall the screen
+  offers the download.
+* **Install.** A `PackageInstaller` session for the add-on's package, with the user's confirmation, as for the keyboard
+  (its own result action and its own work folder `cache/updates-addon/`, so the two never clean up each other's file; the
+  add-on install abandons only sessions of its own package; the keyboard's abandons all of the app's, as before). The file is deleted after the installer has taken it, on any
+  failure, on cancel and at every start of the settings. **Dismiss** and **Cancel** work as for the keyboard. After a
+  rotation, a fold or an unfold the controller (a process singleton, not part of the activity) still holds the state, so the
+  screen comes back at the same step.
+* **Errors**, each one plain sentence: no connection, GitHub asking for a pause (rate limit), no published release, no
+  add-on in the release, no add-on for your phone, the download not matching its checksum, not the add-on's package, not
+  newer, not signed like the keyboard, too large, no space, Android refusing the install.
+
+What did not change: the add-on has no `INTERNET` permission and the keyboard gains no permission; the add-on's files are
+release assets of the same repository, so there is no new host.
 
 ## What it adds to the app
 
@@ -141,9 +198,15 @@ these checks (and without a reviewer seeing the diff), not that the system forbi
 * Unit tests: version comparison (SemVer), release JSON parsing (drafts, pre-releases, malformed documents, foreign
   asset links), asset choice by ABI, checksum parsing and verification, redirect handling, size limits and cancellation
   against a fake HTTP client, the package/version/signer decision, the digest check at the installer, the controller's
-  states (including Dismiss while installing and while waiting), and every state of the Updates screen.
-* The emulator jobs open the Updates screen on the minified build and on the debug build. **No test taps "Check for
-  updates"**: nothing in CI calls GitHub.
+  states (including Dismiss while installing and while waiting), and every state of the Updates screen. For the add-on:
+  the choice of its file by its own version and the phone's ABIs, a checksum mismatch, a wrong package, a lower version
+  code, another signing key (of the download, and of the installed add-on), the size cap, the chain from one tap to the
+  installer with fakes, and every state and error of the Voice typing screen on the phone's outer and unfolded screen.
+  The boundary tests name the new classes (`UpdateTarget`, `UpdateContext`, the add-on's card), so the keyboard still
+  cannot reach any of them, and `tools/test_privacy_check.py` pins that the keyboard's permissions are unchanged and the
+  add-on's allow-list is still the microphone only.
+* The emulator jobs open the Updates screen and the Voice typing screen (with its "Download add-on" button) on the minified
+  build and on the debug build. **No test taps "Check for updates" or "Download add-on"**: nothing in CI calls GitHub.
 
 ### What the closure check cannot see
 
@@ -174,8 +237,10 @@ permission of an app can do so; the keyboard works without it.
 
 ## Not verified
 
-* No real phone: the check, the download and the install were exercised only against fakes in unit tests, and the screen
-  only on emulators without a tap on the button. The first real run is the first time the code talks to GitHub and to
+* No real phone: the check, the download and the install (the keyboard's and the add-on's) were exercised only against
+  fakes in unit tests, and the screens only on emulators without a tap on the button. For the add-on in particular: the
+  install of a second package through a `PackageInstaller` session whose `appPackageName` is the add-on's, the "Install
+  unknown apps" screen coming back to the add-on's step, and the add-on's microphone step directly after the install. The first real run is the first time the code talks to GitHub and to
   Android's installer (session API, the confirmation, the "Install unknown apps" screen on real devices, the behaviour of
   OEM installers).
 * The signer comparison uses the app's *current* signers; a key rotation (APK Signature Scheme v3 lineage) would be

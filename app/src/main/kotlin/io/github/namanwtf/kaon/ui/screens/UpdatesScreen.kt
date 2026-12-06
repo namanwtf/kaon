@@ -42,6 +42,8 @@ fun UpdatesScreen(
     versionName: String,
     onOpenUrl: (String) -> Unit,
     onBack: () -> Unit,
+    /** Takes the user to Settings, Voice typing, where the add-on is installed and updated; when null the release page is offered instead. */
+    onOpenVoice: (() -> Unit)? = null,
 ) {
     val state = host.state
     SettingsScaffold(stringResource(R.string.ui_upd_title), onBack) {
@@ -64,11 +66,15 @@ fun UpdatesScreen(
         val voice = offer?.newerVoiceAddon
         if (voice != null) {
             Callout(
-                text = stringResource(R.string.ui_upd_voice, voice.toString()),
+                text = stringResource(if (onOpenVoice != null) R.string.ui_upd_voice_inapp else R.string.ui_upd_voice, voice.toString()),
                 glyph = Glyph.INFO,
                 container = MaterialTheme.colorScheme.surfaceContainer,
                 content = MaterialTheme.colorScheme.onSurface,
-                action = { KaonTonalButton(stringResource(R.string.ui_upd_open_release), { onOpenUrl(offer.release.pageUrl) }) },
+                action = {
+                    // the release page stays, as before; Voice typing is an addition
+                    if (onOpenVoice != null) KaonButton(stringResource(R.string.ui_upd_open_voice), onOpenVoice)
+                    KaonTonalButton(stringResource(R.string.ui_upd_open_release), { onOpenUrl(offer.release.pageUrl) })
+                },
             )
         }
 
@@ -89,6 +95,7 @@ fun UpdatesScreen(
 private fun offerOf(state: UpdateState): UpdateOffer? = when (state) {
     is UpdateState.Available -> state.offer
     is UpdateState.Downloading -> state.offer
+    is UpdateState.Verifying -> state.offer
     is UpdateState.Ready -> state.offer
     is UpdateState.NeedsInstallPermission -> state.offer
     is UpdateState.Installing -> state.offer
@@ -135,6 +142,10 @@ private fun StatusCard(state: UpdateState, host: UpdatesHost, versionName: Strin
                 else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }) { KaonTonalButton(stringResource(R.string.ui_upd_cancel), host::cancel) }
         }
+
+        is UpdateState.Verifying -> Card(stringResource(R.string.ui_upd_checking_download), Glyph.UPDATE, primary, live, below = {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }) { KaonTonalButton(stringResource(R.string.ui_upd_cancel), host::cancel) }
 
         is UpdateState.Ready -> Card(stringResource(R.string.ui_upd_ready), Glyph.CHECK, good, live) {
             KaonButton(stringResource(R.string.ui_upd_install), host::install)
@@ -196,7 +207,7 @@ private fun availableText(offer: UpdateOffer, installed: String): String {
 }
 
 @Composable
-private fun errorText(error: UpdateError): String = when (error.kind) {
+internal fun errorText(error: UpdateError): String = when (error.kind) {
     ErrorKind.NETWORK -> stringResource(R.string.ui_upd_err_network)
     ErrorKind.HTTP -> stringResource(R.string.ui_upd_err_http, error.detail ?: "?")
     ErrorKind.RATE_LIMITED -> stringResource(R.string.ui_upd_err_rate)
@@ -214,6 +225,8 @@ private fun errorText(error: UpdateError): String = when (error.kind) {
     ErrorKind.STORAGE -> stringResource(R.string.ui_upd_err_storage)
     ErrorKind.CANCELLED -> stringResource(R.string.ui_upd_err_cancelled)
     ErrorKind.TEST_BUILD -> stringResource(R.string.ui_upd_err_test_build)
+    ErrorKind.NO_ADDON -> stringResource(R.string.ui_voice_err_no_addon)
+    ErrorKind.ADDON_SIGNER_DIFFERS -> stringResource(R.string.ui_voice_err_old_key)
     ErrorKind.INSTALL_FAILED ->
         if (error.detail.isNullOrBlank()) stringResource(R.string.ui_upd_err_install) else stringResource(R.string.ui_upd_err_install_detail, error.detail!!)
 }

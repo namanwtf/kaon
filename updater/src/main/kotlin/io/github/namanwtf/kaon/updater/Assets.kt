@@ -22,14 +22,33 @@ object AssetSelection {
         return null
     }
 
-    fun checksums(release: Release): ReleaseAsset? = release.assets.firstOrNull { it.name == UpdateSource.CHECKSUMS_NAME }
+    /**
+     * The APK of [target] for this phone. The keyboard's has the release's own version ([keyboardApk]). The add-on carries its
+     * own version, which can be older than the release's: the highest stable version the release has an add-on APK for is
+     * taken, and only that one (an older add-on never stands in for a newer one that has no APK for this phone), then the first
+     * of [supportedAbis] that has a file, else the universal one.
+     */
+    fun apk(release: Release, target: UpdateTarget, supportedAbis: List<String>): ReleaseAsset? {
+        if (target.versionedByRelease) return keyboardApk(release, supportedAbis)
+        val newest = addonVersion(release, target) ?: return null
+        val byName = release.assets.associateBy { it.name }
+        for (abi in supportedAbis + UNIVERSAL) {
+            byName["${target.assetPrefix}-$newest-$abi.apk"]?.let { return it }
+        }
+        return null
+    }
 
-    /** The highest add-on version the release carries an APK for, or null if it has none. Used only to say that a newer add-on exists. */
-    fun voiceVersion(release: Release): SemVer? {
-        val pattern = Regex("""^kaon-voice-(.+)-(arm64-v8a|armeabi-v7a|x86_64|universal)\.apk$""")
+    /** The highest add-on version (a stable one) that the release carries an APK for, whatever the ABI, or null. */
+    fun addonVersion(release: Release, target: UpdateTarget = UpdateTarget.VOICE): SemVer? {
+        val pattern = Regex("^" + Regex.escape(target.assetPrefix) + "-(.+)-(arm64-v8a|armeabi-v7a|x86_64|universal)\\.apk$")
         return release.assets.mapNotNull { a -> pattern.matchEntire(a.name)?.let { SemVer.parse(it.groupValues[1]) } }
             .filter { !it.isPreRelease }.maxOrNull()
     }
+
+    fun checksums(release: Release): ReleaseAsset? = release.assets.firstOrNull { it.name == UpdateSource.CHECKSUMS_NAME }
+
+    /** The highest add-on version the release carries an APK for, or null if it has none. Used only to say that a newer add-on exists. */
+    fun voiceVersion(release: Release): SemVer? = addonVersion(release, UpdateTarget.VOICE)
 }
 
 /** SHA256SUMS.txt (`sha256sum` output: `<64 hex digits>  <file name>`, `*` before the name in binary mode). */

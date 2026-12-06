@@ -58,3 +58,30 @@ class ApkCheckTest {
         assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", ApkCheck.signerDigest("abc".toByteArray()))
     }
 }
+
+class ApkCheckTargetTest {
+    private val voice = "io.github.namanwtf.kaon.voice"
+    private val keyboardSigners = setOf("aa")
+
+    @Test
+    fun anAbsentAddonAcceptsAnyVersionCodeButOnlyTheKeyboardsKey() {
+        assertEquals(ApkCheck.Result.Ok, ApkCheck.check(voice, null, keyboardSigners, ApkFacts(voice, 1, setOf("aa"))))
+        assertEquals(ApkCheck.Result.SignerMismatch, ApkCheck.check(voice, null, keyboardSigners, ApkFacts(voice, 9, setOf("bb"))))
+        assertEquals(ApkCheck.Result.SignerMismatch, ApkCheck.check(voice, null, emptySet(), ApkFacts(voice, 9, setOf("bb"))))
+    }
+
+    @Test
+    fun anInstalledAddonNeedsAHigherCodeAndTheSameKeyOnBothSides() {
+        val have = ApkFacts(voice, 5, setOf("aa"))
+        assertEquals(ApkCheck.Result.Ok, ApkCheck.check(voice, have, keyboardSigners, ApkFacts(voice, 6, setOf("aa"))))
+        assertEquals(ApkCheck.Result.NotNewer, ApkCheck.check(voice, have, keyboardSigners, ApkFacts(voice, 5, setOf("aa"))))
+        // the download is signed like the keyboard, but the installed add-on is not: Android would refuse, so say it
+        assertEquals(ApkCheck.Result.InstalledSignerDiffers, ApkCheck.check(voice, ApkFacts(voice, 5, setOf("old")), keyboardSigners, ApkFacts(voice, 6, setOf("aa"))))
+        assertEquals(ErrorKind.ADDON_SIGNER_DIFFERS, ApkCheck.toError(ApkCheck.Result.InstalledSignerDiffers)?.kind)
+    }
+
+    @Test
+    fun theKeyboardsOwnPackageIsNotTheAddon() {
+        assertEquals(ApkCheck.Result.WrongPackage("io.github.namanwtf.kaon"), ApkCheck.check(voice, null, keyboardSigners, ApkFacts("io.github.namanwtf.kaon", 9, setOf("aa"))))
+    }
+}

@@ -49,6 +49,8 @@ import io.github.namanwtf.kaon.ui.state.Credits
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.DictionaryNotice
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
+import io.github.namanwtf.kaon.ui.state.NoUpdates
+import io.github.namanwtf.kaon.ui.state.UpdatesHost
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -63,44 +65,15 @@ fun VoiceScreen(
     onInstall: () -> Unit,
     onOpenSetup: () -> Unit,
     onBack: () -> Unit,
+    /** Downloads and installs the add-on inside the app (see [VoiceAddonCards]); [onInstall] is only the fallback, the download page in the browser. */
+    addonInstall: UpdatesHost = NoUpdates,
 ) {
     // Everything about the add-on's behaviour is only claimed once something reports that the add-on exists: it is
     // installed, or there is somewhere to download it from. Until then the screen just says it is not available.
     val available = state != VoiceAddonState.NOT_INSTALLED || canInstall
     SettingsScaffold(stringResource(R.string.ui_voice_title), onBack) {
         BodyNote(stringResource(if (available) R.string.ui_voice_intro else R.string.ui_voice_intro_unavailable))
-        val (message, glyph) = when {
-            !available -> R.string.ui_voice_unavailable to Glyph.INFO
-            state == VoiceAddonState.NOT_INSTALLED -> R.string.ui_voice_not_installed to Glyph.MIC
-            state == VoiceAddonState.NEEDS_SETUP -> R.string.ui_voice_needs_setup to Glyph.MIC
-            state == VoiceAddonState.UNTRUSTED -> R.string.ui_voice_untrusted to Glyph.INFO
-            else -> R.string.ui_voice_ready to Glyph.CHECK
-        }
-        val ready = state == VoiceAddonState.READY
-        Callout(
-            text = stringResource(message),
-            glyph = glyph,
-            container = when {
-                ready -> MaterialTheme.colorScheme.tertiaryContainer
-                !available -> MaterialTheme.colorScheme.surfaceContainer
-                else -> MaterialTheme.colorScheme.secondaryContainer
-            },
-            content = when {
-                ready -> MaterialTheme.colorScheme.onTertiaryContainer
-                !available -> MaterialTheme.colorScheme.onSurface
-                else -> MaterialTheme.colorScheme.onSecondaryContainer
-            },
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            action = {
-                when (state) {
-                    VoiceAddonState.NOT_INSTALLED, VoiceAddonState.UNTRUSTED ->
-                        if (canInstall) KaonButton(stringResource(R.string.ui_voice_install), onInstall)
-                    VoiceAddonState.NEEDS_SETUP ->
-                        if (canOpenSetup) KaonButton(stringResource(R.string.ui_voice_open_setup), onOpenSetup)
-                    VoiceAddonState.READY -> Unit
-                }
-            },
-        )
+        VoiceAddonCards(state, available, canOpenSetup, canOpenPage = canInstall, install = addonInstall, onOpenSetup = onOpenSetup, onOpenPage = onInstall)
         if (available) {
             SectionTitle(stringResource(R.string.ui_voice_section_dictation))
             SettingsGroup {

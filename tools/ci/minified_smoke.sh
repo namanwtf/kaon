@@ -9,6 +9,7 @@
 # build CI normally uses, with swipe typing on so that the swipe model runs under R8) or "off" (the shipped default: no swipe
 # model must run and ONNX Runtime must not be loaded).
 # A third scenario opens Kaon's Updates screen and checks that it renders (it never taps "Check for updates": CI does not call GitHub).
+# A fourth opens Voice typing and checks that the in-app add-on download button renders (it never taps it either).
 # Needs `adb` with one device, and python3. The logcat is written to <output dir>/logcat.txt whatever happens.
 #
 # What decides "crashed" is tools/ci/crash_patterns.py (a Java crash of the app, any native `Fatal signal`, the tombstone
@@ -283,11 +284,42 @@ else
 fi
 adb logcat -d -b all > "$out/logcat-updates.txt"
 if crashed; then fail "scenario 3: crash in the log"; fi
+# ---- scenario 4: Voice typing with the in-app add-on download (opened, never tapped: CI makes no request to GitHub) ----------
+# The emulator has no Kaon Voice add-on, so the screen offers "Download add-on (about 60 MB)" and the browser page as a fallback.
+log "scenario 4: the Voice typing screen renders with the add-on download button"
+adb shell am force-stop "$pkg"
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+adb logcat -c
+adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null
+voice_shown=0
+for attempt in $(seq 1 14); do
+  dump_ui
+  if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Download add-on (about 60 MB)" > /dev/null; then voice_shown=1; break; fi
+  if python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Choose input method" > /dev/null; then
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+    adb shell input keyevent KEYCODE_BACK; sleep 2; continue
+  fi
+  if ! grep -q "package=\"$pkg\"" "$out/ui.xml"; then
+    log "attempt $attempt: the settings app is not on screen, starting it again"
+    adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null; sleep 2; continue
+  fi
+  if row="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --prefix "Voice typing")"; then log "attempt $attempt: tapping Voice typing at $row"; tap $row; sleep 2; continue; fi
+  if skip="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Skip setup")"; then log "attempt $attempt: tapping Skip setup at $skip"; tap $skip; sleep 2; continue; fi
+  adb shell input swipe $((width / 2)) $((height * 5 / 10)) $((width / 2)) $((height * 2 / 10)) 300; sleep 1
+done
+if [ "$voice_shown" = 1 ]; then
+  log "the Voice typing screen is shown with its download button"
+  grep -q 'Nothing is requested before you tap' "$out/ui.xml" || fail "scenario 4: the Voice typing screen does not say that nothing is requested before a tap"
+else
+  fail "scenario 4: could not open the Voice typing screen with the download button ($(grep -o -E '(text|content-desc)="[^"]+"' "$out/ui.xml" | head -8 | tr '\n' ' ' | cut -c1-220))"
+fi
+adb logcat -d -b all > "$out/logcat-voice.txt"
+if crashed; then fail "scenario 4: crash in the log"; fi
 # the manifest as installed: both permissions granted at install (normal permissions), and nothing else of the network kind
 log "permissions: $(adb shell dumpsys package "$pkg" | tr -d '\r' | grep -E 'android.permission.(INTERNET|REQUEST_INSTALL_PACKAGES|ACCESS_NETWORK_STATE)' | sed 's/^ *//' | sort -u | tr '\n' ' ')"
 
 adb shell screencap -p /sdcard/kaon-final.png && adb pull /sdcard/kaon-final.png "$out/final.png" > /dev/null 2>&1
-cat "$out/logcat-onboarding.txt" "$out/logcat-editor.txt" "$out/logcat-updates.txt" > "$out/logcat.txt"
+cat "$out/logcat-onboarding.txt" "$out/logcat-editor.txt" "$out/logcat-updates.txt" "$out/logcat-voice.txt" > "$out/logcat.txt"
 adb shell dumpsys input_method > "$out/dumpsys-input-method.txt" 2>&1
 
 if [ "$failures" -ne 0 ]; then log "FAILED ($failures)"; exit 1; fi

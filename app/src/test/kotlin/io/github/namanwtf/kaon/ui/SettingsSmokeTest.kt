@@ -106,13 +106,14 @@ class SettingsSmokeTest {
     }
 
     @Test
-    fun voiceScreenOffersTheInstallButtonOnlyWhenMissing() {
-        var installs = 0
+    fun voiceScreenOffersTheDownloadButtonAndTheBrowserPageOnlyWhenMissing() {
+        var pages = 0
         rule.setContent {
-            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = { installs++ }, onOpenSetup = {}, onBack = {}) }
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = { pages++ }, onOpenSetup = {}, onBack = {}) }
         }
-        rule.onNodeWithText("Install add-on").performClick()
-        assertEquals(1, installs)
+        rule.onNodeWithText("Download add-on (about 60 MB)").assertExists()
+        rule.onNodeWithText("Open the download page instead").performClick()
+        assertEquals(1, pages)
         shot("voice_dark")
     }
 
@@ -180,7 +181,7 @@ class SettingsSmokeTest {
             KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.NOT_INSTALLED, canInstall = false, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {}) }
         }
         rule.onNodeWithText("Voice typing is not available in this build.", substring = true).assertExists()
-        assertTrue(rule.onAllNodesWithText("Install add-on").fetchSemanticsNodes().isEmpty(), "no dead install button")
+        assertTrue(rule.onAllNodesWithText("Download add-on", substring = true).fetchSemanticsNodes().isEmpty(), "no dead download button")
         assertTrue(rule.onAllNodesWithText("microphone", substring = true).fetchSemanticsNodes().isEmpty(), "no microphone claims")
         shot("voice_unavailable")
     }
@@ -195,13 +196,15 @@ class SettingsSmokeTest {
 
     @Test
     fun voiceScreenExplainsAnAddonThatIsNotSignedLikeTheKeyboardAndLinksToTheRelease() {
-        var installs = 0
+        var pages = 0
         rule.setContent {
-            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.UNTRUSTED, canInstall = true, canOpenSetup = false, onInstall = { installs++ }, onOpenSetup = {}, onBack = {}) }
+            KaonTheme(dark) { VoiceScreen(rememberPrefsModel(prefs), VoiceAddonState.UNTRUSTED, canInstall = true, canOpenSetup = false, onInstall = { pages++ }, onOpenSetup = {}, onBack = {}) }
         }
         rule.onNodeWithText("signed with a different key", substring = true).assertExists()
-        rule.onNodeWithText("Install add-on").performClick()
-        assertEquals(1, installs)
+        rule.onNodeWithText("Uninstall the old add-on", substring = true).assertExists()
+        assertTrue(rule.onAllNodesWithText("Download add-on", substring = true).fetchSemanticsNodes().isEmpty(), "a download cannot replace an add-on with another key")
+        rule.onNodeWithText("Open the download page instead").performClick()
+        assertEquals(1, pages)
         assertTrue(rule.onAllNodesWithText("Open add-on setup").fetchSemanticsNodes().isEmpty(), "no setup screen of an add-on we do not trust")
     }
 
@@ -213,7 +216,7 @@ class SettingsSmokeTest {
         }
         rule.onNodeWithText("Open add-on setup").performClick()
         assertEquals(1, opens)
-        assertTrue(rule.onAllNodesWithText("Install add-on").fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("Download add-on", substring = true).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -223,8 +226,8 @@ class SettingsSmokeTest {
         }
         rule.onNodeWithText("separate, optional add-on", substring = true).assertExists()
         rule.onNodeWithText("The keyboard has no microphone access.", substring = true).performScrollTo().assertExists()
-        rule.onNodeWithText("is the only thing in Kaon that goes online", substring = true).assertExists()
-        rule.onNodeWithText("this screen makes no request itself", substring = true).assertExists()
+        rule.onNodeWithText("the update check and the add-on download", substring = true).assertExists()
+        rule.onNodeWithText("Nothing is requested before you tap.", substring = true).assertExists()
     }
 
     @Test

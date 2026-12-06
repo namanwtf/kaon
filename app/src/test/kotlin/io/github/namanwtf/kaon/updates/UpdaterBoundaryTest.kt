@@ -72,7 +72,7 @@ class UpdaterBoundaryTest {
         val files = sources()
         assertTrue(files.size > 50, "the scan found only ${files.size} files: is the working directory the module's?")
         val hits = files.filter { topPackage(it) !in mayUseUpdater }
-            .filter { Regex("""\bkaon\.updat(er|es)\b|\bUpdateController\b|\bUpdatesHost\b|\bUpdateEngine\b""").containsMatchIn(it.readText()) }
+            .filter { Regex("""\bkaon\.updat(er|es)\b|\bUpdateController\b|\bUpdatesHost\b|\bUpdateEngine\b|\bUpdateTarget\b|\bUpdateContext\b|\bSessionInstallerGateway\b|\bVoiceAddonCards\b""").containsMatchIn(it.readText()) }
             .map { it.relativeTo(root).path }
         assertTrue(hits.isEmpty(), "these sources outside ui/ and updates/ refer to the updater: $hits")
     }
@@ -90,7 +90,8 @@ class UpdaterBoundaryTest {
 
     private val keyboardPackages = setOf("ime", "keyboard", "gesture", "dictation", "settings")
     private fun isForbiddenForTheKeyboard(path: String) =
-        topPackage(File(root, path)) == "updates" || path.endsWith("UpdatesHost.kt") || path.endsWith("UpdatesScreen.kt")
+        topPackage(File(root, path)) == "updates" || path.endsWith("UpdatesHost.kt") || path.endsWith("UpdatesScreen.kt") ||
+            path.endsWith("VoiceAddonCard.kt") // the add-on's download card: it holds the updater's host interface
 
     private fun graphOfTheApp() = SourceGraph(sources().associate { it.relativeTo(root).path to it.readText() })
 

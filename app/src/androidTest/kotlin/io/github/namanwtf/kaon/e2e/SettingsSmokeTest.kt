@@ -85,8 +85,8 @@ class SettingsSmokeTest {
     }
 
     /**
-     * Voice typing without the add-on, which the test device does not have: the settings say so plainly, offer the download
-     * (an intent to the browser: the keyboard makes no request itself) and the key switch writes the preference the keyboard
+     * Voice typing without the add-on, which the test device does not have: the settings say so plainly, offer the in-app download
+     * (a button this test never taps: nothing in CI calls GitHub) and the key switch writes the preference the keyboard
      * reads. The microphone key itself does not exist on the keyboard in this state.
      */
     @Test
@@ -97,7 +97,7 @@ class SettingsSmokeTest {
 
         val notInstalled = string("ui_voice_not_installed")
         compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodesWithText(notInstalled).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText(string("ui_voice_install")).assertExists()
+        compose.onNodeWithText(string("ui_voice_download")).assertExists()
 
         val prefs = KaonPrefs.from(context)
         val before = prefs.voiceKey

@@ -6,9 +6,11 @@ Usage: privacy_check.py [--aapt2 PATH] [--voice | --updater] [--debug] [--allow 
 Checks, per APK:
   * the permission list contains only the permissions in ALLOWED_PERMISSIONS
     (no ACCESS_NETWORK_STATE, no WAKE_LOCK, no FOREGROUND_SERVICE ...);
-  * INTERNET and REQUEST_INSTALL_PACKAGES are allowed for exactly one thing: the keyboard's user-tapped "Check for updates"
-    screen (docs/UPDATES.md). They are accepted only for the keyboard, only when --updater is given, and then BOTH must be
-    declared. Never for the Kaon Voice add-on (--voice, which cannot be combined with --updater), and --allow cannot grant them;
+  * INTERNET and REQUEST_INSTALL_PACKAGES are allowed for exactly one thing: what the user taps in the keyboard's settings, "Check
+    for updates" and "Download add-on" / "Update add-on" in Voice typing (docs/UPDATES.md; the add-on download is the same updater
+    code and the same hosts, for the add-on's file). They are accepted only for the keyboard, only when --updater is given, and then
+    BOTH must be declared. Never for the Kaon Voice add-on itself (--voice, which cannot be combined with --updater: the add-on
+    stays offline whatever the keyboard can download), and --allow cannot grant them;
   * with --updater: usesCleartextTraffic is "false" and a network security config forbids cleartext traffic and trusts only
     system certificate authorities;
   * network classes (java.net connections and sockets, javax.net, okhttp, android.net connectivity, WebView, DownloadManager,
