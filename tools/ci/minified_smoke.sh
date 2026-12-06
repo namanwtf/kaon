@@ -143,6 +143,18 @@ if [ -n "$density" ] && [ "$density" -gt 0 ]; then
 fi
 kx() { echo $((kb_left + kb_width * $1 / 100)); }
 
+# On a fresh install the microphone key is on the keyboard, and its first tap opens the voice setup screen (microphone, then
+# the model download). A blind tap can land on it: then the screen is logged and closed (Back), and the keyboard brought back
+# by tapping the text box again ($field, when the scenario has one). Nothing on that screen is ever tapped.
+close_voice_setup() {
+  dump_ui
+  if grep -q -E 'Kaon needs the microphone|Download the speech model\?' "$out/ui.xml"; then
+    log "a tap reached the mic key: the voice setup screen opened (its first tap on a fresh install); closing it"
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+    if [ -n "${field:-}" ]; then tap $field; wait_keyboard || true; fi
+  fi
+}
+
 # The keyboard fills the bottom of the screen. One round: tap along its letter rows, then slide long strokes along and across
 # them. [offset] moves the rows by a few percent of the screen height, so that repeated rounds do not all land on the same
 # pixels (the exact rows depend on the screen and the keyboard height).
@@ -153,6 +165,7 @@ exercise_keyboard() {
     tap $(kx $x) $y1; tap $(kx $x) $y2
   done
   for x in 15 35 55 75; do tap $(kx $x) $y3; done
+  close_voice_setup
   # long, slow strokes along the rows: these are swipe typing, not flicks
   adb shell input swipe $(kx 8) $y1 $(kx 92) $y1 450
   adb shell input swipe $(kx 10) $y2 $(kx 90) $y2 450
@@ -162,6 +175,7 @@ exercise_keyboard() {
   adb shell input swipe $(kx 50) $((height * 90 / 100)) $(kx 70) $((height * 90 / 100)) 400
   adb shell input swipe $(kx 50) $y2 $(kx 50) $((height * 78 / 100)) 120
   sleep 2
+  close_voice_setup
 }
 
 # The app logs one line (no user data) when the neural swipe model has really run. Polls up to $1 seconds for it.
@@ -242,6 +256,7 @@ fi
 
 # ---- scenario 2: a plain editor (the debug-only test screen is part of the qa build) ------------------------------------
 log "scenario 2: plain editor"
+field=""   # the editor focuses its own field (close_voice_setup must not tap where the onboarding's box was)
 adb shell am force-stop "$pkg"
 adb logcat -c
 adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.testing.EditorTestActivity" > /dev/null
