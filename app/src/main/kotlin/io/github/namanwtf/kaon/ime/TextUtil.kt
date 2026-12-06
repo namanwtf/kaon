@@ -47,6 +47,24 @@ object TextUtil {
         return isWordCodePoint(cp, inWord)
     }
 
+    /**
+     * Characters that join a word to the token before it: the "gmail" of john@gmail.com, the "ms" of 5ms, the "tag" of #tag,
+     * the "app" of kaon.app, a path, a snake_case name, a compound. A word typed right after one is a piece of a larger token,
+     * not a free word, so it is neither auto-corrected nor capitalised.
+     */
+    const val TOKEN_JOINERS = "@#/\\_.-:&+=~"
+
+    /**
+     * Whether the word of [wordLength] characters at the end of [before] is glued to the token before it: the character
+     * right before it is a digit or one of [TOKEN_JOINERS]. False when the word starts the text.
+     */
+    fun gluedToToken(before: CharSequence, wordLength: Int): Boolean {
+        val i = before.length - wordLength - 1
+        if (i < 0) return false
+        val c = before[i]
+        return c.isDigit() || TOKEN_JOINERS.indexOf(c) >= 0
+    }
+
     private fun isWordish(cp: Int) = isLetterOrMark(cp) || Character.isDigit(cp) || isApostrophe(cp) || isMiddleDot(cp)
 
     /** The word at the end of [before] (letters, marks, and digits/apostrophes inside it), at most [max] characters. */

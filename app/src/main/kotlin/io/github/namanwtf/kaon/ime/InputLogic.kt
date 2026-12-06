@@ -116,6 +116,12 @@ class InputLogic(
     /** The words before the composing word, computed when the word starts and reused while it grows (saves a binder call per key). */
     private var previousWordsCache: List<String>? = null
 
+    /**
+     * The composing word is a piece of a larger token (it follows a digit, "@", "#", "/", "." and the like directly, see
+     * [TextUtil.gluedToToken]) so it is not auto-corrected. Computed with [previousWordsCache].
+     */
+    private var composingGlued = false
+
     val isComposing: Boolean get() = composing.isNotEmpty()
     val composingText: String get() = composing.toString()
     val currentCandidates: List<Candidate> get() = candidates
@@ -170,6 +176,7 @@ class InputLogic(
         pendingSpaceAfter = null
         lastSpaceAt = NEVER
         previousWordsCache = null
+        composingGlued = false
         stateCount = 0
     }
 
@@ -785,7 +792,9 @@ class InputLogic(
         var out = typed
         if (allowCorrection && config.autoCorrect && profile.autoCorrect && typed != rejectedWord) {
             val fix = candidates.firstOrNull { it.autoCorrect }
-            if (fix != null && fix.text != typed) out = fix.text
+            // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence
+            val loneI = separator == "." && typed.codePointCount(0, typed.length) == 1 && fix?.text.equals(typed, ignoreCase = true)
+            if (fix != null && fix.text != typed && !loneI) out = fix.text
         }
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1).lastOrNull()
         composing.setLength(0)
@@ -811,8 +820,12 @@ class InputLogic(
         }
         val typed = composing.toString()
         // the words before the one being typed do not change while it grows: ask the field once per word
-        val previous = previousWordsCache?.takeIf { typed.isNotEmpty() }
-            ?: TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 2)
+        var previous = previousWordsCache?.takeIf { typed.isNotEmpty() }
+        if (previous == null) {
+            val before = ed.textBefore(WORD_LOOKBACK)
+            previous = TextUtil.previousWords(before, typed.length, 2)
+            composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
+        }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
         val request = SuggestionRequest(
             composing = typed,
@@ -821,7 +834,7 @@ class InputLogic(
             locale = locale,
             maxResults = SLOTS,
             incognito = incognito,
-            allowAutoCorrect = config.autoCorrect && profile.autoCorrect && typed != rejectedWord,
+            allowAutoCorrect = config.autoCorrect && profile.autoCorrect && typed != rejectedWord && !(typed.isNotEmpty() && composingGlued),
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
