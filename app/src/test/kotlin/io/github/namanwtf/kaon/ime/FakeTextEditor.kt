@@ -50,8 +50,18 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         textBeforeCalls++
         return text.substring(maxOf(0, selStart - n), selStart)
     }
-    override fun textAfter(n: Int): CharSequence = text.substring(selEnd, minOf(text.length, selEnd + n))
-    override fun hasSelection(): Boolean = selStart != selEnd
+    var textAfterCalls = 0
+    var selectionChecks = 0
+
+    override fun textAfter(n: Int): CharSequence {
+        textAfterCalls++
+        return text.substring(selEnd, minOf(text.length, selEnd + n))
+    }
+
+    override fun hasSelection(): Boolean {
+        selectionChecks++
+        return selStart != selEnd
+    }
     override fun selectedText(): CharSequence? = if (selStart < selEnd) text.substring(selStart, selEnd) else null
 
     private fun replaceRegion(start: Int, end: Int, with: CharSequence) {
@@ -81,6 +91,20 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         }
     }
 
+    /** False models a field that does not take a composing region from the keyboard. */
+    var composingRegionWorks = true
+    var regionCalls = 0
+    var deletes = 0
+
+    override fun setComposingRegionBefore(expected: CharSequence): Boolean {
+        if (!composingRegionWorks || selStart != selEnd || selStart < expected.length) return false
+        if (text.substring(selStart - expected.length, selStart) != expected.toString()) return false
+        compStart = selStart - expected.length
+        compEnd = selStart
+        regionCalls++
+        return true
+    }
+
     override fun finishComposingText() {
         compStart = -1
         compEnd = -1
@@ -88,6 +112,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
 
     override fun deleteSurroundingText(before: Int, after: Int) {
         check(compStart < 0) { "deleteSurroundingText with a composing region is not modelled" }
+        deletes++
         val s = maxOf(0, selStart - before)
         val e = minOf(text.length, selEnd + after)
         text.delete(selEnd, e)

@@ -1,5 +1,8 @@
 package io.github.namanwtf.kaon.ime
 
+import android.annotation.SuppressLint
+import android.os.Build
+import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 
@@ -55,6 +58,14 @@ interface TextEditor {
      */
     fun moveCursorBy(units: Int): Boolean = false
 
+    /**
+     * Makes the [expected].length characters before the caret the composing text again, without rewriting them (so spans
+     * and the app's own bookkeeping are kept), after checking that they really are [expected]. Returns false, and does
+     * nothing, when that cannot be done safely (the editor cannot tell where its caret is, text is selected, the text
+     * differs); the caller then deletes and re-inserts the word.
+     */
+    fun setComposingRegionBefore(expected: CharSequence): Boolean = false
+
     /** Moves the caret [lines] visual lines (negative = up) with up/down key presses, so wrapped text is followed. */
     fun moveCursorLines(lines: Int) {}
 
@@ -75,12 +86,20 @@ interface TextEditor {
  * [TextEditor] backed by a real [InputConnection]. [capsInputType] is the field's input type for getCursorCapsMode.
  * [initialSelStart]/[initialSelEnd] are the field's selection when the editor was created (EditorInfo.initialSelStart/End,
  * -1 if the app does not say); the editor then follows its own edits so it can tell [expectedSelection].
+ *
+ * Those two numbers describe the field when it was first attached. The system hands the same EditorInfo again when the
+ * keyboard is shown again in the same field and when the window is reconfigured (fold, unfold, rotation), by which time
+ * the caret has moved: pass them only for an EditorInfo that has not been seen before (see [forField]).
+ *
+ * On Android 12+ the caret is read from the field itself before the first trackpad step ([liveSelection]), so a stale or
+ * missing starting point can never move the caret to the wrong place.
  */
 class InputConnectionEditor(
     private val ic: InputConnection,
     private val capsInputType: Int,
     initialSelStart: Int = -1,
     initialSelEnd: Int = -1,
+    private val apiLevel: Int = Build.VERSION.SDK_INT,
 ) : TextEditor {
     // what we expect the field to look like after our own edits; known == false until the field told us
     private var known = initialSelStart >= 0 && initialSelEnd >= 0
@@ -89,11 +108,18 @@ class InputConnectionEditor(
     private var compS = -1
     private var compE = -1
 
+    /** The caret has been compared with the field's own report (API 31+) since this editor was made. */
+    private var verified = false
+    private var liveS = -1
+    private var liveE = -1
+
     override fun beginBatchEdit() { ic.beginBatchEdit() }
     override fun endBatchEdit() { ic.endBatchEdit() }
     override fun textBefore(n: Int): CharSequence = ic.getTextBeforeCursor(n, 0) ?: ""
     override fun textAfter(n: Int): CharSequence = ic.getTextAfterCursor(n, 0) ?: ""
-    override fun hasSelection(): Boolean = !ic.getSelectedText(0).isNullOrEmpty()
+    // while the field's selection is tracked (see [known]) there is nothing to ask: it saves a binder call per word and per
+    // trackpad step, and never pulls a whole selected document through the binder just to learn that something is selected
+    override fun hasSelection(): Boolean = if (known) selS != selE else !ic.getSelectedText(0).isNullOrEmpty()
     override fun selectedText(): CharSequence? = ic.getSelectedText(0)?.takeIf { it.isNotEmpty() }
 
     override fun commitText(text: CharSequence) {
@@ -132,7 +158,14 @@ class InputConnectionEditor(
         }
     }
 
-    override fun sendForwardDelete() = sendKey(KeyEvent.KEYCODE_FORWARD_DEL)
+    override fun sendForwardDelete() {
+        sendKey(KeyEvent.KEYCODE_FORWARD_DEL)
+        if (known) {
+            selE = selS // a selection is deleted by it
+            compS = -1
+            compE = -1
+        }
+    }
 
     override fun sendEnter() {
         sendKey(KeyEvent.KEYCODE_ENTER)
@@ -187,14 +220,21 @@ class InputConnectionEditor(
         known = false
         val key = if (delta < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
         val meta = if (extend) KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON else 0
-        repeat(kotlin.math.abs(delta)) {
-            val now = System.currentTimeMillis()
-            ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, key, 0, meta))
-            ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, key, 0, meta))
-        }
+        repeat(kotlin.math.abs(delta)) { sendKey(key, meta) }
     }
 
     override fun moveCursorBy(units: Int): Boolean {
+        if (!verified || !known) {
+            verified = true
+            // the caret as the field has it now: our own idea of it may be old (see the class comment)
+            if (liveSelection()) {
+                known = true
+                selS = liveS
+                selE = liveE
+                compS = -1
+                compE = -1
+            }
+        }
         if (!known || selS != selE) return false
         val to = (selS + units).coerceAtLeast(0)
         if (!ic.setSelection(to, to)) return false
@@ -205,15 +245,71 @@ class InputConnectionEditor(
         return true
     }
 
+    /**
+     * Reads the field's selection into [liveS]/[liveE] (API 31+: getSurroundingText with no text asked for, a tiny call).
+     * False when the platform or the field cannot say.
+     */
+    @SuppressLint("NewApi") // guarded by apiLevel, which is Build.VERSION.SDK_INT outside tests
+    private fun liveSelection(): Boolean {
+        if (apiLevel < Build.VERSION_CODES.S) return false
+        val st = try { ic.getSurroundingText(0, 0, 0) } catch (_: RuntimeException) { null } ?: return false
+        if (st.offset < 0 || st.selectionStart < 0 || st.selectionEnd < 0) return false
+        liveS = st.offset + minOf(st.selectionStart, st.selectionEnd)
+        liveE = st.offset + maxOf(st.selectionStart, st.selectionEnd)
+        return true
+    }
+
+    @SuppressLint("NewApi") // guarded by apiLevel, which is Build.VERSION.SDK_INT outside tests
+    override fun setComposingRegionBefore(expected: CharSequence): Boolean {
+        val n = expected.length
+        if (n == 0 || apiLevel < Build.VERSION_CODES.S) return false
+        val st = try { ic.getSurroundingText(n, 0, 0) } catch (_: RuntimeException) { null } ?: return false
+        if (st.offset < 0 || st.selectionStart != st.selectionEnd || st.selectionStart < n) return false
+        // the characters before the caret are the word, and the caret is where we think it is (when we think anything)
+        if (!st.text.subSequence(st.selectionStart - n, st.selectionStart).contentEquals(expected)) return false
+        val caret = st.offset + st.selectionStart
+        if (known && (selS != caret || selE != caret)) return false
+        if (!ic.setComposingRegion(caret - n, caret)) return false
+        known = true
+        selS = caret
+        selE = caret
+        compS = caret - n
+        compE = caret
+        return true
+    }
+
     override fun moveCursorLines(lines: Int) {
         known = false
         val key = if (lines < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN
         repeat(kotlin.math.abs(lines)) { sendKey(key) }
     }
 
-    private fun sendKey(code: Int) {
+    private fun sendKey(code: Int, meta: Int = 0) {
         val now = System.currentTimeMillis()
-        ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
-        ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0))
+        ic.sendKeyEvent(softKeyEvent(now, KeyEvent.ACTION_DOWN, code, meta))
+        ic.sendKeyEvent(softKeyEvent(now, KeyEvent.ACTION_UP, code, meta))
+    }
+
+    companion object {
+        /** Key events of an on-screen keyboard: not from a hardware device, and they must not leave touch mode in the app. */
+        private const val SOFT_KEY_FLAGS = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE
+
+        internal fun softKeyEvent(time: Long, action: Int, code: Int, meta: Int = 0) =
+            KeyEvent(time, time, action, code, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, SOFT_KEY_FLAGS)
+
+        /**
+         * The editor for a field the keyboard was just started in. [freshInfo] is false when the EditorInfo is one the
+         * keyboard has already been given (shown again, or reconfigured): its initial selection is then old, so the editor
+         * starts without a position and learns the real one from the field.
+         */
+        fun forField(
+            ic: InputConnection,
+            inputType: Int,
+            initialSelStart: Int,
+            initialSelEnd: Int,
+            freshInfo: Boolean,
+            apiLevel: Int = Build.VERSION.SDK_INT,
+        ) = if (freshInfo) InputConnectionEditor(ic, inputType, initialSelStart, initialSelEnd, apiLevel)
+        else InputConnectionEditor(ic, inputType, -1, -1, apiLevel)
     }
 }

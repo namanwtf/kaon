@@ -125,6 +125,23 @@ class InputLogic(
      */
     private var composingGlued = false
 
+    /** The composing word continues a word that is already in the text (the "ing" typed after "work"): judged alone it means nothing. */
+    private var composingFragment = false
+
+    /**
+     * A trackpad drag is under way ([beginCursorBurst] .. [endCursorBurst]): every step then only moves the caret, and what
+     * depends on the caret position (strip, capitalisation) is worked out once at the end. [burstDirty]: a step was made
+     * and that is still owed. The text around the caret is read once and followed from step to step ([win]).
+     */
+    private var cursorBurst = false
+    private var burstDirty = false
+    private var win = ""
+    private var winCaret = 0
+    private var winMoreBefore = false
+    private var winMoreAfter = false
+    private var winValid = false
+    private var winAt = 0L
+
     val isComposing: Boolean get() = composing.isNotEmpty()
     val composingText: String get() = composing.toString()
     val currentCandidates: List<Candidate> get() = candidates
@@ -180,7 +197,11 @@ class InputLogic(
         lastSpaceAt = NEVER
         previousWordsCache = null
         composingGlued = false
+        composingFragment = false
         stateCount = 0
+        cursorBurst = false
+        burstDirty = false
+        winValid = false
     }
 
     // ---- key input ----
@@ -244,7 +265,7 @@ class InputLogic(
         pendingSpaceAfter = null
         if (ed.textBefore(1).lastOrNull() != p) return
         val first = next.firstOrNull() ?: return
-        if (first.isLetterOrDigit() || TextUtil.OPENERS.indexOf(first) >= 0) ed.commitText(" ")
+        if (isWordChar(first) || TextUtil.OPENERS.indexOf(first) >= 0) ed.commitText(" ")
     }
 
     private fun clearFlagsAfterPlainCommit() {
@@ -279,6 +300,9 @@ class InputLogic(
         afterEdit()
     }
 
+    /** A letter, a digit, or a combining mark (the vowel signs that end most Hindi words are marks, not letters). */
+    private fun isWordChar(c: Char) = c.isLetterOrDigit() || TextUtil.isLetterOrMark(c.code)
+
     /** What a double space turns into: a full stop and a space, or the Devanagari danda for Hindi. */
     private fun sentenceEnd(): String = if (locale.startsWith("hi", ignoreCase = true)) "\u0964 " else ". "
 
@@ -289,7 +313,7 @@ class InputLogic(
         val before = ed.textBefore(2)
         if (before.length < 2 || before[1] != ' ') return false
         val c = before[0]
-        if (!(c.isLetterOrDigit() || TextUtil.PERIOD_AFTER.indexOf(c) >= 0)) return false
+        if (!(isWordChar(c) || TextUtil.PERIOD_AFTER.indexOf(c) >= 0)) return false
         ed.deleteSurroundingText(1, 0)
         ed.commitText(sentenceEnd())
         lastSpaceAt = NEVER
@@ -532,10 +556,13 @@ class InputLogic(
         if (after.isNotEmpty() && TextUtil.isWordCodePoint(Character.codePointAt(after, 0), false)) return
         val word = TextUtil.trailingWord(ed.textBefore(WORD_LOOKBACK))
         if (word.isEmpty()) return
-        ed.deleteSurroundingText(word.length, 0)
+        // mark the word as composing where it stands: nothing is deleted and typed again, so the field keeps whatever it
+        // attached to the text (spans, links) and sees no edit; where that is not possible, rewrite it
+        val reopened = ed.setComposingRegionBefore(word)
+        if (!reopened) ed.deleteSurroundingText(word.length, 0)
         composing.setLength(0)
         composing.append(word)
-        ed.setComposingText(composing)
+        if (!reopened) ed.setComposingText(composing)
     }
 
     /**
@@ -691,6 +718,15 @@ class InputLogic(
      * depends on the old position, and recompute capitalisation and suggestions for the new one.
      */
     private fun cursorMoved(ed: TextEditor) {
+        winValid = false
+        forgetPosition(ed)
+        burstDirty = false
+        refreshSuggestions()
+        updateAutoShift()
+    }
+
+    /** Drops the composing word and everything that depended on where the cursor was (but computes nothing for the new place). */
+    private fun forgetPosition(ed: TextEditor) {
         if (composing.isNotEmpty()) {
             composing.setLength(0)
             ed.finishComposingText()
@@ -704,8 +740,6 @@ class InputLogic(
         pendingSpaceAfter = null
         lastSpaceAt = NEVER
         previousWordsCache = null
-        refreshSuggestions()
-        updateAutoShift()
     }
 
     /**
@@ -730,10 +764,38 @@ class InputLogic(
                 composing.setLength(0)
                 ed.finishComposingText()
             }
-            if (lines != 0) ed.moveCursorLines(lines)
+            if (lines != 0) {
+                winValid = false
+                ed.moveCursorLines(lines)
+            }
             if (columns != 0) moveColumns(ed, columns)
         }
-        cursorMoved(ed)
+        if (cursorBurst) {
+            // one more step of the drag: forget what depended on the old position, but leave strip and capitalisation to the end
+            forgetPosition(ed)
+            burstDirty = true
+        } else {
+            cursorMoved(ed)
+        }
+    }
+
+    /** A trackpad drag starts: until [endCursorBurst] a step does not recompute the strip and the capitalisation. */
+    fun beginCursorBurst() {
+        cursorBurst = true
+        burstDirty = false
+        winValid = false
+    }
+
+    /** The trackpad drag is over: the strip and the capitalisation now follow the caret's final place. */
+    fun endCursorBurst() {
+        val owed = burstDirty
+        cursorBurst = false
+        burstDirty = false
+        winValid = false
+        if (owed && editor != null) {
+            refreshSuggestions()
+            updateAutoShift()
+        }
     }
 
     /** [rows] without the ones that go past the start (up) or the end (down) of the text, where the key press would leave the field. */
@@ -745,14 +807,36 @@ class InputLogic(
     private fun moveColumns(ed: TextEditor, visualSteps: Int) {
         // the text runs the other way in right-to-left languages: the caret goes towards the finger on the screen
         val steps = if (rtl) -visualSteps else visualSteps
-        if (!ed.hasSelection()) {
+        val now = clock()
+        val followed = cursorBurst && winValid && now - winAt <= WINDOW_MS &&
+            !(winCaret < WINDOW_MARGIN && winMoreBefore) && !(win.length - winCaret < WINDOW_MARGIN && winMoreAfter)
+        if (!followed) {
+            winValid = false
+            if (ed.hasSelection()) {
+                // the arrow keys are resolved visually by the field, so the finger's direction is the right one
+                ed.moveCursor(visualSteps, false)
+                return
+            }
             val before = ed.textBefore(MOVE_LOOKBACK)
-            val around = StringBuilder(before).append(ed.textAfter(MOVE_LOOKBACK))
-            val delta = CursorMove.moveChars(around, before.length, steps) - before.length
-            if (delta == 0) return // at the start or the end of the text
-            if (ed.moveCursorBy(delta)) return
+            val after = ed.textAfter(MOVE_LOOKBACK)
+            win = StringBuilder(before.length + after.length).append(before).append(after).toString()
+            winCaret = before.length
+            winMoreBefore = before.length >= MOVE_LOOKBACK
+            winMoreAfter = after.length >= MOVE_LOOKBACK
         }
-        // the arrow keys are resolved visually by the field, so the finger's direction is the right one
+        val delta = CursorMove.moveChars(win, winCaret, steps) - winCaret
+        if (delta == 0) {
+            winValid = cursorBurst // at the start or the end of the text: the window is still right
+            winAt = now
+            return
+        }
+        if (ed.moveCursorBy(delta)) {
+            winCaret += delta
+            winValid = cursorBurst
+            winAt = now
+            return
+        }
+        winValid = false
         ed.moveCursor(visualSteps, false)
     }
 
@@ -817,14 +901,19 @@ class InputLogic(
         ed.commitText(out)
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator) else null
         rejectedWord = null
-        if (learns) {
+        // a fragment of a word that is already in the text ("ing" after "work") is not a word of its own: nothing to learn
+        if (learns && !composingFragment) {
             // the user undid a correction and then kept the word as typed: only now is it a word they chose
             if (rejected != null && out == rejected && rejectedAs != null) provider.onAutoCorrectRejected(rejected, rejectedAs, languageId)
             provider.onWordCommitted(out, previous, languageId)
         }
+        composingGlued = false
+        composingFragment = false
     }
 
     private fun afterEdit() {
+        winValid = false
+        burstDirty = false
         lastWordDeletion = null
         refreshSuggestions()
         updateAutoShift()
@@ -845,6 +934,7 @@ class InputLogic(
             val before = ed.textBefore(WORD_LOOKBACK)
             previous = TextUtil.previousWords(before, typed.length, 2)
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
+            composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
         val request = SuggestionRequest(
@@ -854,7 +944,8 @@ class InputLogic(
             locale = locale,
             maxResults = SLOTS,
             incognito = incognito,
-            allowAutoCorrect = config.autoCorrect && profile.autoCorrect && typed != rejectedWord && !(typed.isNotEmpty() && composingGlued),
+            allowAutoCorrect = config.autoCorrect && profile.autoCorrect && typed != rejectedWord &&
+                !(typed.isNotEmpty() && (composingGlued || composingFragment)),
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
@@ -932,6 +1023,12 @@ class InputLogic(
 
         /** Characters either side of the caret the trackpad looks at to find where a step lands. */
         private const val MOVE_LOOKBACK = 64
+
+        /** During a trackpad drag the text around the caret is read again when the caret comes this close to the edge of what was read. */
+        private const val WINDOW_MARGIN = 12
+
+        /** What was read around the caret is not trusted for a drag step later than this after the previous one. */
+        private const val WINDOW_MS = 1500L
 
         /** How much text before the caret identifies "the same place" for [undoWordDeletion]. */
         private const val ANCHOR_LENGTH = 24

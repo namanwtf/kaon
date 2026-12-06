@@ -165,14 +165,24 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** Kind, id and app of the field the current dictation (if any) was started in. */
     private var dictationField: Triple<Int, Int, String?>? = null
 
+    /**
+     * The EditorInfo of the last [onStartInputView]. The system gives the same instance again when the keyboard is shown
+     * again in the same field or the window is reconfigured (fold, rotation); its initial selection is then old.
+     */
+    private var lastEditorInfo: EditorInfo? = null
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        val freshInfo = info == null || info !== lastEditorInfo
+        lastEditorInfo = info
         profile = InputProfile.from(info)
         session.startField(profile.layer, profile.variant, keepPage = restarting)
         applyLanguageToLogic()
         val ic = currentInputConnection
         logic.startInput(
-            ic?.let { InputConnectionEditor(it, info?.inputType ?: 0, info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1) },
+            ic?.let {
+                InputConnectionEditor.forField(it, info?.inputType ?: 0, info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1, freshInfo)
+            },
             profile,
         )
         // a new field is a new place to write: a dictation of the old one must not land here. A restart in the same field
@@ -523,7 +533,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             logic.undoWordDeletion()
         }
 
+        override fun onTrackpadStart() = logic.beginCursorBurst()
+
         override fun onTrackpadMove(columns: Int, rows: Int) = logic.moveCursor(columns, rows)
+
+        override fun onTrackpadEnd() = logic.endCursorBurst()
     }
 
     companion object {

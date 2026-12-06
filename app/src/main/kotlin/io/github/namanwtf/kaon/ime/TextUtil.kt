@@ -5,10 +5,10 @@ object TextUtil {
     const val SENTENCE_END = ".!?…。।؟"
 
     /** Closing punctuation that eats the automatically inserted space before it. */
-    const val SMART_CLOSERS = ".,!?;:)]}%…"
+    const val SMART_CLOSERS = ".,!?;:)]}%…।؟،؛。"
 
     /** Punctuation after which the next word gets its space back (see [InputLogic]). */
-    const val SPACE_AFTER = ".,!?;:"
+    const val SPACE_AFTER = ".,!?;:।؟،؛"
 
     /** Characters that may follow a word and still allow ". " by double space. */
     const val PERIOD_AFTER = ")]}'\"%’”"
@@ -63,6 +63,16 @@ object TextUtil {
         if (i < 0) return false
         val c = before[i]
         return c.isDigit() || TOKEN_JOINERS.indexOf(c) >= 0
+    }
+
+    /**
+     * Whether the word of [wordLength] characters at the end of [before] continues a word: the character right before it is
+     * a letter or a mark ("ing" typed right after "work"). An apostrophe does not count: before a word it is an opening quote.
+     */
+    fun continuesWord(before: CharSequence, wordLength: Int): Boolean {
+        val end = before.length - wordLength
+        if (end <= 0) return false
+        return isLetterOrMark(Character.codePointBefore(before, end))
     }
 
     private fun isWordish(cp: Int) = isLetterOrMark(cp) || Character.isDigit(cp) || isApostrophe(cp) || isMiddleDot(cp)
