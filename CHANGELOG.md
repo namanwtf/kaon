@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4
+
+### Fixed
+
+- **The space bar no longer draws its language name over the keys next to it.** On layouts that squeeze comma, slash and
+  ".com" around the space bar (the address bar, for one), "English (QWERTY)" ran across its neighbours. The full name is
+  shown when it fits, then just the part before the bracket ("English"), then as much as fits with an ellipsis, then nothing.
+
 ## 0.1.3
 
 **New signing key.** Kaon moved to a fresh repository and a new release signing key. Android refuses to install an app over

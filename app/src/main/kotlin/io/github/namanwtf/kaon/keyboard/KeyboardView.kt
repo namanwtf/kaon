@@ -565,7 +565,8 @@ class KeyboardView(context: Context) : View(context) {
             KeyType.SPACE -> if (spaceLabel.isNotEmpty()) {
                 textPaint.color = theme.hintText
                 textPaint.textSize = baseTextSize * 0.6f
-                drawCenteredText(c, spaceLabel, cx, cy)
+                val shown = spaceText(r - l - 2f * hGap)
+                if (shown.isNotEmpty()) drawCenteredText(c, shown, cx, cy)
             }
             else -> {
                 val label = key.labelFor(shifted)
@@ -680,6 +681,21 @@ class KeyboardView(context: Context) : View(context) {
         val half = (minOf(rowHeight * 0.46f, keyWidth * 0.6f) * 0.5f).toInt()
         icon.setBounds(cx.toInt() - half, cy.toInt() - half, cx.toInt() + half, cy.toInt() + half)
         icon.draw(c)
+    }
+
+    private var spaceFitLabel = ""
+    private var spaceFitWidth = -1f
+    private var spaceFitSize = -1f
+    private var spaceFitText = ""
+
+    /** The space bar text, fitted to the bar. Cached so a redraw does no work unless the label, width or text size changed. */
+    private fun spaceText(available: Float): String {
+        val size = textPaint.textSize
+        if (spaceFitLabel != spaceLabel || spaceFitWidth != available || spaceFitSize != size) {
+            spaceFitText = SpaceLabel.fit(spaceLabel, available) { textPaint.measureText(it) }
+            spaceFitLabel = spaceLabel; spaceFitWidth = available; spaceFitSize = size
+        }
+        return spaceFitText
     }
 
     private fun drawCenteredText(c: Canvas, text: String, cx: Float, cy: Float) {
