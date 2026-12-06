@@ -59,7 +59,7 @@ against reality:
 - the hosts shown equal the updater's `HostPolicy.GITHUB`;
 - no shipped source (comments removed) matches the patterns behind each "Kaon does not ..." sentence (alarms and jobs, wake locks,
   clipboard, notifications, accessibility, boot, own services, analytics); the only receiver registered while running is the one
-  waiting for an install result (`ApkInstaller.kt`); network classes appear only in the updater and the update glue;
+  waiting for an install result (`ApkInstaller.kt`); (that the keyboard has no network code is pinned by `NetworkIsolationTest` in `:updater` and by `tools/privacy_check.py`);
 - the Kaon Voice add-on asks for the microphone and nothing else; learned words are in `files/learned`.
 
 If you add a feature that does any of those things, a test fails on purpose: change the feature, or change the page and the fact

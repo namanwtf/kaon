@@ -268,7 +268,15 @@ for attempt in $(seq 1 14); do
     log "attempt $attempt: the settings app is not on screen, starting it again"
     adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null; sleep 2; continue
   fi
-  if row="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --prefix Updates)"; then log "attempt $attempt: tapping Updates at $row"; tap $row; sleep 2; continue; fi
+  if row="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --prefix Updates)"; then
+    # a row in the bottom tenth of the screen is under the gesture bar: a tap there leaves the app, so scroll it up first
+    row_y="${row##* }"
+    if [ "$row_y" -gt $((height * 85 / 100)) ]; then
+      log "attempt $attempt: Updates is at $row, too near the bottom edge; scrolling"
+      adb shell input swipe $((width / 2)) $((height * 5 / 10)) $((width / 2)) $((height * 2 / 10)) 300; sleep 1; continue
+    fi
+    log "attempt $attempt: tapping Updates at $row"; tap $row; sleep 2; continue
+  fi
   # first run of this fresh install: the onboarding is still on screen, leave it ("Skip setup" is on every step)
   if skip="$(python3 -I "$here/ui_find.py" "$out/ui.xml" --text "Skip setup")"; then log "attempt $attempt: tapping Skip setup at $skip"; tap $skip; sleep 2; continue; fi
   # the home list can be longer than the screen; the swipe stays in the upper half so that it never lands on a keyboard

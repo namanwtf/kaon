@@ -178,17 +178,7 @@ class BackgroundFactsTest {
         assertEquals(listOf(BackgroundFacts.RUNTIME_RECEIVER_FILE), users, "the page lists one receiver that exists only during an install")
     }
 
-    @Test
-    fun theKeyboardsOwnCodeNeverReachesTheUpdaterOrTheNetworkClasses() {
-        // the page says: the keyboard itself has no network code. Only the updater module and the update glue may use these.
-        val network = Regex("\\bjava\\.net\\.(HttpURLConnection|URLConnection|Socket|URL)\\b|\\bHttpsURLConnection\\b|\\bokhttp3\\b|\\bandroid\\.net\\.(ConnectivityManager|http)\\b|\\bWebView\\b|\\bDownloadManager\\b")
-        val allowed = setOf("updater", "updates")
-        val hits = shippedSources().filter { f ->
-            val rel = f.relativeTo(root()).path
-            !rel.startsWith("updater/") && !rel.contains("/updates/") && network.containsMatchIn(withoutComments(f.readText()))
-        }.map { it.relativeTo(root()).path }
-        assertTrue(hits.isEmpty(), "network classes outside the update code (allowed: $allowed): $hits")
-    }
+    // "The keyboard itself has no network code": pinned by NetworkIsolationTest (:updater) and tools/privacy_check.py, not repeated here.
 
     // ---- the add-on and the data ----
 
