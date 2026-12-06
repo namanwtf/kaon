@@ -66,6 +66,67 @@ object TextUtil {
         return c.isDigit() || TOKEN_JOINERS.indexOf(c) >= 0
     }
 
+    private val SNAKE = Regex("[A-Za-z0-9_]_[A-Za-z0-9_]")
+    /** camelCase: a lower-case start (two letters at least) and a capital inside, at the start of a name: "getUser", "obj.fooBar". Not "YouTube", "WhatsApp", "iPhone", "macOS". */
+    private val CAMEL = Regex("(?<![A-Za-z])[a-z]{2,}[A-Z][a-z]")
+    private val CALL = Regex("[A-Za-z0-9_]\\.[A-Za-z_][A-Za-z0-9_]*\\(")
+    private val WINDOWS_PATH = Regex("^[A-Za-z]:\\\\")
+    private val FILE_NAME = Regex("^[A-Za-z0-9_-]+\\.(txt|md|kt|kts|java|py|js|ts|tsx|jsx|json|xml|html|css|scss|sh|yml|yaml|toml|csv|cpp|hpp|rs|go|rb|php|sql|gradle|c|h)$")
+    private val CODE_SYMBOLS = listOf("::", "->", "=>", "==", "!=", "&&", "||", "()", "[]", "{}", "</", "/>", "+=", "-=", "<=", ">=", "`", "\${")
+
+    /**
+     * Whether the text just before the word being typed (the word of [wordLength] characters at the end of [before]) looks
+     * like source code or a command line rather than prose: one of the two whitespace-separated pieces before it, on the same
+     * line, is a snake_case or camelCase name, a call or path or file name, a flag (`--force`), a shell variable, or contains an
+     * operator such as `==`, `->`, `::` or `&&`. Such text is full of words that are not words ("kubectl", "my_var") and
+     * correcting the next word as prose does more harm than good, so the keyboard does not auto-correct there. Looks at the
+     * last 64 characters or so; ordinary prose, e-mail addresses and web addresses do not count.
+     */
+    fun looksLikeCode(before: CharSequence, wordLength: Int): Boolean {
+        var end = before.length - wordLength
+        if (end <= 0) return false
+        var tokens = 0
+        while (end > 0 && tokens < 2) {
+            // skip the whitespace between tokens; a line break ends the search: the line above is another matter
+            while (end > 0 && before[end - 1].isWhitespace()) {
+                if (before[end - 1] == '\n') return false
+                end--
+            }
+            if (end == 0) return false
+            var start = end
+            while (start > 0 && !before[start - 1].isWhitespace()) start--
+            if (isCodeToken(before.subSequence(start, end))) return true
+            end = start
+            tokens++
+        }
+        return false
+    }
+
+    /**
+     * A path without a leading slash ("src/main/kotlin/App"): three slashes, or two with a part that has a dot, an underscore,
+     * a hyphen or a digit. Two plain lower-case words around two slashes are prose ("yes/no/maybe", "a/b/c").
+     */
+    private fun looksLikeRelativePath(s: String): Boolean {
+        val slashes = s.count { it == '/' }
+        if (slashes < 2 || s.none { it.isLetter() }) return false
+        if (slashes >= 3) return true
+        return s.any { it == '.' || it == '_' || it == '-' || it.isDigit() }
+    }
+
+    private fun isCodeToken(t: CharSequence): Boolean {
+        if (t.isEmpty()) return false
+        val s = t.toString()
+        if (s.contains("://") || s.startsWith("www.") || s.indexOf('@') > 0) return false // an address in a sentence
+        if (SNAKE.containsMatchIn(s) || CAMEL.containsMatchIn(s) || CALL.containsMatchIn(s)) return true
+        if (s == "=" || CODE_SYMBOLS.any { s.contains(it) }) return true
+        if (s.length > 2 && (s.startsWith("/") || s.startsWith("~/") || s.startsWith("./") || s.startsWith("../")) && s.any { it.isLetter() }) return true
+        if (looksLikeRelativePath(s)) return true
+        if (WINDOWS_PATH.containsMatchIn(s)) return true
+        if (s.length > 2 && (s.startsWith("--") && s[2].isLetter())) return true
+        if (s.length > 1 && s[0] == '$' && (s[1].isLetter() || s[1] == '{' || s[1] == '(')) return true
+        return FILE_NAME.matches(s)
+    }
+
     /**
      * Whether the word of [wordLength] characters at the end of [before] continues a word: the character right before it is
      * a letter or a mark ("ing" typed right after "work"). An apostrophe does not count: before a word it is an opening quote.

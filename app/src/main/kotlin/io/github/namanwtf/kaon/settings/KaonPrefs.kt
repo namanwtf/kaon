@@ -59,6 +59,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Replace misspelt words when space or punctuation is typed. */
         const val AUTO_CORRECT = "auto_correct"
 
+        /**
+         * Boolean. Careful auto-correct (0.1.6), off by default: fix a short word only for a clear slip, leave code, words of the
+         * user's other languages and corrections the user undid alone, and offer recently typed words first. Off gives exactly the
+         * behaviour of 0.1.5, and nothing of the above is even read.
+         */
+        const val CAREFUL_CORRECTION = "careful_correction"
+
         /** Boolean. Show the suggestion strip. */
         const val SUGGESTIONS = "suggestions"
 
@@ -136,7 +143,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
-            AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, SUGGESTIONS,
+            AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
             DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS,
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
             GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, LONG_PRESS_DELAY_MS,
@@ -163,6 +170,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val BIG_SCREEN_WIDTH = "comfortable"
         const val AUTO_CAPITALISE = true
         const val AUTO_CORRECT = true
+        const val CAREFUL_CORRECTION = false
         const val SUGGESTIONS = true
         const val DOUBLE_SPACE_PERIOD = true
         const val SMART_PUNCTUATION = true
@@ -284,6 +292,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var autoCorrect: Boolean
         get() = prefs.getBoolean(Keys.AUTO_CORRECT, Defaults.AUTO_CORRECT)
         set(v) = put(Keys.AUTO_CORRECT, v)
+
+    var carefulCorrection: Boolean
+        get() = prefs.getBoolean(Keys.CAREFUL_CORRECTION, Defaults.CAREFUL_CORRECTION)
+        set(v) = put(Keys.CAREFUL_CORRECTION, v)
     var suggestions: Boolean
         get() = prefs.getBoolean(Keys.SUGGESTIONS, Defaults.SUGGESTIONS)
         set(v) = put(Keys.SUGGESTIONS, v)

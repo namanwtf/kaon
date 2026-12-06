@@ -11,6 +11,7 @@ enum class Route(val id: String) {
     VOICE("voice"),
     STATS("stats"),
     PRIVACY("privacy"),
+    LEARNED_WORDS("learned_words"),
     UPDATES("updates"),
     ABOUT("about"),
     LICENCES("licences"),

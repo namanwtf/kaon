@@ -84,6 +84,12 @@ interface LearnedDataActions {
     /** Number of learned words, or null if unknown. */
     fun learnedWordCount(): Int? = null
 
+    /** The learned words (sorted), or null if they cannot be listed. May read files: call it on a background thread. */
+    fun learnedWords(): List<LearnedWordItem>? = null
+
+    /** Forgets one learned word (and the pairs it is part of). */
+    fun forget(item: LearnedWordItem): DataActionResult = DataActionResult.NotAvailable
+
     fun clear(): DataActionResult = DataActionResult.NotAvailable
 
     /** Writes the learned data (a documented plain-text format) to [out]; the caller closes the stream. */
@@ -92,6 +98,12 @@ interface LearnedDataActions {
     /** Merges data written by [export] from [input]; the caller closes the stream. */
     fun import(input: InputStream): DataActionResult = DataActionResult.NotAvailable
 }
+
+/**
+ * One entry of the learned-words list: the word as the user spells it and the language code it was learned in, or, when
+ * [undoneTo] is set, a correction the user undid (they typed [word], Kaon changed it to [undoneTo], they changed it back).
+ */
+data class LearnedWordItem(val word: String, val language: String, val undoneTo: String? = null)
 
 object NoLearnedData : LearnedDataActions
 

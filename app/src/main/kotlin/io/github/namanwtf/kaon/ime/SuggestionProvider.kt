@@ -34,6 +34,7 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  * @property maxResults how many candidates fit in the strip (3)
  * @property incognito the field must not be learned from; the provider must not store anything for it
  * @property allowAutoCorrect false in fields (URL, email...) and for users who switched correction off
+ * @property careful the 0.1.6 safeguards are on (the user's "Careful auto-correct" setting); false asks for exactly the earlier behaviour
  */
 data class SuggestionRequest(
     val composing: String,
@@ -43,6 +44,7 @@ data class SuggestionRequest(
     val maxResults: Int = 3,
     val incognito: Boolean = false,
     val allowAutoCorrect: Boolean = true,
+    val careful: Boolean = false,
 )
 
 /**
@@ -86,6 +88,19 @@ interface SuggestionProvider {
      * fields where no suggestions are asked for (password fields). Providers load their dictionary in the background here.
      */
     fun onInputStarted(languageId: String, incognito: Boolean) {}
+
+    /**
+     * The layouts the user has switched on (layout ids such as "de_qwertz", in the user's order, the current one included).
+     * Providers use them to know the user's other languages: a word that is a real word of one of them is not "corrected"
+     * into the current language. Called when input starts; may be called again with the same list.
+     */
+    fun onEnabledLanguages(languageIds: List<String>) {}
+
+    /**
+     * The user's "Careful auto-correct" setting, told when input starts (the requests carry it too). Off is the behaviour of
+     * 0.1.5: a provider then reads no dictionary of another language and counts no recently typed words.
+     */
+    fun onCarefulCorrection(on: Boolean) {}
 
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}

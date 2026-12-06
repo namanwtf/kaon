@@ -56,6 +56,12 @@ class ThreadSaveScheduler : SaveScheduler {
 }
 
 /**
+ * One entry of what the keyboard has learned, and the language ("en") it was learned in: a word, or, when [undoneTo] is set, a
+ * correction the user undid (they typed [word], the keyboard changed it to [undoneTo], they changed it back).
+ */
+data class LearnedWord(val language: String, val word: String, val undoneTo: String? = null)
+
+/**
  * The user's learned words and word pairs, one [UserDictionary] per language, kept in app-private files
  * (`userdict_<language>.txt` in [dir]). The data never leaves the device: there is no network code in the keyboard (the only
  * network code is the settings' user-tapped update check, which sends nothing of this), and the only ways out are the explicit
@@ -191,8 +197,45 @@ class UserDictionaryStore(
     /** Number of learned words over all languages (words that are not in a shipped dictionary). */
     fun learnedWordCount(): Int = languages().sumOf { dictionary(it).learnedWords().size }
 
+    /**
+     * Everything learned in every language that the user can see and remove: the learned words (not in a shipped dictionary) and
+     * the corrections they undid, sorted by word. Reads files: not on the main thread.
+     */
+    fun learnedWordList(): List<LearnedWord> =
+        languages().flatMap { lang ->
+            val d = dictionary(lang)
+            d.learnedWords().map { LearnedWord(lang, it) } + d.revertedPairs().map { (typed, fixed) -> LearnedWord(lang, typed, fixed) }
+        }.sortedWith(compareBy<LearnedWord, String>(String.CASE_INSENSITIVE_ORDER) { it.word }.thenBy { it.word }.thenBy { it.undoneTo.orEmpty() }.thenBy { it.language })
+
+    /**
+     * Forgets one learned word (and the word pairs it is part of) of [language], or, with [undoneTo], one undone correction
+     * (and nothing else: the word itself stays); true if it was there. Saved soon.
+     */
+    fun forgetLearnedWord(language: String, word: String, undoneTo: String? = null): Boolean {
+        val d = dictionary(language)
+        val removed = if (undoneTo != null) d.forgetRevertedPair(word, undoneTo) else d.forget(word)
+        if (removed) {
+            changed(language)
+            if (undoneTo == null) clearListeners.forEach { it.onForgotten(word) }
+        }
+        return removed
+    }
+
+    /** What the keyboard's in-memory helpers (the recent-word boost) must also forget when the user removes learned data. */
+    interface ClearListener {
+        fun onForgotten(word: String)
+        fun onClearedAll()
+    }
+
+    private val clearListeners = java.util.concurrent.CopyOnWriteArrayList<ClearListener>()
+
+    fun addClearListener(l: ClearListener) {
+        clearListeners.addIfAbsent(l)
+    }
+
     /** Forgets everything learned, in every language, in memory and on disk. */
     fun clearAll() {
+        clearListeners.forEach { it.onClearedAll() }
         synchronized(ioLock) {
             synchronized(lock) {
                 val all = languages()

@@ -65,6 +65,8 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_auto_correct, KaonPrefs::autoCorrect, summary = R.string.ui_auto_correct_summary)
             RowDivider()
+            PrefSwitchRow(model, R.string.ui_careful_correct, KaonPrefs::carefulCorrection, summary = R.string.ui_careful_correct_summary)
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_suggestions, KaonPrefs::suggestions, summary = R.string.ui_suggestions_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_double_space, KaonPrefs::doubleSpacePeriod, summary = R.string.ui_double_space_summary)

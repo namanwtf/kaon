@@ -420,6 +420,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val flickWasWanted = c.flickWords && c.suggestions
         c.autoCapitalise = prefs.autoCapitalise
         c.autoCorrect = prefs.autoCorrect
+        c.carefulCorrection = prefs.carefulCorrection
         c.suggestions = prefs.suggestions
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation
@@ -512,6 +513,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     private fun applyLanguageToLogic() {
         logic.languageId = session.languageId
+        logic.enabledLanguages = prefs.enabledLayouts
         logic.locale = session.language().locale
         logic.rtl = session.language().rtl
         strip?.rtl = logic.rtl

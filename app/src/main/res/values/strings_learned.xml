@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_careful_correct">Careful auto-correct</string>
+    <string name="ui_careful_correct_summary">Off by default, so Kaon corrects exactly as before. Turn on to be more careful: a short word is only fixed for a clear slip, code, words from your other languages and corrections you undid are left alone, and words you typed lately are offered first.</string>
+    <string name="ui_learned_title">Learned words</string>
+    <string name="ui_learned_open">See learned words</string>
+    <string name="ui_learned_open_summary">Look through the words Kaon has learned, and remove any of them.</string>
+    <string name="ui_learned_intro">These are the words you typed that are not in Kaon\'s dictionary, and the corrections you undid so Kaon does not make them again. They stay on this phone. Removing a word also removes the word pairs it was part of.</string>
+    <string name="ui_learned_count">%1$d learned words</string>
+    <string name="ui_learned_count_one">1 learned word</string>
+    <string name="ui_learned_search">Search learned words</string>
+    <string name="ui_learned_none">Nothing learned yet. A word you type twice that is not in the dictionary is added here.</string>
+    <string name="ui_learned_no_match">No learned word matches your search.</string>
+    <string name="ui_learned_unavailable">The learned words cannot be listed right now.</string>
+    <string name="ui_learned_shown">Showing the first %1$d. Search to find the others.</string>
+    <string name="ui_learned_remove">Remove</string>
+    <string name="ui_learned_remove_description">Remove the learned word %1$s</string>
+    <string name="ui_learned_delete_all">Clear learned words</string>
+    <string name="ui_learned_delete_all_summary">Forgets the words, the word pairs, the corrections you undid and the words you typed lately.</string>
+    <string name="ui_learned_delete_all_title">Clear learned words?</string>
+    <string name="ui_learned_delete_all_body">This removes every learned word, word pair and undone correction from this phone. It cannot be undone.</string>
+    <string name="ui_learned_delete_all_yes">Clear</string>
+    <string name="ui_learned_loading">Loading…</string>
+    <string name="ui_learned_undone_count">%1$d corrections you undid</string>
+    <string name="ui_learned_undone_count_one">1 correction you undid</string>
+    <string name="ui_learned_remove_title">Remove %1$s?</string>
+    <string name="ui_learned_remove_body">Kaon forgets this word and the word pairs it was part of.</string>
+    <string name="ui_learned_remove_undone_body">Kaon may correct this word the same way again.</string>
+    <string name="ui_learned_removed_named">Removed %1$s.</string>
+    <string name="ui_learned_remove_failed_named">%1$s could not be removed.</string>
+    <string name="ui_learned_cleared">Learned words cleared.</string>
+    <string name="ui_learned_clear_failed">The learned words could not be cleared.</string>
+</resources>

@@ -46,6 +46,7 @@ import io.github.namanwtf.kaon.ui.screens.BackgroundScreen
 import io.github.namanwtf.kaon.ui.screens.GesturesScreen
 import io.github.namanwtf.kaon.ui.screens.HomeScreen
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
+import io.github.namanwtf.kaon.ui.screens.LearnedWordsScreen
 import io.github.namanwtf.kaon.ui.screens.LicencesScreen
 import io.github.namanwtf.kaon.ui.screens.OnboardingScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
@@ -220,7 +221,8 @@ fun SettingsApp(
                         onBack = { nav = nav.pop() },
                         addonInstall = addonInstall,
                     )
-                    Route.PRIVACY -> PrivacyScreen(model, learned, onOpenBackground = { nav = nav.push(Route.BACKGROUND) }) { nav = nav.pop() }
+                    Route.PRIVACY -> PrivacyScreen(model, learned, onOpenBackground = { nav = nav.push(Route.BACKGROUND) }, onOpenLearnedWords = { nav = nav.push(Route.LEARNED_WORDS) }) { nav = nav.pop() }
+                    Route.LEARNED_WORDS -> LearnedWordsScreen(learned) { nav = nav.pop() }
                     Route.BACKGROUND -> BackgroundScreen { nav = nav.pop() }
                     Route.SEARCH -> SearchScreen(searchQuery, { searchQuery = it }, searchSource, ::openResult) { nav = nav.pop() }
                     Route.STATS -> StatsScreen(stats, learned) { nav = nav.pop() }

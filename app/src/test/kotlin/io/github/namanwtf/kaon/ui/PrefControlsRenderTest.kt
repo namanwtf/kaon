@@ -18,6 +18,7 @@ import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
 import io.github.namanwtf.kaon.ui.screens.GesturesScreen
 import io.github.namanwtf.kaon.ui.screens.HomeScreen
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
+import io.github.namanwtf.kaon.ui.screens.LearnedWordsScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
 import io.github.namanwtf.kaon.ui.screens.TypingScreen
 import io.github.namanwtf.kaon.stats.TypingStats
@@ -85,6 +86,7 @@ class PrefControlsRenderTest {
                 Route.PRIVACY -> PrivacyScreen(model, NoLearnedData, onOpenBackground = {}) {}
                 Route.VOICE -> VoiceScreen(model, VoiceAddonState.NOT_INSTALLED, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {})
                 Route.STATS -> StatsScreen(TypingStats.UNATTACHED, NoLearnedData) {}
+                Route.LEARNED_WORDS -> LearnedWordsScreen(NoLearnedData) {}
                 Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}, {})
                 Route.ABOUT -> AboutScreen("1", {}, {}, {}) {}
                 else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")

@@ -6,6 +6,7 @@ import io.github.namanwtf.kaon.ui.state.registry.appearanceSettings
 import io.github.namanwtf.kaon.ui.state.registry.emojiSettings
 import io.github.namanwtf.kaon.ui.state.registry.gesturesSettings
 import io.github.namanwtf.kaon.ui.state.registry.languagesSettings
+import io.github.namanwtf.kaon.ui.state.registry.learnedSettings
 import io.github.namanwtf.kaon.ui.state.registry.pageEntries
 import io.github.namanwtf.kaon.ui.state.registry.privacySettings
 import io.github.namanwtf.kaon.ui.state.registry.statsSettings
@@ -53,8 +54,7 @@ object SettingsRegistry {
             //
             statsSettings,
             //
-            // slot: predict
-            //
+            learnedSettings,
         ).flatten()
     }
 
