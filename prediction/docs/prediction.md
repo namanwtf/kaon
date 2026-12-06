@@ -72,7 +72,7 @@ engine.nextWords(previousWord)                                              // a
   word pairs; they never leave the device (the keyboard has no network code; only the settings' user-tapped update check goes online, and it never sends them) and can be cleared, exported and imported.
 * `LearnedDataActions` (`learnedWordCount`, `clearAll`, `exportTo`, `importFrom`) is the interface for the settings screen;
   `LearnedDataActions.NONE` does nothing, `KaonPrediction.learnedDataActions(context)` is the real implementation. The
-  export is a private backup format; `importFrom` also accepts a plain word list. Call them off the main thread.
+  export is a private backup format (it carries the words, the word pairs and the undone corrections, the `R` lines, in plain text, so it must be kept private); `importFrom` also accepts a plain word list. Call them off the main thread. `learnedWords` / `forgetWord` list and remove single entries (a learned word, or an undone correction).
 * The flick-up gesture's words come from `PredictionEngine.flickWords(typed, previousWord, atSentenceStart)`: one best word per
   next letter (`KdicFlickPredictor` puts each on its key). It walks the typed prefix's subtree once, adds the same bigram, user
   pick and learned-word evidence as `predict`, and with nothing typed uses a table of the best word per first letter that is
@@ -150,30 +150,57 @@ and brands show their dictionary spelling ("Paris", "USA", "iPhone", "I'm").
 
 ## Careful auto-correct (0.1.6)
 
-One switch, Settings > Typing > "Careful auto-correct" (on by default; `KaonPrefs.carefulCorrection`). Off gives exactly the
-behaviour of 0.1.5 (`PredictionConfig(slipGuards = false, honourReverted = false)`, no recent-word boost, no other languages,
-no code check; tests compare both). What it adds, all of it only making correction more careful or more targeted:
+One switch, Settings > Typing > "Careful auto-correct", **off by default** (`KaonPrefs.carefulCorrection`), so everyone who
+updates gets exactly the behaviour of 0.1.5. Off means: the engine with `PredictionConfig(slipGuards = false, honourReverted = false)`,
+no recent-word boost, no other-language dictionary read, no code check, undone corrections not remembered (tests compare both
+settings word by word). On adds the items below. They are not "only more careful": the short-word guard trades some fixes for
+fewer rewrites of correct words (numbers below), and the net gain on longer words comes from the margins.
 
 * **Slip classification** (`Slips`): the single edit between the typed word and a candidate is a swap, a neighbouring key (from the
   layout the keyboard shows; never the first letter), a doubled letter, an apostrophe or an accent (likely slips), or a missing /
   extra letter, a far-away key or more than one edit (not likely).
 * **Short-word guard**: a typed word of up to 4 letters is only auto-corrected for a likely slip into a word at least Zipf 4.5.
   Longer words are as before, except that a likely slip needs a lead of 0.7 score points over the runner-up instead of 1.0 (a
-  slip is the most trustworthy correction) and an apostrophe-only contraction ("dont") needs 0.3.
+  slip is the most trustworthy correction) and a correction that is not a likely slip needs 1.0 (as in 0.1.5).
   Without layout information (`KeyNeighbours.NONE`) the guards do nothing.
+* **Contractions**: an apostrophe-only contraction typed without the apostrophe ("dont", "thatd", "wholl") needs a lead of only 0.3,
+  but only for the closed list `PredictionEngine.CONTRACTION_FORMS` (n't forms, I'm, 're, 've, 'll, 'd, and 's after it, he, she, that,
+  what, who, there, here, where, how, when, why, let). Possessives and noise forms in the dictionary ("andrea's", "havn't", "shan't") keep
+  the 0.1.5 margin of 1.0 and are not produced from "andreas", "havnt", "shant". English only: the French, Italian and Catalan dictionaries
+  have no elided forms.
 * **Undone corrections** (`UserDictionary.rememberReverted`): when the user undoes an auto-correction and then finishes the word
   unchanged, that pair (typed to corrected, case ignored) is not made again, but stays on the strip. Stored with the learned
-  words (`R` lines in `userdict_<lang>.txt`, ignored by older versions), at most 300, forgotten after a year, never recorded while
-  learning is off (incognito, password fields, "never learn"), cleared by "clear learned data". Plain words only.
+  words (`R` lines in `userdict_<lang>.txt`, ignored by older versions, included in the export and import), at most 300, forgotten
+  after a year, never recorded while learning is off (incognito, password fields, "never learn") and not while Careful auto-correct
+  is off. Cleared by "Clear learned words"; listed on Settings > Privacy > See learned words, where each can be removed (also for a
+  typed word that is a dictionary word, which is not a learned word). Plain words only.
 * **Words the user typed twice** are never corrected (learned words, as before); capitalised, ALL-CAPS and mixed-case words
   (camelCase) are never corrected (as before; now covered by tests).
-* **Code**: the word after one of the two previous whitespace-separated pieces that is snake_case, camelCase, a path, a file name,
-  a call, a flag, a shell variable or contains an operator is not auto-corrected (`TextUtil.looksLikeCode`).
-* **Other enabled languages**: a typed word that another enabled language (same script, at most 3) knows is judged like a word
-  of a second dictionary, see `docs/MULTILANGUAGE.md`.
+* **Code**: the word after one of the two previous whitespace-separated pieces that is snake_case, camelCase (a lower-case start with
+  a capital inside: `getUser`, `obj.fooBar`; not brand names such as YouTube, WhatsApp, iPhone, macOS), a path (`/a/b`, `~/x`, `./x`,
+  `a/b/c/d`, or two slashes with a dot, underscore, hyphen or digit; not "yes/no/maybe"), a file name, a call, a flag, a shell variable
+  or contains an operator is not auto-corrected (`TextUtil.looksLikeCode`).
+* **Other enabled languages** (same script, at most 3, only read while Careful auto-correct is on): a typed word that another
+  enabled language knows is not auto-corrected unless the correction is more frequent than that word by more than 0.5 Zipf, and an
+  apostrophe-only contraction is not stopped by it, see `docs/MULTILANGUAGE.md`. Suggestions and ranking are unchanged.
 * **Recent words** (`SessionBoost`): a word of the dictionary that the user typed lately gets up to +0.9 score points (a
   fraction of one Zipf step), +0.45 per use, halving every 15 minutes, 200 words at most, memory only (never written, gone with
-  the process, never recorded in incognito or password fields). Words not in a dictionary are never offered because of it.
+  the process, never recorded in incognito or password fields, emptied by "Clear learned words"). Words not in a dictionary are never
+  offered because of it.
+
+### Which part does what (`GuardAblationTest`, 500 fix rows = the typo table plus the fix rows of our corpus; 3000 correct short words)
+
+| setting | short-word fixes right (of 107) | longer fixes right (of 393) | wrong changes | correct short words rewritten (of 3000) |
+|---|---|---|---|---|
+| 0.1.5 (no guards) | 82 | 330 | 3 | 54 |
+| short-word guard only | 77 | 330 | 3 | 39 |
+| margins only | 85 | 333 | 3 | 58 |
+| both (Careful auto-correct on) | 79 | 333 | 3 | 43 |
+
+Read plainly: the short-word guard alone gives up 5 short fixes (about 5 points of the short typos) to stop 15 of 3000 correct short
+words (0.5 points) being rewritten; the margins give back 3 short fixes and add 3 longer ones but rewrite 4 more correct words. The
+net of both: 3 fewer short fixes, 3 more longer fixes, 11 fewer rewritten correct words. That is a trade, not a free gain, which is
+why the switch is off by default.
 
 ### Measured on our own corpus (`guards_en.tsv`, 291 rows we wrote for this; shipped `en.kdic`, QWERTY)
 
@@ -198,6 +225,16 @@ dictionary words fell from 108 to 95 (0.18 % to 0.16 %; rare words 105 to 92). T
 conservative, so the guards remove two wrong changes in the corpus and cost one short fix. The corpus is small and written by us; real
 typing will differ. What stays wrong: correct words missing from the dictionary that are one likely slip from a frequent word
 ("oof", "nit", "yeet", "gradle").
+
+### English fixes with another language switched on (`OtherLanguageMeasureTest`, 500 fix rows, 412 fixed by English alone)
+
+Fixes lost when one other language is enabled next to English (Careful auto-correct on): de 0, es 0, fr 0, nl 0, ca 0, id 0, ms 0,
+fil 0, pt 0, it 0, da 0, nb 0, pl 0, sv 1 ("adress", a Swedish word), tr 1 ("paralel", a Turkish word). Between 3 and 11 of the typo
+rows are also words of the other language, which is what the earlier rule (any word of another language blocks every correction) would
+have blocked; the reviewer's count on his own 598-row set was 5 to 14 per language. The price of the new rule: frequent words of the other
+language that English would rewrite (words of zipf 4.5 or more that English does not know) are still rewritten when English offers a word
+more than 0.5 Zipf more frequent: de 31 of 141, es 17 of 182, fr 25 of 190, nl 28 of 160, id 12 of 148, fil 15 of 91 (all languages:
+`build/reports/prediction/other-languages.txt`). Without the other language enabled (0.1.5) all of them are rewritten.
 
 ## Measured accuracy (run by `./gradlew :prediction:test`, reports in `prediction/build/reports/prediction/`)
 

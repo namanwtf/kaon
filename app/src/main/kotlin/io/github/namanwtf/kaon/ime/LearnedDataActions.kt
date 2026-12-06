@@ -19,8 +19,8 @@ interface LearnedDataActions {
     /** Every learned word with its language, sorted. Empty when there is none. */
     fun learnedWords(): List<LearnedWord> = emptyList()
 
-    /** Forgets one learned word of [language] and the pairs it is in. True if it was there. */
-    fun forgetWord(language: String, word: String): Boolean = false
+    /** Forgets one learned word of [language] and the pairs it is in, or with [undoneTo] one undone correction. True if it was there. */
+    fun forgetWord(language: String, word: String, undoneTo: String? = null): Boolean = false
 
     /** Forgets everything that was learned (words, word pairs, counters), in every language. Cannot be undone. */
     fun clearAll()
@@ -49,7 +49,7 @@ interface LearnedDataActions {
 class KaonLearnedDataActions(private val store: UserDictionaryStore) : LearnedDataActions {
     override fun learnedWordCount(): Int = store.learnedWordCount()
     override fun learnedWords(): List<LearnedWord> = store.learnedWordList()
-    override fun forgetWord(language: String, word: String): Boolean = store.forgetLearnedWord(language, word)
+    override fun forgetWord(language: String, word: String, undoneTo: String?): Boolean = store.forgetLearnedWord(language, word, undoneTo)
     override fun clearAll() = store.clearAll()
     override fun exportTo(out: OutputStream) = store.exportTo(out)
     override fun importFrom(input: InputStream): Int = store.importFrom(input)
@@ -65,10 +65,10 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun learnedWordCount(): Int? = runCatching { actions.learnedWordCount() }.getOrNull()
 
     override fun learnedWords(): List<LearnedWordItem>? =
-        runCatching { actions.learnedWords().map { LearnedWordItem(it.word, it.language) } }.getOrNull()
+        runCatching { actions.learnedWords().map { LearnedWordItem(it.word, it.language, it.undoneTo) } }.getOrNull()
 
     override fun forget(item: LearnedWordItem): DataActionResult =
-        attempt { if (actions.forgetWord(item.language, item.word)) DataActionResult.Done() else DataActionResult.Failed }
+        attempt { if (actions.forgetWord(item.language, item.word, item.undoneTo)) DataActionResult.Done() else DataActionResult.Failed }
 
     override fun clear(): DataActionResult = attempt { actions.clearAll(); DataActionResult.Done() }
 

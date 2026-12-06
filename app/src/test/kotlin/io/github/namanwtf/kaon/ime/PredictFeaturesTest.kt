@@ -2,13 +2,13 @@ package io.github.namanwtf.kaon.ime
 
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
-import io.github.namanwtf.kaon.ime.PredictionTestSupport.request
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -29,6 +29,15 @@ class PredictFeaturesTest {
     fun tearDown() = provider.release()
 
     private fun texts(list: List<Candidate>) = list.map { it.text }
+
+    /** A request with Careful auto-correct on: these tests are about the 0.1.6 behaviour (the setting is off by default). */
+    private fun request(
+        composing: String,
+        previous: List<String> = emptyList(),
+        language: String = "en_qwerty",
+        incognito: Boolean = false,
+        autoCorrect: Boolean = true,
+    ) = SuggestionRequest(composing, previous, language, "en-US", 3, incognito, autoCorrect, careful = true)
 
     // ---- undone corrections ----
 
@@ -82,7 +91,8 @@ class PredictFeaturesTest {
     private val logic = InputLogic(provider, Sink()) { now }
     private val ed = FakeTextEditor()
 
-    private fun start() {
+    private fun start(careful: Boolean = true) {
+        logic.config.carefulCorrection = careful
         provider.onInputStarted("en_qwerty", false)
         provider.suggest(request("the"))
         logic.startInput(ed, InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_UNSPECIFIED, null, 0))
@@ -159,14 +169,14 @@ class PredictFeaturesTest {
         val after = texts(provider.suggest(request("sca")))
         assertTrue(after.indexOf(candidate) <= before.indexOf(candidate), "$before -> $after")
         // with a wider strip the climb is visible
-        val wide = SuggestionRequest("sca", listOf("the"), "en_qwerty", "en-US", 8)
+        val wide = SuggestionRequest("sca", listOf("the"), "en_qwerty", "en-US", 8, careful = true)
         assertTrue(texts(provider.suggest(wide)).indexOf(candidate) in 1..3, texts(provider.suggest(wide)).toString())
     }
 
     @Test
     fun nothingIsBoostedFromIncognitoFields() {
         provider.suggest(request("x"))
-        val wide = SuggestionRequest("sca", emptyList(), "en_qwerty", "en-US", 8)
+        val wide = SuggestionRequest("sca", emptyList(), "en_qwerty", "en-US", 8, careful = true)
         val before = texts(provider.suggest(wide))
         val candidate = before.last()
         provider.onInputStarted("en_qwerty", incognito = true)
@@ -183,7 +193,7 @@ class PredictFeaturesTest {
         val saved = File(dir, "userdict_en.txt")
         // a pair of two dictionary words is learned as before; the boost itself is not a learned word
         assertTrue(!saved.exists() || saved.readLines().none { it.startsWith("W\tscarf") }, "no learned word from the boost")
-        val wide = SuggestionRequest("sca", emptyList(), "en_qwerty", "en-US", 8)
+        val wide = SuggestionRequest("sca", emptyList(), "en_qwerty", "en-US", 8, careful = true)
         val boosted = texts(provider.suggest(wide))
         provider.release()
         val fresh = PredictionTestSupport.provider(PredictionTestSupport.store(PredictionTestSupport.tempDir(), PredictionTestSupport.ManualScheduler()), KdicDictionaries(PredictionTestSupport.source))
@@ -269,6 +279,7 @@ class PredictFeaturesTest {
             override fun onEnabledLanguages(languageIds: List<String>) { seen += languageIds }
         }
         val l = InputLogic(spy, Sink())
+        l.config.carefulCorrection = true
         l.enabledLanguages = listOf("en_qwerty", "de_qwertz")
         l.startInput(FakeTextEditor(), InputProfile.from(InputType.TYPE_CLASS_TEXT, 0, null, 0))
         assertEquals(listOf(listOf("en_qwerty", "de_qwertz")), seen)
@@ -348,8 +359,7 @@ class PredictFeaturesTest {
 
     @Test
     fun withTheSettingOffCodeIsCorrectedAsBefore() {
-        logic.config.carefulCorrection = false
-        start()
+        start(careful = false)
         type("my_var = teh ")
         assertEquals("my_var = the ", text())
     }
@@ -365,8 +375,164 @@ class PredictFeaturesTest {
     }
 
     @Test
-    fun theSettingIsOnByDefault() {
-        assertTrue(SuggestionRequest("a", emptyList(), "en_qwerty", "en-US").careful)
-        assertTrue(InputLogic.Config().carefulCorrection)
+    fun theSettingIsOffByDefaultAndExistingUsersKeepTheEarlierBehaviour() {
+        assertFalse(SuggestionRequest("a", emptyList(), "en_qwerty", "en-US").careful)
+        assertFalse(InputLogic.Config().carefulCorrection)
+        assertFalse(io.github.namanwtf.kaon.settings.KaonPrefs.Defaults.CAREFUL_CORRECTION)
+        // a default request behaves exactly like the explicit "careful = false" one, on a battery of typed words
+        provider.onLetterKeys(PredictionTestSupport.keys())
+        provider.onEnabledLanguages(listOf("en_qwerty", "de_qwertz", "fr_azerty"))
+        val plainProvider = PredictionTestSupport.provider(PredictionTestSupport.store(), KdicDictionaries(PredictionTestSupport.source))
+        plainProvider.onLetterKeys(PredictionTestSupport.keys())
+        try {
+            for (w in listOf("teh", "wasm", "dont", "im", "cant", "ich", "nicht", "paris", "wich", "tomorow", "gradle", "yhe", "hed", "andreas", "ths")) {
+                val default = provider.suggest(SuggestionRequest(w, emptyList(), "en_qwerty", "en-US", 3))
+                val off = plainProvider.suggest(SuggestionRequest(w, emptyList(), "en_qwerty", "en-US", 3, careful = false))
+                assertEquals(off, default, w)
+            }
+            // and the guards are not in it: a short word with a far key is corrected as before
+            assertTrue(provider.suggest(SuggestionRequest("wasm", emptyList(), "en_qwerty", "en-US", 3)).any { it.autoCorrect && it.text == "was" })
+        } finally {
+            plainProvider.release()
+        }
+    }
+
+    @Test
+    fun withTheSettingOffNoDictionaryOfAnotherLanguageIsRead() {
+        val opened = ArrayList<String>()
+        val counting = object : DictionarySource {
+            override fun has(language: String) = PredictionTestSupport.source.has(language)
+            override fun open(language: String): java.io.InputStream {
+                opened += language
+                return PredictionTestSupport.source.open(language)
+            }
+        }
+        val d = KdicDictionaries(counting)
+        val p = PredictionTestSupport.provider(PredictionTestSupport.store(), d)
+        try {
+            p.onCarefulCorrection(false)
+            p.onEnabledLanguages(listOf("en_qwerty", "de_qwertz", "fr_azerty", "es_qwerty"))
+            p.suggest(SuggestionRequest("teh", emptyList(), "en_qwerty", "en-US", 3, careful = false))
+            p.suggest(SuggestionRequest("teh", emptyList(), "en_qwerty", "en-US", 3, careful = false))
+            assertEquals(listOf("en"), opened, "only the language being typed is read")
+            assertEquals(1, d.heldCount())
+            // switched on, they are read once, on the loading path
+            p.suggest(SuggestionRequest("teh", emptyList(), "en_qwerty", "en-US", 3, careful = true))
+            assertEquals(setOf("en", "de", "fr", "es"), opened.toSet())
+            assertEquals(4, opened.size, "nothing is read twice")
+            // and off again frees them
+            p.suggest(SuggestionRequest("teh", emptyList(), "en_qwerty", "en-US", 3, careful = false))
+            assertEquals(1, d.heldCount())
+        } finally {
+            p.release()
+        }
+    }
+
+    @Test
+    fun threeLanguagesNeverLoadADictionaryTwiceAndHoldAtMostFour() {
+        val opened = ArrayList<String>()
+        val counting = object : DictionarySource {
+            override fun has(language: String) = PredictionTestSupport.source.has(language)
+            override fun open(language: String): java.io.InputStream {
+                opened += language
+                return PredictionTestSupport.source.open(language)
+            }
+        }
+        val d = KdicDictionaries(counting)
+        val p = PredictionTestSupport.provider(PredictionTestSupport.store(), d)
+        try {
+            p.onEnabledLanguages(listOf("en_qwerty", "de_qwertz", "fr_azerty"))
+            for (layout in listOf("en_qwerty", "de_qwertz", "fr_azerty", "en_qwerty", "fr_azerty", "de_qwertz")) {
+                p.suggest(SuggestionRequest("teh", emptyList(), layout, "en-US", 3, careful = true))
+                assertTrue(d.heldCount() <= 1 + KdicDictionaries.MAX_OTHERS, "held ${d.heldCount()}")
+            }
+            assertEquals(3, opened.size, "each file was read once: $opened")
+            assertEquals(3, d.heldCount())
+        } finally {
+            p.release()
+        }
+    }
+
+    // ---- an undone correction of a word that is a word ----
+
+    @Test
+    fun anUndoneCorrectionOfADictionaryWordIsHonouredWithoutLearningTheWord() {
+        provider.suggest(request("x"))
+        for ((typed, fixed) in listOf("cant" to "can't", "paris" to "Paris")) {
+            val previous = listOf("to")
+            assertTrue(provider.suggest(request(typed, previous)).any { it.autoCorrect && it.text == fixed }, typed)
+            provider.onAutoCorrectRejected(typed, fixed, "en_qwerty")
+            // the typed word is a word of the dictionary: it was not turned into a learned word, so only the memory can stop it
+            assertFalse(store.dictionary("en").isLearnedWord(typed), typed)
+            assertTrue(store.dictionary("en").isReverted(typed, fixed), typed)
+            assertTrue(provider.suggest(request(typed, previous)).none { it.autoCorrect }, "$typed stays as typed")
+            // with the setting off the memory is not consulted: 0.1.5 would correct it again
+            assertTrue(provider.suggest(SuggestionRequest(typed, previous, "en_qwerty", "en-US", 3, careful = false)).any { it.autoCorrect && it.text == fixed }, typed)
+        }
+    }
+
+    @Test
+    fun typingItForRealAnUndoneCantStaysCant() {
+        start()
+        type("i cant ")
+        assertEquals("I can't ", text())
+        logic.onDelete(0)
+        type(" ")
+        assertEquals("I cant ", text())
+        assertFalse(store.dictionary("en").isLearnedWord("cant"))
+        type("and cant ")
+        assertEquals("I cant and cant ", text())
+    }
+
+    // ---- what clearing and forgetting reach ----
+
+    @Test
+    fun clearingLearnedWordsAlsoEmptiesTheRecentWordBoost() {
+        provider.suggest(request("x"))
+        val wide = SuggestionRequest("sca", emptyList(), "en_qwerty", "en-US", 8, careful = true)
+        val before = texts(provider.suggest(wide))
+        repeat(5) { provider.onWordCommitted(before.last(), "the", "en_qwerty") }
+        assertNotEquals(before, texts(provider.suggest(wide)), "the boost is in effect")
+        store.clearAll()
+        assertEquals(before, texts(provider.suggest(wide)), "clearing the learned words also forgets the recent words")
+    }
+
+    @Test
+    fun anUndoneCorrectionOfADictionaryWordCanBeListedForgottenAndCleared() {
+        provider.suggest(request("x"))
+        provider.onSuggestionPicked("zorblax", null, "en_qwerty")
+        provider.onAutoCorrectRejected("cant", "can't", "en_qwerty")
+        provider.onAutoCorrectRejected("paris", "Paris", "en_qwerty")
+        assertEquals(
+            listOf(LearnedWord("en", "cant", "can't"), LearnedWord("en", "paris", "paris"), LearnedWord("en", "zorblax")),
+            store.learnedWordList(),
+        )
+        assertEquals(1, store.dictionary("en").learnedWords().size, "the undone corrections are not learned words")
+        // a long press on the strip: a word of the dictionary is not forgotten, the corrections undone for it are
+        assertTrue(provider.forgetWord("cant", "en_qwerty"))
+        assertFalse(store.dictionary("en").isReverted("cant", "can't"))
+        assertFalse(provider.forgetWord("cant", "en_qwerty"), "nothing left")
+        assertTrue(provider.forgetWord("zorblax", "en_qwerty"))
+        // one entry at a time from the list
+        assertTrue(store.forgetLearnedWord("en", "paris", "paris"))
+        assertFalse(store.forgetLearnedWord("en", "paris", "paris"))
+        assertEquals(emptyList(), store.learnedWordList())
+        // and all of them with "clear"
+        provider.onAutoCorrectRejected("cant", "can't", "en_qwerty")
+        store.clearAll()
+        assertEquals(emptyList(), store.learnedWordList())
+        assertEquals(0, store.dictionary("en").revertedCount)
+    }
+
+    @Test
+    fun theUndoneCorrectionsTravelWithAnExportAndAnImport() {
+        provider.suggest(request("x"))
+        provider.onAutoCorrectRejected("cant", "can't", "en_qwerty")
+        val out = java.io.ByteArrayOutputStream()
+        store.exportTo(out)
+        val other = PredictionTestSupport.store(PredictionTestSupport.tempDir(), PredictionTestSupport.ManualScheduler())
+        assertFalse(other.dictionary("en").isReverted("cant", "can't"))
+        other.importFrom(java.io.ByteArrayInputStream(out.toByteArray()))
+        assertTrue(other.dictionary("en").isReverted("cant", "can't"))
     }
 }

@@ -80,6 +80,23 @@ class AutoCorrectGuardsTest {
         assertNull(auto("brides"))
     }
 
+    @Test fun theSmallContractionMarginIsOnlyForRealContractions() {
+        // pronoun and question-word contractions typed without the apostrophe
+        for ((typed, fixed) in listOf("hed" to "he'd", "youd" to "you'd", "thatd" to "that'd", "thered" to "there'd", "whatd" to "what'd", "wholl" to "who'll")) {
+            assertEquals(fixed, auto(typed), typed)
+        }
+        // a name or noun plus 's, and noise forms the dictionary happens to hold, are not made by a small lead
+        for (word in listOf("andreas", "brians", "carls", "datas", "policys", "halfs", "healths", "jamess", "havnt", "shant")) {
+            assertNull(auto(word), word)
+        }
+        // the closed list holds only the spellings above, nothing with a noun in front
+        assertTrue("don't" in PredictionEngine.CONTRACTION_FORMS && "let's" in PredictionEngine.CONTRACTION_FORMS)
+        assertFalse("andrea's" in PredictionEngine.CONTRACTION_FORMS || "havn't" in PredictionEngine.CONTRACTION_FORMS || "shan't" in PredictionEngine.CONTRACTION_FORMS)
+        // with the guards off the 0.1.5 margin applies, as before
+        val old = TestDicts.engine("en", config = PredictionConfig(slipGuards = false))
+        assertEquals("don't", old.predict("dont", null, 3).autoCorrect?.text)
+    }
+
     @Test fun onlyDictionariesThatHaveContractionsRestoreThem() {
         // the French, Italian and Catalan dictionaries have no elided forms ("c'est"): typed without the apostrophe the words
         // are left to the strip. That is a known limit, see docs/MULTILANGUAGE.md.

@@ -67,7 +67,8 @@ object TextUtil {
     }
 
     private val SNAKE = Regex("[A-Za-z0-9_]_[A-Za-z0-9_]")
-    private val CAMEL = Regex("[a-z]{2}[A-Z][a-z]")
+    /** camelCase: a lower-case start (two letters at least) and a capital inside, at the start of a name: "getUser", "obj.fooBar". Not "YouTube", "WhatsApp", "iPhone", "macOS". */
+    private val CAMEL = Regex("(?<![A-Za-z])[a-z]{2,}[A-Z][a-z]")
     private val CALL = Regex("[A-Za-z0-9_]\\.[A-Za-z_][A-Za-z0-9_]*\\(")
     private val WINDOWS_PATH = Regex("^[A-Za-z]:\\\\")
     private val FILE_NAME = Regex("^[A-Za-z0-9_-]+\\.(txt|md|kt|kts|java|py|js|ts|tsx|jsx|json|xml|html|css|scss|sh|yml|yaml|toml|csv|cpp|hpp|rs|go|rb|php|sql|gradle|c|h)$")
@@ -101,6 +102,17 @@ object TextUtil {
         return false
     }
 
+    /**
+     * A path without a leading slash ("src/main/kotlin/App"): three slashes, or two with a part that has a dot, an underscore,
+     * a hyphen or a digit. Two plain lower-case words around two slashes are prose ("yes/no/maybe", "a/b/c").
+     */
+    private fun looksLikeRelativePath(s: String): Boolean {
+        val slashes = s.count { it == '/' }
+        if (slashes < 2 || s.none { it.isLetter() }) return false
+        if (slashes >= 3) return true
+        return s.any { it == '.' || it == '_' || it == '-' || it.isDigit() }
+    }
+
     private fun isCodeToken(t: CharSequence): Boolean {
         if (t.isEmpty()) return false
         val s = t.toString()
@@ -108,7 +120,7 @@ object TextUtil {
         if (SNAKE.containsMatchIn(s) || CAMEL.containsMatchIn(s) || CALL.containsMatchIn(s)) return true
         if (s == "=" || CODE_SYMBOLS.any { s.contains(it) }) return true
         if (s.length > 2 && (s.startsWith("/") || s.startsWith("~/") || s.startsWith("./") || s.startsWith("../")) && s.any { it.isLetter() }) return true
-        if (s.count { it == '/' } >= 2 && s.any { it.isLetter() }) return true
+        if (looksLikeRelativePath(s)) return true
         if (WINDOWS_PATH.containsMatchIn(s)) return true
         if (s.length > 2 && (s.startsWith("--") && s[2].isLetter())) return true
         if (s.length > 1 && s[0] == '$' && (s[1].isLetter() || s[1] == '{' || s[1] == '(')) return true

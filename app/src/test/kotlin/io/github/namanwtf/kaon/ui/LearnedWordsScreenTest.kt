@@ -1,6 +1,11 @@
 package io.github.namanwtf.kaon.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasImeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.test.StateRestorationTester
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -35,8 +40,8 @@ class LearnedWordsScreenTest {
 
     private val dark = UiThemeSpec(dark = true, dynamic = false, amoled = false)
 
-    private class Fake(words: List<String>) : LearnedDataActions {
-        val items = words.map { LearnedWordItem(it, "en") }.toMutableList()
+    private class Fake(words: List<String>, undone: List<Pair<String, String>> = emptyList()) : LearnedDataActions {
+        val items = (words.map { LearnedWordItem(it, "en") } + undone.map { LearnedWordItem(it.first, "en", it.second) }).toMutableList()
         var cleared = 0
         override val isAvailable = true
         override fun learnedWords(): List<LearnedWordItem> = items.toList()
@@ -57,8 +62,11 @@ class LearnedWordsScreenTest {
         assertEquals(0, filterLearned(all, "q").size)
     }
 
+    private fun confirmRemove() =
+        rule.onNode(hasText("Remove") and hasAnyAncestor(isDialog()))
+
     @Test
-    fun listsSearchesAndRemovesOneWord() {
+    fun listsSearchesAndRemovesOneWordAfterAskingAndNamingIt() {
         val fake = Fake(listOf("Kaon", "zorblax", "quuxify"))
         rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
         rule.waitUntil(5_000) { rule.onAllNodesWithText("zorblax").fetchSemanticsNodes().isNotEmpty() }
@@ -67,24 +75,89 @@ class LearnedWordsScreenTest {
         rule.waitForIdle()
         assertTrue(rule.onAllNodesWithText("quuxify").fetchSemanticsNodes().isEmpty(), "filtered out")
         rule.onNodeWithText("Remove").performScrollTo().performClick()
+        // the question names the word, and a cancel changes nothing
+        rule.onNodeWithText("Remove zorblax?").assertExists()
+        rule.onNodeWithText("Cancel").performClick()
+        rule.waitForIdle()
+        assertEquals(3, fake.items.size)
+        rule.onNodeWithText("Remove").performScrollTo().performClick()
+        confirmRemove().performClick()
         rule.waitUntil(5_000) { fake.items.size == 2 }
         assertEquals(listOf("Kaon", "quuxify"), fake.items.map { it.word })
+        // the message names the word and goes away by itself
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Removed zorblax.").fetchSemanticsNodes().isNotEmpty() }
+        rule.mainClock.advanceTimeBy(6_000)
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Removed zorblax.").fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
-    fun deleteAllAsksFirst() {
+    fun theSearchFieldEndsWithDoneNotSearch() {
+        val fake = Fake(listOf("Kaon"))
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Kaon").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasImeAction(ImeAction.Done)).assertExists()
+    }
+
+    @Test
+    fun undoneCorrectionsAreListedAndRemovedWithoutTheWord() {
+        val fake = Fake(listOf("zorblax"), undone = listOf("cant" to "can't"))
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("cant \u2192 can't").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("1 learned word").assertExists()
+        rule.onNodeWithText("1 correction you undid").assertExists()
+        rule.onNodeWithText("Search learned words").performTextInput("can")
+        rule.waitForIdle()
+        rule.onNodeWithText("Remove").performScrollTo().performClick()
+        rule.onNodeWithText("Remove cant \u2192 can't?").assertExists()
+        confirmRemove().performClick()
+        rule.waitUntil(5_000) { fake.items.size == 1 }
+        assertEquals("zorblax", fake.items.single().word)
+    }
+
+    @Test
+    fun saysItIsLoadingWhileTheListIsRead() {
+        val gate = java.util.concurrent.CountDownLatch(1)
+        val slow = object : LearnedDataActions {
+            override val isAvailable = true
+            override fun learnedWords(): List<LearnedWordItem> {
+                gate.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                return listOf(LearnedWordItem("zorblax", "en"))
+            }
+        }
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(slow) {} } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Loading", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        gate.countDown()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("zorblax").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(rule.onAllNodesWithText("Loading", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun clearAllUsesTheWordingOfThePrivacyScreenAndAsksFirst() {
         val fake = Fake(listOf("Kaon", "zorblax"))
         rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Kaon").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Delete all learned data").performScrollTo().performClick()
-        rule.onNodeWithText("Delete all learned data?").assertExists()
+        rule.onNodeWithText("Clear learned words").performScrollTo().performClick()
+        rule.onNodeWithText("Clear learned words?").assertExists()
         rule.onNodeWithText("Cancel").performClick()
         rule.waitForIdle()
         assertEquals(0, fake.cleared)
-        rule.onNodeWithText("Delete all learned data").performScrollTo().performClick()
-        rule.onNodeWithText("Delete").performClick()
+        rule.onNodeWithText("Clear learned words").performScrollTo().performClick()
+        rule.onNodeWithText("Clear").performClick()
         rule.waitUntil(5_000) { fake.cleared == 1 }
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Nothing learned yet.", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun theQuestionAboutOneWordSurvivesAFoldOrAnUnfold() = runComposeUiTest {
+        val fake = Fake(listOf("zorblax"))
+        val restoration = StateRestorationTester(this)
+        restoration.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("zorblax").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Remove").performScrollTo().performClick()
+        onNodeWithText("Remove zorblax?").assertExists()
+        restoration.emulateSaveAndRestore()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Remove zorblax?").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @OptIn(ExperimentalTestApi::class)

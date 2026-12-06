@@ -57,8 +57,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val AUTO_CORRECT = "auto_correct"
 
         /**
-         * Boolean. Careful auto-correct (0.1.6): leave short words, code, words of the user's other languages and corrections
-         * the user undid alone, and offer recently typed words first. Off gives exactly the behaviour of 0.1.5.
+         * Boolean. Careful auto-correct (0.1.6), off by default: fix a short word only for a clear slip, leave code, words of the
+         * user's other languages and corrections the user undid alone, and offer recently typed words first. Off gives exactly the
+         * behaviour of 0.1.5, and nothing of the above is even read.
          */
         const val CAREFUL_CORRECTION = "careful_correction"
 
@@ -145,7 +146,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val ONE_HANDED_SIDE = "right"
         const val AUTO_CAPITALISE = true
         const val AUTO_CORRECT = true
-        const val CAREFUL_CORRECTION = true
+        const val CAREFUL_CORRECTION = false
         const val SUGGESTIONS = true
         const val DOUBLE_SPACE_PERIOD = true
         const val SMART_PUNCTUATION = true

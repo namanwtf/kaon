@@ -44,7 +44,7 @@ data class SuggestionRequest(
     val maxResults: Int = 3,
     val incognito: Boolean = false,
     val allowAutoCorrect: Boolean = true,
-    val careful: Boolean = true,
+    val careful: Boolean = false,
 )
 
 /**
@@ -95,6 +95,12 @@ interface SuggestionProvider {
      * into the current language. Called when input starts; may be called again with the same list.
      */
     fun onEnabledLanguages(languageIds: List<String>) {}
+
+    /**
+     * The user's "Careful auto-correct" setting, told when input starts (the requests carry it too). Off is the behaviour of
+     * 0.1.5: a provider then reads no dictionary of another language and counts no recently typed words.
+     */
+    fun onCarefulCorrection(on: Boolean) {}
 
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}

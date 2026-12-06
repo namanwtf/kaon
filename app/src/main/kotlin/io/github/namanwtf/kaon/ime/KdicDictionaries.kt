@@ -72,6 +72,16 @@ class KdicDictionaries(private val source: DictionarySource) {
     private fun load(lang: String): KdicDictionary? = synchronized(readLock) {
         val held = slot
         if (held.language == lang) return held.dictionary // another thread read it while this one waited
+        // already held as an "other" language: the same object becomes the main one, nothing is read twice
+        synchronized(stateLock) {
+            val reuse = others[lang]
+            if (reuse != null) {
+                others.remove(lang)
+                parkOld(held)
+                slot = Slot(lang, reuse)
+                return reuse
+            }
+        }
         if (!source.has(lang)) return null
         val gen = generation
         val d = try {
@@ -84,8 +94,22 @@ class KdicDictionaries(private val source: DictionarySource) {
             null // no room for the words: no suggestions, the keyboard stays up
         }
         // released while the file was being read: the caller still gets the words it asked for, but nothing keeps them
-        synchronized(stateLock) { if (gen == generation) slot = Slot(lang, d) }
+        synchronized(stateLock) {
+            if (gen == generation) {
+                parkOld(held)
+                slot = Slot(lang, d)
+            }
+        }
         d
+    }
+
+    /** The main dictionary being replaced stays available as an "other" one (the language may be wanted next); [getOthers] prunes. Guarded by [stateLock]. */
+    private fun parkOld(old: Slot) {
+        val lang = old.language ?: return
+        val d = old.dictionary ?: return
+        others.remove(lang)
+        others[lang] = d
+        while (others.size > MAX_OTHERS) others.remove(others.keys.first())
     }
 
     /** Dictionaries of other enabled languages, by language code, oldest request first. Guarded by [stateLock]. */
@@ -93,14 +117,21 @@ class KdicDictionaries(private val source: DictionarySource) {
 
     /**
      * The dictionary of the language [language] (a code such as "de") as an "other language": read on first use, kept next
-     * to the main one; null if there is none or the file is damaged. Reads like [get], so call it on a background thread.
-     * At most [MAX_OTHERS] are held; asking for one more drops the one asked for longest ago.
+     * to the main one; null if there is none or the file is damaged. Never read twice: the main dictionary and the ones already
+     * held are used as they are. Reads like [get], so call it on a background thread. At most [MAX_OTHERS] are held; asking
+     * for one more drops the one asked for longest ago.
      */
     fun getOther(language: String): KdicDictionary? {
         val lang = languageOf(language)
-        synchronized(stateLock) { others[lang]?.let { return it } }
+        synchronized(stateLock) {
+            others[lang]?.let { return it }
+            slot.takeIf { it.language == lang }?.dictionary?.let { return it }
+        }
         synchronized(readLock) {
-            synchronized(stateLock) { others[lang]?.let { return it } }
+            synchronized(stateLock) {
+                others[lang]?.let { return it }
+                slot.takeIf { it.language == lang }?.dictionary?.let { return it }
+            }
             if (!source.has(lang)) return null
             val gen = generation
             val d = try {
@@ -120,6 +151,28 @@ class KdicDictionaries(private val source: DictionarySource) {
             }
             return d
         }
+    }
+
+    /**
+     * The dictionaries of [codes] (language codes or layout ids) next to the main language [main], and nothing else is kept as
+     * an "other": a dictionary no longer wanted is dropped. So at most `1 + MAX_OTHERS` dictionaries are ever held, and one that
+     * is the main language or already held is not read again. Call it on the loading thread. Empty [codes] frees them all.
+     */
+    fun getOthers(main: String, codes: List<String>): List<KdicDictionary> {
+        val mainLang = languageOf(main)
+        val wanted = codes.map { languageOf(it) }.filter { it != mainLang }.distinct().take(MAX_OTHERS)
+        val out = ArrayList<KdicDictionary>(wanted.size)
+        for (l in wanted) getOther(l)?.let { out += it }
+        synchronized(stateLock) { others.keys.retainAll(wanted.toSet()) }
+        return out
+    }
+
+    /** How many dictionaries are in memory now (the main one and the others); for tests and the memory note in the docs. */
+    fun heldCount(): Int = synchronized(stateLock) {
+        val set = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<KdicDictionary, Boolean>())
+        slot.dictionary?.let { set += it }
+        set += others.values
+        set.size
     }
 
     /** The other-language dictionary if it is in memory already, else null. Never reads a file. */

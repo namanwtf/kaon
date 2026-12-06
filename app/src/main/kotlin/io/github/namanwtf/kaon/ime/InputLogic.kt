@@ -51,7 +51,7 @@ class InputLogic(
         var incognitoForce = false
 
         /** Careful auto-correct (see `KaonPrefs.Keys.CAREFUL_CORRECTION`): off gives the behaviour of 0.1.5. */
-        var carefulCorrection = true
+        var carefulCorrection = false
 
         /** Ask [flickPredictor] for the words of the flick-up gesture (the service switches it from the preference). */
         var flickWords = false
@@ -182,8 +182,9 @@ class InputLogic(
         this.editor?.finishComposingText()
         this.editor = editor
         this.profile = profile
-        provider.onInputStarted(languageId, !learns)
+        provider.onCarefulCorrection(config.carefulCorrection)
         provider.onEnabledLanguages(enabledLanguages)
+        provider.onInputStarted(languageId, !learns)
         prepareFlickWords(languageId)
         resetTransientState()
         if (editor?.expectedSelection(probe) == true) pushState(probe[0], probe[1], probe[2], probe[3], base = true)

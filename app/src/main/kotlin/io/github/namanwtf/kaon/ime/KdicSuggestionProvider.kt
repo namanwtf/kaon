@@ -68,49 +68,60 @@ class KdicSuggestionProvider(
         }
     }
 
-    /** The last request's "careful" flag: whether undone corrections are remembered and recent words counted. */
+    /**
+     * The "Careful auto-correct" setting as last told ([onCarefulCorrection], and every request): off (the default) is the
+     * behaviour of 0.1.5, with no other-language dictionary read and no recent-word counting.
+     */
     @Volatile
-    private var careful = true
+    private var careful = false
 
     /** Words typed lately, in memory only. */
     private val session = SessionBoost()
+
+    init {
+        // "Clear learned words" and removing a word also empty what is only kept in memory
+        store.addClearListener(object : UserDictionaryStore.ClearListener {
+            override fun onForgotten(word: String) = session.forget(word.lowercase())
+            override fun onClearedAll() = session.clear()
+        })
+    }
 
     /** The languages of the layouts the user switched on, as dictionary codes, in the user's order. */
     @Volatile
     private var enabled: List<String> = emptyList()
 
-    /** [othersFor] for [othersCacheLang], so the question of every keystroke allocates nothing. */
-    @Volatile
-    private var othersCache: List<String> = emptyList()
-
-    @Volatile
-    private var othersCacheLang: String = ""
-
-    @Volatile
-    private var othersCacheSig: String = ""
-
-    /** The dictionary codes of the other languages to hold next to [lang]: enabled, same writing system, with a dictionary. */
-    private fun othersFor(lang: String): List<String> {
-        if (othersCacheLang == lang) return othersCache
-        val script = KdicDictionaries.scriptOf(lang)
-        val list = enabled.filter { it != lang && KdicDictionaries.scriptOf(it) == script && dictionaries.isAvailable(it) }
-            .take(KdicDictionaries.MAX_OTHERS)
-        othersCache = list
-        othersCacheSig = list.joinToString(",")
-        othersCacheLang = lang
-        return list
+    /**
+     * Which other languages the engine of [lang] holds: one immutable value, replaced whole, so a reader never sees half of
+     * an update, and the question of every keystroke (a few reads, the same object) allocates nothing.
+     */
+    private class OthersPlan(val lang: String, val enabled: List<String>, val careful: Boolean, val codes: List<String>) {
+        /** The codes joined, to tell whether the engine in use was built for this plan. */
+        val signature: String = codes.joinToString(",")
     }
 
-    private fun othersSigFor(lang: String): String {
-        othersFor(lang)
-        return othersCacheSig
+    @Volatile
+    private var plan = OthersPlan("", emptyList(), false, emptyList())
+
+    /** The other languages to hold next to [lang]: none unless Careful auto-correct is on; else enabled, same script, with a dictionary. */
+    private fun othersPlan(lang: String): OthersPlan {
+        val p = plan
+        val on = careful
+        val list = enabled
+        if (p.lang == lang && p.enabled === list && p.careful == on) return p
+        val script = KdicDictionaries.scriptOf(lang)
+        val codes = if (!on) emptyList() else list.filter { it != lang && KdicDictionaries.scriptOf(it) == script && dictionaries.isAvailable(it) }
+            .take(KdicDictionaries.MAX_OTHERS)
+        return OthersPlan(lang, list, on, codes).also { plan = it }
     }
 
     override fun onEnabledLanguages(languageIds: List<String>) {
         val langs = languageIds.map { KdicDictionaries.languageOf(it) }.distinct()
         if (langs == enabled) return
         enabled = langs
-        othersCacheLang = "" // work out again for the language in use
+    }
+
+    override fun onCarefulCorrection(on: Boolean) {
+        careful = on
     }
 
     @Volatile
@@ -242,10 +253,13 @@ class KdicSuggestionProvider(
         val w = learnable(word, lang)
         if (w.isEmpty()) return false
         val user = store.dictionary(lang)
-        // only what the user taught the keyboard: a word of the dictionary (and its pairs) is not theirs to wipe by a slow tap
-        if (!user.isLearnedWord(w)) return false
-        val forgotten = user.forget(w)
-        if (forgotten) store.changed(lang)
+        // only what the user taught the keyboard: a word of the dictionary (and its pairs) is not theirs to wipe by a slow tap.
+        // The corrections they undid for such a word are theirs, so those can go
+        val forgotten = if (user.isLearnedWord(w)) user.forget(w) else user.forgetRevertedFor(w)
+        if (forgotten) {
+            session.forget(w.lowercase(dictionaries.peek(languageId)?.locale ?: java.util.Locale.forLanguageTag(lang)))
+            store.changed(lang)
+        }
         return forgotten
     }
 
@@ -345,7 +359,7 @@ class KdicSuggestionProvider(
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         val a = active
         return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.dictionary &&
-            a.othersSig == othersSigFor(lang)
+            a.othersSig == othersPlan(lang).signature
         ) a else null
     }
 
@@ -366,12 +380,12 @@ class KdicSuggestionProvider(
             val gen = generation
             val dict = dictionaries.get(layoutId) ?: return null
             val user: UserDictionary = store.dictionary(lang)
-            val others = othersFor(lang)
-            val otherDictionaries = others.mapNotNull { dictionaries.getOther(it) } // a few ms each, on the loading thread
+            val others = othersPlan(lang)
+            val otherDictionaries = dictionaries.getOthers(lang, others.codes) // a few ms each, on the loading thread
             val built = Active(
                 lang, dict, nb,
                 PredictionEngine(listOf(dict), user, nb, PredictionConfig(), session, otherDictionaries),
-                othersSigFor(lang),
+                others.signature,
                 user,
             )
             // released while this was loading: the answer is still right for the caller, but nothing may keep the dictionary

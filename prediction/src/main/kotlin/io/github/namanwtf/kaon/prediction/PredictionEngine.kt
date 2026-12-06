@@ -80,8 +80,13 @@ data class PredictionConfig(
     val unlikelySlipMargin: Float = 1.0f,
     /** Honour the corrections the user undid ([UserDictionary.isReverted]). False: they are made again, as in 0.1.5. */
     val honourReverted: Boolean = true,
-    /** Lead needed when the only difference is the apostrophe of a contraction and the typed word is not a word ("dont"). */
+    /** Lead needed when the only difference is the apostrophe of a contraction in [PredictionEngine.CONTRACTION_FORMS] and the typed word is not a word ("dont"). */
     val contractionMargin: Float = 0.3f,
+    /**
+     * A typed word that is a word of one of the user's other languages is only auto-corrected into a word that is more frequent
+     * than it by more than this (Zipf scale): "teh" (a rare word elsewhere) still becomes "the", a frequent foreign word does not.
+     */
+    val otherLanguageMargin: Float = 0.5f,
     /** Largest total edit cost searched for a typed word of 3-5 letters. */
     val budgetShort: Float = 1.55f,
     /** ... 6-8 letters. */
@@ -214,14 +219,14 @@ class PredictionEngine(
             }
         }
 
-        // a word of one of the user's other languages is a real word too: judged like a word of a second dictionary (a frequent
-        // one is never corrected, a rare one only by a much more frequent word), so bilingual typing is not "fixed" into this language
+        // a word of one of the user's other languages is a real word too, so bilingual typing is not "fixed" into this language.
+        // It is kept apart from the main language's words: it only stops an automatic correction into a word that is not clearly
+        // more frequent (see decideAutoCorrect), it never changes the suggestions, and an apostrophe-only contraction ("im" ->
+        // "I'm") does not care about it
+        var otherZipf = -1f
         for (d in otherLanguages) {
             val node = d.find(typed.lowercase(d.locale))
-            if (node >= 0) {
-                typedValid = true
-                typedZipf = maxOf(typedZipf, d.freqAt(node) / 32f)
-            }
+            if (node >= 0) otherZipf = maxOf(otherZipf, d.freqAt(node) / 32f)
         }
 
         for (c in cands.values) {
@@ -273,7 +278,7 @@ class PredictionEngine(
         val ranked = cands.values.filter { it.word != typedKey }.sortedByDescending { it.score }
 
         // ---- auto-correct --------------------------------------------------------------------------------------------
-        var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, ranked, atSentenceStart) else null
+        var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart) else null
         // the user undid exactly this correction before and kept their spelling: it stays a suggestion, it is not applied again
         if (auto != null && user != null && config.honourReverted && user.isReverted(typedKey, auto.first.toSuggestion(style, auto.second).text)) auto = null
 
@@ -287,7 +292,7 @@ class PredictionEngine(
             out.add(s)
         }
         val autoSuggestion = if (auto != null) out[0] else null
-        return Prediction(typed, out.take(max), autoSuggestion, typedValid)
+        return Prediction(typed, out.take(max), autoSuggestion, typedValid || otherZipf >= 0f)
     }
 
     /**
@@ -590,7 +595,7 @@ class PredictionEngine(
 
     /** Returns the winning candidate and, for case-only fixes, the exact text to use. */
     private fun decideAutoCorrect(
-        typed: String, typedKey: String, style: CaseStyle, typedValid: Boolean, typedZipf: Float,
+        typed: String, typedKey: String, style: CaseStyle, typedValid: Boolean, typedZipf: Float, otherZipf: Float,
         ranked: List<Cand>, atSentenceStart: Boolean,
     ): Pair<Cand, String?>? {
         val n = typedKey.length
@@ -601,9 +606,7 @@ class PredictionEngine(
             val target = FORCED_CONTRACTIONS[typedKey]
             // an English rule: only when English is the primary language, or no other active dictionary has the word
             // ("cant" or "wont" may be ordinary words of another language the user writes in)
-            val englishRules = en === dictionaries.first() ||
-                (dictionaries.none { it !== en && it.contains(typedKey.lowercase(it.locale)) } &&
-                    otherLanguages.none { it.contains(typedKey.lowercase(it.locale)) })
+            val englishRules = en === dictionaries.first() || dictionaries.none { it !== en && it.contains(typedKey.lowercase(it.locale)) }
             if (target != null && englishRules) {
                 val node = en.find(target)
                 if (node >= 0 && user?.isLearnedWord(typedKey) != true) {
@@ -660,8 +663,15 @@ class PredictionEngine(
             if (n <= config.shortWordMaxLetters && (!slip.likely || b.zipf() < config.shortWordMinZipf)) return null
             margin = if (slip.likely) config.slipMargin else config.unlikelySlipMargin
         }
-        if (config.slipGuards && b.apostropheOnly && !typedValid) margin = minOf(margin, config.contractionMargin)
+        // a real contraction without its apostrophe ("dont", "thatd") needs only a small lead; the other words that differ by an
+        // apostrophe alone ("andreas" -> "andrea's", "havnt") keep the normal margin
+        if (config.slipGuards && b.apostropheOnly && !typedValid) {
+            margin = if (b.word in CONTRACTION_FORMS) minOf(margin, config.contractionMargin) else config.autoCorrectMargin
+        }
         if (b.score - second < margin) return null
+        // a word of another enabled language is left alone unless the correction is clearly more frequent than it; a contraction
+        // without its apostrophe is an English-only matter and not stopped by it
+        if (otherZipf >= 0f && !b.forced && !(b.apostropheOnly && !typedValid && b.word in CONTRACTION_FORMS) && otherZipf >= b.zipf() - config.otherLanguageMargin) return null
         if (b.eszettVariant) return null
         // dropping a typed apostrophe is never the fix ("ma'am" -> "mama", "kids'" -> "kids")
         if (b.word.count { it == '\'' } < typedKey.count { it == '\'' || it == '\u2019' }) return null
@@ -805,6 +815,21 @@ class PredictionEngine(
          * normal rule at a tiny cost.)
          */
         private val FORCED_CONTRACTIONS = mapOf("cant" to "can't", "wont" to "won't", "whats" to "what's")
+
+        /**
+         * The English contractions that get the small [PredictionConfig.contractionMargin] when typed without the apostrophe.
+         * A closed list on purpose: the dictionary also holds possessives and noise forms ("andrea's", "havn't"), which must
+         * not be produced by a typo-sized lead.
+         */
+        val CONTRACTION_FORMS: Set<String> = buildSet {
+            addAll(listOf("don't", "doesn't", "didn't", "isn't", "aren't", "wasn't", "weren't", "hasn't", "haven't", "hadn't", "won't", "wouldn't",
+                "shouldn't", "couldn't", "can't", "mustn't", "needn't", "i'm"))
+            for (p in listOf("i", "you", "we", "they")) { add("$p've") }
+            for (p in listOf("you", "we", "they")) add("$p're")
+            for (p in listOf("would", "could", "should", "might", "must", "who")) add("$p've")
+            for (p in listOf("i", "you", "he", "she", "it", "we", "they", "that", "there", "what", "who")) { add("$p'll"); add("$p'd") }
+            for (p in listOf("it", "he", "she", "that", "what", "who", "there", "here", "where", "how", "when", "why", "let")) add("$p's")
+        }
     }
 }
 

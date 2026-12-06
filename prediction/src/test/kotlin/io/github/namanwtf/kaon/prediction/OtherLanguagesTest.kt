@@ -21,16 +21,39 @@ class OtherLanguagesTest {
             .sortedByDescending { other.frequency(it) }.take(40)
     }
 
-    @Test fun germanWordsAreLeftAloneWhenGermanIsEnabled() {
+    @Test fun mostGermanWordsAreLeftAloneWhenGermanIsEnabled() {
         val v = victims(de)
         assertTrue(v.size >= 5, "the test needs German words that English would rewrite: $v")
         val plain = engine()
         val protected = engine(de)
+        var left = 0
         for (w in v) {
             assertTrue(plain.predict(w, null, 3).autoCorrect != null, w)
-            assertNull(protected.predict(w, null, 3).autoCorrect, w)
             assertTrue(protected.predict(w, null, 3).typedIsValid, w)
             assertTrue(protected.isValidWord(w), w)
+            if (protected.predict(w, null, 3).autoCorrect == null) left++
+        }
+        // the frequent ones are kept; a German word is only rewritten when English has a word clearly more frequent (0.5 Zipf)
+        assertTrue(left >= v.size * 0.7, "only $left of ${v.size} German words were left alone: $v")
+    }
+
+    @Test fun aGermanWordIsNotRewrittenIntoAnEqualWord() {
+        // "ich" (very frequent in German) is not turned into the English "inch"
+        val e = engine(de)
+        assertNull(e.predict("ich", null, 3).autoCorrect)
+        assertNull(e.predict("nicht", null, 3).autoCorrect)
+    }
+
+    @Test fun englishFixesSurviveOtherLanguages() {
+        val id = TestDicts.load("id")
+        val fil = TestDicts.load("fil")
+        val nl = TestDicts.load("nl")
+        val fr = TestDicts.load("fr")
+        for (others in listOf(listOf(de), listOf(id), listOf(fil), listOf(nl), listOf(fr), listOf(de, id, fil))) {
+            val e = engine(*others.toTypedArray())
+            for ((typed, fixed) in listOf("im" to "I'm", "teh" to "the", "dont" to "don't", "thats" to "that's", "youre" to "you're", "nad" to "and", "cant" to "can't")) {
+                assertEquals(fixed, e.predict(typed, null, 3).autoCorrect?.text, "$typed with ${others.size} other language(s)")
+            }
         }
     }
 

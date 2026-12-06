@@ -192,4 +192,40 @@ class RevertedAndSessionTest {
         assertEquals("the", e.predict("teh", null, 3).autoCorrect?.text)
         assertNull(e.predict("hello", null, 3).autoCorrect)
     }
+
+    // ---- listing and forgetting undone corrections ----
+
+    @Test fun undoneCorrectionsCanBeListedAndForgottenOneByOneOrByWord() {
+        val u = dict()
+        u.rememberReverted("cant", "can't")
+        u.rememberReverted("teh", "the")
+        u.rememberReverted("teh", "tech")
+        assertEquals(listOf("cant" to "can't", "teh" to "tech", "teh" to "the"), u.revertedPairs())
+        assertTrue(u.forgetRevertedPair("teh", "tech"))
+        assertFalse(u.forgetRevertedPair("teh", "tech"))
+        assertTrue(u.isReverted("teh", "the"))
+        // by typed word: every correction undone for it, and nothing else (the word's own weight is not touched)
+        u.learnPick("cant", true)
+        assertTrue(u.forgetRevertedFor("cant"))
+        assertFalse(u.isReverted("cant", "can't"))
+        assertFalse(u.forgetRevertedFor("cant"))
+        assertTrue(u.isReverted("teh", "the"))
+        assertTrue(u.boostFor("cant") > 0f, "the word's own use stays")
+    }
+
+    @Test fun clearingAlsoDropsUndoneCorrectionsOfDictionaryWords() {
+        val u = dict()
+        u.rememberReverted("cant", "can't")
+        u.clear()
+        assertEquals(0, u.revertedCount)
+        assertEquals(emptyList(), u.revertedPairs())
+    }
+
+    @Test fun theRecentWordBoostCanForgetOneWord() {
+        val s = SessionBoost()
+        repeat(3) { s.use("scarf") }
+        assertTrue(s.boostFor("scarf") > 0f)
+        s.forget("scarf")
+        assertEquals(0f, s.boostFor("scarf"))
+    }
 }

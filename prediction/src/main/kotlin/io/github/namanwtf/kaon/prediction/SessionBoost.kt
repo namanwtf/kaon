@@ -60,7 +60,13 @@ class SessionBoost(
         return maxBoost * minOf(1f, perUse * w)
     }
 
-    /** Forgets everything (the language changed, or the keyboard is released). */
+    /** Forgets one word (the user removed it from what is learned). */
+    @Synchronized
+    fun forget(word: String) {
+        words.remove(word)
+    }
+
+    /** Forgets everything (the language changed, or the keyboard is released, or the learned words were cleared). */
     @Synchronized
     fun clear() {
         words.clear()

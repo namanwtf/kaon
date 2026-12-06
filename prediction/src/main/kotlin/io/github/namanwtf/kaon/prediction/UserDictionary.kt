@@ -205,6 +205,28 @@ class UserDictionary(
         enforceRevertedCap()
     }
 
+    /** The undone corrections that are remembered, as (typed, corrected) pairs in lower case, sorted. */
+    @Synchronized
+    fun revertedPairs(): List<Pair<String, String>> =
+        reverted.keys.map { it.substringBefore('\t') to it.substringAfter('\t') }.sortedWith(compareBy({ it.first }, { it.second }))
+
+    /** Forgets the undone correction of [typed] into [corrected]; true if it was remembered. */
+    @Synchronized
+    fun forgetRevertedPair(typed: String, corrected: String): Boolean {
+        val key = revertedKey(typed, corrected) ?: return false
+        return reverted.remove(key) != null
+    }
+
+    /**
+     * Forgets every undone correction whose typed word is [typed] (whatever it was corrected into) and nothing else: unlike
+     * [forget] it leaves the word's own weight alone, so it is safe for a word of the main dictionary. True if there was one.
+     */
+    @Synchronized
+    fun forgetRevertedFor(typed: String): Boolean {
+        val key = revertedWord(typed) ?: return false
+        return reverted.keys.removeAll { it.substringBefore('\t') == key }
+    }
+
     /** True if the user undid exactly this correction before (see [rememberReverted]). */
     @Synchronized
     fun isReverted(typed: String, corrected: String): Boolean {

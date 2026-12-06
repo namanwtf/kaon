@@ -99,8 +99,11 @@ interface LearnedDataActions {
     fun import(input: InputStream): DataActionResult = DataActionResult.NotAvailable
 }
 
-/** One entry of the learned-words list: the word as the user spells it, and the language code it was learned in. */
-data class LearnedWordItem(val word: String, val language: String)
+/**
+ * One entry of the learned-words list: the word as the user spells it and the language code it was learned in, or, when
+ * [undoneTo] is set, a correction the user undid (they typed [word], Kaon changed it to [undoneTo], they changed it back).
+ */
+data class LearnedWordItem(val word: String, val language: String, val undoneTo: String? = null)
 
 object NoLearnedData : LearnedDataActions
 
