@@ -276,26 +276,26 @@ class SuggestionStripView(context: Context) : View(context) {
                 }
                 id == ID_TOGGLE -> {
                     node.contentDescription = context.getString(if (toggleIsClose) R.string.toolbar_close else R.string.toolbar_open)
-                    setBounds(node, toggleRect)
+                    setBounds(node, toggleHit)
                 }
                 id == ID_CHIP -> {
                     node.contentDescription = undoDescription
-                    setBounds(node, chipRect)
+                    setBounds(node, chipHit)
                 }
                 id in ID_EMOJI until ID_EMOJI + MAX_EMOJI -> {
                     val i = id - ID_EMOJI
                     node.contentDescription = emojiLabels.getOrNull(i) ?: emojiGlyphs.getOrNull(i) ?: ""
-                    setBounds(node, emojiRects[i])
+                    setBounds(node, emojiHit[i])
                 }
                 id >= ID_PILLS -> {
                     val i = id - ID_PILLS
                     node.contentDescription = toolbarItems.getOrNull(i)?.label ?: ""
-                    pillRects.getOrNull(i)?.let { setBounds(node, it) }
+                    pillHit.getOrNull(i)?.let { setBounds(node, it) }
                 }
                 else -> {
                     val c = candidates.getOrNull(id)
                     node.contentDescription = if (c == null) "" else context.getString(R.string.suggestion_slot, c.text)
-                    node.setBoundsInParent(Rect((slotsLeft + id * slotW).toInt(), 0, (slotsLeft + (id + 1) * slotW).toInt(), height))
+                    node.setBoundsInParent(Rect(slotTextLeft[id.coerceIn(0, SLOTS - 1)].toInt(), 0, slotTextRight[id.coerceIn(0, SLOTS - 1)].toInt(), height))
                 }
             }
         }
@@ -442,7 +442,12 @@ class SuggestionStripView(context: Context) : View(context) {
         relayoutSearch()
     }
 
-    /** Works out what the row shows (suggestions, toolbar buttons, toggle, chip) and where. */
+    /**
+     * Works out what the row shows (suggestions, toolbar buttons, toggle, chip) and where. Everything is laid out for a
+     * left-to-right row and mirrored at the end for a right-to-left one ([rtl]). The three suggestion slots keep the width they
+     * always had: the toggle sits over the near end of the first slot (the last one in a right-to-left row) and only that slot's
+     * text and tap area give way to it. Every tap area is as tall as the row and at least [MIN_HIT_DP] wide, whatever is drawn.
+     */
     private fun relayoutRow() {
         val w = width.toFloat()
         val h = height.toFloat()
@@ -456,7 +461,7 @@ class SuggestionStripView(context: Context) : View(context) {
         val pad = 6f * density
         val btn = 36f * density
         toggleRect.set(pad, (h - btn) / 2f, pad + btn, (h + btn) / 2f)
-        slotsLeft = if (toggleShown && !buttonsInline) toggleRect.right + pad else 0f
+        setHit(toggleHit, toggleRect, w, h)
         // the chip
         var right = w - pad
         if (chipShown) {
@@ -465,64 +470,144 @@ class SuggestionStripView(context: Context) : View(context) {
             val cw = paint.measureText(undoLabel) + 28f * density
             val ch = 30f * density
             chipRect.set(w - pad - cw, (h - ch) / 2f, w - pad, (h + ch) / 2f)
+            setHit(chipHit, chipRect, w, h)
             right = chipRect.left - pad
-        } else chipRect.setEmpty()
-        visibleSlots = if (chipShown && hasCandidates && !buttonsInline) SLOTS - 1 else SLOTS
+        } else {
+            chipRect.setEmpty()
+            chipHit.setEmpty()
+        }
+        // on a left-to-right row the chip takes the place of the last slot; on a right-to-left one the slots give it its room
+        visibleSlots = if (chipShown && hasCandidates && !buttonsInline && !rtl) SLOTS - 1 else SLOTS
         // the emoji chips: not over the Undo chip, and not while the toolbar is open over the suggestions
         val room = if (w >= WIDE_DP * density) MAX_EMOJI else 1
         emojiVisible = if (chipShown || (hasToolbar && hasCandidates && toolbarOpen)) 0 else minOf(emojiGlyphs.size, room)
-        contentRight = w
+        var areaRight = w
         if (emojiVisible > 0) {
             val cw = 40f * density
             val chh = 32f * density
             var x = w - pad
             for (i in emojiVisible - 1 downTo 0) {
                 emojiRects[i].set(x - cw, (h - chh) / 2f, x, (h + chh) / 2f)
+                setHit(emojiHit[i], emojiRects[i], w, h)
                 x -= cw + pad
             }
-            contentRight = x + pad / 2f
-            if (emojiVisible < MAX_EMOJI) for (i in emojiVisible until MAX_EMOJI) emojiRects[i].setEmpty()
-        } else for (r in emojiRects) r.setEmpty()
-        if (!chipShown) right = if (emojiVisible > 0) contentRight - pad else right
-        slotW = ((contentRight - slotsLeft) / SLOTS).coerceAtLeast(0f)
+            areaRight = x + pad / 2f
+            for (i in emojiVisible until MAX_EMOJI) {
+                emojiRects[i].setEmpty()
+                emojiHit[i].setEmpty()
+            }
+        } else for (i in 0 until MAX_EMOJI) {
+            emojiRects[i].setEmpty()
+            emojiHit[i].setEmpty()
+        }
+        if (!chipShown) right = if (emojiVisible > 0) areaRight - pad else right
         // the pills
         val n = toolbarItems.size
-        if (pillRects.size != n) pillRects = Array(n) { RectF() }
+        if (pillRects.size != n) {
+            pillRects = Array(n) { RectF() }
+            pillHit = Array(n) { RectF() }
+            pillWidths = FloatArray(n)
+        }
+        var pillsEnd = 0f
         if (buttonsInline) {
-            var x = if (toggleShown) toggleRect.right + pad else pad
+            var x = if (toggleShown) toggleHit.right else pad
             val ph = 32f * density
             val top = (h - ph) / 2f
             paint.typeface = Typeface.DEFAULT
             paint.textSize = smallPx * 1.05f
             val icon = 18f * density
             var full = 0f
-            val widths = FloatArray(n)
             for (i in 0 until n) {
-                widths[i] = 14f * density + icon + 6f * density + paint.measureText(toolbarItems[i].label) + 14f * density
-                full += widths[i] + pad
+                pillWidths[i] = 14f * density + icon + 6f * density + paint.measureText(toolbarItems[i].label) + 14f * density
+                full += pillWidths[i] + pad
             }
             pillTextVisible = x + full <= right
             for (i in 0 until n) {
-                val pw = if (pillTextVisible) widths[i] else ph + 8f * density
+                val pw = if (pillTextVisible) pillWidths[i] else ph + 8f * density
                 pillRects[i].set(x, top, x + pw, top + ph)
+                setHit(pillHit[i], pillRects[i], w, h, pad / 2f)
                 x += pw + pad
             }
-            pillsRight = x
+            pillsEnd = x
         } else {
             for (r in pillRects) r.setEmpty()
-            pillsRight = 0f
+            for (r in pillHit) r.setEmpty()
+        }
+        // what is reserved at the end of the row beside the slots: the emoji chips, or on a right-to-left row the Undo chip
+        val side = when {
+            emojiVisible > 0 -> w - areaRight
+            chipShown && rtl -> w - chipRect.left + pad
+            else -> 0f
+        }
+        // the free space of the row beside the pills (where the incognito marker goes)
+        freeFrom = pillsEnd
+        freeTo = if (chipShown) chipRect.left else areaRight
+        if (rtl) {
+            flip(toggleRect, w); flip(toggleHit, w); flip(chipRect, w); flip(chipHit, w)
+            for (i in 0 until MAX_EMOJI) { flip(emojiRects[i], w); flip(emojiHit[i], w) }
+            for (i in 0 until n) { flip(pillRects[i], w); flip(pillHit[i], w) }
+            val from = freeFrom
+            freeFrom = w - freeTo
+            freeTo = if (buttonsInline) w - from else w
+        }
+        // the slots: as wide as ever; a chip beside them (emoji, or Undo on a right-to-left row) narrows them together
+        slotsLeft = if (rtl) side else 0f
+        contentRight = if (rtl) w else areaRight
+        slotW = ((contentRight - slotsLeft) / SLOTS).coerceAtLeast(0f)
+        toggleSlot = if (toggleShown && !buttonsInline) (if (rtl) SLOTS - 1 else 0) else -1
+        for (i in 0 until SLOTS) {
+            var l = slotsLeft + i * slotW
+            var r = l + slotW
+            if (i == toggleSlot) {
+                if (rtl) r = minOf(r, toggleHit.left) else l = maxOf(l, toggleHit.right)
+            }
+            slotTextLeft[i] = l
+            slotTextRight[i] = maxOf(l, r)
         }
     }
 
-    /** Right edge of the last pill, the left edge of what is free to its right. */
-    private var pillsRight = 0f
+    private fun setHit(hit: RectF, drawn: RectF, w: Float, h: Float, spread: Float = 0f) {
+        val half = MIN_HIT_DP * density / 2f
+        val cx = drawn.centerX()
+        hit.set(maxOf(0f, minOf(drawn.left - spread, cx - half)), 0f, minOf(w, maxOf(drawn.right + spread, cx + half)), h)
+    }
+
+    private fun flip(r: RectF, w: Float) {
+        if (r.isEmpty) return
+        val l = w - r.right
+        r.right = w - r.left
+        r.left = l
+    }
+
+    /** The row is laid out right to left (mirrors the toggle, the pills and the chips). */
+    var rtl = false
+        set(value) {
+            if (field != value) {
+                field = value
+                pressedTarget = TARGET_NONE
+                relayoutAll()
+                a11y.invalidateRoot()
+                invalidate()
+            }
+        }
+
+    private var freeFrom = 0f
+    private var freeTo = 0f
+    private var toggleSlot = -1
+    private val slotTextLeft = FloatArray(SLOTS)
+    private val slotTextRight = FloatArray(SLOTS)
+    private val toggleHit = RectF()
+    private val chipHit = RectF()
+    private val emojiHit = Array(MAX_EMOJI) { RectF() }
+    private var pillHit = Array(0) { RectF() }
+    private var pillWidths = FloatArray(0)
 
     /** Ellipsizes each candidate to its slot once, so drawing allocates nothing. */
     private fun relayoutText() {
-        val avail = slotW - 16f * density
         paint.textSize = textPx
         for (i in 0 until SLOTS) {
             val c = candidates.getOrNull(i)
+            val avail = slotTextRight[i] - slotTextLeft[i] - 16f * density
             shown[i] = if (c == null || avail <= 0f || i >= visibleSlots) null else {
                 paint.typeface = if (c.autoCorrect) boldFace else Typeface.DEFAULT
                 TextUtils.ellipsize(c.text, android.text.TextPaint(paint), avail, TextUtils.TruncateAt.END).toString()
@@ -576,8 +661,8 @@ class SuggestionStripView(context: Context) : View(context) {
             drawCandidates(canvas)
         }
         if (toggleShown) drawToggle(canvas)
-        if (!any && !buttonsInline && incognito) drawIncognito(canvas, 0f, contentRight, true)
-        if (!any && buttonsInline && incognito) drawIncognito(canvas, pillsRight, if (chipShown) chipRect.left else contentRight, false)
+        if (!any && !buttonsInline && incognito) drawIncognito(canvas, slotsLeft, contentRight, true)
+        if (!any && buttonsInline && incognito) drawIncognito(canvas, freeFrom, freeTo, false)
         if (chipShown) drawChip(canvas)
         if (emojiVisible > 0) drawEmojiChips(canvas)
     }
@@ -587,15 +672,17 @@ class SuggestionStripView(context: Context) : View(context) {
             val text = shown[i] ?: continue
             val c = candidates[i]
             val left = slotsLeft + i * slotW
+            val textLeft = slotTextLeft[i]
+            val textRight = slotTextRight[i]
             if (i == pressedSlot) {
                 paint.color = theme.specialKeyFill
-                canvas.drawRoundRect(left + 4f * density, 4f * density, left + slotW - 4f * density, height - 4f * density, 12f * density, 12f * density, paint)
+                canvas.drawRoundRect(textLeft + 4f * density, 4f * density, textRight - 4f * density, height - 4f * density, 12f * density, 12f * density, paint)
             }
             paint.typeface = if (c.autoCorrect) boldFace else Typeface.DEFAULT
             paint.color = if (c.autoCorrect) theme.stripAccentText else theme.stripText
             paint.textSize = textPx
             paint.getFontMetrics(fm)
-            canvas.drawText(text, left + slotW * 0.5f, height * 0.5f - (fm.ascent + fm.descent) * 0.5f, paint)
+            canvas.drawText(text, (textLeft + textRight) * 0.5f, height * 0.5f - (fm.ascent + fm.descent) * 0.5f, paint)
             if (i > 0) {
                 paint.color = theme.stripDivider
                 canvas.drawRect(left - 0.5f * density, height * 0.28f, left + 0.5f * density, height * 0.72f, paint)
@@ -743,7 +830,7 @@ class SuggestionStripView(context: Context) : View(context) {
         val showText = withText <= free
         val total = if (showText) withText else half * 2f
         if (free < total) return
-        val left = if (centred) from + (to - from) / 2f - total / 2f else to - 8f * density - total
+        val left = if (centred) from + (to - from) / 2f - total / 2f else if (rtl) from + 8f * density else to - 8f * density - total
         incognitoIcon.setBounds(left.toInt(), cy - half, left.toInt() + half * 2, cy + half)
         incognitoIcon.draw(canvas)
         if (!showText) return
@@ -757,15 +844,14 @@ class SuggestionStripView(context: Context) : View(context) {
 
     /** What is under ([x], [y]) in the normal row: a toggle, a toolbar pill, the chip, a suggestion slot, or nothing. */
     private fun targetAt(x: Float, y: Float): Int {
-        if (chipShown && chipRect.contains(x, y)) return TARGET_CHIP
-        for (i in 0 until emojiVisible) if (emojiRects[i].contains(x, y)) return TARGET_EMOJI + i
-        if (toggleShown && toggleRect.contains(x, y)) return TARGET_TOGGLE
+        if (chipShown && chipHit.contains(x, y)) return TARGET_CHIP
+        for (i in 0 until emojiVisible) if (emojiHit[i].contains(x, y)) return TARGET_EMOJI + i
+        if (toggleShown && toggleHit.contains(x, y)) return TARGET_TOGGLE
         if (buttonsInline) {
-            for (i in toolbarItems.indices) if (pillRects[i].contains(x, y)) return TARGET_PILL + i
+            for (i in toolbarItems.indices) if (pillHit[i].contains(x, y)) return TARGET_PILL + i
             return TARGET_NONE
         }
-        if (candidates.isEmpty() || x < slotsLeft || slotW <= 0f) return TARGET_NONE
-        if (emojiVisible > 0 && x >= contentRight) return TARGET_NONE
+        if (candidates.isEmpty() || x < slotsLeft || x >= contentRight || slotW <= 0f) return TARGET_NONE
         val slot = ((x - slotsLeft) / slotW).toInt().coerceIn(0, visibleSlots - 1)
         return if (candidates.getOrNull(slot) != null) TARGET_SLOT + slot else TARGET_NONE
     }
@@ -916,6 +1002,9 @@ class SuggestionStripView(context: Context) : View(context) {
         private const val HEIGHT_DP = 44f
         private const val TEXT_SP = 17f
         private const val RESULT_DP = 44f
+
+        /** The least width (dp) of a tap area; all of them are as tall as the row. */
+        private const val MIN_HIT_DP = 48f
 
         private const val TARGET_NONE = -1
         private const val TARGET_SEARCH_BACK = 1

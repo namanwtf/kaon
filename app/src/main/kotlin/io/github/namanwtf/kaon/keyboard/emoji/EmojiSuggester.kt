@@ -7,8 +7,8 @@ package io.github.namanwtf.kaon.keyboard.emoji
  * Matching:
  *  - the word, folded (see [TextFold]), is a word of the index: its one or two emoji are offered; "hearts" finds "heart" when
  *    "hearts" itself is not in the index;
- *  - while a word is still being typed, a prefix of 4 or more letters that begins words which all lead to the same first emoji
- *    offers that one emoji ("birthd" -> cake), but not in the first word of a sentence;
+ *  - while a word is still being typed, a prefix that the data allows (at least 5 letters, and no common word begins like it:
+ *    "birthd" -> birthday, never "compa" -> compass) offers its emoji, but not in the first word of a sentence;
  *  - after a space, only an exact match of the word before it is offered (a word typed by gesture, or one that was not offered
  *    while it was typed).
  *
@@ -120,7 +120,10 @@ class EmojiSuggester(private val index: EmojiWordIndex) {
         var k = 0
         while (index.hasPrefix(start + k, buf, n)) {
             if (++k > MAX_PREFIX_WORDS) return -1
-            val e = index.firstEmoji(start + k - 1)
+            val at = start + k - 1
+            val from = index.prefixFrom(at)
+            if (from == 0 || from > n) return -1
+            val e = index.firstEmoji(at)
             if (emoji == -1) emoji = e else if (e != emoji) return -1
         }
         return emoji
@@ -149,7 +152,7 @@ class EmojiSuggester(private val index: EmojiWordIndex) {
         const val UNFOLDABLE = -2
         const val BASE_GAP = 2
         const val MAX_EXTRA_GAP = 4
-        const val PREFIX_MIN = 4
+        const val PREFIX_MIN = 5
         const val MAX_PREFIX_WORDS = 8
     }
 }

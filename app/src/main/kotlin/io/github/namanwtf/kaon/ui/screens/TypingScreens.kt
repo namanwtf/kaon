@@ -5,11 +5,14 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
@@ -86,14 +89,28 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             val context = LocalContext.current
             var cleared by remember { mutableStateOf(false) }
+            var confirm by rememberSaveable { mutableStateOf(false) }
             ActionRow(
                 title = stringResource(R.string.ui_emoji_clear),
                 summary = stringResource(if (cleared) R.string.ui_emoji_cleared else R.string.ui_emoji_clear_summary),
-                onClick = {
-                    EmojiStore.from(context).clear()
-                    cleared = true
-                },
+                onClick = { confirm = true },
+                destructive = true,
             )
+            if (confirm) {
+                AlertDialog(
+                    onDismissRequest = { confirm = false },
+                    title = { Text(stringResource(R.string.ui_emoji_clear_confirm_title)) },
+                    text = { Text(stringResource(R.string.ui_emoji_clear_confirm_body)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            confirm = false
+                            EmojiStore.from(context).clear()
+                            cleared = true
+                        }) { Text(stringResource(R.string.ui_emoji_clear_confirm_yes)) }
+                    },
+                    dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.ui_cancel)) } },
+                )
+            }
         }
     }
 }

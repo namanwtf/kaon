@@ -13,7 +13,8 @@ fun interface GlyphProbe {
         /** The system font, through the platform's own check ([PaintCompat] adds a width test for joined sequences on old systems). */
         fun system(): GlyphProbe {
             val paint = Paint()
-            return GlyphProbe { PaintCompat.hasGlyph(paint, it) }
+            // one Paint is asked from the loading thread and from the main thread (the tone variants): never at the same time
+            return GlyphProbe { text -> synchronized(paint) { PaintCompat.hasGlyph(paint, text) } }
         }
     }
 }

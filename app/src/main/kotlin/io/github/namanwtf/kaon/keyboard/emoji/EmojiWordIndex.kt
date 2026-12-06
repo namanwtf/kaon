@@ -14,6 +14,7 @@ class EmojiWordIndex private constructor(
     private val words: Array<String>,
     private val first: ShortArray,
     private val second: ShortArray,
+    private val prefix: ByteArray,
 ) {
     val size: Int get() = words.size
 
@@ -45,6 +46,13 @@ class EmojiWordIndex private constructor(
     /** The second emoji of the word, or -1. */
     fun secondEmoji(position: Int): Int = second[position].toInt()
 
+    /**
+     * The number of typed letters from which the word may be suggested before it is finished ("p6" in the file: "birthd" for
+     * birthday), or 0 when it is suggested only when it is complete. The generator sets it so that no common word merely
+     * begins like it.
+     */
+    fun prefixFrom(position: Int): Int = prefix[position].toInt()
+
     private fun startsWith(w: String, buf: CharArray, len: Int): Boolean {
         if (w.length < len) return false
         for (i in 0 until len) if (w[i] != buf[i]) return false
@@ -62,6 +70,8 @@ class EmojiWordIndex private constructor(
     }
 
     companion object {
+        private const val MAX_PREFIX = 40
+
         /**
          * Reads a suggestion file. Null when it is for a different emoji list ([setHash] and [emojiCount] must match the
          * "set" line) or has no words; malformed lines are skipped, and an emoji position outside the list drops the word.
@@ -72,6 +82,7 @@ class EmojiWordIndex private constructor(
             val ws = ArrayList<String>(2600)
             val a = ArrayList<Int>(2600)
             val b = ArrayList<Int>(2600)
+            val pf = ArrayList<Int>(2600)
             while (true) {
                 val line = try { br.readLine() } catch (_: IOException) { return null } ?: break
                 if (line.isEmpty() || line.startsWith("# ")) continue
@@ -85,12 +96,18 @@ class EmojiWordIndex private constructor(
                 if (tab <= 0) continue
                 val word = line.substring(0, tab)
                 val nums = line.substring(tab + 1).split(' ')
-                val i0 = nums.getOrNull(0)?.toIntOrNull() ?: continue
-                val i1 = if (nums.size > 1) nums[1].toIntOrNull() ?: continue else -1
+                // "<emoji> [<emoji>] [p<letters>]"
+                val last = nums.last()
+                val from = if (last.startsWith("p")) last.substring(1).toIntOrNull()?.takeIf { it in 1..MAX_PREFIX } ?: continue else 0
+                val count = nums.size - if (last.startsWith("p")) 1 else 0
+                if (count !in 1..2) continue
+                val i0 = nums[0].toIntOrNull() ?: continue
+                val i1 = if (count > 1) nums[1].toIntOrNull() ?: continue else -1
                 if (i0 !in 0 until emojiCount || (i1 != -1 && i1 !in 0 until emojiCount)) continue
                 ws += word
                 a += i0
                 b += i1
+                pf += from
             }
             if (!header || ws.isEmpty()) return null
             val order = ws.indices.sortedBy { ws[it] }
@@ -98,6 +115,7 @@ class EmojiWordIndex private constructor(
                 Array(order.size) { ws[order[it]] },
                 ShortArray(order.size) { a[order[it]].toShort() },
                 ShortArray(order.size) { b[order[it]].toShort() },
+                ByteArray(order.size) { pf[order[it]].toByte() },
             )
         }
     }

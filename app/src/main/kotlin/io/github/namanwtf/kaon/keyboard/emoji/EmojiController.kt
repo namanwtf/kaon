@@ -51,7 +51,11 @@ class EmojiController(
     private var cachedSections: List<EmojiSection>? = null
     private var cachedResults: List<EmojiItem>? = null
 
-    val data: EmojiData? get() = repo.data
+    /** The loaded data, if it is for the language of the layout in use (after a language switch it is null until the new one is read). */
+    val data: EmojiData? get() = repo.data?.takeIf { it.layoutLanguage == repo.languageOf(host.layoutId()) }
+
+    /** The data could not be read (and has not been tried again since): the panel says so instead of "loading" forever. */
+    val loadFailed: Boolean get() = repo.hasFailed(host.layoutId())
 
     // ---- suggestions while typing ----
 
@@ -96,8 +100,8 @@ class EmojiController(
         }
         val d = data
         if (d == null) {
-            // the first word typed starts reading the data; the answer comes when it is there
-            if (!loadRequested) {
+            // the first word typed starts reading the data; the answer comes when it is there. A read that failed is not repeated.
+            if (!loadRequested && !loadFailed) {
                 loadRequested = true
                 repo.ensureLoaded(host.layoutId()) {
                     loadRequested = false
@@ -105,7 +109,7 @@ class EmojiController(
                     evaluate()
                 }
             }
-            setShown(NONE)
+            if (data == null) setShown(NONE) // (a read that finished at once has already answered)
             return
         }
         val index = d.suggest
@@ -160,11 +164,19 @@ class EmojiController(
 
     /** Starts reading the emoji data in the background (no effect once it is loaded). Cheap enough to call when the toolbar is shown. */
     fun preload() {
-        repo.ensureLoaded(host.layoutId()) { invalidate() }
+        if (data != null || loadFailed || preloading) return
+        preloading = true
+        repo.ensureLoaded(host.layoutId()) {
+            preloading = false
+            invalidate()
+        }
     }
+
+    private var preloading = false
 
     fun openPanel() {
         setShown(NONE)
+        repo.clearFailure() // the user asks for it: one new try
         mode = Mode.PANEL
         query = ""
         invalidate(notify = false)
@@ -187,7 +199,22 @@ class EmojiController(
         mode = Mode.SEARCH
         query = ""
         cachedResults = null
+        warmSearch()
         host.changed()
+    }
+
+    private var searchWarming = false
+
+    /** Builds the search index on the loading thread, so the first query does not make the main thread do it. */
+    private fun warmSearch() {
+        val d = data ?: return
+        if (searchWarming || d.searchIfReady() != null) return
+        searchWarming = true
+        repo.prepareSearch(d) {
+            searchWarming = false
+            cachedResults = null
+            if (mode == Mode.SEARCH) host.changed()
+        }
     }
 
     /** Leaves the search and shows the panel again. */
@@ -199,8 +226,24 @@ class EmojiController(
         host.changed()
     }
 
+    /** The layout language changed (the word index and the names of the other language no longer apply). */
+    fun languageChanged() {
+        suggester?.reset()
+        suggester = null
+        suggesterIndex = null
+        loadRequested = false
+        preloading = false
+        repo.clearFailure()
+        invalidate(notify = false)
+        setShown(NONE)
+        if (mode != Mode.CLOSED) repo.ensureLoaded(host.layoutId()) { invalidate() }
+        host.changed()
+        evaluate()
+    }
+
     /** A new field starts: everything closes. */
     fun reset() {
+        repo.clearFailure()
         suggester?.reset()
         suggestions = NONE
         ctxWord = ""
@@ -220,6 +263,8 @@ class EmojiController(
     fun release() {
         repo.release()
         loadRequested = false
+        preloading = false
+        searchWarming = false
         cachedSections = null
         cachedResults = null
     }
@@ -319,7 +364,13 @@ class EmojiController(
             if (query.isBlank()) {
                 out += recentItems(d)
             } else {
-                for (e in d.search.search(query, accept = d::isSupported)) out += itemFor(d, e, if (e.tones != null) store.tone(e.text) else -1)
+                val search = d.searchIfReady()
+                if (search == null) {
+                    // not built yet: the loading thread is on it and asks for a redraw when it is done
+                    warmSearch()
+                    return out
+                }
+                for (e in search.search(query, accept = d::isSupported)) out += itemFor(d, e, if (e.tones != null) store.tone(e.text) else -1)
             }
         }
         cachedResults = out

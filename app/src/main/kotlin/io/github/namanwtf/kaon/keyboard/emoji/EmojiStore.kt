@@ -10,6 +10,17 @@ import android.content.SharedPreferences
  * a field that must not be learned from: the caller checks that, see `KaonInputMethodService`.
  */
 class EmojiStore(private val prefs: SharedPreferences) {
+    // the tones are read once and kept; another instance of the store (the settings screen) clears them through the same file
+    private val watcher = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key == KEY_TONES) {
+            // only a change made by someone else matters: what this store wrote is what it holds
+            if ((prefs.getString(KEY_TONES, "") ?: "") != toneRaw) toneCache = null
+        }
+    }
+
+    init {
+        prefs.registerOnSharedPreferenceChangeListener(watcher)
+    }
 
     fun recents(): List<String> = (prefs.getString(KEY_RECENTS, "") ?: "").split(SEP).filter { it.isNotEmpty() }
 
@@ -36,16 +47,27 @@ class EmojiStore(private val prefs: SharedPreferences) {
         if (base.isEmpty() || base.indexOf(SEP) >= 0 || base.indexOf('\t') >= 0) return
         val m = LinkedHashMap(tones())
         if (tone in 0..4) m[base] = tone else m.remove(base)
-        prefs.edit().putString(KEY_TONES, m.entries.joinToString(SEP.toString()) { it.key + "\t" + it.value }).apply()
+        val raw = m.entries.joinToString(SEP.toString()) { it.key + "\t" + it.value }
+        toneCache = m
+        toneRaw = raw
+        prefs.edit().putString(KEY_TONES, raw).apply()
     }
 
     /** Forgets the recent emoji and every remembered skin tone. */
     fun clear() {
+        toneCache = emptyMap()
+        toneRaw = ""
         prefs.edit().remove(KEY_RECENTS).remove(KEY_TONES).apply()
     }
 
-    private fun tones(): Map<String, Int> {
+    private var toneCache: Map<String, Int>? = null
+    private var toneRaw = ""
+
+    private fun tones(): Map<String, Int> = toneCache ?: readTones().also { toneCache = it }
+
+    private fun readTones(): Map<String, Int> {
         val raw = prefs.getString(KEY_TONES, "") ?: ""
+        toneRaw = raw
         if (raw.isEmpty()) return emptyMap()
         val m = HashMap<String, Int>()
         for (line in raw.split(SEP)) {

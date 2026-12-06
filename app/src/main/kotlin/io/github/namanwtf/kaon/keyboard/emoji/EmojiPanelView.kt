@@ -151,6 +151,7 @@ class EmojiPanelView(context: Context) : View(context) {
 
     init {
         isClickable = true
+        searchIcon.setTint(theme.hintText)
         contentDescription = context.getString(R.string.emoji_panel_description)
         ViewCompat.setAccessibilityDelegate(this, a11y)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -208,7 +209,7 @@ class EmojiPanelView(context: Context) : View(context) {
 
     fun setTheme(t: KeyboardTheme) {
         theme = t
-        searchIcon.setTint(t.specialKeyText)
+        searchIcon.setTint(t.hintText)
         backspaceIcon.setTint(t.specialKeyText)
         invalidate()
     }
@@ -393,7 +394,6 @@ class EmojiPanelView(context: Context) : View(context) {
         val avail = searchRect.width() - 12f * density
         val showText = total <= avail
         val startX = if (showText) searchRect.centerX() - total / 2f else searchRect.centerX() - iconHalf
-        searchIcon.setTint(theme.hintText)
         drawIcon(canvas, searchIcon, startX + iconHalf, searchRect.centerY(), iconHalf)
         if (showText) {
             paint.textAlign = Paint.Align.LEFT

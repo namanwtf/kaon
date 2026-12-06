@@ -130,7 +130,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe = SwipeTypingController(
             KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer, guard = NeuralGuards.get(this),
         )
-        swipe.output = SwipeTypingController.Output { logic.onSwipeWords(it) }
+        swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
         voice = VoiceClient(this)
         dictation = DictationController(VoiceClientEngine(voice), ServiceDictationHost(), timer)
         val emojiRepo = EmojiRepository(
@@ -143,6 +143,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onDestroy() {
         mainHandler.removeCallbacks(undoTick)
+        mainHandler.removeCallbacks(releaseEmoji)
         emoji.release()
         prefs.removeListener(prefListener)
         mainHandler.removeCallbacks(applyRunnable)
@@ -236,6 +237,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         shownSections = null
         toolbarApplied = false
         sv.toolbarOpen = toolbarOpen
+        sv.rtl = session.language().rtl
         applySettings(animateTheme = false)
         kv.setEnterAction(profile.enter)
         refreshLayout()
@@ -267,6 +269,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        mainHandler.removeCallbacks(releaseEmoji)
         val freshInfo = info == null || info !== lastEditorInfo
         lastEditorInfo = info
         profile = InputProfile.from(info)
@@ -337,6 +340,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
         // otherwise read them again) until the system says it needs the memory, see onTrimMemory
         provider.onHidden()
+        // the emoji data (names, search, suggestion words) is freed after a short grace period, one timer and no polling
+        mainHandler.removeCallbacks(releaseEmoji)
+        mainHandler.postDelayed(releaseEmoji, EMOJI_GRACE_MS)
         super.onWindowHidden()
     }
 
@@ -476,6 +482,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.languageId = session.languageId
         logic.locale = session.language().locale
         logic.rtl = session.language().rtl
+        strip?.rtl = logic.rtl
     }
 
     /**
@@ -488,10 +495,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         prefs.currentLayout = session.languageId
         if (announce) announceLanguage(session.languageId)
         applyLanguageToLogic()
+        emoji.languageChanged()
         val ic = currentInputConnection
         logic.startInput(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile)
         keyboardView?.resetShift()
         refreshLayout()
+        applyToolbar()
         logic.refresh()
         swipe.invalidate()
         updateSwipe()
@@ -510,6 +519,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (prefs.currentLayout != session.languageId) prefs.currentLayout = session.languageId
         announceLanguage(session.languageId) // so that a stale system subtype cannot switch the language back later
         applyLanguageToLogic()
+        emoji.languageChanged()
         refreshLayout()
         updateSwipe()
     }
@@ -648,6 +658,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onText(text: String, key: KeyDef, fromPopup: Boolean) {
         if (searching) return emoji.typeSearch(text)
         dictation.onUserTyped()
+        closeToolbarForTyping()
         logic.onText(text)
         refreshUndo()
     }
@@ -655,6 +666,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onDelete(repeatCount: Int) {
         if (searching) return emoji.deleteSearch()
         dictation.onUserTyped()
+        closeToolbarForTyping()
         logic.onDelete(repeatCount)
         refreshUndo()
     }
@@ -662,6 +674,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onSpace() {
         if (searching) return emoji.typeSearch(" ")
         dictation.onUserTyped()
+        closeToolbarForTyping()
         logic.onSpace()
         refreshUndo()
     }
@@ -676,6 +689,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onLayerSwitch(target: LayerKind) {
         session.switchLayer(target)
         refreshLayout()
+        applyToolbar()
+        updateStrip()
     }
 
     override fun onLanguageSwitch() {
@@ -790,6 +805,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private val searching: Boolean get() = emoji.mode == EmojiController.Mode.SEARCH
 
     private var toolbarOpen = false
+
+    /** The open toolbar hides the suggestions: the first letter typed closes it, so a bold autocorrection is never hidden. */
+    private fun closeToolbarForTyping() {
+        if (!toolbarOpen) return
+        toolbarOpen = false
+        strip?.toolbarOpen = false
+    }
     private var toolbarApplied = false
     private var shownSections: List<EmojiSection>? = null
     private var carriedPanelScroll: Float? = null
@@ -798,11 +820,14 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var currentUndo: UndoOffer? = null
     private var undoShown = false
     private val undoTick = Runnable { refreshUndo() }
+    private val releaseEmoji = Runnable { if (!inputViewStarted) emoji.release() }
 
     private fun applyToolbar() {
         val sv = strip ?: return
         // plain text fields only: a web address, an email address or a password is no place for emoji, and those fields keep the strip hidden as before
-        val want = prefs.toolbarButton && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT && !profile.isPassword
+        // (and the letters page: the symbols pages keep their strip as it was)
+        val want = prefs.toolbarButton && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT && !profile.isPassword &&
+            session.layer == LayerKind.LETTERS
         if (want == toolbarApplied) return
         toolbarApplied = want
         sv.toolbarItems = if (want) listOf(
@@ -846,19 +871,25 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val mode = emoji.mode
         val panelOn = mode == EmojiController.Mode.PANEL
         pv.rtl = session.language().rtl
+        // the data was freed while the keyboard was hidden (or the language changed): read it again
+        if (panelOn) emoji.preload()
         if (panelOn) {
             val sections = emoji.sections()
             if (sections !== shownSections) {
                 val firstFill = shownSections == null
                 pv.setSections(sections, keepScroll = !firstFill)
                 shownSections = sections
-                pv.placeholder = if (sections.isEmpty()) getString(R.string.emoji_loading) else null
                 if (firstFill && sections.isNotEmpty()) carriedPanelScroll?.let { pv.scrollOffset = it }
                 if (sections.isNotEmpty()) carriedPanelScroll = null
             }
         } else {
             shownSections = null
             carriedPanelScroll = null
+        }
+        pv.placeholder = when {
+            !panelOn || emoji.sections().isNotEmpty() -> null
+            emoji.loadFailed -> getString(R.string.emoji_load_failed)
+            else -> getString(R.string.emoji_loading)
         }
         if (panelOn) kv.cancelTouches()
         pv.visibility = if (panelOn) View.VISIBLE else View.GONE
@@ -966,6 +997,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     companion object {
         /** Key in a subtype's extra value that names the layout, e.g. `KeyboardLayoutSet=de_qwertz`. */
         const val SUBTYPE_LAYOUT_KEY = "KeyboardLayoutSet"
+
+        /** How long the emoji data stays in memory after the keyboard hides (as for the swipe model). */
+        const val EMOJI_GRACE_MS = 45_000L
 
         private const val TOOLBAR_EMOJI = 1
         private const val TOOLBAR_SETTINGS = 2

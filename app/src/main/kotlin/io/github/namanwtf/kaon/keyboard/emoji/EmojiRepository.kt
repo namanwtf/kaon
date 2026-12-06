@@ -17,7 +17,17 @@ class EmojiData(
     /** The words that suggest an emoji while typing, only for a language that has its own list (English words are not suggested in a German field). */
     val suggest: EmojiWordIndex? = null,
 ) {
-    val search: EmojiSearch by lazy { EmojiSearch(list.entries) }
+    @Volatile
+    private var built: EmojiSearch? = null
+
+    /** The search over the names, or null while it has not been built ([buildSearch] does that, on the loading thread). */
+    fun searchIfReady(): EmojiSearch? = built
+
+    /** Builds the search index once (a moment's work: not for the main thread). */
+    fun buildSearch(): EmojiSearch = built ?: synchronized(this) { built ?: EmojiSearch(list.entries).also { built = it } }
+
+    /** The search; built on the spot if nobody did yet (tests and tools). */
+    val search: EmojiSearch get() = buildSearch()
 
     fun isSupported(e: EmojiEntry): Boolean = supported[e.index]
 
@@ -71,6 +81,7 @@ class EmojiRepository(
 
     private var generation = 0
     private var loadingLanguage: String? = null
+    private var failedLanguage: String? = null
     private val waiting = ArrayList<() -> Unit>()
 
     /** The language code of a layout id ("de_qwertz" is "de"). */
@@ -87,6 +98,11 @@ class EmojiRepository(
             onReady()
             return
         }
+        // a load that failed is not tried again until something changes (see [clearFailure]), so there is no loop of reads
+        if (failedLanguage == wanted) {
+            onReady()
+            return
+        }
         waiting += onReady
         if (loadingLanguage == wanted) return
         loadingLanguage = wanted
@@ -97,6 +113,7 @@ class EmojiRepository(
                 if (gen != generation) return@Runnable // released, or another language asked for meanwhile
                 loadingLanguage = null
                 data = loaded
+                failedLanguage = if (loaded == null) wanted else null
                 val callbacks = ArrayList(waiting)
                 waiting.clear()
                 for (cb in callbacks) cb()
@@ -104,9 +121,33 @@ class EmojiRepository(
         }
     }
 
+    /** Whether the last read for [layoutId]'s language failed (and none has been tried since). */
+    fun hasFailed(layoutId: String): Boolean = failedLanguage == languageOf(layoutId)
+
+    /** Allows a new try after a failed read: a new field, another language, or the user opening the panel again. */
+    fun clearFailure() {
+        failedLanguage = null
+    }
+
+    /**
+     * Builds the search index on the loading thread; [onReady] runs on the main thread (at once when it exists already). Without
+     * this the first search would build it while the user waits on the main thread.
+     */
+    fun prepareSearch(d: EmojiData, onReady: () -> Unit) {
+        if (d.searchIfReady() != null) {
+            onReady()
+            return
+        }
+        executor.execute {
+            d.buildSearch()
+            post(Runnable { onReady() })
+        }
+    }
+
     /** Frees the data (memory pressure, or the keyboard is gone); it is read again when needed. */
     fun release() {
         generation++
+        failedLanguage = null
         loadingLanguage = null
         waiting.clear()
         data = null

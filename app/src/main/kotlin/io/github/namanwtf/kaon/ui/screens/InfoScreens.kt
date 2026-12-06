@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.keyboard.emoji.EmojiStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.ActionRow
 import io.github.namanwtf.kaon.ui.components.BodyNote
@@ -234,6 +235,8 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () -> 
                 TextButton(onClick = {
                     confirmClear = false
                     scope.launch {
+                        // the recent emoji and the chosen skin tones are part of what Kaon remembers
+                        withContext(Dispatchers.IO) { runCatching { EmojiStore.from(context).clear() } }
                         message = describe(
                             withContext(Dispatchers.IO) { runCatching { actions.clear() }.getOrElse { DataActionResult.Failed } },
                             R.string.ui_priv_done_clear,

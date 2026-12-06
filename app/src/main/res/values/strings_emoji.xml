@@ -27,26 +27,28 @@
     <string name="emoji_remove_recent">Remove from recent emoji</string>
     <string name="emoji_removed_recent">Removed from recent emoji</string>
     <string name="emoji_loading">Loading emoji…</string>
+    <string name="emoji_load_failed">Emoji could not be loaded</string>
     <string name="emoji_empty_search">No emoji found</string>
     <string name="emoji_search_hint">Type to search</string>
     <string name="emoji_search_back">Close search</string>
-    <string name="emoji_search_query">Search: %1$s</string>
     <string name="toolbar_open">Show toolbar</string>
     <string name="toolbar_close">Hide toolbar</string>
     <string name="toolbar_emoji">Emoji</string>
     <string name="toolbar_settings">Settings</string>
-    <string name="toolbar_description">Toolbar</string>
     <string name="undo_chip">Undo</string>
     <string name="undo_chip_word">Undo: put back the deleted word</string>
     <string name="undo_chip_correction">Undo: put back the word as you typed it</string>
     <!-- Settings, Typing -->
     <string name="ui_toolbar_section">Toolbar and emoji</string>
     <string name="ui_toolbar_button">Show toolbar button</string>
-    <string name="ui_toolbar_button_summary">A row above the keys with Emoji and Settings. It fills the empty space where suggestions appear, and a small button at the left opens it while suggestions are showing.</string>
+    <string name="ui_toolbar_button_summary">A row with Emoji and Settings in the suggestion strip. It fills the empty strip, and a small button opens it while suggestions are showing. With this off the emoji panel cannot be opened from the keyboard, but emoji suggestions still work.</string>
     <string name="ui_suggest_emoji">Suggest emoji</string>
     <string name="ui_suggest_emoji_summary">Shows a small emoji button in the suggestion row when the word you type names one, like love or pizza. Nothing is suggested in password, email, web address or private fields, and the words are looked up on this phone only.</string>
     <string name="emoji_suggestion_description">Insert emoji: %1$s</string>
     <string name="ui_emoji_clear">Clear recent emoji</string>
     <string name="ui_emoji_clear_summary">Forgets the emoji you used lately and the skin tones you picked. They stay on this phone only.</string>
+    <string name="ui_emoji_clear_confirm_title">Clear recent emoji?</string>
+    <string name="ui_emoji_clear_confirm_body">This forgets the emoji you used lately and the skin tones you picked, at once. It cannot be undone.</string>
+    <string name="ui_emoji_clear_confirm_yes">Clear</string>
     <string name="ui_emoji_cleared">Done. Recent emoji and skin tones are forgotten.</string>
 </resources>
