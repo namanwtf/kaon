@@ -62,8 +62,9 @@ interface SuggestionProvider {
     fun onWordCommitted(word: String, previousWord: String?, languageId: String) {}
 
     /**
-     * The user undid an auto-correction with backspace: [typed] was what they wanted, [corrected] was wrongly applied.
-     * Only called outside incognito fields.
+     * The user undid an auto-correction with backspace and then finished the word as typed: [typed] was what they wanted,
+     * [corrected] was wrongly applied. Not called at the undo itself (the user may still be fixing the word by hand), and
+     * only outside incognito fields.
      */
     fun onAutoCorrectRejected(typed: String, corrected: String, languageId: String) {}
 

@@ -133,7 +133,31 @@ class InputLogicTest {
         type("teh ")
         logic.onDelete(0)
         assertEquals("[teh|]", ed.dump())
-        assertEquals(listOf("teh" to "the"), provider.rejected)
+        assertTrue(provider.rejected.isEmpty(), "nothing is learned at the undo itself")
+        type(" ")
+        assertEquals(listOf("teh" to "the"), provider.rejected, "only when the word is finished as typed")
+    }
+
+    @Test
+    fun anUndoneCorrectionThatIsFixedByHandIsNeverReportedAsAChosenWord() {
+        provider.respond = { r -> if (r.composing == "teh") listOf(Candidate("the", autoCorrect = true)) else emptyList() }
+        start()
+        type("teh ")
+        repeat(4) { logic.onDelete(0) } // the undo, then the three letters
+        type("the ")
+        assertEquals("the |", ed.dump())
+        assertTrue(provider.rejected.isEmpty())
+        assertTrue(provider.committed.none { it.first == "teh" }, provider.committed.toString())
+    }
+
+    @Test
+    fun anUndoneCorrectionThatIsExtendedIsNotReported() {
+        provider.respond = { r -> if (r.composing == "teh") listOf(Candidate("the", autoCorrect = true)) else emptyList() }
+        start()
+        type("teh ")
+        logic.onDelete(0)
+        type("n ")
+        assertTrue(provider.rejected.isEmpty())
     }
 
     @Test
@@ -307,14 +331,37 @@ class InputLogicTest {
     }
 
     @Test
-    fun doubleSpaceWorksAfterAPickedSuggestion() {
+    fun aSpaceTapAfterAPickedSuggestionOnlyConfirmsItsSpace() {
         provider.respond = { r -> if (r.composing == "hel") listOf(Candidate("hello")) else emptyList() }
         start()
         type("hel")
         logic.onCandidate(0)
         now += 100
         logic.onSpace()
+        assertEquals("hello |", ed.dump(), "one tap must neither add a second space nor make a full stop")
+    }
+
+    @Test
+    fun twoSpaceTapsAfterAPickedSuggestionMakeThePeriod() {
+        provider.respond = { r -> if (r.composing == "hel") listOf(Candidate("hello")) else emptyList() }
+        start()
+        type("hel")
+        logic.onCandidate(0)
+        now += 100
+        logic.onSpace()
+        now += 100
+        logic.onSpace()
         assertEquals("hello. |", ed.dump())
+    }
+
+    @Test
+    fun aSpaceTapAfterAPickedSuggestionIsNotAFullStopEvenWhenQuick() {
+        provider.respond = { r -> if (r.composing == "hel") listOf(Candidate("hello")) else emptyList() }
+        start()
+        type("hel")
+        logic.onCandidate(0)
+        logic.onSpace()
+        assertFalse(ed.text.contains('.'), ed.dump())
     }
 
     @Test
@@ -426,6 +473,7 @@ class InputLogicTest {
         start()
         type("teh ")
         logic.onDelete(0)
+        type(" ")
         assertTrue(provider.rejected.isEmpty())
     }
 

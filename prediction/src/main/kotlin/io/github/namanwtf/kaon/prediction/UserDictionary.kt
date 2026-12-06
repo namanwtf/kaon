@@ -381,6 +381,9 @@ class UserDictionary(
                 else -> return false
             }
         }
+        // a closing apostrophe, hyphen or middle dot is a quote or a dash that ended the word, not part of it ("teachers'")
+        val last = word[word.length - 1]
+        if (last == '\'' || last == '’' || last == '-' || last == '\u00b7') return false
         return letters >= 2 && Character.isLetter(word[0])
     }
 

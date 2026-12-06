@@ -96,12 +96,12 @@ class KdicSuggestionProvider(
         if (!store.learningEnabled) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
-        val w = Elision.content(word, lang)
+        val w = learnable(word, lang)
         if (w.isEmpty()) return
         val user = store.dictionary(lang)
         user.learnTypedWord(w, known(dict, w))
         // pairs are kept only when both words are real words (dictionary or already learned) and were seen twice
-        val prev = previousWord?.let { Elision.content(it, lang) }.orEmpty()
+        val prev = previousWord?.let { learnable(it, lang) }.orEmpty()
         user.learnBigram(prev, w, previousKnown = prev.isNotEmpty() && known(dict, prev), nextKnown = known(dict, w))
         store.changed(lang)
     }
@@ -110,7 +110,7 @@ class KdicSuggestionProvider(
         if (!store.learningEnabled) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
-        val w = Elision.content(word, lang)
+        val w = learnable(word, lang)
         if (w.isEmpty()) return
         store.dictionary(lang).learnPick(w, known(dict, w))
         store.changed(lang)
@@ -120,12 +120,19 @@ class KdicSuggestionProvider(
         if (!store.learningEnabled) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
-        val w = Elision.content(typed, lang)
+        val w = learnable(typed, lang)
         if (w.isEmpty()) return
         // the user undid the correction: that spelling is what they want, so it counts as chosen
         store.dictionary(lang).learnPick(w, known(dict, w))
         store.changed(lang)
     }
+
+    /**
+     * The part of [word] worth learning: without the elided head ("l'homme" -> "homme") and without a closing apostrophe or
+     * middle dot, which is a quote or a plural possessive ("teachers'", "'yes'"), not part of the word.
+     */
+    private fun learnable(word: String, lang: String): String =
+        Elision.content(word, lang).trimEnd('\'', '\u2019', '\u00b7')
 
     private fun known(dict: KdicDictionary, word: String) = dict.contains(word.lowercase(dict.locale))
 

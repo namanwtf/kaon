@@ -22,6 +22,27 @@ class UserDictionaryTest {
         assertTrue(u.completions("kao").any { it.word == "kaonic" })
     }
 
+    @Test fun aWordEndingInAnApostropheOrAHyphenIsNeverStored() {
+        val u = dict()
+        repeat(3) {
+            u.learnTypedWord("teachers'", knownInDictionary = false)
+            u.learnTypedWord("kaonz\u2019", knownInDictionary = false)
+            u.learnTypedWord("well-", knownInDictionary = false)
+            u.learnPick("yes'", inDictionary = false)
+        }
+        assertEquals(0, u.wordCount)
+        assertEquals(emptyList(), u.learnedWords())
+        u.learnTypedWord("o'clockz", knownInDictionary = false)
+        u.learnTypedWord("o'clockz", knownInDictionary = false)
+        assertEquals(listOf("o'clockz"), u.learnedWords(), "an apostrophe inside the word is fine")
+    }
+
+    @Test fun storedWordsWithATrailingApostropheFromAnOlderVersionAreDroppedOnLoad() {
+        val old = "KAON-USERDICT 1\nW\tteachers'\tteachers'\t3.000\t20000\t0\t0\t3\nW\tkaonic\tkaonic\t3.000\t20000\t0\t0\t3\n"
+        val u = UserDictionary.deserialize(old.toByteArray(), clock = { day })
+        assertEquals(listOf("kaonic"), u.learnedWords())
+    }
+
     @Test fun dictionaryWordsAreNotLearnedAsNewWords() {
         val u = dict()
         repeat(5) { u.learnTypedWord("hello", knownInDictionary = true) }

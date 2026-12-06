@@ -88,6 +88,9 @@ class InputLogic(
     /** A word whose auto-correction was undone: it is not auto-corrected again while it stays the composing word. */
     private var rejectedWord: String? = null
 
+    /** What [rejectedWord] had been corrected to. */
+    private var rejectedCorrection: String? = null
+
     /** The character before the cursor is a space this logic inserted after a picked suggestion. */
     private var spaceAutoInserted = false
 
@@ -257,6 +260,15 @@ class InputLogic(
             lastSwipe = null
             lastDictation = null
             val now = clock()
+            if (spaceAutoInserted && composing.isEmpty() && ed.textBefore(1).lastOrNull() == ' ') {
+                // the word before the cursor already has the space this logic put there (after a swipe, a flick or a picked
+                // suggestion): a habitual space tap only confirms it. It counts as the user's first space, so a second tap
+                // still makes the full stop, but one tap never does.
+                spaceAutoInserted = false
+                pendingSpaceAfter = null
+                lastSpaceAt = now
+                return@batch
+            }
             if (tryDoublePeriod(ed, now)) return@batch
             pendingSpaceAfter = null
             if (composing.isNotEmpty()) finishWord(ed, " ", allowCorrection = true)
@@ -342,7 +354,9 @@ class InputLogic(
         composing.append(ac.typed)
         ed.setComposingText(composing)
         rejectedWord = ac.typed
-        if (learns) provider.onAutoCorrectRejected(ac.typed, ac.corrected, languageId)
+        rejectedCorrection = ac.corrected
+        // nothing is learned yet: the user may be about to fix the word by hand. It counts as chosen only if the word is
+        // finished as it is (see finishWord)
         return true
     }
 
@@ -470,7 +484,7 @@ class InputLogic(
             lastSwipe = SwipeCommit(best)
             spaceAutoInserted = true
             pendingSpaceAfter = null
-            lastSpaceAt = clock()
+            lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
             if (learns) provider.onWordCommitted(best, previous, languageId)
             candidates = words.take(SLOTS).mapIndexed { i, w ->
                 Candidate(w, if (i == 0) CandidateKind.TYPED else CandidateKind.CORRECTION)
@@ -495,7 +509,7 @@ class InputLogic(
             ed.commitText(cand.text + " ")
             lastSwipe = SwipeCommit(cand.text)
             spaceAutoInserted = true
-            lastSpaceAt = clock()
+            lastSpaceAt = NEVER
             if (learns) {
                 val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
                 provider.onWordCommitted(cand.text, previous, languageId)
@@ -635,7 +649,7 @@ class InputLogic(
         ed.commitText(if (spaceWanted && smartText) "$text " else text)
         spaceAutoInserted = spaceWanted && smartText
         pendingSpaceAfter = null
-        lastSpaceAt = if (spaceAutoInserted) clock() else NEVER
+        lastSpaceAt = NEVER // an auto space does not start a double space (see onSpace)
         if (learns) {
             provider.onWordCommitted(text, previous, languageId)
             if (picked) provider.onSuggestionPicked(text, previous, languageId)
@@ -790,6 +804,8 @@ class InputLogic(
     private fun finishWord(ed: TextEditor, separator: String, allowCorrection: Boolean) {
         val typed = composing.toString()
         var out = typed
+        val rejected = rejectedWord
+        val rejectedAs = rejectedCorrection
         if (allowCorrection && config.autoCorrect && profile.autoCorrect && typed != rejectedWord) {
             val fix = candidates.firstOrNull { it.autoCorrect }
             // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence
@@ -801,7 +817,11 @@ class InputLogic(
         ed.commitText(out)
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator) else null
         rejectedWord = null
-        if (learns) provider.onWordCommitted(out, previous, languageId)
+        if (learns) {
+            // the user undid a correction and then kept the word as typed: only now is it a word they chose
+            if (rejected != null && out == rejected && rejectedAs != null) provider.onAutoCorrectRejected(rejected, rejectedAs, languageId)
+            provider.onWordCommitted(out, previous, languageId)
+        }
     }
 
     private fun afterEdit() {

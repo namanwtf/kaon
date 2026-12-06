@@ -157,6 +157,18 @@ class KdicSuggestionProviderTest {
     }
 
     @Test
+    fun aClosingApostropheIsNotPartOfTheLearnedWord() {
+        provider.suggest(request("x"))
+        repeat(3) { provider.onWordCommitted("zorblax'", "the", "en_qwerty") }
+        provider.onSuggestionPicked("quuxify\u2019", null, "en_qwerty")
+        provider.onAutoCorrectRejected("flarbo'", "flarbs", "en_qwerty")
+        assertEquals(listOf("flarbo", "quuxify", "zorblax"), store.dictionary("en").learnedWords())
+        // and a plural possessive of a known word teaches nothing
+        repeat(3) { provider.onWordCommitted("teachers'", "the", "en_qwerty") }
+        assertEquals(3, store.dictionary("en").learnedWords().size)
+    }
+
+    @Test
     fun manyLearnEventsScheduleOneSave() {
         provider.suggest(request("x"))
         repeat(50) { provider.onWordCommitted("word$it".replace(Regex("[0-9]"), "q"), "a", "en_qwerty") }
