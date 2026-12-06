@@ -7,7 +7,8 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 
 | Gesture | Where | Result |
 |---|---|---|
-| Flick up | a letter key | inserts the word shown on that key (plus the usual trailing space handling); undo restores what was there |
+| Flick up | a letter key | inserts the word shown on that key (plus the usual trailing space handling); undo restores what was there. The word of the key the touch STARTED on is inserted, even if the thumb drifts sideways onto the next key. While the finger is still down the word rises above the key (the cue); sliding back down takes it back |
+| Swipe along the space bar | space bar, quick and straight | goes to the previous or next language through the same path as the globe key (APP-03: announced to the system). Off by default; two thin arrows appear on the bar while it is on. A slower drag is still the trackpad |
 | Swipe left | anywhere on the letter area (fast, short, straight) | deletes the previous word (`DeleteWordLogic`); the word is remembered so it can be undone. With text selected nothing happens (a gesture never deletes a selection). **Off by default**: with swipe typing off, a glide from a letter is the first thing people try and must not delete text |
 | Swipe right | same | undoes that word deletion (on by default, but it only acts while swipe left is on and a deleted word is waiting; with nothing to undo the slide is an ordinary slide and the key under the finger types) |
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
@@ -29,6 +30,12 @@ keystroke is swallowed.
 | `gesture_swipe_down_symbols` | on | swipe down inserts symbol / switches layer |
 | `gesture_trackpad` | on | space bar drag moves the caret |
 | `gesture_trackpad_long_press` | off | hold a key, then drag, moves the caret (can clash with long-press habits) |
+| `gesture_flick_up_classic` | off | flick up with the looser rules of earlier versions (see "Flick up rules") |
+| `gesture_space_swipe_language` | **off** | a quick swipe along the space bar changes language (needs two or more enabled languages) |
+| `gesture_sensitivity` | `normal` | `light` / `normal` / `firm`: how much movement gestures need before they start (x1.25 / x1 / x0.8 of the distances; the trackpad's speed and the safety rules are not scaled) |
+| `gesture_delete_run` | **off** | several quick swipes left in a row delete 1, then 2 (from the 4th), then 3 words (from the 8th); a pause of 0.7 s, or a swipe that deleted nothing, starts over. Needs swipe left |
+| `big_screen_width` | `comfortable` | keyboard width on big screens, see docs/BIG_SCREENS.md |
+| `space_bar_full_name` | off | the space bar shows the layout's whole name ("English (QWERTY)") instead of the language ("English") |
 | `gesture_swipe_right_undo` | on | swipe right undoes the last word deletion; only acts while `gesture_swipe_left_delete` is on, so with the default settings a slide to the right is just typing |
 
 All of these are on the Gestures screen of the settings (the hints, swipe-right and hold-to-move switches sit inside the card
@@ -36,6 +43,48 @@ of the gesture they belong to and are dimmed while that gesture is off; hold-to-
 swipe left (deleting words stays an explicit choice).
 
 Haptic ticks follow the existing haptics settings (in-app switch and the system's touch feedback).
+
+## Flick up rules
+
+Flick up inserts text, so it has its own, stricter rules than the other flicks (numbers at Normal sensitivity, `GestureSettings`).
+The decision is taken at the lift, so the finger can still slide back.
+
+| Rule | Value |
+|---|---|
+| distance | at least 0.85 key heights and 36 dp (about 40 dp on the cover screen, 46 dp on the unfolded screen) |
+| speed | that distance within 250 ms of touch-down, or, when the stroke is clearly long (1.3 key heights and 56 dp), within 480 ms |
+| angle | at most 35 degrees off the vertical (sideways travel at most 0.70 of the upward travel) |
+| straightness | displacement / path length at least 0.85 |
+| path | at most 1.7 key heights, so a finger that keeps travelling up out of the keyboard and into the strip is not flicking |
+| time | at most 1.5 s from touch to lift (time to rest on the cue) |
+
+Before this version a flick up needed 0.6 key heights and 24 dp within 250 ms at 33 degrees: a slight upward slide from a key
+counted. That is still available as "Older, more sensitive flick up" (`gesture_flick_up_classic`).
+`FlickUpIntentTest`, `FlickUpThumbTest` (a table of synthetic thumb traces on the cover screen and the unfolded screen in
+both widths: fast short flick, slow long flick, flick with sideways drift, tap with wobble, slow drag through the strip row,
+diagonal; the result is written to `gestures/build/reports/flick-up-thumb-table.txt`) and a 16000-stroke population test
+check them.
+
+What you see is what you get: a flick inserts the word the strip offers for the key the touch started on, and while the finger
+is down the cue shows that same word. If an older word is still drawn on the key in clear strength (the first 90 ms after the
+text changed, before it has faded out) the flick types the key instead of a word that is not the one on screen. Shift is
+applied the same way to what is drawn and what is inserted (first
+letter capital with one-shot shift, all capitals with caps lock). A word too long for its key is shown cut with an ellipsis;
+the whole word is inserted. `FlickWordAndCueTest` covers layer switch, shift, loading finishing, a letter typed between display
+and flick, and hints off.
+
+## Space bar swipe versus trackpad
+
+With the swipe on, a stroke on the space bar is undecided for 200 ms (the trackpad does not start yet). If it is lifted by
+then (and by 600 ms at the latest) with at least 28 dp of horizontal travel (divided by the sensitivity, never less than
+1.5 x the touch slop) and horizontal travel at least 1.2 x the vertical, it is a swipe: right = next language, left = previous
+(forward/back through the enabled list, wrapping). Otherwise it becomes the trackpad as before. A slide that changes nothing
+(one language) types no space and gives no haptic. With the switch off nothing changes at all.
+
+## Held delete key
+
+The first repeat comes 350 ms after touch (was 400), then one delete every 85 ms for 6 deletes, easing linearly to 35 ms over
+the next 20 deletes (about 2 s after touch), never faster. Before: 400 ms, 70 ms for 12 deletes, then 35 ms. (`BackspaceRepeat`.)
 
 ## Arbitration
 
@@ -110,9 +159,21 @@ on the key is the word the flick inserts, with these differences: shift capitali
 hint shows it capitalised while the insert is all capitals), and a word too long for the key is cut with an ellipsis on the
 key while the whole word is inserted.
 
+## Where the text of a key goes
+
+`KeyTextPlan` places the letter, the small digit in the corner and the flick word on one vertical plan for the whole page
+(every letter key has the same height, so every key has the same baselines). The ink of the real font is measured when the
+keyboard is laid out. If a key is too short for all three, in this order: the word shrinks (to 8 dp), the digit shrinks (to
+6.5 dp), the letter shrinks (to 85 %), then the word is dropped for the page and the letter returns to the middle. A word is
+also shrunk (same minimum) and then cut with an ellipsis to the key width less a margin of 5 % each side, and dropped on a key
+too narrow for one letter and the ellipsis. `KeyTextPlanTest` checks the plan over densities 1 to 3.5, key heights 60 % to
+150 % with and without the big-screen boost; `KeyTextRenderTest` measures the real Paint ink of every letter key with a word
+on it in 12 sizes (cover screen 411 dp, 320 dp phone, display size large, font scale 1.3, phone sideways 900 dp, unfolded 520,
+600, 840 and 900 dp) at 60, 100 and 150 % key height, shift off, once and locked, and renders a bitmap.
+
 ## Hints on the keys
 
-Small, theme `hintText` colour at most 90 % opaque, at the bottom of the key, cut with an ellipsis to the key width at
+Small, theme `hintText` colour at most 90 % opaque, at the bottom of the key (below the letter, see above), cut with an ellipsis to the key width at
 set time. A changed word fades out (90 ms), then the new one fades in (180 ms) on the view's own animation loop; there is
 the fitted strings are made when a word is set, so drawing a frame only reads them (allocations were not measured). `FlickHintFader` holds the fade and is unit tested exactly.
 

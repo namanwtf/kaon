@@ -108,6 +108,24 @@ object DeleteWordLogic {
         }
     }
 
+    /**
+     * Like [charsToDelete], for [words] units one after the other (a run of quick swipes, see [DeleteRun]): the characters
+     * that removing [words] units from the end of [textBeforeCursor] takes. Stops early at the start of the text. Each unit
+     * follows the rules above, so a run never splits an emoji or merges a line break with a word.
+     */
+    fun charsToDelete(textBeforeCursor: CharSequence, words: Int): Int {
+        if (words <= 1) return charsToDelete(textBeforeCursor)
+        var total = 0
+        var remaining: CharSequence = textBeforeCursor
+        repeat(words) {
+            val n = charsToDelete(remaining)
+            if (n <= 0) return total
+            total += n
+            remaining = remaining.subSequence(0, remaining.length - n)
+        }
+        return total
+    }
+
     private fun cpAt(t: CharSequence, i: Int) = Character.codePointAt(t, i)
 
     private fun wordStart(t: CharSequence, endExclusive: Int): Int {

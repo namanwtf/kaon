@@ -90,6 +90,8 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     private var anchorY = 0f
     private var maxDist = 0f
     private var tCross = -1L
+    private var tCrossUp = -1L
+    private var tCrossUpLarge = -1L
     private var longPressChecked = false
     private var longPressArmed = false
 
@@ -101,8 +103,12 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     private var flickMinV = 1f
     private var flickMinH = 1f
     private var flickMaxPath = 1f
+    private var flickMinVUp = 1f
+    private var flickLargeVUp = 1f
+    private var flickUpMaxPath = 1f
     private var swipePath = 1f
     private var spaceTrackpadStart = 1f
+    private var spaceSwipeMin = 1f
     private var longPressTrackpadStart = 1f
     private var stepPx = 1f
     private var linePx = 1f
@@ -126,7 +132,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         this.key = key
         t0 = timeMs; lastT = timeMs
         x0 = px; y0 = py; curX = px; curY = py
-        path = 0f; anchorX = px; anchorY = py; maxDist = 0f; tCross = -1L
+        path = 0f; anchorX = px; anchorY = py; maxDist = 0f; tCross = -1L; tCrossUp = -1L; tCrossUpLarge = -1L
         longPressChecked = false; longPressArmed = false
         accX = 0f; accY = 0f; speedEma = 0f
         keyW = max(1f, key.bounds.width)
@@ -139,10 +145,19 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         flickMinV = max(max(s.flickMinVerticalKeyHeights * keyH / sens, slop * 1.5f), s.minFlickVerticalDp * s.density)
         flickMinH = max(max(s.flickMinHorizontalKeyHeights * keyH / sens, slop * 1.5f), s.minFlickHorizontalDp * s.density)
         flickMaxPath = max(s.flickMaxPathKeyHeights * keyH, max(flickMinV, flickMinH) * 1.2f)
+        flickMinVUp = max(max(s.flickUpMinKeyHeights * keyH / sens, slop * 1.5f), s.flickUpMinDp * s.density / sens)
+        // a clearly large flick may take longer: the slow rule's distance is never below the normal one, and the path cap allows it
+        flickLargeVUp = max(max(s.flickUpSlowKeyHeights * keyH / sens, s.flickUpSlowMinDp * s.density / sens), flickMinVUp * 1.15f)
+        flickUpMaxPath = max(s.flickUpMaxPathKeyHeights * keyH, flickLargeVUp * 1.2f)
         swipePath = max(s.swipeStartKeyWidths * keyW, flickMaxPath)
         spaceTrackpadStart = max(s.spaceTrackpadStartKeyHeights * keyH / sens, slop * 1.2f)
         longPressTrackpadStart = max(s.longPressTrackpadStartKeyHeights * keyH / sens, slop * 0.8f)
-        stepPx = max(1f, s.trackpadStepKeyHeights * keyH / sens)
+        // the caret's speed is not the user's "how firm must a gesture be": sensitivity does not scale it
+        stepPx = max(1f, s.trackpadStepKeyHeights * keyH)
+        spaceSwipeMin = max(s.spaceSwipeMinDp * s.density / sens, slop * 1.5f).let {
+            // the swipe must reach at least as far as a trackpad drag would start, or a stroke between the two would be neither
+            if (s.spaceTrackpadEnabled) max(it, spaceTrackpadStart) else it
+        }
         linePx = max(1f, s.trackpadLineKeyHeights * keyH)
         phase = Phase.PENDING
         return out
@@ -178,8 +193,19 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         val k = key!!
         when (phase) {
             Phase.PENDING -> {
-                val dir = evalFlick(timeMs, isFinal = true)
-                if (dir != null && flickAllowed(dir)) out += flickEvent(dir) else out += GestureEvent.Tap(k.keyId, fx, fy)
+                val forward = spaceSwipeAtLift(timeMs)
+                if (forward != null) {
+                    out += GestureEvent.SpaceSwipe(k.keyId, forward)
+                } else if (k.type == KeyType.SPACE && settings.spaceTrackpadEnabled && settings.spaceSwipeEnabled &&
+                    hypot(fx - x0, fy - y0) >= spaceTrackpadStart
+                ) {
+                    // a quick stroke along the space bar that is no swipe (too slanted): it would have been a short trackpad drag
+                    out += GestureEvent.TrackpadStart(k.keyId)
+                    out += GestureEvent.TrackpadEnd
+                } else {
+                    val dir = evalFlick(timeMs, isFinal = true)
+                    if (dir != null && flickAllowed(dir)) out += flickEvent(dir) else out += GestureEvent.Tap(k.keyId, fx, fy)
+                }
             }
             Phase.TRACKPAD -> out += GestureEvent.TrackpadEnd
             else -> {}
@@ -241,6 +267,8 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         val dist = hypot(dx, dy)
         if (dist > maxDist) maxDist = dist
         if (tCross < 0 && (abs(dy) >= flickMinV || abs(dx) >= flickMinH)) tCross = t
+        if (tCrossUp < 0 && -dy >= flickMinVUp) tCrossUp = t
+        if (tCrossUpLarge < 0 && -dy >= flickLargeVUp) tCrossUpLarge = t
         when (phase) {
             Phase.TRACKPAD -> trackpadMove(x - prevX, y - prevY, t - prevT, out)
             Phase.PENDING -> decideEarly(t, dist, out)
@@ -269,7 +297,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
     private fun decideEarly(t: Long, dist: Float, out: MutableList<GestureEvent>) {
         val k = key!!
         val s = settings
-        if (k.type == KeyType.SPACE && s.spaceTrackpadEnabled && dist >= spaceTrackpadStart ||
+        if (k.type == KeyType.SPACE && s.spaceTrackpadEnabled && dist >= spaceTrackpadStart && !spaceSwipeUndecided(t) ||
             longPressArmed && dist >= longPressTrackpadStart
         ) {
             startTrackpad(k, out)
@@ -283,11 +311,30 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
             }
         } else {
             val dir = evalFlick(t, isFinal = false)
-            if (dir != null && flickAllowed(dir)) {
+            // flick up waits for the lift (see pendingFlick): the finger may still slide back, and a slow drift is not a flick
+            if (dir != null && !(dir == FlickDir.UP && k.type == KeyType.LETTER && !s.flickUpClassic) && flickAllowed(dir)) {
                 out += flickEvent(dir)
                 phase = Phase.RESOLVED
             }
         }
+    }
+
+    /**
+     * The space bar is read twice: a quick swipe changes the language, a slower drag moves the caret. While the stroke is
+     * younger than [GestureSettings.spaceSwipeDecideMillis] the trackpad waits, so the lift can still make it a swipe.
+     */
+    private fun spaceSwipeUndecided(t: Long): Boolean = settings.spaceSwipeEnabled && t - t0 < settings.spaceSwipeDecideMillis
+
+    /** The direction of a space-bar swipe the stroke qualifies as at the lift (null: it is not one). */
+    private fun spaceSwipeAtLift(t: Long): Boolean? {
+        val s = settings
+        if (!s.spaceSwipeEnabled || key!!.type != KeyType.SPACE) return null
+        if (t - t0 > s.spaceSwipeMaxMillis) return null
+        val dx = curX - x0
+        val dy = curY - y0
+        if (abs(dx) < spaceSwipeMin) return null
+        if (abs(dx) < s.spaceSwipeStraightness * abs(dy)) return null
+        return dx > 0
     }
 
     private fun shouldSwipe(k: KeyTouch, t: Long, dist: Float): Boolean {
@@ -331,6 +378,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         val ax = abs(dx)
         val ay = abs(dy)
         val vertical = ay >= ax
+        if (vertical && dy < 0 && !s.flickUpClassic) return evalFlickUp(t, isFinal)
         val major = if (vertical) ay else ax
         val minor = if (vertical) ax else ay
         if (major < (if (vertical) flickMinV else flickMinH)) return null
@@ -346,12 +394,55 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         return if (vertical) (if (dy < 0) FlickDir.UP else FlickDir.DOWN) else (if (dx < 0) FlickDir.LEFT else FlickDir.RIGHT)
     }
 
+    /** The stricter rules of flick up, see [GestureSettings.flickUpMinKeyHeights]. */
+    private fun evalFlickUp(t: Long, isFinal: Boolean): FlickDir? {
+        val s = settings
+        val dx = curX - x0
+        val dy = curY - y0
+        val up = -dy
+        if (up < flickMinVUp) return null
+        if (abs(dx) > s.flickUpAxisTolerance * up) return null
+        // quick: the minimum travel within flickUpMaxMillis; or slower but clearly large: flickLargeVUp within flickUpSlowMillis
+        val quick = tCrossUp >= 0 && tCrossUp - t0 <= s.flickUpMaxMillis
+        val slowButLarge = tCrossUpLarge >= 0 && tCrossUpLarge - t0 <= s.flickUpSlowMillis
+        if (!quick && !slowButLarge) return null
+        if (path > flickUpMaxPath) return null
+        val dist = hypot(dx, dy)
+        if (path <= 0f || dist / path < s.flickUpMinStraightness) return null
+        if (isFinal) {
+            if (t - t0 > s.flickUpMaxTotalMillis) return null
+            if (dist < RETURN_FRACTION * maxDist) return null
+        }
+        return FlickDir.UP
+    }
+
+    /**
+     * The flick the stroke so far would be if the finger lifted now, or null. Asked while the finger is down so that the
+     * keyboard can show what a flick up would insert (and stop showing it when the finger slides back or the stroke is too
+     * slow or too far). Changes nothing.
+     */
+    fun pendingFlick(): FlickDir? {
+        if (phase != Phase.PENDING) return null
+        val dir = evalFlick(lastT, isFinal = true) ?: return null
+        return if (flickAllowed(dir)) dir else null
+    }
+
+    /**
+     * Decides the stroke now if a flick up is pending (see [pendingFlick]): used when another finger lands, so that a flick
+     * that was already clear is kept and not turned into a key press by the second finger. Nothing otherwise.
+     */
+    fun commitPendingFlick(): List<GestureEvent> {
+        val dir = pendingFlick() ?: return emptyList()
+        phase = Phase.RESOLVED
+        return listOf(flickEvent(dir))
+    }
+
     private fun flickAllowed(dir: FlickDir): Boolean {
         val k = key!!
         val s = settings
         if (k.type == KeyType.DELETE) return false
         if (!k.supports(dir)) return false
-        if (k.type == KeyType.SPACE && s.spaceTrackpadEnabled) return false
+        if (k.type == KeyType.SPACE && (s.spaceTrackpadEnabled || s.spaceSwipeEnabled)) return false
         return when (dir) {
             FlickDir.UP -> s.flickUpEnabled
             FlickDir.DOWN -> s.flickDownEnabled

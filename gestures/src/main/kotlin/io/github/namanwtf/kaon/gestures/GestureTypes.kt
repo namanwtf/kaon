@@ -87,6 +87,12 @@ sealed class GestureEvent {
     /** Swipe right: optional (undo / redo word). Off by default. */
     data class FlickRight(val keyId: Int) : GestureEvent()
 
+    /**
+     * A quick, straight swipe along the space bar: [forward] is a swipe to the right (next language), otherwise to the left.
+     * Reported at the lift, and only when the stroke did not become a trackpad drag first (see [GestureSettings.spaceSwipeDecideMillis]).
+     */
+    data class SpaceSwipe(val keyId: Int, val forward: Boolean) : GestureEvent()
+
     /** Caret control began (space-bar drag or long-press + drag). */
     data class TrackpadStart(val keyId: Int) : GestureEvent()
 
@@ -123,6 +129,7 @@ sealed class GestureEvent {
             is FlickDown -> GestureKind.FLICK_DOWN
             is FlickLeft -> GestureKind.FLICK_LEFT
             is FlickRight -> GestureKind.FLICK_RIGHT
+            is SpaceSwipe -> GestureKind.SPACE_SWIPE
             is TrackpadStart, is TrackpadMove, TrackpadEnd -> GestureKind.TRACKPAD
             is SwipeTypingCandidate -> GestureKind.SWIPE_TYPING
             Cancelled -> GestureKind.CANCELLED

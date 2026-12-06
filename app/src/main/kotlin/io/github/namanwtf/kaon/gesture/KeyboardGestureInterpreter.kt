@@ -4,6 +4,7 @@ import android.graphics.Rect
 import io.github.namanwtf.kaon.gestures.ActionPolicy
 import io.github.namanwtf.kaon.ime.CaseText
 import io.github.namanwtf.kaon.gestures.FlickDir
+import io.github.namanwtf.kaon.gestures.DeleteRun
 import io.github.namanwtf.kaon.gestures.GestureClassifier
 import io.github.namanwtf.kaon.gestures.GestureEvent
 import io.github.namanwtf.kaon.gestures.KeyAction
@@ -37,6 +38,8 @@ import kotlin.math.hypot
  *    without words) the flick is decided as soon as the distance is reached.
  *  - A flick that has no meaning (no word on the key, no symbol, switch off, key without that flick) is a key press of the
  *    key the finger went down on: a keystroke is never swallowed ([UpResult.TYPE_DOWN_KEY]).
+ *  - Space bar: a quick straight swipe changes the language (when switched on), a slower drag is the trackpad; the stroke is
+ *    still undecided for 200 ms so that its lift can tell them apart.
  *  - Trackpad: the space bar drags from half a key height; holding a key without a popup and dragging does the same when the
  *    user switched that on. It claims the pointer, so nothing is typed. The long-press popup of a key wins over the hold.
  *
@@ -61,6 +64,8 @@ class KeyboardGestureInterpreter(
     private val touchSlop = android.view.ViewConfiguration.get(view.context).scaledTouchSlop.toFloat()
     private val classifier = GestureClassifier()
     private var policy = ActionPolicy()
+    private val deleteRun = DeleteRun()
+    private var eventMs = 0L
     private var appliedSwipeTyping = false
 
     /** Whether a deleted word is waiting to be put back (asked of the host at each touch); swipe right needs it. */
@@ -100,6 +105,8 @@ class KeyboardGestureInterpreter(
     override fun onDown(sample: TouchSample, host: GestureHost): TouchClaim {
         if (sample.activePointers > 1 || pointerId != NONE) {
             // a second finger: the first one's gesture is over (typing continues), the new one is never a gesture
+            // (a flick up that is already clear when the second finger lands stays a flick, as when it was decided early)
+            if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad) dispatch(classifier.commitPendingFlick(), host)
             if (pointerId != NONE && outcome == Outcome.NOTHING && !trackpad) abortGesture(host)
             return TouchClaim.NONE
         }
@@ -115,18 +122,21 @@ class KeyboardGestureInterpreter(
         downIndex = index
         trackpad = false
         outcome = Outcome.NOTHING
+        eventMs = sample.timeMs
         dispatch(classifier.onDown(sample.x, sample.y, sample.timeMs, touch), host)
         return claim()
     }
 
     override fun onMove(sample: TouchSample, host: GestureHost): TouchClaim {
         if (sample.pointerId != pointerId) return TouchClaim.NONE
+        eventMs = sample.timeMs
         dispatch(classifier.onMove(sample.x, sample.y, sample.timeMs), host)
         return claim()
     }
 
     override fun onUp(sample: TouchSample, host: GestureHost, claimed: Boolean): UpResult {
         if (sample.pointerId != pointerId) return UpResult.UNHANDLED
+        eventMs = sample.timeMs
         dispatch(classifier.onUp(sample.x, sample.y, sample.timeMs), host)
         val result = when {
             outcome == Outcome.CONSUMED || trackpad -> UpResult.CONSUMED
@@ -147,15 +157,17 @@ class KeyboardGestureInterpreter(
         if (sample.pointerId != pointerId || classifier.phase != GestureClassifier.Phase.PENDING) return false
         val key = downKey ?: return false
         val s = classifier.settings
-        if (sample.timeMs - sample.downTimeMs > s.flickMaxMillis) return false
         val dx = sample.x - sample.downX
         val dy = sample.y - sample.downY
+        val vertical = abs(dy) >= abs(dx)
+        // flick up has its own, wider rules (a slower stroke, more sideways drift into the next key)
+        val up = vertical && dy < 0 && !s.flickUpClassic
+        if (sample.timeMs - sample.downTimeMs > (if (up) s.flickUpSlowMillis else s.flickMaxMillis)) return false
         val height = key.bounds.height
         if (hypot(dx, dy) < MIN_HOLD_HEIGHTS * height) return false
-        val vertical = abs(dy) >= abs(dx)
         val major = if (vertical) abs(dy) else abs(dx)
         val minor = if (vertical) abs(dx) else abs(dy)
-        if (minor > s.flickAxisTolerance * major) return false
+        if (minor > (if (up) s.flickUpAxisTolerance else s.flickAxisTolerance) * major) return false
         val dir = if (vertical) (if (dy < 0) FlickDir.UP else FlickDir.DOWN) else (if (dx < 0) FlickDir.LEFT else FlickDir.RIGHT)
         if (!key.supports(dir)) return false
         return when (dir) {
@@ -165,6 +177,10 @@ class KeyboardGestureInterpreter(
             FlickDir.RIGHT -> s.flickRightEnabled
         }
     }
+
+    /** True while a lift now would be a flick up that inserts the word of the key the touch started on (the view shows it). */
+    override fun flickCue(sample: TouchSample): Boolean =
+        sample.pointerId == pointerId && config.flickUp && classifier.pendingFlick() == FlickDir.UP
 
     // ---- decisions ----
 
@@ -188,6 +204,7 @@ class KeyboardGestureInterpreter(
                 }
                 is GestureEvent.FlickUp, is GestureEvent.FlickDown, is GestureEvent.FlickLeft, is GestureEvent.FlickRight ->
                     flick(e, host)
+                is GestureEvent.SpaceSwipe -> spaceSwipe(e, host)
                 // taps, long presses (the view's own timer opens popups and repeats delete) and swipe typing (the view
                 // collects the stroke itself) need nothing from here
                 else -> {}
@@ -226,10 +243,12 @@ class KeyboardGestureInterpreter(
                 host.onFlickLayer(target)
             }
             KeyAction.DeletePreviousWord -> {
-                view.feedback.tick(view)
                 outcome = Outcome.CONSUMED
                 view.noteTyped()
-                host.onDeleteWord()
+                // several quick swipes in a row take more than one word each, if the user asked for it
+                val words = if (config.deleteRun) deleteRun.next(eventMs) else 1
+                // a swipe that deleted nothing (start of the text, a selection) gives no buzz and ends the run
+                if (host.onDeleteWord(words)) view.feedback.tick(view) else deleteRun.reset()
             }
             KeyAction.UndoWord -> {
                 view.feedback.tick(view)
@@ -238,6 +257,17 @@ class KeyboardGestureInterpreter(
             }
             else -> if (action !is KeyAction.CommitKey) outcome = Outcome.NOTHING
         }
+    }
+
+    /** A swipe along the space bar: the language changes the way the globe key does; a buzz only if it did. */
+    private fun spaceSwipe(e: GestureEvent.SpaceSwipe, host: GestureHost) {
+        val key = downKey ?: return
+        outcome = Outcome.CONSUMED // a swipe is never a space
+        val action = policy.actionFor(e, key)
+        if (action !is KeyAction.ChangeLanguage) return
+        // the new name slides in from the side the finger is heading to
+        view.spaceSlideDirection = if (action.forward) -1 else 1
+        if (host.onSpaceSwipe(action.forward)) view.feedback.tick(view)
     }
 
     /** The gesture finger is gone for another reason (a second finger, a cancel, the layout changed): nothing is typed by it. */

@@ -112,8 +112,10 @@ class StrokeGenerator(seed: Long, private val hard: Boolean = false) {
         val (sx, sy) = startPoint(key)
         val h = key.bounds.height
         val vertical = dir == GestureKind.FLICK_UP || dir == GestureKind.FLICK_DOWN
-        val length = if (hard) { if (vertical) uni(0.65f, 1.5f) * h else uni(1.05f, 1.8f) * h }
-        else if (vertical) uni(0.75f, 1.3f) * h else uni(1.1f, 1.45f) * h
+        val up = dir == GestureKind.FLICK_UP
+        // flick up is the deliberate one (it inserts a word): 0.95..1.4 H, the others as before
+        val length = if (hard) { if (up) uni(0.9f, 1.6f) * h else if (vertical) uni(0.65f, 1.5f) * h else uni(1.05f, 1.8f) * h }
+        else if (up) uni(0.95f, 1.4f) * h else if (vertical) uni(0.75f, 1.3f) * h else uni(1.1f, 1.45f) * h
         val err = (gauss() * (if (hard) 14f else 9f)).coerceIn(if (hard) -40f else -30f, if (hard) 40f else 30f) * (PI / 180.0).toFloat()
         val base = when (dir) {
             GestureKind.FLICK_UP -> -PI / 2
@@ -135,6 +137,27 @@ class StrokeGenerator(seed: Long, private val hard: Boolean = false) {
             Pair(sx + ux * length * m - uy * lateral, sy + uy * length * m + ux * lateral)
         }
         return Stroke(dir, key, ev)
+    }
+
+    /**
+     * A finger that drifts upward without flicking: a slight slide while typing (0.1..0.6 H in 40..160 ms), a gentle
+     * drag up (0.4..1.6 H over 450..1500 ms) or a slow drag out through the strip (up to 3 H over 0.6..2 s). None may insert a word.
+     */
+    fun upwardDrift(key: KeyTouch = letterKey()): Stroke {
+        val (sx, sy) = startPoint(key)
+        val h = key.bounds.height
+        val kind = rnd.nextInt(3)
+        val (length, dur) = when (kind) {
+            0 -> uni(0.1f, 0.6f) * h to uni(40f, 160f)
+            1 -> uni(0.4f, 1.6f) * h to uni(800f, 1500f) // slower than the 480 ms a clearly large flick may take
+            else -> uni(1.0f, 3.0f) * h to uni(900f, 2000f)
+        }
+        val ang = (-PI / 2 + gauss() * 8 * PI / 180).toFloat()
+        val ev = render(t0(), dur, sigma()) { u ->
+            val m = smooth(u)
+            Pair(sx + cos(ang) * length * m, sy + sin(ang) * length * m)
+        }
+        return Stroke(GestureKind.TAP, key, ev, "drift$kind")
     }
 
     fun swipeTyping(key: KeyTouch = letterKey()): Stroke {

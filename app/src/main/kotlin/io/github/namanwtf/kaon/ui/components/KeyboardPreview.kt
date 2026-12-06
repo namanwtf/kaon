@@ -23,6 +23,7 @@ import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.OneHandedMode
+import io.github.namanwtf.kaon.keyboard.SpaceBarText
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 
 /**
@@ -76,7 +77,9 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                     val layout = repo.resolve(currentLayout, LayerKind.LETTERS, FieldVariant.TEXT, numberRow)
                     // The label goes first: setting it invalidates the space key using the geometry of the layout that
                     // is current, which only exists once the view has been measured with that layout.
-                    if (kv.spaceLabel != layout.name) kv.spaceLabel = layout.name
+                    val enabled = enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
+                    val text = if (spaceBarFullName) SpaceBarText.full(layout) else SpaceBarText.of(layout, enabled)
+                    if (kv.spaceLabel != text.language || kv.spaceVariant != text.variant) kv.setSpaceBar(text.language, text.variant, "", false)
                     kv.setLayout(layout)
                     kv.setTheme(SystemPalette.resolve(context, this), animate = true)
                 }

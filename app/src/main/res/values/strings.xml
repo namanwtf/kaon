@@ -11,6 +11,7 @@
     <string name="key_delete_word">Delete previous word</string>
     <string name="key_space">Space</string>
     <string name="key_space_language">Space, %1$s</string>
+    <string name="key_layout_description">%1$s, %2$s layout</string>
     <string name="key_comma">Comma</string>
     <string name="key_period">Period</string>
     <string name="key_enter">Enter</string>

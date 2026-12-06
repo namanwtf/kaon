@@ -581,11 +581,13 @@ class InputLogic(
      * the unit before them, or one line break, one emoji, one punctuation run. The word being typed counts like any other
      * (it is committed as it is first: nothing is corrected, shown to the provider or learned). One call to the field, so
      * the editor's own undo takes it back in one step, and [undoWordDeletion] puts it back. A selection is left alone (nothing happens).
+     * [words] (1 to 3) is how many words one call takes, for a run of quick swipes; the result says whether anything was deleted.
      */
-    fun deleteWord() {
-        val ed = editor ?: return
+    fun deleteWord(words: Int = 1): Boolean {
+        val ed = editor ?: return false
         // a selection is never deleted by a gesture: it could not be taken back by the swipe right
-        if (ed.hasSelection()) return
+        if (ed.hasSelection()) return false
+        var any = false
         var deleted: WordDeletion? = null
         ed.batch {
             lastAutoCorrect = null
@@ -600,8 +602,9 @@ class InputLogic(
                 ed.finishComposingText()
             }
             val before = ed.textBefore(DeleteWordLogic.MAX_LOOKBACK)
-            val n = DeleteWordLogic.charsToDelete(before)
+            val n = DeleteWordLogic.charsToDelete(before, words.coerceIn(1, 3))
             if (n > 0) {
+                any = true
                 val text = before.subSequence(before.length - n, before.length).toString()
                 ed.deleteSurroundingText(n, 0)
                 // only plain text fields that learn take part in undo: nothing typed in a password or incognito field is kept
@@ -610,6 +613,7 @@ class InputLogic(
         }
         afterEdit()
         lastWordDeletion = deleted // after afterEdit(), which forgets older ones
+        return any
     }
 
     /**

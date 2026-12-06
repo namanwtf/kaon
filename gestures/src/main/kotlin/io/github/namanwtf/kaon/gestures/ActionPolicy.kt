@@ -40,6 +40,9 @@ sealed class KeyAction {
         override fun toString() = "RedoWord"
     }
 
+    /** A quick swipe along the space bar: the next ([forward]) or previous language. */
+    data class ChangeLanguage(val forward: Boolean) : KeyAction()
+
     /** Trackpad began: the app should show the caret-control overlay and suppress key feedback. */
     object BeginCursorControl : KeyAction() {
         override fun toString() = "BeginCursorControl"
@@ -119,6 +122,8 @@ class ActionPolicy(
                 FlickRightAction.UNDO_WORD -> KeyAction.UndoWord
                 FlickRightAction.REDO_WORD -> KeyAction.RedoWord
             }
+        is GestureEvent.SpaceSwipe ->
+            if (gestures.spaceSwipeEnabled && key.type == KeyType.SPACE) KeyAction.ChangeLanguage(event.forward) else commit(key)
         is GestureEvent.TrackpadStart -> KeyAction.BeginCursorControl
         is GestureEvent.TrackpadMove -> KeyAction.MoveCursor(event.dxSteps, event.dySteps)
         GestureEvent.TrackpadEnd -> KeyAction.EndCursorControl

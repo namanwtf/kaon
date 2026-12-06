@@ -36,6 +36,9 @@ import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
+import io.github.namanwtf.kaon.keyboard.BigScreenFrame
+import io.github.namanwtf.kaon.keyboard.BigScreenWidth
+import io.github.namanwtf.kaon.keyboard.SpaceBarText
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.GestureHost
 import io.github.namanwtf.kaon.keyboard.KeyDef
@@ -78,7 +81,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private lateinit var dictation: DictationController
     private lateinit var mainHandler: Handler
 
-    private var container: LinearLayout? = null
+    private var container: BigScreenFrame? = null
     private var keyboardView: KeyboardView? = null
     private var strip: SuggestionStripView? = null
 
@@ -161,8 +164,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             container?.setBackgroundColor(t.background)
         }
 
-        val root = LinearLayout(this).apply {
+        // on a big screen (an unfolded foldable, a tablet) this column keeps the strip and the keys at a comfortable width
+        val root = BigScreenFrame(this).apply {
             orientation = LinearLayout.VERTICAL
+            keyboard = kv
             // previews and popups of the top row rise into the strip
             clipChildren = false
             clipToPadding = false
@@ -320,6 +325,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             prefs.oneHandedRight -> OneHandedMode.RIGHT
             else -> OneHandedMode.LEFT
         }
+        container?.let {
+            it.widthMode = BigScreenWidth.fromId(prefs.bigScreenWidth)
+            it.oneHanded = kv.oneHanded
+        }
         swallow { kv.feedback.refreshSystemSettings() }
         kv.feedback.haptics = prefs.haptics
         kv.feedback.strength = prefs.vibrationStrength
@@ -336,12 +345,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.incognitoForce = prefs.incognitoForce
 
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
-        val gc = GestureConfig.from(prefs, profile)
+        val gc = GestureConfig.from(prefs, profile, canSwitchLanguage = session.canSwitchLanguage(prefs.enabledLayouts))
         c.flickWords = gc.predictsWords
         // switched on while a field is open: the hints need the engine, which is otherwise only prepared when a field starts
         if (inputViewStarted && !flickWasWanted && c.flickWords && c.suggestions) logic.prepareFlickWords(session.languageId)
         kv.flickHintsVisible = gc.hints
         gestures?.config = gc
+        applySpaceBar(kv, gc.spaceSwipe)
 
         val t = SystemPalette.resolve(this, prefs)
         if (t != theme) {
@@ -385,7 +395,21 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun refreshLayout() {
         val kv = keyboardView ?: return
         kv.setLayout(session.current())
-        kv.spaceLabel = session.language().name
+        applySpaceBar(kv, GestureConfig.from(prefs, profile, session.canSwitchLanguage(prefs.enabledLayouts)).spaceSwipe)
+    }
+
+    /** The language's own name on the space bar, the layout only when two enabled layouts share a language, thin chevrons when swiping changes the language. */
+    private fun applySpaceBar(kv: KeyboardView, chevrons: Boolean) {
+        val current = session.language()
+        if (prefs.spaceBarFullName) {
+            // the older look: the layout's whole name ("English (QWERTY)")
+            kv.setSpaceBar(current.name, "", current.name, chevrons)
+            return
+        }
+        val enabled = prefs.enabledLayouts.mapNotNull { repo.getOrNull(it) }.filter { it.isLetterPage }
+        val text = SpaceBarText.of(current, enabled)
+        val description = if (text.layoutName.isEmpty()) text.language else getString(R.string.key_layout_description, text.language, text.layoutName)
+        kv.setSpaceBar(text.language, text.variant, description, chevrons)
     }
 
     private fun updateStrip() {
@@ -663,9 +687,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         override fun onFlickLayer(target: LayerKind) = onLayerSwitch(target)
 
-        override fun onDeleteWord() {
+        override fun onDeleteWord(words: Int): Boolean {
             dictation.onUserTyped()
-            logic.deleteWord()
+            return logic.deleteWord(words)
+        }
+
+        override fun onSpaceSwipe(forward: Boolean): Boolean {
+            val next = session.adjacentLanguage(prefs.enabledLayouts, forward) ?: return false
+            setLanguage(next) // the same path as the globe key: announced to the system, the logic and the swipe decoder follow
+            return true
         }
 
         override fun onUndoWordDeletion() {
