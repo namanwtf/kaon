@@ -54,8 +54,12 @@ class ModelDownloader(
     private val url: (String) -> String = VoiceModelSource::url,
     private val freeBytes: (File) -> Long = { it.usableSpace },
 ) {
-    /** The files not yet in place under their final name. */
-    fun missing(): List<ModelFile> = files.filter { !File(dir, it.name).isFile }
+    /**
+     * The files not in place under their final name with a pin note ([PIN_SUFFIX]) that matches this build's pin. A file
+     * downloaded for another pin (an older or newer build of Kaon), or whose note is missing, counts as missing: it is
+     * downloaded again and replaced.
+     */
+    fun missing(): List<ModelFile> = files.filter { !isInPlace(dir, it.name, it.sha256) }
 
     /** Bytes still to fetch, about (what partial files hold already is counted as done). */
     fun remainingBytes(): Long = missing().sumOf { (it.approxBytes - partOf(it).length().coerceAtMost(it.approxBytes)).coerceAtLeast(0) }
@@ -78,7 +82,7 @@ class ModelDownloader(
         for (file in todo) {
             val part = partOf(file)
             try {
-                fetcher.downloadResumable(url(file.name), part, file.maxBytes, cancel) { done, _ ->
+                fetcher.downloadResumable(url(file.name), part, file.maxBytes, cancel, expectedBytes = file.approxBytes) { done, _ ->
                     progress((before + done).coerceAtMost(all), all)
                 }
                 cancel.throwIfCancelled()
@@ -87,10 +91,14 @@ class ModelDownloader(
                     throw UpdateException(ErrorKind.CHECKSUM_MISMATCH, file.name)
                 }
                 val dest = File(dir, file.name)
+                // the note goes first, so that no moment exists where an old note vouches for a file it was not written for
+                val note = File(dir, file.name + PIN_SUFFIX)
+                if (note.exists() && !note.delete()) throw UpdateException(ErrorKind.STORAGE, "note")
                 if (!part.renameTo(dest)) {
                     part.delete()
                     throw UpdateException(ErrorKind.STORAGE, "rename")
                 }
+                writeNote(note, file.sha256)
             } catch (e: UpdateException) {
                 if (e.error.kind == ErrorKind.CANCELLED) part.delete() // the user said no: no half file stays on the phone
                 throw e
@@ -102,13 +110,50 @@ class ModelDownloader(
 
     /** Deletes the partial downloads (a cancelled or abandoned download); the finished files stay. */
     fun cleanPartials() {
-        dir.listFiles()?.forEach { if (it.isFile && it.name.endsWith(PART)) it.delete() }
+        dir.listFiles()?.forEach { if (it.isFile && (it.name.endsWith(PART) || it.name.endsWith(TMP))) it.delete() }
+    }
+
+    /** Writes [pin] next to the verified file (through a temporary file and a rename, so a note is whole or absent). */
+    private fun writeNote(note: File, pin: String) {
+        val tmp = File(note.parentFile, note.name + TMP)
+        try {
+            tmp.writeText(pin.lowercase())
+        } catch (e: IOException) {
+            tmp.delete()
+            throw UpdateException(ErrorKind.STORAGE, "note", e)
+        }
+        if (!tmp.renameTo(note)) {
+            tmp.delete()
+            throw UpdateException(ErrorKind.STORAGE, "note")
+        }
     }
 
     private fun partOf(file: ModelFile) = File(dir, file.name + PART)
 
     companion object {
         const val PART = ".part"
+
+        /**
+         * The pin note: `<name>.sha256` holds the SHA-256 the file was verified against when it was downloaded. Whoever uses
+         * the file reads this short note instead of hashing tens of megabytes again: a file is trusted only when its note
+         * equals the pin of the build that reads it.
+         */
+        const val PIN_SUFFIX = ".sha256"
+        private const val TMP = ".tmp"
+
+        /** The pin recorded for [name] in [dir], or null (no note, unreadable, or not a pin). Reads at most a few bytes. */
+        fun recordedPin(dir: File, name: String): String? = try {
+            val f = File(dir, name + PIN_SUFFIX)
+            if (!f.isFile || f.length() > 256) null else f.readText().trim().lowercase().takeIf { PIN.matches(it) }
+        } catch (_: IOException) {
+            null
+        }
+
+        /** [name] is in [dir] and was verified against [pin] (a malformed or empty pin is never in place). */
+        fun isInPlace(dir: File, name: String, pin: String): Boolean =
+            PIN.matches(pin) && File(dir, name).isFile && recordedPin(dir, name) == pin
+
+        private val PIN = Regex("[0-9a-f]{64}")
 
         /** Room left free besides the files: the phone must not be filled to the last byte by a download. */
         const val MARGIN = 50L shl 20

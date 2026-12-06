@@ -119,10 +119,14 @@ bool to_utf8(JNIEnv * env, jstring s, std::string & out) {
     return true;
 }
 
+// Flash attention for the models loaded from now on (WhisperContext.load sets it right before a load). Off by default;
+// see docs/VOICE.md, "Memory", for what it changes on a phone.
+std::atomic<bool> g_flash_attn{false};
+
 whisper_context_params model_params() {
     whisper_context_params cp = whisper_context_default_params();
     cp.use_gpu = false;     // CPU only: smaller, more predictable, no vendor drivers
-    cp.flash_attn = false;
+    cp.flash_attn = g_flash_attn.load();
     return cp;
 }
 
@@ -171,6 +175,11 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *, void *) {
 }
 
 // ---------------------------------------------------------------- speech model
+
+JNIEXPORT void JNICALL
+Java_io_github_namanwtf_kaon_voice_engine_WhisperNative_setFlashAttention(JNIEnv *, jclass, jboolean enabled) {
+    g_flash_attn.store(enabled == JNI_TRUE);
+}
 
 JNIEXPORT jlong JNICALL
 Java_io_github_namanwtf_kaon_voice_engine_WhisperNative_initFromAsset(JNIEnv * env, jclass, jobject assetManager, jstring path) {

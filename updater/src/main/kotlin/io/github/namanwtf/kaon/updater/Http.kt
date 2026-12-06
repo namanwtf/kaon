@@ -132,12 +132,18 @@ class Fetcher(
      * checks it ([ModelDownloader] verifies a SHA-256 and renames it). [part] is kept when the connection fails, so the next
      * try continues; it is deleted when the server's answer cannot be appended to it. Refuses a file longer than [maxBytes].
      * [progress] gets (bytes of the whole file so far, its total or -1). Returns the length of [part].
+     *
+     * The end of the file is known from the answer's `Content-Length` (or the total of its `Content-Range`); a body that ends
+     * before it is a broken connection (NETWORK, the part is kept). An answer that gives neither can only end by the connection
+     * closing, which looks the same as a cut: then [expectedBytes] (the size the caller expects, -1 when unknown) decides, and a
+     * shorter body is treated as cut off too, so the next try continues it instead of throwing it away after a failed hash.
      */
     fun downloadResumable(
         url: String,
         part: File,
         maxBytes: Long,
         cancel: CancelToken,
+        expectedBytes: Long = -1,
         progress: (Long, Long) -> Unit,
     ): Long {
         val have = if (part.isFile) part.length() else 0L
@@ -155,7 +161,11 @@ class Fetcher(
                 part.delete()
                 throw UpdateException(ErrorKind.BAD_RESPONSE, "range")
             }
-            val total = if (response.contentLength >= 0) start + response.contentLength else -1L
+            val total = when {
+                response.contentLength >= 0 -> start + response.contentLength
+                continuing -> rangeTotal(response.header("Content-Range"))
+                else -> -1L
+            }
             if (total > maxBytes) {
                 part.delete()
                 throw UpdateException(ErrorKind.TOO_LARGE)
@@ -173,9 +183,14 @@ class Fetcher(
                 throw UpdateException(ErrorKind.STORAGE, e.javaClass.simpleName, e)
             }
             if (total >= 0 && start + written != total) throw UpdateException(ErrorKind.NETWORK, "cut off")
+            if (total < 0 && expectedBytes > 0 && start + written < expectedBytes) throw UpdateException(ErrorKind.NETWORK, "cut off")
             start + written
         }
     }
+
+    /** The total of a `Content-Range: bytes 100-199/200` header, or -1 (missing, or `*`). */
+    private fun rangeTotal(header: String?): Long =
+        header?.substringAfterLast('/', "")?.trim()?.toLongOrNull() ?: -1L
 
     /** The first byte of a `Content-Range: bytes 100-199/200` header, or -1. */
     private fun rangeStart(header: String?): Long {

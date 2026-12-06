@@ -29,6 +29,9 @@ class ModelDownloaderTest {
         val requests = ArrayList<Pair<String, Map<String, String>>>()
         var ignoreRange = false
         var cutAfter: Int = -1 // the connection breaks after this many bytes of a body (once)
+        var endAfter: Int = -1 // the body simply ends after this many bytes (once), as a closed connection without a length does
+        var noLength = false // no Content-Length (a body that ends when the connection closes)
+        var rangeStartOffset = 0 // a 206 whose Content-Range starts somewhere else than asked
         var onBody: (() -> Unit)? = null
 
         fun serve(name: String, bytes: ByteArray) {
@@ -47,18 +50,24 @@ class ModelDownloaderTest {
             if (range != null && !ignoreRange) {
                 val from = range.removePrefix("bytes=").removeSuffix("-").toInt()
                 if (from >= bytes.size) return reply(416, ByteArray(0))
-                return reply(206, bytes.copyOfRange(from, bytes.size), mapOf("Content-Range" to "bytes $from-${bytes.size - 1}/${bytes.size}"))
+                val said = from + rangeStartOffset
+                return reply(206, bytes.copyOfRange(from, bytes.size), mapOf("Content-Range" to "bytes $said-${bytes.size - 1}/${if (noLength) "*" else bytes.size}"))
             }
             return reply(200, bytes)
         }
 
         private fun reply(status: Int, body: ByteArray, headers: Map<String, String> = emptyMap()) = object : HttpResponse {
             override val status = status
-            override val contentLength = body.size.toLong()
+            override val contentLength = if (noLength) -1L else body.size.toLong()
             override fun header(name: String) = headers.entries.firstOrNull { it.key.equals(name, true) }?.value
             override val body: InputStream
                 get() {
                     onBody?.invoke()
+                    val end = endAfter
+                    if (end >= 0) {
+                        endAfter = -1
+                        return ByteArrayInputStream(body.copyOf(minOf(end, body.size)))
+                    }
                     val cut = cutAfter
                     if (cut < 0) return ByteArrayInputStream(body)
                     cutAfter = -1
@@ -89,6 +98,7 @@ class ModelDownloaderTest {
 
     private fun kind(block: () -> Unit) = assertFailsWith<UpdateException> { block() }.error.kind
     private fun names() = dir.listFiles().orEmpty().map { it.name }.sorted()
+    private val notes = listOf(VoiceModelSource.SPEECH, VoiceModelSource.VAD).map { it + ModelDownloader.PIN_SUFFIX }
 
     @Test
     fun downloadsBothFilesFromTheFixedReleaseVerifiesThemAndLeavesNothingElse() {
@@ -96,7 +106,9 @@ class ModelDownloaderTest {
         downloader().download(CancelToken()) { done, all -> seen += done to all }
         assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech))
         assertTrue(File(dir, VoiceModelSource.VAD).readBytes().contentEquals(vad))
-        assertEquals(listOf(VoiceModelSource.SPEECH, VoiceModelSource.VAD).sorted(), names(), "no .part file stays")
+        assertEquals((listOf(VoiceModelSource.SPEECH, VoiceModelSource.VAD) + notes).sorted(), names(), "no .part file stays; each file has its pin note")
+        assertEquals(hex(speech), File(dir, VoiceModelSource.SPEECH + ModelDownloader.PIN_SUFFIX).readText())
+        assertTrue(ModelDownloader.isInPlace(dir, VoiceModelSource.SPEECH, hex(speech)))
         assertEquals("https://github.com/namanwtf/kaon/releases/download/voice-models-1/ggml-base-q5_1.bin", http.requests.first().first)
         assertEquals((speech.size + vad.size).toLong(), seen.last().first)
         assertTrue(seen.zipWithNext().all { (a, b) -> b.first >= a.first }, "progress only goes forward")
@@ -184,6 +196,59 @@ class ModelDownloaderTest {
         assertTrue(real.all { it.approxBytes < it.maxBytes })
         assertEquals(listOf("ggml-base-q5_1.bin", "ggml-silero-v6.2.0.bin"), real.map { it.name })
         assertFalse(ModelFile("x", "A".repeat(64), 1, 2).pinned, "pins are lower-case hex, as tools/voice/models.sha256 writes them")
+    }
+
+    @Test
+    fun aFileWithoutItsNoteOrWithAnotherPinsNoteIsMissingAndReplaced() {
+        downloader().download(CancelToken())
+        File(dir, VoiceModelSource.SPEECH + ModelDownloader.PIN_SUFFIX).delete()
+        assertEquals(listOf(VoiceModelSource.SPEECH), downloader().missing().map { it.name }, "no note: not trusted")
+        File(dir, VoiceModelSource.SPEECH + ModelDownloader.PIN_SUFFIX).writeText("f".repeat(64))
+        assertEquals(listOf(VoiceModelSource.SPEECH), downloader().missing().map { it.name }, "another pin's note: not trusted")
+        File(dir, VoiceModelSource.SPEECH).writeBytes(ByteArray(10)) // and the file itself is not the pinned one
+        http.requests.clear()
+        downloader().download(CancelToken())
+        assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech), "downloaded again and replaced")
+        assertTrue(downloader().missing().isEmpty())
+        assertFalse(ModelDownloader.isInPlace(dir, VoiceModelSource.SPEECH, ""), "an empty pin is never in place")
+        assertEquals(null, ModelDownloader.recordedPin(dir, "nothing.bin"))
+    }
+
+    @Test
+    fun aBodyWithoutALengthThatEndsEarlyIsKeptAsAPartAndContinued() {
+        http.noLength = true
+        http.endAfter = 120_000
+        assertEquals(ErrorKind.NETWORK, kind { downloader().download(CancelToken()) })
+        val part = File(dir, VoiceModelSource.SPEECH + ModelDownloader.PART)
+        assertEquals(120_000L, part.length(), "not hashed and thrown away: kept to continue")
+        http.requests.clear()
+        downloader().download(CancelToken())
+        assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech))
+        assertEquals("bytes=120000-", http.requests.first { it.first.startsWith(cdn) }.second["Range"])
+    }
+
+    @Test
+    fun aResumedAnswerThatStartsElsewhereDeletesThePartAndTheNextTryStartsClean() {
+        http.cutAfter = 100_000
+        runCatching { downloader().download(CancelToken()) }
+        http.rangeStartOffset = 5
+        assertEquals(ErrorKind.BAD_RESPONSE, kind { downloader().download(CancelToken()) })
+        assertFalse(File(dir, VoiceModelSource.SPEECH + ModelDownloader.PART).exists(), "bytes that do not fit are not appended")
+        http.rangeStartOffset = 0
+        http.requests.clear()
+        downloader().download(CancelToken())
+        assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech))
+        assertEquals(null, http.requests.first { it.first.startsWith(cdn) }.second["Range"], "a clean start")
+    }
+
+    @Test
+    fun aPartWithForeignBytesFailsItsHashIsDeletedAndTheNextTryStartsClean() {
+        dir.mkdirs()
+        File(dir, VoiceModelSource.SPEECH + ModelDownloader.PART).writeBytes(Random(99).nextBytes(50_000))
+        assertEquals(ErrorKind.CHECKSUM_MISMATCH, kind { downloader().download(CancelToken()) })
+        assertEquals(emptyList(), names(), "neither the foreign part nor a final file stays")
+        downloader().download(CancelToken())
+        assertTrue(File(dir, VoiceModelSource.SPEECH).readBytes().contentEquals(speech))
     }
 
     @Test
