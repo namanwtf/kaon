@@ -3,4 +3,12 @@
     <style name="Theme.Kaon" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/kaon_window_dark</item>
     </style>
+
+    <!-- Voice typing's setup: a card over a dimmed screen (the app being typed in stays visible behind it). -->
+    <style name="Theme.Kaon.Setup" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
 </resources>

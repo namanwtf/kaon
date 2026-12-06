@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -50,7 +51,9 @@ import io.github.namanwtf.kaon.ui.state.Credits
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.DictionaryNotice
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
+import io.github.namanwtf.kaon.ui.state.BuiltInVoice
 import io.github.namanwtf.kaon.ui.state.NoUpdates
+import io.github.namanwtf.kaon.ui.state.SpeechModelState
 import io.github.namanwtf.kaon.ui.state.UpdatesHost
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import kotlinx.coroutines.Dispatchers
@@ -68,38 +71,91 @@ fun VoiceScreen(
     onBack: () -> Unit,
     /** Downloads and installs the add-on inside the app (see [VoiceAddonCards]); [onInstall] is only the fallback, the download page in the browser. */
     addonInstall: UpdatesHost = NoUpdates,
+    /** Voice typing built into the keyboard (the app passes it); null: the add-on screen exactly as in 0.1.6. */
+    builtIn: BuiltInVoice? = null,
 ) {
+    if (builtIn != null) {
+        BuiltInVoiceScreen(model, state, builtIn, canInstall, canOpenSetup, onInstall, onOpenSetup, onBack, addonInstall)
+        return
+    }
     // Everything about the add-on's behaviour is only claimed once something reports that the add-on exists: it is
     // installed, or there is somewhere to download it from. Until then the screen just says it is not available.
     val available = state != VoiceAddonState.NOT_INSTALLED || canInstall
     SettingsScaffold(stringResource(R.string.ui_voice_title), onBack) {
         BodyNote(stringResource(if (available) R.string.ui_voice_intro else R.string.ui_voice_intro_unavailable))
         VoiceAddonCards(state, available, canOpenSetup, canOpenPage = canInstall, install = addonInstall, onOpenSetup = onOpenSetup, onOpenPage = onInstall)
-        if (available) {
-            SectionTitle(stringResource(R.string.ui_voice_section_dictation))
-            SettingsGroup {
-                PrefSwitchRow(model, R.string.ui_voice_key, KaonPrefs::voiceKey, summary = R.string.ui_voice_key_summary)
-                RowDivider()
-                PrefSwitchRow(model, R.string.ui_voice_strip_mic, KaonPrefs::stripMic, summary = R.string.ui_voice_strip_mic_summary)
-                RowDivider()
-                PrefSwitchRow(model, R.string.ui_voice_live, KaonPrefs::voiceLiveText, summary = R.string.ui_voice_live_summary)
-                RowDivider()
-                PrefSwitchRow(model, R.string.ui_voice_auto_language, KaonPrefs::voiceAutoLanguage, summary = R.string.ui_voice_auto_language_summary)
-            }
-            SectionTitle(stringResource(R.string.ui_voice_how_title))
-            BodyNote(stringResource(R.string.ui_voice_how_body))
-            SectionTitle(stringResource(R.string.ui_voice_privacy_title))
-            SettingsGroup {
-                Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    GlyphIcon(Glyph.SHIELD, MaterialTheme.colorScheme.primary, size = 28.dp)
-                    Text(
-                        stringResource(R.string.ui_voice_privacy_body),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+        if (available) VoiceSettingsSections(model, R.string.ui_voice_privacy_title, R.string.ui_voice_privacy_body)
+    }
+}
+
+/** The dictation switches, "how it works" and the privacy note: the same on both voice screens (the note's words differ). */
+@Composable
+private fun ColumnScope.VoiceSettingsSections(model: PrefsModel, @StringRes privacyTitle: Int, @StringRes privacyBody: Int) {
+    SectionTitle(stringResource(R.string.ui_voice_section_dictation))
+    SettingsGroup {
+        PrefSwitchRow(model, R.string.ui_voice_key, KaonPrefs::voiceKey, summary = R.string.ui_voice_key_summary)
+        RowDivider()
+        PrefSwitchRow(model, R.string.ui_voice_strip_mic, KaonPrefs::stripMic, summary = R.string.ui_voice_strip_mic_summary)
+        RowDivider()
+        PrefSwitchRow(model, R.string.ui_voice_live, KaonPrefs::voiceLiveText, summary = R.string.ui_voice_live_summary)
+        RowDivider()
+        PrefSwitchRow(model, R.string.ui_voice_auto_language, KaonPrefs::voiceAutoLanguage, summary = R.string.ui_voice_auto_language_summary)
+    }
+    SectionTitle(stringResource(R.string.ui_voice_how_title))
+    BodyNote(stringResource(R.string.ui_voice_how_body))
+    SectionTitle(stringResource(privacyTitle))
+    SettingsGroup {
+        Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            GlyphIcon(Glyph.SHIELD, MaterialTheme.colorScheme.primary, size = 28.dp)
+            Text(
+                stringResource(privacyBody),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+/**
+ * Settings, Voice typing with voice typing built in: the speech model first (download, progress, remove; "stopped working"
+ * with Try again after a crash), the microphone permission, and below them the Kaon Voice add-on, only for people who have
+ * it: while the model is not downloaded the mic key can use it if they choose so ("Use Kaon Voice for now", also offered by
+ * the setup screen); once the model is there, a note says it can be uninstalled. The add-on is no longer offered for download
+ * to people who do not have it.
+ */
+@Composable
+private fun BuiltInVoiceScreen(
+    model: PrefsModel,
+    state: VoiceAddonState,
+    builtIn: BuiltInVoice,
+    canInstall: Boolean,
+    canOpenSetup: Boolean,
+    onInstall: () -> Unit,
+    onOpenSetup: () -> Unit,
+    onBack: () -> Unit,
+    addonInstall: UpdatesHost,
+) {
+    val speech = builtIn.speech.state
+    val modelReady = speech is SpeechModelState.Ready
+    SettingsScaffold(stringResource(R.string.ui_voice_title), onBack) {
+        BodyNote(stringResource(R.string.ui_voice_intro_builtin))
+        SpeechModelCards(builtIn)
+        if (state != VoiceAddonState.NOT_INSTALLED) {
+            SectionTitle(stringResource(R.string.ui_voice_addon_section))
+            if (modelReady) {
+                AddonCard(stringResource(R.string.ui_voice_addon_not_needed), Glyph.INFO, MaterialTheme.colorScheme.surfaceContainer to MaterialTheme.colorScheme.onSurface, Modifier) {
+                    KaonTonalButton(stringResource(R.string.ui_voice_addon_uninstall), builtIn.onUninstallAddon)
                 }
+            } else {
+                BodyNote(stringResource(R.string.ui_voice_addon_fallback))
+                // the user's choice (also offered by the setup screen): the mic key uses the add-on until the model is downloaded
+                SettingsGroup {
+                    PrefSwitchRow(model, R.string.ui_voice_use_addon, KaonPrefs::voiceUseAddon, summary = R.string.ui_voice_use_addon_summary)
+                }
+                VoiceAddonCards(state, true, canOpenSetup, canOpenPage = canInstall, install = addonInstall, onOpenSetup = onOpenSetup, onOpenPage = onInstall)
             }
         }
+        VoiceSettingsSections(model, R.string.ui_voice_privacy_builtin_title, R.string.ui_voice_privacy_builtin_body)
     }
 }
 

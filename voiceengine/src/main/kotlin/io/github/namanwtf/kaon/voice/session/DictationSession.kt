@@ -45,6 +45,15 @@ interface SessionListener {
 
     /** Exactly once, last. */
     fun onEnded(reason: EndReason)
+
+    /**
+     * On the decode thread, right before the speech model is loaded (not called when the session ended first). The keyboard's
+     * built-in engine writes its crash sentinel here, durably and off the main thread.
+     */
+    fun onModelLoading() {}
+
+    /** At most once: the loaded model returned from a transcription (with or without text), so loading and running it worked. */
+    fun onModelRan() {}
 }
 
 data class SessionConfig(
@@ -173,7 +182,14 @@ class DictationSession(
 
     private fun loadModel() {
         if (cancelled.get()) return
-        val r = loadRecognizer()
+        try { listener.onModelLoading() } catch (_: Throwable) {}
+        // A library that does not load (UnsatisfiedLinkError) or a model that does not fit in memory is an Error, not an
+        // Exception: thrown on this executor's thread it would end the whole process (the keyboard, when it runs in-process).
+        val r = try {
+            loadRecognizer()
+        } catch (t: Throwable) {
+            null
+        }
         if (r == null) {
             modelFailed = true
             emitError(VoiceError.MODEL_FAILED, "the speech model could not be loaded")
@@ -308,6 +324,7 @@ class DictationSession(
                 if (cancelled.get() || gen != generation) return@execute
                 val rec = recognizer ?: return@execute
                 val res = rec.transcribe(pcm, pcm.size, config.language, config.threads, true, config.prompt, gen)
+                if (res != null) modelRan()
                 if (res != null && gen == generation && !cancelled.get()) {
                     val text = cleaner.clean(res.text, res.language)
                     if (text.isNotEmpty()) emit { listener.onPartial(text) }
@@ -329,6 +346,7 @@ class DictationSession(
             val rec = recognizer ?: return@execute
             try {
                 val res = rec.transcribe(pcm, length, config.language, config.threads, false, config.prompt)
+                if (res != null) modelRan()
                 if (res != null && !cancelled.get()) {
                     val text = cleaner.clean(res.text, res.language)
                     if (text.isNotEmpty()) {
@@ -378,6 +396,12 @@ class DictationSession(
             reason == EndReason.MAX_DURATION && delivered.get() == 0 -> EndReason.NO_SPEECH
             else -> reason
         }
+    }
+
+    private val ran = AtomicBoolean(false)
+
+    private fun modelRan() {
+        if (ran.compareAndSet(false, true)) try { listener.onModelRan() } catch (_: Throwable) {}
     }
 
     private inline fun emit(block: () -> Unit) {

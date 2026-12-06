@@ -1,6 +1,6 @@
-// Kaon Voice: the optional dictation add-on. A separate APK so the keyboard stays small, has no RECORD_AUDIO and
-// holds INTERNET only for its user-tapped update check, and the speech model ships only to people who
-// want it. This module has RECORD_AUDIO and no INTERNET. See docs/VOICE.md.
+// Kaon Voice: the older, optional dictation add-on (a separate APK with the speech model bundled). From 0.1.7 the keyboard has
+// voice typing built in (the same engine, :voiceengine, with the model downloaded on the first use); the add-on keeps working
+// for people who already have it and is still built. This module has RECORD_AUDIO and no INTERNET. See docs/VOICE.md.
 plugins {
     id("com.android.application")
 }
@@ -18,6 +18,7 @@ val whisperCppTag = "v1.9.6"
 android {
     namespace = "io.github.namanwtf.kaon.voice"
     compileSdk = 37
+    // the native library comes from :voiceengine; the NDK is still named here so that packaging can strip its debug symbols
     ndkVersion = "28.0.13004108"
 
     splits {
@@ -39,18 +40,6 @@ android {
             ndk { abiFilters += kaonAbis }
         }
         buildConfigField("String", "WHISPER_CPP_TAG", "\"$whisperCppTag\"")
-        externalNativeBuild {
-            cmake {
-                arguments += listOf("-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
-            }
-        }
-    }
-
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
-        }
     }
 
     // Release signing: same keystore and environment variables as the keyboard (see .github/workflows/release.yml).
@@ -137,6 +126,7 @@ androidComponents {
 dependencies {
     implementation(project(":voiceclient"))
     implementation(project(":voicecleanup"))
+    implementation(project(":voiceengine")) // whisper.cpp (JNI), voice activity, microphone, the dictation session
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.4.0")
     testImplementation("junit:junit:4.13.2")

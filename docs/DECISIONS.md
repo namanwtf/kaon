@@ -24,6 +24,9 @@ sandbox Kaon was built in could not reach huggingface.co or osf.io to confirm th
 neural model cannot load.
 
 ## Voice: separate add-on APK, no INTERNET for the add-on
+*Superseded on 2026-12-06 by "Voice typing is built into the keyboard" below: the keyboard now holds `RECORD_AUDIO` and runs the
+same engine itself. Kept for the history; the add-on still exists for people who have it.*
+
 The keyboard APK declared no INTERNET permission (until 0.1.3, see "In-app updates" below), and no RECORD_AUDIO. Dictation runs in a separate "Kaon
 Voice" add-on (whisper.cpp + Silero VAD, multilingual base model bundled in the add-on) that owns the microphone
 permission, has no INTERNET permission (and still has none), and only talks to a Kaon keyboard signed with the same
@@ -153,3 +156,48 @@ content (no word, app, field kind or time of a key press); they live in a privat
 or share path; and they are strictly less sensitive than the learned-words store, which already holds the words themselves and
 is on by default. The switch is on the page itself, one tap away, and turning it off keeps what was counted until Reset. To start
 off instead, change `PrefsStatsStore.DEFAULT_ENABLED` to `false` (one line in `stats/StatsStore.kt`); nothing else depends on it.
+
+## Voice typing is built into the keyboard: one app, the model downloaded once (2026-12-06)
+**Date:** 2026-12-06. **Decided by:** the project owner, in these words: "voice is built into the keyboard. One app. Kaon asks
+for microphone permission. The first time the user taps the mic, Kaon offers to download the offline speech model (about 57 MB)
+once; audio never leaves the phone; the keyboard APK stays small." **This reverses** the rule above that the keyboard never
+holds `RECORD_AUDIO`.
+
+*Why.* With the add-on installed, a tap on the mic key did "nothing" on the owner's Android 16 foldable. A second app that has
+to be installed, opened once, granted the microphone and then bound across apps has too many ways to fail quietly (see
+VOICE.md, "Why a tap could do nothing"). One app removes the cross-app binding, the second permission prompt and the second
+install.
+
+*What was chosen.* The add-on's engine (whisper.cpp, the Silero voice detector, the clean-up) is now a library module,
+`:voiceengine`, used by both the keyboard and the add-on. The keyboard runs it in its own process, only after a tap on the
+mic key, only while the keyboard is on screen, and frees the model when the dictation ends; nothing is loaded when the keyboard
+starts. The mic key is on the keyboard from a fresh install (the *Microphone key* switch, in fields that take dictation, on
+phones the native library is built for). On its first tap a small Kaon screen asks for the microphone (Allow / Not now;
+Android's app settings when it will not ask again), then offers the speech model: about 57 MB, downloaded once from the fixed
+GitHub release `voice-models-1` of this repository, checked against the SHA-256 pins compiled into the app
+(`tools/voice/models.sha256`), kept in the app's private no-backup folder. The APK carries the native library only (see VOICE.md for the sizes), not the model.
+
+*The old add-on.* Someone who has the Kaon Voice add-on and has not downloaded the model gets Kaon's own setup on the mic tap
+(the owner's decision after review: the add-on had kept the built-in path out of sight), with **Use the Kaon Voice app for
+now**, remembered until the model is downloaded (also a switch in Settings, Voice typing); every failure of the add-on leads
+to the built-in setup. Once the model is downloaded the keyboard uses its own engine, and Settings, Voice typing says the add-on can be
+uninstalled (the button opens its page in Android's settings: an uninstall request would need `REQUEST_DELETE_PACKAGES`, one
+more permission). The in-app "Download add-on" is no longer offered to people who do not have it. The add-on APK is still
+built; whether releases keep shipping it is decided later.
+
+*Rules kept, and checked in CI.* `tools/privacy_check.py` lets the keyboard hold `RECORD_AUDIO` and still fails it (and the
+add-on) on any foreground service, `SYSTEM_ALERT_WINDOW`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` or any other new permission; the
+setup screen must not be exported. No network code outside `:updater`; the model download uses the updater's fetcher with the
+same four GitHub hosts and HTTPS only, and no new host. The keyboard's code reaches the setup screen by a component name kept in
+a string resource, never by naming it, so it still cannot reach the download code (closure check). The microphone stops when
+the user taps again, types, switches fields, hides the keyboard, or turns the screen off; a fold or unfold keeps it going, as
+before.
+
+*Alternatives considered.* (1) Keep the add-on and fix its binding: the cross-app microphone rules of Android 14 to 16 and
+vendor "auto-start" blocks are outside Kaon's control, and the owner wants one app. (2) Bundle the model in the APK: about 60 MB
+more for everyone, including people who never dictate. (3) Download from huggingface.co: a new host. (4) Ask GitHub's API for
+the release and take its asset links: one more request and a rate limit, while the pins in the app decide what is accepted
+anyway; the fixed links were chosen.
+
+*Cost.* The process that sees every keystroke now also holds the microphone permission. Android shows its own indicator while
+the microphone is open. What runs is the same code the add-on ran, and nothing of it has run on a real phone in this build yet.

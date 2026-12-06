@@ -1,18 +1,137 @@
-# Kaon Voice: offline dictation add-on
+# Voice typing
 
-Dictation for the Kaon keyboard is a **separate small app**, `Kaon Voice`
-(`io.github.namanwtf.kaon.voice`), not part of the keyboard APK. It runs OpenAI's Whisper speech model through
-[whisper.cpp](https://github.com/ggml-org/whisper.cpp) entirely on the phone.
+Voice typing is **built into the keyboard** (since the owner's decision of 2026-12-06, [DECISIONS.md](DECISIONS.md)). It runs
+OpenAI's Whisper speech model through [whisper.cpp](https://github.com/ggml-org/whisper.cpp) entirely on the phone, inside the
+keyboard's own process. The model is not in the APK: it is downloaded once, on the user's tap. The older separate app, the
+`Kaon Voice` add-on (`io.github.namanwtf.kaon.voice`), can still be used by people who have it until the model is
+downloaded, when they choose it on the setup screen ("Use the Kaon Voice app for now"); the sections after "Built in" describe
+it.
 
-## Why a separate add-on
+## Built in
+
+**The mic key.** It is on the keyboard when the *Microphone key* switch is on (the default), the field takes dictation (not
+in password, email, web address, number and phone fields) and the phone is one the native library is built for (arm64-v8a,
+armeabi-v7a, x86_64). Nothing has to be set up first: on a fresh install the key is there and its first tap starts the setup.
+This is one rule, `voiceOffered()` in `dictation/VoiceKeyboardGlue.kt`, for every place that offers dictation.
+
+**First tap of the mic key.** If Kaon may not use the microphone yet, or the speech model is not on the phone, the strip says
+so with a **Set up** button and a small Kaon screen opens at once (`ui/VoiceSetupActivity`, a card over the app being typed
+in, in the user's Kaon theme): first *"To turn your speech into text, Kaon needs the microphone. It listens only while you
+dictate, and what you say never leaves this phone."* with **Allow** / **Not now** (Android's dialog; when Android will not
+ask again, **Open settings** opens Kaon's page in Android's settings); then *"Voice typing needs a speech model of about 57 MB.
+Kaon downloads it once from its release page on GitHub, checks it, and keeps it on this phone. Wi-Fi is recommended."* with
+**Download** / **Cancel**, a progress bar, Cancel during the download, and the reason with **Try again** after a failure;
+then "Voice typing is ready". Someone who has a trusted Kaon Voice add-on installed is also offered **Use the Kaon Voice app
+for now** on the microphone and download steps: the choice (`voice_use_addon`, also a switch in Settings, Voice typing) is
+remembered until the model is downloaded, which clears it. Nothing is asked at install or when the keyboard starts. The screen is not exported, and the
+keyboard starts it by a component name kept in a string resource (`VoiceSetupLauncher`, `voice_setup_component`), so the
+keyboard's code never refers to the settings side that holds the download code.
+
+**The engine.** `:voiceengine` is the add-on's engine as a library (microphone capture, Silero voice detector, endpointer,
+whisper.cpp through JNI, the clean-up), used by the keyboard (`dictation/BuiltInEngine`) and by the add-on. A dictation
+creates a session, the session opens the microphone and loads the model on its own thread while it already records, and when
+it ends it releases the microphone and frees the model; between dictations nothing is loaded and no thread runs. The voice
+detector is opened on first use, and a detector that cannot be loaded falls back to the energy detector. A model that cannot
+be loaded (a damaged file, not enough memory, a missing native library) ends the dictation with "The speech model could not
+be loaded. Download it again." and a Set up button, never with a crash. A native crash while the model runs (the process
+dies) is remembered by the same sentinel scheme as the swipe model's (own file `kaon_voice_guard`): the sentinel is written on
+the session's decode thread right before the model loads, and a first use counts as proven only when the model loaded **and**
+one transcription returned; any other ending (stopped while loading, no speech, an error) clears the sentinel without proving
+anything. After a crash the built-in engine is off on that phone: the tap uses an installed add-on if there is one; otherwise
+the strip says "Voice typing stopped working on this phone, so it is off. Tap Set up to try again." and the setup screen (and
+Settings, Voice typing) show **Try again**, which forgets the verdict (the next dictation is again a guarded first use; a
+second crash switches it off again). An update of Kaon or of the system also clears it, as before. A new dictation is not
+started while the previous one is still freeing its microphone and model ("Still finishing the last dictation"), so two
+models are never in memory together.
+
+**When the microphone stops.** A second tap (the words are written), typing, another field, the keyboard hiding, closing the
+input, and the screen going off (seen by the keyboard's own root view, `View.onScreenStateChanged`: no broadcast receiver;
+nothing is written then). A fold, an unfold or a rotation does not stop it, as in 0.1.6: the system rebuilds the keyboard's
+window, the dictation keeps going in the same field and the new window shows it at once; if the system hides the keyboard
+during the fold, the hide stops it like any other hide. If the microphone does not start within 5 s the dictation ends
+with a message, and the add-on gets 8 s to answer (it used to wait for ever).
+
+**Which engine.** On every tap (`chooseVoiceRoute` in `KeyboardVoiceEngine`; no disk work on the tap: whether the verified
+model is there is read on a background thread when the field starts, `VoiceReadiness`): the downloaded model wins; without
+it, Kaon's own setup opens (microphone, then the download), also when an add-on is installed; the add-on is used only when the
+user chose "Use the Kaon Voice app for now", or when the built-in engine is off after a crash. Every failure of the add-on
+(it stopped, could not be bound, could not load its model, Android silenced its microphone, or it did not answer in 8 s)
+shows a message whose **Set up** button opens the built-in setup.
+
+**The download.** `updater/.../ModelDownload.kt` (`ModelDownloader`, the only network code is still in `:updater`), driven by
+`updates/SpeechModelController` on a tap in the setup screen or in Settings, Voice typing:
+
+| File | From | Pin | Cap |
+| --- | --- | --- | --- |
+| `ggml-base-q5_1.bin` (about 57 MB) | `https://github.com/namanwtf/kaon/releases/download/voice-models-1/ggml-base-q5_1.bin` | `422f1ae4...8898` | 80 MB |
+| `ggml-silero-v6.2.0.bin` (under 1 MB) | `https://github.com/namanwtf/kaon/releases/download/voice-models-1/ggml-silero-v6.2.0.bin` | `2aa269b7...6987` | 4 MB |
+
+* The pins are read from `tools/voice/models.sha256` when the app is built (`BuildConfig.VOICE_SPEECH_SHA256`,
+  `VOICE_VAD_SHA256`); a file without a 64-hex pin is never downloaded. A test checks the compiled pins against the file.
+* Fixed links, not GitHub's API: no request for the release document (and no rate limit), and what is accepted is decided by the
+  pins in the app, not by anything the release says. github.com redirects to `release-assets.githubusercontent.com` (or
+  `objects.githubusercontent.com`); every hop is checked against the updater's `HostPolicy.GITHUB` (the same four hosts, HTTPS
+  only, no new host), with the same generic User-Agent and no other header except `Range`.
+* Each file is written as `<name>.part` in `noBackupFilesDir/voice/`, then hashed; only a file whose SHA-256 matches its pin is
+  renamed (atomically, same folder) to its final name, and next to it a pin note `<name>.sha256` holds the pin it was verified
+  against. A file is trusted only when its note equals the pin of the running build (a file without a note, or verified for
+  another build's pin, counts as missing and is downloaded again); checking is a file lookup and a 64-byte read, never a hash
+  of the whole file. A broken connection
+  keeps the part and the next try asks for the rest with an HTTP range request (a server that sends the whole file instead
+  starts it over, and one whose answer starts at another byte than asked deletes the part); a body without a length that ends
+  before the file's known size is kept as a part and continued; a wrong hash, a file over its cap, or Cancel deletes the part. Before it starts it checks for the room
+  still needed plus 50 MB.
+* The release `voice-models-1` is a pre-release that is never marked latest, so the update check, which reads
+  `/releases/latest`, never sees it (and would refuse a non-version tag anyway). The job `voice-models` in
+  `.github/workflows/release.yml` creates it (or adds a missing file) from `tools/voice/fetch_models.sh --require-pinned` (the
+  Hugging Face files are taken at pinned commits), and checks what is published against the pins. It runs on main, or on a
+  manual run with its input `voice_models`; it is the only job besides the app release with write access, and an upload that
+  broke off (an asset stuck in the state `starter`) stops it with the command that deletes that asset.
+* **Remove speech model** in Settings, Voice typing deletes the files (after a confirmation); voice typing then asks again.
+
+**Settings, Voice typing.** The speech model (not downloaded with **Download speech model**, downloading with a percentage and
+Cancel, on the phone with its size and **Remove speech model**, or why the last download stopped), a card with **Allow
+microphone** while Kaon may not use it, **Voice typing stopped working** with **Try again** after a crash, the three existing
+switches unchanged, and, below the speech model and only for people who have the add-on: while the model is not downloaded,
+the switch **Use Kaon Voice for now** and the add-on's cards as in 0.1.6; once it is, a note that the add-on is no longer used with
+**Uninstall Kaon Voice** (it opens the add-on's page in Android's settings, where Uninstall is: an uninstall request from the
+app would need `REQUEST_DELETE_PACKAGES`). **Download add-on** is no longer offered to people who do not have it.
+
+**Sizes.** The APK carries `libkaonwhisper.so` for each ABI it ships (the numbers per ABI are in the release notes of the
+change that added it); the model is not in it.
+
+### Why a tap could do nothing (0.1.6, with the add-on installed)
+
+Found by reading the code path; none of it could be reproduced on a device here. Each now ends in a message with an action:
+
+1. A field where dictation is not allowed: `DictationController.begin()` went back to idle without a word
+   (`if (!host.canDictate()) { set(DictationUi.IDLE) ... }`). Now: "Voice typing does not work in this field."
+2. A binding that never connects: `bindService` returned true but `onServiceConnected` never came (a vendor "auto-start" or
+   "associated launch" block for another app's service, common on Chinese ROMs and some Samsung settings, or an add-on that
+   was installed and never opened). The strip stayed on "Starting the microphone..." for ever: there was no timeout. Now 8 s,
+   then "Kaon Voice did not answer. Set up the built-in voice typing instead." with Set up.
+3. The add-on ignores a caller it does not trust without any reply (`VoiceService.handle`: `if (!mayTalk(msg.sendingUid))
+   return`): a failed `getPackagesForUid` / `checkSignatures` gave the same endless "Starting". Covered by the same timeout.
+4. An add-on installed from the 0.1.6 settings and never opened has no microphone permission; its Open button starts another
+   app's activity from the keyboard, which Android may refuse. Built in, the permission is Kaon's own and asked by Kaon's screen.
+5. A native library or model that cannot be loaded throws an `Error` (`UnsatisfiedLinkError`, `OutOfMemoryError`), which the
+   add-on's `catch (e: Exception)` and its decode thread did not catch: the add-on process died, and the keyboard showed only
+   "Dictation did not work". The engine now catches `Throwable` at the model load (built in and in the add-on).
+6. The microphone capability passed by `BIND_INCLUDE_CAPABILITIES` from the input method to another app's service has never
+   been verified on Android 14 to 16; silenced audio ended after 2 s with "Android blocked the microphone here". Built in, the
+   input method records itself, the way other keyboards do.
+7. While the emoji search is open the mic does nothing on purpose (`onMic`: the keys type into the search). Unchanged.
+
+## Why it was a separate add-on (until 2026-12-06)
 
 * **A small keyboard APK.** The multilingual Whisper base model is about 57 MB. Bundled into the keyboard it would
   make every install many times bigger for the people who never dictate. The keyboard APK stays free of it (the
   add-on is about 60 MB on its own; the keyboard ships its own, much smaller, models and dictionaries).
-* **A keyboard with no microphone and almost no network.** The keyboard declares no `RECORD_AUDIO`. Since 0.1.3 it does
+* **A keyboard with no microphone and almost no network.** (No longer: the keyboard holds `RECORD_AUDIO` since 2026-12-06.)
+  The keyboard declared no `RECORD_AUDIO`. Since 0.1.3 it does
   declare `INTERNET`, for one thing only: the update check the user taps in Settings, Updates ([UPDATES.md](UPDATES.md)).
-  CI (`tools/privacy_check.py`) fails the build if `RECORD_AUDIO` appears in the keyboard APK, or if `INTERNET` appears
-  without the update-check flag. The add-on holds the only microphone permission, has **no `INTERNET`**, and CI fails if
+  CI (`tools/privacy_check.py`) failed the build if `RECORD_AUDIO` appeared in the keyboard APK (now allowed, with no
+  foreground service or other background permission), or if `INTERNET` appears without the update-check flag. The add-on holds the only microphone permission, has **no `INTERNET`**, and CI fails if
   it ever declares `INTERNET` or anything but `RECORD_AUDIO`; so audio and dictated text cannot leave the phone from the
   add-on. A keyboard sees every keystroke including passwords; keeping the microphone and the 50 MB native model out of
   that process keeps its attack surface and its audit story small. From 0.1.6 the keyboard can download and install the
@@ -107,8 +226,8 @@ The code is in `app/.../dictation/` (`DictationController`, `DictationText`, `Ka
 
 **The mic key.** On the letters pages of a plain text field, a microphone key sits between the language-switch key and
 the space bar (the space bar gives up the width). It exists only when the *Microphone key* switch (Settings, Voice
-typing, on by default) is on **and** the add-on is installed (state is not `NOT_INSTALLED`); with no add-on the keyboard
-is exactly as before. It is not shown in password, email, web-address, number or other fields that do not take free
+typing, on by default) is on **and** voice typing is usable: the speech model is downloaded, or the add-on is installed
+(state is not `NOT_INSTALLED`); with neither the keyboard is exactly as before. It is not shown in password, email, web-address, number or other fields that do not take free
 text (`InputProfile.allowsDictation`), and the same check is repeated when a result arrives, so a dictation started in
 one field is never inserted into another.
 
@@ -131,11 +250,12 @@ type or id does), hiding the keyboard or closing the input cancels it in every s
 partial text in the suggestion strip), `WORKING` (a spinning arc), `ERROR` (a message and, where there is one, an
 action button in the strip). Errors: add-on missing (button: Get add-on, opens the release page in the browser),
 signed with a different key (the same button), add-on too old, microphone permission not granted or model missing
-(button: Open, starts the add-on's onboarding activity, which is where `RECORD_AUDIO` is requested: the keyboard never
-asks), microphone busy, no speech heard, other failure. Transient errors clear themselves after 4 s. The screen-reader
+(button: Open, starts the add-on's onboarding activity, which is where the add-on's `RECORD_AUDIO` is requested; built in,
+Kaon's own setup screen asks for Kaon's), microphone busy, no speech heard, other failure. Transient errors clear themselves after 4 s. The screen-reader
 descriptions of the key and strip follow the state, and changes are announced.
 
-**Battery.** No polling, no timers while idle. The mic animation runs only while the state is `LISTENING` or `WORKING`,
+**Battery.** No polling, no timers while idle (the only other timer is the one-shot "did not answer" timeout while a
+dictation starts, cancelled as soon as it records or ends). The mic animation runs only while the state is `LISTENING` or `WORKING`,
 the keyboard is visible and the system animations are enabled; it is throttled to about 30 frames per second and
 stops when the window is hidden. The only timer is the 4 s one-shot that clears a transient error.
 
@@ -157,7 +277,7 @@ capitalisation are not applied a second time.
 **Learning.** Dictated words are added to the on-device user dictionary only outside incognito mode, password fields and fields that ask for no suggestions
 (`TYPE_TEXT_FLAG_NO_SUGGESTIONS`), at most 60 words per dictation.
 
-**Settings.** *Voice typing* (home screen) explains the add-on, shows its state (not installed, installed, needs setup,
+**Settings (the add-on's cards, as in 0.1.6; shown now only to people who have the add-on, see "Built in").** *Voice typing* (home screen) explains the add-on, shows its state (not installed, installed, needs setup,
 signed with a different key), has *Download add-on (about 60 MB)* (one tap: the latest release is asked for, the add-on is
 downloaded and verified, and Android's installer asks for confirmation; progress and Cancel are shown, and nothing is
 requested before the tap), *Check for add-on update* / *Update add-on* when it is installed, a small *Open the download page
@@ -238,6 +358,10 @@ method, which is visible while the keyboard is shown.
 
 ## Privacy facts
 
+* Built in: the keyboard holds `RECORD_AUDIO` and uses it only in a dictation the user started, with the keyboard on screen.
+  `tools/privacy_check.py` allows it for the keyboard and still fails any foreground service (any type), `SYSTEM_ALERT_WINDOW`,
+  `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` or other new permission, and an exported setup screen. Audio is never written to disk
+  or logged; the model file is the only thing downloaded, once, on a tap.
 * The add-on has **no `INTERNET`** permission (and none for network state), so it cannot upload audio or text.
   `tools/privacy_check.py --voice` allows `RECORD_AUDIO` and nothing else, in CI and in the release job; `--allow`
   can never grant `RECORD_AUDIO` (or `INTERNET` or `REQUEST_INSTALL_PACKAGES`) to any other APK, and `--updater` cannot be
@@ -322,7 +446,7 @@ Romanised dictation is not built: it would need a transliteration step after rec
 spelling per word would have to be shown or learned, since Hinglish has no standard spelling. Until then, the text that
 dictation inserts on that layout is Devanagari.
 
-## Latency, memory and battery (estimates, not measured)
+## Latency and battery (estimates, not measured)
 
 Nothing below was measured on a device; there was none. They are planning numbers from whisper.cpp's published
 behaviour, to be replaced by measurements.
@@ -332,12 +456,38 @@ behaviour, to be replaced by measurements.
   with 4 threads (the encoder pass over the 30 s window dominates and is fixed-cost); faster on flagships, slower on
   old 32-bit phones.
 * Partials: estimated every 1.5-2.5 s with the shortened window.
-* Memory while dictating: estimated 150-250 MB native (model plus compute buffers). Zero when idle.
+* Memory while dictating: see "Memory" below (measured on an emulator). Zero when idle.
 * Battery: dictation is short bursts of 2-4 CPU cores for a few seconds per utterance, then nothing. There is no
   background cost between dictations. The build targets baseline ARMv8 NEON; whisper.cpp's dot-product code paths are
   not enabled, so a variant built for `armv8.2-a+dotprod` selected at run time is a known follow-up that should cut
   inference time substantially on phones from 2018 on.
 * Size: add-on release APK, arm64: about 60 MB (1.8 MB code + 57 MB model + 0.9 MB VAD). Universal APK: about 65 MB.
+
+## Memory
+
+Measured by `VoiceModelOnDeviceTest` in the E2E workflow's keyboard job (run 47711401667, 2026-12-06): the API 34 x86_64
+emulator (4 GB RAM, 2 cores), the debug build of the keyboard app, `ggml-base-q5_1.bin` and the Silero detector downloaded with
+the app's own downloader from `voice-models-1` (60,592,851 bytes in 4.4 s, pins checked). One load, then a partial (shortened
+window) and a final transcription of a generated 3 s signal (silence and a 440 Hz tone, made in the test), 4 threads. PSS is
+what `dumpsys meminfo` reports, sampled every 200 ms; "Native Heap PSS" is `dumpsys meminfo` while the model was loaded;
+"allocated" is `Debug.getNativeHeapAllocatedSize()` sampled every 10 ms.
+
+| | flash attention off | flash attention on |
+| --- | --- | --- |
+| process PSS, peak over the baseline | +204 MB (192 to 397 MB) | +136 MB (204 to 340 MB) |
+| process PSS while loaded (`dumpsys meminfo`, TOTAL PSS) | 406 MB | 348 MB |
+| Native Heap PSS while loaded | 260 MB | 208 MB |
+| native heap allocated, peak over the baseline | +713 MB | +652 MB |
+| after close (allocated) | 49.6 MB (baseline 50.8) | 41.8 MB (baseline 49.6) |
+| load / partial + final | 54 ms / 35.8 s | 59 ms / 29.4 s |
+| text | "you" | "you" |
+
+* Flash attention is **on** (`WhisperContext.FLASH_ATTENTION`, also whisper.cpp's own default): about 55 MB less at the peak
+  (PSS and Native Heap PSS), a little faster, the same output. Both the keyboard and the add-on load with it.
+* "Allocated" is far above PSS because whisper.cpp reserves its compute and KV-cache buffers up front and touches only part
+  of them for a short dictation; what the phone really spends is the PSS line, and it all goes when the dictation ends.
+* Only x86_64 was measured (the CI emulators); arm64 and armeabi-v7a run the same code and were not run on a device. An
+  emulator's timings say nothing about a phone's: the 30 s are a software-emulated CPU on a shared CI runner.
 
 ## Building
 

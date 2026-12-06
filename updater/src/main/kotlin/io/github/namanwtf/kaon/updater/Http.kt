@@ -126,6 +126,79 @@ class Fetcher(
         }
     }
 
+    /**
+     * Downloads [url] into [part], continuing a [part] an earlier attempt left behind (an HTTP range request for the rest; a
+     * server that answers with the whole file instead starts it over). The file is never renamed or verified here: the caller
+     * checks it ([ModelDownloader] verifies a SHA-256 and renames it). [part] is kept when the connection fails, so the next
+     * try continues; it is deleted when the server's answer cannot be appended to it. Refuses a file longer than [maxBytes].
+     * [progress] gets (bytes of the whole file so far, its total or -1). Returns the length of [part].
+     *
+     * The end of the file is known from the answer's `Content-Length` (or the total of its `Content-Range`); a body that ends
+     * before it is a broken connection (NETWORK, the part is kept). An answer that gives neither can only end by the connection
+     * closing, which looks the same as a cut: then [expectedBytes] (the size the caller expects, -1 when unknown) decides, and a
+     * shorter body is treated as cut off too, so the next try continues it instead of throwing it away after a failed hash.
+     */
+    fun downloadResumable(
+        url: String,
+        part: File,
+        maxBytes: Long,
+        cancel: CancelToken,
+        expectedBytes: Long = -1,
+        progress: (Long, Long) -> Unit,
+    ): Long {
+        val have = if (part.isFile) part.length() else 0L
+        if (have > maxBytes) {
+            part.delete()
+            throw UpdateException(ErrorKind.TOO_LARGE)
+        }
+        val range = if (have > 0) mapOf("Range" to "bytes=$have-") else emptyMap()
+        return open(url, "application/octet-stream", cancel, range, if (have > 0) OK_RESUME else OK_PARTIAL) { response ->
+            // nothing left to send: the part already holds the whole file (the caller's hash check decides)
+            if (response.status == 416) return@open have
+            val continuing = response.status == 206
+            val start = if (continuing) have else 0L
+            if (continuing && rangeStart(response.header("Content-Range")) != have) {
+                part.delete()
+                throw UpdateException(ErrorKind.BAD_RESPONSE, "range")
+            }
+            val total = when {
+                response.contentLength >= 0 -> start + response.contentLength
+                continuing -> rangeTotal(response.header("Content-Range"))
+                else -> -1L
+            }
+            if (total > maxBytes) {
+                part.delete()
+                throw UpdateException(ErrorKind.TOO_LARGE)
+            }
+            var written: Long
+            try {
+                java.io.FileOutputStream(part, continuing).use { out ->
+                    written = copyLimited(response.body, out, maxBytes - start, cancel) { progress(start + it, total) }
+                }
+            } catch (e: UpdateException) {
+                if (e.error.kind == ErrorKind.TOO_LARGE) part.delete()
+                throw e
+            } catch (e: IOException) {
+                if (cancel.isCancelled) throw UpdateException(ErrorKind.CANCELLED, cause = e)
+                throw UpdateException(ErrorKind.STORAGE, e.javaClass.simpleName, e)
+            }
+            if (total >= 0 && start + written != total) throw UpdateException(ErrorKind.NETWORK, "cut off")
+            if (total < 0 && expectedBytes > 0 && start + written < expectedBytes) throw UpdateException(ErrorKind.NETWORK, "cut off")
+            start + written
+        }
+    }
+
+    /** The total of a `Content-Range: bytes 100-199/200` header, or -1 (missing, or `*`). */
+    private fun rangeTotal(header: String?): Long =
+        header?.substringAfterLast('/', "")?.trim()?.toLongOrNull() ?: -1L
+
+    /** The first byte of a `Content-Range: bytes 100-199/200` header, or -1. */
+    private fun rangeStart(header: String?): Long {
+        val h = header?.trim() ?: return -1
+        if (!h.startsWith("bytes ")) return -1
+        return h.substring(6).substringBefore('-').trim().toLongOrNull() ?: -1
+    }
+
     private fun copyLimited(input: InputStream, out: java.io.OutputStream, maxBytes: Long, cancel: CancelToken, progress: (Long) -> Unit): Long {
         val buf = ByteArray(32 * 1024)
         var total = 0L
@@ -145,10 +218,17 @@ class Fetcher(
         }
     }
 
-    /** Opens [url], follows allowed redirects, checks the status, and runs [use] on the 200 response. */
-    private fun <T> open(url: String, accept: String, cancel: CancelToken, use: (HttpResponse) -> T): T {
+    /** Opens [url], follows allowed redirects, checks the status, and runs [use] on the 200 (or another [ok]) response. */
+    private fun <T> open(
+        url: String,
+        accept: String,
+        cancel: CancelToken,
+        extra: Map<String, String> = emptyMap(),
+        ok: Set<Int> = OK,
+        use: (HttpResponse) -> T,
+    ): T {
         var current = url
-        val headers = mapOf("User-Agent" to UpdateSource.USER_AGENT, "Accept" to accept, "Accept-Encoding" to "identity")
+        val headers = mapOf("User-Agent" to UpdateSource.USER_AGENT, "Accept" to accept, "Accept-Encoding" to "identity") + extra
         var hops = 0
         while (true) {
             cancel.throwIfCancelled()
@@ -163,7 +243,7 @@ class Fetcher(
             try {
                 val status = response.status
                 when {
-                    status == 200 -> return use(response)
+                    status in ok -> return use(response)
                     status in REDIRECTS -> {
                         if (++hops > maxRedirects) throw UpdateException(ErrorKind.REDIRECT_REFUSED, "too many redirects")
                         val location = response.header("Location") ?: throw UpdateException(ErrorKind.BAD_RESPONSE, "redirect without a location")
@@ -188,5 +268,8 @@ class Fetcher(
 
     private companion object {
         val REDIRECTS = setOf(301, 302, 303, 307, 308)
+        val OK = setOf(200)
+        val OK_PARTIAL = setOf(200, 206)
+        val OK_RESUME = setOf(200, 206, 416)
     }
 }

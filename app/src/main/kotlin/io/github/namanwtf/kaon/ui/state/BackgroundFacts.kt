@@ -18,6 +18,7 @@ object BackgroundFacts {
         Permission("android.permission.VIBRATE", R.string.ui_bg_perm_vibrate, R.string.ui_bg_perm_vibrate_what),
         Permission("android.permission.INTERNET", R.string.ui_bg_perm_internet, R.string.ui_bg_perm_internet_what),
         Permission("android.permission.REQUEST_INSTALL_PACKAGES", R.string.ui_bg_perm_install, R.string.ui_bg_perm_install_what),
+        Permission("android.permission.RECORD_AUDIO", R.string.ui_bg_perm_mic, R.string.ui_bg_perm_mic_what),
     )
 
     enum class Kind { SERVICE, ACTIVITY, PROVIDER, RECEIVER }
@@ -32,6 +33,7 @@ object BackgroundFacts {
     val components: List<Component> = listOf(
         Component(Kind.SERVICE, ".ime.KaonInputMethodService", R.string.ui_bg_c_keyboard, R.string.ui_bg_c_keyboard_what, true),
         Component(Kind.ACTIVITY, ".ui.SettingsActivity", R.string.ui_bg_c_settings, R.string.ui_bg_c_settings_what, true),
+        Component(Kind.ACTIVITY, ".ui.VoiceSetupActivity", R.string.ui_bg_c_voice_setup, R.string.ui_bg_c_voice_setup_what, true),
         Component(Kind.PROVIDER, "androidx.startup.InitializationProvider", R.string.ui_bg_c_startup, R.string.ui_bg_c_startup_what, true),
         Component(Kind.RECEIVER, "androidx.profileinstaller.ProfileInstallReceiver", R.string.ui_bg_c_profile, R.string.ui_bg_c_profile_what, false),
     )
@@ -69,7 +71,7 @@ object BackgroundFacts {
      */
     const val RUNTIME_RECEIVER_FILE = "app/src/main/kotlin/io/github/namanwtf/kaon/updates/ApkInstaller.kt"
 
-    /** The hosts the update check may talk to (see `HostPolicy.GITHUB` in the updater; the test compares them). */
+    /** The hosts the update check (and the speech model's one-time download) may talk to (see `HostPolicy.GITHUB` in the updater; the test compares them). */
     val updateHosts: List<String> = listOf("api.github.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
 
     /** Where learned words live, under the app's private files folder. */

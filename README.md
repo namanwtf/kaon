@@ -22,9 +22,11 @@ gesture handling, voice typing and settings. It offers:
 * **BlackBerry-style gestures**, each one switchable: flick up from a key to insert its predicted word, swipe left to
   delete the previous word (off until you switch it on), swipe down for numbers and symbols, drag on the space bar to move the
   cursor.
-* **On-device voice typing** that cleans up fillers, stutters and self-corrections and adds punctuation. The speech
-  model runs on your phone, only while you dictate, and ships in a separate add-on that has no internet access at all. You
-  can download and install the add-on from the keyboard's own settings (Voice typing), on a tap.
+* **On-device voice typing**, built into the keyboard, that cleans up fillers, stutters and self-corrections and adds
+  punctuation. The speech model runs on your phone, only while you dictate, and your voice never leaves it. The first time you
+  tap the mic, Kaon asks for the microphone and offers to download the speech model (about 57 MB) once from its GitHub
+  release; the APK itself stays small. (People who have the older separate Kaon Voice add-on can keep using it until the
+  model is downloaded: the setup screen offers "Use the Kaon Voice app for now".)
 * **Updates you start yourself** (0.1.3): Settings, Updates checks GitHub for a newer release when you tap, then
   downloads it, verifies it and hands it to Android's installer on two more taps. See [docs/UPDATES.md](docs/UPDATES.md).
 * **A distinctive, Material You design** with smooth animations.
@@ -49,9 +51,9 @@ to [Obtainium](https://obtainium.imranr.dev/). Almost every phone needs `kaon-<v
 Kaon and follow the setup. Releases are signed with the project key; the certificate SHA-256 is printed in each
 release's notes.
 
-Each release also holds the optional voice add-on (`kaon-voice-<version>-<abi>.apk`, needed only for dictation). The
-keyboard can fetch and install it for you: Settings, Voice typing, **Download add-on**. In Obtainium set the APK filter to
-`^kaon-[0-9]` for the keyboard, or `^kaon-voice-` for the add-on.
+Each release may also hold the older voice add-on (`kaon-voice-<version>-<abi>.apk`), only for people who already use it:
+voice typing is built into the keyboard now. In Obtainium set the APK filter to `^kaon-[0-9]` for the keyboard, or
+`^kaon-voice-` for the add-on.
 
 ## Privacy and battery
 
@@ -66,8 +68,15 @@ keyboard can fetch and install it for you: Settings, Voice typing, **Download ad
   `INTERNET` permission at all; this was a deliberate change, with its trade-off written down in
   [docs/DECISIONS.md](docs/DECISIONS.md). It is a code boundary enforced by tests and by CI (`tools/privacy_check.py`
   reads the finished APK), not an operating-system one: the app holds the permission as a whole. Details, and what is not
-  verified: [docs/UPDATES.md](docs/UPDATES.md). The Kaon Voice add-on still has **no `INTERNET` permission**: only the
-  keyboard downloads it, and only when you tap.
+  verified: [docs/UPDATES.md](docs/UPDATES.md). The same code, with the same hosts, downloads voice typing's speech model
+  once when you tap Download (two files from the fixed release `voice-models-1`, checked against the SHA-256 built into the
+  app). The Kaon Voice add-on still has **no `INTERNET` permission**.
+* **Microphone, since 2026-12: only while you dictate.** The keyboard declares `RECORD_AUDIO` for voice typing. Android asks
+  the first time you tap the mic key, never before. The microphone is open only after you tap the mic, with the keyboard on
+  screen, and stops when you tap again, switch fields, close the keyboard or turn the screen off (a fold or unfold keeps it
+  going, in the same field).
+  Speech is turned into text on the phone; no recording is kept or sent. No foreground service, nothing in the background
+  (checked in CI by `tools/privacy_check.py`). The decision and its trade-off: [docs/DECISIONS.md](docs/DECISIONS.md).
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
   device. Incognito fields, and fields that ask for no suggestions, are respected: nothing is learned from them.
 * Clipboard: when the keyboard opens in a text field (plain, email or web address), Kaon asks Android how old the copied
@@ -95,7 +104,7 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * [CleverKeys](https://github.com/tribixbite/CleverKeys) (GPL-3.0): the neural swipe-typing approach and its trained
   CTC encoder, which is distributed under GPL-3.0 and was trained on MIT-licensed data (see `NOTICE`).
 * [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT): runs the swipe model.
-* [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) and Silero VAD (MIT): voice typing in the Kaon Voice add-on.
+* [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) and Silero VAD (MIT): voice typing (built into the keyboard, and in the Kaon Voice add-on).
 * [wordfreq](https://github.com/rspeer/wordfreq) (word-frequency data, CC BY-SA 4.0): the word lists behind the
   dictionaries and the swipe test lexicon.
 * [Dakshina](https://github.com/google-research-datasets/dakshina) (Roark et al., Google, CC BY-SA 4.0): the Hindi
@@ -114,5 +123,5 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 ## Building
 
 Everything is built in CI (GitHub Actions). Locally: JDK 21, the Android SDK (platform 37, NDK 28.0.13004108) and
-`./gradlew :app:assembleDebug` (the `voice` add-on additionally needs NDK/CMake and the whisper.cpp checkout, see
-[docs/VOICE.md](docs/VOICE.md); a bare `./gradlew assembleDebug` builds it too). Modules: `app` (keyboard), `prediction`, `swipe`, `gestures`, `voicecleanup` (pure Kotlin, fast unit tests), `voiceclient` (the keyboard's side of the voice protocol) and `voice` (the add-on). Release signing keys are never stored in the repository.
+`./gradlew :app:assembleDebug` (the keyboard and the `voice` add-on both need CMake 3.22.1 and the whisper.cpp checkout,
+`tools/voice/checkout_whisper.sh`, see [docs/VOICE.md](docs/VOICE.md)). Modules: `app` (keyboard), `prediction`, `swipe`, `gestures`, `voicecleanup` (pure Kotlin, fast unit tests), `voiceengine` (voice typing's engine: microphone, voice detector, whisper.cpp; used by the keyboard and the add-on), `voiceclient` (the keyboard's side of the add-on's protocol) and `voice` (the add-on). Release signing keys are never stored in the repository.

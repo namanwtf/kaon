@@ -1,8 +1,10 @@
 package io.github.namanwtf.kaon.ui
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -16,12 +18,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.BuildConfig
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.dictation.VoiceEngineGuard
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
+import io.github.namanwtf.kaon.ui.state.BuiltInVoice
 import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.KaonUiHooks
 import io.github.namanwtf.kaon.ui.state.UiPrefs
 import io.github.namanwtf.kaon.ui.state.VoiceAddonState
+import io.github.namanwtf.kaon.updates.SpeechModelController
 import io.github.namanwtf.kaon.updates.UpdateController
 
 /**
@@ -50,6 +55,11 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         voice.refresh { voiceState = voice.state() }
     }
 
+    // voice typing built in: the speech model's one-time download (nothing happens until a tap) and the microphone permission
+    private val speech by lazy { SpeechModelController.get(this) }
+    private var micGranted by mutableStateOf(false)
+    private var voiceEngineOff by mutableStateOf(false)
+
     private var imeStatus by mutableStateOf(ImeStatus.NONE)
     private var voiceState by mutableStateOf(VoiceAddonState.NOT_INSTALLED)
 
@@ -70,6 +80,17 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
                 updates = updates,
                 addonInstall = addonInstall,
                 stats = stats,
+                builtInVoice = BuiltInVoice(
+                    speech = speech,
+                    micGranted = micGranted,
+                    onAllowMic = { launch(Intent(this, VoiceSetupActivity::class.java)) },
+                    onUninstallAddon = { voice.appInfoIntent()?.let(::launch) },
+                    engineOff = voiceEngineOff,
+                    onRetryEngine = {
+                        VoiceEngineGuard.reset(this)
+                        voiceEngineOff = false
+                    },
+                ),
             )
         }
         // when Android reports that the add-on is installed, read its state again at once (it asks the add-on about its microphone
@@ -120,6 +141,11 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
         if (status != imeStatus) imeStatus = status
         val v = voice.state()
         if (v != voiceState) voiceState = v
+        val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (mic != micGranted) micGranted = mic
+        val off = VoiceEngineGuard.isOff(this)
+        if (off != voiceEngineOff) voiceEngineOff = off
+        speech.refresh()
     }
 
     override fun openImeSettings() {

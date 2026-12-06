@@ -179,7 +179,7 @@ internal fun addonErrorText(error: UpdateError): String = when (error.kind) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AddonCard(
+internal fun AddonCard(
     text: String,
     glyph: Glyph,
     colors: Pair<Color, Color>,

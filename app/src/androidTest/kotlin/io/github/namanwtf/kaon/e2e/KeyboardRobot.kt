@@ -8,6 +8,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.dictation.voiceOffered
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.KeyType
@@ -91,11 +92,12 @@ class KeyboardRobot(
         device.findObject(By.desc(keyboardDescription))?.visibleBounds
 
     /**
-     * The layout the keyboard shows right now, as far as the robot knows. It is resolved without the microphone key, which
-     * is only added on a device with the Voice add-on and the "Microphone key" setting on; [ImeRule] switches that setting
-     * off, so the computed key positions match the real keyboard whether or not the add-on is installed.
+     * The layout the keyboard shows right now, as far as the robot knows: with the microphone key exactly when the keyboard
+     * adds it to a plain text field ([voiceOffered]: the "Microphone key" setting on, and a phone that can run voice typing).
+     * [ImeRule] switches that setting off, so most tests type on the layout without it; a test that turns it on gets the key.
      */
-    fun layout(): KeyboardLayout = repo.resolve(language, layer, FieldVariant.TEXT, prefs.numberRow)
+    fun layout(): KeyboardLayout =
+        repo.resolve(language, layer, FieldVariant.TEXT, prefs.numberRow, voiceKey = voiceOffered(prefs.voiceKey, fieldAllowsDictation = true))
 
     /** Height the keyboard view has for [rows] rows, by the same formula the view uses. */
     fun expectedHeightPx(rows: Int): Float {

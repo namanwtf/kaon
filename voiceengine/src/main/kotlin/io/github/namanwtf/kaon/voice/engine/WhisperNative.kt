@@ -10,6 +10,9 @@ internal object WhisperNative {
 
     @JvmStatic external fun initFromAsset(assets: AssetManager, path: String): Long
     @JvmStatic external fun initFromFile(path: String): Long
+
+    /** Flash attention for the models loaded after this call (process-wide; [WhisperContext.load] sets it under a lock). */
+    @JvmStatic external fun setFlashAttention(enabled: Boolean)
     @JvmStatic external fun free(handle: Long)
 
     /** Sticky cancel: stops the running decode and every later one on this handle. */

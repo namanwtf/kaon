@@ -55,6 +55,8 @@ import io.github.namanwtf.kaon.ui.screens.StatsScreen
 import io.github.namanwtf.kaon.ui.screens.TypingScreen
 import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
 import io.github.namanwtf.kaon.ui.screens.VoiceScreen
+import io.github.namanwtf.kaon.ui.state.BuiltInVoice
+import io.github.namanwtf.kaon.ui.state.SpeechModelState
 import io.github.namanwtf.kaon.ui.state.DisclosureState
 import io.github.namanwtf.kaon.ui.state.ImeStatus
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
@@ -106,6 +108,8 @@ fun SettingsApp(
     /** How the search index is made when search is first opened; tests pass their own to see that nothing is built before. */
     searchSourceFactory: (Context, Boolean) -> SearchIndexSource = SearchIndexSource::forContext,
     stats: TypingStats = TypingStats.UNATTACHED,
+    /** Voice typing built into the keyboard (the app passes it); null: Voice typing is the add-on's screen, as in 0.1.6. */
+    builtInVoice: BuiltInVoice? = null,
 ) {
     val model = rememberPrefsModel(prefs)
     val voiceInstallUrl = voice.installUrl()
@@ -149,7 +153,7 @@ fun SettingsApp(
             LaunchedEffect(searchOpen) { if (!searchOpen) searchQuery = "" }
             val context = LocalContext.current
             val resources = LocalResources.current
-            val voiceAvailable = voiceState != VoiceAddonState.NOT_INSTALLED || voiceInstallUrl != null
+            val voiceAvailable = builtInVoice != null || voiceState != VoiceAddonState.NOT_INSTALLED || voiceInstallUrl != null
             // built the first time search opens (off the main thread), never when the settings start
             val searchSource = remember(voiceAvailable, searchSourceFactory) { searchSourceFactory(context, voiceAvailable) }
 
@@ -196,6 +200,7 @@ fun SettingsApp(
                     Route.HOME -> HomeScreen(
                         model, imeStatus, voiceState, voiceInstallUrl != null, versionName,
                         updateVersion = (updates.state as? UpdateState.Available)?.offer?.release?.version?.toString(),
+                        voiceModelReady = builtInVoice?.let { it.speech.state is SpeechModelState.Ready },
                     ) { nav = nav.push(it) }
                     Route.ONBOARDING -> OnboardingScreen(
                         state = onboarding,
@@ -220,6 +225,7 @@ fun SettingsApp(
                         onOpenSetup = { voice.onboardingIntent()?.let(platform::startIntent) },
                         onBack = { nav = nav.pop() },
                         addonInstall = addonInstall,
+                        builtIn = builtInVoice,
                     )
                     Route.PRIVACY -> PrivacyScreen(model, learned, onOpenBackground = { nav = nav.push(Route.BACKGROUND) }, onOpenLearnedWords = { nav = nav.push(Route.LEARNED_WORDS) }) { nav = nav.pop() }
                     Route.LEARNED_WORDS -> LearnedWordsScreen(learned) { nav = nav.pop() }

@@ -104,11 +104,23 @@ class WhisperContext private constructor(handle: Long) : Recognizer {
             return frames.coerceIn(384, 1500)
         }
 
+        /**
+         * Flash attention when a model is loaded without saying: on, as whisper.cpp's own default. Measured on the x86_64
+         * emulator (docs/VOICE.md, "Memory"): about 55 MB less memory at the peak of a dictation and a little faster, the
+         * same text. Not run on an arm phone yet.
+         */
+        const val FLASH_ATTENTION = true
+
+        private val loadLock = Any()
+
         /** Loads a model, or returns null if the file is missing or not a valid whisper model. */
-        fun load(source: ModelSource): WhisperContext? {
-            val h = when (source) {
-                is ModelSource.Asset -> WhisperNative.initFromAsset(source.assets, source.path)
-                is ModelSource.File -> WhisperNative.initFromFile(source.path)
+        fun load(source: ModelSource, flashAttention: Boolean = FLASH_ATTENTION): WhisperContext? {
+            val h = synchronized(loadLock) {
+                WhisperNative.setFlashAttention(flashAttention)
+                when (source) {
+                    is ModelSource.Asset -> WhisperNative.initFromAsset(source.assets, source.path)
+                    is ModelSource.File -> WhisperNative.initFromFile(source.path)
+                }
             }
             return if (h == 0L) null else WhisperContext(h)
         }

@@ -8,13 +8,25 @@ name: Release
 # published; the keyboard and the add-on are judged separately, so a "-dev" add-on is simply left out of a
 # keyboard release. The add-on bundles the speech model: the build refuses models whose SHA-256 is not pinned in
 # tools/voice/models.sha256, and the models inside the built APKs are hashed again against the pins.
+#
+# The job voice-models keeps the fixed release `voice-models-1` complete: the two model files the keyboard downloads once, on the
+# user's tap, for its built-in voice typing (updater/.../ModelDownload.kt). It is a pre-release, never "latest", so the update check
+# (GitHub's /releases/latest) never sees it. It runs on main, and on a manual run from another branch only when its input
+# voice_models is ticked; it does nothing when the release already holds both files.
+#
+# The workflow's token can only read; each job that publishes asks for write access itself.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      voice_models:
+        description: 'Also run the speech model job (voice-models-1) from a branch other than main'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
@@ -32,6 +44,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -248,11 +262,111 @@ jobs:
             echo "**Which APK?** Almost every phone: \`kaon-$VERSION-arm64-v8a.apk\`. Older 32-bit phones: \`armeabi-v7a\`; emulators: \`x86_64\`; unsure: \`universal\`."
             if [ "$voice_published" = 1 ]; then
               echo
-              echo "**Offline dictation (optional):** install \`kaon-voice-$VOICE_VERSION-<same ABI>.apk\` (Kaon Voice add-on, about 60 MB with the speech model) next to the keyboard (or tap Download add-on in the keyboard's settings, Voice typing) and open it once to allow the microphone. The keyboard has no microphone access, and goes online only when you tap Check for updates or Download add-on in its settings; the add-on has no internet access."
+              echo "**Kaon Voice add-on (only if you already use it):** \`kaon-voice-$VOICE_VERSION-<same ABI>.apk\` updates an installed add-on. New users do not need it: voice typing is built into the keyboard."
             fi
+            echo
+            echo "**Voice typing** is built in. On the first tap of the mic key Kaon asks for the microphone, then offers to download the speech model (about 57 MB) once from this repository's \`voice-models-1\` release; it is checked against the SHA-256 built into the app and stays on the phone. Speech is turned into text on the phone and never sent anywhere."
             echo
             echo "Signing certificate SHA-256: \`$EXPECTED_CERT_SHA256\`"
           } >> "$RUNNER_TEMP/notes.md"
           gh release create "$tag" "$pub"/*.apk "$pub/SHA256SUMS.txt" \
             --target "$GITHUB_SHA" --title "Kaon $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
           echo "Published https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
+
+  voice-models:
+    name: Speech model release (voice-models-1)
+    # it writes a release: on main, or when a manual run asks for it explicitly
+    if: github.ref == 'refs/heads/main' || inputs.voice_models
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      TAG: voice-models-1
+      GH_TOKEN: ${{ github.token }}
+      FILES: ggml-base-q5_1.bin ggml-silero-v6.2.0.bin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: What the release holds
+        id: state
+        run: |
+          set -euo pipefail
+          if release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" 2> "$RUNNER_TEMP/gh.err")"; then
+            found=1
+            names="$(jq -r '.assets[] | select(.state == "uploaded") | .name' <<< "$release")"
+            # An upload that broke off leaves its asset in the state "starter": it blocks a new upload under the same name
+            # and GitHub does not remove it. Say which one and how to delete it, rather than failing later on a name clash.
+            stuck="$(jq -r '.assets[] | select(.state != "uploaded") | "\(.id) \(.name) \(.state)"' <<< "$release")"
+            if [ -n "$stuck" ]; then
+              while read -r id name state; do
+                echo "::error title=Unfinished upload in $TAG::$name is stuck in the state '$state' (asset $id), an upload that did not finish. Delete it with: gh api -X DELETE repos/$GITHUB_REPOSITORY/releases/assets/$id   then run this workflow again."
+              done <<< "$stuck"
+              exit 1
+            fi
+          elif grep -q "HTTP 404" "$RUNNER_TEMP/gh.err"; then
+            found=0; names=""
+          else
+            echo "::error::could not read the release $TAG"; cat "$RUNNER_TEMP/gh.err"; exit 1
+          fi
+          missing=""
+          for f in $FILES; do printf '%s\n' "$names" | grep -qxF "$f" || missing="$missing $f"; done
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+          echo "missing=${missing# }" >> "$GITHUB_OUTPUT"
+          echo "release $TAG: found=$found, missing:${missing:- nothing}"
+
+      # The same script and pins as the add-on's build: refuses a file whose SHA-256 is not pinned or does not match.
+      - name: Fetch and verify the speech models
+        if: steps.state.outputs.missing != ''
+        run: tools/voice/fetch_models.sh --require-pinned --dest "$RUNNER_TEMP/models"
+
+      - name: Create or complete the release
+        if: steps.state.outputs.missing != ''
+        env:
+          FOUND: ${{ steps.state.outputs.found }}
+          MISSING: ${{ steps.state.outputs.missing }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/models"
+          if [ "$FOUND" = 0 ]; then
+            {
+              echo "The speech model for Kaon's built-in voice typing. Not an app release: the keyboard downloads these two files once, when the user taps Download in its voice typing setup, and checks each against the SHA-256 compiled into the app (tools/voice/models.sha256)."
+              echo
+              echo "| File | SHA-256 |"
+              echo "| --- | --- |"
+              for f in $FILES; do echo "| \`$f\` | \`$(sha256sum "$f" | cut -d' ' -f1)\` |"; done
+              echo
+              echo "Sources: ggml-base-q5_1.bin from huggingface.co/ggerganov/whisper.cpp (MIT), ggml-silero-v6.2.0.bin from huggingface.co/ggml-org/whisper-vad (MIT)."
+            } > "$RUNNER_TEMP/notes.md"
+            # shellcheck disable=SC2086
+            gh release create "$TAG" $FILES --repo "$GITHUB_REPOSITORY" --target "$DEFAULT_BRANCH" \
+              --prerelease --latest=false --title "Speech model for voice typing" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            # shellcheck disable=SC2086
+            gh release upload "$TAG" $MISSING --repo "$GITHUB_REPOSITORY"
+          fi
+
+      # What a phone will download, checked the way the phone checks it (after a change, and on every manual run).
+      - name: Check the published files against the pins
+        if: steps.state.outputs.missing != '' || github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/published"; rm -rf "$dir"; mkdir -p "$dir"
+          for f in $FILES; do
+            curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-filesize 100000000 \
+              --output "$dir/$f" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$f"
+            pin="$(awk -v n="$f" '{ sub(/#.*/, "") } NF >= 2 && $2 == n { print $1; exit }' tools/voice/models.sha256)"
+            got="$(sha256sum "$dir/$f" | cut -d' ' -f1)"
+            [ "$pin" = "$got" ] || { echo "::error::$f in $TAG has SHA-256 $got, the pin is $pin"; exit 1; }
+            echo "ok: $f $got ($(stat -c %s "$dir/$f") bytes)"
+          done
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> /dev/null || true)"
+          [ "$latest" != "$TAG" ] || { echo "::error::$TAG must never be the latest release (the update check reads /releases/latest)"; exit 1; }
+          echo "The latest release is still: ${latest:-none}"
+          {
+            echo "### $TAG"
+            for f in $FILES; do echo "- \`$f\` $(stat -c %s "$dir/$f") bytes, SHA-256 matches the pin"; done
+          } >> "$GITHUB_STEP_SUMMARY"

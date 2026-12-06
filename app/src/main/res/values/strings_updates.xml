@@ -7,7 +7,7 @@
 
     <!-- the Updates screen -->
     <string name="ui_upd_title">Updates</string>
-    <string name="ui_upd_intro">Kaon only goes online when you ask, or when you have switched on the check below. When you tap Check for updates, it asks GitHub for the newest Kaon release. Downloading and installing are separate taps, and Android asks you to confirm the install. The Kaon Voice add-on, in Voice typing, works the same way.</string>
+    <string name="ui_upd_intro">Kaon only goes online when you ask, or when you have switched on the check below. When you tap Check for updates, it asks GitHub for the newest Kaon release. Downloading and installing are separate taps, and Android asks you to confirm the install. The Kaon Voice add-on and voice typing\'s speech model, in Voice typing, work the same way.</string>
     <string name="ui_upd_installed">You have Kaon %1$s.</string>
     <string name="ui_upd_test_build">This is a test build, which a release cannot replace. Checking works; downloading is switched off.</string>
     <string name="ui_upd_check">Check for updates</string>
@@ -39,7 +39,7 @@
     <string name="ui_upd_auto">Check when Kaon settings opens</string>
     <string name="ui_upd_auto_summary">Off by default. If you turn it on, Kaon asks GitHub once each time you open its settings from the launcher, only while they are on screen. Typing never triggers it.</string>
     <string name="ui_upd_section_sent">What is sent</string>
-    <string name="ui_upd_sent_body">One plain HTTPS request to api.github.com with the name Kaon-Updater, then, if you tap Download, the APK and its checksum list from github.com. Download add-on and Update add-on in Voice typing do the same for the add-on: one request for the release, then the add-on file and the checksum list. GitHub sees your IP address and the time, as any website does. Nothing else is sent: no account, no device id, no cookies, no analytics, and nothing you typed. Only the update code in Kaon\'s source uses the network. Android gives the permission to the whole app, so keeping typing apart from it is checked by Kaon\'s tests and build checks, not enforced by the system.</string>
+    <string name="ui_upd_sent_body">One plain HTTPS request to api.github.com with the name Kaon-Updater, then, if you tap Download, the APK and its checksum list from github.com. Download add-on and Update add-on in Voice typing do the same for the add-on: one request for the release, then the add-on file and the checksum list. Download speech model fetches two files from a fixed Kaon release on GitHub (no request for the release itself) and checks them against the checksums built into the app. GitHub sees your IP address and the time, as any website does. Nothing else is sent: no account, no device id, no cookies, no analytics, and nothing you typed. Only the update code in Kaon\'s source uses the network. Android gives the permission to the whole app, so keeping typing apart from it is checked by Kaon\'s tests and build checks, not enforced by the system.</string>
 
     <!-- failures: one sentence each -->
     <string name="ui_upd_err_network">Could not reach GitHub. Check your connection and try again.</string>

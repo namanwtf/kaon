@@ -94,6 +94,8 @@ class DictationSessionTest {
         override fun onFinal(text: String, language: String?, utterance: Int) { events += "final:$utterance"; finals += text; finalLatch.countDown() }
         override fun onLevel(level: Float) {}
         override fun onError(error: VoiceError, message: String?) { events += "error:$error"; errors += error }
+        override fun onModelLoading() { events += "loading" }
+        override fun onModelRan() { events += "ran" }
         override fun onEnded(reason: EndReason) {
             events += "ended"; endReason = reason
             closedBeforeEnd = rec?.closed?.get()
@@ -187,6 +189,25 @@ class DictationSessionTest {
         assertTrue(mic.stopped.get(), "the microphone must be released")
         assertTrue(rec.closed.get(), "the model must be freed")
         assertFalse(l.events.any { it.startsWith("final") })
+    }
+
+    @Test fun theModelIsReportedAsLoadingThenAsRunOnceAndOnlyWhenATranscriptionReturned() {
+        val rec = FakeRecognizer(finalText = "  ") // a run that returns no text still counts as a run
+        val l = Recorder(rec)
+        session(ScriptedMic(listOf(Seg.Speech(3000), Seg.Silence(2000))), rec, l).start()
+        await(l)
+        assertEquals(1, l.events.count { it == "loading" })
+        assertEquals(1, l.events.count { it == "ran" }, l.events.toString())
+        assertTrue(l.events.indexOf("loading") < l.events.indexOf("ran"))
+        assertTrue(l.events.indexOf("ran") < l.events.indexOf("ended"))
+    }
+
+    @Test fun aModelThatDoesNotLoadIsNeverReportedAsRun() {
+        val l = Recorder()
+        session(ScriptedMic(listOf(Seg.Speech(30_000))), null, l).start()
+        await(l)
+        assertTrue("loading" in l.events)
+        assertFalse("ran" in l.events)
     }
 
     @Test fun missingModelReportsModelFailed() {

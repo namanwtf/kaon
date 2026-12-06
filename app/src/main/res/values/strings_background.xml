@@ -4,19 +4,21 @@
 <resources>
     <string name="ui_bg_title">What Kaon does in the background</string>
     <string name="ui_bg_intro_short">What runs, what can go online, and where your data lives.</string>
-    <string name="ui_bg_headline">Apart from the update check you tap yourself (or choose to run when the settings open), Kaon itself never connects to anything. It has no background jobs: it runs when you type and when you use its settings.</string>
+    <string name="ui_bg_headline">Apart from the update check you tap yourself (or choose to run when the settings open) and the one-time speech model download for voice typing, Kaon itself never connects to anything. It has no background jobs: it runs when you type and when you use its settings.</string>
 
     <string name="ui_bg_section_permissions">Permissions</string>
-    <string name="ui_bg_permissions_intro">Android keeps a list of what an app may do. Kaon asks for these %1$d things and nothing else: no microphone, camera, contacts, location, storage or notifications.</string>
+    <string name="ui_bg_permissions_intro">Android keeps a list of what an app may do. Kaon asks for these %1$d things and nothing else: no camera, contacts, location, storage or notifications.</string>
     <string name="ui_bg_perm_vibrate">Vibrate</string>
     <string name="ui_bg_perm_vibrate_what">Lets the keys give a small buzz when you press them. You can switch it off under Appearance.</string>
     <string name="ui_bg_perm_internet">Internet</string>
     <string name="ui_bg_perm_internet_what">Used only by the update check in Settings, Updates. The keyboard never uses it. Android gives this permission to the whole app, so keeping typing away from it is done by Kaon\'s code and checked by its tests and build, not enforced by Android.</string>
     <string name="ui_bg_perm_install">Install apps</string>
+    <string name="ui_bg_perm_mic">Microphone</string>
+    <string name="ui_bg_perm_mic_what">For voice typing. Android asks you the first time you tap the mic key, not before. Kaon listens only while you dictate with the keyboard on screen, and stops when you tap again, switch fields, close the keyboard or turn the screen off. Your speech is turned into text on this phone and never sent anywhere.</string>
     <string name="ui_bg_perm_install_what">Lets Kaon hand a downloaded update to Android\'s installer after you tap Install. Android asks you to confirm, and only accepts an update signed with the same key as this app.</string>
 
     <string name="ui_bg_section_network">What can go online</string>
-    <string name="ui_bg_net_update">Only the update check. When you tap Check for updates, Kaon asks GitHub for the newest release. If you tap Download, it fetches the update and a checksum list from GitHub.</string>
+    <string name="ui_bg_net_update">Only the update check and voice typing\'s speech model. When you tap Check for updates, Kaon asks GitHub for the newest release. If you tap Download, it fetches the update and a checksum list from GitHub. The speech model is downloaded once, when you tap Download in voice typing\'s setup, from a fixed Kaon release on GitHub, and checked against the checksum built into the app.</string>
     <string name="ui_bg_net_hosts">The only hosts it may talk to, over secure connections only: %1$s.</string>
     <string name="ui_bg_net_option">One option, off until you switch it on, runs the check once each time you open Kaon\'s settings from the launcher. Typing never starts a check.</string>
     <string name="ui_bg_net_never_sent">Nothing you type, no learned words, no settings and no device or account identifier is sent. GitHub sees your IP address and the time, as any website does.</string>
@@ -28,6 +30,8 @@
     <string name="ui_bg_c_keyboard_what">A service that Android starts when a text field needs the keyboard you chose. It has no alarms, jobs or background timers; the only timers are short ones while you type. It does not check anything on its own.</string>
     <string name="ui_bg_c_settings">The settings</string>
     <string name="ui_bg_c_settings_what">The screens you are looking at. They run only while they are open.</string>
+    <string name="ui_bg_c_voice_setup">Voice typing setup</string>
+    <string name="ui_bg_c_voice_setup_what">A small screen that the keyboard opens when you tap the mic key before voice typing is set up: it asks for the microphone and offers the speech model download. Only Kaon can open it, and it runs only while it is open.</string>
     <string name="ui_bg_c_startup">Start-up helper</string>
     <string name="ui_bg_c_startup_what">Comes with a library. When Kaon starts it runs one task, which installs a speed-up file shipped inside the app. It does not use the network.</string>
     <string name="ui_bg_c_profile">Speed-up installer</string>
@@ -47,8 +51,8 @@
     <string name="ui_bg_never_analytics">No analytics, no crash reports, no ads and no accounts.</string>
 
     <string name="ui_bg_section_voice">Voice typing</string>
-    <string name="ui_bg_voice_separate">Voice typing is a separate, optional app, Kaon Voice. It holds the only microphone permission and has no internet permission. The keyboard accepts it only if it is signed with the same key.</string>
-    <string name="ui_bg_voice_connect">The keyboard only checks whether the add-on is installed. While you dictate it talks to the add-on on your phone, and the add-on sends back text.</string>
+    <string name="ui_bg_voice_separate">Voice typing is built into the keyboard. The speech model works on this phone with no internet: the microphone is opened only while you dictate, the recording is never saved or sent, and the model is freed from memory when you stop.</string>
+    <string name="ui_bg_voice_connect">If you installed the older Kaon Voice add-on, the keyboard uses it until the speech model is downloaded, and only if it is signed with the same key. The add-on has no internet permission; while you dictate it sends the keyboard only text.</string>
 
     <string name="ui_bg_section_data">Your data</string>
     <string name="ui_bg_data_learned">The words Kaon learns are kept in a private folder (%1$s) inside Kaon\'s own storage. Other apps cannot read it, and Kaon never sends it anywhere.</string>

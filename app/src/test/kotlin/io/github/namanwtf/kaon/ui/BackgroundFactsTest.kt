@@ -138,7 +138,7 @@ class BackgroundFactsTest {
     // ---- the sources: what the page says Kaon never does ----
 
     private fun shippedSources(): List<File> {
-        val modules = listOf("app", "updater", "voiceclient", "prediction", "swipe", "gestures", "voicecleanup")
+        val modules = listOf("app", "updater", "voiceclient", "prediction", "swipe", "gestures", "voicecleanup", "voiceengine")
         return modules.map { File(root(), "$it/src/main") }.filter { it.isDirectory }.flatMap { dir ->
             dir.walkTopDown().filter { f -> f.isFile && (f.extension == "kt" || f.extension == "java" || f.name == "AndroidManifest.xml") }.toList()
         }.filter { it.name != "BackgroundFacts.kt" } // the list of what to look for names every pattern

@@ -32,7 +32,7 @@
     <string name="suggestion_slot">Suggestion: %1$s</string>
     <string name="suggestion_forgotten">Forgot \u201c%1$s\u201d</string>
     <string name="incognito_hint">Incognito: nothing is learned</string>
-    <!-- What the strip says while dictating (the Kaon Voice add-on) -->
+    <!-- What the strip says while dictating (built in, or the older Kaon Voice add-on) -->
     <string name="voice_status_starting">Starting the microphone…</string>
     <string name="voice_status_listening">Listening…</string>
     <string name="voice_status_working">Writing it down…</string>
@@ -47,6 +47,18 @@
     <string name="voice_problem_failed">Dictation did not work. Tap the mic to try again.</string>
     <string name="voice_action_get">Get add-on</string>
     <string name="voice_action_setup">Open</string>
+    <!-- Voice typing built into the keyboard (from 0.1.7) -->
+    <string name="voice_problem_need_mic">Voice typing needs the microphone. Tap Set up.</string>
+    <string name="voice_problem_need_model">Voice typing needs its speech model, about 57 MB, once.</string>
+    <string name="voice_problem_model_damaged">The speech model could not be loaded. Download it again.</string>
+    <string name="voice_problem_addon_no_answer">Kaon Voice did not answer. Set up the built-in voice typing instead.</string>
+    <string name="voice_problem_mic_silenced">Android blocked the microphone. Tap the mic to try again.</string>
+    <string name="voice_problem_engine_off">Voice typing stopped working on this phone, so it is off. Tap Set up to try again.</string>
+    <string name="voice_problem_addon_failed">Kaon Voice did not work. Set up the built-in voice typing instead.</string>
+    <string name="voice_problem_addon_mic_silenced">Android blocked the microphone of Kaon Voice. Set up the built-in voice typing instead.</string>
+    <string name="voice_problem_still_finishing">Still finishing the last dictation. Tap the mic again in a moment.</string>
+    <string name="voice_problem_not_here">Voice typing does not work in this field.</string>
+    <string name="voice_action_kaon_setup">Set up</string>
     <string name="subtype_en_us">English (US)</string>
     <string name="subtype_en_dvorak">English (Dvorak)</string>
     <string name="subtype_de">Deutsch</string>

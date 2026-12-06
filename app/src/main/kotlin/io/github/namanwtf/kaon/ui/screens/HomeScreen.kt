@@ -1,5 +1,6 @@
 package io.github.namanwtf.kaon.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,8 @@ fun HomeScreen(
     voiceInstallable: Boolean,
     versionName: String,
     updateVersion: String? = null,
+    /** Voice typing built in: whether its speech model is on the phone (null: the add-on's summary, as before). */
+    voiceModelReady: Boolean? = null,
     onNavigate: (Route) -> Unit,
 ) {
     SettingsScaffold(
@@ -71,15 +74,7 @@ fun HomeScreen(
         NavRow(
             Glyph.MIC,
             stringResource(R.string.ui_nav_voice),
-            stringResource(
-                when (voice) {
-                    VoiceAddonState.NOT_INSTALLED ->
-                        if (voiceInstallable) R.string.ui_nav_voice_not_installed else R.string.ui_nav_voice_unavailable
-                    VoiceAddonState.NEEDS_SETUP -> R.string.ui_nav_voice_needs_setup
-                    VoiceAddonState.READY -> R.string.ui_nav_voice_ready
-                    VoiceAddonState.UNTRUSTED -> R.string.ui_nav_voice_untrusted
-                },
-            ),
+            stringResource(voiceSummary(voiceModelReady, voice, voiceInstallable, model.read { voiceUseAddon })),
             { onNavigate(Route.VOICE) },
         )
         NavRow(Glyph.SHIELD, stringResource(R.string.ui_nav_privacy), stringResource(R.string.ui_nav_privacy_summary), { onNavigate(Route.PRIVACY) })
@@ -92,4 +87,25 @@ fun HomeScreen(
         )
         NavRow(Glyph.INFO, stringResource(R.string.ui_nav_about), stringResource(R.string.ui_nav_about_summary, versionName), { onNavigate(Route.ABOUT) })
     }
+}
+
+/**
+ * The home row's line about voice typing. Built in ([modelReady] not null): "Ready" only when the speech model is on the
+ * phone; without it the row always points at the download, also when an installed add-on is used for now ([addonChosen] on
+ * the setup screen or in Settings, Voice typing), so the add-on never hides the built-in path. Null: the add-on's own line.
+ */
+@StringRes
+fun voiceSummary(modelReady: Boolean?, voice: VoiceAddonState, voiceInstallable: Boolean, addonChosen: Boolean): Int = when (modelReady) {
+    true -> R.string.ui_nav_voice_builtin_ready
+    false ->
+        if (addonChosen && voice == VoiceAddonState.READY) R.string.ui_nav_voice_builtin_addon else R.string.ui_nav_voice_builtin_setup
+    null -> addonSummary(voice, voiceInstallable)
+}
+
+private fun addonSummary(voice: VoiceAddonState, voiceInstallable: Boolean): Int = when (voice) {
+    VoiceAddonState.NOT_INSTALLED ->
+        if (voiceInstallable) R.string.ui_nav_voice_not_installed else R.string.ui_nav_voice_unavailable
+    VoiceAddonState.NEEDS_SETUP -> R.string.ui_nav_voice_needs_setup
+    VoiceAddonState.READY -> R.string.ui_nav_voice_ready
+    VoiceAddonState.UNTRUSTED -> R.string.ui_nav_voice_untrusted
 }

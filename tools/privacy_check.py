@@ -20,13 +20,17 @@ Checks, per APK:
     any chain of helper classes (the transitive closure of the class reference graph), and the string URLs in the updater's
     classes must be https URLs to the allowed GitHub hosts;
   * no native library (.so) imports socket, connect, getaddrinfo and the like (readelf --dyn-syms; every APK, voice included);
-  * RECORD_AUDIO is allowed only for the Kaon Voice add-on, and only when --voice is given (--allow cannot
-    grant it); the add-on may then declare RECORD_AUDIO and nothing else;
+  * RECORD_AUDIO is allowed for the keyboard (voice typing is built in since the owner's decision of 2026-12-06,
+    docs/DECISIONS.md: the microphone is opened only while the user dictates with the keyboard on screen) and for the
+    Kaon Voice add-on (--voice, which may then declare RECORD_AUDIO and nothing else); --allow cannot grant it. What would
+    let either record in the background is never allowed, not even with --allow: FOREGROUND_SERVICE (any type),
+    SYSTEM_ALERT_WINDOW, WAKE_LOCK, RECEIVE_BOOT_COMPLETED;
   * with --voice, the manifest may contain only the add-on's dictation service and its onboarding activity: no
     receivers (boot or otherwise), no providers, no other services, and no foreground-service types;
-  * for the keyboard, the manifest declares exactly: the input method service, the settings activity, androidx
-    start-up's provider (with the profile installer as its only initializer) and the profile install receiver, and
-    nothing else (--debug adds the debug-only test and tooling activities of the debug build);
+  * for the keyboard, the manifest declares exactly: the input method service, the settings activity, voice typing's
+    setup activity (which must not be exported), androidx start-up's provider (with the profile installer as its only
+    initializer) and the profile install receiver, and nothing else (--debug adds the debug-only test and tooling
+    activities of the debug build); no component of either APK has a foreground-service type;
   * every APK sets android:allowBackup="false";
   * no analytics / crash-reporting / ad SDK class names appear in the dex files;
   * no class of ours changes the clipboard or listens to it (setPrimaryClip, clearPrimaryClip, addPrimaryClipChangedListener,
@@ -44,10 +48,12 @@ import sys
 import tempfile
 import zipfile
 
-# The keyboard needs nothing but vibration. Anything else must be allowed explicitly per run with --allow,
-# so a regression cannot slip through.
+# The keyboard needs vibration, and the microphone for voice typing (built in: the owner's decision of 2026-12-06 in
+# docs/DECISIONS.md; asked for on the first mic tap, used only while the user dictates). Anything else must be allowed
+# explicitly per run with --allow, so a regression cannot slip through.
 ALLOWED_PERMISSIONS = {
     "android.permission.VIBRATE",
+    "android.permission.RECORD_AUDIO",
 }
 # The Kaon Voice add-on (--voice) may use the microphone and nothing else.
 VOICE_PERMISSIONS = {"android.permission.RECORD_AUDIO"}
@@ -61,6 +67,15 @@ NEVER_ALLOWED = {
     "android.permission.CHANGE_NETWORK_STATE",
     "android.permission.CHANGE_WIFI_STATE",
 }
+# What would let an app with the microphone keep it, or start, while the user is not looking: never allowed, not even with
+# --allow. Voice typing records only while the keyboard is on screen and the user dictates.
+NEVER_IN_BACKGROUND = {
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.WAKE_LOCK",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+}
+NEVER_IN_BACKGROUND_PREFIX = "android.permission.FOREGROUND_SERVICE_"
 # The only components the Kaon Voice add-on may declare (matched on the class name's tail, so the debug build's
 # package suffix does not matter).
 VOICE_COMPONENTS = {
@@ -72,7 +87,7 @@ VOICE_COMPONENTS = {
 # KEYBOARD_REQUIRED_COMPONENTS), so that a harmless dependency change does not break a release.
 KEYBOARD_COMPONENTS = {
     "service": (".ime.KaonInputMethodService",),
-    "activity": (".ui.SettingsActivity",),
+    "activity": (".ui.SettingsActivity", ".ui.VoiceSetupActivity"),
     "provider": ("androidx.startup.InitializationProvider",),
     "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
 }
@@ -80,8 +95,10 @@ KEYBOARD_COMPONENTS = {
 # provider and the profile installer's receiver come from dependencies and are only allowed, not required.
 KEYBOARD_REQUIRED_COMPONENTS = {
     "service": KEYBOARD_COMPONENTS["service"],
-    "activity": KEYBOARD_COMPONENTS["activity"],
+    "activity": (".ui.SettingsActivity",),
 }
+# Components of the keyboard that only Kaon itself may start.
+KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity",)
 # Added by the debug build only (--debug): the bare editor of the emulator tests, Compose's preview host and the
 # empty activity of ui-test-manifest.
 KEYBOARD_DEBUG_COMPONENTS = {
@@ -127,8 +144,10 @@ def permission_problems(perms, voice=False, extra=(), updater=False):
     """Returns a list of problem strings for a set of declared permissions."""
     if voice and updater:
         return ["--voice and --updater cannot be combined: the add-on never gets INTERNET"]
-    # RECORD_AUDIO, INTERNET and REQUEST_INSTALL_PACKAGES can only ever be granted by their own flag, never by --allow.
-    granted_extra = set(extra) - NEVER_ALLOWED - VOICE_PERMISSIONS - UPDATER_PERMISSIONS
+    # RECORD_AUDIO, INTERNET and REQUEST_INSTALL_PACKAGES can only ever be granted by the policy or their own flag, never by
+    # --allow; nor can anything that would run in the background.
+    granted_extra = {p for p in set(extra) - NEVER_ALLOWED - VOICE_PERMISSIONS - UPDATER_PERMISSIONS - NEVER_IN_BACKGROUND
+                     if not p.startswith(NEVER_IN_BACKGROUND_PREFIX)}
     allowed = (VOICE_PERMISSIONS if voice else ALLOWED_PERMISSIONS | (UPDATER_PERMISSIONS if updater else set())) | granted_extra
     problems = []
     for perm in sorted(perms):
@@ -136,8 +155,8 @@ def permission_problems(perms, voice=False, extra=(), updater=False):
             continue
         if perm in NEVER_ALLOWED:
             problems.append(f"network permission is never allowed: {perm}")
-        elif perm == "android.permission.RECORD_AUDIO" and not voice:
-            problems.append("RECORD_AUDIO is only allowed in the Kaon Voice add-on (--voice)")
+        elif perm in NEVER_IN_BACKGROUND or perm.startswith(NEVER_IN_BACKGROUND_PREFIX):
+            problems.append(f"background permission is never allowed (no recording, no work while hidden): {perm}")
         elif perm in UPDATER_PERMISSIONS and not updater:
             problems.append(f"{perm} is only allowed in the keyboard, for its user-tapped update check (--updater); "
                             "the Kaon Voice add-on never gets it")
@@ -203,7 +222,17 @@ def keyboard_problems(components, debug=False):
     if debug:
         for k, v in KEYBOARD_DEBUG_COMPONENTS.items():
             allowed[k] = allowed.get(k, ()) + v
-    return component_problems(components, allowed, "the keyboard", required=KEYBOARD_REQUIRED_COMPONENTS)
+    problems = component_problems(components, allowed, "the keyboard", required=KEYBOARD_REQUIRED_COMPONENTS)
+    for kind, name, attrs in components:
+        if name.endswith(KEYBOARD_NOT_EXPORTED) and _is_true(attrs.get("exported", "false")):
+            problems.append(f"{kind} must not be exported: {name}")
+    return problems
+
+
+def _is_true(value):
+    """An android boolean attribute as aapt2 prints it: true, "true", or the resource form (type 0x12)0xffffffff."""
+    v = value.strip().strip('"').lower()
+    return v == "true" or v.endswith("0xffffffff")
 
 
 def _indent(line):

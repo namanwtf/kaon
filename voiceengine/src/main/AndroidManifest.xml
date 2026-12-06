@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No permissions and no components: the app that uses the engine declares RECORD_AUDIO itself. -->
+<manifest />

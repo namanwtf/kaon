@@ -19,8 +19,25 @@ class PermissionPolicy(unittest.TestCase):
     def test_keyboard_may_vibrate(self):
         self.assertEqual([], pc.permission_problems({VIB}))
 
-    def test_keyboard_must_not_record(self):
-        self.assertTrue(pc.permission_problems({REC}))
+    def test_keyboard_may_record_for_its_built_in_voice_typing(self):
+        # changed on purpose: the owner's decision of 2026-12-06 (docs/DECISIONS.md) put voice typing into the keyboard
+        self.assertEqual([], pc.permission_problems({REC}))
+        self.assertEqual([], pc.permission_problems({VIB, REC}))
+        self.assertEqual([], pc.permission_problems({VIB, REC, NET, INSTALL}, updater=True))
+
+    def test_keyboard_with_the_microphone_gets_no_other_new_permission(self):
+        for p in ("CAMERA", "READ_CONTACTS", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS", "READ_EXTERNAL_STORAGE",
+                  "MODIFY_AUDIO_SETTINGS", "BLUETOOTH_CONNECT", "REQUEST_DELETE_PACKAGES"):
+            self.assertTrue(pc.permission_problems({VIB, REC, NET, INSTALL, "android.permission." + p}, updater=True), p)
+
+    def test_nothing_that_records_or_runs_in_the_background_is_ever_allowed(self):
+        for p in ("FOREGROUND_SERVICE", "FOREGROUND_SERVICE_MICROPHONE", "FOREGROUND_SERVICE_DATA_SYNC", "SYSTEM_ALERT_WINDOW",
+                  "WAKE_LOCK", "RECEIVE_BOOT_COMPLETED"):
+            perm = "android.permission." + p
+            for kwargs in ({}, {"updater": True}, {"voice": True}):
+                base = {VIB, REC, NET, INSTALL} if kwargs.get("updater") else ({REC} if kwargs.get("voice") else {VIB, REC})
+                problems = pc.permission_problems(base | {perm}, extra=[perm], **kwargs)
+                self.assertTrue(problems, (p, kwargs))
 
     def test_voice_addon_may_record(self):
         self.assertEqual([], pc.permission_problems({REC}, voice=True))
@@ -52,7 +69,6 @@ class PermissionPolicy(unittest.TestCase):
             self.assertTrue(pc.permission_problems(perms, updater=True), perms)
 
     def test_nothing_else_is_allowed_with_the_update_check(self):
-        self.assertTrue(pc.permission_problems({VIB, NET, INSTALL, REC}, updater=True))
         self.assertTrue(pc.permission_problems({VIB, NET, INSTALL, "android.permission.WAKE_LOCK"}, updater=True))
         for p in ("ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE", "CHANGE_NETWORK_STATE", "CHANGE_WIFI_STATE"):
             self.assertTrue(pc.permission_problems({VIB, NET, INSTALL, "android.permission." + p}, updater=True, extra=["android.permission." + p]), p)
@@ -66,9 +82,10 @@ class PermissionPolicy(unittest.TestCase):
         self.assertTrue(pc.permission_problems({VIB, NET, INSTALL}))
         self.assertTrue(pc.permission_problems({VIB, INSTALL}))
 
-    def test_allow_flag_cannot_grant_recording_to_the_keyboard(self):
-        self.assertTrue(pc.permission_problems({REC}, extra=[REC]))
-        self.assertTrue(pc.permission_problems({REC, VIB}, extra=[REC]))
+    def test_allow_flag_cannot_open_a_way_to_record_in_the_background(self):
+        wake = "android.permission.WAKE_LOCK"
+        self.assertTrue(pc.permission_problems({REC, wake}, voice=True, extra=[wake]))
+        self.assertTrue(pc.permission_problems({VIB, REC, wake}, extra=[wake]))
 
     def test_allow_flag_still_works_for_other_permissions(self):
         self.assertEqual([], pc.permission_problems({VIB, "android.permission.CAMERA"}, extra=["android.permission.CAMERA"]))
@@ -227,6 +244,22 @@ class KeyboardPolicy(unittest.TestCase):
     def test_the_service_meta_data_is_not_taken_for_an_initializer(self):
         _, inits = pc.parse_application(keyboard_tree())
         self.assertEqual(["androidx.profileinstaller.ProfileInstallerInitializer"], inits)
+
+    SETUP = """          E: activity (line=60)
+            A: {ns}name(0x01010003)="io.github.namanwtf.kaon.ui.VoiceSetupActivity" (Raw: "x")
+            A: {ns}exported(0x01010010)={exported}
+"""
+
+    def test_the_voice_setup_activity_is_allowed_only_when_not_exported(self):
+        self.assertEqual([], self.problems(keyboard_tree(extra=self.SETUP.format(ns=NS, exported="false"))))
+        problems = self.problems(keyboard_tree(extra=self.SETUP.format(ns=NS, exported="true")))
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("must not be exported", problems[0])
+        self.assertTrue(self.problems(keyboard_tree(extra=self.SETUP.format(ns=NS, exported="(type 0x12)0xffffffff"))))
+
+    def test_the_voice_setup_activity_is_not_required(self):
+        # a keyboard without voice typing still passes
+        self.assertEqual([], self.problems(keyboard_tree()))
 
     def test_debug_activities_are_only_allowed_with_the_debug_flag(self):
         extra = f"""          E: activity (line=99)
