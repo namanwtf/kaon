@@ -25,8 +25,9 @@ gesture handling, voice typing and settings. It offers:
 * **On-device voice typing**, built into the keyboard, that cleans up fillers, stutters and self-corrections and adds
   punctuation. The speech model runs on your phone, only while you dictate, and your voice never leaves it. The first time you
   tap the mic, Kaon asks for the microphone and offers to download the speech model (about 57 MB) once from its GitHub
-  release; the APK itself stays small. (People who have the older separate Kaon Voice add-on can keep using it until the
-  model is downloaded: the setup screen offers "Use the Kaon Voice app for now".)
+  release; the APK itself stays small. (People who have the older separate Kaon Voice add-on can choose to keep using it
+  until the model is downloaded: the setup screen offers "Use the Kaon Voice app for now". It is also used if the built-in
+  voice typing stopped working on the phone.)
 * **Updates you start yourself** (0.1.3): Settings, Updates checks GitHub for a newer release when you tap, then
   downloads it, verifies it and hands it to Android's installer on two more taps. See [docs/UPDATES.md](docs/UPDATES.md).
 * **A distinctive, Material You design** with smooth animations.

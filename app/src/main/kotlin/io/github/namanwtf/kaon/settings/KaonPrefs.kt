@@ -171,7 +171,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /**
          * Boolean. An emoji key on the bottom row of plain text fields (next to the comma, where the microphone key was). On by
-         * default. The exact 0.1.6 row is this off and [STRIP_MIC] off.
+         * default. The exact 0.1.6 bottom row and comma take four switches: this off, [STRIP_MIC] off, [ONE_LANGUAGE_GLOBE] on
+         * (with one layout in use) and [COMMA_SETTINGS] off.
          */
         const val EMOJI_KEY = "emoji_key"
 
@@ -462,6 +463,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var oneLanguageGlobe: Boolean
         get() = prefs.getBoolean(Keys.ONE_LANGUAGE_GLOBE, Defaults.ONE_LANGUAGE_GLOBE)
         set(v) = put(Keys.ONE_LANGUAGE_GLOBE, v)
+
+    /**
+     * Whether the globe key and the language's name on the space bar are shown with [usableLayouts] letter layouts in use: with
+     * two or more, or with one when [oneLanguageGlobe] is on. The keyboard, its preview and the settings all ask this.
+     */
+    fun languageKeyShown(usableLayouts: Int): Boolean = oneLanguageGlobe || usableLayouts >= 2
 
     var clipboardSuggest: Boolean
         get() = prefs.getBoolean(Keys.CLIPBOARD_SUGGEST, Defaults.CLIPBOARD_SUGGEST)

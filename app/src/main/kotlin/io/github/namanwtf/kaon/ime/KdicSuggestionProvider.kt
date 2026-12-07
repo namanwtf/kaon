@@ -203,11 +203,13 @@ class KdicSuggestionProvider(
      * incognito fields: those keep exactly what the word pairs give.
      */
     private fun nextWords(engine: PredictionEngine, request: SuggestionRequest, previous: String?, max: Int): List<Candidate> {
-        val pairs = engine.nextWords(previous, max)
+        // at the start of a sentence capitalised only where the keyboard would capitalise the sentence itself
+        val caps = request.capitaliseSentenceStart
+        val pairs = engine.nextWords(previous, max, capitalise = caps)
         if (pairs.size >= max || request.incognito) return pairs.map { Candidate(it.text, CandidateKind.NEXT_WORD) }
         val out = ArrayList<Candidate>(max)
         for (s in pairs) out += Candidate(s.text, CandidateKind.NEXT_WORD)
-        for (s in engine.fillerWords(previous, atSentenceStart = request.previousWords.isEmpty(), max = max + pairs.size)) {
+        for (s in engine.fillerWords(previous, atSentenceStart = request.previousWords.isEmpty(), max = max + pairs.size, capitalise = caps)) {
             if (out.size >= max) break
             if (out.none { it.text.equals(s.text, ignoreCase = true) }) out += Candidate(s.text, CandidateKind.NEXT_WORD)
         }

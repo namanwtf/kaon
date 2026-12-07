@@ -15,7 +15,7 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
 | Drag | space bar, from half a key height | trackpad: moves the caret by characters, and by lines on larger vertical moves (multi-line fields only); a haptic tick per step. In right-to-left languages the caret follows the finger on the screen |
 | (trackpad details) | | the caret is read from the field before the first step (Android 12+), so a keyboard that was hidden and shown again, or a fold or rotation, never moves it from an old position; the text around the caret is read once per drag and the suggestion strip and capitalisation are refreshed when the drag ends (known limit: the text read for a drag is trusted for 1.5 s between steps, so an app that rewrites text around the caret mid-drag without moving it is not noticed until the next step reads again) |
-| Hold, then drag | a letter or symbol key without a long-press popup (not shift, enter, the layer key, delete or the globe). Since 0.1.7 the comma always has its long-press popup (the comma settings: the gear, or the keyboard picker when the globe is hidden), so holding the comma opens that popup and is no longer a hold-to-move key; hold a key without a popup instead (for example a letter without accented forms). The setting's own text says so | the same trackpad (off by default; needs the space-bar trackpad switch too) |
+| Hold, then drag | a letter or symbol key without a long-press popup (not shift, enter, the layer key, delete or the globe). Since 0.1.7 the comma has a long-press popup by default (the comma settings: the gear, or the keyboard picker when the globe is hidden), so holding the comma opens that popup and is no longer a hold-to-move key; hold a key without a popup instead (for example a letter without accented forms). With the comma settings off and the globe shown (two layouts, or the one-layout globe switch on), the comma has no popup and is a hold-to-move key again, as in 0.1.6. The setting's own text says so | the same trackpad (off by default; needs the space-bar trackpad switch too) |
 
 If a flick has no meaning (no word on the key, no symbol, switch off) the key the finger went down on is typed, so no
 keystroke is swallowed.
@@ -104,8 +104,9 @@ the swipe trail is hidden (`KeyboardView.trailVisible`); at the lift the swipe s
 swipe typing would have claimed and that was held back only for a possible long flick is handed to swipe typing at the lift
 when it turns out not to be one, so a swipe word is never lost to the wait.
 
-A long flick on a key with no word does what that stroke did before 0.1.7 (a swipe word with swipe typing on, otherwise the
-key or nothing, as then); only the ordinary short flick types the key. A press that was held only because it might become a
+A long flick on a key with no word types nothing with swipe typing on: it ended in the bar or went 2.5 key heights up, so it
+was meant for a word, and it is never decoded as a swiped word ("kit" from k toward the bar). With swipe typing off it does
+what that stroke did before 0.1.7 (the key under the finger, or nothing). Only the ordinary short flick types the key. A press that was held only because it might become a
 long flick, and that then is none (too slow, it came back), ends as the same press did in 0.1.6: the key under the finger
 types (`UpResult.FOLLOW_FINGER`).
 
@@ -145,7 +146,10 @@ A tap types a space and a slow drag is the trackpad, exactly as in every earlier
 to change language; the globe key does that: with several enabled layouts it cycles them and a long press opens the system
 keyboard picker). With one enabled layout there is no globe key and the space bar has no label, as on other keyboards; holding
 the comma then offers "Choose keyboard" (the system picker; slide onto it, as letting go without moving types a comma), so
-other keyboards can always be reached from the keys, whether or not the comma's settings gear is switched on. The
+other keyboards can always be reached from the keys, whether or not the comma's settings gear is switched on. The symbols
+pages lose their globe too, and their comma offers the same "Choose keyboard" (its only popup entry after the comma itself);
+the number and phone pads never had a globe and are unchanged. In Appearance, "Full name on the space bar" is greyed out then
+(there is no name to make longer) and says where the name can be switched on. The
 setting "Globe key and language name with one layout" brings the globe back; it then passes on to the next system keyboard
 (`switchToNextInputMethod`, the picker as the fallback), as in 0.1.6. With two or more layouts the bar's label is the language name ("English") centred on one line, cut with an ellipsis
 when it does not fit; only when two layouts of the same language are enabled is the layout added in a calmer colour ("English

@@ -52,7 +52,7 @@
 
     <string name="ui_bg_section_voice">Voice typing</string>
     <string name="ui_bg_voice_separate">Voice typing is built into the keyboard. The speech model works on this phone with no internet: the microphone is opened only while you dictate, the recording is never saved or sent, and the model is freed from memory when you stop.</string>
-    <string name="ui_bg_voice_connect">If you installed the older Kaon Voice add-on, the keyboard uses it until the speech model is downloaded, and only if it is signed with the same key. The add-on has no internet permission; while you dictate it sends the keyboard only text.</string>
+    <string name="ui_bg_voice_connect">If you installed the older Kaon Voice add-on, the keyboard uses it only when you choose Use Kaon Voice for now (until the speech model is downloaded) or after the built-in voice typing stopped working on this phone, and only if the add-on is signed with the same key. The add-on has no internet permission; while you dictate it sends the keyboard only text.</string>
 
     <string name="ui_bg_section_data">Your data</string>
     <string name="ui_bg_data_learned">The words Kaon learns are kept in a private folder (%1$s) inside Kaon\'s own storage. Other apps cannot read it, and Kaon never sends it anywhere.</string>

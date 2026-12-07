@@ -21,6 +21,7 @@ class NeuralGuardTest {
         override var attempting: Boolean = false,
         override var disabled: Boolean = false,
         override var proven: Boolean = false,
+        override var outsideKills: Int = 0,
     ) : GuardState
 
     private fun guard(state: GuardState, sme: Boolean = false, stamp: String = "1|fp") =
@@ -184,6 +185,59 @@ class NeuralGuardTest {
         assertFalse(g.proven)
         g.beginFirstUse()
         assertTrue(s.attempting)
+    }
+
+    /** One more process that died from outside while the model was loading or in its first use, then a new process. */
+    private fun killedFromOutside(s: MemoryState): PersistentNeuralGuard {
+        val g = PersistentNeuralGuard(s, cpuHasSme = { false }, stamp = "1|fp", lastExit = { LastExit.NOT_A_CRASH })
+        if (g.mayUseNeural()) g.beginFirstUse() // the next first use starts... and the process is killed again
+        return PersistentNeuralGuard(s, cpuHasSme = { false }, stamp = "1|fp", lastExit = { LastExit.NOT_A_CRASH })
+    }
+
+    @Test
+    fun threeOutsideKillsInARowDuringTheFirstUseSwitchTheModelOff() {
+        // a low-RAM phone: the model loads, the process is killed for memory, again and again
+        val s = MemoryState()
+        var g = killedFromOutside(s)
+        assertEquals(NeuralStatus.AVAILABLE, g.status(), "one kill: another try")
+        g = killedFromOutside(s)
+        assertEquals(NeuralStatus.AVAILABLE, g.status(), "two kills: another try")
+        g = killedFromOutside(s)
+        assertEquals(NeuralStatus.DISABLED_AFTER_CRASH, g.status(), "the third kill in a row switches the model off")
+        assertTrue(s.disabled)
+        assertFalse(s.attempting)
+        // the "stopped working" state, with Try again: forgetting gives a clean count
+        g.forget()
+        assertEquals(NeuralStatus.AVAILABLE, g.status())
+        g = killedFromOutside(s)
+        assertEquals(NeuralStatus.AVAILABLE, g.status(), "after Try again the count starts over")
+    }
+
+    @Test
+    fun aFirstUseThatCompletesResetsTheOutsideKillCount() {
+        val s = MemoryState()
+        var g = killedFromOutside(s)
+        g = killedFromOutside(s)
+        assertEquals(NeuralStatus.AVAILABLE, g.status())
+        // this time the load and use come back without the process dying (the model produced nothing, say)
+        g.beginFirstUse()
+        g.endFirstUse(ran = false)
+        assertEquals(0, s.outsideKills, "a completed load and use resets the count")
+        g = killedFromOutside(s)
+        g = killedFromOutside(s)
+        assertEquals(NeuralStatus.AVAILABLE, g.status(), "two kills after a completed use are not three in a row")
+        g = killedFromOutside(s)
+        assertEquals(NeuralStatus.DISABLED_AFTER_CRASH, g.status())
+    }
+
+    @Test
+    fun aNewReleaseStartsTheOutsideKillCountOver() {
+        val s = MemoryState()
+        killedFromOutside(s).status()
+        killedFromOutside(s).status()
+        val next = PersistentNeuralGuard(s, cpuHasSme = { false }, stamp = "2|fp", lastExit = { LastExit.NOT_A_CRASH })
+        assertEquals(NeuralStatus.AVAILABLE, next.status())
+        assertEquals(0, s.outsideKills)
     }
 
     @Test

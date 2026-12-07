@@ -84,15 +84,17 @@ class LongFlickUpViewTest {
     }
 
     @Test
-    fun aLongFlickOnAKeyWithoutAWordDoesWhatTheStrokeDidBefore() {
-        // the long rule is new: with no word to insert, the stroke goes on exactly as with flick up off (swipe or key, as before)
-        fun run(flickUp: Boolean): Pair<List<String>, Int> {
-            val r = rig(config = GestureRig.ALL_ON.copy(swipeLeftDelete = false, flickUp = flickUp))
+    fun aLongFlickOnAKeyWithoutAWordTypesNothingAndIsNoSwipeWord() {
+        // many keys have no word since the words follow the context: a long flick from such a key toward the bar (into the bar,
+        // or 2.5 key heights up) is a flick that found nothing, never a swiped word such as "kit" or "jot"
+        for ((letter, heights) in listOf("k" to 4.6f, "v" to 4.6f, "k" to 2.7f)) {
+            val r = rig()
+            r.events.swipeWordFound = true
             r.words("e" to "every")
-            r.thumbFlick("v", heights = 4.6f, ms = 320)
-            return r.events.log.toList() to r.events.strokeEnds
+            r.thumbFlick(letter, heights = heights, ms = 320)
+            assertEquals(emptyList(), r.events.log, "$letter up $heights key heights")
+            assertEquals(0, r.events.strokeEnds, "no swipe word was decoded ($letter up $heights)")
         }
-        assertEquals(run(false), run(true))
     }
 
     @Test

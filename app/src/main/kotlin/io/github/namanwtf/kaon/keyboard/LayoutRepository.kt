@@ -56,7 +56,8 @@ class LayoutRepository(private val source: LayoutSource) {
      * @param layer which page; for [LayerKind.LETTERS] the language layout, otherwise the shared page
      * @param voiceKey add the microphone key to a plain text letters page
      * @param emojiKey add the emoji key to a plain text letters page (where the microphone key would go)
-     * @param languageKey keep the globe key; false leaves it out of every page and gives its width to the space bar
+     * @param languageKey keep the globe key; false leaves it out of every page and gives its width to the space bar (a symbols
+     *   page then offers the keyboard picker on its comma's long press)
      * @param commaActions [PopupActions] added to the comma key's long press on a letters page
      */
     fun resolve(
@@ -82,7 +83,8 @@ class LayoutRepository(private val source: LayoutSource) {
                 }
                 else -> relabelLettersKey(get(layer.id), getOrNull(languageId)?.lettersLabel ?: "ABC")
             }
-            if (languageKey) page else LayoutTransforms.withoutLanguageKey(page)
+            // without the globe a symbols page keeps a way to other keyboards: its comma's long press
+            if (languageKey) page else LayoutTransforms.withoutLanguageKeyKeepingPicker(page)
         }
     }
 

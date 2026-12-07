@@ -238,6 +238,25 @@ class BackgroundFactsTest {
     }
 
     @Test
+    fun thePageSaysWhenTheKeyboardUsesTheAddonAsTheCodeDecidesIt() {
+        val available = { io.github.namanwtf.kaon.voiceclient.VoiceClient.Availability.AVAILABLE }
+        fun choose(ready: Boolean, allowed: Boolean, chosen: Boolean, a: () -> io.github.namanwtf.kaon.voiceclient.VoiceClient.Availability) =
+            io.github.namanwtf.kaon.dictation.chooseVoiceRoute(ready, allowed, chosen, a)
+        val addon = io.github.namanwtf.kaon.dictation.VoiceRoute.ADDON
+        // the code: only when the user chose it for now (model not downloaded) or the built-in engine was switched off
+        assertTrue(choose(false, true, false, available) != addon, "a missing model alone does not use the add-on")
+        assertEquals(addon, choose(false, true, true, available), "chosen for now")
+        assertEquals(addon, choose(true, false, false, available), "the built-in engine is off after a crash")
+        assertTrue(choose(true, true, true, available) != addon, "once the model is downloaded, never")
+        // the page says the same
+        val text = context.getString(io.github.namanwtf.kaon.R.string.ui_bg_voice_connect)
+        val chosen = context.getString(io.github.namanwtf.kaon.R.string.ui_voice_use_addon)
+        assertTrue(text.contains(chosen), "the page names the choice \"$chosen\": $text")
+        assertTrue(text.contains("stopped working"), "the page names the crash case: $text")
+        assertTrue(!text.contains("uses it until the speech model is downloaded"), "the add-on is not used just because the model is missing: $text")
+    }
+
+    @Test
     fun theKeyboardLooksForTheAddonByPackageNameOnly() {
         val text = file("voiceclient/src/main/AndroidManifest.xml").readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
         assertTrue(!text.contains("uses-permission"), "the client library asks for no permission")

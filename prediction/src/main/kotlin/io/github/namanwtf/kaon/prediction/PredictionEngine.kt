@@ -337,9 +337,10 @@ class PredictionEngine(
     /**
      * Likely next words after [previousWord] (null or empty at the start of a sentence), from the dictionary bigram
      * tables and the user's own pairs. Empty if nothing is known. A dictionary pair whose next word is on the never-unprompted
-     * list ([UnpromptedWords]) is not used, also when an older dictionary still has it.
+     * list ([UnpromptedWords]) is not used, also when an older dictionary still has it. At the start of a sentence the words are
+     * capitalised when [capitalise] is true (the field and the settings capitalise sentences), as by [fillerWords].
      */
-    fun nextWords(previousWord: String?, max: Int = 3): List<Suggestion> {
+    fun nextWords(previousWord: String?, max: Int = 3, capitalise: Boolean = true): List<Suggestion> {
         val prev = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }
         val atStart = prev == null
         val scores = HashMap<String, Cand>()
@@ -374,7 +375,7 @@ class PredictionEngine(
                 }
             }
         }
-        val style = if (atStart) CaseStyle.CAPITALISED else CaseStyle.LOWER
+        val style = if (atStart && capitalise) CaseStyle.CAPITALISED else CaseStyle.LOWER
         return scores.values.sortedByDescending { it.score }.take(max).map {
             Suggestion(it.display(style), it.score, SuggestionKind.NEXT_WORD, it.fromUser)
         }

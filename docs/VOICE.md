@@ -45,7 +45,9 @@ screens only read the stored verdict (`isOff`) and never the sentinel, so a scre
 dictation runs cannot take that dictation for a crash. On Android 11 and later the sentinel left by a dead process is judged
 with Android's own record of how that process ended (`ProcessExits`, `getHistoricalProcessExitReasons`): only a crash (Java or
 native, a fault signal such as SIGSEGV, SIGILL or SIGABRT, an ANR, a failed start) switches voice typing off; a low-memory kill,
-the user swiping Kaon away or an update gives it another guarded try. Without a record (Android 10 and older) the sentinel
+the user swiping Kaon away or an update gives it another guarded try, but only twice in a row: the third such death during a
+first use switches it off as a crash does (a phone without the memory for the model would otherwise load it and be killed for
+ever), and the count starts over once a first use comes back, after Try again, and with a new release. Without a record (Android 10 and older) the sentinel
 alone decides, as before. The swipe model's guard uses the same rule. After a crash the built-in engine is off on that phone: the tap uses an installed add-on if there is one; otherwise
 the strip says "Voice typing stopped working on this phone, so it is off. Tap Set up to try again." and the setup screen (and
 Settings, Voice typing) show **Try again**, which forgets the verdict (the next dictation is again a guarded first use; a

@@ -36,7 +36,7 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  * @property allowAutoCorrect false in fields (URL, email...) and for users who switched correction off
  * @property careful the 0.1.6 safeguards are on (the user's "Careful auto-correct" setting); false asks for exactly the earlier behaviour
  * @property capitaliseSentenceStart false where the field or the settings do not capitalise the start of a sentence: the
- *   flick-up words offered there with nothing typed stay lower case
+ *   words offered there with nothing typed (the strip's next words and their top-up, and the flick-up words) stay lower case
  */
 data class SuggestionRequest(
     val composing: String,

@@ -327,6 +327,52 @@ class SuggestionBarServiceTest {
     }
 
     @Test
+    fun withOneLanguageTheFullNameShowsOnlyWithTheOneLayoutGlobe() {
+        // the owner asked for no name with one language: the full-name switch alone changes nothing (the settings grey it out)
+        prefs.enabledLayouts = listOf("en_qwerty")
+        prefs.spaceBarFullName = true
+        startService()
+        assertEquals("", keyboard.spaceLabel)
+        // with "Globe key and language name with one layout" on, the full-name switch works again
+        prefs.oneLanguageGlobe = true
+        idle()
+        assertEquals("English (QWERTY)", keyboard.spaceLabel)
+        prefs.spaceBarFullName = false
+        idle()
+        assertEquals("English", keyboard.spaceLabel)
+    }
+
+    @Test
+    fun withOneLanguageTheSymbolsPagesOfferTheOtherKeyboardsOnTheComma() {
+        // the globe left the symbols pages too: holding their comma offers the system's keyboard picker, as on the letters
+        prefs.enabledLayouts = listOf("en_qwerty")
+        prefs.commaSettings = false // even with the comma's settings off: it is the only way to other keyboards there
+        startService()
+        for (page in listOf(LayerKind.SYMBOLS1, LayerKind.SYMBOLS2)) {
+            keyboard.listener!!.onLayerSwitch(page)
+            idle()
+            assertFalse(has(KeyType.LANGUAGE_SWITCH), "$page")
+            assertEquals(listOf(",", PopupActions.KEYBOARDS), comma().popups, "$page: the comma first, then the keyboards")
+        }
+        // the number and phone pads never had a globe (nor in 0.1.6): they stay as they were
+        for (type in listOf(InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_PHONE)) {
+            field(type, fieldId = type + 10)
+            idle()
+            assertTrue(keys().none { k -> k.popups.any { PopupActions.isAction(it) } }, "pad $type: no action")
+        }
+        // the globe is back (two layouts, or the one-layout switch): the symbols comma is as in 0.1.6
+        for (setUp in listOf<() -> Unit>({ prefs.oneLanguageGlobe = true }, { prefs.oneLanguageGlobe = false; prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz") })) {
+            setUp()
+            field(fieldId = 99)
+            idle()
+            keyboard.listener!!.onLayerSwitch(LayerKind.SYMBOLS1)
+            idle()
+            assertTrue(has(KeyType.LANGUAGE_SWITCH))
+            assertTrue(comma().popups.isEmpty(), "the symbols comma has no popup, as in 0.1.6")
+        }
+    }
+
+    @Test
     fun theGlobeFollowsTheLanguagesThroughAFold() {
         prefs.enabledLayouts = listOf("en_qwerty")
         startService()
@@ -376,6 +422,41 @@ class SuggestionBarServiceTest {
         prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz")
         idle()
         assertTrue(comma().popups.none { PopupActions.isAction(it) })
+    }
+
+    @Test
+    fun theFourSwitchesTogetherGiveBackTheBottomRowAndTheCommaOf016() {
+        // the add-on installed: 0.1.6 put its mic key on the row too, so both versions offer the mic here
+        install(VoiceProtocol.ADDON_PACKAGE)
+        prefs.enabledLayouts = listOf("en_qwerty")
+        prefs.emojiKey = false
+        prefs.stripMic = false
+        prefs.oneLanguageGlobe = true
+        prefs.commaSettings = false
+        startService()
+        // 0.1.6 built the letters page as the layout file plus the mic key, nothing else (its resolve had no other step)
+        val repo016 = io.github.namanwtf.kaon.keyboard.LayoutRepository(io.github.namanwtf.kaon.keyboard.AssetLayoutSource(app.assets))
+        // everything a key is (KeyDef compares by identity)
+        fun bottom(l: io.github.namanwtf.kaon.keyboard.KeyboardLayout) = l.rows.last().keys.map {
+            listOf(it.type, it.label, it.text, it.shiftedLabel, it.shiftedText, it.popups, it.shiftedPopups, it.weight, it.target, it.hint)
+        }
+        val letters016 = repo016.resolve("en_qwerty", LayerKind.LETTERS, io.github.namanwtf.kaon.keyboard.FieldVariant.TEXT, false, voiceKey = true)
+        assertEquals(
+            listOf(KeyType.LAYER_SWITCH, KeyType.LANGUAGE_SWITCH, KeyType.MIC, KeyType.COMMA, KeyType.SPACE, KeyType.PERIOD, KeyType.ENTER),
+            bottom(letters016).map { it[0] },
+            "the 0.1.6 row: symbols, globe, mic, comma, space, period, enter",
+        )
+        assertEquals(bottom(letters016), bottom(keyboard.currentLayout!!), "every key of the row as in 0.1.6, widths and popups included")
+        assertTrue(comma().popups.isEmpty() && comma().shiftedPopups.isEmpty(), "no popup on the comma: holding it is hold-to-move, as in 0.1.6")
+        assertFalse(strip.micShown, "the mic only on the row")
+        assertEquals("English", keyboard.spaceLabel, "the language on the space bar, as in 0.1.6")
+        // the symbols pages too
+        for (page in listOf(LayerKind.SYMBOLS1, LayerKind.SYMBOLS2)) {
+            keyboard.listener!!.onLayerSwitch(page)
+            idle()
+            val page016 = repo016.resolve("en_qwerty", page, io.github.namanwtf.kaon.keyboard.FieldVariant.TEXT, false)
+            assertEquals(bottom(page016), bottom(keyboard.currentLayout!!), "$page as in 0.1.6")
+        }
     }
 
     @Test

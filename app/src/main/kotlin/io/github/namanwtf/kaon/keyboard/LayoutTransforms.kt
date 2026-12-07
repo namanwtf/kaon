@@ -120,7 +120,23 @@ object LayoutTransforms {
      * keys are left as they are.
      */
     fun withCommaActions(layout: KeyboardLayout, actions: List<String>): KeyboardLayout {
-        if (actions.isEmpty() || !layout.isLetterPage || layout.keys.none { it.type == KeyType.COMMA }) return layout
+        if (!layout.isLetterPage) return layout
+        return commaWithActions(layout, actions)
+    }
+
+    /**
+     * The globe of a page that is not a letters page ([withoutLanguageKey], one layout in use) was its way to other keyboards:
+     * its comma's long press offers the system's keyboard picker instead, as the letters page's comma does. A page without a
+     * globe (the number and phone pads) is left as it is.
+     */
+    fun withoutLanguageKeyKeepingPicker(layout: KeyboardLayout): KeyboardLayout {
+        if (layout.keys.none { it.type == KeyType.LANGUAGE_SWITCH }) return layout
+        val without = withoutLanguageKey(layout)
+        return if (layout.isLetterPage) without else commaWithActions(without, listOf(PopupActions.KEYBOARDS))
+    }
+
+    private fun commaWithActions(layout: KeyboardLayout, actions: List<String>): KeyboardLayout {
+        if (actions.isEmpty() || layout.keys.none { it.type == KeyType.COMMA }) return layout
         val rows = layout.rows.map { row ->
             if (row.keys.none { it.type == KeyType.COMMA }) row
             else RowDef(row.keys.map { k ->

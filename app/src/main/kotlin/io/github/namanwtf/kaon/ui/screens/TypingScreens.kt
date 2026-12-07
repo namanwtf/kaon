@@ -31,7 +31,9 @@ import kotlinx.coroutines.withContext
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
 import io.github.namanwtf.kaon.gestures.GestureSensitivity
+import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.BigScreenWidth
+import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiStore
@@ -263,7 +265,17 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_ap_amoled, KaonPrefs::amoledBlack, summary = R.string.ui_ap_amoled_summary)
             RowDivider()
-            PrefSwitchRow(model, R.string.ui_ap_space_full, KaonPrefs::spaceBarFullName, summary = R.string.ui_ap_space_full_summary)
+            // with one layout the space bar shows no name unless the one-layout globe is on (Languages): the switch would do nothing
+            val context = LocalContext.current
+            val repo = remember { LayoutRepository(AssetLayoutSource(context.assets)) }
+            val enabled = model.read { enabledLayouts }
+            val usable = remember(enabled) { enabled.mapNotNull { repo.getOrNull(it) }.count { it.isLetterPage } }
+            val nameShown = model.read { languageKeyShown(usable) }
+            PrefSwitchRow(
+                model, R.string.ui_ap_space_full, KaonPrefs::spaceBarFullName,
+                summary = if (nameShown) R.string.ui_ap_space_full_summary else R.string.ui_ap_space_full_one_layout,
+                enabled = nameShown,
+            )
         }
         }
 

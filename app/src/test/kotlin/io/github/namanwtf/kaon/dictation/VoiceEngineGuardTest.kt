@@ -99,4 +99,20 @@ class VoiceEngineGuardTest {
         assertFalse(VoiceEngineGuard.isOff(context))
         assertFalse(raw.getBoolean("attempting", false))
     }
+
+    @Test
+    fun voiceIsSwitchedOffAfterThreeLowMemoryKillsInARowAndTryAgainBringsItBack() {
+        // a low-RAM phone: the speech model loads, the process is killed for memory, and this would repeat for ever
+        repeat(3) { n ->
+            val g = VoiceEngineGuard.get(context)
+            assertTrue(g.mayUseNeural(), "before kill ${n + 1}")
+            g.beginFirstUse()
+            newProcess(LastExit.NOT_A_CRASH)
+        }
+        assertEquals(NeuralStatus.DISABLED_AFTER_CRASH, VoiceEngineGuard.get(context).status())
+        assertTrue(VoiceEngineGuard.isOff(context), "the screens show \"stopped working\" with Try again")
+        VoiceEngineGuard.reset(context)
+        assertFalse(VoiceEngineGuard.isOff(context))
+        assertTrue(VoiceEngineGuard.get(context).mayUseNeural())
+    }
 }

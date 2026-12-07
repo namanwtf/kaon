@@ -426,6 +426,44 @@ class KdicFlickPredictorTest {
     }
 
     @Test
+    fun withAutoCapitalisationOffTheWordsOfAnEmptyFieldAreLowerCase() {
+        // a field that asks for sentence capitals; the user switched auto-capitalisation off: neither the flick-up words nor the
+        // strip's words (its top-up included) start with a capital ("I" is a capital word in itself)
+        val profile = InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, 0, null, 0)
+        fun run(autoCaps: Boolean, language: String = "en_qwerty"): Pair<List<String>, List<String>> {
+            val flick = ArrayList<FlickWord>()
+            val strip = ArrayList<Candidate>()
+            val recorder = object : InputLogic.Listener {
+                override fun onSuggestions(candidates: List<Candidate>) { strip.clear(); strip += candidates }
+                override fun onAutoShift(shift: AutoShift) {}
+                override fun onFlickWords(words: List<FlickWord>) { flick.clear(); flick += words }
+            }
+            val logic = InputLogic(PredictionTestSupport.provider(store, dicts), recorder).also {
+                it.flickPredictor = KdicFlickPredictor(dicts, store, NoFlickWords) { ManualExecutor() }
+                it.config.flickWords = true
+                it.config.autoCapitalise = autoCaps
+                it.languageId = language
+            }
+            logic.startInput(FakeTextEditor(), profile)
+            return flick.map { it.word } to strip.map { it.text }
+        }
+        fun capitalised(w: String) = w != "I" && w != w.lowercase()
+        val (flickOn, stripOn) = run(autoCaps = true)
+        assertTrue(flickOn.any(::capitalised) && stripOn.any(::capitalised), "the test sees capitals where they belong: $flickOn $stripOn")
+        val (flick, strip) = run(autoCaps = false)
+        assertTrue(flick.isNotEmpty() && strip.isNotEmpty(), "words to look at: $flick $strip")
+        assertTrue(flick.none(::capitalised), "flick-up words: $flick")
+        assertTrue(strip.none(::capitalised), "the strip's words, the top-up included: $strip")
+        // German has no sentence starters: the strip is all top-up words there, and its best word is also a flick word
+        val (flickDeOn, stripDeOn) = run(autoCaps = true, language = "de_qwertz")
+        assertTrue(stripDeOn.any(::capitalised), "capitals where they belong: $flickDeOn $stripDeOn")
+        val (flickDe, stripDe) = run(autoCaps = false, language = "de_qwertz")
+        assertTrue(stripDe.isNotEmpty(), "top-up words to look at")
+        assertTrue(stripDe.none { it != it.lowercase() && it.lowercase() in setOf("der", "die", "das", "ich", "und", "ist", "es", "wir", "ein", "eine", "in", "zu", "nicht", "sie") }, "German top-up: $stripDe")
+        assertTrue(flickDe.none { it != it.lowercase() && it.lowercase() in setOf("der", "die", "das", "ich", "und", "ist", "es", "wir", "ein", "eine", "in", "zu", "nicht", "sie") }, "German flick words: $flickDe")
+    }
+
+    @Test
     fun incognitoAndPasswordFieldsPublishNoWordsAndNeverTouchThePredictor() {
         val fields = mapOf(
             "incognito" to InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, null, 0),

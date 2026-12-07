@@ -21,6 +21,9 @@ import java.io.File
  *    off on that device for as long as the verdict holds (see below): one bad start, then geometric swipe typing, never a loop.
  *  - Until the model has run once without dying ([proven]), the keyboard does not build it when it shows, only when a
  *    swipe actually needs it, so the model can no longer be what crashes the keyboard as it opens (onboarding's text box).
+ *  - A process ended from outside during the first use (low memory, the user; Android 11+ says so) is no crash and the
+ *    model gets another try, but only [PersistentNeuralGuard.MAX_OUTSIDE_KILLS] times in a row: a phone without the memory
+ *    for the model would otherwise load it and be killed for ever. The count starts over once a first use comes back.
  *  - The verdict is not for ever: it is remembered together with the app's version code and the phone's build fingerprint,
  *    and when either differs from what was stored (a new Kaon release that may have fixed the cause, or a system update)
  *    the sentinel, the "disabled" verdict and "proven" are cleared, so the model gets one new try. [status] says why the
@@ -71,6 +74,8 @@ interface GuardState {
     var attempting: Boolean
     var disabled: Boolean
     var proven: Boolean
+    /** Processes in a row that were ended from outside (not a crash) during a first use; see [PersistentNeuralGuard]. */
+    var outsideKills: Int
 }
 
 class PersistentNeuralGuard(
@@ -104,16 +109,25 @@ class PersistentNeuralGuard(
             state.attempting = false
             state.disabled = false
             state.proven = false
+            state.outsideKills = 0
             state.stamp = stamp
         }
         if (state.attempting) {
             val exit = runCatching(lastExit).getOrDefault(LastExit.UNKNOWN)
-            if (exit == LastExit.NOT_A_CRASH) {
+            val kills = if (exit == LastExit.NOT_A_CRASH) state.outsideKills + 1 else 0
+            if (exit == LastExit.NOT_A_CRASH && kills < MAX_OUTSIDE_KILLS) {
                 // killed from outside (low memory, the user, an update): the next use is again a guarded first use
+                state.outsideKills = kills
                 note("the process was ended from outside during the first use; the model gets another try")
             } else {
+                // a crash, or killed from outside during the first use several times in a row (a phone without the memory
+                // for the model would load it and be killed for ever): the same "stopped working" verdict, with Try again
                 state.disabled = true
-                note("neural model switched off: the process died while it was created last time")
+                if (state.outsideKills != 0) state.outsideKills = 0
+                note(
+                    if (exit == LastExit.NOT_A_CRASH) "neural model switched off: the process was ended from outside $kills times in a row while it was used first"
+                    else "neural model switched off: the process died while it was created last time",
+                )
             }
             state.attempting = false
         }
@@ -137,6 +151,7 @@ class PersistentNeuralGuard(
         state.attempting = false
         state.disabled = false
         state.proven = false
+        state.outsideKills = 0
         state.stamp = stamp
     }
 
@@ -176,7 +191,14 @@ class PersistentNeuralGuard(
             state.proven = true
             note("neural swipe model ran")
         }
+        // the load and the use came back without the process dying: earlier kills from outside were not in a row
+        if (state.outsideKills != 0) state.outsideKills = 0
         state.attempting = false
+    }
+
+    companion object {
+        /** Kills from outside during a first use, in a row, after which the model is switched off as after a crash. */
+        const val MAX_OUTSIDE_KILLS = 3
     }
 }
 
@@ -194,6 +216,9 @@ class PrefsGuardState(private val prefs: SharedPreferences) : GuardState {
     override var proven: Boolean
         get() = prefs.getBoolean(PROVEN, false)
         set(value) { prefs.edit().putBoolean(PROVEN, value).commit() }
+    override var outsideKills: Int
+        get() = prefs.getInt(OUTSIDE_KILLS, 0)
+        set(value) { prefs.edit().putInt(OUTSIDE_KILLS, value).commit() }
 
     companion object {
         const val FILE = "kaon_neural_guard"
@@ -201,6 +226,7 @@ class PrefsGuardState(private val prefs: SharedPreferences) : GuardState {
         private const val ATTEMPTING = "attempting"
         private const val DISABLED = "disabled"
         private const val PROVEN = "proven"
+        private const val OUTSIDE_KILLS = "outside_kills"
     }
 }
 

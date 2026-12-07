@@ -1474,6 +1474,9 @@ class InputLogic(
             careful = config.carefulCorrection,
             allowAutoCorrect = config.autoCorrect && profile.autoCorrect && typed != rejectedWord &&
                 !(typed.isNotEmpty() && (composingGlued || composingInCode || composingFragment)),
+            // sentence-start words (the strip's and the flick-up keys') are capitalised only where the keyboard would
+            // capitalise the sentence itself
+            capitaliseSentenceStart = config.autoCapitalise && smartText && profile.inputType and SENTENCE_CAPS != 0,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
@@ -1534,9 +1537,7 @@ class InputLogic(
     private fun publishFlickWords(request: SuggestionRequest?, result: List<Candidate>) {
         val predictor = flickPredictor
         val words = if (request != null && predictor != null && config.flickWords && config.suggestions && learns) {
-            // sentence-start words are capitalised only where the keyboard would capitalise the sentence itself
-            val caps = config.autoCapitalise && smartText && profile.inputType and SENTENCE_CAPS != 0
-            predictor.predict(if (caps) request else request.copy(capitaliseSentenceStart = false), result)
+            predictor.predict(request, result) // capitaliseSentenceStart already says where the sentence is capitalised
         } else emptyList()
         if (words == lastFlickWords) return
         lastFlickWords = words

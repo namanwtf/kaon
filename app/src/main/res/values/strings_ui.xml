@@ -130,6 +130,7 @@
     <string name="ui_faster_backspace_summary">Off by default. Holding backspace starts a little sooner and speeds up gently over about two seconds, instead of the usual fixed pace.</string>
     <string name="ui_ap_space_full">Full name on the space bar</string>
     <string name="ui_ap_space_full_summary">Show the layout\'s whole name, for example English (QWERTY), instead of only the language, English.</string>
+    <string name="ui_ap_space_full_one_layout">With one layout the space bar shows no name. To show it, switch on Globe key and language name with one layout in Settings, Languages.</string>
     <string name="ui_ap_section_feedback">Feedback</string>
     <string name="ui_ap_haptics">Vibrate on key press</string>
     <string name="ui_ap_strength">Vibration strength</string>

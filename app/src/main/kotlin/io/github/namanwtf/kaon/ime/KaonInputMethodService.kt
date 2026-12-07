@@ -632,7 +632,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (voice) dictation.warmUp()
         val stripMic = prefs.stripMic
         strip?.micShown = stripMic && voice
-        val languageKey = prefs.oneLanguageGlobe || usableLanguages().size >= 2
+        val languageKey = prefs.languageKeyShown(usableLanguages().size)
         val emojiKey = prefs.emojiKey
         val actions = buildList {
             if (prefs.commaSettings) {
