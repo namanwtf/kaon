@@ -73,6 +73,8 @@ class TouchKeys(
     private var pendingSpoilt = false
     /** The profile the word's first tap was on: a fold or a language switch in the middle of a word spoils the word. */
     private var pendingProfile: String? = null
+    /** [TouchModel.clears] at the word's first tap: a reset since then ("Reset how you type", clear all) drops the word. */
+    private var pendingClears = 0L
 
     // the last finished word, learned once the next word begins without a backspace
     private val stagedLabel = arrayOfNulls<String>(MAX_WORD)
@@ -80,6 +82,7 @@ class TouchKeys(
     private val stagedY = FloatArray(MAX_WORD)
     private var stagedCount = 0
     private var stagedProfile: String? = null
+    private var stagedClears = 0L
 
     /** The name of the profile in use ("en_qwerty|w416"), or null on a page that is not a letters page; for tests. */
     val currentProfile: String? get() = profileName
@@ -203,7 +206,10 @@ class TouchKeys(
             pendingSpoilt = true
             return
         }
-        if (pendingCount == 0) pendingProfile = profileName
+        if (pendingCount == 0) {
+            pendingProfile = profileName
+            pendingClears = model.clears
+        }
         if (pendingCount >= MAX_WORD || pendingProfile != profileName) {
             pendingSpoilt = true
             return
@@ -239,6 +245,7 @@ class TouchKeys(
             }
             stagedCount = pendingCount
             stagedProfile = pendingProfile
+            stagedClears = pendingClears
         }
         pendingCount = 0
         pendingSpoilt = false
@@ -248,6 +255,30 @@ class TouchKeys(
     fun onInputFinished() {
         if (enabled && recording && stagedCount > 0) learnStaged()
         dropTaps()
+    }
+
+    /**
+     * Enter or the field's action (Send) ended the text: the last finished word counts now, before the app clears the field
+     * (which would otherwise drop it as a change elsewhere, [onDelete]), so the last word of every message is learned too.
+     */
+    fun onTextEnded() {
+        if (enabled && recording && stagedCount > 0) learnStaged()
+    }
+
+    /**
+     * True if ([x], [y]) is within [slop] of the area where a touch going down presses key [index] ([keyAt]): with learned
+     * edges the slop is measured from them, so a press on a moved edge holds while the finger trembles; otherwise, and for
+     * keys whose edges never move, the keyboard's own [KeyboardGeometry.isNear]. Allocates nothing.
+     */
+    fun isNear(index: Int, x: Float, y: Float, slop: Float): Boolean {
+        val g = geometry ?: return false
+        if (!enabled || profileName == null || index < 0 || index >= g.keyCount || index >= letter.size || !letter[index]) {
+            return g.isNear(index, x, y, slop)
+        }
+        if (seenVersion != model.version) refresh(g)
+        if (!trained) return g.isNear(index, x, y, slop)
+        for (dy in -1..1) for (dx in -1..1) if (keyAt(x + dx * slop, y + dy * slop) == index) return true
+        return false
     }
 
     private fun spells(word: CharSequence): Boolean {
@@ -273,7 +304,7 @@ class TouchKeys(
         val name = stagedProfile
         val n = stagedCount
         stagedCount = 0
-        if (name == null || n == 0) return
+        if (name == null || n == 0 || stagedClears != model.clears) return
         // asked of the model each time: it marks the profile used (so the one typed on most is never the one dropped)
         val p = model.profile(name)
         for (i in 0 until n) model.learn(p, stagedLabel[i]!!, stagedX[i], stagedY[i])

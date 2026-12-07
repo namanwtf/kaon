@@ -259,11 +259,18 @@ class KdicSuggestionProvider(
         if (w.isEmpty()) return
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
         val user = store.dictionary(lang)
+        // (the word that follows a name context was counted when the word was committed: a pick is not counted twice)
         user.learnPick(w, known(dict, w), atSentenceStart = capitalisedByKeyboard(previousWord))
-        if (learnNames && !previousWord.isNullOrEmpty()) {
-            val prev = learnable(previousWord, lang, dict)
-            if (prev.isNotEmpty()) user.learnNameAfter(prev, w)
-        }
+        store.changed(lang)
+    }
+
+    override fun onWordSwiped(word: String, languageId: String) {
+        if (!store.learningEnabled) return
+        val lang = KdicDictionaries.languageOf(languageId)
+        val dict = dictionaries.peek(languageId) ?: return
+        val w = learnable(word, lang, dict)
+        if (w.isEmpty() || known(dict, w)) return
+        store.dictionary(lang).confirm(w)
         store.changed(lang)
     }
 
@@ -304,11 +311,9 @@ class KdicSuggestionProvider(
         val user = store.dictionary(lang)
         // only what the user taught the keyboard: a word of the dictionary (and its pairs) is not theirs to wipe by a slow tap.
         // The corrections they undid for such a word are theirs, so those can go
-        val forgotten = if (user.isLearnedWord(w)) user.forget(w) else user.forgetRevertedFor(w)
-        if (forgotten) {
-            session.forget(w.lowercase(dictionaries.peek(languageId)?.locale ?: java.util.Locale.forLanguageTag(lang)))
-            store.changed(lang)
-        }
+        // a learned word goes through the store, which tells everything else that holds it (the swipe lexicon, the recent words)
+        val forgotten = if (user.isLearnedWord(w)) store.forgetLearnedWord(lang, w) else user.forgetRevertedFor(w).also { if (it) store.changed(lang) }
+        if (forgotten) session.forget(w.lowercase(dictionaries.peek(languageId)?.locale ?: java.util.Locale.forLanguageTag(lang)))
         return forgotten
     }
 
@@ -319,7 +324,10 @@ class KdicSuggestionProvider(
         val lang = KdicDictionaries.languageOf(languageId)
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return false
-        return known(dict, w) || store.dictionary(lang).isLearnedWord(w)
+        if (known(dict, w)) return true
+        // a learned word counts only once the user clearly means it, and never when it is one slip away from a dictionary word
+        val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
+        return store.dictionary(lang).isConfirmedWord(w.lowercase(dict.locale), nb) { dict.contains(it) }
     }
 
     // ---- lifecycle ----

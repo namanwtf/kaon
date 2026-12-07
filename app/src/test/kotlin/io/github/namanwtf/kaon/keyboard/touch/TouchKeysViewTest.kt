@@ -48,6 +48,47 @@ class TouchKeysViewTest {
         assertEquals(listOf("f"), r.events.texts, "the key that went down is the key typed")
     }
 
+    /**
+     * The edge between "e" and "d", moved down by taps that land low: a press just above it is "e", and a finger trembling by a
+     * pixel across it stays on "e" (the slop is measured from the learned edge, not from the key's drawn rectangle). On the
+     * outer screen's width and on the wider inner one.
+     */
+    private fun pressJustAboveTheLearnedEdge(widthPx: Int): List<String> {
+        val r = GestureRig(swipeTyping = false, widthPx = widthPx)
+        val model = TouchModel { 20000L }
+        val t = TouchKeys(model)
+        t.recording = true
+        r.view.touchKeys = t
+        val p = model.profile(assertNotNull(t.currentProfile))
+        for (k in r.layout.keys) if (k.type == io.github.namanwtf.kaon.keyboard.KeyType.LETTER) repeat(200) { model.learn(p, k.text, 0f, 0.45f) }
+        val e = r.indexOfLetter("e")
+        val d = r.indexOfLetter("d")
+        val re = r.rect(e)
+        val rd = r.rect(d)
+        val x = (rd.left + rd.right) / 2f
+        var y = re.exactCenterY()
+        while (t.keyAt(x, y) == e) y += 1f
+        assertEquals(d, t.keyAt(x, y), "the learned edge")
+        assertTrue(y > rd.top + 2, "the edge moved into d's rectangle")
+        val y0 = y - 1f // a pixel above the learned edge
+        assertEquals(e, t.keyAt(x, y0))
+        val finger = GestureRig.Finger(0, x, y0)
+        r.send(1000, 1000, MotionEvent.ACTION_DOWN, listOf(finger))
+        for (i in 1..6) {
+            finger.y = y0 + (i % 2) * 2f // across the edge and back
+            r.send(1000, 1000L + 30 * i, MotionEvent.ACTION_MOVE, listOf(finger))
+        }
+        finger.y = y0 + 2f
+        r.send(1000, 1250, MotionEvent.ACTION_UP, listOf(finger))
+        return r.events.texts
+    }
+
+    @Test
+    fun aFingerTremblingAcrossAMovedEdgeStaysOnItsKey() {
+        assertEquals(listOf("e"), pressJustAboveTheLearnedEdge(1080), "outer screen")
+        assertEquals(listOf("e"), pressJustAboveTheLearnedEdge(1600), "inner screen")
+    }
+
     @Test
     fun aSlideStillMovesThePressToTheNextKey() {
         val r = rig()

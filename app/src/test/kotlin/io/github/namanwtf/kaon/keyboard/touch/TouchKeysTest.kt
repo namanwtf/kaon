@@ -321,9 +321,11 @@ class TouchKeysTest {
         val t = TouchKeys(model)
         t.bind(layout, g, outer.areaWidthDp)
         t.recording = true
-        // "tesy" went in as typed; the user taps back into it and picks "test": the word ends again, replaced
+        // "tesy" went in as typed; the user taps back into it (the cursor moved: the typing logic reports a change elsewhere,
+        // see InputLogicTouchHooksTest) and picks "test" for the reopened word
         tapWord(t, "tesy")
         t.onWordEnded("tesy", asTyped = true, known = true)
+        t.onDelete()
         t.onWordEnded("tesy", asTyped = false, known = false)
         tapWord(t, "a")
         t.onInputFinished()
@@ -398,9 +400,13 @@ class TouchKeysTest {
         val copy = TouchModel { 20000L }
         copy.load(model.serialize())
         assertEquals(502L, copy.totalTaps)
-        // a file written before the count was kept reads as no taps counted
-        copy.load((TouchModel.HEADER + "\nP\ten_qwerty|w416\t20000\nG\t1\t0\t0\t0\t0\n").toByteArray())
-        assertEquals(0L, copy.totalTaps)
+        // a file of the first test builds kept no count: the taps the keys' weights hold, so the settings do not say
+        // "nothing learned" while edges are moved
+        copy.load(
+            (TouchModel.HEADER + "\nP\ten_qwerty|w416\t20000\nG\t40\t0\t0.1\t0.04\t0.04\nK\ta\t25.5\t0\t0.1\t0.04\t0.04\n" +
+                "K\tb\t14\t0\t0.1\t0.04\t0.04\n").toByteArray(),
+        )
+        assertEquals(40L, copy.totalTaps)
         assertEquals(listOf("en_qwerty|w416"), copy.profileNames)
     }
 
@@ -415,37 +421,87 @@ class TouchKeysTest {
         val copy = TouchModel { 20000L }
         copy.load(bytes)
         assertEquals(26 * 20L, copy.totalTaps)
+    }
 
-        // a tap learned while a save formats the file does not wait for it: the lock is held only to copy the numbers
-        val big = TouchModel { 20000L }
-        for (n in 0 until TouchModel.MAX_PROFILES) {
-            val q = big.profile("l$n|w416")
-            for (c in "abcdefghijklmnopqrstuvwxyz0123456789") big.learn(q, c.toString(), 0.1f, 0.1f)
-        }
-        repeat(20) { big.serialize() } // warm up
-        var one = Long.MAX_VALUE
-        repeat(20) {
-            val t0 = System.nanoTime()
-            big.serialize()
-            one = minOf(one, System.nanoTime() - t0)
-        }
-        val stop = java.util.concurrent.atomic.AtomicBoolean()
-        val saver = Thread { while (!stop.get()) big.serialize() }.apply { start() }
-        val waits = LongArray(400)
+    @Test
+    fun aTapNeverWaitsForASave() {
+        // a save that is formatting the file (blocked here until the test lets it go) holds neither the store's lock nor the
+        // model's: the keyboard can still learn a word and ask for the next save
+        val formatting = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        val written = java.util.concurrent.CountDownLatch(1)
+        val dir = PredictionTestSupport.tempDir()
+        val store = TouchModelStore(
+            dir, PredictionTestSupport.ManualScheduler(),
+            writeBytes = { f, b -> TouchModelStore.writeAtomically(f, b); written.countDown() },
+            format = { snap ->
+                formatting.countDown()
+                release.await(20, java.util.concurrent.TimeUnit.SECONDS)
+                TouchModel.format(snap)
+            },
+        )
+        store.loadNow()
+        val p = store.model.profile("en_qwerty|w416")
+        store.model.learn(p, "a", 0.1f, 0.1f)
+        store.changed()
+        val saver = Thread { store.saveNow() }.apply { start() }
         try {
-            for (i in waits.indices) {
-                java.util.concurrent.locks.LockSupport.parkNanos(20_000)
-                val t0 = System.nanoTime()
-                big.learn(big.profile("l0|w416"), "a", 0.1f, 0.1f)
-                waits[i] = System.nanoTime() - t0
-            }
+            assertTrue(formatting.await(20, java.util.concurrent.TimeUnit.SECONDS), "the save is formatting")
+            val tap = Thread {
+                store.model.learn(store.model.profile("en_qwerty|w416"), "b", 0.1f, 0.1f)
+                store.changed()
+            }.apply { start() }
+            tap.join(10_000)
+            assertFalse(tap.isAlive, "the tap learned and asked for a save while the other save was formatting")
         } finally {
-            stop.set(true)
-            saver.join()
+            release.countDown()
+            saver.join(20_000)
         }
-        waits.sort()
-        val median = waits[waits.size / 2]
-        assertTrue(median < one / 10, "a tap waited ${median / 1000} us (median) while one save takes ${one / 1000} us")
+        assertTrue(written.await(20, java.util.concurrent.TimeUnit.SECONDS))
+        val back = TouchModel { 20000L }
+        back.load(File(dir, TouchModelStore.FILE_NAME).readBytes())
+        assertEquals(1L, back.totalTaps, "the file holds what was copied before the second tap")
+    }
+
+    @Test
+    fun aResetDropsTheWordsKeptForLearning() {
+        val store = TouchModelStore(PredictionTestSupport.tempDir(), PredictionTestSupport.ManualScheduler())
+        store.loadNow()
+        val t = TouchKeys(store.model)
+        t.bind(layout, g, outer.areaWidthDp)
+        t.recording = true
+        // a word finished before "Reset how you type" (or clear everything learned) is not learned after it
+        tapWord(t, "hello")
+        t.onWordEnded("hello", asTyped = true, known = true)
+        store.reset()
+        tapWord(t, "wor") // the next word begins: the staged word would be learned now
+        assertEquals(0L, store.model.totalTaps)
+        // nor is a word half typed when the reset came
+        store.reset()
+        tapWord(t, "ld")
+        t.onWordEnded("world", asTyped = true, known = true)
+        t.onInputFinished()
+        assertEquals(0L, store.model.totalTaps)
+        // what is typed after the reset is learned as usual
+        tapWord(t, "hello")
+        t.onWordEnded("hello", asTyped = true, known = true)
+        t.onInputFinished()
+        assertEquals(5L, store.model.totalTaps)
+    }
+
+    @Test
+    fun theLastWordOfAMessageIsLearnedWhenItIsSent() {
+        val model = TouchModel { 20000L }
+        val t = TouchKeys(model)
+        t.bind(layout, g, outer.areaWidthDp)
+        t.recording = true
+        tapWord(t, "hello")
+        t.onWordEnded("hello", asTyped = true, known = true)
+        t.onTextEnded() // Send
+        t.onDelete() // the chat app empties the field
+        assertEquals(5L, model.totalTaps)
+        t.onTextEnded() // nothing staged: nothing more
+        assertEquals(5L, model.totalTaps)
     }
 
     @Test

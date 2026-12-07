@@ -18,7 +18,10 @@ object KaonPrediction {
     private var dictionaries: KdicDictionaries? = null
     private var store: UserDictionaryStore? = null
 
-    /** Changes when a learned word is forgotten or everything learned is cleared (the swipe words are read again). */
+    /**
+     * Changes when a learned word is forgotten or everything learned is cleared; with each language's
+     * [io.github.namanwtf.kaon.prediction.UserDictionary.wordsVersion] it tells the swipe lexicon to read the words again.
+     */
     private val learnedEpoch = java.util.concurrent.atomic.AtomicLong()
 
     @Synchronized
@@ -73,7 +76,9 @@ object KaonPrediction {
     fun swipeWordSource(context: Context): SwipeWordSource {
         val app = context.applicationContext
         val prefs = KaonPrefs.from(app)
-        return LearnedSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), enabled = { prefs.learnNames }, epoch = { learnedEpoch.get() }) { languageId ->
+        return LearnedSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), enabled = { prefs.learnNames }, epoch = { languageId ->
+            learnedEpoch.get() + learnedData(app).dictionary(KdicDictionaries.languageOf(languageId)).wordsVersion
+        }) { languageId ->
             learnedData(app).dictionary(KdicDictionaries.languageOf(languageId)).learnedWordFrequencies()
         }
     }

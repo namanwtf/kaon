@@ -24,22 +24,31 @@ the key it meant.
   key is always that key, so no key can be lost. Rows, non-letter keys (space, shift, delete), other pages (symbols, emoji)
   and the gap of a split keyboard are never changed. Nothing learned, setting off, or a page with fewer than 10 letters: the
   answer is `geometry.keyAt` itself. The view asks it both where a press starts and where a moving finger is
-  (`KeyboardView.keyUnder`), so a finger that moves a little on a moved edge stays on its key. No allocation per touch, also
-  while learning (fixed arrays; checked by `TouchKeysTest`).
+  (`KeyboardView.keyUnder`), and the slop a moving finger has before the press moves to the next key is measured from the
+  learned edges (`TouchKeys.isNear`), so a finger that trembles across a moved edge stays on its key. No allocation per
+  touch, also while learning (fixed arrays; checked by `TouchKeysTest`).
 * `TouchModelStore`: the file `files/learned/touch_model.txt` (app-private, next to the learned words, never in a backup:
   `allowBackup` is false). Written through the same debounced path as the learned words (one save 30 s after a change, a
-  temporary file and an atomic rename, and when the keyboard is hidden); the model is copied under its lock and formatted
-  outside it, so a save never holds up a touch. The file holds numbers per key label, in the order of the labels, and nothing
-  typed: not even which letters were used first. The read and write go through two injectable functions (`readBytes`, `writeBytes`), so the file can be encrypted
-  by wrapping them.
+  temporary file and an atomic rename, and when the keyboard is hidden); only the copy of the numbers is made under the
+  locks a tap takes (the model's and the store's), and the formatting and the writing happen outside them, so a tap never
+  waits for a save. The file holds numbers per key label, in the order of the labels, and nothing typed: not even which
+  letters were used first. The read and write go through two injectable functions (`readBytes`, `writeBytes`), so the file
+  can be encrypted by wrapping them. A file of the first test builds, without the tap count, counts the taps its keys hold.
 
 **What is learned from.** Only taps of words the user clearly meant: the taps of a word are kept until the word ends, and
 learned when the next word starts (or the field closes) only if the word went in as typed (no auto-correction, no
-suggestion picked instead), is a dictionary word or a learned word (`SuggestionProvider.knowsWord`; a slip left in the
-text with auto-correction off teaches nothing), was not backspaced, its taps spell it (a letter from a long-press popup or
-a slide does not), and all its taps were on the same keyboard (a fold or a switch to one-handed mode in the middle of a
-word drops it). A delete (also the emoji panel's), the delete-word gesture, a delete slide, the trackpad, an undo, a word
-replaced by a suggestion, or the cursor moved by the user or the app drops the word. Nothing is recorded in password
+suggestion picked instead), is a real word (`SuggestionProvider.knowsWord`, below), was not backspaced, its taps spell it
+(a letter from a long-press popup or a slide does not), and all its taps were on the same keyboard (a fold or a switch to
+one-handed mode in the middle of a word drops it). A delete (also the emoji panel's), the delete-word gesture, a delete
+slide, the trackpad, an undo that took something back, a word replaced by a suggestion, the cursor moved by the user or
+the app, or "Reset how you type" and "Clear learned words" drop the word. Enter or the field's action (Send) learns the
+last word at once, before a chat app empties the field, so the last word of a message counts too.
+
+A real word is a word of the dictionary (in any case, with either apostrophe, after an elided article: "l'homme"), or a
+learned word the user clearly means: picked from the strip, swiped, or typed at least 8 times
+(`UserDictionary.isConfirmedWord`). A learned word one neighbouring key or one swap of two letters away from a dictionary
+word ("thw", "teh") never is, however often it is left in the text: with auto-correction off, a slip left in the text
+twice is learned as a word (as in 0.1.8), but it does not teach the keyboard to make it again. Nothing is recorded in password
 fields, incognito fields (`IME_FLAG_NO_PERSONALIZED_LEARNING`, the keyboard's own incognito switch), fields that want no
 suggestions, or anywhere words are not learned today, and nothing before the file was read.
 
@@ -59,26 +68,32 @@ only words that are real words teach, as on the phone):
 
 | typist | keys wrong 0.1.8 | keys wrong learned | words right 0.1.8 | learned | after fix 0.1.8 | learned |
 |---|---|---|---|---|---|---|
-| thumb +15 % right, +20 % low | 5.31 % | 1.71 % | 80.6 % | 93.3 % | 89.8 % | 94.9 % |
+| thumb +15 % right, +20 % low | 5.31 % | 1.77 % | 80.6 % | 93.0 % | 89.8 % | 94.8 % |
 | thumb +20 % right, +25 % low | 9.39 % | 2.46 % | 69.1 % | 90.5 % | 81.5 % | 92.4 % |
 | thumb +25 % right, +15 % low | 7.28 % | 1.66 % | 74.5 % | 93.3 % | 88.5 % | 95.7 % |
-| no bias, noise 0.2 | 0.87 % | 0.84 % | 96.6 % | 96.7 % | 98.5 % | 98.5 % |
-| no bias, noise 0.3 | 10.71 % | 10.34 % | 65.7 % | 66.7 % | 81.2 % | 82.5 % |
+| no bias, noise 0.2 | 0.87 % | 0.72 % | 96.6 % | 97.1 % | 98.5 % | 98.8 % |
+| no bias, noise 0.3 | 10.71 % | 9.98 % | 65.7 % | 67.5 % | 81.2 % | 84.1 % |
 | no bias, noise 0.12 | 0 % | 0 % | 100 % | 100 % | 100 % | 100 % |
 
 Most of the gain comes in the first 50 to 150 words (6.6 % of keys wrong, then 2.1 % after 50 words, 1.7 % after 150). The
 inner screen keeps its own model: what the outer screen's thumb taught changes nothing there (1.02 % of keys wrong either
-way for an unbiased typist; a thumb 15 % low on the inner screen goes from 2.89 % to 1.51 %).
+way for an unbiased typist; a thumb 15 % low on the inner screen goes from 2.89 % to 1.50 %).
 
-With auto-correction off, a slip stays in the text (in the replay, 70 % of the words with a wrong key). Learning from every
-word as typed, the first version learned those slips as meant and got worse for an accurate typist; learning only from
-real words fixes it:
+With auto-correction off, a slip stays in the text (in the replay, 70 % of the words with a wrong key), and every word that
+went into the text is shown to the learned words, as on the phone. Learning from every word as typed, the first version
+learned the slips as meant and got worse for an accurate typist. Learning from dictionary and learned words (918da1a) still
+learned a slip once it had been left in the text twice. Learning from dictionary words and confirmed learned words fixes
+it:
 
-| typist, auto-correction off | keys wrong 0.1.8 | any word learned | real words only | words right 0.1.8 | any word | real words only |
-|---|---|---|---|---|---|---|
-| no bias, noise 0.2 | 0.87 % | 1.88 % | 0.89 % | 96.6 % | 92.7 % | 96.5 % |
-| no bias, noise 0.3 | 10.71 % | 17.11 % | 10.40 % | 65.7 % | 49.5 % | 65.8 % |
-| thumb +20 % right, +25 % low | 9.39 % | 3.75 % | 2.66 % | 69.1 % | 86.2 % | 90.0 % |
+| typist, auto-correction off | keys wrong 0.1.8 | any word | dictionary or learned | dictionary or confirmed | slips taught: any word / learned / confirmed |
+|---|---|---|---|---|---|
+| no bias, noise 0.2 | 0.87 % | 1.88 % | 0.83 % | 0.88 % | 326 / 2 / 0 |
+| no bias, noise 0.3 | 10.71 % | 17.11 % | 11.05 % | 9.93 % | 2412 / 132 / 0 |
+| thumb +20 % right, +25 % low | 9.39 % | 3.75 % | 2.58 % | 2.53 % | 254 / 0 / 0 |
+
+"Slips taught" counts the occurrences of a word typed with a wrong key and left in the text whose taps were learned, over
+the 9000 training words. With the confirmed words, the learned words still hold the slips (114 for the typist with noise
+0.3, as 0.1.8 would learn them), but none teaches the keyboard.
 
 **Limits.** The auto-correction has no per-tap spatial model (its key neighbours are yes or no), so the touch model improves
 which key is pressed, not the correction itself. A wrong letter that spells another real word and is not noticed is learned
@@ -121,13 +136,18 @@ What changed, only for what the numbers showed:
   (`PredictionEngine.nextWords(..., names = true)`). So "hi" followed by a name most of the time offers the name first, while
   three names after "to" among the many other words after it do not push "be" or "the" off the strip, and German nouns
   learned after "der" are not taken for names after it (`LearnedNamesTest`). The flick-up words follow, as they take the
-  strip's top word. Learned from the user's own typing, so it works in any language; forgetting the word ("hi") or the name
-  removes it, and "Clear learned words" clears it.
+  strip's top word. A name picked from the strip counts once, as a typed one does (picking an offered name does not feed
+  itself). A line of the first test builds, without the count of all words, is read as one name in five words. Learned from
+  the user's own typing, so it works in any language; forgetting the word ("hi") or the name removes it, and "Clear learned
+  words" clears it.
 * **Learned words can be swiped** (`LearnedSwipeWordSource`): the swipe lexicon is the dictionary plus the learned words, at
-  the frequency their learned weight gives them in the suggestions. Read when the lexicon is built (again after the keyboard
-  was hidden for 45 s), so a word learned now can be swiped from the next time the keyboard opens. Forgetting a word,
-  "Clear learned words" or switching the setting off changes the word list's version (`SwipeWordSource.version`), and the
-  next swipe builds the lexicon again: a word the user removed cannot be swiped, nor learned again by swiping it.
+  the frequency their learned weight gives them in the suggestions. The word list has a version (`SwipeWordSource.version`:
+  the dictionary's own, with the learned words' `UserDictionary.wordsVersion` while the setting is on) that changes when a
+  word is learned, forgotten (in the settings or by a long press on the strip) or cleared, or the setting is switched;
+  the next swipe then builds the lexicon again. So a name learned now can be swiped at once, and a word the user removed
+  cannot be swiped, nor learned again by swiping it. Using a word changes nothing. "Clear learned words" tells the lexicon
+  only once the words are gone. The build runs on the swipe thread, never on a touch: 130 to 350 ms for the 60 000 English
+  words on a desktop JVM, once per learned or removed word, at the first swipe after it.
 
 Not changed, because the numbers were already right or the cost was not worth it: learned names already beat a dictionary
 word one slip away and are never auto-corrected; phrases of three words already come from the word pairs. A name after "@"

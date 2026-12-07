@@ -25,6 +25,8 @@ class TouchModelStore(
     private val saveDelayMs: Long = UserDictionaryStore.SAVE_DELAY_MS,
     private val readBytes: (File) -> ByteArray = File::readBytes,
     private val writeBytes: (File, ByteArray) -> Unit = ::writeAtomically,
+    /** Turns the copied numbers into the file's bytes, on the saving thread and outside every lock the keyboard takes. */
+    private val format: (TouchModel.Snapshot) -> ByteArray = TouchModel::format,
 ) {
     val model = TouchModel()
 
@@ -85,16 +87,20 @@ class TouchModelStore(
         }
     }
 
-    /** Writes what changed, now, on the calling thread. */
+    /**
+     * Writes what changed, now, on the calling thread. Only the copy of the numbers is made under the lock that a tap's
+     * [changed] takes; formatting and writing happen outside it, so a tap never waits for a save.
+     */
     fun saveNow() {
         synchronized(ioLock) {
-            val bytes = synchronized(lock) {
+            val snapshot = synchronized(lock) {
                 pendingSave?.run()
                 pendingSave = null
                 if (!dirty || !loaded) return
                 dirty = false
-                model.serialize()
+                model.snapshot()
             }
+            val bytes = format(snapshot)
             try {
                 writeBytes(file, bytes)
             } catch (_: java.io.IOException) {

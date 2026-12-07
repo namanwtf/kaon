@@ -76,7 +76,8 @@ class LearnedNamesTest {
         u.learnNameAfter("hi", "Riya")
         val after = u.namesAfter("hi", 2)
         assertEquals(listOf("Naman", "Riya"), after.map { it.first }, "the strongest names first")
-        // the probabilities of all names add up to the share of names after "hi": 2 names of 2 words, with 8 words assumed before
+        // the probabilities of all names add up to the share of names after "hi": 2 names of 2 words, with NAME_PRIOR (4) more
+        // words assumed after it that were not names
         assertEquals(2.0 / (2 + UserDictionary.NAME_PRIOR), u.namesAfter("hi", 3).sumOf { it.second.toDouble() }, 1e-3)
         assertEquals(emptyList(), u.namesAfter("the", 2), "only after words names followed")
         // what is not a name does not count: a word in lower case, a word not learned, a word typed in lower case
@@ -116,7 +117,11 @@ class LearnedNamesTest {
         // an older version's file has no such lines; a damaged line is skipped
         val damaged = String(u.serialize()).replace(Regex("N\twith\t[^\n]*"), "N\twith\tnot-a-number\t1")
         assertEquals(emptyList(), UserDictionary.deserialize(damaged.toByteArray()) { day }.namesAfter("with", 3))
-        day += 400 // more than three half-lives: under the threshold again
+        // a line written before the total was kept (the first test builds): an old context, not one where every word was a name
+        val old = String(u.serialize()).replace(Regex("(N\twith\t[^\t\n]*\t[^\t\n]*)\t[^\n]*"), "$1")
+        assertTrue(Regex("N\twith\t[^\t\n]*\t[0-9]+\n").containsMatchIn(old), old)
+        assertEquals(emptyList(), UserDictionary.deserialize(old.toByteArray()) { day }.namesAfter("with", 3), "3 names of about 15 words")
+                day += 400 // more than three half-lives: under the threshold again
         assertEquals(emptyList(), u.namesAfter("with", 3))
         // capped: hundreds of different words before names keep at most a few hundred entries
         val v = dict()

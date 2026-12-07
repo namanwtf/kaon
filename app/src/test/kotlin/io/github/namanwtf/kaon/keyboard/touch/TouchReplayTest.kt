@@ -13,26 +13,42 @@ class TouchReplayTest {
     private val training = TouchReplay.training()
     private val heldOut = TouchReplay.heldOut()
 
-    private class Row(val label: String, val before: TouchReplay.Result, val after: TouchReplay.Result)
+    private class Row(
+        val label: String, val before: TouchReplay.Result, val after: TouchReplay.Result,
+        /** Occurrences of slips whose taps were learned, and slips the learned words now hold (written in lower case). */
+        val slipsTaught: Int = 0, val slipsLearned: Int = 0,
+    )
+
+    private object SwipeTestSupportBridge {
+        private val names = heldOutNames()
+        fun isWord(w: String) = io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport.englishDictionary.contains(w.lowercase()) || w.lowercase() in names
+        private fun heldOutNames(): Set<String> = (TouchReplay.training() + TouchReplay.heldOut()).flatten().toSet()
+    }
 
     private fun run(
         board: TouchReplay.Board, typist: TouchReplay.Typist, model: TouchModel = TouchModel { 20000L }, trainWords: Int = Int.MAX_VALUE,
-        correction: Boolean = true, autoCorrect: Boolean = true, realWordsOnly: Boolean = true, label: String? = null,
+        correction: Boolean = true, autoCorrect: Boolean = true, teaches: TouchReplay.Teaches = TouchReplay.Teaches.DICTIONARY_OR_CONFIRMED,
+        label: String? = null,
     ): Row {
         val touch = TouchKeys(model)
         // the same taps before and after: the same seed for the held-out text
         val before = TouchReplay.type(board, TouchKeys(TouchModel { 20000L }), typist, heldOut, Random(typist.seed), learn = false, measureCorrection = correction)
-        TouchReplay.type(board, touch, typist, training, Random(typist.seed + 1000), learn = true, maxWords = trainWords, autoCorrect = autoCorrect, realWordsOnly = realWordsOnly)
+        val user = io.github.namanwtf.kaon.prediction.UserDictionary(true) { 20000L }
+        val trained = TouchReplay.type(
+            board, touch, typist, training, Random(typist.seed + 1000), learn = true, maxWords = trainWords, autoCorrect = autoCorrect,
+            teaches = teaches, user = user,
+        )
         val after = TouchReplay.type(board, touch, typist, heldOut, Random(typist.seed), learn = false, measureCorrection = correction)
-        return Row(label ?: "${board.name}, ${typist.name}", before, after)
+        val slips = user.learnedWords().count { !SwipeTestSupportBridge.isWord(it) }
+        return Row(label ?: "${board.name}, ${typist.name}", before, after, trained.slipsTaught, slips)
     }
 
     private fun report(rows: List<Row>) {
         println("== Learn how you type: held-out text (%d words)".format(rows.first().before.words))
-        println("  %-58s %9s %9s %9s %9s %9s %9s".format("", "keys% 018", "keys% new", "words 018", "words new", "+fix 018", "+fix new"))
+        println("  %-74s %9s %9s %9s %9s %9s %9s".format("", "keys% 018", "keys% new", "words 018", "words new", "+fix 018", "+fix new"))
         for (r in rows) {
             println(
-                "  %-58s %9.2f %9.2f %9.1f %9.1f %9.1f %9.1f".format(
+                "  %-74s %9.2f %9.2f %9.1f %9.1f %9.1f %9.1f".format(
                     r.label, r.before.letterError, r.after.letterError, r.before.wordAccuracy, r.after.wordAccuracy,
                     r.before.correctedAccuracy, r.after.correctedAccuracy,
                 ),
@@ -82,13 +98,20 @@ class TouchReplayTest {
             TouchReplay.Typist("thumb +20 % right, +25 % low", 0.20f, 0.25f, seed = 12),
         )
         val fixed = ArrayList<Row>()
+        val learnedPath = ArrayList<Row>()
         for (t in typists) {
-            rows += run(outer, t, correction = false, autoCorrect = false, realWordsOnly = false, label = "auto-correct off, ${t.name}, any word (first version)")
-            val r = run(outer, t, correction = false, autoCorrect = false, label = "auto-correct off, ${t.name}, real words only")
+            rows += run(outer, t, correction = false, autoCorrect = false, teaches = TouchReplay.Teaches.ANY_WORD, label = "auto-correct off, ${t.name}, any word (first version)")
+            val l = run(outer, t, correction = false, autoCorrect = false, teaches = TouchReplay.Teaches.DICTIONARY_OR_LEARNED, label = "auto-correct off, ${t.name}, dictionary or learned (918da1a)")
+            rows += l
+            learnedPath += l
+            val r = run(outer, t, correction = false, autoCorrect = false, label = "auto-correct off, ${t.name}, dictionary or confirmed")
             rows += r
             fixed += r
         }
         report(rows)
+        for (r in rows) println("  %-74s slips learned as words %4d, slip occurrences taught %4d".format(r.label, r.slipsLearned, r.slipsTaught))
+        for (r in fixed) assertEquals(0, r.slipsTaught, "${r.label}: no slip teaches")
+        assertTrue(learnedPath[1].slipsTaught > 0, "the replay does show the fault of learning from any learned word")
         assertTrue(fixed[0].after.letterError <= fixed[0].before.letterError + 0.3, "unbiased, noise 20 %: ${fixed[0].before.letterError} -> ${fixed[0].after.letterError}")
         assertTrue(fixed[1].after.letterError <= fixed[1].before.letterError + 0.3, "unbiased, noise 30 %: ${fixed[1].before.letterError} -> ${fixed[1].after.letterError}")
         assertTrue(fixed[2].after.letterError < fixed[2].before.letterError * 0.6, "a biased thumb is still helped")

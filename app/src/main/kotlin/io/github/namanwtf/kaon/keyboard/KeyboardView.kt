@@ -1547,13 +1547,19 @@ class KeyboardView(context: Context) : View(context) {
         return if (tk != null) tk.keyAt(x, y) else geometry.keyAt(x, y)
     }
 
+    /** The finger at ([x], [y]) is still within the slop of key [index], measured from its learned edges when there are some. */
+    private fun nearKey(index: Int, x: Float, y: Float): Boolean {
+        val tk = touchKeys
+        return if (tk != null) tk.isNear(index, x, y, hysteresis) else geometry.isNear(index, x, y, hysteresis)
+    }
+
     /** Slides the press to a neighbouring key, but only once the finger is clearly outside the pressed one. */
     private fun followFinger(t: Tracker, x: Float, y: Float) {
         val old = t.keyIndex
         val oldKey = t.key ?: return
         if (!(oldKey.isTypingKey || oldKey.type == KeyType.SPACE)) return
         val nk = keyUnder(x, y)
-        if (nk >= 0 && nk != old && !geometry.isNear(old, x, y, hysteresis)) {
+        if (nk >= 0 && nk != old && !nearKey(old, x, y)) {
             val l = layout ?: return
             if (!(l.keys[nk].isTypingKey || l.keys[nk].type == KeyType.SPACE)) return
             releaseVisuals(t)

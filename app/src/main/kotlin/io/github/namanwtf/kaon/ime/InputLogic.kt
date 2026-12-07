@@ -68,12 +68,20 @@ class InputLogic(
          * A word typed letter by letter was finished: [typed] is what was typed; [asTyped] is false when something else went into
          * the field (an auto-correction, a suggestion, a flick word, an emoji's word). Only where words may be learned.
          * "Learn how you type" learns key positions from words that went in as typed; [known] says the word is a real one (a
-         * dictionary word or a learned word), so a slip left in the text is not learned.
+         * dictionary word, or a learned word the user clearly means: [SuggestionProvider.knowsWord]), so a slip left in the text
+         * is not learned.
          */
         fun onWordFinished(typed: String, asTyped: Boolean, known: Boolean) {}
 
         /** The text changed other than by typing a word: a backspace, an undo, or the cursor was moved by the user or the app. */
         fun onTextChangedElsewhere() {}
+
+        /**
+         * Enter or the field's action (Send, Search, Go) ended the text typed so far, after its last word was finished and before
+         * the action runs (a chat app then clears the field, which reports as [onTextChangedElsewhere]). Only where words may be
+         * learned.
+         */
+        fun onTextEnded() {}
     }
 
     class Config {
@@ -650,7 +658,10 @@ class InputLogic(
             spaceAutoInserted = true
             pendingSpaceAfter = null
             lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
-            if (learns) provider.onWordCommitted(best, previous, languageId)
+            if (learns) {
+                provider.onWordCommitted(best, previous, languageId)
+                provider.onWordSwiped(best, languageId)
+            }
             counter?.wordSwiped(best)
             candidates = words.take(SLOTS).mapIndexed { i, w ->
                 Candidate(w, if (i == 0) CandidateKind.TYPED else CandidateKind.CORRECTION)
@@ -683,6 +694,7 @@ class InputLogic(
             if (learns) {
                 val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
                 provider.onWordCommitted(cand.text, previous, languageId)
+                provider.onWordSwiped(cand.text, languageId)
             }
         }
         previousWordsCache = null
@@ -1149,20 +1161,21 @@ class InputLogic(
 
     /** Takes back [offer] by the paths that already exist (the swipe right, the backspace after a correction). False when it is stale. */
     fun performUndo(offer: UndoOffer): Boolean {
-        listener.onTextChangedElsewhere()
         val ed = editor ?: return false
         val current: Any? = if (offer.kind == UndoKind.WORD_DELETION) lastWordDeletion else lastAutoCorrect
         if (current == null || offer.token !== current) return false
-        return when (offer.kind) {
+        val done = when (offer.kind) {
             UndoKind.WORD_DELETION -> undoWordDeletion()
             UndoKind.AUTO_CORRECTION -> {
                 if (composing.isNotEmpty() || ed.hasSelection()) return false
-                var done = false
-                ed.batch { done = undoAutoCorrect(ed) }
+                var undone = false
+                ed.batch { undone = undoAutoCorrect(ed) }
                 afterEdit()
-                done
+                undone
             }
         }
+        if (done) listener.onTextChangedElsewhere()
+        return done
     }
 
     fun onEnter() {
@@ -1175,6 +1188,7 @@ class InputLogic(
             spaceAutoInserted = false
             lastSpaceAt = NEVER
             if (composing.isNotEmpty()) finishWord(ed, "\n", allowCorrection = false)
+            if (learns) listener.onTextEnded()
             val action = profile.enter
             if (action.kind == EnterKind.NEWLINE || action.actionId == 0) {
                 ed.sendEnter()

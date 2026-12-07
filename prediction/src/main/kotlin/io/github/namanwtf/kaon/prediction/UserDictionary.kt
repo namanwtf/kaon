@@ -63,7 +63,11 @@ class UserDictionary(
         val revertedDays: Int = 365,
     )
 
-    private class Entry(var weight: Float, var lastDay: Long, var inDictionary: Boolean, var form: String, var caps: Int, var uses: Int)
+    /** [chosen]: the user picked the word from the strip, swiped it, or undid its correction (see [isConfirmedWord]). */
+    private class Entry(
+        var weight: Float, var lastDay: Long, var inDictionary: Boolean, var form: String, var caps: Int, var uses: Int,
+        var chosen: Boolean = false,
+    )
     private class Pending(var count: Int, var lastDay: Long) {
         /** The last spelling seen away from the start of a sentence (see [learnTypedWord]'s atSentenceStart); memory only. */
         var form: String? = null
@@ -83,6 +87,15 @@ class UserDictionary(
 
     /** By the word before ("hi", "with", "to"); see [learnNameAfter]. */
     private val nameContexts = HashMap<String, NameContext>()
+
+    /**
+     * Changes whenever the set of learned words may have changed (a word learned, forgotten, cleared or read from a file), so a
+     * list built from them (the swipe lexicon) knows to build itself again. Not on every use of a word. Only grows, and is never
+     * the same for two changes in the process, even of two dictionaries.
+     */
+    @Volatile
+    var wordsVersion = 0L
+        private set
 
     // -----------------------------------------------------------------------------------------------------------------
     // Learning
@@ -122,6 +135,7 @@ class UserDictionary(
             val ne = Entry(p.count.toFloat(), today, false, if (uninformative) lower(word) else word, 0, 0)
             if (uninformative && earlier != null) record(ne, earlier) else record(ne, word, atSentenceStart)
             words[key] = ne
+            wordsVersion = VERSIONS.incrementAndGet()
             enforceCaps(today)
         } else if (pending.size > config.maxPending) {
             val oldest = pending.entries.minByOrNull { it.value.lastDay }
@@ -143,13 +157,40 @@ class UserDictionary(
         if (e != null) {
             touch(e, today, 1.5f)
             record(e, word, atSentenceStart)
+            e.chosen = true
         } else {
-            val ne = Entry(1.5f, today, inDictionary, if (atSentenceStart && startCapital(word)) lower(word) else word, 0, 0)
+            val ne = Entry(1.5f, today, inDictionary, if (atSentenceStart && startCapital(word)) lower(word) else word, 0, 0, chosen = true)
             record(ne, word, atSentenceStart)
             words[key] = ne
             pending.remove(key)
+            if (!inDictionary) wordsVersion = VERSIONS.incrementAndGet()
             enforceCaps(today)
         }
+    }
+
+    /**
+     * The user swiped [wordIn]: if it is a learned word, it is one they mean (see [isConfirmedWord]). Nothing else changes (the
+     * swipe was already counted as a typed word).
+     */
+    @Synchronized
+    fun confirm(wordIn: String) {
+        if (!learningEnabled) return
+        words[lower(nfc(wordIn))]?.chosen = true
+    }
+
+    /**
+     * True if [word] is a learned word (not a dictionary word) that the user clearly means: chosen from the strip, swiped, or
+     * typed at least [CONFIRMED_USES] times, and not one slip away from a word of the dictionary ([oneSlipFrom]: one letter
+     * replaced by a neighbouring key's, or two neighbouring letters swapped). A slip the user leaves in the text twice is
+     * learned like any other word, but it is not taken for a word the user meant: "Learn how you type" does not learn its taps.
+     */
+    fun isConfirmedWord(word: String, keys: KeyNeighbours, inDictionary: (String) -> Boolean): Boolean {
+        val key = lower(nfc(word))
+        val confirmed = synchronized(this) {
+            val e = words[key] ?: return false
+            !e.inDictionary && (e.chosen || e.uses >= CONFIRMED_USES)
+        }
+        return confirmed && !oneSlipFrom(key, keys, inDictionary)
     }
 
     /**
@@ -271,6 +312,7 @@ class UserDictionary(
     fun forget(word: String): Boolean {
         val key = lower(word)
         var removed = words.remove(key) != null
+        if (removed) wordsVersion = VERSIONS.incrementAndGet()
         if (pending.remove(key) != null) removed = true
         if (reverted.keys.removeAll { it.substringBefore('\t') == key || it.substringAfter('\t') == key }) removed = true
         if (nameContexts.remove(key) != null) removed = true
@@ -347,6 +389,7 @@ class UserDictionary(
         pendingBigrams.clear()
         nameContexts.clear()
         bigramCount = 0
+        wordsVersion = VERSIONS.incrementAndGet()
     }
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -437,7 +480,7 @@ class UserDictionary(
         for ((k, e) in words) {
             sb.append("W\t").append(k).append('\t').append(e.form).append('\t').append(fmt(e.weight)).append('\t')
                 .append(e.lastDay).append('\t').append(if (e.inDictionary) 1 else 0).append('\t').append(e.caps)
-                .append('\t').append(e.uses).append('\n')
+                .append('\t').append(e.uses).append('\t').append(if (e.chosen) 1 else 0).append('\n')
         }
         for ((a, m) in bigrams) for ((b, e) in m) {
             sb.append("B\t").append(a).append('\t').append(b).append('\t').append(fmt(e.weight)).append('\t').append(e.lastDay).append('\n')
@@ -478,7 +521,7 @@ class UserDictionary(
                             val form = if (lower(f[2]) == f[1]) nfc(f[2]) else f[1]
                             val e = Entry(
                                 weight.coerceIn(0f, config.maxWeight), clampDay(f[4].toLong(), today), f[5] == "1", form,
-                                f[6].toInt().coerceAtLeast(0), f[7].toInt().coerceAtLeast(0),
+                                f[6].toInt().coerceAtLeast(0), f[7].toInt().coerceAtLeast(0), chosen = f.getOrNull(8) == "1",
                             )
                             val old = words[f[1]]
                             if (old == null || old.weight < e.weight) words[f[1]] = e
@@ -494,7 +537,9 @@ class UserDictionary(
                     }
                     "N" -> if (f.size >= 4 && nameContexts.size < MAX_NAME_CONTEXTS * 2 && acceptableInPair(f[1]) && isKey(f[1])) {
                         val names = f[2].toFloat()
-                        val total = if (f.size >= 5) f[4].toFloat() else names
+                        // a line without the total was written before the total was kept: the names followed a word typed
+                        // about [OLD_CONTEXT_TOTAL] times as often (an old context must not offer names after every word)
+                        val total = if (f.size >= 5) f[4].toFloat() else names * OLD_CONTEXT_TOTAL
                         if (names.isFinite() && total.isFinite()) {
                             val n = names.coerceIn(0f, config.maxWeight)
                             val c = NameContext(n, total.coerceIn(n, config.maxWeight * NAME_TOTAL_ROOM), clampDay(f[3].toLong(), today))
@@ -520,6 +565,7 @@ class UserDictionary(
         bigrams.values.removeAll { it.isEmpty() }
         recount()
         enforceCaps(today, force = true)
+        wordsVersion = VERSIONS.incrementAndGet()
     }
 
     /** A day number from a file cannot be in the future (it would never decay) or absurdly old (the age would overflow). */
@@ -716,6 +762,43 @@ class UserDictionary(
 
         /** How far the count of all words after a word may grow past the cap of a weight (it counts many more). */
         private const val NAME_TOTAL_ROOM = 8f
+
+        /** A name context read from a file that did not keep the total: as if one word in five after it was a name. */
+        private const val OLD_CONTEXT_TOTAL = 5f
+
+        /** Hands out [wordsVersion]s: never the same twice in a process, also across dictionaries read again. */
+        private val VERSIONS = java.util.concurrent.atomic.AtomicLong()
+
+        /** A learned word typed this many times is one the user means, even if never picked (see [isConfirmedWord]). */
+        const val CONFIRMED_USES = 8
+
+        /**
+         * True if [word] (lower case) becomes a word of [inDictionary] by replacing one letter by a neighbouring key's ([keys])
+         * or by swapping two neighbouring letters: a slip of a real word rather than a word of its own.
+         */
+        fun oneSlipFrom(word: String, keys: KeyNeighbours, inDictionary: (String) -> Boolean): Boolean {
+            val c = word.toCharArray()
+            for (i in c.indices) {
+                val orig = c[i]
+                for (n in keys.of(orig)) {
+                    if (n == orig) continue
+                    c[i] = n
+                    if (inDictionary(String(c))) return true
+                }
+                c[i] = orig
+            }
+            for (i in 0 until c.size - 1) {
+                if (c[i] == c[i + 1]) continue
+                val a = c[i]
+                c[i] = c[i + 1]
+                c[i + 1] = a
+                val hit = inDictionary(String(c))
+                c[i + 1] = c[i]
+                c[i] = a
+                if (hit) return true
+            }
+            return false
+        }
 
         /** Parses a file produced by [serialize] into a new dictionary. Throws [IllegalArgumentException] if invalid. */
         @JvmStatic

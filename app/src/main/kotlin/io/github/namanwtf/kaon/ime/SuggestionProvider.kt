@@ -80,6 +80,11 @@ interface SuggestionProvider {
     fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {}
 
     /**
+     * The user swiped [word] (after [onWordCommitted] for it): a word they mean, as a picked one is, but without the pick's boost.
+     */
+    fun onWordSwiped(word: String, languageId: String) {}
+
+    /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user
      * taught and the pairs it is part of. Returns whether there was anything to forget (a word of the dictionary that was
      * never picked has nothing to forget).

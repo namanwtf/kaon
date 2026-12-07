@@ -56,6 +56,47 @@ class LearnedSwipeWordSourceTest {
         assertEquals(forgotten, src.version("en_qwerty"))
     }
 
+    @Test
+    fun theDictionarysOwnVersionCountsWhileTheSettingIsOn() {
+        var baseVersion = 1L
+        val versioned = object : SwipeWordSource by base {
+            override fun version(languageId: String) = baseVersion
+        }
+        val src = LearnedSwipeWordSource(versioned, enabled = { true }, epoch = { 7L }) { emptyList() }
+        val first = src.version("en_qwerty")
+        baseVersion = 2 // the dictionary was updated
+        assertTrue(src.version("en_qwerty") != first)
+    }
+
+    @Test
+    fun aWordLearnedNowChangesTheVersionAUseOfOneDoesNot() {
+        val user = UserDictionary(true) { 20000L }
+        val src = LearnedSwipeWordSource(base, enabled = { true }, epoch = { user.wordsVersion }) { user.learnedWordFrequencies() }
+        val v0 = src.version("en_qwerty")
+        user.learnTypedWord("Koramangala", knownInDictionary = false)
+        assertEquals(v0, src.version("en_qwerty"), "seen once")
+        user.learnTypedWord("Koramangala", knownInDictionary = false)
+        val v1 = src.version("en_qwerty")
+        assertTrue(v1 != v0, "learned: the next swipe reads the words again")
+        assertTrue(src.load("en_qwerty").any { it.first == "Koramangala" })
+        repeat(20) { user.learnTypedWord("Koramangala", knownInDictionary = false) }
+        assertEquals(v1, src.version("en_qwerty"), "typing it again builds nothing")
+
+        // what a rebuild costs, on the swipe thread (never on a touch): the whole English list plus the learned words
+        val geo = SwipeTestSupport.geometry().first
+        val letters = geo.letters.joinToString("").lowercase().toCharArray()
+        val dictionary = object : SwipeWordSource {
+            override fun isAvailable(languageId: String) = true
+            override fun load(languageId: String) = KdicSwipeWordSource.words(SwipeTestSupport.englishDictionary)
+        }
+        val learned = LearnedSwipeWordSource(dictionary, enabled = { true }, epoch = { user.wordsVersion }) { user.learnedWordFrequencies() }
+        repeat(2) { io.github.namanwtf.kaon.swipe.SwipeLexiconBuilder.build(letters, learned.load("en_qwerty")) } // warm up
+        val t0 = System.nanoTime()
+        val words = learned.load("en_qwerty")
+        io.github.namanwtf.kaon.swipe.SwipeLexiconBuilder.build(letters, words)
+        println("== swipe: the lexicon is built again in %d ms (%d words), at the first swipe after a word is learned".format((System.nanoTime() - t0) / 1_000_000, words.size))
+    }
+
     // ---- measured: the learned names of the names replay, swiped through their keys on the real English dictionary ----
 
     private val geo = SwipeTestSupport.geometry().first

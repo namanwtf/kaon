@@ -198,7 +198,13 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
     fun clear() {
         profiles.clear()
         version++
+        clears++
     }
+
+    /** How many times [clear] ran: taps kept from before a reset are not learned after it ([TouchKeys]). */
+    @Volatile
+    var clears = 0L
+        private set
 
     private fun age(p: Profile) {
         val today = clock.day()
@@ -215,20 +221,13 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
      * the keyboard never waits for the formatting. The keys of a profile are written in alphabetical order, so the file does
      * not tell which letters were typed first.
      */
-    fun serialize(): ByteArray {
-        val copies = synchronized(this) { profiles.values.map { it.copy() } }
-        val sb = StringBuilder()
-        sb.append(HEADER).append('\n')
-        for (p in copies) {
-            sb.append("P\t").append(p.name).append('\t').append(p.lastDay).append('\t').append(p.taps).append('\n')
-            sb.append("G\t").append(stats(p, GLOBAL)).append('\n')
-            for (i in (0 until p.keys).sortedBy { p.labels[it] }) sb.append("K\t").append(p.labels[i]).append('\t').append(stats(p, i)).append('\n')
-        }
-        return sb.toString().toByteArray(Charsets.UTF_8)
-    }
+    fun serialize(): ByteArray = format(snapshot())
 
-    private fun stats(p: Profile, i: Int): String =
-        listOf(p.weight[i], p.meanX[i], p.meanY[i], p.varX[i], p.varY[i]).joinToString("\t") { String.format(Locale.ROOT, "%.4f", it) }
+    /** The numbers of every profile as they are now, copied under the lock; [format] writes them out without it. */
+    class Snapshot internal constructor(internal val profiles: List<Profile>)
+
+    /** A copy of the numbers for [format] (a few kilobytes; the lock is held only while copying). */
+    fun snapshot(): Snapshot = synchronized(this) { Snapshot(profiles.values.map { it.copy() }) }
 
     /**
      * Replaces the contents with what [serialize] wrote. Damaged lines are skipped and every number is brought back into its
@@ -242,13 +241,15 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
         profiles.clear()
         val today = clock.day()
         var p: Profile? = null
+        val tapsUnknown = ArrayList<Profile>()
         while (lines.hasNext()) {
             val f = lines.next().trimEnd('\r').split('\t')
             try {
                 when (f[0]) {
                     "P" -> p = if (f.size >= 3 && f[1].length in 1..MAX_NAME && profiles.size < MAX_PROFILES) {
                         Profile(f[1], f[2].toLong().coerceIn(today - MAX_AGE_DAYS, today)).also {
-                            it.taps = f.getOrNull(3)?.toLongOrNull()?.coerceIn(0L, MAX_TAPS) ?: 0L
+                            val taps = f.getOrNull(3)?.toLongOrNull()
+                            if (taps != null) it.taps = taps.coerceIn(0L, MAX_TAPS) else tapsUnknown += it
                             profiles[it.name] = it
                         }
                     } else null
@@ -261,6 +262,12 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
             } catch (_: RuntimeException) {
                 // a damaged line teaches nothing
             }
+        }
+        // a file of the first test builds kept no tap count: at least as many taps as the keys' weights hold were learned
+        for (q in tapsUnknown) {
+            var sum = 0.0
+            for (i in 0 until q.keys) sum += q.weight[i]
+            q.taps = Math.ceil(sum).toLong().coerceIn(0L, MAX_TAPS)
         }
         version++
     }
@@ -276,6 +283,21 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
     }
 
     companion object {
+        /** [snapshot] as the text of the file (see [load]). Needs no lock: the snapshot is the saver's own copy. */
+        fun format(snapshot: Snapshot): ByteArray {
+            val sb = StringBuilder()
+            sb.append(HEADER).append('\n')
+            for (p in snapshot.profiles) {
+                sb.append("P\t").append(p.name).append('\t').append(p.lastDay).append('\t').append(p.taps).append('\n')
+                sb.append("G\t").append(stats(p, GLOBAL)).append('\n')
+                for (i in (0 until p.keys).sortedBy { p.labels[it] }) sb.append("K\t").append(p.labels[i]).append('\t').append(stats(p, i)).append('\n')
+            }
+            return sb.toString().toByteArray(Charsets.UTF_8)
+        }
+
+        private fun stats(p: Profile, i: Int): String =
+            listOf(p.weight[i], p.meanX[i], p.meanY[i], p.varX[i], p.varY[i]).joinToString("\t") { String.format(Locale.ROOT, "%.4f", it) }
+
         const val HEADER = "KAON-TOUCH 1"
         private const val MILLIS_PER_DAY = 86_400_000L
 
