@@ -37,18 +37,20 @@ import kotlin.math.hypot
  * kaonH2HPackage names the keyboard's package. Nothing of the other keyboards is read or copied: the harness only taps the
  * screen, reads the text field, and reads the suggestion strip through the accessibility tree where the keyboard exposes it.
  *
- *  1. Calibration: the keyboard's window is found through the accessibility tree; the lower part of it is tapped on a grid
- *     and the field shows which letter each point typed, which gives every letter key's centre, the key pitch and the row
- *     pitch. Nothing is assumed about the layout's geometry.
- *  2. Typing: 60 held-out English sentences (androidTest assets bench/h2h_sentences_en.txt), letters and spaces only, typed
- *     with taps at the letter centres plus the same seeded Gaussian noise as the JVM bench, scaled to this keyboard's key
- *     pitch and row pitch (n1: sd 0.19 key widths across, 0.15 row heights down; n2: 1.5 times that; n3: n1 plus 0.21 row
- *     heights down, the 1.86 mm thumb offset on a 8.8 mm row), and once without noise. A space follows the last word, so the
- *     keyboard's auto-correct (as shipped: default settings) runs on every word. Committed text is compared word by word.
- *  3. The strip: for the first 20 sentences, typed without noise, the strip's words after every key (next word, completion),
- *     and an ideal user who taps the word as soon as the strip shows it (keystroke savings). Not measurable where the strip
- *     exposes no text.
- *  4. Swipe (argument kaonH2HSwipe=true, Kaon only for now): a stroke through the letter centres of 60 words of the sentences.
+ *  1. Calibration: the letter keys come from the accessibility tree where the keyboard names them (each checked by a tap),
+ *     otherwise from taps: up from the bottom of the keyboard window (above the navigation bar) to the third letter row,
+ *     then along each row from its middle outwards; the field shows which letter each tap typed. This gives every letter
+ *     key's centre, the key pitch and the row pitch. Nothing is assumed about the layout's geometry.
+ *  2. The strip (20 sentences) and keystroke savings (20 more), typed without noise before anything else: the strip's words
+ *     after every key (next word, completion), and an ideal user who taps the word as soon as the strip shows it. Not
+ *     measurable where the strip exposes no text.
+ *  3. Typing: 50 sentences without noise and 50 new ones per noise level, typed with taps at the letter centres plus the
+ *     same seeded Gaussian noise as the JVM bench, scaled to this keyboard's key pitch and row pitch (n1: sd 0.19 key widths
+ *     across, 0.15 row heights down; n2: 1.5 times that; n3: n1 plus 0.21 row heights down, the 1.86 mm thumb offset on an
+ *     8.8 mm row). A space follows every word, so the keyboard's auto-correct (as shipped: default settings) runs on every
+ *     word. Committed text is compared word by word. Every part has its own sentences ([PARTS]), 240 in all
+ *     (androidTest assets bench/h2h_sentences_en.txt), so a keyboard that learns has not seen a part's text before it.
+ *  4. Swipe (argument kaonH2HSwipe=true, Kaon only for now): a stroke through the letter centres of 60 words.
  *  5. Latency: from the finger going down (a 30 ms tap) to the field showing the letter, per letter, in the clean pass.
  */
 @RunWith(AndroidJUnit4::class)
@@ -97,17 +99,38 @@ class HeadToHeadBench {
         out("calibration.row_pitch_px", "%.1f".format(cal.pitchY))
         out("density", instrumentation.targetContext.resources.displayMetrics.density)
 
+        fun part(name: String): List<String> = PARTS.getValue(name).let { r -> sentences.subList(r.first, r.last + 1) }
         if (args.getString("kaonH2HSwipe") == "true") {
-            swipePass(cal, sentences)
+            guarded("swipe") { swipePass(cal, part("strip") + part("savings")) }
+            out("done", 1)
             return
         }
-        typingPass("clean", cal, sentences, null)
+        // every part types its own sentences, the strip first: keyboards that learn from what is typed have seen none of
+        // a part's text before it
+        guarded("strip") { stripPass(cal, part("strip")) }
+        guarded("ksr") { savingsPass(cal, part("savings")) }
+        guarded("clean") { typingPass("clean", cal, part("clean"), null) }
         for ((id, scale, offset) in listOf(Triple("n1", 1.0, 0.0), Triple("n2", 1.5, 0.0), Triple("n3", 1.0, 0.21))) {
-            typingPass(id, cal, sentences, Noise(0.19 * scale * cal.pitchX, 0.15 * scale * cal.pitchY, offset * cal.pitchY))
+            guarded(id) { typingPass(id, cal, part(id), Noise(0.19 * scale * cal.pitchX, 0.15 * scale * cal.pitchY, offset * cal.pitchY)) }
         }
-        stripPass(cal, sentences.take(20))
-        savingsPass(cal, sentences.take(20))
         out("done", 1)
+    }
+
+    /** Runs one part; a failure is logged and the next part still runs (the collector then marks the keyboard partial). */
+    private fun guarded(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Throwable) {
+            out("error.$name", (e.javaClass.simpleName + ": " + e.message).replace(Regex("\\s+"), "_").take(200))
+            runCatching { clear() }
+        }
+    }
+
+    companion object {
+        /** Which of the 240 sentences each part types (all different). */
+        val PARTS = mapOf(
+            "strip" to 0..19, "savings" to 20..39, "clean" to 40..89, "n1" to 90..139, "n2" to 140..189, "n3" to 190..239,
+        )
     }
 
     // ---- the keyboard and the field --------------------------------------------------------------------------------------

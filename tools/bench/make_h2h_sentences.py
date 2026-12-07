@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Picks the English sentences of the head-to-head keyboard bench (.github/workflows/bench-keyboards.yml) from Kaon Bench's
 held-out text, so every keyboard types the same words: lower case, letters and single spaces only (the keys every
-keyboard has on its first page), 4 to 10 words, sentence punctuation removed, no apostrophes or hyphens. 30 from Kaon's own
-replay text and 30 from the Common Voice sample (both CC0, never used for tuning), drawn with a fixed seed.
+keyboard has on its first page), 4 to 10 words, sentence punctuation removed, no apostrophes or hyphens. 120 from Kaon's
+own replay text and 120 from the Common Voice sample (both CC0, never used for tuning), drawn and mixed with a fixed seed.
+The harness gives every part of the bench its own sentences (HeadToHeadBench.PARTS), so no part types text a keyboard
+has already seen in an earlier part.
 
     python3 -I tools/bench/make_h2h_sentences.py > app/src/androidTest/assets/bench/h2h_sentences_en.txt
 Written for Kaon (CC0).
@@ -32,13 +34,15 @@ def pick(files, count, rnd):
 
 def main() -> int:
     rnd = random.Random(SEED)
-    kaon = pick(["replay_chat_en.txt", "replay_prose_en.txt", "replay_lower_en.txt"], 30, rnd)
-    cv = pick(["bench/cv_en.txt"], 30, rnd)
+    kaon = pick(["replay_chat_en.txt", "replay_prose_en.txt", "replay_lower_en.txt"], 120, rnd)
+    cv = pick(["bench/cv_en.txt"], 120, rnd)
+    both = kaon + cv
+    rnd.shuffle(both)
     out = sys.stdout
-    out.write("# Head-to-head keyboard bench, English: 30 sentences of Kaon's held-out replay text and 30 of the Common Voice\n")
+    out.write("# Head-to-head keyboard bench, English: 120 sentences of Kaon's held-out replay text and 120 of the Common Voice\n")
     out.write("# sample (CC0; see docs/BENCHMARK.md, Text), lower case, letters and spaces only. Made by\n")
     out.write("# tools/bench/make_h2h_sentences.py (seed %d). Never used to tune any keyboard.\n" % SEED)
-    for s in kaon + cv:
+    for s in both:
         out.write(s + "\n")
     return 0
 

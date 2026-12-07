@@ -1,63 +1,243 @@
-# Head-to-head keyboard bench, English: 30 sentences of Kaon's held-out replay text and 30 of the Common Voice
+# Head-to-head keyboard bench, English: 120 sentences of Kaon's held-out replay text and 120 of the Common Voice
 # sample (CC0; see docs/BENCHMARK.md, Text), lower case, letters and spaces only. Made by
 # tools/bench/make_h2h_sentences.py (seed 20261207). Never used to tune any keyboard.
-i did not see it coming at all
-groups of more than ten should book in advance
-i could not believe that last goal
-i am running a bit late sorry
-nothing much just watching a show
-my cousin is getting married and we are invited
-much better thanks for asking
-do you know a good plumber
-can i call you in five minutes
-do we still need the slides
-no problem i will save you a seat
-you can borrow mine it is in the kitchen drawer
-we should plan a trip together this summer
+i know right i was shocked too
+this other gentleman is in the preaching line i think
+just snacks and a towel
+i never cared much for history or for scientific subjects
+and you could do it so easily
+he suddenly flung himself backward
 what are you up to
-in the evenings we cooked outside and watched the stars
+maybe with the charts i am terrible at those
+they did not know what things were really worth
+thanks you are a lifesaver
+prices are going up every week
+i wish to have a word with him
+you will be great just be yourself
 are we still on for saturday
-i will call the provider in the morning
-students and people over sixty pay half the price
-thanks i owe you one
-how is your mum doing
-i will share my location instead
-i will grab a taxi it is easier
-is it okay if i bring a friend
-second the timeline does not leave much room for testing
-the meeting has been moved to monday morning
-the soup tastes even better on the second day
-how was the flight
-we need to book the tickets soon
-did you see the game last night
-sure how often does she eat
-the frightened mother hastens to the roof of the house
-to all appearances we are in a fairly tight place
-there are shown some dozen or two scale designs
+mr bennet protested against any description of finery
+i did not see it coming at all
+the internet is down again
+want to come over for dinner on thursday
+any plans for tonight
+how did it go
+those who sowed the seed have been astonished
+do you know a good plumber
+can you send me the address
 he was accompanied by ryan his japanese attendant
-the earth loses its privilege as a framework of reference
-his attempt at laughter had vanished
-the mango grows luxuriantly in the tropical regions of brazil
-he lay quite still almost unable to move
-the meal went rather brutally
-and then almost immediately he fell asleep
-the men accordingly were drawn up in line
-we know all that there is to be known
-the floor mat was covered in filth
-but her eyes once lifted were wonderful
-time had little altered his person either
-the dried remains of the flowers
+do i look like a robber
+in the evenings we cooked outside and watched the stars
+about ten minutes traffic is heavy
+thank you for your help with this matter
+oh you are so kind to me
+are you free on sunday for lunch
+is this impertinence studied atkinson
 but suddenly in the silence fell notes of music
-rotary is entirely without precedent in the history of clubdom
-during this procession none of the girls may stand still
-but his motion moved the old man to speech again
+did you see what happened in new york
+no hurry sometime this week would be fine
+how was the flight
+much better thanks for asking
+i always bring leftovers for lunch
+i have learned a lesson now sir
+my guardian angel had not been asleep at the switch
+the dried remains of the flowers
+when are you going to that place
+there was a strong door which was shut and locked
+i can lend you everything you need
+it was a great comfort while it lasted
+today that is true about criminals
+yes what a finish
+i am outside can you open the door
+thank you i am so nervous
+we should plan a trip together this summer
+who should suffer but myself
+and then almost immediately he fell asleep
+i will call the provider in the morning
+but her eyes once lifted were wonderful
+yes please i need it badly
+and how about this pessimism we hear of
+to my parents for a week
+they will treat me with more respect now i guess
+the mango grows luxuriantly in the tropical regions of brazil
+traffic lights ensure we avoid crashes at junctions
+directed by the aeronaut he placed himself in his seat
+our anniversary is in february
+and there should be allowances made jenna
+sorry i missed your call i was driving
+but there is no money in the till
+how cold is the antarctic winter
+remind me to call the dentist tomorrow
+this is so last century
+thanks again to everyone who took part
+my love you know these two gentlemen
+but the tin woodman would not let her do this
+twice a day the food is under the sink
+what will satisfy you for the trouble of producing it
+that will be nice say hi from me
+where can i possibly move to sir
+got it anything else
+i will grab a taxi it is easier
+they only get in the way
+i hope the weather is good for them
+keep your temper my good fellow keep your temper
+can you feed the cat while i am away
+he has copied it out in full
+we have also neglected to point out the highlights
+there is a man in your police station
+you can borrow mine it is in the kitchen drawer
+i think so but now i am not sure
+the container is full to the brim
+in a moment it was hidden again
+sure how often does she eat
+ahead of them they saw a glimmer of sunshine
+at first sight it seemed like russian
+we should have thought ourselves in heaven
+the meeting has been moved to monday morning
+why you never mean to say
+oh how glad i am to get here
+nodejs is a javascript web framework for backend development
+twice it still does not work
+there are two of this school reactions
+good luck with the interview today
+anne smiled back at him
+i have had a toothache for days
+and what is that red stain across the toe
+they said it should be ready by the evening
+the floor mat was covered in filth
+suresh raina scored a century
+the course starts in september and ends in december
+we are also out of bread and eggs
+my boss wants the report by friday
 an hilarious and shocking romp
-he evidently did not anticipate an immediate decease
-i know how great it seems
-but who are these gentlemen
-the newcomer giggled with renewed vigour
-nip round to the garage at once
-the windscreen of the car became iced up overnight
-a tiny gnome suddenly appeared
+can you pick up some milk on your way back
+she was built primarily to sail
+should i bring anything
+what has she been doing to you
+just yourself i am making pasta
+then in a flash callum understood
+cuss went straight up the village to bunting the vicar
+he handed it to paul
+he lay quite still almost unable to move
+took them forever they were so excited about the trip
+clara quickly entered the house
+we wish you all a pleasant break
+but his motion moved the old man to speech again
 they felt for her on such occasions the deepest respect
-i shall keep your lovely present forever
+his mind was still a surging perplexity
+coming give me a second
+dinner with my sister and her kids nothing fancy
+is the shop open on sunday
+how kind you all are
+this continued until they ran out of plays
+and the natives were very kind
+i thought it was almost well
+you will therefore not let one word of it transpire
+not really the neighbours had a party until three
+i have heard this morning what people are saying
+the first knife deflected the images formed by the second
+where did you park
+why did you buy a cuckoo clock
+did you remember to lock the door
+we shall return home this day week
+will do love you
+thanks i owe you one
+it is locked all good
+how is your mum doing
+can we move it to monday morning
+i am free on tuesday afternoon and on wednesday morning
+oh but she is though
+ah spiller spiller let this be a lesson to you
+where is the pidgin english section
+congratulations that is amazing
+it would be too warm for winter
+meet you at the corner place at ten
+he loved to play chinese lottery
+only until two in the afternoon
+the town is now in the following year
+i am confident that she would have performed delightfully
+he grew fatter and fatter
+the phone obstinately refuses to yield up any more sound
+just landed waiting for my bag
+thanks for letting me know
+i felt so ashamed of myself
+the earth loses its privilege as a framework of reference
+i could not believe that last goal
+my cousin is getting married and we are invited
+and there was science to an unlimited extent
+i need to return a jacket it is too small
+sounds lovely enjoy it
+did you see the game last night
+everybody tried to forget the scene
+the spencer girls gave it up for a newer trick
+you better not come in with me
+what did you think of the ending
+felix at the same time stamped upon my toes
+it was an afternoon of premature spring
+tom rides a dragon around boston
+groups of more than ten should book in advance
+his attempt at laughter had vanished
+rugby is a minority sport
+second the timeline does not leave much room for testing
+the forecast says sunny all weekend
+is it okay if i bring a friend
+seven fifteen but there are ads first
+the tree fell with a crash into the gulf
+long and bumpy but the food was surprisingly decent
+hopefully next month if work allows it
+we woosters can bite the bullet
+tight controls are in effect to prevent software piracy
+the new detective series everyone is talking about
+how long had this been going on
+together they enjoyed the field of flowers
+right in front of the bakery
+the soup tastes even better on the second day
+i will share my location instead
+i just wanted to ask about the weekend
+no problem i will save you a seat
+i would love to what can i bring
+we need to book the tickets soon
+yesterday i walked along the river for almost two hours
+i miss you when are you coming back
+i know how great it seems
+yes but only the first few
+i know i know
+please mum it is true
+can i call you in five minutes
+where are you going
+of course the more the merrier
+he ached for that stroke
+ugh that sounds awful coffee later
+oh nice where is the wedding
+can you check the camera app
+she stopped singing and started to listen
+and some of this would be true
+good night sleep well
+i concur with the speaker
+then there is no more to be said
+no worries it was nothing urgent
+i dreaded what he would think
+my birthday is in june are you coming
+where do you think the world came from
+it is like a moneybox
+the meal went rather brutally
+it looks pretty miserable outside today
+he is mentally bright though not highly educated
+nothing much just watching a show
+let us meet in front of the cinema at seven
+the kids are finally asleep
+where is he asked the stork
+how far away are you
+what time does the movie start
+please do i need a holiday
+hi sarah i hope you are well
+time had little altered his person either
+only this shimmeriness is the real living
+but she must be very disappointed
+i am running a bit late sorry
+students and people over sixty pay half the price
+we are sorry for any trouble this may cause
+i shall take no step without forewarning you
+do we still need the slides
+he reverted to his present condition
+morning did you sleep okay
+i think so unless it rains

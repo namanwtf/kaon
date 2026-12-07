@@ -68,7 +68,10 @@ def main():
         res = read_pairs(os.path.join(p, "h2h.txt"))
         if not meta:
             continue
-        if res.get("done") == "1" or (meta.get("mode") == "swipe" and "swipe.top1" in res):
+        errors = sorted(k[len("error."):] for k in res if k.startswith("error."))
+        if errors:
+            status = "partial: " + ", ".join(errors) + " stopped with an error"
+        elif res.get("done") == "1" or (meta.get("mode") == "swipe" and "swipe.top1" in res):
             status = "complete"
         elif res.get("calibration") == "failed":
             status = "partial: the harness could not find the letter keys"
