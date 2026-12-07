@@ -156,7 +156,8 @@ class SileroVad private constructor(private var handle: Long) : SpeechDetector, 
                 is ModelSource.Asset -> WhisperNative.vadInitFromAsset(source.assets, source.path)
                 is ModelSource.File -> WhisperNative.vadInitFromFile(source.path)
             }
-            return if (h == 0L) null else SileroVad(h)
+            // a fresh detector starts from a cleared state (the native side clears it too; see wrap_vad)
+            return if (h == 0L) null else SileroVad(h).also { it.reset() }
         }
     }
 }

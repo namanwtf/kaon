@@ -188,6 +188,8 @@
     <string name="ui_voice_key_summary">Show a microphone key next to the space bar. Its first tap sets up voice typing. Not shown in password, email and web address fields.</string>
     <string name="ui_voice_live">Show words while you speak</string>
     <string name="ui_voice_live_summary">Shows the text on the suggestion strip as it is recognised. Switch it off to save a little battery.</string>
+    <string name="ui_voice_quiet_speech">Hear quieter speech</string>
+    <string name="ui_voice_quiet_speech_summary">Helps when your phone is not close to your mouth by making quiet speech louder before it is recognised.</string>
     <string name="ui_voice_auto_language">Detect the language</string>
     <string name="ui_voice_auto_language_summary">Let voice typing work out which language you speak, instead of using the keyboard\'s current language. Slower, and less sure for short phrases.</string>
     <string name="ui_voice_how_title">How it works</string>

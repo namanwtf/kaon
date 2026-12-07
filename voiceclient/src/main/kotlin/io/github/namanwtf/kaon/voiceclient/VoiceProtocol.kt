@@ -60,6 +60,8 @@ object VoiceProtocol {
     const val KEY_MAX_SECONDS = "maxSeconds"
     const val KEY_THREADS = "threads"
     const val KEY_PROMPT = "prompt"
+    /** Since 0.1.8, optional: an add-on that does not know it ignores it, and a missing value means true. */
+    const val KEY_QUIET_SPEECH = "quietSpeech"
     const val KEY_TEXT = "text"
     const val KEY_DETECTED_LANGUAGE = "detectedLanguage"
     const val KEY_UTTERANCE = "utterance"
@@ -89,6 +91,11 @@ data class DictationOptions(
     val threads: Int = 0,
     /** Optional text that biases style/vocabulary (for example names). Keep it short. */
     val prompt: String? = null,
+    /**
+     * "Hear quieter speech": lift quiet speech (a phone that is not close to the mouth) before it is detected and recognised.
+     * On unless the user switched it off in Settings, Voice typing.
+     */
+    val quietSpeech: Boolean = true,
 ) {
     fun toBundle(): Bundle = Bundle().apply {
         putInt(VoiceProtocol.KEY_VERSION, VoiceProtocol.VERSION)
@@ -98,6 +105,7 @@ data class DictationOptions(
         putInt(VoiceProtocol.KEY_MAX_SECONDS, maxSeconds)
         putInt(VoiceProtocol.KEY_THREADS, threads)
         if (prompt != null) putString(VoiceProtocol.KEY_PROMPT, prompt)
+        putBoolean(VoiceProtocol.KEY_QUIET_SPEECH, quietSpeech)
     }
 
     companion object {
@@ -111,6 +119,7 @@ data class DictationOptions(
                 maxSeconds = b.getInt(VoiceProtocol.KEY_MAX_SECONDS, d.maxSeconds),
                 threads = b.getInt(VoiceProtocol.KEY_THREADS, d.threads),
                 prompt = b.getString(VoiceProtocol.KEY_PROMPT),
+                quietSpeech = b.getBoolean(VoiceProtocol.KEY_QUIET_SPEECH, d.quietSpeech),
             )
         }
     }

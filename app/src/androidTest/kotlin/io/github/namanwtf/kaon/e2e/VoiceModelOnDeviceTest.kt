@@ -14,6 +14,14 @@ import io.github.namanwtf.kaon.updater.VoiceModelSource
 import io.github.namanwtf.kaon.voice.engine.ModelSource
 import io.github.namanwtf.kaon.voice.engine.SileroVad
 import io.github.namanwtf.kaon.voice.engine.WhisperContext
+import io.github.namanwtf.kaon.voice.session.FileSessions
+import io.github.namanwtf.kaon.voice.session.SessionConfig
+import io.github.namanwtf.kaon.voice.session.SessionListener
+import io.github.namanwtf.kaon.voiceclient.EndReason
+import io.github.namanwtf.kaon.voiceclient.VoiceError
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -37,6 +45,11 @@ import kotlin.math.sin
  * scale, and 1 s of silence, 16 kHz mono. No speech and nobody's voice: what is measured is the model's memory for a 3 s
  * dictation, whose cost does not depend on what was said. The files are deleted afterwards, so the other tests see a phone
  * without the model.
+ *
+ * "Hear quieter speech" is measured here too, because only here are the real Silero detector and Whisper model on hand: a real
+ * recording (whisper.cpp's samples/jfk.wav, in this test APK only, see [QuietSpeech]) made 20 to 38 dB quieter, as a voice
+ * further from the phone, goes through the detector and through whole dictations with the gain stage off and on; the lines
+ * that start with "quiet speech" in the same report hold the results (docs/VOICE.md, "Hearing quieter speech").
  */
 @RunWith(AndroidJUnit4::class)
 class VoiceModelOnDeviceTest {
@@ -84,6 +97,167 @@ class VoiceModelOnDeviceTest {
             assertEquals(frames / SileroVad.FRAME, it.process(pcm, frames, out))
             log("vad: ${out.size} frames, max speech probability ${"%.3f".format(out.max())}")
         }
+    }
+
+    // ---- "Hear quieter speech": the real voice detector and the real model on a recording made quieter ----------------------
+
+    private fun jfk(): FloatArray {
+        val bytes = InstrumentationRegistry.getInstrumentation().context.assets.open("jfk.wav").use { it.readBytes() }
+        return QuietSpeech.decodeWav(bytes)
+    }
+
+    /**
+     * Silero (the detector the keyboard uses once the model is downloaded) over samples/jfk.wav at 0 to -38 dB, as a voice
+     * further from the phone, with the gain stage off (0.1.7) and on: frames it calls speech (of 344 in the recording), its
+     * highest probability, and when the endpointer (start threshold 0.5, three frames) would start the utterance.
+     */
+    @Test
+    fun theVoiceDetectorHearsQuieterSpeechWithTheBoost() {
+        val models = ensureModels()
+        val pcm = jfk()
+        val vad = SileroVad.load(ModelSource.File(models.vad.path))
+        assertNotNull("the voice detector loads", vad)
+        val found = HashMap<String, QuietSpeech.Detection>()
+        vad!!.use {
+            for (db in listOf(0.0, -12.0, -20.0, -26.0, -32.0, -38.0, -44.0)) for (boost in listOf(false, true)) {
+                val d = QuietSpeech.detect(it, QuietSpeech.scene(pcm, db), boost)
+                found["$db/$boost"] = d
+                log(
+                    "quiet speech, silero: %.0f dB, boost %s: %d speech frames, max probability %.3f, start %s".format(
+                        db, if (boost) "on " else "off", d.speechFrames, d.maxProbability, d.startMs?.let { ms -> "$ms ms" } ?: "never",
+                    ),
+                )
+            }
+        }
+        for (db in listOf(-20.0, -26.0)) assertNotNull("silero hears $db dB with the boost", found["$db/true"]!!.startMs)
+    }
+
+    /**
+     * The gain stage's cap (SpeechGain.MAX_GAIN) for Silero, measured: when quiet speech starts, and whether talkers with no
+     * user or a distant voice start an utterance, at caps of x8, x10, x12.6 and x16 (docs/VOICE.md, "Background sound"). Only
+     * logs: the choice is made from these numbers and the JVM's.
+     */
+    @Test
+    fun theVoiceDetectorWithTheBoostAtEachCap() {
+        val models = ensureModels()
+        val pcm = jfk()
+        val vad = SileroVad.load(ModelSource.File(models.vad.path))
+        assertNotNull("the voice detector loads", vad)
+        val backgrounds = QuietSpeech.backgrounds(pcm).filter { it.userEndMs < 0 }.map { it.name to it.pcm } +
+            listOf(0.0007f, 0.0005f).map { "one distant voice at RMS $it" to QuietSpeech.distantVoice(pcm, it) }
+        vad!!.use {
+            for (cap in listOf(8f, 10f, 12.6f, 16f)) {
+                val quiet = listOf(-32.0, -38.0, -44.0).joinToString("; ") { db ->
+                    val d = QuietSpeech.detect(it, QuietSpeech.scene(pcm, db), boost = true, maxGain = cap)
+                    "%.0f dB %d frames, start %s".format(db, d.speechFrames, d.startMs?.let { ms -> "$ms ms" } ?: "never")
+                }
+                val other = backgrounds.joinToString("; ") { (name, scene) ->
+                    val d = QuietSpeech.detect(it, scene, boost = true, maxGain = cap)
+                    "$name: " + if (d.starts.isEmpty()) "no start" else "starts at ${d.starts.first()} ms, ${d.starts.size} utterances"
+                }
+                log("quiet speech, silero, cap x$cap: $quiet; $other")
+            }
+        }
+    }
+
+    /**
+     * Silero with background sound (the review's scenes, as the JVM's BackgroundSceneEvaluationTest runs them with the energy
+     * detector): talkers with no user, and babble or a fan after a quiet user, with the gain stage off (0.1.7) and on. With the
+     * boost the user's last utterance must end within the hangover and half a second of their last word and nothing must
+     * start after it; with a crowd and no user, the boost must not start an utterance where Silero alone did not.
+     */
+    @Test
+    fun theVoiceDetectorWithTheBoostAndBackgroundSound() {
+        val models = ensureModels()
+        val pcm = jfk()
+        val vad = SileroVad.load(ModelSource.File(models.vad.path))
+        assertNotNull("the voice detector loads", vad)
+        val problems = ArrayList<String>()
+        vad!!.use {
+            for (b in QuietSpeech.backgrounds(pcm)) {
+                val off = QuietSpeech.detect(it, b.pcm, boost = false)
+                val on = QuietSpeech.detect(it, b.pcm, boost = true)
+                fun say(d: QuietSpeech.Detection): String = if (b.userEndMs < 0) {
+                    if (d.starts.isEmpty()) "no start" else "starts at ${d.starts.first()} ms, ${d.starts.size} utterances${if (d.open) ", still open" else ""}"
+                } else {
+                    val end = d.ends.firstOrNull { e -> e >= b.userEndMs }
+                    (if (end == null) "never ends" else "ends ${end - b.userEndMs} ms after the last word") +
+                        d.starts.count { s -> s > b.userEndMs }.let { n -> if (n > 0) ", $n more starts" else "" }
+                }
+                log("quiet speech, silero, background: ${b.name}: off ${say(off)}; on ${say(on)}")
+                if (b.userEndMs < 0) {
+                    if (b.noBoostedStart && off.starts.isEmpty() && on.starts.isNotEmpty()) problems += "${b.name}: the boost started an utterance"
+                } else {
+                    val end = on.ends.firstOrNull { e -> e >= b.userEndMs }
+                    if (end == null || end - b.userEndMs > 1_400 || on.starts.any { s -> s > b.userEndMs }) problems += "${b.name}: on ${say(on)}"
+                }
+            }
+        }
+        assertTrue(problems.joinToString("; "), problems.isEmpty())
+    }
+
+    /**
+     * The whole dictation (FileSessions: the downloaded Silero and Whisper files, the session, the clean-up) on samples/jfk.wav at
+     * 0 dB with "Hear quieter speech" off (0.1.7), -26 and -32 dB with it on: whether speech was detected, the transcript (all
+     * utterances: continuous, so the recording's long pauses do not end it), and its word error rate against the known text.
+     * One test each, so each stays inside the runner's 180 s per test (an emulator takes about 30 s for each of the three
+     * utterances); three, to keep the job's time.
+     */
+    private fun dictate(db: Double, boost: Boolean): Pair<Boolean, Double> {
+        val models = ensureModels()
+        val pcm = jfk()
+        val listener = Collect()
+        val started = SystemClock.elapsedRealtime()
+        FileSessions.create(
+            speech = models.speech,
+            vad = models.vad,
+            config = SessionConfig(
+                language = "en", partials = false, continuous = true, maxSeconds = 60, threads = 4,
+                // the samples arrive at once, so every utterance waits for the model at the end
+                idleAfterFinalMs = 3_000, quietSpeech = boost, finishTimeoutMs = 150_000,
+            ),
+            listener = listener,
+            audio = QuietSpeech.SceneMic(QuietSpeech.scene(pcm, db)),
+        ).start()
+        assertTrue("the dictation ends", listener.ended.await(165, TimeUnit.SECONDS))
+        val text = listener.finals.joinToString(" ")
+        val w = QuietSpeech.wordErrorRate(QuietSpeech.TEXT, text)
+        log(
+            "quiet speech, dictation: %.0f dB, boost %s: speech detected %s, ended %s, %d utterances, word error %.0f%%, %d ms, text '%s'".format(
+                db, if (boost) "on " else "off", listener.speech, listener.reason, listener.finals.size, w * 100,
+                SystemClock.elapsedRealtime() - started, text,
+            ),
+        )
+        return listener.speech to w
+    }
+
+    /** Asserts what the boost promises: heard, and the words right. */
+    private fun dictateWithTheBoost(db: Double) {
+        val (heard, w) = dictate(db, boost = true)
+        assertTrue("with the boost, speech is detected at $db dB", heard)
+        assertTrue("with the boost, the words are right at $db dB (word error $w)", w <= 0.25)
+    }
+
+    // full level: both settings must hear it (also the check that a freshly loaded Silero starts from a cleared state)
+    // full level without the boost: also the guard that a freshly loaded Silero starts from a cleared state (it heard nothing
+    // when whisper.cpp left its state uncleared); then the boost where the energy detector needs it
+    @Test fun quietSpeechDictation0dBOff() { assertTrue("0 dB is heard without the boost", dictate(0.0, boost = false).first) }
+    @Test fun quietSpeechDictationMinus26dBOn() = dictateWithTheBoost(-26.0)
+    @Test fun quietSpeechDictationMinus32dBOn() = dictateWithTheBoost(-32.0)
+
+    /** What one dictation reported. */
+    private inner class Collect : SessionListener {
+        val finals = CopyOnWriteArrayList<String>()
+        val ended = CountDownLatch(1)
+        @Volatile var speech = false
+        @Volatile var reason: EndReason? = null
+        override fun onReady() {}
+        override fun onSpeechStarted() { speech = true }
+        override fun onPartial(text: String) {}
+        override fun onFinal(text: String, language: String?, utterance: Int) { finals += text }
+        override fun onLevel(level: Float) {}
+        override fun onError(error: VoiceError, message: String?) { log("quiet speech: error $error $message") }
+        override fun onEnded(reason: EndReason) { this.reason = reason; ended.countDown() }
     }
 
     private fun measure(flashAttention: Boolean) {

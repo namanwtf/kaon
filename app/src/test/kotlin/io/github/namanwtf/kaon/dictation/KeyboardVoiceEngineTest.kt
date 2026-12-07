@@ -44,8 +44,9 @@ class KeyboardVoiceEngineTest {
         var starts = 0
         var stops = 0
         var releases = 0
+        var options: DictationOptions? = null
         override fun availability() = availability
-        override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean { starts++; return true }
+        override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean { starts++; this.options = options; return true }
         override fun stop() { stops++ }
         override fun release() { releases++ }
     }
@@ -73,8 +74,9 @@ class KeyboardVoiceEngineTest {
     private var running = FakeRunning()
     private var makeNull = false
     private val guard = FakeGuard()
+    private var builtInOptions: DictationOptions? = null
     private val builtIn = BuiltInEngine(
-        sessions = { _, l -> if (makeNull) null else { listener = l; running } },
+        sessions = { o, l -> if (makeNull) null else { builtInOptions = o; listener = l; running } },
         post = { posted += it },
         guard = guard,
     )
@@ -83,7 +85,31 @@ class KeyboardVoiceEngineTest {
     private var mic = true
     private var chosen = false
     private var warmed = 0
-    private val engine = KeyboardVoiceEngine(builtIn, addon, { modelReady }, { mic }, addonChosen = { chosen }, warm = { warmed++ })
+    private var quiet = true
+    private val engine = KeyboardVoiceEngine(builtIn, addon, { modelReady }, { mic }, addonChosen = { chosen }, warm = { warmed++ }, quietSpeech = { quiet })
+
+    @Test
+    fun hearQuieterSpeechGoesWithEveryDictationToEitherEngine() {
+        // built in: on by default, off when switched off; read on each tap
+        modelReady = true
+        for (q in listOf(true, false, true)) {
+            quiet = q
+            assertNull(engine.setupNeeded())
+            assertTrue(engine.start(DictationOptions(language = "en"), object : VoiceClient.Callback {}))
+            assertEquals(DictationOptions(language = "en", quietSpeech = q), builtInOptions)
+            engine.release()
+            listener!!.onEnded(EndReason.CANCELLED)
+            drain()
+        }
+        // the add-on gets the same choice in its options (an add-on older than the option ignores it and keeps it on)
+        modelReady = false
+        addon.availability = VoiceClient.Availability.AVAILABLE
+        chosen = true
+        quiet = false
+        assertNull(engine.setupNeeded())
+        assertTrue(engine.start(DictationOptions(), object : VoiceClient.Callback {}))
+        assertEquals(false, addon.options?.quietSpeech)
+    }
 
     @Test
     fun withoutModelAndAddonTheSetupIsNeededAndNothingStarts() {

@@ -99,6 +99,8 @@ private fun ColumnScope.VoiceSettingsSections(model: PrefsModel, @StringRes priv
         RowDivider()
         PrefSwitchRow(model, R.string.ui_voice_live, KaonPrefs::voiceLiveText, summary = R.string.ui_voice_live_summary)
         RowDivider()
+        PrefSwitchRow(model, R.string.ui_voice_quiet_speech, KaonPrefs::voiceQuietSpeech, summary = R.string.ui_voice_quiet_speech_summary)
+        RowDivider()
         PrefSwitchRow(model, R.string.ui_voice_auto_language, KaonPrefs::voiceAutoLanguage, summary = R.string.ui_voice_auto_language_summary)
     }
     SectionTitle(stringResource(R.string.ui_voice_how_title))

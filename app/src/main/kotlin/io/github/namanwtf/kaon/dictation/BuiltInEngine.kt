@@ -151,6 +151,7 @@ class BuiltInEngine(
                     maxSeconds = options.maxSeconds,
                     threads = options.threads,
                     prompt = options.prompt,
+                    quietSpeech = options.quietSpeech,
                 ),
                 listener = listener,
             )

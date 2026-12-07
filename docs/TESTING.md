@@ -153,6 +153,16 @@ runs the voice detector. Meanwhile it samples the native heap every 10 ms and th
 `/data/local/tmp/kaon-voice-mem.txt`; the workflow prints them at the end of the step and keeps them as
 `e2e-reports/voice-memory.txt`. The files are deleted afterwards. Results: docs/VOICE.md, "Memory".
 
+The same test measures "Hear quieter speech" with the real Silero detector and the real model: whisper.cpp's
+`samples/jfk.wav` (a public domain recording, put into the androidTest APK's assets by the build task
+`speechSampleForDeviceTests`, never into the app) made 0 to -44 dB quieter goes through Silero with the gain stage off and on,
+through Silero with background sound (talkers with no user, babble or a fan after a quiet user), through Silero at four
+caps of the gain (x8 to x16: when quiet speech starts, whether talkers or a distant voice start), and through three whole
+dictations (`FileSessions`, the samples fed by a fake microphone: 0 dB off, -26 and -32 dB on): speech detected or not, the
+transcript and its word error rate, as lines starting with "quiet speech" in the same report. Results: docs/VOICE.md,
+"Hearing quieter speech". The JVM side of it is `QuietSpeechEvaluationTest` and `BackgroundSceneEvaluationTest` in
+`:voiceengine`.
+
 ## Screenshots
 
 `ScreenshotTour` and `SettingsScreenshotTour` (in `app/src/androidTest`) are not tests of behaviour: they walk through the

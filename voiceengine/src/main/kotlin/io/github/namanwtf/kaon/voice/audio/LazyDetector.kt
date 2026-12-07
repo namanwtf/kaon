@@ -24,7 +24,7 @@ class LazyDetector(
         if (!tried) {
             tried = true
             inner = try {
-                open()?.takeIf { it.frameSize == frameSize }
+                open()?.takeIf { it.frameSize == frameSize }?.also { it.reset() } // never from a state left by anything else
             } catch (_: Throwable) {
                 null
             }

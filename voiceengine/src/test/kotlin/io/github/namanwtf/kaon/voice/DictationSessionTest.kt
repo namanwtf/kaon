@@ -365,4 +365,112 @@ class DictationSessionTest {
         while (!rec.closed.get() && System.currentTimeMillis() < deadline) Thread.sleep(20)
         assertTrue(rec.closed.get(), "a late model must be closed, not adopted")
     }
+
+    // ---- "Hear quieter speech" -------------------------------------------------------------------------------------------
+
+    /** Quiet speech-like syllables (220 Hz bursts of 160 ms, 90 ms apart) over a faint noise, then [tailMs] of the noise alone. */
+    private class SyllableMic(amp: Float, speechMs: Int = 3_000, tailMs: Int = 3_000) : AudioSource {
+        val samples: FloatArray
+        val delivered = ArrayList<Float>()
+        private var pos = 0
+
+        init {
+            val n = (500 + speechMs + tailMs) * 16
+            samples = FloatArray(n) { i ->
+                val noise = (((i.toLong() * 7919) % 100).toInt() - 50) / 250_000f
+                val t = i - 500 * 16
+                if (t < 0 || t >= speechMs * 16 || t % 4_000 >= 2_560) noise
+                else noise + amp * sin(PI * (t % 4_000) / 2_560).toFloat() * sin(2 * PI * 220 * t / 16_000).toFloat()
+            }
+        }
+
+        override fun start() = true
+        override fun read(buffer: FloatArray, count: Int): Int {
+            Thread.sleep(2) // lets the model thread take a partial now and then
+            for (i in 0 until count) {
+                buffer[i] = if (pos < samples.size) samples[pos] else samples[samples.size - 4_000 + pos % 4_000]
+                delivered += buffer[i]
+                pos++
+            }
+            return count
+        }
+        override fun stop() {}
+    }
+
+    /** The energy detector, remembering every sample it was given. */
+    private class SeeingDetector : io.github.namanwtf.kaon.voice.audio.SpeechDetector {
+        private val inner = EnergyVad(512)
+        val seen = ArrayList<Float>()
+        override val frameSize = 512
+        override fun reset() = inner.reset()
+        override fun process(pcm: FloatArray, count: Int, out: FloatArray): Int {
+            for (i in 0 until count) seen += pcm[i]
+            return inner.process(pcm, count, out)
+        }
+    }
+
+    /** A model that keeps a copy of everything it was asked to transcribe. */
+    private class KeepingRecognizer : Recognizer {
+        val inputs = CopyOnWriteArrayList<FloatArray>()
+        override fun transcribe(pcm: FloatArray, length: Int, language: String, threads: Int, fast: Boolean, prompt: String?, ticket: Int): Transcription {
+            inputs += pcm.copyOf(length)
+            return Transcription("words", "en")
+        }
+        override fun cancel() {}
+        override fun abort(ticket: Int) {}
+        override fun close() {}
+    }
+
+    private fun quietRun(amp: Float, quietSpeech: Boolean): Triple<SyllableMic, SeeingDetector, KeepingRecognizer> {
+        val mic = SyllableMic(amp)
+        val det = SeeingDetector()
+        val rec = KeepingRecognizer()
+        val l = Recorder()
+        DictationSession(SessionConfig(partials = true, partialFirstMs = 600, partialStepMs = 600, quietSpeech = quietSpeech), mic, det, { rec }, cleaner, l).start()
+        await(l)
+        return Triple(mic, det, rec)
+    }
+
+    private fun indexOf(haystack: List<Float>, needle: FloatArray): Int {
+        outer@ for (s in 0..haystack.size - needle.size) {
+            for (i in needle.indices) if (haystack[s + i] != needle[i]) continue@outer
+            return s
+        }
+        return -1
+    }
+
+    @Test fun everyDictationStartsWithAClearedDetector() {
+        // the detector may be reused or handed over with a state from before (Silero's LSTM): it is reset before the first frame
+        val calls = CopyOnWriteArrayList<String>()
+        val det = object : io.github.namanwtf.kaon.voice.audio.SpeechDetector {
+            private val inner = EnergyVad(512)
+            override val frameSize = 512
+            override fun reset() { calls += "reset"; inner.reset() }
+            override fun process(pcm: FloatArray, count: Int, out: FloatArray): Int { calls += "process"; return inner.process(pcm, count, out) }
+        }
+        val l = Recorder()
+        DictationSession(SessionConfig(partials = false), SyllableMic(0.08f), det, { KeepingRecognizer() }, cleaner, l).start()
+        await(l)
+        assertEquals("reset", calls.first(), "calls: ${calls.take(3)}")
+        assertTrue(calls.indexOf("process") > 0)
+    }
+
+    @Test fun withQuietSpeechOffTheDetectorAndTheModelGetExactlyTheMicrophonesSamples() {
+        // loud enough to be heard without the boost, so that the model is asked (partials and the final)
+        val (mic, det, rec) = quietRun(0.08f, quietSpeech = false)
+        assertEquals(mic.delivered, det.seen, "the detector must see the microphone's samples unchanged, in order")
+        assertTrue(rec.inputs.isNotEmpty(), "the final (and the partials the model kept up with) reached the model")
+        for (input in rec.inputs) assertTrue(indexOf(mic.delivered, input) >= 0, "the model was given samples the microphone never delivered")
+    }
+
+    @Test fun withQuietSpeechOnQuietSyllablesAreLiftedForTheDetectorAndTheModel() {
+        val off = quietRun(0.004f, quietSpeech = false)
+        assertTrue(off.third.inputs.isEmpty(), "0.1.7 does not hear this: ${off.third.inputs.size}")
+        val (mic, det, rec) = quietRun(0.004f, quietSpeech = true)
+        assertEquals(mic.delivered.size, det.seen.size)
+        assertTrue(det.seen.max() > 5 * mic.delivered.max(), "the detector saw ${det.seen.max()} for ${mic.delivered.max()}")
+        assertTrue(rec.inputs.isNotEmpty(), "the boosted speech must reach the model")
+        val final = rec.inputs.last()
+        assertTrue(final.max() > 0.3f && final.max() <= 0.9f, "the model got a peak of ${final.max()}")
+    }
 }

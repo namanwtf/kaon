@@ -249,6 +249,15 @@ class VoiceClientTest {
         assertEquals(o, DictationOptions.fromBundle(o.toBundle()))
         assertEquals(DictationOptions(), DictationOptions.fromBundle(null))
         assertEquals(DictationOptions(), DictationOptions.fromBundle(DictationOptions().toBundle()))
+        val quiet = DictationOptions(quietSpeech = false)
+        assertEquals(quiet, DictationOptions.fromBundle(quiet.toBundle()))
+    }
+
+    @Test fun aKeyboardThatDoesNotSendQuietSpeechGetsItOn() {
+        // a bundle from a keyboard older than the option: no key, so the add-on keeps "Hear quieter speech" on
+        val old = DictationOptions(language = "en").toBundle().apply { remove(VoiceProtocol.KEY_QUIET_SPEECH) }
+        assertEquals(true, DictationOptions.fromBundle(old).quietSpeech)
+        assertEquals(true, DictationOptions().quietSpeech)
     }
 
     @Test fun errorAndReasonCodesRoundTrip() {

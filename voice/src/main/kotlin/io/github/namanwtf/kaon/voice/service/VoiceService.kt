@@ -184,6 +184,7 @@ class VoiceService : Service() {
                 SessionConfig(
                     language = opts.language, partials = opts.partials, continuous = opts.continuous,
                     maxSeconds = opts.maxSeconds, threads = opts.threads, prompt = opts.prompt,
+                    quietSpeech = opts.quietSpeech,
                 ),
                 listener,
             )

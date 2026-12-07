@@ -1,0 +1,495 @@
+package io.github.namanwtf.kaon.voice.audio
+
+import kotlin.math.abs
+import kotlin.math.sqrt
+import kotlin.math.tanh
+
+/**
+ * "Hear quieter speech": a small automatic gain for the microphone's samples, applied to each captured chunk before the
+ * voice detector, the level meter and the utterance buffer see it.
+ *
+ * Why: the microphone is opened with Android's `VOICE_RECOGNITION` source, which the Android compatibility rules want
+ * unprocessed (no automatic gain, no noise suppression) and calibrated so that a loud 90 dB SPL tone reads about -22 dBFS
+ * (RMS 0.076). A voice at arm's length is around 60-65 dB SPL at the phone, so it arrives at RMS 0.002-0.005: under the
+ * energy detector's fixed minimum (0.01) and far below what the speech detector and the model were made for.
+ *
+ * How, per frame of [frameSize] samples (32 ms), with no allocation:
+ *  - a noise floor: the quietest frame RMS of the last 1.5 s or so (the minimum over eight blocks of six frames), so it
+ *    follows a quieter room at once and a steadily louder one within 1.5 s. Digital silence (a microphone that is still
+ *    starting delivers exact zeros) tells nothing about the room and is left out;
+ *  - a background: the level a fifth of the frames of the last 2 s stay under. A voice's pauses bring it down to the room;
+ *    several people talking at once, or a crowd on a TV, keep it up near their own level;
+ *  - a speech level: an envelope of the syllable peaks, fast to rise and slower to fall. A syllable is a run of frames that
+ *    stand clearly above the floor ([VOICED_SNR], about 10 dB) and above an absolute minimum ([MIN_VOICED]), that is followed
+ *    within [DIP_FRAMES] frames (0.5 s) by a frame at least 6 dB below its peak ([DIP]), and whose peak stands about 10 dB
+ *    above the background ([SYLLABLE_SNR]). Speech rises and falls several times a second, a steady noise does not, so a
+ *    noise that switches on (a fan) is never taken for a voice; the murmur of many voices does not stand out of its own
+ *    background, so it is not either. Pauses and steady noise leave the speech level alone, so they never raise the gain;
+ *  - the room's level: the average RMS of the frames that are not clearly above the floor (pauses, breaths, steady noise),
+ *    and of the frames of a voiced run that has not dipped for half a second (a noise that switched on, before the floor
+ *    has caught up with it);
+ *  - a gain that brings that speech level to [TARGET] (the level of the calibration tone above, a loud close voice), never
+ *    below 1 (loud and close speech passes untouched, sample for sample), never above [MAX_GAIN] (+24 dB), never so high that
+ *    the room would come out above [NOISE_CEILING] (so the pauses are never pumped up towards speech) and never so high that
+ *    the frame's peak would pass [PEAK_CEILING];
+ *  - a voiced run longer than any syllable ([HOLD_FRAMES], 0.38 s) that has not dipped is held to [NOISE_CEILING] as well,
+ *    from that frame on: a noise that switches on just after the user spoke is lifted for at most that long;
+ *  - the gain moves by at most [RISE] per frame up and [FALL] per frame down, interpolated sample by sample across the frame,
+ *    so there is no zipper noise; whatever a sample still overshoots goes through a soft limiter (never louder than 1, never
+ *    quieter than the sample was before the gain).
+ *
+ * It also records, per frame of the last chunk, the level before the gain, the gain and any syllable it confirmed, for
+ * [TalkerGate], which keeps what the gain lifted from starting or holding open an utterance that is not the user's.
+ *
+ * Before the first syllable the gain is exactly 1. Nothing is stored: the state is a handful of numbers, gone with the
+ * dictation.
+ */
+class SpeechGain(
+    private val frameSize: Int = 512,
+    /** The highest gain ([MAX_GAIN]; other values only to measure the choice). */
+    private val maxGain: Float = MAX_GAIN,
+    /** How far above the background a syllable must peak to count ([SYLLABLE_SNR]; other values only to measure). */
+    private val syllableSnr: Float = SYLLABLE_SNR,
+    /** Voiced frames without a dip after which the gain is held down ([HOLD_FRAMES]; other values only to measure). */
+    private val holdFrames: Int = HOLD_FRAMES,
+) {
+    /** The gain at the end of the last frame processed. */
+    var gain: Float = 1f
+        private set
+
+    /** The noise floor estimate (frame RMS), or a negative number before the first frame that is not digital silence. */
+    var noiseFloor: Float = -1f
+        private set
+
+    /** The speech level estimate (an envelope of the syllables' loudest frame RMS), 0 until the first syllable. */
+    var speechLevel: Float = 0f
+        private set
+
+    /** The room's level: the average RMS of the frames that are not voiced, or a negative number before the first one. */
+    var roomLevel: Float = -1f
+        private set
+
+    // the syllable being followed: its loudest frame so far (0 = none) and its age in frames
+    private var syllablePeak = 0f
+    private var syllableAge = 0
+    // after a syllable is confirmed its falling edge is not the start of the next one: that starts when the level rises again
+    private var falling = false
+    private var lastRms = 0f
+
+    // voiced frames since the last dip (or since the last frame that was not voiced): speech dips every syllable, a noise does not
+    private var voicedRun = 0
+
+    // what each frame of the last process() call was before the gain, and the syllable confirmed at it (0: none), for TalkerGate
+    private var levels = FloatArray(16)
+    private var gains = FloatArray(16)
+    private var syllables = FloatArray(16)
+
+    /** Frames in the last [process] call. */
+    var frames = 0
+        private set
+
+    /** Frame [k] of the last [process] call: its RMS before the gain. */
+    fun frameLevel(k: Int): Float = levels[k]
+
+    /** Frame [k] of the last [process] call: the highest gain applied to it (1: untouched). */
+    fun frameGain(k: Int): Float = gains[k]
+
+    /** Frame [k] of the last [process] call: the peak (RMS before the gain) of a syllable confirmed at it, or 0. */
+    fun frameSyllable(k: Int): Float = syllables[k]
+
+    // the background: the last BACKGROUND_FRAMES frame levels (a ring), and a scratch copy to find their lower quantile
+    private val recent = FloatArray(BACKGROUND_FRAMES)
+    private val scratch = FloatArray(BACKGROUND_FRAMES)
+    private var recentCount = 0
+    private var recentNext = 0
+
+    /**
+     * The background a syllable must stand out of: the level that a fifth of the last 2 s of frames stay under. Pauses
+     * between a voice's syllables and words bring it down to the room; the murmur of several people talking, or a TV, keeps
+     * it up near their own level (they never all pause at once), so their syllables do not stand out of it.
+     */
+    private fun background(): Float {
+        val n = recentCount
+        if (n == 0) return 0f
+        System.arraycopy(recent, 0, scratch, 0, n)
+        val k = (n * BACKGROUND_QUANTILE).toInt().coerceAtMost(n - 1)
+        // quickselect of the k-th smallest, in place in the scratch copy
+        var lo = 0
+        var hi = n - 1
+        while (lo < hi) {
+            val pivot = scratch[(lo + hi) ushr 1]
+            var i = lo
+            var j = hi
+            while (i <= j) {
+                while (scratch[i] < pivot) i++
+                while (scratch[j] > pivot) j--
+                if (i <= j) {
+                    val t = scratch[i]; scratch[i] = scratch[j]; scratch[j] = t
+                    i++
+                    j--
+                }
+            }
+            if (k <= j) hi = j else if (k >= i) lo = i else break
+        }
+        return scratch[k]
+    }
+
+    private fun remember(rms: Float) {
+        if (rms < DIGITAL_SILENCE) return
+        recent[recentNext] = rms
+        recentNext = (recentNext + 1) % BACKGROUND_FRAMES
+        if (recentCount < BACKGROUND_FRAMES) recentCount++
+    }
+
+    // the noise floor's minimum statistics: the quietest frame of each of the last BLOCKS blocks, and of the current one
+    private val blockMin = FloatArray(BLOCKS)
+    private var blocks = 0
+    private var nextBlock = 0
+    private var currentMin = Float.MAX_VALUE
+    private var currentFrames = 0
+
+    fun reset() {
+        gain = 1f
+        noiseFloor = -1f
+        speechLevel = 0f
+        roomLevel = -1f
+        syllablePeak = 0f
+        syllableAge = 0
+        falling = false
+        lastRms = 0f
+        voicedRun = 0
+        frames = 0
+        recentCount = 0
+        recentNext = 0
+        blocks = 0
+        nextBlock = 0
+        currentMin = Float.MAX_VALUE
+        currentFrames = 0
+    }
+
+    private fun updateFloor(rms: Float) {
+        if (rms < DIGITAL_SILENCE) return
+        if (rms < currentMin) currentMin = rms
+        var floor = currentMin
+        for (b in 0 until blocks) if (blockMin[b] < floor) floor = blockMin[b]
+        noiseFloor = floor
+        if (++currentFrames == BLOCK_FRAMES) {
+            blockMin[nextBlock] = currentMin
+            nextBlock = (nextBlock + 1) % BLOCKS
+            if (blocks < BLOCKS) blocks++
+            currentMin = Float.MAX_VALUE
+            currentFrames = 0
+        }
+    }
+
+    /** Applies the gain to the first [count] samples of [pcm], in place. */
+    fun process(pcm: FloatArray, count: Int) {
+        val need = (count + frameSize - 1) / frameSize
+        if (need > levels.size) { // only for a chunk larger than any before; the session's are always 4 frames
+            levels = FloatArray(need)
+            gains = FloatArray(need)
+            syllables = FloatArray(need)
+        }
+        frames = 0
+        var base = 0
+        while (base < count) {
+            val n = minOf(frameSize, count - base)
+            processFrame(pcm, base, n, frames++)
+            base += n
+        }
+    }
+
+    private fun processFrame(pcm: FloatArray, base: Int, n: Int, k: Int) {
+        var sum = 0.0
+        var peak = 0f
+        for (i in base until base + n) {
+            val s = pcm[i]
+            sum += s * s
+            val a = abs(s)
+            if (a > peak) peak = a
+        }
+        val rms = sqrt(sum / n).toFloat()
+
+        levels[k] = rms
+        syllables[k] = 0f
+        updateFloor(rms)
+        val f = maxOf(noiseFloor, FLOOR_MIN)
+        val voiced = noiseFloor >= 0f && rms >= MIN_VOICED && rms >= f * VOICED_SNR
+        if (syllablePeak > 0f) {
+            syllableAge++
+            if (rms <= syllablePeak * DIP) {
+                // it fell again: a syllable, not a noise that switched on
+                val p = syllablePeak
+                if (p >= f * VOICED_SNR && p >= background() * syllableSnr) {
+                    // and it stood clearly out of the room: a voice near enough, not the murmur of others further away
+                    val s = speechLevel
+                    speechLevel = when {
+                        s == 0f -> p
+                        p > s -> s + (p - s) * ATTACK
+                        else -> s + (p - s) * RELEASE
+                    }
+                    syllables[k] = p
+                }
+                syllablePeak = 0f
+                falling = true
+                voicedRun = 0
+            } else if (syllableAge > DIP_FRAMES) {
+                syllablePeak = 0f // no fall within half a second: steady, not speech
+            }
+        }
+        remember(rms)
+        if (falling && rms > lastRms) falling = false
+        lastRms = rms
+        if (voiced) {
+            voicedRun++
+            if (!falling) {
+                if (syllablePeak == 0f) syllableAge = 0
+                if (rms > syllablePeak) syllablePeak = rms
+            }
+        } else {
+            voicedRun = 0
+        }
+        // the room: the frames that are not voiced, and those of a voiced run that has not dipped for half a second (a noise
+        // that switched on and that the floor has not caught up with yet)
+        if (rms >= DIGITAL_SILENCE && (!voiced || voicedRun > DIP_FRAMES)) {
+            roomLevel = if (roomLevel < 0f) rms else roomLevel + (rms - roomLevel) * ROOM_SMOOTHING
+        }
+
+        var target = if (speechLevel > 0f) TARGET / speechLevel else 1f
+        target = minOf(target, maxGain, NOISE_CEILING / maxOf(f, roomLevel))
+        if (peak > 0f) target = minOf(target, PEAK_CEILING / peak)
+        // a voiced run longer than a syllable that has not dipped yet: a noise until it proves otherwise, held to the ceiling
+        val held = voiced && voicedRun > holdFrames
+        if (held) target = minOf(target, NOISE_CEILING / rms)
+        if (target < 1f) target = 1f
+
+        val start = gain
+        val next = if (target > start) minOf(target, start * RISE) else maxOf(target, start * FALL)
+        gain = next
+        gains[k] = maxOf(start, next)
+        if (start == 1f && next == 1f) return // untouched, bit for bit
+
+        val step = (next - start) / n
+        for (k in 0 until n) {
+            val i = base + k
+            val g = start + step * (k + 1)
+            val x = pcm[i]
+            val y = x * g
+            pcm[i] = if (abs(y) <= KNEE) y else limit(x, y)
+        }
+    }
+
+    private fun limit(x: Float, y: Float): Float {
+        val a = abs(y)
+        val soft = KNEE + (1f - KNEE) * tanh((a - KNEE) / (1f - KNEE))
+        val out = maxOf(soft, abs(x)) // never quieter than the sample was
+        return if (y < 0f) -out else out
+    }
+
+    companion object {
+        /** Speech level the gain aims for: about -22 dBFS, a loud close voice on a calibrated voice-recognition microphone. */
+        const val TARGET = 0.08f
+        /** At most +24 dB (measured against x8 to x12.6: docs/VOICE.md, "Background sound"). */
+        const val MAX_GAIN = 16f
+        /** A syllable counts only if it peaks this far (about 10 dB) above the background. */
+        const val SYLLABLE_SNR = 3f
+        /** The background is the level a fifth of the frames of the last 2 s stay under. */
+        const val BACKGROUND_FRAMES = 64
+        const val BACKGROUND_QUANTILE = 0.2f
+        /** A voiced run this long (frames) without a dip is held to the noise ceiling until it dips. */
+        const val HOLD_FRAMES = 12
+        /** The room is never lifted above this (-46 dBFS): half the energy detector's fixed minimum. */
+        const val NOISE_CEILING = 0.005f
+        /** A frame's peak is not lifted above this. */
+        const val PEAK_CEILING = 0.9f
+        /** Above this the soft limiter takes over. */
+        const val KNEE = 0.8f
+        /** A frame quieter than this (-66 dBFS) is never speech, whatever the floor. */
+        const val MIN_VOICED = 0.0005f
+        /** A voiced frame stands this far above the noise floor (about 10 dB). */
+        const val VOICED_SNR = 3f
+        /** Floor used for the ratios when the input is digital silence. */
+        const val FLOOR_MIN = 0.0001f
+        /** A frame quieter than this (-100 dBFS) is digital silence, not a room. */
+        const val DIGITAL_SILENCE = 0.00001f
+        /** The noise floor is the quietest frame of the last [BLOCKS] blocks of [BLOCK_FRAMES] frames (about 1.5 s). */
+        const val BLOCKS = 8
+        const val BLOCK_FRAMES = 6
+        /** The room's level follows each frame that is not voiced by this much (about 10 frames, a third of a second). */
+        const val ROOM_SMOOTHING = 0.1f
+        /** A syllable ends with a frame at most this fraction of its peak (-6 dB)... */
+        const val DIP = 0.5f
+        /** ...within this many frames (0.5 s), or it was not one. */
+        const val DIP_FRAMES = 16
+        /** The speech level follows a louder syllable half way and a quieter one by an eighth (about eight syllables, 1.5 s). */
+        const val ATTACK = 0.5f
+        const val RELEASE = 0.125f
+        /** The gain rises and falls by at most 6 dB per frame (4 frames, 128 ms, from 1 to [MAX_GAIN]). */
+        const val RISE = 2f
+        const val FALL = 0.5f
+    }
+}
+
+/**
+ * With "Hear quieter speech" the voice detector hears quieter sound, so a noise that switches on, other people's speech, a TV
+ * or taps well under the user's voice could start an utterance or keep one open, and type what they said. This gate sits
+ * after the detector (the energy detector and Silero alike) and before the endpointer, and it only ever takes away what the
+ * gain added: a frame the gain left at 1 reaches the endpointer with the detector's probability, as without the gain.
+ *
+ * For a frame the gain lifted:
+ *  - **a start needs a syllable**: while waiting for speech such a frame does not reach the endpointer. The gate counts
+ *    the ones the detector calls speech instead, and once there are [START_FRAMES] of them and [SpeechGain] has confirmed a
+ *    syllable among them (it rose, fell again by 6 dB within half a second, and stood clearly out of the background) in the
+ *    last [START_WINDOW] frames (0.64 s: a neural detector such as Silero can call the next syllable speech 0.2 s late),
+ *    [takeStart] says to start the utterance there. The session keeps [PREROLL_EXTRA_MS] more audio from before such a
+ *    start, so the syllable is not clipped. A noise that switches on never falls again, so it never starts an utterance;
+ *  - **only the user's level**: the gate learns the user's level from the syllables confirmed inside their utterances, and
+ *    from then on such a frame more than 12 dB ([RANGE]) under it is not speech: background talk, a TV or taps well under
+ *    the user's voice neither keep an utterance open nor start the next one, and the hangover ends the utterance as if the
+ *    room were quiet.
+ *
+ * The level is the running peak of the utterance's syllables, rising at most 3 dB per syllable ([STEP]: a cough or a door
+ * moves it little), and it never falls during an utterance, so a murmur under it cannot pull the gate down and let itself
+ * in. When an utterance ends the next one is judged against it, and that one's own peak replaces it once it ends, so a user
+ * who moves further away between sentences (by up to 12 dB) is followed. A few numbers of state, gone with the dictation.
+ */
+class TalkerGate(
+    /** [START_WINDOW]; other values only to measure the choice. */
+    private val startWindow: Int = START_WINDOW,
+) {
+    /** The user's level from the utterances so far (syllable peaks, RMS before the gain), or 0 before the first ended. */
+    var level = 0f
+        private set
+
+    // the running peak of the current utterance's syllables (0: none yet), whether the last frame was inside one, the frames
+    // since the last syllable within range, and the speech frames held back while waiting (and how long since the last one)
+    private var peak = 0f
+    private var wasInSpeech = false
+    private var sinceVoice = NEVER
+    private var held = 0
+    private var sinceHeld = NEVER
+    private var start = false
+
+    fun reset() {
+        level = 0f
+        peak = 0f
+        wasInSpeech = false
+        sinceVoice = NEVER
+        held = 0
+        sinceHeld = NEVER
+        start = false
+    }
+
+    /** What frames are measured against: the user's level, or the current utterance's peak while it is higher. */
+    val reference: Float get() = maxOf(level, peak)
+
+    /** True once after [filter] confirmed a syllable whose speech frames it held back: start the utterance at this frame. */
+    fun takeStart(): Boolean {
+        val s = start
+        start = false
+        return s
+    }
+
+    /**
+     * The probability to give the endpointer for a frame: [probability] from the detector, or 0. [frameLevel] is the frame's
+     * RMS before the gain, [frameGain] the gain it got, [syllable] the peak of a syllable [SpeechGain] confirmed at it (0:
+     * none), [inSpeech] whether an utterance is open.
+     */
+    fun filter(probability: Float, frameLevel: Float, frameGain: Float, syllable: Float, inSpeech: Boolean): Float {
+        if (wasInSpeech && !inSpeech) { // the utterance ended: its peak is the user's level from now on
+            if (peak > 0f) level = peak
+            peak = 0f
+        }
+        wasInSpeech = inSpeech
+        if (inSpeech) held = 0
+        if (sinceHeld < NEVER) sinceHeld++
+        if (sinceHeld > HELD_FRAMES) held = 0
+        val ref = reference
+        val withinRange = ref == 0f || frameLevel >= ref * RANGE
+        if (syllable > 0f && (ref == 0f || syllable >= ref * RANGE)) sinceVoice = 0 else if (sinceVoice < NEVER) sinceVoice++
+        if (inSpeech && syllable > 0f && (ref == 0f || syllable >= ref * RANGE)) {
+            peak = if (ref == 0f) {
+                syllable
+            } else {
+                val base = if (peak > 0f) peak else minOf(syllable, ref)
+                maxOf(peak, base, minOf(syllable, base * STEP))
+            }
+        }
+        if (frameGain <= 1f) return probability // as without the gain
+        if (inSpeech) return if (withinRange) probability else 0f
+        // waiting: the detector's speech frames are held back, and the utterance starts once there are enough of them and a
+        // syllable within the user's range was confirmed among them (at its dip, or just before: a neural detector such as
+        // Silero can be a few frames late)
+        if (withinRange && probability >= HOLD_PROBABILITY) {
+            held++
+            sinceHeld = 0
+        }
+        if (held >= START_FRAMES && sinceVoice <= startWindow) {
+            held = 0
+            start = true
+            return probability
+        }
+        return 0f
+    }
+
+    companion object {
+        /** A frame more than 12 dB under the user's level is not theirs. */
+        const val RANGE = 0.25f
+        /** The running peak rises at most 3 dB per syllable. */
+        const val STEP = 1.4125376f
+        /** A start needs a syllable confirmed within this many frames (32 ms). */
+        const val START_WINDOW = 20
+        /** Held-back speech frames a syllable needs to start an utterance (the endpointer's three). */
+        const val START_FRAMES = 3
+        /** The held-back speech frames are forgotten after this many frames without one (a syllable falls within 16). */
+        const val HELD_FRAMES = 20
+        /** A held-back frame is one the detector called speech (the endpointer's start threshold). */
+        const val HOLD_PROBABILITY = 0.5f
+        /** Audio kept before a start, beyond the endpointer's own, for a start that waits for its syllable to fall. */
+        const val PREROLL_EXTRA_MS = 320
+        private const val NEVER = Int.MAX_VALUE / 2
+    }
+}
+
+/**
+ * Brings a finished utterance (or a partial) to a healthy level before the speech model hears it: the loudest 32 ms frame
+ * is scaled to [TARGET] RMS (about the level of clear studio speech), the peak never above [PEAK_CEILING] (no clipping), at
+ * most [MAX_GAIN]. Never makes anything quieter, and leaves alone a buffer that holds no speech-like level: one whose loudest
+ * frame is under [MIN_SPEECH], or less than [MIN_RANGE] times its quietest frame (steady noise, no words). In place, no
+ * allocation.
+ */
+object UtteranceLevel {
+    const val TARGET = 0.25f
+    const val PEAK_CEILING = 0.9f
+    const val MAX_GAIN = 10f
+    const val MIN_SPEECH = 0.003f
+    const val MIN_RANGE = 4f
+
+    /** Scales the first [length] samples of [pcm] in place; returns the gain applied (1 when left alone). */
+    fun normalise(pcm: FloatArray, length: Int, frame: Int = 512): Float {
+        if (length <= 0) return 1f
+        var loudest = 0f
+        var quietest = Float.MAX_VALUE
+        var peak = 0f
+        var base = 0
+        while (base < length) {
+            val n = minOf(frame, length - base)
+            var sum = 0.0
+            for (i in base until base + n) {
+                val s = pcm[i]
+                sum += s * s
+                val a = abs(s)
+                if (a > peak) peak = a
+            }
+            val rms = sqrt(sum / n).toFloat()
+            if (rms > loudest) loudest = rms
+            if (rms < quietest) quietest = rms
+            base += n
+        }
+        if (loudest < MIN_SPEECH || loudest < quietest * MIN_RANGE) return 1f
+        val g = minOf(TARGET / loudest, PEAK_CEILING / peak, MAX_GAIN)
+        if (g <= 1f) return 1f
+        for (i in 0 until length) pcm[i] *= g
+        return g
+    }
+}

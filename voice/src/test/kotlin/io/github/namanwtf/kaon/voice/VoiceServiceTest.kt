@@ -321,6 +321,13 @@ class VoiceServiceTest {
         assertEquals(300, cfg.maxSeconds)
         assertEquals(8, cfg.threads)
         assertNull(cfg.prompt)
+        assertEquals(true, cfg.quietSpeech, "the add-on hears quieter speech by default")
+    }
+
+    @Test fun theKeyboardsQuietSpeechChoiceReachesTheSession() {
+        val c = Client()
+        startOk(c, options = DictationOptions(quietSpeech = false))
+        assertEquals(false, configs.single().quietSpeech)
     }
 
     // --- cancel / stop ---------------------------------------------------------------------------------
