@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.text.InputType
 import android.util.Log
+import android.view.WindowInsets
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.core.app.ActivityScenario
@@ -236,10 +237,39 @@ class HeadToHeadBench {
             val n = queue.removeFirst()
             val label = (n.text ?: n.contentDescription)?.toString()?.trim()?.lowercase().orEmpty()
             val r = Rect().also { n.getBoundsInScreen(it) }
-            if (isLetter(label) && r.width() > 0 && r.exactCenterY() in top..bottom) found.putIfAbsent(label[0], PointF(r.exactCenterX(), r.exactCenterY()))
+            if (isLetter(label) && n.isVisibleToUser && r.width() > 0 && r.exactCenterY() in top..bottom) found.putIfAbsent(label[0], PointF(r.exactCenterX(), r.exactCenterY()))
             for (i in 0 until n.childCount) n.getChild(i)?.let { queue += it }
         }
         return found
+    }
+
+    /**
+     * Fills in letters the tree or the scan missed from their neighbours on the QWERTY row (between the two, or one key
+     * pitch beside the one there is), each kept only when a tap there types it.
+     */
+    private fun complete(found: Map<Char, PointF>): Map<Char, PointF> {
+        val res = HashMap(found)
+        val rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+        for (row in rows) {
+            val present = row.filter { it in res }
+            if (present.length < 2) continue
+            val first = res.getValue(present.first())
+            val last = res.getValue(present.last())
+            val pitch = (last.x - first.x) / (row.indexOf(present.last()) - row.indexOf(present.first()))
+            for ((i, c) in row.withIndex()) {
+                if (c in res) continue
+                val left = row.substring(0, i).lastOrNull { it in res }
+                val right = row.substring(i + 1).firstOrNull { it in res }
+                val guess = when {
+                    left != null -> res.getValue(left).let { PointF(it.x + pitch * (i - row.indexOf(left)), it.y) }
+                    right != null -> res.getValue(right).let { PointF(it.x - pitch * (row.indexOf(right) - i), it.y) }
+                    else -> continue
+                }
+                if (probe(guess.x, guess.y) == c.toString()) res[c] = guess
+            }
+        }
+        if (res.size > found.size) out("calibration.completed", (res.keys - found.keys).sorted().joinToString(""))
+        return res
     }
 
     /** Groups key centres into rows (top to bottom) by their height on the screen. */
@@ -261,7 +291,14 @@ class HeadToHeadBench {
         // the letter keys are in the window's lower part and, on a phone held upright, in the screen's lower half
         pickTapper(b)
         val top = maxOf(b.top.toFloat(), screenH * 0.4f)
-        val bottom = minOf(b.bottom.toFloat(), screenH) - 2f
+        // never tap the navigation bar (its home button is in the middle of the bottom edge): the keyboard window may
+        // reach behind it
+        val nav = AtomicReference(0)
+        scenario!!.onActivity { a ->
+            a.window.decorView.rootWindowInsets?.let { nav.set(it.getInsets(WindowInsets.Type.navigationBars()).bottom) }
+        }
+        out("calibration.nav_bar_px", nav.get())
+        val bottom = minOf(b.bottom.toFloat(), screenH - nav.get()) - 2f
         var centres: Map<Char, PointF>? = null
         var method = "scan"
 
@@ -319,7 +356,9 @@ class HeadToHeadBench {
             centres = hits.mapValues { (_, ps) -> PointF(ps.map { it.x }.average().toFloat(), ps[0].y) }
         }
         out("calibration.method", method)
-        if (centres.size < 24) {
+        centres = complete(centres)
+        out("calibration.found", centres.keys.sorted().joinToString(""))
+        if (centres.size < 26) {
             out("calibration.found", centres.keys.sorted().joinToString(""))
             return null
         }
@@ -436,7 +475,7 @@ class HeadToHeadBench {
             val n = queue.removeFirst()
             val label = (n.text ?: n.contentDescription)?.toString()?.trim().orEmpty()
             val r = Rect().also { n.getBoundsInScreen(it) }
-            if (label.isNotEmpty() && r.bottom <= cal.lettersTop + 2 && r.width() > 0 && label.any { it.isLetter() } && label.length <= 30) found += Shown(label, r)
+            if (label.isNotEmpty() && n.isVisibleToUser && r.bottom <= cal.lettersTop + 2 && r.width() > 0 && label.any { it.isLetter() } && label.length <= 30) found += Shown(label, r)
             for (i in 0 until n.childCount) n.getChild(i)?.let { queue += it }
         }
         return found
@@ -446,6 +485,7 @@ class HeadToHeadBench {
         var any = false
         var nextN = 0
         var nextTop3 = 0
+        var shownTotal = 0
         val compN = IntArray(4)
         val compTop3 = IntArray(4)
         for (s in sentences) {
@@ -454,6 +494,7 @@ class HeadToHeadBench {
             for ((wi, w) in ws.withIndex()) {
                 val shownBefore = strip(cal).map { it.text.lowercase() }
                 if (shownBefore.isNotEmpty()) any = true
+                shownTotal += shownBefore.size
                 nextN++
                 if (w in shownBefore) nextTop3++
                 for ((k, c) in w.withIndex()) {
@@ -479,6 +520,7 @@ class HeadToHeadBench {
         out("strip.nextword_top3", "%.2f".format(100.0 * nextTop3 / nextN.coerceAtLeast(1)))
         for (k in 1..3) out("strip.complete_k${k}_top3", "%.2f".format(100.0 * compTop3[k] / compN[k].coerceAtLeast(1)))
         out("strip.positions", nextN)
+        out("strip.words_shown_avg", "%.2f".format(shownTotal.toDouble() / nextN.coerceAtLeast(1)))
     }
 
     private fun savingsPass(cal: Calibration, sentences: List<String>) {
