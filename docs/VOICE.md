@@ -170,10 +170,11 @@ the voice detector, to the level meter and to Whisper:
 3. **What the gain lifted must be the user** (`TalkerGate`, in the same file), after the detector (the energy detector and
    Silero alike) and before the endpointer. It only ever takes away what the gain added: a frame the gain left at 1 reaches
    the endpointer with the detector's own probability, as in 0.1.7. For a frame the gain lifted:
-   * **A start needs a syllable.** While waiting, such a frame counts by itself only within 0.38 s of a confirmed syllable.
-     Otherwise its speech frames are held back, and the utterance starts where the gain stage confirms the syllable (when it
-     has fallen again). The session keeps 320 ms more audio from before such a start, so the syllable is not clipped. A noise
-     that switches on never falls again, so it never starts an utterance.
+   * **A start needs a syllable.** While waiting, such a frame never reaches the endpointer by itself. The gate counts the
+     ones the detector calls speech, and starts the utterance once there are three of them and the gain stage has confirmed a
+     syllable (it rose and fell again) within 0.64 s of them: Silero can call the first lifted word speech 0.2 s after the
+     syllable before it was confirmed. The session keeps 320 ms more audio from before such a start, so the syllable is not
+     clipped. A noise that switches on never falls again, so it never starts an utterance.
    * **Only the user's level.** The gate learns the user's level from the syllables confirmed inside their utterances. From
      then on, a lifted frame more than 12 dB under it neither keeps an utterance open nor starts the next one: background
      talk, a TV or taps well under the user let the hangover end the utterance as if the room were quiet.
@@ -392,8 +393,9 @@ whatever the distance, and is fixed whatever the switch says:
 
 With the switch off the detector and the model still get the microphone's samples unchanged; only the detector's own memory
 now starts from zero, as whisper.cpp's non-streaming API always does. Tests: the session resets before the first frame, the
-lazy detector before its first frame (JVM); a freshly loaded Silero gives the same probabilities as after an explicit reset
-(emulator, `theVoiceDetectorLoadsAndRuns`).
+lazy detector before its first frame (JVM). An emulator check that a freshly loaded Silero gives the same probabilities as
+after an explicit reset was dropped: `SileroVad.load` resets the state itself, so the two are the same call and the check
+could not fail.
 
 ### Why a tap could do nothing (0.1.6, with the add-on installed)
 

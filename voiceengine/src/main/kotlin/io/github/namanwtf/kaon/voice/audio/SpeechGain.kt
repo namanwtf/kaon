@@ -340,7 +340,7 @@ class SpeechGain(
  *  - **a start needs a syllable**: while waiting for speech such a frame does not reach the endpointer. The gate counts
  *    the ones the detector calls speech instead, and once there are [START_FRAMES] of them and [SpeechGain] has confirmed a
  *    syllable among them (it rose, fell again by 6 dB within half a second, and stood clearly out of the background) in the
- *    last [START_WINDOW] frames (0.38 s: a neural detector such as Silero can call a syllable speech a few frames late),
+ *    last [START_WINDOW] frames (0.64 s: a neural detector such as Silero can call the next syllable speech 0.2 s late),
  *    [takeStart] says to start the utterance there. The session keeps [PREROLL_EXTRA_MS] more audio from before such a
  *    start, so the syllable is not clipped. A noise that switches on never falls again, so it never starts an utterance;
  *  - **only the user's level**: the gate learns the user's level from the syllables confirmed inside their utterances, and
@@ -438,7 +438,7 @@ class TalkerGate(
         /** The running peak rises at most 3 dB per syllable. */
         const val STEP = 1.4125376f
         /** A start needs a syllable confirmed within this many frames (32 ms). */
-        const val START_WINDOW = 12
+        const val START_WINDOW = 20
         /** Held-back speech frames a syllable needs to start an utterance (the endpointer's three). */
         const val START_FRAMES = 3
         /** The held-back speech frames are forgotten after this many frames without one (a syllable falls within 16). */
