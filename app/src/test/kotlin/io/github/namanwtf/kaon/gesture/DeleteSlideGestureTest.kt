@@ -15,8 +15,9 @@ import org.robolectric.annotation.Config
 
 /**
  * "Slide left from backspace to delete words" on the real view and interpreter: the finger goes down on delete (which deletes
- * one character at once, as it always did), slides left, and the words before the caret are selected, one more per half key
- * width; the lift deletes them.
+ * one character at once, as it always did), slides left, and the words before the caret are selected, one more per key
+ * width; the lift deletes them. (The words per slide length on the owner's foldable, with the real typing logic, are in
+ * DeleteSlideStepTest.)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -48,8 +49,9 @@ class DeleteSlideGestureTest {
 
     private fun steps(from: Float, to: Float, n: Int = 24) = (1..n).map { from + (to - from) * it / n }
 
+    /** Changed deliberately after 0.1.7 (it was "eachHalfKeyOfTravel...", 4 or 5 words for three key widths): the step is a key width. */
     @Test
-    fun eachHalfKeyOfTravelSelectsOneMoreWordAndTheLiftDeletesThem() {
+    fun eachKeyWidthOfTravelSelectsOneMoreWordAndTheLiftDeletesThem() {
         val r = rig()
         val w = r.keyWidth()
         r.slide(steps(0f, -3f * w))
@@ -59,8 +61,8 @@ class DeleteSlideGestureTest {
         assertEquals("slideStart", log[1])
         val units = r.events.slideUnits
         assertEquals((1..units.last()).toList(), units, "one word at a time, never skipping one")
-        // 5 words for three key widths (the first one a half key width past the slop, then one per half key width)
-        assertTrue(units.last() in 4..5, "$units")
+        // 3 words for three key widths (the first one 0.6 of a key width past the slop, then one per key width)
+        assertEquals(3, units.last(), "$units")
         assertEquals("slideDelete:${units.last()}", log.last())
         assertTrue(r.events.texts.isEmpty(), "nothing typed")
     }
@@ -170,13 +172,14 @@ class DeleteSlideGestureTest {
         assertTrue(r.events.slideUnits.isEmpty())
     }
 
+    /** Changed deliberately after 0.1.7 (two key widths were 3 or 4 words): the step is a key width. */
     @Test
     fun aSlideThatWandersUpOrDownStillCountsOnlyItsLeftwardTravel() {
         val r = rig()
         val w = r.keyWidth()
         r.slide(steps(0f, -2f * w), dy = -1.5f * r.keyHeight)
         assertTrue(r.events.log.last().startsWith("slideDelete:"), "${r.events.log}")
-        assertTrue(r.events.slideUnits.last() in 3..4)
+        assertEquals(2, r.events.slideUnits.last(), "${r.events.slideUnits}")
     }
 
     @Test
@@ -250,13 +253,19 @@ class DeleteSlideGestureTest {
         assertEquals(listOf("delete", "slideStart", "slideCancel"), r.events.log)
     }
 
+    /** Changed deliberately after 0.1.7 (it was "theStepIsHalfAKeyWidth"): one key width per word, the first 0.6 of one past the slop. */
     @Test
-    fun theStepIsHalfAKeyWidth() {
+    fun theStepIsOneKeyWidth() {
         val r = rig()
         val w = r.keyWidth()
-        assertEquals(0.5f, DeleteSlide.STEP_KEY_WIDTHS)
-        // the slop, one step for the first word, then 2.5 more steps: three words
-        r.slide(steps(0f, -(r.keyHeight * 0.3f + 3.5f * 0.5f * w)))
+        assertEquals(1f, DeleteSlide.STEP_KEY_WIDTHS)
+        assertEquals(0.6f, DeleteSlide.FIRST_STEPS)
+        // the slop, 0.6 of a step for the first word, then 2.5 more steps: three words
+        r.slide(steps(0f, -(r.keyHeight * 0.3f + 0.6f * w + 2.5f * w)))
         assertEquals(3, r.events.slideUnits.last(), "${r.events.slideUnits}")
+        // and 1.5 more steps: two
+        val two = rig()
+        two.slide(steps(0f, -(two.keyHeight * 0.3f + 0.6f * w + 1.5f * w)))
+        assertEquals(2, two.events.slideUnits.last(), "${two.events.slideUnits}")
     }
 }

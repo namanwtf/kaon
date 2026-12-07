@@ -138,6 +138,9 @@ class KeyboardRobot(
     /** Key height in pixels (row height without the gap): the unit gestures are measured in. */
     fun keyHeightPx(): Float = geometryNow().let { it.keyHeight(0) }
 
+    /** Width of a letter key (the unit the slide from backspace counts in). */
+    fun keyWidthPx(): Float = geometryNow().keyWidth(layout().keys.indexOfFirst { it.type == KeyType.LETTER })
+
     // ---- finding keys ----
 
     /** Index of the key that types [text] on the current page; fails if there is none. */

@@ -51,11 +51,12 @@ import kotlin.math.hypot
  *  - **Slide left from backspace** (0.1.7, its own switch): the delete key keeps its tap (one character, at touch-down) and
  *    its hold (the repeat). Once the hold repeat has fired the touch stays the held delete key of 0.1.6 and no slide starts
  *    (nothing the repeat erased can come back). Once the finger has slid left past the slop before that, the pointer is
- *    claimed (the repeat never starts); one half key width further the touch-down's delete is taken back and the first word before the caret is
- *    selected, then one more per half key width (characters in a password field); sliding back gives words back, back at the
- *    start nothing is selected and nothing deleted; the lift deletes what the moves selected, in one step. Up and down
- *    movement is ignored, and a second finger types nothing while the slide is under way. A field that already has a
- *    selection when the finger goes down keeps the old behaviour.
+ *    claimed (the repeat never starts); 0.6 of a step further the touch-down's delete is taken back and the first word before
+ *    the caret is selected, then one more per step: a key width, at least 30 dp, scaled by the gesture sensitivity (in a
+ *    password field a character per half key width; see [DeleteSlide.stepPx]). Only the finger's position counts, never its
+ *    speed. Sliding back gives words back, back at the start nothing is selected and nothing deleted; the lift deletes what
+ *    the moves selected, in one step. Up and down movement is ignored, and a second finger types nothing while the slide is
+ *    under way. A field that already has a selection when the finger goes down keeps the old behaviour.
  *  - Trackpad: the space bar drags from half a key height; holding a key without a popup and dragging does the same when the
  *    user switched that on. It claims the pointer, so nothing is typed. The long-press popup of a key wins over the hold.
  *
@@ -108,6 +109,7 @@ class KeyboardGestureInterpreter(
     private var slideUnits = 0
     private var slideChars = 0
     private var slideSlop = 0f
+    private var slideFirst = 1f
     private var slideStep = 1f
 
     /** The last move's press was held on the down key only because a long flick up was still possible (see [holdsKeyPress]). */
@@ -160,7 +162,8 @@ class KeyboardGestureInterpreter(
             val density = view.resources.displayMetrics.density
             slideSlop = maxOf(SLIDE_SLOP_HEIGHTS * touch.bounds.height, SLIDE_SLOP_DP * density, touchSlop)
             val keyWidth = view.keyWidthPx().takeIf { it > 0f } ?: touch.bounds.height
-            slideStep = maxOf(1f, DeleteSlide.STEP_KEY_WIDTHS * keyWidth)
+            slideStep = DeleteSlide.stepPx(keyWidth, density, config.sensitivity, config.deleteSlideByCharacter)
+            slideFirst = DeleteSlide.firstPx(slideStep)
         }
         return claim()
     }
@@ -277,7 +280,7 @@ class KeyboardGestureInterpreter(
             slideUnits = 0
             slideChars = 0
         }
-        val units = DeleteSlide.unitsFor(travel, slideSlop, slideStep, slideUnits)
+        val units = DeleteSlide.unitsFor(travel, slideSlop, slideFirst, slideStep, slideUnits)
         if (units != slideUnits) {
             slideUnits = units
             val chars = host.onDeleteSlideSelect(units)
