@@ -48,6 +48,8 @@ class PopupGeometry {
      * @param cellHeight height of a cell
      * @param maxCols most cells in one row
      * @param gap vertical space between the key and the popup
+     * @param minLeft, maxRight where the popup may be (the whole view by default; on a split keyboard the pressed key's half
+     *   and the gap, so a menu never covers the other half's keys)
      */
     fun compute(
         count: Int,
@@ -60,11 +62,15 @@ class PopupGeometry {
         cellHeight: Float,
         maxCols: Int,
         gap: Float,
+        minLeft: Float = 0f,
+        maxRight: Float = viewWidth,
     ) {
         this.count = count
         this.cellWidth = cellWidth
         var cellH = cellHeight
-        cols = minOf(count, maxCols).coerceAtLeast(1)
+        // within [minLeft, maxRight] (a split keyboard: the key's half and the gap): fewer columns, more rows, if need be
+        val fit = if (cellWidth > 0f) ((maxRight - minLeft) / cellWidth).toInt() else maxCols
+        cols = minOf(count, maxCols, fit).coerceAtLeast(1)
         // balance the rows: 7 cells in 4 columns -> 4 + 3
         val r = (count + cols - 1) / cols
         // not enough room above the key: shrink the cells so the popup stays visible, but not below 60% of their height
@@ -77,8 +83,8 @@ class PopupGeometry {
         val keyCenter = (keyLeft + keyRight) * 0.5f
         leftwards = keyCenter > viewWidth * 0.5f
         var l = if (leftwards) keyRight - w else keyLeft
-        if (l < 0f) l = 0f
-        if (l + w > viewWidth) l = (viewWidth - w).coerceAtLeast(0f)
+        if (l < minLeft) l = minLeft
+        if (l + w > maxRight) l = (maxRight - w).coerceAtLeast(minLeft)
         left = l
         right = l + w
         bottom = keyTop - gap

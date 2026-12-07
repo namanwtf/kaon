@@ -441,8 +441,10 @@ class KeyboardView(context: Context) : View(context) {
      * - It changes whenever the key set or its arrangement changes (number row on or off, a password, email or url field's
      *   keys, the mic, emoji or globe key, split or not, repeated middle keys or not), so a key id below never means two
      *   different keys under one variant.
-     * - It is the same for the same page and geometry across rebuilds, recreation of the service and processes. It does not
-     *   change with the keyboard's size or place on screen (height, one-handed side, the width on a big screen).
+     * - It is the same for the same page and geometry across rebuilds, recreation of the service, processes and app updates
+     *   that do not change the keys. It does not change with the keyboard's size or place on screen (height, one-handed
+     *   side, the width on a big screen).
+     * - It does not name the layout: key data by the page's id ([KeyboardLayout.id]) and the variant together.
      */
     val geometryVariant: String
         get() {
@@ -1889,6 +1891,9 @@ class KeyboardView(context: Context) : View(context) {
             keyLeft = geometry.left[k], keyRight = geometry.right[k], keyTop = geometry.top[k],
             viewWidth = width.toFloat(), topLimit = -top.toFloat() + 2f * density,
             cellWidth = cellW, cellHeight = rowHeight * 0.95f, maxCols = MAX_POPUP_COLS, gap = 4f * density,
+            // split: over the key's half and the gap, never over the other half's keys
+            minLeft = if (geometry.onRightHalf(k)) geometry.leftHalfEnd.coerceIn(0f, width.toFloat()) else 0f,
+            maxRight = if (geometry.isSplit && !geometry.onRightHalf(k)) geometry.rightHalfStart.coerceIn(0f, width.toFloat()) else width.toFloat(),
         )
         t.popupSel = t.popup.indexAt(t.lastX, t.lastY)
         // an action (the comma's gear) is never what a plain hold chooses: the finger has to slide onto it

@@ -131,9 +131,13 @@ object SplitLayouts {
 
     /**
      * The geometry variant of [shown] (the page as drawn, whole or split) in a geometry of [kind]: "kind.xxxxxxxx", where the
-     * second part is a hash of the keys as drawn, row by row (each key's type, text and width). Any change to the key set or
-     * to its arrangement (the number row, a field's own keys, the mic, emoji or globe key, the split) gives another variant;
-     * the same page gives the same variant in every process. Not on the touch or draw path ([KeyboardView] keeps it per page).
+     * second part is a 32-bit FNV-1a hash of the keys as drawn, row by row (each key's type by its name, its text, and its
+     * width to a thousandth). Any change to the key set or to its arrangement (the number row, a field's own keys, the mic,
+     * emoji or globe key, the split) gives another variant; the same page gives the same variant in every process and in
+     * every version, as long as the keys do not change (the type is hashed by name, not by its place in [KeyType], so adding
+     * a type changes nothing; renaming one would, and SplitKeyboardTest pins known variants to catch that). The hash
+     * says nothing about which layout it is, and two layouts could share one: data kept per variant is keyed by the layout's
+     * id as well. Not on the touch or draw path ([KeyboardView] keeps it per page).
      */
     fun variantOf(kind: String, shown: KeyboardLayout): String {
         var h = FNV_OFFSET
@@ -141,7 +145,8 @@ object SplitLayouts {
         for (row in shown.rows) {
             mix(ROW_MARK)
             for (key in row.keys) {
-                mix(key.type.ordinal)
+                for (c in key.type.name) mix(c.code)
+                mix(TYPE_END)
                 for (c in key.text) mix(c.code)
                 mix(java.lang.Float.floatToIntBits(Math.round(key.weight * 1000f) / 1000f))
             }
@@ -152,6 +157,7 @@ object SplitLayouts {
     private const val FNV_OFFSET = -0x7ee3623b // 0x811c9dc5
     private const val FNV_PRIME = 0x01000193
     private const val ROW_MARK = -1
+    private const val TYPE_END = -2
 
     /** The narrowest piece of the space bar on either half, in key widths (see [spaceRow]). */
     const val MIN_SPACE_PIECE = 1f

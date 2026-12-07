@@ -41,6 +41,12 @@ class KeyboardGeometry {
     private var rowJoinR = FloatArray(0)
     private var rowCentreY = FloatArray(0)
 
+    /** Split: the right edge of the left half and the left edge of the right half, over all rows (the gap is between). */
+    var leftHalfEnd = 0f
+        private set
+    var rightHalfStart = 0f
+        private set
+
     /** True when the last layout was split ([layoutSplit]). */
     var isSplit = false
         private set
@@ -139,6 +145,8 @@ class KeyboardGeometry {
         hitMaxX = if (areaLeft + areaWidth >= viewWidth - 0.5f) Float.POSITIVE_INFINITY else areaLeft + areaWidth
 
         val usable = areaWidth - 2f * padH
+        leftHalfEnd = Float.NEGATIVE_INFINITY
+        rightHalfStart = Float.POSITIVE_INFINITY
         var k = 0
         for (r in 0 until rows) {
             val row = layout.rows[r]
@@ -203,6 +211,8 @@ class KeyboardGeometry {
                 rowDeadL[r] = if (hasLeft) gapL + into else Float.NEGATIVE_INFINITY
                 rowDeadR[r] = if (hasRight) gapR - into else Float.POSITIVE_INFINITY
                 if (hasLeft && hasRight) hitRight[lastLeft] = rowDeadL[r]
+                if (hasLeft) leftHalfEnd = maxOf(leftHalfEnd, gapL)
+                if (hasRight) rightHalfStart = minOf(rightHalfStart, gapR)
             }
             rowEnd[r] = k
             rowHitBottom[r] = if (r == rows - 1) Float.POSITIVE_INFINITY else bandTop + rowHeight
@@ -230,6 +240,9 @@ class KeyboardGeometry {
         while (k < end && x >= hitRight[k]) k++
         return k
     }
+
+    /** True when key [i] is on the right half of a split keyboard. */
+    fun onRightHalf(i: Int): Boolean = isSplit && keyShift[i] > 0f
 
     /** How far key [i] was moved right by the split (0 on a whole keyboard and on the left half). */
     fun shiftOf(i: Int): Float = if (isSplit) keyShift[i] else 0f

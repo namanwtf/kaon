@@ -48,7 +48,8 @@ exact window widths of the foldable depend on the device and on the navigation b
 
 Setting "Split keyboard" (Appearance, key `split_keyboard`): **Automatic** (default), **Always on big screens**, **Off**.
 **Off is the keyboard as it was before the split keyboard** (`Off018BaselineTest` compares Off with the key rectangles
-recorded on the tree just before it, commit a6e3e91, for six pages, three screens and one-handed mode off and on). A second switch, "Repeat the middle keys" (`split_repeat_middle`, on by
+recorded on the tree just before it, commit a6e3e91, for six pages, three screens and one-handed mode off and on; on phones
+and cover screens, 360 to 411 dp and a phone held sideways, it checks Automatic and Always on big screens too). A second switch, "Repeat the middle keys" (`split_repeat_middle`, on by
 default), puts G and V (on QWERTY) on both halves. The settings screen shows a small sketch of the choice.
 
 ### What other keyboards do (research, December 2026)
@@ -195,7 +196,9 @@ as drawn (each key's type, text and width, row by row). It changes whenever the 
 row on or off, the keys of a password, email or URL field, the mic, emoji or globe key, split or not, repeated middle keys
 or not) and is the same for the same page and geometry across rebuilds, recreation and processes; it does not change with
 the keyboard's size or place (height, one-handed side, width on a big screen). A password field shows the number row, so
-it has the number row page's variant.
+it has the number row page's variant. The variant does not name the layout: key the data by the layout's id and the
+variant together. Key types are hashed by name, so adding a key type changes no variant; `SplitKeyboardTest` pins a few
+known variants so that an accidental change to the hash fails.
 `KeyboardView.touchKeyId(index)` is one id per physical key on screen: the key's index on the whole page for a key drawn
 once and for the left copy or piece; for the right copy of a repeated key or the right piece of the space bar, the number
 of keys on the whole page plus that index. On a whole keyboard it is the key's index. It is stable for the same key while
@@ -210,7 +213,9 @@ a key means, and `touchKeyId` with the variant for how it is pressed.
   little over the whole keyboard where rows of different widths meet (it no longer jumps).
 - On the space bar's row the small keys beside the bar may be narrowed (see above), so on that row they are not exactly
   where they are on the whole keyboard; no letter is on that row.
-- A long-press menu wider than a half (o's on QWERTY) reaches into the gap; it never covers the other half's keys.
+- A long-press menu stays over its own half and the gap, never over the other half's keys: it is moved inwards from the
+  key, and if it is wider than the half and the gap together it takes more rows of the same cells (the cells keep their
+  size, so the letters stay as readable). At 600 dp, e's and o's menus sit partly over the gap.
 - Postures are not used (see above). A half-open tabletop phone splits or not by its window size, like the open one.
 - The 1.3 near-square limit and the 300 dp half come from published screen sizes and thumb reach. They must be checked on
   the owner's phone.

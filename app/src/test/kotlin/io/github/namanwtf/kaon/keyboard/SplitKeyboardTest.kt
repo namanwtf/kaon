@@ -16,6 +16,8 @@ class SplitKeyboardTest {
     /** The narrowest a small key beside the space bar may become, in key widths. */
     private val MIN_SMALL_KEY = 0.6f
 
+    private val PINNED = listOf("full.c5e09bd2", "split-repeat.71c67b25", "split.cee24b04", "full.c4b03cd4", "full.ecde1115")
+
     private val repo = SwipeTestSupport.repo
 
     // an 840 dp wide window at density 2, the view's usual gaps and padding
@@ -198,6 +200,21 @@ class SplitKeyboardTest {
         val spaces = s.layout.keys.indices.filter { s.layout.keys[it].type == KeyType.SPACE }
         assertTrue(s.layout.keys[spaces[1]].weight > s.layout.keys[spaces[0]].weight, describe(s.layout))
         assertEquals(spaces[1], SplitLayouts.labelledSpace(s.layout))
+    }
+
+    @Test fun knownVariantsStayTheSame() {
+        // learned touch data is kept per variant: these strings must not change unless the keys do. If this fails after a
+        // change that did not touch these pages' keys (a KeyType renamed, the hash changed), that data would be orphaned.
+        val letters = page("en_qwerty", LayerKind.LETTERS)
+        val numberRow = page("en_qwerty", LayerKind.LETTERS, numberRow = true)
+        val got = listOf(
+            SplitLayouts.variantOf(SplitLayouts.VARIANT_FULL, letters),
+            SplitLayouts.variantOf(SplitLayouts.VARIANT_SPLIT_REPEAT, SplitLayouts.build(letters, true)!!.layout),
+            SplitLayouts.variantOf(SplitLayouts.VARIANT_SPLIT, SplitLayouts.build(letters, false)!!.layout),
+            SplitLayouts.variantOf(SplitLayouts.VARIANT_FULL, numberRow),
+            SplitLayouts.variantOf(SplitLayouts.VARIANT_FULL, page("ar_standard", LayerKind.LETTERS)),
+        )
+        assertEquals(PINNED, got)
     }
 
     @Test fun numberAndPhonePadsAreNeverSplit() {

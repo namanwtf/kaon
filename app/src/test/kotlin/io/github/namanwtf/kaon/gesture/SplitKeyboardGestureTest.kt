@@ -44,8 +44,8 @@ class SplitKeyboardGestureTest {
         executors.forEach { it.awaitTermination(5, TimeUnit.SECONDS) }
     }
 
-    private fun rig(swipe: Boolean = true, split: Boolean = true, attach: Boolean = false, config: GestureConfig = GestureRig.ALL_ON) =
-        GestureRig(swipeTyping = swipe, widthPx = 840, attach = attach, config = config).also {
+    private fun rig(swipe: Boolean = true, split: Boolean = true, attach: Boolean = false, config: GestureConfig = GestureRig.ALL_ON, widthPx: Int = 840) =
+        GestureRig(swipeTyping = swipe, widthPx = widthPx, attach = attach, config = config).also {
             if (split) {
                 it.view.setSplit(true)
                 it.layoutView()
@@ -346,6 +346,44 @@ class SplitKeyboardGestureTest {
         r.send(0, 420, MotionEvent.ACTION_UP, listOf(f))
         val typed = r.events.texts.single()
         assertTrue(typed in r.shown.keys[o].popupsFor(false), "a letter of o's menu: $typed")
+    }
+
+    // the window must be as wide as the view: an attached view is laid out again at the window's width
+    @Test fun everyLongPressMenuStaysOnItsHalfAndTheGapAt840Dp() = menusStayOnTheirHalf(840)
+
+    @Test @Config(sdk = [35], qualifiers = "w600dp-h700dp")
+    fun everyLongPressMenuStaysOnItsHalfAndTheGapAt600Dp() = menusStayOnTheirHalf(600)
+
+    private fun menusStayOnTheirHalf(width: Int) {
+        run {
+            val r = rig(attach = true, widthPx = width)
+            r.view.longPressDelayMs = 300
+            r.layoutView()
+            val rects = r.shown.keys.indices.map { r.rect(it) }
+            val leftEnd = rects.filter { it.right <= width / 2 }.maxOf { it.right }
+            val rightStart = rects.filter { it.left >= width / 2 }.minOf { it.left }
+            var checked = 0
+            for (i in r.shown.keys.indices) {
+                val key = r.shown.keys[i]
+                if (key.type != KeyType.LETTER || key.popupsFor(false).isEmpty()) continue
+                val (x, y) = r.at(i)
+                val f = GestureRig.Finger(0, x, y)
+                r.send(0, 0, MotionEvent.ACTION_DOWN, listOf(f))
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+                val menu = android.graphics.RectF()
+                assertTrue(r.view.openPopupBounds(menu), "$width: ${key.text}'s menu is open")
+                r.send(0, 420, MotionEvent.ACTION_UP, listOf(f))
+                r.events.log.clear()
+                val right = rects[i].left >= width / 2
+                val where = "$width dp, ${key.text} (${if (right) "right" else "left"} half): menu $menu, left half ends $leftEnd, right starts $rightStart"
+                if (right) assertTrue(menu.left >= leftEnd - 0.5f && menu.right <= width + 0.5f, where)
+                else assertTrue(menu.left >= -0.5f && menu.right <= rightStart + 0.5f, where)
+                // still over the key, so the finger only slides up to it
+                assertTrue(menu.left < rects[i].right && menu.right > rects[i].left, "over the key: $where")
+                checked++
+            }
+            assertTrue(checked >= 10, "$width: letters with menus on both halves ($checked)")
+        }
     }
 
     @Test fun theSpaceBarTrackpadWorksOnEitherPiece() {
