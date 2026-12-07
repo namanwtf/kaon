@@ -228,6 +228,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val LEARN_NAMES = "learn_names"
 
+        /**
+         * Boolean. Learn the email addresses, phone numbers and postal addresses typed into fields made for them (after two uses,
+         * kept encrypted) and offer them in matching fields. Off: nothing learned or offered (0.1.8); what was learned stays until
+         * deleted. On by default.
+         */
+        const val LEARN_PERSONAL = "learn_personal"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -240,6 +247,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             VOICE_QUIET_SPEECH,
             SPLIT_KEYBOARD, SPLIT_REPEAT_MIDDLE,
             LEARN_TOUCH, LEARN_NAMES,
+            LEARN_PERSONAL,
         )
     }
 
@@ -329,6 +337,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val EMOJI_KEY = true
         const val LEARN_TOUCH = true
         const val LEARN_NAMES = true
+        const val LEARN_PERSONAL = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -548,6 +557,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var learnNames: Boolean
         get() = prefs.getBoolean(Keys.LEARN_NAMES, Defaults.LEARN_NAMES)
         set(v) = put(Keys.LEARN_NAMES, v)
+
+    var learnPersonal: Boolean
+        get() = prefs.getBoolean(Keys.LEARN_PERSONAL, Defaults.LEARN_PERSONAL)
+        set(v) = put(Keys.LEARN_PERSONAL, v)
 
     /**
      * Restores every setting to its default. Every stored key is removed one by one instead of calling

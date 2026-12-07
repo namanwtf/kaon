@@ -77,6 +77,7 @@ import io.github.namanwtf.kaon.keyboard.touch.TouchKeys
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
+import io.github.namanwtf.kaon.vault.Vault
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 import java.io.File
 
@@ -116,6 +117,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var profile: InputProfile = InputProfile.NONE
     private var theme: KeyboardTheme? = null
 
+    /** Learned email addresses, phone numbers and addresses (see [PersonalChips]); [personalShown]: they are on the strip now. */
+    private lateinit var personal: PersonalChips
+    private var personalShown = false
+
     // Several preferences can change in one go ("reset all" removes every key, one notification each): apply them once.
     private val applyRunnable = Runnable { applySettings(animateTheme = true) }
 
@@ -143,6 +148,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val askAgain = Runnable { main.post { if (inputViewStarted) logic.refresh() } }
         (provider as? ReadyNotifier)?.setReadyListener(askAgain)
         (logic.flickPredictor as? ReadyNotifier)?.setReadyListener(askAgain)
+        Vault.warmUp(this) // the learned-data key, unwrapped on a background thread: nothing on the main thread waits for it
+        personal = PersonalChips(KaonPrediction.personalDetails(this).also { it.onReady = askAgain })
+        personal.enabled = prefs.learnPersonal
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+        personal.locked = { keyguard != null && (keyguard.isKeyguardLocked || keyguard.isDeviceLocked) } // nothing learned or offered
+        logic.personal = personal
         val timer = HandlerTimer(main)
         swipe = SwipeTypingController(
             KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer, guard = NeuralGuards.get(this),
@@ -170,6 +181,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         dictation.release()
         swipe.release()
         provider.release()
+        KaonPrediction.personalDetails(this).release()
         logic.releaseFlickWords()
         stats.flush() // last, and it never throws: nothing above can be skipped because of it
         super.onDestroy()
@@ -321,6 +333,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         session.startField(profile.layer, profile.variant, keepPage = restart)
         applyLanguageToLogic()
+        personal.nextVisit = info // a value is counted once per visit of a field
+        // learned data that could not be opened when the keyboard started: warm the key up again (nothing if it is ready, being
+        // readied, or in its pause after a failure) and, once it is ready, read the held languages again in the background
+        Vault.warmUp(this)
+        KaonPrediction.learnedData(this).retryHeld()
         val ic = currentInputConnection
         logic.startInput(
             ic?.let {
@@ -383,6 +400,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // otherwise read them again) until the system says it needs the memory, see onTrimMemory
         provider.onHidden()
         TouchModelStore.get(this).saveInBackground()
+        KaonPrediction.personalDetails(this).saveInBackground()
         stats.flush()
         // the emoji data (names, search, suggestion words) is freed after a short grace period, one timer and no polling
         mainHandler.removeCallbacks(releaseEmoji)
@@ -396,6 +414,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // not while the keyboard is on screen: dropping them then would only make the next key wait for a reload
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && !inputViewStarted) {
             provider.release()
+            KaonPrediction.personalDetails(this).release()
             logic.releaseFlickWords()
             emoji.release()
         }
@@ -459,6 +478,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation
         c.incognitoForce = prefs.incognitoForce
+        personal.enabled = prefs.learnPersonal
         // emoji suggested for what is typed: needs suggestions on, and is told nothing in password, incognito and similar fields (see InputLogic)
         c.emojiContext = prefs.suggestEmoji && prefs.suggestions
         emoji.suggestEnabled = c.emojiContext
@@ -549,7 +569,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.incognito = logic.incognito
         val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS) ||
             dictation.ui.phase != DictationPhase.IDLE || toolbarApplied || undoShown || emoji.mode == EmojiController.Mode.SEARCH ||
-            sv.micShown || sv.clipLabel != null
+            sv.micShown || sv.clipLabel != null || personalShown
         // INVISIBLE, not GONE: the keyboard keeps one height from field to field (an address bar, a password field and a text
         // box would otherwise differ by a strip and make the app behind it re-layout), and a preview over a top-row key
         // has the strip's space to rise into
@@ -831,6 +851,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onSuggestions(candidates: List<Candidate>) {
         strip?.setCandidates(candidates)
+        // learned addresses and numbers also show in email and phone fields, where the strip is otherwise empty
+        val p = candidates.any { it.kind == CandidateKind.PERSONAL }
+        if (p != personalShown) {
+            personalShown = p
+            updateStrip()
+        }
     }
 
     override fun onWordFinished(typed: String, asTyped: Boolean, known: Boolean) = touch.onWordEnded(typed, asTyped, known)

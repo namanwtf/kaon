@@ -201,22 +201,22 @@
     <string name="ui_privacy_title">Privacy</string>
     <string name="ui_priv_headline">The update check never sends what you type.</string>
     <string name="ui_priv_point_network">Kaon goes online only when you tap: in Updates, to ask GitHub for the newest release and download it (or, if you switched it on, when you open the settings), and in Voice typing, to download the speech model once. It sends nothing you typed or said. The typing code has no network code; tests and build checks enforce that, but Android gives the internet permission to the whole app, so it is not a wall the system builds.</string>
-    <string name="ui_priv_point_learning">Words Kaon learns stay on this phone, in the app\'s private storage.</string>
+    <string name="ui_priv_point_learning">What Kaon learns stays on this phone, encrypted, in the app\'s private storage.</string>
     <string name="ui_priv_point_incognito">In password fields and in fields that ask for private typing, Kaon learns nothing.</string>
     <string name="ui_priv_point_none">No analytics, no crash reports, no accounts.</string>
     <string name="ui_priv_incognito">Never learn</string>
     <string name="ui_priv_incognito_summary">Incognito everywhere: Kaon stops learning from anything you type.</string>
-    <string name="ui_priv_section_learned">Learned words</string>
+    <string name="ui_priv_section_learned">What Kaon has learned</string>
     <string name="ui_priv_learned_intro">Kaon remembers the words you use so it can suggest them, and the corrections you undid so it does not make them again. You can clear them, or move them to another phone.</string>
     <string name="ui_priv_learned_intro_unavailable">Kaon remembers the words you use so it can suggest them. Clearing, exporting and importing them is not available in this build yet.</string>
     <string name="ui_priv_learned_count">Learned words: %1$d</string>
     <string name="ui_priv_clear">Clear learned words</string>
-    <string name="ui_priv_clear_summary">Forget everything Kaon has learned, including your recent emoji and skin tones. That covers words, word pairs, the corrections you undid and the words you typed lately. Your typing totals are kept.</string>
+    <string name="ui_priv_clear_summary">Forget everything Kaon has learned, including your recent emoji and skin tones. That covers words, word pairs, the corrections you undid, the words you typed lately, and email addresses, phone numbers and addresses. Your typing totals are kept.</string>
     <string name="ui_priv_clear_confirm_title">Clear learned words?</string>
-    <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing: words, word pairs and the corrections you undid, and your recent emoji and chosen skin tones. It cannot be undone.</string>
+    <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing: words, word pairs, the corrections you undid, email addresses, phone numbers and addresses, and your recent emoji and chosen skin tones. It cannot be undone.</string>
     <string name="ui_priv_clear_confirm_yes">Clear</string>
     <string name="ui_priv_export">Export learned words</string>
-    <string name="ui_priv_export_summary">Save them to a file you choose. The file holds the words you typed, the word pairs and the corrections you undid, in plain text, so keep it private.</string>
+    <string name="ui_priv_export_summary">Save them to a file you choose. The file is not encrypted: it holds the words you typed, the word pairs and the corrections you undid in plain text, so keep it private. Email addresses, phone numbers and addresses are never exported.</string>
     <string name="ui_priv_import">Import learned words</string>
     <string name="ui_priv_import_summary">Add words from a file you exported before.</string>
     <string name="ui_priv_not_available">Not available in this version yet.</string>
@@ -224,6 +224,7 @@
     <string name="ui_priv_done_export">Exported.</string>
     <string name="ui_priv_done_import">Imported.</string>
     <string name="ui_priv_failed_generic">That did not work.</string>
+    <string name="ui_priv_unavailable_now">Some of what Kaon learned can\'t be read right now, so nothing was changed. Try again later.</string>
 
     <!-- about -->
     <string name="ui_about_title">About</string>

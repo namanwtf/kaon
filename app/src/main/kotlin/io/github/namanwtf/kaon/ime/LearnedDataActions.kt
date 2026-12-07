@@ -1,7 +1,12 @@
 package io.github.namanwtf.kaon.ime
 
+import io.github.namanwtf.kaon.personal.PersonalDetail
+import io.github.namanwtf.kaon.personal.PersonalDetailsStore
+import io.github.namanwtf.kaon.personal.PersonalKind
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.LearnedWordItem
+import io.github.namanwtf.kaon.ui.state.PersonalItem
+import io.github.namanwtf.kaon.vault.LearnedDataUnavailable
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -22,8 +27,20 @@ interface LearnedDataActions {
     /** Forgets one learned word of [language] and the pairs it is in, or with [undoneTo] one undone correction. True if it was there. */
     fun forgetWord(language: String, word: String, undoneTo: String? = null): Boolean = false
 
-    /** Forgets everything that was learned (words, word pairs, counters), in every language. Cannot be undone. */
+    /**
+     * Forgets everything that was learned (words, word pairs, counters, in every language, and the email addresses, phone
+     * numbers and addresses). Cannot be undone.
+     */
     fun clearAll()
+
+    /** The learned email addresses, phone numbers and postal addresses, by kind, best first. */
+    fun personalDetails(): List<PersonalDetail> = emptyList()
+
+    /** Forgets one of them; true if it was there. */
+    fun forgetPersonal(kind: PersonalKind, value: String): Boolean = false
+
+    /** Forgets all of them (and nothing else). */
+    fun clearPersonal() {}
 
     /** Writes a backup of everything learned to [out] (not closed). The format is private to Kaon and is read by [importFrom]. */
     fun exportTo(out: OutputStream)
@@ -45,12 +62,23 @@ interface LearnedDataActions {
     }
 }
 
-/** [LearnedDataActions] on the keyboard's [UserDictionaryStore]: what the settings change is what the keyboard sees at once. */
-class KaonLearnedDataActions(private val store: UserDictionaryStore) : LearnedDataActions {
+/**
+ * [LearnedDataActions] on the keyboard's [UserDictionaryStore] and [PersonalDetailsStore]: what the settings change is what the
+ * keyboard sees at once.
+ */
+class KaonLearnedDataActions(private val store: UserDictionaryStore, private val personal: PersonalDetailsStore? = null) : LearnedDataActions {
     override fun learnedWordCount(): Int = store.learnedWordCount()
     override fun learnedWords(): List<LearnedWord> = store.learnedWordList()
     override fun forgetWord(language: String, word: String, undoneTo: String?): Boolean = store.forgetLearnedWord(language, word, undoneTo)
-    override fun clearAll() = store.clearAll()
+    override fun clearAll() {
+        store.clearAll()
+        personal?.clear()
+    }
+    override fun personalDetails(): List<PersonalDetail> = personal?.all().orEmpty()
+    override fun forgetPersonal(kind: PersonalKind, value: String): Boolean = personal?.forget(kind, value) == true
+    override fun clearPersonal() {
+        personal?.clear()
+    }
     override fun exportTo(out: OutputStream) = store.exportTo(out)
     override fun importFrom(input: InputStream): Int = store.importFrom(input)
 }
@@ -70,6 +98,14 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun forget(item: LearnedWordItem): DataActionResult =
         attempt { if (actions.forgetWord(item.language, item.word, item.undoneTo)) DataActionResult.Done() else DataActionResult.Failed }
 
+    override fun personalDetails(): List<PersonalItem>? =
+        runCatching { actions.personalDetails().map { PersonalItem(it.kind, it.value) } }.getOrNull()
+
+    override fun forgetPersonal(item: PersonalItem): DataActionResult =
+        attempt { if (actions.forgetPersonal(item.kind, item.value)) DataActionResult.Done() else DataActionResult.Failed }
+
+    override fun clearPersonal(): DataActionResult = attempt { actions.clearPersonal(); DataActionResult.Done() }
+
     override fun clear(): DataActionResult = attempt { actions.clearAll(); DataActionResult.Done() }
 
     override fun export(out: OutputStream): DataActionResult = attempt { actions.exportTo(out); DataActionResult.Done() }
@@ -80,6 +116,8 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     private inline fun attempt(block: () -> DataActionResult): DataActionResult =
         try {
             block()
+        } catch (e: LearnedDataUnavailable) {
+            DataActionResult.Unavailable
         } catch (e: Exception) {
             DataActionResult.Failed
         }

@@ -186,9 +186,12 @@ Kaon asks for four permissions and nothing else: no contacts, location, camera, 
 account identifier. GitHub sees your IP address and the time of a request, as any website does. Audio is never written to
 disk. There is no clipboard history and nothing watches the clipboard.
 
-* **Learning stays on the phone.** Learned words live in Kaon's private storage, are not backed up (`allowBackup` is off), and
-  are listed in Settings, Privacy, where you can remove one or clear them all. Nothing is learned in password fields, in fields
-  that ask for private typing (incognito), or while *Never learn* is on. Long-press a learned suggestion to forget it.
+* **Learning stays on the phone, encrypted.** Learned words and names, where your taps land on the keys (*Learn how you
+  type*), and the email addresses, phone numbers and addresses you used twice in fields made for them live in Kaon's private
+  storage, encrypted (AES-256-GCM with a key in the phone's secure hardware), and are not backed up (`allowBackup` is off).
+  Settings, Privacy, See what Kaon has learned lists them: remove one or clear them all; how you type is reset in Settings,
+  Typing. Nothing is learned in password fields, in fields that ask for private typing (incognito), or while *Never learn* is
+  on. Long-press a learned suggestion to forget it. What is protected and what is not: [docs/PRIVACY.md](docs/PRIVACY.md).
 * **Copied text.** When the keyboard opens in a text field, text you copied in the last minute is offered once as a chip on
   the suggestion bar. It is read only then, held in memory only while the chip shows, and never in password or incognito
   fields. Card numbers, codes and text an app marks as sensitive show only as "Paste". *Show recently copied text* in

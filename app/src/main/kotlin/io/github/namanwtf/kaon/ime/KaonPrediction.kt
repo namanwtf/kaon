@@ -8,6 +8,8 @@ import io.github.namanwtf.kaon.ime.swipe.LearnedSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import io.github.namanwtf.kaon.personal.PersonalDetailsStore
+import io.github.namanwtf.kaon.vault.Vault
 import java.io.File
 
 /**
@@ -17,6 +19,7 @@ import java.io.File
 object KaonPrediction {
     private var dictionaries: KdicDictionaries? = null
     private var store: UserDictionaryStore? = null
+    private var personal: PersonalDetailsStore? = null
 
     /**
      * Changes when a learned word is forgotten or everything learned is cleared; with each language's
@@ -29,12 +32,12 @@ object KaonPrediction {
         dictionaries ?: KdicDictionaries(AssetDictionarySource(context.applicationContext.assets)).also { dictionaries = it }
 
     /**
-     * Learned words live in the app's private `files/learned` folder. Clearing everything learned also forgets how the user types
-     * ("Learn how you type", [TouchModelStore], in the same folder).
+     * Learned words live in the app's private `files/learned` folder, sealed (see `Vault` and docs/PRIVACY.md). Clearing
+     * everything learned also forgets how the user types ("Learn how you type", [TouchModelStore], in the same folder).
      */
     @Synchronized
     fun learnedData(context: Context): UserDictionaryStore =
-        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned")).also {
+        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned"), sealer = Vault.sealer(context)).also {
             store = it
             val app = context.applicationContext
             it.addClearListener(object : UserDictionaryStore.ClearListener {
@@ -49,8 +52,13 @@ object KaonPrediction {
             })
         }
 
+    /** The learned email addresses, phone numbers and postal addresses, in the same folder, sealed. */
+    @Synchronized
+    fun personalDetails(context: Context): PersonalDetailsStore =
+        personal ?: PersonalDetailsStore(File(context.applicationContext.filesDir, "learned"), Vault.sealer(context)).also { personal = it }
+
     /** What the settings screen binds its "clear / export / import learned words" actions to. */
-    fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context))
+    fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context), personalDetails(context))
 
     /** The same actions in the form the settings screen takes (see `KaonUiHooks.learnedData`). */
     fun settingsLearnedData(context: Context): io.github.namanwtf.kaon.ui.state.LearnedDataActions =

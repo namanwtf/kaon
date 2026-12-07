@@ -9,6 +9,8 @@ import io.github.namanwtf.kaon.ui.state.SettingEntry
 internal val privacySettings: List<SettingEntry> = listOf(
     setting(id = "privacy.incognito", route = Route.PRIVACY, title = R.string.ui_priv_incognito, summary = R.string.ui_priv_incognito_summary, keywords = R.string.ui_kw_incognito, key = KaonPrefs.Keys.INCOGNITO_FORCE),
     setting(id = "privacy.clipboard_suggest", route = Route.PRIVACY, title = R.string.ui_clipboard_suggest, summary = R.string.ui_clipboard_suggest_summary, keywords = R.string.ui_kw_clipboard_suggest, key = KaonPrefs.Keys.CLIPBOARD_SUGGEST),
+    setting(id = "privacy.learn_personal", route = Route.PRIVACY, title = R.string.ui_personal_learn, summary = R.string.ui_personal_learn_summary, keywords = R.string.ui_kw_learn_personal, key = KaonPrefs.Keys.LEARN_PERSONAL),
+    action(id = "privacy.personal_delete", route = Route.PRIVACY, title = R.string.ui_personal_delete, summary = R.string.ui_personal_delete_summary, keywords = R.string.ui_kw_personal_delete),
     action(id = "privacy.clear", route = Route.PRIVACY, title = R.string.ui_priv_clear, summary = R.string.ui_priv_clear_summary, keywords = R.string.ui_kw_clear),
     action(id = "privacy.export", route = Route.PRIVACY, title = R.string.ui_priv_export, summary = R.string.ui_priv_export_summary, keywords = R.string.ui_kw_export),
     action(id = "privacy.import", route = Route.PRIVACY, title = R.string.ui_priv_import, summary = R.string.ui_priv_import_summary, keywords = R.string.ui_kw_import),

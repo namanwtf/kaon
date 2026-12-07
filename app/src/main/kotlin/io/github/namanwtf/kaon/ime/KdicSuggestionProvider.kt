@@ -240,7 +240,7 @@ class KdicSuggestionProvider(
         val dict = dictionaries.peek(languageId) ?: return
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
-        val user = store.dictionary(lang)
+        val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
         user.learnTypedWord(w, known(dict, w), atSentenceStart = capitalisedByKeyboard(previousWord))
         // pairs are kept only when both words are real words (dictionary or already learned) and were seen twice
@@ -258,7 +258,7 @@ class KdicSuggestionProvider(
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
-        val user = store.dictionary(lang)
+        val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
         // (the word that follows a name context was counted when the word was committed: a pick is not counted twice)
         user.learnPick(w, known(dict, w), atSentenceStart = capitalisedByKeyboard(previousWord))
         store.changed(lang)
@@ -270,7 +270,7 @@ class KdicSuggestionProvider(
         val dict = dictionaries.peek(languageId) ?: return
         val w = learnable(word, lang, dict)
         if (w.isEmpty() || known(dict, w)) return
-        store.dictionary(lang).confirm(w)
+        store.dictionaryNow(lang).confirm(w)
         store.changed(lang)
     }
 
@@ -282,7 +282,7 @@ class KdicSuggestionProvider(
         if (w.isEmpty()) return
         // the user undid the correction: that spelling is what they want, so it counts as chosen, and this exact correction
         // (typed word to corrected word) is not made again
-        val user = store.dictionary(lang)
+        val user = store.dictionaryNow(lang)
         user.learnPick(w, known(dict, w))
         val fixed = learnable(corrected, lang)
         if (careful && fixed.isNotEmpty()) user.rememberReverted(w, fixed)
@@ -308,11 +308,19 @@ class KdicSuggestionProvider(
         val lang = KdicDictionaries.languageOf(languageId)
         val w = learnable(word, lang)
         if (w.isEmpty()) return false
-        val user = store.dictionary(lang)
+        val user = store.dictionaryNow(lang)
         // only what the user taught the keyboard: a word of the dictionary (and its pairs) is not theirs to wipe by a slow tap.
         // The corrections they undid for such a word are theirs, so those can go
-        // a learned word goes through the store, which tells everything else that holds it (the swipe lexicon, the recent words)
-        val forgotten = if (user.isLearnedWord(w)) store.forgetLearnedWord(lang, w) else user.forgetRevertedFor(w).also { if (it) store.changed(lang) }
+        // a learned word goes through the store, which tells everything else that holds it (the swipe lexicon, the recent words);
+        // a file not read yet (or held) is merged in later: the removal is noted there so that it does not bring the word back
+        val forgotten = if (user.isLearnedWord(w)) {
+            store.forgetLearnedWord(lang, w, now = true)
+        } else {
+            user.forgetRevertedFor(w).also {
+                store.noteRemoved(lang, w, UserDictionaryStore.ALL_UNDONE)
+                if (it) store.changed(lang)
+            }
+        }
         if (forgotten) session.forget(w.lowercase(dictionaries.peek(languageId)?.locale ?: java.util.Locale.forLanguageTag(lang)))
         return forgotten
     }

@@ -202,3 +202,44 @@ anyway; the fixed links were chosen.
 
 *Cost.* The process that sees every keystroke now also holds the microphone permission. Android shows its own indicator while
 the microphone is open. What runs is the same code the add-on ran, and nothing of it has run on a real phone in this build yet.
+
+## Learned data is encrypted at rest; email addresses, phone numbers and addresses are learned (after 0.1.8)
+
+*Decision.* Everything Kaon learns (learned words, emoji recents and tones, and the new personal details) is written encrypted:
+AES-256-GCM with a random data key, which is stored only wrapped by a non-exportable Android Keystore key (StrongBox when the
+phone has it, else the TEE). Details and the threat model: [PRIVACY.md](PRIVACY.md). Email addresses, phone numbers and postal
+addresses are learned only in fields whose input type says what they are (an email address only in an email field), only when
+the user typed most of the value on the keys and nothing came into the field from elsewhere in that visit (no paste, no
+autofill), once per value per visit, once the same value was
+used twice; never in search fields or while the phone is locked. They are offered only in matching fields (a learned email
+address also in a text field, only after an `@`). The setting "Learn email addresses, phone numbers and addresses" (on) turns
+it off without deleting; a separate Delete action deletes.
+
+*Why the data key is replaced so reluctantly.* Every learned file depends on `vault.key`. Android throws
+`UnrecoverableKeyException` and other Keystore exceptions for passing faults too (a busy or restarting keystore daemon), so
+treating any of them as "the key is gone" would erase everything the user taught Kaon after one bad moment. Only a key the
+Keystore certainly does not have counts as lost; a key that is there but does not open the file is acted on only when a later
+run sees it again, as is a missing `vault.key` while encrypted files are there (after trying a key written just before a
+crash, or a kept one, newest first, that opens the data there); a replaced wrapped key is always kept (`vault.key.old`, then `.old.1`, `.old.2`, never written over
+until all three are taken). A language held after a passing failure is read again as soon as the key is ready, in the same
+process, and merged with what was learned meanwhile.
+
+*Why learned data does not move to a new phone.* The key cannot leave the old phone's Keystore, so a transferred copy could
+not be opened; the data extraction rules leave it out of backups and device transfer, and Export and Import move the words.
+Personal details are deliberately not exported.
+
+*Why envelope encryption.* A Keystore call costs milliseconds (more in StrongBox); with the data key unwrapped once per process,
+a save is a software AES pass over a few kilobytes, on the saves that already existed.
+
+*Why no unlock requirement.* The keyboard saves when it hides, often as the screen locks; a key bound to the unlocked state
+would lose those saves. So a running phone that was unlocked once, or root on it, can use the key. Encryption at rest protects
+copies of the files, not a phone that is running.
+
+*Why stats stay plain.* They are a few totals read on the main thread when the keyboard starts; encrypting them would add a
+Keystore call to every start for numbers that hold nothing typed.
+
+*Alternatives considered.* (1) Jetpack Security's EncryptedFile and EncryptedSharedPreferences: deprecated, and a new
+dependency for what a few dozen lines of `javax.crypto` do. (2) SQLCipher: a native library and a database for kilobytes.
+(3) Encrypt each file with the Keystore key directly: a secure-hardware call per save, slow in StrongBox and costly in battery.
+(4) Use the field's autofill hints: Android gives them to the autofill service, not to the keyboard.
+

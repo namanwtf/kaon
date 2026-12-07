@@ -1,6 +1,11 @@
 package io.github.namanwtf.kaon.ime
 
 import io.github.namanwtf.kaon.prediction.UserDictionary
+import io.github.namanwtf.kaon.vault.LearnedDataUnavailable
+import io.github.namanwtf.kaon.vault.SealedDataLost
+import io.github.namanwtf.kaon.vault.SealedFormat
+import io.github.namanwtf.kaon.vault.Sealer
+import io.github.namanwtf.kaon.vault.VaultUnavailable
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -62,10 +67,20 @@ class ThreadSaveScheduler : SaveScheduler {
 data class LearnedWord(val language: String, val word: String, val undoneTo: String? = null)
 
 /**
- * The user's learned words and word pairs, one [UserDictionary] per language, kept in app-private files
- * (`userdict_<language>.txt` in [dir]). The data never leaves the device: there is no network code in the keyboard (the only
- * network code is the settings' user-tapped update check, which sends nothing of this), and the only ways out are the explicit
- * export and import below.
+ * The user's learned words and word pairs, one [UserDictionary] per language, kept in app-private files in [dir]. The data never
+ * leaves the device: there is no network code in the keyboard (the only network code is the settings' user-tapped update check,
+ * which sends nothing of this), and the only ways out are the explicit export and import below.
+ *
+ *  - With a [sealer] (the keyboard's, see `Vault`) a language's file is `userdict_<language>.sealed`, encrypted (AES-256-GCM,
+ *    see docs/PRIVACY.md). A plain `userdict_<language>.txt` of 0.1.8 is read the first time the language is needed, merged
+ *    in, and deleted once the sealed file is written (the next save, which this schedules). A sealed file that can never be
+ *    opened again (key gone, damaged) starts fresh, once; one that cannot be opened now (the Keystore failed) is **held**: left
+ *    alone, never written over, and the language is learned in memory meanwhile. A held language is read again as soon as the
+ *    sealer is ready ([retryHeld], which the keyboard calls when a field starts, and any background [dictionary] call): what
+ *    the file holds is merged with what was learned meanwhile, what was removed meanwhile stays removed, and it is saved.
+ *  - [dictionaryNow] is for the main thread: it never reads a file. A language not read yet gets an empty dictionary at once
+ *    that learns in memory; the file is read in the background and merged into it, as for a held language.
+ *  - Without a sealer (tests, previews) the file is the plain `userdict_<language>.txt`, as in 0.1.8.
  *
  *  - A language's file is read the first time it is needed.
  *  - [changed] marks a language dirty; the file is written once, [saveDelayMs] after the first change (not on every key),
@@ -79,6 +94,10 @@ class UserDictionaryStore(
     private val dir: File,
     private val scheduler: SaveScheduler = ThreadSaveScheduler(),
     private val saveDelayMs: Long = SAVE_DELAY_MS,
+    /** Encrypts the files; null keeps them in plain text (tests and previews only: the keyboard always passes one). */
+    private val sealer: Sealer? = null,
+    /** A clock in milliseconds, for the pause between reads of a held file that keeps failing. */
+    private val nowMs: () -> Long = { System.nanoTime() / 1_000_000L },
     /** Reads a learned-data file; replaced in tests to hold a read in progress. */
     private val readBytes: (File) -> ByteArray = File::readBytes,
 ) {
@@ -86,6 +105,23 @@ class UserDictionaryStore(
     private val ioLock = Any()
     private val loaded = HashMap<String, UserDictionary>()
     private val dirty = HashSet<String>()
+
+    /** Languages whose sealed file could not be opened now (the Keystore failed): never written, so nothing on disk is lost. */
+    private val held = HashSet<String>()
+
+    /** Languages given out by [dictionaryNow] before their file was read: learned in memory, never written until it is. */
+    private val unread = HashSet<String>()
+
+    /** What the user removed from a held or unread language: removed from the file's words too when they are merged in. */
+    private val removedMeanwhile = HashMap<String, MutableList<Pair<String, String?>>>()
+
+    /**
+     * A held file that failed again while the key was ready (the file itself could not be read) is not read again before
+     * this time; the pause doubles from [RETRY_MIN_MS] up to [RETRY_MAX_MS] while it keeps failing, and starts again once
+     * nothing is held.
+     */
+    private var heldRetryAt = 0L
+    private var heldRetryDelay = RETRY_MIN_MS
     private var pendingSave: Runnable? = null
 
     /** Counts [dictionary] calls, so [release] can tell whether the keyboard came back before it freed the memory. */
@@ -108,27 +144,109 @@ class UserDictionaryStore(
     private var clears = 0L
 
     /**
-     * The learned data of [language] (a dictionary language code such as "en"), loaded on first use. The file is read
-     * outside the lock, so [changed] and [learningEnabled] (called on the typing thread) never wait for it; two threads that
-     * ask at the same moment may both read, and both get the instance that was published first.
+     * The learned data of [language] (a dictionary language code such as "en"), loaded on first use. Reads the file, so call it
+     * off the main thread ([dictionaryNow] is for the main thread). The file is read outside the lock, so [changed] and
+     * [learningEnabled] (called on the typing thread) never wait for it; two threads that ask at the same moment may both read,
+     * and both get the instance that was published first. A language that was given out unread, or is held while the sealer is
+     * now ready, is read now and merged into the instance already given out.
      */
     fun dictionary(language: String): UserDictionary {
         val lang = checkedLanguage(language)
         while (true) {
-            val epoch = synchronized(lock) {
+            val (epoch, existing) = synchronized(lock) {
                 uses++
-                loaded[lang]?.let { return it }
-                clears
+                val d = loaded[lang]
+                if (d != null && lang !in unread && !(lang in held && heldMayRetry())) return d
+                clears to d
             }
-            val read = readFile(lang)
+            val result = readFile(lang)
             synchronized(lock) {
                 if (clears != epoch) return@synchronized // cleared meanwhile: what was read may be gone, read again
-                loaded[lang]?.let { return it }
-                read.learningEnabled = learningEnabled
-                loaded[lang] = read
-                return read
+                val current = loaded[lang]
+                if (current == null) {
+                    val read = result.dictionary
+                    read.learningEnabled = learningEnabled
+                    loaded[lang] = read
+                    if (result.hold) hold(lang) else held -= lang
+                    // a plain file to replace with a sealed one, or a sealed one that never opens again: written at the next save
+                    if (result.rewrite) markDirty(lang)
+                    return read
+                }
+                if (current !== existing || (lang !in unread && lang !in held)) {
+                    if (lang !in unread && lang !in held) return current // another thread filled it in meanwhile
+                    return@synchronized // replaced meanwhile: read again
+                }
+                unread -= lang
+                if (result.hold) {
+                    hold(lang) // still cannot be opened: keep learning in memory
+                    return current
+                }
+                // what the file holds, without what was removed meanwhile, merged into what was learned meanwhile: a word
+                // removed and then learned again before the file was read is kept (only the file's copy is removed)
+                val fromFile = result.dictionary
+                removedMeanwhile.remove(lang)?.forEach { (word, undoneTo) ->
+                    when (undoneTo) {
+                        null -> fromFile.forget(word)
+                        ALL_UNDONE -> fromFile.forgetRevertedFor(word)
+                        else -> fromFile.forgetRevertedPair(word, undoneTo)
+                    }
+                }
+                current.load(fromFile.serialize(), merge = true)
+                held -= lang
+                if (held.isEmpty()) heldRetryDelay = RETRY_MIN_MS
+                if (result.rewrite || lang in dirty) markDirty(lang)
+                return current
             }
         }
+    }
+
+    /**
+     * The learned data of [language] for the main thread: never reads a file and never waits for the Keystore. A language not
+     * read yet gets an empty dictionary at once, which learns in memory; its file is read in the background and merged in.
+     */
+    fun dictionaryNow(language: String): UserDictionary {
+        val lang = checkedLanguage(language)
+        val d = synchronized(lock) {
+            uses++
+            loaded[lang]?.let { return it }
+            UserDictionary(locale = java.util.Locale.forLanguageTag(lang)).also {
+                it.learningEnabled = learningEnabled
+                loaded[lang] = it
+                unread += lang
+            }
+        }
+        scheduler.run { runCatching { dictionary(lang) } }
+        return d
+    }
+
+    /**
+     * Reads the held languages again, in the background, when the sealer is ready (the keyboard calls this when a field
+     * starts). Does nothing (and costs nothing) when no language is held.
+     */
+    fun retryHeld() {
+        val langs = synchronized(lock) { if (held.isEmpty() || !heldMayRetry()) return else held.toList() }
+        scheduler.run { for (l in langs) runCatching { dictionary(l) } }
+    }
+
+    /** A held language may be read again now: the key is ready and no pause after a failed read is running (under [lock]). */
+    private fun heldMayRetry(): Boolean = sealer?.isReady == true && nowMs() >= heldRetryAt
+
+    /**
+     * [lang] could not be read now (under [lock]). When the key was ready, the file itself failed: wait before reading it
+     * again, longer each time. A failure while the key was not ready waits only for the key ([Sealer.isReady]).
+     */
+    private fun hold(lang: String) {
+        held += lang
+        if (sealer?.isReady == true) {
+            heldRetryAt = nowMs() + heldRetryDelay
+            heldRetryDelay = (heldRetryDelay * 2).coerceAtMost(RETRY_MAX_MS)
+        }
+    }
+
+    /** Marks [lang] dirty and schedules the save (under [lock]). */
+    private fun markDirty(lang: String) {
+        dirty += lang
+        if (pendingSave == null) pendingSave = scheduler.schedule(saveDelayMs, Runnable { saveNow() })
     }
 
     /** [language] learned something: write it soon. */
@@ -145,15 +263,19 @@ class UserDictionaryStore(
             val work = synchronized(lock) {
                 pendingSave?.run() // saving now makes the scheduled save pointless (a no-op when it is the one running)
                 pendingSave = null
-                val langs = dirty.toList()
-                dirty.clear()
+                // a held or unread language must not overwrite the file it could not open (or has not read): it stays dirty
+                val langs = dirty.filter { it !in held && it !in unread }
+                dirty.removeAll(langs.toSet())
                 langs.mapNotNull { l -> loaded[l]?.let { l to it.serialize() } }
             }
             for ((lang, bytes) in work) {
                 try {
-                    writeAtomically(fileFor(lang), bytes)
+                    writeAtomically(fileFor(lang), if (sealer != null) sealer.seal(bytes, label(lang)) else bytes)
+                    if (sealer != null) plainFileFor(lang).delete() // migrated: the plain copy of 0.1.8 goes
                 } catch (e: java.io.IOException) {
                     synchronized(lock) { dirty += lang } // try again with the next change
+                } catch (e: VaultUnavailable) {
+                    synchronized(lock) { dirty += lang } // the key could not be used now: try again with the next change
                 }
             }
         }
@@ -179,7 +301,17 @@ class UserDictionaryStore(
         scheduler.run {
             saveNow()
             // if the keyboard came back meanwhile, an engine may hold these objects: keep them
-            synchronized(lock) { if (dirty.isEmpty() && uses == seen) loaded.clear() }
+            synchronized(lock) {
+                if (dirty.none { it !in held && it !in unread } && uses == seen) {
+                    loaded.clear()
+                    held.clear() // read (and tried) again next time; what was learned in memory meanwhile cannot be kept
+                    heldRetryAt = 0L
+                    heldRetryDelay = RETRY_MIN_MS
+                    unread.clear()
+                    dirty.clear()
+                    removedMeanwhile.clear()
+                }
+            }
             scheduler.shutdown()
         }
     }
@@ -189,36 +321,83 @@ class UserDictionaryStore(
     /** Languages with learned data, in memory or on disk. */
     fun languages(): List<String> = synchronized(lock) {
         val onDisk = dir.listFiles()?.mapNotNull { f ->
-            f.name.takeIf { it.startsWith(PREFIX) && it.endsWith(SUFFIX) }?.removePrefix(PREFIX)?.removeSuffix(SUFFIX)
+            val n = f.name
+            when {
+                !n.startsWith(PREFIX) -> null
+                n.endsWith(SUFFIX) -> n.removePrefix(PREFIX).removeSuffix(SUFFIX)
+                n.endsWith(SEALED_SUFFIX) -> n.removePrefix(PREFIX).removeSuffix(SEALED_SUFFIX)
+                else -> null
+            }
         }.orEmpty()
         (onDisk + loaded.keys).filter { LANGUAGE.matches(it) }.distinct().sorted()
     }
 
-    /** Number of learned words over all languages (words that are not in a shipped dictionary). */
-    fun learnedWordCount(): Int = languages().sumOf { dictionary(it).learnedWords().size }
+    /**
+     * Every language with learned data and its dictionary, read. Throws [LearnedDataUnavailable] when one of them could not be
+     * opened now (the Keystore failed): it would look empty, and a count, list or backup must not pass it off as having nothing.
+     */
+    private fun readable(): List<Pair<String, UserDictionary>> {
+        val all = languages().map { it to dictionary(it) }
+        checkReadable(all.map { it.first })
+        return all
+    }
+
+    /** Throws [LearnedDataUnavailable] when one of [languages] is held (see [readable]). */
+    private fun checkReadable(languages: Collection<String>) {
+        val heldNow = synchronized(lock) { languages.filter { it in held } }
+        if (heldNow.isNotEmpty()) throw LearnedDataUnavailable("learned data of ${heldNow.sorted().joinToString()} cannot be read now")
+    }
+
+    /** Languages whose learned data could not be opened now (see [LearnedDataUnavailable]); empty normally. */
+    fun heldLanguages(): Set<String> = synchronized(lock) { held.toSet() }
+
+    /**
+     * Number of learned words over all languages (words that are not in a shipped dictionary). Throws [LearnedDataUnavailable]
+     * when a language cannot be read now.
+     */
+    fun learnedWordCount(): Int = readable().sumOf { it.second.learnedWords().size }
 
     /**
      * Everything learned in every language that the user can see and remove: the learned words (not in a shipped dictionary) and
-     * the corrections they undid, sorted by word. Reads files: not on the main thread.
+     * the corrections they undid, sorted by word. Reads files: not on the main thread. Throws [LearnedDataUnavailable] when a
+     * language cannot be read now (the list would be missing it).
      */
     fun learnedWordList(): List<LearnedWord> =
-        languages().flatMap { lang ->
-            val d = dictionary(lang)
+        readable().flatMap { (lang, d) ->
             d.learnedWords().map { LearnedWord(lang, it) } + d.revertedPairs().map { (typed, fixed) -> LearnedWord(lang, typed, fixed) }
         }.sortedWith(compareBy<LearnedWord, String>(String.CASE_INSENSITIVE_ORDER) { it.word }.thenBy { it.word }.thenBy { it.undoneTo.orEmpty() }.thenBy { it.language })
 
     /**
      * Forgets one learned word (and the word pairs it is part of) of [language], or, with [undoneTo], one undone correction
-     * (and nothing else: the word itself stays); true if it was there. Saved soon.
+     * (and nothing else: the word itself stays); true if it was there. Saved soon. A held or unread file is merged in later
+     * without it ([noteRemoved]), and the listeners (the swipe lexicon, the recent words) hear of a removed word either way.
+     * [now]: on the main thread (a long press on the strip), with [dictionaryNow], so it never reads a file or waits for the
+     * Keystore.
      */
-    fun forgetLearnedWord(language: String, word: String, undoneTo: String? = null): Boolean {
-        val d = dictionary(language)
+    fun forgetLearnedWord(language: String, word: String, undoneTo: String? = null, now: Boolean = false): Boolean {
+        val d = if (now) dictionaryNow(language) else dictionary(language)
         val removed = if (undoneTo != null) d.forgetRevertedPair(word, undoneTo) else d.forget(word)
+        noteRemoved(language, word, undoneTo)
         if (removed) {
             changed(language)
             if (undoneTo == null) clearListeners.forEach { it.onForgotten(word) }
         }
         return removed
+    }
+
+    /**
+     * The user removed [word] (or the undone correction to [undoneTo]; [ALL_UNDONE]: every undone correction of [word]) of
+     * [language] while its file is held or not read yet:
+     * noted, so that merging the file in does not bring it back. Call after removing it from the dictionary.
+     */
+    fun noteRemoved(language: String, word: String, undoneTo: String? = null) {
+        synchronized(lock) {
+            val lang = checkedLanguage(language)
+            if (lang in held || lang in unread) {
+                val list = removedMeanwhile.getOrPut(lang) { ArrayList() }
+                if (list.size < MAX_REMOVED_MEANWHILE) list += word to undoneTo
+            }
+        }
     }
 
     /** What the keyboard's in-memory helpers (the recent-word boost) must also forget when the user removes learned data. */
@@ -240,10 +419,18 @@ class UserDictionaryStore(
                 val all = languages()
                 for (l in all) loaded[l]?.clear()
                 dirty.clear()
+                held.clear() // everything is deleted: nothing left on disk to protect
+                heldRetryAt = 0L
+                heldRetryDelay = RETRY_MIN_MS
+                unread.clear()
+                removedMeanwhile.clear()
                 clears++
                 pendingSave?.run()
                 pendingSave = null
-                for (l in all) fileFor(l).delete()
+                for (l in all) {
+                    fileFor(l).delete()
+                    plainFileFor(l).delete()
+                }
                 dir.listFiles()?.filter { it.name.endsWith(TMP_SUFFIX) }?.forEach { it.delete() }
             }
         }
@@ -251,10 +438,13 @@ class UserDictionaryStore(
         clearListeners.forEach { it.onClearedAll() }
     }
 
-    /** Writes a backup of everything learned (words, pairs and counters) to [out]. The stream is not closed. */
+    /**
+     * Writes a backup of everything learned (words, pairs and counters) to [out]. The stream is not closed. Throws
+     * [LearnedDataUnavailable] before writing anything when a language cannot be read now: a backup without it would look whole.
+     */
     fun exportTo(out: OutputStream) {
         saveNow()
-        val loadedNow = languages().map { it to dictionary(it) } // reads outside the lock
+        val loadedNow = readable() // reads outside the lock
         val parts = synchronized(lock) { loadedNow.map { (lang, d) -> lang to d.serialize() } }
         val head = ByteBuffer.allocate(MAGIC.size + 4).put(MAGIC).putInt(parts.size).array()
         out.write(head)
@@ -269,11 +459,13 @@ class UserDictionaryStore(
     /**
      * Reads a backup made by [exportTo], a single serialized dictionary, or a plain word list (one word per line, into
      * [activeLanguage]) and merges it into what is learned. Returns how many words were added.
-     * Throws [IllegalArgumentException] for a damaged backup or one larger than [MAX_IMPORT_BYTES]; nothing is changed then.
+     * Throws [IllegalArgumentException] for a damaged backup or one larger than [MAX_IMPORT_BYTES], and
+     * [LearnedDataUnavailable] when a language cannot be read now (what is imported into it could never be saved); nothing is
+     * changed then.
      */
     fun importFrom(input: InputStream): Int {
         val bytes = readLimited(input)
-        val before = learnedWordCount()
+        val before = learnedWordCount() // fails when any language is held
         val touched = HashSet<String>()
         when {
             startsWith(bytes, MAGIC) -> {
@@ -284,16 +476,22 @@ class UserDictionaryStore(
                     checkedLanguage(lang)
                     UserDictionary.deserialize(data, learningEnabled = false, locale = java.util.Locale.forLanguageTag(lang))
                 }
+                for ((lang, _) in parsed) dictionary(lang)
+                checkReadable(parsed.map { it.first }) // a language new to this phone may be the one held
                 for ((lang, data) in parsed) {
                     dictionary(lang).load(data, merge = true)
                     touched += lang
                 }
             }
             String(bytes, 0, minOf(bytes.size, 16), Charsets.UTF_8).startsWith("KAON-USERDICT") -> {
+                dictionary(activeLanguage)
+                checkReadable(listOf(activeLanguage))
                 dictionary(activeLanguage).load(bytes, merge = true)
                 touched += activeLanguage
             }
             else -> {
+                dictionary(activeLanguage)
+                checkReadable(listOf(activeLanguage))
                 dictionary(activeLanguage).importWordList(String(bytes, Charsets.UTF_8))
                 touched += activeLanguage
             }
@@ -304,24 +502,71 @@ class UserDictionaryStore(
 
     // ---- files ----
 
-    private fun fileFor(language: String) = File(dir, "$PREFIX$language$SUFFIX")
+    /** The file a language is saved to: sealed with a [sealer], plain (as in 0.1.8) without. */
+    private fun fileFor(language: String) = if (sealer != null) File(dir, "$PREFIX$language$SEALED_SUFFIX") else plainFileFor(language)
 
-    private fun readFile(language: String): UserDictionary {
-        val f = fileFor(language)
+    /** The plain file of 0.1.8. */
+    private fun plainFileFor(language: String) = File(dir, "$PREFIX$language$SUFFIX")
+
+    /** What a sealed file is bound to: a file copied over another language's does not open. */
+    private fun label(language: String) = sealedLabel(language)
+
+    /**
+     * What [readFile] found. [rewrite]: the language must be written soon (a plain file to replace, or a sealed file that can
+     * never be opened again). [hold]: the sealed file could not be opened now; it must not be overwritten.
+     */
+    private class ReadResult(val dictionary: UserDictionary, val rewrite: Boolean = false, val hold: Boolean = false)
+
+    private fun readFile(language: String): ReadResult {
         val locale = java.util.Locale.forLanguageTag(language) // the same case rules as the dictionary of that language
-        val d = try {
-            if (f.isFile && f.length() <= MAX_IMPORT_BYTES) UserDictionary.deserialize(readBytes(f), locale = locale) else UserDictionary(locale = locale)
-        } catch (e: Exception) {
-            UserDictionary(locale = locale) // an unreadable file starts again empty; the next save replaces it
+        if (sealer == null) {
+            val f = plainFileFor(language)
+            val d = try {
+                if (f.isFile && f.length() <= MAX_IMPORT_BYTES) UserDictionary.deserialize(readBytes(f), locale = locale) else UserDictionary(locale = locale)
+            } catch (e: Exception) {
+                UserDictionary(locale = locale) // an unreadable file starts again empty; the next save replaces it
+            }
+            d.learningEnabled = learningEnabled
+            return ReadResult(d)
+        }
+        var d = UserDictionary(locale = locale)
+        var rewrite = false
+        val sealed = fileFor(language)
+        if (sealed.isFile) {
+            try {
+                if (sealed.length() > MAX_IMPORT_BYTES + SealedFormat.OVERHEAD) throw SealedDataLost("too large")
+                d = UserDictionary.deserialize(sealer.open(readBytes(sealed), label(language)), locale = locale)
+            } catch (e: VaultUnavailable) {
+                d.learningEnabled = learningEnabled
+                return ReadResult(d, hold = true) // and the plain file, if any, stays too
+            } catch (e: java.io.IOException) {
+                d.learningEnabled = learningEnabled
+                return ReadResult(d, hold = true) // could not be read now: not a reason to write over it
+            } catch (e: Exception) {
+                rewrite = true // never readable again (key gone, damaged): start fresh, the next save replaces it
+            }
+        }
+        val plain = plainFileFor(language)
+        if (plain.isFile) {
+            try {
+                if (plain.length() <= MAX_IMPORT_BYTES) d.load(readBytes(plain), merge = true)
+            } catch (e: Exception) {
+                // a damaged file of 0.1.8 has nothing to keep (0.1.8 would have started it again empty too)
+            }
+            rewrite = true
         }
         d.learningEnabled = learningEnabled
-        return d
+        return ReadResult(d, rewrite = rewrite)
     }
 
     private fun writeAtomically(target: File, bytes: ByteArray) {
         dir.mkdirs()
         val tmp = File(dir, target.name + TMP_SUFFIX)
-        tmp.writeBytes(bytes)
+        java.io.FileOutputStream(tmp).use { out ->
+            out.write(bytes)
+            out.flush()
+            out.fd.sync() // on the disk before the rename: a power cut never leaves an empty file in place of the words
+        }
         try {
             Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } catch (e: java.nio.file.AtomicMoveNotSupportedException) {
@@ -377,8 +622,26 @@ class UserDictionaryStore(
         private const val MAX_LANGUAGES = 64
         private const val MAX_LANGUAGE_LENGTH = 12
         private const val PREFIX = "userdict_"
+
+        private fun sealedLabel(language: String) = "userdict:$language"
+
+        /** The label of the sealed file named [fileName] (`userdict_<language>.sealed`), or null when it is not one. */
+        fun sealedLabelOf(fileName: String): String? {
+            if (!fileName.startsWith(PREFIX) || !fileName.endsWith(SEALED_SUFFIX)) return null
+            val lang = fileName.substring(PREFIX.length, fileName.length - SEALED_SUFFIX.length)
+            return if (LANGUAGE.matches(lang)) sealedLabel(lang) else null
+        }
         private const val SUFFIX = ".txt"
+        private const val SEALED_SUFFIX = ".sealed"
         private const val TMP_SUFFIX = ".tmp"
+        private const val MAX_REMOVED_MEANWHILE = 1000
+
+        /** The first pause before a held file that failed with the key ready is read again; it doubles up to [RETRY_MAX_MS]. */
+        const val RETRY_MIN_MS = 30_000L
+        const val RETRY_MAX_MS = 600_000L
+
+        /** For [noteRemoved]: every undone correction of the word went, not the word. */
+        const val ALL_UNDONE = "\u0000"
         private val LANGUAGE = Regex("[a-z]{2,3}(-[A-Za-z0-9]{2,8})?")
         private val MAGIC = "KAONLRN1".toByteArray(Charsets.US_ASCII)
     }
