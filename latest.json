@@ -1,7 +1,64 @@
 {
  "date": "2026-12-07",
- "kaon_sha": "54071be469de765c5460e5d12bea3ae22a34542b",
+ "kaon_sha": "18633ac6c9870789d8452e20a519cb2fa5d56cdb",
  "keyboards": [
+  {
+   "id": "aosp",
+   "meta": {
+    "mode": "typing",
+    "name": "AOSP LatinIME",
+    "package": "com.android.inputmethod.latin",
+    "version": "14",
+    "version_code": "30"
+   },
+   "results": {},
+   "status": "partial: no result (see the job's instrument.txt)"
+  },
+  {
+   "id": "florisboard",
+   "meta": {
+    "apk_sha256": "139624e579018e7fb28fc946cd7740096d964d4b97d88f65ffd37e1b23d20de0",
+    "mode": "typing",
+    "name": "FlorisBoard",
+    "package": "dev.patrickgold.florisboard",
+    "version": "0.5.2",
+    "version_code": "117"
+   },
+   "results": {},
+   "status": "partial: no result (see the job's instrument.txt)"
+  },
+  {
+   "id": "heliboard",
+   "meta": {
+    "apk_sha256": "69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86",
+    "mode": "typing",
+    "name": "HeliBoard",
+    "package": "helium314.keyboard",
+    "version": "4.2",
+    "version_code": "4201"
+   },
+   "results": {
+    "calibration": "failed",
+    "calibration.screen": "1080x2400",
+    "calibration.tree_letters": "0",
+    "calibration.vertical": "2364:- 2348:- 2332:- 2316:- 2301:- 2285:- 2269:- 2253:- 2238:- 2222:- 2206:- 2190:- 2175:- 2159:- 2143:- 2127:- 2112:- 2096:- 2080:- 2064:- 2049:- 2033:- 2017:- 2001:- 1986:- 1970:- 1954:- 1938:- 1923:- 1907:- 1891:- 1875:- 1860:- 1844:- 1828:- 1812:- 1797:- 1781:- 1765:- 1749:- 1734:- 1718:- 1702:- 1686:- 1671:- 1655:- 1639:- 1623:- 1608:- 1592:- 1576:- 1560:- 1545:- 1529:- 1513:-",
+    "calibration.window": "0,1502,1080,2374",
+    "ime": "helium314.keyboard/.latin.LatinIME"
+   },
+   "status": "partial: the harness could not find the letter keys"
+  },
+  {
+   "id": "kaon",
+   "meta": {
+    "mode": "typing",
+    "name": "Kaon",
+    "package": "io.github.namanwtf.kaon.debug",
+    "version": "0.1.8-debug",
+    "version_code": "108"
+   },
+   "results": {},
+   "status": "partial: no result (see the job's instrument.txt)"
+  },
   {
    "id": "kaon-swipe",
    "meta": {
@@ -12,9 +69,21 @@
     "version_code": "108"
    },
    "results": {
-    ":": "KaonH2H calibration failed"
+    "calibration.case_check": "Aa",
+    "calibration.key_pitch_px": "106.5",
+    "calibration.letters": "26",
+    "calibration.method": "tree",
+    "calibration.row_pitch_px": "136.5",
+    "calibration.screen": "1080x2400",
+    "calibration.tree_letters": "26",
+    "calibration.tree_verified": "26",
+    "calibration.window": "0,1587,1080,2400",
+    "density": "2.625",
+    "ime": "io.github.namanwtf.kaon.debug/io.github.namanwtf.kaon.ime.KaonInputMethodService",
+    "swipe.top1": "95.00",
+    "swipe.words": "60"
    },
-   "status": "partial: the run stopped before the end"
+   "status": "complete"
   }
  ],
  "not_run": {
@@ -22,5 +91,5 @@
   "Thumb-Key": "not run: no word suggestions or auto-correct to measure",
   "Unexpected Keyboard": "not run: no word suggestions or auto-correct to measure"
  },
- "run_id": "47893564049"
+ "run_id": "47895413605"
 }
