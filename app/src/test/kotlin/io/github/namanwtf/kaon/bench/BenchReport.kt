@@ -1,0 +1,188 @@
+package io.github.namanwtf.kaon.bench
+
+import java.io.File
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** The bench's outputs: the JSON (one flat map of metric ids), the generated tables of docs/BENCHMARK.md, the baseline check. */
+object BenchReport {
+    const val BEGIN = "<!-- kaon-bench:generated:begin -->"
+    const val END = "<!-- kaon-bench:generated:end -->"
+    const val SKELETON = "# Kaon Bench\n\n$BEGIN\n$END\n"
+
+    /**
+     * The headline numbers the baseline check guards: id, whether higher is better, and the margin (in the metric's own unit,
+     * percentage points for rates) by which a later run may be worse before the check fails. Only deterministic numbers (the
+     * text, the seeds and the code fix them); timings and memory vary between machines and are not checked.
+     */
+    class Headline(val id: String, val higherIsBetter: Boolean, val margin: Double)
+
+    val HEADLINE: List<Headline> = buildList {
+        for (c in listOf("en.kaon", "en.cv", "hi-latn", "de.cv", "fr.cv")) {
+            add(Headline("nextword.$c.top1", true, 1.0))
+            add(Headline("nextword.$c.top3", true, 1.0))
+            add(Headline("complete.$c.k2.top3", true, 1.0))
+            add(Headline("ksr.$c", true, 1.0))
+            add(Headline("ac.$c.n1.wer_after", false, 0.5))
+            add(Headline("ac.$c.n1.false_corr", false, 0.3))
+            add(Headline("ac.$c.clean.false_corr", false, 0.3))
+        }
+        for (lang in listOf("en", "hi-latn")) {
+            add(Headline("swipe.$lang.neural.std.top10k.top1", true, 1.0))
+            add(Headline("swipe.$lang.neural.std.heldout.top1", true, 1.0))
+        }
+        add(Headline("emoji.en.hit", true, 2.0))
+        add(Headline("emoji.en.false_per100", false, 0.5))
+        add(Headline("flick.en.chat.typed1.hit", true, 1.0))
+        add(Headline("flick.en.play.after.hit", true, 1.0))
+    }
+
+    fun regressions(baseline: Map<String, Double>, now: Map<String, Double>): List<String> = HEADLINE.mapNotNull { h ->
+        val b = baseline[h.id] ?: return@mapNotNull null
+        val n = now[h.id] ?: return@mapNotNull "${h.id}: missing (baseline %.2f)".format(Locale.ROOT, b)
+        val worse = if (h.higherIsBetter) b - n else n - b
+        if (worse > h.margin) "${h.id}: %.2f, baseline %.2f (allowed %.2f worse)".format(Locale.ROOT, n, b, h.margin) else null
+    }
+
+    // ---- meta and JSON ------------------------------------------------------------------------------------------------
+
+    /**
+     * The commit comes from the kaonBench task (app/build.gradle.kts asks git and passes kaon.benchGit and
+     * kaon.benchGitStatus): test code runs no processes (NetworkIsolationTest).
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun meta(root: File): Map<String, String> {
+        val sha = System.getProperty("kaon.benchGit")?.trim()?.takeIf { it.isNotEmpty() } ?: "unknown"
+        // the bench's own outputs do not count as local changes
+        val dirty = System.getProperty("kaon.benchGitStatus").orEmpty().lines()
+            .any { it.isNotBlank() && !it.contains("docs/BENCHMARK.md") && !it.contains("docs/benchmark/") }
+        return linkedMapOf(
+            "bench" to "Kaon Bench",
+            "format" to "1",
+            "git" to sha + if (dirty) "+local-changes" else "",
+            "date" to DateTimeFormatter.ISO_LOCAL_DATE.format(Instant.now().atOffset(ZoneOffset.UTC)),
+            "jvm" to "${System.getProperty("java.vm.name")} ${System.getProperty("java.version")}",
+            "os" to "${System.getProperty("os.name")} ${System.getProperty("os.arch")}, ${Runtime.getRuntime().availableProcessors()} CPUs",
+        )
+    }
+
+    fun json(meta: Map<String, String>, metrics: Map<String, Double>): String = buildString {
+        append("{\n")
+        for ((k, v) in meta) append("  \"$k\": \"${v.replace("\"", "'")}\",\n")
+        append("  \"metrics\": {\n")
+        val sorted = metrics.toSortedMap()
+        for ((i, e) in sorted.entries.withIndex()) {
+            append("    \"${e.key}\": ${"%.4f".format(Locale.ROOT, e.value)}")
+            append(if (i == sorted.size - 1) "\n" else ",\n")
+        }
+        append("  }\n}\n")
+    }
+
+    /** The metrics of a file written by [json]. */
+    fun parse(json: String): Map<String, Double> {
+        val body = json.substringAfter("\"metrics\"").substringAfter('{').substringBefore('}')
+        val re = Regex("\"([^\"]+)\"\\s*:\\s*(-?[0-9.]+(?:[eE][-+]?[0-9]+)?)")
+        return re.findAll(body).associate { it.groupValues[1] to it.groupValues[2].toDouble() }
+    }
+
+    fun metaOf(json: String): Map<String, String> =
+        Regex("\"(\\w+)\"\\s*:\\s*\"([^\"]*)\"").findAll(json.substringBefore("\"metrics\"")).associate { it.groupValues[1] to it.groupValues[2] }
+
+    /** [doc] with the text between the markers replaced by [generated]. */
+    fun splice(doc: String, generated: String): String {
+        val a = doc.indexOf(BEGIN)
+        val b = doc.indexOf(END)
+        require(a >= 0 && b > a) { "docs/BENCHMARK.md lacks the markers $BEGIN / $END" }
+        return doc.substring(0, a + BEGIN.length) + "\n" + generated.trimEnd() + "\n" + doc.substring(b)
+    }
+
+    // ---- markdown -------------------------------------------------------------------------------------------------------
+
+    private val CORPORA = listOf("en.kaon" to "en (Kaon text)", "en.cv" to "en (Common Voice)", "hi-latn" to "Hinglish", "de.cv" to "de (Common Voice)", "fr.cv" to "fr (Common Voice)")
+
+    fun markdown(meta: Map<String, String>, m: Map<String, Double>): String = buildString {
+        fun f(id: String, digits: Int = 1): String = m[id]?.let { "%.${digits}f".format(Locale.ROOT, it) } ?: "-"
+        fun p(id: String) = m[id]?.let { "%.1f %%".format(Locale.ROOT, it) } ?: "-"
+        fun row(label: String, cells: List<String>) = append("| $label | ${cells.joinToString(" | ")} |\n")
+        fun header(first: String, cols: List<String>) {
+            append("| $first | ${cols.joinToString(" | ")} |\n")
+            append("|---|${cols.joinToString("") { "---|" }}\n")
+        }
+        val ids = CORPORA.map { it.first }
+
+        append("_Generated by `./gradlew kaonBench` on ${meta["date"]} at commit `${meta["git"]}` (${meta["jvm"]}, ${meta["os"]}). ")
+        append("Do not edit between the markers; the JSON is [docs/benchmark/kaon-bench.json](benchmark/kaon-bench.json)._\n\n")
+
+        append("### Text\n\n")
+        header("corpus", listOf("layout", "sentences", "words"))
+        for ((id, label) in CORPORA) {
+            val c = BenchText.corpora().first { it.id == id }
+            row(label, listOf("`${c.layoutId}`", f("corpus.$id.sentences", 0), f("corpus.$id.words", 0)))
+        }
+
+        append("\n### Prediction and completion (suggestion bar, 3 slots)\n\n")
+        header("metric", CORPORA.map { it.second })
+        row("next word top-1 (every word)", ids.map { p("nextword.$it.top1") })
+        row("next word top-3 (every word)", ids.map { p("nextword.$it.top3") })
+        row("next word top-1 (after a word)", ids.map { p("nextword.$it.after.top1") })
+        row("next word top-3 (after a word)", ids.map { p("nextword.$it.after.top3") })
+        for (k in 1..3) row("completion top-3 after $k letter${if (k > 1) "s" else ""}", ids.map { p("complete.$it.k$k.top3") })
+        for (k in 1..3) row("completion top-1 after $k letter${if (k > 1) "s" else ""}", ids.map { p("complete.$it.k$k.top1") })
+        row("**keystroke savings (KSR)**", ids.map { "**${p("ksr.$it")}**" })
+        row("sentences whose text came out different (KSR replay)", ids.map { "${f("ksr.$it.text_differs", 0)} of ${f("corpus.$it.sentences", 0)}" })
+
+        append("\n### Auto-correct under simulated taps\n\n")
+        append("Touch model: ")
+        append(TouchModel.LEVELS.joinToString("; ") { "${it.id} = ${it.title} (sd ${f("touch.${it.id}.sd_x_keys", 2)} key widths across, ${f("touch.${it.id}.sd_y_keys", 2)} row heights down)" })
+        append(". Clean = every letter typed exactly.\n\n")
+        header("metric", CORPORA.map { it.second })
+        row("clean: correct words changed (false corrections)", ids.map { p("ac.$it.clean.false_corr") })
+        for (l in TouchModel.LEVELS) {
+            row("${l.id}: word error rate before correction", ids.map { p("ac.$it.${l.id}.wer_before") })
+            row("**${l.id}: word error rate after auto-correct**", ids.map { "**${p("ac.$it.${l.id}.wer_after")}**" })
+            row("${l.id}: mistyped words fixed", ids.map { p("ac.$it.${l.id}.fixed") })
+            row("${l.id}: false-correction rate (right words changed)", ids.map { p("ac.$it.${l.id}.false_corr") })
+            row("${l.id}: typed valid words kept as typed", ids.map { p("ac.$it.${l.id}.valid_kept") })
+            row("${l.id}: real-word errors (slip gave another valid word), of all words", ids.map { p("ac.$it.${l.id}.real_word_errors") })
+        }
+
+        append("\n### Swipe (synthetic strokes, neural decoder as shipped; QWERTY 1080 x 480 px)\n\n")
+        header("set", listOf("en top-1", "en top-3", "Hinglish top-1", "Hinglish top-3"))
+        for ((lvl, name) in listOf("std" to "standard noise (sd 0.18 key)", "sloppy" to "sloppy (sd 0.30 key, overshoot)")) {
+            row("10k most frequent words, each once, $name", listOf(p("swipe.en.neural.$lvl.top10k.top1"), p("swipe.en.neural.$lvl.top10k.top3"), p("swipe.hi-latn.neural.$lvl.top10k.top1"), p("swipe.hi-latn.neural.$lvl.top10k.top3")))
+            row("same, weighted by word frequency, $name", listOf(p("swipe.en.neural.$lvl.top10k.usage_top1"), p("swipe.en.neural.$lvl.top10k.usage_top3"), p("swipe.hi-latn.neural.$lvl.top10k.usage_top1"), p("swipe.hi-latn.neural.$lvl.top10k.usage_top3")))
+            row("words of the held-out sentences, $name", listOf(p("swipe.en.neural.$lvl.heldout.top1"), p("swipe.en.neural.$lvl.heldout.top3"), p("swipe.hi-latn.neural.$lvl.heldout.top1"), p("swipe.hi-latn.neural.$lvl.heldout.top3")))
+        }
+        row("model-free fallback, 10k words, standard noise", listOf(p("swipe.en.geometric.std.top10k.top1"), p("swipe.en.geometric.std.top10k.top3"), "-", "-"))
+        row("recorded strokes in the repository (count right of ${f("swipe.en.recorded.n", 0)})", listOf(f("swipe.en.recorded.top1", 0), f("swipe.en.recorded.top3", 0), "-", "-"))
+        append("\nHeld-out swipe words: en ${f("swipe.en.heldout_words", 0)} (${f("swipe.en.heldout_oov_pct")} % not in the dictionary), Hinglish ${f("swipe.hi-latn.heldout_words", 0)}.\n")
+
+        append("\n### Flick-up words on the keys (English, contextual rule as shipped)\n\n")
+        header("held-out text", listOf("start of sentence: hit / keys / wrong", "after a word", "1 letter typed", "2 letters typed"))
+        for ((id, name) in listOf("play" to "play (1895), test part", "chat" to "chat messages", "chat2" to "chat messages, second set")) {
+            row(name, listOf("start", "after", "typed1", "typed2").map { r -> "${p("flick.en.$id.$r.hit")} / ${f("flick.en.$id.$r.keys")} / ${p("flick.en.$id.$r.wrong")}" })
+        }
+        row("keystrokes a flick saves (FlickReplay): chat / prose / lower-case chat", listOf(p("flick.en.replay.chat.saved"), p("flick.en.replay.prose.saved"), p("flick.en.replay.lower.saved"), ""))
+
+        append("\n### Emoji suggestions (English held-out chat, ${f("emoji.en.messages", 0)} messages)\n\n")
+        header("hit rate", listOf("offers that fit", "false offers per 100 words", "offers per 100 words", "offers per 100 words in messages that call for none"))
+        row(p("emoji.en.hit"), listOf(p("emoji.en.fit_share"), f("emoji.en.false_per100"), f("emoji.en.offers_per100"), f("emoji.en.plain_per100")))
+
+        append("\n### Cost (desktop JVM: a proxy, a phone is slower)\n\n")
+        header("language", listOf("bar question per key, CPU p50 / p95", "load: parse / ready (ms)", "file (KB)", "engine heap (MB)", "swipe decode CPU p50 / p95 (ms)", "swipe lexicon build (ms) / size (MB)"))
+        for ((id, lang) in listOf("en.kaon" to "en", "hi-latn" to "hi-latn", "de.cv" to "de", "fr.cv" to "fr")) {
+            row(lang, listOf(
+                "${f("cost.$id.suggest_us_p50", 0)} / ${f("cost.$id.suggest_us_p95", 0)} µs",
+                "${f("cost.load.$lang.parse_ms")} / ${f("cost.load.$lang.ready_ms")}",
+                f("cost.load.$lang.file_kb", 0),
+                f("cost.mem.$lang.engine_mb"),
+                if (m.containsKey("swipe.$lang.neural.decode_cpu_ms_p50")) "${f("swipe.$lang.neural.decode_cpu_ms_p50", 2)} / ${f("swipe.$lang.neural.decode_cpu_ms_p95", 2)}" else "-",
+                if (m.containsKey("swipe.$lang.lexicon_build_ms")) "${f("swipe.$lang.lexicon_build_ms", 0)} / ${f("swipe.$lang.lexicon_mb")}" else "-",
+            ))
+        }
+        append("\nAll ${f("cost.load.all.count", 0)} shipped dictionaries: parse median ${f("cost.load.all.parse_ms_median")} ms (max ${f("cost.load.all.parse_ms_max")}), ")
+        append("ready (parse, engine, table of best words per letter) median ${f("cost.load.all.ready_ms_median")} ms (max ${f("cost.load.all.ready_ms_max")}).\n")
+    }
+}

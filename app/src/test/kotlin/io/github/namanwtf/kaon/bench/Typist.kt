@@ -1,0 +1,268 @@
+package io.github.namanwtf.kaon.bench
+
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import io.github.namanwtf.kaon.ime.AutoShift
+import io.github.namanwtf.kaon.ime.Candidate
+import io.github.namanwtf.kaon.ime.CandidateKind
+import io.github.namanwtf.kaon.ime.FakeTextEditor
+import io.github.namanwtf.kaon.ime.InputLogic
+import io.github.namanwtf.kaon.ime.InputProfile
+import io.github.namanwtf.kaon.ime.KdicDictionaries
+import io.github.namanwtf.kaon.ime.KdicSuggestionProvider
+import io.github.namanwtf.kaon.ime.PredictionTestSupport
+import io.github.namanwtf.kaon.ime.SuggestionProvider
+import io.github.namanwtf.kaon.ime.SuggestionRequest
+import io.github.namanwtf.kaon.ime.UserDictionaryStore
+import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
+import java.io.File
+import java.lang.management.ManagementFactory
+import java.util.Random
+
+/**
+ * Types the bench's sentences into Kaon's real typing brain ([InputLogic]) with the real prediction ([KdicSuggestionProvider],
+ * the shipped dictionaries) and default settings, one sentence per fresh text field, and watches the suggestion bar (3 slots)
+ * after every key. Each sentence starts with a fresh provider and nothing learned, so the numbers are those of a new install
+ * and do not depend on the order of the sentences (Kaon learns a word after it was typed twice; within one sentence that
+ * hardly happens).
+ */
+class Typist(private val dictionaries: KdicDictionaries, private val learnedDir: File) {
+    private val cpu = ManagementFactory.getThreadMXBean()
+    private fun now() = if (cpu.isCurrentThreadCpuTimeSupported) cpu.currentThreadCpuTime else System.nanoTime()
+
+    /** CPU time of every [SuggestionProvider.suggest] call while [timing] is on, in nanoseconds. */
+    val suggestNanos = ArrayList<Long>()
+    var timing = false
+
+    /** A provider that times the questions the keyboard asks on every key. */
+    private inner class Timed(val d: KdicSuggestionProvider) : SuggestionProvider by d {
+        override fun suggest(request: SuggestionRequest): List<Candidate> {
+            if (!timing) return d.suggest(request)
+            val t0 = now()
+            val r = d.suggest(request)
+            suggestNanos += now() - t0
+            return r
+        }
+    }
+
+    private var clockMs = 1_000_000L
+    private val debug = System.getProperty("kaon.benchDebug") == "true"
+
+    /** A field with the keyboard up on [layoutId], as the service sets it up for a plain text field with sentence capitals. */
+    inner class Field(layoutId: String, locale: String) {
+        val editor = FakeTextEditor()
+        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L)))
+        private val listener = object : InputLogic.Listener {
+            override fun onSuggestions(candidates: List<Candidate>) {}
+            override fun onAutoShift(shift: AutoShift) {}
+        }
+        val logic = InputLogic(provider, listener) { clockMs }
+
+        init {
+            logic.languageId = layoutId
+            logic.locale = locale
+            logic.enabledLanguages = listOf(layoutId)
+            provider.onEnabledLanguages(listOf(layoutId))
+            provider.onCarefulCorrection(false)
+            provider.onWordsWanted(true)
+            provider.onLetterKeys(SwipeTestSupport.geometry(layoutId).first)
+            provider.onInputStarted(layoutId, false)
+            val profile = InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, EditorInfo.IME_ACTION_UNSPECIFIED, null, 0)
+            logic.startInput(editor, profile)
+        }
+
+        /** One key: a space or one character. */
+        fun key(c: Char) {
+            clockMs += 180
+            if (c == ' ') logic.onSpace() else logic.onText(c.toString())
+        }
+
+        val bar: List<Candidate> get() = logic.currentCandidates
+        val text: String get() = editor.text.toString()
+
+        /** Slot of the bar that shows [word] (not the slot that repeats what is typed), or -1. */
+        fun slotOf(word: String): Int = bar.indexOfFirst { it.kind != CandidateKind.TYPED && BenchText.same(it.text, word) }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // Prediction: what the bar shows before each word (next word) and after its first letters (completion)
+
+    class Prediction {
+        var nextPositions = 0
+        var nextTop1 = 0
+        var nextTop3 = 0
+        var nextAfterWordPositions = 0
+        var nextAfterWordTop1 = 0
+        var nextAfterWordTop3 = 0
+        val completionPositions = IntArray(4)
+        val completionTop1 = IntArray(4)
+        val completionTop3 = IntArray(4)
+    }
+
+    fun predict(corpus: BenchCorpus): Prediction {
+        val p = Prediction()
+        for (s in corpus.sentences) {
+            val f = Field(corpus.layoutId, corpus.locale)
+            val words = BenchText.words(s).associateBy { it.start }
+            var current: BenchText.Word? = null
+            var first = true
+            for ((i, c) in s.withIndex()) {
+                words[i]?.let { w ->
+                    current = w
+                    val slot = f.slotOf(w.text)
+                    p.nextPositions++
+                    if (slot == 0) p.nextTop1++
+                    if (slot in 0..2) p.nextTop3++
+                    if (!first) {
+                        p.nextAfterWordPositions++
+                        if (slot == 0) p.nextAfterWordTop1++
+                        if (slot in 0..2) p.nextAfterWordTop3++
+                    }
+                    first = false
+                }
+                f.key(c)
+                val w = current
+                if (w != null && i < w.end - 1) {
+                    val k = i + 1 - w.start
+                    if (k in 1..3) {
+                        val slot = f.slotOf(w.text)
+                        // the first slot that is not the typed letters themselves
+                        val firstOffer = f.bar.indexOfFirst { it.kind != CandidateKind.TYPED }
+                        p.completionPositions[k]++
+                        if (slot >= 0 && slot == firstOffer) p.completionTop1[k]++
+                        if (slot >= 0) p.completionTop3[k]++
+                    }
+                }
+                if (w != null && i >= w.end - 1) current = null
+            }
+        }
+        return p
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // Keystroke savings: an ideal user taps the word in the bar as soon as it shows it
+
+    class Savings {
+        var keystrokesFull = 0L
+        var keystrokesUsed = 0L
+        var picks = 0
+        var sentences = 0
+        var textDiffers = 0
+        val ksr get() = 100.0 * (keystrokesFull - keystrokesUsed) / keystrokesFull.coerceAtLeast(1)
+    }
+
+    fun savings(corpus: BenchCorpus): Savings {
+        val r = Savings()
+        for (s in corpus.sentences) {
+            val f = Field(corpus.layoutId, corpus.locale)
+            val words = BenchText.words(s)
+            r.sentences++
+            r.keystrokesFull += s.length
+            var i = 0
+            var wi = 0
+            while (i < s.length) {
+                while (wi < words.size && words[wi].end <= i) wi++
+                val w = words.getOrNull(wi)?.takeIf { i >= it.start && i < it.end }
+                // a tapped word comes with a space after it: the user taps only where the text goes on with a space or
+                // with punctuation the keyboard pulls back to the word (not before a hyphen or another word character)
+                val tappable = w != null && s.getOrNull(w.end).let { it == null || it == ' ' || it in ".,!?;:" }
+                if (w != null && tappable) {
+                    val slot = f.slotOf(w.text)
+                    if (slot >= 0) {
+                        f.logic.onCandidate(slot)
+                        r.keystrokesUsed++
+                        r.picks++
+                        i = w.end
+                        // the tapped word comes with a space: the text's own space after it is not typed
+                        if (i < s.length && s[i] == ' ' && f.text.endsWith(" ")) i++
+                        continue
+                    }
+                }
+                f.key(s[i])
+                r.keystrokesUsed++
+                i++
+            }
+            if (loose(f.text) != loose(s)) {
+                r.textDiffers++
+                if (debug) println("KSR-DIFF [$s] -> [${f.text}]")
+            }
+        }
+        return r
+    }
+
+    /** Text compared without case and without the spaces before punctuation (French spacing, the auto space at the end). */
+    private fun loose(t: String) = t.lowercase().replace(Regex("\\s+([.,!?;:])"), "$1").replace(Regex("\\s+"), " ").trim()
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // Auto-correct: the sentences typed with simulated taps, then what the field holds
+
+    class Correction {
+        var words = 0
+        var typedWrong = 0
+        var committedWrong = 0
+        var fixed = 0
+        var broken = 0
+        var typedRight = 0
+        var changedToOtherWrong = 0
+        var typedValid = 0
+        var typedValidKept = 0
+        var realWordErrors = 0
+        var unaligned = 0
+        val werBefore get() = 100.0 * typedWrong / words.coerceAtLeast(1)
+        val werAfter get() = 100.0 * committedWrong / words.coerceAtLeast(1)
+        val falseCorrection get() = 100.0 * broken / typedRight.coerceAtLeast(1)
+        val validKept get() = 100.0 * typedValidKept / typedValid.coerceAtLeast(1)
+        val fixedShare get() = 100.0 * fixed / typedWrong.coerceAtLeast(1)
+    }
+
+    /** [touch] null: every letter typed exactly (clean typing). */
+    fun correct(corpus: BenchCorpus, touch: TouchModel?, seed: Long): Correction {
+        val r = Correction()
+        val board = TouchModel.Board(corpus.layoutId)
+        val dict = dictionaries.get(corpus.layoutId) ?: error("no dictionary for ${corpus.layoutId}")
+        val rnd = Random(seed)
+        for (s in corpus.sentences) {
+            val f = Field(corpus.layoutId, corpus.locale)
+            val typed = StringBuilder(s.length)
+            for (c in s) {
+                var t = c
+                if (touch != null && c.isLetter()) {
+                    val lower = c.lowercaseChar().toString()
+                    val k = board.keyOf(lower)
+                    if (k >= 0) {
+                        val hit = board.layout.keys[touch.tap(board, k, rnd)].text
+                        t = if (c.isUpperCase()) hit.uppercase()[0] else hit[0]
+                    }
+                }
+                typed.append(t)
+                f.key(t)
+            }
+            val want = BenchText.words(s).map { it.text }
+            val got = BenchText.words(typed.toString()).map { it.text }
+            val out = BenchText.words(f.text).map { it.text }
+            if (got.size != want.size || out.size != want.size) {
+                r.unaligned++
+                r.words += want.size
+                r.committedWrong += want.size
+                r.typedWrong += want.size
+                continue
+            }
+            for (j in want.indices) {
+                r.words++
+                val okTyped = BenchText.same(got[j], want[j])
+                val okOut = BenchText.same(out[j], want[j])
+                if (okTyped) r.typedRight++ else r.typedWrong++
+                if (!okOut) r.committedWrong++
+                if (!okTyped && okOut) r.fixed++
+                if (okTyped && !okOut) r.broken++
+                if (!okTyped && !okOut && !BenchText.same(out[j], got[j])) r.changedToOtherWrong++
+                if (dict.contains(got[j].lowercase(dict.locale))) {
+                    r.typedValid++
+                    if (BenchText.same(out[j], got[j])) r.typedValidKept++
+                    if (!okTyped) r.realWordErrors++
+                }
+            }
+        }
+        return r
+    }
+}

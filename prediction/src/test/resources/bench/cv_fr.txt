@@ -1,0 +1,405 @@
+# Kaon Bench held-out text (fr): 400 sentences drawn at random (seed 20261207) from Mozilla Common Voice,
+# server/data/fr/sentence-collector.txt at commit 607e80594d06b65968af503d15fe60f81b7da2d2 of github.com/common-voice/common-voice.
+# Licence: CC0 1.0 (public domain dedication), as stated in that repository's README. Drawn by
+# tools/bench/make_cv_sample.py (5 to 15 words, a capital first, ., ! or ? last, only the language's letters and
+# plain punctuation, no digits or quotes): 56959 of the file's 95798 sentences qualified. Never used to tune Kaon.
+A quelle fête encore le voyons-nous paraître ?
+Accordez un regard à l’astre qui s’éteint !
+Ah ! tu as raison ; mon nom fait horreur, en effet.
+Ainsi ne me parle pas d’admirer !
+Ainsi vivait cet homme juste.
+Aller à la rencontre de l’évidence.
+Allez les bleus ! Vous êtes les meilleurs !
+Alors oui, je suis une intrigante.
+Alors, la magie de la forêt opère.
+Alors, mon gamin, il n’est pas question que t’y touches !
+As-tu la peste, brigand ?
+Au bout de trois jours, le malade fut sur pied.
+Au fond, on ne le veut pas du tout.
+Aucun d'eux n'avait réussi à pénétrer l'affreux mystère de son avenir.
+Aussi vais-je faire toutes mes dispositions pour vous y rejoindre.
+Autant passer la nuit ici qu’ailleurs.
+Avec le couvre-feu, je vais encore reporter cet achat.
+Avec le grand qui croule elle fait le petit.
+Avec un timbre et une jolie écriture, à l’ancienne.
+Avez-vous de la gaîté au coeur ?
+Avoir un tort, ce n’est pas avoir tort.
+Avouez que la vie est une chose affreuse.
+Beaucoup de choses ont changé en un quart de siècle.
+Bien des choses à dire.
+Bientôt, sur l'étang, Elvire ramait à l'ombre des saules.
+C'est dur de ne plus utiliser de plastique.
+C'est ici, monsieur, mais il vient de sortir.
+C'est le genre de truc qui te débloque.
+C'est quand mes amis ont commencé à se moquer de moi.
+C'est très utile dans la vie.
+C'était la vie qui recommençait.
+Cadichou ? avançons-nous ? l'écurie est-elle convenable ?
+Ce chant signifiait le calme, le froid, l’obscurité !
+Ce jour-là, j’ai perdu une théière, mais j’ai trouvé une idée.
+Ce que cela tombe !
+Ce qui en sort le plus souvent, ce sont des condamnations faites d’avance.
+Ce serait pour demain, lundi ! dit-il.
+Cela dit, nous prions le lecteur d'en tenir note, et nous continuons.
+Cela leur a fait un os à ronger.
+Cela ne se fait pas.
+Cela n’aurait pas le sens commun.
+Celui qui se battait, c’était sans doute Denis.
+Celui-ci, les mains dans les poches, s'était simplement écarté.
+Cependant l’inconnu se remua dans son lit.
+Cependant, Coupeau roulait une nouvelle cigarette.
+Cependant, que devient l’imprimerie ?
+Certaines nuits d’hôpital, je me posais des défis.
+Ces sauvages sont plongés dans un magnifique effroi !
+Cet homme en noir ?
+Cette chute devait durer depuis des heures.
+Cette question le préoccupait, bien qu'il affectât de sourire.
+Cette rougeur n’avait rien de vague.
+Chacun de tes rayons tient un homme en ses nœuds.
+Chez un marchand de confection.
+Combien ça aurait de la gueule.
+Comme c’est à la Défense, ils se sentent en sécurité.
+Comme il parle bien !
+Commencez tout de suite, reprit l’autre.
+Comment pourrais-je t’en vouloir ?
+Comment se peutil qu'il y en ait un troisième.
+Comment te dire : ici finit, ici commence ?
+Comment une pareille sainte peut-elle redouter l'enfer ?
+Convaincu surtout que cela n’est pas croyable !
+Cyprien restait, c’était évident, et, en somme, c’était l’essentiel.
+C’est la matière infecte et la matière obscène !
+C’est la même discussion depuis des semaines, hé.
+C’est l’image de l’automne, c’est le début d’une décadence.
+C’est moi qui reste le géant !
+C’est peut-être pour cela !
+C’est toi qui es beau.
+C’est trop pour le sage.
+C’est un de mes amis.
+C’est un vache de changement.
+C’est une question d’inertie : tout tend à reprendre sa place.
+Dans toute cette splendeur montait magnifiquement le soleil d’avril.
+De ce monde si noir l’ombre est à claire-voie.
+De la brigade culinaire amateure que nous formons.
+De sa théorie, d’elle ou des deux.
+Dea ! je ne t’ai rien fait !
+Dernière précision, l’histoire que tu lis est un récit fantastique.
+Des bordures de thym mettaient des franges grises aux deux côtés de l’allée.
+Des estaminets, nombre de gens sortirent, galopèrent, suivis de groupes en hâte.
+Des fluides dégueulasses dans son paddock, et sans doute sous la cuvette des ouatères.
+Des hommes portant de longues palmes firent irruption sur l'emplacement vide.
+Des nichons lui étaient venus, une paire de nichons de satin blanc tout neufs.
+Devrait durer toujours ! devrait durer toujours !
+Diablotin-moine, la croix dans une main, le poignard dans l’autre.
+Dites du mal, n’en faites point.
+Donnez-lui tout de suite un morceau de pain et le grand air.
+Du diable si je n’attrape pas la rage !
+Dût-elle en mourir, la mère ne devait pas être obéie.
+D’autres chiens arrivaient en grand nombre.
+D’un souvenir céleste et d’un divin oubli.
+Eh bien ! le voici.
+Eh bien ! tant mieux !
+Elle Relâchez vos épaules et n'essayez pas d'aller vite.
+Elle allait ouvrir la bouche, quand la Sarriette entra.
+Elle avait l’admiration dans les yeux.
+Elle continua sur ce ton de la manière la plus désobligeante.
+En ce moment un coup de fusil retentit dans l’air.
+En ce moment, le capitaine entra dans le salon.
+En quatre heures, les voyageurs avaient franchi un espace de deux cent quarante milles.
+En séparant bien les syllabes.
+Ensuite ils parcoururent un large corridor dallé de marbre noir et blanc.
+Escalade et vol, tout y est.
+Est-ce qu'il est très solide ?
+Est-ce qu'il va nous bassiner longtemps avec son travail !
+Et avez-vous bien fait toutes les recherches voulues pour le retrouver ?
+Et cette conscience à son rugissement.
+Et il a raison de penser ça.
+Et il remonta en courant.
+Et ils regarderont mes pensées, comme si elles pouvaient détenir la moindre réponse.
+Et le Dream s’est remis en bonne route !
+Et ne fais pas sonner son portable !
+Et plus qu'un grand exploit j'estime un bon dîner.
+Et puis il aime trop le commissaire.
+Et que veux-tu faire un jour ?
+Et semblent sublimes, debout !
+Et ta servante au curé. .
+Et toi, cendre, réponds, de quel fruit d'or viens-tu ?
+Et visible au plus haut des cieux dans l'ombre immense !
+Eux, sans doute, atténuaient un peu leur murmure mais ne l'interrompaient point.
+Excepté celle-là, d'aimer sans être aimé !
+Existe-t-il un point de saturation ?
+Fiez-vous donc maintenant aux amourettes des jeunes gens !
+Filtre sous leur front blême où leur œil fixe luit.
+Formule nouvelle du gouffre !
+Heureusement, d'autres font preuve d'une vraie modestie.
+Homme, tu n’as pas même enfanté tes faux dieux.
+Homo, entendant prononcer son nom, frappa un petit coup sur le pont.
+Hugo est le premier à être nu.
+Il approuva beaucoup ce plan.
+Il enfonce de deux ou trois pouces.
+Il est broker pour une banque anglaise.
+Il est donc bien beau ?
+Il fallait bien faire du feu !
+Il faut que l'on soit prêt.
+Il faut se décider pourtant. Jouons-nous ou ne jouons-nous pas ?
+Il lui faut de l’argent !
+Il me disait tu !
+Il me plaint, lui !
+Il n’est rien que l’homme ne tente.
+Il n’y a aucun repère qui tienne.
+Il n’y a pas d’adresse.
+Il n’y a plus qu’elle et moi.
+Il payait cher sa verve opposante de boutiquier parisien.
+Il regarda autour de lui pour voir si on l’avait entendu.
+Il restait bon enfant, il riait tout seul, en lâchant des bouts de phrases.
+Il restait des quarts d’heure en contemplation devant Cosette.
+Il reviendra, dit Cyrus Smith.
+Il rit des trois mois passés à tout m'apprendre.
+Il se cassa, pour ainsi dire.
+Il se heurte aux besoins. Les besoins sont les bornes.
+Il se pencha, et ramassa la bourse.
+Il se rendait de plus en plus compte de sa position.
+Il sonna Roustan : Éteins le lustre.
+Il surgit, il se dressa.
+Il tapa des pieds pour faire tomber la poussière de ses guêtres.
+Il trouva l’entrée d’une ville et s’arrêta docilement à un stop.
+Il vaut mieux se quitter quelques instants, et se retrouver ensuite.
+Il venait m'offrir de faire des promenades avec lui.
+Il vient toujours du côté de la mer.
+Il y a parfois dans les catastrophes de ces tragiques complaisances de la nuit.
+Il y a tout un bouquet d’images le long du chemin.
+Il y eut les cris de ceux qui enjambaient les corps des blessés.
+Ils la connaissaient déjà, mais ils désiraient beaucoup l’entendre encore une fois.
+Ils ne fument pas toujours.
+Ils ne purent en croire leurs yeux.
+Indéfiniment le comte discourut de la sorte.
+Intrigué, il en happa une au passage et demeura surpris.
+Jacques Collin fit alors avancer un dernier argument.
+Je calcule presque aussi bien que ton roi-citoyen.
+Je cherchais en vain la trace de mes pas.
+Je constate les faits, et j’attends patiemment l’heure de la catastrophe.
+Je fus très heureuse et très fière.
+Je la repoussai brusquement en lui disant : Arrière !
+Je l’ai mis au cabriolet.
+Je ne la verrai plus.
+Je ne m’en souviens pas !
+Je ne puis monter chez mademoiselle Élodie Barbot, tu le comprends.
+Je ne puis pas dire aux gens qu’ils en ont menti, vous comprenez.
+Je ne te le demande pas.
+Je ne vous en dirai pas davantage sur ce chapitre.
+Je n’ai réalisé mon geste que quelques secondes plus tard.
+Je n’irai pas par quatre chemins.
+Je passai une nuit affreuse.
+Je plaisantais, je sais que ce n’est pas habituel.
+Je sais comment ça se passe.
+Je serai l’immense avocat de ce silence.
+Je sortis malade après cette ineffable soirée.
+Je suis l’Homme qui Rit.
+Je te dis que si.
+Je traçai en direction de la vieille ferme.
+Je t’aime ! dit Marius.
+Je veux savoir, Quand la science serait sombreComme le soir !
+Je vous l’ai dit : appelez-moi Josette !
+Jean Valjean changea de chiffre au bagne.
+Jonas avait donc dû se contenter de souhaiter le bonsoir à ses hôtes.
+Justement, elle reconnut un escabeau de la cuisine, compris dans la vente.
+J’ai inventé le métier à dix-sept ans, avec ma première création.
+J’avoue qu’en ce moment, je fatigue.
+L'artillerie de la division se joignit aux corps qui revenaient en France.
+L'oiseau léger, le vent le porte.
+La Gare du Nord, ça n’est jamais vide.
+La Lune ne repassera-t-elle pas au zénith de la Floride ?
+La démarche manquait de profondeur.
+La fin de ce drame, quelle qu’elle soit, approche.
+La mère patrie, mon frère.
+La raclette était nécessaire pour enlever la couche de glace.
+La seconde voie a été conçue par les grands groupes culturels.
+La vie me revient : quel coup affreux on m'avait porté !
+La voiture est solide ?
+Le culte épouvanté qu'on a pour les tonnerres.
+Le délire s’empare du précepteur, qui s’avoue vaincu et demande à mourir.
+Le grand livre de son père.
+Le grand livre des comptes de la maison noire y est entièrement retranscrit.
+Le grand mot de ce qui se passe, le voulez-vous ?
+Le madrier ne bougeait pas.
+Le métro arrive à son terminus au pont de Sèvres.
+Le pauvre petit a bien mal !
+Le peuple aux mille échos qui les raille et les nie !
+Le soir, on mangerait chez eux un gigot et quelque chose autour.
+Le téléphone sonna de nouveau.
+Les amours sont les racoleurs.
+Les brumes abandonnaient la surface froide des eaux.
+Les chiens recevaient une ration de poisson et se couchaient dans la neige.
+Les compétences scientifiques et techniques ne sont pas les seules choses qui nous intéressent.
+Les grands hommes, enfant, sont les lueurs de Dieu.
+Les pleurs des vieillards sont aussi terribles que ceux des enfants sont naturels.
+Les solitudes d’eau sont lugubres.
+Lesquelles, monsieur le maire ?
+Lui, il pilotait à l'ancienne, à l'instinct.
+Là aussi, je me suis beaucoup amusé des préjugés sexistes.
+Là-haut, dans le ciel sombre, en faveur des humains ?
+L’hiver, avec sa neige et sa glace, est passé.
+L’un veut-il notre gloire, et l’autre notre chute ?
+Ma boite email était vidée.
+Ma cousine est morte en six mois fulgurants, c'est affreux.
+Madame doit aimer les douceurs, murmura-t-il.
+Maintenant, je n'ai plus à utiliser la voiture de ma mère.
+Mais Fulbert il va pas claquer la porte après de grandes engueulades homériques.
+Mais alors pourquoi pas un autre ordre ?
+Mais comment a-t-il fait sa fortune, demanda Couture.
+Mais de ce que l’un fait l’autre se scandalise !
+Mais j’en ai profité pour éclater de rire.
+Mais la petite fille ne l’entendait pas.
+Mais les graines de la discorde étaient trop profondément semées.
+Mais là je n’y pense pas.
+Mais pourquoi tu prends des risques, toi ?
+Mais treuvez ung tronsson d’homme parfaictement content sur ceste miette de boue.
+Malgré ce nouveau travestissement, nous venons de reconnaître l’homme à tout faire.
+Malheur à qui lève l’ancre !
+Messieurs, ne perdons pas notre temps en grimaces.
+Meurtris, blessés, les yeux pleins de clartés sereines.
+Mon Dieu ! dit-elle, vos mains sont encore plus froides.
+Mon nom ? si vous le voulez, le voici : Pierre Gringoire.
+Mon pauvre enfant, tu deviens fou, dit Rose.
+Monsieur, m’ecriai-je, allez-vous donc attaquer ce navire ?
+Ne cherchez pas, c'est inutile.
+Ne nous y engageons pas.
+Ne te tourmente donc pas, et sois tout heureuse de me revoir.
+Ni foi, ni loi, Ni feu, ni lieu, Ni roi, Ni Dieu !
+Ni le hasard ni l’abus ne sont solides.
+Ni oiseaux ? ajouta un loustic.
+Non, rien ne pourra nous arrêter.
+Notamment un certain autoritarisme matriarcal quand il s’agit d’assurer logistique et intendance.
+Nous en arrivons au troisième jour.
+Nous fûmes alors témoins du plus lamentable spectacle qui se soit déroulé devant nous.
+Nous le sauverons, Dick ! fit le docteur, nous le sauverons !
+Nous nous trompons encore !
+Nous te rejoignons dès que la voie est libre.
+N’essaye même pas de jouer cette carte-là.
+N’est-il pas content de voir son oncle prendre le chemin du paradis ?
+Oh ! j’ai du malheur, la faillite est mon insecte.
+Oh et puis tu sais quoi ?
+Omer courut s'informer du malaise.
+On a le hasard tout aussi bien pour soi que contre soi.
+On dit que Bernay, Elbeuf sont meilleurs.
+On en fit sortir en triomphe le bienheureux pape des fous.
+On met les enfants en pension aux frais du gouvernement.
+On n'arrête décidément jamais le progrès !
+On ne partage que ce qu’on aime.
+On n’a qu’à se laisser porter.
+On n’aurait jamais pu croire qu’ils avaient passé la matinée à pleurer.
+On remonte encore le temps.
+On saura seulement qu'ils ont duré plus d'un an avec salle comble.
+On se fait pendre maintenant pour quelques shillings !
+On signala de nombreuses indigestions.
+On va les voiler, espérons-le ; les moeurs le veulent.
+On vendra les biens à l'encan, et la société s'anéantira !
+On vivait dans l'attente anxieuse d'un malheur.
+On y trouve des passionnés de sport, de loisirs créatifs, d’art.
+On était à table, jugez.
+Ont mâché dans leurs dents mon nom comme une proie.
+Ores doncques, oyez et tremblez en grant paour !
+Orion bat des paupières, son visage à nouveau animé de lui-même.
+Orion crie de joie : ce doit être Dorian qui vient d’arriver au Manoir.
+Ou a une bonbonnière hors de prix.
+Ou alors nous finirons tous esclaves des procédures.
+Ou parce qu'elle et moi nous étions là tout seuls ?
+Ou un parterre de fleurs.
+Oui, monsieur le professeur, et les moyens ne me manquaient pas.
+Oui, oui, c'est de l'amour, mais tout simplement de l'amour.
+Où est-ce que tu as mal ?
+Où ça ? Dans ton cul !
+Paris montre toujours les dents ; quand il ne gronde pas, il rit.
+Pas d'autre, mon père, que celle que je vous apporte.
+Pas de permis de conduire.
+Pas d’écriture, ni de blog.
+Pasquale aussi essayait de trouver de l’oxygène.
+Pendant les heures de campement, l’un d’eux fut toujours de garde.
+Petit Poney n’a aucune considération pour les convenances.
+Pourquoi je t’en voudrais, ma pitchounette ?
+Pourquoi les gens ne prévoyant pas de télécharger devraient-ils payer ?
+Pourtant je n'en suis pas devenu. fou de joie.
+Pris dans l’obscurité comme vous dans la chair.
+Pudeur, crainte sacrée entre toutes les craintes !
+Qu'au moins, à présent, il me laisse tranquille.
+Qu'est ce qu'un avion ?
+Qu'est-ce qu'il t'apprend, ton professeur ?
+Qu'est-ce que Winkelried ? un crétin ineffable.
+Qu'il se fasse ou non, peu m'importe.
+Qu'on m'apporte un lac et un camion d'aspirine.
+Quand elle parle, adore ; obéis sur un, signe.
+Quand il en rencontrait une, il lui faisait peur, et il en avait peur.
+Quand je le disais !
+Quand je vous le disais, lui dit froidement le capitaine espagnol.
+Quand le gant m'aurait suffi.
+Que Ned Land pense, tente, essaye tout ce qu’il voudra, que m’importe ?
+Que voulez-vous dire par là ?
+Quel que soit ton projet, Samuel, il me va ; parle.
+Qui est-ce qui vous a dit de la laisser aller ?
+Qui laissent les bourdons froisser leurs collerettes ; Instrumentez ; tonnez.
+Qui lui lace un gilet de force sur les reins.
+Qui vous a pendu ainsi ?
+Qu’est-ce ? dit le mari.
+Qu’est-ce que j’avais prévu ?
+Qu’est-ce que l’ouragan, nuit ?
+Qu’est-ce que vous mangerez ?
+Qu’y a-t-il demanda Cyrus Smith.
+Regarde, le bras est cassé.
+Rien de fâcheux ne leur était arrivé.
+Rome dit : Vous ne prendrez pas Cluse.
+Rose ouvrit son parapluie et les voilà partis, bras dessus, bras dessous.
+Rosine, lui dit-il, qu’avez-vous ?
+Réveille-moi à six heures !
+Se sont-ils entretenus pendant longtemps ? demanda le juge.
+Ses traits révèlent combien son esprit est le théâtre d’une guerre.
+Si tu me connais tu sais qu’il manque une ombre au tableau.
+Si vous avez peur, lieutenant, bouchez-vous les yeux et les oreilles !
+Si vous sentez un léger inconfort rectal, c’est de ma faute.
+Son rifle n’est plus entre ses mains.
+Son œil se méfia sous la mèche roide.
+Stendhal donne encore un vilain détail.
+S’il n’est pas tout pour vous, il n’est rien.
+Te sens-tu la force de te promener un peu ? me demanda-t-il.
+Tous deux sont entraînés, roulés, submergés dix fois.
+Tous les matins, elle se mettait à sa tâche d’infirmière.
+Tout ce que vous voudrez.
+Tout est blanc, puis tout est noir.
+Tout le nécessaire est là.
+Tout pour l’argent et par l’argent ; sans lui, rien.
+Toutes nos actions ne valent pas la rose.
+Toutes ses fibres tremblaient !
+Trois soirs que je fais l’artificier.
+Trompe-la-Mort connaissait admirablement bien le personnel de toutes les troupes.
+Tu as mon estime, lui dit Jacques Collin.
+Tu crois qu'elle a décidé de venir avec nous ?
+Tu ne crains rien de ta largue ?
+Tu verras, je sais tout plein de jeux, dans les rues.
+Un chat vint qui sauta sur l'épaule de la dame, ronronna.
+Un homme d’équipe accourt au bruit.
+Un homme qui est le plus fort !
+Un monumental escalier de bois, bordé de manguiers, mène au poste.
+Un officier à cheval discourait là.
+Un seul, brandissant la victime comme une plume, se tordait dans l’air.
+Un soir, nous rentrâmes, et nous nous mîmes à souper.
+Une petite idée si brillante.
+Une thèse de cuisine ?
+Une trouvaille Predhomme cinq cent soixante-trois trois cent quatre-vingt-quinze.
+Une vie tous frais payés.
+Ursus eut l’impression du froid d’un reptile sur sa peau.
+Verteuil, ému, répondait : Je crois bien qu'on peut la caresser !
+Vivent les gais dimanchesDu peuple de Paris !
+Voici cet ordre, mon père.
+Vous comprenez, je n'y étais pas.
+Vous m’avez bien punie ! lui dit-elle.
+Vous ne me l’aviez jamais dit.
+Vous êtes architecte, vous proposez de continuer les travaux.
+Vous êtes sûre que ça va, Miss Monsieur ?
+Vraiment il pressentait cette victoire éclatante du Droit.
+À Parme, à Plaisance, mêmes exigences et mêmes contrariétés.
+À chaque fois que tu m'as lu.
+À qui voulez-vous que je le dise ?
+Ça fait auteur qui prend la pose.
+Ça fait de la peine, des gens jaloux à ce point, murmura Gervaise.
+Ça n'a pas traîné !
+Ça ne fait rien, c’est surtout toi que je voulais voir.
+Ça se bâcle en cinq minutes et ça tient bon toute la vie.
+Ça serait curieux pourtant, s'il faisait toujours ses ronds de jambe.

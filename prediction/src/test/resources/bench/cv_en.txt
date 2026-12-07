@@ -1,0 +1,405 @@
+# Kaon Bench held-out text (en): 400 sentences drawn at random (seed 20261207) from Mozilla Common Voice,
+# server/data/en/sentence-collector.txt at commit 607e80594d06b65968af503d15fe60f81b7da2d2 of github.com/common-voice/common-voice.
+# Licence: CC0 1.0 (public domain dedication), as stated in that repository's README. Drawn by
+# tools/bench/make_cv_sample.py (5 to 15 words, a capital first, ., ! or ? last, only the language's letters and
+# plain punctuation, no digits or quotes): 48239 of the file's 61514 sentences qualified. Never used to tune Kaon.
+A creature can have only one Bardic Inspiration die at a time.
+A fine example of an American.
+A new reign was favorable to the fusion of parties.
+A reign of terror, I tell you.
+A sister’s happiness against her husband’s gold.
+A soldier asks a superior for a favor, and it is granted.
+A tear-stained face appeared, looking tragically over the banisters.
+A tiny gnome suddenly appeared.
+After each of these interrogatories, she inclined her head.
+Ah, Spiller, Spiller, let this be a lesson to you.
+Ahead of them they saw a glimmer of sunshine.
+All thought of failure, of exposure, of dismissal had fled from her.
+America used to have the best roads, bridges, and airports on Earth.
+An hilarious and shocking romp.
+And after the bath a shave would not be bad.
+And how about this pessimism we hear of?
+And it really was a kitten, after all.
+And now you're off for an evening's pleasure.
+And some of this would be true.
+And somehow, because of her, he gradually realised where he was wrong.
+And the Ukrainian student next to her might not appreciate it.
+And the natives were very kind.
+And then almost immediately he fell asleep.
+And there should be allowances made, Jenna.
+And there was science to an unlimited extent.
+And they all lived happily ever after.
+And what is that red stain across the toe?
+And you could do it so easily.
+And you've pretty near broken my toe.
+Anne smiled back at him.
+As a matter of fact, I'm particularly spiritual.
+As he did so, the man very hastily drew back.
+As she did so, I saw what happened and drew her back.
+At Market Snodsbury we aren't nearly so choosy.
+At first sight it seemed like Russian.
+At the edge of the wood there were some chestnuts and sycamores.
+At times she came near to an extreme irritation with Helene.
+Been racing the postman down the block?
+Billy was pleased to receive a nice piece of smoked haddock for tea.
+But I’ll do my best.
+But as he went past the window he looked in.
+But her eyes, once lifted, were wonderful.
+But his motion moved the old man to speech again.
+But she must be very disappointed.
+But suddenly in the silence fell notes of music.
+But the Tin Woodman would not let her do this.
+But the wife is anxious.
+But there is no money in the till.
+But who are these gentlemen?
+But you didn't catch him?
+By Gad, you’re the very man I’ve been praying for.
+By and by my strength began to be restored.
+Calanguate is a good place.
+Can I see you home?
+Celia heard it turn in the lock, and the door bang.
+Charities are developing systems to offer cash direct to the needy in emergencies.
+Clara quickly entered the house.
+Cordelia always wore her amethyst brooch to church.
+Corporate organizations forget that they were once a startup.
+Cuss went straight up the village to Bunting the vicar.
+Dick shook his head with a lofty stubbornness.
+Directed by the aeronaut he placed himself in his seat.
+Do I look like a robber?
+Do not miss this great chance, which may never occur again.
+Do you rub your legs to rub life into 'em?
+Does your charge give you much trouble?
+Don't be an ass, Lawson.
+Don't forget to add Basil.
+Don't have what, dear Pa?
+Don’t you think I am?
+During my tenure as a professor, I taught hundreds of students.
+During this procession, none of the girls may stand still.
+Everybody tried to forget the scene.
+Everybody was so excited that even Miriam was accepted with warmth.
+Felix, at the same time, stamped upon my toes.
+Find me a short stay lodging in Bristol.
+Following more than three centuries under Portuguese rule, Brazil gained its independence.
+For the first time in his life he was yearning for a scrap.
+For two hours not a word passed between them.
+Fortunately Wednesday is one of his days.
+From now on we're pals.
+Future generations will interact with the digital world by voice.
+Has she proffered her official advice?
+Have you ever gone camping before?
+Haven't seen you for years.
+He ached for that stroke.
+He came four times a day for a week.
+He came home very late at night, and sat yet longer studying.
+He could feel a new stir in the land.
+He drew back in consternation.
+He evidently did not anticipate an immediate decease.
+He finished by genially kissing my hand and thanking me.
+He for a long stroke must stand out.
+He gave all the servants, but me, notice to quit.
+He grew fatter and fatter!
+He handed it to Paul.
+He has copied it out in full.
+He has gone back to New York with a bed bug in his ear.
+He is mentally bright, though not highly educated.
+He lay quite still, almost unable to move.
+He loved to play Chinese lottery.
+He paused not an instant until he was snug in bed.
+He recognised the Council House and the Highgate Ridge.
+He reverted to his present condition.
+He seemed determined to kill me regardless of time or toil.
+He seems to have greatly under-estimated the height.
+He suddenly flung himself backward.
+He ties a bandage around one of the patient's wrists.
+He tried to figure the individual life.
+He waged war remorselessly against gym shoes.
+He was accompanied by Ryan, his Japanese attendant.
+He would go with you.
+His abode at the Heights was an oppression past explaining.
+His attempt at laughter had vanished.
+His favourite and faithful housekeeper stands at his bedside.
+His infernal chattering worries me even now as I think of it.
+His mind was still a surging perplexity.
+How can I explain it to you?
+How can I get to her castle?
+How cold is the Antarctic winter?
+How do you do, my dear old fellow?
+How kind you all are!
+How long had this been going on?
+I always bring leftovers for lunch.
+I am confident that she would have performed delightfully.
+I am not going to spend a penny in a bogus contest.
+I can lend you everything you need.
+I cannot speak definitely as to the stopped-line test.
+I concur with the speaker.
+I didn't anticipate having to do everything on my own.
+I dreaded what he would think.
+I felt so ashamed of myself.
+I fetched them out of my trouser pocket and gave him them.
+I give you credit for it.
+I had not had that pleasure until he called here, sir.
+I have been getting a little bit scary about your extravagance.
+I have heard this morning what people are saying.
+I have learned a lesson now, sir.
+I have thought on a simpler circular steam-engine.
+I know enough of music to speak definitely on that point.
+I know how great it seems.
+I know no instance of an albino among cold-blooded animals.
+I must be getting stupid in my old age.
+I must have a long holiday at some point in my career.
+I never cared much for history or for scientific subjects.
+I see you have got your note, too.
+I shall keep your lovely present forever.
+I shall never forget her appearance this morning.
+I shall take no step without forewarning you.
+I shall therefore not draw my examples exclusively from royal personages.
+I thought it was almost well.
+I will hurl a spear against its hollow sides.
+I will, my child, I will.
+I wish to have a word with him.
+I'm afraid you've been having a sticky time.
+I've often wondered how that gag was worked.
+If I have a national level question, who can I contact?
+Immediately he had her attention.
+In a moment it was hidden again.
+In all his life he has never bred a single butterfly.
+Into one house in this neighbourhood they shall never have admittance.
+Is this impertinence studied, Atkinson?
+Ishikawa Takuboku, Mori Ogai, and Natsume Soseki are some of the most famous writers.
+It ain’t interfering to have your own opinion.
+It became the commonest and most revered symbol known to Egyptian religion.
+It is Mr. Bingley, I am sure!
+It is deemed imprudent to go near a grave at night.
+It is kind of you to wear that.
+It is like a moneybox!
+It is my great privilege to pronounce you husband and wife.
+It is not boiled enough; it is hard.
+It is separated from the sea only by a casino of the king's.
+It is time we were dressing for dinner.
+It isn't fair, oh, it isn't fair!
+It looks pretty miserable outside today.
+It represented the marriage of the powers of vegetation in spring or midsummer.
+It seems a hopeless business.
+It was Jeanne singing softly over beyond the rocks.
+It was a great comfort while it lasted.
+It was a stunt for advertising the books, so I sent them.
+It was a very long text.
+It was an afternoon of premature spring.
+It was not until seven that the charwoman came.
+It was refreshing to sit in the cool breeze.
+It will seem so nice and grown-uppish.
+It would be too warm for winter.
+It's what all well-dressed bunnies are wearing this year.
+It’s a red for danger.
+It’s lovely in the woods now.
+Keep your temper, my good fellow, keep your temper!
+Kidney stones could be avoided by regularly drinking water.
+Long before it had taken place my opinion of you was decided.
+Magic is not the only road by which men have traveled to a throne.
+Magnetic Resonance Imaging reveals the most subtle changes in our body.
+Manuel had one besetting sin.
+Mick has given me the loveliest dress, with such sleeves.
+Military men were needed in the nation's Congress.
+More troops happened to arrive from the Indian continent.
+Mother and son stood on the road to watch.
+Mr. Bennet protested against any description of finery.
+My complexion is white and rosy, deepening at the faintest emotion.
+My dear, go out to service in that great boarding-house!
+My guardian angel had not been asleep at the switch.
+My love was far too genuine for that.
+My love, you know these two gentlemen?
+Necessity is the mother of all invention.
+Nip round to the garage at once.
+No one of the party will forget the ensuing minutes.
+No time could be more suitable for the celebration of the Sacred Marriage.
+No, and neither is Santa Barbara, Delilah.
+No, you oughtn’t: that’s quite another thing!
+Node.js is a JavaScript web framework for backend development.
+Not too young to make you miss a train.
+Nothing has been the matter.
+Now and again, Annie came up with a handful of alder-currants.
+Now he was bottled up.
+Nowadays both the belief and the custom have changed in many respects.
+Oaks are much rarer and appear to be on the decline.
+Oh, Bella, I wish I didn’t have to.
+Oh, but she is, though.
+Oh, how glad I am to get here!
+Oh, you are so kind to me.
+On the margin of every pool may be found the spotted snakeweed.
+One would like to know more about this.
+Only this shimmeriness is the real living.
+Other people have claimed kinship with the sun, such as the Incas of Peru.
+Our systems will encrypt and hash your password for security.
+Paul was keeping someone waiting.
+Please, mum, it is true.
+Quietly as we came into the bank, they heard or saw us.
+Researchers are taking inspiration from biological worlds to design the next generation of tech.
+Rotary is entirely without precedent in the history of clubdom.
+Rugby is a minority sport.
+She clasped the verandah post to keep her from falling in a swoon.
+She could see an extensive field of snow through the gap in the hedge.
+She detected an underneath feeling of weariness about him.
+She is some good woman anxious to earn four thousand francs.
+She saw the men upon the threshold.
+She stopped singing and started to listen.
+She was built primarily to sail.
+She was going to hear also.
+She was in earnest now.
+Similar priestly kings are found on the west coast of Africa.
+So you have carried your intention into effect.
+Some new technologies are disruptive and shake up the way an entire industry works.
+Sometimes a player raises on a single pair and a kicker.
+Sometimes an appeal is made to the pity of the gods.
+Sometimes cold callers use a fake caller id number. Be wary.
+Stress in the French of today is independent of length and pitch.
+Suresh Raina scored a century.
+Tacitly, she acquiesced in what he felt.
+Tell me frankly, Jeeves, are you in pretty good shape mentally?
+Text to speech systems sounds less robotic than they used to.
+That's the Dead March from 'Saul'.
+The Fire People, like ourselves, lived in caves.
+The Spencer girls gave it up for a newer trick.
+The advantage of prepay systems is you can keep a tab of your expenses.
+The analyst dissected the report and found some mistakes in the presented viewpoints.
+The art of fugue can be mastered thoroughly by dint of laborious application.
+The business of government in the villages is conducted by subordinate chiefs.
+The container is full to the brim.
+The dear Isaac is now dosing himself with the mustard of Dijon.
+The dried remains of the flowers.
+The earth loses its privilege as a framework of reference.
+The farmer looks to the height of his corn on St. George's Day.
+The first knife deflected the images formed by the second.
+The floor mat was covered in filth.
+The frightened mother hastens to the roof of the house.
+The general paraded his troops at such a place.
+The house was re-mortgaged to finance a business venture.
+The king repaired with the rest of the company to the alehouse.
+The lane was never dusty, and now it is perfectly dry.
+The last enemy had gone.
+The loss occasioned by the cutters sharpening chalk is considerable during a season.
+The mango grows luxuriantly in the tropical regions of Brazil.
+The meal went rather brutally.
+The men, accordingly, were drawn up in line.
+The municipalities assembled for the assessment of individuals.
+The newcomer giggled with renewed vigour.
+The phone obstinately refuses to yield up any more sound.
+The pious workman had to imitate the ancient ware as well as he could.
+The powers thus personified will be rendered more productive by the ceremony.
+The present Library became at once very considerable.
+The real king in the body of the ape sow his chance.
+The sacred fire is regarded as the center of the village.
+The snapback snaps the ball back with his hands.
+The song and the tramping had ceased.
+The three walked in silence.
+The toddler became hyper after he ate some chocolate.
+The town is now in the following year.
+The tree fell with a crash into the gulf.
+The waggoner was at our coach-door.
+The windscreen of the car became iced up overnight.
+The woman is a servant in the queen's bedchamber.
+Their issue by these strangers sat on the throne.
+Then in a flash Callum understood.
+Then there is no more to be said.
+There are a thousand questionable thoughts rushing at once upon my mind.
+There are shown some dozen or two scale designs.
+There are some very rare instances of a horse having digital extremities.
+There are two of this school reactions.
+There is a man in your police station.
+There should have been joy-bells and Venetian masts with streamers and flags.
+There was a strong door, which was shut and locked..
+There was no cover for a tomtit in those bald green places.
+There's a cab at the door.
+There's nothing preventing you from learning to play the guitar.
+Therefore, my friends, I wish for peace, upon you and upon yours.
+There’s the young lady’s footsteps.
+These particulars were communicated to Captain Newman by Mr. W. E. Thomas.
+They are the elect to whom beautiful things mean only beauty.
+They did not know what things were really worth.
+They don't want anyone to have to deal with what they're dealing with.
+They felt for her on such occasions the deepest respect.
+They had an argument and aren't talking to each other.
+They lit a candle in memory of their dear friend.
+They only get in the way.
+They ran the canoe in and climbed the high earth bank.
+They say that Macdonald, Lord of the Isles, carried this stone about with him.
+They thought he wish to carry off their shadows in a little box.
+They will treat me with more respect now, I guess.
+They're not only in the end of the creeks.
+This continued until they ran out of plays.
+This is an aggregate score.
+This is cutting edge stuff!.
+This is so last century.
+This is the crown, the keystone of this heavenly edifice.
+This only has a single core processor.
+This other gentleman is in the preaching line, I think?
+This was a new tract of life suddenly opened before her.
+This was very natural if they desired the dead man to be born again.
+This would monetize gold again.
+Those who sowed the seed have been astonished.
+Tight controls are in effect to prevent software piracy.
+Time had little altered his person either.
+To a man love is merely the icing on the cake of life.
+To all appearances we are in a fairly tight place.
+To me it looks like a push-over.
+To prevent this, they consult medicine-man before they fell a tree.
+To read the Bible through in one year, read three chapters each week day.
+Today that is true about criminals.
+Today, we're going to learn about psychology.
+Together they enjoyed the field of flowers.
+Tom is such a copycat.
+Tom rides a dragon around Boston.
+Tonight at dinner I have recommended Tuppy to lay off the food.
+Too many philosophers and preachers have announced themselves to be in possession of truth.
+Traffic lights ensure we avoid crashes at junctions.
+Unethical companies take an exploitative approach to hiring people to keep wages low.
+Usually they sleep a night or two at the palace.
+Venezuela and Ecuador seceded from the united Republic.
+Was she now to endure the ignominy of his abandoning her?
+We Woosters can bite the bullet.
+We have also neglected to point out the highlights.
+We have two independent lines of proof that Saturn was supposed to be married.
+We know all that there is to be known.
+We may be helping toward furnishing the home.
+We need to map the topology of these networks.
+We shall return home this day week.
+We should have thought ourselves in heaven!
+We work hard to always be on the cutting edge of techniques.
+Well, time does fly indeed!
+What happened happened, and it was no good kicking against the pricks.
+What has she been doing to you?
+What is it, my own Darcey?
+What is the reason for the authority of her role?
+What will satisfy you for the trouble of producing it?
+What's the name of that dodgy bridge?
+Whatever he might say Dot was happy now.
+When are you going to that place?
+Where can I possibly move to, sir?
+Where do you think the world came from?
+Where is he? asked the Stork.
+Where is the pidgin english section?
+While the inspiration lasts, he may eat nothing cooked by fire.
+Whispering, they both go in together.
+Who is the Redeemer of God’s elect?
+Who should suffer but myself?
+Who's that at my door?
+Why are those needles and pins sticking out of your head?
+Why did you buy a cuckoo clock?
+Why, you never mean to say.
+Yes, do you know it?
+You are good, accomplished, and beautiful as an angel.
+You are in a very doubting mood.
+You better not come in with me.
+You can lie as snug here as if you were in a moss-hole.
+You have done yourself no good by it.
+You have severe pain on the outside and inside of your right leg.
+You just have to go by rules.
+You know I don't intend to be responsible.
+You must draw a line somewhere, and I draw it at feathers.
+You should make the most of your hopes, wishes and desires.
+You were going to run off in my ship, eh?
+You were too interested in other things to have any eyes.
+You will therefore not let one word of it transpire.
+You won't mind my calling you Comrade, will you?
+Young Edmunds was suspected, with three companions.
+Your new mouse trap doesn't seem much of an advance.
+You’re so sheltered; things grow big and tender, and then die.

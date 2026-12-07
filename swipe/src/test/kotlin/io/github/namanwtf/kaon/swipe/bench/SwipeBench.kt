@@ -1,0 +1,226 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package io.github.namanwtf.kaon.swipe.bench
+
+import io.github.namanwtf.kaon.prediction.KdicDictionary
+import io.github.namanwtf.kaon.prediction.WordFlags
+import io.github.namanwtf.kaon.swipe.SwipeEngine
+import io.github.namanwtf.kaon.swipe.SwipeEngineTest
+import io.github.namanwtf.kaon.swipe.SwipeLayout
+import io.github.namanwtf.kaon.swipe.SwipeLexicon
+import io.github.namanwtf.kaon.swipe.SwipeLexiconBuilder
+import io.github.namanwtf.kaon.swipe.SwipeTestData
+import io.github.namanwtf.kaon.swipe.SwipeTestData.doubles
+import io.github.namanwtf.kaon.swipe.SyntheticSwipes
+import io.github.namanwtf.kaon.swipe.WordFolding
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import java.io.File
+import java.lang.management.ManagementFactory
+import java.util.Locale
+import kotlin.math.pow
+
+/**
+ * Kaon Bench, swipe part (docs/BENCHMARK.md, "Swipe"). Runs only with `./gradlew kaonBench` (system property kaon.bench=run).
+ *
+ * The lexicon is built from the shipped dictionary exactly as the keyboard builds it (`KdicSwipeWordSource.words` in the app:
+ * every word that is not flagged offensive, most frequent first), on the QWERTY layout of the existing synthetic benchmark
+ * (1080 x 480 px). Strokes come from [SyntheticSwipes] at two noise levels; recorded strokes are the six the repository has.
+ * A word is right when the engine's first (top-1) or one of its first three (top-3) words is the word, case ignored.
+ */
+class SwipeBench {
+    private val out = BenchOut("swipe")
+
+    private val layout: SwipeLayout by lazy {
+        val g = SwipeTestData.goldenLayout
+        SwipeLayout(g.letters, g.centersX, g.centersY, 0f, 0f, 1080f, 480f, 108f)
+    }
+
+    private val dictDir = listOf("../app/src/main/assets/dicts", "app/src/main/assets/dicts").map(::File).first { it.isDirectory }
+    private val corpusDir = listOf("../prediction/src/test/resources", "prediction/src/test/resources").map(::File).first { it.isDirectory }
+
+    /** What `KdicSwipeWordSource.words` gives the keyboard (kept equal by hand: six lines). */
+    private fun words(dict: KdicDictionary): List<Pair<String, Int>> {
+        val list = ArrayList<Pair<String, Int>>(dict.wordCount)
+        dict.forEachEntry { _, display, frequency, flags -> if (flags and WordFlags.OFFENSIVE == 0 && frequency > 0) list += display to frequency }
+        list.sortByDescending { it.second }
+        return list
+    }
+
+    class Level(val id: String, val landingSd: Double, val overshoot: Double)
+
+    private val levels = listOf(Level("std", 0.18, 0.0), Level("sloppy", 0.30, 0.35))
+
+    private val cpu = ManagementFactory.getThreadMXBean()
+    private fun now() = if (cpu.isCurrentThreadCpuTimeSupported) cpu.currentThreadCpuTime else System.nanoTime()
+
+    class Score {
+        var n = 0
+        var top1 = 0
+        var top3 = 0
+        var w = 0.0
+        var w1 = 0.0
+        var w3 = 0.0
+        fun add(rank: Int, weight: Double = 1.0) {
+            n++; w += weight
+            if (rank == 0) { top1++; w1 += weight }
+            if (rank in 0..2) { top3++; w3 += weight }
+        }
+    }
+
+    private fun rank(engine: SwipeEngine, t: SyntheticSwipes.Trace, lex: SwipeLexicon, word: String, layout: SwipeLayout = this.layout): Int =
+        engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 5).indexOfFirst { it.surface.equals(word, ignoreCase = true) }
+
+    @Test fun swipe() {
+        assumeTrue("run with ./gradlew kaonBench", System.getProperty("kaon.bench") == "run")
+        val neural = SwipeEngine.withBundledModel()
+        val geometric = SwipeEngine.geometricOnly()
+        try {
+            check(neural.usesNeuralModel) { "the bundled model did not load: ${neural.neuralFailure}" }
+            for (lang in listOf("en", "hi-latn")) run(lang, neural, geometric)
+            recorded(neural)
+        } finally {
+            neural.close()
+            geometric.close()
+        }
+        out.write()
+    }
+
+    private fun run(lang: String, neural: SwipeEngine, geometric: SwipeEngine) {
+        val dict = KdicDictionary.read(File(dictDir, "$lang.kdic").readBytes())
+        val list = words(dict)
+        val t0 = System.nanoTime()
+        val lex = SwipeLexiconBuilder.build(layout.letters, list)
+        val buildMs = (System.nanoTime() - t0) / 1e6
+        out.put("swipe.$lang.lexicon_build_ms", buildMs)
+        out.put("swipe.$lang.lexicon_mb", lex.approxMemoryBytes() / 1e6)
+        out.put("swipe.$lang.lexicon_words", list.size.toDouble())
+
+        // the 10 000 most frequent words that are a swipe (two keys or more), each once
+        val top = ArrayList<Pair<String, String>>() // word, key path
+        val freq = HashMap<String, Int>()
+        for ((w, f) in list) {
+            if (top.size >= 10_000) break
+            val path = WordFolding.fold(w, lex::columnOf) ?: continue
+            if (path.toSet().size < 2) continue
+            top += w to path
+            freq[w] = f
+        }
+        // the words of the held-out sentences, as they come
+        val sentences = heldOut(lang)
+        val running = ArrayList<Pair<String, String>>()
+        var oneKey = 0
+        var oov = 0
+        for (s in sentences) for (w in s) {
+            val path = WordFolding.fold(w, lex::columnOf) ?: continue
+            if (path.toSet().size < 2) { oneKey++; continue }
+            if (!dict.contains(w.lowercase(Locale.ROOT).replace('’', '\''))) oov++
+            running += w to path
+        }
+        out.put("swipe.$lang.heldout_words", running.size.toDouble())
+        out.put("swipe.$lang.heldout_oov_pct", 100.0 * oov / running.size.coerceAtLeast(1))
+        out.put("swipe.$lang.heldout_one_key_words", oneKey.toDouble())
+
+        for ((engineId, engine) in listOf("neural" to neural, "geometric" to geometric)) {
+            if (engineId == "geometric" && lang != "en") continue
+            for ((li, level) in levels.withIndex()) {
+                val gen = SyntheticSwipes(layout, 20261207L + li * 101 + lang.hashCode(), level.landingSd, level.overshoot)
+                val s = Score()
+                val times = ArrayList<Double>()
+                // warm up (JIT, native session)
+                for ((w, p) in top.take(30)) gen.generate(p)?.let { rank(engine, it, lex, w) }
+                for ((w, p) in top) {
+                    val t = gen.generate(p) ?: continue
+                    val c0 = now()
+                    val r = rank(engine, t, lex, w)
+                    times += (now() - c0) / 1e6
+                    s.add(r, 10.0.pow(freq[w]!! / 32.0))
+                }
+                val key = "swipe.$lang.$engineId.$level.top10k".replace("$level", level.id)
+                out.put("$key.top1", 100.0 * s.top1 / s.n)
+                out.put("$key.top3", 100.0 * s.top3 / s.n)
+                out.put("$key.usage_top1", 100.0 * s.w1 / s.w)
+                out.put("$key.usage_top3", 100.0 * s.w3 / s.w)
+                out.put("$key.n", s.n.toDouble())
+                if (level.id == "std") {
+                    times.sort()
+                    out.put("swipe.$lang.$engineId.decode_cpu_ms_p50", times[times.size / 2])
+                    out.put("swipe.$lang.$engineId.decode_cpu_ms_p95", times[(times.size * 95) / 100])
+                }
+                val h = Score()
+                for ((w, p) in running) {
+                    val t = gen.generate(p) ?: continue
+                    h.add(rank(engine, t, lex, w))
+                }
+                val hk = "swipe.$lang.$engineId.${level.id}.heldout"
+                out.put("$hk.top1", 100.0 * h.top1 / h.n.coerceAtLeast(1))
+                out.put("$hk.top3", 100.0 * h.top3 / h.n.coerceAtLeast(1))
+                out.put("$hk.n", h.n.toDouble())
+                println("SWIPE-BENCH $lang $engineId ${level.id}: top10k ${s.top1}/${s.top3} of ${s.n}, held-out ${h.top1}/${h.top3} of ${h.n}")
+            }
+        }
+    }
+
+    /** The held-out sentences of the bench for [lang] (docs/BENCHMARK.md, "Text"), as words. */
+    private fun heldOut(lang: String): List<List<String>> {
+        val files = when (lang) {
+            "en" -> listOf("replay_chat_en.txt", "replay_prose_en.txt", "replay_lower_en.txt", "bench/cv_en.txt")
+            "hi-latn" -> listOf("hinglish_corpus.txt")
+            else -> error(lang)
+        }
+        val word = Regex("[\\p{L}][\\p{L}'’]*")
+        return files.flatMap { f ->
+            File(corpusDir, f).readLines()
+                .takeWhile { !it.startsWith("## ") } // the Hinglish file's typo pairs follow its messages
+                .filter { it.isNotBlank() && !it.startsWith("#") }
+                .map { line -> word.findAll(line).map { it.value.trimEnd('\'', '’') }.toList() }
+        }
+    }
+
+    /** The recorded strokes of the repository: two of swipes.jsonl and the four beam cases of ctc_golden.json. */
+    private fun recorded(engine: SwipeEngine) {
+        val dict = KdicDictionary.read(File(dictDir, "en.kdic").readBytes())
+        val list = words(dict)
+        var n = 0
+        var top1 = 0
+        var top3 = 0
+        val grid = SwipeEngineTest.gridLayout()
+        val gridLex = SwipeLexiconBuilder.build(grid.letters, list)
+        for (line in SwipeTestData.resource("swipes.jsonl").lines().filter { it.isNotBlank() }) {
+            val o = Json.parseToJsonElement(line).jsonObject
+            val word = o["word"]!!.jsonPrimitive.content
+            val c = o["curve"]!!.jsonObject
+            val x = c["x"]!!.jsonArray.doubles(); val y = c["y"]!!.jsonArray.doubles(); val t = c["t"]!!.jsonArray.doubles()
+            val r = engine.decode(FloatArray(x.size) { x[it].toFloat() }, FloatArray(x.size) { y[it].toFloat() }, LongArray(x.size) { t[it].toLong() }, x.size, grid, gridLex, 5)
+                .indexOfFirst { it.surface.equals(word, true) }
+            n++; if (r == 0) top1++; if (r in 0..2) top3++
+        }
+        val goldenLex = SwipeLexiconBuilder.build(SwipeTestData.goldenLayout.letters, list)
+        for (case in SwipeTestData.golden["cases"]!!.jsonArray.map { it.jsonObject }.filter { it["kind"]!!.jsonPrimitive.content == "beam" }) {
+            val word = case["name"]!!.jsonPrimitive.content.removePrefix("model_")
+            val p = case["points"]!!.jsonObject
+            val x = p["x"]!!.jsonArray.doubles(); val y = p["y"]!!.jsonArray.doubles(); val t = p["t"]!!.jsonArray.doubles()
+            val r = engine.decode(FloatArray(x.size) { x[it].toFloat() }, FloatArray(x.size) { y[it].toFloat() }, LongArray(x.size) { t[it].toLong() }, x.size, SwipeTestData.goldenLayout, goldenLex, 5)
+                .indexOfFirst { it.surface.equals(word, true) }
+            n++; if (r == 0) top1++; if (r in 0..2) top3++
+        }
+        out.put("swipe.en.recorded.n", n.toDouble())
+        out.put("swipe.en.recorded.top1", top1.toDouble())
+        out.put("swipe.en.recorded.top3", top3.toDouble())
+    }
+}
+
+/** The numbers of one module's part of the bench, written as `id<TAB>value` lines for the app's part to collect. */
+class BenchOut(private val part: String) {
+    private val values = LinkedHashMap<String, Double>()
+    fun put(id: String, value: Double) { values[id] = value }
+    fun write() {
+        val dir = File(System.getProperty("kaon.benchOut") ?: "build/kaon-bench").also { it.mkdirs() }
+        File(dir, "$part.tsv").writeText(values.entries.joinToString("") { "${it.key}\t${it.value}\n" })
+    }
+}

@@ -267,3 +267,31 @@ dependencies {
     testImplementation("androidx.test:core:1.7.0")
     testImplementation("androidx.compose.ui:ui-test-junit4")
 }
+
+// Kaon Bench (docs/BENCHMARK.md): `./gradlew kaonBench` runs the :prediction and :swipe parts, then this module's unit tests
+// of the package io.github.namanwtf.kaon.bench only, with the system property that switches the bench on (the ordinary test
+// tasks skip it). `-Pkaon.benchBaseline=update` makes the new numbers the baseline of the regression check.
+val kaonBenchRequested = gradle.startParameter.taskNames.any { it == "kaonBench" || it.endsWith(":kaonBench") }
+tasks.withType<Test>().configureEach {
+    if (name == "testDebugUnitTest" && kaonBenchRequested) {
+        filter.includeTestsMatching("io.github.namanwtf.kaon.bench.*")
+        systemProperty("kaon.bench", "run")
+        systemProperty("kaon.benchOut", rootProject.layout.buildDirectory.dir("kaon-bench").get().asFile.absolutePath)
+        systemProperty("kaon.benchBaseline", (project.findProperty("kaon.benchBaseline") ?: "").toString())
+        systemProperty("kaon.benchDebug", (project.findProperty("kaon.benchDebug") ?: "").toString())
+        // the commit the numbers belong to, for the report (the test itself runs no processes)
+        val gitSha = providers.exec { commandLine("git", "rev-parse", "--short=12", "HEAD"); isIgnoreExitValue = true }.standardOutput.asText
+        val gitStatus = providers.exec { commandLine("git", "status", "--porcelain", "--untracked-files=no"); isIgnoreExitValue = true }.standardOutput.asText
+        systemProperty("kaon.benchGit", gitSha.get().trim())
+        systemProperty("kaon.benchGitStatus", gitStatus.get())
+        maxHeapSize = "2g"
+        outputs.upToDateWhen { false }
+        testLogging { showStandardStreams = true }
+        mustRunAfter(":prediction:kaonBench", ":swipe:kaonBench")
+    }
+}
+tasks.register("kaonBench") {
+    description = "Kaon Bench: measures prediction, auto-correct, swipe, flick, emoji and cost (see docs/BENCHMARK.md)"
+    group = "verification"
+    dependsOn(":prediction:kaonBench", ":swipe:kaonBench", "testDebugUnitTest")
+}
