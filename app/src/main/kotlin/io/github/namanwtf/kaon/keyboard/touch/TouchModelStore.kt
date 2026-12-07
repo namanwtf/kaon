@@ -137,7 +137,8 @@ class TouchModelStore(
     /** What the settings show: how many keyboard sizes and about how many taps were learned. Reads the file if needed. */
     fun summary(): Summary {
         loadNow()
-        return Summary(model.profileNames.size, model.totalTaps)
+        // one keyboard per layout and width: its key arrangements (split or whole, a field's keys) are not counted apart
+        return Summary(model.profileNames.mapTo(HashSet()) { TouchKeys.keyboardOf(it) }.size, model.totalTaps)
     }
 
     data class Summary(val keyboards: Int, val taps: Long)

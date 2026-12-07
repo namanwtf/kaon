@@ -3,9 +3,10 @@ package io.github.namanwtf.kaon.keyboard.touch
 import java.util.Locale
 
 /**
- * Where this user's taps land on each letter key, learned on the phone only ("Learn how you type"). One [Profile] per layout and
- * keyboard width, because the folded outer screen and the unfolded inner screen are typed on with different thumbs and keys of a
- * different size, and so is a phone turned sideways.
+ * Where this user's taps land on each letter key, learned on the phone only ("Learn how you type"). One [Profile] per layout,
+ * arrangement of its keys (whole or split, the key set) and keyboard width, because the folded outer screen and the unfolded
+ * inner screen are typed on with different thumbs and keys of a different size, and so is a phone turned sideways or a keyboard
+ * split in two halves.
  *
  * For each letter key a profile keeps how far from the key's centre the taps fall (in key widths and key heights, so a profile
  * does not depend on pixels) and how widely they spread, as a running average that forgets: after [MAX_WEIGHT] taps on a key
@@ -13,9 +14,10 @@ import java.util.Locale
  * half as much. All the keys of a profile together also keep one average, so a thumb that lands low on every key is learned
  * quickly, before each key has enough taps of its own.
  *
- * What is stored: per profile its name (layout id and width class, for example `en_qwerty|w416`), the day it was last used, how
- * many taps it learned from, and per letter key six numbers, the keys in alphabetical order. No text, no order of taps or of
- * keys, no time of day. The file is [serialize]'s text, at most a few tens of kilobytes.
+ * What is stored: per profile its name (layout id, key arrangement and width class, for example
+ * `en_qwerty|full.1a2b3c4d|w416`), the day it was last used, how many taps it learned from, and per letter key six numbers
+ * (keyed by its label, or "label#id" for the right-hand copy of a key on both halves), the keys in alphabetical order. No text,
+ * no order of taps or of keys, no time of day. The file is [serialize]'s text, at most a few tens of kilobytes.
  *
  * At most [MAX_PROFILES] profiles are kept; when another is needed, the one used longest ago goes (asking for a profile with
  * [find] or [profile] counts as using it).
@@ -306,10 +308,11 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
         internal const val GLOBAL = MAX_KEYS
 
         /**
-         * Layouts and widths remembered; the least recently used goes first. A foldable alone can use eight (two screens, upright
-         * and sideways, two languages), and one-handed and split-screen widths add to it.
+         * Layouts, key arrangements and widths remembered; the least recently used goes first. A foldable alone can use eight
+         * (two screens, upright and sideways, two languages); one-handed and split-screen widths add to it, and so do the key
+         * arrangements of [TouchKeys.bind]'s variant (split or whole, the number row, an email or web address field's keys).
          */
-        const val MAX_PROFILES = 12
+        const val MAX_PROFILES = 24
 
         /** Past this many taps a key's average stops speeding up: it keeps adapting, slowly. */
         const val MAX_WEIGHT = 120f
@@ -334,10 +337,11 @@ class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() /
         const val HALF_LIFE_DAYS = 60.0
         private const val MAX_AGE_DAYS = 36_500L
         private const val MAX_NAME = 80
-        private const val MAX_LABEL = 8
+        /** A key's label, or "label#id" for the second copy of a key on a split keyboard ([TouchKeys.slotNameFor]). */
+        private const val MAX_LABEL = 16
         private const val MAX_TAPS = 1_000_000_000L
 
-        /** Far more than [serialize] ever writes (12 profiles of 64 keys is about 45 KB). */
+        /** Far more than [serialize] ever writes (24 profiles of 64 keys is about 90 KB). */
         const val MAX_FILE_BYTES = 256 * 1024
     }
 }

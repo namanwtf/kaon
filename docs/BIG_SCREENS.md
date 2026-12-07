@@ -203,7 +203,8 @@ known variants so that an accidental change to the hash fails.
 once and for the left copy or piece; for the right copy of a repeated key or the right piece of the space bar, the number
 of keys on the whole page plus that index. On a whole keyboard it is the key's index. It is stable for the same key while
 the variant is the same. `KeyboardView.stableKeyId(index)` is the index on the whole page for both copies: use it for what
-a key means, and `touchKeyId` with the variant for how it is pressed.
+a key means, and `touchKeyId` with the variant for how it is pressed. "Learn how you type" does exactly that: its profile
+is `layout|variant|wNNN` and each copy of a repeated key learns on its own (see [LEARNING_STYLE.md](LEARNING_STYLE.md)).
 
 ### Limits
 

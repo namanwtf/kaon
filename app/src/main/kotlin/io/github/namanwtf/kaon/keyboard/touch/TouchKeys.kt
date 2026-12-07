@@ -59,14 +59,17 @@ class TouchKeys(
 
     /** Per key index: a letter key, and its learned offset and spread in pixels (valid while [seenVersion] is current). */
     private var letter = BooleanArray(0)
+    /** Per key index: the name its taps are learned under in the profile ([slotNameFor]). */
+    private var slot = arrayOfNulls<String>(0)
     private var offX = FloatArray(0)
     private var offY = FloatArray(0)
     private var sprX = FloatArray(0)
     private var sprY = FloatArray(0)
     private var trained = false
 
-    // the word being typed: the label of each tapped letter key and where the tap landed (key units)
+    // the word being typed: the label of each tapped letter key, the name it learns under, and where the tap landed (key units)
     private val pendingLabel = arrayOfNulls<String>(MAX_WORD)
+    private val pendingSlot = arrayOfNulls<String>(MAX_WORD)
     private val pendingX = FloatArray(MAX_WORD)
     private val pendingY = FloatArray(MAX_WORD)
     private var pendingCount = 0
@@ -77,29 +80,33 @@ class TouchKeys(
     private var pendingClears = 0L
 
     // the last finished word, learned once the next word begins without a backspace
-    private val stagedLabel = arrayOfNulls<String>(MAX_WORD)
+    private val stagedSlot = arrayOfNulls<String>(MAX_WORD)
     private val stagedX = FloatArray(MAX_WORD)
     private val stagedY = FloatArray(MAX_WORD)
     private var stagedCount = 0
     private var stagedProfile: String? = null
     private var stagedClears = 0L
 
-    /** The name of the profile in use ("en_qwerty|w416"), or null on a page that is not a letters page; for tests. */
+    /** The name of the profile in use ("en_qwerty|full.1a2b3c4d|w416"), or null on a page that is not a letters page; for tests. */
     val currentProfile: String? get() = profileName
 
     /**
      * The view laid out [layout] into [geometry] (after every measure; not on a touch). [areaWidthDp] is the width of the keys'
      * area in dp: keyboards of a different width (outer and inner screen, sideways, one-handed) learn separately. [variant] names
-     * a different arrangement of the same layout (for example a split keyboard, "split"): each variant learns separately too.
+     * the arrangement of the keys ([io.github.namanwtf.kaon.keyboard.KeyboardView.geometryVariant]: whole or split, and the key
+     * set): each variant learns separately too. [keyId] gives each key on screen its own id under that variant
+     * ([io.github.namanwtf.kaon.keyboard.KeyboardView.touchKeyId]); a key whose label another key on screen also shows (the
+     * two copies of G of a split keyboard) learns under that id ([slotNameFor]), so each copy learns for its own thumb.
      * Nothing assumes that a row spans the whole width: keys are known by their label, taps are measured from their own key's
-     * centre in key widths and heights, and a boundary only moves between two keys that touch (see [adjacent]).
+     * centre in key widths and heights, and a boundary only moves between two keys that touch on the same half (see [adjacent]).
      */
-    fun bind(layout: KeyboardLayout, geometry: KeyboardGeometry, areaWidthDp: Float, variant: String = "") {
+    fun bind(layout: KeyboardLayout, geometry: KeyboardGeometry, areaWidthDp: Float, variant: String = "", keyId: (Int) -> Int = { it }) {
         this.layout = layout
         this.geometry = geometry
         val n = layout.keys.size
         if (letter.size < n) {
             letter = BooleanArray(n); offX = FloatArray(n); offY = FloatArray(n); sprX = FloatArray(n); sprY = FloatArray(n)
+            slot = arrayOfNulls(n)
         }
         var letters = 0
         for (i in 0 until n) {
@@ -107,7 +114,11 @@ class TouchKeys(
             letter[i] = k.type == KeyType.LETTER && k.text.isNotEmpty()
             if (letter[i]) letters++
         }
-        for (i in n until letter.size) letter[i] = false
+        for (i in n until letter.size) {
+            letter[i] = false
+            slot[i] = null
+        }
+        for (i in 0 until n) slot[i] = if (letter[i]) slotNameFor(layout, i, keyId) else null
         profileName = if (layout.isLetterPage && letters >= MIN_LETTERS && areaWidthDp > 0f) profileNameFor(layout.id, areaWidthDp, variant) else null
         profile = null
         seenVersion = -1L
@@ -127,14 +138,14 @@ class TouchKeys(
             if (r < g.rowCount - 1) {
                 val b = g.rowHitBottomOf(r)
                 val below = g.keyAt(x, b + 0.5f)
-                if (below >= 0 && below < letter.size && letter[below] && g.rowOf(below) == r + 1 &&
+                if (below >= 0 && below < letter.size && letter[below] && g.rowOf(below) == r + 1 && g.onRightHalf(below) == g.onRightHalf(k) &&
                     y >= moved(b, g.centerY(k), g.centerY(below), offY[k], offY[below], sprY[k], sprY[below], minOf(g.keyHeight(k), g.keyHeight(below)))
                 ) k = below
             }
         } else if (r > 0) {
             val b = g.rowHitBottomOf(r - 1)
             val above = g.keyAt(x, b - 0.5f)
-            if (above >= 0 && above < letter.size && letter[above] && g.rowOf(above) == r - 1 &&
+            if (above >= 0 && above < letter.size && letter[above] && g.rowOf(above) == r - 1 && g.onRightHalf(above) == g.onRightHalf(k) &&
                 y < moved(b, g.centerY(above), g.centerY(k), offY[above], offY[k], sprY[above], sprY[k], minOf(g.keyHeight(k), g.keyHeight(above)))
             ) k = above
         }
@@ -155,11 +166,11 @@ class TouchKeys(
     }
 
     /**
-     * Keys [a] and [b] (left to right in one row) touch: nothing wider than half a key lies between them (the gap of a split
-     * keyboard, or a spacer, keeps its boundary where it is).
+     * Keys [a] and [b] (left to right in one row) touch: they are on the same half of a split keyboard and nothing wider than
+     * half a key lies between them (the gap of a split keyboard, however narrow, or a spacer keeps its boundary where it is).
      */
     private fun adjacent(g: KeyboardGeometry, a: Int, b: Int): Boolean =
-        g.left[b] - g.right[a] < 0.5f * minOf(g.keyWidth(a), g.keyWidth(b))
+        g.onRightHalf(a) == g.onRightHalf(b) && g.left[b] - g.right[a] < 0.5f * minOf(g.keyWidth(a), g.keyWidth(b))
 
     /**
      * The boundary [b] between a key centred at [c1] and the next one at [c2] (left to right, or top to bottom), moved to where
@@ -182,11 +193,11 @@ class TouchKeys(
         val n = minOf(l.keys.size, g.keyCount)
         for (i in 0 until n) {
             if (!letter[i]) continue
-            val slot = p.slotOf(l.keys[i].text)
-            offX[i] = p.offset(slot, true) * g.keyWidth(i)
-            offY[i] = p.offset(slot, false) * g.keyHeight(i)
-            sprX[i] = p.spread(slot, true) * g.keyWidth(i)
-            sprY[i] = p.spread(slot, false) * g.keyHeight(i)
+            val s = p.slotOf(slot[i] ?: l.keys[i].text)
+            offX[i] = p.offset(s, true) * g.keyWidth(i)
+            offY[i] = p.offset(s, false) * g.keyHeight(i)
+            sprX[i] = p.spread(s, true) * g.keyWidth(i)
+            sprY[i] = p.spread(s, false) * g.keyHeight(i)
         }
     }
 
@@ -215,6 +226,7 @@ class TouchKeys(
             return
         }
         pendingLabel[pendingCount] = l.keys[keyIndex].text
+        pendingSlot[pendingCount] = slot[keyIndex] ?: l.keys[keyIndex].text
         pendingX[pendingCount] = (x - g.centerX(keyIndex)) / g.keyWidth(keyIndex)
         pendingY[pendingCount] = (y - g.centerY(keyIndex)) / g.keyHeight(keyIndex)
         pendingCount++
@@ -241,7 +253,7 @@ class TouchKeys(
             pendingProfile == profileName && spells(word)
         if (ok) {
             for (i in 0 until pendingCount) {
-                stagedLabel[i] = pendingLabel[i]; stagedX[i] = pendingX[i]; stagedY[i] = pendingY[i]
+                stagedSlot[i] = pendingSlot[i]; stagedX[i] = pendingX[i]; stagedY[i] = pendingY[i]
             }
             stagedCount = pendingCount
             stagedProfile = pendingProfile
@@ -307,7 +319,7 @@ class TouchKeys(
         if (name == null || n == 0 || stagedClears != model.clears) return
         // asked of the model each time: it marks the profile used (so the one typed on most is never the one dropped)
         val p = model.profile(name)
-        for (i in 0 until n) model.learn(p, stagedLabel[i]!!, stagedX[i], stagedY[i])
+        for (i in 0 until n) model.learn(p, stagedSlot[i]!!, stagedX[i], stagedY[i])
         onLearned()
     }
 
@@ -330,10 +342,37 @@ class TouchKeys(
         /** Keyboard widths are put in classes of this many dp, so a few dp of inset do not make a new profile. */
         const val WIDTH_CLASS_DP = 16
 
-        /** "en_qwerty|w416", or with a variant "en_qwerty|split|w608". */
+        /**
+         * "en_qwerty|w416", or with a variant "en_qwerty|split-repeat.1a2b3c4d|w608": the keyboard's layout id, the geometry
+         * variant ([io.github.namanwtf.kaon.keyboard.KeyboardView.geometryVariant]) and the width class.
+         */
         fun profileNameFor(layoutId: String, areaWidthDp: Float, variant: String = ""): String {
             val w = Math.round(areaWidthDp / WIDTH_CLASS_DP) * WIDTH_CLASS_DP
             return if (variant.isEmpty()) "$layoutId|w$w" else "$layoutId|$variant|w$w"
+        }
+
+        /** The keyboard a profile is for, without its variant: "en_qwerty|w608" (what the settings count as one keyboard). */
+        fun keyboardOf(profileName: String): String {
+            val first = profileName.indexOf('|')
+            val last = profileName.lastIndexOf('|')
+            return if (first < 0 || first == last) profileName else profileName.substring(0, first) + profileName.substring(last)
+        }
+
+        /**
+         * The name the taps on key [index] of [layout] are learned under: its label, unless a letter key with the same label
+         * and a lower id ([keyId]) is on screen too (the right-hand copy of a key on both halves of a split keyboard), which
+         * learns as "label#id". So the whole keyboard and the left copies learn by their letters, and each copy of a repeated
+         * key for its own thumb.
+         */
+        internal fun slotNameFor(layout: KeyboardLayout, index: Int, keyId: (Int) -> Int): String {
+            val text = layout.keys[index].text
+            val id = keyId(index)
+            for (j in layout.keys.indices) {
+                if (j == index) continue
+                val o = layout.keys[j]
+                if (o.type == KeyType.LETTER && o.text == text && keyId(j) < id) return "$text#$id"
+            }
+            return text
         }
     }
 }

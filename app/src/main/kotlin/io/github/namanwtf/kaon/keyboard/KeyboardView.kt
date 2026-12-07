@@ -69,12 +69,16 @@ class KeyboardView(context: Context) : View(context) {
 
     val feedback = KeyFeedback(context)
 
-    /** "Learn how you type": which key a touch goes down on, and the taps it learns from; null = the keyboard's own detection. */
+    /**
+     * "Learn how you type": which key a touch goes down on, and the taps it learns from; null = the keyboard's own detection.
+     * Bound again after every layout pass, with the page's [geometryVariant] and [touchKeyId] (whole or split, the key set).
+     */
     var touchKeys: io.github.namanwtf.kaon.keyboard.touch.TouchKeys? = null
         set(value) {
             field = value
-            layout?.let { l -> if (laidOutWidth > 0) value?.bind(l, geometry, geometry.areaWidth / density) }
+            layout?.let { l -> if (laidOutWidth > 0) value?.bind(l, geometry, geometry.areaWidth / density, geometryVariant, touchIdOf) }
         }
+    private val touchIdOf: (Int) -> Int = { touchKeyId(it) }
 
     /** Called with every theme the view applies, including each step of a fade (the suggestion strip follows along). */
     var themeObserver: ((KeyboardTheme) -> Unit)? = null
@@ -677,7 +681,7 @@ class KeyboardView(context: Context) : View(context) {
             val unit = SplitSizing.halfPx(areaWidth - 2f * padH, density) / s.maxHalf
             geometry.layoutSplit(s, w.toFloat(), areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop, unit, unit * SplitSizing.REACH_KEYS)
         }
-        touchKeys?.bind(l, geometry, areaWidth / density)
+        touchKeys?.bind(l, geometry, areaWidth / density, geometryVariant, touchIdOf)
         hysteresis = rowHeight * 0.22f
         swipeSlop = maxOf(rowHeight * 0.9f, SWIPE_SLOP_TOUCH_SLOPS * touchSlop)
         longPressSlop = maxOf(rowHeight * 0.45f, 2f * touchSlop)

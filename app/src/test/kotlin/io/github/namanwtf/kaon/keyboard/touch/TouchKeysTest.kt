@@ -291,7 +291,8 @@ class TouchKeysTest {
         day += 60
         model.find("a|w416")
         assertEquals(50f, p.weightOf(TouchModel.GLOBAL), 0.5f, "half after 60 days unused")
-        for (i in 0 until 12) model.profile("l$i|w416")
+        // deliberate change at the split keyboard's wiring: the cap went from 12 to 24 (profiles are per key arrangement too)
+        for (i in 0 until TouchModel.MAX_PROFILES) model.profile("l$i|w416")
         assertEquals(TouchModel.MAX_PROFILES, model.profileNames.size)
         // a key keeps adapting, slowly: its weight is capped
         val q = model.profile("b|w416")
@@ -569,5 +570,85 @@ class TouchKeysTest {
         val back = TouchModelStore(dir, PredictionTestSupport.ManualScheduler(), readBytes = { f -> f.readBytes().reversedArray() })
         back.loadNow()
         assertEquals(listOf("x|w416"), back.model.profileNames)
+    }
+
+    @Test
+    fun aKeyShownTwiceLearnsUnderItsOwnIdAndTheFileKeepsIt() {
+        // "g" twice on one page (a split keyboard's left and right copy): ids as KeyboardView.touchKeyId gives them
+        val l = io.github.namanwtf.kaon.keyboard.LayoutParser.parse("xx_twice", "name: T\nlocale: en\n---\nq w e r t y u i o p\na s d f g g h j k l\n")
+        val ids = IntArray(l.keys.size) { it }
+        val second = l.keys.indices.filter { l.keys[it].text == "g" }[1]
+        ids[second] = 100 + l.keys.indices.first { l.keys[it].text == "g" }
+        val keyId: (Int) -> Int = { ids[it] }
+        assertEquals("g", TouchKeys.slotNameFor(l, l.keys.indices.first { l.keys[it].text == "g" }, keyId))
+        assertEquals("g#${ids[second]}", TouchKeys.slotNameFor(l, second, keyId))
+        assertEquals("q", TouchKeys.slotNameFor(l, 0, keyId))
+        // a whole page: every key by its label, as before
+        for (i in layout.keys.indices) if (layout.keys[i].type == KeyType.LETTER) assertEquals(layout.keys[i].text, TouchKeys.slotNameFor(layout, i) { it })
+        // the name survives a save and a load
+        val model = TouchModel { 20000L }
+        val p = model.profile("xx_twice|split-repeat.0000abcd|w848")
+        repeat(3) { model.learn(p, "g#${ids[second]}", -0.2f, 0f) }
+        val copy = TouchModel { 20000L }
+        copy.load(model.serialize())
+        val q = assertNotNull(copy.find("xx_twice|split-repeat.0000abcd|w848"))
+        assertEquals(3f, q.weightOf(q.slotOf("g#${ids[second]}")), 0.01f)
+        assertEquals(-1, q.slotOf("g"))
+    }
+
+    @Test
+    fun theSettingsCountOneKeyboardPerLayoutAndWidthWhateverItsVariants() {
+        assertEquals("en_qwerty|w848", TouchKeys.keyboardOf("en_qwerty|split-repeat.1a2b3c4d|w848"))
+        assertEquals("en_qwerty|w416", TouchKeys.keyboardOf("en_qwerty|w416"))
+        val store = TouchModelStore(PredictionTestSupport.tempDir(), PredictionTestSupport.ManualScheduler())
+        store.loadNow()
+        for (name in listOf("en_qwerty|full.00000001|w848", "en_qwerty|split-repeat.00000002|w848", "en_qwerty|full.00000003|w848",
+            "en_qwerty|full.00000001|w416", "de_qwertz|full.00000004|w416")) store.model.learn(store.model.profile(name), "a", 0f, 0f)
+        assertEquals(TouchModelStore.Summary(3, 5L), store.summary())
+    }
+
+    @Test
+    fun onASplitKeyboardWithANarrowGapNoLearnedEdgeCrossesOrEntersIt() {
+        // the split page with halves so wide that the gap is less than half a key: the keys either side of it would count as
+        // touching without the halves being told apart
+        val base = SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.LETTERS, FieldVariant.TEXT, false)
+        val split = assertNotNull(io.github.namanwtf.kaon.keyboard.SplitLayouts.build(base, repeatMiddle = true))
+        val w = 1200f
+        val unit = (w - 12f) / (2f * split.maxHalf + 0.3f)
+        val sg = KeyboardGeometry()
+        sg.layoutSplit(split, w, 0f, w, 150f, 10f, 10f, 6f, 8f, unit, unit * io.github.namanwtf.kaon.keyboard.SplitSizing.REACH_KEYS)
+        val l = split.layout
+        val keyId: (Int) -> Int = { i -> if (split.second[i]) base.keys.size + split.source[i] else split.source[i] }
+        val plain = TouchKeys(TouchModel { 20000L }).also { it.bind(l, sg, w, "split-repeat.test", keyId) }
+        for (dy in listOf(0.4f, -0.4f)) {
+            val model = TouchModel { 20000L }
+            val t = TouchKeys(model)
+            t.bind(l, sg, w, "split-repeat.test", keyId)
+            val p = model.profile(assertNotNull(t.currentProfile))
+            for (i in l.keys.indices) if (l.keys[i].type == KeyType.LETTER) {
+                // every key leans hard towards the middle, and up or down
+                val slot = TouchKeys.slotNameFor(l, i, keyId)
+                repeat(200) { model.learn(p, slot, if (sg.onRightHalf(i)) -0.4f else 0.4f, dy) }
+            }
+            var changed = 0
+            var y = 0f
+            while (y < sg.bottom[sg.keyCount - 1] + 10f) {
+                var x = 0f
+                while (x < w) {
+                    val k0 = plain.keyAt(x, y)
+                    val k = t.keyAt(x, y)
+                    if (k0 < 0) assertEquals(-1, k, "($x, $y) is in the empty middle")
+                    else {
+                        if (k != k0) changed++
+                        assertEquals(sg.onRightHalf(k0), sg.onRightHalf(k), "($x, $y): ${l.keys[k0].text} -> ${l.keys[k].text} across the gap")
+                        val own = sg.keyAt(x, sg.centerY(k))
+                        assertTrue(own >= 0 && sg.onRightHalf(own) == sg.onRightHalf(k), "($x, $y): ${l.keys[k].text} beyond its row's reach")
+                    }
+                    x += 2f
+                }
+                y += 2f
+            }
+            assertTrue(changed > 0)
+        }
     }
 }

@@ -11,14 +11,16 @@ the key it meant.
 
 **Where.** `keyboard/touch/`:
 
-* `TouchModel`: per profile, per key (by its label), an exponentially weighted mean and spread of where taps land, in units
+* `TouchModel`: per profile, per key (by its label; the right-hand copy of a key on both halves of a split keyboard as
+  `label#id`, see below), an exponentially weighted mean and spread of where taps land, in units
   of the key's own width and height (so it does not depend on where the key is on the screen). Each key is pulled towards the
   profile's average until it has its own taps (12 taps of prior), and the profile's average towards the key centre (25 taps).
   Offsets are capped at 0.4 of a key, spreads kept between 0.1 and 0.45. A weight stops growing at 120 taps, so the model
   follows a change of grip within a few hundred taps; the number of taps learned is counted apart from it, so Settings shows
-  the real count. A profile not used for 60 days counts half as much. At most 12 profiles of 64 keys: a foldable alone can
-  use eight (two screens, upright and sideways, two languages), and one-handed and split widths add to it. When a 13th is
-  needed, the profile used least recently goes (access order, so the keyboard used every day is never the one dropped).
+  the real count. A profile not used for 60 days counts half as much. At most 24 profiles of 64 keys: a foldable alone can
+  use eight (two screens, upright and sideways, two languages), one-handed and split widths add to it, and so do the key
+  arrangements of a profile's variant (whole or split, the number row, an email or web address field's keys). When a 25th
+  is needed, the profile used least recently goes (access order, so the keyboard used every day is never the one dropped).
 * `TouchKeys`: what the keyboard view asks instead of `KeyboardGeometry.keyAt`. A boundary between two letter keys of one
   row moves to where their learned distributions meet, by at most a quarter of the smaller key; the central half of every
   key is always that key, so no key can be lost. Rows, non-letter keys (space, shift, delete), other pages (symbols, emoji)
@@ -52,12 +54,24 @@ twice is learned as a word (as in 0.1.8), but it does not teach the keyboard to 
 fields, incognito fields (`IME_FLAG_NO_PERSONALIZED_LEARNING`, the keyboard's own incognito switch), fields that want no
 suggestions, or anywhere words are not learned today, and nothing before the file was read.
 
-**Screen sizes and variants.** A profile is named `layout|wNNN` by the layout and the keyboard's width in 16 dp classes
-(`en_qwerty|w416` on the outer screen of a foldable, `en_qwerty|w608` for the inner screen's comfortable width, a separate one
-for one-handed mode). A different key geometry gets its own profile by passing a variant to `TouchKeys.bind(layout,
-geometry, widthDp, variant)`: `en_qwerty|split|w608` for a split keyboard. Offsets are relative to each key, so a key that
-moved (split halves, a big-screen width) needs no conversion; a boundary moves only between keys less than half a key
-apart, so a split gap stays as it is.
+**Screen sizes and variants.** A profile is named `layout|variant|wNNN`: the layout's id, the keys' arrangement
+(`KeyboardView.geometryVariant`, see [BIG_SCREENS.md](BIG_SCREENS.md): `full.<hash>` for the whole keyboard,
+`split.<hash>` or `split-repeat.<hash>` for a split one, the hash of the keys as drawn) and the keyboard's width in 16 dp
+classes (`en_qwerty|full.1a2b3c4d|w416` on the outer screen of a foldable, `en_qwerty|split-repeat.5e6f7a8b|w848` for the
+inner screen split, a separate one for one-handed mode). The view binds `TouchKeys` again after every layout pass, so a new
+variant (the number row switched, a fold or unfold that splits or joins the keyboard, a field with other keys) takes its
+own profile at once, and a word whose taps began on another one is not learned. Folding and unfolding goes back to each
+profile as it was. Settings counts one keyboard per layout and width, whatever its variants.
+
+On a split keyboard each key on screen learns for its own thumb: the view passes `KeyboardView.touchKeyId`, and a key whose
+label another key on screen also has (the second G and V of "Repeat the middle keys") learns as `g#<id>`, the left copy as
+`g`. The space pieces are not letters and learn nothing. Offsets are relative to each key, so a key that moved (split
+halves, a big-screen width) needs no conversion. A boundary moves only between two letter keys on the same half, next to
+each other in a row or one above the other, so no learned edge moves a key across the gap or into it: the empty middle
+answers no key, and a key beside it reaches as far into it as `KeyboardGeometry.keyAt` lets it, never further. Swipe
+typing is not changed by what was learned (the stroke goes to the decoder as it was drawn, mapped onto the whole keyboard).
+Profiles named before this (`layout|wNNN`, never released) are no longer read; they fade and are dropped like any unused
+profile.
 
 **Reset.** Settings, Typing, "Reset how you type" (asks first) forgets every profile; "Clear learned words" on the privacy
 screen forgets it too.
