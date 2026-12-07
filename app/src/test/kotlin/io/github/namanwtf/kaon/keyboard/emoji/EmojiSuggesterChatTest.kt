@@ -81,17 +81,39 @@ class EmojiSuggesterChatTest {
     }
 
     @Test
-    fun aPhraseIsOfferedFromTheFourthLetterOfItsLastWordAndTakingItFinishesTheWord() {
+    fun aPhraseIsOfferedFromTheLetterTheDataAllowsAndTakingItFinishesTheWord() {
         typeWord("happy"); space("happy")
-        assertEquals(emptyList(), typeWord("bir"), "three letters are not enough")
-        assertEquals("🎂", typeWord("birt").firstOrNull())
+        assertEquals(emptyList(), typeWord("birt"), "birth is a word of its own, and so are the words it begins")
+        assertEquals("🎂", typeWord("birthd").firstOrNull(), "p6: only birthday begins like this")
         assertEquals("birthday", s.completion())
         assertEquals("🎂", typeWord("birthday").firstOrNull())
         assertNull(s.completion(), "a whole word needs no completion")
         fresh()
         typeWord("good"); space("good")
-        assertEquals("😴", typeWord("nigh").firstOrNull())
-        assertEquals("night", s.completion())
+        assertEquals(emptyList(), typeWord("nigh"), "night begins nightmare and nightly too: only the whole word")
+        assertEquals("😴", typeWord("night").firstOrNull())
+        assertNull(s.completion())
+    }
+
+    @Test
+    fun aTypedWordThatIsAWordOfItsOwnIsNeverFinishedAsALongerOne() {
+        // the last word of a phrase is offered early only where no common word, the typed letters included, begins like it
+        val cases = listOf(
+            "have a good week" to "weekend", "happy holiday" to "holidays", "safe travel" to "travels", "sweet dream" to "dreams",
+            "just land" to "landed", "so hung" to "hungry", "happy thank" to "thanksgiving", "good after" to "afternoon",
+            "merry christ" to "christmas",
+        )
+        for ((typed, longer) in cases) {
+            fresh()
+            val shown = sentence(typed)
+            assertTrue(s.completion() == null, "\"$typed\" would become \"$longer\" (shown: $shown)")
+        }
+        // and the wrong emoji are not offered while those words are typed
+        fresh(); assertTrue("🍽️" !in sentence("so hung"))
+        fresh(); assertTrue("🦃" !in sentence("happy thank"))
+        fresh(); assertTrue("☀️" !in sentence("good after"))
+        fresh(); assertTrue("🎄" !in sentence("merry christ"))
+        fresh(); assertTrue("🎄" in sentence("merry christm"), "from the letter that makes it christmas")
     }
 
     @Test
@@ -182,6 +204,64 @@ class EmojiSuggesterChatTest {
         assertEquals(listOf("❤️", "😍"), typeWord("love"), "another word right after is fine")
         space("love")
         assertEquals(listOf("🍕"), typeWord("pizza"), "once something else was offered in between, it may come again")
+    }
+
+    @Test
+    fun anIgnoredOfferIsHeldBackForTheRestOfItsSentenceOnly() {
+        typeWord("pizza"); space("pizza")
+        typeWord("and"); space("and")
+        assertEquals(emptyList(), typeWord("pizza"), "the same sentence")
+        space("pizza")
+        endSentence() // "." or the message was sent: no word at the cursor
+        assertEquals(listOf("🍕"), typeWord("pizza"), "a new sentence may have it again")
+        space("pizza")
+        // also when the new sentence follows straight on, without a moment with no word
+        sentence.clear()
+        assertEquals(listOf("🍕"), typeWord("pizza"), "the first word of a new sentence")
+    }
+
+    @Test
+    fun aWordTheSpaceAutoCorrectedKeepsItsOffer() {
+        typeWord("happy"); space("happy")
+        assertEquals("🎂", typeWord("birthd").firstOrNull())
+        assertEquals(emptyList(), typeWord("birthdy"), "a typo: nothing for it")
+        // the space corrected it: the logic reports the corrected word, finished
+        assertEquals("🎂", now("birthday", true).firstOrNull(), "the same word, not one whose offer was passed by")
+    }
+
+    @Test
+    fun aRainCheckIsNotAboutRain() {
+        assertEquals("🌧️", sentence("lets take a rain").firstOrNull(), "while it may still be rain")
+        space("rain")
+        assertEquals(emptyList(), typeWord("che"), "it may become a rain check: no rain topic")
+        assertEquals(emptyList(), typeWord("check"))
+        assertEquals(emptyList(), space("check"))
+        assertEquals(emptyList(), typeWord("then"), "and rain is no topic of this sentence")
+        endSentence()
+        fresh()
+        sentence("its raining"); space("raining")
+        assertEquals("🌧️", typeWord("again").firstOrNull(), "real rain still is")
+    }
+
+    @Test
+    fun xxIsAKissAlone() {
+        typeWord("xx")
+        assertEquals(listOf("😘"), space("xx"))
+    }
+
+    @Test
+    fun noWordOfTheFieldIsKeptOnceThereIsNoWordOrTheFieldEnds() {
+        sentence("so tired after the long work")
+        assertTrue(!s.holdsNoWords)
+        s.update("", false, false)
+        assertTrue(s.holdsNoWords, "no word at the cursor (the field ended or was left)")
+        sentence("happy birthd")
+        s.reset()
+        assertTrue(s.holdsNoWords, "a new field")
+        s.fewer = true
+        typeWord("pizza")
+        s.update("", false, false)
+        assertTrue(s.holdsNoWords, "with Fewer emoji suggestions too")
     }
 
     @Test

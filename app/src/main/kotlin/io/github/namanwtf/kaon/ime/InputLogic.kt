@@ -146,6 +146,12 @@ class InputLogic(
     private var emojiSentence: List<String> = emptyList()
 
     /**
+     * A letter or digit follows the cursor right behind the word being typed ("birt|day"): the word is a piece of a longer one,
+     * so no emoji is offered for it and none finishes it. Read once per word, with [previousWordsCache].
+     */
+    private var composingBeforeWord = false
+
+    /**
      * The last few states (selection start/end, composing start/end) the field should have been in after our own edits,
      * newest first, so that [onSelectionUpdate] can tell the echo of our edits (the newest state, or an older one whose
      * update arrives late) from the user or the app moving the cursor. [supersededAt] is when each state stopped being the newest.
@@ -274,6 +280,15 @@ class InputLogic(
         winValid = false
         clearDeleteSlide()
         lastDeleteUndo = DeleteUndo.NONE
+        composingBeforeWord = false
+        // no word of the field outlives it: the emoji suggestions are told there is no word, and forget the sentence too
+        if (emojiWord.isNotEmpty() || emojiSentence.isNotEmpty()) {
+            emojiWord = ""
+            emojiCompleted = false
+            emojiStarts = false
+            emojiSentence = emptyList()
+            listener.onEmojiContext("", false, false, emptyList())
+        }
     }
 
     // ---- key input ----
@@ -1045,7 +1060,8 @@ class InputLogic(
             lastDictation = null
             rejectedWord = null
             if (composing.isNotEmpty()) {
-                val whole = completeTo?.let { TextUtil.completeAsTyped(composing, it) }
+                // never finished as a longer word when letters follow the cursor ("happy birt|day" stays as it is)
+                val whole = completeTo?.takeUnless { TextUtil.startsWithWordChar(ed.textAfter(1)) }?.let { TextUtil.completeAsTyped(composing, it) }
                 finishWord(ed, "", allowCorrection = false, completion = whole)
                 lastAutoCorrect = null // a completion is not a correction to undo
             }
@@ -1441,9 +1457,12 @@ class InputLogic(
             // the user undid a correction and then kept the word as typed: only now is it a word they chose
             if (rejected != null && out == rejected && rejectedAs != null) provider.onAutoCorrectRejected(rejected, rejectedAs, languageId)
             provider.onWordCommitted(out, previous, languageId)
-            counter?.wordTapped(out, corrected = out != typed)
+            // a word an emoji finished ("birthd" to "birthday") counts as a picked suggestion, not as a correction
+            if (completion != null && out == completion && out != typed) counter?.wordChosen(out, typed.codePointCount(0, typed.length), byFlick = false)
+            else counter?.wordTapped(out, corrected = out != typed)
         }
         composingGlued = false
+        composingBeforeWord = false
         composingInCode = false
         composingFragment = false
     }
@@ -1475,6 +1494,7 @@ class InputLogic(
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
+            composingBeforeWord = typed.isNotEmpty() && config.emojiContext && TextUtil.startsWithWordChar(ed.textAfter(1))
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
         val request = SuggestionRequest(
@@ -1510,7 +1530,7 @@ class InputLogic(
         var sentence = emojiSentence
         if (config.emojiContext && config.suggestions && learns && smartText && !profile.isPassword) {
             if (typed.isNotEmpty()) {
-                if (!composingGlued && !composingFragment) {
+                if (!composingGlued && !composingFragment && !composingBeforeWord) {
                     word = typed
                     starts = previous.isEmpty()
                     // read once per word, when the field was asked for the words before it

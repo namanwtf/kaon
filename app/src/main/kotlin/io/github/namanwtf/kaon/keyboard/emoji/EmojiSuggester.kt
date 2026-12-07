@@ -7,8 +7,9 @@ package io.github.namanwtf.kaon.keyboard.emoji
  *
  * Matching, best first:
  *  - a phrase of [chat] that ends with the word ("happy birthday", "going to sleep"): the earlier words exactly, the last one
- *    exactly or, while it is typed, from its fourth letter when every phrase that starts like it leads to the same emoji
- *    ("happy birt");
+ *    exactly or, while it is typed, from the letter the data allows (`p<n>`, at least the fourth, and never where the letters
+ *    typed are a common word themselves: "have a good week" is not "weekend") when every phrase that starts like it leads to
+ *    the same emoji ("happy birt");
  *  - a single chat word of [chat] ("omw", "hbd", "gym"), exactly or as a plural;
  *  - a word of [index], exactly, as a plural ("hearts" finds "heart"), or, while it is typed, a prefix that the data allows
  *    (at least [PREFIX_MIN] letters, and no common word begins like it: "birthd" -> birthday, never "compa" -> compass);
@@ -17,11 +18,13 @@ package io.github.namanwtf.kaon.keyboard.emoji
  *  - a topic: an entry of [chat] marked as one ("tired", "raining", "gym") a few words back in the same sentence keeps its
  *    emoji offered ("so tired after work" still offers the sleepy face at its end); a plain word of [index] typed meanwhile
  *    gets its own emoji second, beside the topic's, while a chat word or phrase replaces the topic.
- * Nothing is matched just after a negation ("not tired", "don't love it").
+ * Nothing is matched just after a negation ("not tired", "don't love it"), nor in a phrase that offers nothing (a blocking entry
+ * of [chat]: "rain check" is not about rain, and its "rain" is no topic).
  *
- * Frequency: each word gets at most one offer (it stays while the word is typed and just after its space, and may only get
- * better, "birthd" to "birthday"), and an offer that was ignored is not made again straight away for the same word with the
- * same emoji. A word an emoji was taken for is not offered again.
+ * Frequency: each word gets at most one offer (it stays while the word is typed and just after its space, also when the space
+ * auto-corrected it, and may only get better, "birthd" to "birthday"), and an offer that was ignored is not made again in the
+ * same sentence for the same word with the same emoji (a new sentence or message may have it again). A word an emoji was
+ * taken for is not offered again.
  *
  * With [fewer] ("Fewer emoji suggestions") the rules are exactly those of Kaon 0.1.6 instead: single words only, no prefix in
  * the first word of a sentence and none under 5 letters, after a space only an exact match, never two words in a row, and
@@ -96,6 +99,9 @@ class EmojiSuggester(
     private var matchKeyLen = 0
     private var matchFromChat = false
 
+    /** [match] met a phrase that offers nothing ("rain check"), or the word being typed may still become one: no topic either. */
+    private var blocked = false
+
     /**
      * The typing state changed: [word] is being typed ([completed] false) or was just finished by a space ([completed] true), or is
      * empty when there is no word at the cursor; [startsSentence]: no word before it in its sentence; [sentence]: the words before
@@ -107,6 +113,7 @@ class EmojiSuggester(
         complIx = null
         if (word.isEmpty()) {
             lastLen = NO_WORD
+            forgetWords()
             return 0
         }
         val newSentence = loadSentence(if (startsSentence) NO_WORDS else sentence)
@@ -117,13 +124,19 @@ class EmojiSuggester(
             lastCompleted = completed
             return offerTopic()
         }
-        if (newSentence || !sameWordAsLast(n)) newWord()
+        // the space after a word finishes that word, also when it auto-corrected it ("birthdy" to "birthday")
+        val finishing = completed && !lastCompleted && lastLen != NO_WORD
+        if (newSentence || !(finishing || sameWordAsLast(n))) {
+            newWord()
+            // an offer passed by is held back for the rest of its sentence only
+            if (startsSentence) offerKeyLen = -1
+        }
         lastLen = n
         lastCompleted = completed
         System.arraycopy(buf, 0, last, 0, n)
         if (seq == takenSeq) return 0
         val c = match(n, completed)
-        if (c == 0) return offerTopic()
+        if (c == 0) return if (blocked) 0 else offerTopic()
         if (!matchFromChat && topicFirst >= 0 && topicAnchor != takenAnchor) {
             // a plain word inside a sentence with a topic: the topic first, the word's own emoji beside it ("so tired after
             // work": the sleepy face, then the briefcase), so that the end of the sentence still offers the topic
@@ -180,6 +193,7 @@ class EmojiSuggester(
 
     /** Finds the best match for the word of [n] folded characters in [buf] (see the class comment); 0 for none. */
     private fun match(n: Int, completed: Boolean): Int {
+        blocked = false
         val ch = chat
         if (ch != null) {
             // phrases, longest first, then a single chat word
@@ -187,9 +201,17 @@ class EmojiSuggester(
                 val keyLen = buildKey(k, n)
                 if (keyLen < 0 || negatedBefore(sentCount - (k - 1))) continue
                 val p = ch.find(key, keyLen)
-                if (p >= 0) return take(ch, p)
+                if (p >= 0) {
+                    if (!ch.blocks(p)) return take(ch, p)
+                    blocked = true
+                    return 0
+                }
+                if (!completed && blockerAhead(ch, keyLen)) {
+                    blocked = true
+                    return 0
+                }
                 if (!completed && n >= PHRASE_PREFIX_MIN) {
-                    val q = uniquePhrase(ch, keyLen)
+                    val q = uniquePhrase(ch, keyLen, n)
                     if (q >= 0) {
                         val c = take(ch, q)
                         complIx = ch
@@ -262,8 +284,12 @@ class EmojiSuggester(
         return len + n
     }
 
-    /** The one entry of [ix] whose last word starts like the end of [key] (and whose other words are the key's), when all of them lead to the same emoji; else -1. */
-    private fun uniquePhrase(ix: EmojiWordIndex, keyLen: Int): Int {
+    /**
+     * The one entry of [ix] whose last word starts like the end of [key] (and whose other words are the key's), when all of them
+     * lead to the same emoji and allow their last word from its first [n] letters (`p<n>` in the data: no common word starts like
+     * it, the typed letters included); else -1.
+     */
+    private fun uniquePhrase(ix: EmojiWordIndex, keyLen: Int, n: Int): Int {
         val start = ix.lowerBound(key, keyLen)
         var found = -1
         var k = 0
@@ -271,9 +297,22 @@ class EmojiSuggester(
             val at = start + k
             if (++k > MAX_PREFIX_WORDS) return -1
             if (ix.word(at).indexOf(' ', keyLen) >= 0) continue // a longer phrase: more words to come
+            val from = ix.prefixFrom(at)
+            if (from == 0 || from > n) return -1
             if (found == -1) found = at else if (ix.firstEmoji(at) != ix.firstEmoji(found)) return -1
         }
         return found
+    }
+
+    /** Whether a phrase that offers nothing starts like [key] (the word being typed may still become it: "rain ch"). */
+    private fun blockerAhead(ix: EmojiWordIndex, keyLen: Int): Boolean {
+        var at = ix.lowerBound(key, keyLen)
+        var k = 0
+        while (ix.hasPrefix(at, key, keyLen) && k++ < MAX_PREFIX_WORDS) {
+            if (ix.blocks(at)) return true
+            at++
+        }
+        return false
     }
 
     /** Whether one of the two words of the sentence before position [from] is a negation ("not", "don't", "never"...). */
@@ -296,19 +335,20 @@ class EmojiSuggester(
         topicFirst = -1
         topicSecond = -1
         val ch = chat ?: return
+        // words from this one on are part of a phrase that offers nothing ("rain check"): no topic among them
+        var blockedFrom = Int.MAX_VALUE
         for (end in sentCount - 1 downTo maxOf(0, sentCount - TOPIC_WORDS)) {
             if (sentLen[end] <= 0) continue
+            for (k in minOf(PHRASE_WORDS, end + 1) downTo 2) {
+                val len = sentenceKey(end, k)
+                if (len < 0) continue
+                val p = ch.find(key, len)
+                if (p >= 0 && ch.blocks(p)) blockedFrom = minOf(blockedFrom, end - k + 1)
+            }
+            if (end >= blockedFrom) continue
             for (k in minOf(PHRASE_WORDS, end + 1) downTo 1) {
-                var len = 0
-                var ok = true
-                for (j in end - k + 1..end) {
-                    val l = sentLen[j]
-                    if (l <= 0 || len + l + 1 > KEY_MAX) { ok = false; break }
-                    if (len > 0) key[len++] = ' '
-                    System.arraycopy(sent[j], 0, key, len, l)
-                    len += l
-                }
-                if (!ok) continue
+                val len = sentenceKey(end, k)
+                if (len < 0) continue
                 val p = ch.find(key, len)
                 if (p < 0 || !ch.isTopic(p) || negatedBefore(end - k + 1)) continue
                 topicFirst = ch.firstEmoji(p)
@@ -320,6 +360,19 @@ class EmojiSuggester(
                 return
             }
         }
+    }
+
+    /** The key of the [k] words of the sentence that end at position [end], into [key]; its length, or -1. */
+    private fun sentenceKey(end: Int, k: Int): Int {
+        var len = 0
+        for (j in end - k + 1..end) {
+            val l = sentLen[j]
+            if (l <= 0 || len + l + 1 > KEY_MAX) return -1
+            if (len > 0) key[len++] = ' '
+            System.arraycopy(sent[j], 0, key, len, l)
+            len += l
+        }
+        return len
     }
 
     /** Folds [words] (the words before the cursor in its sentence, at most the last [SENTENCE_WORDS]); returns whether they changed. */
@@ -345,6 +398,7 @@ class EmojiSuggester(
         count = 0
         if (word.isEmpty()) {
             lastLen = NO_WORD
+            forgetWords()
             return 0
         }
         val n = TextFold.foldInto(word, buf)
@@ -452,8 +506,35 @@ class EmojiSuggester(
         count = 0
     }
 
+    /** Wipes the words kept from the field (the sentence, the word, the entries), so none outlives its field. */
+    private fun forgetWords() {
+        for (a in sent) a.fill('\u0000')
+        sentLen.fill(0)
+        sentCount = 0
+        buf.fill('\u0000')
+        plural.fill('\u0000')
+        last.fill('\u0000')
+        key.fill('\u0000')
+        matchKey.fill('\u0000')
+        matchKeyLen = 0
+        topicKey.fill('\u0000')
+        topicKeyLen = 0
+        topicFirst = -1
+        topicSecond = -1
+    }
+
+    /**
+     * Whether nothing typed in the field is kept (for tests): the sentence, the word and the keys built from them. (Which entry of
+     * the data was offered last, a word of Kaon's own list, is kept until the field ends, for the back-off.)
+     */
+    internal val holdsNoWords: Boolean
+        get() = sentCount == 0 && sent.all { a -> a.all { it == '\u0000' } } && buf.all { it == '\u0000' } &&
+            plural.all { it == '\u0000' } && last.all { it == '\u0000' } && key.all { it == '\u0000' }
+
     /** A new field: nothing is remembered. */
     fun reset() {
+        forgetWords()
+        offerKey.fill('\u0000')
         count = 0
         complIx = null
         lastLen = NO_WORD

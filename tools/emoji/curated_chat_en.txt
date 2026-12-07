@@ -2,10 +2,14 @@
 # writes chat_en.txt. One line per entry: one to four words, "=", then one or two emoji, best first, then optionally "topic".
 #
 #  - A phrase ("happy birthday") is matched against the last words of the sentence, the last word while it is typed (from
-#    its third letter) or just after it; it wins over the emoji of its last word alone ("birthday") and of any word in it.
+#    the letter the generator allows: never where a common word, the typed letters included, merely begins like it, so
+#    "have a good week" is not "have a good weekend") or just after it; it wins over the emoji of its last word alone
+#    ("birthday") and of any word in it.
 #  - A single word here ("hbd", "omw") is a chat word the emoji names do not cover; it wins over curated_suggest_en.txt.
 #  - "topic": the emoji stays offered for a few more words of the same sentence ("so tired after work" keeps the sleepy face
-#    until the end of the sentence), unless the word being typed has an emoji of its own.
+#    until the end of the sentence); a word with an emoji of its own gets it beside the topic's.
+#  - "-" instead of emoji: a phrase that offers nothing and keeps a topic word in it from counting ("rain check" is not
+#    about rain).
 #
 # A word of deny_suggest_en.txt may only appear on a line that starts with "!", which says that the whole entry was looked at
 # and is fine ("merry christmas" is a greeting, "cheers" is a thank-you as often as a toast). The generator refuses any other.
@@ -98,7 +102,7 @@ ily = ❤️ 😘
 love you too = ❤️ 😘
 love ya = ❤️ 😘
 xoxo = 😘 ❤️
-xx = 😘 ❤️
+xx = 😘
 miss you = 🥺 ❤️
 miss u = 🥺 ❤️
 i miss you = 🥺 ❤️
@@ -178,6 +182,7 @@ bbq = 🍖 🔥
 rain = 🌧️ ☔ topic
 raining = 🌧️ ☔ topic
 rainy = 🌧️ ☔ topic
+rain check = -
 pouring = 🌧️ ☔ topic
 umbrella = ☔ 🌧️
 storm = ⛈️ 🌩️ topic
@@ -185,7 +190,6 @@ snowing = ❄️ ☃️ topic
 snow = ❄️ ☃️ topic
 freezing = 🥶 ❄️ topic
 so cold = 🥶 ❄️ topic
-so hot = 🥵 ☀️ topic
 heatwave = 🥵 ☀️ topic
 sunny = ☀️ 😎 topic
 windy = 🌬️ 💨 topic

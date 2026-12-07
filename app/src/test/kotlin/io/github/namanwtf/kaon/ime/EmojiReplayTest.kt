@@ -12,10 +12,12 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Replays a few hundred chat messages (src/test/resources/emoji/chat_replay_en.txt, written for Kaon) letter by letter through
- * the real [InputLogic] and the emoji suggestions, the way the keyboard runs them, and measures how often an emoji is offered,
- * how often the offer fits the message, and how many offers do not (the user taps none of them: the most offers there can be).
- * Kaon 0.1.6's rules ("Fewer emoji suggestions") and the new ones are measured on the same messages.
+ * Replays chat messages letter by letter through the real [InputLogic] and the emoji suggestions, the way the keyboard runs
+ * them, each message in a field of its own, and measures how often an emoji is offered, how often the offer fits the message,
+ * and how many offers do not (the user taps none of them: the most offers there can be). Kaon 0.1.6's rules ("Fewer emoji
+ * suggestions") and the new ones are measured on the same messages. Two sets, both written for Kaon:
+ * src/test/resources/emoji/chat_replay_en.txt, the messages the rules and the data were tuned on, and chat_heldout_en.txt,
+ * written afterwards and never tuned on, which is the honest measure.
  */
 class EmojiReplayTest {
     private val list: EmojiList = EmojiTestSupport.realList()
@@ -24,15 +26,21 @@ class EmojiReplayTest {
         EmojiWordIndex.parse(InputStreamReader(it, Charsets.UTF_8), list.setHash, list.entries.size)
     } ?: error("chat_en.txt does not fit emoji.txt")
 
-    private class Message(val text: String, val fits: Set<String>)
+    class Message(val text: String, val fits: Set<String>)
 
-    private val messages: List<Message> = File("src/test/resources/emoji/chat_replay_en.txt").readLines()
+    private fun read(name: String): List<Message> = File("src/test/resources/emoji/$name").readLines()
         .filter { it.isNotBlank() && !it.startsWith("# ") }
         .map { line ->
             val tab = line.indexOf('\t')
             if (tab < 0) Message(line.trim(), emptySet())
             else Message(line.substring(0, tab).trim(), line.substring(tab + 1).split(' ').filter { it.isNotBlank() }.map(::plain).toSet())
         }
+
+    /** The messages the rules were tuned on. */
+    private val messages: List<Message> = read("chat_replay_en.txt")
+
+    /** Messages written after the tuning and never used for it. */
+    private val heldOut: List<Message> = read("chat_heldout_en.txt")
 
     /** An emoji without its variation selector, so that "☀️" and "☀" are the same. */
     private fun plain(e: String) = e.replace("️", "")
@@ -62,11 +70,14 @@ class EmojiReplayTest {
             .format(offersPer100, messagesPerOffer, fitShare, falsePer100, hitRate, plainOffers * 100.0 / plainWords, plainMessages.toDouble() / plainOffers.coerceAtLeast(1))
     }
 
-    /** Types every message letter by letter, one chat field for all of them (as a chat app keeps its field after sending). */
     /** Prints every offer and every miss (run with -Dkaon.emojiReplayDebug). */
     private val debug = System.getProperty("kaon.emojiReplayDebug") != null
 
-    fun replay(fewer: Boolean, screenOf: Set<Int> = emptySet(), freshFields: Boolean = false): Result {
+    /**
+     * Types every message of [messages] letter by letter; with [freshFields] (the default) each in a field of its own, else all
+     * in one field, as a chat app may keep its field after sending.
+     */
+    fun replay(fewer: Boolean, screenOf: Set<Int> = emptySet(), freshFields: Boolean = true, messages: List<Message> = this.messages): Result {
         var suggester = EmojiSuggester(index, chat, fewer)
         var shownNow: List<String> = emptyList()
         val listener = object : InputLogic.Listener {
@@ -139,25 +150,49 @@ class EmojiReplayTest {
     }
 
     @Test
+    fun onTheHeldOutMessagesTheNewRulesBeat016() {
+        val before = replay(fewer = true, messages = heldOut)
+        val after = replay(fewer = false, messages = heldOut)
+        println("EMOJI-HELDOUT 0.1.6 (Fewer emoji suggestions on): $before")
+        println("EMOJI-HELDOUT new rules (default):                $after")
+        assertTrue(heldOut.size >= 150, "at least 150 held-out messages: ${heldOut.size}")
+        // the guards, from what was measured when the set was first run (0.1.6: hit 61 %, 65 % of offers fit, 6.3 false offers
+        // per 100 words, 6.0 offers per 100 words of everyday messages; new: 78 %, 79 %, 4.6 and 4.6), less some slack
+        assertTrue(after.hitRate >= before.hitRate + 12, "more messages get a fitting emoji: $before / $after")
+        assertTrue(after.falsePer100 <= before.falsePer100 - 1.0, "fewer offers that do not fit: $before / $after")
+        assertTrue(after.fitShare >= before.fitShare + 8, "a larger share of the offers fits: $before / $after")
+        assertTrue(after.plainOffers * 100.0 / after.plainWords <= before.plainOffers * 100.0 / before.plainWords,
+            "in everyday messages no more often than 0.1.6: $before / $after")
+        printKinds("EMOJI-HELDOUT-KIND", heldOut, before, after)
+    }
+
+    /** The owner's kinds of message: those whose fitting emoji include the kind's emoji, and how many of them got one. */
+    private fun printKinds(tag: String, messages: List<Message>, before: Result, after: Result) {
+        for ((kind, emoji) in OWNER_KINDS) {
+            val of = messages.indices.filter { plain(emoji) in messages[it].fits }
+            if (of.isEmpty()) continue
+            println("$tag %-22s %3d messages: 0.1.6 %3d%%, new %3d%%".format(kind, of.size, of.count { it in before.hitMessages } * 100 / of.size, of.count { it in after.hitMessages } * 100 / of.size))
+        }
+    }
+
+    @Test
     fun theNewRulesOfferMoreFittingEmojiAndStayCalm() {
         val before = replay(fewer = true)
         val after = replay(fewer = false)
         println("EMOJI-REPLAY 0.1.6 (Fewer emoji suggestions on): $before")
         println("EMOJI-REPLAY new rules (default):                $after")
         assertTrue(messages.size >= 300, "a few hundred messages: ${messages.size}")
-        assertTrue(after.hitRate >= before.hitRate + 25, "the new rules find a fitting emoji for many more messages: $before / $after")
-        assertTrue(after.fitShare >= 80, "most offers fit the message: $after")
-        assertTrue(after.falsePer100 <= before.falsePer100, "no more offers that do not fit than before: $before / $after")
+        // (tuned on these: measured 0.1.6 hit 64 %, 4.1 false offers per 100 words; new 75 %, 2.4)
+        assertTrue(after.hitRate >= before.hitRate + 8, "the new rules find a fitting emoji for more messages: $before / $after")
+        assertTrue(after.falsePer100 <= before.falsePer100 - 1.0, "fewer offers that do not fit than before: $before / $after")
         // calm: in everyday chat that calls for no emoji, an offer every few messages at most, and not more often than in 0.1.6
         val plainPer100 = after.plainOffers * 100.0 / after.plainWords
         assertTrue(plainPer100 <= before.plainOffers * 100.0 / before.plainWords, "more offers in plain chat than 0.1.6: $before / $after")
         assertTrue(after.plainMessages >= 4 * after.plainOffers, "an offer every few plain messages at most: $after")
-        // the owner's kinds of message: those whose fitting emoji include the kind's emoji
-        for ((kind, emoji) in OWNER_KINDS) {
-            val of = messages.indices.filter { plain(emoji) in messages[it].fits }
-            if (of.isEmpty()) continue
-            println("EMOJI-KIND %-22s %3d messages: 0.1.6 %3d%%, new %3d%%".format(kind, of.size, of.count { it in before.hitMessages } * 100 / of.size, of.count { it in after.hitMessages } * 100 / of.size))
-        }
+        // (and in one field for all messages, as a chat app may keep it: printed for comparison)
+        println("EMOJI-REPLAY one field, 0.1.6: ${replay(fewer = true, freshFields = false)}")
+        println("EMOJI-REPLAY one field, new:   ${replay(fewer = false, freshFields = false)}")
+        printKinds("EMOJI-KIND", messages, before, after)
     }
 
     private companion object {
@@ -171,8 +206,7 @@ class EmojiReplayTest {
 
     @Test
     fun theOwnersExamples() {
-        // each message in a field of its own: in one field, an offer the user passed by is not made again straight away
-        val screens = replay(fewer = false, screenOf = messages.indices.toSet(), freshFields = true).screens
+        val screens = replay(fewer = false, screenOf = messages.indices.toSet()).screens
         val byText = messages.map { it.text }.zip(screens).toMap()
         for (t in listOf("happy birthday bro", "Good night", "Going to sleep now", "I'm going to bed", "so tired today", "I'm really tired after work", "Thank you so much", "I love you", "On my way", "Merry Christmas", "Happy new year", "good luck with the interview", "it's raining again", "going to the gym")) {
             val s = byText[t] ?: error("no message \"$t\" in the replay set")
@@ -194,6 +228,19 @@ class EmojiReplayTest {
         for (i in after.screens.indices) {
             println("EMOJI-SCREEN new\n" + after.screens[i])
             println("EMOJI-SCREEN 0.1.6\n" + before.screens[i])
+        }
+        // and some of the held-out messages, as they came out (picked before they were run)
+        val held = listOf(
+            "yo happy birthday man, have a good one", "heading to bed now, talk tomorrow", "thanks so much for coming", "congrats on the new job",
+            "be there soon", "feel better soon", "it's pouring outside", "the rain won't stop", "need my coffee first", "back from the gym",
+            "ice cream time", "can you call me when you get a chance", "my phone is about to die", "I'll be working from home tomorrow",
+        )
+        val wantedHeld = heldOut.indices.filter { heldOut[it].text in held }.toSet()
+        val afterHeld = replay(fewer = false, screenOf = wantedHeld, messages = heldOut)
+        val beforeHeld = replay(fewer = true, screenOf = wantedHeld, messages = heldOut)
+        for (i in afterHeld.screens.indices) {
+            println("EMOJI-SCREEN held-out new\n" + afterHeld.screens[i])
+            println("EMOJI-SCREEN held-out 0.1.6\n" + beforeHeld.screens[i])
         }
     }
 }

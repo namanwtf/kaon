@@ -440,6 +440,38 @@ class InputLogicEmojiTest {
     }
 
     @Test
+    fun noWordIsCompletedNorReportedWhenLettersFollowTheCursor() {
+        val ed2 = FakeTextEditor("happy day", cursor = 6)
+        start(editor = ed2)
+        type("birt")
+        assertEquals("", recorder.last?.word ?: "", "birt|day is a piece of a longer word: no emoji for it")
+        logic.insertEmoji("🎂", suggestion = true, completeTo = "birthday")
+        assertFalse(ed2.text.contains("birthday"), ed2.dump())
+        assertTrue(ed2.text.startsWith("happy birt"), ed2.dump())
+        // with a space behind the cursor the word is a word of its own again
+        val ed3 = FakeTextEditor("happy  day", cursor = 6)
+        start(editor = ed3)
+        type("birthd")
+        assertEquals("birthd", recorder.last!!.word)
+        logic.insertEmoji("🎂", suggestion = true, completeTo = "birthday")
+        assertTrue(ed3.text.startsWith("happy birthday 🎂"), ed3.dump())
+    }
+
+    @Test
+    fun noWordOfTheFieldOutlivesIt() {
+        start()
+        type("so tired after wo")
+        assertEquals(listOf("so", "tired", "after"), recorder.last!!.sentence)
+        logic.finishInput()
+        val last = recorder.last!!
+        assertEquals("", last.word, "the emoji suggestions are told there is no word")
+        assertTrue(last.sentence.isEmpty(), "and no sentence")
+        val n = recorder.contexts.size
+        logic.finishInput()
+        assertEquals(n, recorder.contexts.size, "once is enough")
+    }
+
+    @Test
     fun completeAsTyped() {
         assertEquals("Birthday", TextUtil.completeAsTyped("Birthd", "birthday"))
         assertEquals("BIRTHDAY", TextUtil.completeAsTyped("BIRTHD", "birthday"))

@@ -1,0 +1,188 @@
+# Held-out chat messages for EmojiReplayTest (written for Kaon, CC0), written after the rules and the data were tuned and never
+# used to tune them; no curated phrase was copied on purpose. One message per line: the message, a tab, then the emoji that
+# would fit it (nothing when no emoji really fits: an offer there is a false one). An offer fits when one of its emoji is listed.
+yo happy birthday man, have a good one	🎂 🎉 🥳 🎁 🎈
+hope your birthday was amazing	🎂 🎉 🥳 🎁 🎈 😊
+cant believe youre 30 today	🎂 🎉 🥳 🎈 😱 😮
+we got a cake for the office party	🎂 🎉 🥳 🍰
+many happy returns of the day	🎂 🎉 🥳 🎁
+is the party still on tonight	🎉 🥳 🎈
+just woke up	😴 🥱 ☀
+so sleepy today	😴 🥱 💤
+im exhausted honestly	😴 🥱 😩
+heading to bed now, talk tomorrow	😴 🌙 💤 🛏 👋
+night night	😴 🌙 💤 🌃
+sleep well	😴 🌙 💤 🛏
+didnt sleep at all last night	😴 🥱 😩 😫
+need a nap so badly	😴 🥱 💤 🛏
+morning everyone	☀ 🌞 👋 😊
+good morning sunshine	☀ 🌞 😊 ❤
+rise and shine	☀ 🌞 😊
+thanks a lot for this	🙏 😊 👍 ❤
+thank you for the flowers	🙏 😊 💐 🌸 🌹 ❤
+thanks so much for coming	🙏 😊 ❤ 🥰
+really appreciate it	🙏 😊 ❤
+thx man	🙏 👍 😊
+cheers for the help mate	🙏 👍 😊 🍻
+love you mom	❤ 😘 🥰 💕
+love this song	❤ 😍 🎵 🎶
+i really love you	❤ 😍 🥰 😘 💕
+you mean the world to me	❤ 🥰 💕 😘
+I adore this picture	❤ 😍 🥰 📸
+congrats on the new job	🎉 👏 🥳 🎊 💼
+congrats you two	🎉 👏 🥳 🎊 ❤
+so proud of you	🎉 👏 🥳 ❤ 😊 💪
+well done mate, great result	🎉 👏 👍 🥳
+you passed the exam?? amazing	🎉 👏 🥳 😍 🤩
+nailed it	🎉 👏 💪 👍 🔥
+miss you so much already	🥺 😢 ❤ 💕
+i miss you guys	🥺 😢 ❤
+wish you were here	🥺 😢 ❤
+almost there	🚗 🏃 👍
+leaving in five minutes	🚗 🏃 ⏰ 👋
+be there soon	🚗 🏃 👍 ⏰
+running a bit late sorry	🏃 ⏰ 😅 🙏 😬 🚗
+stuck on the train	🚆 🚇 😩 😤
+see you later	👋 😊
+see ya tomorrow	👋 😊
+catch you later	👋 😊
+bye for now	👋 😊
+take care	👋 ❤ 🙏 😊
+feel better soon	🤒 🤞 🙏 ❤ 💐
+hope you get well quickly	🤒 🤞 🙏 ❤ 💐
+I have a terrible cold	🤒 🤧 😷 😩
+my head hurts	🤕 😩 😫 🤒
+thats so sad	😢 😭 💔 🥺
+I'm really upset	😢 😭 😔 😞 💔
+feeling down today	😢 😔 😞 💔
+that made me cry	😢 😭 🥺
+lmao	😂 🤣 😆
+haha that's hilarious	😂 🤣 😆
+you're so funny	😂 🤣 😆 😄
+I can't stop laughing	😂 🤣 😆
+dying of laughter here	😂 🤣 😆
+im starving	🍽 😋 🍕 🍔 😩
+what's for dinner	🍽 😋 🍝 🍕 🍔
+lunch?	🍽 😋 🥪 🍔
+let's grab some food	🍽 😋 🍕 🍔
+anyone want pizza	🍕 😋 🍽
+having sushi tonight	🍣 😋 🍽
+the burger was so good	🍔 😋 🤤 👌
+ice cream time	🍦 🍨 😋
+Merry Xmas everyone	🎄 🎅 🎁 ❄ ⛄
+happy holidays to you all	🎄 🎉 ❄ 🎁
+christmas shopping today	🎄 🎁 🛍
+happy new year guys	🎆 🎉 🥳 🎊 🍾
+see you next year	🎆 🎉 👋
+best of luck tomorrow	🍀 🤞 💪 👍
+fingers crossed	🤞 🍀
+good luck on your test	🍀 🤞 💪 👍 📚
+so sorry for your loss	🙏 💔 😢 ❤ 😔
+sorry about that	😔 🙏 😅
+my bad	😅 🙏 😔 😬
+cheers everyone	🍻 🥂 🎉 🙏
+drinks on friday?	🍻 🍺 🍷 🥂 🍹
+it's pouring outside	🌧 ☔ 😩
+looks like rain	🌧 ☔ ☁
+the rain won't stop	🌧 ☔ 😩
+so cold today	🥶 ❄ 😩
+it's snowing!	❄ ☃ ⛄ 🌨
+beautiful sunny day	☀ 🌞 😎 😊
+need my coffee first	☕ 😴 🥱
+coffee later?	☕ 😊
+grabbing a coffee, want one	☕ 😊
+going for a run	🏃 💪 👟
+leg day today	💪 🏋 😩
+back from the gym	💪 🏋 😅 😩
+long walk with the dog	🐕 🐶 🚶 ❤
+my cat is so cute	🐱 🐈 😍 🥰 ❤
+we got a puppy!	🐶 🐕 😍 🥰 🎉
+watching a movie tonight	🎬 🍿 📺 😊
+the concert was incredible	🎵 🎶 🎤 🤩 😍 🔥
+listening to music	🎵 🎶 🎧
+on the beach right now	🏖 🌊 ☀ 😎
+flight lands at 6	✈ 🛬 ⏰
+off on holiday tomorrow	✈ 🏖 🧳 🎉 😎
+road trip!	🚗 🛣 🎉 😎
+packing for the trip	🧳 ✈ 🚗
+wow	😮 😲 🤩 😱
+omg no way	😱 😮 😲 🤯
+that's insane	😱 🤯 😮 😲
+yesss	🎉 🙌 🥳 💪 😁
+yay finally	🎉 🙌 🥳 😁
+ugh mondays	😩 😫 🙄 😤
+I'm so angry right now	😠 😡 😤
+this is so annoying	😤 😠 🙄 😩
+I'm bored	😐 🥱 😴 😩
+kisses	😘 💋 ❤ 😙
+hugs	🤗 ❤ 🥰
+sending love	❤ 💕 🤗 😘
+good night love	😴 🌙 ❤ 😘 💤
+I'm home	🏠 😊 👍
+just got home	🏠 😊 👍 😅
+studying for finals	📚 😩 📖 ✏
+exam went well	🎉 😊 👍 📚 🙌
+working late again	💼 😩 💻 😴
+lol same	😂 🤣 😆
+ok sounds good	👍 😊
+sure thing	👍 😊
+no worries	👍 😊 🙏
+yes please	👍 😊 🙏
+perfect	👍 👌 😊 🎉
+done	👍 ✅
+# everyday messages that call for no emoji
+can you call me when you get a chance
+what time does it start
+I'll send the file over in a bit
+did you see my email
+where are you parked
+the meeting moved to three
+let me check and get back to you
+how much was it
+I think it's on the second floor
+which one do you want
+can you forward me the address
+it's in the top drawer
+the train leaves at 8:15
+I'll ask him tomorrow
+remember to bring the charger
+what's the wifi password
+do we need anything from the shop
+she said she'd be in at nine
+the link isn't working for me
+can you resend it
+I'm on the other line
+give me ten minutes
+which platform is it
+my phone is about to die
+send me the details when you can
+we're out of milk
+the bill is due on friday
+I parked behind the building
+not sure, I'll find out
+is the office open on monday
+I need to renew my passport
+he moved to the third floor
+the code is 4721
+pick up the keys from reception
+I'll be working from home tomorrow
+did you lock the door
+how do I reset this thing
+we can split it three ways
+the package was left next door
+call the landlord about the heating
+just checking in
+where did you put the receipts
+the printer is jammed again
+can we move it to thursday
+I'll take the earlier bus
+what was the name of that place
+put it on my tab
+the form needs a signature
+can you hold the door
+I'll look into it after lunch
+it's the blue folder on my desk
+you left your umbrella here
+how many people are coming
+the app keeps crashing
+remind me to call the bank

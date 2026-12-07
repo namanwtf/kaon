@@ -496,7 +496,7 @@ class EmojiControllerTest {
     fun aPhraseUsesTheWordsBeforeAndTakingItForABeginningFinishesTheWord() {
         withSuggestions()
         controller.onWordContext("happy", true, true)
-        for (i in 1..4) controller.onWordContext("birthd".substring(0, i), false, false, listOf("happy"))
+        for (i in 1..6) controller.onWordContext("birthd".substring(0, i), false, false, listOf("happy"))
         assertEquals("🎂", suggestions().firstOrNull())
         controller.chooseSuggestion(0)
         assertEquals(listOf("🎂"), host.suggested)

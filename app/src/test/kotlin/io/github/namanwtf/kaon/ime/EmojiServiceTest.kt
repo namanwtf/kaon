@@ -593,10 +593,32 @@ class EmojiServiceTest {
         layoutAll()
         emojiChipTap()
         assertTrue(text().endsWith("Happy birthday 🎂 |"), text())
-        typeText("Happy birt")
+        typeText("Happy birthd")
         layoutAll()
         emojiChipTap()
         assertTrue(text().endsWith("Happy birthday 🎂 Happy birthday 🎂 |"), "tapping the emoji of a beginning finishes the word: ${text()}")
+    }
+
+    @Test
+    fun tappingTheEmojiNeverTurnsATypedWordIntoALongerOne() {
+        var field = 100
+        for ((typed, wrong) in listOf(
+            "have a good week" to "weekend", "happy holiday" to "holidays", "safe travel" to "travels", "sweet dream" to "dreams",
+            "just land" to "landed", "so hung" to "🍽", "happy thank" to "🦃", "good after" to "☀", "merry christ" to "🎄",
+        )) {
+            startField(fieldId = ++field)
+            typeText(typed)
+            layoutAll()
+            if (bounds(strip, 30).width() > 0) emojiChipTap()
+            val t = text()
+            assertTrue(t.startsWith(typed) && t.getOrNull(typed.length).let { it == ' ' || it == '|' }, "the word stays as typed: $t")
+            assertFalse(wrong in t, "\"$typed\" became $t")
+        }
+        // the same tap where the data allows the beginning finishes it
+        startField(fieldId = ++field)
+        typeText("merry christm")
+        emojiChipTap()
+        assertEquals("merry christmas 🎄 |", text())
     }
 
     @Test
@@ -623,7 +645,7 @@ class EmojiServiceTest {
         prefs.fewerEmoji = false
         idle()
         startField(fieldId = 77)
-        typeText("good nigh")
+        typeText("good night")
         layoutAll()
         emojiChipTap()
         assertEquals("good night 😴 |", text())

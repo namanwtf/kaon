@@ -66,6 +66,12 @@ class EmojiWordIndex private constructor(
      */
     fun waits(position: Int): Boolean = flags[position].toInt() and WAIT != 0
 
+    /**
+     * Whether the entry at [position] is a phrase that offers nothing ("x" in the file, no emoji: "rain check") and keeps a
+     * topic word in it from counting as one; its [firstEmoji] is -1.
+     */
+    fun blocks(position: Int): Boolean = flags[position].toInt() and BLOCK != 0
+
     private fun startsWith(w: String, buf: CharArray, len: Int): Boolean {
         if (w.length < len) return false
         for (i in 0 until len) if (w[i] != buf[i]) return false
@@ -86,6 +92,7 @@ class EmojiWordIndex private constructor(
         private const val MAX_PREFIX = 40
         private const val TOPIC = 1
         private const val WAIT = 2
+        private const val BLOCK = 4
 
         /**
          * Reads a suggestion file. Null when it is for a different emoji list ([setHash] and [emojiCount] must match the
@@ -111,7 +118,7 @@ class EmojiWordIndex private constructor(
                 val tab = line.indexOf('\t')
                 if (tab <= 0) continue
                 val word = line.substring(0, tab)
-                // "<emoji> [<emoji>] [p<letters>] [t] [w]"
+                // "<emoji> [<emoji>] [p<letters>] [t] [w]", or "x" alone (a phrase that blocks)
                 var i0 = -1
                 var i1 = -1
                 var count = 0
@@ -122,6 +129,7 @@ class EmojiWordIndex private constructor(
                     when {
                         tok == "t" -> flag = flag or TOPIC
                         tok == "w" -> flag = flag or WAIT
+                        tok == "x" -> flag = flag or BLOCK
                         tok.startsWith("p") -> from = tok.substring(1).toIntOrNull()?.takeIf { it in 1..MAX_PREFIX } ?: run { bad = true; 0 }
                         else -> {
                             val e = tok.toIntOrNull()
@@ -130,7 +138,7 @@ class EmojiWordIndex private constructor(
                         }
                     }
                 }
-                if (bad || count == 0) continue
+                if (bad || (count == 0) != (flag == BLOCK) || (flag == BLOCK && word.indexOf(' ') < 0)) continue
                 ws += word
                 a += i0
                 b += i1

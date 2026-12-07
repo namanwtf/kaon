@@ -175,6 +175,10 @@ object TextUtil {
         return before.subSequence(i, before.length).toString()
     }
 
+    /** Whether [after], the text right behind the cursor, starts with a letter or digit (the cursor is inside a word). */
+    fun startsWithWordChar(after: CharSequence): Boolean =
+        after.isNotEmpty() && Character.isLetterOrDigit(Character.codePointAt(after, 0))
+
     /**
      * The last [n] words before the cursor, oldest first, ignoring the last [skipTail] characters (the composing word).
      * Stops at a sentence end or a line break: words from an earlier sentence are not context.

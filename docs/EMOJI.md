@@ -55,14 +55,17 @@ differ from a fresh build.
 |---|---|---|
 | `emoji.txt` | 38,160 B | 1,923 emoji by category; skin-tone variants after a tab |
 | `names_en.txt` | 98,361 B | per emoji (same order): name and keywords |
-| `suggest_en.txt` | 7,630 B | 523 suggestion words (199 curated) with one or two emoji each, the shortest allowed prefix of some, and which wait for their space |
-| `chat_en.txt` | 3,702 B | 190 chat words and phrases (125 phrases, 35 topics) with one or two emoji each |
+| `suggest_en.txt` | 7,881 B | 523 suggestion words (199 curated) with one or two emoji each, the shortest allowed prefix of some, and which wait for their space |
+| `chat_en.txt` | 4,078 B | 190 chat words and phrases (125 phrases, 34 topics, 1 that offers nothing) with one or two emoji each |
 
 The files are plain text assets, compressed by the APK. Formats: `emoji.txt` starts with `kaon-emoji 1`, a line `=<category>`
 starts a category, a line is the emoji and optionally a tab and its five uniform skin-tone variants. `names_<lang>.txt` and
 `suggest_<lang>.txt` start with `set <count> <hash>` (the count and a hash of the emoji list, so a file for a different
-`emoji.txt` is refused), then `name<TAB>kw|kw` or `word<TAB>index [index] [p<letters>] [w]` (`chat_<lang>.txt`: `words<TAB>index [index] [t] [w]`, the words folded and joined by one
-space, `t` for a topic). Comment lines start with `# ` (with the space:
+`emoji.txt` is refused), then `name<TAB>kw|kw` or `word<TAB>index [index] [p<letters>] [w]` (`chat_<lang>.txt`: `words<TAB>index [index] [p<letters>] [t] [w]`, the words folded and joined by one
+space, `t` for a topic, `p` the letters of a phrase's last word from which it is offered; or `words<TAB>x`, a phrase that offers
+nothing). The `p` and `w` marks are worked out against the 50,000 most frequent English words of the test lexicon
+(`swipe/src/test/resources/swipe/en_wordfreq_50k.tsv`, derived from wordfreq data, CC BY-SA 4.0, via the CleverKeys lexicon);
+both files say so in their header, and no word list is shipped. Comment lines start with `# ` (with the space:
 the keycap `#` emoji starts with a bare `#`).
 
 Mixed-tone variants (a handshake of a light and a dark hand) are left out; only the five uniform tones are kept.
@@ -86,7 +89,8 @@ What may suggest an emoji:
 * `chat_en.txt`, 190 entries of `curated_chat_en.txt`: chat words the emoji names do not cover (hbd, omw, gn, ty, xoxo), short
   phrases of up to four words (happy birthday, good night, going to sleep, thank you so much, i love you, on my way, get well
   soon, merry christmas, good luck...) and topics, words or phrases whose emoji stays for the rest of the sentence (tired, nap,
-  to bed, raining, coffee, gym, workout, hungry).
+  to bed, raining, coffee, gym, workout, hungry). A phrase with `-` instead of emoji offers nothing and keeps a topic word in
+  it from counting: "rain check" is not about rain.
 
 The deny list `deny_suggest_en.txt` (religion, sexual orientation, health, death and violence, drugs and drink, countries and
 flags, insults, and everyday words with another meaning: 409 words) removes a word even when it is an exact emoji name or a
@@ -101,9 +105,12 @@ The word being typed is folded (lower case, accents and apostrophes removed: "do
 looked up by binary search over a sorted list; so are the few words before it in its sentence (the keyboard reads them once per
 word, not per letter). By default, best first:
 
-* a phrase that ends with the word: the words before it exactly, the last one exactly or, while it is typed, from its fourth
-  letter when every phrase that starts like it leads to the same emoji ("happy birt"). A phrase beats the emoji of its words:
-  "happy birthday" offers the cake, not the smile of "happy";
+* a phrase that ends with the word: the words before it exactly, the last one exactly or, while it is typed, from the letter
+  the data allows for it (`p<n>`, worked out as for single words below: never where a common word, the typed letters
+  themselves included, begins like it) when every phrase that starts like it leads to the same emoji ("happy birthd"; "have a
+  good week" stays a week, and "merry christ" offers nothing until "merry christm"). A phrase beats the emoji of its words:
+  "happy birthday" offers the cake, not the smile of "happy". Nothing is offered for the word being typed when a letter or
+  digit follows the cursor right behind it ("happy birt|day" is a piece of a longer word), and nothing is ever finished there;
 * a chat word, exactly or as a plural;
 * a word of `suggest_en.txt`, exactly or as a plural ("hearts" finds "heart"), or, while it is typed, a beginning that the data
   allows: at least 4 letters, and no word of the 50,000 most frequent English words begins like it except the word itself with an
@@ -114,14 +121,29 @@ word, not per letter). By default, best first:
 * a topic of the sentence: an entry marked as one, among the last five words before the cursor, keeps its emoji offered until
   the sentence ends ("so tired after work" still offers the sleepy face at its end); a plain word with an emoji of its own gets
   it second, beside the topic's (the briefcase at "work"), while a chat word or phrase replaces the topic;
-* nothing right after a negation ("not tired", "don't love it", "not so funny").
+* nothing right after a negation ("not tired", "don't love it", "not so funny"), and nothing in a phrase that offers nothing
+  ("rain check", also while its last word is typed).
 
-Frequency (by default): each word gets at most one offer (it stays while the word is typed and just after its space), and an
-offer the user passed by is not made again straight away for the same word with the same emoji. A word an emoji was taken for
-is not offered again. Measured on 457 self-written chat messages replayed letter by letter (`EmojiReplayTest`, the user taps
-nothing): in the 129 messages that call for no emoji, one offer every 5.6 messages (4.3 per 100 words; 0.1.6: every 5.0, 4.9);
-in the 328 that call for one, a fitting emoji is offered in 70% (0.1.6: 32%); 89% of all offers fit the message (0.1.6: 72%);
-offers that do not fit: 2.3 per 100 words (0.1.6: 2.5).
+Frequency (by default): each word gets at most one offer (it stays while the word is typed and just after its space, also when
+the space auto-corrected it: "birthdy" becomes "birthday" and keeps the cake), and an offer the user passed by is not made
+again in the same sentence for the same word with the same emoji; the next sentence or message may have it again. A word an
+emoji was taken for is not offered again.
+
+Measured by `EmojiReplayTest`: chat messages written for Kaon, replayed letter by letter through the real `InputLogic`, each in
+a field of its own, the user tapping nothing (so every offer is counted once). Two sets: 457 messages the rules and the data
+were tuned on, and 184 held-out messages written afterwards and never used for tuning (129 that call for an emoji, 55 that
+call for none). The held-out numbers are the honest ones:
+
+| | held-out, 0.1.6 | held-out, new | tuned-on, 0.1.6 | tuned-on, new |
+|---|---|---|---|---|
+| messages that call for an emoji and got a fitting one | 61% | 78% | 64% | 75% |
+| offers that fit the message | 65% | 79% | 78% | 90% |
+| offers that do not fit, per 100 words | 6.3 | 4.6 | 4.1 | 2.4 |
+| offers in everyday messages that call for none | 6.0 per 100 words, one per 3.1 messages | 4.6, one per 3.9 | 6.0, one per 4.0 | 4.5, one per 5.4 |
+
+On the held-out set the new rules are not better for every kind of message: missing someone (5 messages), sad (8) and funny (6)
+got a fitting emoji less often than with 0.1.6 (60, 62 and 66% against 80, 75 and 83%); they were left as measured, not tuned
+on.
 
 With "Fewer emoji suggestions" the rules are those of 0.1.6, exactly: single words of `suggest_en.txt` only (no chat words,
 phrases or topics); a beginning needs at least 5 letters and is never used in the first word of a sentence; after a finished
@@ -135,8 +157,9 @@ controller checks the same rule again. Glyphs the font cannot draw are filtered 
 chosen skin tone applies to a suggested emoji. Inserting a suggestion goes through the editing layer as one commit: the typed
 word stays and is finished exactly as if you had pressed space (learned the same way, never corrected), then the emoji follows with
 the spacing a picked suggestion gets, and Recents is updated; an emoji offered for the beginning of a word first finishes it as
-that word, in the case it was typed in ("Birthd" becomes "Birthday"). The emoji itself is never learned as a word, and the
-sentence words read for phrases are kept in memory only while the word is typed.
+that word, in the case it was typed in ("Birthd" becomes "Birthday"), and counted in the typing stats as a picked suggestion,
+not as an auto-correction. The emoji itself is never learned as a word. The sentence words read for phrases are kept in memory
+only while there is a word at the cursor: they are wiped when there is none, when the field ends and when a new one starts.
 
 ## Cost
 

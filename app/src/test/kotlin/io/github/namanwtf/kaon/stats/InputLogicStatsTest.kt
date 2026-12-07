@@ -52,6 +52,17 @@ class InputLogicStatsTest {
     private fun counts() = stats.snapshot()
 
     @Test
+    fun aWordAnEmojiFinishedCountsAsAPickedSuggestionNotACorrection() {
+        start()
+        type("happy birthd")
+        logic.insertEmoji("🎂", suggestion = true, completeTo = "birthday")
+        assertEquals(0, counts()[Counter.AUTOCORRECTED], "finishing the word the emoji was offered for is not a correction")
+        assertEquals(1, counts()[Counter.WORDS_PICKED])
+        assertEquals(1, counts()[Counter.TAPS_SAVED], "the letters it added, less the tap on the emoji")
+        assertEquals(2, counts().wordsTyped, "happy and birthday")
+    }
+
+    @Test
     fun typedWordsAreCountedWhenTheyAreFinished() {
         start()
         type("hello wor")

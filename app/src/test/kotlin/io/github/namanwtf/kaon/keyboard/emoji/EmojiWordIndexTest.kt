@@ -74,6 +74,18 @@ class EmojiWordIndexTest {
     }
 
     @Test
+    fun aBlockingPhraseHasNoEmojiAndOnlyAPhraseMayBlock() {
+        val idx = parse("rain check\tx\nrain\t1 t\nmoon\tx\nsun check\t2 x\nhappy birthday\t3 p6\n")!!
+        val block = idx.pos("rain check")
+        assertTrue(block >= 0 && idx.blocks(block))
+        assertEquals(-1, idx.firstEmoji(block))
+        assertTrue(!idx.blocks(idx.pos("rain")))
+        assertEquals(-1, idx.pos("moon"), "a single word cannot block")
+        assertEquals(-1, idx.pos("sun check"), "a blocking phrase has no emoji")
+        assertEquals(6, idx.prefixFrom(idx.pos("happy birthday")), "the letters of a phrase's last word")
+    }
+
+    @Test
     fun theShippedChatFileFitsTheEmojiList() {
         val list = EmojiTestSupport.realList()
         val chat = EmojiTestSupport.file("chat_en.txt").bufferedReader().use { EmojiWordIndex.parse(it, list.setHash, list.entries.size) }

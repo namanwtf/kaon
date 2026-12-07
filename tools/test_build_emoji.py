@@ -139,6 +139,28 @@ class ChatTest(unittest.TestCase):
             os.unlink(path)
         self.assertEqual(allowed, {"cheers"})
 
+    def test_a_blocking_phrase(self):
+        path = chat_file("rain check = -\nrain = 🎂 topic\n")
+        try:
+            out, _ = be.parse_chat(path, ORDER_CHAT, set())
+        finally:
+            os.unlink(path)
+        self.assertEqual(out["rain check"], ([], False))
+        path = chat_file("rain = -\n")
+        try:
+            with self.assertRaises(SystemExit):
+                be.parse_chat(path, ORDER_CHAT, set())
+        finally:
+            os.unlink(path)
+
+    def test_a_phrase_is_offered_early_only_where_its_last_word_is_not_a_beginning_of_a_common_word(self):
+        lex = {"week", "weekend", "weekends", "weekly", "birth", "birthday", "birthdays", "birthplace", "holiday", "holidays"}
+        starts = be.phrase_starts(["have a good weekend", "happy birthday", "happy holidays", "hbd"], lex)
+        self.assertEqual(starts["have a good weekend"], 5, "not from week, a word of its own")
+        self.assertEqual(starts["happy birthday"], 6)
+        self.assertNotIn("happy holidays", starts, "holiday is a word of its own: only the whole phrase")
+        self.assertNotIn("hbd", starts, "single words are matched whole")
+
     def test_the_committed_chat_list_is_small_has_no_ok_hand_and_marks_its_deny_words(self):
         here = os.path.join(_here, "emoji")
         text = open(os.path.join(here, "curated_chat_en.txt"), encoding="utf-8").read()
