@@ -271,8 +271,13 @@ primary source by the vendor or the project.
 * **Auto-correct**: almost never changes a right word, but leaves about half of the slips in place. Against Fowler et al.'s
   simulation the gap is the spatial model: they decode from touch coordinates; Kaon sees only the letters.
 * **Swipe**: on par with the CleverKeys figure it comes from, on synthetic strokes; real traces are few (6).
+* **Against other keyboards on an emulator** ("Head-to-head" below): ahead on small slips (n1 committed WER 0.8 %) and on
+  the strip, behind HeliBoard and AOSP under heavier noise (n2 16.0 % against 5.8 / 11.8 %, n3 8.9 % against 2.1 / 3.4 %).
 * **Cost**: well under a millisecond of desktop CPU per key at p50, a few ms to load a language; a phone needs its own numbers
   (E2E log line, and a real phone).
+* **Against other keyboards** (same harness, emulator, default settings; "Head-to-head" below): Kaon leads at small slips
+  (n1 committed WER 0.8 % against 2.8 to 3.1 %), on next word and on keystroke savings, but AOSP and HeliBoard correct far
+  more of the larger slips (n3 committed WER 3.4 % and 2.1 % against Kaon's 8.9 %).
 
 ## What would help most
 
@@ -288,7 +293,139 @@ primary source by the vendor or the project.
 
 ## Head-to-head (emulator)
 
-HEAD_TO_HEAD_PLACEHOLDER
+Kaon next to other open-source keyboards, each typed on the same way by the same harness on an Android emulator. Unlike
+everything above, these numbers come from the keyboards as their users get them (release APKs, default settings), driven
+from outside through the screen; they are not comparable with the JVM numbers above (different noise scaling, different
+sentences, a real device's keyboard window).
+
+    Actions, Bench keyboards, Run workflow (branch: the one to measure)
+
+The workflow (`.github/workflows/bench-keyboards.yml`) is run by hand only. It builds Kaon from the chosen branch, runs one
+emulator per keyboard, and its last job, the only one that may write, commits the results to the branch `bench-out` (never
+`main`): `runs/<date>-<run id>/h2h.json` (every metric, versions and checksums) and `h2h.md`, plus `latest.json` and
+`latest.md`. `tools/bench/h2h_collect.py` builds them; `tools/bench/h2h_run.sh` runs one keyboard.
+
+How it works (`HeadToHeadBench` in `app/src/androidTest`):
+
+* Each keyboard is installed on a fresh Android 14 (API 34) x86_64 emulator (Pixel 6 profile, 1080 x 2400, 3-button
+  navigation) from its project's own release APK, pinned by URL and SHA-256 in the workflow and checked before install; the
+  AOSP keyboard is the one in the system image; Kaon is built from the branch (debug build). It is enabled and selected
+  with `ime enable` / `ime set`, and nothing else is changed: every keyboard runs with its default settings, as a new user
+  would have it. No APK, code or data of the other keyboards is copied or committed.
+* The field is a plain multi-line text field with sentence capitals and auto-correct allowed (a chat app's message field).
+* Calibration: the letter keys are found from the accessibility tree when the keyboard names them there (each one checked
+  by tapping it), otherwise by tapping: up from the bottom of the keyboard (above the navigation bar) to the third letter
+  row, then along each row from its middle outwards, reading which letter each tap typed. The key pitch and row pitch come
+  from the key centres found.
+* The text: 240 English sentences (`app/src/androidTest/assets/bench/h2h_sentences_en.txt`, lower case, letters and spaces;
+  120 from Kaon's held-out replay text and 120 from the Common Voice sample, mixed with a fixed seed). Every part below types
+  its own sentences, so a keyboard that learns while it is used has not seen a part's text before.
+* The strip, first: for 20 sentences typed without noise, the words the keyboard shows above its letter keys, read from the
+  accessibility tree (visible nodes only; a label like "Suggestion: word" counts as the word): next word before each word,
+  completion after 1, 2 and 3 letters (any word shown counts, whatever the number shown), and, on 20 more sentences, the
+  keystroke savings of an ideal user who taps the word as soon as it is shown. "Not measurable" where the strip exposes no
+  words to accessibility.
+* Typing: 50 sentences with taps at the key centres (clean), then 50 new sentences per noise level with the same seeded
+  Gaussian noise as the JVM bench, scaled to each keyboard's own key pitch and row pitch (n1: sd 0.19 key widths across
+  and 0.15 row heights down; n2: 1.5 times that; n3: n1 plus 0.21 row heights down). A tap that would land off the letter
+  keys is drawn again. A space ends every word, so each keyboard's auto-correct runs on every word. The letter a keyboard
+  typed is the one the field gained after the tap ("words mistyped" counts those); what the field holds at the end is
+  compared word by word with the sentence: committed WER, and false corrections (words typed right that the keyboard
+  changed, as a share of words typed right).
+* Latency: from the finger going down (a 30 ms tap) to the field changing, per letter of the clean pass.
+* Swipe: only Kaon, whose swipe typing is a switch in its settings (off by default; the harness turns it on for this one
+  job), with strokes through the calibrated key centres. The other keyboards were not swiped: HeliBoard's release APK has
+  no gesture library until the user adds one, and where another keyboard has gesture typing it is a switch in its own
+  settings screens, which the harness does not drive. The swipe line is Kaon's alone, not a comparison.
+
+Results, 2026-12-07. Each cell is run [47918250722](https://github.com/namanwtf/kaon/actions/runs/47918250722) (Kaon at
+`7fdfb5b`) / run [47921522967](https://github.com/namanwtf/kaon/actions/runs/47921522967) (Kaon at `0ef6f0d`; the only
+change between them is how the harness finds keys by tapping, which only HeliBoard needs). "-" means the part did not run
+or stopped. The raw results are on the branch `bench-out` (`runs/2026-12-07-<run id>/h2h.json`).
+
+| metric | Kaon 0.1.8-debug | AOSP LatinIME 14 | HeliBoard 4.2 | FlorisBoard 0.5.2 | AnySoftKeyboard 1.13.1059 |
+|---|---|---|---|---|---|
+| n1: words mistyped (before correction) | 3.1 / 3.1 % | 6.5 / 6.7 % | - / 5.9 % | 3.1 / 3.1 % | - / - |
+| **n1: committed WER** | 0.8 / 0.8 % | 2.8 / 2.8 % | - / 3.1 % | 3.1 / 3.1 % | - / - |
+| n1: mistyped words fixed | 81.8 / 81.8 % | 60.9 / 62.5 % | - / 57.1 % | 0.0 / 0.0 % | - / - |
+| n1: false corrections (right words changed) | 0.3 / 0.3 % | 0.3 / 0.3 % | - / 0.6 % | 0.0 / 0.0 % | - / - |
+| n2: words mistyped | 29.5 / 29.5 % | 34.4 / - | - / 31.1 % | 30.0 / 30.0 % | - / - |
+| **n2: committed WER** | 16.0 / 16.0 % | 11.8 / - | - / 5.8 % | 31.4 / 31.4 % | - / - |
+| n2: mistyped words fixed | 47.7 / 47.7 % | 66.4 / - | - / 81.4 % | 0.0 / 0.0 % | - / - |
+| n2: false corrections | 0.8 / 0.8 % | 0.4 / - | - / 0.0 % | 2.0 / 2.0 % | - / - |
+| n3: words mistyped | 14.1 / 14.1 % | 13.2 / 13.2 % | - / 14.1 % | 17.2 / 17.2 % | - / - |
+| **n3: committed WER** | 8.9 / 8.9 % | 3.4 / 3.4 % | - / 2.1 % | 17.8 / 17.8 % | - / - |
+| n3: mistyped words fixed | 37.0 / 37.0 % | 74.4 / 74.4 % | - / 84.8 % | 0.0 / 0.0 % | - / - |
+| n3: false corrections | 0.0 / 0.0 % | 0.0 / 0.0 % | - / 0.0 % | 0.7 / 0.7 % | - / - |
+| clean: false corrections | 0.0 / 0.0 % | 0.0 / 0.0 % | - / 0.0 % | 0.0 / 0.0 % | - / - |
+| next word shown before the word | 21.3 / 21.3 % | 0.7 / 0.7 % | - / 13.2 % | not measurable | - / - |
+| completion shown after 1 letter | 42.9 / 42.9 % | 29.4 / 29.4 % | - / 28.6 % | not measurable | - / - |
+| completion shown after 2 letters | 53.0 / 53.0 % | 49.0 / 49.0 % | - / 45.0 % | not measurable | - / - |
+| completion shown after 3 letters | 59.4 / 59.4 % | 53.6 / 53.6 % | - / 52.2 % | not measurable | - / - |
+| labelled items above the letter keys (average; not all are words) | 5.03 / 5.03 | 1.46 / 1.46 | - / 35.01 | not measurable | - / - |
+| **keystroke savings (ideal user)** | 41.4 / 41.4 % | 19.5 / 19.5 % | - / 21.1 % | not measurable | - / - |
+| tap to text, p50 (not comparable, see below) | 108 / 108 ms | 163 / 163 ms | - / 189 ms | 176 / 158 ms | - / - |
+| how the keys were found | tree / tree | tree / tree | - / scan | tree / tree | - / - |
+| status (per run) | complete / complete | complete / partial: n2 stopped with an error | partial: the harness could not find the letter keys / complete | complete / complete | partial: the harness could not find the letter keys / partial: the harness could not find the letter keys |
+
+Swipe, Kaon alone (not a comparison): 93.3 % top-1 on 60 words in the first run; in the second the swipe part stopped when
+the emulator refused an injected touch.
+
+Versions, all with default settings:
+
+| keyboard | version | package | how installed |
+|---|---|---|---|
+| Kaon | 0.1.8-debug (code 108) | `io.github.namanwtf.kaon.debug` | built from the branch |
+| AOSP LatinIME | 14 (code 30) | `com.android.inputmethod.latin` | in the emulator's system image |
+| HeliBoard | 4.2 (code 4201) | `helium314.keyboard` | release APK, sha256 `69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86` |
+| FlorisBoard | 0.5.2 (code 117) | `dev.patrickgold.florisboard` | release APK, sha256 `139624e579018e7fb28fc946cd7740096d964d4b97d88f65ffd37e1b23d20de0` |
+| AnySoftKeyboard | 1.13.1059 (1.13-r2, code 9771) | `com.menny.android.anysoftkeyboard` | release APK, sha256 `760a8e92c4ca0d8be82cd45c8c17870ce9ca47cd6fc288a6fb60fec18722e446` |
+
+Not run: FUTO Keyboard (no official release APK with a published checksum that CI can pin and verify; its licence was not
+what stopped it), Unexpected Keyboard and Thumb-Key (no word suggestions or auto-correct to measure).
+
+**Stability.** Where the keys were found through the accessibility tree (Kaon, AOSP, FlorisBoard), the two runs give the
+same numbers to the digit; only AOSP's mistyped share at n1 moved (6.5 / 6.7 %, a few letters the harness could not read).
+What did not repeat came from failures, not from noise: in the second run the emulator refused an injected touch in AOSP's
+n2 part and in Kaon's swipe part, so those parts are partial there. HeliBoard has one complete run (the first could not
+find its keys before the fix in `0ef6f0d`). AnySoftKeyboard is partial in both: it answers the first two or three taps,
+then no more, so the harness never found its letter keys; it is listed for completeness, with no numbers.
+
+**Where Kaon loses, plainly.** On committed WER under heavier noise Kaon is behind both keyboards with a spatial decoder:
+at n2 16.0 % against HeliBoard's 5.8 % and AOSP's 11.8 %, and at n3 (the thumb offset) 8.9 % against 2.1 % and 3.4 %. They
+fix 66 to 85 % of the mistyped words there, Kaon 37 to 48 %. Kaon is ahead at n1 (0.8 % against 2.8 to 3.1 %) and on the
+strip (next word 21 %, keystroke savings 41 % against 20 to 21 %), but see the caveats on the strip.
+
+Caveats:
+
+* **Latency is not comparable.** Kaon's keyboard runs in the same process as the test's text field (the harness lives in
+  Kaon's test APK), so its tap-to-text skips a step every other keyboard pays. The row is there to show the order of
+  magnitude on an emulator, not to rank anyone.
+* **Half the sentences are Kaon's own held-out text** (120 of 240, from its replay set). They were never used for tuning,
+  but they were written by the same people as Kaon's curated tables, which may favour Kaon's prediction numbers (next word,
+  completion, keystroke savings). Auto-correct is less exposed: the slips come from the touch noise.
+* The strip counts a word as shown when any labelled item above the letter keys reads exactly that word. Kaon exposes about
+  5 such items per position, AOSP about 1.5, HeliBoard about 35 (its toolbar and more of its strip are in the tree); more
+  items can only help a keyboard here, so HeliBoard's strip figures are an upper bound.
+* Where a keyboard changed the field in some other way than adding the tapped letter (AOSP and HeliBoard, up to 54 and 72
+  letters per pass at n2), the harness took the nearest key as the typed letter, so their "mistyped" and "fixed" shares are
+  less exact than their committed WER, which is read from the field.
+* FlorisBoard 0.5.2 changed no mistyped word with its default settings and exposes no strip words; its small "false
+  corrections" coincide with letters the harness could not read and are probably not changes it made.
+* An emulator, not a phone: injected taps, no real finger, one screen size (Pixel 6 profile). Keyboards that learn may
+  learn during a run (every part has its own sentences, so no part's text has been typed before).
+
+What Kaon can learn (ideas only, nothing here is copied from the other keyboards):
+
+* Decode from where the finger landed. AOSP and HeliBoard fix 66 to 85 % of the slips at n2 and n3, Kaon 37 to 48 %, and
+  HeliBoard's committed WER at n3 (the thumb offset) is 2.1 % against Kaon's 8.9 %: a systematic offset a touch model can
+  absorb. This is recommendation 2 above, with a target: n3
+  committed WER from 8.9 % to under 4 %, n2 under 12 %, false corrections still at or below AOSP's.
+* Keep what already works: Kaon's correction is the best at small slips (n1), with false corrections there as low as
+  AOSP's, and its strip offers the word more often; a spatial model should widen the search for larger slips without
+  loosening that.
+* Kaon names its keys and suggestions in the accessibility tree, which is what made it measurable here (and helps screen
+  reader users); HeliBoard and AnySoftKeyboard name none of their keys.
 
 ## Limits
 
@@ -297,3 +434,7 @@ HEAD_TO_HEAD_PLACEHOLDER
 * Swipe strokes are synthetic; the decoder was trained on real swipes, so real traces may score differently.
 * The cost numbers are desktop JVM numbers. CPU time on a phone, ART's memory layout, battery and real latency need a phone.
 * Learning is off by design (a fresh provider per sentence): what Kaon learns from its user is not measured.
+* The head-to-head runs on an emulator, not a phone: the touches are synthetic (injected by the harness, no real finger), and
+  Kaon's tap-to-text latency is measured in the same process as the field, so it is not comparable with the others'.
+* The head-to-head runs on an emulator with injected taps, English only, and half its sentences are Kaon's own held-out
+  text; its latency row is not comparable, and AnySoftKeyboard could not be driven.
