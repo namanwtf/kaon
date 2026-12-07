@@ -120,6 +120,16 @@ class GesturePureTest {
     }
 
     @Test
+    fun theBackspaceSlideStepsByCharacterOnlyInAPasswordField() {
+        val pw = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        assertTrue(GestureConfig.from(prefs, profile(pw)).deleteSlideByCharacter)
+        assertFalse(GestureConfig.from(prefs, profile()).deleteSlideByCharacter)
+        // its steps follow the gesture sensitivity, as the other gestures do
+        prefs.gestureSensitivity = "firm"
+        assertEquals(io.github.namanwtf.kaon.gestures.GestureSensitivity.FIRM, GestureConfig.from(prefs, profile()).sensitivity)
+    }
+
+    @Test
     fun eachSwitchTurnsOffExactlyItsGesture() {
         prefs.gestureFlickUp = false
         assertEquals(false to false, GestureConfig.from(prefs, profile()).let { it.flickUp to it.hints })

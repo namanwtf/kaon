@@ -21,6 +21,7 @@ import org.junit.runners.model.Statement
  *    whose word fits the sentence have one; with "Fill every key with a word" every key has one, as in 0.1.6)
  *  * flick left on a letter key deletes the word before the cursor (any letter key, not only the delete key)
  *  * a slide along the space bar moves the cursor
+ *  * a short slide left from the delete key deletes only the last word
  *
  * They are skipped, as an assumption before any setup, unless the instrumentation argument `kaonGestures=true` is given
  * (the e2e workflow passes it, taking it from the repository variable `KAON_E2E_GESTURES`, which defaults to true; see
@@ -92,6 +93,19 @@ class GestureTest : KeyboardTestBase() {
         keyboard.assertText("hello world")
         keyboard.dragFrom(keyboard.indexOfText("g"), -1.5f, 0f, durationMs = 120)
         keyboard.assertText("hello ")
+    }
+
+    /** The owner's report on 0.1.7: a short slide from backspace took the whole sentence. One and a half keys is one word. */
+    @Test
+    fun aShortSlideFromBackspaceDeletesOnlyTheLastWord() {
+        prefs.gestureBackspaceSlide = true
+        val keyboard = openEditor()
+        keyboard.type("hey how are you doing")
+        Waits.until("the words to arrive") { keyboard.text().endsWith("doing") }
+        val typed = keyboard.text()
+        val keys = 1.5f * keyboard.keyPitchPx() / keyboard.keyHeightPx() // across one and a half keys, centre to centre
+        keyboard.dragFrom(keyboard.indexOfType(KeyType.DELETE), -keys, 0f, durationMs = 300)
+        keyboard.assertText(typed.removeSuffix("doing"))
     }
 
     @Test

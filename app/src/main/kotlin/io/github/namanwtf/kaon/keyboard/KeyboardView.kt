@@ -2104,6 +2104,27 @@ class KeyboardView(context: Context) : View(context) {
     internal fun keyHeightPx(): Float = if (geometry.keyCount > 0) geometry.keyHeight(0) else 0f
     internal fun keyWidthPx(): Float = layout?.keys?.indexOfFirst { it.type == KeyType.LETTER }?.takeIf { it >= 0 && it < geometry.keyCount }?.let { geometry.keyWidth(it) } ?: 0f
 
+    /**
+     * How far a finger travels per key it crosses: the centre-to-centre distance of two neighbouring letter keys (the drawn
+     * key plus the gap). On a page without letters (symbols), that of the first two character keys of the top row; 0 when
+     * there is neither, or before layout. No allocation.
+     */
+    internal fun keyPitchPx(): Float {
+        val keys = layout?.keys ?: return 0f
+        val n = minOf(keys.size, geometry.keyCount)
+        var topRow = 0f
+        for (i in 0 until n - 1) {
+            if (geometry.top[i] != geometry.top[i + 1]) continue
+            val d = geometry.centerX(i + 1) - geometry.centerX(i)
+            if (d <= 0f) continue
+            val a = keys[i].type
+            val b = keys[i + 1].type
+            if (a == KeyType.LETTER && b == KeyType.LETTER) return d
+            if (topRow == 0f && geometry.top[i] == geometry.top[0] && (a == KeyType.LETTER || a == KeyType.TEXT) && (b == KeyType.LETTER || b == KeyType.TEXT)) topRow = d
+        }
+        return topRow
+    }
+
     /** Test hook: runs the hint fade to its end at once. */
     internal fun settleHintsForTest() {
         repeat(40) { stepFlickHints(100f) }

@@ -9,7 +9,7 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 |---|---|---|
 | Flick up | a letter key | inserts the word shown on that key (plus the usual trailing space handling); undo restores what was there. The word of the key the touch STARTED on is inserted, even if the thumb drifts sideways onto the next key. While the finger is still down the word rises above the key (the cue); sliding back down takes it back. Decided at the lift, so a recoil of the thumb as it leaves the glass does not cancel it |
 | Long flick up (0.1.7) | a letter key | the same word, for a thumb flick toward the suggestion bar that is longer or slower than the flick above: from any row, past the top of the keyboard into the bar or beyond, up to 800 ms, with a natural thumb arc. Also with swipe typing on; a stroke that bends or turns back is still a swipe word (see "Long flick up") |
-| Slide left | the delete key (0.1.7) | selects the words before the caret, the first one half a key width past the slop and one more per half key width of travel to the left after that, so the selection shows what will go; sliding back gives words back, back at the start nothing is selected; the lift deletes the selection in one step, and the swipe right / Undo chip can bring it back (fields that learn only). A light haptic tick per word. In a password field it goes by character. With text already selected, the delete key does what it always did (see "Slide left from backspace") |
+| Slide left | the delete key (0.1.7) | selects the words before the caret, the first one 0.65 of a key past the slop and one more per key crossed to the left after that (keys counted centre to centre; at least 30 dp, at most 64 dp; the gesture sensitivity scales it), so the selection shows what will go; sliding back gives words back, back at the start nothing is selected; the lift deletes the selection in one step, and the swipe right / Undo chip can bring it back (fields that learn only). A light haptic tick per word. In a password field it goes by character, one per half key. With text already selected, the delete key does what it always did (see "Slide left from backspace") |
 | Swipe left | anywhere on the letter area (fast, short, straight) | deletes the previous word (`DeleteWordLogic`); the word is remembered so it can be undone. With text selected nothing happens (a gesture never deletes a selection). **Off by default**: with swipe typing off, a glide from a letter is the first thing people try and must not delete text |
 | Swipe right | same | undoes that word deletion (on by default, but it only acts while swipe left is on and a deleted word is waiting; with nothing to undo the slide is an ordinary slide and the key under the finger types) |
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
@@ -33,7 +33,7 @@ keystroke is swallowed.
 | `gesture_swipe_down_symbols` | on | swipe down inserts symbol / switches layer |
 | `gesture_trackpad` | on | space bar drag moves the caret |
 | `gesture_trackpad_long_press` | off | hold a key, then drag, moves the caret (can clash with long-press habits) |
-| `gesture_sensitivity` | `normal` | `light` / `normal` / `firm`: how much movement gestures need before they start (x1.25 / x1 / x0.8 of the distances; the trackpad's speed and the safety rules are not scaled). Normal keeps the earlier distances, straightness and path for flick up (and everything else as before); flick up adds only the decision at the lift, a recoil latch, a 480 ms route for long strokes and 700 ms to lift. Flick up has its own profile per choice (see "Flick up rules") |
+| `gesture_sensitivity` | `normal` | `light` / `normal` / `firm`: how much movement gestures need before they start (x1.25 / x1 / x0.8 of the distances, the steps of the slide from backspace included; the trackpad's speed and the safety rules are not scaled). Normal keeps the earlier distances, straightness and path for flick up (and everything else as before); flick up adds only the decision at the lift, a recoil latch, a 480 ms route for long strokes and 700 ms to lift. Flick up has its own profile per choice (see "Flick up rules") |
 | `gesture_delete_run` | **off** | several quick swipes left in a row delete 1, then 2 (from the 4th), then 3 words (from the 8th); a pause of 0.7 s, or a swipe that deleted nothing, starts over. Needs swipe left |
 | `big_screen_width` | `comfortable` | keyboard width on big screens (Full is the old edge-to-edge keyboard), see docs/BIG_SCREENS.md |
 | `faster_backspace` | off | the held delete key starts a little sooner and eases up to speed (see "Held delete key"). Off: the timing every earlier version had |
@@ -173,13 +173,38 @@ the finger has moved left past the slop (0.3 key heights, at least 3 dp and the 
 the repeat never starts. Once the hold repeat has fired, no slide starts any more: the touch stays the held delete key of
 0.1.6 to the end, so nothing the repeat erased can come back. Then:
 
-- the first word before the caret is selected half a key width past the slop (a tap that drifts a little selects nothing), and
-  one more for every half key width further left (18 dp on the
-  outer screen, 27 dp unfolded: a thumb travels the 8 to 9 keys to the left edge in one slide, far more words than a slide is
-  used for, and each step is still wide enough to stop on the word wanted). A step changes only once its boundary is passed by
-  15 % of a step, so a resting finger does not flicker. At most 64 words.
+- the first word before the caret is selected 0.65 of a step past the slop (a tap that drifts a little selects nothing),
+  and one more for every further step. Distances are counted in keys crossed: the distance from the centre of one letter key
+  to the centre of the next (the key and the gap: 40.5 dp on a foldable's outer screen, 59.5 dp unfolded at the comfortable
+  width, 83.5 dp edge to edge, 90 dp on a phone turned sideways). A step is one key crossed, never less than 30 dp, at Normal
+  gesture sensitivity, and never more than 64 dp, so wide keys need no long slide; then Light divides it by 1.25 and Firm
+  by 0.8, as for the other gestures (Firm reaches 80 dp on wide keys). On a symbols page (no letter keys) the letters page's distance is used. A step changes
+  only once its boundary is passed by 15 % of a step, so a resting finger does not flicker. At most 64 words. Words per
+  slide, by keys crossed from the middle of the delete key (`DeleteSlideStepTest`, `DeleteSlideTest`):
+
+  | keys crossed                       | 0.5 | 1.25 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 |
+  |------------------------------------|-----|------|-----|---|-----|---|-----|---|---|
+  | Normal, outer and unfolded         | 0   | 1    | 1   | 1 | 2   | 2 | 3   | 3 | 4 |
+  | Light, outer                       | 0   | 1    | 1   | 2 | 2   | 3 | 4   | 4 | 5 |
+  | Firm, outer                        | 0   | 0    | 1   | 1 | 1   | 2 | 2   | 3 | 3 |
+  | Light, unfolded                    | 0   | 1    | 1   | 2 | 2   | 3 | 4   | 4 | 6 |
+  | Firm, unfolded                     | 0   | 0    | 1   | 1 | 1   | 2 | 2   | 3 | 3 |
+  | edge to edge unfolded, Light       | 0   | 1    | 2   | 3 | 3   | 4 | 5   | 6 | 8 |
+  | edge to edge unfolded, Normal      | 0   | 1    | 1   | 2 | 3   | 3 | 4   | 5 | 6 |
+  | edge to edge unfolded, Firm        | 0   | 1    | 1   | 2 | 2   | 3 | 3   | 4 | 5 |
+  | phone sideways, Light              | 0   | 2    | 2   | 3 | 4   | 5 | 6   | 6 | 8 |
+  | phone sideways, Normal             | 0   | 1    | 2   | 2 | 3   | 4 | 4   | 5 | 6 |
+  | phone sideways, Firm               | 0   | 1    | 1   | 2 | 2   | 3 | 3   | 4 | 5 |
+
+  Why: in 0.1.7 a step was half a drawn key width (18 dp on the outer screen, 27 dp unfolded) and the first word came a
+  whole step past the slop, so the 3 or 4 keys a thumb naturally slides selected 5 to 7 words, a whole short message
+  ("hey how are you doing" was gone in a 3-key slide unfolded). Now a slide across 1.25 to 2 keys is one word, 3 keys two,
+  4 keys three. Only the finger's position counts, never its speed: a fast slide whose samples jump several steps at once
+  selects what the position gives, and no more.
 - the word boundaries are those of delete word (`DeleteWordLogic`: trailing spaces go with the word, a punctuation run, an emoji
-  or a line break is a unit of its own); in a password field one character (a whole grapheme, never half an emoji) per step.
+  or a line break is a unit of its own); in a password field one character (a whole grapheme, never half an emoji) per step,
+  and the step is then half a key (at least 16 dp, capped and scaled the same way); the first character comes one whole
+  step past the slop, as in 0.1.7, so a drifting tap is no more likely to select one.
 - the field is read only when the first word is selected (the caret, and up to 2048 characters before it, once per slide);
   nothing read or noted is kept once the touch ends (a tap, a hold, a lift, a cancel, the field closing), in a password
   field neither.
@@ -207,8 +232,8 @@ the repeat never starts. Once the hold repeat has fired, no slide starts any mor
 - a field that already has a selection when the finger goes down: the delete key does what it always did.
 
 (`DeleteSlide`, `InputLogic.armDeleteSlide` / `beginDeleteSlide` / `selectForDeleteSlide` / `endDeleteSlide`,
-`TextEditor.confirmSelection`, `DeleteSlideLogicTest`, `DeleteSlideGestureTest`.) Typing statistics count a swiped word or an
-auto-correction that the slide put back as not undone.
+`TextEditor.confirmSelection`, `DeleteSlideTest`, `DeleteSlideLogicTest`, `DeleteSlideGestureTest`, `DeleteSlideStepTest`.)
+Typing statistics count a swiped word or an auto-correction that the slide put back as not undone.
 
 ## Swipe-delete runs
 

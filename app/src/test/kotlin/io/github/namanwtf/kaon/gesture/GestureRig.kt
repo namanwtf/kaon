@@ -101,6 +101,10 @@ class GestureRig(
     swipeTyping: Boolean = true,
     config: GestureConfig = ALL_ON,
     attach: Boolean = false,
+    /** The width the view is measured at, in pixels (the keyboard's width on the screen being imitated). */
+    private val widthPx: Int = 1080,
+    /** The big-screen row height factor (1 on a phone; see BigScreen.rowBoost). */
+    rowBoost: Float = 1f,
 ) {
     val context: Context = ApplicationProvider.getApplicationContext()
     val events = Events()
@@ -128,12 +132,13 @@ class GestureRig(
         )
         interpreter.config = config
         view.touchInterpreter = interpreter
+        view.setRowBoost(rowBoost)
         view.setLayout(layout)
         layoutView()
     }
 
     fun layoutView() {
-        view.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        view.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         view.layout(0, 0, view.measuredWidth, view.measuredHeight)
     }
 
