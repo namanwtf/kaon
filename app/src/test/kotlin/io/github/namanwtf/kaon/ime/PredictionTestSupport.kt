@@ -38,6 +38,9 @@ object PredictionTestSupport {
             shutdowns++
         }
 
+        /** How many tasks [run] was given that have not run yet. */
+        fun pending(): Int = queued.size
+
         /** Runs what [run] was given, then the scheduled tasks. */
         fun runAll() {
             while (queued.isNotEmpty()) queued.removeAt(0).run()

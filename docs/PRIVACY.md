@@ -14,7 +14,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 | Learned email addresses, phone numbers and postal addresses | `files/learned/personal.sealed` | encrypted |
 | Recent emoji and the skin tone chosen per emoji | `shared_prefs/kaon_emoji.xml`, values `recents` and `tones` | encrypted (each value) |
 | The wrapped data key (see below) | `files/learned/vault.key` | wrapped by the Keystore key |
-| The previous wrapped data key, kept when it had to be replaced | `files/learned/vault.key.old` | wrapped by the Keystore key |
+| Previous wrapped data keys, kept when one had to be replaced (at most three) | `files/learned/vault.key.old`, `.old.1`, `.old.2` | wrapped by the Keystore key |
 | A note that the data key did not open in a run (a random run id, nothing else) | `files/learned/vault.key.lost` | plain, holds no data |
 | Typing stats: whole-number totals (words typed, letters, emoji picked...) | `shared_prefs/kaon_stats.xml` | plain, on purpose (below) |
 
@@ -48,14 +48,17 @@ Envelope encryption, so that a save costs no trip to secure hardware:
 * A random 256-bit **data key** encrypts the files, in software, with AES-256-GCM. The data key is stored only wrapped
   (encrypted) by the master key, in `vault.key`: a version byte (1), the 12-byte IV the Keystore chose, then the encrypted key
   and its 16-byte tag. It is unwrapped once per process, on a background thread started when the keyboard is created, and
-  kept in memory while the keyboard runs. The keyboard's main thread never waits for the Keystore: until the key is ready,
-  the emoji panel shows the recent emoji it already read (or none) and writes nothing, and the learned words and personal
-  details are read on their own background threads as before.
+  kept in memory while the keyboard runs. One shared background thread does that, and a new attempt is not started while
+  one is under way or during a pause after a failure (below). The keyboard's main thread never waits for the Keystore and
+  never reads a learned file: until the key is ready, the emoji panel shows the recent emoji it already read (or none) and
+  writes nothing; a word learned before its language's file was read is learned in memory and merged with the file once a
+  background thread has read it; personal details are read on their own background thread.
 * Each file is `KAONSEAL` (8 bytes), a format version (1), a fresh random 12-byte IV, then the ciphertext with its 16-byte
   tag. The header and a label (`userdict:en`, `personal`, `emoji:recents`...) are authenticated, so a file copied over another
   one, or changed by a single bit, does not open. A preference value is `kaon-sealed:` and the same blob in Base64.
 * Files are written to a temporary file, synced to the disk, and renamed into place, so a crash or a power cut mid-write
-  never leaves half a file (the wrapped data key included). Encryption
+  never leaves half a file (the wrapped data key included); the folder is then synced too, so the rename itself is on the
+  disk, where Android allows that (where it does not, the rename is left to the file system's own journal). Encryption
   happens only on the saves Kaon already made, about 30 seconds after the last change or when the keyboard hides: no extra
   writes, timers or background work.
 
@@ -72,18 +75,26 @@ encrypted copy cannot be written yet, the plain file stays until it can.
 * **The Keystore fails** (any exception it throws, `UnrecoverableKeyException` included, which Android also throws for passing
   errors; or a key it lists but does not return): nothing on the disk is touched. That file is **held**: Kaon keeps learning
   in memory, never writes over a file it could not open, and asks the Keystore again only after a pause, 2 seconds at first
-  and doubling while it keeps failing, up to 5 minutes. Email addresses, phone numbers and addresses are read again when the
+  and doubling while it keeps failing, up to 5 minutes. A background read that meets the first pause waits it out, once,
+  instead of failing; the main thread never waits, and nothing waits after a second failure. Email addresses, phone numbers and addresses are read again when the
   keyboard opens in a field where they can be offered, or the settings ask, after a pause of 30 seconds at first, doubling
   up to 10 minutes; once the read works, what was learned meanwhile is merged with the file and saved, and what you removed
   meanwhile stays removed. When the keyboard is closed for good the held copy in memory is let go, and the next start reads
-  the file afresh. A held language
-  of learned words is read again once the keyboard has been closed and started again; until then the settings say it cannot
-  be read, and export and import stop.
+  the file afresh. A held language of learned words is read again, in the background, as soon as the key is ready: when the
+  next field starts, or when the settings ask; what was learned meanwhile is merged with the file and saved, and what you
+  removed meanwhile stays removed. Until then the settings say it cannot be read, and export and import stop.
 * **The Keystore says it has no key** (it was reset, or the files were copied to another phone): a new data key is made at
-  once, the old wrapped one is kept as `vault.key.old`, and every older file starts fresh, empty, replaced at its next save.
-* **The key is there but does not open `vault.key`** (the file is damaged): nothing is replaced in that run; the run is
-  noted in `vault.key.lost`. Only if a later run finds the same, a new data key is made (the old one again kept as
-  `vault.key.old`). A data key that opens again removes the note.
+  once, the old wrapped one is kept, and every older file starts fresh, empty, replaced at its next save. A kept key is never
+  written over: the first is `vault.key.old`, later ones `vault.key.old.1` and `vault.key.old.2`; only when all three are
+  there does a newer one take the place of `vault.key.old.2`.
+* **The key is there but does not open `vault.key`** (the file is damaged, or the Keystore's answer does not open it): nothing
+  is replaced in that run; the run is noted in `vault.key.lost`. Only if a later run finds the same, a new data key is made
+  (the old one again kept). A data key that opens again removes the note. Kaon tells this case from a missing key by what
+  the Keystore did with the key in hand, never by asking it again whether the key exists, which some phones answer with a
+  wrong "no" instead of an error.
+* **`vault.key` is missing** while encrypted files are there: a key written just before a crash (`vault.key.tmp`) or a kept
+  one that still opens is put back. Otherwise nothing is replaced in that run (noted in `vault.key.lost`), and a new data
+  key is made only if a later run finds the same. With no encrypted file at all, a new data key is made at once.
 * **A file is damaged** (it does not open, or it is neither encrypted nor exactly the plain format of 0.1.8): that file
   starts fresh and is replaced at the next save. A cut-off or zeroed file is never taken for plain data.
 
@@ -132,8 +143,9 @@ not be.
 Settings, Privacy, **See what Kaon has learned** lists the words (names and places apart from other words, corrections you
 undid apart again) and the email addresses, phone numbers and addresses, which are hidden (`n***@gmail.com`,
 `+91 ••••• •3210`) until you tap one. While one is shown in full the screen is secure (`FLAG_SECURE`): it stays out of the
-recent apps screenshot. Asking to remove one keeps only its masked form and its place in the list in the screen's saved
-state, never the value. Each has a Remove button; **Clear learned words** at the bottom forgets all of it. If something
+recent apps screenshot. Asking to remove one keeps only a fingerprint of it in the screen's saved state (the first 16 bytes
+of a SHA-256 hash of the kind and the value with a random salt that is new in every process), never the value or its masked
+form, so the question comes back about the same detail even if the list changed meanwhile. Each has a Remove button; **Clear learned words** at the bottom forgets all of it. If something
 cannot be read right now the list says so ("cannot be listed right now") instead of showing nothing.
 
 On the keyboard, holding a learned email address, phone number or address on the suggestion bar forgets it, as holding a
@@ -152,13 +164,18 @@ key included.
   nothing is learned there: an email address typed in a message or a note is not learned.
 * The field's whole value is taken when you leave the field or press its action (Next, Send, Done...), and only if **you
   typed most of it on the keys** in that visit: more than half of its characters, spaces aside (letters swiped or flicked
-  count as typed). A value pasted (Kaon's clipboard chip, the paste menu), filled in by an autofill service (even after you
-  typed one key) or put in by the app is not learned. A learned value you pick from the bar counts as a use.
+  count as typed; characters you typed and then deleted stop counting, as the count is never more than the field holds).
+  If anything came into the field during that visit that Kaon did not put there (letters or digits pasted from the menu,
+  filled in by an autofill service or picked from its dropdown, or put in by the app), or Kaon's clipboard chip pasted,
+  **nothing is learned from that visit**, however much of it you typed. A cursor move, a deletion, or spaces and separators
+  the app adds as you type are not that. A learned value you pick from the bar counts as a use.
 * Each value counts at most once per visit of a field, however often it is committed there, and is kept only when it has
   been seen twice; a value seen once is held in memory only, never written.
 * **Search fields** (whose action is Search or Go) neither learn nor offer, and web address fields are not personal-detail
   fields at all.
 * **While the phone is locked** (`KeyguardManager.isKeyguardLocked` or `isDeviceLocked`), nothing is learned or offered.
+  This is asked when a field starts, when a value would be learned, and again at most once a second while the bar is
+  refreshed, so the chips go away if the phone locks with the field open.
 * In an ordinary text field, a learned email address is offered only after you type an `@` with something before it
   (`naman@`), as the one chip on the bar; never from the first letters of a word.
 * Offered as the bar's usual chips (one or two, so a long address fits): an empty email field shows the learned addresses,

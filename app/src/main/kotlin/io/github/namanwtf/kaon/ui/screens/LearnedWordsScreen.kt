@@ -86,6 +86,23 @@ internal fun filterPersonal(all: List<PersonalItem>, query: String): List<Person
 /** A detail with most of it hidden (see [PersonalValues.mask]): what the list shows until it is tapped. */
 internal fun PersonalItem.masked(): String = PersonalValues.mask(kind, value)
 
+/** A random salt for [fingerprint], new in every process: a fingerprint saved by one process means nothing to another. */
+private val FINGERPRINT_SALT: ByteArray = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+
+/**
+ * A short fingerprint of this detail (the first 16 bytes of SHA-256 over a per-process salt, the kind and the value, in hex):
+ * enough to find it again in the list after a recreation, even when two values share a masked form or the list was reordered,
+ * and not enough to recover the value.
+ */
+internal fun PersonalItem.fingerprint(): String {
+    val md = java.security.MessageDigest.getInstance("SHA-256")
+    md.update(FINGERPRINT_SALT)
+    md.update(kind.name.toByteArray(Charsets.UTF_8))
+    md.update(0)
+    md.update(value.toByteArray(Charsets.UTF_8))
+    return md.digest().copyOf(16).joinToString("") { "%02x".format(it) }
+}
+
 /** The activity this context belongs to, if any. */
 private fun android.content.Context.findActivity(): android.app.Activity? {
     var c: android.content.Context? = this
@@ -123,11 +140,9 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
     var askWord by rememberSaveable { mutableStateOf("") }
     var askLanguage by rememberSaveable { mutableStateOf("") }
     var askUndoneTo by rememberSaveable { mutableStateOf("") }
-    // the personal detail the user is being asked about (empty kind: none), saved as its place in the list and its masked
-    // form, never the value itself: what a recreation saves (the activity's saved state) must not hold the address or number
-    var askPersonalKind by rememberSaveable { mutableStateOf("") }
-    var askPersonalIndex by rememberSaveable { mutableStateOf(-1) }
-    var askPersonalMasked by rememberSaveable { mutableStateOf("") }
+    // the personal detail the user is being asked about (empty: none), saved as a fingerprint that cannot be turned back into
+    // the value: what a recreation saves (the activity's saved state) must not hold the address or number
+    var askPersonalId by rememberSaveable { mutableStateOf("") }
     var personal by remember { mutableStateOf<List<PersonalItem>>(emptyList()) }
     // the details shown in full; not saved, so a fold or unfold hides them again
     var revealed by remember { mutableStateOf(emptySet<PersonalItem>()) }
@@ -233,9 +248,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
                                 shown = item in revealed,
                                 onToggle = { revealed = if (item in revealed) revealed - item else revealed + item },
                             ) {
-                                askPersonalKind = item.kind.name
-                                askPersonalIndex = personal.indexOf(item)
-                                askPersonalMasked = item.masked()
+                                askPersonalId = item.fingerprint()
                             }
                         }
                     }
@@ -250,7 +263,8 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
                 content = MaterialTheme.colorScheme.onSurface,
             )
         }
-        // how the user types (where taps land, names after a word) has its switches and its Reset in Typing: a link, not a copy
+        // how the user types (where taps land, names after a word) has its switches and its Reset in Typing: a link, not a copy.
+        // Without [onOpenTyping] (until the typing-style work is merged) nothing is drawn here, not even an empty group
         if (onOpenTyping != null) {
             SettingsGroup {
                 ActionRow(
@@ -301,14 +315,11 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
         )
     }
 
-    val askItem = personal.getOrNull(askPersonalIndex)
-        ?.takeIf { it.kind.name == askPersonalKind && it.masked() == askPersonalMasked }
-    if (askPersonalKind.isNotEmpty() && askItem != null) {
+    val askItem = if (askPersonalId.isEmpty()) null else personal.firstOrNull { it.fingerprint() == askPersonalId }
+    if (askItem != null) {
         val item: PersonalItem = askItem
         val close = {
-            askPersonalKind = ""
-            askPersonalIndex = -1
-            askPersonalMasked = ""
+            askPersonalId = ""
         }
         AlertDialog(
             onDismissRequest = close,

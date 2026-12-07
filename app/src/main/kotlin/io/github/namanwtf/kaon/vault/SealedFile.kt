@@ -107,6 +107,21 @@ class SealedFile(private val sealer: Sealer, private val label: String, private 
             } catch (e: java.nio.file.AtomicMoveNotSupportedException) {
                 Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
             }
+            syncDirectory(target.parentFile)
+        }
+
+        /**
+         * Syncs the folder [dir] to the disk, so that a rename into it survives a power cut. Opening a folder as a channel works
+         * on Linux JVMs; Android's libcore may refuse it (an exception), and then the rename is durable once the file system
+         * commits its journal (ext4 and f2fs do so within seconds): nothing more can be done from Java there.
+         */
+        fun syncDirectory(dir: File?) {
+            if (dir == null) return
+            try {
+                java.nio.channels.FileChannel.open(dir.toPath(), java.nio.file.StandardOpenOption.READ).use { it.force(true) }
+            } catch (e: Exception) {
+                // not possible on this platform: see above
+            }
         }
     }
 }

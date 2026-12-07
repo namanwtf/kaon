@@ -323,6 +323,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         session.startField(profile.layer, profile.variant, keepPage = restart)
         applyLanguageToLogic()
         personal.nextVisit = info // a value is counted once per visit of a field
+        // learned data that could not be opened when the keyboard started: warm the key up again (nothing if it is ready, being
+        // readied, or in its pause after a failure) and, once it is ready, read the held languages again in the background
+        Vault.warmUp(this)
+        KaonPrediction.learnedData(this).retryHeld()
         val ic = currentInputConnection
         logic.startInput(
             ic?.let {

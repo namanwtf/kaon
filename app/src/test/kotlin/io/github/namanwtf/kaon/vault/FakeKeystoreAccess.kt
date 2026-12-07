@@ -16,6 +16,9 @@ class FakeKeystoreAccess(seed: Byte = 3) : KeystoreAccess {
     var failKey: Exception? = null
     var failContains: Exception? = null
 
+    /** Asked whether the key exists, answers false (keystore2 logs an error and returns false instead of throwing). */
+    var containsAnswersFalse = false
+
     var keyCalls = 0
         private set
     var generated = 0
@@ -31,6 +34,7 @@ class FakeKeystoreAccess(seed: Byte = 3) : KeystoreAccess {
 
     override fun contains(): Boolean {
         failContains?.let { throw it }
+        if (containsAnswersFalse) return false
         return stored != null
     }
 

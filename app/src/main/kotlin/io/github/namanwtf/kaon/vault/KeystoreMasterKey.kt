@@ -67,7 +67,8 @@ class AndroidKeystoreAccess(private val alias: String) : KeystoreAccess {
  *  - any exception from the Keystore (`UnrecoverableKeyException` included, which Android throws for many passing errors: a
  *    busy or restarting keystore, a dead binder), or a key that is listed but not returned: [VaultUnavailable], nothing lost.
  *  - the key is there but the wrapped data key does not open with it (bad tag), or the key was permanently invalidated:
- *    [SealedDataLost]; [EnvelopeSealer] still waits for that to happen again in a later process before it acts on it.
+ *    [MasterKeyMismatch], which says the key was in hand, so [EnvelopeSealer] does not ask the Keystore again whether it
+ *    exists (keystore2 may log an error and answer false rather than throw); it waits for the same in a later process.
  *
  * Wrapped blob, version 1: version (1 byte) | IV chosen by the Keystore (12 bytes) | ciphertext with tag.
  */
@@ -82,7 +83,8 @@ class KeystoreMasterKey(
     var madeIn: String = ""
         private set
 
-    override fun exists(): Boolean = try {
+    /** Whether the Keystore lists a key under the alias. @throws VaultUnavailable when it throws */
+    fun exists(): Boolean = try {
         access.contains()
     } catch (e: Exception) {
         throw VaultUnavailable("Keystore could not say whether the key exists", e)
@@ -113,7 +115,8 @@ class KeystoreMasterKey(
     }
 
     override fun unwrap(blob: ByteArray): ByteArray {
-        if (blob.size < 1 + SealedFormat.IV_BYTES + SealedFormat.TAG_BITS / 8 || blob[0] != VERSION) throw SealedDataLost("damaged data key")
+        // a blob that is not a wrapped key at all: the key file is damaged (the master key was not even asked)
+        if (blob.size < 1 + SealedFormat.IV_BYTES + SealedFormat.TAG_BITS / 8 || blob[0] != VERSION) throw MasterKeyMismatch("damaged data key")
         val k = currentKey() ?: throw SealedDataLost("no master key")
         try {
             val c = Cipher.getInstance(SealedFormat.TRANSFORMATION)
@@ -121,9 +124,9 @@ class KeystoreMasterKey(
             c.updateAAD(AAD)
             return c.doFinal(blob, 1 + SealedFormat.IV_BYTES, blob.size - 1 - SealedFormat.IV_BYTES)
         } catch (e: AEADBadTagException) {
-            throw SealedDataLost("data key does not open with this master key", e)
+            throw MasterKeyMismatch("data key does not open with this master key", e)
         } catch (e: KeyPermanentlyInvalidatedException) {
-            throw SealedDataLost("master key invalidated", e)
+            throw MasterKeyMismatch("master key invalidated", e)
         } catch (e: Exception) {
             throw VaultUnavailable("Keystore could not unwrap", e)
         }

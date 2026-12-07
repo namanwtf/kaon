@@ -219,14 +219,85 @@ class PersonalChipsTest {
     }
 
     @Test
-    fun aValueTypedMostlyOnTheKeysIsLearnedEvenWhenTheEndCameFromElsewhere() {
-        repeat(2) {
+    fun aValueWhoseEndCameFromElsewhereIsNotLearnedEvenWhenMostWasTyped() {
+        repeat(3) {
             val ed = open(email)
             type("naman@exa")
             appPuts(ed, "mple.com")
             logic.finishInput()
         }
+        assertEquals(emptyList(), learned(PersonalKind.EMAIL))
+    }
+
+    /** Deletes everything before the cursor with the delete key. */
+    private fun deleteAll(ed: FakeTextEditor) {
+        while (ed.caretPosition() > 0) logic.onDelete(0)
+    }
+
+    @Test
+    fun typedThenDeletedThenPastedFromTheMenuIsNotLearned() {
+        repeat(3) {
+            val ed = open(phone)
+            type("9876543210")
+            deleteAll(ed)
+            appPuts(ed, "9123456780") // the system paste menu
+            logic.finishInput()
+        }
+        assertEquals(0, store.count())
+    }
+
+    @Test
+    fun anotherAccountPickedFromAnAutofillDropdownAfterTypingIsNotLearned() {
+        repeat(3) {
+            val ed = open(email)
+            type("naman@example.com")
+            ed.select(0, ed.caretPosition())
+            appPuts(ed, "nikhil@example.com") // the other account picked in the autofill dropdown replaces what was typed
+            logic.finishInput()
+        }
+        assertEquals(0, store.count())
+    }
+
+    @Test
+    fun aFriendsNumberStartedThenPastedIsNotLearned() {
+        repeat(3) {
+            val ed = open(phone)
+            type("+91 98765 4")
+            repeat(7) { logic.onDelete(0) }
+            appPuts(ed, "91234 56780")
+            logic.finishInput()
+        }
+        assertEquals(0, store.count())
+    }
+
+    @Test
+    fun aValueTypedEntirelyOnTheKeysIsStillLearnedAndSeparatorsTheAppAddsDoNotCount() {
+        repeat(2) { fill(email, "naman@example.com") }
         assertEquals(listOf("naman@example.com"), learned(PersonalKind.EMAIL))
+        repeat(2) {
+            val ed = open(phone)
+            type("9876543210")
+            // the app formats the number as it is typed: separators only
+            ed.select(0, ed.caretPosition())
+            appPuts(ed, "98765 43210")
+            logic.finishInput()
+        }
+        assertEquals(listOf("98765 43210"), learned(PersonalKind.PHONE))
+    }
+
+    @Test
+    fun typedCharactersThatWereDeletedDoNotCount() {
+        repeat(3) {
+            val ed = open(address)
+            type("12 Main Street Pune")
+            deleteAll(ed)
+            type("12")
+            // Kaon's own insertion, so not text from elsewhere, but not typed on the keys either
+            assertTrue(logic.insertDictation("Main Street Pune 411001"))
+            assertTrue("411001" in ed.dump(), ed.dump())
+            logic.finishInput()
+        }
+        assertEquals(0, store.count(), "2 typed characters still there out of 22")
     }
 
     @Test
@@ -278,6 +349,33 @@ class PersonalChipsTest {
         locked = false
         open(email)
         assertEquals(listOf("naman@example.com"), chipTexts())
+    }
+
+    @Test
+    fun thePhoneLockingWhileTheFieldIsOpenHidesTheChips() {
+        repeat(2) { fill(email, "naman@example.com") }
+        var locked = false
+        var now = 0L
+        chips.locked = { locked }
+        chips.clock = { now }
+        open(email)
+        assertEquals(listOf("naman@example.com"), chipTexts())
+        locked = true
+        now += PersonalChips.LOCK_RECHECK_MS
+        type("n")
+        assertEquals(emptyList(), chipTexts(), "locked since the field started")
+    }
+
+    @Test
+    fun theLockIsNotAskedOnEveryKey() {
+        repeat(2) { fill(email, "naman@example.com") }
+        var asked = 0
+        chips.locked = { asked++; false }
+        chips.clock = { 0L }
+        open(email)
+        val atStart = asked
+        type("naman@exam")
+        assertEquals(atStart, asked, "within a second: not asked again")
     }
 
     @Test
@@ -439,3 +537,4 @@ class PersonalChipsTest {
         assertTrue(provider.committed.none { '@' in it }, "${provider.committed}")
     }
 }
+

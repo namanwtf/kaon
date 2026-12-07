@@ -36,7 +36,7 @@ interface Sealer {
 }
 
 /** A sealed blob that can never be opened: the key that sealed it is gone, or the blob is damaged. */
-class SealedDataLost(message: String, cause: Throwable? = null) : Exception(message, cause)
+open class SealedDataLost(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** The key could not be used now (the keystore refused or failed): nothing is lost, try again later. */
 class VaultUnavailable(message: String, cause: Throwable? = null) : Exception(message, cause)

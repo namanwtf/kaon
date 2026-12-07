@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -19,6 +20,7 @@ import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.LearnedWordsScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
 import io.github.namanwtf.kaon.ui.screens.filterPersonal
+import io.github.namanwtf.kaon.ui.screens.fingerprint
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
 import io.github.namanwtf.kaon.ui.state.LearnedWordItem
@@ -204,7 +206,28 @@ class LearnedPersonalScreenTest {
         val saved = deep(rule.runOnIdle { registry.performSave() })
         assertFalse("98765" in saved || "43210" in saved, saved)
         assertFalse("naman@gmail.com" in saved, saved)
-        assertTrue("•3210" in saved, "the question is saved, by its masked form: $saved")
+        assertFalse("•3210" in saved || "n***" in saved, "not even the masked form is saved: $saved")
+        val ask = phone.fingerprint()
+        assertTrue(ask in saved, "the question is saved by a fingerprint of the detail: $saved")
+        assertEquals(32, ask.length)
+        assertTrue(ask.all { it in "0123456789abcdef" })
+    }
+
+    @Test
+    fun aRestoredQuestionRemovesTheDetailItWasAskedAboutEvenWhenTheListChangedOrder() {
+        val nikhil = PersonalItem(PersonalKind.EMAIL, "nikhil@gmail.com")
+        val fake = Fake(emptyList(), listOf(email, nikhil))
+        val tester = StateRestorationTester(rule)
+        tester.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("n***@gmail.com").fetchSemanticsNodes().size == 2 }
+        rule.onAllNodesWithText("Remove")[1].performScrollTo().performClick() // nikhil@gmail.com, the second
+        rule.onNodeWithText("Remove n***@gmail.com?").assertExists()
+        fake.personal.reverse() // the list is read again in another order after the restore (a value learned meanwhile)
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitUntil(5_000) { exists("Remove n***@gmail.com?") }
+        rule.onNode(hasText("Remove") and hasAnyAncestor(isDialog())).performClick()
+        rule.waitUntil(5_000) { fake.personal.size == 1 }
+        assertEquals(listOf(email), fake.personal, "the one asked about went, not the one now in its place")
     }
 
     @Test

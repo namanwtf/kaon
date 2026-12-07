@@ -74,7 +74,9 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   deleted Keystore key starts the data fresh without a crash (the old wrapped key kept); a key that is there but does not
   open the data key is held in the first run and replaced only in a later one. The meaning of each Keystore answer
   (`UnrecoverableKeyException` and every other exception: held, never lost) is tested on the JVM through a fake
-  `KeystoreAccess` (`KeystoreMasterKeyTest`). Own key alias and a temporary folder, never the keyboard's own.
+  `KeystoreAccess` (`KeystoreMasterKeyTest`), as are a Keystore that answers a wrong "no" when asked whether the key
+  exists, a missing `vault.key` (put back from `vault.key.tmp` or a kept key, else held until a later run) and the warm-up
+  being started at most once at a time (`EnvelopeSealerTest`). Own key alias and a temporary folder, never the keyboard's own.
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one

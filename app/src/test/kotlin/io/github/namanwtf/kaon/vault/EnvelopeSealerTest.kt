@@ -21,9 +21,14 @@ class EnvelopeSealerTest {
     private val oldFile = File(dir, "vault.key.old")
     private var clock = 1_000_000L
 
-    /** A sealer as one process has it; [background] runs at once unless a test collects the work. */
-    private fun sealer(master: MasterKey, background: (Runnable) -> Unit = { it.run() }) =
-        EnvelopeSealer(master, keyFile, now = { clock }, background = background)
+    private val slept = ArrayList<Long>()
+
+    /**
+     * A sealer as one process has it; [background] runs at once unless a test collects the work. By default the caller is the
+     * main thread (it never waits); a wait advances the test clock.
+     */
+    private fun sealer(master: MasterKey, mainThread: Boolean = true, background: (Runnable) -> Unit = { it.run() }) =
+        EnvelopeSealer(master, keyFile, now = { clock }, background = background, sleep = { slept += it; clock += it }, onMainThread = { mainThread })
 
     /** A master key whose calls are counted, and which can fail the two ways a Keystore does. */
     private class CountingMaster(var inner: MasterKey = MemoryMasterKey()) : MasterKey {
@@ -31,8 +36,8 @@ class EnvelopeSealerTest {
         var unwraps = 0
         var unavailable = false
 
-        /** What [exists] answers; null: as [inner] does. */
-        var present: Boolean? = null
+        /** True: the master key is there, so a blob it does not open is a [MasterKeyMismatch], not an absent key. */
+        var present = false
         var fast = false
 
         override fun wrap(key: ByteArray): ByteArray {
@@ -44,12 +49,11 @@ class EnvelopeSealerTest {
         override fun unwrap(blob: ByteArray): ByteArray {
             if (unavailable) throw VaultUnavailable("test")
             unwraps++
-            return inner.unwrap(blob)
-        }
-
-        override fun exists(): Boolean {
-            if (unavailable) throw VaultUnavailable("test")
-            return present ?: inner.exists()
+            return try {
+                inner.unwrap(blob)
+            } catch (e: SealedDataLost) {
+                if (present && e !is MasterKeyMismatch) throw MasterKeyMismatch("test", e) else throw e
+            }
         }
 
         override val isFast: Boolean get() = fast
@@ -178,12 +182,13 @@ class EnvelopeSealerTest {
     }
 
     @Test
-    fun aWrappedKeyOfTheWrongSizeIsReplaced() {
+    fun aWrappedKeyOfTheWrongSizeIsReplacedOnlyInALaterRun() {
         val master = MemoryMasterKey()
         keyFile.writeBytes(master.wrap(ByteArray(16)))
-        val sealer = sealer(master)
-        sealer.seal(ByteArray(1), "x")
-        assertEquals(1, sealer.keysMade)
+        assertFailsWith<VaultUnavailable> { sealer(master).seal(ByteArray(1), "x") }
+        val later = sealer(master)
+        later.seal(ByteArray(1), "x")
+        assertEquals(1, later.keysMade)
     }
 
     @Test
@@ -253,5 +258,144 @@ class EnvelopeSealerTest {
     fun noTemporaryKeyFileIsLeftBehind() {
         sealer(MemoryMasterKey()).seal(ByteArray(1), "x")
         assertEquals(listOf("vault.key"), dir.list()!!.sorted())
+    }
+
+    // ---- the master key there but the data key does not open: never asked again whether it exists ----
+
+    @Test
+    fun aKeystoreThatAnswersFalseWhenAskedWhetherTheKeyExistsDoesNotCostTheDataKey() {
+        val access = FakeKeystoreAccess()
+        val master = KeystoreMasterKey(strongBox = false, access = access)
+        val sealed = sealer(master).seal("zorblax".toByteArray(), "x")
+        val good = keyFile.readBytes()
+        val damaged = good.copyOf().also { it[it.size - 1] = (it[it.size - 1] + 1).toByte() } // the tag no longer matches
+        keyFile.writeBytes(damaged)
+        access.containsAnswersFalse = true // keystore2 may log an error and answer false instead of throwing
+        val one = sealer(master)
+        assertFailsWith<VaultUnavailable> { one.open(sealed, "x") }
+        assertEquals(0, one.keysMade, "the key was in hand: not taken for absent")
+        assertContentEquals(damaged, keyFile.readBytes())
+        keyFile.writeBytes(good)
+        assertContentEquals("zorblax".toByteArray(), sealer(master).open(sealed, "x"))
+    }
+
+    // ---- a missing vault.key is questioned before a new one is made ----
+
+    /** A sealed data file next to the key, as the stores write them. */
+    private fun sealedDataFile(sealer: EnvelopeSealer) = File(dir, "userdict_en.sealed").also { it.writeBytes(sealer.seal("w".toByteArray(), "x")) }
+
+    @Test
+    fun aMissingKeyWhileSealedDataIsThereIsHeldAndReplacedOnlyInALaterRun() {
+        val master = KeystoreMasterKey(strongBox = false, access = FakeKeystoreAccess())
+        val data = sealedDataFile(sealer(master))
+        keyFile.delete()
+        val one = sealer(master)
+        assertFailsWith<VaultUnavailable> { one.open(data.readBytes(), "x") }
+        assertEquals(0, one.keysMade)
+        assertFalse(keyFile.exists(), "no new key in the run that first misses it")
+        val two = sealer(master)
+        assertFailsWith<SealedDataLost> { two.open(data.readBytes(), "x") }
+        assertEquals(1, two.keysMade)
+    }
+
+    @Test
+    fun aMissingKeyIsPutBackFromAKeyWrittenJustBeforeACrash() {
+        val master = KeystoreMasterKey(strongBox = false, access = FakeKeystoreAccess())
+        val data = sealedDataFile(sealer(master))
+        keyFile.renameTo(File(dir, "vault.key.tmp")) // synced, but the rename did not happen
+        val next = sealer(master)
+        assertContentEquals("w".toByteArray(), next.open(data.readBytes(), "x"))
+        assertEquals(0, next.keysMade)
+        assertTrue(keyFile.isFile)
+    }
+
+    @Test
+    fun aMissingKeyIsPutBackFromAKeptOldOneThatStillOpens() {
+        val master = KeystoreMasterKey(strongBox = false, access = FakeKeystoreAccess())
+        val data = sealedDataFile(sealer(master))
+        keyFile.renameTo(oldFile)
+        val next = sealer(master)
+        assertContentEquals("w".toByteArray(), next.open(data.readBytes(), "x"))
+        assertEquals(0, next.keysMade)
+    }
+
+    @Test
+    fun withNoSealedDataAMissingKeyIsMadeAtOnce() {
+        File(dir, "userdict_en.txt").writeText("KAON-USERDICT 1\n") // the plain file of 0.1.8 needs no key
+        val s = sealer(KeystoreMasterKey(strongBox = false, access = FakeKeystoreAccess()))
+        s.seal(ByteArray(1), "x")
+        assertEquals(1, s.keysMade)
+    }
+
+    @Test
+    fun anOlderKeptKeyIsNeverOverwritten() {
+        val first = sealer(MemoryMasterKey())
+        first.seal(ByteArray(1), "x")
+        val k1 = keyFile.readBytes()
+        sealer(MemoryMasterKey()).seal(ByteArray(1), "x") // absent master key: replaced, k1 kept
+        val k2 = keyFile.readBytes()
+        sealer(MemoryMasterKey()).seal(ByteArray(1), "x")
+        assertContentEquals(k1, oldFile.readBytes(), "the oldest stays where it was")
+        assertContentEquals(k2, File(dir, "vault.key.old.1").readBytes())
+        repeat(3) { sealer(MemoryMasterKey()).seal(ByteArray(1), "x") }
+        assertContentEquals(k1, oldFile.readBytes())
+        assertContentEquals(k2, File(dir, "vault.key.old.1").readBytes())
+        assertEquals(setOf("vault.key", "vault.key.old", "vault.key.old.1", "vault.key.old.2"), dir.list()!!.toSet(), "bounded")
+    }
+
+    // ---- one hiccup at start ----
+
+    @Test
+    fun aReaderOffTheMainThreadWaitsOutTheFirstPauseInsteadOfFailing() {
+        val inner = MemoryMasterKey()
+        val sealed = sealer(inner).seal("zorblax".toByteArray(), "x")
+        val master = CountingMaster(inner).apply { unavailable = true }
+        val s = sealer(master, mainThread = false)
+        assertFalse(s.warmUp(), "the warm-up when the keyboard starts fails once")
+        master.unavailable = false
+        clock += 1
+        assertContentEquals("zorblax".toByteArray(), s.open(sealed, "x"), "the dictionary loader a moment later")
+        assertEquals(1, slept.size)
+        assertTrue(slept.single() <= EnvelopeSealer.RETRY_MIN_MS)
+    }
+
+    @Test
+    fun theMainThreadNeverWaitsAndASecondFailureIsNotWaitedFor() {
+        val inner = MemoryMasterKey()
+        val sealed = sealer(inner).seal("zorblax".toByteArray(), "x")
+        val master = CountingMaster(inner).apply { unavailable = true }
+        assertFalse(sealer(master, mainThread = true).let { s ->
+            s.warmUp()
+            master.unavailable = false
+            runCatching { s.open(sealed, "x") }.isSuccess
+        })
+        assertEquals(emptyList(), slept, "the main thread never sleeps")
+        master.unavailable = true
+        val bg = sealer(master, mainThread = false)
+        assertFalse(bg.warmUp())
+        assertFailsWith<VaultUnavailable> { bg.open(sealed, "x") } // waited once, failed again
+        assertEquals(1, slept.size)
+        assertFailsWith<VaultUnavailable> { bg.open(sealed, "x") } // the second pause is not waited for
+        assertEquals(1, slept.size)
+    }
+
+    @Test
+    fun manyPrepareCallsStartOneWarmUpAndNoneDuringThePause() {
+        val inner = MemoryMasterKey()
+        sealer(inner).seal(ByteArray(1), "x")
+        val master = CountingMaster(inner).apply { unavailable = true }
+        val work = ArrayList<Runnable>()
+        val s = sealer(master) { work += it }
+        repeat(300) { s.prepare() }
+        assertEquals(1, work.size, "one warm-up in flight")
+        work.removeAt(0).run() // it fails: the pause starts
+        repeat(300) { s.prepare() }
+        assertEquals(0, work.size, "none while the pause lasts")
+        clock += EnvelopeSealer.RETRY_MIN_MS
+        master.unavailable = false
+        repeat(300) { s.prepare() }
+        assertEquals(1, work.size)
+        work.removeAt(0).run()
+        assertTrue(s.isReady)
     }
 }

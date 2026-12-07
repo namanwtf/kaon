@@ -224,7 +224,7 @@ class KdicSuggestionProvider(
         val dict = dictionaries.peek(languageId) ?: return
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
-        val user = store.dictionary(lang)
+        val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
         user.learnTypedWord(w, known(dict, w))
         // pairs are kept only when both words are real words (dictionary or already learned) and were seen twice
@@ -241,7 +241,7 @@ class KdicSuggestionProvider(
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
-        store.dictionary(lang).learnPick(w, known(dict, w))
+        store.dictionaryNow(lang).learnPick(w, known(dict, w))
         store.changed(lang)
     }
 
@@ -253,7 +253,7 @@ class KdicSuggestionProvider(
         if (w.isEmpty()) return
         // the user undid the correction: that spelling is what they want, so it counts as chosen, and this exact correction
         // (typed word to corrected word) is not made again
-        val user = store.dictionary(lang)
+        val user = store.dictionaryNow(lang)
         user.learnPick(w, known(dict, w))
         val fixed = learnable(corrected, lang)
         if (careful && fixed.isNotEmpty()) user.rememberReverted(w, fixed)
@@ -279,10 +279,13 @@ class KdicSuggestionProvider(
         val lang = KdicDictionaries.languageOf(languageId)
         val w = learnable(word, lang)
         if (w.isEmpty()) return false
-        val user = store.dictionary(lang)
+        val user = store.dictionaryNow(lang)
         // only what the user taught the keyboard: a word of the dictionary (and its pairs) is not theirs to wipe by a slow tap.
         // The corrections they undid for such a word are theirs, so those can go
-        val forgotten = if (user.isLearnedWord(w)) user.forget(w) else user.forgetRevertedFor(w)
+        val wholeWord = user.isLearnedWord(w)
+        val forgotten = if (wholeWord) user.forget(w) else user.forgetRevertedFor(w)
+        // a file not read yet (or held) is merged in later: it must not bring the word back
+        store.noteRemoved(lang, w, if (wholeWord) null else UserDictionaryStore.ALL_UNDONE)
         if (forgotten) {
             session.forget(w.lowercase(dictionaries.peek(languageId)?.locale ?: java.util.Locale.forLanguageTag(lang)))
             store.changed(lang)

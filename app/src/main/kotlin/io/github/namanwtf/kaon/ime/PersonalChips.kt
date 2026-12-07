@@ -21,11 +21,13 @@ import io.github.namanwtf.kaon.personal.PersonalValues
  *    Search or Go), never while the phone is locked ([locked]), nor while [enabled] is off.
  *
  * What is learned: only in an email, phone or address field, the field's whole text when the field is left or its action
- * (Next, Send, Done) is pressed, and only when the user typed most of it on the keys during that visit (more than half of its
- * characters, spaces aside): a value pasted (Kaon's clipboard chip, the paste menu), filled in by an autofill service (even
- * after one key was typed) or put in by the app is not the user's typing and is not learned. A learned value picked from a
- * chip counts as a use. Each value counts at most once per visit of a field, and is kept only from its second time
- * ([io.github.namanwtf.kaon.personal.PersonalDetails]).
+ * (Next, Send, Done) is pressed, and only when the user typed most of it on the keys during that visit (more than half of the
+ * characters it holds then, spaces aside, counting only typed characters that are still there). Any text that came from
+ * elsewhere during the visit ([outsideChange]: the paste menu, an autofill service or its dropdown, the app; or Kaon's own
+ * clipboard chip, [pasted]) means nothing at all is learned from that visit, however much was typed before or after. Changes
+ * the app makes to separators only (a phone field that formats "9876543210" as "98765 43210") do not count as text from
+ * elsewhere. A learned value picked from a chip counts as a use. Each value counts at most once per visit of a field, and is
+ * kept only from its second time ([io.github.namanwtf.kaon.personal.PersonalDetails]).
  *
  * Calm: the chips are the strip's usual suggestion slots (one or two, so a long address fits), no new bar. Holding a chip
  * forgets the value ([forget]), as holding a learned word does.
@@ -44,10 +46,15 @@ class PersonalChips(private val store: PersonalDetailsStore) {
 
     /**
      * True while the phone is locked (the keyguard shows): nothing is learned or offered then. Set by the service. Asked when a
-     * field starts and when its value is committed, not on every key (it is a call into the system).
+     * field starts, when the bar is refreshed at most once every [LOCK_RECHECK_MS], and when a value is committed; not on every
+     * key (it is a call into the system).
      */
     var locked: () -> Boolean = { false }
     private var lockedNow = false
+    private var lockCheckedAt = 0L
+
+    /** Milliseconds, for [LOCK_RECHECK_MS]; replaced in tests. */
+    var clock: () -> Long = { System.nanoTime() / 1_000_000L }
 
     /**
      * The visit of the field that starts next (the service passes its `EditorInfo`, a new object for each new field; the same one
@@ -68,10 +75,14 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     private var tokenHasAt = false
     private var shown: List<Offer> = emptyList()
 
-    /** In this visit: the values already counted, the characters typed on the keys (spaces aside), the chips picked. */
+    /**
+     * In this visit: the values already counted, the characters typed on the keys (spaces aside, and never more than the field
+     * holds), the chips picked, and whether text came from elsewhere.
+     */
     private val counted = HashSet<String>()
     private var typedChars = 0
     private val picked = HashSet<String>()
+    private var outside = false
 
     /** True while the strip shows chips of this class. */
     val showing: Boolean get() = shown.isNotEmpty()
@@ -87,10 +98,12 @@ class PersonalChips(private val store: PersonalDetailsStore) {
             counted.clear()
             picked.clear()
             typedChars = 0
+            outside = false
         }
         visit = next
         this.learns = learns
         lockedNow = locked()
+        lockCheckedAt = clock()
         allowed = !profile.isPassword && field != PersonalField.NONE && !isSearch(profile)
         editsAtStart = edits
         enterIsNewline = profile.enter.kind == EnterKind.NEWLINE || profile.enter.actionId == 0
@@ -121,6 +134,25 @@ class PersonalChips(private val store: PersonalDetailsStore) {
         commitValue(edits)
     }
 
+    /**
+     * The field changed in a way Kaon's own edits do not explain ([InputLogic] tells its own echoes from other changes): when
+     * letters or digits appeared that were not there (pasted from the menu, filled in by autofill, put in by the app), nothing
+     * is learned from this visit. A cursor move, a deletion or separators the app adds are not that.
+     */
+    fun outsideChange(ed: TextEditor) {
+        val kind = field.kind ?: return
+        if (outside) return
+        val now = ed.textBefore(maxLength(kind)).toString() + ed.textAfter(maxLength(kind))
+        val before = value
+        value = now
+        if (before != null && !isSubsequence(significant(now), significant(before))) outside = true
+    }
+
+    /** Kaon's own clipboard chip pasted text into the field: not the user's typing; nothing is learned from this visit. */
+    fun pasted() {
+        if (field.kind != null) outside = true
+    }
+
     /** A key typed [text]: counted as the user's typing; in a text field, notes an "@" in the word being typed. */
     fun typed(text: String) {
         if (field.kind != null) typedChars += text.count { !it.isWhitespace() }
@@ -139,11 +171,19 @@ class PersonalChips(private val store: PersonalDetailsStore) {
      */
     fun offers(ed: TextEditor): List<Candidate>? {
         shown = emptyList()
+        if (allowed) {
+            val t = clock()
+            if (t - lockCheckedAt >= LOCK_RECHECK_MS) {
+                lockCheckedAt = t
+                lockedNow = locked() // the phone may have locked while the field was open
+            }
+        }
         if (!active()) return null
         val kind = field.kind
         val list: List<Offer> = if (kind != null) {
             val before = ed.textBefore(maxLength(kind)).toString()
             value = before + ed.textAfter(maxLength(kind))
+            clampTyped()
             val limit = if (kind == PersonalKind.ADDRESS) 1 else 2
             store.offers(kind, before, limit).map { Offer(it, before.length) }
         } else {
@@ -193,12 +233,19 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     private fun readValue(ed: TextEditor) {
         val kind = field.kind ?: return
         value = ed.textBefore(maxLength(kind)).toString() + ed.textAfter(maxLength(kind))
+        clampTyped()
+    }
+
+    /** Typed characters that were deleted since do not count: never more than the field holds now. */
+    private fun clampTyped() {
+        val v = value ?: return
+        typedChars = minOf(typedChars, v.count { !it.isWhitespace() })
     }
 
     private fun commitValue(edits: Long) {
         val kind = field.kind ?: return // only fields made for the value learn it
         val v = value ?: return
-        if (!active() || locked()) return
+        if (!active() || outside || locked()) return // text from elsewhere in this visit: nothing is learned from it
         val clean = PersonalValues.clean(kind, v) ?: return
         val key = PersonalValues.key(kind, clean)
         if (key !in picked) {
@@ -223,8 +270,25 @@ class PersonalChips(private val store: PersonalDetailsStore) {
         PersonalKind.ADDRESS -> PersonalValues.MAX_ADDRESS + 1
     }
 
-    private companion object {
+    /** The letters and digits of [s] (and "@", "+"): what a separator-only change by the app leaves alone. */
+    private fun significant(s: String): String = s.filter { it.isLetterOrDigit() || it == '@' || it == '+' }
+
+    /** True when [part] is [whole] with some characters removed (in order): nothing was added. */
+    private fun isSubsequence(part: String, whole: String): Boolean {
+        var j = 0
+        for (c in part) {
+            while (j < whole.length && whole[j] != c) j++
+            if (j == whole.length) return false
+            j++
+        }
+        return true
+    }
+
+    companion object {
         /** An email address is at most 254 characters; a word with an "@" is looked at this far back. */
-        const val TOKEN_LOOKBACK = 256
+        private const val TOKEN_LOOKBACK = 256
+
+        /** The lock state is asked again at most this often while the bar is refreshed. */
+        const val LOCK_RECHECK_MS = 1_000L
     }
 }

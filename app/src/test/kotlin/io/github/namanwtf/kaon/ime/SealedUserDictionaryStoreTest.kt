@@ -208,8 +208,85 @@ class SealedUserDictionaryStoreTest {
         flaky.unavailable = true
         s.dictionary("en")
         flaky.unavailable = false
+        flaky.ready = false // the Keystore still cannot give the key: not tried again yet
         assertEquals(setOf("en"), s.heldLanguages())
         return s
+    }
+
+    /** "en" saved with two words, then a store whose sealer fails while reading it: "en" is held. */
+    private fun heldStore(flaky: FakeSealer, sch: ManualScheduler): UserDictionaryStore {
+        learn(store, "en", "zorblax", "quibble")
+        store.saveNow()
+        val s = reopened(flaky, sch)
+        flaky.unavailable = true
+        assertEquals(emptyList(), s.dictionary("en").learnedWords())
+        flaky.unavailable = false
+        flaky.ready = false
+        assertEquals(setOf("en"), s.heldLanguages())
+        return s
+    }
+
+    @Test
+    fun aHeldLanguageIsReadAgainOnceTheKeyIsReadyAndMergedWithWhatWasLearnedMeanwhile() {
+        val flaky = FakeSealer()
+        val sch = ManualScheduler()
+        val s = heldStore(flaky, sch)
+        val d = s.dictionary("en") // the instance the engine holds
+        d.learnPick("wibble", false)
+        s.changed("en")
+        assertFalse(s.forgetLearnedWord("en", "zorblax"), "not in memory yet, but noted")
+        sch.runAll()
+        s.saveNow()
+        assertEquals(listOf("quibble", "zorblax"), reopened().dictionary("en").learnedWords(), "the held file is left alone")
+        flaky.ready = true // the Keystore answered: the key is in memory now
+        assertEquals(listOf("quibble", "wibble"), s.dictionary("en").learnedWords(), "read again, without a new process")
+        assertTrue(s.dictionary("en") === d, "merged into the dictionary already given out")
+        assertEquals(emptySet(), s.heldLanguages())
+        sch.runAll()
+        assertEquals(listOf("quibble", "wibble"), reopened().dictionary("en").learnedWords(), "learned meanwhile, saved; removed meanwhile, gone")
+    }
+
+    @Test
+    fun theKeyboardRetriesHeldLanguagesInTheBackgroundWhenAFieldStarts() {
+        val flaky = FakeSealer()
+        val sch = ManualScheduler()
+        val s = heldStore(flaky, sch)
+        s.retryHeld()
+        assertEquals(0, sch.scheduled.size + sch.pending(), "nothing tried while the key is not ready")
+        flaky.ready = true
+        val opens = flaky.opens
+        s.retryHeld()
+        assertEquals(opens, flaky.opens, "not read on the calling (main) thread")
+        sch.runAll()
+        assertEquals(emptySet(), s.heldLanguages())
+        assertEquals(listOf("quibble", "zorblax"), s.dictionaryNow("en").learnedWords())
+        val before = sch.pending()
+        s.retryHeld()
+        assertEquals(before, sch.pending(), "nothing held: nothing to do")
+    }
+
+    @Test
+    fun theMainThreadNeverReadsAFileAndWhatItLearnsFirstIsKept() {
+        learn(store, "en", "zorblax", "quibble")
+        store.saveNow()
+        val sealer2 = FakeSealer()
+        val sch = ManualScheduler()
+        val s = reopened(sealer2, sch)
+        val d = s.dictionaryNow("en")
+        assertEquals(0, sealer2.opens, "nothing read (or decrypted) on the main thread")
+        assertEquals(emptyList(), d.learnedWords())
+        d.learnPick("wibble", false)
+        s.changed("en")
+        d.forget("zorblax")
+        s.noteRemoved("en", "zorblax")
+        s.saveNow()
+        assertEquals(listOf("quibble", "zorblax"), reopened().dictionary("en").learnedWords(), "not written before it was read")
+        sch.runAll() // the background read, then the save
+        assertEquals(1, sealer2.opens)
+        assertTrue(s.dictionaryNow("en") === d)
+        assertEquals(listOf("quibble", "wibble"), d.learnedWords())
+        s.saveNow()
+        assertEquals(listOf("quibble", "wibble"), reopened().dictionary("en").learnedWords())
     }
 
     @Test

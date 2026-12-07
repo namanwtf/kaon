@@ -1081,6 +1081,7 @@ class InputLogic(
         val ed = editor ?: return false
         if (text.isEmpty()) return false
         cancelDeleteSlideForTap()
+        personal?.pasted()
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
@@ -1312,6 +1313,7 @@ class InputLogic(
         val fits = composing.isNotEmpty() && candStart >= 0 && candEnd >= 0 && selStart == candEnd && selEnd == candEnd &&
             candEnd - candStart == composing.length
         ed.syncSelection(selStart, selEnd, candStart, candEnd)
+        personal?.outsideChange(ed) // text from elsewhere (paste menu, autofill) means no personal detail is learned here
         stateCount = 0
         pushState(selStart, selEnd, candStart, candEnd, base = true)
         if (fits) return // our expectation was off but the field agrees with the word being typed
