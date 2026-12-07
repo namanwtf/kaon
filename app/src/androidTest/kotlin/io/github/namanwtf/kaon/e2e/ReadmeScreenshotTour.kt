@@ -59,7 +59,8 @@ import kotlin.math.min
  * `-e kaonReadmeShots true` ([Screenshots.README_ARG]): only the manual screenshots workflow (.github/workflows/screenshots.yml)
  * passes it, so the E2E workflow and CI never run it. With the switch the voice step downloads the speech model (about
  * 60 MB, from Kaon's `voice-models-1` release, checked against the app's pins) and allows the microphone; the emulator's
- * microphone hears nothing, so the picture shows the keyboard listening, not words.
+ * microphone hears nothing (and Android soon reports it as blocked), so the picture is taken while the keyboard listens and
+ * shows no words.
  *
  * Every word in the chat is made up; nothing comes from a person.
  */
@@ -149,7 +150,8 @@ class ReadmeScreenshotTour {
      * After "See you at " the keys show the words that fit next. A finger goes down on a key and runs straight up toward the
      * bar, about two keys, and stays down: the key's word rises above it. Which keys have a word depends on the dictionary,
      * so the keys are tried in turn; a key has one when the screen above it changed while the finger is held (the key preview
-     * is off for this, so that only the word can change it). The finger then lifts and the word is typed.
+     * is off for this, so that only the word can change it). Taking that picture can outlast the time a flick may take, so
+     * that finger is cancelled, and a second, quick flick on the same key types the word for the next picture.
      */
     private fun longFlick(shots: Screenshots.Shots, mode: String, dark: Boolean) {
         val robot = chat(PICNIC, dark) ?: return
@@ -165,24 +167,26 @@ class ReadmeScreenshotTour {
                 val c = robot.center(robot.indexOfText(letter))
                 val finger = Finger(automation)
                 var held: Bitmap? = null
-                var down = true
                 try {
-                    finger.down(c.x, c.y)
-                    for (i in 1..FLICK_MOVES) {
-                        SystemClock.sleep(FLICK_STEP_MS)
-                        finger.move(c.x, c.y - h * FLICK_KEY_HEIGHTS * i / FLICK_MOVES)
-                    }
+                    flickUp(finger, c, h)
                     SystemClock.sleep(CUE_WAIT_MS)
                     held = automation.takeScreenshot()
-                    finger.up(c.x, c.y - h * FLICK_KEY_HEIGHTS)
-                    down = false
                 } finally {
-                    if (down) step("cancel the finger") { finger.cancel(c.x, c.y) }
+                    // nothing is typed by a cancelled touch
+                    step("cancel the finger") { finger.cancel(c.x, c.y - h * FLICK_KEY_HEIGHTS) }
                 }
                 val shown = held?.let { cueShown(before, it.copy(Bitmap.Config.ARGB_8888, false), c, h) } ?: false
-                settle(900)
+                settle(600)
                 if (shown) {
                     shots.take("long-flick-$mode", held)
+                    if (robot.text() != start) {
+                        scenario?.onActivity { it.editor.setText(start); it.editor.setSelection(start.length) }
+                        settle(800)
+                    }
+                    val quick = Finger(automation)
+                    flickUp(quick, c, h)
+                    quick.up(c.x, c.y - h * FLICK_KEY_HEIGHTS)
+                    settle(1200)
                     shots.take("long-flick-typed-$mode")
                     return
                 }
@@ -194,6 +198,15 @@ class ReadmeScreenshotTour {
             }
         } finally {
             prefs.keyPreview = KaonPrefs.Defaults.KEY_PREVIEW
+        }
+    }
+
+    /** Puts [finger] down at [key] and runs it straight up by [FLICK_KEY_HEIGHTS] key heights in about 100 ms; it stays down. */
+    private fun flickUp(finger: Finger, key: PointF, keyHeight: Float) {
+        finger.down(key.x, key.y)
+        for (i in 1..FLICK_MOVES) {
+            SystemClock.sleep(FLICK_STEP_MS)
+            finger.move(key.x, key.y - keyHeight * FLICK_KEY_HEIGHTS * i / FLICK_MOVES)
         }
     }
 
@@ -235,11 +248,8 @@ class ReadmeScreenshotTour {
         clickDesc(R.string.strip_mic) ?: return
         SystemClock.sleep(1500)
         shots.take("voice-listening-$mode")
-        SystemClock.sleep(1500)
-        shots.take("voice-listening-later-$mode")
         clickDesc(R.string.key_mic_stop)
         settle(800)
-        shots.take("voice-stopped-$mode")
     }
 
     // ---- the chat ----
