@@ -82,9 +82,9 @@ data class SessionConfig(
      * "Hear quieter speech" (Settings, Voice typing; on by default): each captured chunk goes through [SpeechGain] before the
      * voice detector, the level meter and the utterance buffer, and every utterance (partials too) is brought to a healthy level
      * ([UtteranceLevel]) before the model hears it; what the gain lifted starts an utterance only on a syllable and, once the
-     * user's level is known, sound more than 12 dB under it neither keeps an utterance open nor starts the next one, unless
-     * it is one clear voice carrying straight on from the user's last syllable, taken for the user further away
-     * ([TalkerGate]). Off: the samples reach the detector and the model exactly as the microphone delivered them, and the
+     * user's level is known, sound more than 12 dB under it reaches the detector without the gain and counts exactly as with
+     * the switch off, unless it is one clear voice carrying straight on from the user's last syllable, taken for the user
+     * further away ([TalkerGate]). So the gain only ever adds speech the detector would not have heard. Off: the samples reach the detector and the model exactly as the microphone delivered them, and the
      * endpointer gets the detector's probabilities, as in 0.1.7.
      */
     val quietSpeech: Boolean = true,
@@ -234,6 +234,9 @@ class DictationSession(
         val silence = SilenceWatch()
         val gain = if (config.quietSpeech) SpeechGain(frame) else null
         val talker = if (config.quietSpeech) TalkerGate() else null
+        // with the gain: the chunk as the microphone delivered it, and what the detector hears of it (TalkerGate.prepare)
+        val raw = if (gain != null) FloatArray(chunk.size) else chunk
+        val heard = if (gain != null) FloatArray(chunk.size) else chunk
         val preroll = endpointer.prerollSamples(frame)
         // with the gain a start can come after the phrase's first syllable (TalkerGate.startBack): keep enough to reach back to it
         val waitingKeep = if (talker != null) preroll + TalkerGate.MAX_BACK * frame else preroll
@@ -271,13 +274,19 @@ class DictationSession(
                 emitError(VoiceError.MIC_SILENCED, "the system is blocking microphone input")
                 return EndReason.ERROR
             }
-            gain?.process(chunk, n)
+            if (gain != null && talker != null) {
+                System.arraycopy(chunk, 0, raw, 0, n)
+                gain.process(chunk, n)
+                // a lifted frame well under the user's level reaches the detector as it came from the microphone, so the
+                // gain can only add speech: never take away what the detector would have heard with the switch off
+                talker.prepare(gain, raw, chunk, heard, n, frame)
+            }
             emit { listener.onLevel(AudioLevel.of(chunk, n)) }
 
-            var got = detector.process(chunk, n, probs)
+            var got = detector.process(heard, n, probs)
             if (got < 0) { // the neural detector failed: carry on with the energy detector
                 detector = EnergyVad(frame)
-                got = detector.process(chunk, n, probs)
+                got = detector.process(heard, n, probs)
             }
             buffer.append(chunk, n)
 
@@ -285,7 +294,7 @@ class DictationSession(
             var forced = -1 // the frame of a start TalkerGate asked for
             for (i in 0 until got) {
                 // with the gain: what it lifted starts an utterance only after a syllable, and sound well under the user's own voice
-                // neither keeps one open nor starts the next (TalkerGate)
+                // counts only as the detector heard it without the gain (TalkerGate)
                 val p = if (gain != null && talker != null && i < gain.frames) {
                     talker.filter(probs[i], gain, i, endpointer.inSpeech)
                 } else {

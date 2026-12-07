@@ -85,6 +85,45 @@ object BackgroundScenes {
         return out
     }
 
+    /** Where the recording, placed at [at] in a scene [n] long, is speaking: per 512-sample frame. */
+    fun speaking(jfk: FloatArray, at: Int, n: Int): BooleanArray {
+        val v = BooleanArray(n / 512)
+        var f = 0
+        while (f + 512 <= jfk.size) { if (rms(jfk, f, f + 512) > 0.1f && (at + f) / 512 < v.size) v[(at + f) / 512] = true; f += 512 }
+        return v
+    }
+
+    /** A scene with the user, where the user is speaking in it, and whether the gate is to lift them (follow them down). */
+    class Lockout(val name: String, val pcm: FloatArray, val user: BooleanArray, val lifted: Boolean = true)
+
+    /**
+     * The emulator's lock-out scenes (QuietSpeech.lockouts, there through Silero) with the recording: three knocks at 0.05
+     * before the user at -34 dB, five barks at 0.03 during them, and the user close (-14 dB), then further away (-34 dB) from
+     * 5 s in (where the recording pauses for 1.1 s).
+     */
+    fun lockouts(jfk: FloatArray): List<Lockout> {
+        val lead = RATE
+        val n = lead + jfk.size + 4 * RATE
+        fun scaledPart(db: Double, from: Int = 0, to: Int = jfk.size) = FloatArray(to - from) { jfk[from + it] * 10.0.pow(db / 20).toFloat() }
+        fun knocks(at: Int, count: Int, level: Float): FloatArray {
+            val out = FloatArray(n)
+            val len = 150 * 16
+            for (q in 0 until count) for (i in 0 until len) {
+                val p = at + q * 350 * 16 + i
+                if (p < n) out[p] += level * 1.4142135f * kotlin.math.sin(Math.PI * i / len).toFloat() * kotlin.math.sin(2 * Math.PI * 400 * i / RATE).toFloat()
+            }
+            return out
+        }
+        val room = noise(n, ROOM, 11)
+        val split = 5 * RATE
+        return listOf(
+            Lockout("3 knocks at 0.05, then the user", mix(n, 0 to room, 0 to knocks(4_000, 3, 0.05f), lead + 4_000 to scaledPart(-34.0)), speaking(jfk, lead + 4_000, n)),
+            Lockout("the user, 5 barks at 0.03 at 5 s", mix(n, 0 to room, lead to scaledPart(-34.0), 0 to knocks(lead + split, 5, 0.03f)), speaking(jfk, lead, n)),
+            Lockout("the user close (-14 dB), then further away (-34 dB) from 5 s", mix(n, 0 to room, lead to scaledPart(-14.0, 0, split), lead + split to scaledPart(-34.0, split)), speaking(jfk, lead, n)),
+            Lockout("3 knocks at 0.05, 1.5 s, then the user", mix(n, 0 to room, 0 to knocks(4_000, 3, 0.05f), 41_600 to scaledPart(-34.0)), speaking(jfk, 41_600, n), lifted = false),
+        )
+    }
+
     private fun mix(len: Int, vararg parts: Pair<Int, FloatArray>): FloatArray {
         val out = FloatArray(len)
         for ((at, p) in parts) for (i in p.indices) if (at + i < len) out[at + i] += p[i]

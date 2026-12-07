@@ -367,15 +367,20 @@ class SpeechGain(
 
 /**
  * With "Hear quieter speech" the voice detector hears quieter sound, so a noise that switches on, other people's speech, a TV
- * or taps well under the user's voice could start an utterance or keep one open, and type what they said. This gate sits
- * after the detector (the energy detector and Silero alike) and before the endpointer, and it only ever takes away what the
- * gain added: a frame the gain left at 1 reaches the endpointer with the detector's probability, as without the gain.
+ * or taps well under the user's voice could start an utterance or keep one open, and type what they said. This gate decides
+ * which of what the gain lifted counts, for the energy detector and Silero alike, and it never takes away anything the
+ * detector would have heard with the switch off. **The rule: a frame the gate does not accept counts exactly as with the
+ * switch off.** A frame the gain left at 1 reaches the endpointer with the detector's probability, as without the gain. A
+ * lifted frame more than 12 dB under the user's level is given to the detector as the microphone delivered it ([prepare],
+ * before the detector, one detector call per frame), and its verdict reaches the endpointer unchanged. A lifted frame the
+ * gate holds back while waiting for a syllable counts at least as much as the quieter frame before it that the detector
+ * heard unaided. So the gain only ever adds speech, and the switch on never hears less than off.
  *
  * Syllables shorter than [SHORT_FRAMES] from onset to dip (taps, clicks, knocks) count for none of what follows.
  *
  * For a frame the gain lifted:
- *  - **a start needs a syllable**: while waiting for speech such a frame does not reach the endpointer. The gate counts
- *    the ones the detector calls speech instead, and once there are [START_FRAMES] of them and [SpeechGain] has confirmed a
+ *  - **a start needs a syllable**: while waiting for speech such a frame does not reach the endpointer by itself (beyond
+ *    what the switch off would have counted, above). The gate counts the ones the detector calls speech instead, and once there are [START_FRAMES] of them and [SpeechGain] has confirmed a
  *    syllable among them (it rose, fell again by 6 dB within half a second, and stood clearly out of the background) in the
  *    last [START_WINDOW] frames (0.64 s: a neural detector such as Silero can call the next syllable speech 0.2 s late),
  *    [takeStart] says to start the utterance there. A noise that switches on never falls again, so it never starts one;
@@ -385,10 +390,10 @@ class SpeechGain(
  *    dictation's first utterance, the first syllable however long the pause after it), at most [MAX_BACK] frames, and the
  *    session keeps the audio from there;
  *  - **only the user's level**: the gate learns the user's level from the syllables confirmed inside their utterances, and
- *    from then on such a frame more than 12 dB ([RANGE]) under it is not speech: background talk, a TV or taps well under
- *    the user's voice neither keep an utterance open nor start the next one, and the hangover ends the utterance as if the
- *    room were quiet. The limit is the way back down below: a single clear voice that carries straight on from the user's
- *    own last syllable (no pause over 1.28 s, as within a phrase) is taken for the user further away.
+ *    from then on such a frame more than 12 dB ([RANGE]) under it is not lifted for the detector: background talk, a TV or
+ *    taps well under the user's voice keep an utterance open or start the next one only as they would with the switch off.
+ *    The limit is the way back down below: a single clear voice that carries straight on from the user's own last syllable
+ *    (no pause over 1.28 s, as within a phrase) is taken for the user further away.
  *
  * The level is learned only from syllables the gain lifted: a sound loud enough on its own (a cough, a door, the phone put
  * down while the gain is still 1) is judged by the detector as without the gain and says nothing about how quiet the user
@@ -400,14 +405,14 @@ class SpeechGain(
  *
  * **The way back down.** Sounds under the gain's target are lifted too, so a few knocks or a dog can set the level, and a
  * user who puts the phone down mid-sentence drops under it. So when three syllables under the range come within [RELEARN_FRAMES]
- * (2 s) with none in range among them, each was called speech by the detector and stood out of its own background like
- * one voice near the phone ([CLEAR], 18 dB: its pauses fall to the room), and they follow on from the user's own last
+ * (2 s) with none in range among them, each stood out of its own background like one voice near the phone ([CLEAR], 18 dB:
+ * its pauses fall to the room; the detector, which hears them without the gain, is not asked), and they follow on from the user's own last
  * syllable within range with no pause over [FOLLOW_FRAMES] (1.28 s) between any two syllables, the level drops to their
  * median, during an utterance or while waiting. The murmur of several people further away never stands that far out of its
  * own background, so it does not bring the level down; nor does someone else who starts talking after the user has paused.
- * The cost: a user who goes more than 12 dB quieter across a longer pause is not followed (as without the gain) until they
- * come back within range, and one who drops to less than 18 dB over the room is not either. A few numbers of state, gone
- * with the dictation.
+ * The cost: a user who goes more than 12 dB quieter across a longer pause is not lifted, so heard exactly as with the switch
+ * off, until they come back within range; one who drops to less than 18 dB over the room is not either. A few numbers of
+ * state, gone with the dictation.
  */
 class TalkerGate(
     /** [START_WINDOW]; other values only to measure the choice. */
@@ -436,7 +441,6 @@ class TalkerGate(
     private var sinceHeld = NEVER
     private var start = false
     private var phrase = NEVER
-    private var sinceSpoken = NEVER
 
     // the last USER_PEAKS lifted syllable peaks within range (a ring)
     private val userPeaks = FloatArray(USER_PEAKS)
@@ -453,6 +457,12 @@ class TalkerGate(
     private var followed = false
     private var sinceSyllable = NEVER
 
+    // per frame of the last chunk [prepare] saw: whether it went to the detector without the gain
+    private var unboosted = BooleanArray(4)
+    // the detector's verdict on the last frame it heard as with the switch off (-1: none yet), and that frame's level
+    private var unaided = -1f
+    private var unaidedLevel = 0f
+
     fun reset() {
         level = 0f
         startBack = 0
@@ -464,12 +474,13 @@ class TalkerGate(
         sinceHeld = NEVER
         start = false
         phrase = NEVER
-        sinceSpoken = NEVER
         userPeakCount = 0
         userPeakNext = 0
         underCount = 0
         followed = false
         sinceSyllable = NEVER
+        unaided = -1f
+        unaidedLevel = 0f
     }
 
     /** What frames are measured against: the user's level, or the current utterance's peak while it is higher. */
@@ -496,15 +507,39 @@ class TalkerGate(
 
     private fun median3(a: Float, b: Float, c: Float) = maxOf(minOf(a, b), minOf(maxOf(a, b), c))
 
-    /** Frame [k] of [gain]'s last chunk, with the detector's [probability]: see the other [filter]. */
+    /**
+     * Before the detector: fills [out] with what the detector is to hear of the chunk [gain] just processed. A frame the gain
+     * lifted that is more than 12 dB under the user's level is taken from [raw], the chunk as the microphone delivered it, so
+     * the detector judges it as with the switch off; every other frame from [boosted] (the chunk after the gain). [count]
+     * samples, frames of [frameSize]. [filter] then passes the detector's verdict on such a frame on unchanged.
+     */
+    fun prepare(gain: SpeechGain, raw: FloatArray, boosted: FloatArray, out: FloatArray, count: Int, frameSize: Int) {
+        if (unboosted.size < gain.frames) unboosted = BooleanArray(gain.frames) // only for a chunk larger than any before
+        val ref = reference
+        var base = 0
+        for (k in 0 until gain.frames) {
+            val n = minOf(frameSize, count - base)
+            val under = gain.frameGain(k) > 1f && ref > 0f && gain.frameLevel(k) < ref * RANGE
+            unboosted[k] = under
+            System.arraycopy(if (under) raw else boosted, base, out, base, n)
+            base += n
+        }
+    }
+
+    /** Whether [prepare] gave frame [k] of the last chunk to the detector without the gain. */
+    fun unboosted(k: Int): Boolean = unboosted[k]
+
+    /** Frame [k] of [gain]'s last chunk, with the detector's [probability] on what [prepare] gave it: see the other [filter]. */
     fun filter(probability: Float, gain: SpeechGain, k: Int, inSpeech: Boolean): Float =
-        filter(probability, gain.frameLevel(k), gain.frameGain(k), gain.frameSyllable(k), inSpeech, gain.frameSyllableOnset(k), gain.frameSyllableClarity(k))
+        filter(probability, gain.frameLevel(k), gain.frameGain(k), gain.frameSyllable(k), inSpeech, gain.frameSyllableOnset(k), gain.frameSyllableClarity(k), unboosted[k])
 
     /**
      * The probability to give the endpointer for a frame: [probability] from the detector, or 0. [frameLevel] is the frame's
      * RMS before the gain, [frameGain] the gain it got, [syllable] the peak of a syllable [SpeechGain] confirmed at it (0:
      * none), [syllableOnset] how many frames before it that syllable began and [clarity] how far its peak stood above the
-     * background, [inSpeech] whether an utterance is open.
+     * background, [inSpeech] whether an utterance is open. [unboosted]: whether the detector heard the frame without the gain
+     * ([prepare]); null: decide from [frameLevel] (the frame is then out of range when more than 12 dB under the user).
+     * A frame out of range gets [probability] back unchanged: the detector judged it as with the switch off.
      */
     fun filter(
         probability: Float,
@@ -514,6 +549,7 @@ class TalkerGate(
         inSpeech: Boolean,
         syllableOnset: Int = SHORT_FRAMES,
         clarity: Float = CLEAR,
+        unboosted: Boolean? = null,
     ): Float {
         if (wasInSpeech && !inSpeech) { // the utterance ended: its peak is the user's level from now on
             if (peak > 0f) level = peak
@@ -529,7 +565,6 @@ class TalkerGate(
         if (sinceHeld > HELD_FRAMES) held = 0
         if (phrase < NEVER) phrase++
         for (i in 0 until underCount) underAge[i]++
-        if (probability >= HOLD_PROBABILITY) sinceSpoken = 0 else if (sinceSpoken < NEVER) sinceSpoken++
         val lifted = frameGain > 1f
         val long = syllable > 0f && syllableOnset >= SHORT_FRAMES
         var ref = reference
@@ -540,9 +575,9 @@ class TalkerGate(
             if (!followed) underCount = 0
             sinceSyllable = 0
         }
-        // the way back down: clear, spoken syllables under the range, three of them within 2 s and none in range between,
-        // following on from the user's own last syllable without a longer pause (someone else who starts after one does not)
-        if (long && lifted && followed && ref > 0f && syllable < ref * RANGE && clarity >= CLEAR && sinceSpoken <= syllableOnset + 1) {
+        // the way back down: clear syllables under the range, three of them within 2 s and none in range between, following
+        // on from the user's own last syllable without a longer pause (someone else who starts after one does not)
+        if (long && lifted && followed && ref > 0f && syllable < ref * RANGE && clarity >= CLEAR) {
             if (underCount == 3) { under[0] = under[1]; under[1] = under[2]; underAge[0] = underAge[1]; underAge[1] = underAge[2]; underCount = 2 }
             under[underCount] = syllable
             underAge[underCount] = syllableOnset
@@ -559,7 +594,7 @@ class TalkerGate(
                 relearned = true
             }
         }
-        val withinRange = ref == 0f || frameLevel >= ref * RANGE
+        val withinRange = if (unboosted != null) !unboosted else ref == 0f || frameLevel >= ref * RANGE
         val voice = long && (ref == 0f || syllable >= ref * RANGE)
         if (voice) {
             underCount = 0
@@ -582,8 +617,13 @@ class TalkerGate(
                 }
             }
         }
-        if (!lifted) return probability // as without the gain
-        if (inSpeech) return if (withinRange) probability else 0f
+        if (!lifted || !withinRange) {
+            // as without the gain (out of range, the detector heard it without the gain): exactly as with the switch off
+            unaided = probability
+            unaidedLevel = frameLevel
+            return probability
+        }
+        if (inSpeech) return probability
         // waiting: the detector's speech frames are held back, and the utterance starts once there are enough of them and a
         // syllable within the user's range was confirmed among them (at its dip, or just before: a neural detector such as
         // Silero can be a few frames late)
@@ -598,7 +638,9 @@ class TalkerGate(
             phrase = NEVER
             return probability
         }
-        return 0f
+        // held back, but never below what the switch off would have counted: a louder frame than the last one the detector
+        // heard unaided is speech at least as surely (a user right at the edge of the range must start as without the gain)
+        return if (unaided >= 0f && frameLevel >= unaidedLevel) minOf(probability, unaided) else 0f
     }
 
     companion object {

@@ -169,9 +169,23 @@ the voice detector, to the level meter and to Whisper:
    decode thread, in the copy the model gets anyway): its loudest 32 ms frame to RMS 0.25 (-12 dBFS, about the level of
    whisper.cpp's own sample recording), at most x10, the peak at most 0.9, never quieter; a buffer whose loudest frame is
    under -50 dBFS or less than 12 dB above its quietest one (noise, no words) is left alone.
-3. **What the gain lifted must be the user** (`TalkerGate`, in the same file), after the detector (the energy detector and
-   Silero alike) and before the endpointer. It only ever takes away what the gain added: a frame the gain left at 1 reaches
-   the endpointer with the detector's own probability, as in 0.1.7. For a frame the gain lifted:
+3. **What the gain lifted must be the user** (`TalkerGate`, in the same file), for the energy detector and Silero alike.
+   **The rule: a frame the gate does not accept counts exactly as it would with the switch off.** The gain may only add
+   speech; it never takes away anything the detector would have heard without it (the fifth review found that it did: the
+   gate gave the endpointer silence for lifted frames it rejected, so after a pause a user Silero could hear unaided was
+   lost for the rest of the dictation). How, with one detector call per frame:
+   * a frame the gain left at 1 reaches the endpointer with the detector's own probability, as in 0.1.7;
+   * a lifted frame more than 12 dB under the user's level is given to the detector as the microphone delivered it, without
+     the gain (the gate decides this before the detector, from the level it knows by the start of each 128 ms chunk), and
+     the detector's verdict reaches the endpointer unchanged;
+   * a lifted frame the gate holds back while waiting for a syllable (below) counts at least as much as the quieter frame
+     before it that the detector heard unaided, so a user at the very edge of the range still starts where they would
+     without the gain.
+
+   The audio Whisper gets is the same as before (the chunk after the gain). A test runs every scene below, with the
+   energy detector and with a stand-in about as sensitive as Silero unaided (`TheGainNeverHearsLessTest`), and checks that
+   all of the user's speech the switch off gives the model, the switch on gives it too. What the gate does with the frames
+   it accepts:
    * **A start needs a syllable.** While waiting, such a frame never reaches the endpointer by itself. The gate counts the
      ones the detector calls speech, and starts the utterance once there are three of them and the gain stage has confirmed a
      syllable (it rose and fell again) within 0.64 s of them: Silero can call the first lifted word speech 0.2 s after the
@@ -185,8 +199,8 @@ the voice detector, to the level meter and to Whisper:
    * **Taps and knocks are not words.** A syllable shorter than 0.1 s from its onset to its fall (a tap, a knock, a click)
      counts for nothing: it does not start an utterance, it is not followed back into, and it does not set the level.
    * **Only the user's level.** The gate learns the user's level from the syllables confirmed inside their utterances. From
-     then on, a lifted frame more than 12 dB under it neither keeps an utterance open nor starts the next one: background
-     talk, a TV or taps well under the user let the hangover end the utterance as if the room were quiet. The one exception
+     then on, a frame more than 12 dB under it is not lifted for the detector: background talk, a TV or taps well under the
+     user keep an utterance open or start the next one only as they would with the switch off. The one exception
      is the way back down below: a single clear voice that carries straight on from the user's last syllable, with no pause
      over 1.28 s (a pause within a phrase), is taken for the user further away.
    * **How the level is learned.** Only from syllables the gain lifted: a sound loud enough on its own (at gain 1) is judged
@@ -201,8 +215,9 @@ the voice detector, to the level meter and to Whisper:
      the table (from 0.05 to 0.004), could each still set a level the user is then more than 12 dB under (the third
      review found all three locked the user out for the rest of the dictation). So three syllables more than 12 dB under
      the level bring it down to their median, mid-utterance or between utterances, when within 2 s of each other, with
-     none at the level between them, each one called speech by the detector and standing at least 18 dB above its own
-     background (the p20 of the last 2 s): one voice close to the microphone in a quiet room. And they must follow on
+     none at the level between them, each one standing at least 18 dB above its own background (the p20 of the last 2 s):
+     one voice close to the microphone in a quiet room (the detector hears them without the gain, so it is not asked;
+     until the round before, it had to call them speech). And they must follow on
      from the user's own last syllable: syllables of any level, none more than 1.28 s after the one before (the pause
      the gate already treats as within a phrase). While waiting,
      the utterance then starts from the first of the three. Babble or a TV 14 dB under the user stands only 10-16 dB
@@ -216,7 +231,8 @@ the voice detector, to the level meter and to Whisper:
        word (starting 1 s after it, in the test; from 1.2 s it is kept out) cannot be told from the user stepping back from
        the phone, and is heard;
      * a user who goes more than 12 dB quieter across a longer pause (1.5 s in the test) cannot be told from someone else,
-       and is not followed: as with the switch off, until they come back within 12 dB of their level;
+       and is not lifted: heard exactly as with the switch off (Silero hears a voice at arm's length unaided; the energy
+       detector does not), until they come back within 12 dB of their level;
      * a user who drops to less than about 18 dB over the room (a noisier room, or further away) is not followed either:
        their syllables do not stand clear of the room, as babble's do not;
      * a first word more than 2 s before the rest of the first phrase is not in the utterance (the gate reaches back at
@@ -396,21 +412,21 @@ whole session, `continuous` as the keyboard runs it; each against 0.1.7 with the
 | Scene | 0.1.7 (off) | on, at the third review | on, now |
 | --- | --- | --- | --- |
 | 3 or 5 knocks at 0.02 or 0.05, then the user at 0.004 for 9.5 s | 1.56-2.33 s (the knocks) | the user shut out | 10.38-10.51 s in 2 utterances |
-| 3 or 5 knocks at 0.05, then the user at 0.008 | 11.03-11.16 s, 1 utterance | (not measured) | 10.38-10.51 s in 2 utterances (the knocks not kept) |
-| the user at 0.004 for 10 s, 5 barks at 0.02-0.05 at 5 s | 2.33 s (the barks) | cut off after the barks | 10.48 s in 2 utterances |
+| 3 or 5 knocks at 0.05, then the user at 0.008 | 11.03-11.16 s, 1 utterance | (not measured) | 11.03-11.16 s, 1 utterance, as off |
+| the user at 0.004 for 10 s, 5 barks at 0.02-0.05 at 5 s | 2.33 s (the barks) | cut off after the barks | 10.48-10.51 s in 2 utterances |
 | the user at 0.05 / 0.03 / 0.02 for 5 s, then 20 dB quieter mid-sentence | 5.40 s (the near half) | cut off at the drop | 9.74 s in 2 utterances |
 | the same with a 1.5 s pause before the quieter half | 5.40 s | not heard after the pause | 5.40 s, as off (the fourth review, below) |
 | taps (0.006, 60 ms every 400 ms) for 3 s, then the user at 0.006 for 4 s | | starts on the taps and keeps them | 4.57 s, 1 utterance, no tap in it |
 
 The fourth review (`someoneElseWhoTalksAfterTheUserDoesNotTakeOver` and the pauses in `aUserWhoPutsThePhoneDownIsStillHeard`;
-the other round-three rows above are unchanged):
+"now" is after the fifth review's rule, which changed the rows above only as shown):
 
 | Scene | 0.1.7 (off) | on, at the fourth review | on, now |
 | --- | --- | --- | --- |
 | the user at 0.014 for 3.5 s, then from 5.5 s one other voice 14 or 18 dB under for 13.5 s | 3.86 s, 1 utterance | the other voice starts at 6.6 s and holds the utterance to 19.9 s | 3.99 s, 1 utterance: the other voice never starts |
 | the same, the other voice starting 1.2, 1.3, 1.5 or 2.5 s after the user's last syllable | 3.86 s | | 3.99 s, 1 utterance |
 | the same, the other voice starting 1.0 s after it | 3.86 s | | 18.32 s in 2 utterances: taken for the user (the limit above) |
-| the user at 0.05 / 0.03 / 0.02, a 0.5 or 1 s pause, then 20 dB quieter | 5.40 s | (not measured) | 9.90-9.93 s in 2 utterances |
+| the user at 0.05 / 0.03 / 0.02, a 0.5 or 0.8 s pause, then 20 dB quieter | 5.40 s | (not measured) | 10.25-10.64 s in 2 utterances |
 | the same with a 1.5 s pause | 5.40 s | 9.93 s in 2 utterances | 5.40 s, as off (the limit above) |
 
 The continuity limit was first 0.8 s. The emulator's Silero run of the recording's lock-out scenes
@@ -418,7 +434,25 @@ The continuity limit was first 0.8 s. The emulator's Silero run of the recording
 drop, against 100 % with the switch off: the recording pauses for 1.1 s where the drop is, and for 0.8 s after the barks.
 At 1.28 s, the pause the gate already allows within a phrase, the same scenes through the energy detector
 (`theRecordingAfterLoudSoundsAndADropIsHeard`, BackgroundSceneEvaluationTest) are heard in full again: knocks then the user
-100 % (off 6 %), barks during the user 100 % (off 26 %), the drop 95 % (off 49 %).
+100 % (off 6 %), barks during the user 100 % (off 26 %), the drop 100 % (off 49 %).
+
+The fifth review (`afterAPauseTheGainNeverHearsLessThanWithoutIt`, the whole session; "sensitive" is the stand-in for Silero,
+the energy detector's rule with a threshold of RMS 0.002 instead of 0.01): sound the gate takes for the user's level, a
+pause that ends what follows on from it, then a quieter user the gate does not lift. With the sensitive detector, before
+the rule, the switch on timed out where off heard the user:
+
+| Scene | detector | off | on, now |
+| --- | --- | --- | --- |
+| 3 knocks at 0.03 or 0.05, 1.5 or 3 s, then the user at 0.008 or 0.012 for 8 s | sensitive | 9.90-10.03 s in 2 utterances | the same |
+| the same | energy | 1.56 s (knocks only) at 0.008; 9.90 s at 0.012 | the same, except after knocks at 0.03: 9.93-9.96 s (lifted: within 12 dB of the knocks) |
+| the user at 0.05 or 0.03 for 3.5 s, 1.5 or 2.5 s, then at 0.008 or 0.006 | sensitive | 10.03-10.92 s in 2 utterances | the same |
+| the same | energy | 3.99 s (the near part) | the same |
+
+`TheGainNeverHearsLessTest` holds the rule over 88 scenes (every scene of this section, the background scenes with a user,
+the recording's lock-out scenes) with both detectors: no frame of the user's speech that off gives the model is missing
+with the switch on, beyond 2 frames at an utterance's edge. In all, of the user's frames, the energy detector gives the
+model 5198 with the switch off and 10492 with it on; the sensitive one 11328 and 11658. The emulator's Silero test adds the
+scene "3 knocks at 0.05, 1.5 s, then the user" (-34 dB) and still requires on to hear at least what off hears.
 
 **Longer than the model's window.** A start the gate asked for keeps up to 2 s from before it; those frames now count
 towards the utterance's 28 s maximum (`Endpointer.forceStart`). A quiet first word, a 1.4 s pause, then 42 s of speech

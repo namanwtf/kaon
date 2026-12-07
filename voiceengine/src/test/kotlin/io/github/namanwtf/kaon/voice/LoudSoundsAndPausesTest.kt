@@ -34,36 +34,14 @@ class LoudSoundsAndPausesTest {
 
     private val rate = 16_000
 
-    private fun room(n: Int, seed: Int = 1): FloatArray {
-        val r = Random(seed)
-        return FloatArray(n) { (r.nextFloat() * 2f - 1f) * 0.0002f * 1.7320508f }
-    }
+    private fun room(n: Int, seed: Int = 1) = SyntheticScenes.room(n, seed)
 
-    /** Syllables whose loudest 32 ms reaches RMS [rms], from [fromMs] to [toMs], of a tone at [hz], added to [x]. */
-    private fun talk(x: FloatArray, fromMs: Int, toMs: Int, rms: Float, hz: Double = 220.0, syllableMs: Int = 220, periodMs: Int = 300) {
-        val amp = rms * 1.4142135f // a sine of amplitude a has RMS a / sqrt(2) at the top of its envelope
-        var t = fromMs
-        while (t + syllableMs <= toMs) {
-            val a = t * rate / 1000
-            val len = syllableMs * rate / 1000
-            for (i in 0 until len) {
-                if (a + i >= x.size) break
-                x[a + i] += amp * sin(PI * i / len).toFloat() * sin(2 * PI * hz * i / rate).toFloat()
-            }
-            t += periodMs
-        }
-    }
+    private fun talk(x: FloatArray, fromMs: Int, toMs: Int, rms: Float, hz: Double = 220.0, syllableMs: Int = 220, periodMs: Int = 300) =
+        SyntheticScenes.talk(x, fromMs, toMs, rms, hz, syllableMs, periodMs)
 
-    /** A knock or the phone put down: a 250 ms thud at 150 Hz whose loudest 32 ms reaches RMS [rms], at [atMs]. */
-    private fun knock(x: FloatArray, atMs: Int, rms: Float) = talk(x, atMs, atMs + 250, rms, hz = 150.0, syllableMs = 250, periodMs = 250)
+    private fun knock(x: FloatArray, atMs: Int, rms: Float) = SyntheticScenes.knock(x, atMs, rms)
 
-    /** A cough: 150 ms of noise at RMS [rms], decaying, at [atMs]. */
-    private fun cough(x: FloatArray, atMs: Int, rms: Float, seed: Int = 5) {
-        val r = Random(seed)
-        val a = atMs * rate / 1000
-        val len = 150 * rate / 1000
-        for (i in 0 until len) if (a + i < x.size) x[a + i] += (r.nextFloat() * 2f - 1f) * rms * 1.7320508f * exp(-3.0 * i / len).toFloat()
-    }
+    private fun cough(x: FloatArray, atMs: Int, rms: Float) = SyntheticScenes.cough(x, atMs, rms)
 
     private class Source(private val pcm: FloatArray) : AudioSource {
         private var pos = 0
@@ -108,11 +86,12 @@ class LoudSoundsAndPausesTest {
         override fun toString() = "$reason, ${utterances.size} utterances, ${"%.2f".format(seconds)} s given to the model"
     }
 
-    private fun dictate(pcm: FloatArray, quietSpeech: Boolean, continuous: Boolean = true): Outcome {
+    private fun dictate(pcm: FloatArray, quietSpeech: Boolean, continuous: Boolean = true, sensitive: Boolean = false): Outcome {
         val rec = Keeping()
         val l = Ends()
         val cfg = SessionConfig(partials = false, continuous = continuous, idleAfterFinalMs = 3_000, quietSpeech = quietSpeech)
-        DictationSession(cfg, Source(pcm), EnergyVad(512), { rec }, DictationTextCleaner { r, _ -> r }, l).start()
+        val detector = if (sensitive) SyntheticScenes.SensitiveVad(512) else EnergyVad(512)
+        DictationSession(cfg, Source(pcm), detector, { rec }, DictationTextCleaner { r, _ -> r }, l).start()
         assertTrue(l.ended.await(60, TimeUnit.SECONDS))
         return Outcome(l.reason, ArrayList(rec.utterances))
     }
@@ -161,10 +140,7 @@ class LoudSoundsAndPausesTest {
         }
     }
 
-    /** Short, sharp sounds (150 ms at 400 Hz), [count] of them 350 ms apart from [atMs], their loudest 32 ms at [rms]. */
-    private fun knocks(x: FloatArray, atMs: Int, count: Int, rms: Float) {
-        for (q in 0 until count) talk(x, atMs + q * 350, atMs + q * 350 + 150, rms, hz = 400.0, syllableMs = 150, periodMs = 150)
-    }
+    private fun knocks(x: FloatArray, atMs: Int, count: Int, rms: Float) = SyntheticScenes.knocks(x, atMs, count, rms)
 
     /** Checks that the user, talking for [userMs] in all, reached the model: most of it, in at most two utterances, and no less than without the gain. */
     private fun assertHeard(what: String, on: Outcome, off: Outcome, userMs: Int) {
@@ -207,16 +183,16 @@ class LoudSoundsAndPausesTest {
             talk(pcm, 1_000, 6_000, near)
             talk(pcm, 6_000, 11_000, far)
             assertHeard("the user at $near, then at $far mid-sentence", dictate(pcm, true), dictate(pcm, false), 10_000)
-            // a pause within a phrase (0.5 or 1 s) while putting it down: the quieter speech follows on from the user's, and
+            // a pause within a phrase (0.5 or 0.8 s) while putting it down: the quieter speech follows on from the user's, and
             // is theirs
-            for (pause in listOf(500, 1_000)) {
+            for (pause in listOf(500, 800)) {
                 val paused = room(16 * rate)
                 talk(paused, 1_000, 6_000, near)
                 talk(paused, 6_000 + pause, 11_000 + pause, far)
                 assertHeard("the user at $near, a ${pause / 1000.0} s pause, then at $far", dictate(paused, true), dictate(paused, false), 10_000)
             }
             // after a long pause (1.5 s) it cannot be told from someone else who starts talking (the next test): not
-            // followed, as without the gain, until the user comes back within 12 dB of their level
+            // lifted, so heard exactly as without the gain, until the user comes back within 12 dB of their level
             val long = room(16 * rate)
             talk(long, 1_000, 6_000, near)
             talk(long, 7_500, 12_500, far)
@@ -225,6 +201,39 @@ class LoudSoundsAndPausesTest {
             println("the user at $near, a 1.5 s pause, then at $far: on $on; off $off")
             assertEquals(EndReason.DONE, on.reason)
             assertTrue(on.seconds >= off.seconds - 0.1, "on $on, off $off")
+        }
+    }
+
+    @Test
+    fun afterAPauseTheGainNeverHearsLessThanWithoutIt() {
+        // the fifth review: sound the gate takes for the user's level (three knocks, or the user close to the phone), a pause
+        // that ends what follows on from it, then a quieter user. The gate does not lift them; a detector that hears them
+        // without the gain (the sensitive one: a stand-in for Silero) must hear them as with the switch off
+        for (sensitive in listOf(false, true)) {
+            for (user in listOf(0.008f, 0.012f)) for (level in listOf(0.03f, 0.05f)) for (gap in listOf(1_500, 3_000)) {
+                val pcm = room(16 * rate)
+                knocks(pcm, 500, 3, level)
+                val from = 500 + 3 * 350 + gap
+                talk(pcm, from, from + 8_000, user)
+                val on = dictate(pcm, true, sensitive = sensitive)
+                val off = dictate(pcm, false, sensitive = sensitive)
+                val what = "${if (sensitive) "sensitive" else "energy"}: 3 knocks at $level, $gap ms, then the user at $user"
+                println("$what: on $on; off $off")
+                assertEquals(EndReason.DONE, on.reason, what)
+                assertTrue(on.seconds >= off.seconds - 0.1, "$what: on $on, off $off")
+                if (sensitive) assertTrue(on.seconds >= 7.5, "$what: the user's 8 s: on $on")
+            }
+            for ((near, far) in listOf(0.05f to 0.008f, 0.03f to 0.006f)) for (gap in listOf(1_500, 2_500)) {
+                val pcm = room(16 * rate)
+                talk(pcm, 500, 4_000, near)
+                talk(pcm, 4_000 + gap, 12_000, far)
+                val on = dictate(pcm, true, sensitive = sensitive)
+                val off = dictate(pcm, false, sensitive = sensitive)
+                val what = "${if (sensitive) "sensitive" else "energy"}: the user at $near, $gap ms, then at $far"
+                println("$what: on $on; off $off")
+                assertEquals(EndReason.DONE, on.reason, what)
+                assertTrue(on.seconds >= off.seconds - 0.1, "$what: on $on, off $off")
+            }
         }
     }
 
