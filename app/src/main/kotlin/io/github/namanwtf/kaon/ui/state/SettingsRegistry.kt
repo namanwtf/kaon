@@ -60,6 +60,7 @@ object SettingsRegistry {
             learnedSettings,
             //
             styleSettings,
+            //
             themeSettings,
         ).flatten()
     }

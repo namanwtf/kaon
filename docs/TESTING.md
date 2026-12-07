@@ -79,7 +79,8 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   geometric decoder. "Learn how you type" on the split keyboard: `TouchKeysSplitTest` (the two copies of G learn apart, the
   split and whole profiles through folds, no learned edge in the gap at 840 and 600 dp, swipes across the gap with a learned
   model) and `SplitTouchServiceTest` (the service's profile per screen and field, nothing recorded in password or incognito
-  fields).
+  fields). Themes on the split keyboard: `SplitThemeServiceTest` (a solid theme's key colour on both halves and its
+  background in the gap; with a backdrop the gap is clear and shows the backdrop).
 * `VaultDeviceTest`: the real Android Keystore, which the JVM tests cannot reach (Robolectric has none, so there the vault
   uses a key held in memory): the master key wraps and unwraps the data key and cannot be read out; StrongBox where the
   emulator or phone has it, else the TEE; learned words and personal details sealed with it come back in a new sealer; a

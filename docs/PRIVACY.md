@@ -26,7 +26,9 @@ before it was encrypted (`touch_model.txt`) but is sealed like the others, under
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
-phone can draw), the downloaded voice model and update files. The clipboard chip and the words-typed-lately boost are kept
+phone can draw), the downloaded voice model and update files. The photo you chose for a keyboard theme (a resized copy,
+`no_backup/theme/photo.jpg`, and its average colour in `photo.txt`, see [THEMES.md](THEMES.md)) is not encrypted either,
+but it is kept where no backup or device-to-device transfer copies it, and never leaves the phone. The clipboard chip and the words-typed-lately boost are kept
 in memory only, as before: nothing of them is written anywhere.
 
 Never learned, anywhere: text typed in password fields, in fields that ask for no personalised learning

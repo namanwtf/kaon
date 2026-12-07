@@ -369,7 +369,8 @@ These apply on top of any theme. Their defaults change nothing (`ThemeResolverTe
 ### Battery and smoothness
 
 * **One backdrop, drawn once.** The backdrop is a `BackdropDrawable` on the keyboard's container. It covers the
-  suggestion bar, the keys, the emoji panel and the margins at the side of a big screen or split keyboard. The views on
+  suggestion bar, the keys, the emoji panel, the margins at the side of a big screen and the gap between the halves of a
+  split keyboard (`SplitThemeServiceTest`). The views on
   top paint no background of their own (`KeyboardTheme.paintedBackground` is transparent when there is a backdrop).
 * **Work only when needed.** A gradient is a shader set up when the size changes. A texture is drawn once into a
   half-size bitmap. The photo is decoded on a background thread (the plain background colour shows until it is ready,
