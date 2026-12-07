@@ -82,10 +82,13 @@ data class SessionConfig(
      * "Hear quieter speech" (Settings, Voice typing; on by default): each captured chunk goes through [SpeechGain] before the
      * voice detector, the level meter and the utterance buffer, and every utterance (partials too) is brought to a healthy level
      * ([UtteranceLevel]) before the model hears it; what the gain lifted starts an utterance only on a syllable and, once the
-     * user's level is known, sound more than 12 dB under it reaches the detector without the gain and counts exactly as with
-     * the switch off, unless it is one clear voice carrying straight on from the user's last syllable, taken for the user
-     * further away ([TalkerGate]). So the gain only ever adds speech the detector would not have heard. Off: the samples reach the detector and the model exactly as the microphone delivered them, and the
-     * endpointer gets the detector's probabilities, as in 0.1.7.
+     * user's level is known, sound more than 12 dB under it (from 256 ms after the user's last frame within it) reaches the
+     * detector without the gain and counts exactly as with the switch off, unless it is one clear voice carrying straight on
+     * from the user's last syllable, taken for the user further away ([TalkerGate]). So the gain only ever adds speech the
+     * detector would not have heard. As the user's lifted tail can end an utterance a little later than without the gain,
+     * the frames of the chunk after an end are kept for the next utterance (0.1.7 drops them). Off: the samples reach the
+     * detector and the model exactly as the microphone delivered them, and the endpointer gets the detector's probabilities,
+     * as in 0.1.7.
      */
     val quietSpeech: Boolean = true,
 )
@@ -248,11 +251,12 @@ class DictationSession(
         var utterances = 0
         var lastPartialSize = 0
 
-        fun deliver(trimTail: Boolean) {
+        // keep: the samples at the end of the buffer to keep for the next utterance (0: none, as 0.1.7)
+        fun deliver(trimTail: Boolean, keep: Int = 0) {
             utterances++
             val end = if (trimTail) (buffer.size - tailTrim).coerceAtLeast(frame) else buffer.size
             submitFinal(buffer.snapshot(), end, utterances)
-            buffer.clear()
+            buffer.keepLast(keep)
             lastPartialSize = 0
         }
 
@@ -292,6 +296,7 @@ class DictationSession(
 
             var event = Endpointer.Event.NONE
             var forced = -1 // the frame of a start TalkerGate asked for
+            var at = got // the frame of the event
             for (i in 0 until got) {
                 // with the gain: what it lifted starts an utterance only after a syllable, and sound well under the user's own voice
                 // counts only as the detector heard it without the gain (TalkerGate)
@@ -304,7 +309,7 @@ class DictationSession(
                 if (force) forced = i
                 // the frames its phrase reached back count towards the utterance's length
                 val e = if (force) endpointer.forceStart(((talker?.startBack ?: 0) - i).coerceAtLeast(0)) else endpointer.onFrame(p)
-                if (e != Endpointer.Event.NONE) { event = e; break }
+                if (e != Endpointer.Event.NONE) { event = e; at = i; break }
             }
 
             when (event) {
@@ -316,7 +321,9 @@ class DictationSession(
                     emit { listener.onSpeechStarted() }
                 }
                 Endpointer.Event.SPEECH_ENDED, Endpointer.Event.MAX_LENGTH -> {
-                    deliver(trimTail = event == Endpointer.Event.SPEECH_ENDED)
+                    // with the gain the chunk's frames after the end stay for the next utterance's preroll: speech the gate
+                    // accepted can end an utterance later than without it, and that must not cost the next one its first frames
+                    deliver(trimTail = event == Endpointer.Event.SPEECH_ENDED, keep = if (talker != null) (n - (at + 1) * frame).coerceAtLeast(0) else 0)
                     if (!config.continuous) return EndReason.DONE
                     endpointer.reset()
                     endpointer.setNoSpeechTimeoutMs(config.idleAfterFinalMs)

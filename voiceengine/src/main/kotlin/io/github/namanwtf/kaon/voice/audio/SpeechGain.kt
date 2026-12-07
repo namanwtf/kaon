@@ -371,10 +371,14 @@ class SpeechGain(
  * which of what the gain lifted counts, for the energy detector and Silero alike, and it never takes away anything the
  * detector would have heard with the switch off. **The rule: a frame the gate does not accept counts exactly as with the
  * switch off.** A frame the gain left at 1 reaches the endpointer with the detector's probability, as without the gain. A
- * lifted frame more than 12 dB under the user's level is given to the detector as the microphone delivered it ([prepare],
- * before the detector, one detector call per frame), and its verdict reaches the endpointer unchanged. A lifted frame the
- * gate holds back while waiting for a syllable counts at least as much as the quieter frame before it that the detector
- * heard unaided. So the gain only ever adds speech, and the switch on never hears less than off.
+ * lifted frame more than 12 dB under the user's level, from [TAIL_FRAMES] (256 ms) after the last frame within it, is given
+ * to the detector as the microphone delivered it ([prepare], before the detector, one detector call per frame), and its
+ * verdict reaches the endpointer unchanged. The tail before that, the quieter edges of the user's words and the short gaps
+ * between them, goes on lifted and is accepted as theirs: a neural detector such as Silero judges each frame in the light
+ * of those before it, and words switched frame by frame between lifted and unaided were no speech to it. A lifted frame
+ * the gate holds back while waiting for a syllable counts at least as much as the quieter frame before it that the detector
+ * heard unaided. So the gain only ever adds speech, and the switch on never hears less than off (the session keeps the
+ * chunk's frames after an end, as the accepted tail can end an utterance a little later).
  *
  * Syllables shorter than [SHORT_FRAMES] from onset to dip (taps, clicks, knocks) count for none of what follows.
  *
@@ -457,8 +461,10 @@ class TalkerGate(
     private var followed = false
     private var sinceSyllable = NEVER
 
-    // per frame of the last chunk [prepare] saw: whether it went to the detector without the gain
+    // per frame of the last chunk [prepare] saw: whether it went to the detector without the gain; and the frames since the
+    // last one within the range
     private var unboosted = BooleanArray(4)
+    private var sinceInRange = 0
     // the detector's verdict on the last frame it heard as with the switch off (-1: none yet), and that frame's level
     private var unaided = -1f
     private var unaidedLevel = 0f
@@ -481,6 +487,7 @@ class TalkerGate(
         sinceSyllable = NEVER
         unaided = -1f
         unaidedLevel = 0f
+        sinceInRange = 0
     }
 
     /** What frames are measured against: the user's level, or the current utterance's peak while it is higher. */
@@ -509,9 +516,12 @@ class TalkerGate(
 
     /**
      * Before the detector: fills [out] with what the detector is to hear of the chunk [gain] just processed. A frame the gain
-     * lifted that is more than 12 dB under the user's level is taken from [raw], the chunk as the microphone delivered it, so
-     * the detector judges it as with the switch off; every other frame from [boosted] (the chunk after the gain). [count]
-     * samples, frames of [frameSize]. [filter] then passes the detector's verdict on such a frame on unchanged.
+     * lifted that is more than 12 dB under the user's level, [TAIL_FRAMES] or more after the last frame within it, is taken
+     * from [raw], the chunk as the microphone delivered it, so the detector judges it as with the switch off; every other
+     * frame from [boosted] (the chunk after the gain). Within the tail the user's own speech goes on lifted, its quieter
+     * edges and short gaps too (a neural detector judges a frame in the light of those before it, and hears speech chopped
+     * into its loudest frames as no speech), and [filter] accepts those frames. [count] samples, frames of [frameSize].
+     * [filter] passes the detector's verdict on a frame taken from [raw] on unchanged.
      */
     fun prepare(gain: SpeechGain, raw: FloatArray, boosted: FloatArray, out: FloatArray, count: Int, frameSize: Int) {
         if (unboosted.size < gain.frames) unboosted = BooleanArray(gain.frames) // only for a chunk larger than any before
@@ -519,7 +529,8 @@ class TalkerGate(
         var base = 0
         for (k in 0 until gain.frames) {
             val n = minOf(frameSize, count - base)
-            val under = gain.frameGain(k) > 1f && ref > 0f && gain.frameLevel(k) < ref * RANGE
+            if (ref == 0f || gain.frameLevel(k) >= ref * RANGE) sinceInRange = 0 else if (sinceInRange < NEVER) sinceInRange++
+            val under = gain.frameGain(k) > 1f && sinceInRange >= TAIL_FRAMES
             unboosted[k] = under
             System.arraycopy(if (under) raw else boosted, base, out, base, n)
             base += n
@@ -660,6 +671,12 @@ class TalkerGate(
         const val HELD_FRAMES = 20
         /** A held-back frame is one the detector called speech (the endpointer's start threshold). */
         const val HOLD_PROBABILITY = 0.5f
+        /**
+         * A lifted frame under the range goes to the detector without the gain this many frames (256 ms) after the last in it.
+         * Switching frame by frame (0) chopped the user's words for Silero: on the emulator it called 68 frames of the quiet
+         * recording speech at -38 dB, against 210 with all of it lifted.
+         */
+        const val TAIL_FRAMES = 8
         /** Syllables whose dips are at most this many frames apart (1.28 s) while waiting are one phrase. */
         const val CHAIN_FRAMES = 40
         /** [startBack] is at most this many frames (2 s); the session keeps this much more audio while waiting. */

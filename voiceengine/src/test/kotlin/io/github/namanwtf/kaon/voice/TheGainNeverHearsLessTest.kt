@@ -19,7 +19,8 @@ import org.junit.Assume.assumeTrue
  * the edges of an utterance.
  *
  * The session's loop as [DictationSession] runs it (continuous, 3 s idle after a final), down to what its buffer holds:
- * the preroll, how far a start reaches back, the tail it trims, the chunk's frames after an event left unseen.
+ * the preroll, how far a start reaches back, the tail it trims, the chunk's frames after an event left unseen (with the
+ * switch on, those after an end kept for the next utterance).
  */
 class TheGainNeverHearsLessTest {
 
@@ -53,12 +54,13 @@ class TheGainNeverHearsLessTest {
             val bufEnd = pos + n
             var event = Endpointer.Event.NONE
             var forced = -1
+            var at = got
             for (i in 0 until got) {
                 val p = if (on) talker.filter(probs[i], gain, i, ep.inSpeech) else probs[i]
                 val force = on && talker.takeStart()
                 if (force) forced = i
                 val e = if (force) ep.forceStart((talker.startBack - i).coerceAtLeast(0)) else ep.onFrame(p)
-                if (e != Endpointer.Event.NONE) { event = e; break }
+                if (e != Endpointer.Event.NONE) { event = e; at = i; break }
             }
             when (event) {
                 Endpointer.Event.SPEECH_STARTED -> {
@@ -68,7 +70,7 @@ class TheGainNeverHearsLessTest {
                 Endpointer.Event.SPEECH_ENDED, Endpointer.Event.MAX_LENGTH -> {
                     val end = if (event == Endpointer.Event.SPEECH_ENDED) maxOf(bufEnd - tailTrim, bufStart + frame) else bufEnd
                     for (k in bufStart until minOf(end, pcm.size)) samples[k] = true
-                    bufStart = bufEnd
+                    bufStart = if (on) bufEnd - (n - (at + 1) * frame) else bufEnd
                     ep.reset()
                     ep.setNoSpeechTimeoutMs(3_000)
                 }
