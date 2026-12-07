@@ -57,6 +57,10 @@ emulators in CI.
 - A few people talking or a TV at about the level of a quiet speaker cannot be told apart from you by loudness alone. With
   **Hear quieter speech** on, they can start a dictation or keep it open. In a loud room with a TV on, switching **Hear
   quieter speech** off gives the 0.1.7 behaviour back.
+- With **Hear quieter speech** on, Kaon follows you if you move the phone away while you talk, as long as you go on within
+  about a second. After a longer pause, much quieter speech is heard as with the switch off until you speak up again. For
+  the same reason, in a quiet room, another person who joins in within about a second of you can be taken for you. A
+  first word said more than 2 s before the rest can be lost.
 - Not yet tried on a real phone: how far away you can speak, the backspace slide's feel at each sensitivity, how many words
   the keys show while typing, how often emoji appear and how they look, and folding with emoji in the bar.
 - The emoji phrases, topics and chat words are English only.
