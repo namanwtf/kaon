@@ -160,8 +160,9 @@ through Silero with background sound (talkers with no user, babble or a fan afte
 caps of the gain (x8 to x16: when quiet speech starts, whether talkers or a distant voice start), and through three whole
 dictations (`FileSessions`, the samples fed by a fake microphone: 0 dB off, -26 and -32 dB on): speech detected or not, the
 transcript and its word error rate, as lines starting with "quiet speech" in the same report. Results: docs/VOICE.md,
-"Hearing quieter speech". The JVM side of it is `QuietSpeechEvaluationTest` and `BackgroundSceneEvaluationTest` in
-`:voiceengine`.
+"Hearing quieter speech". The JVM side of it is `QuietSpeechEvaluationTest`, `BackgroundSceneEvaluationTest` and
+`LoudSoundsAndPausesTest` (a loud sound before or in the middle of quiet speech, a quiet first word before a pause, through
+the whole session) in `:voiceengine`.
 
 ## Screenshots
 
