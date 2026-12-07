@@ -69,6 +69,13 @@ class KeyboardView(context: Context) : View(context) {
 
     val feedback = KeyFeedback(context)
 
+    /** "Learn how you type": which key a touch goes down on, and the taps it learns from; null = the keyboard's own detection. */
+    var touchKeys: io.github.namanwtf.kaon.keyboard.touch.TouchKeys? = null
+        set(value) {
+            field = value
+            layout?.let { l -> if (laidOutWidth > 0) value?.bind(l, geometry, geometry.areaWidth / density) }
+        }
+
     /** Called with every theme the view applies, including each step of a fade (the suggestion strip follows along). */
     var themeObserver: ((KeyboardTheme) -> Unit)? = null
 
@@ -549,6 +556,7 @@ class KeyboardView(context: Context) : View(context) {
         sideLeft = if (oneHanded == OneHandedMode.RIGHT) 0f else areaWidth
         sideRight = if (oneHanded == OneHandedMode.RIGHT) areaLeft else w.toFloat()
         geometry.layout(l, w.toFloat(), areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop)
+        touchKeys?.bind(l, geometry, areaWidth / density)
         hysteresis = rowHeight * 0.22f
         swipeSlop = maxOf(rowHeight * 0.9f, SWIPE_SLOP_TOUCH_SLOPS * touchSlop)
         longPressSlop = maxOf(rowHeight * 0.45f, 2f * touchSlop)
@@ -1363,7 +1371,8 @@ class KeyboardView(context: Context) : View(context) {
         // A swipe is under way (the first finger has left its key) and another finger lands: a resting thumb or palm, not a
         // keystroke. It is tracked so that its lift is understood, but it types nothing and the swipe goes on.
         val restingFinger = activePointers > 0 && swipeUnderWay(t)
-        var k = if (restingFinger) -1 else geometry.keyAt(x, y)
+        val tk = touchKeys
+        var k = if (restingFinger) -1 else if (tk != null) tk.keyAt(x, y) else geometry.keyAt(x, y)
         if (k >= l.keys.size) k = -1 // the geometry can lag behind the page for a moment
         t.active = true
         t.pointerId = id
@@ -1424,6 +1433,7 @@ class KeyboardView(context: Context) : View(context) {
             }
             KeyType.DELETE -> {
                 t.repeatCount = 0
+                touchKeys?.onDelete()
                 noteTyped()
                 listener?.onDelete(0)
                 postDelayed(t.repeat, BackspaceRepeat.startMs(fasterBackspace))
@@ -1615,6 +1625,8 @@ class KeyboardView(context: Context) : View(context) {
                     if (t.swipeCandidate) { clearTrail(); swipeHost?.onStrokeCancel() }
                     // a press held only for a long flick up that did not come goes where the finger is, as it did before 0.1.7
                     if (up == UpResult.FOLLOW_FINGER) followFinger(t, x, y)
+                    // a plain tap that stayed on its key: what "Learn how you type" may learn from
+                    if (t.keyIndex == t.downKeyIndex) touchKeys?.onTap(t.downKeyIndex, t.downX, t.downY)
                     commitKey(t.key ?: key)
                 }
             }

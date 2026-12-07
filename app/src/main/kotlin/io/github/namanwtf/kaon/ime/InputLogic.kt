@@ -63,6 +63,13 @@ class InputLogic(
          */
         fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean, sentence: List<String>) =
             onEmojiContext(word, completed, startsSentence)
+
+        /**
+         * A word typed letter by letter was finished: [typed] is what was typed; [asTyped] is false when something else went into
+         * the field (an auto-correction, a suggestion, a flick word, an emoji's word). Only where words may be learned.
+         * "Learn how you type" learns key positions from words that went in as typed.
+         */
+        fun onWordFinished(typed: String, asTyped: Boolean) {}
     }
 
     class Config {
@@ -1219,6 +1226,7 @@ class InputLogic(
         val before = composing.isEmpty()
         val typedChars = composing.codePointCount(0, composing.length)
         val sameAsTyped = composing.isNotEmpty() && text.contentEquals(composing) // the strip's own "as typed" slot
+        if (learns && composing.isNotEmpty()) listener.onWordFinished(composing.toString(), asTyped = sameAsTyped)
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
         if (before) restorePendingSpace(ed, text)
         val next = ed.textAfter(1)
@@ -1470,6 +1478,7 @@ class InputLogic(
         }
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1).lastOrNull()
         composing.setLength(0)
+        if (learns) listener.onWordFinished(typed, asTyped = out == typed)
         ed.commitText(out)
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator) else null
         rejectedWord = null

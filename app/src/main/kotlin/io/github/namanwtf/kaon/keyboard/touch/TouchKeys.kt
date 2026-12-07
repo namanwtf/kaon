@@ -1,0 +1,294 @@
+package io.github.namanwtf.kaon.keyboard.touch
+
+import io.github.namanwtf.kaon.keyboard.KeyType
+import io.github.namanwtf.kaon.keyboard.KeyboardGeometry
+import io.github.namanwtf.kaon.keyboard.KeyboardLayout
+
+/**
+ * "Learn how you type": which key a touch-down belongs to, with the boundaries between letter keys moved a little towards where
+ * this user's taps really land, and the learning of that from taps that were clearly meant.
+ *
+ * **Key detection** ([keyAt]). The keyboard's own answer ([KeyboardGeometry.keyAt]) is the starting point. Only the boundary
+ * between two letter keys can move (never one with the space bar, shift, delete or any other key), and only by at most
+ * [MAX_SHIFT] of the smaller key's width (between neighbours of a row) or height (between rows). The boundary goes to where the
+ * two keys' learned tap distributions meet ([TouchModel.Profile.offset], [TouchModel.Profile.spread]); with nothing learned that is
+ * exactly where it always was. So the middle of every key (its central half each way) always types that key: no key can be lost.
+ * With the setting off, on pages other than the letters, and before anything was learned for this layout and keyboard width,
+ * [keyAt] gives exactly the keyboard's own answer.
+ *
+ * **Learning.** The keyboard view reports each plain tap on a letter key ([onTap]: the touch went down and up on the same key,
+ * not a slide, a swipe, a flick or a long press), each backspace ([onDelete]), and the typing logic reports how each word ended
+ * ([onWordEnded]). The taps of a word are learned only when the word was finished as it was typed (not auto-corrected, not
+ * replaced by a suggestion, a flick word or an emoji), every letter of it came from such taps, nothing was backspaced while it
+ * was typed, and the next word was begun without a backspace in between (or the field was left). Where [recording] is off
+ * (password, incognito and no-learning fields, the incognito switch, fields where Kaon does not learn words) taps are not even
+ * kept in memory.
+ *
+ * Everything runs on the main thread. Nothing here allocates on a touch, apart from making a profile for a layout and width the
+ * first time something is learned for it, and the save timer [onLearned] may arm (at most once per save delay).
+ */
+class TouchKeys(
+    private val model: TouchModel,
+    /** False until the stored model was read: nothing is learned before (a late read would replace it). */
+    private val ready: () -> Boolean = { true },
+    /** Something was learned: the caller saves it soon (debounced). */
+    private val onLearned: () -> Unit = {},
+) {
+    /** The "Learn how you type" setting. Off: the keyboard's own key detection and no learning. */
+    var enabled: Boolean = true
+        set(value) {
+            field = value
+            if (!value) dropTaps()
+        }
+
+    /** Taps in this field may be learned from. Off drops what was kept for the word in progress. */
+    var recording: Boolean = false
+        set(value) {
+            field = value
+            if (!value) dropTaps()
+        }
+
+    private var geometry: KeyboardGeometry? = null
+    private var layout: KeyboardLayout? = null
+    private var profileName: String? = null
+    private var profile: TouchModel.Profile? = null
+    private var seenVersion = -1L
+
+    /** Per key index: a letter key, and its learned offset and spread in pixels (valid while [seenVersion] is current). */
+    private var letter = BooleanArray(0)
+    private var offX = FloatArray(0)
+    private var offY = FloatArray(0)
+    private var sprX = FloatArray(0)
+    private var sprY = FloatArray(0)
+    private var trained = false
+
+    // the word being typed: the label of each tapped letter key and where the tap landed (key units)
+    private val pendingLabel = arrayOfNulls<String>(MAX_WORD)
+    private val pendingX = FloatArray(MAX_WORD)
+    private val pendingY = FloatArray(MAX_WORD)
+    private var pendingCount = 0
+    private var pendingSpoilt = false
+
+    // the last finished word, learned once the next word begins without a backspace
+    private val stagedLabel = arrayOfNulls<String>(MAX_WORD)
+    private val stagedX = FloatArray(MAX_WORD)
+    private val stagedY = FloatArray(MAX_WORD)
+    private var stagedCount = 0
+    private var stagedProfile: String? = null
+
+    /** The name of the profile in use ("en_qwerty|w416"), or null on a page that is not a letters page; for tests. */
+    val currentProfile: String? get() = profileName
+
+    /**
+     * The view laid out [layout] into [geometry] (after every measure; not on a touch). [areaWidthDp] is the width of the keys'
+     * area in dp: keyboards of a different width (outer and inner screen, sideways, one-handed) learn separately. [variant] names
+     * a different arrangement of the same layout (for example a split keyboard, "split"): each variant learns separately too.
+     * Nothing assumes that a row spans the whole width: keys are known by their label, taps are measured from their own key's
+     * centre in key widths and heights, and a boundary only moves between two keys that touch (see [adjacent]).
+     */
+    fun bind(layout: KeyboardLayout, geometry: KeyboardGeometry, areaWidthDp: Float, variant: String = "") {
+        this.layout = layout
+        this.geometry = geometry
+        val n = layout.keys.size
+        if (letter.size < n) {
+            letter = BooleanArray(n); offX = FloatArray(n); offY = FloatArray(n); sprX = FloatArray(n); sprY = FloatArray(n)
+        }
+        var letters = 0
+        for (i in 0 until n) {
+            val k = layout.keys[i]
+            letter[i] = k.type == KeyType.LETTER && k.text.isNotEmpty()
+            if (letter[i]) letters++
+        }
+        for (i in n until letter.size) letter[i] = false
+        profileName = if (layout.isLetterPage && letters >= MIN_LETTERS && areaWidthDp > 0f) profileNameFor(layout.id, areaWidthDp, variant) else null
+        profile = null
+        seenVersion = -1L
+    }
+
+    /** The key a touch going down at ([x], [y]) presses. See the class comment. */
+    fun keyAt(x: Float, y: Float): Int {
+        val g = geometry ?: return -1
+        val k0 = g.keyAt(x, y)
+        if (!enabled || profileName == null || k0 < 0 || k0 >= g.keyCount || k0 >= letter.size || !letter[k0]) return k0
+        if (seenVersion != model.version) refresh(g)
+        if (!trained) return k0
+        var k = k0
+        // between rows: the row boundary under the finger, moved by what both keys learned
+        val r = g.rowOf(k)
+        if (y >= g.centerY(k)) {
+            if (r < g.rowCount - 1) {
+                val b = g.rowHitBottomOf(r)
+                val below = g.keyAt(x, b + 0.5f)
+                if (below >= 0 && below < letter.size && letter[below] && g.rowOf(below) == r + 1 &&
+                    y >= moved(b, g.centerY(k), g.centerY(below), offY[k], offY[below], sprY[k], sprY[below], minOf(g.keyHeight(k), g.keyHeight(below)))
+                ) k = below
+            }
+        } else if (r > 0) {
+            val b = g.rowHitBottomOf(r - 1)
+            val above = g.keyAt(x, b - 0.5f)
+            if (above >= 0 && above < letter.size && letter[above] && g.rowOf(above) == r - 1 &&
+                y < moved(b, g.centerY(above), g.centerY(k), offY[above], offY[k], sprY[above], sprY[k], minOf(g.keyHeight(k), g.keyHeight(above)))
+            ) k = above
+        }
+        // between neighbours of the row
+        val row = g.rowOf(k)
+        if (x >= g.centerX(k)) {
+            val right = k + 1
+            if (right < g.rowEndExclusive(row) && letter[right] && adjacent(g, k, right) &&
+                x >= moved(g.hitRightOf(k), g.centerX(k), g.centerX(right), offX[k], offX[right], sprX[k], sprX[right], minOf(g.keyWidth(k), g.keyWidth(right)))
+            ) k = right
+        } else {
+            val left = k - 1
+            if (left >= g.rowStart(row) && letter[left] && adjacent(g, left, k) &&
+                x < moved(g.hitRightOf(left), g.centerX(left), g.centerX(k), offX[left], offX[k], sprX[left], sprX[k], minOf(g.keyWidth(k), g.keyWidth(left)))
+            ) k = left
+        }
+        return k
+    }
+
+    /**
+     * Keys [a] and [b] (left to right in one row) touch: nothing wider than half a key lies between them (the gap of a split
+     * keyboard, or a spacer, keeps its boundary where it is).
+     */
+    private fun adjacent(g: KeyboardGeometry, a: Int, b: Int): Boolean =
+        g.left[b] - g.right[a] < 0.5f * minOf(g.keyWidth(a), g.keyWidth(b))
+
+    /**
+     * The boundary [b] between a key centred at [c1] and the next one at [c2] (left to right, or top to bottom), moved to where
+     * their learned distributions meet, by at most [MAX_SHIFT] x [size].
+     */
+    private fun moved(b: Float, c1: Float, c2: Float, o1: Float, o2: Float, s1: Float, s2: Float, size: Float): Float {
+        val meet = ((c1 + o1) * s2 + (c2 + o2) * s1) / (s1 + s2)
+        val cap = MAX_SHIFT * size
+        return b + (meet - (c1 + c2) * 0.5f).coerceIn(-cap, cap)
+    }
+
+    private fun refresh(g: KeyboardGeometry) {
+        val l = layout ?: return
+        val name = profileName ?: return
+        val p = model.find(name)
+        seenVersion = model.version
+        profile = p
+        trained = p != null && p.weightOf(TouchModel.GLOBAL) > 0f
+        if (!trained || p == null) return
+        val n = minOf(l.keys.size, g.keyCount)
+        for (i in 0 until n) {
+            if (!letter[i]) continue
+            val slot = p.slotOf(l.keys[i].text)
+            offX[i] = p.offset(slot, true) * g.keyWidth(i)
+            offY[i] = p.offset(slot, false) * g.keyHeight(i)
+            sprX[i] = p.spread(slot, true) * g.keyWidth(i)
+            sprY[i] = p.spread(slot, false) * g.keyHeight(i)
+        }
+    }
+
+    // ---- learning ----
+
+    /**
+     * A plain tap typed key [keyIndex]; it went down at ([x], [y]). A word whose finishing was confirmed (see the class comment)
+     * is learned now that the next one begins.
+     */
+    fun onTap(keyIndex: Int, x: Float, y: Float) {
+        if (!enabled || !recording || !ready()) return
+        val g = geometry ?: return
+        val l = layout ?: return
+        if (keyIndex < 0 || keyIndex >= g.keyCount || keyIndex >= l.keys.size || keyIndex >= letter.size || !letter[keyIndex]) return
+        if (pendingCount == 0 && stagedCount > 0) learnStaged()
+        if (profileName == null) {
+            pendingSpoilt = true
+            return
+        }
+        if (pendingCount >= MAX_WORD) {
+            pendingSpoilt = true
+            return
+        }
+        pendingLabel[pendingCount] = l.keys[keyIndex].text
+        pendingX[pendingCount] = (x - g.centerX(keyIndex)) / g.keyWidth(keyIndex)
+        pendingY[pendingCount] = (y - g.centerY(keyIndex)) / g.keyHeight(keyIndex)
+        pendingCount++
+    }
+
+    /** Backspace: neither the word being typed nor the one just finished is learned. */
+    fun onDelete() {
+        stagedCount = 0
+        if (pendingCount > 0) pendingSpoilt = true
+    }
+
+    /**
+     * The typing logic finished the word [word]; [asTyped] is false when what went into the field is not what was typed (an
+     * auto-correction, a suggestion, a flick word). The taps of the word are kept for learning if they spell it exactly.
+     */
+    fun onWordEnded(word: CharSequence, asTyped: Boolean) {
+        val ok = enabled && recording && asTyped && !pendingSpoilt && pendingCount > 0 && profileName != null && spells(word)
+        if (ok) {
+            for (i in 0 until pendingCount) {
+                stagedLabel[i] = pendingLabel[i]; stagedX[i] = pendingX[i]; stagedY[i] = pendingY[i]
+            }
+            stagedCount = pendingCount
+            stagedProfile = profileName
+        }
+        pendingCount = 0
+        pendingSpoilt = false
+    }
+
+    /** The field is left: the last finished word counts (nothing can backspace it any more); the word in progress does not. */
+    fun onInputFinished() {
+        if (enabled && recording && stagedCount > 0) learnStaged()
+        dropTaps()
+    }
+
+    private fun spells(word: CharSequence): Boolean {
+        var pos = 0
+        for (i in 0 until pendingCount) {
+            val label = pendingLabel[i] ?: return false
+            while (pos < word.length && !isLetterLike(word[pos])) pos++
+            if (pos + label.length > word.length) return false
+            for (j in 0 until label.length) if (!word[pos + j].equals(label[j], ignoreCase = true)) return false
+            pos += label.length
+        }
+        while (pos < word.length && !isLetterLike(word[pos])) pos++
+        return pos == word.length
+    }
+
+    private fun isLetterLike(c: Char): Boolean {
+        if (Character.isLetter(c)) return true
+        val t = Character.getType(c)
+        return t == Character.NON_SPACING_MARK.toInt() || t == Character.COMBINING_SPACING_MARK.toInt()
+    }
+
+    private fun learnStaged() {
+        val name = stagedProfile
+        val n = stagedCount
+        stagedCount = 0
+        if (name == null || n == 0) return
+        val p = if (name == profileName && profile != null) profile!! else model.profile(name)
+        for (i in 0 until n) model.learn(p, stagedLabel[i]!!, stagedX[i], stagedY[i])
+        onLearned()
+    }
+
+    private fun dropTaps() {
+        pendingCount = 0
+        pendingSpoilt = false
+        stagedCount = 0
+    }
+
+    companion object {
+        /** The most a boundary between two letter keys moves, as a share of the smaller key's width or height. */
+        const val MAX_SHIFT = 0.25f
+
+        /** Longer words are not learned from. */
+        const val MAX_WORD = 48
+
+        /** A page with fewer letter keys is not a letters page (a pad, a symbols page). */
+        const val MIN_LETTERS = 10
+
+        /** Keyboard widths are put in classes of this many dp, so a few dp of inset do not make a new profile. */
+        const val WIDTH_CLASS_DP = 16
+
+        /** "en_qwerty|w416", or with a variant "en_qwerty|split|w608". */
+        fun profileNameFor(layoutId: String, areaWidthDp: Float, variant: String = ""): String {
+            val w = Math.round(areaWidthDp / WIDTH_CLASS_DP) * WIDTH_CLASS_DP
+            return if (variant.isEmpty()) "$layoutId|w$w" else "$layoutId|$variant|w$w"
+        }
+    }
+}

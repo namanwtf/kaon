@@ -140,6 +140,24 @@ class KeyboardGeometry {
         return k
     }
 
+    /** The row of key [i] (a few comparisons, no allocation), or -1 for an index that is not laid out. */
+    fun rowOf(i: Int): Int {
+        if (i < 0 || i >= keyCount) return -1
+        var r = rowCount - 1
+        while (r > 0 && rowFirst[r] > i) r--
+        return r
+    }
+
+    /** The first key of row [r] and one past its last. */
+    fun rowStart(r: Int): Int = rowFirst[r]
+    fun rowEndExclusive(r: Int): Int = rowEnd[r]
+
+    /** Where a touch stops belonging to key [i] on its right: the middle of what lies between it and the next key of its row. */
+    fun hitRightOf(i: Int): Float = hitRight[i]
+
+    /** Where a touch stops belonging to row [r] at the bottom (infinite for the last row). */
+    fun rowHitBottomOf(r: Int): Float = rowHitBottom[r]
+
     /** True if (x, y) is within [slop] of the rectangle of key [i] (used to keep a pressed key from flickering to its neighbour). */
     fun isNear(i: Int, x: Float, y: Float, slop: Float): Boolean =
         x >= left[i] - slop && x <= right[i] + slop && y >= top[i] - slop && y <= bottom[i] + slop

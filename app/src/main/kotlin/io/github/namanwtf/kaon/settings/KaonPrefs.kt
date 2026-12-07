@@ -204,6 +204,20 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. A long press on the comma key offers Kaon's settings (and the emoji panel or other keyboards when they have no key). On by default. */
         const val COMMA_SETTINGS = "comma_settings"
 
+        /**
+         * Boolean. "Learn how you type": learn, on the phone only, where this user's taps land on each letter key (per layout
+         * and keyboard width), and move the boundaries between letter keys a little towards them. On by default; off is the
+         * key detection of 0.1.8 and stops the learning. Never in password, incognito or no-learning fields.
+         */
+        const val LEARN_TOUCH = "learn_touch"
+
+        /**
+         * Boolean. Learned names and places count for more: their capitals are learned from the middle of a sentence only, they
+         * are offered after the words that usually come before a name ("hi", "with", "to"...), and they can be swiped. On by
+         * default; off is the learned-word behaviour of 0.1.8.
+         */
+        const val LEARN_NAMES = "learn_names"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -214,6 +228,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             GESTURE_BACKSPACE_SLIDE,
             STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY, FEWER_EMOJI,
             VOICE_QUIET_SPEECH,
+            LEARN_TOUCH, LEARN_NAMES,
         )
     }
 
@@ -297,6 +312,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val CLIPBOARD_SUGGEST = true
         const val COMMA_SETTINGS = true
         const val EMOJI_KEY = true
+        const val LEARN_TOUCH = true
+        const val LEARN_NAMES = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -501,6 +518,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var commaSettings: Boolean
         get() = prefs.getBoolean(Keys.COMMA_SETTINGS, Defaults.COMMA_SETTINGS)
         set(v) = put(Keys.COMMA_SETTINGS, v)
+
+    var learnTouch: Boolean
+        get() = prefs.getBoolean(Keys.LEARN_TOUCH, Defaults.LEARN_TOUCH)
+        set(v) = put(Keys.LEARN_TOUCH, v)
+
+    var learnNames: Boolean
+        get() = prefs.getBoolean(Keys.LEARN_NAMES, Defaults.LEARN_NAMES)
+        set(v) = put(Keys.LEARN_NAMES, v)
 
     /**
      * Restores every setting to its default. Every stored key is removed one by one instead of calling

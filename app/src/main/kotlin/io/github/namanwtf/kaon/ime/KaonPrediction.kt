@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.SeedFlickPredictor
 import io.github.namanwtf.kaon.ime.swipe.KdicSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
+import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import java.io.File
 
 /**
@@ -19,10 +20,20 @@ object KaonPrediction {
     fun dictionaries(context: Context): KdicDictionaries =
         dictionaries ?: KdicDictionaries(AssetDictionarySource(context.applicationContext.assets)).also { dictionaries = it }
 
-    /** Learned words live in the app's private `files/learned` folder. */
+    /**
+     * Learned words live in the app's private `files/learned` folder. Clearing everything learned also forgets how the user types
+     * ("Learn how you type", [TouchModelStore], in the same folder).
+     */
     @Synchronized
     fun learnedData(context: Context): UserDictionaryStore =
-        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned")).also { store = it }
+        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned")).also {
+            store = it
+            val app = context.applicationContext
+            it.addClearListener(object : UserDictionaryStore.ClearListener {
+                override fun onForgotten(word: String) {}
+                override fun onClearedAll() = TouchModelStore.get(app).reset()
+            })
+        }
 
     /** What the settings screen binds its "clear / export / import learned words" actions to. */
     fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context))
