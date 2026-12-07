@@ -1,26 +1,26 @@
-Run 47899131255 on 2026-12-07, Kaon at `fd951b56ca5e`; Android 14 (API 34) x86_64 emulator, Pixel 6 profile.
+Run 47910456339 on 2026-12-07, Kaon at `611c83e69fda`; Android 14 (API 34) x86_64 emulator, Pixel 6 profile.
 
 | metric | AnySoftKeyboard 1.13.1059 | AOSP LatinIME 14 | FlorisBoard 0.5.2 | HeliBoard 4.2 | Kaon 0.1.8-debug |
 |---|---|---|---|---|---|
 | clean typing: right words changed | - | 0.00 % | 0.00 % | - | 0.00 % |
-| n1: WER before correction (taps as typed) | - | 41.46 % | 3.10 % | - | 3.10 % |
-| n1: committed WER | - | 27.49 % | 3.10 % | - | 0.67 % |
+| n1: WER before correction (taps as typed) | - | 4.88 % | 3.10 % | - | 3.10 % |
+| n1: committed WER | - | 0.22 % | 3.10 % | - | 0.67 % |
 | n1: false-correction rate | - | 0.00 % | 0.00 % | - | 0.00 % |
-| n2: WER before correction | - | 57.43 % | 29.49 % | - | 29.49 % |
-| n2: committed WER | - | 35.03 % | 31.93 % | - | 14.41 % |
-| n2: false-correction rate | - | 0.52 % | 3.46 % | - | 0.94 % |
-| n3: WER before correction | - | 46.34 % | 8.20 % | - | 8.43 % |
-| n3: committed WER | - | 28.60 % | 11.75 % | - | 5.54 % |
-| n3: false-correction rate | - | 0.41 % | 4.59 % | - | 1.69 % |
-| next word in the strip (top-3, 20 sentences) | - | 54.86 % | not measurable | - | 0.00 % |
-| completion in the strip after 1 letter | - | 78.51 % | not measurable | - | 0.00 % |
-| completion in the strip after 2 letters | - | 88.78 % | not measurable | - | 0.00 % |
-| completion in the strip after 3 letters | - | 86.15 % | not measurable | - | 0.00 % |
-| keystroke savings (ideal user, 20 sentences) | - | 50.07 % | not measurable | - | 0.00 % |
-| tap to text, p50 | - | 23 ms | 28 ms | - | 210 ms |
-| tap to text, p95 | - | 112 ms | 95 ms | - | 342 ms |
-| letter keys found by calibration | - | 25 | 26 | - | 26 |
-| status | partial: the harness could not find the letter keys | complete | complete | partial: the harness could not find the letter keys | complete |
+| n2: WER before correction | - | - | 30.82 % | - | 30.16 % |
+| n2: committed WER | - | - | 31.93 % | - | 14.41 % |
+| n2: false-correction rate | - | - | 1.60 % | - | 0.63 % |
+| n3: WER before correction | - | - | 10.42 % | - | 9.98 % |
+| n3: committed WER | - | - | 11.75 % | - | 5.54 % |
+| n3: false-correction rate | - | - | 1.49 % | - | 0.49 % |
+| next word in the strip (top-3, 20 sentences) | - | - | not measurable | - | 71.53 % |
+| completion in the strip after 1 letter | - | - | not measurable | - | 68.94 % |
+| completion in the strip after 2 letters | - | - | not measurable | - | 86.92 % |
+| completion in the strip after 3 letters | - | - | not measurable | - | 90.28 % |
+| keystroke savings (ideal user, 20 sentences) | - | - | not measurable | - | 69.11 % |
+| tap to text, p50 | - | 201 ms | 198 ms | - | 115 ms |
+| tap to text, p95 | - | 300 ms | 293 ms | - | 163 ms |
+| letter keys found by calibration | - | 26 | 26 | - | 26 |
+| status | partial: the harness could not find the letter keys | partial: the run stopped before the end | complete | partial: the harness could not find the letter keys | complete |
 
 Swipe, Kaon 0.1.8-debug: top-1 95.00 % of 60 words (complete).
 
