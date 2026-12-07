@@ -12,8 +12,18 @@ interface SwipeWordSource {
     /** (word, frequency 0..255) pairs. Called on the swipe worker thread; may take a few milliseconds. */
     fun load(languageId: String): List<Pair<String, Int>>
 
-    /** Changes when [load] would give other words (a learned word forgotten, a setting changed): the lexicon is built again. Cheap. */
+    /**
+     * Changes when [load] would give other words (a word learned or forgotten, a setting changed): the lexicon is built again,
+     * in the background, while the one built before is still used. Cheap.
+     */
     fun version(languageId: String): Long = 0L
+
+    /**
+     * False for a word a lexicon built earlier may hold but that must not be offered any more (a learned word the user removed,
+     * or every learned word once the setting is off): results are filtered with it at once, before the lexicon is built again.
+     * Called on the swipe thread for the few words a swipe produces.
+     */
+    fun offers(languageId: String, word: String): Boolean = true
 }
 
 /**

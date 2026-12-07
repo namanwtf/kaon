@@ -48,13 +48,26 @@ class SwipeTypingControllerTest {
 
     @Volatile private var wordsVersion = 0L
 
+    /** Set: a load waits for it (a rebuild that takes long). */
+    @Volatile private var loadGate: CountDownLatch? = null
+
     private val source = object : SwipeWordSource {
         override fun isAvailable(languageId: String) = languageId.startsWith("en_")
         override fun version(languageId: String) = wordsVersion
         override fun load(languageId: String): List<Pair<String, Int>> {
             loads.incrementAndGet()
+            loadGate?.await(30, TimeUnit.SECONDS)
             return seedWords
         }
+    }
+
+    /** The one-off threads the controller built lexicons on again. */
+    private val rebuilds = java.util.Collections.synchronizedList(ArrayList<ExecutorService>())
+
+    /** Waits until every rebuild so far is done and swapped in. */
+    private fun awaitRebuilds() {
+        for (e in synchronized(rebuilds) { rebuilds.toList() }) assertTrue(e.awaitTermination(30, TimeUnit.SECONDS), "the rebuild ended")
+        awaitWorker()
     }
 
     private var latch = CountDownLatch(1)
@@ -68,6 +81,7 @@ class SwipeTypingControllerTest {
         deliver = { r -> if (holdDeliveries) synchronized(deliveries) { deliveries += r } else r.run() },
         engineFactory = { engines.incrementAndGet(); SwipeEngine.geometricOnly() },
         executorFactory = { Counting(SwipeTypingController.singleThread(), tasks).also { executors += it } },
+        rebuildExecutorFactory = { SwipeTypingController.rebuildThread().also { rebuilds += it } },
     ).also {
         it.output = SwipeTypingController.Output { w ->
             received = w
@@ -79,6 +93,7 @@ class SwipeTypingControllerTest {
 
     @AfterTest
     fun tearDown() {
+        loadGate?.countDown()
         ctl.release()
         executors.forEach { it.awaitTermination(5, TimeUnit.SECONDS) }
     }
@@ -266,11 +281,78 @@ class SwipeTypingControllerTest {
         wordsVersion = 1 // a learned word was forgotten
         swipe("world")
         await()
-        assertEquals(2, loads.get(), "the next swipe reads the words again")
+        awaitRebuilds()
+        assertEquals(2, loads.get(), "the next swipe reads the words again (in the background)")
         swipe("hello")
         await()
+        awaitRebuilds()
         assertEquals(2, loads.get(), "and then keeps them")
         assertEquals(1, engines.get(), "the model is not loaded again")
+    }
+
+    @Test
+    fun aSwipeRightAfterAWordIsLearnedDoesNotWaitForTheLexicon() {
+        enable()
+        swipe("hello")
+        assertNotNull(await())
+        val gate = CountDownLatch(1)
+        loadGate = gate // building the lexicon again takes as long as the test likes
+        wordsVersion = 1 // a word was learned
+        val t0 = System.nanoTime()
+        assertTrue(swipe("world"))
+        val result = await()
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        assertTrue(result.orEmpty().contains("world"), "decoded with the lexicon it had, while the new one is built: $result")
+        gate.countDown()
+        awaitRebuilds()
+        assertEquals(2, loads.get())
+        println("== swipe right after a word is learned: %d ms (the rebuild runs beside it)".format(ms))
+    }
+
+    @Test
+    fun wordsLearnedInARowAndWhileALexiconIsBuiltCauseOneBuildEach() {
+        enable()
+        swipe("hello")
+        await()
+        assertEquals(1, loads.get())
+        // three words learned in a row, then swipes: one build
+        wordsVersion = 1; wordsVersion = 2; wordsVersion = 3
+        for (w in listOf("world", "hello", "people")) { swipe(w); await() }
+        awaitRebuilds()
+        assertEquals(2, loads.get(), "one build for three words")
+        // three more learned while a build takes long, each followed by a swipe: still one build under way
+        val gate = CountDownLatch(1)
+        loadGate = gate
+        for ((i, w) in listOf("world", "hello", "people").withIndex()) {
+            wordsVersion = 4L + i
+            swipe(w)
+            assertNotNull(await(), w)
+        }
+        assertEquals(3, loads.get(), "one build under way, not three")
+        gate.countDown()
+        loadGate = null
+        awaitRebuilds()
+        // it read the words at its start: the next swipe brings in the last two words with one more build
+        swipe("hello"); await(); awaitRebuilds()
+        swipe("world"); await(); awaitRebuilds()
+        assertEquals(4, loads.get())
+    }
+
+    @Test
+    fun hidingDropsARebuildAndTheNextUseStartsIt() {
+        enable()
+        swipe("hello")
+        await()
+        val gate = CountDownLatch(1)
+        loadGate = gate
+        wordsVersion = 1
+        swipe("world")
+        await()
+        ctl.hide() // no timer here: frees everything at once
+        gate.countDown()
+        loadGate = null
+        for (e in synchronized(rebuilds) { rebuilds.toList() }) assertTrue(e.awaitTermination(30, TimeUnit.SECONDS), "the rebuild thread ended")
+        assertTrue(rebuilds.all { it.isTerminated }, "no thread left once hidden")
     }
 
     @Test

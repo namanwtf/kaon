@@ -71,15 +71,18 @@ object KaonPrediction {
 
     /**
      * The swipe words: the dictionary of the layout's language, and with "Learn names and places" on the user's learned words of
-     * that language too (read when the lexicon is built, which is again after the keyboard was hidden for a while).
+     * that language too (read when the lexicon is built, again in the background whenever the learned words change).
      */
     fun swipeWordSource(context: Context): SwipeWordSource {
         val app = context.applicationContext
         val prefs = KaonPrefs.from(app)
-        return LearnedSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), enabled = { prefs.learnNames }, epoch = { languageId ->
-            learnedEpoch.get() + learnedData(app).dictionary(KdicDictionaries.languageOf(languageId)).wordsVersion
-        }) { languageId ->
-            learnedData(app).dictionary(KdicDictionaries.languageOf(languageId)).learnedWordFrequencies()
-        }
+        fun user(languageId: String) = learnedData(app).dictionary(KdicDictionaries.languageOf(languageId))
+        return LearnedSwipeWordSource(
+            KdicSwipeWordSource(dictionaries(app)),
+            enabled = { prefs.learnNames },
+            epoch = { languageId -> learnedEpoch.get() + user(languageId).wordsVersion },
+            isLearned = { languageId, word -> user(languageId).isLearnedWord(word) },
+            learned = { languageId -> user(languageId).learnedWordFrequencies() },
+        )
     }
 }

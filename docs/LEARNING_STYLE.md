@@ -144,10 +144,17 @@ What changed, only for what the numbers showed:
   the frequency their learned weight gives them in the suggestions. The word list has a version (`SwipeWordSource.version`:
   the dictionary's own, with the learned words' `UserDictionary.wordsVersion` while the setting is on) that changes when a
   word is learned, forgotten (in the settings or by a long press on the strip) or cleared, or the setting is switched;
-  the next swipe then builds the lexicon again. So a name learned now can be swiped at once, and a word the user removed
-  cannot be swiped, nor learned again by swiping it. Using a word changes nothing. "Clear learned words" tells the lexicon
-  only once the words are gone. The build runs on the swipe thread, never on a touch: 130 to 350 ms for the 60 000 English
-  words on a desktop JVM, once per learned or removed word, at the first swipe after it.
+  the next swipe then has the lexicon built again, in the background: it is decoded at once with the lexicon it has, and
+  the new one (130 to 350 ms for the 60 000 English words on a desktop JVM) is built on a one-off thread of the lowest
+  priority and swapped in on the swipe thread when it is ready. A removal takes effect at once: a learned word the user
+  removed, or every learned word once the setting is off, is filtered out of the swipe's results (`SwipeWordSource.offers`)
+  before the new lexicon is ready. Words learned in a row, or while a lexicon is built, cause one build; hiding the keyboard
+  drops a build in progress (its thread ends), and the next swipe starts it again. So a name learned now can be swiped from
+  the swipe after next (the next one starts the build), and a word the user removed is never offered, nor learned again by
+  swiping it. Using a word changes nothing, and
+  "Clear learned words" tells the lexicon only once the words are gone. Measured (`LearnedSwipeWordSourceTest`, JVM): a swipe
+  right after a word is learned took 166 ms with the build before it (1 ms otherwise); now 2 ms. Nothing was added to the
+  touch path: the stroke's points are taken as before, without allocation or a lock.
 
 Not changed, because the numbers were already right or the cost was not worth it: learned names already beat a dictionary
 word one slip away and are never auto-corrected; phrases of three words already come from the word pairs. A name after "@"

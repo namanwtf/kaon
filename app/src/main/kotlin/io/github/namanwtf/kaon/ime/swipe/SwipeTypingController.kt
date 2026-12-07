@@ -24,6 +24,12 @@ import java.util.concurrent.RejectedExecutionException
  *    and the lexicon. When the timer fires, or [release] is called (the service is destroyed, swipe typing is switched
  *    off), everything is freed. Without a timer, [hide] frees at once.
  *  - Everything that touches the engine and the lexicon runs on the worker, one job at a time, so they need no locking.
+ *  - When the words change ([SwipeWordSource.version]: a word learned or forgotten), a swipe never waits for the lexicon to be
+ *    built again: it is decoded with the lexicon it has, a removed word is filtered out of its results at once
+ *    ([SwipeWordSource.offers]), and the new lexicon is built on a one-off low-priority thread ([rebuildExecutorFactory]) and
+ *    swapped in on the worker when it is ready. Changes that come while it is built cause one more build at most, at the
+ *    next swipe; [hide] drops a build in progress and the next swipe starts it again. Only a lexicon for other
+ *    letters or another language (none to keep using) is built before the swipe is decoded.
  *  - A result is delivered only if the field, language or keyboard visibility did not change since the swipe ([invalidate],
  *    [release]) and nothing else was typed in between ([onTyping]); stale words are dropped.
  *  - The view only reports a stroke that left its first key, and a stroke that is too short for the engine
@@ -41,6 +47,8 @@ class SwipeTypingController(
     private val topWords: Int = 3,
     private val timer: SwipeReleaseTimer? = null,
     private val graceMs: Long = GRACE_MS,
+    /** A thread for one rebuild of the lexicon; shut down after it (see the class comment). */
+    private val rebuildExecutorFactory: () -> ExecutorService = { rebuildThread() },
 ) : SwipeTypingHost {
 
     /** A one-shot timer on the main thread; a fake in the tests. */
@@ -80,6 +88,21 @@ class SwipeTypingController(
         var engine: SwipeEngine? = null
         var lexicon: SwipeLexicon? = null
         var lexiconKey: String? = null
+        /** The language and letters [lexicon] was built for, without the words' version. */
+        var lexiconLetters: String? = null
+
+        // the rebuild in the background: guarded by this worker's monitor (the worker thread and hide on the main thread)
+        var rebuilding = false
+        var rebuildToken = 0
+        var rebuilder: ExecutorService? = null
+
+        /** Drops a rebuild in progress: its lexicon is not swapped in, and its thread ends after it. */
+        fun cancelRebuild() = synchronized(this) {
+            rebuildToken++
+            rebuilding = false
+            rebuilder?.shutdownNow()
+            rebuilder = null
+        }
     }
 
     // ---- main thread state ----
@@ -172,6 +195,8 @@ class SwipeTypingController(
      */
     fun hide() {
         invalidate()
+        // no work while hidden: a rebuild of the lexicon in progress is dropped, the next swipe or warm-up starts it again
+        worker?.cancelRebuild()
         val t = timer
         if (t == null) {
             release()
@@ -196,6 +221,7 @@ class SwipeTypingController(
         warmKey = null
         val w = worker ?: return
         worker = null
+        w.cancelRebuild()
         try {
             w.executor.execute {
                 w.engine?.close()
@@ -271,19 +297,88 @@ class SwipeTypingController(
         val eng = engineOf(w)
         val lex = lexiconFor(w, layout, lang)
         val candidates = decodeGuarded(eng, stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lex)
-        return SwipeResults.format(candidates, shifted, topWords, CaseText.localeOf(KdicDictionaries.languageOf(lang)))
+        // a word removed since the lexicon was built is never offered, also before the new one is ready
+        val offered = if (candidates.all { words.offers(lang, it.surface) }) candidates else candidates.filter { words.offers(lang, it.surface) }
+        return SwipeResults.format(offered, shifted, topWords, CaseText.localeOf(KdicDictionaries.languageOf(lang)))
     }
 
     private fun keyOf(layout: SwipeLayout, lang: String) = lang + "|" + String(layout.letters)
 
+    /**
+     * The lexicon for [layout] and [lang]. The one built for these letters is used as it is, also when the words changed since:
+     * a new one is then built in the background ([rebuildLater]). Only for other letters or another language is one built now.
+     */
     private fun lexiconFor(w: Worker, layout: SwipeLayout, lang: String): SwipeLexicon {
-        val key = keyOf(layout, lang) + "|" + words.version(lang)
+        val letters = keyOf(layout, lang)
+        val key = letters + "|" + words.version(lang)
         val cached = w.lexicon
         if (cached != null && key == w.lexiconKey) return cached
+        if (cached != null && letters == w.lexiconLetters) {
+            rebuildLater(w, layout, lang, letters)
+            return cached
+        }
+        w.cancelRebuild() // built for other letters: of no use now
         val built = SwipeLexiconBuilder.build(layout.letters, words.load(lang))
         w.lexicon = built
         w.lexiconKey = key
+        w.lexiconLetters = letters
         return built
+    }
+
+    /** Builds the lexicon of [letters] again on a one-off thread, unless that is under way, and swaps it in on the worker. */
+    private fun rebuildLater(w: Worker, layout: SwipeLayout, lang: String, letters: String) {
+        val token: Int
+        val ex: ExecutorService
+        synchronized(w) {
+            if (w.rebuilding) return
+            ex = try {
+                rebuildExecutorFactory()
+            } catch (_: Throwable) {
+                return
+            }
+            w.rebuilding = true
+            token = w.rebuildToken
+            w.rebuilder = ex
+        }
+        val job = Runnable {
+            try {
+                // the version as the words are read: a change during the build makes the next swipe build once more
+                val key = letters + "|" + words.version(lang)
+                val list = words.load(lang)
+                if (synchronized(w) { token != w.rebuildToken }) return@Runnable // hidden meanwhile: no build while hidden
+                val built = SwipeLexiconBuilder.build(layout.letters, list)
+                w.executor.execute {
+                    synchronized(w) {
+                        if (token != w.rebuildToken) return@execute // dropped (hidden, released, other letters)
+                        w.rebuilding = false
+                        w.rebuilder = null
+                    }
+                    if (w.lexiconLetters == letters) {
+                        w.lexicon = built
+                        w.lexiconKey = key
+                    }
+                }
+            } catch (_: Throwable) {
+                // the worker is gone, or the build failed: the lexicon in use stays; a later swipe tries again
+                synchronized(w) {
+                    if (token == w.rebuildToken) {
+                        w.rebuilding = false
+                        w.rebuilder = null
+                    }
+                }
+            }
+        }
+        try {
+            ex.execute(job)
+        } catch (_: RejectedExecutionException) {
+            synchronized(w) {
+                if (token == w.rebuildToken) {
+                    w.rebuilding = false
+                    w.rebuilder = null
+                }
+            }
+        }
+        ex.shutdown() // the thread ends after this one build
     }
 
     companion object {
@@ -291,6 +386,14 @@ class SwipeTypingController(
 
         /** How long the model and the lexicon are kept after the keyboard hides, so a quick re-show does not rebuild them. */
         const val GRACE_MS = 45_000L
+
+        /** A daemon thread at the lowest priority for one rebuild of the lexicon; it ends after it. */
+        fun rebuildThread(): ExecutorService = Executors.newSingleThreadExecutor { r ->
+            Thread(r, "kaon-swipe-words").apply {
+                isDaemon = true
+                priority = Thread.MIN_PRIORITY
+            }
+        }
 
         /** A daemon thread at slightly below normal priority; it exists only while the keyboard is shown. */
         fun singleThread(): ExecutorService = Executors.newSingleThreadExecutor { r ->

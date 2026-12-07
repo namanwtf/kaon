@@ -11,14 +11,22 @@ import io.github.namanwtf.kaon.prediction.UserWord
  * can be swiped at once, and a word the user removed can no longer be swiped (nor learned again by swiping it). The build runs
  * on the swipe thread, never on a touch, and at most once per change of the learned words (not per use of a word).
  *
- * Read on the swipe worker thread when the lexicon is built; nothing is kept here.
+ * A removal takes effect at once, before the lexicon is built again: [offers] is false for a learned word this source added to a
+ * lexicon once ([load]) that is no longer learned ([isLearned]) or while the setting is off.
+ *
+ * Read on the swipe threads; all that is kept is the set of learned words handed out per language (at most the learned words).
  */
 class LearnedSwipeWordSource(
     private val base: SwipeWordSource,
     private val enabled: () -> Boolean,
     private val epoch: (languageId: String) -> Long = { 0L },
+    /** Whether [word] is still a learned word of the language (the user did not remove it). */
+    private val isLearned: (languageId: String, word: String) -> Boolean = { _, _ -> true },
     private val learned: (languageId: String) -> List<UserWord>,
 ) : SwipeWordSource {
+    /** Per language, the learned words [load] has added to a lexicon so far (spelled as in the lexicon). Only grows. */
+    private val handedOut = java.util.concurrent.ConcurrentHashMap<String, MutableSet<String>>()
+
     override fun isAvailable(languageId: String): Boolean = base.isAvailable(languageId)
 
     override fun version(languageId: String): Long {
@@ -32,7 +40,19 @@ class LearnedSwipeWordSource(
         if (!enabled()) return words
         val extra = learned(languageId)
         if (extra.isEmpty() || words.isEmpty()) return words
-        return merge(words, extra)
+        val out = merge(words, extra)
+        if (out.size > words.size) {
+            val set = handedOut.getOrPut(languageId) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
+            val base = HashSet<String>(words.size * 2).also { b -> for ((w, _) in words) b += w }
+            for ((w, _) in out) if (w !in base) set += w
+        }
+        return out
+    }
+
+    override fun offers(languageId: String, word: String): Boolean {
+        val set = handedOut[languageId] ?: return true
+        if (word !in set) return true
+        return enabled() && isLearned(languageId, word)
     }
 
     companion object {

@@ -9,6 +9,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -94,7 +96,106 @@ class LearnedSwipeWordSourceTest {
         val t0 = System.nanoTime()
         val words = learned.load("en_qwerty")
         io.github.namanwtf.kaon.swipe.SwipeLexiconBuilder.build(letters, words)
-        println("== swipe: the lexicon is built again in %d ms (%d words), at the first swipe after a word is learned".format((System.nanoTime() - t0) / 1_000_000, words.size))
+        println("== swipe: the lexicon is built again in %d ms (%d words), in the background after a word is learned".format((System.nanoTime() - t0) / 1_000_000, words.size))
+
+        // what the user feels: the swipe right after a word is learned, on the whole English list, against a swipe without it
+        var latch = CountDownLatch(1)
+        val ctl = SwipeTypingController(
+            words = learned, guard = OpenNeuralGuard, deliver = { it.run() },
+            engineFactory = { SwipeEngine.geometricOnly() }, executorFactory = { SwipeTypingController.singleThread() },
+        ).also { controllers += it }
+        ctl.output = SwipeTypingController.Output { latch.countDown() }
+        ctl.allowed = true
+        ctl.languageId = "en_qwerty"
+        ctl.onLetterKeys(geo)
+        fun timedSwipe(w: String): Long {
+            latch = CountDownLatch(1)
+            val pts = SwipeTestSupport.trace(geo, w)
+            val t = System.nanoTime()
+            ctl.onStrokeStart(pts[0].first, pts[0].second, pts[0].third)
+            for (p in pts.subList(1, pts.size - 1)) ctl.onStrokePoint(p.first, p.second, p.third)
+            val last = pts.last()
+            assertTrue(ctl.onStrokeEnd(last.first, last.second, last.third, false))
+            assertTrue(latch.await(20, TimeUnit.SECONDS))
+            return (System.nanoTime() - t) / 1_000_000
+        }
+        repeat(5) { timedSwipe("people") } // warm up
+        val plain = (0 until 5).map { timedSwipe("people") }.sorted()[2]
+        val afterLearning = (0 until 5).map {
+            repeat(2) { _ -> user.learnTypedWord("Vellore$it".filter(Char::isLetter) + "abcde"[it], knownInDictionary = false) }
+            val ms = timedSwipe("people")
+            Thread.sleep(600) // let the rebuild finish before the next word, as when typing
+            ms
+        }.sorted()[2]
+        println("== swipe: a swipe takes %d ms (median), %d ms right after a word is learned".format(plain, afterLearning))
+    }
+
+    @Test
+    fun aRemovedWordIsNotOfferedFromTheMomentItIsRemoved() {
+        var learnedNow = true
+        var on = true
+        val src = LearnedSwipeWordSource(base, enabled = { on }, isLearned = { _, w -> learnedNow && w == "Naman" }) {
+            listOf(UserWord("naman", "Naman", 5.2f, false))
+        }
+        assertTrue(src.offers("en_qwerty", "Naman"), "nothing handed out yet")
+        src.load("en_qwerty")
+        assertTrue(src.offers("en_qwerty", "Naman"))
+        assertTrue(src.offers("en_qwerty", "Paris"), "a dictionary word is never filtered")
+        learnedNow = false // forgotten, or everything cleared
+        assertFalse(src.offers("en_qwerty", "Naman"))
+        learnedNow = true
+        on = false // the setting switched off
+        assertFalse(src.offers("en_qwerty", "Naman"))
+        assertTrue(src.offers("en_qwerty", "the"))
+    }
+
+    @Test
+    fun aForgottenWordIsNeverSwipedEvenBeforeTheLexiconIsBuiltAgain() {
+        var learnedNow = true
+        var version = 0L
+        val gate = CountDownLatch(1)
+        var loads = 0
+        val dictionary = object : SwipeWordSource {
+            override fun isAvailable(languageId: String) = true
+            override fun load(languageId: String): List<Pair<String, Int>> {
+                if (loads++ > 0) gate.await(30, TimeUnit.SECONDS) // the second build takes long
+                return SwipeTestSupport.englishWords
+            }
+        }
+        val src = LearnedSwipeWordSource(dictionary, enabled = { true }, epoch = { version }, isLearned = { _, _ -> learnedNow }) {
+            if (learnedNow) listOf(UserWord("koramangala", "Koramangala", 5.5f, false)) else emptyList()
+        }
+        var latch = CountDownLatch(1)
+        var got: List<String>? = null
+        val ctl = SwipeTypingController(
+            words = src, guard = OpenNeuralGuard, deliver = { it.run() },
+            engineFactory = { SwipeEngine.geometricOnly() }, executorFactory = { SwipeTypingController.singleThread() },
+        ).also { controllers += it }
+        ctl.output = SwipeTypingController.Output { w -> got = w; latch.countDown() }
+        ctl.allowed = true
+        ctl.languageId = "en_qwerty"
+        ctl.onLetterKeys(geo)
+        fun swipe(): List<String>? {
+            latch = CountDownLatch(1)
+            got = null
+            val pts = SwipeTestSupport.trace(geo, "koramangala")
+            ctl.onStrokeStart(pts[0].first, pts[0].second, pts[0].third)
+            for (p in pts.subList(1, pts.size - 1)) ctl.onStrokePoint(p.first, p.second, p.third)
+            val last = pts.last()
+            assertTrue(ctl.onStrokeEnd(last.first, last.second, last.third, false))
+            latch.await(20, TimeUnit.SECONDS)
+            return got
+        }
+        try {
+            assertEquals("Koramangala", swipe()?.firstOrNull(), "learned: swiped")
+            learnedNow = false // the user removes it
+            version++
+            val after = swipe()
+            assertNotNull(after, "the swipe did not wait for the lexicon to be built again")
+            assertFalse(after.any { it.equals("Koramangala", ignoreCase = true) }, "never offered once removed: $after")
+        } finally {
+            gate.countDown()
+        }
     }
 
     // ---- measured: the learned names of the names replay, swiped through their keys on the real English dictionary ----
