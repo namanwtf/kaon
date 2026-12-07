@@ -341,8 +341,8 @@ can be started and held open by them, as a loud TV can without the switch. Once 
 under them is shut out. In a loud room with a TV, Settings, Voice typing, **Hear quieter speech** turns the boost off and
 gives the 0.1.7 behaviour back.
 
-**Measured on the emulator** (`VoiceModelOnDeviceTest`, E2E keyboard job, API 34 x86_64; the real Silero and Whisper files,
-the same scenes with a faint -80 dBFS noise added).
+**Measured on the emulator** (`VoiceModelOnDeviceTest`, E2E keyboard job, API 34 x86_64, run 47773538544; the real Silero
+and Whisper files, the same scenes with a faint -80 dBFS noise added).
 
 Silero alone, run over the scene in the session's 128 ms chunks from a cleared state (frames it calls speech, of about 344
 voiced in the recording; its highest probability; when the endpointer would start, in ms from the first sample of the
@@ -359,18 +359,28 @@ recording):
 | -44 dB | 65 | 0.652 | 6296 ms | 201 | 1.000 | 728 ms |
 
 Silero copes with quiet speech better than the energy detector: on its own it hears the recording down to about -32 dB and
-starts late and loses words from -38 dB, where the gain stage keeps it at the loud recording's numbers. So its start
+starts late and loses words from -38 dB, where the gain stage keeps it close to the loud recording's numbers. So its start
 threshold stays 0.5.
 
+Silero with background sound (the scenes above, fewer of them; "after the last word": when the user's utterance ends):
+
+| Scene | off (0.1.7) | on |
+| --- | --- | --- |
+| 8 talkers at -56 dBFS, no user | no start | no start |
+| 4 talkers at -56 dBFS, no user | no start | starts at 3.2 s, 1 utterance (the remaining limit below) |
+| user, then babble 14 dB under | ends 1208 ms after the last word | ends 888 ms after the last word |
+| user, then a fan 2 s after | ends 1176 ms after the last word | ends 888 ms after the last word |
+
 Whole dictations (`FileSessions` with both downloaded files, continuous, the scene fed by a fake microphone; three
-utterances in each because of the recording's two long pauses; Whisper base on the emulator, E2E run 47749317800):
+utterances in each because of the recording's two long pauses; Whisper base on the emulator). The E2E job runs three: the
+loud recording with the switch off (0.1.7) and the two quiet levels with it on; the off column at -26 and -32 dB is from
+run 47749317800, before the background work, with the same files:
 
 | Level | off: speech detected | word error | transcript | on: speech detected | word error | transcript |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 dB | yes | 0 % | And so my fellow Americans. ASK NOT! What your country can do for you, ask what you can do for your country. | yes | 0 % | the same |
-| -20 dB | yes | 0 % | And so my fellow Americans. Ask not. What your country can do for you, ask what you can do for your country. | yes | 0 % | And so my fellow Americans! ASK NOT! What your country ... |
-| -26 dB | yes | 5 % | And so my fellow America. Ask not. What your country ... | yes | 5 % | And so my fellow America! ASK NOT! What your country ... |
-| -32 dB | yes | 9 % | And so my fellow America. As not. What your country ... | yes | 5 % | And so my fellow America! ASK NOT! What your country ... |
+| 0 dB | yes | 0 % | And so my fellow Americans. ASK NOT! What your country can do for you, ask what you can do for your country. | (not run) | | |
+| -26 dB | yes | 5 % | And so my fellow America. Ask not. What your country ... | yes | 5 % | And so my fellow America! Ask not! What your country ... |
+| -32 dB | yes | 9 % | And so my fellow America. As not. What your country ... | yes | 5 % | And so my fellow America. Ask not! What your country ... |
 
 (The word error rate ignores case and punctuation; "America" for "Americans" is Whisper base's, at every level below -20 dB.)
 With Silero, which hears quieter speech than the energy detector, and Whisper, which copes with a quiet input, the emulator
