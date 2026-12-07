@@ -187,6 +187,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (emoji.mode == EmojiController.Mode.PANEL) panel?.let { carriedPanelScroll = it.scrollOffset }
         mainHandler.removeCallbacks(undoTick)
         undoShown = false // the new strip shows nothing yet; refreshUndo puts the chip on it again if there is one
+        // the touch model is shared: a view left behind (a fold, a rotation) must not bind it to its own keys if it is measured again
+        keyboardView?.touchKeys = null
         val kv = KeyboardView(this)
         kv.listener = this
         kv.gestureHost = ServiceGestureHost()

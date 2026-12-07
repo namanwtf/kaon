@@ -21,10 +21,11 @@ the key it meant.
   use eight (two screens, upright and sideways, two languages), one-handed and split widths add to it, and so do the key
   arrangements of a profile's variant (whole or split, the number row, an email or web address field's keys). When a 25th
   is needed, the profile used least recently goes (access order, so the keyboard used every day is never the one dropped).
-* `TouchKeys`: what the keyboard view asks instead of `KeyboardGeometry.keyAt`. A boundary between two letter keys of one
-  row moves to where their learned distributions meet, by at most a quarter of the smaller key; the central half of every
-  key is always that key, so no key can be lost. Rows, non-letter keys (space, shift, delete), other pages (symbols, emoji)
-  and the gap of a split keyboard are never changed. Nothing learned, setting off, or a page with fewer than 10 letters: the
+* `TouchKeys`: what the keyboard view asks instead of `KeyboardGeometry.keyAt`. A boundary between two letter keys (next to
+  each other in a row, or one above the other in two rows) moves to where their learned distributions meet, by at most a
+  quarter of the smaller key's width or height; the central half of every key is always that key, so no key can be lost.
+  The edges of non-letter keys (space, shift, delete), other pages (symbols, emoji) and the gap of a split keyboard are
+  never changed. Nothing learned, setting off, or a page with fewer than 10 letters: the
   answer is `geometry.keyAt` itself. The view asks it both where a press starts and where a moving finger is
   (`KeyboardView.keyUnder`), and the slop a moving finger has before the press moves to the next key is measured from the
   learned edges (`TouchKeys.isNear`), so a finger that trembles across a moved edge stays on its key. No allocation per

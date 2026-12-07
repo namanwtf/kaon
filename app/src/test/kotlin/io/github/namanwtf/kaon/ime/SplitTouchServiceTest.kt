@@ -200,4 +200,19 @@ class SplitTouchServiceTest {
         touch().onInputFinished()
         assertTrue(store.model.isEmpty, "incognito switch: nothing learned")
     }
+
+    @Test
+    fun aViewLeftBehindByAFoldDoesNotTakeTheTouchModelBack() {
+        screen(840, 700, first = true)
+        val oldRoot = root
+        val oldKeyboard = keyboard()
+        screen(411, 891) // folded: a new view
+        val outer = assertNotNull(touch().currentProfile)
+        // the old view is measured once more, at another width, while its window goes away
+        val w = (700 * app.resources.displayMetrics.density).toInt()
+        oldRoot.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        oldRoot.layout(0, 0, oldRoot.measuredWidth, oldRoot.measuredHeight)
+        assertEquals(outer, touch().currentProfile, "the keyboard on screen keeps its profile and its keys")
+        assertEquals(null, oldKeyboard.touchKeys)
+    }
 }
