@@ -153,6 +153,22 @@ class LongFlickUpTest {
         }
     }
 
+    @Test fun onlyALongFlickThatEndsInTheBarSaysItEndedAboveTheLetters() {
+        for (s in screens) {
+            val g = Grid(s)
+            val k = g.key('b')
+            val bar = run(k, stroke(g.cx('b'), g.cy('b'), g.cx('b'), g.barY, 300), swipe = true).single()
+            assertTrue(bar is GestureEvent.FlickUp && bar.long && bar.endedAboveLetters, "${s.name}: into the bar: $bar")
+            // from the bottom edge of b 2.6 key heights straight up: long by its travel, but it ends on the top letter row
+            val y0 = g.cy('b') + 0.45f * g.h
+            val inside = run(k, stroke(g.cx('b'), y0, g.cx('b'), y0 - 2.6f * g.h, 300), swipe = true)
+            assertTrue(inside.none { it is GestureEvent.FlickUp && it.endedAboveLetters }, "${s.name}: on the letters: $inside")
+            // a quick short flick never says so
+            val short = run(g.key('g'), stroke(g.cx('g'), g.cy('g'), g.cx('g'), g.cy('g') - 1.1f * g.h, 90), swipe = true).single()
+            assertTrue(short is GestureEvent.FlickUp && !short.long && !short.endedAboveLetters, "${s.name}: $short")
+        }
+    }
+
     @Test fun aLongFlickFromTheMiddleRowPastTheTopOfTheKeyboardWindowIsAFlickUp() {
         for (s in screens) {
             val g = Grid(s)
@@ -328,7 +344,7 @@ class LongFlickUpTest {
         for (e in ev.drop(1).dropLast(1)) assertEquals(emptyList(), c.onMove(e.x, e.y, e.timeMs), "at $e")
         assertEquals(GestureClassifier.Phase.PENDING, c.phase)
         assertEquals(FlickDir.UP, c.pendingFlick(), "the word is on offer (the cue) all the way up")
-        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp('b'.code, long = true)), c.onUp(ev.last().x, ev.last().y, ev.last().timeMs))
+        assertEquals(listOf<GestureEvent>(GestureEvent.FlickUp('b'.code, long = true, endedAboveLetters = true)), c.onUp(ev.last().x, ev.last().y, ev.last().timeMs))
     }
 
     // ---- sensitivity ----

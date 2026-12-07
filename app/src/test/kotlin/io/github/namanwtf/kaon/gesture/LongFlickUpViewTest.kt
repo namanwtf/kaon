@@ -97,6 +97,45 @@ class LongFlickUpViewTest {
         }
     }
 
+    /** A straight swipe from [from] (offset by [fromDy] key heights) to [to] (offset by [toDy]), in [steps] samples. */
+    private fun GestureRig.straightSwipe(from: String, to: String, fromDy: Float, toDy: Float, steps: Int = 16, stepMs: Long = 12) {
+        val (ax, ay0) = centre(indexOfLetter(from))
+        val (bx, by0) = centre(indexOfLetter(to))
+        val ay = ay0 + fromDy * keyHeight
+        val by = by0 + toDy * keyHeight
+        path((0..steps).map { (ax + (bx - ax) * it / steps.toFloat()) to (ay + (by - ay) * it / steps.toFloat()) }, stepMs = stepMs)
+    }
+
+    @Test
+    fun aSwipedWordThatGoesMoreThan2point5KeyHeightsUpInsideTheLettersIsStillAWord() {
+        // regression: a straight swipe that starts low on its first key and ends high on its last one passes the long flick's
+        // 2.5 key heights without leaving the letters; with no word on its key it must still reach the swipe decoder
+        for ((a, b) in listOf("b" to "y", "m" to "i", "n" to "u", "v" to "t")) {
+            val r = rig()
+            r.events.swipeWordFound = true
+            r.words("e" to "every") // no word on the first key
+            r.straightSwipe(a, b, fromDy = 0.35f, toDy = -0.35f) // lower third of the first key to the upper third of the last
+            assertEquals(listOf("swipeWord"), r.events.log, "$a to $b")
+            assertEquals(1, r.events.strokeEnds, "$a to $b was decoded")
+        }
+    }
+
+    @Test
+    fun aStraight2point6KeyHeightStrokeThatStaysInTheLettersIsStillAWord() {
+        val r = rig()
+        r.events.swipeWordFound = true
+        r.words("e" to "every")
+        // from the bottom edge of b straight up 2.6 key heights: it ends on the top row, inside the letters
+        val (bx, by) = r.centre(r.indexOfLetter("b"))
+        val y0 = by + 0.45f * r.keyHeight
+        val y1 = y0 - 2.6f * r.keyHeight
+        val (_, topY) = r.centre(r.indexOfLetter("t"))
+        assertTrue(y1 > topY - 0.5f * r.keyHeight, "the lift is still on the top row")
+        r.path((0..16).map { bx to (y0 + (y1 - y0) * it / 16f) }, stepMs = 12)
+        assertEquals(listOf("swipeWord"), r.events.log)
+        assertEquals(1, r.events.strokeEnds)
+    }
+
     @Test
     fun aShortQuickFlickOnAKeyWithoutAWordStillTypesTheKey() {
         val r = rig()

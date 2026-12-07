@@ -539,9 +539,7 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         if (curY >= y0) return false
         // with swipe typing on, short straight swiped words ("no", "by") stay words: the stroke must end clearly above the
         // letters (in the bar or beyond) or be long
-        if (s.swipeTypingEnabled && maxUp < LONG_SWIPE_MIN_UP_KEYS * keyH &&
-            !(letterAreaTop.isFinite() && curY <= letterAreaTop - LONG_ABOVE_TOP_KEYS * keyH)
-        ) return false
+        if (s.swipeTypingEnabled && maxUp < LONG_SWIPE_MIN_UP_KEYS * keyH && !endsAboveLetters()) return false
         if (hypot(curX - x0, curY - y0) < RETURN_FRACTION * maxDist) return false
         if (abs(curX - x0) > s.flickUpAxisTolerance * maxUp) return false
         return straightForLongFlick()
@@ -612,10 +610,13 @@ class GestureClassifier(var settings: GestureSettings = GestureSettings()) {
         }
     }
 
+    /** The finger is clearly above the letter rows now (in the suggestion bar or beyond), as the long flick up's rule counts it. */
+    private fun endsAboveLetters(): Boolean = letterAreaTop.isFinite() && curY <= letterAreaTop - LONG_ABOVE_TOP_KEYS * keyH
+
     private fun flickEvent(dir: FlickDir, long: Boolean = false): GestureEvent {
         val id = key!!.keyId
         return when (dir) {
-            FlickDir.UP -> GestureEvent.FlickUp(id, long)
+            FlickDir.UP -> GestureEvent.FlickUp(id, long, endedAboveLetters = long && endsAboveLetters())
             FlickDir.DOWN -> GestureEvent.FlickDown(id)
             FlickDir.LEFT -> GestureEvent.FlickLeft(id)
             FlickDir.RIGHT -> GestureEvent.FlickRight(id)

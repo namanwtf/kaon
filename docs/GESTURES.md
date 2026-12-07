@@ -104,9 +104,10 @@ the swipe trail is hidden (`KeyboardView.trailVisible`); at the lift the swipe s
 swipe typing would have claimed and that was held back only for a possible long flick is handed to swipe typing at the lift
 when it turns out not to be one, so a swipe word is never lost to the wait.
 
-A long flick on a key with no word types nothing with swipe typing on: it ended in the bar or went 2.5 key heights up, so it
-was meant for a word, and it is never decoded as a swiped word ("kit" from k toward the bar). With swipe typing off it does
-what that stroke did before 0.1.7 (the key under the finger, or nothing). Only the ordinary short flick types the key. A press that was held only because it might become a
+A long flick on a key with no word that ends in the bar (clearly above the letters) types nothing with swipe typing on: it
+was meant for a word, and it is never decoded as a swiped word ("kit" from k toward the bar). A long one that stays on the
+letters (2.5 key heights up, from low on b to high on y) may be a straight swiped word ("by") and goes to the swipe decoder as
+before; with swipe typing off a long stroke does what it did before 0.1.7 (the key under the finger, or nothing). Only the ordinary short flick types the key. A press that was held only because it might become a
 long flick, and that then is none (too slow, it came back), ends as the same press did in 0.1.6: the key under the finger
 types (`UpResult.FOLLOW_FINGER`).
 

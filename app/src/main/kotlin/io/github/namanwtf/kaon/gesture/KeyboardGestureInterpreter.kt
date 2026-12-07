@@ -46,8 +46,8 @@ import kotlin.math.hypot
  *    key only for a long flick that did not come follows the finger at the lift, as before ([UpResult.FOLLOW_FINGER]).
  *  - A flick that has no meaning (no word on the key, no symbol, switch off, key without that flick) is a key press of the
  *    key the finger went down on: a keystroke is never swallowed ([UpResult.TYPE_DOWN_KEY]). A long flick up with no word
- *    on its key types nothing with swipe typing on (it is never decoded as a swiped word); with swipe typing off it is left
- *    to the view as before ([UpResult.UNHANDLED]: the key under the finger).
+ *    on its key that ended in the bar types nothing with swipe typing on (it is never decoded as a swiped word); any other
+ *    long one is left to the view as before ([UpResult.UNHANDLED]: swipe typing, or the key under the finger).
  *  - **Slide left from backspace** (0.1.7, its own switch): the delete key keeps its tap (one character, at touch-down) and
  *    its hold (the repeat). Once the hold repeat has fired the touch stays the held delete key of 0.1.6 and no slide starts
  *    (nothing the repeat erased can come back). Once the finger has slid left past the slop before that, the pointer is
@@ -321,13 +321,15 @@ class KeyboardGestureInterpreter(
         outcome = Outcome.TYPE_KEY
         when (val action = policy.actionFor(event, key)) {
             is KeyAction.InsertPredictedWord -> {
-                // no word on the key: a quick flick presses the key (as always). A long flick toward the bar with swipe typing on
-                // (it ended above the letters or went 2.5 key heights up) types nothing: it is never decoded as a swiped word.
-                // With swipe typing off a long stroke is left to the view as before the long flick up existed (the key under
-                // the finger).
+                // no word on the key: a quick flick presses the key (as always). A long flick that ended in the bar (clearly above
+                // the letters) with swipe typing on types nothing: it was meant for a word and is never decoded as a swiped
+                // word. Any other long stroke (one that went 2.5 key heights up but stayed on the letters may be a straight
+                // swiped word such as "by", and with swipe typing off the key under the finger) is left to the view as before
+                // the long flick up existed.
                 val word = view.flickWordFor(index) ?: run {
-                    if ((event as? GestureEvent.FlickUp)?.long == true) {
-                        outcome = if (classifier.settings.swipeTypingEnabled) Outcome.CONSUMED else Outcome.NOTHING
+                    val up = event as? GestureEvent.FlickUp
+                    if (up?.long == true) {
+                        outcome = if (classifier.settings.swipeTypingEnabled && up.endedAboveLetters) Outcome.CONSUMED else Outcome.NOTHING
                     }
                     return
                 }

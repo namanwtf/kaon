@@ -78,9 +78,11 @@ sealed class GestureEvent {
     /**
      * Swipe up from a key: insert that key's predicted word. [long] is true when only the long flick up (a thumb stroke toward
      * the suggestion bar, see [GestureClassifier]) accepted it: with no word to insert, the app treats such a stroke as it
-     * always did (swipe typing or the key under the finger) rather than as a key press.
+     * always did (swipe typing or the key under the finger) rather than as a key press. [endedAboveLetters] is true for a long
+     * one whose lift was clearly above the letter rows (in the suggestion bar or beyond): only then was it surely meant for a
+     * word; a long one that ended on the letters may be a straight swiped word ("by").
      */
-    data class FlickUp(val keyId: Int, val long: Boolean = false) : GestureEvent()
+    data class FlickUp(val keyId: Int, val long: Boolean = false, val endedAboveLetters: Boolean = false) : GestureEvent()
 
     /** Swipe down from a key: number / symbol of that key, or layer switch. */
     data class FlickDown(val keyId: Int) : GestureEvent()
