@@ -9,6 +9,11 @@ name: Bench keyboards
 # Licences: the keyboards are only installed and used, as any user would; no APK, code or data of theirs is committed.
 # resolve=true only lists the newest release APKs of each keyboard with their SHA-256, to pin new versions below.
 on:
+  # GitHub only offers "Run workflow" for a workflow that is on the default branch or that has run once. This push trigger
+  # exists only for that: every job below is skipped unless the run was started by hand (workflow_dispatch).
+  push:
+    branches: [bench]
+    paths: ['.github/workflows/bench-keyboards.yml']
   workflow_dispatch:
     inputs:
       resolve:
@@ -26,7 +31,7 @@ concurrency:
 jobs:
   resolve:
     name: List release APKs
-    if: ${{ inputs.resolve }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.resolve }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -52,7 +57,7 @@ jobs:
 
   build:
     name: Build Kaon and the harness
-    if: ${{ !inputs.resolve }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.resolve }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -166,7 +171,7 @@ jobs:
   publish:
     name: Commit the results to bench-out
     needs: keyboard
-    if: ${{ always() && !inputs.resolve }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && !inputs.resolve && needs.keyboard.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
