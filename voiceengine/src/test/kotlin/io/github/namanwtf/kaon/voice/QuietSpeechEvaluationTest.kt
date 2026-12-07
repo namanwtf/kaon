@@ -77,7 +77,7 @@ class QuietSpeechEvaluationTest {
             val got = vad.process(chunk, chunk.size, probs)
             for (i in 0 until got) {
                 val fi = f0 + i
-                val p = if (boost) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech, gain.frameSyllableOnset(i)) else probs[i]
+                val p = if (boost) talker.filter(probs[i], gain, i, ep.inSpeech) else probs[i]
                 val force = boost && talker.takeStart()
                 val e = if (force) ep.forceStart() else ep.onFrame(p)
                 if (e == Endpointer.Event.SPEECH_STARTED) {

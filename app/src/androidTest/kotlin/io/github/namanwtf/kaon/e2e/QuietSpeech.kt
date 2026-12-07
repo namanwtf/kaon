@@ -76,7 +76,16 @@ object QuietSpeech {
      * (ms from the recording's first sample, the scene having 1 s before it), and every start and end (ms from the scene's
      * start), and whether an utterance was still open at the end.
      */
-    data class Detection(val speechFrames: Int, val maxProbability: Float, val startMs: Int?, val starts: List<Int>, val ends: List<Int>, val open: Boolean)
+    data class Detection(
+        val speechFrames: Int,
+        val maxProbability: Float,
+        val startMs: Int?,
+        val starts: List<Int>,
+        val ends: List<Int>,
+        val open: Boolean,
+        /** Per frame of the scene: inside an utterance, with what the session keeps before a start. */
+        val covered: BooleanArray = BooleanArray(0),
+    )
 
     /**
      * Runs [detector] over [scene] in the session's 4-frame chunks as DictationSession does (continuous): with [boost],
@@ -93,6 +102,9 @@ object QuietSpeech {
         var max = 0f
         val starts = ArrayList<Int>()
         val ends = ArrayList<Int>()
+        val covered = BooleanArray(scene.size / frame)
+        val preroll = ep.prerollSamples(frame) / frame
+        var from = 0
         var f = 0
         var pos = 0
         detector.reset()
@@ -103,16 +115,22 @@ object QuietSpeech {
             for (i in 0 until n) {
                 if (probs[i] >= 0.5f) speech++
                 if (probs[i] > max) max = probs[i]
-                val p = if (boost && i < gain.frames) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech, gain.frameSyllableOnset(i)) else probs[i]
-                val e = if (boost && talker.takeStart()) ep.forceStart() else ep.onFrame(p)
+                val p = if (boost && i < gain.frames) talker.filter(probs[i], gain, i, ep.inSpeech) else probs[i]
+                val forced = boost && talker.takeStart()
+                val e = if (forced) ep.forceStart() else ep.onFrame(p)
                 val ms = (f + i) * frame / 16
-                if (e == Endpointer.Event.SPEECH_STARTED) starts += ms
-                if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) { ends += ms; ep.reset() }
+                if (e == Endpointer.Event.SPEECH_STARTED) { starts += ms; from = maxOf(0, f + i - preroll - if (forced) talker.startBack else 0) }
+                if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) {
+                    ends += ms
+                    for (k in from..minOf(f + i, covered.size - 1)) covered[k] = true
+                    ep.reset()
+                }
             }
             f += 4
             pos += chunk.size
         }
-        return Detection(speech, max, starts.firstOrNull()?.let { it - 1_000 }, starts, ends, ep.inSpeech)
+        if (ep.inSpeech) for (k in from until covered.size) covered[k] = true
+        return Detection(speech, max, starts.firstOrNull()?.let { it - 1_000 }, starts, ends, ep.inSpeech, covered)
     }
 
     // ---- background sound (the review's scenes; the JVM's BackgroundScenes, fewer of them) ---------------------------------
@@ -180,6 +198,50 @@ object QuietSpeech {
         val n = lead + 2 * pcm.size + 3 * 16_000
         val v = FloatArray(2 * pcm.size) { pcm[it % pcm.size] * g }
         return mix(n, 0 to noise(n, 0.0002f, 2), lead to v)
+    }
+
+    /**
+     * The third review's lock-out scenes, with the recording as the user (speech at RMS 0.0043, -34 dB, unless said otherwise)
+     * in a -74 dBFS room, and which frames of the scene are the user's clearly voiced ones: sharp sounds the gain lifts
+     * before the user, during them, and the user starting close (-14 dB) and carrying on further away (-34 dB) from 5 s.
+     */
+    class Lockout(val name: String, val pcm: FloatArray, val voiced: BooleanArray)
+
+    fun lockouts(pcm: FloatArray): List<Lockout> {
+        val lead = 16_000
+        val n = lead + pcm.size + 4 * 16_000
+        fun scaled(db: Double, from: Int = 0, to: Int = pcm.size) = FloatArray(to - from) { pcm[from + it] * 10.0.pow(db / 20).toFloat() }
+        fun knocks(at: Int, count: Int, level: Float): FloatArray {
+            val out = FloatArray(n)
+            val len = 150 * 16
+            for (q in 0 until count) for (i in 0 until len) {
+                val p = at + q * 350 * 16 + i
+                if (p < n) out[p] += level * 1.4142135f * kotlin.math.sin(Math.PI * i / len).toFloat() * kotlin.math.sin(2 * Math.PI * 400 * i / 16_000).toFloat()
+            }
+            return out
+        }
+        fun voiced(at: Int): BooleanArray {
+            val v = BooleanArray(n / 512)
+            var f = 0
+            while (f + 512 <= pcm.size) { if (rms(pcm, f, f + 512) > 0.1f && (at + f) / 512 < v.size) v[(at + f) / 512] = true; f += 512 }
+            return v
+        }
+        val room = noise(n, 0.0002f, 11)
+        val split = 5 * 16_000
+        val drop = mix(n, 0 to room, lead to scaled(-14.0, 0, split), lead + split to scaled(-34.0, split))
+        return listOf(
+            Lockout("3 knocks at 0.05, then the user", mix(n, 0 to room, 0 to knocks(4_000, 3, 0.05f), lead + 4_000 to scaled(-34.0)), voiced(lead + 4_000)),
+            Lockout("the user, 5 barks at 0.03 at 5 s", mix(n, 0 to room, lead to scaled(-34.0), 0 to knocks(lead + split, 5, 0.03f)), voiced(lead)),
+            Lockout("the user close (-14 dB), then further away (-34 dB) from 5 s", drop, voiced(lead)),
+        )
+    }
+
+    /** The share of [voiced] frames that [d] covered. */
+    fun heard(d: Detection, voiced: BooleanArray): Double {
+        var n = 0
+        var hit = 0
+        for (k in voiced.indices) if (voiced[k]) { n++; if (k < d.covered.size && d.covered[k]) hit++ }
+        return hit.toDouble() / maxOf(1, n)
     }
 
     /** Word error rate of [hyp] against [ref] (case and punctuation ignored). */

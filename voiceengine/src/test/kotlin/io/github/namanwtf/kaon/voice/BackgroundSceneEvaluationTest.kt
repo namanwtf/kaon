@@ -73,7 +73,7 @@ class BackgroundSceneEvaluationTest {
             }
             val got = vad.process(chunk, chunk.size, probs)
             for (i in 0 until got) {
-                val p = if (mode == Mode.NOW) talker.filter(probs[i], now.frameLevel(i), now.frameGain(i), now.frameSyllable(i), ep.inSpeech, now.frameSyllableOnset(i)) else probs[i]
+                val p = if (mode == Mode.NOW) talker.filter(probs[i], now, i, ep.inSpeech) else probs[i]
                 val force = mode == Mode.NOW && talker.takeStart()
                 val e = if (force) ep.forceStart() else ep.onFrame(p)
                 val fi = f0 + i

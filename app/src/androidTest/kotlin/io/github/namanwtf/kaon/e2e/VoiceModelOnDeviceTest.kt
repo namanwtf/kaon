@@ -197,6 +197,30 @@ class VoiceModelOnDeviceTest {
     }
 
     /**
+     * Silero with sounds the gain lifts before or during quiet speech, and with a user who puts the phone down (the third
+     * review): with the boost, the user's speech must be heard at least as well as without it (the gate must not shut out
+     * what Silero alone would have heard).
+     */
+    @Test
+    fun theVoiceDetectorWithTheBoostAfterLoudSoundsAndADrop() {
+        val models = ensureModels()
+        val pcm = jfk()
+        val vad = SileroVad.load(ModelSource.File(models.vad.path))
+        assertNotNull("the voice detector loads", vad)
+        val problems = ArrayList<String>()
+        vad!!.use {
+            for (l in QuietSpeech.lockouts(pcm)) {
+                val off = QuietSpeech.heard(QuietSpeech.detect(it, l.pcm, boost = false), l.voiced)
+                val d = QuietSpeech.detect(it, l.pcm, boost = true)
+                val on = QuietSpeech.heard(d, l.voiced)
+                log("quiet speech, silero, loud sounds: ${l.name}: off heard %.0f%%; on heard %.0f%%, %d utterances".format(100 * off, 100 * on, d.starts.size))
+                if (on < off - 0.05) problems += "${l.name}: on %.2f, off %.2f".format(on, off)
+            }
+        }
+        assertTrue(problems.joinToString("; "), problems.isEmpty())
+    }
+
+    /**
      * The whole dictation (FileSessions: the downloaded Silero and Whisper files, the session, the clean-up) on samples/jfk.wav at
      * 0 dB with "Hear quieter speech" off (0.1.7), -26 and -32 dB with it on: whether speech was detected, the transcript (all
      * utterances: continuous, so the recording's long pauses do not end it), and its word error rate against the known text.

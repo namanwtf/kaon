@@ -286,7 +286,7 @@ class DictationSession(
                 // with the gain: what it lifted starts an utterance only after a syllable, and sound well under the user's own voice
                 // neither keeps one open nor starts the next (TalkerGate)
                 val p = if (gain != null && talker != null && i < gain.frames) {
-                    talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), endpointer.inSpeech, gain.frameSyllableOnset(i))
+                    talker.filter(probs[i], gain, i, endpointer.inSpeech)
                 } else {
                     probs[i]
                 }
