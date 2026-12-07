@@ -37,3 +37,28 @@ tasks.test {
         showStandardStreams = false
     }
 }
+
+// Kaon Bench (docs/BENCHMARK.md): `./gradlew kaonBench` runs this module's part (swipe accuracy and decode time with the
+// shipped dictionaries' words) and writes its numbers to build/kaon-bench/ at the root. The ordinary test task skips it.
+dependencies {
+    testImplementation(project(":prediction")) // the shipped .kdic word lists, read as the app reads them (bench only)
+}
+
+val kaonBench by tasks.registering(Test::class) {
+    description = "Kaon Bench: this module's measurements (see docs/BENCHMARK.md)"
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnit()
+    maxHeapSize = "1g"
+    filter { includeTestsMatching("io.github.namanwtf.kaon.swipe.bench.*") }
+    systemProperty("kaon.bench", "run")
+    systemProperty("kaon.benchOut", rootProject.layout.buildDirectory.dir("kaon-bench").get().asFile.absolutePath)
+    inputs.dir(rootProject.file("app/src/main/assets/dicts")).withPropertyName("dicts")
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}

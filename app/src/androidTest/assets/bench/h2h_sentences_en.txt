@@ -1,0 +1,63 @@
+# Head-to-head keyboard bench, English: 30 sentences of Kaon's held-out replay text and 30 of the Common Voice
+# sample (CC0; see docs/BENCHMARK.md, Text), lower case, letters and spaces only. Made by
+# tools/bench/make_h2h_sentences.py (seed 20261207). Never used to tune any keyboard.
+i did not see it coming at all
+groups of more than ten should book in advance
+i could not believe that last goal
+i am running a bit late sorry
+nothing much just watching a show
+my cousin is getting married and we are invited
+much better thanks for asking
+do you know a good plumber
+can i call you in five minutes
+do we still need the slides
+no problem i will save you a seat
+you can borrow mine it is in the kitchen drawer
+we should plan a trip together this summer
+what are you up to
+in the evenings we cooked outside and watched the stars
+are we still on for saturday
+i will call the provider in the morning
+students and people over sixty pay half the price
+thanks i owe you one
+how is your mum doing
+i will share my location instead
+i will grab a taxi it is easier
+is it okay if i bring a friend
+second the timeline does not leave much room for testing
+the meeting has been moved to monday morning
+the soup tastes even better on the second day
+how was the flight
+we need to book the tickets soon
+did you see the game last night
+sure how often does she eat
+the frightened mother hastens to the roof of the house
+to all appearances we are in a fairly tight place
+there are shown some dozen or two scale designs
+he was accompanied by ryan his japanese attendant
+the earth loses its privilege as a framework of reference
+his attempt at laughter had vanished
+the mango grows luxuriantly in the tropical regions of brazil
+he lay quite still almost unable to move
+the meal went rather brutally
+and then almost immediately he fell asleep
+the men accordingly were drawn up in line
+we know all that there is to be known
+the floor mat was covered in filth
+but her eyes once lifted were wonderful
+time had little altered his person either
+the dried remains of the flowers
+but suddenly in the silence fell notes of music
+rotary is entirely without precedent in the history of clubdom
+during this procession none of the girls may stand still
+but his motion moved the old man to speech again
+an hilarious and shocking romp
+he evidently did not anticipate an immediate decease
+i know how great it seems
+but who are these gentlemen
+the newcomer giggled with renewed vigour
+nip round to the garage at once
+the windscreen of the car became iced up overnight
+a tiny gnome suddenly appeared
+they felt for her on such occasions the deepest respect
+i shall keep your lovely present forever
