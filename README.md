@@ -1,109 +1,324 @@
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Kaon" width="128">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Kaon" width="112">
 </p>
 
 <h1 align="center">Kaon</h1>
+
 <p align="center"><b>A private, beautiful keyboard that goes easy on your battery.</b><br>
-Part of <i>Cosmos</i>, a suite of open-source Android apps, with <a href="https://github.com/namanwtf/atom">Atom</a> (assistant) and <a href="https://github.com/namanwtf/orbit">Orbit</a> (maps).</p>
+Voice typing that works with no internet, words you flick up to type, and nothing running in the background.</p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue"></a>
-  <a href="https://github.com/namanwtf/kaon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/namanwtf/kaon/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Network: only when you tap" src="https://img.shields.io/badge/network-only%20when%20you%20tap-yellow">
+  <a href="https://github.com/namanwtf/kaon/releases/latest"><img alt="Download the latest APK" src="docs/images/download.svg" width="300"></a>
 </p>
 
-Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder,
-gesture handling, voice typing and settings. It offers:
+<p align="center">
+  <a href="https://github.com/namanwtf/kaon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/namanwtf/kaon/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue"></a>
+  <img alt="Network: only when you tap" src="https://img.shields.io/badge/network-only%20when%20you%20tap-yellow">
+  <img alt="Background work: none" src="https://img.shields.io/badge/background%20work-none-brightgreen">
+</p>
 
-* **32 languages** with their own keyboard layouts and word lists (English has QWERTY and Dvorak); the layouts of
-  23 of them are new in 0.1.1 and not yet reviewed by native speakers.
-* **Swipe typing with Kaon's own open-source engine** (no Google gesture library, nothing to download). It is **off by
-  default in 0.1.2** and opt-in: turn it on under Settings, Gestures and swipe typing (the first switch). See below.
-* **BlackBerry-style gestures**, each one switchable: flick up from a key to insert its predicted word, swipe left to
-  delete the previous word (off until you switch it on), swipe down for numbers and symbols, drag on the space bar to move the
-  cursor.
-* **On-device voice typing**, built into the keyboard, that cleans up fillers, stutters and self-corrections and adds
-  punctuation. The speech model runs on your phone, only while you dictate, and your voice never leaves it. The first time you
-  tap the mic, Kaon asks for the microphone and offers to download the speech model (about 57 MB) once from its GitHub
-  release; the APK itself stays small. (People who have the older separate Kaon Voice add-on can choose to keep using it
-  until the model is downloaded: the setup screen offers "Use the Kaon Voice app for now". It is also used if the built-in
-  voice typing stopped working on the phone.)
-* **Updates you start yourself** (0.1.3): Settings, Updates checks GitHub for a newer release when you tap, then
-  downloads it, verifies it and hands it to Android's installer on two more taps. See [docs/UPDATES.md](docs/UPDATES.md).
-* **A distinctive, Material You design** with smooth animations.
+<p align="center">
+  <img src="docs/images/hero.webp" width="100%" alt="Four Kaon screens: a word rising above a key as you flick up, a birthday cake offered for happy birthday, voice typing listening, and the dark theme">
+</p>
+<p align="center"><sub>Flick up to type the word on a key &nbsp;·&nbsp; Emoji for whole phrases &nbsp;·&nbsp; Voice typing on your phone &nbsp;·&nbsp; Light, dark and pure black</sub></p>
 
-See [CHANGELOG.md](CHANGELOG.md) for what each release contains and what is still missing.
+## What only Kaon does
 
-## Swipe typing is off by default in 0.1.2
+We compared Kaon with nine keyboards: Gboard, SwiftKey, Samsung Keyboard, HeliBoard, FlorisBoard, FUTO Keyboard,
+AnySoftKeyboard, CleverKeys and Urik. These are the things it does that they don't. Sources for every claim:
+[docs/COMPARISON.md](docs/COMPARISON.md).
 
-Kaon 0.1.1 closed down on a real phone (an Honor Magic V6, Android 16) when its keyboard began to show. The crash could
-not be reproduced and the phone gave no stack trace; the main suspect is swipe typing's neural model, which is the only
-native code of Kaon's own (ONNX Runtime). So in 0.1.2 swipe typing is opt-in until it has been confirmed on real
-hardware: with it off, none of Kaon's own swipe code runs, so the swipe model's ONNX Runtime native library is not
-loaded (Android itself and Compose have native code of their own; Compose's graphics-path library is loaded only on
-Android 13 and older, when a path is iterated, and not on Android 14 and newer). To use it, open Kaon's settings,
-Gestures and swipe typing, and turn on Swipe typing. On a phone whose CPU the model is not trusted with, or where it crashed once, the
-simple decoder is used and the settings say so. Details: [CHANGELOG.md](CHANGELOG.md).
+### 1. Flick a whole word up from its key
+
+<p align="center"><img src="docs/images/strip-gestures.webp" width="520" alt="A long flick up from a key: the word rises above it, then is typed into the message"></p>
+
+Each key shows a word that fits your sentence. Flick up on the key and the whole word is typed: one move instead of a tap
+on the suggestion bar or five letters. BlackBerry 10 had this idea, and its keyboard was retired in 2022. **None of the
+nine keyboards we compared does it.**
+
+### 2. Voice typing that never leaves your phone, in many languages
+
+<p align="center"><img src="docs/images/strip-voice.webp" width="260" alt="Voice typing listening: the suggestion bar says Listening"></p>
+
+Tap the mic and talk. Whisper turns speech into text on your phone, and your voice is never uploaded or saved. Gboard keeps
+voice on the phone only on some Pixels and languages, and SwiftKey does not document an offline mode. **The other
+open-source keyboards we checked hand voice typing to another app or ship English only** (source-available FUTO can import
+models for other languages). Kaon uses the multilingual Whisper base model
+(one 57 MB download); accuracy varies by language.
+
+### 3. Emoji for whole phrases, worked out on your phone
+
+<p align="center"><img src="docs/images/strip-emoji-bar.webp" width="260" alt="Typing happy birthday: a birthday cake on the suggestion bar"></p>
+
+Not only words but phrases and what a sentence is about: "happy birthday" offers 🎂🎉, "good night" 😴🌙, "so tired after
+work" still offers 😴 at "work". **The other open-source keyboards we checked match one word or an emoji's name.** English only for now.
+
+### 4. All of it in one open-source keyboard
+
+Offline voice typing, open-source swipe typing, words you flick up and phrase emoji, with no account and nothing running in
+the background, under the GPL. **We found no other keyboard with all of these.**
+
+## How Kaon compares
+
+| | Kaon | Gboard | SwiftKey | HeliBoard | FlorisBoard | FUTO |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Open source | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 source-first |
+| Words on keys you flick up | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Offline voice typing built in | ✅ many languages | 🟡 some Pixels | ❌ | ❌ | ❌ | 🟡 English, others imported |
+| Emoji for whole phrases | ✅ English | ? | ? | ❌ | ❌ | ❌ |
+| Open-source swipe typing | ✅ opt-in | ❌ | ❌ | 🟡 closed library | ✅ | 🟡 source-first |
+| Hinglish dictionary | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Sends no usage data | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| No internet permission | ❌ only when you tap | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Typing in two languages at once | ❌ | ✅ | ✅ | ✅ | ? | ? |
+| Clipboard history | ❌ by design | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Split keyboard | coming in 0.1.9 | ✅ | ✅ | ✅ | ❌ | ✅ |
+
+✅ yes · 🟡 partly · ❌ no (for a closed keyboard: not in its help pages; for an open one: not in its source) · ? not verified. Checked 7 December 2026 against each keyboard's own repository or help pages;
+the full table with all ten keyboards, notes and sources is in [docs/COMPARISON.md](docs/COMPARISON.md). Where others are
+ahead, the table says so: Gboard and SwiftKey are far more mature, and six open-source keyboards never go online at all.
+
+## Also in Kaon
+
+* 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, no clipboard history. Kaon only
+  goes online when you tap **Check for updates** or download the speech model, and CI checks every build to keep it that way.
+* 🔋 **Zero background battery.** No services, scheduled jobs, alarms, wake locks or polling. The speech and swipe models are
+  in memory only while you use them.
+* ⌫ **Fewer taps.** Slide left from backspace to delete word by word, and drag the space bar to move the cursor.
+* 📱 **Made for foldables.** A narrower, centred keyboard on the big inner screen, the full width on the cover screen, and
+  rebuilt in place when you fold or unfold.
+* 🌏 **34 layouts for 33 languages**, including Hindi and Hinglish (Hindi in English letters).
+* 🎨 **Calm Material 3 design** in light and dark, with Kaon's own colours or your wallpaper's, and pure black for OLED.
+* 🔓 **Open source** (GPL-3.0), built in public CI, with signed releases you can check yourself.
+
+Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder, gestures,
+voice typing and settings. It is young: every release is checked by unit tests and emulators in CI, and real-phone testing is
+just starting. The [CHANGELOG](CHANGELOG.md) says what each release changed and what has not been tried on a phone yet.
+Kaon is part of *Cosmos*, a suite of open-source Android apps, with [Atom](https://github.com/namanwtf/atom) (assistant) and
+[Orbit](https://github.com/namanwtf/orbit) (maps).
+
+## Features
+
+### Typing and prediction
+
+<p align="center"><img src="docs/images/strip-typing.webp" width="520" alt="Typing in a chat with words on the suggestion bar, and the symbols page with words to start a sentence"></p>
+
+Suggestions as you type, next-word predictions when you have not started a word, auto-correct, automatic capitals and smart
+punctuation. Kaon learns words you use that are not in its dictionary, and you can look through them and remove any.
+*Careful auto-correct* (off by default) fixes short words and names only for a clear reason, and leaves alone words from
+another language you have switched on. The bar offers words to start with before you type anything, and the mic sits at its
+end. Hold the comma for the settings, and hold a letter for its accents.
+
+### Gestures
+
+Each key can show a word that fits the sentence. **Flick up** on the key to type it, or flick a long way toward the
+suggestion bar with your thumb; the word rises above the key while your finger is down, and sliding back cancels.
+**Slide left from backspace** to delete one word per key you cross. **Swipe down** on a key for its number or symbol, and
+**drag the space bar** to move the cursor. Swipe left to delete a word is there too, off until you switch it on.
+**Swipe typing** with Kaon's own open-source engine is off by default and opt-in: Settings, Gestures and swipe typing.
+Every gesture has its own switch, and *Gesture sensitivity* makes them lighter or firmer. Details: [docs/GESTURES.md](docs/GESTURES.md).
+
+### Emoji
+
+<p align="center"><img src="docs/images/strip-emoji-panel.webp" width="260" alt="The emoji panel with categories and search"></p>
+
+An emoji key on the bottom row opens a panel with categories, search, recent emoji and remembered skin tones. While you
+type, the suggestion bar offers emoji for words and whole phrases: "happy birthday" gives 🎂🎉, "good night" 😴🌙. A topic
+such as rain or coffee keeps its emoji for a few more words of the sentence, and after "not" there is none. *Fewer emoji
+suggestions* brings back the stricter rules of 0.1.6. The emoji data is in the app; nothing goes online. Phrases and topics are
+English only for now. Details: [docs/EMOJI.md](docs/EMOJI.md).
+
+### Voice typing
+
+Tap the mic at the end of the suggestion bar and talk. Speech is turned into text on your phone by
+[whisper.cpp](https://github.com/ggml-org/whisper.cpp) (the multilingual Whisper base model), and fillers, stutters and
+self-corrections are tidied up. The first tap asks for the microphone (Android's own dialog) and offers to download the speech
+model once, about 57 MB, from Kaon's GitHub release; each file is checked against a SHA-256 built into the app. The model is
+loaded only while you dictate. *Hear quieter speech* (on by default) lets you talk with the phone further away. Details:
+[docs/VOICE.md](docs/VOICE.md).
+
+### Languages
+
+34 keyboard layouts for 33 languages, each with its own word list: English (QWERTY and Dvorak), most European languages,
+Russian, Ukrainian, Bulgarian, Greek, Turkish, Arabic, Hebrew, Hindi, Hinglish (Hindi in English letters), Indonesian, Malay and
+Filipino. Accents are on long press. With one layout there is no globe key; with more, the globe and the space bar switch
+between them. Many of the newer layouts and the Hinglish word list have not yet been checked by native speakers. Plans for
+typing in two languages at once: [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md).
+
+### Big screens and foldables
+
+<p align="center">
+  <img src="docs/images/tablet-light.webp" width="640" alt="On a tablet-sized screen the keyboard is narrower and centred">
+</p>
+
+On a tablet or the unfolded inner screen of a foldable, the keyboard is narrower and centred (*Comfortable*), or kept under
+one thumb on the left or right. *Full* is the edge-to-edge keyboard as before. Phones and the cover screen always use the full
+width, and the keyboard is rebuilt in place when you fold or unfold. Details: [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).
+
+### Settings
+
+<p align="center"><img src="docs/images/strip-settings.webp" width="520" alt="Kaon's settings home screen, and searching the settings for dark"></p>
+
+A settings app with search, a live keyboard preview for themes, key height, one-handed mode, a number row, vibration and
+sound, a page that explains what Kaon does in the background, and *Typing stats*: plain totals such as words typed and taps
+saved, kept on your phone and never the words themselves ([docs/STATS.md](docs/STATS.md)). When a release changes a default,
+there is a setting that brings the old behaviour back.
+
+### Updates
+
+Settings, Updates checks GitHub for a newer release when you tap, then downloads it, checks it and hands it to Android's
+installer on two more taps. It only accepts a release signed with the same key as the installed app, and never a downgrade.
+Nothing is checked on its own unless you switch on *Check when Kaon settings opens*. Details: [docs/UPDATES.md](docs/UPDATES.md).
+
+## Privacy and permissions
+
+Kaon asks for four permissions and nothing else: no contacts, location, camera, storage or notifications.
+
+| Permission | Why | When it is used |
+|---|---|---|
+| `INTERNET` | The update check, and the one-time speech model download | Only when you tap **Check for updates**, **Download** or **Download speech model** (or once each time the settings open, if you switch that on). HTTPS only, to `api.github.com` and `github.com`, which hands the files over from GitHub's download hosts |
+| `RECORD_AUDIO` | Voice typing | Only while you dictate, with the keyboard on screen. Android asks the first time you tap the mic, never before. It stops when you tap again, switch fields, close the keyboard or turn the screen off |
+| `REQUEST_INSTALL_PACKAGES` | Hand a downloaded update to Android's installer | Only after you tap **Install**; Android asks you to confirm |
+| `VIBRATE` | A small buzz on key press | While you type, if *Vibrate on key press* is on |
+
+**Never collected or sent:** what you type, what you say, your learned words, your settings, your contacts, or any device or
+account identifier. GitHub sees your IP address and the time of a request, as any website does. Audio is never written to
+disk. There is no clipboard history and nothing watches the clipboard.
+
+* **Learning stays on the phone.** Learned words live in Kaon's private storage, are not backed up (`allowBackup` is off), and
+  are listed in Settings, Privacy, where you can remove one or clear them all. Nothing is learned in password fields, in fields
+  that ask for private typing (incognito), or while *Never learn* is on. Long-press a learned suggestion to forget it.
+* **Copied text.** When the keyboard opens in a text field, text you copied in the last minute is offered once as a chip on
+  the suggestion bar. It is read only then, held in memory only while the chip shows, and never in password or incognito
+  fields. Card numbers, codes and text an app marks as sensitive show only as "Paste". *Show recently copied text* in
+  Privacy switches it off.
+* **How this is held in place.** All network code is in one module, `:updater`, that the keyboard service cannot reach. Android
+  grants `INTERNET` to the whole app, so this is a rule enforced by Kaon's tests and by CI (`NetworkIsolationTest`,
+  `tools/privacy_check.py`, which reads the finished APK), not by Android itself. Why the permission was added in 0.1.3, and the
+  trade-off: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Battery
+
+* No background service, scheduled job, alarm, boot receiver, wake lock or polling (CI fails a build that adds a foreground
+  service or a wake-lock permission).
+* The dictionary is loaded once on a background thread and kept while the keyboard is hidden, until Android asks for memory.
+  Learned words are saved 30 seconds after a change and when the keyboard hides; typing stats when it hides or at most every
+  five minutes.
+* The speech model and the microphone are used only during a dictation. The swipe model (if you turn swipe typing on) and the
+  emoji data are freed 45 seconds after the keyboard hides, with one timer.
+* *Pure black* in Appearance gives a true black background in dark mode, which saves power on OLED screens.
+
+Battery use has not been measured on a real phone yet.
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/namanwtf/kaon/releases/latest), or add this repository
-to [Obtainium](https://obtainium.imranr.dev/). Almost every phone needs `kaon-<version>-arm64-v8a.apk`. Then open
-Kaon and follow the setup. Releases are signed with the project key; the certificate SHA-256 is printed in each
-release's notes.
+1. Download `kaon-<version>-arm64-v8a.apk` from the [latest release](https://github.com/namanwtf/kaon/releases/latest). Almost
+   every phone from the last years needs this one. There are also `armeabi-v7a` (older 32-bit phones), `x86_64` and
+   `universal` builds.
+2. Open the APK and allow your browser or file manager to install apps when Android asks.
+3. Open Kaon and follow the short setup: switch Kaon on, choose it as your keyboard, try it.
 
-Each release may also hold the older voice add-on (`kaon-voice-<version>-<abi>.apk`), only for people who already use it:
-voice typing is built into the keyboard now. In Obtainium set the APK filter to `^kaon-[0-9]` for the keyboard, or
-`^kaon-voice-` for the add-on.
+Or add this repository to [Obtainium](https://obtainium.imranr.dev/) with the APK filter `^kaon-[0-9]`. Each release also has
+`SHA256SUMS.txt` and the older voice add-on, `kaon-voice-<version>-<abi>.apk`, which only people who already use it need:
+voice typing is built into the keyboard now.
 
-## Privacy and battery
+**Check the signature.** Every release is signed with the same key. The certificate's SHA-256 is
 
-* **Network, since 0.1.3: only what you tap in the settings.** The keyboard app declares `INTERNET` (and
-  `REQUEST_INSTALL_PACKAGES`) for one feature, Settings, Updates: **Check for updates** asks `api.github.com` for the newest
-  release, a second tap downloads the APK and its checksum list from `github.com`, a third hands it to Android's
-  installer. Since 0.1.6 the same, with the same hosts, serves **Download add-on** / **Update add-on** in Voice typing: the
-  add-on's APK and the checksum list, checked (checksum, package name, signing key) before Android's installer is
-  asked. Over HTTPS only, with the name `Kaon-Updater` and nothing else of yours: no account, no device id, no
-  cookies, no telemetry, nothing you type. It never runs on its own (the option "Check when Kaon settings opens" is off
-  by default), and there is no background service, job, alarm or boot hook for it. Before 0.1.3 the keyboard had no
-  `INTERNET` permission at all; this was a deliberate change, with its trade-off written down in
-  [docs/DECISIONS.md](docs/DECISIONS.md). It is a code boundary enforced by tests and by CI (`tools/privacy_check.py`
-  reads the finished APK), not an operating-system one: the app holds the permission as a whole. Details, and what is not
-  verified: [docs/UPDATES.md](docs/UPDATES.md). The same code, with the same hosts, downloads voice typing's speech model
-  once when you tap Download (two files from the fixed release `voice-models-1`, checked against the SHA-256 built into the
-  app). The Kaon Voice add-on still has **no `INTERNET` permission**.
-* **Microphone, since 2026-12: only while you dictate.** The keyboard declares `RECORD_AUDIO` for voice typing. Android asks
-  the first time you tap the mic key, never before. The microphone is open only after you tap the mic, with the keyboard on
-  screen, and stops when you tap again, switch fields, close the keyboard or turn the screen off (a fold or unfold keeps it
-  going, in the same field).
-  Speech is turned into text on the phone; no recording is kept or sent. No foreground service, nothing in the background
-  (checked in CI by `tools/privacy_check.py`). The decision and its trade-off: [docs/DECISIONS.md](docs/DECISIONS.md).
-* No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
-  device. Incognito fields, and fields that ask for no suggestions, are respected: nothing is learned from them.
-* Clipboard: when the keyboard opens in a text field (plain, email or web address), Kaon asks Android how old the copied
-  item is and what kind it is; only text copied in the last minute is then read, and offered as a chip on the suggestion bar
-  (tap to paste, hold to dismiss; it goes when you type, when the keyboard hides or when the minute is over). It is never read
-  in password, incognito or no-suggestion fields, and nothing listens to the clipboard in the background; Kaon never changes
-  it. The text is held in memory only while the chip shows and is never saved, logged, learned or sent. A clip that was
-  pasted or dismissed is not offered again, and a clip is offered at most once in each field: for that Kaon keeps, in memory
-  while it runs, the clip's time stamp (a number, not the text) and the fields it was offered in (their kind, id and app,
-  the last 16). A clip already dealt with is not read again. Reading the text copies the
-  whole item from the system (Android cannot tell its size first); text over 20,000 characters is then dropped. Text that
-  the copying app marks as sensitive, or that looks like a password, a one-time code, a card or account number or a key, is
-  offered as "Paste" without a preview. Settings, Privacy, **Show recently copied text** switches it off.
-* No background services, wake locks or polling. With swipe typing off (the default in 0.1.2) none of Kaon's own swipe
-  code runs and the swipe model's ONNX Runtime library is not loaded. With it on, the swipe engine (a 3 MB model and the
-  word list) is created when the keyboard is shown on a phone where the model has already run once without trouble, and
-  otherwise at the first swipe; it does nothing while no finger is swiping, and is freed 45 seconds after the
-  keyboard hides (one timer, no polling) or as soon as you switch swipe typing off; the voice model is loaded only while
-  you dictate.
+```
+A2:C3:B9:10:C2:C4:C4:D1:AF:28:57:AB:3E:DE:9E:24:8B:2B:E5:D7:0A:40:42:E5:FD:96:70:85:A7:C0:AE:BF
+```
+
+Check a download with `apksigner verify --print-certs kaon-<version>-arm64-v8a.apk` (from the Android SDK build tools) and
+compare the `certificate SHA-256 digest` line. The release notes print the same value, and the in-app updater refuses any APK
+signed with another certificate.
+
+**Updates.** Use Settings, Updates in the app, Obtainium, or download the next APK by hand: it installs over the old one and
+keeps your settings and learned words. If you still have Kaon 0.1.0 to 0.1.2 (or the very first 0.1.3), uninstall it once
+first: those were signed with an older key.
+
+## Project structure
+
+| Module | What it is |
+|---|---|
+| `:app` | The keyboard: input method service, keyboard view, suggestion bar, emoji panel, voice glue and the settings app |
+| `:prediction` | Dictionaries, suggestions, next-word prediction and auto-correct (pure Kotlin) |
+| `:swipe` | The swipe typing decoder (pure Kotlin, and ONNX Runtime for the neural model) |
+| `:gestures` | The classifier for flicks, the backspace slide, swipe-to-delete and the space-bar trackpad (pure Kotlin) |
+| `:voicecleanup` | Rules that tidy dictated text: fillers, stutters, self-corrections, spoken punctuation, numbers (pure Kotlin) |
+| `:voiceengine` | Offline dictation: microphone, voice detector (Silero), whisper.cpp through JNI, the dictation session |
+| `:voiceclient` | The keyboard's side of the older Kaon Voice add-on's protocol (no permissions) |
+| `:voice` | The older Kaon Voice add-on, a separate APK with no `INTERNET` permission |
+| `:updater` | The update check and downloads you tap (pure Kotlin): the only module with network code |
+
+How a key press and a dictation travel through them:
+
+```mermaid
+flowchart LR
+  finger((Finger)) --> view["Keyboard view<br>(:app)"]
+  view -- "flicks, slides" --> gestures[":gestures"]
+  view -- "glides" --> swipe[":swipe"]
+  view -- "taps" --> logic["Input service and<br>typing logic (:app)"]
+  gestures --> logic
+  swipe --> logic
+  logic <--> prediction[":prediction"]
+  logic --> bar["Suggestion bar"]
+  logic --> field[("The app's<br>text field")]
+  mic((Mic tap)) --> dictation["Dictation<br>(:app)"]
+  dictation --> engine[":voiceengine<br>mic, Silero, whisper.cpp"]
+  engine --> cleanup[":voicecleanup"]
+  cleanup --> dictation
+  dictation --> logic
+  settings["Settings<br>(:app)"] -- "only on your tap" --> updater[":updater"]
+  updater --> github[("GitHub")]
+```
+
+Why Kaon is built the way it is, decision by decision: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Documentation
+
+| File | What it covers |
+|---|---|
+| [docs/COMPARISON.md](docs/COMPARISON.md) | Kaon next to nine other keyboards, with sources for every cell |
+| [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md) | Keyboard width on tablets and foldables, key sizes, and the space bar |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | The decisions taken while building Kaon, and why |
+| [docs/EMOJI.md](docs/EMOJI.md) | The emoji panel and suggestions: what you see, where the data comes from, the rules |
+| [docs/GESTURES.md](docs/GESTURES.md) | Every gesture, its switches and the rules that tell them apart |
+| [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md) | Typing in more than one language: the plan and the first step that is built |
+| [docs/SETTINGS.md](docs/SETTINGS.md) | For contributors: the settings registry, search and the background page |
+| [docs/STATS.md](docs/STATS.md) | Typing stats: what is counted, what is not, and what it costs |
+| [docs/TESTING.md](docs/TESTING.md) | Unit tests, emulator tests, the minified-build check and the screenshot tours |
+| [docs/UPDATES.md](docs/UPDATES.md) | The in-app updater: what goes over the network and how a download is checked |
+| [docs/VOICE.md](docs/VOICE.md) | Voice typing: setup, the engine, privacy, memory, languages and building |
+| [CHANGELOG.md](CHANGELOG.md) | What each release changed, and its known limits |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Ground rules and a checklist for pull requests |
+
+## Building and testing
+
+You need JDK 21, the Android SDK (platform 37, NDK 28.0.13004108, CMake 3.22.1) and the whisper.cpp sources, which a script
+fetches:
+
+```sh
+tools/voice/checkout_whisper.sh          # once: whisper.cpp for voice typing (see docs/VOICE.md)
+./gradlew :app:assembleDebug             # the keyboard
+./gradlew test :app:lintDebug            # unit tests (JVM, no device) and lint
+./gradlew :app:connectedDebugAndroidTest # the real keyboard on an emulator or a spare device
+```
+
+Add `-Pkaon.abis=x86_64` (or `arm64-v8a`) to build voice typing's native code for one ABI only, which is much faster.
+
+GitHub Actions runs it all: `ci.yml` (unit tests, lint, the privacy check of the APKs), `e2e.yml` (the keyboard typed on by
+injected touches on an Android 14 emulator, and the minified build on Android 14 and 16, including a tablet), and
+`release.yml`. The pictures in this README come from `screenshots.yml`, which you start by hand: it runs the screenshot tours
+in `app/src/androidTest` on a phone and a tablet emulator and commits the PNG files to the `screenshots-out` branch. `tools/readme_strips.py` then builds the hero picture and the paired strips from them. More in
+[docs/TESTING.md](docs/TESTING.md). Release signing keys are never stored in the repository.
 
 ## Credits and licences
 
 Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).
 
 * [CleverKeys](https://github.com/tribixbite/CleverKeys) (GPL-3.0): the neural swipe-typing approach and its trained
-  CTC encoder, which is distributed under GPL-3.0 and was trained on MIT-licensed data (see `NOTICE`).
+  CTC encoder, which is distributed under GPL-3.0 and was trained on MIT-licensed data (see [swipe/NOTICE](swipe/NOTICE)).
 * [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT): runs the swipe model.
 * [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT) and Silero VAD (MIT): voice typing (built into the keyboard, and in the Kaon Voice add-on).
 * [wordfreq](https://github.com/rspeer/wordfreq) (word-frequency data, CC BY-SA 4.0): the word lists behind the
@@ -121,8 +336,16 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * [Unicode emoji data and CLDR annotations](https://github.com/unicode-org/cldr) (Unicode License v3): the emoji, their names
   and search keywords. Provenance and the licence text: [docs/EMOJI.md](docs/EMOJI.md), `app/src/main/assets/emoji/NOTICE.txt`.
 
-## Building
+## Roadmap and known limits
 
-Everything is built in CI (GitHub Actions). Locally: JDK 21, the Android SDK (platform 37, NDK 28.0.13004108) and
-`./gradlew :app:assembleDebug` (the keyboard and the `voice` add-on both need CMake 3.22.1 and the whisper.cpp checkout,
-`tools/voice/checkout_whisper.sh`, see [docs/VOICE.md](docs/VOICE.md)). Modules: `app` (keyboard), `prediction`, `swipe`, `gestures`, `voicecleanup` (pure Kotlin, fast unit tests), `voiceengine` (voice typing's engine: microphone, voice detector, whisper.cpp; used by the keyboard and the add-on), `voiceclient` (the keyboard's side of the add-on's protocol) and `voice` (the add-on). Release signing keys are never stored in the repository.
+* **Not yet tried on many real phones.** Each release is checked by unit tests and emulators; how gestures feel, battery use,
+  voice typing's speed and distance, and folding with the keyboard open still need real hardware. The
+  [CHANGELOG](CHANGELOG.md) lists what is unverified for each release.
+* **Swipe typing is opt-in** until it has been confirmed on real phones. On a phone whose processor the neural model is not
+  trusted with, or where it crashed once, the simpler decoder is used and the settings say so.
+* **One language at a time** for suggestions; other enabled languages only protect their words from auto-correct.
+* **Voice typing uses the small base model**, so accuracy is lower than larger models, especially with accents and noise. On the
+  Hinglish layout it writes Hindi in Devanagari for now.
+* The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
+
+Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/issues); see [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="56" viewBox="0 0 300 56" role="img" aria-label="Download the latest APK">
+  <rect width="300" height="56" rx="28" fill="#3d5afe"/>
+  <g fill="#fff" transform="translate(24 14)">
+    <path d="M12 0v17M5 10l7 7 7-7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="1" y="23" width="22" height="3" rx="1.5"/>
+  </g>
+  <text x="172" y="35" text-anchor="middle" fill="#fff" font-family="Inter, Roboto, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600">Download the latest APK</text>
+</svg>

@@ -1,0 +1,162 @@
+name: Screenshots
+
+# Manual only (Actions, Screenshots, Run workflow). Takes the README's pictures (ReadmeScreenshotTour: the keyboard under a made-up
+# chat) on a phone-sized and on a tablet-sized emulator, and the settings app (SettingsScreenshotTour) on the phone, then commits
+# the PNG files to the branch `screenshots-out`, so that they can be fetched with git (`git fetch origin screenshots-out`). It never
+# pushes anywhere else. Nothing here runs on a push or a pull request: ci.yml and e2e.yml do not take these pictures (the README
+# tour runs only with -e kaonReadmeShots true, which only this workflow passes).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: false
+
+jobs:
+  shots:
+    name: Pictures on an emulator (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Android 16 on a phone-sized screen, like the cover screen of a foldable
+          - name: phone
+            api: 36
+            target: google_apis
+            profile: pixel_6
+            tests: io.github.namanwtf.kaon.e2e.ReadmeScreenshotTour,io.github.namanwtf.kaon.e2e.SettingsScreenshotTour
+          # the tablet-sized screen of e2e.yml's minified job, like the unfolded inner screen
+          - name: tablet
+            api: 36
+            target: google_apis_tablet
+            profile: pixel_tablet
+            tests: io.github.namanwtf.kaon.e2e.ReadmeScreenshotTour
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+
+      - name: Build the app and test APKs
+        run: ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:assembleDebug :app:assembleDebugAndroidTest
+
+      # The emulator runner runs each line of its script on its own, so the steps are written to a file first. A clean status bar
+      # (SystemUI demo mode: fixed clock, full battery, no notifications) and gesture navigation, then the tours. The tours never
+      # fail on a picture they could not take (it is logged under KaonShots); the pictures are pulled whatever the result.
+      - name: Write the emulator script
+        env:
+          TESTS: ${{ matrix.tests }}
+          DEVICE: ${{ matrix.name }}
+        run: |
+          cat > "$RUNNER_TEMP/shots.sh" <<EOF
+          set -u
+          adb shell settings put secure show_ime_with_hard_keyboard 1
+          adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || true
+          adb shell settings put global sysui_demo_allowed 1
+          adb shell am broadcast -a com.android.systemui.demo -e command enter
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+          adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4
+          adb shell am broadcast -a com.android.systemui.demo -e command network -e mobile show -e datatype none -e level 4
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+          sleep 5
+          adb shell rm -rf /data/local/tmp/kaon-shots
+          adb logcat -c
+          ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest \\
+            -Pandroid.testInstrumentationRunnerArguments.class=$TESTS \\
+            -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true \\
+            -Pandroid.testInstrumentationRunnerArguments.kaonReadmeShots=true
+          echo "tests exited with \$?"
+          mkdir -p shots/$DEVICE
+          adb pull /data/local/tmp/kaon-shots/. shots/$DEVICE || true
+          adb logcat -d -s KaonShots > shots/$DEVICE/screenshot-log.txt || true
+          exit 0
+          EOF
+          cat "$RUNNER_TEMP/shots.sh"
+
+      - name: Take the pictures
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.target }}
+          profile: ${{ matrix.profile }}
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 6000M
+          # with audio: voice typing needs a microphone to open (the emulator's hears nothing on a runner)
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
+          disable-animations: true
+          script: bash "$RUNNER_TEMP/shots.sh"
+
+      - name: Keep them for the commit job
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.name }}
+          path: shots
+          if-no-files-found: warn
+          retention-days: 3
+
+  commit:
+    name: Commit the pictures to screenshots-out
+    needs: shots
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # the only job that may write, and it pushes to refs/heads/screenshots-out only
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shots-*
+          path: downloaded
+          merge-multiple: true
+
+      - name: Commit and push to screenshots-out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          if [ -z "$(find downloaded -name '*.png' | head -n 1)" ]; then echo "No pictures were taken."; exit 1; fi
+          find downloaded -type f | sort
+          git init -q out
+          cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin refs/heads/screenshots-out; then
+            git checkout -q -b screenshots-out FETCH_HEAD
+            git rm -rq --ignore-unmatch .
+          else
+            git checkout -q --orphan screenshots-out
+          fi
+          cp -R ../downloaded/. .
+          git add -A
+          git commit -q -m "Screenshots from ${SHA}"
+          git push origin HEAD:refs/heads/screenshots-out

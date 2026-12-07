@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.e2e
 import android.content.Context
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
@@ -19,6 +20,7 @@ import io.github.namanwtf.kaon.e2e.Screenshots.settle
 import io.github.namanwtf.kaon.e2e.Screenshots.step
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.SettingsActivity
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -105,6 +107,53 @@ class SettingsScreenshotTour {
             compose.onRoot().performTouchInput { swipeUp() }
             settle()
             shots.take("background-more-$mode")
+        }
+    }
+
+    /**
+     * For the README (only with `-e kaonReadmeShots true`, see [ReadmeScreenshotTour]): search with the keyboard as a new
+     * install has it, the query typed with real taps on its keys (found by what a screen reader calls them). File 96.
+     */
+    @Test
+    fun readmeSearchLight() {
+        assumeTrue("README pictures are off", InstrumentationRegistry.getArguments().getString(Screenshots.README_ARG) == "true")
+        val shots = Screenshots.Shots(first = 96)
+        val prefs = KaonPrefs.from(context)
+        prefs.stripMic = KaonPrefs.Defaults.STRIP_MIC
+        prefs.emojiKey = KaonPrefs.Defaults.EMOJI_KEY
+        prefs.oneLanguageGlobe = KaonPrefs.Defaults.ONE_LANGUAGE_GLOBE
+        prefs.commaSettings = KaonPrefs.Defaults.COMMA_SETTINGS
+        prefs.toolbarButton = KaonPrefs.Defaults.TOOLBAR_BUTTON
+        prefs.suggestions = KaonPrefs.Defaults.SUGGESTIONS
+        step("search, typed on the keyboard") {
+            waitForText(string("ui_home_tagline"))
+            clickText(string("ui_search_entry"))
+            compose.waitUntil(Waits.DEFAULT_TIMEOUT_MS) { compose.onAllNodes(androidx.compose.ui.test.hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            Waits.poll("the keyboard under the search box", Waits.SLOW_TIMEOUT_MS) {
+                device.findObject(androidx.test.uiautomator.By.desc(context.getString(io.github.namanwtf.kaon.R.string.keyboard_description)))
+            }
+            settle(800)
+            for (letter in "dark") {
+                device.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.desc(java.util.regex.Pattern.compile("(?i)$letter"))), 3000)?.click()
+                settle(150)
+            }
+            // the results come from an index built the first time search opens: wait for the query to be in the box and for a
+            // result, then take the picture (what the box holds is logged, so a picture without them can be explained)
+            val box = androidx.compose.ui.test.hasSetTextAction()
+            step("wait for the results") {
+                compose.waitUntil(Waits.SLOW_TIMEOUT_MS) {
+                    compose.onAllNodes(box).fetchSemanticsNodes().any { node ->
+                        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text == "dark"
+                    } && compose.onAllNodesWithText(string("ui_ap_section_theme")).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+            step("log the box") {
+                val text = compose.onAllNodes(box).fetchSemanticsNodes()
+                    .map { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text }
+                android.util.Log.i(Screenshots.TAG, "search box holds $text")
+            }
+            settle(1200)
+            shots.take("search-typed-light")
         }
     }
 
