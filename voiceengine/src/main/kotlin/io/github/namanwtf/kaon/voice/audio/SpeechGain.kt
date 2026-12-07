@@ -337,12 +337,12 @@ class SpeechGain(
  * gain added: a frame the gain left at 1 reaches the endpointer with the detector's probability, as without the gain.
  *
  * For a frame the gain lifted:
- *  - **a start needs a syllable**: while waiting for speech such a frame does not count by itself, unless a syllable was
- *    confirmed within the last [START_WINDOW] frames (0.38 s). Its speech frames are held back instead, and when
- *    [SpeechGain] confirms the syllable (it rose, fell again by 6 dB within half a second, and stood clearly out of the
- *    room) after at least [START_FRAMES] of them, [takeStart] says to start the utterance there; the session keeps
- *    [PREROLL_EXTRA_MS] more audio from before a start for this, so the syllable is not clipped. A noise that switches on
- *    never falls again, so it never starts an utterance;
+ *  - **a start needs a syllable**: while waiting for speech such a frame does not reach the endpointer. The gate counts
+ *    the ones the detector calls speech instead, and once there are [START_FRAMES] of them and [SpeechGain] has confirmed a
+ *    syllable among them (it rose, fell again by 6 dB within half a second, and stood clearly out of the background) in the
+ *    last [START_WINDOW] frames (0.38 s: a neural detector such as Silero can call a syllable speech a few frames late),
+ *    [takeStart] says to start the utterance there. The session keeps [PREROLL_EXTRA_MS] more audio from before such a
+ *    start, so the syllable is not clipped. A noise that switches on never falls again, so it never starts an utterance;
  *  - **only the user's level**: the gate learns the user's level from the syllables confirmed inside their utterances, and
  *    from then on such a frame more than 12 dB ([RANGE]) under it is not speech: background talk, a TV or taps well under
  *    the user's voice neither keep an utterance open nor start the next one, and the hangover ends the utterance as if the
@@ -362,10 +362,10 @@ class TalkerGate(
         private set
 
     // the running peak of the current utterance's syllables (0: none yet), whether the last frame was inside one, the frames
-    // since the last confirmed syllable, and the speech frames held back while waiting (and how long since the last one)
+    // since the last syllable within range, and the speech frames held back while waiting (and how long since the last one)
     private var peak = 0f
     private var wasInSpeech = false
-    private var sinceSyllable = NEVER
+    private var sinceVoice = NEVER
     private var held = 0
     private var sinceHeld = NEVER
     private var start = false
@@ -374,7 +374,7 @@ class TalkerGate(
         level = 0f
         peak = 0f
         wasInSpeech = false
-        sinceSyllable = NEVER
+        sinceVoice = NEVER
         held = 0
         sinceHeld = NEVER
         start = false
@@ -402,11 +402,11 @@ class TalkerGate(
         }
         wasInSpeech = inSpeech
         if (inSpeech) held = 0
-        if (syllable > 0f) sinceSyllable = 0 else if (sinceSyllable < NEVER) sinceSyllable++
         if (sinceHeld < NEVER) sinceHeld++
         if (sinceHeld > HELD_FRAMES) held = 0
         val ref = reference
         val withinRange = ref == 0f || frameLevel >= ref * RANGE
+        if (syllable > 0f && (ref == 0f || syllable >= ref * RANGE)) sinceVoice = 0 else if (sinceVoice < NEVER) sinceVoice++
         if (inSpeech && syllable > 0f && (ref == 0f || syllable >= ref * RANGE)) {
             peak = if (ref == 0f) {
                 syllable
@@ -416,17 +416,18 @@ class TalkerGate(
             }
         }
         if (frameGain <= 1f) return probability // as without the gain
-        if (!inSpeech && sinceSyllable == 0 && held >= START_FRAMES && (ref == 0f || syllable >= ref * RANGE)) {
-            // the syllable whose frames were held back has fallen again (this frame is its dip): a voice, start here
+        if (inSpeech) return if (withinRange) probability else 0f
+        // waiting: the detector's speech frames are held back, and the utterance starts once there are enough of them and a
+        // syllable within the user's range was confirmed among them (at its dip, or just before: a neural detector such as
+        // Silero can be a few frames late)
+        if (withinRange && probability >= HOLD_PROBABILITY) {
+            held++
+            sinceHeld = 0
+        }
+        if (held >= START_FRAMES && sinceVoice <= startWindow) {
             held = 0
             start = true
             return probability
-        }
-        if (!withinRange) return 0f
-        if (inSpeech || sinceSyllable in 1..startWindow) return probability
-        if (probability >= HOLD_PROBABILITY) {
-            held++
-            sinceHeld = 0
         }
         return 0f
     }
@@ -436,11 +437,11 @@ class TalkerGate(
         const val RANGE = 0.25f
         /** The running peak rises at most 3 dB per syllable. */
         const val STEP = 1.4125376f
-        /** While waiting, a lifted frame counts by itself only this many frames (32 ms) after a confirmed syllable. */
+        /** A start needs a syllable confirmed within this many frames (32 ms). */
         const val START_WINDOW = 12
         /** Held-back speech frames a syllable needs to start an utterance (the endpointer's three). */
         const val START_FRAMES = 3
-        /** A held-back frame is forgotten after this many frames (a syllable falls within 16). */
+        /** The held-back speech frames are forgotten after this many frames without one (a syllable falls within 16). */
         const val HELD_FRAMES = 20
         /** A held-back frame is one the detector called speech (the endpointer's start threshold). */
         const val HOLD_PROBABILITY = 0.5f

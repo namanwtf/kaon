@@ -38,14 +38,26 @@ class TalkerGateTest {
         g.filter(0.4f, 0.001f, 8f, 0.004f, inSpeech = false) // its dip: the syllable is confirmed
         assertTrue(g.takeStart())
         assertFalse(g.takeStart(), "once")
-        // the next syllables, within 0.38 s of it, count at once
-        assertEquals(0.9f, g.filter(0.9f, 0.004f, 8f, 0f, inSpeech = false))
+    }
+
+    @Test fun aDetectorThatCallsTheSyllableSpeechLateStillStartsOnIt() {
+        // Silero can follow a quiet syllable a few frames late: its speech frames come around and after the dip
+        val g = TalkerGate()
+        g.filter(0.3f, 0.004f, 8f, 0f, inSpeech = false)
+        g.filter(0.6f, 0.002f, 8f, 0f, inSpeech = false)
+        g.filter(0.4f, 0.001f, 8f, 0.004f, inSpeech = false) // the dip
+        assertFalse(g.takeStart())
+        g.filter(0.8f, 0.0008f, 8f, 0f, inSpeech = false)
+        assertFalse(g.takeStart())
+        assertEquals(0.9f, g.filter(0.9f, 0.003f, 8f, 0f, inSpeech = false))
+        assertTrue(g.takeStart())
     }
 
     @Test fun aSyllableWithTooFewSpeechFramesDoesNotStart() {
         val g = TalkerGate()
         repeat(2) { g.filter(0.9f, 0.004f, 8f, 0f, inSpeech = false) }
         g.filter(0.2f, 0.001f, 8f, 0.004f, inSpeech = false)
+        repeat(20) { g.filter(0.2f, 0.0002f, 8f, 0f, inSpeech = false) }
         assertFalse(g.takeStart())
     }
 
