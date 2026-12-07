@@ -87,6 +87,9 @@ class EmojiController(
         private set
 
     private var suggester: EmojiSuggester? = null
+
+    /** For each suggestion shown, which of the suggester's picks it is (a glyph the font cannot draw is left out). */
+    private val shownSlots = IntArray(2)
     private var suggesterIndex: EmojiWordIndex? = null
     private var ctxWord = ""
     private var ctxCompleted = false
@@ -148,6 +151,7 @@ class EmojiController(
             val e = d.list.entries.getOrNull(s.picks[k]) ?: continue
             if (!d.isSupported(e)) continue
             if (items == null) items = ArrayList(2)
+            shownSlots[items.size] = k
             items += itemFor(d, e, if (e.tones != null) store.tone(e.text) else -1)
         }
         if (items == null) {
@@ -168,7 +172,8 @@ class EmojiController(
     /** The user tapped suggested emoji [index]: it goes in after the word, counts in the recents, and what was suggested goes away. */
     fun chooseSuggestion(index: Int) {
         val item = suggestions.getOrNull(index) ?: return
-        if (!host.insertSuggestedEmoji(item.display, suggester?.completion())) return
+        // only the chip with the word's own emoji finishes a beginning ("birthd" to "birthday"), not a topic's beside it
+        if (!host.insertSuggestedEmoji(item.display, suggester?.completion(shownSlots[index]))) return
         if (host.mayRemember()) {
             store.addRecent(item.display)
             cachedSections = null

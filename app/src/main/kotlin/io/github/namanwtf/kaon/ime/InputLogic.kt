@@ -539,7 +539,7 @@ class InputLogic(
         if (text.isEmpty()) return false
         // a slide from delete is under way (its words may be selected): it is cancelled first, which puts the text back as it
         // was at its touch-down, so the transcript lands at the caret and never replaces the slide's selection
-        if (slide != Slide.IDLE) endDeleteSlide(delete = false)
+        cancelDeleteSlideForTap()
         var inserted = ""
         var replaced: String? = null
         ed.batch {
@@ -645,6 +645,9 @@ class InputLogic(
             }
             publish(if (config.suggestions) candidates else emptyList())
         }
+        // the swiped word is now the word before the cursor: the emoji suggestions and the flick-up words follow it, while the
+        // strip keeps the swipe's alternatives
+        refreshSuggestions(keepStrip = true)
         updateAutoShift()
     }
 
@@ -670,6 +673,8 @@ class InputLogic(
                 provider.onWordCommitted(cand.text, previous, languageId)
             }
         }
+        previousWordsCache = null
+        refreshSuggestions(keepStrip = true) // the emoji and flick-up words follow the word swapped in
         updateAutoShift()
         return true
     }
@@ -883,6 +888,9 @@ class InputLogic(
             if (units <= 0) return 0
             slide = if (startSelecting(ed)) Slide.ACTIVE else Slide.ABANDONED
             if (slide == Slide.ABANDONED) slideText = ""
+            // the word at the cursor is no longer being typed: no emoji is offered for it while words are selected (a cancel
+            // brings the same offer back)
+            else publishEmojiContext("", emptyList(), null)
         }
         if (slide != Slide.ACTIVE) return 0
         val n = slideChars[units.coerceIn(0, slideUnits)]
@@ -1037,6 +1045,15 @@ class InputLogic(
     }
 
     /**
+     * A tap on the strip (a word, an emoji, the copied text) or a flick word while a slide from delete is under way (a second
+     * finger): the slide is cancelled first, which puts the text back as it was at its touch-down, so the tap lands at the caret
+     * and never replaces the words the slide selected (they would be gone with no undo). The same as for a dictation.
+     */
+    private fun cancelDeleteSlideForTap() {
+        if (slide != Slide.IDLE) endDeleteSlide(delete = false)
+    }
+
+    /**
      * Whether what the user does in this field may be remembered (their recent emoji, for example): false in password and
      * incognito fields and in fields that ask for no suggestions, the same rule that stops words from being learned.
      */
@@ -1054,6 +1071,7 @@ class InputLogic(
     fun insertEmoji(text: String, suggestion: Boolean = false, completeTo: String? = null): Boolean {
         val ed = editor ?: return false
         if (text.isEmpty()) return false
+        cancelDeleteSlideForTap()
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
@@ -1092,6 +1110,7 @@ class InputLogic(
     fun pasteText(text: String): Boolean {
         val ed = editor ?: return false
         if (text.isEmpty()) return false
+        cancelDeleteSlideForTap()
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
@@ -1157,6 +1176,7 @@ class InputLogic(
     fun onCandidate(index: Int) {
         val ed = editor ?: return
         val cand = candidates.getOrNull(index) ?: return
+        cancelDeleteSlideForTap() // (the word tapped is the one shown: the cancel refreshes the strip)
         if (replaceSwipeWord(ed, cand)) return
         ed.batch { pickWord(ed, cand.text, picked = true) }
         afterEdit()
@@ -1186,6 +1206,7 @@ class InputLogic(
     fun onFlickWord(word: String) {
         val ed = editor ?: return
         if (word.isEmpty()) return
+        cancelDeleteSlideForTap()
         ed.batch { pickWord(ed, word, picked = false) }
         afterEdit()
     }
@@ -1475,11 +1496,17 @@ class InputLogic(
         updateAutoShift()
     }
 
-    private fun refreshSuggestions() {
+    /**
+     * Asks the provider for what the text at the cursor calls for and tells the strip, the flick-up words and the emoji
+     * suggestions. With [keepStrip] the strip keeps its words (a swipe's alternatives, which a tap swaps in).
+     */
+    private fun refreshSuggestions(keepStrip: Boolean = false) {
         val ed = editor
         if (ed == null || !profile.composing || (!config.suggestions && !config.autoCorrect)) {
-            candidates = emptyList()
-            publish(emptyList())
+            if (!keepStrip) {
+                candidates = emptyList()
+                publish(emptyList())
+            }
             publishFlickWords(null, emptyList())
             publishEmojiContext("", emptyList(), null)
             return
@@ -1513,8 +1540,10 @@ class InputLogic(
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
-        candidates = result
-        publish(if (config.suggestions) result else emptyList())
+        if (!keepStrip) {
+            candidates = result
+            publish(if (config.suggestions) result else emptyList())
+        }
         publishFlickWords(request, result)
         publishEmojiContext(typed, previous, before)
     }

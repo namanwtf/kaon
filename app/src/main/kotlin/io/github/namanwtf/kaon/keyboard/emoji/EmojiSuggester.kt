@@ -22,9 +22,10 @@ package io.github.namanwtf.kaon.keyboard.emoji
  * of [chat]: "rain check" is not about rain, and its "rain" is no topic).
  *
  * Frequency: each word gets at most one offer (it stays while the word is typed and just after its space, also when the space
- * auto-corrected it, and may only get better, "birthd" to "birthday"), and an offer that was ignored is not made again in the
- * same sentence for the same word with the same emoji (a new sentence or message may have it again). A word an emoji was
- * taken for is not offered again.
+ * auto-corrected it, or when the same word comes back right after a moment with no word: a fold, a cancelled slide from
+ * delete; and it may only get better, "birthd" to "birthday"), and an offer that was ignored is not made again in the same
+ * sentence for the same word with the same emoji (a new sentence or message may have it again), though a word with an emoji of
+ * its own still gets that one when the sentence's topic is held back. A word an emoji was taken for is not offered again.
  *
  * With [fewer] ("Fewer emoji suggestions") the rules are exactly those of Kaon 0.1.6 instead: single words only, no prefix in
  * the first word of a sentence and none under 5 letters, after a space only an exact match, never two words in a row, and
@@ -90,9 +91,24 @@ class EmojiSuggester(
     private val topicKey = CharArray(KEY_MAX)
     private var topicKeyLen = 0
 
-    /** For an offer made for a beginning ("birthd", "happy birt"): the entry of the whole word ([complIx], [complPos]), else null. */
+    /**
+     * For an offer made for a beginning ("birthd", "happy birthd"): the entry of the whole word ([complIx], [complPos]), else
+     * null, and which of the [picks] it belongs to ([complSlot]: the word's own emoji, second when a topic leads).
+     */
     private var complIx: EmojiWordIndex? = null
     private var complPos = -1
+    private var complSlot = 0
+
+    /**
+     * Fingerprints (not the words) of the sentence and word of the last two updates, and of those before the last moment with
+     * no word: when one of them comes back right after such a moment (the keyboard view was rebuilt by a fold or a rotation, a
+     * slide from delete was cancelled and gave back the letter its touch-down deleted), it is the same word, with the same
+     * offer, not a new one.
+     */
+    private var lastHash = 0L
+    private var prevHash = 0L
+    private var gapHash = 0L
+    private var gapHash2 = 0L
 
     /** What [match] found: the entry ([matchKey], [matchKeyLen]). */
     private val matchKey = CharArray(KEY_MAX)
@@ -111,7 +127,14 @@ class EmojiSuggester(
         if (fewer) return update016(word, completed, startsSentence)
         count = 0
         complIx = null
+        complSlot = 0
         if (word.isEmpty()) {
+            if (lastLen != NO_WORD) {
+                gapHash = lastHash
+                gapHash2 = prevHash
+            }
+            lastHash = 0L
+            prevHash = 0L
             lastLen = NO_WORD
             forgetWords()
             return 0
@@ -119,14 +142,26 @@ class EmojiSuggester(
         val newSentence = loadSentence(if (startsSentence) NO_WORDS else sentence)
         val n = TextFold.foldInto(word, buf)
         if (n < 0) {
+            gapHash = 0L
+            gapHash2 = 0L
+            lastHash = 0L
+            prevHash = 0L
             if (lastLen != UNFOLDABLE || newSentence) newWord()
             lastLen = UNFOLDABLE
             lastCompleted = completed
             return offerTopic()
         }
+        val h = contextHash(n, completed)
+        val resumed = lastLen == NO_WORD && h != 0L && (h == gapHash || h == gapHash2)
+        gapHash = 0L
+        gapHash2 = 0L
+        prevHash = lastHash
+        lastHash = h
         // the space after a word finishes that word, also when it auto-corrected it ("birthdy" to "birthday")
         val finishing = completed && !lastCompleted && lastLen != NO_WORD
-        if (newSentence || !(finishing || sameWordAsLast(n))) {
+        if (resumed) {
+            findTopic() // the same word as before the moment with no word: its number and its offer stay
+        } else if (newSentence || !(finishing || sameWordAsLast(n))) {
             newWord()
             // an offer passed by is held back for the rest of its sentence only
             if (startsSentence) offerKeyLen = -1
@@ -139,8 +174,9 @@ class EmojiSuggester(
         if (c == 0) return if (blocked) 0 else offerTopic()
         if (!matchFromChat && topicFirst >= 0 && topicAnchor != takenAnchor) {
             // a plain word inside a sentence with a topic: the topic first, the word's own emoji beside it ("so tired after
-            // work": the sleepy face, then the briefcase), so that the end of the sentence still offers the topic
+            // work": the sleepy face, then the briefcase), so that the topic stays offered for its five words
             val own = picks[0]
+            val ownSecond = if (c > 1) picks[1] else -1
             picks[0] = topicFirst
             var k = 1
             val second = if (own != topicFirst) own else topicSecond
@@ -148,8 +184,16 @@ class EmojiSuggester(
                 picks[1] = second
                 k = 2
             }
-            complIx = null // a tap on either inserts after the word as typed
-            return offer(topicAnchor, topicFirst, topicKey, topicKeyLen, k)
+            // a beginning's completion goes with the word's own emoji only ("so tired after the birthd": the cake finishes
+            // "birthday", the sleepy face inserts after the word as typed)
+            complSlot = if (own == topicFirst) 0 else if (k == 2 && picks[1] == own) 1 else -1
+            val r = offer(topicAnchor, topicFirst, topicKey, topicKeyLen, k)
+            if (r > 0) return r
+            // the topic was passed by in this sentence: the word's own emoji alone
+            picks[0] = own
+            val c2 = if (ownSecond >= 0) { picks[1] = ownSecond; 2 } else 1
+            complSlot = 0
+            return offer(seq, own, matchKey, matchKeyLen, c2)
         }
         return offer(seq, picks[0], matchKey, matchKeyLen, c)
     }
@@ -375,6 +419,19 @@ class EmojiSuggester(
         return len
     }
 
+    /** A 64-bit FNV-1a fingerprint of the sentence, the word of [n] folded characters in [buf] and [completed]. */
+    private fun contextHash(n: Int, completed: Boolean): Long {
+        var h = FNV_OFFSET
+        for (i in 0 until sentCount) {
+            val l = sentLen[i]
+            for (j in 0 until l) h = (h xor sent[i][j].code.toLong()) * FNV_PRIME
+            h = (h xor (if (l < 0) 1L else 32L)) * FNV_PRIME
+        }
+        for (j in 0 until n) h = (h xor buf[j].code.toLong()) * FNV_PRIME
+        h = (h xor (if (completed) 2L else 3L)) * FNV_PRIME
+        return if (h == 0L) 1L else h
+    }
+
     /** Folds [words] (the words before the cursor in its sentence, at most the last [SENTENCE_WORDS]); returns whether they changed. */
     private fun loadSentence(words: List<String>): Boolean {
         val from = maxOf(0, words.size - SENTENCE_WORDS)
@@ -489,9 +546,9 @@ class EmojiSuggester(
      * last word of "happy birthday" while "happy birt" is), so that taking the emoji finishes the word; null when the word is
      * complete. Valid after an [update] that offered something; allocates (for a tap, not for a keystroke).
      */
-    fun completion(): String? {
+    fun completion(slot: Int = 0): String? {
         val ix = complIx ?: return null
-        if (count == 0) return null
+        if (count == 0 || slot != complSlot) return null
         val w = ix.word(complPos)
         return w.substring(w.lastIndexOf(' ') + 1)
     }
@@ -537,6 +594,11 @@ class EmojiSuggester(
         offerKey.fill('\u0000')
         count = 0
         complIx = null
+        complSlot = 0
+        lastHash = 0L
+        prevHash = 0L
+        gapHash = 0L
+        gapHash2 = 0L
         lastLen = NO_WORD
         lastCompleted = false
         seq = 0
@@ -557,6 +619,8 @@ class EmojiSuggester(
 
     private companion object {
         const val NO_WORD = -1
+        const val FNV_OFFSET = -3750763034362895579L
+        const val FNV_PRIME = 1099511628211L
         const val UNFOLDABLE = -2
         const val BASE_GAP = 2
         const val MAX_EXTRA_GAP = 4

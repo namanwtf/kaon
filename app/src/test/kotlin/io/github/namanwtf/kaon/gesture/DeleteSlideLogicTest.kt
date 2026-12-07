@@ -27,7 +27,8 @@ class DeleteSlideLogicTest {
     private class Provider : SuggestionProvider {
         val committed = ArrayList<String>()
         val asked = ArrayList<String>()
-        override fun suggest(request: SuggestionRequest): List<Candidate> { asked += request.composing; return emptyList() }
+        var respond: (SuggestionRequest) -> List<Candidate> = { emptyList() }
+        override fun suggest(request: SuggestionRequest): List<Candidate> { asked += request.composing; return respond(request) }
         override fun onWordCommitted(word: String, previousWord: String?, languageId: String) { committed += word }
     }
 
@@ -366,6 +367,60 @@ class DeleteSlideLogicTest {
         assertEquals("keep one two hello |", ed.dump())
         logic.onDelete(0)
         assertEquals("keep one two|", ed.dump(), "one backspace still takes the whole dictation (and the space before it) back")
+    }
+
+    /**
+     * "so happy for the birthday", a slide over two words, and a second finger taps the bar: [tap] must not replace the two
+     * selected words (they would be gone with no undo). The slide is cancelled first and the tap lands at the caret.
+     */
+    private fun tapDuringSlide(tap: (FakeTextEditor) -> Unit): FakeTextEditor {
+        val ed = typedField("so happy for the ", "birthday")
+        downAndSlide()
+        logic.selectForDeleteSlide(2)
+        assertEquals("the birthday", ed.selected())
+        tap(ed)
+        assertTrue(ed.text.startsWith("so happy for the birthday"), "the selected words are still there: ${ed.dump()}")
+        // the finger is still on the glass: its moves and its lift do nothing more
+        assertEquals(0, logic.selectForDeleteSlide(3))
+        assertFalse(logic.endDeleteSlide(delete = true))
+        assertTrue(ed.text.startsWith("so happy for the birthday"), ed.dump())
+        return ed
+    }
+
+    @Test
+    fun aSuggestedEmojiTappedDuringASlideGoesAfterTheWordsInsteadOfReplacingThem() {
+        val ed = tapDuringSlide { assertTrue(logic.insertEmoji("🎂", suggestion = true)) }
+        assertEquals("so happy for the birthday 🎂 |", ed.dump())
+    }
+
+    @Test
+    fun anEmojiOfThePanelTappedDuringASlideReplacesNothing() {
+        val ed = tapDuringSlide { assertTrue(logic.insertEmoji("🎉")) }
+        assertEquals("so happy for the birthday🎉|", ed.dump())
+    }
+
+    @Test
+    fun theCopiedTextTappedDuringASlideIsPastedAtTheCaret() {
+        val ed = tapDuringSlide { assertTrue(logic.pasteText(" party")) }
+        assertEquals("so happy for the birthday party|", ed.dump())
+    }
+
+    @Test
+    fun aWordOfTheBarTappedDuringASlideReplacesOnlyTheWordBeingTyped() {
+        provider.respond = { r -> if (r.composing.startsWith("birthda")) listOf(Candidate("birthdays", io.github.namanwtf.kaon.ime.CandidateKind.COMPLETION)) else emptyList() }
+        val ed = tapDuringSlide { logic.onCandidate(0) }
+        assertEquals("so happy for the birthdays |", ed.dump())
+    }
+
+    @Test
+    fun aFlickWordDuringASlideReplacesOnlyTheWordBeingTyped() {
+        val ed = typedField("so happy for the ", "birthday")
+        downAndSlide()
+        logic.selectForDeleteSlide(2)
+        logic.onFlickWord("party")
+        assertEquals("so happy for the party |", ed.dump(), "the flick takes the word being typed, as without a slide")
+        assertFalse(logic.endDeleteSlide(delete = true))
+        assertEquals("so happy for the party |", ed.dump())
     }
 
     @Test

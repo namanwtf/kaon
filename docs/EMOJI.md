@@ -118,14 +118,19 @@ word, not per letter). By default, best first:
   allowed beginning as `p<n>`. The first word of a sentence counts too;
 * a word that begins another common word about as frequent as itself ("late": later, "hi": him, "cat": catch, "read": ready;
   55 words, `w` in the file; 6 chat words) waits for its space, so typing "later" never flashes a clock;
-* a topic of the sentence: an entry marked as one, among the last five words before the cursor, keeps its emoji offered until
-  the sentence ends ("so tired after work" still offers the sleepy face at its end); a plain word with an emoji of its own gets
-  it second, beside the topic's (the briefcase at "work"), while a chat word or phrase replaces the topic;
+* a topic of the sentence: an entry marked as one keeps its emoji offered while it is among the last five words before the
+  cursor, and never past the end of its sentence ("so tired after work" still offers the sleepy face at "work"; five words
+  later it is gone); a plain word with an emoji of its own gets it second, beside the topic's (the briefcase at "work"), and
+  only that chip finishes a word typed in part ("so tired after the birthd": the cake makes it "birthday", the sleepy face
+  leaves it as typed), while a chat word or phrase replaces the topic; when the topic's offer was passed by earlier in the
+  sentence, the word's own emoji is offered alone;
 * nothing right after a negation ("not tired", "don't love it", "not so funny"), and nothing in a phrase that offers nothing
   ("rain check", also while its last word is typed).
 
 Frequency (by default): each word gets at most one offer (it stays while the word is typed and just after its space, also when
-the space auto-corrected it: "birthdy" becomes "birthday" and keeps the cake), and an offer the user passed by is not made
+the space auto-corrected it: "birthdy" becomes "birthday" and keeps the cake, and when the keyboard view is rebuilt by a fold,
+an unfold or a rotation, or a slide from delete is cancelled: the same word in the same sentence keeps its offer, recognised by
+a fingerprint of the words, not the words themselves), and an offer the user passed by is not made
 again in the same sentence for the same word with the same emoji; the next sentence or message may have it again. A word an
 emoji was taken for is not offered again.
 
@@ -166,20 +171,23 @@ only while there is a word at the cursor: they are wiped when there is none, whe
 No permission, no network code, no service, receiver or job was added (`tools/privacy_check.py` passes).
 
 * **Loading.** Nothing is read until the panel is first opened, the toolbar is opened or a word is first typed with suggestions on.
-  Then one worker thread (created on demand, gone five seconds after its last job) reads the three files and probes the glyphs; the
+  Then one worker thread (created on demand, gone five seconds after its last job) reads the four files and probes the glyphs; the
   search index is built on the same thread when the search is opened. The glyph answer is cached per OS build in a small bit file in
   the app's cache directory (`Paint.hasGlyph` is only called again after an OS or font update). A read that fails is not repeated in
   a loop: the panel says "Emoji could not be loaded", and a new field, another language or opening the panel again tries once more.
   After a language switch the data of the other language is never used. The data is freed 45 seconds after the keyboard hides (one
   timer, no polling; showing the keyboard again in that time keeps it) and when the system asks for memory; an open panel reads it
   again when the keyboard comes back.
-* **Memory** (measured on a desktop JVM, so only the order of magnitude counts): the word index is about 31 KiB of heap; the whole
+* **Memory** (measured on a desktop JVM, so only the order of magnitude counts): the word index is about 30 KiB of heap and the chat index about 11 KiB; the whole
   `EmojiData` (1,923 emoji with names and keywords, the search index and the word index) is about 2.0 MiB, of which about 1.0 MiB is
   the list with names alone. It exists only while the keyboard is shown (and for the grace period).
-* **Suggestion index** (measured by `EmojiSuggestMeasureTest`, so a phone is several times slower): file 7,630 B (523 words; 7,463 B in 0.1.6, down
-  from 27,177 B and 2,136 words); parse about 1 ms; one lookup (fold the word, binary search, pick the emoji) about 0.12-0.25
-  microseconds on average over 1.96 million keystroke-sized calls; 0 bytes allocated in 200,000 lookups (the test fails above 32 KiB).
-  The test also fails if the file passes 64 KiB or the lookup passes 20 microseconds.
+* **Suggestion index** (measured by `EmojiSuggestMeasureTest` on a desktop JVM, so a phone is several times slower): the word
+  file `suggest_en.txt` is 7,881 B (523 words; 7,463 B in 0.1.6, down from 27,177 B and 2,136 words), parsed in about 1 ms into
+  about 30 KiB of heap; the chat file `chat_en.txt` is 4,078 B (190 words and phrases), parsed in about 0.3 ms into about 11 KiB.
+  One keystroke with the default rules (fold the word and the words before it in its sentence, binary search in both indexes
+  for phrases, chat words, words and beginnings, the topic, pick the emoji) takes about 0.85 microseconds on average over 1.74
+  million keystroke-sized calls; 0 bytes allocated in 200,000 lookups (the test fails above 32 KiB). The test fails if the word
+  file passes 64 KiB, the chat file 16 KiB, or a keystroke 20 microseconds.
 * **Reach of the suggestions** (`EmojiSuggestionQualityTest`): 137 of the 2,000 most frequent English words and 299 of the 6,000 (5.0%)
   can show an emoji, all of them hand-picked; before the review it was 365 and 953 (15.9%). No typing state of any other word of the
   top 6,000 shows an emoji (before, 995 of them did at some prefix).

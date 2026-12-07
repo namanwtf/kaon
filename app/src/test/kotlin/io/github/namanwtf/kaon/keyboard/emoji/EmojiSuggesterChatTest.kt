@@ -265,6 +265,43 @@ class EmojiSuggesterChatTest {
     }
 
     @Test
+    fun theSameWordAfterAMomentWithNoWordKeepsItsOffer() {
+        // a fold or rotation rebuilds the view: the logic says "no word", then the same word again
+        typeWord("happy"); space("happy")
+        typeWord("birthday")
+        assertEquals("🎂", space("birthday").firstOrNull())
+        s.update("", false, false)
+        assertEquals("🎂", now("birthday", true).firstOrNull(), "the same offer, not one passed by")
+        // a cancelled slide from delete gives back the letter its touch-down took: the word one keystroke earlier
+        fresh()
+        typeWord("so"); space("so")
+        typeWord("pizza")
+        now("pizz", false) // the touch-down's backspace
+        s.update("", false, false) // the slide selects words
+        assertEquals(listOf("🍕"), now("pizza", false), "the cancel brings the word back, and its offer")
+    }
+
+    @Test
+    fun aTopicHeldBackStillLeavesTheWordItsOwnEmoji() {
+        // the second "tired" is the same offer as the first, passed by: the topic is held back for the rest of the sentence
+        assertEquals("😴", typeWord("tired").firstOrNull())
+        space("tired")
+        typeWord("and"); space("and")
+        assertEquals(emptyList(), typeWord("tired"), "passed by just before")
+        space("tired")
+        typeWord("after"); space("after")
+        assertEquals("💼", typeWord("work").firstOrNull(), "the briefcase alone, not nothing")
+    }
+
+    @Test
+    fun inATopicSentenceOnlyTheWordsOwnEmojiFinishesTheWord() {
+        val shown = sentence("so tired after the birthd")
+        assertEquals(listOf("😴", "🎂"), shown)
+        assertEquals("birthday", s.completion(1), "the cake is the word's own emoji: it finishes birthday")
+        assertNull(s.completion(0), "the sleepy face is the topic's: the word stays as typed")
+    }
+
+    @Test
     fun aTakenOfferDoesNotStopTheSameOneLater() {
         typeWord("pizza")
         s.chosen()

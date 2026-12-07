@@ -6,8 +6,8 @@
 #    "have a good week" is not "have a good weekend") or just after it; it wins over the emoji of its last word alone
 #    ("birthday") and of any word in it.
 #  - A single word here ("hbd", "omw") is a chat word the emoji names do not cover; it wins over curated_suggest_en.txt.
-#  - "topic": the emoji stays offered for a few more words of the same sentence ("so tired after work" keeps the sleepy face
-#    until the end of the sentence); a word with an emoji of its own gets it beside the topic's.
+#  - "topic": the emoji stays offered for up to five more words of the same sentence ("so tired after work" keeps the sleepy
+#    face at "work"), never past its end; a word with an emoji of its own gets it beside the topic's.
 #  - "-" instead of emoji: a phrase that offers nothing and keeps a topic word in it from counting ("rain check" is not
 #    about rain).
 #

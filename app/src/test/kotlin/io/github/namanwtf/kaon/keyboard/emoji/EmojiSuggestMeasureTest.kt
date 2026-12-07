@@ -30,6 +30,24 @@ class EmojiSuggestMeasureTest {
     }
 
     @Test
+    fun theChatIndexIsSmallAndReadFastToo() {
+        val file = EmojiTestSupport.file("chat_en.txt")
+        val bytes = file.length()
+        var best = Long.MAX_VALUE
+        var index: EmojiWordIndex? = null
+        repeat(15) {
+            val t = System.nanoTime()
+            index = file.bufferedReader().use { EmojiWordIndex.parse(it, list.setHash, list.entries.size) }
+            best = minOf(best, System.nanoTime() - t)
+        }
+        val heap = heapOf { EmojiTestSupport.file("chat_en.txt").bufferedReader().use { EmojiWordIndex.parse(it, list.setHash, list.entries.size) } as Any }
+        println("SUGGEST-MEASURE chat file=$bytes bytes entries=${index!!.size} parse=${best / 1000} us heap~${heap / 1024} KiB")
+        assertTrue(bytes < 16 * 1024, "file: $bytes")
+        assertTrue(best < 100_000_000L, "parse: ${best / 1000} us")
+        assertTrue(heap < 256 * 1024, "heap: $heap")
+    }
+
+    @Test
     fun theWholeEmojiDataIsAFewMegabytesAtMost() {
         val keep = ArrayList<Any>()
         var repo: EmojiRepository? = null

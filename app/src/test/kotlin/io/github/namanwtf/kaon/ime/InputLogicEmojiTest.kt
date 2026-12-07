@@ -21,7 +21,8 @@ class InputLogicEmojiTest {
     private class Recorder : InputLogic.Listener {
         class Ctx(val word: String, val completed: Boolean, val starts: Boolean, val sentence: List<String> = emptyList())
         val contexts = ArrayList<Ctx>()
-        override fun onSuggestions(candidates: List<Candidate>) {}
+        var strip: List<Candidate> = emptyList()
+        override fun onSuggestions(candidates: List<Candidate>) { strip = candidates }
         override fun onAutoShift(shift: AutoShift) {}
         override fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean, sentence: List<String>) { contexts += Ctx(word, completed, startsSentence, sentence) }
         val last get() = contexts.lastOrNull()
@@ -469,6 +470,57 @@ class InputLogicEmojiTest {
         val n = recorder.contexts.size
         logic.finishInput()
         assertEquals(n, recorder.contexts.size, "once is enough")
+    }
+
+    // ---- a slide from delete, and swiped words ----
+
+    @Test
+    fun noEmojiIsOfferedWhileASlideSelectsWordsAndACancelBringsTheWordBack() {
+        start()
+        type("so happy for the birthday")
+        assertEquals("birthday", recorder.last!!.word)
+        assertTrue(logic.armDeleteSlide())
+        logic.onDelete(0)
+        assertTrue(logic.beginDeleteSlide())
+        logic.selectForDeleteSlide(2)
+        assertEquals("", recorder.last!!.word, "the word is selected, not typed: no chip for it")
+        assertFalse(logic.endDeleteSlide(delete = false))
+        assertEquals("birthday", recorder.last!!.word, "cancelled: the word is being typed again")
+        assertEquals(listOf("so", "happy", "for", "the"), recorder.last!!.sentence)
+    }
+
+    @Test
+    fun aSwipedWordIsTheWordTheEmojiSuggestionsFollowAndTheStripKeepsTheSwipesWords() {
+        val asked = ArrayList<SuggestionRequest>()
+        provider.respond = { r -> asked += r; emptyList() }
+        start()
+        type("pizza ")
+        assertEquals("pizza", recorder.last!!.word)
+        logic.onSwipeWords(listOf("tonight", "tonights"))
+        assertEquals("pizza tonight |", ed.dump())
+        val c = recorder.last!!
+        assertEquals("tonight", c.word, "the pizza's chip goes: the word before the cursor is the swiped one")
+        assertTrue(c.completed)
+        assertEquals(listOf("pizza"), c.sentence)
+        assertEquals(listOf("tonight", "tonights"), recorder.strip.map { it.text }, "a tap still swaps the swiped word")
+        assertEquals(listOf("pizza", "tonight"), asked.last().previousWords, "the next words (flick up) follow the swiped word")
+    }
+
+    @Test
+    fun aSwipedPhraseGetsItsEmoji() {
+        val list = io.github.namanwtf.kaon.keyboard.emoji.EmojiTestSupport.realList()
+        val index = io.github.namanwtf.kaon.keyboard.emoji.EmojiTestSupport.realIndex(list)
+        val chat = io.github.namanwtf.kaon.keyboard.emoji.EmojiTestSupport.file("chat_en.txt").bufferedReader().use {
+            io.github.namanwtf.kaon.keyboard.emoji.EmojiWordIndex.parse(it, list.setHash, list.entries.size)
+        }
+        val s = io.github.namanwtf.kaon.keyboard.emoji.EmojiSuggester(index, chat)
+        start()
+        type("happy ")
+        logic.onSwipeWords(listOf("birthday"))
+        val c = recorder.last!!
+        val n = s.update(c.word, c.completed, c.starts, c.sentence)
+        assertTrue(n > 0, "something is offered for the swiped birthday")
+        assertEquals("🎂", list.entries[s.picks[0]].text)
     }
 
     @Test

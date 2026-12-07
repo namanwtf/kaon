@@ -621,6 +621,65 @@ class EmojiServiceTest {
         assertEquals("merry christmas 🎄 |", text())
     }
 
+    /** The emoji chips on the bar now, by the names TalkBack reads ("birthday cake"), first to last. */
+    private fun chips(): List<String> {
+        layoutAll()
+        val provider = ViewCompat.getAccessibilityDelegate(strip)!!.getAccessibilityNodeProvider(strip)!!
+        return (30..31).filter { runCatching { bounds(strip, it).width() > 0 }.getOrDefault(false) }.map { id ->
+            val n = provider.createAccessibilityNodeInfo(id)!!
+            (n.contentDescription ?: n.text).toString().substringAfter(": ")
+        }
+    }
+
+    /** A fold or unfold: the system rebuilds the keyboard window and starts the same field again (the text stays). */
+    private fun foldInTheSameField() {
+        service.onConfigurationChanged(Configuration(app.resources.configuration))
+        root = service.onCreateInputView() as ViewGroup
+        var c: Class<*>? = service.javaClass
+        while (c != null) {
+            for (f in c.declaredFields) {
+                if (f.name == "mInputConnection" && InputConnection::class.java.isAssignableFrom(f.type)) {
+                    f.isAccessible = true
+                    f.set(service, ic) // the same field, the same text
+                }
+            }
+            c = c.superclass
+        }
+        service.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES; fieldId = 3; packageName = "some.app" }, false)
+        idle()
+    }
+
+    @Test
+    fun aFoldKeepsTheEmojiOnOffer() {
+        typeText("Happy birthday ")
+        assertEquals(listOf("birthday cake", "party popper"), chips())
+        foldInTheSameField()
+        assertEquals("Happy birthday |", text())
+        assertEquals(listOf("birthday cake", "party popper"), chips(), "the new bar shows the same offer")
+    }
+
+    @Test
+    fun aFoldInATopicSentenceKeepsTheTopic() {
+        typeText("So tired after ")
+        foldInTheSameField()
+        typeText("work")
+        assertEquals(listOf("sleeping face", "briefcase"), chips())
+    }
+
+    @Test
+    fun inATopicSentenceTheWordsOwnEmojiFinishesTheWordAndTheTopicsDoesNot() {
+        typeText("so tired after the birthd")
+        assertEquals(listOf("sleeping face", "birthday cake"), chips())
+        layoutAll()
+        tapCentre(strip, 31)
+        assertEquals("so tired after the birthday 🎂 |", text())
+        startField(fieldId = 78)
+        typeText("so tired after the birthd")
+        layoutAll()
+        tapCentre(strip, 30)
+        assertEquals("so tired after the birthd 😴 |", text())
+    }
+
     @Test
     fun aTopicKeepsItsEmojiToTheEndOfTheSentence() {
         typeText("so tired after the long ")
