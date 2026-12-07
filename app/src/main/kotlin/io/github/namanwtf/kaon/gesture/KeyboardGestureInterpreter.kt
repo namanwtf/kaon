@@ -51,9 +51,10 @@ import kotlin.math.hypot
  *  - **Slide left from backspace** (0.1.7, its own switch): the delete key keeps its tap (one character, at touch-down) and
  *    its hold (the repeat). Once the hold repeat has fired the touch stays the held delete key of 0.1.6 and no slide starts
  *    (nothing the repeat erased can come back). Once the finger has slid left past the slop before that, the pointer is
- *    claimed (the repeat never starts); 0.6 of a step further the touch-down's delete is taken back and the first word before
- *    the caret is selected, then one more per step: a key width, at least 30 dp, scaled by the gesture sensitivity (in a
- *    password field a character per half key width; see [DeleteSlide.stepPx]). Only the finger's position counts, never its
+ *    claimed (the repeat never starts); 0.65 of a step further the touch-down's delete is taken back and the first word before
+ *    the caret is selected, then one more per step: one key crossed (centre to centre), at least 30 dp, scaled by the gesture
+ *    sensitivity, at most 64 dp (in a password field a character per half key, the first a whole step past the slop; see
+ *    [DeleteSlide.stepPx]). Only the finger's position counts, never its
  *    speed. Sliding back gives words back, back at the start nothing is selected and nothing deleted; the lift deletes what
  *    the moves selected, in one step. Up and down movement is ignored, and a second finger types nothing while the slide is
  *    under way. A field that already has a selection when the finger goes down keeps the old behaviour.
@@ -112,6 +113,10 @@ class KeyboardGestureInterpreter(
     private var slideFirst = 1f
     private var slideStep = 1f
 
+    /** The letter keys' pitch, from the last letters page this view showed at [letterPitchWidth] (for the symbols pages). */
+    private var letterPitch = 0f
+    private var letterPitchWidth = -1
+
     /** The last move's press was held on the down key only because a long flick up was still possible (see [holdsKeyPress]). */
     private var heldOnlyForLongFlick = false
 
@@ -161,9 +166,8 @@ class KeyboardGestureInterpreter(
         if (slideArmed) {
             val density = view.resources.displayMetrics.density
             slideSlop = maxOf(SLIDE_SLOP_HEIGHTS * touch.bounds.height, SLIDE_SLOP_DP * density, touchSlop)
-            val keyWidth = view.keyWidthPx().takeIf { it > 0f } ?: touch.bounds.height
-            slideStep = DeleteSlide.stepPx(keyWidth, density, config.sensitivity, config.deleteSlideByCharacter)
-            slideFirst = DeleteSlide.firstPx(slideStep)
+            slideStep = DeleteSlide.stepPx(keyPitch(touch), density, config.sensitivity, config.deleteSlideByCharacter)
+            slideFirst = DeleteSlide.firstPx(slideStep, config.deleteSlideByCharacter)
         }
         return claim()
     }
@@ -253,6 +257,25 @@ class KeyboardGestureInterpreter(
     // ---- decisions ----
 
     private fun claim() = if (outcome == Outcome.CONSUMED || trackpad || sliding) TouchClaim.CLAIMED else TouchClaim.NONE
+
+    /**
+     * The distance a finger travels per key it crosses: the letter keys' centre-to-centre pitch. A symbols page uses the
+     * pitch of the last letters page at this width (the same keys a user just typed on), else its own top row's.
+     */
+    private fun keyPitch(touch: KeyTouch): Float {
+        val width = view.width
+        val pitch = view.keyPitchPx()
+        val keys = view.currentLayout?.keys
+        var letters = false
+        if (keys != null) for (i in keys.indices) if (keys[i].type == KeyType.LETTER) { letters = true; break }
+        if (letters && pitch > 0f) {
+            letterPitch = pitch
+            letterPitchWidth = width
+            return pitch
+        }
+        if (letterPitch > 0f && letterPitchWidth == width) return letterPitch
+        return if (pitch > 0f) pitch else touch.bounds.height
+    }
 
     /** A move of a finger that went down on delete with the slide possible: starts the slide past the slop, then follows it. */
     private fun slideMove(sample: TouchSample, host: GestureHost): TouchClaim {

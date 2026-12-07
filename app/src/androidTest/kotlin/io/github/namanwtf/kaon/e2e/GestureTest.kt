@@ -103,7 +103,7 @@ class GestureTest : KeyboardTestBase() {
         keyboard.type("hey how are you doing")
         Waits.until("the words to arrive") { keyboard.text().endsWith("doing") }
         val typed = keyboard.text()
-        val keys = 1.5f * keyboard.keyWidthPx() / keyboard.keyHeightPx()
+        val keys = 1.5f * keyboard.keyPitchPx() / keyboard.keyHeightPx() // across one and a half keys, centre to centre
         keyboard.dragFrom(keyboard.indexOfType(KeyType.DELETE), -keys, 0f, durationMs = 300)
         keyboard.assertText(typed.removeSuffix("doing"))
     }

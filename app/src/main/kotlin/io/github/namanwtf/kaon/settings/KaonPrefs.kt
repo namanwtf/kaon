@@ -98,8 +98,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val GESTURE_SWIPE_LEFT_DELETE = "gesture_swipe_left_delete"
 
         /**
-         * Boolean. Gesture (0.1.7): slide left from the delete key to select the words before the caret, one more per half key
-         * width; the lift deletes them. On by default (sliding from delete did nothing before).
+         * Boolean. Gesture (0.1.7): slide left from the delete key to select the words before the caret, one more per key
+         * crossed (see DeleteSlide); the lift deletes them. On by default (sliding from delete did nothing before).
          */
         const val GESTURE_BACKSPACE_SLIDE = "gesture_backspace_slide"
 

@@ -25,12 +25,14 @@ import org.robolectric.annotation.Config
 
 /**
  * How many words a slide from backspace selects for how far the finger goes, on the real view, the real gesture interpreter
- * and the real typing logic, at the widths of the owner's foldable (density 3): the outer screen (411 dp, keys 35.6 dp wide)
- * and the inner one unfolded (the keys 600 dp wide at the comfortable width, 54.5 dp keys; and edge to edge, 78.5 dp keys).
+ * and the real typing logic, at the widths of the owner's foldable (density 3): the outer screen (411 dp, letter keys 40.5 dp
+ * apart centre to centre) and the inner one unfolded (the keys 600 dp wide at the comfortable width, 59.5 dp apart; and edge
+ * to edge, 83.5 dp apart), and a phone sideways (90 dp apart). Slide lengths are in keys crossed, centre to centre, as a
+ * thumb counts them on the phone.
  *
  * The owner's report on 0.1.7: "back space swipe now select everything I type and delete the whole sentence than just one
  * word". The cause was the step (half a key width per word): a natural slide of 3 or 4 keys selected 5 to 7 words. A short
- * slide now selects one word and each further word takes about one more key width.
+ * slide now selects one word and each further word takes about one more key crossed.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
@@ -81,7 +83,15 @@ class DeleteSlideStepTest {
         override fun canUndoWordDeletion() = logic.canUndoWordDeletion()
     }
 
-    private enum class Screen(val widthDp: Int, val boost: Float) { OUTER(411, 1f), UNFOLDED(600, 1.14f), UNFOLDED_FULL(840, 1f) }
+    private enum class Screen(val widthDp: Int, val boost: Float) {
+        OUTER(411, 1f), UNFOLDED(600, 1.14f), UNFOLDED_FULL(840, 1f),
+
+        /** A phone turned sideways: keys 85 dp wide, 90 dp apart. */
+        LANDSCAPE(900, 1f),
+    }
+
+    /** Which page the finger slides on: the letters, or the first symbols page (fresh, or after a touch on the letters). */
+    private enum class Page { LETTERS, SYMBOLS, SYMBOLS_AFTER_LETTERS }
 
     private class Run(val text: String, val ed: FakeTextEditor, val host: Host, val logic: InputLogic) {
         /** Words the lift deleted (the touch-down's delete of one character, when nothing was selected, is no word). */
@@ -92,8 +102,9 @@ class DeleteSlideStepTest {
     }
 
     /**
-     * Types [text] into a fresh field, then the finger goes down on the delete key and slides left by [keys] key widths over
-     * [ms] milliseconds (a sample every 8 ms, easing out at the end as a thumb does), and lifts.
+     * Types [text] into a fresh field, then the finger goes down on the delete key and slides left by [keys] keys crossed
+     * (the letter keys' centre-to-centre distance) over [ms] milliseconds (a sample every 8 ms, easing out at the end as a
+     * thumb does), and lifts.
      */
     private fun slide(
         screen: Screen,
@@ -104,6 +115,7 @@ class DeleteSlideStepTest {
         password: Boolean = false,
         lateEchoes: Boolean = false,
         path: ((Float) -> Float)? = null,
+        page: Page = Page.LETTERS,
     ): Run {
         val config = GestureRig.ALL_ON.copy(deleteSlide = true, sensitivity = sensitivity, deleteSlideByCharacter = password)
         val rig = GestureRig(config = config, attach = true, widthPx = screen.widthDp * 3, rowBoost = screen.boost)
@@ -115,7 +127,16 @@ class DeleteSlideStepTest {
         val host = Host(logic, ed, lateEchoes)
         rig.view.listener = host
         rig.view.gestureHost = host
-        val w = rig.view.keyWidthPx()
+        // what the thumb crosses per key: from the centre of one letter key to the centre of the next
+        val w = rig.centre(rig.indexOfLetter("g")).first - rig.centre(rig.indexOfLetter("f")).first
+        if (page == Page.SYMBOLS_AFTER_LETTERS) {
+            rig.view.gestureHost = rig.events
+            rig.view.listener = rig.events
+            rig.tap(rig.layout.keys.indexOfFirst { it.type == KeyType.DELETE }) // a touch on the letters page's delete key
+            rig.view.gestureHost = host
+            rig.view.listener = host
+        }
+        if (page != Page.LETTERS) rig.showLayer(LayerKind.SYMBOLS1)
         val (x, y) = rig.centre(rig.layout.keys.indexOfFirst { it.type == KeyType.DELETE })
         val f = GestureRig.Finger(0, x, y)
         val t0 = 100_000L
@@ -176,13 +197,13 @@ class DeleteSlideStepTest {
 
     @Test
     fun wordsPerSlideLengthAtNormal() {
-        // about one key width per word on both screens; a 3 to 4 key slide (what 0.1.7 turned into 5 to 7 words) is 2 or 3
+        // one word per key crossed on both screens: 1.25 to 2 keys one word, 3 keys two, 4 keys three (0.1.7: 5 to 7 words)
         val both = listOf(0, 1, 1, 1, 2, 2, 3, 3, 4)
         for (fast in listOf(false, true)) {
             assertEquals(both, table(Screen.OUTER, GestureSensitivity.NORMAL, fast), "outer, fast $fast")
             assertEquals(both, table(Screen.UNFOLDED, GestureSensitivity.NORMAL, fast), "unfolded, fast $fast")
-            // edge to edge unfolded the keys are wider: a key width still is a word
-            assertEquals(listOf(0, 1, 1, 2, 2, 3, 3, 4, 5), table(Screen.UNFOLDED_FULL, GestureSensitivity.NORMAL, fast), "full, fast $fast")
+            // edge to edge unfolded the keys are 83.5 dp apart: the step stops at 64 dp, so a word takes about 0.8 of a key
+            assertEquals(listOf(0, 1, 1, 2, 3, 3, 4, 5, 6), table(Screen.UNFOLDED_FULL, GestureSensitivity.NORMAL, fast), "full, fast $fast")
         }
     }
 
@@ -190,8 +211,9 @@ class DeleteSlideStepTest {
     fun wordsPerSlideLengthFollowTheGestureSensitivity() {
         assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 5), table(Screen.OUTER, GestureSensitivity.LIGHT, false), "Light, outer")
         assertEquals(listOf(0, 0, 1, 1, 1, 2, 2, 3, 3), table(Screen.OUTER, GestureSensitivity.FIRM, false), "Firm, outer")
-        assertEquals(listOf(0, 1, 1, 2, 3, 3, 4, 4, 6), table(Screen.UNFOLDED, GestureSensitivity.LIGHT, false), "Light, unfolded")
-        assertEquals(listOf(0, 1, 1, 1, 2, 2, 2, 3, 4), table(Screen.UNFOLDED, GestureSensitivity.FIRM, false), "Firm, unfolded")
+        assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 6), table(Screen.UNFOLDED, GestureSensitivity.LIGHT, false), "Light, unfolded")
+        // Firm unfolded would be 74 dp a word: the 64 dp cap makes it Normal's 59.5 dp, a little longer
+        assertEquals(listOf(0, 1, 1, 1, 2, 2, 3, 3, 4), table(Screen.UNFOLDED, GestureSensitivity.FIRM, false), "Firm, unfolded")
         for (screen in listOf(Screen.OUTER, Screen.UNFOLDED)) {
             val light = table(screen, GestureSensitivity.LIGHT, false)
             val normal = table(screen, GestureSensitivity.NORMAL, false)
@@ -201,10 +223,30 @@ class DeleteSlideStepTest {
     }
 
     @Test
-    fun aPasswordFieldGoesByCharacterAboutTwoPerKeyWidth() {
+    fun wideKeysNeedNoLongSlideTheStepStopsAt64Dp() {
+        // a phone sideways: keys 90 dp apart, but a word every 64 dp at most, whatever the sensitivity
+        for (sens in GestureSensitivity.entries) {
+            assertEquals(listOf(0, 1, 2, 2, 3, 4, 4, 5, 6), table(Screen.LANDSCAPE, sens, false), "landscape, $sens")
+        }
+    }
+
+    @Test
+    fun theSymbolsPageCountsAsTheLettersPage() {
+        val keys = listOf(1.25f, 2f, 3f, 4f, 5f)
+        val letters = keys.map { slide(Screen.OUTER, sentence, it, 300).wordsDeleted }
+        assertEquals(listOf(1, 1, 2, 3, 4), letters)
+        // the symbols page has no letter keys: it uses the letters' pitch (or its own top row's, which is the same)
+        assertEquals(letters, keys.map { slide(Screen.OUTER, sentence, it, 300, page = Page.SYMBOLS).wordsDeleted }, "symbols")
+        assertEquals(letters, keys.map { slide(Screen.OUTER, sentence, it, 300, page = Page.SYMBOLS_AFTER_LETTERS).wordsDeleted }, "symbols after letters")
+        assertEquals(letters, keys.map { slide(Screen.UNFOLDED, sentence, it, 300, page = Page.SYMBOLS).wordsDeleted }, "symbols, unfolded")
+    }
+
+    @Test
+    fun aPasswordFieldGoesByCharacterAboutTwoPerKey() {
         for (screen in listOf(Screen.OUTER, Screen.UNFOLDED)) {
-            val chars = listOf(1f, 2f, 3f, 4f).map { 13 - slide(screen, "secretpassword", it, 300, password = true).ed.text.length }
-            assertEquals(listOf(1, 3, 5, 7), chars, "$screen: characters selected besides the touch-down's own delete")
+            val chars = listOf(0.75f, 1f, 2f, 3f, 4f).map { 13 - slide(screen, "secretpassword", it, 300, password = true).ed.text.length }
+            // the first character one whole step past the slop, as in 0.1.7: three quarters of a key selects nothing
+            assertEquals(listOf(0, 1, 3, 5, 7), chars, "$screen: characters selected besides the touch-down's own delete")
         }
     }
 
@@ -223,14 +265,14 @@ class DeleteSlideStepTest {
     @Test
     fun aFastSlideFollowsTheFingerAndNeverOvershootsWhatThePositionSays() {
         for (screen in listOf(Screen.OUTER, Screen.UNFOLDED)) {
-            // one sample straight to 3.5 key widths: the three words that position gives, at once, and no more
+            // one sample straight across 3.5 keys: the three words that position gives, at once, and no more
             val jump = slide(screen, sentence, 3.5f, 8)
             assertEquals(listOf(3), jump.host.selections, "$screen")
             assertEquals(3, jump.wordsDeleted)
             // a fling that runs out to 4 keys and comes back to 1.5 before the lift: the words of where the finger is
             val fling = slide(screen, sentence, 4f, 96, path = { p -> if (p < 0.5f) 2 * p else 1f - 1.25f * (p - 0.5f) })
             assertEquals(3, fling.host.selections.max(), "$screen: ${fling.host.selections}")
-            assertEquals(1, fling.wordsDeleted, "$screen: back at 1.5 key widths, one word")
+            assertEquals(1, fling.wordsDeleted, "$screen: back at 1.5 keys, one word")
         }
     }
 }

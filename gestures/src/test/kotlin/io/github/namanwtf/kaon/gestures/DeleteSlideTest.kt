@@ -7,32 +7,32 @@ import kotlin.test.assertTrue
 class DeleteSlideTest {
     private val slop = 14f
     private val step = 54f
-    private val first = DeleteSlide.firstPx(step)
+    private val first = DeleteSlide.firstPx(step, byCharacter = false)
 
     /** Units along a slide through [travels], each from the count before it. */
     private fun follow(travels: List<Float>, s: Float = step, sl: Float = slop): List<Int> {
         var units = 0
-        return travels.map { t -> DeleteSlide.unitsFor(t, sl, DeleteSlide.firstPx(s), s, units).also { units = it } }
+        return travels.map { t -> DeleteSlide.unitsFor(t, sl, DeleteSlide.firstPx(s, byCharacter = false), s, units).also { units = it } }
     }
 
     /**
      * Changed deliberately after 0.1.7 (it was "nothingUntilOneFullStepBeyondTheSlopThenOneUnitPerStep", with the first unit a
-     * whole step past the slop): the first unit now comes 0.6 of a step past the slop, then one more per step.
+     * whole step past the slop): the first unit now comes 0.65 of a step past the slop, then one more per step.
      */
     @Test
     fun nothingUntilAFirstPartStepBeyondTheSlopThenOneUnitPerStep() {
-        assertEquals(0.6f * step, first)
+        assertEquals(0.65f * step, first)
         assertEquals(0, DeleteSlide.unitsFor(0f, slop, first, step, 0))
         assertEquals(0, DeleteSlide.unitsFor(13f, slop, first, step, 0))
         assertEquals(0, DeleteSlide.unitsFor(-200f, slop, first, step, 0), "rightward travel selects nothing")
-        // past the slop the slide has begun, but a tap that drifts selects nothing: the first word needs 0.6 of a step more
+        // past the slop the slide has begun, but a tap that drifts selects nothing: the first word needs 0.65 of a step more
         assertEquals(0, DeleteSlide.unitsFor(slop + 0.5f * step, slop, first, step, 0))
         // the hysteresis: a boundary counts once passed by 15 % of a step
-        assertEquals(0, DeleteSlide.unitsFor(slop + 0.7f * step, slop, first, step, 0))
-        assertEquals(1, DeleteSlide.unitsFor(slop + 0.8f * step, slop, first, step, 0))
-        assertEquals(1, DeleteSlide.unitsFor(slop + 1.7f * step, slop, first, step, 1))
-        assertEquals(2, DeleteSlide.unitsFor(slop + 1.8f * step, slop, first, step, 1))
-        assertEquals(4, DeleteSlide.unitsFor(slop + 3.8f * step, slop, first, step, 1), "a fast finger may skip a count")
+        assertEquals(0, DeleteSlide.unitsFor(slop + 0.75f * step, slop, first, step, 0))
+        assertEquals(1, DeleteSlide.unitsFor(slop + 0.85f * step, slop, first, step, 0))
+        assertEquals(1, DeleteSlide.unitsFor(slop + 1.75f * step, slop, first, step, 1))
+        assertEquals(2, DeleteSlide.unitsFor(slop + 1.85f * step, slop, first, step, 1))
+        assertEquals(4, DeleteSlide.unitsFor(slop + 3.85f * step, slop, first, step, 1), "a fast finger may skip a count")
     }
 
     @Test
@@ -71,40 +71,56 @@ class DeleteSlideTest {
         }
     }
 
-    /** The table the slide gives on the owner's foldable, in dp (density 1): slop 15.6 dp (0.3 of a 52 dp row). */
-    private fun wordsAt(keys: Float, keyWidth: Float, sensitivity: GestureSensitivity, byCharacter: Boolean = false): Int {
-        val s = DeleteSlide.stepPx(keyWidth, 1f, sensitivity, byCharacter)
-        return follow((1..100).map { keys * keyWidth * it / 100f }, s, 15.6f).last()
+    /**
+     * Words for a slide across [keys] keys [pitch] dp apart (centre to centre), in dp (density 1), with the slop of the view:
+     * 0.3 of the row height ([slopDp]).
+     */
+    private fun wordsAt(keys: Float, pitch: Float, sensitivity: GestureSensitivity, slopDp: Float): Int {
+        val s = DeleteSlide.stepPx(pitch, 1f, sensitivity, byCharacter = false)
+        return follow((1..100).map { keys * pitch * it / 100f }, s, slopDp).last()
     }
 
     @Test
-    fun wordsPerSlideOnTheOuterAndTheUnfoldedScreen() {
+    fun wordsPerKeysCrossedOnTheOuterAndTheUnfoldedScreen() {
         val keys = listOf(0.5f, 1.25f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f, 5f)
-        // outer screen: keys 35.6 dp wide; unfolded (the comfortable width): 54.5 dp; the same table, as a key width per word
+        // outer screen: letter keys 40.5 dp apart, rows 52 dp; unfolded (the comfortable width): 59.5 dp apart, rows 59.4 dp
+        val outer = 40.5f to 15.6f
+        val unfolded = 59.5f to 17.8f
+        // 1.25 to 2 keys one word, 3 keys two, 4 keys three
         val normal = listOf(0, 1, 1, 1, 2, 2, 3, 3, 4)
-        for (w in listOf(35.6f, 54.5f)) {
-            assertEquals(normal, keys.map { wordsAt(it, w, GestureSensitivity.NORMAL) }, "Normal, keys $w dp")
+        for ((p, slop) in listOf(outer, unfolded)) {
+            assertEquals(normal, keys.map { wordsAt(it, p, GestureSensitivity.NORMAL, slop) }, "Normal, keys $p dp apart")
         }
-        // Light is a little shorter, Firm longer
-        assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 5), keys.map { wordsAt(it, 35.6f, GestureSensitivity.LIGHT) }, "Light, outer")
-        assertEquals(listOf(0, 0, 1, 1, 1, 2, 2, 3, 3), keys.map { wordsAt(it, 35.6f, GestureSensitivity.FIRM) }, "Firm, outer")
-        assertEquals(listOf(0, 1, 1, 2, 3, 3, 4, 4, 6), keys.map { wordsAt(it, 54.5f, GestureSensitivity.LIGHT) }, "Light, unfolded")
-        assertEquals(listOf(0, 1, 1, 1, 2, 2, 2, 3, 4), keys.map { wordsAt(it, 54.5f, GestureSensitivity.FIRM) }, "Firm, unfolded")
+        // Light is a little shorter, Firm longer (unfolded, Firm's 74 dp is capped at 64)
+        assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 5), keys.map { wordsAt(it, outer.first, GestureSensitivity.LIGHT, outer.second) }, "Light, outer")
+        assertEquals(listOf(0, 0, 1, 1, 1, 2, 2, 3, 3), keys.map { wordsAt(it, outer.first, GestureSensitivity.FIRM, outer.second) }, "Firm, outer")
+        assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 6), keys.map { wordsAt(it, unfolded.first, GestureSensitivity.LIGHT, unfolded.second) }, "Light, unfolded")
+        assertEquals(listOf(0, 1, 1, 1, 2, 2, 3, 3, 4), keys.map { wordsAt(it, unfolded.first, GestureSensitivity.FIRM, unfolded.second) }, "Firm, unfolded")
+        // a phone sideways, keys 90 dp apart: 64 dp a word at every sensitivity
+        for (sens in GestureSensitivity.entries) {
+            assertEquals(listOf(0, 1, 2, 2, 3, 4, 4, 5, 6), keys.map { wordsAt(it, 90f, sens, 15.6f) }, "landscape, $sens")
+        }
     }
 
     @Test
-    fun aStepIsAKeyWidthWithAFloorAndFollowsTheSensitivity() {
-        assertEquals(35.6f * 3f, DeleteSlide.stepPx(35.6f * 3f, 3f, GestureSensitivity.NORMAL, byCharacter = false), 0.01f)
-        assertEquals(54.5f * 3f, DeleteSlide.stepPx(54.5f * 3f, 3f, GestureSensitivity.NORMAL, byCharacter = false), 0.01f)
+    fun aStepIsAKeyCrossedWithAFloorACapAndFollowsTheSensitivity() {
+        assertEquals(40.5f * 3f, DeleteSlide.stepPx(40.5f * 3f, 3f, GestureSensitivity.NORMAL, byCharacter = false), 0.01f)
+        assertEquals(59.5f * 3f, DeleteSlide.stepPx(59.5f * 3f, 3f, GestureSensitivity.NORMAL, byCharacter = false), 0.01f)
         // narrow keys (a small phone, one-handed mode): never less than 30 dp
         assertEquals(90f, DeleteSlide.stepPx(24f * 3f, 3f, GestureSensitivity.NORMAL, byCharacter = false), 0.01f)
-        assertEquals(35.6f / 1.25f, DeleteSlide.stepPx(35.6f, 1f, GestureSensitivity.LIGHT, byCharacter = false), 0.01f)
-        assertEquals(35.6f / 0.8f, DeleteSlide.stepPx(35.6f, 1f, GestureSensitivity.FIRM, byCharacter = false), 0.01f)
-        // characters (a password field): half a key width, at least 16 dp
-        assertEquals(27.25f, DeleteSlide.stepPx(54.5f, 1f, GestureSensitivity.NORMAL, byCharacter = true), 0.01f)
-        assertEquals(17.8f, DeleteSlide.stepPx(35.6f, 1f, GestureSensitivity.NORMAL, byCharacter = true), 0.01f)
+        assertEquals(40.5f / 1.25f, DeleteSlide.stepPx(40.5f, 1f, GestureSensitivity.LIGHT, byCharacter = false), 0.01f)
+        assertEquals(40.5f / 0.8f, DeleteSlide.stepPx(40.5f, 1f, GestureSensitivity.FIRM, byCharacter = false), 0.01f)
+        // wide keys: never more than 64 dp, after the sensitivity
+        assertEquals(64f * 3f, DeleteSlide.stepPx(90f * 3f, 3f, GestureSensitivity.NORMAL, byCharacter = false), 0.01f)
+        assertEquals(64f, DeleteSlide.stepPx(59.5f, 1f, GestureSensitivity.FIRM, byCharacter = false), 0.01f)
+        assertEquals(64f, DeleteSlide.stepPx(90f, 1f, GestureSensitivity.LIGHT, byCharacter = false), 0.01f)
+        // characters (a password field): half a key, at least 16 dp
+        assertEquals(29.75f, DeleteSlide.stepPx(59.5f, 1f, GestureSensitivity.NORMAL, byCharacter = true), 0.01f)
+        assertEquals(20.25f, DeleteSlide.stepPx(40.5f, 1f, GestureSensitivity.NORMAL, byCharacter = true), 0.01f)
         assertEquals(16f, DeleteSlide.stepPx(24f, 1f, GestureSensitivity.NORMAL, byCharacter = true), 0.01f)
-        assertEquals(0.6f * 40f, DeleteSlide.firstPx(40f), 0.001f)
+        // the first word 0.65 of a step past the slop; the first character a whole step, as in 0.1.7
+        assertEquals(0.65f * 40f, DeleteSlide.firstPx(40f, byCharacter = false), 0.001f)
+        assertEquals(40f, DeleteSlide.firstPx(40f, byCharacter = true), 0.001f)
     }
 
     @Test
