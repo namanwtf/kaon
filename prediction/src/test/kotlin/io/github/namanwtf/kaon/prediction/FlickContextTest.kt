@@ -210,9 +210,9 @@ class FlickContextTest {
         // capitalised at the start of a sentence, unless the field does not capitalise
         assertEquals("Der", de.flickWords("", null, atSentenceStart = true).first().text)
         assertEquals("der", de.flickWords("", null, atSentenceStart = true, capitalise = false).first().text)
-        // the typed letters are evidence of their own
+        // the typed letters are evidence of their own (only the likely completions: "schon")
         val sch = de.flickWords("sch")
-        assertTrue(sch.size >= 3, sch.toString())
+        assertTrue(sch.isNotEmpty(), sch.toString())
         for (s in sch) assertTrue(s.text.lowercase().startsWith("sch"), s.text)
         // and the user's own pairs come first and take their key
         val user = UserDictionary(true, locale = deDict.locale) { 20000L }
@@ -257,5 +257,39 @@ class FlickContextTest {
             assertTrue(k.size <= 18, "$previous: $k")
             for (junk in listOf("zone", "xi", "quite", "even", "very")) assertTrue(junk !in k.values, "$previous: $k")
         }
+    }
+    // ---- while a word is typed: only likely completions ----
+
+    @Test fun typedLettersShowOnlyTheLikelyCompletions() {
+        // the screens the owner would see (FlickReplayTest): "I feel better al", "... unmixed deli", "to Bu"
+        val en = TestDicts.engine("en")
+        val v017 = TestDicts.engine("en", config = PredictionConfig(flickMinTyped = 0.001f, flickMinTypedMore = 0.001f))
+        val al = en.flickWords("al", "better").map { it.text }
+        assertTrue(al.size <= 5 && "all" in al && "already" in al, "$al")
+        for (odd in listOf("alan", "alex", "alfred", "album", "aluminum", "algorithm")) assertTrue(odd !in al, "$odd in $al")
+        assertTrue(v017.flickWords("al", "better").size >= 12, "0.1.7 filled most keys")
+        val deli = en.flickWords("deli", "unmixed").map { it.text }
+        for (odd in listOf("delia", "delilah", "delimited", "delirium", "delinquent")) assertTrue(odd !in deli, "$odd in $deli")
+        assertTrue(en.flickWords("Bu", "to").size <= 4, en.flickWords("Bu", "to").toString())
+        // one letter: at least 4 % likely; more letters: 3 %
+        for ((typed, previous) in listOf("a" to "the", "c" to "the", "re" to "years", "che" to "is")) {
+            val min = if (typed.length == 1) en.config.flickMinTyped else en.config.flickMinTypedMore
+            for (s in en.flickWords(typed, previous)) assertTrue(s.score >= min, "$typed: $s")
+        }
+    }
+
+    @Test fun namesDaysMonthsAndContractionsTypedInLowerCaseStillGetTheirKey() {
+        // the typed letters are evidence of their own: a word the dictionary writes with a capital is an ordinary word
+        // when its letters are typed, also in lower case (many people chat that way)
+        val en = TestDicts.engine("en")
+        fun key(typed: String, previous: String?, start: Boolean = false) =
+            en.flickWords(typed, previous, atSentenceStart = start).associate { it.text.lowercase()[typed.length] to it.text }
+        assertEquals("I'm", key("I'", null, start = true)['m'], "sentence start")
+        assertEquals("I'm", key("i'", "so")['m'], "mid-sentence, lower case")
+        assertEquals("Saturday", key("sat", "on")['u'])
+        assertEquals("Tuesday", key("tue", "on")['s'])
+        assertEquals("January", key("ja", "in")['n'])
+        assertEquals("shipping", key("ship", "free")['p'])
+        assertEquals("white", key("whi", "the")['t'])
     }
 }

@@ -289,6 +289,54 @@ class InputLogicGestureTest {
         assertTrue(provider.committed.isEmpty())
     }
 
+    // ---- the previous word while a word is typed ----
+
+    /** What the flick words were last asked with: the letters typed and the words before them. */
+    private fun lastAsked() = predictor.asked.last().let { it.composing to it.previousWords }
+
+    @Test
+    fun theFlickWordsWhileTypingKnowThePreviousWord() {
+        val ed = FakeTextEditor()
+        start(ed)
+        type("good mo")
+        assertEquals("mo" to listOf("good"), lastAsked())
+        type("rning, how ar")
+        assertEquals("ar" to listOf("morning", "how"), lastAsked(), "the comma does not end the sentence")
+        type("e you. I")
+        assertEquals("I" to emptyList<String>(), lastAsked(), "a new sentence starts after the full stop")
+        type("t is gre")
+        assertEquals("gre" to listOf("It", "is"), lastAsked())
+    }
+
+    @Test
+    fun thePreviousWordIsTheFlickedOrPickedOrCorrectedWord() {
+        val ed = FakeTextEditor()
+        start(ed)
+        // a flicked word (replacing what was typed)
+        provider.respond = { r -> if (r.composing == "mo") listOf(Candidate("mo", CandidateKind.TYPED), Candidate("morning", CandidateKind.COMPLETION)) else emptyList() }
+        type("goo")
+        logic.onFlickWord("good")
+        type("mo")
+        assertEquals("mo" to listOf("good"), lastAsked())
+        // a word picked from the strip
+        logic.onCandidate(1)
+        type("e")
+        assertEquals("e" to listOf("good", "morning"), lastAsked())
+        // an auto-corrected word
+        provider.respond = { r -> if (r.composing == "teh") listOf(Candidate("the", CandidateKind.CORRECTION, autoCorrect = true)) else emptyList() }
+        type("very ") // "every"
+        type("teh ")
+        assertEquals("good morning every the |", ed.dump())
+        type("b")
+        assertEquals("b" to listOf("every", "the"), lastAsked())
+        logic.onFlickWord("best") // in place of the "b"
+        // a word flicked after a space, with nothing typed
+        logic.onFlickWord("best")
+        logic.onFlickWord("day")
+        type("e")
+        assertEquals("e" to listOf("best", "day"), lastAsked())
+    }
+
     // ---- which fields get words ----
 
     private fun answerWithG() {

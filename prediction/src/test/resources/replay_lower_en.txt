@@ -1,0 +1,48 @@
+# Typing-replay text, chat typed in lower case (FlickReplayTest): messages as many people type them, without capitals,
+# with days, months and contractions ("i'm", "i'll"). Written for Kaon (CC0) after the typed-letter thresholds were chosen
+# and never used to choose them: all of it is test data. Same authors as the curated word tables, so not independent.
+i'm on my way, see you on saturday
+i'll call you on tuesday after work
+i'm not sure i can make it on friday
+can we move it to monday morning?
+i've been so busy since january
+my birthday is in june, are you coming?
+i'll be away for most of august
+the course starts in september and ends in december
+i'm free on wednesday afternoon if that works
+i don't think i'll have time on thursday
+we went to london in april and it rained every day
+i'm going to paris next week for work
+did you see what happened in new york?
+i'm really tired, i'll text you tomorrow
+i'll send you the photos tonight
+i've got a meeting on monday at nine
+are you free on sunday for lunch?
+i'm sorry i forgot your birthday in march
+let's plan something for christmas
+i'll be home by seven, i promise
+i'm at the shop, do we need anything?
+i think it's on the second of may
+we're flying out on the first of july
+i'm so happy for you both
+i'll pick up the kids on thursday
+i've never been to italy, have you?
+i'm not feeling great, staying home today
+she said she'll be here by friday
+i'll ask john if he can help us move
+we'll see you in october then
+i'm watching the game with mike tonight
+he's back from spain on tuesday
+i'll bring the cake on saturday
+i'm thinking of going to the beach in july
+our anniversary is in february
+i'll be in the office on wednesday and thursday
+i'm out of milk again
+we're meeting at the station at eight
+i'll let you know by monday
+i'm almost done with the report
+it's freezing in january here
+i'll check the train times for sunday
+i'm in a meeting, call you later
+we could go to the lake in november
+i'll be there in ten minutes

@@ -112,14 +112,17 @@ data class PredictionConfig(
      */
     val flickMinStart: Float = 0.004f,
     /**
-     * With letters typed, a key shows a word only if the estimated probability that it is the word being typed is at least this.
-     * Low on purpose: the typed letters are evidence of their own. A word in the 0.1-0.18 % band is right only about one time
-     * in six that the user goes to its key (development text), but an empty key there would type the same letter, and on the
-     * held-out play the low threshold gives more hits than 0.1.6 and than 1 % (47.9 % for 1 letter typed, 46.3 % and 44.7 %)
-     * and fewer wrong words than 0.1.6 (49.6 %, 53.7 %), though more than 1 % did (37.3 %): the trade-off for keys that help
-     * build the word (FlickEvaluationTest). Only the long tail of rare words is cut.
+     * With 1 letter typed, a key shows a word only if the estimated probability that it is the word being typed (its share of
+     * all the ways the prefix can go on, given the previous word: [contextualFlickWords]) is at least this. The keys are for
+     * likely completions, not for every word the letter could start (the owner on 0.1.7: "not that relevant while I am
+     * typing"): fewer, surer words. Chosen on the development text (the first 40 % of the play and the first chat set) from
+     * 0.1 % to 8 %; on the held-out text (FlickReplayTest, tools/dicts/README.md) 4 % halves the keys that show a different
+     * word than the one being typed (play: 49.6 % to 25.1 %) for 7 points of hits (47.9 % to 40.5 %), and about 2 keys
+     * show a word instead of 7. 0.1.7: 0.1 % for any number of letters.
      */
-    val flickMinTyped: Float = 0.001f,
+    val flickMinTyped: Float = 0.04f,
+    /** [flickMinTyped] with 2 or more letters typed: the choice is narrower, a word needs a little less. */
+    val flickMinTypedMore: Float = 0.03f,
     /**
      * A language without any word pairs or sentence starters fills the keys with nothing typed from its most frequent words
      * (one per letter), but only words at least this frequent on the Zipf scale (about the 100 most frequent words of a
@@ -395,7 +398,10 @@ class PredictionEngine(
      * the key). So after "thank" the y key has "you" and a key with no plausible next word has nothing, instead of the most
      * frequent word of its letter. Words the user picked before weigh more, and the user's learned words take part like
      * dictionary words. With nothing typed, a dictionary pair whose next word is on the never-unprompted list
-     * ([UnpromptedWords]) does not count; the user's own pairs do.
+     * ([UnpromptedWords]) does not count; the user's own pairs do. With letters typed the keys show only likely completions
+     * (an estimate of at least 4 % with 1 letter, 3 % with more: [PredictionConfig.flickMinTyped]): about 2 keys with a
+     * word instead of 7. Which words may appear is as in 0.1.7: the typed letters are evidence of their own, so a name
+     * ("January", "I'm"), an abbreviation or a word of that list typed so far is an ordinary word.
      *
      * A dictionary with no word pairs and no sentence starters at all (most languages but English and Hinglish) has nothing
      * to rank by with nothing typed; there the keys a context does not fill show that language's most frequent words, one per
@@ -578,7 +584,12 @@ class PredictionEngine(
             val z = if (n == 0) 1f else {
                 (if (userMass > 0f) lu * userPrefix / userMass else 0f) + (if (dictMass > 0f) ld * dictPrefix / dictMass else 0f) + l0 * uniMass
             }
-            val minimum = if (n > 0) config.flickMinTyped else if (context == "") config.flickMinStart else config.flickMinNext
+            val minimum = when {
+                n >= 2 -> config.flickMinTypedMore
+                n == 1 -> config.flickMinTyped
+                context == "" -> config.flickMinStart
+                else -> config.flickMinNext
+            }
             if (z > 0f) for (c in cands.values) {
                 if (!c.fold.startsWith(typedFold)) continue
                 if (user != null && c.dict != null) {
