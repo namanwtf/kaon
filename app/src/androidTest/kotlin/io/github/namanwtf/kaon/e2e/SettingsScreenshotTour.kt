@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.e2e
 import android.content.Context
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
@@ -135,6 +136,21 @@ class SettingsScreenshotTour {
             for (letter in "dark") {
                 device.wait(androidx.test.uiautomator.Until.findObject(androidx.test.uiautomator.By.desc(java.util.regex.Pattern.compile("(?i)$letter"))), 3000)?.click()
                 settle(150)
+            }
+            // the results come from an index built the first time search opens: wait for the query to be in the box and for a
+            // result, then take the picture (what the box holds is logged, so a picture without them can be explained)
+            val box = androidx.compose.ui.test.hasSetTextAction()
+            step("wait for the results") {
+                compose.waitUntil(Waits.SLOW_TIMEOUT_MS) {
+                    compose.onAllNodes(box).fetchSemanticsNodes().any { node ->
+                        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text == "dark"
+                    } && compose.onAllNodesWithText(string("ui_ap_section_theme")).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+            step("log the box") {
+                val text = compose.onAllNodes(box).fetchSemanticsNodes()
+                    .map { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text }
+                android.util.Log.i(Screenshots.TAG, "search box holds $text")
             }
             settle(1200)
             shots.take("search-typed-light")
