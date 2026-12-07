@@ -7,6 +7,8 @@ import io.github.namanwtf.kaon.voice.audio.EnergyVad
 import io.github.namanwtf.kaon.voice.audio.PcmBuffer
 import io.github.namanwtf.kaon.voice.audio.SilenceWatch
 import io.github.namanwtf.kaon.voice.audio.SpeechDetector
+import io.github.namanwtf.kaon.voice.audio.SpeechGain
+import io.github.namanwtf.kaon.voice.audio.UtteranceLevel
 import io.github.namanwtf.kaon.voice.engine.Recognizer
 import io.github.namanwtf.kaon.voice.text.DictationTextCleaner
 import io.github.namanwtf.kaon.voiceclient.EndReason
@@ -75,6 +77,13 @@ data class SessionConfig(
     val cancelWaitMs: Long = 10_000,
     /** Wall-clock safety net: the dictation is ended this long after [maxSeconds] even if the microphone stalls. */
     val watchdogGraceMs: Long = 3_000,
+    /**
+     * "Hear quieter speech" (Settings, Voice typing; on by default): each captured chunk goes through [SpeechGain] before the
+     * voice detector, the level meter and the utterance buffer, and every utterance (partials too) is brought to a healthy level
+     * ([UtteranceLevel]) before the model hears it. Off: the samples reach the detector and the model exactly as the microphone
+     * delivered them, as in 0.1.7.
+     */
+    val quietSpeech: Boolean = true,
 )
 
 /**
@@ -217,6 +226,7 @@ class DictationSession(
         val buffer = PcmBuffer()
         val endpointer = Endpointer(config.endpoint)
         val silence = SilenceWatch()
+        val gain = if (config.quietSpeech) SpeechGain(frame) else null
         val preroll = endpointer.prerollSamples(frame)
         val maxSamples = config.maxSeconds.toLong() * SAMPLE_RATE
         val firstPartial = config.partialFirstMs * SAMPLE_RATE / 1000
@@ -252,6 +262,7 @@ class DictationSession(
                 emitError(VoiceError.MIC_SILENCED, "the system is blocking microphone input")
                 return EndReason.ERROR
             }
+            gain?.process(chunk, n)
             emit { listener.onLevel(AudioLevel.of(chunk, n)) }
 
             var got = detector.process(chunk, n, probs)
@@ -323,6 +334,7 @@ class DictationSession(
             try {
                 if (cancelled.get() || gen != generation) return@execute
                 val rec = recognizer ?: return@execute
+                if (config.quietSpeech) UtteranceLevel.normalise(pcm, pcm.size)
                 val res = rec.transcribe(pcm, pcm.size, config.language, config.threads, true, config.prompt, gen)
                 if (res != null) modelRan()
                 if (res != null && gen == generation && !cancelled.get()) {
@@ -345,6 +357,7 @@ class DictationSession(
             if (cancelled.get()) return@execute
             val rec = recognizer ?: return@execute
             try {
+                if (config.quietSpeech) UtteranceLevel.normalise(pcm, length)
                 val res = rec.transcribe(pcm, length, config.language, config.threads, false, config.prompt)
                 if (res != null) modelRan()
                 if (res != null && !cancelled.get()) {

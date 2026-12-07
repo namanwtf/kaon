@@ -47,6 +47,36 @@ android {
     }
 }
 
+// A real speech recording for the JVM tests only (QuietSpeechEvaluationTest, "Hear quieter speech"): samples/jfk.wav of the
+// whisper.cpp submodule (MIT; a public domain speech of 1961), copied into this module's build folder and handed to the tests
+// as the system property kaon.speechSample. Never packaged. The sparse checkout of tools/voice/checkout_whisper.sh keeps the
+// file's blob but not the file, so it is read with `git show` when it is not on disk; without the submodule nothing is copied
+// and the tests that need it are skipped (they fail on CI, where the submodule is always checked out).
+val whisperDir = rootProject.file("third_party/whisper.cpp")
+val speechSampleFile = layout.buildDirectory.file("speechSample/jfk.wav")
+val speechSample = tasks.register("speechSampleForTests") {
+    outputs.file(speechSampleFile)
+    outputs.upToDateWhen { speechSampleFile.get().asFile.isFile }
+    doLast {
+        val target = speechSampleFile.get().asFile
+        target.parentFile.mkdirs()
+        target.delete()
+        val onDisk = File(whisperDir, "samples/jfk.wav")
+        when {
+            onDisk.isFile -> onDisk.copyTo(target)
+            !File(whisperDir, ".git").exists() -> logger.warn("$whisperDir is not checked out: no speech sample for the tests")
+            else -> {
+                val p = ProcessBuilder("git", "-C", whisperDir.path, "show", "HEAD:samples/jfk.wav").redirectOutput(target).start()
+                if (p.waitFor() != 0) { target.delete(); logger.warn("could not read samples/jfk.wav from $whisperDir") }
+            }
+        }
+    }
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(speechSample)
+    systemProperty("kaon.speechSample", speechSampleFile.get().asFile.absolutePath)
+}
+
 dependencies {
     api(project(":voiceclient"))   // the shared result types (VoiceError, EndReason)
     implementation(project(":voicecleanup"))

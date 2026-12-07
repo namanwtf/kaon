@@ -37,6 +37,10 @@ class MicCapture : AudioSource {
         // About one second of buffer: absorbs a busy moment of the capture thread without overruns.
         val size = maxOf(min, SAMPLE_RATE * bytesPerSample)
         return try {
+            // VOICE_RECOGNITION: the source Android documents for speech recognition. By the compatibility rules it comes without
+            // the phone's automatic gain and noise suppression, and nothing about it changes the phone's audio routing or mode
+            // (VOICE_COMMUNICATION would). Its level is the true level, so a voice at arm's length is quiet: SpeechGain lifts it,
+            // in software, and the platform's AutomaticGainControl effect is not added on top (two gain loops in a row pump).
             val r = AudioRecord.Builder()
                 .setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
                 .setAudioFormat(

@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Handler
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuard
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.voiceclient.DictationOptions
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 import io.github.namanwtf.kaon.voiceclient.VoiceError
@@ -61,6 +62,8 @@ class KeyboardVoiceEngine(
     private val micGranted: () -> Boolean,
     private val addonChosen: () -> Boolean = { false },
     private val warm: () -> Unit = {},
+    /** Settings, Voice typing, "Hear quieter speech", read on each tap and passed to either engine with the dictation's options. */
+    private val quietSpeech: () -> Boolean = { true },
 ) : DictationEngine {
 
     /** The route of the dictation that is being started or is running. */
@@ -88,10 +91,13 @@ class KeyboardVoiceEngine(
     override fun availability(): VoiceClient.Availability =
         if (route == VoiceRoute.ADDON) addon.availability() else VoiceClient.Availability.AVAILABLE
 
-    override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean = when (route) {
-        VoiceRoute.ADDON -> addon.start(options, callback)
-        VoiceRoute.BUILT_IN -> builtIn.start(options, callback)
-        VoiceRoute.NEEDS_MODEL -> false
+    override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean {
+        val o = options.copy(quietSpeech = quietSpeech())
+        return when (route) {
+            VoiceRoute.ADDON -> addon.start(o, callback)
+            VoiceRoute.BUILT_IN -> builtIn.start(o, callback)
+            VoiceRoute.NEEDS_MODEL -> false
+        }
     }
 
     override fun stop() {
@@ -129,6 +135,7 @@ class KeyboardVoiceEngine(
             val models = VoiceModels(context)
             val guard = LazyGuard { VoiceEngineGuard.get(app) }
             val readiness = VoiceReadiness({ models.speechReady }, VoiceReadiness.IO)
+            val prefs = KaonPrefs.from(app) // already in memory: the keyboard reads the same preferences file all the time
             return KeyboardVoiceEngine(
                 builtIn = BuiltInEngine(BuiltInEngine.files(models), post = { main.post(it) }, guard = guard),
                 addon = VoiceClientEngine(voice),
@@ -140,6 +147,7 @@ class KeyboardVoiceEngine(
                     readiness.refresh()
                     VoiceReadiness.IO.execute { runCatching { guard.status() } }
                 },
+                quietSpeech = { prefs.voiceQuietSpeech },
             )
         }
 

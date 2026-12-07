@@ -145,6 +145,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Let the add-on detect the spoken language instead of using the active layout's language. */
         const val VOICE_AUTO_LANGUAGE = "voice_auto_language"
 
+        /**
+         * Boolean (new in 0.1.8). "Hear quieter speech": lift quiet speech (the phone not close to the mouth) before it is detected
+         * and recognised. Off: the microphone's samples reach the detector and the model unchanged, as in 0.1.7.
+         */
+        const val VOICE_QUIET_SPEECH = "voice_quiet_speech"
+
         /** Int ms. How long a key must be held to open its popup. */
         const val LONG_PRESS_DELAY_MS = "long_press_delay_ms"
 
@@ -201,6 +207,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
             GESTURE_BACKSPACE_SLIDE,
             STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY,
+            VOICE_QUIET_SPEECH,
         )
     }
 
@@ -269,6 +276,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** Off: without the speech model a tap opens Kaon's own setup; the add-on is used only when the user chose it. */
         const val VOICE_USE_ADDON = false
+
+        /** On: a voice at arm's length reaches a voice-recognition microphone at RMS 0.002-0.005, too quiet to be heard reliably. */
+        const val VOICE_QUIET_SPEECH = true
         const val LONG_PRESS_DELAY_MS = 350
         const val ENABLED_LAYOUTS = "en_qwerty"
         const val CURRENT_LAYOUT = "en_qwerty"
@@ -431,6 +441,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var voiceAutoLanguage: Boolean
         get() = prefs.getBoolean(Keys.VOICE_AUTO_LANGUAGE, Defaults.VOICE_AUTO_LANGUAGE)
         set(v) = put(Keys.VOICE_AUTO_LANGUAGE, v)
+    var voiceQuietSpeech: Boolean
+        get() = prefs.getBoolean(Keys.VOICE_QUIET_SPEECH, Defaults.VOICE_QUIET_SPEECH)
+        set(v) = put(Keys.VOICE_QUIET_SPEECH, v)
     var longPressDelayMs: Int
         get() = prefs.getInt(Keys.LONG_PRESS_DELAY_MS, Defaults.LONG_PRESS_DELAY_MS).coerceIn(150, 1000)
         set(v) = put(Keys.LONG_PRESS_DELAY_MS, v.coerceIn(150, 1000))

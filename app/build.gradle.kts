@@ -43,11 +43,57 @@ val voiceModelPins: Map<String, String> = rootProject.file("tools/voice/models.s
         if (parts.size == 2 && Regex("[0-9a-f]{64}").matches(parts[0])) parts[1].trim() to parts[0] else null
     }.toMap()
 
+/**
+ * A real speech recording for the emulator tests only (VoiceModelOnDeviceTest, "Hear quieter speech"): `samples/jfk.wav` of the
+ * whisper.cpp submodule (MIT; the recording is a public domain speech of 1961), copied into the assets of the androidTest APK.
+ * It is never in the app's APK. The sparse checkout of tools/voice/checkout_whisper.sh keeps the file's blob but not the file,
+ * so it is read with `git show` when it is not on disk; without the submodule the folder stays empty and the test says so.
+ */
+abstract class SpeechSampleTask : DefaultTask() {
+    @get:Input abstract val submodule: Property<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun extract() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        val sub = File(submodule.get())
+        val target = File(out, "jfk.wav")
+        val onDisk = File(sub, "samples/jfk.wav")
+        if (onDisk.isFile) {
+            onDisk.copyTo(target)
+            return
+        }
+        if (!File(sub, ".git").exists()) {
+            logger.warn("$sub is not checked out (tools/voice/checkout_whisper.sh): no speech sample for the emulator tests")
+            return
+        }
+        val p = ProcessBuilder("git", "-C", sub.path, "show", "HEAD:samples/jfk.wav").redirectOutput(target).start()
+        if (p.waitFor() != 0) {
+            target.delete()
+            logger.warn("could not read samples/jfk.wav from $sub: no speech sample for the emulator tests")
+        }
+    }
+}
+
+val speechSample = tasks.register<SpeechSampleTask>("speechSampleForDeviceTests") {
+    submodule.set(rootProject.file("third_party/whisper.cpp").absolutePath)
+    outputDir.set(layout.buildDirectory.dir("generated/speechSample"))
+    outputs.upToDateWhen { File(outputDir.get().asFile, "jfk.wav").isFile }
+}
+
 androidComponents {
     // the QA build type is built and installed, not unit tested (the debug and release variants already are)
     beforeVariants(selector().withBuildType("qa")) { variant ->
         (variant as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = false
         (variant as? com.android.build.api.variant.HasAndroidTestBuilder)?.androidTest?.enable = false
+    }
+    // the speech sample goes into the androidTest APK's assets, never into the app's
+    onVariants(selector().withBuildType("debug")) { variant ->
+        (variant as? com.android.build.api.variant.HasDeviceTests)?.deviceTests?.values?.forEach { test ->
+            test.sources.assets?.addGeneratedSourceDirectory(speechSample, SpeechSampleTask::outputDir)
+        }
     }
 }
 
