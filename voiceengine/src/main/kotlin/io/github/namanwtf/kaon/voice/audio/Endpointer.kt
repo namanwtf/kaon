@@ -63,6 +63,19 @@ class Endpointer(private val config: EndpointConfig = EndpointConfig()) {
         return Event.NONE
     }
 
+    /**
+     * Starts an utterance now, as [startFrames][EndpointConfig.startFrames] frames of speech would have (used when the
+     * evidence for speech came later than its frames: [TalkerGate] confirms a lifted syllable when it has fallen again).
+     */
+    fun forceStart(): Event {
+        if (inSpeech) return Event.NONE
+        inSpeech = true
+        quietFrames = 0
+        runFrames = 0
+        speechFrames = config.startFrames
+        return Event.SPEECH_STARTED
+    }
+
     /** Changes the "nobody is talking" timeout, e.g. after the first utterance of a continuous dictation. */
     fun setNoSpeechTimeoutMs(ms: Int) {
         timeoutFrames = frames(ms)

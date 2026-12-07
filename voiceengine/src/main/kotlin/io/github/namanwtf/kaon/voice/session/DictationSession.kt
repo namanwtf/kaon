@@ -8,6 +8,7 @@ import io.github.namanwtf.kaon.voice.audio.PcmBuffer
 import io.github.namanwtf.kaon.voice.audio.SilenceWatch
 import io.github.namanwtf.kaon.voice.audio.SpeechDetector
 import io.github.namanwtf.kaon.voice.audio.SpeechGain
+import io.github.namanwtf.kaon.voice.audio.TalkerGate
 import io.github.namanwtf.kaon.voice.audio.UtteranceLevel
 import io.github.namanwtf.kaon.voice.engine.Recognizer
 import io.github.namanwtf.kaon.voice.text.DictationTextCleaner
@@ -80,8 +81,10 @@ data class SessionConfig(
     /**
      * "Hear quieter speech" (Settings, Voice typing; on by default): each captured chunk goes through [SpeechGain] before the
      * voice detector, the level meter and the utterance buffer, and every utterance (partials too) is brought to a healthy level
-     * ([UtteranceLevel]) before the model hears it. Off: the samples reach the detector and the model exactly as the microphone
-     * delivered them, as in 0.1.7.
+     * ([UtteranceLevel]) before the model hears it; what the gain lifted starts an utterance only on a syllable and, once the
+     * user's level is known, sound more than 12 dB under it neither keeps an utterance open nor starts the next one
+     * ([TalkerGate]). Off: the samples reach the detector and the model exactly as the microphone delivered them, and the
+     * endpointer gets the detector's probabilities, as in 0.1.7.
      */
     val quietSpeech: Boolean = true,
 )
@@ -229,7 +232,10 @@ class DictationSession(
         val endpointer = Endpointer(config.endpoint)
         val silence = SilenceWatch()
         val gain = if (config.quietSpeech) SpeechGain(frame) else null
+        val talker = if (config.quietSpeech) TalkerGate() else null
         val preroll = endpointer.prerollSamples(frame)
+        // with the gain a start can wait for its syllable to fall again (TalkerGate): keep a little more from before it
+        val waitingKeep = if (talker != null) preroll + TalkerGate.PREROLL_EXTRA_MS * SAMPLE_RATE / 1000 else preroll
         val maxSamples = config.maxSeconds.toLong() * SAMPLE_RATE
         val firstPartial = config.partialFirstMs * SAMPLE_RATE / 1000
         val stepPartial = config.partialStepMs * SAMPLE_RATE / 1000
@@ -275,13 +281,27 @@ class DictationSession(
             buffer.append(chunk, n)
 
             var event = Endpointer.Event.NONE
+            var forced = false
             for (i in 0 until got) {
-                val e = endpointer.onFrame(probs[i])
+                // with the gain: what it lifted starts an utterance only after a syllable, and sound well under the user's own voice
+                // neither keeps one open nor starts the next (TalkerGate)
+                val p = if (gain != null && talker != null && i < gain.frames) {
+                    talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), endpointer.inSpeech)
+                } else {
+                    probs[i]
+                }
+                val force = talker != null && talker.takeStart()
+                if (force) forced = true
+                val e = if (force) endpointer.forceStart() else endpointer.onFrame(p)
                 if (e != Endpointer.Event.NONE) { event = e; break }
             }
 
             when (event) {
-                Endpointer.Event.SPEECH_STARTED -> emit { listener.onSpeechStarted() }
+                Endpointer.Event.SPEECH_STARTED -> {
+                    // an ordinary start keeps what 0.1.7 kept before it; one that waited for its syllable keeps the extra
+                    if (!forced) buffer.keepLast(preroll + n)
+                    emit { listener.onSpeechStarted() }
+                }
                 Endpointer.Event.SPEECH_ENDED, Endpointer.Event.MAX_LENGTH -> {
                     deliver(trimTail = event == Endpointer.Event.SPEECH_ENDED)
                     if (!config.continuous) return EndReason.DONE
@@ -303,7 +323,7 @@ class DictationSession(
             }
 
             if (!endpointer.inSpeech) {
-                buffer.keepLast(preroll)
+                buffer.keepLast(waitingKeep)
             } else if (config.partials && !partialQueued.get() && modelFailed.not()) {
                 val due = if (lastPartialSize == 0) buffer.size >= firstPartial else buffer.size - lastPartialSize >= stepPartial
                 if (due) {

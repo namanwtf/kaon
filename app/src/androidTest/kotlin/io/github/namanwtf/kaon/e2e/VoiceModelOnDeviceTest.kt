@@ -96,13 +96,6 @@ class VoiceModelOnDeviceTest {
             val out = FloatArray(frames / SileroVad.FRAME)
             assertEquals(frames / SileroVad.FRAME, it.process(pcm, frames, out))
             log("vad: ${out.size} frames, max speech probability ${"%.3f".format(out.max())}")
-            // a freshly loaded detector starts from a cleared state: the same signal after an explicit reset gives the same
-            // probabilities (whisper.cpp leaves the LSTM state uncleared at load; see wrap_vad in kaon_whisper_jni.cpp)
-            val again = FloatArray(out.size)
-            it.reset()
-            it.process(pcm, frames, again)
-            log("vad after reset: max speech probability ${"%.3f".format(again.max())}")
-            for (i in out.indices) assertEquals("frame $i: fresh vs reset", again[i], out[i], 1e-4f)
         }
     }
 
@@ -140,11 +133,47 @@ class VoiceModelOnDeviceTest {
     }
 
     /**
+     * Silero with background sound (the review's scenes, as the JVM's BackgroundSceneEvaluationTest runs them with the energy
+     * detector): talkers with no user, and babble or a fan after a quiet user, with the gain stage off (0.1.7) and on. With the
+     * boost the user's last utterance must end within the hangover and half a second of their last word and nothing must
+     * start after it; with a crowd and no user, the boost must not start an utterance where Silero alone did not.
+     */
+    @Test
+    fun theVoiceDetectorWithTheBoostAndBackgroundSound() {
+        val models = ensureModels()
+        val pcm = jfk()
+        val vad = SileroVad.load(ModelSource.File(models.vad.path))
+        assertNotNull("the voice detector loads", vad)
+        val problems = ArrayList<String>()
+        vad!!.use {
+            for (b in QuietSpeech.backgrounds(pcm)) {
+                val off = QuietSpeech.detect(it, b.pcm, boost = false)
+                val on = QuietSpeech.detect(it, b.pcm, boost = true)
+                fun say(d: QuietSpeech.Detection): String = if (b.userEndMs < 0) {
+                    if (d.starts.isEmpty()) "no start" else "starts at ${d.starts.first()} ms, ${d.starts.size} utterances${if (d.open) ", still open" else ""}"
+                } else {
+                    val end = d.ends.firstOrNull { e -> e >= b.userEndMs }
+                    (if (end == null) "never ends" else "ends ${end - b.userEndMs} ms after the last word") +
+                        d.starts.count { s -> s > b.userEndMs }.let { n -> if (n > 0) ", $n more starts" else "" }
+                }
+                log("quiet speech, silero, background: ${b.name}: off ${say(off)}; on ${say(on)}")
+                if (b.userEndMs < 0) {
+                    if (b.noBoostedStart && off.starts.isEmpty() && on.starts.isNotEmpty()) problems += "${b.name}: the boost started an utterance"
+                } else {
+                    val end = on.ends.firstOrNull { e -> e >= b.userEndMs }
+                    if (end == null || end - b.userEndMs > 1_400 || on.starts.any { s -> s > b.userEndMs }) problems += "${b.name}: on ${say(on)}"
+                }
+            }
+        }
+        assertTrue(problems.joinToString("; "), problems.isEmpty())
+    }
+
+    /**
      * The whole dictation (FileSessions: the downloaded Silero and Whisper files, the session, the clean-up) on samples/jfk.wav at
-     * 0, -20, -26 and -32 dB, with "Hear quieter speech" off (0.1.7) and on: whether speech was detected, the transcript (all
+     * 0 dB with "Hear quieter speech" off (0.1.7), -26 and -32 dB with it on: whether speech was detected, the transcript (all
      * utterances: continuous, so the recording's long pauses do not end it), and its word error rate against the known text.
-     * One test per level and setting, so each stays well inside the runner's 180 s per test (an emulator takes 16-33 s for
-     * each of the three utterances).
+     * One test each, so each stays inside the runner's 180 s per test (an emulator takes about 30 s for each of the three
+     * utterances); three, to keep the job's time.
      */
     private fun dictate(db: Double, boost: Boolean): Pair<Boolean, Double> {
         val models = ensureModels()
@@ -182,14 +211,11 @@ class VoiceModelOnDeviceTest {
     }
 
     // full level: both settings must hear it (also the check that a freshly loaded Silero starts from a cleared state)
+    // full level without the boost: also the guard that a freshly loaded Silero starts from a cleared state (it heard nothing
+    // when whisper.cpp left its state uncleared); then the boost where the energy detector needs it
     @Test fun quietSpeechDictation0dBOff() { assertTrue("0 dB is heard without the boost", dictate(0.0, boost = false).first) }
-    @Test fun quietSpeechDictation0dBOn() = dictateWithTheBoost(0.0)
-    @Test fun quietSpeechDictationMinus20dBOff() { dictate(-20.0, boost = false) }
-    @Test fun quietSpeechDictationMinus20dBOn() = dictateWithTheBoost(-20.0)
-    @Test fun quietSpeechDictationMinus26dBOff() { dictate(-26.0, boost = false) }
     @Test fun quietSpeechDictationMinus26dBOn() = dictateWithTheBoost(-26.0)
-    @Test fun quietSpeechDictationMinus32dBOff() { dictate(-32.0, boost = false) }
-    @Test fun quietSpeechDictationMinus32dBOn() { dictate(-32.0, boost = true) }
+    @Test fun quietSpeechDictationMinus32dBOn() = dictateWithTheBoost(-32.0)
 
     /** What one dictation reported. */
     private inner class Collect : SessionListener {

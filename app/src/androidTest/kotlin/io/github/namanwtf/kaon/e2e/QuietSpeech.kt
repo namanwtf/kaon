@@ -4,10 +4,12 @@ import io.github.namanwtf.kaon.voice.audio.EndpointConfig
 import io.github.namanwtf.kaon.voice.audio.Endpointer
 import io.github.namanwtf.kaon.voice.audio.SpeechDetector
 import io.github.namanwtf.kaon.voice.audio.SpeechGain
+import io.github.namanwtf.kaon.voice.audio.TalkerGate
 import io.github.namanwtf.kaon.voice.session.AudioSource
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.pow
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
@@ -69,19 +71,28 @@ object QuietSpeech {
         override fun stop() {}
     }
 
-    /** What a detector made of a scene: frames at or above 0.5, the highest probability, and when the endpointer started (ms). */
-    data class Detection(val speechFrames: Int, val maxProbability: Float, val startMs: Int?)
+    /**
+     * What a detector made of a scene: frames at or above 0.5, the highest probability, when the endpointer first started
+     * (ms from the recording's first sample, the scene having 1 s before it), and every start and end (ms from the scene's
+     * start), and whether an utterance was still open at the end.
+     */
+    data class Detection(val speechFrames: Int, val maxProbability: Float, val startMs: Int?, val starts: List<Int>, val ends: List<Int>, val open: Boolean)
 
-    /** Runs [detector] over [scene] in the session's 4-frame chunks, through [SpeechGain] when [boost]. */
+    /**
+     * Runs [detector] over [scene] in the session's 4-frame chunks as DictationSession does (continuous): with [boost],
+     * through [SpeechGain] before the detector and [TalkerGate] after it.
+     */
     fun detect(detector: SpeechDetector, scene: FloatArray, boost: Boolean): Detection {
         val frame = detector.frameSize
         val chunk = FloatArray(frame * 4)
         val probs = FloatArray(4)
         val gain = SpeechGain(frame)
-        val ep = Endpointer(EndpointConfig(noSpeechTimeoutMs = 60_000))
+        val talker = TalkerGate()
+        val ep = Endpointer(EndpointConfig(noSpeechTimeoutMs = 600_000))
         var speech = 0
         var max = 0f
-        var start: Int? = null
+        val starts = ArrayList<Int>()
+        val ends = ArrayList<Int>()
         var f = 0
         var pos = 0
         detector.reset()
@@ -92,12 +103,67 @@ object QuietSpeech {
             for (i in 0 until n) {
                 if (probs[i] >= 0.5f) speech++
                 if (probs[i] > max) max = probs[i]
-                if (ep.onFrame(probs[i]) == Endpointer.Event.SPEECH_STARTED && start == null) start = (f + i) * frame / 16 - 1_000
+                val p = if (boost && i < gain.frames) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech) else probs[i]
+                val e = if (boost && talker.takeStart()) ep.forceStart() else ep.onFrame(p)
+                val ms = (f + i) * frame / 16
+                if (e == Endpointer.Event.SPEECH_STARTED) starts += ms
+                if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) { ends += ms; ep.reset() }
             }
             f += 4
             pos += chunk.size
         }
-        return Detection(speech, max, start)
+        return Detection(speech, max, starts.firstOrNull()?.let { it - 1_000 }, starts, ends, ep.inSpeech)
+    }
+
+    // ---- background sound (the review's scenes; the JVM's BackgroundScenes, fewer of them) ---------------------------------
+
+    private fun rms(x: FloatArray, from: Int, to: Int): Float {
+        var s = 0.0
+        for (i in from until to) s += x[i] * x[i]
+        return sqrt(s / maxOf(1, to - from)).toFloat()
+    }
+
+    private fun noise(n: Int, level: Float, seed: Int): FloatArray {
+        val r = Random(seed)
+        return FloatArray(n) { (r.nextFloat() * 2f - 1f) * level * 1.7320508f }
+    }
+
+    /** [talkers] copies of the recording at even offsets, looped, at RMS [level]. */
+    private fun babble(pcm: FloatArray, n: Int, level: Float, talkers: Int): FloatArray {
+        val out = FloatArray(n) { i -> var s = 0f; for (t in 0 until talkers) s += pcm[(i + t * (pcm.size / talkers) + 1_000 * t) % pcm.size]; s }
+        val g = level / rms(out, 0, out.size)
+        for (i in out.indices) out[i] *= g
+        return out
+    }
+
+    private fun mix(n: Int, vararg parts: Pair<Int, FloatArray>): FloatArray {
+        val out = FloatArray(n)
+        for ((at, p) in parts) for (i in p.indices) if (at + i < n) out[at + i] += p[i]
+        return out
+    }
+
+    /**
+     * A background scene: where the user's last word ends (ms; -1: no user), and whether the boost must not start an
+     * utterance in it (where Silero alone did not): a crowd must not; a few talkers at a quiet user's level are heard as a
+     * user would be (docs/VOICE.md, "Background sound").
+     */
+    class Background(val name: String, val pcm: FloatArray, val userEndMs: Int, val noBoostedStart: Boolean = false)
+
+    fun backgrounds(pcm: FloatArray): List<Background> {
+        var last = 0
+        var f = 0
+        while (f + 512 <= pcm.size) { if (rms(pcm, f, f + 512) > 0.1f) last = f + 512; f += 512 }
+        val lead = 16_000
+        val user = FloatArray(pcm.size) { pcm[it] * 10.0.pow(-34.0 / 20).toFloat() } // speech at RMS 0.0043
+        val end = lead + last
+        val n20 = 20 * 16_000
+        val nUser = lead + pcm.size + 15 * 16_000
+        return listOf(
+            Background("8 talkers at -56 dBFS", mix(n20, 0 to noise(n20, 0.0002f, 1), 0 to babble(pcm, n20, 0.0016f, 8)), -1, noBoostedStart = true),
+            Background("4 talkers at -56 dBFS", mix(n20, 0 to noise(n20, 0.0002f, 1), 0 to babble(pcm, n20, 0.0016f, 4)), -1),
+            Background("user, then babble 14 dB under", mix(nUser, 0 to noise(nUser, 0.0002f, 3), lead to user, lead + pcm.size to babble(pcm, 15 * 16_000, 0.00086f, 4)), end / 16),
+            Background("user, then a fan 2 s after", mix(nUser, 0 to noise(nUser, 0.0002f, 7), lead to user, end + 32_000 to noise(nUser - end - 32_000, 0.003f, 8)), end / 16),
+        )
     }
 
     /** Word error rate of [hyp] against [ref] (case and punctuation ignored). */

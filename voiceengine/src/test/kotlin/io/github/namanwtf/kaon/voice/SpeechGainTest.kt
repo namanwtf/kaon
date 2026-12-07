@@ -111,6 +111,69 @@ class SpeechGainTest {
         assertContentEquals(x, out)
     }
 
+    @Test fun aNoiseThatSwitchesOnAfterQuietSpeechIsHeldDownWithinAFewHundredMilliseconds() {
+        // the review's case: quiet speech in a quiet room has the gain at the cap; half a second after the last syllable a fan
+        // 24 dB above the room switches on. It never dips, so it is lifted for at most HOLD_FRAMES (and the fall), then it is
+        // held to the ceiling as the room it now is.
+        val speech = noise(500, 0.0002f) + plus(syllables(3_000, 0.004f), noise(3_000, 0.0002f, seed = 9))
+        val gap = noise(500, 0.0002f, seed = 10)
+        val fan = noise(4_000, 0.003f, seed = 11)
+        val x = speech + gap + fan
+        val (out, gains) = run(SpeechGain(), x)
+        val fanAt = speech.size + gap.size
+        assertTrue(gains[fanAt / 2048 - 1] >= 8f, "the gain was up before the fan: ${gains[fanAt / 2048 - 1]}")
+        var lifted = 0
+        var f = fanAt
+        while (f + 512 <= x.size) {
+            if (rms(out, f, f + 512) > SpeechGain.NOISE_CEILING * 1.5f) lifted++
+            f += 512
+        }
+        assertTrue(lifted <= SpeechGain.HOLD_FRAMES + 4, "the fan was lifted for $lifted frames")
+        for (c in (fanAt + 8_000) / 2048 until x.size / 2048) {
+            val r = rms(out, c * 2048, c * 2048 + 2048)
+            assertTrue(r <= SpeechGain.NOISE_CEILING * 1.15f, "the fan at ${c * 128} ms came out at $r")
+        }
+    }
+
+    @Test fun theFramesOfTheLastChunkAreReportedBeforeTheGain() {
+        val g = SpeechGain()
+        val x = noise(500, 0.0002f) + plus(syllables(2_000, 0.004f), noise(2_000, 0.0002f, seed = 12))
+        val c = FloatArray(2048)
+        var syllables = 0
+        var lifted = 0
+        var pos = 0
+        while (pos + 2048 <= x.size) {
+            System.arraycopy(x, pos, c, 0, 2048)
+            g.process(c, 2048)
+            assertEquals(4, g.frames)
+            for (k in 0 until 4) {
+                assertEquals(rms(x, pos + k * 512, pos + k * 512 + 512), g.frameLevel(k), 1e-6f) // before the gain
+                if (g.frameSyllable(k) > 0f) syllables++
+                if (g.frameGain(k) > 1f) lifted++
+                assertTrue(g.frameGain(k) in 1f..SpeechGain.MAX_GAIN)
+            }
+            pos += 2048
+        }
+        assertTrue(syllables >= 4, "syllables confirmed: $syllables")
+        assertTrue(lifted > 0)
+    }
+
+    @Test fun aMurmurThatNeverStandsOutOfItsOwnBackgroundIsNotLifted() {
+        // many overlapping "syllables" at random (a crowd): each rises and falls, but the frames under them never fall back to
+        // the room, so none stands 10 dB out of the background and the gain stays 1
+        val r = Random(13)
+        val n = 10_000 * 16
+        val x = FloatArray(n)
+        repeat(400) {
+            val at = r.nextInt(n - 4_000)
+            val amp = 0.0008f + r.nextFloat() * 0.0008f
+            for (i in 0 until 2_560) x[at + i] += amp * sin(PI * i / 2_560).toFloat() * sin(2 * PI * (150 + r.nextInt(150)) * i / 16_000).toFloat()
+        }
+        val (out, gains) = run(SpeechGain(), plus(x, noise(10_000, 0.0002f, seed = 14)))
+        assertTrue(gains.all { it == 1f }, "gain ${gains.max()}")
+        assertEquals(out.size, n)
+    }
+
     @Test fun boostedNoiseBetweenWordsStaysUnderTheCeiling() {
         // quiet speech over a noisy room (-50 dBFS): the gain is held down so the room comes out at most at the ceiling
         val x = noise(1_000, 0.003f) + plus(syllables(6_000, 0.01f), noise(6_000, 0.003f, seed = 8))

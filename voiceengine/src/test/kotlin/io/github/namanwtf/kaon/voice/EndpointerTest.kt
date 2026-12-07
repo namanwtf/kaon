@@ -25,6 +25,17 @@ class EndpointerTest {
         assertFalse(e.inSpeech)
     }
 
+    @Test fun aForcedStartOpensAnUtteranceThatEndsLikeAnyOther() {
+        val e = Endpointer(cfg)
+        feed(e, 0.05f, 10)
+        assertEquals(Event.SPEECH_STARTED, e.forceStart())
+        assertTrue(e.inSpeech)
+        assertEquals(Event.NONE, e.forceStart(), "already in speech")
+        val events = feed(e, 0.05f, 29) // 900 ms of quiet: 29 frames of 32 ms
+        assertEquals(Event.SPEECH_ENDED, events.last())
+        assertTrue(events.dropLast(1).all { it == Event.NONE })
+    }
+
     @Test fun startNeedsConsecutiveSpeechFrames() {
         val e = Endpointer(cfg)
         // single clicks (1-2 frames) do not start an utterance

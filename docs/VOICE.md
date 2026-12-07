@@ -139,22 +139,52 @@ the voice detector, to the level meter and to Whisper:
 **What it does** (Settings, Voice typing, **Hear quieter speech**, on by default; `SessionConfig.quietSpeech`):
 
 1. **A gain stage for each 128 ms the microphone delivers** (`audio/SpeechGain.kt`), before the detector, the level meter and
-   the utterance buffer. Per 32 ms frame: a noise floor (the quietest frame of the last 1.5 s; digital silence is left out),
-   the room's level (the average of the frames that are not clearly above the floor), and a speech level that follows only
-   *syllables*: runs of frames at least 10 dB above the floor and above -66 dBFS that fall again by 6 dB within half a second.
-   A noise that switches on (a fan) does not fall again and is never taken for a voice. The gain brings the speech level to
-   -22 dBFS (the calibration tone above: how a loud, close voice arrives), at most x16 (+24 dB), never so high that the room
-   comes out above -46 dBFS (half the energy detector's minimum) or that a frame's peak passes 0.9, and **never below 1**: loud,
-   close speech passes untouched, sample for sample (tested). The gain moves at most 6 dB per frame and is interpolated sample
-   by sample (no zipper noise); a sample that still overshoots goes through a soft limiter (never over 1, never quieter than
-   it was). No allocation per chunk (tested with the JVM's allocation counter), a few numbers of state, gone with the dictation.
+   the utterance buffer. Per 32 ms frame it keeps:
+   * a noise floor: the quietest frame of the last 1.5 s (digital silence is left out);
+   * a background: the level a fifth of the frames of the last 2 s stay under. A voice's pauses bring it down to the room,
+     while a crowd (many people talking at once, a TV) keeps it near its own level;
+   * the room's level: the average of the frames that are not clearly above the floor, and of the frames of a loud run that
+     has not dipped for half a second;
+   * a speech level that follows only *syllables*: runs of frames at least 10 dB above the floor and above -66 dBFS that fall
+     again by 6 dB within half a second, and whose peak stands 10 dB above the background.
+
+   A noise that switches on (a fan) never falls again, and a crowd's syllables never stand out of their own background, so
+   neither is taken for a voice. The gain brings the speech level to -22 dBFS (the calibration tone above: how a loud, close
+   voice arrives), with these limits:
+   * at most x10 (+20 dB; chosen from measurements, below);
+   * never so high that the room comes out above -46 dBFS (half the energy detector's minimum);
+   * never so high that a frame's peak passes 0.9;
+   * **never below 1**: loud, close speech passes untouched, sample for sample (tested).
+
+   A loud run that has not dipped after 0.38 s (longer than any syllable) is held to -46 dBFS too. So a noise that switches on
+   just after the user spoke is lifted for at most that long; the room's level then takes over once the run is half a second
+   old.
+
+   The gain moves at most 6 dB per frame and is interpolated sample by sample (no zipper noise). A sample that still overshoots
+   goes through a soft limiter (never over 1, never quieter than it was). There is no allocation per chunk (tested with the
+   JVM's allocation counter), and the few numbers of state are gone with the dictation.
 2. **Each utterance is brought to a healthy level before Whisper hears it** (`UtteranceLevel`, partials and finals, on the
    decode thread, in the copy the model gets anyway): its loudest 32 ms frame to RMS 0.25 (-12 dBFS, about the level of
    whisper.cpp's own sample recording), at most x10, the peak at most 0.9, never quieter; a buffer whose loudest frame is
    under -50 dBFS or less than 12 dB above its quietest one (noise, no words) is left alone.
+3. **What the gain lifted must be the user** (`TalkerGate`, in the same file), after the detector (the energy detector and
+   Silero alike) and before the endpointer. It only ever takes away what the gain added: a frame the gain left at 1 reaches
+   the endpointer with the detector's own probability, as in 0.1.7. For a frame the gain lifted:
+   * **A start needs a syllable.** While waiting, such a frame counts by itself only within 0.38 s of a confirmed syllable.
+     Otherwise its speech frames are held back, and the utterance starts where the gain stage confirms the syllable (when it
+     has fallen again). The session keeps 320 ms more audio from before such a start, so the syllable is not clipped. A noise
+     that switches on never falls again, so it never starts an utterance.
+   * **Only the user's level.** The gate learns the user's level from the syllables confirmed inside their utterances. From
+     then on, a lifted frame more than 12 dB under it neither keeps an utterance open nor starts the next one: background
+     talk, a TV or taps well under the user let the hangover end the utterance as if the room were quiet.
+   * **How the level moves.** It is the running peak of the utterance's syllables, rising at most 3 dB per syllable, so one
+     cough moves it little. It never falls during an utterance, so a murmur under it cannot pull the gate down and let itself
+     in. Each utterance's own peak replaces it when that utterance ends, so a user who moves further away between sentences
+     (by up to 12 dB) is followed.
 
-**Off** gives exactly the 0.1.7 audio path: the detector and the model get the microphone's samples unchanged (a test runs a
-whole session and compares every sample the detector and the model were given with what the microphone delivered).
+**Off** gives exactly the 0.1.7 audio path: the detector and the model get the microphone's samples unchanged, and the
+endpointer gets the detector's own probabilities. A test runs a whole session and compares every sample the detector and the
+model were given with what the microphone delivered.
 
 **Not changed, after measuring.** The energy detector's minimum (RMS 0.01), Silero's start threshold (0.5 over 3 frames) and
 the 900 ms hangover stay as they were: with the gain stage, the measurements below start every utterance at the same point and
@@ -190,13 +220,13 @@ an utterance.
 | 0 dB | none | 384 ms | 1 | 100 % | 384 ms | 1 | 100 % | x1.0 (0 dB) |
 | -12 dB | none | 384 ms | 3 | 100 % | 384 ms | 3 | 100 % | x2.3 |
 | -20 dB | none | 416 ms | 3 | 100 % | 416 ms | 3 | 100 % | x5.9 |
-| -26 dB | none | 448 ms | 3 | 100 % | 448 ms | 3 | 100 % | x11.7 |
-| -32 dB | none | never | 0 | 0 % | 736 ms | 3 | 100 % | x16 (cap) |
-| -38 dB | none | never | 0 | 0 % | 736 ms | 3 | 100 % | x16 (cap) |
-| -44 dB | none | never | 0 | 0 % | 768 ms | 3 | 99 % | x16 (cap) |
+| -26 dB | none | 448 ms | 3 | 100 % | 448 ms | 3 | 100 % | x10 (cap) |
+| -32 dB | none | never | 0 | 0 % | 736 ms | 3 | 100 % | x10 (cap) |
+| -38 dB | none | never | 0 | 0 % | 736 ms | 3 | 100 % | x10 (cap) |
+| -44 dB | none | never | 0 | 0 % | 768 ms | 3 | 99 % | x10 (cap) |
 | 0 dB | -66 dBFS | 384 ms | 1 | 100 % | 384 ms | 1 | 100 % | x1.0 (0 dB) |
 | -12 dB | -66 dBFS | 384 ms | 3 | 100 % | 384 ms | 3 | 100 % | x2.3 |
-| -20 dB | -66 dBFS | 416 ms | 3 | 100 % | 416 ms | 3 | 100 % | x5.1 |
+| -20 dB | -66 dBFS | 416 ms | 3 | 100 % | 416 ms | 3 | 100 % | x5.0 |
 | -26 dB | -66 dBFS | 448 ms | 3 | 100 % | 448 ms | 3 | 100 % | x6.5 |
 | -32 dB | -66 dBFS | never | 0 | 0 % | 736 ms | 3 | 100 % | x9.2 (room) |
 | -38 dB | -66 dBFS | never | 0 | 0 % | 768 ms | 3 | 99 % | x9.9 (room) |
@@ -205,26 +235,102 @@ an utterance.
 * 0.1.7 stops hearing the recording between -26 and -32 dB: its loud frames fall under the energy detector's RMS 0.01. With
   the gain stage every level down to -44 dB starts within "And so" and puts 99-100 % of the speech in an utterance.
 * At 0 dB the gain stays exactly 1 and every number is the 0.1.7 one (and the samples are bit for bit the same, tested).
-* "(cap)": the +24 dB limit; "(room)": held down so that the added -66 dBFS noise comes out at most at -46 dBFS.
+* "(cap)": the +20 dB limit; "(room)": held down so that the added -66 dBFS noise comes out at most at -46 dBFS.
+* With a +24 dB cap (as first built) every start and coverage in this table was the same; see "Background sound" for why
+  the cap is +20 dB.
 * Every utterance ends where the loud recording's does (first end 2.9-3.0 s, the pause after "Americans"), so distant speech
   is not cut early and the hangover stays 900 ms. (At 0 dB the recording's tape hiss keeps the energy detector "in speech"
   through the pauses, so one long utterance: the same with and without the gain.)
 * 10 s with no speech (white noise at -66 dBFS; the recording's background at 0 and -32 dB): never an utterance that 0.1.7
   did not start too; the -66 dBFS noise comes out unchanged (x1: no syllables), the -32 dB background (which has breaths in it)
-  at RMS 0.0038 on average, under the -46 dBFS ceiling.
+  at RMS 0.0024 on average, under the -46 dBFS ceiling.
 
 The whole session (energy detector, continuous dictation, a model that only keeps what it was given):
 
 | Level | 0.1.7 (off): ends with | utterances | loudest frame given to the model | meter peak | on: ends with | utterances | loudest frame given to the model | meter peak |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 dB | done | 1 | 0.39 (-8 dBFS) | 1.00 | done | 1 | 0.39 (-8 dBFS) | 1.00 |
-| -20 dB | done | 3 | 0.039 (-28 dBFS) | 0.23 | done | 3 | 0.25 (-12 dBFS) | 0.74 |
-| -26 dB | done | 3 | 0.020 (-34 dBFS) | 0.11 | done | 3 | 0.25 (-12 dBFS) | 0.74 |
-| -32 dB | no speech | 0 | - | 0.06 | done | 3 | 0.25 (-12 dBFS) | 0.74 |
-| -38 dB | no speech | 0 | - | 0.03 | done | 3 | 0.25 (-12 dBFS) | 0.46 |
+| -20 dB | done | 3 | 0.039 (-28 dBFS) | 0.23 | done | 3 | 0.25 (-12 dBFS) | 0.62 |
+| -26 dB | done | 3 | 0.020 (-34 dBFS) | 0.11 | done | 3 | 0.25 (-12 dBFS) | 0.62 |
+| -32 dB | no speech | 0 | - | 0.06 | done | 3 | 0.25 (-12 dBFS) | 0.57 |
+| -38 dB | no speech | 0 | - | 0.03 | done | 3 | 0.25 (-12 dBFS) | 0.29 |
 
-**Cost.** `SpeechGain` over the -32 dB scene: 94 µs of CPU per second of audio on the build machine's JVM (0.009 % of real
-time).
+**Cost.** `SpeechGain` over the -32 dB scene: 93 µs of CPU per second of audio on the build machine's JVM (0.009 % of real
+time), the background's quantile included.
+
+#### Background sound
+
+The review of the first version found that the gain also lifted what was not the user:
+* a fan switching on just after quiet speech got the full gain for about 1.6 s;
+* babble with no user started a dictation that never ended;
+* babble or taps well under the user kept the utterance open.
+
+The design answers above (the background test of a syllable, the hold of a loud run that does not dip, the room's level
+from such a run, and `TalkerGate`) come from these scenes, built from the same recording and seeded noise in
+`BackgroundScenes`.
+
+**Scenes.**
+* The user is the recording at -34 dB (speech at RMS 0.0043, a voice at arm's length) in a -74 dBFS room.
+* Talkers are 2, 4 or 8 copies of it at even offsets.
+* Taps are 4 ms clicks.
+* The fan is white noise at RMS 0.003 (-50 dBFS).
+
+**How they run.** `BackgroundSceneEvaluationTest` uses the energy detector and the endpointer as the session runs them, in a
+continuous dictation. "At the review" is the gain stage as it was then (kept in the tests as `SpeechGainAtReview`, with no
+gate). The user's last word ends at 10.18 s of the recording; the hangover is 0.9 s.
+
+**Expectations.**
+* No start for the crowd and the faintest voice.
+* With a user: an end within the hangover and 0.5 s of their last word (of the fan switching on, for the fan 0.5 s after),
+  and nothing starting after it.
+* `theWholeSessionEndsAfterTheUserWhateverFollows` runs the user scenes through the whole session too: each ends "done" with
+  the recording's three utterances and no other.
+
+| Scene | 0.1.7 (off) | on, at the review | on, now |
+| --- | --- | --- | --- |
+| 8 talkers at -56 dBFS (a crowd), no user | no start | no start | no start |
+| 4 talkers at -56 dBFS, no user | no start | starts at 0.7 s, never ends | starts at 3.0 s, 4 utterances, the last still open at 20 s |
+| 4 talkers at -56 dBFS from 1 s in, no user | no start | starts at 1.4 s, never ends | starts at 1.4 s, 4 utterances, the last still open |
+| 2 talkers at -56 dBFS, no user | no start | starts at 0.4 s, never ends | starts at 0.4 s, never ends |
+| one distant voice, speech at RMS 0.002 | no start | 5 utterances | 6 utterances (ends with the voice) |
+| one distant voice, speech at RMS 0.001 | no start | 6 utterances | 6 utterances |
+| one distant voice, speech at RMS 0.0007 | no start | 6 utterances | 3 utterances |
+| one distant voice, speech at RMS 0.0005 | no start | 6 utterances | no start |
+| user, then babble 14 dB under | user not heard | never ends | ends 0.89 s after the last word |
+| user over babble 14 dB under from the start | user not heard | ends 2.17 s after, then 1 more start | ends 0.89 s after |
+| user, then taps every 400 ms, 16 dB under | user not heard | ends 15.5 s after | ends 0.89 s after |
+| user, then a fan 0.5 s after the last word | user not heard | ends 3.03 s after | ends 1.82 s after (1.32 s after the fan) |
+| user, then a fan 2 s after the last word | user not heard | ends 1.72 s after, then 1 more start (the fan) | ends 0.89 s after |
+
+("User not heard": 0.1.7 does not hear the quiet user at all; that is the point of the switch.)
+
+**The cap, measured** (`theCapAndTheBackgroundTestWereChosenFromTheseNumbers`; same scenes, both rooms of the quiet-speech
+table):
+* **x16 (+24 dB, as first built):** every quiet-speech level down to -44 dB starts by 768 ms with 99-100 % coverage. A
+  voice at RMS 0.0005 is heard.
+* **x10 (+20 dB):** the same starts and coverage at every level. Voices at RMS 0.0005 (about 9 dB under the -44 dB
+  recording's speech) are no longer heard, and those at 0.0007 only in part.
+* **x8:** the same, but -38 dB starts 32 ms later.
+* **x6:** -44 dB coverage falls to 72-75 %.
+* **x4:** -44 dB is not heard at all, and even then 4 talkers at -56 dBFS still start (their louder frames are as loud as a
+  -38 dB user's).
+
+No cap stops the 4 or 2 talkers without losing the quiet speech this switch is for: at -56 dBFS they are as loud as a user at
+arm's length. So the cap is x10, the lowest with no measured cost to quiet speech, and it keeps voices about 9 dB under the
+quietest user tested out.
+
+**Releasing the gain while waiting**, if nothing starts within a few seconds at the cap, was considered. It does not apply:
+the talkers that start do so within 0.4-3 s, and a crowd never lifts the gain at all.
+
+**A syllable must stand out of the background.** Peaks 10 dB over the level a fifth of the last 2 s stay under are what
+keep the 8-talker crowd at gain 1. A stricter 15 dB loses -44 dB speech with the -66 dBFS room noise entirely, and still
+does not stop 4 talkers.
+
+**The remaining limit.** A few people talking near the phone, or a TV with dialogue, at about the level of the user's own
+voice at arm's length, cannot be told from the user by their level. With the switch on, a dictation started with no user
+can be started and held open by them, as a loud TV can without the switch. Once the user has spoken, sound more than 12 dB
+under them is shut out. In a loud room with a TV, Settings, Voice typing, **Hear quieter speech** turns the boost off and
+gives the 0.1.7 behaviour back.
 
 **Measured on the emulator** (`VoiceModelOnDeviceTest`, E2E keyboard job, API 34 x86_64; the real Silero and Whisper files,
 the same scenes with a faint -80 dBFS noise added).

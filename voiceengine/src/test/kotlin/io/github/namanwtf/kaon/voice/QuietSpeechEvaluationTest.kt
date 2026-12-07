@@ -4,6 +4,7 @@ import io.github.namanwtf.kaon.voice.audio.EndpointConfig
 import io.github.namanwtf.kaon.voice.audio.Endpointer
 import io.github.namanwtf.kaon.voice.audio.EnergyVad
 import io.github.namanwtf.kaon.voice.audio.SpeechGain
+import io.github.namanwtf.kaon.voice.audio.TalkerGate
 import io.github.namanwtf.kaon.voice.engine.Recognizer
 import io.github.namanwtf.kaon.voice.engine.Transcription
 import io.github.namanwtf.kaon.voice.session.AudioSource
@@ -51,13 +52,14 @@ class QuietSpeechEvaluationTest {
     /** What the endpointer did with one scene: first start, first end (a single dictation ends there), utterances in continuous mode. */
     private data class Outcome(val startMs: Int?, val firstEndMs: Int?, val utterances: Int, val coverage: Double, val maxGain: Float)
 
-    /** The front half of [DictationSession]'s loop: 4-frame chunks, [SpeechGain] when [boost], the detector, the endpointer. */
+    /** The front half of [DictationSession]'s loop: 4-frame chunks, [SpeechGain] and [TalkerGate] when [boost], the detector, the endpointer. */
     private fun endpoint(scene: FloatArray, boost: Boolean, reference: BooleanArray, leadFrames: Int): Outcome {
         val cfg = EndpointConfig()
         val frame = 512
         val vad = EnergyVad(frame)
         val ep = Endpointer(cfg)
         val gain = SpeechGain(frame)
+        val talker = TalkerGate()
         val chunk = FloatArray(frame * 4)
         val probs = FloatArray(4)
         val preroll = cfg.prerollMs / cfg.frameMs + cfg.startFrames
@@ -75,10 +77,13 @@ class QuietSpeechEvaluationTest {
             val got = vad.process(chunk, chunk.size, probs)
             for (i in 0 until got) {
                 val fi = f0 + i
-                val e = ep.onFrame(probs[i])
+                val p = if (boost) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech) else probs[i]
+                val force = boost && talker.takeStart()
+                val e = if (force) ep.forceStart() else ep.onFrame(p)
                 if (e == Endpointer.Event.SPEECH_STARTED) {
                     if (start == null) start = fi
-                    uttStart = (fi - preroll).coerceAtLeast(0)
+                    // a start that waited for its syllable keeps 320 ms more from before it
+                    uttStart = (fi - preroll - if (force) TalkerGate.PREROLL_EXTRA_MS / cfg.frameMs else 0).coerceAtLeast(0)
                 }
                 if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) {
                     if (firstEnd == null) firstEnd = fi
