@@ -258,46 +258,12 @@ class FlickContextTest {
             for (junk in listOf("zone", "xi", "quite", "even", "very")) assertTrue(junk !in k.values, "$previous: $k")
         }
     }
-    // ---- while a word is typed: only likely completions, no odd words ----
-
-    /** "California" is a name, "USA" an abbreviation, "sexy" on the never-unprompted list; the others are plain words. */
-    private val typedDict = KdicDictionary.read(
-        KdicWriter.write(
-            "en",
-            listOf(
-                WordEntry("your", z(6.5)), WordEntry("call", z(5.0)), WordEntry("calm", z(4.6)), WordEntry("california", z(4.8), WordFlags.PROPER),
-                WordEntry("us", z(6.0)), WordEntry("use", z(5.8)), WordEntry("usa", z(5.0), WordFlags.ACRONYM),
-                WordEntry("see", z(6.0)), WordEntry("seen", z(5.5)), WordEntry("sexy", z(5.0)),
-            ),
-        ),
-    )
-
-    @Test fun namesAbbreviationsAndListedWordsAreNotOfferedWhileTypingUnlessAskedFor() {
-        val e = PredictionEngine(listOf(typedDict))
-        val old = PredictionEngine(listOf(typedDict), config = PredictionConfig(flickTypedPlainWords = false))
-        assertEquals(listOf("call", "calm"), e.flickWords("cal", "your").map { it.text }.sorted())
-        assertTrue("California" in old.flickWords("cal", "your").map { it.text }, "0.1.7 showed it")
-        // a capital in the middle of a sentence asks for a name; the automatic capital at the start of a sentence does not
-        assertTrue("California" in e.flickWords("Cal", "your").map { it.text })
-        assertTrue(e.flickWords("Cal", null, atSentenceStart = true).none { it.text == "California" })
-        // an abbreviation when typed in capitals
-        assertTrue(e.flickWords("us", "your").none { it.text.equals("usa", ignoreCase = true) })
-        assertTrue("USA" in e.flickWords("US", "your").map { it.text })
-        // a word of the never-unprompted list not even with letters typed (the strip still has it)
-        assertTrue(e.flickWords("se", "your").none { it.text == "sexy" })
-        assertTrue(old.flickWords("se", "your").any { it.text == "sexy" })
-        // unless the user's own words bring them
-        val user = userAt()
-        repeat(3) { user.learnPick("california", true); user.learnPick("sexy", true) }
-        val mine = PredictionEngine(listOf(typedDict), user)
-        assertTrue(mine.flickWords("cal", "your").any { it.text == "California" }, mine.flickWords("cal", "your").toString())
-        assertTrue(mine.flickWords("se", "your").any { it.text == "sexy" })
-    }
+    // ---- while a word is typed: only likely completions ----
 
     @Test fun typedLettersShowOnlyTheLikelyCompletions() {
         // the screens the owner would see (FlickReplayTest): "I feel better al", "... unmixed deli", "to Bu"
         val en = TestDicts.engine("en")
-        val v017 = TestDicts.engine("en", config = PredictionConfig(flickMinTyped = 0.001f, flickMinTypedMore = 0.001f, flickTypedPlainWords = false))
+        val v017 = TestDicts.engine("en", config = PredictionConfig(flickMinTyped = 0.001f, flickMinTypedMore = 0.001f))
         val al = en.flickWords("al", "better").map { it.text }
         assertTrue(al.size <= 5 && "all" in al && "already" in al, "$al")
         for (odd in listOf("alan", "alex", "alfred", "album", "aluminum", "algorithm")) assertTrue(odd !in al, "$odd in $al")
@@ -310,5 +276,20 @@ class FlickContextTest {
             val min = if (typed.length == 1) en.config.flickMinTyped else en.config.flickMinTypedMore
             for (s in en.flickWords(typed, previous)) assertTrue(s.score >= min, "$typed: $s")
         }
+    }
+
+    @Test fun namesDaysMonthsAndContractionsTypedInLowerCaseStillGetTheirKey() {
+        // the typed letters are evidence of their own: a word the dictionary writes with a capital is an ordinary word
+        // when its letters are typed, also in lower case (many people chat that way)
+        val en = TestDicts.engine("en")
+        fun key(typed: String, previous: String?, start: Boolean = false) =
+            en.flickWords(typed, previous, atSentenceStart = start).associate { it.text.lowercase()[typed.length] to it.text }
+        assertEquals("I'm", key("I'", null, start = true)['m'], "sentence start")
+        assertEquals("I'm", key("i'", "so")['m'], "mid-sentence, lower case")
+        assertEquals("Saturday", key("sat", "on")['u'])
+        assertEquals("Tuesday", key("tue", "on")['s'])
+        assertEquals("January", key("ja", "in")['n'])
+        assertEquals("shipping", key("ship", "free")['p'])
+        assertEquals("white", key("whi", "the")['t'])
     }
 }

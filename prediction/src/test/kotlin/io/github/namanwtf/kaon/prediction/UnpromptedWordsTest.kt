@@ -112,10 +112,7 @@ class UnpromptedWordsTest {
         assertTrue("products" in e.nextWords("my", 5).map { it.text })
         // typed letters: an ordinary word
         assertTrue(e.flickWords("pro", "my").any { it.text == "products" })
-        // a word of the list is not on the keys even with letters typed (the strip still has it), unless the user's own
-        // words bring it (above)
-        assertEquals(emptyList(), e.flickWords("po", "free").map { it.text })
-        assertTrue(e.predict("po", "free", 3).suggestions.any { it.text == "porn" })
+        assertEquals(listOf("porn"), e.flickWords("po", "free").map { it.text })
         assertTrue(e.isValidWord("porn"))
     }
 }

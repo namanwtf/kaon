@@ -43,15 +43,13 @@ class FlickTypedTuning {
 
         val variants = ArrayList<Pair<String, Pair<PredictionConfig, Int>>>()
         val spec = System.getProperty("kaon.split").orEmpty()
-        fun cfg(t1: Float, t2: Float = t1, plain: Boolean = true) = PredictionConfig(
-            flickMinTyped = t1, flickMinTypedMore = t2, flickTypedPlainWords = plain,
-        )
+        fun cfg(t1: Float, t2: Float = t1) = PredictionConfig(flickMinTyped = t1, flickMinTypedMore = t2)
         // the rule of 0.1.7, then the variants measured (the ones not kept, a share of the best word's estimate, a larger
-        // weight of the word pairs with letters typed, no word only one letter longer than the typed letters, were measured
+        // weight of the word pairs with letters typed, no word only one letter longer than the typed letters, no names,
+        // abbreviations or never-unprompted words with letters typed, were measured
         // with code no longer here: none did better than the plain threshold; see tools/dicts/README.md)
-        variants += "0.1.7" to (cfg(0.001f, plain = false) to 1)
+        variants += "0.1.7" to (cfg(0.001f) to 1)
         if (spec == "" || spec == "threshold") for (t in listOf(0.005f, 0.01f, 0.02f, 0.03f, 0.05f, 0.08f)) variants += "t=$t" to (cfg(t) to 1)
-        if (spec == "plain") for (plain in listOf(false, true)) variants += "t=0.02 plain=$plain" to (cfg(0.02f, plain = plain) to 1)
         if (spec == "strip") for (sw in listOf(1, 2)) for (t in listOf(0.01f, 0.02f)) variants += "t=$t strip=$sw" to (cfg(t) to sw)
         if (spec == "final") {
             val a = System.getProperty("kaon.debug").orEmpty().split(",").map { it.toFloat() }

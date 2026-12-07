@@ -275,6 +275,15 @@ class KdicFlickPredictorTest {
     }
 
     @Test
+    fun aContractionOrANameTypedInLowerCaseStillGetsItsKey() {
+        // the typed letters are evidence of their own: "I'm" on m after "I'" or "i'", "Tuesday" after "on tue"
+        dicts.get("en_qwerty")
+        assertEquals("I'm", byLetter(predictor().predict(request("I'"), emptyList()))["m"])
+        assertEquals("I'm", byLetter(predictor().predict(request("i'", previous = listOf("so")), emptyList()))["m"])
+        assertEquals("Tuesday", byLetter(predictor().predict(request("tue", previous = listOf("on")), emptyList()))["s"])
+    }
+
+    @Test
     fun aDictionaryPairTheUserTypesOftenTakesItsKey() {
         dicts.get("en_qwerty")
         val user = store.dictionary("en")

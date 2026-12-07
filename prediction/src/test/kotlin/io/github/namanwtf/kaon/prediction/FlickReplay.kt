@@ -34,6 +34,9 @@ object FlickReplay {
         Corpus("chat messages, second set", "chat", FlickEvaluation.chat2()),
         Corpus("replay chat", "chat", FlickEvaluation.load("replay_chat_en.txt")),
         Corpus("replay prose", "prose", FlickEvaluation.load("replay_prose_en.txt")),
+        // typed without capitals, as many people chat: days, months, names and "i'm" typed in lower case
+        Corpus("lower-case chat", "lower-case chat", FlickEvaluation.load("replay_lower_en.txt")),
+        Corpus("replay chat, in lower case", "lower-case chat", FlickEvaluation.load("replay_chat_en.txt").map { s -> s.map { it.lowercase() } }),
     )
 
     val BUCKETS = listOf("1 letter", "2 letters", "3 letters", "4+ letters")

@@ -212,7 +212,9 @@ and sentence start, the strip's best word on its key as on the keyboard) and wha
 the test part of the play, the two chat sets above, and two sets written for this measure in one go before the rule was
 tuned, never used for tuning and never changed to fit it: `replay_chat_en.txt` (139 messages, 934 words) and
 `replay_prose_en.txt` (emails, notices, notes and short paragraphs, 1 075 words), both CC0, same authors as the curated
-tables (so not independent of them). All of it is test data in `prediction/src/test/resources`; nothing of it is in the APK.
+tables (so not independent of them); and, typed in lower case as many people chat, `replay_lower_en.txt` (45 messages with
+days, months, names and "i'm"/"i'll", 324 words, CC0, written after the thresholds were chosen) and the replay chat set in
+lower case. All of it is test data in `prediction/src/test/resources`; nothing of it is in the APK.
 
 * hit: the key of the next letter shows the word being typed;
 * keys: keys with a word;
@@ -224,24 +226,26 @@ tables (so not independent of them). All of it is test data in `prediction/src/t
   letters and the space), as a share of all letters and spaces; in brackets the part saved with letters typed.
 
 The rule: with 1 letter typed a key shows a word only if its estimated probability given the previous word and the letters
-is at least 4 % (0.1.7: 0.1 %), with 2 or more letters 3 %; names (dictionary words with a capital), abbreviations and the
-never-unprompted list are not shown with letters typed unless the user's own words, picks or pairs bring them, a name is
-typed with a capital in the middle of a sentence, or (names) the word pairs know it after the previous word. Chosen on the
-development text (the first 40 % of the play and the first chat set) with `-Pkaon.tune=typed` (`FlickTypedTuning`):
-thresholds 0.1 % to 8 %. Also measured there and not kept, as none did better than the plain threshold for the same keys:
-a share of the best word's estimate (3 to 20 %), a larger weight of the word pairs with letters typed (0.75, 0.9 instead
-of 0.6), no word only one letter longer than the letters typed (cost 9 points of hits at 1 letter for 3 points less
-wrong), and the strip's second word on its key too (more wrong, not fewer). Nothing typed (sentence start, after a word)
-is unchanged, and "Fill every key with a word" is the 0.1.6 rule as before.
+is at least 4 % (0.1.7: 0.1 %), with 2 or more letters 3 %. Which words may appear is as in 0.1.7: the typed letters are
+evidence of their own, so a name, an abbreviation or a never-unprompted word typed so far is an ordinary word ("i'" gives
+"I'm", "on tue" "Tuesday", "in ja" "January", "free ship" "shipping"). Chosen on the development text (the first 40 % of
+the play and the first chat set) with `-Pkaon.tune=typed` (`FlickTypedTuning`): thresholds 0.1 % to 8 %. Also measured and
+not kept, as none did better than the plain threshold for the same keys: a share of the best word's estimate (3 to 20 %),
+a larger weight of the word pairs with letters typed (0.75, 0.9 instead of 0.6), no word only one letter longer than the
+letters typed (cost 9 points of hits at 1 letter for 3 points less wrong), the strip's second word on its key too (more
+wrong, not fewer), and no names, abbreviations or never-unprompted words with letters typed (the same keys, a few more
+wrong ones, fewer hits, and it hid likely words such as "I'm", "January", "Tuesday", "shipping", "white"). Nothing typed
+(sentence start, after a word) is unchanged, and "Fill every key with a word" is the 0.1.6 rule as before.
 
 Held-out, 0.1.7 -> now (hit % / keys / noise per position / wrong %):
 
 | text | 1 letter | 2 letters | 3 letters | 4+ letters | saved keystrokes |
 |---|---|---|---|---|---|
-| play, test part | 47.9/7.4/4.58/49.6 -> 40.5/2.0/0.12/25.1 | 61.0/8.4/5.74/37.4 -> 52.9/2.5/0.35/23.2 | 67.4/5.6/3.40/31.3 -> 63.4/2.2/0.28/26.4 | 68.5/2.1/0.64/26.9 -> 66.9/1.5/0.07/25.3 | 43.7 (28.2) -> 40.4 (24.9) % |
-| chat (all three sets) | 63.0/6.7/3.85/35.8 -> 55.3/1.9/0.08/20.1 | 75.0/7.2/4.55/23.8 -> 66.9/2.2/0.28/17.0 | 83.7/4.6/2.50/16.3 -> 81.9/2.0/0.23/14.8 | 92.0/2.1/0.66/8.0 -> 91.0/1.4/0.05/7.6 | 54.3 (25.6) -> 51.1 (22.4) % |
-| replay chat (new) | 57.6/7.0/4.19/41.0 -> 48.3/1.9/0.09/21.7 | 70.2/7.8/5.11/28.5 -> 62.6/2.4/0.34/20.0 | 81.4/4.9/2.79/18.6 -> 79.0/2.0/0.24/16.3 | 90.0/2.3/0.78/10.0 -> 88.6/1.5/0.06/9.6 | 51.4 (28.5) -> 47.9 (24.9) % |
-| replay prose (new) | 51.6/7.3/4.40/46.0 -> 43.2/1.8/0.08/20.6 | 67.1/7.8/5.13/31.7 -> 58.5/2.4/0.36/20.8 | 72.7/5.6/3.36/26.9 -> 70.2/2.2/0.28/24.6 | 83.4/2.4/0.85/16.5 -> 82.6/1.5/0.07/16.5 | 49.5 (28.1) -> 46.1 (24.6) % |
+| play, test part | 47.9/7.4/4.58/49.6 -> 40.5/2.0/0.12/25.1 | 61.0/8.4/5.74/37.4 -> 53.0/2.5/0.37/23.7 | 67.4/5.6/3.40/31.3 -> 63.4/2.3/0.29/26.5 | 68.5/2.1/0.64/26.9 -> 67.0/1.5/0.07/25.3 | 43.7 (28.2) -> 40.4 (24.9) % |
+| chat (all three sets) | 63.0/6.7/3.85/35.8 -> 55.3/1.9/0.08/20.1 | 75.0/7.2/4.55/23.8 -> 67.6/2.2/0.29/17.1 | 83.7/4.6/2.50/16.3 -> 81.9/2.0/0.25/14.9 | 92.0/2.1/0.66/8.0 -> 91.0/1.4/0.05/7.6 | 54.3 (25.6) -> 51.2 (22.5) % |
+| replay chat (new) | 57.6/7.0/4.19/41.0 -> 48.3/1.9/0.09/21.7 | 70.2/7.8/5.11/28.5 -> 62.3/2.4/0.36/20.5 | 81.4/4.9/2.79/18.6 -> 79.0/2.1/0.26/16.5 | 90.0/2.3/0.78/10.0 -> 88.6/1.5/0.06/9.6 | 51.4 (28.5) -> 47.8 (24.8) % |
+| replay prose (new) | 51.6/7.3/4.40/46.0 -> 43.2/1.8/0.08/20.6 | 67.1/7.8/5.13/31.7 -> 58.4/2.4/0.39/21.0 | 72.7/5.6/3.36/26.9 -> 70.4/2.3/0.29/24.8 | 83.4/2.4/0.85/16.5 -> 82.6/1.5/0.07/16.5 | 49.5 (28.1) -> 46.1 (24.6) % |
+| lower-case chat (both sets) | 57.6/7.1/4.21/40.7 -> 48.5/1.9/0.09/21.8 | 71.4/7.7/4.97/27.2 -> 63.5/2.4/0.35/19.5 | 82.9/4.8/2.73/17.1 -> 80.5/2.1/0.25/15.4 | 91.6/2.2/0.72/8.4 -> 90.6/1.4/0.05/7.9 | 51.7 (29.1) -> 48.2 (25.6) % |
 
 Relevant share of the shown words with 1 letter typed: about 40 % -> 94-96 %. The price is 8 to 9 points of hits with 1
 letter and about 3 points of the keystrokes the flicks save. A wrong key that remains is mostly the strip's best word,
@@ -254,6 +258,7 @@ The strip (the same before and after: the rule changes only the keys), word bein
 | play, test part | 26.6/44.5 | 35.7/55.1 | 50.5/66.6 | 58.3/79.7 | 12.4/20.7 |
 | chat (all three sets) | 33.9/54.0 | 50.0/68.6 | 65.3/84.9 | 85.1/95.7 | 14.4-20.4/27.1-35.1 |
 | replay prose (new) | 30.9/44.5 | 41.9/58.5 | 51.7/78.0 | 76.1/94.4 | 15.4/28.7 |
+| lower-case chat (both sets) | 28.7/48.5 | 43.6/62.7 | 60.5/82.2 | 84.2/95.2 | 10.8-14.1/21.3-27.1 |
 
 `FlickReplayTest` keeps it so on every held-out set: with 1 letter typed at most two thirds of 0.1.7's wrong keys (2
 letters: 80 %), at most 12 points fewer hits, at most 3 keys with a word and at most 0.5 noise words per position, no more

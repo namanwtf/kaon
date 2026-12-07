@@ -124,13 +124,6 @@ data class PredictionConfig(
     /** [flickMinTyped] with 2 or more letters typed: the choice is narrower, a word needs a little less. */
     val flickMinTypedMore: Float = 0.03f,
     /**
-     * With letters typed, the keys show no name (a word the dictionary writes with a capital: "California" for "cal", unless
-     * it is typed with a capital in the middle of a sentence or follows the previous word in the word pairs), no abbreviation
-     * (unless typed in capitals) and no word of the never-unprompted list, unless the user's own words, picks or pairs bring
-     * them. The strip still offers them. False: as 0.1.7.
-     */
-    val flickTypedPlainWords: Boolean = true,
-    /**
      * A language without any word pairs or sentence starters fills the keys with nothing typed from its most frequent words
      * (one per letter), but only words at least this frequent on the Zipf scale (about the 100 most frequent words of a
      * language: its function words), so not the long tail 0.1.6 showed.
@@ -406,9 +399,9 @@ class PredictionEngine(
      * frequent word of its letter. Words the user picked before weigh more, and the user's learned words take part like
      * dictionary words. With nothing typed, a dictionary pair whose next word is on the never-unprompted list
      * ([UnpromptedWords]) does not count; the user's own pairs do. With letters typed the keys show only likely completions
-     * (an estimate of at least 4 % with 1 letter, 3 % with more: [PredictionConfig.flickMinTyped]), and no names,
-     * abbreviations or words of that list unless the user's own words or the typed case ask for them
-     * ([PredictionConfig.flickTypedPlainWords]): about 2 keys with a word instead of 7.
+     * (an estimate of at least 4 % with 1 letter, 3 % with more: [PredictionConfig.flickMinTyped]): about 2 keys with a
+     * word instead of 7. Which words may appear is as in 0.1.7: the typed letters are evidence of their own, so a name
+     * ("January", "I'm"), an abbreviation or a word of that list typed so far is an ordinary word.
      *
      * A dictionary with no word pairs and no sentence starters at all (most languages but English and Hinglish) has nothing
      * to rank by with nothing typed; there the keys a context does not fill show that language's most frequent words, one per
@@ -597,10 +590,6 @@ class PredictionEngine(
                 context == "" -> config.flickMinStart
                 else -> config.flickMinNext
             }
-            // with letters typed: a name only when typed with a capital in the middle of a sentence, an abbreviation only
-            // when typed in capitals, a never-unprompted word not at all, unless the user's own words bring them
-            val namesOk = n > 0 && Character.isUpperCase(composed[0]) && !atSentenceStart && prevKey != null
-            val acronymsOk = n >= 2 && style == CaseStyle.UPPER
             if (z > 0f) for (c in cands.values) {
                 if (!c.fold.startsWith(typedFold)) continue
                 if (user != null && c.dict != null) {
@@ -611,16 +600,6 @@ class PredictionEngine(
                 if (n == 0 && pair <= 0f) continue // with nothing typed, only words the context speaks for
                 c.p = minOf(1f, (pair + l0 * pow10(c.zipf - 9f + c.boost)) / z)
                 if (c.p < minimum) continue
-                if (n > 0) {
-                    if (config.flickTypedPlainWords && !c.fromUser && c.userPair <= 0f) {
-                        if (UnpromptedWords.blocked(c.word)) continue
-                        if (c.dict != null && c.node >= 0) {
-                            val flags = c.dict.flagsAt(c.node)
-                            if (flags and WordFlags.PROPER != 0 && !namesOk && c.dictPair <= 0f) continue
-                            if (flags and WordFlags.ACRONYM != 0 && !acronymsOk) continue
-                        }
-                    }
-                }
                 val key = Character.toLowerCase(c.word[n])
                 val old = bestOfLetter[key]
                 if (old == null || c.p > old.p) bestOfLetter[key] = c

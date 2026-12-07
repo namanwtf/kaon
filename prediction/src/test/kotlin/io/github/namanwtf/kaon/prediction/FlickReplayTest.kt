@@ -14,10 +14,10 @@ class FlickReplayTest {
     private val dict = TestDicts.load("en")
     private val engine = TestDicts.engine("en")
 
-    /** The flick words of 0.1.7 with letters typed: 0.1 % for any number of letters, names and abbreviations allowed. */
+    /** The flick words of 0.1.7 with letters typed: 0.1 % for any number of letters. */
     private val v017 = TestDicts.engine(
         "en",
-        config = PredictionConfig(flickMinTyped = 0.001f, flickMinTypedMore = 0.001f, flickTypedPlainWords = false),
+        config = PredictionConfig(flickMinTyped = 0.001f, flickMinTypedMore = 0.001f),
     )
 
     private fun reportDir() = File(System.getProperty("kaon.reportDir") ?: "build").also { it.mkdirs() }
