@@ -23,16 +23,69 @@ Voice typing that works with no internet, words you flick up to type, and nothin
 </p>
 <p align="center"><sub>Flick up to type the word on a key &nbsp;·&nbsp; Emoji for whole phrases &nbsp;·&nbsp; Voice typing on your phone &nbsp;·&nbsp; Light, dark and pure black</sub></p>
 
-## Why Kaon
+## What only Kaon does
+
+We compared Kaon with nine keyboards: Gboard, SwiftKey, Samsung Keyboard, HeliBoard, FlorisBoard, FUTO Keyboard,
+AnySoftKeyboard, CleverKeys and Urik. These are the things it does that they don't. Sources for every claim:
+[docs/COMPARISON.md](docs/COMPARISON.md).
+
+### 1. Flick a whole word up from its key
+
+<p align="center"><img src="docs/images/strip-gestures.webp" width="520" alt="A long flick up from a key: the word rises above it, then is typed into the message"></p>
+
+Each key shows a word that fits your sentence. Flick up on the key and the whole word is typed: one move instead of a tap
+on the suggestion bar or five letters. BlackBerry 10 had this idea, and its keyboard was retired in 2022. **None of the
+nine keyboards we compared does it.**
+
+### 2. Voice typing that never leaves your phone, in many languages
+
+<p align="center"><img src="docs/images/strip-voice.webp" width="260" alt="Voice typing listening: the suggestion bar says Listening"></p>
+
+Tap the mic and talk. Whisper turns speech into text on your phone, and your voice is never uploaded or saved. Gboard keeps
+voice on the phone only on some Pixels and languages, and SwiftKey does not document an offline mode. **The other
+open-source keyboards we checked hand voice typing to another app or ship English only** (source-available FUTO can import
+models for other languages). Kaon uses the multilingual Whisper base model
+(one 57 MB download); accuracy varies by language.
+
+### 3. Emoji for whole phrases, worked out on your phone
+
+<p align="center"><img src="docs/images/strip-emoji-bar.webp" width="260" alt="Typing happy birthday: a birthday cake on the suggestion bar"></p>
+
+Not only words but phrases and what a sentence is about: "happy birthday" offers 🎂🎉, "good night" 😴🌙, "so tired after
+work" still offers 😴 at "work". **The other open-source keyboards we checked match one word or an emoji's name.** English only for now.
+
+### 4. All of it in one open-source keyboard
+
+Offline voice typing, open-source swipe typing, words you flick up and phrase emoji, with no account and nothing running in
+the background, under the GPL. **We found no other keyboard with all of these.**
+
+## How Kaon compares
+
+| | Kaon | Gboard | SwiftKey | HeliBoard | FlorisBoard | FUTO |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Open source | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 source-first |
+| Words on keys you flick up | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Offline voice typing built in | ✅ many languages | 🟡 some Pixels | ❌ | ❌ | ❌ | 🟡 English, others imported |
+| Emoji for whole phrases | ✅ English | ? | ? | ❌ | ❌ | ❌ |
+| Open-source swipe typing | ✅ opt-in | ❌ | ❌ | 🟡 closed library | ✅ | 🟡 source-first |
+| Hinglish dictionary | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Sends no usage data | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| No internet permission | ❌ only when you tap | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Typing in two languages at once | ❌ | ✅ | ✅ | ✅ | ? | ? |
+| Clipboard history | ❌ by design | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Split keyboard | coming in 0.1.9 | ✅ | ✅ | ✅ | ❌ | ✅ |
+
+✅ yes · 🟡 partly · ❌ no (for a closed keyboard: not in its help pages; for an open one: not in its source) · ? not verified. Checked 7 December 2026 against each keyboard's own repository or help pages;
+the full table with all ten keyboards, notes and sources is in [docs/COMPARISON.md](docs/COMPARISON.md). Where others are
+ahead, the table says so: Gboard and SwiftKey are far more mature, and six open-source keyboards never go online at all.
+
+## Also in Kaon
 
 * 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, no clipboard history. Kaon only
   goes online when you tap **Check for updates** or download the speech model, and CI checks every build to keep it that way.
-* 🎙️ **Voice typing with no internet.** Speech becomes text on your phone with Whisper. Your voice is never uploaded and never
-  written to disk.
-* 👆 **One flick, one whole word.** Each key shows a word that fits your sentence. Flick up on the key to type it, slide left
-  from backspace to delete word by word, and drag the space bar to move the cursor.
 * 🔋 **Zero background battery.** No services, scheduled jobs, alarms, wake locks or polling. The speech and swipe models are
   in memory only while you use them.
+* ⌫ **Fewer taps.** Slide left from backspace to delete word by word, and drag the space bar to move the cursor.
 * 📱 **Made for foldables.** A narrower, centred keyboard on the big inner screen, the full width on the cover screen, and
   rebuilt in place when you fold or unfold.
 * 🌏 **34 layouts for 33 languages**, including Hindi and Hinglish (Hindi in English letters).
@@ -59,8 +112,6 @@ end. Hold the comma for the settings, and hold a letter for its accents.
 
 ### Gestures
 
-<p align="center"><img src="docs/images/strip-gestures.webp" width="520" alt="A long flick up from a key: the word rises above it, then is typed into the message"></p>
-
 Each key can show a word that fits the sentence. **Flick up** on the key to type it, or flick a long way toward the
 suggestion bar with your thumb; the word rises above the key while your finger is down, and sliding back cancels.
 **Slide left from backspace** to delete one word per key you cross. **Swipe down** on a key for its number or symbol, and
@@ -70,7 +121,7 @@ Every gesture has its own switch, and *Gesture sensitivity* makes them lighter o
 
 ### Emoji
 
-<p align="center"><img src="docs/images/strip-emoji.webp" width="520" alt="A birthday cake offered for happy birthday, and the emoji panel with categories and search"></p>
+<p align="center"><img src="docs/images/strip-emoji-panel.webp" width="260" alt="The emoji panel with categories and search"></p>
 
 An emoji key on the bottom row opens a panel with categories, search, recent emoji and remembered skin tones. While you
 type, the suggestion bar offers emoji for words and whole phrases: "happy birthday" gives 🎂🎉, "good night" 😴🌙. A topic
@@ -79,8 +130,6 @@ suggestions* brings back the stricter rules of 0.1.6. The emoji data is in the a
 English only for now. Details: [docs/EMOJI.md](docs/EMOJI.md).
 
 ### Voice typing
-
-<p align="center"><img src="docs/images/strip-voice.webp" width="260" alt="Voice typing listening: the suggestion bar says Listening"></p>
 
 Tap the mic at the end of the suggestion bar and talk. Speech is turned into text on your phone by
 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (the multilingual Whisper base model), and fillers, stutters and
@@ -230,6 +279,7 @@ Why Kaon is built the way it is, decision by decision: [docs/DECISIONS.md](docs/
 
 | File | What it covers |
 |---|---|
+| [docs/COMPARISON.md](docs/COMPARISON.md) | Kaon next to nine other keyboards, with sources for every cell |
 | [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md) | Keyboard width on tablets and foldables, key sizes, and the space bar |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | The decisions taken while building Kaon, and why |
 | [docs/EMOJI.md](docs/EMOJI.md) | The emoji panel and suggestions: what you see, where the data comes from, the rules |
