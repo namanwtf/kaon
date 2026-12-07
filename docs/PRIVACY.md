@@ -73,9 +73,10 @@ encrypted copy cannot be written yet, the plain file stays until it can.
   errors; or a key it lists but does not return): nothing on the disk is touched. That file is **held**: Kaon keeps learning
   in memory, never writes over a file it could not open, and asks the Keystore again only after a pause, 2 seconds at first
   and doubling while it keeps failing, up to 5 minutes. Email addresses, phone numbers and addresses are read again when the
-  keyboard opens in a field where they can be offered, or the settings ask, after a pause of 30 seconds at first, doubling up to 10 minutes; once the read
-  works, what was learned meanwhile is merged with the file and saved, and what you removed meanwhile stays removed. When the
-  keyboard is closed for good the held copy in memory is let go, and the next start reads the file afresh. A held language
+  keyboard opens in a field where they can be offered, or the settings ask, after a pause of 30 seconds at first, doubling
+  up to 10 minutes; once the read works, what was learned meanwhile is merged with the file and saved, and what you removed
+  meanwhile stays removed. When the keyboard is closed for good the held copy in memory is let go, and the next start reads
+  the file afresh. A held language
   of learned words is read again once the keyboard has been closed and started again; until then the settings say it cannot
   be read, and export and import stop.
 * **The Keystore says it has no key** (it was reset, or the files were copied to another phone): a new data key is made at
@@ -113,6 +114,8 @@ or force the data to wait in plain text. The cost is stated below.
   the key, or read the data key from memory. Encryption at rest is not a defence against code running on the phone.
 * **What you export yourself.** Settings, Privacy, **Export learned words** writes a plain text file, so you can read it and
   move it to another phone. The screen says so. Email addresses, phone numbers and addresses are never exported.
+* **Typing stats** stay plain: they are a few whole-number totals, and they are read when the keyboard starts, on the main
+  thread; encrypting them would put a Keystore call on the keyboard's start for numbers that say nothing about what you type.
 
 ## Moving to a new phone
 
@@ -123,8 +126,6 @@ addresses are deliberately not exported: they are learned again on the new phone
 cannot be read at the moment of an export or import (the Keystore failed), it stops and says so, and nothing is written or
 merged: a backup that silently lacks a language, or words merged into one that could never be saved, would look fine and
 not be.
-* **Typing stats** stay plain: they are a few whole-number totals, and they are read when the keyboard starts, on the main
-  thread; encrypting them would put a Keystore call on the keyboard's start for numbers that say nothing about what you type.
 
 ## Seeing and deleting it
 
