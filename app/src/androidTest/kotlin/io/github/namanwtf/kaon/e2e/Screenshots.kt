@@ -27,12 +27,23 @@ object Screenshots {
     const val DIR = "/data/local/tmp/kaon-shots"
     const val TAG = "KaonShots"
 
+    /**
+     * The README's pictures ([ReadmeScreenshotTour]) have a switch of their own, so that the E2E workflow, which passes
+     * [ARG], does not take them: only the manual screenshots workflow passes `-e kaonReadmeShots true`.
+     */
+    const val README_ARG = "kaonReadmeShots"
+
     /** Outermost rule of a tour: skipped (as an assumption, before any device setup) unless `-e kaonScreenshots true` is given. */
-    val gate = TestRule { base, _ ->
+    val gate = gateOn(ARG)
+
+    /** The same for the README tour: skipped unless `-e kaonReadmeShots true` is given. */
+    val readmeGate = gateOn(README_ARG)
+
+    private fun gateOn(arg: String) = TestRule { base, _ ->
         object : Statement() {
             override fun evaluate() {
-                val flag = InstrumentationRegistry.getArguments().getString(ARG)
-                assumeTrue("screenshots are off (instrumentation argument $ARG is '$flag')", flag == "true")
+                val flag = InstrumentationRegistry.getArguments().getString(arg)
+                assumeTrue("screenshots are off (instrumentation argument $arg is '$flag')", flag == "true")
                 base.evaluate()
             }
         }
@@ -64,18 +75,25 @@ object Screenshots {
 
         private var directoryMade = false
 
-        fun take(name: String) {
+        fun take(name: String) = take(name, null)
+
+        /**
+         * Saves [taken], a picture of the screen taken a moment ago (for a state that lasts too short to take it again, such
+         * as a finger held down), or a new picture when it is null.
+         */
+        fun take(name: String, taken: Bitmap?) {
             if (!directoryMade) {
                 directoryMade = true
                 step("create $DIR") { device.executeShellCommand("mkdir -p $DIR") }
             }
             val file = "%02d-%s.png".format(next++, name.replace(Regex("[^A-Za-z0-9_-]"), "-"))
             val path = "$DIR/$file"
-            val saved = step("screenshot $file") { save(path) } ?: false
+            val saved = step("screenshot $file") { save(path, taken) } ?: false
             if (saved) Log.i(TAG, "saved $path") else Log.w(TAG, "no picture for $file")
         }
 
-        private fun save(path: String): Boolean {
+        private fun save(path: String, taken: Bitmap?): Boolean {
+            if (taken != null) return writeThroughShell(taken, path) && size(path) > MIN_PNG_BYTES
             if (!pipeBroken) {
                 val bitmap = instrumentation.uiAutomation.takeScreenshot()
                 if (bitmap != null) {
