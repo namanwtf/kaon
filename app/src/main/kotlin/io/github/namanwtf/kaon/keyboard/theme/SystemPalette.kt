@@ -31,6 +31,24 @@ object SystemPalette {
                 accent1_600 = c(android.R.color.system_accent1_600),
                 accent1_700 = c(android.R.color.system_accent1_700),
                 accent1_800 = c(android.R.color.system_accent1_800),
+                neutral1_400 = c(android.R.color.system_neutral1_400),
+                neutral2_50 = c(android.R.color.system_neutral2_50),
+                neutral2_600 = c(android.R.color.system_neutral2_600),
+                neutral2_900 = c(android.R.color.system_neutral2_900),
+                accent1_50 = c(android.R.color.system_accent1_50),
+                accent1_300 = c(android.R.color.system_accent1_300),
+                accent1_900 = c(android.R.color.system_accent1_900),
+                accent2_50 = c(android.R.color.system_accent2_50),
+                accent2_100 = c(android.R.color.system_accent2_100),
+                accent2_200 = c(android.R.color.system_accent2_200),
+                accent2_600 = c(android.R.color.system_accent2_600),
+                accent2_700 = c(android.R.color.system_accent2_700),
+                accent2_800 = c(android.R.color.system_accent2_800),
+                accent2_900 = c(android.R.color.system_accent2_900),
+                accent3_100 = c(android.R.color.system_accent3_100),
+                accent3_200 = c(android.R.color.system_accent3_200),
+                accent3_600 = c(android.R.color.system_accent3_600),
+                accent3_800 = c(android.R.color.system_accent3_800),
             )
         } catch (_: Exception) {
             null
@@ -40,12 +58,21 @@ object SystemPalette {
     fun isSystemDark(context: Context): Boolean =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    /** The theme for the user's current settings. */
-    fun resolve(context: Context, prefs: KaonPrefs): KeyboardTheme = KeyboardThemes.resolve(
+    /**
+     * The theme for the user's current settings: the gallery choice with its light or dark variant and the key options. With
+     * no gallery choice (every user of 0.1.8 until they pick one) this is exactly the theme 0.1.8 resolved.
+     */
+    fun resolve(context: Context, prefs: KaonPrefs): KeyboardTheme = ThemeResolver.resolve(inputs(context, prefs))
+
+    /** Everything [resolve] decides from, read once. */
+    fun inputs(context: Context, prefs: KaonPrefs, systemDark: Boolean = isSystemDark(context)): ThemeInputs = ThemeInputs(
+        themeId = prefs.keyboardTheme,
         mode = prefs.themeMode,
-        systemDark = isSystemDark(context),
-        useDynamic = prefs.dynamicColor,
+        systemDark = systemDark,
+        dynamicPref = prefs.dynamicColor,
         amoled = prefs.amoledBlack,
         palette = read(context),
+        options = KeyOptions(prefs.keyBorders, KeyCorners.fromId(prefs.keyCorners), KeyGap.fromId(prefs.keyGap)),
+        photo = PhotoThemeStore.backdrop(context, prefs.photoDim, PhotoBlur.fromId(prefs.photoBlur)),
     )
 }

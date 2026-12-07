@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The theme gallery (0.1.9): Settings, Appearance. -->
+<resources>
+    <string name="ui_th_gallery">Theme gallery</string>
+    <string name="ui_th_gallery_summary">Pick a look for the keyboard: Kaon, Material You, solid colours, soft gradients, pure black, high contrast, nature or your own photo.</string>
+    <string name="ui_th_gallery_hint">Tap a theme to use it. An open keyboard changes at once. Themes marked Light and dark follow Theme above; the others always look the same.</string>
+    <string name="ui_th_tile_description">%1$s, %2$s</string>
+    <string name="ui_th_tile_description_selected">%1$s, %2$s, in use</string>
+
+    <string name="ui_th_family_kaon">Kaon</string>
+    <string name="ui_th_family_material_you">Material You</string>
+    <string name="ui_th_family_solid">Solid colours</string>
+    <string name="ui_th_family_gradient">Soft gradients</string>
+    <string name="ui_th_family_black">Black</string>
+    <string name="ui_th_family_high_contrast">High contrast</string>
+    <string name="ui_th_family_nature">Nature and texture</string>
+    <string name="ui_th_family_photo">Your own photo</string>
+
+    <string name="ui_th_look_follows">Light and dark</string>
+    <string name="ui_th_look_light">Always light</string>
+    <string name="ui_th_look_dark">Always dark</string>
+
+    <string name="ui_th_name_kaon">Kaon</string>
+    <string name="ui_th_name_kaon_violet">Kaon violet</string>
+    <string name="ui_th_name_material_you">Wallpaper</string>
+    <string name="ui_th_name_material_you_vibrant">Vibrant</string>
+    <string name="ui_th_name_material_you_muted">Muted</string>
+    <string name="ui_th_name_graphite">Graphite</string>
+    <string name="ui_th_name_sage">Sage</string>
+    <string name="ui_th_name_rose">Rose</string>
+    <string name="ui_th_name_sand">Sand</string>
+    <string name="ui_th_name_ocean">Ocean</string>
+    <string name="ui_th_name_aurora">Aurora</string>
+    <string name="ui_th_name_dawn">Dawn</string>
+    <string name="ui_th_name_lagoon">Lagoon</string>
+    <string name="ui_th_name_haze">Haze</string>
+    <string name="ui_th_name_black">Black</string>
+    <string name="ui_th_name_black_outline">Black outline</string>
+    <string name="ui_th_name_high_contrast">High contrast</string>
+    <string name="ui_th_name_high_contrast_yellow">Yellow on black</string>
+    <string name="ui_th_name_dunes">Dunes</string>
+    <string name="ui_th_name_starlight">Starlight</string>
+    <string name="ui_th_name_tide">Tide</string>
+    <string name="ui_th_name_linen">Linen</string>
+    <string name="ui_th_name_photo">Your photo</string>
+    <string name="ui_th_add_photo">Add your photo</string>
+
+    <string name="ui_th_section_keys">Keys</string>
+    <string name="ui_th_borders">Key borders</string>
+    <string name="ui_th_borders_summary">Outline every key. High contrast themes always do.</string>
+    <string name="ui_th_corners">Corners</string>
+    <string name="ui_th_corners_square">Square</string>
+    <string name="ui_th_corners_small">Small</string>
+    <string name="ui_th_corners_default">Medium</string>
+    <string name="ui_th_corners_round">Round</string>
+    <string name="ui_th_gap">Spacing</string>
+    <string name="ui_th_gap_tight">Tight</string>
+    <string name="ui_th_gap_default">Normal</string>
+    <string name="ui_th_gap_wide">Wide</string>
+
+    <string name="ui_th_photo_group">Your photo</string>
+    <string name="ui_th_photo_group_summary">Your own picture behind the keys, kept on this phone only.</string>
+    <string name="ui_th_photo_choose">Choose a photo</string>
+    <string name="ui_th_photo_choose_summary">Opens Android\'s photo picker, so Kaon sees only the picture you pick. Kaon keeps a small, softened copy in its private storage. It is never uploaded or backed up.</string>
+    <string name="ui_th_photo_replace">Choose another photo</string>
+    <string name="ui_th_photo_remove">Remove photo</string>
+    <string name="ui_th_photo_remove_summary">Deletes Kaon\'s copy. The keyboard goes back to the look you had before.</string>
+    <string name="ui_th_photo_dim">Dim photo</string>
+    <string name="ui_th_photo_blur">Soften photo</string>
+    <string name="ui_th_photo_blur_light">Light</string>
+    <string name="ui_th_photo_blur_medium">Medium</string>
+    <string name="ui_th_photo_blur_strong">Strong</string>
+    <string name="ui_th_photo_needs_photo">Choose a photo first.</string>
+    <string name="ui_th_photo_working">Preparing your photo…</string>
+    <string name="ui_th_photo_unreadable">That picture could not be opened. Try another one.</string>
+    <string name="ui_th_photo_too_small">That picture is too small. Pick one at least 64 pixels on each side.</string>
+    <string name="ui_th_photo_too_large">That picture is too large to open. Try another one.</string>
+
+    <string name="ui_th_search_corners">Square, small, medium or round keys.</string>
+    <string name="ui_th_search_gap">Tight, normal or wide space between the keys.</string>
+    <string name="ui_th_search_dim">How dark your photo is behind the keys.</string>
+    <string name="ui_th_search_blur">How soft your photo is behind the keys.</string>
+</resources>

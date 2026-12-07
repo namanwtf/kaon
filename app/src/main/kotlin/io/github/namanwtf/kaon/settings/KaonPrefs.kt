@@ -204,6 +204,27 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. A long press on the comma key offers Kaon's settings (and the emoji panel or other keyboards when they have no key). On by default. */
         const val COMMA_SETTINGS = "comma_settings"
 
+        /**
+         * String (0.1.9): the gallery theme the user picked (an id of ThemeGallery). Empty, the default, is the look of 0.1.8:
+         * Kaon or Material You as [DYNAMIC_COLOR] says, with [AMOLED_BLACK] in dark mode.
+         */
+        const val KEYBOARD_THEME = "keyboard_theme"
+
+        /** Boolean (0.1.9). Outline every key. Off by default (no outline, as in 0.1.8); high contrast themes always outline. */
+        const val KEY_BORDERS = "key_borders"
+
+        /** String (0.1.9): "square", "small", "default" or "round". How round the keys are; "default" is each theme's own. */
+        const val KEY_CORNERS = "key_corners"
+
+        /** String (0.1.9): "tight", "default" or "wide". The space between keys; "default" is 5 dp as in 0.1.8. */
+        const val KEY_GAP = "key_gap"
+
+        /** Int 20..80 (0.1.9). How much the user's photo is darkened behind the keys, in percent. */
+        const val PHOTO_DIM = "photo_dim"
+
+        /** String (0.1.9): "light", "medium" or "strong". How much the user's photo is softened behind the keys. */
+        const val PHOTO_BLUR = "photo_blur"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -214,6 +235,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             GESTURE_BACKSPACE_SLIDE,
             STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY, FEWER_EMOJI,
             VOICE_QUIET_SPEECH,
+            KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
         )
     }
 
@@ -297,6 +319,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val CLIPBOARD_SUGGEST = true
         const val COMMA_SETTINGS = true
         const val EMOJI_KEY = true
+        /** Empty: no gallery choice, the look of 0.1.8 (see [Keys.KEYBOARD_THEME]). */
+        const val KEYBOARD_THEME = ""
+        const val KEY_BORDERS = false
+        const val KEY_CORNERS = "default"
+        const val KEY_GAP = "default"
+        const val PHOTO_DIM = 40
+        const val PHOTO_BLUR = "light"
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -502,6 +531,26 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(Keys.COMMA_SETTINGS, Defaults.COMMA_SETTINGS)
         set(v) = put(Keys.COMMA_SETTINGS, v)
 
+    // ---- the theme gallery (0.1.9); the ids are checked where they are used (ThemeGallery, KeyCorners, KeyGap, PhotoBlur) ----
+    var keyboardTheme: String
+        get() = prefs.getString(Keys.KEYBOARD_THEME, Defaults.KEYBOARD_THEME) ?: Defaults.KEYBOARD_THEME
+        set(v) = put(Keys.KEYBOARD_THEME, v)
+    var keyBorders: Boolean
+        get() = prefs.getBoolean(Keys.KEY_BORDERS, Defaults.KEY_BORDERS)
+        set(v) = put(Keys.KEY_BORDERS, v)
+    var keyCorners: String
+        get() = prefs.getString(Keys.KEY_CORNERS, Defaults.KEY_CORNERS) ?: Defaults.KEY_CORNERS
+        set(v) = put(Keys.KEY_CORNERS, v)
+    var keyGap: String
+        get() = prefs.getString(Keys.KEY_GAP, Defaults.KEY_GAP) ?: Defaults.KEY_GAP
+        set(v) = put(Keys.KEY_GAP, v)
+    var photoDim: Int
+        get() = prefs.getInt(Keys.PHOTO_DIM, Defaults.PHOTO_DIM).coerceIn(MIN_PHOTO_DIM, MAX_PHOTO_DIM)
+        set(v) = put(Keys.PHOTO_DIM, v.coerceIn(MIN_PHOTO_DIM, MAX_PHOTO_DIM))
+    var photoBlur: String
+        get() = prefs.getString(Keys.PHOTO_BLUR, Defaults.PHOTO_BLUR) ?: Defaults.PHOTO_BLUR
+        set(v) = put(Keys.PHOTO_BLUR, v)
+
     /**
      * Restores every setting to its default. Every stored key is removed one by one instead of calling
      * [SharedPreferences.Editor.clear]: `clear()` only notifies change listeners from Android 11, while removed keys are
@@ -522,6 +571,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val FILE_NAME = "kaon_prefs"
         const val MIN_KEY_HEIGHT = 60
         const val MAX_KEY_HEIGHT = 150
+        const val MIN_PHOTO_DIM = 20
+        const val MAX_PHOTO_DIM = 80
 
         fun from(context: Context): KaonPrefs =
             KaonPrefs(context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE))

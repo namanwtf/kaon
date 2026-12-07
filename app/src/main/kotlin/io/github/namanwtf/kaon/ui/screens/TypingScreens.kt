@@ -53,6 +53,8 @@ import io.github.namanwtf.kaon.ui.components.SegmentedChoice
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.components.SliderRow
+import io.github.namanwtf.kaon.ui.components.SwitchRow
+import io.github.namanwtf.kaon.ui.state.ThemeChoice
 import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.state.GestureKind
 import io.github.namanwtf.kaon.ui.state.SettingGroups
@@ -262,7 +264,13 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             }
             if (Build.VERSION.SDK_INT >= UiThemeSpec.DYNAMIC_MIN_SDK) {
                 RowDivider()
-                PrefSwitchRow(model, R.string.ui_ap_dynamic, KaonPrefs::dynamicColor, summary = R.string.ui_ap_dynamic_summary)
+                // as in 0.1.8 the switch moves the keyboard between Kaon and Material You when one of them is in use
+                SwitchRow(
+                    title = stringResource(R.string.ui_ap_dynamic),
+                    checked = model.read { dynamicColor },
+                    onCheckedChange = { ThemeChoice.setDynamic(model.prefs, it) },
+                    summary = stringResource(R.string.ui_ap_dynamic_summary),
+                )
             }
             RowDivider()
             PrefSwitchRow(model, R.string.ui_ap_amoled, KaonPrefs::amoledBlack, summary = R.string.ui_ap_amoled_summary)
@@ -280,6 +288,14 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             )
         }
         }
+
+        // the theme gallery (0.1.9), after the mode its tiles follow: tiles drawn with each theme, the key shape, the user's photo
+        var photoWorking by remember { mutableStateOf(false) }
+        var photoProblem by remember { mutableStateOf<Int?>(null) }
+        val pickPhoto = rememberPhotoPicker(model) { working, problem -> photoWorking = working; photoProblem = problem }
+        ThemeGallerySection(model, pickPhoto)
+        KeyShapeSection(model)
+        PhotoSection(model, pickPhoto, photoWorking, photoProblem)
 
         SectionTitle(stringResource(R.string.ui_ap_section_size))
         SettingsGroup {

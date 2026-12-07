@@ -274,7 +274,7 @@ class EmojiPanelView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         // only within the view: the keyboard's column does not clip its children (previews rise into the strip), so drawColor
         // here would paint over the suggestion strip above the panel
-        paint.color = theme.background
+        paint.color = theme.paintedBackground
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
         drawGrid(canvas)
         drawTabs(canvas)

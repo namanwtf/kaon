@@ -98,6 +98,10 @@ internal object SpaceBarColors {
         return c
     }
 
-    fun main(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int = readable(theme.keyFill, theme.keyText, 0.55f, MAIN_CONTRAST)
-    fun variant(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int = readable(theme.keyFill, theme.keyText, 0.40f, VARIANT_CONTRAST)
+    fun main(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int = readable(fill(theme), theme.keyText, 0.55f, MAIN_CONTRAST)
+    fun variant(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int = readable(fill(theme), theme.keyText, 0.40f, VARIANT_CONTRAST)
+
+    /** The space bar as it looks: a see-through key of a gallery theme over the theme's background (opaque keys are unchanged). */
+    private fun fill(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int =
+        io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.over(theme.keyFill, theme.background or (0xFF shl 24))
 }

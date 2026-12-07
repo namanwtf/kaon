@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms for settings search: the theme gallery (comma separated, lower case). -->
+<resources>
+    <string name="ui_kw_gallery">themes, theme gallery, colours, colors, look, skin, style, background, gradient, wallpaper, picture, black, high contrast, accessibility, nature, kaon violet</string>
+    <string name="ui_kw_key_borders">key borders, outline, border, edges, key lines, separate keys</string>
+    <string name="ui_kw_key_corners">corners, rounded, round keys, square keys, key shape, radius</string>
+    <string name="ui_kw_key_gap">spacing, gap, space between keys, padding, key gap, compact, wide</string>
+    <string name="ui_kw_photo_choose">photo, picture, image, own photo, custom background, gallery image, wallpaper</string>
+    <string name="ui_kw_photo_dim">dim, darken, darkness, brightness, photo brightness</string>
+    <string name="ui_kw_photo_blur">blur, soften, soft, sharpness, photo blur</string>
+</resources>

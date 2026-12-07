@@ -237,7 +237,8 @@ fun SettingsApp(
                         versionName = versionName,
                         onOpenLicences = { nav = nav.push(Route.LICENCES) },
                         onOpenUrl = platform::openUrl,
-                        onReset = { prefs.resetAll() },
+                        // the photo theme's picture goes with the settings: nothing is kept that no setting uses
+                        onReset = { prefs.resetAll(); io.github.namanwtf.kaon.keyboard.theme.PhotoThemeStore.remove(context) },
                         onBack = { nav = nav.pop() },
                     )
                     Route.LICENCES -> LicencesScreen(platform::openUrl) { nav = nav.pop() }

@@ -10,6 +10,7 @@ import io.github.namanwtf.kaon.ui.state.registry.learnedSettings
 import io.github.namanwtf.kaon.ui.state.registry.pageEntries
 import io.github.namanwtf.kaon.ui.state.registry.privacySettings
 import io.github.namanwtf.kaon.ui.state.registry.statsSettings
+import io.github.namanwtf.kaon.ui.state.registry.themeSettings
 import io.github.namanwtf.kaon.ui.state.registry.typingSettings
 import io.github.namanwtf.kaon.ui.state.registry.updatesSettings
 import io.github.namanwtf.kaon.ui.state.registry.voiceSettings
@@ -55,6 +56,8 @@ object SettingsRegistry {
             statsSettings,
             //
             learnedSettings,
+            //
+            themeSettings,
         ).flatten()
     }
 

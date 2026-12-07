@@ -70,6 +70,7 @@ import io.github.namanwtf.kaon.keyboard.ShiftState
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
 import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
 import io.github.namanwtf.kaon.keyboard.VoiceStripStatus
+import io.github.namanwtf.kaon.keyboard.theme.BackdropDrawable
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -221,7 +222,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.themeObserver = { t ->
             sv.setTheme(t)
             pv.setTheme(t)
-            container?.setBackgroundColor(t.background)
+            container?.let { BackdropDrawable.applyTo(it, t) }
         }
 
         // on a big screen (an unfolded foldable, a tablet) this column keeps the strip and the keys at a comfortable width
@@ -465,7 +466,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             kv.setTheme(t, animateTheme)
             @Suppress("DEPRECATION")
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.window?.navigationBarColor = t.background
-            container?.setBackgroundColor(t.background)
+            container?.let { BackdropDrawable.applyTo(it, t) }
             applyNavigationBarAppearance(t)
         }
         if (session.numberRow != prefs.numberRow) {
