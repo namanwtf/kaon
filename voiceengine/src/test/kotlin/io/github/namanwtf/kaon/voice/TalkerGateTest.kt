@@ -149,14 +149,85 @@ class TalkerGateTest {
         h.filter(0.6f, 0.001f, 16f, 0.004f, inSpeech = false, syllableOnset = 6)
         assertTrue(h.takeStart())
         assertEquals(7 + 22 + 6 + 1, h.startBack)
-        // syllables further apart than CHAIN_FRAMES are separate phrases
+        // before the dictation's first utterance a longer pause still reaches back to the first word (up to MAX_BACK)...
         val k = TalkerGate()
         k.filter(0.2f, 0.001f, 2f, 0.004f, inSpeech = false, syllableOnset = 7)
         repeat(TalkerGate.CHAIN_FRAMES + 5) { k.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
         repeat(6) { k.filter(0.9f, 0.004f, 16f, 0f, inSpeech = false) }
         k.filter(0.6f, 0.001f, 16f, 0.004f, inSpeech = false, syllableOnset = 6)
         assertTrue(k.takeStart())
+        assertEquals(minOf(7 + TalkerGate.CHAIN_FRAMES + 5 + 6 + 1, TalkerGate.MAX_BACK), k.startBack)
+        // ...and after it, syllables further apart than CHAIN_FRAMES are separate phrases
+        repeat(5) { k.filter(0.9f, 0.004f, 16f, 0.004f, inSpeech = true) }
+        k.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) // the utterance ends
+        k.filter(0.2f, 0.001f, 16f, 0.004f, inSpeech = false, syllableOnset = 7)
+        repeat(TalkerGate.CHAIN_FRAMES + 5) { k.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
+        repeat(6) { k.filter(0.9f, 0.004f, 16f, 0f, inSpeech = false) }
+        k.filter(0.6f, 0.001f, 16f, 0.004f, inSpeech = false, syllableOnset = 6)
+        assertTrue(k.takeStart())
         assertEquals(6, k.startBack)
+    }
+
+    @Test fun tapsAndKnocksCountForNothing() {
+        val g = TalkerGate()
+        // a short syllable (onset to dip under SHORT_FRAMES) neither starts an utterance...
+        repeat(3) { g.filter(0.9f, 0.006f, 16f, 0f, inSpeech = false) }
+        g.filter(0.6f, 0.001f, 16f, 0.006f, inSpeech = false, syllableOnset = 1)
+        repeat(5) { g.filter(0.9f, 0.006f, 16f, 0f, inSpeech = false) }
+        assertFalse(g.takeStart())
+        // ...nor teaches the level
+        repeat(3) { g.filter(0.9f, 0.004f, 16f, 0.004f, inSpeech = true) }
+        repeat(5) { g.filter(0.9f, 0.04f, 16f, 0.04f, inSpeech = true, syllableOnset = 2) }
+        g.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false)
+        assertEquals(0.004f, g.level)
+    }
+
+    @Test fun clearSpokenSyllablesUnderTheRangeBringTheLevelBackDown() {
+        val g = TalkerGate()
+        utterance(g, 0.04f, 0.04f, 0.04f) // the user close, or three knocks the gain lifted
+        assertEquals(0.04f, g.level)
+        // three clear syllables the detector calls speech, 18 dB under, within 2 s: the user further away
+        repeat(3) {
+            repeat(4) { assertEquals(0f, g.filter(0.9f, 0.005f, 16f, 0f, inSpeech = false)) }
+            g.filter(0.3f, 0.002f, 16f, 0.005f, inSpeech = false, syllableOnset = 4, clarity = 20f)
+            repeat(4) { g.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
+        }
+        assertEquals(0.005f, g.level)
+        // and the user's next syllable starts an utterance that reaches back to the first of the three
+        repeat(3) { g.filter(0.9f, 0.005f, 16f, 0f, inSpeech = false) }
+        assertTrue(g.takeStart())
+        assertEquals(4 + 4 + 4 + 1 + 4 + 4 + 1 + 4 + 3, g.startBack)
+        // a murmur under the range (several voices further away) does not stand out of its own background: no way down
+        val h = TalkerGate()
+        utterance(h, 0.04f, 0.04f, 0.04f)
+        repeat(10) {
+            repeat(4) { h.filter(0.9f, 0.005f, 16f, 0f, inSpeech = false) }
+            h.filter(0.3f, 0.002f, 16f, 0.005f, inSpeech = false, syllableOnset = 4, clarity = 5f)
+            repeat(4) { h.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
+        }
+        assertEquals(0.04f, h.level)
+        // nor do syllables the detector did not call speech
+        val k = TalkerGate()
+        utterance(k, 0.04f, 0.04f, 0.04f)
+        repeat(10) {
+            repeat(4) { k.filter(0.2f, 0.005f, 16f, 0f, inSpeech = false) }
+            k.filter(0.2f, 0.002f, 16f, 0.005f, inSpeech = false, syllableOnset = 4, clarity = 20f)
+            repeat(4) { k.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
+        }
+        assertEquals(0.04f, k.level)
+        // nor does a voice that starts after a pause of more than 1.28 s from the user's last syllable: someone else
+        for ((pause, followed) in listOf(20 to true, 36 to true, 45 to false, 60 to false)) {
+            val m = TalkerGate()
+            utterance(m, 0.04f, 0.04f, 0.04f)
+            repeat(pause) { m.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
+            repeat(6) {
+                repeat(4) { m.filter(0.9f, 0.005f, 16f, 0f, inSpeech = false) }
+                m.filter(0.3f, 0.002f, 16f, 0.005f, inSpeech = false, syllableOnset = 4, clarity = 20f)
+                repeat(4) { m.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
+            }
+            assertEquals(if (followed) 0.005f else 0.04f, m.level, "after a pause of $pause frames")
+            assertFalse(!followed && m.takeStart(), "after a pause of $pause frames")
+        }
     }
 
     @Test fun resetForgetsTheUser() {

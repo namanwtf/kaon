@@ -66,13 +66,15 @@ class Endpointer(private val config: EndpointConfig = EndpointConfig()) {
     /**
      * Starts an utterance now, as [startFrames][EndpointConfig.startFrames] frames of speech would have (used when the
      * evidence for speech came later than its frames: [TalkerGate] confirms a lifted syllable when it has fallen again).
+     * [backFrames] more frames before them are kept for the utterance (its phrase began earlier); they count towards
+     * [maxUtteranceMs][EndpointConfig.maxUtteranceMs], so the utterance still fits the model's window.
      */
-    fun forceStart(): Event {
+    fun forceStart(backFrames: Int = 0): Event {
         if (inSpeech) return Event.NONE
         inSpeech = true
         quietFrames = 0
         runFrames = 0
-        speechFrames = config.startFrames
+        speechFrames = config.startFrames + backFrames.coerceAtLeast(0)
         return Event.SPEECH_STARTED
     }
 

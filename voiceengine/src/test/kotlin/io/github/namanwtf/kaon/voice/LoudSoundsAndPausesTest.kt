@@ -135,12 +135,10 @@ class LoudSoundsAndPausesTest {
             val what = "the user at $user after $name at $level"
             println("$what: on $on; off $off")
             assertEquals(EndReason.DONE, on.reason, "$what: on $on")
-            // all of the user's 9.5 s reaches the model, in as few utterances as without the gain
+            // all of the user's 9.5 s reaches the model, in as few utterances as without the gain (which also keeps the sound
+            // before the user when it started on it)
             assertTrue(on.seconds >= 9.5, "$what: on $on")
-            if (off.seconds >= 9.5) {
-                assertTrue(on.utterances.size <= off.utterances.size, "$what: on $on, off $off")
-                assertTrue(on.seconds >= off.seconds - 0.1, "$what: on $on, off $off")
-            }
+            if (off.seconds >= 9.5) assertTrue(on.utterances.size <= off.utterances.size, "$what: on $on, off $off")
         }
     }
 
@@ -161,6 +159,120 @@ class LoudSoundsAndPausesTest {
                 assertTrue(on.seconds >= 10.0, "$what: speech dropped: $on")
             }
         }
+    }
+
+    /** Short, sharp sounds (150 ms at 400 Hz), [count] of them 350 ms apart from [atMs], their loudest 32 ms at [rms]. */
+    private fun knocks(x: FloatArray, atMs: Int, count: Int, rms: Float) {
+        for (q in 0 until count) talk(x, atMs + q * 350, atMs + q * 350 + 150, rms, hz = 400.0, syllableMs = 150, periodMs = 150)
+    }
+
+    /** Checks that the user, talking for [userMs] in all, reached the model: most of it, in at most two utterances, and no less than without the gain. */
+    private fun assertHeard(what: String, on: Outcome, off: Outcome, userMs: Int) {
+        println("$what: on $on; off $off")
+        assertEquals(EndReason.DONE, on.reason, "$what: on $on")
+        assertTrue(on.utterances.size <= 2, "$what: on $on")
+        assertTrue(on.seconds >= 0.9 * userMs / 1000.0, "$what: on $on")
+        assertTrue(on.seconds >= off.seconds - 0.7, "$what: on $on, off $off")
+    }
+
+    @Test
+    fun sharpSoundsUnderTheGainsTargetBeforeTheUserDoNotLockThemOut() {
+        // the third review's probe: sounds quiet enough for the gain to lift (knocks, a dog) set the user's level; the user,
+        // quieter still, must bring it back down
+        for (user in listOf(0.004f, 0.008f)) for (level in listOf(0.02f, 0.05f)) for (count in listOf(3, 5)) {
+            val pcm = room(15 * rate)
+            knocks(pcm, 500, count, level)
+            val from = 600 + count * 350
+            talk(pcm, from, 11_000, user)
+            assertHeard("$count knocks at $level, then the user at $user", dictate(pcm, true), dictate(pcm, false), 11_000 - from)
+        }
+    }
+
+    @Test
+    fun sharpSoundsDuringQuietSpeechDoNotCutTheUserOff() {
+        for (level in listOf(0.02f, 0.03f, 0.05f)) {
+            val pcm = room(15 * rate)
+            talk(pcm, 500, 11_000, 0.004f)
+            knocks(pcm, 5_000, 5, level)
+            assertHeard("the user at 0.004, 5 barks at $level in the middle", dictate(pcm, true), dictate(pcm, false), 10_500)
+        }
+    }
+
+    @Test
+    fun aUserWhoPutsThePhoneDownIsStillHeard() {
+        // the third review's probe: the user starts close (lifted at gain 2-4) and carries on after putting the phone down,
+        // mid-sentence or after a pause
+        for ((near, far) in listOf(0.05f to 0.004f, 0.03f to 0.003f, 0.02f to 0.002f)) {
+            val pcm = room(15 * rate)
+            talk(pcm, 1_000, 6_000, near)
+            talk(pcm, 6_000, 11_000, far)
+            assertHeard("the user at $near, then at $far mid-sentence", dictate(pcm, true), dictate(pcm, false), 10_000)
+            // a pause within a phrase (0.5 or 1 s) while putting it down: the quieter speech follows on from the user's, and
+            // is theirs
+            for (pause in listOf(500, 1_000)) {
+                val paused = room(16 * rate)
+                talk(paused, 1_000, 6_000, near)
+                talk(paused, 6_000 + pause, 11_000 + pause, far)
+                assertHeard("the user at $near, a ${pause / 1000.0} s pause, then at $far", dictate(paused, true), dictate(paused, false), 10_000)
+            }
+            // after a long pause (1.5 s) it cannot be told from someone else who starts talking (the next test): not
+            // followed, as without the gain, until the user comes back within 12 dB of their level
+            val long = room(16 * rate)
+            talk(long, 1_000, 6_000, near)
+            talk(long, 7_500, 12_500, far)
+            val on = dictate(long, true)
+            val off = dictate(long, false)
+            println("the user at $near, a 1.5 s pause, then at $far: on $on; off $off")
+            assertEquals(EndReason.DONE, on.reason)
+            assertTrue(on.seconds >= off.seconds - 0.1, "on $on, off $off")
+        }
+    }
+
+    @Test
+    fun someoneElseWhoTalksAfterTheUserDoesNotTakeOver() {
+        // the fourth review's probe: the user at 0.014 (lifted about x5.7) from 0.5 to 4 s, then from 5.5 s one other voice in
+        // the quiet room, 14 or 18 dB under them, for 13.5 s; without the gain it is never heard
+        for (db in listOf(14, 18)) for (gap in listOf(1_000, 1_200, 1_300, 1_500, 2_500)) {
+            val pcm = room(22 * rate)
+            talk(pcm, 500, 4_000, 0.014f) // the last syllable ends at 3.92 s
+            talk(pcm, 3_920 + gap, 19_000, 0.014f * Math.pow(10.0, -db / 20.0).toFloat(), periodMs = 340)
+            val on = dictate(pcm, true)
+            val off = dictate(pcm, false)
+            println("the user, then one other voice $db dB under from ${gap / 1000.0} s after them: on $on; off $off")
+            // (1 s after the user's last syllable, as within a phrase, it is taken for them: docs/VOICE.md)
+            if (gap < 1_200) continue
+            assertEquals(EndReason.DONE, on.reason)
+            assertEquals(1, on.utterances.size, "the other voice started an utterance: $on")
+            assertTrue(on.seconds <= off.seconds + 0.5, "the other voice reached the model: on $on, off $off")
+        }
+    }
+
+    @Test
+    fun anUtteranceThatReachedBackStillFitsTheModelsWindow() {
+        // a quiet first word, a long pause, then 40 s of speech without one: the start reaches back to the first word, and
+        // the utterance is still cut at the endpointer's maximum, under Whisper's 30 s
+        val pcm = room(50 * rate)
+        talk(pcm, 1_000, 1_350, 0.004f, hz = 1_000.0, syllableMs = 350, periodMs = 350)
+        talk(pcm, 2_750, 45_000, 0.004f)
+        val on = dictate(pcm, true)
+        println("a first word, a 1.4 s pause, 42 s of speech: $on; lengths ${on.utterances.map { "%.2f".format(it.size / 16_000.0) }}; " +
+            "the first word's frames in the first utterance ${on.utterances.firstOrNull()?.let { firstWordFrames(it) }}")
+        assertTrue(on.utterances.first().let { firstWordFrames(it) } >= 9, "the start did not reach back to the first word: $on")
+        assertTrue(on.utterances.first().size >= 27 * rate, "cut at the maximum: $on")
+        for (u in on.utterances) assertTrue(u.size <= 30 * rate, "${u.size / 16_000.0} s is over the model's 30 s window")
+    }
+
+    @Test
+    fun tapsBeforeTheUserNeitherStartAnUtteranceNorReachIntoIt() {
+        // the third review's probe: a train of taps (60 ms, every 400 ms) at 0.006 before a quiet user speaks
+        val pcm = room(10 * rate)
+        var t = 300
+        while (t < 2_500) { talk(pcm, t, t + 60, 0.006f, hz = 1_000.0, syllableMs = 60, periodMs = 60); t += 400 }
+        talk(pcm, 3_000, 7_000, 0.006f)
+        val on = dictate(pcm, true)
+        println("taps, then the user at 0.006 from 3 s: $on; its taps in the first utterance ${on.utterances.firstOrNull()?.let { firstWordFrames(it) }}")
+        assertEquals(1, on.utterances.size, "$on")
+        assertTrue(on.seconds in 4.0..5.0, "the utterance is the user's 4 s and its preroll, not the taps: $on")
     }
 
     /** Frames of [x] (512 samples) whose 1 kHz component carries most of their energy: the first word's. */
@@ -189,7 +301,7 @@ class LoudSoundsAndPausesTest {
     fun aQuietFirstWordBeforeAPauseIsInTheUtterance() {
         // "Okay ... send a message": a first word (a 1 kHz tone, so it can be found in what the model gets) at 0.004 before the
         // gain has risen, a pause, then the rest at 220 Hz. The first word raises the gain; the detector hears the next one.
-        for (wordMs in listOf(200, 350)) for (pauseMs in listOf(300, 500, 700)) {
+        for (wordMs in listOf(200, 350)) for (pauseMs in listOf(300, 500, 700, 1_100, 1_400)) {
             val pcm = room(10 * rate)
             talk(pcm, 1_000, 1_000 + wordMs, 0.004f, hz = 1_000.0, syllableMs = wordMs, periodMs = wordMs)
             talk(pcm, 1_000 + wordMs + pauseMs, 6_000, 0.004f)
