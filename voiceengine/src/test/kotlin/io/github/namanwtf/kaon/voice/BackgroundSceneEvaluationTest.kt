@@ -55,6 +55,7 @@ class BackgroundSceneEvaluationTest {
         val atReview = SpeechGainAtReview(frame)
         val talker = TalkerGate()
         val chunk = FloatArray(frame * 4)
+        val heard = FloatArray(frame * 4)
         val probs = FloatArray(4)
         val starts = ArrayList<Int>()
         val ends = ArrayList<Int>()
@@ -69,9 +70,13 @@ class BackgroundSceneEvaluationTest {
             when (mode) {
                 Mode.OFF -> {}
                 Mode.AT_REVIEW -> { atReview.process(chunk, chunk.size); highest = maxOf(highest, atReview.gain) }
-                Mode.NOW -> { now.process(chunk, chunk.size); highest = maxOf(highest, now.gain) }
+                Mode.NOW -> {
+                    now.process(chunk, chunk.size)
+                    highest = maxOf(highest, now.gain)
+                    talker.prepare(now, scene.copyOfRange(pos, pos + chunk.size), chunk, heard, chunk.size, frame)
+                }
             }
-            val got = vad.process(chunk, chunk.size, probs)
+            val got = vad.process(if (mode == Mode.NOW) heard else chunk, chunk.size, probs)
             for (i in 0 until got) {
                 val p = if (mode == Mode.NOW) talker.filter(probs[i], now, i, ep.inSpeech) else probs[i]
                 val force = mode == Mode.NOW && talker.takeStart()
@@ -206,46 +211,18 @@ class BackgroundSceneEvaluationTest {
 
     @Test
     fun theRecordingAfterLoudSoundsAndADropIsHeard() {
-        // the emulator's lock-out scenes (QuietSpeech.lockouts, there through Silero) with the recording: three knocks at 0.05
-        // before the user at -34 dB, five barks at 0.03 during them, and the user close (-14 dB) then further away (-34 dB);
-        // the recording pauses for 1.1 s where the drop is, so the way back down must follow the user across that pause
+        // the emulator's lock-out scenes; the recording pauses for 1.1 s where the drop is, so the way back down must follow
+        // the user across that pause
         val jfk = jfk()
-        val lead = 16_000
-        val n = lead + jfk.size + 4 * 16_000
-        fun scaled(db: Double, from: Int = 0, to: Int = jfk.size) = FloatArray(to - from) { jfk[from + it] * Math.pow(10.0, db / 20).toFloat() }
-        fun knocks(at: Int, count: Int, level: Float): FloatArray {
-            val out = FloatArray(n)
-            val len = 150 * 16
-            for (q in 0 until count) for (i in 0 until len) {
-                val p = at + q * 350 * 16 + i
-                if (p < n) out[p] += level * 1.4142135f * kotlin.math.sin(Math.PI * i / len).toFloat() * kotlin.math.sin(2 * Math.PI * 400 * i / 16_000).toFloat()
-            }
-            return out
-        }
-        fun voiced(at: Int): BooleanArray {
-            val v = BooleanArray(n / 512)
-            var f = 0
-            while (f + 512 <= jfk.size) { if (BackgroundScenes.rms(jfk, f, f + 512) > 0.1f && (at + f) / 512 < v.size) v[(at + f) / 512] = true; f += 512 }
-            return v
-        }
-        fun mix(vararg parts: Pair<Int, FloatArray>): FloatArray {
-            val out = FloatArray(n)
-            for ((at, p) in parts) for (i in p.indices) if (at + i < n) out[at + i] += p[i]
-            return out
-        }
         fun heard(r: Run, v: BooleanArray): Double = v.indices.count { v[it] && r.covered.getOrElse(it) { false } }.toDouble() / v.count { it }
-        val room = BackgroundScenes.noise(n, 0.0002f, 11)
-        val split = 5 * 16_000
-        val scenes = listOf(
-            Triple("3 knocks at 0.05, then the user", mix(0 to room, 0 to knocks(4_000, 3, 0.05f), lead + 4_000 to scaled(-34.0)), voiced(lead + 4_000)),
-            Triple("the user, 5 barks at 0.03 at 5 s", mix(0 to room, lead to scaled(-34.0), 0 to knocks(lead + split, 5, 0.03f)), voiced(lead)),
-            Triple("the user close (-14 dB), then further away (-34 dB) from 5 s", mix(0 to room, lead to scaled(-14.0, 0, split), lead + split to scaled(-34.0, split)), voiced(lead)),
-        )
-        for ((name, scene, v) in scenes) {
-            val off = heard(run(scene, Mode.OFF), v)
-            val on = heard(run(scene, Mode.NOW), v)
-            println("loud sounds, the recording: $name: off heard ${"%.0f".format(off * 100)}%; on heard ${"%.0f".format(on * 100)}%")
-            assertTrue(on >= 0.9, "$name: on heard ${on * 100}%")
+        for (s in BackgroundScenes.lockouts(jfk)) {
+            val off = heard(run(s.pcm, Mode.OFF), s.user)
+            val on = heard(run(s.pcm, Mode.NOW), s.user)
+            println("loud sounds, the recording: ${s.name}: off heard ${"%.0f".format(off * 100)}%; on heard ${"%.0f".format(on * 100)}%")
+            assertTrue(on >= off, "${s.name}: on heard ${on * 100}%, off ${off * 100}%")
+            // the user after the knocks with no pause is followed down and lifted; after a 1.5 s pause they are not, and
+            // count as with the switch off
+            if (s.lifted) assertTrue(on >= 0.9, "${s.name}: on heard ${on * 100}%")
         }
     }
 }

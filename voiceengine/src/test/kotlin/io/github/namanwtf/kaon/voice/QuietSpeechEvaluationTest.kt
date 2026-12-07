@@ -61,6 +61,7 @@ class QuietSpeechEvaluationTest {
         val gain = SpeechGain(frame)
         val talker = TalkerGate()
         val chunk = FloatArray(frame * 4)
+        val heard = FloatArray(frame * 4)
         val probs = FloatArray(4)
         val preroll = cfg.prerollMs / cfg.frameMs + cfg.startFrames
         val covered = BooleanArray(scene.size / frame)
@@ -73,8 +74,12 @@ class QuietSpeechEvaluationTest {
         var pos = 0
         while (pos + chunk.size <= scene.size) {
             System.arraycopy(scene, pos, chunk, 0, chunk.size)
-            if (boost) { gain.process(chunk, chunk.size); maxGain = maxOf(maxGain, gain.gain) }
-            val got = vad.process(chunk, chunk.size, probs)
+            if (boost) {
+                gain.process(chunk, chunk.size)
+                maxGain = maxOf(maxGain, gain.gain)
+                talker.prepare(gain, scene.copyOfRange(pos, pos + chunk.size), chunk, heard, chunk.size, frame)
+            }
+            val got = vad.process(if (boost) heard else chunk, chunk.size, probs)
             for (i in 0 until got) {
                 val fi = f0 + i
                 val p = if (boost) talker.filter(probs[i], gain, i, ep.inSpeech) else probs[i]

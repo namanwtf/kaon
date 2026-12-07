@@ -70,20 +70,41 @@ class TalkerGateTest {
         g.filter(0.1f, 0.0002f, 8f, 0f, inSpeech = false)
     }
 
-    @Test fun soundWellUnderTheUsersLevelNeitherKeepsAnUtteranceOpenNorStartsOne() {
+    @Test fun soundWellUnderTheUsersLevelCountsOnlyAsWithoutTheGain() {
         val g = TalkerGate()
         utterance(g, 0.004f, 0.005f, 0.006f)
         val level = g.level
         assertEquals(0.005f, level, "the median of the last three")
-        // inside the next utterance and while waiting: under a quarter of the level (12 dB) is not speech
-        assertEquals(0f, g.filter(0.9f, level * 0.24f, 8f, 0f, inSpeech = true))
+        // under a quarter of the level (12 dB) the detector heard the frame without the gain (TalkerGate.prepare): its
+        // verdict passes unchanged, inside an utterance and while waiting, and the gate adds nothing to it
+        assertEquals(0.1f, g.filter(0.1f, level * 0.24f, 8f, 0f, inSpeech = true))
+        assertEquals(0.9f, g.filter(0.9f, level * 0.24f, 8f, 0f, inSpeech = true), "what the detector heard unaided stays heard")
         assertEquals(0.9f, g.filter(0.9f, level * 0.26f, 8f, 0f, inSpeech = true))
-        repeat(40) { assertEquals(0f, g.filter(0.9f, level * 0.2f, 8f, 0f, inSpeech = false)) }
-        // a quiet syllable under the gate (someone else) neither starts an utterance nor moves the level
-        repeat(5) { g.filter(0.9f, level * 0.2f, 8f, 0f, inSpeech = false) }
-        g.filter(0.9f, level * 0.05f, 8f, level * 0.2f, inSpeech = false)
+        repeat(40) { assertEquals(0.1f, g.filter(0.1f, level * 0.2f, 8f, 0f, inSpeech = false)) }
+        // a quiet syllable under the gate (someone else) does not start an utterance on the gate's word, nor move the level
+        repeat(5) { g.filter(0.1f, level * 0.2f, 8f, 0f, inSpeech = false) }
+        g.filter(0.1f, level * 0.05f, 8f, level * 0.2f, inSpeech = false)
         assertFalse(g.takeStart())
         assertEquals(level, g.level)
+        // and the frames [prepare] marked as heard without the gain pass unchanged whatever their level
+        assertEquals(0.7f, g.filter(0.7f, level, 8f, 0f, inSpeech = false, unboosted = true))
+    }
+
+    @Test fun aFrameHeldBackCountsAtLeastAsMuchAsTheQuieterOneTheDetectorHeardUnaided() {
+        // a user right at the edge of the range: the quieter frames of a syllable reach the detector without the gain, its
+        // loudest is lifted and held back while waiting. Held, it still counts as much as the unaided frame before it, so
+        // the endpointer sees the run of speech the switch off would have seen
+        val g = TalkerGate()
+        utterance(g, 0.047f, 0.047f, 0.047f)
+        assertEquals(0.52f, g.filter(0.52f, 0.0104f, 1.7f, 0f, inSpeech = false, unboosted = true))
+        assertEquals(0.52f, g.filter(0.8f, 0.0119f, 1.7f, 0f, inSpeech = false, unboosted = false), "held, but not below 0.52")
+        assertEquals(0.55f, g.filter(0.55f, 0.0110f, 1.7f, 0f, inSpeech = false, unboosted = true))
+        // a held frame quieter than that unaided one says nothing beyond the gate's own rule
+        g.filter(0.6f, 0.0110f, 1.7f, 0f, inSpeech = false, unboosted = true)
+        assertEquals(0f, g.filter(0.9f, 0.0105f, 1.7f, 0f, inSpeech = false, unboosted = false))
+        // and with no frame heard unaided yet, a held frame stays held
+        val h = TalkerGate()
+        assertEquals(0f, h.filter(0.9f, 0.004f, 8f, 0f, inSpeech = false))
     }
 
     @Test fun theLevelNeverFallsDuringAnUtteranceAndFollowsTheUserBetweenThem() {
@@ -182,14 +203,15 @@ class TalkerGateTest {
         assertEquals(0.004f, g.level)
     }
 
-    @Test fun clearSpokenSyllablesUnderTheRangeBringTheLevelBackDown() {
+    @Test fun clearSyllablesUnderTheRangeBringTheLevelBackDown() {
         val g = TalkerGate()
         utterance(g, 0.04f, 0.04f, 0.04f) // the user close, or three knocks the gain lifted
         assertEquals(0.04f, g.level)
-        // three clear syllables the detector calls speech, 18 dB under, within 2 s: the user further away
+        // three clear syllables 18 dB under, within 2 s, following on from the user: the user further away (the detector
+        // hears them without the gain, and with the switch off would not have called them speech)
         repeat(3) {
-            repeat(4) { assertEquals(0f, g.filter(0.9f, 0.005f, 16f, 0f, inSpeech = false)) }
-            g.filter(0.3f, 0.002f, 16f, 0.005f, inSpeech = false, syllableOnset = 4, clarity = 20f)
+            repeat(4) { assertEquals(0.1f, g.filter(0.1f, 0.005f, 16f, 0f, inSpeech = false)) }
+            g.filter(0.1f, 0.002f, 16f, 0.005f, inSpeech = false, syllableOnset = 4, clarity = 20f)
             repeat(4) { g.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
         }
         assertEquals(0.005f, g.level)
@@ -206,15 +228,6 @@ class TalkerGateTest {
             repeat(4) { h.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
         }
         assertEquals(0.04f, h.level)
-        // nor do syllables the detector did not call speech
-        val k = TalkerGate()
-        utterance(k, 0.04f, 0.04f, 0.04f)
-        repeat(10) {
-            repeat(4) { k.filter(0.2f, 0.005f, 16f, 0f, inSpeech = false) }
-            k.filter(0.2f, 0.002f, 16f, 0.005f, inSpeech = false, syllableOnset = 4, clarity = 20f)
-            repeat(4) { k.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
-        }
-        assertEquals(0.04f, k.level)
         // nor does a voice that starts after a pause of more than 1.28 s from the user's last syllable: someone else
         for ((pause, followed) in listOf(20 to true, 36 to true, 45 to false, 60 to false)) {
             val m = TalkerGate()

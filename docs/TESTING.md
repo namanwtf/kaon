@@ -158,14 +158,16 @@ The same test measures "Hear quieter speech" with the real Silero detector and t
 `speechSampleForDeviceTests`, never into the app) made 0 to -44 dB quieter goes through Silero with the gain stage off and on,
 through Silero with background sound (talkers with no user, babble or a fan after a quiet user), through Silero at four
 caps of the gain (x8 to x16: when quiet speech starts, whether talkers or a distant voice start), through Silero after
-knocks, during barks and after a 20 dB drop (`theVoiceDetectorWithTheBoostAfterLoudSoundsAndADrop`: the share of the
+knocks (also after a 1.5 s pause), during barks and after a 20 dB drop (`theVoiceDetectorWithTheBoostAfterLoudSoundsAndADrop`: the share of the
 speech heard, on against off), and through three whole
 dictations (`FileSessions`, the samples fed by a fake microphone: 0 dB off, -26 and -32 dB on): speech detected or not, the
 transcript and its word error rate, as lines starting with "quiet speech" in the same report. Results: docs/VOICE.md,
 "Hearing quieter speech". The JVM side of it is `QuietSpeechEvaluationTest`, `BackgroundSceneEvaluationTest` and
 `LoudSoundsAndPausesTest` (a loud sound before or in the middle of quiet speech, knocks, barks and taps under the gain's
 target, a user who drops by 20 dB, someone else who talks after the user, an utterance that reaches back kept under 30 s,
-a quiet first word before a pause, through the whole session) in `:voiceengine`.
+a quiet first word before a pause, through the whole session) and `TheGainNeverHearsLessTest` (over all of those scenes and
+the background ones, with the energy detector and a more sensitive stand-in for Silero: the switch on gives the model all
+of the user's speech the switch off does) in `:voiceengine`.
 
 ## Screenshots
 

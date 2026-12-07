@@ -94,6 +94,7 @@ object QuietSpeech {
     fun detect(detector: SpeechDetector, scene: FloatArray, boost: Boolean, maxGain: Float = SpeechGain.MAX_GAIN): Detection {
         val frame = detector.frameSize
         val chunk = FloatArray(frame * 4)
+        val heard = FloatArray(frame * 4)
         val probs = FloatArray(4)
         val gain = SpeechGain(frame, maxGain)
         val talker = TalkerGate()
@@ -110,8 +111,11 @@ object QuietSpeech {
         detector.reset()
         while (pos + chunk.size <= scene.size) {
             System.arraycopy(scene, pos, chunk, 0, chunk.size)
-            if (boost) gain.process(chunk, chunk.size)
-            val n = detector.process(chunk, chunk.size, probs)
+            if (boost) {
+                gain.process(chunk, chunk.size)
+                talker.prepare(gain, scene.copyOfRange(pos, pos + chunk.size), chunk, heard, chunk.size, frame)
+            }
+            val n = detector.process(if (boost) heard else chunk, chunk.size, probs)
             for (i in 0 until n) {
                 if (probs[i] >= 0.5f) speech++
                 if (probs[i] > max) max = probs[i]
@@ -203,7 +207,8 @@ object QuietSpeech {
     /**
      * The third review's lock-out scenes, with the recording as the user (speech at RMS 0.0043, -34 dB, unless said otherwise)
      * in a -74 dBFS room, and which frames of the scene are the user's clearly voiced ones: sharp sounds the gain lifts
-     * before the user, during them, and the user starting close (-14 dB) and carrying on further away (-34 dB) from 5 s.
+     * before the user, during them, and the user starting close (-14 dB) and carrying on further away (-34 dB) from 5 s; and
+     * (the fifth review) the knocks, 1.5 s, then the user, whom the gate does not lift: Silero must hear them unaided.
      */
     class Lockout(val name: String, val pcm: FloatArray, val voiced: BooleanArray)
 
@@ -233,6 +238,8 @@ object QuietSpeech {
             Lockout("3 knocks at 0.05, then the user", mix(n, 0 to room, 0 to knocks(4_000, 3, 0.05f), lead + 4_000 to scaled(-34.0)), voiced(lead + 4_000)),
             Lockout("the user, 5 barks at 0.03 at 5 s", mix(n, 0 to room, lead to scaled(-34.0), 0 to knocks(lead + split, 5, 0.03f)), voiced(lead)),
             Lockout("the user close (-14 dB), then further away (-34 dB) from 5 s", drop, voiced(lead)),
+            // the knocks set the level, and after a 1.5 s pause the user is not lifted: heard as without the gain
+            Lockout("3 knocks at 0.05, 1.5 s, then the user", mix(n, 0 to room, 0 to knocks(4_000, 3, 0.05f), 41_600 to scaled(-34.0)), voiced(41_600)),
         )
     }
 
