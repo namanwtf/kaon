@@ -1,5 +1,77 @@
 # Changelog
 
+## 0.1.7
+
+Fixes for what did not work well on a real phone in 0.1.6, and voice typing built into the keyboard. Everything that worked in
+0.1.6 still works. Every new default has a setting that brings back the 0.1.6 behaviour, and a setting you chose yourself is
+kept. As before, nothing here has been tried on a real foldable phone; it is checked by unit tests and by the emulators in CI.
+
+### Added
+
+- **Voice typing is built into the keyboard.** No second app is needed. The first time you tap the mic, Kaon asks for the
+  microphone (Android's own dialog), then offers to download the speech model once (about 57 MB, from Kaon's own GitHub
+  release `voice-models-1`). Each file is checked against the SHA-256 built into the app before it is used, and it stays on
+  the phone. Speech is turned into text on the phone and is never sent anywhere. The model is loaded only while you dictate.
+  Settings, Voice typing shows the model's state, with **Download speech model** and **Remove speech model**.
+- **Slide left from backspace to delete words.** Put your finger on backspace and slide left: each half key more selects one
+  more word, sliding back gives words back, and lifting deletes them in one step (undo can bring them back). A tap and a
+  held backspace work as before. Setting: Settings, Gestures, **Slide left from backspace to delete words** (on).
+- **A long flick up toward the suggestion bar** now picks the key's word, also with swipe typing on. Before, a long thumb
+  flick from a lower row was taken for a swipe. A long flick from a key that has no word types nothing.
+- **Recently copied text in the suggestion bar.** Text you copied in the last minute is offered once as a chip when the
+  keyboard opens. Never in password or private (incognito) fields. Card numbers, IBANs, long codes and text an app marks as
+  sensitive are shown only as "Paste". Nothing is stored. Setting: Settings, Privacy, **Show recently copied text** (on).
+
+### Changed (new defaults)
+
+- **The suggestion bar shows words and the mic sits at its right end** (left in right-to-left languages). In 0.1.6 the bar
+  could look like an empty black band: the keys' background was painted over it. With nothing to suggest, the bar offers
+  likely next words. Setting: Settings, Voice typing, **Mic in the suggestion bar** (on); off puts the mic key back on the bottom
+  row.
+- **An emoji key takes the mic key's place on the bottom row.** Setting: Settings, Typing, **Emoji key on the bottom row** (on). With both
+  this and the bar's mic off, the bottom row is the 0.1.6 one.
+- **Long-press the comma for Settings**, as on other keyboards. The comma's menu starts with the comma itself, so holding
+  and letting go still types a comma. Setting: Settings, Typing, **Settings on the comma key** (on). Hold-to-move-the-caret works on keys
+  without a long-press menu, so the comma now opens its menu instead.
+- **With one language there is no globe key and no language name on the space bar.** The space bar gets the globe's room.
+  The comma's menu (on the letters and the symbols page) offers "Choose keyboard" instead, and Settings, Appearance, **Full
+  name on the space bar** is greyed out and says why. Setting: Settings, Languages, **Globe key and language name with one
+  layout** (off).
+- **The flick-up words follow the sentence.** A key shows a word only when that word is likely here; keys with no likely word
+  stay empty instead of showing a random frequent word. Spam-like and offensive words are never offered unprompted. Setting:
+  Settings, Gestures, **Fill every key with a word** (off) brings back the 0.1.6 rule.
+- **With auto-capitalisation off, the words at the start of a sentence stay lower case**, in the flick-up words and in the
+  suggestion bar (in 0.1.6 the bar's sentence starters were capitalised anyway).
+- **The toolbar button (Emoji and Settings) is off by default**, now that emoji and Settings have their own keys. If you
+  switched it on yourself, it stays on.
+- **The keyboard now holds the microphone permission** (`RECORD_AUDIO`). Android asks the first time you tap the mic, never
+  before. The microphone is open only after you tap the mic, with the keyboard on screen. It stops when the dictation ends,
+  when the keyboard hides or when the screen goes off. There is still no foreground service and nothing runs at boot.
+
+### Fixed
+
+- **Tapping the mic could do nothing.** There were several silent ways out: a field that takes no dictation, a connection to
+  the add-on that never answered, and an add-on that had never been allowed the microphone. Every tap now ends in something
+  you can see: dictation, a message, or the setup screen.
+- **A voice crash guard could switch voice typing off by mistake**, for example when Android closed Kaon for memory. Only a
+  real crash switches the model off now; you can tap **Try again** after one. If Android closes Kaon three times in a row while
+  the speech or swipe model is loading for the first time, the model is switched off too, so a phone low on memory is not
+  stuck in a loop.
+
+### The Kaon Voice add-on
+
+- New users do not need it. If you already have it, nothing is switched on your behalf: until the speech model is downloaded,
+  the setup screen offers **Use the Kaon Voice app for now** (also a switch in Settings, Voice typing: **Use Kaon Voice for now**). Once the model is there, Settings, Voice typing says the add-on
+  can be uninstalled, with a button to its App info page.
+
+### Known limits
+
+- The feel of the long flick, the backspace slide, the mic permission dialog and the copied-text chip has not been tried on a
+  real phone. Neither have the speech model's speed and memory on a phone; on the emulator it uses about 136 MB more while
+  you dictate, and it is freed afterwards.
+- Folding or unfolding during a dictation is meant to keep it going; this is not verified on a real foldable.
+- The flick-up words were tuned on English and Hinglish. Other languages fall back to their most common short words.
+
 ## 0.1.6
 
 The biggest batch so far: an emoji panel, a typing stats screen, a search box in Settings, Hinglish, a calmer layout on big
