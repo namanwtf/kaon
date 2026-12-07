@@ -104,4 +104,43 @@ class SealedEmojiStoreTest {
         assertNull(raw("recents"))
         assertNull(raw("tones"))
     }
+
+    @Test
+    fun aListThatCouldNotBeReadIsNeverReplacedEvenWhenSealingWorks() {
+        EmojiStore(prefs, sealer).apply {
+            addRecent("😀")
+            setTone("👋", 2)
+        }
+        val before = raw("recents")
+        val tonesBefore = raw("tones")
+        val flaky = FakeSealer().apply { openUnavailable = true } // the same key: opening fails now, sealing works
+        val store = EmojiStore(prefs, flaky)
+        store.addRecent("🍕")
+        store.removeRecent("😀")
+        store.setTone("✋", 1)
+        assertEquals(before, raw("recents"), "not replaced by a list that lacks what could not be read")
+        assertEquals(tonesBefore, raw("tones"))
+        flaky.openUnavailable = false
+        store.addRecent("🍕")
+        assertEquals(listOf("🍕", "😀"), store.recents())
+        assertEquals(2, EmojiStore(prefs, sealer).tone("👋"))
+    }
+
+    @Test
+    fun whileTheKeyIsNotReadyNothingWaitsForTheKeystoreAndNothingIsWritten() {
+        EmojiStore(prefs, sealer).addRecent("😀")
+        val before = raw("recents")
+        val cold = FakeSealer().apply { ready = false }
+        val store = EmojiStore(prefs, cold)
+        assertEquals(emptyList(), store.recents())
+        store.addRecent("🍕")
+        store.setTone("👋", 1)
+        assertEquals(0, cold.opens + cold.seals, "the main thread never used the Keystore")
+        assertTrue(cold.prepares > 0, "the key is prepared in the background")
+        assertEquals(before, raw("recents"))
+        cold.ready = true
+        assertEquals(listOf("😀"), store.recents())
+        store.addRecent("🍕")
+        assertEquals(listOf("🍕", "😀"), EmojiStore(prefs, sealer).recents())
+    }
 }

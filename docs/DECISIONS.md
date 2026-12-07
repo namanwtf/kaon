@@ -208,9 +208,21 @@ the microphone is open. What runs is the same code the add-on ran, and nothing o
 *Decision.* Everything Kaon learns (learned words, emoji recents and tones, and the new personal details) is written encrypted:
 AES-256-GCM with a random data key, which is stored only wrapped by a non-exportable Android Keystore key (StrongBox when the
 phone has it, else the TEE). Details and the threat model: [PRIVACY.md](PRIVACY.md). Email addresses, phone numbers and postal
-addresses are learned from fields whose input type says what they are, once the same value was used twice, and offered only
-in matching fields (an email address in a text field only after an `@`). The setting "Learn email addresses, phone numbers and
-addresses" (on) turns it off without deleting; a separate Delete action deletes.
+addresses are learned only in fields whose input type says what they are (an email address only in an email field), only when
+the user typed most of the value on the keys (never pasted or autofilled), once per value per visit, once the same value was
+used twice; never in search fields or while the phone is locked. They are offered only in matching fields (a learned email
+address also in a text field, only after an `@`). The setting "Learn email addresses, phone numbers and addresses" (on) turns
+it off without deleting; a separate Delete action deletes.
+
+*Why the data key is replaced so reluctantly.* Every learned file depends on `vault.key`. Android throws
+`UnrecoverableKeyException` and other Keystore exceptions for passing faults too (a busy or restarting keystore daemon), so
+treating any of them as "the key is gone" would erase everything the user taught Kaon after one bad moment. Only a key the
+Keystore certainly does not have counts as lost; a key that is there but does not open the file is acted on only when a later
+run sees it again, and the old wrapped key is always kept as `vault.key.old`.
+
+*Why learned data does not move to a new phone.* The key cannot leave the old phone's Keystore, so a transferred copy could
+not be opened; the data extraction rules leave it out of backups and device transfer, and Export and Import move the words.
+Personal details are deliberately not exported.
 
 *Why envelope encryption.* A Keystore call costs milliseconds (more in StrongBox); with the data key unwrapped once per process,
 a save is a software AES pass over a few kilobytes, on the saves that already existed.

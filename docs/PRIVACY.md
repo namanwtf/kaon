@@ -1,9 +1,10 @@
 # What Kaon keeps, and how it is protected
 
 Kaon learns from what you type so that its suggestions fit you. Everything it learns stays on the phone: no learning code
-reaches the network (the boundary is checked in CI, see [TESTING.md](TESTING.md)), and `android:allowBackup="false"` keeps
-it out of Android's cloud and adb backups. After 0.1.8, what it learns is also **encrypted on the phone's storage**. This page
-says what is kept, how it is encrypted, and what that does and does not protect against.
+reaches the network (the boundary is checked in CI, see [TESTING.md](TESTING.md)), `android:allowBackup="false"` keeps it
+out of Android's cloud and adb backups, and data extraction rules (`res/xml/data_extraction_rules.xml`) leave it out of a
+device-to-device transfer too. After 0.1.8, what it learns is also **encrypted on the phone's storage**. This page says what
+is kept, how it is encrypted, and what that does and does not protect against.
 
 ## What is kept
 
@@ -13,6 +14,8 @@ says what is kept, how it is encrypted, and what that does and does not protect 
 | Learned email addresses, phone numbers and postal addresses | `files/learned/personal.sealed` | encrypted |
 | Recent emoji and the skin tone chosen per emoji | `shared_prefs/kaon_emoji.xml`, values `recents` and `tones` | encrypted (each value) |
 | The wrapped data key (see below) | `files/learned/vault.key` | wrapped by the Keystore key |
+| The previous wrapped data key, kept when it had to be replaced | `files/learned/vault.key.old` | wrapped by the Keystore key |
+| A note that the data key did not open in a run (a random run id, nothing else) | `files/learned/vault.key.lost` | plain, holds no data |
 | Typing stats: whole-number totals (words typed, letters, emoji picked...) | `shared_prefs/kaon_stats.xml` | plain, on purpose (below) |
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
@@ -21,10 +24,19 @@ phone can draw), the downloaded voice model and update files. The clipboard chip
 in memory only, as before: nothing of them is written anywhere.
 
 Never learned, anywhere: text typed in password fields, in fields that ask for no personalised learning
-(`IME_FLAG_NO_PERSONALIZED_LEARNING`) or no suggestions, and anything while **Never learn** is on. Never kept as a personal
-detail: card numbers (12 to 19 digits that pass the Luhn check), IBAN-shaped account numbers, runs of 12 or more digits,
-one-time codes (bare numbers of 8 digits or fewer), and long mixed letter-and-digit tokens such as keys and hashes. The word
-dictionary keeps its own rule: it never stores email addresses, numbers or web addresses as words.
+(`IME_FLAG_NO_PERSONALIZED_LEARNING`) or no suggestions, and anything while **Never learn** is on. The word dictionary keeps
+its own rule: it never stores email addresses, numbers or web addresses as words.
+
+Never kept as a personal detail:
+
+* In a phone field, a phone number must have 9 to 15 digits, with a `+` only at the start and only spaces, dashes, dots,
+  slashes or brackets between the digits. Refused: **8 digits or fewer**, whatever is between them (a one-time code:
+  `123456`, `1234 5678`); **12 digits or more without a `+` at the start** (an ID, account or card number: `123456789012`);
+  and anything **card-shaped**: three or four groups of four digits separated by spaces or dashes, optionally followed by a
+  last group of one to four digits (`4111 1111 1111 1111`, `4111-1111-1111-111`), whether or not it passes the Luhn check.
+* In an email or address field: card numbers (12 to 19 digits that pass the Luhn check, spaces or dashes between them
+  allowed), IBAN-shaped account numbers, runs of 12 or more digits, and tokens (20 or more letters and digits in a row that
+  mix both, such as keys and hashes).
 
 ## How it is encrypted
 
@@ -34,12 +46,16 @@ Envelope encryption, so that a save costs no trip to secure hardware:
   in StrongBox when the phone has it (`FEATURE_STRONGBOX_KEYSTORE`), otherwise in the TEE. Its key material never leaves the
   secure hardware; the app can only ask the hardware to use it.
 * A random 256-bit **data key** encrypts the files, in software, with AES-256-GCM. The data key is stored only wrapped
-  (encrypted) by the master key, in `vault.key`. It is unwrapped once per process, the first time learned data is read
-  (normally on the background thread that loads the dictionary), and kept in memory while the keyboard runs.
+  (encrypted) by the master key, in `vault.key`: a version byte (1), the 12-byte IV the Keystore chose, then the encrypted key
+  and its 16-byte tag. It is unwrapped once per process, on a background thread started when the keyboard is created, and
+  kept in memory while the keyboard runs. The keyboard's main thread never waits for the Keystore: until the key is ready,
+  the emoji panel shows the recent emoji it already read (or none) and writes nothing, and the learned words and personal
+  details are read on their own background threads as before.
 * Each file is `KAONSEAL` (8 bytes), a format version (1), a fresh random 12-byte IV, then the ciphertext with its 16-byte
   tag. The header and a label (`userdict:en`, `personal`, `emoji:recents`...) are authenticated, so a file copied over another
   one, or changed by a single bit, does not open. A preference value is `kaon-sealed:` and the same blob in Base64.
-* Files are written to a temporary file and renamed into place, so a crash mid-write never leaves half a file. Encryption
+* Files are written to a temporary file, synced to the disk, and renamed into place, so a crash or a power cut mid-write
+  never leaves half a file (the wrapped data key included). Encryption
   happens only on the saves Kaon already made, about 30 seconds after the last change or when the keyboard hides: no extra
   writes, timers or background work.
 
@@ -51,11 +67,26 @@ encrypted copy cannot be written yet, the plain file stays until it can.
 
 ### When something goes wrong
 
-* **The key is gone** (the Keystore was reset, or the files were copied to another phone) **or a file is damaged**: that
-  file starts fresh, empty, and is replaced at the next save. Kaon never crashes and never retries in a loop; a new data key is
-  made once.
-* **The Keystore cannot be used right now** (a transient error): nothing on the disk is touched. Kaon keeps learning in
-  memory for that run and tries the file again the next time it starts; it never writes over a file it could not open.
+`vault.key` is what every learned file depends on, so it is replaced only when what it protects is certainly gone:
+
+* **The Keystore fails** (any exception it throws, `UnrecoverableKeyException` included, which Android also throws for passing
+  errors; or a key it lists but does not return): nothing on the disk is touched. That file is **held**: Kaon keeps learning
+  in memory, never writes over a file it could not open, and asks the Keystore again only after a pause, 2 seconds at first
+  and doubling while it keeps failing, up to 5 minutes. Email addresses, phone numbers and addresses are read again when the
+  keyboard opens in a field where they can be offered, or the settings ask, after a pause of 30 seconds at first, doubling up to 10 minutes; once the read
+  works, what was learned meanwhile is merged with the file and saved, and what you removed meanwhile stays removed. When the
+  keyboard is closed for good the held copy in memory is let go, and the next start reads the file afresh. A held language
+  of learned words is read again once the keyboard has been closed and started again; until then the settings say it cannot
+  be read, and export and import stop.
+* **The Keystore says it has no key** (it was reset, or the files were copied to another phone): a new data key is made at
+  once, the old wrapped one is kept as `vault.key.old`, and every older file starts fresh, empty, replaced at its next save.
+* **The key is there but does not open `vault.key`** (the file is damaged): nothing is replaced in that run; the run is
+  noted in `vault.key.lost`. Only if a later run finds the same, a new data key is made (the old one again kept as
+  `vault.key.old`). A data key that opens again removes the note.
+* **A file is damaged** (it does not open, or it is neither encrypted nor exactly the plain format of 0.1.8): that file
+  starts fresh and is replaced at the next save. A cut-off or zeroed file is never taken for plain data.
+
+Kaon never crashes on any of these and never retries in a loop.
 
 ### Why the key does not require the phone to be unlocked
 
@@ -67,7 +98,9 @@ or force the data to wait in plain text. The cost is stated below.
 
 * **Files copied off the phone**: a forensic image, a copy taken through a broken or unlocked bootloader, a chip read, or a
   backup made by any route that copies the app's files. Without the phone's secure hardware the files are random bytes.
-* **adb backup and cloud backup**: excluded anyway (`allowBackup="false"`), and encrypted even if a vendor tool copied them.
+* **adb backup, cloud backup and device-to-device transfer**: excluded anyway (`allowBackup="false"`, and data extraction
+  rules that leave out `files/learned/` and `kaon_emoji.xml` from both cloud backup and device transfer), and encrypted even
+  if a vendor tool copied them.
 * **Root file browsing that copies files elsewhere**: the copy cannot be opened on another device or after the Keystore
   is reset.
 * **Before the first unlock after a restart**, Android's own file-based encryption keeps the app's storage locked as well.
@@ -80,6 +113,16 @@ or force the data to wait in plain text. The cost is stated below.
   the key, or read the data key from memory. Encryption at rest is not a defence against code running on the phone.
 * **What you export yourself.** Settings, Privacy, **Export learned words** writes a plain text file, so you can read it and
   move it to another phone. The screen says so. Email addresses, phone numbers and addresses are never exported.
+
+## Moving to a new phone
+
+What Kaon learned does not move to a new phone: not by cloud backup, and not by a device-to-device transfer when you set up
+the new phone from the old one. Its key lives in the old phone's Keystore, so a copy could not be opened anyway. To move your
+learned words, use **Export learned words** on the old phone and **Import** on the new one. Email addresses, phone numbers and
+addresses are deliberately not exported: they are learned again on the new phone as you type them. If some learned words
+cannot be read at the moment of an export or import (the Keystore failed), it stops and says so, and nothing is written or
+merged: a backup that silently lacks a language, or words merged into one that could never be saved, would look fine and
+not be.
 * **Typing stats** stay plain: they are a few whole-number totals, and they are read when the keyboard starts, on the main
   thread; encrypting them would put a Keystore call on the keyboard's start for numbers that say nothing about what you type.
 
@@ -87,7 +130,13 @@ or force the data to wait in plain text. The cost is stated below.
 
 Settings, Privacy, **See what Kaon has learned** lists the words (names and places apart from other words, corrections you
 undid apart again) and the email addresses, phone numbers and addresses, which are hidden (`n***@gmail.com`,
-`+91 ••••• •3210`) until you tap one. Each has a Remove button; **Clear learned words** at the bottom forgets all of it.
+`+91 ••••• •3210`) until you tap one. While one is shown in full the screen is secure (`FLAG_SECURE`): it stays out of the
+recent apps screenshot. Asking to remove one keeps only its masked form and its place in the list in the screen's saved
+state, never the value. Each has a Remove button; **Clear learned words** at the bottom forgets all of it. If something
+cannot be read right now the list says so ("cannot be listed right now") instead of showing nothing.
+
+On the keyboard, holding a learned email address, phone number or address on the suggestion bar forgets it, as holding a
+learned word does.
 
 Settings, Privacy, **Learn email addresses, phone numbers and addresses** (on by default) turns that learning off: nothing more
 is learned or offered, and values seen only once are dropped. It does not delete what was learned; **Delete email addresses,
@@ -96,15 +145,21 @@ key included.
 
 ## Personal details: when they are learned and offered
 
-* Learned from fields made for them, read from the field's input type: email address fields, phone number fields
-  (`TYPE_CLASS_PHONE`) and postal address fields. Android does not give a keyboard the field's autofill hints, so a field that
-  does not say what it is counts as an ordinary text field.
-* The field's whole value is taken when you leave the field or press its action (Next, Send, Done...), and only if you typed
-  in it during that visit: a value an autofill service filled in alone is not learned. It is counted once per visit, and
-  kept only when the same value has been seen twice; a value seen once is held in memory only, never written.
-* In an ordinary text field (a message, a note), an email address you type is learned the same way when a space or Enter
-  ends it. A learned email address is offered there only after you type an `@` with something before it (`naman@`), as the
-  one chip on the bar; never from the first letters of a word.
+* Learned **only in fields made for them**, read from the field's input type: email addresses in email address fields,
+  phone numbers in phone number fields (`TYPE_CLASS_PHONE`), postal addresses in postal address fields. Android does not give
+  a keyboard the field's autofill hints, so a field that does not say what it is counts as an ordinary text field, and
+  nothing is learned there: an email address typed in a message or a note is not learned.
+* The field's whole value is taken when you leave the field or press its action (Next, Send, Done...), and only if **you
+  typed most of it on the keys** in that visit: more than half of its characters, spaces aside (letters swiped or flicked
+  count as typed). A value pasted (Kaon's clipboard chip, the paste menu), filled in by an autofill service (even after you
+  typed one key) or put in by the app is not learned. A learned value you pick from the bar counts as a use.
+* Each value counts at most once per visit of a field, however often it is committed there, and is kept only when it has
+  been seen twice; a value seen once is held in memory only, never written.
+* **Search fields** (whose action is Search or Go) neither learn nor offer, and web address fields are not personal-detail
+  fields at all.
+* **While the phone is locked** (`KeyguardManager.isKeyguardLocked` or `isDeviceLocked`), nothing is learned or offered.
+* In an ordinary text field, a learned email address is offered only after you type an `@` with something before it
+  (`naman@`), as the one chip on the bar; never from the first letters of a word.
 * Offered as the bar's usual chips (one or two, so a long address fits): an empty email field shows the learned addresses,
   and while you type, those that start with what you typed. Phone numbers only in phone fields (matched by their digits, with
   or without the country code), addresses only in address fields.

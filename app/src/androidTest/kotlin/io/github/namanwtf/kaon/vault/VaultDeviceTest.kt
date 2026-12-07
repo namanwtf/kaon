@@ -108,9 +108,37 @@ class VaultDeviceTest {
         val fresh = PersonalDetailsStore(dir, after)
         assertEquals(0, fresh.count())
         assertEquals(1, after.keysMade)
+        assertTrue("the old wrapped key is kept", File(dir, "vault.key.old").isFile)
         repeat(2) { fresh.observe(PersonalKind.EMAIL, "new@example.com") }
         fresh.saveNow()
         assertEquals(listOf("new@example.com"), PersonalDetailsStore(dir, EnvelopeSealer(KeystoreMasterKey(false, alias), keyFile)).all().map { it.value })
+    }
+
+    @Test
+    fun aMasterKeyThatIsThereButDoesNotOpenTheDataKeyIsHeldUntilALaterRun() {
+        val keyFile = File(dir, "vault.key")
+        val sealed = EnvelopeSealer(KeystoreMasterKey(strongBox = false, alias = alias), keyFile).seal("zorblax".toByteArray(), "x")
+        val before = keyFile.readBytes()
+        // another key under the alias the data key is asked of: it exists, and the wrapped data key does not open with it
+        val other = KeystoreMasterKey(strongBox = false, alias = "$alias-sb").also { it.wrap(ByteArray(32)) }
+        val one = EnvelopeSealer(other, keyFile)
+        try {
+            one.open(sealed, "x")
+            fail("opened")
+        } catch (e: VaultUnavailable) {
+            // held in the run that first sees it
+        }
+        assertArrayEquals(before, keyFile.readBytes())
+        assertEquals(0, one.keysMade)
+        val two = EnvelopeSealer(other, keyFile)
+        try {
+            two.open(sealed, "x")
+            fail("opened")
+        } catch (e: SealedDataLost) {
+            // a later run: the old data is taken as gone
+        }
+        assertEquals(1, two.keysMade)
+        assertArrayEquals(before, File(dir, "vault.key.old").readBytes())
     }
 
     @Test

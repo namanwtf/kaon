@@ -71,8 +71,8 @@ enum class PersonalField {
  * Which values are worth keeping, and in what form. Pure, so the rules are tested without a device.
  *
  *  - An email address: `local@domain.tld`, at most 254 characters, letters, digits and `._%+'-` before the "@".
- *  - A phone number: 7 to 15 digits, with a "+" only at the start and spaces, dashes, dots, slashes or brackets between them.
- *    Bare digits (no "+", nothing between them) of 8 or fewer are taken for a one-time code and never kept.
+ *  - A phone number: 9 to 15 digits, with a "+" only at the start and spaces, dashes, dots, slashes or brackets between them;
+ *    12 or more digits only with the country code ("+"). See [looksSecret] for what is refused.
  *  - A postal address: 5 to 200 characters with at least two letters, lines kept.
  *  - Never what looks like a secret ([looksSecret]): a card number, an account number, a long run of digits or a token.
  */
@@ -111,8 +111,6 @@ object PersonalValues {
         if (s.length > MAX_PHONE || !PHONE_CHARS.matches(s) || s.lastIndexOf('+') > 0) return null
         val digits = s.count { it in '0'..'9' }
         if (digits !in 7..15) return null
-        val bare = s.all { it in '0'..'9' }
-        if (bare && digits <= 8) return null // a one-time code, not a number to keep
         return s.replace(SPACES, " ")
     }
 
@@ -125,16 +123,22 @@ object PersonalValues {
     }
 
     /**
-     * Looks like something that must never be kept: a card number (12 to 19 digits that pass the Luhn check, spaces or dashes
-     * between them allowed), an IBAN-shaped account number, a run of 12 or more digits (an account or card number written
-     * another way; a phone number in a phone field is allowed its 15), or a token (20 or more letters and digits in a row that
-     * mix both, such as a key or a hash).
+     * Looks like something that must never be kept.
+     *
+     * In a phone field: 8 digits or fewer, whatever is between them (a one-time code: "123456", "1234 5678"); 12 digits or more
+     * without a "+" at the start (an ID, account or card number: "123456789012", "50000123456789"); anything card-shaped, that is
+     * groups of four digits ("4111 1111 1111 1111", "4111-1111-1111-111"), whether or not it passes the card check.
+     *
+     * In any other field: a card number (12 to 19 digits that pass the Luhn check, spaces or dashes between them allowed), an
+     * IBAN-shaped account number, a run of 12 or more digits, or a token (20 or more letters and digits in a row that mix both,
+     * such as a key or a hash).
      */
     fun looksSecret(kind: PersonalKind, value: String): Boolean {
         if (kind == PersonalKind.PHONE) {
-            // a phone number is digits by nature; only a card number typed into a phone field is refused
-            val digits = value.filter { it in '0'..'9' }
-            return !value.startsWith("+") && digits.length in 13..19 && luhn(digits)
+            val digits = value.count { it in '0'..'9' }
+            if (digits <= 8) return true
+            if (!value.startsWith("+") && digits >= 12) return true
+            return CARD_SHAPED.matches(value.trim())
         }
         if (CARD_RUN.findAll(value).any { m -> luhn(m.value.filter { it in '0'..'9' }) }) return true
         if (looksLikeIban(value)) return true
@@ -142,6 +146,7 @@ object PersonalValues {
         return TOKEN.findAll(value).any { m -> m.value.any { it.isDigit() } && m.value.any { it.isLetter() } }
     }
 
+    private val CARD_SHAPED = Regex("\\+?[0-9]{4}(?:[ -][0-9]{4}){2,3}(?:[ -][0-9]{1,4})?")
     private val CARD_RUN = Regex("(?<![0-9])[0-9](?:[ -]?[0-9]){11,18}(?![ -]?[0-9])")
     private val IBAN = Regex("[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}")
     private val WHITESPACE = Regex("\\s+")

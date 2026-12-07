@@ -1,13 +1,17 @@
 package io.github.namanwtf.kaon.ime
 
 import io.github.namanwtf.kaon.ime.PredictionTestSupport.ManualScheduler
+import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.vault.FakeSealer
+import io.github.namanwtf.kaon.vault.LearnedDataUnavailable
 import io.github.namanwtf.kaon.vault.SealedFormat
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -191,5 +195,66 @@ class SealedUserDictionaryStoreTest {
         val other = UserDictionaryStore(PredictionTestSupport.tempDir(), ManualScheduler(), 30_000L, sealer = FakeSealer())
         assertEquals(1, other.importFrom(ByteArrayInputStream(exported)))
         assertEquals(listOf("zorblax"), other.dictionary("en").learnedWords())
+    }
+
+    /** A store whose "en" could not be opened now (the Keystore failed while reading it), while "de" opened. */
+    private fun withEnglishHeld(): UserDictionaryStore {
+        learn(store, "en", "zorblax")
+        learn(store, "de", "flurbel")
+        store.saveNow()
+        val flaky = FakeSealer()
+        val s = reopened(flaky)
+        s.dictionary("de")
+        flaky.unavailable = true
+        s.dictionary("en")
+        flaky.unavailable = false
+        assertEquals(setOf("en"), s.heldLanguages())
+        return s
+    }
+
+    @Test
+    fun aHeldLanguageIsNotShownAsEmptyInTheCountOrTheList() {
+        val s = withEnglishHeld()
+        assertFailsWith<LearnedDataUnavailable> { s.learnedWordCount() }
+        assertFailsWith<LearnedDataUnavailable> { s.learnedWordList() }
+        val settings = SettingsLearnedDataActions(KaonLearnedDataActions(s))
+        assertNull(settings.learnedWords(), "the list says it cannot be read, not that nothing was learned")
+        assertNull(settings.learnedWordCount())
+    }
+
+    @Test
+    fun exportFailsClearlyAndWritesNothingWhenALanguageIsHeld() {
+        val s = withEnglishHeld()
+        val out = ByteArrayOutputStream()
+        assertFailsWith<LearnedDataUnavailable> { s.exportTo(out) }
+        assertEquals(0, out.size(), "no backup that looks whole but lacks a language")
+        val settings = SettingsLearnedDataActions(KaonLearnedDataActions(s))
+        assertEquals(DataActionResult.Unavailable, settings.export(ByteArrayOutputStream()))
+    }
+
+    @Test
+    fun importFailsClearlyAndDropsNothingSilentlyWhenALanguageIsHeld() {
+        val backup = UserDictionaryStore(PredictionTestSupport.tempDir(), ManualScheduler(), 30_000L).let { b ->
+            learn(b, "en", "quibble")
+            ByteArrayOutputStream().also { b.exportTo(it) }.toByteArray()
+        }
+        val s = withEnglishHeld()
+        assertFailsWith<LearnedDataUnavailable> { s.importFrom(ByteArrayInputStream(backup)) }
+        assertFailsWith<LearnedDataUnavailable> { s.importFrom(ByteArrayInputStream("wibble\nwobble\n".toByteArray())) }
+        assertEquals(emptyList(), s.dictionary("en").learnedWords(), "nothing merged into what could never be saved")
+        val settings = SettingsLearnedDataActions(KaonLearnedDataActions(s))
+        assertEquals(DataActionResult.Unavailable, settings.import(ByteArrayInputStream(backup)))
+        s.saveNow()
+        assertEquals(listOf("zorblax"), reopened().dictionary("en").learnedWords(), "the file is left as it was")
+    }
+
+    @Test
+    fun withNothingHeldExportAndImportWorkAsBefore() {
+        learn(store, "en", "zorblax")
+        assertEquals(emptySet(), store.heldLanguages())
+        val out = ByteArrayOutputStream()
+        store.exportTo(out)
+        assertTrue(out.size() > 0)
+        assertEquals(1, store.importFrom(ByteArrayInputStream("quibble\n".toByteArray())))
     }
 }

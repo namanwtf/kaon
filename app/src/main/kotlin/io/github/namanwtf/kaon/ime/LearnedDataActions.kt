@@ -6,6 +6,7 @@ import io.github.namanwtf.kaon.personal.PersonalKind
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.LearnedWordItem
 import io.github.namanwtf.kaon.ui.state.PersonalItem
+import io.github.namanwtf.kaon.vault.LearnedDataUnavailable
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -115,6 +116,8 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     private inline fun attempt(block: () -> DataActionResult): DataActionResult =
         try {
             block()
+        } catch (e: LearnedDataUnavailable) {
+            DataActionResult.Unavailable
         } catch (e: Exception) {
             DataActionResult.Failed
         }

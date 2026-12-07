@@ -5,10 +5,12 @@ import io.github.namanwtf.kaon.ime.PredictionTestSupport.ManualScheduler
 import io.github.namanwtf.kaon.personal.PersonalKind.EMAIL
 import io.github.namanwtf.kaon.personal.PersonalKind.PHONE
 import io.github.namanwtf.kaon.vault.FakeSealer
+import io.github.namanwtf.kaon.vault.LearnedDataUnavailable
 import io.github.namanwtf.kaon.vault.SealedFormat
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -114,7 +116,8 @@ class PersonalDetailsStoreTest {
         val failing = FakeSealer().apply { unavailable = true }
         val sch = ManualScheduler()
         val s = reopened(failing, sch)
-        assertEquals(0, s.count())
+        assertFailsWith<LearnedDataUnavailable>("held: not shown as empty") { s.count() }
+        assertTrue(s.isHeld)
         repeat(2) { s.observe(EMAIL, "other@example.com") }
         sch.runAll()
         s.saveNow()
@@ -190,5 +193,90 @@ class PersonalDetailsStoreTest {
         assertEquals(1, scheduler.shutdowns)
         assertEquals(3, reopened().all().single().uses)
         assertEquals(3, store.all().single().uses)
+    }
+
+    private var now = 0L
+
+    /** A store whose Keystore fails until [FakeSealer.unavailable] is switched off; its clock is [now]. */
+    private fun heldStore(failing: FakeSealer, sch: ManualScheduler): PersonalDetailsStore {
+        val s = PersonalDetailsStore(dir, failing, sch, 30_000L, { now }) { day }
+        s.prepare()
+        sch.runAll()
+        assertTrue(s.isHeld)
+        return s
+    }
+
+    @Test
+    fun aHeldFileIsTriedAgainAfterAPauseAndMergedWithWhatWasLearnedMeanwhile() {
+        learnAndSave("naman@example.com")
+        val failing = FakeSealer().apply { unavailable = true }
+        val sch = ManualScheduler()
+        val s = heldStore(failing, sch)
+        repeat(2) { s.observe(EMAIL, "work@example.org") }
+        assertEquals(listOf("work@example.org"), s.offers(EMAIL, "", 2), "learned in memory meanwhile")
+        failing.unavailable = false
+        s.prepare()
+        sch.runAll()
+        assertTrue(s.isHeld, "not asked again within the pause")
+        now += PersonalDetailsStore.RETRY_MIN_MS
+        s.prepare() // the next matching field
+        sch.runAll()
+        assertFalse(s.isHeld)
+        assertEquals(setOf("naman@example.com", "work@example.org"), s.all().map { it.value }.toSet())
+        assertEquals(setOf("naman@example.com", "work@example.org"), reopened().all().map { it.value }.toSet(), "and saved")
+    }
+
+    @Test
+    fun theHeldPauseGrowsWhileTheKeystoreKeepsFailing() {
+        learnAndSave()
+        val failing = FakeSealer().apply { unavailable = true }
+        val sch = ManualScheduler()
+        val s = heldStore(failing, sch)
+        now += PersonalDetailsStore.RETRY_MIN_MS
+        s.prepare()
+        sch.runAll()
+        assertTrue(s.isHeld)
+        failing.unavailable = false
+        now += PersonalDetailsStore.RETRY_MIN_MS
+        s.prepare()
+        sch.runAll()
+        assertTrue(s.isHeld, "the second pause is twice as long")
+        now += PersonalDetailsStore.RETRY_MIN_MS
+        s.prepare()
+        sch.runAll()
+        assertFalse(s.isHeld)
+    }
+
+    @Test
+    fun whatIsForgottenWhileHeldStaysForgottenOnceTheFileIsRead() {
+        learnAndSave("naman@example.com")
+        repeat(2) { store.observe(EMAIL, "work@example.org") }
+        store.saveNow()
+        val failing = FakeSealer().apply { unavailable = true }
+        val sch = ManualScheduler()
+        val s = heldStore(failing, sch)
+        repeat(2) { s.observe(EMAIL, "work@example.org") }
+        assertTrue(s.forgetLoaded(EMAIL, "work@example.org"), "a chip held on the strip")
+        failing.unavailable = false
+        now += PersonalDetailsStore.RETRY_MIN_MS
+        assertEquals(listOf("naman@example.com"), s.all().map { it.value }, "the settings read it again")
+        sch.runAll()
+        assertEquals(listOf("naman@example.com"), reopened().all().map { it.value })
+    }
+
+    @Test
+    fun releaseLetsGoOfTheHeldCopySoTheNextStartReadsTheFile() {
+        learnAndSave("naman@example.com")
+        val before = file.readBytes()
+        val failing = FakeSealer().apply { unavailable = true }
+        val sch = ManualScheduler()
+        val s = heldStore(failing, sch)
+        repeat(2) { s.observe(EMAIL, "work@example.org") }
+        s.release()
+        sch.runAll()
+        assertFalse(s.isHeld)
+        assertTrue(before.contentEquals(file.readBytes()), "never written over")
+        failing.unavailable = false
+        assertEquals(listOf("naman@example.com"), s.all().map { it.value }, "read afresh, not the held copy")
     }
 }

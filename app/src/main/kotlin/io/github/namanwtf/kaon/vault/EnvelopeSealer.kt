@@ -1,10 +1,13 @@
 package io.github.namanwtf.kaon.vault
 
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.SecureRandom
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 
@@ -18,10 +21,19 @@ interface MasterKey {
 
     /**
      * Decrypts a data key made by [wrap].
-     * @throws SealedDataLost when the master key is gone or is another one (restored to another phone, Keystore wiped)
+     * @throws SealedDataLost when the master key is absent, or does not open the blob
      * @throws VaultUnavailable when the Keystore could not be used now
      */
     fun unwrap(blob: ByteArray): ByteArray
+
+    /**
+     * Whether a master key that may have wrapped the stored data key still exists. False only when that is certain (the
+     * Keystore says there is no key under the alias). @throws VaultUnavailable when the Keystore cannot say now
+     */
+    fun exists(): Boolean
+
+    /** True when [unwrap] never waits on secure hardware (a key in memory): then the main thread need not wait for a warm-up. */
+    val isFast: Boolean get() = false
 }
 
 /**
@@ -36,6 +48,11 @@ class MemoryMasterKey(private val random: SecureRandom = SecureRandom()) : Maste
 
     override fun unwrap(blob: ByteArray): ByteArray = SealedFormat.open(key, blob, LABEL)
 
+    /** A key in memory never outlives its process: a data key it does not open was wrapped by one that is gone. */
+    override fun exists(): Boolean = false
+
+    override val isFast: Boolean get() = true
+
     private companion object {
         const val LABEL = "kaon-data-key"
     }
@@ -47,10 +64,19 @@ class MemoryMasterKey(private val random: SecureRandom = SecureRandom()) : Maste
  * per process, so saving costs no Keystore round trip (StrongBox in particular is slow), and the master key never leaves the
  * Keystore.
  *
- *  - No [keyFile]: a new data key is made and wrapped. Files sealed before with another data key then are [SealedDataLost].
- *  - The master key is gone or another one ([SealedDataLost] from [MasterKey.unwrap]): the same, a new data key. Every older
- *    file starts fresh, once; nothing loops.
- *  - The Keystore fails now ([VaultUnavailable]): nothing is replaced; the next call tries again.
+ * [keyFile] is the one thing every learned file depends on, so it is replaced only when the data it protects is certainly
+ * gone:
+ *  - No [keyFile]: a new data key is made and wrapped (written with a sync to the disk before the rename).
+ *  - The Keystore fails now ([VaultUnavailable]), whatever the reason: nothing is replaced; the next call tries again, after a
+ *    pause that doubles while it keeps failing ([RETRY_MIN_MS] to [RETRY_MAX_MS]), so a failing Keystore is not asked again on
+ *    every keystroke.
+ *  - The master key is certainly absent ([MasterKey.exists] false): a new data key; the old wrapped one is kept as
+ *    `vault.key.old`. Every older file starts fresh, once; nothing loops.
+ *  - The master key is there but does not open [keyFile] (damaged, or a Keystore that misbehaves): held like a failure now in
+ *    this process, and noted in `vault.key.lost`; only when it happens again in a later process is a new data key made (the
+ *    old one again kept as `vault.key.old`).
+ *
+ * [isReady] tells the main thread whether the data key is in memory; [prepare] unwraps it on a background thread.
  *
  * Thread safe.
  */
@@ -58,16 +84,38 @@ class EnvelopeSealer(
     private val master: MasterKey,
     private val keyFile: File,
     private val random: SecureRandom = SecureRandom(),
+    private val now: () -> Long = { System.nanoTime() / 1_000_000L },
+    private val background: (Runnable) -> Unit = { r -> Thread(r, "kaon-vault").apply { isDaemon = true }.start() },
 ) : Sealer {
     private val lock = Any()
 
     @Volatile
     private var dataKey: SecretKey? = null
 
-    /** How many times a new data key was made (tests). */
+    /** This process (one sealer per process and folder, see [Vault]): what `vault.key.lost` is compared with. */
+    private val process = UUID.randomUUID().toString()
+
+    private var retryAt = Long.MIN_VALUE
+    private var retryDelay = RETRY_MIN_MS
+    private val warming = AtomicBoolean(false)
+
+    /** How many data keys this sealer made (a new install, or after the old data was certainly lost). */
     @Volatile
     var keysMade: Int = 0
         private set
+
+    override val isReady: Boolean get() = dataKey != null || master.isFast
+
+    override fun prepare() {
+        if (dataKey != null || !warming.compareAndSet(false, true)) return
+        background(Runnable {
+            try {
+                warmUp()
+            } finally {
+                warming.set(false)
+            }
+        })
+    }
 
     override fun seal(plain: ByteArray, label: String): ByteArray = SealedFormat.seal(key(), plain, label, random)
 
@@ -77,7 +125,7 @@ class EnvelopeSealer(
         return SealedFormat.open(key(), sealed, label)
     }
 
-    /** Unwraps (or makes) the data key now, for a caller that wants the Keystore work done on its own thread. */
+    /** Unwraps the data key now, on the calling thread (a background one). False when the Keystore could not be used. */
     fun warmUp(): Boolean = try {
         key()
         true
@@ -89,7 +137,16 @@ class EnvelopeSealer(
         dataKey?.let { return it }
         synchronized(lock) {
             dataKey?.let { return it }
-            val k = loadOrMake()
+            if (now() < retryAt) throw VaultUnavailable("the Keystore failed a moment ago; waiting before asking again")
+            val k = try {
+                loadOrMake()
+            } catch (e: VaultUnavailable) {
+                retryAt = now() + retryDelay
+                retryDelay = (retryDelay * 2).coerceAtMost(RETRY_MAX_MS)
+                throw e
+            }
+            retryDelay = RETRY_MIN_MS
+            retryAt = Long.MIN_VALUE
             dataKey = k
             return k
         }
@@ -104,35 +161,76 @@ class EnvelopeSealer(
         if (wrapped != null) {
             try {
                 val raw = master.unwrap(wrapped)
-                if (raw.size == KEY_BYTES) return SecretKeySpec(raw, "AES")
-                // a wrapped key of the wrong size is damaged: make a new one below
+                if (raw.size == KEY_BYTES) {
+                    lostMark().delete()
+                    return SecretKeySpec(raw, "AES")
+                }
+                // a wrapped key of the wrong size is damaged: handled as a key that does not open, below
             } catch (e: SealedDataLost) {
-                // the master key is gone (Keystore wiped, data restored on another phone): what it protected is lost
+                // below
+            }
+            // the data key does not open. Replace it only when the old data is certainly gone.
+            if (master.exists() && !failedInEarlierProcess()) {
+                throw VaultUnavailable("the data key did not open; kept, and tried again in a later run")
             }
         }
         val raw = ByteArray(KEY_BYTES).also { random.nextBytes(it) }
         val blob = master.wrap(raw)
         try {
-            writeAtomically(keyFile, blob)
+            writeKeyFile(blob, keepOld = wrapped != null)
         } catch (e: IOException) {
             throw VaultUnavailable("data key file not written", e)
         }
+        lostMark().delete()
         keysMade++
         return SecretKeySpec(raw, "AES")
     }
 
-    private fun writeAtomically(target: File, bytes: ByteArray) {
-        target.parentFile?.mkdirs()
-        val tmp = File(target.parentFile, target.name + ".tmp")
-        tmp.writeBytes(bytes)
+    private fun lostMark() = File(keyFile.parentFile, keyFile.name + ".lost")
+
+    /**
+     * True when an earlier process already found the data key unopenable; otherwise notes this process in the mark (once) and
+     * returns false.
+     */
+    private fun failedInEarlierProcess(): Boolean {
+        val mark = lostMark()
+        val noted = try {
+            if (mark.isFile) mark.readText().trim() else null
+        } catch (e: IOException) {
+            null
+        }
+        if (noted != null && noted.isNotEmpty() && noted != process) return true
+        if (noted == null) runCatching { writeSynced(mark, process.toByteArray()) }
+        return false
+    }
+
+    /** Writes the new wrapped key: synced to the disk, then (keeping the previous one as `.old`) renamed into place. */
+    private fun writeKeyFile(blob: ByteArray, keepOld: Boolean) {
+        keyFile.parentFile?.mkdirs()
+        val tmp = File(keyFile.parentFile, keyFile.name + ".tmp")
+        writeSynced(tmp, blob)
+        if (keepOld && keyFile.isFile) {
+            Files.move(keyFile.toPath(), File(keyFile.parentFile, keyFile.name + ".old").toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
         try {
-            Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            Files.move(tmp.toPath(), keyFile.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } catch (e: java.nio.file.AtomicMoveNotSupportedException) {
-            Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            Files.move(tmp.toPath(), keyFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
 
-    private companion object {
-        const val KEY_BYTES = 32
+    private fun writeSynced(target: File, bytes: ByteArray) {
+        target.parentFile?.mkdirs()
+        FileOutputStream(target).use { out ->
+            out.write(bytes)
+            out.flush()
+            out.fd.sync()
+        }
+    }
+
+    companion object {
+        private const val KEY_BYTES = 32
+        const val RETRY_MIN_MS = 2_000L
+        const val RETRY_MAX_MS = 300_000L
     }
 }

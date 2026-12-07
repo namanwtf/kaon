@@ -175,6 +175,7 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
         DataActionResult.NotAvailable -> PrivacyMessage(R.string.ui_priv_not_available)
         // the reason is for logs and tests; the user gets one plain sentence, never a raw exception message
         DataActionResult.Failed -> PrivacyMessage(R.string.ui_priv_failed_generic)
+        DataActionResult.Unavailable -> PrivacyMessage(R.string.ui_priv_unavailable_now)
     }
 
     fun refreshCount() {

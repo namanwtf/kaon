@@ -46,7 +46,7 @@ class LearnedPersonalScreenTest {
     private val dark = UiThemeSpec(dark = true, dynamic = false, amoled = false)
     private val light = UiThemeSpec(dark = false, dynamic = false, amoled = false)
 
-    private class Fake(words: List<String>, details: List<PersonalItem>) : LearnedDataActions {
+    private class Fake(words: List<String>, details: List<PersonalItem>, val detailsReadable: Boolean = true) : LearnedDataActions {
         val items = words.map { LearnedWordItem(it, "en") }.toMutableList()
         val personal = details.toMutableList()
         var personalCleared = 0
@@ -61,7 +61,7 @@ class LearnedPersonalScreenTest {
             personal.clear()
             return DataActionResult.Done()
         }
-        override fun personalDetails(): List<PersonalItem> = personal.toList()
+        override fun personalDetails(): List<PersonalItem>? = if (detailsReadable) personal.toList() else null
         override fun forgetPersonal(item: PersonalItem): DataActionResult =
             if (personal.remove(item)) DataActionResult.Done() else DataActionResult.Failed
         override fun clearPersonal(): DataActionResult {
@@ -75,7 +75,8 @@ class LearnedPersonalScreenTest {
     private val phone = PersonalItem(PersonalKind.PHONE, "+91 98765 43210")
     private val address = PersonalItem(PersonalKind.ADDRESS, "12 MG Road\nBengaluru 560001")
 
-    private fun exists(text: String) = rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    private fun exists(text: String, substring: Boolean = false) =
+        rule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
 
     @Test
     fun wordsAreGroupedIntoNamesAndPlacesAndWords() {
@@ -185,5 +186,40 @@ class LearnedPersonalScreenTest {
         assertEquals(listOf("zorblax"), fake.items.map { it.word }, "the words are kept")
         rule.waitUntil(5_000) { exists("Deleted.") }
         prefs.learnPersonal = true
+    }
+
+    @Test
+    fun theSavedStateHoldsNoLearnedValueWhileARemovalIsAsked() {
+        val registry = androidx.compose.runtime.saveable.SaveableStateRegistry(null) { true }
+        val fake = Fake(emptyList(), listOf(email, phone))
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.runtime.saveable.LocalSaveableStateRegistry provides registry) {
+                KaonTheme(dark) { LearnedWordsScreen(fake) {} }
+            }
+        }
+        rule.waitUntil(5_000) { exists("n***@gmail.com") }
+        rule.onAllNodesWithText("Remove")[1].performScrollTo().performClick()
+        rule.onNodeWithText("Remove +91 ••••• •3210?").assertExists()
+        rule.waitForIdle()
+        val saved = deep(rule.runOnIdle { registry.performSave() })
+        assertFalse("98765" in saved || "43210" in saved, saved)
+        assertFalse("naman@gmail.com" in saved, saved)
+        assertTrue("•3210" in saved, "the question is saved, by its masked form: $saved")
+    }
+
+    @Test
+    fun personalDetailsThatCannotBeReadAreSaidToBeUnavailableNotNone() {
+        val fake = Fake(emptyList(), emptyList(), detailsReadable = false)
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        rule.waitUntil(5_000) { exists("What Kaon has learned cannot be listed right now.") }
+        assertFalse(exists("Nothing learned yet.", substring = true))
+    }
+
+    /** Everything in a saved state, as text (maps and lists opened). */
+    private fun deep(v: Any?): String = when (v) {
+        is Map<*, *> -> v.entries.joinToString(",", "{", "}") { "${it.key}=${deep(it.value)}" }
+        is Iterable<*> -> v.joinToString(",", "[", "]") { deep(it) }
+        is Array<*> -> v.joinToString(",", "[", "]") { deep(it) }
+        else -> v.toString()
     }
 }

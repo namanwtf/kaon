@@ -1,5 +1,6 @@
 package io.github.namanwtf.kaon.ime
 
+import android.view.inputmethod.EditorInfo
 import io.github.namanwtf.kaon.personal.PersonalDetailsStore
 import io.github.namanwtf.kaon.personal.PersonalField
 import io.github.namanwtf.kaon.personal.PersonalKind
@@ -15,15 +16,19 @@ import io.github.namanwtf.kaon.personal.PersonalValues
  *  - a postal address field: the same with addresses;
  *  - an ordinary text field: a learned email address only once an "@" is typed after at least one letter ("naman@" or
  *    "naman@g"), as the one chip on the strip. Not from the first letters of a word: names and words would bring up addresses
- *    all day long;
- *  - nowhere else, and never in a password, incognito, no-learning or no-suggestion field, nor while [enabled] is off.
+ *    all day long. Nothing is learned there;
+ *  - nowhere else: never in a password, incognito, no-learning or no-suggestion field, never in a search field (its action is
+ *    Search or Go), never while the phone is locked ([locked]), nor while [enabled] is off.
  *
- * What is learned: in an email, phone or address field, the field's whole text when the field is left or its action (Send, Go,
- * Next, Done) is pressed, if the user changed the field during that visit (text an autofill service filled in alone is not
- * learned); in an ordinary text field, an email address that a space or Enter ends. It counts once per visit of a field, and is
- * kept only from its second time ([io.github.namanwtf.kaon.personal.PersonalDetails]).
+ * What is learned: only in an email, phone or address field, the field's whole text when the field is left or its action
+ * (Next, Send, Done) is pressed, and only when the user typed most of it on the keys during that visit (more than half of its
+ * characters, spaces aside): a value pasted (Kaon's clipboard chip, the paste menu), filled in by an autofill service (even
+ * after one key was typed) or put in by the app is not the user's typing and is not learned. A learned value picked from a
+ * chip counts as a use. Each value counts at most once per visit of a field, and is kept only from its second time
+ * ([io.github.namanwtf.kaon.personal.PersonalDetails]).
  *
- * Calm: the chips are the strip's usual suggestion slots (one or two, so a long address fits), no new bar.
+ * Calm: the chips are the strip's usual suggestion slots (one or two, so a long address fits), no new bar. Holding a chip
+ * forgets the value ([forget]), as holding a learned word does.
  */
 class PersonalChips(private val store: PersonalDetailsStore) {
     /** The user's switch "Learn email addresses, phone numbers and addresses". Off: nothing learned, nothing offered. */
@@ -36,6 +41,13 @@ class PersonalChips(private val store: PersonalDetailsStore) {
                 shown = emptyList()
             }
         }
+
+    /**
+     * True while the phone is locked (the keyguard shows): nothing is learned or offered then. Set by the service. Asked when a
+     * field starts and when its value is committed, not on every key (it is a call into the system).
+     */
+    var locked: () -> Boolean = { false }
+    private var lockedNow = false
 
     /**
      * The visit of the field that starts next (the service passes its `EditorInfo`, a new object for each new field; the same one
@@ -54,8 +66,12 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     private var enterIsNewline = false
     private var value: String? = null
     private var tokenHasAt = false
-    private var lastCounted: Pair<Any?, String>? = null
     private var shown: List<Offer> = emptyList()
+
+    /** In this visit: the values already counted, the characters typed on the keys (spaces aside), the chips picked. */
+    private val counted = HashSet<String>()
+    private var typedChars = 0
+    private val picked = HashSet<String>()
 
     /** True while the strip shows chips of this class. */
     val showing: Boolean get() = shown.isNotEmpty()
@@ -66,15 +82,22 @@ class PersonalChips(private val store: PersonalDetailsStore) {
      */
     fun start(profile: InputProfile, learns: () -> Boolean, edits: Long) {
         field = PersonalField.of(profile.inputType)
-        visit = nextVisit
+        val next = nextVisit
+        if (next == null || next !== visit) {
+            counted.clear()
+            picked.clear()
+            typedChars = 0
+        }
+        visit = next
         this.learns = learns
-        allowed = !profile.isPassword && field != PersonalField.NONE
+        lockedNow = locked()
+        allowed = !profile.isPassword && field != PersonalField.NONE && !isSearch(profile)
         editsAtStart = edits
         enterIsNewline = profile.enter.kind == EnterKind.NEWLINE || profile.enter.actionId == 0
         value = null
         tokenHasAt = false
         shown = emptyList()
-        if (active()) store.prepare() // read off the main thread now, so the chips are there when typing starts
+        if (active()) store.prepare() // read off the main thread now (or tried again), so the chips are there when typing starts
     }
 
     /** The field is left (or the keyboard hidden): what it holds is committed. */
@@ -93,33 +116,26 @@ class PersonalChips(private val store: PersonalDetailsStore) {
      * starts a new line (a multi-line address) commits nothing: the address is not finished, it is committed with the field.
      */
     fun beforeAction(ed: TextEditor, edits: Long) {
-        if (!active()) return
-        if (field.kind != null) {
-            if (enterIsNewline) return
-            readValue(ed)
-            commitValue(edits)
-        } else {
-            tokenEnds(ed)
-        }
+        if (!active() || field.kind == null || enterIsNewline) return
+        readValue(ed)
+        commitValue(edits)
     }
 
-    /** A key typed [text]: notes an "@" in the word being typed. */
+    /** A key typed [text]: counted as the user's typing; in a text field, notes an "@" in the word being typed. */
     fun typed(text: String) {
+        if (field.kind != null) typedChars += text.count { !it.isWhitespace() }
         if (field != PersonalField.TEXT) return
         if ('@' in text) tokenHasAt = true else if (text.any { it.isWhitespace() }) tokenHasAt = false
     }
 
-    /** A space ends the word: in an ordinary text field, an email address that ends here is committed. */
-    fun tokenEnds(ed: TextEditor) {
-        if (!active() || field != PersonalField.TEXT || !tokenHasAt) return
+    /** A space ends the word: in an ordinary text field the "@" word is over (nothing is learned there). */
+    fun tokenEnds(@Suppress("UNUSED_PARAMETER") ed: TextEditor) {
         tokenHasAt = false
-        val token = lastToken(ed.textBefore(TOKEN_LOOKBACK)).trimEnd('.', ',', ';', ':', '!', '?', ')', '>', '"', '\'')
-        if (PersonalValues.isEmail(token)) count(PersonalKind.EMAIL, token)
     }
 
     /**
-     * The chips for the text at the cursor, or null when there are none (the strip then shows what it would anyway). [composing]
-     * is the word being typed (already in the field).
+     * The chips for the text at the cursor, or null when there are none (the strip then shows what it would anyway). The word
+     * being typed is already in the field.
      */
     fun offers(ed: TextEditor): List<Candidate>? {
         shown = emptyList()
@@ -144,15 +160,35 @@ class PersonalChips(private val store: PersonalDetailsStore) {
 
     /** The chip [candidate] was tapped: what to insert, or null when it is not one of these chips. Counts as a use. */
     fun pick(candidate: Candidate): Offer? {
-        if (candidate.kind != CandidateKind.PERSONAL) return null
-        val offer = shown.firstOrNull { PersonalValues.oneLine(it.text) == candidate.text } ?: return null
+        val offer = find(candidate) ?: return null
         shown = emptyList()
-        // the value now in the field is committed with the field (or, in a text field, when a space ends it)
-        if (field == PersonalField.TEXT) tokenHasAt = true
+        val kind = field.kind ?: PersonalKind.EMAIL
+        PersonalValues.clean(kind, offer.text)?.let { picked += PersonalValues.key(kind, it) }
         return offer
     }
 
-    private fun active(): Boolean = allowed && enabled && learns()
+    /**
+     * The chip [candidate] was held: the value is forgotten (as a held learned word is). Returns what was forgotten, for the
+     * message, or null when [candidate] is not one of these chips.
+     */
+    fun forget(candidate: Candidate): String? {
+        val offer = find(candidate) ?: return null
+        val kind = field.kind ?: PersonalKind.EMAIL
+        if (!store.forgetLoaded(kind, offer.text)) return null
+        shown = emptyList()
+        return candidate.text
+    }
+
+    private fun find(candidate: Candidate): Offer? {
+        if (candidate.kind != CandidateKind.PERSONAL) return null
+        return shown.firstOrNull { PersonalValues.oneLine(it.text) == candidate.text }
+    }
+
+    private fun active(): Boolean = allowed && enabled && learns() && !lockedNow
+
+    private fun isSearch(profile: InputProfile): Boolean =
+        profile.enter.kind == EnterKind.SEARCH || profile.enter.kind == EnterKind.GO ||
+            profile.enter.actionId == EditorInfo.IME_ACTION_SEARCH || profile.enter.actionId == EditorInfo.IME_ACTION_GO
 
     private fun readValue(ed: TextEditor) {
         val kind = field.kind ?: return
@@ -160,17 +196,17 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     }
 
     private fun commitValue(edits: Long) {
-        val kind = field.kind ?: return
+        val kind = field.kind ?: return // only fields made for the value learn it
         val v = value ?: return
-        if (!active() || edits == editsAtStart) return // nothing typed in this visit: an autofilled or old value is not the user's
-        count(kind, v)
-    }
-
-    private fun count(kind: PersonalKind, raw: String) {
-        val clean = PersonalValues.clean(kind, raw) ?: return
-        val mark = visit to (kind.code + PersonalValues.key(kind, clean))
-        if (mark == lastCounted) return // the same value again in the same visit of the field
-        lastCounted = mark
+        if (!active() || locked()) return
+        val clean = PersonalValues.clean(kind, v) ?: return
+        val key = PersonalValues.key(kind, clean)
+        if (key !in picked) {
+            if (edits == editsAtStart) return // nothing done in this part of the visit: an old or autofilled value
+            // typed on the keys, mostly: not pasted, autofilled or put in by the app
+            if (typedChars * 2 <= clean.count { !it.isWhitespace() }) return
+        }
+        if (!counted.add(key)) return // this value was counted in this visit already
         store.observe(kind, clean)
     }
 

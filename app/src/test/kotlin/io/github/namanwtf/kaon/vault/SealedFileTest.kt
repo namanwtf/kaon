@@ -15,7 +15,7 @@ class SealedFileTest {
     private val dir: File = Files.createTempDirectory("kaon-sealed-file").toFile().also { it.deleteOnExit() }
     private val file = File(dir, "touch_model.txt")
     private val sealer = FakeSealer()
-    private val sealed = SealedFile(sealer, "touch")
+    private val sealed = SealedFile(sealer, "touch", HEADER)
     private val data = "KAON-TOUCH 1\nq\t0.12\t-0.30\t41\n".toByteArray()
 
     @Test
@@ -49,7 +49,7 @@ class SealedFileTest {
     fun aFileThatNeverOpensAgainFailsSoTheStoreStartsFreshAndReplacesIt() {
         sealed.write(file, data)
         val other = FakeSealer().apply { loseKey() }
-        val after = SealedFile(other, "touch")
+        val after = SealedFile(other, "touch", HEADER)
         assertFailsWith<IOException> { after.read(file) }
         after.write(file, "fresh".toByteArray())
         assertContentEquals("fresh".toByteArray(), after.read(file))
@@ -57,7 +57,7 @@ class SealedFileTest {
 
     @Test
     fun aFileOfAnotherUseDoesNotOpen() {
-        SealedFile(sealer, "personal").write(file, data)
+        SealedFile(sealer, "personal", HEADER).write(file, data)
         assertFailsWith<IOException> { sealed.read(file) }
     }
 
@@ -80,5 +80,59 @@ class SealedFileTest {
         sealer.unavailable = true
         assertFailsWith<IOException> { sealed.write(file, data) }
         assertFalse(file.exists())
+    }
+
+    @Test
+    fun aFileHeldByOneObjectIsHeldForEveryObjectOfTheSamePath() {
+        sealed.write(file, data)
+        val before = file.readBytes()
+        sealer.unavailable = true
+        assertFailsWith<IOException> { sealed.read(file) }
+        sealer.unavailable = false
+        // the store makes a new helper (as SealedFile.of does each time): it must not write over the held file either
+        val another = SealedFile(sealer, "touch", HEADER)
+        assertFailsWith<IOException> { another.write(file, "empty model".toByteArray()) }
+        assertContentEquals(before, file.readBytes())
+        assertContentEquals(data, another.read(file))
+        sealed.write(file, "new".toByteArray())
+    }
+
+    @Test
+    fun aZeroedFileIsDamagedAndNeverSealedAsIfItWereData() {
+        file.writeBytes(ByteArray(64))
+        assertFailsWith<IOException> { sealed.read(file) }
+        assertContentEquals(ByteArray(64), file.readBytes())
+        assertEquals(0, sealer.seals)
+    }
+
+    @Test
+    fun aTruncatedFileIsDamagedAndNeverSealedAsIfItWereData() {
+        for (bytes in listOf("KAON-TOU".toByteArray(), ByteArray(0), "q\t0.12\n".toByteArray())) {
+            file.writeBytes(bytes)
+            assertFailsWith<IOException>(String(bytes)) { sealed.read(file) }
+            assertContentEquals(bytes, file.readBytes())
+        }
+        // a sealed file cut short does not open, and is not taken for plain text either
+        sealed.write(file, data)
+        val cut = file.readBytes().copyOf(20)
+        file.writeBytes(cut)
+        val seals = sealer.seals
+        assertFailsWith<IOException> { sealed.read(file) }
+        assertEquals(seals, sealer.seals)
+    }
+
+    @Test
+    fun plainTextMustBeValidUtf8InTheStoresOwnFormat() {
+        file.writeBytes("KAON-TOUCH 1\n".toByteArray() + byteArrayOf(0xC3.toByte(), 0x28))
+        assertFailsWith<IOException> { sealed.read(file) }
+        file.writeBytes("KAON-TOUCH 12\nq\t1\n".toByteArray())
+        assertFailsWith<IOException> { sealed.read(file) }
+        assertEquals(0, sealer.seals)
+        file.writeBytes("KAON-TOUCH 1\r\nq\t1\r\n".toByteArray())
+        assertContentEquals("KAON-TOUCH 1\r\nq\t1\r\n".toByteArray(), sealed.read(file))
+    }
+
+    private companion object {
+        const val HEADER = "KAON-TOUCH 1"
     }
 }

@@ -61,6 +61,14 @@ class PersonalStripServiceTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
+    /** The learned values the strip shows now, as chips. */
+    private fun chips(): List<String> {
+        val f = SuggestionStripView::class.java.getDeclaredField("candidates").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val shown = f.get(strip) as List<Candidate>
+        return shown.filter { it.kind == CandidateKind.PERSONAL }.map { it.text }
+    }
+
     private fun startService() {
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         root = service.onCreateInputView() as ViewGroup
@@ -93,10 +101,30 @@ class PersonalStripServiceTest {
         startService()
         field(email)
         assertEquals(View.VISIBLE, strip.visibility)
+        assertEquals(listOf("naman@example.com"), chips())
         field(InputType.TYPE_CLASS_NUMBER, fieldId = 2)
         assertEquals(View.INVISIBLE, strip.visibility, "a number field: nothing to offer, the strip is empty as before")
+        assertEquals(emptyList(), chips())
         field(email, fieldId = 3)
         assertEquals(View.VISIBLE, strip.visibility)
+        assertEquals(listOf("naman@example.com"), chips())
+    }
+
+    @Test
+    fun whileThePhoneIsLockedNothingIsOffered() {
+        val keyguard = app.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+        shadowOf(keyguard).setKeyguardLocked(true)
+        try {
+            startService()
+            field(email)
+            assertEquals(emptyList(), chips())
+            assertEquals(View.INVISIBLE, strip.visibility, "as in a field with nothing to offer")
+            shadowOf(keyguard).setKeyguardLocked(false)
+            field(email, fieldId = 2)
+            assertEquals(listOf("naman@example.com"), chips())
+        } finally {
+            shadowOf(keyguard).setKeyguardLocked(false)
+        }
     }
 
     @Test
@@ -107,6 +135,7 @@ class PersonalStripServiceTest {
         root = service.onCreateInputView() as ViewGroup
         field(email)
         assertEquals(View.VISIBLE, strip.visibility)
+        assertEquals(listOf("naman@example.com"), chips())
     }
 
     @Test
@@ -115,9 +144,11 @@ class PersonalStripServiceTest {
         startService()
         field(email)
         assertEquals(View.INVISIBLE, strip.visibility)
+        assertEquals(emptyList(), chips())
         prefs.learnPersonal = true
         idle()
         field(email, fieldId = 2)
         assertEquals(View.VISIBLE, strip.visibility, "switched on again: offered at the next field")
+        assertEquals(listOf("naman@example.com"), chips())
     }
 }

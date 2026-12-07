@@ -33,9 +33,12 @@ object Vault {
         }
     }
 
-    /** Unwraps the data key on the calling thread (a background one), so the first save or read later does not wait for it. */
+    /**
+     * Unwraps the data key on a background thread, so that nothing on the main thread waits for the Keystore later (the
+     * keyboard calls this when it starts; code on the main thread checks [Sealer.isReady]).
+     */
     fun warmUp(context: Context) {
-        (sealer(context) as? EnvelopeSealer)?.warmUp()
+        sealer(context).prepare()
     }
 
     /** The folder of learned data under the app's private files ([io.github.namanwtf.kaon.ui.state.BackgroundFacts.LEARNED_FOLDER]). */

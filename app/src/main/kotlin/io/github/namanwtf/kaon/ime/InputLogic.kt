@@ -626,6 +626,7 @@ class InputLogic(
         val ed = editor ?: return
         val best = words.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return
         if (!smartText) return
+        personal?.typed(best) // a swiped word is the user's own typing
         ed.batch {
             lastAutoCorrect = null
             lastDictation = null
@@ -1204,6 +1205,7 @@ class InputLogic(
     fun onCandidateLongPress(index: Int): String? {
         val ed = editor ?: return null
         val cand = candidates.getOrNull(index) ?: return null
+        personal?.forget(cand)?.let { refreshSuggestions(); return it } // a learned email address, phone number or address
         if (!provider.forgetWord(cand.text, languageId)) return null
         // the strip now shows what the field's text asks for, not the swipe's alternatives: a tap must not swap the swiped word
         lastSwipe = null
@@ -1220,6 +1222,7 @@ class InputLogic(
     fun onFlickWord(word: String) {
         val ed = editor ?: return
         if (word.isEmpty()) return
+        personal?.typed(word)
         cancelDeleteSlideForTap()
         ed.batch { pickWord(ed, word, picked = false) }
         afterEdit()

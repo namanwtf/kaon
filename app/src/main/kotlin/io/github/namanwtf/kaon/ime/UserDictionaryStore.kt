@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
 import io.github.namanwtf.kaon.prediction.UserDictionary
+import io.github.namanwtf.kaon.vault.LearnedDataUnavailable
 import io.github.namanwtf.kaon.vault.SealedDataLost
 import io.github.namanwtf.kaon.vault.SealedFormat
 import io.github.namanwtf.kaon.vault.Sealer
@@ -231,16 +232,38 @@ class UserDictionaryStore(
         (onDisk + loaded.keys).filter { LANGUAGE.matches(it) }.distinct().sorted()
     }
 
-    /** Number of learned words over all languages (words that are not in a shipped dictionary). */
-    fun learnedWordCount(): Int = languages().sumOf { dictionary(it).learnedWords().size }
+    /**
+     * Every language with learned data and its dictionary, read. Throws [LearnedDataUnavailable] when one of them could not be
+     * opened now (the Keystore failed): it would look empty, and a count, list or backup must not pass it off as having nothing.
+     */
+    private fun readable(): List<Pair<String, UserDictionary>> {
+        val all = languages().map { it to dictionary(it) }
+        checkReadable(all.map { it.first })
+        return all
+    }
+
+    /** Throws [LearnedDataUnavailable] when one of [languages] is held (see [readable]). */
+    private fun checkReadable(languages: Collection<String>) {
+        val heldNow = synchronized(lock) { languages.filter { it in held } }
+        if (heldNow.isNotEmpty()) throw LearnedDataUnavailable("learned data of ${heldNow.sorted().joinToString()} cannot be read now")
+    }
+
+    /** Languages whose learned data could not be opened now (see [LearnedDataUnavailable]); empty normally. */
+    fun heldLanguages(): Set<String> = synchronized(lock) { held.toSet() }
+
+    /**
+     * Number of learned words over all languages (words that are not in a shipped dictionary). Throws [LearnedDataUnavailable]
+     * when a language cannot be read now.
+     */
+    fun learnedWordCount(): Int = readable().sumOf { it.second.learnedWords().size }
 
     /**
      * Everything learned in every language that the user can see and remove: the learned words (not in a shipped dictionary) and
-     * the corrections they undid, sorted by word. Reads files: not on the main thread.
+     * the corrections they undid, sorted by word. Reads files: not on the main thread. Throws [LearnedDataUnavailable] when a
+     * language cannot be read now (the list would be missing it).
      */
     fun learnedWordList(): List<LearnedWord> =
-        languages().flatMap { lang ->
-            val d = dictionary(lang)
+        readable().flatMap { (lang, d) ->
             d.learnedWords().map { LearnedWord(lang, it) } + d.revertedPairs().map { (typed, fixed) -> LearnedWord(lang, typed, fixed) }
         }.sortedWith(compareBy<LearnedWord, String>(String.CASE_INSENSITIVE_ORDER) { it.word }.thenBy { it.word }.thenBy { it.undoneTo.orEmpty() }.thenBy { it.language })
 
@@ -291,10 +314,13 @@ class UserDictionaryStore(
         }
     }
 
-    /** Writes a backup of everything learned (words, pairs and counters) to [out]. The stream is not closed. */
+    /**
+     * Writes a backup of everything learned (words, pairs and counters) to [out]. The stream is not closed. Throws
+     * [LearnedDataUnavailable] before writing anything when a language cannot be read now: a backup without it would look whole.
+     */
     fun exportTo(out: OutputStream) {
         saveNow()
-        val loadedNow = languages().map { it to dictionary(it) } // reads outside the lock
+        val loadedNow = readable() // reads outside the lock
         val parts = synchronized(lock) { loadedNow.map { (lang, d) -> lang to d.serialize() } }
         val head = ByteBuffer.allocate(MAGIC.size + 4).put(MAGIC).putInt(parts.size).array()
         out.write(head)
@@ -309,11 +335,13 @@ class UserDictionaryStore(
     /**
      * Reads a backup made by [exportTo], a single serialized dictionary, or a plain word list (one word per line, into
      * [activeLanguage]) and merges it into what is learned. Returns how many words were added.
-     * Throws [IllegalArgumentException] for a damaged backup or one larger than [MAX_IMPORT_BYTES]; nothing is changed then.
+     * Throws [IllegalArgumentException] for a damaged backup or one larger than [MAX_IMPORT_BYTES], and
+     * [LearnedDataUnavailable] when a language cannot be read now (what is imported into it could never be saved); nothing is
+     * changed then.
      */
     fun importFrom(input: InputStream): Int {
         val bytes = readLimited(input)
-        val before = learnedWordCount()
+        val before = learnedWordCount() // fails when any language is held
         val touched = HashSet<String>()
         when {
             startsWith(bytes, MAGIC) -> {
@@ -324,16 +352,22 @@ class UserDictionaryStore(
                     checkedLanguage(lang)
                     UserDictionary.deserialize(data, learningEnabled = false, locale = java.util.Locale.forLanguageTag(lang))
                 }
+                for ((lang, _) in parsed) dictionary(lang)
+                checkReadable(parsed.map { it.first }) // a language new to this phone may be the one held
                 for ((lang, data) in parsed) {
                     dictionary(lang).load(data, merge = true)
                     touched += lang
                 }
             }
             String(bytes, 0, minOf(bytes.size, 16), Charsets.UTF_8).startsWith("KAON-USERDICT") -> {
+                dictionary(activeLanguage)
+                checkReadable(listOf(activeLanguage))
                 dictionary(activeLanguage).load(bytes, merge = true)
                 touched += activeLanguage
             }
             else -> {
+                dictionary(activeLanguage)
+                checkReadable(listOf(activeLanguage))
                 dictionary(activeLanguage).importWordList(String(bytes, Charsets.UTF_8))
                 touched += activeLanguage
             }
@@ -404,7 +438,11 @@ class UserDictionaryStore(
     private fun writeAtomically(target: File, bytes: ByteArray) {
         dir.mkdirs()
         val tmp = File(dir, target.name + TMP_SUFFIX)
-        tmp.writeBytes(bytes)
+        java.io.FileOutputStream(tmp).use { out ->
+            out.write(bytes)
+            out.flush()
+            out.fd.sync() // on the disk before the rename: a power cut never leaves an empty file in place of the words
+        }
         try {
             Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } catch (e: java.nio.file.AtomicMoveNotSupportedException) {

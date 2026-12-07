@@ -34,10 +34,15 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
     private var recentsRaw: String? = null
     private var recentsCache: List<String> = emptyList()
 
+    /** The stored recents could not be read now (the key is not ready): nothing may be written over them. */
+    private var recentsUnreadable = false
+
     fun recents(): List<String> {
         val raw = prefs.getString(KEY_RECENTS, "") ?: ""
         if (raw == recentsRaw) return recentsCache
-        val text = open(KEY_RECENTS, raw) ?: return emptyList()
+        val text = open(KEY_RECENTS, raw)
+        recentsUnreadable = text == null
+        if (text == null) return recentsCache // what was read before, or nothing; filled in once the key is ready
         val list = text.split(SEP).filter { it.isNotEmpty() }
         recentsRaw = prefs.getString(KEY_RECENTS, "") ?: "" // the sealed copy, when the plain one was just replaced
         recentsCache = list
@@ -47,15 +52,17 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
     /** Puts [text] first, once, and forgets the oldest beyond the cap. */
     fun addRecent(text: String) {
         if (text.isEmpty() || text.indexOf(SEP) >= 0) return
+        val old = recents()
+        if (recentsUnreadable) return // never replace the stored list with one that lacks what could not be read
         val list = ArrayList<String>(MAX_RECENTS + 1)
         list += text
-        for (r in recents()) if (r != text && list.size < MAX_RECENTS) list += r
+        for (r in old) if (r != text && list.size < MAX_RECENTS) list += r
         putRecents(list)
     }
 
     fun removeRecent(text: String) {
         val list = recents()
-        if (text !in list) return
+        if (recentsUnreadable || text !in list) return
         putRecents(list - text)
     }
 
@@ -72,7 +79,9 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
     /** Remembers [tone] (0..4) for [base]; -1 forgets it. */
     fun setTone(base: String, tone: Int) {
         if (base.isEmpty() || base.indexOf(SEP) >= 0 || base.indexOf('\t') >= 0) return
-        val m = LinkedHashMap(tones())
+        val current = tones()
+        if (tonesUnreadable) return // never replace the stored tones with a map that lacks what could not be read
+        val m = LinkedHashMap(current)
         if (tone in 0..4) m[base] = tone else m.remove(base)
         val raw = store(KEY_TONES, m.entries.joinToString(SEP.toString()) { it.key + "\t" + it.value }) ?: return
         toneCache = m
@@ -86,13 +95,23 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
         toneRaw = ""
         recentsRaw = ""
         recentsCache = emptyList()
+        recentsUnreadable = false
+        tonesUnreadable = false
         prefs.edit().remove(KEY_RECENTS).remove(KEY_TONES).apply()
     }
 
-    /** What to store for [text] under [key]: sealed with a [sealer]; null when it cannot be sealed now (nothing is written then). */
+    /**
+     * What to store for [text] under [key]: sealed with a [sealer]; null when it cannot be sealed now (nothing is written then).
+     * Never waits for the Keystore: when the key is not ready yet (this runs on the main thread), it is prepared in the
+     * background and nothing is written this time.
+     */
     private fun store(key: String, text: String): String? {
         val s = sealer ?: return text
         if (text.isEmpty()) return ""
+        if (!s.isReady) {
+            s.prepare()
+            return null
+        }
         return try {
             SealedText.seal(s, label(key), text)
         } catch (e: io.github.namanwtf.kaon.vault.VaultUnavailable) {
@@ -106,6 +125,15 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
      */
     private fun open(key: String, raw: String): String? {
         val s = sealer ?: return raw
+        if (!SealedText.isSealed(raw)) {
+            // empty, or the plain value of 0.1.8: readable without the key; stored sealed once the key is ready
+            if (raw.isNotEmpty()) store(key, raw)?.let { prefs.edit().putString(key, it).apply() }
+            return raw
+        }
+        if (!s.isReady) {
+            s.prepare() // never wait for the Keystore here: the panel shows what it has, and reads again next time
+            return null
+        }
         return when (val o = SealedText.open(s, label(key), raw)) {
             is SealedText.Opened.Text -> {
                 if (o.legacy) store(key, o.text)?.let { prefs.edit().putString(key, it).apply() }

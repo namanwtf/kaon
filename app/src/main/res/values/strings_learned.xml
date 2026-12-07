@@ -9,7 +9,7 @@
     <string name="ui_learned_count">%1$d learned words</string>
     <string name="ui_learned_count_one">1 learned word</string>
     <string name="ui_learned_search">Search learned words</string>
-    <string name="ui_learned_none">Nothing learned yet. A word you type twice that is not in the dictionary is added here, and so is an email address, phone number or address you use twice.</string>
+    <string name="ui_learned_none">Nothing learned yet. A word you type twice that is not in the dictionary is added here, and so is an email address, phone number or address you type twice in a field made for it.</string>
     <string name="ui_learned_no_match">Nothing learned matches your search.</string>
     <string name="ui_learned_unavailable">What Kaon has learned cannot be listed right now.</string>
     <string name="ui_learned_shown">Showing the first %1$d. Search to find the others.</string>

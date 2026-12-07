@@ -24,6 +24,15 @@ interface Sealer {
 
     /** @throws SealedDataLost when [sealed] can never be opened; @throws VaultUnavailable when it may open later */
     fun open(sealed: ByteArray, label: String): ByteArray
+
+    /**
+     * True when [seal] and [open] answer at once, without a call to the Keystore that may take long. Code on the main thread
+     * checks this first and, when false, calls [prepare] and uses what it already has.
+     */
+    val isReady: Boolean get() = true
+
+    /** Gets the key ready on a background thread (once at a time); [isReady] turns true when it is. */
+    fun prepare() {}
 }
 
 /** A sealed blob that can never be opened: the key that sealed it is gone, or the blob is damaged. */
@@ -84,3 +93,9 @@ object SealedFormat {
 
     const val TRANSFORMATION = "AES/GCM/NoPadding"
 }
+
+/**
+ * Some learned data cannot be read now (the Keystore failed, so the file is held): an action that would show, export or merge
+ * into it is refused rather than working on the part that could be read, which would look like all of it. Nothing was changed.
+ */
+class LearnedDataUnavailable(message: String) : java.io.IOException(message)

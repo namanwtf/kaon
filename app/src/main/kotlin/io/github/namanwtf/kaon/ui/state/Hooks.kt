@@ -74,6 +74,9 @@ sealed interface DataActionResult {
 
     /** It did not work; the settings show one plain sentence and never an exception message. */
     data object Failed : DataActionResult
+
+    /** Some learned data cannot be read right now (the Keystore failed): nothing was changed; try again later. */
+    data object Unavailable : DataActionResult
 }
 
 /**
@@ -101,8 +104,11 @@ interface LearnedDataActions {
     /** Merges data written by [export] from [input]; the caller closes the stream. */
     fun import(input: InputStream): DataActionResult = DataActionResult.NotAvailable
 
-    /** The learned email addresses, phone numbers and postal addresses, or null if they cannot be listed. Off the main thread. */
-    fun personalDetails(): List<PersonalItem>? = null
+    /**
+     * The learned email addresses, phone numbers and postal addresses (none where this is not supported), or null if they cannot
+     * be read now. Off the main thread.
+     */
+    fun personalDetails(): List<PersonalItem>? = emptyList()
 
     /** Forgets one learned email address, phone number or address. */
     fun forgetPersonal(item: PersonalItem): DataActionResult = DataActionResult.NotAvailable

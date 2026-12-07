@@ -50,6 +50,32 @@ class PersonalValuesTest {
     }
 
     @Test
+    fun aPhoneFieldRefusesShortCodesWhateverTheirSeparators() {
+        for (code in listOf("1234 5678", "12-34-56-78", "123 456 78", "(12) 345-678", "+1234 5678")) {
+            assertNull(PersonalValues.clean(PHONE, code), "8 digits or fewer: $code")
+        }
+        assertEquals("020 7946 0958", PersonalValues.clean(PHONE, "020 7946 0958"), "11 digits")
+        assertEquals("98765 4321", PersonalValues.clean(PHONE, "98765 4321"), "9 digits")
+    }
+
+    @Test
+    fun aPhoneFieldRefusesTwelveDigitsOrMoreWithoutTheCountryCode() {
+        for (id in listOf("123456789012", "50000123456789", "0091 98765 43210", "1234-5678-9012")) {
+            assertNull(PersonalValues.clean(PHONE, id), "an ID or account number: $id")
+        }
+        assertEquals("+44 20 7946 0958", PersonalValues.clean(PHONE, "+44 20 7946 0958"))
+        assertEquals("+919876543210", PersonalValues.clean(PHONE, "+919876543210"))
+    }
+
+    @Test
+    fun aPhoneFieldRefusesAnythingCardShapedWhetherOrNotItPassesTheCardCheck() {
+        for (card in listOf("4111 1111 1111 111", "4111-1111-1111-1112", "+4111 1111 1111 1111", "5500 0000 0000 0004")) {
+            assertNull(PersonalValues.clean(PHONE, card), "card-shaped: $card")
+        }
+        assertFalse(PersonalValues.luhn("411111111111111"), "the first one fails the card check and is refused all the same")
+    }
+
+    @Test
     fun postalAddressesKeepTheirLinesAndNeedLetters() {
         assertEquals("12 MG Road\nBengaluru 560001", PersonalValues.clean(ADDRESS, " 12  MG Road \n\n Bengaluru 560001 "))
         assertNull(PersonalValues.clean(ADDRESS, "12"))

@@ -109,6 +109,28 @@ class PersonalDetails(
         return entries.remove(k) != null
     }
 
+    /**
+     * Adds the learned values of [other] (the file, read late) to these (learned in memory meanwhile). A value in both keeps
+     * the larger weight and use count and the later day. Values seen once stay as they are here.
+     */
+    @Synchronized
+    fun absorb(other: PersonalDetails) {
+        if (other === this) return
+        val theirs = synchronized(other) { other.entries.values.map { Entry(it.kind, it.value, it.weight, it.lastDay, it.uses) } }
+        for (e in theirs) {
+            val k = id(e.kind, e.value)
+            val mine = entries[k]
+            if (mine == null) {
+                entries[k] = e
+            } else {
+                mine.weight = maxOf(mine.weight, e.weight)
+                mine.uses = maxOf(mine.uses, e.uses)
+                mine.lastDay = maxOf(mine.lastDay, e.lastDay)
+            }
+        }
+        enforceCaps(clock())
+    }
+
     /** Forgets everything, the values seen once included. */
     @Synchronized
     fun clear() {

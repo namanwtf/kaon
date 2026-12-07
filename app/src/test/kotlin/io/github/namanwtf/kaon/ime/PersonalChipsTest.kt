@@ -64,6 +64,13 @@ class PersonalChipsTest {
         logic.finishInput()
     }
 
+    /** The app (an autofill service, the system paste menu) puts [text] in the field: the keyboard only sees the cursor move. */
+    private fun appPuts(ed: FakeTextEditor, text: String) {
+        ed.commitText(text)
+        val at = ed.caretPosition()
+        logic.onSelectionUpdate(at, at, -1, -1)
+    }
+
     private fun learned(kind: PersonalKind) = store.all().filter { it.kind == kind }.map { it.value }
 
     private fun chipTexts() = recorder.suggestions.filter { it.kind == CandidateKind.PERSONAL }.map { it.text }
@@ -164,10 +171,137 @@ class PersonalChipsTest {
     }
 
     @Test
-    fun inAMessageAnEmailAddressIsLearnedWhenASpaceEndsIt() {
-        repeat(2) { fill(message, "Mail me at naman@example.com ok") }
+    fun inAMessageAnEmailAddressIsNeverLearned() {
+        repeat(3) { fill(message, "Mail me at naman@example.com ok") }
+        repeat(3) { fill(message, "naman@example.com") }
+        assertEquals(0, store.count(), "only an email field learns an email address")
+    }
+
+    @Test
+    fun aPhoneNumberOrAddressInAnEmailFieldIsNotLearnedEither() {
+        repeat(3) { fill(email, "+91 98765 43210") }
+        repeat(3) { fill(phone, "naman@example.com") }
+        assertEquals(0, store.count())
+    }
+
+    @Test
+    fun pastedWithTheClipboardChipIsNotLearned() {
+        repeat(3) {
+            open(email)
+            logic.pasteText("naman@example.com")
+            logic.finishInput()
+        }
+        repeat(3) {
+            open(email)
+            type("n")
+            logic.pasteText("aman@example.com")
+            logic.finishInput()
+        }
+        assertEquals(emptyList(), learned(PersonalKind.EMAIL))
+    }
+
+    @Test
+    fun pastedFromTheMenuOrAutofilledAfterOneKeyIsNotLearned() {
+        repeat(3) {
+            val ed = open(phone)
+            type("9")
+            appPuts(ed, "876543210") // the app puts in the rest: an autofill service, or the paste menu
+            logic.finishInput()
+        }
+        repeat(3) {
+            val ed = open(email)
+            appPuts(ed, "naman@example.com")
+            type("x")
+            logic.onDelete(0)
+            logic.finishInput()
+        }
+        assertEquals(0, store.count())
+    }
+
+    @Test
+    fun aValueTypedMostlyOnTheKeysIsLearnedEvenWhenTheEndCameFromElsewhere() {
+        repeat(2) {
+            val ed = open(email)
+            type("naman@exa")
+            appPuts(ed, "mple.com")
+            logic.finishInput()
+        }
         assertEquals(listOf("naman@example.com"), learned(PersonalKind.EMAIL))
-        assertEquals(emptyList(), learned(PersonalKind.PHONE))
+    }
+
+    @Test
+    fun eachValueCountsOncePerVisitEvenWithAnotherInBetween() {
+        val ed = open(email)
+        for (v in listOf("naman@example.com", "work@example.org", "naman@example.com")) {
+            type(v)
+            logic.onEnter()
+            ed.select(0, ed.dump().length - 1)
+            logic.onDelete(0)
+        }
+        logic.finishInput()
+        assertEquals(emptyList(), learned(PersonalKind.EMAIL), "one visit: each value once")
+        fill(email, "naman@example.com")
+        assertEquals(listOf("naman@example.com"), learned(PersonalKind.EMAIL))
+    }
+
+    @Test
+    fun searchFieldsNeitherLearnNorOffer() {
+        val searchEmail = profile(text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, EditorInfo.IME_ACTION_SEARCH)
+        val goPhone = profile(InputType.TYPE_CLASS_PHONE, EditorInfo.IME_ACTION_GO)
+        repeat(3) {
+            fill(searchEmail, "naman@example.com")
+            fill(goPhone, "+91 98765 43210")
+        }
+        assertEquals(0, store.count())
+        repeat(2) { fill(email, "naman@example.com") }
+        open(searchEmail)
+        assertEquals(emptyList(), chipTexts())
+        open(profile(text, EditorInfo.IME_ACTION_SEARCH))
+        type("naman@")
+        assertEquals(emptyList(), chipTexts(), "nor after an @ in a search box")
+    }
+
+    @Test
+    fun whileThePhoneIsLockedNothingIsLearnedOrOffered() {
+        var locked = true
+        chips.locked = { locked }
+        repeat(3) { fill(email, "naman@example.com") }
+        assertEquals(0, store.count())
+        locked = false
+        repeat(2) { fill(email, "naman@example.com") }
+        locked = true
+        open(email)
+        assertEquals(emptyList(), chipTexts())
+        open(message)
+        type("naman@")
+        assertEquals(emptyList(), chipTexts())
+        locked = false
+        open(email)
+        assertEquals(listOf("naman@example.com"), chipTexts())
+    }
+
+    @Test
+    fun holdingAChipForgetsTheValue() {
+        repeat(2) { fill(email, "naman@example.com") }
+        repeat(2) { fill(email, "work@example.org") }
+        open(email)
+        val index = chipTexts().indexOf("work@example.org")
+        assertEquals("work@example.org", logic.onCandidateLongPress(index))
+        assertEquals(listOf("naman@example.com"), learned(PersonalKind.EMAIL))
+        assertEquals(listOf("naman@example.com"), chipTexts())
+        scheduler.runAll()
+        open(email)
+        assertEquals(listOf("naman@example.com"), chipTexts())
+    }
+
+    @Test
+    fun aPickedChipCountsAsAUse() {
+        repeat(2) { fill(email, "naman@example.com") }
+        val before = store.all().single().uses
+        open(email)
+        logic.onCandidate(0)
+        logic.finishInput()
+        assertEquals(before + 1, store.all().single().uses)
     }
 
     @Test

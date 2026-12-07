@@ -14,6 +14,20 @@ class FakeSealer(seed: Byte = 7) : Sealer {
     /** While true, every call fails as a Keystore that cannot be used right now does. */
     var unavailable = false
 
+    /** While true, only opening fails that way (a Keystore that fails on and off). */
+    var openUnavailable = false
+
+    /** False: the data key is not in memory yet ([Sealer.isReady]); [prepares] counts the background warm-ups asked for. */
+    var ready = true
+    var prepares = 0
+        private set
+
+    override val isReady: Boolean get() = ready
+
+    override fun prepare() {
+        prepares++
+    }
+
     var seals = 0
         private set
     var opens = 0
@@ -31,7 +45,7 @@ class FakeSealer(seed: Byte = 7) : Sealer {
     }
 
     override fun open(sealed: ByteArray, label: String): ByteArray {
-        if (unavailable) throw VaultUnavailable("test")
+        if (unavailable || openUnavailable) throw VaultUnavailable("test")
         opens++
         return SealedFormat.open(key, sealed, label)
     }

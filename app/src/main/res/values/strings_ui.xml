@@ -224,6 +224,7 @@
     <string name="ui_priv_done_export">Exported.</string>
     <string name="ui_priv_done_import">Imported.</string>
     <string name="ui_priv_failed_generic">That did not work.</string>
+    <string name="ui_priv_unavailable_now">Some of what Kaon learned can\'t be read right now, so nothing was changed. Try again later.</string>
 
     <!-- about -->
     <string name="ui_about_title">About</string>

@@ -74,6 +74,7 @@ import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
+import io.github.namanwtf.kaon.vault.Vault
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 import java.io.File
 
@@ -141,8 +142,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val askAgain = Runnable { main.post { if (inputViewStarted) logic.refresh() } }
         (provider as? ReadyNotifier)?.setReadyListener(askAgain)
         (logic.flickPredictor as? ReadyNotifier)?.setReadyListener(askAgain)
+        Vault.warmUp(this) // the learned-data key, unwrapped on a background thread: nothing on the main thread waits for it
         personal = PersonalChips(KaonPrediction.personalDetails(this).also { it.onReady = askAgain })
         personal.enabled = prefs.learnPersonal
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+        personal.locked = { keyguard != null && (keyguard.isKeyguardLocked || keyguard.isDeviceLocked) } // nothing learned or offered
         logic.personal = personal
         val timer = HandlerTimer(main)
         swipe = SwipeTypingController(

@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -84,6 +86,16 @@ internal fun filterPersonal(all: List<PersonalItem>, query: String): List<Person
 /** A detail with most of it hidden (see [PersonalValues.mask]): what the list shows until it is tapped. */
 internal fun PersonalItem.masked(): String = PersonalValues.mask(kind, value)
 
+/** The activity this context belongs to, if any. */
+private fun android.content.Context.findActivity(): android.app.Activity? {
+    var c: android.content.Context? = this
+    while (c is android.content.ContextWrapper) {
+        if (c is android.app.Activity) return c
+        c = c.baseContext
+    }
+    return null
+}
+
 private fun kindLabel(kind: PersonalKind): Int = when (kind) {
     PersonalKind.EMAIL -> R.string.ui_learned_kind_email
     PersonalKind.PHONE -> R.string.ui_learned_kind_phone
@@ -111,19 +123,30 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
     var askWord by rememberSaveable { mutableStateOf("") }
     var askLanguage by rememberSaveable { mutableStateOf("") }
     var askUndoneTo by rememberSaveable { mutableStateOf("") }
-    // the personal detail the user is being asked about (empty value: none)
+    // the personal detail the user is being asked about (empty kind: none), saved as its place in the list and its masked
+    // form, never the value itself: what a recreation saves (the activity's saved state) must not hold the address or number
     var askPersonalKind by rememberSaveable { mutableStateOf("") }
-    var askPersonalValue by rememberSaveable { mutableStateOf("") }
+    var askPersonalIndex by rememberSaveable { mutableStateOf(-1) }
+    var askPersonalMasked by rememberSaveable { mutableStateOf("") }
     var personal by remember { mutableStateOf<List<PersonalItem>>(emptyList()) }
     // the details shown in full; not saved, so a fold or unfold hides them again
     var revealed by remember { mutableStateOf(emptySet<PersonalItem>()) }
+    // while one is shown in full, the window is secure: it stays out of the recent apps screenshot (and screenshots)
+    val view = LocalView.current
+    val secure = revealed.isNotEmpty()
+    DisposableEffect(secure) {
+        val window = if (secure) view.context.findActivity()?.window else null
+        window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+    }
     var message by remember { mutableStateOf<LearnedMessage?>(null) }
 
     fun reload() {
         scope.launch {
             val list = withContext(Dispatchers.IO) { runCatching { actions.learnedWords() }.getOrNull() }
             val details = withContext(Dispatchers.IO) { runCatching { actions.personalDetails() }.getOrNull() }
-            failedToLoad = list == null
+            // either could not be read now: say so, rather than "Nothing learned yet"
+            failedToLoad = list == null || details == null
             personal = details.orEmpty()
             words = list ?: emptyList()
         }
@@ -211,7 +234,8 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
                                 onToggle = { revealed = if (item in revealed) revealed - item else revealed + item },
                             ) {
                                 askPersonalKind = item.kind.name
-                                askPersonalValue = item.value
+                                askPersonalIndex = personal.indexOf(item)
+                                askPersonalMasked = item.masked()
                             }
                         }
                     }
@@ -277,12 +301,14 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
         )
     }
 
-    val askKind = PersonalKind.entries.firstOrNull { it.name == askPersonalKind }
-    if (askPersonalValue.isNotEmpty() && askKind != null) {
-        val item = PersonalItem(askKind, askPersonalValue)
+    val askItem = personal.getOrNull(askPersonalIndex)
+        ?.takeIf { it.kind.name == askPersonalKind && it.masked() == askPersonalMasked }
+    if (askPersonalKind.isNotEmpty() && askItem != null) {
+        val item: PersonalItem = askItem
         val close = {
-            askPersonalValue = ""
             askPersonalKind = ""
+            askPersonalIndex = -1
+            askPersonalMasked = ""
         }
         AlertDialog(
             onDismissRequest = close,
