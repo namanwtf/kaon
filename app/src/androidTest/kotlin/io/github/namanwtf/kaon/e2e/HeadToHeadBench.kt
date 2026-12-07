@@ -165,49 +165,122 @@ class HeadToHeadBench {
         return text().lowercase()
     }
 
+    private fun isLetter(t: String) = t.length == 1 && t[0] in 'a'..'z'
+
+    /** Single-letter keys the keyboard exposes in the accessibility tree (key centres), if it does. */
+    private fun treeLetters(top: Float, bottom: Float): Map<Char, PointF> {
+        val root = imeWindow()?.root ?: return emptyMap()
+        val found = HashMap<Char, PointF>()
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue += root
+        while (queue.isNotEmpty()) {
+            val n = queue.removeFirst()
+            val label = (n.text ?: n.contentDescription)?.toString()?.trim()?.lowercase().orEmpty()
+            val r = Rect().also { n.getBoundsInScreen(it) }
+            if (isLetter(label) && r.width() > 0 && r.exactCenterY() in top..bottom) found.putIfAbsent(label[0], PointF(r.exactCenterX(), r.exactCenterY()))
+            for (i in 0 until n.childCount) n.getChild(i)?.let { queue += it }
+        }
+        return found
+    }
+
+    /** Groups key centres into rows (top to bottom) by their height on the screen. */
+    private fun rowsOf(centres: Map<Char, PointF>, gap: Float): List<List<PointF>> {
+        val rows = ArrayList<MutableList<PointF>>()
+        for (p in centres.values.sortedBy { it.y }) {
+            if (rows.isEmpty() || p.y - rows.last().last().y > gap) rows += ArrayList<PointF>()
+            rows.last() += p
+        }
+        return rows
+    }
+
     private fun calibrate(): Calibration? {
         val b = imeBounds() ?: return null
-        // a vertical scan through the lower 72 % of the window (the strip and its buttons are at the top, and a tap there could
-        // open something): letter rows
-        val ys = (0 until 28).map { b.top + b.height() * (0.28f + 0.72f * (it + 0.5f) / 28f) }
-        val rows = ArrayList<MutableList<Float>>()
-        var lastWasLetter = false
-        for (y in ys) {
-            val t = probe(b.left + b.width() * 0.37f, y)
-            val isLetter = t.length == 1 && t[0] in 'a'..'z'
-            if (isLetter) {
-                if (!lastWasLetter) rows += ArrayList<Float>()
-                rows.last() += y
-            }
-            lastWasLetter = isLetter
+        val dm = instrumentation.targetContext.resources.displayMetrics
+        val screenH = device.displayHeight.toFloat()
+        out("calibration.window", "${b.left},${b.top},${b.right},${b.bottom}")
+        out("calibration.screen", "${device.displayWidth}x${device.displayHeight}")
+        // the letter keys are in the window's lower part and, on a phone held upright, in the screen's lower half
+        val top = maxOf(b.top.toFloat(), screenH * 0.4f)
+        val bottom = minOf(b.bottom.toFloat(), screenH) - 2f
+        var centres: Map<Char, PointF>? = null
+        var method = "scan"
+
+        // 1. keys the accessibility tree names, each checked by tapping it
+        val tree = treeLetters(top, bottom)
+        out("calibration.tree_letters", tree.size)
+        if (tree.size >= 24) {
+            val ok = tree.count { (c, p) -> probe(p.x, p.y) == c.toString() }
+            out("calibration.tree_verified", ok)
+            if (ok >= tree.size - 2) { centres = tree; method = "tree" }
         }
+
+        // 2. otherwise taps: up from the bottom in the middle of the window to the third letter row, never higher (so never
+        //    on the strip and its buttons), then across each letter row
+        if (centres == null) {
+            val step = maxOf(10f, 6f * dm.density)
+            val x0 = b.left + b.width() * 0.45f
+            val rows = ArrayList<MutableList<Float>>()
+            val trace = StringBuilder()
+            var inRow = false
+            var y = bottom - step / 2
+            while (y > top) {
+                val t = probe(x0, y)
+                trace.append("${y.toInt()}:${t.ifEmpty { "-" }.replace(' ', '_')} ")
+                if (isLetter(t)) {
+                    if (!inRow) rows += ArrayList<Float>()
+                    rows.last() += y
+                    inRow = true
+                } else {
+                    if (inRow && rows.size >= 3) break
+                    inRow = false
+                }
+                y -= step
+            }
+            out("calibration.vertical", trace.toString().trim())
+            if (rows.size < 3) return null
+            val rowYs = rows.take(3).map { it.average().toFloat() }.sorted() // top to bottom
+            val hits = HashMap<Char, MutableList<PointF>>()
+            fun across(y: Float, from: Float, to: Float) {
+                val n = 48
+                for (i in 0 until n) {
+                    val x = from + (to - from) * (i + 0.5f) / n
+                    val t = probe(x, y)
+                    if (isLetter(t)) hits.getOrPut(t[0]) { ArrayList() } += PointF(x, y)
+                }
+            }
+            across(rowYs[0], b.left.toFloat(), b.right.toFloat())
+            across(rowYs[1], b.left.toFloat(), b.right.toFloat())
+            // the third row has shift and delete at its ends: scan only between the second row's outer letters, less a
+            // margin, so shift is not pressed (twice would lock capitals)
+            val second = hits.values.flatten().filter { abs(it.y - rowYs[1]) < 1f }.map { it.x }
+            val pitch = (b.width() / 10f)
+            if (second.isEmpty()) return null
+            across(rowYs[2], second.min() + 0.6f * pitch, second.max() - 0.6f * pitch)
+            centres = hits.mapValues { (_, ps) -> PointF(ps.map { it.x }.average().toFloat(), ps[0].y) }
+        }
+        out("calibration.method", method)
+        if (centres.size < 24) {
+            out("calibration.found", centres.keys.sorted().joinToString(""))
+            return null
+        }
+        val rows = rowsOf(centres, gap = 8f * dm.density).filter { it.size >= 5 }
         if (rows.size < 3) return null
-        val rowYs = rows.take(3).map { it.average().toFloat() }
-        val hits = HashMap<Char, MutableList<PointF>>()
-        for (y in rowYs) {
-            for (i in 0 until 48) {
-                val x = b.left + b.width() * (i + 0.5f) / 48f
-                val t = probe(x, y)
-                if (t.length == 1 && t[0] in 'a'..'z') hits.getOrPut(t[0]) { ArrayList() } += PointF(x, y)
-            }
-        }
-        val centres = hits.mapValues { (_, ps) -> PointF(ps.map { it.x }.average().toFloat(), ps[0].y) }
-        if (centres.size < 24) return null
-        val pitchX = rowYs.flatMap { y ->
-            val xs = centres.values.filter { abs(it.y - y) < 1f }.map { it.x }.sorted()
-            xs.zipWithNext { a, c -> c - a }
-        }.sorted().let { it[it.size / 2] }
+        val rowYs = rows.take(3).map { r -> r.map { it.y }.average().toFloat() }
+        val pitchX = rows.flatMap { r -> r.map { it.x }.sorted().zipWithNext { a, c -> c - a } }.sorted().let { it[it.size / 2] }
         val pitchY = (rowYs[2] - rowYs[0]) / 2f
         // the space bar: below the last letter row, in the middle
         var space: PointF? = null
-        for (k in 1..4) {
-            val p = PointF(b.left + b.width() * 0.5f, rowYs[2] + pitchY * (0.6f + 0.25f * k))
-            if (p.y >= b.bottom) break
-            clear()
-            touch.tap(p.x, p.y)
-            SystemClock.sleep(200)
-            if (text() == " ") { space = p; break }
+        for (k in 1..6) {
+            val p = PointF(b.left + b.width() * 0.5f, rowYs[2] + pitchY * (0.5f + 0.2f * k))
+            if (p.y >= bottom) break
+            if (probe(p.x, p.y) == " ") { space = p; break }
         }
+        clear()
+        // capitals locked by the calibration would change what auto-correct does: checked, reported
+        tapAndWait(centres.getValue('a').x, centres.getValue('a').y, "")
+        tapAndWait(centres.getValue('a').x, centres.getValue('a').y, text())
+        SystemClock.sleep(150)
+        out("calibration.case_check", text().ifEmpty { "-" })
         clear()
         return Calibration(centres, space ?: return null, pitchX, pitchY, rowYs[0] - pitchY / 2f)
     }

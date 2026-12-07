@@ -35,7 +35,8 @@ adb shell am instrument -w -r \
   -e timeout_msec 5400000 \
   io.github.namanwtf.kaon.debug.test/androidx.test.runner.AndroidJUnitRunner > "$out/instrument.txt" 2>&1
 adb logcat -d -s KaonH2H:I > "$out/logcat.txt" 2>&1 || true
-grep -o 'KaonH2H .*' "$out/logcat.txt" | tr -d '\r' > "$out/h2h.txt" || true
+# logcat prints "I KaonH2H: KaonH2H <metric> <value>"-like lines: keep from the second marker on
+grep -o 'KaonH2H [^ :][^ ]* .*' "$out/logcat.txt" | tr -d '\r' > "$out/h2h.txt" || true
 echo "--- $name ($pkg $version) ---"
 cat "$out/h2h.txt"
 tail -5 "$out/instrument.txt"
