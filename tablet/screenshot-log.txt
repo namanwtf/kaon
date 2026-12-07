@@ -1,12 +1,12 @@
 --------- beginning of main
-12-07 18:02:00.183  3621  4138 I KaonShots: saved /data/local/tmp/kaon-shots/01-letters-light.png
-12-07 18:02:17.615  3621  4138 I KaonShots: saved /data/local/tmp/kaon-shots/02-flick-words-light.png
-12-07 18:02:19.792  3621  4138 I KaonShots: saved /data/local/tmp/kaon-shots/03-long-flick-light.png
-12-07 18:02:22.154  3621  4138 I KaonShots: saved /data/local/tmp/kaon-shots/04-long-flick-typed-light.png
-12-07 18:02:40.735  3621  4138 I KaonShots: saved /data/local/tmp/kaon-shots/05-emoji-bar-light.png
-12-07 18:02:42.836  3621  4138 I KaonShots: saved /data/local/tmp/kaon-shots/06-emoji-panel-light.png
-12-07 18:02:53.756  3621  4138 I KaonShots: saved /data/local/tmp/kaon-shots/07-symbols-light.png
-12-07 18:03:23.144  3621  4138 I KaonShots: saved /data/local/tmp/kaon-shots/08-voice-listening-light.png
-12-07 18:03:47.255  3621  5231 I KaonShots: saved /data/local/tmp/kaon-shots/31-letters-dark.png
-12-07 18:04:02.896  3621  5231 I KaonShots: saved /data/local/tmp/kaon-shots/32-emoji-bar-dark.png
-12-07 18:04:04.482  3621  5231 I KaonShots: saved /data/local/tmp/kaon-shots/33-emoji-panel-dark.png
+12-07 18:11:50.726  3412  3902 I KaonShots: saved /data/local/tmp/kaon-shots/01-letters-light.png
+12-07 18:12:06.074  3412  3902 I KaonShots: saved /data/local/tmp/kaon-shots/02-flick-words-light.png
+12-07 18:12:08.408  3412  3902 I KaonShots: saved /data/local/tmp/kaon-shots/03-long-flick-light.png
+12-07 18:12:10.950  3412  3902 I KaonShots: saved /data/local/tmp/kaon-shots/04-long-flick-typed-light.png
+12-07 18:12:27.522  3412  3902 I KaonShots: saved /data/local/tmp/kaon-shots/05-emoji-bar-light.png
+12-07 18:12:29.495  3412  3902 I KaonShots: saved /data/local/tmp/kaon-shots/06-emoji-panel-light.png
+12-07 18:12:39.565  3412  3902 I KaonShots: saved /data/local/tmp/kaon-shots/07-symbols-light.png
+12-07 18:13:08.716  3412  3902 I KaonShots: saved /data/local/tmp/kaon-shots/08-voice-listening-light.png
+12-07 18:13:31.078  3412  5265 I KaonShots: saved /data/local/tmp/kaon-shots/31-letters-dark.png
+12-07 18:13:46.168  3412  5265 I KaonShots: saved /data/local/tmp/kaon-shots/32-emoji-bar-dark.png
+12-07 18:13:47.756  3412  5265 I KaonShots: saved /data/local/tmp/kaon-shots/33-emoji-panel-dark.png
