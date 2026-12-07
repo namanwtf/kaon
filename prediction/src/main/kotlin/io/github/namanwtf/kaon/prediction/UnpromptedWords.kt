@@ -25,7 +25,8 @@ object UnpromptedWords {
         "cialis levitra tramadol xanax valium phentermine soma pharmacy pills casino casinos poker slots gambling " +
         "betting roulette blackjack loans loan payday mortgage mortgages refinance products download downloads ringtone " +
         "ringtones wallpaper wallpapers mp3 torrent torrents keygen rapidshare listings directory hotels hosting domain " +
-        "domains shipping clips gallery galleries rentals site sites website websites webpage homepage "
+        "domains shipping clips gallery galleries rentals site sites website websites webpage homepage eligibility customer " +
+        "customers recent "
         ).trim().split(' ').toHashSet()
 
     /** True if [word] (lower case) must not be offered unprompted. */

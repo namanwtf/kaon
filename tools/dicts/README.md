@@ -62,7 +62,8 @@ changed without its dictionary (or the other way round) fails the build. Every o
    letter if it has at least 1 % of the followers (`EXTRA_MIN_SHARE`): the flick-up keys show the best next word per
    letter, so the table must know more than the six best overall.
    * **Never unprompted** (`curated/never_unprompted.txt`, CC0, about 200 words): sexual words, identity words (gay,
-     lesbian, black, asian, muslim, ...), drug, gambling and loan spam, and web-page words (products, download, site...)
+     lesbian, black, asian, muslim, ...), drug, gambling and loan spam, and web-page words (products, download, site,
+     eligibility, customers...)
      are never the next word of a pair or a sentence start: those pairs are dropped (the next follower moves up). They
      stay ordinary words (typing their letters completes them) and the user's own pairs can still bring them back; the
      keyboard holds the same list (`UnpromptedWords.kt`, kept equal by `UnpromptedWordsTest`) so older dictionaries are
@@ -85,7 +86,7 @@ changed without its dictionary (or the other way round) fails the build. Every o
      words hardly change, above the long tail, so the flick-up key of its letter gets it. It adds 892 bytes (most of its pairs
      are in the book text already and only move up).
 
-   `en.kdic`'s bigram section is 233 099 bytes (189 257 in 0.1.6; the file 623 674 bytes, 579 832 in 0.1.6). **This is book and web text, not chat**: "i am", "thank you" and
+   `en.kdic`'s bigram section is 233 011 bytes (189 257 in 0.1.6; the file 623 586 bytes, 579 832 in 0.1.6). **This is book and web text, not chat**: "i am", "thank you" and
    "of the" are right, but it has no apostrophes ("i'm") and the curated tables only patch the most important gaps. Other
    languages have no bigram table (wordfreq has no bigram data); next-word prediction there comes from the user's own
    history only, and the flick-up keys with nothing typed show the language's most frequent words (Zipf 6.2 and up).
