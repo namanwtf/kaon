@@ -73,7 +73,7 @@ class SplitKeyboardTest : KeyboardTestBase() {
         tapNode(spaceNodes()[0])
         for (ch in "world") tapNode(node(ch.toString()))
         tapNode(spaceNodes()[1])
-        for (g in nodes("g")) tapNode(g)
+        tapNode(node("g")); tapNode(rightG[0]) // both copies of G type g
         keyboard.assertText("hello world gg")
 
         if (InstrumentationRegistry.getArguments().getString(Screenshots.ARG) == "true") {
