@@ -439,6 +439,22 @@ class DictationSessionTest {
         return -1
     }
 
+    @Test fun everyDictationStartsWithAClearedDetector() {
+        // the detector may be reused or handed over with a state from before (Silero's LSTM): it is reset before the first frame
+        val calls = CopyOnWriteArrayList<String>()
+        val det = object : io.github.namanwtf.kaon.voice.audio.SpeechDetector {
+            private val inner = EnergyVad(512)
+            override val frameSize = 512
+            override fun reset() { calls += "reset"; inner.reset() }
+            override fun process(pcm: FloatArray, count: Int, out: FloatArray): Int { calls += "process"; return inner.process(pcm, count, out) }
+        }
+        val l = Recorder()
+        DictationSession(SessionConfig(partials = false), SyllableMic(0.08f), det, { KeepingRecognizer() }, cleaner, l).start()
+        await(l)
+        assertEquals("reset", calls.first(), "calls: ${calls.take(3)}")
+        assertTrue(calls.indexOf("process") > 0)
+    }
+
     @Test fun withQuietSpeechOffTheDetectorAndTheModelGetExactlyTheMicrophonesSamples() {
         // loud enough to be heard without the boost, so that the model is asked (partials and the final)
         val (mic, det, rec) = quietRun(0.08f, quietSpeech = false)

@@ -108,13 +108,167 @@ shows a message whose **Set up** button opens the built-in setup.
 **Settings, Voice typing.** The speech model (not downloaded with **Download speech model**, downloading with a percentage and
 Cancel, on the phone with its size and **Remove speech model**, or why the last download stopped), a card with **Allow
 microphone** while Kaon may not use it, **Voice typing stopped working** with **Try again** after a crash, the three existing
-switches unchanged, and, below the speech model and only for people who have the add-on: while the model is not downloaded,
+switches unchanged, the switch **Hear quieter speech** (on; see "Hearing quieter speech" below), and, below the speech model and only for people who have the add-on: while the model is not downloaded,
 the switch **Use Kaon Voice for now** and the add-on's cards as in 0.1.6; once it is, a note that the add-on is no longer used with
 **Uninstall Kaon Voice** (it opens the add-on's page in Android's settings, where Uninstall is: an uninstall request from the
 app would need `REQUEST_DELETE_PACKAGES`). **Download add-on** is no longer offered to people who do not have it.
 
 **Sizes.** The APK carries `libkaonwhisper.so` for each ABI it ships (the numbers per ABI are in the release notes of the
 change that added it); the model is not in it.
+
+### Hearing quieter speech
+
+The owner, on 0.1.7: *"The voice typing works fine now but sometimes it doesn't hear my stuff unless I put phone close to
+mouth."*
+
+**Why.** The microphone is opened with Android's `VOICE_RECOGNITION` source (`audio/MicCapture.kt`). It is the source Android
+documents for speech recognition, and the compatibility rules (CDD, "Capture for voice recognition") ask that it comes
+without the phone's automatic gain control and noise reduction, calibrated so that a 1 kHz tone at 90 dB SPL reads RMS 2500
+of 32767 (0.076, -22 dBFS). The level is the true level, then: a voice at arm's length is about 60-65 dB SPL at the phone,
+which is RMS 0.002-0.005 (-54 to -46 dBFS). In 0.1.7 those samples went unchanged (`session/DictationSession.kt`, the loop) to
+the voice detector, to the level meter and to Whisper:
+
+* the energy detector (used until the Silero file loads, and when it fails) has a fixed minimum of RMS 0.01
+  (`EnergyVad.MIN_THRESHOLD`), so such speech never counts as speech: the dictation ends with "no speech" after 8 s;
+* Silero (the detector once the model is downloaded) was made for speech at ordinary recording levels; how it does with
+  quiet speech was measured on the emulator (below);
+* Whisper's input features are the log of the spectrum, clamped and shifted by fixed amounts, so a very quiet utterance is
+  not just a scaled copy of a loud one for the model;
+* the level meter (RMS x 6) hardly moved, so nobody could see that they were not being heard.
+
+**What it does** (Settings, Voice typing, **Hear quieter speech**, on by default; `SessionConfig.quietSpeech`):
+
+1. **A gain stage for each 128 ms the microphone delivers** (`audio/SpeechGain.kt`), before the detector, the level meter and
+   the utterance buffer. Per 32 ms frame: a noise floor (the quietest frame of the last 1.5 s; digital silence is left out),
+   the room's level (the average of the frames that are not clearly above the floor), and a speech level that follows only
+   *syllables*: runs of frames at least 10 dB above the floor and above -66 dBFS that fall again by 6 dB within half a second.
+   A noise that switches on (a fan) does not fall again and is never taken for a voice. The gain brings the speech level to
+   -22 dBFS (the calibration tone above: how a loud, close voice arrives), at most x16 (+24 dB), never so high that the room
+   comes out above -46 dBFS (half the energy detector's minimum) or that a frame's peak passes 0.9, and **never below 1**: loud,
+   close speech passes untouched, sample for sample (tested). The gain moves at most 6 dB per frame and is interpolated sample
+   by sample (no zipper noise); a sample that still overshoots goes through a soft limiter (never over 1, never quieter than
+   it was). No allocation per chunk (tested with the JVM's allocation counter), a few numbers of state, gone with the dictation.
+2. **Each utterance is brought to a healthy level before Whisper hears it** (`UtteranceLevel`, partials and finals, on the
+   decode thread, in the copy the model gets anyway): its loudest 32 ms frame to RMS 0.25 (-12 dBFS, about the level of
+   whisper.cpp's own sample recording), at most x10, the peak at most 0.9, never quieter; a buffer whose loudest frame is
+   under -50 dBFS or less than 12 dB above its quietest one (noise, no words) is left alone.
+
+**Off** gives exactly the 0.1.7 audio path: the detector and the model get the microphone's samples unchanged (a test runs a
+whole session and compares every sample the detector and the model were given with what the microphone delivered).
+
+**Not changed, after measuring.** The energy detector's minimum (RMS 0.01), Silero's start threshold (0.5 over 3 frames) and
+the 900 ms hangover stay as they were: with the gain stage, the measurements below start every utterance at the same point and
+end it at the same pause as the loud recording, so nothing was gained by moving them. The recording's own 1.15 s pause after
+"Americans" ends an utterance at every level, loud or quiet, as it did in 0.1.7: that is the hangover doing its job, not
+distance.
+
+**The audio source.** `VOICE_RECOGNITION` stays: `VOICE_COMMUNICATION` would bring the phone's call processing (echo
+cancellation, noise suppression tuned for calls) and can change the audio mode and routing. The platform's
+`AutomaticGainControl` effect is not enabled: on `VOICE_RECOGNITION` it is off by design, where a phone has it at all its
+tuning is the maker's (for calls), and two gain loops in a row (the phone's and this one) chase each other and pump. The
+software stage is the same on every phone and is tested.
+
+**Privacy and battery.** No new permission, nothing stored or logged, nothing that runs outside a dictation. The gain stage
+costs about 0.1 ms of CPU per second of audio on a desktop JVM (0.01 % of real time; a phone's core is a few times slower,
+still far under 1 %).
+
+**The add-on.** It shares `:voiceengine`, so a rebuilt add-on hears quieter speech too, on by default (it has no settings
+screen). The keyboard sends its switch with the dictation's options (`quietSpeech`, a new optional key of the protocol): an
+add-on that knows it follows the keyboard's switch, an older one ignores it.
+
+**Measured on the JVM** (`QuietSpeechEvaluationTest`, energy detector and endpointer exactly as the session runs them).
+whisper.cpp's `samples/jfk.wav` (11 s, "And so my fellow Americans, ask not what your country can do for you, ask what you can
+do for your country.", a public domain recording; read from the submodule's git objects in the tests, never packaged) made
+quieter by 0 to -44 dB, with 1 s before and 10 s after of the recording's own background. The recording is loud: its voiced
+frames are at RMS 0.2-0.39, so -26 dB puts them at 0.01-0.02, -32 dB at 0.005-0.01, -38 dB at 0.0025-0.005 (a voice at arm's
+length). Start: when the endpointer starts the first utterance, in ms from the first sample of the recording (its first word
+begins at 320 ms; the 416 ms kept before a start reach back to it). Coverage: the share of the clearly voiced frames inside
+an utterance.
+
+| Level | added noise | 0.1.7 (off): start | utterances | coverage | on: start | utterances | coverage | highest gain |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 dB | none | 384 ms | 1 | 100 % | 384 ms | 1 | 100 % | x1.0 (0 dB) |
+| -12 dB | none | 384 ms | 3 | 100 % | 384 ms | 3 | 100 % | x2.3 |
+| -20 dB | none | 416 ms | 3 | 100 % | 416 ms | 3 | 100 % | x5.9 |
+| -26 dB | none | 448 ms | 3 | 100 % | 448 ms | 3 | 100 % | x11.7 |
+| -32 dB | none | never | 0 | 0 % | 736 ms | 3 | 100 % | x16 (cap) |
+| -38 dB | none | never | 0 | 0 % | 736 ms | 3 | 100 % | x16 (cap) |
+| -44 dB | none | never | 0 | 0 % | 768 ms | 3 | 99 % | x16 (cap) |
+| 0 dB | -66 dBFS | 384 ms | 1 | 100 % | 384 ms | 1 | 100 % | x1.0 (0 dB) |
+| -12 dB | -66 dBFS | 384 ms | 3 | 100 % | 384 ms | 3 | 100 % | x2.3 |
+| -20 dB | -66 dBFS | 416 ms | 3 | 100 % | 416 ms | 3 | 100 % | x5.1 |
+| -26 dB | -66 dBFS | 448 ms | 3 | 100 % | 448 ms | 3 | 100 % | x6.5 |
+| -32 dB | -66 dBFS | never | 0 | 0 % | 736 ms | 3 | 100 % | x9.2 (room) |
+| -38 dB | -66 dBFS | never | 0 | 0 % | 768 ms | 3 | 99 % | x9.9 (room) |
+| -44 dB | -66 dBFS | never | 0 | 0 % | 768 ms | 3 | 99 % | x10.0 (room) |
+
+* 0.1.7 stops hearing the recording between -26 and -32 dB: its loud frames fall under the energy detector's RMS 0.01. With
+  the gain stage every level down to -44 dB starts within "And so" and puts 99-100 % of the speech in an utterance.
+* At 0 dB the gain stays exactly 1 and every number is the 0.1.7 one (and the samples are bit for bit the same, tested).
+* "(cap)": the +24 dB limit; "(room)": held down so that the added -66 dBFS noise comes out at most at -46 dBFS.
+* Every utterance ends where the loud recording's does (first end 2.9-3.0 s, the pause after "Americans"), so distant speech
+  is not cut early and the hangover stays 900 ms. (At 0 dB the recording's tape hiss keeps the energy detector "in speech"
+  through the pauses, so one long utterance: the same with and without the gain.)
+* 10 s with no speech (white noise at -66 dBFS; the recording's background at 0 and -32 dB): never an utterance that 0.1.7
+  did not start too; the -66 dBFS noise comes out unchanged (x1: no syllables), the -32 dB background (which has breaths in it)
+  at RMS 0.0038 on average, under the -46 dBFS ceiling.
+
+The whole session (energy detector, continuous dictation, a model that only keeps what it was given):
+
+| Level | 0.1.7 (off): ends with | utterances | loudest frame given to the model | meter peak | on: ends with | utterances | loudest frame given to the model | meter peak |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 dB | done | 1 | 0.39 (-8 dBFS) | 1.00 | done | 1 | 0.39 (-8 dBFS) | 1.00 |
+| -20 dB | done | 3 | 0.039 (-28 dBFS) | 0.23 | done | 3 | 0.25 (-12 dBFS) | 0.74 |
+| -26 dB | done | 3 | 0.020 (-34 dBFS) | 0.11 | done | 3 | 0.25 (-12 dBFS) | 0.74 |
+| -32 dB | no speech | 0 | - | 0.06 | done | 3 | 0.25 (-12 dBFS) | 0.74 |
+| -38 dB | no speech | 0 | - | 0.03 | done | 3 | 0.25 (-12 dBFS) | 0.46 |
+
+**Cost.** `SpeechGain` over the -32 dB scene: 94 µs of CPU per second of audio on the build machine's JVM (0.009 % of real
+time).
+
+**Measured on the emulator** (`VoiceModelOnDeviceTest`, E2E keyboard job, API 34 x86_64; the real Silero and Whisper files,
+the same scenes with a faint -80 dBFS noise added).
+
+Silero alone, run over the scene in the session's 128 ms chunks from a cleared state (frames it calls speech, of about 344
+voiced in the recording; its highest probability; when the endpointer would start, in ms from the first sample of the
+recording):
+
+| Level | off: speech frames | highest | start | on: speech frames | highest | start |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 dB | 235 | 1.000 | 408 ms | 235 | 1.000 | 408 ms |
+| -12 dB | 232 | 1.000 | 408 ms | 229 | 1.000 | 408 ms |
+| -20 dB | 221 | 1.000 | 536 ms | 225 | 1.000 | 536 ms |
+| -26 dB | 216 | 0.999 | 536 ms | 225 | 1.000 | 536 ms |
+| -32 dB | 193 | 0.980 | 600 ms | 222 | 1.000 | 568 ms |
+| -38 dB | 148 | 0.824 | 1304 ms | 210 | 1.000 | 632 ms |
+| -44 dB | 65 | 0.652 | 6296 ms | 201 | 1.000 | 728 ms |
+
+Silero copes with quiet speech better than the energy detector: on its own it hears the recording down to about -32 dB and
+starts late and loses words from -38 dB, where the gain stage keeps it at the loud recording's numbers. So its start
+threshold stays 0.5.
+
+DICTATION_PENDING
+
+### Silero started from whatever was in memory
+
+Found while measuring the above (E2E run 47746109009): whole dictations through the downloaded files ended with "no speech"
+in 150 ms even at full level, while the same Silero file, reset by hand, heard everything; the plain "the detector loads and
+runs" check gave a highest probability of 0.005 on its speech-like signal where the same check on main had given 0.997.
+whisper.cpp keeps Silero's LSTM state (hidden and cell) in a buffer it allocates without clearing
+(`whisper_vad_init_*`, third_party/whisper.cpp src/whisper.cpp), and only clears it in `whisper_vad_detect_speech` or
+`whisper_vad_reset_state`; the keyboard uses the streaming `whisper_vad_detect_speech_no_reset` and never reset it before the
+first frame. So the detector began each fresh load from whatever the heap block held before: sometimes harmless, sometimes
+a state that called clear speech silence until the dictation timed out. That fits "sometimes it doesn't hear my stuff"
+whatever the distance, and is fixed whatever the switch says:
+
+* `wrap_vad` (kaon_whisper_jni.cpp) clears the state right after loading; `SileroVad.load` resets it again;
+* `LazyDetector` resets the detector it opens before the first frame; `DictationSession` resets its detector when the
+  dictation starts.
+
+With the switch off the detector and the model still get the microphone's samples unchanged; only the detector's own memory
+now starts from zero, as whisper.cpp's non-streaming API always does. Tests: the session resets before the first frame, the
+lazy detector before its first frame (JVM); a freshly loaded Silero gives the same probabilities as after an explicit reset
+(emulator, `theVoiceDetectorLoadsAndRuns`).
 
 ### Why a tap could do nothing (0.1.6, with the add-on installed)
 
@@ -199,7 +353,9 @@ Modules:
 3. Every 128 ms of audio goes through Silero VAD (through whisper.cpp's streaming API). `Endpointer` turns the
    per-frame probabilities into "speech started" (3 frames over 0.5), "speech ended" (900 ms below 0.35), a no-speech
    timeout (8 s) and a 28 s utterance cap. About 320 ms of audio before the confirmed start is kept so the first word
-   is not clipped. If the Silero model is missing or fails, a simple adaptive energy detector takes over.
+   is not clipped. If the Silero model is missing or fails, a simple adaptive energy detector takes over. With "Hear
+   quieter speech" (on by default) the audio first goes through a small gain stage, and each utterance is brought to a
+   healthy level before the model hears it ("Hearing quieter speech" above).
 4. While you speak, `EVT_PARTIAL` carries a running transcript (first after 1.2 s of speech, then about every 1.5 s,
    only if the model keeps up; one partial at a time, never queued up). Partials use a shortened encoder window
    (whisper.cpp `audio_ctx`) for speed and are less accurate than the final.
@@ -211,7 +367,8 @@ Modules:
 ### Protocol (version 1)
 
 Client to service: `MSG_START` (replyTo + options bundle: `language` "auto" or an ISO 639-1 code, `partials`,
-`continuous`, `maxSeconds` 5..300, `threads` 0 = automatic, `prompt` optional, <= 200 chars), `MSG_STOP` (finish the
+`continuous`, `maxSeconds` 5..300, `threads` 0 = automatic, `prompt` optional, <= 200 chars, `quietSpeech` optional, missing
+means true: "Hear quieter speech", see "Built in"), `MSG_STOP` (finish the
 current utterance now), `MSG_CANCEL` (discard), `MSG_QUERY_STATUS`.
 Service to client: `EVT_READY`, `EVT_SPEECH_START`, `EVT_LEVEL` (0..1, about 8 per second, for a mic animation),
 `EVT_PARTIAL`, `EVT_FINAL` (text, detected language, utterance index), `EVT_ERROR` (code, message), `EVT_ENDED`

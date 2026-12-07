@@ -96,6 +96,13 @@ class VoiceModelOnDeviceTest {
             val out = FloatArray(frames / SileroVad.FRAME)
             assertEquals(frames / SileroVad.FRAME, it.process(pcm, frames, out))
             log("vad: ${out.size} frames, max speech probability ${"%.3f".format(out.max())}")
+            // a freshly loaded detector starts from a cleared state: the same signal after an explicit reset gives the same
+            // probabilities (whisper.cpp leaves the LSTM state uncleared at load; see wrap_vad in kaon_whisper_jni.cpp)
+            val again = FloatArray(out.size)
+            it.reset()
+            it.process(pcm, frames, again)
+            log("vad after reset: max speech probability ${"%.3f".format(again.max())}")
+            for (i in out.indices) assertEquals("frame $i: fresh vs reset", again[i], out[i], 1e-4f)
         }
     }
 
@@ -136,44 +143,53 @@ class VoiceModelOnDeviceTest {
      * The whole dictation (FileSessions: the downloaded Silero and Whisper files, the session, the clean-up) on samples/jfk.wav at
      * 0, -20, -26 and -32 dB, with "Hear quieter speech" off (0.1.7) and on: whether speech was detected, the transcript (all
      * utterances: continuous, so the recording's long pauses do not end it), and its word error rate against the known text.
+     * One test per level and setting, so each stays well inside the runner's 180 s per test (an emulator takes 16-33 s for
+     * each of the three utterances).
      */
-    @Test
-    fun aDictationOfQuietSpeechWithAndWithoutTheBoost() {
+    private fun dictate(db: Double, boost: Boolean): Pair<Boolean, Double> {
         val models = ensureModels()
         val pcm = jfk()
-        val wer = HashMap<String, Double>()
-        val heard = HashMap<String, Boolean>()
-        for (db in listOf(0.0, -20.0, -26.0, -32.0)) for (boost in listOf(false, true)) {
-            val listener = Collect()
-            val started = SystemClock.elapsedRealtime()
-            FileSessions.create(
-                speech = models.speech,
-                vad = models.vad,
-                config = SessionConfig(
-                    language = "en", partials = false, continuous = true, maxSeconds = 60, threads = 4,
-                    // the samples arrive at once, so every utterance waits for the model at the end: an emulator takes about 16 s each
-                    idleAfterFinalMs = 3_000, quietSpeech = boost, finishTimeoutMs = 300_000,
-                ),
-                listener = listener,
-                audio = QuietSpeech.SceneMic(QuietSpeech.scene(pcm, db)),
-            ).start()
-            assertTrue("the dictation ends", listener.ended.await(330, TimeUnit.SECONDS))
-            val text = listener.finals.joinToString(" ")
-            val w = QuietSpeech.wordErrorRate(QuietSpeech.TEXT, text)
-            wer["$db/$boost"] = w
-            heard["$db/$boost"] = listener.speech
-            log(
-                "quiet speech, dictation: %.0f dB, boost %s: speech detected %s, ended %s, %d utterances, word error %.0f%%, %d ms, text '%s'".format(
-                    db, if (boost) "on " else "off", listener.speech, listener.reason, listener.finals.size, w * 100,
-                    SystemClock.elapsedRealtime() - started, text,
-                ),
-            )
-        }
-        for (db in listOf(-20.0, -26.0)) {
-            assertTrue("with the boost, speech is detected at $db dB", heard["$db/true"] == true)
-            assertTrue("with the boost, the words are right at $db dB (word error ${wer["$db/true"]})", wer["$db/true"]!! <= 0.25)
-        }
+        val listener = Collect()
+        val started = SystemClock.elapsedRealtime()
+        FileSessions.create(
+            speech = models.speech,
+            vad = models.vad,
+            config = SessionConfig(
+                language = "en", partials = false, continuous = true, maxSeconds = 60, threads = 4,
+                // the samples arrive at once, so every utterance waits for the model at the end
+                idleAfterFinalMs = 3_000, quietSpeech = boost, finishTimeoutMs = 150_000,
+            ),
+            listener = listener,
+            audio = QuietSpeech.SceneMic(QuietSpeech.scene(pcm, db)),
+        ).start()
+        assertTrue("the dictation ends", listener.ended.await(165, TimeUnit.SECONDS))
+        val text = listener.finals.joinToString(" ")
+        val w = QuietSpeech.wordErrorRate(QuietSpeech.TEXT, text)
+        log(
+            "quiet speech, dictation: %.0f dB, boost %s: speech detected %s, ended %s, %d utterances, word error %.0f%%, %d ms, text '%s'".format(
+                db, if (boost) "on " else "off", listener.speech, listener.reason, listener.finals.size, w * 100,
+                SystemClock.elapsedRealtime() - started, text,
+            ),
+        )
+        return listener.speech to w
     }
+
+    /** Asserts what the boost promises: heard, and the words right. */
+    private fun dictateWithTheBoost(db: Double) {
+        val (heard, w) = dictate(db, boost = true)
+        assertTrue("with the boost, speech is detected at $db dB", heard)
+        assertTrue("with the boost, the words are right at $db dB (word error $w)", w <= 0.25)
+    }
+
+    // full level: both settings must hear it (also the check that a freshly loaded Silero starts from a cleared state)
+    @Test fun quietSpeechDictation0dBOff() { assertTrue("0 dB is heard without the boost", dictate(0.0, boost = false).first) }
+    @Test fun quietSpeechDictation0dBOn() = dictateWithTheBoost(0.0)
+    @Test fun quietSpeechDictationMinus20dBOff() { dictate(-20.0, boost = false) }
+    @Test fun quietSpeechDictationMinus20dBOn() = dictateWithTheBoost(-20.0)
+    @Test fun quietSpeechDictationMinus26dBOff() { dictate(-26.0, boost = false) }
+    @Test fun quietSpeechDictationMinus26dBOn() = dictateWithTheBoost(-26.0)
+    @Test fun quietSpeechDictationMinus32dBOff() { dictate(-32.0, boost = false) }
+    @Test fun quietSpeechDictationMinus32dBOn() { dictate(-32.0, boost = true) }
 
     /** What one dictation reported. */
     private inner class Collect : SessionListener {

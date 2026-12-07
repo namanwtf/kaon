@@ -161,6 +161,14 @@ jlong wrap_vad(whisper_vad_context * ctx) {
     if (ctx == nullptr) return 0;
     auto * v = new (std::nothrow) Vad();
     if (v == nullptr) { whisper_vad_free(ctx); return 0; }
+    // The LSTM's hidden and cell state live in a buffer from ggml_aligned_malloc that whisper_vad_init_* never clears (the
+    // pinned v1.9.6: only whisper_vad_detect_speech clears it, and the streaming whisper_vad_detect_speech_no_reset used
+    // here does not). A recycled heap block (the keyboard's process has run the speech model and much else) left the
+    // detector starting from garbage: on the emulator it then called a clear recording silence. Start from zero.
+    try {
+        whisper_vad_reset_state(ctx);
+    } catch (...) {
+    }
     v->ctx = ctx;
     return reinterpret_cast<jlong>(v);
 }

@@ -133,6 +133,24 @@ class FileSessionsTest {
     }
 
     @Test
+    fun theLazyDetectorClearsTheDetectorItOpensBeforeTheFirstFrame() {
+        // a detector with memory (Silero's LSTM) must never start from a state it was handed: whisper.cpp allocates that
+        // state without clearing it, so the very first dictation could hear nothing
+        val calls = ArrayList<String>()
+        val inner = object : SpeechDetector {
+            override val frameSize = 512
+            override fun reset() { calls += "reset" }
+            override fun process(pcm: FloatArray, count: Int, out: FloatArray): Int { calls += "process"; return count / 512 }
+        }
+        val d = LazyDetector(512) { inner }
+        d.process(FloatArray(2048), 2048, FloatArray(4))
+        d.process(FloatArray(2048), 2048, FloatArray(4))
+        assertEquals(listOf("reset", "process", "process"), calls)
+        d.reset()
+        assertEquals("reset", calls.last())
+    }
+
+    @Test
     fun theLazyDetectorRefusesADetectorWithAnotherFrameSize() {
         val other = object : SpeechDetector {
             override val frameSize = 256

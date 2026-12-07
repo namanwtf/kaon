@@ -220,6 +220,8 @@ class DictationSession(
     }
 
     private fun loop(): EndReason {
+        // a detector with memory (Silero's LSTM) starts every dictation from a cleared state, not from the last one's
+        detector.reset()
         val frame = detector.frameSize
         val chunk = FloatArray(frame * CHUNK_FRAMES)
         val probs = FloatArray(CHUNK_FRAMES)
