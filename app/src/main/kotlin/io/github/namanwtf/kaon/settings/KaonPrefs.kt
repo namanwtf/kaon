@@ -164,6 +164,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SUGGEST_EMOJI = "suggest_emoji"
 
         /**
+         * Boolean. Keep emoji suggestions as rare as in 0.1.6: single words only, never two words in a row, every ignored one
+         * pushing the next further away. Off by default, where phrases ("happy birthday") and the topic of the sentence count too.
+         */
+        const val FEWER_EMOJI = "fewer_emoji"
+
+        /**
          * Boolean. Where the microphone goes when voice typing is offered: at the right end of the suggestion strip (on, the
          * default), or as a key on the bottom row as in 0.1.6 (off).
          */
@@ -200,7 +206,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, VOICE_USE_ADDON, LONG_PRESS_DELAY_MS,
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
             GESTURE_BACKSPACE_SLIDE,
-            STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY,
+            STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY, FEWER_EMOJI,
         )
     }
 
@@ -275,6 +281,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Off from 0.1.7 (on in 0.1.6): the strip shows words, with the microphone at its end; a user who switched it on keeps it. */
         const val TOOLBAR_BUTTON = false
         const val SUGGEST_EMOJI = true
+        const val FEWER_EMOJI = false
         const val STRIP_MIC = true
         const val ONE_LANGUAGE_GLOBE = false
         const val CLIPBOARD_SUGGEST = true
@@ -451,6 +458,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var suggestEmoji: Boolean
         get() = prefs.getBoolean(Keys.SUGGEST_EMOJI, Defaults.SUGGEST_EMOJI)
         set(v) = put(Keys.SUGGEST_EMOJI, v)
+
+    var fewerEmoji: Boolean
+        get() = prefs.getBoolean(Keys.FEWER_EMOJI, Defaults.FEWER_EMOJI)
+        set(v) = put(Keys.FEWER_EMOJI, v)
 
     var stripMic: Boolean
         get() = prefs.getBoolean(Keys.STRIP_MIC, Defaults.STRIP_MIC)

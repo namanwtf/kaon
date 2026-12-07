@@ -56,6 +56,13 @@ class InputLogic(
          * field and not one that asked for no suggestions (an empty word is sent when it turns off).
          */
         fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean) {}
+
+        /**
+         * [onEmojiContext] with [sentence], the words before [word] in its sentence (oldest first, the last few), for phrases
+         * such as "happy birthday". Listeners that do not need them get the call above.
+         */
+        fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean, sentence: List<String>) =
+            onEmojiContext(word, completed, startsSentence)
     }
 
     class Config {
@@ -136,6 +143,13 @@ class InputLogic(
     private var emojiWord = ""
     private var emojiCompleted = false
     private var emojiStarts = false
+    private var emojiSentence: List<String> = emptyList()
+
+    /**
+     * A letter or digit follows the cursor right behind the word being typed ("birt|day"): the word is a piece of a longer one,
+     * so no emoji is offered for it and none finishes it. Read once per word, with [previousWordsCache].
+     */
+    private var composingBeforeWord = false
 
     /**
      * The last few states (selection start/end, composing start/end) the field should have been in after our own edits,
@@ -266,6 +280,15 @@ class InputLogic(
         winValid = false
         clearDeleteSlide()
         lastDeleteUndo = DeleteUndo.NONE
+        composingBeforeWord = false
+        // no word of the field outlives it: the emoji suggestions are told there is no word, and forget the sentence too
+        if (emojiWord.isNotEmpty() || emojiSentence.isNotEmpty()) {
+            emojiWord = ""
+            emojiCompleted = false
+            emojiStarts = false
+            emojiSentence = emptyList()
+            listener.onEmojiContext("", false, false, emptyList())
+        }
     }
 
     // ---- key input ----
@@ -1025,9 +1048,10 @@ class InputLogic(
      * provider for learning only where [learningAllowed]). The emoji itself is never shown to the provider. With [suggestion] (an
      * emoji suggested for the word before the cursor) it is spaced like a picked suggestion: a space before it unless there is
      * one, and one after it unless text follows right behind (that space goes again when punctuation is typed next); otherwise no
-     * space is added. Returns false when no field is attached.
+     * space is added. With [completeTo] (the whole word an emoji suggested for a beginning was meant for: "birthday" for
+     * "birthd") the word being typed is finished as that word, in the case it was typed in. Returns false when no field is attached.
      */
-    fun insertEmoji(text: String, suggestion: Boolean = false): Boolean {
+    fun insertEmoji(text: String, suggestion: Boolean = false, completeTo: String? = null): Boolean {
         val ed = editor ?: return false
         if (text.isEmpty()) return false
         ed.batch {
@@ -1035,7 +1059,12 @@ class InputLogic(
             lastSwipe = null
             lastDictation = null
             rejectedWord = null
-            if (composing.isNotEmpty()) finishWord(ed, "", allowCorrection = false)
+            if (composing.isNotEmpty()) {
+                // never finished as a longer word when letters follow the cursor ("happy birt|day" stays as it is)
+                val whole = completeTo?.takeUnless { TextUtil.startsWithWordChar(ed.textAfter(1)) }?.let { TextUtil.completeAsTyped(composing, it) }
+                finishWord(ed, "", allowCorrection = false, completion = whole)
+                lastAutoCorrect = null // a completion is not a correction to undo
+            }
             if (suggestion) {
                 // after the word it was suggested for, spaced like a picked suggestion: a space before it unless there is one (or an opener), and one after unless text follows closely
                 val last = ed.textBefore(1).lastOrNull()
@@ -1406,9 +1435,9 @@ class InputLogic(
         sep == " " || (sep.length == 1 && ".,!?;:)]}\"\u201D\u2026".indexOf(sep[0]) >= 0)
 
     /** Commits the composing word, auto-correcting it if allowed and a correction exists. */
-    private fun finishWord(ed: TextEditor, separator: String, allowCorrection: Boolean) {
+    private fun finishWord(ed: TextEditor, separator: String, allowCorrection: Boolean, completion: String? = null) {
         val typed = composing.toString()
-        var out = typed
+        var out = completion ?: typed
         val rejected = rejectedWord
         val rejectedAs = rejectedCorrection
         if (allowCorrection && config.autoCorrect && profile.autoCorrect && typed != rejectedWord) {
@@ -1428,9 +1457,12 @@ class InputLogic(
             // the user undid a correction and then kept the word as typed: only now is it a word they chose
             if (rejected != null && out == rejected && rejectedAs != null) provider.onAutoCorrectRejected(rejected, rejectedAs, languageId)
             provider.onWordCommitted(out, previous, languageId)
-            counter?.wordTapped(out, corrected = out != typed)
+            // a word an emoji finished ("birthd" to "birthday") counts as a picked suggestion, not as a correction
+            if (completion != null && out == completion && out != typed) counter?.wordChosen(out, typed.codePointCount(0, typed.length), byFlick = false)
+            else counter?.wordTapped(out, corrected = out != typed)
         }
         composingGlued = false
+        composingBeforeWord = false
         composingInCode = false
         composingFragment = false
     }
@@ -1462,6 +1494,7 @@ class InputLogic(
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
+            composingBeforeWord = typed.isNotEmpty() && config.emojiContext && TextUtil.startsWithWordChar(ed.textAfter(1))
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
         val request = SuggestionRequest(
@@ -1494,23 +1527,29 @@ class InputLogic(
         var word = ""
         var completed = false
         var starts = false
+        var sentence = emojiSentence
         if (config.emojiContext && config.suggestions && learns && smartText && !profile.isPassword) {
             if (typed.isNotEmpty()) {
-                if (!composingGlued && !composingFragment) {
+                if (!composingGlued && !composingFragment && !composingBeforeWord) {
                     word = typed
                     starts = previous.isEmpty()
+                    // read once per word, when the field was asked for the words before it
+                    if (before != null) sentence = if (starts) emptyList() else TextUtil.previousWords(before, typed.length, EMOJI_SENTENCE_WORDS)
                 }
             } else if (before != null && previous.isNotEmpty() && endsWithWordAndSpace(before)) {
                 word = previous[previous.size - 1]
                 completed = true
                 starts = previous.size < 2
+                sentence = if (starts) emptyList() else TextUtil.previousWords(before, 0, EMOJI_SENTENCE_WORDS + 1).dropLast(1)
             }
         }
-        if (word == emojiWord && completed == emojiCompleted && starts == emojiStarts) return
+        if (word.isEmpty()) sentence = emptyList()
+        if (word == emojiWord && completed == emojiCompleted && starts == emojiStarts && sentence == emojiSentence) return
         emojiWord = word
         emojiCompleted = completed
         emojiStarts = starts
-        listener.onEmojiContext(word, completed, starts)
+        emojiSentence = sentence
+        listener.onEmojiContext(word, completed, starts, sentence)
     }
 
     /** The text ends with a word and one space after it (not an emoji, a number sign or the like in between). */
@@ -1588,6 +1627,9 @@ class InputLogic(
         const val DOUBLE_SPACE_MS = 1100L
         private const val NEVER = Long.MIN_VALUE
         private const val WORD_LOOKBACK = 64
+
+        /** Words before the one at the cursor told to the emoji suggestions (phrases and the topic of the sentence). */
+        private const val EMOJI_SENTENCE_WORDS = 5
 
         /** The input-type flags of a field that capitalises sentences, words or every letter. */
         private const val SENTENCE_CAPS = android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or

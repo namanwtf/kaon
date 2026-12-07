@@ -1,0 +1,220 @@
+# Emoji for chat words and short phrases, written for Kaon (CC0). Read with curated_suggest_en.txt by the generator, which
+# writes chat_en.txt. One line per entry: one to four words, "=", then one or two emoji, best first, then optionally "topic".
+#
+#  - A phrase ("happy birthday") is matched against the last words of the sentence, the last word while it is typed (from
+#    the letter the generator allows: never where a common word, the typed letters included, merely begins like it, so
+#    "have a good week" is not "have a good weekend") or just after it; it wins over the emoji of its last word alone
+#    ("birthday") and of any word in it.
+#  - A single word here ("hbd", "omw") is a chat word the emoji names do not cover; it wins over curated_suggest_en.txt.
+#  - "topic": the emoji stays offered for a few more words of the same sentence ("so tired after work" keeps the sleepy face
+#    until the end of the sentence); a word with an emoji of its own gets it beside the topic's.
+#  - "-" instead of emoji: a phrase that offers nothing and keeps a topic word in it from counting ("rain check" is not
+#    about rain).
+#
+# A word of deny_suggest_en.txt may only appear on a line that starts with "!", which says that the whole entry was looked at
+# and is fine ("merry christmas" is a greeting, "cheers" is a thank-you as often as a toast). The generator refuses any other.
+
+# birthdays and holidays
+happy birthday = 🎂 🎉
+happy bday = 🎂 🎉
+happy bday to you = 🎂 🎉
+birthday party = 🥳 🎂
+hbd = 🎂 🎉
+bday = 🎂 🎉
+happy new year = 🎆 🎉
+new year = 🎆 🎉
+!merry christmas = 🎄 🎁
+merry xmas = 🎄 🎁
+happy holidays = 🎄 ❄️
+happy anniversary = 💕 🥂
+happy halloween = 🎃 👻
+happy thanksgiving = 🦃 🍂
+valentines day = 💕 🌹
+happy valentines = 💕 🌹
+# night, sleep, tiredness
+good night = 😴 🌙
+goodnight = 😴 🌙
+nighty night = 😴 🌙
+gn = 😴 🌙
+night night = 😴 🌙
+sleep well = 😴 🌙
+sleep tight = 😴 🌙
+sweet dreams = 😴 🌙
+going to sleep = 😴 💤
+go to sleep = 😴 💤
+going to bed = 😴 🌙
+go to bed = 😴 🌙
+off to bed = 😴 🌙
+to bed = 😴 🌙 topic
+in bed = 😴 🛌 topic
+nap = 😴 💤 topic
+naps = 😴 💤 topic
+napping = 😴 💤 topic
+tired = 😴 🥱 topic
+so tired = 😴 🥱 topic
+sleepy = 😴 🥱 topic
+exhausted = 😩 😴 topic
+asleep = 😴 💤 topic
+sleeping = 😴 💤 topic
+cant sleep = 😩 🥱 topic
+couldnt sleep = 😩 🥱 topic
+overslept = 😴 ⏰
+# mornings and greetings
+good morning = ☀️ 😊
+gm = ☀️ 😊
+morning all = ☀️ 😊
+good afternoon = ☀️ 😊
+good evening = 🌆 😊
+have a nice day = 😊 ☀️
+have a good day = 😊 ☀️
+have a great day = 😊 ☀️
+have a good weekend = 😊 🎉
+see you soon = 👋 😊
+see you later = 👋 😊
+see you tomorrow = 👋 😊
+see ya = 👋 😊
+cya = 👋 😊
+talk soon = 👋 😊
+take care = 🤗 ❤️
+nice to meet you = 🤝 😊
+long time no see = 🤗 👋
+# thanks and kindness
+thank you = 🙏 😊
+thank you so much = 🙏 ❤️
+thanks so much = 🙏 ❤️
+thanks a lot = 🙏 😊
+thank u = 🙏 😊
+ty = 🙏 😊
+tysm = 🙏 ❤️
+thx = 🙏 😊
+tks = 🙏 😊
+!cheers = 🍻 🙏
+much appreciated = 🙏 😊
+no worries = 👍 😊
+no problem = 👍 😊
+np = 👍 😊
+youre welcome = 😊 🤗
+# love and missing
+i love you = ❤️ 😘
+love you = ❤️ 😘
+love u = ❤️ 😘
+ily = ❤️ 😘
+love you too = ❤️ 😘
+love ya = ❤️ 😘
+xoxo = 😘 ❤️
+xx = 😘
+miss you = 🥺 ❤️
+miss u = 🥺 ❤️
+i miss you = 🥺 ❤️
+missing you = 🥺 ❤️
+miss you so much = 🥺 ❤️
+sending hugs = 🤗 ❤️
+big hug = 🤗 ❤️
+sending love = ❤️ 🤗
+# sorry and sadness
+im sorry = 😔 🙏
+so sorry = 😔 🙏
+really sorry = 😔 🙏
+my bad = 😬 🙏
+sorry im late = 😬 🙏
+so sad = 😢 😔
+thats sad = 😢 😔
+heartbroken = 💔 😢
+# laughter and surprise
+so funny = 😂 🤣
+thats funny = 😂 🤣
+thats hilarious = 😂 🤣
+hilarious = 😂 🤣
+rofl = 🤣 😂
+lolol = 😂 🤣
+haha = 😂 😄
+hehe = 😄 😂
+omg = 😮 😱
+!oh my god = 😮 😱
+no way = 😮 😱
+i cant believe = 😮 😱
+mind blown = 🤯 😮
+# congratulations and luck
+congratulations = 🎉 👏
+congrats = 🎉 👏
+well done = 👏 🎉
+great job = 👏 🎉
+good job = 👏 👍
+proud of you = 🥹 👏
+so proud = 🥹 👏
+good luck = 🍀 🤞
+best of luck = 🍀 🤞
+fingers crossed = 🤞 🍀
+you got this = 💪 🍀
+get well soon = 🤒 💐
+feel better soon = 🤒 💐
+hope you feel better = 🤒 💐
+# coming and going
+on my way = 🚗 🏃
+omw = 🚗 🏃
+leaving now = 🚗 👋
+running late = ⏰ 🏃
+be right back = ⏳ 👋
+brb = ⏳ 👋
+drive safe = 🚗 🙏
+safe travels = ✈️ 🙏
+safe flight = ✈️ 🙏
+just landed = 🛬 ✈️
+road trip = 🚗 🛣️
+# food and drink
+lets eat = 🍽️ 😋
+hungry = 🍽️ 😋 topic
+so hungry = 🍽️ 😋 topic
+starving = 🍽️ 😋 topic
+yummy = 😋 🤤
+delicious = 😋 🤤
+craving = 😋 🤤
+burger = 🍔 😋
+burgers = 🍔 😋
+pasta = 🍝 😋
+ice cream = 🍦 😋
+chocolate = 🍫 😋
+coffee = ☕ topic
+need coffee = ☕ 😴
+tea = 🍵 ☕ topic
+bbq = 🍖 🔥
+# weather
+rain = 🌧️ ☔ topic
+raining = 🌧️ ☔ topic
+rainy = 🌧️ ☔ topic
+rain check = -
+pouring = 🌧️ ☔ topic
+umbrella = ☔ 🌧️
+storm = ⛈️ 🌩️ topic
+snowing = ❄️ ☃️ topic
+snow = ❄️ ☃️ topic
+freezing = 🥶 ❄️ topic
+so cold = 🥶 ❄️ topic
+heatwave = 🥵 ☀️ topic
+sunny = ☀️ 😎 topic
+windy = 🌬️ 💨 topic
+# sport and exercise
+gym = 💪 🏋️ topic
+workout = 💪 🏋️ topic
+working out = 💪 🏋️ topic
+leg day = 💪 🏋️ topic
+going for a run = 🏃 👟
+# moods
+so excited = 🤩 🥳
+cant wait = 🤩 🥳
+yay = 🎉 🥳
+woohoo = 🎉 🥳
+ugh = 😩 😑
+so bored = 😑 🥱
+so annoying = 😤 🙄
+so angry = 😠 😡
+so happy = 😊 🥰
+so happy for you = 🥰 🎉
+so cute = 🥰 😍
+so scared = 😨 😱
+stressed = 😩 😰
+# everyday answers
+sounds good = 👍 😊
+got it = 👍 ✅
+all good = 👍 😊
+lets go = 🔥 💪

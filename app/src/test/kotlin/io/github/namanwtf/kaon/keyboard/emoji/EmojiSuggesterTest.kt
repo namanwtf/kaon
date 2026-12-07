@@ -4,11 +4,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The matching and frequency rules of the emoji suggestions, on the real English index. */
+/** The matching and frequency rules of Kaon 0.1.6 ("Fewer emoji suggestions" on), on the real English index: the switch must keep them exactly. */
 class EmojiSuggesterTest {
     private val list = EmojiTestSupport.realList()
     private val index = EmojiTestSupport.realIndex(list)
-    private var s = EmojiSuggester(index)
+    private var s = EmojiSuggester(index, fewer = true)
 
     private fun text(i: Int) = list.entries[i].text
 

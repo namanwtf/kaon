@@ -1,0 +1,460 @@
+# Chat messages replayed letter by letter by EmojiReplayTest (written for Kaon, CC0). One message per line: the message, a tab,
+# then the emoji that would fit it (empty when no emoji really fits: an offer there is a false one). An offer counts as fitting
+# when one of the emoji it shows is listed.
+Happy birthday!! Hope you have a great day	🎂 🎉 🥳 🎁 🎈 😊 👍
+happy birthday bro	🎂 🎉 🥳 🎁 🎈
+Happy bday!	🎂 🎉 🥳 🎁 🎈
+hbd my friend	🎂 🎉 🥳 🎁 🎈
+Wishing you a very happy birthday	🎂 🎉 🥳 🎁 🎈 🤞 🌠
+happy birthday to your mom from all of us	🎂 🎉 🥳 🎁 🎈
+It's my birthday tomorrow	🎂 🎉 🥳 🎁 🎈
+Did you get her a birthday present	🎂 🎉 🥳 🎁 🎈 🎀
+the birthday party is on saturday	🎂 🎉 🥳 🎁 🎈
+Good night	😴 🌙 💤 🌃
+good night sleep well	😴 🌙 💤 🌃
+gn	😴 🌙 💤 🌃
+gn see you tomorrow	😴 🌙 💤 🌃 👋
+Going to sleep now	😴 🌙 💤 🌃
+I'm going to bed	😴 🌙 💤 🛏️
+off to bed, talk tomorrow	😴 🌙 💤 🛏️
+I'm so tired	😴 🥱 😩
+so tired today	😴 🥱 😩
+I'm really tired after work	😴 🥱 😩 💼
+so sleepy rn	😴 🥱 💤
+I need a nap	😴 💤 🥱
+taking a nap, call you later	😴 💤 🥱 📞
+I couldn't sleep last night	😴 💤 🥱 😩
+sleep well	😴 🌙 💤
+sweet dreams	😴 🌙 💤 💭 🌈
+Good morning!	☀️ 🌅 🌞 😊
+good morning everyone	☀️ 🌅 🌞 😊
+Morning! Did you sleep ok	☀️ 🌅 🌞 😴 💤
+gm	☀️ 🌅 🌞
+Thank you so much	🙏 😊 ❤️ 🥰
+thanks a lot	🙏 😊 👍
+thank you	🙏 😊 ❤️
+thanks!	🙏 😊 👍
+ty	🙏 😊
+thx for the help	🙏 😊 👍
+Thanks for the ride	🙏 😊 🚗
+thank you for everything	🙏 😊 ❤️ 🥰
+Thanks, that's really kind of you	🙏 😊 ❤️ 🥰
+cheers mate	🍻 🙏 👍 🥂
+I love you	❤️ 😍 🥰 😘 💕
+love you	❤️ 😍 🥰 😘 💕
+love you too	❤️ 😍 🥰 😘 💕
+I love this song	❤️ 😍 🎵 🎶
+I love pizza	❤️ 😍 🍕
+miss you	🥺 😢 ❤️
+I miss you so much	🥺 😢 ❤️
+missing you	🥺 😢 ❤️
+xoxo	😘 ❤️ 💋 💕
+hugs	🤗 🫂 ❤️
+sending hugs	🤗 🫂 ❤️
+I'm sorry	😔 🙏 😢
+sorry I'm late	😔 🙏 ⏰ 😬
+so sorry about that	😔 🙏 😬
+sorry for your loss	😔 🙏 😢 💔
+my bad	😔 🙏 😬 🙈
+oops	😬 🙈 😅
+I'm so sad	😢 😔 😭
+that's so sad	😢 😔 😭
+this made me cry	😭 😢 🥹
+lol	😂 🤣
+lol that's hilarious	😂 🤣
+haha yes	😂 😄 👍 ✅
+hahaha so funny	😂 🤣 😄
+lmao	🤣 😂
+that's so funny	😂 🤣 😄
+you're so funny	😂 🤣 😄
+OMG no way	😮 😱 🤯 😲
+omg	😮 😱 🤯 😲
+wow that's amazing	😮 🤩 😍
+wow	😮 🤩
+Congratulations!	🎉 👏 🥳 🏆
+congrats on the new job	🎉 👏 🥳 💼
+congrats!!	🎉 👏 🥳
+well done	🎉 👏 💯 👍
+Well done on the exam	🎉 👏 💯 👍 📚
+so proud of you	🥹 💪 👏 🎉 ❤️
+On my way	🚗 🏃 🚶 🚌
+omw	🚗 🏃 🚶 🚌
+I'm on my way home	🚗 🏃 🚶 🏠 🚌
+leaving now	🚗 🏃 🚶 👋
+running late	⏰ 😬 🏃
+See you soon	👋 😊 🤗
+see you later	👋 😊
+see you tomorrow	👋 😊
+bye	👋 😊
+talk soon	👋 😊
+get well soon	🤒 🤞 🙏 ❤️ 💐
+hope you feel better soon	🤒 🤞 🙏 ❤️ 💐
+Good luck!	🍀 🤞 💪 👍
+good luck with the interview	🍀 🤞 💪 👍
+fingers crossed	🤞 🍀
+you got this	💪 🍀 👍
+Merry Christmas	🎄 🎅 🎁 ❄️ ⛄
+merry christmas to you and your family	🎄 🎅 🎁 ❄️ ⛄
+Happy new year	🎆 🎉 🥳 🎇 🍾
+happy new year everyone!	🎆 🎉 🥳 🎇 🍾
+I'm hungry	🍽️ 😋 🍕 🍔
+so hungry rn	🍽️ 😋 🍕 🍔
+let's eat	🍽️ 😋 🍕 🍔
+what's for dinner	🍽️ 🍝 😋
+lunch?	🥪 🍽️ 😋
+want to get pizza tonight	🍕 😋 🍽️
+let's order pizza	🍕 😋
+I made pasta	🍝 😋 🍽️
+burgers tonight?	🍔 😋 🍽️
+tacos!!	🌮 😋
+craving sushi	🍣 😋
+coffee?	☕
+need coffee	☕ 😴 🥱
+coffee first	☕
+let's grab a coffee	☕
+tea or coffee	☕ 🍵
+it's raining again	🌧️ ☔ 😩
+so much rain today	🌧️ ☔
+raining here	🌧️ ☔
+take an umbrella it's raining	🌧️ ☔ ☂️
+it's so hot today	🔥 🥵 ☀️ 😎
+it's freezing	🥶 ❄️
+it's snowing!	❄️ ☃️ ⛄ 🌨️
+beautiful sunny day	☀️ 😎 🌞 😍 🌸
+going to the gym	💪 🏋️ 🏃
+just finished my workout	💪 🏋️ 🏃 😅
+leg day at the gym	💪 🏋️
+going for a run	🏃 👟 💪
+the flight is at 6	✈️ 🛫 🧳
+just landed	✈️ 🛬 🛫
+boarding now	✈️ 🛫
+road trip this weekend	🚗 🧳 🛣️ ✈️
+beach day!	🏖️ 🌊 ☀️ 😎
+on vacation next week	🏖️ 🌴 ✈️ 🧳 😎
+my dog is so cute	🐶 🐕 🥰 😍
+look at this cat	🐱 🐈 😍
+the puppy is sleeping	🐶 🐕 😴 💤
+yes!	👍 ✅ 🎉 😄
+ok	👍 ✅ 👌
+ok sure	👍 ✅ 👌
+okay sounds good	👍 ✅ 👌 😊
+yep	👍 ✅
+sure	👍 ✅ 👌
+cool	😎 👍
+nice	👍 😊 🔥
+awesome	🤩 👍 🔥 🎉
+perfect	💯 ✨ 👍 👌
+great job	👍 🎉 👏 💯
+that's great news	👍 🎉 😊 🥳
+I'm so excited	🤩 🥳 🎉
+can't wait	🤩 🥳 🎉 ⏳
+so excited for the concert	🤩 🥳 🎉 🎵 🎤
+I'm bored	😑 🥱
+ugh	😩 😑 😒
+I'm so angry	😠 😡 😤
+this is so annoying	😠 😡 😤 😒 🙄
+I'm nervous about tomorrow	😬 😰 😟
+don't worry	🙏 😊 🤗 👍
+no worries	👍 😊 🙏
+hello	👋 😊
+hey how are you	👋 😊
+hi!	👋 😊
+hey	👋 😊
+what's up	👋 😊 🤔
+I'll call you later	📞 📱 👋
+call me when you're free	📞 📱
+can you send me the address	
+what time is the meeting tomorrow	⏰ 🕐 💼
+I'll be there in 10 minutes	⏰ 🚗 🏃
+where are you	🤔 📍
+did you see the email	📧 ✉️ 👀
+let me check and get back to you	🤔 👍
+can you pick up some milk on the way	🥛 🛒 🚗
+the meeting got moved to 3	⏰ 💼 🕐
+I'm at the office	🏢 💼
+working from home today	🏠 💻 💼
+just got home	🏠 🏡
+I'm home	🏠 🏡
+are you coming to the party	🥳 🎉 🎈
+the party was amazing	🥳 🎉 🤩 😍
+the kids are asleep finally	😴 💤 😅
+I'll think about it	🤔 💭
+good idea	💡 👍 🤔
+I have an idea	💡 🤔
+not sure	🤔 🤷
+maybe tomorrow	🤔 🤷 👍
+let me know	👍 🤔
+sounds like a plan	👍 ✅ 😊
+which one do you want	🤔
+how was your day	😊 🤔
+it was fine	👍 😊
+how's the weather there	☀️ 🌧️ 🤔 ⛅
+did you watch the game last night	⚽ 🏀 🎮 📺 👀
+we won!	🏆 🥇 🎉 💪
+we lost again	😢 😔 😩
+the movie was so good	🎬 🍿 👍 😍
+let's watch a movie tonight	🎬 🍿 📺
+what are you reading	📖 📚 🤔
+I finished the book	📖 📚 ✅
+studying for the exam	📚 ✏️ 📖 😩
+the exam went well	📚 👍 🎉 😊
+I passed!	🎉 🥳 💯 👏
+I failed the test	😢 😔 😩
+homework is done	✅ 📚 👍
+school starts on monday	🏫 🎒 📚
+I'm at the doctor	
+send me the photos	📸 📷
+here are the pictures	📸 📷
+the baby is here	👶 🍼 🎉 ❤️
+she's pregnant	
+my phone is dying	📱 🔋 😬
+can you hear me	👂 🤔
+I'm stuck in traffic	🚗 😩 😤
+the bus is late	🚌 ⏰ 😩
+train is delayed	🚆 ⏰ 😩
+I missed the train	🚆 😩 😬
+the car broke down	🚗 😩 😬
+how much was it	💰 💵 🤔
+I got paid	💰 💵 🤑 🎉
+I'm broke	😩 💸 😬
+money is tight this month	💰 💸 😬
+it's done	✅ 👍
+almost done	⏳ 👍
+wait for me	⏳ 🙏
+give me a minute	⏳ 🙏 ⏰
+I'm so happy for you	😊 😄 🥰 🎉 ❤️
+I'm happy	😊 😄
+happy to help	😊 🙏 👍
+that makes me happy	😊 😄 🥰
+I'm proud of you	🥹 💪 👏 ❤️
+I'm scared	😨 😱 😰
+it was so scary	😨 😱
+I'm confused	😕 🤔
+what do you mean	🤔 😕
+are you serious	😮 🤨 😳
+no way!	😮 😱 🤯 😲
+that's crazy	🤯 😮 😱
+seriously?	😮 🤨 🙄
+true	👍 💯 ✅
+exactly	💯 👍 ✅
+same	💯 😅 👍
+me too	💯 👍 😅
+agreed	👍 💯 ✅
+no	🙅 ❌ 👎
+nope	🙅 ❌ 👎
+not today	🙅 ❌ 😩
+please help	🙏 🆘 🥺
+please call me	🙏 📞 📱
+can you please send it	🙏
+pretty please	🙏 🥺
+I need help with the move	🆘 🙏 📦
+moving day	📦 🏠 🚚
+new house!	🏠 🏡 🎉 🔑
+the house is a mess	🏠 😩 😅
+cleaning all day	🧹 😩 ✨
+cooking dinner	🍳 🍽️ 😋 🍝
+what should I cook	🍳 🤔 🍽️
+breakfast is ready	🍳 🥞 😋 ☕
+we're having a bbq	🍖 🔥 🍔 😋
+ice cream?	🍦 😋 🍨
+chocolate cake	🎂 🍰 🍫 😋
+I baked cookies	🍪 😋
+I'm full	😋 😅 🤰
+that was delicious	😋 🤤 👌
+so yummy	😋 🤤
+it's cold outside	🥶 ❄️
+the sun is out	☀️ 🌞 😎
+storm coming tonight	⛈️ 🌩️ 🌧️ 😬
+it's windy	🌬️ 💨
+look at the moon	🌙 🌕 😍
+the stars are beautiful	⭐ 🌟 ✨ 😍
+flowers for you	💐 🌸 🌹 ❤️
+roses are red	🌹 ❤️
+let's go to the park	🌳 🌲 🚶
+camping this weekend	🏕️ ⛺ 🌲
+hiking tomorrow	🥾 ⛰️ 🏔️
+let's go swimming	🏊 🌊
+I love the beach	🏖️ 🌊 ❤️ 😍
+played football today	⚽ 🏈 💪
+the match starts at 8	⚽ 🏏 ⏰ 📺
+cricket is on	🏏 📺
+let's play a game	🎮 🕹️ 🎲
+new video game came out	🎮 🕹️ 🤩
+dance party tonight	💃 🕺 🎉 🥳
+I'm singing in the choir	🎤 🎶 🎵
+listening to music	🎵 🎶 🎧
+this song is stuck in my head	🎵 🎶 😅
+music festival this summer	🎵 🎶 🎉 ☀️
+the concert was amazing	🎵 🎶 🤩 🎤
+it's late, I should go	⏰ 😴 👋
+set an alarm	⏰ 🔔
+I overslept	😴 ⏰ 😬
+time to go	⏰ 👋
+what's the plan for today	🤔 📅
+see you at the station	👋 🚆
+I'll pick you up at 7	🚗 ⏰ 👍
+drive safe	🚗 🙏 ❤️
+text me when you get there	📱 👍 🙏
+I'm outside	📍 🚗 👋
+open the door	🚪 🔑
+I lost my keys	🔑 😩 😬
+found them!	🎉 😅 🙌
+my head hurts	🤕 😩 💊
+I feel sick	🤒 🤢 😷 😩
+hope you're feeling better	🤒 🙏 ❤️ 🤞
+take care	❤️ 🙏 🤗
+stay safe	🙏 ❤️ 🤞
+be careful	⚠️ 🙏 😬
+that's dangerous	⚠️ 😬 😱
+stop it	🛑 ✋ 😤
+I'm done with this	😤 😩 ✅
+finally finished	🎉 ✅ 😅 🙌
+yay	🎉 🥳 😄 🙌
+woohoo	🎉 🥳 🙌
+let's celebrate	🎉 🥳 🍾 🎊
+party at my place	🥳 🎉 🏠 🎈
+gift for you	🎁 🎀 ❤️
+I got you something	🎁 🎀 😊
+thanks for the gift	🙏 🎁 😊 ❤️
+welcome home	🏠 🤗 👋 🎉
+welcome to the team	🤗 👋 🎉 💼
+nice to meet you	👋 😊 🤝
+good to see you	😊 👋 🤗
+long time no see	👋 😊 🤗
+how have you been	😊 🤔 👋
+all good here	👍 😊
+everything is fine	👍 😊
+I'm fine thanks	👍 😊 🙏
+hope you're well	😊 🙏 🤞
+have a nice day	😊 ☀️ 👋
+have a good weekend	😊 🎉 👋 ☀️
+enjoy your trip	✈️ 🧳 😊 🏖️ 🌴
+safe travels	✈️ 🧳 🙏 🚗
+have fun	🎉 🥳 😄
+enjoy	😊 🎉 😋
+can you send me the link	
+what time do you finish	
+I'll be there at six	
+did you get my message	
+which day works for you	
+let me know when you're ready	
+I'm not sure what you mean	
+can we talk later	
+I'll check with my sister	
+the meeting is at ten	
+do you have the file	
+I forgot to bring it	
+it's in the second drawer	
+send it to my work email	
+we need to leave by five	
+are you still at the store	
+can you get some bread	
+how many people are coming	
+I think it starts at noon	
+what did the teacher say	
+the kids have school tomorrow	
+I'll ask him later	
+she said it was fine	
+he didn't reply yet	
+did they fix the heater	
+the internet is down again	
+I need to charge my laptop	
+can you share the document	
+please review the draft	
+I updated the spreadsheet	
+the report is due on friday	
+can we move the call to tuesday	
+I'm in a meeting	
+I'll reply after lunch	
+let's discuss it tomorrow	
+can you print this for me	
+where did you park	
+the parking is full	
+I'm at the gate	
+which platform is it	
+the shop closes at nine	
+do we need anything else	
+I already paid for it	
+how much do I owe you	
+I sent you the money	
+check your messages	
+I can't find it anywhere	
+it was on the table	
+what's the password for the wifi	
+the code is on the back	
+I'll be a bit late	
+traffic is bad	
+I'm almost there	
+just parked	
+I'm downstairs	
+come down when you're ready	
+the door is open	
+ring the bell	
+the package arrived	
+did you order something	
+the delivery is tomorrow	
+I need to return this	
+it doesn't fit	
+do you want the blue one or the red one	
+the blue one	
+whatever you prefer	
+up to you	
+I don't mind	
+sounds fine to me	
+let's do that then	
+alright	
+got it	
+noted	
+will do	
+on it	
+just a sec	
+brb	
+one moment	
+hold on	
+I'll send it tonight	
+can you remind me tomorrow	
+don't forget the keys	
+did you lock the car	
+I left my jacket there	
+can you bring it next time	
+we should catch up soon	
+are you free this weekend	
+what are you doing later	
+nothing much	
+just chilling	
+watching tv	
+same here	
+I'm just at home	
+mom called	
+dad says hi	
+tell her I said hi	
+how is your brother	
+is he coming too	
+they're running late	
+we're still waiting	
+the doctor said it's nothing serious	
+the appointment is at four	
+I need to renew my passport	
+the form is online	
+fill it in and send it back	
+I signed it	
+can you call the landlord	
+the rent is due	
+the plumber is coming at noon	
+the fridge is making a weird noise	
+we're out of milk	
+I'll do the dishes	
+whose turn is it	
+it's your turn	
+I did it yesterday	
+fair enough	
+that makes sense	
+I see	
+interesting	
+really	
+oh okay	
+oh I see what you mean	
+never mind	
+forget it	
+it's fine	
+no problem	

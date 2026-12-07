@@ -43,7 +43,9 @@
     <string name="ui_toolbar_button">Show toolbar button</string>
     <string name="ui_toolbar_button_summary">A row with Emoji and Settings in the suggestion strip. It fills the empty strip, and a small button opens it while suggestions are showing. With this off the emoji panel cannot be opened from the keyboard, but emoji suggestions still work.</string>
     <string name="ui_suggest_emoji">Suggest emoji</string>
-    <string name="ui_suggest_emoji_summary">Shows a small emoji button in the suggestion row when the word you type names one, like love or pizza. Nothing is suggested in password, email, web address or private fields, and the words are looked up on this phone only.</string>
+    <string name="ui_suggest_emoji_summary">Shows a small emoji button in the suggestion row when what you type calls for one, like pizza, love or happy birthday. Nothing is suggested in password, email, web address or private fields, and the words are looked up on this phone only.</string>
+    <string name="ui_fewer_emoji">Fewer emoji suggestions</string>
+    <string name="ui_fewer_emoji_summary">Only for single words, never for two words in a row, and less often each time you pass one by, as in Kaon 0.1.6. Off, phrases like good night count too, and a topic such as rain or coffee keeps its emoji to the end of the sentence.</string>
     <string name="emoji_suggestion_description">Insert emoji: %1$s</string>
     <string name="ui_emoji_clear">Clear recent emoji</string>
     <string name="ui_emoji_clear_summary">Forgets the emoji you used lately and the skin tones you picked. They stay on this phone only.</string>

@@ -23,8 +23,11 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 * **Undo chip.** About 3 seconds after a gesture word-delete or an autocorrect, an "Undo" chip appears in the strip. It uses
   the existing undo path, is kept in memory only, and goes away when you type or move the cursor.
 * **Emoji suggestions.** Settings, Typing, "Suggest emoji" (default on). While typing a word from a short, reviewed list (pizza,
-  love, birthday...), one or two emoji appear in the strip; tapping one keeps the word and adds the emoji after it (with the
-  space a picked suggestion gets). Rules in "Suggestion rules" below.
+  love, birthday...), a chat word (lol, omw, hbd) or a short phrase (happy birthday, good night, going to sleep, thank you so
+  much), one or two emoji appear in the strip, between the words and the mic; tapping one keeps the word and adds the emoji
+  after it (with the space a picked suggestion gets). An emoji offered for the beginning of a word ("happy birt") finishes the
+  word when it is tapped ("happy birthday 🎂"). Rules in "Suggestion rules" below. "Fewer emoji suggestions" (default off)
+  brings back the rarer rules of 0.1.6 exactly.
 * **Forgetting.** "Clear recent emoji" (Settings, Typing) asks first. Privacy, "Clear learned words" ("Forget everything Kaon has
   learned") also forgets the recent emoji and the chosen skin tones, and says so. "Reset all settings" leaves the emoji memory
   alone, and its confirmation says so.
@@ -36,6 +39,7 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 | Unicode emoji data, `emoji-test.txt` (emoji 18.0) | the emoji, their order, groups, English names, skin-tone variants | Unicode License v3 (Unicode-3.0) |
 | Unicode CLDR 49 annotations, `annotations/en.xml` and `annotationsDerived/en.xml` | search keywords | Unicode License v3 (Unicode-3.0) |
 | `tools/emoji/curated_suggest_en.txt` | hand-written emoji suggestion words | written for Kaon, CC0 |
+| `tools/emoji/curated_chat_en.txt` | hand-written chat words, phrases and topics (190 entries) | written for Kaon, CC0 |
 
 Both Unicode files are fetched from the `unicode-org/cldr` repository at the tag `release-49` and pinned by SHA-256 in the
 generator. The licence text is in `app/src/main/assets/emoji/NOTICE.txt` and in the credits screen. No keyword table,
@@ -51,12 +55,17 @@ differ from a fresh build.
 |---|---|---|
 | `emoji.txt` | 38,160 B | 1,923 emoji by category; skin-tone variants after a tab |
 | `names_en.txt` | 98,361 B | per emoji (same order): name and keywords |
-| `suggest_en.txt` | 7,463 B | 523 suggestion words (199 curated) with one or two emoji each, and the shortest allowed prefix of some |
+| `suggest_en.txt` | 7,881 B | 523 suggestion words (199 curated) with one or two emoji each, the shortest allowed prefix of some, and which wait for their space |
+| `chat_en.txt` | 4,078 B | 190 chat words and phrases (125 phrases, 34 topics, 1 that offers nothing) with one or two emoji each |
 
 The files are plain text assets, compressed by the APK. Formats: `emoji.txt` starts with `kaon-emoji 1`, a line `=<category>`
 starts a category, a line is the emoji and optionally a tab and its five uniform skin-tone variants. `names_<lang>.txt` and
 `suggest_<lang>.txt` start with `set <count> <hash>` (the count and a hash of the emoji list, so a file for a different
-`emoji.txt` is refused), then `name<TAB>kw|kw` or `word<TAB>index [index] [p<letters>]`. Comment lines start with `# ` (with the space:
+`emoji.txt` is refused), then `name<TAB>kw|kw` or `word<TAB>index [index] [p<letters>] [w]` (`chat_<lang>.txt`: `words<TAB>index [index] [p<letters>] [t] [w]`, the words folded and joined by one
+space, `t` for a topic, `p` the letters of a phrase's last word from which it is offered; or `words<TAB>x`, a phrase that offers
+nothing). The `p` and `w` marks are worked out against the 50,000 most frequent English words of the test lexicon
+(`swipe/src/test/resources/swipe/en_wordfreq_50k.tsv`, derived from wordfreq data, CC BY-SA 4.0, via the CleverKeys lexicon);
+both files say so in their header, and no word list is shipped. Comment lines start with `# ` (with the space:
 the keycap `#` emoji starts with a bare `#`).
 
 Mixed-tone variants (a handshake of a light and a dark hand) are left out; only the five uniform tones are kept.
@@ -71,27 +80,75 @@ English words must not trigger on, say, German text. Today only English exists; 
 
 ## Suggestion rules
 
-What may suggest an emoji (`suggest_en.txt`, 523 words): the 199 words of the hand-written list `curated_suggest_en.txt`, and the
-324 words that are the whole name of an emoji (pizza, taco, banana, rocket...) and are not among the 2,000 most frequent English
-words, not people, symbols or flags. Nothing is derived from keywords or from parts of names, so "family", "order", "class",
-"check" and the like never suggest anything. The deny list `deny_suggest_en.txt` (religion, sexual orientation, health, death
-and violence, drugs and drink, countries and flags, insults, and everyday words with another meaning: 409 words) removes a word
-even when it is an exact emoji name or a curated line, and the generator stops if the curated list names one; flags, religious
-symbols and so on stay in the panel and in the search, they are only never offered while typing. The OK hand is not used (it is rude
-in some places): "ok" suggests the thumbs up. Tests: `EmojiSuggestionQualityTest` (no derived word for any of the top 2,000
-words, the deny list is listed and honoured, a list of traps) and `tools/test_build_emoji.py`.
+What may suggest an emoji:
+
+* `suggest_en.txt`, 523 words: the 199 words of the hand-written list `curated_suggest_en.txt`, and the 324 words that are the
+  whole name of an emoji (pizza, taco, banana, rocket...) and are not among the 2,000 most frequent English words, not people,
+  symbols or flags. Nothing is derived from keywords or from parts of names, so "family", "order", "class", "check" and the like
+  never suggest anything.
+* `chat_en.txt`, 190 entries of `curated_chat_en.txt`: chat words the emoji names do not cover (hbd, omw, gn, ty, xoxo), short
+  phrases of up to four words (happy birthday, good night, going to sleep, thank you so much, i love you, on my way, get well
+  soon, merry christmas, good luck...) and topics, words or phrases whose emoji stays for the rest of the sentence (tired, nap,
+  to bed, raining, coffee, gym, workout, hungry). A phrase with `-` instead of emoji offers nothing and keeps a topic word in
+  it from counting: "rain check" is not about rain.
+
+The deny list `deny_suggest_en.txt` (religion, sexual orientation, health, death and violence, drugs and drink, countries and
+flags, insults, and everyday words with another meaning: 409 words) removes a word even when it is an exact emoji name or a
+curated line, and the generator stops if the curated list names one; flags, religious symbols and so on stay in the panel and in
+the search, they are only never offered while typing. A chat entry may hold a word of the deny list only when its line starts
+with `!`, which says the whole entry was looked at: there are three, "cheers" (a thank-you as often as a toast), "merry
+christmas" and "oh my god" (an exclamation, offered the surprised face). The OK hand is not used (it is rude in some places):
+"ok" suggests the thumbs up. Tests: `EmojiSuggestionQualityTest` (no derived word for any of the top 2,000 words, the deny list
+is listed and honoured, a list of traps) and `tools/test_build_emoji.py`.
 
 The word being typed is folded (lower case, accents and apostrophes removed: "don't", "Don’t" and "DONT" are the same word) and
-looked up in the index by binary search over a sorted word list. Matches:
+looked up by binary search over a sorted list; so are the few words before it in its sentence (the keyboard reads them once per
+word, not per letter). By default, best first:
 
-* an exact word of the index, or its plural ("hearts" finds "heart");
-* while typing, a prefix that the data allows: at least 5 letters, and no word of the 50,000 most frequent English words begins
-  like it except the word itself with an ending ("birthd" suggests the cake; "compa" never suggests the compass, "ever" nothing),
-  and never in the first word of a sentence. The generator writes the shortest allowed prefix of a word as `p<n>` in the file;
-* after a finished word and a space, only an exact match.
+* a phrase that ends with the word: the words before it exactly, the last one exactly or, while it is typed, from the letter
+  the data allows for it (`p<n>`, worked out as for single words below: never where a common word, the typed letters
+  themselves included, begins like it) when every phrase that starts like it leads to the same emoji ("happy birthd"; "have a
+  good week" stays a week, and "merry christ" offers nothing until "merry christm"). A phrase beats the emoji of its words:
+  "happy birthday" offers the cake, not the smile of "happy". Nothing is offered for the word being typed when a letter or
+  digit follows the cursor right behind it ("happy birt|day" is a piece of a longer word), and nothing is ever finished there;
+* a chat word, exactly or as a plural;
+* a word of `suggest_en.txt`, exactly or as a plural ("hearts" finds "heart"), or, while it is typed, a beginning that the data
+  allows: at least 4 letters, and no word of the 50,000 most frequent English words begins like it except the word itself with an
+  ending ("birthd" suggests the cake, "sush" the sushi; "compa" never suggests the compass). The generator writes the shortest
+  allowed beginning as `p<n>`. The first word of a sentence counts too;
+* a word that begins another common word about as frequent as itself ("late": later, "hi": him, "cat": catch, "read": ready;
+  55 words, `w` in the file; 6 chat words) waits for its space, so typing "later" never flashes a clock;
+* a topic of the sentence: an entry marked as one, among the last five words before the cursor, keeps its emoji offered until
+  the sentence ends ("so tired after work" still offers the sleepy face at its end); a plain word with an emoji of its own gets
+  it second, beside the topic's (the briefcase at "work"), while a chat word or phrase replaces the topic;
+* nothing right after a negation ("not tired", "don't love it", "not so funny"), and nothing in a phrase that offers nothing
+  ("rain check", also while its last word is typed).
 
-Frequency: words are counted as they go by; after a suggestion the next one comes at least two words later (never two in a row),
-a suggestion after a space needs one more word of distance, every suggestion that is not taken pushes the next one one word
+Frequency (by default): each word gets at most one offer (it stays while the word is typed and just after its space, also when
+the space auto-corrected it: "birthdy" becomes "birthday" and keeps the cake), and an offer the user passed by is not made
+again in the same sentence for the same word with the same emoji; the next sentence or message may have it again. A word an
+emoji was taken for is not offered again.
+
+Measured by `EmojiReplayTest`: chat messages written for Kaon, replayed letter by letter through the real `InputLogic`, each in
+a field of its own, the user tapping nothing (so every offer is counted once). Two sets: 457 messages the rules and the data
+were tuned on, and 184 held-out messages written afterwards and never used for tuning (129 that call for an emoji, 55 that
+call for none). The held-out numbers are the honest ones:
+
+| | held-out, 0.1.6 | held-out, new | tuned-on, 0.1.6 | tuned-on, new |
+|---|---|---|---|---|
+| messages that call for an emoji and got a fitting one | 61% | 78% | 64% | 75% |
+| offers that fit the message | 65% | 79% | 78% | 90% |
+| offers that do not fit, per 100 words | 6.3 | 4.6 | 4.1 | 2.4 |
+| offers in everyday messages that call for none | 6.0 per 100 words, one per 3.1 messages | 4.6, one per 3.9 | 6.0, one per 4.0 | 4.5, one per 5.4 |
+
+On the held-out set the new rules are not better for every kind of message: missing someone (5 messages), sad (8) and funny (6)
+got a fitting emoji less often than with 0.1.6 (60, 62 and 66% against 80, 75 and 83%); they were left as measured, not tuned
+on.
+
+With "Fewer emoji suggestions" the rules are those of 0.1.6, exactly: single words of `suggest_en.txt` only (no chat words,
+phrases or topics); a beginning needs at least 5 letters and is never used in the first word of a sentence; after a finished
+word and a space only an exact match; after a suggestion the next one comes at least two words later (never two in a row), a
+suggestion after a space needs one more word of distance, every suggestion that is not taken pushes the next one one word
 further away (up to six), and a taken one resets that. All counters are in memory and start again with every field.
 
 Never offered, never learned from: password, visible-password, no-suggestions (`TYPE_TEXT_FLAG_NO_SUGGESTIONS`), URL and
@@ -99,7 +156,10 @@ email fields, incognito. `InputLogic` sends no word to the emoji code unless lea
 controller checks the same rule again. Glyphs the font cannot draw are filtered out of the panel and of the suggestions. The
 chosen skin tone applies to a suggested emoji. Inserting a suggestion goes through the editing layer as one commit: the typed
 word stays and is finished exactly as if you had pressed space (learned the same way, never corrected), then the emoji follows with
-the spacing a picked suggestion gets, and Recents is updated. The emoji itself is never learned as a word.
+the spacing a picked suggestion gets, and Recents is updated; an emoji offered for the beginning of a word first finishes it as
+that word, in the case it was typed in ("Birthd" becomes "Birthday"), and counted in the typing stats as a picked suggestion,
+not as an auto-correction. The emoji itself is never learned as a word. The sentence words read for phrases are kept in memory
+only while there is a word at the cursor: they are wiped when there is none, when the field ends and when a new one starts.
 
 ## Cost
 
@@ -116,7 +176,7 @@ No permission, no network code, no service, receiver or job was added (`tools/pr
 * **Memory** (measured on a desktop JVM, so only the order of magnitude counts): the word index is about 31 KiB of heap; the whole
   `EmojiData` (1,923 emoji with names and keywords, the search index and the word index) is about 2.0 MiB, of which about 1.0 MiB is
   the list with names alone. It exists only while the keyboard is shown (and for the grace period).
-* **Suggestion index** (measured by `EmojiSuggestMeasureTest`, so a phone is several times slower): file 7,463 B (523 words, down
+* **Suggestion index** (measured by `EmojiSuggestMeasureTest`, so a phone is several times slower): file 7,630 B (523 words; 7,463 B in 0.1.6, down
   from 27,177 B and 2,136 words); parse about 1 ms; one lookup (fold the word, binary search, pick the emoji) about 0.12-0.25
   microseconds on average over 1.96 million keystroke-sized calls; 0 bytes allocated in 200,000 lookups (the test fails above 32 KiB).
   The test also fails if the file passes 64 KiB or the lookup passes 20 microseconds.

@@ -36,6 +36,9 @@ class EmojiController(
          */
         fun insertSuggestedEmoji(text: String): Boolean
 
+        /** [insertSuggestedEmoji], finishing the word being typed as [completeTo] ("birthday" for "birthd") when it is not null. */
+        fun insertSuggestedEmoji(text: String, completeTo: String?): Boolean = insertSuggestedEmoji(text)
+
         /** The emoji suggested for the word being typed changed ([items], empty for none). Main thread. */
         fun suggestionsChanged(items: List<EmojiItem>) {}
     }
@@ -70,6 +73,15 @@ class EmojiController(
             } else evaluate()
         }
 
+    /** Kaon 0.1.6's rarity rules for the suggestions (the service sets it from "Fewer emoji suggestions"). */
+    var fewerSuggestions = false
+        set(value) {
+            if (field == value) return
+            field = value
+            suggester?.fewer = value
+            evaluate()
+        }
+
     /** The emoji now suggested, best first (empty for none). */
     var suggestions: List<EmojiItem> = NONE
         private set
@@ -79,22 +91,25 @@ class EmojiController(
     private var ctxWord = ""
     private var ctxCompleted = false
     private var ctxStartsSentence = false
+    private var ctxSentence: List<String> = NO_WORDS
     private var loadRequested = false
 
     /**
      * What is typed changed ([InputLogic.Listener.onEmojiContext]): [word] is the word being typed, or just finished when
-     * [completed], or empty when there is none; [startsSentence]: it is the first word of its sentence.
+     * [completed], or empty when there is none; [startsSentence]: it is the first word of its sentence; [sentence]: the words
+     * before it in its sentence, oldest first.
      */
-    fun onWordContext(word: String, completed: Boolean, startsSentence: Boolean) {
+    fun onWordContext(word: String, completed: Boolean, startsSentence: Boolean, sentence: List<String> = NO_WORDS) {
         ctxWord = word
         ctxCompleted = completed
         ctxStartsSentence = startsSentence
+        ctxSentence = sentence
         evaluate()
     }
 
     private fun evaluate() {
         if (ctxWord.isEmpty() || !suggestEnabled || mode != Mode.CLOSED || !host.mayRemember()) {
-            if (ctxWord.isEmpty()) suggester?.update("", false, false)
+            if (ctxWord.isEmpty()) suggester?.update("", false, false, NO_WORDS)
             setShown(NONE)
             return
         }
@@ -119,11 +134,11 @@ class EmojiController(
         }
         var s = suggester
         if (s == null || suggesterIndex !== index) {
-            s = EmojiSuggester(index)
+            s = EmojiSuggester(index, d.chat, fewerSuggestions)
             suggester = s
             suggesterIndex = index
         }
-        val n = s.update(ctxWord, ctxCompleted, ctxStartsSentence)
+        val n = s.update(ctxWord, ctxCompleted, ctxStartsSentence, ctxSentence)
         if (n == 0) {
             setShown(NONE)
             return
@@ -153,7 +168,7 @@ class EmojiController(
     /** The user tapped suggested emoji [index]: it goes in after the word, counts in the recents, and what was suggested goes away. */
     fun chooseSuggestion(index: Int) {
         val item = suggestions.getOrNull(index) ?: return
-        if (!host.insertSuggestedEmoji(item.display)) return
+        if (!host.insertSuggestedEmoji(item.display, suggester?.completion())) return
         if (host.mayRemember()) {
             store.addRecent(item.display)
             cachedSections = null
@@ -247,6 +262,7 @@ class EmojiController(
         suggester?.reset()
         suggestions = NONE
         ctxWord = ""
+        ctxSentence = NO_WORDS
         mode = Mode.CLOSED
         query = ""
         cachedResults = null
@@ -393,5 +409,6 @@ class EmojiController(
         const val RECENTS_TAB = "🕒"
         const val MAX_QUERY = 40
         private val NONE: List<EmojiItem> = emptyList()
+        private val NO_WORDS: List<String> = emptyList()
     }
 }

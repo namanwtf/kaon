@@ -175,6 +175,10 @@ object TextUtil {
         return before.subSequence(i, before.length).toString()
     }
 
+    /** Whether [after], the text right behind the cursor, starts with a letter or digit (the cursor is inside a word). */
+    fun startsWithWordChar(after: CharSequence): Boolean =
+        after.isNotEmpty() && Character.isLetterOrDigit(Character.codePointAt(after, 0))
+
     /**
      * The last [n] words before the cursor, oldest first, ignoring the last [skipTail] characters (the composing word).
      * Stops at a sentence end or a line break: words from an earlier sentence are not context.
@@ -200,5 +204,16 @@ object TextUtil {
             words.add(0, before.subSequence(i, end).toString())
         }
         return words
+    }
+
+    /**
+     * [whole] written the way [typed], its beginning, was typed: "Birthd" and "birthday" give "Birthday", "BIRTHD" gives
+     * "BIRTHDAY". Null when [whole] does not begin with [typed] (ignoring case) or is not longer.
+     */
+    fun completeAsTyped(typed: CharSequence, whole: String): String? {
+        if (whole.length <= typed.length || typed.isEmpty() || !whole.regionMatches(0, typed.toString(), 0, typed.length, ignoreCase = true)) return null
+        val rest = whole.substring(typed.length)
+        val caps = typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() }
+        return typed.toString() + if (caps) rest.uppercase() else rest
     }
 }

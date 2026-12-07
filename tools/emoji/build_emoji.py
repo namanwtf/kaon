@@ -33,9 +33,17 @@ Output files (all UTF-8, LF, tab separated; lines starting with '#' are comments
                   The first non-comment line is "set <n> <hash>": the number of emoji of emoji.txt and the first 12 hex
                   digits of the SHA-1 of its emoji list, so a names file for a different emoji.txt is noticed.
                   Another language is another names file: add its code to LANGS (the CLDR file must exist) and rebuild.
+  chat_<lang>.txt  chat words and short phrases from tools/emoji/curated_chat_<lang>.txt (CC0, see its header):
+                    "<word> [<word>...]\t<index> [<index>] [p<n>] [t] [w]"   "t": a topic (its emoji stays for a few more words
+                    of the sentence); "w" as in suggest_<lang>.txt; "p<n>" on a phrase: its last word may be offered from its
+                    first n letters, worked out for that word as for suggest_<lang>.txt (see phrase_starts()); a phrase with
+                    "x" and no emoji ("rain check") offers nothing and keeps a topic word in it from counting as one.
+                    The first non-comment line is "set <n> <hash>".
   suggest_<lang>.txt  the words that suggest an emoji while typing (the "Suggest emoji" setting), one line per word:
                     "<word>\t<index> [<index>] [p<n>]"   one or two emoji, as zero-based positions in emoji.txt, best first;
                     "p<n>" (optional): the word may already be suggested after its first n letters (see prefix_starts())
+                    "w" (optional): the word begins another common word ("late", later): offered after its space, not while typed
+                    (see waiting_words()); Kaon 0.1.6's rules ("Fewer emoji suggestions") do not read it
                   The first non-comment line is "set <n> <hash>" like the names file. Words are folded (lower case, accents
                   and apostrophes removed). A word gets a suggestion only if
                     - tools/emoji/curated_suggest_<lang>.txt (written for Kaon, CC0) lists it: every common word is there on purpose, or
@@ -273,7 +281,7 @@ def derive_suggestions(order, cat_of, names, deny, common):
     return out
 
 
-PREFIX_MIN = 5
+PREFIX_MIN = 4
 ENDINGS = ("", "s", "es", "d", "ed", "ing", "er", "ers", "y", "ies")
 
 
@@ -295,6 +303,53 @@ def prefix_starts(words, lexicon):
             if not clash:
                 out[w] = n
                 break
+    return out
+
+
+# the "p<n>" and "w" marks are worked out against the test lexicon (COMMON_WORDS); the shipped files say so
+LEXICON_NOTE = ("# p<n> and w are worked out from the most frequent English words in %s, derived from wordfreq data "
+                "(https://github.com/rspeer/wordfreq, CC BY-SA 4.0) via the CleverKeys lexicon; no word list is shipped." % COMMON_WORDS)
+
+WAIT_TOP = 20000
+# endings after which a longer word is still the same word ("pizzas", "coolest"); not "y": "read" and "ready" are two words
+WAIT_ENDINGS = ("", "s", "es", "d", "ed", "ing", "er", "ers", "est", "ier", "iest")
+
+
+WAIT_MARGIN = 10
+
+
+def word_frequencies(path, limit):
+    """{folded word: frequency (0..255, a log scale)} of the first [limit] words of the English test lexicon."""
+    out = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#") or not line.strip():
+                continue
+            parts = line.rstrip("\n").split("\t")
+            w = fold_word(parts[0].split()[0])
+            out.setdefault(w, int(parts[1]) if len(parts) > 1 and parts[1].strip().isdigit() else 0)
+            if len(out) >= limit:
+                break
+    return out
+
+
+def waiting_words(words, freq):
+    """The words that begin another common word about as frequent as themselves ([freq], the 20,000 most frequent words, on
+    its log scale within WAIT_MARGIN): "late" (later), "hi" (him), "cat" (catch), "star" (start). While such a word is typed it
+    may well become the other word, so its emoji waits for the space ("w" in the file). A word followed only by an ending
+    ("pizzas", "coolest"), or whose longer words are much rarer than itself ("lol": lola, "love": lovely), does not wait."""
+    import bisect
+    lex = sorted(freq)
+    out = set()
+    for w in words:
+        own = freq.get(w, 0)
+        i = bisect.bisect_left(lex, w)
+        while i < len(lex) and lex[i].startswith(w):
+            c = lex[i]
+            if c != w and c[len(w):] not in WAIT_ENDINGS and freq[c] >= own - WAIT_MARGIN:
+                out.add(w)
+                break
+            i += 1
     return out
 
 
@@ -326,6 +381,78 @@ def parse_curated(path, order):
                 sys.exit("%s:%d: no emoji" % (path, n))
             out.setdefault(w, idx)  # the first line of a word wins
     return out
+
+
+CHAT_MAX_WORDS = 4
+
+
+def phrase_starts(keys, lexicon):
+    """phrase -> the letters of its last word from which the phrase may be offered while that word is typed (as prefix_starts()
+    works it out for a single word: never where a common word, the typed letters themselves included, merely begins like it:
+    "have a good week" is not "have a good weekend"). Single words and blocking phrases get none."""
+    lasts = sorted({k.split(" ")[-1] for k in keys if " " in k})
+    starts = prefix_starts(lasts, lexicon)
+    return {k: starts[k.split(" ")[-1]] for k in keys if " " in k and k.split(" ")[-1] in starts}
+
+
+def parse_chat(path, order, deny):
+    """tools/emoji/curated_chat_<lang>.txt: "<one to four words> = <emoji> [<emoji>] [topic]" lines ->
+    {folded words joined by one space: ([index], topic)}. Every emoji must exist. "<two to four words> = -" is a phrase that
+    offers nothing (an empty index list) and keeps a topic word in it from counting ("rain check"). A line holding a word of the deny list must
+    start with "!" (the entry was looked at as a whole); without it the generator stops. Returns (entries, allowed), allowed
+    being the entries that needed the "!"."""
+    pos = {}
+    for i, (s, _) in enumerate(order):
+        pos.setdefault(s.replace(text_of([VS16]), ""), i)
+    out = {}
+    allowed = set()
+    if not os.path.exists(path):
+        return out, allowed
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if " = " not in line:
+                sys.exit("%s:%d: no ' = ' in %r" % (path, n, line))
+            left, right = line.split(" = ", 1)
+            bang = left.startswith("!")
+            words = [fold_word(w) for w in left.lstrip("!").split()]
+            if not 1 <= len(words) <= CHAT_MAX_WORDS or any(not re.fullmatch(r"[a-z0-9]+", w) for w in words):
+                sys.exit("%s:%d: unusable words %r" % (path, n, left))
+            key = " ".join(words)
+            denied = [w for w in words if w in deny]
+            if denied and not bang:
+                sys.exit("%s:%d: %r holds words of the deny list (%s); start the line with '!' if the whole entry is fine"
+                         % (path, n, left, ", ".join(denied)))
+            if bang and not denied:
+                sys.exit("%s:%d: '!' on an entry without a word of the deny list" % (path, n))
+            parts = right.split()
+            if parts == ["-"]:
+                if len(words) < 2:
+                    sys.exit("%s:%d: only a phrase can block" % (path, n))
+                if key in out:
+                    sys.exit("%s:%d: %r is listed twice" % (path, n, key))
+                out[key] = ([], False)
+                continue
+            topic = bool(parts) and parts[-1] == "topic"
+            if topic:
+                parts = parts[:-1]
+            if not 1 <= len(parts) <= 2:
+                sys.exit("%s:%d: one or two emoji expected" % (path, n))
+            idx = []
+            for e in parts:
+                k = e.replace(text_of([VS16]), "")
+                if k not in pos:
+                    sys.exit("%s:%d: %r is not in the emoji list" % (path, n, e))
+                if pos[k] not in idx:
+                    idx.append(pos[k])
+            if key in out:
+                sys.exit("%s:%d: %r is listed twice" % (path, n, key))
+            out[key] = (idx, topic)
+            if bang:
+                allowed.add(key)
+    return out, allowed
 
 
 def build(cache):
@@ -390,13 +517,39 @@ def build(cache):
         sug = [
             "# Kaon emoji suggestions (%s), generated by tools/emoji/build_emoji.py. Do not edit by hand." % lang,
             "# From tools/emoji/curated_suggest_%s.txt (CC0) and the names and keywords of names_%s.txt (Unicode License v3, see NOTICE.txt)." % (lang, lang),
+            LEXICON_NOTE,
             "set %d %s" % (len(order), digest),
         ]
-        starts = prefix_starts(merged, common_words(os.path.join(here, "..", "..", COMMON_WORDS), 60000))
+        lexicon = common_words(os.path.join(here, "..", "..", COMMON_WORDS), 60000)
+        starts = prefix_starts(merged, lexicon)
+        wait_lex = word_frequencies(os.path.join(here, "..", "..", COMMON_WORDS), WAIT_TOP)
+        waits = waiting_words(merged, wait_lex)
         for w in sorted(merged):
-            sug.append(w + "\t" + " ".join(str(i) for i in merged[w]) + (" p%d" % starts[w] if w in starts else ""))
+            sug.append(w + "\t" + " ".join(str(i) for i in merged[w]) + (" p%d" % starts[w] if w in starts else "") + (" w" if w in waits else ""))
         print("%s: %d suggestion words (%d curated, %d derived only)" % (lang, len(merged), len(curated), len(set(derived) - set(curated))))
         files["suggest_%s.txt" % lang] = "\n".join(sug) + "\n"
+
+        chat, allowed = parse_chat(os.path.join(here, "curated_chat_%s.txt" % lang), order, deny)
+        if chat:
+            lines_chat = [
+                "# Kaon chat words and phrases that suggest an emoji (%s), generated by tools/emoji/build_emoji.py. Do not edit by hand." % lang,
+                "# From tools/emoji/curated_chat_%s.txt (CC0). Words are folded and joined by one space; \"t\" marks a topic, \"w\" a word that waits for its space, \"p<n>\" the letters of a phrase's last word from which it is offered, \"x\" a phrase that offers nothing." % lang,
+                LEXICON_NOTE,
+                "set %d %s" % (len(order), digest),
+            ]
+            chat_waits = waiting_words([k for k in chat if " " not in k], wait_lex)
+            chat_starts = phrase_starts([k for k in chat if chat[k][0]], lexicon)
+            for key in sorted(chat):
+                idx, topic = chat[key]
+                if not idx:
+                    lines_chat.append(key + "\tx")
+                    continue
+                lines_chat.append(key + "\t" + " ".join(str(i) for i in idx) + (" p%d" % chat_starts[key] if key in chat_starts else "")
+                                  + (" t" if topic else "") + (" w" if key in chat_waits else ""))
+            print("%s: %d chat entries (%d phrases, %d topics, %d looked at past the deny list: %s)" % (
+                lang, len(chat), sum(1 for k in chat if " " in k), sum(1 for v in chat.values() if v[1]), len(allowed),
+                ", ".join(sorted(allowed))))
+            files["chat_%s.txt" % lang] = "\n".join(lines_chat) + "\n"
     return files
 
 
