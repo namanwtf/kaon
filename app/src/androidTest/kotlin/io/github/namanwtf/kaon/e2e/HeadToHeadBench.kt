@@ -13,6 +13,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.testing.EditorTestActivity
@@ -51,7 +52,8 @@ class HeadToHeadBench {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val args = InstrumentationRegistry.getArguments()
     private val device = UiDevice.getInstance(instrumentation)
-    private val automation = instrumentation.getUiAutomation(0)
+    // the same flags UiDevice uses, so the two never reconnect the shared UiAutomation back and forth
+    private val automation = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags)
     private val touch = TouchInjector(automation)
     private var scenario: ActivityScenario<EditorTestActivity>? = null
 
@@ -70,7 +72,10 @@ class HeadToHeadBench {
         assumeTrue("head-to-head bench: pass -e kaonH2HPackage <package>", !pkg.isNullOrEmpty())
         val sentences = instrumentation.context.assets.open("bench/h2h_sentences_en.txt").bufferedReader().readLines()
             .filter { it.isNotBlank() && !it.startsWith("#") }
-        automation.serviceInfo = automation.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+        val info = automation.serviceInfo
+        if (info.flags and AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS == 0) {
+            automation.serviceInfo = info.apply { flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+        }
 
         if (pkg == instrumentation.targetContext.packageName) {
             KaonPrefs.from(instrumentation.targetContext).resetAll() // Kaon's defaults, like every other keyboard's
@@ -144,8 +149,48 @@ class HeadToHeadBench {
     private fun imeBounds(): Rect? = imeWindow()?.let { w -> Rect().also { w.getBoundsInScreen(it) } }
 
     /** Taps and waits until the field's text differs from [before]; returns the milliseconds from the lift, or -1. */
+    /** How taps reach the screen: injected through UiAutomation, by UiDevice, or by the shell's `input tap` (see [pickTapper]). */
+    private var tapper = "inject"
+
+    private fun tap(x: Float, y: Float) {
+        when (tapper) {
+            "inject" -> touch.tap(x, y)
+            "uidevice" -> device.click(x.toInt(), y.toInt())
+            else -> device.executeShellCommand("input tap ${x.toInt()} ${y.toInt()}")
+        }
+    }
+
+    /**
+     * Finds a way of tapping that reaches the keyboard: tries each on a point in the middle of the keyboard window and keeps the
+     * first that changes the field. Logs what the system says about the input method, for when none does.
+     */
+    private fun pickTapper(b: Rect) {
+        scenario!!.onActivity { it.editor.setText("probe") }
+        out("diag.read_back", text().ifEmpty { "-" })
+        val x = b.left + b.width() * 0.45f
+        val y = b.top + b.height() * 0.62f
+        for (way in listOf("inject", "uidevice", "shell")) {
+            tapper = way
+            clear()
+            tap(x, y)
+            SystemClock.sleep(700)
+            val t = text()
+            out("diag.tap_$way", t.ifEmpty { "-" }.replace(' ', '_'))
+            if (t.isNotEmpty()) {
+                out("tapper", way)
+                clear()
+                return
+            }
+        }
+        tapper = "inject"
+        val ims = device.executeShellCommand("dumpsys input_method").lines()
+            .filter { l -> listOf("mCurFocusedWindow", "mServedView", "mInputShown", "mCurClient", "mIsInputViewShown", "mWindowVisible", "mDecorViewVisible").any { it in l } }
+            .take(8).joinToString(" | ") { it.trim().take(160) }
+        out("diag.input_method", ims.ifEmpty { "-" })
+    }
+
     private fun tapAndWait(x: Float, y: Float, before: String, timeoutMs: Long = 600): Long {
-        touch.tap(x, y)
+        tap(x, y)
         val t0 = SystemClock.uptimeMillis()
         while (SystemClock.uptimeMillis() - t0 < timeoutMs) {
             if (text() != before) return SystemClock.uptimeMillis() - t0
@@ -200,6 +245,7 @@ class HeadToHeadBench {
         out("calibration.window", "${b.left},${b.top},${b.right},${b.bottom}")
         out("calibration.screen", "${device.displayWidth}x${device.displayHeight}")
         // the letter keys are in the window's lower part and, on a phone held upright, in the screen's lower half
+        pickTapper(b)
         val top = maxOf(b.top.toFloat(), screenH * 0.4f)
         val bottom = minOf(b.bottom.toFloat(), screenH) - 2f
         var centres: Map<Char, PointF>? = null

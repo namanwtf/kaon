@@ -172,7 +172,7 @@ jobs:
   publish:
     name: Commit the results to bench-out
     needs: keyboard
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && !inputs.resolve && needs.keyboard.result != 'skipped' }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && !inputs.resolve && needs.keyboard.result != 'skipped' && needs.keyboard.result != 'cancelled' && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
