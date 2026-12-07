@@ -96,10 +96,11 @@ private fun kindLabel(kind: PersonalKind): Int = when (kind) {
  * line says where it is kept and what is never learned; a search field; a button to remove one entry (after a question that
  * names it) and one to clear everything learned. The search text and the open question survive the activity being recreated
  * (fold, unfold, rotation); a shown detail is hidden again then. The lists are read again from the keyboard's own stores, off
- * the main thread, and the screen says so while they are loading.
+ * the main thread, and the screen says so while they are loading. With [onOpenTyping], a row "How you type" links to the
+ * typing-style switches and their Reset in Typing (kept there, not repeated here).
  */
 @Composable
-fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
+fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? = null, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val focus: FocusManager = LocalFocusManager.current
     var words by remember { mutableStateOf<List<LearnedWordItem>?>(null) }
@@ -224,6 +225,16 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
                 container = MaterialTheme.colorScheme.surfaceContainerHigh,
                 content = MaterialTheme.colorScheme.onSurface,
             )
+        }
+        // how the user types (where taps land, names after a word) has its switches and its Reset in Typing: a link, not a copy
+        if (onOpenTyping != null) {
+            SettingsGroup {
+                ActionRow(
+                    title = stringResource(R.string.ui_learned_style),
+                    summary = stringResource(R.string.ui_learned_style_summary),
+                    onClick = onOpenTyping,
+                )
+            }
         }
         if (anything) {
             SettingsGroup {

@@ -1,6 +1,8 @@
 package io.github.namanwtf.kaon.ui
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -140,6 +142,19 @@ class LearnedPersonalScreenTest {
         rule.onNode(hasText("Clear") and hasAnyAncestor(isDialog())).performClick()
         rule.waitUntil(5_000) { fake.cleared == 1 }
         rule.waitUntil(5_000) { !exists("n***@gmail.com") }
+    }
+
+    @Test
+    fun howYouTypeIsALinkToTypingOnlyWhenGiven() {
+        var opened = 0
+        var link by androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
+        val fake = Fake(listOf("zorblax"), emptyList())
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake, onOpenTyping = link) {} } }
+        rule.waitUntil(5_000) { exists("zorblax") }
+        assertFalse(exists("How you type"))
+        link = { opened++ }
+        rule.onNodeWithText("How you type").performScrollTo().performClick()
+        assertEquals(1, opened)
     }
 
     @Test

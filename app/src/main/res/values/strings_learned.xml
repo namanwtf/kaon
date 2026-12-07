@@ -41,5 +41,7 @@
     <string name="ui_learned_show">Show</string>
     <string name="ui_learned_hide">Hide</string>
     <string name="ui_learned_remove_personal_description">Remove the learned %1$s %2$s</string>
+    <string name="ui_learned_style">How you type</string>
+    <string name="ui_learned_style_summary">Where your taps land on each key, and the names you write after a word. Turn them off or reset them in Typing.</string>
     <string name="ui_learned_remove_personal_body">Kaon stops offering it. If you use it twice again, it is learned again, unless you turn learning them off in Privacy.</string>
 </resources>
