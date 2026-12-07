@@ -358,22 +358,32 @@ class HeadToHeadBench {
             if (rows.size < 3) return null
             val rowYs = rows.take(3).map { it.average().toFloat() }.sorted() // top to bottom
             val hits = HashMap<Char, MutableList<PointF>>()
-            fun across(y: Float, from: Float, to: Float) {
-                val n = 48
-                for (i in 0 until n) {
-                    val x = from + (to - from) * (i + 0.5f) / n
+            // each letter row from the middle outwards, until two taps in a row type no letter (the row's end, shift or
+            // delete: pressed at most twice, so shift ends as it was), never further
+            fun walk(y: Float, dir: Int): String {
+                val seen = StringBuilder()
+                var x = x0
+                var misses = 0
+                while (misses < 2) {
+                    x += dir * step
+                    if (x <= b.left + 1 || x >= b.right - 1) break
                     val t = probe(x, y)
-                    if (isLetter(t)) hits.getOrPut(t[0]) { ArrayList() } += PointF(x, y)
+                    if (isLetter(t)) {
+                        misses = 0
+                        hits.getOrPut(t[0]) { ArrayList() } += PointF(x, y)
+                        if (seen.lastOrNull() != t[0]) seen.append(t[0])
+                    } else {
+                        misses++
+                    }
                 }
+                return seen.toString()
             }
-            across(rowYs[0], b.left.toFloat(), b.right.toFloat())
-            across(rowYs[1], b.left.toFloat(), b.right.toFloat())
-            // the third row has shift and delete at its ends: scan only between the second row's outer letters, less a
-            // margin, so shift is not pressed (twice would lock capitals)
-            val second = hits.values.flatten().filter { abs(it.y - rowYs[1]) < 1f }.map { it.x }
-            val pitch = (b.width() / 10f)
-            if (second.isEmpty()) return null
-            across(rowYs[2], second.min() + 0.6f * pitch, second.max() - 0.6f * pitch)
+            for ((i, y) in rowYs.withIndex()) {
+                probe(x0, y).takeIf { isLetter(it) }?.let { hits.getOrPut(it[0]) { ArrayList() } += PointF(x0, y) }
+                val left = walk(y, -1)
+                val right = walk(y, 1)
+                out("calibration.row$i", left.reversed() + "|" + right)
+            }
             centres = hits.mapValues { (_, ps) -> PointF(ps.map { it.x }.average().toFloat(), ps[0].y) }
         }
         out("calibration.method", method)
