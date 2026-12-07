@@ -72,4 +72,7 @@ class SettingEntry(
 object SettingGroups {
     const val TYPING_FINE_TUNING = "typing_fine_tuning"
     const val GESTURES_ADVANCED = "gestures_advanced"
+
+    /** The photo theme's options (0.1.9): new settings only, so it starts closed. */
+    const val APPEARANCE_PHOTO = "appearance_photo"
 }

@@ -46,7 +46,23 @@ data class KeyboardTheme(
     val keyGapDp: Float = 5f,
     /** Typeface family name for [android.graphics.Typeface.create], null for the default. */
     val fontFamily: String? = "sans-serif",
+    /**
+     * A picture behind the whole keyboard area (a gradient, a pattern drawn in code, the user's photo), or null for the plain
+     * [background] of every theme up to 0.1.8. With a backdrop, [background] is the colour that stands for it (the navigation
+     * bar below Android 15, contrast checks) and the views leave their own background clear ([paintedBackground]).
+     */
+    val backdrop: Backdrop? = null,
+    /** Outline of the keys, drawn only when [keyBorderWidthDp] is above zero. */
+    val keyBorder: Int = 0,
+    /** Width of the key outline in dp; 0 draws none (the look of 0.1.8). */
+    val keyBorderWidthDp: Float = 0f,
 ) {
+    /** What a view paints under its keys: the background, or nothing where the keyboard's backdrop shows through. */
+    val paintedBackground: Int get() = if (backdrop == null) background else 0
+
+    /** The colour of the navigation bar under the keyboard (below Android 15): the backdrop's bottom edge, or the background. */
+    val navigationBarColor: Int get() = backdrop?.bottomColor ?: background
+
     companion object {
         /** Linear blend of two themes (shape values switch at the half way point). */
         fun blend(a: KeyboardTheme, b: KeyboardTheme, t: Float): KeyboardTheme {
@@ -79,6 +95,9 @@ data class KeyboardTheme(
                 cornerRadiusFraction = if (t < 0.5f) a.cornerRadiusFraction else b.cornerRadiusFraction,
                 keyGapDp = if (t < 0.5f) a.keyGapDp else b.keyGapDp,
                 fontFamily = if (t < 0.5f) a.fontFamily else b.fontFamily,
+                backdrop = if (t < 0.5f) a.backdrop else b.backdrop,
+                keyBorder = c(a.keyBorder, b.keyBorder),
+                keyBorderWidthDp = if (t < 0.5f) a.keyBorderWidthDp else b.keyBorderWidthDp,
             )
         }
 
@@ -118,4 +137,24 @@ data class DynamicPalette(
     val accent1_600: Int,
     val accent1_700: Int,
     val accent1_800: Int,
+    // More tones for the tonal variants of the gallery (0.1.9). Each defaults to the nearest tone above, so a palette built the
+    // 0.1.8 way still makes every variant (only less varied).
+    val neutral1_400: Int = neutral1_300,
+    val neutral2_50: Int = neutral1_50,
+    val neutral2_600: Int = neutral2_700,
+    val neutral2_900: Int = neutral1_900,
+    val accent1_50: Int = accent1_100,
+    val accent1_300: Int = accent1_200,
+    val accent1_900: Int = accent1_800,
+    val accent2_50: Int = accent1_50,
+    val accent2_100: Int = accent1_100,
+    val accent2_200: Int = accent1_200,
+    val accent2_600: Int = accent1_600,
+    val accent2_700: Int = accent1_700,
+    val accent2_800: Int = accent1_800,
+    val accent2_900: Int = accent1_900,
+    val accent3_100: Int = accent1_100,
+    val accent3_200: Int = accent1_200,
+    val accent3_600: Int = accent1_600,
+    val accent3_800: Int = accent1_800,
 )

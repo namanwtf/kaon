@@ -111,6 +111,7 @@ fun SettingsScaffold(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     brandTitle: Boolean = false,
+    pinned: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -148,21 +149,31 @@ fun SettingsScaffold(
     ) { padding ->
         val dir = LocalLayoutDirection.current
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .padding(
-                        start = padding.calculateStartPadding(dir),
-                        end = padding.calculateEndPadding(dir),
-                        top = padding.calculateTopPadding(),
-                    )
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = ScreenPadding),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                content()
-                Spacer(Modifier.height(padding.calculateBottomPadding() + 32.dp))
+            val frame = Modifier
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
+                .padding(
+                    start = padding.calculateStartPadding(dir),
+                    end = padding.calculateEndPadding(dir),
+                    top = padding.calculateTopPadding(),
+                )
+            val body: @Composable (Modifier) -> Unit = { m ->
+                Column(
+                    m.verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    content()
+                    Spacer(Modifier.height(padding.calculateBottomPadding() + 32.dp))
+                }
+            }
+            if (pinned == null) {
+                body(frame)
+            } else {
+                // something that stays in view above the scrolling rows (the keyboard preview of Themes)
+                Column(frame) {
+                    Column(Modifier.padding(horizontal = ScreenPadding).padding(bottom = 8.dp), content = pinned)
+                    body(Modifier.weight(1f))
+                }
             }
         }
     }

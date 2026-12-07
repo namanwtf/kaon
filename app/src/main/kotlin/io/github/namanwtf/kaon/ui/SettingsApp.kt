@@ -52,6 +52,8 @@ import io.github.namanwtf.kaon.ui.screens.OnboardingScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
 import io.github.namanwtf.kaon.ui.screens.SearchScreen
 import io.github.namanwtf.kaon.ui.screens.StatsScreen
+import io.github.namanwtf.kaon.ui.screens.ThemePhotoTidy
+import io.github.namanwtf.kaon.ui.screens.ThemesScreen
 import io.github.namanwtf.kaon.ui.screens.TypingScreen
 import io.github.namanwtf.kaon.ui.screens.UpdatesScreen
 import io.github.namanwtf.kaon.ui.screens.VoiceScreen
@@ -189,6 +191,7 @@ fun SettingsApp(
             // Onboarding has its own handler for its steps (registered later, so it wins); on its first step, back leaves it:
             // to Home when it was opened from there, and out of the app only when it is the first-run root.
             BackHandler(enabled = nav.canPop) { nav = nav.pop() }
+            ThemePhotoTidy(model, onThemePages = nav.top == Route.APPEARANCE || nav.top == Route.THEMES)
 
             AnimatedContent(
                 targetState = nav,
@@ -214,7 +217,8 @@ fun SettingsApp(
                     )
                     Route.TYPING -> TypingScreen(model) { nav = nav.pop() }
                     Route.GESTURES -> GesturesScreen(model) { nav = nav.pop() }
-                    Route.APPEARANCE -> AppearanceScreen(model) { nav = nav.pop() }
+                    Route.APPEARANCE -> AppearanceScreen(model, onOpenThemes = { nav = nav.push(Route.THEMES) }) { nav = nav.pop() }
+                    Route.THEMES -> ThemesScreen(model) { nav = nav.pop() }
                     Route.LANGUAGES -> LanguagesScreen(model) { nav = nav.pop() }
                     Route.VOICE -> VoiceScreen(
                         model = model,
@@ -238,7 +242,8 @@ fun SettingsApp(
                         versionName = versionName,
                         onOpenLicences = { nav = nav.push(Route.LICENCES) },
                         onOpenUrl = platform::openUrl,
-                        onReset = { prefs.resetAll() },
+                        // the photo theme's picture goes with the settings: nothing is kept that no setting uses
+                        onReset = { prefs.resetAll(); io.github.namanwtf.kaon.ui.state.ThemeChoice.removePhoto(context, prefs) },
                         onBack = { nav = nav.pop() },
                     )
                     Route.LICENCES -> LicencesScreen(platform::openUrl) { nav = nav.pop() }

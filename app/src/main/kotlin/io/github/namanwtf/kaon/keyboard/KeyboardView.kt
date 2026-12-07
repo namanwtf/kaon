@@ -204,6 +204,9 @@ class KeyboardView(context: Context) : View(context) {
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT }
     private val flickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val overlayPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** The key outline of the theme; a stroke width of 0 draws none. */
+    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 0f }
     private val variantPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val fm = Paint.FontMetrics()
     private val clip = Rect()
@@ -1032,7 +1035,8 @@ class KeyboardView(context: Context) : View(context) {
         canvas.getClipBounds(clip)
         // only within the view: the column above lets previews rise into the strip (clipChildren = false), so drawColor here
         // would fill the strip as well and hide the suggestions under the keys' background
-        backgroundPaint.color = theme.background
+        // a theme with a backdrop (gradient, texture, photo) leaves this clear: its column draws the picture behind everything
+        backgroundPaint.color = theme.paintedBackground
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
         val shifted = shift.isUpperCase
         val n = geometry.keyCount
@@ -1070,6 +1074,10 @@ class KeyboardView(context: Context) : View(context) {
         keyPaint.color = if (level > 0f) KeyboardTheme.lerpColor(fill, pressed, level) else fill
         val inset = level * 1.2f * density
         c.drawRoundRect(l + inset, t + inset, r - inset, b - inset, cornerRadius, cornerRadius, keyPaint)
+        if (borderPaint.strokeWidth > 0f) {
+            val h = borderPaint.strokeWidth * 0.5f
+            c.drawRoundRect(l + inset + h, t + inset + h, r - inset - h, b - inset - h, cornerRadius, cornerRadius, borderPaint)
+        }
 
         val cx = (l + r) * 0.5f
         val cy = (t + b) * 0.5f
@@ -1197,7 +1205,7 @@ class KeyboardView(context: Context) : View(context) {
                 keyPaint.strokeWidth = 0f
             }
             DictationPhase.ERROR -> {
-                val warm = if (theme.isDark) WARM_DARK else WARM_LIGHT
+                val warm = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.micProblem(theme)
                 drawMicIcon(c, cx, cy, half, warm)
                 val p = micProblem
                 if (p == DictationProblem.ADDON_MISSING || p == DictationProblem.ADDON_UNTRUSTED) {
@@ -1405,6 +1413,8 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun applyTheme(t: KeyboardTheme) {
         theme = t
+        borderPaint.color = t.keyBorder
+        borderPaint.strokeWidth = t.keyBorderWidthDp * density
         spaceMainColor = SpaceBarColors.main(t)
         spaceVariantColor = SpaceBarColors.variant(t)
         val tf = if (t.fontFamily == null) Typeface.DEFAULT else Typeface.create(t.fontFamily, Typeface.NORMAL)
@@ -2517,8 +2527,6 @@ class KeyboardView(context: Context) : View(context) {
         private const val SPIN_PERIOD_MS = 900L
 
         /** The mic key's colour for a problem, on a dark and on a light key. */
-        private const val WARM_DARK = 0xFFFFA070.toInt()
-        private const val WARM_LIGHT = 0xFFC2410C.toInt()
 
         /** Size of a key's flick hint relative to the key's own text size, and its strongest opacity (the theme's hint colour). */
         private const val FLICK_MAX_ALPHA = 0.9f

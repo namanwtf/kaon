@@ -162,7 +162,21 @@ class SettingsSmokeTest {
         rule.onNodeWithText("One-handed mode").performScrollTo().performClick()
         rule.waitForIdle()
         assertTrue(prefs.oneHanded)
+        // the gallery is on its own page now (changed on purpose, 0.1.9 review): Appearance keeps a short theme row
+        rule.onNodeWithText("All themes").performScrollTo().assertExists()
         shot("appearance")
+    }
+
+    @Test
+    fun themesPinsTheRealKeyboardAboveTheGalleryKeysAndPhoto() {
+        rule.setContent { KaonTheme(dark) { io.github.namanwtf.kaon.ui.screens.ThemesScreen(rememberPrefsModel(prefs)) {} } }
+        rule.onNodeWithText("Themes").assertExists()
+        rule.onNodeWithText("Theme gallery").performScrollTo().assertExists()
+        rule.onNodeWithText("Key borders").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(prefs.keyBorders)
+        rule.onNodeWithText("Your photo").performScrollTo().assertExists()
+        shot("themes")
     }
 
     @Test

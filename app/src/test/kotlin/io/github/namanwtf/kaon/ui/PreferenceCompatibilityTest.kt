@@ -255,4 +255,37 @@ class PreferenceCompatibilityTest {
         assertEquals(false, KaonPrefs.from(context).learnPersonal, "the user's own choice is kept")
         file.edit().clear().commit()
     }
+
+    /** Keys new in 0.1.9 with the theme gallery (added, never changed later): key to the default an empty store reads. */
+    private val themes019: Map<String, Any> = linkedMapOf(
+        "keyboard_theme" to "",
+        "key_borders" to false,
+        "key_corners" to "default",
+        "key_gap" to "default",
+        "photo_dim" to 40,
+        "photo_blur" to "light",
+    )
+
+    @Test
+    fun theThemeKeysOf019AreRegisteredWithTheirDefaultsAndLeaveTheOldThemeKeysAlone() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in themes019.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019, "'$key' is also a key of another 0.1.9 feature")
+        }
+        val p = KaonPrefs.from(context)
+        assertEquals(themes019["keyboard_theme"], p.keyboardTheme)
+        assertEquals(themes019["key_borders"], p.keyBorders)
+        assertEquals(themes019["key_corners"], p.keyCorners)
+        assertEquals(themes019["key_gap"], p.keyGap)
+        assertEquals(themes019["photo_dim"], p.photoDim)
+        assertEquals(themes019["photo_blur"], p.photoBlur)
+        // the theme settings of 0.1.8 keep their keys and defaults: an empty gallery choice means "as they say"
+        assertEquals(io.github.namanwtf.kaon.keyboard.theme.ThemeMode.SYSTEM, p.themeMode)
+        assertEquals(v015["dynamic_color"], p.dynamicColor)
+        assertEquals(v015["amoled_black"], p.amoledBlack)
+    }
 }

@@ -1,15 +1,14 @@
 package io.github.namanwtf.kaon.ui.components
 
 import android.view.ViewGroup
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -24,6 +23,7 @@ import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.OneHandedMode
 import io.github.namanwtf.kaon.keyboard.SpaceBarText
+import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 
 /**
@@ -37,12 +37,16 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
     val repo = remember { LayoutRepository(AssetLayoutSource(context.assets)) }
     val description = stringResource(R.string.ui_preview_description)
     // The frame behind the keyboard takes the keyboard's own background so the corners do not flash a different colour.
-    val theme = model.read { SystemPalette.resolve(context, this) }
+    val target = model.read { SystemPalette.resolve(context, this) }
+    // the frame follows the keyboard frame by frame as it fades to a new theme (not the new theme at once, which would jump)
+    val shown = remember { mutableStateOf<KeyboardTheme?>(null) }
+    val theme = shown.value ?: target
 
     Box(
         modifier
             .fillMaxWidth()
-            .background(Color(theme.background), RoundedCornerShape(24.dp))
+            // the theme's backdrop (a gradient, a texture, the user's photo) is drawn here, behind the clear keyboard view
+            .keyboardBackground(theme, RoundedCornerShape(24.dp))
             .semantics { contentDescription = description }
             // room above the top row for the key preview bubbles, which rise out of the view
             // (the insets also keep the view's square corners inside the card's rounded ones; same colour, so no seam)
@@ -52,6 +56,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth(),
             factory = { ctx ->
                 KeyboardView(ctx).also { kv ->
+                    kv.themeObserver = { t -> shown.value = t }
                     kv.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 }
             },

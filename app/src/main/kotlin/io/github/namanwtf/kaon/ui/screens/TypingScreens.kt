@@ -54,6 +54,8 @@ import io.github.namanwtf.kaon.ui.components.SegmentedChoice
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.components.SliderRow
+import io.github.namanwtf.kaon.ui.components.SwitchRow
+import io.github.namanwtf.kaon.ui.state.ThemeChoice
 import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.state.GestureKind
 import io.github.namanwtf.kaon.ui.state.SettingGroups
@@ -284,7 +286,7 @@ private fun GestureCard(
 }
 
 @Composable
-fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
+fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: () -> Unit) {
     SettingsScaffold(stringResource(R.string.ui_appearance_title), onBack) {
         SectionTitle(stringResource(R.string.ui_ap_section_preview))
         KeyboardPreview(model)
@@ -307,7 +309,14 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             }
             if (Build.VERSION.SDK_INT >= UiThemeSpec.DYNAMIC_MIN_SDK) {
                 RowDivider()
-                PrefSwitchRow(model, R.string.ui_ap_dynamic, KaonPrefs::dynamicColor, summary = R.string.ui_ap_dynamic_summary)
+                // as in 0.1.8 the switch also picks the keyboard's look, until a theme is chosen in the gallery: then it says so
+                val movesKeyboard = model.read { ThemeChoice.dynamicMovesKeyboard(this) }
+                SwitchRow(
+                    title = stringResource(R.string.ui_ap_dynamic),
+                    checked = model.read { dynamicColor },
+                    onCheckedChange = { model.prefs.dynamicColor = it },
+                    summary = stringResource(if (movesKeyboard) R.string.ui_ap_dynamic_summary else R.string.ui_ap_dynamic_summary_theme),
+                )
             }
             RowDivider()
             PrefSwitchRow(model, R.string.ui_ap_amoled, KaonPrefs::amoledBlack, summary = R.string.ui_ap_amoled_summary)
@@ -325,6 +334,9 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             )
         }
         }
+
+        // the theme in use and a few to try (0.1.9); every theme, the key shapes and the photo are on the Themes page
+        ThemeQuickSection(model, onOpenThemes)
 
         SectionTitle(stringResource(R.string.ui_ap_section_size))
         SettingsGroup {

@@ -34,7 +34,7 @@ import kotlin.math.max
 /**
  * Takes pictures of the real keyboard on the emulator so that somebody can look at it: the letters page, shifted, both
  * symbols pages, the number row, suggestions, the flick hints, a key preview, a long-press popup, a swipe in progress,
- * the toolbar in the empty strip, the emoji panel, its skin-tone popup and the Undo chip, one-handed mode, the palettes (Kaon, Material You, black), a few layouts and field types, in light and dark mode.
+ * the toolbar in the empty strip, the emoji panel, its skin-tone popup and the Undo chip, one-handed mode, the palettes (Kaon, Material You, black), a few layouts and field types, and a theme of each gallery family, in light and dark mode.
  * The settings app has its own tour, [SettingsScreenshotTour].
  *
  * These are pictures, not assertions: nothing here checks what is on the screen, every step is allowed to fail (it is logged
@@ -217,6 +217,27 @@ class ScreenshotTour {
                     shots.take("field-$name-$mode")
                 }
             }
+        }
+        // last, so the pictures before keep their numbers
+        step("theme gallery") { themePictures(shots, mode, dark) }
+    }
+
+    // ---- the theme gallery: one picture per family (Kaon and Material You are above) ----
+
+    private fun themePictures(shots: Screenshots.Shots, mode: String, dark: Boolean) {
+        val themes = if (dark) listOf("ocean", "aurora", "black_outline", "high_contrast_yellow", "starlight", "tide")
+        else listOf("sage", "dawn", "high_contrast", "dunes", "linen")
+        val robot = open() ?: return
+        try {
+            for (id in themes) step("theme $id") {
+                prefs.keyboardTheme = id
+                settle(600)
+                robot.awaitKeyboard()
+                shots.take("theme-$id-$mode")
+            }
+        } finally {
+            prefs.keyboardTheme = ""
+            settle(300)
         }
     }
 

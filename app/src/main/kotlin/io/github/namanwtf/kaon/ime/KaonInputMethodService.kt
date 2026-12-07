@@ -71,6 +71,7 @@ import io.github.namanwtf.kaon.keyboard.ShiftState
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
 import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
 import io.github.namanwtf.kaon.keyboard.VoiceStripStatus
+import io.github.namanwtf.kaon.keyboard.theme.BackdropDrawable
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 import io.github.namanwtf.kaon.keyboard.touch.TouchKeys
@@ -244,7 +245,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.themeObserver = { t ->
             sv.setTheme(t)
             pv.setTheme(t)
-            container?.setBackgroundColor(t.background)
+            container?.let { BackdropDrawable.applyTo(it, t) }
         }
 
         // on a big screen (an unfolded foldable, a tablet) this column keeps the strip and the keys at a comfortable width
@@ -503,8 +504,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             theme = t
             kv.setTheme(t, animateTheme)
             @Suppress("DEPRECATION")
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.window?.navigationBarColor = t.background
-            container?.setBackgroundColor(t.background)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.window?.navigationBarColor = t.navigationBarColor
+            // the column's background follows through kv.themeObserver, frame by frame with the fade (set once here, a fade
+            // from a plain theme to a backdrop would replace the backdrop by the fading colour and prepare it a second time)
             applyNavigationBarAppearance(t)
         }
         if (session.numberRow != prefs.numberRow) {
