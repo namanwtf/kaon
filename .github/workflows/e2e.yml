@@ -144,6 +144,8 @@ jobs:
             api: 36
             target: google_apis_tablet
             profile: pixel_tablet
+            # the split keyboard on a big screen (docs/BIG_SCREENS.md), with its picture
+            extra_tests: ',io.github.namanwtf.kaon.e2e.SplitKeyboardTest'
           # the build as shipped: swipe typing OFF by default. The legs above run the qa build with it on, so that the swipe
           # model runs under R8; this one checks that with it off no model runs and ONNX Runtime is not loaded.
           - name: API 36, shipped default (swipe off)
@@ -201,7 +203,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: |
-            KAON_SWIPE_DEFAULT=${{ matrix.swipe || 'on' }} tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/e2e-minified; smoke=$?; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.NativeVoiceTest; native=$?; mkdir -p app/build/e2e-minified; cp -r app/build/outputs/androidTest-results app/build/e2e-minified/native-voice-results 2>/dev/null || true; echo "smoke=$smoke native=$native"; if [ $smoke -ne 0 ]; then exit $smoke; fi; exit $native
+            KAON_SWIPE_DEFAULT=${{ matrix.swipe || 'on' }} tools/ci/minified_smoke.sh app/build/outputs/apk/qa/app-x86_64-qa.apk app/build/e2e-minified; smoke=$?; ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.namanwtf.kaon.e2e.NativeVoiceTest${{ matrix.extra_tests }} -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true; native=$?; mkdir -p app/build/e2e-minified; cp -r app/build/outputs/androidTest-results app/build/e2e-minified/native-voice-results 2>/dev/null || true; adb pull /data/local/tmp/kaon-shots/. app/build/e2e-minified/shots 2>/dev/null || true; echo "smoke=$smoke native=$native"; if [ $smoke -ne 0 ]; then exit $smoke; fi; exit $native
 
       - name: Upload the log
         if: always()

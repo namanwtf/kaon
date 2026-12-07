@@ -124,6 +124,8 @@ class ImeRule(private val configure: KaonPrefs.() -> Unit = {}) : TestRule {
             prefs.commaSettings = false
             prefs.toolbarButton = true
             prefs.clipboardSuggest = false
+            // the whole keyboard the robot computes, also on a big screen (SplitKeyboardTest chooses for itself)
+            prefs.splitKeyboard = "off"
         }
     }
 }

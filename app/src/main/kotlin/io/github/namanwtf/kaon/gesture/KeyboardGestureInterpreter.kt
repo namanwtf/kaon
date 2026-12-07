@@ -366,7 +366,8 @@ class KeyboardGestureInterpreter(
                 host.onFlickWord(cased)
             }
             is KeyAction.InsertAlternate -> {
-                val text = SymbolAlternates.alternateFor(layout, index, symbolsPage()) ?: return
+                // the symbol under the key on the whole keyboard (a split page has other row widths, and two copies of G)
+                val text = SymbolAlternates.alternateFor(view.wholeLayout ?: layout, view.stableKeyId(index), symbolsPage()) ?: return
                 view.consumeShift()
                 view.feedback.tick(view)
                 outcome = Outcome.CONSUMED

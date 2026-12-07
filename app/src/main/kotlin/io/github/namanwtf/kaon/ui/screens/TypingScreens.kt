@@ -294,7 +294,13 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             )
             RowDivider()
             val oneHanded = model.read { oneHanded }
-            PrefSwitchRow(model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded, summary = R.string.ui_ap_one_handed_summary)
+            // a split keyboard has no one-handed mode: dimmed on a screen where the keyboard is split, with the reason
+            val split = splitOnThisScreen(model)
+            PrefSwitchRow(
+                model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded,
+                summary = if (split) R.string.ui_ap_one_handed_split else R.string.ui_ap_one_handed_summary,
+                enabled = !split,
+            )
             Reveal(oneHanded) {
                 val right = model.read { oneHandedRight }
                 val side = stringResource(R.string.ui_ap_side)
@@ -303,12 +309,13 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
                         side,
                         Modifier.padding(start = 4.dp),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (split) 0.5f else 1f),
                     )
                     SegmentedChoice(
                         options = listOf(false to stringResource(R.string.ui_side_left), true to stringResource(R.string.ui_side_right)),
                         selected = right,
                         onSelect = { model.prefs.oneHandedRight = it },
+                        enabled = !split,
                     )
                 }
             }
@@ -334,6 +341,8 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             BigScreenSketch(bigWidth)
         }
         }
+
+        SplitKeyboardSection(model)
 
         SectionTitle(stringResource(R.string.ui_ap_section_feedback))
         SettingsGroup {

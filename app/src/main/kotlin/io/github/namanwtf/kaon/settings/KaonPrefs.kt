@@ -53,6 +53,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** String: "full", "comfortable", "left" or "right". How wide the keyboard is on a big screen (an unfolded foldable, a tablet). */
         const val BIG_SCREEN_WIDTH = "big_screen_width"
 
+        /**
+         * String: "auto", "big_screens" or "off" ([io.github.namanwtf.kaon.keyboard.SplitMode]). Split the letters into two
+         * halves at the edges of a big screen: automatically on the unfolded inner screen and on a big screen held sideways
+         * (the default), on every big screen, or never (off: exactly 0.1.8). Phones and cover screens are never split.
+         */
+        const val SPLIT_KEYBOARD = "split_keyboard"
+
+        /** Boolean. On a split keyboard, a key the middle cuts in two (G and V on QWERTY) is on both halves. On by default. */
+        const val SPLIT_REPEAT_MIDDLE = "split_repeat_middle"
+
         /** Boolean. Capitalise the first letter of sentences automatically. */
         const val AUTO_CAPITALISE = "auto_capitalise"
 
@@ -214,6 +224,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             GESTURE_BACKSPACE_SLIDE,
             STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY, FEWER_EMOJI,
             VOICE_QUIET_SPEECH,
+            SPLIT_KEYBOARD, SPLIT_REPEAT_MIDDLE,
         )
     }
 
@@ -234,6 +245,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** Comfortable: on a big screen the keyboard is at most 600 dp wide and centred; phones are never affected. */
         const val BIG_SCREEN_WIDTH = "comfortable"
+
+        /** Automatic: split on the unfolded inner screen and on a big screen held sideways; Off restores 0.1.8. */
+        const val SPLIT_KEYBOARD = "auto"
+        const val SPLIT_REPEAT_MIDDLE = true
         const val AUTO_CAPITALISE = true
         const val AUTO_CORRECT = true
         const val CAREFUL_CORRECTION = false
@@ -370,6 +385,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var bigScreenWidth: String
         get() = io.github.namanwtf.kaon.keyboard.BigScreenWidth.fromId(prefs.getString(Keys.BIG_SCREEN_WIDTH, Defaults.BIG_SCREEN_WIDTH)).id
         set(v) = put(Keys.BIG_SCREEN_WIDTH, io.github.namanwtf.kaon.keyboard.BigScreenWidth.fromId(v).id)
+    /** One of the three ids of [io.github.namanwtf.kaon.keyboard.SplitMode]. */
+    var splitKeyboard: String
+        get() = io.github.namanwtf.kaon.keyboard.SplitMode.fromId(prefs.getString(Keys.SPLIT_KEYBOARD, Defaults.SPLIT_KEYBOARD)).id
+        set(v) = put(Keys.SPLIT_KEYBOARD, io.github.namanwtf.kaon.keyboard.SplitMode.fromId(v).id)
+    var splitRepeatMiddle: Boolean
+        get() = prefs.getBoolean(Keys.SPLIT_REPEAT_MIDDLE, Defaults.SPLIT_REPEAT_MIDDLE)
+        set(v) = put(Keys.SPLIT_REPEAT_MIDDLE, v)
     var autoCapitalise: Boolean
         get() = prefs.getBoolean(Keys.AUTO_CAPITALISE, Defaults.AUTO_CAPITALISE)
         set(v) = put(Keys.AUTO_CAPITALISE, v)

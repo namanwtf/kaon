@@ -5,7 +5,8 @@ package io.github.namanwtf.kaon.keyboard
  * Plain arrays and no allocation after [layout] has been called, so [keyAt] is safe to call from touch handlers.
  *
  * Every point of the keyboard area belongs to some key: the gaps between keys are split between the neighbours and
- * touches above/below the keys count for the nearest row, so there are no dead zones.
+ * touches above/below the keys count for the nearest row, so there are no dead zones. The one exception is the middle of a
+ * split keyboard ([layoutSplit]), which is empty on purpose.
  */
 class KeyboardGeometry {
     var keyCount = 0
@@ -29,6 +30,30 @@ class KeyboardGeometry {
     private var rowHitBottom = FloatArray(0)
     private var hitMinX = Float.NEGATIVE_INFINITY
     private var hitMaxX = Float.POSITIVE_INFINITY
+
+    // split keyboard (see [layoutSplit]): how far each key and row was moved right, the empty middle of each row, and where
+    // each row's halves meet in the whole keyboard; all neutral for a whole keyboard
+    private var keyShift = FloatArray(0)
+    private var rowShift = FloatArray(0)
+    private var rowDeadL = FloatArray(0)
+    private var rowDeadR = FloatArray(0)
+    private var rowJoinL = FloatArray(0)
+    private var rowJoinR = FloatArray(0)
+    private var rowCentreY = FloatArray(0)
+
+    /** Split: the right edge of the left half and the left edge of the right half, over all rows (the gap is between). */
+    var leftHalfEnd = 0f
+        private set
+    var rightHalfStart = 0f
+        private set
+
+    /** True when the last layout was split ([layoutSplit]). */
+    var isSplit = false
+        private set
+
+    /** One key width of a split layout (the unit of [toUnsplitX]'s bend). */
+    private var joinUnit = 0f
+        private set
 
     /** Left edge and width of the area the keys occupy (differs from the view in one-handed mode). */
     var areaLeft = 0f
@@ -63,17 +88,56 @@ class KeyboardGeometry {
         vGap: Float,
         padH: Float,
         padTop: Float,
+    ) = place(layout, null, 0f, 0f, viewWidth, areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop)
+
+    /**
+     * The split form of a page ([SplitLayout]): each half against its edge of the area, one key width [unit] for every row,
+     * and an empty middle. A touch counts for the nearest key up to [reach] into the gap; the rest of the gap is empty
+     * ([keyAt] answers -1 there). The other parameters are those of [layout].
+     */
+    fun layoutSplit(
+        split: SplitLayout,
+        viewWidth: Float,
+        areaLeft: Float,
+        areaWidth: Float,
+        rowHeight: Float,
+        hGap: Float,
+        vGap: Float,
+        padH: Float,
+        padTop: Float,
+        unit: Float,
+        reach: Float,
+    ) = place(split.layout, split, unit, reach, viewWidth, areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop)
+
+    private fun place(
+        layout: KeyboardLayout,
+        split: SplitLayout?,
+        splitUnit: Float,
+        reach: Float,
+        viewWidth: Float,
+        areaLeft: Float,
+        areaWidth: Float,
+        rowHeight: Float,
+        hGap: Float,
+        vGap: Float,
+        padH: Float,
+        padTop: Float,
     ) {
         val n = layout.keys.size
         if (left.size < n) {
             left = FloatArray(n); top = FloatArray(n); right = FloatArray(n); bottom = FloatArray(n); hitRight = FloatArray(n)
+            keyShift = FloatArray(n)
         }
         val rows = layout.rows.size
         if (rowFirst.size < rows) {
             rowFirst = IntArray(rows); rowEnd = IntArray(rows); rowHitBottom = FloatArray(rows)
+            rowShift = FloatArray(rows); rowDeadL = FloatArray(rows); rowDeadR = FloatArray(rows)
+            rowJoinL = FloatArray(rows); rowJoinR = FloatArray(rows); rowCentreY = FloatArray(rows)
         }
         keyCount = n
         rowCount = rows
+        isSplit = split != null
+        joinUnit = splitUnit
         this.areaLeft = areaLeft
         this.areaWidth = areaWidth
         this.rowHeight = rowHeight
@@ -81,17 +145,35 @@ class KeyboardGeometry {
         hitMaxX = if (areaLeft + areaWidth >= viewWidth - 0.5f) Float.POSITIVE_INFINITY else areaLeft + areaWidth
 
         val usable = areaWidth - 2f * padH
+        leftHalfEnd = Float.NEGATIVE_INFINITY
+        rightHalfStart = Float.POSITIVE_INFINITY
         var k = 0
         for (r in 0 until rows) {
             val row = layout.rows[r]
             val bandTop = padTop + r * rowHeight
-            val unit = usable / row.totalWeight
+            val unit = if (split == null) usable / row.totalWeight else splitUnit
+            // split: the right half is the whole row's right part moved so that it ends at the right edge
+            val shift = if (split == null) 0f else usable - split.rowWeight[r] * unit
+            val rightFrom = split?.rightFrom?.get(r) ?: -1
             rowFirst[r] = k
+            rowShift[r] = shift
+            rowDeadL[r] = Float.POSITIVE_INFINITY
+            rowDeadR[r] = Float.POSITIVE_INFINITY
             var x = areaLeft + padH
             var prevReal = -1
             var pendingGapStart = 0f
             var sawGapAfterPrev = false
-            for (key in row.keys) {
+            var lastLeft = -1
+            var keyShiftNow = 0f
+            for ((j, key) in row.keys.withIndex()) {
+                if (j == rightFrom) {
+                    // the end of the left half: what lies between it and the right half is the gap, not a key's
+                    lastLeft = prevReal
+                    x = areaLeft + padH + split!!.rightStart[r] * unit + shift
+                    keyShiftNow = shift
+                    sawGapAfterPrev = false
+                    prevReal = -1
+                }
                 val slot = key.weight * unit
                 if (key.type == KeyType.GAP) {
                     if (prevReal >= 0 && !sawGapAfterPrev) {
@@ -103,6 +185,7 @@ class KeyboardGeometry {
                     right[k] = x + slot - hGap * 0.5f
                     top[k] = bandTop + vGap * 0.5f
                     bottom[k] = bandTop + rowHeight - vGap * 0.5f
+                    keyShift[k] = keyShiftNow
                     if (prevReal >= 0) {
                         // boundary between two real keys: the middle of whatever lies between them
                         val gapStart = if (sawGapAfterPrev) pendingGapStart else x
@@ -114,9 +197,26 @@ class KeyboardGeometry {
                 }
                 x += slot
             }
-            hitRight[prevReal] = Float.POSITIVE_INFINITY
+            if (prevReal >= 0) hitRight[prevReal] = Float.POSITIVE_INFINITY
+            if (split != null) {
+                if (rightFrom >= row.keys.size) lastLeft = prevReal // no right half in this row
+                val x0 = areaLeft + padH
+                val gapL = x0 + split.leftEnd[r] * unit
+                val gapR = x0 + split.rightStart[r] * unit + shift
+                rowJoinL[r] = x0 + split.rightStart[r] * unit
+                rowJoinR[r] = gapL
+                val into = minOf(reach, (gapR - gapL) * SplitSizing.REACH_MAX_GAP_SHARE).coerceAtLeast(0f)
+                val hasLeft = lastLeft >= 0
+                val hasRight = k > (if (hasLeft) lastLeft + 1 else rowFirst[r])
+                rowDeadL[r] = if (hasLeft) gapL + into else Float.NEGATIVE_INFINITY
+                rowDeadR[r] = if (hasRight) gapR - into else Float.POSITIVE_INFINITY
+                if (hasLeft && hasRight) hitRight[lastLeft] = rowDeadL[r]
+                if (hasLeft) leftHalfEnd = maxOf(leftHalfEnd, gapL)
+                if (hasRight) rightHalfStart = minOf(rightHalfStart, gapR)
+            }
             rowEnd[r] = k
             rowHitBottom[r] = if (r == rows - 1) Float.POSITIVE_INFINITY else bandTop + rowHeight
+            rowCentreY[r] = bandTop + rowHeight * 0.5f
         }
     }
 
@@ -134,10 +234,59 @@ class KeyboardGeometry {
         if (keyCount == 0 || x < hitMinX || x > hitMaxX) return -1
         var r = 0
         while (r < rowCount - 1 && y >= rowHitBottom[r]) r++
+        if (x >= rowDeadL[r] && x < rowDeadR[r]) return -1 // the empty middle of a split keyboard
         var k = rowFirst[r]
         val end = rowEnd[r] - 1
         while (k < end && x >= hitRight[k]) k++
         return k
+    }
+
+    /** True when key [i] is on the right half of a split keyboard. */
+    fun onRightHalf(i: Int): Boolean = isSplit && keyShift[i] > 0f
+
+    /** How far key [i] was moved right by the split (0 on a whole keyboard and on the left half). */
+    fun shiftOf(i: Int): Float = if (isSplit) keyShift[i] else 0f
+
+    /** Left and right edge of key [i] where it would be on the whole keyboard (the same as drawn when not split). */
+    fun unsplitLeft(i: Int): Float = left[i] - shiftOf(i)
+    fun unsplitRight(i: Int): Float = right[i] - shiftOf(i)
+
+    /**
+     * Where the point ([x], [y]) of a split keyboard lies on the whole keyboard, for swipe typing. In each row ([rowUnsplitX])
+     * the left half stays and the right half moves back by its row's shift; near the middle the gap is closed up to a narrow
+     * band where the halves meet, and the key on each side of it (a key on both halves: each copy) is squeezed to make room
+     * for that band. So a finger that crosses the gap draws a steep slant over the whole keyboard, not a jump, and every
+     * key's centre lands on that key. Between the centres of two rows the two rows' answers are blended by height, so a
+     * straight vertical stroke stays continuous where rows of different widths (and so different shifts) meet, and the
+     * mapping keeps the order of the keys along each height. [x] unchanged when not split. No allocation.
+     */
+    fun toUnsplitX(x: Float, y: Float): Float {
+        if (!isSplit || rowCount == 0) return x
+        var r = 0
+        while (r < rowCount - 1 && y >= rowCentreY[r + 1]) r++
+        if (r == rowCount - 1 || y <= rowCentreY[r]) return rowUnsplitX(r, x)
+        val t = (y - rowCentreY[r]) / (rowCentreY[r + 1] - rowCentreY[r])
+        return rowUnsplitX(r, x) * (1f - t) + rowUnsplitX(r + 1, x) * t
+    }
+
+    /** [toUnsplitX] within row [r] alone: continuous and non-decreasing in [x]. */
+    private fun rowUnsplitX(r: Int, x: Float): Float {
+        val joinL = rowJoinL[r] // where the right half starts, on the whole keyboard
+        val joinR = rowJoinR[r] // where the left half ends (beyond joinL when a key is on both)
+        val d = rowShift[r]
+        val u = joinUnit
+        val mid = (joinL + joinR) * 0.5f
+        val zoneL = minOf(joinL, joinR - u) // squeezed on the left: the repeated key, or the last key
+        val zoneR = maxOf(joinR, joinL + u)
+        val band = JOIN_BAND * minOf(mid - zoneL, zoneR - mid)
+        val gapEnd = joinL + d // where the right half starts, as drawn
+        return when {
+            x <= zoneL -> x
+            x <= joinR -> zoneL + (x - zoneL) * (mid - band - zoneL) / (joinR - zoneL)
+            x < gapEnd -> mid - band + (x - joinR) * (2f * band) / (gapEnd - joinR)
+            x < zoneR + d -> mid + band + (x - gapEnd) * (zoneR - mid - band) / (zoneR - joinL)
+            else -> x - d
+        }
     }
 
     /** True if (x, y) is within [slop] of the rectangle of key [i] (used to keep a pressed key from flickering to its neighbour). */
@@ -145,6 +294,9 @@ class KeyboardGeometry {
         x >= left[i] - slop && x <= right[i] + slop && y >= top[i] - slop && y <= bottom[i] + slop
 
     companion object {
+        /** Half the band the gap closes up to, as a share of the room next to the middle ([toUnsplitX]). */
+        private const val JOIN_BAND = 0.6f
+
         fun totalHeight(rows: Int, rowHeight: Float, padTop: Float, padBottom: Float): Float =
             rows * rowHeight + padTop + padBottom
     }
@@ -249,6 +401,15 @@ object BigScreen {
     fun rowBoost(areaWidthDp: Float): Float =
         if (areaWidthDp <= BOOST_FROM_DP) 1f
         else Math.pow((areaWidthDp / BOOST_FROM_DP).toDouble(), BOOST_EXPONENT.toDouble()).toFloat().coerceAtMost(MAX_BOOST)
+
+    /** A split keyboard ([SplitDecision]): the whole width, both halves at its edges, the rows as tall as a centred keyboard's. */
+    fun planSplit(availablePx: Int, density: Float, out: Plan) {
+        out.left = 0
+        out.width = availablePx.coerceAtLeast(0)
+        out.right = 0
+        out.big = true
+        out.rowBoost = if (density > 0f) SplitSizing.rowBoost(availablePx / density) else 1f
+    }
 
     /** Fills [out] for a window with [availablePx] of width (what the keyboard may use). */
     fun plan(mode: BigScreenWidth, availablePx: Int, density: Float, smallestWidthDp: Int, out: Plan) {

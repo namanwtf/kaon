@@ -176,4 +176,31 @@ class PreferenceCompatibilityTest {
         assertEquals(voice018["voice_quiet_speech"], KaonPrefs.Defaults.VOICE_QUIET_SPEECH)
         assertEquals(true, KaonPrefs.from(context).voiceQuietSpeech)
     }
+
+    /** Keys new in 0.1.9 for the split keyboard (added, never changed later): key to the default an empty store reads. */
+    private val split019: Map<String, Any> = linkedMapOf(
+        "split_keyboard" to "auto",
+        "split_repeat_middle" to true,
+    )
+
+    @Test
+    fun theSplitKeyboardKeysAreRegisteredWithTheirDefaultsAndAnUnknownValueReadsAsAutomatic() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in split019.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+        }
+        assertEquals("split_keyboard", KaonPrefs.Keys.SPLIT_KEYBOARD)
+        assertEquals("split_repeat_middle", KaonPrefs.Keys.SPLIT_REPEAT_MIDDLE)
+        val p = KaonPrefs.from(context)
+        assertEquals(split019["split_keyboard"], p.splitKeyboard)
+        assertEquals(split019["split_repeat_middle"], p.splitRepeatMiddle)
+        // the choices are stored by their ids; a value this version does not know reads as the default
+        p.splitKeyboard = "off"
+        assertEquals("off", KaonPrefs.from(context).splitKeyboard)
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().putString("split_keyboard", "sideways").commit()
+        assertEquals("auto", KaonPrefs.from(context).splitKeyboard)
+    }
 }

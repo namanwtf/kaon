@@ -324,6 +324,16 @@ class KeyboardView(context: Context) : View(context) {
     // ---- public API ----
 
     fun setLayout(newLayout: KeyboardLayout) {
+        if (newLayout === baseLayout) return
+        baseLayout = newLayout
+        show(newLayout, inMeasure = false)
+    }
+
+    /** Shows [base], split or whole as [setSplit] last said; [inMeasure]: called from a measure, which lays out anyway. */
+    private fun show(base: KeyboardLayout, inMeasure: Boolean) {
+        val s = if (splitWanted) splitOf(base) else null
+        split = s
+        val newLayout = s?.layout ?: base
         if (newLayout === layout) return
         cancelAllPointers()
         layout = newLayout
@@ -365,10 +375,115 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
         micKeyIndex = newLayout.keys.indexOfFirst { it.type == KeyType.MIC }
+        // the language's name goes on one space bar: the larger piece when the bar is cut in two
+        spaceLabelKey = SplitLayouts.labelledSpace(newLayout)
         needsRelayout = true
-        requestLayout()
+        if (!inMeasure) requestLayout()
         invalidate()
     }
+
+    // ---- split keyboard (see SplitLayout): the frame says when, the view shows the split form of every page that has one ----
+
+    private var baseLayout: KeyboardLayout? = null
+    private var split: SplitLayout? = null
+    private var splitWanted = false
+    private var spaceLabelKey = -1
+    private val splitCache = java.util.IdentityHashMap<KeyboardLayout, SplitLayout>()
+
+    /**
+     * Split the keyboard or make it whole again. Called by [BigScreenFrame] before it measures this view, from the window's
+     * size; a page that has no split form (a number pad) stays whole. The keys are laid out again in the same measure.
+     */
+    fun setSplit(on: Boolean) {
+        if (on == splitWanted) return
+        splitWanted = on
+        needsRelayout = true
+        // the measure that follows must reach onMeasure even with the same width (no requestLayout from inside a measure)
+        forceLayout()
+        baseLayout?.let { show(it, inMeasure = true) }
+    }
+
+    /** Whether the page being shown has a split form (a number pad has none), for the frame's choice of width. */
+    val splittable: Boolean get() = baseLayout?.let { SplitLayouts.splits(it.kind) } == true
+
+    /**
+     * The whole page the keys come from: [currentLayout] itself, or the page it is the split form of. Anything that gives a
+     * key a meaning from its place on the page (the symbol a swipe down types) asks this page, with [stableKeyId].
+     */
+    val wholeLayout: KeyboardLayout? get() = baseLayout
+
+    /** True while the keys are shown split. */
+    val isSplit: Boolean get() = split != null
+
+    /** "Repeat the middle keys": a key the middle of a row cuts in two is on both halves (see [SplitLayout]). */
+    var splitRepeatMiddle = true
+        set(value) {
+            if (field == value) return
+            field = value
+            splitCache.clear()
+            val base = baseLayout
+            if (splitWanted && base != null) show(base, inMeasure = false)
+        }
+
+    private fun splitOf(base: KeyboardLayout): SplitLayout? {
+        splitCache[base]?.let { return it }
+        val made = SplitLayouts.build(base, splitRepeatMiddle) ?: return null
+        if (splitCache.size >= SPLIT_CACHE) splitCache.clear()
+        splitCache[base] = made
+        return made
+    }
+
+    /**
+     * The geometry variant the keys are in now, for data kept per geometry (a touch model). Contract:
+     * - "kind.hash": kind is [SplitLayouts.VARIANT_FULL] for the whole keyboard (one-handed mode and any width included),
+     *   [SplitLayouts.VARIANT_SPLIT] or [SplitLayouts.VARIANT_SPLIT_REPEAT]; hash is 8 hex digits of the keys as drawn
+     *   ([SplitLayouts.variantOf]).
+     * - It changes whenever the key set or its arrangement changes (number row on or off, a password, email or url field's
+     *   keys, the mic, emoji or globe key, split or not, repeated middle keys or not), so a key id below never means two
+     *   different keys under one variant.
+     * - It is the same for the same page and geometry across rebuilds, recreation of the service, processes and app updates
+     *   that do not change the keys. It does not change with the keyboard's size or place on screen (height, one-handed
+     *   side, the width on a big screen).
+     * - It does not name the layout: key data by the page's id ([KeyboardLayout.id]) and the variant together.
+     */
+    val geometryVariant: String
+        get() {
+            val shown = layout ?: return SplitLayouts.VARIANT_FULL
+            if (variantPage !== shown) {
+                variantPage = shown
+                variantName = SplitLayouts.variantOf(split?.variant ?: SplitLayouts.VARIANT_FULL, shown)
+            }
+            return variantName
+        }
+    private var variantPage: KeyboardLayout? = null
+    private var variantName = SplitLayouts.VARIANT_FULL
+
+    /**
+     * A key id that does not depend on the geometry: the index of key [index] of the page being shown in the whole page
+     * ([wholeLayout]). Both copies of a repeated key and both pieces of the space bar have the id of the one key they come
+     * from: use it for what a key means, and [touchKeyId] for where it is pressed.
+     */
+    fun stableKeyId(index: Int): Int = split?.source?.getOrNull(index) ?: index
+
+    /**
+     * An id for the physical key [index] on screen, for data about how it is pressed (a touch model), under
+     * [geometryVariant]. Contract: the key's [stableKeyId] for a key drawn once and for the left copy of a repeated key or
+     * the left piece of the space bar; for the right copy or piece, the number of keys of [wholeLayout] plus its
+     * [stableKeyId]. So it is unique among the keys on screen (the two copies of G, of V and the two space pieces are pressed
+     * by opposite thumbs and have their own ids), equal to the key's index on a whole keyboard, and the same for the same
+     * key across rebuilds and recreation while the variant is the same.
+     */
+    fun touchKeyId(index: Int): Int {
+        val s = split ?: return index
+        val id = s.source.getOrNull(index) ?: return index
+        return if (s.second[index]) s.base.keys.size + id else id
+    }
+
+    /**
+     * One-handed mode, as applied: never on a screen that splits (the two halves are already under the two thumbs), for a
+     * number pad shown whole there too.
+     */
+    private val handed: OneHandedMode get() = if (splitWanted) OneHandedMode.OFF else oneHanded
 
     /** Applies [newTheme]; with [animate] the colours fade over a fifth of a second. */
     fun setTheme(newTheme: KeyboardTheme, animate: Boolean) {
@@ -544,11 +659,17 @@ class KeyboardView(context: Context) : View(context) {
         updateMetrics()
         val rows = l.rows.size
         rowHeight = KeyboardMetrics.rowHeightPx(density, heightPercent, rows, resources.displayMetrics.heightPixels, rowBoost)
-        val areaWidth = if (oneHanded == OneHandedMode.OFF) w.toFloat() else w * KeyboardMetrics.ONE_HANDED_WIDTH
-        val areaLeft = if (oneHanded == OneHandedMode.RIGHT) w - areaWidth else 0f
-        sideLeft = if (oneHanded == OneHandedMode.RIGHT) 0f else areaWidth
-        sideRight = if (oneHanded == OneHandedMode.RIGHT) areaLeft else w.toFloat()
-        geometry.layout(l, w.toFloat(), areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop)
+        val oh = handed
+        val areaWidth = if (oh == OneHandedMode.OFF) w.toFloat() else w * KeyboardMetrics.ONE_HANDED_WIDTH
+        val areaLeft = if (oh == OneHandedMode.RIGHT) w - areaWidth else 0f
+        sideLeft = if (oh == OneHandedMode.RIGHT) 0f else areaWidth
+        sideRight = if (oh == OneHandedMode.RIGHT) areaLeft else w.toFloat()
+        val s = split
+        if (s == null) geometry.layout(l, w.toFloat(), areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop)
+        else {
+            val unit = SplitSizing.halfPx(areaWidth - 2f * padH, density) / s.maxHalf
+            geometry.layoutSplit(s, w.toFloat(), areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop, unit, unit * SplitSizing.REACH_KEYS)
+        }
         hysteresis = rowHeight * 0.22f
         swipeSlop = maxOf(rowHeight * 0.9f, SWIPE_SLOP_TOUCH_SLOPS * touchSlop)
         longPressSlop = maxOf(rowHeight * 0.45f, 2f * touchSlop)
@@ -731,7 +852,9 @@ class KeyboardView(context: Context) : View(context) {
         if (laidOutWidth <= 0) return
         val letters = ArrayList<String>()
         val idx = ArrayList<Int>()
-        for (i in l.keys.indices) if (l.keys[i].type == KeyType.LETTER) {
+        // split: each letter once, where it is on the whole keyboard (swipe strokes are mapped there too, see swipeX)
+        val second = split?.second
+        for (i in l.keys.indices) if (l.keys[i].type == KeyType.LETTER && second?.getOrNull(i) != true) {
             letters += l.keys[i].text
             idx += i
         }
@@ -739,7 +862,7 @@ class KeyboardView(context: Context) : View(context) {
         val le = FloatArray(n); val to = FloatArray(n); val ri = FloatArray(n); val bo = FloatArray(n)
         for (j in 0 until n) {
             val i = idx[j]
-            le[j] = geometry.left[i]; to[j] = geometry.top[i]; ri[j] = geometry.right[i]; bo[j] = geometry.bottom[i]
+            le[j] = geometry.unsplitLeft(i); to[j] = geometry.top[i]; ri[j] = geometry.unsplitRight(i); bo[j] = geometry.bottom[i]
         }
         host.onLetterKeys(LetterKeyGeometry(letters, le, to, ri, bo, width.toFloat(), height.toFloat(), l.id))
     }
@@ -909,7 +1032,7 @@ class KeyboardView(context: Context) : View(context) {
             if (right < clip.left || left > clip.right || bottom < clip.top || top > clip.bottom) continue
             drawKey(canvas, l.keys[i], i, left, top, right, bottom, shifted)
         }
-        if (oneHanded != OneHandedMode.OFF) drawSideButton(canvas)
+        if (handed != OneHandedMode.OFF) drawSideButton(canvas)
         if (trailVisible) drawTrail(canvas)
         drawOverlays(canvas, l, shifted)
         drawCue(canvas)
@@ -1163,7 +1286,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun drawSpaceBar(c: Canvas, i: Int, l: Float, t: Float, r: Float, b: Float) {
         val cx = (l + r) * 0.5f
         val cy = (t + b) * 0.5f
-        if (spaceLabel.isEmpty()) return
+        if (spaceLabel.isEmpty() || i != spaceLabelKey) return
         fitSpaceText(r - l - 2f * hGap)
         val fitted = spaceFitted
         if (fitted.isEmpty) return
@@ -1198,7 +1321,7 @@ class KeyboardView(context: Context) : View(context) {
         val cy = ((top + bottom) * 0.5f).toInt()
         // the exit arrow points towards the side the keys are hugging
         icons.exit.setBounds(cx.toInt() - half, cy - half, cx.toInt() + half, cy + half)
-        if (oneHanded == OneHandedMode.RIGHT) {
+        if (handed == OneHandedMode.RIGHT) {
             c.save()
             c.scale(-1f, 1f, cx, cy.toFloat())
             icons.exit.draw(c)
@@ -1376,7 +1499,7 @@ class KeyboardView(context: Context) : View(context) {
         t.lastX = x; t.lastY = y
         t.claimed = false; t.swipeCandidate = false; t.swiping = false; t.dropOnUp = false
         t.longPressFired = false; t.longPressArmed = false; t.repeatCount = 0; t.popupOpen = false; t.previewShown = false
-        t.onSideButton = !restingFinger && k < 0 && oneHanded != OneHandedMode.OFF && x >= sideLeft && x <= sideRight
+        t.onSideButton = !restingFinger && k < 0 && handed != OneHandedMode.OFF && x >= sideLeft && x <= sideRight
         activePointers++
         // a second finger either keeps a flick that was already clear (the interpreter commits it) or ends it: no cue either way
         if (activePointers > 1) hideCue()
@@ -1398,7 +1521,7 @@ class KeyboardView(context: Context) : View(context) {
             if (host != null && host.isEnabled()) {
                 t.swipeCandidate = true
                 clearTrail()
-                host.onStrokeStart(x, y, time)
+                host.onStrokeStart(swipeX(x, y), y, time)
                 trailAdd(x, y)
             }
         }
@@ -1549,7 +1672,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun swipePoint(t: Tracker, x: Float, y: Float, time: Long) {
-        swipeHost?.onStrokePoint(x, y, time)
+        swipeHost?.onStrokePoint(swipeX(x, y), y, time)
         // a pause longer than the trail's life empties it (and stops it); the next movement of a swipe in progress brings it back
         if (t.swiping && !trailShown) {
             trailShown = true
@@ -1557,6 +1680,9 @@ class KeyboardView(context: Context) : View(context) {
         }
         trailAdd(x, y)
     }
+
+    /** A stroke's x as swipe typing sees it: on the whole keyboard (a split keyboard's gap closed up). No allocation. */
+    private fun swipeX(x: Float, y: Float): Float = geometry.toUnsplitX(x, y)
 
     private fun cancelSwipe(t: Tracker) {
         if (t.swipeCandidate) {
@@ -1598,7 +1724,7 @@ class KeyboardView(context: Context) : View(context) {
                 t.longPressFired -> {} // the long press already did its job (the language picker opened)
                 t.swiping -> {
                     trailAdd(x, y)
-                    val consumed = swipeHost?.onStrokeEnd(x, y, time, shift.isUpperCase) == true
+                    val consumed = swipeHost?.onStrokeEnd(swipeX(x, y), y, time, shift.isUpperCase) == true
                     t.swipeCandidate = false
                     t.swiping = false
                     if (!consumed) {
@@ -1765,6 +1891,9 @@ class KeyboardView(context: Context) : View(context) {
             keyLeft = geometry.left[k], keyRight = geometry.right[k], keyTop = geometry.top[k],
             viewWidth = width.toFloat(), topLimit = -top.toFloat() + 2f * density,
             cellWidth = cellW, cellHeight = rowHeight * 0.95f, maxCols = MAX_POPUP_COLS, gap = 4f * density,
+            // split: over the key's half and the gap, never over the other half's keys
+            minLeft = if (geometry.onRightHalf(k)) geometry.leftHalfEnd.coerceIn(0f, width.toFloat()) else 0f,
+            maxRight = if (geometry.isSplit && !geometry.onRightHalf(k)) geometry.rightHalfStart.coerceIn(0f, width.toFloat()) else width.toFloat(),
         )
         t.popupSel = t.popup.indexAt(t.lastX, t.lastY)
         // an action (the comma's gear) is never what a plain hold chooses: the finger has to slide onto it
@@ -2101,6 +2230,16 @@ class KeyboardView(context: Context) : View(context) {
         out.set(x + inkRect.left, baseline + inkRect.top, x + inkRect.right, baseline + inkRect.bottom)
     }
 
+    /** Bounds of the long-press menu open now, if one is (for tests). */
+    internal fun openPopupBounds(out: RectF): Boolean {
+        val t = trackers.firstOrNull { it.active && it.popupOpen } ?: return false
+        out.set(t.popup.left, t.popup.top, t.popup.right, t.popup.bottom)
+        return true
+    }
+
+    /** The key that shows the language's name (for tests). */
+    internal fun labelledSpaceKey(): Int = spaceLabelKey
+
     internal fun keyHeightPx(): Float = if (geometry.keyCount > 0) geometry.keyHeight(0) else 0f
     internal fun keyWidthPx(): Float = layout?.keys?.indexOfFirst { it.type == KeyType.LETTER }?.takeIf { it >= 0 && it < geometry.keyCount }?.let { geometry.keyWidth(it) } ?: 0f
 
@@ -2208,7 +2347,8 @@ class KeyboardView(context: Context) : View(context) {
                 node.setBoundsInParent(Rect(0, 0, 1, 1))
                 return
             }
-            node.contentDescription = describe(key)
+            // the right-hand copy of a key on both halves says so: both copies stay in the reading order and under the finger
+            node.contentDescription = describe(key).let { if (split?.second?.getOrNull(id) == true) resources.getString(R.string.key_right_half, it) else it }
             node.className = "android.widget.Button"
             bounds.set(geometry.left[id].toInt(), geometry.top[id].toInt(), geometry.right[id].toInt(), geometry.bottom[id].toInt())
             node.setBoundsInParent(bounds)
@@ -2325,6 +2465,9 @@ class KeyboardView(context: Context) : View(context) {
         const val ACTION_POPUP_FIRST = 0x4B_0010
         private val POPUP_ACTION_LABELS = intArrayOf(R.string.toolbar_settings, R.string.key_emoji, R.string.popup_keyboards)
         private const val MAX_POPUP_COLS = 7
+
+        /** Split forms kept for the pages shown recently (letters, symbols, their variants). */
+        private const val SPLIT_CACHE = 8
 
         /** A swipe starts once the finger is this many touch slops (the system's tap tolerance) from where it went down, at least. */
         private const val SWIPE_SLOP_TOUCH_SLOPS = 3f

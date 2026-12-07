@@ -315,16 +315,18 @@ fun SliderRow(
     }
 }
 
-/** A pill-shaped single choice control. Each option is a 48 dp high radio target; the choice animates. */
+/** A pill-shaped single choice control. Each option is a 48 dp high radio target; the choice animates. Dimmed when not [enabled]. */
 @Composable
 fun <T> SegmentedChoice(
     options: List<Pair<T, String>>,
     selected: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier
+            .alpha(if (enabled) 1f else 0.5f)
             .fillMaxWidth()
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
@@ -352,6 +354,7 @@ fun <T> SegmentedChoice(
                     .background(bg)
                     .selectable(
                         selected = isSelected,
+                        enabled = enabled,
                         interactionSource = source,
                         indication = LocalIndication.current,
                         role = Role.RadioButton,

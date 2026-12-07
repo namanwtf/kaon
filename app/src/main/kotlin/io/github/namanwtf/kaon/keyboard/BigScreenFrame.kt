@@ -30,6 +30,21 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
             }
         }
 
+    /**
+     * Split keyboard (see [SplitDecision]). [SplitMode.OFF] by default here, so a frame nobody configured is the 0.1.8 one;
+     * the keyboard service sets the user's choice (Automatic unless changed).
+     */
+    var splitMode: SplitMode = SplitMode.OFF
+        set(value) {
+            if (field != value) {
+                field = value
+                requestLayout()
+            }
+        }
+
+    /** The window's height in dp; -1 reads it from the configuration (tests set it). */
+    var windowHeightDp = -1
+
     /** The keyboard in this column, which gets the row height boost. */
     var keyboard: KeyboardView? = null
 
@@ -76,7 +91,17 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         val total = MeasureSpec.getSize(widthMeasureSpec)
         val available = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) 0 else total - paddingLeft - paddingRight
         val smallest = if (smallestWidthDp >= 0) smallestWidthDp else resources.configuration.smallestScreenWidthDp
-        BigScreen.plan(BigScreen.effectiveMode(widthMode, oneHanded), available, density, smallest, plan)
+        val heightDp = if (windowHeightDp >= 0) windowHeightDp else resources.configuration.screenHeightDp
+        val kv = keyboard
+        // split: the strip and the keys across the whole width, the halves at its edges; Off is planned exactly as before. On
+        // a screen that splits, a page that cannot be split (a number pad) gets the big-screen width, and one-handed mode is
+        // set aside for it too (as the settings say), so the pads do not jump to one side between two split pages
+        val screenSplits = kv != null && available > 0 &&
+            SplitDecision.shouldSplit(splitMode, available / density, heightDp.toFloat(), smallest)
+        val split = screenSplits && kv!!.splittable
+        if (split) BigScreen.planSplit(available, density, plan)
+        else BigScreen.plan(BigScreen.effectiveMode(widthMode, if (screenSplits) OneHandedMode.OFF else oneHanded), available, density, smallest, plan)
+        kv?.setSplit(screenSplits)
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             val lp = child.layoutParams as? MarginLayoutParams ?: continue
