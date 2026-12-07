@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.1.8
+
+Fixes for what you found on the phone in 0.1.7: voice typing that hears you only up close, a backspace slide that took
+whole sentences, words on the keys that did not fit while typing, and too few emoji in the suggestion bar. Everything that
+worked in 0.1.7 still works. Every new default has a setting that brings back the old behaviour, and a setting you chose
+yourself is kept. As before, nothing here has been tried on a real phone yet; it is checked by unit tests and by the
+emulators in CI.
+
+### Changed (new defaults)
+
+- **Voice typing hears quieter speech**, so the phone no longer has to be close to your mouth. Quiet speech is made louder
+  (up to 16 times, +24 dB) before Kaon decides whether you are speaking, and each sentence is brought to a healthy level
+  before it is turned into text. On the emulator, speech 32 to 44 dB quieter than normal, which 0.1.7 heard late (1.3 to
+  6 s) or not at all, now starts in under 0.8 s. Normal speech is not changed. Steady room noise is kept well below speech,
+  a noise that starts after you speak (a fan, taps) is turned back down within about half a second, and a crowd in the
+  background (8 voices) does not start a dictation. Setting: Settings, Voice typing, **Hear quieter speech** (on); off is
+  exactly 0.1.7.
+- **The backspace slide deletes one word per key you cross.** In 0.1.7 each half key selected another word, so a short slide
+  could take a whole sentence. Now the first word is selected after about two thirds of a key, and one more for each key
+  after that (counted centre to centre, between 30 and 64 dp). Settings, Gestures, gesture sensitivity still changes it: Light
+  needs a shorter slide, Firm a longer one. In password fields it still goes by letter, one per half key. Setting: Settings,
+  Gestures, **Slide left from backspace to delete words** (on) switches the slide off altogether.
+- **The words on the keys while you type are surer.** Once you have typed a letter, a key shows a word only when that word is
+  quite likely (4 % with one letter typed, 3 % with more). On test text never used for tuning, this shows about two words
+  where 0.1.7 often showed six or more, and the share of words that turn out wrong falls from 36-50 % to 20-25 %. The strip's best word is still on its key.
+  Setting: Settings, Gestures, **Fill every key with a word** (off) brings back a word on every key.
+- **More emoji in the suggestion bar, for whole phrases and for what a sentence is about.** Phrases count now, not only single
+  words: "happy birthday" offers 🎂🎉, "good night" 😴🌙, "on my way" 🚗🏃, "get well soon" 🤒💐. A topic such as rain,
+  coffee or being tired keeps its emoji for up to five more words of its sentence, so "so tired after work" still offers 😴
+  at "work". Chat words such as "hbd", "omw" and "brb" have emoji too, and a phrase can show its emoji before you finish it
+  ("happy birthd" offers 🎂). After "not" or "don't" there is no emoji ("i am not tired" offers none). Tapping an emoji that finishes the word you are typing
+  completes the word first. If you pass emoji by, they come less often until the end of the sentence. On 184 test messages
+  written after the tuning and never used for it, messages that call for an emoji get a fitting one 78 % of the time (0.1.6
+  rules: 61 %), and wrong offers fall from 6.3 to 4.6 per 100 words. Missing someone, sad and funny messages are slightly
+  worse than before. Setting: Settings, Typing, **Fewer emoji suggestions** (off); on is exactly the 0.1.6 and 0.1.7 rules.
+
+### Fixed
+
+- **Voice typing sometimes did not hear the start of a dictation, or any of it.** The speech detector (Silero) started each
+  dictation from whatever was left in memory, not from a clean state. It now starts clean every time, with or without
+  **Hear quieter speech**.
+- **Tapping a suggestion, an emoji, a clipboard chip or a flick word in the middle of a backspace slide could lose words.**
+  The slide is now cancelled first, and nothing is deleted.
+- **Folding or unfolding the phone dropped the emoji the bar was offering.** It keeps them now.
+- **A swiped word did not update the emoji and the words on the keys** until you typed again. It does now.
+
+### The Kaon Voice add-on
+
+- The add-on is updated too: it gets the Silero fix and takes the **Hear quieter speech** switch from the keyboard. With an
+  older keyboard, the new add-on keeps the boost on, like the setting's default; an older add-on ignores the switch and
+  works as in 0.1.7.
+
+### Known limits
+
+- A few people talking or a TV at about the level of a quiet speaker cannot be told apart from you by loudness alone. With
+  **Hear quieter speech** on, they can start a dictation or keep it open. In a loud room with a TV on, switching **Hear
+  quieter speech** off gives the 0.1.7 behaviour back.
+- Not yet tried on a real phone: how far away you can speak, the backspace slide's feel at each sensitivity, how many words
+  the keys show while typing, how often emoji appear and how they look, and folding with emoji in the bar.
+- The emoji phrases, topics and chat words are English only.
+
 ## 0.1.7
 
 Fixes for what did not work well on a real phone in 0.1.6, and voice typing built into the keyboard. Everything that worked in
