@@ -35,6 +35,7 @@ import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.BigScreenWidth
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
+import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiStore
 import io.github.namanwtf.kaon.ui.components.ActionRow
@@ -75,6 +76,8 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_smart_punct, KaonPrefs::smartPunctuation, summary = R.string.ui_smart_punct_summary)
         }
+        SectionTitle(stringResource(R.string.ui_learning_section))
+        SettingsGroup { LearningRows(model) }
         SectionTitle(stringResource(R.string.ui_typing_section_keys))
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_number_row, KaonPrefs::numberRow, summary = R.string.ui_number_row_summary)
@@ -141,6 +144,48 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             }
         }
     }
+}
+
+/** "Learn how you type" with its reset, and "Learn names and places". */
+@Composable
+private fun LearningRows(model: PrefsModel) {
+    PrefSwitchRow(model, R.string.ui_learn_touch, KaonPrefs::learnTouch, summary = R.string.ui_learn_touch_summary)
+    RowDivider()
+    val context = LocalContext.current
+    var resets by rememberSaveable { mutableStateOf(0) }
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    // read off the main thread (the file may not be loaded yet); read again after a reset
+    val summary by produceState<TouchModelStore.Summary?>(null, resets) {
+        value = withContext(Dispatchers.IO) { TouchModelStore.get(context).summary() }
+    }
+    val learned = summary
+    ActionRow(
+        title = stringResource(R.string.ui_learn_touch_reset),
+        summary = when {
+            resets > 0 && (learned == null || learned.taps == 0L) -> stringResource(R.string.ui_learn_touch_reset_done)
+            learned == null || learned.taps == 0L -> stringResource(R.string.ui_learn_touch_reset_empty)
+            else -> stringResource(R.string.ui_learn_touch_reset_summary, learned.taps, learned.keyboards)
+        },
+        onClick = { confirm = true },
+        destructive = true,
+    )
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.ui_learn_touch_reset_confirm_title)) },
+            text = { Text(stringResource(R.string.ui_learn_touch_reset_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = false
+                    TouchModelStore.get(context).reset()
+                    resets++
+                }) { Text(stringResource(R.string.ui_learn_touch_reset_confirm_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.ui_cancel)) } },
+        )
+    }
+    RowDivider()
+    PrefSwitchRow(model, R.string.ui_learn_names, KaonPrefs::learnNames, summary = R.string.ui_learn_names_summary)
 }
 
 @Composable

@@ -1,0 +1,161 @@
+# Learning how one person types: key edges, names and places
+
+Two settings on Settings, Typing, Learning. Both are on by default, both learn on the phone only, and both switched off give
+the keyboard of 0.1.8 exactly.
+
+## Learn how you type (`learn_touch`)
+
+**What it does.** Kaon learns where this user's taps land on each letter key and moves the edge between two neighbouring
+letters towards where the two keys' taps meet. A thumb that lands low and to the right on the outer screen then still presses
+the key it meant.
+
+**Where.** `keyboard/touch/`:
+
+* `TouchModel`: per profile, per key (by its label), an exponentially weighted mean and spread of where taps land, in units
+  of the key's own width and height (so it does not depend on where the key is on the screen). Each key is pulled towards the
+  profile's average until it has its own taps (12 taps of prior), and the profile's average towards the key centre (25 taps).
+  Offsets are capped at 0.4 of a key, spreads kept between 0.1 and 0.45. A weight stops growing at 120 taps, so the model
+  follows a change of grip within a few hundred taps; the number of taps learned is counted apart from it, so Settings shows
+  the real count. A profile not used for 60 days counts half as much. At most 12 profiles of 64 keys: a foldable alone can
+  use eight (two screens, upright and sideways, two languages), and one-handed and split widths add to it. When a 13th is
+  needed, the profile used least recently goes (access order, so the keyboard used every day is never the one dropped).
+* `TouchKeys`: what the keyboard view asks instead of `KeyboardGeometry.keyAt`. A boundary between two letter keys of one
+  row moves to where their learned distributions meet, by at most a quarter of the smaller key; the central half of every
+  key is always that key, so no key can be lost. Rows, non-letter keys (space, shift, delete), other pages (symbols, emoji)
+  and the gap of a split keyboard are never changed. Nothing learned, setting off, or a page with fewer than 10 letters: the
+  answer is `geometry.keyAt` itself. The view asks it both where a press starts and where a moving finger is
+  (`KeyboardView.keyUnder`), and the slop a moving finger has before the press moves to the next key is measured from the
+  learned edges (`TouchKeys.isNear`), so a finger that trembles across a moved edge stays on its key. No allocation per
+  touch, also while learning (fixed arrays; checked by `TouchKeysTest`).
+* `TouchModelStore`: the file `files/learned/touch_model.txt` (app-private, next to the learned words, never in a backup:
+  `allowBackup` is false). Written through the same debounced path as the learned words (one save 30 s after a change, a
+  temporary file and an atomic rename, and when the keyboard is hidden); only the copy of the numbers is made under the
+  locks a tap takes (the model's and the store's), and the formatting and the writing happen outside them, so a tap never
+  waits for a save. The file holds numbers per key label, in the order of the labels, and nothing typed: not even which
+  letters were used first. The read and write go through two injectable functions (`readBytes`, `writeBytes`), so the file
+  can be encrypted by wrapping them. A file of the first test builds, without the tap count, counts the taps its keys hold.
+
+**What is learned from.** Only taps of words the user clearly meant: the taps of a word are kept until the word ends, and
+learned when the next word starts (or the field closes) only if the word went in as typed (no auto-correction, no
+suggestion picked instead), is a real word (`SuggestionProvider.knowsWord`, below), was not backspaced, its taps spell it
+(a letter from a long-press popup or a slide does not), and all its taps were on the same keyboard (a fold or a switch to
+one-handed mode in the middle of a word drops it). A delete (also the emoji panel's), the delete-word gesture, a delete
+slide, the trackpad, an undo that took something back, a word replaced by a suggestion, the cursor moved by the user or
+the app, or "Reset how you type" and "Clear learned words" drop the word. Enter or the field's action (Send) learns the
+last word at once, before a chat app empties the field, so the last word of a message counts too.
+
+A real word is a word of the dictionary (in any case, with either apostrophe, after an elided article: "l'homme"), or a
+learned word the user clearly means: picked from the strip, swiped, or typed at least 8 times
+(`UserDictionary.isConfirmedWord`). A learned word one neighbouring key or one swap of two letters away from a dictionary
+word ("thw", "teh") never is, however often it is left in the text: with auto-correction off, a slip left in the text
+twice is learned as a word (as in 0.1.8), but it does not teach the keyboard to make it again. Nothing is recorded in password
+fields, incognito fields (`IME_FLAG_NO_PERSONALIZED_LEARNING`, the keyboard's own incognito switch), fields that want no
+suggestions, or anywhere words are not learned today, and nothing before the file was read.
+
+**Screen sizes and variants.** A profile is named `layout|wNNN` by the layout and the keyboard's width in 16 dp classes
+(`en_qwerty|w416` on the outer screen of a foldable, `en_qwerty|w608` for the inner screen's comfortable width, a separate one
+for one-handed mode). A different key geometry gets its own profile by passing a variant to `TouchKeys.bind(layout,
+geometry, widthDp, variant)`: `en_qwerty|split|w608` for a split keyboard. Offsets are relative to each key, so a key that
+moved (split halves, a big-screen width) needs no conversion; a boundary moves only between keys less than half a key
+apart, so a split gap stays as it is.
+
+**Reset.** Settings, Typing, "Reset how you type" (asks first) forgets every profile; "Clear learned words" on the privacy
+screen forgets it too.
+
+**Measured** (`TouchReplayTest`; held-out text of 2009 words, the real English layout at 411 dp, taps at the key centre plus
+the typist's bias plus Gaussian noise of 0.2 key; trained on 9000 other words; "fix" is after the existing auto-correction;
+only words that are real words teach, as on the phone):
+
+| typist | keys wrong 0.1.8 | keys wrong learned | words right 0.1.8 | learned | after fix 0.1.8 | learned |
+|---|---|---|---|---|---|---|
+| thumb +15 % right, +20 % low | 5.31 % | 1.77 % | 80.6 % | 93.0 % | 89.8 % | 94.8 % |
+| thumb +20 % right, +25 % low | 9.39 % | 2.46 % | 69.1 % | 90.5 % | 81.5 % | 92.4 % |
+| thumb +25 % right, +15 % low | 7.28 % | 1.66 % | 74.5 % | 93.3 % | 88.5 % | 95.7 % |
+| no bias, noise 0.2 | 0.87 % | 0.72 % | 96.6 % | 97.1 % | 98.5 % | 98.8 % |
+| no bias, noise 0.3 | 10.71 % | 9.98 % | 65.7 % | 67.5 % | 81.2 % | 84.1 % |
+| no bias, noise 0.12 | 0 % | 0 % | 100 % | 100 % | 100 % | 100 % |
+
+Most of the gain comes in the first 50 to 150 words (6.6 % of keys wrong, then 2.1 % after 50 words, 1.7 % after 150). The
+inner screen keeps its own model: what the outer screen's thumb taught changes nothing there (1.02 % of keys wrong either
+way for an unbiased typist; a thumb 15 % low on the inner screen goes from 2.89 % to 1.50 %).
+
+With auto-correction off, a slip stays in the text (in the replay, 70 % of the words with a wrong key), and every word that
+went into the text is shown to the learned words, as on the phone. Learning from every word as typed, the first version
+learned the slips as meant and got worse for an accurate typist. Learning from dictionary and learned words (918da1a) still
+learned a slip once it had been left in the text twice. Learning from dictionary words and confirmed learned words fixes
+it:
+
+| typist, auto-correction off | keys wrong 0.1.8 | any word | dictionary or learned | dictionary or confirmed | slips taught: any word / learned / confirmed |
+|---|---|---|---|---|---|
+| no bias, noise 0.2 | 0.87 % | 1.88 % | 0.83 % | 0.88 % | 326 / 2 / 0 |
+| no bias, noise 0.3 | 10.71 % | 17.11 % | 11.05 % | 9.93 % | 2412 / 132 / 0 |
+| thumb +20 % right, +25 % low | 9.39 % | 3.75 % | 2.58 % | 2.53 % | 254 / 0 / 0 |
+
+"Slips taught" counts the occurrences of a word typed with a wrong key and left in the text whose taps were learned, over
+the 9000 training words. With the confirmed words, the learned words still hold the slips (114 for the typist with noise
+0.3, as 0.1.8 would learn them), but none teaches the keyboard.
+
+**Limits.** The auto-correction has no per-tap spatial model (its key neighbours are yes or no), so the touch model improves
+which key is pressed, not the correction itself. A wrong letter that spells another real word and is not noticed is learned
+from; the caps on offsets and the per-key prior keep that small (the replay includes it).
+
+## Learn names and places (`learn_names`)
+
+Measured gaps (`LearnedNamesReplayTest`: 120 lines of chat with names, places and chat words; the first 60 % learned, the
+rest asked; off is 0.1.8):
+
+| | off (0.1.8) | on |
+|---|---|---|
+| the name after "hi", "with", "to"... among the three words | 3 of 34 | 4 of 34 |
+| the next word after those words | 3 of 37 | 4 of 37 |
+| the next word anywhere | 52 of 193 | 53 of 193 |
+| chat words that often start a sentence ("arre", "yaar") offered in lower case mid-sentence | 9 of 12 | 12 of 12 |
+| learned names swiped through their keys (`LearnedSwipeWordSourceTest`) | 0 of 11 | 11 of 11 |
+| a name with one neighbouring key wrong becomes the name | 50 of 51 | 50 of 51 |
+| a learned name auto-corrected into another word | 0 of 51 | 0 of 51 |
+| the third word of a phrase seen twice | 8 of 8 | 8 of 8 |
+| a name offered with its capital from two letters | 27 of 51 | 27 of 51 |
+
+The names after a word are deliberately cautious: a first version that offered names after any word names had followed
+twice got 10 of 34, but it put two names ahead of "be" and "the" after "to" once three names had followed "to", and German
+nouns ahead of everything after "der". Scored by how often a name really comes next, they are offered after the words that
+are mostly followed by a name (as "hi" is in a chat) and not after common words where a name is one follower among many.
+
+What changed, only for what the numbers showed:
+
+* **A capital that only the start of a sentence gave is not a vote for the word's case** (`UserDictionary.learnTypedWord(...,
+  atSentenceStart)`), in fields that capitalise sentences. A word seen only there is kept in lower case until it is seen in
+  the middle of a sentence; a name soon is. Capitals typed on purpose (NASA, iPhone) count as before.
+* **Names after the words names follow.** When a learned name (a learned word written with a capital) follows a word in the
+  same sentence, that word is counted (`UserDictionary.learnNameAfter`; an `N` line in `userdict_<lang>.txt`, ignored by
+  older versions; at most 200 words, decaying like the rest). Once a name has followed a word, every word after it is counted
+  too, so the line holds how often a name came next out of how often the word was typed. After a word that names followed
+  at least twice and at least a fifth of the time (`share = names / (all + 4)`, `UserDictionary.MIN_NAME_SHARE`), the
+  user's strongest names are offered between words, each with the probability `share × its weight / the names' weight`,
+  scored like a dictionary pair of that probability (`2.2 + 0.3 × log2 p`), taking at most two of the three places
+  (`PredictionEngine.nextWords(..., names = true)`). So "hi" followed by a name most of the time offers the name first, while
+  three names after "to" among the many other words after it do not push "be" or "the" off the strip, and German nouns
+  learned after "der" are not taken for names after it (`LearnedNamesTest`). The flick-up words follow, as they take the
+  strip's top word. A name picked from the strip counts once, as a typed one does (picking an offered name does not feed
+  itself). A line of the first test builds, without the count of all words, is read as one name in five words. Learned from
+  the user's own typing, so it works in any language; forgetting the word ("hi") or the name removes it, and "Clear learned
+  words" clears it.
+* **Learned words can be swiped** (`LearnedSwipeWordSource`): the swipe lexicon is the dictionary plus the learned words, at
+  the frequency their learned weight gives them in the suggestions. The word list has a version (`SwipeWordSource.version`:
+  the dictionary's own, with the learned words' `UserDictionary.wordsVersion` while the setting is on) that changes when a
+  word is learned, forgotten (in the settings or by a long press on the strip) or cleared, or the setting is switched;
+  the next swipe then has the lexicon built again, in the background: it is decoded at once with the lexicon it has, and
+  the new one (130 to 350 ms for the 60 000 English words on a desktop JVM) is built on a one-off thread of the lowest
+  priority and swapped in on the swipe thread when it is ready. A removal takes effect at once: a learned word the user
+  removed, or every learned word once the setting is off, is filtered out of the swipe's results (`SwipeWordSource.offers`)
+  before the new lexicon is ready. Words learned in a row, or while a lexicon is built, cause one build; hiding the keyboard
+  drops a build in progress (its thread ends), and the next swipe starts it again. So a name learned now can be swiped from
+  the swipe after next (the next one starts the build), and a word the user removed is never offered, nor learned again by
+  swiping it. Using a word changes nothing, and
+  "Clear learned words" tells the lexicon only once the words are gone. Measured (`LearnedSwipeWordSourceTest`, JVM): a swipe
+  right after a word is learned took 166 ms with the build before it (1 ms otherwise); now 2 ms. Nothing was added to the
+  touch path: the stroke's points are taken as before, without allocation or a lock.
+
+Not changed, because the numbers were already right or the cost was not worth it: learned names already beat a dictionary
+word one slip away and are never auto-corrected; phrases of three words already come from the word pairs. A name after "@"
+is not offered: the text before the cursor does not treat "@" as a word.

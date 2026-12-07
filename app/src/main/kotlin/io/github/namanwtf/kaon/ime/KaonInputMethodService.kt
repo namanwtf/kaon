@@ -73,6 +73,8 @@ import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
 import io.github.namanwtf.kaon.keyboard.VoiceStripStatus
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
+import io.github.namanwtf.kaon.keyboard.touch.TouchKeys
+import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
@@ -101,6 +103,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private lateinit var voice: VoiceClient
     private lateinit var dictation: DictationController
     private lateinit var mainHandler: Handler
+
+    /** "Learn how you type" (see [TouchKeys]); the model is read in the background and saved like the learned words. */
+    private lateinit var touch: TouchKeys
 
     private var container: BigScreenFrame? = null
     private var keyboardView: KeyboardView? = null
@@ -151,6 +156,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             { Triple(Build.VERSION.SDK_INT, Build.FINGERPRINT, EmojiSupport.fontStamp()) },
         )
         emoji = EmojiController(emojiRepo, EmojiStore.from(this), EmojiHost())
+        val touchStore = TouchModelStore.get(this).also { it.load() }
+        touch = TouchKeys(touchStore.model, ready = { touchStore.loaded }, onLearned = touchStore::changed)
         prefs.addListener(prefListener)
     }
 
@@ -184,6 +191,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.listener = this
         kv.gestureHost = ServiceGestureHost()
         kv.swipeHost = LetterKeyForwarder(swipe, provider) { logic.prepareFlickWords(it) }
+        kv.touchKeys = touch
         gestures = KeyboardGestureInterpreter(
             view = kv,
             swipeTypingLive = { swipe.isEnabled() },
@@ -352,6 +360,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView?.cancelTouches()
         swipe.invalidate()
         logic.finishInput()
+        touch.onInputFinished()
         stats.flush()
         refreshUndo() // nothing to undo once the field is gone
         if (finishingInput) hideClip()
@@ -371,6 +380,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
         // otherwise read them again) until the system says it needs the memory, see onTrimMemory
         provider.onHidden()
+        TouchModelStore.get(this).saveInBackground()
         stats.flush()
         // the emoji data (names, search, suggestion words) is freed after a short grace period, one timer and no polling
         mainHandler.removeCallbacks(releaseEmoji)
@@ -451,6 +461,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.emojiContext = prefs.suggestEmoji && prefs.suggestions
         emoji.suggestEnabled = c.emojiContext
         emoji.fewerSuggestions = prefs.fewerEmoji
+        // "Learn how you type": taps are kept only where words are learned, never in a password field
+        touch.enabled = prefs.learnTouch
+        touch.recording = prefs.learnTouch && profile.composing && !profile.isPassword && !profile.noSuggestions && !logic.incognito
+        provider.onLearnNames(prefs.learnNames)
 
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
         val gc = GestureConfig.from(prefs, profile)
@@ -817,6 +831,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         strip?.setCandidates(candidates)
     }
 
+    override fun onWordFinished(typed: String, asTyped: Boolean, known: Boolean) = touch.onWordEnded(typed, asTyped, known)
+
+    override fun onTextChangedElsewhere() = touch.onDelete()
+
+    override fun onTextEnded() = touch.onTextEnded()
+
     override fun onAutoShift(shift: AutoShift) {
         keyboardView?.applyAutoShift(shift)
     }
@@ -868,6 +888,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
                 return true
             }
             dictation.onUserTyped()
+            touch.onDelete()
             val deleted = logic.deleteWord(words)
             refreshUndo()
             return deleted
@@ -884,11 +905,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // slide left from backspace (the logic does the work; the emoji search box has no words to select)
         override fun onDeleteSlideArm(): Boolean = !searching && logic.armDeleteSlide()
         override fun onDeleteSlideDisarm() = logic.disarmDeleteSlide()
-        override fun onDeleteSlideStart(): Boolean = !searching && logic.beginDeleteSlide().also { if (it) dictation.onUserTyped() }
+        override fun onDeleteSlideStart(): Boolean = !searching && logic.beginDeleteSlide().also { if (it) { dictation.onUserTyped(); touch.onDelete() } }
         override fun onDeleteSlideSelect(units: Int): Int = logic.selectForDeleteSlide(units)
         override fun onDeleteSlideEnd(delete: Boolean): Boolean = logic.endDeleteSlide(delete).also { refreshUndo() }
 
         override fun onTrackpadStart() {
+            touch.onDelete() // the cursor goes elsewhere, perhaps to fix a word: what was just typed is not learned
             if (!searching) logic.beginCursorBurst()
         }
 

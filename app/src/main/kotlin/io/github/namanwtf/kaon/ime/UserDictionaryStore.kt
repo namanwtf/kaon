@@ -235,7 +235,6 @@ class UserDictionaryStore(
 
     /** Forgets everything learned, in every language, in memory and on disk. */
     fun clearAll() {
-        clearListeners.forEach { it.onClearedAll() }
         synchronized(ioLock) {
             synchronized(lock) {
                 val all = languages()
@@ -248,6 +247,8 @@ class UserDictionaryStore(
                 dir.listFiles()?.filter { it.name.endsWith(TMP_SUFFIX) }?.forEach { it.delete() }
             }
         }
+        // told once the words are gone, so what is built again on the news (the swipe lexicon) cannot hold the cleared words
+        clearListeners.forEach { it.onClearedAll() }
     }
 
     /** Writes a backup of everything learned (words, pairs and counters) to [out]. The stream is not closed. */

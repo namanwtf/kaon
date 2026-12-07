@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the learning entries of the settings registry (ui/state/registry/StyleEntries.kt): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_learn_touch">learn how i type, typing style, touch model, key edges, fat fingers, thumb, accuracy, wrong key, adapt, personal</string>
+    <string name="ui_kw_learn_names">names, places, contacts, people, learn names, capital letters, swipe learned words, personal words</string>
+    <string name="ui_kw_learn_touch_reset">reset typing style, forget touch, key edges, start again, clear, delete, privacy</string>
+</resources>

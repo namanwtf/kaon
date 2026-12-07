@@ -4,7 +4,10 @@ import android.content.Context
 import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.SeedFlickPredictor
 import io.github.namanwtf.kaon.ime.swipe.KdicSwipeWordSource
+import io.github.namanwtf.kaon.ime.swipe.LearnedSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
+import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import java.io.File
 
 /**
@@ -15,14 +18,36 @@ object KaonPrediction {
     private var dictionaries: KdicDictionaries? = null
     private var store: UserDictionaryStore? = null
 
+    /**
+     * Changes when a learned word is forgotten or everything learned is cleared; with each language's
+     * [io.github.namanwtf.kaon.prediction.UserDictionary.wordsVersion] it tells the swipe lexicon to read the words again.
+     */
+    private val learnedEpoch = java.util.concurrent.atomic.AtomicLong()
+
     @Synchronized
     fun dictionaries(context: Context): KdicDictionaries =
         dictionaries ?: KdicDictionaries(AssetDictionarySource(context.applicationContext.assets)).also { dictionaries = it }
 
-    /** Learned words live in the app's private `files/learned` folder. */
+    /**
+     * Learned words live in the app's private `files/learned` folder. Clearing everything learned also forgets how the user types
+     * ("Learn how you type", [TouchModelStore], in the same folder).
+     */
     @Synchronized
     fun learnedData(context: Context): UserDictionaryStore =
-        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned")).also { store = it }
+        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned")).also {
+            store = it
+            val app = context.applicationContext
+            it.addClearListener(object : UserDictionaryStore.ClearListener {
+                override fun onForgotten(word: String) {
+                    learnedEpoch.incrementAndGet()
+                }
+
+                override fun onClearedAll() {
+                    learnedEpoch.incrementAndGet()
+                    TouchModelStore.get(app).reset()
+                }
+            })
+        }
 
     /** What the settings screen binds its "clear / export / import learned words" actions to. */
     fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context))
@@ -44,5 +69,20 @@ object KaonPrediction {
         return KdicFlickPredictor(dicts, learnedData(context), SeedFlickPredictor(KdicSwipeWordSource(dicts)), loadOnCaller = false)
     }
 
-    fun swipeWordSource(context: Context): SwipeWordSource = KdicSwipeWordSource(dictionaries(context))
+    /**
+     * The swipe words: the dictionary of the layout's language, and with "Learn names and places" on the user's learned words of
+     * that language too (read when the lexicon is built, again in the background whenever the learned words change).
+     */
+    fun swipeWordSource(context: Context): SwipeWordSource {
+        val app = context.applicationContext
+        val prefs = KaonPrefs.from(app)
+        fun user(languageId: String) = learnedData(app).dictionary(KdicDictionaries.languageOf(languageId))
+        return LearnedSwipeWordSource(
+            KdicSwipeWordSource(dictionaries(app)),
+            enabled = { prefs.learnNames },
+            epoch = { languageId -> learnedEpoch.get() + user(languageId).wordsVersion },
+            isLearned = { languageId, word -> user(languageId).isLearnedWord(word) },
+            learned = { languageId -> user(languageId).learnedWordFrequencies() },
+        )
+    }
 }

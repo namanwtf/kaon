@@ -191,6 +191,7 @@ class PreferenceCompatibilityTest {
             assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
             assertTrue(key in registered, "'$key' has no control in the settings")
             assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in learn019, "'$key' is also a learning key")
         }
         assertEquals("split_keyboard", KaonPrefs.Keys.SPLIT_KEYBOARD)
         assertEquals("split_repeat_middle", KaonPrefs.Keys.SPLIT_REPEAT_MIDDLE)
@@ -202,5 +203,32 @@ class PreferenceCompatibilityTest {
         assertEquals("off", KaonPrefs.from(context).splitKeyboard)
         context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().putString("split_keyboard", "sideways").commit()
         assertEquals("auto", KaonPrefs.from(context).splitKeyboard)
+    }
+
+    /** Keys new after 0.1.8 for learning how the user types (added, never changed later): key to the default an empty store reads. */
+    private val learn019: Map<String, Any> = linkedMapOf(
+        "learn_touch" to true,
+        "learn_names" to true,
+    )
+
+    @Test
+    fun theLearningKeysAreRegisteredWithTheirDefaults() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in learn019.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+        }
+        assertEquals("learn_touch", KaonPrefs.Keys.LEARN_TOUCH)
+        assertEquals("learn_names", KaonPrefs.Keys.LEARN_NAMES)
+        val p = KaonPrefs.from(context)
+        assertEquals(learn019["learn_touch"], p.learnTouch)
+        assertEquals(learn019["learn_names"], p.learnNames)
+        // a choice the user made is kept
+        p.learnTouch = false
+        p.learnNames = false
+        assertEquals(false, KaonPrefs.from(context).learnTouch)
+        assertEquals(false, KaonPrefs.from(context).learnNames)
     }
 }

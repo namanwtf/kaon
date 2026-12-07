@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Typing > Learning: how the keyboard learns the way one person types (keyboard/touch/) and the names they use. -->
+<resources>
+    <string name="ui_learning_section">Learning</string>
+    <string name="ui_learn_touch">Learn how you type</string>
+    <string name="ui_learn_touch_summary">Learns where your fingers land on each letter key and moves the edges between letters a little to match, separately for each screen size. Only from words you typed and kept, never in password or incognito fields, and only on this phone. Off, the keys are as in Kaon 0.1.8.</string>
+    <string name="ui_learn_names">Learn names and places</string>
+    <string name="ui_learn_names_summary">Offers the names you type after words like hi and with, lets you swipe the words Kaon has learned, and keeps a word in lower case when only the start of a sentence gave it a capital. Off, as in Kaon 0.1.8.</string>
+    <string name="ui_learn_touch_reset">Reset how you type</string>
+    <string name="ui_learn_touch_reset_hint">Forgets where your taps land on the keys, for every screen size. Only where taps land is kept, never what you type.</string>
+    <string name="ui_learn_touch_reset_empty">Nothing learned yet. Only where taps land is kept, never what you type.</string>
+    <string name="ui_learn_touch_reset_summary">Taps learned: %1$d, screen sizes: %2$d. Only where taps land is kept, never what you type.</string>
+    <string name="ui_learn_touch_reset_confirm_title">Reset how you type?</string>
+    <string name="ui_learn_touch_reset_confirm_body">Kaon forgets where your fingers land on the keys, for every screen size, and goes back to the standard key edges. It cannot be undone.</string>
+    <string name="ui_learn_touch_reset_confirm_yes">Reset</string>
+    <string name="ui_learn_touch_reset_done">Done. The keys have their standard edges again.</string>
+</resources>

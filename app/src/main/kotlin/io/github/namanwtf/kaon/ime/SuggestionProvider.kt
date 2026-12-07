@@ -80,6 +80,11 @@ interface SuggestionProvider {
     fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {}
 
     /**
+     * The user swiped [word] (after [onWordCommitted] for it): a word they mean, as a picked one is, but without the pick's boost.
+     */
+    fun onWordSwiped(word: String, languageId: String) {}
+
+    /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user
      * taught and the pairs it is part of. Returns whether there was anything to forget (a word of the dictionary that was
      * never picked has nothing to forget).
@@ -110,6 +115,18 @@ interface SuggestionProvider {
      * words between words need (the table of best words per letter) while it is off.
      */
     fun onWordsWanted(wanted: Boolean) {}
+
+    /**
+     * The user's "Learn names and places" setting. On: a capital that only the start of a sentence gave does not make a word a
+     * name, and learned names are offered after the words names follow in the user's typing. Off is 0.1.8.
+     */
+    fun onLearnNames(on: Boolean) {}
+
+    /**
+     * Whether [word] is a real word of [languageId]'s language: in its dictionary or learned. False when not known or not loaded
+     * yet. "Learn how you type" learns only from such words, so a slip left in the text teaches nothing.
+     */
+    fun knowsWord(word: String, languageId: String): Boolean = false
 
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}
