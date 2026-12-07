@@ -2,8 +2,10 @@ package io.github.namanwtf.kaon.ui.components
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,11 +21,33 @@ import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 /** Paints [t]'s background (its plain colour, or its backdrop through the keyboard's own [BackdropDrawable]) behind the content. */
 @Composable
 fun Modifier.keyboardBackground(t: KeyboardTheme, shape: Shape): Modifier {
-    val drawable = remember { BackdropDrawable() }
+    val drawable = rememberBackdrop()
     return this.clip(shape).drawBehind { drawKeyboardBackground(t, drawable) }
 }
 
-private fun DrawScope.drawKeyboardBackground(t: KeyboardTheme, drawable: BackdropDrawable) {
+/** A [BackdropDrawable] that redraws its composable when it changes on its own (a photo decoded in the background is ready). */
+private class ComposeBackdrop : Drawable.Callback {
+    val drawable = BackdropDrawable()
+    val frame = mutableIntStateOf(0)
+
+    init {
+        drawable.callback = this // held weakly by the drawable: this object is remembered by the composable
+    }
+
+    override fun invalidateDrawable(who: Drawable) {
+        frame.intValue++
+    }
+
+    override fun scheduleDrawable(who: Drawable, what: Runnable, `when`: Long) = Unit
+    override fun unscheduleDrawable(who: Drawable, what: Runnable) = Unit
+}
+
+@Composable
+private fun rememberBackdrop(): ComposeBackdrop = remember { ComposeBackdrop() }
+
+private fun DrawScope.drawKeyboardBackground(t: KeyboardTheme, backdrop: ComposeBackdrop) {
+    backdrop.frame.intValue // read, so the drawing is done again when the photo arrives
+    val drawable = backdrop.drawable
     val b = t.backdrop
     if (b == null) {
         drawRect(Color(t.background))
@@ -41,7 +65,7 @@ private fun DrawScope.drawKeyboardBackground(t: KeyboardTheme, drawable: Backdro
  */
 @Composable
 fun MiniKeyboard(t: KeyboardTheme, modifier: Modifier = Modifier) {
-    val drawable = remember { BackdropDrawable() }
+    val drawable = rememberBackdrop()
     val paints = remember { MiniPaints() }
     Canvas(modifier) {
         drawKeyboardBackground(t, drawable)
@@ -84,7 +108,7 @@ private fun drawMini(c: android.graphics.Canvas, t: KeyboardTheme, w: Float, h: 
     p.border.color = t.keyBorder
     p.text.textSize = keyH * 0.5f
 
-    fun key(left: Float, row: Int, width: Float, fill: Int, label: String, fg: Int) {
+    fun key(left: Float, row: Int, width: Float, fill: Int, label: String, fg: Int, size: Float = 0.5f) {
         val l = left + gap / 2f
         val tp = top + row * rowH
         val r = left + width - gap / 2f
@@ -94,18 +118,21 @@ private fun drawMini(c: android.graphics.Canvas, t: KeyboardTheme, w: Float, h: 
         if (p.border.strokeWidth > 0f) c.drawRoundRect(l, tp, r, b, radius, radius, p.border)
         if (label.isNotEmpty()) {
             p.text.color = fg
+            p.text.textSize = keyH * size
+            p.text.isFakeBoldText = size > 0.6f
             c.drawText(label, (l + r) / 2f, (tp + b) / 2f - (p.text.ascent() + p.text.descent()) / 2f, p.text)
         }
     }
     val x0 = gap / 2f
     for ((i, ch) in ROWS[0].withIndex()) key(x0 + i * unit, 0, unit, t.keyFill, ch.toString(), t.keyText)
     for ((i, ch) in ROWS[1].withIndex()) key(x0 + unit * 0.5f + i * unit, 1, unit, t.keyFill, ch.toString(), t.keyText)
-    key(x0, 2, unit * 1.5f, t.specialKeyFill, "⇧", t.specialKeyText)
+    key(x0, 2, unit * 1.5f, t.specialKeyFill, "⇧", t.specialKeyText, 0.62f)
     for ((i, ch) in ROWS[2].withIndex()) key(x0 + unit * 1.5f + i * unit, 2, unit, t.keyFill, ch.toString(), t.keyText)
-    key(x0 + unit * 8.5f, 2, unit * 1.5f, t.specialKeyFill, "⌫", t.specialKeyText)
+    key(x0 + unit * 8.5f, 2, unit * 1.5f, t.specialKeyFill, "⌫", t.specialKeyText, 0.62f)
     key(x0, 3, unit * 1.5f, t.specialKeyFill, "", t.specialKeyText)
     key(x0 + unit * 1.5f, 3, unit, t.keyFill, ",", t.keyText)
     key(x0 + unit * 2.5f, 3, unit * 5f, t.keyFill, "", t.keyText)
     key(x0 + unit * 7.5f, 3, unit, t.keyFill, ".", t.keyText)
-    key(x0 + unit * 8.5f, 3, unit * 1.5f, t.accentKeyFill, "↵", t.accentKeyText)
+    // the enter glyph large and bold: at the size of a tile it is the mark that says "this is the Enter key"
+    key(x0 + unit * 8.5f, 3, unit * 1.5f, t.accentKeyFill, "↵", t.accentKeyText, 0.86f)
 }

@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.keyboard.theme
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorFilter
+import android.graphics.LightingColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -19,15 +20,17 @@ import kotlin.math.sin
 
 /**
  * Draws a theme's [Backdrop] behind the whole keyboard area. Everything is prepared when the backdrop or the size changes:
- * a gradient becomes one shader, a pattern is painted once into a half-size bitmap, the photo is the processed picture of
- * [PhotoThemeStore]. [draw] only blits that: no allocation, no work per frame, nothing animated.
+ * a gradient becomes one shader, a pattern is painted once into a half-size bitmap. The photo is decoded off the main thread
+ * by [photos]; until it is ready the plain colour is drawn, then the drawable invalidates itself. The photo's dim is a colour
+ * filter applied as it is drawn, so a new dim decodes nothing. [draw] only blits: no allocation, no work per frame.
  */
-class BackdropDrawable(private val photos: (Backdrop.Photo) -> Bitmap? = PhotoThemeStore::picture) : Drawable() {
+class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Drawable() {
     var backdrop: Backdrop? = null
         private set
     private var fallback = 0xFF000000.toInt()
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
+    private val photoPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val fallbackPaint = Paint()
     private val matrix = Matrix()
     private var picture: Bitmap? = null
@@ -38,18 +41,29 @@ class BackdropDrawable(private val photos: (Backdrop.Photo) -> Bitmap? = PhotoTh
     internal var prepared = 0
         private set
 
-    /** Shows [b] (or the plain [color] while it has nothing to show, for example while a photo is missing). */
+    /** True while a photo is asked for and not delivered yet (the plain colour is drawn meanwhile). */
+    internal val waiting: Boolean get() = pending != null
+    private var pending: Backdrop.Photo? = null
+
+    /** Shows [b] (or the plain [color] while it has nothing to show, for example while a photo is missing or loading). */
     fun set(b: Backdrop?, color: Int) {
         if (b == backdrop && color == fallback) return
-        val same = b == backdrop
+        val old = backdrop
         backdrop = b
         fallback = color
-        if (!same) {
-            release()
-            prepare()
+        when {
+            b == old -> Unit
+            // the same picture with another dim: only the filter changes
+            b is Backdrop.Photo && old is Backdrop.Photo && samePicture(b, old) -> dim(b)
+            else -> {
+                release()
+                prepare()
+            }
         }
         invalidateSelf()
     }
+
+    private fun samePicture(a: Backdrop.Photo, b: Backdrop.Photo) = a.path == b.path && a.stamp == b.stamp && a.blur == b.blur
 
     override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)
@@ -62,6 +76,13 @@ class BackdropDrawable(private val photos: (Backdrop.Photo) -> Bitmap? = PhotoTh
         ownsPicture = false
         paint.shader = null
         preparedFor = null
+        pending = null
+    }
+
+    /** Darkens the photo by its dim: every channel times what is kept, as it is drawn. */
+    private fun dim(b: Backdrop.Photo) {
+        val k = (b.keep * 255f + 0.5f).toInt().coerceIn(0, 255)
+        photoPaint.colorFilter = if (k >= 255) null else LightingColorFilter((k shl 16) or (k shl 8) or k, 0)
     }
 
     private fun prepare() {
@@ -69,9 +90,9 @@ class BackdropDrawable(private val photos: (Backdrop.Photo) -> Bitmap? = PhotoTh
         val r = bounds
         if (r.width() <= 0 || r.height() <= 0) return
         if (preparedFor == r) return
-        prepared++
         when (b) {
             is Backdrop.Gradient -> {
+                prepared++
                 val rad = b.angleDegrees * PI / 180.0
                 val cx = r.exactCenterX()
                 val cy = r.exactCenterY()
@@ -81,6 +102,7 @@ class BackdropDrawable(private val photos: (Backdrop.Photo) -> Bitmap? = PhotoTh
                 paint.shader = LinearGradient(cx - dx, cy - dy, cx + dx, cy + dy, b.colors.toIntArray(), null, Shader.TileMode.CLAMP)
             }
             is Backdrop.Pattern -> {
+                prepared++
                 if (ownsPicture) picture?.recycle()
                 // half the size: the motifs are soft, and a quarter of the memory
                 val w = maxOf(1, r.width() / 2)
@@ -92,13 +114,36 @@ class BackdropDrawable(private val photos: (Backdrop.Photo) -> Bitmap? = PhotoTh
                 cover(bmp)
             }
             is Backdrop.Photo -> {
-                val bmp = photos(b)
-                picture = bmp
+                dim(b)
                 ownsPicture = false // shared with the store's cache
-                if (bmp != null) cover(bmp)
+                val ready = picture?.takeIf { !it.isRecycled } ?: photos.cached(b)
+                if (ready != null) {
+                    prepared++
+                    picture = ready
+                    cover(ready)
+                } else {
+                    picture = null
+                    // not yet: draw the plain colour, ask for it once, and come back here when it is ready
+                    if (pending != b) {
+                        pending = b
+                        photos.load(b) { bmp -> delivered(b, bmp) }
+                    }
+                    return
+                }
             }
         }
         preparedFor = Rect(r)
+    }
+
+    private fun delivered(b: Backdrop.Photo, bmp: Bitmap?) {
+        val now = backdrop
+        if (pending != b) return
+        pending = null
+        if (bmp == null || now !is Backdrop.Photo || !samePicture(now, b)) return
+        picture = bmp
+        preparedFor = null
+        prepare()
+        invalidateSelf()
     }
 
     /** Scales [bmp] to cover the bounds, centred (the edges that do not fit are cut). */
@@ -115,11 +160,8 @@ class BackdropDrawable(private val photos: (Backdrop.Photo) -> Bitmap? = PhotoTh
         val pic = picture
         when {
             b is Backdrop.Gradient && paint.shader != null -> canvas.drawRect(bounds, paint)
-            pic != null && !pic.isRecycled -> {
-                // the photo is cropped, not stretched: cover any rounding at the edges with the colour first
-                if (b is Backdrop.Photo) fill(canvas)
-                canvas.drawBitmap(pic, matrix, paint)
-            }
+            // the photo covers the bounds (scaled to cover, never fitted): no fill under it
+            pic != null && !pic.isRecycled -> canvas.drawBitmap(pic, matrix, if (b is Backdrop.Photo) photoPaint else paint)
             else -> fill(canvas)
         }
     }
@@ -132,6 +174,7 @@ class BackdropDrawable(private val photos: (Backdrop.Photo) -> Bitmap? = PhotoTh
 
     override fun setAlpha(alpha: Int) {
         paint.alpha = alpha
+        photoPaint.alpha = alpha
     }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {

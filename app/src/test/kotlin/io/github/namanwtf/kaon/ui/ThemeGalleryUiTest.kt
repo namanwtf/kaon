@@ -10,7 +10,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -29,6 +31,8 @@ import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
 import io.github.namanwtf.kaon.ui.screens.THEME_TILE_TAG
 import io.github.namanwtf.kaon.ui.screens.ThemeGallerySection
+import io.github.namanwtf.kaon.ui.screens.ThemesScreen
+import io.github.namanwtf.kaon.ui.state.PhotoImport
 import io.github.namanwtf.kaon.ui.state.ThemeChoice
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
@@ -37,6 +41,8 @@ import java.io.FileOutputStream
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -46,9 +52,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The theme gallery in Settings, Appearance: a tile for every theme the phone can show, the one in use marked, a tap that
- * stores the choice at once (the keyboard follows through its preference listener, see ThemeSwitchServiceTest), and the
- * Material You switch and the Kaon / Material You tiles that keep `dynamic_color` meaning what it meant in 0.1.8.
+ * The theme gallery on its own page (Settings, Appearance, All themes): a tile for every theme the phone can show, the one in
+ * use marked, a tap that stores the choice at once (the keyboard follows through its preference listener, see
+ * ThemeSwitchServiceTest) and changes nothing else (`dynamic_color` stays the user's own switch), the live preview pinned
+ * above, the photo kept while browsing and deleted on leaving, and Appearance's short theme row.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -72,7 +79,10 @@ class ThemeGalleryUiTest {
 
     private fun tile(id: String) = rule.onNodeWithTag(THEME_TILE_TAG + id).performScrollTo()
 
-    private fun screen(spec: UiThemeSpec) = rule.setContent { KaonTheme(spec) { AppearanceScreen(rememberPrefsModel(prefs)) {} } }
+    private fun screen(spec: UiThemeSpec) = rule.setContent { KaonTheme(spec) { ThemesScreen(rememberPrefsModel(prefs)) {} } }
+
+    private fun appearance(spec: UiThemeSpec, onOpenThemes: () -> Unit = {}) =
+        rule.setContent { KaonTheme(spec) { AppearanceScreen(rememberPrefsModel(prefs), onOpenThemes) {} } }
 
     @Test
     fun aNewUserOnAndroid12SeesMaterialYouMarkedAsIn018() {
@@ -117,25 +127,92 @@ class ThemeGalleryUiTest {
     }
 
     @Test
-    fun theKaonAndMaterialYouTilesAndTheSwitchStayInStep() {
+    fun aTileSetsTheKeyboardThemeAndNothingElse() {
         screen(light)
+        assertTrue(prefs.dynamicColor)
+        tile(ThemeGallery.KAON).performClick()
+        rule.waitForIdle()
+        assertEquals(ThemeGallery.KAON, prefs.keyboardTheme)
+        assertTrue(prefs.dynamicColor, "the Kaon tile leaves the settings app's colours alone")
+        prefs.dynamicColor = false
         tile(ThemeGallery.MATERIAL_YOU).performClick()
         rule.waitForIdle()
-        assertTrue(prefs.dynamicColor, "Material You is what the switch meant in 0.1.8")
         assertEquals(ThemeGallery.MATERIAL_YOU, prefs.keyboardTheme)
-        // the switch back off: the keyboard returns to Kaon's own look, as in 0.1.8
+        assertFalse(prefs.dynamicColor, "the Wallpaper tile leaves the settings app's colours alone")
+        tile(ThemeGallery.MATERIAL_YOU).assertIsSelected()
+    }
+
+    @Test
+    fun aUserOf018KeepsTheSwitchThatPicksTheLook() {
+        // never chose a theme: the switch moves the keyboard between Kaon and Material You, exactly as in 0.1.8
+        appearance(light)
+        rule.onNodeWithText("Use your wallpaper's colours instead of Kaon's blue and violet.").performScrollTo().assertExists()
         rule.onNodeWithText("Material You colours").performScrollTo().performClick()
         rule.waitForIdle()
         assertFalse(prefs.dynamicColor)
-        assertEquals("", prefs.keyboardTheme)
-        tile(ThemeGallery.KAON).assertIsSelected()
-        tile(ThemeGallery.MATERIAL_YOU).assertIsNotSelected()
-        // a gallery theme other than those two is kept when the switch moves
-        tile("sand").performClick()
+        assertEquals("", prefs.keyboardTheme, "nothing new is stored for them")
+        rule.onNodeWithText("Kaon").assertExists()
+    }
+
+    @Test
+    fun withAThemeChosenTheSwitchSaysItOnlyColoursTheSettings() {
+        prefs.keyboardTheme = "sand"
+        appearance(light)
+        rule.onNodeWithText("Colours this settings app from your wallpaper. The keyboard keeps the theme you chose.").performScrollTo().assertExists()
         rule.onNodeWithText("Material You colours").performScrollTo().performClick()
         rule.waitForIdle()
-        assertEquals("sand", prefs.keyboardTheme)
-        tile("sand").assertIsSelected()
+        assertFalse(prefs.dynamicColor)
+        assertEquals("sand", prefs.keyboardTheme, "the keyboard keeps its theme")
+    }
+
+    @Test
+    fun appearanceShowsTheThemeInUseAFewToTryAndTheWayToAll() {
+        prefs.dynamicColor = false
+        var opened = 0
+        appearance(dark) { opened++ }
+        rule.onNodeWithText("Keyboard theme").performScrollTo().assertExists()
+        // the theme in use, then the standard look and a few of other kinds
+        tile(ThemeGallery.KAON).assertIsSelected()
+        tile("aurora").performClick()
+        rule.waitForIdle()
+        assertEquals("aurora", prefs.keyboardTheme)
+        rule.onNodeWithText("All themes").performScrollTo().performClick()
+        assertEquals(1, opened)
+        // the gallery itself is not on Appearance any more
+        rule.onNodeWithTag(THEME_TILE_TAG + "linen").assertDoesNotExist()
+        rule.onNodeWithText("Key borders").assertDoesNotExist()
+    }
+
+    @Test
+    fun thePreviewStaysInViewWhileTheTilesScroll() {
+        screen(dark)
+        val preview = rule.onNodeWithContentDescription(context.getString(io.github.namanwtf.kaon.R.string.ui_preview_description))
+        preview.assertIsDisplayed()
+        tile("linen").performClick()
+        rule.waitForIdle()
+        assertEquals("linen", prefs.keyboardTheme)
+        preview.assertIsDisplayed()
+        rule.onNodeWithText("Your photo").performScrollTo()
+        preview.assertIsDisplayed()
+    }
+
+    @Test
+    fun theFamilyTitlesAreHeadings() {
+        screen(light)
+        for (name in listOf("Solid colours", "Soft gradients", "Nature and texture")) {
+            rule.onNodeWithText(name).performScrollTo().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        }
+    }
+
+    @Test
+    fun noFamilyLeavesOneTileAloneWhereAnotherCountFits() {
+        assertEquals(3, io.github.namanwtf.kaon.ui.screens.columnsFor(3, base = 2, fit = 3), "Material You: three in a row")
+        assertEquals(2, io.github.namanwtf.kaon.ui.screens.columnsFor(3, base = 2, fit = 2), "no room for three: as before")
+        assertEquals(2, io.github.namanwtf.kaon.ui.screens.columnsFor(6, base = 2, fit = 3))
+        assertEquals(2, io.github.namanwtf.kaon.ui.screens.columnsFor(4, base = 2, fit = 3))
+        assertEquals(4, io.github.namanwtf.kaon.ui.screens.columnsFor(7, base = 3, fit = 5))
+        assertEquals(3, io.github.namanwtf.kaon.ui.screens.columnsFor(5, base = 3, fit = 5), "two on the last row is fine")
+        assertEquals(2, io.github.namanwtf.kaon.ui.screens.columnsFor(1, base = 2, fit = 3), "a family of one is not stretched")
     }
 
     @Test
@@ -149,26 +226,76 @@ class ThemeGalleryUiTest {
         tile("tide").assertIsSelected()
     }
 
-    @Test
-    fun choosingAnotherThemeOrRemoveDeletesThePhoto() {
+    private fun storePhoto(): File {
         val file = PhotoThemeStore.file(context)
         file.parentFile!!.mkdirs()
         file.writeBytes(byteArrayOf(1, 2, 3))
-        prefs.keyboardTheme = ThemeGallery.PHOTO
-        ThemeChoice.select(context, prefs, "graphite")
-        assertFalse(file.exists(), "a photo that is not in use is not kept")
-        assertEquals("graphite", prefs.keyboardTheme)
+        return file
+    }
 
-        file.writeBytes(byteArrayOf(1, 2, 3))
+    @Test
+    fun thePhotoIsKeptWhileBrowsingAndDeletedOnLeavingWithAnotherTheme() {
+        val file = storePhoto()
+        prefs.keyboardTheme = ThemeGallery.PHOTO
+        var onPages by androidx.compose.runtime.mutableStateOf(true)
+        rule.setContent {
+            KaonTheme(dark) {
+                val model = rememberPrefsModel(prefs)
+                io.github.namanwtf.kaon.ui.screens.ThemePhotoTidy(model, onPages)
+                if (onPages) ThemesScreen(model) {}
+            }
+        }
+        tile("graphite").performClick()
+        rule.waitForIdle()
+        assertTrue(file.exists(), "kept while the user looks around: going back to it costs nothing")
+        tile(ThemeGallery.PHOTO).performClick()
+        rule.waitForIdle()
+        assertEquals(ThemeGallery.PHOTO, prefs.keyboardTheme)
+        tile("rose").performClick()
+        rule.waitForIdle()
+        onPages = false
+        rule.waitForIdle()
+        assertFalse(file.exists(), "left with another theme chosen: nothing unused is kept")
+        assertEquals("rose", prefs.keyboardTheme)
+    }
+
+    @Test
+    fun leavingWithThePhotoInUseKeepsIt() {
+        val file = storePhoto()
+        prefs.keyboardTheme = ThemeGallery.PHOTO
+        assertFalse(ThemeChoice.tidy(context, prefs))
+        assertTrue(file.exists())
+    }
+
+    @Test
+    fun thePhotoIsNotTidiedAwayWhileThePickerIsOpen() {
+        val file = storePhoto()
+        prefs.keyboardTheme = "sage"
+        PhotoImport.picking = true
+        try {
+            assertFalse(ThemeChoice.tidy(context, prefs), "the settings are only behind the photo picker")
+            assertTrue(file.exists())
+        } finally {
+            PhotoImport.picking = false
+        }
+        assertTrue(ThemeChoice.tidy(context, prefs))
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun removeDeletesThePhotoAndGoesBackToTheStandardLook() {
+        val file = storePhoto()
         prefs.keyboardTheme = ThemeGallery.PHOTO
         ThemeChoice.removePhoto(context, prefs)
         assertFalse(file.exists())
         assertEquals("", prefs.keyboardTheme, "back to the look the other settings describe")
 
         // removing a photo that is not in use leaves the theme alone
+        storePhoto()
         prefs.keyboardTheme = "rose"
         ThemeChoice.removePhoto(context, prefs)
         assertEquals("rose", prefs.keyboardTheme)
+        assertFalse(file.exists())
     }
 
     @Test
@@ -181,7 +308,7 @@ class ThemeGalleryUiTest {
         val sp = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
         sp.registerOnSharedPreferenceChangeListener(l)
         try {
-            ThemeChoice.select(context, prefs, ThemeGallery.PHOTO)
+            ThemeChoice.select(prefs, ThemeGallery.PHOTO)
         } finally {
             sp.unregisterOnSharedPreferenceChangeListener(l)
         }

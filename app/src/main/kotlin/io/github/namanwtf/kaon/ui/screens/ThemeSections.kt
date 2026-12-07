@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -32,7 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,11 +43,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,6 +74,8 @@ import io.github.namanwtf.kaon.ui.components.ActionRow
 import io.github.namanwtf.kaon.ui.components.AnchoredSection
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.DisclosureGroup
+import io.github.namanwtf.kaon.ui.components.KeyboardPreview
+import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.components.MiniKeyboard
 import io.github.namanwtf.kaon.ui.components.PrefSwitchRow
 import io.github.namanwtf.kaon.ui.components.PrefsModel
@@ -75,10 +86,8 @@ import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SliderRow
 import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.state.SettingGroups
+import io.github.namanwtf.kaon.ui.state.PhotoImport
 import io.github.namanwtf.kaon.ui.state.ThemeChoice
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** The test tag prefix of a gallery tile: `theme_tile_<id>`. */
 const val THEME_TILE_TAG = "theme_tile_"
@@ -107,6 +116,7 @@ fun themeName(id: String): Int = when (id) {
     "starlight" -> R.string.ui_th_name_starlight
     "tide" -> R.string.ui_th_name_tide
     "linen" -> R.string.ui_th_name_linen
+    "plum" -> R.string.ui_th_name_plum
     ThemeGallery.PHOTO -> R.string.ui_th_name_photo
     else -> R.string.ui_th_name_kaon
 }
@@ -128,12 +138,27 @@ private fun lookName(l: ThemeLook): Int = when (l) {
     ThemeLook.FOLLOWS_MODE -> R.string.ui_th_look_follows
     ThemeLook.ALWAYS_LIGHT -> R.string.ui_th_look_light
     ThemeLook.ALWAYS_DARK -> R.string.ui_th_look_dark
+    ThemeLook.FROM_PHOTO -> R.string.ui_th_look_photo
 }
 
 /**
+ * How many tiles a row of a family holds: [base] as a rule, but not when that leaves one tile alone on the last row and
+ * another count that fits ([fit] at most) does not.
+ */
+internal fun columnsFor(n: Int, base: Int, fit: Int): Int {
+    if (n <= 1 || n % base != 1) return base
+    for (alt in listOf(base + 1, base - 1)) if (alt in 2..fit && n % alt != 1) return alt
+    return base
+}
+
+/** The smallest width of a tile that still shows its little keyboard well. */
+private val MIN_TILE = 100.dp
+private val TILE_GAP = 10.dp
+
+/**
  * The theme gallery: every theme as a small keyboard drawn with its real colours and the user's key options, grouped by
- * family, the one in use marked. A tap uses it at once (an open keyboard follows through its preference listener). Material
- * You is shown where the phone has it (Android 12+); the photo tile opens the photo picker until there is a photo.
+ * family, the one in use marked. A tap uses it at once (the preview above and an open keyboard follow). Material You is shown
+ * where the phone has it (Android 12+); the photo family holds the photo and a tile to choose another.
  */
 @Composable
 fun ThemeGallerySection(model: PrefsModel, onPickPhoto: () -> Unit) {
@@ -146,26 +171,34 @@ fun ThemeGallerySection(model: PrefsModel, onPickPhoto: () -> Unit) {
         SectionTitle(stringResource(R.string.ui_th_gallery))
         BodyNote(stringResource(R.string.ui_th_gallery_hint))
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val columns = (maxWidth / 150.dp).toInt().coerceIn(2, 4)
+            val base = (maxWidth / 150.dp).toInt().coerceIn(2, 4)
+            val fit = ((maxWidth + TILE_GAP) / (MIN_TILE + TILE_GAP)).toInt().coerceAtLeast(2)
             Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (family in ThemeFamily.entries) {
                     val themes = ThemeGallery.family(family).filter { it.available(sources) || it.id == ThemeGallery.PHOTO }
                     if (themes.isEmpty()) continue
                     Text(
                         stringResource(familyName(family)),
-                        Modifier.padding(start = 8.dp, top = 10.dp, bottom = 2.dp),
+                        Modifier.padding(start = 8.dp, top = 10.dp, bottom = 2.dp).semantics { heading() },
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    for (row in themes.chunked(columns)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // the photo family: the photo itself (when there is one), and a tile to choose one or another
+                    val cells: List<GalleryTheme?> = if (family == ThemeFamily.PHOTO) {
+                        themes.filter { it.available(sources) } + listOf(null)
+                    } else {
+                        themes
+                    }
+                    val columns = columnsFor(cells.size, base, fit)
+                    for (row in cells.chunked(columns)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
                             for (g in row) {
                                 Box(Modifier.weight(1f)) {
-                                    if (g.id == ThemeGallery.PHOTO && !g.available(sources)) {
-                                        AddPhotoTile(onPickPhoto)
+                                    if (g == null) {
+                                        AddPhotoTile(replace = sources.photo != null, onClick = onPickPhoto)
                                     } else {
                                         ThemeTile(g, selected = g.id == current, theme = inputs.options.applyTo(g.build(dark, inputs.amoled, sources))) {
-                                            ThemeChoice.select(context, model.prefs, g.id)
+                                            ThemeChoice.select(model.prefs, g.id)
                                         }
                                     }
                                 }
@@ -182,7 +215,13 @@ fun ThemeGallerySection(model: PrefsModel, onPickPhoto: () -> Unit) {
 private val TileShape = RoundedCornerShape(16.dp)
 
 @Composable
-private fun ThemeTile(g: GalleryTheme, selected: Boolean, theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme, onClick: () -> Unit) {
+private fun ThemeTile(
+    g: GalleryTheme,
+    selected: Boolean,
+    theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme,
+    compact: Boolean = false,
+    onClick: () -> Unit,
+) {
     val name = stringResource(themeName(g.id))
     val look = stringResource(lookName(g.look))
     val description = stringResource(if (selected) R.string.ui_th_tile_description_selected else R.string.ui_th_tile_description, name, look)
@@ -197,61 +236,58 @@ private fun ThemeTile(g: GalleryTheme, selected: Boolean, theme: io.github.naman
             .padding(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Box {
-            MiniKeyboard(
-                theme,
-                Modifier
-                    .clearAndSetSemantics {}
-                    .fillMaxWidth()
-                    .aspectRatio(1.45f)
-                    .clip(RoundedCornerShape(12.dp))
-                    .border(
-                        if (selected) BorderStroke(3.dp, scheme.primary) else BorderStroke(1.dp, scheme.outlineVariant),
-                        RoundedCornerShape(12.dp),
-                    ),
-            )
+        MiniKeyboard(
+            theme,
+            Modifier
+                .clearAndSetSemantics {}
+                .fillMaxWidth()
+                .aspectRatio(1.45f)
+                .clip(RoundedCornerShape(12.dp))
+                .border(
+                    if (selected) BorderStroke(3.dp, scheme.primary) else BorderStroke(1.dp, scheme.outlineVariant),
+                    RoundedCornerShape(12.dp),
+                ),
+        )
+        // the mark of the theme in use sits by its name, never over the keyboard it is drawn with
+        Row(Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp), verticalAlignment = Alignment.Top) {
             if (selected) {
                 Box(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(scheme.primary),
+                    Modifier.padding(top = 1.dp, end = 4.dp).size(18.dp).clip(CircleShape).background(scheme.primary),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.Check, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(13.dp))
                 }
             }
+            Text(
+                name,
+                style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+                color = if (selected) scheme.primary else scheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Text(
-            name,
-            Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) scheme.primary else scheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            look,
-            Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = scheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (!compact) {
+            Text(
+                look,
+                Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
 @Composable
-private fun AddPhotoTile(onClick: () -> Unit) {
-    val label = stringResource(R.string.ui_th_add_photo)
+private fun AddPhotoTile(replace: Boolean, onClick: () -> Unit) {
+    val label = stringResource(if (replace) R.string.ui_th_photo_replace else R.string.ui_th_add_photo)
     val scheme = MaterialTheme.colorScheme
     Column(
         Modifier
             .fillMaxWidth()
             .clip(TileShape)
-            .testTag(THEME_TILE_TAG + ThemeGallery.PHOTO)
+            .testTag(if (replace) THEME_TILE_TAG + "photo_another" else THEME_TILE_TAG + ThemeGallery.PHOTO)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = label }
             .padding(4.dp),
@@ -268,9 +304,124 @@ private fun AddPhotoTile(onClick: () -> Unit) {
         ) {
             Icon(Icons.Filled.Add, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(28.dp))
         }
-        Text(label, Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelLarge, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(stringResource(R.string.ui_th_look_dark), Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        Text(label, Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelLarge, color = scheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.ui_th_look_photo), Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2)
     }
+}
+
+/**
+ * Appearance's short theme row: the theme in use and a few to try, each a tap away, and the way to all of them. The
+ * full gallery, the key shapes and the photo are on their own page ([ThemesScreen]).
+ */
+@Composable
+fun ThemeQuickSection(model: PrefsModel, onOpenThemes: () -> Unit) {
+    val context = LocalContext.current
+    val inputs = model.read { SystemPalette.inputs(context, this) }
+    val current = ThemeResolver.effectiveId(inputs)
+    val dark = ThemeResolver.isDark(inputs.mode, inputs.systemDark)
+    val sources = ThemeSources(inputs.palette, inputs.photo)
+    val quick = remember(current, sources.palette != null, sources.photo != null) {
+        val legacy = ThemeResolver.legacyId(inputs.dynamicPref, inputs.palette)
+        (listOf(current, legacy) + QUICK_PICKS).distinct()
+            .mapNotNull { ThemeGallery.byId(it) }
+            .filter { it.available(sources) }
+            .take(4)
+    }
+    val scheme = MaterialTheme.colorScheme
+    SettingsGroup {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.ui_th_current),
+                Modifier.padding(start = 4.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(themeName(current)),
+                Modifier.padding(start = 4.dp),
+                style = MaterialTheme.typography.titleMedium,
+                color = scheme.onSurface,
+            )
+            val quickLabel = stringResource(R.string.ui_th_quick_description)
+            Row(
+                Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = quickLabel },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (g in quick) {
+                    Box(Modifier.weight(1f)) {
+                        ThemeTile(g, selected = g.id == current, theme = inputs.options.applyTo(g.build(dark, inputs.amoled, sources)), compact = true) {
+                            ThemeChoice.select(model.prefs, g.id)
+                        }
+                    }
+                }
+                repeat(4 - quick.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        RowDivider()
+        ActionRow(
+            title = stringResource(R.string.ui_th_all),
+            summary = stringResource(R.string.ui_th_all_summary),
+            onClick = onOpenThemes,
+        )
+    }
+}
+
+/** The themes the short row offers after the one in use and the standard look: one of each kind. */
+private val QUICK_PICKS = listOf("aurora", "sage", "black_outline", "dunes")
+
+/**
+ * The Themes page: a live keyboard pinned at the top that follows every tap, then the gallery, the key shapes and the photo.
+ * On a short screen (a phone on its side) the keyboard scrolls with the rest, so the tiles keep room.
+ */
+@Composable
+fun ThemesScreen(model: PrefsModel, onBack: () -> Unit) {
+    val pickPhoto = rememberPhotoPicker(model)
+    val state by PhotoImport.state.collectAsState()
+    val tall = LocalConfiguration.current.screenHeightDp >= PIN_PREVIEW_FROM_DP
+    val preview: @Composable ColumnScope.() -> Unit = { KeyboardPreview(model) }
+    SettingsScaffold(stringResource(R.string.ui_th_title), onBack, pinned = if (tall) preview else null) {
+        if (!tall) preview()
+        ThemeGallerySection(model, pickPhoto)
+        KeyShapeSection(model)
+        PhotoSection(model, pickPhoto, state == PhotoImport.State.Working, (state as? PhotoImport.State.Failed)?.text)
+    }
+}
+
+/** From this screen height on, the Themes page keeps its keyboard preview in view. */
+private const val PIN_PREVIEW_FROM_DP = 560
+
+/**
+ * Keeps the promise about the photo: it is kept while the user browses the themes, and deleted once they leave Appearance
+ * and Themes (or the app) with another theme chosen. Not while the photo picker is open or a photo is coming in, and not
+ * when the screen is only being recreated (a fold, a turn of the phone).
+ */
+@Composable
+fun ThemePhotoTidy(model: PrefsModel, onThemePages: Boolean) {
+    val context = LocalContext.current
+    LaunchedEffect(onThemePages) {
+        if (!onThemePages) {
+            ThemeChoice.tidy(context, model.prefs)
+            PhotoImport.clearProblem()
+        }
+    }
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val owner = view.findViewTreeLifecycleOwner()
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                val activity = context.findActivity()
+                if (activity?.isChangingConfigurations != true) ThemeChoice.tidy(context, model.prefs)
+            }
+        }
+        owner?.lifecycle?.addObserver(observer)
+        onDispose { owner?.lifecycle?.removeObserver(observer) }
+    }
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /** Key borders, corners and spacing: they apply on top of any theme, and their defaults change nothing. */
@@ -316,35 +467,22 @@ private fun <T> LabelledChoice(label: String, options: List<Pair<T, String>>, se
     }
 }
 
-/** What the photo picker brought back; shown under the photo group. */
-private enum class PhotoProblem(@StringRes val text: Int) {
-    UNREADABLE(R.string.ui_th_photo_unreadable),
-    TOO_SMALL(R.string.ui_th_photo_too_small),
-    TOO_LARGE(R.string.ui_th_photo_too_large),
-}
-
-/** Remembers the photo picker and what happens with its answer: the photo is processed off the main thread, then used. */
+/**
+ * Remembers the photo picker. What it brings back is processed and used by [PhotoImport], in the app's scope: a fold, a turn
+ * of the phone or Back while it works loses nothing and leaves nothing unused behind.
+ */
 @Composable
-fun rememberPhotoPicker(model: PrefsModel, onState: (working: Boolean, problem: Int?) -> Unit): () -> Unit {
+fun rememberPhotoPicker(model: PrefsModel): () -> Unit {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        PhotoImport.picking = false
         if (uri == null) return@rememberLauncherForActivityResult
-        onState(true, null)
-        scope.launch {
-            val result = withContext(Dispatchers.IO) { PhotoThemeStore.import(context, uri) }
-            when (result) {
-                is PhotoThemeStore.Result.Saved -> {
-                    ThemeChoice.select(context, model.prefs, ThemeGallery.PHOTO)
-                    onState(false, null)
-                }
-                PhotoThemeStore.Result.Unreadable -> onState(false, PhotoProblem.UNREADABLE.text)
-                PhotoThemeStore.Result.TooSmall -> onState(false, PhotoProblem.TOO_SMALL.text)
-                PhotoThemeStore.Result.TooLarge -> onState(false, PhotoProblem.TOO_LARGE.text)
-            }
-        }
+        PhotoImport.start(context, model.prefs, uri)
     }
-    return { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    return {
+        PhotoImport.picking = true
+        launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
 }
 
 /** The photo theme's own rows, folded away by default: choose or remove the photo, darken it, soften it. */
@@ -377,6 +515,14 @@ fun PhotoSection(model: PrefsModel, pickPhoto: () -> Unit, working: Boolean, @St
             }
             if (hasPhoto) {
                 RowDivider()
+                if (model.read { keyboardTheme } != ThemeGallery.PHOTO) {
+                    Text(
+                        stringResource(R.string.ui_th_photo_kept_hint),
+                        Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 ActionRow(
                     title = stringResource(R.string.ui_th_photo_remove),
                     summary = stringResource(R.string.ui_th_photo_remove_summary),

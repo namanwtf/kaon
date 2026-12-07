@@ -83,6 +83,9 @@ class EmojiPanelView(context: Context) : View(context) {
 
     private val density = resources.displayMetrics.density
     private var theme: KeyboardTheme = KeyboardThemes.kaonDark()
+    /** The hint colour as it reads on the panel's titles and in the search pill (see ThemeContrast). */
+    private var panelHint = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.panelHint(theme)
+    private var fieldHint = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.fieldHint(theme)
     private val model = EmojiGridModel()
     private var sections: List<EmojiSection> = emptyList()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -151,7 +154,7 @@ class EmojiPanelView(context: Context) : View(context) {
 
     init {
         isClickable = true
-        searchIcon.setTint(theme.hintText)
+        searchIcon.setTint(fieldHint)
         contentDescription = context.getString(R.string.emoji_panel_description)
         ViewCompat.setAccessibilityDelegate(this, a11y)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -209,7 +212,9 @@ class EmojiPanelView(context: Context) : View(context) {
 
     fun setTheme(t: KeyboardTheme) {
         theme = t
-        searchIcon.setTint(t.hintText)
+        panelHint = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.panelHint(t)
+        fieldHint = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.fieldHint(t)
+        searchIcon.setTint(fieldHint)
         backspaceIcon.setTint(t.specialKeyText)
         invalidate()
     }
@@ -297,9 +302,16 @@ class EmojiPanelView(context: Context) : View(context) {
             val text = placeholder ?: return
             paint.typeface = Typeface.DEFAULT
             paint.textSize = sp(14f)
-            paint.color = theme.hintText
             paint.getFontMetrics(fm)
-            canvas.drawText(text, width / 2f, (gridTop + gridBottom) / 2f - (fm.ascent + fm.descent) / 2f, paint)
+            val mid = (gridTop + gridBottom) / 2f
+            // over a picture the words get a band of the strip's colour, so they read whatever is behind them
+            if (theme.backdrop != null) {
+                paint.color = theme.stripBackground
+                val half = (fm.descent - fm.ascent) * 0.5f + 10f * density
+                canvas.drawRect(0f, mid - half, width.toFloat(), mid + half, paint)
+            }
+            paint.color = panelHint
+            canvas.drawText(text, width / 2f, mid - (fm.ascent + fm.descent) / 2f, paint)
             return
         }
         val first = model.rowAt(offset).coerceAtLeast(0)
@@ -312,9 +324,13 @@ class EmojiPanelView(context: Context) : View(context) {
             val top = model.rowTopOf(r) - offset + gridTop
             val s = sections[model.sectionOfRow(r)]
             if (model.isHeader(r)) {
+                if (theme.backdrop != null) {
+                    paint.color = theme.stripBackground
+                    canvas.drawRect(0f, top, width.toFloat(), top + model.headerHeight, paint)
+                }
                 paint.typeface = boldFace
                 paint.textSize = sp(12f)
-                paint.color = theme.hintText
+                paint.color = panelHint
                 paint.textAlign = if (rtlNow) Paint.Align.RIGHT else Paint.Align.LEFT
                 paint.getFontMetrics(fm)
                 val base = top + model.headerHeight / 2f - (fm.ascent + fm.descent) / 2f
@@ -388,7 +404,7 @@ class EmojiPanelView(context: Context) : View(context) {
         // the search pill: an icon and the word
         paint.typeface = Typeface.DEFAULT
         paint.textSize = sp(14f)
-        paint.color = theme.hintText
+        paint.color = fieldHint
         paint.getFontMetrics(fm)
         val label = searchLabel
         val textW = paint.measureText(label)

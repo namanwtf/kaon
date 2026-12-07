@@ -5,7 +5,8 @@ package io.github.namanwtf.kaon.keyboard.theme
  * (see [PhotoThemeStore] for the part that reads and writes files).
  *
  * A chosen photo is cropped to a keyboard-like shape, scaled down to at most [TARGET_LONG] pixels on its long side, lightly
- * blurred and stored once. When the keyboard draws it, it is blurred more if the user asked for that and dimmed ([dim]).
+ * blurred and stored once. When the keyboard draws it, it is blurred more if the user asked for that, and dimmed as it is
+ * drawn (a colour filter, see [BackdropDrawable]; [dim] is the same arithmetic on pixels).
  */
 object PhotoProcessing {
     /** The long side of the stored copy: sharp enough under a blur on a big screen, small on disk (about 100 KB). */
@@ -21,6 +22,15 @@ object PhotoProcessing {
     /** Pictures that claim a side larger than this are refused before anything is decoded. */
     const val MAX_SIDE = 20_000
 
+    /** Pictures of more pixels than this (100 megapixels) are refused before anything is decoded, whatever their sides. */
+    const val MAX_PIXELS = 100_000_000L
+
+    /** At most this many pixels are decoded at once (64 MB as ARGB): a bigger picture is decoded at a smaller sample size. */
+    const val MAX_DECODE_PIXELS = 16_000_000L
+
+    /** The part of the picture that is kept (cropped to the keyboard's shape) must be at least this wide, or it is a smear. */
+    const val MIN_CROP_WIDTH = 256
+
     /** The file is read at most this far (a huge or endless stream is refused, not read into memory). */
     const val MAX_BYTES = 64L * 1024 * 1024
 
@@ -33,8 +43,35 @@ object PhotoProcessing {
     fun check(width: Int, height: Int): Check = when {
         width <= 0 || height <= 0 -> Check.UNREADABLE
         width > MAX_SIDE || height > MAX_SIDE -> Check.TOO_LARGE
+        width.toLong() * height > MAX_PIXELS -> Check.TOO_LARGE
         width < MIN_SIDE || height < MIN_SIDE -> Check.TOO_SMALL
         else -> Check.OK
+    }
+
+    /** Whether the part kept of a [width] x [height] picture (upright) is big enough: [cropRect] at least [MIN_CROP_WIDTH] wide. */
+    fun checkCrop(width: Int, height: Int): Check {
+        val c = cropRect(width, height)
+        return if (c[2] < MIN_CROP_WIDTH || c[3] < MIN_SIDE) Check.TOO_SMALL else Check.OK
+    }
+
+    /**
+     * The sample size to decode a [width] x [height] picture with: enough for the part that is kept ([cropRect], so a long
+     * panorama is not shrunk to a sliver), and never more than [MAX_DECODE_PIXELS] decoded at once.
+     */
+    fun decodeSampleSize(width: Int, height: Int): Int {
+        val c = cropRect(width, height)
+        var s = sampleSize(c[2], c[3])
+        while ((width / s).toLong() * (height / s) > MAX_DECODE_PIXELS) s *= 2
+        return s
+    }
+
+    /** The average colour of an opaque picture (what the photo theme takes its colours from). */
+    fun average(px: IntArray): Int {
+        if (px.isEmpty()) return 0xFF808080.toInt()
+        var r = 0L; var g = 0L; var b = 0L
+        for (c in px) { r += (c shr 16) and 0xFF; g += (c shr 8) and 0xFF; b += c and 0xFF }
+        val n = px.size
+        return (0xFF shl 24) or ((r / n).toInt() shl 16) or ((g / n).toInt() shl 8) or (b / n).toInt()
     }
 
     /** The power of two to decode with so that the long side stays at least [TARGET_LONG] (no more memory than needed). */

@@ -171,4 +171,106 @@ class ThemeSwitchServiceTest {
         // without an outline the edge is the white key or the light background; the outline is darker than both
         assertTrue(KeyboardThemes.luminance(edge) < KeyboardThemes.luminance(KeyboardThemes.kaonLight().background), "an outline at the key's edge")
     }
+
+    // ---- the whole column in every theme (written out for review when KAON_SCREENSHOTS is set) ----
+
+    /** A picture for the photo theme: a bright sky over a meadow, or a night street with a few lights. */
+    private fun photoBytes(bright: Boolean): ByteArray {
+        val w = 1600
+        val h = 900
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        if (bright) {
+            p.shader = android.graphics.LinearGradient(0f, 0f, 0f, h * 0.6f, 0xFF9CCBF2.toInt(), 0xFFE6F2FB.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            c.drawRect(0f, 0f, w.toFloat(), h * 0.6f, p)
+            p.shader = null
+            p.color = 0xFF7DB25A.toInt()
+            c.drawRect(0f, h * 0.6f, w.toFloat(), h.toFloat(), p)
+            p.color = 0xFFFFFFFF.toInt()
+            for (i in 0 until 6) c.drawCircle(200f + i * 240f, 160f + (i % 2) * 80f, 70f, p)
+        } else {
+            p.shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF0B1026.toInt(), 0xFF2A1B3D.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+            p.shader = null
+            for (i in 0 until 14) {
+                p.color = if (i % 3 == 0) 0xFFFFC46B.toInt() else 0xFFF5F5F5.toInt()
+                c.drawCircle(80f + i * 110f, 520f + (i * 37 % 200), 18f + (i % 4) * 6f, p)
+            }
+        }
+        val out = java.io.ByteArrayOutputStream()
+        bmp.compress(Bitmap.CompressFormat.JPEG, 92, out)
+        return out.toByteArray()
+    }
+
+    private fun usePhoto(bright: Boolean, dim: Int = 40) {
+        prefs.photoDim = dim
+        val bytes = photoBytes(bright)
+        val r = io.github.namanwtf.kaon.keyboard.theme.PhotoThemeStore.import({ java.io.ByteArrayInputStream(bytes) }, io.github.namanwtf.kaon.keyboard.theme.PhotoThemeStore.file(app))
+        assertTrue(r is io.github.namanwtf.kaon.keyboard.theme.PhotoThemeStore.Result.Saved, "$r")
+        // a new photo with the same id: step through "" as the settings do
+        prefs.keyboardTheme = ""
+        prefs.keyboardTheme = ThemeGallery.PHOTO
+    }
+
+    @Test
+    fun everyThemeDrawsTheWholeColumnReadably() {
+        val store = io.github.namanwtf.kaon.keyboard.theme.PhotoThemeStore
+        store.executor = java.util.concurrent.Executor { it.run() }
+        store.deliver = { it.run() }
+        // two languages, so the space bar shows its name (the text the reviewer could not read on a backdrop)
+        prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz")
+        prefs.currentLayout = "en_qwerty"
+        val dir = System.getenv("KAON_SCREENSHOTS")?.let { java.io.File(it, "ime").apply { mkdirs() } }
+        val families = LinkedHashMap<io.github.namanwtf.kaon.keyboard.theme.ThemeFamily, MutableList<Pair<String, Bitmap>>>()
+        try {
+            for (g in ThemeGallery.all) {
+                val runs: List<Pair<String, () -> Unit>> = when {
+                    g.id == ThemeGallery.PHOTO -> listOf(
+                        "bright photo, dim 20" to { usePhoto(true, 20) },
+                        "bright photo, dim 40" to { usePhoto(true) },
+                        "dark photo, dim 40" to { usePhoto(false) },
+                        "dark photo, dim 80" to { usePhoto(false, 80) },
+                    )
+                    g.look == io.github.namanwtf.kaon.keyboard.theme.ThemeLook.FOLLOWS_MODE ->
+                        listOf("light" to { prefs.themeMode = ThemeMode.LIGHT; prefs.keyboardTheme = g.id }, "dark" to { prefs.themeMode = ThemeMode.DARK; prefs.keyboardTheme = g.id })
+                    else -> listOf("" to { prefs.keyboardTheme = g.id })
+                }
+                for ((variant, apply) in runs) {
+                    apply()
+                    settle()
+                    startField()
+                    settle()
+                    val bmp = render(root)
+                    assertEquals(0xFF, bmp.getPixel(bmp.width / 2, 1) ushr 24, "${g.id} $variant: the column is painted")
+                    val name = if (variant.isEmpty()) g.id else "${g.id} ($variant)"
+                    families.getOrPut(g.family) { ArrayList() } += name to bmp
+                }
+            }
+        } finally {
+            store.executor = java.util.concurrent.ThreadPoolExecutor(0, 1, 5, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue())
+            store.deliver = { android.os.Handler(Looper.getMainLooper()).post(it) }
+            store.remove(app)
+        }
+        assertEquals(io.github.namanwtf.kaon.keyboard.theme.ThemeFamily.entries.size, families.size)
+        if (dir == null) return
+        // one sheet per family: each keyboard under its name, two across
+        val label = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = 40f; color = 0xFF202124.toInt() }
+        for ((family, shots) in families) {
+            val w = shots.first().second.width
+            val h = shots.maxOf { it.second.height }
+            val cols = 2
+            val rows = (shots.size + cols - 1) / cols
+            val sheet = Bitmap.createBitmap(cols * w + (cols + 1) * 24, rows * (h + 64) + 24, Bitmap.Config.ARGB_8888)
+            val c = Canvas(sheet)
+            c.drawColor(0xFFF1F3F4.toInt())
+            for ((i, shot) in shots.withIndex()) {
+                val x = 24f + (i % cols) * (w + 24)
+                val y = 24f + (i / cols) * (h + 64)
+                c.drawText(shot.first, x, y + 40f, label)
+                c.drawBitmap(shot.second, x, y + 56f, null)
+            }
+            java.io.FileOutputStream(java.io.File(dir, "ime_${family.name.lowercase()}.png")).use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
 }

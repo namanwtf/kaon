@@ -15,7 +15,28 @@ class PhotoProcessingTest {
         assertEquals(PhotoProcessing.Check.TOO_LARGE, PhotoProcessing.check(20_001, 400))
         assertEquals(PhotoProcessing.Check.TOO_LARGE, PhotoProcessing.check(400, 50_000))
         assertEquals(PhotoProcessing.Check.OK, PhotoProcessing.check(64, 64))
-        assertEquals(PhotoProcessing.Check.OK, PhotoProcessing.check(12_000, 9_000))
+        assertEquals(PhotoProcessing.Check.OK, PhotoProcessing.check(10_000, 10_000))
+        // more than 100 megapixels is refused even when each side is within the limit
+        assertEquals(PhotoProcessing.Check.TOO_LARGE, PhotoProcessing.check(12_000, 9_000))
+        assertEquals(PhotoProcessing.Check.TOO_LARGE, PhotoProcessing.check(20_000, 5_001))
+    }
+
+    @Test
+    fun aPanoramaIsRefusedWhenWhatIsKeptOfItWouldBeASliver() {
+        assertEquals(PhotoProcessing.Check.OK, PhotoProcessing.check(20_000, 64), "its header alone is fine")
+        assertEquals(PhotoProcessing.Check.TOO_SMALL, PhotoProcessing.checkCrop(20_000, 64))
+        assertEquals(PhotoProcessing.Check.OK, PhotoProcessing.checkCrop(20_000, 400))
+        assertEquals(PhotoProcessing.Check.OK, PhotoProcessing.checkCrop(256, 256))
+        assertEquals(PhotoProcessing.Check.TOO_SMALL, PhotoProcessing.checkCrop(200, 900), "a narrow portrait keeps a 200 px square")
+    }
+
+    @Test
+    fun theDecodeSampleSizeFollowsTheCropAndCapsTheMemory() {
+        // a long panorama keeps its full height: sampled for the crop, not for the whole width
+        assertEquals(1, PhotoProcessing.decodeSampleSize(20_000, 450))
+        // a 100 megapixel square is decoded at most 16 megapixels at once
+        val s = PhotoProcessing.decodeSampleSize(10_000, 10_000)
+        assertTrue((10_000L / s) * (10_000L / s) <= PhotoProcessing.MAX_DECODE_PIXELS, "sample $s")
     }
 
     @Test

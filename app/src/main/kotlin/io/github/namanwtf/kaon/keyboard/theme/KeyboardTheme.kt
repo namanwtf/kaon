@@ -60,6 +60,9 @@ data class KeyboardTheme(
     /** What a view paints under its keys: the background, or nothing where the keyboard's backdrop shows through. */
     val paintedBackground: Int get() = if (backdrop == null) background else 0
 
+    /** The colour of the navigation bar under the keyboard (below Android 15): the backdrop's bottom edge, or the background. */
+    val navigationBarColor: Int get() = backdrop?.bottomColor ?: background
+
     companion object {
         /** Linear blend of two themes (shape values switch at the half way point). */
         fun blend(a: KeyboardTheme, b: KeyboardTheme, t: Float): KeyboardTheme {

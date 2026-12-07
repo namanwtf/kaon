@@ -3,7 +3,12 @@
 <resources>
     <string name="ui_th_gallery">Theme gallery</string>
     <string name="ui_th_gallery_summary">Pick a look for the keyboard: Kaon, Material You, solid colours, soft gradients, pure black, high contrast, nature or your own photo.</string>
-    <string name="ui_th_gallery_hint">Tap a theme to use it. An open keyboard changes at once. Themes marked Light and dark follow Theme above; the others always look the same.</string>
+    <string name="ui_th_gallery_hint">Tap a theme to use it. The keyboard above and an open keyboard change at once. Themes marked Light and dark follow the Theme setting in Appearance; the others always look the same.</string>
+    <string name="ui_th_title">Themes</string>
+    <string name="ui_th_current">Keyboard theme</string>
+    <string name="ui_th_all">All themes</string>
+    <string name="ui_th_all_summary">Every theme, key borders, corners and spacing, and your own photo.</string>
+    <string name="ui_th_quick_description">Themes to try</string>
     <string name="ui_th_tile_description">%1$s, %2$s</string>
     <string name="ui_th_tile_description_selected">%1$s, %2$s, in use</string>
 
@@ -19,6 +24,7 @@
     <string name="ui_th_look_follows">Light and dark</string>
     <string name="ui_th_look_light">Always light</string>
     <string name="ui_th_look_dark">Always dark</string>
+    <string name="ui_th_look_photo">Matches your photo</string>
 
     <string name="ui_th_name_kaon">Kaon</string>
     <string name="ui_th_name_kaon_violet">Kaon violet</string>
@@ -42,6 +48,7 @@
     <string name="ui_th_name_starlight">Starlight</string>
     <string name="ui_th_name_tide">Tide</string>
     <string name="ui_th_name_linen">Linen</string>
+    <string name="ui_th_name_plum">Plum</string>
     <string name="ui_th_name_photo">Your photo</string>
     <string name="ui_th_add_photo">Add your photo</string>
 
@@ -63,8 +70,9 @@
     <string name="ui_th_photo_choose">Choose a photo</string>
     <string name="ui_th_photo_choose_summary">Opens Android\'s photo picker, so Kaon sees only the picture you pick. Kaon keeps a small, softened copy in its private storage. It is never uploaded or backed up.</string>
     <string name="ui_th_photo_replace">Choose another photo</string>
+    <string name="ui_th_photo_kept_hint">Kept while you look around. If you leave with another theme chosen, Kaon deletes its copy.</string>
     <string name="ui_th_photo_remove">Remove photo</string>
-    <string name="ui_th_photo_remove_summary">Deletes Kaon\'s copy. The keyboard goes back to the look you had before.</string>
+    <string name="ui_th_photo_remove_summary">Deletes Kaon\'s copy. If the photo is in use, the keyboard goes back to its standard look: Kaon, or your wallpaper\'s colours when Material You colours is on.</string>
     <string name="ui_th_photo_dim">Dim photo</string>
     <string name="ui_th_photo_blur">Soften photo</string>
     <string name="ui_th_photo_blur_light">Light</string>
@@ -73,7 +81,7 @@
     <string name="ui_th_photo_needs_photo">Choose a photo first.</string>
     <string name="ui_th_photo_working">Preparing your photo…</string>
     <string name="ui_th_photo_unreadable">That picture could not be opened. Try another one.</string>
-    <string name="ui_th_photo_too_small">That picture is too small. Pick one at least 64 pixels on each side.</string>
+    <string name="ui_th_photo_too_small">That picture is too small or too thin. Pick one at least 256 pixels wide and 64 high.</string>
     <string name="ui_th_photo_too_large">That picture is too large to open. Try another one.</string>
 
     <string name="ui_th_search_corners">Square, small, medium or round keys.</string>

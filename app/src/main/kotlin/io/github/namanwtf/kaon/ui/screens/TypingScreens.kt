@@ -241,7 +241,7 @@ private fun GestureCard(
 }
 
 @Composable
-fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
+fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: () -> Unit) {
     SettingsScaffold(stringResource(R.string.ui_appearance_title), onBack) {
         SectionTitle(stringResource(R.string.ui_ap_section_preview))
         KeyboardPreview(model)
@@ -264,12 +264,13 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             }
             if (Build.VERSION.SDK_INT >= UiThemeSpec.DYNAMIC_MIN_SDK) {
                 RowDivider()
-                // as in 0.1.8 the switch moves the keyboard between Kaon and Material You when one of them is in use
+                // as in 0.1.8 the switch also picks the keyboard's look, until a theme is chosen in the gallery: then it says so
+                val movesKeyboard = model.read { ThemeChoice.dynamicMovesKeyboard(this) }
                 SwitchRow(
                     title = stringResource(R.string.ui_ap_dynamic),
                     checked = model.read { dynamicColor },
-                    onCheckedChange = { ThemeChoice.setDynamic(model.prefs, it) },
-                    summary = stringResource(R.string.ui_ap_dynamic_summary),
+                    onCheckedChange = { model.prefs.dynamicColor = it },
+                    summary = stringResource(if (movesKeyboard) R.string.ui_ap_dynamic_summary else R.string.ui_ap_dynamic_summary_theme),
                 )
             }
             RowDivider()
@@ -289,13 +290,8 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
         }
         }
 
-        // the theme gallery (0.1.9), after the mode its tiles follow: tiles drawn with each theme, the key shape, the user's photo
-        var photoWorking by remember { mutableStateOf(false) }
-        var photoProblem by remember { mutableStateOf<Int?>(null) }
-        val pickPhoto = rememberPhotoPicker(model) { working, problem -> photoWorking = working; photoProblem = problem }
-        ThemeGallerySection(model, pickPhoto)
-        KeyShapeSection(model)
-        PhotoSection(model, pickPhoto, photoWorking, photoProblem)
+        // the theme in use and a few to try (0.1.9); every theme, the key shapes and the photo are on the Themes page
+        ThemeQuickSection(model, onOpenThemes)
 
         SectionTitle(stringResource(R.string.ui_ap_section_size))
         SettingsGroup {

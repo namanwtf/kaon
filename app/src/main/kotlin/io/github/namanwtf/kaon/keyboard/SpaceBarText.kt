@@ -87,21 +87,7 @@ internal object SpaceBarColors {
     const val MAIN_CONTRAST = 4.5
     const val VARIANT_CONTRAST = 3.0
 
-    /** A blend of the key's own text colour into its fill, as far as needed to reach [minContrast] and no further. */
-    fun readable(fill: Int, text: Int, start: Float, minContrast: Double): Int {
-        var f = start
-        var c = io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme.lerpColor(fill, text, f)
-        while (f < 1f && io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes.contrast(c, fill) < minContrast) {
-            f = minOf(1f, f + 0.05f)
-            c = io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme.lerpColor(fill, text, f)
-        }
-        return c
-    }
-
-    fun main(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int = readable(fill(theme), theme.keyText, 0.55f, MAIN_CONTRAST)
-    fun variant(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int = readable(fill(theme), theme.keyText, 0.40f, VARIANT_CONTRAST)
-
-    /** The space bar as it looks: a see-through key of a gallery theme over the theme's background (opaque keys are unchanged). */
-    private fun fill(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int =
-        io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.over(theme.keyFill, theme.background or (0xFF shl 24))
+    /** Worked out against the key over every colour the keyboard's background can show (see [ThemeContrast.spaceBarText]). */
+    fun main(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.spaceBarName(theme)
+    fun variant(theme: io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme): Int = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.spaceBarVariant(theme)
 }

@@ -173,6 +173,9 @@ class SuggestionStripView(context: Context) : View(context) {
 
     private val density = resources.displayMetrics.density
     private var theme: KeyboardTheme = KeyboardThemes.kaonDark()
+    /** The hint colour as it reads on the strip and in the search pill (see ThemeContrast). */
+    private var stripHint = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.stripHint(theme)
+    private var fieldHint = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.fieldHint(theme)
     private var candidates: List<Candidate> = emptyList()
     private val shown = arrayOfNulls<String>(SLOTS)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -446,7 +449,9 @@ class SuggestionStripView(context: Context) : View(context) {
 
     fun setTheme(t: KeyboardTheme) {
         theme = t
-        incognitoIcon.setTint(t.hintText)
+        stripHint = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.stripHint(t)
+        fieldHint = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.fieldHint(t)
+        incognitoIcon.setTint(stripHint)
         toggleIcon.setTint(t.specialKeyText)
         closeIcon.setTint(t.specialKeyText)
         for (d in toolbarIcons) d.setTint(t.specialKeyText)
@@ -964,7 +969,7 @@ class SuggestionStripView(context: Context) : View(context) {
         paint.getFontMetrics(fm)
         val base = searchQueryRect.centerY() - (fm.ascent + fm.descent) / 2f
         val left = searchQueryRect.left + 14f * density
-        paint.color = if (s.query.isEmpty()) theme.hintText else theme.keyText
+        paint.color = if (s.query.isEmpty()) fieldHint else theme.keyText
         canvas.drawText(queryShown, 0, queryShown.length, left, base, paint)
         if (s.query.isNotEmpty()) {
             val cx = left + paint.measureText(queryShown, 0, queryShown.length) + 1f * density
@@ -978,7 +983,7 @@ class SuggestionStripView(context: Context) : View(context) {
         canvas.clipRect(resultsLeft, 0f, width.toFloat(), height.toFloat())
         if (s.results.isEmpty()) {
             if (s.query.isNotEmpty()) {
-                paint.color = theme.hintText
+                paint.color = stripHint
                 paint.textAlign = Paint.Align.LEFT
                 canvas.drawText(s.empty, resultsLeft + 6f * density, base, paint)
                 paint.textAlign = Paint.Align.CENTER
@@ -1026,7 +1031,7 @@ class SuggestionStripView(context: Context) : View(context) {
         val cy = height / 2
         paint.typeface = Typeface.DEFAULT
         paint.textSize = smallPx
-        paint.color = theme.hintText
+        paint.color = stripHint
         val textW = paint.measureText(incognitoLabel)
         val withText = half * 2 + 6f * density + textW
         val free = to - from - 12f * density

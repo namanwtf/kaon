@@ -10,8 +10,15 @@ object SystemPalette {
     /** The Material You palette, or null before Android 12. */
     fun read(context: Context): DynamicPalette? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-        return try {
-            fun c(res: Int) = context.getColor(res)
+        return read { context.getColor(it) }
+    }
+
+    /**
+     * The palette from [c]: the tones 0.1.8 read, then the gallery's extra tones (0.1.9) in a try of their own, so that a
+     * phone that fails on one of those still gets 0.1.8's Material You (its variants then use the nearest tones it has).
+     */
+    internal fun read(c: (Int) -> Int): DynamicPalette? {
+        val base = try {
             DynamicPalette(
                 neutral1_0 = c(android.R.color.system_neutral1_0),
                 neutral1_10 = c(android.R.color.system_neutral1_10),
@@ -31,6 +38,12 @@ object SystemPalette {
                 accent1_600 = c(android.R.color.system_accent1_600),
                 accent1_700 = c(android.R.color.system_accent1_700),
                 accent1_800 = c(android.R.color.system_accent1_800),
+            )
+        } catch (_: Exception) {
+            return null
+        }
+        return try {
+            base.copy(
                 neutral1_400 = c(android.R.color.system_neutral1_400),
                 neutral2_50 = c(android.R.color.system_neutral2_50),
                 neutral2_600 = c(android.R.color.system_neutral2_600),
@@ -51,7 +64,7 @@ object SystemPalette {
                 accent3_800 = c(android.R.color.system_accent3_800),
             )
         } catch (_: Exception) {
-            null
+            base
         }
     }
 

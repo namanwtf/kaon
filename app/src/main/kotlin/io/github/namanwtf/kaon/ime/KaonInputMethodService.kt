@@ -465,8 +465,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             theme = t
             kv.setTheme(t, animateTheme)
             @Suppress("DEPRECATION")
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.window?.navigationBarColor = t.background
-            container?.let { BackdropDrawable.applyTo(it, t) }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.window?.navigationBarColor = t.navigationBarColor
+            // the column's background follows through kv.themeObserver, frame by frame with the fade (set once here, a fade
+            // from a plain theme to a backdrop would replace the backdrop by the fading colour and prepare it a second time)
             applyNavigationBarAppearance(t)
         }
         if (session.numberRow != prefs.numberRow) {

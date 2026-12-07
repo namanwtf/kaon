@@ -82,6 +82,8 @@ class PrefControlsRenderTest {
                 Route.TYPING -> TypingScreen(model) {}
                 Route.GESTURES -> GesturesScreen(model) {}
                 Route.APPEARANCE -> AppearanceScreen(model) {}
+                // the gallery, key shapes and photo moved from Appearance to their own page (changed on purpose, 0.1.9 review)
+                Route.THEMES -> io.github.namanwtf.kaon.ui.screens.ThemesScreen(model) {}
                 Route.LANGUAGES -> LanguagesScreen(model) {}
                 Route.PRIVACY -> PrivacyScreen(model, NoLearnedData, onOpenBackground = {}) {}
                 // the screen the app shows (voice typing built in), with an add-on installed and the model missing, so that the

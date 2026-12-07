@@ -1070,7 +1070,7 @@ class KeyboardView(context: Context) : View(context) {
                 keyPaint.strokeWidth = 0f
             }
             DictationPhase.ERROR -> {
-                val warm = if (theme.isDark) WARM_DARK else WARM_LIGHT
+                val warm = io.github.namanwtf.kaon.keyboard.theme.ThemeContrast.micProblem(theme)
                 drawMicIcon(c, cx, cy, half, warm)
                 val p = micProblem
                 if (p == DictationProblem.ADDON_MISSING || p == DictationProblem.ADDON_UNTRUSTED) {
@@ -2357,8 +2357,6 @@ class KeyboardView(context: Context) : View(context) {
         private const val SPIN_PERIOD_MS = 900L
 
         /** The mic key's colour for a problem, on a dark and on a light key. */
-        private const val WARM_DARK = 0xFFFFA070.toInt()
-        private const val WARM_LIGHT = 0xFFC2410C.toInt()
 
         /** Size of a key's flick hint relative to the key's own text size, and its strongest opacity (the theme's hint colour). */
         private const val FLICK_MAX_ALPHA = 0.9f

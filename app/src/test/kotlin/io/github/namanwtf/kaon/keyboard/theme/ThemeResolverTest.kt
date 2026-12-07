@@ -84,7 +84,7 @@ class ThemeResolverTest {
         val withPhoto = ThemeInputs(ThemeGallery.PHOTO, ThemeMode.LIGHT, false, false, false, null, photo = photo)
         assertEquals(ThemeGallery.PHOTO, ThemeResolver.effectiveId(withPhoto))
         assertEquals(photo, ThemeResolver.resolve(withPhoto).backdrop)
-        assertTrue(ThemeResolver.resolve(withPhoto).isDark, "the photo theme is always dark")
+        assertTrue(ThemeResolver.resolve(withPhoto).isDark, "a mid-grey photo dimmed by 40 % gets dark keys")
     }
 
     @Test
@@ -96,6 +96,7 @@ class ThemeResolverTest {
                 ThemeLook.FOLLOWS_MODE -> { assertFalse(light.isDark, g.id); assertTrue(dark.isDark, g.id) }
                 ThemeLook.ALWAYS_LIGHT -> { assertEquals(light, dark, g.id); assertFalse(light.isDark, g.id) }
                 ThemeLook.ALWAYS_DARK -> { assertEquals(light, dark, g.id); assertTrue(light.isDark, g.id) }
+                ThemeLook.FROM_PHOTO -> assertEquals(light, dark, "${g.id}: the photo decides, not the mode")
             }
         }
     }
@@ -118,7 +119,7 @@ class ThemeResolverTest {
     private val ids019 = listOf(
         "kaon", "kaon_violet", "material_you", "material_you_vibrant", "material_you_muted", "graphite", "sage", "rose", "sand",
         "ocean", "aurora", "dawn", "lagoon", "haze", "black", "black_outline", "high_contrast", "high_contrast_yellow", "dunes",
-        "starlight", "tide", "linen", "photo",
+        "starlight", "tide", "linen", "photo", "plum",
     )
 
     @Test
@@ -178,5 +179,35 @@ class ThemeResolverTest {
         assertEquals(b.backdrop, KeyboardTheme.blend(a, b, 0.6f).backdrop)
         assertEquals(0, b.paintedBackground, "a view leaves the backdrop showing")
         assertEquals(a.background, a.paintedBackground, "and paints its background in the themes of 0.1.8")
+    }
+
+    @Test
+    fun aPhoneThatFailsOnTheExtraTonesStillGetsTheMaterialYouOf018() {
+        val extras = setOf(android.R.color.system_accent2_50, android.R.color.system_accent3_800, android.R.color.system_neutral1_400)
+        val p = SystemPalette.read { res -> if (res in extras) throw IllegalArgumentException("no such colour") else res and 0xFFFFFF or (0xFF shl 24) }
+        val palette = kotlin.test.assertNotNull(p, "the 0.1.8 tones are still read")
+        assertEquals(android.R.color.system_accent1_600 and 0xFFFFFF or (0xFF shl 24), palette.accent1_600)
+        assertEquals(palette.accent1_100, palette.accent2_100, "an extra tone falls back to the nearest one there is")
+        assertNull(SystemPalette.read { throw IllegalArgumentException() }, "no palette at all: Kaon's own look, as in 0.1.8")
+        val full = SystemPalette.read { res -> res and 0xFFFFFF or (0xFF shl 24) }!!
+        assertEquals(android.R.color.system_accent3_800 and 0xFFFFFF or (0xFF shl 24), full.accent3_800)
+    }
+
+    @Test
+    fun theNavigationBarTakesTheBackdropsBottomEdge() {
+        val plain = ThemeGallery.byId("sage")!!.build(true, false, ThemeSources(null, null))
+        assertEquals(plain.background, plain.navigationBarColor, "a plain theme: its background, as in 0.1.8")
+        // aurora's gradient runs at 120 degrees from navy to teal: its bottom edge is the teal end, not the navy fallback
+        val aurora = ThemeGallery.byId("aurora")!!.build(true, false, ThemeSources(null, null))
+        val g = aurora.backdrop as Backdrop.Gradient
+        assertNotEquals(aurora.background, aurora.navigationBarColor)
+        assertTrue(KeyboardThemes.contrast(aurora.navigationBarColor, g.colors.last()) < KeyboardThemes.contrast(aurora.navigationBarColor, g.colors.first()))
+        val dunes = ThemeGallery.byId("dunes")!!.build(false, false, ThemeSources(null, null))
+        assertEquals((dunes.backdrop as Backdrop.Pattern).colors.last(), dunes.navigationBarColor)
+        // the photo: its average colour as drawn (dimmed)
+        val photo = Backdrop.Photo("/p", 1L, 50, PhotoBlur.LIGHT, 0xFF8040C0.toInt())
+        val t = ThemeGallery.byId(ThemeGallery.PHOTO)!!.build(true, false, ThemeSources(null, photo))
+        assertEquals(photo.dimmedAverage, t.navigationBarColor)
+        assertTrue(KeyboardThemes.luminance(photo.dimmedAverage) < KeyboardThemes.luminance(0xFF8040C0.toInt()))
     }
 }

@@ -140,6 +140,22 @@ class SettingsSearchScenarioTest {
         assertTrue("Pure black" in t)
     }
 
+    /** The gallery moved to its own page (0.1.9 review): its rows are found there, and the page by its name. */
+    @Test
+    fun themesAndThePhotoOpenTheThemesPage() {
+        val hits = index().search("themes").map { it.item }
+        val page = hits.first { it.id == "page.themes" }
+        assertEquals(Route.THEMES, page.route)
+        assertEquals("All themes", page.title)
+        for (id in listOf("appearance.gallery", "appearance.key_borders", "appearance.photo_choose", "appearance.photo_dim")) {
+            val e = SettingsRegistry.entries.single { it.id == id }
+            assertEquals(Route.THEMES, e.route, id)
+        }
+        val photo = index().search("photo").map { it.item }
+        assertTrue("Choose a photo" in photo.map { it.title }.take(3), "${photo.map { it.title }}")
+        for (hit in photo.filter { it.id.startsWith("appearance.photo") }) assertEquals(Route.THEMES, hit.route, hit.id)
+    }
+
     @Test
     fun privacyFindsLearnedDataAndUpdates() {
         val t = titles("privacy")

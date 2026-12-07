@@ -1,27 +1,51 @@
 package io.github.namanwtf.kaon.keyboard.theme
 
+import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import java.io.File
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
+import java.util.concurrent.Executor
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+
+/** Where a [BackdropDrawable] gets the photo from: at once when it is ready, else later through [load] (never on its thread). */
+interface PhotoSource {
+    /** The decoded, softened picture for [b] if it is ready (not dimmed: the drawable dims it as it draws). */
+    fun cached(b: Backdrop.Photo): Bitmap?
+
+    /** Prepares [b]'s picture off the main thread and calls [done] on the main thread with it (null when there is none). */
+    fun load(b: Backdrop.Photo, done: (Bitmap?) -> Unit)
+}
 
 /**
  * The user's own photo for the keyboard's background, kept private: it is chosen with the system photo picker (no storage
  * permission), processed once ([PhotoProcessing]) and a small copy is written to the app's no-backup files
- * (`noBackupFilesDir/theme/photo.jpg`), which no backup or device transfer copies (the app also has `allowBackup="false"`).
- * Nothing else is kept: not the original, not its name or place. It never leaves the phone. [remove] deletes it; choosing
- * another theme does that too.
+ * (`noBackupFilesDir/theme/photo.jpg`, with its average colour in `photo.txt`), which no backup or device transfer copies
+ * (the app also has `allowBackup="false"`). Nothing else is kept: not the original, not its name or place. It never leaves
+ * the phone. [remove] deletes it; leaving the gallery with another theme chosen does that too (see ThemeChoice).
+ *
+ * The keyboard draws it from one decoded picture per blur level, prepared on a background thread ([load]) and dropped when
+ * the system asks for memory; the dim is applied as it is drawn, so moving the Dim slider decodes nothing.
  */
-object PhotoThemeStore {
+object PhotoThemeStore : PhotoSource {
     private const val DIR = "theme"
     private const val NAME = "photo.jpg"
+    private const val META = "photo.txt"
     private const val JPEG_QUALITY = 88
+
+    /** The average colour of a photo whose own could not be read: a mid grey (the theme's colours read over any photo). */
+    const val UNKNOWN_AVERAGE = Backdrop.Photo.DEFAULT_AVERAGE
 
     sealed interface Result {
         data class Saved(val width: Int, val height: Int) : Result
@@ -34,19 +58,61 @@ object PhotoThemeStore {
 
     fun exists(context: Context): Boolean = file(context).isFile
 
+    private fun meta(photo: File) = File(photo.parentFile, META)
+
     /** The backdrop of the stored photo with the user's dim and blur, or null when there is none. */
     fun backdrop(context: Context, dimPercent: Int, blur: PhotoBlur): Backdrop.Photo? {
         val f = file(context)
         if (!f.isFile) return null
-        return Backdrop.Photo(f.absolutePath, f.lastModified() * 31 + f.length(), dimPercent.coerceIn(PhotoLimits.MIN_DIM, PhotoLimits.MAX_DIM), blur)
+        watchMemory(context)
+        val stamp = f.lastModified() * 31 + f.length()
+        return Backdrop.Photo(f.absolutePath, stamp, dimPercent.coerceIn(PhotoLimits.MIN_DIM, PhotoLimits.MAX_DIM), blur, averageOf(f, stamp))
     }
 
-    /** Deletes the stored photo (and the picture drawn from it). */
+    private var average: kotlin.Pair<Long, Int>? = null
+
+    /** The stored photo's average colour, read once per photo from `photo.txt` (worked out again if that is missing). */
+    private fun averageOf(f: File, stamp: Long): Int {
+        synchronized(this) { average?.let { if (it.first == stamp) return it.second } }
+        val read = try {
+            meta(f).takeIf { it.isFile }?.readText()?.trim()?.removePrefix("average=#")?.toLong(16)?.toInt()?.or(0xFF shl 24)
+        } catch (_: Exception) {
+            null
+        }
+        val avg = read ?: try {
+            BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = 16 })?.let { bmp ->
+                val px = IntArray(bmp.width * bmp.height)
+                bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+                bmp.recycle()
+                PhotoProcessing.average(px).also { writeMeta(f, it) }
+            }
+        } catch (_: Throwable) {
+            null
+        } ?: UNKNOWN_AVERAGE
+        synchronized(this) { average = stamp to avg }
+        return avg
+    }
+
+    private fun writeMeta(photo: File, avg: Int) {
+        val m = meta(photo)
+        val tmp = File(m.parentFile, "$META.tmp")
+        try {
+            tmp.writeText("average=#%06X\n".format(avg and 0xFFFFFF))
+            if (!tmp.renameTo(m)) { m.delete(); tmp.renameTo(m) }
+        } catch (_: IOException) {
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** Deletes the stored photo, what is known about it, and the pictures drawn from it. */
     fun remove(context: Context) {
         val f = file(context)
         f.delete()
         File(f.parentFile, "$NAME.tmp").delete()
-        synchronized(this) { cache = null }
+        meta(f).delete()
+        File(f.parentFile, "$META.tmp").delete()
+        drop()
     }
 
     /**
@@ -60,6 +126,7 @@ object PhotoThemeStore {
 
     /** [open] gives a fresh stream of the picture each time it is called (it is read for its size, its rotation and its pixels). */
     internal fun import(open: () -> InputStream, target: File): Result {
+        val tmp = File(target.parentFile, "${target.name}.tmp")
         try {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             limited(open()).use { BitmapFactory.decodeStream(it, null, bounds) }
@@ -74,7 +141,12 @@ object PhotoThemeStore {
             } catch (_: Exception) {
                 0
             }
-            val opts = BitmapFactory.Options().apply { inSampleSize = PhotoProcessing.sampleSize(bounds.outWidth, bounds.outHeight) }
+            // the picture as it is seen (upright): what is cropped, and so what decides the sample size and the minimum
+            val turnedSides = rotation == 90 || rotation == 270
+            val uprightW = if (turnedSides) bounds.outHeight else bounds.outWidth
+            val uprightH = if (turnedSides) bounds.outWidth else bounds.outHeight
+            if (PhotoProcessing.checkCrop(uprightW, uprightH) != PhotoProcessing.Check.OK) return Result.TooSmall
+            val opts = BitmapFactory.Options().apply { inSampleSize = PhotoProcessing.decodeSampleSize(uprightW, uprightH) }
             var bmp = limited(open()).use { BitmapFactory.decodeStream(it, null, opts) } ?: return Result.Unreadable
             if (rotation != 0) {
                 val m = Matrix().apply { postRotate(rotation.toFloat()) }
@@ -83,6 +155,10 @@ object PhotoThemeStore {
                 bmp = turned
             }
             val crop = PhotoProcessing.cropRect(bmp.width, bmp.height)
+            if (crop[2] < PhotoProcessing.MIN_SIDE || crop[3] < PhotoProcessing.MIN_SIDE) {
+                bmp.recycle()
+                return Result.TooSmall
+            }
             val size = PhotoProcessing.scaledSize(crop[2], crop[3])
             val cropped = Bitmap.createBitmap(bmp, crop[0], crop[1], crop[2], crop[3])
             val scaled = Bitmap.createScaledBitmap(cropped, size[0], size[1], true)
@@ -94,16 +170,17 @@ object PhotoThemeStore {
             scaled.getPixels(px, 0, w, 0, 0, w, h)
             scaled.recycle()
             PhotoProcessing.boxBlur(px, w, h, PhotoProcessing.LIGHT_BLUR_RADIUS)
+            val avg = PhotoProcessing.average(px)
             val out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
             target.parentFile?.mkdirs()
-            val tmp = File(target.parentFile, "${target.name}.tmp")
             tmp.outputStream().use { if (!out.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)) throw IOException("not written") }
             out.recycle()
             if (!tmp.renameTo(target)) {
                 target.delete()
                 if (!tmp.renameTo(target)) throw IOException("not stored")
             }
-            synchronized(this) { cache = null }
+            writeMeta(target, avg)
+            drop()
             return Result.Saved(w, h)
         } catch (_: OutOfMemoryError) {
             return Result.TooLarge
@@ -111,6 +188,9 @@ object PhotoThemeStore {
             return Result.TooLarge
         } catch (_: Exception) {
             return Result.Unreadable
+        } finally {
+            // whatever happened, no half-written copy is left behind
+            tmp.delete()
         }
     }
 
@@ -137,14 +217,49 @@ object PhotoThemeStore {
 
     // ---- the picture the keyboard draws ----
 
-    private var cache: kotlin.Pair<Backdrop.Photo, Bitmap>? = null
+    private data class Key(val path: String, val stamp: Long, val blur: PhotoBlur)
+
+    private fun keyOf(b: Backdrop.Photo) = Key(b.path, b.stamp, b.blur)
+
+    /** The one decoded picture kept (for the blur in use); the dim is not in it. */
+    private var base: kotlin.Pair<Key, Bitmap>? = null
+    private var loading: Key? = null
+    private val waiting = ArrayList<kotlin.Pair<Key, (Bitmap?) -> Unit>>()
+
+    /** Runs the decoding: one background thread, started when needed and ended a few seconds after the last job. */
+    internal var executor: Executor = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue())
+
+    /** Delivers a finished picture: on the main thread. */
+    internal var deliver: (Runnable) -> Unit = { Handler(Looper.getMainLooper()).post(it) }
+
+    override fun cached(b: Backdrop.Photo): Bitmap? = synchronized(this) { base?.takeIf { it.first == keyOf(b) }?.second }
+
+    override fun load(b: Backdrop.Photo, done: (Bitmap?) -> Unit) {
+        val key = keyOf(b)
+        synchronized(this) {
+            base?.let { if (it.first == key) { val bmp = it.second; deliver { done(bmp) }; return } }
+            waiting += key to done
+            if (loading == key) return
+            loading = key
+        }
+        executor.execute {
+            val bmp = decode(b)
+            val callbacks: List<(Bitmap?) -> Unit>
+            synchronized(this) {
+                if (bmp != null) base = key to bmp
+                if (loading == key) loading = null
+                callbacks = waiting.filter { it.first == key }.map { it.second }
+                waiting.removeAll { it.first == key }
+            }
+            deliver { for (c in callbacks) c(bmp) }
+        }
+    }
 
     /**
-     * The stored photo dimmed and blurred as [b] says, ready to draw (scaled to the keyboard with filtering). Made once and kept
-     * for the next view (a fold or unfold makes new views); null when the file is gone or unreadable.
+     * Reads the stored photo for [b]'s blur: a stronger blur decodes a smaller picture and softens it once more (drawn scaled
+     * up with filtering). Null when the file is gone or unreadable. Slow (10 to 20 ms): never on the main thread but in tests.
      */
-    fun picture(b: Backdrop.Photo): Bitmap? {
-        synchronized(this) { cache?.let { if (it.first == b) return it.second } }
+    internal fun decode(b: Backdrop.Photo): Bitmap? {
         val f = File(b.path)
         if (!f.isFile) return null
         val down = PhotoProcessing.blurDownscale(b.blur)
@@ -153,15 +268,42 @@ object PhotoThemeStore {
         } catch (_: OutOfMemoryError) {
             null
         } ?: return null
+        if (down == 1) return src
         val w = src.width
         val h = src.height
         val px = IntArray(w * h)
         src.getPixels(px, 0, w, 0, 0, w, h)
         src.recycle()
-        if (down > 1) PhotoProcessing.boxBlur(px, w, h, 2, passes = 2)
-        PhotoProcessing.dim(px, b.dimPercent)
-        val out = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
-        synchronized(this) { cache = b to out }
-        return out
+        PhotoProcessing.boxBlur(px, w, h, 2, passes = 2)
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     }
+
+    /** Forgets the decoded picture (the views keep theirs until they are drawn with another). */
+    internal fun drop() {
+        synchronized(this) { base = null }
+    }
+
+    /** The application the memory callback is registered with (one per process; tests make a new one each time). */
+    private var watching: java.lang.ref.WeakReference<Context>? = null
+
+    /** Drops the decoded picture when the system is short of memory or the keyboard has been in the background a while. */
+    private fun watchMemory(context: Context) {
+        val app = context.applicationContext
+        if (watching?.get() === app) return
+        watching = java.lang.ref.WeakReference(app)
+        app.registerComponentCallbacks(object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) {
+                if (shouldDrop(level)) drop()
+            }
+            override fun onConfigurationChanged(newConfig: Configuration) = Unit
+            @Deprecated("Deprecated in Java")
+            override fun onLowMemory() = drop()
+        })
+    }
+
+    /** UI_HIDDEN (the keyboard just went away) keeps it, so showing the keyboard again draws at once; anything stronger drops it. */
+    @Suppress("DEPRECATION")
+    internal fun shouldDrop(level: Int): Boolean =
+        level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+            level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 }

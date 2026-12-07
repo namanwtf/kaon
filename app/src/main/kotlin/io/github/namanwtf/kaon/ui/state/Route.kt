@@ -18,7 +18,8 @@ enum class Route(val id: String) {
 
     // new screens go at the end, so that the order of the routes above (and what depends on it) never changes
     BACKGROUND("background"),
-    SEARCH("search");
+    SEARCH("search"),
+    THEMES("themes");
 
     companion object {
         fun fromId(id: String): Route? = entries.firstOrNull { it.id == id }
