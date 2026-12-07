@@ -18,6 +18,9 @@ object KaonPrediction {
     private var dictionaries: KdicDictionaries? = null
     private var store: UserDictionaryStore? = null
 
+    /** Changes when a learned word is forgotten or everything learned is cleared (the swipe words are read again). */
+    private val learnedEpoch = java.util.concurrent.atomic.AtomicLong()
+
     @Synchronized
     fun dictionaries(context: Context): KdicDictionaries =
         dictionaries ?: KdicDictionaries(AssetDictionarySource(context.applicationContext.assets)).also { dictionaries = it }
@@ -32,8 +35,14 @@ object KaonPrediction {
             store = it
             val app = context.applicationContext
             it.addClearListener(object : UserDictionaryStore.ClearListener {
-                override fun onForgotten(word: String) {}
-                override fun onClearedAll() = TouchModelStore.get(app).reset()
+                override fun onForgotten(word: String) {
+                    learnedEpoch.incrementAndGet()
+                }
+
+                override fun onClearedAll() {
+                    learnedEpoch.incrementAndGet()
+                    TouchModelStore.get(app).reset()
+                }
             })
         }
 
@@ -64,7 +73,7 @@ object KaonPrediction {
     fun swipeWordSource(context: Context): SwipeWordSource {
         val app = context.applicationContext
         val prefs = KaonPrefs.from(app)
-        return LearnedSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), enabled = { prefs.learnNames }) { languageId ->
+        return LearnedSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), enabled = { prefs.learnNames }, epoch = { learnedEpoch.get() }) { languageId ->
             learnedData(app).dictionary(KdicDictionaries.languageOf(languageId)).learnedWordFrequencies()
         }
     }

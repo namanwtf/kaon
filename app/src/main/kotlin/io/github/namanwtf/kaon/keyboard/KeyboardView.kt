@@ -1371,8 +1371,7 @@ class KeyboardView(context: Context) : View(context) {
         // A swipe is under way (the first finger has left its key) and another finger lands: a resting thumb or palm, not a
         // keystroke. It is tracked so that its lift is understood, but it types nothing and the swipe goes on.
         val restingFinger = activePointers > 0 && swipeUnderWay(t)
-        val tk = touchKeys
-        var k = if (restingFinger) -1 else if (tk != null) tk.keyAt(x, y) else geometry.keyAt(x, y)
+        var k = if (restingFinger) -1 else keyUnder(x, y)
         if (k >= l.keys.size) k = -1 // the geometry can lag behind the page for a moment
         t.active = true
         t.pointerId = id
@@ -1542,12 +1541,18 @@ class KeyboardView(context: Context) : View(context) {
         followFinger(t, x, y)
     }
 
+    /** The key at ([x], [y]): with "Learn how you type" its learned edges, the same answer a touch going down there gets. */
+    private fun keyUnder(x: Float, y: Float): Int {
+        val tk = touchKeys
+        return if (tk != null) tk.keyAt(x, y) else geometry.keyAt(x, y)
+    }
+
     /** Slides the press to a neighbouring key, but only once the finger is clearly outside the pressed one. */
     private fun followFinger(t: Tracker, x: Float, y: Float) {
         val old = t.keyIndex
         val oldKey = t.key ?: return
         if (!(oldKey.isTypingKey || oldKey.type == KeyType.SPACE)) return
-        val nk = geometry.keyAt(x, y)
+        val nk = keyUnder(x, y)
         if (nk >= 0 && nk != old && !geometry.isNear(old, x, y, hysteresis)) {
             val l = layout ?: return
             if (!(l.keys[nk].isTypingKey || l.keys[nk].type == KeyType.SPACE)) return
@@ -1615,7 +1620,7 @@ class KeyboardView(context: Context) : View(context) {
                         // no word (a stroke too short for the decoder, swipe typing gone): it was typing, so type the key under
                         // the finger, like a slide to a neighbouring key; never a key with an action of its own
                         clearTrail()
-                        val nk = geometry.keyAt(x, y).takeIf { it in l.keys.indices }
+                        val nk = keyUnder(x, y).takeIf { it in l.keys.indices }
                         val under = nk?.let { l.keys[it] }
                         val typed = if (under != null && (under.isTypingKey || under.type == KeyType.SPACE)) under else t.downKey
                         typed?.let { commitKey(it) }

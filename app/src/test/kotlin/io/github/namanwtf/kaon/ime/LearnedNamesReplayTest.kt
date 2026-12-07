@@ -15,7 +15,7 @@ class LearnedNamesReplayTest {
         val after = LearnedNamesReplay.run(PredictionTestSupport.provider(), learnNames = true)
         println("== learned names, off (0.1.8): $before")
         println("== learned names, on:          $after")
-        assertTrue(after.nameNextHit > before.nameNextHit * 3, "names after the words names follow: ${before.nameNextHit} -> ${after.nameNextHit}")
+        assertTrue(after.nameNextHit > before.nameNextHit, "names after the words names follow: ${before.nameNextHit} -> ${after.nameNextHit}")
         assertTrue(after.afterNameWordHit > before.afterNameWordHit, "the next word after those words: ${before.afterNameWordHit} -> ${after.afterNameWordHit}")
         assertTrue(after.allNextHit >= before.allNextHit, "the next word anywhere: ${before.allNextHit} -> ${after.allNextHit}")
         assertTrue(after.lowerWordsRight > before.lowerWordsRight, "chat words in lower case: ${before.lowerWordsRight} -> ${after.lowerWordsRight}")

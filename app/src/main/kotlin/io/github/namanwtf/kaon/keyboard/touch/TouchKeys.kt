@@ -19,8 +19,11 @@ import io.github.namanwtf.kaon.keyboard.KeyboardLayout
  * **Learning.** The keyboard view reports each plain tap on a letter key ([onTap]: the touch went down and up on the same key,
  * not a slide, a swipe, a flick or a long press), each backspace ([onDelete]), and the typing logic reports how each word ended
  * ([onWordEnded]). The taps of a word are learned only when the word was finished as it was typed (not auto-corrected, not
- * replaced by a suggestion, a flick word or an emoji), every letter of it came from such taps, nothing was backspaced while it
- * was typed, and the next word was begun without a backspace in between (or the field was left). Where [recording] is off
+ * replaced by a suggestion, a flick word or an emoji), it is a real word (in the dictionary or learned: a slip left in the
+ * text, with auto-correction off or in a name field, would teach the keyboard to make the same slip), every letter of it came
+ * from such taps on one keyboard (the same layout and width), nothing was backspaced while it was typed, and the next word
+ * was begun without the text being changed in between (a backspace, an undo, the cursor moved; [onDelete]) or the field was
+ * left. Where [recording] is off
  * (password, incognito and no-learning fields, the incognito switch, fields where Kaon does not learn words) taps are not even
  * kept in memory.
  *
@@ -68,6 +71,8 @@ class TouchKeys(
     private val pendingY = FloatArray(MAX_WORD)
     private var pendingCount = 0
     private var pendingSpoilt = false
+    /** The profile the word's first tap was on: a fold or a language switch in the middle of a word spoils the word. */
+    private var pendingProfile: String? = null
 
     // the last finished word, learned once the next word begins without a backspace
     private val stagedLabel = arrayOfNulls<String>(MAX_WORD)
@@ -198,7 +203,8 @@ class TouchKeys(
             pendingSpoilt = true
             return
         }
-        if (pendingCount >= MAX_WORD) {
+        if (pendingCount == 0) pendingProfile = profileName
+        if (pendingCount >= MAX_WORD || pendingProfile != profileName) {
             pendingSpoilt = true
             return
         }
@@ -208,7 +214,10 @@ class TouchKeys(
         pendingCount++
     }
 
-    /** Backspace: neither the word being typed nor the one just finished is learned. */
+    /**
+     * Backspace, or the text changed other than by typing (an undo, the cursor moved): neither the word being typed nor the one
+     * just finished is learned.
+     */
     fun onDelete() {
         stagedCount = 0
         if (pendingCount > 0) pendingSpoilt = true
@@ -216,16 +225,20 @@ class TouchKeys(
 
     /**
      * The typing logic finished the word [word]; [asTyped] is false when what went into the field is not what was typed (an
-     * auto-correction, a suggestion, a flick word). The taps of the word are kept for learning if they spell it exactly.
+     * auto-correction, a suggestion, a flick word); [known] is true when the word is a real word (dictionary or learned). The
+     * taps of the word are kept for learning if they spell it exactly. A word replaced by something else also drops the word
+     * finished before (a correction picked for a word the user went back to).
      */
-    fun onWordEnded(word: CharSequence, asTyped: Boolean) {
-        val ok = enabled && recording && asTyped && !pendingSpoilt && pendingCount > 0 && profileName != null && spells(word)
+    fun onWordEnded(word: CharSequence, asTyped: Boolean, known: Boolean) {
+        if (!asTyped) stagedCount = 0
+        val ok = enabled && recording && asTyped && known && !pendingSpoilt && pendingCount > 0 && pendingProfile != null &&
+            pendingProfile == profileName && spells(word)
         if (ok) {
             for (i in 0 until pendingCount) {
                 stagedLabel[i] = pendingLabel[i]; stagedX[i] = pendingX[i]; stagedY[i] = pendingY[i]
             }
             stagedCount = pendingCount
-            stagedProfile = profileName
+            stagedProfile = pendingProfile
         }
         pendingCount = 0
         pendingSpoilt = false
@@ -261,7 +274,8 @@ class TouchKeys(
         val n = stagedCount
         stagedCount = 0
         if (name == null || n == 0) return
-        val p = if (name == profileName && profile != null) profile!! else model.profile(name)
+        // asked of the model each time: it marks the profile used (so the one typed on most is never the one dropped)
+        val p = model.profile(name)
         for (i in 0 until n) model.learn(p, stagedLabel[i]!!, stagedX[i], stagedY[i])
         onLearned()
     }

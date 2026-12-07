@@ -277,7 +277,7 @@ class SwipeTypingController(
     private fun keyOf(layout: SwipeLayout, lang: String) = lang + "|" + String(layout.letters)
 
     private fun lexiconFor(w: Worker, layout: SwipeLayout, lang: String): SwipeLexicon {
-        val key = keyOf(layout, lang)
+        val key = keyOf(layout, lang) + "|" + words.version(lang)
         val cached = w.lexicon
         if (cached != null && key == w.lexiconKey) return cached
         val built = SwipeLexiconBuilder.build(layout.letters, words.load(lang))

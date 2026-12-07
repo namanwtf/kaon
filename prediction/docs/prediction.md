@@ -175,7 +175,7 @@ fewer rewrites of correct words (numbers below), and the net gain on longer word
   is off. Cleared by "Clear learned words"; listed on Settings > Privacy > See learned words, where each can be removed (also for a
   typed word that is a dictionary word, which is not a learned word). Plain words only.
 * **Names and places** ("Learn names and places", on by default; off is 0.1.8): a capital the start of a sentence gave is not a vote
-  for a learned word's case, the user's names are offered after the words names follow in their own typing (`N` lines in
+  for a learned word's case, the user's names are offered after the words names mostly follow in their own typing (`N` lines in
   `userdict_<lang>.txt`, ignored by older versions), and learned words reach the swipe lexicon. See `docs/LEARNING_STYLE.md`.
 * **Words the user typed twice** are never corrected (learned words, as before); capitalised, ALL-CAPS and mixed-case words
   (camelCase) are never corrected (as before; now covered by tests).

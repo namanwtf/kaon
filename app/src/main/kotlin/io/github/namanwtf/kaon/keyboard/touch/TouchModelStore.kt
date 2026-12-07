@@ -134,7 +134,7 @@ class TouchModelStore(
         return Summary(model.profileNames.size, model.totalTaps)
     }
 
-    data class Summary(val keyboards: Int, val taps: Int)
+    data class Summary(val keyboards: Int, val taps: Long)
 
     companion object {
         const val FILE_NAME = "touch_model.txt"

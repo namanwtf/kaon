@@ -13,14 +13,22 @@ import java.util.Locale
  * half as much. All the keys of a profile together also keep one average, so a thumb that lands low on every key is learned
  * quickly, before each key has enough taps of its own.
  *
- * What is stored: per profile its name (layout id and width class, for example `en_qwerty|w416`), the day it was last used, and per
- * letter key six numbers. No text, no order of taps, no time of day. The file is [serialize]'s text, at most a few kilobytes.
+ * What is stored: per profile its name (layout id and width class, for example `en_qwerty|w416`), the day it was last used, how
+ * many taps it learned from, and per letter key six numbers, the keys in alphabetical order. No text, no order of taps or of
+ * keys, no time of day. The file is [serialize]'s text, at most a few tens of kilobytes.
+ *
+ * At most [MAX_PROFILES] profiles are kept; when another is needed, the one used longest ago goes (asking for a profile with
+ * [find] or [profile] counts as using it).
  *
  * The keyboard learns and reads on the main thread; [TouchModelStore] serializes on its saving thread. The methods that change
- * the profiles or read them whole are synchronized; the keyboard's reads of one profile's numbers are not (a number read while
- * another tap is learned is merely one tap old).
+ * the profiles or read them whole are synchronized ([serialize] only while it copies the numbers); the keyboard's reads of one
+ * profile's numbers are not (a number read while another tap is learned is merely one tap old).
  */
-class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / MILLIS_PER_DAY }) {
+class TouchModel(private val clock: Clock = Clock { System.currentTimeMillis() / MILLIS_PER_DAY }) {
+    /** Today's day number (days since the epoch). A plain interface, so asking it allocates nothing (no boxed Long). */
+    fun interface Clock {
+        fun day(): Long
+    }
 
     /** The statistics of one layout on one keyboard width. Slot [GLOBAL] is all keys together. */
     class Profile internal constructor(val name: String, var lastDay: Long) {
@@ -31,6 +39,10 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
         internal val varX = FloatArray(MAX_KEYS + 1)
         internal val varY = FloatArray(MAX_KEYS + 1)
         internal var keys = 0
+
+        /** Taps learned from, not decayed and not capped (the settings show it). */
+        var taps = 0L
+            internal set
 
         /** Changes every time something is learned, so a reader can tell its cached numbers are stale. */
         var version = 0L
@@ -84,7 +96,22 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
         internal fun add(slot: Int, dx: Float, dy: Float) {
             update(slot, dx, dy)
             update(GLOBAL, dx, dy)
+            taps++
             version++
+        }
+
+        /** A copy of the numbers, for writing them out without holding the model. */
+        internal fun copy(): Profile {
+            val c = Profile(name, lastDay)
+            System.arraycopy(labels, 0, c.labels, 0, MAX_KEYS)
+            System.arraycopy(weight, 0, c.weight, 0, MAX_KEYS + 1)
+            System.arraycopy(meanX, 0, c.meanX, 0, MAX_KEYS + 1)
+            System.arraycopy(meanY, 0, c.meanY, 0, MAX_KEYS + 1)
+            System.arraycopy(varX, 0, c.varX, 0, MAX_KEYS + 1)
+            System.arraycopy(varY, 0, c.varY, 0, MAX_KEYS + 1)
+            c.keys = keys
+            c.taps = taps
+            return c
         }
 
         private fun update(slot: Int, dx: Float, dy: Float) {
@@ -106,7 +133,8 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
         }
     }
 
-    private val profiles = LinkedHashMap<String, Profile>()
+    /** In order of use: the least recently used first (an access-ordered map; a lookup moves an entry to the end, allocating nothing). */
+    private val profiles = LinkedHashMap<String, Profile>(16, 0.75f, true)
 
     /** Changes with every change of the model (learning, reset, load), so the keyboard knows when to read it again. */
     @Volatile
@@ -120,11 +148,14 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
     @get:Synchronized
     val isEmpty: Boolean get() = profiles.isEmpty()
 
-    /** How many taps (decayed) everything learned is made of, over all profiles; for the settings. */
+    /** How many taps everything learned comes from, over all profiles; for the settings. */
     @get:Synchronized
-    val totalTaps: Int get() = profiles.values.sumOf { it.weightOf(GLOBAL).toDouble() }.toInt()
+    val totalTaps: Long get() = profiles.values.sumOf { it.taps }
 
-    /** The profile called [name], or null when nothing was learned for it. Marks it used today (older data fades first). */
+    /**
+     * The profile called [name], or null when nothing was learned for it. Marks it used: today (older data fades first), and as
+     * the most recently used profile, the last to be dropped.
+     */
     @Synchronized
     fun find(name: String): Profile? {
         val p = profiles[name] ?: return null
@@ -132,15 +163,17 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
         return p
     }
 
-    /** The profile called [name], made when missing (the least recently used one is dropped beyond [MAX_PROFILES]). */
+    /**
+     * The profile called [name], made when missing (the least recently used one is dropped beyond [MAX_PROFILES]); marked used
+     * as by [find]. No allocation when it exists.
+     */
     @Synchronized
     fun profile(name: String): Profile {
-        profiles.remove(name)?.let {
-            profiles[name] = it // most recently used last
+        profiles[name]?.let {
             age(it)
             return it
         }
-        val p = Profile(name, clock())
+        val p = Profile(name, clock.day())
         profiles[name] = p
         while (profiles.size > MAX_PROFILES) profiles.remove(profiles.keys.first())
         version++
@@ -168,7 +201,7 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
     }
 
     private fun age(p: Profile) {
-        val today = clock()
+        val today = clock.day()
         val days = today - p.lastDay
         if (days > 0) {
             p.fade(Math.pow(0.5, days / HALF_LIFE_DAYS).toFloat())
@@ -177,15 +210,19 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
         }
     }
 
-    /** The model as a small UTF-8 text file (see [load]). */
-    @Synchronized
+    /**
+     * The model as a small UTF-8 text file (see [load]). The numbers are copied under the lock and written out after it, so
+     * the keyboard never waits for the formatting. The keys of a profile are written in alphabetical order, so the file does
+     * not tell which letters were typed first.
+     */
     fun serialize(): ByteArray {
+        val copies = synchronized(this) { profiles.values.map { it.copy() } }
         val sb = StringBuilder()
         sb.append(HEADER).append('\n')
-        for (p in profiles.values) {
-            sb.append("P\t").append(p.name).append('\t').append(p.lastDay).append('\n')
+        for (p in copies) {
+            sb.append("P\t").append(p.name).append('\t').append(p.lastDay).append('\t').append(p.taps).append('\n')
             sb.append("G\t").append(stats(p, GLOBAL)).append('\n')
-            for (i in 0 until p.keys) sb.append("K\t").append(p.labels[i]).append('\t').append(stats(p, i)).append('\n')
+            for (i in (0 until p.keys).sortedBy { p.labels[it] }) sb.append("K\t").append(p.labels[i]).append('\t').append(stats(p, i)).append('\n')
         }
         return sb.toString().toByteArray(Charsets.UTF_8)
     }
@@ -203,14 +240,17 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
         val lines = String(bytes, Charsets.UTF_8).lineSequence().iterator()
         require(lines.hasNext() && lines.next().trimEnd('\r') == HEADER) { "not a Kaon touch model" }
         profiles.clear()
-        val today = clock()
+        val today = clock.day()
         var p: Profile? = null
         while (lines.hasNext()) {
             val f = lines.next().trimEnd('\r').split('\t')
             try {
                 when (f[0]) {
                     "P" -> p = if (f.size >= 3 && f[1].length in 1..MAX_NAME && profiles.size < MAX_PROFILES) {
-                        Profile(f[1], f[2].toLong().coerceIn(today - MAX_AGE_DAYS, today)).also { profiles[it.name] = it }
+                        Profile(f[1], f[2].toLong().coerceIn(today - MAX_AGE_DAYS, today)).also {
+                            it.taps = f.getOrNull(3)?.toLongOrNull()?.coerceIn(0L, MAX_TAPS) ?: 0L
+                            profiles[it.name] = it
+                        }
                     } else null
                     "G" -> if (p != null && f.size >= 6) read(p, GLOBAL, f, 1)
                     "K" -> if (p != null && f.size >= 7 && f[1].length in 1..MAX_LABEL) {
@@ -243,8 +283,11 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
         const val MAX_KEYS = 64
         internal const val GLOBAL = MAX_KEYS
 
-        /** Layouts and widths remembered; the least recently used goes first. */
-        const val MAX_PROFILES = 8
+        /**
+         * Layouts and widths remembered; the least recently used goes first. A foldable alone can use eight (two screens, upright
+         * and sideways, two languages), and one-handed and split-screen widths add to it.
+         */
+        const val MAX_PROFILES = 12
 
         /** Past this many taps a key's average stops speeding up: it keeps adapting, slowly. */
         const val MAX_WEIGHT = 120f
@@ -270,8 +313,9 @@ class TouchModel(private val clock: () -> Long = { System.currentTimeMillis() / 
         private const val MAX_AGE_DAYS = 36_500L
         private const val MAX_NAME = 80
         private const val MAX_LABEL = 8
+        private const val MAX_TAPS = 1_000_000_000L
 
-        /** Far more than [serialize] ever writes (8 profiles of 64 keys is about 30 KB). */
+        /** Far more than [serialize] ever writes (12 profiles of 64 keys is about 45 KB). */
         const val MAX_FILE_BYTES = 256 * 1024
     }
 }

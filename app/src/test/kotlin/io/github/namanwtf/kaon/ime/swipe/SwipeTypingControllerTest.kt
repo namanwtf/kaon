@@ -46,8 +46,11 @@ class SwipeTypingControllerTest {
         assertTrue(done.await(30, TimeUnit.SECONDS), "the worker finished its jobs")
     }
 
+    @Volatile private var wordsVersion = 0L
+
     private val source = object : SwipeWordSource {
         override fun isAvailable(languageId: String) = languageId.startsWith("en_")
+        override fun version(languageId: String) = wordsVersion
         override fun load(languageId: String): List<Pair<String, Int>> {
             loads.incrementAndGet()
             return seedWords
@@ -252,6 +255,22 @@ class SwipeTypingControllerTest {
         assertEquals(1, engines.get())
         assertEquals(1, loads.get())
         assertEquals(1, executors.size)
+    }
+
+    @Test
+    fun theLexiconIsBuiltAgainWhenTheWordsChange() {
+        enable()
+        swipe("hello")
+        await()
+        assertEquals(1, loads.get())
+        wordsVersion = 1 // a learned word was forgotten
+        swipe("world")
+        await()
+        assertEquals(2, loads.get(), "the next swipe reads the words again")
+        swipe("hello")
+        await()
+        assertEquals(2, loads.get(), "and then keeps them")
+        assertEquals(1, engines.get(), "the model is not loaded again")
     }
 
     @Test

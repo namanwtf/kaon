@@ -121,6 +121,6 @@ class TouchStyleServiceTest {
         service.onConfigurationChanged(Configuration(app.resources.configuration))
         val second = service.onCreateInputView() as ViewGroup
         assertSame(touch, keyboard(second).touchKeys, "the fold or unfold does not lose what was learned")
-        assertEquals(0, TouchModelStore.get(app).summary().taps)
+        assertEquals(0L, TouchModelStore.get(app).summary().taps)
     }
 }

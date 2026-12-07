@@ -162,8 +162,8 @@ private fun LearningRows(model: PrefsModel) {
     ActionRow(
         title = stringResource(R.string.ui_learn_touch_reset),
         summary = when {
-            resets > 0 && (learned == null || learned.taps == 0) -> stringResource(R.string.ui_learn_touch_reset_done)
-            learned == null || learned.taps == 0 -> stringResource(R.string.ui_learn_touch_reset_empty)
+            resets > 0 && (learned == null || learned.taps == 0L) -> stringResource(R.string.ui_learn_touch_reset_done)
+            learned == null || learned.taps == 0L -> stringResource(R.string.ui_learn_touch_reset_empty)
             else -> stringResource(R.string.ui_learn_touch_reset_summary, learned.taps, learned.keyboards)
         },
         onClick = { confirm = true },

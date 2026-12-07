@@ -11,6 +11,9 @@ interface SwipeWordSource {
 
     /** (word, frequency 0..255) pairs. Called on the swipe worker thread; may take a few milliseconds. */
     fun load(languageId: String): List<Pair<String, Int>>
+
+    /** Changes when [load] would give other words (a learned word forgotten, a setting changed): the lexicon is built again. Cheap. */
+    fun version(languageId: String): Long = 0L
 }
 
 /**

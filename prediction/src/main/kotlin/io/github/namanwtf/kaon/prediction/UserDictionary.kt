@@ -78,8 +78,11 @@ class UserDictionary(
     private val bigrams = HashMap<String, HashMap<String, Entry>>()
     private var bigramCount = 0
 
-    /** How often a word ("hi", "with") was followed by one of the user's names (see [learnNameAfter]), by that word. */
-    private val nameContexts = HashMap<String, Entry>()
+    /** A word names followed: how often a name came after it, and how often any word did since the first name (both decaying). */
+    private class NameContext(var names: Float, var total: Float, var lastDay: Long)
+
+    /** By the word before ("hi", "with", "to"); see [learnNameAfter]. */
+    private val nameContexts = HashMap<String, NameContext>()
 
     // -----------------------------------------------------------------------------------------------------------------
     // Learning
@@ -189,40 +192,53 @@ class UserDictionary(
     }
 
     /**
-     * Call after [learnTypedWord] / [learnPick] for a word typed after [previousIn] in the same sentence: if the word ([nameIn],
-     * as typed, with its capital) is one of the user's names (a learned word written with a capital first letter), counts
-     * [previousIn] as a word names follow ("hi", "with", "to"...). Learned from the user's own typing, in any language; only the
-     * previous word and a weight are kept (the names are the learned words themselves). See [namesAfter].
+     * Call after [learnTypedWord] / [learnPick] for every word ([wordIn], as typed) that followed [previousIn] in the same
+     * sentence. When the word is one of the user's names (a learned word written with a capital first letter), [previousIn] is
+     * counted as a word names follow ("hi", "with", "to"...); from then on every word after it is counted too, so the share of
+     * names after it is known ([namesAfter]). Learned from the user's own typing, in any language; only the previous word and
+     * two decaying counts are kept (the names are the learned words themselves).
      */
     @Synchronized
-    fun learnNameAfter(previousIn: String, nameIn: String) {
+    fun learnNameAfter(previousIn: String, wordIn: String) {
         if (!learningEnabled) return
         val previous = nfc(previousIn)
-        val name = nfc(nameIn)
-        if (previous.isEmpty() || !acceptableInPair(previous) || !startCapital(name)) return
-        val e = words[lower(name)] ?: return
-        if (!isName(e)) return
+        if (previous.isEmpty() || !acceptableInPair(previous)) return
         val key = lower(previous)
-        val today = clock()
+        val word = nfc(wordIn)
+        val e = words[lower(word)]
+        val name = e != null && startCapital(word) && isName(e)
         val c = nameContexts[key]
-        if (c != null) touch(c, today, 1f) else nameContexts[key] = Entry(1f, today, false, key, 0, 0)
-        if (nameContexts.size > MAX_NAME_CONTEXTS) {
-            nameContexts.entries.minByOrNull { effective(it.value, today) }?.let { nameContexts.remove(it.key) }
+        if (c == null && !name) return
+        val today = clock()
+        if (c == null) {
+            nameContexts[key] = NameContext(1f, 1f, today)
+            if (nameContexts.size > MAX_NAME_CONTEXTS) {
+                nameContexts.entries.minByOrNull { effectiveNames(it.value, today) }?.let { nameContexts.remove(it.key) }
+            }
+            return
         }
+        val f = decay(c.lastDay, today)
+        c.names = minOf(config.maxWeight, c.names * f + if (name) 1f else 0f)
+        c.total = minOf(config.maxWeight * NAME_TOTAL_ROOM, c.total * f + 1f)
+        c.lastDay = today
     }
 
     /**
-     * The user's names to offer after [previous] (see [learnNameAfter]): nothing unless names followed [previous] at least
-     * [Config.learnThreshold] times; then the strongest names, at most [limit], each with how many times it would be expected
-     * to have followed [previous] (the word's share of all names times the count), on the scale of [followersOf]'s weights.
+     * The user's names to offer after [previous] (see [learnNameAfter]), at most [limit], strongest first, each with its
+     * probability of coming next: the share of names after [previous] (names / (all words after it + [NAME_PRIOR]), so a few
+     * sightings count for little) times the name's share of all the user's names. Nothing until names followed [previous] at
+     * least [Config.learnThreshold] times and make at least [MIN_NAME_SHARE] of what follows it. The probability is on the
+     * scale of the dictionaries' word pairs, so a name only beats a common follower when it is as likely.
      */
     @Synchronized
     fun namesAfter(previous: String, limit: Int): List<Pair<String, Float>> {
         if (limit <= 0 || nameContexts.isEmpty()) return emptyList()
-        val today = clock()
         val c = nameContexts[lower(previous)] ?: return emptyList()
-        val count = effective(c, today)
+        val today = clock()
+        val count = effectiveNames(c, today)
         if (count < config.learnThreshold) return emptyList()
+        val share = count / (c.total * decay(c.lastDay, today) + NAME_PRIOR)
+        if (share < MIN_NAME_SHARE) return emptyList()
         var total = 0f
         val names = ArrayList<Pair<String, Float>>()
         for (e in words.values) {
@@ -233,8 +249,15 @@ class UserDictionary(
         }
         if (total <= 0f) return emptyList()
         names.sortByDescending { it.second }
-        return names.take(limit).map { it.first to count * it.second / total }
+        return names.take(limit).map { it.first to share * it.second / total }
     }
+
+    private fun decay(lastDay: Long, today: Long): Float {
+        val age = (today - lastDay).coerceAtLeast(0)
+        return if (age == 0L) 1f else Math.pow(0.5, age.toDouble() / config.halfLifeDays).toFloat()
+    }
+
+    private fun effectiveNames(c: NameContext, today: Long): Float = c.names * decay(c.lastDay, today)
 
     /** A learned word the user writes with a capital first letter and in lower case after it ("Naman", "Pune"; not "NASA"). */
     private fun isName(e: Entry): Boolean = !e.inDictionary && e.form.isNotEmpty() && startCapital(e.form)
@@ -420,7 +443,9 @@ class UserDictionary(
             sb.append("B\t").append(a).append('\t').append(b).append('\t').append(fmt(e.weight)).append('\t').append(e.lastDay).append('\n')
         }
         for ((k, day) in reverted) sb.append("R\t").append(k).append('\t').append(day).append('\n')
-        for ((k, e) in nameContexts) sb.append("N\t").append(k).append('\t').append(fmt(e.weight)).append('\t').append(e.lastDay).append('\n')
+        for ((k, c) in nameContexts) {
+            sb.append("N\t").append(k).append('\t').append(fmt(c.names)).append('\t').append(c.lastDay).append('\t').append(fmt(c.total)).append('\n')
+        }
         return sb.toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -468,11 +493,13 @@ class UserDictionary(
                         }
                     }
                     "N" -> if (f.size >= 4 && nameContexts.size < MAX_NAME_CONTEXTS * 2 && acceptableInPair(f[1]) && isKey(f[1])) {
-                        val weight = f[2].toFloat()
-                        if (weight.isFinite()) {
-                            val e = Entry(weight.coerceIn(0f, config.maxWeight), clampDay(f[3].toLong(), today), false, f[1], 0, 0)
+                        val names = f[2].toFloat()
+                        val total = if (f.size >= 5) f[4].toFloat() else names
+                        if (names.isFinite() && total.isFinite()) {
+                            val n = names.coerceIn(0f, config.maxWeight)
+                            val c = NameContext(n, total.coerceIn(n, config.maxWeight * NAME_TOTAL_ROOM), clampDay(f[3].toLong(), today))
                             val old = nameContexts[f[1]]
-                            if (old == null || old.weight < e.weight) nameContexts[f[1]] = e
+                            if (old == null || old.names < c.names) nameContexts[f[1]] = c
                         }
                     }
                     "B" -> if (f.size >= 5 && bigramsSeen < bigramRoom && (f[1].isEmpty() || (acceptableInPair(f[1]) && isKey(f[1]))) && acceptableInPair(f[2]) && isKey(f[2])) {
@@ -635,9 +662,9 @@ class UserDictionary(
         words.entries.removeAll { effective(it.value, today) < config.minWeight }
         for (m in bigrams.values) m.entries.removeAll { effective(it.value, today) < config.minWeight }
         bigrams.values.removeAll { it.isEmpty() }
-        nameContexts.entries.removeAll { effective(it.value, today) < config.minWeight }
+        nameContexts.entries.removeAll { effectiveNames(it.value, today) < config.minWeight }
         if (nameContexts.size > MAX_NAME_CONTEXTS) {
-            nameContexts.entries.sortedBy { effective(it.value, today) }.take(nameContexts.size - MAX_NAME_CONTEXTS).map { it.key }
+            nameContexts.entries.sortedBy { effectiveNames(it.value, today) }.take(nameContexts.size - MAX_NAME_CONTEXTS).map { it.key }
                 .forEach { nameContexts.remove(it) }
         }
         pending.entries.removeAll { today - it.value.lastDay > config.halfLifeDays }
@@ -680,6 +707,15 @@ class UserDictionary(
 
         /** Words names follow ([learnNameAfter]) that are kept; the weakest go first. */
         private const val MAX_NAME_CONTEXTS = 200
+
+        /** Words assumed to have followed a word before anything was seen, so two names after "to" are not "always a name". */
+        const val NAME_PRIOR = 4f
+
+        /** Names are offered after a word only when at least this share of what follows it is a name. */
+        const val MIN_NAME_SHARE = 0.2f
+
+        /** How far the count of all words after a word may grow past the cap of a weight (it counts many more). */
+        private const val NAME_TOTAL_ROOM = 8f
 
         /** Parses a file produced by [serialize] into a new dictionary. Throws [IllegalArgumentException] if invalid. */
         @JvmStatic

@@ -21,10 +21,11 @@ import java.util.Random
  * landing at the key's centre plus the typist's own bias plus noise, and the keyboard decides which key each tap pressed, through
  * [TouchKeys] exactly as the view asks it.
  *
- * Learning follows the keyboard's rules: the taps of a word are learned only if the word went into the field as typed and was
- * not backspaced. A word with a wrong letter is either auto-corrected or backspaced, so it teaches nothing, except when the wrong
- * letters happen to spell another real word that the auto-correction leaves alone: then the typist misses it half of the times and
- * the wrong taps are learned (as on a phone).
+ * Learning follows the keyboard's rules: the taps of a word are learned only if the word went into the field as typed, is a
+ * real word (the dictionary's), and was not backspaced. A word with a wrong letter is either auto-corrected or backspaced, so it
+ * teaches nothing, except when the wrong letters happen to spell another real word that the auto-correction leaves alone: then the
+ * typist misses it half of the times and the wrong taps are learned (as on a phone). With auto-correction off ([type]'s
+ * autoCorrect false: the setting, or a name field) nothing fixes a slip: the typist leaves 70 % of them in the text.
  *
  * Measured on held-out text (never learned from): the share of letters that pressed another key than the one meant, and the share
  * of words that end right after the existing auto-correction (careful auto-correct off, the default), before learning (the keyboard
@@ -92,6 +93,9 @@ object TouchReplay {
     fun type(
         board: Board, touch: TouchKeys, typist: Typist, sentences: List<List<String>>, rnd: Random,
         learn: Boolean, measureCorrection: Boolean = false, maxWords: Int = Int.MAX_VALUE,
+        autoCorrect: Boolean = true,
+        /** False: the keyboard learns from a word that went in as typed even when it is not a real word (the first version did). */
+        realWordsOnly: Boolean = true,
     ): Result {
         touch.bind(board.layout, board.geometry, board.areaWidthDp)
         touch.recording = learn
@@ -131,11 +135,15 @@ object TouchReplay {
                     val out = (p.autoCorrect?.text ?: asTyped).lowercase()
                     if (out == w) rightAfter++
                 }
+                val real = '?' !in asTyped && SwipeTestSupport.englishDictionary.contains(asTyped)
+                val known = real || !realWordsOnly
                 when {
-                    asTyped == w -> touch.onWordEnded(asTyped, asTyped = true)
+                    asTyped == w -> touch.onWordEnded(asTyped, asTyped = true, known = known)
                     // a wrong letter that spells another real word may go unnoticed (and is then learned, wrongly)
-                    '?' !in asTyped && SwipeTestSupport.englishDictionary.contains(asTyped) && rnd.nextBoolean() -> touch.onWordEnded(asTyped, asTyped = true)
-                    else -> { touch.onDelete(); touch.onWordEnded(asTyped, asTyped = false) }
+                    real && rnd.nextBoolean() -> touch.onWordEnded(asTyped, asTyped = true, known = true)
+                    // nothing corrects it: most slips stay in the text
+                    !autoCorrect && '?' !in asTyped && rnd.nextDouble() < 0.7 -> touch.onWordEnded(asTyped, asTyped = true, known = known)
+                    else -> { touch.onDelete(); touch.onWordEnded(asTyped, asTyped = false, known = false) }
                 }
                 previous = w
             }

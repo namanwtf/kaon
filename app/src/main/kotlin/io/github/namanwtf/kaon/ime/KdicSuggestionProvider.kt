@@ -314,6 +314,14 @@ class KdicSuggestionProvider(
 
     private fun known(dict: KdicDictionary, word: String) = dict.contains(word.replace('\u2019', '\'').lowercase(dict.locale))
 
+    override fun knowsWord(word: String, languageId: String): Boolean {
+        val dict = dictionaries.peek(languageId) ?: return false
+        val lang = KdicDictionaries.languageOf(languageId)
+        val w = learnable(word, lang, dict)
+        if (w.isEmpty()) return false
+        return known(dict, w) || store.dictionary(lang).isLearnedWord(w)
+    }
+
     // ---- lifecycle ----
 
     override fun onInputStarted(languageId: String, incognito: Boolean) {

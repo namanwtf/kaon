@@ -40,6 +40,22 @@ class LearnedSwipeWordSourceTest {
         assertEquals(0, asked, "the learned words are not even read")
     }
 
+    @Test
+    fun forgettingOrClearingChangesTheVersionSoTheLexiconIsBuiltAgain() {
+        var on = true
+        var epoch = 0L
+        val src = LearnedSwipeWordSource(base, enabled = { on }, epoch = { epoch }) { emptyList() }
+        val first = src.version("en_qwerty")
+        epoch++ // a name was forgotten, or everything learned was cleared
+        val forgotten = src.version("en_qwerty")
+        assertTrue(forgotten != first)
+        on = false // the setting was switched off
+        val off = src.version("en_qwerty")
+        assertTrue(off != forgotten && off != first)
+        on = true
+        assertEquals(forgotten, src.version("en_qwerty"))
+    }
+
     // ---- measured: the learned names of the names replay, swiped through their keys on the real English dictionary ----
 
     private val geo = SwipeTestSupport.geometry().first

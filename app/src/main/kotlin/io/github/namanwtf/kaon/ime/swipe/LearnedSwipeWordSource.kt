@@ -6,16 +6,21 @@ import io.github.namanwtf.kaon.prediction.UserWord
  * The swipe words of [base] plus the user's learned words ("Naman", "Koramangala"), so a word the keyboard has learned can
  * also be swiped. A learned word gets the frequency its learned weight gives it in the suggestions (the same Zipf scale,
  * 32 steps per unit, as the dictionaries), and a word [base] already has keeps its own entry. With [enabled] false the
- * words are exactly [base]'s (0.1.8).
+ * words are exactly [base]'s (0.1.8). [epoch] changes when learned words are forgotten or cleared; with the setting it makes
+ * [version], so the swipe lexicon is built again at once and a word the user removed can no longer be swiped (nor learned
+ * again by swiping it).
  *
  * Read on the swipe worker thread when the lexicon is built; nothing is kept here.
  */
 class LearnedSwipeWordSource(
     private val base: SwipeWordSource,
     private val enabled: () -> Boolean,
+    private val epoch: () -> Long = { 0L },
     private val learned: (languageId: String) -> List<UserWord>,
 ) : SwipeWordSource {
     override fun isAvailable(languageId: String): Boolean = base.isAvailable(languageId)
+
+    override fun version(languageId: String): Long = if (enabled()) 2 * epoch() + 1 else 2 * base.version(languageId)
 
     override fun load(languageId: String): List<Pair<String, Int>> {
         val words = base.load(languageId)

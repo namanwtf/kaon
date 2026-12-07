@@ -117,6 +117,12 @@ interface SuggestionProvider {
      */
     fun onLearnNames(on: Boolean) {}
 
+    /**
+     * Whether [word] is a real word of [languageId]'s language: in its dictionary or learned. False when not known or not loaded
+     * yet. "Learn how you type" learns only from such words, so a slip left in the text teaches nothing.
+     */
+    fun knowsWord(word: String, languageId: String): Boolean = false
+
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}
 

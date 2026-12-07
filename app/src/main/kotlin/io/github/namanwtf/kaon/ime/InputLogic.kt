@@ -67,9 +67,13 @@ class InputLogic(
         /**
          * A word typed letter by letter was finished: [typed] is what was typed; [asTyped] is false when something else went into
          * the field (an auto-correction, a suggestion, a flick word, an emoji's word). Only where words may be learned.
-         * "Learn how you type" learns key positions from words that went in as typed.
+         * "Learn how you type" learns key positions from words that went in as typed; [known] says the word is a real one (a
+         * dictionary word or a learned word), so a slip left in the text is not learned.
          */
-        fun onWordFinished(typed: String, asTyped: Boolean) {}
+        fun onWordFinished(typed: String, asTyped: Boolean, known: Boolean) {}
+
+        /** The text changed other than by typing a word: a backspace, an undo, or the cursor was moved by the user or the app. */
+        fun onTextChangedElsewhere() {}
     }
 
     class Config {
@@ -418,6 +422,7 @@ class InputLogic(
 
     /** Backspace. [repeatCount] 0 for the first press, more while the key is held. */
     fun onDelete(repeatCount: Int) {
+        listener.onTextChangedElsewhere()
         // the hold repeat fired: a slide can no longer start from this touch (as in 0.1.6, where there was none), so nothing
         // the repeat erased can ever be put back by one
         if (repeatCount > 0 && (slide == Slide.ARMED || slide == Slide.CLAIMED)) clearDeleteSlide()
@@ -1144,6 +1149,7 @@ class InputLogic(
 
     /** Takes back [offer] by the paths that already exist (the swipe right, the backspace after a correction). False when it is stale. */
     fun performUndo(offer: UndoOffer): Boolean {
+        listener.onTextChangedElsewhere()
         val ed = editor ?: return false
         val current: Any? = if (offer.kind == UndoKind.WORD_DELETION) lastWordDeletion else lastAutoCorrect
         if (current == null || offer.token !== current) return false
@@ -1226,7 +1232,7 @@ class InputLogic(
         val before = composing.isEmpty()
         val typedChars = composing.codePointCount(0, composing.length)
         val sameAsTyped = composing.isNotEmpty() && text.contentEquals(composing) // the strip's own "as typed" slot
-        if (learns && composing.isNotEmpty()) listener.onWordFinished(composing.toString(), asTyped = sameAsTyped)
+        if (learns && composing.isNotEmpty()) listener.onWordFinished(composing.toString(), asTyped = sameAsTyped, known = sameAsTyped && provider.knowsWord(composing.toString(), languageId))
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
         if (before) restorePendingSpace(ed, text)
         val next = ed.textAfter(1)
@@ -1296,6 +1302,7 @@ class InputLogic(
      * depends on the old position, and recompute capitalisation and suggestions for the new one.
      */
     private fun cursorMoved(ed: TextEditor) {
+        listener.onTextChangedElsewhere()
         winValid = false
         forgetPosition(ed)
         burstDirty = false
@@ -1478,7 +1485,7 @@ class InputLogic(
         }
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1).lastOrNull()
         composing.setLength(0)
-        if (learns) listener.onWordFinished(typed, asTyped = out == typed)
+        if (learns) listener.onWordFinished(typed, asTyped = out == typed, known = out == typed && provider.knowsWord(typed, languageId))
         ed.commitText(out)
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator) else null
         rejectedWord = null

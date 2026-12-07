@@ -828,7 +828,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         strip?.setCandidates(candidates)
     }
 
-    override fun onWordFinished(typed: String, asTyped: Boolean) = touch.onWordEnded(typed, asTyped)
+    override fun onWordFinished(typed: String, asTyped: Boolean, known: Boolean) = touch.onWordEnded(typed, asTyped, known)
+
+    override fun onTextChangedElsewhere() = touch.onDelete()
 
     override fun onAutoShift(shift: AutoShift) {
         keyboardView?.applyAutoShift(shift)

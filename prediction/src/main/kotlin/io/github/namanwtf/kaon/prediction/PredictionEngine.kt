@@ -343,9 +343,9 @@ class PredictionEngine(
      * list ([UnpromptedWords]) is not used, also when an older dictionary still has it. At the start of a sentence the words are
      * capitalised when [capitalise] is true (the field and the settings capitalise sentences), as by [fillerWords].
      *
-     * With [names] the user's names (learned words written with a capital) also come after a word that names have followed in
-     * the user's typing ("hi", "with": [UserDictionary.namesAfter]), scored as if the pair had been typed as often as expected
-     * from the names' shares, and taking at most all but one place. Off (the default) is 0.1.8.
+     * With [names] the user's names (learned words written with a capital) also come after a word that names often follow in
+     * the user's typing ("hi", "with": [UserDictionary.namesAfter]), scored like a dictionary pair of the same probability, and
+     * taking at most all but one place. Off (the default) is 0.1.8.
      */
     fun nextWords(previousWord: String?, max: Int = 3, capitalise: Boolean = true, names: Boolean = false): List<Suggestion> {
         val prev = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }
@@ -382,9 +382,9 @@ class PredictionEngine(
                 }
             }
             if (names && prev != null) {
-                for ((form, expected) in user.namesAfter(prev, max - 1)) {
+                for ((form, probability) in user.namesAfter(prev, max - 1)) {
                     val w = form.lowercase(dictionaries.firstOrNull()?.locale ?: Locale.ROOT)
-                    val s = 2.2f + 0.6f * log2(1f + expected)
+                    val s = 2.2f + 0.3f * log2(probability) // as a dictionary pair of that probability
                     val existing = scores[w]
                     if (existing != null) existing.score = maxOf(existing.score, s) else scores[w] = Cand(w, s, 0f, 0, null, -1, form, true)
                 }

@@ -15,13 +15,16 @@ class TouchReplayTest {
 
     private class Row(val label: String, val before: TouchReplay.Result, val after: TouchReplay.Result)
 
-    private fun run(board: TouchReplay.Board, typist: TouchReplay.Typist, model: TouchModel = TouchModel { 20000L }, trainWords: Int = Int.MAX_VALUE, correction: Boolean = true): Row {
+    private fun run(
+        board: TouchReplay.Board, typist: TouchReplay.Typist, model: TouchModel = TouchModel { 20000L }, trainWords: Int = Int.MAX_VALUE,
+        correction: Boolean = true, autoCorrect: Boolean = true, realWordsOnly: Boolean = true, label: String? = null,
+    ): Row {
         val touch = TouchKeys(model)
         // the same taps before and after: the same seed for the held-out text
         val before = TouchReplay.type(board, TouchKeys(TouchModel { 20000L }), typist, heldOut, Random(typist.seed), learn = false, measureCorrection = correction)
-        TouchReplay.type(board, touch, typist, training, Random(typist.seed + 1000), learn = true, maxWords = trainWords)
+        TouchReplay.type(board, touch, typist, training, Random(typist.seed + 1000), learn = true, maxWords = trainWords, autoCorrect = autoCorrect, realWordsOnly = realWordsOnly)
         val after = TouchReplay.type(board, touch, typist, heldOut, Random(typist.seed), learn = false, measureCorrection = correction)
-        return Row("${board.name}, ${typist.name}", before, after)
+        return Row(label ?: "${board.name}, ${typist.name}", before, after)
     }
 
     private fun report(rows: List<Row>) {
@@ -62,6 +65,34 @@ class TouchReplayTest {
         for (r in unbiasedRows) {
             assertTrue(r.after.letterError <= r.before.letterError + 0.3, "${r.label} is made worse: ${r.before.letterError} -> ${r.after.letterError}")
         }
+    }
+
+    /**
+     * With auto-correction off (the setting, or a name field) a slip left in the text went in "as typed". Learning from it taught
+     * the keyboard to make the same slip again (the first version: an unbiased typist got worse); learning only from real words
+     * does not.
+     */
+    @Test
+    fun withAutoCorrectOffSlipsLeftInTheTextTeachNothing() {
+        val outer = TouchReplay.outer()
+        val rows = ArrayList<Row>()
+        val typists = listOf(
+            TouchReplay.Typist("unbiased, noise 20 %", 0f, 0f, seed = 21),
+            TouchReplay.Typist("unbiased, noise 30 %", 0f, 0f, 0.3f, 0.3f, seed = 22),
+            TouchReplay.Typist("thumb +20 % right, +25 % low", 0.20f, 0.25f, seed = 12),
+        )
+        val fixed = ArrayList<Row>()
+        for (t in typists) {
+            rows += run(outer, t, correction = false, autoCorrect = false, realWordsOnly = false, label = "auto-correct off, ${t.name}, any word (first version)")
+            val r = run(outer, t, correction = false, autoCorrect = false, label = "auto-correct off, ${t.name}, real words only")
+            rows += r
+            fixed += r
+        }
+        report(rows)
+        assertTrue(fixed[0].after.letterError <= fixed[0].before.letterError + 0.3, "unbiased, noise 20 %: ${fixed[0].before.letterError} -> ${fixed[0].after.letterError}")
+        assertTrue(fixed[1].after.letterError <= fixed[1].before.letterError + 0.3, "unbiased, noise 30 %: ${fixed[1].before.letterError} -> ${fixed[1].after.letterError}")
+        assertTrue(fixed[2].after.letterError < fixed[2].before.letterError * 0.6, "a biased thumb is still helped")
+        assertTrue(rows[0].after.letterError > rows[0].before.letterError + 0.5, "the replay does show the first version's fault")
     }
 
     @Test

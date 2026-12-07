@@ -76,7 +76,7 @@ class TouchKeysTest {
         off.enabled = false
         off.recording = true
         tapWord(off, "hello")
-        off.onWordEnded("hello", true)
+        off.onWordEnded("hello", true, true)
         off.onInputFinished()
         assertTrue(model.isEmpty)
     }
@@ -144,40 +144,40 @@ class TouchKeysTest {
         t.recording = true
 
         tapWord(t, "hello")
-        t.onWordEnded("hello", asTyped = true)
+        t.onWordEnded("hello", asTyped = true, known = true)
         assertTrue(model.isEmpty, "not yet: the user may still backspace into it")
         t.onDelete() // backspace right after the word
         tapWord(t, "world")
-        t.onWordEnded("world", asTyped = true)
+        t.onWordEnded("world", asTyped = true, known = true)
         tapWord(t, "a")
         assertEquals(5f, model.find("en_qwerty|w416")!!.weightOf(TouchModel.GLOBAL), "only 'world' (5 taps) was learned")
-        t.onWordEnded("a", asTyped = false)
+        t.onWordEnded("a", asTyped = false, known = true)
 
         // auto-corrected: nothing
         tapWord(t, "teh")
-        t.onWordEnded("teh", asTyped = false)
+        t.onWordEnded("teh", asTyped = false, known = true)
         tapWord(t, "b")
         assertEquals(5f, model.find("en_qwerty|w416")!!.weightOf(TouchModel.GLOBAL))
-        t.onWordEnded("b", asTyped = false)
+        t.onWordEnded("b", asTyped = false, known = true)
 
         // a backspace inside the word: nothing
         tapWord(t, "helo")
         t.onDelete()
         tapWord(t, "o")
-        t.onWordEnded("hello", asTyped = true)
+        t.onWordEnded("hello", asTyped = true, known = true)
         tapWord(t, "x")
         assertEquals(5f, model.find("en_qwerty|w416")!!.weightOf(TouchModel.GLOBAL))
 
         // taps that do not spell the word that went in (a letter from a popup, a slide): nothing
-        t.onWordEnded("x", asTyped = true)
+        t.onWordEnded("x", asTyped = true, known = true)
         tapWord(t, "caf")
-        t.onWordEnded("café", asTyped = true)
+        t.onWordEnded("café", asTyped = true, known = true)
         t.onInputFinished()
         assertEquals(6f, model.find("en_qwerty|w416")!!.weightOf(TouchModel.GLOBAL), "'x' was learned when the next word began; 'café' was not")
 
         // an apostrophe typed with its own key is fine: the letters spell the word
         tapWord(t, "dont")
-        t.onWordEnded("don't", asTyped = true)
+        t.onWordEnded("don't", asTyped = true, known = true)
         t.onInputFinished()
         assertEquals(10f, model.find("en_qwerty|w416")!!.weightOf(TouchModel.GLOBAL))
     }
@@ -189,14 +189,14 @@ class TouchKeysTest {
         t.bind(layout, g, outer.areaWidthDp)
         t.recording = false
         tapWord(t, "secret")
-        t.onWordEnded("secret", asTyped = true)
+        t.onWordEnded("secret", asTyped = true, known = true)
         tapWord(t, "x")
         t.onInputFinished()
         assertTrue(model.isEmpty)
         // a word typed while recording, then the field turns private before it is confirmed: dropped
         t.recording = true
         tapWord(t, "hello")
-        t.onWordEnded("hello", asTyped = true)
+        t.onWordEnded("hello", asTyped = true, known = true)
         t.recording = false
         t.onInputFinished()
         assertTrue(model.isEmpty)
@@ -210,12 +210,12 @@ class TouchKeysTest {
         t.bind(layout, g, outer.areaWidthDp)
         t.recording = true
         tapWord(t, "hello")
-        t.onWordEnded("hello", asTyped = true)
+        t.onWordEnded("hello", asTyped = true, known = true)
         t.onInputFinished()
         assertTrue(model.isEmpty)
         ready = true
         tapWord(t, "hello")
-        t.onWordEnded("hello", asTyped = true)
+        t.onWordEnded("hello", asTyped = true, known = true)
         t.onInputFinished()
         assertFalse(model.isEmpty)
     }
@@ -300,25 +300,179 @@ class TouchKeysTest {
     }
 
     @Test
+    fun aSlipLeftInTheTextIsNotLearned() {
+        val model = TouchModel { 20000L }
+        val t = TouchKeys(model)
+        t.bind(layout, g, outer.areaWidthDp)
+        t.recording = true
+        // auto-correction off: "hrllo" went in as typed, but it is not a word
+        tapWord(t, "hrllo")
+        t.onWordEnded("hrllo", asTyped = true, known = false)
+        tapWord(t, "x")
+        t.onWordEnded("x", asTyped = true, known = true)
+        assertTrue(model.isEmpty, "the slip taught nothing")
+        t.onInputFinished()
+        assertEquals(1f, model.find("en_qwerty|w416")!!.weightOf(TouchModel.GLOBAL), "the real word did")
+    }
+
+    @Test
+    fun aWordReplacedLaterIsNotLearned() {
+        val model = TouchModel { 20000L }
+        val t = TouchKeys(model)
+        t.bind(layout, g, outer.areaWidthDp)
+        t.recording = true
+        // "tesy" went in as typed; the user taps back into it and picks "test": the word ends again, replaced
+        tapWord(t, "tesy")
+        t.onWordEnded("tesy", asTyped = true, known = true)
+        t.onWordEnded("tesy", asTyped = false, known = false)
+        tapWord(t, "a")
+        t.onInputFinished()
+        assertTrue(model.isEmpty, "neither the replaced word nor the unfinished one")
+        // the cursor moved, an undo, the emoji panel's backspace: the keyboard reports them as onDelete
+        tapWord(t, "hello")
+        t.onWordEnded("hello", asTyped = true, known = true)
+        t.onDelete()
+        t.onInputFinished()
+        assertTrue(model.isEmpty)
+    }
+
+    @Test
+    fun aWordTypedAcrossAFoldIsNotLearned() {
+        val model = TouchModel { 20000L }
+        val t = TouchKeys(model)
+        val inner = TouchReplay.inner()
+        t.bind(layout, g, outer.areaWidthDp)
+        t.recording = true
+        tapWord(t, "hel")
+        t.bind(inner.layout, inner.geometry, inner.areaWidthDp) // unfolded in the middle of the word
+        for (c in "lo") {
+            val k = inner.indexOf.getValue(c)
+            t.onTap(k, inner.geometry.centerX(k), inner.geometry.centerY(k))
+        }
+        t.onWordEnded("hello", asTyped = true, known = true)
+        t.onInputFinished()
+        assertTrue(model.isEmpty, "taps of two keyboards are not filed under either")
+    }
+
+    @Test
+    fun theKeyboardUsedMostIsKeptWhenOthersComeAndGo() {
+        var day = 20000L
+        val model = TouchModel { day }
+        val t = TouchKeys(model)
+        t.bind(layout, g, outer.areaWidthDp)
+        t.recording = true
+        tapWord(t, "hello")
+        t.onWordEnded("hello", asTyped = true, known = true)
+        t.onInputFinished()
+        for (i in 0 until TouchModel.MAX_PROFILES + 3) {
+            // one word on another width, then typing on the outer screen again
+            model.learn(model.profile("en_qwerty|w${1000 + 16 * i}"), "a", 0f, 0f)
+            tapWord(t, "hello")
+            t.onWordEnded("hello", asTyped = true, known = true)
+            t.onInputFinished()
+            day++
+        }
+        assertTrue("en_qwerty|w416" in model.profileNames, "${model.profileNames}")
+        assertEquals(5L * (TouchModel.MAX_PROFILES + 4), model.find("en_qwerty|w416")!!.taps, "never dropped and made again")
+        assertEquals(TouchModel.MAX_PROFILES, model.profileNames.size)
+        // and finding it (the keyboard reading its numbers) counts as using it too
+        val m = TouchModel { day }
+        m.profile("keep|w416")
+        for (i in 0 until TouchModel.MAX_PROFILES + 2) {
+            m.profile("other$i|w416")
+            m.find("keep|w416")
+        }
+        assertTrue("keep|w416" in m.profileNames)
+    }
+
+    @Test
+    fun theTapCountIsNotCappedAndTheFileDoesNotTellTheOrderOfLetters() {
+        val model = TouchModel { 20000L }
+        val p = model.profile("en_qwerty|w416")
+        repeat(500) { model.learn(p, "z", 0f, 0f) }
+        model.learn(p, "a", 0f, 0f)
+        model.learn(p, "m", 0f, 0f)
+        assertEquals(502L, model.totalTaps, "every tap counts, past the weight cap")
+        val text = String(model.serialize(), Charsets.UTF_8)
+        assertEquals(listOf("a", "m", "z"), text.lines().filter { it.startsWith("K\t") }.map { it.split('\t')[1] }, "alphabetical, not first typed")
+        val copy = TouchModel { 20000L }
+        copy.load(model.serialize())
+        assertEquals(502L, copy.totalTaps)
+        // a file written before the count was kept reads as no taps counted
+        copy.load((TouchModel.HEADER + "\nP\ten_qwerty|w416\t20000\nG\t1\t0\t0\t0\t0\n").toByteArray())
+        assertEquals(0L, copy.totalTaps)
+        assertEquals(listOf("en_qwerty|w416"), copy.profileNames)
+    }
+
+    @Test
+    fun savingDoesNotHoldTheModelWhileItFormats() {
+        val model = TouchModel { 20000L }
+        val p = model.profile("en_qwerty|w416")
+        for (c in "abcdefghijklmnopqrstuvwxyz") repeat(20) { model.learn(p, c.toString(), 0.1f, 0.1f) }
+        val bytes = model.serialize()
+        // what was written is what was there when it was copied: learning after it changes nothing in it
+        model.learn(p, "a", 0.9f, 0.9f)
+        val copy = TouchModel { 20000L }
+        copy.load(bytes)
+        assertEquals(26 * 20L, copy.totalTaps)
+
+        // a tap learned while a save formats the file does not wait for it: the lock is held only to copy the numbers
+        val big = TouchModel { 20000L }
+        for (n in 0 until TouchModel.MAX_PROFILES) {
+            val q = big.profile("l$n|w416")
+            for (c in "abcdefghijklmnopqrstuvwxyz0123456789") big.learn(q, c.toString(), 0.1f, 0.1f)
+        }
+        repeat(20) { big.serialize() } // warm up
+        var one = Long.MAX_VALUE
+        repeat(20) {
+            val t0 = System.nanoTime()
+            big.serialize()
+            one = minOf(one, System.nanoTime() - t0)
+        }
+        val stop = java.util.concurrent.atomic.AtomicBoolean()
+        val saver = Thread { while (!stop.get()) big.serialize() }.apply { start() }
+        val waits = LongArray(400)
+        try {
+            for (i in waits.indices) {
+                java.util.concurrent.locks.LockSupport.parkNanos(20_000)
+                val t0 = System.nanoTime()
+                big.learn(big.profile("l0|w416"), "a", 0.1f, 0.1f)
+                waits[i] = System.nanoTime() - t0
+            }
+        } finally {
+            stop.set(true)
+            saver.join()
+        }
+        waits.sort()
+        val median = waits[waits.size / 2]
+        assertTrue(median < one / 10, "a tap waited ${median / 1000} us (median) while one save takes ${one / 1000} us")
+    }
+
+    @Test
     fun aTouchAllocatesNothing() {
         val bean = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
-        val t = trained(0.2f, 0.2f, words = 300)
+        val model = TouchModel { 20000L }
+        val t = trained(0.2f, 0.2f, words = 300, model = model)
         t.recording = true
         val xs = FloatArray(200) { g.centerX(key("hello"[it % 5])) + (it % 7 - 3) * 4f }
         val ys = FloatArray(200) { g.centerY(key("hello"[it % 5])) + (it % 5 - 2) * 4f }
+        val word = "hello"
         fun round() {
             for (i in 0 until 200) {
+                // every word is learned when the next begins, so the model changes and the keys are read again (refresh)
                 val k = t.keyAt(xs[i], ys[i])
                 t.onTap(k, xs[i], ys[i])
-                if (i % 5 == 4) t.onWordEnded("hello", asTyped = false)
+                if (i % 5 == 4) t.onWordEnded(word, asTyped = true, known = true)
             }
         }
         repeat(50) { round() } // warm up
         val id = Thread.currentThread().id
+        val taps = model.totalTaps
         val before = bean.getThreadAllocatedBytes(id)
         round()
         val used = bean.getThreadAllocatedBytes(id) - before
         assertTrue(used < 1024, "a round of 200 touches allocated $used bytes")
+        assertTrue(model.totalTaps >= taps + 190, "the round learned (${model.totalTaps - taps} taps), so learning and reading again were measured")
     }
 
     @Test
@@ -342,7 +496,7 @@ class TouchKeysTest {
         val again = TouchModelStore(dir, PredictionTestSupport.ManualScheduler())
         again.loadNow()
         assertEquals(listOf("en_qwerty|w416"), again.model.profileNames)
-        assertEquals(TouchModelStore.Summary(1, 1), again.summary())
+        assertEquals(TouchModelStore.Summary(1, 1L), again.summary())
 
         again.reset()
         assertFalse(File(dir, TouchModelStore.FILE_NAME).exists())
