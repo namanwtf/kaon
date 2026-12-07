@@ -12,4 +12,6 @@
     <string name="ui_ap_split_repeat">Repeat the middle keys</string>
     <string name="ui_ap_split_repeat_summary">A key that the middle of a row cuts in two, such as G and V, is on both halves, so either thumb reaches it.</string>
     <string name="ui_ap_one_handed_split">Not used while the keyboard is split on this screen. It still applies on the cover screen; open these settings there to change it.</string>
+    <!-- TalkBack: the right-hand copy of a key that is on both halves (G, V, the space bar), e.g. "G, right half" -->
+    <string name="key_right_half">%1$s, right half</string>
 </resources>

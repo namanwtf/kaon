@@ -309,12 +309,13 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
                         side,
                         Modifier.padding(start = 4.dp),
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (split) 0.5f else 1f),
                     )
                     SegmentedChoice(
                         options = listOf(false to stringResource(R.string.ui_side_left), true to stringResource(R.string.ui_side_right)),
                         selected = right,
                         onSelect = { model.prefs.oneHandedRight = it },
+                        enabled = !split,
                     )
                 }
             }

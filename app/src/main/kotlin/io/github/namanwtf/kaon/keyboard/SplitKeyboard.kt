@@ -106,7 +106,7 @@ object SplitSizing {
  * @property leftEnd per row: where the left half ends, in key widths from the row's start
  * @property rightStart per row: where the right half starts, in key widths (smaller than [leftEnd] when a key is on both)
  * @property maxHalf the widest half of any row, in key widths: one half's width is this many keys
- * @property variant the name of this geometry, for anything that keeps data per geometry (see [KeyboardView.geometryVariant])
+ * @property variant the kind of this geometry: the first part of [KeyboardView.geometryVariant]
  */
 class SplitLayout(
     val base: KeyboardLayout,
@@ -124,15 +124,58 @@ class SplitLayout(
 }
 
 object SplitLayouts {
-    /** Names of the geometries a page can have ([KeyboardView.geometryVariant]). */
+    /** The kinds of geometry a page can have: the first part of [KeyboardView.geometryVariant]. */
     const val VARIANT_FULL = "full"
     const val VARIANT_SPLIT = "split"
     const val VARIANT_SPLIT_REPEAT = "split-repeat"
 
-    /** A piece of the space bar narrower than this many key widths is not made: the bar goes whole to one side instead. */
+    /**
+     * The geometry variant of [shown] (the page as drawn, whole or split) in a geometry of [kind]: "kind.xxxxxxxx", where the
+     * second part is a hash of the keys as drawn, row by row (each key's type, text and width). Any change to the key set or
+     * to its arrangement (the number row, a field's own keys, the mic, emoji or globe key, the split) gives another variant;
+     * the same page gives the same variant in every process. Not on the touch or draw path ([KeyboardView] keeps it per page).
+     */
+    fun variantOf(kind: String, shown: KeyboardLayout): String {
+        var h = FNV_OFFSET
+        fun mix(v: Int) { h = (h xor v) * FNV_PRIME }
+        for (row in shown.rows) {
+            mix(ROW_MARK)
+            for (key in row.keys) {
+                mix(key.type.ordinal)
+                for (c in key.text) mix(c.code)
+                mix(java.lang.Float.floatToIntBits(Math.round(key.weight * 1000f) / 1000f))
+            }
+        }
+        return kind + "." + String.format(java.util.Locale.ROOT, "%08x", h)
+    }
+
+    private const val FNV_OFFSET = -0x7ee3623b // 0x811c9dc5
+    private const val FNV_PRIME = 0x01000193
+    private const val ROW_MARK = -1
+
+    /** The narrowest piece of the space bar on either half, in key widths (see [spaceRow]). */
     const val MIN_SPACE_PIECE = 1f
 
     private const val EPS = 1e-3f
+
+    /**
+     * Index of the space bar that shows the language's name on [page]: the only one, or of the two pieces of a cut bar the
+     * larger one (the name fits best there), on a tie the one on the side the script starts from. -1 with no space bar.
+     */
+    fun labelledSpace(page: KeyboardLayout): Int {
+        var best = -1
+        for ((i, key) in page.keys.withIndex()) {
+            if (key.type != KeyType.SPACE) continue
+            val w = key.weight
+            best = when {
+                best < 0 -> i
+                w > page.keys[best].weight + EPS -> i
+                w < page.keys[best].weight - EPS -> best
+                else -> if (page.rtl) i else best
+            }
+        }
+        return best
+    }
 
     /** Pages that are split: the letters and the two symbols pages. A number or phone pad stays whole (see docs). */
     fun splits(kind: LayerKind): Boolean = kind == LayerKind.LETTERS || kind == LayerKind.SYMBOLS1 || kind == LayerKind.SYMBOLS2
@@ -157,29 +200,35 @@ object SplitLayouts {
             val leftSrc = ArrayList<Int>()
             val rightSrc = ArrayList<Int>()
             val rightSecond = ArrayList<Boolean>()
-            var x = 0f
-            for (key in row.keys) {
-                val a = x
-                val b = x + key.weight
-                x = b
-                val real = key.type != KeyType.GAP
-                val id = if (real) k++ else -1
-                fun toLeft(d: KeyDef = key) { left += d; if (d.type != KeyType.GAP) leftSrc += id }
-                fun toRight(d: KeyDef = key, copy: Boolean = false) { right += d; if (d.type != KeyType.GAP) { rightSrc += id; rightSecond += copy } }
-                when {
-                    b <= middle + EPS -> toLeft()
-                    a >= middle - EPS -> toRight()
-                    key.type == KeyType.GAP -> { toLeft(KeyDef.gap(middle - a)); toRight(KeyDef.gap(b - middle)) }
-                    key.type == KeyType.SPACE && minOf(middle - a, b - middle) >= MIN_SPACE_PIECE -> {
-                        toLeft(key.copy(weight = middle - a))
-                        toRight(key.copy(weight = b - middle), copy = true)
-                    }
-                    repeatMiddle && key.isTypingKey -> { toLeft(); toRight(copy = true) }
-                    else -> {
-                        val l = middle - a
-                        val rr = b - middle
-                        val goLeft = if (kotlin.math.abs(l - rr) <= EPS) !page.rtl else l > rr
-                        if (goLeft) toLeft() else toRight()
+            val spaceAt = row.keys.indexOfFirst { it.type == KeyType.SPACE }
+            if (spaceAt >= 0 && row.keys.count { it.type == KeyType.SPACE } == 1) {
+                // the space bar's row: a piece of the bar under each thumb, whatever sits beside it (see [spaceRow])
+                k = spaceRow(row, spaceAt, middle, k, left, right, leftSrc, rightSrc, rightSecond)
+            } else {
+                var x = 0f
+                for (key in row.keys) {
+                    val a = x
+                    val b = x + key.weight
+                    x = b
+                    val real = key.type != KeyType.GAP
+                    val id = if (real) k++ else -1
+                    fun toLeft(d: KeyDef = key) { left += d; if (d.type != KeyType.GAP) leftSrc += id }
+                    fun toRight(d: KeyDef = key, copy: Boolean = false) { right += d; if (d.type != KeyType.GAP) { rightSrc += id; rightSecond += copy } }
+                    when {
+                        b <= middle + EPS -> toLeft()
+                        a >= middle - EPS -> toRight()
+                        key.type == KeyType.GAP -> { toLeft(KeyDef.gap(middle - a)); toRight(KeyDef.gap(b - middle)) }
+                        key.type == KeyType.SPACE && minOf(middle - a, b - middle) >= MIN_SPACE_PIECE -> {
+                            toLeft(key.copy(weight = middle - a))
+                            toRight(key.copy(weight = b - middle), copy = true)
+                        }
+                        repeatMiddle && key.isTypingKey -> { toLeft(); toRight(copy = true) }
+                        else -> {
+                            val l = middle - a
+                            val rr = b - middle
+                            val goLeft = if (kotlin.math.abs(l - rr) <= EPS) !page.rtl else l > rr
+                            if (goLeft) toLeft() else toRight()
+                        }
                     }
                 }
             }
@@ -198,5 +247,39 @@ object SplitLayouts {
             page, shown, source.toIntArray(), second.toBooleanArray(), rightFrom, rowWeight, leftEnd, rightStart,
             maxHalf.coerceAtLeast(1f), repeatMiddle,
         )
+    }
+
+    /**
+     * The row of the space bar, cut so that each half has a piece of the bar at least [MIN_SPACE_PIECE] wide: the keys before
+     * the bar stay on the left half, the keys after it on the right, each half is half the row, and the bar fills what is
+     * left of each half. Keys beside the bar that leave less than that are narrowed together (they keep their order and
+     * side) rather than the bar being dropped from a half. Returns the next key id.
+     */
+    private fun spaceRow(
+        row: RowDef, spaceAt: Int, half: Float, firstId: Int,
+        left: MutableList<KeyDef>, right: MutableList<KeyDef>,
+        leftSrc: MutableList<Int>, rightSrc: MutableList<Int>, rightSecond: MutableList<Boolean>,
+    ): Int {
+        var id = firstId
+        val before = fitted(row.keys.subList(0, spaceAt), half - MIN_SPACE_PIECE)
+        val after = fitted(row.keys.subList(spaceAt + 1, row.keys.size), half - MIN_SPACE_PIECE)
+        for (key in before) { left += key; if (key.type != KeyType.GAP) leftSrc += id++ }
+        val space = row.keys[spaceAt]
+        val spaceId = id++
+        left += space.copy(weight = half - before.sumOf { it.weight.toDouble() }.toFloat())
+        leftSrc += spaceId
+        right += space.copy(weight = half - after.sumOf { it.weight.toDouble() }.toFloat())
+        rightSrc += spaceId
+        rightSecond += true
+        for (key in after) { right += key; if (key.type != KeyType.GAP) { rightSrc += id++; rightSecond += false } }
+        return id
+    }
+
+    /** [keys] as they are if they fit in [room] key widths, else all narrowed by the same factor to fit. */
+    private fun fitted(keys: List<KeyDef>, room: Float): List<KeyDef> {
+        val total = keys.sumOf { it.weight.toDouble() }.toFloat()
+        if (total <= room + EPS || total <= 0f) return keys
+        val scale = room / total
+        return keys.map { if (it.type == KeyType.GAP) KeyDef.gap(it.weight * scale) else it.copy(weight = it.weight * scale) }
     }
 }

@@ -102,6 +102,8 @@ class SplitRecreationTest {
         startField()
         measure(840)
         assertTrue(keyboard().isSplit, "the unfolded screen splits by default (Automatic)")
+        val variant = keyboard().geometryVariant
+        val ids = keyboard().currentLayout!!.keys.indices.map { keyboard().touchKeyId(it) }
         type("hel")
 
         screen(411, 891) // folded: the cover screen
@@ -111,18 +113,24 @@ class SplitRecreationTest {
 
         screen(840, 700) // unfolded again
         assertTrue(keyboard().isSplit)
+        keyboard().listener!!.onLayerSwitch(LayerKind.LETTERS)
+        measure(840)
+        assertEquals(variant, keyboard().geometryVariant, "a new view on the same screen: the same variant")
+        assertEquals(ids, keyboard().currentLayout!!.keys.indices.map { keyboard().touchKeyId(it) }, "and the same touch ids")
+        keyboard().listener!!.onLayerSwitch(LayerKind.SYMBOLS1)
+        measure(840)
         assertEquals(LayerKind.SYMBOLS1, keyboard().currentLayout!!.kind, "still on the symbols page, split")
         assertEquals("hello", text.toString().trim())
     }
 
     @Test
-    fun offKeepsTheUnfoldedScreenWholeAsIn018() {
+    fun offKeepsTheUnfoldedScreenWhole() {
         KaonPrefs.from(app).splitKeyboard = "off"
         root = service.onCreateInputView() as ViewGroup
         startField()
         measure(840)
         assertFalse(keyboard().isSplit)
-        assertEquals(SplitLayouts.VARIANT_FULL, keyboard().geometryVariant)
+        assertTrue(keyboard().geometryVariant.startsWith(SplitLayouts.VARIANT_FULL + "."), keyboard().geometryVariant)
     }
 
     @Test
@@ -140,6 +148,6 @@ class SplitRecreationTest {
         prefs.splitKeyboard = "big_screens"
         startField(restarting = true)
         measure(840)
-        assertEquals(SplitLayouts.VARIANT_SPLIT, keyboard().geometryVariant, "split again, without repeating the middle keys")
+        assertTrue(keyboard().geometryVariant.startsWith(SplitLayouts.VARIANT_SPLIT + "."), "split again, without repeating the middle keys")
     }
 }

@@ -74,7 +74,7 @@ class SplitKeyboardFrameTest {
         assertTrue(split.keyboard.isSplit)
         val q = split.rect("q"); val t = split.rect("t")
         assertTrue((t.right - q.left) / density <= SplitSizing.HALF_MAX_DP, "the left half's top row is at most a thumb's reach")
-        assertEquals(whole.keyboard.measuredHeight, split.keyboard.measuredHeight, "the same key height as the 0.1.8 centred keyboard")
+        assertEquals(whole.keyboard.measuredHeight, split.keyboard.measuredHeight, "the same key height as the centred keyboard (Off)")
     }
 
     @Test fun aTallTabletHeldUprightStaysWholeUnlessAlwaysIsChosen() {
@@ -107,8 +107,10 @@ class SplitKeyboardFrameTest {
         assertTrue(r.rect("p").right > 800 * density)
     }
 
-    @Test fun offIsExactlyTheComfortableKeyboardOf018() {
-        val untouched = rig(null) // a frame nobody configured is the 0.1.8 one
+    // Off against the keyboard as it was before the split keyboard: Off018BaselineTest (numbers recorded at a6e3e91). This
+    // one checks that Off is the frame's default and gives the centred comfortable width.
+    @Test fun offIsTheDefaultAndTheCentredComfortableKeyboard() {
+        val untouched = rig(null) // a frame nobody set a split mode on
         val off = rig(SplitMode.OFF)
         untouched.measure(840f); off.measure(840f)
         assertEquals(120f, off.keyboard.left / density, 1f); assertEquals(720f, off.keyboard.right / density, 1f)
@@ -131,6 +133,26 @@ class SplitKeyboardFrameTest {
         r.measure(840f)
         assertTrue(r.keyboard.isSplit)
         assertEquals(0, r.keyboard.left)
+    }
+
+    @Test fun oneHandedModeIsSetAsideForTheNumberPadOnAScreenThatSplits() {
+        val numbers = SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.NUMERIC, FieldVariant.TEXT, false)
+        fun keys(r: Rig) = numbers.keys.indices.map { i -> Rect().also { r.keyboard.keyRect(i, it) } }
+        val plain = rig(SplitMode.AUTO, layout = numbers)
+        val handed = rig(SplitMode.AUTO, layout = numbers).also {
+            it.frame.oneHanded = OneHandedMode.RIGHT; it.keyboard.oneHanded = OneHandedMode.RIGHT
+        }
+        val off = rig(SplitMode.OFF, layout = numbers).also {
+            it.frame.oneHanded = OneHandedMode.RIGHT; it.keyboard.oneHanded = OneHandedMode.RIGHT
+        }
+        plain.measure(840f); handed.measure(840f); off.measure(840f)
+        assertFalse(handed.keyboard.isSplit)
+        assertEquals(plain.keyboard.left, handed.keyboard.left, "the pad stays centred, not against the right edge")
+        assertEquals(plain.keyboard.right, handed.keyboard.right)
+        assertEquals(keys(plain), keys(handed), "no side button: the keys as with one-handed mode off")
+        // where the keyboard is not split (Off), one-handed mode applies to the pad as before
+        assertTrue(off.keyboard.right / density > 830f, "Off: against the right edge")
+        assertTrue(keys(off) != keys(plain))
     }
 
     @Test fun aPhoneNeverSplits() {

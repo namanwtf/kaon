@@ -39,6 +39,7 @@ class KeyboardGeometry {
     private var rowDeadR = FloatArray(0)
     private var rowJoinL = FloatArray(0)
     private var rowJoinR = FloatArray(0)
+    private var rowCentreY = FloatArray(0)
 
     /** True when the last layout was split ([layoutSplit]). */
     var isSplit = false
@@ -125,7 +126,7 @@ class KeyboardGeometry {
         if (rowFirst.size < rows) {
             rowFirst = IntArray(rows); rowEnd = IntArray(rows); rowHitBottom = FloatArray(rows)
             rowShift = FloatArray(rows); rowDeadL = FloatArray(rows); rowDeadR = FloatArray(rows)
-            rowJoinL = FloatArray(rows); rowJoinR = FloatArray(rows)
+            rowJoinL = FloatArray(rows); rowJoinR = FloatArray(rows); rowCentreY = FloatArray(rows)
         }
         keyCount = n
         rowCount = rows
@@ -205,6 +206,7 @@ class KeyboardGeometry {
             }
             rowEnd[r] = k
             rowHitBottom[r] = if (r == rows - 1) Float.POSITIVE_INFINITY else bandTop + rowHeight
+            rowCentreY[r] = bandTop + rowHeight * 0.5f
         }
     }
 
@@ -237,17 +239,25 @@ class KeyboardGeometry {
     fun unsplitRight(i: Int): Float = right[i] - shiftOf(i)
 
     /**
-     * Where the point ([x], [y]) of a split keyboard lies on the whole keyboard, for swipe typing. Far from the middle the left
-     * half stays and the right half moves back by its row's shift. Near the middle the gap is closed up to a narrow band
-     * where the halves meet, and the key on each side of it (a key on both halves: each copy) is squeezed to make room for
-     * that band. So a finger that crosses the gap while changing rows draws a steep slant over the whole keyboard, not a
-     * vertical jump, every key's centre still lands on that key, and the mapping keeps the order of the keys: a swipe across
-     * the gap is one continuous path. [x] unchanged when not split. No allocation.
+     * Where the point ([x], [y]) of a split keyboard lies on the whole keyboard, for swipe typing. In each row ([rowUnsplitX])
+     * the left half stays and the right half moves back by its row's shift; near the middle the gap is closed up to a narrow
+     * band where the halves meet, and the key on each side of it (a key on both halves: each copy) is squeezed to make room
+     * for that band. So a finger that crosses the gap draws a steep slant over the whole keyboard, not a jump, and every
+     * key's centre lands on that key. Between the centres of two rows the two rows' answers are blended by height, so a
+     * straight vertical stroke stays continuous where rows of different widths (and so different shifts) meet, and the
+     * mapping keeps the order of the keys along each height. [x] unchanged when not split. No allocation.
      */
     fun toUnsplitX(x: Float, y: Float): Float {
         if (!isSplit || rowCount == 0) return x
         var r = 0
-        while (r < rowCount - 1 && y >= rowHitBottom[r]) r++
+        while (r < rowCount - 1 && y >= rowCentreY[r + 1]) r++
+        if (r == rowCount - 1 || y <= rowCentreY[r]) return rowUnsplitX(r, x)
+        val t = (y - rowCentreY[r]) / (rowCentreY[r + 1] - rowCentreY[r])
+        return rowUnsplitX(r, x) * (1f - t) + rowUnsplitX(r + 1, x) * t
+    }
+
+    /** [toUnsplitX] within row [r] alone: continuous and non-decreasing in [x]. */
+    private fun rowUnsplitX(r: Int, x: Float): Float {
         val joinL = rowJoinL[r] // where the right half starts, on the whole keyboard
         val joinR = rowJoinR[r] // where the left half ends (beyond joinL when a key is on both)
         val d = rowShift[r]

@@ -375,8 +375,8 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
         micKeyIndex = newLayout.keys.indexOfFirst { it.type == KeyType.MIC }
-        // the language's name goes on one space bar: the one where the script starts when the bar is cut in two
-        spaceLabelKey = if (newLayout.rtl) newLayout.keys.indexOfLast { it.type == KeyType.SPACE } else newLayout.keys.indexOfFirst { it.type == KeyType.SPACE }
+        // the language's name goes on one space bar: the larger piece when the bar is cut in two
+        spaceLabelKey = SplitLayouts.labelledSpace(newLayout)
         needsRelayout = true
         if (!inMeasure) requestLayout()
         invalidate()
@@ -406,6 +406,12 @@ class KeyboardView(context: Context) : View(context) {
     /** Whether the page being shown has a split form (a number pad has none), for the frame's choice of width. */
     val splittable: Boolean get() = baseLayout?.let { SplitLayouts.splits(it.kind) } == true
 
+    /**
+     * The whole page the keys come from: [currentLayout] itself, or the page it is the split form of. Anything that gives a
+     * key a meaning from its place on the page (the symbol a swipe down types) asks this page, with [stableKeyId].
+     */
+    val wholeLayout: KeyboardLayout? get() = baseLayout
+
     /** True while the keys are shown split. */
     val isSplit: Boolean get() = split != null
 
@@ -428,19 +434,54 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     /**
-     * The name of the geometry the keys are in now: [SplitLayouts.VARIANT_FULL] for the whole keyboard (also in one-handed
-     * mode and on any width), or one of the split variants. Data kept per geometry (a touch model) is kept per variant.
+     * The geometry variant the keys are in now, for data kept per geometry (a touch model). Contract:
+     * - "kind.hash": kind is [SplitLayouts.VARIANT_FULL] for the whole keyboard (one-handed mode and any width included),
+     *   [SplitLayouts.VARIANT_SPLIT] or [SplitLayouts.VARIANT_SPLIT_REPEAT]; hash is 8 hex digits of the keys as drawn
+     *   ([SplitLayouts.variantOf]).
+     * - It changes whenever the key set or its arrangement changes (number row on or off, a password, email or url field's
+     *   keys, the mic, emoji or globe key, split or not, repeated middle keys or not), so a key id below never means two
+     *   different keys under one variant.
+     * - It is the same for the same page and geometry across rebuilds, recreation of the service and processes. It does not
+     *   change with the keyboard's size or place on screen (height, one-handed side, the width on a big screen).
      */
-    val geometryVariant: String get() = split?.variant ?: SplitLayouts.VARIANT_FULL
+    val geometryVariant: String
+        get() {
+            val shown = layout ?: return SplitLayouts.VARIANT_FULL
+            if (variantPage !== shown) {
+                variantPage = shown
+                variantName = SplitLayouts.variantOf(split?.variant ?: SplitLayouts.VARIANT_FULL, shown)
+            }
+            return variantName
+        }
+    private var variantPage: KeyboardLayout? = null
+    private var variantName = SplitLayouts.VARIANT_FULL
 
     /**
-     * A key id that does not depend on the geometry: the index of key [index] of the page being shown in the whole page.
-     * Both copies of a repeated key and both pieces of the space bar have the id of the one key they come from.
+     * A key id that does not depend on the geometry: the index of key [index] of the page being shown in the whole page
+     * ([wholeLayout]). Both copies of a repeated key and both pieces of the space bar have the id of the one key they come
+     * from: use it for what a key means, and [touchKeyId] for where it is pressed.
      */
     fun stableKeyId(index: Int): Int = split?.source?.getOrNull(index) ?: index
 
-    /** One-handed mode, as applied: never while split (the two halves are already under the two thumbs). */
-    private val handed: OneHandedMode get() = if (split != null) OneHandedMode.OFF else oneHanded
+    /**
+     * An id for the physical key [index] on screen, for data about how it is pressed (a touch model), under
+     * [geometryVariant]. Contract: the key's [stableKeyId] for a key drawn once and for the left copy of a repeated key or
+     * the left piece of the space bar; for the right copy or piece, the number of keys of [wholeLayout] plus its
+     * [stableKeyId]. So it is unique among the keys on screen (the two copies of G, of V and the two space pieces are pressed
+     * by opposite thumbs and have their own ids), equal to the key's index on a whole keyboard, and the same for the same
+     * key across rebuilds and recreation while the variant is the same.
+     */
+    fun touchKeyId(index: Int): Int {
+        val s = split ?: return index
+        val id = s.source.getOrNull(index) ?: return index
+        return if (s.second[index]) s.base.keys.size + id else id
+    }
+
+    /**
+     * One-handed mode, as applied: never on a screen that splits (the two halves are already under the two thumbs), for a
+     * number pad shown whole there too.
+     */
+    private val handed: OneHandedMode get() = if (splitWanted) OneHandedMode.OFF else oneHanded
 
     /** Applies [newTheme]; with [animate] the colours fade over a fifth of a second. */
     fun setTheme(newTheme: KeyboardTheme, animate: Boolean) {
@@ -1278,7 +1319,7 @@ class KeyboardView(context: Context) : View(context) {
         val cy = ((top + bottom) * 0.5f).toInt()
         // the exit arrow points towards the side the keys are hugging
         icons.exit.setBounds(cx.toInt() - half, cy - half, cx.toInt() + half, cy + half)
-        if (oneHanded == OneHandedMode.RIGHT) {
+        if (handed == OneHandedMode.RIGHT) {
             c.save()
             c.scale(-1f, 1f, cx, cy.toFloat())
             icons.exit.draw(c)
@@ -2184,6 +2225,16 @@ class KeyboardView(context: Context) : View(context) {
         out.set(x + inkRect.left, baseline + inkRect.top, x + inkRect.right, baseline + inkRect.bottom)
     }
 
+    /** Bounds of the long-press menu open now, if one is (for tests). */
+    internal fun openPopupBounds(out: RectF): Boolean {
+        val t = trackers.firstOrNull { it.active && it.popupOpen } ?: return false
+        out.set(t.popup.left, t.popup.top, t.popup.right, t.popup.bottom)
+        return true
+    }
+
+    /** The key that shows the language's name (for tests). */
+    internal fun labelledSpaceKey(): Int = spaceLabelKey
+
     internal fun keyHeightPx(): Float = if (geometry.keyCount > 0) geometry.keyHeight(0) else 0f
     internal fun keyWidthPx(): Float = layout?.keys?.indexOfFirst { it.type == KeyType.LETTER }?.takeIf { it >= 0 && it < geometry.keyCount }?.let { geometry.keyWidth(it) } ?: 0f
 
@@ -2291,7 +2342,8 @@ class KeyboardView(context: Context) : View(context) {
                 node.setBoundsInParent(Rect(0, 0, 1, 1))
                 return
             }
-            node.contentDescription = describe(key)
+            // the right-hand copy of a key on both halves says so: both copies stay in the reading order and under the finger
+            node.contentDescription = describe(key).let { if (split?.second?.getOrNull(id) == true) resources.getString(R.string.key_right_half, it) else it }
             node.className = "android.widget.Button"
             bounds.set(geometry.left[id].toInt(), geometry.top[id].toInt(), geometry.right[id].toInt(), geometry.bottom[id].toInt())
             node.setBoundsInParent(bounds)

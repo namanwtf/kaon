@@ -93,13 +93,15 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         val smallest = if (smallestWidthDp >= 0) smallestWidthDp else resources.configuration.smallestScreenWidthDp
         val heightDp = if (windowHeightDp >= 0) windowHeightDp else resources.configuration.screenHeightDp
         val kv = keyboard
-        // split: the strip and the keys across the whole width, the halves at its edges; a page that cannot be split (a
-        // number pad) and Off are planned exactly as before
-        val split = kv != null && available > 0 && kv.splittable &&
+        // split: the strip and the keys across the whole width, the halves at its edges; Off is planned exactly as before. On
+        // a screen that splits, a page that cannot be split (a number pad) gets the big-screen width, and one-handed mode is
+        // set aside for it too (as the settings say), so the pads do not jump to one side between two split pages
+        val screenSplits = kv != null && available > 0 &&
             SplitDecision.shouldSplit(splitMode, available / density, heightDp.toFloat(), smallest)
+        val split = screenSplits && kv!!.splittable
         if (split) BigScreen.planSplit(available, density, plan)
-        else BigScreen.plan(BigScreen.effectiveMode(widthMode, oneHanded), available, density, smallest, plan)
-        kv?.setSplit(split)
+        else BigScreen.plan(BigScreen.effectiveMode(widthMode, if (screenSplits) OneHandedMode.OFF else oneHanded), available, density, smallest, plan)
+        kv?.setSplit(screenSplits)
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             val lp = child.layoutParams as? MarginLayoutParams ?: continue

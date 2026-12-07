@@ -72,7 +72,7 @@ class SplitKeyboardGestureTest {
     @Test fun theKeysAreSplitWithAnEmptyMiddleAndTappingTypesOnBothHalves() {
         val r = rig()
         assertTrue(r.view.isSplit)
-        assertEquals(SplitLayouts.VARIANT_SPLIT_REPEAT, r.view.geometryVariant)
+        assertTrue(r.view.geometryVariant.startsWith(SplitLayouts.VARIANT_SPLIT_REPEAT + "."))
         val q = r.at(r.key("q")); val p = r.at(r.key("p"))
         assertTrue(q.first < 300f && p.first > 540f, "q under the left thumb, p under the right: $q $p")
         for (t in listOf("q", "t", "y", "p")) r.tap(r.key(t))
@@ -94,11 +94,71 @@ class SplitKeyboardGestureTest {
         for (i in r.shown.keys.indices) assertEquals(r.shown.keys[i].text, whole.keys[r.view.stableKeyId(i)].text)
         assertEquals(r.view.stableKeyId(r.key("g", 0)), r.view.stableKeyId(r.key("g", 1)), "both copies of G are one key")
         r.view.setSplit(false); r.layoutView()
-        assertEquals(SplitLayouts.VARIANT_FULL, r.view.geometryVariant)
+        assertTrue(r.view.geometryVariant.startsWith(SplitLayouts.VARIANT_FULL + "."))
         for (i in whole.keys.indices) assertEquals(i, r.view.stableKeyId(i))
         r.view.splitRepeatMiddle = false
         r.view.setSplit(true); r.layoutView()
-        assertEquals(SplitLayouts.VARIANT_SPLIT, r.view.geometryVariant)
+        assertTrue(r.view.geometryVariant.startsWith(SplitLayouts.VARIANT_SPLIT + "."))
+    }
+
+    private fun GestureRig.touchIds() = shown.keys.indices.map { view.touchKeyId(it) }
+
+    @Test fun touchIdsAreOnePerKeyOnScreenAndStableAcrossRebuilds() {
+        val r = rig()
+        val ids = r.touchIds()
+        assertEquals(ids.size, ids.toSet().size, "every key on screen has its own touch id: $ids")
+        assertTrue(r.view.touchKeyId(r.key("g", 0)) != r.view.touchKeyId(r.key("g", 1)), "the two copies of G")
+        assertTrue(r.view.touchKeyId(r.key("v", 0)) != r.view.touchKeyId(r.key("v", 1)), "the two copies of V")
+        assertTrue(r.view.touchKeyId(r.keyOf(KeyType.SPACE, 0)) != r.view.touchKeyId(r.keyOf(KeyType.SPACE, 1)), "the two space pieces")
+        assertEquals(r.view.stableKeyId(r.key("g", 0)), r.view.touchKeyId(r.key("g", 0)), "the left copy has the key's own id")
+        assertEquals(r.layout.keys.size + r.view.stableKeyId(r.key("g", 1)), r.view.touchKeyId(r.key("g", 1)))
+        val variant = r.view.geometryVariant
+        // the same page built again: in this view (whole and back), and in a new view
+        r.view.setSplit(false); r.layoutView()
+        assertEquals(r.layout.keys.indices.toList(), r.touchIds(), "whole: the touch id is the key's index")
+        r.view.setSplit(true); r.layoutView()
+        assertEquals(ids, r.touchIds()); assertEquals(variant, r.view.geometryVariant)
+        val again = rig()
+        assertEquals(ids, again.touchIds()); assertEquals(variant, again.view.geometryVariant)
+    }
+
+    @Test fun theVariantChangesWheneverTheKeysOrTheirArrangementChange() {
+        val repo = SwipeTestSupport.repo
+        val tf = io.github.namanwtf.kaon.keyboard.FieldVariant.TEXT
+        fun variant(page: KeyboardLayout, split: Boolean, repeat: Boolean = true): String {
+            val r = rig(split = false)
+            r.showLayout(page)
+            r.view.splitRepeatMiddle = repeat
+            r.view.setSplit(split); r.layoutView()
+            return r.view.geometryVariant
+        }
+        val plain = repo.resolve("en_qwerty", LayerKind.LETTERS, tf, false)
+        val numberRow = repo.resolve("en_qwerty", LayerKind.LETTERS, tf, true)
+        val pages = listOf(
+            plain,
+            numberRow,
+            repo.resolve("en_qwerty", LayerKind.LETTERS, io.github.namanwtf.kaon.keyboard.FieldVariant.EMAIL, false),
+            repo.resolve("en_qwerty", LayerKind.LETTERS, tf, false, voiceKey = true),
+        )
+        // the number row adds a row in front: index 0 is q without it and 1 with it, so the variants must differ
+        assertEquals(plain.id, numberRow.id)
+        assertEquals("q", plain.keys[0].text); assertEquals("q", numberRow.keys[10].text)
+        // a password field adds the number row: the same keys as the number row's page, so the same variant, other than plain
+        val password = repo.resolve("en_qwerty", LayerKind.LETTERS, io.github.namanwtf.kaon.keyboard.FieldVariant.PASSWORD, false)
+        for (split in listOf(false, true)) {
+            assertEquals(variant(numberRow, split), variant(password, split))
+            assertTrue(variant(plain, split) != variant(password, split))
+        }
+        val all = ArrayList<String>()
+        for (p in pages) {
+            all += variant(p, false); all += variant(p, true, repeat = true); all += variant(p, true, repeat = false)
+        }
+        assertEquals(all.size, all.toSet().size, "a variant per key set and arrangement: $all")
+        assertEquals(variant(plain, true), variant(plain, true), "the same page and geometry: the same variant")
+        val r = rig(split = false)
+        val full = r.view.geometryVariant
+        r.view.oneHanded = OneHandedMode.RIGHT; r.layoutView()
+        assertEquals(full, r.view.geometryVariant, "the keyboard's place on screen is not part of the variant")
     }
 
     @Test fun numberPadsStayWhole() {
@@ -202,6 +262,35 @@ class SplitKeyboardGestureTest {
         assertEquals(listOf("word:the", "word:of", "word:good", "word:good"), r.events.gestures())
     }
 
+    /** What a short swipe down on key [i] does (the symbol alternate when symbol swipes are on). */
+    private fun GestureRig.swipeDownOn(i: Int): String {
+        events.log.clear()
+        dragAt(i, 0f, 1.2f, 100)
+        return events.log.joinToString()
+    }
+
+    @Test fun swipeDownTypesTheWholeKeyboardsSymbolOnEveryLetterKeyAndBothCopies() {
+        val whole = rig(swipe = false, split = false)
+        val letters = whole.layout.keys.filter { it.type == KeyType.LETTER }.map { it.text }
+        val expected = letters.associateWith { whole.swipeDownOn(whole.key(it)) }
+        assertTrue(expected.values.count { it.isNotEmpty() } >= 16, "the whole keyboard has symbols to compare: $expected")
+        for (repeat in listOf(true, false)) {
+            val r = rig(swipe = false, split = false).also {
+                it.view.splitRepeatMiddle = repeat
+                it.view.setSplit(true); it.layoutView()
+            }
+            var copies = 0
+            for (t in letters) {
+                val n = r.shown.keys.count { it.text == t && it.type == KeyType.LETTER }
+                for (c in 0 until n) {
+                    assertEquals(expected.getValue(t), r.swipeDownOn(r.key(t, c)), "repeat $repeat, $t copy $c")
+                    if (c > 0) copies++
+                }
+            }
+            assertEquals(if (repeat) 2 else 0, copies, "repeat $repeat: G and V twice, or once each")
+        }
+    }
+
     @Test fun theLongFlickWorksFromTheRightHalfWithSwipeTypingOn() {
         val r = rig(config = GestureRig.ALL_ON.copy(swipeLeftDelete = false))
         r.view.setFlickWords(listOf(FlickWord("n", "not")))
@@ -243,6 +332,17 @@ class SplitKeyboardGestureTest {
         val f = GestureRig.Finger(0, x, y)
         r.send(0, 0, MotionEvent.ACTION_DOWN, listOf(f))
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        // the menu rises from o on the right half; o's menu is wider than the half, so it reaches into the gap but never
+        // over the left half's keys
+        val menu = android.graphics.RectF()
+        assertTrue(r.view.openPopupBounds(menu), "the menu is open")
+        val key = r.rect(o)
+        val leftHalfEnd = r.rect(r.key("t")).right
+        assertTrue(menu.left > leftHalfEnd, "the menu stays off the left half: $menu, the left half ends at $leftHalfEnd")
+        assertTrue(menu.right <= r.view.width + 1f)
+        assertTrue(menu.left <= key.exactCenterX() && menu.right >= key.exactCenterX(), "the menu spans the key: $menu over $key")
+        // o is on the top row: there is no room above, so the menu sits over the key's row (as on the whole keyboard)
+        assertTrue(menu.top <= key.top && menu.bottom > key.top, "the menu is at the key's row: $menu over $key")
         r.send(0, 420, MotionEvent.ACTION_UP, listOf(f))
         val typed = r.events.texts.single()
         assertTrue(typed in r.shown.keys[o].popupsFor(false), "a letter of o's menu: $typed")
@@ -260,7 +360,43 @@ class SplitKeyboardGestureTest {
         }
     }
 
-    @Test fun offIsTheWholeKeyboardOf018() {
+    @Test fun theLanguageNameIsOnTheLargerSpacePiece() {
+        for (lang in listOf("en_qwerty", "ar_standard")) {
+            val r = rig()
+            r.showLayout(r.repo.resolve(lang, LayerKind.LETTERS, io.github.namanwtf.kaon.keyboard.FieldVariant.EMAIL, false, voiceKey = true))
+            val pieces = r.shown.keys.indices.filter { r.shown.keys[it].type == KeyType.SPACE }
+            assertEquals(2, pieces.size)
+            val larger = pieces.maxBy { r.rect(it).width() }
+            assertTrue(r.rect(pieces[0]).width() != r.rect(pieces[1]).width(), "$lang: pieces of different widths")
+            assertEquals(larger, r.view.labelledSpaceKey(), lang)
+        }
+    }
+
+    @Test fun talkBackReadsEachKeyOnceAndTheRightHandCopiesSaySo() {
+        val r = rig()
+        val provider = androidx.core.view.ViewCompat.getAccessibilityDelegate(r.view)!!.getAccessibilityNodeProvider(r.view)!!
+        fun said(i: Int) = provider.createAccessibilityNodeInfo(i)!!.contentDescription.toString()
+        val all = r.shown.keys.indices.map(::said)
+        assertEquals(all.size, all.toSet().size, "no two keys on screen are read the same: $all")
+        val right = r.context.getString(io.github.namanwtf.kaon.R.string.key_right_half, said(r.key("g", 0)))
+        assertEquals(right, said(r.key("g", 1)))
+        assertTrue(said(r.key("v", 1)).startsWith(said(r.key("v", 0))) && said(r.key("v", 1)) != said(r.key("v", 0)))
+        assertTrue(said(r.keyOf(KeyType.SPACE, 1)) != said(r.keyOf(KeyType.SPACE, 0)))
+        // both copies are in the reading order and found under the finger (explore by touch)
+        val bounds = Rect()
+        for (i in listOf(r.key("g", 0), r.key("g", 1), r.keyOf(KeyType.SPACE, 1))) {
+            provider.createAccessibilityNodeInfo(i)!!.getBoundsInParent(bounds)
+            val (cx, cy) = r.at(i)
+            assertTrue(bounds.contains(cx.toInt(), cy.toInt()), "key $i where it is drawn: $bounds")
+        }
+        val whole = rig(split = false)
+        val wholeProvider = androidx.core.view.ViewCompat.getAccessibilityDelegate(whole.view)!!.getAccessibilityNodeProvider(whole.view)!!
+        assertEquals(said(r.key("g", 0)), wholeProvider.createAccessibilityNodeInfo(whole.key("g"))!!.contentDescription.toString(), "the left copy reads as on the whole keyboard")
+    }
+
+    // the same view split and then whole again lays out as a view never split (against the recorded keyboard of before the
+    // split keyboard: Off018BaselineTest)
+    @Test fun turningTheSplitOffGivesBackTheWholeKeyboard() {
         val split = rig()
         split.view.setSplit(false); split.layoutView()
         val whole = rig(split = false)

@@ -70,11 +70,13 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
 * `GestureTest`: flick up, swipe left to delete a word, swipe down, space-bar trackpad. Run by default in CI.
 * `SplitKeyboardTest`: on a big screen (the tablet leg of the minified job, below) the letters are in two halves at the
   edges with G and the space bar on both, typing on both halves works, Automatic splits a tablet held sideways, and a picture
-  of the split keyboard is saved (`90-split-keyboard.png` in the leg's `shots`). On every screen, Off is the whole 0.1.8 keyboard
+  of the split keyboard is saved (`90-split-keyboard.png` in the leg's `shots`). On every screen, Off is the whole keyboard
   exactly where the robot computes it; on a phone Automatic never splits. Keys are found in the accessibility tree.
   `ImeRule` pins the split keyboard Off for every other test. JVM tests: `SplitKeyboardTest` (the decision, the cut and the
   geometry of every layout and page), `SplitKeyboardGestureTest` (typing, swipe typing across the gap, flicks, backspace,
-  long press and trackpad on both halves), `SplitKeyboardFrameTest` and `SplitRecreationTest` (fold and unfold).
+  long press and trackpad on both halves), `SplitKeyboardFrameTest` and `SplitRecreationTest` (fold and unfold), `Off018BaselineTest` (Off against key rectangles
+  recorded before the split keyboard), `SplitOneHandedSettingTest`. The swipe words in `SplitKeyboardGestureTest` use the
+  geometric decoder.
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one

@@ -133,22 +133,31 @@ log "screen ${width}x${height}"
 # On a big screen (a tablet, an unfolded foldable: at least 600 dp wide) Kaon's default is a keyboard at most 600 dp wide,
 # centred (setting "Keyboard width on big screens"), except where the default split keyboard (Automatic, docs/BIG_SCREENS.md)
 # splits it: held sideways, or near square (at most 1.3 times taller than wide). Split, the halves are at the two edges of the
-# whole width and the middle is empty: the strokes below start at 8 to 20 % of the width, on the left half, and cross the gap.
-# [kx] maps a percentage of the keyboard's own width to a screen pixel.
+# whole width and the middle is empty.
+# [kx] maps a percentage of the keyboard's own width to a screen pixel. Split, 0-50 % is the left half and 50-100 % the right
+# half (each half_px wide, as SplitSizing makes them), so every tap and stroke start lands on keys as on a whole keyboard and
+# the strokes that go from one side to the other cross the gap. [kmid] is where the space bar's trackpad drag and the vertical
+# swipe start: the middle of a whole keyboard, a little inside the right half (its piece of the space bar) when split.
 density="$(adb shell wm density | tr -d '\r' | sed -n 's/.*: *\([0-9]*\).*/\1/p' | tail -1)"
-kb_left=0; kb_width=$width
+kb_left=0; kb_width=$width; half_px=0; kmid=50
 if [ -n "$density" ] && [ "$density" -gt 0 ]; then
   width_dp=$((width * 160 / density))
   height_dp=$((height * 160 / density))
   smallest_dp=$(( width_dp < height_dp ? width_dp : height_dp ))
   if [ "$width_dp" -ge 600 ] && [ "$smallest_dp" -ge 600 ] && { [ "$width_dp" -ge "$height_dp" ] || [ $((height_dp * 10)) -le $((width_dp * 13)) ]; }; then
-    log "big screen (${width_dp} x ${height_dp} dp): the keyboard is split across the whole width"
+    half_dp=$(( (width_dp - 48) / 2 )); [ "$half_dp" -gt 300 ] && half_dp=300
+    half_px=$((half_dp * density / 160)); kmid=55
+    log "big screen (${width_dp} x ${height_dp} dp): the keyboard is split across the whole width, halves of $half_px px"
   elif [ "$width_dp" -ge 600 ]; then
     kb_width=$((600 * density / 160)); kb_left=$(((width - kb_width) / 2))
     log "big screen (${width_dp} dp wide): the keyboard is $kb_width px wide, from $kb_left"
   fi
 fi
-kx() { echo $((kb_left + kb_width * $1 / 100)); }
+kx() {
+  if [ "$half_px" -gt 0 ]; then
+    if [ "$1" -lt 50 ]; then echo $((half_px * $1 / 50)); else echo $((width - half_px + half_px * ($1 - 50) / 50)); fi
+  else echo $((kb_left + kb_width * $1 / 100)); fi
+}
 
 # On a fresh install the microphone key is on the keyboard, and its first tap opens the voice setup screen (microphone, then
 # the model download). A blind tap can land on it: then the screen is logged and closed (Back), and the keyboard brought back
@@ -179,8 +188,8 @@ exercise_keyboard() {
   adb shell input swipe $(kx 10) $y1 $(kx 90) $y2 400
   adb shell input swipe $(kx 20) $y2 $(kx 80) $y3 400
   adb shell input swipe $(kx 85) $y2 $(kx 15) $y2 150
-  adb shell input swipe $(kx 50) $((height * 90 / 100)) $(kx 70) $((height * 90 / 100)) 400
-  adb shell input swipe $(kx 50) $y2 $(kx 50) $((height * 78 / 100)) 120
+  adb shell input swipe $(kx $kmid) $((height * 90 / 100)) $(kx $((kmid + 20))) $((height * 90 / 100)) 400
+  adb shell input swipe $(kx $kmid) $y2 $(kx $kmid) $((height * 78 / 100)) 120
   sleep 2
   close_voice_setup
 }

@@ -13,6 +13,9 @@ import kotlin.test.assertTrue
  * ([KeyboardGeometry.layoutSplit]), for every shipped language and page.
  */
 class SplitKeyboardTest {
+    /** The narrowest a small key beside the space bar may become, in key widths. */
+    private val MIN_SMALL_KEY = 0.6f
+
     private val repo = SwipeTestSupport.repo
 
     // an 840 dp wide window at density 2, the view's usual gaps and padding
@@ -22,8 +25,10 @@ class SplitKeyboardTest {
     private val hGap = 10f
     private val rowH = 150f
 
-    private fun page(lang: String, layer: LayerKind, numberRow: Boolean = false, voice: Boolean = false, emoji: Boolean = false, language: Boolean = true) =
-        repo.resolve(lang, layer, FieldVariant.TEXT, numberRow, voiceKey = voice, emojiKey = emoji, languageKey = language)
+    private fun page(
+        lang: String, layer: LayerKind, numberRow: Boolean = false, voice: Boolean = false, emoji: Boolean = false,
+        language: Boolean = true, field: FieldVariant = FieldVariant.TEXT,
+    ) = repo.resolve(lang, layer, field, numberRow, voiceKey = voice, emojiKey = emoji, languageKey = language)
 
     private fun unitFor(s: SplitLayout) = SplitSizing.halfPx(viewW - 2 * padH, density) / s.maxHalf
 
@@ -31,19 +36,28 @@ class SplitKeyboardTest {
         it.layoutSplit(s, viewW, 0f, viewW, rowH, hGap, 10f, padH, 8f, unit, unit * SplitSizing.REACH_KEYS)
     }
 
-    /** Every page that is split: the letters of each language (with the options that change its rows) and the symbols pages. */
+    /** Every letters page of every language: each kind of field, with and without the number row, mic, emoji and globe keys. */
+    private fun letterPages(): List<KeyboardLayout> {
+        val out = LinkedHashMap<String, KeyboardLayout>()
+        for (lang in repo.languageIds) for (field in FieldVariant.entries) for (numberRow in listOf(false, true))
+            for (voice in listOf(false, true)) for (emoji in listOf(false, true)) for (language in listOf(true, false)) {
+                val p = page(lang, LayerKind.LETTERS, numberRow, voice, emoji, language, field)
+                out["$lang|$field|$numberRow|$voice|$emoji|$language"] = p
+            }
+        return out.values.toList()
+    }
+
+    /** Every page that is split: [letterPages] and the symbols pages, with and without the globe key. */
     private fun allPages(): List<KeyboardLayout> {
-        val out = ArrayList<KeyboardLayout>()
-        for (lang in repo.languageIds) {
-            out += page(lang, LayerKind.LETTERS)
-            out += page(lang, LayerKind.LETTERS, numberRow = true)
-            out += page(lang, LayerKind.LETTERS, voice = true)
-            out += page(lang, LayerKind.LETTERS, emoji = true, language = false)
-            out += page(lang, LayerKind.SYMBOLS1)
-            out += page(lang, LayerKind.SYMBOLS2, language = false)
+        val out = ArrayList<KeyboardLayout>(letterPages())
+        for (lang in repo.languageIds) for (language in listOf(true, false)) {
+            out += page(lang, LayerKind.SYMBOLS1, language = language)
+            out += page(lang, LayerKind.SYMBOLS2, language = language)
         }
         return out
     }
+
+    private fun describe(p: KeyboardLayout) = p.id + " " + p.rows.last().keys.joinToString(" ") { (if (it.type == KeyType.LETTER || it.type == KeyType.TEXT) it.text else it.type.name.lowercase()) + "/" + it.weight }
 
     private fun halves(s: SplitLayout, row: Int): Pair<List<String>, List<String>> {
         val keys = s.layout.rows[row].keys.filter { it.type != KeyType.GAP }
@@ -154,13 +168,36 @@ class SplitKeyboardTest {
                 }
             }
             assertTrue(ties > 0, "$lang has a key cut in its middle")
-            // the language's name: drawn on the space piece where the script starts, the right one
             val spaces = s.layout.keys.indices.filter { s.layout.keys[it].type == KeyType.SPACE }
             assertEquals(2, spaces.size)
-            assertTrue(onRight(s, spaces.last()))
         }
         val ltr = SplitLayouts.build(page("en_qwerty", LayerKind.LETTERS), repeatMiddle = false)!!
         assertFalse(onRight(ltr, ltr.layout.keys.indexOfFirst { it.type == KeyType.LETTER && it.text == "g" }), "left to right: G goes left")
+    }
+
+    @Test fun theLanguageNameGoesOnTheLargerPieceOfTheSpaceBar() {
+        var unequal = 0
+        for (p in allPages()) for (repeat in listOf(true, false)) {
+            val s = SplitLayouts.build(p, repeat)!!
+            val spaces = s.layout.keys.indices.filter { s.layout.keys[it].type == KeyType.SPACE }
+            if (spaces.size != 2) continue
+            val (a, b) = spaces.map { s.layout.keys[it].weight }
+            val label = SplitLayouts.labelledSpace(s.layout)
+            when {
+                a > b + 1e-3f -> { unequal++; assertEquals(spaces[0], label, "${describe(p)}: the left piece is larger") }
+                b > a + 1e-3f -> { unequal++; assertEquals(spaces[1], label, "${describe(p)}: the right piece is larger") }
+                else -> assertEquals(if (p.rtl) spaces[1] else spaces[0], label, "${describe(p)}: equal pieces, the side the script starts from")
+            }
+        }
+        assertTrue(unequal > 0)
+        // a whole page: its one space bar
+        val whole = page("en_qwerty", LayerKind.LETTERS)
+        assertEquals(whole.keys.indexOfFirst { it.type == KeyType.SPACE }, SplitLayouts.labelledSpace(whole))
+        // en_qwerty: comma on the left beside the bar, period on the right, the right piece is larger
+        val s = SplitLayouts.build(page("en_qwerty", LayerKind.LETTERS, voice = true), true)!!
+        val spaces = s.layout.keys.indices.filter { s.layout.keys[it].type == KeyType.SPACE }
+        assertTrue(s.layout.keys[spaces[1]].weight > s.layout.keys[spaces[0]].weight, describe(s.layout))
+        assertEquals(spaces[1], SplitLayouts.labelledSpace(s.layout))
     }
 
     @Test fun numberAndPhonePadsAreNeverSplit() {
@@ -189,6 +226,45 @@ class SplitKeyboardTest {
             }
             for (r in p.rows.indices) assertEquals(p.rows[r].totalWeight, s.layout.rows[r].totalWeight - (s.leftEnd[r] - s.rightStart[r]), 1e-3f, "${p.id} row $r: no width lost")
         }
+    }
+
+    /** Row of key [i] of the split page. */
+    private fun rowOf(s: SplitLayout, i: Int): Int {
+        var k = 0
+        for ((r, row) in s.layout.rows.withIndex()) {
+            k += row.keys.count { it.type != KeyType.GAP }
+            if (i < k) return r
+        }
+        error("no key $i")
+    }
+
+    @Test fun everyPageHasAPieceOfTheSpaceBarOnEachHalf() {
+        var narrowedRows = 0
+        for (p in allPages()) for (repeat in listOf(true, false)) {
+            val s = SplitLayouts.build(p, repeat)!!
+            val r = s.layout.rows.indexOfFirst { row -> row.keys.any { it.type == KeyType.SPACE } }
+            if (r < 0) continue
+            val row = s.layout.rows[r].keys
+            val left = row.take(s.rightFrom[r])
+            val right = row.drop(s.rightFrom[r])
+            val half = p.rows[r].totalWeight / 2
+            for ((side, keys) in listOf("left" to left, "right" to right)) {
+                val space = keys.filter { it.type == KeyType.SPACE }
+                assertEquals(1, space.size, "${describe(p)}: one piece of the space bar on the $side half")
+                assertTrue(space[0].weight >= SplitLayouts.MIN_SPACE_PIECE - 1e-3f, "${describe(p)}: the $side piece is at least a key wide: ${space[0].weight}")
+                assertEquals(half, keys.sumOf { it.weight.toDouble() }.toFloat(), 1e-3f, "${describe(p)}: the $side half is half the row")
+            }
+            // the small keys keep their side and order, and stay big enough to hit
+            val baseRow = p.rows[r].keys
+            val spaceAt = baseRow.indexOfFirst { it.type == KeyType.SPACE }
+            assertEquals(baseRow.take(spaceAt).map { it.type to it.text }, left.dropLast(1).map { it.type to it.text }, describe(p))
+            assertEquals(baseRow.drop(spaceAt + 1).map { it.type to it.text }, right.drop(1).map { it.type to it.text }, describe(p))
+            for (k in row) if (k.type != KeyType.GAP && k.type != KeyType.SPACE) {
+                assertTrue(k.weight >= MIN_SMALL_KEY, "${describe(p)}: ${k.type} ${k.text} narrowed to ${k.weight}")
+            }
+            if (row.any { it.type != KeyType.SPACE && baseRow.none { b -> b.type == it.type && b.text == it.text && b.weight == it.weight } }) narrowedRows++
+        }
+        assertTrue(narrowedRows > 0, "some pages need their small keys narrowed (email and url fields with the globe key)")
     }
 
     // ---- the geometry ----
@@ -240,8 +316,12 @@ class SplitKeyboardTest {
                 var x = 0f
                 for (key in row.keys) { if (key.type != KeyType.GAP) start[k++] = x; x += key.weight }
             }
+            // the space bar's row may have its small keys narrowed to leave a piece of the bar on each half: those keep their
+            // order and side (everyPageHasAPieceOfTheSpaceBarOnEachHalf) but not their exact place
+            val narrowed = (0 until g.keyCount).filter { s.layout.keys[it].type != KeyType.SPACE && s.layout.keys[it].weight != p.keys[s.source[it]].weight }
+                .map { rowOf(s, it) }.toSet()
             for (i in 0 until g.keyCount) {
-                if (s.second[i]) continue
+                if (s.second[i] || rowOf(s, i) in narrowed) continue
                 assertEquals(padH + start[s.source[i]] * u + hGap / 2, g.unsplitLeft(i), 0.05f, "${p.id} key $i")
                 if (s.layout.keys[i].type != KeyType.SPACE) {
                     assertEquals(p.keys[s.source[i]].weight * u - hGap, g.unsplitRight(i) - g.unsplitLeft(i), 0.05f)
@@ -278,6 +358,37 @@ class SplitKeyboardTest {
             }
         }
     }
+
+    @Test fun aStraightVerticalStrokeOnAHalfStaysContinuousWhereRowsOfDifferentWidthsMeet() {
+        // Bulgarian (BDS) has rows of 10, 11 and 11 keys: on the right half each row moves back by another shift
+        val bds = SplitLayouts.build(page("bg_bds", LayerKind.LETTERS), true)!!
+        val gb = splitGeometry(bds)
+        val ub = unitFor(bds)
+        val xr = viewW - padH - 2.5f * ub
+        val boundary = 8f + rowH
+        assertTrue(kotlin.math.abs(gb.toUnsplitX(xr, boundary - 10f) - gb.toUnsplitX(xr, boundary + 10f)) < 0.25f * ub, "no jump of a key at the row boundary")
+        for (p in allPages()) for (repeat in listOf(true, false)) {
+            val s = SplitLayouts.build(p, repeat)!!
+            val g = splitGeometry(s)
+            val u = unitFor(s)
+            // on each half, away from the gap: a step of 2 px down moves the point by at most its share of the rows' offset
+            val xs = listOf(padH + 0.5f * u, padH + 2f * u, viewW - padH - 2f * u, viewW - padH - 0.5f * u)
+            for (r in 0 until s.layout.rows.size - 1) {
+                val maxStep = kotlin.math.abs(rowShift(s, r, u) - rowShift(s, r + 1, u)) * 2f / rowH + 0.01f * u
+                var y = 8f + r * rowH + rowH / 2
+                while (y < 8f + (r + 1) * rowH + rowH / 2) {
+                    for (x in xs) {
+                        val step = kotlin.math.abs(g.toUnsplitX(x, y + 2f) - g.toUnsplitX(x, y))
+                        assertTrue(step <= maxStep, "${p.id} rows $r-${r + 1} at x $x y $y: moved $step for 2 px down (at most $maxStep)")
+                    }
+                    y += 2f
+                }
+            }
+        }
+    }
+
+    /** How far the right half of row [r] is moved right by the split. */
+    private fun rowShift(s: SplitLayout, r: Int, u: Float) = (viewW - 2 * padH) - s.rowWeight[r] * u
 
     /** Right edge of key [i] on the whole keyboard (for a cut space bar, the end of its last piece). */
     private fun unsplitEnd(s: SplitLayout, g: KeyboardGeometry, i: Int): Float =

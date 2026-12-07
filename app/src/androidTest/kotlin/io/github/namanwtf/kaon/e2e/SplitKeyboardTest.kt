@@ -62,7 +62,10 @@ class SplitKeyboardTest : KeyboardTestBase() {
         val bounds = keyboard.awaitKeyboard()
         assertTrue("q under the left thumb: $q in $bounds", q.left - bounds.left < bounds.width() / 4)
         assertTrue("p under the right thumb: $p in $bounds", bounds.right - p.right < bounds.width() / 4)
-        assertEquals("G is on both halves (Repeat the middle keys)", 2, nodes("g").size)
+        assertEquals("G is on the left half", 1, nodes("g").size)
+        val rightG = nodes(context.getString(R.string.key_right_half, "g"))
+        assertEquals("and on the right half, read as such (Repeat the middle keys)", 1, rightG.size)
+        assertTrue("the right-hand G is on the right half: ${rightG[0]}", rightG[0].left > node("g").right)
         assertEquals("the space bar is cut in two", 2, spaceNodes().size)
 
         // h, e, l, o, w, r, d: both halves; the space pieces: both

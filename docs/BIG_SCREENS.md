@@ -47,7 +47,8 @@ exact window widths of the foldable depend on the device and on the navigation b
 ## Split keyboard
 
 Setting "Split keyboard" (Appearance, key `split_keyboard`): **Automatic** (default), **Always on big screens**, **Off**.
-**Off is the keyboard exactly as in 0.1.8.** A second switch, "Repeat the middle keys" (`split_repeat_middle`, on by
+**Off is the keyboard as it was before the split keyboard** (`Off018BaselineTest` compares Off with the key rectangles
+recorded on the tree just before it, commit a6e3e91, for six pages, three screens and one-handed mode off and on). A second switch, "Repeat the middle keys" (`split_repeat_middle`, on by
 default), puts G and V (on QWERTY) on both halves. The settings screen shows a small sketch of the choice.
 
 ### What other keyboards do (research, December 2026)
@@ -138,9 +139,12 @@ while the keyboard is shown, for little gain: the half-open phone gives the same
 - **A key that the middle cuts in two** (G and V on QWERTY): with "Repeat the middle keys" on, it is on both halves, as
   Gboard does. With it off, the key goes to the side that holds more of it; on a tie, to the side the script starts from
   (left, or right for Arabic and Hebrew).
-- **The space bar** is cut at the middle into two space keys, as Samsung does, so each thumb has one. A piece narrower than
-  one key is not made: the bar then goes whole to one side. The language's name is drawn on one piece only, the one on the
-  side where the script starts.
+- **The space bar** is cut into two space keys, as Samsung does, so each thumb has one, on every page: the keys before the
+  bar stay on the left half, the keys after it on the right, and the bar fills the rest of each half. When the small keys
+  beside it (symbols, globe, mic, emoji, comma, `@`, `.com`, period, enter) would leave a piece narrower than one key, as
+  in an email or URL field with the globe and mic keys, they are narrowed together on that half (they keep their order and
+  side, and never get narrower than 0.6 of a key) rather than the bar being dropped from a half. The language's name is
+  drawn on one piece only: the larger one (on a tie, the one on the side where the script starts).
 - Other keys (shift, delete, the symbols key, enter) stay where they are, on their own side.
 - Each half is at most 300 dp wide, about the reach of a thumb from the edge it holds. The gap between the halves is at least
   48 dp, and wider on most screens. Every row uses one key width (the widest half fills its 300 dp), and the rows are as
@@ -153,35 +157,60 @@ while the keyboard is shown, for little gain: the half-open phone gives the same
   symbols pages. **Number and phone pads stay whole**, planned exactly as before (Comfortable, centred). They are short pads
   typed with a finger, and cutting a 3-column pad into halves would only scatter it. The **emoji panel** spans the full width
   while the keys are split.
-- **One-handed mode** is set aside while the keys are split, because the two halves are already under the two thumbs. It
-  applies again as soon as the keyboard is whole (cover screen, Off). On a screen that splits, the settings dim the
-  one-handed switch and say why.
+- **One-handed mode** is set aside on a screen that splits, because the two halves are already under the two thumbs; the
+  number pads shown whole there are centred too, so the keyboard does not jump to one side between pages. It applies
+  again as soon as the keyboard is whole (cover screen, Off). On a screen that splits, the settings dim the one-handed
+  switch and its side picker and say why.
+- **TalkBack** reads every key on screen, both copies included, in reading order (the left half's row, then the right
+  half's). The right-hand copy of a key on both halves says so ("G, right half", "Space, right half"). Both copies stay in
+  the reading order and under the finger in explore by touch, so a TalkBack user finds the key under either thumb and
+  the tree matches the screen; dropping the copy from the order would make it a key that can be touched but not reached
+  by swiping, which is worse.
 
 ### Gestures on a split keyboard
 
 - **Swipe typing** works within a half and across the gap. The stroke's points are mapped back onto the whole keyboard
-  (`KeyboardGeometry.toUnsplitX`): the right half moves back by its row's shift, and the gap closes up to a narrow band
-  where the halves meet. The key on each side of the band (each copy of a repeated key) is squeezed to make room for it. So a
-  stroke that changes rows while it crosses the gap becomes a steep slant, not a vertical jump, and the decoder (and the
-  neural model, trained on whole keyboards) sees the geometry it knows. The letter keys are given to the decoder once each,
-  where they are on the whole keyboard. `SplitKeyboardGestureTest` swipes twelve words across and within the halves, on the
-  real view with the real decoder, and gets the same word as on the whole keyboard.
+  (`KeyboardGeometry.toUnsplitX`): in each row the right half moves back by its row's shift, and the gap closes up to a
+  narrow band where the halves meet. The key on each side of the band (each copy of a repeated key) is squeezed to make
+  room for it. So a stroke that changes rows while it crosses the gap becomes a steep slant, not a jump. Between the
+  centres of two rows the two rows' mappings are blended by height, so a straight vertical stroke on a half stays a
+  continuous line where rows of different widths (Bulgarian BDS: 10, 11 and 11 keys) meet, slanting by at most the
+  rows' offset over one row's height. The decoders, geometric and neural, are given the letter keys once each, where
+  they are on the whole keyboard, so they see the geometry they know. `SplitKeyboardGestureTest` swipes twelve words across
+  and within the halves on the real view and gets the same word as on the whole keyboard; that test runs the **geometric**
+  decoder (`SwipeEngine.geometricOnly()`), not the neural model, which is not loaded in JVM tests. The neural model on a
+  split keyboard is only exercised by the emulator smoke run (strokes, not checked words).
 - **Flick up words, the long flick, swipe left to delete, the backspace slide, long-press menus, key previews, and the space
   bar's trackpad** work on both halves and on both copies of a repeated key. They are measured from the key the finger
   started on, which is where it is drawn.
+- **Swipe down** types the symbol under the key on the whole keyboard, from both copies of a repeated key: the symbol is
+  found from the key's place on the whole page (`KeyboardView.wholeLayout` and `stableKeyId`), not on the split page,
+  whose rows are wider. Anything else that gives a key a meaning (flick words, long-press menus, previews, TalkBack) reads
+  it from the key itself, which is the same on both copies.
 
 ### For data kept per geometry
 
-`KeyboardView.geometryVariant` names the geometry the keys are in: `full`, `split` or `split-repeat`.
-`KeyboardView.stableKeyId(index)` is the key's index on the whole page, the same in every geometry. Both copies of a
-repeated key and both pieces of the space bar have the id of the one key they come from. A touch model kept per geometry
-should be keyed by both.
+`KeyboardView.geometryVariant` is `kind.hash`: kind is `full`, `split` or `split-repeat`, hash is 8 hex digits of the keys
+as drawn (each key's type, text and width, row by row). It changes whenever the key set or its arrangement changes (number
+row on or off, the keys of a password, email or URL field, the mic, emoji or globe key, split or not, repeated middle keys
+or not) and is the same for the same page and geometry across rebuilds, recreation and processes; it does not change with
+the keyboard's size or place (height, one-handed side, width on a big screen). A password field shows the number row, so
+it has the number row page's variant.
+`KeyboardView.touchKeyId(index)` is one id per physical key on screen: the key's index on the whole page for a key drawn
+once and for the left copy or piece; for the right copy of a repeated key or the right piece of the space bar, the number
+of keys on the whole page plus that index. On a whole keyboard it is the key's index. It is stable for the same key while
+the variant is the same. `KeyboardView.stableKeyId(index)` is the index on the whole page for both copies: use it for what
+a key means, and `touchKeyId` with the variant for how it is pressed.
 
 ### Limits
 
 - The backspace slide counts key steps by distance. A slide from the right half into the gap counts the gap's width too.
 - The swipe mapping squeezes the keys next to the middle a little (the centre of every key still lands on that key). A
-  stroke that dwells in the gap reads as a stroke over the middle of the keyboard.
+  stroke that dwells in the gap reads as a stroke over the middle of the keyboard. A vertical stroke on a half slants a
+  little over the whole keyboard where rows of different widths meet (it no longer jumps).
+- On the space bar's row the small keys beside the bar may be narrowed (see above), so on that row they are not exactly
+  where they are on the whole keyboard; no letter is on that row.
+- A long-press menu wider than a half (o's on QWERTY) reaches into the gap; it never covers the other half's keys.
 - Postures are not used (see above). A half-open tabletop phone splits or not by its window size, like the open one.
 - The 1.3 near-square limit and the 300 dp half come from published screen sizes and thumb reach. They must be checked on
   the owner's phone.
