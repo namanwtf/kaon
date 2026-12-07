@@ -111,23 +111,24 @@ jobs:
             url: ''
             sha256: ''
             mode: typing
+          # pinned 2026-12-07: the newest stable release APK on each project's own GitHub releases (resolve=true lists them)
           - id: heliboard
             name: HeliBoard
             package: helium314.keyboard
-            url: 'PIN_HELIBOARD_URL'
-            sha256: 'PIN_HELIBOARD_SHA256'
+            url: 'https://github.com/HeliBorg/HeliBoard/releases/download/v4.2/HeliBoard_4.2-release.apk'
+            sha256: '69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86'
             mode: typing
           - id: florisboard
             name: FlorisBoard
             package: dev.patrickgold.florisboard
-            url: 'PIN_FLORISBOARD_URL'
-            sha256: 'PIN_FLORISBOARD_SHA256'
+            url: 'https://github.com/florisboard/florisboard/releases/download/v0.5.2/florisboard-0.5.2-stable.apk'
+            sha256: '139624e579018e7fb28fc946cd7740096d964d4b97d88f65ffd37e1b23d20de0'
             mode: typing
           - id: anysoftkeyboard
             name: AnySoftKeyboard
             package: com.menny.android.anysoftkeyboard
-            url: 'PIN_ANYSOFTKEYBOARD_URL'
-            sha256: 'PIN_ANYSOFTKEYBOARD_SHA256'
+            url: 'https://github.com/AnySoftKeyboard/AnySoftKeyboard/releases/download/1.13-r2/ime_release.apk'
+            sha256: '760a8e92c4ca0d8be82cd45c8c17870ce9ca47cd6fc288a6fb60fec18722e446'
             mode: typing
     steps:
       - uses: actions/checkout@v4
