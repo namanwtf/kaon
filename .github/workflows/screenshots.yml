@@ -7,6 +7,10 @@ name: Screenshots
 # tour runs only with -e kaonReadmeShots true, which only this workflow passes).
 on:
   workflow_dispatch:
+  # temporary, removed in the next commit: GitHub only lets a workflow be started by hand once it has run on some branch
+  push:
+    branches: [readme-shots]
+    paths: ['.github/workflows/screenshots.yml']
 
 permissions:
   contents: read
