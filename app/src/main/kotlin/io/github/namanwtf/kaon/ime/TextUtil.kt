@@ -201,4 +201,15 @@ object TextUtil {
         }
         return words
     }
+
+    /**
+     * [whole] written the way [typed], its beginning, was typed: "Birthd" and "birthday" give "Birthday", "BIRTHD" gives
+     * "BIRTHDAY". Null when [whole] does not begin with [typed] (ignoring case) or is not longer.
+     */
+    fun completeAsTyped(typed: CharSequence, whole: String): String? {
+        if (whole.length <= typed.length || typed.isEmpty() || !whole.regionMatches(0, typed.toString(), 0, typed.length, ignoreCase = true)) return null
+        val rest = whole.substring(typed.length)
+        val caps = typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() }
+        return typed.toString() + if (caps) rest.uppercase() else rest
+    }
 }

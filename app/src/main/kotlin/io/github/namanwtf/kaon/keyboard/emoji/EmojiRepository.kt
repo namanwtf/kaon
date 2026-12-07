@@ -16,6 +16,8 @@ class EmojiData(
     val layoutLanguage: String = nameLanguage,
     /** The words that suggest an emoji while typing, only for a language that has its own list (English words are not suggested in a German field). */
     val suggest: EmojiWordIndex? = null,
+    /** The chat words and short phrases that suggest an emoji ("happy birthday", "omw"), for the same languages as [suggest]. */
+    val chat: EmojiWordIndex? = null,
 ) {
     @Volatile
     private var built: EmojiSearch? = null
@@ -168,7 +170,10 @@ class EmojiRepository(
         val suggest = if (source.has("suggest_$lang.txt")) {
             source.open("suggest_$lang.txt")?.use { EmojiWordIndex.parse(InputStreamReader(it, Charsets.UTF_8), list.setHash, list.entries.size) }
         } else null
-        return EmojiData(list, flags, language, probe, lang, suggest)
+        val chat = if (suggest != null && source.has("chat_$lang.txt")) {
+            source.open("chat_$lang.txt")?.use { EmojiWordIndex.parse(InputStreamReader(it, Charsets.UTF_8), list.setHash, list.entries.size) }
+        } else null
+        return EmojiData(list, flags, language, probe, lang, suggest, chat)
     }
 
     companion object {

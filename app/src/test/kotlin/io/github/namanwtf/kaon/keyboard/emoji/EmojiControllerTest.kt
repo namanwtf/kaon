@@ -27,6 +27,8 @@ class EmojiControllerTest {
         val shown = ArrayList<List<String>>()
         override fun insertEmoji(text: String): Boolean = hasField.also { if (it) inserted += text }
         override fun insertSuggestedEmoji(text: String): Boolean = hasField.also { if (it) suggested += text }
+        val completions = ArrayList<String?>()
+        override fun insertSuggestedEmoji(text: String, completeTo: String?): Boolean = insertSuggestedEmoji(text).also { if (it) completions += completeTo }
         override fun mayRemember() = remember
         override fun layoutId() = "en_qwerty"
         override fun categoryTitle(category: EmojiCategory) = category.id
@@ -488,5 +490,26 @@ class EmojiControllerTest {
     @Test
     fun theHelperFindsEmojiInTheRealList() {
         assertTrue(position(real, "🍕") > 0)
+    }
+
+    @Test
+    fun aPhraseUsesTheWordsBeforeAndTakingItForABeginningFinishesTheWord() {
+        withSuggestions()
+        controller.onWordContext("happy", true, true)
+        for (i in 1..4) controller.onWordContext("birthd".substring(0, i), false, false, listOf("happy"))
+        assertEquals("🎂", suggestions().firstOrNull())
+        controller.chooseSuggestion(0)
+        assertEquals(listOf("🎂"), host.suggested)
+        assertEquals(listOf<String?>("birthday"), host.completions)
+    }
+
+    @Test
+    fun fewerSuggestionsAreThoseOf016() {
+        withSuggestions()
+        controller.fewerSuggestions = true
+        controller.onWordContext("hbd", false, true)
+        assertEquals(emptyList(), suggestions(), "0.1.6 had no chat words")
+        controller.fewerSuggestions = false
+        assertEquals(listOf("🎂", "🎉"), suggestions(), "switched back, the word at the cursor is looked at again")
     }
 }

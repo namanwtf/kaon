@@ -113,6 +113,8 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_suggest_emoji, KaonPrefs::suggestEmoji, summary = R.string.ui_suggest_emoji_summary)
             RowDivider()
+            PrefSwitchRow(model, R.string.ui_fewer_emoji, KaonPrefs::fewerEmoji, summary = R.string.ui_fewer_emoji_summary, enabled = model.read { suggestEmoji })
+            RowDivider()
             val context = LocalContext.current
             var cleared by remember { mutableStateOf(false) }
             var confirm by rememberSaveable { mutableStateOf(false) }

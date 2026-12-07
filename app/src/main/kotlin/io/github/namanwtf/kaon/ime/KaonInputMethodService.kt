@@ -447,6 +447,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // emoji suggested for what is typed: needs suggestions on, and is told nothing in password, incognito and similar fields (see InputLogic)
         c.emojiContext = prefs.suggestEmoji && prefs.suggestions
         emoji.suggestEnabled = c.emojiContext
+        emoji.fewerSuggestions = prefs.fewerEmoji
 
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
         val gc = GestureConfig.from(prefs, profile)
@@ -831,8 +832,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
     }
 
-    override fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean) {
-        emoji.onWordContext(word, completed, startsSentence)
+    override fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean, sentence: List<String>) {
+        emoji.onWordContext(word, completed, startsSentence, sentence)
     }
 
     override fun onFlickWords(words: List<FlickWord>) {
@@ -1142,9 +1143,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             return logic.insertEmoji(text)
         }
 
-        override fun insertSuggestedEmoji(text: String): Boolean {
+        override fun insertSuggestedEmoji(text: String): Boolean = insertSuggestedEmoji(text, null)
+
+        override fun insertSuggestedEmoji(text: String, completeTo: String?): Boolean {
             dictation.onUserTyped()
-            return logic.insertEmoji(text, suggestion = true)
+            return logic.insertEmoji(text, suggestion = true, completeTo = completeTo)
         }
 
         override fun suggestionsChanged(items: List<EmojiItem>) = showEmojiSuggestions(items)

@@ -136,4 +136,25 @@ class PreferenceCompatibilityTest {
         assertEquals(gestures017["gesture_backspace_slide"], KaonPrefs.Defaults.GESTURE_BACKSPACE_SLIDE)
         assertEquals(true, KaonPrefs.from(context).gestureBackspaceSlide)
     }
+
+    /** Keys new after 0.1.7 (added, never changed later): key to the default an empty store reads. */
+    private val emoji018: Map<String, Any> = linkedMapOf(
+        "suggest_emoji" to true,
+        "fewer_emoji" to false,
+    )
+
+    @Test
+    fun theFewerEmojiKeyIsRegisteredWithItsDefaultAndSuggestEmojiKeepsItsOwn() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in emoji018.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+        }
+        assertEquals("fewer_emoji", KaonPrefs.Keys.FEWER_EMOJI)
+        assertEquals("suggest_emoji", KaonPrefs.Keys.SUGGEST_EMOJI)
+        val p = KaonPrefs.from(context)
+        assertEquals(emoji018["suggest_emoji"], p.suggestEmoji)
+        assertEquals(emoji018["fewer_emoji"], p.fewerEmoji)
+    }
 }

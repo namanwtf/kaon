@@ -566,7 +566,10 @@ class EmojiServiceTest {
     }
 
     @Test
-    fun noTwoEmojiSuggestionsInARow() {
+    fun withFewerEmojiSuggestionsThereAreNoTwoInARowAsIn016() {
+        // changed on purpose: 0.1.6's rarity is now the "Fewer emoji suggestions" setting (off by default)
+        prefs.fewerEmoji = true
+        idle()
         typeText("pizza ")
         typeText("love")
         layoutAll()
@@ -574,6 +577,56 @@ class EmojiServiceTest {
         typeText(" is pizza")
         layoutAll()
         assertTrue(bounds(strip, 30).width() > 0, "a few words later it is allowed again")
+    }
+
+    @Test
+    fun byDefaultTheNextWordMayHaveItsOwnEmojiAndAPhraseBeatsItsWords() {
+        typeText("pizza ")
+        typeText("love")
+        layoutAll()
+        assertTrue(bounds(strip, 30).width() > 0, "the word right after one that had a suggestion gets its own")
+        typeText(" you")
+        layoutAll()
+        emojiChipTap()
+        assertEquals("pizza love you ❤️ |", text(), "the phrase's emoji")
+        typeText("Happy birthday")
+        layoutAll()
+        emojiChipTap()
+        assertTrue(text().endsWith("Happy birthday 🎂 |"), text())
+        typeText("Happy birt")
+        layoutAll()
+        emojiChipTap()
+        assertTrue(text().endsWith("Happy birthday 🎂 Happy birthday 🎂 |"), "tapping the emoji of a beginning finishes the word: ${text()}")
+    }
+
+    @Test
+    fun aTopicKeepsItsEmojiToTheEndOfTheSentence() {
+        typeText("so tired after the long ")
+        typeText("shift")
+        layoutAll()
+        assertTrue(bounds(strip, 30).width() > 0, "the sleepy face is still offered at the end of the sentence")
+        emojiChipTap()
+        assertEquals("so tired after the long shift 😴 |", text())
+    }
+
+    @Test
+    fun switchingFewerEmojiSuggestionsOnBringsBack016() {
+        prefs.fewerEmoji = true
+        idle()
+        typeText("happy") // (the first letter starts reading the emoji data)
+        layoutAll()
+        assertTrue(bounds(strip, 30).width() > 0, "the smile for happy")
+        typeText(" birthd")
+        layoutAll()
+        // 0.1.6 had no phrases and never two words in a row: "happy" had the smile, so "birthd" gets nothing
+        assertEquals(0, bounds(strip, 30).width())
+        prefs.fewerEmoji = false
+        idle()
+        startField(fieldId = 77)
+        typeText("good nigh")
+        layoutAll()
+        emojiChipTap()
+        assertEquals("good night 😴 |", text())
     }
 
     @Test

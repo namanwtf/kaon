@@ -81,7 +81,77 @@ class PrefixTest(unittest.TestCase):
         self.assertNotIn("compass", p)
 
     def test_short_words_have_no_prefix_state(self):
-        self.assertEqual(be.prefix_starts(["pizza", "cake"], ["pizza"]), {})
+        # four letters at least, and shorter than the word: a four-letter word is only ever matched whole
+        self.assertEqual(be.prefix_starts(["cake", "sun"], ["cake"]), {})
+
+    def test_a_five_letter_word_may_be_offered_from_four_letters(self):
+        self.assertEqual(be.prefix_starts(["sushi"], ["sushi"]), {"sushi": 4})
+        self.assertNotIn("pizza", be.prefix_starts(["pizza"], ["pizza", "pizzeria"]))
+
+
+class WaitTest(unittest.TestCase):
+    FREQ = {"late": 210, "later": 213, "lately": 193, "love": 219, "lovely": 199, "lol": 205, "lola": 174, "pizza": 190,
+            "pizzas": 170, "read": 214, "ready": 209, "cool": 207, "coolest": 178}
+
+    def test_a_word_that_begins_a_word_about_as_common_waits_for_its_space(self):
+        w = be.waiting_words(["late", "read"], self.FREQ)
+        self.assertEqual(w, {"late", "read"})
+
+    def test_much_rarer_longer_words_and_endings_do_not_make_a_word_wait(self):
+        self.assertEqual(be.waiting_words(["love", "lol", "pizza", "cool"], self.FREQ), set())
+
+
+ORDER_CHAT = [("🎂", "birthday cake"), ("🎉", "party popper"), ("😴", "sleeping face"), ("🍻", "clinking beer mugs"),
+              ("👌", "OK hand"), ("☀\ufe0f", "sun")]
+
+
+def chat_file(text):
+    f = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
+    f.write(text)
+    f.close()
+    return f.name
+
+
+class ChatTest(unittest.TestCase):
+    def test_phrases_topics_and_folding(self):
+        path = chat_file("# comment\nHappy Birthday = 🎂 🎉\nso tired = 😴 topic\ngood morning = ☀ \n")
+        try:
+            out, allowed = be.parse_chat(path, ORDER_CHAT, set())
+        finally:
+            os.unlink(path)
+        self.assertEqual(out["happy birthday"], ([0, 1], False))
+        self.assertEqual(out["so tired"], ([2], True))
+        self.assertEqual(out["good morning"], ([5], False), "a variation selector may be left out")
+        self.assertEqual(allowed, set())
+
+    def test_a_deny_word_needs_the_mark_and_the_mark_needs_a_deny_word(self):
+        for text in ("cheers = 🍻\n", "!happy birthday = 🎂\n", "five words are too many here = 🎂\n", "x = 🙂\n"):
+            path = chat_file(text)
+            try:
+                with self.assertRaises(SystemExit, msg=text):
+                    be.parse_chat(path, ORDER_CHAT, {"cheers"})
+            finally:
+                os.unlink(path)
+        path = chat_file("!cheers = 🍻\n")
+        try:
+            out, allowed = be.parse_chat(path, ORDER_CHAT, {"cheers"})
+        finally:
+            os.unlink(path)
+        self.assertEqual(allowed, {"cheers"})
+
+    def test_the_committed_chat_list_is_small_has_no_ok_hand_and_marks_its_deny_words(self):
+        here = os.path.join(_here, "emoji")
+        text = open(os.path.join(here, "curated_chat_en.txt"), encoding="utf-8").read()
+        self.assertNotIn("👌", text)
+        deny = be.read_word_list(os.path.join(here, "deny_suggest_en.txt"))
+        entries = [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
+        self.assertLessEqual(len(entries), 300)
+        marked = sorted(l.split(" = ")[0].lstrip("!") for l in entries if l.startswith("!"))
+        self.assertEqual(marked, ["cheers", "merry christmas", "oh my god"], "each exception to the deny list is looked at")
+        for l in entries:
+            words = l.split(" = ")[0].lstrip("!").split()
+            if not l.startswith("!"):
+                self.assertFalse(any(be.fold_word(w) in deny for w in words), l)
 
 
 if __name__ == "__main__":

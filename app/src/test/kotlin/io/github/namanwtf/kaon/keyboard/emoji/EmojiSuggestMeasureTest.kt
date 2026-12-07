@@ -60,21 +60,24 @@ class EmojiSuggestMeasureTest {
     @Test
     fun aKeystrokeLookupTakesMicroseconds() {
         val index = EmojiTestSupport.realIndex(list)
-        val suggester = EmojiSuggester(index)
+        // the default rules, with the chat words and phrases and the words before each one in its sentence
+        val chat = EmojiTestSupport.file("chat_en.txt").bufferedReader().use { EmojiWordIndex.parse(it, list.setHash, list.entries.size) }
+        val suggester = EmojiSuggester(index, chat)
         val words = listOf("pizza", "love", "birthday", "xylophone", "the", "happy", "hello", "congratulations", "dog", "banana", "un", "wonderful")
+        val before = words.indices.map { words.subList(maxOf(0, it - 4), it).toList() }
         // each word is typed letter by letter, as the keyboard reports it
         fun typeAll(): Int {
             var n = 0
-            for (w in words) {
-                for (i in 1..w.length) n += suggester.update(w.substring(0, i), false, false)
-                suggester.update(w, true, false)
-                suggester.update("", false, false)
+            for ((k, w) in words.withIndex()) {
+                for (i in 1..w.length) n += suggester.update(w.substring(0, i), false, k == 0, before[k])
+                suggester.update(w, true, k == 0, before[k])
             }
+            suggester.update("", false, false)
             return n
         }
         repeat(2000) { typeAll() }
         val rounds = 20_000
-        val calls = words.sumOf { it.length + 2 } * rounds
+        val calls = (words.sumOf { it.length + 1 } + 1) * rounds
         val t = System.nanoTime()
         var sink = 0
         repeat(rounds) { sink += typeAll() }

@@ -19,11 +19,11 @@ class InputLogicEmojiTest {
     }
 
     private class Recorder : InputLogic.Listener {
-        class Ctx(val word: String, val completed: Boolean, val starts: Boolean)
+        class Ctx(val word: String, val completed: Boolean, val starts: Boolean, val sentence: List<String> = emptyList())
         val contexts = ArrayList<Ctx>()
         override fun onSuggestions(candidates: List<Candidate>) {}
         override fun onAutoShift(shift: AutoShift) {}
-        override fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean) { contexts += Ctx(word, completed, startsSentence) }
+        override fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean, sentence: List<String>) { contexts += Ctx(word, completed, startsSentence, sentence) }
         val last get() = contexts.lastOrNull()
     }
 
@@ -392,5 +392,60 @@ class InputLogicEmojiTest {
         assertFalse(first === second)
         assertFalse(logic.performUndo(first))
         assertTrue(logic.performUndo(second))
+    }
+
+    // ---- the sentence for phrases, and finishing a word an emoji was offered for ----
+
+    @Test
+    fun theWordsBeforeTheOneAtTheCursorComeWithItWithinTheSentence() {
+        start()
+        type("Hi there. I am going to sle")
+        assertEquals("sle", recorder.last!!.word)
+        assertEquals(listOf("I", "am", "going", "to"), recorder.last!!.sentence, "the sentence before the word, not the one before it")
+        type("ep ")
+        assertEquals("sleep", recorder.last!!.word)
+        assertTrue(recorder.last!!.completed)
+        assertEquals(listOf("I", "am", "going", "to"), recorder.last!!.sentence, "after its space the word itself is not among them")
+        type("now and then ok so")
+        assertEquals(listOf("going", "to", "sleep", "now", "and", "then", "ok").takeLast(5), recorder.last!!.sentence, "the last five")
+    }
+
+    @Test
+    fun theSentenceIsReadOncePerWordNotPerLetter() {
+        start()
+        type("happy birthd")
+        val words = recorder.contexts.filter { it.word.startsWith("b") }
+        assertTrue(words.size >= 6)
+        assertTrue(words.all { it.sentence === words[0].sentence }, "one list for the whole word")
+    }
+
+    @Test
+    fun anEmojiForABeginningFinishesTheWordInTheCaseItWasTyped() {
+        start()
+        type("happy Birthd")
+        assertTrue(logic.insertEmoji("🎂", suggestion = true, completeTo = "birthday"))
+        assertEquals("happy Birthday 🎂 |", ed.dump())
+        assertEquals("Birthday", provider.committed.last(), "learned as the word it became, as a picked suggestion is")
+        assertNull(logic.undoOffer(), "a completion is not a correction to undo")
+        val ed2 = FakeTextEditor()
+        start(editor = ed2)
+        type("HAPPY BIRT")
+        logic.insertEmoji("🎂", suggestion = true, completeTo = "birthday")
+        assertEquals("HAPPY BIRTHDAY 🎂 |", ed2.dump())
+        val ed3 = FakeTextEditor()
+        start(editor = ed3)
+        type("piz")
+        logic.insertEmoji("🎂", suggestion = true, completeTo = "birthday")
+        assertEquals("piz 🎂 |", ed3.dump(), "a completion that does not fit is not used")
+    }
+
+    @Test
+    fun completeAsTyped() {
+        assertEquals("Birthday", TextUtil.completeAsTyped("Birthd", "birthday"))
+        assertEquals("BIRTHDAY", TextUtil.completeAsTyped("BIRTHD", "birthday"))
+        assertEquals("birthday", TextUtil.completeAsTyped("birthd", "birthday"))
+        assertNull(TextUtil.completeAsTyped("birthday", "birthday"))
+        assertNull(TextUtil.completeAsTyped("pizz", "birthday"))
+        assertNull(TextUtil.completeAsTyped("", "birthday"))
     }
 }
