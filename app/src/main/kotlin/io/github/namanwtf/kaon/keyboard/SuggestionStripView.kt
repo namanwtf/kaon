@@ -20,6 +20,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.customview.widget.ExploreByTouchHelper
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.Candidate
+import io.github.namanwtf.kaon.ime.CandidateKind
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
 
@@ -713,6 +714,8 @@ class SuggestionStripView(context: Context) : View(context) {
         slotsLeft = if (rtl) (w - endX) + side else startReserve
         contentRight = if (rtl) w - startReserve else areaRight
         slotCount = if (clipShown && (contentRight - slotsLeft) / SLOTS < MIN_SLOT_DP * density) SLOTS - 1 else SLOTS
+        // learned email addresses, phone numbers and addresses are long: one or two of them share the row between them
+        if (hasCandidates && candidates.all { it.kind == CandidateKind.PERSONAL }) slotCount = minOf(slotCount, candidates.size)
         slotW = ((contentRight - slotsLeft) / slotCount).coerceAtLeast(0f)
         // on a left-to-right row the Undo chip takes the place of the last slot; on a right-to-left one the slots give it its room
         visibleSlots = if (chipShown && hasCandidates && !buttonsInline && !rtl) slotCount - 1 else slotCount

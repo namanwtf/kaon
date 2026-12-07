@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Learned email addresses, phone numbers and postal addresses (Settings, Privacy). -->
+<resources>
+    <string name="ui_personal_learn">Learn email addresses, phone numbers and addresses</string>
+    <string name="ui_personal_learn_summary">What you type into fields made for them, once you have used it twice. Offered only in matching fields, kept on this phone, encrypted. Off: nothing is learned or offered, and what was learned stays until you delete it.</string>
+    <string name="ui_personal_delete">Delete email addresses, phone numbers and addresses</string>
+    <string name="ui_personal_delete_summary">Forget the ones Kaon has learned. Your words are kept.</string>
+    <string name="ui_personal_delete_title">Delete learned email addresses, phone numbers and addresses?</string>
+    <string name="ui_personal_delete_body">Kaon forgets every one it has learned, on this phone. It cannot be undone.</string>
+    <string name="ui_personal_delete_yes">Delete</string>
+    <string name="ui_personal_deleted">Deleted.</string>
+</resources>

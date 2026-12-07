@@ -1,7 +1,9 @@
 package io.github.namanwtf.kaon.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -37,12 +39,16 @@ import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ui.components.ActionRow
 import io.github.namanwtf.kaon.ui.components.BodyNote
 import io.github.namanwtf.kaon.ui.components.Callout
+import io.github.namanwtf.kaon.personal.PersonalKind
+import io.github.namanwtf.kaon.personal.PersonalValues
 import io.github.namanwtf.kaon.ui.components.RowDivider
+import io.github.namanwtf.kaon.ui.components.SectionTitle
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.LearnedDataActions
 import io.github.namanwtf.kaon.ui.state.LearnedWordItem
+import io.github.namanwtf.kaon.ui.state.PersonalItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -66,11 +72,31 @@ internal const val LEARNED_MESSAGE_MS = 4_000L
 /** The entry without a language, how the user reads it: "zorblax", or "teh \u2192 the" for an undone correction. */
 internal fun LearnedWordItem.label(): String = if (undoneTo == null) word else "$word \u2192 $undoneTo"
 
+/** A learned word the user writes with a capital (it is not in the dictionary): a name or a place, listed apart. */
+internal fun LearnedWordItem.isName(): Boolean = undoneTo == null && word.firstOrNull()?.isUpperCase() == true
+
+/** The learned personal details that contain [query] (any case); [query] is trimmed. */
+internal fun filterPersonal(all: List<PersonalItem>, query: String): List<PersonalItem> {
+    val q = query.trim()
+    return if (q.isEmpty()) all else all.filter { it.value.contains(q, ignoreCase = true) }
+}
+
+/** A detail with most of it hidden (see [PersonalValues.mask]): what the list shows until it is tapped. */
+internal fun PersonalItem.masked(): String = PersonalValues.mask(kind, value)
+
+private fun kindLabel(kind: PersonalKind): Int = when (kind) {
+    PersonalKind.EMAIL -> R.string.ui_learned_kind_email
+    PersonalKind.PHONE -> R.string.ui_learned_kind_phone
+    PersonalKind.ADDRESS -> R.string.ui_learned_kind_address
+}
+
 /**
- * Settings > Privacy > See learned words: the words the keyboard has learned and the corrections the user undid, a search
- * field, a button to remove one entry (after a question that names it) and one to clear everything learned. The search text
- * and the open question survive the activity being recreated (fold, unfold, rotation); the list is read again from the
- * keyboard's own store, off the main thread, and says so while it is loading.
+ * Settings > Privacy > See what Kaon has learned: by kind, names and places (learned words written with a capital), the other
+ * words, the corrections the user undid, and the email addresses, phone numbers and postal addresses (hidden until tapped). A
+ * line says where it is kept and what is never learned; a search field; a button to remove one entry (after a question that
+ * names it) and one to clear everything learned. The search text and the open question survive the activity being recreated
+ * (fold, unfold, rotation); a shown detail is hidden again then. The lists are read again from the keyboard's own stores, off
+ * the main thread, and the screen says so while they are loading.
  */
 @Composable
 fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
@@ -84,12 +110,20 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
     var askWord by rememberSaveable { mutableStateOf("") }
     var askLanguage by rememberSaveable { mutableStateOf("") }
     var askUndoneTo by rememberSaveable { mutableStateOf("") }
+    // the personal detail the user is being asked about (empty value: none)
+    var askPersonalKind by rememberSaveable { mutableStateOf("") }
+    var askPersonalValue by rememberSaveable { mutableStateOf("") }
+    var personal by remember { mutableStateOf<List<PersonalItem>>(emptyList()) }
+    // the details shown in full; not saved, so a fold or unfold hides them again
+    var revealed by remember { mutableStateOf(emptySet<PersonalItem>()) }
     var message by remember { mutableStateOf<LearnedMessage?>(null) }
 
     fun reload() {
         scope.launch {
             val list = withContext(Dispatchers.IO) { runCatching { actions.learnedWords() }.getOrNull() }
+            val details = withContext(Dispatchers.IO) { runCatching { actions.personalDetails() }.getOrNull() }
             failedToLoad = list == null
+            personal = details.orEmpty()
             words = list ?: emptyList()
         }
     }
@@ -104,11 +138,13 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
 
     val all = words
     val matches = remember(all, query) { all?.let { filterLearned(it, query) }.orEmpty() }
+    val personalMatches = remember(personal, query) { filterPersonal(personal, query) }
     val languages = remember(all) { all?.map { it.language }?.distinct()?.size ?: 0 }
+    val anything = all != null && (all.isNotEmpty() || personal.isNotEmpty())
 
     SettingsScaffold(stringResource(R.string.ui_learned_title), onBack) {
         BodyNote(stringResource(R.string.ui_learned_intro))
-        if (all != null && all.isNotEmpty()) {
+        if (all != null && anything) {
             val undone = all.count { it.undoneTo != null }
             val learned = all.size - undone
             if (learned > 0) {
@@ -135,22 +171,50 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
         }
         when {
             all == null -> BodyNote(stringResource(R.string.ui_learned_loading), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            failedToLoad -> BodyNote(stringResource(R.string.ui_learned_unavailable))
-            all.isEmpty() -> BodyNote(stringResource(R.string.ui_learned_none))
-            matches.isEmpty() -> BodyNote(stringResource(R.string.ui_learned_no_match))
+            failedToLoad && personal.isEmpty() -> BodyNote(stringResource(R.string.ui_learned_unavailable))
+            !anything -> BodyNote(stringResource(R.string.ui_learned_none))
+            matches.isEmpty() && personalMatches.isEmpty() -> BodyNote(stringResource(R.string.ui_learned_no_match))
             else -> {
-                SettingsGroup {
-                    val shown = matches.take(LEARNED_WORDS_SHOWN)
-                    for ((i, item) in shown.withIndex()) {
-                        if (i > 0) RowDivider()
-                        LearnedRow(item, showLanguage = languages > 1) {
-                            askWord = item.word
-                            askLanguage = item.language
-                            askUndoneTo = item.undoneTo.orEmpty()
+                if (failedToLoad) BodyNote(stringResource(R.string.ui_learned_unavailable))
+                // at most LEARNED_WORDS_SHOWN rows of words in all, split by kind
+                val shown = matches.take(LEARNED_WORDS_SHOWN)
+                val sections = listOf(
+                    R.string.ui_learned_section_names to shown.filter { it.isName() },
+                    R.string.ui_learned_section_words to shown.filter { it.undoneTo == null && !it.isName() },
+                    R.string.ui_learned_section_undone to shown.filter { it.undoneTo != null },
+                )
+                for ((title, items) in sections) {
+                    if (items.isEmpty()) continue
+                    SectionTitle(stringResource(title))
+                    SettingsGroup {
+                        for ((i, item) in items.withIndex()) {
+                            if (i > 0) RowDivider()
+                            LearnedRow(item, showLanguage = languages > 1) {
+                                askWord = item.word
+                                askLanguage = item.language
+                                askUndoneTo = item.undoneTo.orEmpty()
+                            }
                         }
                     }
                 }
                 if (matches.size > LEARNED_WORDS_SHOWN) BodyNote(stringResource(R.string.ui_learned_shown, LEARNED_WORDS_SHOWN))
+                if (personalMatches.isNotEmpty()) {
+                    SectionTitle(stringResource(R.string.ui_learned_section_personal))
+                    BodyNote(stringResource(R.string.ui_learned_personal_hint))
+                    SettingsGroup {
+                        for ((i, item) in personalMatches.withIndex()) {
+                            if (i > 0) RowDivider()
+                            PersonalRow(
+                                item,
+                                shown = item in revealed,
+                                onToggle = { revealed = if (item in revealed) revealed - item else revealed + item },
+                            ) {
+                                askPersonalKind = item.kind.name
+                                askPersonalValue = item.value
+                            }
+                        }
+                    }
+                }
             }
         }
         AnimatedVisibility(message != null) {
@@ -161,7 +225,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
                 content = MaterialTheme.colorScheme.onSurface,
             )
         }
-        if (all != null && all.isNotEmpty()) {
+        if (anything) {
             SettingsGroup {
                 ActionRow(
                     title = stringResource(R.string.ui_learned_delete_all),
@@ -202,6 +266,35 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
         )
     }
 
+    val askKind = PersonalKind.entries.firstOrNull { it.name == askPersonalKind }
+    if (askPersonalValue.isNotEmpty() && askKind != null) {
+        val item = PersonalItem(askKind, askPersonalValue)
+        val close = {
+            askPersonalValue = ""
+            askPersonalKind = ""
+        }
+        AlertDialog(
+            onDismissRequest = close,
+            title = { Text(stringResource(R.string.ui_learned_remove_title, item.masked())) },
+            text = { Text(stringResource(R.string.ui_learned_remove_personal_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    close()
+                    scope.launch {
+                        val r = withContext(Dispatchers.IO) { runCatching { actions.forgetPersonal(item) }.getOrElse { DataActionResult.Failed } }
+                        message = LearnedMessage(
+                            if (r is DataActionResult.Done) R.string.ui_learned_removed_named else R.string.ui_learned_remove_failed_named,
+                            item.masked(),
+                        )
+                        revealed = revealed - item
+                        reload()
+                    }
+                }) { Text(stringResource(R.string.ui_learned_remove)) }
+            },
+            dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.ui_cancel)) } },
+        )
+    }
+
     if (confirmAll) {
         AlertDialog(
             onDismissRequest = { confirmAll = false },
@@ -213,6 +306,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onBack: () -> Unit) {
                     scope.launch {
                         val r = withContext(Dispatchers.IO) { runCatching { actions.clear() }.getOrElse { DataActionResult.Failed } }
                         message = LearnedMessage(if (r is DataActionResult.Done) R.string.ui_learned_cleared else R.string.ui_learned_clear_failed)
+                        revealed = emptySet()
                         query = ""
                         reload()
                     }
@@ -239,6 +333,39 @@ private fun LearnedRow(item: LearnedWordItem, showLanguage: Boolean, onRemove: (
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        TextButton(onClick = onRemove, modifier = Modifier.semantics { contentDescription = description }) {
+            Text(stringResource(R.string.ui_learned_remove), color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+/**
+ * One learned email address, phone number or address: hidden ([PersonalValues.mask]) until the row is tapped, which shows it
+ * in full (and a second tap hides it again); what it is under it; and its Remove button.
+ */
+@Composable
+private fun PersonalRow(item: PersonalItem, shown: Boolean, onToggle: () -> Unit, onRemove: () -> Unit) {
+    val kind = stringResource(kindLabel(item.kind))
+    val description = stringResource(R.string.ui_learned_remove_personal_description, kind.lowercase(), item.masked())
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(if (shown) R.string.ui_learned_hide else R.string.ui_learned_show), onClick = onToggle)
+            .heightIn(min = 64.dp)
+            .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (shown) item.value else item.masked(),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = if (shown) 4 else 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(kind, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         TextButton(onClick = onRemove, modifier = Modifier.semantics { contentDescription = description }) {
             Text(stringResource(R.string.ui_learned_remove), color = MaterialTheme.colorScheme.error)
         }

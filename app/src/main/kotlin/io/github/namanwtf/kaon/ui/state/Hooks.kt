@@ -100,7 +100,19 @@ interface LearnedDataActions {
 
     /** Merges data written by [export] from [input]; the caller closes the stream. */
     fun import(input: InputStream): DataActionResult = DataActionResult.NotAvailable
+
+    /** The learned email addresses, phone numbers and postal addresses, or null if they cannot be listed. Off the main thread. */
+    fun personalDetails(): List<PersonalItem>? = null
+
+    /** Forgets one learned email address, phone number or address. */
+    fun forgetPersonal(item: PersonalItem): DataActionResult = DataActionResult.NotAvailable
+
+    /** Forgets every learned email address, phone number and address (and nothing else). */
+    fun clearPersonal(): DataActionResult = DataActionResult.NotAvailable
 }
+
+/** One learned email address, phone number or postal address, as the user wrote it. */
+data class PersonalItem(val kind: io.github.namanwtf.kaon.personal.PersonalKind, val value: String)
 
 /**
  * One entry of the learned-words list: the word as the user spells it and the language code it was learned in, or, when

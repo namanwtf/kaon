@@ -202,3 +202,28 @@ anyway; the fixed links were chosen.
 
 *Cost.* The process that sees every keystroke now also holds the microphone permission. Android shows its own indicator while
 the microphone is open. What runs is the same code the add-on ran, and nothing of it has run on a real phone in this build yet.
+
+## Learned data is encrypted at rest; email addresses, phone numbers and addresses are learned (after 0.1.8)
+
+*Decision.* Everything Kaon learns (learned words, emoji recents and tones, and the new personal details) is written encrypted:
+AES-256-GCM with a random data key, which is stored only wrapped by a non-exportable Android Keystore key (StrongBox when the
+phone has it, else the TEE). Details and the threat model: [PRIVACY.md](PRIVACY.md). Email addresses, phone numbers and postal
+addresses are learned from fields whose input type says what they are, once the same value was used twice, and offered only
+in matching fields (an email address in a text field only after an `@`). The setting "Learn email addresses, phone numbers and
+addresses" (on) turns it off without deleting; a separate Delete action deletes.
+
+*Why envelope encryption.* A Keystore call costs milliseconds (more in StrongBox); with the data key unwrapped once per process,
+a save is a software AES pass over a few kilobytes, on the saves that already existed.
+
+*Why no unlock requirement.* The keyboard saves when it hides, often as the screen locks; a key bound to the unlocked state
+would lose those saves. So a running phone that was unlocked once, or root on it, can use the key. Encryption at rest protects
+copies of the files, not a phone that is running.
+
+*Why stats stay plain.* They are a few totals read on the main thread when the keyboard starts; encrypting them would add a
+Keystore call to every start for numbers that hold nothing typed.
+
+*Alternatives considered.* (1) Jetpack Security's EncryptedFile and EncryptedSharedPreferences: deprecated, and a new
+dependency for what a few dozen lines of `javax.crypto` do. (2) SQLCipher: a native library and a database for kilobytes.
+(3) Encrypt each file with the Keystore key directly: a secure-hardware call per save, slow in StrongBox and costly in battery.
+(4) Use the field's autofill hints: Android gives them to the autofill service, not to the keyboard.
+

@@ -166,6 +166,7 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<PrivacyMessage?>(null) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
+    var confirmPersonal by rememberSaveable { mutableStateOf(false) }
     var count by remember { mutableStateOf<Int?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -225,6 +226,17 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
             PrefSwitchRow(model, R.string.ui_clipboard_suggest, KaonPrefs::clipboardSuggest, summary = R.string.ui_clipboard_suggest_summary)
         }
         SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_personal_learn, KaonPrefs::learnPersonal, summary = R.string.ui_personal_learn_summary)
+            RowDivider()
+            // switching learning off keeps what was learned: this is how it goes
+            ActionRow(
+                title = stringResource(R.string.ui_personal_delete),
+                summary = stringResource(R.string.ui_personal_delete_summary),
+                onClick = { if (actions.isAvailable) confirmPersonal = true else message = PrivacyMessage(R.string.ui_priv_not_available) },
+                destructive = true,
+            )
+        }
+        SettingsGroup {
             ActionRow(
                 title = stringResource(R.string.ui_bg_title),
                 summary = stringResource(R.string.ui_bg_intro_short),
@@ -275,6 +287,26 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
             )
         }
         BodyNote(stringResource(R.string.ui_priv_point_stats))
+    }
+
+    if (confirmPersonal) {
+        AlertDialog(
+            onDismissRequest = { confirmPersonal = false },
+            title = { Text(stringResource(R.string.ui_personal_delete_title)) },
+            text = { Text(stringResource(R.string.ui_personal_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmPersonal = false
+                    scope.launch {
+                        message = describe(
+                            withContext(Dispatchers.IO) { runCatching { actions.clearPersonal() }.getOrElse { DataActionResult.Failed } },
+                            R.string.ui_personal_deleted,
+                        )
+                    }
+                }) { Text(stringResource(R.string.ui_personal_delete_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmPersonal = false }) { Text(stringResource(R.string.ui_cancel)) } },
+        )
     }
 
     if (confirmClear) {

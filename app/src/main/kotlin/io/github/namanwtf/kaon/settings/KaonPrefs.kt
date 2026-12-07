@@ -204,6 +204,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. A long press on the comma key offers Kaon's settings (and the emoji panel or other keyboards when they have no key). On by default. */
         const val COMMA_SETTINGS = "comma_settings"
 
+        /**
+         * Boolean. Learn the email addresses, phone numbers and postal addresses typed into fields made for them (after two uses,
+         * kept encrypted) and offer them in matching fields. Off: nothing learned or offered (0.1.8); what was learned stays until
+         * deleted. On by default.
+         */
+        const val LEARN_PERSONAL = "learn_personal"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -214,6 +221,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             GESTURE_BACKSPACE_SLIDE,
             STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY, FEWER_EMOJI,
             VOICE_QUIET_SPEECH,
+            LEARN_PERSONAL,
         )
     }
 
@@ -297,6 +305,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val CLIPBOARD_SUGGEST = true
         const val COMMA_SETTINGS = true
         const val EMOJI_KEY = true
+        const val LEARN_PERSONAL = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -501,6 +510,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var commaSettings: Boolean
         get() = prefs.getBoolean(Keys.COMMA_SETTINGS, Defaults.COMMA_SETTINGS)
         set(v) = put(Keys.COMMA_SETTINGS, v)
+
+    var learnPersonal: Boolean
+        get() = prefs.getBoolean(Keys.LEARN_PERSONAL, Defaults.LEARN_PERSONAL)
+        set(v) = put(Keys.LEARN_PERSONAL, v)
 
     /**
      * Restores every setting to its default. Every stored key is removed one by one instead of calling

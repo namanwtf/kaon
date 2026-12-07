@@ -176,4 +176,27 @@ class PreferenceCompatibilityTest {
         assertEquals(voice018["voice_quiet_speech"], KaonPrefs.Defaults.VOICE_QUIET_SPEECH)
         assertEquals(true, KaonPrefs.from(context).voiceQuietSpeech)
     }
+
+    /** Keys new after 0.1.8 for learned personal details (added, never changed later): key to the default an empty store reads. */
+    private val personal019: Map<String, Any> = linkedMapOf(
+        "learn_personal" to true,
+    )
+
+    @Test
+    fun theLearnPersonalKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in personal019.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+        }
+        assertEquals("learn_personal", KaonPrefs.Keys.LEARN_PERSONAL)
+        assertEquals(personal019["learn_personal"], KaonPrefs.Defaults.LEARN_PERSONAL)
+        assertEquals(true, KaonPrefs.from(context).learnPersonal)
+        file.edit().putBoolean("learn_personal", false).commit()
+        assertEquals(false, KaonPrefs.from(context).learnPersonal, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
 }

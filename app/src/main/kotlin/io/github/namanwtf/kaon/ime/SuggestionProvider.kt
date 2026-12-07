@@ -14,6 +14,9 @@ enum class CandidateKind {
 
     /** A prediction of the next word (nothing typed yet). */
     NEXT_WORD,
+
+    /** A learned email address, phone number or postal address ([PersonalChips]); never from the provider. */
+    PERSONAL,
 }
 
 /**

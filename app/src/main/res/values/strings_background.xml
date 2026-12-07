@@ -55,7 +55,7 @@
     <string name="ui_bg_voice_connect">If you installed the older Kaon Voice add-on, the keyboard uses it only when you choose Use Kaon Voice for now (until the speech model is downloaded) or after the built-in voice typing stopped working on this phone, and only if the add-on is signed with the same key. The add-on has no internet permission; while you dictate it sends the keyboard only text.</string>
 
     <string name="ui_bg_section_data">Your data</string>
-    <string name="ui_bg_data_learned">The words Kaon learns are kept in a private folder (%1$s) inside Kaon\'s own storage. Other apps cannot read it, and Kaon never sends it anywhere.</string>
+    <string name="ui_bg_data_learned">What Kaon learns (words, and the email addresses, phone numbers and addresses it learns) is kept in a private folder (%1$s) inside Kaon\'s own storage, encrypted with a key that stays in your phone\'s secure hardware; your recent emoji are encrypted too. Other apps cannot read it, and Kaon never sends it anywhere.</string>
     <string name="ui_bg_data_when">Nothing is learned in password fields, in fields that ask for private typing, or while Never learn is on in Privacy.</string>
     <string name="ui_bg_data_backup">Kaon\'s data is left out of Android\'s backups, so it is not copied to any cloud backup.</string>
     <string name="ui_bg_data_clear">To clear what Kaon has learned, use Clear learned words in Privacy. Android\'s Settings, Apps, Kaon, Storage, can clear everything, settings included. Reset all settings in About leaves learned words alone.</string>

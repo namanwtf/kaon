@@ -79,7 +79,10 @@ voice typing is built into the keyboard now. In Obtainium set the APK filter to 
   Speech is turned into text on the phone; no recording is kept or sent. No foreground service, nothing in the background
   (checked in CI by `tools/privacy_check.py`). The decision and its trade-off: [docs/DECISIONS.md](docs/DECISIONS.md).
 * No analytics, no crash reporting that phones home, no accounts. What Kaon learns about your typing stays on your
-  device. Incognito fields, and fields that ask for no suggestions, are respected: nothing is learned from them.
+  device, encrypted (AES-256-GCM with a key in the phone's secure hardware). Incognito fields, and fields that ask for no
+  suggestions, are respected: nothing is learned from them. Email addresses, phone numbers and addresses you use twice in
+  fields made for them are learned too (Settings, Privacy, to turn off), and everything learned is listed and deletable in
+  Settings, Privacy, See what Kaon has learned. What is protected and what is not: [docs/PRIVACY.md](docs/PRIVACY.md).
 * Clipboard: when the keyboard opens in a text field (plain, email or web address), Kaon asks Android how old the copied
   item is and what kind it is; only text copied in the last minute is then read, and offered as a chip on the suggestion bar
   (tap to paste, hold to dismiss; it goes when you type, when the keyboard hides or when the minute is over). It is never read

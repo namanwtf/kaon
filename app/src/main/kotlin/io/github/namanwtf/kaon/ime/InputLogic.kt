@@ -89,6 +89,9 @@ class InputLogic(
     /** Where the typing stats are counted (totals only, see [TypingStats]); null = not counted. Only reached through [counter]. */
     var stats: TypingStats? = null
 
+    /** Learned email addresses, phone numbers and postal addresses: learned and offered in matching fields ([PersonalChips]); null = none. */
+    var personal: PersonalChips? = null
+
     val config = Config()
     var languageId: String = "en_qwerty"
     var locale: String = "en-US"
@@ -230,8 +233,10 @@ class InputLogic(
 
     fun startInput(editor: TextEditor?, profile: InputProfile) {
         this.editor?.finishComposingText()
+        personal?.finish(edits)
         this.editor = editor
         this.profile = profile
+        personal?.start(profile, { learns }, edits)
         provider.onCarefulCorrection(config.carefulCorrection)
         provider.onWordsWanted(config.suggestions)
         provider.onEnabledLanguages(enabledLanguages)
@@ -244,6 +249,7 @@ class InputLogic(
     }
 
     fun finishInput() {
+        personal?.finish(edits)
         editor?.takeIf { composing.isNotEmpty() }?.finishComposingText()
         editor = null
         resetTransientState()
@@ -297,6 +303,7 @@ class InputLogic(
     fun onText(text: String) {
         val ed = editor ?: return
         if (text.isEmpty()) return
+        personal?.typed(text)
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
@@ -379,6 +386,7 @@ class InputLogic(
             }
             if (tryDoublePeriod(ed, now)) return@batch
             pendingSpaceAfter = null
+            personal?.tokenEnds(ed)
             if (composing.isNotEmpty()) finishWord(ed, " ", allowCorrection = true)
             ed.commitText(" ")
             spaceAutoInserted = false
@@ -1154,6 +1162,7 @@ class InputLogic(
 
     fun onEnter() {
         val ed = editor ?: return
+        personal?.beforeAction(ed, edits)
         ed.batch {
             lastAutoCorrect = null
             lastSwipe = null
@@ -1176,6 +1185,11 @@ class InputLogic(
     fun onCandidate(index: Int) {
         val ed = editor ?: return
         val cand = candidates.getOrNull(index) ?: return
+        personal?.pick(cand)?.let { offer ->
+            ed.batch { insertPersonal(ed, offer) }
+            afterEdit()
+            return
+        }
         cancelDeleteSlideForTap() // (the word tapped is the one shown: the cancel refreshes the strip)
         if (replaceSwipeWord(ed, cand)) return
         ed.batch { pickWord(ed, cand.text, picked = true) }
@@ -1209,6 +1223,24 @@ class InputLogic(
         cancelDeleteSlideForTap()
         ed.batch { pickWord(ed, word, picked = false) }
         afterEdit()
+    }
+
+    /** A learned email address, phone number or address replaces what was typed of it (never shown to the provider, never counted). */
+    private fun insertPersonal(ed: TextEditor, offer: PersonalChips.Offer) {
+        lastAutoCorrect = null
+        lastSwipe = null
+        lastDictation = null
+        rejectedWord = null
+        var rest = offer.replace
+        if (composing.isNotEmpty()) {
+            rest -= composing.length
+            composing.setLength(0)
+            ed.setComposingText("")
+        }
+        if (rest > 0) ed.deleteSurroundingText(rest, 0)
+        ed.commitText(offer.text)
+        clearFlagsAfterPlainCommit()
+        previousWordsCache = null
     }
 
     private fun pickWord(ed: TextEditor, text: String, picked: Boolean) {
@@ -1502,6 +1534,15 @@ class InputLogic(
      */
     private fun refreshSuggestions(keepStrip: Boolean = false) {
         val ed = editor
+        // learned email addresses, phone numbers and addresses where the field asks for one: they take the strip
+        val mine = if (ed != null && !keepStrip) personal?.offers(ed) else null
+        if (mine != null && config.suggestions) {
+            candidates = mine
+            publish(mine)
+            publishFlickWords(null, emptyList())
+            publishEmojiContext("", emptyList(), null)
+            return
+        }
         if (ed == null || !profile.composing || (!config.suggestions && !config.autoCorrect)) {
             if (!keepStrip) {
                 candidates = emptyList()

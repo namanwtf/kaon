@@ -5,6 +5,8 @@ import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.SeedFlickPredictor
 import io.github.namanwtf.kaon.ime.swipe.KdicSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
+import io.github.namanwtf.kaon.personal.PersonalDetailsStore
+import io.github.namanwtf.kaon.vault.Vault
 import java.io.File
 
 /**
@@ -14,18 +16,24 @@ import java.io.File
 object KaonPrediction {
     private var dictionaries: KdicDictionaries? = null
     private var store: UserDictionaryStore? = null
+    private var personal: PersonalDetailsStore? = null
 
     @Synchronized
     fun dictionaries(context: Context): KdicDictionaries =
         dictionaries ?: KdicDictionaries(AssetDictionarySource(context.applicationContext.assets)).also { dictionaries = it }
 
-    /** Learned words live in the app's private `files/learned` folder. */
+    /** Learned words live in the app's private `files/learned` folder, sealed (see `Vault` and docs/PRIVACY.md). */
     @Synchronized
     fun learnedData(context: Context): UserDictionaryStore =
-        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned")).also { store = it }
+        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned"), sealer = Vault.sealer(context)).also { store = it }
+
+    /** The learned email addresses, phone numbers and postal addresses, in the same folder, sealed. */
+    @Synchronized
+    fun personalDetails(context: Context): PersonalDetailsStore =
+        personal ?: PersonalDetailsStore(File(context.applicationContext.filesDir, "learned"), Vault.sealer(context)).also { personal = it }
 
     /** What the settings screen binds its "clear / export / import learned words" actions to. */
-    fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context))
+    fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context), personalDetails(context))
 
     /** The same actions in the form the settings screen takes (see `KaonUiHooks.learnedData`). */
     fun settingsLearnedData(context: Context): io.github.namanwtf.kaon.ui.state.LearnedDataActions =

@@ -68,6 +68,10 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   ranking problem on the first emulator run (the neural decoder returned `help` and `the`), fixed in `:swipe` by free doubled
   letters and stroke-shape rescoring.
 * `GestureTest`: flick up, swipe left to delete a word, swipe down, space-bar trackpad. Run by default in CI.
+* `VaultDeviceTest`: the real Android Keystore, which the JVM tests cannot reach (Robolectric has none, so there the vault
+  uses a key held in memory): the master key wraps and unwraps the data key and cannot be read out; StrongBox where the
+  emulator or phone has it, else the TEE; learned words and personal details sealed with it come back in a new sealer; a
+  deleted Keystore key starts the data fresh without a crash. Own key alias and a temporary folder, never the keyboard's own.
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one

@@ -1,0 +1,194 @@
+package io.github.namanwtf.kaon.ime
+
+import io.github.namanwtf.kaon.personal.PersonalDetailsStore
+import io.github.namanwtf.kaon.personal.PersonalField
+import io.github.namanwtf.kaon.personal.PersonalKind
+import io.github.namanwtf.kaon.personal.PersonalValues
+
+/**
+ * Learned email addresses, phone numbers and postal addresses on the suggestion strip, and the learning of them. [InputLogic]
+ * calls it at a handful of points; everything else is here.
+ *
+ * Where (see [PersonalField], read from the field's input type):
+ *  - an email field: empty, the best learned addresses; while typing, the learned addresses that start with what is typed;
+ *  - a phone field: the same with phone numbers (matched by their digits, with or without the country code);
+ *  - a postal address field: the same with addresses;
+ *  - an ordinary text field: a learned email address only once an "@" is typed after at least one letter ("naman@" or
+ *    "naman@g"), as the one chip on the strip. Not from the first letters of a word: names and words would bring up addresses
+ *    all day long;
+ *  - nowhere else, and never in a password, incognito, no-learning or no-suggestion field, nor while [enabled] is off.
+ *
+ * What is learned: in an email, phone or address field, the field's whole text when the field is left or its action (Send, Go,
+ * Next, Done) is pressed, if the user changed the field during that visit (text an autofill service filled in alone is not
+ * learned); in an ordinary text field, an email address that a space or Enter ends. It counts once per visit of a field, and is
+ * kept only from its second time ([io.github.namanwtf.kaon.personal.PersonalDetails]).
+ *
+ * Calm: the chips are the strip's usual suggestion slots (one or two, so a long address fits), no new bar.
+ */
+class PersonalChips(private val store: PersonalDetailsStore) {
+    /** The user's switch "Learn email addresses, phone numbers and addresses". Off: nothing learned, nothing offered. */
+    var enabled: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) {
+                store.dropPending()
+                shown = emptyList()
+            }
+        }
+
+    /**
+     * The visit of the field that starts next (the service passes its `EditorInfo`, a new object for each new field; the same one
+     * when the keyboard is hidden and shown again in the same field, or the screen folds): a value is counted once per visit.
+     */
+    var nextVisit: Any? = null
+    private var visit: Any? = null
+
+    /** A chip: [text] goes into the field in place of the [replace] characters before the cursor. */
+    class Offer(val text: String, val replace: Int)
+
+    private var field = PersonalField.NONE
+    private var allowed = false
+    private var learns: () -> Boolean = { false }
+    private var editsAtStart = 0L
+    private var enterIsNewline = false
+    private var value: String? = null
+    private var tokenHasAt = false
+    private var lastCounted: Pair<Any?, String>? = null
+    private var shown: List<Offer> = emptyList()
+
+    /** True while the strip shows chips of this class. */
+    val showing: Boolean get() = shown.isNotEmpty()
+
+    /**
+     * A field starts. [learns]: whether the field may be learned from now (not incognito, forced incognito included, and not a
+     * no-suggestion field), asked again at every step so that switching on "Never learn" counts at once.
+     */
+    fun start(profile: InputProfile, learns: () -> Boolean, edits: Long) {
+        field = PersonalField.of(profile.inputType)
+        visit = nextVisit
+        this.learns = learns
+        allowed = !profile.isPassword && field != PersonalField.NONE
+        editsAtStart = edits
+        enterIsNewline = profile.enter.kind == EnterKind.NEWLINE || profile.enter.actionId == 0
+        value = null
+        tokenHasAt = false
+        shown = emptyList()
+        if (active()) store.prepare() // read off the main thread now, so the chips are there when typing starts
+    }
+
+    /** The field is left (or the keyboard hidden): what it holds is committed. */
+    fun finish(edits: Long) {
+        commitValue(edits)
+        field = PersonalField.NONE
+        allowed = false
+        learns = { false }
+        value = null
+        tokenHasAt = false
+        shown = emptyList()
+    }
+
+    /**
+     * The field's action (Send, Go, Next, Done) or Enter is about to run: commit what the field holds now. An Enter that only
+     * starts a new line (a multi-line address) commits nothing: the address is not finished, it is committed with the field.
+     */
+    fun beforeAction(ed: TextEditor, edits: Long) {
+        if (!active()) return
+        if (field.kind != null) {
+            if (enterIsNewline) return
+            readValue(ed)
+            commitValue(edits)
+        } else {
+            tokenEnds(ed)
+        }
+    }
+
+    /** A key typed [text]: notes an "@" in the word being typed. */
+    fun typed(text: String) {
+        if (field != PersonalField.TEXT) return
+        if ('@' in text) tokenHasAt = true else if (text.any { it.isWhitespace() }) tokenHasAt = false
+    }
+
+    /** A space ends the word: in an ordinary text field, an email address that ends here is committed. */
+    fun tokenEnds(ed: TextEditor) {
+        if (!active() || field != PersonalField.TEXT || !tokenHasAt) return
+        tokenHasAt = false
+        val token = lastToken(ed.textBefore(TOKEN_LOOKBACK)).trimEnd('.', ',', ';', ':', '!', '?', ')', '>', '"', '\'')
+        if (PersonalValues.isEmail(token)) count(PersonalKind.EMAIL, token)
+    }
+
+    /**
+     * The chips for the text at the cursor, or null when there are none (the strip then shows what it would anyway). [composing]
+     * is the word being typed (already in the field).
+     */
+    fun offers(ed: TextEditor): List<Candidate>? {
+        shown = emptyList()
+        if (!active()) return null
+        val kind = field.kind
+        val list: List<Offer> = if (kind != null) {
+            val before = ed.textBefore(maxLength(kind)).toString()
+            value = before + ed.textAfter(maxLength(kind))
+            val limit = if (kind == PersonalKind.ADDRESS) 1 else 2
+            store.offers(kind, before, limit).map { Offer(it, before.length) }
+        } else {
+            if (!tokenHasAt) return null
+            val token = lastToken(ed.textBefore(TOKEN_LOOKBACK))
+            val at = token.indexOf('@')
+            if (at < 1 || !token[0].isLetterOrDigit()) return null
+            store.offers(PersonalKind.EMAIL, token, 1).map { Offer(it, token.length) }
+        }
+        if (list.isEmpty()) return null
+        shown = list
+        return list.map { Candidate(PersonalValues.oneLine(it.text), CandidateKind.PERSONAL) }
+    }
+
+    /** The chip [candidate] was tapped: what to insert, or null when it is not one of these chips. Counts as a use. */
+    fun pick(candidate: Candidate): Offer? {
+        if (candidate.kind != CandidateKind.PERSONAL) return null
+        val offer = shown.firstOrNull { PersonalValues.oneLine(it.text) == candidate.text } ?: return null
+        shown = emptyList()
+        // the value now in the field is committed with the field (or, in a text field, when a space ends it)
+        if (field == PersonalField.TEXT) tokenHasAt = true
+        return offer
+    }
+
+    private fun active(): Boolean = allowed && enabled && learns()
+
+    private fun readValue(ed: TextEditor) {
+        val kind = field.kind ?: return
+        value = ed.textBefore(maxLength(kind)).toString() + ed.textAfter(maxLength(kind))
+    }
+
+    private fun commitValue(edits: Long) {
+        val kind = field.kind ?: return
+        val v = value ?: return
+        if (!active() || edits == editsAtStart) return // nothing typed in this visit: an autofilled or old value is not the user's
+        count(kind, v)
+    }
+
+    private fun count(kind: PersonalKind, raw: String) {
+        val clean = PersonalValues.clean(kind, raw) ?: return
+        val mark = visit to (kind.code + PersonalValues.key(kind, clean))
+        if (mark == lastCounted) return // the same value again in the same visit of the field
+        lastCounted = mark
+        store.observe(kind, clean)
+    }
+
+    /** The text after the last whitespace of [before]. */
+    private fun lastToken(before: CharSequence): String {
+        var i = before.length
+        while (i > 0 && !before[i - 1].isWhitespace()) i--
+        return before.substring(i)
+    }
+
+    private fun maxLength(kind: PersonalKind) = when (kind) {
+        PersonalKind.EMAIL -> PersonalValues.MAX_EMAIL + 1
+        PersonalKind.PHONE -> PersonalValues.MAX_PHONE + 1
+        PersonalKind.ADDRESS -> PersonalValues.MAX_ADDRESS + 1
+    }
+
+    private companion object {
+        /** An email address is at most 254 characters; a word with an "@" is looked at this far back. */
+        const val TOKEN_LOOKBACK = 256
+    }
+}
