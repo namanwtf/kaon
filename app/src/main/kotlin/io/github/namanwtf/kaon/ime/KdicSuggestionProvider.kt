@@ -335,7 +335,8 @@ class KdicSuggestionProvider(
         if (known(dict, w)) return true
         // a learned word counts only once the user clearly means it, and never when it is one slip away from a dictionary word
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
-        return store.dictionary(lang).isConfirmedWord(w.lowercase(dict.locale), nb) { dict.contains(it) }
+        // the main thread (a word ends): never reads a file or waits for the Keystore
+        return store.dictionaryNow(lang).isConfirmedWord(w.lowercase(dict.locale), nb) { dict.contains(it) }
     }
 
     // ---- lifecycle ----

@@ -228,9 +228,8 @@ fun SettingsApp(
                         builtIn = builtInVoice,
                     )
                     Route.PRIVACY -> PrivacyScreen(model, learned, onOpenBackground = { nav = nav.push(Route.BACKGROUND) }, onOpenLearnedWords = { nav = nav.push(Route.LEARNED_WORDS) }) { nav = nav.pop() }
-                    // no onOpenTyping yet: the "How you type" row is hidden (no empty group) until the typing-style work (touch
-                    // model, names) is merged, which passes `onOpenTyping = { nav = nav.push(Route.TYPING) }` here
-                    Route.LEARNED_WORDS -> LearnedWordsScreen(learned) { nav = nav.pop() }
+                    // "How you type" opens Typing, where the touch model is reset and both learning switches are
+                    Route.LEARNED_WORDS -> LearnedWordsScreen(learned, onOpenTyping = { nav = nav.push(Route.TYPING) }) { nav = nav.pop() }
                     Route.BACKGROUND -> BackgroundScreen { nav = nav.pop() }
                     Route.SEARCH -> SearchScreen(searchQuery, { searchQuery = it }, searchSource, ::openResult) { nav = nav.pop() }
                     Route.STATS -> StatsScreen(stats, learned) { nav = nav.pop() }

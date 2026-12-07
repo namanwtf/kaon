@@ -12,11 +12,17 @@ is kept, how it is encrypted, and what that does and does not protect against.
 |---|---|---|
 | Learned words, word pairs, words typed lately, corrections you undid (per language) | `files/learned/userdict_<language>.sealed` | encrypted |
 | Learned email addresses, phone numbers and postal addresses | `files/learned/personal.sealed` | encrypted |
+| How you type: per-key tap offsets and counts | `files/learned/touch_model.txt` | encrypted |
 | Recent emoji and the skin tone chosen per emoji | `shared_prefs/kaon_emoji.xml`, values `recents` and `tones` | encrypted (each value) |
 | The wrapped data key (see below) | `files/learned/vault.key` | wrapped by the Keystore key |
 | Previous wrapped data keys, kept when one had to be replaced (at most three) | `files/learned/vault.key.old`, `.old.1`, `.old.2` | wrapped by the Keystore key |
 | A note that the data key did not open in a run (a random run id, nothing else) | `files/learned/vault.key.lost` | plain, holds no data |
 | Typing stats: whole-number totals (words typed, letters, emoji picked...) | `shared_prefs/kaon_stats.xml` | plain, on purpose (below) |
+
+**How you type** (*Learn how you type*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) is, per keyboard (layout, key arrangement
+and screen width), for each letter key: the average offset of your taps from the key's centre, their spread, and how many
+taps that is. Never a letter typed, a word, the order of the taps or when they were made. The file keeps the name it had
+before it was encrypted (`touch_model.txt`) but is sealed like the others, under the label `touch`.
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
@@ -54,7 +60,7 @@ Envelope encryption, so that a save costs no trip to secure hardware:
   writes nothing; a word learned before its language's file was read is learned in memory and merged with the file once a
   background thread has read it; personal details are read on their own background thread.
 * Each file is `KAONSEAL` (8 bytes), a format version (1), a fresh random 12-byte IV, then the ciphertext with its 16-byte
-  tag. The header and a label (`userdict:en`, `personal`, `emoji:recents`...) are authenticated, so a file copied over another
+  tag. The header and a label (`userdict:en`, `personal`, `touch`, `emoji:recents`...) are authenticated, so a file copied over another
   one, or changed by a single bit, does not open. A preference value is `kaon-sealed:` and the same blob in Base64.
 * Files are written to a temporary file, synced to the disk, and renamed into place, so a crash or a power cut mid-write
   never leaves half a file (the wrapped data key included); the folder is then synced too, so the rename itself is on the
@@ -66,7 +72,9 @@ Envelope encryption, so that a save costs no trip to secure hardware:
 
 The plain files of 0.1.8 (`userdict_<language>.txt`, plain emoji values) are read the first time they are needed, merged
 with anything already encrypted, written encrypted by the next ordinary save, and only then deleted. Nothing is lost; if the
-encrypted copy cannot be written yet, the plain file stays until it can.
+encrypted copy cannot be written yet, the plain file stays until it can. A plain `touch_model.txt` written before it was
+encrypted (test builds of 0.1.9) is read as it is and written back encrypted in its place at once, but only if it is exactly
+that format (valid text starting with the line `KAON-TOUCH 1`); anything else is a damaged file and starts fresh.
 
 ### When something goes wrong
 
@@ -85,7 +93,9 @@ encrypted copy cannot be written yet, the plain file stays until it can.
   removed meanwhile is removed from the file's copy too (a word you removed and then typed again meanwhile stays, as
   learned again). If the file itself keeps failing to be read while the key is ready, it is read again only after a pause
   of 30 seconds at first, doubling up to 10 minutes, not at every field. Until then the settings say it cannot be read, and
-  export and import stop.
+  export and import stop. How you type is simpler: a held `touch_model.txt` is never written over while Kaon runs, the keys
+  learn in memory meanwhile, from the standard edges, and the file is read again when Kaon next starts. Resetting how you
+  type, or clearing everything learned, deletes the file; it may be written again after that.
 * **The Keystore says it has no key** (it was reset, or the files were copied to another phone): a new data key is made at
   once, the old wrapped one is kept, and every older file starts fresh, empty, replaced at its next save. A kept key is never
   written over: the first is `vault.key.old`, later ones `vault.key.old.1` and `vault.key.old.2`; only when all three are
@@ -116,7 +126,8 @@ or force the data to wait in plain text. The cost is stated below.
 * **Files copied off the phone**: a forensic image, a copy taken through a broken or unlocked bootloader, a chip read, or a
   backup made by any route that copies the app's files. Without the phone's secure hardware the files are random bytes.
 * **adb backup, cloud backup and device-to-device transfer**: excluded anyway (`allowBackup="false"`, and data extraction
-  rules that leave out `files/learned/` and `kaon_emoji.xml` from both cloud backup and device transfer), and encrypted even
+  rules that leave out `files/learned/`, how you type included, and `kaon_emoji.xml` from both cloud backup and device
+  transfer), and encrypted even
   if a vendor tool copied them.
 * **Root file browsing that copies files elsewhere**: the copy cannot be opened on another device or after the Keystore
   is reset.
@@ -129,7 +140,8 @@ or force the data to wait in plain text. The cost is stated below.
 * **Malware with root, or a rooted phone you hand to someone**: root can run code as Kaon's own app and ask the Keystore to use
   the key, or read the data key from memory. Encryption at rest is not a defence against code running on the phone.
 * **What you export yourself.** Settings, Privacy, **Export learned words** writes a plain text file, so you can read it and
-  move it to another phone. The screen says so. Email addresses, phone numbers and addresses are never exported.
+  move it to another phone. The screen says so. Email addresses, phone numbers and addresses, and how you type, are never
+  exported.
 * **Typing stats** stay plain: they are a few whole-number totals, and they are read when the keyboard starts, on the main
   thread; encrypting them would put a Keystore call on the keyboard's start for numbers that say nothing about what you type.
 
@@ -138,7 +150,8 @@ or force the data to wait in plain text. The cost is stated below.
 What Kaon learned does not move to a new phone: not by cloud backup, and not by a device-to-device transfer when you set up
 the new phone from the old one. Its key lives in the old phone's Keystore, so a copy could not be opened anyway. To move your
 learned words, use **Export learned words** on the old phone and **Import** on the new one. Email addresses, phone numbers and
-addresses are deliberately not exported: they are learned again on the new phone as you type them. If some learned words
+addresses are deliberately not exported: they are learned again on the new phone as you type them. How you type is not
+exported either: it belongs to one phone's screens and is learned again on the new one. If some learned words
 cannot be read at the moment of an export or import (the Keystore failed), it stops and says so, and nothing is written or
 merged: a backup that silently lacks a language, or words merged into one that could never be saved, would look fine and
 not be.
@@ -150,7 +163,9 @@ undid apart again) and the email addresses, phone numbers and addresses, which a
 `+91 ••••• •3210`) until you tap one. While one is shown in full the screen is secure (`FLAG_SECURE`): it stays out of the
 recent apps screenshot. Asking to remove one keeps only a fingerprint of it in the screen's saved state (the first 16 bytes
 of a SHA-256 hash of the kind and the value with a random salt that is new in every process), never the value or its masked
-form, so the question comes back about the same detail even if the list changed meanwhile. Each has a Remove button; **Clear learned words** at the bottom forgets all of it. If something
+form, so the question comes back about the same detail even if the list changed meanwhile. Each has a Remove button; **Clear learned words** at the bottom forgets all of it, how you type included. A row **How you type** opens Settings,
+Typing, where *Learn how you type* and *Learn names and places* are switched off, and where **Reset how you type** forgets
+where your taps land, for every screen size, and nothing else. If something
 cannot be read right now the list says so ("cannot be listed right now") instead of showing nothing.
 
 On the keyboard, holding a learned email address, phone number or address on the suggestion bar forgets it, as holding a

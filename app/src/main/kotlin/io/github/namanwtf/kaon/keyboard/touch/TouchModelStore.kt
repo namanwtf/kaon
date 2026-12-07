@@ -4,18 +4,23 @@ import android.content.Context
 import io.github.namanwtf.kaon.ime.SaveScheduler
 import io.github.namanwtf.kaon.ime.ThreadSaveScheduler
 import io.github.namanwtf.kaon.ime.UserDictionaryStore
+import io.github.namanwtf.kaon.vault.SealedFile
+import io.github.namanwtf.kaon.vault.SealedFormat
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 /**
  * Where "Learn how you type" keeps its [TouchModel]: one small file, [FILE_NAME] in the app's private `files/learned` folder
- * (with the learned words; not backed up, `allowBackup` is off, and not part of the learned-words export). The same pattern as
+ * (with the learned words; encrypted like them, see [get]; not backed up or moved to a new phone, see docs/PRIVACY.md; and not
+ * part of the learned-words export). The same pattern as
  * [UserDictionaryStore]: read once in the background, written [saveDelayMs] after the first change (never on every tap), on a
  * thread that exists only while there is something to write, through a temporary file and an atomic rename.
  *
- * The bytes go in and out through [readBytes] and [writeBytes] only, so the file can be encrypted by passing other functions; the
- * format inside is [TouchModel.serialize]'s and needs nothing else.
+ * The bytes go in and out through [readBytes] and [writeBytes] only: [get] passes a [SealedFile]'s, so the keyboard's file is
+ * encrypted; a store built directly (tests) keeps it plain. The format inside is [TouchModel.serialize]'s either way. A file
+ * that cannot be read now (held, see [SealedFile]) leaves the model empty: the keys learn in memory, and every save is refused
+ * (kept for the next change) so the file is never written over; it is read again by the next process.
  *
  * Thread safety: all methods may be called from any thread.
  */
@@ -27,6 +32,8 @@ class TouchModelStore(
     private val writeBytes: (File, ByteArray) -> Unit = ::writeAtomically,
     /** Turns the copied numbers into the file's bytes, on the saving thread and outside every lock the keyboard takes. */
     private val format: (TouchModel.Snapshot) -> ByteArray = TouchModel::format,
+    /** The file was deleted on the user's request ([reset]): a sealed file that was held may be written again. */
+    private val deleted: (File) -> Unit = {},
 ) {
     val model = TouchModel()
 
@@ -62,7 +69,8 @@ class TouchModelStore(
         val epoch = synchronized(lock) { resets }
         val bytes = try {
             val f = file
-            if (f.isFile && f.length() <= TouchModel.MAX_FILE_BYTES) readBytes(f) else null
+            // a sealed file is the model plus the seal's header, nonce and tag
+            if (f.isFile && f.length() <= TouchModel.MAX_FILE_BYTES + SealedFormat.OVERHEAD) readBytes(f) else null
         } catch (_: Exception) {
             null
         }
@@ -130,6 +138,7 @@ class TouchModelStore(
                 model.clear()
                 file.delete()
                 File(dir, FILE_NAME + TMP_SUFFIX).delete()
+                deleted(file)
             }
         }
     }
@@ -150,10 +159,19 @@ class TouchModelStore(
         @Volatile
         private var instance: TouchModelStore? = null
 
-        /** The one store of the process (the keyboard and the settings run in one process and must see the same model). */
+        /**
+         * The one store of the process (the keyboard and the settings run in one process and must see the same model). Its file
+         * is sealed like the other learned data ([SealedFile], label [LABEL]); a plain file of before is read once and written
+         * back sealed, and one that cannot be opened now (the Keystore failed) is never written over.
+         */
         fun get(context: Context): TouchModelStore = instance ?: synchronized(this) {
-            instance ?: TouchModelStore(File(context.applicationContext.filesDir, "learned")).also { instance = it }
+            instance ?: SealedFile.of(context, LABEL, TouchModel.HEADER).let { s ->
+                TouchModelStore(File(context.applicationContext.filesDir, "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
+            }.also { instance = it }
         }
+
+        /** What the sealed file is bound to (see [io.github.namanwtf.kaon.vault.Vault.labelOf]). */
+        const val LABEL = "touch"
 
         /** Writes [bytes] to [target] through a temporary file and a rename, so a crash never leaves half a file. */
         fun writeAtomically(target: File, bytes: ByteArray) {

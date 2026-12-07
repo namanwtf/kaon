@@ -69,6 +69,14 @@ class SealedFile(private val sealer: Sealer, private val label: String, private 
         writeAtomically(file, sealed)
     }
 
+    /**
+     * The store deleted [file] because the user asked (a reset, clear everything): nothing is left there to protect, so a
+     * file that was held may be written again.
+     */
+    fun deleted(file: File) {
+        held -= file.absolutePath
+    }
+
     /** Strictly the store's own plain format: valid UTF-8 starting with [plainHeader] and a line break. */
     private fun isPlainFile(bytes: ByteArray): Boolean {
         val text = try {

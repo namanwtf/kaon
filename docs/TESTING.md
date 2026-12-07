@@ -89,6 +89,10 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   `KeystoreAccess` (`KeystoreMasterKeyTest`), as are a Keystore that answers a wrong "no" when asked whether the key
   exists, a missing `vault.key` (put back from `vault.key.tmp` or a kept key, else held until a later run) and the warm-up
   being started at most once at a time (`EnvelopeSealerTest`). Own key alias and a temporary folder, never the keyboard's own.
+  How you type is sealed too, tested on the JVM: `TouchModelStoreSealedTest` (a round trip, the plain file of before moved,
+  a held file never written over while the keys learn in memory, a reset writes it again), `HeldForgetSwipeTest` (a word
+  forgotten by a long press while its file is held: the swipe words hear of it, and the merge keeps it gone) and
+  `LearnedHowYouTypeLinkTest` (See what Kaon has learned shows How you type, which opens Typing).
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one

@@ -30,13 +30,17 @@ the key it meant.
   (`KeyboardView.keyUnder`), and the slop a moving finger has before the press moves to the next key is measured from the
   learned edges (`TouchKeys.isNear`), so a finger that trembles across a moved edge stays on its key. No allocation per
   touch, also while learning (fixed arrays; checked by `TouchKeysTest`).
-* `TouchModelStore`: the file `files/learned/touch_model.txt` (app-private, next to the learned words, never in a backup:
-  `allowBackup` is false). Written through the same debounced path as the learned words (one save 30 s after a change, a
+* `TouchModelStore`: the file `files/learned/touch_model.txt` (app-private, next to the learned words, **encrypted** like
+  them, never in a backup or a device-to-device transfer: `allowBackup` is false and the data extraction rules leave out
+  `files/learned/`; see [PRIVACY.md](PRIVACY.md)). Written through the same debounced path as the learned words (one save 30 s after a change, a
   temporary file and an atomic rename, and when the keyboard is hidden); only the copy of the numbers is made under the
   locks a tap takes (the model's and the store's), and the formatting and the writing happen outside them, so a tap never
   waits for a save. The file holds numbers per key label, in the order of the labels, and nothing typed: not even which
-  letters were used first. The read and write go through two injectable functions (`readBytes`, `writeBytes`), so the file
-  can be encrypted by wrapping them. A file of the first test builds, without the tap count, counts the taps its keys hold.
+  letters were used first. The read and write go through two injectable functions (`readBytes`, `writeBytes`); the keyboard
+  passes a `SealedFile`'s (label `touch`), so the file is sealed with the learned-data key, and tests that build the store
+  directly keep it plain. A plain file of the first test builds is read once and written back sealed, only if it starts
+  with `KAON-TOUCH 1`; a file that cannot be opened now (the Keystore failed) is held: the keys learn in memory and the file
+  is never written over in that run. A file of the first test builds without the tap count counts the taps its keys hold.
 
 **What is learned from.** Only taps of words the user clearly meant: the taps of a word are kept until the word ends, and
 learned when the next word starts (or the field closes) only if the word went in as typed (no auto-correction, no

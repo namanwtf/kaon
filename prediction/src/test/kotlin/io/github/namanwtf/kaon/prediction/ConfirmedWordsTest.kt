@@ -51,6 +51,24 @@ class ConfirmedWordsTest {
     }
 
     @Test
+    fun aWordChosenOnEitherSideOfAMergeStaysChosen() {
+        // the file, read late (sealed, Keystore slow): Kabir typed often but never chosen, Riya chosen once
+        val file = UserDictionary(true) { 20000L }
+        repeat(6) { file.learnTypedWord("Kabir", knownInDictionary = false) }
+        file.learnPick("Riya", inDictionary = false)
+        // meanwhile, in memory: Kabir swiped once (chosen, a smaller weight), Riya typed twice (not chosen, a larger weight)
+        val now = UserDictionary(true) { 20000L }
+        repeat(2) { now.learnTypedWord("Kabir", knownInDictionary = false) }
+        now.confirm("Kabir")
+        repeat(5) { now.learnTypedWord("Riya", knownInDictionary = false) }
+        assertTrue(confirmed(now, "kabir"))
+        assertFalse(confirmed(now, "riya"))
+        now.load(file.serialize(), merge = true)
+        assertTrue(confirmed(now, "kabir"), "chosen in memory, the file's larger weight won")
+        assertTrue(confirmed(now, "riya"), "chosen in the file, the memory's larger weight won")
+    }
+
+    @Test
     fun theVersionChangesWhenTheLearnedWordsDoNotWhenOneIsUsed() {
         val u = UserDictionary(true) { 20000L }
         val v0 = u.wordsVersion

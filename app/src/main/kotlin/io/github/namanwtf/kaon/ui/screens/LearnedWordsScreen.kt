@@ -264,7 +264,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
             )
         }
         // how the user types (where taps land, names after a word) has its switches and its Reset in Typing: a link, not a copy.
-        // Without [onOpenTyping] (until the typing-style work is merged) nothing is drawn here, not even an empty group
+        // Without [onOpenTyping] (previews) nothing is drawn here, not even an empty group
         if (onOpenTyping != null) {
             SettingsGroup {
                 ActionRow(

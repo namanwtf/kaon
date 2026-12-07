@@ -41,6 +41,7 @@ object Vault {
      */
     fun labelOf(file: File): String? = when (file.name) {
         PersonalDetailsStore.FILE_NAME -> PersonalDetailsStore.LABEL
+        io.github.namanwtf.kaon.keyboard.touch.TouchModelStore.FILE_NAME -> io.github.namanwtf.kaon.keyboard.touch.TouchModelStore.LABEL
         else -> UserDictionaryStore.sealedLabelOf(file.name)
     }
 

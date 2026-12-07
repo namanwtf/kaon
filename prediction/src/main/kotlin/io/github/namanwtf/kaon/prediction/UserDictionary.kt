@@ -495,7 +495,8 @@ class UserDictionary(
     /**
      * Replaces the contents with data produced by [serialize]. Unreadable lines are skipped; a file that does not start
      * with the right header is rejected with [IllegalArgumentException] and leaves the dictionary unchanged.
-     * With [merge] the data is added to what is already here (the larger weight wins).
+     * With [merge] the data is added to what is already here (the larger weight wins; a word chosen on either side stays
+     * chosen).
      */
     @Synchronized
     fun load(bytes: ByteArray, merge: Boolean = false) {
@@ -525,6 +526,8 @@ class UserDictionary(
                             )
                             val old = words[f[1]]
                             if (old == null || old.weight < e.weight) words[f[1]] = e
+                            // merged: a word the user chose (picked, swiped) on either side stays chosen, whichever weight wins
+                            if (old != null && (old.chosen || e.chosen)) words[f[1]]?.chosen = true
                         }
                     }
                     "R" -> if (f.size >= 4 && reverted.size < config.maxReverted * 2) {

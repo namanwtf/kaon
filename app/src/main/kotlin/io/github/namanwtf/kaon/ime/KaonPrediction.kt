@@ -21,11 +21,29 @@ object KaonPrediction {
     private var store: UserDictionaryStore? = null
     private var personal: PersonalDetailsStore? = null
 
+    /** Set with [store]: counts the removals of learned words, for the swipe lexicon ([LearnedEpoch]). */
+    private var learnedEpoch: LearnedEpoch? = null
+
     /**
-     * Changes when a learned word is forgotten or everything learned is cleared; with each language's
+     * Changes when a learned word is forgotten (in the settings, or by a long press on the strip, also while the language's file
+     * is held or not read yet) or everything learned is cleared; with each language's
      * [io.github.namanwtf.kaon.prediction.UserDictionary.wordsVersion] it tells the swipe lexicon to read the words again.
+     * [cleared] runs after a clear: what else was learned goes too.
      */
-    private val learnedEpoch = java.util.concurrent.atomic.AtomicLong()
+    internal class LearnedEpoch(private val cleared: () -> Unit = {}) : UserDictionaryStore.ClearListener {
+        private val count = java.util.concurrent.atomic.AtomicLong()
+
+        fun get(): Long = count.get()
+
+        override fun onForgotten(word: String) {
+            count.incrementAndGet()
+        }
+
+        override fun onClearedAll() {
+            count.incrementAndGet()
+            cleared()
+        }
+    }
 
     @Synchronized
     fun dictionaries(context: Context): KdicDictionaries =
@@ -40,16 +58,9 @@ object KaonPrediction {
         store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned"), sealer = Vault.sealer(context)).also {
             store = it
             val app = context.applicationContext
-            it.addClearListener(object : UserDictionaryStore.ClearListener {
-                override fun onForgotten(word: String) {
-                    learnedEpoch.incrementAndGet()
-                }
-
-                override fun onClearedAll() {
-                    learnedEpoch.incrementAndGet()
-                    TouchModelStore.get(app).reset()
-                }
-            })
+            val epoch = LearnedEpoch { TouchModelStore.get(app).reset() }
+            learnedEpoch = epoch
+            it.addClearListener(epoch)
         }
 
     /** The learned email addresses, phone numbers and postal addresses, in the same folder, sealed. */
@@ -84,11 +95,17 @@ object KaonPrediction {
     fun swipeWordSource(context: Context): SwipeWordSource {
         val app = context.applicationContext
         val prefs = KaonPrefs.from(app)
-        fun user(languageId: String) = learnedData(app).dictionary(KdicDictionaries.languageOf(languageId))
+        val store = learnedData(app)
+        return learnedSwipeWords(store, KdicSwipeWordSource(dictionaries(app)), { prefs.learnNames }, synchronized(this) { learnedEpoch!! })
+    }
+
+    /** [swipeWordSource] on [store] and [base]: the swipe threads read the learned words of [store] (never the main thread). */
+    internal fun learnedSwipeWords(store: UserDictionaryStore, base: SwipeWordSource, enabled: () -> Boolean, epoch: LearnedEpoch): SwipeWordSource {
+        fun user(languageId: String) = store.dictionary(KdicDictionaries.languageOf(languageId))
         return LearnedSwipeWordSource(
-            KdicSwipeWordSource(dictionaries(app)),
-            enabled = { prefs.learnNames },
-            epoch = { languageId -> learnedEpoch.get() + user(languageId).wordsVersion },
+            base,
+            enabled = enabled,
+            epoch = { languageId -> epoch.get() + user(languageId).wordsVersion },
             isLearned = { languageId, word -> user(languageId).isLearnedWord(word) },
             learned = { languageId -> user(languageId).learnedWordFrequencies() },
         )

@@ -2,7 +2,7 @@
 <!--
   What Kaon learned stays on this phone. allowBackup="false" already keeps the app's data out of cloud backups; from
   Android 12 a device-to-device transfer (a new phone set up from the old one) ignores it, so these rules leave out the
-  learned data there too: the sealed files in files/learned (words, email addresses, phone numbers, addresses) and the
+  learned data there too: the sealed files in files/learned (words, how you type, email addresses, phone numbers, addresses) and the
   emoji history. Its key is in the Keystore and never moves, so a copy could not be opened anyway. Moving learned words to a
   new phone is what Export and Import in Settings are for.
 -->
