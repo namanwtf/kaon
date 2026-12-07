@@ -179,6 +179,20 @@ class HeadToHeadBench {
             if (t.isNotEmpty()) {
                 out("tapper", way)
                 clear()
+                // the same tap again, several times, as the calibration will do it (a keyboard that answers only the first
+                // tap after the field was cleared shows here)
+                val again = (1..3).map { probe(x, y).ifEmpty { "-" } }
+                out("diag.again", again.joinToString(","))
+                val typedOn = StringBuilder()
+                clear()
+                repeat(3) { tap(x, y); SystemClock.sleep(400); typedOn.append(text().ifEmpty { "-" }).append(',') }
+                out("diag.without_clearing", typedOn.toString().replace(' ', '_'))
+                clear()
+                SystemClock.sleep(600)
+                touch.hold(x, y, 80)
+                SystemClock.sleep(600)
+                out("diag.slow_tap_after_pause", text().ifEmpty { "-" })
+                clear()
                 return
             }
         }
