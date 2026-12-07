@@ -120,7 +120,7 @@ class VoiceModelOnDeviceTest {
         val found = HashMap<String, QuietSpeech.Detection>()
         vad!!.use {
             for (db in listOf(0.0, -12.0, -20.0, -26.0, -32.0, -38.0, -44.0)) for (boost in listOf(false, true)) {
-                val d = QuietSpeech.detect(it, QuietSpeech.scene(pcm, db), boost)
+                val d = QuietSpeech.detect(it, QuietSpeech.scene(pcm, db), boost, if (db == -38.0) ::log else null)
                 found["$db/$boost"] = d
                 log(
                     "quiet speech, silero: %.0f dB, boost %s: %d speech frames, max probability %.3f, start %s".format(

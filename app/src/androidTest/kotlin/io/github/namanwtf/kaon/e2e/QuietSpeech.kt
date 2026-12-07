@@ -82,7 +82,7 @@ object QuietSpeech {
      * Runs [detector] over [scene] in the session's 4-frame chunks as DictationSession does (continuous): with [boost],
      * through [SpeechGain] before the detector and [TalkerGate] after it.
      */
-    fun detect(detector: SpeechDetector, scene: FloatArray, boost: Boolean): Detection {
+    fun detect(detector: SpeechDetector, scene: FloatArray, boost: Boolean, trace: ((String) -> Unit)? = null): Detection {
         val frame = detector.frameSize
         val chunk = FloatArray(frame * 4)
         val probs = FloatArray(4)
@@ -104,8 +104,10 @@ object QuietSpeech {
                 if (probs[i] >= 0.5f) speech++
                 if (probs[i] > max) max = probs[i]
                 val p = if (boost && i < gain.frames) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech) else probs[i]
-                val e = if (boost && talker.takeStart()) ep.forceStart() else ep.onFrame(p)
+                val forced = boost && talker.takeStart()
+                val e = if (forced) ep.forceStart() else ep.onFrame(p)
                 val ms = (f + i) * frame / 16
+                if (trace != null && boost && i < gain.frames && ms in 1_200..2_400) trace("trace %d ms: prob %.3f gain %.2f level %.5f syl %.5f out %.3f forced %b ev %s".format(ms - 1_000, probs[i], gain.frameGain(i), gain.frameLevel(i), gain.frameSyllable(i), p, forced, e))
                 if (e == Endpointer.Event.SPEECH_STARTED) starts += ms
                 if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) { ends += ms; ep.reset() }
             }
