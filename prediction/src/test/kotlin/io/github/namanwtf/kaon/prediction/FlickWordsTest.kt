@@ -101,8 +101,8 @@ class FlickWordsTest {
     }
 
     @Test fun offensiveWordsAreLeftOut() {
-        val allowed = TestDicts.engine("en", config = PredictionConfig(suppressOffensive = false))
-        // the control: these are the words, and they are there when offensive words are allowed
+        val allowed = TestDicts.engine("en", config = PredictionConfig(suppressOffensive = false, flickTypedPlainWords = false))
+        // the control: these are the words, and they are there when offensive words (and the never-unprompted list) are allowed
         assertTrue(allowed.flickWords("fuc").any { it.text == "fuck" }, allowed.flickWords("fuc").joinToString { it.text })
         assertTrue(allowed.flickWords("bitc").any { it.text == "bitch" })
         for (typed in listOf("fuc", "bitc", "shi", "")) {

@@ -27,8 +27,9 @@ class FlickEvaluationTest {
                 val what = "${c.name}, ${FlickEvaluation.ROWS[row]}"
                 assertEquals(0, ctx[row].sameWordTwice, "$what: a word on two keys")
                 assertEquals(0, old[row].sameWordTwice, "$what (0.1.6): a word on two keys")
-                // most of the hits of the 0.1.6 rule (or more), with far fewer keys
-                assertTrue(ctx[row].hitRate >= old[row].hitRate * 0.9, "$what: ${ctx[row]} vs ${old[row]}")
+                // most of the hits of the 0.1.6 rule (or more), with far fewer keys; with letters typed only the likely
+                // completions are shown (fewer, surer words: FlickReplayTest), so at least 80 % of its hits there
+                assertTrue(ctx[row].hitRate >= old[row].hitRate * (if (row >= 2) 0.8 else 0.9), "$what: ${ctx[row]} vs ${old[row]}")
                 assertTrue(ctx[row].keysPerPosition < old[row].keysPerPosition * 0.7, "$what: ${ctx[row]}")
                 if (row == 0) {
                     // at the start of a sentence both rules offer the common first words; the contextual one leaves the

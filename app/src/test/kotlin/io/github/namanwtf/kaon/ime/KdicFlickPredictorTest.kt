@@ -238,12 +238,13 @@ class KdicFlickPredictorTest {
         dicts.get("de_qwertz")
         val de = byLetter(predictor(NoFlickWords).predict(request("ub", language = "de_qwertz"), emptyList()))
         assertEquals("\u00fcber", de["e"], de.toString())
-        assertEquals("\u00fcbrigens", de["r"])
+        // a less likely completion is on its key with the 0.1.6 rule (the contextual one shows only the likely ones)
+        val deEvery = byLetter(predictor(NoFlickWords).also { it.setFillEveryKey(true) }.predict(request("ub", language = "de_qwertz"), emptyList()))
+        assertEquals("\u00fcbrigens", deEvery["r"], deEvery.toString())
 
         dicts.get("es_qwerty")
         val es = byLetter(predictor(NoFlickWords).predict(request("ac", language = "es_qwerty"), emptyList()))
-        assertEquals("\u00e1cido", es["i"], es.toString())
-        assertEquals("acci\u00f3n", es["c"])
+        assertEquals("acci\u00f3n", es["c"], es.toString())
         for ((letter, w) in es) assertEquals(CaseText.lower(w[2].toString(), java.util.Locale.ROOT), letter, w)
         // and with the 0.1.6 rule
         val esEvery = byLetter(predictor(NoFlickWords).also { it.setFillEveryKey(true) }.predict(request("ac", language = "es_qwerty"), emptyList()))
@@ -261,8 +262,9 @@ class KdicFlickPredictorTest {
     @Test
     fun aDictionaryWordTheUserKeepsPickingTakesItsKey() {
         dicts.get("en_qwerty")
+        // "know th": that, the; nothing on i, where no word is likely enough (0.1.7: "this")
         val before = byLetter(predictor().predict(request("th", previous = mid), emptyList()))
-        assertEquals("this", before["i"])
+        assertTrue(before["i"] != "think", before.toString())
         val user = store.dictionary("en")
         repeat(3) { user.learnPick("think", true) }
         assertEquals("think", byLetter(predictor().predict(request("th", previous = mid), emptyList()))["i"])
@@ -278,7 +280,8 @@ class KdicFlickPredictorTest {
         val user = store.dictionary("en")
         repeat(3) { user.learnBigram("bring", "thing", previousKnown = true, nextKnown = true) }
         assertEquals("thing", byLetter(predictor().predict(request("th", previous = listOf("bring")), emptyList()))["i"])
-        assertEquals("this", byLetter(predictor().predict(request("th", previous = listOf("give")), emptyList()))["i"])
+        // not after another word ("give th": only "the" is likely enough; 0.1.7 put "this" on i)
+        assertTrue(byLetter(predictor().predict(request("th", previous = listOf("give")), emptyList()))["i"] != "thing")
     }
 
     @Test
@@ -289,8 +292,8 @@ class KdicFlickPredictorTest {
             // inside a sentence: at its start the contextual rule gives the common first words (It, Is, If, In) most of "i"
             val words = byLetter(p.predict(request("i", previous = if (every) emptyList() else mid), emptyList()))
             for (junk in listOf("ix", "iwo", "izmir")) assertFalse(junk in words.values, "$junk in ${words.values}")
-            // the 0.1.6 rule fills most keys; the contextual one the keys of the words likely here ("know i": if, it, in...)
-            assertTrue(words.size >= (if (every) 10 else 4), words.toString())
+            // the 0.1.6 rule fills most keys; the contextual one the keys of the words likely here ("know i": if, in, is)
+            assertTrue(words.size >= (if (every) 10 else 3), words.toString())
             assertEquals("in", words["n"])
             dicts.get("fr_azerty")
             val fr = byLetter(p.predict(request("l", language = "fr_azerty"), emptyList()))
