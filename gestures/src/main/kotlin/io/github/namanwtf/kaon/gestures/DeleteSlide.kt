@@ -11,9 +11,9 @@ import kotlin.math.floor
  *
  * Distances are counted in keys crossed: the key pitch, the distance from the centre of one letter key to the centre of the
  * next (the drawn key and the gap; 40.5 dp on a foldable's outer screen, 59.5 dp unfolded at the comfortable width). A step
- * ([stepPx], longer since 0.1.7) is one key ([STEP_KEYS]), at least [MIN_STEP_DP], scaled by the sensitivity (Light divides
- * it by 1.25, Firm by 0.8, as the other gestures; see [GestureSensitivity]), and at most [MAX_STEP_DP] (a phone sideways or
- * an unfolded keyboard at full width has keys 85 dp apart: a key each would be a long slide). At Normal, with the slop and
+ * ([stepPx], longer since 0.1.7) is one key ([STEP_KEYS]), at least [MIN_STEP_DP] and at most [MAX_STEP_DP] (a phone
+ * sideways or an unfolded keyboard at full width has keys 85 dp apart: a key each would be a long slide), then scaled by the
+ * sensitivity (Light divides it by 1.25, Firm by 0.8, as the other gestures; see [GestureSensitivity]). At Normal, with the slop and
  * the hysteresis, the first word comes after about 1.1 to 1.2 keys crossed, the second after 2.1 to 2.2, the third after
  * 3.1 to 3.2: a slide across 1.25 to 2 keys is one word, 3 keys two, 4 keys three.
  *
@@ -33,7 +33,7 @@ object DeleteSlide {
     /** A word step is never shorter than this (dp, at Normal sensitivity): narrow keys do not make the slide touchy. */
     const val MIN_STEP_DP = 30f
 
-    /** No step is longer than this (dp), after the sensitivity: wide keys (landscape, full width unfolded) need no long slide. */
+    /** No step is longer than this (dp, at Normal; the sensitivity scales it): wide keys (landscape, full width unfolded) need no long slide. */
     const val MAX_STEP_DP = 64f
 
     /** In a password field: one more character per this many keys crossed, and never less than [MIN_CHAR_STEP_DP]. */
@@ -54,13 +54,13 @@ object DeleteSlide {
 
     /**
      * The length of one step in pixels, for keys [keyPitchPx] apart (centre to centre): [STEP_KEYS] of it for words,
-     * [CHAR_STEP_KEYS] for characters ([byCharacter]), at least the dp floor, then scaled by the [sensitivity] (Light shorter,
-     * Firm longer), and at most [MAX_STEP_DP].
+     * [CHAR_STEP_KEYS] for characters ([byCharacter]), at least the dp floor and at most [MAX_STEP_DP], then scaled by the
+     * [sensitivity] (Light shorter, Firm longer; so Firm reaches 80 dp on wide keys).
      */
     fun stepPx(keyPitchPx: Float, density: Float, sensitivity: GestureSensitivity, byCharacter: Boolean): Float {
         val base = if (byCharacter) maxOf(CHAR_STEP_KEYS * keyPitchPx, MIN_CHAR_STEP_DP * density)
         else maxOf(STEP_KEYS * keyPitchPx, MIN_STEP_DP * density)
-        return (base / sensitivity.factor).coerceAtMost(MAX_STEP_DP * density).coerceAtLeast(1f)
+        return (base.coerceAtMost(MAX_STEP_DP * density) / sensitivity.factor).coerceAtLeast(1f)
     }
 
     /** How far past the slop the first unit is selected, for a [step] from [stepPx]. */

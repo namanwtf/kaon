@@ -202,7 +202,7 @@ class DeleteSlideStepTest {
         for (fast in listOf(false, true)) {
             assertEquals(both, table(Screen.OUTER, GestureSensitivity.NORMAL, fast), "outer, fast $fast")
             assertEquals(both, table(Screen.UNFOLDED, GestureSensitivity.NORMAL, fast), "unfolded, fast $fast")
-            // edge to edge unfolded the keys are 83.5 dp apart: the step stops at 64 dp, so a word takes about 0.8 of a key
+            // edge to edge unfolded the keys are 83.5 dp apart: the step stops at 64 dp (at Normal), so a word takes about 0.8 of a key
             assertEquals(listOf(0, 1, 1, 2, 3, 3, 4, 5, 6), table(Screen.UNFOLDED_FULL, GestureSensitivity.NORMAL, fast), "full, fast $fast")
         }
     }
@@ -212,8 +212,7 @@ class DeleteSlideStepTest {
         assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 5), table(Screen.OUTER, GestureSensitivity.LIGHT, false), "Light, outer")
         assertEquals(listOf(0, 0, 1, 1, 1, 2, 2, 3, 3), table(Screen.OUTER, GestureSensitivity.FIRM, false), "Firm, outer")
         assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 6), table(Screen.UNFOLDED, GestureSensitivity.LIGHT, false), "Light, unfolded")
-        // Firm unfolded would be 74 dp a word: the 64 dp cap makes it Normal's 59.5 dp, a little longer
-        assertEquals(listOf(0, 1, 1, 1, 2, 2, 3, 3, 4), table(Screen.UNFOLDED, GestureSensitivity.FIRM, false), "Firm, unfolded")
+        assertEquals(listOf(0, 0, 1, 1, 1, 2, 2, 3, 3), table(Screen.UNFOLDED, GestureSensitivity.FIRM, false), "Firm, unfolded")
         for (screen in listOf(Screen.OUTER, Screen.UNFOLDED)) {
             val light = table(screen, GestureSensitivity.LIGHT, false)
             val normal = table(screen, GestureSensitivity.NORMAL, false)
@@ -223,11 +222,14 @@ class DeleteSlideStepTest {
     }
 
     @Test
-    fun wideKeysNeedNoLongSlideTheStepStopsAt64Dp() {
-        // a phone sideways: keys 90 dp apart, but a word every 64 dp at most, whatever the sensitivity
-        for (sens in GestureSensitivity.entries) {
-            assertEquals(listOf(0, 1, 2, 2, 3, 4, 4, 5, 6), table(Screen.LANDSCAPE, sens, false), "landscape, $sens")
-        }
+    fun wideKeysNeedNoLongSlideTheStepStopsAt64DpAndTheSensitivityStillCounts() {
+        // a phone sideways (keys 90 dp apart) and an unfolded keyboard edge to edge (83.5 dp): a word every 64 dp at Normal,
+        // 51 dp at Light, 80 dp at Firm (the cap comes before the sensitivity)
+        assertEquals(listOf(0, 2, 2, 3, 4, 5, 6, 6, 8), table(Screen.LANDSCAPE, GestureSensitivity.LIGHT, false), "landscape, Light")
+        assertEquals(listOf(0, 1, 2, 2, 3, 4, 4, 5, 6), table(Screen.LANDSCAPE, GestureSensitivity.NORMAL, false), "landscape, Normal")
+        assertEquals(listOf(0, 1, 1, 2, 2, 3, 3, 4, 5), table(Screen.LANDSCAPE, GestureSensitivity.FIRM, false), "landscape, Firm")
+        assertEquals(listOf(0, 1, 2, 3, 3, 4, 5, 6, 8), table(Screen.UNFOLDED_FULL, GestureSensitivity.LIGHT, false), "full, Light")
+        assertEquals(listOf(0, 1, 1, 2, 2, 3, 3, 4, 5), table(Screen.UNFOLDED_FULL, GestureSensitivity.FIRM, false), "full, Firm")
     }
 
     @Test

@@ -91,15 +91,15 @@ class DeleteSlideTest {
         for ((p, slop) in listOf(outer, unfolded)) {
             assertEquals(normal, keys.map { wordsAt(it, p, GestureSensitivity.NORMAL, slop) }, "Normal, keys $p dp apart")
         }
-        // Light is a little shorter, Firm longer (unfolded, Firm's 74 dp is capped at 64)
+        // Light is a little shorter, Firm longer
         assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 5), keys.map { wordsAt(it, outer.first, GestureSensitivity.LIGHT, outer.second) }, "Light, outer")
         assertEquals(listOf(0, 0, 1, 1, 1, 2, 2, 3, 3), keys.map { wordsAt(it, outer.first, GestureSensitivity.FIRM, outer.second) }, "Firm, outer")
         assertEquals(listOf(0, 1, 1, 2, 2, 3, 4, 4, 6), keys.map { wordsAt(it, unfolded.first, GestureSensitivity.LIGHT, unfolded.second) }, "Light, unfolded")
-        assertEquals(listOf(0, 1, 1, 1, 2, 2, 3, 3, 4), keys.map { wordsAt(it, unfolded.first, GestureSensitivity.FIRM, unfolded.second) }, "Firm, unfolded")
-        // a phone sideways, keys 90 dp apart: 64 dp a word at every sensitivity
-        for (sens in GestureSensitivity.entries) {
-            assertEquals(listOf(0, 1, 2, 2, 3, 4, 4, 5, 6), keys.map { wordsAt(it, 90f, sens, 15.6f) }, "landscape, $sens")
-        }
+        assertEquals(listOf(0, 0, 1, 1, 1, 2, 2, 3, 3), keys.map { wordsAt(it, unfolded.first, GestureSensitivity.FIRM, unfolded.second) }, "Firm, unfolded")
+        // a phone sideways, keys 90 dp apart: capped at 64 dp a word at Normal, then scaled (Light 51 dp, Firm 80 dp)
+        assertEquals(listOf(0, 2, 2, 3, 4, 5, 6, 6, 8), keys.map { wordsAt(it, 90f, GestureSensitivity.LIGHT, 15.6f) }, "landscape, Light")
+        assertEquals(listOf(0, 1, 2, 2, 3, 4, 4, 5, 6), keys.map { wordsAt(it, 90f, GestureSensitivity.NORMAL, 15.6f) }, "landscape, Normal")
+        assertEquals(listOf(0, 1, 1, 2, 2, 3, 3, 4, 5), keys.map { wordsAt(it, 90f, GestureSensitivity.FIRM, 15.6f) }, "landscape, Firm")
     }
 
     @Test
@@ -110,10 +110,11 @@ class DeleteSlideTest {
         assertEquals(90f, DeleteSlide.stepPx(24f * 3f, 3f, GestureSensitivity.NORMAL, byCharacter = false), 0.01f)
         assertEquals(40.5f / 1.25f, DeleteSlide.stepPx(40.5f, 1f, GestureSensitivity.LIGHT, byCharacter = false), 0.01f)
         assertEquals(40.5f / 0.8f, DeleteSlide.stepPx(40.5f, 1f, GestureSensitivity.FIRM, byCharacter = false), 0.01f)
-        // wide keys: never more than 64 dp, after the sensitivity
+        // wide keys: never more than 64 dp before the sensitivity, which still scales it (Light 51.2, Firm 80)
         assertEquals(64f * 3f, DeleteSlide.stepPx(90f * 3f, 3f, GestureSensitivity.NORMAL, byCharacter = false), 0.01f)
-        assertEquals(64f, DeleteSlide.stepPx(59.5f, 1f, GestureSensitivity.FIRM, byCharacter = false), 0.01f)
-        assertEquals(64f, DeleteSlide.stepPx(90f, 1f, GestureSensitivity.LIGHT, byCharacter = false), 0.01f)
+        assertEquals(59.5f / 0.8f, DeleteSlide.stepPx(59.5f, 1f, GestureSensitivity.FIRM, byCharacter = false), 0.01f)
+        assertEquals(64f / 1.25f, DeleteSlide.stepPx(90f, 1f, GestureSensitivity.LIGHT, byCharacter = false), 0.01f)
+        assertEquals(80f, DeleteSlide.stepPx(90f, 1f, GestureSensitivity.FIRM, byCharacter = false), 0.01f)
         // characters (a password field): half a key, at least 16 dp
         assertEquals(29.75f, DeleteSlide.stepPx(59.5f, 1f, GestureSensitivity.NORMAL, byCharacter = true), 0.01f)
         assertEquals(20.25f, DeleteSlide.stepPx(40.5f, 1f, GestureSensitivity.NORMAL, byCharacter = true), 0.01f)

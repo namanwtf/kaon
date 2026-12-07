@@ -177,8 +177,8 @@ the repeat never starts. Once the hold repeat has fired, no slide starts any mor
   and one more for every further step. Distances are counted in keys crossed: the distance from the centre of one letter key
   to the centre of the next (the key and the gap: 40.5 dp on a foldable's outer screen, 59.5 dp unfolded at the comfortable
   width, 83.5 dp edge to edge, 90 dp on a phone turned sideways). A step is one key crossed, never less than 30 dp, at Normal
-  gesture sensitivity; Light divides it by 1.25 and Firm by 0.8, as for the other gestures; then it is never more than 64 dp,
-  so wide keys need no long slide. On a symbols page (no letter keys) the letters page's distance is used. A step changes
+  gesture sensitivity, and never more than 64 dp, so wide keys need no long slide; then Light divides it by 1.25 and Firm
+  by 0.8, as for the other gestures (Firm reaches 80 dp on wide keys). On a symbols page (no letter keys) the letters page's distance is used. A step changes
   only once its boundary is passed by 15 % of a step, so a resting finger does not flicker. At most 64 words. Words per
   slide, by keys crossed from the middle of the delete key (`DeleteSlideStepTest`, `DeleteSlideTest`):
 
@@ -188,9 +188,13 @@ the repeat never starts. Once the hold repeat has fired, no slide starts any mor
   | Light, outer                       | 0   | 1    | 1   | 2 | 2   | 3 | 4   | 4 | 5 |
   | Firm, outer                        | 0   | 0    | 1   | 1 | 1   | 2 | 2   | 3 | 3 |
   | Light, unfolded                    | 0   | 1    | 1   | 2 | 2   | 3 | 4   | 4 | 6 |
-  | Firm, unfolded (capped at 64 dp)   | 0   | 1    | 1   | 1 | 2   | 2 | 3   | 3 | 4 |
+  | Firm, unfolded                     | 0   | 0    | 1   | 1 | 1   | 2 | 2   | 3 | 3 |
+  | edge to edge unfolded, Light       | 0   | 1    | 2   | 3 | 3   | 4 | 5   | 6 | 8 |
   | edge to edge unfolded, Normal      | 0   | 1    | 1   | 2 | 3   | 3 | 4   | 5 | 6 |
-  | phone sideways, any sensitivity    | 0   | 1    | 2   | 2 | 3   | 4 | 4   | 5 | 6 |
+  | edge to edge unfolded, Firm        | 0   | 1    | 1   | 2 | 2   | 3 | 3   | 4 | 5 |
+  | phone sideways, Light              | 0   | 2    | 2   | 3 | 4   | 5 | 6   | 6 | 8 |
+  | phone sideways, Normal             | 0   | 1    | 2   | 2 | 3   | 4 | 4   | 5 | 6 |
+  | phone sideways, Firm               | 0   | 1    | 1   | 2 | 2   | 3 | 3   | 4 | 5 |
 
   Why: in 0.1.7 a step was half a drawn key width (18 dp on the outer screen, 27 dp unfolded) and the first word came a
   whole step past the slop, so the 3 or 4 keys a thumb naturally slides selected 5 to 7 words, a whole short message
@@ -199,7 +203,7 @@ the repeat never starts. Once the hold repeat has fired, no slide starts any mor
   selects what the position gives, and no more.
 - the word boundaries are those of delete word (`DeleteWordLogic`: trailing spaces go with the word, a punctuation run, an emoji
   or a line break is a unit of its own); in a password field one character (a whole grapheme, never half an emoji) per step,
-  and the step is then half a key (at least 16 dp, scaled and capped the same way); the first character comes one whole
+  and the step is then half a key (at least 16 dp, capped and scaled the same way); the first character comes one whole
   step past the slop, as in 0.1.7, so a drifting tap is no more likely to select one.
 - the field is read only when the first word is selected (the caret, and up to 2048 characters before it, once per slide);
   nothing read or noted is kept once the touch ends (a tap, a hold, a lift, a cancel, the field closing), in a password

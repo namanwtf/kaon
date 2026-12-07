@@ -52,12 +52,11 @@ import kotlin.math.hypot
  *    its hold (the repeat). Once the hold repeat has fired the touch stays the held delete key of 0.1.6 and no slide starts
  *    (nothing the repeat erased can come back). Once the finger has slid left past the slop before that, the pointer is
  *    claimed (the repeat never starts); 0.65 of a step further the touch-down's delete is taken back and the first word before
- *    the caret is selected, then one more per step: one key crossed (centre to centre), at least 30 dp, scaled by the gesture
- *    sensitivity, at most 64 dp (in a password field a character per half key, the first a whole step past the slop; see
- *    [DeleteSlide.stepPx]). Only the finger's position counts, never its
- *    speed. Sliding back gives words back, back at the start nothing is selected and nothing deleted; the lift deletes what
- *    the moves selected, in one step. Up and down movement is ignored, and a second finger types nothing while the slide is
- *    under way. A field that already has a selection when the finger goes down keeps the old behaviour.
+ *    the caret is selected, then one more per step: one key crossed (centre to centre), at least 30 dp and at most 64 dp,
+ *    scaled by the gesture sensitivity (in a password field a character per half key, the first a whole step past the slop;
+ *    see [DeleteSlide.stepPx]). Only the finger's position counts, never its speed. Sliding back gives words back, back at
+ *    the start nothing is selected and nothing deleted; the lift deletes what the moves selected, in one step. Up and down
+ *    movement is ignored, and a second finger types nothing while the slide is under way. A field that already has a selection when the finger goes down keeps the old behaviour.
  *  - Trackpad: the space bar drags from half a key height; holding a key without a popup and dragging does the same when the
  *    user switched that on. It claims the pointer, so nothing is typed. The long-press popup of a key wins over the hold.
  *
