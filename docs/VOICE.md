@@ -247,13 +247,32 @@ Silero copes with quiet speech better than the energy detector: on its own it he
 starts late and loses words from -38 dB, where the gain stage keeps it at the loud recording's numbers. So its start
 threshold stays 0.5.
 
-DICTATION_PENDING
+Whole dictations (`FileSessions` with both downloaded files, continuous, the scene fed by a fake microphone; three
+utterances in each because of the recording's two long pauses; Whisper base on the emulator, E2E run 47749317800):
+
+| Level | off: speech detected | word error | transcript | on: speech detected | word error | transcript |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 dB | yes | 0 % | And so my fellow Americans. ASK NOT! What your country can do for you, ask what you can do for your country. | yes | 0 % | the same |
+| -20 dB | yes | 0 % | And so my fellow Americans. Ask not. What your country can do for you, ask what you can do for your country. | yes | 0 % | And so my fellow Americans! ASK NOT! What your country ... |
+| -26 dB | yes | 5 % | And so my fellow America. Ask not. What your country ... | yes | 5 % | And so my fellow America! ASK NOT! What your country ... |
+| -32 dB | yes | 9 % | And so my fellow America. As not. What your country ... | yes | 5 % | And so my fellow America! ASK NOT! What your country ... |
+
+(The word error rate ignores case and punctuation; "America" for "Americans" is Whisper base's, at every level below -20 dB.)
+With Silero, which hears quieter speech than the energy detector, and Whisper, which copes with a quiet input, the emulator
+shows little difference down to -32 dB: the gain stage matters most where the energy detector decides (the first dictation
+after a download, before Silero loads, and whenever Silero fails) and below -32 dB, where Silero alone starts late and drops
+words (the table above). **Still to check on a phone.** The emulator has no microphone: the levels a real phone's `VOICE_RECOGNITION` source
+delivers at arm's length (the -32 to -46 dBFS above come from the CDD's calibration, not a measurement), Silero and Whisper
+on arm64, how the meter feels when it now moves for distant speech, and whether clearing Silero's state is what ends the
+"sometimes" (it would be a dictation that heard nothing although the phone was close).
 
 ### Silero started from whatever was in memory
 
-Found while measuring the above (E2E run 47746109009): whole dictations through the downloaded files ended with "no speech"
-in 150 ms even at full level, while the same Silero file, reset by hand, heard everything; the plain "the detector loads and
-runs" check gave a highest probability of 0.005 on its speech-like signal where the same check on main had given 0.997.
+Found while measuring the above (E2E run 47746109009): of seven whole dictations through the downloaded files, six ended
+with "no speech" in 150 ms, the one at full level among them, while one (-26 dB, off) heard and transcribed everything; the
+same Silero file, reset by hand, heard every level. The "the detector loads and runs" check, a 440 Hz tone that is not
+speech, gives a different highest probability from load to load: 0.997 on main, 0.005 in that run, 0.022 from a cleared
+state (run 47749317800, the same before and after an explicit reset).
 whisper.cpp keeps Silero's LSTM state (hidden and cell) in a buffer it allocates without clearing
 (`whisper_vad_init_*`, third_party/whisper.cpp src/whisper.cpp), and only clears it in `whisper_vad_detect_speech` or
 `whisper_vad_reset_state`; the keyboard uses the streaming `whisper_vad_detect_speech_no_reset` and never reset it before the
