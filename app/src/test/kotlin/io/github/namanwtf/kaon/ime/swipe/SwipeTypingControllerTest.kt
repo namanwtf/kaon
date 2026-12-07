@@ -328,6 +328,9 @@ class SwipeTypingControllerTest {
             swipe(w)
             assertNotNull(await(), w)
         }
+        // the build runs on its own thread: wait until it has started reading the words (on a slow machine it may not have yet)
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
+        while (loads.get() < 3 && System.nanoTime() < until) Thread.sleep(5)
         assertEquals(3, loads.get(), "one build under way, not three")
         gate.countDown()
         loadGate = null
