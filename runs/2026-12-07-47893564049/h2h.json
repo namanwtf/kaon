@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-07",
+ "kaon_sha": "54071be469de765c5460e5d12bea3ae22a34542b",
+ "keyboards": [
+  {
+   "id": "kaon-swipe",
+   "meta": {
+    "mode": "swipe",
+    "name": "Kaon",
+    "package": "io.github.namanwtf.kaon.debug",
+    "version": "0.1.8-debug",
+    "version_code": "108"
+   },
+   "results": {
+    ":": "KaonH2H calibration failed"
+   },
+   "status": "partial: the run stopped before the end"
+  }
+ ],
+ "not_run": {
+  "FUTO Keyboard": "not run: no official release APK with a published checksum that CI can pin and verify; its licence (FUTO Source First 1.1) was not what stopped it",
+  "Thumb-Key": "not run: no word suggestions or auto-correct to measure",
+  "Unexpected Keyboard": "not run: no word suggestions or auto-correct to measure"
+ },
+ "run_id": "47893564049"
+}
