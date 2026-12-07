@@ -1,51 +1,55 @@
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Kaon" width="128">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Kaon" width="112">
 </p>
 
 <h1 align="center">Kaon</h1>
+
 <p align="center"><b>A private, beautiful keyboard that goes easy on your battery.</b><br>
-Part of <i>Cosmos</i>, a suite of open-source Android apps, with <a href="https://github.com/namanwtf/atom">Atom</a> (assistant) and <a href="https://github.com/namanwtf/orbit">Orbit</a> (maps).</p>
+Voice typing that works with no internet, words you flick up to type, and nothing running in the background.</p>
 
 <p align="center">
-  <a href="https://github.com/namanwtf/kaon/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/namanwtf/kaon?label=release"></a>
-  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue"></a>
+  <a href="https://github.com/namanwtf/kaon/releases/latest"><img alt="Download the latest APK" src="docs/images/download.svg" width="300"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/namanwtf/kaon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/namanwtf/kaon/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-blue"></a>
   <img alt="Network: only when you tap" src="https://img.shields.io/badge/network-only%20when%20you%20tap-yellow">
+  <img alt="Background work: none" src="https://img.shields.io/badge/background%20work-none-brightgreen">
 </p>
 
 <p align="center">
-  <img src="docs/images/keyboard-light.webp" width="190" alt="The keyboard in a chat: words on the suggestion bar and the mic at its end">
-  <img src="docs/images/long-flick.webp" width="190" alt="A long flick up from a key: the key's word rises above it">
-  <img src="docs/images/emoji-bar.webp" width="190" alt="Typing happy birthday: a birthday cake on the suggestion bar">
-  <img src="docs/images/keyboard-dark.webp" width="190" alt="The keyboard in dark mode">
+  <img src="docs/images/hero.webp" width="100%" alt="Four Kaon screens: a word rising above a key as you flick up, a birthday cake offered for happy birthday, voice typing listening, and the dark theme">
 </p>
-
-Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder, gestures,
-voice typing and settings. Whatever it learns from your typing stays on your phone.
-
-The pictures in this README are taken on Android emulators by a test in this repository (see [Building and testing](#building-and-testing)).
-Kaon is young: every release is checked by unit tests and emulators in CI, and real-phone testing is just starting. The
-[CHANGELOG](CHANGELOG.md) says what each release changed and what has not been tried on a phone yet.
+<p align="center"><sub>Flick up to type the word on a key &nbsp;·&nbsp; Emoji for whole phrases &nbsp;·&nbsp; Voice typing on your phone &nbsp;·&nbsp; Light, dark and pure black</sub></p>
 
 ## Why Kaon
 
-* **Private.** What you type and what you say stays on your phone. No account, no analytics, no crash reports, no
-  clipboard history. Kaon only goes online when you tap **Check for updates** or download the speech model.
-* **Kind to your battery.** Nothing runs in the background: no services, scheduled jobs, alarms, wake locks or polling.
-  The heavy parts (the speech model, the swipe model) are only in memory while they are used.
-* **Calm design.** Material 3, light and dark, Kaon's own blue and violet or your wallpaper's colours (Material You), and
-  pure black for OLED screens.
-* **Fewer taps.** Words on the keys that you flick up to type, a slide from backspace that deletes word by word, and a space
-  bar that moves the cursor.
-* **Made with foldables and tablets in mind.** A narrower, centred keyboard on big screens, rebuilt in place when you fold or
-  unfold.
-* **Open.** GPL-3.0, built in public CI, with signed releases you can check.
+* 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, no clipboard history. Kaon only
+  goes online when you tap **Check for updates** or download the speech model, and CI checks every build to keep it that way.
+* 🎙️ **Voice typing with no internet.** Speech becomes text on your phone with Whisper. Your voice is never uploaded and never
+  written to disk.
+* 👆 **One flick, one whole word.** Each key shows a word that fits your sentence. Flick up on the key to type it, slide left
+  from backspace to delete word by word, and drag the space bar to move the cursor.
+* 🔋 **Zero background battery.** No services, scheduled jobs, alarms, wake locks or polling. The speech and swipe models are
+  in memory only while you use them.
+* 📱 **Made for foldables.** A narrower, centred keyboard on the big inner screen, the full width on the cover screen, and
+  rebuilt in place when you fold or unfold.
+* 🌏 **34 layouts for 33 languages**, including Hindi and Hinglish (Hindi in English letters).
+* 🎨 **Calm Material 3 design** in light and dark, with Kaon's own colours or your wallpaper's, and pure black for OLED.
+* 🔓 **Open source** (GPL-3.0), built in public CI, with signed releases you can check yourself.
+
+Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder, gestures,
+voice typing and settings. It is young: every release is checked by unit tests and emulators in CI, and real-phone testing is
+just starting. The [CHANGELOG](CHANGELOG.md) says what each release changed and what has not been tried on a phone yet.
+Kaon is part of *Cosmos*, a suite of open-source Android apps, with [Atom](https://github.com/namanwtf/atom) (assistant) and
+[Orbit](https://github.com/namanwtf/orbit) (maps).
 
 ## Features
 
 ### Typing and prediction
 
-<img src="docs/images/symbols.webp" width="170" align="right" alt="The symbols page, with words to start a sentence on the bar">
+<p align="center"><img src="docs/images/strip-typing.webp" width="520" alt="Typing in a chat with words on the suggestion bar, and the symbols page with words to start a sentence"></p>
 
 Suggestions as you type, next-word predictions when you have not started a word, auto-correct, automatic capitals and smart
 punctuation. Kaon learns words you use that are not in its dictionary, and you can look through them and remove any.
@@ -53,11 +57,9 @@ punctuation. Kaon learns words you use that are not in its dictionary, and you c
 another language you have switched on. The bar offers words to start with before you type anything, and the mic sits at its
 end. Hold the comma for the settings, and hold a letter for its accents.
 
-<br clear="right">
-
 ### Gestures
 
-<img src="docs/images/long-flick-typed.webp" width="170" align="right" alt="The flicked word typed into the message">
+<p align="center"><img src="docs/images/strip-gestures.webp" width="520" alt="A long flick up from a key: the word rises above it, then is typed into the message"></p>
 
 Each key can show a word that fits the sentence. **Flick up** on the key to type it, or flick a long way toward the
 suggestion bar with your thumb; the word rises above the key while your finger is down, and sliding back cancels.
@@ -66,11 +68,9 @@ suggestion bar with your thumb; the word rises above the key while your finger i
 **Swipe typing** with Kaon's own open-source engine is off by default and opt-in: Settings, Gestures and swipe typing.
 Every gesture has its own switch, and *Gesture sensitivity* makes them lighter or firmer. Details: [docs/GESTURES.md](docs/GESTURES.md).
 
-<br clear="right">
-
 ### Emoji
 
-<img src="docs/images/emoji-panel.webp" width="170" align="right" alt="The emoji panel with categories and search">
+<p align="center"><img src="docs/images/strip-emoji.webp" width="520" alt="A birthday cake offered for happy birthday, and the emoji panel with categories and search"></p>
 
 An emoji key on the bottom row opens a panel with categories, search, recent emoji and remembered skin tones. While you
 type, the suggestion bar offers emoji for words and whole phrases: "happy birthday" gives 🎂🎉, "good night" 😴🌙. A topic
@@ -78,11 +78,9 @@ such as rain or coffee keeps its emoji for a few more words of the sentence, and
 suggestions* brings back the stricter rules of 0.1.6. The emoji data is in the app; nothing goes online. Phrases and topics are
 English only for now. Details: [docs/EMOJI.md](docs/EMOJI.md).
 
-<br clear="right">
-
 ### Voice typing
 
-<img src="docs/images/voice.webp" width="170" align="right" alt="Voice typing listening: the suggestion bar says Listening">
+<p align="center"><img src="docs/images/strip-voice.webp" width="260" alt="Voice typing listening: the suggestion bar says Listening"></p>
 
 Tap the mic at the end of the suggestion bar and talk. Speech is turned into text on your phone by
 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (the multilingual Whisper base model), and fillers, stutters and
@@ -90,8 +88,6 @@ self-corrections are tidied up. The first tap asks for the microphone (Android's
 model once, about 57 MB, from Kaon's GitHub release; each file is checked against a SHA-256 built into the app. The model is
 loaded only while you dictate. *Hear quieter speech* (on by default) lets you talk with the phone further away. Details:
 [docs/VOICE.md](docs/VOICE.md).
-
-<br clear="right">
 
 ### Languages
 
@@ -113,10 +109,7 @@ width, and the keyboard is rebuilt in place when you fold or unfold. Details: [d
 
 ### Settings
 
-<p align="center">
-  <img src="docs/images/settings-home.webp" width="190" alt="Kaon's settings home screen">
-  <img src="docs/images/settings-search.webp" width="190" alt="Searching the settings for dark">
-</p>
+<p align="center"><img src="docs/images/strip-settings.webp" width="520" alt="Kaon's settings home screen, and searching the settings for dark"></p>
 
 A settings app with search, a live keyboard preview for themes, key height, one-handed mode, a number row, vibration and
 sound, a page that explains what Kaon does in the background, and *Typing stats*: plain totals such as words typed and taps
@@ -267,7 +260,7 @@ Add `-Pkaon.abis=x86_64` (or `arm64-v8a`) to build voice typing's native code fo
 GitHub Actions runs it all: `ci.yml` (unit tests, lint, the privacy check of the APKs), `e2e.yml` (the keyboard typed on by
 injected touches on an Android 14 emulator, and the minified build on Android 14 and 16, including a tablet), and
 `release.yml`. The pictures in this README come from `screenshots.yml`, which you start by hand: it runs the screenshot tours
-in `app/src/androidTest` on a phone and a tablet emulator and commits the PNG files to the `screenshots-out` branch. More in
+in `app/src/androidTest` on a phone and a tablet emulator and commits the PNG files to the `screenshots-out` branch. `tools/readme_strips.py` then builds the hero picture and the paired strips from them. More in
 [docs/TESTING.md](docs/TESTING.md). Release signing keys are never stored in the repository.
 
 ## Credits and licences
