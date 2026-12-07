@@ -79,7 +79,7 @@ class QuietSpeechEvaluationTest {
                 val fi = f0 + i
                 val p = if (boost) talker.filter(probs[i], gain, i, ep.inSpeech) else probs[i]
                 val force = boost && talker.takeStart()
-                val e = if (force) ep.forceStart() else ep.onFrame(p)
+                val e = if (force) ep.forceStart((talker.startBack - i).coerceAtLeast(0)) else ep.onFrame(p)
                 if (e == Endpointer.Event.SPEECH_STARTED) {
                     if (start == null) start = fi
                     // a start TalkerGate asked for keeps the same from where its phrase began

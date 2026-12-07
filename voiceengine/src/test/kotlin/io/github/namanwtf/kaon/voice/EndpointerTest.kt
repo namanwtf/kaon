@@ -36,6 +36,18 @@ class EndpointerTest {
         assertTrue(events.dropLast(1).all { it == Event.NONE })
     }
 
+    @Test fun framesAForcedStartReachedBackCountTowardsTheMaximumLength() {
+        val max = (cfg.maxUtteranceMs + cfg.frameMs - 1) / cfg.frameMs
+        for (back in listOf(0, 40, 64)) {
+            val e = Endpointer(cfg)
+            assertEquals(Event.SPEECH_STARTED, e.forceStart(back))
+            assertEquals(cfg.startFrames + back, e.utteranceFrames)
+            val events = feed(e, 0.9f, max - cfg.startFrames - back)
+            assertEquals(Event.MAX_LENGTH, events.last(), "reached back $back frames")
+            assertTrue(events.dropLast(1).all { it == Event.NONE })
+        }
+    }
+
     @Test fun startNeedsConsecutiveSpeechFrames() {
         val e = Endpointer(cfg)
         // single clicks (1-2 frames) do not start an utterance

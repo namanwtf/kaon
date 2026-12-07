@@ -207,17 +207,54 @@ class LoudSoundsAndPausesTest {
             talk(pcm, 1_000, 6_000, near)
             talk(pcm, 6_000, 11_000, far)
             assertHeard("the user at $near, then at $far mid-sentence", dictate(pcm, true), dictate(pcm, false), 10_000)
+            // a short pause (0.5 s) while putting it down: the quieter speech follows on from the user's, and is theirs
             val paused = room(16 * rate)
             talk(paused, 1_000, 6_000, near)
-            talk(paused, 7_500, 12_500, far)
-            val on = dictate(paused, true)
-            val off = dictate(paused, false)
-            println("the user at $near, a pause, then at $far: on $on; off $off")
+            talk(paused, 6_500, 11_500, far)
+            assertHeard("the user at $near, a 0.5 s pause, then at $far", dictate(paused, true), dictate(paused, false), 10_000)
+            // after a long pause (1.5 s) it cannot be told from someone else who starts talking (the next test): not
+            // followed, as without the gain, until the user comes back within 12 dB of their level
+            val long = room(16 * rate)
+            talk(long, 1_000, 6_000, near)
+            talk(long, 7_500, 12_500, far)
+            val on = dictate(long, true)
+            val off = dictate(long, false)
+            println("the user at $near, a 1.5 s pause, then at $far: on $on; off $off")
             assertEquals(EndReason.DONE, on.reason)
-            assertTrue(on.utterances.size in 2..3, "the second sentence: $on")
-            assertTrue(on.seconds >= 9.0, "$on")
-            assertTrue(on.seconds >= off.seconds, "on $on, off $off")
+            assertTrue(on.seconds >= off.seconds - 0.1, "on $on, off $off")
         }
+    }
+
+    @Test
+    fun someoneElseWhoTalksAfterTheUserDoesNotTakeOver() {
+        // the fourth review's probe: the user at 0.014 (lifted about x5.7) from 0.5 to 4 s, then from 5.5 s one other voice in
+        // the quiet room, 14 or 18 dB under them, for 13.5 s; without the gain it is never heard
+        for (db in listOf(14, 18)) {
+            val pcm = room(22 * rate)
+            talk(pcm, 500, 4_000, 0.014f)
+            talk(pcm, 5_500, 19_000, 0.014f * Math.pow(10.0, -db / 20.0).toFloat(), periodMs = 340)
+            val on = dictate(pcm, true)
+            val off = dictate(pcm, false)
+            println("the user, then one other voice $db dB under: on $on; off $off")
+            assertEquals(EndReason.DONE, on.reason)
+            assertEquals(1, on.utterances.size, "the other voice started an utterance: $on")
+            assertTrue(on.seconds <= off.seconds + 0.5, "the other voice reached the model: on $on, off $off")
+        }
+    }
+
+    @Test
+    fun anUtteranceThatReachedBackStillFitsTheModelsWindow() {
+        // a quiet first word, a long pause, then 40 s of speech without one: the start reaches back to the first word, and
+        // the utterance is still cut at the endpointer's maximum, under Whisper's 30 s
+        val pcm = room(50 * rate)
+        talk(pcm, 1_000, 1_350, 0.004f, hz = 1_000.0, syllableMs = 350, periodMs = 350)
+        talk(pcm, 2_750, 45_000, 0.004f)
+        val on = dictate(pcm, true)
+        println("a first word, a 1.4 s pause, 42 s of speech: $on; lengths ${on.utterances.map { "%.2f".format(it.size / 16_000.0) }}; " +
+            "the first word's frames in the first utterance ${on.utterances.firstOrNull()?.let { firstWordFrames(it) }}")
+        assertTrue(on.utterances.first().let { firstWordFrames(it) } >= 9, "the start did not reach back to the first word: $on")
+        assertTrue(on.utterances.first().size >= 27 * rate, "cut at the maximum: $on")
+        for (u in on.utterances) assertTrue(u.size <= 30 * rate, "${u.size / 16_000.0} s is over the model's 30 s window")
     }
 
     @Test

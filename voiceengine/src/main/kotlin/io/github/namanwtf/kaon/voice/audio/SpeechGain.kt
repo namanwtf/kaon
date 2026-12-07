@@ -387,7 +387,8 @@ class SpeechGain(
  *  - **only the user's level**: the gate learns the user's level from the syllables confirmed inside their utterances, and
  *    from then on such a frame more than 12 dB ([RANGE]) under it is not speech: background talk, a TV or taps well under
  *    the user's voice neither keep an utterance open nor start the next one, and the hangover ends the utterance as if the
- *    room were quiet.
+ *    room were quiet. The limit is the way back down below: a single clear voice that carries straight on from the user's
+ *    own last syllable (no pause over 0.8 s) is taken for the user further away.
  *
  * The level is learned only from syllables the gain lifted: a sound loud enough on its own (a cough, a door, the phone put
  * down while the gain is still 1) is judged by the detector as without the gain and says nothing about how quiet the user
@@ -399,10 +400,14 @@ class SpeechGain(
  *
  * **The way back down.** Sounds under the gain's target are lifted too, so a few knocks or a dog can set the level, and a
  * user who puts the phone down mid-sentence drops under it. So when three syllables under the range come within [RELEARN_FRAMES]
- * (2 s) with none in range among them, and each was called speech by the detector and stood out of its own background like
- * one voice near the phone ([CLEAR], 18 dB: its pauses fall to the room), the level drops to their median, during an
- * utterance or while waiting. The murmur of several people further away never stands that far out of its own background, so
- * it does not bring the level down. A few numbers of state, gone with the dictation.
+ * (2 s) with none in range among them, each was called speech by the detector and stood out of its own background like
+ * one voice near the phone ([CLEAR], 18 dB: its pauses fall to the room), and they follow on from the user's own last
+ * syllable within range with no pause over [FOLLOW_FRAMES] (0.8 s) between any two syllables, the level drops to their
+ * median, during an utterance or while waiting. The murmur of several people further away never stands that far out of its
+ * own background, so it does not bring the level down; nor does someone else who starts talking after the user has paused.
+ * The cost: a user who goes more than 12 dB quieter across a longer pause is not followed (as without the gain) until they
+ * come back within range, and one who drops to less than 18 dB over the room is not either. A few numbers of state, gone
+ * with the dictation.
  */
 class TalkerGate(
     /** [START_WINDOW]; other values only to measure the choice. */
@@ -443,6 +448,10 @@ class TalkerGate(
     private val under = FloatArray(3)
     private val underAge = IntArray(3)
     private var underCount = 0
+    // whether the syllables since the last one within the range followed on from it without a pause longer than
+    // FOLLOW_FRAMES, and the frames since the last syllable of any level
+    private var followed = false
+    private var sinceSyllable = NEVER
 
     fun reset() {
         level = 0f
@@ -459,6 +468,8 @@ class TalkerGate(
         userPeakCount = 0
         userPeakNext = 0
         underCount = 0
+        followed = false
+        sinceSyllable = NEVER
     }
 
     /** What frames are measured against: the user's level, or the current utterance's peak while it is higher. */
@@ -523,8 +534,15 @@ class TalkerGate(
         val long = syllable > 0f && syllableOnset >= SHORT_FRAMES
         var ref = reference
         var relearned = false
-        // the way back down: clear, spoken syllables under the range, three of them within 2 s and none in range between
-        if (long && lifted && ref > 0f && syllable < ref * RANGE && clarity >= CLEAR && sinceSpoken <= syllableOnset + 1) {
+        if (sinceSyllable < NEVER) sinceSyllable++
+        if (long) { // a pause longer than FOLLOW_FRAMES ends what follows on from the user
+            followed = ref == 0f || syllable >= ref * RANGE || (followed && sinceSyllable - syllableOnset <= FOLLOW_FRAMES)
+            if (!followed) underCount = 0
+            sinceSyllable = 0
+        }
+        // the way back down: clear, spoken syllables under the range, three of them within 2 s and none in range between,
+        // following on from the user's own last syllable without a pause (someone else who starts after one does not)
+        if (long && lifted && followed && ref > 0f && syllable < ref * RANGE && clarity >= CLEAR && sinceSpoken <= syllableOnset + 1) {
             if (underCount == 3) { under[0] = under[1]; under[1] = under[2]; underAge[0] = underAge[1]; underAge[1] = underAge[2]; underCount = 2 }
             under[underCount] = syllable
             underAge[underCount] = syllableOnset
@@ -606,8 +624,13 @@ class TalkerGate(
         const val MAX_BACK = 64
         /** The way down needs three syllables under the range within this many frames (2 s)... */
         const val RELEARN_FRAMES = 64
-        /** ...each standing this far (18 dB) above its own background: one voice near the phone, not a murmur further away. */
+        /** ...each standing this far (18 dB) above its own background: one voice near the phone, not a murmur further away... */
         const val CLEAR = 8f
+        /**
+         * ...and following on from the last syllable within the range: syllables of any level, each beginning at most this
+         * many frames (0.8 s) after the one before.
+         */
+        const val FOLLOW_FRAMES = 25
         private const val NEVER = Int.MAX_VALUE / 2
     }
 }

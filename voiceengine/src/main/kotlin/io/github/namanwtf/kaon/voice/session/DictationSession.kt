@@ -82,7 +82,8 @@ data class SessionConfig(
      * "Hear quieter speech" (Settings, Voice typing; on by default): each captured chunk goes through [SpeechGain] before the
      * voice detector, the level meter and the utterance buffer, and every utterance (partials too) is brought to a healthy level
      * ([UtteranceLevel]) before the model hears it; what the gain lifted starts an utterance only on a syllable and, once the
-     * user's level is known, sound more than 12 dB under it neither keeps an utterance open nor starts the next one
+     * user's level is known, sound more than 12 dB under it neither keeps an utterance open nor starts the next one, unless
+     * it is one clear voice carrying straight on from the user's last syllable, taken for the user further away
      * ([TalkerGate]). Off: the samples reach the detector and the model exactly as the microphone delivered them, and the
      * endpointer gets the detector's probabilities, as in 0.1.7.
      */
@@ -292,7 +293,8 @@ class DictationSession(
                 }
                 val force = talker != null && talker.takeStart()
                 if (force) forced = i
-                val e = if (force) endpointer.forceStart() else endpointer.onFrame(p)
+                // the frames its phrase reached back count towards the utterance's length
+                val e = if (force) endpointer.forceStart(((talker?.startBack ?: 0) - i).coerceAtLeast(0)) else endpointer.onFrame(p)
                 if (e != Endpointer.Event.NONE) { event = e; break }
             }
 

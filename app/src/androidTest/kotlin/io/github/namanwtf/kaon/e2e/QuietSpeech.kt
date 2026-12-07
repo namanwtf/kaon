@@ -117,7 +117,7 @@ object QuietSpeech {
                 if (probs[i] > max) max = probs[i]
                 val p = if (boost && i < gain.frames) talker.filter(probs[i], gain, i, ep.inSpeech) else probs[i]
                 val forced = boost && talker.takeStart()
-                val e = if (forced) ep.forceStart() else ep.onFrame(p)
+                val e = if (forced) ep.forceStart((talker.startBack - i).coerceAtLeast(0)) else ep.onFrame(p)
                 val ms = (f + i) * frame / 16
                 if (e == Endpointer.Event.SPEECH_STARTED) { starts += ms; from = maxOf(0, f + i - preroll - if (forced) talker.startBack else 0) }
                 if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) {

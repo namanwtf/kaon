@@ -75,7 +75,7 @@ class BackgroundSceneEvaluationTest {
             for (i in 0 until got) {
                 val p = if (mode == Mode.NOW) talker.filter(probs[i], now, i, ep.inSpeech) else probs[i]
                 val force = mode == Mode.NOW && talker.takeStart()
-                val e = if (force) ep.forceStart() else ep.onFrame(p)
+                val e = if (force) ep.forceStart((talker.startBack - i).coerceAtLeast(0)) else ep.onFrame(p)
                 val fi = f0 + i
                 if (e == Endpointer.Event.SPEECH_STARTED) { starts += fi * 32; uttStart = maxOf(0, fi - preroll - if (force) talker.startBack else 0) }
                 if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) {
