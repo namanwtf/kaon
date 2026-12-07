@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.namanwtf.kaon.dictation.VoiceModels
+import io.github.namanwtf.kaon.dictation.VoiceReadiness
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.SpeechModelHost
 import io.github.namanwtf.kaon.ui.state.SpeechModelState
@@ -36,6 +37,8 @@ class SpeechModelController(
     private val onMain: (() -> Unit) -> Unit,
     /** The model was downloaded and verified: the mic key goes back to the built-in voice typing (see [create]). */
     private val onReady: () -> Unit = {},
+    /** The model files were removed (Settings, Voice typing): the mic key asks for the download again. */
+    private val onRemoved: () -> Unit = {},
 ) : SpeechModelHost {
 
     override var state: SpeechModelState by mutableStateOf(readState())
@@ -96,6 +99,7 @@ class SpeechModelController(
         cancel()
         background.execute {
             runCatching { models.remove() }
+            runCatching(onRemoved)
             onMain { if (token == null) state = readState() }
         }
     }
@@ -125,10 +129,22 @@ class SpeechModelController(
                 },
                 background = Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-speech-model").apply { isDaemon = true } },
                 onMain = mainThread(),
-                // "Use the Kaon Voice app for now" ends once the model is here
-                onReady = { KaonPrefs.from(app).voiceUseAddon = false },
+                onReady = { downloaded(app) },
+                onRemoved = ::removed,
             )
         }
+
+        /**
+         * The model was downloaded and verified in this process: "Use the Kaon Voice app for now" ends, and a keyboard that is
+         * shown sees the model at its next mic tap (no new field needed).
+         */
+        internal fun downloaded(app: Context) {
+            KaonPrefs.from(app).voiceUseAddon = false
+            VoiceReadiness.modelChanged(true)
+        }
+
+        /** The model was removed in this process: the mic key asks for the download again at once. */
+        internal fun removed() = VoiceReadiness.modelChanged(false)
 
         private fun mainThread(): (() -> Unit) -> Unit {
             val main = Handler(Looper.getMainLooper())

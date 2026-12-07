@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ime.swipe
 
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.swipe.SwipeEngine
+import java.util.concurrent.AbstractExecutorService
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
@@ -21,6 +22,30 @@ class SwipeTypingControllerTest {
     private val engines = AtomicInteger()
     private val executors = ArrayList<ExecutorService>()
 
+    /** Jobs handed to the controller's worker thread (the warm-up, each decode). */
+    private val tasks = AtomicInteger()
+
+    /** The controller's executor, counting what it is given. */
+    private class Counting(private val d: ExecutorService, private val n: AtomicInteger) : AbstractExecutorService() {
+        override fun execute(command: Runnable) {
+            n.incrementAndGet()
+            d.execute(command)
+        }
+        override fun shutdown() = d.shutdown()
+        override fun shutdownNow(): MutableList<Runnable> = d.shutdownNow()
+        override fun isShutdown() = d.isShutdown
+        override fun isTerminated() = d.isTerminated
+        override fun awaitTermination(timeout: Long, unit: TimeUnit) = d.awaitTermination(timeout, unit)
+    }
+
+    /** Waits until the worker thread has done everything it was given so far (it runs one job at a time, in order). */
+    private fun awaitWorker() {
+        val e = executors.single()
+        val done = CountDownLatch(1)
+        e.execute { done.countDown() }
+        assertTrue(done.await(30, TimeUnit.SECONDS), "the worker finished its jobs")
+    }
+
     private val source = object : SwipeWordSource {
         override fun isAvailable(languageId: String) = languageId.startsWith("en_")
         override fun load(languageId: String): List<Pair<String, Int>> {
@@ -39,7 +64,7 @@ class SwipeTypingControllerTest {
         guard = OpenNeuralGuard,
         deliver = { r -> if (holdDeliveries) synchronized(deliveries) { deliveries += r } else r.run() },
         engineFactory = { engines.incrementAndGet(); SwipeEngine.geometricOnly() },
-        executorFactory = { SwipeTypingController.singleThread().also { executors += it } },
+        executorFactory = { Counting(SwipeTypingController.singleThread(), tasks).also { executors += it } },
     ).also {
         it.output = SwipeTypingController.Output { w ->
             received = w
@@ -142,11 +167,18 @@ class SwipeTypingControllerTest {
         // a slide from one key to its neighbour: plenty of points, but under 1.2 key widths of path (the engine answers nothing)
         val (x0, y0) = SwipeTestSupport.centre(geo, 'g')
         val (x1, y1) = SwipeTestSupport.centre(geo, 'h')
+        // the warm-up that enable() started (it builds the engine in the background) is over before the stroke, so what is
+        // counted below is the stroke's doing alone, whatever the machine's load
+        awaitWorker()
+        val jobsBefore = tasks.get()
+        val enginesBefore = engines.get()
         ctl.onStrokeStart(x0, y0, 0)
         for (i in 1..9) ctl.onStrokePoint(x0 + (x1 - x0) * i / 10f, y0 + (y1 - y0) * i / 10f, i * 10L)
         assertFalse(ctl.onStrokeEnd(x1, y1, 100, false), "the view must type the key under the finger")
+        awaitWorker()
         assertEquals(null, received)
-        assertTrue(executors.isEmpty() || engines.get() == 0, "nothing was decoded")
+        assertEquals(jobsBefore + 1, tasks.get(), "nothing was decoded: the only job after the stroke is this test's own wait")
+        assertEquals(enginesBefore, engines.get(), "and no engine was built for it")
     }
 
     @Test

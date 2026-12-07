@@ -70,10 +70,13 @@ interface GestureHost {
 
     /**
      * Slide left from the delete key (0.1.7). Called when a finger goes down on delete, before that touch deletes anything: may a
-     * slide select words in this field now? If so the owner remembers the text as it is, so that a slide can work on it as it
-     * was before the touch-down's delete. False (the default) keeps the delete key as it always was; so does a selection.
+     * slide select words in this field now? If so the owner notes (from memory, asking the field nothing) what it needs to take
+     * the touch-down's delete back when a slide starts. False (the default) keeps the delete key as it always was; so does a selection.
      */
     fun onDeleteSlideArm(): Boolean = false
+
+    /** The touch on delete ended (or its hold repeat fired) without a slide: what [onDeleteSlideArm] noted can go. */
+    fun onDeleteSlideDisarm() {}
 
     /** The finger slid left from delete past the slop (the hold repeat stops). False: not possible here, nothing happens. */
     fun onDeleteSlideStart(): Boolean = false
@@ -118,6 +121,9 @@ class TouchSample {
     var activePointers = 1
     var downKey: KeyDef? = null
     var key: KeyDef? = null
+
+    /** How often the delete key's hold repeat has fired for this pointer (0 for any other key, and before the first repeat). */
+    var repeats = 0
 }
 
 /** Whether an interpreter takes a pointer over. */

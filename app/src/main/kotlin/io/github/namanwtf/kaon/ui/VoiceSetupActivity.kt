@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -54,15 +55,18 @@ class VoiceSetupActivity : ComponentActivity() {
     /** Android answered "no" and will not show its dialog again: only the app's settings page can allow it now. */
     private var micBlocked by mutableStateOf(false)
 
+    /** Final "no" or a dismissed dialog (see [MicPermissionAsk]); the verdict is remembered between visits. */
+    private val micAsk by lazy { MicPermissionAsk(MicPermissionAsk.PrefsStore.of(this), SystemClock::uptimeMillis) }
+
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         micGranted = granted
-        micBlocked = !granted && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+        micBlocked = micAsk.onResult(granted, rationale())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         micGranted = hasMic()
-        micBlocked = savedInstanceState?.getBoolean(KEY_BLOCKED) ?: false
+        micBlocked = (savedInstanceState?.getBoolean(KEY_BLOCKED) ?: false) || micAsk.blocked(micGranted, rationale())
         val reason = intent?.getStringExtra(VoiceSetupLauncher.EXTRA_REASON)
         // the add-on is offered for now, unless it is the add-on that just failed (its failures lead here)
         val addonFailed = reason in ADDON_FAILURES
@@ -77,7 +81,7 @@ class VoiceSetupActivity : ComponentActivity() {
                     micBlocked = micBlocked,
                     model = speech.state,
                     redownload = redownload,
-                    onAllowMic = { askMic.launch(Manifest.permission.RECORD_AUDIO) },
+                    onAllowMic = ::requestMic,
                     onOpenAppSettings = ::openAppSettings,
                     onDownload = {
                         if (redownload) {
@@ -108,7 +112,11 @@ class VoiceSetupActivity : ComponentActivity() {
         super.onResume()
         // back from the app's settings page, or the permission was changed meanwhile
         micGranted = hasMic()
-        if (micGranted) micBlocked = false
+        // granted meanwhile, or Android would ask again (the permission was reset): back to the plain step; a final "no"
+        // remembered from an earlier visit opens on the settings-page step
+        val r = rationale()
+        val remembered = micAsk.blocked(micGranted, r) // also forgets a verdict that no longer holds
+        micBlocked = !micGranted && !r && (micBlocked || remembered)
         readState()
         speech.refresh()
     }
@@ -122,6 +130,18 @@ class VoiceSetupActivity : ComponentActivity() {
         engineOff = VoiceEngineGuard.isOff(this)
         addonInstalled = KaonUiHooks.voiceAddon(this).state().let { it == VoiceAddonState.READY || it == VoiceAddonState.NEEDS_SETUP }
     }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) micAsk.onFocusLost()
+    }
+
+    private fun requestMic() {
+        micAsk.onRequest(rationale())
+        askMic.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
+    private fun rationale(): Boolean = shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
 
     private fun hasMic(): Boolean = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 

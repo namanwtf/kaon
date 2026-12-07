@@ -80,7 +80,7 @@
     <string name="ui_g_undo">Swipe right to bring the word back</string>
     <string name="ui_g_undo_summary">Slide right to put back the last word you deleted by swiping left. Works together with swipe left.</string>
     <string name="ui_g_trackpad_hold">Hold a key to move the cursor</string>
-    <string name="ui_g_trackpad_hold_summary">Press and hold a letter or symbol key, then slide to move the text cursor. Needs the space-bar trackpad switch.</string>
+    <string name="ui_g_trackpad_hold_summary">Press and hold a letter or symbol key that has no long-press menu, then slide to move the text cursor. Keys with a menu, such as the comma, open their menu instead. Needs the space-bar trackpad switch.</string>
     <string name="ui_gestures_section_sensitivity">Sensitivity</string>
     <string name="ui_g_sens_title">Gesture sensitivity</string>
     <string name="ui_g_sens_summary">How far your finger has to move before a gesture starts. Light needs a shorter movement, Firm a longer and straighter one (it also makes flick up, which inserts a word, more deliberate). Normal is how it has always been. Typing and the speed of the cursor are not changed.</string>

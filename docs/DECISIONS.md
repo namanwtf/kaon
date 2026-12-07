@@ -173,7 +173,8 @@ install.
 mic key, only while the keyboard is on screen, and frees the model when the dictation ends; nothing is loaded when the keyboard
 starts. The mic key is on the keyboard from a fresh install (the *Microphone key* switch, in fields that take dictation, on
 phones the native library is built for). On its first tap a small Kaon screen asks for the microphone (Allow / Not now;
-Android's app settings when it will not ask again), then offers the speech model: about 57 MB, downloaded once from the fixed
+Android's app settings when it will not ask again: a dialog that was only dismissed is not taken for that, and a final "no" is
+remembered so the next visit opens on the settings step), then offers the speech model: about 57 MB, downloaded once from the fixed
 GitHub release `voice-models-1` of this repository, checked against the SHA-256 pins compiled into the app
 (`tools/voice/models.sha256`), kept in the app's private no-backup folder. The APK carries the native library only (see VOICE.md for the sizes), not the model.
 

@@ -18,11 +18,14 @@ This is one rule, `voiceOffered()` in `dictation/VoiceKeyboardGlue.kt`, for ever
 so with a **Set up** button and a small Kaon screen opens at once (`ui/VoiceSetupActivity`, a card over the app being typed
 in, in the user's Kaon theme): first *"To turn your speech into text, Kaon needs the microphone. It listens only while you
 dictate, and what you say never leaves this phone."* with **Allow** / **Not now** (Android's dialog; when Android will not
-ask again, **Open settings** opens Kaon's page in Android's settings); then *"Voice typing needs a speech model of about 57 MB.
+ask again, **Open settings** opens Kaon's page in Android's settings: `MicPermissionAsk` tells that from a dialog that was
+only dismissed, by whether the dialog came up at all and by the rationale before and after, and remembers a final "no" in its
+own small preferences file, `kaon_voice_mic`, so the next visit opens on that step instead of an Allow that does nothing); then *"Voice typing needs a speech model of about 57 MB.
 Kaon downloads it once from its release page on GitHub, checks it, and keeps it on this phone. Wi-Fi is recommended."* with
 **Download** / **Cancel**, a progress bar, Cancel during the download, and the reason with **Try again** after a failure;
 then "Voice typing is ready". Someone who has a trusted Kaon Voice add-on installed is also offered **Use the Kaon Voice app
-for now** on the microphone and download steps: the choice (`voice_use_addon`, also a switch in Settings, Voice typing) is
+for now** on the first screen they see (the microphone step, also when Android will not ask again) and on the download step;
+nobody is switched to the add-on without that tap: the choice (`voice_use_addon`, also a switch in Settings, Voice typing) is
 remembered until the model is downloaded, which clears it. Nothing is asked at install or when the keyboard starts. The screen is not exported, and the
 keyboard starts it by a component name kept in a string resource (`VoiceSetupLauncher`, `voice_setup_component`), so the
 keyboard's code never refers to the settings side that holds the download code.
@@ -37,7 +40,13 @@ be loaded. Download it again." and a Set up button, never with a crash. A native
 dies) is remembered by the same sentinel scheme as the swipe model's (own file `kaon_voice_guard`): the sentinel is written on
 the session's decode thread right before the model loads, and a first use counts as proven only when the model loaded **and**
 one transcription returned; any other ending (stopped while loading, no speech, an error) clears the sentinel without proving
-anything. After a crash the built-in engine is off on that phone: the tap uses an installed add-on if there is one; otherwise
+anything. There is one guard per process (`VoiceEngineGuard.get`), shared by the keyboard, Settings and the setup screen; the
+screens only read the stored verdict (`isOff`) and never the sentinel, so a screen that resumes while the keyboard's first
+dictation runs cannot take that dictation for a crash. On Android 11 and later the sentinel left by a dead process is judged
+with Android's own record of how that process ended (`ProcessExits`, `getHistoricalProcessExitReasons`): only a crash (Java or
+native, a fault signal such as SIGSEGV, SIGILL or SIGABRT, an ANR, a failed start) switches voice typing off; a low-memory kill,
+the user swiping Kaon away or an update gives it another guarded try. Without a record (Android 10 and older) the sentinel
+alone decides, as before. The swipe model's guard uses the same rule. After a crash the built-in engine is off on that phone: the tap uses an installed add-on if there is one; otherwise
 the strip says "Voice typing stopped working on this phone, so it is off. Tap Set up to try again." and the setup screen (and
 Settings, Voice typing) show **Try again**, which forgets the verdict (the next dictation is again a guarded first use; a
 second crash switches it off again). An update of Kaon or of the system also clears it, as before. A new dictation is not
@@ -46,13 +55,18 @@ models are never in memory together.
 
 **When the microphone stops.** A second tap (the words are written), typing, another field, the keyboard hiding, closing the
 input, and the screen going off (seen by the keyboard's own root view, `View.onScreenStateChanged`: no broadcast receiver;
-nothing is written then). A fold, an unfold or a rotation does not stop it, as in 0.1.6: the system rebuilds the keyboard's
+nothing is written then). A foldable can report its display off for a moment while it folds or unfolds, so the report is
+checked once more 300 ms later and stops the dictation only if the phone is then really not interactive
+(`PowerManager.isInteractive`); the screen coming back on in between, or the window going away, drops the check. A fold, an unfold or a rotation does not stop it, as in 0.1.6: the system rebuilds the keyboard's
 window, the dictation keeps going in the same field and the new window shows it at once; if the system hides the keyboard
 during the fold, the hide stops it like any other hide. If the microphone does not start within 5 s the dictation ends
 with a message, and the add-on gets 8 s to answer (it used to wait for ever).
 
 **Which engine.** On every tap (`chooseVoiceRoute` in `KeyboardVoiceEngine`; no disk work on the tap: whether the verified
-model is there is read on a background thread when the field starts, `VoiceReadiness`): the downloaded model wins; without
+model is there is read on a background thread when the field starts, `VoiceReadiness`; a download or removal finished in
+this process, by the setup screen or Settings, is reported to it at once, so a keyboard that stayed on screen uses the new
+model at its next tap; and a tap whose answer is still "missing" looks at the pin note once more, a file lookup and a read of
+at most 256 bytes of the app's private storage, before it opens the setup screen): the downloaded model wins; without
 it, Kaon's own setup opens (microphone, then the download), also when an add-on is installed; the add-on is used only when the
 user chose "Use the Kaon Voice app for now", or when the built-in engine is off after a crash. Every failure of the add-on
 (it stopped, could not be bound, could not load its model, Android silenced its microphone, or it did not answer in 8 s)

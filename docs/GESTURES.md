@@ -15,7 +15,7 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
 | Drag | space bar, from half a key height | trackpad: moves the caret by characters, and by lines on larger vertical moves (multi-line fields only); a haptic tick per step. In right-to-left languages the caret follows the finger on the screen |
 | (trackpad details) | | the caret is read from the field before the first step (Android 12+), so a keyboard that was hidden and shown again, or a fold or rotation, never moves it from an old position; the text around the caret is read once per drag and the suggestion strip and capitalisation are refreshed when the drag ends (known limit: the text read for a drag is trusted for 1.5 s between steps, so an app that rewrites text around the caret mid-drag without moving it is not noticed until the next step reads again) |
-| Hold, then drag | a letter or symbol key without a popup (not shift, enter, the layer key, delete or the globe; and not the comma while it has its long-press popup: the settings gear, or the keyboard picker when the globe is hidden) | the same trackpad (off by default; needs the space-bar trackpad switch too) |
+| Hold, then drag | a letter or symbol key without a long-press popup (not shift, enter, the layer key, delete or the globe). Since 0.1.7 the comma always has its long-press popup (the comma settings: the gear, or the keyboard picker when the globe is hidden), so holding the comma opens that popup and is no longer a hold-to-move key; hold a key without a popup instead (for example a letter without accented forms). The setting's own text says so | the same trackpad (off by default; needs the space-bar trackpad switch too) |
 
 If a flick has no meaning (no word on the key, no symbol, switch off) the key the finger went down on is typed, so no
 keystroke is swallowed.
@@ -161,8 +161,11 @@ every 85 ms for 6 deletes, easing linearly to 35 ms over the next 20 deletes (ab
 ## Slide left from backspace
 
 On by default (`gesture_backspace_slide`, 0.1.7). The finger goes down on delete: as always, that deletes one character at
-once and starts the hold repeat timer (400 ms, or 350 ms with faster backspace). Once the finger has moved left past the slop
-(0.3 key heights, at least 3 dp and the system touch slop) the pointer is claimed: the repeat stops, or never starts. Then:
+once and starts the hold repeat timer (400 ms, or 350 ms with faster backspace). The touch-down deletes exactly as in 0.1.6
+and asks the field nothing more before it (the slide only notes, from the keyboard's memory, what that delete removed). Once
+the finger has moved left past the slop (0.3 key heights, at least 3 dp and the system touch slop) the pointer is claimed and
+the repeat never starts. Once the hold repeat has fired, no slide starts any more: the touch stays the held delete key of
+0.1.6 to the end, so nothing the repeat erased can come back. Then:
 
 - the first word before the caret is selected half a key width past the slop (a tap that drifts a little selects nothing), and
   one more for every half key width further left (18 dp on the
@@ -171,10 +174,16 @@ once and starts the hold repeat timer (400 ms, or 350 ms with faster backspace).
   15 % of a step, so a resting finger does not flicker. At most 64 words.
 - the word boundaries are those of delete word (`DeleteWordLogic`: trailing spaces go with the word, a punctuation run, an emoji
   or a line break is a unit of its own); in a password field one character (a whole grapheme, never half an emoji) per step.
-- the delete of the touch-down is part of the slide. When the first word is selected, what that delete removed (a character,
-  a swiped word and its space, an auto-correction it reverted, a dictation) is put back first, as it was, and the swipe and
-  auto-correction undo state with it; the words are then those of the text as it was at touch-down. If the text is no longer
-  what it was (the app changed it), the slide selects nothing and the tap's delete stands.
+- the field is read only when the first word is selected (the caret, and up to 2048 characters before it, once per slide);
+  nothing read or noted is kept once the touch ends (a tap, a hold, a lift, a cancel, the field closing), in a password
+  field neither.
+- the delete of the touch-down is part of the slide when the keyboard knows what it removed: the last letter of the word
+  being typed, a swiped word and its space, an auto-correction it reverted, a dictation. When the first word is selected
+  that is put back first, as it was, and the swipe and auto-correction undo state with it; the words are then those of the
+  text as it was at touch-down. If the field is no longer as that delete left it (another edit, the caret moved), the slide
+  selects nothing and the tap's delete stands. A plain backspace sent to the field (the caret after text that is not being
+  typed) is not read beforehand, so it stands, as a tap's: the slide works on the text as it left it (the rest of that word
+  is the first unit).
 - the word being typed is finished as typed (nothing corrected or learned) and is the first unit.
 - sliding back right gives words back; back at the start nothing is selected. Up and down movement is ignored (no trackpad on
   delete). Only movement decides: the lift sample on its own never selects a word.
@@ -183,7 +192,9 @@ once and starts the hold repeat timer (400 ms, or 350 ms with faster backspace).
   slide made and holds the same text (on Android 12 and later it is read back from the field first). Otherwise nothing is
   deleted. In fields that learn, the swipe right and the Undo chip put back exactly what the slide deleted, as for a swipe left.
 - a lift with nothing selected, or a cancelled touch, puts everything back as it was at touch-down: the text, the caret, and the
-  word being typed, which is composing again with its suggestions.
+  word being typed, which is composing again with its suggestions (after a plain backspace: as the tap left it).
+- a dictation that finishes while the finger slides cancels the slide first (everything back as above), then the transcript is
+  written at the caret: it never replaces the slide's selection, and the lift then deletes nothing.
 - if the field reports a change the keyboard did not make while the slide is under way (the app edited the text or moved the
   caret), the slide is abandoned: the lift deletes nothing.
 - a light haptic tick each time the selection changes, following the haptics settings.

@@ -302,6 +302,40 @@ class VoiceWiringServiceTest {
         }
     }
 
+    @Test
+    fun aModelDownloadedWhileTheKeyboardStaysShownIsUsedAtTheNextTap() {
+        startService()
+        awaitVoiceIo()
+        keyboard.listener!!.onMic()
+        idle()
+        assertEquals("Voice typing needs its speech model, about 57 MB, once.", strip.voice?.text)
+        val dir = putModel()
+        try {
+            // the download finished in the setup screen; the keyboard stayed on screen in the same field (no new field)
+            io.github.namanwtf.kaon.updates.SpeechModelController.downloaded(app)
+            keyboard.listener!!.onMic()
+            idle()
+            assertEquals("Voice typing needs the microphone. Tap Set up.", strip.voice?.text, "the model counts at once")
+        } finally {
+            dir.deleteRecursively()
+            io.github.namanwtf.kaon.updates.SpeechModelController.removed()
+        }
+    }
+
+    @Test
+    fun aTapThatWouldAskForTheModelLooksOnceMoreFirst() {
+        startService()
+        awaitVoiceIo()
+        val dir = putModel() // there now, but the field started before it was (and nothing reported it in this process)
+        try {
+            keyboard.listener!!.onMic()
+            idle()
+            assertEquals("Voice typing needs the microphone. Tap Set up.", strip.voice?.text)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     /** The model's presence is read on the voice I/O thread when a field starts; wait for that read. */
     private fun awaitVoiceIo() {
         val done = java.util.concurrent.CountDownLatch(1)
@@ -371,6 +405,7 @@ class VoiceWiringServiceTest {
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+    private fun idleFor(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(ms))
 
     @Test
     fun tappingTheKeyStartsListeningAndTheStripShowsIt() {
@@ -453,10 +488,40 @@ class VoiceWiringServiceTest {
         idle()
         addon.send(VoiceProtocol.EVT_READY)
         idle()
+        // the screen really went off (the phone is no longer interactive): checked once more 300 ms later, then stopped.
+        // (0.1.7 bug hunt: the report alone no longer stops it, see the fold case below.)
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(false)
         (root as io.github.namanwtf.kaon.keyboard.BigScreenFrame).onScreenStateChanged(View.SCREEN_STATE_OFF)
         idle()
+        assertNotNull(strip.voice, "not before the report was confirmed")
+        idleFor(io.github.namanwtf.kaon.keyboard.BigScreenFrame.SCREEN_OFF_CONFIRM_MS)
         assertNull(strip.voice)
         assertTrue(VoiceProtocol.MSG_CANCEL in addon.received)
+    }
+
+    @Test
+    fun aDisplayThatReportsOffForAMomentDuringAFoldKeepsTheDictation() {
+        val addon = withFakeAddon()
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        addon.send(VoiceProtocol.EVT_READY)
+        idle()
+        val frame = root as io.github.namanwtf.kaon.keyboard.BigScreenFrame
+        // a foldable moving to its other display: "off" for a moment while the phone stays interactive
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(true)
+        frame.onScreenStateChanged(View.SCREEN_STATE_OFF)
+        idleFor(io.github.namanwtf.kaon.keyboard.BigScreenFrame.SCREEN_OFF_CONFIRM_MS + 100)
+        assertNotNull(strip.voice, "the dictation goes on")
+        assertFalse(VoiceProtocol.MSG_CANCEL in addon.received)
+        // and "off" followed by "on" within the moment drops the check, even if the phone was briefly not interactive
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java)).setIsInteractive(false)
+        frame.onScreenStateChanged(View.SCREEN_STATE_OFF)
+        idleFor(100)
+        frame.onScreenStateChanged(View.SCREEN_STATE_ON)
+        idleFor(io.github.namanwtf.kaon.keyboard.BigScreenFrame.SCREEN_OFF_CONFIRM_MS + 100)
+        assertNotNull(strip.voice)
+        assertFalse(VoiceProtocol.MSG_CANCEL in addon.received)
     }
 
     @Test

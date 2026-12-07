@@ -48,8 +48,9 @@ import kotlin.math.hypot
  *    key the finger went down on: a keystroke is never swallowed ([UpResult.TYPE_DOWN_KEY]). A long flick up with no word
  *    on its key is left to the view as before ([UpResult.UNHANDLED]: swipe typing, or the key under the finger).
  *  - **Slide left from backspace** (0.1.7, its own switch): the delete key keeps its tap (one character, at touch-down) and
- *    its hold (the repeat). Once the finger has slid left past the slop the pointer is claimed (the repeat stops or never
- *    starts); one half key width further the touch-down's delete is taken back and the first word before the caret is
+ *    its hold (the repeat). Once the hold repeat has fired the touch stays the held delete key of 0.1.6 and no slide starts
+ *    (nothing the repeat erased can come back). Once the finger has slid left past the slop before that, the pointer is
+ *    claimed (the repeat never starts); one half key width further the touch-down's delete is taken back and the first word before the caret is
  *    selected, then one more per half key width (characters in a password field); sliding back gives words back, back at the
  *    start nothing is selected and nothing deleted; the lift deletes what the moves selected, in one step. Up and down
  *    movement is ignored, and a second finger types nothing while the slide is under way. A field that already has a
@@ -182,6 +183,7 @@ class KeyboardGestureInterpreter(
             clear()
             return UpResult.CONSUMED
         }
+        if (slideArmed) host.onDeleteSlideDisarm() // a tap or a hold of delete: nothing noted for a slide is kept
         dispatch(classifier.onUp(sample.x, sample.y, sample.timeMs), host)
         val result = when {
             outcome == Outcome.CONSUMED || trackpad -> UpResult.CONSUMED
@@ -252,6 +254,14 @@ class KeyboardGestureInterpreter(
     private fun slideMove(sample: TouchSample, host: GestureHost): TouchClaim {
         // only leftward travel counts; up and down are ignored (the delete key has no trackpad)
         val travel = sample.downX - sample.x
+        if (!sliding && sample.repeats > 0) {
+            // the hold repeat has fired: this touch is the held delete key of 0.1.6 to the end, and a slide can never start
+            // (taking the touch-down's delete back after the repeat erased more would be wrong either way)
+            slideArmed = false
+            host.onDeleteSlideDisarm()
+            dispatch(classifier.onMove(sample.x, sample.y, sample.timeMs), host)
+            return claim()
+        }
         if (!sliding) {
             if (travel < slideSlop) {
                 dispatch(classifier.onMove(sample.x, sample.y, sample.timeMs), host)
@@ -356,7 +366,7 @@ class KeyboardGestureInterpreter(
 
     /** The gesture finger is gone for another reason (a second finger, a cancel, the layout changed): nothing is typed by it. */
     private fun abortGesture(host: GestureHost) {
-        if (sliding) host.onDeleteSlideEnd(delete = false)
+        if (sliding) host.onDeleteSlideEnd(delete = false) else if (slideArmed) host.onDeleteSlideDisarm()
         val wasTrackpad = trackpad
         classifier.onCancel()
         clear()

@@ -52,7 +52,9 @@ class SpeechModelControllerTest {
         background = Executor { queue += it },
         onMain = { it() },
         onReady = { readyCalls++ },
+        onRemoved = { removedCalls++ },
     )
+    private var removedCalls = 0
 
     @Test
     fun startsFromWhatIsOnThePhone() {
@@ -130,5 +132,17 @@ class SpeechModelControllerTest {
         runBackground()
         assertEquals(SpeechModelState.Missing, c.state)
         assertFalse(models.speechReady)
+    }
+
+    @Test
+    fun removingTheModelIsReported() {
+        val c = controller()
+        c.download()
+        runBackground()
+        assertEquals(1, readyCalls)
+        assertEquals(0, removedCalls)
+        c.remove()
+        runBackground()
+        assertEquals(1, removedCalls, "a keyboard that is shown asks for the download again at once")
     }
 }

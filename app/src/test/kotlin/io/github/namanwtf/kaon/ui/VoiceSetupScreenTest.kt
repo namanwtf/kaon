@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -146,6 +147,30 @@ class VoiceSetupScreenTest {
         speech.state = SpeechModelState.Downloading(1, 2)
         rule.waitForIdle()
         assertTrue(gone("Use the Kaon Voice app for now"), "not while the download runs")
+    }
+
+    @Test
+    fun forSomeoneWithTheAddonTheFirstScreenShowsUseTheAppForNowAtOnce() {
+        // 0.1.6 add-on users are not switched to the add-on (the built-in voice typing is the way), but its way out is on the
+        // first screen they see, without scrolling: the microphone step, or the settings-page step when Android will not ask
+        val taps = Taps()
+        var blocked by mutableStateOf(false)
+        rule.setContent {
+            KaonTheme(theme) {
+                VoiceSetupScreen(
+                    micGranted = false, micBlocked = blocked, model = SpeechModelState.Missing, redownload = false,
+                    onAllowMic = {}, onOpenAppSettings = {}, onDownload = {}, onCancelDownload = {}, onDismissError = {}, onClose = {},
+                    addonOffered = true, onUseAddon = { taps.list += "addon" },
+                )
+            }
+        }
+        rule.onNodeWithText("Allow").assertIsDisplayed()
+        rule.onNodeWithText("Use the Kaon Voice app for now").assertIsDisplayed().performClick()
+        blocked = true
+        rule.waitForIdle()
+        rule.onNodeWithText("Open settings").assertIsDisplayed()
+        rule.onNodeWithText("Use the Kaon Voice app for now").assertIsDisplayed().performClick()
+        assertEquals(listOf("addon", "addon"), taps.list)
     }
 
     @Test

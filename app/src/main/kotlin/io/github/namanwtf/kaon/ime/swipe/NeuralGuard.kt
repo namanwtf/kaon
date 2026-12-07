@@ -1,5 +1,6 @@
 package io.github.namanwtf.kaon.ime.swipe
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import java.io.File
@@ -79,11 +80,21 @@ class PersistentNeuralGuard(
     private val stamp: String,
     /** One line about what the guard decided; no user data, ever. Android's log in the app. */
     private val note: (String) -> Unit = {},
+    /**
+     * How this process ended last time, asked only when a sentinel was left over ([ProcessExits]): a kill that is not a crash
+     * (low memory, the user swiping the app away) does not switch the model off. [LastExit.UNKNOWN] (before Android 11, or no
+     * record) keeps the old rule: the sentinel alone switches it off.
+     */
+    private val lastExit: () -> LastExit = { LastExit.UNKNOWN },
 ) : NeuralGuard {
 
     private var recovered = false
 
-    /** A sentinel left over from an earlier run means that run died while creating the model. */
+    /**
+     * A sentinel left over from an earlier run means that run died while creating the model. It is read once per guard, and
+     * there must be one guard per process and state (see [NeuralGuards.get], `VoiceEngineGuard.get`): a second guard over the
+     * same state would take a first use that is under way in this process for a leftover and switch the model off.
+     */
     @Synchronized
     private fun recover() {
         if (recovered) return
@@ -96,10 +107,37 @@ class PersistentNeuralGuard(
             state.stamp = stamp
         }
         if (state.attempting) {
-            state.disabled = true
+            val exit = runCatching(lastExit).getOrDefault(LastExit.UNKNOWN)
+            if (exit == LastExit.NOT_A_CRASH) {
+                // killed from outside (low memory, the user, an update): the next use is again a guarded first use
+                note("the process was ended from outside during the first use; the model gets another try")
+            } else {
+                state.disabled = true
+                note("neural model switched off: the process died while it was created last time")
+            }
             state.attempting = false
-            note("neural swipe model switched off: the process died while it was created last time")
         }
+    }
+
+    /**
+     * Whether the model is off after a crash, as far as the stored verdict says, without reading the sentinel: for screens that
+     * only show the verdict (they must never turn a first use that is running in this process into a verdict). A sentinel left
+     * by a dead process is turned into a verdict by the next real use ([status], at the next field), and the screens show it then.
+     */
+    @Synchronized
+    fun storedVerdictOff(): Boolean = state.stamp == stamp && state.disabled
+
+    /**
+     * "Try again": forgets the verdict, the sentinel and the proof; the next use is again a guarded first use. The stamp is
+     * written, so that a crash in that next use is not taken for a leftover of an older build. Synchronous (small commits).
+     */
+    @Synchronized
+    fun forget() {
+        recovered = true
+        state.attempting = false
+        state.disabled = false
+        state.proven = false
+        state.stamp = stamp
     }
 
     @Synchronized
@@ -197,6 +235,78 @@ object CpuFeatures {
         }
 }
 
+/** How the process ended the last time, as far as it matters to [PersistentNeuralGuard]. */
+enum class LastExit {
+    /** A crash: Java or native, a fatal signal, a hang that Android ended, or a failed start. */
+    CRASH,
+
+    /** Ended from outside without a fault of its own: low memory, the user, an update, a permission change. */
+    NOT_A_CRASH,
+
+    /** Not known (Android 10 and older, or no record): treated as a crash, as before. */
+    UNKNOWN,
+}
+
+/**
+ * Why this process ended last time, from Android's own record (`ActivityManager.getHistoricalProcessExitReasons`, Android 11+).
+ * Read only when a guard finds a sentinel left over, so at most once per process start, never on a hot path.
+ */
+object ProcessExits {
+    // android.app.ApplicationExitInfo reasons (literals, so that this file compiles the same for every API level)
+    private const val REASON_SIGNALED = 2
+    private const val REASON_CRASH = 4
+    private const val REASON_CRASH_NATIVE = 5
+    private const val REASON_ANR = 6
+    private const val REASON_INITIALIZATION_FAILURE = 7
+
+    // fatal signals of a native fault: SIGILL, SIGTRAP, SIGABRT, SIGBUS, SIGFPE, SIGSEGV
+    private val FAULT_SIGNALS = intArrayOf(4, 5, 6, 7, 8, 11)
+
+    /**
+     * The verdict for one exit record. A crash is a Java or native crash, a fatal fault signal, an ANR (a model that hangs would
+     * hang again) and a failed start; everything else (low memory, the user, an update, a plain SIGKILL...) is not.
+     */
+    fun classify(reason: Int, status: Int): LastExit = when (reason) {
+        REASON_CRASH, REASON_CRASH_NATIVE, REASON_ANR, REASON_INITIALIZATION_FAILURE -> LastExit.CRASH
+        REASON_SIGNALED -> if (status in FAULT_SIGNALS) LastExit.CRASH else LastExit.NOT_A_CRASH
+        0 -> LastExit.UNKNOWN // REASON_UNKNOWN
+        else -> LastExit.NOT_A_CRASH
+    }
+
+    /** One exit record: the process it was for, why it ended and its status (the signal for SIGNALED). Newest first. */
+    class Record(val processName: String?, val reason: Int, val status: Int)
+
+    /** The verdict for the newest record of [processName] in [records] (newest first); UNKNOWN when there is none. */
+    fun lastExitOf(records: List<Record>, processName: String?): LastExit {
+        val r = records.firstOrNull { processName == null || it.processName == processName } ?: return LastExit.UNKNOWN
+        return classify(r.reason, r.status)
+    }
+
+    /** Android's records for this app (empty before Android 11 or when they cannot be read). */
+    @SuppressLint("NewApi") // guarded by sdk, which is Build.VERSION.SDK_INT outside tests
+    fun records(context: Context, sdk: Int = android.os.Build.VERSION.SDK_INT): List<Record> {
+        if (sdk < android.os.Build.VERSION_CODES.R) return emptyList()
+        return try {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return emptyList()
+            am.getHistoricalProcessExitReasons(context.packageName, 0, MAX_RECORDS).map { Record(it.processName, it.reason, it.status) }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    /** How this process (by name) ended last time, for [PersistentNeuralGuard]'s `lastExit`. */
+    fun reader(context: Context, sdk: Int = android.os.Build.VERSION.SDK_INT): () -> LastExit = {
+        val app = context.applicationContext ?: context
+        lastExitOf(records(app, sdk), processName(sdk) ?: app.packageName)
+    }
+
+    @SuppressLint("NewApi") // guarded by sdk, which is Build.VERSION.SDK_INT outside tests
+    private fun processName(sdk: Int): String? =
+        if (sdk >= android.os.Build.VERSION_CODES.P) runCatching { android.app.Application.getProcessName() }.getOrNull() else null
+
+    private const val MAX_RECORDS = 8
+}
+
 object NeuralGuards {
     /** The app's version code and the system's build fingerprint: what a verdict about the model is valid for. */
     @Suppress("DEPRECATION")
@@ -225,6 +335,7 @@ object NeuralGuards {
             cpuHasSme = { CpuFeatures.device },
             stamp = stampOf(context.applicationContext),
             note = { android.util.Log.i("KaonSwipe", it) },
+            lastExit = ProcessExits.reader(context.applicationContext),
         ).also { instance = it }
     }
 }

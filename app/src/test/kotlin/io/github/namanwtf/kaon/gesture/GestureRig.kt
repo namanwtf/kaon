@@ -58,6 +58,8 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     var slideWords = 50
     val slideUnits = ArrayList<Int>()
     override fun onDeleteSlideArm() = slideAvailable
+    var slideDisarms = 0
+    override fun onDeleteSlideDisarm() { slideDisarms++ }
     override fun onDeleteSlideStart(): Boolean { log += "slideStart"; return slideStartResult }
     override fun onDeleteSlideSelect(units: Int): Int { slideUnits += units; return 4 * minOf(units, slideWords) }
     override fun onDeleteSlideEnd(delete: Boolean): Boolean {
@@ -139,6 +141,13 @@ class GestureRig(
     fun showLayer(layer: LayerKind) {
         layout = repo.resolve("en_qwerty", layer, FieldVariant.TEXT, false)
         view.setLayout(layout)
+        layoutView()
+    }
+
+    /** Shows [l] (a page built with other options, such as the comma's long-press actions), laid out at once. */
+    fun showLayout(l: KeyboardLayout) {
+        layout = l
+        view.setLayout(l)
         layoutView()
     }
 

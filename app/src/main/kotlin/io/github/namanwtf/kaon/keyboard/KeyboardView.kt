@@ -1352,6 +1352,7 @@ class KeyboardView(context: Context) : View(context) {
         s.downKeyIndex = t.downKeyIndex
         s.downKey = t.downKey
         s.activePointers = activePointers
+        s.repeats = t.repeatCount
     }
 
     private fun onDown(id: Int, x: Float, y: Float, time: Long) {

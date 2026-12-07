@@ -127,12 +127,12 @@ class KeyboardVoiceEngine(
         fun forKeyboard(context: Context, voice: VoiceClient, main: Handler, addonChosen: () -> Boolean): KeyboardVoiceEngine {
             val app = context.applicationContext ?: context
             val models = VoiceModels(context)
-            val guard = LazyGuard { VoiceEngineGuard.create(app) }
+            val guard = LazyGuard { VoiceEngineGuard.get(app) }
             val readiness = VoiceReadiness({ models.speechReady }, VoiceReadiness.IO)
             return KeyboardVoiceEngine(
                 builtIn = BuiltInEngine(BuiltInEngine.files(models), post = { main.post(it) }, guard = guard),
                 addon = VoiceClientEngine(voice),
-                modelReady = readiness::modelReady,
+                modelReady = readiness::modelReadyForTap,
                 micGranted = { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
                 addonChosen = addonChosen,
                 // the model's pin note, and the sentinel's preferences (loaded into memory, so the tap reads them from there)

@@ -1,6 +1,9 @@
 package io.github.namanwtf.kaon.keyboard
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -39,12 +42,33 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
     /**
      * Called when the screen goes off while the keyboard's window is attached (voice typing stops its microphone then). Android
      * tells every view of a window ([View.onScreenStateChanged]), so no broadcast receiver is needed and nothing runs between.
+     *
+     * A foldable can report its display off for a moment while it folds or unfolds (the system moves to the other screen), so
+     * the report is checked once more [SCREEN_OFF_CONFIRM_MS] later: only if the phone is then really not interactive
+     * ([interactive], `PowerManager.isInteractive`) is [onScreenOff] called. The screen coming on again in between, or the
+     * window going away, drops the check (a real hide is handled by the keyboard's own window-hidden path).
      */
     var onScreenOff: (() -> Unit)? = null
 
+    /** Whether the phone is interactive (screen on); tests replace it. */
+    var interactive: () -> Boolean = {
+        (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: false
+    }
+
+    private val confirmScreenOff = Runnable { if (!interactive()) onScreenOff?.invoke() }
+
+    // the main thread's handler (a view's own post would wait for the view to be attached)
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+
     override fun onScreenStateChanged(screenState: Int) {
         super.onScreenStateChanged(screenState)
-        if (screenState == SCREEN_STATE_OFF) onScreenOff?.invoke()
+        main.removeCallbacks(confirmScreenOff)
+        if (screenState == SCREEN_STATE_OFF) main.postDelayed(confirmScreenOff, SCREEN_OFF_CONFIRM_MS)
+    }
+
+    override fun onDetachedFromWindow() {
+        main.removeCallbacks(confirmScreenOff) // nothing left running once the window is gone
+        super.onDetachedFromWindow()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -70,5 +94,10 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         val kv: View = keyboard ?: return false
         out.set(kv.left, kv.top, kv.right, kv.bottom)
         return true
+    }
+
+    companion object {
+        /** How long a "screen off" must last before voice typing is stopped (a fold or unfold reports it for less). */
+        const val SCREEN_OFF_CONFIRM_MS = 300L
     }
 }

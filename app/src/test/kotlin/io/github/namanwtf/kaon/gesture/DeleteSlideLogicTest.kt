@@ -16,6 +16,11 @@ import kotlin.test.assertTrue
 /**
  * The typing side of "slide left from backspace": the touch-down (which deletes, as a tap does), what is selected while the
  * finger slides, what the lift deletes, and that a cancel puts everything back as it was.
+ *
+ * Most cases type their last word first, as a user does: the touch-down then deletes from the word being typed, which the
+ * keyboard knows without asking the field, and a slide takes that delete back. A plain backspace sent to the field (the caret
+ * after committed text) is not known: it stands as a tap's, and the slide works on the text as that delete left it (see the
+ * "plain backspace" cases below; the touch-down asks the field nothing before it deletes, as in 0.1.6).
  */
 class DeleteSlideLogicTest {
 
@@ -45,6 +50,14 @@ class DeleteSlideLogicTest {
     }
 
     /** The finger goes down on delete (armed, then the tap's delete, as the view does it) and slides past the slop. */
+    /** A field holding [before] and then [word] typed by the user (composing), the caret after it. */
+    private fun typedField(before: String, word: String): FakeTextEditor {
+        val ed = FakeTextEditor(before)
+        logic.startInput(ed, profile())
+        type(word)
+        return ed
+    }
+
     private fun downAndSlide() {
         assertTrue(logic.armDeleteSlide())
         logic.onDelete(0)
@@ -53,8 +66,7 @@ class DeleteSlideLogicTest {
 
     @Test
     fun eachUnitSelectsOneMoreWordOfTheTextAsItWasAtTouchDown() {
-        val ed = FakeTextEditor("one two, three")
-        logic.startInput(ed, profile())
+        val ed = typedField("one two, ", "three")
         downAndSlide()
         assertEquals("one two, thre", ed.text.toString(), "the touch-down deleted a character, as a tap")
         assertEquals(5, logic.selectForDeleteSlide(1))
@@ -68,13 +80,12 @@ class DeleteSlideLogicTest {
         assertEquals(0, logic.selectForDeleteSlide(0))
         assertEquals("one two, three|", ed.dump(), "back at the start nothing is selected")
         assertFalse(logic.endDeleteSlide(delete = true))
-        assertEquals("one two, three|", ed.dump(), "and a lift there deletes nothing at all")
+        assertEquals("one two, [three|]", ed.dump(), "and a lift there deletes nothing at all (the word is being typed again)")
     }
 
     @Test
     fun theSelectionStopsGrowingAtTheStartOfTheText() {
-        val ed = FakeTextEditor("one two")
-        logic.startInput(ed, profile())
+        val ed = typedField("one ", "two")
         downAndSlide()
         assertEquals(7, logic.selectForDeleteSlide(2))
         assertEquals(7, logic.selectForDeleteSlide(9))
@@ -83,8 +94,7 @@ class DeleteSlideLogicTest {
 
     @Test
     fun theLiftDeletesInOneStepAndUndoPutsItBack() {
-        val ed = FakeTextEditor("say hello there friend")
-        logic.startInput(ed, profile())
+        val ed = typedField("say hello there ", "friend")
         downAndSlide()
         logic.selectForDeleteSlide(2)
         assertEquals("there friend", ed.selected())
@@ -97,12 +107,11 @@ class DeleteSlideLogicTest {
 
     @Test
     fun cancellingPutsBackTheTextAsItWasAtTouchDown() {
-        val ed = FakeTextEditor("keep all of this")
-        logic.startInput(ed, profile())
+        val ed = typedField("keep all of ", "this")
         downAndSlide()
         logic.selectForDeleteSlide(3)
         assertFalse(logic.endDeleteSlide(delete = false))
-        assertEquals("keep all of this|", ed.dump(), "the character the touch-down deleted is back too")
+        assertEquals("keep all of [this|]", ed.dump(), "the character the touch-down deleted is back too")
     }
 
     @Test
@@ -198,7 +207,7 @@ class DeleteSlideLogicTest {
 
     @Test
     fun anEmojiOrASurrogatePairIsNeverSplit() {
-        val ed = FakeTextEditor("hi 👍🏽")
+        val ed = FakeTextEditor("hi 👍🏽 ") // the touch-down deletes the space (a plain backspace, which stands)
         logic.startInput(ed, profile())
         downAndSlide()
         logic.selectForDeleteSlide(1)
@@ -207,17 +216,21 @@ class DeleteSlideLogicTest {
 
     @Test
     fun inAPasswordFieldItGoesByCharacterAndNothingIsKeptForUndo() {
+        // 0.1.7 review: nothing of a password is read before the touch-down's delete, so that delete (one character, a plain
+        // backspace) stands as a tap's and the slide goes on from there (it used to put that character back first)
         val ed = FakeTextEditor("secret pass")
         logic.startInput(ed, profile(password))
         downAndSlide()
+        assertEquals("secret pas|", ed.dump())
         logic.selectForDeleteSlide(1)
         assertEquals("s", ed.selected())
         logic.selectForDeleteSlide(3)
-        assertEquals("ass", ed.selected())
+        assertEquals("pas", ed.selected())
         assertTrue(logic.endDeleteSlide(delete = true))
-        assertEquals("secret p|", ed.dump())
+        assertEquals("secret |", ed.dump())
         assertFalse(logic.canUndoWordDeletion(), "the deleted part of a password is not kept")
         assertTrue(provider.committed.isEmpty())
+        assertEquals(0, logic.deleteSlideHeldChars, "nothing of the password is held once the touch is over")
     }
 
     @Test
@@ -235,20 +248,18 @@ class DeleteSlideLogicTest {
 
     @Test
     fun anEditorThatCannotSelectSelectsNothingAndDeletesNothing() {
-        val ed = FakeTextEditor("one two")
+        val ed = typedField("one ", "two")
         ed.setSelectionWorks = false
-        logic.startInput(ed, profile())
         downAndSlide()
         assertEquals(0, logic.selectForDeleteSlide(1))
         assertFalse(logic.endDeleteSlide(delete = true))
-        assertEquals("one two|", ed.dump())
+        assertEquals("one [two|]", ed.dump(), "the text as it was, the word being typed again")
     }
 
     @Test
     fun aFieldThatIgnoresTheSelectionHasNothingDeleted() {
-        val ed = FakeTextEditor("one two three")
+        val ed = typedField("one two ", "three")
         ed.ignoresSetSelection = true
-        logic.startInput(ed, profile())
         downAndSlide()
         logic.selectForDeleteSlide(2)
         assertFalse(logic.endDeleteSlide(delete = true), "the field's selection is not the one the slide made")
@@ -297,8 +308,7 @@ class DeleteSlideLogicTest {
 
     @Test
     fun theFieldsLateReportOfTheTouchDownDeleteIsNotAChange() {
-        val ed = FakeTextEditor("one two three")
-        logic.startInput(ed, profile())
+        val ed = typedField("one two ", "three")
         downAndSlide() // the caret is at 12 after the touch-down, and "thre" is the word being typed again
         logic.selectForDeleteSlide(1)
         now += 40
@@ -310,8 +320,7 @@ class DeleteSlideLogicTest {
 
     @Test
     fun aTextThatChangedBeforeTheFirstWordIsNotTouched() {
-        val ed = FakeTextEditor("one two three")
-        logic.startInput(ed, profile())
+        val ed = typedField("one two ", "three")
         downAndSlide()
         // the app rewrote the text between the touch-down and the first word
         ed.text.setLength(0)
@@ -320,5 +329,158 @@ class DeleteSlideLogicTest {
         assertEquals(0, logic.selectForDeleteSlide(1))
         assertFalse(logic.endDeleteSlide(delete = true))
         assertEquals("something else entirely|", ed.dump())
+    }
+
+    // ---- 0.1.7 bug hunt ----
+
+    @Test
+    fun aHoldRepeatEndsTheArmingSoNothingTheRepeatErasedEverComesBack() {
+        // the finger held delete (the repeat erased a lot), then drifted left: 0.1.7 used to put back everything since touch-down
+        for (typedLast in listOf(false, true)) {
+            val ed = if (typedLast) typedField("one two three ", "four") else FakeTextEditor("one two three four").also { logic.startInput(it, profile()) }
+            assertTrue(logic.armDeleteSlide())
+            logic.onDelete(0)
+            for (i in 1..8) logic.onDelete(i)
+            val afterRepeat = ed.text.toString()
+            assertEquals("one two ", afterRepeat.take(8))
+            assertFalse(logic.beginDeleteSlide(), "no slide starts once the repeat fired")
+            assertEquals(0, logic.selectForDeleteSlide(1))
+            assertEquals(0, logic.selectForDeleteSlide(3))
+            assertFalse(logic.endDeleteSlide(delete = false))
+            assertEquals(afterRepeat, ed.text.toString(), "nothing the repeat erased came back (typed last: $typedLast)")
+            assertEquals(0, logic.deleteSlideHeldChars)
+        }
+    }
+
+    @Test
+    fun aDictationThatFinishesDuringASlideLandsAtTheCaretAndReplacesNothing() {
+        val ed = typedField("keep one ", "two")
+        downAndSlide()
+        logic.selectForDeleteSlide(2)
+        assertEquals("one two", ed.selected())
+        assertTrue(logic.insertDictation("hello"))
+        assertEquals("keep one two hello |", ed.dump(), "the slide was cancelled first: its words are back, the transcript follows")
+        // the finger is still on the glass: its moves and its lift do nothing more
+        assertEquals(0, logic.selectForDeleteSlide(3))
+        assertFalse(logic.endDeleteSlide(delete = true))
+        assertEquals("keep one two hello |", ed.dump())
+        logic.onDelete(0)
+        assertEquals("keep one two|", ed.dump(), "one backspace still takes the whole dictation (and the space before it) back")
+    }
+
+    @Test
+    fun aDictationDuringAClaimedSlideThatSelectedNothingYetIsInsertedNormally() {
+        val ed = typedField("keep one ", "two")
+        downAndSlide()
+        assertTrue(logic.insertDictation("hello"))
+        assertEquals("keep one tw hello |", ed.dump(), "the touch-down's delete stands, as a tap's")
+        assertEquals(0, logic.selectForDeleteSlide(1))
+        assertFalse(logic.endDeleteSlide(delete = true))
+        assertEquals("keep one tw hello |", ed.dump())
+    }
+
+    /** The calls [onDelete] makes to the field at touch-down, with and without the slide armed, on identical fields. */
+    private fun touchDownCalls(armed: Boolean, setup: (InputLogic, FakeTextEditor) -> Unit): List<String> {
+        val l = InputLogic(Provider(), Recorder()) { now }
+        val ed = FakeTextEditor("say hello ")
+        l.startInput(ed, profile())
+        setup(l, ed)
+        ed.calls.clear()
+        if (armed) assertTrue(l.armDeleteSlide())
+        l.onDelete(0)
+        return ed.calls.toList()
+    }
+
+    @Test
+    fun theTouchDownAsksTheFieldNothingMoreThanIn016() {
+        val setups: List<Pair<String, (InputLogic, FakeTextEditor) -> Unit>> = listOf(
+            "plain text" to { _, _ -> },
+            "a word being typed" to { l, _ -> for (c in "there") l.onText(c.toString()) },
+            "a swiped word" to { l, _ -> l.onSwipeWords(listOf("world")) },
+            "a dictation" to { l, _ -> l.insertDictation("buy milk") },
+        )
+        for ((name, setup) in setups) {
+            val plain = touchDownCalls(armed = false, setup)
+            val armed = touchDownCalls(armed = true, setup)
+            assertEquals(plain, armed, "$name: the delete is made exactly as without the slide")
+            assertTrue(armed.none { it == "caret" || it == "textBefore:2048" }, "$name: $armed")
+        }
+    }
+
+    @Test
+    fun theFieldIsReadOnlyWhenTheSlideSelectsItsFirstWord() {
+        val ed = typedField("one two ", "three")
+        assertTrue(logic.armDeleteSlide())
+        logic.onDelete(0)
+        assertTrue(logic.beginDeleteSlide())
+        ed.calls.clear()
+        assertEquals(0, logic.selectForDeleteSlide(0))
+        assertTrue(ed.calls.isEmpty(), "claimed, nothing selected yet: nothing read (${ed.calls})")
+        logic.selectForDeleteSlide(1)
+        assertEquals(1, ed.calls.count { it == "textBefore:2048" }, "${ed.calls}")
+        ed.calls.clear()
+        logic.selectForDeleteSlide(2)
+        assertTrue(ed.calls.none { it.startsWith("textBefore") }, "read once per slide: ${ed.calls}")
+        logic.endDeleteSlide(delete = false)
+    }
+
+    @Test
+    fun nothingTheSlideReadOrNotedOutlivesTheTouch() {
+        // a tap
+        val ed = typedField("one two ", "three")
+        assertTrue(logic.armDeleteSlide())
+        logic.onDelete(0)
+        logic.disarmDeleteSlide()
+        assertEquals(0, logic.deleteSlideHeldChars)
+        // a slide that deleted, and one that was cancelled
+        for (delete in listOf(true, false)) {
+            downAndSlide()
+            logic.selectForDeleteSlide(2)
+            assertTrue(logic.deleteSlideHeldChars > 0)
+            logic.endDeleteSlide(delete)
+            assertEquals(0, logic.deleteSlideHeldChars, "delete $delete")
+        }
+        // the field goes away in the middle of a slide
+        type(" more")
+        downAndSlide()
+        logic.selectForDeleteSlide(1)
+        logic.finishInput()
+        assertEquals(0, logic.deleteSlideHeldChars)
+        assertTrue(ed.text.isNotEmpty())
+    }
+
+    @Test
+    fun aPlainBackspaceStandsAndTheSlideGoesOnFromThere() {
+        // the caret after committed text: the touch-down sends a backspace to the field, which the keyboard does not read first
+        val ed = FakeTextEditor("keep all of this")
+        logic.startInput(ed, profile())
+        downAndSlide()
+        assertEquals("keep all of [thi|]", ed.dump(), "a tap's delete")
+        logic.selectForDeleteSlide(1)
+        assertEquals("thi", ed.selected())
+        logic.selectForDeleteSlide(2)
+        assertEquals("of thi", ed.selected())
+        assertFalse(logic.endDeleteSlide(delete = false))
+        assertEquals("keep all of [thi|]", ed.dump(), "cancelled: as the tap left it, the word being typed again")
+
+        val ed2 = FakeTextEditor("keep all of this ")
+        logic.startInput(ed2, profile())
+        downAndSlide()
+        logic.selectForDeleteSlide(1)
+        assertEquals("this", ed2.selected())
+        assertTrue(logic.endDeleteSlide(delete = true))
+        assertEquals("keep all of |", ed2.dump(), "the word and its space are gone, as one slide unit deletes them")
+    }
+
+    @Test
+    fun anEditBetweenTheTouchDownAndTheFirstWordAbandonsTheSlide() {
+        val ed = typedField("one two ", "three")
+        assertTrue(logic.armDeleteSlide())
+        logic.onDelete(0)
+        logic.onText("x") // a second finger typed before the slide began
+        assertTrue(logic.beginDeleteSlide())
+        assertEquals(0, logic.selectForDeleteSlide(1))
+        assertFalse(logic.endDeleteSlide(delete = true))
+        assertEquals("one two [threx|]", ed.dump(), "nothing put back in the wrong place, nothing deleted")
     }
 }

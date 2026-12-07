@@ -878,6 +878,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         // slide left from backspace (the logic does the work; the emoji search box has no words to select)
         override fun onDeleteSlideArm(): Boolean = !searching && logic.armDeleteSlide()
+        override fun onDeleteSlideDisarm() = logic.disarmDeleteSlide()
         override fun onDeleteSlideStart(): Boolean = !searching && logic.beginDeleteSlide().also { if (it) dictation.onUserTyped() }
         override fun onDeleteSlideSelect(units: Int): Int = logic.selectForDeleteSlide(units)
         override fun onDeleteSlideEnd(delete: Boolean): Boolean = logic.endDeleteSlide(delete).also { refreshUndo() }

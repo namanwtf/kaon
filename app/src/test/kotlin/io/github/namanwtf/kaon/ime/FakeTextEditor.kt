@@ -43,10 +43,14 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         if (batchDepth == 0) unbalanced = true else batchDepth--
     }
 
+    /** Every call the logic made to the field, in order (name, and the length asked for where there is one). */
+    val calls = ArrayList<String>()
+
     /** How often the logic asked for the text before the cursor (each is a binder call on a real field). */
     var textBeforeCalls = 0
 
     override fun textBefore(n: Int): CharSequence {
+        calls += "textBefore:$n"
         textBeforeCalls++
         return text.substring(maxOf(0, selStart - n), selStart)
     }
@@ -54,11 +58,13 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     var selectionChecks = 0
 
     override fun textAfter(n: Int): CharSequence {
+        calls += "textAfter:$n"
         textAfterCalls++
         return text.substring(selEnd, minOf(text.length, selEnd + n))
     }
 
     override fun hasSelection(): Boolean {
+        calls += "hasSelection"
         selectionChecks++
         return selStart != selEnd
     }
@@ -69,6 +75,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     }
 
     override fun commitText(text: CharSequence) {
+        calls += "commit"
         val (s, e) = if (compStart >= 0) compStart to compEnd else selStart to selEnd
         replaceRegion(s, e, text)
         selStart = s + text.length
@@ -78,6 +85,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     }
 
     override fun setComposingText(text: CharSequence) {
+        calls += "compose"
         val (s, e) = if (compStart >= 0) compStart to compEnd else selStart to selEnd
         replaceRegion(s, e, text)
         selStart = s + text.length
@@ -111,6 +119,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     }
 
     override fun deleteSurroundingText(before: Int, after: Int) {
+        calls += "deleteSurrounding"
         check(compStart < 0) { "deleteSurroundingText with a composing region is not modelled" }
         deletes++
         val s = maxOf(0, selStart - before)
@@ -122,6 +131,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     }
 
     override fun sendBackspace() {
+        calls += "backspace"
         if (selStart != selEnd) {
             text.delete(selStart, selEnd)
             selEnd = selStart
@@ -196,7 +206,10 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         lineMoves += lines
     }
 
-    override fun caretPosition(): Int = if (selStart == selEnd) selStart else -1
+    override fun caretPosition(): Int {
+        calls += "caret"
+        return if (selStart == selEnd) selStart else -1
+    }
 
     /** Every selection the keyboard set, in order (start to end). */
     val selectionsSet = ArrayList<Pair<Int, Int>>()

@@ -98,22 +98,45 @@ class DeleteSlideGestureTest {
         assertEquals("slideDelete:1", r.events.log.last())
     }
 
+    /**
+     * Changed deliberately in the 0.1.7 bug hunt (it was "aHoldThatThenSlidesStopsTheRepeat", where the slide took over after the
+     * repeat and its take-back put back everything the repeat had erased): once the hold repeat has fired, the touch is the held
+     * delete key of 0.1.6 to the end and no slide starts, whatever the finger does.
+     */
     @Test
-    fun aHoldThatThenSlidesStopsTheRepeat() {
+    fun aHoldThatRepeatedThenSlidesStaysTheHeldDeleteKeyOf016() {
+        fun run(slide: Boolean): Events {
+            val r = rig(slide)
+            val w = r.keyWidth()
+            val (x, y) = r.centre(r.deleteKey())
+            val f = GestureRig.Finger(0, x, y)
+            r.send(0, 0, MotionEvent.ACTION_DOWN, listOf(f))
+            idle(700) // the repeat runs: 400 ms, then every 70 ms
+            assertTrue(r.events.log.count { it == "delete" } > 2, "the hold repeats as before: ${r.events.log}")
+            for (i in 1..12) {
+                f.x = x - i * 0.25f * w
+                r.send(0, 700L + 16 * i, MotionEvent.ACTION_MOVE, listOf(f))
+                idle(16)
+            }
+            idle(500)
+            r.send(0, 1500, MotionEvent.ACTION_UP, listOf(f))
+            idle(500)
+            return r.events
+        }
+        val on = run(slide = true)
+        val off = run(slide = false)
+        assertEquals(off.log, on.log, "exactly what the held delete key did with the slide switched off (0.1.6)")
+        assertTrue(on.log.none { it.startsWith("slide") }, "${on.log}")
+        assertTrue(on.slideUnits.isEmpty())
+        assertTrue(on.slideDisarms >= 1, "what the arming noted is dropped")
+    }
+
+    @Test
+    fun aTapOnDeleteDropsWhatTheArmingNoted() {
         val r = rig()
-        val w = r.keyWidth()
-        val (x, y) = r.centre(r.deleteKey())
-        val f = GestureRig.Finger(0, x, y)
-        r.send(0, 0, MotionEvent.ACTION_DOWN, listOf(f))
-        idle(700) // the repeat runs: 400 ms, then every 70 ms
-        val repeated = r.events.log.count { it == "delete" }
-        assertTrue(repeated > 2, "the hold repeats as before: ${r.events.log}")
-        f.x = x - 1.5f * w
-        r.send(0, 716, MotionEvent.ACTION_MOVE, listOf(f))
-        idle(1000)
-        assertEquals(repeated, r.events.log.count { it == "delete" }, "the repeat stopped when the slide began")
-        r.send(0, 1800, MotionEvent.ACTION_UP, listOf(f))
-        assertTrue(r.events.log.last().startsWith("slideDelete:"))
+        r.tap(r.deleteKey())
+        assertEquals(listOf("delete"), r.events.log)
+        assertEquals(1, r.events.slideDisarms)
     }
 
     @Test

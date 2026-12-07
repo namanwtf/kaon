@@ -160,6 +160,100 @@ class NeuralGuardTest {
         assertEquals(true, raw.disk["disabled"])
     }
 
+    // ---- why the process died (Android 11+): only a crash switches the model off ----
+
+    private fun leftOver(exit: () -> LastExit): Pair<MemoryState, PersistentNeuralGuard> {
+        val s = MemoryState(attempting = true) // the last process died during the first use
+        return s to PersistentNeuralGuard(s, cpuHasSme = { false }, stamp = "1|fp", lastExit = exit)
+    }
+
+    @Test
+    fun aCrashDuringTheFirstUseSwitchesTheModelOff() {
+        val (s, g) = leftOver { LastExit.CRASH }
+        assertEquals(NeuralStatus.DISABLED_AFTER_CRASH, g.status())
+        assertTrue(s.disabled)
+        assertFalse(s.attempting)
+    }
+
+    @Test
+    fun aKillFromOutsideDuringTheFirstUseGivesTheModelAnotherTry() {
+        val (s, g) = leftOver { LastExit.NOT_A_CRASH }
+        assertEquals(NeuralStatus.AVAILABLE, g.status())
+        assertFalse(s.disabled)
+        assertFalse(s.attempting, "the next use is a guarded first use again")
+        assertFalse(g.proven)
+        g.beginFirstUse()
+        assertTrue(s.attempting)
+    }
+
+    @Test
+    fun anUnknownEndingKeepsTheOldRule() {
+        for (exit in listOf<() -> LastExit>({ LastExit.UNKNOWN }, { error("cannot read the records") })) {
+            val (s, g) = leftOver(exit)
+            assertEquals(NeuralStatus.DISABLED_AFTER_CRASH, g.status())
+            assertTrue(s.disabled)
+        }
+    }
+
+    @Test
+    fun theExitRecordIsReadOnlyWhenASentinelWasLeft() {
+        var reads = 0
+        val g = PersistentNeuralGuard(MemoryState(), cpuHasSme = { false }, stamp = "1|fp", lastExit = { reads++; LastExit.CRASH })
+        g.status()
+        g.beginFirstUse()
+        g.endFirstUse(ran = true)
+        assertEquals(0, reads)
+    }
+
+    @Test
+    fun exitReasonsAreSortedIntoCrashesAndKillsFromOutside() {
+        // android.app.ApplicationExitInfo: SIGNALED 2, LOW_MEMORY 3, CRASH 4, CRASH_NATIVE 5, ANR 6, INITIALIZATION_FAILURE 7,
+        // PERMISSION_CHANGE 8, EXCESSIVE_RESOURCE_USAGE 9, USER_REQUESTED 10, USER_STOPPED 11, DEPENDENCY_DIED 12, OTHER 13
+        assertEquals(LastExit.CRASH, ProcessExits.classify(5, 0))
+        assertEquals(LastExit.CRASH, ProcessExits.classify(4, 0))
+        assertEquals(LastExit.CRASH, ProcessExits.classify(6, 0))
+        for (signal in listOf(11, 4, 6, 7)) assertEquals(LastExit.CRASH, ProcessExits.classify(2, signal), "signal $signal")
+        assertEquals(LastExit.NOT_A_CRASH, ProcessExits.classify(2, 9), "SIGKILL from outside")
+        for (reason in listOf(3, 8, 10, 11, 12, 13)) assertEquals(LastExit.NOT_A_CRASH, ProcessExits.classify(reason, 0), "reason $reason")
+        assertEquals(LastExit.UNKNOWN, ProcessExits.classify(0, 0))
+    }
+
+    @Test
+    fun theNewestRecordOfThisProcessDecides() {
+        val records = listOf(
+            ProcessExits.Record("io.github.namanwtf.kaon:other", 5, 0),
+            ProcessExits.Record("io.github.namanwtf.kaon", 3, 0),
+            ProcessExits.Record("io.github.namanwtf.kaon", 5, 0),
+        )
+        assertEquals(LastExit.NOT_A_CRASH, ProcessExits.lastExitOf(records, "io.github.namanwtf.kaon"))
+        assertEquals(LastExit.CRASH, ProcessExits.lastExitOf(records, "io.github.namanwtf.kaon:other"))
+        assertEquals(LastExit.UNKNOWN, ProcessExits.lastExitOf(emptyList(), "io.github.namanwtf.kaon"))
+    }
+
+    @Test
+    fun beforeAndroid11ThereAreNoRecordsAndTheOldRuleHolds() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertTrue(ProcessExits.records(context, sdk = 29).isEmpty())
+        assertEquals(LastExit.UNKNOWN, ProcessExits.reader(context, sdk = 29)())
+    }
+
+    @Test
+    fun androidsOwnRecordIsRead() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val name = android.app.Application.getProcessName() ?: context.packageName
+        org.robolectric.Shadows.shadowOf(am).addApplicationExitInfo(
+            org.robolectric.shadows.ShadowActivityManager.ApplicationExitInfoBuilder.newBuilder()
+                .setProcessName(name).setReason(android.app.ApplicationExitInfo.REASON_LOW_MEMORY).setTimestamp(2L).build(),
+        )
+        assertEquals(LastExit.NOT_A_CRASH, ProcessExits.reader(context)())
+        org.robolectric.Shadows.shadowOf(am).addApplicationExitInfo(
+            org.robolectric.shadows.ShadowActivityManager.ApplicationExitInfoBuilder.newBuilder()
+                .setProcessName(name).setReason(android.app.ApplicationExitInfo.REASON_CRASH_NATIVE).setTimestamp(3L).build(),
+        )
+        assertEquals(LastExit.CRASH, ProcessExits.reader(context)())
+    }
+
     @Test
     fun theKeyboardServiceGetsThePersistentGuard() {
         val context = ApplicationProvider.getApplicationContext<Context>()

@@ -148,6 +148,8 @@ fun VoiceSetupScreen(
                     VoiceSetupStep.MICROPHONE_BLOCKED -> {
                         Body(stringResource(R.string.ui_vsetup_mic_blocked_body))
                         Buttons { KaonTextButton(stringResource(R.string.ui_vsetup_not_now), onClose); KaonButton(stringResource(R.string.ui_vsetup_open_settings), onOpenAppSettings) }
+                        // the add-on has its own microphone permission: someone who has it is never stuck on this step
+                        if (addonOffered) UseAddon(onUseAddon)
                     }
                     VoiceSetupStep.DOWNLOAD -> {
                         DownloadStep(model, redownload, onDownload, onCancelDownload, onDismissError, onClose)
