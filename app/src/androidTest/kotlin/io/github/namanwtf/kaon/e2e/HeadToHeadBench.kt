@@ -5,7 +5,9 @@ import android.content.Intent
 import android.graphics.PointF
 import android.graphics.Rect
 import android.os.SystemClock
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.util.Log
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityNodeInfo
@@ -23,6 +25,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Random
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -46,7 +49,7 @@ import kotlin.math.hypot
  *     and an ideal user who taps the word as soon as the strip shows it (keystroke savings). Not measurable where the strip
  *     exposes no text.
  *  4. Swipe (argument kaonH2HSwipe=true, Kaon only for now): a stroke through the letter centres of 60 words of the sentences.
- *  5. Latency: from the tap's lift to the field showing the change, per letter, in the clean pass.
+ *  5. Latency: from the finger going down (a 30 ms tap) to the field showing the letter, per letter, in the clean pass.
  */
 @RunWith(AndroidJUnit4::class)
 class HeadToHeadBench {
@@ -131,14 +134,29 @@ class HeadToHeadBench {
             .putExtra(EditorTestActivity.EXTRA_INPUT_TYPE, type)
         scenario = ActivityScenario.launch(intent)
         Waits.poll("the keyboard window", Waits.SLOW_TIMEOUT_MS) { imeBounds()?.takeIf { it.height() > 200 } }
+        scenario!!.onActivity {
+            it.editor.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: Editable?) {
+                    fieldText.set(s?.toString().orEmpty())
+                    fieldChangedAt.set(SystemClock.uptimeMillis())
+                }
+            })
+            fieldText.set(it.editor.text.toString())
+        }
         SystemClock.sleep(1500) // first-show animations
     }
 
-    private fun text(): String {
-        val r = AtomicReference("")
-        scenario!!.onActivity { r.set(it.editor.text.toString()) }
-        return r.get()
-    }
+    /**
+     * The field's text and when it last changed, kept by a text watcher, so that waiting for a key's letter does not ask the
+     * app's main thread over and over. (The test field lives in Kaon's debug app, so Kaon's keyboard shares that main
+     * thread; polling it would slow Kaon down and no other keyboard.)
+     */
+    private val fieldText = AtomicReference("")
+    private val fieldChangedAt = AtomicLong(0)
+
+    private fun text(): String = fieldText.get()
 
     private fun clear() {
         scenario!!.onActivity { it.editor.setText("") }
@@ -149,7 +167,6 @@ class HeadToHeadBench {
 
     private fun imeBounds(): Rect? = imeWindow()?.let { w -> Rect().also { w.getBoundsInScreen(it) } }
 
-    /** Taps and waits until the field's text differs from [before]; returns the milliseconds from the lift, or -1. */
     /** How taps reach the screen: injected through UiAutomation, by UiDevice, or by the shell's `input tap` (see [pickTapper]). */
     private var tapper = "inject"
 
@@ -204,12 +221,16 @@ class HeadToHeadBench {
         out("diag.input_method", ims.ifEmpty { "-" })
     }
 
+    /**
+     * Taps and waits until the field's text differs from [before]; returns the milliseconds from the finger going down to
+     * the field changing (the tap itself holds the finger down for [TouchInjector.TAP_MS]), or -1.
+     */
     private fun tapAndWait(x: Float, y: Float, before: String, timeoutMs: Long = 600): Long {
+        val down = SystemClock.uptimeMillis()
         tap(x, y)
-        val t0 = SystemClock.uptimeMillis()
-        while (SystemClock.uptimeMillis() - t0 < timeoutMs) {
-            if (text() != before) return SystemClock.uptimeMillis() - t0
-            SystemClock.sleep(5)
+        while (SystemClock.uptimeMillis() - down < timeoutMs) {
+            if (text() != before) return (fieldChangedAt.get() - down).coerceAtLeast(0)
+            SystemClock.sleep(2)
         }
         return -1
     }
@@ -401,6 +422,7 @@ class HeadToHeadBench {
         var broken = 0
         var typedRight = 0
         var unaligned = 0
+        var guessed = 0
         val latencies = ArrayList<Long>()
         for (s in sentences) {
             clear()
@@ -427,9 +449,17 @@ class HeadToHeadBench {
                         x = p.x; y = p.y
                     }
                 }
-                cur.append(nearest(cal, x, y))
                 val ms = tapAndWait(x, y, before)
                 if (noise == null && ms >= 0) latencies += ms
+                // the letter the keyboard actually typed: the one the field gained (keyboards change a word at the space,
+                // not while it is typed); the nearest key centre only when the field changed some other way
+                val now = text()
+                if (now.length == before.length + 1 && now.startsWith(before) && now.last().isLetter()) {
+                    cur.append(now.last().lowercaseChar())
+                } else {
+                    cur.append(nearest(cal, x, y))
+                    guessed++
+                }
             }
             SystemClock.sleep(300)
             val want = words(s)
@@ -454,6 +484,7 @@ class HeadToHeadBench {
         out("$id.fixed", "%.2f".format(100.0 * fixed / typedWrong.coerceAtLeast(1)))
         out("$id.false_corr", "%.2f".format(100.0 * broken / typedRight.coerceAtLeast(1)))
         out("$id.unaligned", unaligned)
+        out("$id.letters_guessed", guessed)
         if (latencies.isNotEmpty()) {
             latencies.sort()
             out("latency.tap_to_text_ms_p50", latencies[latencies.size / 2])
@@ -473,7 +504,8 @@ class HeadToHeadBench {
         queue += root
         while (queue.isNotEmpty()) {
             val n = queue.removeFirst()
-            val label = (n.text ?: n.contentDescription)?.toString()?.trim().orEmpty()
+            // a label may name its role first ("Suggestion: word"): the word is what follows the last colon
+            val label = (n.text ?: n.contentDescription)?.toString()?.substringAfterLast(": ")?.trim().orEmpty()
             val r = Rect().also { n.getBoundsInScreen(it) }
             if (label.isNotEmpty() && n.isVisibleToUser && r.bottom <= cal.lettersTop + 2 && r.width() > 0 && label.any { it.isLetter() } && label.length <= 30) found += Shown(label, r)
             for (i in 0 until n.childCount) n.getChild(i)?.let { queue += it }
