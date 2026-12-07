@@ -126,7 +126,9 @@ something, a default setting nobody tests) therefore need their own check: the `
 * What it cannot be is an arm64 phone: the emulators are x86_64, so a crash in native code that only arm64 (or one CPU
   feature such as SME) reaches is invisible to it. `NeuralGuard` (in `ime/swipe`) mitigates that class of failure for the
   swipe model; it does not remove it.
-* The tablet leg also runs `SplitKeyboardTest` (see above) with `NativeVoiceTest`.
+* The tablet leg also runs `SplitKeyboardTest` (see above) with `NativeVoiceTest`. Its emulator is held sideways, so the
+  default (Automatic) splits the keyboard there: `minified_smoke.sh` then taps and strokes across the whole width (the strokes
+  start on the left half and cross the gap) instead of the centred 600 dp keyboard.
 * Every leg also runs `NativeVoiceTest` on its emulator (the debug build, `connectedDebugAndroidTest` with that class only):
   voice typing's `libkaonwhisper.so` loads in the keyboard app (also with 16 KB memory pages) and its entry points refuse an
   empty path, a missing file and a file that is not a model without a crash. On a fresh install the mic key is on the

@@ -131,12 +131,19 @@ width="${size% *}"; height="${size#* }"
 log "screen ${width}x${height}"
 
 # On a big screen (a tablet, an unfolded foldable: at least 600 dp wide) Kaon's default is a keyboard at most 600 dp wide,
-# centred (setting "Keyboard width on big screens"). [kx] maps a percentage of the keyboard's own width to a screen pixel.
+# centred (setting "Keyboard width on big screens"), except where the default split keyboard (Automatic, docs/BIG_SCREENS.md)
+# splits it: held sideways, or near square (at most 1.3 times taller than wide). Split, the halves are at the two edges of the
+# whole width and the middle is empty: the strokes below start at 8 to 20 % of the width, on the left half, and cross the gap.
+# [kx] maps a percentage of the keyboard's own width to a screen pixel.
 density="$(adb shell wm density | tr -d '\r' | sed -n 's/.*: *\([0-9]*\).*/\1/p' | tail -1)"
 kb_left=0; kb_width=$width
 if [ -n "$density" ] && [ "$density" -gt 0 ]; then
   width_dp=$((width * 160 / density))
-  if [ "$width_dp" -ge 600 ]; then
+  height_dp=$((height * 160 / density))
+  smallest_dp=$(( width_dp < height_dp ? width_dp : height_dp ))
+  if [ "$width_dp" -ge 600 ] && [ "$smallest_dp" -ge 600 ] && { [ "$width_dp" -ge "$height_dp" ] || [ $((height_dp * 10)) -le $((width_dp * 13)) ]; }; then
+    log "big screen (${width_dp} x ${height_dp} dp): the keyboard is split across the whole width"
+  elif [ "$width_dp" -ge 600 ]; then
     kb_width=$((600 * density / 160)); kb_left=$(((width - kb_width) / 2))
     log "big screen (${width_dp} dp wide): the keyboard is $kb_width px wide, from $kb_left"
   fi
