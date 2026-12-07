@@ -54,6 +54,21 @@ class SafeOptionalsTest {
     }
 
     @Test
+    fun theLearnNamesSettingPassesThrough() {
+        var got: Boolean? = null
+        val p = SafeSuggestionProvider(object : SuggestionProvider {
+            override fun suggest(request: SuggestionRequest): List<Candidate> = emptyList()
+            override fun onLearnNames(on: Boolean) { got = on }
+        })
+        p.onLearnNames(true)
+        assertEquals(true, got)
+        SafeSuggestionProvider(object : SuggestionProvider {
+            override fun suggest(request: SuggestionRequest): List<Candidate> = emptyList()
+            override fun onLearnNames(on: Boolean) = throw IllegalStateException()
+        }).onLearnNames(false)
+    }
+
+    @Test
     fun healthyProvidersPassThrough() {
         val p = SafeSuggestionProvider(StubSuggestionProvider())
         assertEquals("helo", p.suggest(request).first().text)

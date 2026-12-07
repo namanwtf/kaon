@@ -176,4 +176,31 @@ class PreferenceCompatibilityTest {
         assertEquals(voice018["voice_quiet_speech"], KaonPrefs.Defaults.VOICE_QUIET_SPEECH)
         assertEquals(true, KaonPrefs.from(context).voiceQuietSpeech)
     }
+
+    /** Keys new after 0.1.8 for learning how the user types (added, never changed later): key to the default an empty store reads. */
+    private val learn019: Map<String, Any> = linkedMapOf(
+        "learn_touch" to true,
+        "learn_names" to true,
+    )
+
+    @Test
+    fun theLearningKeysAreRegisteredWithTheirDefaults() {
+        context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in learn019.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+        }
+        assertEquals("learn_touch", KaonPrefs.Keys.LEARN_TOUCH)
+        assertEquals("learn_names", KaonPrefs.Keys.LEARN_NAMES)
+        val p = KaonPrefs.from(context)
+        assertEquals(learn019["learn_touch"], p.learnTouch)
+        assertEquals(learn019["learn_names"], p.learnNames)
+        // a choice the user made is kept
+        p.learnTouch = false
+        p.learnNames = false
+        assertEquals(false, KaonPrefs.from(context).learnTouch)
+        assertEquals(false, KaonPrefs.from(context).learnNames)
+    }
 }

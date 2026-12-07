@@ -461,6 +461,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // "Learn how you type": taps are kept only where words are learned, never in a password field
         touch.enabled = prefs.learnTouch
         touch.recording = prefs.learnTouch && profile.composing && !profile.isPassword && !profile.noSuggestions && !logic.incognito
+        provider.onLearnNames(prefs.learnNames)
 
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
         val gc = GestureConfig.from(prefs, profile)

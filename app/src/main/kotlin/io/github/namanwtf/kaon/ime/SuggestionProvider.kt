@@ -111,6 +111,12 @@ interface SuggestionProvider {
      */
     fun onWordsWanted(wanted: Boolean) {}
 
+    /**
+     * The user's "Learn names and places" setting. On: a capital that only the start of a sentence gave does not make a word a
+     * name, and learned names are offered after the words names follow in the user's typing. Off is 0.1.8.
+     */
+    fun onLearnNames(on: Boolean) {}
+
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}
 

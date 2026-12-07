@@ -4,8 +4,10 @@ import android.content.Context
 import io.github.namanwtf.kaon.gesture.FlickPredictor
 import io.github.namanwtf.kaon.gesture.SeedFlickPredictor
 import io.github.namanwtf.kaon.ime.swipe.KdicSwipeWordSource
+import io.github.namanwtf.kaon.ime.swipe.LearnedSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import java.io.File
 
 /**
@@ -55,5 +57,15 @@ object KaonPrediction {
         return KdicFlickPredictor(dicts, learnedData(context), SeedFlickPredictor(KdicSwipeWordSource(dicts)), loadOnCaller = false)
     }
 
-    fun swipeWordSource(context: Context): SwipeWordSource = KdicSwipeWordSource(dictionaries(context))
+    /**
+     * The swipe words: the dictionary of the layout's language, and with "Learn names and places" on the user's learned words of
+     * that language too (read when the lexicon is built, which is again after the keyboard was hidden for a while).
+     */
+    fun swipeWordSource(context: Context): SwipeWordSource {
+        val app = context.applicationContext
+        val prefs = KaonPrefs.from(app)
+        return LearnedSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), enabled = { prefs.learnNames }) { languageId ->
+            learnedData(app).dictionary(KdicDictionaries.languageOf(languageId)).learnedWordFrequencies()
+        }
+    }
 }

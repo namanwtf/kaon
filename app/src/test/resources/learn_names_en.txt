@@ -1,0 +1,123 @@
+# Chat with the names and places one person types often, and a few chat words that are not names ("yaar", "acha"), often at
+# the start of a sentence (LearnedNamesReplayTest). Written by hand for Kaon (CC0); the names and places are made up for the test.
+# The first 60 % of the sentences are typed first and learned from; the rest is held out.
+hi Naman, are you free tonight?
+Going to Pune with Riya this weekend.
+Did Kabir call you back?
+Tell Zoya I said thanks.
+We had lunch with Ishaan at the new place in Bandra.
+yaar I am so tired
+hey Riya, landing in an hour
+I will drop the keys to Naman later.
+Meera is coming to Lonavala with us.
+lol Kabir is so late again
+Can you ask Tanvi about the tickets?
+acha I will call you later
+hi Meera, happy birthday!
+The traffic in Koramangala is insane today.
+Naman says the train is delayed.
+I am meeting Zoya near Indiranagar.
+thanks Ishaan, that was really kind
+it is so hot yaar
+Let us go to Lonavala next month.
+hey Kabir, call me when you can
+Riya and I are in Bandra till six.
+Send the photos to Tanvi please.
+ok Naman, see you tomorrow
+arre the bus left
+on my way, see you in ten
+Zoya wants pizza for dinner.
+Ishaan is moving to Pune in March.
+hi Tanvi, did you get my message?
+We drove to Lonavala with Meera and Kabir.
+haan I know
+Is Riya coming tonight?
+lol the queue in Koramangala was huge
+dinner with Naman at eight
+hey Zoya, on my way
+Kabir got the job in Pune!
+acha ok fine
+see you tomorrow at the station
+talk to Meera before you book anything
+ask Ishaan if he wants to come
+I left my charger at Riya's place.
+hi Kabir, are we still on?
+come fast yaar
+The rain in Bandra is crazy.
+Tanvi made the best cake ever.
+on my way to Indiranagar now
+thanks Naman, you are the best
+Meera said the hotel in Lonavala is lovely.
+yaar the movie was long
+hey Ishaan, what time is the match?
+call Zoya when you land
+I am with Riya, we will be late.
+Kabir and Naman are coming too.
+see you tomorrow, sleep well
+ok acha see you
+we are in Koramangala, come over
+hi Riya, did you reach Pune?
+lunch with Tanvi on Friday
+on my way, five minutes
+Meera is stuck in traffic near Bandra.
+arre wait for me
+text Naman the address please
+hey Kabir, the plan changed
+Zoya will meet us in Indiranagar.
+thanks Riya, see you tomorrow
+going to Lonavala with Ishaan and Meera
+haan send it
+hi Zoya, how was the trip?
+ask Tanvi to bring the speaker
+Naman is already in Pune.
+on my way to pick up Kabir
+I miss Bandra so much.
+I said haan already
+hey Meera, are you awake?
+dinner at Riya's tonight
+we should go to Lonavala again
+hi Naman, call me back
+Ishaan lost his phone in Koramangala lol
+yaar where are you
+tell Kabir the match is on
+see you tomorrow at nine
+thanks Zoya for the lift
+with Tanvi at the mall now
+hey Riya, I am outside
+acha that makes sense
+Meera loved the place in Indiranagar.
+going to Pune with Naman on Monday
+hi Ishaan, are you coming?
+on my way, traffic is bad
+ask Riya about the keys
+arre I forgot
+hey Zoya, call me
+Kabir is driving to Lonavala tomorrow.
+thanks Meera, that helps a lot
+hi Tanvi, see you tomorrow
+we are meeting Naman in Bandra
+it was fun yaar
+Ishaan says hi
+lunch with Kabir in Koramangala
+Riya is in Pune for the week.
+hey Naman, on my way
+call Meera after dinner
+haan coming
+with Zoya and Ishaan at the beach
+hi Kabir, see you tomorrow
+Tanvi is back from Lonavala.
+dinner with Riya and Naman tonight
+hey Ishaan, the cab is here
+we are late yaar
+on my way to Bandra
+thanks Kabir, you saved me
+hi Zoya, are you in Indiranagar?
+Meera and Riya are already there.
+tell Naman to bring the charger
+acha good night
+see you tomorrow, Tanvi
+going to Koramangala with Ishaan
+hey Meera, how is Pune?
+ask Zoya about Saturday
+lol Naman fell asleep again
+arre no way

@@ -124,6 +124,21 @@ class KdicSuggestionProvider(
         careful = on
     }
 
+    /** "Learn names and places" ([onLearnNames]); off (as until told) is 0.1.8. */
+    @Volatile
+    private var learnNames = false
+
+    /** Whether the field capitalises the start of a sentence by itself, as the last request said. */
+    @Volatile
+    private var sentenceCaps = true
+
+    override fun onLearnNames(on: Boolean) {
+        learnNames = on
+    }
+
+    /** A word with nothing before it in its sentence, in a field that capitalises sentences: its capital is not the user's. */
+    private fun capitalisedByKeyboard(previousWord: String?) = learnNames && sentenceCaps && previousWord.isNullOrEmpty()
+
     /** The strip shows words ([onWordsWanted]); off, the table that tops up the words between words is not built ahead. */
     @Volatile
     private var wordsWanted = true
@@ -168,6 +183,7 @@ class KdicSuggestionProvider(
         store.learningEnabled = !request.incognito
         session.recording = !request.incognito
         careful = request.careful
+        sentenceCaps = request.capitaliseSentenceStart
         val a = if (loadOnCaller) ensure(request.languageId) else readyOrLoad(request.languageId)
         val typed = request.composing
         val max = request.maxResults
@@ -205,7 +221,7 @@ class KdicSuggestionProvider(
     private fun nextWords(engine: PredictionEngine, request: SuggestionRequest, previous: String?, max: Int): List<Candidate> {
         // at the start of a sentence capitalised only where the keyboard would capitalise the sentence itself
         val caps = request.capitaliseSentenceStart
-        val pairs = engine.nextWords(previous, max, capitalise = caps)
+        val pairs = engine.nextWords(previous, max, capitalise = caps, names = learnNames)
         if (pairs.size >= max || request.incognito) return pairs.map { Candidate(it.text, CandidateKind.NEXT_WORD) }
         val out = ArrayList<Candidate>(max)
         for (s in pairs) out += Candidate(s.text, CandidateKind.NEXT_WORD)
@@ -226,11 +242,12 @@ class KdicSuggestionProvider(
         if (w.isEmpty()) return
         val user = store.dictionary(lang)
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
-        user.learnTypedWord(w, known(dict, w))
+        user.learnTypedWord(w, known(dict, w), atSentenceStart = capitalisedByKeyboard(previousWord))
         // pairs are kept only when both words are real words (dictionary or already learned) and were seen twice
         val prev = previousWord?.let { learnable(it, lang, dict) }.orEmpty()
         if (previousWord != null && previousWord.isNotEmpty() && prev.isEmpty() && Elision.content(previousWord, lang).isNotEmpty()) return // a cut word: no pair
         user.learnBigram(prev, w, previousKnown = prev.isNotEmpty() && known(dict, prev), nextKnown = known(dict, w))
+        if (learnNames && prev.isNotEmpty()) user.learnNameAfter(prev, w)
         store.changed(lang)
     }
 
@@ -241,7 +258,12 @@ class KdicSuggestionProvider(
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
-        store.dictionary(lang).learnPick(w, known(dict, w))
+        val user = store.dictionary(lang)
+        user.learnPick(w, known(dict, w), atSentenceStart = capitalisedByKeyboard(previousWord))
+        if (learnNames && !previousWord.isNullOrEmpty()) {
+            val prev = learnable(previousWord, lang, dict)
+            if (prev.isNotEmpty()) user.learnNameAfter(prev, w)
+        }
         store.changed(lang)
     }
 

@@ -212,9 +212,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LEARN_TOUCH = "learn_touch"
 
         /**
-         * Boolean. Learned names and places count for more: their capitals are learned from the middle of a sentence only, they
-         * are offered after the words that usually come before a name ("hi", "with", "to"...), and they can be swiped. On by
-         * default; off is the learned-word behaviour of 0.1.8.
+         * Boolean. "Learn names and places": a capital that only the start of a sentence gave does not make a learned word a
+         * name, the user's names are offered after the words names follow in their own typing ("hi", "with"...), and learned
+         * words can be swiped. On by default; off is the learned-word behaviour of 0.1.8.
          */
         const val LEARN_NAMES = "learn_names"
 
