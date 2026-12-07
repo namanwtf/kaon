@@ -31,6 +31,7 @@ class PrefControl(
 val CONTROL_TEXT: Map<String, Int> = mapOf(
     KaonPrefs.Keys.THEME_MODE to R.string.ui_theme_dark,
     KaonPrefs.Keys.ONE_HANDED_SIDE to R.string.ui_side_right,
+    KaonPrefs.Keys.SPLIT_KEYBOARD to R.string.ui_split_big_screens,
 )
 
 /** Puts the switches that reveal [entry]'s row on, as the screen needs them to show it. */

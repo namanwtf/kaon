@@ -68,6 +68,13 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   ranking problem on the first emulator run (the neural decoder returned `help` and `the`), fixed in `:swipe` by free doubled
   letters and stroke-shape rescoring.
 * `GestureTest`: flick up, swipe left to delete a word, swipe down, space-bar trackpad. Run by default in CI.
+* `SplitKeyboardTest`: on a big screen (the tablet leg of the minified job, below) the letters are in two halves at the
+  edges with G and the space bar on both, typing on both halves works, Automatic splits a tablet held sideways, and a picture
+  of the split keyboard is saved (`90-split-keyboard.png` in the leg's `shots`). On every screen, Off is the whole 0.1.8 keyboard
+  exactly where the robot computes it; on a phone Automatic never splits. Keys are found in the accessibility tree.
+  `ImeRule` pins the split keyboard Off for every other test. JVM tests: `SplitKeyboardTest` (the decision, the cut and the
+  geometry of every layout and page), `SplitKeyboardGestureTest` (typing, swipe typing across the gap, flicks, backspace,
+  long press and trackpad on both halves), `SplitKeyboardFrameTest` and `SplitRecreationTest` (fold and unfold).
 * `SettingsSmokeTest`: the settings app renders its home screen, the gestures screen opens and a switch changes the
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one
@@ -119,6 +126,7 @@ something, a default setting nobody tests) therefore need their own check: the `
 * What it cannot be is an arm64 phone: the emulators are x86_64, so a crash in native code that only arm64 (or one CPU
   feature such as SME) reaches is invisible to it. `NeuralGuard` (in `ime/swipe`) mitigates that class of failure for the
   swipe model; it does not remove it.
+* The tablet leg also runs `SplitKeyboardTest` (see above) with `NativeVoiceTest`.
 * Every leg also runs `NativeVoiceTest` on its emulator (the debug build, `connectedDebugAndroidTest` with that class only):
   voice typing's `libkaonwhisper.so` loads in the keyboard app (also with 16 KB memory pages) and its entry points refuse an
   empty path, a missing file and a file that is not a model without a crash. On a fresh install the mic key is on the

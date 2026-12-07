@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the split keyboard entries of the settings registry (ui/state/registry/SplitEntries.kt): comma separated, lower case. -->
+<resources>
+    <string name="ui_kw_split">split, split keyboard, two halves, divided, thumbs, thumb keyboard, foldable, unfolded, inner screen, tablet, landscape, sideways, gap</string>
+    <string name="ui_kw_split_repeat">repeat keys, duplicate keys, middle keys, both halves, both sides, g and v, hidden keys, split</string>
+</resources>

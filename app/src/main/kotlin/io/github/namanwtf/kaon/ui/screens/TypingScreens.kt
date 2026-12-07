@@ -294,7 +294,13 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             )
             RowDivider()
             val oneHanded = model.read { oneHanded }
-            PrefSwitchRow(model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded, summary = R.string.ui_ap_one_handed_summary)
+            // a split keyboard has no one-handed mode: dimmed on a screen where the keyboard is split, with the reason
+            val split = splitOnThisScreen(model)
+            PrefSwitchRow(
+                model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded,
+                summary = if (split) R.string.ui_ap_one_handed_split else R.string.ui_ap_one_handed_summary,
+                enabled = !split,
+            )
             Reveal(oneHanded) {
                 val right = model.read { oneHandedRight }
                 val side = stringResource(R.string.ui_ap_side)
@@ -334,6 +340,8 @@ fun AppearanceScreen(model: PrefsModel, onBack: () -> Unit) {
             BigScreenSketch(bigWidth)
         }
         }
+
+        SplitKeyboardSection(model)
 
         SectionTitle(stringResource(R.string.ui_ap_section_feedback))
         SettingsGroup {

@@ -9,6 +9,7 @@ import io.github.namanwtf.kaon.ui.state.registry.languagesSettings
 import io.github.namanwtf.kaon.ui.state.registry.learnedSettings
 import io.github.namanwtf.kaon.ui.state.registry.pageEntries
 import io.github.namanwtf.kaon.ui.state.registry.privacySettings
+import io.github.namanwtf.kaon.ui.state.registry.splitSettings
 import io.github.namanwtf.kaon.ui.state.registry.statsSettings
 import io.github.namanwtf.kaon.ui.state.registry.typingSettings
 import io.github.namanwtf.kaon.ui.state.registry.updatesSettings
@@ -48,7 +49,7 @@ object SettingsRegistry {
             aboutSettings,
             // One slot per feature that adds rows. Replace the comment of your slot with `yourFeatureSettings,`; the comment
             // lines between the slots are there so that two features changing their own slot never touch adjacent lines.
-            // slot: bigscreen
+            splitSettings,
             //
             emojiSettings,
             //
