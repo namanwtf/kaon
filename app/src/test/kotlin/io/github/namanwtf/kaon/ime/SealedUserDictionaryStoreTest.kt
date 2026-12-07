@@ -56,6 +56,21 @@ class SealedUserDictionaryStoreTest {
     }
 
     @Test
+    fun theVaultKnowsWhatEachLearnedFileIsSealedFor() {
+        learn(store, "en", "zorblax")
+        learn(store, "pt-BR", "quibble")
+        store.saveNow()
+        for (lang in listOf("en", "pt-BR")) {
+            val f = sealedFile(lang)
+            sealer.open(f.readBytes(), io.github.namanwtf.kaon.vault.Vault.labelOf(f)!!) // opens: the label is the one used
+        }
+        val personal = File(dir, io.github.namanwtf.kaon.personal.PersonalDetailsStore.FILE_NAME)
+        assertEquals(io.github.namanwtf.kaon.personal.PersonalDetailsStore.LABEL, io.github.namanwtf.kaon.vault.Vault.labelOf(personal))
+        assertNull(io.github.namanwtf.kaon.vault.Vault.labelOf(File(dir, "vault.key.old")))
+        assertNull(io.github.namanwtf.kaon.vault.Vault.labelOf(plainFile()))
+    }
+
+    @Test
     fun theSaveIsStillDebouncedWithOneEncryptionPerSave() {
         repeat(20) { learn(store, "en", "word" + "abcdefghijklmnopqrst"[it]) }
         assertEquals(1, scheduler.scheduled.size)
@@ -205,6 +220,7 @@ class SealedUserDictionaryStoreTest {
         val flaky = FakeSealer()
         val s = reopened(flaky)
         s.dictionary("de")
+        flaky.ready = false // the Keystore fails: the key is not in memory
         flaky.unavailable = true
         s.dictionary("en")
         flaky.unavailable = false
@@ -218,10 +234,10 @@ class SealedUserDictionaryStoreTest {
         learn(store, "en", "zorblax", "quibble")
         store.saveNow()
         val s = reopened(flaky, sch)
+        flaky.ready = false // the Keystore fails: the key is not in memory
         flaky.unavailable = true
         assertEquals(emptyList(), s.dictionary("en").learnedWords())
         flaky.unavailable = false
-        flaky.ready = false
         assertEquals(setOf("en"), s.heldLanguages())
         return s
     }
@@ -263,6 +279,65 @@ class SealedUserDictionaryStoreTest {
         val before = sch.pending()
         s.retryHeld()
         assertEquals(before, sch.pending(), "nothing held: nothing to do")
+    }
+
+    @Test
+    fun aWordRemovedAndThenLearnedAgainBeforeTheFileIsReadIsKept() {
+        learn(store, "en", "zorblax", "quibble")
+        store.saveNow()
+        val sch = ManualScheduler()
+        val s = reopened(FakeSealer(), sch)
+        val d = s.dictionaryNow("en")
+        d.forget("zorblax")
+        s.noteRemoved("en", "zorblax") // removed while the file was not read yet
+        d.learnPick("zorblax", false) // then typed again
+        s.changed("en")
+        sch.runAll()
+        assertEquals(listOf("quibble", "zorblax"), d.learnedWords(), "learned again after the removal: kept")
+        assertEquals(listOf("quibble", "zorblax"), reopened().dictionary("en").learnedWords())
+        val other = reopened(FakeSealer(), ManualScheduler())
+        val e = other.dictionaryNow("en")
+        e.forget("quibble")
+        other.noteRemoved("en", "quibble") // removed and not learned again: still removed by the merge
+        other.dictionary("en")
+        assertEquals(listOf("zorblax"), e.learnedWords())
+    }
+
+    @Test
+    fun aHeldFileThatKeepsFailingIsNotReadAgainAtEveryFieldStart() {
+        learn(store, "en", "zorblax")
+        store.saveNow()
+        var t = 1_000_000L
+        var failing = true
+        var reads = 0
+        val sch = ManualScheduler()
+        val s = UserDictionaryStore(dir, sch, 30_000L, sealer = FakeSealer(), readBytes = { f ->
+            reads++
+            if (failing) throw java.io.IOException("busy") else f.readBytes()
+        }, nowMs = { t })
+        s.dictionary("en")
+        assertEquals(setOf("en"), s.heldLanguages())
+        assertEquals(1, reads)
+        repeat(10) {
+            s.retryHeld() // a field starts
+            sch.runAll()
+        }
+        assertEquals(1, reads, "not read again within the pause")
+        t += UserDictionaryStore.RETRY_MIN_MS
+        s.retryHeld()
+        sch.runAll()
+        assertEquals(2, reads)
+        t += UserDictionaryStore.RETRY_MIN_MS
+        s.retryHeld()
+        sch.runAll()
+        assertEquals(2, reads, "the pause doubled")
+        t += UserDictionaryStore.RETRY_MIN_MS
+        failing = false
+        s.retryHeld()
+        sch.runAll()
+        assertEquals(3, reads)
+        assertEquals(emptySet(), s.heldLanguages())
+        assertEquals(listOf("zorblax"), s.dictionaryNow("en").learnedWords())
     }
 
     @Test

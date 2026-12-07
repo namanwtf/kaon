@@ -220,7 +220,7 @@ it off without deleting; a separate Delete action deletes.
 treating any of them as "the key is gone" would erase everything the user taught Kaon after one bad moment. Only a key the
 Keystore certainly does not have counts as lost; a key that is there but does not open the file is acted on only when a later
 run sees it again, as is a missing `vault.key` while encrypted files are there (after trying a key written just before a
-crash, or a kept one); a replaced wrapped key is always kept (`vault.key.old`, then `.old.1`, `.old.2`, never written over
+crash, or a kept one, newest first, that opens the data there); a replaced wrapped key is always kept (`vault.key.old`, then `.old.1`, `.old.2`, never written over
 until all three are taken). A language held after a passing failure is read again as soon as the key is ready, in the same
 process, and merged with what was learned meanwhile.
 

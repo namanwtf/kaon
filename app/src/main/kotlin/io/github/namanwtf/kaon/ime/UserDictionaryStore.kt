@@ -96,6 +96,8 @@ class UserDictionaryStore(
     private val saveDelayMs: Long = SAVE_DELAY_MS,
     /** Encrypts the files; null keeps them in plain text (tests and previews only: the keyboard always passes one). */
     private val sealer: Sealer? = null,
+    /** A clock in milliseconds, for the pause between reads of a held file that keeps failing. */
+    private val nowMs: () -> Long = { System.nanoTime() / 1_000_000L },
     /** Reads a learned-data file; replaced in tests to hold a read in progress. */
     private val readBytes: (File) -> ByteArray = File::readBytes,
 ) {
@@ -112,6 +114,14 @@ class UserDictionaryStore(
 
     /** What the user removed from a held or unread language: removed from the file's words too when they are merged in. */
     private val removedMeanwhile = HashMap<String, MutableList<Pair<String, String?>>>()
+
+    /**
+     * A held file that failed again while the key was ready (the file itself could not be read) is not read again before
+     * this time; the pause doubles from [RETRY_MIN_MS] up to [RETRY_MAX_MS] while it keeps failing, and starts again once
+     * nothing is held.
+     */
+    private var heldRetryAt = 0L
+    private var heldRetryDelay = RETRY_MIN_MS
     private var pendingSave: Runnable? = null
 
     /** Counts [dictionary] calls, so [release] can tell whether the keyboard came back before it freed the memory. */
@@ -146,7 +156,7 @@ class UserDictionaryStore(
             val (epoch, existing) = synchronized(lock) {
                 uses++
                 val d = loaded[lang]
-                if (d != null && lang !in unread && !(lang in held && sealer?.isReady == true)) return d
+                if (d != null && lang !in unread && !(lang in held && heldMayRetry())) return d
                 clears to d
             }
             val result = readFile(lang)
@@ -157,7 +167,7 @@ class UserDictionaryStore(
                     val read = result.dictionary
                     read.learningEnabled = learningEnabled
                     loaded[lang] = read
-                    if (result.hold) held += lang else held -= lang
+                    if (result.hold) hold(lang) else held -= lang
                     // a plain file to replace with a sealed one, or a sealed one that never opens again: written at the next save
                     if (result.rewrite) markDirty(lang)
                     return read
@@ -168,19 +178,22 @@ class UserDictionaryStore(
                 }
                 unread -= lang
                 if (result.hold) {
-                    held += lang // still cannot be opened: keep learning in memory
+                    hold(lang) // still cannot be opened: keep learning in memory
                     return current
                 }
-                // what the file holds, merged into what was learned meanwhile; what was removed meanwhile stays removed
-                current.load(result.dictionary.serialize(), merge = true)
+                // what the file holds, without what was removed meanwhile, merged into what was learned meanwhile: a word
+                // removed and then learned again before the file was read is kept (only the file's copy is removed)
+                val fromFile = result.dictionary
                 removedMeanwhile.remove(lang)?.forEach { (word, undoneTo) ->
                     when (undoneTo) {
-                        null -> current.forget(word)
-                        ALL_UNDONE -> current.forgetRevertedFor(word)
-                        else -> current.forgetRevertedPair(word, undoneTo)
+                        null -> fromFile.forget(word)
+                        ALL_UNDONE -> fromFile.forgetRevertedFor(word)
+                        else -> fromFile.forgetRevertedPair(word, undoneTo)
                     }
                 }
+                current.load(fromFile.serialize(), merge = true)
                 held -= lang
+                if (held.isEmpty()) heldRetryDelay = RETRY_MIN_MS
                 if (result.rewrite || lang in dirty) markDirty(lang)
                 return current
             }
@@ -211,8 +224,23 @@ class UserDictionaryStore(
      * starts). Does nothing (and costs nothing) when no language is held.
      */
     fun retryHeld() {
-        val langs = synchronized(lock) { if (held.isEmpty() || sealer?.isReady != true) return else held.toList() }
+        val langs = synchronized(lock) { if (held.isEmpty() || !heldMayRetry()) return else held.toList() }
         scheduler.run { for (l in langs) runCatching { dictionary(l) } }
+    }
+
+    /** A held language may be read again now: the key is ready and no pause after a failed read is running (under [lock]). */
+    private fun heldMayRetry(): Boolean = sealer?.isReady == true && nowMs() >= heldRetryAt
+
+    /**
+     * [lang] could not be read now (under [lock]). When the key was ready, the file itself failed: wait before reading it
+     * again, longer each time. A failure while the key was not ready waits only for the key ([Sealer.isReady]).
+     */
+    private fun hold(lang: String) {
+        held += lang
+        if (sealer?.isReady == true) {
+            heldRetryAt = nowMs() + heldRetryDelay
+            heldRetryDelay = (heldRetryDelay * 2).coerceAtMost(RETRY_MAX_MS)
+        }
     }
 
     /** Marks [lang] dirty and schedules the save (under [lock]). */
@@ -277,6 +305,8 @@ class UserDictionaryStore(
                 if (dirty.none { it !in held && it !in unread } && uses == seen) {
                     loaded.clear()
                     held.clear() // read (and tried) again next time; what was learned in memory meanwhile cannot be kept
+                    heldRetryAt = 0L
+                    heldRetryDelay = RETRY_MIN_MS
                     unread.clear()
                     dirty.clear()
                     removedMeanwhile.clear()
@@ -388,6 +418,8 @@ class UserDictionaryStore(
                 for (l in all) loaded[l]?.clear()
                 dirty.clear()
                 held.clear() // everything is deleted: nothing left on disk to protect
+                heldRetryAt = 0L
+                heldRetryDelay = RETRY_MIN_MS
                 unread.clear()
                 removedMeanwhile.clear()
                 clears++
@@ -473,7 +505,7 @@ class UserDictionaryStore(
     private fun plainFileFor(language: String) = File(dir, "$PREFIX$language$SUFFIX")
 
     /** What a sealed file is bound to: a file copied over another language's does not open. */
-    private fun label(language: String) = "userdict:$language"
+    private fun label(language: String) = sealedLabel(language)
 
     /**
      * What [readFile] found. [rewrite]: the language must be written soon (a plain file to replace, or a sealed file that can
@@ -586,10 +618,23 @@ class UserDictionaryStore(
         private const val MAX_LANGUAGES = 64
         private const val MAX_LANGUAGE_LENGTH = 12
         private const val PREFIX = "userdict_"
+
+        private fun sealedLabel(language: String) = "userdict:$language"
+
+        /** The label of the sealed file named [fileName] (`userdict_<language>.sealed`), or null when it is not one. */
+        fun sealedLabelOf(fileName: String): String? {
+            if (!fileName.startsWith(PREFIX) || !fileName.endsWith(SEALED_SUFFIX)) return null
+            val lang = fileName.substring(PREFIX.length, fileName.length - SEALED_SUFFIX.length)
+            return if (LANGUAGE.matches(lang)) sealedLabel(lang) else null
+        }
         private const val SUFFIX = ".txt"
         private const val SEALED_SUFFIX = ".sealed"
         private const val TMP_SUFFIX = ".tmp"
         private const val MAX_REMOVED_MEANWHILE = 1000
+
+        /** The first pause before a held file that failed with the key ready is read again; it doubles up to [RETRY_MAX_MS]. */
+        const val RETRY_MIN_MS = 30_000L
+        const val RETRY_MAX_MS = 600_000L
 
         /** For [noteRemoved]: every undone correction of the word went, not the word. */
         const val ALL_UNDONE = "\u0000"

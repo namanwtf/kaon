@@ -3,6 +3,8 @@ package io.github.namanwtf.kaon.vault
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import io.github.namanwtf.kaon.ime.UserDictionaryStore
+import io.github.namanwtf.kaon.personal.PersonalDetailsStore
 import java.io.File
 import java.util.Base64
 
@@ -29,8 +31,17 @@ object Vault {
         val dir = File(context.applicationContext.filesDir, FOLDER)
         return sealers.getOrPut(dir.absolutePath) {
             val master: MasterKey = if (KeystoreMasterKey.available()) KeystoreMasterKey(strongBox = hasStrongBox(context)) else MemoryMasterKey()
-            EnvelopeSealer(master, File(dir, KEY_FILE))
+            EnvelopeSealer(master, File(dir, KEY_FILE), labelOf = ::labelOf)
         }
+    }
+
+    /**
+     * The label a sealed file of the learned folder was sealed with, from its name, or null for a file this does not know:
+     * lets the sealer check that a kept data key opens the data before it puts the key back.
+     */
+    fun labelOf(file: File): String? = when (file.name) {
+        PersonalDetailsStore.FILE_NAME -> PersonalDetailsStore.LABEL
+        else -> UserDictionaryStore.sealedLabelOf(file.name)
     }
 
     /**

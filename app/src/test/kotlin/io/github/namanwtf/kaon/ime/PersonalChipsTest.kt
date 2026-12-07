@@ -286,6 +286,49 @@ class PersonalChipsTest {
     }
 
     @Test
+    fun aSameLengthChangeByTheAppWithTheCursorLeftWhereItWasIsNotLearned() {
+        repeat(2) {
+            val ed = open(phone)
+            type("9876543210")
+            // the app (or an autofill service) swaps the number for another of the same length: the field reports the
+            // cursor at 10, as after Kaon's own last key, so the report alone looks like Kaon's own echo
+            ed.select(0, ed.caretPosition())
+            ed.commitText("9123456780")
+            logic.onSelectionUpdate(10, 10, -1, -1)
+            logic.onEnter() // Next
+            logic.finishInput()
+        }
+        assertEquals(emptyList(), learned(PersonalKind.PHONE))
+    }
+
+    @Test
+    fun aCountryCodeTheAppPutsInFrontOfTheTypedDigitsIsFormatting() {
+        repeat(2) {
+            val ed = open(phone)
+            type("9")
+            ed.select(0, ed.caretPosition())
+            appPuts(ed, "+91 9") // the app adds the country code once typing starts
+            type("876543210")
+            logic.finishInput()
+        }
+        val got = learned(PersonalKind.PHONE)
+        assertEquals(1, got.size, got.toString())
+        assertEquals("919876543210", got.single().filter { it.isDigit() })
+    }
+
+    @Test
+    fun aDifferentNumberBehindACountryCodeIsStillNotLearned() {
+        repeat(2) {
+            val ed = open(phone)
+            type("9876543210")
+            ed.select(0, ed.caretPosition())
+            appPuts(ed, "+91 9123456780")
+            logic.finishInput()
+        }
+        assertEquals(emptyList(), learned(PersonalKind.PHONE))
+    }
+
+    @Test
     fun typedCharactersThatWereDeletedDoNotCount() {
         repeat(3) {
             val ed = open(address)

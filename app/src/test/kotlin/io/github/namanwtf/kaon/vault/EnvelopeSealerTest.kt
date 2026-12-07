@@ -28,7 +28,21 @@ class EnvelopeSealerTest {
      * main thread (it never waits); a wait advances the test clock.
      */
     private fun sealer(master: MasterKey, mainThread: Boolean = true, background: (Runnable) -> Unit = { it.run() }) =
-        EnvelopeSealer(master, keyFile, now = { clock }, background = background, sleep = { slept += it; clock += it }, onMainThread = { mainThread })
+        EnvelopeSealer(
+            master, keyFile, now = { clock }, background = background, sleep = { slept += it; clock += it },
+            onMainThread = { mainThread }, labelOf = { f -> labels[f.name] },
+        )
+
+    /** What each data file of the folder is sealed for, as `Vault.labelOf` says for the real files. */
+    private val labels = mapOf("userdict_en.sealed" to "x")
+
+    /** A wrapped data key made with [master] elsewhere, and "w" sealed with that data key. */
+    private fun keyElsewhere(master: MasterKey): Pair<ByteArray, ByteArray> {
+        val other = java.nio.file.Files.createTempDirectory("kaon-vault-other").toFile().also { it.deleteOnExit() }
+        val s = EnvelopeSealer(master, File(other, "vault.key"), now = { clock }, background = { it.run() }, sleep = {}, onMainThread = { true })
+        val sealed = s.seal("w".toByteArray(), "x")
+        return File(other, "vault.key").readBytes() to sealed
+    }
 
     /** A master key whose calls are counted, and which can fail the two ways a Keystore does. */
     private class CountingMaster(var inner: MasterKey = MemoryMasterKey()) : MasterKey {
@@ -317,6 +331,38 @@ class EnvelopeSealerTest {
         val next = sealer(master)
         assertContentEquals("w".toByteArray(), next.open(data.readBytes(), "x"))
         assertEquals(0, next.keysMade)
+    }
+
+    @Test
+    fun ofTwoKeptKeysThatStillOpenTheOneTheDataNeedsIsPutBack() {
+        val master = KeystoreMasterKey(strongBox = false, access = FakeKeystoreAccess())
+        val (older, _) = keyElsewhere(master)
+        val (newer, data) = keyElsewhere(master)
+        oldFile.writeBytes(older) // both unwrap with the same master key
+        File(dir, "vault.key.old.1").writeBytes(newer)
+        File(dir, "userdict_en.sealed").writeBytes(data)
+        val next = sealer(master)
+        assertContentEquals("w".toByteArray(), next.open(data, "x"), "the newer files are not lost to the older key")
+        assertContentEquals(newer, keyFile.readBytes())
+        assertContentEquals(older, oldFile.readBytes(), "kept as it was")
+        assertEquals(0, next.keysMade)
+    }
+
+    @Test
+    fun aKeptKeyThatOpensNoneOfTheDataIsNotPutBack() {
+        val master = KeystoreMasterKey(strongBox = false, access = FakeKeystoreAccess())
+        val (older, _) = keyElsewhere(master)
+        val (_, data) = keyElsewhere(master) // sealed with a key that is gone
+        oldFile.writeBytes(older)
+        File(dir, "userdict_en.sealed").writeBytes(data)
+        val one = sealer(master)
+        assertFailsWith<VaultUnavailable> { one.open(data, "x") }
+        assertFalse(keyFile.exists(), "not put back: it would not open the data")
+        assertEquals(0, one.keysMade)
+        val two = sealer(master) // a later run finds the same: only then a new key, the kept one still kept
+        assertFailsWith<SealedDataLost> { two.open(data, "x") }
+        assertEquals(1, two.keysMade)
+        assertContentEquals(older, oldFile.readBytes())
     }
 
     @Test

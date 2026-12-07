@@ -234,7 +234,8 @@ class InputLogic(
     fun startInput(editor: TextEditor?, profile: InputProfile) {
         this.editor?.finishComposingText()
         personal?.finish(edits)
-        this.editor = editor
+        // what Kaon itself writes is told to the personal-details learning, so that text from elsewhere stands out from it
+        this.editor = personal?.let { p -> editor?.let { OwnInsertions(it, p) } } ?: editor
         this.profile = profile
         personal?.start(profile, { learns }, edits)
         provider.onCarefulCorrection(config.carefulCorrection)
@@ -1731,5 +1732,21 @@ class InputLogic(
 
         /** A longer selection replaced by dictation is not remembered for the undo (it is held in memory until the next edit). */
         private const val MAX_RESTORABLE_SELECTION = 4_000
+    }
+}
+
+/**
+ * [inner] as [InputLogic] uses it, telling [personal] what Kaon itself writes ([PersonalChips.inserted]); nothing else changes
+ * and nothing more is asked of the field.
+ */
+private class OwnInsertions(private val inner: TextEditor, private val personal: PersonalChips) : TextEditor by inner {
+    override fun commitText(text: CharSequence) {
+        personal.inserted(text)
+        inner.commitText(text)
+    }
+
+    override fun setComposingText(text: CharSequence) {
+        personal.inserted(text)
+        inner.setComposingText(text)
     }
 }

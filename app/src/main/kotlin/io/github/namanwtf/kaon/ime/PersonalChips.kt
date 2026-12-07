@@ -23,10 +23,13 @@ import io.github.namanwtf.kaon.personal.PersonalValues
  * What is learned: only in an email, phone or address field, the field's whole text when the field is left or its action
  * (Next, Send, Done) is pressed, and only when the user typed most of it on the keys during that visit (more than half of the
  * characters it holds then, spaces aside, counting only typed characters that are still there). Any text that came from
- * elsewhere during the visit ([outsideChange]: the paste menu, an autofill service or its dropdown, the app; or Kaon's own
- * clipboard chip, [pasted]) means nothing at all is learned from that visit, however much was typed before or after. Changes
- * the app makes to separators only (a phone field that formats "9876543210" as "98765 43210") do not count as text from
- * elsewhere. A learned value picked from a chip counts as a use. Each value counts at most once per visit of a field, and is
+ * elsewhere during the visit (the paste menu, an autofill service or its dropdown, the app; or Kaon's own clipboard chip,
+ * [pasted]) means nothing at all is learned from that visit, however much was typed before or after. It is found each time
+ * the field's text is read ([observe]: when the bar is refreshed, when the field reports a change Kaon did not make, and at
+ * the field's action): letters or digits that appeared since the last read, beyond those Kaon itself put in ([inserted]),
+ * came from elsewhere, even when the app kept the length and the cursor where they were. Changes the app makes to
+ * separators only (a phone field that formats "9876543210" as "98765 43210"), and in a phone field a country code it puts in
+ * front of the digits typed ("+91 "), do not count as text from elsewhere. A learned value picked from a chip counts as a use. Each value counts at most once per visit of a field, and is
  * kept only from its second time ([io.github.namanwtf.kaon.personal.PersonalDetails]).
  *
  * Calm: the chips are the strip's usual suggestion slots (one or two, so a long address fits), no new bar. Holding a chip
@@ -84,6 +87,9 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     private val picked = HashSet<String>()
     private var outside = false
 
+    /** Letters and digits Kaon itself put in the field since its text was last read ([inserted]). */
+    private var ownAdded = 0
+
     /** True while the strip shows chips of this class. */
     val showing: Boolean get() = shown.isNotEmpty()
 
@@ -100,6 +106,7 @@ class PersonalChips(private val store: PersonalDetailsStore) {
             typedChars = 0
             outside = false
         }
+        ownAdded = 0
         visit = next
         this.learns = learns
         lockedNow = locked()
@@ -141,11 +148,44 @@ class PersonalChips(private val store: PersonalDetailsStore) {
      */
     fun outsideChange(ed: TextEditor) {
         val kind = field.kind ?: return
-        if (outside) return
-        val now = ed.textBefore(maxLength(kind)).toString() + ed.textAfter(maxLength(kind))
+        observe(ed.textBefore(maxLength(kind)).toString() + ed.textAfter(maxLength(kind)))
+    }
+
+    /** Kaon itself put [text] in the field (a key, a word, a correction, a chip, dictation): not text from elsewhere. */
+    fun inserted(text: CharSequence) {
+        if (field.kind != null) ownAdded += text.count(::isSignificant)
+    }
+
+    /**
+     * The field holds [now]: compared with what it held when last read, more letters or digits than Kaon put in since mean
+     * text came from elsewhere ([outside]). No extra read: [now] is what the caller read anyway.
+     */
+    private fun observe(now: String) {
+        val kind = field.kind ?: return
         val before = value
         value = now
-        if (before != null && !isSubsequence(significant(now), significant(before))) outside = true
+        val own = ownAdded
+        ownAdded = 0
+        if (before == null || outside) return
+        val was = significant(before)
+        val got = significant(now)
+        if (added(was, got) <= own) return
+        if (kind == PersonalKind.PHONE && countryCodeAdded(was, got, own)) return
+        outside = true
+    }
+
+    /**
+     * In a phone field: [got] is [was] (with what Kaon put in) behind a country code the app put in front, "+" and 1 to 3
+     * digits ("+91 9876" from "9876"), every digit typed still there. Formatting, not text from elsewhere.
+     */
+    private fun countryCodeAdded(was: String, got: String, own: Int): Boolean {
+        if (was.startsWith('+') || !got.startsWith('+')) return false
+        for (k in 1..COUNTRY_CODE_MAX) {
+            if (got.length <= k + 1 || !got[k].isDigit()) return false
+            val rest = got.substring(k + 1)
+            if (lcs(was, rest) == was.length && rest.length - was.length <= own) return true
+        }
+        return false
     }
 
     /** Kaon's own clipboard chip pasted text into the field: not the user's typing; nothing is learned from this visit. */
@@ -182,7 +222,7 @@ class PersonalChips(private val store: PersonalDetailsStore) {
         val kind = field.kind
         val list: List<Offer> = if (kind != null) {
             val before = ed.textBefore(maxLength(kind)).toString()
-            value = before + ed.textAfter(maxLength(kind))
+            observe(before + ed.textAfter(maxLength(kind)))
             clampTyped()
             val limit = if (kind == PersonalKind.ADDRESS) 1 else 2
             store.offers(kind, before, limit).map { Offer(it, before.length) }
@@ -232,7 +272,7 @@ class PersonalChips(private val store: PersonalDetailsStore) {
 
     private fun readValue(ed: TextEditor) {
         val kind = field.kind ?: return
-        value = ed.textBefore(maxLength(kind)).toString() + ed.textAfter(maxLength(kind))
+        observe(ed.textBefore(maxLength(kind)).toString() + ed.textAfter(maxLength(kind)))
         clampTyped()
     }
 
@@ -271,17 +311,40 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     }
 
     /** The letters and digits of [s] (and "@", "+"): what a separator-only change by the app leaves alone. */
-    private fun significant(s: String): String = s.filter { it.isLetterOrDigit() || it == '@' || it == '+' }
+    private fun significant(s: String): String = s.filter(::isSignificant)
 
-    /** True when [part] is [whole] with some characters removed (in order): nothing was added. */
-    private fun isSubsequence(part: String, whole: String): Boolean {
-        var j = 0
-        for (c in part) {
-            while (j < whole.length && whole[j] != c) j++
-            if (j == whole.length) return false
-            j++
+    private fun isSignificant(c: Char): Boolean = c.isLetterOrDigit() || c == '@' || c == '+'
+
+    /** How many characters of [now] are not in [was] (in order): what was added, whatever was removed. */
+    private fun added(was: String, now: String): Int = now.length - lcs(was, now)
+
+    /**
+     * The length of the longest common subsequence of [a] and [b]. The common start and end are skipped first, so typing at
+     * the end of a value costs next to nothing; the values are short (an address is at most a few hundred characters).
+     */
+    private fun lcs(a: String, b: String): Int {
+        var start = 0
+        while (start < a.length && start < b.length && a[start] == b[start]) start++
+        var endA = a.length
+        var endB = b.length
+        while (endA > start && endB > start && a[endA - 1] == b[endB - 1]) {
+            endA--
+            endB--
         }
-        return true
+        val same = start + (a.length - endA)
+        val m = endB - start
+        if (endA == start || m == 0) return same
+        var prev = IntArray(m + 1)
+        var cur = IntArray(m + 1)
+        for (i in start until endA) {
+            for (j in 1..m) {
+                cur[j] = if (a[i] == b[start + j - 1]) prev[j - 1] + 1 else maxOf(prev[j], cur[j - 1])
+            }
+            val t = prev
+            prev = cur
+            cur = t
+        }
+        return same + prev[m]
     }
 
     companion object {
@@ -290,5 +353,8 @@ class PersonalChips(private val store: PersonalDetailsStore) {
 
         /** The lock state is asked again at most this often while the bar is refreshed. */
         const val LOCK_RECHECK_MS = 1_000L
+
+        /** A country code is 1 to 3 digits. */
+        private const val COUNTRY_CODE_MAX = 3
     }
 }

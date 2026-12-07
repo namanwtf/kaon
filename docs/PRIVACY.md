@@ -82,7 +82,10 @@ encrypted copy cannot be written yet, the plain file stays until it can.
   meanwhile stays removed. When the keyboard is closed for good the held copy in memory is let go, and the next start reads
   the file afresh. A held language of learned words is read again, in the background, as soon as the key is ready: when the
   next field starts, or when the settings ask; what was learned meanwhile is merged with the file and saved, and what you
-  removed meanwhile stays removed. Until then the settings say it cannot be read, and export and import stop.
+  removed meanwhile is removed from the file's copy too (a word you removed and then typed again meanwhile stays, as
+  learned again). If the file itself keeps failing to be read while the key is ready, it is read again only after a pause
+  of 30 seconds at first, doubling up to 10 minutes, not at every field. Until then the settings say it cannot be read, and
+  export and import stop.
 * **The Keystore says it has no key** (it was reset, or the files were copied to another phone): a new data key is made at
   once, the old wrapped one is kept, and every older file starts fresh, empty, replaced at its next save. A kept key is never
   written over: the first is `vault.key.old`, later ones `vault.key.old.1` and `vault.key.old.2`; only when all three are
@@ -93,8 +96,10 @@ encrypted copy cannot be written yet, the plain file stays until it can.
   the Keystore did with the key in hand, never by asking it again whether the key exists, which some phones answer with a
   wrong "no" instead of an error.
 * **`vault.key` is missing** while encrypted files are there: a key written just before a crash (`vault.key.tmp`) or a kept
-  one that still opens is put back. Otherwise nothing is replaced in that run (noted in `vault.key.lost`), and a new data
-  key is made only if a later run finds the same. With no encrypted file at all, a new data key is made at once.
+  one is put back, the newest first, but only one that opens at least one of those files (a kept older key could
+  otherwise make the newer files unreadable). Otherwise nothing is replaced in that run (noted in `vault.key.lost`), and a
+  new data key is made only if a later run finds the same, the kept keys still kept. With no encrypted file at all, the
+  newest kept key that the Keystore still opens is put back, or else a new data key is made at once.
 * **A file is damaged** (it does not open, or it is neither encrypted nor exactly the plain format of 0.1.8): that file
   starts fresh and is replaced at the next save. A cut-off or zeroed file is never taken for plain data.
 
@@ -165,10 +170,17 @@ key included.
 * The field's whole value is taken when you leave the field or press its action (Next, Send, Done...), and only if **you
   typed most of it on the keys** in that visit: more than half of its characters, spaces aside (letters swiped or flicked
   count as typed; characters you typed and then deleted stop counting, as the count is never more than the field holds).
-  If anything came into the field during that visit that Kaon did not put there (letters or digits pasted from the menu,
-  filled in by an autofill service or picked from its dropdown, or put in by the app), or Kaon's clipboard chip pasted,
-  **nothing is learned from that visit**, however much of it you typed. A cursor move, a deletion, or spaces and separators
-  the app adds as you type are not that. A learned value you pick from the bar counts as a use.
+  Each time Kaon reads the field (after each of its own edits, when the field reports a change Kaon did not make, and when
+  you press the action), it compares the letters and digits there with those of the time before: any that appeared beyond
+  what Kaon itself put in came from elsewhere (pasted from the menu, filled in by an autofill service or picked from its
+  dropdown, or put in by the app), even when the app kept the length and left the cursor where it was. Then, or when Kaon's
+  clipboard chip pasted, **nothing is learned from that visit**, however much of it you typed. A cursor move, a deletion,
+  or spaces and separators the app adds as you type are not that, and neither is, in a phone field, a country code the app
+  puts in front of the number you are typing: `+` and 1 to 3 digits (with or without a space or dash), when the number did
+  not start with `+` and every digit typed is still there behind it; those digits count in the value's length, not as
+  typed. A change that capitalises, completes or replaces letters (an app that turns "st" into "St." or adds a domain) is
+  text from elsewhere. Leaving a field without its action takes the value as Kaon last read it, so a change made after that
+  read is not learned. A learned value you pick from the bar counts as a use.
 * Each value counts at most once per visit of a field, however often it is committed there, and is kept only when it has
   been seen twice; a value seen once is held in memory only, never written.
 * **Search fields** (whose action is Search or Go) neither learn nor offer, and web address fields are not personal-detail

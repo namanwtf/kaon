@@ -75,9 +75,11 @@ class MemoryMasterKey(private val random: SecureRandom = SecureRandom()) : Maste
  *  - The master key is there but does not open [keyFile] ([MasterKeyMismatch], or a key of the wrong size): held like a
  *    failure in this process, and noted in `vault.key.lost`; only when it happens again in a later process is a new data key
  *    made (the old one kept as above).
- *  - No [keyFile]: a key written just before a crash (`vault.key.tmp`) or kept from before (`vault.key.old`...) that still
- *    opens is put back. Otherwise, when sealed data files are there (they need the key that is missing), it is held under
- *    the same two-run rule; with no sealed data (a new install, or the plain files of 0.1.8) a data key is made at once.
+ *  - No [keyFile]: a key written just before a crash (`vault.key.tmp`) or kept from before (`vault.key.old`...) is put back,
+ *    newest first, but only one that opens at least one of the sealed data files there ([labelOf] names what each file is
+ *    sealed for): an older kept key that merely unwraps would make the newer files unreadable. With no such key, when sealed
+ *    data files are there (they need the key that is missing), it is held under the same two-run rule; with no sealed data
+ *    (a new install, or the plain files of 0.1.8) the newest kept key that unwraps is put back, or else a data key is made.
  *
  * [isReady] tells the main thread whether the data key is in memory; [prepare] unwraps it on one shared background thread.
  *
@@ -91,6 +93,8 @@ class EnvelopeSealer(
     private val background: (Runnable) -> Unit = { r -> EXECUTOR.execute(r) },
     private val sleep: (Long) -> Unit = { ms -> Thread.sleep(ms) },
     private val onMainThread: () -> Boolean = ::isMainThread,
+    /** The label a sealed data file of the folder was sealed with, or null when unknown (see [Vault.labelOf]). */
+    private val labelOf: (File) -> String? = { null },
 ) : Sealer {
     private val lock = Any()
 
@@ -183,8 +187,10 @@ class EnvelopeSealer(
     private fun loadOrMake(): SecretKey {
         val wrapped = read(keyFile)
         if (wrapped == null) {
-            // no data key: one written just before a crash, or one kept from before, that still opens is put back
-            for (candidate in listOf(tmpFile()) + oldFiles()) {
+            // no data key: one written just before a crash, or one kept from before, is put back, newest first, if it opens
+            // the data that is there (an older key that merely unwraps would cost the newer files)
+            val data = sealedDataFiles()
+            for (candidate in listOf(tmpFile()) + oldFiles().reversed()) {
                 val blob = read(candidate) ?: continue
                 val raw = try {
                     master.unwrap(blob)
@@ -192,12 +198,14 @@ class EnvelopeSealer(
                     continue
                 }
                 if (raw.size != KEY_BYTES) continue
-                writeKeyFile(blob, keepOld = false)
+                val key = SecretKeySpec(raw, "AES")
+                if (data.isNotEmpty() && data.none { opens(key, it) }) continue
+                writeKeyFile(blob)
                 lostMark().delete()
-                return SecretKeySpec(raw, "AES")
+                return key
             }
             // sealed files need the key that is missing (a passing file-system error, or a lost file): wait for a later run
-            if (hasSealedData() && !failedInEarlierProcess()) {
+            if (data.isNotEmpty() && !failedInEarlierProcess()) {
                 throw VaultUnavailable("the data key is missing while sealed data is there; kept, and tried again in a later run")
             }
         } else {
@@ -220,7 +228,7 @@ class EnvelopeSealer(
         val raw = ByteArray(KEY_BYTES).also { random.nextBytes(it) }
         val blob = master.wrap(raw)
         try {
-            writeKeyFile(blob, keepOld = wrapped != null)
+            writeKeyFile(blob)
         } catch (e: IOException) {
             throw VaultUnavailable("data key file not written", e)
         }
@@ -243,16 +251,30 @@ class EnvelopeSealer(
     /** Where replaced data keys are kept, oldest first: `vault.key.old`, `.old.1`, `.old.2`. */
     private fun oldFiles(): List<File> = (0 until OLD_KEPT).map { i -> File(keyFile.parentFile, keyFile.name + ".old" + (if (i == 0) "" else ".$i")) }
 
-    /** Whether the folder holds files sealed with the data key (not the key's own files, nor the plain files of 0.1.8). */
-    private fun hasSealedData(): Boolean {
-        val files = keyFile.parentFile?.listFiles() ?: return false
-        return files.any { f ->
+    /** The files of the folder sealed with the data key (not the key's own files, nor the plain files of 0.1.8). */
+    private fun sealedDataFiles(): List<File> {
+        val files = keyFile.parentFile?.listFiles() ?: return emptyList()
+        return files.filter { f ->
             f.isFile && !f.name.startsWith(keyFile.name) && runCatching {
                 java.io.FileInputStream(f).use { input ->
                     val head = ByteArray(SealedFormat.HEADER_BYTES)
                     input.read(head) == head.size && SealedFormat.isSealed(head)
                 }
             }.getOrDefault(false)
+        }
+    }
+
+    /** True when [key] opens [file] (with the label [labelOf] gives it; false when that is unknown or the file is unreadable). */
+    private fun opens(key: SecretKey, file: File): Boolean {
+        val label = labelOf(file) ?: return false
+        return try {
+            if (file.length() > MAX_CHECKED_BYTES) return false
+            SealedFormat.open(key, file.readBytes(), label)
+            true
+        } catch (e: SealedDataLost) {
+            false
+        } catch (e: IOException) {
+            false
         }
     }
 
@@ -273,14 +295,14 @@ class EnvelopeSealer(
     }
 
     /**
-     * Writes the new wrapped key: synced to the disk, then renamed into place (the previous one kept, see the class comment),
-     * then the folder synced so that the rename itself survives a power cut.
+     * Writes the new wrapped key: synced to the disk, then renamed into place (a key file there at that moment is kept, see
+     * the class comment), then the folder synced so that the rename itself survives a power cut.
      */
-    private fun writeKeyFile(blob: ByteArray, keepOld: Boolean) {
+    private fun writeKeyFile(blob: ByteArray) {
         keyFile.parentFile?.mkdirs()
         val tmp = tmpFile()
         writeSynced(tmp, blob)
-        if (keepOld && keyFile.isFile) {
+        if (keyFile.isFile) {
             val olds = oldFiles()
             val slot = olds.firstOrNull { !it.exists() } ?: olds.last() // the oldest ones are never overwritten
             Files.move(keyFile.toPath(), slot.toPath(), StandardCopyOption.REPLACE_EXISTING)
@@ -305,6 +327,9 @@ class EnvelopeSealer(
     companion object {
         private const val KEY_BYTES = 32
         private const val OLD_KEPT = 3
+
+        /** A sealed file larger than this is not read just to check a kept key (the learned files are far smaller). */
+        private const val MAX_CHECKED_BYTES = 8L * 1024 * 1024
         private val ABSENT = ByteArray(0)
         const val RETRY_MIN_MS = 2_000L
         const val RETRY_MAX_MS = 300_000L
