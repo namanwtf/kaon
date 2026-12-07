@@ -120,7 +120,7 @@ class VoiceModelOnDeviceTest {
         val found = HashMap<String, QuietSpeech.Detection>()
         vad!!.use {
             for (db in listOf(0.0, -12.0, -20.0, -26.0, -32.0, -38.0, -44.0)) for (boost in listOf(false, true)) {
-                val d = QuietSpeech.detect(it, QuietSpeech.scene(pcm, db), boost, if (db == -38.0) ::log else null)
+                val d = QuietSpeech.detect(it, QuietSpeech.scene(pcm, db), boost)
                 found["$db/$boost"] = d
                 log(
                     "quiet speech, silero: %.0f dB, boost %s: %d speech frames, max probability %.3f, start %s".format(
@@ -130,6 +130,34 @@ class VoiceModelOnDeviceTest {
             }
         }
         for (db in listOf(-20.0, -26.0)) assertNotNull("silero hears $db dB with the boost", found["$db/true"]!!.startMs)
+    }
+
+    /**
+     * The gain stage's cap (SpeechGain.MAX_GAIN) for Silero, measured: when quiet speech starts, and whether talkers with no
+     * user or a distant voice start an utterance, at caps of x8, x10, x12.6 and x16 (docs/VOICE.md, "Background sound"). Only
+     * logs: the choice is made from these numbers and the JVM's.
+     */
+    @Test
+    fun theVoiceDetectorWithTheBoostAtEachCap() {
+        val models = ensureModels()
+        val pcm = jfk()
+        val vad = SileroVad.load(ModelSource.File(models.vad.path))
+        assertNotNull("the voice detector loads", vad)
+        val backgrounds = QuietSpeech.backgrounds(pcm).filter { it.userEndMs < 0 }.map { it.name to it.pcm } +
+            listOf(0.0007f, 0.0005f).map { "one distant voice at RMS $it" to QuietSpeech.distantVoice(pcm, it) }
+        vad!!.use {
+            for (cap in listOf(8f, 10f, 12.6f, 16f)) {
+                val quiet = listOf(-32.0, -38.0, -44.0).joinToString("; ") { db ->
+                    val d = QuietSpeech.detect(it, QuietSpeech.scene(pcm, db), boost = true, maxGain = cap)
+                    "%.0f dB %d frames, start %s".format(db, d.speechFrames, d.startMs?.let { ms -> "$ms ms" } ?: "never")
+                }
+                val other = backgrounds.joinToString("; ") { (name, scene) ->
+                    val d = QuietSpeech.detect(it, scene, boost = true, maxGain = cap)
+                    "$name: " + if (d.starts.isEmpty()) "no start" else "starts at ${d.starts.first()} ms, ${d.starts.size} utterances"
+                }
+                log("quiet speech, silero, cap x$cap: $quiet; $other")
+            }
+        }
     }
 
     /**

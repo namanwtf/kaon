@@ -80,13 +80,13 @@ object QuietSpeech {
 
     /**
      * Runs [detector] over [scene] in the session's 4-frame chunks as DictationSession does (continuous): with [boost],
-     * through [SpeechGain] before the detector and [TalkerGate] after it.
+     * through [SpeechGain] (at most [maxGain]) before the detector and [TalkerGate] after it.
      */
-    fun detect(detector: SpeechDetector, scene: FloatArray, boost: Boolean, trace: ((String) -> Unit)? = null): Detection {
+    fun detect(detector: SpeechDetector, scene: FloatArray, boost: Boolean, maxGain: Float = SpeechGain.MAX_GAIN): Detection {
         val frame = detector.frameSize
         val chunk = FloatArray(frame * 4)
         val probs = FloatArray(4)
-        val gain = SpeechGain(frame)
+        val gain = SpeechGain(frame, maxGain)
         val talker = TalkerGate()
         val ep = Endpointer(EndpointConfig(noSpeechTimeoutMs = 600_000))
         var speech = 0
@@ -104,10 +104,8 @@ object QuietSpeech {
                 if (probs[i] >= 0.5f) speech++
                 if (probs[i] > max) max = probs[i]
                 val p = if (boost && i < gain.frames) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech) else probs[i]
-                val forced = boost && talker.takeStart()
-                val e = if (forced) ep.forceStart() else ep.onFrame(p)
+                val e = if (boost && talker.takeStart()) ep.forceStart() else ep.onFrame(p)
                 val ms = (f + i) * frame / 16
-                if (trace != null && boost && i < gain.frames && ms in 1_200..2_400) trace("trace %d ms: prob %.3f gain %.2f level %.5f syl %.5f out %.3f forced %b ev %s".format(ms - 1_000, probs[i], gain.frameGain(i), gain.frameLevel(i), gain.frameSyllable(i), p, forced, e))
                 if (e == Endpointer.Event.SPEECH_STARTED) starts += ms
                 if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) { ends += ms; ep.reset() }
             }
@@ -166,6 +164,22 @@ object QuietSpeech {
             Background("user, then babble 14 dB under", mix(nUser, 0 to noise(nUser, 0.0002f, 3), lead to user, lead + pcm.size to babble(pcm, 15 * 16_000, 0.00086f, 4)), end / 16),
             Background("user, then a fan 2 s after", mix(nUser, 0 to noise(nUser, 0.0002f, 7), lead to user, end + 32_000 to noise(nUser - end - 32_000, 0.003f, 8)), end / 16),
         )
+    }
+
+    /** One voice, not the user, whose speech is at RMS [level], in a faint room (-74 dBFS); 2 s of it and 3 s of the room after. */
+    fun distantVoice(pcm: FloatArray, level: Float): FloatArray {
+        var loud = 0f
+        var f = 0
+        while (f + 512 <= pcm.size) { loud = maxOf(loud, rms(pcm, f, f + 512)); f += 512 }
+        var s = 0.0
+        var k = 0
+        f = 0
+        while (f + 512 <= pcm.size) { val r = rms(pcm, f, f + 512); if (r > loud * 0.1f) { s += r.toDouble() * r; k++ }; f += 512 }
+        val g = level / sqrt(s / maxOf(1, k)).toFloat()
+        val lead = 16_000
+        val n = lead + 2 * pcm.size + 3 * 16_000
+        val v = FloatArray(2 * pcm.size) { pcm[it % pcm.size] * g }
+        return mix(n, 0 to noise(n, 0.0002f, 2), lead to v)
     }
 
     /** Word error rate of [hyp] against [ref] (case and punctuation ignored). */
