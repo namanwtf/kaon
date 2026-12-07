@@ -321,9 +321,11 @@ class DictationSession(
                     emit { listener.onSpeechStarted() }
                 }
                 Endpointer.Event.SPEECH_ENDED, Endpointer.Event.MAX_LENGTH -> {
-                    // with the gain the chunk's frames after the end stay for the next utterance's preroll: speech the gate
-                    // accepted can end an utterance later than without it, and that must not cost the next one its first frames
-                    deliver(trimTail = event == Endpointer.Event.SPEECH_ENDED, keep = if (talker != null) (n - (at + 1) * frame).coerceAtLeast(0) else 0)
+                    // with the gain the chunk's frames after a speech end stay for the next utterance's preroll: speech the gate
+                    // accepted can end an utterance later than without it, and that must not cost the next one its first frames.
+                    // A cut at the maximum length trims no tail, so those frames are already in this utterance: keep none, as 0.1.7
+                    val ended = event == Endpointer.Event.SPEECH_ENDED
+                    deliver(trimTail = ended, keep = if (talker != null && ended) (n - (at + 1) * frame).coerceAtLeast(0) else 0)
                     if (!config.continuous) return EndReason.DONE
                     endpointer.reset()
                     endpointer.setNoSpeechTimeoutMs(config.idleAfterFinalMs)

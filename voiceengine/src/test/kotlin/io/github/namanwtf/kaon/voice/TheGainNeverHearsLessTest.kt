@@ -70,7 +70,7 @@ class TheGainNeverHearsLessTest {
                 Endpointer.Event.SPEECH_ENDED, Endpointer.Event.MAX_LENGTH -> {
                     val end = if (event == Endpointer.Event.SPEECH_ENDED) maxOf(bufEnd - tailTrim, bufStart + frame) else bufEnd
                     for (k in bufStart until minOf(end, pcm.size)) samples[k] = true
-                    bufStart = if (on) bufEnd - (n - (at + 1) * frame) else bufEnd
+                    bufStart = if (on && event == Endpointer.Event.SPEECH_ENDED) bufEnd - (n - (at + 1) * frame) else bufEnd
                     ep.reset()
                     ep.setNoSpeechTimeoutMs(3_000)
                 }

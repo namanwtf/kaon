@@ -184,7 +184,9 @@ the voice detector, to the level meter and to Whisper:
      recording at -38 dB speech instead of 210 (110 instead of 220 at -32 dB);
    * as that tail can end an utterance a little later than without the gain, the session keeps the frames of the 128 ms
      chunk after the end for the next utterance (0.1.7 drops them): a user who starts again right then loses nothing
-     (`TheGainNeverHearsLessTest` found the first word of the recording clipped by 3 frames after a babble scene);
+     (`TheGainNeverHearsLessTest` found the first word of the recording clipped by 3 frames after a babble scene). A cut
+     at the maximum length trims no tail, so those frames are already in the utterance it ends: it keeps none, as 0.1.7,
+     and no audio reaches the model twice;
    * a lifted frame the gate holds back while waiting for a syllable (below) counts at least as much as the quieter frame
      before it that the detector heard unaided, so a user at the very edge of the range still starts where they would
      without the gain.
