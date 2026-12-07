@@ -63,10 +63,11 @@ class PhotoImportTest {
         return ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
     }
 
-    /** An import that waits for [gate] before it reads the picture, like a slow decode. */
-    private fun slowImport(gate: CountDownLatch): () -> PhotoThemeStore.Result {
+    /** An import that waits for [gate] before it reads the picture, like a slow decode; [started] opens once it runs. */
+    private fun slowImport(gate: CountDownLatch, started: CountDownLatch = CountDownLatch(1)): () -> PhotoThemeStore.Result {
         val bytes = jpeg()
         return {
+            started.countDown()
             gate.await(10, TimeUnit.SECONDS)
             PhotoThemeStore.import({ ByteArrayInputStream(bytes) }, PhotoThemeStore.file(context))
         }
@@ -93,14 +94,30 @@ class PhotoImportTest {
     @Test
     fun aCancelledImportKeepsNothing() {
         val gate = CountDownLatch(1)
+        val started = CountDownLatch(1)
         prefs.keyboardTheme = "rose"
-        val job = PhotoImport.start(context, prefs, slowImport(gate))
+        val job = PhotoImport.start(context, prefs, slowImport(gate, started))
+        // cancelled while the picture is being read: the work goes on to its end and writes the file
+        assertTrue(started.await(10, TimeUnit.SECONDS), "the import is under way")
         PhotoImport.cancel()
         assertFalse(PhotoImport.busy)
         gate.countDown()
         runBlocking { job.join() }
-        assertFalse(PhotoThemeStore.exists(context), "the copy made after the cancel is deleted")
+        assertFalse(PhotoThemeStore.exists(context), "the copy written after the cancel is deleted")
         assertEquals("rose", prefs.keyboardTheme)
+    }
+
+    @Test
+    fun aPickerThatCannotOpenLeavesNothingWaitingForIt() {
+        val opened = PhotoImport.pick { throw android.content.ActivityNotFoundException("no picker") }
+        assertFalse(opened)
+        assertFalse(PhotoImport.picking, "nothing is being picked")
+        assertFalse(PhotoImport.busy, "so a photo left unused can still be tidied away")
+        assertEquals(PhotoImport.State.Failed(io.github.namanwtf.kaon.R.string.ui_th_photo_no_picker), PhotoImport.state.value)
+        // a picker that opens is waited for
+        assertTrue(PhotoImport.pick { })
+        assertTrue(PhotoImport.picking)
+        PhotoImport.picking = false
     }
 
     @Test

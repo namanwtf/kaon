@@ -24,7 +24,7 @@ import kotlin.math.sin
  * by [photos]; until it is ready the plain colour is drawn, then the drawable invalidates itself. The photo's dim is a colour
  * filter applied as it is drawn, so a new dim decodes nothing. [draw] only blits: no allocation, no work per frame.
  */
-class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Drawable() {
+class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Drawable(), PhotoUser {
     var backdrop: Backdrop? = null
         private set
     private var fallback = 0xFF000000.toInt()
@@ -44,6 +44,17 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
     /** True while a photo is asked for and not delivered yet (the plain colour is drawn meanwhile). */
     internal val waiting: Boolean get() = pending != null
     private var pending: Backdrop.Photo? = null
+
+    /** The source dropped the photo while this held it: ask for it again when next drawn (the keyboard is shown again). */
+    private var reloadOnDraw = false
+
+    override fun photoDropped() {
+        val b = backdrop
+        if (b !is Backdrop.Photo || picture == null || pending != null) return
+        picture = null
+        preparedFor = null
+        reloadOnDraw = true
+    }
 
     /** Shows [b] (or the plain [color] while it has nothing to show, for example while a photo is missing or loading). */
     fun set(b: Backdrop?, color: Int) {
@@ -71,6 +82,7 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
     }
 
     private fun release() {
+        reloadOnDraw = false
         if (ownsPicture) picture?.recycle()
         picture = null
         ownsPicture = false
@@ -120,6 +132,7 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
                 if (ready != null) {
                     prepared++
                     picture = ready
+                    photos.watch(this)
                     cover(ready)
                 } else {
                     picture = null
@@ -143,6 +156,7 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
         picture = bmp
         preparedFor = null
         prepare()
+        photos.watch(this)
         invalidateSelf()
     }
 
@@ -156,6 +170,10 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
     }
 
     override fun draw(canvas: Canvas) {
+        if (reloadOnDraw) {
+            reloadOnDraw = false
+            prepare()
+        }
         val b = backdrop
         val pic = picture
         when {

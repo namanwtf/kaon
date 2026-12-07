@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -45,10 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -141,18 +138,9 @@ private fun lookName(l: ThemeLook): Int = when (l) {
     ThemeLook.FROM_PHOTO -> R.string.ui_th_look_photo
 }
 
-/**
- * How many tiles a row of a family holds: [base] as a rule, but not when that leaves one tile alone on the last row and
- * another count that fits ([fit] at most) does not.
- */
-internal fun columnsFor(n: Int, base: Int, fit: Int): Int {
-    if (n <= 1 || n % base != 1) return base
-    for (alt in listOf(base + 1, base - 1)) if (alt in 2..fit && n % alt != 1) return alt
-    return base
-}
+/** How many tiles a row of the gallery holds on a screen [width] wide: the same for every family. */
+internal fun galleryColumns(width: androidx.compose.ui.unit.Dp): Int = (width / 150.dp).toInt().coerceIn(2, 4)
 
-/** The smallest width of a tile that still shows its little keyboard well. */
-private val MIN_TILE = 100.dp
 private val TILE_GAP = 10.dp
 
 /**
@@ -171,8 +159,7 @@ fun ThemeGallerySection(model: PrefsModel, onPickPhoto: () -> Unit) {
         SectionTitle(stringResource(R.string.ui_th_gallery))
         BodyNote(stringResource(R.string.ui_th_gallery_hint))
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val base = (maxWidth / 150.dp).toInt().coerceIn(2, 4)
-            val fit = ((maxWidth + TILE_GAP) / (MIN_TILE + TILE_GAP)).toInt().coerceAtLeast(2)
+            val columns = galleryColumns(maxWidth)
             Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (family in ThemeFamily.entries) {
                     val themes = ThemeGallery.family(family).filter { it.available(sources) || it.id == ThemeGallery.PHOTO }
@@ -189,7 +176,6 @@ fun ThemeGallerySection(model: PrefsModel, onPickPhoto: () -> Unit) {
                     } else {
                         themes
                     }
-                    val columns = columnsFor(cells.size, base, fit)
                     for (row in cells.chunked(columns)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
                             for (g in row) {
@@ -249,7 +235,8 @@ private fun ThemeTile(
                 ),
         )
         // the mark of the theme in use sits by its name, never over the keyboard it is drawn with
-        Row(Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp), verticalAlignment = Alignment.Top) {
+        // as tall as the mark, marked or not: the tiles of a row line up
+        Row(Modifier.clearAndSetSemantics {}.padding(horizontal = 4.dp).heightIn(min = 19.dp), verticalAlignment = Alignment.Top) {
             if (selected) {
                 Box(
                     Modifier.padding(top = 1.dp, end = 4.dp).size(18.dp).clip(CircleShape).background(scheme.primary),
@@ -262,8 +249,10 @@ private fun ThemeTile(
                 name,
                 style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
                 color = if (selected) scheme.primary else scheme.onSurface,
-                maxLines = 2,
+                // the short row's cells are narrow: one line, cut with an ellipsis, never a word broken in two
+                maxLines = if (compact) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
+                softWrap = !compact,
             )
         }
         if (!compact) {
@@ -343,18 +332,22 @@ fun ThemeQuickSection(model: PrefsModel, onOpenThemes: () -> Unit) {
                 color = scheme.onSurface,
             )
             val quickLabel = stringResource(R.string.ui_th_quick_description)
-            Row(
-                Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = quickLabel },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                for (g in quick) {
-                    Box(Modifier.weight(1f)) {
-                        ThemeTile(g, selected = g.id == current, theme = inputs.options.applyTo(g.build(dark, inputs.amoled, sources)), compact = true) {
-                            ThemeChoice.select(model.prefs, g.id)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val cells = quickCells(maxWidth)
+                Row(
+                    Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = quickLabel },
+                    horizontalArrangement = Arrangement.spacedBy(QUICK_GAP),
+                ) {
+                    val shown = quick.take(cells)
+                    for (g in shown) {
+                        Box(Modifier.weight(1f)) {
+                            ThemeTile(g, selected = g.id == current, theme = inputs.options.applyTo(g.build(dark, inputs.amoled, sources)), compact = true) {
+                                ThemeChoice.select(model.prefs, g.id)
+                            }
                         }
                     }
+                    repeat(cells - shown.size) { Spacer(Modifier.weight(1f)) }
                 }
-                repeat(4 - quick.size) { Spacer(Modifier.weight(1f)) }
             }
         }
         RowDivider()
@@ -365,6 +358,15 @@ fun ThemeQuickSection(model: PrefsModel, onOpenThemes: () -> Unit) {
         )
     }
 }
+
+private val QUICK_GAP = 6.dp
+
+/** The narrowest cell of the short row: room for a theme's name and the mark of the one in use, in one line. */
+internal val QUICK_MIN_CELL = 96.dp
+
+/** How many themes the short row shows in a row [width] wide: four, or three where four would be too narrow (a cover screen). */
+internal fun quickCells(width: androidx.compose.ui.unit.Dp): Int =
+    if ((width - QUICK_GAP * 3) / 4 >= QUICK_MIN_CELL) 4 else 3
 
 /** The themes the short row offers after the one in use and the standard look: one of each kind. */
 private val QUICK_PICKS = listOf("aurora", "sage", "black_outline", "dunes")
@@ -391,37 +393,30 @@ fun ThemesScreen(model: PrefsModel, onBack: () -> Unit) {
 private const val PIN_PREVIEW_FROM_DP = 560
 
 /**
- * Keeps the promise about the photo: it is kept while the user browses the themes, and deleted once they leave Appearance
- * and Themes (or the app) with another theme chosen. Not while the photo picker is open or a photo is coming in, and not
- * when the screen is only being recreated (a fold, a turn of the phone).
+ * Keeps the promise about the photo: it is kept while the user browses the themes, and deleted once they go from Appearance
+ * and Themes to another page of the settings with another theme chosen, or at the next fresh start of the settings app. Not
+ * when they leave the app (they may be trying a theme in a chat), not while the photo picker is open or a photo is coming
+ * in, not while another settings window shows those pages, and not when the screen is only recreated (a fold, a turn).
  */
 @Composable
 fun ThemePhotoTidy(model: PrefsModel, onThemePages: Boolean) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { ThemeChoice.atColdStart(context, model.prefs, onThemePages) }
+    if (onThemePages) {
+        DisposableEffect(Unit) {
+            ThemeChoice.themePages(+1)
+            onDispose { ThemeChoice.themePages(-1) }
+        }
+    }
+    // what the previous page was survives a recreation, so a fold on another page is no "leaving"
+    var wasOnThemePages by rememberSaveable { mutableStateOf(onThemePages) }
     LaunchedEffect(onThemePages) {
-        if (!onThemePages) {
-            ThemeChoice.tidy(context, model.prefs)
+        if (wasOnThemePages && !onThemePages) {
+            ThemeChoice.leftThemePages(context, model.prefs)
             PhotoImport.clearProblem()
         }
+        wasOnThemePages = onThemePages
     }
-    val view = LocalView.current
-    DisposableEffect(view) {
-        val owner = view.findViewTreeLifecycleOwner()
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
-                val activity = context.findActivity()
-                if (activity?.isChangingConfigurations != true) ThemeChoice.tidy(context, model.prefs)
-            }
-        }
-        owner?.lifecycle?.addObserver(observer)
-        onDispose { owner?.lifecycle?.removeObserver(observer) }
-    }
-}
-
-private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
-    is android.app.Activity -> this
-    is android.content.ContextWrapper -> baseContext.findActivity()
-    else -> null
 }
 
 /** Key borders, corners and spacing: they apply on top of any theme, and their defaults change nothing. */
@@ -480,8 +475,7 @@ fun rememberPhotoPicker(model: PrefsModel): () -> Unit {
         PhotoImport.start(context, model.prefs, uri)
     }
     return {
-        PhotoImport.picking = true
-        launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        PhotoImport.pick { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     }
 }
 

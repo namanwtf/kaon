@@ -83,11 +83,13 @@ class PhotoProcessingTest {
 
     @Test
     fun dimmingStaysWithinWhatTheContrastChecksAssume() {
-        for (d in listOf(PhotoLimits.MIN_DIM, 40, PhotoLimits.MAX_DIM)) {
+        // a bright and a dark photo: the dim is worked out from the photo (see PhotoDim), the promise follows it
+        for (avg in listOf(0xFFF0F0F0.toInt(), 0xFF303030.toInt())) for (d in listOf(PhotoLimits.MIN_DIM, 40, PhotoLimits.MAX_DIM)) {
+            val photo = Backdrop.Photo("/p", 1, d, PhotoBlur.LIGHT, avg)
             val px = intArrayOf(0xFFFFFFFF.toInt(), 0xFF808080.toInt(), 0xFF000000.toInt())
-            PhotoProcessing.dim(px, d)
+            PhotoProcessing.dim(px, photo.keep)
             val brightest = (px[0] shr 16) and 0xFF
-            val promised = Backdrop.Photo("/p", 1, d, PhotoBlur.LIGHT).samples.maxOf { (it shr 16) and 0xFF }
+            val promised = photo.samples.maxOf { (it shr 16) and 0xFF }
             assertTrue(brightest <= promised, "dim $d: $brightest > $promised")
             assertEquals(0, px[2] and 0xFFFFFF)
         }

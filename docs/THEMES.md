@@ -241,7 +241,12 @@ backdrop can show. `ThemeContrast.check` lists each one with what it is drawn on
   suggestion bar's colour).
 
 The hint colour is the theme's, darkened or lightened only as far as it takes to reach 4.5:1 where it is drawn
-(`ThemeContrast.readable`), so a theme whose hint already reads keeps it.
+(`ThemeContrast.readable`), so a theme whose hint already reads keeps it. The views paint exactly these colours
+(`ThemeTextWiringTest` reads them off the canvas for every backdrop theme).
+
+**The one colour of 0.1.8 that changes.** Kaon light's hint grey (incognito words, "no results", the emoji search
+placeholder and the emoji section titles) reached only 4.1:1 on its suggestion bar, below AA. It moves from #68729A to
+#626C93, as far as 4.5:1 needs and no further. Every other colour of the 0.1.8 themes is unchanged.
 
 Stated exceptions, at WCAG's 3:1 (non-text contrast, SC 1.4.11, and large text):
 
@@ -304,7 +309,7 @@ those are hint colours moved only as far as AA needs.
 | starlight | always dark | 9.3 | 7.5 | 10.6 | 5.0 | 9.9 | 5.7 | 5.7 | space bar layout variant 3.2 (3.0) |
 | tide | always dark | 12.2 | 8.3 | 9.0 | 4.7 | 9.1 | 5.6 | 5.6 | space bar language name 4.7 (4.5) |
 | linen | always light | 14.2 | 6.9 | 6.3 | 4.6 | 8.4 | 4.5 | 4.5 | strip hint (incognito, no results) 4.5 (4.5) |
-| photo | any of 16 photo colours, dim 20 to 80% | 7.4 | 8.9 | 4.6 | 4.5 | 9.8 | 4.5 | 4.5 | space bar layout variant 3.0 (3.0) |
+| photo | any of 16 photo colours, dim 20 to 80% | 7.4 | 8.8 | 4.6 | 4.5 | 9.8 | 4.5 | 4.5 | space bar language name 4.5 (4.5) |
 
 ### Key options
 
@@ -319,7 +324,7 @@ These apply on top of any theme. Their defaults change nothing (`ThemeResolverTe
 ### Your own photo
 
 * **Picking.** Android's photo picker (`PickVisualMedia`, image only). Kaon asks for no storage permission and sees only
-  the one picture you pick.
+  the one picture you pick. If the picker cannot open (no app for it), a message says so and nothing stays waiting.
 * **Processing, once.** `PhotoImport` runs `PhotoThemeStore.import` on a background thread in the app's own scope, so a
   fold, a turn of the phone or Back while it works neither loses the photo nor leaves an unused copy: it is used when it
   is ready, and a cancelled import (Remove photo) deletes what it wrote. The import:
@@ -337,16 +342,27 @@ These apply on top of any theme. Their defaults change nothing (`ThemeResolverTe
   whatever happens.
 * **Where it is kept.** `noBackupFilesDir/theme/photo.jpg` and `photo.txt`, so it is private and never backed up or
   copied to a new phone (the app also keeps `allowBackup=false`). Nothing is uploaded: the photo never leaves the phone.
-* **Removal.** The photo is kept while you browse the themes, so going back to it costs nothing. It is deleted when:
-  * you leave Appearance and Themes (or the app) with another theme chosen; not while the photo picker is open, a
-    photo is coming in, or the screen is only recreated by a fold or a turn of the phone;
+* **Removal.** The photo is kept while you browse the themes, so going back to it costs nothing, and while you leave
+  the app to try another theme in a chat. It is deleted when:
+  * you go from Appearance and Themes to another page of the settings with another theme chosen, and no other
+    settings window still shows those pages;
+  * the settings app starts afresh and the photo is not in use (unless it opens on Appearance or Themes);
+
+  never while the photo picker is open or a photo is coming in, and never because the screen is only recreated by a
+  fold or a turn of the phone. It is also deleted when:
   * *Remove photo* is tapped (the keyboard then goes back to its standard look: Kaon, or Material You when that is on);
   * *Reset all settings* is used.
 * **Dim and soften.** *Dim photo* runs from 20 to 80% (40% by default). *Soften* is Light, Medium or Strong. Both
   apply when the photo is drawn, so changing them does not touch the stored file.
-* **Colours from the photo.** The photo's average colour, dimmed as it is drawn, decides the keys: light frosted glass
-  with dark labels over a bright photo (from a luminance of 0.3), dark frosted glass with light labels and a faint light
-  rim otherwise. The keys (74 to 90% opaque), the suggestion bar and a solid Enter take the photo's hue. Whatever the
+* **Light or dark keys, whatever the dim.** The photo's own average colour (worked out once, stored in `photo.txt`)
+  decides the keys: light frosted glass with dark labels from a luminance of 0.36, dark frosted glass with light labels
+  and a faint light rim below. The dim never changes that choice, so dragging the slider never flips the look. The
+  slider darkens the photo within the range that suits the choice (`PhotoDim`), evenly from 20 to 80%:
+  * light glass: the photo as drawn keeps a luminance of at least 0.18, so the light keys always sit on a light ground
+    (a white photo can be dimmed to about half);
+  * dark glass: the photo as drawn has a luminance of at most 0.08, so the ground under the dark keys always reads dark
+    (a mid-grey photo is dimmed by about half even at 20%).
+* **Colours from the photo.** The keys (74 to 90% opaque), the suggestion bar and a solid Enter take the photo's hue. Whatever the
   picture, every text stays readable: the rules are worked out over black and over white at the least dim (see the
   table).
 
@@ -357,8 +373,10 @@ These apply on top of any theme. Their defaults change nothing (`ThemeResolverTe
   top paint no background of their own (`KeyboardTheme.paintedBackground` is transparent when there is a backdrop).
 * **Work only when needed.** A gradient is a shader set up when the size changes. A texture is drawn once into a
   half-size bitmap. The photo is decoded on a background thread (the plain background colour shows until it is ready,
-  then the view redraws), one picture per softness, kept while the keyboard is in use and dropped when the system asks
-  for memory (`onTrimMemory` from `TRIM_MEMORY_BACKGROUND`, or running low). The dim is a colour filter applied as it is
+  then the view redraws), one picture per softness, kept while the keyboard is shown. It is dropped, by the store and by
+  every view that holds it, when the keyboard is hidden (`onTrimMemory` from `TRIM_MEMORY_UI_HIDDEN`) or the system is
+  short of memory, and decoded again when the keyboard next shows. A decode that was under way when the picture was
+  dropped or removed is not kept. The dim is a colour filter applied as it is
   drawn, so moving the slider decodes nothing. `draw()` only copies pixels, and nothing is allocated while drawing. Tests
   check that redrawing and a new dim prepare nothing again.
 * **No animation.** No theme is animated, and there are no timers or background work. Switching themes uses the
@@ -386,13 +404,13 @@ These apply on top of any theme. Their defaults change nothing (`ThemeResolverTe
 *Settings → Appearance → All themes*
 
 * **Appearance** keeps the live preview, *Theme* (System, Light, Dark), *Material You colours* and *Pure black*, and a
-  short *Keyboard theme* row: the theme in use, four tiles to try (the one in use, the standard look, and others of
-  other kinds) and *All themes*.
+  short *Keyboard theme* row: the theme in use, a few tiles to try (the one in use, the standard look, and others of
+  other kinds) and *All themes*. The row holds three tiles where four would be narrower than 96 dp (a phone or a
+  foldable's cover screen) and four on wider screens; each name keeps to one line.
 * **Themes page.** A live keyboard is pinned at the top (on screens at least 560 dp tall) and changes as tiles are
   tapped; below it scroll the gallery, the key options and the photo.
 * **Tiles.** Grouped by family, each family title a heading: 2 columns on a phone, 3 or 4 on a tablet or a foldable's
-  inner screen. A family that would leave one tile alone on its last row takes one column more or fewer when that fits
-  (Material You's three share a row on a phone). Each tile is a small keyboard (`MiniKeyboard`) drawn from the real
+  inner screen, the same for every family, so all tiles are one size. Each tile is a small keyboard (`MiniKeyboard`) drawn from the real
   `KeyboardTheme`, with the user's corner, spacing and border options applied; names may take two lines.
 * **The theme in use.** Its tile has a primary-colour frame and a check badge by its name (never over the keyboard).
   TalkBack reads it as "*name*, *look*, in use", and it is a radio button in a group.
@@ -423,8 +441,10 @@ These apply on top of any theme. Their defaults change nothing (`ThemeResolverTe
 | `ThemeContrastTest` | contrast of every theme and variant |
 | `ThemeTextColoursTest` | the space bar name, the bar's quiet words and the emoji titles over every backdrop; 0.1.8's space bar kept |
 | `ThemeResolverTest` | the 0.1.8 to 0.1.9 mapping, fallbacks, ids, options, preferences |
-| `PhotoProcessingTest`, `PhotoThemeStoreTest` | size, megapixel and megabyte limits, a thin panorama, EXIF rotation, a corrupt image, the temporary file, decoding off the main thread, the dim at draw, the memory cache, removal, backup and transfer |
-| `PhotoImportTest` | an import outlives its screen and is used; a cancelled one keeps nothing |
+| `ThemeTextWiringTest` | the colours the space bar, the suggestion bar and the emoji panel really paint their quiet words in, on every backdrop theme |
+| `PhotoProcessingTest`, `PhotoThemeStoreTest` | size, megapixel and megabyte limits, a thin panorama, EXIF rotation, a corrupt image, the temporary file, decoding off the main thread, the dim at draw, the memory cache, dropping it when hidden and decoding again, a late decode after a drop, removal, backup and transfer |
+| `PhotoImportTest` | an import outlives its screen and is used; one cancelled mid-work keeps nothing; a picker that cannot open |
+| `PhotoTidyTest` | when the unused photo is deleted: leaving the theme pages, a fresh start; not leaving the app, a recreation or another window |
 | `ThemeGalleryUiTest` | the Themes page in light and dark, the pinned preview, Appearance's theme row, tiles that set only the theme, the Material You switch, keeping and deleting the photo |
 | `ThemeSwitchServiceTest` | Robolectric: the open keyboard follows, the backdrop is drawn once, a fold or unfold keeps it |
 | `PreferenceCompatibilityTest` | the new keys and their defaults |

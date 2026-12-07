@@ -182,8 +182,9 @@ object ThemeGallery {
     // ---- the photo theme: frosted keys in the photo's own colours ----
 
     /**
-     * The colours over the user's photo, taken from the photo: its average colour, dimmed as it is drawn, decides light or
-     * dark frosted keys and gives every colour its hue (the keys, the strip, a solid Enter). They read over any photo: the
+     * The colours over the user's photo, taken from the photo: its own average colour decides light or dark frosted keys
+     * (whatever the dim, see [PhotoDim]), and its average as drawn gives every colour its hue (the keys, the strip, a solid
+     * Enter). They read over any photo: the
      * contrast rules are worked out over black and over white dimmed by the least dim there is (see [Backdrop.Photo.samples]).
      */
     internal fun photoLook(p: Backdrop.Photo?): KeyboardTheme {
@@ -193,7 +194,8 @@ object ThemeGallery {
         val s = hsl[1]
         val soft = minOf(s, 0.28f)
         val vivid = s.coerceIn(0.35f, 0.7f)
-        val light = KeyboardThemes.luminance(avg) >= PHOTO_LIGHT_FROM
+        // decided by the photo's own average, not by the dim: the slider never flips light keys to dark ones
+        val light = p?.lightGlass ?: false
         // what any photo can show under the keys: black, and white dimmed by this photo's dim
         val grounds = (p ?: Backdrop.Photo("", 0L, PhotoLimits.MIN_DIM, PhotoBlur.LIGHT)).samples
         fun on(fill: Int) = grounds.map { ThemeContrast.over(fill, it) }
@@ -239,9 +241,6 @@ object ThemeGallery {
 
     /** The contrast the photo's own tones are made to reach: AA with a little to spare for rounding. */
     private const val PHOTO_MARGIN = 4.6
-
-    /** From this luminance of the photo (as it is drawn) on, its keys are light frosted glass with dark labels. */
-    internal const val PHOTO_LIGHT_FROM = 0.3
 
     private val photoTheme = GalleryTheme(PHOTO, ThemeFamily.PHOTO, ThemeLook.FROM_PHOTO, ThemeNeeds.PHOTO) { _, _, s -> photoLook(s.photo) }
 

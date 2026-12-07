@@ -61,8 +61,9 @@ class ThemeContrastTest {
 
     @Test
     fun thePhotoThemeStaysReadableAtTheLightestDimWhateverThePhoto() {
-        // the extremes of a photo dimmed by MIN_DIM are black and 80 % white: both are among the samples the rules use
-        val t = ThemeGallery.byId(ThemeGallery.PHOTO)!!.build(true, false, ThemeSources(null, photo))
+        // the extremes of a bright photo dimmed by MIN_DIM are black and 80 % white: both are among the samples the rules use
+        // (a dark photo is dimmed further even at MIN_DIM, see PhotoDim, so its lightest sample is darker still)
+        val t = ThemeGallery.byId(ThemeGallery.PHOTO)!!.build(true, false, ThemeSources(null, photo.copy(average = 0xFFF0F0F0.toInt())))
         val samples = t.backdrop!!.samples
         assertTrue(samples.contains(0xFF000000.toInt()))
         val lightest = samples.maxOf { (it shr 16) and 0xFF }
@@ -112,7 +113,7 @@ class ThemeContrastTest {
         fun look(avg: Long, dim: Int = PhotoLimits.DEFAULT_DIM) = ThemeGallery.photoLook(Backdrop.Photo("/p", 1L, dim, PhotoBlur.LIGHT, avg.toInt()))
         assertTrue(!look(0xFFF2F2F2, PhotoLimits.MIN_DIM).isDark, "a bright photo gets light frosted keys")
         assertTrue(look(0xFF202020).isDark, "a dark photo gets dark frosted keys")
-        assertTrue(look(0xFFF2F2F2, PhotoLimits.MAX_DIM).isDark, "a bright photo dimmed a lot is dark")
+        assertTrue(!look(0xFFF2F2F2, PhotoLimits.MAX_DIM).isDark, "a bright photo stays light glass at the most dim (see below)")
         // the Enter key and the strip take the photo's hue
         for ((avg, hue) in listOf(0xFF2060C0 to 215f, 0xFFC03020 to 5f, 0xFF30A040 to 128f)) {
             val t = look(avg)
@@ -127,6 +128,56 @@ class ThemeContrastTest {
         // more opaque keys than the first photo theme (0.45): the photo shows through, the labels never compete with it
         assertTrue((look(0xFF202020).keyFill ushr 24) >= (0.7f * 255).toInt())
         assertTrue((look(0xFFF2F2F2, PhotoLimits.MIN_DIM).keyFill ushr 24) >= (0.7f * 255).toInt())
+    }
+
+    /** Photo averages from black to white in many hues, with the borderline ones around [PhotoDim.LIGHT_FROM] among them. */
+    private fun photoAverages(): List<Int> {
+        val out = ArrayList<Int>()
+        for (hue in listOf(0f, 30f, 60f, 120f, 180f, 220f, 280f, 330f)) for (sat in listOf(0f, 0.35f, 0.8f)) {
+            for (l in 0..20) out += Hsl.rgb(hue, sat, l / 20f)
+        }
+        // greys on both sides of the light/dark line, a step apart
+        for (v in 150..190) out += (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+        return out
+    }
+
+    @Test
+    fun thePhotoKeepsItsLightOrDarkKeysAcrossTheWholeDimSliderAndEveryRuleHolds() {
+        val bad = ArrayList<String>()
+        for (avg in photoAverages()) {
+            val looks = HashSet<Boolean>()
+            var lastKeep = 2f
+            for (dim in PhotoLimits.MIN_DIM..PhotoLimits.MAX_DIM) {
+                val p = Backdrop.Photo("/p", 1L, dim, PhotoBlur.LIGHT, avg)
+                val t = ThemeGallery.photoLook(p)
+                looks += t.isDark
+                val name = "#%08X dim $dim".format(avg)
+                // the slider only darkens, a little at each step: nothing jumps while it is dragged
+                if (p.keep > lastKeep + 1e-6f) bad += "$name: lighter than at the dim before"
+                if (lastKeep <= 1f && lastKeep - p.keep > 0.011f) bad += "$name: jumps by ${lastKeep - p.keep}"
+                lastKeep = p.keep
+                val ground = KeyboardThemes.luminance(p.dimmedAverage)
+                if (!t.isDark && ground < PhotoDim.LIGHT_FLOOR - 0.01) bad += "$name: light keys over a ground of %.3f".format(ground)
+                if (t.isDark && ground > PhotoDim.DARK_CEILING + 0.01) bad += "$name: dark keys over a ground of %.3f".format(ground)
+                for (rule in ThemeContrast.check(t)) if (!rule.ok) bad += "$name: ${rule.what} %.2f:1 (needs %.1f)".format(rule.ratio, rule.required)
+            }
+            if (looks.size != 1) bad += "#%08X: light and dark keys within one photo".format(avg)
+        }
+        assertTrue(bad.isEmpty(), bad.size.toString() + " problems:\n" + bad.take(40).joinToString("\n"))
+        // both looks occur, and the line between them is the photo's own brightness
+        assertTrue(!ThemeGallery.photoLook(Backdrop.Photo("/p", 1L, 80, PhotoBlur.LIGHT, 0xFFEFEFEF.toInt())).isDark)
+        assertTrue(ThemeGallery.photoLook(Backdrop.Photo("/p", 1L, 20, PhotoBlur.LIGHT, 0xFF505050.toInt())).isDark)
+    }
+
+    @Test
+    fun aBrightPhotoAtTheMiddleDimIsLightGlassOverALightGround() {
+        // the case that looked muddy: a bright photo at dim 40 once got dark glass over grey
+        for (avg in listOf(0xFFE8E4DC, 0xFFBFD8F0, 0xFFF4E0B0)) {
+            val p = Backdrop.Photo("/p", 1L, 40, PhotoBlur.LIGHT, avg.toInt())
+            val t = ThemeGallery.photoLook(p)
+            assertTrue(!t.isDark, "#%X: light glass".format(avg))
+            assertTrue(KeyboardThemes.luminance(p.dimmedAverage) >= PhotoDim.LIGHT_FLOOR)
+        }
     }
 
     @Test

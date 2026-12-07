@@ -26,6 +26,15 @@ interface PhotoSource {
 
     /** Prepares [b]'s picture off the main thread and calls [done] on the main thread with it (null when there is none). */
     fun load(b: Backdrop.Photo, done: (Bitmap?) -> Unit)
+
+    /** Tells [user] (held weakly) when the decoded picture is dropped, so it lets go of its own reference too. */
+    fun watch(user: PhotoUser) = Unit
+}
+
+/** Something that draws a picture from a [PhotoSource] and must let go of it when the source drops it. */
+interface PhotoUser {
+    /** The source dropped its picture (memory is short, the keyboard is hidden, or the photo is gone): drop yours. Main thread. */
+    fun photoDropped()
 }
 
 /**
@@ -36,7 +45,8 @@ interface PhotoSource {
  * the phone. [remove] deletes it; leaving the gallery with another theme chosen does that too (see ThemeChoice).
  *
  * The keyboard draws it from one decoded picture per blur level, prepared on a background thread ([load]) and dropped when
- * the system asks for memory; the dim is applied as it is drawn, so moving the Dim slider decodes nothing.
+ * the keyboard is hidden or the system asks for memory; the dim is applied as it is drawn, so moving the Dim slider decodes
+ * nothing.
  */
 object PhotoThemeStore : PhotoSource {
     private const val DIR = "theme"
@@ -226,6 +236,16 @@ object PhotoThemeStore : PhotoSource {
     private var loading: Key? = null
     private val waiting = ArrayList<kotlin.Pair<Key, (Bitmap?) -> Unit>>()
 
+    /** Counts the drops: a decode that was under way when the picture was dropped or removed is not kept. */
+    private var generation = 0L
+
+    /** The drawables that hold the picture (weakly: a closed settings screen's preview goes away by itself). */
+    private val users: MutableSet<PhotoUser> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+
+    override fun watch(user: PhotoUser) {
+        synchronized(this) { users += user }
+    }
+
     /** Runs the decoding: one background thread, started when needed and ended a few seconds after the last job. */
     internal var executor: Executor = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue())
 
@@ -236,17 +256,20 @@ object PhotoThemeStore : PhotoSource {
 
     override fun load(b: Backdrop.Photo, done: (Bitmap?) -> Unit) {
         val key = keyOf(b)
+        val gen: Long
         synchronized(this) {
             base?.let { if (it.first == key) { val bmp = it.second; deliver { done(bmp) }; return } }
             waiting += key to done
             if (loading == key) return
             loading = key
+            gen = generation
         }
         executor.execute {
             val bmp = decode(b)
             val callbacks: List<(Bitmap?) -> Unit>
             synchronized(this) {
-                if (bmp != null) base = key to bmp
+                // dropped or removed meanwhile: hand it to those who asked, but do not keep it
+                if (bmp != null && generation == gen) base = key to bmp
                 if (loading == key) loading = null
                 callbacks = waiting.filter { it.first == key }.map { it.second }
                 waiting.removeAll { it.first == key }
@@ -278,15 +301,23 @@ object PhotoThemeStore : PhotoSource {
         return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     }
 
-    /** Forgets the decoded picture (the views keep theirs until they are drawn with another). */
+    /** Forgets the decoded picture, and has every drawable that holds it let go too (they ask again when next drawn). */
     internal fun drop() {
-        synchronized(this) { base = null }
+        val holders: List<PhotoUser>
+        synchronized(this) {
+            base = null
+            loading = null
+            generation++
+            // walked with the iterator: an entry the collector clears meanwhile is skipped, not a failure
+            holders = ArrayList<PhotoUser>().also { list -> for (u in users) list += u }
+        }
+        if (holders.isNotEmpty()) deliver { for (u in holders) u.photoDropped() }
     }
 
     /** The application the memory callback is registered with (one per process; tests make a new one each time). */
     private var watching: java.lang.ref.WeakReference<Context>? = null
 
-    /** Drops the decoded picture when the system is short of memory or the keyboard has been in the background a while. */
+    /** Drops the decoded picture when the keyboard is hidden or the system is short of memory. */
     private fun watchMemory(context: Context) {
         val app = context.applicationContext
         if (watching?.get() === app) return
@@ -301,9 +332,12 @@ object PhotoThemeStore : PhotoSource {
         })
     }
 
-    /** UI_HIDDEN (the keyboard just went away) keeps it, so showing the keyboard again draws at once; anything stronger drops it. */
+    /**
+     * UI_HIDDEN (the keyboard went away) and anything stronger drop it: a hidden keyboard holds no picture, and showing it
+     * again decodes the photo afresh (the plain colour shows for that moment). RUNNING_MODERATE keeps it.
+     */
     @Suppress("DEPRECATION")
     internal fun shouldDrop(level: Int): Boolean =
-        level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+        level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
             level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 }

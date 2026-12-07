@@ -145,14 +145,17 @@ object PhotoProcessing {
         }
     }
 
-    /** Darkens every pixel towards black by [percent] (0..100): what [Backdrop.Photo.samples] promises. */
-    fun dim(px: IntArray, percent: Int) {
-        val keep = (100 - percent.coerceIn(0, 100)) * 256 / 100
+    /**
+     * Darkens every pixel as the drawable's filter does: each channel times [keep] ([Backdrop.Photo.keep]), what
+     * [Backdrop.Photo.samples] promises.
+     */
+    fun dim(px: IntArray, keep: Float) {
+        val k = (keep * 255f + 0.5f).toInt().coerceIn(0, 255)
         for (i in px.indices) {
             val c = px[i]
-            val r = (((c shr 16) and 0xFF) * keep) shr 8
-            val g = (((c shr 8) and 0xFF) * keep) shr 8
-            val b = ((c and 0xFF) * keep) shr 8
+            val r = ((c shr 16) and 0xFF) * k / 255
+            val g = ((c shr 8) and 0xFF) * k / 255
+            val b = (c and 0xFF) * k / 255
             px[i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
         }
     }

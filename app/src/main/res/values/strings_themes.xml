@@ -82,6 +82,7 @@
     <string name="ui_th_photo_working">Preparing your photo…</string>
     <string name="ui_th_photo_unreadable">That picture could not be opened. Try another one.</string>
     <string name="ui_th_photo_too_small">That picture is too small or too thin. Pick one at least 256 pixels wide and 64 high.</string>
+    <string name="ui_th_photo_no_picker">No app on this phone can pick a photo.</string>
     <string name="ui_th_photo_too_large">That picture is too large to open. Try another one.</string>
 
     <string name="ui_th_search_corners">Square, small, medium or round keys.</string>

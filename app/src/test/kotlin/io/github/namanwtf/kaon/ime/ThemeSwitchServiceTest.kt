@@ -226,12 +226,9 @@ class ThemeSwitchServiceTest {
         try {
             for (g in ThemeGallery.all) {
                 val runs: List<Pair<String, () -> Unit>> = when {
-                    g.id == ThemeGallery.PHOTO -> listOf(
-                        "bright photo, dim 20" to { usePhoto(true, 20) },
-                        "bright photo, dim 40" to { usePhoto(true) },
-                        "dark photo, dim 40" to { usePhoto(false) },
-                        "dark photo, dim 80" to { usePhoto(false, 80) },
-                    )
+                    g.id == ThemeGallery.PHOTO -> listOf(true, false).flatMap { bright ->
+                        listOf(20, 40, 60, 80).map { dim -> "${if (bright) "bright" else "dark"} photo, dim $dim" to { usePhoto(bright, dim) } }
+                    }
                     g.look == io.github.namanwtf.kaon.keyboard.theme.ThemeLook.FOLLOWS_MODE ->
                         listOf("light" to { prefs.themeMode = ThemeMode.LIGHT; prefs.keyboardTheme = g.id }, "dark" to { prefs.themeMode = ThemeMode.DARK; prefs.keyboardTheme = g.id })
                     else -> listOf("" to { prefs.keyboardTheme = g.id })

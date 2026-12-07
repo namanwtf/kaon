@@ -22,9 +22,42 @@ object ThemeChoice {
     /** Whether the Material You switch also changes the keyboard: only for a user who never chose a theme (0.1.8's look). */
     fun dynamicMovesKeyboard(prefs: KaonPrefs): Boolean = prefs.keyboardTheme.isBlank()
 
+    /** Appearance or Themes pages on screen now, in every settings window of this process. */
+    private val themePagesShown = java.util.concurrent.atomic.AtomicInteger(0)
+    private val startTidied = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** A settings window shows (+1) or stops showing (-1) Appearance or Themes. */
+    fun themePages(delta: Int) {
+        themePagesShown.addAndGet(delta)
+    }
+
     /**
-     * Deletes the stored photo when it is not in use and nothing is bringing in a new one: called when the user leaves the
-     * gallery, so a photo they browsed away from is not kept. Returns whether it deleted one.
+     * The user went from Appearance or Themes to another page of the settings: the photo is deleted if it is not in use, and
+     * no other settings window still shows those pages. Returns whether it deleted one.
+     */
+    fun leftThemePages(context: Context, prefs: KaonPrefs): Boolean =
+        if (themePagesShown.get() > 0) false else tidy(context, prefs)
+
+    /**
+     * The settings app starts afresh (once per process): a photo left unused last time is deleted, unless the app opens on
+     * Appearance or Themes, where the user may still be trying it (then leaving those pages tidies it). Returns whether it
+     * deleted one.
+     */
+    fun atColdStart(context: Context, prefs: KaonPrefs, onThemePages: Boolean): Boolean {
+        if (!startTidied.compareAndSet(false, true) || onThemePages) return false
+        return tidy(context, prefs)
+    }
+
+    /** Forgets the process's state above (tests start each case as a fresh process would). */
+    internal fun resetForTest() {
+        themePagesShown.set(0)
+        startTidied.set(false)
+    }
+
+    /**
+     * Deletes the stored photo when it is not in use and nothing is bringing in a new one, so a photo the user browsed away
+     * from is not kept. Called only by [leftThemePages] and [atColdStart]: leaving the app (to try a theme in a chat) keeps
+     * it. Returns whether it deleted one.
      */
     fun tidy(context: Context, prefs: KaonPrefs): Boolean {
         if (prefs.keyboardTheme == ThemeGallery.PHOTO || PhotoImport.busy) return false

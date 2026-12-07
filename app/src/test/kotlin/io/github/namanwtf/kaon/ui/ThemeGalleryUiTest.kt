@@ -75,6 +75,7 @@ class ThemeGalleryUiTest {
         context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         PhotoThemeStore.remove(context)
         prefs = KaonPrefs.from(context)
+        ThemeChoice.resetForTest()
     }
 
     private fun tile(id: String) = rule.onNodeWithTag(THEME_TILE_TAG + id).performScrollTo()
@@ -204,15 +205,68 @@ class ThemeGalleryUiTest {
         }
     }
 
+    private fun tileWidth(id: String): Float = tile(id).fetchSemanticsNode().boundsInRoot.width
+
     @Test
-    fun noFamilyLeavesOneTileAloneWhereAnotherCountFits() {
-        assertEquals(3, io.github.namanwtf.kaon.ui.screens.columnsFor(3, base = 2, fit = 3), "Material You: three in a row")
-        assertEquals(2, io.github.namanwtf.kaon.ui.screens.columnsFor(3, base = 2, fit = 2), "no room for three: as before")
-        assertEquals(2, io.github.namanwtf.kaon.ui.screens.columnsFor(6, base = 2, fit = 3))
-        assertEquals(2, io.github.namanwtf.kaon.ui.screens.columnsFor(4, base = 2, fit = 3))
-        assertEquals(4, io.github.namanwtf.kaon.ui.screens.columnsFor(7, base = 3, fit = 5))
-        assertEquals(3, io.github.namanwtf.kaon.ui.screens.columnsFor(5, base = 3, fit = 5), "two on the last row is fine")
-        assertEquals(2, io.github.namanwtf.kaon.ui.screens.columnsFor(1, base = 2, fit = 3), "a family of one is not stretched")
+    fun everyFamilyHasAsManyTilesInARow() {
+        screen(light)
+        // Material You's three, Kaon's two and the solid colours: one tile width for all
+        val widths = listOf(ThemeGallery.MATERIAL_YOU, ThemeGallery.KAON, "sage", "aurora", "black_outline", "dunes", ThemeGallery.PHOTO).associateWith { tileWidth(it) }
+        val first = widths.values.first()
+        for ((id, w) in widths) assertTrue(kotlin.math.abs(w - first) <= 1f, "$id is $w px wide, the others $first: $widths")
+    }
+
+    /** The short row's tiles on Appearance (the gallery is not on that page). */
+    private fun quickTiles() = rule.onAllNodes(SemanticsMatcher("a theme tile") { n ->
+        n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(THEME_TILE_TAG) == true
+    }).fetchSemanticsNodes()
+
+    @Test
+    fun theShortRowNeverBreaksANameOnTheCoverScreen() {
+        // the owner's cover screen (411 dp), with the longest name in use and marked: "Wallpaper" (Material You)
+        appearance(light)
+        tile(ThemeGallery.MATERIAL_YOU).assertIsSelected()
+        val tiles = quickTiles()
+        assertEquals(3, tiles.size, "three themes where four would leave too little room for a name")
+        val heights = tiles.map { it.boundsInRoot.height }
+        assertTrue(heights.all { kotlin.math.abs(it - heights.first()) <= 1f }, "every name on one line: $heights")
+        assertEquals(3, io.github.namanwtf.kaon.ui.screens.quickCells(380.dp))
+        assertEquals(4, io.github.namanwtf.kaon.ui.screens.quickCells(620.dp), "the inner screen has room for four")
+        shot("appearance_cover_411dp")
+    }
+
+    private fun assertShortRowOnOneLine(count: Int) {
+        tile(ThemeGallery.MATERIAL_YOU).assertIsSelected()
+        val tiles = quickTiles()
+        assertEquals(count, tiles.size)
+        val heights = tiles.map { it.boundsInRoot.height }
+        // a name on two lines would add a whole line (16 dp or more); a dp of rounding is not that
+        val slack = with(rule.density) { 4.dp.toPx() }
+        assertTrue(heights.all { kotlin.math.abs(it - heights.first()) <= slack }, "every name on one line: $heights")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp-xxhdpi")
+    fun theShortRowNeverBreaksANameOnASmallPhone() {
+        appearance(light)
+        assertShortRowOnOneLine(3)
+        shot("appearance_phone_360dp")
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun theShortRowNeverBreaksANameWithLargeText() {
+        appearance(dark)
+        assertShortRowOnOneLine(3)
+        shot("appearance_320dp_large_text")
+    }
+
+    @Test
+    @Config(qualifiers = "w673dp-h841dp-xxhdpi")
+    fun theInnerScreenShowsFourThemesToTry() {
+        appearance(light)
+        assertShortRowOnOneLine(4)
+        shot("appearance_inner_673dp")
     }
 
     @Test

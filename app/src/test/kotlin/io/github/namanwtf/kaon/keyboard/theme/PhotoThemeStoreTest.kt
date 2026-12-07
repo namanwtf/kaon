@@ -139,11 +139,13 @@ class PhotoThemeStoreTest {
         val photo = PhotoThemeStore.backdrop(context, 0, PhotoBlur.LIGHT)!!
         val d = BackdropDrawable()
         var invalidated = 0
-        d.callback = object : android.graphics.drawable.Drawable.Callback {
+        // a drawable holds its callback weakly (as a view would be held): keep it here for the whole test
+        val callback = object : android.graphics.drawable.Drawable.Callback {
             override fun invalidateDrawable(who: android.graphics.drawable.Drawable) { invalidated++ }
             override fun scheduleDrawable(who: android.graphics.drawable.Drawable, what: Runnable, `when`: Long) = Unit
             override fun unscheduleDrawable(who: android.graphics.drawable.Drawable, what: Runnable) = Unit
         }
+        d.callback = callback
         d.setBounds(0, 0, 400, 200)
         d.set(photo, 0xFF102030.toInt())
         assertTrue(d.waiting, "asked for, not decoded here")
@@ -156,6 +158,7 @@ class PhotoThemeStoreTest {
         val px = drawn(d).getPixel(5, 5)
         val expected = 200 * photo.keep
         assertTrue(kotlin.math.abs(Color.blue(px) - expected) < 12, "the photo is drawn: ${Integer.toHexString(px)}")
+        assertTrue(d.callback === callback)
     }
 
     @Test
@@ -168,14 +171,18 @@ class PhotoThemeStoreTest {
         runJobs()
         val full = Color.blue(drawn(d).getPixel(5, 5)) / bright.keep
         val prepared = d.prepared
-        d.set(bright.copy(dimPercent = 50), Color.BLACK)
+        val mid = bright.copy(dimPercent = 50)
+        d.set(mid, Color.BLACK)
         assertEquals(0, jobs.size, "no decode for a new dim")
         assertEquals(prepared, d.prepared, "nothing prepared again")
         val half = Color.blue(drawn(d).getPixel(5, 5))
-        assertTrue(kotlin.math.abs(half - full / 2) <= 3, "dimmed by half at draw: $full -> $half")
-        d.set(bright.copy(dimPercent = 80), Color.BLACK)
-        val fifth = Color.blue(drawn(d).getPixel(5, 5))
-        assertTrue(kotlin.math.abs(fifth - full / 5) <= 3, "dimmed by 80 % at draw: $full -> $fifth")
+        assertTrue(mid.keep < bright.keep)
+        assertTrue(kotlin.math.abs(half - full * mid.keep) <= 3, "dimmed at draw: $full -> $half (keeps ${mid.keep})")
+        val most = bright.copy(dimPercent = 80)
+        d.set(most, Color.BLACK)
+        val darkest = Color.blue(drawn(d).getPixel(5, 5))
+        assertTrue(kotlin.math.abs(darkest - full * most.keep) <= 3, "dimmed most at draw: $full -> $darkest (keeps ${most.keep})")
+        assertTrue(darkest < half)
     }
 
     @Test
@@ -197,12 +204,49 @@ class PhotoThemeStoreTest {
         runJobs()
         assertTrue(assertNotNull(strong).width <= 1080 / 8 + 1, "a strong blur is drawn from a small picture: ${strong!!.width}")
         assertNull(PhotoThemeStore.cached(light), "only one decoded picture is kept")
-        assertFalse(PhotoThemeStore.shouldDrop(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN), "kept while only hidden")
+        assertFalse(PhotoThemeStore.shouldDrop(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE))
         assertTrue(PhotoThemeStore.shouldDrop(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND))
         @Suppress("DEPRECATION")
         assertTrue(PhotoThemeStore.shouldDrop(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL))
         (context.applicationContext as android.app.Application).onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
         assertNull(PhotoThemeStore.cached(light.copy(blur = PhotoBlur.STRONG)), "dropped when the system asks for memory")
+    }
+
+    @Test
+    fun aDecodeUnderWayWhenThePictureIsDroppedIsNotKept() {
+        import(png(1600, 900))
+        val light = PhotoThemeStore.backdrop(context, 20, PhotoBlur.LIGHT)!!
+        var got: Bitmap? = null
+        PhotoThemeStore.load(light) { got = it }
+        // dropped (or the photo removed) while the decode runs: the late result must not come back as the cached picture
+        PhotoThemeStore.drop()
+        assertEquals(1, runJobs())
+        assertNotNull(got, "the view that asked still gets it")
+        assertNull(PhotoThemeStore.cached(light), "but it is not kept after the drop")
+        // asked again: decoded again and kept
+        PhotoThemeStore.load(light) { }
+        assertEquals(1, runJobs())
+        assertNotNull(PhotoThemeStore.cached(light))
+    }
+
+    @Test
+    fun aHiddenKeyboardHoldsNoPictureAndDecodesItAgainWhenShown() {
+        import(png(1600, 900))
+        val photo = PhotoThemeStore.backdrop(context, 0, PhotoBlur.LIGHT)!!
+        val d = BackdropDrawable()
+        d.setBounds(0, 0, 400, 200)
+        d.set(photo, 0xFF102030.toInt())
+        runJobs()
+        val photoPixel = drawn(d).getPixel(5, 5)
+        assertTrue(Color.blue(photoPixel) > Color.red(photoPixel) + 30, "the photo is drawn: ${Integer.toHexString(photoPixel)}")
+        // the keyboard goes away: the process's UI is hidden
+        (context.applicationContext as android.app.Application).onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        assertNull(PhotoThemeStore.cached(photo), "the store let go of it")
+        assertEquals(0, jobs.size, "nothing is decoded while hidden")
+        // shown again: drawn plain for a moment, decoded once, then the photo
+        assertEquals(0xFF102030.toInt(), drawn(d).getPixel(5, 5), "the drawable let go of it too")
+        assertEquals(1, runJobs(), "decoded again when shown")
+        assertEquals(photoPixel, drawn(d).getPixel(5, 5), "and drawn as before")
     }
 
     @Test

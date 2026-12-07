@@ -47,6 +47,22 @@ object PhotoImport {
     private val scope = CoroutineScope(SupervisorJob())
     private var job: Job? = null
 
+    /**
+     * Opens the photo picker through [launch]. If it cannot open (no app to pick with, or the launcher is gone), [picking]
+     * does not stay on, which would keep a photo from ever being tidied away, and the user is told. Returns whether it opened.
+     */
+    fun pick(launch: () -> Unit): Boolean {
+        picking = true
+        return try {
+            launch()
+            true
+        } catch (e: RuntimeException) {
+            picking = false
+            mutableState.value = State.Failed(R.string.ui_th_photo_no_picker)
+            false
+        }
+    }
+
     /** Imports [uri] and uses it. */
     fun start(context: Context, prefs: KaonPrefs, uri: Uri): Job {
         val app = context.applicationContext
