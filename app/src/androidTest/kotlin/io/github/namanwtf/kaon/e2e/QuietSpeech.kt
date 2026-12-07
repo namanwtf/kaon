@@ -103,7 +103,7 @@ object QuietSpeech {
             for (i in 0 until n) {
                 if (probs[i] >= 0.5f) speech++
                 if (probs[i] > max) max = probs[i]
-                val p = if (boost && i < gain.frames) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech) else probs[i]
+                val p = if (boost && i < gain.frames) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech, gain.frameSyllableOnset(i)) else probs[i]
                 val e = if (boost && talker.takeStart()) ep.forceStart() else ep.onFrame(p)
                 val ms = (f + i) * frame / 16
                 if (e == Endpointer.Event.SPEECH_STARTED) starts += ms

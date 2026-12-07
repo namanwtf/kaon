@@ -234,8 +234,8 @@ class DictationSession(
         val gain = if (config.quietSpeech) SpeechGain(frame) else null
         val talker = if (config.quietSpeech) TalkerGate() else null
         val preroll = endpointer.prerollSamples(frame)
-        // with the gain a start can wait for its syllable to fall again (TalkerGate): keep a little more from before it
-        val waitingKeep = if (talker != null) preroll + TalkerGate.PREROLL_EXTRA_MS * SAMPLE_RATE / 1000 else preroll
+        // with the gain a start can come after the phrase's first syllable (TalkerGate.startBack): keep enough to reach back to it
+        val waitingKeep = if (talker != null) preroll + TalkerGate.MAX_BACK * frame else preroll
         val maxSamples = config.maxSeconds.toLong() * SAMPLE_RATE
         val firstPartial = config.partialFirstMs * SAMPLE_RATE / 1000
         val stepPartial = config.partialStepMs * SAMPLE_RATE / 1000
@@ -281,25 +281,27 @@ class DictationSession(
             buffer.append(chunk, n)
 
             var event = Endpointer.Event.NONE
-            var forced = false
+            var forced = -1 // the frame of a start TalkerGate asked for
             for (i in 0 until got) {
                 // with the gain: what it lifted starts an utterance only after a syllable, and sound well under the user's own voice
                 // neither keeps one open nor starts the next (TalkerGate)
                 val p = if (gain != null && talker != null && i < gain.frames) {
-                    talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), endpointer.inSpeech)
+                    talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), endpointer.inSpeech, gain.frameSyllableOnset(i))
                 } else {
                     probs[i]
                 }
                 val force = talker != null && talker.takeStart()
-                if (force) forced = true
+                if (force) forced = i
                 val e = if (force) endpointer.forceStart() else endpointer.onFrame(p)
                 if (e != Endpointer.Event.NONE) { event = e; break }
             }
 
             when (event) {
                 Endpointer.Event.SPEECH_STARTED -> {
-                    // an ordinary start keeps what 0.1.7 kept before it; one that waited for its syllable keeps the extra
-                    if (!forced) buffer.keepLast(preroll + n)
+                    // an ordinary start keeps what 0.1.7 kept before it; one TalkerGate asked for keeps the same from where its
+                    // phrase began
+                    val back = if (forced >= 0 && talker != null) (talker.startBack - forced).coerceAtLeast(0) * frame else 0
+                    buffer.keepLast(preroll + back + n)
                     emit { listener.onSpeechStarted() }
                 }
                 Endpointer.Event.SPEECH_ENDED, Endpointer.Event.MAX_LENGTH -> {

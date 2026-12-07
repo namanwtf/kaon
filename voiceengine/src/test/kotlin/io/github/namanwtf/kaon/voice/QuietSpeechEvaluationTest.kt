@@ -77,13 +77,13 @@ class QuietSpeechEvaluationTest {
             val got = vad.process(chunk, chunk.size, probs)
             for (i in 0 until got) {
                 val fi = f0 + i
-                val p = if (boost) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech) else probs[i]
+                val p = if (boost) talker.filter(probs[i], gain.frameLevel(i), gain.frameGain(i), gain.frameSyllable(i), ep.inSpeech, gain.frameSyllableOnset(i)) else probs[i]
                 val force = boost && talker.takeStart()
                 val e = if (force) ep.forceStart() else ep.onFrame(p)
                 if (e == Endpointer.Event.SPEECH_STARTED) {
                     if (start == null) start = fi
-                    // a start that waited for its syllable keeps 320 ms more from before it
-                    uttStart = (fi - preroll - if (force) TalkerGate.PREROLL_EXTRA_MS / cfg.frameMs else 0).coerceAtLeast(0)
+                    // a start TalkerGate asked for keeps the same from where its phrase began
+                    uttStart = (fi - preroll - if (force) talker.startBack else 0).coerceAtLeast(0)
                 }
                 if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) {
                     if (firstEnd == null) firstEnd = fi

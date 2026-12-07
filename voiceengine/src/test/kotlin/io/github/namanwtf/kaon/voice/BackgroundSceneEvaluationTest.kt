@@ -60,7 +60,6 @@ class BackgroundSceneEvaluationTest {
         val ends = ArrayList<Int>()
         val covered = BooleanArray(scene.size / frame)
         val preroll = 13 // frames the session keeps before a start (320 ms and the three start frames)
-        val extra = TalkerGate.PREROLL_EXTRA_MS / 32
         var uttStart = 0
         var highest = 1f
         var f0 = 0
@@ -74,11 +73,11 @@ class BackgroundSceneEvaluationTest {
             }
             val got = vad.process(chunk, chunk.size, probs)
             for (i in 0 until got) {
-                val p = if (mode == Mode.NOW) talker.filter(probs[i], now.frameLevel(i), now.frameGain(i), now.frameSyllable(i), ep.inSpeech) else probs[i]
+                val p = if (mode == Mode.NOW) talker.filter(probs[i], now.frameLevel(i), now.frameGain(i), now.frameSyllable(i), ep.inSpeech, now.frameSyllableOnset(i)) else probs[i]
                 val force = mode == Mode.NOW && talker.takeStart()
                 val e = if (force) ep.forceStart() else ep.onFrame(p)
                 val fi = f0 + i
-                if (e == Endpointer.Event.SPEECH_STARTED) { starts += fi * 32; uttStart = maxOf(0, fi - preroll - if (force) extra else 0) }
+                if (e == Endpointer.Event.SPEECH_STARTED) { starts += fi * 32; uttStart = maxOf(0, fi - preroll - if (force) talker.startBack else 0) }
                 if (e == Endpointer.Event.SPEECH_ENDED || e == Endpointer.Event.MAX_LENGTH) {
                     ends += fi * 32
                     for (k in uttStart..fi) covered[k] = true
