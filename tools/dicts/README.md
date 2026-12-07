@@ -13,7 +13,13 @@ venv/bin/python build_dicts.py --langs en,de    # a subset
 Outputs: `<lang>.kdic` for 35 languages (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
 plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which `build_hinglish.py` builds, called last by
 `build_dicts.py`; see the last section), `manifest.tsv` (words, bytes, sha-256) and the hand-written
-`NOTICE.txt` next to them. Total about 10.5 MB; `en.kdic` is 566 KB (60 035 words).
+`NOTICE.txt` next to them. Total about 10.5 MB; `en.kdic` is 609 KB (60 035 words; 566 KB in 0.1.6, before the per-letter
+followers and the chat pairs of 0.1.7).
+
+`build_dicts.py --check --langs en,hi-latn` rebuilds the given languages into a temporary folder and compares them with
+`manifest.tsv` (exit 1 on a difference); CI runs it for English and Hinglish, the two built from hand-written lists, so a list
+changed without its dictionary (or the other way round) fails the build. Every other language also rebuilds to the same bytes
+(checked for 0.1.7).
 
 ## Pipeline
 
@@ -49,13 +55,42 @@ plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which 
    `i` and every `i'...` get the capitalisation flag, so "im" becomes "I'm". **Names that are also ordinary lower-case
    words stay out of the list** (mars, mason, ken, joe, sam, leo, ben, dan, mike, harry, tom, tony, led, ram, un, hr...):
    a listed entry is capitalised whenever it is typed in lower case, and `CorrectnessRegressionTest` checks the words.
-7. **English next-word table**: from the 243 342 Google Books bigrams in symspellpy's data file: both words must be in
-   our dictionary and not offensive; the 15 000 most frequent first words keep their 6 most frequent followers
-   (probability = count / total of the kept followers). Then merged with `curated/en_bigrams.txt` (about 100 lines of
-   conversational pairs and sentence starters I wrote, CC0). **This is book text, not chat**: "i am", "thank you" and
-   "of the" are right, but it has no apostrophes ("i'm") and the curated table only patches the most important gaps.
-   Other languages have no bigram table (wordfreq has no bigram data); next-word prediction there comes from the user's
-   own history only.
+7. **English next-word table**: from the 243 342 bigrams in symspellpy's data file (said to come from Google Books, but
+   it is full of web spam: "free porn", "hot teens", "cheap viagra", "my products"): both words must be in our dictionary
+   and not offensive; the 15 000 most frequent first words keep their 6 most frequent followers (probability = count /
+   total of all followers of the word in that file), plus, since 0.1.7, the most frequent follower of each further first
+   letter if it has at least 1 % of the followers (`EXTRA_MIN_SHARE`): the flick-up keys show the best next word per
+   letter, so the table must know more than the six best overall.
+   * **Never unprompted** (`curated/never_unprompted.txt`, CC0, about 200 words): sexual words, identity words (gay,
+     lesbian, black, asian, muslim, ...), drug, gambling and loan spam, and web-page words (products, download, site,
+     eligibility, customers...)
+     are never the next word of a pair or a sentence start: those pairs are dropped (the next follower moves up). They
+     stay ordinary words (typing their letters completes them) and the user's own pairs can still bring them back; the
+     keyboard holds the same list (`UnpromptedWords.kt`, kept equal by `UnpromptedWordsTest`) so older dictionaries are
+     covered too.
+   * **Spam magnets**: a word with 2 or more never-list words among its 30 most frequent followers in the source (311
+     words: "hot", "free", "cute", "dog", "movie", "wife", "home", ...) keeps only followers among the 1 000 most frequent
+     words that are not spam magnets themselves, and no per-letter extras: what else follows it in the source is the same
+     pages' vocabulary ("hot girls", "nice site"). A list and this rule rather than a statistical spam score: ranking
+     followers by how many contexts they follow for their frequency flags "information", "services", "schools" as
+     readily as "porn" (checked on this file).
+   * Then merged with `curated/en_bigrams.txt` (about 100 lines of conversational pairs and sentence starters written for
+     Kaon, CC0; merged into the six best). The sentence starters (its `^` line, 64 words ordered by how commonly they start
+     a message, a judgement, not a count) get weights that fall smoothly along the list (0.5 x 0.9^rank, at least 0.01,
+     reached from the 39th word on), so the order counts all the way down. These weights also order the strip's words at
+     the start of a sentence (`PredictionEngine.nextWords` with nothing typed: I, The, It) and the starters' bonus of the
+     0.1.6 flick rule; they did not change `predict()` with letters typed, which does not read the starters.
+   * And `curated/en_chat_pairs.txt` (CC0, written for Kaon in 0.1.7): for 146 of the words messages use most, the words
+     that commonly come next in a chat ("my: way phone mom friend", "be: there back late fine home"), every follower kept
+     with probability `max(0.03, 0.10 x 0.85^rank)` (`chat_p`): below the best book-text followers, so the strip's first
+     words hardly change, above the long tail, so the flick-up key of its letter gets it. It adds 892 bytes (most of its pairs
+     are in the book text already and only move up).
+
+   `en.kdic`'s bigram section is 233 011 bytes (189 257 in 0.1.6; the file 623 586 bytes, 579 832 in 0.1.6). **This is book and web text, not chat**: "i am", "thank you" and
+   "of the" are right, but it has no apostrophes ("i'm") and the curated tables only patch the most important gaps. Other
+   languages have no bigram table (wordfreq has no bigram data); next-word prediction there comes from the user's own
+   history only, and the flick-up keys with nothing typed show the language's most frequent words (Zipf 6.2 and up).
+   There are no word triples: none of the licensed sources has them (the bigram file is bigrams only).
 8. **Write and verify**: `kdic.write_kdic` writes the file, then the independent reader `kdic.KdicFile` decodes it and
    the build asserts that every word, frequency, flag, bigram and cased form round-trips and the list is sorted.
    The module tests (`./gradlew :prediction:test`) additionally load every shipped file with the Kotlin reader, check
@@ -107,8 +142,11 @@ Nothing from other keyboards' sources, dictionaries or emoji tables is used.
   (about a quarter of a Hinglish message is English, and English lists are headed by words Hindi grammar replaces), and
   articles, prepositions and auxiliaries (the, of, and, in...) with a further 35 %. Strings that are both (me, to, hi, is, main,
   bas) add the two parts. The conversational words of `chat_words.tsv` get 3 times their Wikipedia frequency. Words under
-  frequency 88 (zipf 2.75) are dropped: 55 859 words, 401 KB (English: 566 KB). The next-word table has followers for the 4 000
-  most frequent words only (it would be a third of the file otherwise).
+  frequency 88 (zipf 2.75) are dropped: 55 859 words, 401 KB (English: 609 KB). The next-word table has followers for the 4 000
+  most frequent words only (it would be a third of the file otherwise). It takes the English pairs from `en.kdic`, so the
+  never-unprompted list and the spam-magnet rule of step 7 reach it too, and it drops the listed words from its Hindi and
+  curated pairs as well. "kya hai" is listed first after "kya" in `curated/hinglish_bigrams.txt`, so the h key after "kya"
+  offers "hai" (0.1.7; it was "hua").
 * English floor: every English word with frequency 100 or more in `en.kdic` (zipf 3.1) is shipped with at least 109 (zipf 3.4,
   `PredictionConfig.validWordProtectZipf`). The 15 % share would otherwise put words like yay, noon, surf, rage or meta under
   the protection line, and the engine would turn them into the Hindi look-alikes yah, hoon, sirf, rahe, mera. Where a Hindi word
@@ -147,3 +185,21 @@ Devanagari Hindi for now (docs/VOICE.md). A romanised output would use the same
 rules (`hinglish_rules.variants`, first spelling) on the recognised text and run in the keyboard (no change to the add-on);
 it is feasible, but the rules give one spelling, English words said in a Hindi sentence come out in Devanagari from the
 recogniser and would need a Devanagari-to-English table, and the rules need to be ported to Kotlin.
+
+## Evaluation of the flick-up words (`eval/`)
+
+`PredictionEngine.flickWords` is measured by `FlickEvaluationTest` (module `:prediction`) on held-out text:
+
+* the spoken lines of Oscar Wilde's "The Importance of Being Earnest" (1895), Project Gutenberg eBook #844, public domain;
+  `eval/extract_play.py` turns the Gutenberg text into one sentence per line (the result, with the Gutenberg header and
+  licence removed, is `prediction/src/test/resources/flick_eval_play_en.txt`). Its first 40 % (the development part) set
+  the thresholds; the rest (the test part) was never used for tuning. It is a play of 1895: formal, not chat.
+* `flick_eval_chat_en.txt`: 119 everyday messages written for Kaon (CC0) before the thresholds were tuned.
+* `flick_eval_chat2_en.txt`: 151 more, written before `curated/en_chat_pairs.txt` and not changed afterwards.
+
+**Neither chat set is independent**: they were written by the same people who wrote the curated tables and chose the
+thresholds, so they share their idea of what a message looks like. Read their numbers as a check that the rules do what
+they are meant to on chat-like text, not as a neutral benchmark; the play is the only text nobody here wrote.
+
+The numbers are in `prediction/build/reports/prediction/flick-eval.txt` after a test run; `-Pkaon.tune=flick` prints the
+calibration table (key precision by estimated probability, on the development part).

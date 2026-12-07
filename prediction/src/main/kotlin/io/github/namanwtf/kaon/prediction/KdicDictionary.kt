@@ -152,10 +152,15 @@ class KdicDictionary private constructor(
         return out
     }
 
-    /** Likely first words of a sentence (empty if the dictionary has none), most likely first. */
-    fun sentenceStarters(): List<BigramFollower> =
-        List(startIds.size) { BigramFollower(wordAtId(startIds[it]), weightToProbability(startWeights[it])) }
-            .sortedByDescending { it.probability }
+    /** Likely first words of a sentence (empty if the dictionary has none), most likely first. Built once, then shared. */
+    fun sentenceStarters(): List<BigramFollower> = starters
+
+    private val starters: List<BigramFollower> by lazy {
+        java.util.Collections.unmodifiableList(
+            List(startIds.size) { BigramFollower(wordAtId(startIds[it]), weightToProbability(startWeights[it])) }
+                .sortedByDescending { it.probability },
+        )
+    }
 
     // ---------------------------------------------------------------------------------------------------------------
     // Node-level API used by the search code in this module

@@ -1,0 +1,122 @@
+# Held-out evaluation text for the flick-up words (FlickEvaluationTest): everyday chat messages written for Kaon
+# (CC0) before the contextual flick ranking was tuned, and not changed to fit it. All of it is test data.
+# Written by the same authors as the curated word tables, so not independent of them: a check, not a neutral benchmark.
+Hi, how are you doing today?
+I am on my way, will be there in ten minutes.
+Thank you so much for the help yesterday.
+Can you send me the file when you get a chance?
+I think we should leave a bit earlier tomorrow.
+Do you want to grab lunch later?
+Sorry I missed your call, I was in a meeting.
+Let me know when you are free.
+What time does the movie start?
+I will call you back in a few minutes.
+Are you coming to the party on Saturday?
+That sounds like a great idea.
+Please let me know if you need anything else.
+I don't know what happened to the car.
+We need to buy some milk and bread.
+How was your day at work?
+It was a long day but I am fine now.
+Happy birthday, have a wonderful day!
+Good morning, did you sleep well?
+I am going to the gym after work.
+Can we talk about this tomorrow morning?
+The meeting has been moved to next week.
+Just checking in to see how you are.
+I really like the new design of the app.
+Did you see the message I sent you?
+I have no idea where I left my keys.
+We are almost there, see you soon.
+Thanks for letting me know.
+I will be late for dinner tonight.
+Could you please pick up the kids from school?
+My phone is about to die, I will text you later.
+Is it going to rain this weekend?
+I love you and miss you a lot.
+The keyboard should work on both screens of the phone.
+Also I want the mic button on the right side of the bar.
+Right now it suggests random words on every key.
+It would be nice if the words made sense in the sentence.
+I tried the new version on my phone this morning.
+The swipe typing works well but the flick does not.
+Can you fix the backspace slide so it deletes the word?
+I need to finish this report by the end of the day.
+Let me check and get back to you.
+We should go out for a walk in the evening.
+What do you want for dinner tonight?
+I am so tired, I think I will go to bed early.
+Have you heard from your brother recently?
+I hope you feel better soon.
+Don't forget to bring your charger.
+Where are you right now?
+I just got home, what about you?
+It is really cold outside today.
+Do you know if the store is open on Sunday?
+I will send you the details in an email.
+That is exactly what I was thinking.
+We can meet at the coffee shop near the station.
+Please call me when you land.
+I am not sure if I can make it tonight.
+How much did you pay for the tickets?
+The train is running late again.
+Thank you for your patience.
+I would like to book a table for two.
+Can you help me with this problem?
+It was really nice to meet you.
+What are your plans for the weekend?
+I am looking forward to seeing you.
+Let me know what you think about it.
+We had a great time at the beach.
+I forgot to tell you about the meeting.
+Do you have time for a quick call?
+Sorry for the late reply.
+I will be there in about an hour.
+Is everything okay with you?
+My mom wants to know if you are coming.
+The kids are already asleep.
+I can't find my glasses anywhere.
+We need to talk about the budget for next month.
+Good night and sweet dreams.
+I am happy to help if you need me.
+Could you send me the address again?
+What did the doctor say?
+I think it is a good time to start.
+You are right, I should have asked first.
+I will try to finish it before the deadline.
+Can I borrow your car for the day?
+We are out of coffee again.
+Have a safe trip and let me know when you arrive.
+I just wanted to say thank you.
+Are you free for a call this afternoon?
+The battery lasts much longer after the update.
+Why is the app asking me to install another one?
+It does not work at all when I tap the mic.
+I want everything to be in one app.
+Please make sure the old settings still work.
+This is the best keyboard I have used so far.
+Let us meet at the same place as last time.
+I am working from home today.
+What a beautiful day it is.
+Do not worry about it, it is fine.
+I will see you at the office tomorrow.
+Can you believe how fast this year went by?
+I am sending you the photos from the trip.
+We should plan a trip together next summer.
+It is not a big deal, we can fix it later.
+How long will it take to get there?
+I need a few more days to think about it.
+Thank you for the lovely gift.
+Are you still at the airport?
+I have a lot of work to do this week.
+Do you want me to pick you up from the station?
+I am sorry to hear that.
+That was the funniest thing I have seen all day.
+Let me know if there is anything I can do.
+I will wait for you outside.
+Can you remind me to call the bank tomorrow?
+We just finished dinner, are you hungry?
+I think I left my wallet in your car.
+The weather has been crazy lately.
+I am really proud of you.
+See you next week then.

@@ -2,7 +2,9 @@
 # Format: "word: follower follower ..." most likely first. "^" is the start of a sentence.
 # The published book-text bigrams (see README) have no chat style and no apostrophes ("i'm", "don't");
 # this table fills the most important gaps. It is a fallback, not a language model.
-^: I The It We You My Thanks Hi Hey Hello Yes No Ok What How Can Please That This There He She They So But And Just
+# The "^" line is ordered by how often each word starts a message (most common first, a judgement, not a count); the
+# flick-up keys show these at the start of a sentence, so a letter with no common first word keeps its key empty.
+^: I The It We You Thanks Hi What How Can Do Please My So This That Yes No Ok Hey Hello Is Are Did Just Let Sorry Good Have But And Thank If When Where Why Also Oh Well Sure Maybe Not Now Yeah Okay Great Nice Will Should Could Would There He She They Our Your All After As Love Happy Hope Really
 i: am have think was will don't love can would need want know just got see
 i'm: not sorry going so a just on the at in
 i'll: be see do call send let try get check

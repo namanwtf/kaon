@@ -249,9 +249,10 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
     ok = {w for w in entries if not flags[w] & kdic.FLAG_OFFENSIVE}
     firsts = set(sorted(ok, key=lambda w: (-entries[w], w))[:BIGRAM_FIRSTS])
     table = collections.defaultdict(dict)
+    follower_ok = ok - build_dicts.never_unprompted()  # never offered unprompted (see curated/never_unprompted.txt)
 
     def put(a, b, p):
-        if a in firsts and b in ok and a != b:
+        if a in firsts and b in follower_ok and a != b:
             table[a][b] = max(table[a].get(b, 0.0), p)
 
     hi = collections.defaultdict(collections.Counter)
@@ -274,9 +275,9 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
         key = key.strip().lower()
         fols = [x.lower() for x in rest.split()]
         if key == "^":
-            starts = [(w, build_dicts._enc(max(0.12, 0.45 - 0.05 * i))) for i, w in enumerate([f for f in fols if f in ok])][:12]
+            starts = [(w, build_dicts._enc(max(0.12, 0.45 - 0.05 * i))) for i, w in enumerate([f for f in fols if f in follower_ok])][:12]
             continue
-        for i, w in enumerate(f for f in fols if f in ok):
+        for i, w in enumerate(f for f in fols if f in follower_ok):
             if key in firsts and w != key:
                 table[key][w] = max(table[key].get(w, 0.0), max(0.12, 0.5 - 0.07 * i))
     out = {}

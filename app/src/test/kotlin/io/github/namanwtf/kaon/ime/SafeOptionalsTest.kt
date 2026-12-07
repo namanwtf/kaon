@@ -33,11 +33,24 @@ class SafeOptionalsTest {
             override fun predict(request: SuggestionRequest, candidates: List<Candidate>): List<FlickWord> = throw LinkageError()
             override fun prepare(languageId: String) = throw IllegalStateException()
             override fun release() = throw OutOfMemoryError()
+            override fun setFillEveryKey(on: Boolean) = throw IllegalStateException()
         }
         val p = SafeFlickPredictor(inner)
         assertTrue(p.predict(request, emptyList()).isEmpty())
         p.prepare("en_qwerty")
         p.release()
+        p.setFillEveryKey(true)
+    }
+
+    @Test
+    fun theFillEveryKeySettingPassesThrough() {
+        var got: Boolean? = null
+        val p = SafeFlickPredictor(object : FlickPredictor {
+            override fun predict(request: SuggestionRequest, candidates: List<Candidate>): List<FlickWord> = emptyList()
+            override fun setFillEveryKey(on: Boolean) { got = on }
+        })
+        p.setFillEveryKey(true)
+        assertEquals(true, got)
     }
 
     @Test

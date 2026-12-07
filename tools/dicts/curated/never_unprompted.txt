@@ -1,0 +1,30 @@
+# Words never offered unprompted (written for Kaon, CC0): no word pair or sentence start of a shipped dictionary has one of
+# these as its next word, so the strip and the flick-up keys never put them there with nothing typed. They stay ordinary
+# dictionary words: typing their letters still completes and corrects them, and the user's own pairs (what they typed
+# themselves, twice or more) can still bring them back. The keyboard holds the same list (UnpromptedWords.kt, checked
+# against this file by a test), so dictionaries built before this list are covered too.
+# One word per line or several per line; lines starting with "#" are comments.
+
+# Sexual words and the vocabulary of web spam around them. The book-and-web bigram source (see README) holds pages of
+# "free porn", "hot teens", "cute teen", so these pairs come in by the hundred.
+porn porno porns pornography pornographic sex sexy sexual sexually sexuality nude nudes nudity naked xxx xx
+teen teens teenage penis penises vagina vaginas vulva clitoris orgasm orgasms erotic erotica fetish fetishes kinky
+bondage incest voyeur lingerie babes milf milfs hentai escort escorts hooker hookers stripper strippers webcam webcams
+busty blonde blondes booty boobs tits ass anal oral cock dick pussy cum horny masturbation masturbate ejaculation semen
+upskirt topless panties panty thong fucking fuck slut sluts whore whores bitch rape raped raping rapist gangbang
+threesome shemale tranny playboy adult adults knotting flashing pics mature dating hardcore softcore swingers
+
+# Identity words: who someone is is never a guess. They are offered once their letters are typed, never unprompted.
+gay gays lesbian lesbians bisexual homosexual homosexuals transgender transsexual trans queer
+black blacks white whites asian asians african africans ebony latina latinas latino latinos arab arabs negro
+jewish jew jews muslim muslims islamic christian christians hindu hindus sikh sikhs buddhist catholic catholics
+chinese japanese korean indian indians mexican mexicans russian russians
+
+# Drugs, gambling and money spam (the "cheap viagra", "online casino", "payday loans" pages).
+viagra cialis levitra tramadol xanax valium phentermine soma pharmacy pills casino casinos poker slots gambling
+betting roulette blackjack loans loan payday mortgage mortgages refinance
+
+# Web-page words: "my products", "free download", "hotels listings". Real words, but a page's menu, not a message.
+products download downloads ringtone ringtones wallpaper wallpapers mp3 torrent torrents keygen rapidshare
+listings directory hotels hosting domain domains shipping clips gallery galleries rentals site sites website websites
+webpage homepage eligibility customer customers recent

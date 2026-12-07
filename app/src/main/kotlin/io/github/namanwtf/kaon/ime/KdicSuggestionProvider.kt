@@ -198,16 +198,16 @@ class KdicSuggestionProvider(
     /**
      * The words for the strip between words: the word pairs of the dictionary and the user's own ([PredictionEngine.nextWords]),
      * best first. A word with fewer known followers than the strip has slots ("zebra") is topped up with the best words for
-     * this place in the sentence, the same ones the flick-up hints offer ([PredictionEngine.flickWords] with nothing typed:
-     * sentence starters, or frequent words that suit the word before), so the strip is not left half empty. Not in incognito
-     * fields: those keep exactly what the word pairs give.
+     * this place in the sentence ([PredictionEngine.fillerWords]: sentence starters, or the best word of each first letter
+     * with the pairs as a bonus, never a word of the never-unprompted list), so the strip is not left half empty. Not in
+     * incognito fields: those keep exactly what the word pairs give.
      */
     private fun nextWords(engine: PredictionEngine, request: SuggestionRequest, previous: String?, max: Int): List<Candidate> {
         val pairs = engine.nextWords(previous, max)
         if (pairs.size >= max || request.incognito) return pairs.map { Candidate(it.text, CandidateKind.NEXT_WORD) }
         val out = ArrayList<Candidate>(max)
         for (s in pairs) out += Candidate(s.text, CandidateKind.NEXT_WORD)
-        for (s in engine.flickWords("", previous, atSentenceStart = request.previousWords.isEmpty())) {
+        for (s in engine.fillerWords(previous, atSentenceStart = request.previousWords.isEmpty(), max = max + pairs.size)) {
             if (out.size >= max) break
             if (out.none { it.text.equals(s.text, ignoreCase = true) }) out += Candidate(s.text, CandidateKind.NEXT_WORD)
         }

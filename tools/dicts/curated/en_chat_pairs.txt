@@ -1,0 +1,151 @@
+# Hand-written chat next-word pairs for English (written for Kaon, CC0): for about 150 of the words that messages use most,
+# the words that commonly come next in a chat, most likely first. A judgement, not a count.
+# Unlike en_bigrams.txt (which is merged into the six best followers of a word), every follower listed here is kept, so the
+# flick-up keys can offer a sensible next word on more letters than the book-text pairs cover. See tools/dicts/README.md.
+# Format: "word: follower follower ...", lower case, the dictionary's spelling (apostrophes as in "don't").
+i: am have will think just was can love know need want don't got really hope feel miss guess told saw
+i'm: so not going sure on at in just home here good fine still almost really tired coming
+i'll: be call send let see text check try get ask take do have bring
+i've: been got never just had seen
+i'd: love like be rather say
+you: are can have know want should too guys were will need did look got said mean
+you're: welcome right so the not going a
+your: phone mom place car house name number message birthday family dad brother sister day
+we: are can should have will need were could did got had went
+we're: going almost on so here not
+we'll: see be have talk
+they: are were have said will did can
+it: is was will would looks sounds might feels
+it's: a not so been just fine okay going my the raining your all
+that: is was sounds would works the makes
+that's: so great a fine good the what why not okay amazing awesome perfect
+this: is was weekend morning week time one year
+there: is are was in at
+here: is are in at
+the: way time best new same first last next kids car weekend morning office meeting game end
+a: lot bit few good great little new quick nice long while
+my: way phone mom friend dad mind car house god place brother sister wife husband boss turn keys
+me: know a the when if and to too
+to: be go the do get see have make take bed work you talk help say
+be: there back late fine home ready careful safe here able
+been: a so busy there working thinking trying
+go: to home back out for
+going: to on out home back
+get: back home a the it some ready there
+got: it a the home back to my your
+come: over back home to on
+coming: home over back to
+see: you the it what if
+saw: the your it that
+call: me you back when
+text: me you when
+tell: me you him her them
+let: me you us
+let's: go do meet talk get see try
+know: what if the how that you
+think: so it about i you that we the
+want: to me a some
+need: to a some help the
+have: a to been you fun the no
+had: a to the no fun
+has: been a to the
+can: you i we be do
+can't: wait find believe make do get
+could: you be not have
+should: be we i have go
+would: be you love like have
+will: be do you see call
+don't: know worry think forget have want be
+didn't: know get see have
+doesn't: matter work
+won't: be start
+did: you it he she they the
+do: you it we not that the
+does: it he she that
+is: it the that there everything this he she
+are: you we they the there
+was: so a the it great really
+were: you we they
+how: are is was about much long do did
+how's: it your the
+what: is are time do did the about happened
+what's: up the your going wrong
+when: are is do will you did can
+where: are is do did should
+why: is are not did do
+who: is are was else
+thank: you
+thanks: for so again a
+please: let call send don't help
+sorry: for i about to
+good: morning night luck idea job one time
+happy: birthday new for to
+nice: to one work day
+great: idea job day time
+love: you it this that
+miss: you
+hope: you it so the
+feel: better like so
+so: much good happy sorry tired excited proud glad
+just: got a wanted saw finished checking let landed woke
+really: good nice need want like
+very: much good nice
+too: much late bad
+all: good the day right of
+on: my the a your way it
+at: the home work school
+in: the a my bed an
+for: the a you me your dinner lunch
+with: the you me my a
+from: the work home my
+about: it the to that this
+after: work the school dinner
+before: the you work
+of: the course my it
+and: i the then we you
+but: i it the we
+or: not something the
+if: you it we i
+now: i
+right: now there
+back: home to
+home: now
+out: of for
+up: to for
+talk: to later soon
+take: care your a
+make: sure it
+looking: forward for good
+sounds: good great like perfect
+look: at forward
+no: problem worries idea way
+yes: please i
+yeah: i that sure
+ok: i see thanks
+okay: i see thanks
+hey: there how
+hi: there how
+tonight: i
+tomorrow: morning at
+today: was is
+morning: everyone
+lunch: tomorrow today
+dinner: tonight
+next: week time weekend
+last: night week time
+work: today tomorrow
+school: today tomorrow
+wait: for
+waiting: for outside
+leave: now the at
+leaving: now the
+pick: you up
+send: me you it the
+bring: a some the
+buy: some a the
+check: the it out
+watch: a the
+eat: something
+sleep: well
+well: done
+safe: trip travels

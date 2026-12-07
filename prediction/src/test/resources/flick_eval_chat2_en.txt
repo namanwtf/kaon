@@ -1,0 +1,154 @@
+# Second held-out chat set for the flick-up words (FlickEvaluationTest): everyday messages written for Kaon (CC0), written
+# before tools/dicts/curated/en_chat_pairs.txt and not changed afterwards. Both this file and that table are by the same
+# authors, so the two are not independent: treat the numbers on this set as a check, not as a neutral benchmark.
+Hey, are you up yet?
+Just got home, so tired.
+Can we move the meeting to Thursday?
+I left my keys at your place last night.
+Did you see the game yesterday?
+No worries, take your time.
+I'm running a little late, sorry.
+Good morning, did you sleep well?
+What are you doing this weekend?
+I can pick you up at six if that works.
+Mom says hi and wants to know when you are coming home.
+The train is delayed again.
+We should get dinner sometime next week.
+Let me check and get back to you.
+Thanks for the birthday wishes everyone!
+I just finished the report, sending it now.
+Where did you park the car?
+How much was the ticket?
+Do you have the address of the restaurant?
+I think I lost my phone charger.
+Can you call me when you are done?
+It's raining so hard here.
+Are you still at the office?
+I need to go to the doctor tomorrow morning.
+That was the best pizza I have ever had.
+Is it okay if I bring a friend?
+We are almost there, five more minutes.
+I will be there by eight.
+Have you heard from Sam today?
+Please don't forget to feed the cat.
+My flight lands at noon.
+Why is the internet so slow today?
+I'm at the store, do you need anything?
+Can you believe it is already December?
+Just checking in, how are you feeling?
+The kids are finally asleep.
+Who is coming to the meeting?
+I really need a coffee right now.
+We can talk about it later.
+Did you get my message?
+I'm so happy for you!
+See you at the gym.
+What time should we leave?
+I have no idea where it is.
+Let's meet in front of the cinema.
+Sorry, I fell asleep early.
+Can I borrow your charger?
+I'm not sure I can make it tonight.
+It was really nice to see you again.
+Do you want me to bring anything?
+I'll text you when I get there.
+How was the interview?
+Good luck with your exam tomorrow!
+The package arrived this morning.
+My mom is making pasta tonight.
+Are we still on for Friday?
+I don't think that is a good idea.
+Can you send me the photos from the trip?
+I just woke up.
+We ran out of milk again.
+What do you want for dinner?
+Happy new year to you and your family!
+I miss you guys so much.
+Call me when you can.
+I have a meeting at ten, can we talk after that?
+The weather is perfect for a walk.
+Is there anything I can do to help?
+I'm going to bed, good night.
+Do you know what time the shop closes?
+I forgot my wallet at home.
+Let me know if you change your mind.
+That movie was way too long.
+We need to talk about the trip.
+Just landed, will call you soon.
+How do I reset my password?
+I hope you feel better soon.
+Did you eat yet?
+I am on the bus now.
+Thank you for dinner, it was lovely.
+Can you help me move on Saturday?
+It's my turn to cook tonight.
+Are you free for a quick call?
+I'll be home late tonight.
+Where are you guys?
+Sorry for the late reply.
+The meeting got cancelled.
+I can't find my glasses anywhere.
+What did the doctor say?
+I'm so proud of you.
+Let's do it again soon.
+Do you need a ride to the airport?
+I think it's going to snow tonight.
+We are out of coffee.
+How long will it take?
+Just saw your message, all good.
+Can you pick up some bread on the way home?
+I have to work late again.
+That sounds perfect, see you then.
+My phone is about to die.
+Is the party still happening?
+I'm on my way to work.
+Did you finish the book?
+I will send you the link.
+What a great day!
+Can you remind me tomorrow?
+I'm almost done with the dishes.
+Let me know how it goes.
+Do you remember the name of that place?
+It is so cold outside.
+We had a great time, thank you.
+How are the kids doing?
+I just need five more minutes.
+Are you sure about that?
+My sister is visiting next week.
+Can you send me your new number?
+I'm sorry to hear that.
+What are your plans for tonight?
+The bus is here, talk later.
+I love this song.
+Can I call you back in a bit?
+It's not a big deal.
+Do you want to watch a movie tonight?
+I got the job!
+Where should we meet?
+I have a headache, I'm staying in tonight.
+Thanks again for your help.
+Did you lock the door?
+We should leave now if we want to get good seats.
+I'm sure it will be fine.
+Is your brother coming too?
+Let me think about it.
+I will see you in the morning.
+How about lunch on Monday?
+My car won't start.
+Can you believe how expensive everything is?
+I'm waiting outside.
+What should I bring?
+I'll be right back.
+Do you still have my jacket?
+It was so good to hear from you.
+We are going to the beach tomorrow.
+Have a safe trip!
+I can't wait to see you.
+Is everything okay?
+Just let me know what you need.
+I'm making tea, do you want some?
+The dog needs a walk.
+Can we do this tomorrow instead?
+I'll ask my boss and let you know.
+What happened at school today?
+Love you, see you soon.

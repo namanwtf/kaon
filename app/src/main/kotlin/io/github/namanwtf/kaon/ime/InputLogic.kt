@@ -1534,7 +1534,9 @@ class InputLogic(
     private fun publishFlickWords(request: SuggestionRequest?, result: List<Candidate>) {
         val predictor = flickPredictor
         val words = if (request != null && predictor != null && config.flickWords && config.suggestions && learns) {
-            predictor.predict(request, result)
+            // sentence-start words are capitalised only where the keyboard would capitalise the sentence itself
+            val caps = config.autoCapitalise && smartText && profile.inputType and SENTENCE_CAPS != 0
+            predictor.predict(if (caps) request else request.copy(capitaliseSentenceStart = false), result)
         } else emptyList()
         if (words == lastFlickWords) return
         lastFlickWords = words
@@ -1585,6 +1587,10 @@ class InputLogic(
         const val DOUBLE_SPACE_MS = 1100L
         private const val NEVER = Long.MIN_VALUE
         private const val WORD_LOOKBACK = 64
+
+        /** The input-type flags of a field that capitalises sentences, words or every letter. */
+        private const val SENTENCE_CAPS = android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+            android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
         private const val DOUBLE_SPACE_LOOKBACK = 8
 
         /** Characters either side of the caret the trackpad looks at to find where a step lands. */

@@ -87,6 +87,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Draw the predicted word as a small hint on each key it belongs to (only matters with [GESTURE_FLICK_UP]). */
         const val GESTURE_FLICK_UP_HINTS = "gesture_flick_up_hints"
 
+        /**
+         * Boolean (0.1.7). The words of the flick-up gesture: true puts a word on every letter key it can, from plain frequency
+         * where nothing else speaks for one (the rule of 0.1.6); false (the default) shows a word only where the sentence so far
+         * gives evidence for it, so some keys stay empty.
+         */
+        const val GESTURE_FLICK_FILL_EVERY_KEY = "gesture_flick_fill_every_key"
+
         /** Boolean. Gesture: a quick swipe left on the letter keys deletes the previous word. Off by default. */
         const val GESTURE_SWIPE_LEFT_DELETE = "gesture_swipe_left_delete"
 
@@ -187,7 +194,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
-            DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS,
+            DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS, GESTURE_FLICK_FILL_EVERY_KEY,
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
             GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, VOICE_USE_ADDON, LONG_PRESS_DELAY_MS,
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
@@ -226,6 +233,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         val SWIPE_TYPING: Boolean = io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT
         const val GESTURE_FLICK_UP = true
         const val GESTURE_FLICK_UP_HINTS = true
+
+        /** Off: the flick-up words follow the sentence (0.1.7); on is the 0.1.6 rule, a word on every key. */
+        const val GESTURE_FLICK_FILL_EVERY_KEY = false
 
         /**
          * Off: a glide from a letter is what people try first on a touch keyboard, and with swipe typing off a quick
@@ -370,6 +380,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var gestureFlickUpHints: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP_HINTS, Defaults.GESTURE_FLICK_UP_HINTS)
         set(v) = put(Keys.GESTURE_FLICK_UP_HINTS, v)
+    var gestureFlickFillEveryKey: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_FLICK_FILL_EVERY_KEY, Defaults.GESTURE_FLICK_FILL_EVERY_KEY)
+        set(v) = put(Keys.GESTURE_FLICK_FILL_EVERY_KEY, v)
     var gestureSwipeLeftDelete: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_SWIPE_LEFT_DELETE, Defaults.GESTURE_SWIPE_LEFT_DELETE)
         set(v) = put(Keys.GESTURE_SWIPE_LEFT_DELETE, v)

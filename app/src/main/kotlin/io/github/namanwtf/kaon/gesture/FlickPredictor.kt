@@ -39,6 +39,12 @@ interface FlickPredictor {
 
     /** The keyboard is hidden: free what [prepare] and [predict] built. The default does nothing. */
     fun release() {}
+
+    /**
+     * The "Fill every key with a word" setting: true asks for a word on as many keys as possible (the rule of 0.1.6), false
+     * (the default) for words only where the sentence so far speaks for them. The default implementation ignores it.
+     */
+    fun setFillEveryKey(on: Boolean) {}
 }
 
 /** Where the keyboard gets its [FlickPredictor]: the prediction engine's, unless a test or tool replaces [factory]. */

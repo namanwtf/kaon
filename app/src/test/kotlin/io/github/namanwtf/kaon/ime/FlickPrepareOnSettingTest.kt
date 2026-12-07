@@ -33,6 +33,7 @@ class FlickPrepareOnSettingTest {
     private lateinit var service: KaonInputMethodService
     private lateinit var prefs: KaonPrefs
     private val prepared = ArrayList<String>()
+    private val fillEveryKey = ArrayList<Boolean>()
 
     @Before
     fun setUp() {
@@ -43,6 +44,9 @@ class FlickPrepareOnSettingTest {
                 override fun predict(request: SuggestionRequest, candidates: List<Candidate>): List<FlickWord> = emptyList()
                 override fun prepare(languageId: String) {
                     prepared += languageId
+                }
+                override fun setFillEveryKey(on: Boolean) {
+                    fillEveryKey += on
                 }
             }
         }
@@ -80,6 +84,17 @@ class FlickPrepareOnSettingTest {
         prefs.gestureFlickUpHints = false // another setting: no second preparation
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(listOf("en_qwerty"), prepared)
+    }
+
+    @Test
+    fun theFillEveryKeySettingReachesThePredictor() {
+        assertEquals(false, fillEveryKey.last(), "off by default: the contextual words")
+        prefs.gestureFlickFillEveryKey = true
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(true, fillEveryKey.last())
+        prefs.gestureFlickFillEveryKey = false
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(false, fillEveryKey.last())
     }
 
     @Test
