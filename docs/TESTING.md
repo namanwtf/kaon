@@ -164,7 +164,8 @@ dictations (`FileSessions`, the samples fed by a fake microphone: 0 dB off, -26 
 transcript and its word error rate, as lines starting with "quiet speech" in the same report. Results: docs/VOICE.md,
 "Hearing quieter speech". The JVM side of it is `QuietSpeechEvaluationTest`, `BackgroundSceneEvaluationTest` and
 `LoudSoundsAndPausesTest` (a loud sound before or in the middle of quiet speech, knocks, barks and taps under the gain's
-target, a user who drops by 20 dB, a quiet first word before a pause, through the whole session) in `:voiceengine`.
+target, a user who drops by 20 dB, someone else who talks after the user, an utterance that reaches back kept under 30 s,
+a quiet first word before a pause, through the whole session) in `:voiceengine`.
 
 ## Screenshots
 

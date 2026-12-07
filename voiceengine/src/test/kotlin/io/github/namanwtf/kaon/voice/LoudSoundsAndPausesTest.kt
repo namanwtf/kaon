@@ -207,11 +207,14 @@ class LoudSoundsAndPausesTest {
             talk(pcm, 1_000, 6_000, near)
             talk(pcm, 6_000, 11_000, far)
             assertHeard("the user at $near, then at $far mid-sentence", dictate(pcm, true), dictate(pcm, false), 10_000)
-            // a short pause (0.5 s) while putting it down: the quieter speech follows on from the user's, and is theirs
-            val paused = room(16 * rate)
-            talk(paused, 1_000, 6_000, near)
-            talk(paused, 6_500, 11_500, far)
-            assertHeard("the user at $near, a 0.5 s pause, then at $far", dictate(paused, true), dictate(paused, false), 10_000)
+            // a pause within a phrase (0.5 or 1 s) while putting it down: the quieter speech follows on from the user's, and
+            // is theirs
+            for (pause in listOf(500, 1_000)) {
+                val paused = room(16 * rate)
+                talk(paused, 1_000, 6_000, near)
+                talk(paused, 6_000 + pause, 11_000 + pause, far)
+                assertHeard("the user at $near, a ${pause / 1000.0} s pause, then at $far", dictate(paused, true), dictate(paused, false), 10_000)
+            }
             // after a long pause (1.5 s) it cannot be told from someone else who starts talking (the next test): not
             // followed, as without the gain, until the user comes back within 12 dB of their level
             val long = room(16 * rate)
@@ -229,13 +232,15 @@ class LoudSoundsAndPausesTest {
     fun someoneElseWhoTalksAfterTheUserDoesNotTakeOver() {
         // the fourth review's probe: the user at 0.014 (lifted about x5.7) from 0.5 to 4 s, then from 5.5 s one other voice in
         // the quiet room, 14 or 18 dB under them, for 13.5 s; without the gain it is never heard
-        for (db in listOf(14, 18)) {
+        for (db in listOf(14, 18)) for (gap in listOf(1_000, 1_200, 1_300, 1_500, 2_500)) {
             val pcm = room(22 * rate)
-            talk(pcm, 500, 4_000, 0.014f)
-            talk(pcm, 5_500, 19_000, 0.014f * Math.pow(10.0, -db / 20.0).toFloat(), periodMs = 340)
+            talk(pcm, 500, 4_000, 0.014f) // the last syllable ends at 3.92 s
+            talk(pcm, 3_920 + gap, 19_000, 0.014f * Math.pow(10.0, -db / 20.0).toFloat(), periodMs = 340)
             val on = dictate(pcm, true)
             val off = dictate(pcm, false)
-            println("the user, then one other voice $db dB under: on $on; off $off")
+            println("the user, then one other voice $db dB under from ${gap / 1000.0} s after them: on $on; off $off")
+            // (1 s after the user's last syllable, as within a phrase, it is taken for them: docs/VOICE.md)
+            if (gap < 1_200) continue
             assertEquals(EndReason.DONE, on.reason)
             assertEquals(1, on.utterances.size, "the other voice started an utterance: $on")
             assertTrue(on.seconds <= off.seconds + 0.5, "the other voice reached the model: on $on, off $off")

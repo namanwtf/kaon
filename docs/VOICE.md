@@ -188,7 +188,7 @@ the voice detector, to the level meter and to Whisper:
      then on, a lifted frame more than 12 dB under it neither keeps an utterance open nor starts the next one: background
      talk, a TV or taps well under the user let the hangover end the utterance as if the room were quiet. The one exception
      is the way back down below: a single clear voice that carries straight on from the user's last syllable, with no pause
-     over 0.8 s, is taken for the user further away.
+     over 1.28 s (a pause within a phrase), is taken for the user further away.
    * **How the level is learned.** Only from syllables the gain lifted: a sound loud enough on its own (at gain 1) is judged
      by the detector as in 0.1.7 and says nothing about how quiet the user is. Never from one syllable alone: the median of
      the utterance's last three (the quieter of the first two), so a knock or a cough at the start of a dictation, or one in
@@ -203,7 +203,8 @@ the voice detector, to the level meter and to Whisper:
      the level bring it down to their median, mid-utterance or between utterances, when within 2 s of each other, with
      none at the level between them, each one called speech by the detector and standing at least 18 dB above its own
      background (the p20 of the last 2 s): one voice close to the microphone in a quiet room. And they must follow on
-     from the user's own last syllable: syllables of any level, none more than 0.8 s after the one before. While waiting,
+     from the user's own last syllable: syllables of any level, none more than 1.28 s after the one before (the pause
+     the gate already treats as within a phrase). While waiting,
      the utterance then starts from the first of the three. Babble or a TV 14 dB under the user stands only 10-16 dB
      above its own background (the gaps between the voices are filled by the other voices), so it does not open the way
      down and is still shut out 888 ms after the user's last word, as before. Someone else who starts talking after the
@@ -212,7 +213,8 @@ the voice detector, to the level meter and to Whisper:
 
      What this leaves, measured and accepted:
      * a single clear voice more than 12 dB under the user, in a quiet room, that carries straight on from the user's last
-       word (within 0.8 s) cannot be told from the user stepping back from the phone, and is heard;
+       word (starting 1 s after it, in the test; from 1.2 s it is kept out) cannot be told from the user stepping back from
+       the phone, and is heard;
      * a user who goes more than 12 dB quieter across a longer pause (1.5 s in the test) cannot be told from someone else,
        and is not followed: as with the switch off, until they come back within 12 dB of their level;
      * a user who drops to less than about 18 dB over the room (a noisier room, or further away) is not followed either:
@@ -406,8 +408,17 @@ the other round-three rows above are unchanged):
 | Scene | 0.1.7 (off) | on, at the fourth review | on, now |
 | --- | --- | --- | --- |
 | the user at 0.014 for 3.5 s, then from 5.5 s one other voice 14 or 18 dB under for 13.5 s | 3.86 s, 1 utterance | the other voice starts at 6.6 s and holds the utterance to 19.9 s | 3.99 s, 1 utterance: the other voice never starts |
-| the user at 0.05 / 0.03 / 0.02, a 0.5 s pause, then 20 dB quieter | 5.40 s | (not measured) | 9.90-9.93 s in 2 utterances |
+| the same, the other voice starting 1.2, 1.3, 1.5 or 2.5 s after the user's last syllable | 3.86 s | | 3.99 s, 1 utterance |
+| the same, the other voice starting 1.0 s after it | 3.86 s | | 18.32 s in 2 utterances: taken for the user (the limit above) |
+| the user at 0.05 / 0.03 / 0.02, a 0.5 or 1 s pause, then 20 dB quieter | 5.40 s | (not measured) | 9.90-9.93 s in 2 utterances |
 | the same with a 1.5 s pause | 5.40 s | 9.93 s in 2 utterances | 5.40 s, as off (the limit above) |
+
+The continuity limit was first 0.8 s. The emulator's Silero run of the recording's lock-out scenes
+(`theVoiceDetectorWithTheBoostAfterLoudSoundsAndADrop`) then heard only 75 % of the user after the barks and 49 % after the
+drop, against 100 % with the switch off: the recording pauses for 1.1 s where the drop is, and for 0.8 s after the barks.
+At 1.28 s, the pause the gate already allows within a phrase, the same scenes through the energy detector
+(`theRecordingAfterLoudSoundsAndADropIsHeard`, BackgroundSceneEvaluationTest) are heard in full again: knocks then the user
+100 % (off 6 %), barks during the user 100 % (off 26 %), the drop 95 % (off 49 %).
 
 **Longer than the model's window.** A start the gate asked for keeps up to 2 s from before it; those frames now count
 towards the utterance's 28 s maximum (`Endpointer.forceStart`). A quiet first word, a 1.4 s pause, then 42 s of speech
@@ -417,7 +428,7 @@ without a pause: the first utterance was 30.37 s, over Whisper's 30 s window; no
 **The remaining limit.** A few people talking near the phone, or a TV with dialogue, at about the level of the user's own
 voice at arm's length, cannot be told from the user by their level. With the switch on, a dictation started with no user
 can be started and held open by them, as a loud TV can without the switch. Once the user has spoken, sound more than 12 dB
-under them is shut out, except a single clear voice that carries straight on from the user's last word (within 0.8 s, see
+under them is shut out, except a single clear voice that carries straight on from the user's last word (within about 1 s, see
 "The way back down"). In a loud room with a TV, Settings, Voice typing, **Hear quieter speech** turns the boost off and
 gives the 0.1.7 behaviour back.
 

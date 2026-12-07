@@ -215,8 +215,8 @@ class TalkerGateTest {
             repeat(4) { k.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
         }
         assertEquals(0.04f, k.level)
-        // nor does a voice that starts after a pause of more than 0.8 s from the user's last syllable: someone else
-        for ((pause, followed) in listOf(20 to true, 30 to false, 47 to false)) {
+        // nor does a voice that starts after a pause of more than 1.28 s from the user's last syllable: someone else
+        for ((pause, followed) in listOf(20 to true, 36 to true, 45 to false, 60 to false)) {
             val m = TalkerGate()
             utterance(m, 0.04f, 0.04f, 0.04f)
             repeat(pause) { m.filter(0.1f, 0.0003f, 16f, 0f, inSpeech = false) }
