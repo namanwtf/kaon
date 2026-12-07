@@ -363,14 +363,20 @@ class HeadToHeadBench {
             val rows = ArrayList<MutableList<Float>>()
             val trace = StringBuilder()
             var inRow = false
+            var lastLetter = ""
             var y = bottom - step / 2
             while (y > top) {
                 val t = probe(x0, y)
                 trace.append("${y.toInt()}:${t.ifEmpty { "-" }.replace(' ', '_')} ")
                 if (isLetter(t)) {
-                    if (!inRow) rows += ArrayList<Float>()
+                    // a new row starts after a gap or where another letter answers (rows can touch)
+                    if (!inRow || t != lastLetter) {
+                        if (rows.size == 3) break
+                        rows += ArrayList<Float>()
+                    }
                     rows.last() += y
                     inRow = true
+                    lastLetter = t
                 } else {
                     if (inRow && rows.size >= 3) break
                     inRow = false
