@@ -136,8 +136,8 @@ class BackgroundSceneEvaluationTest {
         val ref = BooleanArray(jfk.size / 512) { f -> var s = 0.0; for (i in f * 512 until f * 512 + 512) s += jfk[i] * jfk[i]; sqrt(s / 512) > 0.05 }
         val sb = StringBuilder()
         val scenes = BackgroundScenes.all(jfk).filter { it.userEnd < 0 }
-        for ((cap, snr) in listOf(16f to 3f, 10f to 3f, 8f to 3f, 6f to 3f, 10f to 5.6f)) {
-            sb.append("cap x${cap.toInt()}, syllables ${"%.1f".format(snr)}x the background:\n")
+        for ((cap, snr) in listOf(16f to 3f, 12.6f to 3f, 10f to 3f, 8f to 3f, 6f to 3f, 16f to 5.6f)) {
+            sb.append("cap x$cap, syllables ${"%.1f".format(snr)}x the background:\n")
             for (noise in listOf(0f, 0.0005f)) for (level in listOf(-32.0, -38.0, -44.0)) {
                 val r = run(SpeechSample.scene(jfk, level, noise), Mode.NOW, cap, snr)
                 var hit = 0

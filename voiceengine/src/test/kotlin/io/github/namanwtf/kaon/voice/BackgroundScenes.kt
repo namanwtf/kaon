@@ -118,7 +118,7 @@ object BackgroundScenes {
         list += Scene("4 talkers at -56 dBFS", mix(len20, room(len20, 1), 0 to babble(jfk, 20_000, 0.0016f)), -1, Expect.HEARD_AS_A_USER)
         list += Scene("4 talkers at -56 dBFS, from 1 s in", mix(len20, room(len20, 1), lead to babble(jfk, 19_000, 0.0016f)), -1, Expect.HEARD_AS_A_USER)
         list += Scene("2 talkers at -56 dBFS", mix(len20, room(len20, 1), 0 to babble(jfk, 20_000, 0.0016f, 2)), -1, Expect.HEARD_AS_A_USER)
-        for ((level, expect) in listOf(0.002f to Expect.HEARD_AS_A_USER, 0.001f to Expect.HEARD_AS_A_USER, 0.0007f to Expect.HEARD_AS_A_USER, 0.0005f to Expect.NO_START)) {
+        for ((level, expect) in listOf(0.002f to Expect.HEARD_AS_A_USER, 0.001f to Expect.HEARD_AS_A_USER, 0.0007f to Expect.HEARD_AS_A_USER, 0.0005f to Expect.HEARD_AS_A_USER)) {
             val len = lead + 2 * jfk.size + 3 * RATE // and 3 s of the room after it
             val v = scaled(jfk + jfk, level / speechRms(jfk))
             list += Scene("one distant voice, speech at RMS $level", mix(len, room(len, 2), lead to v), -1, expect)

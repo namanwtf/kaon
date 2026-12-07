@@ -29,7 +29,7 @@ import kotlin.math.tanh
  *    and of the frames of a voiced run that has not dipped for half a second (a noise that switched on, before the floor
  *    has caught up with it);
  *  - a gain that brings that speech level to [TARGET] (the level of the calibration tone above, a loud close voice), never
- *    below 1 (loud and close speech passes untouched, sample for sample), never above [MAX_GAIN] (+20 dB), never so high that
+ *    below 1 (loud and close speech passes untouched, sample for sample), never above [MAX_GAIN] (+24 dB), never so high that
  *    the room would come out above [NOISE_CEILING] (so the pauses are never pumped up towards speech) and never so high that
  *    the frame's peak would pass [PEAK_CEILING];
  *  - a voiced run longer than any syllable ([HOLD_FRAMES], 0.38 s) that has not dipped is held to [NOISE_CEILING] as well,
@@ -289,8 +289,8 @@ class SpeechGain(
     companion object {
         /** Speech level the gain aims for: about -22 dBFS, a loud close voice on a calibrated voice-recognition microphone. */
         const val TARGET = 0.08f
-        /** At most +20 dB (measured against +24 dB: docs/VOICE.md, "Background sound"). */
-        const val MAX_GAIN = 10f
+        /** At most +24 dB (measured against x8 to x12.6: docs/VOICE.md, "Background sound"). */
+        const val MAX_GAIN = 16f
         /** A syllable counts only if it peaks this far (about 10 dB) above the background. */
         const val SYLLABLE_SNR = 3f
         /** The background is the level a fifth of the frames of the last 2 s stay under. */
