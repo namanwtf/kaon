@@ -273,6 +273,8 @@ dependencies {
 // tasks skip it). `-Pkaon.benchBaseline=update` makes the new numbers the baseline of the regression check.
 val kaonBenchRequested = gradle.startParameter.taskNames.any { it == "kaonBench" || it.endsWith(":kaonBench") }
 tasks.withType<Test>().configureEach {
+    // the Robolectric tests load several Android versions into one worker; 512 MB (Gradle's default) ran out in CI
+    maxHeapSize = "2g"
     if (name == "testDebugUnitTest" && kaonBenchRequested) {
         filter.includeTestsMatching("io.github.namanwtf.kaon.bench.*")
         systemProperty("kaon.bench", "run")
