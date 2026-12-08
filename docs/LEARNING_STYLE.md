@@ -116,9 +116,11 @@ it:
 the 9000 training words. With the confirmed words, the learned words still hold the slips (114 for the typist with noise
 0.3, as 0.1.8 would learn them), but none teaches the keyboard.
 
-**Limits.** The auto-correction has no per-tap spatial model (its key neighbours are yes or no), so the touch model improves
-which key is pressed, not the correction itself. A wrong letter that spells another real word and is not noticed is learned
-from; the caps on offsets and the per-key prior keep that small (the replay includes it).
+**Limits.** With *Use where you tap to correct words* off, the auto-correction has no per-tap spatial model (its key
+neighbours are yes or no), so the touch model improves which key is pressed, not the correction itself. With it on (the
+default), auto-correct also reads each tap against the learned offset and spread of the keys
+([AUTOCORRECT.md](AUTOCORRECT.md)). A wrong letter that spells another real word and is not noticed is learned from; the caps
+on offsets and the per-key prior keep that small (the replay includes it).
 
 ## Learn names and places (`learn_names`)
 

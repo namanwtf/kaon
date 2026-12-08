@@ -24,6 +24,10 @@ and screen width), for each letter key: the average offset of your taps from the
 taps that is. Never a letter typed, a word, the order of the taps or when they were made. The file keeps the name it had
 before it was encrypted (`touch_model.txt`) but is sealed like the others, under the label `touch`.
 
+*Use where you tap to correct words* ([AUTOCORRECT.md](AUTOCORRECT.md)) keeps where each letter of the word being typed was
+tapped, in memory only, and forgets it when the word is finished, deleted or left. It is never written to a file and never
+learned from.
+
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
 phone can draw), the downloaded voice model and update files. The photo you chose for a keyboard theme (a resized copy,

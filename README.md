@@ -110,8 +110,9 @@ punctuation. Kaon learns words you use that are not in its dictionary, the names
 taps land on each key, and, in fields made for them, the email addresses, phone numbers and addresses you use twice. All of
 it stays on the phone, encrypted, and you can look through it and remove any of it
 ([docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md), [docs/PRIVACY.md](docs/PRIVACY.md)).
-*Careful auto-correct* (off by default) fixes short words and names only for a clear reason, and leaves alone words from
-another language you have switched on. The bar offers words to start with before you type anything, and the mic sits at its
+Auto-correct reads where each letter was tapped, not just which key it hit (*Use where you tap to correct words*, on by
+default; [docs/AUTOCORRECT.md](docs/AUTOCORRECT.md)). *Careful auto-correct* (off by default) fixes short words and names
+only for a clear reason, and leaves alone words from another language you have switched on. The bar offers words to start with before you type anything, and the mic sits at its
 end. Hold the comma for the settings, and hold a letter for its accents.
 
 ### Gestures
@@ -300,6 +301,7 @@ Why Kaon is built the way it is, decision by decision: [docs/DECISIONS.md](docs/
 |---|---|
 | [docs/COMPARISON.md](docs/COMPARISON.md) | Kaon next to nine other keyboards, with sources for every cell |
 | [docs/BENCHMARK.md](docs/BENCHMARK.md) | Kaon Bench: prediction, auto-correct, swipe and cost measured on held-out text, and Kaon typed on side by side with AOSP, HeliBoard and FlorisBoard |
+| [docs/AUTOCORRECT.md](docs/AUTOCORRECT.md) | Auto-correct that reads where each letter was tapped: how it works, how it was tuned, what it gains |
 | [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md) | Keyboard width on tablets and foldables, key sizes, and the space bar |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | The decisions taken while building Kaon, and why |
 | [docs/EMOJI.md](docs/EMOJI.md) | The emoji panel and suggestions: what you see, where the data comes from, the rules |
