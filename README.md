@@ -109,11 +109,11 @@ Suggestions as you type, next-word predictions when you have not started a word,
 punctuation. Kaon learns words you use that are not in its dictionary, the names you type after the same words, where your
 taps land on each key, and, in fields made for them, the email addresses, phone numbers and addresses you use twice. All of
 it stays on the phone, encrypted, and you can look through it and remove any of it
-([docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md), [docs/PRIVACY.md](docs/PRIVACY.md)).
-Auto-correct reads where each letter was tapped, not just which key it hit (*Use where you tap to correct words*, on by
-default; [docs/AUTOCORRECT.md](docs/AUTOCORRECT.md)). *Careful auto-correct* (off by default) fixes short words and names
-only for a clear reason, and leaves alone words from another language you have switched on. The bar offers words to start with before you type anything, and the mic sits at its
-end. Hold the comma for the settings, and hold a letter for its accents.
+([docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md), [docs/PRIVACY.md](docs/PRIVACY.md)). Auto-correct reads where each letter
+was tapped, not just which key it hit (*Use where you tap to correct words*, on by default;
+[docs/AUTOCORRECT.md](docs/AUTOCORRECT.md)). *Careful auto-correct* (off by default) fixes short words and names only for a
+clear reason, and leaves alone words from another language you have switched on. The bar offers words to start with before
+you type anything, and the mic sits at its end. Hold the comma for the settings, and hold a letter for its accents.
 
 ### Gestures
 

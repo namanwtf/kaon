@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.1.10
+
+Auto-correct now uses where your finger lands, and two small spacing bugs are fixed. Everything that worked in 0.1.9 still
+works. The new default has a setting that brings back the 0.1.9 behaviour, and a setting you chose yourself is kept. As
+before, nothing here has been tried on a real phone yet; it is checked by unit tests and by the emulators in CI.
+
+### Changed (new default)
+
+- **Auto-correct reads where you tapped, not only which letter you got.** A tap near the edge of `d`, towards `f`, makes
+  `f` likely; a tap in the middle of `d` makes it unlikely. That is weighed against how common each word is and how well it
+  follows the previous word, as before. With *Learn how you type* on, it uses where your own taps land on each key. It works
+  on every layout Kaon draws, including the split keyboard and one-handed mode. Swiped, flicked or long-pressed letters
+  are judged by their letters alone, as before. Tap positions are used in memory for the word you are typing only and are
+  never stored.
+  - On Kaon's benchmark, with text never used for tuning, words left wrong after sloppy typing fall by a fifth to two
+    thirds. With the heaviest simulated slips in English, from 12.6 % to 7.3 %, and from 26.3 % to 20.9 % in German.
+    The share of mistyped words fixed rises from 30-66 % to 50-82 %.
+  - Right words wrongly changed stay about the same overall (1.32 % to 1.28 % summed over all tests). They rise slightly
+    in three of twenty tests (German and French, by at most 0.11 points) and fall in six.
+  - A two-letter word is now corrected when the tap was clearly on the edge of the next key ("od" to "of"). A word that
+    is a word in any language you have switched on is never changed this way. To check that, Kaon keeps the dictionaries
+    of your other enabled languages in memory while this setting is on (at most three, about 1 MB each), as *Careful
+    auto-correct* already did.
+  - It costs a little more time per key: in the emulator, the slowest 5 % of key presses take about 1.9 ms instead of
+    1.4 ms.
+
+  Setting: Settings, Typing, **Use where you tap to correct words** (on). Off is exactly 0.1.9. Details:
+  [docs/AUTOCORRECT.md](docs/AUTOCORRECT.md).
+
+### Fixed
+
+- **French: the space before ! ? ; : went missing after you tapped a suggestion.** French puts a space there ("Bonjour !").
+  Kaon now keeps it, as it already did when you typed the space yourself. Commas and full stops still join the word, and
+  other languages are unchanged.
+- **A hyphen after a tapped suggestion had a space before it** ("well -"). It now joins the word ("well-"). A space you
+  typed yourself before a dash is kept, as before.
+
+Both follow the existing **Smart punctuation** setting: off, nothing changes.
+
+### The Kaon Voice add-on
+
+- Nothing changed in the add-on. It is released again as 0.1.10 so that its version matches the keyboard's.
+
+### Known limits
+
+- The positions were tuned on a simulated finger. How it feels with your own thumbs, one hand and two, on the cover
+  screen, the inner screen and the split keyboard, still needs your phone.
+- Only a letter typed as another one is judged by its tap. A missed or extra letter, or two letters swapped, is judged by
+  letters alone.
+- A slip that spells another real word usually stays, as before.
+- The side-by-side test against other keyboards in docs/BENCHMARK.md was measured before this change and has not been run
+  again.
+
 ## 0.1.9
 
 Kaon learns how you type, privately, splits in two on your unfolded phone, and gets a theme gallery. Everything that worked
