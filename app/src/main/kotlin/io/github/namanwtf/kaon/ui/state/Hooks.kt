@@ -98,6 +98,9 @@ interface LearnedDataActions {
 
     fun clear(): DataActionResult = DataActionResult.NotAvailable
 
+    /** Forgets every one of the user's own corrections ("Your corrections"), in every language, and nothing else. */
+    fun clearCorrections(): DataActionResult = DataActionResult.NotAvailable
+
     /** Writes the learned data (a documented plain-text format) to [out]; the caller closes the stream. */
     fun export(out: OutputStream): DataActionResult = DataActionResult.NotAvailable
 

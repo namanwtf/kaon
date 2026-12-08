@@ -59,6 +59,12 @@ import kotlinx.coroutines.withContext
 /** At most this many rows are drawn at once (the page is one scrolling column); the search field finds the rest. */
 internal const val LEARNED_WORDS_SHOWN = 200
 
+/**
+ * The most of the user's own corrections the screen lists per language: a cap of their own, as many as the keyboard keeps
+ * ([io.github.namanwtf.kaon.prediction.UserDictionary.Config.maxCorrections]), so a long list of learned words never hides one.
+ */
+internal const val LEARNED_FIXES_SHOWN = 300
+
 /** The words in [all] that contain [query] (any case), best match order is the list order; [query] is trimmed. */
 internal fun filterLearned(all: List<LearnedWordItem>, query: String): List<LearnedWordItem> {
     val q = query.trim()
@@ -142,6 +148,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
     // not saved: the search may be (part of) a learned address or number, and what a recreation saves is kept by the system
     var query by remember { mutableStateOf("") }
     var confirmAll by rememberSaveable { mutableStateOf(false) }
+    var confirmFixes by rememberSaveable { mutableStateOf(false) }
     // the entry the user is being asked about (empty word: none); three strings so that it survives a recreation
     var askWord by rememberSaveable { mutableStateOf("") }
     var askLanguage by rememberSaveable { mutableStateOf("") }
@@ -229,12 +236,14 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
             matches.isEmpty() && personalMatches.isEmpty() -> BodyNote(stringResource(R.string.ui_learned_no_match))
             else -> {
                 if (failedToLoad) BodyNote(stringResource(R.string.ui_learned_unavailable))
-                // at most LEARNED_WORDS_SHOWN rows of words in all, split by kind
-                val shown = matches.take(LEARNED_WORDS_SHOWN)
+                // at most LEARNED_WORDS_SHOWN rows of words in all, split by kind; the user's own corrections have a cap of their
+                // own, so the words never hide one
+                val others = matches.filter { it.fixedTo == null }
+                val shown = others.take(LEARNED_WORDS_SHOWN)
                 val sections = listOf(
                     R.string.ui_learned_section_names to shown.filter { it.isName() },
-                    R.string.ui_learned_section_words to shown.filter { it.undoneTo == null && it.fixedTo == null && !it.isName() },
-                    R.string.ui_learned_section_fixed to shown.filter { it.fixedTo != null },
+                    R.string.ui_learned_section_words to shown.filter { it.undoneTo == null && !it.isName() },
+                    R.string.ui_learned_section_fixed to matches.filter { it.fixedTo != null }.take(LEARNED_FIXES_SHOWN * languages.coerceAtLeast(1)),
                     R.string.ui_learned_section_undone to shown.filter { it.undoneTo != null },
                 )
                 for ((title, items) in sections) {
@@ -251,8 +260,18 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
                             }
                         }
                     }
+                    if (title == R.string.ui_learned_section_fixed) {
+                        SettingsGroup {
+                            ActionRow(
+                                title = stringResource(R.string.ui_learned_fixed_delete_all),
+                                summary = stringResource(R.string.ui_learned_fixed_delete_all_summary),
+                                onClick = { confirmFixes = true },
+                                destructive = true,
+                            )
+                        }
+                    }
                 }
-                if (matches.size > LEARNED_WORDS_SHOWN) BodyNote(stringResource(R.string.ui_learned_shown, LEARNED_WORDS_SHOWN))
+                if (others.size > LEARNED_WORDS_SHOWN) BodyNote(stringResource(R.string.ui_learned_shown, LEARNED_WORDS_SHOWN))
                 if (personalMatches.isNotEmpty()) {
                     SectionTitle(stringResource(R.string.ui_learned_section_personal))
                     BodyNote(stringResource(R.string.ui_learned_personal_hint))
@@ -360,6 +379,25 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
                 }) { Text(stringResource(R.string.ui_learned_remove)) }
             },
             dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.ui_cancel)) } },
+        )
+    }
+
+    if (confirmFixes) {
+        AlertDialog(
+            onDismissRequest = { confirmFixes = false },
+            title = { Text(stringResource(R.string.ui_learned_fixed_delete_all_title)) },
+            text = { Text(stringResource(R.string.ui_learned_fixed_delete_all_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmFixes = false
+                    scope.launch {
+                        val r = withContext(Dispatchers.IO) { runCatching { actions.clearCorrections() }.getOrElse { DataActionResult.Failed } }
+                        message = LearnedMessage(if (r is DataActionResult.Done) R.string.ui_learned_fixed_cleared else R.string.ui_learned_fixed_clear_failed)
+                        reload()
+                    }
+                }) { Text(stringResource(R.string.ui_learned_fixed_delete_all_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmFixes = false }) { Text(stringResource(R.string.ui_cancel)) } },
         )
     }
 

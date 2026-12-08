@@ -18,7 +18,7 @@
     <string name="ui_learned_delete_all">Clear learned words</string>
     <string name="ui_learned_delete_all_summary">Forgets the words, the word pairs, your corrections, the corrections you undid, the words you typed lately, where your taps land on the keys, and the email addresses, phone numbers and addresses.</string>
     <string name="ui_learned_delete_all_title">Clear learned words?</string>
-    <string name="ui_learned_delete_all_body">This removes every learned word, word pair, undone correction, email address, phone number and address, and where your taps land on the keys, from this phone. It cannot be undone.</string>
+    <string name="ui_learned_delete_all_body">This removes every learned word, word pair, correction of yours, undone correction, email address, phone number and address, and where your taps land on the keys, from this phone. It cannot be undone.</string>
     <string name="ui_learned_delete_all_yes">Clear</string>
     <string name="ui_learned_loading">Loading…</string>
     <string name="ui_learned_undone_count">%1$d corrections you undid</string>
@@ -37,6 +37,13 @@
     <string name="ui_learned_fixed_count">%1$d of your corrections</string>
     <string name="ui_learned_fixed_count_one">1 of your corrections</string>
     <string name="ui_learned_remove_fixed_body">Kaon stops making this correction. If you fix the word the same way twice again, it is learned again.</string>
+    <string name="ui_learned_fixed_delete_all">Remove all corrections</string>
+    <string name="ui_learned_fixed_delete_all_summary">Kaon stops making every correction it learned from your fixes. Learned words stay.</string>
+    <string name="ui_learned_fixed_delete_all_title">Remove all your corrections?</string>
+    <string name="ui_learned_fixed_delete_all_body">Kaon forgets every correction it learned from your fixes, in every language. Your learned words, names and the corrections you undid stay. It cannot be undone.</string>
+    <string name="ui_learned_fixed_delete_all_yes">Remove all</string>
+    <string name="ui_learned_fixed_cleared">Your corrections were removed.</string>
+    <string name="ui_learned_fixed_clear_failed">Your corrections could not be removed now. Try again.</string>
     <string name="ui_learned_section_personal">Email addresses, phone numbers and addresses</string>
     <string name="ui_learned_personal_hint">Hidden until you tap one.</string>
     <string name="ui_learned_kind_email">Email address</string>

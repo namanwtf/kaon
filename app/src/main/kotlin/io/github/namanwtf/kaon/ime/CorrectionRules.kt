@@ -8,16 +8,18 @@ import io.github.namanwtf.kaon.prediction.WordFlags
 
 /**
  * Which words the user fixed by hand ("Learn from your corrections") are worth learning as a typed-to-meant pair, and which
- * fixes were slips at all. Pure, so every rule is tested without a device. See `docs/LEARNING_STYLE.md`, "Learn from your corrections".
+ * fixes were slips at all. Pure, so every rule is tested without a device. See `docs/LEARNING_STYLE.md`, "Learn from your
+ * corrections".
  *
  * A pair is learned only when all of these hold:
- *  - Both words are letters and apostrophes only: never a number, an email or web address, a phone number or a postal
+ *  - Both words are letters (with their combining marks, as Devanagari writes vowels) and apostrophes only: never a number, an email or web address, a phone number or a postal
  *    address (those have digits, "@", "." or "/"), and never a value that looks like a secret ([PersonalValues.looksSecret]).
  *  - Neither word is a name: not a proper noun of the dictionary (other than "I" and its contractions, "I'm"), not a name the
  *    keyboard learned ([UserDictionary.isLearnedName]), and not written with a capital in the middle of a sentence.
  *  - The typed word is no word of the user's: not a common word of the dictionary (an ambiguous form such as "its", "were" or
  *    "well" is never learned into something else) and not a word the user keeps typing on purpose.
- *  - The meant word is a word of the dictionary or one the user taught the keyboard.
+ *  - The meant word is a word of the dictionary. A word the keyboard only learned is never the meant side: it may be a name
+ *    typed in lower case ("zarina"), and a name is never learned into a pair.
  *  - The fix looks like a slip ([isSlipFix]) or like writing out a short form in full (the typed letters, in order, starting the
  *    meant word's first letter: "abt" into "about"); a word picked from the bar that only completes the typed one is not.
  *
@@ -42,7 +44,7 @@ internal object CorrectionRules {
         if (t == m) return false
         if (dict.frequency(t) >= MAX_TYPED_FREQUENCY) return false
         if (user.isLearnedWord(t)) return false // still learned after the slip was forgotten: the user types it on purpose
-        if (!dict.contains(m) && !user.isLearnedWord(m)) return false
+        if (!dict.contains(m)) return false // a learned word may be a name typed in lower case
         if (viaBar && m.startsWith(t)) return false // a completion picked from the bar, not a fix
         return isSlipFix(t, m) || isShortForm(t, m)
     }
@@ -69,7 +71,19 @@ internal object CorrectionRules {
     }
 
     private fun wordShaped(w: String): Boolean =
-        w.length >= 2 && w.all { it.isLetter() || it == '\'' || it == '’' || Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
+        w.length >= 2 && w.all {
+            val type = Character.getType(it)
+            it.isLetter() || it == '\'' || it == '’' || type == Character.NON_SPACING_MARK.toInt() || type == Character.COMBINING_SPACING_MARK.toInt()
+        }
+
+    /**
+     * True if a pair read from a backup the user imports ([typed] into [meant], lower case) passes the rules a pair learned
+     * on this phone passes ([worthLearning], as at the start of a sentence and as typed, not picked): letters only, no name,
+     * no secret, the typed word no common word nor one of the user's (in [imported], the backup's own learned words), the
+     * meant word one of [dict], and a slip or a short form. Null [dict] (no dictionary for the language): false.
+     */
+    fun importable(typed: String, meant: String, dict: KdicDictionary?, imported: UserDictionary): Boolean =
+        dict != null && worthLearning(typed, meant, null, viaBar = false, dict = dict, user = imported)
 
     /** A name: a proper noun of the dictionary (not "I'm"), a learned name, or a capital in the middle of a sentence. */
     internal fun isName(word: String, midSentence: Boolean, dict: KdicDictionary, user: UserDictionary): Boolean {

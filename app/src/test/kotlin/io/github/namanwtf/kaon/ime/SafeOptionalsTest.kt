@@ -81,15 +81,15 @@ class SafeOptionalsTest {
         var got: String? = null
         val p = SafeSuggestionProvider(object : SuggestionProvider {
             override fun suggest(request: SuggestionRequest): List<Candidate> = emptyList()
-            override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String) {
-                got = "$typed>$meant/$previousWord/$viaBar/$languageId"
+            override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String, committed: Boolean) {
+                got = "$typed>$meant/$previousWord/$viaBar/$languageId/$committed"
             }
         })
-        p.onWordFixed("teh", "the", "on", true, "en_qwerty")
-        assertEquals("teh>the/on/true/en_qwerty", got)
+        p.onWordFixed("teh", "the", "on", true, "en_qwerty", committed = true)
+        assertEquals("teh>the/on/true/en_qwerty/true", got)
         SafeSuggestionProvider(object : SuggestionProvider {
             override fun suggest(request: SuggestionRequest): List<Candidate> = emptyList()
-            override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String) = throw OutOfMemoryError()
+            override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String, committed: Boolean) = throw OutOfMemoryError()
         }).onWordFixed("teh", "the", null, false, "en_qwerty")
     }
 }

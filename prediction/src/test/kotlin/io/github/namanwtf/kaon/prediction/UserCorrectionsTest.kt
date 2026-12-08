@@ -156,4 +156,130 @@ class UserCorrectionsTest {
         u.learnTypedWord("teh", false)
         assertTrue(u.unlearnSlip("teh"), "a sighting not learned yet is dropped too")
     }
+
+    // ---- the review of the first version ----
+
+    @Test
+    fun aPairAndItsReverseNeverBothStand() {
+        val u = dict()
+        repeat(2) { u.learnCorrection("peddle", "pedal") }
+        assertEquals("pedal", u.correctionFor("peddle"))
+        repeat(2) { u.learnCorrection("pedal", "peddle") }
+        assertNull(u.correctionFor("peddle"), "the newer reverse pair replaces the older one: no loop")
+        assertEquals("peddle", u.correctionFor("pedal"))
+        assertEquals(listOf("pedal" to "peddle"), u.correctionPairs())
+        u.learnCorrection("ot", "to")
+        u.learnCorrection("to", "ot")
+        u.learnCorrection("ot", "to")
+        assertNull(u.correctionFor("ot"), "a reverse fix also drops the other way seen once")
+    }
+
+    @Test
+    fun aPairInUseIsRenewedAndDoesNotDecayAway() {
+        val u = dict()
+        repeat(2) { u.learnCorrection("seperate", "separate") }
+        repeat(8) {
+            day += 50
+            assertTrue(u.usedCorrection("seperate", "separate"), "made by the keyboard and kept")
+        }
+        assertEquals("separate", u.correctionFor("seperate"), "used for 400 days, never fixed by hand again")
+        val unused = dict()
+        repeat(2) { unused.learnCorrection("seperate", "separate") }
+        day += 400
+        assertNull(unused.correctionFor("seperate"), "a pair nobody uses still decays away")
+        assertFalse(unused.usedCorrection("teh", "the"), "not a pair of the user's: nothing to renew")
+    }
+
+    @Test
+    fun aUseKeepsTheUndoCount() {
+        val u = dict()
+        repeat(2) { u.learnCorrection("seperate", "separate") }
+        assertFalse(u.rejectCorrection("seperate", "separate"))
+        u.usedCorrection("seperate", "separate")
+        assertTrue(u.rejectCorrection("seperate", "separate"), "two undos forget it, a use in between or not")
+    }
+
+    @Test
+    fun aFixIsCountedOnItsOwnAndKeptOnlyWhenAskedTo() {
+        val u = dict()
+        assertEquals(1, u.noteFix("seperate", "separate"))
+        assertEquals(2, u.noteFix("seperate", "separate"))
+        assertEquals(emptyList(), u.correctionPairs(), "counted, not kept")
+        assertTrue(u.learnCorrection("seperate", "separate", noted = true), "seen twice already: kept, not counted again")
+        assertEquals(listOf("seperate" to "separate"), u.correctionPairs())
+        assertFalse(u.learnCorrection("teh", "the", noted = true), "never counted: nothing to keep")
+    }
+
+    @Test
+    fun turningLearningOffDropsTheFixesSeenOnce() {
+        val u = dict()
+        u.learnCorrection("seperate", "separate")
+        u.learningEnabled = false
+        u.learningEnabled = true
+        assertFalse(u.learnCorrection("seperate", "separate"), "the fix seen once before Never learn was dropped")
+        assertTrue(u.learnCorrection("seperate", "separate"))
+    }
+
+    @Test
+    fun aSightingFixedByHandIsTakenBack() {
+        val u = dict()
+        u.learnTypedWord("gng", false)
+        assertTrue(u.retractSighting("gng", name = false))
+        u.learnTypedWord("gng", false)
+        assertFalse(u.isLearnedWord("gng"), "typed twice, fixed both times: no word of the user's")
+        // learned by this very sighting: back to seen once
+        u.learnTypedWord("abt", false)
+        u.learnTypedWord("abt", false)
+        assertTrue(u.isLearnedWord("abt"))
+        assertTrue(u.retractSighting("abt", name = false))
+        assertFalse(u.isLearnedWord("abt"))
+        u.learnTypedWord("abt", false)
+        assertTrue(u.isLearnedWord("abt"), "seen once more, unfixed: learned as before")
+        // used on purpose: kept, one use fewer
+        repeat(5) { u.learnTypedWord("kaon", false) }
+        assertTrue(u.retractSighting("kaon", name = false))
+        assertTrue(u.isLearnedWord("kaon"))
+        // a name is never forgotten here, even one learned by this very sighting
+        repeat(2) { u.learnTypedWord("Arun", false) }
+        u.retractSighting("Arun", name = true)
+        assertTrue(u.isLearnedName("arun"))
+        // picked: the user's
+        u.learnPick("zorblax", false)
+        u.retractSighting("zorblax", name = false)
+        assertTrue(u.isLearnedWord("zorblax"))
+        u.learningEnabled = false
+        assertFalse(u.retractSighting("kaon", name = false), "nothing changes while learning is off")
+    }
+
+    @Test
+    fun withNoPairAndNoShorthandAKeystrokeGetsThePredictionItself() {
+        val u = dict()
+        val engine = TestDicts.engine("en", user = u)
+        val p = engine.predict("seperate", null, 3)
+        assertTrue(p === engine.withHabits(p, null, ownCorrections = true, visible = 2), "nothing learned: the same object")
+        // and nothing allocated on the way (a copy of the bar, the word folded to lower case...)
+        val bean = java.lang.management.ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+        val me = Thread.currentThread().id
+        repeat(20_000) { engine.withHabits(p, null, ownCorrections = true, visible = 2) } // warmed up
+        val before = bean.getThreadAllocatedBytes(me)
+        repeat(20_000) { engine.withHabits(p, null, ownCorrections = true, visible = 2) }
+        val perCall = (bean.getThreadAllocatedBytes(me) - before) / 20_000.0
+        assertTrue(perCall < 8.0, "$perCall bytes allocated per keystroke with nothing learned")
+        repeat(2) { u.learnCorrection("seperate", "separate") }
+        assertEquals("separate", engine.withHabits(p, null, ownCorrections = true, visible = 2).autoCorrect?.text)
+    }
+
+    @Test
+    fun aRealWordIsOnlyOfferedTheUsersPairACapitalIsKeptAndCapitalsAreLeftAlone() {
+        val u = UserDictionary(clock = { day })
+        val engine = TestDicts.engine("es", user = u)
+        repeat(2) { u.learnCorrection("abrigado", "abrigada") }
+        val p = engine.withHabits(engine.predict("abrigado", "va", 3), null, ownCorrections = true, visible = 2)
+        assertEquals("abrigada", p.suggestions.first().text, "offered first")
+        assertNull(p.autoCorrect, "a word of the dictionary is never changed by the user's pair")
+        val en = TestDicts.engine("en", user = u)
+        repeat(2) { u.learnCorrection("seperate", "separate") }
+        assertEquals("Separate", en.withHabits(en.predict("Seperate", "is", 3), null, true, 2).autoCorrect?.text, "the capital is kept")
+        assertTrue(en.withHabits(en.predict("SEPERATE", "is", 3), null, true, 2).suggestions.none { it.fromUser }, "all capitals: as typed")
+    }
 }

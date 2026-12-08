@@ -36,6 +36,9 @@ interface LearnedDataActions {
      */
     fun clearAll()
 
+    /** Forgets every one of the user's own corrections, in every language (and nothing else); how many there were. */
+    fun clearCorrections(): Int = 0
+
     /** The learned email addresses, phone numbers and postal addresses, by kind, best first. */
     fun personalDetails(): List<PersonalDetail> = emptyList()
 
@@ -79,6 +82,16 @@ class KaonLearnedDataActions(private val store: UserDictionaryStore, private val
         store.clearAll()
         personal?.clear()
     }
+    override fun clearCorrections(): Int {
+        // one by one through the store, so a file not read yet is merged in without them too
+        var n = 0
+        for (w in store.learnedWordList()) {
+            val meant = w.fixedTo ?: continue
+            if (store.forgetLearnedWord(w.language, w.word, fixedTo = meant)) n++
+        }
+        if (n > 0) store.saveInBackground()
+        return n
+    }
     override fun personalDetails(): List<PersonalDetail> = personal?.all().orEmpty()
     override fun forgetPersonal(kind: PersonalKind, value: String): Boolean =
         (personal?.forget(kind, value) == true).also { if (it) personal?.saveInBackground() }
@@ -113,6 +126,8 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun clearPersonal(): DataActionResult = attempt { actions.clearPersonal(); DataActionResult.Done() }
 
     override fun clear(): DataActionResult = attempt { actions.clearAll(); DataActionResult.Done() }
+
+    override fun clearCorrections(): DataActionResult = attempt { actions.clearCorrections(); DataActionResult.Done() }
 
     override fun export(out: OutputStream): DataActionResult = attempt { actions.exportTo(out); DataActionResult.Done() }
 

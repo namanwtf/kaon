@@ -34,8 +34,10 @@ encrypted file as the learned words of their language, as `C` lines: the word as
 At most 300; a pair seen only once is held in memory and never written. Never learned from a name, an email address, a phone
 number, a web address, a number or a postal address, nor from any word typed in an email, phone, web address, postal address
 or person-name field, a password or incognito field, or while **Never learn** is on. The chat shorthand list
-(`assets/shorthand/shorthand.txt`) is part of the app and learns nothing. When you fix a slip by hand, a word or name Kaon
-learned only from typing it that way ("Priay" fixed to "Priya") is forgotten; a word you also used on purpose is kept.
+(`assets/shorthand/shorthand.txt`) is part of the app and learns nothing. A word you type and then fix by hand does not count
+as typed, so a mistyped name you always fix ("Priay" fixed to "Priya") is never learned; a slip fixed twice that is one key
+away from a dictionary word is forgotten if it was learned only from such typing. A learned name is never forgotten by a fix,
+and a word you also use on purpose is kept. A backup you import is checked pair by pair by the same rules.
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
@@ -212,7 +214,8 @@ them all.
 On the keyboard, holding a learned email address, phone number or address on the suggestion bar forgets it, as holding a
 learned word does. Holding the word one of your corrections writes ("the") forgets every correction into it. Turning off
 *Learn from your corrections* (Settings, Typing) learns no more of them and makes none; it does not delete them: remove them
-in the list, or with **Clear learned words**.
+in the list, one by one or with **Remove all corrections** (which asks first and keeps your learned words), or with **Clear
+learned words**. Turning on **Never learn** also drops the fixes seen only once from memory.
 
 Settings, Privacy, **Learn email addresses, phone numbers and addresses** (on by default) turns that learning off: nothing more
 is learned or offered, and values seen only once are dropped. It does not delete what was learned; **Delete email addresses,
@@ -246,10 +249,13 @@ key included.
 * **A likely typo of a learned value** is kept only after it was seen **three** times: a new value whose key (an email
   address in lower case, a phone number by its digits and its `+`, an address in lower case with its spacing made even) is one
   or two character edits (a letter added, removed or changed, or two letters swapped) from the key of a value of the same
-  kind learned before it, such as `naman@gmial.com` next to `naman@gmail.com` or a phone number one digit off. Once kept, it
-  is never offered above that value (it comes right after it when both fit what is typed), and it never changes, merges with
-  or replaces it: both stay apart, each removable on its own. Which came first is the order they were learned in, which the
-  encrypted file keeps (`PersonalDetails`, `PersonalDetailsTest`). Hiding the keyboard and showing it again in the
+  kind learned before it, such as `naman@gmial.com` next to `naman@gmail.com` or a phone number one digit off. Its extra
+  sighting is not counted as a use. Of two such near values, the one used less is never offered above the one used more (at
+  equal uses, the one learned first stays above; it comes right after it when both fit what is typed), and neither changes,
+  merges with or replaces the other: both stay apart, each removable on its own. So a typo learned first, as 0.1.10 could keep
+  one, gives way to the real address as soon as that is used more (`PersonalDetails`, `PersonalDetailsTest`). This rule does
+  not depend on any setting: it is the one deliberate change from 0.1.10 with *Leave chat shorthand as you type it* and
+  *Learn from your corrections* both off. Hiding the keyboard and showing it again in the
   same field is the same visit: what was there when it hid is compared with what is there when it shows, so text pasted or
   filled in while it was hidden is text from elsewhere and nothing more is learned from that visit. Switching the language
   with the field open is not a new visit either and counts no use.

@@ -55,6 +55,12 @@ class LearnedWordsScreenTest {
             items.clear()
             return DataActionResult.Done()
         }
+        var correctionsCleared = 0
+        override fun clearCorrections(): DataActionResult {
+            correctionsCleared++
+            items.removeAll { it.fixedTo != null }
+            return DataActionResult.Done()
+        }
     }
 
     @Test
@@ -133,6 +139,34 @@ class LearnedWordsScreenTest {
         confirmRemove().performClick()
         rule.waitUntil(5_000) { fake.items.size == 2 }
         assertEquals(listOf("zorblax", "becuase"), fake.items.map { it.word })
+    }
+
+    @Test
+    fun allYourCorrectionsAreRemovedAfterAskingAndTheWordsStay() {
+        val fake = Fake(listOf("zorblax"), undone = listOf("cant" to "can't"), fixed = listOf("becuase" to "because", "teh" to "the"))
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("teh \u2192 the").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Remove all corrections").performScrollTo().performClick()
+        rule.onNodeWithText("Remove all your corrections?").assertExists()
+        rule.onNodeWithText("Cancel").performClick()
+        rule.waitForIdle()
+        assertEquals(0, fake.correctionsCleared)
+        rule.onNodeWithText("Remove all corrections").performScrollTo().performClick()
+        rule.onNode(hasText("Remove all") and hasAnyAncestor(isDialog())).performClick()
+        rule.waitUntil(5_000) { fake.correctionsCleared == 1 }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("teh \u2192 the").fetchSemanticsNodes().isEmpty() }
+        assertEquals(listOf("zorblax", "cant"), fake.items.map { it.word }, "the learned words and the undone corrections stay")
+        assertTrue(rule.onAllNodesWithText("Remove all corrections").fetchSemanticsNodes().isEmpty(), "nothing left to remove")
+    }
+
+    @Test
+    fun aLongListOfWordsNeverHidesYourCorrections() {
+        val fake = Fake((0 until 250).map { "w%03d".format(it) }, fixed = listOf("becuase" to "because", "teh" to "the"))
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("w000").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("teh \u2192 the").assertExists()
+        rule.onNodeWithText("becuase \u2192 because").assertExists()
+        rule.onNodeWithText("Showing the first 200.", substring = true).assertExists()
     }
 
     @Test

@@ -74,12 +74,66 @@ class LearnFromCorrectionsTest {
 
     @Test
     fun aShorthandWordTheUserKeepsTypingStaysTheirs() {
+        // without the typing on purpose, the same two fixes teach the pair: what keeps gng below is the user's own use of it
+        val fresh = HabitsKeyboard(shorthand = false)
+        repeat(2) { fresh.field().type("im gng <<<<oing now ") }
+        assertEquals(listOf("gng" to "going"), fresh.pairs(), "fixed by hand twice: learned")
         val kb = HabitsKeyboard(shorthand = false)
         repeat(9) { kb.field().type("im gng now ") }
         repeat(2) { kb.field().type("im gng <<<<oing now ") }
         assertEquals(emptyList(), kb.pairs(), "gng is a word the user types on purpose")
         kb.field().type("so gng ")
         assertEquals("so gng ", kb.text)
+    }
+
+    @Test
+    fun aShortFormFixedByHandTwiceIsLearned() {
+        for (shorthand in listOf(true, false)) {
+            val byDelete = HabitsKeyboard(shorthand = shorthand)
+            repeat(2) { byDelete.field().type("tell me abt ^about it ") }
+            assertEquals(listOf("abt" to "about"), byDelete.pairs(), "deleted and retyped twice (shorthand $shorthand)")
+            assertFalse(byDelete.store.dictionaryNow("en").isLearnedWord("abt"), "the typings that were fixed are no use of abt")
+            byDelete.field().type("what abt it ")
+            assertEquals("what about it ", byDelete.text, "the user's own pair wins over the shorthand list")
+            val byBackspace = HabitsKeyboard(shorthand = shorthand)
+            repeat(2) { byBackspace.field().type("im gng <<<<oing home ") }
+            assertEquals(listOf("gng" to "going"), byBackspace.pairs(), "backspaced and retyped twice (shorthand $shorthand)")
+        }
+    }
+
+    @Test
+    fun aPairTheKeyboardAppliesAndTheUserKeepsIsRenewed() {
+        val kb = HabitsKeyboard()
+        repeat(2) { kb.fixByBackspace() }
+        fun weight() = String(kb.store.dictionaryNow("en").serialize(), Charsets.UTF_8).lines()
+            .first { it.startsWith("C\tseperate\tseparate\t") }.split('\t')[3].toFloat()
+        val learned = weight()
+        kb.field().type("it is seperate ")
+        assertEquals("it is separate ", kb.text)
+        assertTrue(weight() > learned, "made and kept: used, so it does not decay away")
+    }
+
+    @Test
+    fun aWordWithACapitalGetsThePairInItsCaseAndCapitalsAreLeftAlone() {
+        val kb = HabitsKeyboard()
+        repeat(2) { kb.fixByBackspace() }
+        kb.field().type("Seperate ")
+        assertEquals("Separate ", kb.text, "at the start of a sentence")
+        kb.field().type("it is Seperate ")
+        assertEquals("it is Separate ", kb.text, "in the middle of one")
+        kb.field().type("it is SEPERATE ")
+        assertEquals("it is SEPERATE ", kb.text, "all capitals: as typed")
+    }
+
+    @Test
+    fun aWordOfTheDictionaryIsOnlyOfferedTheUsersPair() {
+        val kb = HabitsKeyboard(language = "es_qwerty")
+        repeat(2) { kb.field().type("va muy abrigado <<a ") }
+        assertEquals(listOf("abrigado" to "abrigada"), kb.pairs("es"), "a gender ending fixed twice")
+        kb.field().type("mi hermano va abrigado")
+        assertEquals("abrigada", kb.bar.getOrNull(1)?.text, "offered first: ${kb.bar}")
+        kb.type(" ")
+        assertEquals("mi hermano va abrigado ", kb.text, "a word of the dictionary is never changed by the user's pair")
     }
 
     @Test

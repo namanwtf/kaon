@@ -94,6 +94,12 @@ class KdicSuggestionProvider(
     @Volatile
     private var learnFixes = false
 
+    /**
+     * The user's own correction the bar last offered to make by itself: the typed word (lower case) and the word it becomes.
+     * When that word is committed, the pair was used ([UserDictionary.usedCorrection]). Keyboard thread only.
+     */
+    private var ownAuto: Pair<String, String>? = null
+
     init {
         // "Clear learned words" and removing a word also empty what is only kept in memory
         store.addClearListener(object : UserDictionaryStore.ClearListener {
@@ -208,6 +214,7 @@ class KdicSuggestionProvider(
     // ---- suggestions ----
 
     override fun suggest(request: SuggestionRequest): List<Candidate> {
+        ownAuto = null
         store.learningEnabled = !request.incognito
         session.recording = !request.incognito
         careful = request.careful
@@ -236,11 +243,12 @@ class KdicSuggestionProvider(
         // the user's typing habits: their own corrections, and shorthand left as typed with its full forms offered
         val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
         if (forms != null || request.learnCorrections) {
-            prediction = engine.withHabits(prediction, atStart, forms, request.learnCorrections, visible = if (max >= 2) max - 1 else max)
+            prediction = engine.withHabits(prediction, forms, request.learnCorrections, visible = if (max >= 2) max - 1 else max)
         }
         var auto = prediction.autoCorrect?.takeIf { request.allowAutoCorrect }
         // a correction the user undid is not made again (the plain engine of "Careful auto-correct" off does not ask)
         if (auto != null && request.learnCorrections && !request.careful && a.user.isReverted(word, auto.text.removePrefix(head))) auto = null
+        ownAuto = auto?.takeIf { it.fromUser }?.let { word.lowercase(a.dictionary.locale) to it.text.lowercase(a.dictionary.locale) }
         val out = ArrayList<Candidate>(max)
         if (max >= 2) out += Candidate(typed, CandidateKind.TYPED)
         for (s in prediction.suggestions) {
@@ -283,6 +291,9 @@ class KdicSuggestionProvider(
         val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
         user.learnTypedWord(w, known(dict, w), atSentenceStart = capitalisedByKeyboard(previousWord))
+        // the user's own correction made by itself and kept: the pair is in use, so it does not decay away
+        ownAuto?.let { (typed, meant) -> if (learnFixes && w.lowercase(dict.locale) == meant) user.usedCorrection(typed, meant) }
+        ownAuto = null
         // pairs are kept only when both words are real words (dictionary or already learned) and were seen twice
         val prev = previousWord?.let { learnable(it, lang, dict) }.orEmpty()
         if (previousWord != null && previousWord.isNotEmpty() && prev.isEmpty() && Elision.content(previousWord, lang).isNotEmpty()) return // a cut word: no pair
@@ -334,7 +345,7 @@ class KdicSuggestionProvider(
         store.changed(lang)
     }
 
-    override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String) {
+    override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String, committed: Boolean) {
         if (!store.learningEnabled || !learnFixes) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
@@ -342,9 +353,17 @@ class KdicSuggestionProvider(
         val m = learnable(meant, lang, dict)
         if (t.isEmpty() || m.isEmpty() || t.equals(m, ignoreCase = true)) return
         val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
-        // the slip is no word of the user's: if it was learned only from such typing, it is forgotten (a name too)
-        var changed = CorrectionRules.isSlipFix(t, m) && user.unlearnSlip(t)
-        if (CorrectionRules.worthLearning(t, m, previousWord, viaBar, dict, user)) changed = user.learnCorrection(t, m) || changed
+        val name = CorrectionRules.isName(t, !previousWord.isNullOrEmpty(), dict, user)
+        // the typed word was committed and counted, then fixed: that sighting was no use of it (a name keeps its uses' word)
+        var changed = committed && user.retractSighting(t, name)
+        val times = user.noteFix(t, m)
+        // the same slip fixed again, one key away from a word of the dictionary: if it was learned only from such typing, it
+        // is no word of the user's (never a name: switching between Arun and Arjun forgets neither)
+        if (times >= 2 && !name && CorrectionRules.isSlipFix(t, m)) {
+            val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
+            if (UserDictionary.oneSlipFrom(t.lowercase(dict.locale), nb) { dict.contains(it) } && store.unlearnSlip(lang, t)) changed = true
+        }
+        if (CorrectionRules.worthLearning(t, m, previousWord, viaBar, dict, user)) changed = user.learnCorrection(t, m, noted = true) || changed
         if (changed) store.changed(lang)
     }
 

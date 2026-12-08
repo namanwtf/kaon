@@ -212,21 +212,51 @@ class PersonalDetailsTest {
     }
 
     @Test
-    fun aNearCopyIsNeverOfferedAboveTheEstablishedValueEvenWhenUsedMore() {
+    fun aNearCopyIsNeverOfferedAboveANearValueUsedMore() {
         learn(EMAIL, "naman@gmail.com")
-        learn(EMAIL, "naman@gmial.com", times = 10)
+        learn(EMAIL, "naman@gmial.com", times = 3)
+        // kept the third time, its extra sighting no use: level with the established value, which was learned first
         assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), details.offers(EMAIL, "", 3))
         assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), details.offers(EMAIL, "nam", 3))
         assertEquals(listOf("naman@gmail.com"), details.offers(EMAIL, "nam", 1), "one slot: the established value")
-        // the order they were learned in is kept by the file
+        // the order is kept by the file, and when the file is read after something was learned meanwhile
         val again = PersonalDetails(clock = { day })
         again.load(details.serialize())
         assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), again.offers(EMAIL, "", 3))
-        // and when the file is read after something was learned meanwhile
         val late = PersonalDetails(clock = { day })
-        repeat(12) { late.observe(EMAIL, "naman@gmial.com") }
+        repeat(2) { late.observe(EMAIL, "naman@gmial.com") }
         late.absorb(again)
         assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), late.offers(EMAIL, "", 3))
+    }
+
+    @Test
+    fun theRealValueIsNotPinnedBelowAnEarlierTypo() {
+        // the typo learned first (twice, as 0.1.10 kept it), the real address used three times as often since
+        repeat(2) { details.observe(EMAIL, "naman@gmial.com") }
+        repeat(6) { details.observe(EMAIL, "naman@gmail.com") }
+        assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), details.offers(EMAIL, "nam", 3), "used more: first")
+        // the same from a file written by 0.1.10, where the typo comes first
+        val old = PersonalDetails(clock = { day })
+        old.load("KAON-PERSONAL 1\nE\t2.000\t$day\t2\tnaman@gmial.com\nE\t6.000\t$day\t6\tnaman@gmail.com\n".toByteArray())
+        assertEquals("naman@gmail.com", old.offers(EMAIL, "nam", 3).first())
+        // and a value the user really uses more is not held down by an older near one
+        repeat(8) { details.observe(EMAIL, "naman@gmial.com") }
+        assertEquals("naman@gmial.com", details.offers(EMAIL, "nam", 3).first(), "used more often now: the user's")
+    }
+
+    @Test
+    fun theNearCheckIsWorkedOutOnceForTheSameValues() {
+        learn(EMAIL, "naman@gmail.com")
+        learn(EMAIL, "naman@gmial.com", times = 3)
+        learn(EMAIL, "work@example.org")
+        details.offers(EMAIL, "", 3)
+        val first = details.nearComputed
+        assertTrue(first > 0)
+        repeat(20) { details.offers(EMAIL, "", 3) }
+        assertEquals(first, details.nearComputed, "the same learned values: nothing worked out again at each key")
+        details.forget(EMAIL, "work@example.org")
+        details.offers(EMAIL, "", 3)
+        assertTrue(details.nearComputed > first, "a value forgotten empties it")
     }
 
     @Test

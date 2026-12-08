@@ -15,8 +15,12 @@ data class PersonalDetail(val kind: PersonalKind, val value: String, val weight:
  *  - At most [Config.maxPerKind] values of each kind (the weakest go first).
  *  - A likely typo of a learned value: a new value whose key is one or two character edits ([NEAR_EDITS]) from the key of a
  *    value of the same kind learned before it ("naman@gmial.com" next to "naman@gmail.com", a phone number one digit off) is
- *    learned only after [Config.nearThreshold] sightings, is never offered above that value ([offers]), and never changes or
- *    replaces it: the two stay apart. Which value came first is the order they were learned in, which the file keeps.
+ *    learned only after [Config.nearThreshold] sightings (the extra sightings it needed do not count as uses), is never
+ *    offered above a near value used more often ([offers]; at equal uses, the one learned first stays above), and never
+ *    changes or replaces it: the two stay apart. So a typo learned first ("gmial" twice) gives way to the real address once
+ *    that is used more, and a value the user really uses more is not held down by an older one. This rule does not depend
+ *    on any setting: it is a protection the owner asked for, the one deliberate change from 0.1.10 with the typing-habit
+ *    settings off.
  *
  * All public methods are synchronized.
  *
@@ -68,7 +72,8 @@ class PersonalDetails(
             return false
         }
         pending.remove(k)
-        entries[k] = Entry(kind, value, p.count.toFloat(), today, p.count)
+        // the sightings a likely typo needed beyond the usual ones are not uses: it starts level with a value seen twice
+        entries[k] = Entry(kind, value, p.count.toFloat(), today, p.count - (needed - config.learnThreshold))
         enforceCaps(today)
         return true
     }
@@ -98,14 +103,15 @@ class PersonalDetails(
     }
 
     /**
-     * Moves each likely typo in [ranked] below every value of [ranked] it is a near copy of that was learned before it (the
-     * established value), keeping the order otherwise.
+     * Moves each value in [ranked] below every near value of [ranked] (see the class) that is more established: used more
+     * often, or as often and learned first. The order is kept otherwise.
      */
     private fun keepEstablishedFirst(ranked: MutableList<Entry>) {
         if (ranked.size < 2) return
         val order = HashMap<Entry, Int>()
         for ((i, e) in entries.values.withIndex()) order[e] = i
         val keys = ranked.associateWith { PersonalValues.key(it.kind, it.value) }
+        fun established(e: Entry, x: Entry) = e.uses > x.uses || (e.uses == x.uses && order.getValue(e) < order.getValue(x))
         var moved = true
         var rounds = 0
         while (moved && rounds++ < ranked.size * ranked.size) {
@@ -114,7 +120,7 @@ class PersonalDetails(
                 val x = ranked[i]
                 for (j in i + 1 until ranked.size) {
                     val e = ranked[j]
-                    if (order.getValue(e) < order.getValue(x) && near(keys.getValue(x), keys.getValue(e))) {
+                    if (established(e, x) && nearCached(keys.getValue(x), keys.getValue(e))) {
                         ranked.removeAt(i)
                         ranked.add(j, x) // just below the established value
                         moved = true
@@ -128,6 +134,24 @@ class PersonalDetails(
     /** True if a value of [kind] is learned whose key is one or two edits from [key] (not the same). */
     private fun nearLearned(kind: PersonalKind, key: String): Boolean =
         entries.values.any { it.kind == kind && near(key, PersonalValues.key(kind, it.value)) }
+
+    /**
+     * [near] of two learned values' keys, remembered: [offers] asks about the same learned values at every key typed. Memory
+     * only, learned values only (never a value seen once), and emptied whenever a value is forgotten or read again.
+     */
+    private val nearKnown = HashMap<String, Boolean>()
+
+    /** How many times [offers] had to work out [near] (for the tests of the cache). */
+    internal var nearComputed = 0L
+        private set
+
+    private fun nearCached(a: String, b: String): Boolean {
+        val k = if (a < b) "$a\u0000$b" else "$b\u0000$a"
+        nearKnown[k]?.let { return it }
+        if (nearKnown.size >= MAX_NEAR_CACHE) nearKnown.clear()
+        nearComputed++
+        return near(a, b).also { nearKnown[k] = it }
+    }
 
     /** Every learned value, by kind, then best first. */
     @Synchronized
@@ -146,6 +170,7 @@ class PersonalDetails(
     fun forget(kind: PersonalKind, value: String): Boolean {
         val k = id(kind, value)
         pending.remove(k)
+        nearKnown.clear()
         return entries.remove(k) != null
     }
 
@@ -156,6 +181,7 @@ class PersonalDetails(
     @Synchronized
     fun absorb(other: PersonalDetails) {
         if (other === this) return
+        nearKnown.clear()
         val theirs = synchronized(other) { other.entries.values.map { Entry(it.kind, it.value, it.weight, it.lastDay, it.uses) } }
         // the file's values were learned before the ones learned meanwhile: they come first (see [offers])
         val meanwhile = LinkedHashMap(entries)
@@ -181,6 +207,7 @@ class PersonalDetails(
     fun clear() {
         entries.clear()
         pending.clear()
+        nearKnown.clear()
     }
 
     /** Forgets the values seen only once (memory only anyway): when learning is switched off. */
@@ -213,6 +240,7 @@ class PersonalDetails(
         val lines = String(bytes, Charsets.UTF_8).lineSequence().iterator()
         require(lines.hasNext() && lines.next() == HEADER) { "not a Kaon personal details file" }
         entries.clear()
+        nearKnown.clear()
         val today = clock()
         var n = 0
         while (lines.hasNext() && n < config.maxPerKind * PersonalKind.entries.size * 2) {
@@ -278,12 +306,13 @@ class PersonalDetails(
     }
 
     private fun enforceCaps(today: Long) {
-        entries.values.removeAll { effective(it, today) < config.minWeight }
+        if (entries.values.removeAll { effective(it, today) < config.minWeight }) nearKnown.clear()
         pending.values.removeAll { today - it.lastDay > config.halfLifeDays }
         for (kind in PersonalKind.entries) {
             val ofKind = entries.entries.filter { it.value.kind == kind }
             if (ofKind.size <= config.maxPerKind) continue
             ofKind.sortedBy { effective(it.value, today) }.take(ofKind.size - config.maxPerKind).forEach { entries.remove(it.key) }
+            nearKnown.clear()
         }
     }
 
@@ -312,6 +341,7 @@ class PersonalDetails(
         }
 
         private const val MILLIS_PER_DAY = 86_400_000L
+        private const val MAX_NEAR_CACHE = 2048
         private const val HEADER = "KAON-PERSONAL 1"
         private const val MAX_AGE_DAYS = 36_500L
         const val MAX_FILE_BYTES = 256_000

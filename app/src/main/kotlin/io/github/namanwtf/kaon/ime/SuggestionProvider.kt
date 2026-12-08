@@ -93,9 +93,10 @@ interface SuggestionProvider {
      * it again, by deleting it and typing another word in its place, or ([viaBar]) by picking [meant] on the strip instead.
      * [previousWord] is the word before it in the sentence (null at its start). Only called with "Learn from your corrections"
      * on, outside incognito, password, no-suggestion fields and fields for names, email addresses, phone numbers, web or postal
-     * addresses, after [onWordCommitted] for [meant]. Providers decide what is worth learning.
+     * addresses, after [onWordCommitted] for [meant]. [committed]: [typed] was itself committed (and told to [onWordCommitted])
+     * before it was fixed, so that sighting of it may be taken back. Providers decide what is worth learning.
      */
-    fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String) {}
+    fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String, committed: Boolean = false) {}
 
     /**
      * The user tapped [word] on the strip (after [onWordCommitted]). Only called outside incognito fields. A tapped word

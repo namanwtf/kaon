@@ -391,8 +391,10 @@ class PredictionEngine(
      * [p] (a [predict] result for the word it was asked about) with the user's typing habits:
      *
      *  * [ownCorrections] ("Learn from your corrections"): a pair the user taught by fixing the word by hand
-     *    ([UserDictionary.correctionFor]) becomes the auto-correction, ahead of every other rule. Not for a word written as a
-     *    name (a capital in the middle of a sentence, or a learned name), nor in all capitals or mixed case.
+     *    ([UserDictionary.correctionFor]) is shown first. It becomes the auto-correction, ahead of every other rule, only when
+     *    the typed word is a word of no enabled dictionary: a real word ("abrigado") the user once fixed into another is only
+     *    offered. Kept in the case it was typed in ("Teh" gives "The"); not for a learned
+     *    name, nor for a word in all capitals or mixed case.
      *  * [fullForms] ("Leave chat shorthand as you type it"; null: the word is not shorthand, or the setting is off): the word
      *    is never auto-corrected into another word (only the user's own pair may change it), and its full forms are offered,
      *    never as an auto-correction: first when the bar's best word is not a completion of it; when it is (or the word is one
@@ -402,10 +404,13 @@ class PredictionEngine(
      * Both off (or nothing learned and no shorthand) returns [p] itself.
      */
     fun withHabits(
-        p: Prediction, atSentenceStart: Boolean, fullForms: List<String>?, ownCorrections: Boolean, visible: Int,
+        p: Prediction, fullForms: List<String>?, ownCorrections: Boolean, visible: Int,
     ): Prediction {
         val typed = p.typed
-        if (typed.isEmpty() || (fullForms == null && !ownCorrections) || visible <= 0) return p
+        if (typed.isEmpty() || visible <= 0) return p
+        // nothing learned and no shorthand: a keystroke allocates nothing more
+        val ownPossible = ownCorrections && user != null && user.correctionCount > 0
+        if (fullForms == null && !ownPossible) return p
         val style = CaseStyle.of(typed)
         val locale = dictionaries[0].locale
         val curly = typed.indexOf('\u2019') >= 0
@@ -413,9 +418,7 @@ class PredictionEngine(
         var auto = p.autoCorrect
         val out = ArrayList(p.suggestions)
         var own: Suggestion? = null
-        if (ownCorrections && user != null && style != CaseStyle.UPPER && style != CaseStyle.MIXED &&
-            !(style == CaseStyle.CAPITALISED && !atSentenceStart) && !user.isLearnedName(key)
-        ) {
+        if (ownPossible && user != null && style != CaseStyle.UPPER && style != CaseStyle.MIXED && !user.isLearnedName(key)) {
             val meant = user.correctionFor(key)
             if (meant != null) {
                 var text = style.apply(shownForm(meant), meant, locale)
@@ -423,7 +426,8 @@ class PredictionEngine(
                 own = Suggestion(text, Float.MAX_VALUE, SuggestionKind.CORRECTION, fromUser = true)
                 out.removeAll { it.text.equals(text, ignoreCase = true) }
                 out.add(0, own)
-                auto = own
+                // a word of an enabled dictionary is only offered the user's pair, never changed by it
+                auto = if (inSomeDictionary(typed)) null else own
             }
         }
         if (fullForms != null) {
@@ -467,6 +471,12 @@ class PredictionEngine(
         }
         if (auto === p.autoCorrect && out == p.suggestions) return p
         return p.copy(suggestions = out, autoCorrect = auto)
+    }
+
+    /** True if [word] is a word of an enabled dictionary (the main ones or [otherLanguages]); learned words do not count. */
+    private fun inSomeDictionary(word: String): Boolean {
+        val w = nfc(word).replace('\u2019', '\'')
+        return dictionaries.any { it.contains(w.lowercase(it.locale)) } || otherLanguages.any { it.contains(w.lowercase(it.locale)) }
     }
 
     /** How [word] (lower case) is shown: the dictionary's spelling ("I'm"), the user's learned one, or as it is. */

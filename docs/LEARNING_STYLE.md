@@ -191,6 +191,12 @@ Two switches in Settings, Typing, next to the learning switches above, both on b
 (`app/src/test/resources/habits/settings_corpus_en.txt`) keystroke by keystroke with seeded noisy taps, and with both off every
 text and every bar is the one 0.1.10 itself gave (`settings_golden_0110.txt`, written by the same replay on 68291c2).
 
+**One deliberate exception**, on whatever the two switches say: a likely typo of a learned email address, phone number or
+postal address (one or two character edits from it) is kept only after three sightings, where 0.1.10 kept it after two, and
+is never offered above a near value used more ([PRIVACY.md](PRIVACY.md), "Email addresses, phone numbers and addresses").
+The owner asked for this protection; `HabitsSettingTest.personalDetailsAreTheOneDeliberateExceptionToOff` shows it with both
+switches off.
+
 ### Leave chat shorthand as you type it
 
 * The list is a small data file written by hand for Kaon (CC0), `app/src/main/assets/shorthand/shorthand.txt`: shorthand and
@@ -211,8 +217,13 @@ text and every bar is the one 0.1.10 itself gave (`settings_golden_0110.txt`, wr
   completion, so the completions keep their place. A full form the bar already showed stays where it was. A tap writes the
   full form.
 * The user's own correction of a shorthand word ("Learn from your corrections") wins over the list: a person who fixes `gng`
-  into "going" by hand twice gets it corrected; a person who keeps typing `gng` (eight times or more, so it is their word) never
-  gets that pair learned.
+  into "going" (or `abt` into "about") by hand twice gets it corrected, as the typings they fixed are no use of the word; a
+  person who also types `gng` on purpose (twice or more without fixing it, so it is their word) never gets that pair learned.
+  `LearnFromCorrectionsTest.aShortFormFixedByHandTwiceIsLearned` and `aShorthandWordTheUserKeepsTypingStaysTheirs`.
+* By design, with the switch on, Hinglish words that are in the list as shorthand are no longer auto-expanded: 0.1.10 turned
+  `krna` into "karna", `mjhe` into "mujhe" and `nhin` into "nahin"; now they stay as typed and the full form is offered first
+  on the bar. Someone who wants them expanded fixes them by hand twice ("Learn from your corrections"), or turns the switch
+  off.
 
 ### Missing apostrophes (what 0.1.10 already did, and the one change)
 
@@ -239,28 +250,48 @@ Checked with auto-correct on and off, careful or not (`MissingApostropheTest`):
 * **Which fixes are learned** (`CorrectionRules`): both words letters and apostrophes only; neither a name (a proper noun of
   the dictionary other than "I" and "I'm", a learned name, or a word with a capital in the middle of a sentence); the typed
   word not a common word of the dictionary (Zipf 3.0 or more: `its`, `were` and `well` are never learned into something
-  else) nor a word the user keeps typing on purpose; the meant word a word of the dictionary or a learned one; at most two
-  letters changed (one for words of four letters or less) or the typed letters in order starting the meant word ("abt" into
-  "about"). Never a value `PersonalValues.looksSecret` refuses. Never in password, incognito or no-learning fields, while
+  else) nor a word the user keeps typing on purpose; the meant word a word of the dictionary (never a word Kaon only learned:
+  it may be a name typed in lower case, "zarina"); at most two letters changed (one for words of four letters or less) or the
+  typed letters in order starting the meant word ("abt" into "about"). Letters include their combining marks, so Hindi in
+  Devanagari ("कितब" into "किताब") is learned like any script. Never a value `PersonalValues.looksSecret` refuses. Never in password, incognito or no-learning fields, while
   **Never learn** is on, or in email, phone, web address, postal address or person-name fields (`PersonalField` must be plain
   text), and never for a word glued to an address or number (`naman@gmial.com`).
-* **Kept after two fixes of the same pair**, then made by itself before any other correction: the user's pair is the
-  auto-correction, cased like what was typed, except for a word typed in capitals or mixed case, a word with a capital in the
-  middle of a sentence, and a learned name. Not in personal-detail fields. A pair seen once is held in memory only, never
-  written.
+* **Kept after two fixes of the same pair**, then shown first on the bar, cased like what was typed ("Teh" gives "The", at
+  the start of a sentence or in its middle), except for a word typed in all capitals or mixed case (left as typed) and a
+  learned name. It is the auto-correction, before any other, only when the typed word is no word of an enabled dictionary:
+  a real word the user once fixed into another (Spanish "abrigado" into "abrigada", a gender ending) is only offered. Not in
+  personal-detail fields. A pair seen once is held in memory only, never written. A pair and its reverse never both stand:
+  learning "pedal into peddle" drops "peddle into pedal" (no loop).
+* **In use, renewed**: each time Kaon makes the user's correction and the user keeps it (the word is committed), the pair
+  counts one use, as a word typed again does, so a pair doing its job every day does not decay away a year after the last fix
+  by hand.
 * **Undo**: one undo of a pair's correction keeps it; the second (with no fix of the pair in between) forgets it, and the
   correction is remembered as undone, so no other rule makes it again either. With the switch on, an undone correction is
   remembered as with *Careful auto-correct*, also when that is off. Fixing it twice again by hand brings it back.
-* **A slip is unlearned**: when a fix looks like a slip (the rule above), a word learned only from typing it that way (not in
-  a dictionary, never picked, swiped or kept by an undo, typed fewer than eight times) is forgotten, with its word pairs and
-  its name context: "Priay" fixed into "Priya" by backspace or from the bar is no longer a learned name. A word also used on
-  purpose stays.
+* **A typing that was fixed is no use of the word**: a word committed and then fixed by hand (backspaced into or deleted)
+  does not count as typed, so a slip or a name typo the user always fixes ("Priay" into "Priya") is never learned; a word
+  learned by that very typing goes back to seen once. A learned name is never forgotten this way, nor a word typed on purpose:
+  "Naman" typed five times stays when once replaced by "Aman", and switching between similar names (Arun and Arjun, Aman and
+  Naman, Rahil and Rahul) forgets neither (`CorrectionPrivacyTest`).
+* **A slip fixed again is unlearned**: when the same slip has been fixed twice and the typed word is one key away from a
+  word of the dictionary (one letter replaced by a neighbouring key's, or two neighbouring letters swapped), a word learned
+  only from typing it that way (not in a dictionary, never picked, swiped or kept by an undo, typed fewer than eight times) is
+  forgotten, with its word pairs. Never a name. A file not read yet is merged in by the same rule, so the slip does not come
+  back from it.
+* **Russian**: every word of the Russian dictionary is at Zipf 3.0 or more (the list is its 60 000 most common forms), so a
+  Russian dictionary word is never learned as the typed side; a misspelling that is no word is learned as in any language.
+  Left as it is, by design: lowering the line for one language would let real words be learned into others.
 * **At most 300 pairs**, ranked by use and recency: each use adds one, the weight halves after 120 days without use like
   the learned words, and the weakest and oldest go first.
 * Stored in the encrypted file of the learned words as `C` lines (`C`, typed, meant, weight, last day, undo count). Kaon 0.1.10
   reads that file line by line and acts only on the line types it knows (`W`, `B`, `R`, `N`), so it skips them; a file it
   writes back has none.
-* Settings, Privacy, **See what Kaon has learned** lists them as **Your corrections** ("teh → the"), each with Remove; **Clear
-  learned words** clears them. Holding the corrected word on the bar forgets every pair into it.
+* Settings, Privacy, **See what Kaon has learned** lists them as **Your corrections** ("teh → the"), each with Remove, all of
+  them always (their own cap, as many as Kaon keeps, so a long list of learned words never hides one), and **Remove all
+  corrections** (after a question) removes only them; **Clear learned words** clears them with everything else. Holding the
+  corrected word on the bar forgets every pair into it.
+* **Export and import**: an export holds the pairs in plain text, as it holds the learned words (the Export summary says so).
+  A backup being imported is checked pair by pair with the same rules (a common typed word, a name, a meant word of no
+  dictionary are dropped).
 
 Measured: the "Typing habits" part of [BENCHMARK.md](BENCHMARK.md).

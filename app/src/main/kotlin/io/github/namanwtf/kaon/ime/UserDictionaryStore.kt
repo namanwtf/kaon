@@ -138,6 +138,14 @@ class UserDictionaryStore(
             synchronized(lock) { for (d in loaded.values) d.learningEnabled = value }
         }
 
+    /**
+     * Checks the user's corrections in a backup being imported ([importFrom]) as the keyboard checks those it learns
+     * (`CorrectionRules`): given the language, the pair (lower case) and the dictionary the backup brings for that language,
+     * false drops the pair. Null keeps every pair (tests); the app sets it.
+     */
+    @Volatile
+    var correctionCheck: ((language: String, typed: String, meant: String, imported: UserDictionary) -> Boolean)? = null
+
     /** The language of the keyboard now; plain word lists are imported into it. */
     @Volatile
     var activeLanguage: String = "en"
@@ -193,6 +201,7 @@ class UserDictionaryStore(
                         // one of the user's corrections (an empty word: every one into that word)
                         undoneTo.startsWith(FIXED) && word.isEmpty() -> fromFile.forgetCorrectionsTo(undoneTo.substring(1))
                         undoneTo.startsWith(FIXED) -> fromFile.forgetCorrection(word, undoneTo.substring(1))
+                        undoneTo == SLIP -> fromFile.unlearnSlip(word)
                         else -> fromFile.forgetRevertedPair(word, undoneTo)
                     }
                 }
@@ -426,6 +435,21 @@ class UserDictionaryStore(
     }
 
     /**
+     * [word] of [language] was a slip the user fixed by hand again and again: forgotten if it was learned only from such typing
+     * ([UserDictionary.unlearnSlip]), on the main thread ([dictionaryNow]). A file not read yet is merged in by the same rule,
+     * so the slip does not come back from it; the swipe lexicon and the recent words hear of it. True if it was forgotten.
+     */
+    fun unlearnSlip(language: String, word: String): Boolean {
+        val removed = dictionaryNow(language).unlearnSlip(word)
+        noteRemoved(language, word, SLIP)
+        if (removed) {
+            changed(language)
+            clearListeners.forEach { it.onForgotten(word) }
+        }
+        return removed
+    }
+
+    /**
      * Forgets every correction of [language] the user taught that turns a word into [meant] (holding the corrected word on the
      * bar), on the main thread ([dictionaryNow]); true if there was one. Saved soon; a file not read yet is merged in without it.
      */
@@ -523,22 +547,26 @@ class UserDictionaryStore(
                 val parsed = parseContainer(bytes)
                 // all or nothing: every part is parsed (into a scratch dictionary) before any of them is merged, so a damaged
                 // part in the middle cannot leave the first parts imported
-                for ((lang, data) in parsed) {
+                val checked = parsed.map { (lang, data) ->
                     checkedLanguage(lang)
-                    UserDictionary.deserialize(data, learningEnabled = false, locale = java.util.Locale.forLanguageTag(lang))
+                    val scratch = UserDictionary.deserialize(data, learningEnabled = false, locale = java.util.Locale.forLanguageTag(lang))
+                    lang to checkedCorrections(lang, scratch, data)
                 }
-                for ((lang, _) in parsed) dictionary(lang)
-                checkReadable(parsed.map { it.first }) // a language new to this phone may be the one held
-                for ((lang, data) in parsed) {
+                for ((lang, _) in checked) dictionary(lang)
+                checkReadable(checked.map { it.first }) // a language new to this phone may be the one held
+                for ((lang, data) in checked) {
                     dictionary(lang).load(data, merge = true)
                     touched += lang
                 }
             }
             String(bytes, 0, minOf(bytes.size, 16), Charsets.UTF_8).startsWith("KAON-USERDICT") -> {
-                dictionary(activeLanguage)
-                checkReadable(listOf(activeLanguage))
-                dictionary(activeLanguage).load(bytes, merge = true)
-                touched += activeLanguage
+                val lang = activeLanguage
+                val scratch = UserDictionary.deserialize(bytes, learningEnabled = false, locale = java.util.Locale.forLanguageTag(lang))
+                val data = checkedCorrections(lang, scratch, bytes)
+                dictionary(lang)
+                checkReadable(listOf(lang))
+                dictionary(lang).load(data, merge = true)
+                touched += lang
             }
             else -> {
                 dictionary(activeLanguage)
@@ -549,6 +577,13 @@ class UserDictionaryStore(
         }
         for (l in touched) changed(l)
         return (learnedWordCount() - before).coerceAtLeast(0)
+    }
+
+    /** [data] (parsed as [scratch]) without the corrections [correctionCheck] drops; [data] itself when it drops none. */
+    private fun checkedCorrections(language: String, scratch: UserDictionary, data: ByteArray): ByteArray {
+        val check = correctionCheck ?: return data
+        if (scratch.correctionCount == 0) return data
+        return if (scratch.retainCorrections { a, b -> check(language, a, b, scratch) }) scratch.serialize() else data
     }
 
     // ---- files ----
@@ -696,6 +731,9 @@ class UserDictionaryStore(
 
         /** Marks a removal noted by [noteRemoved] as one of the user's corrections (the character, then what it corrects into). */
         private const val FIXED = "\u0001"
+
+        /** For [noteRemoved]: a slip fixed by hand ([unlearnSlip]), forgotten from the file by the same rule. */
+        private const val SLIP = "\u0002"
         private val LANGUAGE = Regex("[a-z]{2,3}(-[A-Za-z0-9]{2,8})?")
         private val MAGIC = "KAONLRN1".toByteArray(Charsets.US_ASCII)
     }

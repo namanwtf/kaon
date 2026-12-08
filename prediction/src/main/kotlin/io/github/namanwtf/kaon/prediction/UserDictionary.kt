@@ -34,7 +34,7 @@ data class UserWord(val word: String, val form: String, val zipf: Float, val inD
  * @param clock returns the current day number (days since the epoch); injectable for tests.
  */
 class UserDictionary(
-    @Volatile var learningEnabled: Boolean = true,
+    learningEnabled: Boolean = true,
     val config: Config = Config(),
     /**
      * Case rules for the keys. Must be the locale of the dictionary this one belongs to ([KdicDictionary.locale]; the engine
@@ -110,6 +110,17 @@ class UserDictionary(
     @Volatile
     var wordsVersion = 0L
         private set
+
+    /**
+     * False in incognito, password and no-learning fields and while Never learn is on: every `learn*` call does nothing. Turned
+     * off, the fixes by hand seen once (memory only) are dropped too.
+     */
+    @Volatile
+    var learningEnabled: Boolean = learningEnabled
+        set(value) {
+            field = value
+            if (!value) synchronized(this) { pendingFixes.clear() }
+        }
 
     // -----------------------------------------------------------------------------------------------------------------
     // Learning
@@ -412,13 +423,16 @@ class UserDictionary(
      * correction is forgotten. Returns true when a kept pair was added or used.
      */
     @Synchronized
-    fun learnCorrection(typedIn: String, meantIn: String): Boolean {
+    fun learnCorrection(typedIn: String, meantIn: String, noted: Boolean = false): Boolean {
         if (!learningEnabled) return false
         val typed = fixWord(typedIn) ?: return false
         val meant = fixWord(meantIn) ?: return false
         if (typed == meant) return false
         val today = clock()
         reverted.remove("$typed\t$meant")
+        // the other way round is no longer what the user means: a pair and its reverse never both stand (no loop)
+        removeFix(meant, typed)
+        pendingFixes.remove("$meant\t$typed")
         val kept = fixes[typed]?.get(meant)
         if (kept != null) {
             kept.weight = minOf(config.maxWeight, effectiveFix(kept, today) + 1f)
@@ -427,21 +441,68 @@ class UserDictionary(
             return true
         }
         val key = "$typed\t$meant"
-        val p = pendingFixes.getOrPut(key) { Pending(0, today) }
-        if (today - p.lastDay > config.halfLifeDays) p.count = 0
-        p.count++
-        p.lastDay = today
-        if (p.count < config.learnThreshold) {
-            if (pendingFixes.size > config.maxPendingCorrections) {
-                pendingFixes.entries.filter { it.key != key }.minByOrNull { it.value.lastDay }?.let { pendingFixes.remove(it.key) }
-            }
-            return false
-        }
+        val p = if (noted) pendingFixes[key] ?: return false else countFix(key, today)
+        if (p.count < config.learnThreshold) return false
         pendingFixes.remove(key)
         fixes.getOrPut(typed) { HashMap() }[meant] = Fix(p.count.toFloat(), today, 0)
         fixCount++
         enforceFixCap(today)
         return true
+    }
+
+    /**
+     * Counts one fix by hand of [typedIn] into [meantIn] (memory only) without keeping it, and returns how many times it has
+     * been seen ([Config.learnThreshold] or more for a kept pair). [learnCorrection] with `noted = true` then keeps it when it is
+     * worth it; a fix that is not (into a name, say) is still counted, so the caller can tell a slip fixed again and again.
+     */
+    @Synchronized
+    fun noteFix(typedIn: String, meantIn: String): Int {
+        if (!learningEnabled) return 0
+        val typed = fixWord(typedIn) ?: return 0
+        val meant = fixWord(meantIn) ?: return 0
+        if (typed == meant) return 0
+        if (fixes[typed]?.containsKey(meant) == true) return maxOf(config.learnThreshold, 2)
+        return countFix("$typed\t$meant", clock()).count
+    }
+
+    private fun countFix(key: String, today: Long): Pending {
+        val p = pendingFixes.getOrPut(key) { Pending(0, today) }
+        if (today - p.lastDay > config.halfLifeDays) p.count = 0
+        p.count++
+        p.lastDay = today
+        if (pendingFixes.size > config.maxPendingCorrections) {
+            pendingFixes.entries.filter { it.key != key }.minByOrNull { it.value.lastDay }?.let { pendingFixes.remove(it.key) }
+        }
+        return p
+    }
+
+    /**
+     * The keyboard made the user's own correction of [typed] into [meant] and the user kept it (it was committed): the pair is
+     * in use, so it is renewed like a word typed again and does not decay away while it does its job. The undo count stays.
+     */
+    @Synchronized
+    fun usedCorrection(typed: String, meant: String): Boolean {
+        if (!learningEnabled) return false
+        val a = fixWord(typed) ?: return false
+        val b = fixWord(meant) ?: return false
+        val f = fixes[a]?.get(b) ?: return false
+        val today = clock()
+        f.weight = minOf(config.maxWeight, effectiveFix(f, today) + 1f)
+        f.lastDay = today
+        return true
+    }
+
+    /**
+     * Keeps only the pairs [keep] accepts (typed, meant, both lower case): for pairs read from a file the user imported, which
+     * the keyboard checks as it checks the pairs it learns. Returns true if one was dropped.
+     */
+    @Synchronized
+    fun retainCorrections(keep: (String, String) -> Boolean): Boolean {
+        var dropped = false
+        for (a in fixes.keys.toList()) for (b in fixes[a]?.keys?.toList().orEmpty()) {
+            if (!keep(a, b) && removeFix(a, b)) dropped = true
+        }
+        return dropped
     }
 
     /** What the user taught the keyboard [typed] means ([learnCorrection]), lower case; null if nothing (or only an undone one). */
@@ -522,6 +583,38 @@ class UserDictionary(
     }
 
     /**
+     * The word [typedIn], just committed and counted as typed ([learnTypedWord]), was then fixed by hand into another word: that
+     * sighting does not count as a use, so a slip or short form the user always fixes is never learned as a word of theirs.
+     * A word seen fewer than [Config.learnThreshold] times goes back by one. A learned word goes back to being seen once only
+     * if this very sighting is what made it learned (no use of it otherwise, never picked) and it is not a name ([name]): a
+     * learned name, or a word the user also typed on purpose, is never forgotten here. Returns true when something changed.
+     */
+    @Synchronized
+    fun retractSighting(typedIn: String, name: Boolean): Boolean {
+        if (!learningEnabled) return false
+        val key = lower(nfc(typedIn))
+        val p = pending[key]
+        if (p != null) {
+            if (--p.count <= 0) pending.remove(key)
+            return true
+        }
+        val e = words[key] ?: return false
+        if (e.inDictionary || e.chosen) return false
+        val today = clock()
+        if (!name && !isName(e) && e.uses <= 1) {
+            words.remove(key)
+            wordsVersion = VERSIONS.incrementAndGet()
+            dropPairsOf(key)
+            if (config.learnThreshold > 1) pending[key] = Pending(config.learnThreshold - 1, today)
+            return true
+        }
+        e.uses = (e.uses - 1).coerceAtLeast(0)
+        e.weight = (effective(e, today) - 1f).coerceAtLeast(config.minWeight)
+        e.lastDay = today
+        return true
+    }
+
+    /**
      * [typedIn] was a slip the user fixed by hand: if it was learned as a word only from such typing (not in a dictionary, never
      * picked or swiped, typed fewer than [CONFIRMED_USES] times), it is forgotten as a word (and as a name, and its word pairs);
      * a sighting not learned yet is dropped too. A word the user also uses on purpose stays. The user's corrections of it stay.
@@ -536,16 +629,21 @@ class UserDictionary(
         if (e != null && !e.inDictionary && !e.chosen && e.uses < CONFIRMED_USES) {
             words.remove(key)
             wordsVersion = VERSIONS.incrementAndGet()
-            nameContexts.remove(key)
-            if (bigrams.remove(key) != null) recount()
-            var changed = false
-            for (m in bigrams.values) if (m.remove(key) != null) changed = true
-            bigrams.values.removeAll { it.isEmpty() }
-            if (changed) recount()
-            pendingBigrams.keys.removeAll { it.substringBefore('\u0000') == key || it.substringAfter('\u0000') == key }
+            dropPairsOf(key)
             removed = true
         }
         return removed
+    }
+
+    /** Forgets the word pairs and the name context of [key], a word no longer learned. */
+    private fun dropPairsOf(key: String) {
+        nameContexts.remove(key)
+        if (bigrams.remove(key) != null) recount()
+        var changed = false
+        for (m in bigrams.values) if (m.remove(key) != null) changed = true
+        bigrams.values.removeAll { it.isEmpty() }
+        if (changed) recount()
+        pendingBigrams.keys.removeAll { it.substringBefore('\u0000') == key || it.substringAfter('\u0000') == key }
     }
 
     private fun removeFix(a: String, b: String): Boolean {

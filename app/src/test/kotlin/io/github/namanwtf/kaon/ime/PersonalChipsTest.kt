@@ -661,7 +661,7 @@ class PersonalChipsTest {
         repeat(2) { fill(email, "naman@gmail.com") }
         repeat(2) { fill(email, "naman@gmial.com") }
         assertEquals(listOf("naman@gmail.com"), learned(PersonalKind.EMAIL), "a typo made twice is not kept")
-        repeat(4) { fill(email, "naman@gmial.com") }
+        fill(email, "naman@gmial.com")
         assertEquals(setOf("naman@gmail.com", "naman@gmial.com"), learned(PersonalKind.EMAIL).toSet())
         open(email)
         type("nam")

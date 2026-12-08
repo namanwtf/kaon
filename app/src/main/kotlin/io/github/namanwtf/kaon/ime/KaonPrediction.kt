@@ -61,6 +61,9 @@ object KaonPrediction {
             val epoch = LearnedEpoch { TouchModelStore.get(app).reset() }
             learnedEpoch = epoch
             it.addClearListener(epoch)
+            // the user's corrections in a backup being imported are checked as the ones learned here (import runs off the main thread)
+            val words = dictionaries(app)
+            it.correctionCheck = { language, typed, meant, imported -> CorrectionRules.importable(typed, meant, words.getOther(language), imported) }
             // every plain file of 0.1.8 goes sealed now, on the key's background thread (also a language no longer enabled)
             it.migratePlainFiles(io.github.namanwtf.kaon.vault.EnvelopeSealer::runInBackground)
         }

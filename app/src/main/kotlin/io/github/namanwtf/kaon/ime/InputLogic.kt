@@ -1359,8 +1359,11 @@ class InputLogic(
             provider.onWordCommitted(text, previous, languageId)
             if (picked) provider.onSuggestionPicked(text, previous, languageId)
             // a word of the bar in place of the typed one (or of the one being fixed) is a fix by hand
-            val fixed = handFixes.take() ?: typedWord.takeIf { picked && !sameAsTyped }
-            if (fixed != null && ownCorrections) provider.onWordFixed(fixed, text, previous, picked && fixed == typedWord, languageId)
+            val byHand = handFixes.take()
+            val fixed = byHand ?: typedWord.takeIf { picked && !sameAsTyped }
+            if (fixed != null && ownCorrections) {
+                provider.onWordFixed(fixed, text, previous, picked && fixed == typedWord, languageId, committed = byHand != null && handFixes.takenCommitted)
+            }
         }
         handFixes.finished(text)
         // choosing the word exactly as it was typed is still a typed word, not a suggestion
@@ -1610,7 +1613,9 @@ class InputLogic(
             provider.onWordCommitted(out, previous, languageId)
             // the word replaces one the user is fixing by hand (backspaced into, undone or deleted)
             val fixed = handFixes.take()
-            if (fixed != null && fixed != out && ownCorrections && !composingGlued) provider.onWordFixed(fixed, out, previous, viaBar = false, languageId)
+            if (fixed != null && fixed != out && ownCorrections && !composingGlued) {
+                provider.onWordFixed(fixed, out, previous, viaBar = false, languageId, committed = handFixes.takenCommitted)
+            }
             // a word an emoji finished ("birthd" to "birthday") counts as a picked suggestion, not as a correction
             if (completion != null && out == completion && out != typed) counter?.wordChosen(out, typed.codePointCount(0, typed.length), byFlick = false)
             else counter?.wordTapped(out, corrected = out != typed)
