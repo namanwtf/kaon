@@ -106,7 +106,10 @@ Kaon is part of *Cosmos*, a suite of open-source Android apps, with [Atom](https
 <p align="center"><img src="docs/images/strip-typing.webp" width="520" alt="Typing in a chat with words on the suggestion bar, and the symbols page with words to start a sentence"></p>
 
 Suggestions as you type, next-word predictions when you have not started a word, auto-correct, automatic capitals and smart
-punctuation. Kaon learns words you use that are not in its dictionary, and you can look through them and remove any.
+punctuation. Kaon learns words you use that are not in its dictionary, the names you type after the same words, where your
+taps land on each key, and, in fields made for them, the email addresses, phone numbers and addresses you use twice. All of
+it stays on the phone, encrypted, and you can look through it and remove any of it
+([docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md), [docs/PRIVACY.md](docs/PRIVACY.md)).
 *Careful auto-correct* (off by default) fixes short words and names only for a clear reason, and leaves alone words from
 another language you have switched on. The bar offers words to start with before you type anything, and the mic sits at its
 end. Hold the comma for the settings, and hold a letter for its accents.
@@ -159,6 +162,15 @@ the gap. Where it stays whole, the keyboard is narrower and centred (*Comfortabl
 right; choosing one-handed mode or a width keeps it whole. *Full* is the edge-to-edge keyboard as before. Phones and the cover
 screen always use the full width, and the keyboard is rebuilt in place when you fold or unfold. Details:
 [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).
+
+### Themes
+
+<p align="center"><img src="docs/images/strip-themes.webp" width="100%" alt="Six Kaon themes: Dawn, Aurora, a bright photo, Starlight, Linen and a dark photo"></p>
+
+24 themes in eight families: Kaon's own and your wallpaper's colours, solid colours, soft gradients, black, high contrast,
+textures drawn in code, and your own photo, dimmed and softened, with light or dark keys chosen from the photo itself. Key
+borders, corners and the gap between keys can be changed. Every theme is checked so its text stays readable. With no theme
+chosen, Kaon looks as it always has. Details: [docs/THEMES.md](docs/THEMES.md).
 
 ### Settings
 
@@ -358,5 +370,7 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * **Voice typing uses the small base model**, so accuracy is lower than larger models, especially with accents and noise. On the
   Hinglish layout it writes Hindi in Devanagari for now.
 * The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
+* **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
+  the thumbs, still need checking on the phone itself.
 
 Ideas and bug reports are welcome in [issues](https://github.com/namanwtf/kaon/issues); see [CONTRIBUTING.md](CONTRIBUTING.md).
