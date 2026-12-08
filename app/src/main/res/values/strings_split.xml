@@ -2,7 +2,7 @@
 <!-- Split keyboard (Appearance > Split keyboard), see docs/BIG_SCREENS.md. -->
 <resources>
     <string name="ui_ap_split">Split keyboard</string>
-    <string name="ui_ap_split_summary">On a big screen the letters go to the two sides, under your thumbs, with a calm empty space between them. Automatic splits the unfolded inner screen of a foldable and a tablet held sideways, but stays whole while one-handed mode or a Left, Right or Full width is chosen; Always on big screens also splits a tablet held upright, whatever those are; Off keeps the keyboard whole, as before. Phones and the cover screen are never split, and number pads stay whole, in the middle. One-handed mode and the width are dimmed only where the keyboard really splits.</string>
+    <string name="ui_ap_split_summary">On a big screen the letters go to the two sides, under your thumbs, with a calm empty space between them. Automatic splits the unfolded inner screen of a foldable and a tablet held sideways, but stays whole while one-handed mode or a Left, Right or Full width is chosen; Always on big screens also splits a tablet held upright, whatever those are; Off keeps the keyboard whole, as before. Phones and the cover screen are never split, and number pads stay whole, in the middle. With Automatic, one-handed mode and the width stay usable; with Always on big screens they are dimmed where the keyboard splits.</string>
     <string name="ui_split_auto">Automatic</string>
     <string name="ui_split_big_screens">Always on big screens</string>
     <string name="ui_split_off">Off</string>
@@ -11,8 +11,10 @@
     <string name="ui_split_sketch_whole">whole, in the middle</string>
     <string name="ui_ap_split_repeat">Repeat the middle keys</string>
     <string name="ui_ap_split_repeat_summary">A key that the middle of a row cuts in two, such as G and V, is on both halves, so either thumb reaches it.</string>
-    <string name="ui_ap_one_handed_split">Not used while the keyboard is split on this screen. It still applies on the cover screen; open these settings there to change it.</string>
-    <string name="ui_ap_big_width_split">Not used while the keyboard is split on this screen: the halves go to the edges, and number pads stay in the middle. It still applies where the keyboard is whole, such as with Split keyboard set to Off.</string>
+    <string name="ui_ap_one_handed_split">Not used here: Split keyboard is set to Always on big screens, so the halves are already under your thumbs. It still applies on the cover screen. To use it on this screen, set Split keyboard to Automatic or Off.</string>
+    <string name="ui_ap_one_handed_auto_split">The keyboard is split on this screen. Turning one-handed mode on keeps it whole, so you can move it to one side.</string>
+    <string name="ui_ap_big_width_split">Not used here: Split keyboard is set to Always on big screens, so the halves go to the edges and number pads stay in the middle. To choose a width for this screen, set Split keyboard to Automatic or Off.</string>
+    <string name="ui_ap_big_width_auto_split">The keyboard is split on this screen. Choosing Left, Right or Full keeps it whole, at that width.</string>
     <!-- TalkBack: the right-hand copy of a key that is on both halves (G, V, the space bar), e.g. "G, right half" -->
     <string name="key_right_half">%1$s, right half</string>
 </resources>

@@ -357,11 +357,17 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
             )
             RowDivider()
             val oneHanded = model.read { oneHanded }
-            // a split keyboard has no one-handed mode: dimmed on a screen where the keyboard is split, with the reason
-            val split = splitOnThisScreen(model)
+            // split by Automatic: still usable, and turning it on keeps the keyboard whole; split by "Always on big screens":
+            // it has no effect on the letters there, so it is dimmed, with the reason
+            val here = splitHere(model)
+            val split = here == SplitHere.SPLIT
             PrefSwitchRow(
                 model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded,
-                summary = if (split) R.string.ui_ap_one_handed_split else R.string.ui_ap_one_handed_summary,
+                summary = when (here) {
+                    SplitHere.SPLIT -> R.string.ui_ap_one_handed_split
+                    SplitHere.SPLIT_UNTIL_CHOSEN -> R.string.ui_ap_one_handed_auto_split
+                    SplitHere.WHOLE -> R.string.ui_ap_one_handed_summary
+                },
                 enabled = !split,
             )
             Reveal(oneHanded) {
@@ -388,11 +394,19 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
         SectionTitle(stringResource(R.string.ui_ap_big_width))
         SettingsGroup {
             val bigWidth = model.read { BigScreenWidth.fromId(bigScreenWidth) }
-            // a split keyboard spans the screen (and its number pads are centred): dimmed where it splits, with the reason
-            val widthSetAside = splitOnThisScreen(model)
+            // split by "Always on big screens", the keyboard spans the screen (its number pads centred): dimmed, with the
+            // reason; split by Automatic, choosing Left, Right or Full keeps it whole at that width, so it stays usable
+            val widthHere = splitHere(model)
+            val widthSetAside = widthHere == SplitHere.SPLIT
             Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    stringResource(if (widthSetAside) R.string.ui_ap_big_width_split else R.string.ui_ap_big_width_summary),
+                    stringResource(
+                        when (widthHere) {
+                            SplitHere.SPLIT -> R.string.ui_ap_big_width_split
+                            SplitHere.SPLIT_UNTIL_CHOSEN -> R.string.ui_ap_big_width_auto_split
+                            SplitHere.WHOLE -> R.string.ui_ap_big_width_summary
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

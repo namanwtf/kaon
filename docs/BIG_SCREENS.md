@@ -138,7 +138,7 @@ while the keyboard is shown, for little gain: the half-open phone gives the same
 
 The settings screen decides "does it split on this screen" from the whole display (its largest window, less the system bars
 and the cutout: `WindowManager.maximumWindowMetrics`), not from the settings' own window, so in split-screen or a small
-window it still dims what the keyboard really sets aside (`splitOnThisScreen`).
+window it still says what the keyboard really does there (`splitHere`).
 
 ### Shape (`SplitLayouts`, `KeyboardGeometry.layoutSplit`)
 
@@ -170,9 +170,15 @@ window it still dims what the keyboard really sets aside (`splitOnThisScreen`).
 - **One-handed mode** is set aside on a screen that splits, because the two halves are already under the two thumbs; the
   number pads shown whole there are centred too, so the keyboard does not jump to one side between pages. It applies
   again as soon as the keyboard is whole (cover screen, Off). Automatic does not split while it is on (above), so it is set
-  aside only with Always on big screens; with Automatic, switching it on makes the keyboard whole. On a screen that splits, the settings dim the one-handed switch and its side picker and say
-  why, and dim "Keyboard width on big screens" too, saying it is not used while the keyboard is split (the halves go to the
-  edges, and number pads stay in the middle) but still applies where the keyboard is whole.
+  aside only with Always on big screens.
+- **The settings on a screen that splits** (`splitHere`, in Appearance):
+  - **Automatic:** the one-handed switch, its side picker and "Keyboard width on big screens" stay usable. Their summaries
+    say, in plain words, that the keyboard is split on this screen and that turning one-handed mode on (or choosing Left,
+    Right or Full) keeps it whole, so it can be placed. Once one is chosen the keyboard is whole there and the usual
+    summaries come back.
+  - **Always on big screens:** they have no effect on the letters there, so they are dimmed and do nothing, and each says
+    why (the halves are already under the thumbs; the halves go to the edges and number pads stay in the middle) and that
+    Automatic or Off lets them apply on this screen. One-handed mode still applies on the cover screen.
 - **TalkBack** reads every key on screen, both copies included, in reading order (the left half's row, then the right
   half's). The right-hand copy of a key on both halves says so ("G, right half", "Space, right half"). Both copies stay in
   the reading order and under the finger in explore by touch, so a TalkBack user finds the key under either thumb and

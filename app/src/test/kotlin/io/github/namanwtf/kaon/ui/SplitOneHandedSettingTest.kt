@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.keyboard.BigScreenWidth
+import io.github.namanwtf.kaon.keyboard.SplitMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
@@ -23,12 +25,15 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * On a screen where the keyboard is split, one-handed mode is set aside: its switch and its side picker are both greyed out
- * and do nothing. On a phone (or with the split keyboard off) both work as before.
+ * On a screen where "Always on big screens" splits the keyboard, one-handed mode and the big-screen width are set aside: the
+ * switch, the side picker and the width are greyed out, do nothing, and say why. Under Automatic they stay usable on a screen
+ * that splits, and say that choosing one keeps the keyboard whole. On a phone (or with the split keyboard off) all work as
+ * before.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -63,14 +68,28 @@ class SplitOneHandedSettingTest {
     @Test
     @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
     fun onTheUnfoldedScreenTheSwitchAndTheSideAreBothSetAsideWhereItReallySplits() {
-        prefs.splitKeyboard = io.github.namanwtf.kaon.keyboard.SplitMode.BIG_SCREENS.id // splits whatever one-handed mode is
+        prefs.splitKeyboard = SplitMode.BIG_SCREENS.id // splits whatever one-handed mode is
         show()
         switch().assertIsNotEnabled()
         right().assertIsNotEnabled()
         right().performClick()
         assertFalse(prefs.oneHandedRight, "a greyed-out side picker changes nothing")
+        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_split), substring = true)).performScrollTo().assertExists()
         rule.onNode(hasText(context.getString(R.string.ui_ap_big_width_split))).performScrollTo().assertExists()
         width(R.string.ui_bs_left).assertIsNotEnabled()
+        width(R.string.ui_bs_left).performClick()
+        assertEquals(BigScreenWidth.COMFORTABLE.id, prefs.bigScreenWidth, "a greyed-out width changes nothing")
+    }
+
+    /** "Always on big screens" with nothing chosen: the same, set aside with the reason. */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun alwaysOnBigScreensWithNothingChosenSetsBothAside() {
+        prefs.splitKeyboard = SplitMode.BIG_SCREENS.id
+        prefs.oneHanded = false
+        show()
+        switch().assertIsNotEnabled()
+        width(R.string.ui_bs_right).assertIsNotEnabled()
     }
 
     /** Deliberately changed in 0.1.9: Automatic stays whole while one-handed mode is on, so nothing is set aside. */
@@ -85,14 +104,37 @@ class SplitOneHandedSettingTest {
         width(R.string.ui_bs_left).assertIsEnabled()
     }
 
-    /** With nothing chosen, Automatic splits the unfolded screen: one-handed mode and the width are set aside there. */
+    /**
+     * With nothing chosen, Automatic splits the unfolded screen, but one-handed mode and the width stay usable there and say
+     * so: turning one-handed mode on keeps the keyboard whole, so it can go to one side.
+     */
     @Test
     @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
-    fun automaticWithNothingChosenSetsBothAside() {
+    fun automaticWithNothingChosenKeepsOneHandedModeUsableAndSaysHow() {
         prefs.oneHanded = false
         show()
-        switch().assertIsNotEnabled()
-        width(R.string.ui_bs_right).assertIsNotEnabled()
+        switch().assertIsEnabled()
+        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_auto_split), substring = true)).performScrollTo().assertExists()
+        switch().performClick()
+        assertTrue(prefs.oneHanded, "turned on from the unfolded screen")
+        // now the keyboard is whole here: the usual summary, and the side picker works
+        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_summary), substring = true)).performScrollTo().assertExists()
+        right().assertIsEnabled()
+        right().performClick()
+        assertTrue(prefs.oneHandedRight)
+    }
+
+    /** The same for the width: usable under Automatic on a screen that splits, and choosing Left keeps the keyboard whole. */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun automaticWithNothingChosenKeepsTheWidthUsableAndSaysHow() {
+        prefs.oneHanded = false
+        show()
+        width(R.string.ui_bs_left).assertIsEnabled()
+        rule.onNode(hasText(context.getString(R.string.ui_ap_big_width_auto_split))).performScrollTo().assertExists()
+        width(R.string.ui_bs_left).performClick()
+        assertEquals(BigScreenWidth.LEFT.id, prefs.bigScreenWidth)
+        rule.onNode(hasText(context.getString(R.string.ui_ap_big_width_summary))).performScrollTo().assertExists()
     }
 
     /**
@@ -102,6 +144,7 @@ class SplitOneHandedSettingTest {
     @Test
     @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
     fun inSplitScreenTheDecisionFollowsTheWholeDisplay() {
+        prefs.splitKeyboard = SplitMode.BIG_SCREENS.id
         prefs.oneHanded = false
         rule.setContent {
             val half = android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current).apply { screenWidthDp = 420 }

@@ -75,21 +75,38 @@ fun SplitKeyboardSection(model: PrefsModel) {
     }
 }
 
+/** How the keyboard stands on the screen the settings are open on, for one-handed mode and the big-screen width. */
+enum class SplitHere {
+    /** Whole: one-handed mode and the width apply as they say. */
+    WHOLE,
+
+    /** Split by Automatic: turning one-handed mode on, or choosing a Left, Right or Full width, keeps it whole instead. */
+    SPLIT_UNTIL_CHOSEN,
+
+    /** Split by "Always on big screens": one-handed mode and the width have no effect on the letters here. */
+    SPLIT,
+}
+
 /**
  * Whether the keyboard is split on the screen the settings are open on: the same decision the keyboard makes, with the user's
  * one-handed mode and width, from the size of the whole display (the keyboard always spans it), not of the settings' own
- * window, which is smaller in split screen or a free-form window. One-handed mode and the width are dimmed then, with the
- * reason.
+ * window, which is smaller in split screen or a free-form window. Under Automatic the two stay usable (choosing one keeps the
+ * keyboard whole, so it can be placed); only under "Always on big screens" are they dimmed, with the reason.
  */
 @Composable
-fun splitOnThisScreen(model: PrefsModel): Boolean {
+fun splitHere(model: PrefsModel): SplitHere {
     val mode = model.read { SplitMode.fromId(splitKeyboard) }
     val oneHanded = model.read { oneHanded }
     val width = model.read { BigScreenWidth.fromId(bigScreenWidth) }
     val c = LocalConfiguration.current // read again after a fold, an unfold or a rotation
     val context = LocalContext.current
     val size = remember(c, context) { displaySizeDp(context, c) }
-    return SplitDecision.shouldSplit(mode, size.first, size.second, c.smallestScreenWidthDp, oneHanded, width)
+    val splits = SplitDecision.shouldSplit(mode, size.first, size.second, c.smallestScreenWidthDp, oneHanded, width)
+    return when {
+        !splits -> SplitHere.WHOLE
+        mode == SplitMode.AUTO -> SplitHere.SPLIT_UNTIL_CHOSEN
+        else -> SplitHere.SPLIT
+    }
 }
 
 /**
