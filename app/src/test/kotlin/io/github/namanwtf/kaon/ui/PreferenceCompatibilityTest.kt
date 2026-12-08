@@ -313,4 +313,35 @@ class PreferenceCompatibilityTest {
         assertEquals(false, KaonPrefs.from(context).spatialCorrection, "the user's own choice is kept")
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.10 for typing habits (added, never changed later): key to the default an empty store reads. */
+    private val habits: Map<String, Any> = linkedMapOf(
+        "chat_shorthand" to true,
+        "learn_corrections" to true,
+    )
+
+    @Test
+    fun theTypingHabitKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in habits.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial, "'$key' is also a key of an older feature")
+        }
+        assertEquals("chat_shorthand", KaonPrefs.Keys.CHAT_SHORTHAND)
+        assertEquals("learn_corrections", KaonPrefs.Keys.LEARN_CORRECTIONS)
+        val p = KaonPrefs.from(context)
+        assertEquals(habits["chat_shorthand"], p.chatShorthand)
+        assertEquals(habits["learn_corrections"], p.learnCorrections)
+        // the learning switches next to them keep their keys and defaults
+        assertEquals(learn019["learn_touch"], p.learnTouch)
+        assertEquals(learn019["learn_names"], p.learnNames)
+        file.edit().putBoolean("chat_shorthand", false).putBoolean("learn_corrections", false).commit()
+        assertEquals(false, KaonPrefs.from(context).chatShorthand, "the user's own choice is kept")
+        assertEquals(false, KaonPrefs.from(context).learnCorrections, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
 }

@@ -61,6 +61,10 @@ class UserDictionary(
         val maxReverted: Int = 300,
         /** An undone correction is forgotten after this many days without being undone again. */
         val revertedDays: Int = 365,
+        /** The user's own corrections ([learnCorrection]) that are kept; the weakest (use and recency) go first. */
+        val maxCorrections: Int = 300,
+        /** Fixes seen once, memory only. */
+        val maxPendingCorrections: Int = 300,
     )
 
     /** [chosen]: the user picked the word from the strip, swiped it, or undid its correction (see [isConfirmedWord]). */
@@ -87,6 +91,16 @@ class UserDictionary(
 
     /** By the word before ("hi", "with", "to"); see [learnNameAfter]. */
     private val nameContexts = HashMap<String, NameContext>()
+
+    /** One of the user's own corrections ([learnCorrection]): its decaying weight, and how often its correction was undone since. */
+    private class Fix(var weight: Float, var lastDay: Long, var rejects: Int)
+
+    /** The user's corrections that are kept: typed (lower case) to what was meant (lower case) to its [Fix]. */
+    private val fixes = HashMap<String, HashMap<String, Fix>>()
+    private var fixCount = 0
+
+    /** Fixes seen fewer than [Config.learnThreshold] times, "typed TAB meant"; memory only, never in [serialize]. */
+    private val pendingFixes = HashMap<String, Pending>()
 
     /**
      * Changes whenever the set of learned words may have changed (a word learned, forgotten, cleared or read from a file), so a
@@ -316,6 +330,12 @@ class UserDictionary(
         if (pending.remove(key) != null) removed = true
         if (reverted.keys.removeAll { it.substringBefore('\t') == key || it.substringAfter('\t') == key }) removed = true
         if (nameContexts.remove(key) != null) removed = true
+        // the user's corrections from or into the word go with it
+        if (pendingFixes.keys.removeAll { it.substringBefore('\t') == key || it.substringAfter('\t') == key }) removed = true
+        if (fixes.remove(key) != null) removed = true
+        for (m in fixes.values) if (m.remove(key) != null) removed = true
+        fixes.values.removeAll { it.isEmpty() }
+        fixCount = fixes.values.sumOf { it.size }
         if (bigrams.remove(key) != null) {
             removed = true
             recount()
@@ -379,6 +399,195 @@ class UserDictionary(
     @get:Synchronized
     val revertedCount: Int get() = reverted.size
 
+    // -----------------------------------------------------------------------------------------------------------------
+    // The user's own corrections ("Learn from your corrections")
+
+    /**
+     * The user fixed [typedIn] by hand into [meantIn] (backspaced into it and typed it again, deleted it and typed another word
+     * in its place, or picked [meantIn] from the bar instead). Counted; once the same pair has been seen
+     * [Config.learnThreshold] times it is kept ([correctionFor] then gives it, and the keyboard corrects [typedIn] by itself).
+     * A pair seen once is held in memory only. Only words of letters and apostrophes (2 to [Config.maxWordLength] characters),
+     * never two spellings of the same word, and only while [learningEnabled]. The caller decides which fixes count (names,
+     * personal details and secrets never do). A pair fixed again after it was undone is the user's again: the undone
+     * correction is forgotten. Returns true when a kept pair was added or used.
+     */
+    @Synchronized
+    fun learnCorrection(typedIn: String, meantIn: String): Boolean {
+        if (!learningEnabled) return false
+        val typed = fixWord(typedIn) ?: return false
+        val meant = fixWord(meantIn) ?: return false
+        if (typed == meant) return false
+        val today = clock()
+        reverted.remove("$typed\t$meant")
+        val kept = fixes[typed]?.get(meant)
+        if (kept != null) {
+            kept.weight = minOf(config.maxWeight, effectiveFix(kept, today) + 1f)
+            kept.lastDay = today
+            kept.rejects = 0
+            return true
+        }
+        val key = "$typed\t$meant"
+        val p = pendingFixes.getOrPut(key) { Pending(0, today) }
+        if (today - p.lastDay > config.halfLifeDays) p.count = 0
+        p.count++
+        p.lastDay = today
+        if (p.count < config.learnThreshold) {
+            if (pendingFixes.size > config.maxPendingCorrections) {
+                pendingFixes.entries.filter { it.key != key }.minByOrNull { it.value.lastDay }?.let { pendingFixes.remove(it.key) }
+            }
+            return false
+        }
+        pendingFixes.remove(key)
+        fixes.getOrPut(typed) { HashMap() }[meant] = Fix(p.count.toFloat(), today, 0)
+        fixCount++
+        enforceFixCap(today)
+        return true
+    }
+
+    /** What the user taught the keyboard [typed] means ([learnCorrection]), lower case; null if nothing (or only an undone one). */
+    @Synchronized
+    fun correctionFor(typed: String): String? {
+        if (fixCount == 0) return null
+        val key = fixWord(typed) ?: return null
+        val m = fixes[key] ?: return null
+        val today = clock()
+        var best: String? = null
+        var bestWeight = 0f
+        for ((meant, f) in m) {
+            val w = effectiveFix(f, today)
+            if (w < config.minWeight || reverted.containsKey("$key\t$meant")) continue
+            if (best == null || w > bestWeight) {
+                best = meant
+                bestWeight = w
+            }
+        }
+        return best
+    }
+
+    /**
+     * The user undid the correction of [typed] into [meant] that a kept pair made. The second undo (with no fix of the pair in
+     * between) forgets the pair, and the correction is remembered as undone ([isReverted]), so the keyboard does not make it
+     * again by any rule. Returns true when the pair was forgotten; false when it is kept for now or was not one of the user's.
+     */
+    @Synchronized
+    fun rejectCorrection(typed: String, meant: String): Boolean {
+        val a = fixWord(typed) ?: return false
+        val b = fixWord(meant) ?: return false
+        val f = fixes[a]?.get(b) ?: return false
+        f.rejects++
+        if (f.rejects < MAX_REJECTS) return false
+        removeFix(a, b)
+        if (learningEnabled) {
+            reverted.remove("$a\t$b")
+            reverted["$a\t$b"] = clock()
+            enforceRevertedCap()
+        }
+        return true
+    }
+
+    /** True if the user's own pair turns [typed] into [meant]. */
+    @Synchronized
+    fun hasCorrection(typed: String, meant: String): Boolean {
+        val a = fixWord(typed) ?: return false
+        val b = fixWord(meant) ?: return false
+        return fixes[a]?.containsKey(b) == true
+    }
+
+    /** The kept pairs, (typed, meant) in lower case, sorted: what Settings lists as "Your corrections". */
+    @Synchronized
+    fun correctionPairs(): List<Pair<String, String>> =
+        fixes.flatMap { (a, m) -> m.keys.map { a to it } }.sortedWith(compareBy({ it.first }, { it.second }))
+
+    /** Number of kept pairs. */
+    @get:Synchronized
+    val correctionCount: Int get() = fixCount
+
+    /** Forgets the pair [typed] to [meant], kept or seen once; true if it was kept. */
+    @Synchronized
+    fun forgetCorrection(typed: String, meant: String): Boolean {
+        val a = fixWord(typed) ?: return false
+        val b = fixWord(meant) ?: return false
+        pendingFixes.remove("$a\t$b")
+        return removeFix(a, b)
+    }
+
+    /** Forgets every pair that corrects into [meant] (holding the corrected word on the bar); true if one was kept. */
+    @Synchronized
+    fun forgetCorrectionsTo(meant: String): Boolean {
+        val b = fixWord(meant) ?: return false
+        pendingFixes.keys.removeAll { it.substringAfter('\t') == b }
+        var any = false
+        for (a in fixes.keys.toList()) if (removeFix(a, b)) any = true
+        return any
+    }
+
+    /**
+     * [typedIn] was a slip the user fixed by hand: if it was learned as a word only from such typing (not in a dictionary, never
+     * picked or swiped, typed fewer than [CONFIRMED_USES] times), it is forgotten as a word (and as a name, and its word pairs);
+     * a sighting not learned yet is dropped too. A word the user also uses on purpose stays. The user's corrections of it stay.
+     * Returns true when something was forgotten. Only while [learningEnabled].
+     */
+    @Synchronized
+    fun unlearnSlip(typedIn: String): Boolean {
+        if (!learningEnabled) return false
+        val key = lower(nfc(typedIn))
+        var removed = pending.remove(key) != null
+        val e = words[key]
+        if (e != null && !e.inDictionary && !e.chosen && e.uses < CONFIRMED_USES) {
+            words.remove(key)
+            wordsVersion = VERSIONS.incrementAndGet()
+            nameContexts.remove(key)
+            if (bigrams.remove(key) != null) recount()
+            var changed = false
+            for (m in bigrams.values) if (m.remove(key) != null) changed = true
+            bigrams.values.removeAll { it.isEmpty() }
+            if (changed) recount()
+            pendingBigrams.keys.removeAll { it.substringBefore('\u0000') == key || it.substringAfter('\u0000') == key }
+            removed = true
+        }
+        return removed
+    }
+
+    private fun removeFix(a: String, b: String): Boolean {
+        val m = fixes[a] ?: return false
+        if (m.remove(b) == null) return false
+        if (m.isEmpty()) fixes.remove(a)
+        fixCount--
+        return true
+    }
+
+    private fun effectiveFix(f: Fix, today: Long): Float = f.weight * decay(f.lastDay, today)
+
+    private fun enforceFixCap(today: Long) {
+        if (fixCount == 0) return
+        for (m in fixes.values) m.entries.removeAll { effectiveFix(it.value, today) < config.minWeight }
+        fixes.values.removeAll { it.isEmpty() }
+        fixCount = fixes.values.sumOf { it.size }
+        pendingFixes.values.removeAll { today - it.lastDay > config.halfLifeDays }
+        if (fixCount > config.maxCorrections) {
+            val all = fixes.flatMap { (a, m) -> m.map { Triple(a, it.key, it.value) } }
+            all.sortedWith(compareBy<Triple<String, String, Fix>> { effectiveFix(it.third, today) }.thenBy { it.third.lastDay })
+                .take(fixCount - config.maxCorrections).forEach { removeFix(it.first, it.second) }
+        }
+    }
+
+    /** A word a correction pair may hold: letters and apostrophes only (straight), lower case, composed; null if not. */
+    private fun fixWord(word: String): String? {
+        val w = lower(nfc(word.replace('’', '\'')))
+        if (w.length < 2 || w.length > config.maxWordLength) return null
+        var letters = 0
+        for (c in w) {
+            when {
+                Character.isLetter(c) -> letters++
+                c == '\'' || Character.getType(c) == Character.NON_SPACING_MARK.toInt() ||
+                    Character.getType(c) == Character.COMBINING_SPACING_MARK.toInt() -> Unit
+                else -> return null
+            }
+        }
+        if (!Character.isLetter(w[0]) || w.last() == '\'') return null
+        return if (letters >= 1) w else null
+    }
+
     /** Forgets everything. */
     @Synchronized
     fun clear() {
@@ -388,6 +597,9 @@ class UserDictionary(
         bigrams.clear()
         pendingBigrams.clear()
         nameContexts.clear()
+        fixes.clear()
+        pendingFixes.clear()
+        fixCount = 0
         bigramCount = 0
         wordsVersion = VERSIONS.incrementAndGet()
     }
@@ -404,6 +616,14 @@ class UserDictionary(
     /** True if [word] (any case) is a learned word that is not in the main dictionaries. */
     @Synchronized
     fun isLearnedWord(word: String): Boolean = words[lower(word)]?.inDictionary == false
+
+    /** True if [word] (any case) is a learned word the user writes as a name, with a capital ("Priya", "Pune"). */
+    @Synchronized
+    fun isLearnedName(word: String): Boolean = words[lower(nfc(word))]?.let { isName(it) } == true
+
+    /** How [word] (lower case) is written as a learned word ("Kaon", "iPhone"), or null if it is not one. */
+    @Synchronized
+    fun learnedForm(word: String): String? = words[lower(nfc(word))]?.takeIf { !it.inDictionary }?.form
 
     /** Extra Zipf-scale score for a main-dictionary word the user has picked before (0 if none). */
     @Synchronized
@@ -495,6 +715,11 @@ class UserDictionary(
         for ((k, c) in nameContexts) {
             sb.append("N\t").append(k).append('\t').append(fmt(c.names)).append('\t').append(c.lastDay).append('\t').append(fmt(c.total)).append('\n')
         }
+        // the user's corrections: older versions skip a line type they do not know
+        for ((a, m) in fixes) for ((b, f) in m) {
+            sb.append("C\t").append(a).append('\t').append(b).append('\t').append(fmt(f.weight)).append('\t').append(f.lastDay)
+                .append('\t').append(f.rejects).append('\n')
+        }
         return sb.toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -554,6 +779,18 @@ class UserDictionary(
                             val c = NameContext(n, total.coerceIn(n, config.maxWeight * NAME_TOTAL_ROOM), clampDay(f[3].toLong(), today))
                             val old = nameContexts[f[1]]
                             if (old == null || old.names < c.names) nameContexts[f[1]] = c
+                        }
+                    }
+                    "C" -> if (f.size >= 5 && fixCount < config.maxCorrections * 2) {
+                        val a = fixWord(f[1])
+                        val b = fixWord(f[2])
+                        val weight = f[3].toFloat()
+                        if (a != null && b != null && a == f[1] && b == f[2] && a != b && weight.isFinite()) {
+                            val fix = Fix(weight.coerceIn(0f, config.maxWeight), clampDay(f[4].toLong(), today), (f.getOrNull(5)?.toIntOrNull() ?: 0).coerceIn(0, MAX_REJECTS - 1))
+                            val m = fixes.getOrPut(a) { HashMap() }
+                            val old = m[b]
+                            if (old == null) fixCount++
+                            if (old == null || old.weight < fix.weight) m[b] = fix
                         }
                     }
                     "B" -> if (f.size >= 5 && bigramsSeen < bigramRoom && (f[1].isEmpty() || (acceptableInPair(f[1]) && isKey(f[1]))) && acceptableInPair(f[2]) && isKey(f[2])) {
@@ -711,6 +948,7 @@ class UserDictionary(
 
     private fun enforceCaps(today: Long, force: Boolean = false) {
         enforceRevertedCap(today)
+        if (force) enforceFixCap(today)
         val over = words.size > config.maxWords || bigramCount > config.maxBigrams || pending.size > config.maxPending
         if (!over && !force) return
         // 1. drop decayed entries
@@ -780,6 +1018,9 @@ class UserDictionary(
 
         /** A learned word typed this many times is one the user means, even if never picked (see [isConfirmedWord]). */
         const val CONFIRMED_USES = 8
+
+        /** Undoing a kept correction this many times (with no fix of it in between) forgets it ([rejectCorrection]). */
+        const val MAX_REJECTS = 2
 
         /**
          * True if [word] (lower case) becomes a word of [inDictionary] by replacing one letter by a neighbouring key's ([keys])

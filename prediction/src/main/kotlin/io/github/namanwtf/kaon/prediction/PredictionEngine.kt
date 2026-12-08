@@ -369,6 +369,8 @@ class PredictionEngine(
         // taps that may make a correction sure: only for a word that is no word in any enabled language
         val sureTaps = if (taps != null && otherZipf < 0f && spells(taps, tapOffset, typedKey) && !inSpatialGuards(typed)) taps else null
         var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart, sureTaps, tapOffset) else null
+        // "wont" is a word too ("as was his wont"): after a possessive or "the" it is that word; "won't" stays first on the bar
+        if (auto != null && auto.first.forced && typedKey == "wont" && prevKey != null && prevKey.lowercase(Locale.ROOT) in WONT_AS_NOUN_AFTER) auto = null
         // the user undid exactly this correction before and kept their spelling: it stays a suggestion, it is not applied again
         if (auto != null && user != null && config.honourReverted && user.isReverted(typedKey, auto.first.toSuggestion(style, auto.second).text)) auto = null
 
@@ -383,6 +385,97 @@ class PredictionEngine(
         }
         val autoSuggestion = if (auto != null) out[0] else null
         return Prediction(typed, out.take(max), autoSuggestion, typedValid || otherZipf >= 0f)
+    }
+
+    /**
+     * [p] (a [predict] result for the word it was asked about) with the user's typing habits:
+     *
+     *  * [ownCorrections] ("Learn from your corrections"): a pair the user taught by fixing the word by hand
+     *    ([UserDictionary.correctionFor]) becomes the auto-correction, ahead of every other rule. Not for a word written as a
+     *    name (a capital in the middle of a sentence, or a learned name), nor in all capitals or mixed case.
+     *  * [fullForms] ("Leave chat shorthand as you type it"; null: the word is not shorthand, or the setting is off): the word
+     *    is never auto-corrected into another word (only the user's own pair may change it), and its full forms are offered,
+     *    never as an auto-correction: first when the bar's best word is not a completion of it; when it is (or the word is one
+     *    letter), only in the last of the [visible] slots and only if that slot is free or holds no completion, so typing "u"
+     *    for "under" keeps the completions it had. A full form the engine suggests already keeps its place.
+     *
+     * Both off (or nothing learned and no shorthand) returns [p] itself.
+     */
+    fun withHabits(
+        p: Prediction, atSentenceStart: Boolean, fullForms: List<String>?, ownCorrections: Boolean, visible: Int,
+    ): Prediction {
+        val typed = p.typed
+        if (typed.isEmpty() || (fullForms == null && !ownCorrections) || visible <= 0) return p
+        val style = CaseStyle.of(typed)
+        val locale = dictionaries[0].locale
+        val curly = typed.indexOf('\u2019') >= 0
+        val key = nfc(typed).replace('\u2019', '\'').lowercase(locale)
+        var auto = p.autoCorrect
+        val out = ArrayList(p.suggestions)
+        var own: Suggestion? = null
+        if (ownCorrections && user != null && style != CaseStyle.UPPER && style != CaseStyle.MIXED &&
+            !(style == CaseStyle.CAPITALISED && !atSentenceStart) && !user.isLearnedName(key)
+        ) {
+            val meant = user.correctionFor(key)
+            if (meant != null) {
+                var text = style.apply(shownForm(meant), meant, locale)
+                if (curly) text = text.replace('\'', '\u2019')
+                own = Suggestion(text, Float.MAX_VALUE, SuggestionKind.CORRECTION, fromUser = true)
+                out.removeAll { it.text.equals(text, ignoreCase = true) }
+                out.add(0, own)
+                auto = own
+            }
+        }
+        if (fullForms != null) {
+            if (own == null && auto != null) auto = null // shorthand is left as typed
+            if (fullForms.isNotEmpty()) {
+                val forms = fullForms.map { f ->
+                    val cased = when (style) {
+                        CaseStyle.UPPER -> f.uppercase(locale)
+                        CaseStyle.CAPITALISED -> f.replaceFirstChar { it.titlecase(locale) }
+                        else -> f
+                    }
+                    Suggestion(if (curly) cased.replace('\'', '\u2019') else cased, 0f, SuggestionKind.CORRECTION)
+                }
+                // a full form the engine already suggests keeps its place
+                val missing = forms.filter { f -> out.none { it.text.equals(f.text, ignoreCase = true) } }
+                val first = out.firstOrNull { it !== own }
+                if (typed.codePointCount(0, typed.length) <= 1 || first?.kind == SuggestionKind.COMPLETION) {
+                    // the start of longer words ("u", "ur", "tho"): their completions keep the bar, a full form only takes
+                    // a free slot or one that held no completion
+                    var at = maxOf(if (own != null) 1 else 0, visible - 1)
+                    for (f in missing) {
+                        if (at >= visible) break
+                        if (at < out.size && out[at].kind == SuggestionKind.COMPLETION) break
+                        out.add(at.coerceAtMost(out.size), f)
+                        at++
+                    }
+                } else {
+                    val shown = out.take(visible).filter { it.kind == SuggestionKind.COMPLETION }
+                    out.addAll((if (own != null) 1 else 0).coerceAtMost(out.size), missing)
+                    // the full forms take the place of corrections ("wat": "what" before "way"), never of a completion the bar
+                    // showed ("water")
+                    for (c in shown) {
+                        if (out.indexOf(c) < visible) continue
+                        val drop = (visible - 1 downTo 0).firstOrNull { j ->
+                            out[j].kind != SuggestionKind.COMPLETION && out[j] !== own && missing.none { it === out[j] }
+                        } ?: break
+                        out.removeAt(drop)
+                    }
+                }
+            }
+        }
+        if (auto === p.autoCorrect && out == p.suggestions) return p
+        return p.copy(suggestions = out, autoCorrect = auto)
+    }
+
+    /** How [word] (lower case) is shown: the dictionary's spelling ("I'm"), the user's learned one, or as it is. */
+    private fun shownForm(word: String): String {
+        for (d in dictionaries) {
+            val node = d.find(word)
+            if (node >= 0) return d.displayFormAt(node, word)
+        }
+        return user?.learnedForm(word) ?: word
     }
 
     /**
@@ -1228,6 +1321,9 @@ class PredictionEngine(
          * normal rule at a tiny cost.)
          */
         private val FORCED_CONTRACTIONS = mapOf("cant" to "can't", "wont" to "won't", "whats" to "what's")
+
+        /** After these, "wont" is the noun ("his wont", "the wont"), so it is not made "won't" by itself. */
+        private val WONT_AS_NOUN_AFTER = setOf("his", "her", "their", "my", "your", "our", "its", "the", "one's")
 
         /**
          * The English contractions that get the small [PredictionConfig.contractionMargin] when typed without the apostrophe.

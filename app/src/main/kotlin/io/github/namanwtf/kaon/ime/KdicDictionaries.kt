@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ime
 
 import android.content.res.AssetManager
 import io.github.namanwtf.kaon.prediction.KdicDictionary
+import io.github.namanwtf.kaon.prediction.Shorthand
 import java.io.IOException
 import java.io.InputStream
 
@@ -12,6 +13,9 @@ interface DictionarySource {
 
     /** The raw `<language>.kdic` bytes. */
     fun open(language: String): InputStream
+
+    /** The chat shorthand file (`assets/shorthand/shorthand.txt`, see [Shorthand]), or null if there is none. */
+    fun openShorthand(): InputStream? = null
 }
 
 /** Reads `assets/dicts/<language>.kdic` from the APK (stored uncompressed, see `noCompress` in the app's build file). */
@@ -22,10 +26,12 @@ class AssetDictionarySource(private val assets: AssetManager) : DictionarySource
 
     override fun has(language: String) = language in present
     override fun open(language: String): InputStream = assets.open("$DIR/$language$SUFFIX")
+    override fun openShorthand(): InputStream? = try { assets.open(SHORTHAND) } catch (_: IOException) { null }
 
     private companion object {
         const val DIR = "dicts"
         const val SUFFIX = ".kdic"
+        const val SHORTHAND = "shorthand/shorthand.txt"
     }
 }
 
@@ -53,6 +59,30 @@ class KdicDictionaries(private val source: DictionarySource) {
     /** Counts [release] calls: a read that finds it changed was released while it ran and is not kept. */
     @Volatile
     private var generation = 0
+
+    @Volatile
+    private var shorthandTable: Shorthand? = null
+
+    /**
+     * The chat shorthand of every language ([Shorthand]), read once (a few KB) and kept: [Shorthand.NONE] if there is no file
+     * or it cannot be read. Reads the file on first use: the keyboard calls it on its loading thread ([shorthandNow] on the
+     * typing thread).
+     */
+    fun shorthand(): Shorthand {
+        shorthandTable?.let { return it }
+        val t = try {
+            source.openShorthand()?.use { Shorthand.parse(String(it.readBytes(), Charsets.UTF_8)) } ?: Shorthand.NONE
+        } catch (e: IOException) {
+            Shorthand.NONE
+        } catch (e: RuntimeException) {
+            Shorthand.NONE
+        }
+        shorthandTable = t
+        return t
+    }
+
+    /** [shorthand] if it was read already, else null: never reads a file. */
+    fun shorthandNow(): Shorthand? = shorthandTable
 
     /** True if a dictionary file exists for the language of [layoutId] (see [languageOf]). */
     fun isAvailable(layoutId: String): Boolean = source.has(languageOf(layoutId))

@@ -122,9 +122,10 @@ data class PersonalItem(val kind: io.github.namanwtf.kaon.personal.PersonalKind,
 
 /**
  * One entry of the learned-words list: the word as the user spells it and the language code it was learned in, or, when
- * [undoneTo] is set, a correction the user undid (they typed [word], Kaon changed it to [undoneTo], they changed it back).
+ * [undoneTo] is set, a correction the user undid (they typed [word], Kaon changed it to [undoneTo], they changed it back), or,
+ * when [fixedTo] is set, one of the user's own corrections (they fixed [word] into [fixedTo] by hand, and Kaon now does it).
  */
-data class LearnedWordItem(val word: String, val language: String, val undoneTo: String? = null)
+data class LearnedWordItem(val word: String, val language: String, val undoneTo: String? = null, val fixedTo: String? = null)
 
 object NoLearnedData : LearnedDataActions
 

@@ -6,6 +6,10 @@
     <string name="ui_learn_touch_summary">Learns where your fingers land on each letter key and moves the edges between letters a little to match, separately for each screen size. Only from words you typed and kept, never in password or incognito fields, and only on this phone. Off, the keys are as in Kaon 0.1.8.</string>
     <string name="ui_learn_names">Learn names and places</string>
     <string name="ui_learn_names_summary">Offers the names you type after words like hi and with, lets you swipe the words Kaon has learned, and keeps a word in lower case when only the start of a sentence gave it a capital. Off, as in Kaon 0.1.8.</string>
+    <string name="ui_learn_corrections">Learn from your corrections</string>
+    <string name="ui_learn_corrections_summary">When you fix the same typo by hand twice, Kaon fixes it for you from then on, and a correction you undo twice is forgotten. Never names, email addresses, phone numbers or addresses, never in password or incognito fields, and only on this phone. Off, as in Kaon 0.1.10.</string>
+    <string name="ui_chat_shorthand">Leave chat shorthand as you type it</string>
+    <string name="ui_chat_shorthand_summary">Words like gng, rn and idk stay as you type them, and the full form is offered on the bar. Off, as in Kaon 0.1.10.</string>
     <string name="ui_learn_touch_reset">Reset how you type</string>
     <string name="ui_learn_touch_reset_hint">Forgets where your taps land on the keys, for every screen size. Only where taps land is kept, never what you type.</string>
     <string name="ui_learn_touch_reset_empty">Nothing learned yet. Only where taps land is kept, never what you type.</string>

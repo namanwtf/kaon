@@ -64,7 +64,7 @@ class ThreadSaveScheduler : SaveScheduler {
  * One entry of what the keyboard has learned, and the language ("en") it was learned in: a word, or, when [undoneTo] is set, a
  * correction the user undid (they typed [word], the keyboard changed it to [undoneTo], they changed it back).
  */
-data class LearnedWord(val language: String, val word: String, val undoneTo: String? = null)
+data class LearnedWord(val language: String, val word: String, val undoneTo: String? = null, val fixedTo: String? = null)
 
 /**
  * The user's learned words and word pairs, one [UserDictionary] per language, kept in app-private files in [dir]. The data never
@@ -187,9 +187,12 @@ class UserDictionaryStore(
                 // removed and then learned again before the file was read is kept (only the file's copy is removed)
                 val fromFile = result.dictionary
                 removedMeanwhile.remove(lang)?.forEach { (word, undoneTo) ->
-                    when (undoneTo) {
-                        null -> fromFile.forget(word)
-                        ALL_UNDONE -> fromFile.forgetRevertedFor(word)
+                    when {
+                        undoneTo == null -> fromFile.forget(word)
+                        undoneTo == ALL_UNDONE -> fromFile.forgetRevertedFor(word)
+                        // one of the user's corrections (an empty word: every one into that word)
+                        undoneTo.startsWith(FIXED) && word.isEmpty() -> fromFile.forgetCorrectionsTo(undoneTo.substring(1))
+                        undoneTo.startsWith(FIXED) -> fromFile.forgetCorrection(word, undoneTo.substring(1))
                         else -> fromFile.forgetRevertedPair(word, undoneTo)
                     }
                 }
@@ -393,8 +396,12 @@ class UserDictionaryStore(
      */
     fun learnedWordList(): List<LearnedWord> =
         readable().flatMap { (lang, d) ->
-            d.learnedWords().map { LearnedWord(lang, it) } + d.revertedPairs().map { (typed, fixed) -> LearnedWord(lang, typed, fixed) }
-        }.sortedWith(compareBy<LearnedWord, String>(String.CASE_INSENSITIVE_ORDER) { it.word }.thenBy { it.word }.thenBy { it.undoneTo.orEmpty() }.thenBy { it.language })
+            d.learnedWords().map { LearnedWord(lang, it) } + d.revertedPairs().map { (typed, fixed) -> LearnedWord(lang, typed, fixed) } +
+                d.correctionPairs().map { (typed, meant) -> LearnedWord(lang, typed, fixedTo = meant) }
+        }.sortedWith(
+            compareBy<LearnedWord, String>(String.CASE_INSENSITIVE_ORDER) { it.word }.thenBy { it.word }.thenBy { it.undoneTo.orEmpty() }
+                .thenBy { it.fixedTo.orEmpty() }.thenBy { it.language },
+        )
 
     /**
      * Forgets one learned word (and the word pairs it is part of) of [language], or, with [undoneTo], one undone correction
@@ -403,14 +410,29 @@ class UserDictionaryStore(
      * [now]: on the main thread (a long press on the strip), with [dictionaryNow], so it never reads a file or waits for the
      * Keystore.
      */
-    fun forgetLearnedWord(language: String, word: String, undoneTo: String? = null, now: Boolean = false): Boolean {
+    fun forgetLearnedWord(language: String, word: String, undoneTo: String? = null, now: Boolean = false, fixedTo: String? = null): Boolean {
         val d = if (now) dictionaryNow(language) else dictionary(language)
-        val removed = if (undoneTo != null) d.forgetRevertedPair(word, undoneTo) else d.forget(word)
-        noteRemoved(language, word, undoneTo)
+        val removed = when {
+            fixedTo != null -> d.forgetCorrection(word, fixedTo)
+            undoneTo != null -> d.forgetRevertedPair(word, undoneTo)
+            else -> d.forget(word)
+        }
+        noteRemoved(language, word, fixedTo?.let { FIXED + it } ?: undoneTo)
         if (removed) {
             changed(language)
-            if (undoneTo == null) clearListeners.forEach { it.onForgotten(word) }
+            if (undoneTo == null && fixedTo == null) clearListeners.forEach { it.onForgotten(word) }
         }
+        return removed
+    }
+
+    /**
+     * Forgets every correction of [language] the user taught that turns a word into [meant] (holding the corrected word on the
+     * bar), on the main thread ([dictionaryNow]); true if there was one. Saved soon; a file not read yet is merged in without it.
+     */
+    fun forgetCorrectionsTo(language: String, meant: String): Boolean {
+        val removed = dictionaryNow(language).forgetCorrectionsTo(meant)
+        noteRemoved(language, "", FIXED + meant)
+        if (removed) changed(language)
         return removed
     }
 
@@ -671,6 +693,9 @@ class UserDictionaryStore(
 
         /** For [noteRemoved]: every undone correction of the word went, not the word. */
         const val ALL_UNDONE = "\u0000"
+
+        /** Marks a removal noted by [noteRemoved] as one of the user's corrections (the character, then what it corrects into). */
+        private const val FIXED = "\u0001"
         private val LANGUAGE = Regex("[a-z]{2,3}(-[A-Za-z0-9]{2,8})?")
         private val MAGIC = "KAONLRN1".toByteArray(Charsets.US_ASCII)
     }

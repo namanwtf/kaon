@@ -10,7 +10,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 
 | What | Where (under the app's private storage) | How |
 |---|---|---|
-| Learned words, word pairs, words typed lately, corrections you undid (per language) | `files/learned/userdict_<language>.sealed` | encrypted |
+| Learned words, word pairs, words typed lately, corrections you undid, your own corrections (per language) | `files/learned/userdict_<language>.sealed` | encrypted |
 | Learned email addresses, phone numbers and postal addresses | `files/learned/personal.sealed` | encrypted |
 | How you type: per-key tap offsets and counts | `files/learned/touch_model.txt` | encrypted |
 | Recent emoji and the skin tone chosen per emoji | `shared_prefs/kaon_emoji.xml`, values `recents` and `tones` | encrypted (each value) |
@@ -27,6 +27,15 @@ before it was encrypted (`touch_model.txt`) but is sealed like the others, under
 *Use where you tap to correct words* ([AUTOCORRECT.md](AUTOCORRECT.md)) keeps where each letter of the word being typed was
 tapped, in memory only, and forgets it when the word is finished, deleted, replaced or left (backspace forgets the removed
 letters; a word put back for editing has none). It is never written to a file and never learned from.
+
+**Your corrections** (*Learn from your corrections*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) are kept in the same
+encrypted file as the learned words of their language, as `C` lines: the word as you typed it, the word you fixed it into
+(both lower case, letters and apostrophes only), a weight, the day it was last used and how many times in a row you undid it.
+At most 300; a pair seen only once is held in memory and never written. Never learned from a name, an email address, a phone
+number, a web address, a number or a postal address, nor from any word typed in an email, phone, web address, postal address
+or person-name field, a password or incognito field, or while **Never learn** is on. The chat shorthand list
+(`assets/shorthand/shorthand.txt`) is part of the app and learns nothing. When you fix a slip by hand, a word or name Kaon
+learned only from typing it that way ("Priay" fixed to "Priya") is forgotten; a word you also used on purpose is kept.
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
@@ -163,8 +172,8 @@ or force the data to wait in plain text. The cost is stated below.
 * **Malware with root, or a rooted phone you hand to someone**: root can run code as Kaon's own app and ask the Keystore to use
   the key, or read the data key from memory. Encryption at rest is not a defence against code running on the phone.
 * **What you export yourself.** Settings, Privacy, **Export learned words** writes a plain text file, so you can read it and
-  move it to another phone. The screen says so. Email addresses, phone numbers and addresses, and how you type, are never
-  exported.
+  move it to another phone. The screen says so. It holds your corrections too (the `C` lines). Email addresses, phone numbers
+  and addresses, and how you type, are never exported.
 * **Typing stats** stay plain: they are a few whole-number totals, and they are read when the keyboard starts, on the main
   thread; encrypting them would put a Keystore call on the keyboard's start for numbers that say nothing about what you type.
 
@@ -181,8 +190,8 @@ not be.
 
 ## Seeing and deleting it
 
-Settings, Privacy, **See what Kaon has learned** lists the words (names and places apart from other words, corrections you
-undid apart again) and the email addresses, phone numbers and addresses, which are hidden (`n***@gmail.com`,
+Settings, Privacy, **See what Kaon has learned** lists the words (names and places apart from other words, your own
+corrections as **Your corrections**, "teh → the", and the corrections you undid apart again) and the email addresses, phone numbers and addresses, which are hidden (`n***@gmail.com`,
 `+91 ••••• •3210`) until you tap one. While one is shown in full the screen is secure (`FLAG_SECURE`): it stays out of the
 recent apps screenshot. Asking to remove one keeps only a fingerprint of it in the screen's saved state (the first 16 bytes
 of a SHA-256 hash of the kind and the value with a random salt that is new in every process), never the value or its masked
@@ -201,7 +210,9 @@ word and a flag). For a learned word that is listed, removing it removes its `N`
 them all.
 
 On the keyboard, holding a learned email address, phone number or address on the suggestion bar forgets it, as holding a
-learned word does.
+learned word does. Holding the word one of your corrections writes ("the") forgets every correction into it. Turning off
+*Learn from your corrections* (Settings, Typing) learns no more of them and makes none; it does not delete them: remove them
+in the list, or with **Clear learned words**.
 
 Settings, Privacy, **Learn email addresses, phone numbers and addresses** (on by default) turns that learning off: nothing more
 is learned or offered, and values seen only once are dropped. It does not delete what was learned; **Delete email addresses,
@@ -229,7 +240,16 @@ key included.
   text from elsewhere. Leaving a field without its action takes the value as Kaon last read it, so a change made after that
   read is not learned. A learned value you pick from the bar counts as a use.
 * Each value counts at most once per visit of a field, however often it is committed there, and is kept only when it has
-  been seen twice; a value seen once is held in memory only, never written. Hiding the keyboard and showing it again in the
+  been seen twice; a value seen once is held in memory only, never written. Only the value the field holds when you leave it
+  or press its action counts: what you typed on the way and then fixed (`naman@gmial.com` corrected to `naman@gmail.com`
+  before leaving) is never counted.
+* **A likely typo of a learned value** is kept only after it was seen **three** times: a new value whose key (an email
+  address in lower case, a phone number by its digits and its `+`, an address in lower case with its spacing made even) is one
+  or two character edits (a letter added, removed or changed, or two letters swapped) from the key of a value of the same
+  kind learned before it, such as `naman@gmial.com` next to `naman@gmail.com` or a phone number one digit off. Once kept, it
+  is never offered above that value (it comes right after it when both fit what is typed), and it never changes, merges with
+  or replaces it: both stay apart, each removable on its own. Which came first is the order they were learned in, which the
+  encrypted file keeps (`PersonalDetails`, `PersonalDetailsTest`). Hiding the keyboard and showing it again in the
   same field is the same visit: what was there when it hid is compared with what is there when it shows, so text pasted or
   filled in while it was hidden is text from elsewhere and nothing more is learned from that visit. Switching the language
   with the field open is not a new visit either and counts no use.

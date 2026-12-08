@@ -1,0 +1,194 @@
+# Chat shorthand and what it stands for (docs/LEARNING_STYLE.md, "Chat shorthand").
+#
+# Source: written by hand for Kaon from common English and Hinglish chat usage, CC0 1.0. No corpus or list was copied; the
+# entries are the everyday abbreviations of text messages. Every full form is checked against the shipped dictionary of its
+# section (ShorthandDataTest), so nothing here offers a word Kaon does not know.
+#
+# With "Leave chat shorthand as you type it" (Settings, Typing; on by default) a typed word that is a key below is never
+# auto-corrected into another word, and its full forms are offered on the bar as a choice, never applied by themselves.
+#
+# Format: [language] starts a section (the dictionary's language code); [a < b] also takes every entry of section b.
+# "key = full form | another full form", best first. "key = -" keeps the word as typed and offers nothing.
+
+[en]
+gng = going
+goin = going
+rn = right now
+ngl = not gonna lie
+idk = I don't know
+idc = I don't care
+ik = I know
+ikr = I know right
+tbh = to be honest
+imo = in my opinion
+imho = in my honest opinion
+ofc = of course
+pls = please
+plz = please
+plss = please
+ur = your | you're
+u = you
+r = are
+y = why
+k = okay
+kk = okay
+tmrw = tomorrow
+tmr = tomorrow
+tmw = tomorrow
+tmrrw = tomorrow
+bc = because
+bcz = because
+cuz = because
+coz = because
+cos = because
+abt = about
+wyd = what are you doing
+wbu = what about you
+hbu = how about you
+hru = how are you
+wru = where are you
+lmk = let me know
+ty = thank you
+tysm = thank you so much
+thx = thanks
+thnx = thanks
+tnx = thanks
+np = no problem
+nvm = never mind
+omw = on my way
+brb = be right back
+btw = by the way
+gtg = got to go
+ttyl = talk to you later
+jk = just kidding
+rly = really
+srsly = seriously
+probs = probably
+obv = obviously
+obvs = obviously
+def = definitely
+defo = definitely
+msg = message
+txt = text
+ppl = people
+bday = birthday
+fyi = for your information
+asap = as soon as possible
+sry = sorry
+soz = sorry
+luv = love
+nm = not much
+smth = something
+sth = something
+smh = shaking my head
+irl = in real life
+tho = though
+nite = night
+gud = good
+fr = for real
+bcoz = because
+prolly = probably
+pic = picture
+pics = pictures
+thru = through
+wat = what
+wut = what
+wanna = want to
+gonna = going to
+gotta = got to
+dunno = don't know
+lemme = let me
+gimme = give me
+ya = you
+yea = yeah
+cya = see you
+ily = I love you
+hmu = hit me up
+bf = boyfriend
+gf = girlfriend
+w = with
+lol = -
+lmao = -
+lmfao = -
+rofl = -
+omg = -
+haha = -
+hahaha = -
+hehe = -
+xd = -
+
+[hi-latn < en]
+h = hai
+nhi = nahi
+nhin = nahin
+kr = kar
+krna = karna
+krta = karta
+krte = karte
+krke = karke
+kro = karo
+thk = theek | thik
+bht = bahut
+bhot = bahut
+kch = kuch
+mjhe = mujhe
+mjse = mujhse
+tjhe = tujhe
+pta = pata
+hga = hoga
+gya = gaya
+rha = raha
+rhe = rahe
+rhi = rahi
+ky = kya
+kyu = kyun
+sb = sab
+pr = par
+yr = yaar
+mt = mat
+hn = haan
+shi = sahi
+tk = tak
+kb = kab
+acha = accha
+ach = accha
+bhai = -
+yaar = -
+arre = -
+
+# Missing apostrophes in the languages with elision: the word without its apostrophe is kept as typed (several are words of
+# their own, or common enough in chat to be in the dictionary) and the elided form is offered on the bar.
+[fr]
+cest = c'est
+cetait = c'était
+jai = j'ai
+jaime = j'aime
+jarrive = j'arrive
+javais = j'avais
+jetais = j'étais
+jespere = j'espère
+jattends = j'attends
+jen = j'en
+jy = j'y
+quil = qu'il
+quils = qu'ils
+quon = qu'on
+quelquun = quelqu'un
+nest = n'est
+sil = s'il
+daccord = d'accord
+dhabitude = d'habitude
+dun = d'un
+dune = d'une
+lhomme = l'homme
+lecole = l'école
+aujourdhui = aujourd'hui
+
+[it]
+lho = l'ho
+luomo = l'uomo
+lanno = l'anno
+lamico = l'amico
+unaltra = un'altra
+dellanno = dell'anno
+cera = c'era

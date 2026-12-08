@@ -1,0 +1,43 @@
+# Typing habits: a fixed script typed keystroke by keystroke (HabitsSettingTest, HabitsReplay). Written for Kaon, CC0.
+# Letters are tapped with seeded noise; "<" is a backspace, "{n}" taps slot n of the bar, "{Ln}" holds slot n,
+# "^" is the delete-word gesture, "|" is Enter. One line is one message in a new field of the same keyboard.
+im gng home rn
+gng <<<<going to the shop, brb
+idk tbh, ofc i will do it
+pls send it tmrw, ty
+u r late again lol
+ur phone is off, lmk when ur back
+dont worry its fine, thats ok
+were going to the park and well see
+i cant come and i wont be there
+didnt you say it isnt ready
+lets go, youre late and ive waited
+id like that, ill call and hell answer
+shell be here soon, shes on her way
+becuase it was late
+becuase <<<<<<<<because it rained
+teh <<<<the dog barked
+teh cat sat on teh mat
+adn then we left adn came back
+i will recieve it, did you recieve it
+definately yes, definately not
+thnaks for the help, thnaks again
+thnaks{1} a lot
+gng{1} to sleep
+abt the plan, what abt tomorrow
+omw now, see you soon
+nvm i found it, np
+wyd tonight, hbu
+cuz i said so, bc i can
+priay said hi to priay
+Priay <<<<<<Priya is here
+Priya and Priay went home
+thx for that, thx
+plz call me tmr
+teh{L1} end
+becuase ^because of you
+gng <<<{1} home
+ofc <<<<of course
+my email is naman at gmail
+see you |
+the end

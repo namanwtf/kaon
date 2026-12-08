@@ -304,6 +304,22 @@ class SealedUserDictionaryStoreTest {
     }
 
     @Test
+    fun yourCorrectionsRemovedWhileTheFileIsHeldDoNotComeBackWhenItIsRead() {
+        val d0 = store.dictionary("en")
+        repeat(2) { d0.learnCorrection("teh", "the") }
+        repeat(2) { d0.learnCorrection("adn", "and") }
+        repeat(2) { d0.learnCorrection("nad", "and") }
+        val flaky = FakeSealer()
+        val sch = ManualScheduler()
+        val s = heldStore(flaky, sch)
+        assertFalse(s.forgetLearnedWord("en", "teh", fixedTo = "the"), "not in memory yet, but noted")
+        assertFalse(s.forgetCorrectionsTo("en", "and"), "holding the corrected word: noted too")
+        flaky.ready = true
+        assertEquals(emptyList(), s.dictionary("en").correctionPairs(), "removed meanwhile: not merged back")
+        assertEquals(listOf("quibble", "zorblax"), s.dictionary("en").learnedWords(), "the words stay")
+    }
+
+    @Test
     fun theKeyboardRetriesHeldLanguagesInTheBackgroundWhenAFieldStarts() {
         val flaky = FakeSealer()
         val sch = ManualScheduler()

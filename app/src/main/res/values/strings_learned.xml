@@ -16,7 +16,7 @@
     <string name="ui_learned_remove">Remove</string>
     <string name="ui_learned_remove_description">Remove the learned word %1$s</string>
     <string name="ui_learned_delete_all">Clear learned words</string>
-    <string name="ui_learned_delete_all_summary">Forgets the words, the word pairs, the corrections you undid, the words you typed lately, where your taps land on the keys, and the email addresses, phone numbers and addresses.</string>
+    <string name="ui_learned_delete_all_summary">Forgets the words, the word pairs, your corrections, the corrections you undid, the words you typed lately, where your taps land on the keys, and the email addresses, phone numbers and addresses.</string>
     <string name="ui_learned_delete_all_title">Clear learned words?</string>
     <string name="ui_learned_delete_all_body">This removes every learned word, word pair, undone correction, email address, phone number and address, and where your taps land on the keys, from this phone. It cannot be undone.</string>
     <string name="ui_learned_delete_all_yes">Clear</string>
@@ -33,6 +33,10 @@
     <string name="ui_learned_section_names">Names and places</string>
     <string name="ui_learned_section_words">Words</string>
     <string name="ui_learned_section_undone">Corrections you undid</string>
+    <string name="ui_learned_section_fixed">Your corrections</string>
+    <string name="ui_learned_fixed_count">%1$d of your corrections</string>
+    <string name="ui_learned_fixed_count_one">1 of your corrections</string>
+    <string name="ui_learned_remove_fixed_body">Kaon stops making this correction. If you fix the word the same way twice again, it is learned again.</string>
     <string name="ui_learned_section_personal">Email addresses, phone numbers and addresses</string>
     <string name="ui_learned_personal_hint">Hidden until you tap one.</string>
     <string name="ui_learned_kind_email">Email address</string>

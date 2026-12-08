@@ -62,7 +62,7 @@ internal const val LEARNED_WORDS_SHOWN = 200
 /** The words in [all] that contain [query] (any case), best match order is the list order; [query] is trimmed. */
 internal fun filterLearned(all: List<LearnedWordItem>, query: String): List<LearnedWordItem> {
     val q = query.trim()
-    return if (q.isEmpty()) all else all.filter { it.word.contains(q, ignoreCase = true) || it.undoneTo?.contains(q, ignoreCase = true) == true }
+    return if (q.isEmpty()) all else all.filter { it.word.contains(q, ignoreCase = true) || it.undoneTo?.contains(q, ignoreCase = true) == true || it.fixedTo?.contains(q, ignoreCase = true) == true }
 }
 
 /** What the line under the list says: a string resource and, if it has a placeholder, the word it names. */
@@ -71,11 +71,15 @@ private class LearnedMessage(val res: Int, val arg: String = "")
 /** How long the "Removed" message stays. */
 internal const val LEARNED_MESSAGE_MS = 4_000L
 
-/** The entry without a language, how the user reads it: "zorblax", or "teh \u2192 the" for an undone correction. */
-internal fun LearnedWordItem.label(): String = if (undoneTo == null) word else "$word \u2192 $undoneTo"
+/** The entry without a language, how the user reads it: "zorblax", or "teh \u2192 the" for an undone correction or one of theirs. */
+internal fun LearnedWordItem.label(): String = when {
+    fixedTo != null -> "$word \u2192 $fixedTo"
+    undoneTo != null -> "$word \u2192 $undoneTo"
+    else -> word
+}
 
 /** A learned word the user writes with a capital (it is not in the dictionary): a name or a place, listed apart. */
-internal fun LearnedWordItem.isName(): Boolean = undoneTo == null && word.firstOrNull()?.isUpperCase() == true
+internal fun LearnedWordItem.isName(): Boolean = undoneTo == null && fixedTo == null && word.firstOrNull()?.isUpperCase() == true
 
 /** The learned personal details that contain [query] (any case); [query] is trimmed. */
 internal fun filterPersonal(all: List<PersonalItem>, query: String): List<PersonalItem> {
@@ -142,6 +146,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
     var askWord by rememberSaveable { mutableStateOf("") }
     var askLanguage by rememberSaveable { mutableStateOf("") }
     var askUndoneTo by rememberSaveable { mutableStateOf("") }
+    var askFixedTo by rememberSaveable { mutableStateOf("") }
     // the personal detail the user is being asked about (empty: none), saved as a fingerprint that cannot be turned back into
     // the value: what a recreation saves (the activity's saved state) must not hold the address or number
     var askPersonalId by rememberSaveable { mutableStateOf("") }
@@ -187,11 +192,18 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
         BodyNote(stringResource(R.string.ui_learned_intro))
         if (all != null && anything) {
             val undone = all.count { it.undoneTo != null }
-            val learned = all.size - undone
+            val fixes = all.count { it.fixedTo != null }
+            val learned = all.size - undone - fixes
             if (learned > 0) {
                 BodyNote(
                     if (learned == 1) stringResource(R.string.ui_learned_count_one)
                     else stringResource(R.string.ui_learned_count, learned),
+                )
+            }
+            if (fixes > 0) {
+                BodyNote(
+                    if (fixes == 1) stringResource(R.string.ui_learned_fixed_count_one)
+                    else stringResource(R.string.ui_learned_fixed_count, fixes),
                 )
             }
             if (undone > 0) {
@@ -221,7 +233,8 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
                 val shown = matches.take(LEARNED_WORDS_SHOWN)
                 val sections = listOf(
                     R.string.ui_learned_section_names to shown.filter { it.isName() },
-                    R.string.ui_learned_section_words to shown.filter { it.undoneTo == null && !it.isName() },
+                    R.string.ui_learned_section_words to shown.filter { it.undoneTo == null && it.fixedTo == null && !it.isName() },
+                    R.string.ui_learned_section_fixed to shown.filter { it.fixedTo != null },
                     R.string.ui_learned_section_undone to shown.filter { it.undoneTo != null },
                 )
                 for ((title, items) in sections) {
@@ -234,6 +247,7 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
                                 askWord = item.word
                                 askLanguage = item.language
                                 askUndoneTo = item.undoneTo.orEmpty()
+                                askFixedTo = item.fixedTo.orEmpty()
                             }
                         }
                     }
@@ -289,14 +303,18 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
     }
 
     if (askWord.isNotEmpty()) {
-        val item = LearnedWordItem(askWord, askLanguage, askUndoneTo.ifEmpty { null })
+        val item = LearnedWordItem(askWord, askLanguage, askUndoneTo.ifEmpty { null }, askFixedTo.ifEmpty { null })
         AlertDialog(
             onDismissRequest = { askWord = "" },
             title = { Text(stringResource(R.string.ui_learned_remove_title, item.label())) },
             text = {
                 Text(
                     stringResource(
-                        if (item.undoneTo == null) R.string.ui_learned_remove_body else R.string.ui_learned_remove_undone_body,
+                        when {
+                            item.fixedTo != null -> R.string.ui_learned_remove_fixed_body
+                            item.undoneTo != null -> R.string.ui_learned_remove_undone_body
+                            else -> R.string.ui_learned_remove_body
+                        },
                     ),
                 )
             },

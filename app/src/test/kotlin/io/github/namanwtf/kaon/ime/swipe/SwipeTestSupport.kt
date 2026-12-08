@@ -22,6 +22,7 @@ object SwipeTestSupport {
     val dictionaries = KdicDictionaries(object : DictionarySource {
         override fun has(language: String) = File(dictDir, "$language.kdic").isFile
         override fun open(language: String): InputStream = File(dictDir, "$language.kdic").inputStream()
+        override fun openShorthand(): InputStream = File("src/main/assets/shorthand/shorthand.txt").inputStream()
     })
 
     val englishDictionary: KdicDictionary by lazy { KdicDictionary.read(File(dictDir, "en.kdic").readBytes()) }

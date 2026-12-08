@@ -38,6 +38,10 @@ class Typist(
     private val config: PredictionConfig = PredictionConfig(),
     /** The scoring spread of a key, across and down (key units); null: as shipped. */
     private val spread: Pair<Float, Float>? = null,
+    /** "Leave chat shorthand as you type it" (on by default). */
+    private val shorthand: Boolean = KaonPrefs.Defaults.CHAT_SHORTHAND,
+    /** "Learn from your corrections" (on by default; each sentence starts with nothing learned, so only undone corrections count). */
+    private val corrections: Boolean = KaonPrefs.Defaults.LEARN_CORRECTIONS,
 ) {
     /** The keyboard each layout is typed on, laid out once. */
     private val boards = HashMap<String, TouchModel.Board>()
@@ -84,6 +88,8 @@ class Typist(
         init {
             logic.wordTaps = taps
             logic.config.spatialCorrection = spatial
+            logic.config.chatShorthand = shorthand
+            logic.config.learnCorrections = corrections
             logic.languageId = layoutId
             logic.locale = locale
             logic.enabledLanguages = listOf(layoutId)

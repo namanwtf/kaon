@@ -229,6 +229,22 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LEARN_TOUCH = "learn_touch"
 
         /**
+         * Boolean. "Leave chat shorthand as you type it": chat shorthand ("gng", "rn", "idk", and "kr", "nhi" in Hinglish) is
+         * never auto-corrected into another word, and its full form is offered on the bar ("going", "right now"); French and
+         * Italian words typed without their apostrophe ("cest", "jai") are offered with it. The list is
+         * `assets/shorthand/shorthand.txt`. On by default; off is the behaviour of 0.1.10.
+         */
+        const val CHAT_SHORTHAND = "chat_shorthand"
+
+        /**
+         * Boolean. "Learn from your corrections": a word the user fixes by hand twice the same way (backspacing into it, deleting
+         * it and typing another, or picking another word on the bar) is corrected that way from then on, and an auto-correction
+         * they undid is not made again. Never names, personal details or secrets; never in password, incognito, email, phone,
+         * web address, postal address or name fields. On by default; off is the behaviour of 0.1.10 and learns nothing new.
+         */
+        const val LEARN_CORRECTIONS = "learn_corrections"
+
+        /**
          * Boolean. "Learn names and places": a capital that only the start of a sentence gave does not make a learned word a
          * name, the user's names are offered after the words names follow in their own typing ("hi", "with"...), and learned
          * words can be swiped. On by default; off is the learned-word behaviour of 0.1.8.
@@ -276,6 +292,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SPLIT_KEYBOARD, SPLIT_REPEAT_MIDDLE,
             LEARN_TOUCH, LEARN_NAMES,
             LEARN_PERSONAL,
+            CHAT_SHORTHAND, LEARN_CORRECTIONS,
             SPATIAL_CORRECTION,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
         )
@@ -374,6 +391,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LEARN_TOUCH = true
         const val LEARN_NAMES = true
         const val LEARN_PERSONAL = true
+        const val CHAT_SHORTHAND = true
+        const val LEARN_CORRECTIONS = true
 
         /** Empty: no gallery choice, the look of 0.1.8 (see [Keys.KEYBOARD_THEME]). */
         const val KEYBOARD_THEME = ""
@@ -609,6 +628,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var learnPersonal: Boolean
         get() = prefs.getBoolean(Keys.LEARN_PERSONAL, Defaults.LEARN_PERSONAL)
         set(v) = put(Keys.LEARN_PERSONAL, v)
+
+    var chatShorthand: Boolean
+        get() = prefs.getBoolean(Keys.CHAT_SHORTHAND, Defaults.CHAT_SHORTHAND)
+        set(v) = put(Keys.CHAT_SHORTHAND, v)
+
+    var learnCorrections: Boolean
+        get() = prefs.getBoolean(Keys.LEARN_CORRECTIONS, Defaults.LEARN_CORRECTIONS)
+        set(v) = put(Keys.LEARN_CORRECTIONS, v)
 
     // ---- the theme gallery (0.1.9); the ids are checked where they are used (ThemeGallery, KeyCorners, KeyGap, PhotoBlur) ----
     var keyboardTheme: String

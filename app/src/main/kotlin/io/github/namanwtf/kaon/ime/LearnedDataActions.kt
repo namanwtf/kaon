@@ -25,10 +25,10 @@ interface LearnedDataActions {
     fun learnedWords(): List<LearnedWord> = emptyList()
 
     /**
-     * Forgets one learned word of [language] and the pairs it is in, or with [undoneTo] one undone correction. True if it was
-     * there. Written to the disk at once, in the background.
+     * Forgets one learned word of [language] and the pairs it is in, or with [undoneTo] one undone correction, or with [fixedTo]
+     * one of the user's own corrections. True if it was there. Written to the disk at once, in the background.
      */
-    fun forgetWord(language: String, word: String, undoneTo: String? = null): Boolean = false
+    fun forgetWord(language: String, word: String, undoneTo: String? = null, fixedTo: String? = null): Boolean = false
 
     /**
      * Forgets everything that was learned (words, word pairs, counters, in every language, and the email addresses, phone
@@ -73,8 +73,8 @@ class KaonLearnedDataActions(private val store: UserDictionaryStore, private val
     override fun learnedWordCount(): Int = store.learnedWordCount()
     override fun learnedWords(): List<LearnedWord> = store.learnedWordList()
     // a removal asked for in the settings is written at once, in the background, not 30 seconds later
-    override fun forgetWord(language: String, word: String, undoneTo: String?): Boolean =
-        store.forgetLearnedWord(language, word, undoneTo).also { if (it) store.saveInBackground() }
+    override fun forgetWord(language: String, word: String, undoneTo: String?, fixedTo: String?): Boolean =
+        store.forgetLearnedWord(language, word, undoneTo, fixedTo = fixedTo).also { if (it) store.saveInBackground() }
     override fun clearAll() {
         store.clearAll()
         personal?.clear()
@@ -99,10 +99,10 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun learnedWordCount(): Int? = runCatching { actions.learnedWordCount() }.getOrNull()
 
     override fun learnedWords(): List<LearnedWordItem>? =
-        runCatching { actions.learnedWords().map { LearnedWordItem(it.word, it.language, it.undoneTo) } }.getOrNull()
+        runCatching { actions.learnedWords().map { LearnedWordItem(it.word, it.language, it.undoneTo, it.fixedTo) } }.getOrNull()
 
     override fun forget(item: LearnedWordItem): DataActionResult =
-        attempt { if (actions.forgetWord(item.language, item.word, item.undoneTo)) DataActionResult.Done() else DataActionResult.Failed }
+        attempt { if (actions.forgetWord(item.language, item.word, item.undoneTo, item.fixedTo)) DataActionResult.Done() else DataActionResult.Failed }
 
     override fun personalDetails(): List<PersonalItem>? =
         runCatching { actions.personalDetails().map { PersonalItem(it.kind, it.value) } }.getOrNull()

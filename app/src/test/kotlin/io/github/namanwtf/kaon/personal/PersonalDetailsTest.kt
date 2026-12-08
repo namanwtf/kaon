@@ -184,4 +184,65 @@ class PersonalDetailsTest {
         assertEquals(day, a.lastDay)
         assertEquals(0, a.uses)
     }
+
+    // ---- a likely typo of a learned value (one or two character edits from it) ----
+
+    @Test
+    fun aNearCopyOfALearnedEmailIsKeptOnlyAfterThreeSightings() {
+        learn(EMAIL, "naman@gmail.com")
+        assertFalse(details.observe(EMAIL, "naman@gmial.com"))
+        assertFalse(details.observe(EMAIL, "naman@gmial.com"), "twice is not enough for a likely typo")
+        assertFalse(details.contains(EMAIL, "naman@gmial.com"))
+        assertFalse("gmial" in String(details.serialize()), "never written while not kept")
+        assertTrue(details.observe(EMAIL, "naman@gmial.com"), "the third time it is kept")
+        assertTrue(details.contains(EMAIL, "naman@gmial.com"))
+        assertEquals(listOf("naman@gmail.com", "naman@gmial.com").sorted(), details.all().map { it.value }.sorted(), "the established value is not changed or merged")
+    }
+
+    @Test
+    fun aPhoneNumberOneDigitOffNeedsThreeSightingsAndAnUnrelatedValueStillTwo() {
+        learn(PHONE, "+91 98765 43210")
+        learn(PHONE, "+91 98765 43211")
+        assertFalse(details.contains(PHONE, "+91 98765 43211"), "one digit off")
+        learn(EMAIL, "naman@gmail.com")
+        learn(EMAIL, "work@example.org")
+        assertTrue(details.contains(EMAIL, "work@example.org"), "not near any learned value: twice is enough")
+        learn(PHONE, "+44 20 7946 0958")
+        assertTrue(details.contains(PHONE, "+44 20 7946 0958"))
+    }
+
+    @Test
+    fun aNearCopyIsNeverOfferedAboveTheEstablishedValueEvenWhenUsedMore() {
+        learn(EMAIL, "naman@gmail.com")
+        learn(EMAIL, "naman@gmial.com", times = 10)
+        assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), details.offers(EMAIL, "", 3))
+        assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), details.offers(EMAIL, "nam", 3))
+        assertEquals(listOf("naman@gmail.com"), details.offers(EMAIL, "nam", 1), "one slot: the established value")
+        // the order they were learned in is kept by the file
+        val again = PersonalDetails(clock = { day })
+        again.load(details.serialize())
+        assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), again.offers(EMAIL, "", 3))
+        // and when the file is read after something was learned meanwhile
+        val late = PersonalDetails(clock = { day })
+        repeat(12) { late.observe(EMAIL, "naman@gmial.com") }
+        late.absorb(again)
+        assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), late.offers(EMAIL, "", 3))
+    }
+
+    @Test
+    fun valuesThatAreNotNearCopiesKeepTheirRanking() {
+        learn(EMAIL, "naman@gmail.com")
+        learn(EMAIL, "work@example.org", times = 5)
+        assertEquals(listOf("work@example.org", "naman@gmail.com"), details.offers(EMAIL, "", 3))
+    }
+
+    @Test
+    fun nearMeansOneOrTwoEdits() {
+        assertTrue(PersonalDetails.near("naman@gmail.com", "naman@gmial.com"), "a swap is one edit")
+        assertTrue(PersonalDetails.near("+919876543210", "+919876543211"))
+        assertTrue(PersonalDetails.near("naman@gmail.com", "nman@gmail.co"))
+        assertFalse(PersonalDetails.near("naman@gmail.com", "naman@gmail.com"), "the same value")
+        assertFalse(PersonalDetails.near("naman@gmail.com", "work@example.org"))
+        assertFalse(PersonalDetails.near("+919876543210", "+919876500000"))
+    }
 }

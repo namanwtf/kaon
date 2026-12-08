@@ -40,8 +40,11 @@ class LearnedWordsScreenTest {
 
     private val dark = UiThemeSpec(dark = true, dynamic = false, amoled = false)
 
-    private class Fake(words: List<String>, undone: List<Pair<String, String>> = emptyList()) : LearnedDataActions {
-        val items = (words.map { LearnedWordItem(it, "en") } + undone.map { LearnedWordItem(it.first, "en", it.second) }).toMutableList()
+    private class Fake(words: List<String>, undone: List<Pair<String, String>> = emptyList(), fixed: List<Pair<String, String>> = emptyList()) : LearnedDataActions {
+        val items = (
+            words.map { LearnedWordItem(it, "en") } + undone.map { LearnedWordItem(it.first, "en", it.second) } +
+                fixed.map { LearnedWordItem(it.first, "en", fixedTo = it.second) }
+            ).toMutableList()
         var cleared = 0
         override val isAvailable = true
         override fun learnedWords(): List<LearnedWordItem> = items.toList()
@@ -112,6 +115,24 @@ class LearnedWordsScreenTest {
         confirmRemove().performClick()
         rule.waitUntil(5_000) { fake.items.size == 1 }
         assertEquals("zorblax", fake.items.single().word)
+    }
+
+    @Test
+    fun yourCorrectionsAreListedApartAndRemovedOneByOne() {
+        val fake = Fake(listOf("zorblax"), fixed = listOf("becuase" to "because", "teh" to "the"))
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("teh \u2192 the").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Your corrections").assertExists()
+        rule.onNodeWithText("becuase \u2192 because").assertExists()
+        rule.onNodeWithText("1 learned word").assertExists()
+        rule.onNodeWithText("2 of your corrections").assertExists()
+        rule.onNodeWithText("Search learned words").performTextInput("the")
+        rule.waitForIdle()
+        rule.onNodeWithText("Remove").performScrollTo().performClick()
+        rule.onNodeWithText("Remove teh \u2192 the?").assertExists()
+        confirmRemove().performClick()
+        rule.waitUntil(5_000) { fake.items.size == 2 }
+        assertEquals(listOf("zorblax", "becuase"), fake.items.map { it.word })
     }
 
     @Test

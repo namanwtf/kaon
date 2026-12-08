@@ -44,6 +44,10 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  * @property taps where each letter of [composing] was tapped, for spatial auto-correct; null (letters only) is 0.1.9
  * @property spatial "Use where you tap to correct words" is on: the provider also holds the other enabled languages'
  *   dictionaries, so that a word of one of them is never corrected because of its taps. False is 0.1.9
+ * @property shorthand "Leave chat shorthand as you type it" is on: chat shorthand ("gng", "rn") is never auto-corrected into
+ *   another word and its full forms are offered. False is 0.1.10
+ * @property learnCorrections "Learn from your corrections" is on (and the field is not one for names or personal details): the
+ *   corrections the user taught by fixing words by hand are made, and undone corrections are remembered. False is 0.1.10
  */
 data class SuggestionRequest(
     val composing: String,
@@ -57,6 +61,8 @@ data class SuggestionRequest(
     val capitaliseSentenceStart: Boolean = true,
     val taps: TouchEvidence? = null,
     val spatial: Boolean = false,
+    val shorthand: Boolean = false,
+    val learnCorrections: Boolean = false,
 )
 
 /**
@@ -81,6 +87,15 @@ interface SuggestionProvider {
      * only outside incognito fields.
      */
     fun onAutoCorrectRejected(typed: String, corrected: String, languageId: String) {}
+
+    /**
+     * The user fixed a word by hand: [typed] (as it was committed or typed) became [meant] by backspacing into it and typing
+     * it again, by deleting it and typing another word in its place, or ([viaBar]) by picking [meant] on the strip instead.
+     * [previousWord] is the word before it in the sentence (null at its start). Only called with "Learn from your corrections"
+     * on, outside incognito, password, no-suggestion fields and fields for names, email addresses, phone numbers, web or postal
+     * addresses, after [onWordCommitted] for [meant]. Providers decide what is worth learning.
+     */
+    fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String) {}
 
     /**
      * The user tapped [word] on the strip (after [onWordCommitted]). Only called outside incognito fields. A tapped word

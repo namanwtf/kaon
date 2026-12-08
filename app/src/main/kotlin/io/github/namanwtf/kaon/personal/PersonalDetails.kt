@@ -13,6 +13,10 @@ data class PersonalDetail(val kind: PersonalKind, val value: String, val weight:
  *  - Ranking ([offers]) is by use and recency: each use adds one to the weight, which halves every [Config.halfLifeDays] days
  *    without use, like the learned words; a weight that decays below [Config.minWeight] is forgotten.
  *  - At most [Config.maxPerKind] values of each kind (the weakest go first).
+ *  - A likely typo of a learned value: a new value whose key is one or two character edits ([NEAR_EDITS]) from the key of a
+ *    value of the same kind learned before it ("naman@gmial.com" next to "naman@gmail.com", a phone number one digit off) is
+ *    learned only after [Config.nearThreshold] sightings, is never offered above that value ([offers]), and never changes or
+ *    replaces it: the two stay apart. Which value came first is the order they were learned in, which the file keeps.
  *
  * All public methods are synchronized.
  *
@@ -24,6 +28,7 @@ class PersonalDetails(
 ) {
     data class Config(
         val learnThreshold: Int = 2,
+        val nearThreshold: Int = 3,
         val maxPerKind: Int = 20,
         val maxPending: Int = 50,
         val halfLifeDays: Float = 120f,
@@ -56,7 +61,9 @@ class PersonalDetails(
         if (today - p.lastDay > config.halfLifeDays) p.count = 0 // seen once long ago: that one no longer counts
         p.count++
         p.lastDay = today
-        if (p.count < config.learnThreshold) {
+        // a likely typo of a value learned already must be seen more often, so that a slip typed twice is not kept
+        val needed = if (nearLearned(kind, PersonalValues.key(kind, value))) maxOf(config.nearThreshold, config.learnThreshold) else config.learnThreshold
+        if (p.count < needed) {
             if (pending.size > config.maxPending) pending.entries.filter { it.key != k }.minByOrNull { it.value.lastDay }?.let { pending.remove(it.key) }
             return false
         }
@@ -73,6 +80,7 @@ class PersonalDetails(
     /**
      * The learned values of [kind] that start with [typed] (any case; a phone number by its digits), best first, at most
      * [limit]. A value equal to what is typed is left out: there is nothing to complete. An empty [typed] gives the best ones.
+     * A likely typo of a value learned before it (see the class) is never placed above that value.
      */
     @Synchronized
     fun offers(kind: PersonalKind, typed: String, limit: Int): List<String> {
@@ -80,14 +88,46 @@ class PersonalDetails(
         val today = clock()
         val prefix = prefixKey(kind, typed)
         if (kind == PersonalKind.PHONE && typed.isNotBlank() && prefix.trimStart('+').isEmpty()) return emptyList()
-        return entries.values.asSequence()
+        val ranked = entries.values.asSequence()
             .filter { it.kind == kind }
             .filter { e -> prefix.isEmpty() || keysFor(e).any { it.startsWith(prefix) && it != prefix } }
             .sortedWith(compareByDescending<Entry> { effective(it, today) }.thenByDescending { it.lastDay })
-            .take(limit)
-            .map { it.value }
-            .toList()
+            .toMutableList()
+        keepEstablishedFirst(ranked)
+        return ranked.take(limit).map { it.value }
     }
+
+    /**
+     * Moves each likely typo in [ranked] below every value of [ranked] it is a near copy of that was learned before it (the
+     * established value), keeping the order otherwise.
+     */
+    private fun keepEstablishedFirst(ranked: MutableList<Entry>) {
+        if (ranked.size < 2) return
+        val order = HashMap<Entry, Int>()
+        for ((i, e) in entries.values.withIndex()) order[e] = i
+        val keys = ranked.associateWith { PersonalValues.key(it.kind, it.value) }
+        var moved = true
+        var rounds = 0
+        while (moved && rounds++ < ranked.size * ranked.size) {
+            moved = false
+            loop@ for (i in ranked.indices) {
+                val x = ranked[i]
+                for (j in i + 1 until ranked.size) {
+                    val e = ranked[j]
+                    if (order.getValue(e) < order.getValue(x) && near(keys.getValue(x), keys.getValue(e))) {
+                        ranked.removeAt(i)
+                        ranked.add(j, x) // just below the established value
+                        moved = true
+                        break@loop
+                    }
+                }
+            }
+        }
+    }
+
+    /** True if a value of [kind] is learned whose key is one or two edits from [key] (not the same). */
+    private fun nearLearned(kind: PersonalKind, key: String): Boolean =
+        entries.values.any { it.kind == kind && near(key, PersonalValues.key(kind, it.value)) }
 
     /** Every learned value, by kind, then best first. */
     @Synchronized
@@ -117,12 +157,16 @@ class PersonalDetails(
     fun absorb(other: PersonalDetails) {
         if (other === this) return
         val theirs = synchronized(other) { other.entries.values.map { Entry(it.kind, it.value, it.weight, it.lastDay, it.uses) } }
-        for (e in theirs) {
-            val k = id(e.kind, e.value)
+        // the file's values were learned before the ones learned meanwhile: they come first (see [offers])
+        val meanwhile = LinkedHashMap(entries)
+        entries.clear()
+        for (e in theirs) entries[id(e.kind, e.value)] = e
+        for ((k, e) in meanwhile) {
             val mine = entries[k]
             if (mine == null) {
                 entries[k] = e
             } else {
+                mine.value = e.value // the spelling used last
                 mine.weight = maxOf(mine.weight, e.weight)
                 mine.uses = maxOf(mine.uses, e.uses)
                 mine.lastDay = maxOf(mine.lastDay, e.lastDay)
@@ -130,6 +174,7 @@ class PersonalDetails(
         }
         enforceCaps(clock())
     }
+
 
     /** Forgets everything, the values seen once included. */
     @Synchronized
@@ -243,6 +288,29 @@ class PersonalDetails(
     }
 
     companion object {
+        /** A value this many character edits (or fewer, but not none) from a learned value of its kind is a likely typo of it. */
+        const val NEAR_EDITS = 2
+
+        /** True if keys [a] and [b] differ by one or two character edits (optimal string alignment: a swap is one). */
+        internal fun near(a: String, b: String): Boolean {
+            if (a == b || kotlin.math.abs(a.length - b.length) > NEAR_EDITS) return false
+            val d = Array(a.length + 1) { IntArray(b.length + 1) }
+            for (i in 0..a.length) d[i][0] = i
+            for (j in 0..b.length) d[0][j] = j
+            for (i in 1..a.length) {
+                var rowMin = Int.MAX_VALUE
+                for (j in 1..b.length) {
+                    val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                    var v = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+                    if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) v = minOf(v, d[i - 2][j - 2] + 1)
+                    d[i][j] = v
+                    rowMin = minOf(rowMin, v)
+                }
+                if (rowMin > NEAR_EDITS) return false
+            }
+            return d[a.length][b.length] in 1..NEAR_EDITS
+        }
+
         private const val MILLIS_PER_DAY = 86_400_000L
         private const val HEADER = "KAON-PERSONAL 1"
         private const val MAX_AGE_DAYS = 36_500L

@@ -612,5 +612,61 @@ class PersonalChipsTest {
         logic.onCandidate(0)
         assertTrue(provider.committed.none { '@' in it }, "${provider.committed}")
     }
+
+    // ---- what is kept: only the final value at leave or action, seen twice (three times for a likely typo) ----
+
+    @Test
+    fun onlyTheFinalValueAtLeavingCountsNotWhatWasTypedOnTheWay() {
+        repeat(2) {
+            open(email)
+            type("naman@gmial.com")
+            repeat(8) { logic.onDelete(0) } // back to "naman@g"
+            type("mail.com")
+            logic.finishInput()
+        }
+        assertEquals(listOf("naman@gmail.com"), learned(PersonalKind.EMAIL))
+        store.saveNow()
+        assertTrue(store.all().none { "gmial" in it.value }, "the typo on the way was never counted")
+    }
+
+    @Test
+    fun onlyTheFinalValueAtTheActionCounts() {
+        repeat(2) {
+            open(email)
+            type("naman@exmaple.com")
+            repeat(11) { logic.onDelete(0) }
+            type("example.com")
+            logic.onEnter()
+            logic.finishInput()
+        }
+        assertEquals(listOf("naman@example.com"), learned(PersonalKind.EMAIL))
+    }
+
+    @Test
+    fun aOneOffTypoIsNeverWritten() {
+        val dir = PredictionTestSupport.tempDir()
+        val sealer = FakeSealer()
+        val s = PersonalDetailsStore(dir, sealer, ManualScheduler(), 30_000L) { 20_000L }
+        s.loaded()
+        repeat(2) { s.observe(PersonalKind.EMAIL, "naman@gmail.com") }
+        s.observe(PersonalKind.EMAIL, "naman@gmial.com")
+        s.observe(PersonalKind.PHONE, "+91 98765 43210")
+        s.saveNow()
+        val again = PersonalDetailsStore(dir, sealer, ManualScheduler(), 30_000L) { 20_000L }
+        assertEquals(listOf("naman@gmail.com"), again.all().map { it.value }, "seen once: never on the disk")
+    }
+
+    @Test
+    fun aLikelyTypoOfALearnedAddressIsKeptOnlyTheThirdTimeAndOfferedBelowIt() {
+        repeat(2) { fill(email, "naman@gmail.com") }
+        repeat(2) { fill(email, "naman@gmial.com") }
+        assertEquals(listOf("naman@gmail.com"), learned(PersonalKind.EMAIL), "a typo made twice is not kept")
+        repeat(4) { fill(email, "naman@gmial.com") }
+        assertEquals(setOf("naman@gmail.com", "naman@gmial.com"), learned(PersonalKind.EMAIL).toSet())
+        open(email)
+        type("nam")
+        assertEquals(listOf("naman@gmail.com", "naman@gmial.com"), chipTexts(), "never above the established value")
+        logic.finishInput()
+    }
 }
 

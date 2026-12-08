@@ -10,6 +10,7 @@ import io.github.namanwtf.kaon.gestures.DeleteWordLogic
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.touch.WordTaps
+import io.github.namanwtf.kaon.personal.PersonalField
 import io.github.namanwtf.kaon.stats.TypingStats
 
 /** What an Undo chip can take back. */
@@ -105,6 +106,12 @@ class InputLogic(
 
         /** Tell the listener which word emoji could be suggested for ([Listener.onEmojiContext]); the service sets it from the preference. */
         var emojiContext = false
+
+        /** "Leave chat shorthand as you type it" (`KaonPrefs.Keys.CHAT_SHORTHAND`): off gives the behaviour of 0.1.10. */
+        var chatShorthand = false
+
+        /** "Learn from your corrections" (`KaonPrefs.Keys.LEARN_CORRECTIONS`): off gives the behaviour of 0.1.10. */
+        var learnCorrections = false
     }
 
     /** Where the flick-up words come from; null = none. */
@@ -257,6 +264,16 @@ class InputLogic(
      */
     private val learns: Boolean get() = !incognito && !profile.noSuggestions
 
+    /** Words the user fixes by hand ("Learn from your corrections"). */
+    private val handFixes = HandFixes()
+
+    /**
+     * The user's own corrections are learned and made only in plain text fields: never in a password field, nor in an email,
+     * phone, web address, postal address or person-name field (see [CorrectionRules]).
+     */
+    private val ownCorrections: Boolean
+        get() = config.learnCorrections && profile.composing && !profile.isPassword && PersonalField.of(profile.inputType) == PersonalField.TEXT
+
     /** [stats], but only where words may be counted: where [learns], the keyboard handles whole words ([InputProfile.composing]), and never in a password field. */
     private val counter: TypingStats? get() = if (learns && profile.composing && !profile.isPassword) stats else null
 
@@ -309,6 +326,7 @@ class InputLogic(
         lastDictation = null
         lastWordDeletion = null
         rejectedWord = null
+        handFixes.forget()
         spaceAutoInserted = false
         pendingSpaceAfter = null
         lastSpaceAt = NEVER
@@ -566,6 +584,7 @@ class InputLogic(
         ed.setComposingText(composing)
         rejectedWord = ac.typed
         rejectedCorrection = ac.corrected
+        handFixes.undone(ac.typed)
         counter?.autocorrectUndone()
         // nothing is learned yet: the user may be about to fix the word by hand. It counts as chosen only if the word is
         // finished as it is (see finishWord)
@@ -768,6 +787,7 @@ class InputLogic(
         regionPending = reopened
         replaceComposing(word)
         if (!reopened) ed.setComposingText(composing)
+        handFixes.reopened(word)
     }
 
     /**
@@ -791,16 +811,19 @@ class InputLogic(
             spaceAutoInserted = false
             lastSpaceAt = NEVER
             rejectedWord = null
+            val wasComposing = composing.toString()
             if (composing.isNotEmpty()) {
                 replaceComposing()
                 ed.finishComposingText()
             }
             val before = ed.textBefore(DeleteWordLogic.MAX_LOOKBACK)
             val n = DeleteWordLogic.charsToDelete(before, words.coerceIn(1, 3))
+            if (n <= 0 || words > 1) handFixes.forget()
             if (n > 0) {
                 any = true
                 val text = before.subSequence(before.length - n, before.length).toString()
                 ed.deleteSurroundingText(n, 0)
+                if (words <= 1) handFixes.deleted(text, wasComposing)
                 // only plain text fields that learn take part in undo: nothing typed in a password or incognito field is kept
                 if (profile.composing && learns) deleted = WordDeletion(text, ed.textBefore(ANCHOR_LENGTH).toString())
             }
@@ -1316,6 +1339,7 @@ class InputLogic(
         val before = composing.isEmpty()
         val typedChars = composing.codePointCount(0, composing.length)
         val sameAsTyped = composing.isNotEmpty() && text.contentEquals(composing) // the strip's own "as typed" slot
+        val typedWord = composing.toString().takeIf { it.isNotEmpty() && !composingFragment && !composingGlued }
         if (learns && composing.isNotEmpty()) listener.onWordFinished(composing.toString(), asTyped = sameAsTyped, known = sameAsTyped && provider.knowsWord(composing.toString(), languageId))
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
         if (before) restorePendingSpace(ed, text)
@@ -1334,7 +1358,11 @@ class InputLogic(
         if (learns) {
             provider.onWordCommitted(text, previous, languageId)
             if (picked) provider.onSuggestionPicked(text, previous, languageId)
+            // a word of the bar in place of the typed one (or of the one being fixed) is a fix by hand
+            val fixed = handFixes.take() ?: typedWord.takeIf { picked && !sameAsTyped }
+            if (fixed != null && ownCorrections) provider.onWordFixed(fixed, text, previous, picked && fixed == typedWord, languageId)
         }
+        handFixes.finished(text)
         // choosing the word exactly as it was typed is still a typed word, not a suggestion
         if (sameAsTyped) counter?.wordTapped(text, corrected = false) else counter?.wordChosen(text, typedChars, byFlick = !picked)
     }
@@ -1406,6 +1434,7 @@ class InputLogic(
         lastDictation = null
         lastWordDeletion = null
         rejectedWord = null
+        handFixes.forget()
         spaceAutoInserted = false
         pendingSpaceAfter = null
         lastSpaceAt = NEVER
@@ -1579,10 +1608,14 @@ class InputLogic(
             // the user undid a correction and then kept the word as typed: only now is it a word they chose
             if (rejected != null && out == rejected && rejectedAs != null) provider.onAutoCorrectRejected(rejected, rejectedAs, languageId)
             provider.onWordCommitted(out, previous, languageId)
+            // the word replaces one the user is fixing by hand (backspaced into, undone or deleted)
+            val fixed = handFixes.take()
+            if (fixed != null && fixed != out && ownCorrections && !composingGlued) provider.onWordFixed(fixed, out, previous, viaBar = false, languageId)
             // a word an emoji finished ("birthd" to "birthday") counts as a picked suggestion, not as a correction
             if (completion != null && out == completion && out != typed) counter?.wordChosen(out, typed.codePointCount(0, typed.length), byFlick = false)
             else counter?.wordTapped(out, corrected = out != typed)
         }
+        if (composingFragment || composingGlued) handFixes.forget() else handFixes.finished(out)
         composingGlued = false
         composingBeforeWord = false
         composingInCode = false
@@ -1649,6 +1682,8 @@ class InputLogic(
             capitaliseSentenceStart = config.autoCapitalise && smartText && profile.inputType and SENTENCE_CAPS != 0,
             taps = if (config.spatialCorrection && typed.isNotEmpty()) wordTaps?.evidence else null,
             spatial = config.spatialCorrection && wordTaps != null,
+            shorthand = config.chatShorthand,
+            learnCorrections = ownCorrections,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }

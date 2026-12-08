@@ -13,6 +13,7 @@ object PredictionTestSupport {
     val source = object : DictionarySource {
         override fun has(language: String) = File(dictDir, "$language.kdic").isFile
         override fun open(language: String): InputStream = File(dictDir, "$language.kdic").inputStream()
+        override fun openShorthand(): InputStream = File("src/main/assets/shorthand/shorthand.txt").inputStream()
     }
 
     /** A scheduler that keeps scheduled tasks until the test runs them. */

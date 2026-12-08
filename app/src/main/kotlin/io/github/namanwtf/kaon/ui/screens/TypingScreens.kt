@@ -152,7 +152,7 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
     }
 }
 
-/** "Learn how you type" with its reset, and "Learn names and places". */
+/** "Learn how you type" with its reset, "Learn names and places", "Learn from your corrections" and the chat shorthand. */
 @Composable
 private fun LearningRows(model: PrefsModel) {
     PrefSwitchRow(model, R.string.ui_learn_touch, KaonPrefs::learnTouch, summary = R.string.ui_learn_touch_summary)
@@ -196,6 +196,10 @@ private fun LearningRows(model: PrefsModel) {
     }
     RowDivider()
     PrefSwitchRow(model, R.string.ui_learn_names, KaonPrefs::learnNames, summary = R.string.ui_learn_names_summary)
+    RowDivider()
+    PrefSwitchRow(model, R.string.ui_learn_corrections, KaonPrefs::learnCorrections, summary = R.string.ui_learn_corrections_summary)
+    RowDivider()
+    PrefSwitchRow(model, R.string.ui_chat_shorthand, KaonPrefs::chatShorthand, summary = R.string.ui_chat_shorthand_summary)
 }
 
 @Composable

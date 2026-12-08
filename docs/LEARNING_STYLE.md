@@ -1,7 +1,8 @@
 # Learning how one person types: key edges, names and places
 
 Two settings on Settings, Typing, Learning. Both are on by default, both learn on the phone only, and both switched off give
-the keyboard of 0.1.8 exactly.
+the keyboard of 0.1.8 exactly. The last section covers the two switches added after 0.1.10 (chat shorthand and your own
+corrections): off, they give 0.1.10 exactly.
 
 ## Learn how you type (`learn_touch`)
 
@@ -182,3 +183,84 @@ What changed, only for what the numbers showed:
 Not changed, because the numbers were already right or the cost was not worth it: learned names already beat a dictionary
 word one slip away and are never auto-corrected; phrases of three words already come from the word pairs. A name after "@"
 is not offered: the text before the cursor does not treat "@" as a word.
+
+## Chat shorthand and your own corrections (`chat_shorthand`, `learn_corrections`)
+
+Two switches in Settings, Typing, next to the learning switches above, both on by default. Off, each is exactly Kaon 0.1.10:
+`HabitsSettingTest` types a fixed script of shorthand, missing apostrophes, recurring typos and fixes by hand
+(`app/src/test/resources/habits/settings_corpus_en.txt`) keystroke by keystroke with seeded noisy taps, and with both off every
+text and every bar is the one 0.1.10 itself gave (`settings_golden_0110.txt`, written by the same replay on 68291c2).
+
+### Leave chat shorthand as you type it
+
+* The list is a small data file written by hand for Kaon (CC0), `app/src/main/assets/shorthand/shorthand.txt`: shorthand and
+  its full forms per dictionary language. English (`gng` = going, `rn` = right now, `idk` = I don't know, `ur` = your or
+  you're, `u`, `r`, `tmrw`, `bc`, `cuz`, `abt`, `w`, `lmk`, `ty`, `thx`, `np`, `nvm`, `omw`, `brb` and about a hundred more),
+  Hinglish (`[hi-latn < en]`: the English ones and `h` = hai, `nhi` = nahi, `kr` = kar, `thk` = theek or thik, `acha` = accha,
+  `bht` = bahut...), and French and Italian words typed without their apostrophe (`cest` = c'est, `jai` = j'ai, `dhabitude` =
+  d'habitude, `lanno` = l'anno). A key with `-` (`lol`, `omg`, `bhai`, `yaar`) is kept as typed and nothing is offered.
+  `ChatShorthandTest` checks that every full form is made of words of its dictionary (for an elided form, the word after the
+  apostrophe; Hinglish may also use English words).
+* A typed word that is a key of the current language is **never auto-corrected** into another word
+  (`PredictionEngine.withHabits`): Kaon 0.1.10 turned `ofc` into "off", `nite` into "note", `bday` into "day", `thx` (with a
+  slip) into "tux", and French `dhabitude` into "habitude".
+* Its full forms are **offered on the bar**, cased like what was typed, never applied by themselves. Usually they take the
+  first suggestion slot, in place of a correction the bar would have shown, never of a completion it showed (`wat`: "what"
+  comes before "way", "water" stays). When the word is one letter (`u`, `r`, `h`) or the bar's first suggestion completes it
+  (`ur`, `tho`, the start of longer words), a full form only takes the last slot, and only if that slot is free or held no
+  completion, so the completions keep their place. A full form the bar already showed stays where it was. A tap writes the
+  full form.
+* The user's own correction of a shorthand word ("Learn from your corrections") wins over the list: a person who fixes `gng`
+  into "going" by hand twice gets it corrected; a person who keeps typing `gng` (eight times or more, so it is their word) never
+  gets that pair learned.
+
+### Missing apostrophes (what 0.1.10 already did, and the one change)
+
+Checked with auto-correct on and off, careful or not (`MissingApostropheTest`):
+
+* `dont`, `cant`, `im`, `ive`, `youre`, `thats`, `didnt`, `isnt`, `doesnt`, `wouldnt`, `theyre`: auto-corrected to the
+  contraction with auto-correct on; with it off, the contraction is the bar's first suggestion. Already right in 0.1.10; not
+  changed.
+* `its`, `were`, `well`, `lets`, `ill`, `hell`, `shell`, `id`: never replaced, the contraction is offered on the bar. Already
+  right in 0.1.10; not changed.
+* `wont`: 0.1.10 always replaced it by "won't" (a forced contraction). It is now left alone after a possessive or "the"
+  ("his wont", "the wont") and still corrected elsewhere ("I wont go"), where the words before make "won't" clear. A bug fix
+  without a setting: a forced replacement of a real word was never meant to apply to the noun.
+* French, Italian and Catalan: the dictionaries hold many elided forms written without the apostrophe as words of their own
+  (`cest`, `jai`, `quil` are in the French one), so a general rule would turn `les` into `l'es`; the curated entries above
+  offer the elided form instead, under the shorthand switch.
+
+### Learn from your corrections
+
+* **What counts as a fix by hand** (`HandFixes`, told by `InputLogic`): right after a word is finished, the user backspaces
+  into it and changes it; or undoes its auto-correction and types another word; or deletes it with the delete-word gesture
+  and types another word in its place; or taps another word of the bar instead of the typed one. A completion picked from the
+  bar ("separ" into "separate") is not a fix. The cursor moving, the field changing or a new word starting forgets it.
+* **Which fixes are learned** (`CorrectionRules`): both words letters and apostrophes only; neither a name (a proper noun of
+  the dictionary other than "I" and "I'm", a learned name, or a word with a capital in the middle of a sentence); the typed
+  word not a common word of the dictionary (Zipf 3.0 or more: `its`, `were` and `well` are never learned into something
+  else) nor a word the user keeps typing on purpose; the meant word a word of the dictionary or a learned one; at most two
+  letters changed (one for words of four letters or less) or the typed letters in order starting the meant word ("abt" into
+  "about"). Never a value `PersonalValues.looksSecret` refuses. Never in password, incognito or no-learning fields, while
+  **Never learn** is on, or in email, phone, web address, postal address or person-name fields (`PersonalField` must be plain
+  text), and never for a word glued to an address or number (`naman@gmial.com`).
+* **Kept after two fixes of the same pair**, then made by itself before any other correction: the user's pair is the
+  auto-correction, cased like what was typed, except for a word typed in capitals or mixed case, a word with a capital in the
+  middle of a sentence, and a learned name. Not in personal-detail fields. A pair seen once is held in memory only, never
+  written.
+* **Undo**: one undo of a pair's correction keeps it; the second (with no fix of the pair in between) forgets it, and the
+  correction is remembered as undone, so no other rule makes it again either. With the switch on, an undone correction is
+  remembered as with *Careful auto-correct*, also when that is off. Fixing it twice again by hand brings it back.
+* **A slip is unlearned**: when a fix looks like a slip (the rule above), a word learned only from typing it that way (not in
+  a dictionary, never picked, swiped or kept by an undo, typed fewer than eight times) is forgotten, with its word pairs and
+  its name context: "Priay" fixed into "Priya" by backspace or from the bar is no longer a learned name. A word also used on
+  purpose stays.
+* **At most 300 pairs**, ranked by use and recency: each use adds one, the weight halves after 120 days without use like
+  the learned words, and the weakest and oldest go first.
+* Stored in the encrypted file of the learned words as `C` lines (`C`, typed, meant, weight, last day, undo count). Kaon 0.1.10
+  reads that file line by line and acts only on the line types it knows (`W`, `B`, `R`, `N`), so it skips them; a file it
+  writes back has none.
+* Settings, Privacy, **See what Kaon has learned** lists them as **Your corrections** ("teh → the"), each with Remove; **Clear
+  learned words** clears them. Holding the corrected word on the bar forgets every pair into it.
+
+Measured: the "Typing habits" part of [BENCHMARK.md](BENCHMARK.md).

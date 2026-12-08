@@ -7,6 +7,7 @@ import io.github.namanwtf.kaon.prediction.KeyNeighbours
 import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.prediction.PredictionEngine
 import io.github.namanwtf.kaon.prediction.SessionBoost
+import io.github.namanwtf.kaon.prediction.Shorthand
 import io.github.namanwtf.kaon.prediction.SuggestionKind
 import io.github.namanwtf.kaon.prediction.UserDictionary
 import io.github.namanwtf.kaon.prediction.neighbours
@@ -88,6 +89,10 @@ class KdicSuggestionProvider(
 
     /** Words typed lately, in memory only. */
     private val session = SessionBoost()
+
+    /** "Learn from your corrections" as the last request said (off, as until told, is 0.1.10). */
+    @Volatile
+    private var learnFixes = false
 
     init {
         // "Clear learned words" and removing a word also empty what is only kept in memory
@@ -207,6 +212,7 @@ class KdicSuggestionProvider(
         session.recording = !request.incognito
         careful = request.careful
         spatial = request.spatial
+        learnFixes = request.learnCorrections
         sentenceCaps = request.capitaliseSentenceStart
         val a = if (loadOnCaller) ensure(request.languageId) else readyOrLoad(request.languageId)
         val typed = request.composing
@@ -225,8 +231,16 @@ class KdicSuggestionProvider(
 
         val engine = if (request.careful) a.engine else a.plain
         // where the letters were tapped, when the keyboard knows (the part after an elided article starts later)
-        val prediction = engine.predict(word, previous, max, request.previousWords.isEmpty(), request.taps, typed.length - word.length)
-        val auto = prediction.autoCorrect?.takeIf { request.allowAutoCorrect }
+        val atStart = request.previousWords.isEmpty()
+        var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length)
+        // the user's typing habits: their own corrections, and shorthand left as typed with its full forms offered
+        val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
+        if (forms != null || request.learnCorrections) {
+            prediction = engine.withHabits(prediction, atStart, forms, request.learnCorrections, visible = if (max >= 2) max - 1 else max)
+        }
+        var auto = prediction.autoCorrect?.takeIf { request.allowAutoCorrect }
+        // a correction the user undid is not made again (the plain engine of "Careful auto-correct" off does not ask)
+        if (auto != null && request.learnCorrections && !request.careful && a.user.isReverted(word, auto.text.removePrefix(head))) auto = null
         val out = ArrayList<Candidate>(max)
         if (max >= 2) out += Candidate(typed, CandidateKind.TYPED)
         for (s in prediction.suggestions) {
@@ -312,8 +326,26 @@ class KdicSuggestionProvider(
         val user = store.dictionaryNow(lang)
         user.learnPick(w, known(dict, w))
         val fixed = learnable(corrected, lang)
-        if (careful && fixed.isNotEmpty()) user.rememberReverted(w, fixed)
+        when {
+            // a correction the user taught: undone twice, it is forgotten (and then remembered as undone)
+            learnFixes && fixed.isNotEmpty() && user.hasCorrection(w, fixed) -> user.rejectCorrection(w, fixed)
+            (careful || learnFixes) && fixed.isNotEmpty() -> user.rememberReverted(w, fixed)
+        }
         store.changed(lang)
+    }
+
+    override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String) {
+        if (!store.learningEnabled || !learnFixes) return
+        val lang = KdicDictionaries.languageOf(languageId)
+        val dict = dictionaries.peek(languageId) ?: return
+        val t = learnable(typed, lang, dict)
+        val m = learnable(meant, lang, dict)
+        if (t.isEmpty() || m.isEmpty() || t.equals(m, ignoreCase = true)) return
+        val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
+        // the slip is no word of the user's: if it was learned only from such typing, it is forgotten (a name too)
+        var changed = CorrectionRules.isSlipFix(t, m) && user.unlearnSlip(t)
+        if (CorrectionRules.worthLearning(t, m, previousWord, viaBar, dict, user)) changed = user.learnCorrection(t, m) || changed
+        if (changed) store.changed(lang)
     }
 
     /**
@@ -340,7 +372,9 @@ class KdicSuggestionProvider(
         // The corrections they undid for such a word are theirs, so those can go
         // a learned word goes through the store, which tells everything else that holds it (the swipe lexicon, the recent words);
         // a file not read yet (or held) is merged in later: the removal is noted there so that it does not bring the word back
-        val forgotten = if (user.isLearnedWord(w)) {
+        // the user's own corrections into the word go too (the corrected word held on the strip)
+        val fixes = store.forgetCorrectionsTo(lang, w)
+        val word0 = if (user.isLearnedWord(w)) {
             store.forgetLearnedWord(lang, w, now = true)
         } else {
             user.forgetRevertedFor(w).also {
@@ -348,9 +382,13 @@ class KdicSuggestionProvider(
                 if (it) store.changed(lang)
             }
         }
+        val forgotten = word0 || fixes
         if (forgotten) session.forget(w.lowercase(dictionaries.peek(languageId)?.locale ?: java.util.Locale.forLanguageTag(lang)))
         return forgotten
     }
+
+    /** The chat shorthand: read by the loading thread; on the keyboard's thread only once it is there. */
+    private fun shorthand(): Shorthand? = if (loadOnCaller) dictionaries.shorthand() else dictionaries.shorthandNow()
 
     private fun known(dict: KdicDictionary, word: String) = dict.contains(word.replace('\u2019', '\'').lowercase(dict.locale))
 
@@ -481,6 +519,7 @@ class KdicSuggestionProvider(
             val gen = generation
             val dict = dictionaries.get(layoutId) ?: return null
             val user: UserDictionary = store.dictionary(lang)
+            dictionaries.shorthand() // a few KB, read once, here off the main thread
             val others = othersPlan(lang)
             val otherDictionaries = dictionaries.getOthers(lang, others.codes) // a few ms each, on the loading thread
             val built = Active(

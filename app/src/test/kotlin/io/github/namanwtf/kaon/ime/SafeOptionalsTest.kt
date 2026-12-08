@@ -75,4 +75,21 @@ class SafeOptionalsTest {
         assertEquals(7, orElse(0) { 7 })
         assertEquals(0, orElse(0) { throw AssertionError() })
     }
+
+    @Test
+    fun aFixByHandPassesThroughAndAFailureIsSwallowed() {
+        var got: String? = null
+        val p = SafeSuggestionProvider(object : SuggestionProvider {
+            override fun suggest(request: SuggestionRequest): List<Candidate> = emptyList()
+            override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String) {
+                got = "$typed>$meant/$previousWord/$viaBar/$languageId"
+            }
+        })
+        p.onWordFixed("teh", "the", "on", true, "en_qwerty")
+        assertEquals("teh>the/on/true/en_qwerty", got)
+        SafeSuggestionProvider(object : SuggestionProvider {
+            override fun suggest(request: SuggestionRequest): List<Candidate> = emptyList()
+            override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String) = throw OutOfMemoryError()
+        }).onWordFixed("teh", "the", null, false, "en_qwerty")
+    }
 }
