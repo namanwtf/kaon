@@ -260,7 +260,8 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
                             }
                         }
                     }
-                    if (title == R.string.ui_learned_section_fixed) {
+                    // not while a search shows only some of them: "all" would remove the ones it hides too
+                    if (title == R.string.ui_learned_section_fixed && query.isBlank()) {
                         SettingsGroup {
                             ActionRow(
                                 title = stringResource(R.string.ui_learned_fixed_delete_all),

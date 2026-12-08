@@ -363,7 +363,9 @@ class KdicSuggestionProvider(
             val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
             if (UserDictionary.oneSlipFrom(t.lowercase(dict.locale), nb) { dict.contains(it) } && store.unlearnSlip(lang, t)) changed = true
         }
-        if (CorrectionRules.worthLearning(t, m, previousWord, viaBar, dict, user)) changed = user.learnCorrection(t, m, noted = true) || changed
+        // the meant word may be one of another enabled language the keyboard holds next to this one
+        val others = active?.takeIf { it.language == lang }?.others.orEmpty()
+        if (CorrectionRules.worthLearning(t, m, previousWord, viaBar, dict, user, others)) changed = user.learnCorrection(t, m, noted = true) || changed
         if (changed) store.changed(lang)
     }
 

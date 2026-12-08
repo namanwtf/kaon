@@ -140,11 +140,12 @@ class UserDictionaryStore(
 
     /**
      * Checks the user's corrections in a backup being imported ([importFrom]) as the keyboard checks those it learns
-     * (`CorrectionRules`): given the language, the pair (lower case) and the dictionary the backup brings for that language,
-     * false drops the pair. Null keeps every pair (tests); the app sets it.
+     * (`CorrectionRules`): given the language, the check of its pairs, asked once per language and import (so what it needs,
+     * such as dictionaries, is read once); that check, given the pair (lower case) and the dictionary the backup brings for
+     * that language, returns false to drop the pair. Null keeps every pair (tests); the app sets it.
      */
     @Volatile
-    var correctionCheck: ((language: String, typed: String, meant: String, imported: UserDictionary) -> Boolean)? = null
+    var correctionCheck: ((language: String) -> (typed: String, meant: String, imported: UserDictionary) -> Boolean)? = null
 
     /** The language of the keyboard now; plain word lists are imported into it. */
     @Volatile
@@ -440,6 +441,8 @@ class UserDictionaryStore(
      * so the slip does not come back from it; the swipe lexicon and the recent words hear of it. True if it was forgotten.
      */
     fun unlearnSlip(language: String, word: String): Boolean {
+        // learning off (incognito, a password, Never learn): nothing is unlearned, now or when the file is merged in later
+        if (!learningEnabled) return false
         val removed = dictionaryNow(language).unlearnSlip(word)
         noteRemoved(language, word, SLIP)
         if (removed) {
@@ -447,6 +450,17 @@ class UserDictionaryStore(
             clearListeners.forEach { it.onForgotten(word) }
         }
         return removed
+    }
+
+    /**
+     * Forgets the fixes by hand seen only once so far (memory only) in every language read: with "Remove all corrections", so
+     * none of them is learned at its next sighting. True if there was one.
+     */
+    fun forgetFixesSeenOnce(): Boolean {
+        val all = synchronized(lock) { loaded.values.toList() }
+        var any = false
+        for (d in all) if (d.forgetFixesSeenOnce()) any = true
+        return any
     }
 
     /**
@@ -581,9 +595,10 @@ class UserDictionaryStore(
 
     /** [data] (parsed as [scratch]) without the corrections [correctionCheck] drops; [data] itself when it drops none. */
     private fun checkedCorrections(language: String, scratch: UserDictionary, data: ByteArray): ByteArray {
-        val check = correctionCheck ?: return data
+        val checks = correctionCheck ?: return data
         if (scratch.correctionCount == 0) return data
-        return if (scratch.retainCorrections { a, b -> check(language, a, b, scratch) }) scratch.serialize() else data
+        val check = checks(language)
+        return if (scratch.retainCorrections { a, b -> check(a, b, scratch) }) scratch.serialize() else data
     }
 
     // ---- files ----

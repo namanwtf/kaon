@@ -145,10 +145,14 @@ class UserCorrectionsTest {
     @Test
     fun aSlipLearnedOnlyFromTypingIsUnlearnedButAWordUsedOnPurposeStays() {
         val u = dict()
-        repeat(2) { u.learnTypedWord("Priay", false) }
+        repeat(2) { u.learnTypedWord("priay", false) }
         assertTrue(u.isLearnedWord("priay"))
-        assertTrue(u.unlearnSlip("Priay"))
+        assertTrue(u.unlearnSlip("priay"))
         assertFalse(u.isLearnedWord("priay"))
+        // a learned name is never forgotten as a slip, also when only this dictionary's data can tell (a file read late)
+        repeat(2) { u.learnTypedWord("Rina", false) }
+        assertFalse(u.unlearnSlip("Rina"))
+        assertTrue(u.isLearnedName("rina"))
         repeat(UserDictionary.CONFIRMED_USES + 1) { u.learnTypedWord("kaon", false) }
         assertFalse(u.unlearnSlip("kaon"), "typed many times: the user means it")
         u.learnPick("zorblax", false)
@@ -171,7 +175,93 @@ class UserCorrectionsTest {
         u.learnCorrection("ot", "to")
         u.learnCorrection("to", "ot")
         u.learnCorrection("ot", "to")
-        assertNull(u.correctionFor("ot"), "a reverse fix also drops the other way seen once")
+        assertEquals("to", u.correctionFor("ot"), "kept: the fix back seen once is dropped then, not before")
+        u.learnCorrection("to", "ot")
+        assertEquals("to", u.correctionFor("ot"), "the fix back seen once after it is dropped")
+    }
+
+    @Test
+    fun aFixBackSeenOnceLeavesThePairStanding() {
+        val u = dict()
+        repeat(2) { u.learnCorrection("peddle", "pedal") }
+        u.learnCorrection("pedal", "peddle")
+        assertEquals("pedal", u.correctionFor("peddle"), "one fix back is not yet what the user means: the pair stands")
+        u.learnCorrection("pedal", "peddle")
+        assertEquals(listOf("pedal" to "peddle"), u.correctionPairs(), "the fix back kept: then the pair goes")
+    }
+
+    @Test
+    fun aFileOrBackupNeverBringsAPairAndItsReverse() {
+        val header = String(dict().serialize()).lines().first()
+        val both = "$header\nC\tpeddle\tpedal\t3.000\t$day\t0\nC\tpedal\tpeddle\t2.000\t$day\t0\n"
+        val u = dict()
+        u.load(both.toByteArray())
+        assertEquals(listOf("peddle" to "pedal"), u.correctionPairs(), "read: the stronger stays")
+        val v = dict()
+        repeat(2) { v.learnCorrection("pedal", "peddle") }
+        v.load("$header\nC\tpeddle\tpedal\t5.000\t$day\t0\n".toByteArray(), merge = true)
+        assertEquals(listOf("peddle" to "pedal"), v.correctionPairs(), "merged (a backup, a file read late): the stronger stays")
+        val w = dict()
+        repeat(5) { w.learnCorrection("pedal", "peddle") }
+        w.load("$header\nC\tpeddle\tpedal\t2.000\t$day\t0\n".toByteArray(), merge = true)
+        assertEquals(listOf("pedal" to "peddle"), w.correctionPairs(), "merged: the stronger one here stays")
+    }
+
+    @Test
+    fun aRetractedSightingTakesBackOnlyWhatItAdded() {
+        fun line(u: UserDictionary, w: String) = String(u.serialize()).lines().first { it.startsWith("W\t$w\t") }.split('\t')
+        val u = dict()
+        // typed only at the start of sentences: the capital the keyboard gave counts no use and no vote ("Yaar", "Accha")
+        repeat(6) { u.learnTypedWord("Zorbly", false, atSentenceStart = true) }
+        assertEquals("0", line(u, "zorbly")[7], "no use counted at a sentence start")
+        assertTrue(u.retractSighting("Zorbly", name = false))
+        assertTrue(u.isLearnedWord("zorbly"), "typed six times, rewritten once: a word of the user's")
+        // a capital in the middle of a sentence is a vote for it: taken back with the sighting
+        repeat(3) { u.learnTypedWord("quibbel", false) }
+        u.learnTypedWord("Quibbel", false)
+        assertEquals(listOf("quibbel", "1", "3"), line(u, "quibbel").let { listOf(it[2], it[6], it[7]) })
+        assertTrue(u.retractSighting("Quibbel", name = false))
+        assertEquals(listOf("quibbel", "0", "2"), line(u, "quibbel").let { listOf(it[2], it[6], it[7]) }, "spelling, vote and use back")
+        // a capital that made the spelling: the spelling before comes back too
+        val v = dict()
+        repeat(2) { v.learnTypedWord("Kiwo", false) }
+        v.learnTypedWord("kiwo", false)
+        v.learnTypedWord("Kiwo", false)
+        assertEquals("Kiwo", line(v, "kiwo")[2])
+        v.retractSighting("Kiwo", name = false)
+        assertEquals(listOf("kiwo", "1", "2"), line(v, "kiwo").let { listOf(it[2], it[6], it[7]) })
+    }
+
+    @Test
+    fun theNumberOfPairsIsReadWithoutWaitingForTheLock() {
+        val u = dict()
+        repeat(2) { u.learnCorrection("teh", "the") }
+        val held = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        // a file being loaded holds the dictionary's lock for a while
+        val loader = Thread { synchronized(u) { held.countDown(); release.await() } }
+        loader.start()
+        held.await()
+        val read = java.util.concurrent.Executors.newSingleThreadExecutor()
+        try {
+            val count = read.submit<Int> { u.correctionCount }
+            assertEquals(1, count.get(2, java.util.concurrent.TimeUnit.SECONDS), "the keyboard thread asks on every keystroke")
+        } finally {
+            release.countDown()
+            loader.join()
+            read.shutdownNow()
+        }
+    }
+
+    @Test
+    fun aPairTaughtInThisLanguageIsMadeAlsoWhenTheWordIsOneOfAnotherEnabledLanguage() {
+        val es = TestDicts.load("es")
+        assertTrue(es.contains("nad") && !TestDicts.load("en").contains("nad"))
+        val u = UserDictionary(clock = { day })
+        repeat(2) { u.learnCorrection("nad", "and") }
+        val engine = PredictionEngine(listOf(TestDicts.load("en")), u, TestDicts.qwerty, PredictionConfig(), otherLanguages = listOf(es))
+        val p = engine.withHabits(engine.predict("nad", "me", 3), null, ownCorrections = true, visible = 2)
+        assertEquals("and", p.autoCorrect?.text, "an English pair, with Spanish on too")
     }
 
     @Test

@@ -137,6 +137,30 @@ class LearnFromCorrectionsTest {
     }
 
     @Test
+    fun anEnglishPairIsMadeWithSpanishOnToo() {
+        val kb = HabitsKeyboard(careful = true)
+        kb.logic.enabledLanguages = listOf("en_qwerty", "es_qwerty")
+        kb.field().type("so rato ")
+        assertEquals("so rato ", kb.text, "a Spanish word: left as typed")
+        repeat(2) { kb.field().type("so rato <<<te ") }
+        assertEquals(listOf("rato" to "rate"), kb.pairs(), "taught while writing English")
+        kb.field().type("so rato ")
+        assertEquals("so rate ", kb.text, "\"rato\" is a Spanish word, but the pair is an English one, made as taught")
+    }
+
+    @Test
+    fun removingAllCorrectionsAlsoForgetsTheFixesSeenOnce() {
+        val store = PredictionTestSupport.store()
+        val kb = HabitsKeyboard(store)
+        repeat(2) { kb.fixByBackspace() }
+        kb.field().type("so probly <<<<<obably ")
+        assertEquals(1, KaonLearnedDataActions(store).clearCorrections())
+        assertEquals(emptyList(), kb.pairs())
+        kb.field().type("so probly <<<<<obably ")
+        assertEquals(emptyList(), kb.pairs(), "the fix seen once before Remove all is forgotten too: one fix after is not two")
+    }
+
+    @Test
     fun anUndoneCorrectionIsRememberedWithLearningOnAlsoWithoutCarefulAutoCorrect() {
         val on = HabitsKeyboard(shorthand = false)
         on.field().type("good nite ")

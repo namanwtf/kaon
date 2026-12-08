@@ -61,12 +61,26 @@ object KaonPrediction {
             val epoch = LearnedEpoch { TouchModelStore.get(app).reset() }
             learnedEpoch = epoch
             it.addClearListener(epoch)
-            // the user's corrections in a backup being imported are checked as the ones learned here (import runs off the main thread)
+            // the user's corrections in a backup being imported are checked as the ones learned here (import runs off the main
+            // thread), with dictionaries read for the check only: the keyboard's own stay as they are
             val words = dictionaries(app)
-            it.correctionCheck = { language, typed, meant, imported -> CorrectionRules.importable(typed, meant, words.getOther(language), imported) }
+            it.correctionCheck = { language -> importCheck(words, language, KaonPrefs.from(app).enabledLayouts) }
             // every plain file of 0.1.8 goes sealed now, on the key's background thread (also a language no longer enabled)
             it.migratePlainFiles(io.github.namanwtf.kaon.vault.EnvelopeSealer::runInBackground)
         }
+
+    /**
+     * How the pairs of [language] in an imported backup are checked: against its dictionary and those of the other [enabled]
+     * languages of the same alphabet (as the keyboard holds them next to it), all read without changing what the keyboard holds.
+     */
+    internal fun importCheck(words: KdicDictionaries, language: String, enabled: List<String>): (String, String, io.github.namanwtf.kaon.prediction.UserDictionary) -> Boolean {
+        val dict = words.readUnkept(language)
+        val script = KdicDictionaries.scriptOf(language)
+        val others = if (dict == null) emptyList() else enabled.map { KdicDictionaries.languageOf(it) }.distinct()
+            .filter { it != KdicDictionaries.languageOf(language) && KdicDictionaries.scriptOf(it) == script }
+            .take(KdicDictionaries.MAX_OTHERS).mapNotNull { words.readUnkept(it) }
+        return { typed, meant, imported -> CorrectionRules.importable(typed, meant, dict, imported, others) }
+    }
 
     /** The learned email addresses, phone numbers and postal addresses, in the same folder, sealed. */
     @Synchronized

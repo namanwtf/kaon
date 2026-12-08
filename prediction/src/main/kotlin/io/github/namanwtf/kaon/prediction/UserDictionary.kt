@@ -97,10 +97,21 @@ class UserDictionary(
 
     /** The user's corrections that are kept: typed (lower case) to what was meant (lower case) to its [Fix]. */
     private val fixes = HashMap<String, HashMap<String, Fix>>()
+
+    /** Written under the lock, read without it: the keyboard thread never waits for a file being loaded to know there are none. */
+    @Volatile
     private var fixCount = 0
 
     /** Fixes seen fewer than [Config.learnThreshold] times, "typed TAB meant"; memory only, never in [serialize]. */
     private val pendingFixes = HashMap<String, Pending>()
+
+    /**
+     * What the last sighting of a learned word changed ([learnTypedWord]): whether it made the word learned, added a use, added
+     * a vote for a capital, and the spelling before it. [retractSighting] takes back exactly that, never a use the sighting did
+     * not add (a capital at the start of a sentence adds none). The last few words only, memory only.
+     */
+    private class Sighting(val entry: Entry, val made: Boolean, val use: Boolean, val cap: Boolean, val formBefore: String)
+    private val sightings = LinkedHashMap<String, Sighting>()
 
     /**
      * Changes whenever the set of learned words may have changed (a word learned, forgotten, cleared or read from a file), so a
@@ -113,13 +124,16 @@ class UserDictionary(
 
     /**
      * False in incognito, password and no-learning fields and while Never learn is on: every `learn*` call does nothing. Turned
-     * off, the fixes by hand seen once (memory only) are dropped too.
+     * off, the fixes by hand seen once and the last sightings ([Sighting]), memory only, are dropped too.
      */
     @Volatile
     var learningEnabled: Boolean = learningEnabled
         set(value) {
             field = value
-            if (!value) synchronized(this) { pendingFixes.clear() }
+            if (!value) synchronized(this) {
+                pendingFixes.clear()
+                sightings.clear()
+            }
         }
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -143,10 +157,15 @@ class UserDictionary(
         val today = clock()
         val e = words[key]
         if (e != null) {
+            val uses = e.uses
+            val caps = e.caps
+            val form = e.form
             touch(e, today, 1f)
             record(e, word, atSentenceStart)
+            noteSighting(key, Sighting(e, made = false, use = e.uses > uses, cap = e.caps > caps, formBefore = form))
             return
         }
+        sightings.remove(key)
         val p = pending.getOrPut(key) { Pending(0, today) }
         p.count++
         p.lastDay = today
@@ -160,6 +179,7 @@ class UserDictionary(
             val ne = Entry(p.count.toFloat(), today, false, if (uninformative) lower(word) else word, 0, 0)
             if (uninformative && earlier != null) record(ne, earlier) else record(ne, word, atSentenceStart)
             words[key] = ne
+            noteSighting(key, Sighting(ne, made = true, use = false, cap = false, formBefore = ne.form))
             wordsVersion = VERSIONS.incrementAndGet()
             enforceCaps(today)
         } else if (pending.size > config.maxPending) {
@@ -337,6 +357,7 @@ class UserDictionary(
     fun forget(word: String): Boolean {
         val key = lower(word)
         var removed = words.remove(key) != null
+        sightings.remove(key)
         if (removed) wordsVersion = VERSIONS.incrementAndGet()
         if (pending.remove(key) != null) removed = true
         if (reverted.keys.removeAll { it.substringBefore('\t') == key || it.substringAfter('\t') == key }) removed = true
@@ -430,9 +451,6 @@ class UserDictionary(
         if (typed == meant) return false
         val today = clock()
         reverted.remove("$typed\t$meant")
-        // the other way round is no longer what the user means: a pair and its reverse never both stand (no loop)
-        removeFix(meant, typed)
-        pendingFixes.remove("$meant\t$typed")
         val kept = fixes[typed]?.get(meant)
         if (kept != null) {
             kept.weight = minOf(config.maxWeight, effectiveFix(kept, today) + 1f)
@@ -444,6 +462,10 @@ class UserDictionary(
         val p = if (noted) pendingFixes[key] ?: return false else countFix(key, today)
         if (p.count < config.learnThreshold) return false
         pendingFixes.remove(key)
+        // kept: the other way round is no longer what the user means, so a pair and its reverse never both stand (no loop).
+        // A fix back seen fewer times than that changes nothing.
+        removeFix(meant, typed)
+        pendingFixes.remove("$meant\t$typed")
         fixes.getOrPut(typed) { HashMap() }[meant] = Fix(p.count.toFloat(), today, 0)
         fixCount++
         enforceFixCap(today)
@@ -559,9 +581,19 @@ class UserDictionary(
     fun correctionPairs(): List<Pair<String, String>> =
         fixes.flatMap { (a, m) -> m.keys.map { a to it } }.sortedWith(compareBy({ it.first }, { it.second }))
 
-    /** Number of kept pairs. */
-    @get:Synchronized
+    /** Number of kept pairs. Never waits (the keyboard thread asks it on every keystroke). */
     val correctionCount: Int get() = fixCount
+
+    /**
+     * Forgets every fix by hand seen fewer than [Config.learnThreshold] times (memory only), as "Remove all corrections" does
+     * with the kept ones; true if there was one.
+     */
+    @Synchronized
+    fun forgetFixesSeenOnce(): Boolean {
+        val any = pendingFixes.isNotEmpty()
+        pendingFixes.clear()
+        return any
+    }
 
     /** Forgets the pair [typed] to [meant], kept or seen once; true if it was kept. */
     @Synchronized
@@ -586,8 +618,10 @@ class UserDictionary(
      * The word [typedIn], just committed and counted as typed ([learnTypedWord]), was then fixed by hand into another word: that
      * sighting does not count as a use, so a slip or short form the user always fixes is never learned as a word of theirs.
      * A word seen fewer than [Config.learnThreshold] times goes back by one. A learned word goes back to being seen once only
-     * if this very sighting is what made it learned (no use of it otherwise, never picked) and it is not a name ([name]): a
-     * learned name, or a word the user also typed on purpose, is never forgotten here. Returns true when something changed.
+     * if this very sighting is what made it learned (never picked) and it is not a name ([name]): a learned name, or a word the
+     * user also typed on purpose, is never forgotten here. Otherwise exactly what the sighting added is taken back (see
+     * [Sighting]): its use if it counted one (a capital at the start of a sentence counts none), its vote for a capital, and a
+     * weight of one. A sighting no longer remembered takes back the weight only. Returns true when something changed.
      */
     @Synchronized
     fun retractSighting(typedIn: String, name: Boolean): Boolean {
@@ -599,16 +633,21 @@ class UserDictionary(
             return true
         }
         val e = words[key] ?: return false
+        val s = sightings.remove(key)?.takeIf { it.entry === e }
         if (e.inDictionary || e.chosen) return false
         val today = clock()
-        if (!name && !isName(e) && e.uses <= 1) {
+        if (s != null && s.made && !name && !isName(e)) {
             words.remove(key)
             wordsVersion = VERSIONS.incrementAndGet()
             dropPairsOf(key)
             if (config.learnThreshold > 1) pending[key] = Pending(config.learnThreshold - 1, today)
             return true
         }
-        e.uses = (e.uses - 1).coerceAtLeast(0)
+        if (s != null && !s.made) {
+            if (s.use) e.uses = (e.uses - 1).coerceAtLeast(0)
+            if (s.cap) e.caps = (e.caps - 1).coerceAtLeast(0)
+            e.form = s.formBefore
+        }
         e.weight = (effective(e, today) - 1f).coerceAtLeast(config.minWeight)
         e.lastDay = today
         return true
@@ -616,8 +655,9 @@ class UserDictionary(
 
     /**
      * [typedIn] was a slip the user fixed by hand: if it was learned as a word only from such typing (not in a dictionary, never
-     * picked or swiped, typed fewer than [CONFIRMED_USES] times), it is forgotten as a word (and as a name, and its word pairs);
-     * a sighting not learned yet is dropped too. A word the user also uses on purpose stays. The user's corrections of it stay.
+     * picked or swiped, typed fewer than [CONFIRMED_USES] times), it is forgotten as a word (and its word pairs); a sighting not
+     * learned yet is dropped too. A word the user also uses on purpose stays, and so does a learned name (checked here, on this
+     * dictionary's own data: a file merged in later is checked against what it holds). The user's corrections of it stay.
      * Returns true when something was forgotten. Only while [learningEnabled].
      */
     @Synchronized
@@ -626,8 +666,9 @@ class UserDictionary(
         val key = lower(nfc(typedIn))
         var removed = pending.remove(key) != null
         val e = words[key]
-        if (e != null && !e.inDictionary && !e.chosen && e.uses < CONFIRMED_USES) {
+        if (e != null && !e.inDictionary && !e.chosen && e.uses < CONFIRMED_USES && !isName(e)) {
             words.remove(key)
+            sightings.remove(key)
             wordsVersion = VERSIONS.incrementAndGet()
             dropPairsOf(key)
             removed = true
@@ -697,6 +738,7 @@ class UserDictionary(
         nameContexts.clear()
         fixes.clear()
         pendingFixes.clear()
+        sightings.clear()
         fixCount = 0
         bigramCount = 0
         wordsVersion = VERSIONS.incrementAndGet()
@@ -908,8 +950,23 @@ class UserDictionary(
         }
         bigrams.values.removeAll { it.isEmpty() }
         recount()
+        dropWeakerOfReversePairs(today)
         enforceCaps(today, force = true)
         wordsVersion = VERSIONS.incrementAndGet()
+    }
+
+    /** A pair and its reverse never both stand (no loop), also when a file or a backup brings one: the stronger one stays. */
+    private fun dropWeakerOfReversePairs(today: Long) {
+        if (fixCount == 0) return
+        for (a in fixes.keys.toList()) for (b in fixes[a]?.keys?.toList().orEmpty()) {
+            val f = fixes[a]?.get(b) ?: continue
+            val r = fixes[b]?.get(a) ?: continue
+            val fw = effectiveFix(f, today)
+            val rw = effectiveFix(r, today)
+            // the stronger, then the more recent, then (a tie) the first in alphabetical order
+            val keepThis = fw > rw || (fw == rw && (f.lastDay > r.lastDay || (f.lastDay == r.lastDay && a < b)))
+            if (keepThis) removeFix(b, a) else removeFix(a, b)
+        }
     }
 
     /** A day number from a file cannot be in the future (it would never decay) or absurdly old (the age would overflow). */
@@ -989,6 +1046,12 @@ class UserDictionary(
             e.caps * 2 > e.uses -> lower.replaceFirstChar { it.titlecase(locale) }
             else -> lower
         }
+    }
+
+    private fun noteSighting(key: String, s: Sighting) {
+        sightings.remove(key)
+        sightings[key] = s
+        while (sightings.size > MAX_SIGHTINGS) sightings.remove(sightings.keys.first())
     }
 
     private fun touch(e: Entry, today: Long, add: Float) {
@@ -1119,6 +1182,9 @@ class UserDictionary(
 
         /** Undoing a kept correction this many times (with no fix of it in between) forgets it ([rejectCorrection]). */
         const val MAX_REJECTS = 2
+
+        /** The learned words whose last sighting is remembered ([Sighting]): a fix by hand reaches back a word or two. */
+        private const val MAX_SIGHTINGS = 8
 
         /**
          * True if [word] (lower case) becomes a word of [inDictionary] by replacing one letter by a neighbouring key's ([keys])

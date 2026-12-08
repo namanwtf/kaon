@@ -34,10 +34,16 @@ encrypted file as the learned words of their language, as `C` lines: the word as
 At most 300; a pair seen only once is held in memory and never written. Never learned from a name, an email address, a phone
 number, a web address, a number or a postal address, nor from any word typed in an email, phone, web address, postal address
 or person-name field, a password or incognito field, or while **Never learn** is on. The chat shorthand list
-(`assets/shorthand/shorthand.txt`) is part of the app and learns nothing. A word you type and then fix by hand does not count
-as typed, so a mistyped name you always fix ("Priay" fixed to "Priya") is never learned; a slip fixed twice that is one key
-away from a dictionary word is forgotten if it was learned only from such typing. A learned name is never forgotten by a fix,
-and a word you also use on purpose is kept. A backup you import is checked pair by pair by the same rules.
+(`assets/shorthand/shorthand.txt`) is part of the app and learns nothing. The word you fixed it into must be a word of a
+dictionary: of the language, or of another enabled language of the same alphabet that Kaon holds next to it ("graicas"
+fixed to Spanish "gracias" while writing English); a word Kaon only learned is never the fixed side, in any language, because
+it may be a name typed in lower case. A word you type and then fix by hand does not count
+as typed, so a mistyped name you always fix ("Priay" fixed to "Priya") is never learned; only what that typing added is taken
+back (a word typed only at the start of sentences keeps its uses). A slip fixed twice that is one key away from a dictionary
+word is forgotten if it was learned only from such typing; a file not read yet is checked against its own data when it is
+merged in, and nothing is forgotten from a fix made while nothing may be learned. A learned name is never forgotten by a fix,
+and a word you also use on purpose is kept. A backup you import is checked pair by pair by the same rules, with dictionaries
+read for the check only.
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
@@ -214,8 +220,9 @@ them all.
 On the keyboard, holding a learned email address, phone number or address on the suggestion bar forgets it, as holding a
 learned word does. Holding the word one of your corrections writes ("the") forgets every correction into it. Turning off
 *Learn from your corrections* (Settings, Typing) learns no more of them and makes none; it does not delete them: remove them
-in the list, one by one or with **Remove all corrections** (which asks first and keeps your learned words), or with **Clear
-learned words**. Turning on **Never learn** also drops the fixes seen only once from memory.
+in the list, one by one or with **Remove all corrections** (which asks first, keeps your learned words, is hidden while a
+search shows only some corrections, and also drops the fixes seen only once from memory), or with **Clear learned words**.
+Turning on **Never learn** also drops the fixes seen only once from memory.
 
 Settings, Privacy, **Learn email addresses, phone numbers and addresses** (on by default) turns that learning off: nothing more
 is learned or offered, and values seen only once are dropped. It does not delete what was learned; **Delete email addresses,

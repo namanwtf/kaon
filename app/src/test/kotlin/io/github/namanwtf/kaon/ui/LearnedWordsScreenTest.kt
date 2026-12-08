@@ -160,6 +160,21 @@ class LearnedWordsScreenTest {
     }
 
     @Test
+    fun aSearchHidesRemoveAllCorrections() {
+        val fake = Fake(listOf("zorblax"), fixed = listOf("becuase" to "because", "teh" to "the"))
+        rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("teh \u2192 the").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Remove all corrections").assertExists()
+        rule.onNodeWithText("Search learned words").performTextInput("teh")
+        rule.waitForIdle()
+        rule.onNodeWithText("teh \u2192 the").assertExists()
+        assertTrue(
+            rule.onAllNodesWithText("Remove all corrections").fetchSemanticsNodes().isEmpty(),
+            "while a search shows only some, \"all\" would remove the hidden ones too",
+        )
+    }
+
+    @Test
     fun aLongListOfWordsNeverHidesYourCorrections() {
         val fake = Fake((0 until 250).map { "w%03d".format(it) }, fixed = listOf("becuase" to "because", "teh" to "the"))
         rule.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }

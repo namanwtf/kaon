@@ -105,7 +105,7 @@ class CorrectionPrivacyTest {
     fun anImportedBackupKeepsOnlyThePairsTheRulesAccept() {
         val dir = PredictionTestSupport.tempDir()
         val store = UserDictionaryStore(dir, PredictionTestSupport.ManualScheduler(), 30_000L)
-        store.correctionCheck = { _, typed, meant, imported -> CorrectionRules.importable(typed, meant, en, imported) }
+        store.correctionCheck = { _ -> { typed, meant, imported -> CorrectionRules.importable(typed, meant, en, imported) } }
         val backup = UserDictionary()
         for ((t, m) in listOf("seperate" to "separate", "they" to "the", "londn" to "london", "zarnia" to "zarina", "abt" to "about")) {
             repeat(2) { backup.learnCorrection(t, m) }
@@ -207,6 +207,93 @@ class CorrectionPrivacyTest {
         repeat(2) { now.learnTypedWord("separste", false) }
         assertTrue(store.unlearnSlip("en", "separste"))
         assertFalse(store.dictionary("en").isLearnedWord("separste"), "merged in by the same rule: not back from the file")
+    }
+
+    @Test
+    fun aWordTypedOnlyAtTheStartOfSentencesIsKeptWhenRewrittenOnce() {
+        val kb = HabitsKeyboard()
+        kb.provider.onLearnNames(true)
+        repeat(6) { kb.field().type("Zorbly is here ") }
+        val u = kb.store.dictionaryNow("en")
+        assertTrue(u.isLearnedWord("zorbly"))
+        kb.field().type("Zorbly ^okay ")
+        assertTrue(u.isLearnedWord("zorbly"), "typed six times on purpose, rewritten once: kept")
+        // Hinglish words that start a sentence, with the default settings
+        for (w in listOf("Accha", "Bhai")) {
+            val hinglish = HabitsKeyboard()
+            repeat(6) { hinglish.field().type("$w I am late ") }
+            hinglish.field().type("$w ^okay ")
+            assertTrue(hinglish.store.dictionaryNow("en").isLearnedWord(w), "\"$w\" typed six times, rewritten once: kept")
+        }
+        // lengthened by going back into it
+        val edit = HabitsKeyboard(autoCorrect = false)
+        repeat(6) { edit.field().type("Zorbly is here ") }
+        edit.field().type("Zorbly <<ies ")
+        assertTrue(edit.store.dictionaryNow("en").isLearnedWord("zorbly"), "typed six times, edited once: kept")
+    }
+
+    @Test
+    fun aLearnedNameInAFileNotReadYetIsNeverForgottenByASlip() {
+        val dir = PredictionTestSupport.tempDir()
+        val first = PredictionTestSupport.store(dir)
+        repeat(5) { first.dictionary("en").learnTypedWord("Rina", false) }
+        assertTrue(first.dictionary("en").isLearnedName("rina"))
+        first.changed("en")
+        first.saveNow()
+        val scheduler = PredictionTestSupport.ManualScheduler()
+        val store = PredictionTestSupport.store(dir, scheduler)
+        assertFalse(store.dictionaryNow("en").isLearnedName("rina"), "not read yet: the name check here cannot see it")
+        store.unlearnSlip("en", "Rina")
+        scheduler.runAll()
+        assertTrue(store.dictionary("en").isLearnedName("rina"), "checked again against the file: a learned name is never forgotten by a fix")
+    }
+
+    @Test
+    fun aSlipNotedWhileLearningIsOffIsNeverAppliedLater() {
+        val dir = PredictionTestSupport.tempDir()
+        val first = PredictionTestSupport.store(dir)
+        repeat(2) { first.dictionary("en").learnTypedWord("separste", false) }
+        first.changed("en")
+        first.saveNow()
+        val scheduler = PredictionTestSupport.ManualScheduler()
+        val store = PredictionTestSupport.store(dir, scheduler)
+        store.dictionaryNow("en") // not read yet
+        store.learningEnabled = false
+        assertFalse(store.unlearnSlip("en", "separste"))
+        store.learningEnabled = true
+        scheduler.runAll()
+        assertTrue(store.dictionary("en").isLearnedWord("separste"), "noted in a field that learns nothing: dropped, not applied later")
+    }
+
+    @Test
+    fun aPairIntoAWordOfAnotherEnabledLanguageIsLearnedButNeverIntoALearnedWord() {
+        val es: KdicDictionary = File("src/main/assets/dicts/es.kdic").inputStream().use { KdicDictionary.read(it) }
+        assertFalse(CorrectionRules.worthLearning("graicas", "gracias", "muchas", false, en, UserDictionary()), "English alone")
+        assertTrue(CorrectionRules.worthLearning("graicas", "gracias", "muchas", false, en, UserDictionary(), listOf(es)), "with Spanish on")
+        val kb = HabitsKeyboard(careful = true, autoCorrect = false)
+        kb.logic.enabledLanguages = listOf("en_qwerty", "es_qwerty")
+        repeat(2) { kb.field().type("muchas graicas <<<<<cias ") }
+        assertEquals(listOf("graicas" to "gracias"), kb.pairs(), "fixed by hand twice into a Spanish word while writing English")
+        // still never a word only learned (a name typed in lower case), in either language
+        repeat(3) { kb.field().type("hi zarina ") }
+        repeat(2) { kb.field().type("hi zarnia <<<<ina ") }
+        assertFalse(kb.pairs().any { it.second == "zarina" })
+    }
+
+    @Test
+    fun anImportIsCheckedWithDictionariesReadForItAndTheKeyboardsStay() {
+        val words = KdicDictionaries(PredictionTestSupport.source)
+        words.get("en_qwerty")
+        words.getOthers("en", listOf("es", "fr", "de"))
+        val held = listOf("es", "fr", "de").map { words.peekOther(it) }
+        assertTrue(held.all { it != null })
+        KaonPrediction.importCheck(words, "it", listOf("it_qwerty", "pt_qwerty"))
+        assertEquals(held, listOf("es", "fr", "de").map { words.peekOther(it) }, "the keyboard's other languages are all still held")
+        assertTrue(words.peek("en_qwerty") != null)
+        val enCheck = KaonPrediction.importCheck(words, "en", listOf("en_qwerty", "es_qwerty"))
+        assertTrue(enCheck("graicas", "gracias", UserDictionary()), "a word of another enabled language")
+        assertFalse(enCheck("zarnia", "zarina", UserDictionary()), "a word of no dictionary")
+        assertTrue(enCheck("seperate", "separate", UserDictionary()))
     }
 
     @Test

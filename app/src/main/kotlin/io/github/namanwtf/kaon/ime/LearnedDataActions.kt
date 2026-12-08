@@ -89,6 +89,8 @@ class KaonLearnedDataActions(private val store: UserDictionaryStore, private val
             val meant = w.fixedTo ?: continue
             if (store.forgetLearnedWord(w.language, w.word, fixedTo = meant)) n++
         }
+        // and the fixes seen once so far, so none of them is learned at its next sighting
+        store.forgetFixesSeenOnce()
         if (n > 0) store.saveInBackground()
         return n
     }

@@ -205,6 +205,29 @@ class KdicDictionaries(private val source: DictionarySource) {
         set.size
     }
 
+    /**
+     * The dictionary of [language] for a one-off check off the keyboard (importing a backup): the one in memory if it is held
+     * (main or other), else read for the caller only and never kept, so what the keyboard holds stays as it is (nothing of its
+     * is dropped to make room). Null if there is none or the file is damaged. Reads a file: a background thread.
+     */
+    fun readUnkept(language: String): KdicDictionary? {
+        val lang = languageOf(language)
+        synchronized(stateLock) {
+            others[lang]?.let { return it }
+            slot.takeIf { it.language == lang }?.dictionary?.let { return it }
+        }
+        if (!source.has(lang)) return null
+        return try {
+            source.open(lang).use { KdicDictionary.read(it) }
+        } catch (e: IOException) {
+            null
+        } catch (e: RuntimeException) {
+            null
+        } catch (e: OutOfMemoryError) {
+            null
+        }
+    }
+
     /** The other-language dictionary if it is in memory already, else null. Never reads a file. */
     fun peekOther(language: String): KdicDictionary? = synchronized(stateLock) { others[languageOf(language)] }
 

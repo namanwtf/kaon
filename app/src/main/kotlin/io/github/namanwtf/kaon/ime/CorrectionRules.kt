@@ -18,8 +18,10 @@ import io.github.namanwtf.kaon.prediction.WordFlags
  *    keyboard learned ([UserDictionary.isLearnedName]), and not written with a capital in the middle of a sentence.
  *  - The typed word is no word of the user's: not a common word of the dictionary (an ambiguous form such as "its", "were" or
  *    "well" is never learned into something else) and not a word the user keeps typing on purpose.
- *  - The meant word is a word of the dictionary. A word the keyboard only learned is never the meant side: it may be a name
- *    typed in lower case ("zarina"), and a name is never learned into a pair.
+ *  - The meant word is a word of the dictionary, or of another enabled language's the keyboard holds (English with Spanish:
+ *    "graicas" into "gracias"; those of the same alphabet, the only ones a slip or a short form can reach). A word the keyboard
+ *    only learned is never the meant side: it may be a name typed in lower case ("zarina"), and a name is never learned into
+ *    a pair.
  *  - The fix looks like a slip ([isSlipFix]) or like writing out a short form in full (the typed letters, in order, starting the
  *    meant word's first letter: "abt" into "about"); a word picked from the bar that only completes the typed one is not.
  *
@@ -33,18 +35,26 @@ internal object CorrectionRules {
     /** The most letters a hand fix may change (an optimal string alignment distance; one for words of four letters or less). */
     const val MAX_EDITS = 2
 
-    /** True if [typed] fixed into [meant] is worth learning as a pair (see the class). [previousWord] null or empty: a sentence start. */
-    fun worthLearning(typed: String, meant: String, previousWord: String?, viaBar: Boolean, dict: KdicDictionary, user: UserDictionary): Boolean {
+    /**
+     * True if [typed] fixed into [meant] is worth learning as a pair (see the class). [previousWord] null or empty: a sentence
+     * start. [others]: the dictionaries of the other enabled languages the keyboard holds; the meant word may be one of theirs.
+     */
+    fun worthLearning(
+        typed: String, meant: String, previousWord: String?, viaBar: Boolean, dict: KdicDictionary, user: UserDictionary,
+        others: List<KdicDictionary> = emptyList(),
+    ): Boolean {
         if (!wordShaped(typed) || !wordShaped(meant)) return false
         if (PersonalValues.looksSecret(PersonalKind.ADDRESS, meant) || PersonalValues.looksSecret(PersonalKind.ADDRESS, typed)) return false
         val midSentence = !previousWord.isNullOrEmpty()
         if (isName(typed, midSentence, dict, user) || isName(meant, midSentence, dict, user)) return false
+        if (others.any { isName(meant, midSentence, it, user) }) return false // a proper noun of the other language
         val t = typed.lowercase(dict.locale)
         val m = meant.lowercase(dict.locale)
         if (t == m) return false
         if (dict.frequency(t) >= MAX_TYPED_FREQUENCY) return false
         if (user.isLearnedWord(t)) return false // still learned after the slip was forgotten: the user types it on purpose
-        if (!dict.contains(m)) return false // a learned word may be a name typed in lower case
+        // a word of a dictionary; a learned word may be a name typed in lower case
+        if (!dict.contains(m) && others.none { it.contains(meant.lowercase(it.locale)) }) return false
         if (viaBar && m.startsWith(t)) return false // a completion picked from the bar, not a fix
         return isSlipFix(t, m) || isShortForm(t, m)
     }
@@ -80,10 +90,12 @@ internal object CorrectionRules {
      * True if a pair read from a backup the user imports ([typed] into [meant], lower case) passes the rules a pair learned
      * on this phone passes ([worthLearning], as at the start of a sentence and as typed, not picked): letters only, no name,
      * no secret, the typed word no common word nor one of the user's (in [imported], the backup's own learned words), the
-     * meant word one of [dict], and a slip or a short form. Null [dict] (no dictionary for the language): false.
+     * meant word one of [dict] or of [others] (the other enabled languages), and a slip or a short form. Null [dict] (no
+     * dictionary for the language): false.
      */
-    fun importable(typed: String, meant: String, dict: KdicDictionary?, imported: UserDictionary): Boolean =
-        dict != null && worthLearning(typed, meant, null, viaBar = false, dict = dict, user = imported)
+    fun importable(
+        typed: String, meant: String, dict: KdicDictionary?, imported: UserDictionary, others: List<KdicDictionary> = emptyList(),
+    ): Boolean = dict != null && worthLearning(typed, meant, null, viaBar = false, dict = dict, user = imported, others = others)
 
     /** A name: a proper noun of the dictionary (not "I'm"), a learned name, or a capital in the middle of a sentence. */
     internal fun isName(word: String, midSentence: Boolean, dict: KdicDictionary, user: UserDictionary): Boolean {
