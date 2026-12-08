@@ -118,7 +118,7 @@ opens the stylesheet editor [25] *(summary)*.
 
 | | Gboard | SwiftKey | Samsung | HeliBoard | FlorisBoard | **Kaon 0.1.9** |
 |---|---|---|---|---|---|---|
-| Built-in themes | ~100 (colours, landscapes, gradients) | hundreds (downloads) | 4 + high contrast | ~17 presets × 3 styles | a few + extensions | **23 in 8 families** |
+| Built-in themes | ~100 (colours, landscapes, gradients) | hundreds (downloads) | 4 + high contrast | ~17 presets × 3 styles | a few + extensions | **24 in 8 families** |
 | Solid colours, light and dark | yes | yes | yes | yes | yes | yes (5 pairs) |
 | Gradients | yes | yes | no | no | via stylesheet | yes (4) |
 | Landscape or texture | photos | photos | no | no | via stylesheet | drawn textures (4) |
@@ -354,8 +354,9 @@ These apply on top of any theme. Their defaults change nothing (`ThemeResolverTe
   * *Reset all settings* is used.
 * **Dim and soften.** *Dim photo* runs from 20 to 80% (40% by default). *Soften* is Light, Medium or Strong. Both
   apply when the photo is drawn, so changing them does not touch the stored file.
-* **Light or dark keys, whatever the dim.** The photo's own average colour (worked out once, stored in `photo.txt`)
-  decides the keys: light frosted glass with dark labels from a luminance of 0.36, dark frosted glass with light labels
+* **Light or dark keys, whatever the dim.** The photo's own average colour (worked out once, stored in `photo.txt`; if that
+  file is missing it is worked out again on the background thread, never on the main thread, and a mid grey stands in until
+  the theme is next resolved) decides the keys: light frosted glass with dark labels from a luminance of 0.36, dark frosted glass with light labels
   and a faint light rim below. The dim never changes that choice, so dragging the slider never flips the look. The
   slider darkens the photo within the range that suits the choice (`PhotoDim`), evenly from 20 to 80%:
   * light glass: the photo as drawn keeps a luminance of at least 0.18, so the light keys always sit on a light ground
@@ -377,7 +378,9 @@ These apply on top of any theme. Their defaults change nothing (`ThemeResolverTe
   then the view redraws), one picture per softness, kept while the keyboard is shown. It is dropped, by the store and by
   every view that holds it, when the keyboard is hidden (`onTrimMemory` from `TRIM_MEMORY_UI_HIDDEN`) or the system is
   short of memory, and decoded again when the keyboard next shows. A decode that was under way when the picture was
-  dropped or removed is not kept. The dim is a colour filter applied as it is
+  dropped or removed is not kept, and not handed to the view either: the view holds nothing and asks again when it is next
+  drawn. A texture's bitmap is let go of at the same moments and drawn again when the keyboard next shows, so a hidden
+  keyboard holds no picture at all. The dim is a colour filter applied as it is
   drawn, so moving the slider decodes nothing. `draw()` only copies pixels, and nothing is allocated while drawing. Tests
   check that redrawing and a new dim prepare nothing again.
 * **No animation.** No theme is animated, and there are no timers or background work. Switching themes uses the

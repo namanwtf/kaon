@@ -55,7 +55,31 @@ class PersonalValuesTest {
             assertNull(PersonalValues.clean(PHONE, code), "8 digits or fewer: $code")
         }
         assertEquals("020 7946 0958", PersonalValues.clean(PHONE, "020 7946 0958"), "11 digits")
-        assertEquals("98765 4321", PersonalValues.clean(PHONE, "98765 4321"), "9 digits")
+        // 9 digits without the country code are not a phone number anywhere Kaon is used (a bank routing number is 9 digits)
+        assertNull(PersonalValues.clean(PHONE, "98765 4321"), "9 digits")
+    }
+
+    @Test
+    fun aPhoneFieldRefusesNumbersThatAreNotShapedLikeAPhoneNumber() {
+        assertNull(PersonalValues.clean(PHONE, "123-45-6789"), "a US social security number")
+        assertNull(PersonalValues.clean(PHONE, "021000021"), "a bank routing number")
+        assertNull(PersonalValues.clean(PHONE, "12345678901"), "an 11-digit account number")
+        assertNull(PersonalValues.clean(PHONE, "1234567890"), "10 digits that start like no phone number")
+        assertNull(PersonalValues.clean(PHONE, "5121234567"), "10 digits starting with 5 and not in the North American shape")
+        assertNull(PersonalValues.clean(PHONE, "0012345678"), "two zeros: an international prefix, not a trunk prefix")
+    }
+
+    @Test
+    fun phoneNumbersOfIndiaAndElsewhereAreStillLearned() {
+        for (n in listOf(
+            "98765 43210", "9876543210", "70123 45678", "6123456789", // mobiles in India: 10 digits from 6 to 9
+            "098765 43210", "011 2345 6789", "080-2345-6789", "0124 234 5678", // with the trunk prefix 0
+            "020 7946 0958", "(020) 7946-0958", // the United Kingdom, with the trunk prefix
+            "(212) 555-0123", "415.555.2671", // North America
+            "+91 98765 43210", "+1 212 555 0123", "+44 20 7946 0958", "+49 30 123456", // with the country code
+        )) {
+            assertEquals(n, PersonalValues.clean(PHONE, n), n)
+        }
     }
 
     @Test
@@ -101,7 +125,35 @@ class PersonalValuesTest {
     }
 
     @Test
+    fun aCardNumberIsFoundWhateverComesBeforeOrAfterIt() {
+        assertNull(PersonalValues.clean(ADDRESS, "John Smith 4111 1111 1111 1111 12/26"), "with its expiry date")
+        assertNull(PersonalValues.clean(ADDRESS, "John Smith\n4111 1111 1111 1111 123"), "with its security code")
+        assertNull(PersonalValues.clean(ADDRESS, "Card 4111.1111.1111.1111"), "with dots")
+        assertNull(PersonalValues.clean(ADDRESS, "Card 3782 822463 10005"), "an American Express number")
+        assertNull(PersonalValues.clean(ADDRESS, "No 7 4111 1111 1111 1111"), "with digits before it")
+        assertNull(PersonalValues.clean(EMAIL, "4111-1111-1111-1111-99@example.com"))
+    }
+
+    @Test
+    fun anIbanIsFoundAnywhereInTheValue() {
+        assertNull(PersonalValues.clean(ADDRESS, "Acct DE89 3704 0044 0532 0130 00"))
+        assertNull(PersonalValues.clean(ADDRESS, "Pay to GB29 NWBK 6016 1331 9268 19 today"))
+        assertNull(PersonalValues.clean(ADDRESS, "Main St 5\nDE89370400440532013000\nBerlin"))
+        assertTrue(PersonalValues.containsIban("iban de89 3704 0044 0532 0130 00"), "in any case")
+        assertFalse(PersonalValues.containsIban("DE88 3704 0044 0532 0130 00"), "a wrong check digit is not an IBAN")
+    }
+
+    @Test
+    fun aSocialSecurityNumberIsRefusedInAnyField() {
+        assertNull(PersonalValues.clean(ADDRESS, "John Smith 123-45-6789"))
+        assertNull(PersonalValues.clean(PHONE, "123-45-6789"))
+    }
+
+    @Test
     fun ordinaryValuesAreNotTakenForSecrets() {
+        assertFalse(PersonalValues.looksSecret(ADDRESS, "House 12-3-456/7, Road No. 5\nBanjara Hills, Hyderabad 500034"))
+        assertFalse(PersonalValues.looksSecret(ADDRESS, "4th Floor, DE12 Tower, Sector 62\nNoida 201301"))
+        assertFalse(PersonalValues.looksSecret(ADDRESS, "221B Baker Street\nLondon NW1 6XE\n+44 20 7946 0958"))
         assertFalse(PersonalValues.looksSecret(ADDRESS, "Flat 4B, 221 Baker Street\nLondon NW1 6XE"))
         assertFalse(PersonalValues.looksSecret(ADDRESS, "Plot 12, Sector 45, Gurugram 122003"))
         assertFalse(PersonalValues.looksSecret(EMAIL, "naman.sharma2024@example.com"))

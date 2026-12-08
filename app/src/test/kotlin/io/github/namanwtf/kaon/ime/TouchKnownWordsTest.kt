@@ -56,8 +56,32 @@ class TouchKnownWordsTest {
         assertTrue(knows("Vellore"), "picked from the strip")
 
         repeat(2) { commit("Zorblax") }
+        p.onLearnTouch(true) // a swipe is noted only while a learning switch that uses it is on (see below)
         p.onWordSwiped("Zorblax", "en_qwerty")
         assertTrue(knows("Zorblax"), "swiped")
+    }
+
+    @Test
+    fun withBothLearningSwitchesOffASwipeChangesNothingAndSavesNothing() {
+        val scheduler = PredictionTestSupport.ManualScheduler()
+        val s = PredictionTestSupport.store(scheduler = scheduler)
+        val q = PredictionTestSupport.provider(s)
+        q.onLearnTouch(false)
+        q.onLearnNames(false)
+        q.onInputStarted("en_qwerty", false)
+        q.onLetterKeys(PredictionTestSupport.keys())
+        q.suggest(PredictionTestSupport.request(""))
+        repeat(2) { q.onWordCommitted("Zorblax", "in", "en_qwerty") }
+        s.saveNow()
+        val before = s.dictionary("en").serialize()
+        q.onWordSwiped("Zorblax", "en_qwerty")
+        assertFalse(q.knowsWord("Zorblax", "en_qwerty"), "not noted as chosen")
+        assertEquals(String(before), String(s.dictionary("en").serialize()), "nothing learned changed")
+        assertEquals(0, scheduler.scheduled.size, "no save scheduled")
+        // either switch on: noted, as the switch uses it
+        q.onLearnNames(true)
+        q.onWordSwiped("Zorblax", "en_qwerty")
+        assertTrue(q.knowsWord("Zorblax", "en_qwerty"))
     }
 
     @Test

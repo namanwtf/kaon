@@ -136,6 +136,14 @@ class KdicSuggestionProvider(
         learnNames = on
     }
 
+    /** "Learn how you type" ([onLearnTouch]); off (as until told) is 0.1.8. */
+    @Volatile
+    private var learnTouch = false
+
+    override fun onLearnTouch(on: Boolean) {
+        learnTouch = on
+    }
+
     /** A word with nothing before it in its sentence, in a field that capitalises sentences: its capital is not the user's. */
     private fun capitalisedByKeyboard(previousWord: String?) = learnNames && sentenceCaps && previousWord.isNullOrEmpty()
 
@@ -265,7 +273,8 @@ class KdicSuggestionProvider(
     }
 
     override fun onWordSwiped(word: String, languageId: String) {
-        if (!store.learningEnabled) return
+        // only what the two learning switches use (a word the user means): with both off nothing changes, as in 0.1.8
+        if (!store.learningEnabled || !(learnTouch || learnNames)) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
         val w = learnable(word, lang, dict)

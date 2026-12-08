@@ -76,6 +76,31 @@ class SealedFileTest {
     }
 
     @Test
+    fun aFileThatIsThereButCannotBeReadNowIsHeldLikeOneTheKeystoreCouldNotOpen() {
+        sealed.write(file, data)
+        val before = file.readBytes()
+        val aside = File(dir, "aside")
+        assertTrue(file.renameTo(aside))
+        file.mkdirs() // something is there, and reading it fails with an I/O error (a passing storage error)
+        val e = assertFailsWith<IOException> { sealed.read(file) }
+        assertFalse(e is LearnedDataDamaged, "not taken for a damaged file")
+        assertTrue(file.delete())
+        assertTrue(aside.renameTo(file)) // the storage answers again
+        assertFailsWith<IOException>("not written over before it was read") { sealed.write(file, "empty model".toByteArray()) }
+        assertContentEquals(before, file.readBytes())
+        assertContentEquals(data, sealed.read(file))
+        sealed.write(file, "new".toByteArray())
+        assertContentEquals("new".toByteArray(), sealed.read(file))
+    }
+
+    @Test
+    fun aMissingFileIsNotHeld() {
+        assertFailsWith<IOException> { sealed.read(file) }
+        sealed.write(file, data)
+        assertContentEquals(data, sealed.read(file))
+    }
+
+    @Test
     fun aFailingSealIsAnIoErrorAndWritesNothing() {
         sealer.unavailable = true
         assertFailsWith<IOException> { sealed.write(file, data) }

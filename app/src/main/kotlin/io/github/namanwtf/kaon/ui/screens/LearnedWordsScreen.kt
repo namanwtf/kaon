@@ -123,8 +123,9 @@ private fun kindLabel(kind: PersonalKind): Int = when (kind) {
  * Settings > Privacy > See what Kaon has learned: by kind, names and places (learned words written with a capital), the other
  * words, the corrections the user undid, and the email addresses, phone numbers and postal addresses (hidden until tapped). A
  * line says where it is kept and what is never learned; a search field; a button to remove one entry (after a question that
- * names it) and one to clear everything learned. The search text and the open question survive the activity being recreated
- * (fold, unfold, rotation); a shown detail is hidden again then. The lists are read again from the keyboard's own stores, off
+ * names it) and one to clear everything learned. The open question survives the activity being recreated (fold, unfold,
+ * rotation); the search text does not (it is never put in the saved state, as it may match an address or a number), and a
+ * shown detail is hidden again then. The lists are read again from the keyboard's own stores, off
  * the main thread, and the screen says so while they are loading. With [onOpenTyping], a row "How you type" links to the
  * typing-style switches and their Reset in Typing (kept there, not repeated here).
  */
@@ -134,7 +135,8 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
     val focus: FocusManager = LocalFocusManager.current
     var words by remember { mutableStateOf<List<LearnedWordItem>?>(null) }
     var failedToLoad by remember { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
+    // not saved: the search may be (part of) a learned address or number, and what a recreation saves is kept by the system
+    var query by remember { mutableStateOf("") }
     var confirmAll by rememberSaveable { mutableStateOf(false) }
     // the entry the user is being asked about (empty word: none); three strings so that it survives a recreation
     var askWord by rememberSaveable { mutableStateOf("") }

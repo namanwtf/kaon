@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
 import io.github.namanwtf.kaon.ime.swipe.NeuralStatus
@@ -154,6 +156,7 @@ private fun LearningRows(model: PrefsModel) {
     PrefSwitchRow(model, R.string.ui_learn_touch, KaonPrefs::learnTouch, summary = R.string.ui_learn_touch_summary)
     RowDivider()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var resets by rememberSaveable { mutableStateOf(0) }
     var confirm by rememberSaveable { mutableStateOf(false) }
     // read off the main thread (the file may not be loaded yet); read again after a reset
@@ -179,8 +182,11 @@ private fun LearningRows(model: PrefsModel) {
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
-                    TouchModelStore.get(context).reset()
-                    resets++
+                    // off the main thread: the reset may wait for a save in progress (the file is written under the same lock)
+                    scope.launch {
+                        withContext(Dispatchers.IO) { TouchModelStore.get(context).reset() }
+                        resets++
+                    }
                 }) { Text(stringResource(R.string.ui_learn_touch_reset_confirm_yes)) }
             },
             dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.ui_cancel)) } },
@@ -382,8 +388,14 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
         SectionTitle(stringResource(R.string.ui_ap_big_width))
         SettingsGroup {
             val bigWidth = model.read { BigScreenWidth.fromId(bigScreenWidth) }
+            // a split keyboard spans the screen (and its number pads are centred): dimmed where it splits, with the reason
+            val widthSetAside = splitOnThisScreen(model)
             Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.ui_ap_big_width_summary), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(if (widthSetAside) R.string.ui_ap_big_width_split else R.string.ui_ap_big_width_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 SegmentedChoice(
                     options = listOf(
                         BigScreenWidth.FULL to stringResource(R.string.ui_bs_full),
@@ -393,6 +405,7 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
                     ),
                     selected = bigWidth,
                     onSelect = { model.prefs.bigScreenWidth = it.id },
+                    enabled = !widthSetAside,
                 )
             }
             BigScreenSketch(bigWidth)

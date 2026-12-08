@@ -11,6 +11,9 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.Collections
 
+/** The learned-data file can never be opened again (damaged, or its key is gone): the store starts it fresh. */
+class LearnedDataDamaged(message: String, cause: Throwable? = null) : IOException(message, cause)
+
 /**
  * One learned-data file kept encrypted, for a store that reads and writes whole files through two functions: pass [read] and
  * [write] in place of `File::readBytes` and an atomic write. Bytes in, bytes out; the store's own format inside is unchanged.
@@ -21,9 +24,10 @@ import java.util.Collections
  *    writes: valid UTF-8 that starts with [plainHeader] (the store's own first line). It is returned as it is and, once, written
  *    back sealed in its place. Anything else that is not sealed (a truncated, zeroed or foreign file) is damaged, never
  *    re-sealed as if it were the user's data.
- *  - A file that can never be opened again (the key is gone, it is damaged) throws [IOException]: the store starts fresh, and
- *    its next save replaces the file.
- *  - A file that cannot be opened right now (the Keystore failed) throws [IOException] too, and is then **held**: [write]
+ *  - A file that can never be opened again (the key is gone, it is damaged) throws [LearnedDataDamaged], an [IOException]: the
+ *    store starts fresh, and its next save replaces the file.
+ *  - A file that cannot be opened right now (the Keystore failed, or the file is there but reading it failed) throws another
+ *    [IOException], and is then **held**: [write]
  *    refuses to replace it (with an [IOException], which a store treats as "try again later") until a later [read] of it works,
  *    so a passing Keystore error never costs the user what was learned. Held files are remembered for the whole process (any
  *    [SealedFile] of the same path), not per object.
@@ -35,12 +39,18 @@ class SealedFile(private val sealer: Sealer, private val label: String, private 
     /** The plain contents of [file], see the class comment. */
     @Throws(IOException::class)
     fun read(file: File): ByteArray {
-        val bytes = file.readBytes()
         val path = file.absolutePath
+        val bytes = try {
+            file.readBytes()
+        } catch (e: IOException) {
+            // there but not readable now (a passing storage error): as precious as a file the Keystore could not open
+            if (file.exists()) held += path
+            throw e
+        }
         if (!SealedFormat.isSealed(bytes)) {
             if (!isPlainFile(bytes)) {
                 held -= path
-                throw IOException("learned data file is damaged")
+                throw LearnedDataDamaged("learned data file is damaged")
             }
             // written before encryption: keep it, and store it sealed now (a failure leaves the plain file for the next try)
             runCatching { write(file, bytes) }
@@ -53,7 +63,7 @@ class SealedFile(private val sealer: Sealer, private val label: String, private 
             throw IOException("learned data cannot be opened now", e)
         } catch (e: SealedDataLost) {
             held -= path
-            throw IOException("learned data can no longer be opened", e)
+            throw LearnedDataDamaged("learned data can no longer be opened", e)
         }
     }
 

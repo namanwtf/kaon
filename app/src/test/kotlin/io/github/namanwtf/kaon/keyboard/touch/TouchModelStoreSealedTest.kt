@@ -136,4 +136,48 @@ class TouchModelStoreSealedTest {
         again.loadNow()
         assertEquals(9L * 2, again.model.totalTaps)
     }
+
+    /** A read that fails for a moment (the storage, not the Keystore): the 50 taps learned are not replaced by what comes next. */
+    @Test
+    fun aFileThatCannotBeReadForAMomentIsNeverWrittenOver() {
+        val sealed = SealedFile(sealer, TouchModelStore.LABEL, TouchModel.HEADER)
+        val first = TouchModelStore(dir, PredictionTestSupport.ManualScheduler(), 0L, readBytes = sealed::read, writeBytes = sealed::write)
+        first.loadNow()
+        val p = first.model.profile("en_qwerty|w416")
+        repeat(50) { first.model.learn(p, "a", 0.2f, 0.1f) }
+        first.changed()
+        first.saveNow()
+        val before = file.readBytes()
+        var fail = true
+        val failing: (File) -> ByteArray = { f -> if (fail) { fail = false; throw java.io.IOException("EIO") } else sealed.read(f) }
+        val second = TouchModelStore(dir, PredictionTestSupport.ManualScheduler(), 0L, readBytes = failing, writeBytes = sealed::write)
+        second.loadNow()
+        assertTrue(second.loaded, "the keys still work, from the standard edges")
+        val q = second.model.profile("en_qwerty|w416")
+        second.model.learn(q, "b", 0f, 0f)
+        second.changed()
+        second.saveNow()
+        assertContentEquals(before, file.readBytes(), "the file that could not be read is not written over")
+        val third = TouchModelStore(dir, PredictionTestSupport.ManualScheduler(), 0L, readBytes = sealed::read, writeBytes = sealed::write)
+        third.loadNow()
+        assertEquals(50L, third.model.totalTaps, "what was learned is still there for the next run")
+        // a reset is the user's own request: then the file may be written again
+        second.reset()
+        second.model.learn(second.model.profile("en_qwerty|w416"), "c", 0f, 0f)
+        second.changed()
+        second.saveNow()
+        assertTrue(file.isFile)
+    }
+
+    /** A damaged file (it can never be opened) still starts fresh and is replaced at the next save. */
+    @Test
+    fun aDamagedFileStillStartsFreshAndIsReplaced() {
+        file.parentFile.mkdirs()
+        file.writeBytes(ByteArray(64))
+        val s = store()
+        s.loadNow()
+        s.learnSome("en_qwerty|w416", n = 2)
+        s.saveNow()
+        assertTrue(SealedFormat.isSealed(file.readBytes()), "replaced by the new model")
+    }
 }

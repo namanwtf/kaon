@@ -41,6 +41,11 @@ object PredictionTestSupport {
         /** How many tasks [run] was given that have not run yet. */
         fun pending(): Int = queued.size
 
+        /** Runs only what [run] was given (at once, in the background), not what waits for a delay. */
+        fun runQueued() {
+            while (queued.isNotEmpty()) queued.removeAt(0).run()
+        }
+
         /** Runs what [run] was given, then the scheduled tasks. */
         fun runAll() {
             while (queued.isNotEmpty()) queued.removeAt(0).run()

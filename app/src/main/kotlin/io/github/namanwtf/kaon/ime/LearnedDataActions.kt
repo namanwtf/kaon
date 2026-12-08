@@ -24,7 +24,10 @@ interface LearnedDataActions {
     /** Every learned word with its language, sorted. Empty when there is none. */
     fun learnedWords(): List<LearnedWord> = emptyList()
 
-    /** Forgets one learned word of [language] and the pairs it is in, or with [undoneTo] one undone correction. True if it was there. */
+    /**
+     * Forgets one learned word of [language] and the pairs it is in, or with [undoneTo] one undone correction. True if it was
+     * there. Written to the disk at once, in the background.
+     */
     fun forgetWord(language: String, word: String, undoneTo: String? = null): Boolean = false
 
     /**
@@ -36,7 +39,7 @@ interface LearnedDataActions {
     /** The learned email addresses, phone numbers and postal addresses, by kind, best first. */
     fun personalDetails(): List<PersonalDetail> = emptyList()
 
-    /** Forgets one of them; true if it was there. */
+    /** Forgets one of them; true if it was there. Written to the disk at once, in the background. */
     fun forgetPersonal(kind: PersonalKind, value: String): Boolean = false
 
     /** Forgets all of them (and nothing else). */
@@ -69,13 +72,16 @@ interface LearnedDataActions {
 class KaonLearnedDataActions(private val store: UserDictionaryStore, private val personal: PersonalDetailsStore? = null) : LearnedDataActions {
     override fun learnedWordCount(): Int = store.learnedWordCount()
     override fun learnedWords(): List<LearnedWord> = store.learnedWordList()
-    override fun forgetWord(language: String, word: String, undoneTo: String?): Boolean = store.forgetLearnedWord(language, word, undoneTo)
+    // a removal asked for in the settings is written at once, in the background, not 30 seconds later
+    override fun forgetWord(language: String, word: String, undoneTo: String?): Boolean =
+        store.forgetLearnedWord(language, word, undoneTo).also { if (it) store.saveInBackground() }
     override fun clearAll() {
         store.clearAll()
         personal?.clear()
     }
     override fun personalDetails(): List<PersonalDetail> = personal?.all().orEmpty()
-    override fun forgetPersonal(kind: PersonalKind, value: String): Boolean = personal?.forget(kind, value) == true
+    override fun forgetPersonal(kind: PersonalKind, value: String): Boolean =
+        (personal?.forget(kind, value) == true).also { if (it) personal?.saveInBackground() }
     override fun clearPersonal() {
         personal?.clear()
     }

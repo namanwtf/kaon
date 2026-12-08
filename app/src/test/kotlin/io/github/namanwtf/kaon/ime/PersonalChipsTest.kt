@@ -110,6 +110,39 @@ class PersonalChipsTest {
         assertEquals(emptyList(), learned(PersonalKind.EMAIL))
     }
 
+    /** The keyboard is hidden in the field, another address is pasted there (Kaon is not told), the keyboard comes back. */
+    @Test
+    fun textReplacedWhileTheKeyboardWasHiddenIsNotLearned() {
+        repeat(2) {
+            val info = Any()
+            open(email, visit = info)
+            type("johnsmith@gmail.com")
+            logic.finishInput() // hidden, in the same field
+            open(email, FakeTextEditor("someone.else@corp.co"), visit = info) // shown again: the field holds the pasted address
+            type("m") // completes the pasted value
+            logic.onEnter()
+            logic.finishInput()
+        }
+        // the address typed in full was counted when the keyboard was hidden (as leaving the field counts it); what was pasted
+        // meanwhile, completed with one key, is not the user's typing
+        assertEquals(listOf("johnsmith@gmail.com"), learned(PersonalKind.EMAIL), "never the pasted address")
+    }
+
+    @Test
+    fun aValueTypedInTwoGoesAroundAHideIsStillLearned() {
+        repeat(2) {
+            val info = Any()
+            val ed = open(email, visit = info)
+            type("naman@exam")
+            logic.finishInput() // hidden in the same field, nothing changes meanwhile
+            open(email, ed, visit = info)
+            type("ple.com")
+            logic.onEnter()
+            logic.finishInput()
+        }
+        assertEquals(listOf("naman@example.com"), learned(PersonalKind.EMAIL))
+    }
+
     @Test
     fun enterThenLeavingTheFieldCountsOnce() {
         open(email)

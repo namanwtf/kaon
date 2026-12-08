@@ -61,6 +61,8 @@ object KaonPrediction {
             val epoch = LearnedEpoch { TouchModelStore.get(app).reset() }
             learnedEpoch = epoch
             it.addClearListener(epoch)
+            // every plain file of 0.1.8 goes sealed now, on the key's background thread (also a language no longer enabled)
+            it.migratePlainFiles(io.github.namanwtf.kaon.vault.EnvelopeSealer::runInBackground)
         }
 
     /** The learned email addresses, phone numbers and postal addresses, in the same folder, sealed. */

@@ -73,7 +73,9 @@ data class LearnedWord(val language: String, val word: String, val undoneTo: Str
  *
  *  - With a [sealer] (the keyboard's, see `Vault`) a language's file is `userdict_<language>.sealed`, encrypted (AES-256-GCM,
  *    see docs/PRIVACY.md). A plain `userdict_<language>.txt` of 0.1.8 is read the first time the language is needed, merged
- *    in, and deleted once the sealed file is written (the next save, which this schedules). A sealed file that can never be
+ *    in, and deleted once the sealed file is written (the next save, which this schedules); [migratePlainFiles] does that
+ *    for every plain file once, in the background, when the keyboard's store is made, so that a language no longer enabled
+ *    does not stay in plain text. A sealed file that can never be
  *    opened again (key gone, damaged) starts fresh, once; one that cannot be opened now (the Keystore failed) is **held**: left
  *    alone, never written over, and the language is learned in memory meanwhile. A held language is read again as soon as the
  *    sealer is ready ([retryHeld], which the keyboard calls when a field starts, and any background [dictionary] call): what
@@ -315,6 +317,33 @@ class UserDictionaryStore(
             scheduler.shutdown()
         }
     }
+
+    /**
+     * Moves every plain `userdict_<language>.txt` of 0.1.8 in [dir] to its sealed file, once per store, on [background] (the
+     * keyboard passes the learned-data key's own background thread): also the file of a language that is no longer enabled,
+     * which nothing would read again. The same rules as a language read when it is needed: a plain file is deleted only after
+     * its sealed copy is written; a language whose sealed file cannot be opened now (held) is not written, so its plain file
+     * stays until a later start; a sealed copy that cannot be written now (the key is not usable) leaves the plain file too.
+     * Does nothing without a [sealer] (the plain file is then the store's own format).
+     */
+    fun migratePlainFiles(background: (Runnable) -> Unit) {
+        if (sealer == null) return
+        synchronized(lock) {
+            if (migrationStarted) return
+            migrationStarted = true
+        }
+        background(Runnable {
+            val plain = dir.listFiles()?.mapNotNull { f ->
+                val n = f.name
+                if (f.isFile && n.startsWith(PREFIX) && n.endsWith(SUFFIX)) n.removePrefix(PREFIX).removeSuffix(SUFFIX).takeIf { LANGUAGE.matches(it) } else null
+            }.orEmpty()
+            if (plain.isEmpty()) return@Runnable
+            for (lang in plain) runCatching { dictionary(lang) } // read, merged with any sealed file, and marked to be written
+            saveNow() // written sealed, then each plain file deleted (a held language is not written: its plain file stays)
+        })
+    }
+
+    private var migrationStarted = false
 
     // ---- actions for the settings screen (call off the main thread) ----
 

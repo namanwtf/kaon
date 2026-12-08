@@ -55,14 +55,62 @@ class SplitOneHandedSettingTest {
     // "Right" is also a big-screen width; the one-handed side comes first on the screen
     private fun right() = rule.onAllNodes(isSelectable() and hasText(context.getString(R.string.ui_side_right)))[0].performScrollTo()
 
+    /** A choice of "Keyboard width on big screens" (the last of the selectable nodes with that text). */
+    private fun width(label: Int) = rule.onAllNodes(isSelectable() and hasText(context.getString(label))).let { all ->
+        all[all.fetchSemanticsNodes().size - 1].performScrollTo()
+    }
+
     @Test
     @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
-    fun onTheUnfoldedScreenTheSwitchAndTheSideAreBothSetAside() {
+    fun onTheUnfoldedScreenTheSwitchAndTheSideAreBothSetAsideWhereItReallySplits() {
+        prefs.splitKeyboard = io.github.namanwtf.kaon.keyboard.SplitMode.BIG_SCREENS.id // splits whatever one-handed mode is
         show()
         switch().assertIsNotEnabled()
         right().assertIsNotEnabled()
         right().performClick()
         assertFalse(prefs.oneHandedRight, "a greyed-out side picker changes nothing")
+        rule.onNode(hasText(context.getString(R.string.ui_ap_big_width_split))).performScrollTo().assertExists()
+        width(R.string.ui_bs_left).assertIsNotEnabled()
+    }
+
+    /** Deliberately changed in 0.1.9: Automatic stays whole while one-handed mode is on, so nothing is set aside. */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun onTheUnfoldedScreenAutomaticKeepsOneHandedModeAndBothWork() {
+        show()
+        switch().assertIsEnabled()
+        right().assertIsEnabled()
+        right().performClick()
+        assertTrue(prefs.oneHandedRight)
+        width(R.string.ui_bs_left).assertIsEnabled()
+    }
+
+    /** With nothing chosen, Automatic splits the unfolded screen: one-handed mode and the width are set aside there. */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun automaticWithNothingChosenSetsBothAside() {
+        prefs.oneHanded = false
+        show()
+        switch().assertIsNotEnabled()
+        width(R.string.ui_bs_right).assertIsNotEnabled()
+    }
+
+    /**
+     * The settings in a window half as wide as the display (split screen): what is dimmed follows the keyboard, which spans the
+     * whole display, not the settings' own window.
+     */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun inSplitScreenTheDecisionFollowsTheWholeDisplay() {
+        prefs.oneHanded = false
+        rule.setContent {
+            val half = android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current).apply { screenWidthDp = 420 }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalConfiguration provides half) {
+                KaonTheme(UiThemeSpec(dark = true, dynamic = false, amoled = false)) { AppearanceScreen(rememberPrefsModel(prefs)) {} }
+            }
+        }
+        switch().assertIsNotEnabled()
+        width(R.string.ui_bs_right).assertIsNotEnabled()
     }
 
     @Test

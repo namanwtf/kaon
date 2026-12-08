@@ -15,12 +15,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import android.content.Context
+import android.content.res.Configuration
+import android.os.Build
+import android.view.WindowInsets
+import android.view.WindowManager
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.keyboard.BigScreenWidth
 import io.github.namanwtf.kaon.keyboard.SplitDecision
 import io.github.namanwtf.kaon.keyboard.SplitMode
 import io.github.namanwtf.kaon.keyboard.SplitSizing
@@ -68,14 +76,39 @@ fun SplitKeyboardSection(model: PrefsModel) {
 }
 
 /**
- * Whether the keyboard is split on the screen the settings are open on: the same decision the keyboard makes from the same
- * window size (the settings and the keyboard share the screen). One-handed mode is dimmed then, with the reason.
+ * Whether the keyboard is split on the screen the settings are open on: the same decision the keyboard makes, with the user's
+ * one-handed mode and width, from the size of the whole display (the keyboard always spans it), not of the settings' own
+ * window, which is smaller in split screen or a free-form window. One-handed mode and the width are dimmed then, with the
+ * reason.
  */
 @Composable
 fun splitOnThisScreen(model: PrefsModel): Boolean {
     val mode = model.read { SplitMode.fromId(splitKeyboard) }
-    val c = LocalConfiguration.current
-    return SplitDecision.shouldSplit(mode, c.screenWidthDp.toFloat(), c.screenHeightDp.toFloat(), c.smallestScreenWidthDp)
+    val oneHanded = model.read { oneHanded }
+    val width = model.read { BigScreenWidth.fromId(bigScreenWidth) }
+    val c = LocalConfiguration.current // read again after a fold, an unfold or a rotation
+    val context = LocalContext.current
+    val size = remember(c, context) { displaySizeDp(context, c) }
+    return SplitDecision.shouldSplit(mode, size.first, size.second, c.smallestScreenWidthDp, oneHanded, width)
+}
+
+/**
+ * The display's full size in dp, less the system bars (what a full-screen window, such as the keyboard's, has): the maximum
+ * window metrics on Android 11 and later; before that (no multi-window there that the keyboard follows) the configuration's.
+ */
+internal fun displaySizeDp(context: Context, c: Configuration): Pair<Float, Float> {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val metrics = runCatching { context.getSystemService(WindowManager::class.java)?.maximumWindowMetrics }.getOrNull()
+        if (metrics != null) {
+            val bounds = metrics.bounds
+            val bars = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val density = context.resources.displayMetrics.density
+            val w = (bounds.width() - bars.left - bars.right) / density
+            val h = (bounds.height() - bars.top - bars.bottom) / density
+            if (w > 0f && h > 0f) return w to h
+        }
+    }
+    return c.screenWidthDp.toFloat() to c.screenHeightDp.toFloat()
 }
 
 /** A small sketch of a wide screen with the keyboard at the bottom, whole or in two halves at the edges. */

@@ -53,7 +53,9 @@ last word at once, before a chat app empties the field, so the last word of a me
 
 A real word is a word of the dictionary (in any case, with either apostrophe, after an elided article: "l'homme"), or a
 learned word the user clearly means: picked from the strip, swiped, or typed at least 8 times
-(`UserDictionary.isConfirmedWord`). A learned word one neighbouring key or one swap of two letters away from a dictionary
+(`UserDictionary.isConfirmedWord`). A swipe marks a learned word as meant only while *Learn how you type* or *Learn names and
+places* is on (`SuggestionProvider.onLearnTouch`, `onLearnNames`): only those two use the mark, so with both off a swipe
+changes and saves nothing, as in 0.1.8. A learned word one neighbouring key or one swap of two letters away from a dictionary
 word ("thw", "teh") never is, however often it is left in the text: with auto-correction off, a slip left in the text
 twice is learned as a word (as in 0.1.8), but it does not teach the keyboard to make it again. Nothing is recorded in password
 fields, incognito fields (`IME_FLAG_NO_PERSONALIZED_LEARNING`, the keyboard's own incognito switch), fields that want no

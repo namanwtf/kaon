@@ -73,9 +73,15 @@ class StatsScreenTest {
     private lateinit var context: Context
     private lateinit var stats: TypingStats
 
-    private class Learned(var count: Int? = 5003) : LearnedDataActions {
+    /** The learned-words store; [delayMs]: how long it takes to count them (the screen asks off the main thread). */
+    private class Learned(var count: Int? = 5003, private val delayMs: Long = 0) : LearnedDataActions {
+        @Volatile
+        var answers = 0
         override val isAvailable get() = true
-        override fun learnedWordCount(): Int? = count
+        override fun learnedWordCount(): Int? {
+            if (delayMs > 0) Thread.sleep(delayMs)
+            return count.also { answers++ }
+        }
     }
 
     @Before
@@ -101,6 +107,16 @@ class StatsScreenTest {
             }
         }
         rule.waitForIdle()
+        // the learned words are counted off the main thread, which waitForIdle does not wait for: wait until the count was
+        // read and is on the card (a known count replaces "Not available")
+        if (learned is Learned) {
+            rule.waitUntil(5_000) { learned.answers > 0 }
+            if (learned.count != null) {
+                val unknown = context.getString(io.github.namanwtf.kaon.R.string.ui_stats_unknown)
+                rule.waitUntil(5_000) { !description("stat_learned").startsWith(unknown) }
+            }
+            rule.waitForIdle()
+        }
     }
 
     private fun description(tag: String): String =
@@ -122,7 +138,8 @@ class StatsScreenTest {
     fun numbersAreReadAsNumberThenLabelWithGrouping() {
         fill()
         stats.record(Counter.TAPS_SAVED, 12_345)
-        show()
+        // a store that takes a moment to count, as on a phone: the card shows the count once it is read
+        show(learned = Learned(delayMs = 300))
         assertEquals("5,003 Words learned", description("stat_learned"))
         assertEquals("106 Words typed", description("stat_words"))
         assertEquals("30 Words swiped", description("stat_swiped"))

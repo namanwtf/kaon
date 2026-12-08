@@ -126,6 +126,12 @@ interface SuggestionProvider {
     fun onLearnNames(on: Boolean) {}
 
     /**
+     * The user's "Learn how you type" setting. A swiped learned word is noted as one the user means ([onWordSwiped]) only while
+     * this or "Learn names and places" is on; both off is 0.1.8, where a swipe changed nothing that was learned.
+     */
+    fun onLearnTouch(on: Boolean) {}
+
+    /**
      * Whether [word] is a real word of [languageId]'s language: in its dictionary or learned. False when not known or not loaded
      * yet. "Learn how you type" learns only from such words, so a slip left in the text teaches nothing.
      */

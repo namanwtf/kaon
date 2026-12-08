@@ -72,7 +72,8 @@ enum class PersonalField {
  *
  *  - An email address: `local@domain.tld`, at most 254 characters, letters, digits and `._%+'-` before the "@".
  *  - A phone number: 9 to 15 digits, with a "+" only at the start and spaces, dashes, dots, slashes or brackets between them;
- *    12 or more digits only with the country code ("+"). See [looksSecret] for what is refused.
+ *    without the country code ("+") only 10 or 11 digits that look like a phone number ([looksLikeLocalPhone]). See
+ *    [looksSecret] for what is refused.
  *  - A postal address: 5 to 200 characters with at least two letters, lines kept.
  *  - Never what looks like a secret ([looksSecret]): a card number, an account number, a long run of digits or a token.
  */
@@ -125,29 +126,116 @@ object PersonalValues {
     /**
      * Looks like something that must never be kept.
      *
-     * In a phone field: 8 digits or fewer, whatever is between them (a one-time code: "123456", "1234 5678"); 12 digits or more
-     * without a "+" at the start (an ID, account or card number: "123456789012", "50000123456789"); anything card-shaped, that is
-     * groups of four digits ("4111 1111 1111 1111", "4111-1111-1111-111"), whether or not it passes the card check.
+     * In any field: a number in the shape of a US social security number, three digits, two and four joined by dashes
+     * ("123-45-6789").
      *
-     * In any other field: a card number (12 to 19 digits that pass the Luhn check, spaces or dashes between them allowed), an
-     * IBAN-shaped account number, a run of 12 or more digits, or a token (20 or more letters and digits in a row that mix both,
-     * such as a key or a hash).
+     * In a phone field: 8 digits or fewer, whatever is between them (a one-time code: "123456", "1234 5678"); without a "+" at
+     * the start, 12 digits or more (an ID, account or card number: "123456789012", "50000123456789"), and 9 to 11 digits unless
+     * they look like a phone number ([looksLikeLocalPhone]: a routing number "021000021" or an account number "12345678901" does
+     * not); anything card-shaped, that is groups of four digits ("4111 1111 1111 1111", "4111-1111-1111-111"), whether or not it
+     * passes the card check.
+     *
+     * In any other field: a card number anywhere in the value ([hasCardNumber]: any 12 to 19 digits in a row of digit groups
+     * that passes the Luhn check, whatever comes before or after it, an expiry date or a security code included), an IBAN
+     * anywhere in the value ([containsIban]) or a value that is IBAN-shaped as a whole, a run of 12 or more digits, or a token
+     * (20 or more letters and digits in a row that mix both, such as a key or a hash).
      */
     fun looksSecret(kind: PersonalKind, value: String): Boolean {
+        if (SSN.containsMatchIn(value)) return true
         if (kind == PersonalKind.PHONE) {
-            val digits = value.count { it in '0'..'9' }
-            if (digits <= 8) return true
-            if (!value.startsWith("+") && digits >= 12) return true
+            val digits = value.filter { it in '0'..'9' }
+            if (digits.length <= 8) return true
+            if (!value.trim().startsWith("+")) {
+                if (digits.length >= 12) return true
+                if (!looksLikeLocalPhone(digits)) return true
+            }
             return CARD_SHAPED.matches(value.trim())
         }
-        if (CARD_RUN.findAll(value).any { m -> luhn(m.value.filter { it in '0'..'9' }) }) return true
-        if (looksLikeIban(value)) return true
+        if (hasCardNumber(value)) return true
+        if (looksLikeIban(value) || containsIban(value)) return true
         if (LONG_DIGITS.containsMatchIn(value)) return true
         return TOKEN.findAll(value).any { m -> m.value.any { it.isDigit() } && m.value.any { it.isLetter() } }
     }
 
+    /**
+     * The digits of a phone number written without its country code (9 to 11 of them) look like one: 10 digits starting with
+     * 6, 7, 8 or 9 (a mobile number in India, "98765 43210"); 10 or 11 digits starting with a single trunk prefix 0
+     * ("011 2345 6789", "098765 43210", "020 7946 0958"); or 10 digits in the North American shape, whose first and fourth
+     * digits are 2 to 9 ("212 555 0123"). Every other count of digits, and every other start, is refused: a bank routing
+     * number ("021000021"), an account number ("12345678901"), any 9 digits.
+     */
+    internal fun looksLikeLocalPhone(digits: String): Boolean {
+        val n = digits.length
+        if (n == 10 && digits[0] in '6'..'9') return true
+        if ((n == 10 || n == 11) && digits[0] == '0' && digits[1] in '1'..'9') return true
+        if (n == 10 && digits[0] in '2'..'9' && digits[3] in '2'..'9') return true
+        return false
+    }
+
+    /**
+     * A card number somewhere in [value]: in each row of digit groups (digits, with single spaces, dashes or dots between the
+     * groups), every stretch of 12 to 19 consecutive digits is given the Luhn check, wherever it starts and ends. So a card
+     * number followed by its expiry date or security code, or preceded by other digits, is still found.
+     */
+    internal fun hasCardNumber(value: String): Boolean {
+        for (m in DIGIT_ROW.findAll(value)) {
+            val d = m.value.filter { it in '0'..'9' }
+            if (d.length < CARD_MIN) continue
+            for (len in CARD_MIN..minOf(CARD_MAX, d.length)) {
+                for (from in 0..d.length - len) if (luhn(d.substring(from, from + len))) return true
+            }
+        }
+        return false
+    }
+
+    /**
+     * An IBAN somewhere in [value]: two letters, two check digits and 11 to 30 more letters or digits (15 to 34 in all), written
+     * whole or in groups split by single spaces, starting at the start of a word and ending at the end of a group, that passes
+     * the IBAN check (ISO 13616, the remainder 1 modulo 97). "Acct DE89 3704 0044 0532 0130 00" is refused for it.
+     */
+    internal fun containsIban(value: String): Boolean {
+        val up = value.uppercase(Locale.ROOT)
+        fun alnum(c: Char) = c in 'A'..'Z' || c in '0'..'9'
+        for (start in 0..up.length - 4) {
+            if (start > 0 && up[start - 1].isLetterOrDigit()) continue
+            if (up[start] !in 'A'..'Z' || up[start + 1] !in 'A'..'Z' || up[start + 2] !in '0'..'9' || up[start + 3] !in '0'..'9') continue
+            val sb = StringBuilder()
+            var i = start
+            while (i < up.length && sb.length < IBAN_MAX) {
+                val c = up[i]
+                if (alnum(c)) {
+                    sb.append(c)
+                    i++
+                    val groupEnds = i == up.length || !alnum(up[i])
+                    if (groupEnds && sb.length >= IBAN_MIN && ibanCheck(sb)) return true
+                } else if (c == ' ' && i + 1 < up.length && alnum(up[i + 1])) {
+                    i++
+                } else {
+                    break
+                }
+            }
+        }
+        return false
+    }
+
+    /** The IBAN check: the first four characters moved to the end, letters as 10 to 35, the number modulo 97 is 1. */
+    private fun ibanCheck(iban: CharSequence): Boolean {
+        var rest = 0
+        for (k in iban.indices) {
+            val c = iban[(k + 4) % iban.length]
+            val v = if (c in '0'..'9') c - '0' else c - 'A' + 10
+            rest = if (v >= 10) (rest * 100 + v) % 97 else (rest * 10 + v) % 97
+        }
+        return rest == 1
+    }
+
+    private const val CARD_MIN = 12
+    private const val CARD_MAX = 19
+    private const val IBAN_MIN = 15
+    private const val IBAN_MAX = 34
+    private val SSN = Regex("(?<![0-9])[0-9]{3}-[0-9]{2}-[0-9]{4}(?![0-9])")
+    private val DIGIT_ROW = Regex("[0-9]+(?:[ .\\u00a0-][0-9]+)*")
     private val CARD_SHAPED = Regex("\\+?[0-9]{4}(?:[ -][0-9]{4}){2,3}(?:[ -][0-9]{1,4})?")
-    private val CARD_RUN = Regex("(?<![0-9])[0-9](?:[ -]?[0-9]){11,18}(?![ -]?[0-9])")
     private val IBAN = Regex("[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}")
     private val WHITESPACE = Regex("\\s+")
 

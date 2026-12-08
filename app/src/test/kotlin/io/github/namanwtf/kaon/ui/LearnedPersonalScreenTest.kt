@@ -191,6 +191,23 @@ class LearnedPersonalScreenTest {
     }
 
     @Test
+    fun theSavedStateHoldsNoSearchText() {
+        val registry = androidx.compose.runtime.saveable.SaveableStateRegistry(null) { true }
+        val fake = Fake(emptyList(), listOf(email, phone))
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.runtime.saveable.LocalSaveableStateRegistry provides registry) {
+                KaonTheme(dark) { LearnedWordsScreen(fake) {} }
+            }
+        }
+        rule.waitUntil(5_000) { exists("n***@gmail.com") }
+        rule.onNodeWithText("Search learned words").performTextInput("naman@gma")
+        rule.onNodeWithText("Search learned words").performTextInput("98765")
+        rule.waitForIdle()
+        val saved = deep(rule.runOnIdle { registry.performSave() })
+        assertFalse("naman" in saved || "98765" in saved, "the search text, which matches a learned detail, is not saved: $saved")
+    }
+
+    @Test
     fun theSavedStateHoldsNoLearnedValueWhileARemovalIsAsked() {
         val registry = androidx.compose.runtime.saveable.SaveableStateRegistry(null) { true }
         val fake = Fake(emptyList(), listOf(email, phone))

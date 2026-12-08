@@ -91,6 +91,16 @@ class SplitKeyboardTest {
         }
     }
 
+    @Test fun automaticKeepsOneHandedModeAndAChosenWidthAlwaysDoesNot() {
+        assertFalse(SplitDecision.shouldSplit(SplitMode.AUTO, 690f, 829f, 690, oneHanded = true), "one-handed mode chosen")
+        for (w in listOf(BigScreenWidth.LEFT, BigScreenWidth.RIGHT, BigScreenWidth.FULL)) {
+            assertFalse(SplitDecision.shouldSplit(SplitMode.AUTO, 690f, 829f, 690, width = w), "$w chosen")
+            assertFalse(SplitDecision.shouldSplit(SplitMode.AUTO, 1280f, 800f, 800, width = w), "$w chosen, held sideways")
+            assertTrue(SplitDecision.shouldSplit(SplitMode.BIG_SCREENS, 690f, 829f, 690, oneHanded = true, width = w))
+        }
+        assertTrue(SplitDecision.shouldSplit(SplitMode.AUTO, 690f, 829f, 690, oneHanded = false, width = BigScreenWidth.COMFORTABLE))
+    }
+
     @Test fun theWidthClassDecidesNotTheDevice() {
         assertEquals(WidthClass.COMPACT, WidthClass.of(599.9f))
         assertEquals(WidthClass.MEDIUM, WidthClass.of(600f))

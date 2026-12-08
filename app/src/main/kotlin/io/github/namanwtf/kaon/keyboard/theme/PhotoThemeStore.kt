@@ -24,8 +24,12 @@ interface PhotoSource {
     /** The decoded, softened picture for [b] if it is ready (not dimmed: the drawable dims it as it draws). */
     fun cached(b: Backdrop.Photo): Bitmap?
 
-    /** Prepares [b]'s picture off the main thread and calls [done] on the main thread with it (null when there is none). */
-    fun load(b: Backdrop.Photo, done: (Bitmap?) -> Unit)
+    /**
+     * Prepares [b]'s picture off the main thread and calls [done] on the main thread with it (null when there is none). When the
+     * picture was dropped while it was being prepared (the keyboard was hidden, memory is short), nothing is handed over:
+     * [dropped] is called instead (on the main thread), and the caller asks again when it is next drawn.
+     */
+    fun load(b: Backdrop.Photo, dropped: () -> Unit = {}, done: (Bitmap?) -> Unit)
 
     /** Tells [user] (held weakly) when the decoded picture is dropped, so it lets go of its own reference too. */
     fun watch(user: PhotoUser) = Unit
@@ -81,7 +85,15 @@ object PhotoThemeStore : PhotoSource {
 
     private var average: kotlin.Pair<Long, Int>? = null
 
-    /** The stored photo's average colour, read once per photo from `photo.txt` (worked out again if that is missing). */
+    /** A photo whose average is being worked out in the background (its stamp), so it is asked for once. */
+    private var averaging: Long? = null
+
+    /**
+     * The stored photo's average colour, read once per photo from `photo.txt`. Never decodes the photo on the calling thread
+     * (the theme is resolved on the main thread): if `photo.txt` is missing, the average is worked out on the background
+     * thread ([executor]) and written there, and [UNKNOWN_AVERAGE] (a mid grey, which the theme's colours read over) is used
+     * until the theme is resolved again.
+     */
     private fun averageOf(f: File, stamp: Long): Int {
         synchronized(this) { average?.let { if (it.first == stamp) return it.second } }
         val read = try {
@@ -89,18 +101,36 @@ object PhotoThemeStore : PhotoSource {
         } catch (_: Exception) {
             null
         }
-        val avg = read ?: try {
-            BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = 16 })?.let { bmp ->
-                val px = IntArray(bmp.width * bmp.height)
-                bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
-                bmp.recycle()
-                PhotoProcessing.average(px).also { writeMeta(f, it) }
+        if (read != null) {
+            synchronized(this) { average = stamp to read }
+            return read
+        }
+        val start = synchronized(this) {
+            if (averaging == stamp) false else true.also { averaging = stamp }
+        }
+        if (start) {
+            executor.execute {
+                val avg = try {
+                    BitmapFactory.decodeFile(f.absolutePath, BitmapFactory.Options().apply { inSampleSize = 16 })?.let { bmp ->
+                        val px = IntArray(bmp.width * bmp.height)
+                        bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+                        bmp.recycle()
+                        PhotoProcessing.average(px)
+                    }
+                } catch (_: Throwable) {
+                    null
+                }
+                synchronized(this) {
+                    if (averaging == stamp) averaging = null
+                    // the photo may have been replaced or removed meanwhile: only the same photo gets this average
+                    if (avg != null && f.isFile && f.lastModified() * 31 + f.length() == stamp) {
+                        writeMeta(f, avg)
+                        average = stamp to avg
+                    }
+                }
             }
-        } catch (_: Throwable) {
-            null
-        } ?: UNKNOWN_AVERAGE
-        synchronized(this) { average = stamp to avg }
-        return avg
+        }
+        return UNKNOWN_AVERAGE
     }
 
     private fun writeMeta(photo: File, avg: Int) {
@@ -234,7 +264,10 @@ object PhotoThemeStore : PhotoSource {
     /** The one decoded picture kept (for the blur in use); the dim is not in it. */
     private var base: kotlin.Pair<Key, Bitmap>? = null
     private var loading: Key? = null
-    private val waiting = ArrayList<kotlin.Pair<Key, (Bitmap?) -> Unit>>()
+
+    /** Who asked for a picture, and in which [generation]: a drop in between hands them nothing. */
+    private class Waiter(val key: Key, val generation: Long, val done: (Bitmap?) -> Unit, val dropped: () -> Unit)
+    private val waiting = ArrayList<Waiter>()
 
     /** Counts the drops: a decode that was under way when the picture was dropped or removed is not kept. */
     private var generation = 0L
@@ -254,27 +287,30 @@ object PhotoThemeStore : PhotoSource {
 
     override fun cached(b: Backdrop.Photo): Bitmap? = synchronized(this) { base?.takeIf { it.first == keyOf(b) }?.second }
 
-    override fun load(b: Backdrop.Photo, done: (Bitmap?) -> Unit) {
+    override fun load(b: Backdrop.Photo, dropped: () -> Unit, done: (Bitmap?) -> Unit) {
         val key = keyOf(b)
         val gen: Long
         synchronized(this) {
             base?.let { if (it.first == key) { val bmp = it.second; deliver { done(bmp) }; return } }
-            waiting += key to done
+            waiting += Waiter(key, generation, done, dropped)
             if (loading == key) return
             loading = key
             gen = generation
         }
         executor.execute {
             val bmp = decode(b)
-            val callbacks: List<(Bitmap?) -> Unit>
+            val mine: List<Waiter>
+            val current: Boolean
             synchronized(this) {
-                // dropped or removed meanwhile: hand it to those who asked, but do not keep it
-                if (bmp != null && generation == gen) base = key to bmp
-                if (loading == key) loading = null
-                callbacks = waiting.filter { it.first == key }.map { it.second }
-                waiting.removeAll { it.first == key }
+                current = generation == gen
+                // dropped or removed meanwhile: not kept, and not handed to anyone (a hidden keyboard holds no picture)
+                if (bmp != null && current) base = key to bmp
+                if (loading == key && current) loading = null
+                mine = waiting.filter { it.key == key && it.generation == gen }
+                waiting.removeAll { it.key == key && it.generation == gen }
             }
-            deliver { for (c in callbacks) c(bmp) }
+            if (current) deliver { for (w in mine) w.done(bmp) }
+            else deliver { for (w in mine) w.dropped() }
         }
     }
 
@@ -317,8 +353,11 @@ object PhotoThemeStore : PhotoSource {
     /** The application the memory callback is registered with (one per process; tests make a new one each time). */
     private var watching: java.lang.ref.WeakReference<Context>? = null
 
-    /** Drops the decoded picture when the keyboard is hidden or the system is short of memory. */
-    private fun watchMemory(context: Context) {
+    /**
+     * Drops the decoded picture, and has the drawables let go of their photos and textures, when the keyboard is hidden or the
+     * system is short of memory (once per application).
+     */
+    internal fun watchMemory(context: Context) {
         val app = context.applicationContext
         if (watching?.get() === app) return
         watching = java.lang.ref.WeakReference(app)

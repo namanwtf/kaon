@@ -41,6 +41,47 @@ class SealedUserDictionaryStoreTest {
 
     private fun reopened(s: FakeSealer = sealer, sch: ManualScheduler = ManualScheduler()) = UserDictionaryStore(dir, sch, 30_000L, sealer = s)
 
+    /** A language no longer enabled is never read by the keyboard: its plain file of 0.1.8 is sealed all the same, at the start. */
+    @Test
+    fun everyPlainFileIsSealedOnceInTheBackgroundWhenTheStoreStarts() {
+        oldPlainFile("fr", "bonjourno")
+        oldPlainFile("de", "wunderbarr")
+        val jobs = ArrayList<Runnable>()
+        val s = reopened()
+        s.migratePlainFiles { jobs += it }
+        s.migratePlainFiles { jobs += it }
+        assertEquals(1, jobs.size, "once, in the background")
+        assertTrue(plainFile("fr").isFile, "nothing on the calling thread")
+        jobs.single().run()
+        for (lang in listOf("fr", "de")) {
+            assertFalse(plainFile(lang).exists(), "the plain file of $lang is gone")
+            assertTrue(SealedFormat.isSealed(sealedFile(lang).readBytes()))
+        }
+        assertEquals(listOf("bonjourno"), reopened().dictionary("fr").learnedWords())
+        assertEquals(listOf("wunderbarr"), reopened().dictionary("de").learnedWords())
+    }
+
+    @Test
+    fun aPlainFileIsKeptWhenItsSealedCopyCannotBeWrittenOrItsSealedFileIsHeld() {
+        // German has a sealed file already, which cannot be opened now: held, so nothing of German is written
+        learn(store, "de", "wunderbarr")
+        store.saveNow()
+        oldPlainFile("de", "kartoffell")
+        val failing = FakeSealer().also { it.openUnavailable = true }
+        val jobs = ArrayList<Runnable>()
+        val s = reopened(failing)
+        s.migratePlainFiles { jobs += it }
+        jobs.single().run()
+        assertTrue(plainFile("de").isFile, "held: the plain file stays")
+        // French: the key cannot seal now, so the plain file stays until it can
+        oldPlainFile("fr", "bonjourno")
+        val noKey = FakeSealer().also { it.unavailable = true }
+        val jobs2 = ArrayList<Runnable>()
+        UserDictionaryStore(dir, ManualScheduler(), 30_000L, sealer = noKey).migratePlainFiles { jobs2 += it }
+        jobs2.single().run()
+        assertTrue(plainFile("fr").isFile, "not sealed: the plain file stays")
+    }
+
     @Test
     fun learnedWordsAreWrittenEncryptedAndNeverInPlainText() {
         learn(store, "en", "zorblax", "quibble")

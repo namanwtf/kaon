@@ -75,6 +75,9 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     private var editsAtStart = 0L
     private var enterIsNewline = false
     private var value: String? = null
+
+    /** What the field held when it was last read in this visit, kept while the keyboard is hidden ([finish] to [start]). */
+    private var lastRead: String? = null
     private var tokenHasAt = false
     private var shown: List<Offer> = emptyList()
 
@@ -87,7 +90,7 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     private val picked = HashSet<String>()
     private var outside = false
 
-    /** Letters and digits Kaon itself put in the field since its text was last read ([inserted]). */
+    /** Letters and digits Kaon itself put in the field since its text was last read ([inserted]); kept across a hide in one visit. */
     private var ownAdded = 0
 
     /** True while the strip shows chips of this class. */
@@ -100,13 +103,15 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     fun start(profile: InputProfile, learns: () -> Boolean, edits: Long) {
         field = PersonalField.of(profile.inputType)
         val next = nextVisit
-        if (next == null || next !== visit) {
+        val sameVisit = next != null && next === visit
+        if (!sameVisit) {
             counted.clear()
             picked.clear()
             typedChars = 0
             outside = false
+            ownAdded = 0
+            lastRead = null
         }
-        ownAdded = 0
         visit = next
         this.learns = learns
         lockedNow = locked()
@@ -114,7 +119,9 @@ class PersonalChips(private val store: PersonalDetailsStore) {
         allowed = !profile.isPassword && field != PersonalField.NONE && !isSearch(profile)
         editsAtStart = edits
         enterIsNewline = profile.enter.kind == EnterKind.NEWLINE || profile.enter.actionId == 0
-        value = null
+        // shown again in the same visit: what the field held when last read is what it is compared with, so text put in
+        // while the keyboard was hidden (pasted, autofilled) is seen as text from elsewhere, not taken for the user's typing
+        value = if (sameVisit) lastRead else null
         tokenHasAt = false
         shown = emptyList()
         if (active()) store.prepare() // read off the main thread now (or tried again), so the chips are there when typing starts
@@ -123,6 +130,7 @@ class PersonalChips(private val store: PersonalDetailsStore) {
     /** The field is left (or the keyboard hidden): what it holds is committed. */
     fun finish(edits: Long) {
         commitValue(edits)
+        if (field.kind != null) lastRead = value // kept for this visit: the keyboard may be shown again in the same field
         field = PersonalField.NONE
         allowed = false
         learns = { false }

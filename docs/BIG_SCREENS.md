@@ -113,7 +113,11 @@ same numbers come back after every fold, unfold, rotation and resize, so the ans
 - **Automatic:** splits a big screen held sideways (width at least height). A big screen held upright splits only when it is
   near square, at most 1.3 times taller than wide. That is the unfolded inner screen of a book-style foldable (about 1.0 to
   1.2), not a tablet held upright (1.4 to 1.6, which stays whole). If the height is not known, Automatic does not split.
-- **Always on big screens:** every big screen, in both orientations. **Off:** never.
+  **Automatic never sets aside a choice the user made:** while one-handed mode is on, or "Keyboard width on big screens" is
+  Left, Right or Full (anything but the default Comfortable), the keyboard stays whole and that choice applies as in 0.1.8.
+  Someone who upgrades with one of those set sees the keyboard they had.
+- **Always on big screens:** every big screen, in both orientations, whatever one-handed mode and the width say (they are set
+  aside while it is split). **Off:** never.
 
 Why the unfolded screen splits upright too: it is held like a book, with a thumb at each side and both hands on the device.
 A whole 600 dp keyboard there leaves the middle keys out of both thumbs' reach. Samsung Keyboard splits
@@ -123,14 +127,18 @@ two-handed with fingers, so it keeps the comfortable centred keyboard.
 Postures (tabletop, book) are not used. Reading them needs a new library (Jetpack WindowManager) and a callback stream
 while the keyboard is shown, for little gain: the half-open phone gives the same window size as the open one.
 
-| window (dp) | Automatic | Always on big screens | Off |
-|---|---|---|---|
-| cover screen, about 411 x 891 | whole | whole | whole |
-| phone sideways, 891 x 411 | whole | whole | whole |
-| unfolded, upright, about 690 x 829 | **split** | split | whole |
-| unfolded, sideways, about 841 x 701 | **split** | split | whole |
-| tablet upright, 800 x 1280 | whole | split | whole |
-| tablet sideways, 1280 x 800 | **split** | split | whole |
+| window (dp) | Automatic | Automatic, with one-handed mode on or a Left, Right or Full width | Always on big screens | Off |
+|---|---|---|---|---|
+| cover screen, about 411 x 891 | whole | whole | whole | whole |
+| phone sideways, 891 x 411 | whole | whole | whole | whole |
+| unfolded, upright, about 690 x 829 | **split** | whole | split | whole |
+| unfolded, sideways, about 841 x 701 | **split** | whole | split | whole |
+| tablet upright, 800 x 1280 | whole | whole | split | whole |
+| tablet sideways, 1280 x 800 | **split** | whole | split | whole |
+
+The settings screen decides "does it split on this screen" from the whole display (its largest window, less the system bars
+and the cutout: `WindowManager.maximumWindowMetrics`), not from the settings' own window, so in split-screen or a small
+window it still dims what the keyboard really sets aside (`splitOnThisScreen`).
 
 ### Shape (`SplitLayouts`, `KeyboardGeometry.layoutSplit`)
 
@@ -155,13 +163,16 @@ while the keyboard is shown, for little gain: the half-open phone gives the same
   types it, up to half a key and never more than a third of the gap. The rest of the gap ignores touches.
 - The suggestion bar stays across the top, over the whole width.
 - Split pages: the letters of every language (with or without the number row, the voice key or the emoji key) and both
-  symbols pages. **Number and phone pads stay whole**, planned exactly as before (Comfortable, centred). They are short pads
-  typed with a finger, and cutting a 3-column pad into halves would only scatter it. The **emoji panel** spans the full width
+  symbols pages. **Number and phone pads stay whole**, planned as Comfortable and centred, whatever the width setting says
+  (a Left, Right or Full width is set aside on a screen that splits, so the pads do not jump to one side or stretch between
+  pages). They are short pads typed with a finger, and cutting a 3-column pad into halves would only scatter it. The **emoji panel** spans the full width
   while the keys are split.
 - **One-handed mode** is set aside on a screen that splits, because the two halves are already under the two thumbs; the
   number pads shown whole there are centred too, so the keyboard does not jump to one side between pages. It applies
-  again as soon as the keyboard is whole (cover screen, Off). On a screen that splits, the settings dim the one-handed
-  switch and its side picker and say why.
+  again as soon as the keyboard is whole (cover screen, Off). Automatic does not split while it is on (above), so it is set
+  aside only with Always on big screens; with Automatic, switching it on makes the keyboard whole. On a screen that splits, the settings dim the one-handed switch and its side picker and say
+  why, and dim "Keyboard width on big screens" too, saying it is not used while the keyboard is split (the halves go to the
+  edges, and number pads stay in the middle) but still applies where the keyboard is whole.
 - **TalkBack** reads every key on screen, both copies included, in reading order (the left half's row, then the right
   half's). The right-hand copy of a key on both halves says so ("G, right half", "Space, right half"). Both copies stay in
   the reading order and under the finger in explore by touch, so a TalkBack user finds the key under either thumb and

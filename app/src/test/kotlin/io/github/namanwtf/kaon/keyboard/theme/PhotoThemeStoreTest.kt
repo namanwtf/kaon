@@ -217,12 +217,15 @@ class PhotoThemeStoreTest {
         import(png(1600, 900))
         val light = PhotoThemeStore.backdrop(context, 20, PhotoBlur.LIGHT)!!
         var got: Bitmap? = null
-        PhotoThemeStore.load(light) { got = it }
+        var dropped = 0
+        PhotoThemeStore.load(light, dropped = { dropped++ }) { got = it }
         // dropped (or the photo removed) while the decode runs: the late result must not come back as the cached picture
         PhotoThemeStore.drop()
         assertEquals(1, runJobs())
-        assertNotNull(got, "the view that asked still gets it")
-        assertNull(PhotoThemeStore.cached(light), "but it is not kept after the drop")
+        // deliberately changed in 0.1.9: the view that asked is told it was dropped, and gets no picture to hold while hidden
+        assertNull(got, "the view that asked gets nothing to hold")
+        assertEquals(1, dropped, "it is told, so it asks again when next drawn")
+        assertNull(PhotoThemeStore.cached(light), "and it is not kept after the drop")
         // asked again: decoded again and kept
         PhotoThemeStore.load(light) { }
         assertEquals(1, runJobs())
@@ -247,6 +250,68 @@ class PhotoThemeStoreTest {
         assertEquals(0xFF102030.toInt(), drawn(d).getPixel(5, 5), "the drawable let go of it too")
         assertEquals(1, runJobs(), "decoded again when shown")
         assertEquals(photoPixel, drawn(d).getPixel(5, 5), "and drawn as before")
+    }
+
+    /** The keyboard is hidden while the photo is decoded: the late picture is not held while hidden, and is asked for again. */
+    @Test
+    fun aKeyboardHiddenWhileThePhotoIsDecodedHoldsNothingAndAsksAgainWhenShown() {
+        import(png(1600, 900))
+        val photo = PhotoThemeStore.backdrop(context, 0, PhotoBlur.LIGHT)!!
+        val d = BackdropDrawable()
+        d.setBounds(0, 0, 400, 200)
+        d.set(photo, 0xFF102030.toInt()) // shown: the decode is asked for
+        (context.applicationContext as android.app.Application).onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        assertEquals(1, runJobs(), "the decode finishes after the hide")
+        assertFalse(d.waiting)
+        assertFalse(d.holdsPicture, "the drawable holds no picture while hidden")
+        assertNull(PhotoThemeStore.cached(photo))
+        // shown again: the plain colour for a moment, one decode, then the photo
+        assertEquals(0xFF102030.toInt(), drawn(d).getPixel(5, 5))
+        assertEquals(1, runJobs(), "asked for again when drawn")
+        val px = drawn(d).getPixel(5, 5)
+        assertTrue(Color.blue(px) > Color.red(px) + 30, "the photo is drawn: ${Integer.toHexString(px)}")
+    }
+
+    /** The textures (Dunes, Starlight, Tide, Linen) are painted bitmaps: let go of when the keyboard is hidden, painted when shown. */
+    @Test
+    fun aHiddenKeyboardHoldsNoTextureAndPaintsItAgainWhenShown() {
+        val view = android.view.View(context)
+        val dunes = ThemeResolver.resolve(ThemeInputs("dunes", ThemeMode.LIGHT, systemDark = false, dynamicPref = false, amoled = false, palette = null))
+        assertTrue(dunes.backdrop is Backdrop.Pattern, "a texture theme")
+        BackdropDrawable.applyTo(view, dunes)
+        val d = view.background as BackdropDrawable
+        val before = drawn(d).getPixel(200, 150)
+        assertTrue(d.holdsPicture)
+        val prepared = d.prepared
+        (context.applicationContext as android.app.Application).onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        assertFalse(d.holdsPicture, "let go of while hidden")
+        assertEquals(before, drawn(d).getPixel(200, 150), "painted again, the same, when shown")
+        assertEquals(prepared + 1, d.prepared)
+        assertTrue(d.holdsPicture)
+    }
+
+    /** `photo.txt` is missing: the theme is resolved on the main thread, so the photo is not decoded there for its average. */
+    @Test
+    fun theAverageIsNeverWorkedOutOnTheCallingThread() {
+        import(png(1600, 900))
+        val known = PhotoThemeStore.backdrop(context, 0, PhotoBlur.LIGHT)!!.average
+        File(PhotoThemeStore.file(context).parentFile, "photo.txt").delete()
+        // a new stamp, as after a restart that read nothing yet
+        PhotoThemeStore.file(context).setLastModified(PhotoThemeStore.file(context).lastModified() - 2_000)
+        jobs.clear()
+        val first = PhotoThemeStore.backdrop(context, 0, PhotoBlur.LIGHT)!!
+        assertEquals(PhotoThemeStore.UNKNOWN_AVERAGE, first.average, "the unknown average for now")
+        assertEquals(1, jobs.size, "worked out in the background")
+        PhotoThemeStore.backdrop(context, 0, PhotoBlur.LIGHT)
+        assertEquals(1, jobs.size, "asked for once")
+        runJobs()
+        assertTrue(File(PhotoThemeStore.file(context).parentFile, "photo.txt").isFile, "written again")
+        val again = PhotoThemeStore.backdrop(context, 0, PhotoBlur.LIGHT)!!.average
+        // the photo's own average, read from the stored copy (JPEG): within a few steps of the one worked out at the import
+        for (ch in listOf(Color::red, Color::green, Color::blue)) {
+            assertTrue(kotlin.math.abs(ch(known) - ch(again)) <= 4, "then the photo's own average: ${Integer.toHexString(known)} ${Integer.toHexString(again)}")
+        }
+        assertTrue(again != PhotoThemeStore.UNKNOWN_AVERAGE)
     }
 
     @Test

@@ -139,7 +139,8 @@ class SplitKeyboardFrameTest {
         val numbers = SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.NUMERIC, FieldVariant.TEXT, false)
         fun keys(r: Rig) = numbers.keys.indices.map { i -> Rect().also { r.keyboard.keyRect(i, it) } }
         val plain = rig(SplitMode.AUTO, layout = numbers)
-        val handed = rig(SplitMode.AUTO, layout = numbers).also {
+        // Always on big screens: Automatic itself stays whole while one-handed mode is on (see the next test)
+        val handed = rig(SplitMode.BIG_SCREENS, layout = numbers).also {
             it.frame.oneHanded = OneHandedMode.RIGHT; it.keyboard.oneHanded = OneHandedMode.RIGHT
         }
         val off = rig(SplitMode.OFF, layout = numbers).also {
@@ -153,6 +154,50 @@ class SplitKeyboardFrameTest {
         // where the keyboard is not split (Off), one-handed mode applies to the pad as before
         assertTrue(off.keyboard.right / density > 830f, "Off: against the right edge")
         assertTrue(keys(off) != keys(plain))
+    }
+
+    /** A user of 0.1.8 who chose one-handed mode or a width keeps exactly the keyboard of 0.1.8 under Automatic. */
+    @Test fun automaticKeepsOneHandedModeAndAChosenWidthAsIn018() {
+        val choices = listOf(
+            OneHandedMode.LEFT to BigScreenWidth.COMFORTABLE, OneHandedMode.RIGHT to BigScreenWidth.LEFT,
+            OneHandedMode.OFF to BigScreenWidth.LEFT, OneHandedMode.OFF to BigScreenWidth.RIGHT, OneHandedMode.OFF to BigScreenWidth.FULL,
+        )
+        for ((handed, width) in choices) for (widthDp in listOf(690f, 840f)) {
+            fun set(r: Rig) = r.also { it.frame.oneHanded = handed; it.keyboard.oneHanded = handed; it.frame.widthMode = width }
+            val auto = set(rig(SplitMode.AUTO, heightDp = 800))
+            val off = set(rig(SplitMode.OFF, heightDp = 800))
+            auto.measure(widthDp); off.measure(widthDp)
+            assertFalse(auto.keyboard.isSplit, "$handed $width at $widthDp dp: whole")
+            assertEquals(off.keyboard.left, auto.keyboard.left, "$handed $width at $widthDp dp")
+            assertEquals(off.keyboard.right, auto.keyboard.right, "$handed $width at $widthDp dp")
+            for (i in letters.keys.indices) {
+                val a = Rect(); val b = Rect()
+                auto.keyboard.keyRect(i, a); off.keyboard.keyRect(i, b)
+                assertEquals(b, a, "$handed $width at $widthDp dp: key $i as in 0.1.8")
+            }
+        }
+        // turning both back to the defaults gives the split
+        val r = rig(SplitMode.AUTO, heightDp = 800).also { it.frame.widthMode = BigScreenWidth.LEFT }
+        r.measure(840f)
+        assertFalse(r.keyboard.isSplit)
+        r.frame.widthMode = BigScreenWidth.COMFORTABLE
+        r.measure(840f)
+        assertTrue(r.keyboard.isSplit)
+    }
+
+    /** On a screen that splits, a number pad is centred whatever the width, so it does not jump to an edge between pages. */
+    @Test fun aNumberPadIsCentredWhateverTheWidthOnAScreenThatSplits() {
+        val numbers = SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.NUMERIC, FieldVariant.TEXT, false)
+        for (width in BigScreenWidth.entries) {
+            val r = rig(SplitMode.BIG_SCREENS, layout = numbers).also { it.frame.widthMode = width }
+            r.measure(840f)
+            assertFalse(r.keyboard.isSplit)
+            assertEquals(120f, r.keyboard.left / density, 1f, "$width: centred")
+            assertEquals(720f, r.keyboard.right / density, 1f, "$width: centred")
+            r.keyboard.setLayout(letters)
+            r.measure(840f)
+            assertTrue(r.keyboard.isSplit, "$width: the letters split")
+        }
     }
 
     @Test fun aPhoneNeverSplits() {

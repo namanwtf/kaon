@@ -5,7 +5,10 @@ package io.github.namanwtf.kaon.keyboard
  * between them. See docs/BIG_SCREENS.md for the research behind the choices made here.
  */
 enum class SplitMode(val id: String) {
-    /** Split on the unfolded inner screen of a foldable and on a big screen held sideways (the default). */
+    /**
+     * Split on the unfolded inner screen of a foldable and on a big screen held sideways (the default), unless the user chose
+     * one-handed mode or a big-screen width other than Comfortable: then the keyboard stays as they set it, as in 0.1.8.
+     */
     AUTO("auto"),
 
     /** Split on every big screen, in both orientations. */
@@ -50,12 +53,23 @@ object SplitDecision {
      * @param widthDp width the keyboard has
      * @param heightDp height of the window (the app area of the screen), 0 or less when unknown
      * @param smallestWidthDp the display's smallest side
+     * @param oneHanded the user's one-handed mode is on
+     * @param width the user's "Keyboard width on big screens"
      */
-    fun shouldSplit(mode: SplitMode, widthDp: Float, heightDp: Float, smallestWidthDp: Int): Boolean {
+    fun shouldSplit(
+        mode: SplitMode,
+        widthDp: Float,
+        heightDp: Float,
+        smallestWidthDp: Int,
+        oneHanded: Boolean = false,
+        width: BigScreenWidth = BigScreenWidth.COMFORTABLE,
+    ): Boolean {
         if (mode == SplitMode.OFF) return false
         // a phone (cover screen) never: width class medium or larger AND a big display; a phone held sideways is wide but short
         if (WidthClass.of(widthDp) == WidthClass.COMPACT || !BigScreen.isBig(widthDp, smallestWidthDp)) return false
         if (mode == SplitMode.BIG_SCREENS) return true
+        // Automatic keeps what the user chose themselves: one-handed mode, or a width other than the default, stays as in 0.1.8
+        if (oneHanded || width != BigScreenWidth.COMFORTABLE) return false
         if (heightDp <= 0f) return false
         if (widthDp >= heightDp) return true // sideways: a tablet in landscape, the unfolded screen turned
         return heightDp / widthDp <= NEAR_SQUARE_MAX_RATIO // upright: only the near-square unfolded screen

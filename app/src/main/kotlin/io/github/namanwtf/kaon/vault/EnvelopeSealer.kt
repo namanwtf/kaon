@@ -339,6 +339,9 @@ class EnvelopeSealer(
             Thread(r, "kaon-vault").apply { isDaemon = true }
         }.apply { allowCoreThreadTimeOut(true) }
 
+        /** Runs [task] on the same one background thread as the key's warm-up (it ends by itself when idle). */
+        fun runInBackground(task: Runnable) = EXECUTOR.execute(task)
+
         private fun isMainThread(): Boolean =
             runCatching { android.os.Looper.getMainLooper()?.isCurrentThread == true }.getOrDefault(false)
     }

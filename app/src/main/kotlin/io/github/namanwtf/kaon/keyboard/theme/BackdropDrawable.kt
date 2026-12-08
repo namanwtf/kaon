@@ -21,7 +21,8 @@ import kotlin.math.sin
 /**
  * Draws a theme's [Backdrop] behind the whole keyboard area. Everything is prepared when the backdrop or the size changes:
  * a gradient becomes one shader, a pattern is painted once into a half-size bitmap. The photo is decoded off the main thread
- * by [photos]; until it is ready the plain colour is drawn, then the drawable invalidates itself. The photo's dim is a colour
+ * by [photos]; until it is ready the plain colour is drawn, then the drawable invalidates itself. When the keyboard is hidden
+ * or memory is short ([PhotoUser.photoDropped]) the photo and the texture are let go of, and prepared again when next drawn. The photo's dim is a colour
  * filter applied as it is drawn, so a new dim decodes nothing. [draw] only blits: no allocation, no work per frame.
  */
 class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Drawable(), PhotoUser {
@@ -45,12 +46,26 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
     internal val waiting: Boolean get() = pending != null
     private var pending: Backdrop.Photo? = null
 
-    /** The source dropped the photo while this held it: ask for it again when next drawn (the keyboard is shown again). */
+    /**
+     * The source dropped the photo while this held it, or the keyboard was hidden while this held a texture: ask for it again,
+     * or paint it again, when next drawn (the keyboard is shown again).
+     */
     private var reloadOnDraw = false
 
+    /** True while a picture (a photo or a painted texture) is held (tests). */
+    internal val holdsPicture: Boolean get() = picture != null
+
     override fun photoDropped() {
-        val b = backdrop
-        if (b !is Backdrop.Photo || picture == null || pending != null) return
+        when (backdrop) {
+            is Backdrop.Photo -> if (picture == null || pending != null) return
+            // a texture is painted here, not decoded: let go of it on the same hide or trim, and paint it again when shown
+            is Backdrop.Pattern -> {
+                if (picture == null) return
+                if (ownsPicture) picture?.recycle()
+                ownsPicture = false
+            }
+            else -> return
+        }
         picture = null
         preparedFor = null
         reloadOnDraw = true
@@ -123,6 +138,7 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
                 PatternPainter.paint(Canvas(bmp), b, w, h)
                 picture = bmp
                 ownsPicture = true
+                photos.watch(this) // told when the keyboard is hidden or memory is short, as for a photo
                 cover(bmp)
             }
             is Backdrop.Photo -> {
@@ -139,7 +155,7 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
                     // not yet: draw the plain colour, ask for it once, and come back here when it is ready
                     if (pending != b) {
                         pending = b
-                        photos.load(b) { bmp -> delivered(b, bmp) }
+                        photos.load(b, dropped = { droppedWhileLoading(b) }) { bmp -> delivered(b, bmp) }
                     }
                     return
                 }
@@ -158,6 +174,15 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
         prepare()
         photos.watch(this)
         invalidateSelf()
+    }
+
+    /** The picture asked for was dropped before it was ready (the keyboard was hidden): nothing is held; ask again when drawn. */
+    private fun droppedWhileLoading(b: Backdrop.Photo) {
+        if (pending != b) return
+        pending = null
+        picture = null
+        preparedFor = null
+        reloadOnDraw = true
     }
 
     /** Scales [bmp] to cover the bounds, centred (the edges that do not fit are cut). */
@@ -214,6 +239,8 @@ class BackdropDrawable(private val photos: PhotoSource = PhotoThemeStore) : Draw
                 if (current !is ColorDrawable || current.color != t.background) view.setBackgroundColor(t.background)
                 return
             }
+            // the hide and the memory trims are what let a hidden keyboard hold no photo and no texture
+            PhotoThemeStore.watchMemory(view.context)
             val d = view.background as? BackdropDrawable ?: BackdropDrawable().also { view.background = it }
             d.set(b, t.background)
         }

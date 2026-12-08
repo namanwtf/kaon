@@ -250,13 +250,17 @@ class InputLogic(
 
     // ---- field lifecycle ----
 
-    fun startInput(editor: TextEditor?, profile: InputProfile) {
+    /**
+     * A field starts. [sameField]: the same field goes on (the language changed inside it), so its personal-detail visit goes
+     * on too: what it holds is not counted as a use until the field is left or its action pressed.
+     */
+    fun startInput(editor: TextEditor?, profile: InputProfile, sameField: Boolean = false) {
         this.editor?.finishComposingText()
-        personal?.finish(edits)
+        if (!sameField) personal?.finish(edits)
         // what Kaon itself writes is told to the personal-details learning, so that text from elsewhere stands out from it
         this.editor = personal?.let { p -> editor?.let { OwnInsertions(it, p) } } ?: editor
         this.profile = profile
-        personal?.start(profile, { learns }, edits)
+        if (!sameField) personal?.start(profile, { learns }, edits)
         provider.onCarefulCorrection(config.carefulCorrection)
         provider.onWordsWanted(config.suggestions)
         provider.onEnabledLanguages(enabledLanguages)

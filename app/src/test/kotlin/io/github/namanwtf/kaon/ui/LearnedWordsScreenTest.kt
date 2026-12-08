@@ -162,16 +162,18 @@ class LearnedWordsScreenTest {
 
     @OptIn(ExperimentalTestApi::class)
     @Test
-    fun theSearchTextSurvivesAFoldOrAnUnfold() = runComposeUiTest {
+    fun theSearchTextIsNotKeptOverAFoldOrAnUnfold() = runComposeUiTest {
+        // deliberately changed in 0.1.9: the search may match a learned address or number, so it is not in the saved state
         val fake = Fake(listOf("Kaon", "zorblax"))
         val restoration = StateRestorationTester(this)
         restoration.setContent { KaonTheme(dark) { LearnedWordsScreen(fake) {} } }
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("zorblax").fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Search learned words").performTextInput("zor")
         waitForIdle()
+        assertTrue(onAllNodesWithText("Kaon").fetchSemanticsNodes().isEmpty(), "filtered")
         restoration.emulateSaveAndRestore()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("zorblax").fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(onAllNodesWithText("Kaon").fetchSemanticsNodes().isEmpty(), "still filtered after the restore")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Kaon").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodesWithText("zorblax").fetchSemanticsNodes().isNotEmpty(), "the whole list again")
     }
 
     @Test

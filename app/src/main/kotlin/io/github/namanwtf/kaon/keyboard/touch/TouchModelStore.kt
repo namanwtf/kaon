@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.namanwtf.kaon.ime.SaveScheduler
 import io.github.namanwtf.kaon.ime.ThreadSaveScheduler
 import io.github.namanwtf.kaon.ime.UserDictionaryStore
+import io.github.namanwtf.kaon.vault.LearnedDataDamaged
 import io.github.namanwtf.kaon.vault.SealedFile
 import io.github.namanwtf.kaon.vault.SealedFormat
 import java.io.File
@@ -19,8 +20,10 @@ import java.nio.file.StandardCopyOption
  *
  * The bytes go in and out through [readBytes] and [writeBytes] only: [get] passes a [SealedFile]'s, so the keyboard's file is
  * encrypted; a store built directly (tests) keeps it plain. The format inside is [TouchModel.serialize]'s either way. A file
- * that cannot be read now (held, see [SealedFile]) leaves the model empty: the keys learn in memory, and every save is refused
- * (kept for the next change) so the file is never written over; it is read again by the next process.
+ * that cannot be read now (held: the Keystore failed, see [SealedFile], or reading the file failed) leaves the model empty:
+ * the keys learn in memory, and every save is refused (kept for the next change) so the file is never written over; it is
+ * read again by the next process. Only a file that is missing, too large or damaged ([LearnedDataDamaged], or not the
+ * model's format) starts fresh and is replaced at the next save.
  *
  * Thread safety: all methods may be called from any thread.
  */
@@ -43,6 +46,9 @@ class TouchModelStore(
     private var pendingSave: Runnable? = null
     private var loadStarted = false
     private var resets = 0L
+
+    /** The file is there but could not be read in this run: it is never written over (until a [reset] deletes it). */
+    private var held = false
 
     /** True once the file was read (or found missing); nothing is learned before, so a late read cannot overwrite it. */
     @Volatile
@@ -67,15 +73,21 @@ class TouchModelStore(
             loadStarted = true
         }
         val epoch = synchronized(lock) { resets }
+        val f = file
+        var hold = false
         val bytes = try {
-            val f = file
             // a sealed file is the model plus the seal's header, nonce and tag
             if (f.isFile && f.length() <= TouchModel.MAX_FILE_BYTES + SealedFormat.OVERHEAD) readBytes(f) else null
+        } catch (_: LearnedDataDamaged) {
+            null // can never be opened again: start fresh, the next save replaces it
         } catch (_: Exception) {
+            // there, but not readable now (the Keystore or the storage failed): never written over in this run
+            hold = f.exists()
             null
         }
         synchronized(lock) {
             if (loaded) return
+            if (hold && epoch == resets) held = true
             if (bytes != null && epoch == resets) {
                 try {
                     model.load(bytes)
@@ -104,7 +116,7 @@ class TouchModelStore(
             val snapshot = synchronized(lock) {
                 pendingSave?.run()
                 pendingSave = null
-                if (!dirty || !loaded) return
+                if (!dirty || !loaded || held) return // a held file: kept dirty, never written over
                 dirty = false
                 model.snapshot()
             }
@@ -135,6 +147,7 @@ class TouchModelStore(
                 pendingSave?.run()
                 pendingSave = null
                 dirty = false
+                held = false // the user asked for it to go: nothing is left to protect
                 model.clear()
                 file.delete()
                 File(dir, FILE_NAME + TMP_SUFFIX).delete()
@@ -168,6 +181,11 @@ class TouchModelStore(
             instance ?: SealedFile.of(context, LABEL, TouchModel.HEADER).let { s ->
                 TouchModelStore(File(context.applicationContext.filesDir, "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
             }.also { instance = it }
+        }
+
+        /** Puts [store] in place of the one of the process, or with null lets [get] build it again (tests only). */
+        internal fun replaceForTests(store: TouchModelStore?) {
+            synchronized(this) { instance = store }
         }
 
         /** What the sealed file is bound to (see [io.github.namanwtf.kaon.vault.Vault.labelOf]). */

@@ -488,6 +488,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         touch.enabled = prefs.learnTouch
         touch.recording = prefs.learnTouch && profile.composing && !profile.isPassword && !profile.noSuggestions && !logic.incognito
         provider.onLearnNames(prefs.learnNames)
+        provider.onLearnTouch(prefs.learnTouch)
 
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
         val gc = GestureConfig.from(prefs, profile)
@@ -598,7 +599,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         applyLanguageToLogic()
         emoji.languageChanged()
         val ic = currentInputConnection
-        logic.startInput(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile)
+        // the same field goes on: a half-typed personal detail is not counted as a use (only leaving the field or its action is)
+        logic.startInput(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile, sameField = true)
         keyboardView?.resetShift()
         refreshLayout()
         applyToolbar()

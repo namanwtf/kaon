@@ -37,14 +37,26 @@ its own rule: it never stores email addresses, numbers or web addresses as words
 
 Never kept as a personal detail:
 
+* In any field: a number in the shape of a US social security number, three digits, two and four joined by dashes
+  (`123-45-6789`), wherever it is in the value.
 * In a phone field, a phone number must have 9 to 15 digits, with a `+` only at the start and only spaces, dashes, dots,
   slashes or brackets between the digits. Refused: **8 digits or fewer**, whatever is between them (a one-time code:
   `123456`, `1234 5678`); **12 digits or more without a `+` at the start** (an ID, account or card number: `123456789012`);
-  and anything **card-shaped**: three or four groups of four digits separated by spaces or dashes, optionally followed by a
+  **9 to 11 digits without a `+` at the start unless they are shaped like a phone number**, which is only: 10 digits
+  starting with 6, 7, 8 or 9 (a mobile number in India, `98765 43210`); 10 or 11 digits starting with one trunk prefix `0`
+  (`011 2345 6789`, `098765 43210`, `020 7946 0958`); or 10 digits whose first and fourth digits are 2 to 9 (the North
+  American shape, `212 555 0123`). So any 9 digits (`98765 4321`), a bank routing number (`021000021`) or an 11-digit
+  account number (`12345678901`) is refused; with a `+` and the country code in front, 9 to 15 digits are kept as before.
+  And anything **card-shaped**: three or four groups of four digits separated by spaces or dashes, optionally followed by a
   last group of one to four digits (`4111 1111 1111 1111`, `4111-1111-1111-111`), whether or not it passes the Luhn check.
-* In an email or address field: card numbers (12 to 19 digits that pass the Luhn check, spaces or dashes between them
-  allowed), IBAN-shaped account numbers, runs of 12 or more digits, and tokens (20 or more letters and digits in a row that
-  mix both, such as keys and hashes).
+* In an email or address field:
+  * **card numbers anywhere in the value**: in every row of digits with single spaces, dashes or dots between its groups,
+    every stretch of 12 to 19 digits in a row is given the Luhn check, wherever it starts and ends, so a card number with an
+    expiry date or security code after it (`4111 1111 1111 1111 12 27`), or other digits before it, is still found;
+  * **IBANs anywhere in the value**: two letters, two digits and 11 to 30 more letters or digits (15 to 34 in all), whole or
+    in groups split by single spaces, starting a word, that pass the IBAN check (ISO 13616, remainder 1 modulo 97), such as
+    `Acct DE89 3704 0044 0532 0130 00`; and a value that is IBAN-shaped as a whole, checked or not;
+  * runs of 12 or more digits, and tokens (20 or more letters and digits in a row that mix both, such as keys and hashes).
 
 ## How it is encrypted
 
@@ -73,8 +85,11 @@ Envelope encryption, so that a save costs no trip to secure hardware:
 ### Moving from 0.1.8
 
 The plain files of 0.1.8 (`userdict_<language>.txt`, plain emoji values) are read the first time they are needed, merged
-with anything already encrypted, written encrypted by the next ordinary save, and only then deleted. Nothing is lost; if the
-encrypted copy cannot be written yet, the plain file stays until it can. A plain `touch_model.txt` written before it was
+with anything already encrypted, written encrypted by the next ordinary save, and only then deleted. Every plain
+`userdict_<language>.txt` is moved this way, not only the languages you type in now: when the learned words are first opened
+after the update, each plain file is read once, in the background (on the thread that does the encryption, never the main
+thread), and saved encrypted, so no plain copy of a language you no longer use stays behind. Nothing is lost; if the
+encrypted copy cannot be written yet, or that language's encrypted file is held (below), the plain file stays until it can. A plain `touch_model.txt` written before it was
 encrypted (test builds of 0.1.9) is read as it is and written back encrypted in its place at once, but only if it is exactly
 that format (valid text starting with the line `KAON-TOUCH 1`); anything else is a damaged file and starts fresh.
 
@@ -96,8 +111,10 @@ that format (valid text starting with the line `KAON-TOUCH 1`); anything else is
   learned again). If the file itself keeps failing to be read while the key is ready, it is read again only after a pause
   of 30 seconds at first, doubling up to 10 minutes, not at every field. Until then the settings say it cannot be read, and
   export and import stop. How you type is simpler: a held `touch_model.txt` is never written over while Kaon runs, the keys
-  learn in memory meanwhile, from the standard edges, and the file is read again when Kaon next starts. Resetting how you
-  type, or clearing everything learned, deletes the file; it may be written again after that.
+  learn in memory meanwhile, from the standard edges, and the file is read again when Kaon next starts. The same holds when
+  the storage itself fails to read the file for a moment (an input or output error): only a file that is missing, or that
+  was read and is damaged, starts fresh. Resetting how you type, or clearing everything learned, deletes the file; it may be
+  written again after that.
 * **The Keystore says it has no key** (it was reset, or the files were copied to another phone): a new data key is made at
   once, the old wrapped one is kept, and every older file starts fresh, empty, replaced at its next save. A kept key is never
   written over: the first is `vault.key.old`, later ones `vault.key.old.1` and `vault.key.old.2`; only when all three are
@@ -167,8 +184,17 @@ recent apps screenshot. Asking to remove one keeps only a fingerprint of it in t
 of a SHA-256 hash of the kind and the value with a random salt that is new in every process), never the value or its masked
 form, so the question comes back about the same detail even if the list changed meanwhile. Each has a Remove button; **Clear learned words** at the bottom forgets all of it, how you type included. A row **How you type** opens Settings,
 Typing, where *Learn how you type* and *Learn names and places* are switched off, and where **Reset how you type** forgets
-where your taps land, for every screen size, and nothing else. If something
+where your taps land, for every screen size, and nothing else (the file is deleted in the background, never on the main
+thread). A word or detail removed here is written to the encrypted file at once, in the background, not 30 seconds later, so
+it is gone from the storage even if Kaon is stopped right after. The search box's text is not saved: it is cleared when the
+screen is made again (on a fold or an unfold, or after Android ends the app in the background). If something
 cannot be read right now the list says so ("cannot be listed right now") instead of showing nothing.
+
+Two things kept with the learned words are not listed, so they cannot be removed one by one: how often a name came after a
+word (the `N` lines of a language's file, such as "after `hi`, a name came next this often": the word and two counts, never
+a name), and which dictionary words you chose (picked from the suggestion bar, swiped, or kept by undoing a correction: the
+word and a flag). For a learned word that is listed, removing it removes its `N` line too. **Clear learned words** removes
+them all.
 
 On the keyboard, holding a learned email address, phone number or address on the suggestion bar forgets it, as holding a
 learned word does.
@@ -199,7 +225,10 @@ key included.
   text from elsewhere. Leaving a field without its action takes the value as Kaon last read it, so a change made after that
   read is not learned. A learned value you pick from the bar counts as a use.
 * Each value counts at most once per visit of a field, however often it is committed there, and is kept only when it has
-  been seen twice; a value seen once is held in memory only, never written.
+  been seen twice; a value seen once is held in memory only, never written. Hiding the keyboard and showing it again in the
+  same field is the same visit: what was there when it hid is compared with what is there when it shows, so text pasted or
+  filled in while it was hidden is text from elsewhere and nothing more is learned from that visit. Switching the language
+  with the field open is not a new visit either and counts no use.
 * **Search fields** (whose action is Search or Go) neither learn nor offer, and web address fields are not personal-detail
   fields at all.
 * **While the phone is locked** (`KeyguardManager.isKeyguardLocked` or `isDeviceLocked`), nothing is learned or offered.
