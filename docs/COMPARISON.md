@@ -11,7 +11,7 @@ read through search summaries (marked **(S)**) because those sites could not be 
 marked **?** could not be verified and is left open rather than guessed. **N\*** means nothing was found in the source code,
 not a statement by the project.
 
-Key: **Y** yes · **N** no · **P** partly · **0.1.9** coming in Kaon 0.1.9 · **?** not verified
+Key: **Y** yes · **N** no · **P** partly · **?** not verified
 
 | | Kaon | Gboard | SwiftKey | Samsung | HeliBoard | FlorisBoard | FUTO | AnySoftKeyboard | CleverKeys | Urik |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -25,8 +25,8 @@ Key: **Y** yes · **N** no · **P** partly · **0.1.9** coming in Kaon 0.1.9 · 
 | Hinglish with its own dictionary | Y [1] | Y [20] | Y [30] | ? | P, layout only [4] | N\* | P, name only [11] | N [12] | N\* | N\* |
 | Slide from backspace deletes word by word | Y [1] | Y [18] | Y [28] | ? | Y [4] | Y [7] | Y [11] | P [12] | P [13] | Y [14] |
 | Drag the space bar to move the cursor | Y [1] | Y [18] | P, hold space [28] | Y [34] | Y [4] | Y [7] | Y [11] | Y [12] | Y [13] | Y [14] |
-| Split keyboard on big screens | 0.1.9 [1] | Y [19] | Y [26] | Y [33] | Y [4] | N\* [7] | Y [11] | Y [12] | N\* [13] | Y [14] |
-| Learned words encrypted on the phone | 0.1.9 [1] | ? | ? | ? | N\* [4] | N\* [7] | N\* [11] | N\* [12] | P, backups only [13] | Y [14] |
+| Split keyboard on big screens | Y, since 0.1.9 [1] | Y [19] | Y [26] | Y [33] | Y [4] | N\* [7] | Y [11] | Y [12] | N\* [13] | Y [14] |
+| Learned words encrypted on the phone | Y, since 0.1.9 [1] | ? | ? | ? | N\* [4] | N\* [7] | N\* [11] | N\* [12] | P, backups only [13] | Y [14] |
 | No background work | Y [1] | N [16][24] | N [27] | ? | P [3] | Y\* [6] | P [9][10] | Y\* [12] | ? | ? |
 | Clipboard history | N, by design [1] | Y | Y | Y | Y [2] | Y [7] | Y [11] | ? | Y [13] | Y [14] |
 | Signed releases outside the app stores | Y [1] | N\* | N\* | N\* | Y [2] | Y [5] | Y [8] | P, F-Droid [12] | Y [13] | P, F-Droid [14] |
@@ -68,7 +68,6 @@ Key: **Y** yes · **N** no · **P** partly · **0.1.9** coming in Kaon 0.1.9 · 
 * Six of the open-source keyboards here have no `INTERNET` permission at all; Kaon holds it for updates and the speech model.
 * Gboard and SwiftKey are far more mature: more languages, proven swipe typing, typing in several languages at once.
 * HeliBoard, AnySoftKeyboard, CleverKeys and Urik suggest in more than one language at once; Kaon in one at a time.
-* Most of the others already ship a split keyboard (Kaon's comes in 0.1.9), and Urik already encrypts learned words.
 * Clipboard history is left out of Kaon on purpose; most others have it.
 * Kaon is young and has had little real-phone testing, swipe typing is opt-in, and it is not on F-Droid yet.
 

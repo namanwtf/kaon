@@ -73,7 +73,7 @@ the background, under the GPL. **We found no other keyboard with all of these.**
 | No internet permission | ❌ only when you tap | ❌ | ❌ | ✅ | ✅ | ✅ |
 | Typing in two languages at once | ❌ | ✅ | ✅ | ✅ | ? | ? |
 | Clipboard history | ❌ by design | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Split keyboard | coming in 0.1.9 | ✅ | ✅ | ✅ | ❌ | ✅ |
+| Split keyboard | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
 
 ✅ yes · 🟡 partly · ❌ no (for a closed keyboard: not in its help pages; for an open one: not in its source) · ? not verified. Checked 7 December 2026 against each keyboard's own repository or help pages;
 the full table with all ten keyboards, notes and sources is in [docs/COMPARISON.md](docs/COMPARISON.md). Where others are
@@ -86,10 +86,11 @@ ahead, the table says so: Gboard and SwiftKey are far more mature, and six open-
 * 🔋 **Zero background battery.** No services, scheduled jobs, alarms, wake locks or polling. The speech and swipe models are
   in memory only while you use them.
 * ⌫ **Fewer taps.** Slide left from backspace to delete word by word, and drag the space bar to move the cursor.
-* 📱 **Made for foldables.** A narrower, centred keyboard on the big inner screen, the full width on the cover screen, and
-  rebuilt in place when you fold or unfold.
+* 📱 **Made for foldables.** A split keyboard on the unfolded inner screen, one half under each thumb, the full width on the
+  cover screen, and rebuilt in place when you fold or unfold.
 * 🌏 **34 layouts for 33 languages**, including Hindi and Hinglish (Hindi in English letters).
-* 🎨 **Calm Material 3 design** in light and dark, with Kaon's own colours or your wallpaper's, and pure black for OLED.
+* 🎨 **24 themes**, every one checked for readable text: Kaon's own colours or your wallpaper's, solid colours, soft
+  gradients, high contrast, textures, or your own photo, dimmed and softened. Calm Material 3 design, pure black for OLED.
 * 🔓 **Open source** (GPL-3.0), built in public CI, with signed releases you can check yourself.
 
 Kaon is an Android keyboard written from scratch: its own input method, layouts, prediction engine, swipe decoder, gestures,
@@ -152,16 +153,19 @@ typing in two languages at once: [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md).
   <img src="docs/images/tablet-light.webp" width="640" alt="On a tablet-sized screen the keyboard is narrower and centred">
 </p>
 
-On a tablet or the unfolded inner screen of a foldable, the keyboard is narrower and centred (*Comfortable*), or kept under
-one thumb on the left or right. *Full* is the edge-to-edge keyboard as before. Phones and the cover screen always use the full
-width, and the keyboard is rebuilt in place when you fold or unfold. Details: [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).
+On the unfolded inner screen of a foldable, and a tablet held sideways, the letters split into two halves, one under each
+thumb (*Split keyboard*: Automatic). G and V are on both halves, each half has its own space key, and swipe typing works across
+the gap. Where it stays whole, the keyboard is narrower and centred (*Comfortable*), or kept under one thumb on the left or
+right; choosing one-handed mode or a width keeps it whole. *Full* is the edge-to-edge keyboard as before. Phones and the cover
+screen always use the full width, and the keyboard is rebuilt in place when you fold or unfold. Details:
+[docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).
 
 ### Settings
 
 <p align="center"><img src="docs/images/strip-settings.webp" width="520" alt="Kaon's settings home screen, and searching the settings for dark"></p>
 
-A settings app with search, a live keyboard preview for themes, key height, one-handed mode, a number row, vibration and
-sound, a page that explains what Kaon does in the background, and *Typing stats*: plain totals such as words typed and taps
+A settings app with search, a theme gallery drawn as live keyboards ([docs/THEMES.md](docs/THEMES.md)), key height,
+one-handed mode, a number row, vibration and sound, a page that explains what Kaon does in the background, and *Typing stats*: plain totals such as words typed and taps
 saved, kept on your phone and never the words themselves ([docs/STATS.md](docs/STATS.md)). When a release changes a default,
 there is a setting that brings the old behaviour back.
 
@@ -188,7 +192,7 @@ disk. There is no clipboard history and nothing watches the clipboard.
 
 * **Learning stays on the phone, encrypted.** Learned words and names, where your taps land on the keys (*Learn how you
   type*), and the email addresses, phone numbers and addresses you used twice in fields made for them live in Kaon's private
-  storage, encrypted (AES-256-GCM with a key in the phone's secure hardware), and are not backed up (`allowBackup` is off).
+  storage, encrypted (AES-256-GCM with a key kept by Android's Keystore), and are not backed up (`allowBackup` is off).
   Settings, Privacy, See what Kaon has learned lists them: remove one or clear them all; how you type is reset in Settings,
   Typing. Nothing is learned in password fields, in fields that ask for private typing (incognito), or while *Never learn* is
   on. Long-press a learned suggestion to forget it. What is protected and what is not: [docs/PRIVACY.md](docs/PRIVACY.md).
@@ -288,10 +292,13 @@ Why Kaon is built the way it is, decision by decision: [docs/DECISIONS.md](docs/
 | [docs/DECISIONS.md](docs/DECISIONS.md) | The decisions taken while building Kaon, and why |
 | [docs/EMOJI.md](docs/EMOJI.md) | The emoji panel and suggestions: what you see, where the data comes from, the rules |
 | [docs/GESTURES.md](docs/GESTURES.md) | Every gesture, its switches and the rules that tell them apart |
+| [docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md) | Learn how you type and learn names and places: what is learned, from what, and how it is measured |
 | [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md) | Typing in more than one language: the plan and the first step that is built |
 | [docs/SETTINGS.md](docs/SETTINGS.md) | For contributors: the settings registry, search and the background page |
+| [docs/PRIVACY.md](docs/PRIVACY.md) | What Kaon keeps, how it is encrypted, what that protects against, and how to see and delete it |
 | [docs/STATS.md](docs/STATS.md) | Typing stats: what is counted, what is not, and what it costs |
 | [docs/TESTING.md](docs/TESTING.md) | Unit tests, emulator tests, the minified-build check and the screenshot tours |
+| [docs/THEMES.md](docs/THEMES.md) | The 24 themes, how each is checked for readable text, and your own photo |
 | [docs/UPDATES.md](docs/UPDATES.md) | The in-app updater: what goes over the network and how a download is checked |
 | [docs/VOICE.md](docs/VOICE.md) | Voice typing: setup, the engine, privacy, memory, languages and building |
 | [CHANGELOG.md](CHANGELOG.md) | What each release changed, and its known limits |

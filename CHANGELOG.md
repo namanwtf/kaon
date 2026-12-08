@@ -1,5 +1,101 @@
 # Changelog
 
+## 0.1.9
+
+Kaon learns how you type, privately, splits in two on your unfolded phone, and gets a theme gallery. Everything that worked
+in 0.1.8 still works. Every new default has a setting that brings back the 0.1.8 behaviour, and a setting you chose yourself
+is kept. As before, nothing here has been tried on a real phone yet; it is checked by unit tests and by the emulators in CI.
+
+### Added
+
+- **A split keyboard for foldables and tablets.** On the unfolded inner screen of a book-style foldable, upright or sideways,
+  the letters split into two halves, one under each thumb, with a calm empty middle. The cover screen, phones (also held
+  sideways) and a tablet held upright stay whole. Each half keeps its place on the whole keyboard, so the rows keep their
+  stagger, and each half is at most 300 dp wide. The keys the middle cuts through (G and V on QWERTY) are on both halves,
+  and each half has its own space key. Swipe typing works within a half and across the gap. So do flick-up words, swipe
+  down for symbols, the backspace slide, long-press menus and the trackpad, on both halves. Number pads and the emoji panel
+  stay whole. Settings: Appearance, **Split keyboard**:
+  - **Automatic** (default) splits only where nothing you chose says otherwise. While one-handed mode is on, or **Keyboard
+    width on big screens** is Left, Right or Full, the keyboard stays whole and is placed as in 0.1.8. So if you set
+    either of those in 0.1.8, nothing moves after the update. Turn one-handed mode off and choose Comfortable to get the
+    split, or choose Always on big screens.
+  - **Always on big screens** splits every big screen, in both orientations.
+  - **Off** is exactly the 0.1.8 keyboard.
+
+  **Repeat the middle keys** (on) puts G and V on both halves; off gives each to the half that holds more of it.
+- **A theme gallery.** Settings, Appearance, **Themes** has 24 themes in eight families. Each theme is drawn as a small
+  live keyboard, and the Appearance page has a short row of themes to try. The families:
+  - Kaon and Material You, each as in 0.1.8 plus two new variants;
+  - six solid colours, light and dark;
+  - four soft gradients;
+  - black, and black with outlines;
+  - two high-contrast themes;
+  - four textures drawn in code: dunes, starlight, tide and linen;
+  - your own photo, with **Dim photo** (20 to 80 %) and **Soften** (Light, Medium or Strong).
+
+  You can also choose key borders, key corners and the gap between keys. Every theme is checked so its text stays readable:
+  key letters, the space bar's name, the suggestion bar's quieter words and the emoji panel's titles.
+
+  A photo theme picks light or dark keys from the photo itself, and dimming never flips them. The photo is copied into
+  Kaon's own storage and never backed up or sent anywhere. It is deleted when you leave the theme pages with another theme
+  chosen, or tap **Remove photo**. It is decoded off the main thread, and Kaon lets go of it while the keyboard is hidden.
+
+  Until you choose a theme, Kaon looks exactly as in 0.1.8, with Material You and pure black as before.
+- **Kaon learns how you type** (Settings, Typing, **Learn how you type**, on). It learns where your taps land on each letter
+  key and moves the edge between two neighbouring letters towards where you really tap, by at most a quarter of a key. The
+  middle half of every key always stays that key. It learns only from words you clearly meant: real words, typed without a
+  correction, a backspace or a suggestion instead. It keeps one profile per screen size and key arrangement, so the cover
+  screen, the inner screen and the split keyboard each learn on their own. **Reset how you type** forgets it. Off is exactly
+  0.1.8.
+- **Kaon learns names and places you use** (Settings, Typing, **Learn names and places**, on). A name you keep typing after
+  the same word ("with Priya", "in Pune") is offered there next time. Off is exactly 0.1.8.
+- **Kaon learns your email addresses, phone numbers and postal addresses** (Settings, Privacy, **Learn email addresses,
+  phone numbers and addresses**, on).
+  - Learned only in fields made for them, only from what you typed on the keys yourself, and only after you have used the
+    same value twice. Nothing is learned from a visit to a field where anything was pasted, autofilled or put in by the app.
+  - Offered on the suggestion bar only in matching fields, or after you type `@` in an ordinary text field.
+  - Never learned or offered while the phone is locked, in search fields, in password or incognito fields, or while
+    **Never learn** is on.
+  - Never kept: one-time codes, card numbers (also with an expiry date or code after them), IBANs anywhere in the text,
+    social security numbers, ID or account numbers and long tokens. A phone number needs a `+` and its country code, or
+    must look like a phone number (in India, 10 digits starting with 6 to 9, or a leading 0).
+  - **Delete email addresses, phone numbers and addresses** forgets them all and keeps your words. Holding one on the
+    suggestion bar forgets it.
+- **See what Kaon has learned** (Settings, Privacy) lists your learned words, names and places, the corrections you undid,
+  and your email addresses, phone numbers and addresses. Details are hidden until you tap one. While one is shown in full,
+  the screen is kept out of screenshots and the recent apps view. Each can be removed on its own, and **Clear learned
+  words** forgets everything, how you type included.
+
+### Changed
+
+- **What Kaon learns is now encrypted on the phone.** This covers your learned words, word pairs and undone corrections; the
+  new personal details and touch data; and your recent emoji. They are encrypted with AES-256-GCM under a key that Android's
+  Keystore protects. Your 0.1.8 words are moved over at the first start, and the plain file is deleted only once the
+  encrypted copy is written, also for languages you no longer use. Nothing is lost. If the Keystore cannot be reached for a moment, Kaon keeps typing with the
+  built-in dictionary and tries again; it never overwrites what it could not read. Your settings and the theme photo are not
+  encrypted. As before, none of it is backed up or moved to a new phone. See docs/PRIVACY.md for what this does and does not
+  protect against.
+- The hint grey of the Kaon light look is a little darker (#68729A to #626C93), because it was hard to read on its bar
+  (4.1:1). This is the only colour of 0.1.8 that changed.
+
+### The Kaon Voice add-on
+
+- Nothing changed in the add-on. It is released again as 0.1.9 so that its version matches the keyboard's.
+
+### Known limits
+
+- Not yet tried on a real phone:
+  - where the split starts on your foldable (it decides from the window size, and the inner screen's exact size must be
+    checked);
+  - how the halves feel under your thumbs;
+  - whether learned key edges help;
+  - how long the plain colour shows before a photo theme comes back;
+  - personal details in real apps (some apps change what you type as you type, which stops learning for that visit).
+- The split keyboard does not use the hinge posture: a half-open phone splits or not by its window size, like an open one.
+- A slide from the right half's backspace across the gap counts the gap as key steps.
+- If the Keystore fails while your touch data is being read, keys learn in memory only until the next start.
+- Learned names and places, like the emoji phrases, are English-shaped: they follow the word before a name.
+
 ## 0.1.8
 
 Fixes for what you found on the phone in 0.1.7: voice typing that hears you only up close, a backspace slide that took
