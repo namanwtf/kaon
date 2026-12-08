@@ -116,8 +116,8 @@ android {
         applicationId = "io.github.namanwtf.kaon"
         minSdk = 26
         targetSdk = 37
-        versionCode = 110
-        versionName = "0.1.10"
+        versionCode = 111
+        versionName = "0.1.11"
         if (!splitAbis) {
             ndk { abiFilters += kaonAbis }
         }
@@ -273,6 +273,8 @@ dependencies {
 // tasks skip it). `-Pkaon.benchBaseline=update` makes the new numbers the baseline of the regression check.
 val kaonBenchRequested = gradle.startParameter.taskNames.any { it == "kaonBench" || it.endsWith(":kaonBench") }
 tasks.withType<Test>().configureEach {
+    // the Robolectric tests load several Android versions into one worker; 512 MB (Gradle's default) ran out in CI
+    maxHeapSize = "2g"
     if (name == "testDebugUnitTest" && kaonBenchRequested) {
         filter.includeTestsMatching("io.github.namanwtf.kaon.bench.*")
         systemProperty("kaon.bench", "run")

@@ -119,7 +119,7 @@
     <string name="ui_side_left">Left</string>
     <string name="ui_side_right">Right</string>
     <string name="ui_ap_big_width">Keyboard width on big screens</string>
-    <string name="ui_ap_big_width_summary">On a tablet or the unfolded inner screen of a foldable, keys that stretch across the whole width are far apart. Comfortable keeps them at a good size in the middle; Left and Right keep them under one thumb; Full is the keyboard edge to edge as it has always been. Phones and the cover screen always use the full width. The empty areas beside the keyboard are part of the keyboard\'s window: touches there do not reach the app underneath.</string>
+    <string name="ui_ap_big_width_summary">On a big screen, keys that stretch across the whole width are far apart. Comfortable keeps them at a good size in the middle; Left and Right keep them under one thumb; Full is the keyboard edge to edge as it has always been. It applies where the keyboard is whole on a big screen: a tablet held upright under Automatic, and every big screen with Split keyboard Off. Where the keyboard is split, such as on the unfolded inner screen of a foldable, the halves go to the edges instead. Phones and the cover screen always use the full width. The empty areas beside the keyboard are part of the keyboard\'s window: touches there do not reach the app underneath.</string>
     <string name="ui_bs_full">Full</string>
     <string name="ui_bs_comfortable">Comfortable</string>
     <string name="ui_bs_left">Left</string>

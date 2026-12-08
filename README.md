@@ -59,26 +59,6 @@ work" still offers 😴 at "work". **The other open-source keyboards we checked 
 Offline voice typing, open-source swipe typing, words you flick up and phrase emoji, with no account and nothing running in
 the background, under the GPL. **We found no other keyboard with all of these.**
 
-## How Kaon compares
-
-| | Kaon | Gboard | SwiftKey | HeliBoard | FlorisBoard | FUTO |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Open source | ✅ | ❌ | ❌ | ✅ | ✅ | 🟡 source-first |
-| Words on keys you flick up | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Offline voice typing built in | ✅ many languages | 🟡 some Pixels | ❌ | ❌ | ❌ | 🟡 English, others imported |
-| Emoji for whole phrases | ✅ English | ? | ? | ❌ | ❌ | ❌ |
-| Open-source swipe typing | ✅ opt-in | ❌ | ❌ | 🟡 closed library | ✅ | 🟡 source-first |
-| Hinglish dictionary | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Sends no usage data | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| No internet permission | ❌ only when you tap | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Typing in two languages at once | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| Clipboard history | ❌ by design | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Split keyboard | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
-
-✅ yes · 🟡 partly · ❌ no (for a closed keyboard: not in its help pages; for an open one: not in its source) · ? not verified. Checked 7 December 2026 against each keyboard's own repository or help pages;
-the full table with all ten keyboards, notes and sources is in [docs/COMPARISON.md](docs/COMPARISON.md). Where others are
-ahead, the table says so: Gboard and SwiftKey are far more mature, and six open-source keyboards never go online at all.
-
 ## Also in Kaon
 
 * 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, no clipboard history. Kaon only
@@ -159,8 +139,9 @@ typing in two languages at once: [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md).
 
 On the unfolded inner screen of a foldable, and a tablet held sideways, the letters split into two halves, one under each
 thumb (*Split keyboard*: Automatic). G and V are on both halves, each half has its own space key, and swipe typing works across
-the gap. Where it stays whole, the keyboard is narrower and centred (*Comfortable*), or kept under one thumb on the left or
-right; choosing one-handed mode or a width keeps it whole. *Full* is the edge-to-edge keyboard as before. Phones and the cover
+the gap. It splits whatever the display size, one-handed mode or width; Settings says what the keyboard last decided, and
+why. Where it stays whole (a tablet held upright, or with *Split keyboard* Off), the keyboard is narrower and centred
+(*Comfortable*), or kept under one thumb on the left or right. *Full* is the edge-to-edge keyboard as before. Phones and the cover
 screen always use the full width, and the keyboard is rebuilt in place when you fold or unfold. Details:
 [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).
 
