@@ -242,4 +242,52 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     }
 
     fun compositionRange(): Pair<Int, Int> = compStart to compEnd
+
+    /** What the field's own copy and cut put on the clipboard and its paste takes from it (a field's clipboard, for tests). */
+    var clipboard: String? = null
+
+    /** False models a field without the context-menu commands (select all, cut, copy, paste). */
+    var contextMenuWorks = true
+    val contextActions = ArrayList<Int>()
+
+    override fun selectionAction(action: Int): Boolean {
+        contextActions += action
+        if (!contextMenuWorks) return false
+        when (action) {
+            TextEditor.ACTION_SELECT_ALL -> {
+                finishComposingText()
+                selStart = 0
+                selEnd = text.length
+            }
+            TextEditor.ACTION_COPY -> if (selStart < selEnd) clipboard = text.substring(selStart, selEnd)
+            TextEditor.ACTION_CUT -> if (selStart < selEnd) {
+                clipboard = text.substring(selStart, selEnd)
+                text.delete(selStart, selEnd)
+                selEnd = selStart
+            }
+            TextEditor.ACTION_PASTE -> {
+                val c = clipboard ?: return true
+                finishComposingText()
+                text.replace(selStart, selEnd, c)
+                selStart += c.length
+                selEnd = selStart
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    /** Home and End: the start or end of the text's own line. */
+    override fun moveToLineEdge(end: Boolean): Boolean {
+        finishComposingText()
+        var p = selStart
+        if (end) {
+            while (p < text.length && text[p] != '\n') p++
+        } else {
+            while (p > 0 && text[p - 1] != '\n') p--
+        }
+        selStart = p
+        selEnd = p
+        return true
+    }
 }

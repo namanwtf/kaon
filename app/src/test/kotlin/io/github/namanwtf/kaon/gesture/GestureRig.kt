@@ -50,6 +50,7 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     override fun onTrackpadStart() { log += "trackStart" }
     override fun onTrackpadMove(columns: Int, rows: Int) { log += "track:$columns,$rows"; moves += columns to rows }
     override fun onTrackpadEnd() { log += "trackEnd" }
+    override fun onTrackpadSelect() { log += "trackSelect" }
     val moves = ArrayList<Pair<Int, Int>>()
 
     // slide left from backspace: each unit stands for a 4-char word, the text holds [slideWords] of them

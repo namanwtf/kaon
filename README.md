@@ -102,7 +102,16 @@ suggestion bar with your thumb; the word rises above the key while your finger i
 **Slide left from backspace** to delete one word per key you cross. **Swipe down** on a key for its number or symbol, and
 **drag the space bar** to move the cursor. Swipe left to delete a word is there too, off until you switch it on.
 **Swipe typing** with Kaon's own open-source engine is off by default and opt-in: Settings, Gestures and swipe typing.
+Put a second finger down while you drag the space bar (or hold shift and drag it) to **select text** instead.
 Every gesture has its own switch, and *Gesture sensitivity* makes them lighter or firmer. Details: [docs/GESTURES.md](docs/GESTURES.md).
+
+### Editing
+
+**Undo and redo** for everything you type, a word, a run of backspaces, a correction, a pick or a paste at a time, kept in
+memory for the field you are in and never in password fields. The toolbar (*Show toolbar button*) gets **editing keys** in
+place of the letters: arrows, Home and End, select, select word, select all, copy, cut and paste (the app's own), undo and redo.
+You choose and order the toolbar's buttons, including paste, one-handed mode and incognito; *Classic toolbar* keeps the toolbar of
+0.1.13. Details: [docs/EMOJI.md](docs/EMOJI.md), [docs/GESTURES.md](docs/GESTURES.md).
 
 ### Emoji
 

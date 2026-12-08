@@ -50,7 +50,10 @@ flags such as whether the microphone was asked for, the emoji font support cache
 phone can draw), the downloaded voice model and update files. The photo you chose for a keyboard theme (a resized copy,
 `no_backup/theme/photo.jpg`, and its average colour in `photo.txt`, see [THEMES.md](THEMES.md)) is not encrypted either,
 but it is kept where no backup or device-to-device transfer copies it, and never leaves the phone. The clipboard chip and the words-typed-lately boost are kept
-in memory only, as before: nothing of them is written anywhere.
+in memory only, as before: nothing of them is written anywhere. So is the undo history of the editing tools (0.1.14): one
+field's edits, kept while that field is being typed in and dropped when another field starts or the keyboard hides; none in a
+password field. The editing keys' Copy, Cut and Paste are the field's own commands (the app's copy and paste, as from its
+own menu): the keyboard still never reads or changes the clipboard itself.
 
 Never learned, anywhere: text typed in password fields, in fields that ask for no personalised learning
 (`IME_FLAG_NO_PERSONALIZED_LEARNING`) or no suggestions, and anything while **Never learn** is on. The word dictionary keeps

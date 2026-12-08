@@ -72,6 +72,17 @@ sit in a group that starts closed. Groups today: `typing_fine_tuning` (long-pres
 delete words with its undo; its summary says how many of the two are on, undo counting only while it can act). The gesture cards are
 in the order they always had, and "Hold a key to move the cursor" stays on the space-bar trackpad card.
 
+## Choosing and ordering the toolbar's buttons
+
+Settings, Typing, under "Show toolbar button": "Classic toolbar" (`toolbar_classic`, off) and "Toolbar buttons"
+(`toolbar_items`, an `ActionRow` that opens a dialog). The choice is stored as one comma-separated list of ids in the order shown
+(`ToolbarChoice`: `edit`, `undo`, `redo`, `paste`, `one_handed`, `incognito`, `emoji`, `settings`); never set, it reads as the
+default `edit,undo,redo,emoji,settings`, and an id this version does not know is skipped, so a newer value does no harm. The dialog
+has a check box and up and down buttons per row (each with its own TalkBack label), Done, and Default. "Classic toolbar" shows
+exactly the toolbar of 0.1.13 (Emoji, then Settings) whatever is chosen, and dims "Toolbar buttons". Both rows are dimmed while
+"Show toolbar button" is off (it stays off by default, as since 0.1.7). The trackpad's selecting has its own switch on the
+trackpad card of Gestures ("Select text with the trackpad", `gesture_trackpad_select`, on); see [GESTURES.md](GESTURES.md).
+
 ## "What Kaon does in the background"
 
 Settings, Privacy, `BackgroundScreen`. Every list on it comes from `BackgroundFacts`, and `BackgroundFactsTest` holds the lists

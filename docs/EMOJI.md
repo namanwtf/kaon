@@ -6,7 +6,11 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 ## What the user sees
 
 * **Toolbar.** On the suggestion strip of a normal text field, a small toggle button opens a row of pills: Emoji and Settings
-  (more arrive later). When the strip has no suggestions the same row is shown as the idle state, so the strip is never a
+  (more arrive later; since 0.1.14 the row is chosen and ordered in Settings, Typing, "Toolbar buttons": by default Edit, Undo,
+  Redo, Emoji and Settings, with Paste, One-handed and Incognito to add; "Classic toolbar" brings back exactly the pair of
+  0.1.13). Edit opens the editing keys in place of the letters: arrows, Home and End, Select, Select word, Select all, Copy,
+  Cut, Paste, Undo, Redo, a backspace and a key back to the letters; they follow the split halves and one-handed mode. Undo
+  and Redo take back one word, one run of backspaces, one correction, pick or paste at a time. When the strip has no suggestions the same row is shown as the idle state, so the strip is never a
   blank gap. The strip keeps its height, so the window never jumps. Settings, Typing, "Show toolbar button" (default on in
   0.1.6; off since, as the emoji key on the bottom row, the comma's settings gear and the mic in the suggestion bar took over
   what it offered; switching it on brings it back as it was).

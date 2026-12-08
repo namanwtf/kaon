@@ -375,4 +375,44 @@ class PreferenceCompatibilityTest {
         assertEquals("medium", KaonPrefs.from(context).splitGap)
         file.edit().clear().commit()
     }
+
+    /** Keys new in 0.1.14 for the editing tools (added, never changed later): key to the default an empty store reads. */
+    private val editing014: Map<String, Any> = linkedMapOf(
+        "toolbar_items" to "edit,undo,redo,emoji,settings",
+        "toolbar_classic" to false,
+        "gesture_trackpad_select" to true,
+    )
+
+    @Test
+    fun theEditingToolKeysAreRegisteredWithTheirDefaultsAndTheToolbarSwitchKeepsItsOwn() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in editing014.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        assertEquals("toolbar_items", KaonPrefs.Keys.TOOLBAR_ITEMS)
+        assertEquals("toolbar_classic", KaonPrefs.Keys.TOOLBAR_CLASSIC)
+        assertEquals("gesture_trackpad_select", KaonPrefs.Keys.GESTURE_TRACKPAD_SELECT)
+        val p = KaonPrefs.from(context)
+        assertEquals(editing014["toolbar_items"], p.toolbarItems.joinToString(","))
+        assertEquals(editing014["toolbar_classic"], p.toolbarClassic)
+        assertEquals(editing014["gesture_trackpad_select"], p.gestureTrackpadSelect)
+        // the toolbar itself stays off by default, as since 0.1.7, and the trackpad keeps its own switch
+        assertEquals(false, p.toolbarButton)
+        assertEquals(v015["gesture_trackpad"], p.gestureTrackpad)
+        // a user's choice is kept, in its order; an empty choice is an empty toolbar
+        p.toolbarItems = listOf("settings", "paste")
+        assertEquals("settings,paste", file.getString("toolbar_items", null))
+        assertEquals(listOf("settings", "paste"), KaonPrefs.from(context).toolbarItems)
+        p.toolbarItems = emptyList()
+        assertEquals(emptyList(), KaonPrefs.from(context).toolbarItems)
+        file.edit().putBoolean("gesture_trackpad_select", false).putBoolean("toolbar_classic", true).commit()
+        assertEquals(false, KaonPrefs.from(context).gestureTrackpadSelect, "the user's own choice is kept")
+        assertEquals(true, KaonPrefs.from(context).toolbarClassic, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
 }

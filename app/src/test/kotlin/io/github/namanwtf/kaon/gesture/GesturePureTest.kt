@@ -101,8 +101,10 @@ class GesturePureTest {
     fun aPlainTextFieldGetsTheDefaultGestures() {
         val c = GestureConfig.from(prefs, profile())
         assertEquals(
-            // 0.1.7: the slide from backspace is new and on by default (it did nothing before)
-            GestureConfig(flickUp = true, hints = true, flickDown = true, swipeLeftDelete = false, spaceTrackpad = true, deleteSlide = true),
+            // 0.1.7: the slide from backspace is new and on by default (it did nothing before); 0.1.14: selecting with the
+            // trackpad is new and on by default (a second finger during a drag typed its key before; "Select text with the
+            // trackpad" off brings that back, see TrackpadSelectGestureTest)
+            GestureConfig(flickUp = true, hints = true, flickDown = true, swipeLeftDelete = false, spaceTrackpad = true, deleteSlide = true, trackpadSelect = true),
             c,
         )
     }

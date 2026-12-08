@@ -288,6 +288,7 @@ class InputLogic(
     fun startInput(editor: TextEditor?, profile: InputProfile, sameField: Boolean = false) {
         this.editor?.finishComposingText()
         if (!sameField) personal?.finish(edits)
+        history = editor as? EditHistory
         // what Kaon itself writes is told to the personal-details learning, so that text from elsewhere stands out from it
         this.editor = personal?.let { p -> editor?.let { OwnInsertions(it, p) } } ?: editor
         this.profile = profile
@@ -307,6 +308,7 @@ class InputLogic(
         personal?.finish(edits)
         editor?.takeIf { composing.isNotEmpty() }?.finishComposingText()
         editor = null
+        history = null
         resetTransientState()
         publish(emptyList())
         publishFlickWords(null, emptyList())
@@ -1540,6 +1542,47 @@ class InputLogic(
         }
         winValid = false
         ed.moveCursor(visualSteps, false)
+    }
+
+    // ---- editing commands: undo and redo, the editing keys, selecting with the trackpad ----
+
+    /** The field's undo history, when the keyboard keeps one for it (it is the editor given to [startInput]). */
+    private var history: EditHistory? = null
+
+    fun canUndo(): Boolean = history?.canUndo() == true
+    fun canRedo(): Boolean = history?.canRedo() == true
+
+    /** Takes back the last typing step, word, correction, pick, paste or deletion. False when there is nothing it can take back. */
+    fun undo(): Boolean = history?.takeIf { it.canUndo() }?.let { h -> edit { h.undo() } } ?: false
+
+    /** Puts back what [undo] took back. */
+    fun redo(): Boolean = history?.takeIf { it.canRedo() }?.let { h -> edit { h.redo() } } ?: false
+
+    /**
+     * Runs an editing command ([action], given the field) as one edit: the word being typed is left as it stands (it is not
+     * corrected), and afterwards everything that depended on the old caret is forgotten, as for any other move of the caret.
+     * During a trackpad drag the strip and the capitals wait for its end, as for [moveCursor]. False when no field is attached.
+     */
+    fun edit(action: (TextEditor) -> Boolean): Boolean {
+        val ed = editor ?: return false
+        cancelDeleteSlideForTap()
+        lastWordDeletion = null
+        var done = false
+        ed.batch {
+            if (composing.isNotEmpty()) {
+                replaceComposing()
+                ed.finishComposingText()
+            }
+            done = action(ed)
+        }
+        winValid = false
+        if (cursorBurst) {
+            forgetPosition(ed)
+            burstDirty = true
+        } else {
+            cursorMoved(ed)
+        }
+        return done
     }
 
     private fun matchesOwnState(selStart: Int, selEnd: Int, candStart: Int, candEnd: Int, now: Long): Boolean {
