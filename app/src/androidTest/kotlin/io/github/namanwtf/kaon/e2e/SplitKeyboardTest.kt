@@ -19,7 +19,8 @@ import org.junit.runner.RunWith
  * e2e.yml): the letters are in two halves at the edges with an empty middle, typing on both halves works, Automatic splits
  * a tablet held sideways, and Off brings back the whole 0.1.8 keyboard exactly where the robot computes it. On a phone (the
  * debug job): Automatic never splits. Keys are found through the accessibility tree, which reports the keys where they are
- * drawn; with `-e kaonScreenshots true` a picture of the split keyboard is saved too.
+ * drawn; with `-e kaonScreenshots true` a picture of the split keyboard is saved too. On the tablet leg `wm size` and
+ * `wm density` also emulate an unfolded foldable with a raised display size (it splits) and a phone held sideways (whole).
  */
 @RunWith(AndroidJUnit4::class)
 class SplitKeyboardTest : KeyboardTestBase() {
@@ -89,6 +90,56 @@ class SplitKeyboardTest : KeyboardTestBase() {
         prefs.splitKeyboard = "auto"
         openEditor()
         Waits.until("the keyboard to show two halves") { looksSplit() }
+    }
+
+    /**
+     * Runs [block] on an emulated screen of [size] pixels at [dpi] (`wm size`, `wm density`), and always gives the emulator
+     * its own screen back afterwards. The default density stays the emulator's, so the decision sees a raised display size.
+     */
+    private fun onScreen(size: String, dpi: Int, block: () -> Unit) {
+        device.executeShellCommand("wm size $size")
+        device.executeShellCommand("wm density $dpi")
+        try {
+            device.waitForIdle()
+            block()
+        } finally {
+            closeEditors()
+            device.executeShellCommand("wm density reset")
+            device.executeShellCommand("wm size reset")
+            device.waitForIdle()
+        }
+    }
+
+    /**
+     * The unfolded inner screen of a book-style foldable (2000 x 2296 px, a Tecno Phantom V Fold2's) with Display size
+     * raised: 571 x 656 dp, a smallest width under 600 dp. Automatic splits it, with one-handed mode on (it applies on the
+     * cover screen only).
+     */
+    @Test
+    fun automaticSplitsAnUnfoldedScreenWithARaisedDisplaySize() {
+        assumeTrue("needs the tablet leg's big screen to emulate a foldable", bigScreen())
+        prefs.splitKeyboard = "auto"
+        prefs.oneHanded = true
+        onScreen("2000x2296", 560) {
+            openEditor()
+            Waits.until("the keyboard to show two halves on the emulated unfolded screen") { looksSplit() }
+            assertEquals("the space bar is cut in two", 2, spaceNodes().size)
+        }
+    }
+
+    /** A phone held sideways (2400 x 1080 px) is wide but short: Automatic keeps it whole. */
+    @Test
+    fun automaticKeepsAPhoneHeldSidewaysWhole() {
+        assumeTrue("needs the tablet leg's big screen to emulate a phone", bigScreen())
+        prefs.splitKeyboard = "auto"
+        onScreen("2400x1080", 420) {
+            openEditor()
+            Waits.frames(4)
+            val t = node("t")
+            val y = node("y")
+            assertTrue("whole: T ($t) and Y ($y) side by side", y.left - t.right < 48 * density)
+            assertEquals("one G", 1, nodes("g").size)
+        }
     }
 
     @Test

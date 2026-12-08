@@ -6,8 +6,9 @@ package io.github.namanwtf.kaon.keyboard
  */
 enum class SplitMode(val id: String) {
     /**
-     * Split on the unfolded inner screen of a foldable and on a big screen held sideways (the default), unless the user chose
-     * one-handed mode or a big-screen width other than Comfortable: then the keyboard stays as they set it, as in 0.1.8.
+     * Split on the unfolded inner screen of a foldable and on a big screen held sideways (the default), whatever one-handed
+     * mode and "Keyboard width on big screens" say: those apply where the keyboard is whole (the cover screen, a phone, a
+     * tablet held upright, number pads).
      */
     AUTO("auto"),
 
@@ -38,48 +39,110 @@ enum class WidthClass { COMPACT, MEDIUM, EXPANDED;
 }
 
 /**
- * Whether the keyboard is split, from the window it is in: its width, its height and the display's smallest side, all in dp
- * (never a device name). The same numbers come back after every fold, unfold, rotation and window resize, so the answer
- * follows them by itself.
+ * The screen the keyboard is on: the whole display area it spans, in dp as drawn now ([widthDp] x [heightDp]), and
+ * [sizeScale], how much the user's Display size setting enlarges things (the density now over the phone's default density:
+ * 1 at the default display size, about 1.1 to 1.5 when it is raised, 0.85 when lowered). [widthDp] x [sizeScale] is the
+ * width the screen has at the default display size, which says how big it really is whatever the setting.
+ */
+data class ScreenShape(val widthDp: Float, val heightDp: Float, val sizeScale: Float = 1f) {
+    /** The shorter side at the default display size. */
+    val shortSideDefaultDp: Float get() = minOf(widthDp, heightDp) * sizeScale
+
+    /** The longer side over the shorter one (1 for a square screen). */
+    val aspect: Float get() = if (minOf(widthDp, heightDp) <= 0f) 0f else maxOf(widthDp, heightDp) / minOf(widthDp, heightDp)
+
+    val known: Boolean get() = widthDp > 0f && heightDp > 0f
+}
+
+/** What the split keyboard does on a screen, and why (also shown in Settings: "On this screen: ..."). */
+enum class SplitVerdict(val splits: Boolean) {
+    /** Split. */
+    SPLIT(true),
+
+    /** Whole: Split keyboard is Off. */
+    OFF(false),
+
+    /** Whole: a phone or a foldable's cover screen, upright or sideways. */
+    PHONE_SIZED(false),
+
+    /** Whole: Automatic, and a tablet held upright (taller than near square). */
+    TABLET_UPRIGHT(false),
+
+    /** Whole: the keyboard is too narrow for two halves (a very large display size on a small screen). */
+    TOO_NARROW(false),
+
+    /** Whole: the screen's size is not known. */
+    UNKNOWN(false),
+}
+
+/**
+ * Whether the keyboard is split, from the screen it is on ([ScreenShape]), never from a device name. The same numbers come
+ * back after every fold, unfold, rotation and window resize, so the answer follows them by itself. See docs/BIG_SCREENS.md
+ * for the screen sizes behind the limits.
  */
 object SplitDecision {
     /**
-     * A big portrait window at most this much taller than wide is the unfolded inner screen of a book-style foldable (about
-     * 1.0 to 1.2: Galaxy Z Fold, Pixel Fold, OnePlus Open); a tablet held upright is taller (1.4 to 1.6).
+     * A screen whose sides are both at least this long at the default display size, and that is not long and thin
+     * ([UNFOLDED_MAX_ASPECT]), is an unfolded inner screen (667 to 819 dp on every book-style foldable listed in the docs).
+     * Phones and cover screens are at most about 450 dp across.
+     */
+    const val UNFOLDED_MIN_SIDE_DP = 520f
+
+    /** An unfolded inner screen is 1.04 to 1.2 times longer than wide; a phone or a cover screen 1.9 to 2.6. */
+    const val UNFOLDED_MAX_ASPECT = 1.6f
+
+    /** A screen whose short side is at least this at the default display size is a tablet: big, whatever its aspect. */
+    const val TABLET_MIN_SIDE_DP = 600f
+
+    /**
+     * A big screen held upright splits under Automatic only when it is at most this much taller than wide: the unfolded
+     * inner screen of a book-style foldable (about 1.0 to 1.2), not a tablet held upright (1.4 to 1.6).
      */
     const val NEAR_SQUARE_MAX_RATIO = 1.3f
 
-    /**
-     * @param widthDp width the keyboard has
-     * @param heightDp height of the window (the app area of the screen), 0 or less when unknown
-     * @param smallestWidthDp the display's smallest side
-     * @param oneHanded the user's one-handed mode is on
-     * @param width the user's "Keyboard width on big screens"
-     */
-    fun shouldSplit(
-        mode: SplitMode,
-        widthDp: Float,
-        heightDp: Float,
-        smallestWidthDp: Int,
-        oneHanded: Boolean = false,
-        width: BigScreenWidth = BigScreenWidth.COMFORTABLE,
-    ): Boolean {
-        if (mode == SplitMode.OFF) return false
-        // a phone (cover screen) never: width class medium or larger AND a big display; a phone held sideways is wide but short
-        if (WidthClass.of(widthDp) == WidthClass.COMPACT || !BigScreen.isBig(widthDp, smallestWidthDp)) return false
-        if (mode == SplitMode.BIG_SCREENS) return true
-        // Automatic keeps what the user chose themselves: one-handed mode, or a width other than the default, stays as in 0.1.8
-        if (oneHanded || width != BigScreenWidth.COMFORTABLE) return false
-        if (heightDp <= 0f) return false
-        if (widthDp >= heightDp) return true // sideways: a tablet in landscape, the unfolded screen turned
-        return heightDp / widthDp <= NEAR_SQUARE_MAX_RATIO // upright: only the near-square unfolded screen
+    /** Below this keyboard width (dp, as drawn) there is no room for two halves and a gap. */
+    const val MIN_KEYBOARD_DP = 400f
+
+    /** True for an unfolded inner screen or a tablet, in either orientation, at any display size. */
+    fun isBigScreen(screen: ScreenShape): Boolean {
+        if (!screen.known) return false
+        val side = screen.shortSideDefaultDp
+        return side >= TABLET_MIN_SIDE_DP || (side >= UNFOLDED_MIN_SIDE_DP && screen.aspect <= UNFOLDED_MAX_ASPECT)
     }
+
+    /**
+     * What the keyboard does on [screen] under [mode], with [keyboardWidthDp] of width for its keys (the screen's width less
+     * any side insets). One-handed mode and the big-screen width play no part: where the keyboard splits they are set aside,
+     * and where it is whole they apply as in 0.1.8.
+     */
+    fun decide(mode: SplitMode, screen: ScreenShape, keyboardWidthDp: Float = screen.widthDp): SplitVerdict = when {
+        mode == SplitMode.OFF -> SplitVerdict.OFF
+        !screen.known -> SplitVerdict.UNKNOWN
+        !isBigScreen(screen) -> SplitVerdict.PHONE_SIZED
+        keyboardWidthDp < MIN_KEYBOARD_DP -> SplitVerdict.TOO_NARROW
+        mode == SplitMode.BIG_SCREENS -> SplitVerdict.SPLIT
+        screen.widthDp >= screen.heightDp -> SplitVerdict.SPLIT // sideways: a tablet in landscape, the unfolded screen turned
+        screen.heightDp / screen.widthDp <= NEAR_SQUARE_MAX_RATIO -> SplitVerdict.SPLIT // upright: the near-square unfolded screen
+        else -> SplitVerdict.TABLET_UPRIGHT
+    }
+
+    fun shouldSplit(mode: SplitMode, screen: ScreenShape, keyboardWidthDp: Float = screen.widthDp): Boolean =
+        decide(mode, screen, keyboardWidthDp).splits
 }
 
 /** How big the two halves are. Pure arithmetic, shared by the view, the frame and the tests. */
 object SplitSizing {
-    /** Each half is at most this wide: about 48 mm, the reach of a thumb from the edge it holds. */
+    /** Each half is at most this wide: about 48 mm, the reach of a thumb from the edge it holds (a tablet). */
     const val HALF_MAX_DP = 300f
+
+    /**
+     * Each half takes this share of the width, so the middle stays clearly empty (about a quarter of the width): the look of
+     * Gboard and Samsung Keyboard on an unfolded foldable, with keys the size of a phone's.
+     */
+    const val HALF_SHARE = 0.36f
+
+    /** ...but a half is never narrower than this (keys about as wide as on a phone), unless the gap would close. */
+    const val HALF_MIN_DP = 200f
 
     /** The gap between the halves is at least this wide (it is wider on most screens). */
     const val MIN_GAP_DP = 48f
@@ -91,7 +154,8 @@ object SplitSizing {
     const val REACH_MAX_GAP_SHARE = 0.33f
 
     /** Width of one half for [usableDp] of width (the keys' area less its side padding). */
-    fun halfDp(usableDp: Float): Float = minOf(HALF_MAX_DP, (usableDp - MIN_GAP_DP) * 0.5f).coerceAtLeast(0f)
+    fun halfDp(usableDp: Float): Float =
+        minOf((usableDp * HALF_SHARE).coerceIn(HALF_MIN_DP, HALF_MAX_DP), (usableDp - MIN_GAP_DP) * 0.5f).coerceAtLeast(0f)
 
     fun halfPx(usablePx: Float, density: Float): Float = if (density <= 0f) 0f else halfDp(usablePx / density) * density
 

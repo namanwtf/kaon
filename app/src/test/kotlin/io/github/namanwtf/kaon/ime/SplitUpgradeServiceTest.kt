@@ -25,9 +25,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * A user of 0.1.8 on the unfolded inner screen who chose one-handed mode, or a big-screen width other than Comfortable: after
- * the update, with "Split keyboard" untouched (Automatic), the keyboard is exactly where 0.1.8 put it. A user who chose
- * neither gets the split.
+ * A user of 0.1.8 on the unfolded inner screen who chose one-handed mode, or a big-screen width other than Comfortable.
+ * Deliberately changed: after the update, with "Split keyboard" untouched (Automatic), the unfolded screen is split all the
+ * same (one-handed mode is one switch for both screens, and the owner wants the halves there); those choices still apply
+ * where the keyboard is whole, and "Split keyboard: Off" gives exactly the keyboard of 0.1.8 with them. A user who chose
+ * neither gets the split too.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w690dp-h829dp")
@@ -67,20 +69,21 @@ class SplitUpgradeServiceTest {
     }
 
     @Test
-    fun oneHandedModeAndAChosenWidthKeepThePlacementOf018() {
+    fun oneHandedModeAndAChosenWidthGetTheSplitAndOffKeepsThePlacementOf018() {
         val choices = listOf(
             mapOf("one_handed" to true, "one_handed_side" to "left", "big_screen_width" to "left"),
             mapOf("one_handed" to true, "one_handed_side" to "right"),
             mapOf("big_screen_width" to "right"),
             mapOf("big_screen_width" to "full"),
         )
+        val plain = show(emptyMap())
         for (stored in choices) {
             val now = show(stored)
-            val before = show(stored, mapOf(KaonPrefs.Keys.SPLIT_KEYBOARD to "off")) // Off is the keyboard of 0.1.8
-            assertFalse(now.split, "$stored: whole")
-            assertEquals(before.left, now.left, "$stored")
-            assertEquals(before.right, now.right, "$stored")
-            assertEquals(before.keys, now.keys, "$stored: every key where 0.1.8 put it")
+            val off = show(stored, mapOf(KaonPrefs.Keys.SPLIT_KEYBOARD to "off")) // Off is the keyboard of 0.1.8
+            assertTrue(now.split, "$stored: split under Automatic")
+            assertEquals(plain.keys, now.keys, "$stored: the same halves as with nothing chosen")
+            assertFalse(off.split, "$stored: Off is whole")
+            assertTrue(off.keys != now.keys, "$stored: Off keeps the chosen placement")
         }
     }
 

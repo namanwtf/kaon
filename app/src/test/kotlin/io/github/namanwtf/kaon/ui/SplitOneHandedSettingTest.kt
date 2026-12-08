@@ -92,49 +92,58 @@ class SplitOneHandedSettingTest {
         width(R.string.ui_bs_right).assertIsNotEnabled()
     }
 
-    /** Deliberately changed in 0.1.9: Automatic stays whole while one-handed mode is on, so nothing is set aside. */
-    @Test
-    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
-    fun onTheUnfoldedScreenAutomaticKeepsOneHandedModeAndBothWork() {
-        show()
-        switch().assertIsEnabled()
-        right().assertIsEnabled()
-        right().performClick()
-        assertTrue(prefs.oneHandedRight)
-        width(R.string.ui_bs_left).assertIsEnabled()
-    }
-
     /**
-     * With nothing chosen, Automatic splits the unfolded screen, but one-handed mode and the width stay usable there and say
-     * so: turning one-handed mode on keeps the keyboard whole, so it can go to one side.
+     * Deliberately changed: Automatic now splits the unfolded screen whatever one-handed mode is (it used to stay whole while
+     * it was on), so there, as with "Always on big screens", the switch and the side are set aside and say why.
      */
     @Test
     @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
-    fun automaticWithNothingChosenKeepsOneHandedModeUsableAndSaysHow() {
+    fun onTheUnfoldedScreenAutomaticSetsOneHandedModeAsideToo() {
+        show()
+        switch().assertIsNotEnabled()
+        right().assertIsNotEnabled()
+        right().performClick()
+        assertFalse(prefs.oneHandedRight, "a greyed-out side picker changes nothing")
+        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_split), substring = true)).performScrollTo().assertExists()
+        status(R.string.ui_split_here_split, 840, 700)
+    }
+
+    /** Deliberately changed: the same for the width under Automatic. */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun onTheUnfoldedScreenAutomaticSetsTheWidthAside() {
         prefs.oneHanded = false
         show()
+        switch().assertIsNotEnabled()
+        width(R.string.ui_bs_left).assertIsNotEnabled()
+        width(R.string.ui_bs_left).performClick()
+        assertEquals(BigScreenWidth.COMFORTABLE.id, prefs.bigScreenWidth, "a greyed-out width changes nothing")
+        rule.onNode(hasText(context.getString(R.string.ui_ap_big_width_split))).performScrollTo().assertExists()
+    }
+
+    /** With Split keyboard Off, both work on the unfolded screen as in 0.1.8, and the line says why it is whole. */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun offLetsBothWorkOnTheUnfoldedScreen() {
+        prefs.splitKeyboard = SplitMode.OFF.id
+        show()
         switch().assertIsEnabled()
-        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_auto_split), substring = true)).performScrollTo().assertExists()
-        switch().performClick()
-        assertTrue(prefs.oneHanded, "turned on from the unfolded screen")
-        // now the keyboard is whole here: the usual summary, and the side picker works
-        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_summary), substring = true)).performScrollTo().assertExists()
         right().assertIsEnabled()
         right().performClick()
         assertTrue(prefs.oneHandedRight)
+        width(R.string.ui_bs_left).assertIsEnabled()
+        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_summary), substring = true)).performScrollTo().assertExists()
+        status(R.string.ui_split_here_off, 840, 700)
     }
 
-    /** The same for the width: usable under Automatic on a screen that splits, and choosing Left keeps the keyboard whole. */
+    /** A tablet held upright stays whole under Automatic: both work, and the line says why. */
     @Test
-    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
-    fun automaticWithNothingChosenKeepsTheWidthUsableAndSaysHow() {
-        prefs.oneHanded = false
+    @Config(sdk = [35], qualifiers = "w800dp-h1280dp-xhdpi")
+    fun aTabletHeldUprightKeepsBothAndSaysWhy() {
         show()
+        switch().assertIsEnabled()
         width(R.string.ui_bs_left).assertIsEnabled()
-        rule.onNode(hasText(context.getString(R.string.ui_ap_big_width_auto_split))).performScrollTo().assertExists()
-        width(R.string.ui_bs_left).performClick()
-        assertEquals(BigScreenWidth.LEFT.id, prefs.bigScreenWidth)
-        rule.onNode(hasText(context.getString(R.string.ui_ap_big_width_summary))).performScrollTo().assertExists()
+        status(R.string.ui_split_here_tablet_upright, 800, 1280)
     }
 
     /**
@@ -164,5 +173,12 @@ class SplitOneHandedSettingTest {
         right().assertIsEnabled()
         right().performClick()
         assertTrue(prefs.oneHandedRight)
+        status(R.string.ui_split_here_phone, 411, 891)
+    }
+
+    /** "On this screen (...): ..." under the Split keyboard choice. */
+    private fun status(what: Int, widthDp: Int, heightDp: Int) {
+        val line = context.getString(R.string.ui_split_here, context.getString(R.string.ui_split_here_size, widthDp, heightDp), context.getString(what))
+        rule.onNode(hasText(line)).performScrollTo().assertExists()
     }
 }

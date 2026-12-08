@@ -69,12 +69,15 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   letters and stroke-shape rescoring.
 * `GestureTest`: flick up, swipe left to delete a word, swipe down, space-bar trackpad. Run by default in CI.
 * `SplitKeyboardTest`: on a big screen (the tablet leg of the minified job, below) the letters are in two halves at the
-  edges with G and the space bar on both, typing on both halves works, Automatic splits a tablet held sideways, and a picture
+  edges with G and the space bar on both, typing on both halves works, Automatic splits a tablet held sideways, an
+  unfolded foldable emulated with `wm size 2000x2296` and `wm density 560` (571 x 656 dp, one-handed mode on) splits and a
+  phone held sideways (`wm size 2400x1080`) stays whole (the size is reset afterwards), and a picture
   of the split keyboard is saved (`90-split-keyboard.png` in the leg's `shots`). On every screen, Off is the whole keyboard
   exactly where the robot computes it; on a phone Automatic never splits. Keys are found in the accessibility tree.
   `ImeRule` pins the split keyboard Off for every other test. JVM tests: `SplitKeyboardTest` (the decision, the cut and the
   geometry of every layout and page), `SplitKeyboardGestureTest` (typing, swipe typing across the gap, flicks, backspace,
-  long press and trackpad on both halves), `SplitKeyboardFrameTest` and `SplitRecreationTest` (fold and unfold), `Off018BaselineTest` (Off against key rectangles
+  long press and trackpad on both halves), `SplitKeyboardFrameTest` and `SplitRecreationTest` (fold and unfold), `FoldableSplitTest` (the real service on
+  the inner and cover screens of every foldable in BIG_SCREENS.md, both ways round, at the default and largest display sizes), `Off018BaselineTest` (Off against key rectangles
   recorded before the split keyboard), `SplitOneHandedSettingTest`. The swipe words in `SplitKeyboardGestureTest` use the
   geometric decoder. "Learn how you type" on the split keyboard: `TouchKeysSplitTest` (the two copies of G learn apart, the
   split and whole profiles through folds, no learned edge in the gap at 840 and 600 dp, swipes across the gap with a learned

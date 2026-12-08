@@ -42,8 +42,21 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
             }
         }
 
-    /** The window's height in dp; -1 reads it from the configuration (tests set it). */
+    /**
+     * The screen's height in dp; -1 reads the whole screen from the window manager ([ScreenShapes]). Tests set it, and then
+     * the screen's width is [windowWidthDp] (or the width measured) and its display size scale [sizeScale] (or 1).
+     */
     var windowHeightDp = -1
+
+    /** The screen's width in dp when [windowHeightDp] is set; -1: the width measured (tests set it). */
+    var windowWidthDp = -1
+
+    /** The display size scale when [windowHeightDp] is set (see [ScreenShape.sizeScale]); 0 or less: 1 (tests set it). */
+    var sizeScale = 0f
+
+    /** What the last measure decided about the split keyboard, and why. */
+    var verdict = SplitVerdict.UNKNOWN
+        private set
 
     /** The keyboard in this column, which gets the row height boost. */
     var keyboard: KeyboardView? = null
@@ -91,14 +104,12 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         val total = MeasureSpec.getSize(widthMeasureSpec)
         val available = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) 0 else total - paddingLeft - paddingRight
         val smallest = if (smallestWidthDp >= 0) smallestWidthDp else resources.configuration.smallestScreenWidthDp
-        val heightDp = if (windowHeightDp >= 0) windowHeightDp else resources.configuration.screenHeightDp
         val kv = keyboard
-        // split: the strip and the keys across the whole width, the halves at its edges; Off is planned exactly as before, and
-        // so is Automatic while the user chose one-handed mode or a width other than Comfortable. On a screen that splits, a
-        // page that cannot be split (a number pad) is planned centred (Comfortable), with one-handed mode and the width set
-        // aside for it (as the settings say), so the pads do not jump to one side between two split pages
-        val screenSplits = kv != null && available > 0 &&
-            SplitDecision.shouldSplit(splitMode, available / density, heightDp.toFloat(), smallest, oneHanded != OneHandedMode.OFF, widthMode)
+        // split: the strip and the keys across the whole width, the halves at its edges; Off is planned exactly as before. On
+        // a screen that splits, one-handed mode and the width are set aside (as the settings say), and a page that cannot be
+        // split (a number pad) is planned centred (Comfortable), so the pads do not jump to one side between two split pages
+        verdict = if (kv == null || available <= 0) SplitVerdict.UNKNOWN else SplitDecision.decide(splitMode, screenShape(available / density), available / density)
+        val screenSplits = verdict.splits
         val split = screenSplits && kv!!.splittable
         if (split) BigScreen.planSplit(available, density, plan)
         else if (screenSplits) BigScreen.plan(BigScreenWidth.COMFORTABLE, available, density, smallest, plan)
@@ -115,6 +126,11 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         keyboard?.setRowBoost(plan.rowBoost)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
+
+    /** The screen the keyboard is on: read from the window manager, or the sizes a test set. */
+    private fun screenShape(measuredDp: Float): ScreenShape =
+        if (windowHeightDp < 0) ScreenShapes.of(context)
+        else ScreenShape(if (windowWidthDp >= 0) windowWidthDp.toFloat() else measuredDp, windowHeightDp.toFloat(), if (sizeScale > 0f) sizeScale else 1f)
 
     /** Where the keys are, in this view's coordinates (for tests). */
     fun keyboardBounds(out: android.graphics.Rect): Boolean {

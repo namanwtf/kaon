@@ -139,8 +139,7 @@ class SplitKeyboardFrameTest {
         val numbers = SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.NUMERIC, FieldVariant.TEXT, false)
         fun keys(r: Rig) = numbers.keys.indices.map { i -> Rect().also { r.keyboard.keyRect(i, it) } }
         val plain = rig(SplitMode.AUTO, layout = numbers)
-        // Always on big screens: Automatic itself stays whole while one-handed mode is on (see the next test)
-        val handed = rig(SplitMode.BIG_SCREENS, layout = numbers).also {
+        val handed = rig(SplitMode.AUTO, layout = numbers).also {
             it.frame.oneHanded = OneHandedMode.RIGHT; it.keyboard.oneHanded = OneHandedMode.RIGHT
         }
         val off = rig(SplitMode.OFF, layout = numbers).also {
@@ -156,33 +155,55 @@ class SplitKeyboardFrameTest {
         assertTrue(keys(off) != keys(plain))
     }
 
-    /** A user of 0.1.8 who chose one-handed mode or a width keeps exactly the keyboard of 0.1.8 under Automatic. */
-    @Test fun automaticKeepsOneHandedModeAndAChosenWidthAsIn018() {
+    /**
+     * Deliberately changed: Automatic used to stay whole while one-handed mode or a Left, Right or Full width was chosen. Now
+     * it splits the unfolded screen whatever they are (one-handed mode is one switch for both screens, and someone who uses it
+     * on the cover screen still wants the halves on the inner one), and they apply where the keyboard is whole: Off keeps
+     * them exactly as in 0.1.8 (Off018BaselineTest).
+     */
+    @Test fun automaticSplitsTheUnfoldedScreenWhateverOneHandedModeAndTheWidthAre() {
         val choices = listOf(
             OneHandedMode.LEFT to BigScreenWidth.COMFORTABLE, OneHandedMode.RIGHT to BigScreenWidth.LEFT,
             OneHandedMode.OFF to BigScreenWidth.LEFT, OneHandedMode.OFF to BigScreenWidth.RIGHT, OneHandedMode.OFF to BigScreenWidth.FULL,
         )
+        val plain = rig(SplitMode.AUTO, heightDp = 800)
         for ((handed, width) in choices) for (widthDp in listOf(690f, 840f)) {
             fun set(r: Rig) = r.also { it.frame.oneHanded = handed; it.keyboard.oneHanded = handed; it.frame.widthMode = width }
             val auto = set(rig(SplitMode.AUTO, heightDp = 800))
             val off = set(rig(SplitMode.OFF, heightDp = 800))
             auto.measure(widthDp); off.measure(widthDp)
-            assertFalse(auto.keyboard.isSplit, "$handed $width at $widthDp dp: whole")
-            assertEquals(off.keyboard.left, auto.keyboard.left, "$handed $width at $widthDp dp")
-            assertEquals(off.keyboard.right, auto.keyboard.right, "$handed $width at $widthDp dp")
-            for (i in letters.keys.indices) {
+            assertTrue(auto.keyboard.isSplit, "$handed $width at $widthDp dp: split")
+            assertEquals(0, auto.keyboard.left, "$handed $width at $widthDp dp: across the whole width")
+            assertEquals(auto.frame.width, auto.keyboard.right)
+            assertFalse(off.keyboard.isSplit, "$handed $width at $widthDp dp: Off is whole")
+            if (widthDp == 840f) for (i in plain.also { it.measure(840f) }.keyboard.currentLayout!!.keys.indices) {
                 val a = Rect(); val b = Rect()
-                auto.keyboard.keyRect(i, a); off.keyboard.keyRect(i, b)
-                assertEquals(b, a, "$handed $width at $widthDp dp: key $i as in 0.1.8")
+                auto.keyboard.keyRect(i, a); plain.keyboard.keyRect(i, b)
+                assertEquals(b, a, "$handed $width: the halves as with nothing chosen (key $i)")
             }
         }
-        // turning both back to the defaults gives the split
-        val r = rig(SplitMode.AUTO, heightDp = 800).also { it.frame.widthMode = BigScreenWidth.LEFT }
-        r.measure(840f)
-        assertFalse(r.keyboard.isSplit)
-        r.frame.widthMode = BigScreenWidth.COMFORTABLE
-        r.measure(840f)
+        // the cover screen: one-handed mode applies there, as in 0.1.8
+        val cover = rig(SplitMode.AUTO, smallest = 411, heightDp = 891).also { it.frame.oneHanded = OneHandedMode.RIGHT; it.keyboard.oneHanded = OneHandedMode.RIGHT }
+        val coverOff = rig(SplitMode.OFF, smallest = 411, heightDp = 891).also { it.frame.oneHanded = OneHandedMode.RIGHT; it.keyboard.oneHanded = OneHandedMode.RIGHT }
+        cover.measure(411f); coverOff.measure(411f)
+        assertFalse(cover.keyboard.isSplit)
+        for (i in letters.keys.indices) {
+            val a = Rect(); val b = Rect()
+            cover.keyboard.keyRect(i, a); coverOff.keyboard.keyRect(i, b)
+            assertEquals(b, a, "the cover screen with one-handed mode: key $i as in 0.1.8")
+        }
+    }
+
+    /** With a raised display size the unfolded screen is under 600 dp: it splits all the same, and its halves fit. */
+    @Test fun aRaisedDisplaySizeStillSplitsTheUnfoldedScreen() {
+        val r = rig(SplitMode.AUTO, smallest = 571, heightDp = 656)
+        r.frame.sizeScale = 560f / 480f // the Tecno's inner screen, 2000 x 2296 px at 560 dpi, default 480
+        r.measure(571f)
         assertTrue(r.keyboard.isSplit)
+        assertEquals(SplitVerdict.SPLIT, r.frame.verdict)
+        val gap = r.rect("y").left - r.rect("t").right
+        assertTrue(gap >= SplitSizing.MIN_GAP_DP * density, "a gap: $gap px")
+        assertTrue((r.rect("t").right - r.rect("q").left) / density >= 180f, "a half as wide as a phone's five keys")
     }
 
     /** On a screen that splits, a number pad is centred whatever the width, so it does not jump to an edge between pages. */
