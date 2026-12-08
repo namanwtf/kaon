@@ -5,6 +5,7 @@ package io.github.namanwtf.kaon.swipe.bench
 
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.WordFlags
+import io.github.namanwtf.kaon.swipe.SwipeContextPrior
 import io.github.namanwtf.kaon.swipe.SwipeEngine
 import io.github.namanwtf.kaon.swipe.SwipeEngineTest
 import io.github.namanwtf.kaon.swipe.SwipeLayout
@@ -31,7 +32,13 @@ import kotlin.math.pow
  * The lexicon is built from the shipped dictionary exactly as the keyboard builds it (`KdicSwipeWordSource.words` in the app:
  * every word that is not flagged offensive, most frequent first), on the QWERTY layout of the existing synthetic benchmark
  * (1080 x 480 px). Strokes come from [SyntheticSwipes] at two noise levels; recorded strokes are the six the repository has.
- * A word is right when the engine's first (top-1) or one of its first three (top-3) words is the word, case ignored.
+ * A word is right when the engine's first (top-1) or one of its first three (top-3) words is the word, case ignored (and a
+ * curly apostrophe in the text counts as the straight one the dictionary spells: "don’t" is "don't").
+ *
+ * The held-out sentences are also swiped word by word in order, so that the sentence context ("Pick swiped words by the
+ * sentence", [SwipeContextPrior] with its default parameters, built from the dictionary's word pairs as the keyboard builds it,
+ * without learned pairs) can be compared with no context (Kaon 0.1.13) on the same strokes. The parameters were chosen on
+ * other text ([SwipeContextTuning]).
  */
 class SwipeBench {
     private val out = BenchOut("swipe")
@@ -74,7 +81,10 @@ class SwipeBench {
     }
 
     private fun rank(engine: SwipeEngine, t: SyntheticSwipes.Trace, lex: SwipeLexicon, word: String, layout: SwipeLayout = this.layout): Int =
-        engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 5).indexOfFirst { it.surface.equals(word, ignoreCase = true) }
+        engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 5).indexOfFirst { same(it.surface, word) }
+
+    /** The same word: case ignored, a curly apostrophe is a straight one. */
+    private fun same(a: String, b: String) = SwipeContextPrior.key(a) == SwipeContextPrior.key(b)
 
     @Test fun swipe() {
         assumeTrue("run with ./gradlew kaonBench", System.getProperty("kaon.bench") == "run")
@@ -164,15 +174,70 @@ class SwipeBench {
                 println("SWIPE-BENCH $lang $engineId ${level.id}: top10k ${s.top1}/${s.top3} of ${s.n}, held-out ${h.top1}/${h.top3} of ${h.n}")
             }
         }
+        sentences(lang, dict, lex, neural)
     }
+
+    /** The held-out sentences swiped word by word: no context (0.1.13) against the sentence context, and what the context costs. */
+    private fun sentences(lang: String, dict: KdicDictionary, lex: SwipeLexicon, engine: SwipeEngine) {
+        val pairs = SentenceSwipes.pairs(heldOutLines(lang))
+        val params = SwipeContextPrior.Params()
+        for ((li, level) in levels.withIndex()) {
+            val gen = SyntheticSwipes(layout, 20261208L + li * 101 + lang.hashCode(), level.landingSd, level.overshoot)
+            val cases = SentenceSwipes.decode(pairs, engine, layout, lex, gen)
+            val base = SentenceSwipes.score(cases, dict, null)
+            val ctx = SentenceSwipes.score(cases, dict, params)
+            val k = "swipe.$lang.neural.${level.id}.sentences"
+            out.put("$k.n", base.n.toDouble())
+            out.put("$k.base.top1", base.pct(base.top1))
+            out.put("$k.base.top3", base.pct(base.top3))
+            out.put("$k.ctx.top1", ctx.pct(ctx.top1))
+            out.put("$k.ctx.top3", ctx.pct(ctx.top3))
+            out.put("$k.ctx.fixed", ctx.fixed.toDouble())
+            out.put("$k.ctx.broken", ctx.broken.toDouble())
+            println("SWIPE-BENCH $lang sentences ${level.id}: none $base / context $ctx")
+        }
+        // cost, standard noise: building the context once per stroke (the main thread) and decoding with it (the swipe thread)
+        val gen = SyntheticSwipes(layout, 20261209L + lang.hashCode(), levels[0].landingSd, levels[0].overshoot)
+        val build = ArrayList<Double>()
+        val plain = ArrayList<Double>()
+        val withCtx = ArrayList<Double>()
+        for ((prev, w) in pairs.take(30)) WordFolding.fold(w, lex::columnOf)?.let { gen.generate(it) }?.let { t ->
+            engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3, SentenceSwipes.prior(dict, prev, params))
+        }
+        for ((prev, w) in pairs.take(2000)) {
+            val path = WordFolding.fold(w, lex::columnOf) ?: continue
+            if (path.toSet().size < 2) continue
+            val t = gen.generate(path) ?: continue
+            var c0 = now()
+            val prior = SentenceSwipes.prior(dict, prev, params)
+            build += (now() - c0) / 1e6
+            c0 = now()
+            engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3)
+            plain += (now() - c0) / 1e6
+            c0 = now()
+            engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3, prior)
+            withCtx += (now() - c0) / 1e6
+        }
+        fun p(list: ArrayList<Double>, q: Int) = list.sorted().let { it[(it.size * q / 100).coerceAtMost(it.size - 1)] }
+        out.put("swipe.$lang.neural.decode_nocontext_cpu_ms_p50", p(plain, 50))
+        out.put("swipe.$lang.neural.decode_nocontext_cpu_ms_p95", p(plain, 95))
+        out.put("swipe.$lang.neural.decode_context_cpu_ms_p50", p(withCtx, 50))
+        out.put("swipe.$lang.neural.decode_context_cpu_ms_p95", p(withCtx, 95))
+        out.put("swipe.$lang.context_build_cpu_ms_p50", p(build, 50))
+        out.put("swipe.$lang.context_build_cpu_ms_p95", p(build, 95))
+    }
+
+    private fun heldOutFiles(lang: String) = when (lang) {
+        "en" -> listOf("replay_chat_en.txt", "replay_prose_en.txt", "replay_lower_en.txt", "bench/cv_en.txt")
+        "hi-latn" -> listOf("hinglish_corpus.txt")
+        else -> error(lang)
+    }
+
+    private fun heldOutLines(lang: String): List<String> = heldOutFiles(lang).flatMap { SentenceSwipes.lines(File(corpusDir, it)) }
 
     /** The held-out sentences of the bench for [lang] (docs/BENCHMARK.md, "Text"), as words. */
     private fun heldOut(lang: String): List<List<String>> {
-        val files = when (lang) {
-            "en" -> listOf("replay_chat_en.txt", "replay_prose_en.txt", "replay_lower_en.txt", "bench/cv_en.txt")
-            "hi-latn" -> listOf("hinglish_corpus.txt")
-            else -> error(lang)
-        }
+        val files = heldOutFiles(lang)
         val word = Regex("[\\p{L}][\\p{L}'’]*")
         return files.flatMap { f ->
             File(corpusDir, f).readLines()
@@ -197,7 +262,7 @@ class SwipeBench {
             val c = o["curve"]!!.jsonObject
             val x = c["x"]!!.jsonArray.doubles(); val y = c["y"]!!.jsonArray.doubles(); val t = c["t"]!!.jsonArray.doubles()
             val r = engine.decode(FloatArray(x.size) { x[it].toFloat() }, FloatArray(x.size) { y[it].toFloat() }, LongArray(x.size) { t[it].toLong() }, x.size, grid, gridLex, 5)
-                .indexOfFirst { it.surface.equals(word, true) }
+                .indexOfFirst { same(it.surface, word) }
             n++; if (r == 0) top1++; if (r in 0..2) top3++
         }
         val goldenLex = SwipeLexiconBuilder.build(SwipeTestData.goldenLayout.letters, list)
@@ -206,7 +271,7 @@ class SwipeBench {
             val p = case["points"]!!.jsonObject
             val x = p["x"]!!.jsonArray.doubles(); val y = p["y"]!!.jsonArray.doubles(); val t = p["t"]!!.jsonArray.doubles()
             val r = engine.decode(FloatArray(x.size) { x[it].toFloat() }, FloatArray(x.size) { y[it].toFloat() }, LongArray(x.size) { t[it].toLong() }, x.size, SwipeTestData.goldenLayout, goldenLex, 5)
-                .indexOfFirst { it.surface.equals(word, true) }
+                .indexOfFirst { same(it.surface, word) }
             n++; if (r == 0) top1++; if (r in 0..2) top3++
         }
         out.put("swipe.en.recorded.n", n.toDouble())

@@ -911,6 +911,44 @@ class KeyboardView(context: Context) : View(context) {
         strokeCap = Paint.Cap.ROUND
     }
 
+    /** The word a swipe in progress would type, above the finger ("Show the word as you swipe"); set by the swipe host. */
+    private val swipeBubble = SwipeWordBubble()
+
+    /** The word shown above the finger (for tests), or null. */
+    internal val swipePreviewWord: String? get() = swipeBubble.word
+
+    /**
+     * Shows [word] above the finger while a swipe is under way; null hides it. A word that arrives after the finger lifted is
+     * not shown.
+     */
+    fun showSwipePreview(word: String?) {
+        val w = word?.takeIf { swipeUnderWayAny() }
+        if (swipeBubble.visible) invalidateBubble()
+        if (swipeBubble.set(w)) placeBubble()
+    }
+
+    private fun swipeUnderWayAny(): Boolean {
+        for (o in trackers) if (o.active && o.swipeCandidate && o.swiping) return true
+        return false
+    }
+
+    private fun placeBubble() {
+        if (!swipeBubble.visible || trailSize == 0) return
+        val last = (trailFirst + trailSize - 1) % TRAIL_CAPACITY
+        swipeBubble.place(trailX[last], trailY[last], baseTextSize * 1.05f, textPaint.typeface, density, rowHeight * 1.0f, 0f, width.toFloat(), -top.toFloat() + 2f * density)
+        invalidateBubble()
+    }
+
+    private fun invalidateBubble() {
+        val b = swipeBubble.bounds
+        if (!b.isEmpty) invalidateRect(b.left, b.top, b.right, b.bottom)
+    }
+
+    private fun hideBubble() {
+        if (swipeBubble.visible) invalidateBubble()
+        swipeBubble.set(null)
+    }
+
     /** Points of the trail right now (for tests). */
     internal val trailPoints: Int get() = if (trailShown) trailSize else 0
 
@@ -1064,6 +1102,7 @@ class KeyboardView(context: Context) : View(context) {
         }
         if (handed != OneHandedMode.OFF) drawSideButton(canvas)
         if (trailVisible) drawTrail(canvas)
+        if (swipeBubble.visible) swipeBubble.draw(canvas, theme.previewFill, theme.previewText)
         drawOverlays(canvas, l, shifted)
         drawCue(canvas)
     }
@@ -1557,7 +1596,7 @@ class KeyboardView(context: Context) : View(context) {
             if (host != null && host.isEnabled()) {
                 t.swipeCandidate = true
                 clearTrail()
-                host.onStrokeStart(swipeX(x, y), y, time)
+                host.onStrokeStart(swipeX(x, y), y, time, shift.isUpperCase, shift.state == ShiftState.LOCKED)
                 trailAdd(x, y)
             }
         }
@@ -1728,6 +1767,10 @@ class KeyboardView(context: Context) : View(context) {
             startAnimation()
         }
         trailAdd(x, y)
+        if (swipeBubble.visible) {
+            invalidateBubble()
+            placeBubble()
+        }
     }
 
     /** A stroke's x as swipe typing sees it: on the whole keyboard (a split keyboard's gap closed up). No allocation. */
@@ -1739,6 +1782,7 @@ class KeyboardView(context: Context) : View(context) {
             t.swipeCandidate = false
             t.swiping = false
             clearTrail()
+            hideBubble()
             swipeHost?.onStrokeCancel()
         }
     }
@@ -1773,7 +1817,8 @@ class KeyboardView(context: Context) : View(context) {
                 t.longPressFired -> {} // the long press already did its job (the language picker opened)
                 t.swiping -> {
                     trailAdd(x, y)
-                    val consumed = swipeHost?.onStrokeEnd(swipeX(x, y), y, time, shift.isUpperCase) == true
+                    hideBubble()
+                    val consumed = swipeHost?.onStrokeEnd(swipeX(x, y), y, time, shift.isUpperCase, shift.state == ShiftState.LOCKED) == true
                     t.swipeCandidate = false
                     t.swiping = false
                     if (!consumed) {

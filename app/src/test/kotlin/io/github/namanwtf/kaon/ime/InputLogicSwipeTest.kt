@@ -43,6 +43,20 @@ class InputLogicSwipeTest {
     }
 
     @Test
+    fun theContextOfASwipeIsTheWordBeforeTheCursorWithinTheSentence() {
+        start()
+        assertEquals(null, logic.swipeContextWord(), "an empty field: the start of a sentence")
+        type("we")
+        assertEquals("we", logic.swipeContextWord(), "the word being typed")
+        type(" ")
+        assertEquals("we", logic.swipeContextWord())
+        logic.onSwipeWords(listOf("are"))
+        assertEquals("are", logic.swipeContextWord(), "a swiped word is the context of the next one")
+        type("here. ")
+        assertEquals(null, logic.swipeContextWord(), "a new sentence")
+    }
+
+    @Test
     fun theBestWordIsCommittedWithATrailingSpace() {
         start()
         logic.onSwipeWords(listOf("hello", "hells", "hallo"))

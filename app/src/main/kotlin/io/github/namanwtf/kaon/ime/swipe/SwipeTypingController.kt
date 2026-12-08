@@ -8,6 +8,7 @@ import io.github.namanwtf.kaon.swipe.SwipeEngine
 import io.github.namanwtf.kaon.swipe.SwipeLayout
 import io.github.namanwtf.kaon.swipe.SwipeLexicon
 import io.github.namanwtf.kaon.swipe.SwipeLexiconBuilder
+import io.github.namanwtf.kaon.swipe.SwipePrior
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
@@ -34,6 +35,11 @@ import java.util.concurrent.RejectedExecutionException
  *    [release]) and nothing else was typed in between ([onTyping]); stale words are dropped.
  *  - The view only reports a stroke that left its first key, and a stroke that is too short for the engine
  *    ([SwipeEngine.isTap]) is handed back (return false) so the view types the key under the finger.
+ *  - With [previewEnabled] ("Show the word as you swipe") the stroke so far is decoded while the finger moves, at most every
+ *    [PREVIEW_INTERVAL_MS] and never more than one at a time, and the best word goes to [preview]; a preview never delays the
+ *    word of the finished stroke by more than the one decode in flight. Nothing runs between swipes.
+ *  - [priorSource] ("Pick swiped words by the sentence") is asked once per stroke, on the main thread, for what the sentence
+ *    says about the next word ([SwipePrior]); null decodes as 0.1.13 did.
  *
  * Main-thread API: everything except the internals of [decodeJob]. [deliver] must post to the main thread.
  */
@@ -63,6 +69,18 @@ class SwipeTypingController(
     }
 
     var output: Output? = null
+
+    /** The word a swipe in progress would type, for the view to show above the finger; null hides it. Main thread. */
+    var preview: ((String?) -> Unit)? = null
+
+    /** "Show the word as you swipe". Main thread. */
+    var previewEnabled = false
+
+    /**
+     * The sentence context of the next swiped word for a layout id, asked on the main thread once per stroke (when its first
+     * preview or its end needs it); null or a null answer decodes without context.
+     */
+    var priorSource: ((languageId: String) -> SwipePrior?)? = null
 
     /**
      * Switched by the service from the swipe preference and the field type; the view asks through [isEnabled]. Turning it
@@ -118,6 +136,16 @@ class SwipeTypingController(
     @Volatile
     private var generation = 0
 
+    // ---- the stroke in progress (main thread) ----
+    private var strokeId = 0
+    private var strokeShifted = false
+    private var strokeCapsLock = false
+    private var strokePrior: SwipePrior? = null
+    private var strokePriorAsked = false
+    private var lastPreviewAt = Long.MIN_VALUE
+    private var previewBusy = false
+    private var previewShown = false
+
     override fun isEnabled(): Boolean = allowed && layout != null && words.isAvailable(languageId)
 
     override fun onLetterKeys(geometry: LetterKeyGeometry) {
@@ -126,17 +154,30 @@ class SwipeTypingController(
         warmUp()
     }
 
-    override fun onStrokeStart(x: Float, y: Float, timeMs: Long) {
+    override fun onStrokeStart(x: Float, y: Float, timeMs: Long) = onStrokeStart(x, y, timeMs, false, false)
+
+    override fun onStrokeStart(x: Float, y: Float, timeMs: Long, shifted: Boolean, capsLock: Boolean) {
+        endStroke()
+        strokeShifted = shifted
+        strokeCapsLock = capsLock && shifted
+        lastPreviewAt = timeMs
         buffer.clear()
         buffer.add(x, y, timeMs)
     }
 
     override fun onStrokePoint(x: Float, y: Float, timeMs: Long) {
         buffer.add(x, y, timeMs)
+        if (previewEnabled && !previewBusy && timeMs - lastPreviewAt >= PREVIEW_INTERVAL_MS) previewNow(timeMs)
     }
 
-    override fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean): Boolean {
+    override fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean): Boolean =
+        onStrokeEnd(x, y, timeMs, shifted, strokeCapsLock)
+
+    override fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean, capsLock: Boolean): Boolean {
         buffer.addFinal(x, y, timeMs)
+        val asked = strokePriorAsked // a preview may have read the context already: the stroke reads it once
+        val known = strokePrior
+        endStroke()
         val l = layout
         if (!isEnabled() || l == null || buffer.size < SwipeEngine.MIN_POINTS) {
             buffer.clear()
@@ -147,17 +188,80 @@ class SwipeTypingController(
         // too short for the decoder (the view starts a stroke after about one key height, the decoder wants 1.2 key widths,
         // which is further on a wide keyboard): the touch is typing, the view types the key under the finger
         if (SwipeEngine.isTap(stroke.xs, stroke.ys, stroke.size, l)) return false
+        val prior = if (asked) known else askPrior()
         val lang = languageId
         val gen = generation
+        val allCaps = capsLock && shifted
         val ok = submit { w ->
-            val result = decodeJob(w, stroke, l, lang, shifted)
+            val result = decodeJob(w, stroke, l, lang, shifted, allCaps, prior)
             if (result.isNotEmpty()) deliver(Runnable { if (gen == generation) output?.onSwipeWords(result) })
         }
         return ok
     }
 
     override fun onStrokeCancel() {
+        endStroke()
         buffer.clear()
+    }
+
+    /** The prior of the stroke in progress, asked for once (main thread). */
+    private fun priorOfStroke(): SwipePrior? {
+        if (!strokePriorAsked) {
+            strokePriorAsked = true
+            strokePrior = askPrior()
+        }
+        return strokePrior
+    }
+
+    private fun askPrior(): SwipePrior? = try {
+        priorSource?.invoke(languageId)
+    } catch (_: RuntimeException) {
+        null // the context is a help, never a reason to lose the swipe
+    }
+
+    /** The stroke is over (or a new one starts): its previews are stale, the word above the finger goes. */
+    private fun endStroke() {
+        strokeId++
+        previewBusy = false
+        strokePrior = null
+        strokePriorAsked = false
+        if (previewShown) {
+            previewShown = false
+            preview?.invoke(null)
+        }
+    }
+
+    /** Decodes the stroke so far in the background and shows its best word above the finger (one decode at a time). */
+    private fun previewNow(timeMs: Long) {
+        val l = layout ?: return
+        val show = preview ?: return
+        if (!isEnabled() || buffer.size < SwipeEngine.MIN_POINTS) return
+        val stroke = buffer.snapshot()
+        if (SwipeEngine.isTap(stroke.xs, stroke.ys, stroke.size, l)) return
+        lastPreviewAt = timeMs
+        val prior = priorOfStroke()
+        val lang = languageId
+        val id = strokeId
+        val shifted = strokeShifted
+        val allCaps = strokeCapsLock
+        previewBusy = true
+        val ok = submit { w ->
+            var word: String? = null
+            try {
+                word = decodeJob(w, stroke, l, lang, shifted, allCaps, prior, top = 1).firstOrNull()
+            } finally {
+                val found = word
+                deliver(Runnable {
+                    if (id != strokeId) return@Runnable // the stroke ended or another began: nothing to show
+                    previewBusy = false
+                    if (found != null) {
+                        previewShown = true
+                        show(found)
+                    }
+                })
+            }
+        }
+        if (!ok) previewBusy = false
     }
 
     /**
@@ -186,6 +290,7 @@ class SwipeTypingController(
     /** Drops results of swipes that are still being decoded, e.g. when the field or the language changed. */
     fun invalidate() {
         generation++
+        endStroke()
         buffer.clear()
     }
 
@@ -282,24 +387,27 @@ class SwipeTypingController(
     /** The first decode creates the native session: bracketed by the guard's sentinel until the model is proven. */
     private fun decodeGuarded(
         eng: SwipeEngine, xs: FloatArray, ys: FloatArray, ts: LongArray, n: Int,
-        layout: SwipeLayout, lex: SwipeLexicon, topK: Int = SwipeEngine.DEFAULT_TOP_K,
+        layout: SwipeLayout, lex: SwipeLexicon, topK: Int = SwipeEngine.DEFAULT_TOP_K, prior: SwipePrior? = null,
     ): List<io.github.namanwtf.kaon.swipe.SwipeCandidate> {
         val first = eng.usesNeuralModel && !guard.proven
         if (first) guard.beginFirstUse()
         try {
-            return eng.decode(xs, ys, ts, n, layout, lex, topK)
+            return eng.decode(xs, ys, ts, n, layout, lex, topK, prior)
         } finally {
             if (first) guard.endFirstUse(eng.neuralHasRun)
         }
     }
 
-    private fun decodeJob(w: Worker, stroke: Stroke, layout: SwipeLayout, lang: String, shifted: Boolean): List<String> {
+    private fun decodeJob(
+        w: Worker, stroke: Stroke, layout: SwipeLayout, lang: String, shifted: Boolean, allCaps: Boolean = false,
+        prior: SwipePrior? = null, top: Int = topWords,
+    ): List<String> {
         val eng = engineOf(w)
         val lex = lexiconFor(w, layout, lang)
-        val candidates = decodeGuarded(eng, stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lex)
+        val candidates = decodeGuarded(eng, stroke.xs, stroke.ys, stroke.ts, stroke.size, layout, lex, prior = prior)
         // a word removed since the lexicon was built is never offered, also before the new one is ready
         val offered = if (candidates.all { words.offers(lang, it.surface) }) candidates else candidates.filter { words.offers(lang, it.surface) }
-        return SwipeResults.format(offered, shifted, topWords, CaseText.localeOf(KdicDictionaries.languageOf(lang)))
+        return SwipeResults.format(offered, shifted, top, CaseText.localeOf(KdicDictionaries.languageOf(lang)), allCaps)
     }
 
     private fun keyOf(layout: SwipeLayout, lang: String) = lang + "|" + String(layout.letters)
@@ -383,6 +491,9 @@ class SwipeTypingController(
 
     companion object {
         private const val WARM_POINTS = 24
+
+        /** The fewest milliseconds between two decodes of a stroke in progress for the word above the finger. */
+        const val PREVIEW_INTERVAL_MS = 90L
 
         /** How long the model and the lexicon are kept after the keyboard hides, so a quick re-show does not rebuild them. */
         const val GRACE_MS = 45_000L

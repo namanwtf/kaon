@@ -183,3 +183,66 @@ points lower than before on this layout (97.8% against 98.6%), the only cell tha
 - The shape weight was tuned on synthetic strokes. Real swipes cut and overshoot differently, and
   a weight that is too high would punish sloppy but intended words; the plateau around 3.0 and the
   noisy results are the only evidence against that.
+
+## Sentence context, the word above the finger, caps lock
+
+### Sentence context ("Pick swiped words by the sentence", on by default)
+
+A stroke cannot tell "were" from "we're", "its" from "it's", "of" from "off": they share their keys, so only frequency
+ordered them. The keyboard now asks, once per stroke on the main thread, what the word pairs say about the next word
+(`SwipeContextSource` in the app: the dictionary's followers of the word before the cursor, or its sentence starters at the
+start of a sentence, plus the user's own learned pairs, the same data the bar uses between words; nothing is learned or
+stored by it, and with the dictionary not yet in memory there is no context). `SwipeEngine.decode` adds the bonus to its
+best 12 candidates after the shape rescoring and sorts them again (`SwipeContextPrior`):
+
+    bonus = min(cap, weight * ln(1 + alpha / (1 - alpha) * P(w | previous) / P(w)))
+
+the log ratio of an interpolated bigram model to the unigram the decoder already has (`P(w)` = 10^(freq/32 - 9), the
+dictionary's Zipf scale). A word the tables do not list after the previous word gets nothing. Parameters: weight 1.0,
+alpha 0.01, cap 1.5 natural-log points (the decoder weighs `4 * ln(freq)`, so the cap is worth a 0..255 frequency value about
+1.45 times higher). They were chosen on tuning text only (`SwipeContextTuning`: the Common Voice tuning split and the typing-habits
+tuning text, two noise levels, a grid over weight 0.5-4, alpha 0.01-0.5, cap 1.5-8); larger weights and caps fixed a few
+more words and broke many more (weight 1, alpha 0.5, cap 8: 12 fixed, 49 broken of 2,839 words).
+
+Held-out sentences (the bench's text, never used for tuning), each word swiped in order, the same strokes with and without:
+
+| | en top-1 | en top-3 | Hinglish top-1 | Hinglish top-3 |
+|---|---|---|---|---|
+| standard noise, no context (0.1.13) | 93.1 % | 97.6 % | 86.6 % | 96.8 % |
+| standard noise, with context | 93.3 % | 97.6 % | 87.9 % | 96.9 % |
+| sloppy, no context (0.1.13) | 91.2 % | 97.3 % | 82.9 % | 95.6 % |
+| sloppy, with context | 91.6 % | 97.3 % | 85.3 % | 95.6 % |
+
+Fixed / broken top-1: English 15 / 3 and 25 / 2 of 5,553 words, Hinglish 9 / 0 and 17 / 1 of 678. Cost: decode CPU p95
+2.08 ms with against 2.09 ms without on the same strokes (the decoder already rescored 12 candidates); building the context
+0.05 ms per stroke at p95 (desktop JVM).
+
+Evidence against a large gain on real strokes: the project the encoder comes from replayed 3,744 strokes of the FUTO
+swipe-1 test split through its own context rescoring and found 0 fixed / 6 broken, and 1 fixed / 3 broken with a static
+language model, at its settings. That is why the bonus is small and capped, and why it has a switch. Real strokes are not
+measured here yet (docs/BENCHMARK.md, "Swipe: strokes drawn by people").
+
+### The word above the finger ("Show the word as you swipe", on by default)
+
+While a swipe is drawn the controller decodes the stroke so far on the swipe thread, at most every 90 ms and never two at
+once, and the view draws the best word in a pill above the last point of the trail (in the key previews' colours; below the
+finger when there is no room above). A word that arrives after the finger lifted, or for an earlier stroke, is dropped; the
+end, a cancel, a second finger or hiding the keyboard hide it. Nothing runs between swipes and nothing is scheduled. The
+finished stroke's own decode waits at most for one preview decode in flight (about 2 ms on the desktop JVM).
+
+### Caps lock
+
+With caps lock on, a swiped word is now typed in capitals ("HELLO"); before, only its first letter was ("Hello"). A bug
+fix, so no switch.
+
+### Checked and left alone
+
+- Geometry: the encoder works in the frame of the letter keys, so a phone, an unfolded foldable (wider, taller), the
+  one-handed keyboard (smaller, moved) and a keyboard lower on the screen give the same top 3
+  (`SwipeGeometryInvarianceTest`); the split keyboard's gap is closed before the decoder sees the stroke
+  (`KeyboardGeometry.toUnsplitX`). The number row is outside the letter frame.
+- Apostrophes: "dont", "cant", "im" decode to "don't", "can't", "I'm" (`SwipePriorTest`).
+- Words of two adjacent keys ("as", "we", "re") are shorter than the decoder's minimum path (1.2 key widths) and are typed
+  as a tap; unchanged.
+- Beam width, sampling and the first and last points: no change was measured to help on synthetic strokes, and without real
+  strokes there is no evidence to tune them on.

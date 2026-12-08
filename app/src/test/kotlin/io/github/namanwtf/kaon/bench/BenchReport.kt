@@ -154,10 +154,16 @@ object BenchReport {
             row("10k most frequent words, each once, $name", listOf(p("swipe.en.neural.$lvl.top10k.top1"), p("swipe.en.neural.$lvl.top10k.top3"), p("swipe.hi-latn.neural.$lvl.top10k.top1"), p("swipe.hi-latn.neural.$lvl.top10k.top3")))
             row("same, weighted by word frequency, $name", listOf(p("swipe.en.neural.$lvl.top10k.usage_top1"), p("swipe.en.neural.$lvl.top10k.usage_top3"), p("swipe.hi-latn.neural.$lvl.top10k.usage_top1"), p("swipe.hi-latn.neural.$lvl.top10k.usage_top3")))
             row("words of the held-out sentences, $name", listOf(p("swipe.en.neural.$lvl.heldout.top1"), p("swipe.en.neural.$lvl.heldout.top3"), p("swipe.hi-latn.neural.$lvl.heldout.top1"), p("swipe.hi-latn.neural.$lvl.heldout.top3")))
+            for ((v, what) in listOf("base" to "held-out sentences in order, no sentence context (0.1.13)", "ctx" to "same strokes, with sentence context (default)")) {
+                row("$what, $name", listOf("en", "hi-latn").flatMap { l -> listOf(p("swipe.$l.neural.$lvl.sentences.$v.top1"), p("swipe.$l.neural.$lvl.sentences.$v.top3")) })
+            }
         }
         row("model-free fallback, 10k words, standard noise", listOf(p("swipe.en.geometric.std.top10k.top1"), p("swipe.en.geometric.std.top10k.top3"), "-", "-"))
         row("recorded strokes in the repository (count right of ${f("swipe.en.recorded.n", 0)})", listOf(f("swipe.en.recorded.top1", 0), f("swipe.en.recorded.top3", 0), "-", "-"))
         append("\nHeld-out swipe words: en ${f("swipe.en.heldout_words", 0)} (${f("swipe.en.heldout_oov_pct")} % not in the dictionary), Hinglish ${f("swipe.hi-latn.heldout_words", 0)}.\n")
+        append("\nSentence context, words it put first that were wrong without it / words it took from first place (standard, sloppy): ")
+        append(listOf("en", "hi-latn").joinToString("; ") { l -> "$l " + listOf("std", "sloppy").joinToString(", ") { lvl -> "${f("swipe.$l.neural.$lvl.sentences.ctx.fixed", 0)} / ${f("swipe.$l.neural.$lvl.sentences.ctx.broken", 0)}" } })
+        append(" (of ${f("swipe.en.neural.std.sentences.n", 0)} en and ${f("swipe.hi-latn.neural.std.sentences.n", 0)} Hinglish swiped words).\n")
 
         append("\n### Flick-up words on the keys (English, contextual rule as shipped)\n\n")
         header("held-out text", listOf("start of sentence: hit / keys / wrong", "after a word", "1 letter typed", "2 letters typed"))
@@ -182,6 +188,13 @@ object BenchReport {
                 if (m.containsKey("swipe.$lang.lexicon_build_ms")) "${f("swipe.$lang.lexicon_build_ms", 0)} / ${f("swipe.$lang.lexicon_mb")}" else "-",
             ))
         }
+        append("\nSwipe decode CPU p50 / p95 on the same strokes without / with the sentence context: ")
+        append(listOf("en", "hi-latn").joinToString("; ") { l ->
+            "$l ${f("swipe.$l.neural.decode_nocontext_cpu_ms_p50", 2)} / ${f("swipe.$l.neural.decode_nocontext_cpu_ms_p95", 2)} ms, " +
+                "${f("swipe.$l.neural.decode_context_cpu_ms_p50", 2)} / ${f("swipe.$l.neural.decode_context_cpu_ms_p95", 2)} ms, " +
+                "building the context once per stroke ${f("swipe.$l.context_build_cpu_ms_p50", 3)} / ${f("swipe.$l.context_build_cpu_ms_p95", 3)} ms"
+        })
+        append(".\n")
         append("\nAll ${f("cost.load.all.count", 0)} shipped dictionaries: parse median ${f("cost.load.all.parse_ms_median")} ms (max ${f("cost.load.all.parse_ms_max")}), ")
         append("ready (parse, engine, table of best words per letter) median ${f("cost.load.all.ready_ms_median")} ms (max ${f("cost.load.all.ready_ms_max")}).\n")
     }

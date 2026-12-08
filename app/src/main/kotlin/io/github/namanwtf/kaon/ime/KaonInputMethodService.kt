@@ -36,6 +36,7 @@ import io.github.namanwtf.kaon.gesture.FlickWord
 import io.github.namanwtf.kaon.gesture.GestureConfig
 import io.github.namanwtf.kaon.gesture.KeyboardGestureInterpreter
 import io.github.namanwtf.kaon.ime.swipe.NeuralGuards
+import io.github.namanwtf.kaon.ime.swipe.SwipeContextSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeTypingController
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
@@ -162,6 +163,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer, guard = NeuralGuards.get(this),
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
+        swipe.preview = { keyboardView?.showSwipePreview(it) }
+        val swipeContext = SwipeContextSource(KaonPrediction.dictionaries(this), KaonPrediction.learnedData(this))
+        swipe.priorSource = { lang -> if (prefs.swipeContext) swipeContext.priorFor(lang, logic.swipeContextWord()) else null }
         voice = VoiceClient(this)
         // voice typing: built in (the downloaded model), or the older add-on when the user chose it for now; nothing loads until a tap
         dictation = DictationController(KeyboardVoiceEngine.forKeyboard(this, voice, main) { prefs.voiceUseAddon }, ServiceDictationHost(), timer)
@@ -549,6 +553,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.allowed = prefs.swipeTyping && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT &&
             emoji.mode == EmojiController.Mode.CLOSED
         swipe.languageId = session.languageId
+        swipe.previewEnabled = prefs.swipePreview
     }
 
     private fun refreshLayout() {

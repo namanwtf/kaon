@@ -738,6 +738,15 @@ class InputLogic(
         updateAutoShift()
     }
 
+    /**
+     * The word a swipe made now would follow (the word being typed, or the last word before the cursor), for "Pick swiped words
+     * by the sentence"; null at the start of a sentence or of the field.
+     */
+    fun swipeContextWord(): String? {
+        val ed = editor ?: return null
+        return TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), 0, 1).lastOrNull()
+    }
+
     /** A strip tap right after a swipe replaces the swiped word by the tapped alternative. Returns true if it did. */
     private fun replaceSwipeWord(ed: TextEditor, cand: Candidate): Boolean {
         val sw = lastSwipe ?: return false

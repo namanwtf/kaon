@@ -230,6 +230,14 @@ class SwipeResultsTest {
     }
 
     @Test
+    fun capsLockWritesTheWholeWordInCapitals() {
+        assertEquals(listOf("HELLO", "HELLS"), SwipeResults.format(listOf(c("hello"), c("hells")), true, allCaps = true))
+        assertEquals(listOf("DON'T"), SwipeResults.format(listOf(c("don't")), true, allCaps = true))
+        // in Turkish the dotted i keeps its dot in capitals
+        assertEquals(listOf("İYİ"), SwipeResults.format(listOf(c("iyi")), true, locale = java.util.Locale.forLanguageTag("tr"), allCaps = true))
+    }
+
+    @Test
     fun duplicatesAndEmptyWordsAreDropped() {
         assertEquals(listOf("a", "b"), SwipeResults.format(listOf(c("a"), c(""), c("a"), c("b")), false))
         assertEquals(emptyList(), SwipeResults.format(emptyList(), true))
