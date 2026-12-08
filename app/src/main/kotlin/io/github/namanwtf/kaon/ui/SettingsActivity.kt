@@ -65,6 +65,7 @@ class SettingsActivity : ComponentActivity(), PlatformActions {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        prefs.migrate() // settings stored by an older version, brought up to date once (before anything shows them)
         enableEdgeToEdge()
         refreshState()
         setContent {

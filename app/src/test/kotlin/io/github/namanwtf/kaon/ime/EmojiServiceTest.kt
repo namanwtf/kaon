@@ -77,10 +77,9 @@ class EmojiServiceTest {
         // these tests are about the toolbar, which is off by default since the suggestion bar has the mic and the emoji key
         // its own place: switch it on as a user would
         prefs.toolbarButton = true
-        // these tests were written against the 0.1.13 toolbar (Emoji, then Settings, as virtual views 100 and 101): the
-        // classic-toolbar switch gives exactly that toolbar, so they also check that it does (EditingServiceTest covers the
-        // new default)
-        prefs.toolbarClassic = true
+        // these tests were written against the 0.1.13 toolbar (Emoji, then Settings, as virtual views 100 and 101): a user
+        // who had switched the toolbar on before the toolbar got more buttons keeps exactly those two (KaonPrefs.migrate, run
+        // when the keyboard starts), so they also check that the upgrade does (EditingServiceTest covers the new default)
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         root = service.onCreateInputView() as ViewGroup
         startField()

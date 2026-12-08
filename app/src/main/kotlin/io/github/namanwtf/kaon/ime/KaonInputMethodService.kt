@@ -141,6 +141,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCreate() {
         super.onCreate()
         prefs = KaonPrefs.from(this)
+        prefs.migrate() // settings stored by an older version, brought up to date once
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
@@ -340,7 +341,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // A rotation, fold or unfold makes the system rebuild the keyboard window and start the input view again with
         // restarting = false, although nothing about the field changed: that is a restart, not a new field.
         val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
-        val restart = restarting || (configRestartPending && field == lastField)
+        val configRestart = configRestartPending && field == lastField
+        val restart = restarting || configRestart
         configRestartPending = false
         inputViewStarted = true
         if (!restart) {
@@ -366,6 +368,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
                 },
                 profile,
                 sameField = restart && field == lastField,
+                // only the window rebuilt over the same field keeps the undo history: an app that restarts its input may be
+                // a new field behind the same id (a web page's fields share one view)
+                keepHistory = configRestart,
             ),
             profile,
         )
@@ -489,6 +494,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             it.oneHanded = kv.oneHanded
             it.splitMode = SplitMode.fromId(prefs.splitKeyboard)
         }
+        // the editing keys follow the keyboard's shape (one-handed switched from their own toolbar while they are open)
+        editPanel?.takeIf { it.visibility == View.VISIBLE }?.requestLayout()
         kv.splitRepeatMiddle = prefs.splitRepeatMiddle
         kv.splitGap = SplitGap.fromId(prefs.splitGap)
         swallow { kv.feedback.refreshSystemSettings() }
@@ -509,6 +516,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation
         c.incognitoForce = prefs.incognitoForce
+        editing.settingsChanged() // the undo history stops where it is no longer wanted (incognito, no Undo on the toolbar)
         personal.enabled = prefs.learnPersonal
         // emoji suggested for what is typed: needs suggestions on, and is told nothing in password, incognito and similar fields (see InputLogic)
         c.emojiContext = prefs.suggestEmoji && prefs.suggestions
@@ -630,7 +638,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         emoji.languageChanged()
         val ic = currentInputConnection
         // the same field goes on: a half-typed personal detail is not counted as a use (only leaving the field or its action is)
-        logic.startInput(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile, sameField = true)
+        // the undo history goes on too: the field, and where its caret is, are the same
+        logic.startInput(
+            editing.wrap(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile, sameField = true, samePosition = true),
+            profile,
+            sameField = true,
+        )
         keyboardView?.resetShift()
         refreshLayout()
         applyToolbar()
@@ -985,6 +998,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override fun onTrackpadSelect() {
             if (!searching) editing.trackpadSelect()
         }
+
+        override fun trackpadSelectAllowed(): Boolean = !searching
 
         override fun onTrackpadEnd() {
             editing.trackpadEnd()

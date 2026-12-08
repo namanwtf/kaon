@@ -77,6 +77,7 @@ class EditingServiceTest {
         EmojiHooks.executorFactory = { EmojiTestSupport.direct }
         EmojiHooks.probeFactory = { EmojiTestSupport.FakeProbe() }
         prefs = KaonPrefs.from(app)
+        prefs.migrate() // a new install: the keyboard has already started once when the user switches the toolbar on
         prefs.toolbarButton = true // off by default (0.1.7); the user switches it on
         prefs.themeMode = ThemeMode.DARK
         prefs.dynamicColor = false
@@ -106,8 +107,8 @@ class EditingServiceTest {
         }
     }
 
-    private fun startField(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 3, restarting: Boolean = false) {
-        attachInputConnection()
+    private fun startField(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 3, restarting: Boolean = false, newConnection: Boolean = true) {
+        if (newConnection) attachInputConnection()
         val e = ic.editable!!
         lastStart = Selection.getSelectionStart(e)
         lastEnd = Selection.getSelectionEnd(e)
@@ -363,6 +364,111 @@ class EditingServiceTest {
         assertEquals(true, provider(strip).createAccessibilityNodeInfo(100)!!.isChecked)
         tapToolbar(1)
         assertTrue(prefs.incognitoForce)
+    }
+
+    @Test
+    fun switchingOneHandedWhileTheKeysAreOpenMovesThemWithTheKeyboard() {
+        prefs.toolbarItems = listOf(ToolbarChoice.EDIT, ToolbarChoice.ONE_HANDED)
+        idle()
+        startField()
+        tapToolbar(0)
+        val wide = RectF().also { editPanel.keyBounds(EditingPanelView.KEY_ABC, it) }
+        tapToolbar(1)
+        assertTrue(prefs.oneHanded)
+        idle()
+        layoutAll()
+        assertEquals(View.VISIBLE, editPanel.visibility)
+        val keys = keyArea()
+        assertTrue(keys.width() < widthPx() * 0.95f, "one-handed is narrower")
+        val r = RectF()
+        for (k in 0 until EditingPanelView.KEY_COUNT) {
+            editPanel.keyBounds(k, r)
+            assertTrue(r.left >= keys.left - 8 && r.right <= keys.right + 8, "key $k inside the one-handed keyboard: $r vs $keys")
+        }
+        editPanel.keyBounds(EditingPanelView.KEY_ABC, r)
+        assertTrue(r != wide, "the keys were laid out again")
+    }
+
+    // ---- the undo history with the field ----
+
+    private fun logic(): InputLogic {
+        val f = KaonInputMethodService::class.java.getDeclaredField("logic")
+        f.isAccessible = true
+        return f.get(service) as InputLogic
+    }
+
+    @Test
+    fun aLanguageSwitchKeepsUndo() {
+        typeText("see you ")
+        assertTrue(logic().canUndo())
+        val m = KaonInputMethodService::class.java.declaredMethods.first { it.name == "setLanguage" && it.parameterCount == 2 }
+        m.isAccessible = true
+        m.invoke(service, prefs.currentLayout, false)
+        idle()
+        assertTrue(logic().canUndo(), "the history goes on after the globe key")
+        tapToolbar(1)
+        assertEquals("see |", text())
+    }
+
+    @Test
+    fun aRestartIntoAnotherWebFieldDoesNotCarryTheHistory() {
+        // field A of a web page holds "hello"; the user deletes the word
+        attachInputConnection()
+        ic.editable!!.append("hello")
+        Selection.setSelection(ic.editable!!, 5)
+        lastStart = 5
+        lastEnd = 5
+        service.onStartInputView(
+            EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT; fieldId = 3; packageName = "some.app"; initialSelStart = 5; initialSelEnd = 5 },
+            false,
+        )
+        idle()
+        assertTrue(logic().deleteWord(1))
+        sync()
+        assertEquals("|", text())
+        // the focus moves to field B of the same page: a web view restarts input for the same view (same id and type)
+        startField(restarting = true)
+        assertFalse(logic().canUndo())
+        tapToolbar(1)
+        assertEquals("|", text(), "undo in B never puts A's text into B")
+    }
+
+    @Test
+    fun theWindowRebuiltOverTheSameFieldKeepsTheHistory() {
+        typeText("see you ")
+        service.onConfigurationChanged(app.resources.configuration) // a fold or unfold
+        root = service.onCreateInputView() as ViewGroup
+        startField(newConnection = false) // the same field, its text as it was
+        assertTrue(logic().canUndo())
+        tapToolbar(1)
+        assertEquals("see |", text())
+    }
+
+    @Test
+    fun everyChosenButtonFitsOnTheCoverScreen() {
+        prefs.toolbarItems = ToolbarChoice.ALL
+        idle()
+        startField()
+        layoutAll()
+        for (i in ToolbarChoice.ALL.indices) {
+            val b = bounds(strip, 100 + i)
+            assertTrue(b.width() > 0 && b.right <= widthPx(), "button $i (${ToolbarChoice.ALL[i]}) on screen: $b of ${widthPx()}")
+        }
+    }
+
+    @Test
+    fun aUserWhoHadTheToolbarOnKeepsItsTwoButtons() {
+        // a 0.1.13 user who had switched the toolbar on: only toolbar_button is stored
+        app.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().putBoolean(KaonPrefs.Keys.TOOLBAR_BUTTON, true).commit()
+        service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        root = service.onCreateInputView() as ViewGroup
+        startField()
+        layoutAll()
+        assertEquals(app.getString(R.string.toolbar_emoji), provider(strip).createAccessibilityNodeInfo(100)!!.contentDescription.toString())
+        assertEquals(app.getString(R.string.toolbar_settings), provider(strip).createAccessibilityNodeInfo(101)!!.contentDescription.toString())
+        assertEquals(0, bounds(strip, 102).width(), "two buttons only")
+        typeText("hi ")
+        assertFalse(logic().canUndo(), "no Undo on that toolbar: nothing typed is held")
     }
 
     /** The union of the keyboard's keys, in its own coordinates. */

@@ -608,8 +608,20 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
     /** The toolbar's buttons in their order (known ids only, each once); see [ToolbarChoice]. */
     var toolbarItems: List<String>
-        get() = ToolbarChoice.parse(prefs.getString(Keys.TOOLBAR_ITEMS, null))
+        get() {
+            val raw = prefs.getString(Keys.TOOLBAR_ITEMS, null)
+            // asked after every key: parsed again only when the stored value changed (the same list is returned until then)
+            if (!toolbarItemsParsed || raw != toolbarItemsRaw) {
+                toolbarItemsRaw = raw
+                toolbarItemsCache = ToolbarChoice.parse(raw)
+                toolbarItemsParsed = true
+            }
+            return toolbarItemsCache
+        }
         set(v) = put(Keys.TOOLBAR_ITEMS, ToolbarChoice.format(v))
+    private var toolbarItemsRaw: String? = null
+    private var toolbarItemsCache: List<String> = ToolbarChoice.DEFAULT
+    private var toolbarItemsParsed = false
 
     var toolbarClassic: Boolean
         get() = prefs.getBoolean(Keys.TOOLBAR_CLASSIC, Defaults.TOOLBAR_CLASSIC)
@@ -703,6 +715,26 @@ class KaonPrefs(private val prefs: SharedPreferences) {
      * reported to the listeners of every [KaonPrefs] instance (the keyboard service and the settings each have their own)
      * on every Android version.
      */
+    /**
+     * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the
+     * version done is kept under [PREFS_VERSION], which is not a setting).
+     *
+     * Version 1: the toolbar got more buttons. A user who had the toolbar on keeps exactly the two buttons it had (Emoji,
+     * then Settings); a new user, or one who switches the toolbar on later, gets the new default ones.
+     */
+    fun migrate() {
+        val done = prefs.getInt(PREFS_VERSION, 0)
+        if (done >= CURRENT_PREFS_VERSION) return
+        val editor = prefs.edit()
+        if (done < 1 && prefs.contains(Keys.TOOLBAR_BUTTON) && prefs.getBoolean(Keys.TOOLBAR_BUTTON, false) &&
+            !prefs.contains(Keys.TOOLBAR_ITEMS)
+        ) {
+            editor.putString(Keys.TOOLBAR_ITEMS, ToolbarChoice.format(ToolbarChoice.CLASSIC))
+        }
+        editor.putInt(PREFS_VERSION, CURRENT_PREFS_VERSION)
+        editor.apply()
+    }
+
     fun resetAll() {
         val editor = prefs.edit()
         for (key in prefs.all.keys.toList()) editor.remove(key)
@@ -715,6 +747,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
     companion object {
         const val FILE_NAME = "kaon_prefs"
+
+        /** Int. The last [migrate] step done on these settings (not a setting: not in [Keys.ALL], never shown or exported). */
+        const val PREFS_VERSION = "prefs_version"
+        const val CURRENT_PREFS_VERSION = 1
         const val MIN_KEY_HEIGHT = 60
         const val MAX_KEY_HEIGHT = 150
         const val MIN_PHOTO_DIM = 20

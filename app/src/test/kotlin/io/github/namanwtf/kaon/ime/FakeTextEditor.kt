@@ -130,13 +130,17 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         selEnd = s
     }
 
+    /** True models a field whose backspace takes a whole cluster (a vowel sign with its letter), unlike Android's own fields. */
+    var backspaceWholeClusters = false
+
     override fun sendBackspace() {
         calls += "backspace"
         if (selStart != selEnd) {
             text.delete(selStart, selEnd)
             selEnd = selStart
         } else if (selStart > 0) {
-            val n = Character.charCount(Character.codePointBefore(text, selStart))
+            val n = if (backspaceWholeClusters) selStart - io.github.namanwtf.kaon.gestures.Graphemes.prevBoundary(text, selStart)
+            else Character.charCount(Character.codePointBefore(text, selStart))
             text.delete(selStart - n, selStart)
             selStart -= n
             selEnd = selStart
@@ -221,11 +225,13 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
 
     override fun setSelection(start: Int, end: Int): Boolean {
         if (ignoresSetSelection) return true
-        if (!setSelectionWorks || start < 0 || end > text.length || start > end) return false
+        if (!setSelectionWorks) return false
+        // as BaseInputConnection: a selection outside the text is answered yes and does nothing; the ends in either order
+        if (start < 0 || end < 0 || start > text.length || end > text.length) return true
         finishComposingText()
-        selStart = start
-        selEnd = end
-        selectionsSet += start to end
+        selStart = minOf(start, end)
+        selEnd = maxOf(start, end)
+        selectionsSet += selStart to selEnd
         return true
     }
 
@@ -246,6 +252,9 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     /** What the field's own copy and cut put on the clipboard and its paste takes from it (a field's clipboard, for tests). */
     var clipboard: String? = null
 
+    /** True models a field that answers its cut and does nothing (it will not copy this text, so it does not cut it). */
+    var refusesCut = false
+
     /** False models a field without the context-menu commands (select all, cut, copy, paste). */
     var contextMenuWorks = true
     val contextActions = ArrayList<Int>()
@@ -260,7 +269,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
                 selEnd = text.length
             }
             TextEditor.ACTION_COPY -> if (selStart < selEnd) clipboard = text.substring(selStart, selEnd)
-            TextEditor.ACTION_CUT -> if (selStart < selEnd) {
+            TextEditor.ACTION_CUT -> if (selStart < selEnd && !refusesCut) {
                 clipboard = text.substring(selStart, selEnd)
                 text.delete(selStart, selEnd)
                 selEnd = selStart

@@ -105,6 +105,9 @@ interface GestureHost {
      * [onTrackpadMove] steps move one end of a selection that starts at the caret, until [onTrackpadEnd].
      */
     fun onTrackpadSelect() {}
+
+    /** Whether a trackpad drag may select now (not in the emoji search, which has no text to select): else a second finger types. */
+    fun trackpadSelectAllowed(): Boolean = true
 }
 
 /** One touch sample, reused for every call so the touch path never allocates. Valid only during the call. */

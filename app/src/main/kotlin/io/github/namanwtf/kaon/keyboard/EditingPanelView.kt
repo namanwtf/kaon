@@ -142,6 +142,13 @@ class EditingPanelView(context: Context) : View(context) {
         relayout()
     }
 
+    // the keyboard's shape can change at the same size (one-handed switched on or off while the keys are open): every layout
+    // pass places the keys again from the keyboard's own key areas
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        relayout()
+    }
+
     /** Lays the keys out again (the keyboard's shape changed: one-handed, split, its height). */
     fun relayout() {
         val w = width.toFloat()
@@ -234,7 +241,8 @@ class EditingPanelView(context: Context) : View(context) {
                 val half = minOf(r.height() * 0.24f, 12f * density)
                 icon.setTint(ink)
                 icon.alpha = alpha
-                // the arrows are not mirrored in a right-to-left language: each moves the caret the way it points
+                // the arrows are not mirrored: each moves the caret the way it points on the screen (in text that runs right to
+                // left at the caret, left is forwards in the text; see EditingTools.onEditKey)
                 icon.setBounds((r.centerX() - half).toInt(), (r.centerY() - half).toInt(), (r.centerX() + half).toInt(), (r.centerY() + half).toInt())
                 icon.draw(canvas)
             } else {
@@ -345,6 +353,12 @@ class EditingPanelView(context: Context) : View(context) {
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
         if (visibility != VISIBLE) cancelTouch()
+    }
+
+    // a held key stops repeating when the window loses the focus (a dialog, the notification shade): its lift never comes here
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus) cancelTouch()
     }
 
     /** The key under ([x], [y]), with the gaps between keys counted to the nearest key of the area; -1 outside the areas. */

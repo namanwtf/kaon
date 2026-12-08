@@ -6,6 +6,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.settings.ToolbarChoice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -21,7 +22,7 @@ import org.junit.runner.RunWith
 class EditingKeysTest : KeyboardTestBase() {
 
     @get:Rule
-    val ime = ImeRule()
+    val ime = ImeRule { toolbarItems = ToolbarChoice.DEFAULT } // Edit, Undo, Redo first, whatever the baseline holds
 
     private val device get() = UiDevice.getInstance(instrumentation)
 

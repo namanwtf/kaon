@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
 import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.keyboard.EditingPanelView
 import io.github.namanwtf.kaon.settings.FakeSharedPreferences
@@ -44,7 +45,8 @@ class EditingToolsTest {
 
     private var now = 10_000L
     private val logic = InputLogic(Provider(), Recorder()) { now }
-    private val prefs = KaonPrefs(FakeSharedPreferences())
+    // the toolbar on, with its default buttons (Undo among them): where the keyboard keeps an undo history
+    private val prefs = KaonPrefs(FakeSharedPreferences()).also { it.toolbarButton = true }
     private val host = Host()
     private val tools = EditingTools(ApplicationProvider.getApplicationContext(), logic, prefs, host)
     private val plain = InputProfile.from(InputType.TYPE_CLASS_TEXT, 0, null, 0)
@@ -134,16 +136,46 @@ class EditingToolsTest {
     }
 
     @Test
-    fun cutCopiesThenDeletesAndCanBeUndone() {
+    fun cutIsTheFieldsOwnCutAndCanBeUndone() {
         val ed = field("hello world", cursor = 0)
         ed.select(6, 11)
         logic.onSelectionUpdate(6, 11, -1, -1)
         key(EditingPanelView.KEY_CUT)
+        assertTrue(TextEditor.ACTION_CUT in ed.contextActions, "the field's own cut")
         assertEquals("world", ed.clipboard)
         assertEquals("hello |", ed.dump())
+        // the field tells where its caret went: that is when the history learns what was cut
+        logic.onSelectionUpdate(6, 6, -1, -1)
         assertTrue(logic.canUndo())
         assertTrue(logic.undo())
         assertEquals("hello world", ed.text.toString())
+    }
+
+    @Test
+    fun aCutTheAppRefusesDeletesNothing() {
+        val ed = field("one two ")
+        type("three")
+        ed.refusesCut = true // a field that will not copy (a password shown as text, an app's own rule): it does not cut either
+        logic.edit { it.setSelection(0, 3) }
+        logic.onSelectionUpdate(0, 3, -1, -1)
+        key(EditingPanelView.KEY_CUT)
+        assertEquals("one two three", ed.text.toString())
+        assertNull(ed.clipboard)
+        // the field says nothing (nothing changed); the next edit finds the selection where it was, and the history goes on
+        assertTrue(logic.canUndo())
+    }
+
+    @Test
+    fun aCutBeforeTheFieldSaysWhereItsCaretWentIsStillOneUndoStep() {
+        val ed = field("keep this word")
+        logic.edit { it.setSelection(5, 10) }
+        key(EditingPanelView.KEY_CUT)
+        assertEquals("keep |word", ed.dump())
+        type("x")
+        assertTrue(logic.undo())
+        assertEquals("keep |word", ed.dump())
+        assertTrue(logic.undo())
+        assertEquals("keep this word", ed.text.toString())
     }
 
     @Test
@@ -168,7 +200,25 @@ class EditingToolsTest {
         ed.select(0, 5)
         logic.onSelectionUpdate(0, 5, -1, -1)
         key(EditingPanelView.KEY_CUT)
-        assertEquals("hello", ed.text.toString(), "copy failed, so nothing is deleted")
+        assertEquals("hello", ed.text.toString(), "the field has no cut, so nothing is deleted")
+    }
+
+    @Test
+    fun aPasteWithNothingToPasteKeepsTheHistoryAndTheWord() {
+        val ed = field()
+        for (c in "one two ") {
+            type(c.toString())
+            logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        }
+        assertTrue(logic.canUndo())
+        ed.clipboard = null
+        key(EditingPanelView.KEY_PASTE)
+        // nothing changed in the field, so it reports nothing
+        type("x")
+        assertTrue(logic.canUndo(), "a paste that did nothing kept the history")
+        assertTrue(logic.isComposing, "and the word typed after it is a word")
+        assertTrue(logic.undo())
+        assertEquals("one two |", ed.dump())
     }
 
     @Test
@@ -208,6 +258,51 @@ class EditingToolsTest {
         type("secret")
         assertFalse(logic.canUndo())
         assertEquals("secret", ed.text.toString())
+    }
+
+    @Test
+    fun noHistoryWhereNothingIsLearnedOrUndoCannotBeReached() {
+        val incognito = InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING, null, 0)
+        val noSuggestions = InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0, null, 0)
+        val url = InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI, 0, null, 0)
+        for (p in listOf(incognito, noSuggestions, url)) {
+            field(profile = p)
+            type("hi ")
+            assertFalse(logic.canUndo(), "nothing held in $p")
+            val ed = FakeTextEditor()
+            assertTrue(tools.wrap(ed, p, false) === ed, "no history in $p")
+        }
+        prefs.incognitoForce = true
+        field()
+        type("secret ")
+        assertFalse(logic.canUndo(), "the incognito switch")
+        prefs.incognitoForce = false
+        prefs.toolbarClassic = true
+        assertTrue(tools.wrap(FakeTextEditor(), plain, false) is FakeTextEditor, "the 0.1.13 toolbar has no Undo")
+        prefs.toolbarClassic = false
+        prefs.toolbarItems = listOf(ToolbarChoice.EMOJI, ToolbarChoice.PASTE)
+        assertTrue(tools.wrap(FakeTextEditor(), plain, false) is FakeTextEditor, "no Undo, Redo or editing keys chosen")
+        prefs.toolbarItems = listOf(ToolbarChoice.EDIT)
+        assertTrue(tools.wrap(FakeTextEditor(), plain, false) is EditHistory, "the editing keys have Undo")
+        prefs.toolbarButton = false
+        assertTrue(tools.wrap(FakeTextEditor(), plain, false) is FakeTextEditor, "no toolbar at all")
+    }
+
+    @Test
+    fun theIncognitoButtonForgetsTheHistoryAtOnce() {
+        val ed = field()
+        prefs.toolbarItems = ToolbarChoice.DEFAULT + ToolbarChoice.INCOGNITO
+        type("one ")
+        assertTrue(logic.canUndo())
+        tools.onToolbarItem(EditingTools.idOf(ToolbarChoice.INCOGNITO))
+        assertFalse(logic.canUndo())
+        type("two ")
+        assertFalse(logic.canUndo(), "nothing typed while incognito is held")
+        assertEquals("one two ", ed.text.toString())
+        tools.onToolbarItem(EditingTools.idOf(ToolbarChoice.INCOGNITO))
+        type("three")
+        assertTrue(logic.undo())
+        assertEquals("one two |", ed.dump())
     }
 
     @Test
@@ -357,6 +452,21 @@ class EditingToolsTest {
         tools.trackpadEnd()
         tools.trackpadStart()
         assertFalse(tools.trackpadMove(1, 0))
+    }
+
+    @Test
+    fun theArrowsFollowTheTextAtTheCaretNotTheLanguage() {
+        val ed = field("abc def", cursor = 3)
+        logic.rtl = true // a right-to-left language, but the text at the caret runs left to right
+        key(EditingPanelView.KEY_RIGHT)
+        assertEquals(4, ed.selStart, "right is forwards in left-to-right text")
+        val he = field("\u05D0\u05D1\u05D2 \u05D3", cursor = 2)
+        logic.rtl = false
+        key(EditingPanelView.KEY_RIGHT)
+        assertEquals(1, he.selStart, "right is backwards in Hebrew text")
+        key(EditingPanelView.KEY_LEFT)
+        key(EditingPanelView.KEY_LEFT)
+        assertEquals(3, he.selStart)
     }
 
     @Test

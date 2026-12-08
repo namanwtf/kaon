@@ -129,6 +129,10 @@ class KeyboardGestureInterpreter(
 
     private enum class Outcome { NOTHING, CONSUMED, TYPE_KEY }
 
+    /** When the gesture finger went down, and how many caret steps its trackpad drag has made (see [onDown]). */
+    private var gestureDownMs = 0L
+    private var trackpadSteps = 0
+
     private fun applySettings(force: Boolean) {
         val swipe = swipeTypingLive()
         if (!force && swipe == appliedSwipeTyping && undoAvailable == appliedUndo) return
@@ -150,18 +154,22 @@ class KeyboardGestureInterpreter(
             // the selection would replace it (swallowed; the slide goes on)
             if (sliding) return TouchClaim.CLAIMED
             if (config.trackpadSelect && pointerId != NONE) {
-                // a second finger during a trackpad drag: the drag selects from here on, and the finger types nothing
-                if (trackpad) {
-                    if (!selecting) {
-                        selecting = true
-                        host.onTrackpadSelect()
-                        view.feedback.tick(view)
-                    }
+                // a second finger during a trackpad drag: the drag selects from here on, and the finger types nothing. Only a
+                // drag that is clearly one (held a moment, or moved the caret a few steps): a space press rolling into the next
+                // letter in fast two-thumb typing must still type that letter, as in 0.1.13 (and the emoji search has no text
+                // to select)
+                if (selecting) return TouchClaim.CLAIMED
+                if (trackpad && host.trackpadSelectAllowed() &&
+                    (sample.timeMs - gestureDownMs >= SELECT_AFTER_MS || trackpadSteps >= SELECT_AFTER_STEPS)
+                ) {
+                    selecting = true
+                    host.onTrackpadSelect()
+                    view.feedback.tick(view)
                     return TouchClaim.CLAIMED
                 }
                 // shift held and a finger on the space bar: that finger is the gesture finger now, and its drag selects
                 // (shift itself goes on as the view's held key: released, it is what it was before)
-                if (shiftHeldForSpace(sample)) {
+                if (!trackpad && host.trackpadSelectAllowed() && shiftHeldForSpace(sample)) {
                     classifier.onCancel()
                     clear()
                     selectFromStart = true
@@ -187,6 +195,8 @@ class KeyboardGestureInterpreter(
         downIndex = index
         trackpad = false
         selecting = false
+        gestureDownMs = sample.timeMs
+        trackpadSteps = 0
         this.selectFromStart = selectFromStart
         outcome = Outcome.NOTHING
         eventMs = sample.timeMs
@@ -356,6 +366,7 @@ class KeyboardGestureInterpreter(
                     }
                 }
                 is GestureEvent.TrackpadMove -> {
+                    trackpadSteps += kotlin.math.abs(e.dxSteps) + kotlin.math.abs(e.dySteps)
                     host.onTrackpadMove(e.dxSteps, e.dySteps)
                     view.feedback.tick(view)
                 }
@@ -511,6 +522,10 @@ class KeyboardGestureInterpreter(
 
     private companion object {
         const val NONE = -1
+
+        /** A second finger makes a trackpad drag select only once the drag has lasted this long, or made [SELECT_AFTER_STEPS]. */
+        const val SELECT_AFTER_MS = 250L
+        const val SELECT_AFTER_STEPS = 6
 
         /** From this far (in key heights) a fast straight movement counts as a flick that holds the key press. */
         const val MIN_HOLD_HEIGHTS = 0.35f

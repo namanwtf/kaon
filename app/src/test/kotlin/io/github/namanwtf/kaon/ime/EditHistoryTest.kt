@@ -31,11 +31,13 @@ class EditHistoryTest {
     private val logic = InputLogic(provider, recorder) { now }
     private val profile = InputProfile.from(InputType.TYPE_CLASS_TEXT, 0, null, 0)
 
-    private fun field(text: String = "", cursor: Int = text.length): Pair<FakeTextEditor, EditHistory> {
+    private val noSuggestions = InputProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0, null, 0)
+
+    private fun field(text: String = "", cursor: Int = text.length, p: InputProfile = profile): Pair<FakeTextEditor, EditHistory> {
         val ed = FakeTextEditor(text, cursor)
         ed.capsEnabled = false
         val h = EditHistory(ed) { now }
-        logic.startInput(h, profile)
+        logic.startInput(h, p)
         return ed to h
     }
 
@@ -103,7 +105,7 @@ class EditHistoryTest {
         type("teh ")
         assertEquals("the ", ed.text.toString())
         assertTrue(logic.undo())
-        assertEquals("teh|", ed.dump(), "the correction is taken back, the typing stays")
+        assertEquals("[teh|]", ed.dump(), "the correction is taken back, the typing stays (the word being typed again)")
         assertTrue(logic.undo())
         assertEquals("|", ed.dump())
         assertTrue(logic.redo())
@@ -117,6 +119,57 @@ class EditHistoryTest {
         assertEquals("teh", e2.text.toString().trimEnd())
         assertTrue(logic.undo(), "and that too can be undone")
         assertEquals("the ", e2.text.toString())
+    }
+
+    /** What the provider and the statistics were told while one way of taking back a correction was used. */
+    private class Learned(val rejected: List<String>, val committed: List<String>, val fixed: List<String>, val stats: List<Long>, val text: String)
+
+    private fun correctionTakenBack(how: (InputLogic, FakeTextEditor) -> Unit): Learned {
+        val rejected = ArrayList<String>()
+        val committed = ArrayList<String>()
+        val fixed = ArrayList<String>()
+        val p = object : SuggestionProvider {
+            override fun suggest(request: SuggestionRequest): List<Candidate> =
+                if (request.composing == "teh") listOf(Candidate("the", CandidateKind.CORRECTION, autoCorrect = true)) else emptyList()
+            override fun onAutoCorrectRejected(typed: String, corrected: String, languageId: String) { rejected += "$typed>$corrected" }
+            override fun onWordCommitted(word: String, previousWord: String?, languageId: String) { committed += word }
+            override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String, committed: Boolean) {
+                fixed += "$typed>$meant"
+            }
+        }
+        val l = InputLogic(p, Recorder()) { now }
+        val stats = io.github.namanwtf.kaon.stats.TypingStats(io.github.namanwtf.kaon.stats.MemoryStatsStore(enabled = true))
+        l.stats = stats
+        val ed = FakeTextEditor("")
+        ed.capsEnabled = false
+        l.startInput(EditHistory(ed) { now }, profile)
+        for (c in "teh ") {
+            now += 120
+            if (c == ' ') l.onSpace() else l.onText(c.toString())
+        }
+        assertEquals("the ", ed.text.toString())
+        how(l, ed)
+        assertEquals("teh", l.composingText, "the word as typed is the word being typed again")
+        now += 120
+        l.onSpace()
+        val snap = stats.snapshot()
+        val counters = io.github.namanwtf.kaon.stats.Counter.entries.map { snap[it] }
+        return Learned(rejected, committed, fixed, counters, ed.text.toString())
+    }
+
+    @Test
+    fun undoingACorrectionWithUndoLearnsWhatBackspaceAndTheChipLearn() {
+        val byBackspace = correctionTakenBack { l, _ -> now += 120; l.onDelete(0) }
+        val byChip = correctionTakenBack { l, _ -> assertTrue(l.performUndo(l.undoOffer()!!)) }
+        val byUndo = correctionTakenBack { l, _ -> assertTrue(l.undo()) }
+        assertEquals(listOf("teh>the"), byBackspace.rejected, "kept as typed: the correction was not wanted")
+        for ((name, r) in listOf("chip" to byChip, "Undo" to byUndo)) {
+            assertEquals(byBackspace.rejected, r.rejected, name)
+            assertEquals(byBackspace.committed, r.committed, name)
+            assertEquals(byBackspace.fixed, r.fixed, name)
+            assertEquals(byBackspace.stats, r.stats, name)
+            assertEquals("teh ", r.text, name)
+        }
     }
 
     @Test
@@ -160,7 +213,8 @@ class EditHistoryTest {
     @Test
     fun replacingASelectionIsUndoneToTheSelectedText() {
         val (ed, _) = field("say hi there")
-        ed.select(4, 6)
+        // selected by the keyboard (select word, the trackpad, the editing keys)
+        logic.edit { it.setSelection(4, 6) }
         logic.onSelectionUpdate(4, 6, -1, -1)
         type("hello")
         type(" ")
@@ -171,6 +225,160 @@ class EditHistoryTest {
         assertFalse(logic.canUndo())
         assertTrue(logic.redo())
         assertEquals("say hello  there", ed.text.toString())
+    }
+
+    @Test
+    fun typingOverASelectionTheKeyboardDidNotMakeIsNotWrittenDown() {
+        val (ed, _) = field("say hi there")
+        type(" ok ")
+        ed.select(4, 6) // the user selected it in the app
+        logic.onSelectionUpdate(4, 6, -1, -1)
+        type("hello")
+        assertEquals("say hello there ok ", ed.text.toString())
+        // what it replaced is not known to be the user's: the history is forgotten, and that text never comes back
+        while (logic.undo()) { /* everything held */ }
+        assertFalse(ed.text.contains("hi"), ed.dump())
+        assertTrue(ed.text.startsWith("say h"), ed.dump())
+    }
+
+    /** A browser completes the address in its own bar: the rest of the address, selected after the caret. */
+    @Test
+    fun anAddressCompletedByTheAppIsNeverDoubled() {
+        val (ed, _) = field()
+        val full = "google.com"
+        for (c in "goo") {
+            type(c.toString())
+            val typed = ed.text.substring(0, ed.selStart)
+            ed.text.setLength(0)
+            ed.text.append(full)
+            ed.finishComposingText()
+            ed.select(typed.length, full.length)
+            logic.onSelectionUpdate(typed.length, full.length, -1, -1)
+        }
+        // typed over a selection the app made: what it replaced is not held, so no undo ever puts text in twice
+        while (logic.undo()) { /* everything held */ }
+        val t = ed.text.toString()
+        assertTrue(t.count { it == 'g' } <= 2 && t.count { it == 'o' } <= 3 && t.endsWith("le.com"), ed.dump())
+    }
+
+    @Test
+    fun aDeletionIsNotPutBackWhereTheAppPutOtherTextAfterIt() {
+        val (ed, _) = field("go ", p = noSuggestions)
+        logic.onSelectionUpdate(3, 3, -1, -1)
+        backspace()
+        assertEquals("go|", ed.dump())
+        // the app adds its own text after the caret (a completion)
+        ed.text.append("ogle.com")
+        assertFalse(logic.undo())
+        assertEquals("google.com", ed.text.toString())
+    }
+
+    @Test
+    fun theAppEmptyingTheFieldForgetsTheHistory() {
+        val (ed, _) = field()
+        type("message sent ")
+        assertTrue(logic.canUndo())
+        // the chat app's Send button: the field is emptied by the app (no action key) and it says so
+        ed.text.setLength(0)
+        ed.userMovesCursor(0)
+        logic.onSelectionUpdate(0, 0, -1, -1)
+        assertFalse(logic.canUndo())
+    }
+
+    // ---- a backspace in scripts with marks: Android takes one code point, the history must take the same ----
+
+    private fun backspaceThenUndo(start: String, p: InputProfile, times: Int = 1, regionWorks: Boolean = true) {
+        val (ed, _) = field(start, p = p)
+        ed.composingRegionWorks = regionWorks
+        logic.onSelectionUpdate(start.length, start.length, -1, -1)
+        repeat(times) { i ->
+            now += 60
+            logic.onDelete(i)
+            logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        }
+        val mid = ed.dump()
+        assertTrue(logic.undo(), "after the backspace: $mid")
+        assertEquals(start, ed.text.toString(), "after the backspace it was $mid")
+        assertTrue(logic.redo())
+        assertEquals(mid.replace("[", "").replace("]", ""), ed.dump().replace("[", "").replace("]", ""))
+    }
+
+    @Test
+    fun devanagariBackspaceIsUndoneExactly() {
+        val ki = "abc \u0915\u093F" // "abc कि"
+        backspaceThenUndo(ki, noSuggestions)
+        backspaceThenUndo(ki, profile)
+        backspaceThenUndo(ki, profile, regionWorks = false)
+        backspaceThenUndo("abc \u0915\u093F \u0916\u0940 ", profile, times = 6)
+        backspaceThenUndo("abc \u0915\u093F \u0916\u0940 ", noSuggestions, times = 4)
+    }
+
+    @Test
+    fun arabicAndHebrewMarksAreUndoneExactly() {
+        val arabic = "\u0643\u062A\u0628\u064E" // a letter with its vowel mark (fatha)
+        val hebrew = "\u05E9\u05B8\u05C1" // shin with qamats and its dot
+        for (p in listOf(noSuggestions, profile)) {
+            backspaceThenUndo(arabic, p)
+            backspaceThenUndo(hebrew, p)
+            backspaceThenUndo(hebrew, p, times = 2)
+            backspaceThenUndo("$arabic $hebrew", p, times = 3)
+        }
+    }
+
+    @Test
+    fun backspaceTakesWhatAndroidTakes() {
+        assertEquals(1, EditHistory.backspaceLength("\u0915\u093F"), "a Devanagari vowel sign alone")
+        assertEquals(1, EditHistory.backspaceLength("\u0628\u064E"), "an Arabic mark alone")
+        assertEquals(1, EditHistory.backspaceLength("e\u0301"), "a combining accent alone")
+        assertEquals(2, EditHistory.backspaceLength("a\r\n"), "CR LF together")
+        assertEquals(2, EditHistory.backspaceLength("\uD83D\uDC4D"), "an emoji")
+        assertEquals(4, EditHistory.backspaceLength("\uD83D\uDC4D\uD83C\uDFFD"), "with its skin tone")
+        assertEquals(4, EditHistory.backspaceLength("\uD83C\uDDE9\uD83C\uDDEA"), "a flag")
+        assertEquals(3, EditHistory.backspaceLength("1\uFE0F\u20E3"), "a keycap")
+        assertEquals(2, EditHistory.backspaceLength("\u2764\uFE0F"), "a heart with its variation selector")
+        val family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"
+        assertEquals(family.length, EditHistory.backspaceLength("a$family"), "a ZWJ sequence")
+    }
+
+    @Test
+    fun aBackspaceTheFieldMeasuresDifferentlyIsNeverUndoneWrongly() {
+        val start = "ab \u0915\u093F"
+        val (ed, _) = field(start, p = noSuggestions)
+        // a field with its own rule (some web editors) takes the whole cluster where Android takes the vowel sign
+        ed.backspaceWholeClusters = true
+        logic.onSelectionUpdate(5, 5, -1, -1)
+        backspace()
+        logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        assertEquals("ab |", ed.dump())
+        logic.undo()
+        assertTrue(ed.text.toString() == start || ed.text.toString() == "ab ", "never a wrong text: ${ed.dump()}")
+    }
+
+    @Test
+    fun aSelectionBiggerThanTheHistoryIsNotRead() {
+        val big = "w".repeat(EditHistory.MAX_CHARS + 10)
+        val (ed, _) = field(big)
+        type(" one")
+        logic.edit { it.selectionAction(TextEditor.ACTION_SELECT_ALL) }
+        logic.onSelectionUpdate(0, ed.text.length, -1, -1)
+        type("x")
+        assertEquals("x", ed.text.toString())
+        assertFalse(logic.canUndo(), "too big to hold: forgotten, not read")
+    }
+
+    @Test
+    fun oneEntryBiggerThanTheAllowanceIsNotHeld() {
+        val (ed, _) = field()
+        type("small ")
+        assertTrue(logic.canUndo())
+        logic.pasteText("p".repeat(EditHistory.MAX_CHARS + 1))
+        assertTrue(ed.text.length > EditHistory.MAX_CHARS)
+        // more than the history may hold: it goes, and what was behind it with it
+        assertFalse(logic.canUndo())
+        type("ok")
+        assertTrue(logic.undo())
+        assertTrue(ed.text.endsWith("p"), "the newest step is held again")
+        assertFalse(logic.canUndo(), "and nothing from before the big one")
     }
 
     @Test

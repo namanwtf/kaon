@@ -40,6 +40,35 @@ class TrackpadSelectGestureTest {
         assertTrue("trackSelect" !in log, log.toString())
         assertTrue("trackStart" in log && "trackEnd" in log, log.toString())
         assertTrue(log.none { it == "space" }, log.toString())
+        assertTrue("text:a" in log, "the second finger typed its letter: $log")
+    }
+
+    @Test
+    fun aQuickSpaceDragDoesNotSelectAndTheSecondFingerTypes() {
+        // with the shipped switches: a drag that has not lasted a moment nor moved the caret a few steps is fast typing
+        val r = GestureRig(swipeTyping = false, config = GestureRig.SHIPPED)
+        assertTrue(GestureRig.SHIPPED.trackpadSelect, "selecting is on for a new user")
+        r.dragWithSecondFinger(r.indexOfType(KeyType.SPACE), 1.4f, 0f, durationMs = 110, second = r.indexOfLetter("a"), secondDownMs = 40)
+        assertTrue("text:a" in r.events.log, r.events.log.toString())
+        assertTrue("trackSelect" !in r.events.log, r.events.log.toString())
+    }
+
+    @Test
+    fun aSloppySpaceRollTypesTheLetterWithSelectingOnAndOff() {
+        for (config in listOf(selectOn, GestureRig.ALL_ON)) {
+            val r = GestureRig(swipeTyping = false, config = config)
+            r.dragWithSecondFinger(r.indexOfType(KeyType.SPACE), -1.2f, 0f, durationMs = 160, second = r.indexOfLetter("t"), secondDownMs = 90)
+            assertTrue("text:t" in r.events.log, "${config.trackpadSelect}: ${r.events.log}")
+        }
+    }
+
+    @Test
+    fun inTheEmojiSearchASecondFingerTypes() {
+        val r = GestureRig(config = selectOn)
+        r.events.selectAllowed = false
+        r.dragWithSecondFinger(r.indexOfType(KeyType.SPACE), -3f, 0f, durationMs = 600, second = r.indexOfLetter("a"), secondDownMs = 400)
+        assertTrue("trackSelect" !in r.events.log, r.events.log.toString())
+        assertTrue("text:a" in r.events.log, "not swallowed: ${r.events.log}")
     }
 
     @Test

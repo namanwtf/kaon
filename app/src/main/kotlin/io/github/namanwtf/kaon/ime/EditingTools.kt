@@ -3,6 +3,8 @@ package io.github.namanwtf.kaon.ime
 import android.content.Context
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.EditingPanelView
+import io.github.namanwtf.kaon.keyboard.FieldVariant
+import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.ToolbarItem
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.settings.ToolbarChoice
@@ -52,29 +54,66 @@ class EditingTools(
     // ---- the field ----
 
     /**
-     * The editor for a field that starts: wrapped in its undo history, except in a password field. [sameField]: the same
-     * field goes on (the window was rebuilt, the app restarted its input), so its history does too.
+     * The editor for a field that starts: wrapped in its undo history where the keyboard keeps one ([historyWanted]).
+     * [sameField]: the same field goes on (the editing keys stay open). [keepHistory]: and its history too, which is only
+     * when the window was rebuilt (a fold, a rotation) or the language switched; an app that restarts its input may be a new
+     * field behind the same id (a web page's fields share one view). [samePosition]: over the same connection as well (a
+     * language switch), where the caret is still where it was followed.
      */
-    fun wrap(editor: TextEditor?, profile: InputProfile, sameField: Boolean): TextEditor? {
+    fun wrap(
+        editor: TextEditor?,
+        profile: InputProfile,
+        sameField: Boolean,
+        samePosition: Boolean = false,
+        keepHistory: Boolean = sameField,
+    ): TextEditor? {
         this.profile = profile
         if (!sameField) {
             panelOpen = false
             selectMode = false
             hasSelection = false
         }
-        if (editor == null || profile.isPassword) {
+        if (editor == null || !historyWanted(profile)) {
             history = null
             return editor
         }
-        val kept = history?.takeIf { sameField }
+        val kept = history?.takeIf { sameField && keepHistory }
         if (kept != null) {
-            kept.reattach(editor)
+            kept.reattach(editor, samePosition)
+            kept.recording = true
             return kept
         }
         return EditHistory(editor).also { h ->
             h.onChange = { host.toolbarChanged() }
             history = h
         }
+    }
+
+    /**
+     * Whether the toolbar is shown in a field with [profile] (on the letters): the toolbar switch, a plain text field, not a
+     * password. The service shows it by the same rule.
+     */
+    fun toolbarShownFor(profile: InputProfile): Boolean =
+        prefs.toolbarButton && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT && !profile.isPassword
+
+    /** Whether Undo or Redo can be reached in a field with [profile]: on the toolbar, or through its editing keys. */
+    private fun undoReachable(profile: InputProfile): Boolean {
+        if (!toolbarShownFor(profile) || prefs.toolbarClassic) return false
+        val items = prefs.toolbarItems
+        return ToolbarChoice.EDIT in items || ToolbarChoice.UNDO in items || ToolbarChoice.REDO in items
+    }
+
+    /**
+     * Whether a field with [profile] gets an undo history: only where the keyboard may learn from what is typed (not in an
+     * incognito field, with the incognito switch on, in a field that asks for no suggestions or in a password field) and only
+     * while Undo or Redo can be reached. Otherwise nothing typed is held at all.
+     */
+    fun historyWanted(profile: InputProfile): Boolean =
+        !profile.isPassword && InputLogic.learnsIn(profile, prefs.incognitoForce) && undoReachable(profile)
+
+    /** A setting changed (the incognito switch, the toolbar): the history stops, and forgets everything, where it is no longer wanted. */
+    fun settingsChanged() {
+        history?.recording = historyWanted(profile)
     }
 
     /** The keyboard is hidden: the history goes (it is kept only while the field is being edited). */
@@ -108,19 +147,26 @@ class EditingTools(
     fun toolbarIsLive(): Boolean = !prefs.toolbarClassic && prefs.toolbarItems.any { it != ToolbarChoice.EMOJI && it != ToolbarChoice.SETTINGS && it != ToolbarChoice.PASTE }
 
     private var shownItems: List<ToolbarItem> = emptyList()
-    private var shownKey = ""
+    private var shownChoice: List<String>? = null
+    private var shownFlags = -1
 
     /**
      * The toolbar's buttons as they are now: the 0.1.13 pair with [KaonPrefs.toolbarClassic], else the user's choice. The
-     * same list is handed out again while nothing it shows has changed (this is asked after every key).
+     * same list is handed out again while nothing it shows has changed (this is asked after every key, so it compares a few
+     * values and builds nothing).
      */
     fun toolbarItems(): List<ToolbarItem> {
-        val key = buildString {
-            append(prefs.toolbarClassic).append(prefs.toolbarItems.joinToString(",")).append(panelOpen).append(logic.canUndo())
-            append(logic.canRedo()).append(prefs.oneHanded).append(prefs.incognitoForce)
-        }
-        if (key != shownKey) {
-            shownKey = key
+        val choice = prefs.toolbarItems // the same list while the setting is unchanged (see KaonPrefs)
+        var flags = 0
+        if (prefs.toolbarClassic) flags = flags or 1
+        if (panelOpen) flags = flags or 2
+        if (logic.canUndo()) flags = flags or 4
+        if (logic.canRedo()) flags = flags or 8
+        if (prefs.oneHanded) flags = flags or 16
+        if (prefs.incognitoForce) flags = flags or 32
+        if (choice !== shownChoice || flags != shownFlags) {
+            shownChoice = choice
+            shownFlags = flags
             shownItems = buildItems()
         }
         return shownItems
@@ -180,6 +226,8 @@ class EditingTools(
             }
             ToolbarChoice.INCOGNITO -> {
                 prefs.incognitoForce = !prefs.incognitoForce
+                // from now on nothing typed is held: what the history holds goes at once
+                settingsChanged()
                 host.toolbarChanged()
                 return true
             }
@@ -195,7 +243,8 @@ class EditingTools(
     // ---- the editing keys ----
 
     fun onEditKey(key: Int, repeat: Int) {
-        val rtl = logic.rtl
+        // the arrows point at the screen's left and right: in text that runs right to left there, left is forwards in the text
+        val rtl = if (key in ARROWS) logic.rtlAtCaret() else false
         when (key) {
             EditingPanelView.KEY_LEFT -> move(-1, 0, rtl)
             EditingPanelView.KEY_RIGHT -> move(1, 0, rtl)
@@ -223,13 +272,7 @@ class EditingTools(
             }
             EditingPanelView.KEY_COPY -> logic.edit { copy(it) }
             EditingPanelView.KEY_CUT -> {
-                logic.edit { ed ->
-                    if (profile.isPassword) ed.selectionAction(TextEditor.ACTION_CUT)
-                    else if (ed.hasSelection() && copy(ed)) {
-                        ed.commitText("")
-                        true
-                    } else false
-                }
+                logic.edit { ed -> ed.hasSelection() && ed.selectionAction(TextEditor.ACTION_CUT) }
                 endSelecting()
             }
             EditingPanelView.KEY_PASTE -> {
@@ -256,13 +299,13 @@ class EditingTools(
     private fun move(columns: Int, rows: Int, rtl: Boolean) {
         val r = if (rows != 0 && !profile.multiLine) 0 else rows
         if (columns == 0 && r == 0) return
-        if (selectMode) logic.edit { selection.move(it, columns, r, rtl) } else logic.moveCursor(columns, r)
+        if (selectMode) logic.edit { selection.move(it, columns, r, rtl) } else logic.moveCursor(columns, r, rtl)
     }
 
     /**
      * Copies the selection with the field's own copy, so the app's rules apply (a password field copies nothing). The keyboard
-     * itself never reads or changes the clipboard (see docs/PRIVACY.md): cut is the field's copy and then Kaon's own deletion
-     * (which can be undone), paste is the field's own paste (which the undo history picks up from where the caret lands).
+     * itself never reads or changes the clipboard (see docs/PRIVACY.md): cut and paste are the field's own too (a field that
+     * refuses to copy does not cut), and the undo history picks up what they did from where the field's caret lands.
      */
     private fun copy(ed: TextEditor): Boolean = ed.hasSelection() && ed.selectionAction(TextEditor.ACTION_COPY)
 
@@ -296,6 +339,8 @@ class EditingTools(
     }
 
     companion object {
+        private val ARROWS = intArrayOf(EditingPanelView.KEY_LEFT, EditingPanelView.KEY_RIGHT)
+
         /** The toolbar button id (see [ToolbarItem.id]) of a [ToolbarChoice] id. */
         fun idOf(choice: String): Int = ToolbarChoice.ALL.indexOf(choice) + 1
     }

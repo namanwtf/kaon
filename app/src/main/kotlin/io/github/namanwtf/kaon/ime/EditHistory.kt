@@ -15,12 +15,16 @@ import io.github.namanwtf.kaon.gestures.Graphemes
  * composing word, from the text before the caret that [InputLogic] read anyway, or (rarely: a backspace somewhere the keyboard
  * has not read, a selection replaced) from one small read.
  *
- * The app may change the text too (a chat app empties its field after sending, autofill, an app's own undo). Every undo and
- * redo therefore first checks that the text where it acts is still exactly what it expects (by selecting it and reading it
- * back with a few characters before it); if not, nothing changes and the history is forgotten.
+ * The app may change the text too (a chat app empties its field after sending, autofill, an app's own undo, a browser's
+ * address completion). Every undo and redo therefore first checks that the text where it acts is still exactly what it
+ * expects (by selecting it and reading it back with a few characters before it, and for text put back, the characters after
+ * it too); if not, nothing changes and the history is forgotten. Typing over a selection the keyboard did not make is not
+ * written down (the history is forgotten), and neither is anything the keyboard cannot tell exactly.
  *
- * The history is held in memory only, for one field; it is never written anywhere and never made in a password field (the
- * keyboard does not make one there). It is forgotten when the field submits (its action key), and with the editor.
+ * The history is held in memory only, for one field; it is never written anywhere. [EditingTools] makes one only where the
+ * keyboard may learn from what is typed (not in a password, incognito or no-suggestions field) and only while Undo or Redo
+ * can be reached; [recording] stops it at once when that changes. It is forgotten when the field submits (its action key)
+ * or the app empties it, and with the editor.
  */
 class EditHistory(inner: TextEditor, private val clock: () -> Long = System::currentTimeMillis) : TextEditor {
     /** The field. Replaced (with the history kept) when the same field comes back after the window was rebuilt (a fold). */
@@ -30,7 +34,12 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     /** Told whenever [canUndo] or [canRedo] may have changed. */
     var onChange: (() -> Unit)? = null
 
-    private class Edit(var at: Int, var removed: String, var inserted: String, var context: String)
+    /**
+     * One change: at [at], [removed] was replaced by [inserted]. [context] is the text just before it, [after] the text just
+     * after it (read for deletions only, null when not known), both as they were once it was made; [epoch] is the connection
+     * it was made in (see [reattach]).
+     */
+    private class Edit(var at: Int, var removed: String, var inserted: String, var context: String, var after: String? = null, val epoch: Int = 0)
 
     private enum class Kind { TYPING, DELETING, OTHER }
 
@@ -38,8 +47,12 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     private var overSelection = false
 
     private class Entry(val edits: ArrayList<Edit>, var kind: Kind, var lastAt: Long) {
-        val size: Int get() = edits.sumOf { it.removed.length + it.inserted.length }
+        /** The characters it holds (removed and inserted text), kept up to date as it grows. */
+        var chars: Int = edits.sumOf { it.removed.length + it.inserted.length }
     }
+
+    /** The characters held by the undo entries, kept as they change (so that trimming costs nothing per key). */
+    private var undoChars = 0
 
     private val undoStack = ArrayDeque<Entry>()
     private val redoStack = ArrayDeque<Entry>()
@@ -65,8 +78,44 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     private val probe = IntArray(4)
 
-    /** A paste the field does itself, waiting for the field to say where its caret landed. */
+    /**
+     * A paste or cut the field does itself, waiting for the field to say where its caret landed ([pendingCut] tells which);
+     * [pendingS] and [pendingE] are the selection before it (a field that did nothing, as when there was nothing to paste,
+     * says nothing: it is then still there).
+     */
     private var pendingPaste: Edit? = null
+    private var pendingCut = false
+    private var pendingS = -1
+    private var pendingE = -1
+
+    /** The selection is one the keyboard made (select word, select all, the trackpad, Select): typing over it is recorded. */
+    private var ownSelection = false
+    private var selectAllPending = false
+
+    /** Where the caret should be after a key delete of the keyboard's own, until the field next reports (-1: none). */
+    private var keyDeleteAt = -1
+
+    /** Track was lost inside the batch being made: nothing more of it is written down (it ends with the batch). */
+    private var lostInBatch = false
+
+    /** Bumped by [reattach]: edits made over another connection are checked more strictly. */
+    private var epoch = 0
+
+    /**
+     * Whether edits are written down. Off (and everything forgotten) when undo cannot be reached any more or the field may no
+     * longer keep what is typed (incognito switched on); everything is then passed on untouched.
+     */
+    var recording = true
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) {
+                flushBatch()
+                clear()
+            }
+            known = false
+            cacheValid = false
+        }
 
     init {
         adoptInner()
@@ -84,17 +133,31 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         batch.clear()
         overSelection = false
         pendingPaste = null
+        pendingCut = false
+        undoChars = 0
+        keyDeleteAt = -1
         if (had) onChange?.invoke()
     }
 
-    /** The same field after the window was rebuilt: the history goes on with its new connection, whose position is learned afresh. */
-    fun reattach(editor: TextEditor) {
+    /**
+     * The same field with a new editor: after the window was rebuilt (a fold; a new connection, whose position is learned
+     * afresh), or, with [samePosition], over the same connection (a language switch), where everything followed so far holds.
+     */
+    fun reattach(editor: TextEditor, samePosition: Boolean = false) {
+        flushBatch()
         inner = editor
         open = null
+        if (samePosition) return
+        epoch++
         known = false
         cacheValid = false
         compText = null
         selText = null
+        pendingPaste = null
+        pendingCut = false
+        ownSelection = false
+        selectAllPending = false
+        keyDeleteAt = -1
         adoptInner()
     }
 
@@ -112,6 +175,8 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     fun redo(): Boolean = replay(redoStack, undoStack, forward = true)
 
     private fun replay(from: ArrayDeque<Entry>, to: ArrayDeque<Entry>, forward: Boolean): Boolean {
+        // a paste or cut of the field's own that it has not reported yet is told first (it is the newest step)
+        if (pendingPaste != null) region(reg)
         val entry = from.lastOrNull() ?: return false
         flushBatch()
         open = null
@@ -127,7 +192,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
                 val e = entry.edits[i]
                 val expect = if (forward) e.removed else e.inserted
                 val put = if (forward) e.inserted else e.removed
-                if (!placeAndCheck(e.at, expect, e.context)) {
+                if (!placeAndCheck(e, expect)) {
                     ok = false
                     break
                 }
@@ -144,13 +209,26 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         }
         from.removeLast()
         to.addLast(entry)
+        undoChars += if (forward) entry.chars else -entry.chars
         onChange?.invoke()
         return true
     }
 
-    /** Selects [at] until the end of [expect] and checks it is [expect] with [context] before it. */
-    private fun placeAndCheck(at: Int, expect: String, context: String): Boolean {
+    /**
+     * Selects [Edit.at] until the end of [expect] and checks it is [expect] with the edit's context before it. Where text is to be
+     * put back (nothing to select), the text after it must be what followed it too: an app may have put text there itself
+     * (a browser's address completion), which would otherwise be doubled.
+     */
+    private fun placeAndCheck(e: Edit, expect: String): Boolean {
+        val at = e.at
+        val context = e.context
         if (at < 0 || !setSelection(at, at + expect.length)) return false
+        if (expect.isEmpty()) {
+            val after = e.after
+            if (after != null && inner.textAfter(CONTEXT).toString() != after) return false
+            // the start of an empty field looks like the start of any other: only trusted over the same connection
+            if (at == 0 && context.isEmpty() && after.isNullOrEmpty() && e.epoch != epoch) return false
+        }
         if (expect.isNotEmpty()) {
             val got = inner.selectedText() ?: return false
             if (got.toString() != expect) return false
@@ -188,11 +266,19 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     /** Where the next replacement acts: the composing region, else the selection. False when that is not known. */
     private fun region(out: IntArray): Boolean {
-        if (pendingPaste != null) {
-            // an edit before the field said what its paste did: the paste cannot be told any more
-            pendingPaste = null
-            lost()
-            return false
+        keyDeleteAt = -1
+        pendingPaste?.let { p ->
+            // an edit before the field said what its paste or cut did: the field is asked where its selection is now
+            val caret = inner.caretPosition()
+            when {
+                caret >= 0 -> resolvePending(p, caret, caret, -1, -1)
+                pendingS < pendingE && inner.selectedText()?.toString() == p.removed -> resolvePending(p, pendingS, pendingE, -1, -1)
+                else -> {
+                    pendingPaste = null
+                    lost()
+                }
+            }
+            if (!known) return false
         }
         if (!known) adoptInner()
         if (!known) return false
@@ -214,6 +300,8 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         if (compS == a && compE == b) compText?.let { return it }
         if (selS == a && selE == b && selS < selE) {
             selText?.let { return it }
+            // a selection bigger than the history may hold is not read at all (the history is forgotten instead)
+            if (b - a > MAX_CHARS) return null
             val t = inner.selectedText()?.toString() ?: return null
             if (t.length != b - a) return null
             selText = t
@@ -263,6 +351,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         selS = a + t.length
         selE = selS
         selText = null
+        ownSelection = false
         if (composing && t.isNotEmpty()) {
             compS = a
             compE = selS
@@ -274,9 +363,11 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         }
     }
 
-    private fun record(at: Int, removed: String, inserted: String, context: String) {
-        if (replaying || removed == inserted) return
-        val e = Edit(at, removed, inserted, context)
+    private fun record(at: Int, removed: String, inserted: String, context: String, readAfter: Boolean = true) {
+        if (replaying || removed == inserted || !recording || lostInBatch) return
+        // a deletion is put back only where the text after it is still the same: what follows it is read once, now
+        val after = if (readAfter && inserted.isEmpty()) inner.textAfter(CONTEXT).toString() else null
+        val e = Edit(at, removed, inserted, context, after, epoch)
         val last = batch.lastOrNull()
         if (last == null || !merge(last, e)) batch += e
         if (depth == 0) flushBatch()
@@ -285,6 +376,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     /** Lost track of the text (an edit whose effect cannot be told): what was written down can no longer be trusted. */
     private fun lost() {
         if (replaying) return
+        if (depth > 0) lostInBatch = true
         known = false
         cacheValid = false
         clear()
@@ -301,6 +393,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         val now = clock()
         val hadRedo = redoStack.isNotEmpty()
         redoStack.clear()
+        if (undoStack.isEmpty()) undoChars = 0
         val wasEmpty = undoStack.isEmpty()
         val e = edits.singleOrNull()
         val o = open?.takeIf { it === undoStack.lastOrNull() && now - it.lastAt <= PAUSE_MS }
@@ -315,8 +408,13 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         }
         if (e != null && o != null && joins(o, e, kind)) {
             val last = o.edits.last()
+            val before = last.removed.length + last.inserted.length
             merge(last, e)
-            if (!normalise(last)) {
+            val kept = normalise(last)
+            val now2 = if (kept) last.removed.length + last.inserted.length else 0
+            o.chars += now2 - before
+            undoChars += now2 - before
+            if (!kept) {
                 o.edits.removeAt(o.edits.size - 1)
                 if (o.edits.isEmpty()) {
                     undoStack.removeLast()
@@ -327,6 +425,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         } else {
             val entry = Entry(edits, kind, now)
             undoStack.addLast(entry)
+            undoChars += entry.chars
             open = if (kind == Kind.OTHER) null else entry
         }
         trim()
@@ -353,12 +452,13 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     }
 
     private fun trim() {
-        var total = undoStack.sumOf { it.size }
-        while (undoStack.size > MAX_ENTRIES || (total > MAX_CHARS && undoStack.size > 1)) {
+        // a single entry bigger than the whole allowance goes too
+        while (undoStack.size > MAX_ENTRIES || undoChars > MAX_CHARS) {
             val gone = undoStack.removeFirst()
-            total -= gone.size
+            undoChars -= gone.chars
             if (gone === open) open = null
         }
+        if (undoStack.isEmpty()) undoChars = 0
     }
 
     // ---- TextEditor ----
@@ -371,12 +471,15 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     override fun endBatchEdit() {
         inner.endBatchEdit()
         if (depth > 0) depth--
-        if (depth == 0) flushBatch()
+        if (depth == 0) {
+            flushBatch()
+            lostInBatch = false
+        }
     }
 
     override fun textBefore(n: Int): CharSequence {
         val t = inner.textBefore(n)
-        if (known && !replaying) fillCache(t)
+        if (known && !replaying && recording) fillCache(t)
         return t
     }
 
@@ -390,6 +493,11 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     }
 
     override fun commitText(text: CharSequence) {
+        if (!recording) return inner.commitText(text)
+        if (foreignSelection()) {
+            inner.commitText(text)
+            return lost()
+        }
         if (known && compS < 0 && selS != selE) overSelection = true
         if (!region(reg)) {
             inner.commitText(text)
@@ -406,6 +514,11 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     }
 
     override fun setComposingText(text: CharSequence) {
+        if (!recording) return inner.setComposingText(text)
+        if (foreignSelection()) {
+            inner.setComposingText(text)
+            return lost()
+        }
         if (known && compS < 0 && selS != selE) overSelection = true
         if (!region(reg)) {
             inner.setComposingText(text)
@@ -421,12 +534,21 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         record(a, removed, text.toString(), context)
     }
 
+    /**
+     * Text is selected that the keyboard did not select (the app did, or the user in the app): typing over it is not written
+     * down. An app may select text it put in itself (a browser's address completion), which would come back doubled.
+     */
+    private fun foreignSelection(): Boolean = pendingPaste == null && known && compS < 0 && selS != selE && !ownSelection && !replaying
+
     /** An edit whose removed text could not be told: the position is still followed, the history is forgotten. */
     private fun lostAfter(a: Int, text: CharSequence, composing: Boolean) {
         cacheValid = false
         replaced(a, a, text, composing)
         cacheValid = false
-        if (!replaying) clear()
+        if (!replaying) {
+            if (depth > 0) lostInBatch = true
+            clear()
+        }
     }
 
     override fun finishComposingText() {
@@ -437,6 +559,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     }
 
     override fun deleteSurroundingText(before: Int, after: Int) {
+        if (!recording) return inner.deleteSurroundingText(before, after)
         if (!region(reg) || compS >= 0) {
             inner.deleteSurroundingText(before, after)
             lost()
@@ -463,6 +586,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     override fun sendForwardDelete() = keyDelete(forward = true)
 
     private fun keyDelete(forward: Boolean) {
+        if (!recording) return if (forward) inner.sendForwardDelete() else inner.sendBackspace()
         if (!region(reg) || compS >= 0) {
             if (forward) inner.sendForwardDelete() else inner.sendBackspace()
             lost()
@@ -503,15 +627,18 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         }
         inner.sendBackspace()
         if (cache.isEmpty()) return lostAfter(selS, "", false)
-        val n = cache.length - Graphemes.prevBoundary(cache, cache.length)
+        // what the field takes away: one code point (a vowel sign, an accent), a whole emoji (see [backspaceLength])
+        val n = backspaceLength(cache)
         val removed = cache.substring(cache.length - n)
         val at = selS - n
         val context = contextBefore(at)
         replaced(at, selS, "", false)
         record(at, removed, "", context)
+        keyDeleteAt = at
     }
 
     override fun sendEnter() {
+        if (!recording) return inner.sendEnter()
         if (!region(reg) || compS >= 0) {
             inner.sendEnter()
             lost()
@@ -588,32 +715,27 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     override fun syncSelection(selStart: Int, selEnd: Int, compStart: Int, compEnd: Int) {
         inner.syncSelection(selStart, selEnd, compStart, compEnd)
+        if (!recording) return
         val s = minOf(selStart, selEnd)
         val e = maxOf(selStart, selEnd)
         pendingPaste?.let { p ->
-            pendingPaste = null
-            known = selStart >= 0 && selEnd >= 0
-            selS = s
-            selE = e
-            compS = compStart
-            compE = compEnd
-            compText = null
-            selText = null
-            cacheValid = false
-            // the field's paste ended with the caret after what it put in: that is the text from the paste's start to here
-            val n = s - p.at
-            if (known && s == e && n in 0..MAX_PASTE_READ) {
-                val t = if (n == 0) "" else inner.textBefore(n).toString()
-                if (t.length == n) {
-                    fillCache(t)
-                    record(p.at, p.removed, t, p.context)
-                    return
-                }
-            }
-            lost()
+            resolvePending(p, s, e, compStart, compEnd)
             return
         }
+        val deletedTo = keyDeleteAt
+        keyDeleteAt = -1
+        if (selectAllPending) {
+            selectAllPending = false
+            ownSelection = s != e
+        } else if (!(known && s == selS && e == selE)) {
+            ownSelection = false
+        }
         if (known && s == selS && e == selE && compStart == compS && compEnd == compE) return
+        // a key delete that took away more or less than written down (a field with its own rule for what a backspace takes):
+        // the caret is a few characters off from where the history put it
+        val offByAFew = deletedTo >= 0 && known && selS == deletedTo && s == e && s != deletedTo &&
+            kotlin.math.abs(s - deletedTo) <= GRAPHEME_LOOKAHEAD
+        val wasAt = if (known) selS else -1
         // the field moved the caret or changed the text: the entry being typed ends here
         flushBatch()
         open = null
@@ -625,6 +747,59 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         compText = null
         selText = null
         cacheValid = false
+        if (offByAFew) return lost()
+        // the app emptied the field itself (a chat's Send button): what was typed there is done with
+        if (known && s == 0 && e == 0 && wasAt > 0 && inner.textAfter(1).isEmpty()) clear()
+    }
+
+    /** What the field's own paste or cut did, now that its selection is [s]..[e]. */
+    private fun resolvePending(p: Edit, s: Int, e: Int, cs: Int, ce: Int) {
+        pendingPaste = null
+        val cut = pendingCut
+        pendingCut = false
+        known = s >= 0 && e >= 0
+        selS = s
+        selE = e
+        compS = cs
+        compE = ce
+        compText = null
+        selText = null
+        cacheValid = false
+        if (!known) return lost()
+        // the field did nothing (nothing to paste, a cut it refused): the selection is where it was
+        if (s == pendingS && e == pendingE) {
+            ownSelection = ownSelection && s != e
+            return
+        }
+        ownSelection = false
+        if (cut) {
+            // the field's cut leaves the caret where the selection began, the selection gone
+            if (s == e && s == p.at) {
+                record(p.at, p.removed, "", p.context)
+                stepOfItsOwn()
+            } else {
+                lost()
+            }
+            return
+        }
+        // the field's paste ended with the caret after what it put in: that is the text from the paste's start to here
+        val n = s - p.at
+        if (s == e && n in 0..MAX_PASTE_READ) {
+            val t = if (n == 0) "" else inner.textBefore(n).toString()
+            if (t.length == n) {
+                fillCache(t)
+                record(p.at, p.removed, t, p.context)
+                stepOfItsOwn()
+                return
+            }
+        }
+        lost()
+    }
+
+    /** What was just written down is an entry of its own (a paste or cut told while the next edit is being made). */
+    private fun stepOfItsOwn() {
+        flushBatch()
+        open = null
     }
 
     override fun caretPosition(): Int {
@@ -635,7 +810,9 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     override fun setSelection(start: Int, end: Int): Boolean {
         val ok = inner.setSelection(start, end)
-        if (ok) {
+        if (ok && recording) {
+            // a selection of the keyboard's own: typing over it is written down
+            ownSelection = start != end
             if (!(known && selS == minOf(start, end) && selE == maxOf(start, end) && compS < 0)) {
                 moved(unknown = false)
                 known = true
@@ -652,16 +829,28 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     override fun confirmSelection(start: Int, end: Int): Boolean = inner.confirmSelection(start, end)
 
     override fun selectionAction(action: Int): Boolean {
-        if (action == TextEditor.ACTION_PASTE && !replaying && region(reg) && compS < 0) {
-            // the field pastes itself: what it put in is read back from where its caret lands (see [syncSelection])
+        if (!recording) return inner.selectionAction(action)
+        val cut = action == TextEditor.ACTION_CUT
+        if ((action == TextEditor.ACTION_PASTE || cut) && !replaying && region(reg) && compS < 0) {
+            // nothing selected: nothing to cut
+            if (cut && selS == selE) return inner.selectionAction(action)
+            // the field pastes or cuts itself (so the app's own rules apply: a field may refuse to copy, and then does not cut):
+            // what it did is read from where its caret lands (see [resolvePending]), when it says so or before the next edit
             val at = selS
+            pendingS = selS
+            pendingE = selE
             val removed = textOf(selS, selE)
             val context = contextBefore(at)
             val ok = inner.selectionAction(action)
             if (ok) {
                 flushBatch()
                 open = null
-                if (removed == null) lost() else pendingPaste = Edit(at, removed, "", context)
+                if (removed == null) {
+                    lost()
+                } else {
+                    pendingPaste = Edit(at, removed, "", context, null, epoch)
+                    pendingCut = cut
+                }
                 known = false
                 cacheValid = false
                 selText = null
@@ -670,11 +859,13 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         }
         val ok = inner.selectionAction(action)
         if (ok) {
-            if (action == TextEditor.ACTION_CUT || action == TextEditor.ACTION_PASTE) {
+            if (cut || action == TextEditor.ACTION_PASTE) {
                 // the field changes its text itself, out of sight: what was written down no longer lines up
                 lost()
             } else if (action == TextEditor.ACTION_SELECT_ALL) {
                 moved(unknown = true)
+                // the field's next report is the selection the keyboard asked for
+                selectAllPending = true
             }
         }
         return ok
@@ -701,6 +892,8 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         val keepLeft = if (b.at > a.at) a.inserted.substring(0, b.at - a.at) else ""
         val keepRight = if (bEnd < aEnd) a.inserted.substring(bEnd - a.at) else ""
         if (b.at < a.at) a.context = b.context
+        // what follows the joined change: what followed [b] when it reaches as far as [a]'s end (it was read later), else [a]'s
+        if (bEnd > aEnd || (bEnd == aEnd && b.after != null)) a.after = b.after
         a.removed = pre + a.removed + post
         a.inserted = keepLeft + b.inserted + keepRight
         a.at = minOf(a.at, b.at)
@@ -723,6 +916,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
             e.context = (e.context + r.substring(0, p)).takeLast(CONTEXT)
             e.at += p
         }
+        if (s > 0) e.after = e.after?.let { (r.substring(r.length - s) + it).take(CONTEXT) }
         e.removed = r.substring(p, r.length - s)
         e.inserted = i.substring(p, i.length - s)
         return e.removed.isNotEmpty() || e.inserted.isNotEmpty()
@@ -748,5 +942,31 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
         /** A paste longer than this is not read back (and the history is forgotten). */
         private const val MAX_PASTE_READ = 4_000
+
+        private const val VS15 = 0xFE0E
+        private const val VS16 = 0xFE0F
+
+        /**
+         * How many characters at the end of [before] a backspace takes away, by Android's own rule for its text fields
+         * (`BaseKeyListener`): one code point (so a Devanagari vowel sign, an Arabic or Hebrew mark, an accent goes alone),
+         * except a CR LF pair, and an emoji with what belongs to it (a skin tone, a variation selector, a keycap, a ZWJ
+         * sequence, a flag), which go whole. A field with a rule of its own is caught when it reports its caret.
+         */
+        internal fun backspaceLength(before: CharSequence): Int {
+            val n = before.length
+            if (n == 0) return 0
+            val c = Character.codePointBefore(before, n)
+            val k = Character.charCount(c)
+            if (c == '\n'.code) return if (n >= 2 && before[n - 2] == '\r') 2 else 1
+            val variation = c in 0xFE00..0xFE0F || c in 0xE0100..0xE01EF
+            val prev = if (n > k) Character.codePointBefore(before, n - k) else -1
+            val emoji = Graphemes.isEmojiBase(c) || Graphemes.isSkinTone(c) || c == 0x20E3 || c in 0xE0020..0xE007F ||
+                ((c == VS15 || c == VS16) && prev >= 0 && (Graphemes.isEmojiBase(prev) || prev in '0'.code..'9'.code ||
+                    prev == '#'.code || prev == '*'.code))
+            if (emoji) return n - Graphemes.prevBoundary(before, n)
+            // a variation selector goes with the character it varies
+            if (variation && prev >= 0 && !Graphemes.isExtend(prev)) return k + Character.charCount(prev)
+            return k
+        }
     }
 }

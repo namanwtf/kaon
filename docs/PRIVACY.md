@@ -51,9 +51,14 @@ phone can draw), the downloaded voice model and update files. The photo you chos
 `no_backup/theme/photo.jpg`, and its average colour in `photo.txt`, see [THEMES.md](THEMES.md)) is not encrypted either,
 but it is kept where no backup or device-to-device transfer copies it, and never leaves the phone. The clipboard chip and the words-typed-lately boost are kept
 in memory only, as before: nothing of them is written anywhere. So is the undo history of the editing tools (0.1.14): one
-field's edits, kept while that field is being typed in and dropped when another field starts or the keyboard hides; none in a
-password field. The editing keys' Copy, Cut and Paste are the field's own commands (the app's copy and paste, as from its
-own menu): the keyboard still never reads or changes the clipboard itself.
+field's edits, kept while that field is being typed in and dropped when another field starts (an app that restarts its input
+counts as another field; only the window rebuilt by a fold or rotation keeps it), when the field submits or the app empties
+it, and when the keyboard hides. It is made only where the keyboard may learn from what is typed, never in a password field,
+an incognito field (the app's flag or the keyboard's own incognito switch, which drops it at once when switched on) or a
+field that asks for no suggestions, and only while Undo or Redo can be reached (the toolbar on, not the classic toolbar,
+with Edit, Undo or Redo among its buttons). Anywhere else no history exists at all. The editing keys' Copy, Cut and Paste
+are the field's own commands (the app's copy, cut and paste, as from its own menu; a field that refuses to copy does not
+cut either): the keyboard still never reads or changes the clipboard itself.
 
 Never learned, anywhere: text typed in password fields, in fields that ask for no personalised learning
 (`IME_FLAG_NO_PERSONALIZED_LEARNING`) or no suggestions, and anything while **Never learn** is on. The word dictionary keeps

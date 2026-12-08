@@ -83,6 +83,14 @@ exactly the toolbar of 0.1.13 (Emoji, then Settings) whatever is chosen, and dim
 "Show toolbar button" is off (it stays off by default, as since 0.1.7). The trackpad's selecting has its own switch on the
 trackpad card of Gestures ("Select text with the trackpad", `gesture_trackpad_select`, on); see [GESTURES.md](GESTURES.md).
 
+The upgrade keeps an existing toolbar as it was: `KaonPrefs.migrate()` runs once, when the keyboard or the settings start
+(the step done is kept as `prefs_version`, which is not a setting: not in `Keys.ALL`, never shown). A user who had "Show
+toolbar button" on and never chose buttons gets `toolbar_items` = `emoji,settings`, exactly the two buttons of 0.1.13, in
+that order (their own choice, which they can change; "Classic toolbar" stays off). A new install, or a user who had the
+toolbar off and switches it on later, gets the new default. The undo history exists only while Undo or Redo can be reached
+from the toolbar (Edit, Undo or Redo chosen, the toolbar on and not classic) and only where the keyboard learns; see
+[PRIVACY.md](PRIVACY.md).
+
 ## "What Kaon does in the background"
 
 Settings, Privacy, `BackgroundScreen`. Every list on it comes from `BackgroundFacts`, and `BackgroundFactsTest` holds the lists
