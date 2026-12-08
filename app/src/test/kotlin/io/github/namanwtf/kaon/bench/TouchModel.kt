@@ -51,6 +51,10 @@ class TouchModel(val id: String, val title: String, val spreadScale: Double, val
         val layout: KeyboardLayout = SwipeTestSupport.repo.resolve(layoutId, LayerKind.LETTERS, FieldVariant.TEXT, false)
         val g = KeyboardGeometry().also { it.layout(layout, 1080f, 0f, 1080f, 150f, 10f, 10f, 6f, 8f) }
 
+        /** Where the last tap of [tap] went down (pixels). */
+        var lastX = 0f
+        var lastY = 0f
+
         /** Index of the letter key that types [lower], or -1. */
         fun keyOf(lower: String): Int = layout.keys.indices.firstOrNull { layout.keys[it].type == KeyType.LETTER && layout.keys[it].text == lower } ?: -1
     }
@@ -67,8 +71,14 @@ class TouchModel(val id: String, val title: String, val spreadScale: Double, val
             val x = g.centerX(k) + rnd.nextGaussian() * sx
             val y = g.centerY(k) + dy + rnd.nextGaussian() * sy
             val hit = g.keyAt(x.toFloat(), y.toFloat())
-            if (hit >= 0 && board.layout.keys[hit].type == KeyType.LETTER) return hit
+            if (hit >= 0 && board.layout.keys[hit].type == KeyType.LETTER) {
+                board.lastX = x.toFloat()
+                board.lastY = y.toFloat()
+                return hit
+            }
         }
+        board.lastX = g.centerX(k)
+        board.lastY = g.centerY(k)
         return k
     }
 

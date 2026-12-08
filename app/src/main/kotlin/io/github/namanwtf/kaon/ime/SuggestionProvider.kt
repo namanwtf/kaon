@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
+import io.github.namanwtf.kaon.prediction.TouchEvidence
 
 enum class CandidateKind {
     /** Exactly what the user typed. */
@@ -40,6 +41,7 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  * @property careful the 0.1.6 safeguards are on (the user's "Careful auto-correct" setting); false asks for exactly the earlier behaviour
  * @property capitaliseSentenceStart false where the field or the settings do not capitalise the start of a sentence: the
  *   words offered there with nothing typed (the strip's next words and their top-up, and the flick-up words) stay lower case
+ * @property taps where each letter of [composing] was tapped, for spatial auto-correct; null (letters only) is 0.1.9
  */
 data class SuggestionRequest(
     val composing: String,
@@ -51,6 +53,7 @@ data class SuggestionRequest(
     val allowAutoCorrect: Boolean = true,
     val careful: Boolean = false,
     val capitaliseSentenceStart: Boolean = true,
+    val taps: TouchEvidence? = null,
 )
 
 /**

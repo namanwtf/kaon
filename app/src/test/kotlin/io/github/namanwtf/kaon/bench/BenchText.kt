@@ -36,6 +36,16 @@ object BenchText {
         BenchCorpus("fr.cv", "fr_azerty", "fr-FR", "French, Common Voice sample", lines("bench/cv_fr.txt")),
     )
 
+    /**
+     * The tuning split (docs/AUTOCORRECT.md): other Common Voice sentences of the same pools as the held-out samples, none of
+     * them in the held-out text. Parameters are chosen on these; the held-out corpora above are for measuring only.
+     */
+    fun tuneCorpora(): List<BenchCorpus> = listOf(
+        BenchCorpus("en.tune", "en_qwerty", "en-US", "English, Common Voice tuning split", lines("bench/tune_cv_en.txt")),
+        BenchCorpus("de.tune", "de_qwertz", "de-DE", "German, Common Voice tuning split", lines("bench/tune_cv_de.txt")),
+        BenchCorpus("fr.tune", "fr_azerty", "fr-FR", "French, Common Voice tuning split", lines("bench/tune_cv_fr.txt")),
+    )
+
     /** A word as the bench counts it: letters, with apostrophes between letters ("don't", "l'astre"). */
     class Word(val start: Int, val end: Int, val text: String)
 

@@ -1,0 +1,304 @@
+# Kaon Bench tuning split (de): 300 sentences drawn at random (seed 20261208) from Mozilla Common Voice,
+# server/data/de/sentence-collector.txt at commit 607e80594d06b65968af503d15fe60f81b7da2d2 of github.com/common-voice/common-voice,
+# from the same pool as the held-out bench/cv_de.txt but none of its sentences. Licence: CC0 1.0. Drawn by
+# tools/bench/make_cv_sample.py --split tune. For choosing parameters; the held-out text is for measuring only.
+Ab Halloween gehen die Atomkraftwerke in den Schreckbetrieb.
+Aber das dürfen die gar nicht verlangen.
+Aber du solltest eines lernen, manchmal zahlt sich Hartnäckigkeit aus.
+Aber ich bin doch kein Kellner!
+Aber wurde es dadurch wirklich besser?
+Ach ja, das war ja ich!
+Ach, das ist bloß eine Fluse.
+Ackerfläche sollte der Ernährung von Menschen dienen.
+Alle redeten von der Blockchain, aber niemand wusste worum es sich dabei handelte.
+Alles in allem war es eine seriöse Veranstaltung.
+Alter, mach doch mal den Klodeckel zu!
+Am Samstag werden meine Familie und ich zusammen Kekse backen.
+Am liebsten möchte er das ganze Waldstück einzäunen.
+Am späten Nachmittag kamen wir in Hamburg an.
+An deiner Stelle würde ich mich echt verarscht fühlen.
+An einigen Stellen war der weiße Schnee gelb eingefärbt.
+Arbeit hat mit Nichtstun überhaupt nichts zu tun.
+Auch bei diesem Thema gibt es durchaus Berührungspunkte.
+Auf diese Weise landen ganz schnell unerwünschte Dreingaben auf der Festplatte.
+Auf jeden Fall war der Elektriker maskiert.
+Auf welchem schmalen Brett steht der denn?
+Aufgrund erhöhter Waldbrandgefahr muss ich dringend diesen Baum bewässern.
+Aus dem Weg, ihr Schnarchnasen!
+Bei dem System haben Angreifer leichtes Spiel.
+Bei den Armen kommt er zuerst an.
+Bei den anderen weiß die linke Hand nicht, was die rechte tut.
+Beim Auszug bemängelte der pingelige Vermieter jeden kleinen Kratzer.
+Betriebssystem-Updates gingen meist reibungslos über die Bühne.
+Bevor das Land völlig vor die Hunde geht, sollte der König abdanken.
+Bevor ihr alle eure Meinung äußert, lasst erst mal den Bestinformierten sprechen.
+Bevor man seine Meinung kundtut, sollte man sich erst mal eine bilden.
+Bis dahin schaffen wir das!
+Bitte mal ein Handzeichen geben.
+Da ihr ja auch eine Mikrowelle habt, könnten wir die ja mal nutzen.
+Dafür erntete sie viel Applaus.
+Damals war das noch nicht Mainstream.
+Damit die Wärme abgeführt werden kann, klebt man den Leuchtstreifen auf einen Aluminiumträger.
+Damit steht Aussage gegen Aussage.
+Dann geh einen anderen Weg, wenn du hier rutscht.
+Dann habe ich nur noch Sachen angehört.
+Darf es sonst noch etwas sein?
+Das Buchungsportal wirbt mit einer Domain, die nicht registriert ist.
+Das Petitionsrecht steht Jedermann zu.
+Das Tänzerpaar legt eine heiße Sohle auf das Parkett.
+Das Wasser des Bachs hat die Steine mit der Zeit rund geschliffen.
+Das Wort, um das es geht, ist 'Brathering'.
+Das freut viele meiner autistischen Bekannten.
+Das geschieht zum Beispiel dann, wenn er in Tüten verpackt wurde.
+Das hast du bestimmt nur geträumt!
+Das heutige vereinte System von Postleitzahlen wurde anno neunzehnhundertdreiundneunzig eingeführt.
+Das ist alles nicht so wie es aussieht!
+Das ist doch alles Schmarrn.
+Das ist mir zu niveaulos.
+Das wird mir jetzt aber zu theoretisch.
+Das wird uns mehrere Tage Arbeit kosten.
+Dass er ihr etwas anderes gesagt hat ist schon komisch.
+Deine Berichte fallen immer sehr papiersparend aus.
+Deine Freunde haben im Durchschnitt mehr Freunde als du.
+Deine Morgenlatte sieht bedrohlich aus!
+Den Apfelentkerner habe ich nie verwendet.
+Den Brief bitte adressieren an Klaus-Dieter Hesse, Am Fliederkamp neun in Friedrichskoog.
+Den können wir also streichen.
+Denn beim Transport von Müsli kommt es unvermeidlich auch dazu.
+Der Anhänger flog in die Luft.
+Der Bogenschütze hat noch drei Pfeile im Köcher.
+Der Briefträger kommt bei uns erst immer nachmittags.
+Der König darf erst als letztes umgeworfen werden.
+Der Musikmarkt ist längst gesättigt.
+Der Schleim ist ganz schön glitschig.
+Der Theaterbesuch war sehr schön.
+Der durchsichtige Lehrer muss erst noch erfunden werden.
+Der offizielle Weg mit der Schulleitung wäre eine Möglichkeit.
+Deutschland braucht viel mehr Fernwärmenetze.
+Die Anzeigetafel ist noch ein altes Modell mit umklappbaren Blättern.
+Die Dosierung einer Droge entscheidet darüber, wie schnell sie einen umbringt.
+Die Expertin für Tier-Gynäkologie referiert über den Schweinezyklus.
+Die Hormone landen nämlich im Abwasser und werden nicht herausgefiltert.
+Die Kinder sollen draußen toben.
+Die Musikanlage hat im Schlafsaal nichts zu suchen.
+Die Preise sind saisonalen Schwankungen unterworfen.
+Die Regeln müssen dann aber für alle gelten und von allen akzeptiert werden.
+Die Schokolade schmolz auf der Heizung.
+Die Stadt sucht einen Integrationsmanager in Vollzeit.
+Die größten Hits der Achtziger, Neunziger und von heute.
+Die wievielte Schnittstelle ist das jetzt?
+Diese Frage wirst du dir stellen lassen müssen.
+Diese Kilowattstunde hätte gespart werden können!
+Diese drei freundlichen Herren haben sich freiwillig gemeldet.
+Diesen Freitag ist mein letzter Arbeitstag.
+Dieses Argument war allerdings immer schon umstritten.
+Dieses Haus wurde neunzehnhundertdrei gebaut.
+Dieses Lied soll bitte auf meiner Beerdigung gespielt werden.
+Doch Hochschulen können Opfer von Cyberattacken werden.
+Doch dazwischen klafft eine riesengroße Lücke.
+Doktor Humpe verarscht mal wieder die Patienten.
+Du kannst mich mal am Arsch lecken!
+Du meinst den Wuschelkopf da drüben?
+Durch Anklicken wird die Auswahl bestätigt.
+Durch den Sturm sind einige Dachpfannen mitgerissen worden.
+Durch vorschriftsmäßige Müllsortierung vermeidet die Hausgemeinschaft Zusatzkosten.
+Eifersucht ist das wohl häufigste Mordmotiv.
+Ein Deckel ist nicht die Lösung für alles.
+Ein Glanz in der Bude, toll.
+Ein Kontoausgleich wird dringend empfohlen.
+Ein Podcast ist eine Serie von meist abonnierbaren Mediendateien im Internet.
+Ein schwerer Unfall konnte so vermieden werden.
+Einbildung ist auch eine Form von Bildung.
+Eine Frage, die hier sicherlich alle quält.
+Eine halbe Stunde hätte ich für Sie noch.
+Eine schlechte Impfung ist immer noch besser als gar keine Impfung!
+Eine ältere Frau erschien am Fenster, sah kurz hinaus und schloss dann die Fensterläden.
+Eineiige Zwillinge sind genetisch gleich, haben aber unterschiedliche Fingerabdrücke.
+Einen Rechtsstaat erkennt man nicht daran, dass er von Gerichten regiert wird.
+Einsicht ist der erste Schritt zur Besserung.
+Elektroautos mildern viele Probleme, sind deswegen aber keinesfalls umweltfreundlich.
+Ene mene sturer Stier, verbunden ist die Wunde hier. Hex, hex!
+Entscheidend ist das Verhältnis des Signals zum Hintergrundrauschen.
+Er erkennt die Zeichen seines Körpers nicht.
+Er fänft das Knausern an.
+Er ist nicht so gross wie ich, aber er ist dicker.
+Es gab mal eine Zeit, da fanden wir das cool.
+Es gibt einen Weg außen herum.
+Es gibt heutzutage sehr leichte Staubsauger.
+Es gibt nur eine Möglichkeit dort herauszukommen.
+Es gäbe vieles zu tun, aber auf nichts davon habe ich Lust.
+Es ist allenfalls eine Wahl zwischen Pest und Cholera.
+Es ist eine kleine aber profitable Nische.
+Es ist lächerlich, dass es fürs Ausziehen des Trikots die gelbe Karte gibt.
+Es ist wie damals, nur dass es heute einen besseren Grund gibt.
+Es sind doch die Motzköpfe die lautesten Schreier.
+Es soll ihn stärken, vielleicht wird er wieder grüner.
+Es wäre sehr bequem wenn ich den Fernseher ohne die Fernbedienung anschalten könnte.
+Fans von Rammstein verstehen unter Muttertag etwas anderes.
+Freitag der dreizehnte ist ein Tag, an dem man besser zu Hause bleibt.
+Früher war alles besser, auch schon damals.
+Fährst du rückwärts gegen einen Baum, verkürzt du so deinen Kofferraum.
+Fühlt sich nicht gut an.
+Gabi war gerade dabei die Glühbirne zu tauschen.
+Geht dir das nicht auf den Geist?
+Gehälter von über hunderttausend Euro im Jahr sind meiner Meinung nach nicht zu rechtfertigen.
+Geschmack lasse ich mir nicht von anderen diktieren.
+Gesten hat es den ganzen Tag geregnet.
+Gibt es eigentlich einen Tag der offenen Himmelspforte?
+Gießkannen gibt es auch in anderen Farben, als in grün.
+Gut, dass du danach fragst.
+Haben Sie die Blumen bereits gegossen?
+Hast du eine Eule als Haustier?
+Herr Dombauer immer mit seiner Prinzipienreiterei!
+Hey Firefox, deaktiviere alle Add-ons.
+Hinter der Ampelkreuzung ist rechts noch ein Netto.
+Horrorfilme sind mir zu gruselig.
+Hörgeräte gab es damals noch nicht.
+Ich bin zuversichtlich, dass wir beide das gemeinsam klären werden.
+Ich dachte, das sollte mit den Logindaten der Bank funktionieren?
+Ich denke, ich bin der beste Beweis dafür, dass Geld nicht den Charakter verdirbt.
+Ich fühle mich wie Cäsar, denn manchmal spüre ich ein Stechen im Rücken.
+Ich habe süße Kaninchen im Auto!
+Ich hoffe, dass es euch gut geht.
+Ich kann dich kaum verstehen, du bist zu leise!
+Ich kann hier immer noch nichts hören.
+Ich muss den alten Computer reparieren.
+Ich muss meine Kaffeemaschine wieder säubern.
+Ich musste leider auf die Lieferung bis nach Weihnachten warten.
+Ich möchte nicht wissen, zu wie vielen Verletzungen dieses Verpackungsdesign schon geführt hat.
+Ich war auf einem ihrer Konzerte und kann das bestätigen.
+Ich zähle schon lange nicht mehr mit.
+Ihm sind die Landespolizeidirektionen, ihnen wiederum die Bezirksverwaltungsbehörden als Sicherheitsbehörden nachgeordnet.
+Im März gab es über siebenhundertfünfzigtausend Infektionsfälle.
+Im schlimmsten Fall kommt es zum Hitzestau.
+In Gedenken an die Wildschwein-Attacke sollte man vor Heides Sparkasse einen Hinkelstein aufstellen.
+In der Probezeit gibt es keinen Urlaub.
+In ihrer Handtasche hat sie ihr Asthmaspray.
+In jeder Kultur wird getanzt, dennoch gibt es überall auch Leute, die nicht tanzen.
+In meiner Vorstellung trage ich ein weißes Sommerkleid und braune Sandalen.
+Inzwischen pfeift der Dienstleister aus dem letztem Loch.
+Ismaning ist mit sechszehntausend Einwohnern immer noch ein Dorf.
+Ist die Geldbörse wieder verrutscht?
+Ist noch genug Butter im Kühlschrank?
+Ja, aber was ist so toll daran?
+Ja, aber welcher von beiden?
+Jedoch hat man nicht viel Freizeit, wenn man Vollzeit arbeitet.
+Johann, lass uns um neun Uhr am Krematorium treffen.
+Kaja Kallas ist eine estnische Politikerin.
+Kamilla hat sich ganz schön gemausert.
+Kein erfahrener Unternehmer würde so ein Risiko eingehen.
+Keiner setzt sich so radikal gegen Abtreibung ein wie ein Rettungsschwimmer bei ablandiger Strömung.
+Kennst du die neusten Top einhundert der Charts?
+Kleine Jungen im Kindergarten haben großes Vergnügen daran, Papiertüten platzen zu lassen.
+Kleine Jungs können sich für Motorräder begeistern.
+Lass die Finger von ihr!
+Lass mich bloß damit in Ruhe!
+Leider kann man ungenutzte Talente nicht an andere abgeben.
+Leute, es heißt extravertiert, nicht extrovertiert.
+Machst du deine Entscheidung etwa von der Meinung anderer abhängig?
+Man einigte sich im Vergleich.
+Man glaubt einem Auge mehr als zwei Ohren.
+Man muss schon gezielt danach suchen.
+Man sollte wirklich gut prüfen, wen man einstellt.
+Manche sprechen so undeutlich, dass man jedem eingesprochenen Satz einen Daumen runter geben muss.
+Manchmal frage ich mich, was die Menschen denken, die diese Sätze lesen.
+Maria machte sich kurz nach zehn Uhr auf den Weg nach Karlsruhe.
+Mein Frau betrügt mich mit dem Tennislehrer.
+Mein Gemüsebeet ist kein Besucherparkplatz!
+Meine Barbie hat ein schöneres Kleid als ich.
+Meine Firma hat mir ein Hotel gebucht, dabei wollte ich nur ein Zimmer.
+Meinst du mit Denkpause eine Pause zum Denken oder eine Pause vom Denken?
+Menschen finden immer einen Grund zu streiten.
+Mich selbst hat das überrascht.
+Mir würde schon ein Kilogramm reichen, aber selbst das bekomme ich nicht.
+Mit Frauen soll man sich nie unterstehen zu scherzen.
+Mit dem Kind auf dem Arm betritt sie die Loggia.
+Mit der App wurde schon so mancher Benutzer veräppelt.
+Mitgliedern in Sportvereinen schreibt sie höhere soziale Kompetenzen zu.
+Mutter und Kind sind wohlauf.
+Möchten sie noch Milch zu ihrem Kaffee?
+Nach dem Piepton können Sie eine Nachricht hinterlassen.
+Nathalie Delon starb am einundzwanzigsten Januar zweitausendeinundzwanzig in Paris.
+Nein, ich habe kein Feuer für dich, Junge.
+Niemand kann dir diese Last abnehmen.
+Nirgendwo werden so viele Fake-News verbreitet wie im Wetterbericht.
+Noch schwimmt Karl-Heinz wie ein Hund.
+Nun laufen sie irgendwo in der Stadt herum.
+Nun mach dir mal nicht gleich bei jeder Kleinigkeit ins Hemd.
+Oh Mann, jetzt drückt noch ein Billigsupermarkt auf den Markt.
+Okay, so wahnsinnig wichtig ist es jetzt auch wieder nicht.
+Olaf sortierte den angebrannten Schinken und das versalzene Ei aus dem essen.
+Operierte die Stasi nicht in jedem größeren Gebäude zumindest inoffiziell?
+Regenbogenflaggen wehten fröhlich im Wind.
+Rita hat kein Problem mit dem Rückwärtsfahren.
+Röhrenbildschirme flimmern bei sechzig Hertz fürchterlich.
+Schlafentzug ist eine schwer nachweisbare Foltermethode.
+Schlange stehen musst du heute wahrscheinlich nicht.
+Schließen Sie bitte die Luke.
+Seien Sie gegrüßt, Herr Gerichtsvollzieher!
+Sicher wird die Kartellbehörde alle Register ziehen, um die Übernahme zu verhindern.
+Sie findet Kirschen zwar lecker, reagiert aber allergisch auf sie.
+Sie kann ihm keine zehn Minuten böse sein.
+Sie können sich vorstellen, dass die Eltern wenig begeistert waren.
+Sie sündigt genau so wie vorher.
+Sie sündigt genauso wie vorher.
+Sie warf eine Kuchenplatte nach der Rednerin und traf.
+So war das eigentlich nicht gedacht, aber es funktioniert ja.
+So, wie es aussieht, ziehen die Wolken gerade eben an uns vorbei.
+Sofort wurden die Wasserpistolen in Beschlag genommen.
+Sollen wir einen Sonnenschirm aufstellen?
+Sollen wir hier keine verzögerte Kommunikation betreiben?
+Sparen Sie diesen Samstag zehn Prozent bei Ihrem Hamstereinkauf!
+Stolz steigt der Kammerjäger in seine neue Uniform.
+Susi ist von Freds Fäkalsprache angewidert.
+Svea würde gerne mal wieder ausgehen.
+Teile der Piste sind ziemlich vereist.
+Teilweise werden die Veränderungen aus betriebswirtschaftlichen Gründen herbeigeführt.
+Tritt man so eine Sexismus-Debatte los?
+Um die Hemmschwelle zu senken, entmenschlicht man den Feind durch gezielte Propaganda.
+Und das schätze ich an ihr.
+Unsicher, aber voller Tatendrang holperte Denise los.
+Urs forderte ihn mit Nachdruck auf, wie vereinbart anzutreten.
+Vergiss nicht das Ladenetzteil mitzunehmen!
+Verglichen mit Aluminium ist Stahl viel elastischer.
+Videotheken haftete früher ein schmuddeliges Image an.
+Viele Gesteine unterliegen der Veränderung.
+Von Schutz kann ja eigentlich keine Rede mehr sein.
+Vor allem aber ist viel Wasser enthalten.
+Vor der Nordostküste Australiens befindet sich das größte Korallenriff der Ozeane.
+Wahre Schnäppchen muss man mit der Lupe suchen.
+Wahrscheinlich dieselben Leute, die regelmäßig Schimmel an den Wänden haben.
+Wahrscheinlich ist der Akzent nur aufgesetzt.
+Wann legt das Schiff an?
+Warum wird so ein Riesenaufwand betrieben?
+Was auf den Tisch kommt, wird auch gegessen.
+Was hat er sich dabei gedacht?
+Was ich an München besonders mag, ist die Nähe zu den vielen Seen.
+Was ist das auch für ein Name?
+Was ist mit der Überweisung an den jeweiligen Facharzt?
+Was sind das für Tabletten in dem Blister?
+Weißt du, was das Fiese an dieser Wurftechnik ist?
+Welche Startseite hast du in deinem Browser?
+Wenigstens darüber sind wir mal einer Meinung.
+Wenn man einmal dabei ist, kann man nicht mehr aufhören.
+Wenn man ständig unterwegs ist, fehlt einem manchmal die Ruhe.
+Wenn was ist, dann kannst du mich ansprechen.
+Wer im Glashaus sitzt, sollte nicht mit Steinen werfen.
+Wer in der Jugend viel bürstet, braucht im Alter nicht kämmen.
+Wer zu lange damit wartet, bekommt kostenpflichtige Mahnungen.
+Wie dick ist dein dickster Bohrer?
+Wie geht es deinem Hausarzt?
+Wie lange müssen wir jetzt noch auf dich warten?
+Wie viele Monde hat Uranus?
+Wie viele Regentropfen sind heute vom Himmel gefallen?
+Wie wird sich das Maschinenintelligenzzeitalter anfühlen?
+Willst du mal sehen, wie es unter der Haube aussieht?
+Willst du sie mal streicheln?
+Wir halten diesen Lebensstil für richtig.
+Wo bin ich hier nur gelandet?
+Wo ist der Sandsack zum Verdreschen?
+Würdest du mir bitte die Kiste von dort oben herunterholen?
+Zahlreiche Ungereimtheiten wurden jahrelang einfach ignoriert.
+Zwischen dem Treibgut hat eine Portugiesin das zerbrochene Surfbrett gefunden.
+Zwölf Jahre lang musste Jan-Heinrich in Gera die Schulbank drücken.
+Übermorgen kommt meine Tante zu Besuch.

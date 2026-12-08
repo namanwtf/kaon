@@ -9,6 +9,7 @@ import io.github.namanwtf.kaon.gestures.DeleteSlide
 import io.github.namanwtf.kaon.gestures.DeleteWordLogic
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.LayerKind
+import io.github.namanwtf.kaon.keyboard.touch.WordTaps
 import io.github.namanwtf.kaon.stats.TypingStats
 
 /** What an Undo chip can take back. */
@@ -95,6 +96,9 @@ class InputLogic(
         /** Careful auto-correct (see `KaonPrefs.Keys.CAREFUL_CORRECTION`): off gives the behaviour of 0.1.5. */
         var carefulCorrection = false
 
+        /** "Use where you tap to correct words" (`KaonPrefs.Keys.SPATIAL_CORRECTION`): off gives the behaviour of 0.1.9. */
+        var spatialCorrection = true
+
         /** Ask [flickPredictor] for the words of the flick-up gesture (the service switches it from the preference). */
         var flickWords = false
 
@@ -104,6 +108,9 @@ class InputLogic(
 
     /** Where the flick-up words come from; null = none. */
     var flickPredictor: FlickPredictor? = null
+
+    /** Where the letters of the word being typed were tapped (see [WordTaps]); null = nowhere known, as in 0.1.9. */
+    var wordTaps: WordTaps? = null
 
     /** Where the typing stats are counted (totals only, see [TypingStats]); null = not counted. Only reached through [counter]. */
     var stats: TypingStats? = null
@@ -289,6 +296,7 @@ class InputLogic(
 
     private fun resetTransientState() {
         composing.setLength(0)
+        wordTaps?.clear()
         candidates = emptyList()
         lastAutoCorrect = null
         lastSwipe = null
@@ -336,6 +344,7 @@ class InputLogic(
             if (profile.composing && TextUtil.isWordText(text, inWord)) {
                 typeWordChar(ed, text)
             } else if (!profile.composing && TextUtil.isWordText(text, false)) {
+                wordTaps?.dropPending()
                 restorePendingSpace(ed, text)
                 ed.commitText(text)
                 clearFlagsAfterPlainCommit()
@@ -353,12 +362,14 @@ class InputLogic(
         }
         spaceAutoInserted = false
         lastSpaceAt = NEVER
+        wordTaps?.onLetter(composing, text)
         composing.append(text)
         ed.setComposingText(composing)
     }
 
     /** Anything that ends a word: punctuation, symbols, digits typed outside a word, multi-character keys. */
     private fun typeSeparator(ed: TextEditor, text: String) {
+        wordTaps?.dropPending()
         var smartClosed = false
         if (composing.isNotEmpty()) {
             finishWord(ed, text, allowCorrection = isCorrectionTrigger(text))
@@ -515,6 +526,7 @@ class InputLogic(
     private fun deleteFromComposing(ed: TextEditor) {
         val last = composing.codePointBefore(composing.length)
         composing.setLength(composing.length - Character.charCount(last))
+        wordTaps?.truncate(composing.length)
         if (composing.isEmpty()) {
             ed.setComposingText("")
             ed.finishComposingText()
@@ -1541,6 +1553,7 @@ class InputLogic(
         }
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1).lastOrNull()
         composing.setLength(0)
+        wordTaps?.clear()
         if (learns) listener.onWordFinished(typed, asTyped = out == typed, known = out == typed && provider.knowsWord(typed, languageId))
         ed.commitText(out)
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator) else null
@@ -1618,6 +1631,7 @@ class InputLogic(
             // sentence-start words (the strip's and the flick-up keys') are capitalised only where the keyboard would
             // capitalise the sentence itself
             capitaliseSentenceStart = config.autoCapitalise && smartText && profile.inputType and SENTENCE_CAPS != 0,
+            taps = if (config.spatialCorrection && typed.isNotEmpty()) wordTaps?.evidence else null,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }

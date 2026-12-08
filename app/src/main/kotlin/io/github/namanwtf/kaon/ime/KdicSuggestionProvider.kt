@@ -45,6 +45,8 @@ class KdicSuggestionProvider(
      * the typed word only and calls the [ReadyNotifier] listener when it can do better.
      */
     private val loadOnCaller: Boolean = true,
+    /** The engine's tuning; the default is what ships (the bench's tuning runs try others). */
+    private val config: PredictionConfig = PredictionConfig(),
     private val executorFactory: () -> ExecutorService = {
         Executors.newSingleThreadExecutor { r -> Thread(r, "kaon-dict").apply { isDaemon = true } }
     },
@@ -58,13 +60,14 @@ class KdicSuggestionProvider(
         /** The other languages this engine was built for (their codes joined), whether or not each could be loaded. */
         val othersSig: String,
         val user: UserDictionary,
+        val config: PredictionConfig,
     ) {
         /**
          * The engine of 0.1.5: no guards, no memory of undone corrections, no recent-word boost, no other languages. Used while
          * the user's "Careful auto-correct" setting is off. Built on first use (it shares the dictionary and the learned words).
          */
         val plain: PredictionEngine by lazy {
-            PredictionEngine(listOf(dictionary), user, keys, PredictionConfig(slipGuards = false, honourReverted = false))
+            PredictionEngine(listOf(dictionary), user, keys, config.copy(slipGuards = false, honourReverted = false))
         }
     }
 
@@ -207,7 +210,9 @@ class KdicSuggestionProvider(
         val word = parts?.tail ?: typed
         if (word.isEmpty()) return emptyList() // "l'" : nothing to complete yet
 
-        val prediction = (if (request.careful) a.engine else a.plain).predict(word, previous, max, atSentenceStart = request.previousWords.isEmpty())
+        val engine = if (request.careful) a.engine else a.plain
+        // where the letters were tapped, when the keyboard knows (the part after an elided article starts later)
+        val prediction = engine.predict(word, previous, max, request.previousWords.isEmpty(), request.taps, typed.length - word.length)
         val auto = prediction.autoCorrect?.takeIf { request.allowAutoCorrect }
         val out = ArrayList<Candidate>(max)
         if (max >= 2) out += Candidate(typed, CandidateKind.TYPED)
@@ -467,9 +472,10 @@ class KdicSuggestionProvider(
             val otherDictionaries = dictionaries.getOthers(lang, others.codes) // a few ms each, on the loading thread
             val built = Active(
                 lang, dict, nb,
-                PredictionEngine(listOf(dict), user, nb, PredictionConfig(), session, otherDictionaries),
+                PredictionEngine(listOf(dict), user, nb, config, session, otherDictionaries),
                 others.signature,
                 user,
+                config,
             )
             // the table of the best words per first letter, which tops up the words between words, is built here, off the main thread
             if (wordsWanted) { if (careful) built.engine.warmUp() else built.plain.warmUp() }

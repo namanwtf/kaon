@@ -135,7 +135,31 @@ data class PredictionConfig(
     val budgetMedium: Float = 2.05f,
     /** ... 9 or more letters. */
     val budgetLong: Float = 2.05f,
+    /**
+     * Spatial auto-correct ([TouchEvidence]): how much a tap's likelihood ratio between two keys counts against a ratio of word
+     * frequencies (1 = exactly as much, as Bayes has it). Chosen on the bench's tuning split (`docs/AUTOCORRECT.md`).
+     */
+    val spatialWeight: Float = 1.0f,
+    /** The least a letter typed by a known tap costs when read as another letter ([SpatialCosts.minCost]). */
+    val spatialMinCost: Float = 0.05f,
+    /** The most it costs ([SpatialCosts.maxCost]): no more than any wrong letter costs without a tap. */
+    val spatialMaxCost: Float = 1.2f,
+    /** [EditCosts.firstLetterFactor] for a first letter whose tap is known. */
+    val spatialFirstLetterFactor: Float = 1.5f,
+    /**
+     * A correction whose changed letters were all tapped close to the keys they become costs at most this (spatial costs
+     * summed): then a two-letter word may be corrected, the word may be as rare as [spatialSureMinZipf], and the careful guards
+     * count it as a likely slip. 0 turns this off.
+     */
+    val spatialSureCost: Float = 0.3f,
+    /** The least frequent word (Zipf scale) such a sure correction may give; others keep [autoCorrectMinZipf]. */
+    val spatialSureMinZipf: Float = 2.5f,
 ) {
+    /** The costs of [TrieSearch.fuzzy] for letters with a known tap, made once per configuration. */
+    val spatialCosts: SpatialCosts = SpatialCosts(
+        spatialWeight / (Math.log(10.0).toFloat() * costWeight), spatialMinCost, spatialMaxCost, spatialFirstLetterFactor,
+    )
+
     /** Largest total edit cost allowed for a typed word of [length] letters. */
     fun fuzzyBudget(length: Int): Float = when {
         length <= 1 -> 0f
@@ -211,14 +235,24 @@ class PredictionEngine(
      * @param atSentenceStart true if [typed] starts a sentence: allows auto-correcting capitalised words, which are
      *   otherwise assumed to be names and left alone
      */
-    fun predict(typed: String, previousWord: String? = null, max: Int = 3, atSentenceStart: Boolean = false): Prediction {
+    fun predict(typed: String, previousWord: String? = null, max: Int = 3, atSentenceStart: Boolean = false): Prediction =
+        predict(typed, previousWord, max, atSentenceStart, null, 0)
+
+    /**
+     * [predict] with where each letter was tapped: [taps] from index [tapOffset] on covers [typed] letter by letter (the part of
+     * a word after an elided article starts later). Letters with a known tap are judged by where the finger landed
+     * ([TouchEvidence]); evidence that does not spell [typed] is not used at all. Null is exactly [predict] without it.
+     */
+    fun predict(
+        typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean, taps: TouchEvidence?, tapOffset: Int,
+    ): Prediction {
         // dictionaries hold composed (NFC) text: "e" + combining acute must find "\u00e9"
         val composed = nfc(typed)
         // the dictionaries spell "don't" with the straight apostrophe; a word typed with the curly one (from the symbols page, or
         // by the app's own keyboard layer) is the same word: look it up straight, give the answers back curly
         val curly = composed.indexOf('\u2019') >= 0 && composed.indexOf('\'') < 0
         val lookedUp = if (curly) composed.replace('\u2019', '\'') else composed
-        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart)
+        var p = predictComposed(lookedUp, previousWord?.let { nfc(it) }, max, atSentenceStart, taps, tapOffset)
         if (curly) p = p.withCurlyApostrophes()
         return if (composed == typed) p else p.copy(typed = typed)
     }
@@ -228,7 +262,9 @@ class PredictionEngine(
         return copy(suggestions = suggestions.map { it.curly() }, autoCorrect = autoCorrect?.curly())
     }
 
-    private fun predictComposed(typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean): Prediction {
+    private fun predictComposed(
+        typed: String, previousWord: String?, max: Int, atSentenceStart: Boolean, taps: TouchEvidence? = null, tapOffset: Int = 0,
+    ): Prediction {
         if (max <= 0) return Prediction(typed, emptyList(), null, isValidWord(typed))
         if (typed.isEmpty()) return Prediction(typed, nextWords(previousWord, max), null, true)
         if (!isWordLike(typed)) return Prediction(typed, emptyList(), null, false)
@@ -247,7 +283,8 @@ class PredictionEngine(
             val arr = lower.toCharArray()
             TrieSearch.completions(dict, arr, config.costs, sink)
             val budget = config.fuzzyBudget(arr.size)
-            if (budget > 0f) TrieSearch.fuzzy(dict, arr, budget, config.costs, neighbours, sink)
+            val where = if (taps != null && spells(taps, tapOffset, lower)) taps else null
+            if (budget > 0f) TrieSearch.fuzzy(dict, arr, budget, config.costs, neighbours, sink, where, tapOffset, config.spatialCosts)
             val node = dict.find(lower)
             if (node >= 0) {
                 typedValid = true
@@ -320,7 +357,8 @@ class PredictionEngine(
         val ranked = cands.values.filter { it.word != typedKey }.sortedByDescending { it.score }
 
         // ---- auto-correct --------------------------------------------------------------------------------------------
-        var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart) else null
+        val primaryTaps = if (taps != null && spells(taps, tapOffset, typedKey)) taps else null
+        var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart, primaryTaps, tapOffset) else null
         // the user undid exactly this correction before and kept their spelling: it stays a suggestion, it is not applied again
         if (auto != null && user != null && config.honourReverted && user.isReverted(typedKey, auto.first.toSuggestion(style, auto.second).text)) auto = null
 
@@ -912,7 +950,7 @@ class PredictionEngine(
     /** Returns the winning candidate and, for case-only fixes, the exact text to use. */
     private fun decideAutoCorrect(
         typed: String, typedKey: String, style: CaseStyle, typedValid: Boolean, typedZipf: Float, otherZipf: Float,
-        ranked: List<Cand>, atSentenceStart: Boolean,
+        ranked: List<Cand>, atSentenceStart: Boolean, taps: TouchEvidence? = null, tapOffset: Int = 0,
     ): Pair<Cand, String?>? {
         val n = typedKey.length
 
@@ -949,17 +987,23 @@ class PredictionEngine(
         if (style == CaseStyle.UPPER || style == CaseStyle.MIXED) return null
         if (style == CaseStyle.CAPITALISED && !atSentenceStart) return null
         if (typedValid && typedZipf >= config.validWordProtectZipf) return null
-        val budget = config.autoCorrectBudget(n)
+        var budget = config.autoCorrectBudget(n)
 
         var best: Cand? = null
         var second = -Float.MAX_VALUE
+        var sure = false
         for (c in ranked) {
             val isCorrection = c.extra == 0 && c.cost > 0f
             if (best == null) {
                 if (isCorrection && c.apostropheOnly && !typedValid) {
                     best = c // "im" -> "I'm": adding the apostrophe is the whole difference (never for a real word: "brides" stays)
                 } else if (isCorrection) {
-                    if (budget <= 0f || c.cost > budget || c.zipf() < config.autoCorrectMinZipf) return null
+                    // every letter it changes was tapped near the key of the letter it becomes: a slip the taps themselves show,
+                    // so a two-letter word ("od" -> "of") and a less frequent word may be fixed too
+                    sure = taps != null && !typedValid && spatiallySure(taps, tapOffset, typedKey, c.word)
+                    val minZipf = if (sure) minOf(config.autoCorrectMinZipf, config.spatialSureMinZipf) else config.autoCorrectMinZipf
+                    if (sure && n == 2) budget = config.spatialSureCost
+                    if (budget <= 0f || c.cost > budget || c.zipf() < minZipf) return null
                     if (typedValid && c.zipf() - typedZipf < config.rareValidMargin) return null
                     if (c.cost > 0.75f && typedValid) return null
                     best = c
@@ -975,9 +1019,10 @@ class PredictionEngine(
         val b = best ?: return null
         var margin = config.autoCorrectMargin
         if (config.slipGuards && neighbours.letters.isNotEmpty() && !b.forced) {
-            val slip = Slips.classify(typedKey, b.word, neighbours)
-            if (n <= config.shortWordMaxLetters && (!slip.likely || b.zipf() < config.shortWordMinZipf)) return null
-            margin = if (slip.likely) config.slipMargin else config.unlikelySlipMargin
+            // a letter the taps show was slipped is a likely slip, the first letter too
+            val likely = sure || Slips.classify(typedKey, b.word, neighbours).likely
+            if (n <= config.shortWordMaxLetters && (!likely || b.zipf() < config.shortWordMinZipf)) return null
+            margin = if (likely) config.slipMargin else config.unlikelySlipMargin
         }
         // a real contraction without its apostrophe ("dont", "thatd") needs only a small lead; the other words that differ by an
         // apostrophe alone ("andreas" -> "andrea's", "havnt") keep the normal margin
@@ -992,6 +1037,34 @@ class PredictionEngine(
         // dropping a typed apostrophe is never the fix ("ma'am" -> "mama", "kids'" -> "kids")
         if (b.word.count { it == '\'' } < typedKey.count { it == '\'' || it == '\u2019' }) return null
         return b to null
+    }
+
+    /**
+     * [word] differs from [typed] (same length) only in letters whose taps make the change cheap: together they cost at most
+     * [PredictionConfig.spatialSureCost], every one of them judged by where it was tapped.
+     */
+    private fun spatiallySure(taps: TouchEvidence, offset: Int, typed: String, word: String): Boolean {
+        if (word.length != typed.length || config.spatialSureCost <= 0f) return false
+        var total = 0f
+        var changed = 0
+        for (j in typed.indices) {
+            if (Folding.fold(word[j]) == Folding.fold(typed[j])) continue
+            val p = taps.penalty(offset + j, word[j])
+            if (p.isNaN()) return false
+            total += config.spatialCosts.cost(p)
+            changed++
+        }
+        return changed > 0 && total <= config.spatialSureCost + 1e-4f
+    }
+
+    /** [taps] from [offset] on are the letters of [lower], one for one (accents, case and the apostrophe's shape aside). */
+    private fun spells(taps: TouchEvidence, offset: Int, lower: String): Boolean {
+        if (offset < 0 || taps.length - offset != lower.length) return false
+        for (j in lower.indices) {
+            val a = taps.letterAt(offset + j).let { if (it == '\u2019') '\'' else it }
+            if (Folding.fold(a.lowercaseChar()) != Folding.fold(lower[j])) return false
+        }
+        return true
     }
 
     private fun isWordLike(s: String): Boolean {

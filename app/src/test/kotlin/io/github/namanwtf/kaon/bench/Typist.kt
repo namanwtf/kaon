@@ -15,6 +15,9 @@ import io.github.namanwtf.kaon.ime.SuggestionProvider
 import io.github.namanwtf.kaon.ime.SuggestionRequest
 import io.github.namanwtf.kaon.ime.UserDictionaryStore
 import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
+import io.github.namanwtf.kaon.keyboard.touch.WordTaps
+import io.github.namanwtf.kaon.prediction.PredictionConfig
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import java.io.File
 import java.lang.management.ManagementFactory
 import java.util.Random
@@ -26,7 +29,20 @@ import java.util.Random
  * and do not depend on the order of the sentences (Kaon learns a word after it was typed twice; within one sentence that
  * hardly happens).
  */
-class Typist(private val dictionaries: KdicDictionaries, private val learnedDir: File) {
+class Typist(
+    private val dictionaries: KdicDictionaries,
+    private val learnedDir: File,
+    /** "Use where you tap to correct words" (on by default): off measures exactly the letters-only correction of 0.1.9. */
+    private val spatial: Boolean = KaonPrefs.Defaults.SPATIAL_CORRECTION,
+    /** The engine's tuning (the shipped one by default; [SpatialTuning] tries others). */
+    private val config: PredictionConfig = PredictionConfig(),
+    /** The scoring spread of a key, across and down (key units); null: as shipped. */
+    private val spread: Pair<Float, Float>? = null,
+) {
+    /** The keyboard each layout is typed on, laid out once. */
+    private val boards = HashMap<String, TouchModel.Board>()
+    fun board(layoutId: String): TouchModel.Board = boards.getOrPut(layoutId) { TouchModel.Board(layoutId) }
+
     private val cpu = ManagementFactory.getThreadMXBean()
     private fun now() = if (cpu.isCurrentThreadCpuTimeSupported) cpu.currentThreadCpuTime else System.nanoTime()
 
@@ -51,14 +67,23 @@ class Typist(private val dictionaries: KdicDictionaries, private val learnedDir:
     /** A field with the keyboard up on [layoutId], as the service sets it up for a plain text field with sentence capitals. */
     inner class Field(layoutId: String, locale: String) {
         val editor = FakeTextEditor()
-        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L)))
+        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config))
         private val listener = object : InputLogic.Listener {
             override fun onSuggestions(candidates: List<Candidate>) {}
             override fun onAutoShift(shift: AutoShift) {}
         }
         val logic = InputLogic(provider, listener) { clockMs }
 
+        /** The keys as the keyboard view lays them out, and where each letter of the word was tapped (as the view reports it). */
+        private val board = board(layoutId)
+        private val taps = WordTaps().also { t ->
+            spread?.let { t.setDefaultSpread(it.first, it.second) }
+            t.bind(board.layout, board.g, "full", { i -> i })
+        }
+
         init {
+            logic.wordTaps = taps
+            logic.config.spatialCorrection = spatial
             logic.languageId = layoutId
             logic.locale = locale
             logic.enabledLanguages = listOf(layoutId)
@@ -71,10 +96,20 @@ class Typist(private val dictionaries: KdicDictionaries, private val learnedDir:
             logic.startInput(editor, profile)
         }
 
-        /** One key: a space or one character. */
+        /** One key: a space or one character; a letter with a key of its own is a tap on that key's centre. */
         fun key(c: Char) {
+            val k = if (c.isLetter()) board.keyOf(c.lowercaseChar().toString()) else -1
+            if (k >= 0) tap(c, k, board.g.centerX(k), board.g.centerY(k)) else {
+                clockMs += 180
+                if (c == ' ') logic.onSpace() else logic.onText(c.toString())
+            }
+        }
+
+        /** A plain tap at ([x], [y]) on key [k], which types [c] (its letter, in the case the shift gives). */
+        fun tap(c: Char, k: Int, x: Float, y: Float) {
             clockMs += 180
-            if (c == ' ') logic.onSpace() else logic.onText(c.toString())
+            taps.onTap(k, x, y, board.g, board.layout)
+            logic.onText(c.toString())
         }
 
         val bar: List<Candidate> get() = logic.currentCandidates
@@ -218,7 +253,7 @@ class Typist(private val dictionaries: KdicDictionaries, private val learnedDir:
     /** [touch] null: every letter typed exactly (clean typing). */
     fun correct(corpus: BenchCorpus, touch: TouchModel?, seed: Long): Correction {
         val r = Correction()
-        val board = TouchModel.Board(corpus.layoutId)
+        val board = board(corpus.layoutId)
         val dict = dictionaries.get(corpus.layoutId) ?: error("no dictionary for ${corpus.layoutId}")
         val rnd = Random(seed)
         for (s in corpus.sentences) {
@@ -230,8 +265,12 @@ class Typist(private val dictionaries: KdicDictionaries, private val learnedDir:
                     val lower = c.lowercaseChar().toString()
                     val k = board.keyOf(lower)
                     if (k >= 0) {
-                        val hit = board.layout.keys[touch.tap(board, k, rnd)].text
+                        val hitKey = touch.tap(board, k, rnd)
+                        val hit = board.layout.keys[hitKey].text
                         t = if (c.isUpperCase()) hit.uppercase()[0] else hit[0]
+                        typed.append(t)
+                        f.tap(t, hitKey, board.lastX, board.lastY)
+                        continue
                     }
                 }
                 typed.append(t)

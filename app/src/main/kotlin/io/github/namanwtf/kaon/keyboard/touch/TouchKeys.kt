@@ -41,8 +41,17 @@ class TouchKeys(
     var enabled: Boolean = true
         set(value) {
             field = value
-            if (!value) dropTaps()
+            if (!value) {
+                dropTaps()
+                wordTaps?.clearLearned()
+            }
         }
+
+    /**
+     * Where the letters of the word being typed were tapped, for spatial auto-correct ([WordTaps]): told every layout and every
+     * plain tap, whatever [enabled] and [recording] say, and given what was learned per key while [enabled].
+     */
+    var wordTaps: WordTaps? = null
 
     /** Taps in this field may be learned from. Off drops what was kept for the word in progress. */
     var recording: Boolean = false
@@ -122,6 +131,11 @@ class TouchKeys(
         profileName = if (layout.isLetterPage && letters >= MIN_LETTERS && areaWidthDp > 0f) profileNameFor(layout.id, areaWidthDp, variant) else null
         profile = null
         seenVersion = -1L
+        wordTaps?.let {
+            it.bind(layout, geometry, variant, keyId)
+            // what was learned for these keys, as the keys' edges use it (read again at the next touch-down)
+            if (enabled && profileName != null) refresh(geometry) else it.clearLearned()
+        }
     }
 
     /** The key a touch going down at ([x], [y]) presses. See the class comment. */
@@ -189,15 +203,24 @@ class TouchKeys(
         seenVersion = model.version
         profile = p
         trained = p != null && p.weightOf(TouchModel.GLOBAL) > 0f
-        if (!trained || p == null) return
+        val wt = wordTaps
+        if (!trained || p == null) {
+            wt?.clearLearned()
+            return
+        }
         val n = minOf(l.keys.size, g.keyCount)
         for (i in 0 until n) {
             if (!letter[i]) continue
             val s = p.slotOf(slot[i] ?: l.keys[i].text)
-            offX[i] = p.offset(s, true) * g.keyWidth(i)
-            offY[i] = p.offset(s, false) * g.keyHeight(i)
-            sprX[i] = p.spread(s, true) * g.keyWidth(i)
-            sprY[i] = p.spread(s, false) * g.keyHeight(i)
+            val ox = p.offset(s, true)
+            val oy = p.offset(s, false)
+            val sx = p.spread(s, true)
+            val sy = p.spread(s, false)
+            offX[i] = ox * g.keyWidth(i)
+            offY[i] = oy * g.keyHeight(i)
+            sprX[i] = sx * g.keyWidth(i)
+            sprY[i] = sy * g.keyHeight(i)
+            wt?.setLearned(i, ox, oy, sx, sy)
         }
     }
 
@@ -208,9 +231,10 @@ class TouchKeys(
      * is learned now that the next one begins.
      */
     fun onTap(keyIndex: Int, x: Float, y: Float) {
-        if (!enabled || !recording || !ready()) return
         val g = geometry ?: return
         val l = layout ?: return
+        wordTaps?.onTap(keyIndex, x, y, g, l)
+        if (!enabled || !recording || !ready()) return
         if (keyIndex < 0 || keyIndex >= g.keyCount || keyIndex >= l.keys.size || keyIndex >= letter.size || !letter[keyIndex]) return
         if (pendingCount == 0 && stagedCount > 0) learnStaged()
         if (profileName == null) {

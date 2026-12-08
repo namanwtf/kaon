@@ -75,6 +75,7 @@ import io.github.namanwtf.kaon.keyboard.theme.BackdropDrawable
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
 import io.github.namanwtf.kaon.keyboard.touch.TouchKeys
+import io.github.namanwtf.kaon.keyboard.touch.WordTaps
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
@@ -170,6 +171,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         emoji = EmojiController(emojiRepo, EmojiStore.from(this), EmojiHost())
         val touchStore = TouchModelStore.get(this).also { it.load() }
         touch = TouchKeys(touchStore.model, ready = { touchStore.loaded }, onLearned = touchStore::changed)
+        // where the letters of the word being typed were tapped, for spatial auto-correct (memory only, one word at a time)
+        WordTaps().also { touch.wordTaps = it; logic.wordTaps = it }
         prefs.addListener(prefListener)
     }
 
@@ -475,6 +478,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.autoCapitalise = prefs.autoCapitalise
         c.autoCorrect = prefs.autoCorrect
         c.carefulCorrection = prefs.carefulCorrection
+        c.spatialCorrection = prefs.spatialCorrection
         c.suggestions = prefs.suggestions
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation

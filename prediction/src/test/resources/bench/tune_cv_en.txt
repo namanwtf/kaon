@@ -1,0 +1,304 @@
+# Kaon Bench tuning split (en): 300 sentences drawn at random (seed 20261208) from Mozilla Common Voice,
+# server/data/en/sentence-collector.txt at commit 607e80594d06b65968af503d15fe60f81b7da2d2 of github.com/common-voice/common-voice,
+# from the same pool as the held-out bench/cv_en.txt but none of its sentences. Licence: CC0 1.0. Drawn by
+# tools/bench/make_cv_sample.py --split tune. For choosing parameters; the held-out text is for measuring only.
+A Cancer tumor can be characterized as a benign or malignant growth.
+A historical basis for German unity was not enough.
+A list of prices of their piccolos and cottages may be had postage free.
+A red-faced, white-whiskered old man looked up.
+A similar ceremony was performed by the Eskimos of Point Barrow, Alaska.
+According to these writers a twin is a re-oriented slip band.
+Administrative power is used by some in contradistinction to dominion.
+After church time the stately procession wound through the village.
+After his father, he was named after a year.
+After that, the deadly property of the rind is assured.
+All that was known of the divine was summed up in him.
+All the while, the attorney's official cat watches the mouse-hole.
+An uncomfortable sort of age.
+And I'll go to Tarrytown and see Grampa.
+And Raoul listened again to the tale of the house.
+And at the same time I could save her from being plundered.
+And she hung it on a nail in the kitchen.
+And she let you go again? asked the man, in wonder.
+And they found it, as people generally do, difficult to believe.
+And you tell me she loves me still!
+Any motion of his may seriously disturb some part of nature.
+As she kissed me, her lips felt like ice.
+At the far end of it, the car stopped.
+Automation will disrupt the work as we know it.
+Be my best friend forever because I don't know what's coming next.
+Bel and Ishtar, like Adonis, appear to have been gods of the Canaanites.
+But I feel very sad.
+But he had too much sense to kick.
+But it was certainly the case.
+But it would never do to say so to her.
+But she was a resourceful person.
+But then no disgrace is attached in France to saying a thing neatly.
+Cartwright made his way, the shoe-bearer in close attendance.
+Cast also denotes a cylindrical piece of brass or copper.
+Celia's uneasiness grew into fear.
+Clothes are folded and placed in a drawer.
+Common accident in these parts.
+Communist Party of India Marxist demands that this decision be withdrawn.
+Could a wind farm be a solution?
+Do let me hear the story!
+Do you breed many like him in Glasgow?
+Do you remember too that I asked him for a road-book?
+Drinking excessively can have severe health consequences.
+Electricity can only be stored statically or in static condensers.
+Enjoy it he did, but principally for Steward's sake.
+Every seaside resort has them.
+Everyone was out but her.
+For they search very carefully.
+From most men she would have ignored it.
+From this table it appears that the facial is never a right angle.
+Giddy had put on a clean shirt and yellow pigskin gloves.
+Harold was the favourite of the people, and their electoral king.
+He always played the tune.
+He buried his face again in his hands and groaned aloud.
+He carried that cushion back and replaced it.
+He clapped the bonnet on the head of the invalid.
+He could not meet her in conversation, rational or playful.
+He could see them through a curtain on the door.
+He cries, and strikes his iron candlestick against the door.
+He did not notice that the question was sudden.
+He drew out his cigarette-case and lighted a cigarette.
+He had after all not overlooked the tambourine.
+He had uncovered a small, flat, rectangular tablet.
+He has been at it all day.
+He has played the king on stage.
+He insisted upon her accepting a pecuniary reinforcement to her finances.
+He is of the Idealist school.
+He is wrapped in a responsible dressing gown.
+He must either be up or out.
+He peered to look at the wound.
+He poured it out, and handed me a cup.
+He puffs in the direction from which the rain threatens to come.
+He pulled, and the log crashed down to break his back.
+He rapped smartly on the table to attract the hurrying waiter's attention.
+He sat by her at dinner.
+He sat with unease as the deadline approached.
+He seemed to fill it with his tremendous vitality.
+He seems to have been slight and not very masculine in general build.
+He smiled again, with his blue eyes rather sunny.
+He soon was friends with the boys, whose rudeness was only superficial.
+He stopped the night in the village.
+He was already dead asleep.
+He was carried in a litter through a street which was enclosed by walls.
+He was constantly nagging at Richard's power and prosperity.
+He was filled with the warmth of her.
+He was more or less under her spell again.
+He was pulled in all directions.
+He will sometimes tattoo the pattern of the bead on his wrist.
+He won't have a hope of declining.
+Her attitude expressed dignified resentment as Vernon moved up to her.
+Here are your entry ledgers.
+Here the great homeopathic principle is clearly the same as in the preceding cases.
+Here's one I made earlier!.
+His fresh rosiness of yesterday seemed tarnished.
+His mother wondered if he were drunk.
+His watchfulness of my guardian was incessant.
+How do you like to kick back after work?
+How is your cold, Bridget?
+I admit I was mistaken.
+I am sure she does.
+I believe you'd talk the hind leg off a donkey.
+I could see exactly what must have happened.
+I did not understand you.
+I don't want to dance.
+I don’t know that I can think of any.
+I feel irresistibly tempted to do it.
+I hate it and detest it.
+I have also chosen the greatest body of men undignified with titles.
+I have your leave to speak.
+I heard Mary Alice Sheppard use it.
+I honestly can do it as and when.
+I needed to exchange insurance details with the other driver.
+I never could get the chemist to brew me that drink again.
+I sat in the ball-room in the interval, contemplating the apprentices.
+I shall be under those larch-trees.
+I should like to have people feel so about me.
+I think I'll have a bite to eat.
+I threw his doghouse overboard.
+I told him I cared for no weather and was warmly clothed.
+I touched his hand, and spoke.
+I was prepared to like them because they were beautiful.
+I went and peered out through their interstices.
+I won't go down till he does.
+I won't let you talk to me that way!
+I'm having difficulty repairing the router.
+If I go now, I will return.
+If I leave I shall never find him.
+In Homer, kings are often spoken of as nurtured by Zeus.
+In a refinery are usually two coppers.
+In fact, I found him.
+Instantly husband and wife were tense with annoyance.
+Is this suitable for vegetarians?
+It can be readily imagined.
+It has been my aim to register every noticeable word.
+It is a truism to say that all magic is necessarily false and barren.
+It is all ready to put into the oven.
+It is never lawful to kill an innocent man.
+It is regarded with as much veneration as the most ancient crown in Europe.
+It is very plausible to such people, a most convincing hypothesis.
+It isn't safe to judge people by their accent.
+It may be that some forest-devil has carried it off.
+It rose on the second of the month in the second four years.
+It treats them in the exact same fashion that it treats inanimate agents.
+It warms and supports and delights you.
+It was a rough enough weapon, but an effective one.
+It was all gone now, I remembered, getting up from the fire.
+It was as if he were not glad to see Bertram.
+It was impossible to doubt her.
+It would be dreadful to be standing so close!
+It's not a bad idea in its way.
+It's on the eighth day of the month.
+I’ve something splendid to show you.
+Just at present I have a soul above red hair.
+Let's go altogether to Disney Land.
+Lie down here and stroke my head.
+Local politics are too intense.
+Lockwood, your new tenant, sir.
+Maybe auld Khan wouldn't get through the coal-hole.
+Mine are like some furrowed field.
+Miriam had one beautiful evening with him in the hay.
+Mr. Snodgrass was the first to break the astonished silence.
+Mrs. Collins knew not what to make of him.
+Much art is required in using the blow-pipe.
+My friend and I danced to our favourite songs and genres.
+My good friends in England helped me.
+Nelly, help me to convince her of her madness.
+No, I have not been to bed.
+No, we will play the fixture on our own ground.
+Now that's very creditable, you know.
+Now the Chevalier O'Keefe, Geraldine, had, like me, one weakness.
+Now you needn’t borrow any.
+On Monday he would see her again.
+One misfortune frequently becomes a consolation for another.
+Only a runaway slave was allowed to break off on of its boughs.
+Our present magistracy have employed me in engineering for them.
+Outwood's given us the study.
+Patriotism and internationalism are, apparently, two very opposite principles.
+Perhaps Oz will help you.
+Porridge is healthier without sugar.
+Roman authors speak of the abortive draught.
+See, he has practically finished a large steak-and-kidney pie already.
+She did laugh as she saw Heathcliff pass the window.
+She grabbed his attention in a moment.
+She had an altogether hand-me-down air.
+She had to wait in Nottingham nearly an hour.
+She had travelled much amongst monotonous, drab towns without character or amusements.
+She is extremely concerned when any of us are ill.
+She offered him a paltry rate.
+She placed the cloak just outside the door of the salon.
+She shall sit opposite, with the light upon her face.
+She thought she was going to be stung.
+She was always quiet, timid, and self-conscious.
+She would forget, for there would be other men.
+She's going to plant asparagus there.
+Silver Jack took one of the jumpers in the cutter with him.
+Sociology has to recognize truths of social development, structure and function.
+Some eat turkey for Thanksgiving, but I ate lasagna.
+Sometimes the old man will drink a little of the blood.
+Students of color harmony should make several schemes of color.
+That at least he could believe.
+That was my first thought.
+That was such a fun thing to do!
+That's all I called you up to say-dear.
+The Council appoints a guardian and assistants.
+The Defence Spending Review has revealed a multi-million pound shortfall.
+The airs the fellow gives himself!
+The architect said the house does not conform to building regulations.
+The cathode is that surface at which the current leaves the decomposing body.
+The centre of motion should coincide with the centre of gravity.
+The court ordered me to pay a hundred thousand dollars in damages.
+The dataset was too huge to be loaded on memory.
+The decision of the Central government.
+The divine brothers where never seen in broad daylight.
+The economic climate has improved.
+The express was sent off directly.
+The far-below water-meadows were very green.
+The feet of his bed had to be daubed with mud.
+The gaps remain, and there are not unpopular lodgings among the rubbish.
+The grazing farms were disintegrated.
+The heat of the body will produce irregular fogging on dry plates.
+The hypothesis that the quotation has been freely manipulated.
+The journal had a limited circulation.
+The lease is due to expire.
+The losing team was subject to derision.
+The lover's feeling for the boy is pure as sunshine.
+The most satisfactory time ranges from thirty seconds to five minutes.
+The pair of vases were a gift from the prince.
+The pike was the bayonet of medieval and later periods.
+The pine-trees smelled very strong.
+The prisoner was truculent toward the guards.
+The squeaky wheel gets the grease.
+The statue in the Palazzo has serpents twined around the arms.
+The striker scored a spectacular goal.
+The time was evening; the scene the garden.
+The trade winds meet along a fairly definite front.
+The two cats ran to look at the dough pan.
+The very opposite is true; they are discouraged vagabonds.
+The wheat stubble now disappeared with cinematic suddenness.
+Their jabbering resolved itself into articulate sounds.
+Then I shall try another door.
+Then suddenly it leapt aside and vanished.
+There appeared a total stagnation in the elements.
+There are koalas in Austria.
+There is a huge gap between the two detached homes.
+There is nothing to be done.
+There is nothing which is denied to well-directed labour.
+There was one difficulty, however.
+There was the noise of wheels.
+There were merry-go-rounds, wooden horses, and such provision.
+There were one or two prophecies.
+There would be no more patient and careful service.
+There's an interesting event on at uni next week.
+These would have received no countenance from him.
+They are downstairs looking for things to steal.
+They are the result of immense thought, and no alteration would be as good.
+They receive orders and do not give them.
+They search the cupboard and the drawer of the ink-splashed table.
+They too have their story.
+They’re white with pink middles.
+This also can be made ahead of time and heated in microwave with drippings.
+This has been a trying ordeal for you.
+This little trouble of yours.
+This pig is a young lady; is her name Alexander?
+Tip them the wink, and they’ll take extra precautions.
+Transported with rage and jealousy, Hera flew to the cart.
+Violence is not anarchism except to a fool or a capitalist editor.
+We anticipate it will snow tomorrow and advise students to stay at home.
+We are here concerned with the meaning and the rites of the festival.
+We can market products relevant to customers.
+We can't afford these systemic errors.
+We combined our incomes to put down a deposit for the mortgage.
+We have a limited budget and need to complete this frugally.
+We have met with a somewhat similar charm in North Africa.
+We need to listen to the viewers more.
+We spent an appropriate amount of time preparing the base of the cake.
+We were very happy, with our summer picnics and our winter card-playing.
+Well, as a matter of fact, I didn't quite know myself.
+Were you examined at an inquest?
+What I mean is, you can't tell in cold blood.
+What are you two doing here?
+What do you think you weigh?
+What has been called Cambridge butter is a mixture of foreign butters.
+What is required in the sixth commandment?
+What would he do, whether or not?
+What's the difference between a watch and a warning?
+Whatever possessed you to get so much?
+Where were you before you came here?
+Who is going to take the initiative here?
+Who on earth are you?
+Who would believe my tale?
+Women washed their faces in the dew early on May morning.
+Yes, I was noticing at dinner.
+You can do him no good.
+You have been badly hurt.
+You haven't got the family face.
+You mean Jane, I suppose, because he danced with her twice.
+You saw Celia Harland on the evening before the murder.
+You shouldn't feel pressurised into going to uni.
+You'd better sleep the night on it.
+You'll do as I say because I'm the adult and I said so.

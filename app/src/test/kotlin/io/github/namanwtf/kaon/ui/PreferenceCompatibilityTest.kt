@@ -288,4 +288,29 @@ class PreferenceCompatibilityTest {
         assertEquals(v015["dynamic_color"], p.dynamicColor)
         assertEquals(v015["amoled_black"], p.amoledBlack)
     }
+
+    /** Keys new after 0.1.9 for spatial auto-correct (added, never changed later): key to the default an empty store reads. */
+    private val spatial: Map<String, Any> = linkedMapOf(
+        "spatial_correction" to true,
+    )
+
+    @Test
+    fun theSpatialCorrectionKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in spatial.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019, "'$key' is also a key of a 0.1.9 feature")
+        }
+        assertEquals("spatial_correction", KaonPrefs.Keys.SPATIAL_CORRECTION)
+        assertEquals(spatial["spatial_correction"], KaonPrefs.from(context).spatialCorrection)
+        // careful auto-correct keeps its key and default
+        assertEquals(false, KaonPrefs.from(context).carefulCorrection)
+        file.edit().putBoolean("spatial_correction", false).commit()
+        assertEquals(false, KaonPrefs.from(context).spatialCorrection, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
 }

@@ -40,6 +40,8 @@
     <string name="ui_auto_cap_summary">Start sentences with a capital letter.</string>
     <string name="ui_auto_correct">Auto-correct</string>
     <string name="ui_auto_correct_summary">Fix misspelt words when you type a space or punctuation.</string>
+    <string name="ui_spatial_correct">Use where you tap to correct words</string>
+    <string name="ui_spatial_correct_summary">Auto-correct also looks at where your finger landed on each key, so a tap on the edge between two keys can become either letter. Used only for the word you are typing, never stored. Off, Kaon corrects by the letters alone, as in 0.1.9.</string>
     <string name="ui_suggestions">Suggestions</string>
     <string name="ui_suggestions_summary">Show word suggestions above the keys.</string>
     <string name="ui_double_space">Double space for a full stop</string>

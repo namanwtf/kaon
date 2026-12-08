@@ -3,6 +3,7 @@
 <resources>
     <string name="ui_kw_auto_cap">capital, capitals, capital letters, uppercase, upper case, shift, sentence, first letter, capitalise, capitalize</string>
     <string name="ui_kw_auto_correct">autocorrect, spelling, spell check, typo, typos, mistake, mistakes, fix words, replace words, correction</string>
+    <string name="ui_kw_spatial_correct">where you tap, touch position, spatial, fat fingers, wrong key, near miss, key edge, sloppy typing, autocorrect, auto correct, correction</string>
     <string name="ui_kw_suggestions">predictions, prediction, word bar, suggestion bar, autocomplete, complete words, next word, strip</string>
     <string name="ui_kw_double_space">period, full stop, dot, space twice, two spaces, end sentence</string>
     <string name="ui_kw_smart_punct">punctuation, comma, commas, spacing, spaces, tidy, clean up</string>

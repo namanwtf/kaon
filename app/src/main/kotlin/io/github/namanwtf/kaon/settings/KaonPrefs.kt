@@ -76,6 +76,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val CAREFUL_CORRECTION = "careful_correction"
 
+        /**
+         * Boolean. "Use where you tap to correct words" (spatial auto-correct): judge each tapped letter of a word by where the
+         * finger landed on the keys, with what "Learn how you type" learned when it is on. Where a tap fell is used in memory for
+         * the word being typed only, never stored. On by default; off corrects exactly as 0.1.9, by the letters alone.
+         */
+        const val SPATIAL_CORRECTION = "spatial_correction"
+
         /** Boolean. Show the suggestion strip. */
         const val SUGGESTIONS = "suggestions"
 
@@ -269,6 +276,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SPLIT_KEYBOARD, SPLIT_REPEAT_MIDDLE,
             LEARN_TOUCH, LEARN_NAMES,
             LEARN_PERSONAL,
+            SPATIAL_CORRECTION,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
         )
     }
@@ -297,6 +305,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val AUTO_CAPITALISE = true
         const val AUTO_CORRECT = true
         const val CAREFUL_CORRECTION = false
+
+        /** On: the bench's tuning split and held-out text both correct far more slips with no more false corrections (docs/AUTOCORRECT.md). */
+        const val SPATIAL_CORRECTION = true
         const val SUGGESTIONS = true
         const val DOUBLE_SPACE_PERIOD = true
         const val SMART_PUNCTUATION = true
@@ -579,6 +590,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var commaSettings: Boolean
         get() = prefs.getBoolean(Keys.COMMA_SETTINGS, Defaults.COMMA_SETTINGS)
         set(v) = put(Keys.COMMA_SETTINGS, v)
+
+    var spatialCorrection: Boolean
+        get() = prefs.getBoolean(Keys.SPATIAL_CORRECTION, Defaults.SPATIAL_CORRECTION)
+        set(v) = put(Keys.SPATIAL_CORRECTION, v)
 
     var learnTouch: Boolean
         get() = prefs.getBoolean(Keys.LEARN_TOUCH, Defaults.LEARN_TOUCH)
