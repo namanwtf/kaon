@@ -21,8 +21,9 @@ import kotlin.test.assertTrue
  * was written by this same measurement run on commit 68f032a (Kaon 0.1.12, the halves 36 % of the width): for five split
  * pages (letters with and without the number row, symbols, Arabic, Bulgarian) and six screens (the Tecno Phantom V Fold2's
  * inner screen upright and sideways, the owner's 724 x 784 dp inner screen, 600 dp, 840 dp and a 10 in tablet sideways),
- * where the keyboard is and every key's rectangle. Wide must give exactly those numbers. Medium (the default) and Narrow give
- * bigger halves where the 300 dp cap does not apply, and the same where it does (the tablet).
+ * where the keyboard is and every key's rectangle. Wide must give exactly those numbers. Medium (the default) gives bigger
+ * halves where the 300 dp cap does not apply, and the same where it does (840 dp and the tablet). Narrow, whose cap is
+ * 340 dp, differs from both on every screen.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "xhdpi")
@@ -77,7 +78,10 @@ class SplitGapBaselineTest {
         for ((name, page) in pages) for ((s, screen) in screens) assertEquals(baseline[line++], measure(name, page, s, screen, SplitGap.WIDE))
     }
 
-    /** Deliberately changed after 0.1.12: the default is Medium, bigger halves than 0.1.12 except where the 300 dp cap holds. */
+    /**
+     * Deliberately changed after 0.1.12: the default is Medium, bigger halves than 0.1.12 except where the 300 dp cap holds.
+     * Narrow is different from Wide and from Medium everywhere, the owner's 724 dp screen and the tablet included.
+     */
     @Test fun mediumIsTheDefaultAndNarrowAndMediumDifferFromWideBelowTheCap() {
         val baseline = baseline()
         var line = 0
@@ -85,13 +89,13 @@ class SplitGapBaselineTest {
             val wide = baseline[line++]
             val unset = measure(name, page, s, screen, null)
             assertEquals(measure(name, page, s, screen, SplitGap.MEDIUM), unset, "$name on $screen: the default is Medium")
-            // 840 dp and the tablet: 300 dp halves whatever the choice (a thumb's reach)
-            val capped = s[0] >= 830
-            for (gap in listOf(SplitGap.MEDIUM, SplitGap.NARROW)) {
-                val now = measure(name, page, s, screen, gap)
-                if (capped) assertEquals(wide, now, "$gap, $name on $screen: the 300 dp cap")
-                else assertNotEquals(wide, now, "$gap, $name on $screen: bigger halves than 0.1.12")
-            }
+            // 840 dp and the tablet: Medium and Wide both have 300 dp halves (a thumb's reach)
+            val medium = measure(name, page, s, screen, SplitGap.MEDIUM)
+            if (s[0] >= 830) assertEquals(wide, medium, "Medium, $name on $screen: the 300 dp cap")
+            else assertNotEquals(wide, medium, "Medium, $name on $screen: bigger halves than 0.1.12")
+            val narrow = measure(name, page, s, screen, SplitGap.NARROW)
+            assertNotEquals(wide, narrow, "Narrow, $name on $screen: bigger halves than 0.1.12")
+            assertNotEquals(medium, narrow, "Narrow, $name on $screen: bigger halves than Medium")
         }
     }
 }

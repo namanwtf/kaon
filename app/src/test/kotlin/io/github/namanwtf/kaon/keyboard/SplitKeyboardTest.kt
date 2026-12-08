@@ -291,24 +291,26 @@ class SplitKeyboardTest {
 
     @Test fun eachHalfIsAThumbsReachAndTheGapNeverCloses() {
         for (gap in SplitGap.entries) {
-            assertEquals(300f, SplitSizing.halfDp(1268f, gap), 0.01f, "$gap: a big tablet, halves at most 300 dp")
+            assertEquals(gap.halfMaxDp, SplitSizing.halfDp(1268f, gap), 0.01f, "$gap: a big tablet, halves at most a thumb's reach")
             assertEquals(176f, SplitSizing.halfDp(400f, gap), 0.01f, "$gap: never under 200 dp unless the 48 dp gap would close")
             for (w in listOf(400f, 444f, 500f, 600f, 667f, 673f, 700f, 765f, 840f, 1280f)) {
                 val half = SplitSizing.halfDp(w, gap)
                 assertTrue(w - 2 * half >= SplitSizing.MIN_GAP_DP - 0.01f, "$gap at $w dp: the gap never closes")
-                assertTrue(half <= SplitSizing.HALF_MAX_DP && (half >= SplitSizing.HALF_MIN_DP || w < 2 * SplitSizing.HALF_MIN_DP + SplitSizing.MIN_GAP_DP), "$gap at $w dp: $half")
+                assertTrue(half <= gap.halfMaxDp && (half >= SplitSizing.HALF_MIN_DP || w < 2 * SplitSizing.HALF_MIN_DP + SplitSizing.MIN_GAP_DP), "$gap at $w dp: $half")
             }
         }
-        // deliberately changed (0.1.13): the default is Medium, each half 41 % of the width (it was 36 %, now Wide)
+        // deliberately changed after 0.1.12: the default is Medium, each half 41 % of the width (it was 36 %, now Wide)
         assertEquals(SplitSizing.halfDp(666.67f, SplitGap.MEDIUM), SplitSizing.halfDp(666.67f), "the default is Medium")
         assertEquals(BigScreen.rowBoost(600f), SplitSizing.rowBoost(840f), 0.0001f, "keys as tall as on the 600 dp centred keyboard")
-        for (gap in SplitGap.entries) assertEquals(BigScreen.rowBoost(600f), SplitSizing.rowBoost(840f, gap), 0.0001f, "$gap at 840 dp: 300 dp halves")
+        for (gap in listOf(SplitGap.MEDIUM, SplitGap.WIDE)) assertEquals(BigScreen.rowBoost(600f), SplitSizing.rowBoost(840f, gap), 0.0001f, "$gap at 840 dp: 300 dp halves")
+        assertEquals(BigScreen.rowBoost(680f), SplitSizing.rowBoost(840f, SplitGap.NARROW), 0.0001f, "Narrow at 840 dp: 340 dp halves")
     }
 
     /**
      * "Space between the halves" on the screens the owner and the docs use: each half's share of the width and the gap's.
      * The Tecno Phantom V Fold2's inner screen upright (667 dp) and sideways (765 dp), and a 10 in tablet sideways (Pixel
-     * Tablet, 1280 dp), where every choice gives the 300 dp halves of a thumb's reach.
+     * Tablet, 1280 dp), where the halves stop at a thumb's reach: 300 dp, or 340 dp for Narrow. And 724 dp, the unfolded
+     * phone upright of the owner's screenshot (2172 px at 480 dpi), where Narrow must be clearly narrower than Medium.
      */
     @Test fun theSpaceBetweenTheHalvesAtEachSize() {
         fun half(w: Float, gap: SplitGap) = SplitSizing.halfDp(w, gap)
@@ -319,12 +321,21 @@ class SplitKeyboardTest {
         assertEquals(0.12f, (666.67f - 2 * half(666.67f, SplitGap.NARROW)) / 666.67f, 0.001f)
         assertEquals(0.18f, (666.67f - 2 * half(666.67f, SplitGap.MEDIUM)) / 666.67f, 0.001f)
         assertEquals(0.28f, (666.67f - 2 * half(666.67f, SplitGap.WIDE)) / 666.67f, 0.001f)
-        // sideways, 765 dp: Narrow and Medium reach the 300 dp cap (gap 165 dp, 22 %), Wide 36 % (275.5 dp, gap 28 %)
-        assertEquals(300f, half(765.33f, SplitGap.NARROW), 0.01f)
+        // the owner's screen upright, 724 dp: Narrow 44 % (318.6 dp, gap 87 dp, 12 %), Medium 41 % (296.8 dp, gap 18 %),
+        // Wide 36 % (260.6 dp, gap 28 %); Narrow's own 340 dp cap keeps it clear of Medium
+        assertEquals(318.6f, half(724f, SplitGap.NARROW), 0.1f)
+        assertEquals(296.8f, half(724f, SplitGap.MEDIUM), 0.1f)
+        assertEquals(260.6f, half(724f, SplitGap.WIDE), 0.1f)
+        assertEquals(0.12f, (724f - 2 * half(724f, SplitGap.NARROW)) / 724f, 0.001f)
+        assertEquals(0.18f, (724f - 2 * half(724f, SplitGap.MEDIUM)) / 724f, 0.001f)
+        assertTrue(half(724f, SplitGap.NARROW) - half(724f, SplitGap.MEDIUM) > 20f, "Narrow is clearly different from Medium at 724 dp")
+        // sideways, 765 dp: Narrow 44 % (336.7 dp, gap 92 dp, 12 %), Medium at the 300 dp cap (gap 165 dp, 22 %), Wide 36 %
+        assertEquals(336.7f, half(765.33f, SplitGap.NARROW), 0.1f)
         assertEquals(300f, half(765.33f, SplitGap.MEDIUM), 0.01f)
         assertEquals(275.5f, half(765.33f, SplitGap.WIDE), 0.1f)
-        // a 10 in tablet sideways, 1280 dp: 300 dp each whatever the choice, a 680 dp gap
-        for (gap in SplitGap.entries) assertEquals(300f, half(1280f, gap), 0.01f, "$gap on a 10 in tablet")
+        // a 10 in tablet sideways, 1280 dp: Medium and Wide 300 dp (a 680 dp gap), Narrow 340 dp (a 600 dp gap)
+        assertEquals(340f, half(1280f, SplitGap.NARROW), 0.01f, "Narrow on a 10 in tablet")
+        for (gap in listOf(SplitGap.MEDIUM, SplitGap.WIDE)) assertEquals(300f, half(1280f, gap), 0.01f, "$gap on a 10 in tablet")
         // the Tecno at the largest display size, 444 dp: all three are the 48 dp gap's 198 dp halves
         for (gap in SplitGap.entries) assertEquals(198f, half(444f, gap), 0.01f, "$gap at 444 dp")
         // the order holds everywhere: a narrower gap never gives smaller halves
@@ -355,6 +366,7 @@ class SplitKeyboardTest {
         assertEquals(SplitGap.MEDIUM, SplitGap.fromId(null))
         assertEquals(SplitGap.MEDIUM, SplitGap.fromId("huge"))
         assertEquals(listOf(0.44f, 0.41f, 0.36f), SplitGap.entries.map { it.halfShare })
+        assertEquals(listOf(340f, 300f, 300f), SplitGap.entries.map { it.halfMaxDp }, "only Narrow's halves may pass 300 dp")
     }
 
     // ---- the cut ----
@@ -561,13 +573,14 @@ class SplitKeyboardTest {
     }
 
     /**
-     * Every space between the halves, on the unfolded screen upright (667 dp) and sideways (765 dp): the halves are against
+     * Every space between the halves, on the unfolded screen upright (667 and 724 dp), sideways (765 and 840 dp) and on a 10 in
+     * tablet sideways (1280 dp, where Narrow's halves are 340 dp and the others' 300): the halves are against
      * the edges, every key types where it is drawn, a thumb that overshoots into the gap still types the last key of its half
      * (half a key at most, and never more than a third of the gap from each side), and the middle third of the gap is empty.
      */
     @Test fun everySpaceBetweenTheHalvesKeepsTheReachAndAnEmptyMiddle() {
         val pages = listOf(page("en_qwerty", LayerKind.LETTERS), page("en_qwerty", LayerKind.LETTERS, numberRow = true), page("en_qwerty", LayerKind.SYMBOLS1))
-        for (gap in SplitGap.entries) for (widthDp in listOf(666.67f, 765.33f)) for (p in pages) {
+        for (gap in SplitGap.entries) for (widthDp in listOf(666.67f, 724f, 765.33f, 840f, 1280f)) for (p in pages) {
             val w = widthDp * density
             val s = SplitLayouts.build(p, true)!!
             val half = SplitSizing.halfPx(w - 2 * padH, density, gap)

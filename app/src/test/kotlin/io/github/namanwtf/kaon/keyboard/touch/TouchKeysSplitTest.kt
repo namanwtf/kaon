@@ -109,14 +109,16 @@ class TouchKeysSplitTest {
      */
     @Test
     fun everySpaceBetweenTheHalvesLearnsUnderOneProfileAndNoEdgeReachesIntoTheGap() {
+        // upright and sideways (at 765 dp Narrow's halves pass 300 dp and its gap is the narrowest, 92 dp)
+        for (width in listOf(667, 765)) {
         val model = TouchModel { 20000L }
         val profiles = HashSet<String>()
         var taught = false
         for (gap in SplitGap.entries) {
-            val r = rig(widthPx = 667, gap = gap)
+            val r = rig(widthPx = width, gap = gap)
             val t = learning(r, model)
             profiles += assertNotNull(t.currentProfile)
-            assertEquals(r.expectedProfile(667f), t.currentProfile, "$gap")
+            assertEquals(r.expectedProfile(width.toFloat()), t.currentProfile, "$gap at $width")
             if (!taught) { r.teach(t, model, towardsGap = 0.4f, dy = 0f); taught = true }
             // learned under Narrow, used under every choice: the last keys of the halves still reach no further into the gap
             val tk = r.rect(r.key("t"))
@@ -127,7 +129,8 @@ class TouchKeysSplitTest {
             assertEquals(r.key("t"), t.keyAt(tk.exactCenterX() + 0.45f * tk.width(), row), "$gap: t keeps its own edge")
             assertEquals(r.key("y"), t.keyAt(yk.exactCenterX() - 0.45f * yk.width(), row), "$gap: y keeps its own edge")
         }
-        assertEquals(1, profiles.size, "one profile for the three: $profiles")
+        assertEquals(1, profiles.size, "one profile for the three at $width: $profiles")
+        }
     }
 
     @Test

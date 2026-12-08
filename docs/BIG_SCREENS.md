@@ -288,8 +288,8 @@ A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 5
 - **Space between the halves** (Appearance, under Split keyboard, key `split_gap`): **Narrow** (each half 44 % of the
   width), **Medium** (41 %, the default, about what Gboard gives on a foldable: halves of 41 % and a gap of 18 %) and
   **Wide** (36 %, exactly the halves of 0.1.11 and 0.1.12, `SplitSizing.HALF_SHARE`; `SplitGapBaselineTest` compares Wide
-  with key rectangles recorded on 0.1.12). Whatever the choice, a half is at least 200 dp and at most 300 dp (about the
-  reach of a thumb from the edge it holds), and the gap is never under 48 dp: at 400 to 500 dp of width (a raised display
+  with key rectangles recorded on 0.1.12). A half is at least 200 dp and at most 300 dp (about the reach of a thumb from
+  the edge it holds; 340 dp for Narrow, `SplitSizing.NARROW_HALF_MAX_DP`), and the gap is never under 48 dp: at 400 to 500 dp of width (a raised display
   size) the halves give way to it. The choice is dimmed only when Split keyboard is Off; under Automatic it stays usable
   on the cover screen, as "Repeat the middle keys" does, because it is set for the inner screen. A sketch beside it shows
   the halves on a 667 dp screen. (0.1.11 and 0.1.12 had 36 % only: on an unfolded phone upright the gap was about 30 % of
@@ -298,14 +298,16 @@ A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 5
   | width (dp) | Narrow: half, gap | Medium (default) | Wide (0.1.11) |
   |---|---|---|---|
   | 667 (Tecno Phantom V Fold inner, upright) | 293, 80 (12 %) | 273, 120 (18 %) | 240, 187 (28 %) |
-  | 724 (a screenshot from an unfolded phone, upright) | 300 (held at the cap), 124 (17 %) | 297, 130 (18 %) | 261, 203 (28 %) |
-  | 765 (Tecno inner, sideways) | 300, 165 (22 %) | 300, 165 (22 %) | 275, 214 (28 %) |
-  | 1280 (10 in tablet, sideways) | 300, 680 | 300, 680 | 300, 680 |
+  | 724 (a screenshot from an unfolded phone, upright) | 319, 87 (12 %) | 297, 130 (18 %) | 261, 203 (28 %) |
+  | 765 (Tecno inner, sideways) | 337, 92 (12 %) | 300, 165 (22 %) | 275, 214 (28 %) |
+  | 840 (an unfolded phone sideways) | 340, 160 (19 %) | 300, 240 (29 %) | 300, 240 (29 %) |
+  | 1280 (10 in tablet, sideways) | 340, 600 (47 %) | 300, 680 (53 %) | 300, 680 (53 %) |
   | 444 (Tecno inner at the largest display size) | 198, 48 | 198, 48 | 198, 48 |
 
-  The 300 dp cap means Narrow and Medium meet from about 732 dp of width, and on a tablet sideways all three are the
-  same: the halves already have the most a thumb reaches, and the middle takes the rest. The setting matters on unfolded
-  phones upright, where the screen is 650 to 760 dp wide.
+  Narrow has its own, higher cap so that it stays clearly narrower than Medium on unfolded phones of 700 to 770 dp: with
+  300 dp it would have been held at almost Medium's halves there (300 against 297 dp at 724 dp). Medium and Wide meet at
+  the 300 dp cap from 833 dp of width, so on a tablet held sideways they are the same and Narrow is 40 dp wider per half;
+  past the caps the middle takes the rest. The setting matters most on unfolded phones, 650 to 850 dp wide.
   Every row uses one key width (the widest half fills its share), and the rows are as tall as on a centred keyboard as wide
   as both halves together (`SplitSizing.rowBoost`, for the chosen space). On an unfolded screen (667 to 841 dp) a half is
   240 to 300 dp: keys about 39 to 50 dp wide and 47 dp tall, the size of a phone's, under each thumb. The key-height
@@ -314,7 +316,8 @@ A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 5
 - **The middle is empty and calm:** nothing is drawn there. A thumb that lands a little past the last key of a half still
   types it, up to half a key and never more than a third of the gap. The rest of the gap ignores touches. This holds at
   every space between the halves: at Narrow on a 667 dp screen (an 80 dp gap) the reach is about 26 dp from each side,
-  half a key and a third of the gap being about the same there, so the middle third is still empty (`SplitKeyboardTest`, `SplitKeyboardGestureTest` and `TouchKeysSplitTest` check each
+  half a key and a third of the gap being about the same there, and at 765 dp (a 92 dp gap) about 30 dp, so the middle
+  third is still empty (`SplitKeyboardTest`, `SplitKeyboardGestureTest` and `TouchKeysSplitTest` check each
   choice).
 - The suggestion bar stays across the top, over the whole width.
 - Split pages: the letters of every language (with or without the number row, the voice key or the emoji key) and both
@@ -410,7 +413,7 @@ the slightly larger or smaller keys of another choice (`TouchKeysSplitTest` lear
   key, and if it is wider than the half and the gap together it takes more rows of the same cells (the cells keep their
   size, so the letters stay as readable). At 600 dp, e's and o's menus sit partly over the gap.
 - Postures are not used (see above). A half-open tabletop phone splits or not by its window size, like the open one.
-- The limits (520 dp, 1.6, 600 dp, 1.3, 400 dp, halves of 44, 41 and 36 %) come from published screen sizes and thumb reach; the default
+- The limits (520 dp, 1.6, 600 dp, 1.3, 400 dp, halves of 44, 41 and 36 %, 300 and 340 dp) come from published screen sizes and thumb reach; the default
   densities of some foldables are estimates (see "Screen sizes"). The status line shows what a real phone decided.
 - A phone default density (`DENSITY_DEVICE_STABLE`) that is not the screen's own shifts the sizes at the default display
   size by that ratio. 420 against 480 and 480 against 640 either way are covered (by the margins, and by the inches when the

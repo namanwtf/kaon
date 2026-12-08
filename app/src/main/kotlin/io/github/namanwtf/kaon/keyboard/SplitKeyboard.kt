@@ -24,12 +24,15 @@ enum class SplitMode(val id: String) {
 }
 
 /**
- * "Space between the halves" (key `split_gap`): the share of the width each half takes, so how wide the empty middle is. The
- * halves stay 200 to 300 dp wide and the gap at least 48 dp ([SplitSizing]).
+ * "Space between the halves" (key `split_gap`): the share of the width each half takes, so how wide the empty middle is, and
+ * the most a half may take ([halfMaxDp]). A half is at least 200 dp and the gap at least 48 dp ([SplitSizing]).
  */
-enum class SplitGap(val id: String, val halfShare: Float) {
-    /** Each half 44 % of the width: a gap of about 12 %. */
-    NARROW("narrow", 0.44f),
+enum class SplitGap(val id: String, val halfShare: Float, val halfMaxDp: Float = SplitSizing.HALF_MAX_DP) {
+    /**
+     * Each half 44 % of the width, up to 340 dp: a gap of about 12 %. Its cap is higher than the others' so that it is clearly
+     * narrower than Medium on an unfolded phone of 700 to 770 dp, where 300 dp would hold it at almost Medium's size.
+     */
+    NARROW("narrow", 0.44f, SplitSizing.NARROW_HALF_MAX_DP),
 
     /** Each half 41 % of the width, as Gboard on a foldable: a gap of about 18 % (the default). */
     MEDIUM("medium", 0.41f),
@@ -190,8 +193,11 @@ object SplitDecision {
 
 /** How big the two halves are. Pure arithmetic, shared by the view, the frame and the tests. */
 object SplitSizing {
-    /** Each half is at most this wide: about 48 mm, the reach of a thumb from the edge it holds (a tablet). */
+    /** Each half is at most this wide: about 48 mm, the reach of a thumb from the edge it holds (a tablet). Narrow allows 340. */
     const val HALF_MAX_DP = 300f
+
+    /** The most a half of [SplitGap.NARROW] may take: 0.44 of a 770 dp screen (an unfolded phone held sideways). */
+    const val NARROW_HALF_MAX_DP = 340f
 
     /** The share of the width each half took in 0.1.11 and 0.1.12: what [SplitGap.WIDE] keeps. */
     const val HALF_SHARE = 0.36f
@@ -210,10 +216,10 @@ object SplitSizing {
 
     /**
      * Width of one half for [usableDp] of width (the keys' area less its side padding): [gap]'s share of the width, kept
-     * between [HALF_MIN_DP] and [HALF_MAX_DP], and never so wide that the gap is under [MIN_GAP_DP].
+     * between [HALF_MIN_DP] and [gap]'s [SplitGap.halfMaxDp], and never so wide that the gap is under [MIN_GAP_DP].
      */
     fun halfDp(usableDp: Float, gap: SplitGap = SplitGap.DEFAULT): Float =
-        minOf((usableDp * gap.halfShare).coerceIn(HALF_MIN_DP, HALF_MAX_DP), (usableDp - MIN_GAP_DP) * 0.5f).coerceAtLeast(0f)
+        minOf((usableDp * gap.halfShare).coerceIn(HALF_MIN_DP, gap.halfMaxDp), (usableDp - MIN_GAP_DP) * 0.5f).coerceAtLeast(0f)
 
     fun halfPx(usablePx: Float, density: Float, gap: SplitGap = SplitGap.DEFAULT): Float =
         if (density <= 0f) 0f else halfDp(usablePx / density, gap) * density

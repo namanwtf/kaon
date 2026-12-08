@@ -250,10 +250,12 @@ class SplitKeyboardGestureTest {
      */
     @Test fun everySpaceBetweenTheHalvesTypesReachesIntoTheGapAndSwipesAcrossIt() {
         val variants = HashSet<String>()
+        // upright and sideways: at 765 dp Medium is at its 300 dp cap and Narrow, capped at 340 dp, has the narrowest gap (92 dp)
+        for (width in listOf(667, 765)) {
         val halves = ArrayList<Float>()
         for (gap in SplitGap.entries) {
-            val r = rig(widthPx = 667, gap = gap)
-            assertTrue(r.view.isSplit, "$gap")
+            val r = rig(widthPx = width, gap = gap)
+            assertTrue(r.view.isSplit, "$gap at $width")
             variants += r.view.geometryVariant
             val t = Rect().also { r.view.keyRect(r.key("t"), it) }
             val yRect = Rect().also { r.view.keyRect(r.key("y"), it) }
@@ -274,10 +276,11 @@ class SplitKeyboardGestureTest {
             assertEquals(listOf("q", "t", "y", "p", "t", "y"), r.events.texts, "$gap: an overshoot into the gap types the nearest key")
             tapAt((t.right + yRect.left) / 2f)
             assertEquals(6, r.events.texts.size, "$gap: the middle of the gap types nothing")
-            for (w in listOf("the", "hello", "world", "great")) assertEquals(w, swipeWord(rig(widthPx = 667, gap = gap), w), "$gap: a swipe across the gap decodes $w")
+            for (w in listOf("the", "hello", "world", "great")) assertEquals(w, swipeWord(rig(widthPx = width, gap = gap), w), "$gap at $width: a swipe across the gap decodes $w")
+        }
+        assertTrue(halves[0] > halves[1] && halves[1] > halves[2], "Narrow, Medium, Wide at $width: smaller halves each time ($halves)")
         }
         assertEquals(1, variants.size, "one geometry variant for every space between the halves: $variants")
-        assertTrue(halves[0] > halves[1] && halves[1] > halves[2], "Narrow, Medium, Wide: smaller halves each time ($halves)")
     }
 
     @Test fun theDecoderSeesTheLetterKeysOnceWhereTheyAreOnTheWholeKeyboard() {
