@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.1.11
+
+The split keyboard now really splits on the unfolded screen of a foldable. Everything that worked in 0.1.10 still works,
+and *Split keyboard: Off* still gives exactly the whole keyboard of 0.1.8. As before, nothing here has been tried on a
+real phone yet; it is checked by unit tests and by the emulators in CI, including one set to an unfolded foldable's size.
+
+### Fixed
+
+- **The split keyboard did not appear on many unfolded foldables.** Three things kept it whole or made it look whole:
+  - With *Automatic*, turning on one-handed mode or choosing a Left, Right or Full width kept the keyboard whole on every
+    big screen. One-handed mode is one switch for both screens, so using it on the cover screen also stopped the split
+    on the inner screen.
+  - A screen only counted as big if its shorter side was at least 600 dp. With a larger *Display size*, an unfolded
+    inner screen can drop under that and was taken for a phone.
+  - Where it did split, each half took almost the whole width, so the middle gap could be as narrow as a finger and the
+    keyboard looked whole.
+
+  Now *Automatic* splits every unfolded inner screen and a big screen held sideways, at any display size, whatever
+  one-handed mode and the width are. Kaon decides from the screen's shape at the default display size and, where the
+  phone reports it believably, its physical size: a screen narrower than about 3.3 inches, such as a phone or a cover
+  screen, never splits. Each half is now about a third of the width (200 to 300 dp), with a clearly empty middle, like
+  Gboard's.
+
+### Changed
+
+- One-handed mode and its side still work wherever the keyboard is whole, such as the cover screen, and can still be
+  changed in Settings on the inner screen. *Keyboard width on big screens* now applies only where a big screen shows the
+  whole keyboard (a tablet held upright with *Automatic*, every big screen with *Off*), and is dimmed with its reason
+  where the keyboard splits.
+- Under **Settings, Appearance, Split keyboard** a new line says what the keyboard last decided, for which screen size,
+  and why ("whole, because this is a phone-sized screen, such as the cover screen"). If the split still does not appear
+  on your phone, that line tells us why.
+- A number pad on a screen that splits stays whole and centred, now at every display size.
+- The keyboard preview in Settings shows the split where the keyboard splits.
+- Small 16:10 tablets (7 to 8 inches) now split when held sideways.
+- The README no longer has the comparison table; the sources stay in docs/COMPARISON.md.
+
+Details: [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).
+
+### The Kaon Voice add-on
+
+- Nothing changed in the add-on. It is released again as 0.1.11 so that its version matches the keyboard's.
+
+### Known limits
+
+- The screen sizes of some foldables (OnePlus, Honor, vivo, Tecno) are estimates from published resolutions. How the
+  split looks and feels under your thumbs, at your display size, still needs your phone.
+- If a phone reports wrong dots per inch and a default density far off its inner screen's own, Kaon may misjudge the
+  screen; the line in Settings will say so.
+- Half-open (tabletop) postures are not used yet.
+
 ## 0.1.10
 
 Auto-correct now uses where your finger lands, and two small spacing bugs are fixed. Everything that worked in 0.1.9 still
