@@ -7,6 +7,18 @@ object TextUtil {
     /** Closing punctuation that eats the automatically inserted space before it. */
     const val SMART_CLOSERS = ".,!?;:)]}%…।؟،؛。"
 
+    /** Closing punctuation French typography puts a space before: "Bonjour !", "Quoi ?", "ceci ; cela", "voici :". */
+    const val FRENCH_SPACE_BEFORE = "!?;:"
+
+    /**
+     * Whether smart punctuation keeps the automatic space before [ch] in the language of [locale] (a tag such as "fr-FR"):
+     * true for [FRENCH_SPACE_BEFORE] in French, false everywhere else.
+     */
+    fun keepsSpaceBefore(locale: String, ch: Char): Boolean {
+        if (FRENCH_SPACE_BEFORE.indexOf(ch) < 0) return false
+        return locale.equals("fr", ignoreCase = true) || locale.startsWith("fr-", ignoreCase = true) || locale.startsWith("fr_", ignoreCase = true)
+    }
+
     /** Punctuation after which the next word gets its space back (see [InputLogic]). */
     const val SPACE_AFTER = ".,!?;:।؟،؛"
 

@@ -27,7 +27,8 @@ enum class AutoShift { NONE, ONCE, LOCK }
  *
  *  - letters build an underlined composing word, suggestions come from the [SuggestionProvider]
  *  - space / punctuation finish the word, applying the auto-correction if there is one (backspace right after undoes it)
- *  - picking a suggestion commits it plus a space; punctuation typed right after that space replaces it
+ *  - picking a suggestion commits it plus a space; punctuation or a hyphen typed right after that space replaces it (French
+ *    keeps it before ! ? ; :)
  *  - two spaces in a row type ". "
  *  - sentence starts ask the keyboard for a capital via [Listener.onAutoShift]
  *  - nothing is ever shown to the provider's learning hooks in incognito fields or in fields that ask for no suggestions
@@ -375,8 +376,11 @@ class InputLogic(
             finishWord(ed, text, allowCorrection = isCorrectionTrigger(text))
         } else {
             val closes = text.length == 1 && TextUtil.SMART_CLOSERS.indexOf(text[0]) >= 0
-            if (config.smartPunctuation && smartText && spaceAutoInserted && closes && ed.textBefore(1).lastOrNull() == ' ') {
-                ed.deleteSurroundingText(1, 0)
+            // a hyphen joins like a closer, but only Kaon's own space goes: "well-" after a tapped "well", " - " after a typed space
+            val joins = closes || text == "-"
+            if (config.smartPunctuation && smartText && spaceAutoInserted && joins && ed.textBefore(1).lastOrNull() == ' ') {
+                // French keeps the space before ! ? ; : (as when the space was typed); the next word still gets one after it
+                if (!TextUtil.keepsSpaceBefore(locale, text[0])) ed.deleteSurroundingText(1, 0)
                 smartClosed = true
             } else if (!closes || pendingSpaceAfter == null) {
                 restorePendingSpace(ed, text)
