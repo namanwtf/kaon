@@ -1,0 +1,192 @@
+package io.github.namanwtf.kaon.ime
+
+import io.github.namanwtf.kaon.prediction.UserDictionary
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * "Type in several languages at once" never takes from the layout's language what one language had: its corrections, its
+ * shorthand rules, the words the user taught, the corrections they taught and the slips they fixed (each where it belongs).
+ */
+class MixedLanguagesGuardsTest {
+    private val store = PredictionTestSupport.store(PredictionTestSupport.tempDir())
+    private val dicts = KdicDictionaries(PredictionTestSupport.source)
+    private val provider = PredictionTestSupport.provider(store, dicts)
+
+    @AfterTest
+    fun tearDown() = provider.release()
+
+    private fun setup(layout: String, vararg others: String) {
+        provider.onEnabledLanguages(listOf(layout) + others)
+        provider.onCarefulCorrection(false)
+        provider.onLetterKeys(PredictionTestSupport.keys(layout))
+    }
+
+    private fun request(typed: String, previous: List<String>, layout: String = "en_qwerty", mix: Boolean = true, shorthand: Boolean = true) =
+        SuggestionRequest(typed, previous, layout, "en-US", 3, spatial = true, mixLanguages = mix, shorthand = shorthand, learnCorrections = true)
+
+    private fun auto(typed: String, previous: List<String>, layout: String = "en_qwerty", mix: Boolean = true) =
+        provider.suggest(request(typed, previous, layout, mix)).firstOrNull { it.autoCorrect }?.text
+
+    private fun bar(typed: String, previous: List<String>, mix: Boolean = true) = provider.suggest(request(typed, previous, mix = mix)).map { it.text }
+
+    @Test
+    fun aPartnersShorthandDoesNotStopTheLayoutsCorrection() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        // Hinglish writes "rahe" as "rhe": in an English sentence it is still a slip of "the"
+        assertEquals("the", auto("rhe", listOf("I", "saw")))
+        assertEquals("the", auto("rhe", emptyList()))
+        // and its full forms do not push the English words off the bar
+        assertEquals(bar("mt", listOf("this", "is"), mix = false).take(2), bar("mt", listOf("this", "is")).take(2))
+        assertEquals(bar("tk", listOf("I", "want"), mix = false).take(2), bar("tk", listOf("I", "want")).take(2))
+        // in a Hinglish sentence the Hinglish shorthand is left as typed
+        assertNull(auto("rhe", listOf("wo", "log", "ghar", "pe", "nahi")))
+    }
+
+    @Test
+    fun englishContractionsAreNotMadeOfWordsOfAnotherLayout() {
+        setup("fr_azerty", "en_qwerty")
+        assertNull(auto("dont", listOf("la", "femme"), "fr_azerty"), "French \"dont\"")
+        setup("de_qwertz", "en_qwerty")
+        assertNull(auto("Im", emptyList(), "de_qwertz"), "German \"Im\"")
+        assertNull(auto("im", listOf("ich", "bin"), "de_qwertz"))
+        assertNull(auto("dont", listOf("ich"), "de_qwertz"))
+        // on the English layout they are English rules, with another language on or not
+        setup("en_qwerty", "fr_azerty")
+        assertEquals("don't", auto("dont", listOf("please")))
+        assertEquals("I'm", auto("im", emptyList()))
+    }
+
+    @Test
+    fun aWordTheUserTaughtIsNeverCorrectedByAnotherLanguage() {
+        setup("en_qwerty", "hi_latn_qwerty", "es_qwerty")
+        // learned with the setting off (0.1.13): into English
+        for (w in listOf("nahii", "holaa", "vamoss", "graciass")) repeat(2) {
+            provider.suggest(request(w, listOf("hello"), mix = false))
+            provider.onWordCommitted(w, "hello", "en_qwerty")
+        }
+        for (w in listOf("nahii", "holaa", "vamoss", "graciass")) {
+            assertTrue(store.dictionary("en").isLearnedWord(w), w)
+            for (ctx in listOf(listOf("mujhe", "lagta", "hai"), listOf("yo", "creo", "que"), listOf("I", "think"))) {
+                assertNull(auto(w, ctx), "$w after $ctx")
+            }
+        }
+    }
+
+    @Test
+    fun aSlipFixedByHandInAPartnersSentenceIsNotLearned() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        val ctx = listOf("mujhe", "bahut")
+        for (typo in listOf("acchs", "bhot")) {
+            repeat(2) {
+                provider.suggest(request(typo, ctx))
+                provider.onWordCommitted(typo, "bahut", "en_qwerty")
+                provider.onWordFixed(typo, "accha", "bahut", false, "en_qwerty", committed = true)
+            }
+            assertFalse(store.dictionary("hi-latn").isLearnedWord(typo), "$typo is no Hinglish word")
+            assertFalse(store.dictionary("en").isLearnedWord(typo), "$typo is no English word")
+        }
+    }
+
+    @Test
+    fun theUseOfATaughtCorrectionIsCountedWhereThePairIs() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        val en = store.dictionary("en")
+        repeat(2) { en.learnCorrection("nhai", "nahi") }
+        val before = weight(en, "nhai", "nahi")
+        val bar = provider.suggest(request("nhai", listOf("mujhe", "pata")))
+        assertTrue(bar.any { it.autoCorrect && it.text == "nahi" }, bar.toString())
+        provider.onWordCommitted("nahi", "pata", "en_qwerty")
+        assertTrue(weight(en, "nhai", "nahi") > before, "the English pair was used")
+        assertFalse(store.dictionary("hi-latn").hasCorrection("nhai", "nahi"))
+    }
+
+    @Test
+    fun aTaughtCorrectionWorksAfterAnElidedArticle() {
+        setup("fr_azerty", "en_qwerty")
+        repeat(3) { store.dictionary("fr").learnCorrection("qzrtx", "maison") }
+        val r = SuggestionRequest("l'qzrtx", listOf("je", "vois"), "fr_azerty", "fr-FR", 3, spatial = true, mixLanguages = true, shorthand = true, learnCorrections = true)
+        val bar = provider.suggest(r)
+        assertTrue(bar.any { it.autoCorrect && it.text == "l'maison" }, bar.toString())
+        // the same as with the setting off
+        assertEquals(provider.suggest(r.copy(mixLanguages = false)).firstOrNull { it.autoCorrect }?.text, "l'maison")
+    }
+
+    @Test
+    fun anUndoneCorrectionAfterAnElidedArticleIsNotMadeAgain() {
+        setup("fr_azerty", "en_qwerty")
+        val r = SuggestionRequest("l'hmome", listOf("je", "vois"), "fr_azerty", "fr-FR", 3, spatial = true, mixLanguages = true, learnCorrections = true)
+        val made = provider.suggest(r).firstOrNull { it.autoCorrect }?.text
+        assertEquals("l'homme", made)
+        provider.onAutoCorrectRejected("l'hmome", "l'homme", "fr_azerty")
+        assertNull(provider.suggest(r).firstOrNull { it.autoCorrect })
+    }
+
+    @Test
+    fun whileAWordIsTypedTheSentenceDecidesItsLanguage() {
+        setup("en_qwerty", "es_qwerty")
+        val ctx = listOf("I", "want", "to")
+        for (prefix in listOf("en", "de", "la", "con", "se")) {
+            provider.suggest(request(prefix, ctx))
+            assertEquals("en", provider.currentLanguage(), prefix)
+            assertFalse(provider.isOtherLanguageWord(prefix, ctx, "en_qwerty", finished = false), prefix)
+        }
+        // a finished word is judged by itself too
+        assertTrue(provider.isOtherLanguageWord("gracias", ctx, "en_qwerty", finished = true))
+        // a Spanish sentence
+        provider.suggest(request("pla", listOf("vamos", "a", "la")))
+        assertEquals("es", provider.currentLanguage())
+    }
+
+    @Test
+    fun aNewFieldStartsWithNothingJudged() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        provider.suggest(request("", listOf("mujhe", "lagta")))
+        assertEquals("hi-latn", provider.currentLanguage())
+        provider.onInputStarted("en_qwerty", false)
+        assertNull(provider.currentLanguage())
+        provider.suggest(request("", listOf("mujhe", "lagta")))
+        provider.release()
+        assertNull(provider.currentLanguage())
+    }
+
+    @Test
+    fun theLanguagesTypedAtOnceAreTheOnesInMemory() {
+        setup("en_qwerty", "hi_latn_qwerty", "ru_jcuken")
+        provider.onMixLanguages(true)
+        provider.suggest(request("a", emptyList()))
+        assertEquals(listOf("hi-latn"), provider.mixPartners("en_qwerty"))
+        provider.onMixLanguages(false)
+        assertEquals(emptyList(), provider.mixPartners("en_qwerty"))
+        provider.onMixLanguages(true)
+        provider.onEnabledLanguages(listOf("en_qwerty"))
+        provider.suggest(request("a", emptyList()))
+        assertEquals(emptyList(), provider.mixPartners("en_qwerty"))
+    }
+
+    @Test
+    fun aWordLearnedIntoAPartnerIsForgottenWithTheSettingOff() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        repeat(2) {
+            provider.suggest(request("jhakkas", listOf("mujhe", "bahut")))
+            provider.onWordCommitted("jhakkas", "bahut", "en_qwerty")
+        }
+        assertTrue(store.dictionary("hi-latn").isLearnedWord("jhakkas"))
+        provider.suggest(request("x", emptyList(), mix = false))
+        provider.onMixLanguages(false)
+        assertTrue(provider.forgetWord("jhakkas", "en_qwerty"))
+        assertFalse(store.dictionary("hi-latn").isLearnedWord("jhakkas"))
+    }
+
+    private fun weight(u: UserDictionary, typed: String, meant: String): Float {
+        val field = UserDictionary::class.java.getDeclaredField("fixes").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val fixes = field.get(u) as Map<String, Map<String, Any>>
+        val fix = fixes.getValue(typed).getValue(meant)
+        return fix.javaClass.getDeclaredField("weight").apply { isAccessible = true }.getFloat(fix)
+    }
+}

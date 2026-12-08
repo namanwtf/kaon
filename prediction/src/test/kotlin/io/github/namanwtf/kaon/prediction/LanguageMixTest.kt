@@ -22,7 +22,7 @@ class LanguageMixTest {
     private fun predict(mix: LanguageMix, typed: String, previous: List<String>, max: Int = 3): Prediction {
         val shares = mix.context(previous)
         val results = mix.languages.map { engine(it.dictionary).predict(typed, previous.lastOrNull(), max + 2, previous.isEmpty()) }
-        return mix.merge(typed, results, mix.languages.map { typed }, mix.languages.map { "" }, shares, max)
+        return mix.merge(typed, results, mix.languages.map { typed }, mix.languages.map { "" }, shares, max, TestDicts.qwerty)
     }
 
     private fun next(mix: LanguageMix, previous: List<String>, max: Int = 3): List<String> {
@@ -69,13 +69,16 @@ class LanguageMixTest {
 
     @Test fun aWordOfEitherLanguageIsNeverTurnedIntoTheOther() {
         val mix = mixOf(en, hi)
-        for (w in listOf("hai", "yaar", "nahi", "accha", "kya", "bahut", "abhi", "mujhe", "theek")) {
+        for (w in listOf("hai", "yaar", "nahi", "accha", "kya", "bahut", "abhi", "mujhe")) {
             assertNull(predict(mix, w, listOf("the", "meeting")).autoCorrect, "$w in an English sentence")
             assertNull(predict(mix, w, listOf("kal")).autoCorrect, "$w in a Hinglish sentence")
         }
+        // a Hinglish word one slip from a frequent English word is judged by the sentence: in a Hinglish one it stays
+        assertNull(predict(mix, "theek", listOf("kal", "sab")).autoCorrect)
         for (w in listOf("meeting", "late", "please", "tomorrow", "office")) assertNull(predict(mix, w, listOf("kal", "subah")).autoCorrect, w)
         val es2 = mixOf(en, es)
         for (w in listOf("playa", "leche", "mañana", "gracias", "cansada")) assertNull(predict(es2, w, listOf("this", "is")).autoCorrect, w)
+        assertNull(predict(es2, "cansada", listOf("estoy", "muy")).autoCorrect)
     }
 
     @Test fun typosAreStillFixedInEitherLanguage() {
@@ -124,5 +127,77 @@ class LanguageMixTest {
             assertEquals(p.suggestions.take(3).map { it.text }, m.suggestions.map { it.text }, w)
         }
         assertNotNull(mix.context(emptyList()))
+    }
+
+    @Test fun aPairIsLookedUpWithoutSpellingTheFollowersOut() {
+        for (prev in listOf("the", "i", "thank", "going")) {
+            val followers = en.followersOf(prev)
+            assertTrue(followers.isNotEmpty(), prev)
+            for (f in followers) assertEquals(f.probability, en.pairProbability(prev, f.word), 1e-6f, "$prev ${f.word}")
+        }
+        assertEquals(0f, en.pairProbability("thank", "zebra"))
+        assertEquals(0f, en.pairProbability("qqqq", "you"))
+        assertEquals(0f, es.pairProbability("de", "la"), "no pairs in this dictionary")
+    }
+
+    @Test fun theCaseOfTheWordsBeforeDoesNotMatter() {
+        val mix = mixOf(en, hi)
+        val lower = mix.context(listOf("mujhe", "lagta", "hai"))
+        val upper = mix.context(listOf("Mujhe", "Lagta", "HAI"))
+        for (i in lower.indices) assertEquals(lower[i], upper[i], 1e-5f)
+        assertEquals(mix.context(listOf("thank", "you")).toList(), mix.context(listOf("Thank", "you")).toList())
+    }
+
+    @Test fun theCalibrationOfADictionaryReadAgainIsNotWorkedOutAgain() {
+        val again = KdicDictionary.read(java.io.File(TestDicts.dir, "en.kdic").readBytes())
+        assertTrue(again !== en)
+        assertEquals(LanguageMix.calibrationOf(en), LanguageMix.calibrationOf(again))
+    }
+
+    @Test fun languageOfWithTheSharesGivesTheSameAnswer() {
+        val mix = mixOf(en, hi)
+        for ((w, prev) in listOf("yaar" to listOf("be", "late"), "meeting" to listOf("kal"), "hai" to emptyList(), "the" to listOf("mujhe"))) {
+            assertEquals(mix.languageOf(w, prev), mix.languageOf(w, prev.lastOrNull(), mix.context(prev)), w)
+        }
+    }
+
+    @Test fun aSlipIsJudgedByItsKindNotByTheEnginesScore() {
+        val mix = mixOf(en, hi)
+        // one key next to the meant one, in an English sentence: fixed though the typo is a Hinglish word
+        for (previous in listOf(listOf("i", "have"), listOf("the", "meeting"), listOf("over"))) {
+            assertEquals("been", predict(mix, "beej", previous).autoCorrect?.text, "beej after $previous")
+        }
+        // A is nowhere near E: "yaar" is no slip of "year"
+        assertNull(predict(mix, "yaar", listOf("the", "meeting")).autoCorrect)
+        // German words one key from English ones, in an English sentence
+        val deMix = mixOf(en, de)
+        for (previous in listOf(listOf("it", "is"), listOf("we", "need"))) {
+            assertEquals("very", predict(deMix, "verh", previous).autoCorrect?.text)
+            assertEquals("more", predict(deMix, "mord", previous).autoCorrect?.text)
+        }
+    }
+
+    @Test fun englishContractionsOnlyOnTheEnglishLayout() {
+        // French layout, English typed at once: "dont" is a French word
+        val frEn = mixOf(fr, en)
+        assertNull(predict(frEn, "dont", listOf("la", "femme")).autoCorrect)
+        val deEn = mixOf(de, en)
+        assertNull(predict(deEn, "im", listOf("ich", "bin")).autoCorrect)
+        // English layout: the English rule as with one language
+        assertEquals("don't", predict(mixOf(en, fr), "dont", listOf("please")).autoCorrect?.text)
+    }
+
+    @Test fun aLearnedWordIsOnlyChangedByTheUsersOwnCorrection() {
+        val user = UserDictionary()
+        repeat(3) { user.learnTypedWord("holaa", false) }
+        assertTrue(user.isLearnedWord("holaa"))
+        val mix = LanguageMix(listOf(LanguageMix.Lang("en", en, user), LanguageMix.Lang("es", es)))
+        val shares = mix.context(listOf("yo", "creo", "que"))
+        val results = mix.languages.map { engine(it.dictionary).predict("holaa", "que", 5, false) }
+        assertNotNull(results[1].autoCorrect, "Spanish alone would correct it")
+        assertNull(mix.merge("holaa", results, listOf("holaa", "holaa"), listOf("", ""), shares, 3).autoCorrect)
+        // the user's own pair still applies
+        val own = Prediction("holaa", listOf(Suggestion("hola", Float.MAX_VALUE, SuggestionKind.CORRECTION, fromUser = true)), Suggestion("hola", Float.MAX_VALUE, SuggestionKind.CORRECTION, fromUser = true), true)
+        assertEquals("hola", mix.merge("holaa", listOf(own, results[1]), listOf("holaa", "holaa"), listOf("", ""), shares, 3).autoCorrect?.text)
     }
 }

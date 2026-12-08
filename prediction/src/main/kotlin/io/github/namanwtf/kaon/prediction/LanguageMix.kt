@@ -1,7 +1,6 @@
 package io.github.namanwtf.kaon.prediction
 
 import java.util.Locale
-import java.util.WeakHashMap
 
 /**
  * Tuning of [LanguageMix]. The defaults are what ships; they were chosen on the tuning half of the mixed-language bench
@@ -26,12 +25,20 @@ data class MixConfig(
     val pairWeight: Float = 0.5f,
     /**
      * A typed word that is a word of another language is only corrected when the correction is more likely than that word by
-     * more than this, both judged with the sentence's language so far (log10 scale, as Zipf points); the correction counts as
-     * the engine scored it (its edits and the taps), at most as its own frequency.
+     * more than this, both judged with the sentence's language so far (log10 scale, as Zipf points); the correction counts
+     * one slip ([slipCost]) less than its frequency.
      */
     val guardMargin: Float = 0.5f,
     /** An automatic correction needs this lead (log10) over the best word another language offers; else both are shown. */
     val leadMargin: Float = 0.5f,
+    /**
+     * What a slip costs a correction in rules 1 and 2 (log10 per unit of [EditCosts]): the correction counts as its frequency
+     * and its language's share less this times the fixed cost of the slip that separates it from the typed word (a
+     * neighbouring key 0.5, the first letter 1.5 times that, another key 1.2, a letter left out 0.85, ...), the typed word of
+     * another language as its frequency and share; so both sides are on one scale, and a likely slip ("jis" for "his") is
+     * cheaper than an unlikely one ("yaar" for "year": A is nowhere near E).
+     */
+    val slipCost: Float = 1.5f,
 )
 
 /**
@@ -40,17 +47,20 @@ data class MixConfig(
  *
  * The model is a small hidden Markov model over the languages: a word keeps the language of the word before it with
  * probability [MixConfig.stay] ([MixConfig.leadStay] for the layout's own language); each language gives a word the
- * probability its dictionary gives it (frequency, and the word pair with the previous word where the language has one). [context] runs it over the words before the cursor and says how
- * likely the next word is to be in each language. Every language's suggestions are then put on one scale: the engine's
- * score (Zipf points, edits and pairs included) minus the dictionary's own calibration ([Lang.calibration]: the log10 of all
- * its words' probabilities summed, so a dictionary that counts more than the whole is not favoured) plus the log10 of the
- * language's share. A word several languages offer adds their probabilities. So a frequent word of either language wins,
- * and in a Hinglish sentence the Hinglish words lead.
+ * probability its dictionary gives it (frequency, and the word pair with the previous word where the language has one).
+ * [context] runs it over the words before the cursor and says how likely the next word is to be in each language. Every
+ * language's suggestions are then put on one scale: the engine's score (Zipf points, edits and pairs included) minus the
+ * dictionary's own calibration ([Lang.calibration]: the log10 of all its words' probabilities summed, so a dictionary that
+ * counts more than the whole is not favoured) plus the log10 of the language's share. A word several languages offer adds
+ * their probabilities. So a frequent word of either language wins, and in a Hinglish sentence the Hinglish words lead.
  *
- * Auto-correct is merged with two rules ([merge]): a typed word that is a word of another language is not turned into this
- * language's word unless the correction is clearly more likely given the sentence ([MixConfig.guardMargin]); and a correction
- * is only made when no other language offers a word close to it ([MixConfig.leadMargin]). English contractions typed without
- * their apostrophe ("dont", "im") are English matters and are not stopped by another language.
+ * Auto-correct is merged with rules ([merge]), each comparing like with like: the frequency of a word plus the log10 of its
+ * language's share in the sentence, a correction counting one slip ([MixConfig.slipCost]) less. Rule 1: a typed word that is a
+ * word of another language is not turned into this language's word unless the correction is more likely by
+ * [MixConfig.guardMargin]. Rule 2: a correction is only made when no other language offers a word within
+ * [MixConfig.leadMargin] of it; else both are shown. A word the user taught any language of the mix is never corrected, except
+ * by a correction the user taught. English contractions typed without their apostrophe ("dont", "im") are left to the
+ * English rule only on an English layout; on another layout ("dont" in French, "im" in German) they are that layout's words.
  *
  * Immutable and stateless: may be used from any thread. Costs a dictionary lookup or two per language and word.
  */
@@ -100,10 +110,13 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
      * The language [word] most likely belongs to (an index into [languages]) after [previous]: the word's own probability in
      * each language weighed by [context]. A word no language knows goes with the sentence.
      */
-    fun languageOf(word: String, previous: List<String>, start: FloatArray? = null): Int {
-        val pi = context(previous, start)
+    fun languageOf(word: String, previous: List<String>, start: FloatArray? = null): Int =
+        languageOf(word, previous.lastOrNull(), context(previous, start))
+
+    /** [languageOf] with the shares [pi] the words before it give ([context]) already worked out, and [previous] the last of them. */
+    fun languageOf(word: String, previous: String?, pi: FloatArray): Int {
         val w = clean(word)
-        val prev = previous.lastOrNull()?.let { clean(it) }?.takeIf { it.isNotEmpty() }
+        val prev = previous?.let { clean(it) }?.takeIf { it.isNotEmpty() && it.any { c -> c.isLetter() } }
         var best = 0
         var bestScore = Double.NEGATIVE_INFINITY
         for (i in languages.indices) {
@@ -135,9 +148,12 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
      * @param words the word each language was asked about (the typed word without an elided article, "l'h" -> "h" in French)
      * @param heads what goes before each language's words (the elided article: "l'"), usually ""
      * @param pi [context] for this word
+     * @param neighbours the keys next to each other on the layout typed on (which slips are likely); [KeyNeighbours.NONE]: every
+     *   other key counts as far
      */
     fun merge(
         typed: String, results: List<Prediction?>, words: List<String>, heads: List<String>, pi: FloatArray, max: Int,
+        neighbours: KeyNeighbours = KeyNeighbours.NONE,
     ): Prediction {
         val n = languages.size
         val off = offsets(pi)
@@ -157,21 +173,31 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
             if (z < 0f) Float.NaN else z + off[i]
         }
 
+        // a word the user taught any language of the mix is theirs: only their own correction pairs change it (as one engine does)
+        val learned = (0 until n).any { i -> languages[i].user?.let { u -> isLearned(u, languages[i].dictionary, words[i]) } == true }
+
         // which language's correction, if any, is made
+        val typedKey = key(typed)
         var auto: Suggestion? = null
         var autoScore = Float.NEGATIVE_INFINITY
         var autoKey: String? = null
         var contested = false
         for (i in 0 until n) {
             val a = results.getOrNull(i)?.autoCorrect ?: continue
+            if (learned && !a.fromUser) continue
             val text = heads[i] + a.text
             val key = key(text)
             val target = a.text
-            val englishRule = isContraction(target, words[i])
+            // English contractions ("dont" -> "don't") are the layout's own rule when English is the layout, as with one language;
+            // on another layout English's "dont" is a word like any other (French "dont", German "im")
+            val contraction = isContraction(target, words[i])
+            val englishRule = i == 0 && contraction
+            // ... and is never made of a word of the layout's language or another one of the mix (0.1.13 left it alone there)
+            if (contraction && i != 0 && (0 until n).any { m -> m != i && !typedScore[m].isNaN() }) continue
             val caseOnly = key(target) == key(words[i])
             val targetPrior = (if (caseOnly) zipfOrDefault(i, words[i]) else zipfOrDefault(i, target)) + off[i]
-            // the correction as likely as the engine found it (its edits and the taps count), at most as likely as the word itself
-            val targetScore = if (a.score < PINNED) minOf(targetPrior, merged[key]?.score ?: targetPrior) else targetPrior
+            // the correction on the typed word's scale: its frequency and share, less the slip that makes the typed word of it
+            val targetScore = if (caseOnly) targetPrior else targetPrior - config.slipCost * slipUnits(i, words[i], target, neighbours)
             // 1. a word of another language is not turned into this language's word unless that is clearly more likely
             var blocked = false
             if (!englishRule) for (m in 0 until n) {
@@ -183,14 +209,15 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
                 } else if (typedScore[m] >= targetScore - config.guardMargin) blocked = true
             }
             if (blocked) continue
-            // 2. no other language offers a word close to it (a close call is shown, not made); forced fixes ("cant", "i")
-            //    are the language's own rules
+            // 2. no other language offers a word close to it (a close call is shown, not made), on the scale of rule 1: the
+            //    other language's words as its engine scored them (their own edits count) against the correction's frequency
+            //    and share less one slip. Forced fixes ("cant", "i") are the language's own rules
             val mine = merged[key]?.score ?: targetPrior
             if (a.score < PINNED) {
                 var lost = false
                 for ((k, e) in merged) {
-                    if (k == key || k == key(typed)) continue
-                    if (e.score >= mine || (e.source != i && e.score > mine - config.leadMargin)) {
+                    if (k == key || k == typedKey) continue
+                    if (e.source != i && e.score > targetScore - config.leadMargin) {
                         lost = true
                         break
                     }
@@ -198,18 +225,17 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
                 if (lost) continue
             }
             if (auto != null && autoKey != key) {
-                if (Math.abs(mine - autoScore) < config.leadMargin) contested = true
-                if (mine <= autoScore) continue
+                if (Math.abs(targetScore - autoScore) < config.leadMargin) contested = true
+                if (targetScore <= autoScore) continue
             }
             auto = a.copy(text = text, score = mine)
-            autoScore = mine
+            autoScore = targetScore
             autoKey = key
         }
         if (contested) auto = null
 
         val out = ArrayList<Suggestion>(max)
         if (auto != null) out += auto
-        val typedKey = key(typed)
         for (e in merged.values.sortedByDescending { it.score }) {
             if (out.size >= max) break
             if (e.key == typedKey || e.key == autoKey) continue
@@ -217,6 +243,31 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
         }
         val valid = results.any { it?.typedIsValid == true }
         return Prediction(typed, out, auto, valid)
+    }
+
+    /**
+     * The fixed cost ([EditCosts], the units of the engine's edit costs) of the slip that turns [target] into [typed] in
+     * language [i]: one edit by its kind, two or more as two likely slips. The taps and the engine's score do not count.
+     */
+    private fun slipUnits(i: Int, typed: String, target: String, neighbours: KeyNeighbours): Float {
+        val locale = languages[i].dictionary.locale
+        val t = typed.lowercase(locale)
+        val w = target.lowercase(locale)
+        return when (Slips.classify(t, w, neighbours)) {
+            SlipKind.SAME_WORD -> SLIP_COSTS.accent
+            SlipKind.APOSTROPHE -> SLIP_COSTS.apostropheMissing
+            SlipKind.TRANSPOSITION -> SLIP_COSTS.transposition
+            SlipKind.ADJACENT_KEY -> SLIP_COSTS.adjacentSubstitution
+            SlipKind.DOUBLED -> SLIP_COSTS.doubledLetter
+            SlipKind.MISSING_LETTER -> SLIP_COSTS.missingLetter
+            SlipKind.EXTRA_LETTER -> SLIP_COSTS.extraLetter
+            SlipKind.SUBSTITUTION -> if (t.isNotEmpty() && w.isNotEmpty() && t[0] != w[0]) {
+                (if (neighbours.areNeighbours(t[0], w[0])) SLIP_COSTS.adjacentSubstitution else SLIP_COSTS.substitution) * SLIP_COSTS.firstLetterFactor
+            } else {
+                SLIP_COSTS.substitution
+            }
+            SlipKind.OTHER -> 2 * SLIP_COSTS.adjacentSubstitution
+        }
     }
 
     /** The languages' next-word [results] (or any other list of words for the same place) on one scale, best first, at most [max]. */
@@ -274,11 +325,7 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
         val uni = if (z >= 0f) z - 9f - lang.calibration else config.unknownZipf - 9f
         if (prev == null || config.pairWeight <= 0f || !lang.dictionary.hasBigrams) return uni
         val d = lang.dictionary
-        var pair = 0f
-        for (f in d.followersOf(prev.lowercase(d.locale))) if (f.word == w) {
-            pair = f.probability
-            break
-        }
+        val pair = d.pairProbability(prev.lowercase(d.locale), w.lowercase(d.locale))
         if (pair <= 0f) return uni
         val mix = (1f - config.pairWeight) * Math.pow(10.0, uni.toDouble()) + config.pairWeight * pair
         return Math.log10(mix).toFloat()
@@ -302,6 +349,12 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
         return -1f
     }
 
+    /** Whether [word] is one the user taught [user] (and not a word of [dictionary]), as one engine asks. */
+    private fun isLearned(user: UserDictionary, dictionary: KdicDictionary, word: String): Boolean {
+        val w = clean(word).lowercase(dictionary.locale)
+        return w.isNotEmpty() && !dictionary.contains(w) && user.isLearnedWord(w)
+    }
+
     private fun zipfOrDefault(i: Int, word: String): Float = zipfOf(i, word).let { if (it < 0f) LEARNED_ZIPF else it }
 
     private fun displayOf(i: Int, word: String): String? {
@@ -313,17 +366,29 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
 
     companion object {
         private val APOSTROPHES = charArrayOf('\'', '\u2019')
-        /** Scores at or above this are the engines' rules (a contraction, a known capital, the user's own correction), not frequencies. */
+
+        /** The fixed cost of each kind of slip: the engine's own table ([EditCosts]), without the taps. */
+        private val SLIP_COSTS = EditCosts()
+        /**
+         * Scores at or above this are the engines' rules (a contraction, a known capital, the user's own correction: the engine
+         * gives them 100 or more), not frequencies; such an entry is put on the common scale by its word's frequency instead.
+         * Not tuned: any value between the highest frequency score (about 8) and 100 gives the same answers.
+         */
         private const val PINNED = 50f
 
-        /** How a word the user taught is counted when no dictionary has it. */
+        /**
+         * How a word the user taught is counted when no dictionary has it: Zipf 4, a word of moderate use (about one in 100 000
+         * words), the level a learned word is offered at by one engine. Not tuned on the bench (its text has no learned words).
+         */
         private const val LEARNED_ZIPF = 4f
 
-        private val calibrations = WeakHashMap<KdicDictionary, Float>()
+        /** By dictionary file (language, word count, size), so a dictionary read again after a release is not walked again. */
+        private val calibrations = HashMap<String, Float>()
 
-        /** log10 of the summed probability of [dictionary]'s words, worked out once per dictionary (a walk over its words). */
+        /** log10 of the summed probability of [dictionary]'s words, worked out once per dictionary file (a walk over its words). */
         fun calibrationOf(dictionary: KdicDictionary): Float {
-            synchronized(calibrations) { calibrations[dictionary]?.let { return it } }
+            val id = dictionary.language + "/" + dictionary.wordCount + "/" + dictionary.byteSize
+            synchronized(calibrations) { calibrations[id]?.let { return it } }
             var mass = 0.0
             TrieSearch.allWords(dictionary, object : CandidateSink {
                 override fun accept(node: Int, buf: CharArray, len: Int, freq: Int, flags: Int, cost: Float, extra: Int) {
@@ -331,7 +396,7 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
                 }
             })
             val c = if (mass > 0.0) Math.log10(mass).toFloat() else 0f
-            synchronized(calibrations) { calibrations[dictionary] = c }
+            synchronized(calibrations) { calibrations[id] = c }
             return c
         }
 

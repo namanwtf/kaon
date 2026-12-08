@@ -12,20 +12,25 @@ import kotlin.test.assertTrue
  * KAON_MIXED_BENCH=1 for this part only).
  */
 class MixedBenchTest {
+    private companion object {
+        /** The other languages whose words the English typo sweep tries. */
+        val SWEPT = listOf("hi_latn_qwerty", "es_qwerty", "fr_azerty", "de_qwertz", "it_qwerty")
+    }
+
     @Test fun mixed() {
         assumeTrue("run with ./gradlew kaonBench", System.getProperty("kaon.bench") == "run" || System.getenv("KAON_MIXED_BENCH") == "1")
         val results = LinkedHashMap<String, MixedBench.Result>()
         val md = buildString {
-            append("| text | words | mix | next word top 3 | completion after 2 letters, top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | per-key p95 |\n")
-            append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+            append("| text | words | mix | next word top 3 | completion after 2 letters, top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | suggest p95 | whole key p95 |\n")
+            append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
             for (s in MixedBench.evaluation + MixedBench.englishAlone) {
                 for (on in listOf(false, true)) {
                     val r = MixedBench.run(s, on)
                     results["${s.id}.$on"] = r
                     append(
-                        "| %s | %d | %s | %.1f %% | %.1f %% | %.1f %% | %.2f %% | %.2f %% | %.1f %% | %.2f %% | %.2f %% | %.2f %% | %.2f %% | %.0f µs |\n".format(
+                        "| %s | %d | %s | %.1f %% | %.1f %% | %.1f %% | %.2f %% | %.2f %% | %.1f %% | %.2f %% | %.2f %% | %.2f %% | %.2f %% | %.0f µs | %.0f µs |\n".format(
                             s.title, r.words, if (on) "on" else "off (0.1.13)", r.nextTop3, r.complete2Top3, r.ksr, r.cleanFalse, r.n1Wer,
-                            r.n1Fixed, r.n1False, r.n2Wer, r.n2False, r.n3Wer, r.p95us,
+                            r.n1Fixed, r.n1False, r.n2Wer, r.n2False, r.n3Wer, r.p95us, r.keyP95us,
                         ),
                     )
                 }
@@ -41,9 +46,33 @@ class MixedBenchTest {
                 append("| %s | %.1f MB | %.1f MB |\n".format(title, MixedBench.heap("en_qwerty", enabled, false) / 1e6, MixedBench.heap("en_qwerty", enabled, true) / 1e6))
             }
         }
-        println(md + heap)
+        val perKey = buildString {
+            append("\n| keyboard | suggest, mix off (0.1.13) | suggest, mix on | emoji question, mix on |\n|---|---|---|---|\n")
+            for ((title, enabled) in listOf(
+                "English + Hinglish" to listOf("en_qwerty", "hi_latn_qwerty"),
+                "English + Spanish + French" to listOf("en_qwerty", "es_qwerty", "fr_azerty"),
+            )) {
+                val k = MixedBench.perKey(enabled)
+                append("| %s | %.0f µs | %.0f µs | %.1f µs |\n".format(title, k.suggestOff, k.suggestOn, k.emojiOn))
+            }
+        }
+        // English one-key typos that are words of the other language (evaluation text, never used for tuning): the mix must
+        // not cost the English fixes the keyboard makes with it off
+        val sweeps = SWEPT.map { MixedBench.typoSweep(it, "bench/cv_en.txt") }
+        val sweep = buildString {
+            append("\n| other language on | English one-key typos that are its words | fixed, mix off (0.1.13) | fixed, mix on | lost | gained |\n|---|---|---|---|---|---|\n")
+            for (w in sweeps) append("| %s | %d | %d | %d | %d | %d |\n".format(w.partner, w.tried, w.offFixed, w.onFixed, w.lost.size, w.gained.size))
+            for (w in sweeps) if (w.lost.isNotEmpty()) append("\n%s lost: %s\n".format(w.partner, w.lost.joinToString("; ")))
+        }
+        val all = md + heap + perKey + sweep
+        println(all)
         val out = File(System.getProperty("kaon.benchOut") ?: File(File("..").canonicalFile, "build/kaon-bench").path).also { it.mkdirs() }
-        File(out, "mixed.md").writeText(md + heap)
+        File(out, "mixed.md").writeText(all)
+        for (w in sweeps) {
+            // a typo that is also a common word of the other language (Hinglish "ise", Spanish "pasa", German "auch") is left as
+            // typed when it is about as likely as the fix: on the tuning text 1 to 3 % of the fixes, 6 % with German
+            assertTrue(w.offFixed - w.onFixed <= w.offFixed / 12 + 1, "${w.partner}: the mix keeps the English one-key fixes (${w.lost})")
+        }
         for (s in MixedBench.evaluation) {
             val off = results.getValue("${s.id}.false")
             val on = results.getValue("${s.id}.true")

@@ -69,7 +69,10 @@ class MixedLanguagesTest {
         provider.suggest(request("x"))
         assertTrue(provider.isOtherLanguageWord("yaar", listOf("late"), "en_qwerty"))
         assertFalse(provider.isOtherLanguageWord("tomorrow", listOf("see", "you"), "en_qwerty"))
+        // the sentence's language, not the word's: "be late" is English
         provider.suggest(request("yaar", listOf("be", "late")))
+        assertEquals("en", provider.currentLanguage())
+        provider.suggest(request("ya", listOf("mujhe", "lagta", "hai")))
         assertEquals("hi-latn", provider.currentLanguage())
         assertTrue(provider.knowsWord("yaar", "en_qwerty"), "a word of either language is a word")
         // off: nothing of this

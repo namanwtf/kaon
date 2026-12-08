@@ -46,10 +46,14 @@ Latin keys, and Kaon cannot switch layouts inside a word.
   floor of Zipf 1.5 for a word it does not know (a name, a typo). An elided article counts by the word after it ("l'homme").
 * **Calibration**: dictionaries are built from different corpora, and their frequencies do not sum to the same total (the
   Hinglish one includes 30 000 English words and sums to 10^0.148; English to 10^-0.027). Each dictionary's log10 total
-  (`calibrationOf`, computed once from its words and cached) is subtracted, so no language wins by counting more.
+  (`calibrationOf`, computed once per dictionary content and cached, also across a release of the keyboard) is subtracted, so
+  no language wins by counting more.
 
 `context` runs the model over the sentence before the cursor (six words, `InputLogic.MIX_CONTEXT_WORDS`; two when the mix is
-off, as before) and gives each language's share for the next word. `languageOf` adds the word itself.
+off, as before; a word cut off at the start of the text the field gave is not counted) and gives each language's share for the
+next word. `languageOf` adds the word itself. The shares are worked out once per sentence position and reused for the bar,
+the emoji question, the flick-up words and learning (`KdicSuggestionProvider.sharesOf`); a word pair is looked up in the
+dictionary's binary pair table without spelling the followers out (`KdicDictionary.pairProbability`).
 
 ## Merging the suggestions
 
@@ -58,19 +62,29 @@ engine on the same keys), and `LanguageMix.merge` puts the answers on one scale:
 plus pairs) minus the calibration, plus log10 of the language's share. A word several languages offer ("time" is English and
 Hinglish) adds their probabilities. The bar shows the best three; the typed word stays first as always.
 
-**Auto-correct** (both rules in `merge`):
+**Auto-correct** (the rules in `merge`). Both sides of every comparison are on one scale: a word's frequency (Zipf) plus the
+log10 of its language's share in the sentence; a correction counts less by the fixed cost of the slip that turns it into
+what was typed: `slipCost` (1.5) times the engine's cost table for that kind of slip (`EditCosts`: a neighbouring key 0.5, as
+the first letter 0.75, any other key 1.2, two letters swapped 0.4, a letter left out 0.85, one too many 1.1). So "jis" for
+"his" costs 1.1 and "yaar" for "year" (A is nowhere near E) 1.8. The engine's own score is not compared with a frequency (it
+carries completion penalties, word pairs and the taps, on another scale).
 
 1. A typed word that is a word of another language is not turned into this language's word unless the correction is more
-   likely than it by more than `guardMargin` (0.5 log10), both judged with the sentence's language so far; the correction
-   counts as the engine scored it (its edits and the taps), at most as its own frequency. "hai", "yaar",
-   "mujhe", "bahut" stay on the English layout; "teh", "tomorow", "becuase" are still fixed. A change of case only (German
-   "hand" -> "Hand") is blocked when the other language spells the word as typed. English contractions typed without the
-   apostrophe ("dont", "im", "cant") are English rules and are not stopped by another language's word.
-2. A correction is applied only when nothing else on the merged bar is as likely and no other language's word is within
-   `leadMargin` (0.5); two corrections from two languages that are close cancel and both are shown.
+   likely than it by more than `guardMargin` (0.5). "hai", "yaar", "mujhe", "bahut" stay on the English layout; "teh",
+   "tomorow", "becuase" are still fixed, and so are English one-key slips that happen to be Hinglish or German words ("jis"
+   -> "his", "beej" -> "been", "rhe" -> "the", "verh" -> "very"). A change of case only (German "hand" -> "Hand") is blocked
+   when the other language spells the word as typed.
+2. A correction is applied only when no word another language offers on the bar is within `leadMargin` (0.5) of it, on the
+   same scale; two close corrections from two languages cancel and both are shown.
+3. A word the user taught any language of the mix (typed often enough to be learned: "nahii", "holaa") is never corrected,
+   except by a correction the user taught (the user's own pair).
+4. English contractions typed without the apostrophe ("dont", "im", "cant") follow the English rule only on an English
+   layout; on a French or German layout "dont" and "im" are that language's words and are left alone.
 
-The user's own fixes (a correction they taught, a shorthand word) apply as with one language; shorthand counts in every
-language of the mix ("tc" -> "take care" stays as typed in either).
+The user's own fixes apply as with one language. A correction they taught works after an elided article too ("l'..."), and
+its use is counted in the layout's dictionary, where the pair is kept. Chat shorthand ("tc" -> "take care") is the layout's
+language's, and another language's only while the sentence is in that language: a Hinglish shorthand "rhe" does not stop
+"rhe" -> "the" in an English sentence, nor push the English words off the bar ("mt", "tk").
 
 **Next words** follow the sentence: every language's pairs after the last word, weighed by the language shares, so after
 "mujhe" the Hinglish followers lead and after "see" the English ones. A bar the pairs do not fill is topped up from the
@@ -81,12 +95,13 @@ user typed.
 
 | part | rule | why |
 |---|---|---|
-| space bar | the layout's language, then the others in the quieter second part: "English · Hinglish"; TalkBack reads "English, also Hinglish". It does not change from word to word. | The label says what the keys type now. A label that flickers with every guess would distract and would read as a layout switch that did not happen. |
+| space bar | the layout's language, then the others in the quieter second part: "English · Hinglish"; TalkBack reads "English, also Hinglish". It does not change from word to word. The others are the ones the bar uses (`mixPartners`): none in a password or no-suggestion field, none whose dictionary could not be read. | The label says what the keys type now. A label that flickers with every guess would distract and would read as a layout switch that did not happen. |
 | capitals | sentence capitals as before (the same rules in every Latin-script language); a word's own capitals come from the dictionary of the language the word is in ("Hand" only when German offers it and English does not spell it "hand"); case-folding uses that dictionary's locale (Turkish dotted I stays Turkish). | Per word: the capital of a German noun is part of the word, not of the sentence. |
-| French spacing (space before ! ? ; :) | follows the language of the sentence (`provider.currentLanguage()`, the language of the last word judged), not of the layout. | Per sentence: "merci !" in a French sentence typed on QWERTY, "great!" in an English sentence typed on AZERTY. |
-| emoji suggestions | a word judged to be in another language than the layout's gets no emoji from the layout's language (`isOtherLanguageWord`). Only English has emoji keywords; so on the English layout, Hinglish "hai" no longer brings up the emoji of English "hi". | Per word: an emoji keyed to an English look-alike is noise. |
-| flick-up words on the keys | the words of the sentence's likeliest language (`setLanguageHint`); its engine is built in the background from the dictionary the keyboard already holds. Until it is there, the layout's words are shown. | Per sentence: the keys complete the word being typed, which is in the sentence's language. |
-| learned words | a new word goes to the user dictionary of the language it is judged to be in (`learningLanguage`); a word the user taught in one language is not offered in another. "Forget this word" removes it from every language of the mix. A correction the user undid, and a typo they fixed by hand, are remembered for the layout's language (these are about the keys, not the language). | Per word: a Hinglish word learned on the English layout belongs to Hinglish, where it is offered on either layout. |
+| French spacing (space before ! ? ; :) | follows the language of the sentence (`provider.currentLanguage()`: the likeliest language of the sentence so far), not of the layout. | Per sentence: "merci !" in a French sentence typed on QWERTY, "great!" in an English sentence typed on AZERTY. |
+| emoji suggestions | while a word is typed, its language is the sentence's (a prefix such as "de" or "con" says nothing); once it is finished, the word's own (`isOtherLanguageWord(..., finished)`). A word in another language than the layout's gets no emoji from the layout's language. Only English has emoji keywords; so on the English layout, Hinglish "hai" no longer brings up the emoji of English "hi". | Per word once finished: an emoji keyed to an English look-alike is noise. |
+| flick-up words on the keys | the words of the sentence's likeliest language (`setLanguageHint`); its engine is built once in the background from the dictionary the keyboard already holds (one build per language, not one per key), and dropped when that language is switched off. Until it is there, the layout's words are shown. | Per sentence: the keys complete the word being typed, which is in the sentence's language. |
+| swipe typing | decodes the layout's language only; the other languages' words are not swiped. | The swipe decoder searches one dictionary's word shapes; searching two would double its time per gesture. |
+| learned words | a new word goes to the user dictionary of the language it is judged to be in (`learningLanguage`); a word the user taught in one language is not offered in another. "Forget this word" removes it from every same-alphabet language switched on, whether the setting is on or off. A correction the user undid is remembered for the layout's language (it is about the keys). A typo fixed by hand is taken back from the dictionary that counted it: the language it was learned into. | Per word: a Hinglish word learned on the English layout belongs to Hinglish, where it is offered on either layout. |
 | fields that do not learn | unchanged: password, incognito and "do not learn" fields learn nothing, in any language. | |
 
 ## Memory and speed
@@ -105,9 +120,30 @@ Measured by `MixedBenchTest` (desktop JVM, 4 cores; a phone is slower, the ratio
 | English + Spanish + French | 2.6 MB | 2.7 MB |
 
 The heap held is the same within the noise of the measurement: the dictionaries dominate, and they are held either way. The
-engines of the partner languages add up to about 0.1 MB. **Per-key p95 doubles** (0.7 to 0.9 ms becomes 1.4 to 2.1 ms on
-the desktop JVM, the "per-key p95" column below), because each key asks two or three engines instead of one; with one
-language switched on it does not change (no partner, no second engine).
+engines of the partner languages add up to about 0.1 MB.
+
+**Per key.** The cost is one engine query per language: two languages cost about twice one, three about three times. The
+mix's own work (the sentence's shares, merging, the emoji question) is a few microseconds: the shares are worked out once per
+key and reused, a word pair is looked up without spelling words out, the calibration is computed once per dictionary. Mean
+CPU time of one key, typing "tomorrow" after six English words (`MixedBench.perKey`, the review's measure), before
+(a9ad09e4, the first delivery) and after:
+
+| keyboard | mix off, before | mix off, after | mix on, before | mix on, after | emoji question, before | after |
+|---|---|---|---|---|---|---|
+| English + Hinglish | 347 µs | 339 µs | 718 µs | 637 µs | 31.5 µs | 2.2 µs |
+| English + Spanish + French | 337 µs | 321 µs | 1138 µs | 981 µs | 26.0 µs | 1.9 µs |
+
+(Before and after measured one after the other on the same machine; the bench's own run is the table after the next
+paragraph.) Of a mixed key's time with two languages, the English engine takes about 330 µs, the Hinglish one about 300, the
+mix about 5. The whole key, as the keyboard runs
+it (typing logic, the bar, the flick-up words and the emoji question; `Typist(wholeKey = true)`), p95 on the evaluation text:
+about 0.5 to 0.6 ms with the mix off and 0.9 to 1.2 ms with it on (the "whole key p95" column); on the first delivery's code
+the same measure was 1.1 to 1.8 ms with it on.
+
+| keyboard | suggest, mix off (0.1.13) | suggest, mix on | emoji question, mix on |
+|---|---|---|---|
+| English + Hinglish | 310 µs | 596 µs | 1.5 µs |
+| English + Spanish + French | 306 µs | 918 µs | 1.3 µs |
 
 ## Results (Kaon Bench, "Several languages at once")
 
@@ -116,33 +152,58 @@ tuning sets and never used to choose anything), the same simulated typist and to
 0.1.13: both languages switched on, the layout's language typed, the other only keeping its words from being corrected
 (spatial auto-correct's guard).
 
-| text | words | mix | next word top 3 | completion after 2 letters, top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | per-key p95 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Hinglish + English, on English (QWERTY) | 874 | off (0.1.13) | 12.5 % | 24.4 % | 20.7 % | 3.66 % | 4.92 % | 45.8 % | 3.53 % | 19.91 % | 3.08 % | 6.64 % | 699 µs |
-| Hinglish + English, on English (QWERTY) | 874 | on | 20.3 % | 48.6 % | 34.3 % | 0.00 % | 1.03 % | 62.5 % | 0.00 % | 11.21 % | 0.00 % | 2.29 % | 1524 µs |
-| Hinglish + English, on Hinglish | 874 | off (0.1.13) | 16.1 % | 46.1 % | 30.5 % | 0.00 % | 1.49 % | 55.2 % | 0.00 % | 13.62 % | 0.00 % | 3.66 % | 860 µs |
-| Hinglish + English, on Hinglish | 874 | on | 17.4 % | 50.3 % | 34.0 % | 0.00 % | 1.37 % | 58.6 % | 0.00 % | 11.44 % | 0.00 % | 3.66 % | 1485 µs |
-| Spanish + English, on English (QWERTY) | 533 | off (0.1.13) | 23.5 % | 39.5 % | 28.0 % | 1.31 % | 2.81 % | 44.4 % | 0.97 % | 18.39 % | 1.07 % | 6.19 % | 788 µs |
-| Spanish + English, on English (QWERTY) | 533 | on | 23.5 % | 43.4 % | 33.5 % | 0.00 % | 1.69 % | 50.0 % | 0.00 % | 12.38 % | 0.00 % | 3.38 % | 2053 µs |
-| Spanish + English, on Spanish | 533 | off (0.1.13) | 0.9 % | 24.2 % | 17.4 % | 0.19 % | 1.50 % | 56.3 % | 0.19 % | 15.20 % | 0.25 % | 4.32 % | 753 µs |
-| Spanish + English, on Spanish | 533 | on | 23.5 % | 43.9 % | 33.5 % | 0.00 % | 0.75 % | 75.0 % | 0.00 % | 8.82 % | 0.00 % | 3.38 % | 1560 µs |
-| French + English, on English (QWERTY) | 482 | off (0.1.13) | 21.0 % | 39.9 % | 26.0 % | 1.45 % | 1.66 % | 60.0 % | 0.85 % | 19.09 % | 0.29 % | 5.19 % | 733 µs |
-| French + English, on English (QWERTY) | 482 | on | 21.6 % | 45.7 % | 33.8 % | 0.00 % | 0.62 % | 70.0 % | 0.00 % | 15.15 % | 0.00 % | 2.70 % | 1673 µs |
-| French + English, on French | 482 | off (0.1.13) | 1.9 % | 30.3 % | 19.6 % | 0.00 % | 2.28 % | 31.3 % | 0.00 % | 17.01 % | 0.00 % | 3.94 % | 946 µs |
-| French + English, on French | 482 | on | 21.6 % | 44.8 % | 33.8 % | 0.00 % | 1.45 % | 56.3 % | 0.00 % | 12.66 % | 0.28 % | 3.11 % | 1670 µs |
-| English (Kaon text), Hinglish also on | 2333 | off (0.1.13) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.34 % | 0.00 % | 1.11 % | 706 µs |
-| English (Kaon text), Hinglish also on | 2333 | on | 27.1 % | 54.9 % | 40.0 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.43 % | 0.00 % | 1.07 % | 1444 µs |
-| English (Kaon text), French also on | 2333 | off (0.1.13) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.20 % | 0.00 % | 1.67 % | 714 µs |
-| English (Kaon text), French also on | 2333 | on | 27.1 % | 54.8 % | 39.8 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.33 % | 0.00 % | 1.67 % | 1530 µs |
+| text | words | mix | next word top 3 | completion after 2 letters, top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | suggest p95 | whole key p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hinglish + English, on English (QWERTY) | 1246 | off (0.1.13) | 12.3 % | 24.8 % | 21.1 % | 3.85 % | 5.30 % | 47.4 % | 3.81 % | 19.98 % | 2.97 % | 6.66 % | 637 µs | 529 µs |
+| Hinglish + English, on English (QWERTY) | 1246 | on | 19.3 % | 47.2 % | 33.6 % | 0.00 % | 1.04 % | 65.8 % | 0.00 % | 11.88 % | 0.00 % | 2.57 % | 1220 µs | 906 µs |
+| Hinglish + English, on Hinglish | 1246 | off (0.1.13) | 15.0 % | 44.7 % | 29.8 % | 0.00 % | 1.28 % | 57.9 % | 0.00 % | 13.80 % | 0.00 % | 3.37 % | 602 µs | 513 µs |
+| Hinglish + English, on Hinglish | 1246 | on | 16.5 % | 48.8 % | 33.2 % | 0.00 % | 1.20 % | 60.5 % | 0.00 % | 11.88 % | 0.00 % | 3.45 % | 1222 µs | 912 µs |
+| Spanish + English, on English (QWERTY) | 805 | off (0.1.13) | 23.0 % | 37.5 % | 27.7 % | 1.49 % | 2.73 % | 45.5 % | 1.28 % | 18.26 % | 1.07 % | 6.71 % | 678 µs | 595 µs |
+| Spanish + English, on English (QWERTY) | 805 | on | 22.7 % | 42.0 % | 33.8 % | 0.00 % | 1.37 % | 50.0 % | 0.00 % | 13.04 % | 0.00 % | 4.47 % | 1345 µs | 1151 µs |
+| Spanish + English, on Spanish | 805 | off (0.1.13) | 1.4 % | 24.7 % | 17.9 % | 0.12 % | 1.61 % | 45.5 % | 0.13 % | 15.78 % | 0.17 % | 4.22 % | 713 µs | 614 µs |
+| Spanish + English, on Spanish | 805 | on | 22.7 % | 43.5 % | 33.8 % | 0.00 % | 1.12 % | 59.1 % | 0.00 % | 10.06 % | 0.00 % | 3.60 % | 1350 µs | 1228 µs |
+| French + English, on English (QWERTY) | 764 | off (0.1.13) | 20.5 % | 37.0 % | 26.0 % | 1.70 % | 1.96 % | 52.9 % | 0.94 % | 18.46 % | 0.55 % | 5.37 % | 656 µs | 555 µs |
+| French + English, on English (QWERTY) | 764 | on | 21.3 % | 43.5 % | 33.5 % | 0.00 % | 0.79 % | 64.7 % | 0.00 % | 14.27 % | 0.00 % | 3.40 % | 1373 µs | 1173 µs |
+| French + English, on French | 764 | off (0.1.13) | 2.4 % | 29.5 % | 19.7 % | 0.00 % | 1.83 % | 36.4 % | 0.00 % | 16.49 % | 0.00 % | 5.63 % | 717 µs | 623 µs |
+| French + English, on French | 764 | on | 21.3 % | 43.6 % | 33.7 % | 0.00 % | 1.18 % | 59.1 % | 0.00 % | 12.04 % | 0.00 % | 4.45 % | 1355 µs | 1166 µs |
+| English (Kaon text), Hinglish also on | 2333 | off (0.1.13) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.34 % | 0.00 % | 1.11 % | 645 µs | 588 µs |
+| English (Kaon text), Hinglish also on | 2333 | on | 27.1 % | 54.9 % | 40.0 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.43 % | 0.00 % | 1.29 % | 1267 µs | 1119 µs |
+| English (Kaon text), French also on | 2333 | off (0.1.13) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.20 % | 0.00 % | 1.67 % | 629 µs | 571 µs |
+| English (Kaon text), French also on | 2333 | on | 27.1 % | 54.8 % | 39.8 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.72 % | 0.00 % | 1.67 % | 1322 µs | 1173 µs |
 
-* Mixed messages: keystroke savings +3.5 to +16 points, the committed word error rate at n1 down by 0.1 to 3.9 points, false
-  corrections of clean typing from up to 3.7 % to 0 on every pair and layout (with noisy taps, at most 0.28 %). The biggest gain is the owner's pair, Hinglish
-  typed on the English layout (KSR 20.7 to 34.3 %, n1 WER 4.92 to 1.03 %, completion after two letters 24 to 49 %).
-* On the Spanish and French layouts next-word top 3 goes from 1 to 2 % to 22 to 24 %: those languages ship no next-word
+* Mixed messages: keystroke savings +3.4 to +15.9 points, the committed word error rate at n1 down by 0.1 to 4.3 points,
+  false corrections of clean typing from up to 3.85 % to 0 on every pair and layout, and none with noisy taps (n1, n2). The
+  biggest gain is the owner's pair, Hinglish typed on the English layout (KSR 21.1 to 33.6 %, n1 WER 5.30 to 1.04 %,
+  completion after two letters 25 to 47 %).
+* On the Spanish and French layouts next-word top 3 goes from 1 to 3 % to 21 to 23 %: those languages ship no next-word
   data, and the English words of the message now get English next words.
-* English alone, with a second language switched on: next word unchanged, completion 55.2 to 54.9 and 54.8 %, KSR 40.2 to 40.0 % (Hinglish) and 39.8 % (French),
-  n1 WER unchanged, n2 WER +0.09 and +0.13 points; no new false correction. This is the cost for a person who switched two
-  languages on and writes one; with one language switched on nothing changes at all.
+* English alone, with a second language switched on: next word unchanged, completion 55.2 to 54.9 and 54.8 %, KSR 40.2 to
+  40.0 % (Hinglish) and 39.8 % (French), n1 WER unchanged, n2 WER +0.09 and +0.52 points; no new false correction. This is
+  the cost for a person who switched two languages on and writes one; with one language switched on nothing changes at all.
+* The evaluation sets were enlarged with the review (Hinglish 133 to 180 messages, Spanish 79 to 114, French 79 to 115), the
+  new messages written before any result on them was seen; the first delivery's numbers above it are not comparable.
+
+### English typos that are words of the other language
+
+`MixedBench.typoSweep`: every English word of three letters or more in the Common Voice evaluation text (`cv_en.txt`, never
+used for tuning), with one letter replaced by a neighbouring key on QWERTY, where the result is not an English word but is a
+word of the other language ("the" -> "rhe", Hinglish; "were" -> "wege", German), typed after the words before it in its
+sentence on the English layout with the other language on. Fixed means the keyboard's automatic correction is the meant
+word. The mix should cost none of the fixes 0.1.13 makes; `MixedBenchTest` fails if it costs more than a twelfth.
+
+| other language on | English one-key typos that are its words | fixed, mix off (0.1.13) | fixed, mix on | lost | gained |
+|---|---|---|---|---|---|
+| hi_latn_qwerty | 1267 | 269 | 265 | 4 | 0 |
+| es_qwerty | 1214 | 287 | 284 | 3 | 0 |
+| fr_azerty | 1586 | 320 | 314 | 6 | 0 |
+| de_qwertz | 1450 | 452 | 417 | 37 | 2 |
+| it_qwerty | 1133 | 249 | 243 | 6 | 0 |
+
+The first delivery lost 116 of 268 Hinglish fixes on this sweep (the review's count, on its own text): a Hinglish shorthand
+cancelled the English correction, and rule 1 compared the engine's score with a frequency. What is lost now is a typo that is
+also a common word of the other language, about as likely in the sentence as the fix ("auch" and "sich" for "such", "wege"
+for "were", "ise" for "use"): 1 to 2.5 % of the fixes with Hinglish, Spanish, French and Italian, 8 % with German, whose
+short words are often one key from English ones.
 
 ### How the tuning was chosen
 
@@ -158,6 +219,28 @@ language on (to see the cost for one language). Keystroke savings and n1 WER, mi
 | stay 0.8, rule 1 on the engine's score | 35.1 / 0.51 | 35.4 / 1.18 | 34.1 / 0.00 | 33.0 / 1.57 | 33.6 / 0.96 | 33.6 / 1.08 |
 | **stay 0.8, layout stay 0.95, lead prior 0.75, rule 1 on the engine's score (shipped)** | 35.0 / 0.51 | 35.0 / 1.18 | 33.2 / 0.00 | 32.2 / 1.57 | 34.5 / 0.92 | 34.4 / 1.00 |
 
+With the review, rule 1 and rule 2 were put on one scale with a slip cost (`slipCost`), chosen on the tuning sets and on
+the same typo sweep run on the Common Voice tuning split (`tune_cv_en.txt`), never on the evaluation text. A fixed cost for
+every slip did not work: low enough to keep the English fixes (0.5), it turned "yaar" into "year" and cost Spanish 1.5 %
+false corrections; high enough for those (1.5), it lost 9 % of the German fixes and 6 % of the Hinglish ones. The cost of
+the slip's kind (the engine's `EditCosts`, times `slipCost`) keeps both. Clean false corrections on the Hinglish and Spanish
+tuning sets on English, and English fixes lost on the tuning sweep (Hinglish, Spanish, French, German, Italian):
+
+| slip cost | false, Hinglish on EN | false, Spanish on EN | fixes lost |
+|---|---|---|---|
+| 0.5 for every slip | 0.51 % | 1.51 % | 4, 5, 2, 8, 2 |
+| 1.0 for every slip | 0.34 % | 0.38 % | 6, 7, 4, 19, 4 |
+| 1.5 for every slip | 0.17 % | 0.00 % | 13, 21, 25, 36, 8 |
+| 1.25 x the slip's kind | 0.17 % | 0.38 % | 4, 5, 3, 15, 5 |
+| **1.5 x the slip's kind (shipped)** | 0.00 % | 0.38 % | 6, 6, 4, 26, 7 |
+| 1.75 x the slip's kind | 0.00 % | 0.38 % | 8, 7, 4, 30, 8 |
+
+1.25 is not enough for "yaar" after an English word (a unit test); 1.5 is the least that keeps it. Not tuned (fixed by the
+design, documented in the code): `LanguageMix.PINNED` (any value between the highest frequency score, about 8, and the
+engines' rule scores, 100, gives the same answers), `LEARNED_ZIPF` (a learned word another language does not know counts as
+a word of middling frequency), `KdicSuggestionProvider.MIX_EXTRA` (two more answers per language, so a word pushed down by
+the other language can still be merged) and `InputLogic.MIX_CONTEXT_WORDS` (six words: the HMM forgets beyond about four).
+
 A single `stay` trades mixed messages against one language typed alone. The layout's own stay (0.95) keeps nearly all of the
 mixed gain while one language typed alone loses 0.2 to 0.3 points of KSR instead of 1.1; judging rule 1 on the engine's score
 removed most of the remaining false corrections of English typed alone. Also tried, no better: `guardMargin` 1.0, `leadMargin` 1.0, no
@@ -170,7 +253,14 @@ word pairs in the language judgement (`pairWeight` 0).
 * A word that is spelled the same in two languages ("come", "sale", "pain") is judged by the sentence; at the start of a
   sentence the layout's language leads.
 * A typo of one language that is a real word of another is left alone when it is about as likely as the correction
-  (rule 1); the bar offers the correction.
+  (rule 1); the bar offers the correction. On the English one-key typo sweep (above) this costs 1 to 2.5 % of the English
+  fixes 0.1.13 makes with Hinglish, Spanish, French or Italian on, 8 % with German: typos that are common words of the
+  other language ("ise", "hace", "jours", "auch", "sich", "wege").
+* The other way round, a word of the other language that is one likely slip from a much more frequent word of the
+  sentence's language can be corrected (none was on the evaluation sets); undoing it once keeps it, as with one language.
+* Each key asks every language's engine: two languages cost about twice one, three about three times ("Memory and speed"). The merge
+  itself costs a few microseconds.
+* Swipe typing decodes the layout's language only.
 * The first word of a sentence after a language change is judged with the previous sentence forgotten: each sentence starts
   with the layout's language leading.
 * Contractions of other languages ("cest" -> "c'est") are not added; the French dictionary has no elided forms.

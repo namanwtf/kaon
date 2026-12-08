@@ -152,6 +152,37 @@ class KdicDictionary private constructor(
         return out
     }
 
+    /**
+     * The probability of [word] after [previousWord] (both lower-case) from the bigram table, 0 if the pair is not there. Walks
+     * the follower ids of [previousWord] (stored in ascending order) and stops at [word]'s id, without spelling any word out:
+     * a few hundred nanoseconds where [followersOf] builds every follower's string.
+     */
+    fun pairProbability(previousWord: String, word: String): Float {
+        if (!hasBigrams) return 0f
+        val p = find(previousWord)
+        if (p < 0) return 0f
+        val q = find(word)
+        if (q < 0) return 0f
+        val first = java.util.Arrays.binarySearch(bigramFirstIds, idAt(p))
+        if (first < 0) return 0f
+        val target = idAt(q)
+        var pos = bigramBlob[first]
+        val count = readVarint(pos)
+        pos += varintLength(pos)
+        var id = 0
+        repeat(count) {
+            id += readVarint(pos)
+            pos += varintLength(pos)
+            if (id == target) return weightToProbability(data[pos].toInt() and 0xFF)
+            if (id > target) return 0f
+            pos++
+        }
+        return 0f
+    }
+
+    /** The size of the dictionary's data in bytes; with [language] and [wordCount], tells one dictionary file from another. */
+    val byteSize: Int get() = data.size
+
     /** Likely first words of a sentence (empty if the dictionary has none), most likely first. Built once, then shared. */
     fun sentenceStarters(): List<BigramFollower> = starters
 

@@ -296,6 +296,7 @@ class InputLogic(
         this.profile = profile
         if (!sameField) personal?.start(profile, { learns }, edits)
         provider.onCarefulCorrection(config.carefulCorrection)
+        provider.onMixLanguages(config.mixLanguages)
         provider.onWordsWanted(config.suggestions)
         provider.onEnabledLanguages(enabledLanguages)
         provider.onInputStarted(languageId, !learns)
@@ -1670,7 +1671,12 @@ class InputLogic(
         if (previous == null) {
             before = ed.textBefore(WORD_LOOKBACK)
             // several languages at once: a few more words tell which language the sentence is in
-            previous = TextUtil.previousWords(before, typed.length, if (config.mixLanguages) MIX_CONTEXT_WORDS else 2)
+            previous = if (config.mixLanguages) {
+                // the text asked for may begin inside a word: that fragment is no word of the sentence
+                TextUtil.previousWords(before, typed.length, MIX_CONTEXT_WORDS, cutAtStart = before.length >= WORD_LOOKBACK)
+            } else {
+                TextUtil.previousWords(before, typed.length, 2)
+            }
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
@@ -1815,7 +1821,11 @@ class InputLogic(
         private const val NEVER = Long.MIN_VALUE
         private const val WORD_LOOKBACK = 64
 
-        /** Words before the cursor the provider sees when several languages are typed at once (else 2). */
+        /**
+         * Words before the cursor the provider sees when several languages are typed at once (else 2): they tell which
+         * language the sentence is in. Not tuned: the language model forgets a word's language within about three words
+         * (`MixConfig.stay` 0.8), so more add little, and all six fit in [WORD_LOOKBACK] characters of ordinary text.
+         */
         private const val MIX_CONTEXT_WORDS = 6
 
         /** Words before the one at the cursor told to the emoji suggestions (phrases and the topic of the sentence). */

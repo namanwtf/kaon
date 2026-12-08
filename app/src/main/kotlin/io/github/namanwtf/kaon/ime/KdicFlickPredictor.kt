@@ -94,6 +94,9 @@ class KdicFlickPredictor(
      */
     private val partners = java.util.concurrent.ConcurrentHashMap<String, Built>()
 
+    /** Languages whose engine is being built in the background: one build each, not one queued per key. */
+    private val partnersBuilding = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
     private class Built(val language: String, val dictionary: KdicDictionary, val user: UserDictionary, val engine: PredictionEngine)
 
     @Volatile
@@ -153,10 +156,19 @@ class KdicFlickPredictor(
      * the background (null until it is there, and the layout's words are shown meanwhile).
      */
     private fun partnerEngine(lang: String): Built? {
+        // a language no longer held (switched off, or a dictionary read again) lets its engine go
+        for ((l, b) in partners) if (dictionaries.peekOther(l) !== b.dictionary) partners.remove(l, b)
         val d = dictionaries.peekOther(lang) ?: return null
         partners[lang]?.let { if (it.dictionary === d) return it }
         if (loadOnCaller) return buildPartner(lang, d, generation)
-        runInBackground { gen -> if (gen == generation && buildPartner(lang, d, gen) != null) readyListener?.run() }
+        if (!partnersBuilding.add(lang)) return null // already on its way
+        runInBackground { gen ->
+            try {
+                if (gen == generation && buildPartner(lang, d, gen) != null) readyListener?.run()
+            } finally {
+                partnersBuilding.remove(lang)
+            }
+        }
         return null
     }
 
@@ -229,6 +241,7 @@ class KdicFlickPredictor(
         synchronized(stateLock) {
             built = null
             partners.clear()
+            partnersBuilding.clear()
             generation++
             ex = executor
             executor = null

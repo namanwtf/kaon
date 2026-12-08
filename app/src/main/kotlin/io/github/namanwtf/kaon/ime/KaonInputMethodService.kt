@@ -148,7 +148,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val main = Handler(Looper.getMainLooper())
         mainHandler = main
         // the dictionary and the learned words are read on a background thread: when they are in, ask for suggestions again
-        val askAgain = Runnable { main.post { if (inputViewStarted) logic.refresh() } }
+        val askAgain = Runnable {
+            main.post {
+                if (inputViewStarted) {
+                    logic.refresh()
+                    // the languages typed at once are known once their dictionaries are in
+                    keyboardView?.let { if (prefs.mixLanguages) applySpaceBar(it) }
+                }
+            }
+        }
         (provider as? ReadyNotifier)?.setReadyListener(askAgain)
         (logic.flickPredictor as? ReadyNotifier)?.setReadyListener(askAgain)
         Vault.warmUp(this) // the learned-data key, unwrapped on a background thread: nothing on the main thread waits for it
@@ -573,12 +581,14 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         val usable = usableLanguages()
         val base = SpaceBarText.of(current, usable)
-        // several languages typed at once: their names after the layout's ("English · Hinglish")
+        // several languages typed at once: their names after the layout's ("English · Hinglish"), the languages the provider
+        // really mixes (their dictionaries in), and only in a field where it suggests words
         var partners = emptyList<String>()
-        if (prefs.mixLanguages) {
-            val words = KaonPrediction.dictionaries(this)
-            val langs = KdicDictionaries.mixPartners(current.id, usable.map { it.id }) { words.isAvailable(it) }
-            partners = usable.filter { KdicDictionaries.languageOf(it.id) in langs }.distinctBy { KdicDictionaries.languageOf(it.id) }.map { it.name }
+        if (prefs.mixLanguages && prefs.suggestions && profile.composing && !profile.isPassword && !profile.noSuggestions) {
+            val langs = provider.mixPartners(current.id)
+            if (langs.isNotEmpty()) {
+                partners = langs.mapNotNull { l -> usable.firstOrNull { KdicDictionaries.languageOf(it.id) == l }?.name }
+            }
         }
         val text = SpaceBarText.mixed(base, partners)
         var description = if (text.layoutName.isEmpty()) text.language else getString(R.string.key_layout_description, text.language, text.layoutName)
@@ -908,7 +918,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean, sentence: List<String>) {
         // several languages at once: a word of another language than the layout's gets no emoji of the layout's language
-        val w = if (word.isNotEmpty() && provider.isOtherLanguageWord(word, sentence, session.languageId)) "" else word
+        val w = if (word.isNotEmpty() && provider.isOtherLanguageWord(word, sentence, session.languageId, completed)) "" else word
         emoji.onWordContext(w, completed, startsSentence, sentence)
     }
 

@@ -60,8 +60,12 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
 
     override fun currentLanguage(): String? = orElse(null) { inner.currentLanguage() }
 
-    override fun isOtherLanguageWord(word: String, previousWords: List<String>, languageId: String): Boolean =
-        orElse(false) { inner.isOtherLanguageWord(word, previousWords, languageId) }
+    override fun isOtherLanguageWord(word: String, previousWords: List<String>, languageId: String, finished: Boolean): Boolean =
+        orElse(false) { inner.isOtherLanguageWord(word, previousWords, languageId, finished) }
+
+    override fun mixPartners(languageId: String): List<String> = orElse(emptyList()) { inner.mixPartners(languageId) }
+
+    override fun onMixLanguages(on: Boolean) = swallow { inner.onMixLanguages(on) }
 
     override fun onWordSwiped(word: String, languageId: String) = swallow { inner.onWordSwiped(word, languageId) }
 

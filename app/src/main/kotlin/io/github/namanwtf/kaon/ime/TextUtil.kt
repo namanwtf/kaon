@@ -193,9 +193,10 @@ object TextUtil {
 
     /**
      * The last [n] words before the cursor, oldest first, ignoring the last [skipTail] characters (the composing word).
-     * Stops at a sentence end or a line break: words from an earlier sentence are not context.
+     * Stops at a sentence end or a line break: words from an earlier sentence are not context. [cutAtStart]: [before] may
+     * begin inside a word (the field gave only its last characters), so a word that reaches its start is left out.
      */
-    fun previousWords(before: CharSequence, skipTail: Int, n: Int = 2): List<String> {
+    fun previousWords(before: CharSequence, skipTail: Int, n: Int = 2, cutAtStart: Boolean = false): List<String> {
         var i = (before.length - skipTail).coerceAtLeast(0)
         val words = ArrayList<String>(n)
         while (words.size < n) {
@@ -213,6 +214,7 @@ object TextUtil {
                 if (!isWordish(cp)) break
                 i -= Character.charCount(cp)
             }
+            if (i == 0 && cutAtStart) break
             words.add(0, before.subSequence(i, end).toString())
         }
         return words
