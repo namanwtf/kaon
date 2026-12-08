@@ -240,6 +240,14 @@ Files are named `NN-name-mode.png`, numbered in the order taken, so they sort:
 A layout id that is not in the build is skipped. The tours switch layouts with the globe key (the keyboard only changes
 language that way) and put the keyboard back on English before they end, because the keyboard service outlives the test.
 
+## Kaon Bench
+
+`./gradlew kaonBench` measures prediction, keystroke savings, auto-correct under simulated taps, swipe, flick-up words, emoji
+and cost on held-out text, and regenerates [BENCHMARK.md](BENCHMARK.md) and `docs/benchmark/kaon-bench.json`. It is not part
+of `./gradlew test` (only the deterministic `BenchBaselineTest` is). On the emulator, `BenchTimingTest` logs the per-key cost
+in the E2E run, and `HeadToHeadBench` (skipped unless the argument `kaonH2HPackage` is given) is what the hand-run
+`bench-keyboards.yml` workflow uses to type on Kaon and other keyboards alike. See BENCHMARK.md for the definitions.
+
 ## Adding a test
 
     @RunWith(AndroidJUnit4::class)

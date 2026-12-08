@@ -35,3 +35,23 @@ tasks.test {
     }
     systemProperty("kaon.reportDir", layout.buildDirectory.dir("reports/prediction").get().asFile.absolutePath)
 }
+
+// Kaon Bench (docs/BENCHMARK.md): `./gradlew kaonBench` runs this module's part (the flick-up words on held-out text) and
+// writes its numbers to build/kaon-bench/ at the root, where the app's part collects them. The ordinary test task skips it.
+val kaonBench by tasks.registering(Test::class) {
+    description = "Kaon Bench: this module's measurements (see docs/BENCHMARK.md)"
+    group = "verification"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnit()
+    filter { includeTestsMatching("io.github.namanwtf.kaon.prediction.bench.*") }
+    systemProperty("kaon.bench", "run")
+    systemProperty("kaon.benchOut", rootProject.layout.buildDirectory.dir("kaon-bench").get().asFile.absolutePath)
+    inputs.dir(rootProject.file("app/src/main/assets/dicts")).withPropertyName("dicts")
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}

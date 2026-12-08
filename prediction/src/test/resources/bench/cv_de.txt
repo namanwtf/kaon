@@ -1,0 +1,405 @@
+# Kaon Bench held-out text (de): 400 sentences drawn at random (seed 20261207) from Mozilla Common Voice,
+# server/data/de/sentence-collector.txt at commit 607e80594d06b65968af503d15fe60f81b7da2d2 of github.com/common-voice/common-voice.
+# Licence: CC0 1.0 (public domain dedication), as stated in that repository's README. Drawn by
+# tools/bench/make_cv_sample.py (5 to 15 words, a capital first, ., ! or ? last, only the language's letters and
+# plain punctuation, no digits or quotes): 33879 of the file's 39447 sentences qualified. Never used to tune Kaon.
+Aber das ist doch kein Geheimnis!
+Aber die Packung ist noch zu.
+Aber kaufen werde ich garantiert nichts.
+Alkohol wird in unserer Gesellschaft noch immer verherrlicht.
+Alle sind heiß auf die bevorstehende Begegnung.
+Alles wird teurer, nur das Gehalt bleibt gleich.
+Als Alternative blieb ihr nur der Gang zum Amt, um aufzustocken.
+Als Unternehmensberater muss man vor allen Dingen so tun, als wüsste man etwas.
+Als er zehn Jahre alt war, siedelte seine Familie nach Claymont in Delaware über.
+Also ich schneide mein Wiener Schnitzel nicht halb durch.
+Am Computer wird alles detailgetreu nachgebaut.
+Am längsten hat die Fahrt von Mailand nach Lyon gedauert.
+An Dienstagen sind dafür um so mehr Meetings angesetzt.
+An ihnen ist nämlich gar nichts falsch.
+An meiner alten Uni wurde man meistens mit seiner Matrikelnummer angeredet.
+Auch die Hauptversammlung hat Schnitzler sausen lassen.
+Auf anwaltliches Anraten hin möchte ich mich dazu nicht weiter äußern.
+Auf dem Motorrad fühlte sich Toni noch etwas wackelig.
+Auf der Kirmes gibt es allerlei unnützen Kram zu überhöhten Preisen zu kaufen.
+Auf diese Weise wird die Tauchtiefe gesteuert.
+Aufschnitt oder Schnittkäse gehört auf jedes Pausenbrot.
+Außerdem sind echte Freunde dann viel schwieriger von falschen zu unterscheiden.
+Barfuß betritt der Moslem seinen Gebetsteppich.
+Bei Frau Lehmann war ich schon, die hat mich zu Ihnen geschickt.
+Bei der Organisation der Fete ist jeder noch mal über sich hinaus gewachsen.
+Bei der Platzreservierung würde ich gerne noch angeben, dass ich nicht rückwärts fahren möchte.
+Bei dieser Maschine zur Grünanlagenbewässerung handelt es sich mitnichten um einen Wasserwerfer.
+Bei einer verneinenden Antwort ist der nächste dran.
+Bei manchen Stücken wird es einfach sein, bei anderen schwieriger.
+Bei unter fünf Grad sollte man Handschuhe anziehen und eine Mütze aufsetzen.
+Bei viel Applaus verneigten sich alle vor mir.
+Bei weißem Rauschen rauscht jede Frequenz gleich stark.
+Beide Raumschiffe haben einen Ionenantrieb.
+Belastbare Studien dazu liegen noch nicht vor.
+Bestimmt vertickt er die Dinger im Darknet.
+Bevor du den Film sehen kannst, musst du deine Hausaufgaben erledigen.
+Bildung ist fürs Leben, Ausbildung für die Arbeit.
+Binnen weniger Monate hatte man ein ganzes Volk ausradiert.
+Da er nur etwa jedes dritte Mal trifft, liegen lauter Knödel auf dem Boden.
+Da gucke ich mir lieber die Europameisterschaft der Damen an.
+Da herrschte wohl wieder einmal sexueller Notstand.
+Da lässt sich nichts machen.
+Da sind wilde Sachen dabei.
+Dadurch kannst du ihnen von vornherein den Wind aus den Segeln nehmen.
+Daher ist es okay, wenn man nicht darüber sprechen will.
+Danach stanken sie wie die Pest.
+Danach wieder die Kurve zu kriegen ist echte Arbeit!
+Dann lass uns den Hotelier ins Vertrauen ziehen.
+Dann weiß ich auch, was ich in der Firewall freischalten muss.
+Das Auge isst ja bekanntlich mit.
+Das Geheimnis um die genaue Rezeptur hat er mit ins Grab genommen.
+Das Jahr zweitausend und zwanzig geht nun endlich zu Ende!
+Das Meer hat tief in das Land eingeschnitten.
+Das Risiko für toxisches Schocksyndrom ist wahrscheinlich höher als bei Tampons.
+Das Schleifpapier hat eine zu grobe Körnung.
+Das führt einerseits zu doppelter Arbeit und andererseits zu Zuständigkeitslücken.
+Das gilt aus technischer Sicht und auch aus Benutzersicht.
+Das halte ich für ein Gerücht.
+Das hast du wahrscheinlich nicht mitbekommen.
+Das hätte ich beinahe vergessen.
+Das ist aber wieder dieses komische Fladenbrot.
+Das ist nicht bloß eine Erkältung.
+Das ist noch lange kein Beweis.
+Das ist viel umweltfreundlicher als Fliegen.
+Das klingt nach einem sinnvollen Vorschlag.
+Das konnte doch keiner ahnen!
+Das muss hart für dich sein.
+Das muss ich kurz nachgucken.
+Das neue Kapitel werde ich heute Abend lesen.
+Das rechtfertigt dennoch nicht, sie einfach abzubrechen.
+Das würde eine Menge Energie sparen.
+Daten, die man nicht hat, kann man auch nicht an andere weitergeben.
+Davon weiß Herr Küchler natürlich nichts.
+Deep-L hat auch mithilfe der Redeprotokolle des europäischen Parlaments gelernt.
+Deine Aufgabe ist es, das ganze Geraffel hier auseinander zu klabüstern.
+Den Rasen mähe ich kommenden Samstag zum ersten Mal in diesem Jahr.
+Den Schlüssel vermuten die Genforscher in der Epigenetik.
+Den Verwendungszweck vorher nicht anzusagen, zeugt schon von einer gewissen Arroganz.
+Den Webbrowser Internet zu nennen, ist irreführend und trägt zur Desinformation bei.
+Den Wickeltisch kann man hochklappen, wenn man ihn nicht braucht.
+Der Abbrecher richtete den Blick deprimiert nach unten.
+Der Autoverleiher schickt seine Rechnungen aus Portugal nach Deutschland.
+Der Don ist eine Pistensau.
+Der Imker wollte nur noch mal kurz nach seinen Bienen schauen.
+Der Kerl ist ein Ass.
+Der Käfer krabbelte dem Bären in die Nase, so dass dieser heftig niesen musste.
+Der Sack Reis, der umgekippte, sollte die Familie eigentlich für die nächsten Wochen ernähren.
+Der Teilnehmer ist zurzeit nicht erreichbar, wird aber per Kurznachricht über Ihren Anruf informiert.
+Der Tester moniert vor allem die mangelnde Wartbarkeit.
+Der Trick besteht vor allem darin, möglichst viel Gewicht mit den Beinen zu stemmen.
+Der Typ sieht aus wie ein stereotyper Gerichtsmediziner.
+Der Vater trägt sein schlafendes Kind im Tragetuch.
+Der Wagen rollt unaufhaltsam aufs Gebüsch zu.
+Der bleibt erst mal in Haft.
+Der rote Planet ist nach dem griechischen Kriegsgott benannt.
+Der unpräzisen Wettervorhersage sei Dank wird meine Wäsche pünktlich zum Wolkenbruch fertig.
+Deswegen bestellte sich Mohammed eine Pizza.
+Die Einfahrt meines Freundes ist ein Schotterweg.
+Die Einsatzgebiete von Geländelimousinen reichen von Kinderwagen bis Killermaschine.
+Die Ersthelferin bringt den Verunglückten in die stabile Seitenlage.
+Die Grenzen verschwimmen immer mehr.
+Die Herausforderung nehme ich an!
+Die Kanzlei wird von den beiden Anwältinnen geführt.
+Die Kinder sind, was das angeht, vollkommen schmerzbefreit.
+Die Lücke ließe sich etwa nutzen, um User des Tor-Browsers zu demaskieren.
+Die Metro ist sehr nahe.
+Die Mitarbeiter des Sachgebiets F nehmen die Ahndung der festgestellten Verstöße vor.
+Die Möbel waren alt, doch sie erfüllten ihren Zweck.
+Die Nachricht dürfte für Jubel unter den Anhängern sorgen.
+Die Pläne liegen im Rathaus aus.
+Die Realität lässt sich nun mal nicht beliebig vereinfachen.
+Die Testfälle sind Teil des Abnahmeprotokolls.
+Die Urkunden über die Ratifikation, Annahme oder Genehmigung wird beim Generalsekretariat hinterlegt.
+Die haben, glaube ich, jahrelang geschlafen.
+Die meiste Zeit stehen Teller ungenutzt im Schrank herum.
+Die rechte Düse scheint verstopft zu sein.
+Die stehen da vorne am Zaun und stecken die Köpfe zusammen.
+Diese Erklärung kannst und solltest du eins zu eins ins Wiki kopieren.
+Diese Fehlermeldung kriege ich neuerdings ständig zu Gesicht.
+Diesen Zahn werde ich dir schon noch ziehen.
+Doch so sehr Charlotte sich auch dagegen stemmte, der Schrank bewegte sich kein Stück.
+Dollarzeichen blitzen in seinen Augen auf und er reibt sich gierig die Hände.
+Dort schwimmt etwas im Kanal.
+Drei Millionen Menschen bewohnen eine Stadt südlich von Moskau.
+Druckerpatronen sind hingegen oft sehr teuer.
+Drücken Sie niemals auf den roten Knopf!
+Du bist nichts, dein Verstand ist alles!
+Du hast dunkle Augen und lockiges Haar.
+Du musst dir nur die App runterladen und dann diesen Code scannen.
+Du solltest mal wieder deine Lachmuskeln trainieren.
+Du wolltest das doch unbedingt.
+Durch Spüli wird die Oberflächenspannung des Wassers gesenkt.
+Durch das Tal wehen manchmal starke Winde, die sehr plötzlich auftreten können.
+Eigentlich habe ich doch keine Lust.
+Eigentlich wurde das Feuerwerk aus Versehen ausgelöst, aber es passt ganz gut.
+Ein Rechtsstaat hätte sich ernsthaft bemüht, die Kronzeugin zu schützen.
+Ein halbes Pfund Hack, bitte.
+Ein vermiedener Kampf ist ein gewonnener Kampf.
+Eine Kiste Bier und einen Zentner Tabak.
+Eine Spinne war in den Rauchmelder gekrochen und hatte den Fehlalarm ausgelöst.
+Eine Woche später bekam ich Post von der Versicherung.
+Einen Kirchenaustritt könnte sie ihrer Familie nicht erklären.
+Eines Tages wird er sich rächen.
+Einmal im Jahr steht einem eine kostenlose Selbstauskunft bei der Schufa zu.
+Elias sieht die Sache als rein dienstliche Angelegenheit.
+Endlich geht es wieder los.
+Er hat besonnen und vorbildlich reagiert.
+Er ist ein Kickboxer und schmuggelt Schnee.
+Er ist mir sehr ähnlich, aber noch mehr meinem jüngeren Bruder.
+Er nahm sich die Gitarre und spielte ein paar Akkorde.
+Er und seine tapferen Mitstreiter seien allzeit bereit.
+Erneuerbare Energien allein werden nicht reichen.
+Erspare mir dieses ganze Brimborium!
+Es besteht kein Grund zur Beunruhigung.
+Es geht nur um die ungefähre Richtung.
+Es hat mir gezeigt, dass ich wieder etwas fühle.
+Es heißt Mozilla Firefox und nicht Mozzarella Firefox.
+Es sind viele Streikende auf der Straße.
+Es war die längste und intensivste Umarmung, die er je erlebt hatte.
+Eure Ansprüche sind zu hoch.
+Falls Sie als Orc oder Troll spielen, wäre das demnach ein Kaktus.
+Fang bloß nicht wieder mit deinem Sprechgesang an!
+Fällt er in den Graben, dann fressen ihn die Raben.
+Für Hundehalter ist die Unterkunft nichts.
+Für Opi reicht diese Menge allemal.
+Für die Beleuchtung müsstet ihr euch noch etwas Stilvolles überlegen.
+Für diese Wohnung benötigen Sie einen Wohnberechtigungsschein.
+Für mich bitte das panierte Fischfilet.
+Für mich ein klarer Fall von Verleumdung.
+Ganz recht, und das wird jetzt gern getragen.
+Gefühlt jeder zehnte bis fünfzehnte Satz enthält eine Abkürzung.
+Genau für solche Diskussionen ist das Forum da.
+Gewohnheit ist stärker als Vernunft.
+Gibt dir das Leben Zitronen, nimm zwei Elektroden und bau dir eine Batterie.
+Gibt es Statistiken, die das belegen?
+Gibt sie sich eigentlich mit jedem ab?
+Google hat mir das gesagt.
+Grimms Märchen sind aber schon sehr alt.
+Gäbe es einen Computerspezialisten im gallischen Dorf, so hieße er Unix.
+Güter gehören auf die Schiene.
+Hast du den Vorhang bereits gewaschen?
+Hast du die Daten schon geschickt?
+Hast du meine Laufschuhe gesehen?
+Hast du neben der Duschkabine geduscht oder warum ist der Boden so nass?
+Hat Paracetamol weniger Nebenwirkungen als Ibuprofen?
+Hat euch eure Mutter Dünger in die Schuhe getan?
+Hey Firefox, weißt du, wo ich mein Handy liegen lassen habe?
+Hier gibt es immer nur Spätzle und Maultaschen.
+Hier muss man schon eher von einem Zehnkampf als von einem Zweikampf sprechen.
+Hier, puzzle das einmal zusammen.
+Hoffentlich war darin nichts zerbrechliches.
+Hättest du am Abend ganz kurz Zeit, dass wir das Zertifikat einrichten können?
+Ich dachte, ich hätte die schon lang aussortiert.
+Ich frage für einen Freund.
+Ich freue mich schon auf Sie. Wir treffen uns um elf an der Anmeldung.
+Ich gebe dir nächste Woche die Daten.
+Ich glaube, Eberhard hat den Kniff raus.
+Ich glaubte, es sei später.
+Ich habe dem Baum etwas Dünger gegeben.
+Ich habe einmal was gegessen und es war so köstlich.
+Ich habe vorhin gesehen, dass viele Leute ihren Müll gar nicht trennen.
+Ich hätte gerne diese Ausdauer.
+Ich höre jetzt noch einen Podcast.
+Ich komme mit repetetiven Aufgaben nicht so gut klar.
+Ich könnte etwas Hilfe gebrauchen.
+Ich rufe in einer halben Stunde zurück.
+Ich sage euch, einen anderen Weg gibt es nicht!
+Ich schau, was ich retten kann.
+Ich weiß nicht, ob ich das einmal probieren will.
+Ich weiß nicht, ob ich mir eine solche Reparatur zutrauen würde.
+Ich wiederhole es noch einmal, weil es offenbar noch nicht bei allen angekommen ist.
+Ich will dir das jetzt echt nicht kaputt machen.
+Ich will hier niemanden an den Pranger stellen.
+Ich will mich nicht länger verstecken.
+Ich wäre gern mal abends so müde wie morgens!
+Ich wünsche mir eine Vasektomie zum Geburtstag.
+Im Autohaus traf Ingo auf den Chef.
+Im Prinzip so wie beim Speed-Dating.
+Im Wareneingang kontrollierst Du die erhaltene Ware.
+Im Winter suchen Obdachlose in dem verlassenen Gebäude Schutz.
+Im kontinuierlichen Fall wird die Summe zum Integral.
+Im nächsten Jahr wird endlich mit der Immunisierung angefangen.
+In der freien Wirtschaft wird ein bisschen anders gearbeitet.
+In dieser Position musste Elmar dreieinhalb Stunden lang ausharren.
+Ist das wirklich alles, was du mir gerade zu sagen hast?
+Ist ein Eigenbau besser als ein Gerät von der Stange?
+Ist hier noch jemand aus Delitzsch?
+Ja, aber ein Pottwal ist noch mal ein ganz anderes Kaliber.
+Jeden Tag ging er zum Briefkasten, denn er erwartete eine wichtige Lieferung mit Wackelaugen.
+Jeder Gast darf eine Begleitperson mitbringen.
+Jetzt neu in Köln: Olga und Fatima.
+Jetzt pass mal gut auf!
+Jetzt zieh dir bitte die Hose an.
+Kakadus hingegen gehören zur Familie der Papageien.
+Kakteen können kalkhaltige Böden schon auch überstehen, sagt meine Mama.
+Kann er sich nicht einfach mal benehmen?
+Kann man das irgendwie rückgängig machen?
+Kannst du mir einen Tee aufgießen?
+Kaum hatte ich die Eiswaffel in der Hand, begann das Eis schon zu schmelzen.
+Kein Lungenfacharzt der Welt würde so etwas sagen.
+Keine Branche schreibt so komplizierte und lange Geschäftsbedingungen wie Geldinstitute.
+Kindergärtnerin ist eine antiquerte Berufsbezeichnung.
+Können wir etwas Süße rausnehmen?
+Laktosefreie Milch schmeckt leicht süßlich.
+Lasst den Halunken nicht aufs Podium!
+Lastwagen mit Anhängern gehören zu den Lieblingsspielzeugen meines Sohnes.
+Lautstark regt sich der Barbesucher über die fehlenden Aschenbecher auf.
+Leg beim Aufbauen einen Karton oder etwas Weiches unter!
+Leider handelt es sich dabei um einen englischen Fachbegriff.
+Läuft doch hier bei uns!
+Man erlernt dies, indem einem oft genug die eigenen Grenzen aufgezeigt werden.
+Man kann in der Waschanlage im Auto sitzen bleiben.
+Man kann ja nicht ständig neue kaufen.
+Man kann nicht überprüfen, ob jemand etwas wirklich gelöscht hat.
+Man kriegt ihn danach auch nicht wieder an.
+Man könnte es als Schuss vor den Bug verstehen.
+Man sagt, Schwarzarbeit sei kein Kavaliersdelikt.
+Man spricht auch von einer Autotransfusion.
+Man vermutet, dass das Relief den Bezwinger eines damaligen Großmeisters zeigt.
+Manche Behörden beschäftigen Spürhunde, andere hingegen Maulwürfe.
+Manche Probanden stellten sich als anfälliger für Sucht heraus als andere.
+Martina klickte mit der Maus auf den Button.
+Mehr haben wir nicht gesehen.
+Mein Name ist Martin und mein Mantel reicht für uns beide.
+Mein schwaches Herz verkraftet das nicht!
+Meine Bedenken mögen euch nicht passen, sie sind aber berechtigt!
+Meine Mama hat mir alles beigebracht, was ich über die Imkerei weiß.
+Meine Nachbarn schauen das Morgenmagazin!
+Meine Tastatur ist sehr alt.
+Meinem Nachbar hat neulich einer die Reifen zerstochen.
+Melde dich bei Tinder an, da wirst du bestimmt mehr Erfolg haben.
+Mist, jetzt ist mir alles angebrannt.
+Mit Handschuhen schiebt Olivia den Rost in den Ofen.
+Mit der Zeit lagern sich Sedimente dahinter ab.
+Mit einer Seilwinde gelang es, den Karren aus dem Dreck zu ziehen.
+Mit mir hat es noch keine Frau länger als zwei Jahre ausgehalten.
+Möchte sich sonst noch jemand in den Himmel loben?
+Möchtest du eine vegetarische Pizza, oder ist es Okay, wenn Schinken drauf ist?
+Müsst ihr jetzt wirklich den ganzen Abend darauf herumreiten?
+Na gut, dann passt auf euch auf!
+Nach den normalen Fragen eröffne ich jetzt die Runde für dumme Fragen.
+Nein, ich bin kein Sandwich-Kind. Du etwa?
+Nein, nein! So geht das nicht. Drehen Sie wieder um!
+Noch nie hatte Kalle so guten Kuchen gegessen.
+Nochmals besonderer gilt es für die, die sich für besonders gebildet halten.
+Norbert konnte nicht teilnehmen, weil es eine Parallelveranstaltung gab.
+Nun gilt es, die richtige Balance zwischen beiden Extremen zu finden.
+Nun zeige ich Ihnen die Zimmer.
+Nun, der Beklagte hat einst einen Spielbetrieb besessen.
+Nur die Mieter haben einen passenden Schlüssel.
+Nur eine haben sie übersehen.
+Nur noch durch die Unterführung und dann links.
+Oh mein Gott, du blutest ja!
+Oh, ich muss weg, die Schaukel wird gerade frei.
+Ohne Elektronisches Stabilitätsprogramm würden viele Modelle nicht einmal den Elchtest bestehen.
+Ohne eine Nähmaschine dauert es deutlich länger etwas zu nähen.
+Ordnung halten zählt nicht zu ihren Fähigkeiten.
+Passen Sie bitte auf beim Einsteigen!
+Peptidyltransferase knüpft Peptidbindungen zwischen Aminosäuren.
+Pornos vermitteln eine völlig falsche Vorstellung über die Pünktlichkeit von Handwerkern.
+Remus Lupin war der erste Erwachsene, den ich bewundert habe.
+Ruth und Undine gehen auf einen Kostümball.
+Sag mal, regnet es bei euch gerade?
+Sag schon, was ist drin?
+Schalte das Licht im Wohnzimmer und in der Küche ein!
+Schatz, denkst du bitte an Milch und Käse?
+Schaut euch diesen Stapel Fanpost an!
+Schick deine Personenschützer mal zum Herrenausstatter.
+Schick ihm den Stallmeister, damit er sich das ansieht.
+Schlimmstenfalls wäre halt alles für die Katz.
+Schulte achtet auf jedes Detail.
+Seien Sie nicht so knauserig!
+Seine besten Stücke entstanden, als der Komponist scheinbar auf der faulen Haut lag.
+Seit gestern ist auch die Stute beschlagen.
+Seitdem zeigt Rico allen, wo es langgeht.
+Selbst wenn Verschlüsselung verboten wird, bleibt immer noch Steganographie.
+Setz dich bitte gerade hin!
+Sie bekommt alles in den falschen Hals.
+Sie bezeichnen uns als Krawallmacher.
+Sie hat schon einmal fünfzehn Jahre gesessen, aber ohne Bewährung!
+Sie hören eure Worte und doch verstehen sie sie nicht.
+Sie kann schon bis zehn zählen.
+Sie können diese Ansicht mit dem Mausrad verändern.
+Sie vergewissert sich noch einmal, dass der Knoten hält.
+Sie versprach, den Einwand in ihre Entscheidung einfließen zu lassen.
+Sie versuchen es mit der Brechstange.
+Sie werden dann automatisch umgeleitet.
+Sie wollte ja keine Hilfe.
+Sind alle Türen breit genug, dass die Möbel hindurch passen?
+Sind das Lampen speziell für diese Fassung?
+So aber genug über Lisa geredet.
+So ein Strukturwandel würde nicht von jetzt auf gleich vonstatten gehen.
+So ist’s doch auch mega.
+So konnte man schon vor zwanzig Jahren viel kleinere Handys bauen als heute.
+So verliert er weniger schnell die Orientierung.
+Sollen wir etwa tatenlos zusehen?
+Sollte es weltweit nur noch eine Währung geben?
+Sonntags gehen der Labrador und der Kanarienvogel gemeinsam im Wald spazieren.
+Spielst du in einer Band?
+Stefan Schmidt ist im Vorstand des örtlichen Musikvereins.
+Tante Betty besitzt einen Dudelsack.
+Triebwagen bestehen höchstens aus zwei bis drei Wagen.
+Um Wasser verdampfen zu lassen, ist richtig viel Energie notwendig.
+Um die Situation unter Kontrolle zu bekommen, setzten die Spezialkräfte Tränengas ein.
+Um diese Zeit hat hier doch kein Laden mehr geöffnet.
+Um mit anderen zu zocken, braucht man heutzutage nicht einmal mehr grundlegende Netzwerkkenntnisse.
+Und jetzt sage ich es auch euch.
+Und kann man sich seinen Geschmack etwa aussuchen?
+Und wie sind deine Prostatawerte?
+Unsere Erdbeeren überwuchern wie geplant die ganze Wiese.
+Unsere heutige Spezialität ist Maishuhn mit Möhren.
+Unter Kollegen ist Frau Hinrichsen bekannt als notorische Raserin und Dränglerin.
+Verschlüsselt zu kommunizieren sollte niemanden verdächtig machen.
+Vetternwirtschaft und Korruption haben das Land gebeutelt.
+Viele Städte haben tolle Gärten.
+Vielen ist die heutige Welt einfach zu kompliziert geworden.
+Vielleicht ist der Vorstand endlich auf den Trichter gekommen, dass es Murks ist.
+Vielleicht müsste ich auch mal wieder ins Bad.
+Vielleicht reicht es ja noch für Silber.
+Wahrscheinlich ist das Kartenmaterial einfach zu alt.
+Was bitte schön befähigt ihren Gatten zu diesem Amt?
+Was haben Sie sehen können?
+Was ist denn jetzt aus eurem Erste-Hilfe-Kurs geworden?
+Was machen wir denn jetzt?
+Was nicht dokumentiert ist, ist auch nicht passiert.
+Was passiert mit eurer Freundschaft, wenn eure Freundschaftsbänder reißen oder verloren gehen?
+Was, das war es schon?
+Welche Sprache spricht die Frau?
+Wenn du nicht aufhörst damit, dann schalte ich dich stumm!
+Wenn ein Feststoff direkt gasförmig wird, spricht man von Sublimation.
+Wenn ihr alle mithelft, geht es schnell.
+Wer Lithium-Ionen-Akkus schonen will, lädt sie nur bis circa fünfundsiebzig Prozent auf.
+Wer Motorrad fährt ist fast schon automatisch ein Kinderheld.
+Wer Rollmops lecker findet, mag wahrscheinlich jede Art von Fisch.
+Wer kümmert sich um die zurückgelassenen Utensilien?
+Wer möchte dies mit mir diskutieren?
+Wer nichts zu verbergen hat, braucht auch kein Anwaltsgeheimnis.
+Werner hat sich ein verbessertes Zielfernrohr geholt.
+Wichtig ist es vor allem, viele Begriffe aus dem Alltag zu verwenden.
+Wie die herumlaufen, sieht ja unmöglich aus.
+Wie gefiel euch die Musikauswahl?
+Wie hast du es geschafft das alte Nokia kaputt zu bekommen?
+Wie viele Prospekte muss man verteilen, um Millionär zu werden?
+Wieso muss ich mich um alles selbst kümmern?
+Wieviel bin ich Ihnen schuldig?
+Willst du mal Kinder haben?
+Wir können uns ja Lachs kaufen!
+Wir treffen uns an der Hinterpforte!
+Wir wollten uns an der Kreuzung treffen.
+Wissen Sie eigentlich, wofür das Geld eingesetzt wird?
+Wo man auch hingeht, überall vernimmt man den Duft glühender Holzkohle.
+Wollt ihr mir ernsthaft mein altes Nokia rauben?
+Während der Auftragsflaute betrank er sich aus Langeweile mit seinen Kollegen.
+Xaver schritt voran und eine willenlose Menschenmenge folgte ihm.
+Zig Einweggrills wurden am Ufer aufgestellt und nicht weggeräumt.
+Zu den vielen orthografischen Fehlern gibt es eine Diskussion im Forum.
+Zu einer professionellen Vertonung gehören auch passende Soundeffekte.
+Zum Glück ein negatives Testergebnis.
+Zur dunklen Jahreszeit steigen die Einbruchszahlen.
+Zwischen beiden Gipfeln ist es die niedrigste Stelle des Gebirgskamms.

@@ -283,6 +283,7 @@ Why Kaon is built the way it is, decision by decision: [docs/DECISIONS.md](docs/
 | File | What it covers |
 |---|---|
 | [docs/COMPARISON.md](docs/COMPARISON.md) | Kaon next to nine other keyboards, with sources for every cell |
+| [docs/BENCHMARK.md](docs/BENCHMARK.md) | Kaon Bench: prediction, auto-correct, swipe and cost measured on held-out text, and Kaon typed on side by side with AOSP, HeliBoard and FlorisBoard |
 | [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md) | Keyboard width on tablets and foldables, key sizes, and the space bar |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | The decisions taken while building Kaon, and why |
 | [docs/EMOJI.md](docs/EMOJI.md) | The emoji panel and suggestions: what you see, where the data comes from, the rules |

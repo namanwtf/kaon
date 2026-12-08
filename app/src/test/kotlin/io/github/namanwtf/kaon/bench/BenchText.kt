@@ -1,0 +1,66 @@
+package io.github.namanwtf.kaon.bench
+
+import java.io.File
+
+/**
+ * The held-out text of Kaon Bench (docs/BENCHMARK.md, "Text"). Every file is CC0 or public domain and none was used to tune
+ * Kaon. Sentences are typed one per field; the curly apostrophe is typed as the straight one, as the key types it.
+ */
+class BenchCorpus(
+    /** Id used in the metric names, such as "en.kaon". */
+    val id: String,
+    /** The layout the text is typed on (it picks the dictionary). */
+    val layoutId: String,
+    val locale: String,
+    val title: String,
+    val sentences: List<String>,
+)
+
+object BenchText {
+    private val dir: File = listOf("../prediction/src/test/resources", "prediction/src/test/resources").map(::File).first { it.isDirectory }
+
+    /** The lines of a resource: '#' lines are comments, and a line starting "## " ends the text (the Hinglish typo pairs). */
+    private fun lines(name: String): List<String> = File(dir, name).readLines()
+        .takeWhile { !it.startsWith("## ") }
+        .map { it.trim().replace('’', '\'') }
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+
+    fun corpora(): List<BenchCorpus> = listOf(
+        BenchCorpus(
+            "en.kaon", "en_qwerty", "en-US", "English, Kaon's held-out chat and prose",
+            lines("replay_chat_en.txt") + lines("replay_prose_en.txt") + lines("replay_lower_en.txt"),
+        ),
+        BenchCorpus("en.cv", "en_qwerty", "en-US", "English, Common Voice sample", lines("bench/cv_en.txt")),
+        BenchCorpus("hi-latn", "hi_latn_qwerty", "hi-Latn-IN", "Hinglish, Kaon's held-out messages", lines("hinglish_corpus.txt")),
+        BenchCorpus("de.cv", "de_qwertz", "de-DE", "German, Common Voice sample", lines("bench/cv_de.txt")),
+        BenchCorpus("fr.cv", "fr_azerty", "fr-FR", "French, Common Voice sample", lines("bench/cv_fr.txt")),
+    )
+
+    /** A word as the bench counts it: letters, with apostrophes between letters ("don't", "l'astre"). */
+    class Word(val start: Int, val end: Int, val text: String)
+
+    fun isWordChar(s: String, i: Int): Boolean {
+        val c = s[i]
+        if (c.isLetter()) return true
+        return c == '\'' && i > 0 && s[i - 1].isLetter() && i + 1 < s.length && s[i + 1].isLetter()
+    }
+
+    fun words(s: String): List<Word> {
+        val out = ArrayList<Word>()
+        var i = 0
+        while (i < s.length) {
+            if (s[i].isLetter()) {
+                var j = i
+                while (j < s.length && isWordChar(s, j)) j++
+                out += Word(i, j, s.substring(i, j))
+                i = j
+            } else i++
+        }
+        return out
+    }
+
+    /** Two spellings of a word are the same for the bench when they differ only in case or the apostrophe's shape. */
+    fun same(a: String, b: String): Boolean = norm(a) == norm(b)
+
+    fun norm(s: String): String = s.replace('’', '\'').lowercase()
+}

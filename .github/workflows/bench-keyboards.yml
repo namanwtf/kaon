@@ -1,0 +1,209 @@
+name: Bench keyboards
+
+# The head-to-head keyboard bench (docs/BENCHMARK.md, "Head-to-head (emulator)"): Kaon built from the chosen branch and other
+# open-source keyboards, each installed from a pinned release APK whose SHA-256 is checked, are typed on the same way on an
+# Android 14 emulator by HeadToHeadBench (app/src/androidTest), with default settings, the same held-out sentences and the
+# same seeded touch noise. Run by hand only (Actions, Bench keyboards, Run workflow). The results are committed to the
+# branch bench-out (never main) by the last job, the only one that may write.
+#
+# Licences: the keyboards are only installed and used, as any user would; no APK, code or data of theirs is committed.
+# resolve=true only lists the newest release APKs of each keyboard with their SHA-256, to pin new versions below.
+on:
+  # GitHub only offers "Run workflow" for a workflow that is on the default branch or that has run once. This push trigger
+  # exists only for that: every job below is skipped unless the run was started by hand (workflow_dispatch).
+  push:
+    branches: [bench]
+    paths: ['.github/workflows/bench-keyboards.yml']
+  workflow_dispatch:
+    inputs:
+      resolve:
+        description: 'Only list the newest release APKs and their SHA-256 (to update the pins)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-keyboards
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: List release APKs
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.resolve }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Release APKs and checksums
+        run: |
+          mkdir -p "$RUNNER_TEMP/apks" && cd "$RUNNER_TEMP/apks"
+          for repo in Helium314/HeliBoard florisboard/florisboard AnySoftKeyboard/AnySoftKeyboard; do
+            echo "=== $repo (GitHub releases)"
+            gh api "repos/$repo/releases?per_page=4" --jq '.[] | "\(.tag_name) prerelease=\(.prerelease) \(.published_at)"' || true
+            gh api "repos/$repo/releases?per_page=4" --jq '[.[] | select(.prerelease == false)][0].assets[] | select(.name | endswith(".apk")) | .browser_download_url' > urls.txt || true
+            head -n 4 urls.txt | while read -r u; do
+              curl -sSfL --retry 3 -o a.apk "$u" && echo "$u $(sha256sum a.apk | cut -d' ' -f1)"
+            done
+          done
+          for pkg in helium314.keyboard dev.patrickgold.florisboard com.menny.android.anysoftkeyboard; do
+            echo "=== $pkg (F-Droid)"
+            vc=$(curl -sSfL --retry 3 "https://f-droid.org/api/v1/packages/$pkg" | python3 -c 'import json,sys; print(json.load(sys.stdin)["suggestedVersionCode"])') || continue
+            u="https://f-droid.org/repo/${pkg}_${vc}.apk"
+            curl -sSfL --retry 3 -o a.apk "$u" && echo "$u $(sha256sum a.apk | cut -d' ' -f1)"
+          done
+
+  build:
+    name: Build Kaon and the harness
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.resolve }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out whisper.cpp
+        run: tools/voice/checkout_whisper.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Build the app and test APKs
+        run: ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:assembleDebug :app:assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kaon-apks
+          path: app/build/outputs/apk
+          retention-days: 3
+
+  keyboard:
+    name: ${{ matrix.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          # Kaon from this branch, default settings (the harness resets them)
+          - id: kaon
+            name: Kaon
+            package: io.github.namanwtf.kaon.debug
+            url: ''
+            sha256: ''
+            mode: typing
+          - id: kaon-swipe
+            name: Kaon
+            package: io.github.namanwtf.kaon.debug
+            url: ''
+            sha256: ''
+            mode: swipe
+          # the AOSP keyboard of the emulator's system image (no download)
+          - id: aosp
+            name: AOSP LatinIME
+            package: com.android.inputmethod.latin
+            url: ''
+            sha256: ''
+            mode: typing
+          # pinned 2026-12-07: the newest stable release APK on each project's own GitHub releases (resolve=true lists them)
+          - id: heliboard
+            name: HeliBoard
+            package: helium314.keyboard
+            url: 'https://github.com/HeliBorg/HeliBoard/releases/download/v4.2/HeliBoard_4.2-release.apk'
+            sha256: '69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86'
+            mode: typing
+          - id: florisboard
+            name: FlorisBoard
+            package: dev.patrickgold.florisboard
+            url: 'https://github.com/florisboard/florisboard/releases/download/v0.5.2/florisboard-0.5.2-stable.apk'
+            sha256: '139624e579018e7fb28fc946cd7740096d964d4b97d88f65ffd37e1b23d20de0'
+            mode: typing
+          - id: anysoftkeyboard
+            name: AnySoftKeyboard
+            package: com.menny.android.anysoftkeyboard
+            url: 'https://github.com/AnySoftKeyboard/AnySoftKeyboard/releases/download/1.13-r2/ime_release.apk'
+            sha256: '760a8e92c4ca0d8be82cd45c8c17870ce9ca47cd6fc288a6fb60fec18722e446'
+            mode: typing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kaon-apks
+          path: app/build/outputs/apk
+      - name: Download and check the pinned APK
+        id: apk
+        run: |
+          if [ -z "${{ matrix.url }}" ]; then echo "file=-" >> "$GITHUB_OUTPUT"; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/apk"
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/apk/kb.apk" "${{ matrix.url }}"
+          echo "${{ matrix.sha256 }}  $RUNNER_TEMP/apk/kb.apk" | sha256sum -c -
+          echo "file=$RUNNER_TEMP/apk/kb.apk" >> "$GITHUB_OUTPUT"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Type on the emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: tools/bench/h2h_run.sh "${{ matrix.name }}" "${{ matrix.package }}" "${{ steps.apk.outputs.file }}" "h2h/${{ matrix.id }}" "${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h2h-${{ matrix.id }}
+          path: h2h
+          retention-days: 14
+
+  publish:
+    name: Commit the results to bench-out
+    needs: keyboard
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && !inputs.resolve && needs.keyboard.result != 'skipped' && needs.keyboard.result != 'cancelled' && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: h2h-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/h2h
+      - name: Collect
+        run: |
+          python3 -I tools/bench/h2h_collect.py "$RUNNER_TEMP/h2h" "$RUNNER_TEMP/h2h.json" "$RUNNER_TEMP/h2h.md" "${{ github.run_id }}" "${{ github.sha }}"
+          cat "$RUNNER_TEMP/h2h.md"
+      - name: Commit to bench-out
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code origin refs/heads/bench-out > /dev/null; then
+            git fetch origin bench-out
+            git checkout -B bench-out FETCH_HEAD
+          else
+            git checkout --orphan bench-out
+            git rm -rf -q .
+          fi
+          dir="runs/$(date -u +%Y-%m-%d)-${{ github.run_id }}"
+          mkdir -p "$dir"
+          cp "$RUNNER_TEMP/h2h.json" "$RUNNER_TEMP/h2h.md" "$dir/"
+          cp "$RUNNER_TEMP/h2h.json" latest.json
+          cp "$RUNNER_TEMP/h2h.md" latest.md
+          git add runs latest.json latest.md
+          git commit -q -m "Head-to-head keyboard bench, run ${{ github.run_id }}"
+          git push origin bench-out || { git fetch origin bench-out && git rebase FETCH_HEAD && git push origin bench-out; }
