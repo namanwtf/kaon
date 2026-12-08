@@ -236,7 +236,8 @@ All 35 shipped dictionaries: parse median 1.7 ms (max 3.6), ready (parse, engine
   73 % on Hinglish. The model-free fallback reaches 75 %.
 * Two things the replay found (they are behaviours, not bench errors, and the bench does not change them): in French, a word
   tapped in the bar before "!" or "?" loses the space French puts before them (smart punctuation pulls the mark to the word);
-  and a word tapped before a hyphen gets a space before the hyphen.
+  and a word tapped before a hyphen gets a space before the hyphen. Both are fixed since: in French the space before ! ? ; :
+  stays, as when the space is typed, and a hyphen right after a tapped word joins it ("well-"); a typed space stays.
 
 ## Published reference numbers
 
