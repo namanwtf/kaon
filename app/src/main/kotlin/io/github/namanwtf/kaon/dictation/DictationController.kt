@@ -204,6 +204,12 @@ interface DictationHost {
      * opened; the problem then stays on the strip with its button.
      */
     fun openVoiceSetup(problem: DictationProblem): Boolean = false
+
+    /**
+     * How the dictation that starts now is asked for and written ([HinglishVoice] on the Hinglish layout); taken once at the
+     * tap, so a layout switched during the dictation does not change it halfway.
+     */
+    fun style(): DictationStyle = DictationStyle.PLAIN
 }
 
 /**
@@ -312,13 +318,16 @@ class DictationController(
         }
         val id = ++current
         set(DictationUi(DictationPhase.CONNECTING))
-        val options = DictationOptions(
-            language = host.language(),
-            partials = host.livePartials(),
-            continuous = false,
-            maxSeconds = MAX_SECONDS,
+        val style = host.style()
+        val options = style.options(
+            DictationOptions(
+                language = host.language(),
+                partials = host.livePartials(),
+                continuous = false,
+                maxSeconds = MAX_SECONDS,
+            ),
         )
-        val started = engine.start(options, Session(id))
+        val started = engine.start(options, Session(id, style))
         val wait = engine.connectTimeoutMs()
         if (started && wait > 0 && id == current && ui.phase == DictationPhase.CONNECTING) timer.postDelayed(wait, noAnswer)
         // false: another dictation of this client is still shutting down, or the bind was refused. A refused bind also
@@ -326,7 +335,7 @@ class DictationController(
         if (!started && id == current && ui.phase == DictationPhase.CONNECTING) fail(DictationProblem.FAILED, id)
     }
 
-    private inner class Session(private val id: Int) : VoiceClient.Callback {
+    private inner class Session(private val id: Int, private val style: DictationStyle) : VoiceClient.Callback {
         private fun live() = id == current
 
         /** One dictation inserts one transcript: a repeated final event of this session is ignored. */
@@ -344,7 +353,8 @@ class DictationController(
 
         override fun onPartial(text: String) {
             if (!live() || !ui.busy || !host.livePartials()) return
-            val shown = if (text.length > MAX_PARTIAL) text.takeLast(MAX_PARTIAL) else text
+            val styled = style.text(text)
+            val shown = if (styled.length > MAX_PARTIAL) styled.takeLast(MAX_PARTIAL) else styled
             if (shown != ui.partial) set(ui.copy(partial = shown))
         }
 
@@ -355,7 +365,8 @@ class DictationController(
         override fun onFinal(text: String, language: String?, utterance: Int) {
             if (!live() || !ui.busy || finalHandled) return
             finalHandled = true
-            if (text.isNotBlank()) host.insert(text, language)
+            val styled = style.text(text)
+            if (styled.isNotBlank()) host.insert(styled, language)
             if (ui.partial.isNotEmpty()) set(ui.copy(partial = ""))
         }
 

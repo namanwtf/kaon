@@ -55,6 +55,9 @@ class DictationControllerTest {
         override fun onLevel(level: Float) { levels += level }
         val setups = ArrayList<DictationProblem>()
         override fun openVoiceSetup(problem: DictationProblem): Boolean { setups += problem; return true }
+        var style: DictationStyle = DictationStyle.PLAIN
+        var styles = 0
+        override fun style(): DictationStyle { styles++; return style }
     }
 
     private class FakeTimer : DictationTimer {
@@ -100,6 +103,62 @@ class DictationControllerTest {
         assertFalse(o.partials)
         assertFalse(o.continuous)
         assertEquals(DictationController.MAX_SECONDS, o.maxSeconds)
+    }
+
+    /** A style (the Hinglish layout's) that asks for English with a prompt and writes the text in capitals, to be seen. */
+    private class ShoutingStyle : DictationStyle {
+        override fun options(base: DictationOptions) = base.copy(language = "en", prompt = "p", textLanguage = "hinglish")
+        override fun text(transcript: String) = if (transcript == "drop") "" else transcript.uppercase()
+    }
+
+    @Test
+    fun withoutAStyleTheOptionsAndTheTextAreAsBefore() {
+        host.language = "hi"
+        listening()
+        val o = engine.options!!
+        assertEquals("hi", o.language)
+        assertNull(o.prompt)
+        assertNull(o.textLanguage)
+        cb.onPartial("कल मिलते")
+        assertEquals("कल मिलते", controller.ui.partial)
+        cb.onFinal("कल मिलते हैं।", "hi", 0)
+        assertEquals(listOf<Pair<String, String?>>("कल मिलते हैं।" to "hi"), host.inserted)
+    }
+
+    @Test
+    fun theStyleShapesTheOptionsThePartialsAndTheFinal() {
+        host.language = "hi"
+        host.style = ShoutingStyle()
+        listening()
+        val o = engine.options!!
+        assertEquals("en", o.language)
+        assertEquals("p", o.prompt)
+        assertEquals("hinglish", o.textLanguage)
+        assertEquals(DictationController.MAX_SECONDS, o.maxSeconds)
+        assertFalse(o.continuous)
+        cb.onPartial("kal milte")
+        assertEquals("KAL MILTE", controller.ui.partial)
+        cb.onFinal("kal milte hain.", "en", 0)
+        assertEquals(listOf<Pair<String, String?>>("KAL MILTE HAIN." to "en"), host.inserted)
+    }
+
+    @Test
+    fun aFinalTheStyleDropsInsertsNothing() {
+        host.style = ShoutingStyle()
+        listening()
+        cb.onFinal("drop", "en", 0)
+        assertTrue(host.inserted.isEmpty())
+    }
+
+    @Test
+    fun theStyleIsTakenOnceAtTheTap() {
+        listening()
+        assertEquals(1, host.styles)
+        host.style = ShoutingStyle() // the layout changed during the dictation
+        cb.onPartial("kal")
+        cb.onFinal("kal", "hi", 0)
+        assertEquals("kal", host.inserted.single().first)
+        assertEquals(1, host.styles)
     }
 
     @Test

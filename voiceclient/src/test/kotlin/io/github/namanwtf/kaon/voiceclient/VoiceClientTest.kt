@@ -260,6 +260,15 @@ class VoiceClientTest {
         assertEquals(true, DictationOptions().quietSpeech)
     }
 
+    @Test fun theTextLanguageRoundTripsAndIsLeftOutWhenNotSet() {
+        val hinglish = DictationOptions(language = "en", prompt = "haan bhai", textLanguage = "hinglish")
+        assertEquals(hinglish, DictationOptions.fromBundle(hinglish.toBundle()))
+        assertEquals("hinglish", hinglish.toBundle().getString(VoiceProtocol.KEY_TEXT_LANGUAGE))
+        // a keyboard that does not set it sends the same bundle as before the option existed
+        assertFalse(DictationOptions(language = "hi").toBundle().containsKey(VoiceProtocol.KEY_TEXT_LANGUAGE))
+        assertNull(DictationOptions.fromBundle(DictationOptions(language = "hi").toBundle()).textLanguage)
+    }
+
     @Test fun errorAndReasonCodesRoundTrip() {
         VoiceError.entries.forEach { assertEquals(it, VoiceError.fromCode(it.code)) }
         EndReason.entries.forEach { assertEquals(it, EndReason.fromCode(it.code)) }

@@ -108,7 +108,9 @@ shows a message whose **Set up** button opens the built-in setup.
 **Settings, Voice typing.** The speech model (not downloaded with **Download speech model**, downloading with a percentage and
 Cancel, on the phone with its size and **Remove speech model**, or why the last download stopped), a card with **Allow
 microphone** while Kaon may not use it, **Voice typing stopped working** with **Try again** after a crash, the three existing
-switches unchanged, the switch **Hear quieter speech** (on; see "Hearing quieter speech" below), and, below the speech model and only for people who have the add-on: while the model is not downloaded,
+switches unchanged, the switch **Hear quieter speech** (on; see "Hearing quieter speech" below), the choice **Write Hindi voice
+typing in** (*Latin letters*, the default, or *Devanagari*; it only matters on the Hinglish layout, see "Hinglish in Latin
+letters"), and, below the speech model and only for people who have the add-on: while the model is not downloaded,
 the switch **Use Kaon Voice for now** and the add-on's cards as in 0.1.6; once it is, a note that the add-on is no longer used with
 **Uninstall Kaon Voice** (it opens the add-on's page in Android's settings, where Uninstall is: an uninstall request from the
 app would need `REQUEST_DELETE_PACKAGES`). **Download add-on** is no longer offered to people who do not have it.
@@ -647,7 +649,9 @@ Modules:
 
 Client to service: `MSG_START` (replyTo + options bundle: `language` "auto" or an ISO 639-1 code, `partials`,
 `continuous`, `maxSeconds` 5..300, `threads` 0 = automatic, `prompt` optional, <= 200 chars, `quietSpeech` optional, missing
-means true: "Hear quieter speech", see "Built in"), `MSG_STOP` (finish the
+means true: "Hear quieter speech", see "Built in"; `textLanguage` optional: the language the clean-up treats the text as when it
+differs from the one the model was asked for, for example `hinglish` while the model is asked for `en`; a code that is not 2-8
+lowercase letters is ignored, missing means the model's language, as before), `MSG_STOP` (finish the
 current utterance now), `MSG_CANCEL` (discard), `MSG_QUERY_STATUS`.
 Service to client: `EVT_READY`, `EVT_SPEECH_START`, `EVT_LEVEL` (0..1, about 8 per second, for a mic animation),
 `EVT_PARTIAL`, `EVT_FINAL` (text, detected language, utterance index), `EVT_ERROR` (code, message), `EVT_ENDED`
@@ -888,16 +892,132 @@ model detect the language per utterance; a fixed code (`"hi"`, `"en"`) is faster
 phrases, so the keyboard should pass the active layout's language when it knows it.
 
 Honest limits: the **base** model is the smallest practical size. Accuracy is clearly lower than the `small` and
-`medium` models, particularly for Hindi, accented speech, noise and code-switching ("Hinglish" comes out in Devanagari
-or Latin script depending on how it is spoken; whisper does not transliterate on request). The import path exists so
+`medium` models, particularly for Hindi, accented speech, noise and code-switching (asked for `hi`, base mostly writes Urdu
+script; see "Hinglish in Latin letters" for how the Hinglish layout asks for Latin letters instead). The import path exists so
 a larger model can be used on phones that can afford it. Measured accuracy per language: not measured.
 
-**Voice typing on the Hinglish layout (`hi_latn_qwerty`) inserts Devanagari Hindi for now.** The layout's language is
-Hindi, so the model is asked for `hi`, and it writes Hindi in Devanagari, not in the Latin letters the layout types.
-Romanised dictation is not built: it would need a transliteration step after recognition (the rules of
-`tools/dicts/hinglish_rules.py` go from Devanagari to Latin letters, so a first version is possible), and the choice of
-spelling per word would have to be shown or learned, since Hinglish has no standard spelling. Until then, the text that
-dictation inserts on that layout is Devanagari.
+### Hinglish in Latin letters
+
+**What happens.** On the Hinglish layout (`hi_latn_qwerty`), voice typing writes Hindi in Latin letters, as people type it in
+chat ("kal milte hain"), and keeps English words in English ("meeting", "office"). Settings, Voice typing, **Write Hindi voice
+typing in**: *Latin letters* (the default) or *Devanagari*. Key `voice_hindi_script`, values `latin` / `devanagari`
+(`KaonPrefs.voiceHindiLatin`). *Devanagari* gives back exactly what 0.1.13 did. Every other layout is unchanged whatever the
+choice: the keyboard only changes anything when the active layout's language is Hindi and its script is Latin
+(`HinglishVoice.isHinglish`). The Hindi (Devanagari) layout still dictates with `hi`.
+
+**How.** `app/.../dictation/HinglishVoice.kt` gives the dictation a style (`DictationStyle`), taken once when the dictation
+starts (`DictationController.begin`). The plain style changes nothing. The Latin style does two things:
+
+1. **It asks the model for Latin letters.** It sends `language = "en"` with a short romanised Hinglish prompt
+   (`HinglishVoice.PROMPT`: "haan bhai, main theek hoon. tum kya kar rahe ho? kal office mein meeting hai.") and asks the
+   clean-up to treat the text as Hinglish (`textLanguage = "hinglish"`, which is English and Hindi fillers together). Whisper
+   writes text in the language it is told; told English and given a romanised example, base mostly writes what it hears in
+   Latin letters instead of translating it. A transcript that is the prompt word for word (Whisper sometimes repeats its
+   prompt on silence) is dropped.
+2. **It romanises whatever Devanagari is still there** (`voicecleanup/.../HinglishRomaniser.kt`). Each Devanagari word is looked
+   up in `assets/voice/hi-latn-voice.tsv` (7,545 words, 205 KB, about 75 KB gzipped in the APK), the spelling the Hinglish
+   dictionary prefers for that word, stored only where it differs from the rules; any other word is spelled by
+   `DevanagariRules`, a Kotlin port of `tools/dicts/hinglish_rules.py` (the same rules that built the dictionary; a test checks
+   the port against the Python's first choice for all 16,269 words of the dictionary). The danda becomes a full stop and
+   Devanagari digits become 0-9. Text without Devanagari is returned as it is. The table is read once, on the voice thread,
+   the first time a Hinglish dictation starts; until it is read, and if it cannot be read, the rules alone are used.
+
+With **Detect the language** on, the keyboard does not choose a language or a prompt (the model decides, as before), and only
+step 2 applies. Partial text and the final text are styled the same way. Nothing goes over the network and nothing runs
+between dictations; the table takes an estimated 1-2 MB of memory once read (7,545 pairs of short strings).
+
+**Why Latin by default on this layout.** The layout types Latin letters, its dictionary, suggestions and next words are Latin, and
+someone who chose it over the Hindi layout writes Hindi that way. Devanagari text in the middle of a chat typed in Latin letters
+is what people asked to stop. And base asked for `hi` mostly does not write Devanagari at all: it writes Urdu script (see
+below), which neither choice wants, so asking for Latin letters is also the more accurate request with this model.
+
+**Measured with real speech** (whisper.cpp v1.9.6 on a desktop CPU, `ggml-base-q5_1.bin`, the same parameters as the app's
+final pass: greedy, `no_context`, single segment, 4 threads; 11 recordings of Hindi speech, 7 different sentences, men and
+women, 3 s to 30 s; the recordings are not in the repository):
+
+| request | what base wrote |
+| --- | --- |
+| `hi` (0.1.13 on this layout) | **Urdu (Perso-Arabic) script for 9 of 11**, one mostly Latin, one mixed with Tamil script; one 8 s clip took 144 s (the decoder fell back to higher temperatures again and again) |
+| `hi` with a Devanagari prompt | mixed Devanagari, Urdu and Latin in the same sentence; several cut off |
+| `hi` with a romanised prompt | Latin for 4, Urdu or mixed for 7 |
+| `en`, no prompt | an **English translation** for 10 of 11 ("We all met in the evening and talked..."): the words said are lost |
+| `en` with a two-word romanised prompt | romanised Hindi for 7, an English translation for 3 |
+| `en` with `HinglishVoice.PROMPT` (shipped) | **romanised Hindi for 10 of 11**, English words kept in English ("settings", "personal details", "update address", "save button"); one (a 24 s customer-care message) came out as a shortened English translation |
+
+Examples, `en` with the shipped prompt: "sham ko ham sab milkar bhagi ce me deer tak bata karte te." (said: "shaam ko hum sab
+milkar bagiche mein der tak baatein karte the"); "man nishchit rupe se is mein madad kar sakti ho. bus app khole aur settings per
+press kare, fir personal details per jai." The words are recognised as well as base recognises Hindi, which is not very well; the
+spelling is Whisper's own, not the dictionary's, because no Devanagari is left for the romaniser to spell. Synthetic speech
+(espeak-ng Hindi) was tried first and is useless: base heard no words in it whatever was asked, and with a prompt it wrote
+the YouTube phrases it learned ("Plz subscribe and turn on the notifications").
+
+**The romaniser, measured on text** (`HinglishVoiceEvaluationTest`, run by `./gradlew :voicecleanup:test`): 30 development
+sentences (`tools/voice/hinglish/dev.tsv`) and 70 held-out sentences (`heldout.tsv`, 272 words, never used to choose anything),
+everyday chat written for Kaon (CC0): Devanagari as Whisper writes Hindi with English words, and how the sentence is typed in
+chat. Scored per word against the dictionary's own spelling (does the romaniser write what the Hinglish keyboard would
+suggest?) and against the chat spelling written by hand:
+
+| held-out | words like the dictionary | words like the chat line | whole sentences like the chat line |
+| --- | --- | --- | --- |
+| rules alone | 74.6 % | 69.9 % | 21.4 % |
+| rules + dictionary table (shipped) | **100.0 %** of 264 words the dictionary has | **86.4 %** | **54.3 %** |
+
+The development set: 100 % and 96.5 %. What is left on the held-out set is English words in Devanagari that the dictionary
+spells by rule because Dakshina has no spelling for them (मिनट "minat" for "minute", नंबर "nambar", प्रॉब्लम "problam",
+टेंशन "tenshan", लैपटॉप "laiptop"), standalone आ written "a" (as the dictionary spells it), and spelling variants of a
+language with no standard spelling. A hand-written table of English loanwords would fix the first group; it was not added,
+because the only list at hand was the held-out set.
+
+**Options that were compared** (the task: transliteration, prompting or both):
+
+* **Transliteration alone** (keep `hi`, romanise the Devanagari): would score as above on Devanagari, but base asked for `hi`
+  writes Urdu script for most speech, which no Devanagari romaniser can read; romanising Urdu script would need a second,
+  much harder table (Urdu script drops most vowels).
+* **Prompting alone** (`en` + prompt): Latin letters for all 11 recordings, but anything that still comes out in Devanagari
+  (with *Detect the language*, or a model that ignores the prompt) would be written as it came.
+* **Both (shipped)**: the request above, and the romaniser for any Devanagari that still appears, spelled as the dictionary
+  spells it.
+
+**Limits.** Speech in Hindi can still come out as an English translation (1 of the 11 recordings, a long formal one); turning the choice to *Devanagari* goes back to 0.1.13's request. The spelling of words Whisper writes in Latin
+letters itself is Whisper's, not the dictionary's. Proper nouns are spelled by rule. Not checked on a phone, and not checked by
+a native speaker beyond the sentences above.
+
+### A bigger model? (researched, not added)
+
+The question was whether a larger or better offline model is clearly worth offering as an optional download. It is not, today:
+
+| model | file | params | speed vs base | memory while dictating | Hindi | licence |
+| --- | --- | --- | --- | --- | --- | --- |
+| base q5_1 (shipped) | 57 MB | 74 M | 1x | +136 MB PSS peak (measured, see "Memory") | weak; asked for `hi`, writes Urdu script | MIT (weights and whisper.cpp) |
+| small q5_1 | 181 MB (190,085,487 bytes) | 244 M | about 3-4x slower (compute scales with the parameters; see below) | estimated +350-450 MB (not measured) | much better than base on Hindi in the Whisper paper's FLEURS tables (not measured here) | MIT |
+| medium q5_0 | about 515 MB | 769 M | about 10x slower | estimated over 1 GB | better again | MIT |
+| distil-whisper (small, medium, large) | | | 2-6x faster than the model it comes from | | **English only**: no Hindi | MIT |
+| Hindi fine-tunes of small/medium (community models on Hugging Face, for example trained on Common Voice Hindi) | as small/medium | | as small/medium | | better on read Hindi by their own model cards; trained to write **Devanagari only**, English words included | varies per model and could not be checked from here (Hugging Face is not reachable); the training data's licence matters too |
+
+* **Speed on a mid-range phone.** Not measured: there is no phone here, and the CI emulators emulate the CPU (base took 29 s for
+  a 3 s phrase on them, which says nothing about a phone). The planning estimate for base is 1.5-4 s for the final pass of a
+  short phrase on a recent mid-range phone with 4 threads (see "Latency and battery", also an estimate); scaled by the work per
+  pass, small would take about 5-12 s, which is too slow for dictation in a keyboard. Timing small here failed: on the shared, heavily loaded CPU of the
+  machine this was written on, small did not finish a 3.5 s recording within 300 s, while base took between 1 s and 105 s on the
+  same recording depending on the load, so no ratio from here means anything.
+* **Battery.** Energy follows compute: small spends about 3-4 times as much CPU per dictated phrase as base, all of it while
+  dictating; nothing between dictations either way.
+* **Accuracy for this feature.** A better Hindi model improves recognition, not the script: Whisper's Hindi and Urdu are the same
+  spoken language, so a larger multilingual model may also write Urdu script when asked for `hi` (not measured: small did not
+  finish here, see above), and the Hindi fine-tunes write Devanagari only, so the request and the romaniser above would still be
+  needed. What would matter most is recognising the words, and small would help there, at a
+  price most phones in the target range cannot pay while typing.
+* **Licence.** Whisper's weights and whisper.cpp are MIT, compatible with GPL-3.0. The ggml files are converted by whisper.cpp's
+  maintainers and published on Hugging Face under the same terms.
+* **Fit with the existing mechanism.** The download (`ModelDownloader`, "The download" above) fetches one speech model from the
+  `voice-models-1` release, pinned in `tools/voice/models.sha256`. A second model would need the release job to publish it, a pin
+  checked against the Hugging Face page (that host cannot be reached from where this was written, so the pin could not be
+  checked), a choice in Settings, a memory check before loading (a phone that cannot hold it would be killed, and the guard
+  would then switch voice typing off), and measurements on phones. People who want small today can already use it: **Import a
+  model file** in the add-on (see "Using a different model"), with the checksum shown before it is used.
+
+So base stays the only download, and the recommendation is to revisit when a phone measurement shows small finishing a short
+phrase in under about 3 s on a mid-range phone, or when a smaller multilingual model with good Hindi appears.
 
 ## Latency and battery (estimates, not measured)
 

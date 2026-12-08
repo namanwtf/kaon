@@ -45,8 +45,10 @@ import io.github.namanwtf.kaon.ui.components.PrefSwitchRow
 import io.github.namanwtf.kaon.ui.components.PrefsModel
 import io.github.namanwtf.kaon.ui.components.RowDivider
 import io.github.namanwtf.kaon.ui.components.SectionTitle
+import io.github.namanwtf.kaon.ui.components.SegmentedChoice
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
 import io.github.namanwtf.kaon.ui.components.SettingsScaffold
+import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.state.Credits
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.DictionaryNotice
@@ -102,6 +104,29 @@ private fun ColumnScope.VoiceSettingsSections(model: PrefsModel, @StringRes priv
         PrefSwitchRow(model, R.string.ui_voice_quiet_speech, KaonPrefs::voiceQuietSpeech, summary = R.string.ui_voice_quiet_speech_summary)
         RowDivider()
         PrefSwitchRow(model, R.string.ui_voice_auto_language, KaonPrefs::voiceAutoLanguage, summary = R.string.ui_voice_auto_language_summary)
+    }
+    // after 0.1.13: the script of Hindi dictated on the Hinglish layout (Devanagari gives 0.1.13 back)
+    SettingsGroup {
+        val scriptTitle = stringResource(R.string.ui_voice_hindi_script)
+        Column(
+            Modifier.settingAnchor(scriptTitle).padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(scriptTitle, style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.ui_voice_hindi_script_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SegmentedChoice(
+                options = listOf(
+                    true to stringResource(R.string.ui_voice_script_latin),
+                    false to stringResource(R.string.ui_voice_script_devanagari),
+                ),
+                selected = model.read { voiceHindiLatin },
+                onSelect = { model.prefs.voiceHindiLatin = it },
+            )
+        }
     }
     SectionTitle(stringResource(R.string.ui_voice_how_title))
     BodyNote(stringResource(R.string.ui_voice_how_body))

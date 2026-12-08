@@ -195,6 +195,10 @@
     <string name="ui_voice_quiet_speech_summary">Helps when your phone is not close to your mouth by making quiet speech louder before it is recognised.</string>
     <string name="ui_voice_auto_language">Detect the language</string>
     <string name="ui_voice_auto_language_summary">Let voice typing work out which language you speak, instead of using the keyboard\'s current language. Slower, and less sure for short phrases.</string>
+    <string name="ui_voice_hindi_script">Write Hindi voice typing in</string>
+    <string name="ui_voice_hindi_script_summary">On the Hinglish keyboard: Latin letters, as you type it (kal milte hain), or Devanagari (कल मिलते हैं).</string>
+    <string name="ui_voice_script_latin">Latin letters</string>
+    <string name="ui_voice_script_devanagari">Devanagari</string>
     <string name="ui_voice_how_title">How it works</string>
     <string name="ui_voice_how_body">Tap the microphone key, speak, and tap it again when you are done. The text is typed where the cursor is, and never sent for you. One backspace right after removes all of it. Nothing is dictated into a password field, and nothing from a dictation is learned in an incognito field.</string>
     <string name="ui_voice_privacy_title">Why it is a separate app</string>
