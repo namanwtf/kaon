@@ -1,5 +1,79 @@
 # Changelog
 
+## 0.1.12
+
+Kaon learns your typing habits: it leaves your chat shorthand alone, and it learns the typos you fix yourself. Everything
+that worked in 0.1.11 still works. Each new default has a setting that brings back the 0.1.11 behaviour, and a setting you
+chose yourself is kept. As before, nothing here has been tried on a real phone yet; it is checked by unit tests and by the
+emulators in CI.
+
+### Added (new defaults)
+
+- **Chat shorthand stays as you type it.** "gng", "idk", "rn", "nite", "u", Hinglish "krna" or "mjhe", French "cest" and
+  many more are no longer auto-corrected into another word ("hbu" used to become "hub", "nite" became "note"). The full
+  form ("going", "I don't know") is offered on the bar for you to tap. The list is curated, in
+  `app/src/main/assets/shorthand/shorthand.txt`, and covers English, Hinglish, French and Italian. Hinglish short forms
+  that 0.1.11 expanded by itself ("krna" to "karna") now wait for your tap.
+
+  Setting: Settings, Typing, **Leave chat shorthand as you type it** (on). Off is exactly 0.1.11.
+
+- **Kaon learns from your corrections.** When you fix the same typo by hand twice (backspace and retype, delete the word and
+  type another, or tap another word on the bar), Kaon corrects it for you from then on. Undo that correction twice and it
+  forgets it. A typo spelled like a real word in the language you are typing is only offered first on the bar, never
+  changed by itself. A short form you fix by hand ("abt" to "about") is learned the same way. A mistyped word you keep
+  fixing is forgotten from your learned words, but a word you type on purpose, and any name, never is.
+
+  Your corrections are listed in Settings, Privacy, **See what Kaon has learned**, under *Your corrections*, where you can
+  remove one or all of them. They are stored encrypted on the phone with your other learned words, follow *Never learn*
+  and incognito, and are cleared by *Clear learned words*. An export you ask for holds them in plain text, as it says.
+
+  Setting: Settings, Typing, **Learn from your corrections** (on). Off is exactly 0.1.11.
+
+### Privacy: names, emails, phone numbers and addresses
+
+- No correction is ever learned where either side is a name, an email address, a phone number, a web address, a number or a
+  postal address, nor from email, phone, address, name or password fields, incognito fields, or while *Never learn* is on.
+  The word you meant must be a word of one of your enabled languages, so a name typed in lower case is never learned
+  either.
+- A learned correction never changes a word in a personal-detail field, and never changes a name you have taught Kaon.
+- Switching between two similar names (Aman and Naman, Arun and Arjun) never makes Kaon forget either.
+- A personal detail that looks like a typo of one already learned (naman@gmial.com next to naman@gmail.com) now needs
+  three uses instead of two, and is always offered below the one you use more. This protection is on whatever the two new
+  settings are: it is the one deliberate difference from 0.1.11 with both switched off.
+
+### Fixed
+
+- "my wont" or "the wont" is no longer changed into "won't"; "I wont" still is.
+
+### Numbers
+
+On Kaon's benchmark, with a simulated person's own shorthand and typos and text never used for tuning (details in
+[docs/BENCHMARK.md](docs/BENCHMARK.md), "Typing habits"):
+
+- words left wrong: 7.4 % to 5.2 %;
+- shorthand wrongly changed: 12.1 % to 0 %;
+- a personal typo fixed by hand twice, right the next time: 0 % to 100 %;
+- right words wrongly changed: 1.92 % to 0.82 %.
+
+The main benchmark is unchanged except English auto-correct with heavy simulated slips, which loses a little (Kaon text
+7.29 % to 7.33 %, Common Voice 9.64 % to 9.70 %): a slip that happens to spell shorthand ("ur" for "it") is now left as
+typed.
+
+### The Kaon Voice add-on
+
+- Nothing changed in the add-on. It is released again as 0.1.12 so that its version matches the keyboard's.
+
+### Known limits
+
+- A slip that spells a shorthand word exactly is left as typed.
+- One-letter shorthand (u, r) shows its full form only in the last place on the bar.
+- Corrections into a word of another enabled language are learned only for languages with the same alphabet, while
+  *Careful auto-correct* or *Use where you tap to correct words* is on (the latter is on by default).
+- Russian dictionary words cannot be the typed side of a correction.
+- An older version of Kaon that rewrites your learned words drops the corrections.
+
+Details: [docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md) and [docs/PRIVACY.md](docs/PRIVACY.md).
+
 ## 0.1.11
 
 The split keyboard now really splits on the unfolded screen of a foldable. Everything that worked in 0.1.10 still works,
