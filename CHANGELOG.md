@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.13
+
+The split keyboard's empty middle is narrower, and you can choose how wide it is. Everything that worked in 0.1.12 still
+works, and the new default has a setting that brings back the 0.1.12 look. As before, nothing here has been tried on a
+real phone yet; it is checked by unit tests and by the emulators in CI.
+
+### Changed (new default)
+
+- **A narrower gap in the split keyboard, with bigger keys.** Each half is now about 41 % of the width, as on Gboard, so
+  the empty middle takes about a sixth of an unfolded inner screen instead of nearly a third.
+
+  Setting: Settings, Appearance, Split keyboard, **Space between the halves**: Narrow, Medium (the new default) or Wide.
+  - Medium: each half about 41 % of the width, at most 300 dp.
+  - Narrow: each half about 44 %, at most 340 dp, so the gap is about an eighth of an unfolded inner screen.
+  - Wide: exactly the split keyboard of 0.1.11 and 0.1.12.
+
+  On every size a tap just past a half's last key still types that key, the middle of the gap stays empty, swipe typing
+  works across the gap, and what Kaon has learned about your taps carries over between the sizes. A whole keyboard, a
+  phone and the cover screen are not affected.
+
+Details: [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).
+
+### The Kaon Voice add-on
+
+- Nothing changed in the add-on. It is released again as 0.1.13 so that its version matches the keyboard's.
+
+### Known limits
+
+- How each size feels under your thumbs still needs your phone.
+
 ## 0.1.12
 
 Kaon learns your typing habits: it leaves your chat shorthand alone, and it learns the typos you fix yourself. Everything
