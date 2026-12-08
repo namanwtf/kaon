@@ -9,10 +9,13 @@ import kotlin.test.assertTrue
 /**
  * How well Devanagari transcripts come out in chat Hinglish (docs/VOICE.md, "Hinglish in Latin letters"). The sentences are
  * tools/voice/hinglish/heldout.tsv: Devanagari as speech recognition writes Hindi speech, and how the sentence is typed in
- * chat. Nothing was tuned on them. Two references:
- *  - the dictionary: how Kaon's Hinglish dictionary spells each word (the words of its Hindi list only);
- *  - chat: the spelling written next to each sentence, one per word.
- * Two romanisers: the dictionary's rules alone, and the rules with the table the keyboard ships.
+ * chat. Nothing was tuned on them. The measurement is against chat: the spelling written next to each sentence, one per
+ * word. Two romanisers: the dictionary's rules alone, and the rules with the table the keyboard ships.
+ *
+ * "Same as the dictionary" (the words of the dictionary's Hindi list only) is not a measurement: the table holds the
+ * dictionary's spelling of every word where it differs from the rules, so with the table it is 100 % by construction. It is
+ * kept as a consistency check (the shipped table, its reader and the rules agree), and for the rules alone it says how many
+ * words the table changes.
  */
 class HinglishVoiceEvaluationTest {
 
@@ -35,8 +38,8 @@ class HinglishVoiceEvaluationTest {
         val dictMisses = ArrayList<String>()
         fun pct(a: Int, b: Int) = if (b == 0) "-" else "%.1f %%".format(100.0 * a / b)
         override fun toString() =
-            "$name: dictionary ${pct(dictRight, dictWords)} of $dictWords words, chat ${pct(chatRight, words)} of $words words, " +
-                "sentences ${pct(sentencesRight, sentences)} of $sentences"
+            "$name: chat ${pct(chatRight, words)} of $words words, sentences ${pct(sentencesRight, sentences)} of $sentences " +
+                "(same as the dictionary: ${pct(dictRight, dictWords)} of $dictWords words)"
     }
 
     private fun sentences(file: String): List<Pair<List<String>, List<String>>> =
@@ -82,8 +85,8 @@ class HinglishVoiceEvaluationTest {
         println("HINGLISH $rules")
         println("HINGLISH $both")
         println("HINGLISH misses (rules and table): ${both.misses.joinToString("; ")}")
-        // with the table every word of the list is spelled as the dictionary spells it
-        assertEquals(emptyList(), both.dictMisses)
+        // consistency, not a measurement: with the table every word of the list comes out as the dictionary spells it
+        assertEquals(emptyList(), both.dictMisses, "the shipped table and the rules disagree with the dictionary")
         assertTrue(both.chatRight > rules.chatRight, "the table helps: $both / $rules")
         assertTrue(both.chatRight * 100 >= both.words * 75, "$both")
     }
@@ -94,7 +97,7 @@ class HinglishVoiceEvaluationTest {
         val both = score(DEV, "rules and table") { withTable.word(it) }
         println("HINGLISH dev: $both")
         println("HINGLISH dev misses: ${both.misses.joinToString("; ")}")
-        assertEquals(emptyList(), both.dictMisses)
+        assertEquals(emptyList(), both.dictMisses, "consistency: the shipped table and the rules disagree with the dictionary")
     }
 
     private companion object {

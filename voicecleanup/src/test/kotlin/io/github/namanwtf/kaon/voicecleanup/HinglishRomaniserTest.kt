@@ -52,6 +52,50 @@ class HinglishRomaniserTest {
     }
 
     @Test
+    fun aDandaIsAFullStopOnItsWordWithASpaceAfterItBeforeAWord() {
+        assertEquals("Hai.", r.romanise("है ।"))
+        assertEquals("Kal milte hain. Phone karo.", r.romanise("कल मिलते हैं । फोन करो ।"))
+        assertEquals("Kal. Parson.", r.romanise("कल।परसों।"))
+        assertEquals("Hai. 5 baje", r.romanise("है।5 बजे"))
+        assertEquals("Hai.\n", r.romanise("है।\n"))
+    }
+
+    @Test
+    fun aJoinerInFrontOfAWordIsDroppedAndOneInAnEmojiIsKept() {
+        assertEquals("Kal", r.romanise("\u200Dकल"))
+        assertEquals("Kal", r.romanise("\u200Cकल"))
+        val family = "\uD83D\uDC68\u200D\uD83D\uDC69"
+        assertEquals("$family kal", r.romanise("$family कल"))
+    }
+
+    @Test
+    fun vedicAndExtendedSignsArePartOfTheWordAndLeftOutOfItsSpelling() {
+        assertEquals("Kal milte hain.", r.romanise("क\u1CDAल मिलते हैं।"))
+        assertEquals("Kal", r.romanise("कल\uA8E0"))
+        assertEquals("", r.word("\u1CDA"))
+    }
+
+    @Test
+    fun aDevanagariWordGluedToALatinOneIsTwoWords() {
+        assertEquals("Meeting mein hai", r.romanise("Meetingमें है"))
+        assertEquals("Kal meeting hai", r.romanise("कलmeeting है"))
+        assertEquals("5 baje", r.romanise("5 बजे"))
+    }
+
+    @Test
+    fun theCandraAAndTheInvertedCandrabinduAreRead() {
+        assertEquals("ap", r.word("\u0972प"))
+        assertEquals(r.word("हँस"), r.word("ह\u0900स"))
+    }
+
+    @Test
+    fun urduLettersAreLeftAsTheyAre() {
+        val urdu = "\u06A9\u0644 \u0645\u0644\u062A\u06D2"
+        assertEquals(urdu, r.romanise(urdu))
+        assertEquals("$urdu kal", r.romanise("$urdu कल"))
+    }
+
+    @Test
     fun aWordTheRulesCannotReadStaysInDevanagari() {
         assertEquals("ॐ", r.word("ॐ"))
         assertEquals("Om ॐ shaanti", r.romanise("Om ॐ शांति"))

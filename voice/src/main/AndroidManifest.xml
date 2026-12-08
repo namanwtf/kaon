@@ -27,7 +27,12 @@
         <service
             android:name=".service.VoiceService"
             android:exported="true"
-            tools:ignore="ExportedService" />
+            tools:ignore="ExportedService">
+            <!-- reads the dictation option textLanguage (VoiceProtocol.META_TEXT_LANGUAGE); the add-on of 0.1.13 does not -->
+            <meta-data
+                android:name="io.github.namanwtf.kaon.voice.TEXT_LANGUAGE"
+                android:value="true" />
+        </service>
 
         <activity
             android:name=".ui.OnboardingActivity"

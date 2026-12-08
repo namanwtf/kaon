@@ -44,18 +44,26 @@ class HinglishVoiceTest {
 
     @Test
     fun theModelIsAskedForLatinLettersWithThePromptAndTheRestIsKept() {
-        val o = voice().style("hi-Latn-IN", "latin", latin = true, autoLanguage = false).options(base)
+        val o = voice().style("hi-Latn-IN", "latin", latin = true, autoLanguage = false).options(base, readsTextLanguage = true)
         assertEquals(base.copy(language = "en", prompt = HinglishVoice.PROMPT, textLanguage = "hinglish"), o)
         assertTrue(HinglishVoice.PROMPT.length <= 200, "the protocol's limit for a prompt")
         assertTrue(HinglishVoice.PROMPT.all { it.code < 128 }, "the prompt is in Latin letters")
     }
 
     @Test
+    fun anEngineThatIgnoresTheTextLanguageGetsTheRequestOf0113AndOnlyTheTextIsWrittenInLatinLetters() {
+        // the Kaon Voice add-on of 0.1.13 would clean English-tagged Hinglish as English: it is asked for Hindi, as before
+        val style = voice().style("hi-Latn-IN", "latin", latin = true, autoLanguage = false)
+        assertEquals(base, style.options(base, readsTextLanguage = false))
+        assertEquals("Kal meeting hai.", style.text("कल मीटिंग है।"))
+    }
+
+    @Test
     fun withDetectTheLanguageOnTheModelIsAskedAsTheUserChoseAndOnlyTheTextIsWrittenInLatinLetters() {
         val style = voice().style("hi-Latn-IN", "latin", latin = true, autoLanguage = true)
         val auto = base.copy(language = "auto")
-        assertEquals(auto, style.options(auto))
-        assertNull(style.options(auto).prompt)
+        assertEquals(auto, style.options(auto, readsTextLanguage = true))
+        assertNull(style.options(auto, readsTextLanguage = true).prompt)
         assertEquals("Meeting kal hai.", style.text("मीटिंग कल है।"))
     }
 
@@ -91,16 +99,68 @@ class HinglishVoiceTest {
         assertEquals(2, tries)
     }
 
+    private val latin get() = voice().style("hi-Latn-IN", "latin", latin = true, autoLanguage = false)
+
     @Test
-    fun theWholePromptComingBackIsDroppedButItsWordsAreNot() {
-        val style = voice().style("hi-Latn-IN", "latin", latin = true, autoLanguage = false)
-        assertEquals("", style.text(HinglishVoice.PROMPT))
-        assertEquals("", style.text("Haan bhai, main theek hoon. Tum kya kar rahe ho? Kal office mein meeting hai."))
-        assertEquals("Tum kya kar rahe ho?", style.text("Tum kya kar rahe ho?"))
-        assertEquals("Haan bhai, main theek hoon.", style.text("Haan bhai, main theek hoon."))
-        // with "Detect the language" on there is no prompt, so nothing is dropped
-        val auto = voice().style("hi-Latn-IN", "latin", latin = true, autoLanguage = true)
-        assertEquals(HinglishVoice.PROMPT, auto.text(HinglishVoice.PROMPT))
+    fun theWholePromptComingBackIsDropped() {
+        assertEquals("", latin.text(HinglishVoice.PROMPT))
+        assertEquals("", latin.text("Yeh Hindi aur English mein likha hai, jaise chat mein likhte hain. Kuch words English mein hi rehte hain."))
+        // twice, as Whisper sometimes writes it
+        assertEquals("", latin.text("${HinglishVoice.PROMPT} ${HinglishVoice.PROMPT}"))
+    }
+
+    @Test
+    fun theLastSentenceOrTheLastSentencesOfThePromptAreDropped() {
+        assertEquals("", latin.text("Kuch words English mein hi rehte hain."))
+        assertEquals("", latin.text("Jaise chat mein likhte hain. Kuch words English mein hi rehte hain."))
+        assertEquals("", latin.text("jaise chat mein likhte hain kuch words english mein hi rehte hain"))
+    }
+
+    @Test
+    fun anySentenceOrClauseOfThePromptOnItsOwnIsDropped() {
+        assertEquals("", latin.text("Yeh Hindi aur English mein likha hai."))
+        assertEquals("", latin.text("Jaise chat mein likhte hain."))
+        assertEquals("", latin.text("Yeh Hindi aur English mein likha hai. Kuch words English mein hi rehte hain."))
+    }
+
+    @Test
+    fun theEndOfThePromptCutMidSentenceIsDropped() {
+        assertEquals("", latin.text("English mein hi rehte hain."))
+        assertEquals("", latin.text("words English mein hi rehte hain"))
+    }
+
+    @Test
+    fun anEchoInOtherSpellingsOrInDevanagariIsDropped() {
+        assertEquals("", latin.text("Kuchh words English me hi rehte hai."))
+        assertEquals("", latin.text("Ye Hindi aur English me likha he, jaise chat me likhte hai."))
+        assertEquals("", latin.text("कुछ words English में ही रहते हैं।"))
+        assertEquals("", latin.text("KUCH WORDS ENGLISH MEIN HI REHTE HAIN!"))
+    }
+
+    @Test
+    fun wordsOfThePromptInsideAnythingElseAreKept() {
+        assertEquals("Kuch words English mein bolo.", latin.text("Kuch words English mein bolo."))
+        assertEquals("Rehte hain.", latin.text("Rehte hain."))
+        assertEquals("Mein likhte hain.", latin.text("Mein likhte hain."))
+        assertEquals("Hi rehte hain", latin.text("Hi rehte hain")) // three words: too short to be sure
+        assertEquals("Haan. Kuch words English mein hi rehte hain.", latin.text("Haan. Kuch words English mein hi rehte hain."))
+        assertEquals("Chat mein likhte hain.", latin.text("Chat mein likhte hain."))
+        assertEquals("Kal milte hain.", latin.text("Kal milte hain."))
+    }
+
+    @Test
+    fun spellingsOfOneWordFoldTogetherForTheComparisonOnly() {
+        for ((a, b) in listOf("theek" to "thik", "mein" to "me", "hain" to "hai", "hai" to "he", "yeh" to "ye", "kuchh" to "kuch", "accha" to "acha", "rehte" to "rahte")) {
+            assertEquals(HinglishVoice.fold(a), HinglishVoice.fold(b), "$a / $b")
+        }
+        assertTrue(HinglishVoice.fold("kal") != HinglishVoice.fold("kaam"))
+        assertTrue(HinglishVoice.fold("words") != HinglishVoice.fold("word"))
+    }
+
+    @Test
+    fun theOldPromptIsNoLongerAnEcho() {
+        // 0.1.13 had no prompt on this layout; the first version of this feature had a sendable one. Its words are text now.
+        assertEquals("Kal office mein meeting hai.", latin.text("Kal office mein meeting hai."))
     }
 
     @Test

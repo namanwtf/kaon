@@ -14,8 +14,9 @@ Writes:
   as tools/dicts/build_hinglish.py computes it for hi-latn.kdic (the rules mixed with what native speakers wrote in
   Dakshina, and the hand-written chat spellings): the same data, so it is under the same licence, CC BY-SA 4.0 (see
   tools/dicts/hinglish/README.md and app/src/main/assets/dicts/NOTICE.txt).
-* voicecleanup/src/test/resources/hinglish/rules_top1.tsv.gz: every other word of the list with the rules' spelling, which
-  the Kotlin port of the rules must reproduce (DevanagariRulesTest).
+* voicecleanup/src/test/resources/hinglish/rules_top1.tsv.gz: every word of the list (the table's words too) with the rules'
+  first choice, empty where the rules give none, which the Kotlin port of the rules must reproduce (DevanagariRulesTest).
+  Words with the dictionary's Hindi spellings, so under the same licence as the table (see README.md beside it).
 
 Nothing here reads the sentences of tools/voice/hinglish/ (dev.tsv, heldout.tsv): they are only used to measure.
 """
@@ -69,8 +70,7 @@ def main():
         top = rules[0][0] if rules else None
         if top != best:
             table.append((w, best))
-        else:
-            fixture.append((w, top))
+        fixture.append((w, top or ""))
     os.makedirs(os.path.dirname(TABLE), exist_ok=True)
     with open(TABLE, "w", encoding="utf-8", newline="\n") as f:
         f.write(HEADER)
@@ -82,7 +82,7 @@ def main():
         # mtime 0: the same input gives the same bytes
         with gzip.GzipFile(fileobj=f, mode="wb", mtime=0, filename="") as g:
             g.write(body)
-    print("table: %d words (%d bytes), rules: %d words" % (len(table), os.path.getsize(TABLE), len(fixture)))
+    print("table: %d words (%d bytes), rules fixture: %d words" % (len(table), os.path.getsize(TABLE), len(fixture)))
     return 0
 
 

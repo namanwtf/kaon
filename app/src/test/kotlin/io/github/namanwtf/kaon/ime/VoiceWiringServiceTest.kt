@@ -54,12 +54,22 @@ class VoiceWiringServiceTest {
     private lateinit var keyboard: KeyboardView
     private lateinit var strip: SuggestionStripView
 
-    private fun install(pkg: String, sig: String = signature) {
+    private fun install(pkg: String, sig: String = signature, readsTextLanguage: Boolean = false) {
+        val appInfo = ApplicationInfo().apply { packageName = pkg; uid = Process.myUid() }
         val info = PackageInfo().apply {
             packageName = pkg
-            applicationInfo = ApplicationInfo().apply { packageName = pkg; uid = Process.myUid() }
+            applicationInfo = appInfo
             @Suppress("DEPRECATION")
             signatures = arrayOf(Signature(sig))
+            if (readsTextLanguage) {
+                // an add-on newer than 0.1.13: its service says it reads the dictation's text language
+                services = arrayOf(android.content.pm.ServiceInfo().apply {
+                    name = VoiceProtocol.SERVICE_CLASS
+                    packageName = pkg
+                    applicationInfo = appInfo
+                    metaData = Bundle().apply { putBoolean(VoiceProtocol.META_TEXT_LANGUAGE, true) }
+                })
+            }
         }
         shadowOf(app.packageManager).installPackage(info)
     }
@@ -379,9 +389,13 @@ class VoiceWiringServiceTest {
     private class FakeAddon {
         var client: Messenger? = null
         val received = ArrayList<Int>()
+        var startOptions: Bundle? = null
         val binder = Messenger(Handler(Looper.getMainLooper()) { msg ->
             received += msg.what
-            if (msg.what == VoiceProtocol.MSG_START) client = msg.replyTo
+            if (msg.what == VoiceProtocol.MSG_START) {
+                client = msg.replyTo
+                startOptions = Bundle(msg.data)
+            }
             true
         }).binder
 
@@ -396,9 +410,9 @@ class VoiceWiringServiceTest {
      * An add-on that answers. Changed on purpose: while the model is missing the add-on is used only when the user chose
      * "Use the Kaon Voice app for now" ([chosen]); before, an installed add-on was always used then.
      */
-    private fun withFakeAddon(chosen: Boolean = true): FakeAddon {
+    private fun withFakeAddon(chosen: Boolean = true, readsTextLanguage: Boolean = false): FakeAddon {
         KaonPrefs.from(app).voiceUseAddon = chosen
-        install(VoiceProtocol.ADDON_PACKAGE)
+        install(VoiceProtocol.ADDON_PACKAGE, readsTextLanguage = readsTextLanguage)
         val fake = FakeAddon()
         shadowOf(app).setComponentNameAndServiceForBindService(ComponentName(VoiceProtocol.ADDON_PACKAGE, VoiceProtocol.SERVICE_CLASS), fake.binder)
         return fake
@@ -423,6 +437,86 @@ class VoiceWiringServiceTest {
         idle()
         assertEquals("hello wor", strip.voice?.text)
         assertTrue(strip.voice!!.transcript)
+    }
+
+    // ---- the Hinglish layout: the service hands the dictation its style (HinglishVoice) ----
+
+    private fun hinglish(latin: Boolean = true) {
+        val prefs = KaonPrefs.from(app)
+        prefs.enabledLayouts = listOf("hi_latn_qwerty")
+        prefs.currentLayout = "hi_latn_qwerty"
+        prefs.voiceHindiLatin = latin
+    }
+
+    private fun startOptionsOfATap(addon: FakeAddon): Bundle {
+        startService()
+        keyboard.listener!!.onMic()
+        idle()
+        return assertNotNull(addon.startOptions, "the add-on got no start")
+    }
+
+    @Test
+    fun onTheHinglishLayoutAnAddonThatReadsTheTextLanguageIsAskedForLatinLetters() {
+        hinglish()
+        val addon = withFakeAddon(readsTextLanguage = true)
+        val o = startOptionsOfATap(addon)
+        assertEquals("en", o.getString(VoiceProtocol.KEY_LANGUAGE))
+        assertEquals(io.github.namanwtf.kaon.dictation.HinglishVoice.PROMPT, o.getString(VoiceProtocol.KEY_PROMPT))
+        assertEquals("hinglish", o.getString(VoiceProtocol.KEY_TEXT_LANGUAGE))
+        addon.send(VoiceProtocol.EVT_READY)
+        addon.send(VoiceProtocol.EVT_PARTIAL) { putString(VoiceProtocol.KEY_TEXT, "\u0915\u0932 \u092E\u093F\u0932\u0924\u0947") }
+        idle()
+        assertEquals("Kal milte", strip.voice?.text, "Devanagari that still comes is shown in Latin letters")
+    }
+
+    @Test
+    fun onTheHinglishLayoutTheAddonOf0113GetsTheRequestOf0113() {
+        hinglish()
+        val addon = withFakeAddon(readsTextLanguage = false)
+        val o = startOptionsOfATap(addon)
+        assertEquals("hi", o.getString(VoiceProtocol.KEY_LANGUAGE))
+        assertNull(o.getString(VoiceProtocol.KEY_PROMPT))
+        assertFalse(o.containsKey(VoiceProtocol.KEY_TEXT_LANGUAGE))
+        addon.send(VoiceProtocol.EVT_READY)
+        addon.send(VoiceProtocol.EVT_PARTIAL) { putString(VoiceProtocol.KEY_TEXT, "\u0915\u0932 \u092E\u093F\u0932\u0924\u0947") }
+        idle()
+        assertEquals("Kal milte", strip.voice?.text, "the text is still written in Latin letters")
+    }
+
+    @Test
+    fun withDevanagariChosenTheHinglishLayoutDictatesAs0113() {
+        hinglish(latin = false)
+        val addon = withFakeAddon(readsTextLanguage = true)
+        val o = startOptionsOfATap(addon)
+        assertEquals("hi", o.getString(VoiceProtocol.KEY_LANGUAGE))
+        assertNull(o.getString(VoiceProtocol.KEY_PROMPT))
+        assertFalse(o.containsKey(VoiceProtocol.KEY_TEXT_LANGUAGE))
+        addon.send(VoiceProtocol.EVT_READY)
+        addon.send(VoiceProtocol.EVT_PARTIAL) { putString(VoiceProtocol.KEY_TEXT, "\u0915\u0932") }
+        idle()
+        assertEquals("\u0915\u0932", strip.voice?.text)
+    }
+
+    @Test
+    fun anotherLayoutDictatesAs0113WhateverTheHindiChoice() {
+        val addon = withFakeAddon(readsTextLanguage = true)
+        val o = startOptionsOfATap(addon)
+        assertEquals("en", o.getString(VoiceProtocol.KEY_LANGUAGE))
+        assertNull(o.getString(VoiceProtocol.KEY_PROMPT))
+        assertFalse(o.containsKey(VoiceProtocol.KEY_TEXT_LANGUAGE))
+    }
+
+    @Test
+    fun thePromptComingBackOnTheHinglishLayoutTypesNothingAndSaysNothingWasHeard() {
+        hinglish()
+        val addon = withFakeAddon(readsTextLanguage = true)
+        startOptionsOfATap(addon)
+        addon.send(VoiceProtocol.EVT_READY)
+        addon.send(VoiceProtocol.EVT_FINAL) { putString(VoiceProtocol.KEY_TEXT, "Kuch words English mein hi rehte hain.") }
+        addon.send(VoiceProtocol.EVT_ENDED) { putInt(VoiceProtocol.KEY_REASON, 0) }
+        idle()
+        assertNotNull(strip.voice, "the strip says why nothing was typed")
+        assertEquals(service.getString(io.github.namanwtf.kaon.R.string.voice_problem_no_speech), strip.voice?.text)
     }
 
     @Test

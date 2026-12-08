@@ -1,6 +1,7 @@
 # Hinglish voice typing: held-out sentences (written for Kaon, CC0). Devanagari as Whisper writes Hindi speech (language
 # "hi": English words in Devanagari too), then how the sentence is typed in chat. Never used for tuning: the romaniser is
-# only measured on them (tools/voice/hinglish_eval.py, docs/VOICE.md).
+# only measured on them (voicecleanup/src/test/kotlin/io/github/namanwtf/kaon/voicecleanup/HinglishVoiceEvaluationTest.kt,
+# docs/VOICE.md).
 तुम कब आ रहे हो	tum kab aa rahe ho
 मैं पाँच मिनट में पहुँच जाऊँगा	main paanch minute mein pahunch jaunga
 आज बहुत गर्मी है	aaj bahut garmi hai

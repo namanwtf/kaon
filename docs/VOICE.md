@@ -650,9 +650,17 @@ Modules:
 Client to service: `MSG_START` (replyTo + options bundle: `language` "auto" or an ISO 639-1 code, `partials`,
 `continuous`, `maxSeconds` 5..300, `threads` 0 = automatic, `prompt` optional, <= 200 chars, `quietSpeech` optional, missing
 means true: "Hear quieter speech", see "Built in"; `textLanguage` optional: the language the clean-up treats the text as when it
-differs from the one the model was asked for, for example `hinglish` while the model is asked for `en`; a code that is not 2-8
-lowercase letters is ignored, missing means the model's language, as before), `MSG_STOP` (finish the
+differs from the one the model was asked for, for example `hinglish` while the model is asked for `en`; a value that does not
+match `^[a-z]{2,8}(-[a-z]{2,4})?$` (2 to 8 lower-case letters, optionally a hyphen and 2 to 4 more) is ignored, and missing
+means the model's language, as before), `MSG_STOP` (finish the
 current utterance now), `MSG_CANCEL` (discard), `MSG_QUERY_STATUS`.
+**Which add-on reads `textLanguage`.** An add-on that does not know an option ignores it, so for `textLanguage` the keyboard
+asks first: the add-on's service carries `<meta-data android:name="io.github.namanwtf.kaon.voice.TEXT_LANGUAGE"
+android:value="true"/>` (`VoiceProtocol.META_TEXT_LANGUAGE`, in `voice/src/main/AndroidManifest.xml`), and the keyboard reads it
+from the package manager before a dictation (`VoiceClient.readsTextLanguage`; no round trip, no new message, the protocol
+version stays 1). The add-on of 0.1.13 and older has no such entry, so on the Hinglish layout it is sent exactly 0.1.13's
+request; the built-in engine always reads it.
+
 Service to client: `EVT_READY`, `EVT_SPEECH_START`, `EVT_LEVEL` (0..1, about 8 per second, for a mic animation),
 `EVT_PARTIAL`, `EVT_FINAL` (text, detected language, utterance index), `EVT_ERROR` (code, message), `EVT_ENDED`
 (always last, with a reason), `EVT_STATUS`. Codes are in `VoiceProtocol.kt`, `VoiceError` and `EndReason`.
@@ -909,21 +917,37 @@ choice: the keyboard only changes anything when the active layout's language is 
 starts (`DictationController.begin`). The plain style changes nothing. The Latin style does two things:
 
 1. **It asks the model for Latin letters.** It sends `language = "en"` with a short romanised Hinglish prompt
-   (`HinglishVoice.PROMPT`: "haan bhai, main theek hoon. tum kya kar rahe ho? kal office mein meeting hai.") and asks the
-   clean-up to treat the text as Hinglish (`textLanguage = "hinglish"`, which is English and Hindi fillers together). Whisper
-   writes text in the language it is told; told English and given a romanised example, base mostly writes what it hears in
-   Latin letters instead of translating it. A transcript that is the prompt word for word (Whisper sometimes repeats its
-   prompt on silence) is dropped.
+   (`HinglishVoice.PROMPT`: "yeh Hindi aur English mein likha hai, jaise chat mein likhte hain. kuch words English mein hi
+   rehte hain.") and asks the clean-up to treat the text as Hinglish (`textLanguage = "hinglish"`, which is English and Hindi
+   fillers together). Whisper writes text in the language it is told; told English and given a romanised example, base mostly
+   writes what it hears in Latin letters instead of translating it. This happens only when the engine in use reads
+   `textLanguage` (`DictationEngine.readsTextLanguage`): the built-in engine always, the Kaon Voice add-on only when its
+   service declares it (see "Protocol"). The add-on of 0.1.13 ignores `textLanguage` and would clean the English-tagged text
+   as English, without its Hindi clean-up, so it gets 0.1.13's request (`hi`, no prompt) and only step 2 applies.
 2. **It romanises whatever Devanagari is still there** (`voicecleanup/.../HinglishRomaniser.kt`). Each Devanagari word is looked
    up in `assets/voice/hi-latn-voice.tsv` (7,545 words, 205 KB, about 75 KB gzipped in the APK), the spelling the Hinglish
    dictionary prefers for that word, stored only where it differs from the rules; any other word is spelled by
    `DevanagariRules`, a Kotlin port of `tools/dicts/hinglish_rules.py` (the same rules that built the dictionary; a test checks
-   the port against the Python's first choice for all 16,269 words of the dictionary). The danda becomes a full stop and
-   Devanagari digits become 0-9. Text without Devanagari is returned as it is. The table is read once, on the voice thread,
-   the first time a Hinglish dictation starts; until it is read, and if it cannot be read, the rules alone are used.
+   the port against the Python's first choice for all 23,814 words of the dictionary's Hindi list, the table's words
+   included). The danda becomes a full stop on the word before it, with a space after it when a word follows; Devanagari
+   digits become 0-9; a Devanagari word glued to a Latin one ("meetingमें") becomes two words; joiners, Vedic signs
+   (U+1CD0-1CFF) and Devanagari Extended signs (U+A8E0-A8FF) are left out of a word's spelling, ॲ is read as अ and ऀ as ँ.
+   Text without Devanagari is returned as it is, and so are other scripts: **Urdu (Perso-Arabic) letters, which base writes
+   for Hindi speech asked for `hi` (with *Detect the language*, or with the add-on of 0.1.13), are left as they are**. The
+   table is read once, on the `kaon-voice-io` executor (`VoiceReadiness.IO`), the first time a Hinglish dictation starts;
+   until it is read, and if it cannot be read, the rules alone are used.
+3. **It drops the prompt coming back.** On noise, a cough or silence Whisper can write its prompt again instead of what was
+   said. A transcript made only of the prompt's own pieces is not typed (`HinglishVoice.isEcho`): whole clauses or sentences
+   of it, alone, in a row or repeated, or its last words cut mid-sentence (4 words or more), compared after step 2 (so an echo
+   in Devanagari is caught) in any capitals and punctuation, with the spellings of one word folded together ("hain", "hai",
+   "he"; "mein", "me"; "kuchh", "kuch"; "rehte", "rahte"). A dictation that ends with only such a final says "Did not hear
+   anything. Tap the mic to try again.", as for silence (`DictationController`: a final the style drops ends as `NO_SPEECH`). The prompt itself was chosen
+   to say nothing anyone would send (it describes how the text is written), so an echo the check misses is not a message:
+   the first version of this feature had "kal office mein meeting hai" in it, which reads like a real message when it comes
+   back. Words of the prompt inside other speech are kept ("kuch words English mein bolo").
 
 With **Detect the language** on, the keyboard does not choose a language or a prompt (the model decides, as before), and only
-step 2 applies. Partial text and the final text are styled the same way. Nothing goes over the network and nothing runs
+steps 2 and 3 apply. Partial text and the final text are styled the same way. Nothing goes over the network and nothing runs
 between dictations; the table takes an estimated 1-2 MB of memory once read (7,545 pairs of short strings).
 
 **Why Latin by default on this layout.** The layout types Latin letters, its dictionary, suggestions and next words are Latin, and
@@ -942,9 +966,15 @@ women, 3 s to 30 s; the recordings are not in the repository):
 | `hi` with a romanised prompt | Latin for 4, Urdu or mixed for 7 |
 | `en`, no prompt | an **English translation** for 10 of 11 ("We all met in the evening and talked..."): the words said are lost |
 | `en` with a two-word romanised prompt | romanised Hindi for 7, an English translation for 3 |
-| `en` with `HinglishVoice.PROMPT` (shipped) | **romanised Hindi for 10 of 11**, English words kept in English ("settings", "personal details", "update address", "save button"); one (a 24 s customer-care message) came out as a shortened English translation |
+| `en` with the first prompt ("haan bhai, main theek hoon. tum kya kar rahe ho? kal office mein meeting hai.") | **romanised Hindi for 10 of 11**, English words kept in English ("settings", "personal details", "update address", "save button"); one (a 24 s customer-care message) came out as a shortened English translation |
 
-Examples, `en` with the shipped prompt: "sham ko ham sab milkar bhagi ce me deer tak bata karte te." (said: "shaam ko hum sab
+**The shipped prompt was not measured.** The prompt above was replaced after review, because when it came back on noise it
+read like a real message ("Kal office mein meeting hai."). The shipped one has the same form (romanised Hindi spelled as the
+dictionary spells it, English words inside, about the same length, two sentences instead of three), but it could not be run
+on the recordings again (whisper models are not run on the machine where this was changed). It needs the same 11 recordings
+run with it before a release, and a phone check.
+
+Examples, `en` with the first prompt: "sham ko ham sab milkar bhagi ce me deer tak bata karte te." (said: "shaam ko hum sab
 milkar bagiche mein der tak baatein karte the"); "man nishchit rupe se is mein madad kar sakti ho. bus app khole aur settings per
 press kare, fir personal details per jai." The words are recognised as well as base recognises Hindi, which is not very well; the
 spelling is Whisper's own, not the dictionary's, because no Devanagari is left for the romaniser to spell. Synthetic speech
@@ -954,15 +984,18 @@ the YouTube phrases it learned ("Plz subscribe and turn on the notifications").
 **The romaniser, measured on text** (`HinglishVoiceEvaluationTest`, run by `./gradlew :voicecleanup:test`): 30 development
 sentences (`tools/voice/hinglish/dev.tsv`) and 70 held-out sentences (`heldout.tsv`, 272 words, never used to choose anything),
 everyday chat written for Kaon (CC0): Devanagari as Whisper writes Hindi with English words, and how the sentence is typed in
-chat. Scored per word against the dictionary's own spelling (does the romaniser write what the Hinglish keyboard would
-suggest?) and against the chat spelling written by hand:
+chat. Scored per word against the chat spelling written by hand:
 
-| held-out | words like the dictionary | words like the chat line | whole sentences like the chat line |
-| --- | --- | --- | --- |
-| rules alone | 74.6 % | 69.9 % | 21.4 % |
-| rules + dictionary table (shipped) | **100.0 %** of 264 words the dictionary has | **86.4 %** | **54.3 %** |
+| held-out | words like the chat line | whole sentences like the chat line |
+| --- | --- | --- |
+| rules alone | 69.9 % | 21.4 % |
+| rules + dictionary table (shipped) | **86.4 %** | **54.3 %** |
 
-The development set: 100 % and 96.5 %. What is left on the held-out set is English words in Devanagari that the dictionary
+The development set: 96.5 % of words. Not a measurement but a consistency check, also in the test: with the table, every
+held-out word that the dictionary's Hindi list has (264 of 272) comes out as the dictionary spells it. That is true by
+construction, since the table holds the dictionary's spelling of every word where it differs from the rules; the test keeps
+it to catch a table, a reader or a rules port that drifted apart. The rules alone agree with the dictionary on 74.6 % of those
+words, which is how many the table changes. What is left on the held-out set is English words in Devanagari that the dictionary
 spells by rule because Dakshina has no spelling for them (मिनट "minat" for "minute", नंबर "nambar", प्रॉब्लम "problam",
 टेंशन "tenshan", लैपटॉप "laiptop"), standalone आ written "a" (as the dictionary spells it), and spelling variants of a
 language with no standard spelling. A hand-written table of English loanwords would fix the first group; it was not added,
@@ -973,7 +1006,7 @@ because the only list at hand was the held-out set.
 * **Transliteration alone** (keep `hi`, romanise the Devanagari): would score as above on Devanagari, but base asked for `hi`
   writes Urdu script for most speech, which no Devanagari romaniser can read; romanising Urdu script would need a second,
   much harder table (Urdu script drops most vowels).
-* **Prompting alone** (`en` + prompt): Latin letters for all 11 recordings, but anything that still comes out in Devanagari
+* **Prompting alone** (`en` + prompt): Latin letters for all 11 recordings (one of them an English translation), but anything that still comes out in Devanagari
   (with *Detect the language*, or a model that ignores the prompt) would be written as it came.
 * **Both (shipped)**: the request above, and the romaniser for any Devanagari that still appears, spelled as the dictionary
   spells it.

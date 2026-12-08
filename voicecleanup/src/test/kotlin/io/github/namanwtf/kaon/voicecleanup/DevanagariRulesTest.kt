@@ -9,7 +9,10 @@ import kotlin.test.assertTrue
 /** The Kotlin port of the dictionary's spelling rules gives what the Python rules give (tools/dicts/hinglish_rules.py). */
 class DevanagariRulesTest {
 
-    /** Every word of the Hinglish dictionary's Hindi list that voice typing spells by the rules (the table has the others). */
+    /**
+     * Every word of the Hinglish dictionary's Hindi list (23,814, the 7,545 words of the voice table among them) with the
+     * Python rules' first choice; an empty spelling is a word the rules cannot read.
+     */
     @Test
     fun thePortSpellsEveryWordOfTheListAsThePythonRulesDo() {
         val stream = javaClass.getResourceAsStream("/hinglish/rules_top1.tsv.gz") ?: error("rules_top1.tsv.gz is missing")
@@ -17,8 +20,8 @@ class DevanagariRulesTest {
             val (deva, latin) = it.split('\t')
             deva to latin
         }
-        assertTrue(pairs.size > 15_000, "the fixture has ${pairs.size} words")
-        val wrong = pairs.filter { (deva, latin) -> DevanagariRules.best(deva) != latin }
+        assertTrue(pairs.size > 23_000, "the fixture has ${pairs.size} words")
+        val wrong = pairs.filter { (deva, latin) -> DevanagariRules.best(deva) != latin.ifEmpty { null } }
         assertEquals(emptyList(), wrong.take(20).map { (d, l) -> "$d: python $l, kotlin ${DevanagariRules.best(d)}" }, "${wrong.size} of ${pairs.size} differ")
     }
 

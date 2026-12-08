@@ -148,6 +148,12 @@ interface DictationEngine {
      */
     fun warmUp() {}
 
+    /**
+     * The engine that the next [start] uses understands [DictationOptions.textLanguage]. False by default: the Kaon Voice
+     * add-on of 0.1.13 and older ignores it (VoiceProtocol.META_TEXT_LANGUAGE says which add-on does).
+     */
+    fun readsTextLanguage(): Boolean = false
+
     /** False if a dictation is already running or the add-on cannot be used. */
     fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean
 
@@ -167,6 +173,8 @@ class VoiceClientEngine(private val client: VoiceClient) : DictationEngine {
 
     override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean =
         try { client.start(options, callback) } catch (_: Exception) { false }
+
+    override fun readsTextLanguage(): Boolean = try { client.readsTextLanguage() } catch (_: Exception) { false }
 
     override fun stop() = try { client.stop() } catch (_: Exception) {}
 
@@ -326,6 +334,7 @@ class DictationController(
                 continuous = false,
                 maxSeconds = MAX_SECONDS,
             ),
+            engine.readsTextLanguage(),
         )
         val started = engine.start(options, Session(id, style))
         val wait = engine.connectTimeoutMs()
@@ -340,6 +349,9 @@ class DictationController(
 
         /** One dictation inserts one transcript: a repeated final event of this session is ignored. */
         private var finalHandled = false
+
+        /** The style dropped the final ([DictationStyle.text] gave ""): the end then says nothing was heard. */
+        private var finalDropped = false
 
         override fun onReady() {
             if (!live()) return
@@ -366,7 +378,7 @@ class DictationController(
             if (!live() || !ui.busy || finalHandled) return
             finalHandled = true
             val styled = style.text(text)
-            if (styled.isNotBlank()) host.insert(styled, language)
+            if (styled.isNotBlank()) host.insert(styled, language) else if (text.isNotBlank()) finalDropped = true
             if (ui.partial.isNotEmpty()) set(ui.copy(partial = ""))
         }
 
@@ -379,6 +391,8 @@ class DictationController(
             when {
                 ui.phase == DictationPhase.ERROR -> {} // the error already says why
                 reason == EndReason.NO_SPEECH -> fail(DictationProblem.NO_SPEECH, id)
+                // only words the style dropped (the prompt coming back on a cough): nothing was heard, as for silence
+                reason == EndReason.DONE && finalDropped -> fail(DictationProblem.NO_SPEECH, id)
                 // an end without a reason given: the engine in use words it (the add-on's leads to Kaon's own voice typing)
                 reason == EndReason.ERROR -> fail(engine.problemFor(VoiceError.INTERNAL), id)
                 else -> set(DictationUi.IDLE)
