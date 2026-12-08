@@ -375,4 +375,40 @@ class PreferenceCompatibilityTest {
         assertEquals("medium", KaonPrefs.from(context).splitGap)
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.13 for text shortcuts and autofill on the bar (added, never changed later): key to the default an empty store reads. */
+    private val shortcuts0113: Map<String, Any> = linkedMapOf(
+        "text_shortcuts" to true,
+        "shortcuts_on_space" to false,
+        "inline_autofill" to true,
+    )
+
+    @Test
+    fun theShortcutAndAutofillKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in shortcuts0113.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        assertEquals("text_shortcuts", KaonPrefs.Keys.TEXT_SHORTCUTS)
+        assertEquals("shortcuts_on_space", KaonPrefs.Keys.SHORTCUTS_ON_SPACE)
+        assertEquals("inline_autofill", KaonPrefs.Keys.INLINE_AUTOFILL)
+        val p = KaonPrefs.from(context)
+        assertEquals(shortcuts0113["text_shortcuts"], p.textShortcuts)
+        assertEquals(shortcuts0113["shortcuts_on_space"], p.shortcutsOnSpace, "nothing is replaced by itself unless asked")
+        assertEquals(shortcuts0113["inline_autofill"], p.inlineAutofill)
+        // the typing-habit keys next to them keep their keys and defaults
+        assertEquals(habits["chat_shorthand"], p.chatShorthand)
+        assertEquals(habits["learn_corrections"], p.learnCorrections)
+        file.edit().putBoolean("text_shortcuts", false).putBoolean("shortcuts_on_space", true).putBoolean("inline_autofill", false).commit()
+        val q = KaonPrefs.from(context)
+        assertEquals(false, q.textShortcuts, "the user's own choice is kept")
+        assertEquals(true, q.shortcutsOnSpace, "the user's own choice is kept")
+        assertEquals(false, q.inlineAutofill, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
 }

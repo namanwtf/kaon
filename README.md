@@ -95,6 +95,17 @@ was tapped, not just which key it hit (*Use where you tap to correct words*, on 
 clear reason, and leaves alone words from another language you have switched on. The bar offers words to start with before
 you type anything, and the mic sits at its end. Hold the comma for the settings, and hold a letter for its accents.
 
+**Your words and shortcuts** (Settings, Typing): add words of your own, which are never corrected away, and text shortcuts
+such as "omw" for "On my way!", for one language or for all of them. Typing a shortcut offers its text in the middle of the
+bar; with *Expand shortcuts with space* (off by default) space puts it in, and backspace brings the shortcut back. Your
+shortcuts come before your learned corrections and the chat shorthand ([docs/AUTOCORRECT.md](docs/AUTOCORRECT.md)). They are
+kept encrypted, included in **Export learned words**, never used in password fields, and they work in incognito fields
+without learning anything.
+
+**Autofill on the bar** (Android 11 and later, on by default): the passwords, addresses and codes your autofill service
+offers show as chips on the suggestion bar, in the keyboard's colours, beside the paste chip and the mic. Android draws them
+for the autofill service; Kaon never sees what they hold. Off, they show as a list under the field, as before.
+
 ### Gestures
 
 Each key can show a word that fits the sentence. **Flick up** on the key to type it, or flick a long way toward the
@@ -189,7 +200,10 @@ disk. There is no clipboard history and nothing watches the clipboard.
   storage, encrypted (AES-256-GCM with a key kept by Android's Keystore), and are not backed up (`allowBackup` is off).
   Settings, Privacy, See what Kaon has learned lists them: remove one or clear them all; how you type is reset in Settings,
   Typing. Nothing is learned in password fields, in fields that ask for private typing (incognito), or while *Never learn* is
-  on. Long-press a learned suggestion to forget it. What is protected and what is not: [docs/PRIVACY.md](docs/PRIVACY.md).
+  on. Long-press a learned suggestion to forget it. The words and shortcuts you add yourself are kept the same way, in their
+  own file, and stay when you clear learned words. What is protected and what is not: [docs/PRIVACY.md](docs/PRIVACY.md).
+* **Autofill chips.** With *Autofill on the bar*, Android draws your autofill service's chips inside Kaon's bar; Kaon cannot
+  read them and keeps nothing of them.
 * **Copied text.** When the keyboard opens in a text field, text you copied in the last minute is offered once as a chip on
   the suggestion bar. It is read only then, held in memory only while the chip shows, and never in password or incognito
   fields. Card numbers, codes and text an app marks as sensitive show only as "Paste". *Show recently copied text* in
@@ -353,6 +367,8 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * **Voice typing uses the small base model**, so accuracy is lower than larger models, especially with accents and noise. On the
   Hinglish layout it writes Hindi in Devanagari for now.
 * The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
+* **Autofill chips** are drawn by Android for your autofill service, so how they look and sit beside the keys has only been
+  checked with stand-in chips; a chip that does not fit whole is left out rather than cut.
 * **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
   the thumbs, still need checking on the phone itself.
 

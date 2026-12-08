@@ -47,6 +47,7 @@ import io.github.namanwtf.kaon.ui.screens.GesturesScreen
 import io.github.namanwtf.kaon.ui.screens.HomeScreen
 import io.github.namanwtf.kaon.ui.screens.LanguagesScreen
 import io.github.namanwtf.kaon.ui.screens.LearnedWordsScreen
+import io.github.namanwtf.kaon.ui.screens.OwnWordsScreen
 import io.github.namanwtf.kaon.ui.screens.LicencesScreen
 import io.github.namanwtf.kaon.ui.screens.OnboardingScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
@@ -215,7 +216,8 @@ fun SettingsApp(
                         onSkip = ::leaveOnboarding,
                         onFinish = ::leaveOnboarding,
                     )
-                    Route.TYPING -> TypingScreen(model) { nav = nav.pop() }
+                    Route.TYPING -> TypingScreen(model, onOpenOwnWords = { nav = nav.push(Route.OWN_WORDS) }) { nav = nav.pop() }
+                    Route.OWN_WORDS -> OwnWordsScreen(model, learned) { nav = nav.pop() }
                     Route.GESTURES -> GesturesScreen(model) { nav = nav.pop() }
                     Route.APPEARANCE -> AppearanceScreen(model, onOpenThemes = { nav = nav.push(Route.THEMES) }) { nav = nav.pop() }
                     Route.THEMES -> ThemesScreen(model) { nav = nav.pop() }

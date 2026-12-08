@@ -118,6 +118,19 @@ interface LearnedDataActions {
 
     /** Forgets every learned email address, phone number and address (and nothing else). */
     fun clearPersonal(): DataActionResult = DataActionResult.NotAvailable
+
+    /**
+     * The words and text shortcuts the user added themselves ("Your words and shortcuts"), or null if they cannot be read now.
+     * Off the main thread. The default (a build without them) has none.
+     */
+    fun ownWords(): io.github.namanwtf.kaon.shortcuts.OwnWords? = io.github.namanwtf.kaon.shortcuts.OwnWords.EMPTY
+
+    /** Changes them with [change] (given what is kept now) and writes them at once. Off the main thread. */
+    fun changeOwnWords(change: (io.github.namanwtf.kaon.shortcuts.OwnWords) -> io.github.namanwtf.kaon.shortcuts.OwnWords): DataActionResult =
+        DataActionResult.NotAvailable
+
+    /** Deletes every one of them (and nothing else). */
+    fun clearOwnWords(): DataActionResult = DataActionResult.NotAvailable
 }
 
 /** One learned email address, phone number or postal address, as the user wrote it. */

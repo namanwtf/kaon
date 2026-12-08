@@ -12,6 +12,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 |---|---|---|
 | Learned words, word pairs, words typed lately, corrections you undid, your own corrections (per language) | `files/learned/userdict_<language>.sealed` | encrypted |
 | Learned email addresses, phone numbers and postal addresses | `files/learned/personal.sealed` | encrypted |
+| Your words and shortcuts: the words and text shortcuts you added yourself in Settings | `files/learned/own_words.sealed` | encrypted |
 | How you type: per-key tap offsets and counts | `files/learned/touch_model.txt` | encrypted |
 | Recent emoji and the skin tone chosen per emoji | `shared_prefs/kaon_emoji.xml`, values `recents` and `tones` | encrypted (each value) |
 | The wrapped data key (see below) | `files/learned/vault.key` | wrapped by the Keystore key |
@@ -44,6 +45,16 @@ word is forgotten if it was learned only from such typing; a file not read yet i
 merged in, and nothing is forgotten from a fix made while nothing may be learned. A learned name is never forgotten by a fix,
 and a word you also use on purpose is kept. A backup you import is checked pair by pair by the same rules, with dictionaries
 read for the check only.
+
+**Your words and shortcuts** (Settings, Typing, *Your words and shortcuts*) are only what you wrote there yourself: words to
+add to the dictionary, and shortcuts such as "omw" for "On my way!", each for one language or for all of them. Nothing is ever
+added to them by typing. They are sealed like the learned words (label `own`), read once in the background when the keyboard
+starts, and held in memory while it runs; only the settings write them, at once, when you save, remove or delete. A shortcut's
+text is refused if it looks like a secret (a number shaped like a US social security number, a card number, an IBAN, a run of
+12 or more digits or a token: the same checks as for personal details below), so a card number cannot be kept as a shortcut.
+Using a shortcut learns nothing: it works in incognito fields and while **Never learn** is on, and neither the shortcut nor its
+text reaches the learning or the typing stats. Shortcuts are never offered or expanded in password fields, or in email, web
+address, number or no-suggestion fields (the keyboard does not compose words there).
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
@@ -189,7 +200,8 @@ or force the data to wait in plain text. The cost is stated below.
 
 What Kaon learned does not move to a new phone: not by cloud backup, and not by a device-to-device transfer when you set up
 the new phone from the old one. Its key lives in the old phone's Keystore, so a copy could not be opened anyway. To move your
-learned words, use **Export learned words** on the old phone and **Import** on the new one. Email addresses, phone numbers and
+learned words, use **Export learned words** on the old phone and **Import** on the new one. The export includes your words and
+shortcuts (at the end of the file, where Kaon 0.1.13 and earlier ignore them, so an older Kaon still imports the rest). Email addresses, phone numbers and
 addresses are deliberately not exported: they are learned again on the new phone as you type them. How you type is not
 exported either: it belongs to one phone's screens and is learned again on the new one. If some learned words
 cannot be read at the moment of an export or import (the Keystore failed), it stops and says so, and nothing is written or
@@ -223,6 +235,10 @@ learned word does. Holding the word one of your corrections writes ("the") forge
 in the list, one by one or with **Remove all corrections** (which asks first, keeps your learned words, is hidden while a
 search shows only some corrections, and also drops the fixes seen only once from memory), or with **Clear learned words**.
 Turning on **Never learn** also drops the fixes seen only once from memory.
+
+Settings, Typing, **Your words and shortcuts** lists the words and shortcuts you added: tap one to edit it, Remove to delete
+it, or **Delete all your words and shortcuts** (it asks first). **Clear learned words** does not delete them: they are not
+learned, you wrote them, so they stay until you remove them there (or uninstall Kaon).
 
 Settings, Privacy, **Learn email addresses, phone numbers and addresses** (on by default) turns that learning off: nothing more
 is learned or offered, and values seen only once are dropped. It does not delete what was learned; **Delete email addresses,
@@ -278,3 +294,13 @@ key included.
   or without the country code), addresses only in address fields.
 * Ranked by use and recency: each use adds one, and the weight halves after 120 days without use, like the learned words; at
   most 20 of each kind.
+
+## Autofill on the bar (Android 11 and later)
+
+With *Autofill on the bar* on (Settings, Typing; on by default), the passwords, addresses and one-time codes your autofill
+service (Google, Bitwarden, a browser's...) offers for a field show as chips on Kaon's suggestion bar instead of in a list
+under the field. Each chip is drawn by Android for the autofill service, inside a surface Kaon places but cannot look into:
+Kaon never receives what a chip holds, never reads it, never stores it and never learns from it, and the text is put into the
+field by the autofill service, not typed by Kaon. All Kaon tells Android is the size and colours the chips should have and
+the language of the keyboard. Kaon keeps nothing about the chips: they are dropped when you leave the field, close the
+keyboard or turn the setting off. Off, Android shows the service's own list under the field, as with Kaon 0.1.13.

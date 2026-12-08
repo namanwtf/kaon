@@ -67,6 +67,22 @@ even with *Careful auto-correct* off; there they are read for this check only an
 The taps are only used if they spell the word that is being judged, one for one; if anything got out of step, the letters
 alone decide.
 
+## When a word is several things at once
+
+A word you type can be one of your text shortcuts, one of your learned corrections, a chat shorthand word and a misspelling,
+all at once. The bar's middle slot (and, with auto-correct, what space puts in) goes to the first of these:
+
+1. **Your own shortcut** (Settings, Typing, *Your words and shortcuts*), for the keyboard's language or for all languages, the
+   one for the language first. It is what you asked for. It is offered on the bar; with *Expand shortcuts with space* on,
+   space puts it in, and backspace straight after (or the Undo chip) brings the shortcut back.
+2. **Your learned corrections** (*Learn from your corrections*).
+3. **The chat shorthand list** (*Leave chat shorthand as you type it*): "u", "lol" and the like are left alone.
+4. **The dictionary's auto-correction**, with the taps as above.
+
+A shortcut is never auto-corrected into another word. Words you added yourself are never corrected away, in their language
+or in all of them, as a learned word is not. Shortcuts are only offered where the keyboard composes words: never in password,
+email, web address, number or no-suggestion fields, never in a word glued to a token ("#omw") or in code.
+
 ## Privacy
 
 The tap positions are held in memory for the word being typed and forgotten when the word is finished, deleted, replaced or

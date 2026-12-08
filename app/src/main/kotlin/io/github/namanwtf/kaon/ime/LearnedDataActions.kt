@@ -3,6 +3,8 @@ package io.github.namanwtf.kaon.ime
 import io.github.namanwtf.kaon.personal.PersonalDetail
 import io.github.namanwtf.kaon.personal.PersonalDetailsStore
 import io.github.namanwtf.kaon.personal.PersonalKind
+import io.github.namanwtf.kaon.shortcuts.OwnWords
+import io.github.namanwtf.kaon.shortcuts.OwnWordsStore
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.LearnedWordItem
 import io.github.namanwtf.kaon.ui.state.PersonalItem
@@ -58,6 +60,21 @@ interface LearnedDataActions {
      */
     fun importFrom(input: InputStream): Int
 
+    /**
+     * [importFrom], and the user's own words and shortcuts the backup brings: how many learned words, own words and shortcuts
+     * were added. The default (no own words here) is [importFrom] alone.
+     */
+    fun importCounted(input: InputStream): ImportCount = ImportCount(importFrom(input))
+
+    /** The user's own words and shortcuts; [OwnWords.EMPTY] where there are none. Throws [LearnedDataUnavailable] while they cannot be read. */
+    fun ownWords(): OwnWords = OwnWords.EMPTY
+
+    /** Changes the user's own words and shortcuts with [change] and writes them at once; returns what is kept now. */
+    fun changeOwnWords(change: (OwnWords) -> OwnWords): OwnWords = OwnWords.EMPTY
+
+    /** Deletes every one of the user's own words and shortcuts. */
+    fun clearOwnWords() {}
+
     companion object {
         val NONE: LearnedDataActions = object : LearnedDataActions {
             override fun learnedWordCount() = 0
@@ -68,11 +85,23 @@ interface LearnedDataActions {
     }
 }
 
+/** What an import added: learned words, the user's own words, and their shortcuts. */
+data class ImportCount(val words: Int, val ownWords: Int = 0, val shortcuts: Int = 0)
+
 /**
- * [LearnedDataActions] on the keyboard's [UserDictionaryStore] and [PersonalDetailsStore]: what the settings change is what the
- * keyboard sees at once.
+ * [LearnedDataActions] on the keyboard's [UserDictionaryStore], [PersonalDetailsStore] and [OwnWordsStore]: what the settings
+ * change is what the keyboard sees at once.
+ *
+ * A backup is the learned words' own format ([UserDictionaryStore.exportTo]), followed, when the user has words or shortcuts of
+ * their own, by those ([OwnWords.serialize]), their length (4 bytes) and [OWN_MAGIC] at the very end. Kaon 0.1.13 reads such a
+ * backup as it always did (it stops after the learned words and never looks at the rest); a backup of 0.1.13 has no end mark
+ * and brings no own words.
  */
-class KaonLearnedDataActions(private val store: UserDictionaryStore, private val personal: PersonalDetailsStore? = null) : LearnedDataActions {
+class KaonLearnedDataActions(
+    private val store: UserDictionaryStore,
+    private val personal: PersonalDetailsStore? = null,
+    private val own: OwnWordsStore? = null,
+) : LearnedDataActions {
     override fun learnedWordCount(): Int = store.learnedWordCount()
     override fun learnedWords(): List<LearnedWord> = store.learnedWordList()
     // a removal asked for in the settings is written at once, in the background, not 30 seconds later
@@ -100,8 +129,71 @@ class KaonLearnedDataActions(private val store: UserDictionaryStore, private val
     override fun clearPersonal() {
         personal?.clear()
     }
-    override fun exportTo(out: OutputStream) = store.exportTo(out)
-    override fun importFrom(input: InputStream): Int = store.importFrom(input)
+    override fun exportTo(out: OutputStream) {
+        // read first: a backup that cannot hold them must not look whole
+        val mine = own?.read()?.takeIf { !it.isEmpty }?.serialize()
+        store.exportTo(out)
+        if (mine != null) {
+            out.write(mine)
+            out.write(java.nio.ByteBuffer.allocate(4).putInt(mine.size).array())
+            out.write(OWN_MAGIC)
+            out.flush()
+        }
+    }
+
+    override fun importFrom(input: InputStream): Int = importCounted(input).let { it.words + it.ownWords }
+
+    override fun importCounted(input: InputStream): ImportCount {
+        val bytes = readLimited(input)
+        val split = splitOwn(bytes)
+        // the own words are parsed before anything is changed: a damaged backup changes nothing
+        val mine = split?.second?.let { OwnWords.parse(it) }
+        // and the own words must be readable now, before the learned words change (throws LearnedDataUnavailable if not)
+        if (mine != null) own?.read()
+        val words = store.importFrom(java.io.ByteArrayInputStream(split?.first ?: bytes))
+        if (mine == null || own == null) return ImportCount(words)
+        var added = Triple(OwnWords.EMPTY, 0, 0)
+        own.update { have -> have.merge(mine).also { added = it }.first }
+        return ImportCount(words, ownWords = added.third, shortcuts = added.second)
+    }
+
+    override fun ownWords(): OwnWords = own?.read() ?: OwnWords.EMPTY
+
+    override fun changeOwnWords(change: (OwnWords) -> OwnWords): OwnWords = own?.update(change) ?: OwnWords.EMPTY
+
+    override fun clearOwnWords() {
+        own?.clear()
+    }
+
+    private fun readLimited(input: InputStream): ByteArray {
+        val limit = UserDictionaryStore.MAX_IMPORT_BYTES + OwnWords.MAX_FILE_BYTES + OWN_TRAILER
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            out.write(buf, 0, n)
+            require(out.size() <= limit) { "backup too large" }
+        }
+        return out.toByteArray()
+    }
+
+    companion object {
+        /** The end of a backup that holds the user's own words and shortcuts (see the class comment). */
+        val OWN_MAGIC: ByteArray = "KAONOWN1".toByteArray(Charsets.US_ASCII)
+        private const val OWN_TRAILER = 12
+
+        /** The learned-words part and the own-words part of [bytes], or null when it has no own-words end mark. */
+        internal fun splitOwn(bytes: ByteArray): Pair<ByteArray, ByteArray>? {
+            val n = bytes.size
+            if (n < OWN_TRAILER) return null
+            for (i in OWN_MAGIC.indices) if (bytes[n - OWN_MAGIC.size + i] != OWN_MAGIC[i]) return null
+            val len = java.nio.ByteBuffer.wrap(bytes, n - OWN_TRAILER, 4).int
+            require(len in 1..(n - OWN_TRAILER)) { "damaged backup" }
+            val start = n - OWN_TRAILER - len
+            return bytes.copyOfRange(0, start) to bytes.copyOfRange(start, n - OWN_TRAILER)
+        }
+    }
 }
 
 /**
@@ -134,7 +226,24 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun export(out: OutputStream): DataActionResult = attempt { actions.exportTo(out); DataActionResult.Done() }
 
     override fun import(input: InputStream): DataActionResult =
-        attempt { DataActionResult.Done(actions.importFrom(input).let { if (it == 1) "1 word" else "$it words" }) }
+        attempt { DataActionResult.Done(importMessage(actions.importCounted(input))) }
+
+    override fun ownWords(): OwnWords? = runCatching { actions.ownWords() }.getOrNull()
+
+    override fun changeOwnWords(change: (OwnWords) -> OwnWords): DataActionResult = attempt { actions.changeOwnWords(change); DataActionResult.Done() }
+
+    override fun clearOwnWords(): DataActionResult = attempt { actions.clearOwnWords(); DataActionResult.Done() }
+
+    companion object {
+        /** "12 words", and the own words and shortcuts when the backup brought any ("12 words, 3 shortcuts"). */
+        internal fun importMessage(c: ImportCount): String {
+            val words = c.words + c.ownWords
+            val parts = ArrayList<String>()
+            if (words > 0 || c.shortcuts == 0) parts += if (words == 1) "1 word" else "$words words"
+            if (c.shortcuts > 0) parts += if (c.shortcuts == 1) "1 shortcut" else "${c.shortcuts} shortcuts"
+            return parts.joinToString(", ")
+        }
+    }
 
     private inline fun attempt(block: () -> DataActionResult): DataActionResult =
         try {

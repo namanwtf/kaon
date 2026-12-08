@@ -261,6 +261,23 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LEARN_PERSONAL = "learn_personal"
 
         /**
+         * Boolean (new after 0.1.13). "Text shortcuts": typing one of the user's own shortcuts ("omw") offers its expansion ("On my
+         * way!") on the bar (Settings, "Your words and shortcuts"). On by default (nothing changes until the user adds one); off
+         * offers and expands nothing, as before shortcuts existed. The shortcuts themselves stay until deleted.
+         */
+        const val TEXT_SHORTCUTS = "text_shortcuts"
+
+        /** Boolean (new after 0.1.13). "Expand on space": a space puts a shortcut's expansion in by itself. Off by default (the bar only). */
+        const val SHORTCUTS_ON_SPACE = "shortcuts_on_space"
+
+        /**
+         * Boolean (new after 0.1.13). "Autofill on the bar": on Android 11 and later, the passwords, addresses, cards and codes the
+         * user's autofill service offers for a field are shown as chips on the bar (drawn by that service; Kaon cannot read them).
+         * On by default; off is 0.1.13, where the autofill service shows its own drop-down list under the field instead.
+         */
+        const val INLINE_AUTOFILL = "inline_autofill"
+
+        /**
          * String (0.1.9): the gallery theme the user picked (an id of ThemeGallery). Empty, the default, is the look of 0.1.8:
          * Kaon or Material You as [DYNAMIC_COLOR] says, with [AMOLED_BLACK] in dark mode.
          */
@@ -296,6 +313,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             LEARN_TOUCH, LEARN_NAMES,
             LEARN_PERSONAL,
             CHAT_SHORTHAND, LEARN_CORRECTIONS,
+            TEXT_SHORTCUTS, SHORTCUTS_ON_SPACE, INLINE_AUTOFILL,
             SPATIAL_CORRECTION,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
         )
@@ -397,6 +415,18 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LEARN_PERSONAL = true
         const val CHAT_SHORTHAND = true
         const val LEARN_CORRECTIONS = true
+
+        /** On: nothing changes until the user adds a shortcut, and then it is only offered on the bar. */
+        const val TEXT_SHORTCUTS = true
+
+        /** Off: an expansion is only offered (a tap puts it in); a space never changes what was typed by itself. */
+        const val SHORTCUTS_ON_SPACE = false
+
+        /**
+         * On: the chips are drawn by the user's autofill service and only appear where it offers something; Kaon never sees their
+         * contents. Off sends the service back to its drop-down list.
+         */
+        const val INLINE_AUTOFILL = true
 
         /** Empty: no gallery choice, the look of 0.1.8 (see [Keys.KEYBOARD_THEME]). */
         const val KEYBOARD_THEME = ""
@@ -644,6 +674,18 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var learnCorrections: Boolean
         get() = prefs.getBoolean(Keys.LEARN_CORRECTIONS, Defaults.LEARN_CORRECTIONS)
         set(v) = put(Keys.LEARN_CORRECTIONS, v)
+
+    var textShortcuts: Boolean
+        get() = prefs.getBoolean(Keys.TEXT_SHORTCUTS, Defaults.TEXT_SHORTCUTS)
+        set(v) = put(Keys.TEXT_SHORTCUTS, v)
+
+    var shortcutsOnSpace: Boolean
+        get() = prefs.getBoolean(Keys.SHORTCUTS_ON_SPACE, Defaults.SHORTCUTS_ON_SPACE)
+        set(v) = put(Keys.SHORTCUTS_ON_SPACE, v)
+
+    var inlineAutofill: Boolean
+        get() = prefs.getBoolean(Keys.INLINE_AUTOFILL, Defaults.INLINE_AUTOFILL)
+        set(v) = put(Keys.INLINE_AUTOFILL, v)
 
     // ---- the theme gallery (0.1.9); the ids are checked where they are used (ThemeGallery, KeyCorners, KeyGap, PhotoBlur) ----
     var keyboardTheme: String

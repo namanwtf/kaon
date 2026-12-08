@@ -73,7 +73,7 @@ object Credits {
             name = "Jetpack Compose and AndroidX",
             licence = "Apache-2.0",
             url = "https://developer.android.com/jetpack",
-            usedFor = "The settings screens.",
+            usedFor = "The settings screens, and the look of the autofill chips on the suggestion bar (androidx.autofill).",
         ),
     )
 }

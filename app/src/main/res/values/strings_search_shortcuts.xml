@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the entries of your words, text shortcuts and autofill on the bar (ui/state/registry/ShortcutsEntries.kt): comma separated, lower case, one word or short phrase each. -->
+<resources>
+    <string name="ui_kw_page_own">own words, add word, my words, personal dictionary, user dictionary, dictionary, custom words, shortcuts, text shortcuts, text expansion, abbreviations, phrases, omw</string>
+    <string name="ui_kw_text_shortcuts">shortcuts, text shortcuts, text expansion, expand, abbreviations, phrases, snippets, omw, on my way, replace</string>
+    <string name="ui_kw_shortcuts_on_space">expand on space, space bar, auto expand, text expansion, replace automatically, shortcuts</string>
+    <string name="ui_kw_own_delete_all">delete my words, delete shortcuts, clear dictionary, remove all, privacy</string>
+    <string name="ui_kw_inline_autofill">autofill, auto fill, passwords, password manager, addresses, credit card, one time code, otp, chips, inline suggestions</string>
+</resources>

@@ -232,6 +232,7 @@ class UserDictionary(
     fun isConfirmedWord(word: String, keys: KeyNeighbours, inDictionary: (String) -> Boolean): Boolean {
         val key = lower(nfc(word))
         val confirmed = synchronized(this) {
+            if (own.containsKey(key)) return true // the user added it by hand: a word they mean, slip or not
             val e = words[key] ?: return false
             !e.inDictionary && (e.chosen || e.uses >= CONFIRMED_USES)
         }
@@ -753,17 +754,17 @@ class UserDictionary(
     @get:Synchronized
     val bigramTotal: Int get() = bigramCount
 
-    /** True if [word] (any case) is a learned word that is not in the main dictionaries. */
+    /** True if [word] (any case) is a learned word that is not in the main dictionaries, or one of the user's own ([setOwnWords]). */
     @Synchronized
-    fun isLearnedWord(word: String): Boolean = words[lower(word)]?.inDictionary == false
+    fun isLearnedWord(word: String): Boolean = lower(word).let { k -> words[k]?.inDictionary == false || own.containsKey(k) }
 
     /** True if [word] (any case) is a learned word the user writes as a name, with a capital ("Priya", "Pune"). */
     @Synchronized
     fun isLearnedName(word: String): Boolean = words[lower(nfc(word))]?.let { isName(it) } == true
 
-    /** How [word] (lower case) is written as a learned word ("Kaon", "iPhone"), or null if it is not one. */
+    /** How [word] (lower case) is written as a learned word or one of the user's own ("Kaon", "iPhone"), or null if it is neither. */
     @Synchronized
-    fun learnedForm(word: String): String? = words[lower(nfc(word))]?.takeIf { !it.inDictionary }?.form
+    fun learnedForm(word: String): String? = lower(nfc(word)).let { k -> own[k] ?: words[k]?.takeIf { !it.inDictionary }?.form }
 
     /** Extra Zipf-scale score for a main-dictionary word the user has picked before (0 if none). */
     @Synchronized
@@ -776,10 +777,10 @@ class UserDictionary(
     /** Learned words (not in the main dictionaries) and picked dictionary words starting with [prefix] (lower-case). */
     @Synchronized
     fun completions(prefix: String, limit: Int = 12): List<UserWord> {
-        if (prefix.isEmpty() || words.isEmpty()) return emptyList()
+        if (prefix.isEmpty() || (words.isEmpty() && own.isEmpty())) return emptyList()
         val today = clock()
-        return words.subMap(prefix, prefix + '￿').entries
-            .map { toUserWord(it.key, it.value, today) }
+        val found = words.subMap(prefix, prefix + '￿').entries.map { toUserWord(it.key, it.value, today) }
+        return withOwn(found, own.subMap(prefix, prefix + '￿'))
             .sortedByDescending { it.zipf }
             .take(limit)
     }
@@ -793,13 +794,18 @@ class UserDictionary(
         typed: String, bound: Float, costs: EditCosts, neighbours: KeyNeighbours,
         taps: TouchEvidence? = null, tapOffset: Int = 0, spatial: SpatialCosts = SpatialCosts.OFF,
     ): List<Pair<UserWord, Float>> {
-        if (words.isEmpty()) return emptyList()
+        if (words.isEmpty() && own.isEmpty()) return emptyList()
         val today = clock()
         val out = ArrayList<Pair<UserWord, Float>>()
         for ((k, e) in words) {
             if (e.inDictionary || kotlin.math.abs(k.length - typed.length) > 2) continue
             val d = weightedDistance(typed, k, costs, neighbours, bound, taps, tapOffset, spatial)
-            if (d <= bound) out.add(toUserWord(k, e, today) to d)
+            if (d <= bound) out.add(withOwnZipf(toUserWord(k, e, today)) to d)
+        }
+        for ((k, form) in own) {
+            if (words[k]?.inDictionary == false || kotlin.math.abs(k.length - typed.length) > 2) continue // listed above
+            val d = weightedDistance(typed, k, costs, neighbours, bound, taps, tapOffset, spatial)
+            if (d <= bound) out.add(UserWord(k, form, OWN_ZIPF, false) to d)
         }
         return out
     }
@@ -819,13 +825,63 @@ class UserDictionary(
     @Synchronized
     fun learnedWordFrequencies(): List<UserWord> {
         val today = clock()
-        return words.entries.filter { !it.value.inDictionary }.map { toUserWord(it.key, it.value, today) }.sortedByDescending { it.zipf }
+        return withOwn(words.entries.filter { !it.value.inDictionary }.map { toUserWord(it.key, it.value, today) }, own)
+            .sortedByDescending { it.zipf }
     }
 
     /** Learned word list (the words themselves, in the spelling the user uses: "Kaon", "iPhone"), sorted, for showing or exporting. */
     @Synchronized
     fun learnedWords(): List<String> =
         words.entries.filter { !it.value.inDictionary }.map { it.value.form }.sortedWith(String.CASE_INSENSITIVE_ORDER.thenBy { it })
+
+    // -----------------------------------------------------------------------------------------------------------------
+    // The user's own words
+
+    /**
+     * Words the user added by hand (Settings, "Your words and shortcuts"), key (lower case) to the spelling they gave. They are
+     * kept by the app in a file of their own, not here: [setOwnWords] gives them, they are never written by [serialize], never
+     * listed by [learnedWords], never removed by [forget] or [clear], and they never decay. Here they count as learned words
+     * that are always known ([isLearnedWord], so they are never corrected away), offered as completions and corrections at
+     * [OWN_ZIPF], and swiped ([learnedWordFrequencies]). Replaced whole, read under the lock.
+     */
+    private var own = TreeMap<String, String>()
+
+    /** Puts the user's own words (as they wrote them) in place of the ones given before. Words that are not plain words are skipped. */
+    fun setOwnWords(list: Collection<String>) {
+        val m = TreeMap<String, String>()
+        for (raw in list) {
+            val w = nfc(raw.trim())
+            if (acceptable(w)) m.putIfAbsent(lower(w), w)
+        }
+        synchronized(this) {
+            if (m == own) return
+            own = m
+            wordsVersion = VERSIONS.incrementAndGet()
+        }
+    }
+
+    /** True if [word] (any case) is one of the user's own words ([setOwnWords]). */
+    @Synchronized
+    fun isOwnWord(word: String): Boolean = own.containsKey(lower(nfc(word)))
+
+    /** [found] (learned words) with the user's own words of [ownPart] added: a word in both is offered at the higher of the two. */
+    private fun withOwn(found: List<UserWord>, ownPart: Map<String, String>): List<UserWord> {
+        if (ownPart.isEmpty()) return found
+        val out = ArrayList<UserWord>(found.size + ownPart.size)
+        val learned = HashSet<String>()
+        for (w in found) {
+            out += withOwnZipf(w)
+            if (!w.inDictionary) learned += w.word
+        }
+        for ((k, form) in ownPart) if (k !in learned) out += UserWord(k, form, OWN_ZIPF, false)
+        return out
+    }
+
+    /** A learned word that is one of the user's own too: at least [OWN_ZIPF], in the spelling they gave. */
+    private fun withOwnZipf(w: UserWord): UserWord {
+        val form = own[w.word] ?: return w
+        return if (w.inDictionary) w else w.copy(form = form, zipf = maxOf(w.zipf, OWN_ZIPF))
+    }
 
     // -----------------------------------------------------------------------------------------------------------------
     // Maintenance
@@ -1159,6 +1215,9 @@ class UserDictionary(
         private const val LEARNED_PER_LOG2 = 0.7f
         private const val MAX_LEARNED_ZIPF = 6.2f
 
+        /** How often a word the user added by hand counts ([setOwnWords]): as a word learned from steady use, below the commonest words. */
+        const val OWN_ZIPF = 5.0f
+
         /** Words names follow ([learnNameAfter]) that are kept; the weakest go first. */
         private const val MAX_NAME_CONTEXTS = 200
 
@@ -1213,6 +1272,13 @@ class UserDictionary(
             }
             return false
         }
+
+        /**
+         * True if [word] can be one of the user's own words ([setOwnWords]): a plain word as the learned words are (letters, with
+         * apostrophes, hyphens or a middle dot inside, 2 to [Config.maxWordLength] characters, starting with a letter).
+         */
+        @JvmStatic
+        fun isPlainWord(word: String, config: Config = Config()): Boolean = UserDictionary(config = config).acceptable(word.trim())
 
         /** Parses a file produced by [serialize] into a new dictionary. Throws [IllegalArgumentException] if invalid. */
         @JvmStatic

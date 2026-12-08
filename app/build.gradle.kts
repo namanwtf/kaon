@@ -237,6 +237,8 @@ dependencies {
 
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.customview:customview:1.1.0") // ExploreByTouchHelper: TalkBack access to the canvas-drawn keys
+    // the style of the autofill chips on the bar (InlineSuggestionUi, UiVersions; Android 11+). Apache-2.0, as all of AndroidX
+    implementation("androidx.autofill:autofill:1.3.0")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))

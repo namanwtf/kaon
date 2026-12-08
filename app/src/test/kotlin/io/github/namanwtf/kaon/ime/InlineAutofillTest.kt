@@ -1,0 +1,432 @@
+package io.github.namanwtf.kaon.ime
+
+import android.app.Application
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Bundle
+import android.os.Looper
+import android.text.InputType
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
+import androidx.test.core.app.ApplicationProvider
+import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.ime.autofill.AutofillChipRow
+import io.github.namanwtf.kaon.ime.autofill.InlineAutofill
+import io.github.namanwtf.kaon.keyboard.BigScreenFrame
+import io.github.namanwtf.kaon.keyboard.emoji.EmojiPanelView
+import io.github.namanwtf.kaon.keyboard.KeyboardView
+import io.github.namanwtf.kaon.keyboard.SuggestionStripView
+import io.github.namanwtf.kaon.keyboard.ToolbarItem
+import io.github.namanwtf.kaon.keyboard.VoiceStripStatus
+import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
+import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
+import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
+import io.github.namanwtf.kaon.settings.KaonPrefs
+import java.io.File
+import java.util.Locale
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+/**
+ * Autofill chips on the bar, in the real service, with stand-in views where the autofill service's own would be (those are
+ * drawn by the autofill service in its own process, which a test cannot run): how the request asks for chips in Kaon's look,
+ * where the chips go and what steps aside for them, what takes them away, and that the keyboard's own views keep their places.
+ * Writes pictures of the bar with chips (light and dark) when `KAON_SCREENSHOTS` is set.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+class InlineAutofillTest {
+    private val app: Application = ApplicationProvider.getApplicationContext()
+    private lateinit var prefs: KaonPrefs
+    private lateinit var service: KaonInputMethodService
+    private lateinit var root: ViewGroup
+
+    private val strip get() = root.getChildAt(0) as SuggestionStripView
+    private val density get() = app.resources.displayMetrics.density
+
+    @Before
+    fun setUp() {
+        app.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+        SuggestionProviders.factory = { StubSuggestionProvider() }
+        prefs = KaonPrefs.from(app)
+    }
+
+    @After
+    fun tearDown() {
+        SuggestionProviders.factory = { KaonPrediction.suggestionProvider(it) }
+    }
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    private fun startService() {
+        service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        root = service.onCreateInputView() as ViewGroup
+    }
+
+    private fun field(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 1) {
+        val c = BaseInputConnection(root, true)
+        var k: Class<*>? = service.javaClass
+        outer@ while (k != null) {
+            for (f in k.declaredFields) {
+                if (f.name == "mInputConnection" && InputConnection::class.java.isAssignableFrom(f.type)) {
+                    f.isAccessible = true
+                    f.set(service, c)
+                    break@outer
+                }
+            }
+            k = k.superclass
+        }
+        service.onStartInputView(EditorInfo().apply {
+            this.inputType = inputType
+            this.fieldId = fieldId
+            imeOptions = EditorInfo.IME_ACTION_NEXT
+            packageName = "login.app"
+        }, false)
+        idle()
+    }
+
+    /** Two passes, as on a phone: the strip finds the room for the chips in the first, and the row asks for the second. */
+    private fun layout(widthPx: Int = 1080) {
+        repeat(2) {
+            root.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+            idle()
+        }
+    }
+
+    /** A stand-in for one chip the autofill service draws: [widthDp] wide, as tall as asked. */
+    private class Stand(context: Context, val widthDp: Float, val label: String = "") : View(context) {
+        override fun onMeasure(w: Int, h: Int) {
+            val d = resources.displayMetrics.density
+            setMeasuredDimension((widthDp * d).toInt(), (InlineAutofill.CHIP_HEIGHT_DP * d).toInt())
+        }
+    }
+
+    private fun chip(widthDp: Float = 120f, pinned: Boolean = false) =
+        InlineAutofill.Chip(pinned) { done -> done(Stand(app, widthDp)) }
+
+    private val row: AutofillChipRow? get() = (0 until root.childCount).map { root.getChildAt(it) }.filterIsInstance<AutofillChipRow>().singleOrNull()
+
+    private fun stripCandidates(): List<Candidate> {
+        val f = SuggestionStripView::class.java.getDeclaredField("candidates").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        return f.get(strip) as List<Candidate>
+    }
+
+    private fun uiExtras(vararg versions: String) = Bundle().apply {
+        putStringArrayList("androidx.autofill.inline.ui.version:key", arrayListOf(*versions))
+    }
+
+    // ---- the request ----
+
+    @Test
+    fun theRequestAsksForUpToSixChipsInKaonsLookAndOnlyWhenOn() {
+        startService()
+        field()
+        val extras = uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)
+        val request = service.onCreateInlineSuggestionsRequest(extras)
+        assertNotNull(request)
+        assertEquals(InlineAutofill.MAX_CHIPS, request.maxSuggestionCount)
+        assertEquals(InlineAutofill.MAX_CHIPS, request.inlinePresentationSpecs.size)
+        val spec = request.inlinePresentationSpecs[0]
+        val h = (InlineAutofill.CHIP_HEIGHT_DP * density).toInt()
+        assertEquals(h, spec.maxSize.height)
+        assertEquals(h, spec.minSize.height)
+        assertTrue(spec.maxSize.width <= (InlineAutofill.MAX_WIDTH_DP * density).toInt())
+        // on a phone, a chip leaves room for the paste chip and the mic
+        assertTrue(spec.maxSize.width <= (app.resources.displayMetrics.widthPixels * InlineAutofill.MAX_WIDTH_SHARE).toInt())
+        assertTrue(androidx.autofill.inline.UiVersions.getVersions(spec.style).contains(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1), "styled for the chips the system draws")
+        assertEquals(Locale.forLanguageTag("en-US"), request.supportedLocales[0])
+        // a version of the system's chips this does not know: no chips, the autofill service's own drop-down
+        assertNull(service.onCreateInlineSuggestionsRequest(uiExtras("androidx.autofill.inline.ui.version:v9")))
+        // the setting off: no request, as with Kaon 0.1.13
+        prefs.inlineAutofill = false
+        idle()
+        assertNull(service.onCreateInlineSuggestionsRequest(extras))
+    }
+
+    @Test
+    fun theChipsTakeTheColoursOfTheKeyboardTheme() {
+        val t = KeyboardThemes.kaonLight()
+        val c = InlineAutofill.coloursOf(t)
+        assertEquals(t.specialKeyFill, c.fill)
+        assertEquals(t.stripText, c.text)
+        val d = InlineAutofill.coloursOf(KeyboardThemes.kaonDark())
+        assertTrue(d.fill != c.fill && d.text != c.text, "light and dark differ")
+    }
+
+    // ---- the chips on the bar ----
+
+    @Test
+    fun chipsGoOverTheSuggestionsAndTheKeyboardsViewsKeepTheirPlaces() {
+        startService()
+        field()
+        assertEquals(3, root.childCount, "no row until chips first arrive")
+        assertTrue(service.autofill.show(listOf(chip(), chip())))
+        idle()
+        layout()
+        val r = assertNotNull(row)
+        assertTrue(strip.autofillShown)
+        assertEquals(View.VISIBLE, strip.visibility)
+        assertEquals(View.VISIBLE, r.visibility)
+        // the keys and the emoji panel keep their indexes; the row is last
+        assertTrue(root.getChildAt(1) is KeyboardView)
+        assertTrue(root.getChildAt(2) is EmojiPanelView)
+        assertSame(r, root.getChildAt(3))
+        // laid over the strip, and taking no room of its own
+        assertEquals(strip.top, r.top)
+        assertEquals(strip.height, r.height)
+        assertEquals(strip.width, r.width)
+        val kv = root.getChildAt(1)
+        assertEquals(strip.bottom, kv.top, "the keys are where they always were")
+        assertEquals(2, r.fitting)
+        // the chips sit inside the room the strip gives them
+        val first = r.getChildAt(0)
+        assertTrue(first.left >= r.paddingLeft && first.right <= r.width - r.paddingRight)
+    }
+
+    @Test
+    fun aCodeFieldShowsTheStripForTheChipsAndHidesItAgainAfter() {
+        startService()
+        // a one-time code field: numbers, where the strip is otherwise left empty
+        field(InputType.TYPE_CLASS_NUMBER)
+        val before = strip.visibility
+        assertEquals(View.INVISIBLE, before, "nothing to suggest in a number field, as before")
+        service.autofill.show(listOf(chip(pinned = true), chip()))
+        idle()
+        assertEquals(View.VISIBLE, strip.visibility)
+        assertFalse(service.autofill.show(emptyList()), "an empty answer: nothing to show")
+        idle()
+        assertFalse(strip.autofillShown)
+        assertEquals(before, strip.visibility, "the strip as it was before the chips")
+        assertEquals(View.GONE, row?.visibility)
+    }
+
+    @Test
+    fun theSuggestionsStepAsideAndComeBack() {
+        startService()
+        field()
+        service.onSuggestions(listOf(Candidate("hello", CandidateKind.TYPED), Candidate("help", CandidateKind.COMPLETION)))
+        assertEquals(2, stripCandidates().size)
+        service.autofill.show(listOf(chip()))
+        idle()
+        assertEquals(emptyList(), stripCandidates(), "not drawn, not tappable, not read out while chips are shown")
+        service.onSuggestions(listOf(Candidate("hello", CandidateKind.TYPED)))
+        assertEquals(emptyList(), stripCandidates())
+        service.autofill.show(emptyList())
+        idle()
+        assertEquals(listOf("hello"), stripCandidates().map { it.text }, "the latest suggestions are back")
+    }
+
+    @Test
+    fun leavingTheFieldOrTurningTheSettingOffTakesTheChipsAway() {
+        startService()
+        field()
+        service.autofill.show(listOf(chip()))
+        idle()
+        assertTrue(service.autofill.shown)
+        service.onFinishInputView(true)
+        idle()
+        assertFalse(service.autofill.shown)
+        assertFalse(strip.autofillShown)
+        field(fieldId = 2)
+        service.autofill.show(listOf(chip()))
+        idle()
+        assertTrue(service.autofill.shown)
+        prefs.inlineAutofill = false
+        idle()
+        assertFalse(service.autofill.shown, "the setting off takes them away at once")
+    }
+
+    @Test
+    fun aLateAnswerIsDropped() {
+        startService()
+        field()
+        var late: ((View?) -> Unit)? = null
+        service.autofill.show(listOf(InlineAutofill.Chip(false) { done -> late = done }))
+        assertFalse(service.autofill.shown, "nothing until its views are made")
+        service.autofill.show(listOf(chip(80f)))
+        idle()
+        late!!(Stand(app, 300f))
+        idle()
+        layout()
+        assertEquals(1, row!!.childCount)
+        assertEquals(80f, (row!!.getChildAt(0) as Stand).widthDp)
+    }
+
+    @Test
+    fun pinnedChipsComeFirstAndOnlyWholeChipsAreShown() {
+        startService()
+        field()
+        service.autofill.show(List(5) { chip(150f) } + chip(40f, pinned = true))
+        idle()
+        layout()
+        val r = row!!
+        assertEquals(40f, (r.getChildAt(0) as Stand).widthDp, "pinned first")
+        assertTrue(r.fitting in 1 until 6, "not all fit on a phone: ${r.fitting}")
+        for (i in 0 until r.childCount) {
+            val c = r.getChildAt(i)
+            if (i < r.fitting) assertTrue(c.right <= r.width - r.paddingRight, "chip $i is whole") else assertEquals(0, c.width, "chip $i is not shown")
+        }
+        service.autofill.show(List(9) { chip(30f) })
+        idle()
+        assertEquals(InlineAutofill.MAX_CHIPS, row!!.childCount)
+    }
+
+    @Test
+    fun theChipsStayClearOfThePasteChipTheUndoChipAndTheMicrophone() {
+        startService()
+        field()
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        val plain = row!!.paddingLeft to row!!.paddingRight
+        strip.setClip("copied text")
+        strip.showUndo("Undo")
+        strip.micShown = true
+        idle()
+        layout()
+        assertTrue(row!!.paddingLeft > plain.first, "after the paste chip")
+        assertTrue(row!!.paddingRight > plain.second, "before the Undo chip and the microphone")
+    }
+
+    @Test
+    fun anOpenToolbarAndTheVoiceStatusCoverTheChips() {
+        startService()
+        field()
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        assertEquals(View.VISIBLE, row!!.visibility)
+        strip.toolbarItems = listOf(ToolbarItem(1, "Settings", R.drawable.ic_tb_toggle))
+        strip.toolbarOpen = true
+        assertEquals(View.GONE, row!!.visibility)
+        strip.toolbarOpen = false
+        assertEquals(View.VISIBLE, row!!.visibility, "the toggle stays; the chips are back beside it")
+        strip.setVoiceStatus(VoiceStripStatus("Listening", transcript = false))
+        assertEquals(View.GONE, row!!.visibility)
+        strip.setVoiceStatus(null)
+        assertEquals(View.VISIBLE, row!!.visibility)
+    }
+
+    @Test
+    fun theChipsMoveOntoTheNewViewsAfterAFoldOrUnfold() {
+        startService()
+        field()
+        service.autofill.show(listOf(chip(), chip()))
+        idle()
+        val old = row!!
+        val views = (0 until old.childCount).map { old.getChildAt(it) }
+        root = service.onCreateInputView() as ViewGroup
+        field()
+        idle()
+        layout()
+        val now = row!!
+        assertTrue(now !== old)
+        assertEquals(views, (0 until now.childCount).map { now.getChildAt(it) })
+        assertTrue(strip.autofillShown)
+        assertEquals(0, old.childCount)
+        assertTrue(root.getChildAt(1) is KeyboardView)
+    }
+
+    @Test
+    fun aRightToLeftLanguageStartsTheChipsOnTheRight() {
+        startService()
+        field()
+        service.autofill.show(listOf(chip(), chip()))
+        idle()
+        strip.rtl = true
+        layout()
+        val r = row!!
+        assertTrue(r.rtl)
+        assertTrue(r.getChildAt(0).left > r.getChildAt(1).left)
+        assertTrue(r.getChildAt(0).right <= r.width - r.paddingRight)
+    }
+
+    // ---- pictures for review (only when KAON_SCREENSHOTS is set) ----
+
+    /** What an autofill service draws with Kaon's style, near enough to judge the look: a pill, an icon dot, a title, a subtitle. */
+    private class MockChip(context: Context, val title: String, val subtitle: String, val colours: InlineAutofill.Colours, val iconOnly: Boolean = false) : View(context) {
+        private val d = context.resources.displayMetrics.density
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = 14f * d }
+        private val s = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = 12f * d }
+        // like a real service: never wider than the request allows, the title cut short with an ellipsis
+        private val most = minOf(InlineAutofill.MAX_WIDTH_DP * d, context.resources.displayMetrics.widthPixels * InlineAutofill.MAX_WIDTH_SHARE)
+        private val shownTitle: String = run {
+            var t = title
+            while (t.length > 1 && 12 * d + 16 * d + 4 * d + p.measureText(t) + 4 * d + s.measureText(subtitle) + 12 * d > most) t = t.dropLast(2) + "…"
+            t
+        }
+        private val w: Int = if (iconOnly) (InlineAutofill.CHIP_HEIGHT_DP * d).toInt()
+        else (12 * d + 16 * d + 4 * d + p.measureText(shownTitle) + 4 * d + s.measureText(subtitle) + 12 * d).toInt()
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) = setMeasuredDimension(w, (InlineAutofill.CHIP_HEIGHT_DP * d).toInt())
+
+        override fun onDraw(canvas: Canvas) {
+            val h = height.toFloat()
+            p.color = colours.fill
+            canvas.drawRoundRect(0f, 0f, width.toFloat(), h, 16 * d, 16 * d, p)
+            p.color = colours.text
+            val cy = h / 2f
+            if (iconOnly) {
+                canvas.drawCircle(width / 2f, cy, 7 * d, p)
+                return
+            }
+            canvas.drawCircle(12 * d + 8 * d, cy, 7 * d, p.apply { alpha = 120 })
+            p.alpha = 255
+            var x = 12 * d + 16 * d + 4 * d
+            val fm = p.fontMetrics
+            canvas.drawText(shownTitle, x, cy - (fm.ascent + fm.descent) / 2f, p)
+            x += p.measureText(shownTitle) + 4 * d
+            s.color = colours.hint
+            val sm = s.fontMetrics
+            canvas.drawText(subtitle, x, cy - (sm.ascent + sm.descent) / 2f, s)
+        }
+    }
+
+    @Test
+    fun picturesOfTheChipsOnTheBarInLightAndDark() {
+        val out = System.getenv("KAON_SCREENSHOTS")?.let { File(it).apply { mkdirs() } } ?: return
+        for ((name, mode) in listOf("light" to ThemeMode.LIGHT, "dark" to ThemeMode.DARK)) {
+            prefs.themeMode = mode
+            startService()
+            field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+            idle()
+            val c = InlineAutofill.coloursOf(service.theme ?: if (mode == ThemeMode.DARK) KeyboardThemes.kaonDark() else KeyboardThemes.kaonLight())
+            val chips = listOf(
+                InlineAutofill.Chip(true) { it(MockChip(app, "", "", c, iconOnly = true)) },
+                InlineAutofill.Chip(false) { it(MockChip(app, "asha@example.com", "Passwords", c)) },
+                InlineAutofill.Chip(false) { it(MockChip(app, "asha.k@work.example", "Passwords", c)) },
+            )
+            service.autofill.show(chips)
+            idle()
+            for ((suffix, set) in listOf<Pair<String, () -> Unit>>("" to {}, "_with_paste_and_mic" to { strip.setClip("copied text"); strip.micShown = true })) {
+                set()
+                idle()
+                layout()
+                layout()
+                val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+                root.draw(Canvas(bmp))
+                File(out, "autofill_chips_$name$suffix.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+    }
+}

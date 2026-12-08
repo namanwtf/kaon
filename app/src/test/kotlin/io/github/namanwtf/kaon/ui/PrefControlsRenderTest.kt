@@ -94,6 +94,7 @@ class PrefControlsRenderTest {
                 )
                 Route.STATS -> StatsScreen(TypingStats.UNATTACHED, NoLearnedData) {}
                 Route.LEARNED_WORDS -> LearnedWordsScreen(NoLearnedData) {}
+                Route.OWN_WORDS -> io.github.namanwtf.kaon.ui.screens.OwnWordsScreen(model, NoLearnedData) {}
                 Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}, {})
                 Route.ABOUT -> AboutScreen("1", {}, {}, {}) {}
                 else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")
