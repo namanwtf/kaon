@@ -505,4 +505,24 @@ class KdicFlickPredictorTest {
         println("flick predictor: %.3f ms per call".format(ms))
         assertTrue(ms < 5.0, "took $ms ms per call")
     }
+
+    @Test
+    fun withSeveralLanguagesTheWordsFollowTheLanguageOfTheSentence() {
+        dicts.get("en_qwerty")
+        dicts.getOthers("en_qwerty", listOf("hi_latn_qwerty"))
+        val p = predictor()
+        var language: String? = null
+        p.setLanguageHint { language }
+        val english = byLetter(p.predict(request("bah", previous = listOf("kal")), emptyList()))
+        language = "hi-latn"
+        val hinglish = byLetter(p.predict(request("bah", previous = listOf("kal")), emptyList()))
+        assertEquals("bahut", hinglish["u"], "the Hinglish word on its key: $hinglish")
+        assertTrue(english["u"] != "bahut", "the layout's language without the hint: $english")
+        // a language whose dictionary is not held falls back to the layout's words
+        language = "de"
+        assertEquals(english, byLetter(p.predict(request("bah", previous = listOf("kal")), emptyList())))
+        // and the layout's own language is the layout's engine
+        language = "en"
+        assertEquals(english, byLetter(p.predict(request("bah", previous = listOf("kal")), emptyList())))
+    }
 }

@@ -1,0 +1,82 @@
+# English and French mixed in one message, everyday chat. Written for Kaon, CC0 1.0.
+# Evaluation set of the mixed-language bench: held out, written after the tuning set (mixed_fr_tune.txt) and never used to
+# choose anything. One message per line.
+I am at the boulangerie, tu veux quelque chose
+the movie was nul, I fell asleep
+on se retrouve à la gare at six
+my car is en panne again
+je suis désolé, I did not see your text
+the apartment is petit but nice
+let us have a picnic au parc
+I love your new coiffure
+c'est trop cher for me
+the baby finally sleeps, enfin
+we are going to the plage this weekend
+tu as raison, I was wrong
+my neighbour is très gentil
+the restaurant was complet, we went elsewhere
+I need to buy des cadeaux for Christmas
+la réunion is cancelled, good news
+can you send me l'adresse
+I am so happy pour toi
+the soup is froide now
+on part dans dix minutes, get ready
+my brother found un nouveau travail
+the bus is always en retard
+I made une tarte aux pommes
+il y a trop de monde here
+the concert starts à vingt heures
+let me know si tu as besoin de quelque chose
+the teacher is très strict
+I left my sac at the office
+bisous, see you soon
+the hotel was magnifique but expensive
+je pense que it will rain today
+my phone is presque mort
+we watched un film d'horreur last night
+the market has the best fromages
+I am learning to cuisiner
+the wine was excellent, merci
+tu peux m'aider with this
+the kids are playing dans le jardin
+I cannot wait for les vacances
+the dog wants to go dehors
+my grandmother makes the best crêpes
+the city is so belle at night
+on verra, maybe tomorrow
+I am stuck dans les bouchons
+the room is trop petite for all of us
+let us meet au café du coin
+my flight is demain matin
+the party was génial
+I have a rendez-vous at three
+the shoes were en solde
+je suis prêt, are you
+my friend is coming from Montréal
+the bread is still chaud
+I think c'est une bonne idée
+the lesson was ennuyeuse
+we should take le métro
+my cat is malade, I am worried
+the cake is in le four
+I need a nouvelle valise for the trip
+the view from here is incroyable
+on mange ensemble ce midi
+the museum was plein de touristes
+I lost my clés again
+the dinner is prêt, come down
+my parents are en vacances this week
+the song is trop belle
+I will be there dans cinq minutes
+the water is froide but nice
+let us take a photo ensemble
+my boss said non to the holiday
+the book was passionnant
+I am going to bed, bonne nuit
+the store opens à neuf heures
+the weather is beau today
+I bought des fleurs for you
+the coffee is too fort for me
+my neighbours are so bruyants
+the trip was fatigant but worth it
+à plus tard, take care

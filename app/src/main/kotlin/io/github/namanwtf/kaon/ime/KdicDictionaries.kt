@@ -256,6 +256,26 @@ class KdicDictionaries(private val source: DictionarySource) {
         /** How many other-language dictionaries are held next to the main one (about 1 MB each of heap). */
         const val MAX_OTHERS = 3
 
+        /**
+         * How many other languages are typed at once with the layout's ("Type in several languages at once"): two, so three
+         * languages at most. They are among the [MAX_OTHERS] held anyway, so mixing holds no extra dictionary.
+         */
+        const val MAX_MIX = 2
+
+        /**
+         * The languages typed at once with [layoutId]'s language: the other [enabled] layouts' languages (dictionary codes, in
+         * the user's order, each once) that are written in the same alphabet ([scriptOf]) and have a dictionary, at most
+         * [MAX_MIX]. The layout family does not matter (a German QWERTZ word is typed on English QWERTY with the same letters,
+         * judged by the keys on screen); the alphabet does (a Russian word cannot be typed on Latin keys).
+         */
+        fun mixPartners(layoutId: String, enabled: List<String>, available: (String) -> Boolean): List<String> {
+            val lang = languageOf(layoutId)
+            val script = scriptOf(lang)
+            return enabled.map { languageOf(it) }.distinct()
+                .filter { it != lang && scriptOf(it) == script && available(it) }
+                .take(MAX_MIX)
+        }
+
         private val ALIASES = mapOf("no" to "nb", "nn" to "nb", "iw" to "he", "tl" to "fil", "in" to "id")
         private val CYRILLIC = setOf("bg", "mk", "ru", "uk", "sr", "be")
         private val ARABIC = setOf("ar", "fa", "ur")

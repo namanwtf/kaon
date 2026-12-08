@@ -1,0 +1,128 @@
+package io.github.namanwtf.kaon.prediction
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Typing several languages at once ([LanguageMix]): which language a word is in, and how the engines' answers merge. */
+class LanguageMixTest {
+    private val en = TestDicts.load("en")
+    private val hi = TestDicts.load("hi-latn")
+    private val es = TestDicts.load("es")
+    private val de = TestDicts.load("de")
+    private val fr = TestDicts.load("fr")
+
+    private fun mixOf(vararg d: KdicDictionary) = LanguageMix(d.map { LanguageMix.Lang(it.language, it) })
+
+    private fun engine(d: KdicDictionary) = PredictionEngine(listOf(d), null, TestDicts.qwerty)
+
+    /** What the keyboard does: every language asked, the answers merged with the shares the sentence gives. */
+    private fun predict(mix: LanguageMix, typed: String, previous: List<String>, max: Int = 3): Prediction {
+        val shares = mix.context(previous)
+        val results = mix.languages.map { engine(it.dictionary).predict(typed, previous.lastOrNull(), max + 2, previous.isEmpty()) }
+        return mix.merge(typed, results, mix.languages.map { typed }, mix.languages.map { "" }, shares, max)
+    }
+
+    private fun next(mix: LanguageMix, previous: List<String>, max: Int = 3): List<String> {
+        val shares = mix.context(previous)
+        return mix.mergeWords(mix.languages.map { engine(it.dictionary).nextWords(previous.lastOrNull(), max + 2) }, shares, max).map { it.text.lowercase() }
+    }
+
+    @Test fun calibrationPutsTheDictionariesOnOneScale() {
+        // Hinglish counts its English words on top of its Hindi ones: more than the whole, so it is scaled down
+        assertTrue(LanguageMix.calibrationOf(hi) > LanguageMix.calibrationOf(en) + 0.1f)
+        for (d in listOf(en, es, de, fr)) assertTrue(Math.abs(LanguageMix.calibrationOf(d)) < 0.1f, d.language)
+        // worked out once per dictionary
+        assertEquals(LanguageMix.calibrationOf(en), LanguageMix.calibrationOf(en))
+    }
+
+    @Test fun theSentenceSaysWhichLanguageComesNext() {
+        val mix = mixOf(en, hi)
+        val start = mix.context(emptyList())
+        assertEquals(0, mix.likeliest(start), "the layout's language leads at the start")
+        assertEquals(1f, start.sum(), 1e-4f)
+        assertEquals(1, mix.likeliest(mix.context(listOf("mujhe", "nahi"))), "after Hinglish words")
+        assertEquals(0, mix.likeliest(mix.context(listOf("I", "would", "like", "to"))), "after English words")
+        // a sentence that switched: the last words count most
+        assertEquals(1, mix.likeliest(mix.context(listOf("the", "meeting", "kal", "subah"))))
+        // words no language knows (a name, a number) change nothing
+        val before = mix.context(listOf("mujhe"))
+        val after = mix.context(listOf("mujhe", "5"))
+        assertEquals(before[1], after[1], 1e-4f)
+    }
+
+    @Test fun eachWordGetsItsLanguage() {
+        val mix = mixOf(en, hi)
+        assertEquals(1, mix.languageOf("yaar", listOf("late")), "yaar is Hinglish even after an English word")
+        assertEquals(0, mix.languageOf("meeting", emptyList()), "an English word is English")
+        assertEquals(1, mix.languageOf("hai", listOf("kal", "meeting")))
+        assertEquals(0, mix.languageOf("tomorrow", listOf("see", "you")))
+        // a new word goes with the sentence
+        assertEquals(1, mix.languageOf("zxqvw", listOf("mujhe", "nahi", "pata")))
+        assertEquals(0, mix.languageOf("zxqvw", listOf("I", "do", "not", "know")))
+        val es2 = mixOf(en, es)
+        assertEquals(1, es2.languageOf("playa", listOf("vamos", "a", "la")))
+        assertEquals(0, es2.languageOf("weekend", listOf("this")))
+    }
+
+    @Test fun aWordOfEitherLanguageIsNeverTurnedIntoTheOther() {
+        val mix = mixOf(en, hi)
+        for (w in listOf("hai", "yaar", "nahi", "accha", "kya", "bahut", "abhi", "mujhe", "theek")) {
+            assertNull(predict(mix, w, listOf("the", "meeting")).autoCorrect, "$w in an English sentence")
+            assertNull(predict(mix, w, listOf("kal")).autoCorrect, "$w in a Hinglish sentence")
+        }
+        for (w in listOf("meeting", "late", "please", "tomorrow", "office")) assertNull(predict(mix, w, listOf("kal", "subah")).autoCorrect, w)
+        val es2 = mixOf(en, es)
+        for (w in listOf("playa", "leche", "mañana", "gracias", "cansada")) assertNull(predict(es2, w, listOf("this", "is")).autoCorrect, w)
+    }
+
+    @Test fun typosAreStillFixedInEitherLanguage() {
+        val mix = mixOf(en, hi)
+        assertEquals("the", predict(mix, "teh", listOf("see"))?.autoCorrect?.text?.lowercase())
+        assertEquals("tomorrow", predict(mix, "tomorow", listOf("see", "you")).autoCorrect?.text)
+        // English rules hold although Hinglish writes these without the apostrophe too
+        assertEquals("don't", predict(mix, "dont", listOf("please")).autoCorrect?.text)
+        assertEquals("I'm", predict(mix, "im", emptyList()).autoCorrect?.text)
+        // a Hinglish slip is fixed into the Hinglish word
+        val fixed = predict(mix, "bahit", listOf("mujhe")).suggestions.map { it.text }
+        assertTrue("bahut" in fixed, fixed.toString())
+    }
+
+    @Test fun bothLanguagesAreOffered() {
+        val mix = mixOf(en, hi)
+        val hinglish = predict(mix, "yaa", listOf("late", "be", "don't")).suggestions.map { it.text.lowercase() }
+        assertTrue("yaar" in hinglish, hinglish.toString())
+        val english = predict(mix, "tomo", listOf("see", "you")).suggestions.map { it.text.lowercase() }
+        assertTrue("tomorrow" in english, english.toString())
+        // a word both offer is offered once
+        val both = predict(mix, "meet", listOf("kal")).suggestions.map { it.text.lowercase() }
+        assertEquals(both.distinct(), both)
+    }
+
+    @Test fun aCapitalOfOneLanguageIsNotForcedOnAWordOfTheOther() {
+        val mix = mixOf(en, de)
+        // "hand" is English; German writes "Hand"
+        assertNull(predict(mix, "hand", listOf("my", "left")).autoCorrect)
+    }
+
+    @Test fun nextWordsFollowTheSentence() {
+        val mix = mixOf(en, hi)
+        assertTrue(next(mix, listOf("thank")).contains("you"))
+        val afterKya = next(mix, listOf("tum", "kya"))
+        assertTrue(afterKya.any { it in setOf("hai", "kar", "hua", "baat", "haal") }, afterKya.toString())
+    }
+
+    @Test fun oneLanguageIsTheEnginesOwnAnswer() {
+        val mix = mixOf(en)
+        val e = engine(en)
+        for (w in listOf("teh", "helo", "tomo", "dont")) {
+            val p = e.predict(w, "see", 5, false)
+            val m = mix.merge(w, listOf(p), listOf(w), listOf(""), mix.context(listOf("see")), 3)
+            assertEquals(p.autoCorrect?.text, m.autoCorrect?.text, w)
+            assertEquals(p.suggestions.take(3).map { it.text }, m.suggestions.map { it.text }, w)
+        }
+        assertNotNull(mix.context(emptyList()))
+    }
+}

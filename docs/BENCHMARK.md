@@ -26,6 +26,7 @@ Where the code is:
 | flick-up words | `prediction/src/test/kotlin/io/github/namanwtf/kaon/prediction/bench/FlickBench.kt` |
 | swipe | `swipe/src/test/kotlin/io/github/namanwtf/kaon/swipe/bench/SwipeBench.kt` |
 | typing habits (a simulated person with their own shorthand and typos) | `app/src/test/kotlin/io/github/namanwtf/kaon/bench/HabitsBench.kt`, `HabitsBenchTest.kt` |
+| several languages at once (mixed-language messages) | `app/src/test/kotlin/io/github/namanwtf/kaon/bench/MixedBench.kt`, `MixedBenchTest.kt`, `MixedTuning.kt` |
 | cost on the emulator (E2E log line) | `app/src/androidTest/kotlin/io/github/namanwtf/kaon/e2e/BenchTimingTest.kt` |
 | head-to-head against other keyboards | `app/src/androidTest/kotlin/io/github/namanwtf/kaon/e2e/HeadToHeadBench.kt`, `.github/workflows/bench-keyboards.yml` |
 
@@ -110,6 +111,7 @@ built from.
 | flick-up words | Oscar Wilde, "The Importance of Being Earnest" (1895), test part; Kaon's two held-out chat sets | public domain; written for Kaon, CC0 |
 | emoji | 184 held-out chat messages with the emoji that would fit (`app/src/test/resources/emoji/chat_heldout_en.txt`) | written for Kaon, CC0 |
 | typing habits | chat messages as one person means them, a tuning set of 61 (`prediction/src/test/resources/bench/habits_tune_en.txt`) and a separate evaluation set of 79 (`habits_eval_en.txt`) | written for Kaon, CC0; the tuning set was used to set the rules, the evaluation set never was |
+| several languages at once | messages that mix English with Hinglish, Spanish or French; per pair a tuning set (`prediction/src/test/resources/bench/mixed_{hinglish,es,fr}_tune.txt`: 79, 40, 40 messages) and a separate evaluation set (`mixed_{hinglish,es,fr}_eval.txt`: 133, 79, 79) | written for Kaon, CC0; the tuning sets were used to choose `MixConfig`, the evaluation sets never were; English cost tuned on the Common Voice tuning split (`tune_cv_en.txt`), not on the held-out English text |
 | head-to-head | 60 lower-case sentences, letters and spaces only, 30 from Kaon's replay text and 30 from the Common Voice sample (`app/src/androidTest/assets/bench/h2h_sentences_en.txt`, `tools/bench/make_h2h_sentences.py`) | as above, CC0 |
 
 Common Voice sentences are sentences contributed for people to read aloud: mostly formal written language, not chat, which
@@ -291,6 +293,40 @@ languages did not move. They are slips that happen to spell shorthand exactly ("
 person meant the dictionary word, but Kaon now leaves shorthand as typed, as a person who writes "ur" wants it. That is the
 trade the setting makes; with it off, the numbers are 0.1.10's. None of them is a headline number of the regression check
 (n1 WER is, and it did not move). The cost lines move from run to run by machine noise only.
+
+## Several languages at once
+
+What *Type in several languages at once* (on by default, [MULTILANGUAGE.md](MULTILANGUAGE.md)) does for messages that mix
+two languages, typed with both switched on, off (0.1.13) and on. Same `Typist`, touch noise and seeds as the main tables;
+`MixedBench` types each evaluation set on the English layout and on the other language's layout. The tuning sets were used to
+choose `MixConfig`; the evaluation sets below never were. English alone (the held-out Kaon text) is typed with a second
+language switched on, to show what the mix costs a person who writes one language.
+
+| text | words | mix | next word top 3 | completion after 2 letters, top 3 | keystrokes saved | false corrections, clean typing | WER after n1 | n1 fixed | n1 false | WER after n2 | n2 false | WER after n3 | per-key p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hinglish + English, on English (QWERTY) | 874 | off (0.1.13) | 12.5 % | 24.4 % | 20.7 % | 3.66 % | 4.92 % | 45.8 % | 3.53 % | 19.91 % | 3.08 % | 6.64 % | 699 µs |
+| Hinglish + English, on English (QWERTY) | 874 | on | 20.3 % | 48.6 % | 34.3 % | 0.00 % | 1.03 % | 62.5 % | 0.00 % | 11.21 % | 0.00 % | 2.29 % | 1524 µs |
+| Hinglish + English, on Hinglish | 874 | off (0.1.13) | 16.1 % | 46.1 % | 30.5 % | 0.00 % | 1.49 % | 55.2 % | 0.00 % | 13.62 % | 0.00 % | 3.66 % | 860 µs |
+| Hinglish + English, on Hinglish | 874 | on | 17.4 % | 50.3 % | 34.0 % | 0.00 % | 1.37 % | 58.6 % | 0.00 % | 11.44 % | 0.00 % | 3.66 % | 1485 µs |
+| Spanish + English, on English (QWERTY) | 533 | off (0.1.13) | 23.5 % | 39.5 % | 28.0 % | 1.31 % | 2.81 % | 44.4 % | 0.97 % | 18.39 % | 1.07 % | 6.19 % | 788 µs |
+| Spanish + English, on English (QWERTY) | 533 | on | 23.5 % | 43.4 % | 33.5 % | 0.00 % | 1.69 % | 50.0 % | 0.00 % | 12.38 % | 0.00 % | 3.38 % | 2053 µs |
+| Spanish + English, on Spanish | 533 | off (0.1.13) | 0.9 % | 24.2 % | 17.4 % | 0.19 % | 1.50 % | 56.3 % | 0.19 % | 15.20 % | 0.25 % | 4.32 % | 753 µs |
+| Spanish + English, on Spanish | 533 | on | 23.5 % | 43.9 % | 33.5 % | 0.00 % | 0.75 % | 75.0 % | 0.00 % | 8.82 % | 0.00 % | 3.38 % | 1560 µs |
+| French + English, on English (QWERTY) | 482 | off (0.1.13) | 21.0 % | 39.9 % | 26.0 % | 1.45 % | 1.66 % | 60.0 % | 0.85 % | 19.09 % | 0.29 % | 5.19 % | 733 µs |
+| French + English, on English (QWERTY) | 482 | on | 21.6 % | 45.7 % | 33.8 % | 0.00 % | 0.62 % | 70.0 % | 0.00 % | 15.15 % | 0.00 % | 2.70 % | 1673 µs |
+| French + English, on French | 482 | off (0.1.13) | 1.9 % | 30.3 % | 19.6 % | 0.00 % | 2.28 % | 31.3 % | 0.00 % | 17.01 % | 0.00 % | 3.94 % | 946 µs |
+| French + English, on French | 482 | on | 21.6 % | 44.8 % | 33.8 % | 0.00 % | 1.45 % | 56.3 % | 0.00 % | 12.66 % | 0.28 % | 3.11 % | 1670 µs |
+| English (Kaon text), Hinglish also on | 2333 | off (0.1.13) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.34 % | 0.00 % | 1.11 % | 706 µs |
+| English (Kaon text), Hinglish also on | 2333 | on | 27.1 % | 54.9 % | 40.0 % | 0.00 % | 0.94 % | 71.8 % | 0.00 % | 6.43 % | 0.00 % | 1.07 % | 1444 µs |
+| English (Kaon text), French also on | 2333 | off (0.1.13) | 27.1 % | 55.2 % | 40.2 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.20 % | 0.00 % | 1.67 % | 714 µs |
+| English (Kaon text), French also on | 2333 | on | 27.1 % | 54.8 % | 39.8 % | 0.00 % | 0.90 % | 69.6 % | 0.00 % | 7.33 % | 0.00 % | 1.67 % | 1530 µs |
+
+`./gradlew kaonBench` writes this table and the heap held to `build/kaon-bench/mixed.md`; `MixedBenchTest` fails if, on any
+mixed evaluation text, keystroke savings or false corrections get worse with the mix on, or n1 WER by more than 0.05 point,
+or if English alone loses more than 1.5 points of KSR or 0.3 of n1 WER. The main tables above type one language at a time,
+so the mix does not act there and they are unchanged. Per-key p95 is about twice as high with the mix on (two or three
+engines per key); the heap held does not change measurably (the other dictionaries are held anyway). Details, the tuning
+grid and what each part of the keyboard does per word: [MULTILANGUAGE.md](MULTILANGUAGE.md#results-kaon-bench-several-languages-at-once).
 
 ## Published reference numbers
 

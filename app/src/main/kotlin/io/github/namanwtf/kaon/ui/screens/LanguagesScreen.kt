@@ -85,6 +85,8 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
         }
         if (selection.enabled.size == 1) BodyNote(stringResource(R.string.ui_lang_last_cannot))
         SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_lang_mix, KaonPrefs::mixLanguages, summary = R.string.ui_lang_mix_summary)
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_lang_one_globe, KaonPrefs::oneLanguageGlobe, summary = R.string.ui_lang_one_globe_summary)
         }
 

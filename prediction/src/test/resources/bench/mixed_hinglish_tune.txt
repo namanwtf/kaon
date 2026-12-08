@@ -1,0 +1,82 @@
+# English and Hinglish (romanised Hindi) mixed in one message, everyday chat. Written for Kaon, CC0 1.0.
+# Tuning set of the mixed-language bench: the language mix's parameters were chosen on these lines only. The evaluation
+# set (mixed_hinglish_eval.txt) was written separately and never used to choose anything. One message per line.
+kal meeting hai at 5, don't be late yaar
+bhai the movie was so good, tu bhi dekh le
+mujhe lagta hai we should leave early
+can you send me the address, main abhi nikal raha hoon
+sorry yaar I was busy, call karta hoon thodi der mein
+aaj office mein bahut kaam tha
+let me know jab tu free ho
+weekend pe kya plan hai
+I am so tired, bas sona hai ab
+the food was amazing but bahut mehnga tha
+please mummy ko bol dena ki I will be late
+tera phone kyun off tha
+we are going to the mall, chalna hai kya
+mera laptop phir se hang ho gaya
+did you finish the assignment ya abhi bhi baaki hai
+koi baat nahi, next time pakka
+thank you so much bhai, you saved me
+kitne baje pahunchega tu
+traffic bahut hai, ten minutes aur lagenge
+I don't know yaar, mujhe kuch samajh nahi aa raha
+happy birthday bhai, party kab de raha hai
+ye song bahut accha hai, listen to it
+chal theek hai, see you tomorrow
+mujhe nahi pata tha that she was coming
+abhi ghar pe hoon, will call you later
+the train is late again, pata nahi kab aayegi
+kya scene hai aaj raat ka
+I really liked the dress, kahan se liya
+mummy ne khana bana diya hai, come home soon
+exam ke baad we will go for a trip
+uska message aaya kya
+bro the match was crazy, last over mein jeet gaye
+mujhe thoda time chahiye, I will tell you by evening
+how was the interview, sab theek gaya
+mere paas cash nahi hai, can you pay
+tu bata de jab ready ho jaye
+it is raining so much, ghar se nikalna mushkil hai
+yaar ye kaam bahut boring hai
+dinner ke liye kya order karein
+I am on my way, bas paanch minute
+kal college nahi ja raha, I have a fever
+did you see her new photo, bahut cute hai
+ek kaam kar, just send me the file
+meri baat dhyan se sun
+we should meet this weekend, bahut time ho gaya
+woh log abhi tak nahi aaye
+the movie starts at nine, jaldi aa
+bhai mujhe help chahiye with my project
+aaj mood off hai, don't ask why
+chai peene chalein
+can we talk later, abhi meeting mein hoon
+uski shaadi next month hai
+I forgot my keys, darwaza khol de
+mujhe ye wala pasand hai, the blue one
+sab log aa gaye, only you are left
+bahut garmi hai aaj, I need ice cream
+tension mat le, everything will be fine
+mera result aa gaya, I passed
+aaj gym nahi gaya, too lazy
+tumne lunch kiya ya nahi
+the shop is closed today, kal chalte hain
+bhai tu kahan hai, we are waiting
+mujhe tumhari yaad aa rahi hai
+I will be there in five minutes, wait kar
+papa ne bola that we can go
+kitna time lagega, I am getting late
+ye wala phone better hai, camera bhi accha hai
+thoda sa aur wait karo please
+she is so sweet, sabko help karti hai
+office ke baad movie chalein
+I can't find my charger, tune dekha kya
+haan main bhi aa raha hoon
+the weather is so nice today, bahar chalte hain
+kya bol raha hai tu, that is not true
+sab kuch ready hai, just come
+mera bhai abroad ja raha hai for studies
+sorry late reply ke liye, phone silent pe tha
+good morning, aaj ka kya plan hai
+bas ho gaya, I am done for today

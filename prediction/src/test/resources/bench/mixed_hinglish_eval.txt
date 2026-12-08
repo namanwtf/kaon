@@ -1,0 +1,139 @@
+# English and Hinglish (romanised Hindi) mixed in one message, everyday chat. Written for Kaon, CC0 1.0.
+# Evaluation set of the mixed-language bench: held out. It was written after the tuning set (mixed_hinglish_tune.txt), by
+# other topics, and nothing was chosen or changed by looking at results on it. One message per line.
+aaj ka plan cancel, my boss called me
+tu kal aa raha hai na for the party
+I just reached home, bahut thak gaya hoon
+mujhe ek naya phone lena hai, any suggestions
+yaar the wifi is not working again
+kya tumne dinner kar liya
+the cake was delicious, thank you aunty
+main thoda late ho jaunga, start without me
+didi ki shaadi ki shopping karni hai this week
+bhai please don't tell anyone
+ye kitne ka mila, looks expensive
+we lost the match, bahut bura laga
+mujhe kal subah jaldi uthna hai
+call me when you are free, kuch zaroori baat hai
+uska naam kya tha, I forgot
+abhi abhi uthi hoon, give me ten minutes
+I think hum log galat raste pe hain
+the teacher was so angry today
+kya tum mere saath chaloge
+it is too cold, jacket le ke aana
+mera order abhi tak nahi aaya
+I love this place, yahan ka khana best hai
+mummy papa are going out tonight
+bhai tera bike chahiye kal ke liye
+let us meet at the cafe, wahi purana wala
+sach mein, I had no idea
+aaj bahut traffic tha, reached late
+you are the best, thank you yaar
+kal ka test postpone ho gaya
+mujhe darr lag raha hai for the results
+the new episode is out, dekha kya
+zyada mat soch, just do it
+can you pick me up from the station
+bahar bahut barish ho rahi hai
+she said she will come, par pata nahi
+hum sab kal milte hain, same time
+my phone battery is low, baad mein baat karte hain
+tumhe kya chahiye birthday pe
+I am not feeling well today, ghar pe hi rahunga
+ye joke bahut purana hai bro
+the bus is full, next wali lete hain
+mujhe pizza khana hai tonight
+don't worry, sab sambhal lenge
+kab tak free hoga tu
+I sent you the photos, check kar
+uski awaaz bahut sweet hai
+ek minute ruk, I am coming
+yeh movie boring thi, I slept
+please mere liye bhi ek coffee le aana
+we need to book the tickets jaldi
+mera dost kal se gym join kar raha hai
+the market was so crowded today
+tune kuch khaya ya nahi
+I will send the money tomorrow, pakka
+bhai tu genius hai
+kal raat neend nahi aayi
+she is my best friend since school
+kya baat hai, you look happy today
+abhi time nahi hai, later bata
+the flight got delayed by two hours
+mujhe tumse ek baat karni hai
+let me check and tell you
+itna gussa kyun ho
+our team won the trophy
+haan bhai, done ho gaya
+please call me back jab free ho
+I am so hungry, kuch khane ko hai
+ye dress tujh pe bahut acchi lagegi
+the party was fun but music bahut loud tha
+mere ghar aa ja, we will watch a movie
+kitne log aa rahe hain
+no problem, kabhi bhi bol dena
+I miss those college days
+chalo phir, good night
+aaj ka weather bahut accha hai
+the meeting got shifted to Monday
+bhai sun, ek idea hai
+mujhe ye samajh nahi aaya, can you explain
+woh bahut accha banda hai
+I have to finish this report by tonight
+kal milte hain at the station
+tumhara gift mujhe bahut pasand aaya
+the roads are blocked, dusra rasta le
+kya karu, I am confused
+thoda dhire chala, it is dangerous
+my mom made biryani today
+aaj sunday hai, aaram karo
+I told you na, wo nahi aayega
+sab theek hai, don't worry about me
+iska password kya hai
+we are planning a trip to Goa
+tera kaam ho gaya kya
+the doctor said it is nothing serious
+ruk ja, main bhi aa rahi hoon
+I can't believe ye sach mein hua
+bahut din ho gaye, let us catch up
+mujhe nayi job mil gayi
+the kids are playing outside
+koi nahi, phir kabhi
+can you share the notes, kal class miss ho gayi
+ye app bahut slow hai
+I am waiting outside, jaldi aao
+mera bhi wahi sawaal hai
+the price is too high, kam karo
+tu kab se itna serious ho gaya
+we should order some food
+haan wo bhi theek hai
+I will try my best, promise
+uske ghar pe party hai tonight
+the shop opens at ten, tab tak ruko
+kal se diet start, pakka
+please share your location
+aaj kuch alag karte hain
+my sister is coming home this weekend
+bhai ye level bahut tough hai
+kya tumne news dekhi
+I am so proud of you
+paani ki bottle le aana
+the bill came to two thousand
+chalo ab chalte hain, it is late
+mujhe bhi invite karna
+the cat is sleeping on my bed again
+abhi abhi pata chala, congratulations
+I need some time alone
+yaar tu samajh nahi raha
+the bank is closed today, kal jaana padega
+meri train chhoot gayi
+don't forget to bring the charger
+kya main tumhari help kar sakta hoon
+the hotel was nice but staff bahut rude tha
+woh abhi tak gussa hai mujhse
+I finished the book, bahut accha ending tha
+kal holiday hai, let us go somewhere
+bas abhi aaya, where are you
+ye sab tumhari wajah se hua
+thanks for coming, bahut accha laga

@@ -1,0 +1,82 @@
+# English and Spanish mixed in one message, everyday chat. Written for Kaon, CC0 1.0.
+# Evaluation set of the mixed-language bench: held out, written after the tuning set (mixed_es_tune.txt) and never used to
+# choose anything. One message per line.
+I am going to the store, necesitas algo
+my tía is coming for dinner tonight
+the movie was muy aburrida, I left early
+can you pick up los niños at four
+estoy en el tráfico, I will be late
+we should go to the beach el sábado
+I love your vestido, where did you get it
+no tengo dinero until Friday
+the soup is ready, ven a comer
+my boss is being so difícil today
+qué bonito, I love the photos
+let me finish this and then nos vamos
+the game starts at eight, no llegues tarde
+I miss you mucho, call me soon
+mi abuelo is in the hospital again
+the cake was delicioso, thank you
+we are watching una película, come over
+I think it is going to llover today
+dónde estás, we are waiting
+she got the job, estoy tan feliz
+the meeting was cancelled, gracias a Dios
+can you send me la dirección
+my car broke down otra vez
+voy a dormir, I am exhausted
+the new teacher is muy simpática
+I have a cita with the doctor tomorrow
+let us have a fiesta for his birthday
+no puedo hablar now, I am in class
+the restaurant is closed los domingos
+I bought flores for my mom
+the baby is sleeping, habla bajito
+my friends are going to México next month
+tengo hambre, what is for lunch
+the shoes are too small, necesito otro número
+I will call you después del trabajo
+they won the partido last night
+the house is a mess, ayúdame please
+I need to practice mi inglés more
+we saw your hermana at the store
+the coffee here is buenísimo
+I am so sorry, lo siento mucho
+the kids want to go al parque
+my phone is on silencio, text me
+I cannot find las llaves anywhere
+he is a good person, muy trabajador
+the train leaves a las nueve
+let me check mi calendario first
+the soup needs más sal
+I will see you en la boda
+the music is too loud, bájale
+my sister is learning to cook paella
+the wedding was hermosa, everyone cried
+I am proud of you, mija
+the store has ofertas this week
+we need to clean la cocina tonight
+the flight was long pero bien
+I want to learn to bailar salsa
+my cousin is getting married en junio
+the movie theater is lleno today
+I left the keys en la mesa
+she called me pero I was busy
+the park is beautiful en la primavera
+we can take el metro, it is faster
+I made arroz con pollo for dinner
+the dog needs a walk, vamos
+my back hurts, necesito descansar
+the test is mañana and I have not studied
+I will bring the vino, you bring the cheese
+the children were muy educados today
+let us take a foto together
+my grandma tells the best historias
+the water is cold, no te metas
+I found a great apartamento downtown
+the store closes temprano on Sunday
+we are almost there, casi llegamos
+the dress is too caro for me
+I like your idea, me encanta
+the baby said her first palabra today
+see you later, cuídate mucho

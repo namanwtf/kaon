@@ -80,6 +80,20 @@ class KdicFlickPredictor(
         readyListener = listener
     }
 
+    /** The language of the sentence when several are typed at once (null: the layout's); see [setLanguageHint]. */
+    @Volatile
+    private var languageHint: (() -> String?)? = null
+
+    override fun setLanguageHint(hint: (() -> String?)?) {
+        languageHint = hint
+    }
+
+    /**
+     * Engines of the other languages typed at once, by language, built on first need (in the background on the keyboard) from
+     * the dictionaries the suggestion provider holds for them; at most [KdicDictionaries.MAX_MIX], freed by [release].
+     */
+    private val partners = java.util.concurrent.ConcurrentHashMap<String, Built>()
+
     private class Built(val language: String, val dictionary: KdicDictionary, val user: UserDictionary, val engine: PredictionEngine)
 
     @Volatile
@@ -107,7 +121,9 @@ class KdicFlickPredictor(
             } else {
                 emptyList() // still being read in the background: no words yet, [prepare] tells when there are
             }
-        val b = if (loadOnCaller) engineFor(request.languageId, dictionary) else builtFor(request.languageId, dictionary) ?: return emptyList()
+        val own = if (loadOnCaller) engineFor(request.languageId, dictionary) else builtFor(request.languageId, dictionary) ?: return emptyList()
+        // several languages typed at once: the words of the language the sentence is in, once its engine is there
+        val b = languageHint?.invoke()?.takeIf { it != own.language }?.let { partnerEngine(it) } ?: own
 
         val lang = b.language
         val parts = Elision.split(typed, lang)
@@ -128,8 +144,34 @@ class KdicFlickPredictor(
             if (!b.engine.continues(typed, full)) continue
             out += FlickWord(CaseText.lower(full[typed.length].toString(), dictionary.locale), full)
         }
-        putStripTopFirst(out, typed, candidates, b.engine, dictionary)
+        putStripTopFirst(out, typed, candidates, b.engine, b.dictionary)
         return out
+    }
+
+    /**
+     * The engine of [lang], another language typed at once, if the provider holds its dictionary: built here in tests, else in
+     * the background (null until it is there, and the layout's words are shown meanwhile).
+     */
+    private fun partnerEngine(lang: String): Built? {
+        val d = dictionaries.peekOther(lang) ?: return null
+        partners[lang]?.let { if (it.dictionary === d) return it }
+        if (loadOnCaller) return buildPartner(lang, d, generation)
+        runInBackground { gen -> if (gen == generation && buildPartner(lang, d, gen) != null) readyListener?.run() }
+        return null
+    }
+
+    private fun buildPartner(lang: String, d: KdicDictionary, gen: Int): Built? = synchronized(buildLock) {
+        partners[lang]?.let { if (it.dictionary === d) return it }
+        val user = store.dictionary(lang)
+        val engine = PredictionEngine(listOf(d), user)
+        engine.warmUp(fillEveryKey = fillEveryKey)
+        val b = Built(lang, d, user, engine)
+        synchronized(stateLock) {
+            if (gen != generation) return null
+            if (partners.size >= KdicDictionaries.MAX_MIX) partners.clear()
+            partners[lang] = b
+        }
+        b
     }
 
     /**
@@ -186,6 +228,7 @@ class KdicFlickPredictor(
         val ex: ExecutorService?
         synchronized(stateLock) {
             built = null
+            partners.clear()
             generation++
             ex = executor
             executor = null

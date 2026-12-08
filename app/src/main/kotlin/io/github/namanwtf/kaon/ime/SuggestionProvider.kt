@@ -48,6 +48,9 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  *   another word and its full forms are offered. False is 0.1.10
  * @property learnCorrections "Learn from your corrections" is on (and the field is not one for names or personal details): the
  *   corrections the user taught by fixing words by hand are made, and undone corrections are remembered. False is 0.1.10
+ * @property mixLanguages "Type in several languages at once" is on: the words of the other enabled languages of the same
+ *   alphabet are suggested, corrected and predicted as well, chosen per word from the sentence (docs/MULTILANGUAGE.md).
+ *   False is 0.1.13
  */
 data class SuggestionRequest(
     val composing: String,
@@ -63,6 +66,7 @@ data class SuggestionRequest(
     val spatial: Boolean = false,
     val shorthand: Boolean = false,
     val learnCorrections: Boolean = false,
+    val mixLanguages: Boolean = false,
 )
 
 /**
@@ -158,6 +162,20 @@ interface SuggestionProvider {
      * yet. "Learn how you type" learns only from such words, so a slip left in the text teaches nothing.
      */
     fun knowsWord(word: String, languageId: String): Boolean = false
+
+    /**
+     * With "Type in several languages at once" ([SuggestionRequest.mixLanguages]): the language (a dictionary code such as
+     * "fr") of the word at the cursor as the last request judged it: the word being typed, or, between words, the language the
+     * sentence is in. Null when only one language is typed (the setting off, or no other language to mix): the layout's.
+     */
+    fun currentLanguage(): String? = null
+
+    /**
+     * With "Type in several languages at once": true when [word] (after [previousWords] in its sentence) is judged a word of
+     * another language than the layout's ([languageId]), so that what only the layout's language knows (its emoji words) is not
+     * offered for it. Always false when the setting is off.
+     */
+    fun isOtherLanguageWord(word: String, previousWords: List<String>, languageId: String): Boolean = false
 
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}

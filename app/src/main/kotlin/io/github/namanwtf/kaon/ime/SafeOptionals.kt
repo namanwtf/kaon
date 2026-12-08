@@ -58,6 +58,11 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
 
     override fun knowsWord(word: String, languageId: String): Boolean = orElse(false) { inner.knowsWord(word, languageId) }
 
+    override fun currentLanguage(): String? = orElse(null) { inner.currentLanguage() }
+
+    override fun isOtherLanguageWord(word: String, previousWords: List<String>, languageId: String): Boolean =
+        orElse(false) { inner.isOtherLanguageWord(word, previousWords, languageId) }
+
     override fun onWordSwiped(word: String, languageId: String) = swallow { inner.onWordSwiped(word, languageId) }
 
     override fun forgetWord(word: String, languageId: String): Boolean = orElse(false) { inner.forgetWord(word, languageId) }
@@ -79,6 +84,8 @@ class SafeFlickPredictor(private val inner: FlickPredictor) : FlickPredictor, Re
     override fun release() = swallow { inner.release() }
 
     override fun setFillEveryKey(on: Boolean) = swallow { inner.setFillEveryKey(on) }
+
+    override fun setLanguageHint(hint: (() -> String?)?) = swallow { inner.setLanguageHint(hint) }
 }
 
 /** Runs [block]; whatever it throws, an Error included, is dropped. For optional features only. */

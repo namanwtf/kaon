@@ -16,6 +16,8 @@ import io.github.namanwtf.kaon.ime.SuggestionRequest
 import io.github.namanwtf.kaon.ime.UserDictionaryStore
 import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
 import io.github.namanwtf.kaon.keyboard.touch.WordTaps
+import io.github.namanwtf.kaon.prediction.KdicDictionary
+import io.github.namanwtf.kaon.prediction.MixConfig
 import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import java.io.File
@@ -42,6 +44,10 @@ class Typist(
     private val shorthand: Boolean = KaonPrefs.Defaults.CHAT_SHORTHAND,
     /** "Learn from your corrections" (on by default; each sentence starts with nothing learned, so only undone corrections count). */
     private val corrections: Boolean = KaonPrefs.Defaults.LEARN_CORRECTIONS,
+    /** "Type in several languages at once" (only matters for a corpus with more than one language switched on). */
+    private val mix: Boolean = KaonPrefs.Defaults.MIX_LANGUAGES,
+    /** The tuning of the language mix (as shipped by default; the mixed bench's tuning tries others). */
+    private val mixConfig: MixConfig = MixConfig(),
 ) {
     /** The keyboard each layout is typed on, laid out once. */
     private val boards = HashMap<String, TouchModel.Board>()
@@ -69,9 +75,11 @@ class Typist(
     private val debug = System.getProperty("kaon.benchDebug") == "true"
 
     /** A field with the keyboard up on [layoutId], as the service sets it up for a plain text field with sentence capitals. */
-    inner class Field(layoutId: String, locale: String) {
+    inner class Field(layoutId: String, locale: String, enabled: List<String> = listOf(layoutId)) {
+        constructor(corpus: BenchCorpus) : this(corpus.layoutId, corpus.locale, corpus.enabled)
+
         val editor = FakeTextEditor()
-        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config))
+        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config, mixConfig = mixConfig))
         private val listener = object : InputLogic.Listener {
             override fun onSuggestions(candidates: List<Candidate>) {}
             override fun onAutoShift(shift: AutoShift) {}
@@ -90,10 +98,11 @@ class Typist(
             logic.config.spatialCorrection = spatial
             logic.config.chatShorthand = shorthand
             logic.config.learnCorrections = corrections
+            logic.config.mixLanguages = mix
             logic.languageId = layoutId
             logic.locale = locale
-            logic.enabledLanguages = listOf(layoutId)
-            provider.onEnabledLanguages(listOf(layoutId))
+            logic.enabledLanguages = enabled
+            provider.onEnabledLanguages(enabled)
             provider.onCarefulCorrection(false)
             provider.onWordsWanted(true)
             provider.onLetterKeys(SwipeTestSupport.geometry(layoutId).first)
@@ -143,7 +152,7 @@ class Typist(
     fun predict(corpus: BenchCorpus): Prediction {
         val p = Prediction()
         for (s in corpus.sentences) {
-            val f = Field(corpus.layoutId, corpus.locale)
+            val f = Field(corpus)
             val words = BenchText.words(s).associateBy { it.start }
             var current: BenchText.Word? = null
             var first = true
@@ -195,7 +204,7 @@ class Typist(
     fun savings(corpus: BenchCorpus): Savings {
         val r = Savings()
         for (s in corpus.sentences) {
-            val f = Field(corpus.layoutId, corpus.locale)
+            val f = Field(corpus)
             val words = BenchText.words(s)
             r.sentences++
             r.keystrokesFull += s.length
@@ -231,6 +240,11 @@ class Typist(
         return r
     }
 
+    private val unkept = HashMap<String, KdicDictionary?>()
+
+    /** The dictionary of another switched-on layout, read for the bench's own checks only. */
+    private fun other(layoutId: String): KdicDictionary? = unkept.getOrPut(KdicDictionaries.languageOf(layoutId)) { dictionaries.readUnkept(layoutId) }
+
     /** Text compared without case and without the spaces before punctuation (French spacing, the auto space at the end). */
     private fun loose(t: String) = t.lowercase().replace(Regex("\\s+([.,!?;:])"), "$1").replace(Regex("\\s+"), " ").trim()
 
@@ -261,9 +275,11 @@ class Typist(
         val r = Correction()
         val board = board(corpus.layoutId)
         val dict = dictionaries.get(corpus.layoutId) ?: error("no dictionary for ${corpus.layoutId}")
+        // a typed word is valid when it is a word of any language switched on (read apart, so what the keyboard holds stays)
+        val valid = listOf(dict) + corpus.enabled.drop(1).mapNotNull { other(it) }
         val rnd = Random(seed)
         for (s in corpus.sentences) {
-            val f = Field(corpus.layoutId, corpus.locale)
+            val f = Field(corpus)
             val typed = StringBuilder(s.length)
             for (c in s) {
                 var t = c
@@ -301,7 +317,7 @@ class Typist(
                 if (!okTyped && okOut) r.fixed++
                 if (okTyped && !okOut) r.broken++
                 if (!okTyped && !okOut && !BenchText.same(out[j], got[j])) r.changedToOtherWrong++
-                if (dict.contains(got[j].lowercase(dict.locale))) {
+                if (valid.any { d -> d.contains(got[j].lowercase(d.locale)) }) {
                     r.typedValid++
                     if (BenchText.same(out[j], got[j])) r.typedValidKept++
                     if (!okTyped) r.realWordErrors++
