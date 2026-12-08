@@ -70,7 +70,8 @@ what is typed (the "typed" slot) and the other two are suggestions. Words are co
   every key (`SuggestionProvider.suggest`), p50 and p95 after the first 500 calls; time to parse a dictionary and to have its
   engine ready (median of 5); heap growth of one language's engine after full collections; swipe decode CPU time per word.
   The E2E run logs the same per-key CPU p50 / p95 and the English dictionary's load time measured on the emulator
-  (`BenchTimingTest`, a log line "KaonBench emulator: ..." in the E2E step's output).
+  (`BenchTimingTest`, a log line "KaonBench emulator: ..." in the E2E step's output, and a second one for the same questions
+  with each letter's tap).
 
 ### Simulated taps
 
