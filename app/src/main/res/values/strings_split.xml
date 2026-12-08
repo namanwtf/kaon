@@ -10,6 +10,11 @@
     <string name="ui_split_sketch_split">in two halves at the edges</string>
     <string name="ui_split_sketch_whole">whole, in the middle</string>
     <string name="ui_ap_split_repeat">Repeat the middle keys</string>
+    <string name="ui_ap_split_gap">Space between the halves</string>
+    <string name="ui_ap_split_gap_summary">How wide the empty middle of the split keyboard is. Medium is the size of Gboard\'s halves; Narrow makes the halves and their keys a little bigger; Wide is the split keyboard as it was until now, with the smallest keys. A half is never wider than a thumb reaches (300 dp), so on a big tablet the three look the same.</string>
+    <string name="ui_split_gap_narrow">Narrow</string>
+    <string name="ui_split_gap_medium">Medium</string>
+    <string name="ui_split_gap_wide">Wide</string>
     <string name="ui_ap_split_repeat_summary">A key that the middle of a row cuts in two, such as G and V, is on both halves, so either thumb reaches it.</string>
     <string name="ui_ap_one_handed_split">Not used on this screen: the keyboard is split here, so the halves are already under your thumbs. It still applies where the keyboard is whole, such as on the cover screen. To use it on this screen, set Split keyboard to Off.</string>
     <string name="ui_ap_one_handed_auto_split">Squeeze the keys towards one side of the screen where the keyboard is whole, such as on the cover screen. On this screen Automatic splits the keyboard, so the halves are already under your thumbs and this has no effect here.</string>

@@ -65,6 +65,7 @@ import io.github.namanwtf.kaon.keyboard.emoji.UndoChipState
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.keyboard.OneHandedMode
+import io.github.namanwtf.kaon.keyboard.SplitGap
 import io.github.namanwtf.kaon.keyboard.SplitMode
 import io.github.namanwtf.kaon.keyboard.PopupActions
 import io.github.namanwtf.kaon.keyboard.ShiftState
@@ -467,6 +468,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             it.splitMode = SplitMode.fromId(prefs.splitKeyboard)
         }
         kv.splitRepeatMiddle = prefs.splitRepeatMiddle
+        kv.splitGap = SplitGap.fromId(prefs.splitGap)
         swallow { kv.feedback.refreshSystemSettings() }
         kv.feedback.haptics = prefs.haptics
         kv.feedback.strength = prefs.vibrationStrength

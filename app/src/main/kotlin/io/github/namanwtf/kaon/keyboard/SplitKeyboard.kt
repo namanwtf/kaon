@@ -23,6 +23,27 @@ enum class SplitMode(val id: String) {
     }
 }
 
+/**
+ * "Space between the halves" (key `split_gap`): the share of the width each half takes, so how wide the empty middle is. The
+ * halves stay 200 to 300 dp wide and the gap at least 48 dp ([SplitSizing]).
+ */
+enum class SplitGap(val id: String, val halfShare: Float) {
+    /** Each half 44 % of the width: a gap of about 12 %. */
+    NARROW("narrow", 0.44f),
+
+    /** Each half 41 % of the width, as Gboard on a foldable: a gap of about 18 % (the default). */
+    MEDIUM("medium", 0.41f),
+
+    /** Each half 36 % of the width: a gap of about 28 %, exactly the halves of Kaon 0.1.11 and 0.1.12. */
+    WIDE("wide", SplitSizing.HALF_SHARE);
+
+    companion object {
+        val DEFAULT = MEDIUM
+
+        fun fromId(id: String?): SplitGap = entries.firstOrNull { it.id == id } ?: DEFAULT
+    }
+}
+
 /** The Material window size classes (developer.android.com, "Use window size classes"), by width. */
 enum class WidthClass { COMPACT, MEDIUM, EXPANDED;
 
@@ -172,10 +193,7 @@ object SplitSizing {
     /** Each half is at most this wide: about 48 mm, the reach of a thumb from the edge it holds (a tablet). */
     const val HALF_MAX_DP = 300f
 
-    /**
-     * Each half takes this share of the width, so the middle stays clearly empty (about a quarter of the width): the look of
-     * Gboard and Samsung Keyboard on an unfolded foldable, with keys the size of a phone's.
-     */
+    /** The share of the width each half took in 0.1.11 and 0.1.12: what [SplitGap.WIDE] keeps. */
     const val HALF_SHARE = 0.36f
 
     /** ...but a half is never narrower than this (keys about as wide as on a phone), unless the gap would close. */
@@ -190,14 +208,18 @@ object SplitSizing {
     /** ...but never more than this share of the gap, so its middle always stays empty. */
     const val REACH_MAX_GAP_SHARE = 0.33f
 
-    /** Width of one half for [usableDp] of width (the keys' area less its side padding). */
-    fun halfDp(usableDp: Float): Float =
-        minOf((usableDp * HALF_SHARE).coerceIn(HALF_MIN_DP, HALF_MAX_DP), (usableDp - MIN_GAP_DP) * 0.5f).coerceAtLeast(0f)
+    /**
+     * Width of one half for [usableDp] of width (the keys' area less its side padding): [gap]'s share of the width, kept
+     * between [HALF_MIN_DP] and [HALF_MAX_DP], and never so wide that the gap is under [MIN_GAP_DP].
+     */
+    fun halfDp(usableDp: Float, gap: SplitGap = SplitGap.DEFAULT): Float =
+        minOf((usableDp * gap.halfShare).coerceIn(HALF_MIN_DP, HALF_MAX_DP), (usableDp - MIN_GAP_DP) * 0.5f).coerceAtLeast(0f)
 
-    fun halfPx(usablePx: Float, density: Float): Float = if (density <= 0f) 0f else halfDp(usablePx / density) * density
+    fun halfPx(usablePx: Float, density: Float, gap: SplitGap = SplitGap.DEFAULT): Float =
+        if (density <= 0f) 0f else halfDp(usablePx / density, gap) * density
 
     /** The row-height boost of a split keyboard: the same as a centred keyboard as wide as both halves together. */
-    fun rowBoost(availableDp: Float): Float = BigScreen.rowBoost(2f * halfDp(availableDp))
+    fun rowBoost(availableDp: Float, gap: SplitGap = SplitGap.DEFAULT): Float = BigScreen.rowBoost(2f * halfDp(availableDp, gap))
 }
 
 /**

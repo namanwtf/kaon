@@ -10,6 +10,7 @@ import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.KeyboardLayout
 import io.github.namanwtf.kaon.keyboard.LayerKind
+import io.github.namanwtf.kaon.keyboard.SplitGap
 import io.github.namanwtf.kaon.keyboard.SplitLayouts
 import io.github.namanwtf.kaon.swipe.SwipeEngine
 import org.junit.After
@@ -43,9 +44,10 @@ class TouchKeysSplitTest {
         executors.forEach { it.awaitTermination(5, TimeUnit.SECONDS) }
     }
 
-    private fun rig(split: Boolean = true, widthPx: Int = 840, swipe: Boolean = false) =
+    private fun rig(split: Boolean = true, widthPx: Int = 840, swipe: Boolean = false, gap: SplitGap = SplitGap.DEFAULT) =
         GestureRig(swipeTyping = swipe, widthPx = widthPx).also {
             if (split) {
+                it.view.splitGap = gap
                 it.view.setSplit(true)
                 it.layoutView()
             }
@@ -98,6 +100,34 @@ class TouchKeysSplitTest {
             val slot = TouchKeys.slotNameFor(shown, i) { view.touchKeyId(it) }
             repeat(200) { model.learn(p, slot, if (onRight(i)) -towardsGap else towardsGap, dy) }
         }
+    }
+
+    /**
+     * "Space between the halves" changes the size of the keys, not which keys there are or their order: the geometry variant
+     * and the profile stay the same (667 dp, where the three choices differ), so what was learned carries over. It is kept
+     * in key widths, so a learned edge moves with the key, and no learned edge reaches into the middle of the gap at any size.
+     */
+    @Test
+    fun everySpaceBetweenTheHalvesLearnsUnderOneProfileAndNoEdgeReachesIntoTheGap() {
+        val model = TouchModel { 20000L }
+        val profiles = HashSet<String>()
+        var taught = false
+        for (gap in SplitGap.entries) {
+            val r = rig(widthPx = 667, gap = gap)
+            val t = learning(r, model)
+            profiles += assertNotNull(t.currentProfile)
+            assertEquals(r.expectedProfile(667f), t.currentProfile, "$gap")
+            if (!taught) { r.teach(t, model, towardsGap = 0.4f, dy = 0f); taught = true }
+            // learned under Narrow, used under every choice: the last keys of the halves still reach no further into the gap
+            val tk = r.rect(r.key("t"))
+            val yk = r.rect(r.key("y"))
+            val row = tk.exactCenterY()
+            val middle = (tk.right + yk.left) / 2f
+            assertEquals(-1, t.keyAt(middle, row), "$gap: the middle of the gap stays empty")
+            assertEquals(r.key("t"), t.keyAt(tk.exactCenterX() + 0.45f * tk.width(), row), "$gap: t keeps its own edge")
+            assertEquals(r.key("y"), t.keyAt(yk.exactCenterX() - 0.45f * yk.width(), row), "$gap: y keeps its own edge")
+        }
+        assertEquals(1, profiles.size, "one profile for the three: $profiles")
     }
 
     @Test

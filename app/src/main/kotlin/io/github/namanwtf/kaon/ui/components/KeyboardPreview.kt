@@ -98,6 +98,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                     if (kv.spaceLabel != text.language || kv.spaceVariant != text.variant) kv.setSpaceBar(text.language, text.variant, "")
                     val wasSplit = kv.isSplit
                     kv.splitRepeatMiddle = splitRepeatMiddle
+                    kv.splitGap = io.github.namanwtf.kaon.keyboard.SplitGap.fromId(splitGap)
                     kv.setSplit(split)
                     kv.setLayout(layout)
                     // the split was changed outside a measure: measure again to show it

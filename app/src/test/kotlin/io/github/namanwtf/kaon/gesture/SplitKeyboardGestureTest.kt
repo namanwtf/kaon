@@ -11,6 +11,7 @@ import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.KeyboardLayout
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.OneHandedMode
+import io.github.namanwtf.kaon.keyboard.SplitGap
 import io.github.namanwtf.kaon.keyboard.SplitLayouts
 import io.github.namanwtf.kaon.swipe.SwipeEngine
 import org.junit.After
@@ -44,9 +45,13 @@ class SplitKeyboardGestureTest {
         executors.forEach { it.awaitTermination(5, TimeUnit.SECONDS) }
     }
 
-    private fun rig(swipe: Boolean = true, split: Boolean = true, attach: Boolean = false, config: GestureConfig = GestureRig.ALL_ON, widthPx: Int = 840) =
+    private fun rig(
+        swipe: Boolean = true, split: Boolean = true, attach: Boolean = false, config: GestureConfig = GestureRig.ALL_ON, widthPx: Int = 840,
+        gap: SplitGap = SplitGap.DEFAULT,
+    ) =
         GestureRig(swipeTyping = swipe, widthPx = widthPx, attach = attach, config = config).also {
             if (split) {
+                it.view.splitGap = gap
                 it.view.setSplit(true)
                 it.layoutView()
             }
@@ -235,6 +240,44 @@ class SplitKeyboardGestureTest {
             assertEquals(w, whole, "the whole keyboard decodes $w")
             assertEquals(whole, split, "the split keyboard decodes $w as the whole one does")
         }
+    }
+
+    /**
+     * Every space between the halves on the unfolded screen held upright (667 dp, where the three differ): taps on both
+     * halves, an overshoot into the gap still types the last key of the half, the middle of the gap types nothing, and a
+     * swipe across the gap decodes the word as on the whole keyboard. The geometry variant (and so what "Learn how you type"
+     * learned) is the same for the three: only the size of the keys changes, not which keys there are or their order.
+     */
+    @Test fun everySpaceBetweenTheHalvesTypesReachesIntoTheGapAndSwipesAcrossIt() {
+        val variants = HashSet<String>()
+        val halves = ArrayList<Float>()
+        for (gap in SplitGap.entries) {
+            val r = rig(widthPx = 667, gap = gap)
+            assertTrue(r.view.isSplit, "$gap")
+            variants += r.view.geometryVariant
+            val t = Rect().also { r.view.keyRect(r.key("t"), it) }
+            val yRect = Rect().also { r.view.keyRect(r.key("y"), it) }
+            val q = Rect().also { r.view.keyRect(r.key("q"), it) }
+            halves += (t.right - q.left).toFloat()
+            for (k in listOf("q", "t", "y", "p")) r.tap(r.key(k))
+            assertEquals(listOf("q", "t", "y", "p"), r.events.texts, "$gap: taps on both halves")
+            // a thumb that overshoots t by a quarter of a key, and y by a quarter from the other side
+            val row = t.exactCenterY()
+            var time = 100_000_000L // after the rig's own taps
+            fun tapAt(x: Float) {
+                val f = GestureRig.Finger(0, x, row)
+                r.send(time, time, MotionEvent.ACTION_DOWN, listOf(f)); r.send(time, time + 40, MotionEvent.ACTION_UP, listOf(f))
+                time += 1_000
+            }
+            tapAt(t.right + t.width() * 0.25f)
+            tapAt(yRect.left - yRect.width() * 0.25f)
+            assertEquals(listOf("q", "t", "y", "p", "t", "y"), r.events.texts, "$gap: an overshoot into the gap types the nearest key")
+            tapAt((t.right + yRect.left) / 2f)
+            assertEquals(6, r.events.texts.size, "$gap: the middle of the gap types nothing")
+            for (w in listOf("the", "hello", "world", "great")) assertEquals(w, swipeWord(rig(widthPx = 667, gap = gap), w), "$gap: a swipe across the gap decodes $w")
+        }
+        assertEquals(1, variants.size, "one geometry variant for every space between the halves: $variants")
+        assertTrue(halves[0] > halves[1] && halves[1] > halves[2], "Narrow, Medium, Wide: smaller halves each time ($halves)")
     }
 
     @Test fun theDecoderSeesTheLetterKeysOnceWhereTheyAreOnTheWholeKeyboard() {

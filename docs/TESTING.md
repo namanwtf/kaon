@@ -82,7 +82,8 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   the inner and cover screens of every foldable in BIG_SCREENS.md, both ways round, at the default and largest display sizes,
   with a phone default density that is not the screen's own both ways, a flip phone's cover and a physically small panel),
   `ScreenShapesTest` (reading the screen before and after Android 11, and the panel's inches), `Off018BaselineTest` (Off against key rectangles
-  recorded before the split keyboard), `SplitOneHandedSettingTest`. The swipe words in `SplitKeyboardGestureTest` use the
+  recorded before the split keyboard), `SplitGapBaselineTest` (the Wide space between the halves against key rectangles
+  recorded on 0.1.12; Medium is the default), `SplitGapSettingTest`, `SplitOneHandedSettingTest`. The swipe words in `SplitKeyboardGestureTest` use the
   geometric decoder. "Learn how you type" on the split keyboard: `TouchKeysSplitTest` (the two copies of G learn apart, the
   split and whole profiles through folds, no learned edge in the gap at 840 and 600 dp, swipes across the gap with a learned
   model) and `SplitTouchServiceTest` (the service's profile per screen and field, nothing recorded in password or incognito

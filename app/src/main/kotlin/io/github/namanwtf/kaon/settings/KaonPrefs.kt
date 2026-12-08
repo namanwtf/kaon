@@ -62,6 +62,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** Boolean. On a split keyboard, a key the middle cuts in two (G and V on QWERTY) is on both halves. On by default. */
         const val SPLIT_REPEAT_MIDDLE = "split_repeat_middle"
+        /** "Space between the halves" of the split keyboard: narrow, medium (default) or wide (the halves of 0.1.11 and 0.1.12). */
+        const val SPLIT_GAP = "split_gap"
 
         /** Boolean. Capitalise the first letter of sentences automatically. */
         const val AUTO_CAPITALISE = "auto_capitalise"
@@ -290,6 +292,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY, FEWER_EMOJI,
             VOICE_QUIET_SPEECH,
             SPLIT_KEYBOARD, SPLIT_REPEAT_MIDDLE,
+            SPLIT_GAP,
             LEARN_TOUCH, LEARN_NAMES,
             LEARN_PERSONAL,
             CHAT_SHORTHAND, LEARN_CORRECTIONS,
@@ -319,6 +322,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Automatic: split on the unfolded inner screen and on a big screen held sideways; Off restores 0.1.8. */
         const val SPLIT_KEYBOARD = "auto"
         const val SPLIT_REPEAT_MIDDLE = true
+        const val SPLIT_GAP = "medium"
         const val AUTO_CAPITALISE = true
         const val AUTO_CORRECT = true
         const val CAREFUL_CORRECTION = false
@@ -481,6 +485,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var splitRepeatMiddle: Boolean
         get() = prefs.getBoolean(Keys.SPLIT_REPEAT_MIDDLE, Defaults.SPLIT_REPEAT_MIDDLE)
         set(v) = put(Keys.SPLIT_REPEAT_MIDDLE, v)
+    /** The id of a [io.github.namanwtf.kaon.keyboard.SplitGap]; a value this version does not know reads as the default. */
+    var splitGap: String
+        get() = io.github.namanwtf.kaon.keyboard.SplitGap.fromId(prefs.getString(Keys.SPLIT_GAP, Defaults.SPLIT_GAP)).id
+        set(v) = put(Keys.SPLIT_GAP, io.github.namanwtf.kaon.keyboard.SplitGap.fromId(v).id)
     var autoCapitalise: Boolean
         get() = prefs.getBoolean(Keys.AUTO_CAPITALISE, Defaults.AUTO_CAPITALISE)
         set(v) = put(Keys.AUTO_CAPITALISE, v)

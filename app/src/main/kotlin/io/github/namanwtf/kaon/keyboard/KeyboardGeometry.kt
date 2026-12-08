@@ -421,12 +421,12 @@ object BigScreen {
         else Math.pow((areaWidthDp / BOOST_FROM_DP).toDouble(), BOOST_EXPONENT.toDouble()).toFloat().coerceAtMost(MAX_BOOST)
 
     /** A split keyboard ([SplitDecision]): the whole width, both halves at its edges, the rows as tall as a centred keyboard's. */
-    fun planSplit(availablePx: Int, density: Float, out: Plan) {
+    fun planSplit(availablePx: Int, density: Float, out: Plan, gap: SplitGap = SplitGap.DEFAULT) {
         out.left = 0
         out.width = availablePx.coerceAtLeast(0)
         out.right = 0
         out.big = true
-        out.rowBoost = if (density > 0f) SplitSizing.rowBoost(availablePx / density) else 1f
+        out.rowBoost = if (density > 0f) SplitSizing.rowBoost(availablePx / density, gap) else 1f
     }
 
     /** Fills [out] for a window with [availablePx] of width (what the keyboard may use). */

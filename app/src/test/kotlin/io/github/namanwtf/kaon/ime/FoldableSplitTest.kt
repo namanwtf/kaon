@@ -199,6 +199,35 @@ class FoldableSplitTest {
         bothWays("a 576 x 587 dp panel of 4.6 in", 1080, 1100, 300, split = true, ppi = 235f)
     }
 
+    /**
+     * "Space between the halves" through the real service on the Tecno's inner screen upright (2000 px at 480 dpi, 667 dp):
+     * Medium by default, each half about 41 % of the width; Narrow 44 %; Wide 36 %, the halves of 0.1.11.
+     */
+    @Test
+    fun theSpaceBetweenTheHalvesFollowsTheSetting() {
+        fun halves(): Pair<Int, Int> {
+            assertTrue(screen(2000, 2296, 480))
+            val kv = keyboard()
+            val l = kv.currentLayout!!
+            fun rect(t: String) = android.graphics.Rect().also { kv.keyRect(l.keys.indexOfFirst { k -> k.text == t }, it) }
+            return (rect("t").right - rect("q").left) to (rect("y").left - rect("t").right)
+        }
+        val (defaultHalf, defaultGap) = halves()
+        val sizes = HashMap<String, Pair<Int, Int>>()
+        for (gap in listOf("narrow", "medium", "wide")) {
+            KaonPrefs.from(app).splitGap = gap
+            sizes[gap] = halves()
+        }
+        assertEquals(sizes["medium"], defaultHalf to defaultGap, "Medium is the default")
+        assertTrue(sizes["narrow"]!!.second < sizes["medium"]!!.second && sizes["medium"]!!.second < sizes["wide"]!!.second, "the gap grows: $sizes")
+        // the keys grow with the halves: 44 %, 41 % and 36 % of the 667 dp (q to t, the top row of the left half)
+        fun ratio(a: String, b: String) = sizes[a]!!.first.toFloat() / sizes[b]!!.first
+        assertEquals(0.44f / 0.36f, ratio("narrow", "wide"), 0.015f)
+        assertEquals(0.41f / 0.36f, ratio("medium", "wide"), 0.015f)
+        // the left half grows as the gap shrinks (Wide is 0.1.12 to the pixel: SplitGapBaselineTest)
+        assertTrue(sizes["narrow"]!!.first > sizes["medium"]!!.first && sizes["medium"]!!.first > sizes["wide"]!!.first, "$sizes")
+    }
+
     /** On the unfolded screen the symbols pages split too, and a number pad is whole, in the middle. */
     @Test
     fun theSymbolsSplitAndTheNumberPadIsWholeInTheMiddle() {

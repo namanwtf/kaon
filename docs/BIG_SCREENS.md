@@ -285,16 +285,37 @@ A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 5
   side, and never get narrower than 0.6 of a key) rather than the bar being dropped from a half. The language's name is
   drawn on one piece only: the larger one (on a tie, the one on the side where the script starts).
 - Other keys (shift, delete, the symbols key, enter) stay where they are, on their own side.
-- Each half takes **36 %** of the width (`SplitSizing.HALF_SHARE`), at least 200 dp and at most 300 dp (about the reach of
-  a thumb from the edge it holds), so about a quarter of the width or more is the empty middle, as on Gboard and Samsung
-  Keyboard. The gap is never under 48 dp: at 400 to 500 dp of width (a raised display size) the halves give way to it.
+- **Space between the halves** (Appearance, under Split keyboard, key `split_gap`): **Narrow** (each half 44 % of the
+  width), **Medium** (41 %, the default, about what Gboard gives on a foldable: halves of 41 % and a gap of 18 %) and
+  **Wide** (36 %, exactly the halves of 0.1.11 and 0.1.12, `SplitSizing.HALF_SHARE`; `SplitGapBaselineTest` compares Wide
+  with key rectangles recorded on 0.1.12). Whatever the choice, a half is at least 200 dp and at most 300 dp (about the
+  reach of a thumb from the edge it holds), and the gap is never under 48 dp: at 400 to 500 dp of width (a raised display
+  size) the halves give way to it. The choice is dimmed only when Split keyboard is Off; under Automatic it stays usable
+  on the cover screen, as "Repeat the middle keys" does, because it is set for the inner screen. A sketch beside it shows
+  the halves on a 667 dp screen. (0.1.11 and 0.1.12 had 36 % only: on an unfolded phone upright the gap was about 30 % of
+  the screen, which felt too big.)
+
+  | width (dp) | Narrow: half, gap | Medium (default) | Wide (0.1.11) |
+  |---|---|---|---|
+  | 667 (Tecno Phantom V Fold inner, upright) | 293, 80 (12 %) | 273, 120 (18 %) | 240, 187 (28 %) |
+  | 724 (a screenshot from an unfolded phone, upright) | 300 (held at the cap), 124 (17 %) | 297, 130 (18 %) | 261, 203 (28 %) |
+  | 765 (Tecno inner, sideways) | 300, 165 (22 %) | 300, 165 (22 %) | 275, 214 (28 %) |
+  | 1280 (10 in tablet, sideways) | 300, 680 | 300, 680 | 300, 680 |
+  | 444 (Tecno inner at the largest display size) | 198, 48 | 198, 48 | 198, 48 |
+
+  The 300 dp cap means Narrow and Medium meet from about 732 dp of width, and on a tablet sideways all three are the
+  same: the halves already have the most a thumb reaches, and the middle takes the rest. The setting matters on unfolded
+  phones upright, where the screen is 650 to 760 dp wide.
   Every row uses one key width (the widest half fills its share), and the rows are as tall as on a centred keyboard as wide
-  as both halves together (`SplitSizing.rowBoost`). On an unfolded screen (667 to 841 dp) a half is 240 to 300 dp: keys
-  about 39 to 50 dp wide and 47 dp tall, the size of a phone's, under each thumb. The key-height setting scales them as
-  before. (Until this version a half was everything but a 48 dp gap, up to 300 dp: on a 667 dp screen that left 55 to 65
-  dp in the middle, so the split looked almost like the whole keyboard.)
+  as both halves together (`SplitSizing.rowBoost`, for the chosen space). On an unfolded screen (667 to 841 dp) a half is
+  240 to 300 dp: keys about 39 to 50 dp wide and 47 dp tall, the size of a phone's, under each thumb. The key-height
+  setting scales them as before. (Until 0.1.11 a half was everything but a 48 dp gap, up to 300 dp: on a 667 dp screen that
+  left 55 to 65 dp in the middle, so the split looked almost like the whole keyboard.)
 - **The middle is empty and calm:** nothing is drawn there. A thumb that lands a little past the last key of a half still
-  types it, up to half a key and never more than a third of the gap. The rest of the gap ignores touches.
+  types it, up to half a key and never more than a third of the gap. The rest of the gap ignores touches. This holds at
+  every space between the halves: at Narrow on a 667 dp screen (an 80 dp gap) the reach is about 26 dp from each side,
+  half a key and a third of the gap being about the same there, so the middle third is still empty (`SplitKeyboardTest`, `SplitKeyboardGestureTest` and `TouchKeysSplitTest` check each
+  choice).
 - The suggestion bar stays across the top, over the whole width.
 - Split pages: the letters of every language (with or without the number row, the voice key or the emoji key) and both
   symbols pages. **Number and phone pads stay whole**, planned as Comfortable and centred, whatever the width setting says
@@ -338,7 +359,7 @@ A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 5
 
 ### Gestures on a split keyboard
 
-- **Swipe typing** works within a half and across the gap. The stroke's points are mapped back onto the whole keyboard
+- **Swipe typing** works within a half and across the gap, at every space between the halves. The stroke's points are mapped back onto the whole keyboard
   (`KeyboardGeometry.toUnsplitX`): in each row the right half moves back by its row's shift, and the gap closes up to a
   narrow band where the halves meet. The key on each side of the band (each copy of a repeated key) is squeezed to make
   room for it. So a stroke that changes rows while it crosses the gap becomes a steep slant, not a jump. Between the
@@ -363,7 +384,7 @@ A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 5
 as drawn (each key's type, text and width, row by row). It changes whenever the key set or its arrangement changes (number
 row on or off, the keys of a password, email or URL field, the mic, emoji or globe key, split or not, repeated middle keys
 or not) and is the same for the same page and geometry across rebuilds, recreation and processes; it does not change with
-the keyboard's size or place (height, one-handed side, width on a big screen). A password field shows the number row, so
+the keyboard's size or place (height, one-handed side, width on a big screen, space between the halves). A password field shows the number row, so
 it has the number row page's variant. The variant does not name the layout: key the data by the layout's id and the
 variant together. Key types are hashed by name, so adding a key type changes no variant; `SplitKeyboardTest` pins a few
 known variants so that an accidental change to the hash fails.
@@ -373,6 +394,9 @@ of keys on the whole page plus that index. On a whole keyboard it is the key's i
 the variant is the same. `KeyboardView.stableKeyId(index)` is the index on the whole page for both copies: use it for what
 a key means, and `touchKeyId` with the variant for how it is pressed. "Learn how you type" does exactly that: its profile
 is `layout|variant|wNNN` and each copy of a repeated key learns on its own (see [LEARNING_STYLE.md](LEARNING_STYLE.md)).
+The space between the halves changes neither part of the name on purpose: the keys and their order are the same, `wNNN`
+is the width of the whole keyboard area, not of a half, and what is learned is kept in key widths, so it carries over to
+the slightly larger or smaller keys of another choice (`TouchKeysSplitTest` learns under each choice into one profile).
 
 ### Limits
 
@@ -386,7 +410,7 @@ is `layout|variant|wNNN` and each copy of a repeated key learns on its own (see 
   key, and if it is wider than the half and the gap together it takes more rows of the same cells (the cells keep their
   size, so the letters stay as readable). At 600 dp, e's and o's menus sit partly over the gap.
 - Postures are not used (see above). A half-open tabletop phone splits or not by its window size, like the open one.
-- The limits (520 dp, 1.6, 600 dp, 1.3, 400 dp, a 36 % half) come from published screen sizes and thumb reach; the default
+- The limits (520 dp, 1.6, 600 dp, 1.3, 400 dp, halves of 44, 41 and 36 %) come from published screen sizes and thumb reach; the default
   densities of some foldables are estimates (see "Screen sizes"). The status line shows what a real phone decided.
 - A phone default density (`DENSITY_DEVICE_STABLE`) that is not the screen's own shifts the sizes at the default display
   size by that ratio. 420 against 480 and 480 against 640 either way are covered (by the margins, and by the inches when the

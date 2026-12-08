@@ -439,6 +439,20 @@ class KeyboardView(context: Context) : View(context) {
             if (splitWanted && base != null) show(base, inMeasure = false)
         }
 
+    /**
+     * "Space between the halves": how wide each half is ([SplitSizing.halfDp]). The keys and their arrangement stay the same,
+     * so [geometryVariant] does not change with it (only their size does, like the key height).
+     */
+    var splitGap = SplitGap.DEFAULT
+        set(value) {
+            if (field == value) return
+            field = value
+            if (split != null) {
+                needsRelayout = true
+                requestLayout()
+            }
+        }
+
     private fun splitOf(base: KeyboardLayout): SplitLayout? {
         splitCache[base]?.let { return it }
         val made = SplitLayouts.build(base, splitRepeatMiddle) ?: return null
@@ -681,7 +695,7 @@ class KeyboardView(context: Context) : View(context) {
         val s = split
         if (s == null) geometry.layout(l, w.toFloat(), areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop)
         else {
-            val unit = SplitSizing.halfPx(areaWidth - 2f * padH, density) / s.maxHalf
+            val unit = SplitSizing.halfPx(areaWidth - 2f * padH, density, splitGap) / s.maxHalf
             geometry.layoutSplit(s, w.toFloat(), areaLeft, areaWidth, rowHeight, hGap, vGap, padH, padTop, unit, unit * SplitSizing.REACH_KEYS)
         }
         touchKeys?.bind(l, geometry, areaWidth / density, geometryVariant, touchIdOf)

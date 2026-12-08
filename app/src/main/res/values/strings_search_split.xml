@@ -3,4 +3,5 @@
 <resources>
     <string name="ui_kw_split">split, split keyboard, two halves, divided, thumbs, thumb keyboard, foldable, unfolded, inner screen, tablet, landscape, sideways, gap</string>
     <string name="ui_kw_split_repeat">repeat keys, duplicate keys, middle keys, both halves, both sides, g and v, hidden keys, split</string>
+    <string name="ui_kw_split_gap">gap, space, middle, empty middle, distance, halves closer, bigger halves, bigger keys, split</string>
 </resources>

@@ -30,6 +30,7 @@ import io.github.namanwtf.kaon.keyboard.KeyboardSplitStatus
 import io.github.namanwtf.kaon.keyboard.ScreenShape
 import io.github.namanwtf.kaon.keyboard.ScreenShapes
 import io.github.namanwtf.kaon.keyboard.SplitDecision
+import io.github.namanwtf.kaon.keyboard.SplitGap
 import io.github.namanwtf.kaon.keyboard.SplitMode
 import io.github.namanwtf.kaon.keyboard.SplitSizing
 import io.github.namanwtf.kaon.keyboard.SplitVerdict
@@ -40,6 +41,7 @@ import io.github.namanwtf.kaon.ui.components.RowDivider
 import io.github.namanwtf.kaon.ui.components.SectionTitle
 import io.github.namanwtf.kaon.ui.components.SegmentedChoice
 import io.github.namanwtf.kaon.ui.components.SettingsGroup
+import io.github.namanwtf.kaon.ui.components.settingAnchor
 import io.github.namanwtf.kaon.ui.components.PrefsModel
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -67,7 +69,33 @@ fun SplitKeyboardSection(model: PrefsModel) {
                 )
                 SplitStatusLine(model)
             }
-            SplitSketch(split = mode != SplitMode.OFF)
+            val gap = model.read { SplitGap.fromId(splitGap) }
+            SplitSketch(split = mode != SplitMode.OFF, gap = gap)
+            RowDivider()
+            // without a split there is no middle: the choice stays where it is, dimmed
+            val gapTitle = stringResource(R.string.ui_ap_split_gap)
+            Column(
+                Modifier.settingAnchor(gapTitle).padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val dim = if (mode == SplitMode.OFF) 0.5f else 1f
+                Text(gapTitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = dim))
+                Text(
+                    stringResource(R.string.ui_ap_split_gap_summary),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = dim),
+                )
+                SegmentedChoice(
+                    options = listOf(
+                        SplitGap.NARROW to stringResource(R.string.ui_split_gap_narrow),
+                        SplitGap.MEDIUM to stringResource(R.string.ui_split_gap_medium),
+                        SplitGap.WIDE to stringResource(R.string.ui_split_gap_wide),
+                    ),
+                    selected = gap,
+                    onSelect = { model.prefs.splitGap = it.id },
+                    enabled = mode != SplitMode.OFF,
+                )
+            }
             RowDivider()
             // without a split there is no middle to repeat: the switch stays where it is, dimmed
             PrefSwitchRow(
@@ -178,10 +206,10 @@ private fun verdictWords(verdict: SplitVerdict): String = stringResource(
 
 /** A small sketch of a wide screen with the keyboard at the bottom, whole or in two halves at the edges. */
 @Composable
-private fun SplitSketch(split: Boolean, modifier: Modifier = Modifier) {
-    val windowDp = 840f
-    // each half's share of the width; whole: the centred keyboard of the default width
-    val halfShare = SplitSizing.halfDp(windowDp) / windowDp
+private fun SplitSketch(split: Boolean, gap: SplitGap, modifier: Modifier = Modifier) {
+    val windowDp = 667f // an unfolded inner screen held upright, where the three spaces differ
+    // each half's share of the width, with the chosen space between the halves; whole: the centred keyboard of 600 dp
+    val halfShare by animateFloatAsState(SplitSizing.halfDp(windowDp, gap) / windowDp, label = "splitSketchGap")
     val shown by animateFloatAsState(if (split) 1f else 0f, label = "splitSketch")
     val description = stringResource(
         R.string.ui_split_sketch,

@@ -290,18 +290,71 @@ class SplitKeyboardTest {
     }
 
     @Test fun eachHalfIsAThumbsReachAndTheGapNeverCloses() {
-        assertEquals(300f, SplitSizing.halfDp(1268f), 0.01f, "a big tablet: halves at most 300 dp")
-        // deliberately changed: a half is 36 % of the width (it was all but the 48 dp gap, up to 300 dp), so the middle of an
-        // unfolded screen is clearly empty, as on Gboard
-        assertEquals(240f, SplitSizing.halfDp(666.67f), 0.01f, "the Tecno's inner screen: 36 %")
-        assertEquals(216f, SplitSizing.halfDp(600f), 0.01f, "a 600 dp window: 36 %")
-        assertEquals(200f, SplitSizing.halfDp(500f), 0.01f, "never narrower than 200 dp...")
-        assertEquals(176f, SplitSizing.halfDp(400f), 0.01f, "...unless the 48 dp gap would close")
-        for (w in listOf(400f, 444f, 600f, 673f, 700f, 840f, 1280f)) {
-            assertTrue(w - 2 * SplitSizing.halfDp(w) >= SplitSizing.MIN_GAP_DP - 0.01f)
-            if (w >= 600f) assertTrue(w - 2 * SplitSizing.halfDp(w) >= 0.25f * w, "$w: a quarter of the width or more is empty")
+        for (gap in SplitGap.entries) {
+            assertEquals(300f, SplitSizing.halfDp(1268f, gap), 0.01f, "$gap: a big tablet, halves at most 300 dp")
+            assertEquals(176f, SplitSizing.halfDp(400f, gap), 0.01f, "$gap: never under 200 dp unless the 48 dp gap would close")
+            for (w in listOf(400f, 444f, 500f, 600f, 667f, 673f, 700f, 765f, 840f, 1280f)) {
+                val half = SplitSizing.halfDp(w, gap)
+                assertTrue(w - 2 * half >= SplitSizing.MIN_GAP_DP - 0.01f, "$gap at $w dp: the gap never closes")
+                assertTrue(half <= SplitSizing.HALF_MAX_DP && (half >= SplitSizing.HALF_MIN_DP || w < 2 * SplitSizing.HALF_MIN_DP + SplitSizing.MIN_GAP_DP), "$gap at $w dp: $half")
+            }
         }
+        // deliberately changed (0.1.13): the default is Medium, each half 41 % of the width (it was 36 %, now Wide)
+        assertEquals(SplitSizing.halfDp(666.67f, SplitGap.MEDIUM), SplitSizing.halfDp(666.67f), "the default is Medium")
         assertEquals(BigScreen.rowBoost(600f), SplitSizing.rowBoost(840f), 0.0001f, "keys as tall as on the 600 dp centred keyboard")
+        for (gap in SplitGap.entries) assertEquals(BigScreen.rowBoost(600f), SplitSizing.rowBoost(840f, gap), 0.0001f, "$gap at 840 dp: 300 dp halves")
+    }
+
+    /**
+     * "Space between the halves" on the screens the owner and the docs use: each half's share of the width and the gap's.
+     * The Tecno Phantom V Fold2's inner screen upright (667 dp) and sideways (765 dp), and a 10 in tablet sideways (Pixel
+     * Tablet, 1280 dp), where every choice gives the 300 dp halves of a thumb's reach.
+     */
+    @Test fun theSpaceBetweenTheHalvesAtEachSize() {
+        fun half(w: Float, gap: SplitGap) = SplitSizing.halfDp(w, gap)
+        // upright, 667 dp: 44 %, 41 %, 36 %; the gap 12 %, 18 %, 28 %
+        assertEquals(293.3f, half(666.67f, SplitGap.NARROW), 0.1f)
+        assertEquals(273.3f, half(666.67f, SplitGap.MEDIUM), 0.1f)
+        assertEquals(240.0f, half(666.67f, SplitGap.WIDE), 0.1f)
+        assertEquals(0.12f, (666.67f - 2 * half(666.67f, SplitGap.NARROW)) / 666.67f, 0.001f)
+        assertEquals(0.18f, (666.67f - 2 * half(666.67f, SplitGap.MEDIUM)) / 666.67f, 0.001f)
+        assertEquals(0.28f, (666.67f - 2 * half(666.67f, SplitGap.WIDE)) / 666.67f, 0.001f)
+        // sideways, 765 dp: Narrow and Medium reach the 300 dp cap (gap 165 dp, 22 %), Wide 36 % (275.5 dp, gap 28 %)
+        assertEquals(300f, half(765.33f, SplitGap.NARROW), 0.01f)
+        assertEquals(300f, half(765.33f, SplitGap.MEDIUM), 0.01f)
+        assertEquals(275.5f, half(765.33f, SplitGap.WIDE), 0.1f)
+        // a 10 in tablet sideways, 1280 dp: 300 dp each whatever the choice, a 680 dp gap
+        for (gap in SplitGap.entries) assertEquals(300f, half(1280f, gap), 0.01f, "$gap on a 10 in tablet")
+        // the Tecno at the largest display size, 444 dp: all three are the 48 dp gap's 198 dp halves
+        for (gap in SplitGap.entries) assertEquals(198f, half(444f, gap), 0.01f, "$gap at 444 dp")
+        // the order holds everywhere: a narrower gap never gives smaller halves
+        for (w in 400..1400 step 7) {
+            val wf = w.toFloat()
+            assertTrue(half(wf, SplitGap.NARROW) >= half(wf, SplitGap.MEDIUM) && half(wf, SplitGap.MEDIUM) >= half(wf, SplitGap.WIDE), "$w dp")
+        }
+    }
+
+    /** Wide is exactly the split keyboard of 0.1.11 and 0.1.12: the same half widths and row heights. */
+    @Test fun wideIsExactlyTheHalvesOf0111() {
+        // the sizing of 0.1.11, copied as it was (SplitSizing.halfDp and rowBoost, HALF_SHARE = 0.36f)
+        fun halfDp0111(usableDp: Float): Float = minOf((usableDp * 0.36f).coerceIn(200f, 300f), (usableDp - 48f) * 0.5f).coerceAtLeast(0f)
+        fun rowBoost0111(availableDp: Float): Float = BigScreen.rowBoost(2f * halfDp0111(availableDp))
+        var w = 0f
+        while (w <= 2000f) {
+            assertEquals(halfDp0111(w), SplitSizing.halfDp(w, SplitGap.WIDE), "at $w dp")
+            assertEquals(rowBoost0111(w), SplitSizing.rowBoost(w, SplitGap.WIDE), "at $w dp")
+            assertEquals(halfDp0111(w) * 2.625f, SplitSizing.halfPx(w * 2.625f, 2.625f, SplitGap.WIDE), 0.001f, "at $w dp, in px")
+            w += 0.37f
+        }
+    }
+
+    @Test fun theSpaceBetweenTheHalvesHasStableIdsAndUnknownMeansMedium() {
+        assertEquals(listOf("narrow", "medium", "wide"), SplitGap.entries.map { it.id })
+        for (g in SplitGap.entries) assertEquals(g, SplitGap.fromId(g.id))
+        assertEquals(SplitGap.MEDIUM, SplitGap.DEFAULT)
+        assertEquals(SplitGap.MEDIUM, SplitGap.fromId(null))
+        assertEquals(SplitGap.MEDIUM, SplitGap.fromId("huge"))
+        assertEquals(listOf(0.44f, 0.41f, 0.36f), SplitGap.entries.map { it.halfShare })
     }
 
     // ---- the cut ----
@@ -503,6 +556,47 @@ class SplitKeyboardTest {
                 }
                 k += count
                 row++
+            }
+        }
+    }
+
+    /**
+     * Every space between the halves, on the unfolded screen upright (667 dp) and sideways (765 dp): the halves are against
+     * the edges, every key types where it is drawn, a thumb that overshoots into the gap still types the last key of its half
+     * (half a key at most, and never more than a third of the gap from each side), and the middle third of the gap is empty.
+     */
+    @Test fun everySpaceBetweenTheHalvesKeepsTheReachAndAnEmptyMiddle() {
+        val pages = listOf(page("en_qwerty", LayerKind.LETTERS), page("en_qwerty", LayerKind.LETTERS, numberRow = true), page("en_qwerty", LayerKind.SYMBOLS1))
+        for (gap in SplitGap.entries) for (widthDp in listOf(666.67f, 765.33f)) for (p in pages) {
+            val w = widthDp * density
+            val s = SplitLayouts.build(p, true)!!
+            val half = SplitSizing.halfPx(w - 2 * padH, density, gap)
+            val u = half / s.maxHalf
+            val g = KeyboardGeometry().also { it.layoutSplit(s, w, 0f, w, rowH, hGap, 10f, padH, 8f, u, u * SplitSizing.REACH_KEYS) }
+            val what = "$gap at $widthDp dp, ${p.id}"
+            var k = 0
+            for ((r, rowDef) in s.layout.rows.withIndex()) {
+                val first = k
+                val leftCount = rowDef.keys.take(s.rightFrom[r]).count { it.type != KeyType.GAP }
+                val count = rowDef.keys.count { it.type != KeyType.GAP }
+                for (j in 0 until count) {
+                    val i = first + j
+                    if (j < leftCount) assertTrue(g.left[i] >= padH - 0.5f && g.right[i] <= padH + half + 0.5f, "$what: key $i on the left half")
+                    else assertTrue(g.left[i] >= w - padH - half - 0.5f && g.right[i] <= w - padH + 0.5f, "$what: key $i on the right half")
+                    assertEquals(i, g.keyAt(g.centerX(i), g.centerY(i)), "$what: key $i")
+                }
+                if (leftCount in 1 until count) {
+                    val lastLeft = first + leftCount - 1
+                    val y = g.centerY(lastLeft)
+                    val gapL = g.right[lastLeft] + hGap / 2
+                    val gapR = g.left[lastLeft + 1] - hGap / 2
+                    val into = minOf(u * SplitSizing.REACH_KEYS, (gapR - gapL) * SplitSizing.REACH_MAX_GAP_SHARE)
+                    assertTrue(gapR - gapL >= (SplitSizing.MIN_GAP_DP - 1f) * density, "$what row $r: a gap of ${(gapR - gapL) / density} dp")
+                    assertEquals(lastLeft, g.keyAt(gapL + into - 2f, y), "$what row $r: an overshoot to the right still types the left key")
+                    assertEquals(lastLeft + 1, g.keyAt(gapR - into + 2f, y), "$what row $r: and to the left the right key")
+                    for (x in listOf(gapL + into + 2f, (gapL + gapR) / 2, gapR - into - 2f)) assertEquals(-1, g.keyAt(x, y), "$what row $r: the middle of the gap is empty at $x")
+                }
+                k += count
             }
         }
     }

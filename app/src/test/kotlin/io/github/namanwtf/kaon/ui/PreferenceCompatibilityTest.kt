@@ -344,4 +344,35 @@ class PreferenceCompatibilityTest {
         assertEquals(false, KaonPrefs.from(context).learnCorrections, "the user's own choice is kept")
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.12 for the split keyboard (added, never changed later): key to the default an empty store reads. */
+    private val splitGap: Map<String, Any> = linkedMapOf(
+        "split_gap" to "medium",
+    )
+
+    @Test
+    fun theSpaceBetweenTheHalvesIsRegisteredWithItsDefaultAndAnUnknownValueReadsAsMedium() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in splitGap.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits, "'$key' is also a key of an older feature")
+        }
+        assertEquals("split_gap", KaonPrefs.Keys.SPLIT_GAP)
+        val p = KaonPrefs.from(context)
+        assertEquals(splitGap["split_gap"], p.splitGap)
+        // the split keyboard's keys of 0.1.9 keep their keys and defaults
+        assertEquals(split019["split_keyboard"], p.splitKeyboard)
+        assertEquals(split019["split_repeat_middle"], p.splitRepeatMiddle)
+        // the choices are stored by their ids; Wide (the halves of 0.1.12) is kept; a value this version does not know reads as Medium
+        p.splitGap = "wide"
+        assertEquals("wide", KaonPrefs.from(context).splitGap)
+        assertEquals("wide", file.getString("split_gap", null))
+        file.edit().putString("split_gap", "huge").commit()
+        assertEquals("medium", KaonPrefs.from(context).splitGap)
+        file.edit().clear().commit()
+    }
 }

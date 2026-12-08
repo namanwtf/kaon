@@ -120,7 +120,7 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         if (kv != null && available > 0) publish(screen)
         val screenSplits = verdict.splits
         val split = screenSplits && kv!!.splittable
-        if (split) BigScreen.planSplit(available, density, plan)
+        if (split) BigScreen.planSplit(available, density, plan, kv!!.splitGap)
         // a number pad on a screen that splits: centred, also where a raised display size puts the smallest width under 600 dp
         else if (screenSplits) BigScreen.plan(BigScreenWidth.COMFORTABLE, available, density, maxOf(smallest, BigScreen.MIN_SMALLEST_DP.toInt()), plan)
         else BigScreen.plan(BigScreen.effectiveMode(widthMode, oneHanded), available, density, smallest, plan)
