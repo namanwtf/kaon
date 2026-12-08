@@ -93,3 +93,15 @@ languages are loaded; at most 3; the current language is never loaded twice; eve
 * Turning "Careful auto-correct" on or off takes effect for the next field (the other dictionaries are loaded or freed then).
 
 Switching the other language off, or turning "Careful auto-correct" off, restores 0.1.5 behaviour.
+
+## Next-word data of every language
+
+Until 0.1.13 only English and Hinglish had a table of word pairs, so the other languages offered next words only from what the
+user had typed before. Every shipped language with enough openly licensed text now has one (all but Malay and Filipino):
+counted in Mozilla Common Voice sentences (CC0) and, where those are few, Universal Dependencies treebanks (CC BY-SA 4.0), with
+the same rules as English (no offensive, sexual or identity word is ever offered unprompted). How they are built, their
+sources and sizes: `tools/dicts/README.md` (step 7b) and `tools/dicts/ngrams/README.md`; what they do on held-out text:
+docs/BENCHMARK.md ("Every language" and "Next-word data per language"). This is data only: the engine reads these tables
+exactly as it reads the English one. So the flick-up words of these languages follow the English rule too: with nothing typed, the
+keys show the followers of the previous word (or the sentence starters), not the most frequent words of the language, which
+only a language without a table (Malay, Filipino) still shows.

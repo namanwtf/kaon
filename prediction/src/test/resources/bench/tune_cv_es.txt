@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (es): 300 sentences drawn at random (seed 20261209) from Common Voice es, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A cargo directo de la Secretaría se encuentran varias instituciones, centros culturales y museos.
+A finales de ese mismo año, el rey y su esposa se separaron.
+A la cabeza de la misma está la superiora general.
+A poca distancia de esta puerta se encuentra la casa-museo de Cristóbal Colón.
+A su muerte, la sucedió la estadounidense Elizabeth Bolden.
+Actualmente es un centro turístico muy importante en Ecuador.
+Además, en la parte septentrional tiene adosado el cementerio.
+Al año siguiente, participó como artista invitada al Festival de Viña del Mar.
+Al finalizar su experiencia en el equipo murciano, regresa a Villarreal.
+Al sur está bañado por el Mar Celta.
+Algunas de ellas son objeto de cría y muy conocidas por su cromatismo.
+Algunas frases están mal hechas.
+Algunas personas han creado pequeñas obras de arte con goma de mascar.
+Allí, Clara encuentra a su amante.
+Ambos supervisados por a Andy Bird, presidente de Walt Disney International.
+Aristeo es, en realidad, Plutón, el dios de los infiernos, que se ha disfrazado.
+Asimismo, se practican diversos deportes en la unidad deportiva ubicada en la cabecera municipal.
+Así como residencias particulares inspiradas en el neoclásico de influencia victoriana y francesa.
+Así sucedió en la presidencia del partido y en el ayuntamiento.
+Aunque el pronóstico es malo se han conseguido avances en los últimos años.
+Aunque existen algunas iglesias antiguas, no existen servicios religiosos cristianos con regularidad.
+Berthelot se negó a admitir durante mucho tiempo la teoría atómica.
+Bourget y Jean-Charles Príncipe deciden de la creación de una nueva congregación religiosa canadiense.
+Cabe resaltar que la plaza, pese a su construcción nunca se ha derrumbado.
+Como es una vía muy transitada, ha sido un objetivo para atentados terroristas.
+Como resultado, el título de la película se cambió para reflejar su nueva perspectiva.
+Configurada como un apeadero no dispone de atención comercial, ni de edificio para viajeros.
+Consejero de Mutua Madrileña.
+Cyndi Lauper empezó la gira en Japón.
+Dall regresó a Alaska muchas veces, registrando y nombrando características geológicas.
+De esta forma contribuyó al ascenso de su equipo a la Premier League.
+De hecho tuvo que pedir a su hijo que lo publicase por ella.
+De padre con ascendencia escocesa e irlandesa y madre judía-húngara, tiene un hermano.
+De una roseta basal surgen delgados y peludos tallos.
+Debido a esto, posteriormente se les introdujeron tubos para aumentar la superficie de calefacción.
+Debutó como actor en el teatro, y en numerosos spots de televisión.
+Decir que los judíos son los hombres del antiguo testamento es no entender nada.
+Dedicándose a incentivar en los guayaquileños los ideales independentistas.
+Dentro de la abadía se encuentra la biblioteca barroca, de una belleza excepcional.
+Dentro de la organización existen diferentes departamentos que desarrollan las diferentes actividades culturales.
+Desarrolla campañas militares contra los gascones, los bretones y sobre todo contra los eslavos.
+Describe un sistema inmunológico que funciona por debajo del índice de normalidad.
+Desde allí, canales de riego llevan el agua hacia el área cultivable.
+Desesperada recurre a y le pide que no actúe como policía sino como Grimm.
+Destacan las figuras de madera talladas, cestas, tejidos, cerámica y armas.
+Diosdado era electricista de profesión, pero trabajó cultivando la tierra.
+Durante este período, formó parte de la comisión permanente de Hacienda e Industrias.
+Durante la guerra, Polidoro fue cuidado por el rey de aquel lugar.
+Durante siglos, el hierro es la base fundamental de la economía local.
+Durante un breve período de tiempo se sospechó de Pickles y su dueño.
+El buque era el último de su clase.
+El distrito escolar Escuelas Públicas de Tacoma gestiona las escuelas públicas de la ciudad.
+El estadio ha albergado miles de eventos deportivos y de entretenimiento.
+El ganador fue Corea del Sur.
+El gobierno dijo que tenía previsto empezar el regreso a clases con normalidad.
+El graduado puede ostentar el prefijo Prof.
+El juego consiste en explorar el mundo del juego y acceder a nuevas áreas.
+El kibutz es un miembro del Movimiento del Kibutz Religioso.
+El libro no recibió muchas críticas positivas.
+El mariscal estaba subordinado al condestable.
+El municipio se encuentra situado en la zona central del departamento de Soriano.
+El obispo Tien voló a Taiwán con el gobierno del Kuomintang.
+El patrón es el de una ballena, aunque en una frecuencia única.
+El río San Pedro representa el caudal de vida que da la naturaleza.
+El tocado decorado con alas se conoce del arte kushano-sasánida y simboliza la soberanía.
+El transporte se repuso paulatinamente durante las semanas siguientes, al igual que la educación.
+El tratado fue firmado en contra de los deseos del emperador Gojong.
+El uro indio habitaba lo que hoy es la India.
+El álbum contenía elementos de rock and roll, blues y música country.
+El último matrimonio de Garner fue con Kenyon Foster Brown.
+Ella fue despedida, y pasó esos años trabajando en el Museo Dominion en Wellington.
+En Papúa Nueva Guinea desarrollo un intenso trabajo fotográfico y cinematográfico.
+En algunos casos pueden utilizar el phishing.
+En ambos lugares, hay un número considerable de ejemplares jóvenes y viejos.
+En el Museo del Louvre, París toma cursos de historia del arte.
+En el reverso: Lo mismo.
+En el segundo día, correspondió atacar a los bombarderos más pesados.
+En ellos Archie desarrolla una música experimental muy creativa.
+En la actualidad, es presidenta del Banco de Alimentos de Angola.
+En la fachada del edificio se usó ampliamente revestimiento fijado superficial y profundamente.
+En la zona hay bastantes viñedos.
+En los anfitriones secundarios, el hongo produce depresiones amarillentas en las hojas.
+En semifinales, el rival fue Audax Italiano.
+En su adolescencia, fue un poco rebelde.
+En su entorno se encontraban las industrias azucareras con conexión directa a la línea.
+Entre ellos figuran algunas de las más grandes aves voladoras.
+Entre los muertos se encontraba el guerrillero argentino Joe Baxter.
+Entre sus funciones se encuentra la representación de Escocia.
+Entre sus personajes recurrentes estaban Mr.
+Era cómo si el espejismo de la Pampa se lo hubiera tragado.
+Es de planta cuadrangular y se divide en dos cuerpos.
+Es editada por la Fundación Machado.
+Es el primer jugador de Malí en militar en el equipo azulgrana.
+Es el símbolo turístico de La Villa.
+Es hermano mellizo del volante Juan Fuentes actualmente en O'Higgins.
+Es internacional con la Selección de balonmano de Eslovenia.
+Es la amiga del protagonista, Ness y tiene poderes psíquicos.
+Es miembro de pleno derecho de la Academia Lituana de Ciencias.
+Es muy sensible a los hielos.
+Es originario de África tropical, Asia y Australia.
+Es parte de la estrategia nacional de defensa antimisiles de Estados Unidos.
+Es posible clasificarlas de acuerdo a diversos parámetros.
+Es un arbusto de hojas perennes de color verde claro, brillantes y lisas.
+Es un habitante del bosque del oriente de Madagascar.
+Es un área muy densa, en donde los terrenos son altamente valorados.
+Es una persona alegre, dulce, guapa y de buen corazón.
+Es una serpiente muy venenosa.
+Es uno de los mayores de la isla.
+Ese mismo año fue condecorado con la Orden de San Estanislao.
+Ese mismo año fue nombrado par de Francia.
+Ese último año cambió los símbolos nacionales.
+Esta chorrera pertenece al arroyo de Pinilla, un afluente del río Lozoya.
+Esta decisión trajo un gran revuelo entre los obispos.
+Esta manera de cantar es comúnmente utilizada en ópera.
+Esta temporada sufrió una reestructuración y se dividió en dos zonas geográficas.
+Estaba casada con Edward Lee.
+Establece la lógica que existe detrás de la definición y aplicación de perfiles estandarizados.
+Este proceso tiene como objetivo remover el colesterol de baja densidad del sistema circulatorio.
+Estilísticamente estos motetes son similares a sus madrigales.
+Estos ojos fueron creados tomando como inspiración fotografías de ojos de cientos de neoyorquinos.
+Estos sherpas se encargaron de redactar una declaración de clausura de la cumbre.
+Estudió en la Universidad Estatal de Louisiana.
+Está situado en la parte este del casco urbano de la ciudad.
+Existen además varios restos de vasijas de origen desconocido.
+Existen zapatos adaptados con cierres sueltos, ajustables en tamaño y con velcro.
+Formaba parte de una familia de escultores italianos, emigrados durante la regencia de Mazarino.
+Fragmento de espátula de hueso de sección plana.
+Fue Consejero fundador de la Institución Guanajuato para la Calidad.
+Fue desde joven un destacado literato, con una vasta producción.
+Fue diputado del Partido Católico Nacional, durante el período presidencial de Francisco I. Madero.
+Fue elegido concejal madrileño por el distrito de Hospicio.
+Fue en el momento uno de los principales referentes de la inteligencia paraguaya.
+Fue en esta batalla donde el general Edilberto Evangelista fue asesinado.
+Fue hija del pintor Diego Rivera y de la escritora Guadalupe Marín.
+Fue presentada por Federico Mayor Zaragoza en la ceremonia de clausura del evento.
+Fue trasladada a Buenos Aires y paulatinamente despojada de los elementos que la acompañaban.
+Fueron enterradas en fosas comunes en el cementerio de Picpus.
+Ha contribuido a cientos de artículos en revistas arbitradas sobre astrofísica.
+Habita en Camerún y, posiblemente, República del Congo, Guinea Ecuatorial y Gabón.
+Han tenido varios conciertos internacionales.
+Hay varias versiones del video.
+Hay, sin embargo, poca coherencia visual en su trabajo.
+Helens y Adams y dentro del Indian Heaven Wilderness.
+Hitler no era el único que quería ver caer Leningrado.
+Homer y Marge, entonces, deciden hacer otra prueba.
+Hospitalización puede ocurrir con episodios severos de esquizofrenia.
+Hoy es además químico y petroquímico, y exporta principalmente materias primas.
+Impartió clases de latín y de derecho civil en el Seminario Conciliar.
+Incluso el arte que tantas veces se ha anticipado parece estar proscrito.
+Inicialmente quiso ser acordeonero como su padre.
+Jin-Seong, experimentando muchas dificultades emocionales, se vuelve más retraído y confundido.
+John es una cantante estadounidense, compositora, pianista, letrista, que ha grabado álbumes.
+Jorge murió a los dos años de edad, al parecer debido a una plaga.
+Juan Martín viene de una familia de deportistas.
+Jugaba de delantero y su primer equipo fue el Sport Club do Recife.
+Kerr, escribiendo veinte novelas y ganando numerosos premios.
+Kurt Aland no asignó el texto griego del códice a ninguna categoría.
+La Agencia podrá comprar su propio equipo, lo cual no constituye una novedad.
+La Estación de trasbordo Puente Saavedra se encuentra en Av.
+La amplitud del edificio hizo pensar en compatibilizar sus funciones.
+La animación del filme corrió exclusivamente a cargo de Iwerks.
+La casa de baños del palacio está situada en la terraza inferior del complejo.
+La denominación ha pasado recientemente a ser ya la de Cerrillo-Los Barrios.
+La dieta es muy variada.
+La esencia de esta escuela de pensamiento se basa principalmente en la trasmisión oral.
+La formación aloja una abundante variedad de fósiles, principalmente reptiles, entre otros.
+La fuente aún está en servicio.
+La historia del guión original transcurría mayormente en Europa.
+La labor de Cabrera fue asimismo reconocida a nivel internacional.
+La localidad está situada en la región histórica del sur de Bucovina.
+La oficina presidencial puede quedar vacante por varias circunstancias: muerte, dimisión y destitución.
+La primera Serie Nacional, estaba compuesta por cuatro equipos: Occidentales, Orientales, Habana y Azucareros.
+La proporción de animales introducidos por el hombre es mucho mayor entre los vertebrados.
+La prueba estuvo marcada por los numerosos abandonos.
+La sede del condado es Hawthorne.
+La torre de cristal curvo proporcionará vistas de la bahía de Nueva York.
+La vegetación que predomina es sabana con diversos árboles y arbustos.
+Las flores rojas por encima, por debajo de color limón, cilíndricas.
+Las grabaciones y las anotaciones musicales de Cortot rara vez se dejan de imprimir.
+Las inflorescencias en racimos alargados, muy laxos.
+Las letras representan consonantes o vocales largas.
+Las mejoras se realizaron mediante diodos.
+Las modelos Esther Baxter y Hiromi Oshima aparecen en el video.
+Las patas son largas y delgadas en la mayoría de las especies.
+Leicestershire aparece ya en los antiguos registros.
+Los diez restantes son canciones originales y exclusivas del juego.
+Los jugadores pueden elegir guitarra o bajo al iniciar la partida.
+Los labios son azules.
+Los mutantes deciden que es el momento de la rebelión.
+Los padres de Candy Hsu, son músicos profesionales.
+Los veranos son húmedos y lluviosos, y el invierno puede ser muy frío.
+Luego decidió descartar la pintura, y dedicarse a la literatura.
+Mama ha ido a la peluquería.
+Manuel Enríquez fue un militar mexicano que participó en la Revolución mexicana.
+Me daban limones, pero hice limonada.
+Menos de un tercio de los judíos de Eslovaquia sobrevivieron a la guerra.
+Mientras que al sur colinda con el cantón de Zarcero.
+Mientras, Cupido intenta desatar el cinturón del vestido de la diosa.
+Monaghan fue golpeado por lo que consideró su pecaminoso orgullo y ego.
+Muchos tártaros se establecieron en Egipto y fueron empleados por Baibars.
+Muy resistente, el árbol es moderadamente vigoroso e irregularmente acampanado.
+Más adelante este personaje dejó de llevar dalmática.
+Más tarde fue elegido Rector Magnífico.
+Más tarde la editorial vendió la publicación.
+No está haciendo una discapacidad.
+No posee pinturas y se encuentra dividida en cinco naves.
+No se han encontrado otras alteraciones propias de la raza de este gato.
+Normalmente las acciones son transmisibles sin ninguna restricción; es decir, libremente.
+Normalmente, con mayor velocidad se reducen los tiempos.
+Ocupa un puesto de lecturer en la propia New York University.
+Para facilitar el tránsito vehicular se construyeron segundos pisos en vías importantes de comunicación.
+Para muchos, esta fachada es la obra maestra del plateresco español.
+Para obtener una lista ver el enlace de abajo para geográfica Handbook Series.
+Paraguay, abarcando así una manzana entera.
+Pero en general a penas hubo protestas públicas o resistencia activa.
+Pero la letra no tiene en principio relación con esta festividad.
+Pero los viajeros de placer eran muy raros.
+Pertenece a la institución de castillos prusianos y jardines de Berlín y Brandeburgo.
+Pertenece a la región Metropolitana de Hamburgo.
+Pese a perder sus privilegios y sus encarcelamientos intermitentes, Bruce continuó trabajando.
+Phil es el hermano mayor de Tony Esposito.
+Por ello se le provee de disipadores, por aire, aceite o por agua.
+Posteriormente entrenaría con Carlos Álvarez del Villar.
+Posteriormente estudió teatro en Alemania e Inglaterra.
+Posteriormente fue herido en el cerco de Bilbao.
+Posteriormente ha seguido cosechando buenos resultados y victorias en categoría profesional.
+Posteriormente y por muchos años fue la Sra.
+Presidió la Royal Geographical Society.
+Publicó en español en Argentina, España y Cuba.
+Que era oriundo de los Naranjos, Santiago del Estero.
+Rafaela y Fray Eustacio.
+Realizó estancias postdoctorales en la Universidad de Ámsterdam.
+Religiosamente se define como ateo.
+Santiago nació en Vancouver, Canadá.
+Sarah Priest se casó por segunda vez.
+Se caracteriza por sus calles estrechas y empinadas.
+Se colocaban a modo de los bloques actuales, pegados con arena y cal.
+Se criaban animales menores y bovino, y había pesca de truchas.
+Se degrada en parte por la acción de la flora intestinal.
+Se disculpa y todos están a salvo.
+Se empieza con una misión pacífica.
+Se encuentra en Irlanda.
+Se encuentra en Suecia y Rusia.
+Se jugó en una rueda de todos contra todos.
+Se le atribuyen persecuciones violentas contra sus adversarios kalbí-yemeníes.
+Se necesita más material para establecer mejor sus relaciones taxonómicas.
+Se propaga por semilla.
+Se trasladó con su familia a Wisconsin.
+Se utiliza al instalar proyectores para poder calcular el tamaño de la pantalla proyectada.
+See se ofendió ferozmente y escribió una carta insultante al Astronomical Journal.
+Según Joan Corominas, vaguada es palabra de origen incierto.
+Selección de algunas de sus obras.
+Shawn se matriculó en un curso de composición musical en el monte.
+Sheila Lawn, su esposa, prefiere la teoría de la historia de amor.
+Si el fluido no tine velocidad no existe adición de la velocidad.
+Siendo de destacar por su nutrida representación las familias Rosaceae, Asteraceae, y Lamiaceae.
+Simplemente muestran lo que el actor hace o debe hacer para realizar una operación.
+Sin embargo las capacidades intelectuales permanecen prácticamente intactas.
+Sin embargo, dos fuertes personalidades van a destacar.
+Sin embargo, es el primero, con esa característica, que circuló en la capital mexicana.
+Sin embargo, su disputa no estuvo asegurada hasta principios del mes de febrero.
+Sin embargo, sus malos manejos habían sido ahora suficientemente probados ante la Corte.
+Son predadores carnívoros, alimentándose principalmente de esponjas.
+Son todas arborícolas y se alimentan predominantemente de frutas.
+Son uno de los recursos utilizados para ascender por los pilotos de planeadores.
+Su delantero centro József Szabó fue el máximo goleador del torneo.
+Su garganta y el pecho son de color gris.
+Su hermano, Dan Devine, es columnista para Yahoo!
+Su hija Amalia desposó al Príncipe Enrique de los Países Bajos.
+Su madre es descendiente de Okinawa.
+Su objetivo es convertirse en la segunda lengua neutral para la comunicación internacional.
+Su obra es dispar en estilo y calidad.
+Su pensamiento más original se encuentra en sus últimas publicaciones.
+Su primer director fue Ventura Ruiz de Aguilera.
+Su velocidad de descomposición puede aumentar mucho en presencia de catalizadores.
+Su ámbito de actuación es el mundo hispanohablante.
+Sus atacantes quedaron en libertad.
+Sólo el fruto rojo reclama la atención dando fuerte sensualidad.
+The Beatles se escapan hacia una escuela de cocina.
+Tiene su sede en la Casa del Consulado de dicha localidad.
+Tiene su sede en la ciudad de Ventspils.
+Tienen cola y branquias, que desaparecen con el desarrollo.
+Todas las canciones compuestas por Paul McCartney y Eric Stewart.
+Todas las canciones fueron escritas por Tierra Santa, excepto donde se indica lo contrario.
+Todo esto contribuyó a deteriorar aún más la relación con las audiencias.
+Tran nació en Malasia.
+Tras la misa se realiza el pregón de la fiesta.
+Un arrecife seco bordea la isla, y en ella hay una estación de radio.
+Un buen día se escapa de casa y se pierde en el bosque.
+Un caso relevante de este tipo de aplicación es el llamado ciclo de Born-Haber.
+Un concierto en el Estadio Ramón Unamuno, de Guayaquil, Ecuador.
+Una de las granadas no alcanzó a estallar.
+Una vez completado lo anterior, el país inevitablemente termina en una dictadura.
+Usa como moneda el peso.
+Viaja a los lugares de sus libros para documentarse e inspirarse.
+Vuelve a mudarse, esta vez a Oporto, donde conoce a Sampaio Bruno.
+Y el batería Mahoney fue reemplazado por Harrison Haynes.
+Él está casado y tiene dos hijos.
+Él nunca compitió en cualquier otro campeonato nacional en la lucha libre.
+Únicamente Arana y diez de sus hombres quedaron custodiando el fuerte.

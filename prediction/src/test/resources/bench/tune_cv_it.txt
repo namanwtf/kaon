@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (it): 300 sentences drawn at random (seed 20261209) from Common Voice it, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Giusi Merli, protagonista del film, è andato anche il premio come migliore interprete.
+A destra le tariffe per adulti, e a sinistra per bambini.
+A differenza del suo commilitone Kobra, violento e impulsivo, ha un atteggiamento più razionale.
+A differenza di Guitar Hero, non è possibile fallire una canzone.
+A sua volta padre dell'architetto Adriano Alpago Novello.
+A tutti viene inoltre consegnato un diploma di partecipazione.
+Al contrario sono presenti in abbondanza silicio, titanio e manganese.
+Al suo posto venne inserito Jake Collier.
+Alla sessione ha partecipato anche lo storico collaboratore della cantante, Luis Fernando Ochoa.
+Anche Fiona è un'infiltrata ma, dopo aver catturato Burdon, lo lascia fuggire.
+Anche Gerry Scotti esordisce insieme con loro.
+Anche la dinamica contribuisce alla sensazione di potenza di questo Scherzo.
+Anche la terza stagione ha ottenuto recensioni positive.
+Appare anche in numerosi spettacoli di Broadway.
+Ashkenazi nacque a Udine da genitori ebrei di origine tedesca.
+Assieme agli afrikaner, rappresentano uno dei principali due gruppi bianchi del Sudafrica.
+Attilio ringrazia l'uomo, e insieme a Fuad prepara il medicinale.
+Attrasse anche l'attenzione di letterati quali Bettina von Arnim e Kuno Fischer.
+Bartolomeo de Osa, notaio e cancelliere, visse molto tempo al seguito del Longhi.
+C'è una motivazione per questa tipologia di licenza.
+Cinque dollari e ci puoi anche morire.
+Ciò è dimostratore dai resti di lapidi di travertino.
+Collabora sia con i mass-media albanesi che con quelli occidentali.
+Come il cugino, diventerà uno studente fuori corso, abbandonando così l'università.
+Come il padre fu uno dei più celebri studiosi di araldica e genealogia italiane.
+Completamente opposta fu la situazione per la Northern Pacific.
+Comprende abitualmente i supporti per l'installazione e i manuali di utilizzo necessari.
+Con questo risultato Vettel continua la sua fuga solitaria nel mondiale.
+Conclude la carriera da dove aveva iniziato, nella squadra della sua città, il Pescara.
+Conseguì i diplomi di licenza e magistero presso il Conservatorio di Parma.
+Corbari e Casadei furono impiccati a Castrocaro.
+Dapprima vengono prodotte delle sottili canne monocromatiche che sono successivamente tagliate.
+Delle tre città solo Capua emise monete in metallo prezioso.
+Di formazione militare, combatte soprattutto per acquistare gloria personale.
+Divenne anche un cavaliere della Tavola rotonda.
+Don Zeno obbedisce, sebbene a malincuore.
+Dopo aver frequentato il Williston Seminary di Northampton, diventò attore teatrale con compagnie locali.
+Dopo diciotto anni di attesa le rondinelle ritornano nel massimo campionato.
+Dopo il ritiro, si unirà allo Zurigo, come assistente del club.
+Durante le indagini esprime in percentuali la probabilità che un sospetto sia il colpevole.
+Durante questo tour il gruppo prende parte anche al Taste of Chaos.
+Ebbe i figli Scipione Bovio e Nicola Bovio.
+Ebbe soprattutto studenti stranieri tra cui spicca Sir William Osler.
+Egli chiese metà del regno del padre per il fratellastro.
+Egli, quindi, è anche una divinità del linguaggio oltre che creatrice.
+Eiffel è stato uno degli interpreti più convinti di questo fervore progressista.
+Emise i voti e prese il nome di Desiderio.
+Entrambi furono strutturati su due Battaglioni di tre Compagnie ciascuno.
+Entrambi trovarono la morte ad Osaka.
+Eppoi perisce di ferro soltanto colui che di ferro ha ferito.
+Era alle sue prime esperienze cinematografiche.
+Era anche bravo nell'intercettare i palloni avversari.
+Era il più giovane maggiore della British Army.
+Era il settimo di nove figli.
+Era proprietario di un albergo a San Benedetto del Tronto.
+Era un pittore compiuto, scultore e musicista.
+Era zio del poeta e predicatore John Donne.
+Essi hanno un ruolo nella conservazione, elaborazione, degradazione e trasporto dei trascritti associati.
+Esso non è più supportato.
+Fare una classificazione dei sistemi misti non è facile.
+Fu allevata presso la corte reale e riconosciuta come nipote di Federico Augusto.
+Fu coadiuvato dai figli, in particolare Tito e Pio.
+Fu ferito nella terza battaglia di Chattanooga.
+Fu la prima fondazione al di fuori della Spagna, circa vent'anni dopo la riforma.
+Fu una comunità senza voti, un sodalizio di volontarie dedite all'insegnamento.
+Gli amici lo invitano a fare il brindisi, ma lui rifiuta.
+Gli effetti collaterali devono essere valutati solo in combinazione con l'elbasvir.
+Ha inoltre collaborato con diverse riviste e periodici italiani e stranieri.
+Ha un areale ristretto, che comprende Michigan e parte della Nuova Inghilterra.
+Hernández vinse il trofeo Indipendenti, con il Proteam che riuscì a mantenere il titolo.
+Homer viene arrestato e fatto salire su un furgone per essere portato in carcere.
+Hunt fu autore di ritratti, di soggetti di genere e di scene militari.
+I confini della contea erano pressappoco quelli della Diocesi di Alife.
+I dettagli di costruzione ed il disegno della bandiera si trovano nella prima appendice.
+I dipartimenti e le regioni autonome comprendono a loro volta più comuni.
+I due gruppi contrapposti sono quanto di più diverso.
+I due vivono lì in incognito, per sfuggire a chi cerca vendette.
+I manoscritti precedenti contengono solo i nomi dei tesori senza alcun commento.
+I piedi sono corti e larghi ed hanno il quinto dito allungato.
+I segni di zecca sono stati sviluppati in principio per localizzare un problema.
+I sintomi possono includere febbre, sudorazione notturna e perdita di peso.
+Il brano è stato scritto da Tim Armstrong e Lars Frederiksen.
+Il clima di Huesca è di tipo oceanico continentale.
+Il colonnato si perde verso un orizzonte indefinito e carico di nuvole.
+Il colore generale del corpo è marrone scuro, brunastro o castano.
+Il comune gli ha intitolato una via nel quartiere Barriera di Milano.
+Il corso prende il nome dal suo stile chitarristico neoclassico.
+Il design della vettura risentiva molto dei modelli americani.
+Il disco è stato prodotto da Bob Thiele e Norman Petty.
+Il fenomeno opposto si definisce inflazione.
+Il film fu prodotto dalla Neos-Film.
+Il fumetto ha dato anche il nome ad un gruppo musicale californiano.
+Il gioco promuove un nuovo sistema di combattimento combinato basato sulle prese.
+Il giornalista del Guardian Luke Harding sostiene di essere stato vittima di queste tecniche.
+Il giorno dopo vede Hardin in un bar insieme a Molly e Zed.
+Il loro rapporto sembrava a volte quello tra madre e figlio.
+Il museo è suddiviso in tre piani, ognuno dedicato ad un particolare argomento.
+Il muso è corto, largo e piatto.
+Il nucleo più antico è quello che circonda l'attuale piazza Gramsci.
+Il nuovo accordo prevede una durata di tre anni.
+Il prototipo è stato realizzato in meno di sette mesi.
+Il re attuò anche delle riforme nelle contee regionali e nel sistema delle prefetture.
+Il sepolcro si trova oggi al Museo del Bargello.
+Il singolo è stato prodotto da David Bowie.
+Il soggetto di André Girard venne adattato e sceneggiato da Jacques Prévert.
+Il suo successore è il professor Enrico Avanzi.
+Il suolo è coperto da sabbia e ciottoli con paludi, laghi e uadi.
+Il telescopio spaziale James Webb è intitolato alla sua memoria.
+In Canada vige il principio di una pluralità di società di gestione collettiva.
+In Italia le aziende utilizzano quasi la totalità della propria superficie agricola.
+In Malaysia il Natale e la Pasqua sono feste pubbliche.
+In Nord America invece è stato rilasciato come primo singolo dell'album.
+In alcuni casi, ad es.
+In quell'anno, il pilota emiliano ottenne i suoi risultati migliori.
+In questa fase si potrebbe eseguire l'affilatura di strumenti taglienti, ma è sconsigliabile.
+In questo periodo ottiene le prime convocazioni nella nazionale belga.
+In realtà ciò è dovuto alla selettività dell'adsorbimento.
+In seguito ottenne altri feudi in Campania e Sicilia.
+In seguito va in Germania dove milita nel Bochum per tre stagioni.
+In seguito, fondendosi l'articolo con il nome, si arrivò a Lariano.
+In seguito, sono state eseguite altre tre operazioni.
+Infatti ospita anche le partite della nazionale di calcio delle Isole Salomone.
+Infine lo straniero beve da un calice del vino.
+Inoltre Veltroni gode di ottimi consensi sia dall'elettorato di centro-sinistra che dal centro-destra.
+Inoltre il gruppo risentì la perdita di una gran parte dei fan.
+Inoltre l'Azienda in origine non offriva sul mercato le batterie di ricambio.
+Inoltre molti porporati non volevano un papa gesuita.
+Insegna Canto Jazz nei Conservatori di Venezia e Brescia.
+Interpreterà altri due ruoli in due diversi film.
+Jamie Delgado e Jamie Murray erano i detentori del titolo.
+Jaroslav venne sommariamente decapitato senza aver avuto la possibilità di difendersi.
+Kamehameha V fu inoltre il primo re ad incoraggiare la ripresa delle tradizioni locali.
+L'Amazzonite è un minerale raro.
+L'abbazia ospitava anche una biblioteca.
+L'album amalgama il melodic death metal e il thrash metal.
+L'archivio fotografico della rivista è conservato presso l'Archivio Audiovisivo del Movimento Operaio e Democratico.
+L'area al di fuori dei bastioni divenne un parco urbano.
+L'aspetto esteriore può dunque far confondere la polarità cefalo-caudale.
+L'edificio fu dotato del primo ascensore a vapore Otis, per i suoi cinque piani.
+L'edificio è preceduto da una piazza rettangolare.
+L'insieme acquista così un senso dinamico di ascensione verso il cielo.
+L'opera fu scritta in volgare tedesco e non in latino.
+L'origine della famiglia è stata identificata con la regione della Lucania.
+L'ultimo successo dell'epoca d'oro andò a Magni.
+La chiesa, a navata unica, è preceduta da un portico e ha tre altari.
+La compagnia ha sede in Italia, a Bari.
+La famiglia Hart è tra le più famose famiglie di wrestler della storia.
+La fase nazionale, disputata dai campioni regionali, venne vinta dalla Libertas di Mantova.
+La gara fu un parziale insuccesso.
+La navata interna è unica e divisa in due campate con volta a crociera.
+La pinna caudale era dotata di due lobi molto pronunciati.
+La popolazione mondiale è stimata essere di alcune centinaia di migliaia di individui.
+La prima e la seconda classificata si incontrarono nelle semifinali per decidere il podio.
+La sede del consiglio si trova a Geelong.
+La semplificazione del problema è evidente.
+La settima corda aggiunge un Do grave alla tessitura inferiore dello strumento.
+La sezione pallanuotistica, appena aperta, affrontò il primo campionato italiano ufficiale.
+La stazione ha due binari.
+La stazione superiore non è presidiata da personale per ridurre le spese di gestione.
+La sterlina era integrata da emissioni locali occasionali di carta moneta.
+La sua costruzione portò alla perdita della splendida delizia estense di Belvedere.
+La sua efficacia rimane anche dopo la cottura.
+La sua eredità è custodita al Museo letterario e musicale di Banská Bystrica.
+La superficie e la profondità degli specchi d'acqua variano in funzione del regime fluviale.
+La zona presbiteriale con coltarialzata da tre gradini sagomati e delimitata dalla balaustra.
+Le altre consonanti iniziali restano invariate in ogni circostanza.
+Le bandiere non contengono preghiere per gli dèi.
+Le decorazioni della sala sono opera di Luigi Bonazza.
+Le partite si svolsero presso la Blyth Arena di Squaw Valley.
+Le piante carnivore hanno questa caratteristica.
+Le squadre iscritte competono anche per la Continental Cup.
+Le vendite superano i tre milioni di copie.
+Lo sponsor era l'Hote Sanremo.
+Lo stadio ospita le partite casalinghe del Kawasaki Frontale.
+Lo stemma di Canberra raffigura una saracinesca, simbolo del Parlamento australiano.
+Lucia prende così il suo posto a guida di tutte le sirene.
+Lynn Hart è vittima di abusi sessuali da parte del padre.
+Là, egli fu rilasciato dai Cosacchi, che in seguito lo fecero Hetman.
+Lì ha lavorato come compositore e insegnante di canto.
+Ma anche Rieux è cauto.
+Ma secondo altri prima.
+MacGyver indaga sotto copertura sulla morte di un sindacalista di agricoltori.
+Manfredo rimase molto affascinato dalla bella sirena e le raccontò la sua triste storia.
+Marzahn si trova nella zona nord-orientale della città.
+Molte delle sue opere sono andate perdute.
+Molte persone lo facevano a Berkeley a quel tempo.
+Molte sue opere furono riprodotte in incisioni.
+Molti dei suoi amici del Greenwich Village sono stati intervistati per il documentario.
+Molti hacker, tuttavia, scelgono di agire soli.
+Morì a Buxton, in Inghilterra.
+Morì un mese dopo questo evento, a causa di un attacco di cuore.
+Ne risultano testi che si sottraggono ad ogni interpretazione univoca e definitiva.
+Negli anni immediatamente successivi alla guerra, Leopoldo viaggiò in Europa ed in Asia.
+Negli anni successivi fu riconfermato altre nove volte dagli elettori.
+Negli anni successivi, Ferdinando fu governatore di Ceuta.
+Nei festival hanno suonato un paio dei pezzi di questo nuovo album.
+Nel corso dei secoli il convento è stato testimone di varie vicissitudini.
+Nel corso dei secoli l'edificio fu più volte danneggiato.
+Nel territorio sono riconoscibili tre regioni.
+Nell'arco di qualche anno i due boss finirono in galera.
+Nella cappella è presente un dipinto raffigurante la Madonna Addolorata inginocchiata sotto la croce.
+Neppure gli abitanti lo stimavano.
+Nessun segnale attribuibile a tecnologie extraterrestri è stato individuato.
+Non ha una protezione apparente.
+Non è tutt'oro quello che riluce.
+Nonostante ciò, è stato molto prolifico durante i suoi dieci anni da designer.
+Numerose canzoni di Joanna sono state inserite in colonne sonore di telenovelas brasiliane.
+Oggi la statua si trova nella navata sinistra del duomo.
+Ogni femmina è potenzialmente in grado di deporre fino a sei volte l'anno.
+Oliver va da Anatoly nella speranza di fargli cambiare idea su Diaz.
+Partecipò quale ufficiale del genio alla seconda guerra mondiale.
+Partì quindi per Roma, dove si trattenne tre anni nel pensionato di Villa Medici.
+Passato al Castres, con tale club esordì anche nelle competizioni europee, appena istituite.
+Per aiutare un drago solitario a stringere nuove amicizie Sofia si trasforma in drago.
+Per quanto riguarda la coniugazione interrogativa, il veronese presenta uno schema del tutto particolare.
+Per tutto il resto dell'anno, ebbe dei problemi con Nicole Bass, Chyna e Debra.
+Per vivere, Dino finisce per fare il rapinatore.
+Più volte lungo il suo percorso è interrotto da sbarramenti artificiali.
+Poco dopo irrompe nella stanza Chino, con la notizia che Tony ha ucciso Bernardo.
+Prende il nome dal capoluogo Médéa.
+Prende spunto dai fatti del Circeo.
+Presso Bellagio è presente un monumento del Rezia con i suoi due figli.
+Quel mese, ha firmato un contratto con Warner Bros.
+Quest'ultima sezione comprende anche la pinacoteca inserita nel museo.
+Quest'ultimo allora insulta Theo e, dopo averlo ferito, riesce a scappare giurando vendetta.
+Questa distanza speciale è chiamata quindi lunghezza di Planck.
+Questa locazione fu difficile perché c'erano muri attorno all'appezzamento.
+Questa predizione non tardò ad avverarsi.
+Questa raccolta costituisce uno dei testi principali della novellistica medievale.
+Questa varietà provava che non esistevano barriere comunicative.
+Questo fatto non fece che indebolire la sua già precaria salute.
+Qui conobbe e divenne ammiratore del teatro di Wilde.
+Richiedeva televisori dichiaratamente compatibili con questo pseudo-sistema per essere visualizzato correttamente.
+Sarà la fine del caso e l'inizio di nuovi dubbi e sospetti.
+Scavano inoltre gallerie separate per allevare i piccoli.
+Scrisse canzoni durante tutti gli anni settanta.
+Se si sceglie un velivolo la battaglia è a giocatore singolo.
+Secondo quel che si dice, avrebbe dato in pegno le opere scritte per lui.
+Si ha la tesi.
+Si prepara mettendo nello shaker tutti gli ingredienti con aggiunta di ghiaccio.
+Si può vincere realizzando diversi tipi di obiettivi.
+Si tratta del terzo video di Zayn a raggiungere tale obiettivo.
+Si tratta di un colore web, molto utilizzato in internet.
+Si trova nel centro cittadino quando è riconosciuto da elementi delle Brigate nere.
+Si trova sulla strada Belgrado-Novi Sad.
+Sia per i corridori che per i poliziotti ci sono vari tipi di gare.
+Simone invece riceve la proposta di eliminazione.
+Solo che finiscono proprio per rimanerci bloccati e per giunta senza luci.
+Sono gli anni dei grandi investimenti.
+Sono inoltre piante senza lattice.
+Sono questi anni di grande prosperità economica e di potenza politica.
+Sono roditori terricoli diffusi ampiamente in Australia e Tasmania.
+Sono una specialità tradizionalmente natalizia.
+Sono vivaci, brillanti, tra loro diversi.
+Sotto il suo generalato sorse il second'ordine carmelitano, quello delle monache.
+Successivamente il dosaggio può essere ridotto in relazione alla risposta del paziente al trattamento.
+Successivamente passò attraverso vari proprietari, finendo alla fine alla Better Games.
+Sulla scena Zilli è accompagnata da sei ballerini.
+Suo figlio è il primo della famiglia ad andare all'università.
+Tale disco era ruotato da uno o due torturatori, usando una manovella.
+Tale esposizione di idee crea un flusso del pensiero, come un'opera letteraria.
+Teresa ha buoni rapporti con tutti, ed è stimata dai suoi sottoposti.
+Tuttavia Pershing rispose che avrebbe continuato la sua avanzata.
+Tuttavia la multinazionale non ha preso alcun provvedimento.
+Tuttavia la storyline venne abbandonata in fretta.
+Tuttavia viene nuovamente richiamato, dopo le dimissioni del tecnico che lo aveva precedentemente sostituito.
+Tuttavia, non vengono presentate motivazioni plausibili per questa scelta.
+Un alettone si bloccò, portando l'aereo fuori controllo.
+Un altro dolce tipico delle Feste è il pudding di riso.
+Un altro esempio di giudizio etico portato da Wittgenstein è il seguente.
+Un decotto della pianta veniva un tempo utilizzato come cura per le malattie veneree.
+Un esempio mai volato è esposto all'esterno del Discovery Cube Orange County.
+Un paio di versioni sono utilizzate ancora oggi.
+Un pianoro di till con topografia irregolare viene riferito come morena terrestre.
+Un uomo solitario si innamora della nipote della sua vecchia fidanzata.
+Un'altra innovazione fu l'introduzione di una combinazione, possibile grazie alla Leva Barker.
+Una volta tagliati, i rizomi devono essere rimossi.
+Vi è inoltre una meccanica giorno-notte, che influenza sia il gioco che l'aspetto visivo.
+Viaggia spesso a New York, Londra e Parigi.
+Vicino sgorgano acque curative che la leggenda vuole fatte scaturire dal santo.
+Viene addirittura arrestato alcune volte, finendo nella prigione della contea.
+Viene prodotta la prima release del sistema.
+Vive nelle foreste pluviali tropicali primarie.
+Vive tra Roma e Londra.
+Welcome to the Wrecking Ball!
+È anche l'ultimo singolo in cui appare l'ultimo membro fondatore rimasto, Keisha Buchanan.
+È ancora oggi uno dei più diffusi organi di stampa cattolica francese.
+È considerato un esperto nel campo delle partizioni di interi e nelle forme modulari.
+È di proprietà della curia ed è gestito da Valentina e Oscar Angeloni.
+È fratello minore dell'ex pilota di motocross Heinz Hoppe.
+È generalmente dovuta a microrganismi trasmessi da un individuo all'altro per via sessuale.
+È l'ultima collaborazione di Celentano con i due registi.
+È retta dal vescovo Jacinto Inácio Flach.
+È retta dal vescovo Mario de Jesús Álvarez Gómez.
+È sposato con Kira Phillips e ha tre figli, Rex, Hal e Moe.
+È stato anche contemporaneamente il ministro britannico per l'impero di Corea.
+È tipicamente legato alla presenza di ghiaccio marino.
+È un film drammatico statunitense con Jackie 'Butch' Jenkins, James Craig e Frances Gifford.
+È una delle frazioni interne di Ventimiglia più popolate.
+È utile un esempio per avere un'idea delle potenze in gioco.

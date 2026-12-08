@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (sv): 300 sentences drawn at random (seed 20261209) from Common Voice sv-SE, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Absolut, det kan jag hålla med om!
+Aldrig hade herrarna intagit Wien utan vår hjälp.
+Alltsomoftast var han inne i skogen och knep sig en hare eller en orrkyckling.
+Anonymiserade uppgifter kan följaktligen användas och lämnas ut, exempelvis för statistik och forskning.
+Att söka stipendier från stiftelsen visade sig enklare än förväntat.
+Beloppet har också i sig varit mycket betydande.
+Berätta vad du ser.
+Bestämmelsen bör införas under en ny rubrik.
+Bestämmelser om sammanhållen dokumentation lämnas ut elektroniskt.
+Bäst som nu kråkorna gick där, störtade en massa grus från ena sidan.
+Dataskyddsförordningen är direkt tillämplig i medlemsstaterna.
+De grälar, och de förtalar dig alldeles förfärligt.
+De gyllene skorna visade sig vara ganska komplicerade att snöra.
+De håller på att fälla träden.
+De skulle kunna göra det.
+De två barnen svarade inte genast, utan ställde först från sig sina påsar.
+De utgör endast delar av rättssubjektet staten.
+De viskade något med varandra han inte hörde.
+De är som kackerlackor eller bin.
+Deltidsarbete kan många gånger vara befogat, till exempel för att kombinera arbete med studier.
+Den där dåliga lotten kan ni ge mig.
+Den erotiska känslan vaknade, men var i allmänhet av en ganska flyktig natur.
+Den årliga paraden som genomfördes den gångna helgen blev en succé.
+Dessa bestämmelser gäller emellertid bara behandling av personuppgifter inom sjukvården.
+Dessutom underlättar en tydlig definition Skolinspektionens tillsyn.
+Det beskriver inte ett anställningserbjudande.
+Det blir så lätt att man tappar aptiten.
+Det brokiga parasollet färdades flera mil i stormen.
+Det centrala med ett kvalitetsregister är dock uppföljningen av vårdinsatserna.
+Det finns ett visst samband mellan samhällsviktig verksamhet och storlek på myndighet.
+Det finns flera exempel på situationer när sådana behov kan uppstå.
+Det finns ingen spårvagn.
+Det funkar, men det blir ju inte så förtroendeingivande.
+Det kommer bli dyrt.
+Det ligger något av sanning i detta omdöme.
+Det måste väl hela världen ha reda på.
+Det skulle bli en så stor glädje för dem.
+Det stod skrivet i stjärnorna.
+Det tycker du, ja!
+Det utkristalliserade sig en sanning, till slut.
+Det var den väldigaste syn han någonsin hade sett.
+Det var då omöjligt att de inte skulle se honom där han stod.
+Det var ett stort sälstim, som med full fart kom mot holmen.
+Det var två brev från min fästmö.
+Det är Zlatan och du, alltså.
+Det är apelsinsäsong nu.
+Det är bara någon bacill.
+Det är din artikel om kvinnliga präster.
+Det är därmed vår slutsats att det saknas behov av att införa något lämplighetsrekvisit.
+Det är en innovativ teori som förenar biologiska system och robotstyrning.
+Det är en sak jag inte kan räkna ut.
+Det är en statlig lastbil.
+Det är en tegelmurad borg med tre bastanta, runda torn, förenade med långa huslängor.
+Det är enkelt: jag älskar dem som om de vore mina egna.
+Det är folk att räkna med.
+Det är för sent.
+Det är helt lugnt!
+Det är ingen fara, det är bara en snok.
+Det är ingen leksak.
+Det är ju dina pengar, ingen annans!
+Det är lagen om alltings jävlighet.
+Det är mycket svagt handlat och löjligt, men den enda möjligheten.
+Det är upp till mig om jag vill avsluta det eller ej!
+Detta förbjöds emellertid av konungen, och återtåget fortgick sedan längs kusten.
+Digitaliseringen påverkar inte bara verksamheterna utan även patienter och brukare.
+Ditt jobb är skit.
+Dräkten satt hårdare åt än vad annonsen gav sken av.
+Du avbryter mig ju hela tiden?
+Du borde ha släppt lös honom genast, Åsbjörn.
+Du har fortfarande ett sista viktigt och ärofyllt uppdrag att slutföra.
+Du hörs lite dåligt.
+Du ser så handfallen ut?
+Du skulle ingenting vara utan henne.
+Du skulle inte komma hem idag.
+Därför att jag var utom mig.
+Då kallade hon främlingen till hjälp.
+Elfenben är väl ändå förbjudet att handla med?
+En persons kunskaper och färdigheter kan också bedömas genom validering.
+En sameby utgör en juridisk person, besläktad med associationsformen ekonomisk förening.
+En stor gumse med långa, vridna horn tycktes vara den förnämsta av flocken.
+Enligt undersökningen är tillgången till medieteknik överlag hög.
+Erik Holm fick ta konsekvenserna av att bolaget förlorade en stor europeisk affär.
+Ett antal myndigheter uttrycker intresse för samlokalisering eller drift av datacenter.
+Ett fyrfaldigt leve för farbror Lars!
+Flickan tror själv att han lever men jag säger att han måste vara död.
+Frågan om prövningstillstånd i målet i övrigt har förklarats vilande.
+Får jag satsa allt?
+Följande år växer det exponentiellt.
+Förlåt att jag besvärat dig.
+Gisela gick nu ett stycke i förväg och visslade.
+Grindar och telegrafstolpar gled förbi det, men tåget stod stilla.
+Gunhild grubblar garanterat ganska godtyckligt.
+Gå nu ut mer er, pojkar, så jag får vara i fred.
+Gå på bio, på museum, träffa folk.
+Går de på diesel eller rapsolja?
+Hade du också filofax?
+Han berättade noga alla detaljer.
+Han blandade gärna in franska i sitt tal.
+Han brast i skratt.
+Han gick över gatan för att få se hennes profil.
+Han hade inte hört fel.
+Han har ringt femtio gånger.
+Han höll flaskan till ögat, mätte av och slog i ett halvt glas.
+Han kände sig en smula generad, blyg och illa till mods.
+Han känner Bin Ladin.
+Han räknade åtminstone till fyrtio men han trodde nog att de var ännu fler.
+Han skrek och jämrade som ett slaget barn.
+Han skulle bli förtjust att få träffa dig.
+Han stödde pannan mot handen och höll ögonen riktade på det vita, fyrkantiga papperet.
+Han såg både sjö och strand lika tydligt, som om det hade varit dager.
+Han trodde sig nu ha sett det märkvärdigaste och började därför gå långsammare.
+Han tömde muggen i ett drag.
+Hans blick tycktes förankrad i oändligheten.
+Har du någon vodka?
+Har en flaska gömd i tvättrummet också.
+Har ni träffat Pink Floyd?
+Hela det här partiet är nyupptaget.
+Helst inte, det började just spöregna här.
+Hon har levt hela sitt liv i en labyrint.
+Hon har mera krafter än du tror att offra på Förenade Bolagens altare.
+Hon har svart bälte i bokföring.
+Hon skulle just gå även hon, då ingenjören kom tillbaka och hejdade henne.
+Hur han spejade och spanade, kunde han inte se någon jägare.
+Hur kan du veta att jag inte försöker göra det igen?
+Hur kommer det sig att du är blöt i håret?
+Hur mår du nu?
+Hur tror du att vi har råd med saker?
+Höstluften var krispig och klar.
+I betänkandet lyfter man bland annat frågan om informationssäkerhet vid utkontraktering till privata leverantörer.
+I dag skulle jag ha kunnat ha ännu mer.
+I dem brann en dunkel, hotfull glöd.
+I den delen gjorde Högsta förvaltningsdomstolen följande uttalande.
+I detsamma passerade en oblygt halvklädd ung kvinna och nickade välbekant åt poliserna.
+I detta sammanhang kan det vara värdefullt att utveckla ett digitalt skolbibliotekariestöd.
+I en vagn till exempel.
+I likhet med den privata sektorn så saknar vår helt struktur.
+I sjöarna samlade sig stockarna i sådan mängd, att de täckte hela deras yta.
+I utgången från bygget möttes jag av min kollega som ryckte på axlarna.
+Inför hearingen har ett antal frågeställningar skickats ut som diskuterats vid hearingen.
+Ingen advent utan lussekatter!
+Ingen kom tillbaka, ingen stannade hemma.
+Ingen vet vad som egentligen hände.
+Inte ens fem säckar.
+Ja, bara de blir vuxna.
+Ja, men Söderblom sitter ju här ute i tamburen!
+Ja, men tänk på pengarna, om det blir beslag!
+Jaa, du skall inte vara så där näsvis, Niklas.
+Jag behöver er båda.
+Jag blev tvungen att stiga upp alldeles förtidigt för att hinna till båtiläggningen.
+Jag blir vad jag var ämnad att vara.
+Jag bryr mig inte om att bli människa.
+Jag försöker undvika kreditkort.
+Jag ger efter om du gör det.
+Jag gick in i skogen och hittade en stensättning från forna tider.
+Jag gick rakt mot honom och smög mig av fri vilja i hans famn.
+Jag har inte bråttom.
+Jag har just flera uppdrag åt dig.
+Jag har packat öronproppar.
+Jag hatar dessa stunder.
+Jag kan förklara alltihop!
+Jag klarar inte det här längre.
+Jag kommer säkerligen att dö den trettonde.
+Jag levde på piggelin och mariekex.
+Jag lögade min själ i den friska och äkta humor som frodas i stugorna.
+Jag måste börja med min avfärd.
+Jag räknar mig till en blandning av dessa båda kategorier.
+Jag ska bara ta en snabb dusch först.
+Jag ska meddela när vi är klara.
+Jag tror de har nån podd ihop.
+Jag vet att ni bara gör ert jobb och jag uppskattar.
+Jag vet inte vad som hade hänt om inte du varit där.
+Jag vet, men han rår inte för det.
+Jag vill bara avsluta det.
+Jag vill gärna se hela huset.
+Jaha, då förstår jag.
+Jo, hon är naturligtvis död.
+Kan du fler knep?
+Kan du första hjälpen?
+Klackar klär dig, Måns!
+Kompetensutvecklingen bygger på kollegialt lärande och lärare och skolbibliotekarier uppmuntras att arbeta tillsammans.
+Konstgräs är också ett alternativ.
+Kronans företrädare förefaller ibland ha behandlat lappskattelanden som skattejord, ibland som kronojord.
+Liksom inom systemet med sammanhållen journalföring bör alltså, om möjligt, sådan dubbeldokumentation undvikas.
+Lämna mig ifred nu.
+Läraren undervisar med hjälp av en privat samling.
+Låg kostnadskontroll ses också som ett hinder men inte i lika stor omfattning.
+Låt honom förstå, innan han går ifrån oss, hur vi alla älskar honom!
+Man måste skrika för att göra sig förstådd.
+Man skiljer i detta sammanhang mellan raka och omvända skaderekvisit.
+Man är ju smidig som ett kylskåp.
+Med allmänna råd kan huvudmän få stöd i att organisera skolbiblioteksverksamheten i samverkan.
+Med elektroniskt utlämnande avses direktåtkomst och alla andra former av elektronisk åtkomst till uppgifter.
+Med ens såg pojken hela skolan framför sig.
+Medgivandet måste ges innan utlänningen kan anställas och är giltigt i sex månader.
+Men det var bra dumt att ni lät ugglan komma undan.
+Men gå inte längre bort, än att du hittar tillbaka till mig!
+Men hon ser snäll ut i alla fall och glad och förnöjsam.
+Men hörde inte fröken, att fru Ek protesterade!
+Men jag förvånar mig över en sak.
+Men träskpojken håller sina fötter tre meter ifrån mig hela tiden.
+Men vilken utpräglad individ gör det?
+Min kompis hade en fest.
+Mitt yrke gör det nödvändigt för mig att umgås med alla slags människor.
+Modern är totalt förslöad.
+Målet i Högsta domstolen gäller den lämplighetsbedömningen.
+Många försöker trösta Helen.
+Nej då, det är för fint!
+Nej, det är ingen fara.
+Nej, jag fick en adrenalinkick!
+Nej, jag gör det inte!
+Nej, men vad i alla väder, kan det vara Engström.
+Ni får det trevligt ihop, ska du få se!
+Ni kommer inte fram förrän nästa år.
+Ni ser ut att ha snortat kokain.
+Nu byter du ämne igen.
+Nu slog rök upp på många ställen av åsen.
+Nu släcker jag din lampa och ställer den utom räckhåll.
+Nu var ju kontakten knuten mellan dem igen.
+Nu vet jag inte hur länge jag får gå här.
+Nu är det höst på riktigt, raggsockorna fram!
+Nu är vi inte nere på Tåkern.
+När den personuppgiftsansvarige anlitar ett personuppgiftsbiträde gäller enligt artikel tjugoåtta särskilda regler.
+När det led ett stycke framåt morgonen, blev det liv och rörelse vid gårdarna.
+När får du besked?
+När han vaknade framåt kvällen, var han ganska bekymrad.
+När är du hemma då?
+Nå, är du inte det?
+Några besläktade begrepp är frivillig läsning, upplevelseläsning, fritidsläsning och lekfull läsning.
+Och alla de här villorna du ser är det inte förskräckligt?
+Och den gamle majoren vred stolt på sina små vita mustascher.
+Och det berodde på att hon trodde på krig under de närmaste åren.
+Och nu var där lika kallt inne som ute.
+Och nu är de tretton?
+Och sång på sång sjöng de, så länge som han kunde höra dem.
+Oerhört skickligt hantverk, utbrast mäster förtjust.
+Olofs händer är breda och bruna.
+Om man tar det två dagar i rad kan upplevelsen avta i styrka.
+Oroa er inte för en gammal vän.
+Pengar är pengar, oavsett vilken sektor man väljer att investera i.
+Plötsligen hejdade de plogarna och satte sig ner för att äta frukost.
+På nationell nivå spelades sammanlagt femtusen tävlingar.
+På nationell nivå är jämförbarheten i statistiken central.
+På stalltaket satt vällingklockan under en huv, och det var därifrån, som ringningen kom.
+Sa han var de skulle träffas?
+Sannolikt skulle det samlade behovet av personal hos svenska tjänsteleverantörer då öka.
+Se inte på mig så där.
+Sedan far hade gått bort hade de blivit mycket fattiga.
+Sen är det bara disken kvar.
+Ska jag lämna stackarn utan mat.
+Ska vi bo här nu?
+Skaffa en stor peruk, bara!
+Spelarna började förlora tålamodet.
+Staden har en praktfull gotisk kyrka, i vilken flera portugisiska regenter är begravda.
+Staffan förväntas dyka upp i december varje år.
+Stig fick mycket kritik för boken om företagen som lyckats minska sina utsläpp.
+Stina måste tänka på Hallings vredesutbrott under månförmörkelsen.
+Stina var gränslöst frestad att niga och svara.
+Större myndigheter hanterar i högre grad säkerhetsskyddsklassificerade uppgifter än vad mindre myndigheter gör.
+Sätt videon på förstasidan.
+Så? sade översten ironiskt.
+Tidigare bestämmelser om jakt och fiske kvarstod i huvudsak oförändrade.
+Tro inte på honom, han är ökänd mytoman.
+Två euro innefattar flyg, två nätter på trestjärnigt hotell.
+Under vägen hade han bara den förlorade handskriften i tankarna.
+Uppland tackade och tog emot och gick sedan till Västergötland.
+Ursprungligen var det tre meter.
+Utredningen anser inte att en så långtgående personuppgiftsbehandling är rimlig ur dataskyddssynpunkt.
+Vad jag är glad, att du kom till Wien, Rut.
+Vad ska han bli när han blir stor?
+Vad trevligt att träffa er!
+Vad tänker ni göra?
+Varför förhör du mig?
+Varför kom du inte med?
+Varje afton, då han gick genom Vasaparken på väg hem, tänkte han på henne.
+Vart han såg, stod en krämare och vinkade åt honom.
+Vem har givit honom lov att stå här och veva?
+Vem köper egentligen salta pinnar?
+Vi behöver chips också, med dip.
+Vi hade en överenskommelse.
+Vi har bara plats för sex deltagare.
+Vi har honom om några dagar.
+Vi har tjugofem procents rabatt på allt, veckan ut!
+Vi kan inte ge uppskov.
+Vi kan ta en brunch nån helg?
+Vi läste inte brevet förrän efter vi förstod att husdjuret blivit kidnappat.
+Vi planterar morötter och gula dahlior.
+Vi såg den vita älgen igen!
+Vi är på väg nu, var är ni?
+Vi är så glada att berätta.
+Vid Nääs fortgick undervisningen på samma sätt som före den gamle herrns död.
+Vilka är det som är här?
+Vilken är din favoritfilm?
+Vill ni gå någon annanstans?
+Vintern har varit väldigt jämngrå i år.
+Väggen är inte bärande.
+Vår lärare besökte gärna varenda fest vi arrangerade.
+Våra händer är så kalla.
+Är inte han något slags youtuber?
+Å ja, sakta i backarna, barn, Krantz är inte död än.
+Öppna, annars går jag efter rektor.

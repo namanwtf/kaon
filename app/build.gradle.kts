@@ -281,6 +281,7 @@ tasks.withType<Test>().configureEach {
         systemProperty("kaon.benchOut", rootProject.layout.buildDirectory.dir("kaon-bench").get().asFile.absolutePath)
         systemProperty("kaon.benchBaseline", (project.findProperty("kaon.benchBaseline") ?: "").toString())
         systemProperty("kaon.benchDebug", (project.findProperty("kaon.benchDebug") ?: "").toString())
+        systemProperty("kaon.benchLanguages", (project.findProperty("kaon.benchLanguages") ?: "").toString())
         // the commit the numbers belong to, for the report (the test itself runs no processes)
         val gitSha = providers.exec { commandLine("git", "rev-parse", "--short=12", "HEAD"); isIgnoreExitValue = true }.standardOutput.asText
         val gitStatus = providers.exec { commandLine("git", "status", "--porcelain", "--untracked-files=no"); isIgnoreExitValue = true }.standardOutput.asText

@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (lv): 300 sentences drawn at random (seed 20261209) from Common Voice lv, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Ak kungs, cik ērmīgas zivis.
+Ak kungs. Vajadzēja veselu mūžību.
+Ar grūtībām varu normāli pastaigāt.
+Ar skolasbiedriem. Atstāju zīmīti.
+Ar to, kuru jūs pirms četrām vasarām pelei atņēmāt?
+Ar vienu labu vārdu vairāk panāksi nekā ar simts ļaunu.
+Ass cirvis ātri atcērtas.
+Atdot? Bet to jau man nemaz vairs nav.
+Atkal dakteris, spējat noticēt?
+Atnes vairākas, lai varu izvēlēties.
+Atpakaļ ved tie paši riepu nospiedumi, kas uz priekšu. Iebraukti apmēram vienlaikus.
+Bet es gribu, lai tu zini, es darīšu visu, lai tu būtu drošībā.
+Bet es izlasīju rokasgrāmatu.
+Bet kas dots, tas dots! Pelnījis to viņš ir desmitkārtīgi!
+Bet kas tur tik grūts, atrast dzīvokli?
+Bet kāpēc tu mani mūždien kacini?
+Bet tas ir interesanti.
+Bet tev ir briesmīga balss.
+Bet tevi jau nu gan tai pilī nelaidīšu.
+Bet varu saderēt, ka viņš redz mūs.
+Bet virsroku tomēr nedabūji.
+Bija taisni jocīgi skatīties, kā šis vīrs apklusa Alīnas tuvumā.
+Bijusī zvaigzne strādā par minimālo algu.
+Bijām šerifi vienlaicīgi viņš tur, bet es šeit.
+Braukšu agrāk un sagatavošu bērnistabu.
+Būtu jāapmainās ar polisēm.
+Būtu piebremzējusi ar fočenēm, Marta.
+Cik gaiši, cik silti ir sirdij!
+Dari tā, ka vilks paēdis un kaza dzīva.
+Domā vakarā, bet dari rītā.
+Domā, ka es esmu stulba?
+Draņķa spirts. Gandrīz kļuvu akls.
+Droši uzdodiet mums jautājumus!
+Es aizdomājos par visiem tiem, kas nu nekādi šajā laikā nevar palikt mājās.
+Es ar savu draugu Artūru sēdēju restorānā.
+Es atļaušu tev un pārējiem padomāt par to saukli kamēr atklāšu kādu ziņu.
+Es cenšos dzīvot noslēgti.
+Es esmu laimīgs. Vai tu neesi laimīga?
+Es esmu pie stūres un nedzeru.
+Es esmu tik nogurusi.
+Es jūtos labāk un skumstu pēc stundām.
+Es jūtu, ka es augu.
+Es nebiju baznīcā. Es neticu laulībām.
+Es neko daudz nezinu par rakstniecību.
+Es nopirdos. Kā vīrs.
+Es pataisu sevi par muļķi.
+Es paļaujos uz tevi.
+Es saku: tu mani izputināsi, pagalam izputināsi!
+Es saprotu, kas notiek.
+Es tagad saprotu daudz ko.
+Es tevi nomazgāšu, labi?
+Es tevi vienmēr atradīšu.
+Es uztraucos par tevi.
+Es varētu izslēgties no visiem ikdienas pienākumiem, kamēr citi ir skolās un darbā?
+Es šodien esmu labs.
+Esat kopā četrus gadus?
+Esi kaut kā negatīvi ietekmējusi savu māsu.
+Galvenais ir neapskādēt grīdu.
+Garāks kā visgarākais koks, augstāks kā visaugstākais kalns.
+Gribētos jums novēlēt veselību, dimanta mūžu un zelta uzplaukumu.
+Guli tu tavu gulēšanu! Bet nu ar viss miegs ir cauri!
+Ir noticis kas brīnišķīgs.
+Izmaksāšu tev kafiju pirms dodies mājup.
+Izmanto manas zināšanas, es lūdzu.
+Ja atminēsi, tad es atkāpšos.
+Ja es nesaprotu, tad laikam ar manu apziņu kaut kas nav kārtībā.
+Ja esi tik ļoti varens, kāpēc aizej?
+Ja kalps nestrādās, kungs ar karieti nebrauks.
+Ja man būtu nauda, es dotos pats savā ceļojumā.
+Ja reiz iedod viņai darbu, viņa nemetīs mieru.
+Ja tev jāiztīra zoba kanāls, Valdis ir īstais.
+Ja var izmainīt pagātni, tad var izmainīt arī nākotni.
+Jā, kaut kāds bija.
+Jāatzīst, mana uzticība viņiem ir iedragāta.
+Jāpārbauda vēl daži kustību refleksi.
+Jūs daudz nerunājat, vai ne?
+Jūs esat mūsu zelta cilvēks.
+Jūs esat šeit, pajoliņi?
+Kal dzelzi, kamēr karsta.
+Kam droša sirds, tam laimējas.
+Kas negrib svīst, tam nevajag pirtī līst.
+Kas otru gāž, pats krīt.
+Kas taisa, tas pataisa.
+Kas to būtu varējis izdarīt?
+Kas zemi kopj, to zeme kopj.
+Katram darbam savs laiks.
+Katrs bēdājas savas bēdas.
+Kaut gan, iespējams, tas ir tiesa.
+Kaut kas atgadījies, draugs?
+Klusi ūdeņi ir dziļi.
+Ko darīsim ar zēnu?
+Ko darīt ar šito?
+Ko es pasaulē esmu nogrēkojusi, ka man tāds krusts.
+Ko tu no mums gribi?
+Ko tu saki? Tev bija manis žēl?
+Ko tu tur esi safilmējis?
+Ko viņš ir sastrādājis?
+Kopš satiku jūs, mana dzīve ir pārvērtusies par pasaku.
+Kur dūmi, tur uguns.
+Kur medus, tur mušas.
+Kur nauda runā, tur taisnība klusē.
+Kur naudas raušana, tur nav dzīvības taupīšanas.
+Kur tad viņš ir?
+Kā tas ir iespējams?
+Kā tas īsti nākas?
+Kā tu zināji, ka tas esmu es?
+Kāda dzija, tāda drēbe.
+Kāda izglītība ir vislabākā, ja gribi gūt panākumus sabiedriskajās attiecībās?
+Kāda runa! Ejam pie galda! Uz priekšu!
+Kāpēc mēs nevaram tam tikt pāri?
+Kāpēc mēs vienmēr lidojam koferos?
+Kāpēc tu to dari?
+Kāpēc tu tā pārdzīvo? Tas nav par tevi.
+Labi, es ņemšu telti.
+Labi, man ir cits jautājums.
+Labi. Tad mēs esam gatavi.
+Lai arī neskaidrības paliek, atbildes mēs meklēsim kopā.
+Lai gan nezinu, ko tas nozīmē, viņš noteikti jokoja.
+Lai ik pa laikam varētu paskatīties.
+Lai labs ceļavējš, Tom!
+Lai tev nebūtu nekas ko darīt!
+Lai viņš izvācas, dzīvosim savu dzīvi.
+Laimīgs tas, kam nav nekas.
+Lieliski, bet ko mēs darīsim ar tevi?
+Lielākā daļa čaļu to nedarītu.
+Mamma nositīs, ja mani ieliks cietumā.
+Man ir bijis daudz kurpju.
+Man ir daudz darba...
+Man ir desmit minūtes. Kur desa?
+Man ir jauka vecmāmiņa.
+Man ir perfekts puisis.
+Man likās, ka esam draudzenes, bet tu visu sabojāji.
+Man nav jāklausās šīs muļķības.
+Man tev ir pusdienās sagatavots pārsteigums.
+Man tā kā miegs nāk. Es jau sargāju četras naktis.
+Man vajag jūsu palīdzību.
+Man vajag tikai drusku picas.
+Mana māte bija īriete, tāpēc viņa mani iedrošināja būt gudriniekam.
+Mana pacietība ir galā.
+Manai dzīvei ir jāmainās.
+Mans humors ir nepārspējams.
+Mazais, tu šodien biji ļoti labs.
+Milzis Lutausis ar pagalam. Vakar velns novinnēja.
+Mums ir lielākas problēmas.
+Māte, kuru es atceros, būtu lepna.
+Mēs atgriežamies pie likuma, ka vīrieši un sievietes nevar būt draugi.
+Mēs bijām precējušies trīs gadus, tad mēs izšķīrāmiēs.
+Mēs taču esam gudrāki.
+Mēs varam iet citur.
+Nav iespējams salīdzināt sevi ar vecajiem.
+Ne citam dod, ne pats ņem.
+Ne katru dienu saule spīd, ne katru dienu lietus līst.
+Ne mani lauki, ne mani lopi.
+Ne tu tiksi pa pasauli, ne pie saimnieka, nu!
+Ne visi koki mežā taisni.
+Ne visi. Ne šoreiz.
+Nebija nekā tīra, ko uzvilkt?
+Neesmu gana drosmīgs politikai.
+Negadās bieži redzēt meksikāni uzvalkā.
+Neizrunā visu, ko zini, bet zini visu, ko izrunā.
+Nekad nelaižu garām tādu izdevību.
+Nekādi nevarēju saprast, kā visiem pietiek laika kārtot un tīrīt māju.
+Neraudi vis, vecmāmiņ. Es, es iešu projām.
+Nesaprotu vienu, kas tādiem dzīvē ir trūcis, ka nemitīgi pinas citu pagalmā?
+Nesaprotu, kāpēc tu to pieciet.
+Nesatraucieties, es neesmu vājprātīgs.
+No miltiem vien maizi neizcepsi.
+Noiesi dibenā kā oga.
+Nometnē ir paslēpts angārs.
+Nomierinies. Tas ir liels pagodinājums.
+Noņem somu un uzliec to uz ceļa.
+Nu ej! Nu es tevi vairs neturu.
+Nu tad zini: es neesmu samulsusi.
+Nu taču. Paceliet klausuli, nolādēts.
+Nu, ko es tur iešu teikt. Izklausītos kā lielība.
+Nāks laiks, nāks padoms.
+Nē, mēs vairs neesam draugi.
+Nē, tas ir par vēlu.
+Nē, tie visi ir satinušies kopā.
+Otro reizi, kad mēs satikāmies, tu mani pat neatcerējies.
+Paklausies, Jāni, viss ir mainījies.
+Paldies, bet man ir kaut kur citur jābūt.
+Par to jāpateicas tavai apmācībai.
+Paskat, cik daudz svaigas gaļas!
+Pat sapņos nav rādījies, ka man būs tik brīnišķīga sieva.
+Pats kā ledus blāķis izskatās un ledus blāķos vien guļ.
+Pie ēšanas visi, pie darba neviena.
+Piedod. Mums patiešām žēl.
+Piedodiet, cīnos ar migrēnu.
+Pielūko! Es ar šo svilpīti varu atsaukt, ko es gribu.
+Pildītu ar smiekliem un cerībām par nākotni.
+Pirms vecāki nomira, viņi man stāstīja par to, kāda pasaule bija agrāk.
+Prasīsi tik tu man ēst! Nekā, kundziņ!
+Protams, psiholoģiskais spiediens visu laiku pastiprinās.
+Pāris gadus pirms tevis.
+Pēc darba atbraukšu pēc viņa, aiziesim.
+Pēdējo reizi, kad devāmies ceļojumā, mums bija problēma, kas sākās tieši tāpat.
+Reakcija varētu atklāt viņa nodomus.
+Robots zina, kur mēs esam.
+Saproti, pirms viņa man nebija drauga.
+Sen jau nevajadzēja pīties ar tevi.
+Skat, kas par krūšu muskuļiem. Kā vīram.
+Starp citu, tu pārbaudījies?
+Stradiņa slimnīcā pārtraukta pacientu uzņemšana.
+Strādā šikā vietā, domā, tāpēc esi forša.
+Strīdi nekad neved uz labu.
+Tad ar tiem var Nelabo pārvarēt. To nebūtu domājis.
+Tad jau laikam labi.
+Tad pagalmā tādi spoki kūņājas.
+Tagad slido, tēlo idiotisku viesstrādnieku.
+Tas bija diezgan iespaidīgi.
+Tas dzirdams tavā balsī.
+Tas ir nevajadzīgs žests.
+Tas nav tas zelts, ko viņš man nozaga.
+Tas, kurš kreisajā rokā.
+Tavs tēvatēvs mani ne reizi nelūdza kļūt par kārtībsargu.
+Taču gribu sarūpēt ko īpašu.
+Taču vilku baram tas ir pa zobam.
+Teicu Endijam, ka vēlu būsi mājās.
+Tie noteikti jau tagad mūs vēro.
+Tieši par to es vēlos parunāt.
+Tikai man vēl viens lūgums. Izpildi man to.
+Tomēr esi piesardzīga. Nesteidzies.
+Tomēr tā piedāvā ļoti savlaicīgu un unikālu iespēju.
+Trīsdesmit gadi pagājuši, tev bija jābūt šeit.
+Tu esi ievainots, vai ne?
+Tu esi labs cilvēks. Nedari to.
+Tu esi mans tētis?
+Tu esi pārāk prasīgs pret sevi.
+Tu esi vienīgais cilvēks, ko es Madonā pazīstu.
+Tu izklausies tiešām mierīga.
+Tu nedabūsi manu lācīti!
+Tu pats to izdarīji!
+Tu tiec arestēts par to, ka esi tik mīlīgs.
+Tu zini, tev būs jānāk pakaļ.
+Tur skatos viļņos un klausos ūdens burbulēšanā, kamēr pavisam satumst.
+Tur skatos viļņos un klausos ūdens burbulēšanā, tad dodos pa meža ceļu atpakaļ.
+Turpini strādāt. Tas nekas nav.
+Tā dēļ, ko tu izdarīji.
+Tā mēs līdz slimnīcai netiksim.
+Tā tas beidzās... kā sacīt jāsaka.
+Tāds daudzums zaļu iemidzinātu milzu suni uz piecām stundām.
+Tādu jau es savu mūžu neesmu ēdis!
+Tās palīdz tev koncentrēties, dara tevi stiprāku.
+Tētis pameta mammu citas dēļ, viņai nebija, kur iet.
+Tūlīt būsim atpakaļ. Ejam, čomiņ.
+Uguni ņem līdz un dzēs ārā!
+Un cik lielas spožas atspulgojas viņā zvaigznes!
+Un es esmu jūsu lielākā cerība.
+Un jau skaidrs, ka te nav, ko darīt.
+Un manu mammu arī.
+Un radīsies ar simtkārtīgi. To piedzīvosit.
+Urā! Nu es zinu! Nu tu esi manos nagos!
+Uz ko tu skaties?
+Uzbrukuma vienība uzvarēs. Šonakt roboti tiks iznīcināti.
+Uzlikt skābekļa maskas! Uz priekšu!
+Uzmanību visiem. Šī ir mana jaunā palīdze.
+Vai Saucējs vēl nav atpakaļ?
+Vai citādi būtu nācis mājā!
+Vai esat redzējusi tā minivena šoferi?
+Vai jūs bijāt kāpņutelpā?
+Vai maz nojaut to, cik nenormāls esi?
+Vai piepildīsies, ko cerēja?
+Vai problēmu rada tas?
+Vai tas ir atlūgums?
+Vai tu joprojām guli tajā pašā gultas pusē?
+Vai tāds nav tava leļļu teātra mērķis?
+Varbūt mums vajadzētu tos nogriezt, pirms izkrīt.
+Varbūt paziņot par mašīnas zādzību, lai policija sāktu meklēt?
+Varbūt tiksimies tur sešos?
+Varu Jūs izmitināt numuriņā blakus pašreizējam. Tas ir brīvs.
+Vecums jau guļ kaulos. Vai tu dzirdi, kur Spēka avotiņš urdz?
+Vediet mani uz citu moteli.
+Vienmēr lieliski! Gribas izsukāt.
+Viens suns ilgi nerej.
+Vienīgi pirkstu nospiedumi sakrīt.
+Viss būs citādi, es apsolu.
+Viss labi. Es tevi turu.
+Viss tikai nolādētās naudas dēļ.
+Viņa ir stāstījusi, kā tu izturies.
+Viņa nemaz nav tāda, kā es domāju.
+Viņas lielākās raizes būs nopelnīt īrei un mācībām.
+Viņi atrada brīnišķīgu klīniku.
+Viņi gribēja ņemt tavu.
+Viņi rūpējas tikai par citiem.
+Viņš ir savādāks nekā citi.
+Viņš man ir kā brālis. Es nespēju.
+Viņš nav atstājis nekādu ziņu.
+Viņš noteikti nospiedīs to pogu.
+Viņš pat nezina, kā to darīt.
+Viņš tev būtu varējis pateikt!
+Viņš tur rokas krustīm pār krūtīm.
+Vēl kādi stulbi jautājumi?
+Zem angāra ienaidnieks ir paslēpis savu galveno ieroci.
+Ziemā taisi ratus, ragavas vasarā.
+Ā! Ak tu tur esi, bendesmaiss! Domā, es tevi nevaru dabūt rokā.
+Ārā! Te nav vietas priekš vazaņķiem!
+Ņem, Estere. Viens tevi nenogalinās.
+Še nu, še, pastrebies!
+Šī ir labākā diena manā mūžā.

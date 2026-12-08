@@ -13,13 +13,12 @@ venv/bin/python build_dicts.py --langs en,de    # a subset
 Outputs: `<lang>.kdic` for 35 languages (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
 plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which `build_hinglish.py` builds, called last by
 `build_dicts.py`; see the last section), `manifest.tsv` (words, bytes, sha-256) and the hand-written
-`NOTICE.txt` next to them. Total about 10.5 MB; `en.kdic` is 609 KB (60 035 words; 566 KB in 0.1.6, before the per-letter
-followers and the chat pairs of 0.1.7).
+`NOTICE.txt` next to them. Total about 14.1 MB (10.7 MB before the next-word tables of the other languages, step 7b);
+`en.kdic` is 609 KB (60 035 words; 566 KB in 0.1.6, before the per-letter followers and the chat pairs of 0.1.7).
 
-`build_dicts.py --check --langs en,hi-latn` rebuilds the given languages into a temporary folder and compares them with
-`manifest.tsv` (exit 1 on a difference); CI runs it for English and Hinglish, the two built from hand-written lists, so a list
-changed without its dictionary (or the other way round) fails the build. Every other language also rebuilds to the same bytes
-(checked for 0.1.7).
+`build_dicts.py --check` rebuilds the dictionaries (all, or those of `--langs`) into a temporary folder and compares them with
+`manifest.tsv` (exit 1 on a difference); CI runs it for every language, so an input (a hand-written list, the next-word counts
+of `ngrams/`) changed without its dictionary, or the other way round, fails the build.
 
 ## Pipeline
 
@@ -87,10 +86,34 @@ changed without its dictionary (or the other way round) fails the build. Every o
      are in the book text already and only move up).
 
    `en.kdic`'s bigram section is 233 011 bytes (189 257 in 0.1.6; the file 623 586 bytes, 579 832 in 0.1.6). **This is book and web text, not chat**: "i am", "thank you" and
-   "of the" are right, but it has no apostrophes ("i'm") and the curated tables only patch the most important gaps. Other
-   languages have no bigram table (wordfreq has no bigram data); next-word prediction there comes from the user's own
-   history only, and the flick-up keys with nothing typed show the language's most frequent words (Zipf 6.2 and up).
-   There are no word triples: none of the licensed sources has them (the bigram file is bigrams only).
+   "of the" are right, but it has no apostrophes ("i'm") and the curated tables only patch the most important gaps.
+   There are no word triples: the format has no section for them (`prediction/docs/kdic-format.md`) and the engine reads
+   pairs only; the counts of step 7b could give them, but that is a format and engine change, not data.
+
+7b. **Next-word tables of the other languages** (added after 0.1.13, which had none but Hinglish's): wordfreq has no word pairs, so
+   they are counted in openly licensed text by `fetch_ngrams.py` (Mozilla Common Voice sentences, CC0; Universal Dependencies
+   treebanks, CC BY-SA 4.0 / CC BY 4.0, where Common Voice has little text; sources, commits and credit in `ngrams/README.md`)
+   and committed as `ngrams/<lang>.tsv.gz` (counts only, 6.1 MB for 30 languages), which the build reads (`corpus_bigrams`):
+   * the 12 000 most frequent words of the dictionary (`CORPUS_FIRSTS`) may have followers; each keeps its 6 most frequent
+     followers seen at least twice, plus, as in English, the best follower of every further first letter with at least 1 %
+     of the word's followers; probability = count / all followers of the word in the text. Sentence starters: the 40 words
+     that start most sentences. Hindi adds the Dakshina pairs of `hinglish/` (Hindi Wikipedia, CC BY-SA 4.0).
+   * **No slur, no sexual or identity word as a next word**: both words must be in the dictionary and not flagged offensive
+     (step 5), and the next word is not on `curated/never_unprompted.txt` (every language), on the language's lines of
+     `curated/never_unprompted_langs.txt` (CC0, written for Kaon: words for sexual orientation, religion and ethnicity, a few
+     sexual words, and for the 13 languages with no LDNOOBW list of their own the strongest profanity), on the offensive list
+     of any language unless it is one of the language's own 1 000 most frequent words (Spanish "con"), and does not contain
+     a sexual stem (`SEXUAL`: sexu, seksu, porn... in Latin, Cyrillic and Greek letters). `NextWordDataTest` checks every
+     shipped table.
+   * Malay and Filipino have too little text (42 and 925 Common Voice sentences; under `fetch_ngrams.MIN_SENTENCES`): no
+     table. The text is formal (Wikipedia, parliament proceedings, books, read-aloud sentences): "merci monsieur", "guten
+     Bericht" come before chat pairs, and the tables say nothing about chat abbreviations.
+   * The parameters were chosen on the tuning samples (`tune_cv_<lang>.txt`, never counted, see `ngrams/README.md`): 12 000
+     first words against 6 000 and 20 000 (6 000: 1 to 2 points of top-3 lost; 20 000: under 1 point gained for 35 % more
+     bytes), a minimum of 2 against 3 (3 loses up to 1.2 points on the small languages), 6 followers against 8 (no gain).
+   Bigram bytes per language: de 345 KB, fr 358, ca 324, it 311, es 305, cs 217, tr 188, hu 142, pl 140, ru 137, nl 122,
+   hi 96, pt 95, lt 94, uk 85, fi 45, nb 45, ro 42, sl 40, lv 39, sv 37, bg 35, is 33, da 32, id 30, ar 29, he 16, sk 13,
+   el 11; Hinglish 62 (51 in 0.1.13). Together 3.42 MB more in the APK (the dictionaries are stored uncompressed).
 8. **Write and verify**: `kdic.write_kdic` writes the file, then the independent reader `kdic.KdicFile` decodes it and
    the build asserts that every word, frequency, flag, bigram and cased form round-trips and the list is sorted.
    The module tests (`./gradlew :prediction:test`) additionally load every shipped file with the Kotlin reader, check
@@ -128,6 +151,8 @@ English first (the default run does).
 | `en.kdic` (top 30 000 words) | English words and frequencies; apostrophe-less contractions (dont, im, cant) are added because nobody types the apostrophe in chat | CC BY-SA 4.0 (wordfreq, Google Books) |
 | `offensive/hi.txt` (already romanised) and `offensive/hi.extra.txt` | offensive flags | LDNOOBW CC BY 4.0, CC0 |
 | `curated/hinglish_bigrams.txt` | conversational next-word pairs | written for Kaon, CC0 |
+| `ngrams/hi-latn.tsv.gz` (Hinglish-TOP, see `ngrams/README.md`) | next-word pairs of Hinglish as people type it: code-switched requests to an assistant, in Latin letters, weighted below the other pairs (`TOP_SCALE` 0.5, at least 3 times seen) | Apache-2.0 |
+| `ngrams/hi.tsv.gz` (Common Voice Hindi) | more Hindi next-word pairs, romanised like the Dakshina ones | CC0 |
 
 Nothing from other keyboards' sources, dictionaries or emoji tables is used.
 
@@ -178,7 +203,11 @@ dictionary and not changed to fit it; `HinglishDictionaryTest` prints the number
 Limits: Hinglish spelling is not standardised, so a user whose habit is "kyu" or "kya" in another spelling than the
 two or three kept gets the word suggested only after more letters, and the keyboard learns what they type. The Hindi
 vocabulary comes from a Wikipedia-and-news weighted list; chat vocabulary is covered by the frequent words and the chat
-list, but slang is thin. There is no Hinglish text corpus of messages that we may use; the evaluation corpus is small.
+list, but slang is thin. There is no Hinglish text corpus of chat messages that we may use: the openly licensed code-switched
+text found (Hinglish-TOP, Apache-2.0) is requests to an assistant, so it fills next-word gaps ("kal subah", "ke liye") but
+is weighted down. Collections of Hinglish tweets (L3Cube-HingCorpus, PHINC, the LinCE benchmark) were not used: their text
+comes from Twitter, whose terms restrict redistributing tweet text, and their own licences could not be confirmed here. The bench also
+measures Hinglish on a held-out sample of the Hinglish-TOP test split (docs/BENCHMARK.md, "Every language").
 
 **Dictation** (not part of this): the voice add-on writes Hindi in Devanagari, so voice typing on the Hinglish layout inserts
 Devanagari Hindi for now (docs/VOICE.md). A romanised output would use the same

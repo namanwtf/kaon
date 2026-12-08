@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (lt): 300 sentences drawn at random (seed 20261208) from Common Voice lt, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A lygoje per tą laiką sužaidė keturis susitikimus.
+Aktyvus kalvinizmo šalininkas ir propaguotojas.
+Albumas susilaukė teigiamų kritikų įvertinimų.
+Anglų kalba plačiai vartojama ir naudojama kaip oficiali valdymo ir verslo kalba.
+Anksčiau varžybos vykdavo atskirose zonose.
+Antrojo pasaulinio karo metais Energetikos valdybos viršininkas.
+Antrojo tūkstantmečio pradžioje valstijos teritorijoje buvo išsivysčiusi Misisipės indėnų kultūra.
+Apatiniai miražai nėra patvarūs.
+Apatinė kūno dalis balta.
+Apdovanojimo ženklo numeris įrašomas į apdovanotam asmeniui įteikiamą pažymėjimą.
+Apsakymas susideda iš trijų dalių.
+Apskrities vakarinis kraštas yra kranto linija su Adrijos jūra.
+Atnaujino savo veiklą mokykla.
+Atskiru ženklu ar kelio rodykle vietoje nepažymėtas.
+Atstačius įkurtas revoliucijos muziejus.
+Audrius Janonis pasirinko Donato Montvydo komandą.
+Autorių teisėms taikomos Berno konvencijos nuostatos.
+Aštuntajame rate lyderių dvikovos baigėsi paskutinėmis sekundėmis ir vyko permainingai.
+Ašys yra būsenų kintamieji.
+Baigęs vidurinę mokyklą studijavo žemės ūkį.
+Bažnyčioje buvo įrengti trys altoriai.
+Bažnyčioje yra trys mediniai altoriai.
+Be to beveik visos Afrikos valstybės nutraukė diplomatinius santykius su Izraeliu.
+Bendrijoje auga įvairios miškų rūšys ir telkšo įvairios pelkės.
+Bresto vaivadiją Abiejų Tautų Respublikos senate atstovavo Bresto vaivada ir Bresto kaštelionas.
+Buvo aktyvus FiDi dalyvis.
+Buvo perskaityti šeši pranešimai.
+Buvo skatinama baltos Australijos idėja.
+Buvusi ankstesnė vieta nėra žinoma.
+Buvusio kaimo atminimui ten pastatytas kryžius ir paminklinis akmuo.
+Dabar buvusi kaimo teritorija patenka į Upninkų miestelio žemes.
+Dabartinės Kintų mokyklos istorija.
+Dalis dailininko darbų eksponuojama Tretjakovo galerijoje.
+Dalis individų žiemą migruoja piečiau.
+Dalis šių kovotojų vėliau tapo Baltarusijos partizanų judėjimo dalyviais.
+Dalį jų maistui medžioja vietiniai gyventojai.
+Dauguma gyventojų baskų kilmės bei Akadijos naujakurių palikuonys.
+Dauguma jos sodybų stovėjo viena prie kitos.
+Dauguma rūšių dirvos paviršiuje iš žolių įsirengia lizdus.
+Dažniausiai paskutinės dvi eilutės kartojamos.
+Demografinis sprogimas paprastai baigiasi žymiai pagerėjus ekonominėms sąlygoms ir gyvenimo lygiui.
+Demokratijos plėtros siekiančius savivaldybių seniūnus jungia Lietuvos savivaldybių seniūnų asociacija.
+Didesnioji ežero dalis priklauso Lenkijai.
+Druskininkų vandens parko Klientų aptarnavimo skyriaus vadovė.
+Dugną dengia dumblingas smėlis.
+Dvigubas kryžius Slovakijos herbe kilęs iš Bizantijos imperijos.
+Egipto Mau kūno sudėjimas labai panašus į Abisinijos katės.
+Erazmo Roterdamiečio literatūrinis palikimas labai gausus ir įvairus.
+Europos Parlamentas turėjo realią įstatymų leidybos ir kontrolės teisę.
+Ežerą iš visų pusių supa Poviliškio miškas.
+Fantastiniuose žaidimuose vyksmo vieta būna išgalvota arba paremta grožinės literatūros motyvais.
+Frankfurto knygų mugė laikoma svarbiausia pasaulyje.
+Galva turi kietų auksinių plunksnų karūną.
+Garsiausia šventykla pastatyta Kapitolijuje.
+Gaudo smulkius graužikus ir driežus.
+Gautą užmokestį jis panaudodavo gaminti namuose viskį.
+Gentis pavadinta Britų Indijos kompanijos generalgubernatoriaus John Shore garbei.
+Greta yra Flamingo tarptautinis oro uostas.
+Gyvena pajūryje ir didesnių upių pakrantėse.
+Gyventojai daugiausia užsiima žemės ūkiu.
+Helsinkio universitete baigė ekonomikos ir politologijos studijas.
+Hermann kartu su Eduard May and Th.
+Hirosimos prefektūroje esti šios sporto komandos.
+Humbolto vandenys naudojami drėkinimui.
+Idealizmo pradininku laikomas Platonas.
+Iki kaimo veža Ukmergės miesto viešasis transportas.
+Iki tol imigrantai turėjo savitą religinės plėtros būdą.
+Ir labai giliose vandenyno vietose tyrinėtojai randa gyvybės požymių.
+Italijoje gyveno ir veikė Romoje bei Florencijoje.
+Iš Piliavos keleiviniai laivai plaukdavo ir į Klaipėdą.
+Iš joje gyvenančių žinduolių pasitaiko bebrų.
+Iš pradžių de la Markai buvo Lježo vyskupo vietininkai.
+Iš tiesų aš geras žmogus ir myliu žmones.
+Iš visų grūdinių kviečiai yra nuo seno labiausiai paplitusi kultūra.
+Išradimą perėmė Egipto ir Mesopotamijos gyventojai.
+Išvertė latvių ir ukrainiečių poetų kūrinių.
+Išvykos rungtynių aprangos dažniausiai būna baltos arba žalios.
+Išvystyta akmens anglių gavyba ir su ja susijusios pramonės šakos.
+Išvystyta lengvoji ir maisto pramonė.
+Ja buvo baigiamas tarybinės valstybinės ir visuomeninės santvarkos įtvirtinimo pirmasis laikotarpis.
+Jame buvo žuvininkystės ūkis.
+Jame nerasta nei vieno sveiko kapo.
+Jas dengia kryžminiai skliautai.
+Jas vykdė tik gavęs nuolaidas.
+Jaunystėje žaidė Florida Air akademijos komandoje.
+Jekaterina pradėjo dainuoti nuo šešerių metų amžiaus.
+Ji matoma plika akimi ir yra ryškiausia Cefėjo žvaigždyno žvaigždė.
+Jie savo ruožtu dalijami į rajonus.
+Jie įvedė griežtas musulmoniškas moralės normas.
+Jiedu tampa gerais draugais ir tęsia tunelio kasimą kartu.
+Jiems kamuolys perduodamas pro gynėjų liniją ir jie stengiasi jį pavyti.
+Jis bando visaip nugalėti.
+Jis buvo pirmasis Imperatoriaus Momozono sūnus.
+Jis pradėjo Luksoro šventyklą iš dviejų pilonų ir kolonada už jų.
+Jis siekė apriboti valstybinę nuosavybę ir skatino privatų verslą.
+Jo brolis Prometėjas pavogė šventąją ugnį iš Dzeuso ir atidavė žmonėms.
+Jo vienas sūnus žuvo Pirmajame pasauliniame kare.
+Jo žinioje buvo slaptas ginklų sandėlis Kalotės malūne.
+Joje buvo pastatyti du nauji privatūs namai.
+Jos rankraštį saugo Lietuvos mokslų akademijos biblioteka.
+Juda keisdami visos ląstelės pavidalą.
+Jungia rytinę ir vakarinę Viduržemio jūros dalis.
+Ją ištinka nervinis priepuolis ir Džordžas nusprendžia atsivežti iš kito miesto gydytoją.
+Jų sukurta imperija dar vadinama Partų imperija.
+Kai kada vaizduojama drauge su Thalna.
+Kaimas yra Barglavo valsčiaus centras.
+Kalifatas suskilo ir arabų kultūra pradėjo smukti.
+Kapinės ant nedidelės pakilumos.
+Kartais naudodavo kaip skėtį.
+Kartu su rusų kalba Permės komių kalba Permės komių autonominėje apygardoje yra oficiali.
+Keli atvejai paaiškėjo esą klastotės.
+Kelias prasideda Naujojoje Vilnioje.
+Kiauliena ir paukštiena daugiausia eksportuojama į to paties kontinento šalis.
+Kitais metais šios nuotraukos tapo pirmosios Araki parodos pagrindu.
+Kiti kūriniai priskiriami pagal stilistinius bruožus.
+Kitą dieną miestą užėmė Trečiojo Reicho kariuomenė.
+Kodas apibrėžė penkias didėjančio išskaidymo normalizacijos taisykles.
+Kojos ir letenos raudonos.
+Kol kas šie gandai nėra niekuo patvirtinti.
+Kryžiaus bažnyčios ir karmelitų vienuolyno ansamblis įrašytas į Kultūros paveldo objektų registrą.
+Kryžiaus oratorijoje prie San Paolo bažnyčios Venecijoje.
+Kūrinių turi Lietuvos dailės muziejus.
+Labiausiai augti Kuveito miestas ėmė po Antrojo pasaulinio karo.
+Laisvojoje ekonominėje zonoje įsikūrę daug gamyklų.
+Leidinyje paskelbė daugumą savo literatūrinių kūrinių.
+Lenkijos kunigaikščių Čartoriskių giminės atstovė.
+Lenkijos parlamento žemieji rūmai kartu su Senatu sudaro Nacionalinę asamblėją.
+Leonardas Tuleikis taip pat apdovanotas Lietuvos didžiojo kunigaikščio Gedimino ordino Riterio kryžiumi.
+Lietuvos Respublikos liberalų sąjūdžio Trakų skyriaus pirmininko pavaduotoja.
+Lietuvos krikščionių demokratų partijos narys.
+Lietuvos veterinarijos akademijos docentas.
+Maitina daugiausia lietaus vandenys.
+Mediena lengva ir minkšta.
+Medienos kirtimas ir eksportas.
+Miestas ėmė augti kaip naftos gavybos centras.
+Mieste pastatytas pirmojo nepriklausomos Komorų Sąjungos prezidento Ahmed Abdallah mauzoliejus.
+Miestelis virto žemdirbių gyvenviete.
+Mokykla buvo viena didžiausių mieste ir dirbo dviem pamainom.
+Mokėsi vokalo Vroclavo muzikos akademijoje.
+Morkaus bazilikoje ir ankstyvojo renesanso Džiovanio Belinio paveikslais.
+Mūsų laikais yra kur kas daugiau žaislų nei kada nors anksčiau.
+Namai išdėstyti ratu aplink mečetę.
+Naminė karamelė kol šilta yra skysta.
+Naujausi pasiekimai medicinos technologijose taip pat orientuoti ir į išlaidų mažinimą.
+Ne kardinolai gali būti skiriami tik laikinai eiti šias pareigas.
+Nepasisekė ne tik jam.
+Neretai užsieniečiams ribojama teisė įsigyti nekilnojamą turtą.
+Netikėjo karo pradžia ir Stalinas.
+Netrukus knyga buvo išversta į anglų ir vokiečių kalbas.
+Norą administruoti salas yra pareiškusi ir Komorų Sąjunga.
+Nove Mesto prie Vaho apygardos administracinis centras.
+Nuo gynybinių sienų gerai matyti ir urbanistinis miesto planas.
+Nuo ketverių metų Nicole pradėjo lankyti baleto pamokas.
+Nuo pat instrumento įrengimo buvo organizuojami tarptautiniai kariljono muzikos festivaliai.
+Nuo to laiko Šveicarija tapo antrąja tėvyne.
+Osmanų laikais buvo nedidelio emyrato sostinė.
+Pagal savo statusą tai gali būti viešieji ir privatūs subjektai.
+Pagal subjektą aktų registracija gali būti bažnytinė arba valstybinė.
+Palaidotas Maskvos Novodevičės kapinėse.
+Panašią upės pavadinimo kilmę turi ir Lietuvoje tekanti upė Lėvuo.
+Parana įeina į tropinių Atlanto miškų sritį.
+Parašė mokomųjų knygų ir vadovėlį aukštosioms technikos mokykloms.
+Parkas yra populiarus tarp turistų ir alpinistų.
+Parke turistinės infrastruktūros nėra.
+Pasroviui ant rytinės upelio atšakos iškart telkšo Buivydiškių V tvenkinys.
+Pastatų kompleksas įamžina senovinį parapijos erdvinį modelį.
+Patartina jais grožėtis iš tolo.
+Pašlijus sveikatai sugrąžintas į Lietuvą.
+Per Antrąjį pasaulinį karą lietuvių mokėsi Saleziečių seminarijoje Madride.
+Per indėnus Rusijos Amerikos kompanija bandė įteisinti savo valdas Kalifornijoje.
+Per Šiaurės karą ji sudegė.
+Per šį laikotarpį ji galutinai virto nusiaubta provincija.
+Peri atviruose tundros arba miškatundrės ežeruose.
+Pietuose turi pasienio ruožą su Makedonija.
+Pirmasis iš rusų kunigaikščiu pradėjo tituluotis Rusios didžiuoju kunigaikščiu.
+Pirmiausiai šie aparatai atsirado Klaipėdoje.
+Plyti dideli ledynų plotai ir arktinės dykumos.
+Po Antrojo pasaulinio karo apylinkėse kovojo Vytauto apygardos Lokio rinktinės Lietuvos partizanai.
+Po procesijos vyskupas savo lėšomis iškėlė didžiulę puotą visiems darbininkams.
+Pogrebnojus su pirmąja žmona išsiskyrė.
+Populiacijos mažėjimo priežastys nėra tiksliai žinomos.
+Prancūzų revoliucijos metu miestas liko ištikimas Karalystei.
+Prasideda ir teka į rytus per pelkėtą Vakarų Sibiro lygumą.
+Prasidėjus naujai savivaldybių kadencijai daugelyje savivaldybių tarybų susidarė centristų ir liberalų koalicijos.
+Prie jų gali būti patiekiamas kefyras arba rūgpienis.
+Prie šiaurės rytinio šlaito yra holoceno laikų piroklastinis kūgis.
+Priklauso Pajūrio regioniniam parkui.
+Pylime randama stambių degėsių.
+Raudoname skydo lauke sidabrinis stovintis tauras su auksiniu lotynišku kryžiumi tarp ragų.
+Retimno nomo administracinis centras.
+Rinktinės veiklą koordinuoja Lietuvos tinklinio federacija.
+Rodūnios vardas kilęs iš lietuvių kalbos žodžio rūda.
+Romos sąjungininkė buvo Mauritanijos karalystė.
+Rosinio pasitraukimas iš operos.
+Rusijos laivynas iš esmės buvo sunaikintas.
+Rūšis paplitusi Borneo salos šiaurės vakaruose.
+Safavidų imperijoje daugybė kurdų buvo iškelti iš Kurdistano ir apgyvendinti Chorasane.
+Samus Aran yra pagrindinė žaidėjo valdoma herojė.
+Saugomas Jogailos universitete Krokuvoje.
+Savo ruožtu buvęs merginos draugas pianistas Džordžas negali susitaikyti su netektimi ir teismo procesu.
+Serverio administratoriai gali numatyti kiekvieną laišką trinti po nustatyto laiko tarpo.
+Sidnėjus yra vienintelis Australijos miestas su metropolitenu.
+Skelbė islamo ir hinduizmo tapatumą.
+Spalva nuo šviesiai rusvos iki beveik juodos.
+Sparčiausiai Adrijos jūros baseine auga Kroatijos Adrijos pakrančių turizmo industrija.
+Statybų bendrovė vertėsi sveikatos apsaugos pastatų statyba.
+Studijavo architektūrą ir žemės ūkį Kornelio universitete.
+Suorganizavo Lietuvos vyčių chorą ir pirmąjį lietuvių orkestrą.
+Svarbų vaidmenį jų gyvenime užėmė ir žvejyba.
+Svetainė pateikia savanorių interneto vartotojų kuriamas naujienas su profesionalių žurnalistų pagalba.
+Sūrio naudojimas labai įvairus.
+Tai buvo jo kaip režisieriaus debiutinis filmas.
+Tai buvo lyg jo testamentas.
+Tai naujausia Alytaus bažnyčia.
+Tai padeda padidinti ir išlaikyti dirvožemyje sukauptą humuso pusiausvyrą.
+Tai vienas seniausių Europoje naudojamų valstybės herbų.
+Tai vienas seniausių šaunamųjų ginklų konstravimo biurų Rusijoje.
+Taip pat labai skiriasi ir bausmės už šio tabu pažeidimą.
+Taip pat studijavo Ženevos universitete.
+Taip pat turi aštuonias penkių segmentų kojas ir paprastąsias akis.
+Taip pat žinomas kaip aktyvus filantropas.
+Tais pačiais metais ji buvo suimta Paryžiuje ir apkaltinta šnipinėjimu Vokietijai.
+Tantros meilės menas pirmiausia buvo praktikuojamas Indijos ir Tibeto karalių rūmuose.
+Tarnavo Šunskų ir kitose Augustavo vyskupijos bažnyčiose.
+Tarp motociklų greičiausiai finišą pasiekė ispanas Marc Coma.
+Taurės laimėtojas paaiškėja vieneriose rungtynėse.
+Tačiau galiausiai jis visą dėmesį sutelkė į hiphopo prodiusavimą.
+Tačiau olandų pagalba buvo išvaduotas ir grąžintas į Bataviją.
+Tačiau šios ambicijos baigėsi nesėkmingai.
+Teka į rytus per Patagonijos plokščiakalnį.
+Thomas Eriksen buvo kandidatas į Norvegijos Liberalų partiją.
+Tikrieji vienuoliai netyčia aptinka lagaminą su pinigais ir nusikaltėliai priversti juos įkalinti rūsyje.
+Tiksli data nėra žinoma.
+Tokio pobūdžio fondai gali būti privatūs ir valstybiniai.
+Trečioji dievų karta buvo Olimpo dievai.
+Trintis tarp abiejų etnosų tik intensyvėjo.
+Tuo metu miestelyje auga įtampa tarp dviejų žemvaldžių.
+Tuo metu nė viena iš Naujosios Andalūzijos teritorijų nebuvo kontroliuojama.
+Tuomet remiamasi įstatymo normomis.
+Upės slėnis Romintos girioje paskelbtas draustiniu.
+Urdu kalba yra viena iš oficialių Pakistano kalbų.
+Už tai buvo ištremtas į Sibirą.
+Vaisiams nokstant žiedyno ašis labai pailgėja.
+Vaivadijos sostinė buvo Chelmo miestas.
+Vakarinę apskrities dalį užima Otepės aukštuma.
+Valstija yra Babeltuapo salos šiaurės rytuose.
+Valsčiaus teritorija apgyventa geležies amžiuje.
+Veikia žemės ūkio bendrovė.
+Versijos numeris sudaromas pagal išleidimo metus ir mėnesį.
+Vienas Lietuvos liaudies buities muziejaus įkūrėjų.
+Vienas pirmųjų čia įsikūrė Vincentas Mongirdas.
+Vienas stipriausių šalies klubų.
+Vieną vakarą Marinos namuose pasirodo Klodas.
+Vilja Klaros provincijos centras.
+Visas naujoves rūpestingai patikrina.
+Visi abėcėlės rašmenys turi Unicode kodus.
+Visi svarbiausieji Užgavėnių tipai buvo iš kasdienės kaimo aplinkos.
+Visi trys nukreipia revolverius vienas į kitą ir kelias minutes stebi varžovus.
+Visos elektrinių jėgų sąveikos yra perduodamos elektriniu lauku.
+Visos stotelės turi stiklines apsaugines sieneles ir duris tarp platformos ir traukinio.
+Vokiečiams tai buvo Pyro pergalė.
+Vyksta menų ir muzikos festivaliai.
+Vyriausiojo tribunolo sekretoriaus padėjėjas.
+Vėlesni jų sukurtos formulės tyrimai negalėjo atrasti jokių jos teisingumo įrodymų.
+Vėliau tęsė studijas ir praktiką Berlyno ir Getingeno universitetuose.
+Vėliau ši teritorija buvo perleista savivaldybei.
+VšĮ Valkininkų ligoninės skyriaus vedėjas.
+Yra ledyninio reljefo formų.
+Yra rastas senovinis dviašmenis kirvis.
+Čempionatas vyks keturių ratų formatu.
+Čia yra strategiškai svarbus Salango tunelis ir Salango perėja.
+Į Basas da Indiją pretenzijas yra pareiškęs Madagaskaras.
+Įlankoje gaudomos krevetės ir perlai.
+Įvairaus tipo ežeruose lynai auga nevienodai.
+Šalies olimpinės rinktinės narys.
+Šeštajame dešimtmetyje Fanfani bandė suderinti darbus savo partijoje ir šalies politikoje.
+Ši data yra laikoma Sostinių golfo klubo bei aikštyno gimtadieniu.
+Ši pavardė kilusi iš vyriškos giminės pavardės Galdikas.
+Ši pavardė kilusi iš vyriškos giminės pavardės Kupčinskas.
+Ši pilietybė suteikia pilietinių ir politinių teisių.
+Šiam būriui artimos gyvalazdės.
+Šiame organe B limfocitai bręsta paukščių organizme.
+Šiaurinėje pakrantėje įsikūręs Paežerių kaimas.
+Šie dviejų raidžių kalbų kodai naudojami koduoti pagrindinėms pasaulio kalboms.
+Šie singlai palaipsniui tapo kiekvienų metų tradicija.
+Šios organizacijos gali tiesiogiai apmokestinti savo paslaugas.ir samdyti ne tik valstybės tarnautojus.
+Šis gėrimas yra mažiau saldus nei pats benediktinas.
+Šis pastebėjimas nuvedė jį prie savaiminio branduolinio spinduliavimo atradimo.
+Šis vaidmuo tiek pat reikšmingas kaip ir pirmieji penki.
+Šiuo metu dalyvauja Pirmos lygos pirmenybėse.
+Šiuo metu Žemės ūkio universitete studijuoja ekonomiką.
+Šią spalvą suteikia geležies oksido priemaišos.
+Šventoriaus tvora metalinio tinklo.
+Šventykla nebuvo baigta statyti iki faraono Sneferu mirties.
+Šį projektą įgyvendino Nikolos mokiniai.
+Žiedai sutelkti šluotelės pavidalo žiedynuose.
+Žurnalistinį darbą pradėjo Rusijoje.
+Žurnalą puošė Mažosios Lietuvos vėliava ir herbas Vytis.
+Žuvo per susirėmimą su prancūzais.
+Žvaigždžių evoliucija tiriama stebint daugybę žvaigždžių skirtingose jų raidos fazėse.

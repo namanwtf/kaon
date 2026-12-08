@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (cs): 300 sentences drawn at random (seed 20261208) from Common Voice cs, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A ani jedna strana nechtěla ustoupit.
+Album po svém vydání debutovalo na prvním místě anglické albové hitparády.
+Ale ne do potoka.
+Antonín Springer byl zatčen ve svém domku během tohoto přepadení.
+Armáda sousední Etiopie se prohlásila za jejich ochránce.
+Benzen má menší hustotu než voda a ve vodě je jen málo rozpustný.
+Blízký farní kostel je stále v provozu.
+Bojuje se zpravidla na jeho území.
+Brazilská architektura a kuchyně jsou pro kulturu města typické.
+Brzy se jí však podařilo utéct.
+Budeme si vaše slova a vaše postřehy pamatovat.
+Byl jedním z předních teologů protireformace.
+Byl olympijským vítězem v maratonu.
+Byl členem parlamentního výboru práce a finančního výboru.
+Byla převezena zpět do ležení v La Chapelle.
+Byla to největší hromadná vražda československých občanů v dějinách.
+Byla založena pro dělníky firmy Baťa jako vůbec první takové sídlo na indickém subkontinentu.
+Během suchého zrání vytvoří speciální ušlechtilé ochranné plísně jeho charakteristický bílý povrch.
+Během své dlouhé historie byla Arménie nezávislým státem velice krátce.
+Během své sportovní kariéry ho trápila častá zranění.
+Celá výroba je prováděna roboty.
+Chci, abyste si zapamatovali moje slova.
+Chodíval jsem k němu kupovat memfisky.
+Chtěl bych v tomto ohledu požádat o vaši upřímnou spolupráci.
+Civilní obyvatelé byli bez rozdílu napadáni a byly bombardovány domy.
+Dalším bodem je prohlášení Komise o komitologii.
+Dnes je ropovod neschopný transportu ropy.
+Dnes se zámek nachází na okraji těžební jámy a hrozí mu zánik.
+Do dnešních dob se dochovalo historické město s četnými kostely.
+Do tohoto magazínu přispívala dvakrát měsíčně.
+Do té doby byl strom plně vitální a koruna kompletní.
+Dokázal si zapamatovat správné a nesprávné odbočky.
+Dosud byla otázka podpory demokracie zastíněna otázkou lidských práv.
+Druhý bod se týká nároků na otcovskou dovolenou.
+Dvě stě tisíc lidi stojí za vámi a nabízí vám svou pomoc.
+Dále chci zmínit jednání s Tureckem.
+Délka trupu se má co nejvíce přibližovat jeho šířce.
+Díky tomu získal Izrael velké množství textů a fotografií týkajících se syrského jaderného programu.
+Dědeček i babička rovněž působili v opeře.
+Existuje řada dokumentů, které směřují k řešením.
+Existují dvě hlavní varianty tohoto hudebního žánru.
+Farnosti mají osoby pověřené různými funkcemi uvedené na svých stránkách či v diecézním katalogu.
+Flexibilita také pomáhá zlepšit slučování pracovního a soukromého života.
+Fosilie mají podobu částí čelistí a drobných fragmentů postkraniální kostry.
+Galerijní pracovník a vysokoškolský pedagog.
+Gary má vlastní malířskou firmu a po rozvodu si koupil vlastní dům.
+Historie se podle něj rozvíjela postupně.
+Hraje se do tří.
+Hráč těží zlato a dřevo a za ně v budovách staví vojenské jednotky.
+I přesto se však žen nepodřídilo režimu.
+Infrastrukturu poskytlo město Paříž.
+Jako první Slavia jela do Brna.
+Jazykové učebny jsou vybaveny audiovizuální technikou potřebnou k výuce.
+Jde o první sériově vyráběný šestiválcový motocykl.
+Je historicky nejúspěšnějším střelcem slovenské extraligy.
+Je mladším bratrem herce Roba Lowe.
+Je považována za jednoho ze zakladatelů folk metalu.
+Je rozšířen v subsaharské Africe a v Asii od Arábie po Indii.
+Je to největší a nejrušnější letiště v zemi.
+Je to víc než pochopitelné.
+Je tu vláda, kterou lze odsoudit a oficiálně kritizovat.
+Je třeba, aby se válčící strany usmířily.
+Je vyráběn obvykle z rostlin obsahujících větší množství škrobu a jiných sacharidů.
+Jednotlivé obchody v těchto centrech jsou většinou provozovány přímo výrobcem daného zboží.
+Jedním ze směrů těchto aktivit je jistě také mezikulturní dialog.
+Jeho kariéra je v jistém smyslu trošku stereotypní.
+Jeho křídla se přitom opírala o Dunaj.
+Jeho nejvýznamnějším dílem na Slovensku je budova košického státního divadla.
+Jeho oblíbencem je písničkář Karel Kryl.
+Jeho popis lidské přirozenosti je dodnes trvalou teorií v oblasti filozofické antropologie.
+Jeho prvním cílem bylo zobrazit horizont událostí černé díry.
+Jeho předsedou byl jmenován Kenneth Clark.
+Jeho stáří bylo poznamenáno ztrátou sluchu i téměř úplnou ztrátou zraku.
+Jeho vysokoškolská studia přerušila první světová válka.
+Její novinové články jsou základem jednotlivých epizod.
+Jejím prvním mecenášem byl Adam Poe.
+Jel na hranici a setkal se tam s egyptskými úředníky.
+Jenže ze mě žádný peníze nedostane.
+Jihozápadně od vesnice Nir Moše se stáčí k západu a jihozápadu.
+Již na studiích se u něj vytvořilo silné sociální cítění.
+Jižní polární čepička je tvořena převážně ze suchého ledu.
+Jméno je inspirováno biblí.
+Jsou tu i další základní otázky.
+Jsou známy soubory mnoha hudebních stylů a žánrů.
+K její realizaci však nikdy nedošlo.
+K nim přidal jedno vítězství ve čtyřhře.
+K prvnímu stupni Thor byl připojen rekonstruovaný druhý stupeň Agena.
+K přechodu k zemědělství tedy docházelo postupně už od doby před klimatickou změnou.
+K tomuto tématu bychom se měli příště znovu vrátit.
+Kardinálem se stal v padesáti letech.
+Karolína odchází, přichází Rakvar.
+Každá z těchto složek nějakým způsobem umožňuje nebo zvyšuje šanci na oplodnění.
+Každé plavidlo může dodávat zásoby dvěma lodím najednou.
+Každý z nich nese jméno někoho z blízkého okolí Lindsey Stirling.
+Každým rokem je popsáno několik nových druhů.
+Kino nabízí obdobné filmy jako kino v Malé pevnosti.
+Konečným produktem fermentace cukrů je kyselina mléčná.
+Konstrukčně se do velké míry shoduje s ostatními stanicemi na lince.
+Konání dalších ročníků bylo z finančních důvodů pozastaveno.
+Kosmonauti přenesli náklad a věnovali se experimentům.
+Kostel stojí mezi ostatními budovami a do ulice směřuje jen průčelí.
+Kristýna vystudovala tanec na konzervatoři a stala se členkou souboru baletu Národního divadla.
+Královské zbraně smí používat pouze prvorozený ochránce Krystalu.
+Krátce na to zemřela.
+Květy rozkvétají od června do srpna.
+Lepší silnice znamenaly, že mohou jezdit rychleji.
+Ložnice tak mohly kopírovat střídající se umělecké trendy.
+Lze ji používat všude tam, kde je dostupný signál sítě.
+Léčení kolen je zdlouhavé a jejich poškození často zůstává trvalé a bolestivé.
+Mezi jeho spolužáky patřil Zdeněk Nejedlý.
+Mimo Lotyšsko působil na klubové úrovni v Rusku a Švýcarsku.
+Mimo ateliér zachycoval převážně aktuální události.
+Mnoho detailů bylo uspořádáno jinak.
+Množství historických památek svědčí o bohatství a slávě města.
+Modrá karta je úplně jiný postup.
+Možná to ale ani nebude potřeba, zmizí samy.
+Musíme jej uznat a chválit.
+Myslím, že můžeme být dnes na tuto směrnici hrdí.
+Místním se to však nelíbí.
+Měly by s francouzskou podporou pokračovat.
+Na hlavě měla červený šátek na pokos vázaný.
+Na jihovýchodě sousedí s pražskou městskou částí Přední Kopanina.
+Na počítači není potřeba instalovat žádný zvláštní software.
+Na rozdíl od běžných webových stránek je zde komponenta grafického klienta.
+Na stavbě jsou kombinovány gotické a renesanční prvky.
+Na šampionátu nastoupil pouze v jednom utkání.
+Nacházet se zde kromě Zemského úřadu měl i zemský soud a sídlo četnictva.
+Nachází se za hranicemi Paříže ve městě Créteil.
+Nakreslit koně je nejtěžší úkol, který mne doposud potkal.
+Namísto pravidelného kráteru s jistou hloubkou se mění ve světlou skvrnu.
+Naopak při pohledu z centra je viditelná již jen západní skupina tří budov.
+Nebudou ukládány žádné evropské poplatky.
+Nebyl tedy větší než středně velký pes.
+Nejvyšší správní soud určil jako příslušné k rozhodnutí ministerstvo vnitra.
+Nejznámější nálezy z této doby jsou černé lesklé keramické nádoby.
+Neměl jste dnes nic, čím byste přispěl.
+Nesmíme se nechat odradit stížnostmi.
+Nicméně politika státu Izrael s antisemitismem nesouvisí.
+Nicméně rozhodnutí, na které se tolik čekalo, stále nepřicházelo.
+Nikdo ho ovšem neviděl.
+Nyní se velmi zlobí, když jí nevolají často.
+Následné osudy hradu nejsou známé.
+Následující postup pak záleží na zvolené vyšetřovací metodě.
+Následující pravidla uvádí několik základních vlastností doplňku množiny.
+Někteří příslušníci rodu žijí dodnes.
+O východním partnerství je možné toho říci hodně.
+O zásadní reorganizaci může rozhodnout až následující Komise.
+Obraz si získal celosvětovou proslulost.
+Obsahují řadu nových nápadů i návrhy na uzavření volných konců příběhu.
+Obvykle se jedná o shluk velkých molekul bílkovin.
+Občas se však platilo i jen jednou ročně.
+Odvětví, která si vedou hůře, musí být rovněž podporována.
+Opětovné zahájení Unie pro Středomoří je naléhavější než kdy jindy.
+Osoby s trvalým pobytem se do tohoto programu nepočítají.
+Ovšem skákat z terasy je dnes zakázáno.
+Pak máme dlouhodobý horizont, který je velmi důležitý.
+Pak odešel ze státní služby.
+Paní komisařko, zmínila jste, že postižena byla i Gruzie.
+Patřil mezi spoluzakladatele Občanské záložny.
+Pietro vytvořil nedokončenou sochu svatého Františka z Assisi.
+Plastika anděla byla z náhrobku ukradena.
+Plody nejsou vhodné ke konzumaci lidmi.
+Po druhé světové válce byl vývoj v obou částech rozděleného Německa odlišný.
+Po maturitě na zdravotnické škole pracovala na interním oddělení nemocnice Na Slupi.
+Po negativní zkušenosti s vedením firmy se vrátila zpět ke svému sportu.
+Po otci má italské kořeny a po matce irské předky.
+Po pěti letech odnětí svobody byl propuštěn ze zdravotních důvodů.
+Po roce odešel na tři léta pracovat do rodného Opočna jako hospodářský úředník.
+Po skončení základní vojenské služby u letectva nastoupil na prkna pařížských divadel.
+Po studiích v Basileji začal působit jako učitel na Varšavské univerzitě.
+Pocházel z rolnické katolické rodiny a jako nejstarší syn dostal po předcích jméno Augustin.
+Podle některých pochází zvyk z Číny.
+Podle toho byl zvolen název magazínu.
+Pokračoval v postgraduálním studiu na Vysoké škole ekonomie a managementu v Lisabonu.
+Poměrně hojný je v nižších polohách moravských Karpat.
+Poté byla vytvořena samostatná farnost.
+Poté následovalo sedmé místo v Číně a s ním první body.
+Poté se začal zvyšovat počet nezaměstnaných a zhoršovat životní podmínky.
+Poté sestavuje optimální léčebný plán.
+Později se stal známým hercem v Brně.
+Pracoval jako novinář a editor.
+Pracoval jako pomocný dělník a později se znovu pustil do studií.
+Pracovala pak jako asistentka na několika školách v Horním Bavorsku.
+Pro různé situace může hrdina změnit oblečení a obuv.
+Problém kupování hlasů v Bulharsku však ukazuje na pravý opak.
+Produkce filmu byla nákladná a ve filmu hrají hvězdy evropského filmu.
+Proti reformaci byl naopak Ignác z Loyoly.
+Proti tomuto rozhodnutí se již nelze odvolat.
+Proti západním novinářům se používaly metody aktivní dezinformace.
+Proto také nenastoupil k obhajobě svého titulu.
+Pryč s polským instalatérem, sem s indickým programátorem nebo účetním!
+Právě v kontrastu s bílými stěnami je tmavě hnědý plochý kazetový strop.
+Předsíň je připojena k jižnímu průčelí lodi.
+Přeji našemu jižnímu sousedovi zcela bezvýhradně úspěšné předsednictví!
+Přímé důkazy je však obtížné shromáždit.
+Přístup na pevninu je pak velmi obtížný.
+Příštího roku byl povýšen na svobodného pána.
+Působí jako předseda Kontrolního výboru.
+Původně píseň zpíval zpěvák Pavel Bobek.
+Riziko zadluženosti je pro spotřebitele stále příliš vysoké.
+Rogers s touto skupinou neměl nic společného.
+Rohingyaský národ je již po léta vystaven dvojí diskriminaci.
+Rostlina kvete postupně od května do srpna.
+Rostlinu popsal Joseph Dalton Hooker a pojmenoval ji po jeho manželce.
+Rozhodčím se jim stal římský císař Augustus.
+Ruční těžba měla na zdejší přírodu zanedbatelný vliv.
+Různé jazykové verze budou zkontrolovány.
+Sepsal první kroniku zachycující vývoj města Litovle.
+Skotský parlament a Národní shromáždění Severního Irska mají rozsáhlejší oblast správy a vyšší pravomoci.
+Soudobá taxonomie se však k této interpretaci nestaví tak jednoznačně.
+Součástí areálu gymnázia jsou tři sportovní hřiště.
+Součástí památky je kamenný kříž před hrobkou.
+Spojuje Kreml s Triumfálním náměstím.
+Spojuje Týniště nad Orlicí a Skuteč.
+Společnost Apple uvedla první osobní počítač na trh.
+Spolupracoval v prvé řadě s nakladatelstvím Albatros.
+Start výpravy byl v pravdě velkolepý.
+Statistické sledování dovozu a vývozu služeb je nedílnou součástí statistiky zahraničního obchodu.
+Strana se do městského zastupitelstva vůbec nedostala.
+Studoval na Královské konzervatoři v Madridu a v Itálii.
+Střechu kryjí pálené tašky.
+Sídlem skupiny je Augsburg.
+Ta je obohacena doprovodným programem a aktivitami.
+Tak to v Bibli Josef vysvětlil faraonovi.
+Tato disciplína byla v Tokiu vypsána vůbec poprvé do olympijského programu.
+Tato malířka patřila mezi první studentky na pražské technice.
+Tato říše existovala ještě krátce po první světové válce.
+Tento balíček má tři složky.
+Tento požadavek zatím nebyl zařazen do politického programu.
+Ti se museli vypořádat s rostoucí cenou a klesajícím množstvím dřeva.
+To je obzvláště běžným jevem v satelitní komunikaci.
+To je ovšem pojem, který umožňuje řadu výkladů.
+To je to, co bychom měli evropské veřejnosti ukázat.
+To se nám zatím příliš nedaří.
+To se týká víz i přistoupení.
+To, co se od té doby stalo, je neuvěřitelné.
+Trest smrti hodlají zachovat pro ty nejtěžší zločince.
+Tudíž je zde ohromná mezera mezi potřebami a poskytovanými zdroji.
+Této příležitosti se musíme chopit.
+Tím byl František Gregor.
+U větších papoušků není tento postup doporučován.
+Umí velmi rychle a obratně plavat.
+Univerzitní insignie jsou odznaky hodnosti akademických hodnostářů a výrazem tradic vysokých škol.
+Usedl pak ale do poslaneckého klubu Polské lidové strany.
+Už jako student se zapojil do politických aktivit.
+V Lotyšsku k tomuto dochází v oblasti školství.
+V Turecku je považován za lék proti nachlazení.
+V bezprostředním okolí Tiché Orlice se nachází přírodní park Orlice.
+V blízkosti městečka se nachází vojenské letiště.
+V exteriéru na kostele jsou umístěny dvě pamětní desky.
+V katolicismu stojí požehnání na nižším stupni než svěcení.
+V létě je vodní stav nejnižší.
+V následujícím roce proběhla přestavba v duchu klasicistního stavebního slohu.
+V ohnuté pravé ruce drží desku s obrazem Kristovy tváře.
+V první den voleb byl však z kandidátní listiny vyškrtnut.
+V příštích letech dosahovala jeho tvorba spíše průměrných kvalit.
+V rodišti navštěvovala obecnou školu a pak měšťanskou školu.
+V televizi působil v prvních úspěšných seriálech.
+V tomto ohledu můžeme tento film považovat za první příklad filmové adaptace.
+V těchto věcech se přizpůsobujeme přáním tohoto Parlamentu.
+V zájmu dodržení zásady subsidiarity Komise znění pečlivě zváží.
+V českém jazykovém prostředí byla jeho pověst zpočátku spíše opačná.
+V českých zemích dosud hrána nebyla.
+Ve městě je zastoupeno široké spektrum sportů.
+Vláda mezitím spustila některé mírné reformy.
+Vnitřní borka je oranžová.
+Volby se konaly podle Ústavy Česka a dalších zákonů.
+Vyskytuje se i v Česku.
+Vyskytují se zde však záměrně pěstované vyšlechtěné produkční či okrasné odrůdy.
+Vystudoval historii a literaturu na Harvardově univerzitě a politologii a ekonomii na Oxfordské univerzitě.
+Vysílá ho Disney Channel.
+Vyzývám vás, abyste tak učinili.
+Vítězi v této nové smlouvě jsou Evropané.
+Výrobci pneumatik jsou postiženi stejně silně.
+Většina obyvatel se zabývala zemědělstvím.
+Věřící prováděli obřady a vykonávali oběti venku.
+Vše doplňuje Leninův citát o elektrifikaci země.
+Všichni tři zajatci uprchli z ponorky na člunu a zachránili je místní rybáři.
+Z konference v Kodani můžeme vyvodit tyto čtyři závěry.
+Z kostela se dochovala pouze apsida ve dvoře jednoho z těchto domů.
+Za druhé světové války se začlenil do zahraničního protinacistického odboje.
+Za husitských válek se Řád křižovníků musel uchýlit do katolických západních Čech.
+Za krále Wessexu se provdala hned dvakrát.
+Za nacistické okupace byl aktivní v odboji.
+Za plnění úkolů a zabíjení nepřátel dostávají postavy body zkušeností.
+Za prvé, výzva chudoby.
+Zabito bylo třináct vojáků.
+Zakladatelem byla Občanská záložna na Smíchově a členové její správní rady.
+Zamítnout kolegium by nemělo žádný smysl.
+Zasedal v Hospodářském výboru a Zemědělském výboru.
+Zejména Srbsko dosáhlo v poslední době významného pokroku.
+Zemřel na infarkt myokardu při koncertu během turné po Japonsku.
+Zmínil jste se o volném pohybu znalostí.
+Záhy ukončil sportovní kariéru.
+Základního vzdělání dosáhl v Krnově.
+Zároveň se u něj opět objevily zdravotní a psychické potíže.
+Úspora energie se dotýká velmi mnoha položek.
+Účastnil se jednání Druhého vatikánského koncilu.
+Řada významných křesťanských stránek má pro humor vyhrazené sekce a rubriky.
+Ženská podoba je Kariková.

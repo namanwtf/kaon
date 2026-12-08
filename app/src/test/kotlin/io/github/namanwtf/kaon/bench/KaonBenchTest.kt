@@ -32,9 +32,15 @@ class KaonBenchTest {
         assumeTrue("run with ./gradlew kaonBench", System.getProperty("kaon.bench") == "run")
         val dictionaries = KdicDictionaries(PredictionTestSupport.source)
         val typist = Typist(dictionaries, PredictionTestSupport.tempDir())
+        if (System.getProperty("kaon.benchLanguages") == "only") return languagesOnly(typist)
         for (c in BenchText.corpora()) {
             val t0 = System.nanoTime()
             typing(typist, c)
+            println("KAON-BENCH ${c.id}: ${c.sentences.size} sentences in %.1f s".format((System.nanoTime() - t0) / 1e9))
+        }
+        for (c in BenchText.languageCorpora()) {
+            val t0 = System.nanoTime()
+            language(typist, c)
             println("KAON-BENCH ${c.id}: ${c.sentences.size} sentences in %.1f s".format((System.nanoTime() - t0) / 1e9))
         }
         emoji()
@@ -114,6 +120,39 @@ class KaonBenchTest {
             m["$k.unaligned"] = r.unaligned.toDouble()
             m["$k.words"] = r.words.toDouble()
         }
+    }
+
+    /**
+     * `-Pkaon.benchLanguages=only`: only the held-out samples of [BenchText.languageCorpora] (and German and French), written to
+     * build/kaon-bench/languages.tsv and printed; nothing else is measured or written (for comparing dictionaries quickly).
+     */
+    private fun languagesOnly(typist: Typist) {
+        for (c in BenchText.corpora().filter { it.id == "de.cv" || it.id == "fr.cv" } + BenchText.languageCorpora()) language(typist, c)
+        benchOut.mkdirs()
+        File(benchOut, "languages.tsv").writeText(m.entries.joinToString("") { "${it.key}\t${it.value}\n" })
+        println(m.entries.joinToString("\n") { "KAON-BENCH ${it.key} = %.2f".format(it.value) })
+    }
+
+    /**
+     * The other languages (docs/BENCHMARK.md, "Every language"): next word, completion after 2 letters, keystroke savings and
+     * auto-correct at n1, with the same definitions and metric names as [typing] (fewer of them, to keep the run short).
+     */
+    private fun language(typist: Typist, c: BenchCorpus) {
+        val id = c.id
+        val p = typist.predict(c)
+        m["corpus.$id.sentences"] = c.sentences.size.toDouble()
+        m["corpus.$id.words"] = c.sentences.sumOf { BenchText.words(it).size }.toDouble()
+        m["nextword.$id.top1"] = pct(p.nextTop1, p.nextPositions)
+        m["nextword.$id.top3"] = pct(p.nextTop3, p.nextPositions)
+        m["nextword.$id.after.top3"] = pct(p.nextAfterWordTop3, p.nextAfterWordPositions)
+        m["complete.$id.k2.top3"] = pct(p.completionTop3[2], p.completionPositions[2])
+        m["ksr.$id"] = typist.savings(c).ksr
+        val level = TouchModel.LEVELS.first { it.id == "n1" }
+        val r = typist.correct(c, level, 20261207L + id.hashCode())
+        m["ac.$id.n1.wer_before"] = r.werBefore
+        m["ac.$id.n1.wer_after"] = r.werAfter
+        m["ac.$id.n1.fixed"] = r.fixedShare
+        m["ac.$id.n1.false_corr"] = r.falseCorrection
     }
 
     private fun emoji() {

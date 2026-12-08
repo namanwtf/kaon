@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (pl): 300 sentences drawn at random (seed 20261208) from Common Voice pl, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A co z pozostałymi sześcioma?
+A może drży wskutek zimna?
+A może nam, zwolennikom, nie udało się go właściwie przekazać?
+A pies oparł się łapami o poręcz i głowa mu podskakiwała.
+A potem tyłek całowała i jadła.
+A więc dlaczego w takim razie to zrobiliśmy?
+A wreszcie nic sobie z matki nie robił.
+A wy jesteście zły! jak ja jestem dobry, to wy jestescie zły!
+A zatem zmieńmy go!
+Ale czy nie czujesz się chora?
+Ale jak to zrobić bez traktatu lizbońskiego?
+Ale jaki jest nowy element synergii czarnomorskiej?
+Ale szyja już sama wyschła.
+Ale ty uwiodłaś go dla satysfakcji.
+Ale u wuja czekała na niego dobra nowina.
+Bardzo bym chciał was połączyć.
+Bateria rozładowała się w mgnieniu oka.
+Bicie piany, szukanie guza.
+Brzydkich nóg nie da się ukryć całkowicie.
+Budowla jest jeszcze nieukończona, ale wierni chętnie skorzystali z mszy w nowym miejscu.
+Była nim przepełniona, rozlewało się poza nią, było dobre i szalone.
+Było to pierwsze nasze spotkanie.
+Chciałbym zapytać, kto na pana zagłosował?
+Chcę tylko powiedzieć, że przeżyliśmy wiele okrutnych dni.
+Chociaż bardzo lubiła leżeć w łóżku, wstawała od razu i buch do łazienki.
+Cieszymy się, że jest pani tutaj z nami, Tatiano!
+Ciągłe szycie, cięcie, mierzenie i znowu szycie.
+Co by to było, gdyby stało się tak naprawdę?
+Co będą mogli zrobić producenci europejscy?
+Co dokładnie osiągnęliśmy za pomocą tego aktu prawnego?
+Co leży w sercu demokracji?
+Co może zrobić Unia Europejska?
+Co nadal pozostaje do rozstrzygnięcia?
+Co należy rozumieć przez solidarność i odpowiedzialność?
+Co powinna zrobić Europa?
+Co robi Unia Europejska?
+Co się chce ukryć przed ludźmi?
+Co to za rudera wrzasnął mały chłopiec do dziewczynki.
+Co więc możemy uczynić, by posunąć naprzód tę kwestię?
+Co zrobiliśmy, aby zapewnić, by elektrownie węglowe także znalazły się w tym koszyku?
+Czas postawić kropkę nad ipsylonem.
+Czasem nalewał wody do wanny i robił okręty z papieru.
+Czemu o tym mówię?
+Czy Komisja dysponuje jakimś dowodem, a jeżeli tak, to jakim?
+Czy Rada mogłaby przedstawić zaktualizowaną ocenę sytuacji wniosku Islandii o przystąpienie do Unii Europejskiej?
+Czy Rada może wydać oświadczenie na temat skuteczności Funduszu Solidarności Unii Europejskiej?
+Czy Rada przygotowana jest na ocenę tego na podstawie naukowych dowodów?
+Czy będzie to jeden z komisarzy?
+Czy będą mieli nadające się do zamieszkania środowisko?
+Czy chcemy ostatecznie dobić europejski sektor tekstylny?
+Czy dany instrument współgra z innymi, już istniejącymi?
+Czy dlatego, że strefa euro i wspólna waluta mają problemy?
+Czy istnieje coś takiego jak dług pewny?
+Czy istnieją jakieś wskazówki czy porady jak można to osiągnąć w przyszłości?
+Czy jednak u podłoża tego problemu tkwią wysokie ceny paliw?
+Czy jest to aż tak skomplikowane?
+Czy jesteśmy po stronie Chin, czy Placu Tiananmen?
+Czy ma to oznaczać praktyczny wymiar Europy trzech prędkości?
+Czy mamy sporządzić rezolucję w tym tygodniu?
+Czy mieliśmy kiedykolwiek szansę głosowania w tej sprawie?
+Czy może nas Pani o tym zapewnić?
+Czy może to pani skomentować?
+Czy możemy coś zmienić?
+Czy możemy okazać nieco szacunku dla praw posłów?
+Czy możliwa jest walka z armią terrorystów, którzy używają cywilów jako żywych tarcz?
+Czy można chronić zwierzę, które chcemy zabić?
+Czy można stwierdzić, że finansowanie demokracji w Afganistanie pomogło w demokratyzacji?
+Czy mylę się w tej sprawie?
+Czy młodym ludziom zakaże się mieszania Red Bulla z wódką?
+Czy nadal chcemy żyć w Europie iluzorycznych wartości, czy też wartości realnych?
+Czy należy rozważyć wspólną emisję krajowych publicznych dłużnych papierów wartościowych?
+Czy naprawdę tak to Pan widzi?
+Czy naprawdę uważa pan, że ten skład kolegium zapewni Unii wzmocnienie jej pozycji?
+Czy nie kłóci się to z zasadą jednolitej administracji, szczególnie jednolitej kontroli politycznej administracji?
+Czy nie powinniśmy zamiast o wolności gospodarczej mówić o przemocy i przymusie ekonomicznym?
+Czy nie zgadzają się Panowie z tym, że musimy zapewnić tutaj uporządkowaną transformację?
+Czy niektóre elektrownie naprawdę zostaną zamknięte lub zmodernizowane?
+Czy nowa prezydencja zamierza ocenić dotychczasowe rezultaty oraz dalej wspierać wyznaczone cele?
+Czy oznacza ona być może zabronienie wszystkim obywatelom publicznego wyznawania wiary?
+Czy oznacza to, że jesteśmy leniwi?
+Czy pani przewodnicząca może nam to wyjaśnić?
+Czy pani wie, jak daleko z Medinet do Chartumu?
+Czy państwa Afryki przestrzegają postanowień traktatu dotyczącego praw uchodźców?
+Czy przy określaniu celów dla biopaliw nie powinno się dać pierwszeństwa biodieslowi zamiast bioetanolowi?
+Czy przywódcy religijni są nieomylni?
+Czy robicie państwo coś, aby uelastycznić prawo dotyczące własności intelektualnej i patentów?
+Czy rzeczywiście osiągnęliśmy coś więcej i uzyskaliśmy większe efekty?
+Czy rząd Grecji kiedykolwiek o to prosił, a pan odmówił spełnienia tej prośby?
+Czy są jakieś problemy z angielskim tłumaczeniem?
+Czy tak powinienem to rozumieć?
+Czy tak wygląda prawdziwy sygnał, który chcą państwo wysłać społeczeństwu europejskiemu?
+Czy taka sytuacja jest do przyjęcia?
+Czy tekst dyrektywy pozostawia zbyt wiele pola do manewru?
+Czy to już nie jest działanie promocyjne?
+Czy to oznacza zgodę na to, by śmierć była formą kary?
+Czy to oznacza, że nie mamy właściwego monitoringu rynku?
+Czy tu też przypadek skutku ma zastosowanie, jak w przypadku importu z Brazylii?
+Czy uważa pan, że możliwe jest wprowadzenie tu identycznych przepisów prawnych?
+Czy w przyszłości można byłoby uwzględnić informacje dotyczące skuteczności polityki?
+Czy w związku z tym mogłaby pani nam to wyjaśnić?
+Czy większość kobiet i matek w Europie i na świecie nie ma innych problemów?
+Czy wspólnota międzynarodowa mogła zrobić więcej?
+Czy wy tego nie pojmujecie?
+Czy zamierzamy je do tego zobowiązać?
+Czy zgadza się pan z tym punktem widzenia?
+Czy, po trzecie, obejmuje to także aborcję?
+Czym jest rzeczony pułap?
+Czyż nie jest to wspaniała organizacja zapewniająca emerytowanym, zużytym eks-premierom odrobinę rzeczywistej władzy wykonawczej?
+Cóż by pan powiedział, gdybym na tym zakończyła mą opowieść?
+Cóż, ogromnie mi się to podoba!
+Dla zaprzestania palenia trzeba wybrać odpowiednią chwilę.
+Dlaczego Europejski Bank Centralny milczy w podstawowej sprawie, jaką jest średnioterminowe finansowanie banków irlandzkich?
+Dlaczego nie ma obowiązku przeprowadzenia testów po upływie trzech miesięcy?
+Dlaczego nikt nie zabiera głosu w tej sprawie?
+Dlaczego pańska reelekcja na stanowisko przewodniczącego Komisji musi mieć miejsce już teraz?
+Dlaczego więc inne dzieci poza dziećmi urzędników mają być wypierane z tych szkół?
+Do tej lufy potrzebny jest cieńszy wycior.
+Dokąd zostaną oni wysłani?
+Drzewo miało kilkadziesiąt metrów wysokości, ale Murzyni wdrapali się natychmiast na szczyt.
+Dziewczyna wstała, żeby dorobić herbaty.
+Dziwił się, że gazet nie czytam.
+Dziwożona wcisnęła go pomiędzy wargi i zanurzyła w jego miąższ swe białe, ostre zęby.
+Ela patrzyła na niego i nic nie mówiła.
+Gdy tylko przyswoję sobie biegłość w pisaniu.
+Gdzie przebiega granica pomiędzy sprawnością a niepełnosprawnością?
+Gdzie przeprowadza się najlepsze leczenie?
+Gdzie stawiamy granice, miarę naszych ambicji?
+Gdzie są parlamenty Europy i gdzie są europejscy wyborcy?
+Globalne ocieplenie lub inaczej zmiany klimatyczne.
+Gorąco witam naszych syryjskich gości!
+I Kasia przestawała piszczeć.
+I co, państwa zdaniem utrudnia, lub uniemożliwia Unii Europejskiej niesienie tej pomocy?
+I mało w tym było pozy.
+I po drugie, czy wiemy, jak uzyskać środki z tego funduszu?
+I temu się sprzeciwiam!
+I to jest to wspaniałe dzieło o którym mówiłaś?
+I wydawało mu się po raz pierwszy, że umiera.
+I znowu zapukało mu w piersi: puk, puk!
+Ilość plastiku którą produkujemy jest zatrważająca.
+Ilu obywateli Europy stać na adwokata i zwrócenie się do sądu?
+Innymi słowy wasza szczerość jest mniej niż powierzchowna!
+Istnieje jeden tylko skuteczny sposób wojowania.
+Ja patrzę tylko na to wszystko.
+Ja sam, pamiętam, posądzałem o złośliwość Pana Boga.
+Jak dokładnie zamierzacie wzmocnić wymiar społeczny strategii lizbońskiej?
+Jak długo jeszcze ludzie będą musieli znosić to cyniczne podejście?
+Jak możemy najskuteczniej chronić interesy naszych obywateli i konsumentów?
+Jak możemy poradzić sobie z tym problemem?
+Jak możemy wyjaśnić traktat lizboński naszym obywatelom?
+Jak można to rozpoznać?
+Jak osiągnąć spójność i ujednolicić politykę strukturalną?
+Jak rozdzielamy ciężary podatkowe?
+Jak się przedstawia sytuacja w kwestii wdrożenia?
+Jak sobie pościelesz, tak się wyśpisz.
+Jak to jest, że te sprawy nigdy nie stają się tu przedmiotem dyskusji plenarnych?
+Jak w końcu mamy zamiar posprzątać własne podwórko?
+Jak zareagowaliśmy na tę agresję?
+Jaka była pana odpowiedź?
+Jaka była strategia komunikacyjna Komisji i jej członków w okresie poprzedzającym referendum w Irlandii?
+Jaka będzie ich rola w publikacji ich pracy w sieci?
+Jaka jest więc wiadomość dla rady miasta Jerozolima?
+Jaki ma być rozwój wydarzeń?
+Jaki żal, jakie cierpienie, jaki ból niesie ze sobą terroryzm!
+Jakie inicjatywy planuje podjąć Komisja w tej sprawie?
+Jakie jest oddziaływanie na światowe zasoby rybne, zatrudnienie i środowisko Papui Nowej Gwinei?
+Jakie jest stanowisko Komisji, które powinno zagwarantować rządy prawa w tym względzie?
+Jakie jest zdanie pani komisarz na ten temat?
+Jakie możliwości złożenia kompromisowych wniosków dostrzega Rada?
+Jakie rozwiązanie proponuje sprawozdawczyni?
+Jakie są rzeczywiste skutki zmian klimatycznych?
+Jakie są więc te najważniejsze kwestie?
+Jakie słabe punkty odkryliśmy?
+Jaką ochronę prawną uzyskał?
+Jeden z nich tarzał się, drugi szczypał młodą, jasnozieloną trawę.
+Jest godzina czternasta piętnaście.
+Jest godzina dwudziesta zero zero.
+Jest godzina siedemnasta zero zero.
+Jeśli nie będziemy prosić o rzeczy niemożliwe, czy kiedykolwiek uda nam się wprowadzić zmiany?
+Jeśli nie teraz, to kiedy?
+Jeśli nie, czy można je usunąć?
+Jeśli spóźni ci się autobus, to ewentualnie mogę cię podwieźć.
+Już po tym postępku od razu poznałbym Francuza!
+Każde pismo istnieje w pewnym celu.
+Kiedy zostaną wykluczeni krnąbrni posłowie?
+Koleje, kopalnie, tartaki i przedsiębiorstwa okrętowe.
+Koleżanki i koledzy posłowie!
+Kolumny po jakie dwa tysiące metrów na tle szarego nieba.
+Kształtowała swoją przyszłość, która była zwinięta w niej, jak sprężyna.
+Kto naprawdę wystąpi w wyborach jako przedstawiciel sił demokratycznych?
+Kto w rezultacie cierpi?
+Kto zaopiekuje się także osobami w wieku podeszłym?
+Który raz z rzędu Europa biernie przygląda się aresztowaniu laureata jej nagrody?
+Któż inny niż ojciec miałby się troszczyć o dziecko w tym okresie?
+Kłamstwo ma krótkie nogi.
+Lecz przede wszystkim postawię ci jeden zasadniczy warunek.
+Lecz sen nie spływał na powieki od jego pieśni monotonnej.
+Leśniczy wzdrygnął się mimo woli, usłyszawszy nagle to zapytanie.
+Mając to na uwadze, jakie zmiany zdaniem Komisji powinny być poczynione w obecnej legislacji?
+Mam ochotę iść z jakimś gówniarzem na wodę sodową.
+Mamy taki piękny dzień!
+Mogę zapytać, jakie działania podejmie Komisja w celu zintensyfikowania swej pracy z rodzicami?
+Mogłem mu się doskonale przyjrzeć.
+Może być pani dumna ze swoich dzieci!
+Może jednak mogłaby pani odnieść się do tej kwestii w swoich końcowych uwagach?
+Może to coś ważnego?
+Myśliwe spojrzenia trzech zwolenników nieprzynależnego nikomu jeszcze pocałunku z przedwstępną zadumą badały dziwożonę.
+Mój współlokator i jego gość grają w karty.
+Mówisz dobrze po francusku, więc możesz pomagać w nauce młodszym dziewczynkom.
+Mówiąc wprost, jaki sens ma ochrona danych, skoro potem umierają ludzie?
+Na czym polega ryzyko?
+Na globalnym rynku wina jesteśmy światowym mocarstwem!
+Na własną odpowiedzialność odczytuje się symbol.
+Nawet gdybym był bogaty, nie kupiłbym złotego Glocka.
+Nic takiego nie mówiłem!
+Nie możemy tworzyć abstrakcyjnego prawa!
+Nie, nic ją nie boli, odpowiedziała, smuci się tylko.
+Nie, nie zamawiałam żadnej pizzy.
+Niebo uczyniło się granatowe.
+Niech Europa wyłoni szkolne gwiazdy sportu w różnych dyscyplinach!
+Niektórzy szoferzy znali ją już.
+Nosorożce indyjskie narażone są na wyginięcie.
+Nowym głosem przemówiła natura; odezwało się serce.
+Oczy obydwu przyjaciół zwróciły się ku niemu.
+Odrzucił wojłok, którym była okryta szkatułka z nabojami, otworzył ją i począł czegoś szukać.
+Owszem, są silni awanturnicy, którzy szukają zaczepki ze słabszym.
+Pani komisarz nie powinna się obawiać tego, że otwiera puszkę Pandory!
+Panie ministrze, myślimy o panu!
+Panienka była przecież tak łatwowierna!
+Pary z ust nie puszczę!
+Pierś była jędrna i młoda.
+Pięć razy też się spuścił, aż się w końcu znużył.
+Podniósł się i pocałował ją w usta.
+Pojechał w świat szukać lepszej gospody.
+Pomiędzy oboma brzegami rozpiął się łuk mostu.
+Ponieważ Staś był pewny cenzury, więc od razu zaczął się uważać za posiadacza sztucera.
+Popatrz, jak mi odstaje, spójrz no na moje spodnie.
+Posprzątałem dom i odkurzyłem podłogi.
+Potężne siły pływowe rozerwały planetę.
+Pozdrów Pana swego, jak na cię przystało!
+Prawdę mówiąc, nic nie myślałem.
+Propozycje te są nie do zaakceptowania!
+Proszę nie pytać mnie o warunki!
+Proszę tedy szukać dalej, a ja się trochę prześpię.
+Proszę, przekażcie nam te dokumenty!
+Przez szparę w okiennicach patrzyła na nich i szczękała zębami jej młodsza siostra Liza.
+Przy powitaniu wyczytałem w jej oczach utajoną obawę i niepewność.
+Przychodzę tu jak człowiek do człowieka w chwili wyjątkowej.
+Przytulona do niego Nel dygotała tak, jakby już chwycił ją pierwszy atak febry.
+Pytam zatem, na czym ma polegać swoboda gospodarcza, wolna konkurencja w Unii Europejskiej?
+Reszta jeźdźców rozproszyła się w różne strony.
+Rok przestępny ma długość trzysta sześćdziesiąt sześć dni.
+Rozmowa była tak chaotyczna, że nic nie można było zrozumieć.
+Sara stała spokojnie, blednąc coraz bardziej i coraz szerzej otwierając oczy.
+Sara zaśmiała się przyjaźnie i położyła rękę na jej ramieniu.
+Siedzibą gminy były Borki Wielkie.
+Skwapliwie zboczyliśmy w sąsiedni zaułek.
+Smok cierpiał widocznie wskutek tej niejasności.
+Socjaliści powinni się wstydzić!
+Stanąłem o parę kroków przed nim i zacząłem go usypiać.
+Staś zostawił oba pod skałą i poszedł nad brzeg wąwozu.
+Staś, oczywiście, uważał mowę tę za najpiękniejszą w świecie.
+Stoją obaj bracia: Marcin i Adam.
+Syrop glukozowo-fruktozowy używany jest do słodzenia napojów.
+Szanowni państwo, ktoś mógłby spytać, w czym tkwi problem?
+To było ostatnie nasze zajście w granicach Rosji.
+To dziwne: muszka mogła fruwać, a człowiek nie.
+To śmieszne sądzić, że możemy to zrekompensować przy pomocy jednego miliarda!
+Trzeba wycierpieć i coś stracić, żeby zyskać więcej.
+Trzeba wymienić obrus na ołtarzu.
+Twarz posępnie słodką pochyliła ku ziemi, w palcach przesuwała korale różańca.
+Tym, czego ślepy kutas nie zobaczy.
+U nas tak nie wolno.
+U nas w domu.
+Uniwersytet, politechnika to szkoły wyższe.
+Upadek Chartumu i śmierć Gordona każą ludziom zapomnieć o wszystkim innym.
+Ustawodawstwo i inne środki stworzą mu wszelkie możliwości.
+W dzień powierzchnia Merkurego jest bardzo gorąca, w nocy bardzo zimna.
+W jaki sposób możemy temu zaradzić?
+W mych oczach, oczach małego barbarzyńcy, piękność niewiele znaczyła.
+W Święto Zmarłych oni też jeżdżą na cmentarz.
+Warszawa jest pięknym miastem.
+Warszawka, słoiki i w ogóle wszyscy życzliwi sobie obywatele.
+Wasze cmentarze muszą mieć wygląd zupełnie odmienny?
+Wcale nie była podobna do stracha na wróble.
+Wdrapał się na okno i zajrzał do środka.
+Wiedział już teraz, że dobrze trafił.
+Wiedział, że jest to osobna, wielka oaza, leżąca po lewym brzegu Nilu.
+Więc jeszcze bardziej je to zachęciło i jeszcze więcej zaczęły dawać.
+Wstał, podszedł do okna i zobaczył niebieską mgłę.
+Wyglądali wspaniale w czerwonym mroku sypialni.
+Wysłuchaliśmy dzisiaj przedstawicieli Komisji i Rady, ale co naprawdę mieli nam do powiedzenia?
+Zaklinanie rzeczywistości i myślenie życzeniowe.
+Zamiast odpowiedzi Andrzej przybliżył mi do oczu kukłę.
+Zapraszam pana do tablicy.
+Znajdowali się we własnym oszołomieniu: ty i ja.
+Znasz może jakąś dobrą restaurację?
+Znów damy panu nadzieję, że Europa wciąż może być dobra!
+Zużyliśmy osiemdziesiąt naboi, rozdzieliliśmy po połowie moją miesięczną rację żywności.
+Łabędzie, białe plamy, szły spać.
+Śmiech i łopot serca.

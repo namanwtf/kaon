@@ -107,7 +107,27 @@ binary format (prediction/docs/kdic-format.md).
    Next-word pairs: the Dakshina pairs above and a hand-written conversational table (tools/dicts/curated/hinglish_bigrams.txt,
    CC0).
 
-7. Words excluded by project policy: a few entries (for example given names that wordfreq lists) are left out of every
+7. Next-word tables of the other languages (every .kdic but en.kdic that has one; hi-latn.kdic in part): counts of which
+   word follows which, made by tools/dicts/fetch_ngrams.py from the sources below (the text itself is not included; sources,
+   commits and changes in tools/dicts/ngrams/README.md):
+   - Mozilla Common Voice sentences (https://github.com/common-voice/common-voice, server/data, commit 607e8059),
+     CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+   - Universal Dependencies treebanks (https://universaldependencies.org, https://github.com/UniversalDependencies), licensed
+     CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/): UD_Norwegian-Bokmaal (Øvrelid
+     et al.), UD_Finnish-TDT (Ginter et al.), UD_Finnish-FTB (Piitulainen et al.), UD_Greek-GUD (Markantonatou et al.),
+     UD_Hebrew-IAHLTwiki (Zeldes et al.), UD_Indonesian-GSD (McDonald et al.), UD_Indonesian-CSUI (Alfina et al.),
+     UD_Slovak-SNK (Gajdošová et al.), UD_Slovenian-SSJ (Dobrovoljc et al.), UD_Slovenian-SST (Dobrovoljc and Nivre),
+     UD_Latvian-LVTB (Pretkalniņa et al.), UD_Icelandic-Modern (Rúnarsson et al.), UD_Icelandic-GC (Þorsteinsson et al.),
+     UD_Swedish-Talbanken (Nivre et al.), UD_Danish-DDT (Johannsen et al.), UD_Romanian-RRT (Barbu Mititelu et al.),
+     UD_Russian-Taiga (Lyashevskaya et al.), UD_Portuguese-Bosque (Rademaker et al.), UD_Portuguese-GSD (Rademaker et al.).
+     What was changed: only the sentence text was used, reduced to counts of word pairs.
+   - Hinglish-TOP (Google Research, https://github.com/google-research-datasets/Hinglish-TOP-Dataset, commit fdd3998a),
+     licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0): its code-switched
+     queries, reduced to counts of word pairs, give part of the Hinglish next-word table.
+   - The Dakshina Hindi pairs of source 6 (CC BY-SA 4.0) also give part of the Hindi next-word table of hi.kdic.
+   The never-unprompted word lists (tools/dicts/curated/never_unprompted*.txt) were written for Kaon (CC0).
+
+8. Words excluded by project policy: a few entries (for example given names that wordfreq lists) are left out of every
    dictionary by tools/dicts/build_dicts.py.
 
 These dictionaries are statistical: they contain misspellings that are common in the source texts and miss many names.

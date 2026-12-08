@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (pt): 300 sentences drawn at random (seed 20261209) from Common Voice pt, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Fine Manufacturing Company foi contadora por catorze anos.
+A bíblia tem mais de dois mil anos.
+A cabeça fria, o estômago e os pés quentes são os melhores elementos.
+A criança menor estará em companhia e sob custódia e custódia da mãe.
+A fofoca está terminada, abra a honra!
+A internet está funcionando?
+A linha está quebrada e a linha é alterada.
+A mineração de Bitcoin pode ser feita com placas gráficas ou com hardware especializado.
+A mulher ficou em silêncio por algum tempo.
+A parte interessada pode reivindicar no endereço do centro a referida resolução.
+A paz começa quando a ambição termina.
+A rede consiste em sete estações, detalhadas nas especificações técnicas.
+A vara de pesca é usada para pegar salmão rosa.
+A vingança é um prazer dos deuses.
+A última porta da cerca.
+Abril que vem chovendo, maio ri.
+Abril, pouca água e mil nuvens.
+Aceito, também, essa condição.
+Alguns deles tinham binóculos.
+Alguns tecidos ajudam a absorver melhor o suor na prática de atividades físicas.
+Ano de cogumelos, ano de resfriados.
+As categorias de terceiros, assistente e peão correspondem a este grupo.
+As equivalências devem ser documentadas justificadas.
+As geleiras estão derretendo por causa do aquecimento global.
+As histórias que eles disseram estavam erradas.
+As informações e conhecimentos desenvolvidos nos projetos serão de propriedade do beneficiário do projeto.
+As litologias encontradas correspondem a rochas sedimentares consolidadas como calcário e calcário.
+As perguntas compreenderão de forma abrangente as diferentes partes do programa em exame.
+As pessoas estão usando correias transportadoras para subir ou descer.
+As proteções do tipo patrimonial estarão sujeitas aos projetos de gestão.
+As pás do ventilador giraram na véspera do verão, resfriando os convidados abaixo.
+As sardinhas são peixes pequenos, muitas vezes capturados em redes.
+Atitudes e qualidades que favorecem a competição relacional com aqueles que sofrem.
+Atrasar os tratamentos estraga a qualidade de vida das pessoas.
+Até que minha asa ficou ruim.
+Bill decidiu que a gerência deveria saber sobre esse incidente.
+Boa desculpa para o paciente, que dorme na cama e diz que é sua.
+Boletim de instalação elétrica, com validade anual, da parada ou atração, se aplicável.
+Cada foco será convenientemente identificado no local, de acordo com esta nomenclatura.
+Cinco homens sentados com um corpo de água atrás deles.
+Como podemos reconciliar este conflito?
+Como procurar uma agulha num palheiro.
+Como você pode dizer isso?
+Como você vai com você mesmo?
+Contra-julgamento veio após a destruição do Império.
+Coordenação entre profissionais que colaboram nos cuidados sociais de saúde.
+Coro da sociedade harmônica.
+Cozinhe-os aproximadamente sete ou oito minutos, dependendo do tipo de batata.
+Criação, modificação e exclusão de arquivos que contenham dados pessoais.
+Cursos diferentes para diferentes pessoas.
+De maus marinheiros, os médicos não curam.
+Deixe um pouco e aqueça-os até que estejam prontos.
+Deus clareia, mas não se afoga.
+Deus os toca e eles se juntam.
+Deus é o único ser que governa, sem ter que existir.
+Devo usar Keras ou Pytorch?
+Dezenove anos e já fez tudo isso?
+Diga a ela que tenho muitos amigos, muito obrigada.
+Dois garotos correndo por uma passarela de nível superior.
+Dois homens colocam os braços e as pernas para o lado.
+Duas crianças estão brincando na praia e a garota está pulando.
+Duas pessoas estão jogando golfe em um campo de golfe.
+Durante o verão, quero começar a trabalhar em roteiros com Bethan.
+E lá estava você na cama.
+E para fazer isso? você precisa de dinheiro.
+Ela disse-lhes para me seqüestrar.
+Ela está com muito frio.
+Ela está pensando em trabalho, ninguém pode fazer isso.
+Ela pegou a senha dele.
+Ela pode ter mudado e depois andar pelo castelo sozinha.
+Ela teve pneumonia uma vez.
+Ela tá pirando legal.
+Ele disse que virá quando ele quiser vir.
+Ele emprestou seu casaco para o estranho alto e magro.
+Ele estava vendendo melhor do que nunca.
+Ele irá verificar todos os dias o funcionamento do equipamento eletrônico.
+Ele não foi capaz de encontrar palavras para seus sentimentos.
+Ele parecia viver em uma eterna primavera atrás do balcão da taverna.
+Ele será entrelaçado, armado com os músculos e coberto.
+Ele subiu na mesa.
+Ele tentou com toda a força abrir a porta em pânico.
+Ele tinha quatorze anos.
+Ele vai apreciar sua honestidade.
+Eles contaram histórias selvagens para assustá-lo.
+Eles discutiram o futuro da Avianca.
+Eles entraram da chuva toda desgrenhada e fumegante.
+Eles montaram seus cavalos? e cavalgaram na direção das Pirâmides do Egito.
+Eles não são meus filhos.
+Eles usaram muito pouco vinho e conhaque para fazer reduções.
+Em janeiro, não se atrase.
+Em nosso caminho para São Francisco, estávamos ouvindo música reggae e fumando maconha.
+Em outubro finito, a mosca e o mosquito morrem.
+Entre a primeira perna, almoço, cafés e o retorno os cinco foram feitos.
+Essa balada é tão atraente que eu gosto!
+Essas famílias têm filhos.
+Esta é uma parte muito importante do seu orçamento.
+Este suéter de lã está coçando.
+Este é um carro esportivo vermelho e branco descendo uma estrada de terra.
+Estou ansioso para perder uma vida longa.
+Estou preparando o Trevor!
+Esvazie-os com cuidado, ajudando com uma faca ou pincel similar.
+Eu coloquei café quente no papel.
+Eu estou jogando para valer.
+Eu não acho que você deveria ter mais.
+Eu não gosto de superestrelas com cara de botox.
+Eu não odiava mais ninguém.
+Eu não sabia porque.
+Eu ouvi um leve movimento sob meus pés.
+Eu parei para o todo eu mesmo.
+Eu pensei que um dia eu seria rico e poderia ir para Meca.
+Eu preciso comprar um novo telefone.
+Eu prefiro andar de táxi em vez de treinar para ir ao aeroporto.
+Eu quase me esqueci depois de comer.
+Eu quero ser um marinheiro!
+Eu quero voltar para minhas ovelhas mais rápido.
+Eu realmente gostei do filme que vimos na semana passada.
+Eu só quero te dar nada grande o suficiente!
+Eu tenho que descobrir uma maneira de sair dessa coisa!
+Eu tenho que ver Nicole imediatamente!
+Eu vejo que bens e males são igualmente distribuídos no mundo.
+Experiência credenciada nas tarefas que são objeto do contrato.
+Filosofia é meu assunto favorito.
+Foi exatamente o que aconteceu na semana passada.
+Fortunato foi pelo beco do Cotovelo, rua de S. José.
+Geralmente é costume trazer o dinheiro com você.
+Havia degraus na escada.
+Homem de camisa azul, andando em uma ponte.
+Há apenas uma hora para ir até o fechamento das assembleias de voto.
+Impõem-na à admiração geral o seu Estilo.
+Isso foi muito trabalho diferente.
+Isso o deixou sóbrio.
+Isso é um pacote de mentiras que você está dizendo!
+José Dias deixou-se estar calado, suspirou e acabou confessando que não era médico.
+Marc dobrou sessenta centímetros de luz livre.
+Maria se casou com José.
+Mas agora estou triste e sozinho.
+Mas as mãos de Fátima seguraram as alças de seu jarro.
+Mas ele concedeu aos viajantes três dias.
+Meu irmão, Evgen, caiu da bicicleta.
+Muitas pessoas em Berkshire? Surrey? e Middlesex devem ter visto isso.
+Na caixa aberta, ele apenas foge.
+Nada mais poderia ser feito.
+No começo, estudar correlação em gráficos é difícil para mim.
+No entanto, é avisado que ambos os recursos não podem ser interpostos simultaneamente.
+Nos primeiros séculos da existência da cidade, foi uma ponte de madeira.
+Nossa cadela tinha filhotes? você quer um?
+Nunca havia passado tanto calor.
+Nunca tinha visto uma Ferrari ao vivo.
+Não amaldiçoe o vinho, jure-o no vinho.
+Não desenterre as cabalas em nada que valha a pena.
+Não era muito, não senhor.
+Não há mais nada a fazer a não ser responder exatamente aos professores.
+Não pare de semear por medo de pássaros.
+Não pense demais, apenas faça.
+Não poupou esforços, médicos, remédios, ares, todos os recursos e todos os paliativos.
+Não é mais limpo quem limpa mas quem menos estraga.
+Nós poderíamos nos perguntar.
+Nós sempre temos tempo de tirar o chapéu quando vemos um homem.
+Nós só precisamos de metade disso, certo?
+Nós viemos de Cabanes.
+Nós viemos de Senija.
+O Cássio defendeu um pênalti ontem.
+O Elias queria comprar milhas da Tam ou da Gol.
+O Paraguai e o Uruguai não participarão da Copa do Mundo este ano.
+O Tribunal de Esportes da Comunidade Valenciana, que esgota a rota administrativa.
+O bacalhau é o principal negócio da costa norte.
+O barril é oleoso do óleo.
+O cachorro de pêlo curto está correndo por um quintal gramado.
+O dia está muito quente hoje.
+O esbart foi suspenso, ninguém foi capaz de emitir o menor som.
+O exercício do candidato será anulado se for excluído.
+O falcão é um caçador incrível!
+O homem de roupa branca e rosa está segurando uma guitarra.
+O inglês ficara profundamente impressionado com a história.
+O irmão mais novo tem algo a perguntar.
+O júri descriminou o réu após um julgamento que durou meses.
+O melhor cozinheiro é o bom óleo.
+O não cumprimento desta obrigação será a causa do cancelamento do contrato.
+O outro sacudiu a cabeça.
+O que está acontecendo lá?
+O que eu acho importante?
+O que foi, infeliz?
+O que mais devo fazer?
+O que você entedeu sobre o texto?
+O que você pretende fazer?
+O que você quer beber?
+O que você recomendaria?
+O resultado não é o mesmo todos os dias.
+O senhor tem um grande susto...
+O snowboarder fica com ar sério.
+O sol é amarelo.
+O sol é velho, mas quente.
+O trabalho científico é difícil.
+Obrigado pelo bom trabalho.
+Onde não houver, não pesquise.
+Os Japoneses e Brasileiros.
+Os anos passam para todos.
+Os cinco turistas franceses pisaram sobre os bulldogs excitados.
+Os direitos que a lei confere aos acionistas são salvos.
+Os homens vão, então, em dois caminhos diferentes para a escravidão.
+Os programas de descanso familiar terão prioridade.
+Os quatro músicos estão se preparando para tocar seus instrumentos.
+Para o almoço, uma boa paella e salada.
+Pare de me tratar como uma criança.
+Peixe grande come peixe pequeno.
+Pep toma a pomada.
+Pessoas em casacos estão assistindo a um jogo.
+Pessoas em uma aula de kickboxing.
+Pessoas às compras em uma loja.
+Por San Pedro, junho atrás.
+Por favor, leve um cartão de visita.
+Por que as janelas redondas são menos populares?
+Porque, se você perceber, seria difícil para os homens caírem em tal tentação.
+Pão fresco e vinho fresco causam dores na barriga.
+Qual visão você gostaria?
+Qual é o melhor caminho para Cardiff?
+Quando Jennifer andou pelo corredor?, ela se perguntou se tinha cometido um erro.
+Quando a casa queima, não há tempo para o xadrez.
+Quando ela entrou na pista de dança, todos na boate estavam olhando para ela.
+Quando eles não precisam de seus serviços.
+Quando o ônibus chegar, pegue o ônibus.
+Quantas crianças estavam tendo um animal de estimação diferente?
+Quanto mais você trabalha?, mais sortudo você é.
+Quanto tempo posso ficar aqui?
+Quatro hora da manhã e nenhum sinal dela.
+Que dispositivo interessante é esse.
+Que tal um pouco de vinho?
+Que tipo de pessoas estará lendo uma brochura para turistas?
+Que tipo de prova é que?
+Quem bebe muito, dorme um pouco.
+Quem sabe muito, acredita pouco.
+Quem te disse isso?
+Quem é bom que não está se movendo.
+Recuou para o buraco.
+Resolução judicial que implica a desqualificação acessória para o exercício da profissão.
+Resta resolver a questão da Horta de Valência e da própria cidade.
+Revise as declarações fiscais com vista à sua apresentação.
+Ruth era chegada ao assunto da matéria.
+Se a coruja canta em janeiro, outro inverno ele vê.
+Seu avô era uma cobra.
+Seu nome é Welch.
+Sim, foi o que eu disse.
+São anos de viagens, pregações e milagres, refletidos nas várias vidas que foram preservadas.
+Talvez alguém custa muito e alguém muito pouco.
+Talvez ele pudesse pagar pelo aparelho.
+Talvez esses pássaros do deserto pudessem explicar-lhe o significado do amor sem propriedade.
+Tanto o jogador quanto a espada do amante foram embora.
+Tantos que não sabem mais onde colocá-los.
+Tem, portanto, credenciamento dos estudos realizados.
+Todas essas chapas de aço causaram frio e raiva.
+Todos admiraram a súbita mudança na sua fisionomia a princípio tão alegre.
+Trabalhadores com coletes salva-vidas sorriem para a câmera.
+Tudo isso, no entanto, não será feito apenas pela Administração Aberta.
+Um bebê rasteja em um assoalho de madeira perto de uma garrafa da água.
+Um bom exemplo de dinossauro é o Pterodáctilo.
+Um cachorro branco salta da água para pegar uma bola de tênis.
+Um cachorro corre pela grama.
+Um cavalheiro mais velho limpa a barra enquanto um homem atrás observa.
+Um coro praticando em uma igreja.
+Um dos melhores jogadores do time.
+Um garoto anda de scooter Segway por uma praça da cidade lotada.
+Um golden retriever nutre filhotes de cachorro.
+Um homem de suéter azul estava sentado à mesa.
+Um homem em uma fantasia de pirata tocando um instrumento em uma banda.
+Um homem em uma praça olha para uma mulher com uma calça transparente.
+Um homem fica segurando um instrumento de cordas.
+Um homem varrendo a bagunça no chão depois de um concerto.
+Um olho no peixe e o outro no gato.
+Um time de futebol joga diante de um estádio quase vazio.
+Uma criança parece feliz? quando recebe um presente.
+Uma equipe de construção trabalhando em trilhos.
+Uma família com duas crianças está em uma exposição da loja.
+Uma família sem amor é como uma árvore sem raízes.
+Uma garota está tocando um gravador e outra garota está tocando violão.
+Uma linguagem tóxica é mais perigosa que uma cobra tóxica.
+Uma mulher hispânica está usando um wok ao ar livre para cozinhar.
+Uma mulher usando grandes óculos de sol detém jornais em ambas as mãos.
+Uma pessoa nadando está assistindo uma criança pular em uma piscina com água azul.
+Vamos dormir com a sensação de que a aventura acabou.
+Vamos fazer uma selfie?
+Vanessa não pode desfazer seu erro.
+Você está aprendendo isso?
+Você está ficando pior lambendo do que mordendo.
+Você fica fora disso.
+Você gosta de açúcar?
+Você não vê o que está acontecendo?
+Você oferece refeições à base de plantas?
+Você pode enviar alguém comigo se você não acredita em mim!
+Você quer deixar uma mensagem?
+Você quer jogar um jogo quinta-feira?
+Você queria vê-la sobre algo importante?
+Você só tem que levá-lo para o país onde tudo é possível.
+Você tem que estar no trabalho de manhã.
+Árvore velha e transplantada, previamente morta que enraizou.
+É necessário que ele apareça aqui porque revela uma segunda perda de cinco francos.
+É o passaporte da sua esposa?
+É o selo mais valioso do mundo.
+É por isso que quero que você continue em direção ao seu objetivo.
+É quase como se ele tivesse estado aqui e deixado sua marca? ele pensou.
+É uma ótima notícia.

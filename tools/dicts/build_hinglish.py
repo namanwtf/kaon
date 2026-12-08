@@ -32,6 +32,7 @@ import os
 import sys
 
 import build_dicts
+import fetch_ngrams
 import hinglish_rules
 import kdic
 
@@ -68,6 +69,8 @@ UNFLAG_HINGLISH = frozenset([
 # Spellings of strongly abusive words that LDNOOBW lists in one spelling only (bhadva): flagged like their siblings.
 FLAG_HINGLISH = frozenset(['bhadwa', 'bhadwe', 'bhadwaa'])
 CHAT_BOOST = 3.0            # the words of chat_words.tsv are conversational; the Hindi word list is mostly Wikipedia and news
+TOP_SCALE = 0.5             # Hinglish-TOP pairs: probability scaled by this (requests to an assistant, not chat)
+TOP_MIN_COUNT = 3
 BIGRAM_FIRSTS = 4000        # next-word table: only the most frequent words get followers (the table is about a third of the file otherwise)
 
 
@@ -249,7 +252,8 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
     ok = {w for w in entries if not flags[w] & kdic.FLAG_OFFENSIVE}
     firsts = set(sorted(ok, key=lambda w: (-entries[w], w))[:BIGRAM_FIRSTS])
     table = collections.defaultdict(dict)
-    follower_ok = ok - build_dicts.never_unprompted()  # never offered unprompted (see curated/never_unprompted.txt)
+    follower_ok = ok - build_dicts.never_unprompted_for(LANG)  # never offered unprompted (curated/never_unprompted*.txt)
+    follower_ok = {w for w in follower_ok if not build_dicts.SEXUAL.search(w)}
 
     def put(a, b, p):
         if a in firsts and b in follower_ok and a != b:
@@ -259,11 +263,25 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
     for a, b, n in read_tsv_gz("dakshina_hi_bigrams.tsv.gz"):
         if a in primary and b in primary:
             hi[primary[a]][primary[b]] += int(n)
+    # the Hindi pairs of Common Voice (ngrams/hi.tsv.gz, CC0), romanised the same way
+    cv_pairs, _, _ = fetch_ngrams.read_table("hi")
+    for a, fols in cv_pairs.items():
+        for b, n in fols:
+            if a in primary and b in primary:
+                hi[primary[a]][primary[b]] += n
     for a, fols in hi.items():
         top = fols.most_common(6)
         tot = sum(n for _, n in top)
         for b, n in top:
             put(a, b, 0.8 * n / tot)
+    # Hinglish as typed: the code-switched requests of Hinglish-TOP (ngrams/hi-latn.tsv.gz, Apache-2.0). They are requests to
+    # an assistant (alarms, reminders, weather), so their pairs come in below the others (TOP_SCALE) and fill gaps
+    top_pairs, top_totals, _ = fetch_ngrams.read_table(LANG)
+    for a, fols in top_pairs.items():
+        tot = top_totals.get(a, 0)
+        kept = [(b, n) for b, n in fols if n >= TOP_MIN_COUNT and b in follower_ok and b != a][:6]
+        for b, n in kept:
+            put(a, b, TOP_SCALE * n / max(tot, 1))
     _, en_table = en_reader.bigram_table()
     for a, fols in en_table.items():
         for b, wt in fols:

@@ -52,6 +52,24 @@ object Credits {
             usedFor = "How native speakers write Hindi in English letters, which shaped the spellings of the Hinglish dictionary.",
         ),
         Credit(
+            name = "Mozilla Common Voice",
+            licence = "CC0 1.0",
+            url = "https://github.com/common-voice/common-voice",
+            usedFor = "Sentences behind the next-word suggestions of most languages.",
+        ),
+        Credit(
+            name = "Universal Dependencies",
+            licence = "CC BY-SA 4.0",
+            url = "https://universaldependencies.org",
+            usedFor = "Sentences of treebanks behind the next-word suggestions of languages with little other text.",
+        ),
+        Credit(
+            name = "Hinglish-TOP",
+            licence = "Apache-2.0",
+            url = "https://github.com/google-research-datasets/Hinglish-TOP-Dataset",
+            usedFor = "Hinglish requests behind part of the Hinglish next-word suggestions.",
+        ),
+        Credit(
             name = "LDNOOBW",
             licence = "CC BY 4.0",
             url = "https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words",

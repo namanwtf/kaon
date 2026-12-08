@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (hu): 300 sentences drawn at random (seed 20261209) from Common Voice hu, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Callisto mágneses tere változik a Jupiter által létrehozott háttér mágneses tér hatására.
+A Caritas története nem egyedülálló a rendszerváltás utáni Romániában.
+A Földközi-tenger nyugati medencéjében elhelyezkedő Baleár-szigetekhez tartozik.
+A Garonne folyót köti össze a Földközi-tengerrel.
+A Kebele a Lendva-patak leghosszabb mellékvize.
+A Pallas nagy lexikona négy utolsó kötetében a színészeti cikkeket részben ő írta.
+A Szolnok Megyei Forradalmi Munkástanács vezetői közül ő rá szabták ki a legsúlyosabb ítéletet.
+A Testnevelési Tanács előadó tanácsosa.
+A White Hart Lane-en jól kezdte az őszi szezont és megerősítette pozícióját a csapatban.
+A barátok nagy fellendülést hoztak a helyi szőlőtermesztésben is.
+A befoglaló kőzet repedéseiben kalcit fordul elő.
+A brit püspökök bocsánatkérése váratlan volt.
+A civil szférában jól ismert a multikulturális környezetre való felkészítés.
+A csonka verslábakat szünet egészíti ki.
+A császáriak visszafoglalták elvesztett ütegeiket.
+A dal három szempontból is érdekes.
+A debreceni kereskedői vasárnapi iskolában is rendes tanár volt.
+A deriváltakat extra pontokként kezeljük és azokat osztott differencia táblán megismételjük.
+A döntőt Berlinben az Olimpiai Stadionban játszották.
+A faj terjesztését a szárnyas alakok végzik.
+A falu központjában áll a Szent László nevét viselő római katolikus templom.
+A fiúk gyakrabban érintettek mint a lányok.
+A folyó két partján egy-egy vaskos torony áll.
+A főhomlokzat délre néz.
+A hatvanas évek vége óta Mina nagyon visszavonultan a svájci Luganóban él.
+A helyreállítási munkálatok egy hónapig tartottak.
+A hidat Santiago Calatrava spanyol építész tervezte.
+A homlokzat emeleti részén a kis ablak körül három lőrés található.
+A horvát és szlavón bánok listája a Horvát bánok listája szócikkben található.
+A háború befejezésekor a magyar szellemi élet megújítását tervezte a Nyugat hagyományait folytatva.
+A háború után a fel nem használt német vegyi fegyverek többségét a Balti-tengerbe dobták.
+A háború után elkezdték az ekkor kidolgozott motorkerékpár-modellek gyártását.
+A háborútól kezdve lakossága folyamatosan csökken.
+A hálózat továbbá el fogja érni Marokkó és Tunézia határait.
+A hátoldalán a királyi monogram és a porosz korona volt látható.
+A házasság azonban nem jött létre.
+A házasságot titokban kötötték meg.
+A jordán és iraki monarchiák védelmi szövetségét Szaúd-Arábia mintegy félmillió fonttal támogatta.
+A játszott stílusok száma a hangszerekével vetekszik.
+A kalifa később ezt a helyet a Mekkához hasonlóan a muzulmánok zarándokhelyévé nyilvánította.
+A kifejezést napjainkban leginkább Pakisztánban használják.
+A király és az őrül tudós szintén egymás ősi és modern megfelelői.
+A kislemez változaton a dal Children verziója kapott helyet.
+A kiállított példányok rendszerezése genetikai alapú.
+A két fiatal megpróbált elmenekülni.
+A következő években zeneileg Robert Palmer és Prince befolyása alá került.
+A középiskolás korától labdarúgó.
+A külügyminisztérium biztosította a Saigon és Budapest közötti összeköttetés fenntartását.
+A lakosság az ország biztonságosabb területeire menekült.
+A legnagyobb módosítás a motor-fülke elhelyezést érintette.
+A legtöbb emelet lifttel is elérhető.
+A legénység valamennyi tagja túlélte a támadást.
+A levelek mellett indákat is hajt.
+A lány mit sem sejtve a történtekről vele tart.
+A magyar hadtudomány kiemelkedő alakja volt ebben azt időszakban Werth Henrik.
+A mitokondriális transzkripciót és transzlációt a sejtmag irányítja.
+A második világháború idején a szegedi tudományegyetemen is meghívott előadóként oktatott.
+A második világháború idején besorozták az amerikai hadseregbe.
+A második világháború után édesanyjával Szegedre költözött.
+A mérkőzéseket kieséses vagy körmérkőzéses rendszerben bonyolítják le.
+A múltban főként káposzta termesztésével foglalkoztak.
+A nagykereskedelmi piacon a Metro van jelen fontos szereplőként.
+A nyugati alfaj valamivel kisebb a keleti alfajnál és szőrzete is sötétebb.
+A német Idol kilencedik szériájának nyertese.
+A németek Falkenhayn stratégiájának megfelelően általában védelemben maradtak nyugaton.
+A parkban néhány falu is található.
+A pozitív jog ezen koncepciója alapvetően különbözik a gazdasági liberálisok negatív jogától.
+A pozsonyi magyar értelmiség egyik szervező alakja.
+A ptolemaida kori reliefeken gyakorta így is ábrázolják őket.
+A rákospalotai Dózsa György Gimnáziumban érettségizett.
+A részvételi hajlandóság eltért a két választókerületben.
+A sorozat még most is megy a rádióban.
+A szabadságharc után Nagybányán vonta meg magát és egész odaadással festett és verseket írt.
+A szaksajtó és rajongók örömmel fogadták.
+A szoknya alsó részén egy széles hímzett sáv van.
+A szovjet bajnokságot három alkalommal nyerte meg.
+A szájüregben található képletek sokfélesége miatt a betegségek is igen sokfélék lehetnek.
+A szám csak az iTunes-on keresztül megvásárolt albumon érhető el.
+A szárnyak szegélye barna.
+A tartály lítium-alumínium ötvözetből készült.
+A tehenek némileg nagyobbak a bikáknál.
+A település népessége a turizmusnak köszönhetően az utóbbi évtizedekben folyamatosan növekszik.
+A temető megszüntetését követően semmi nyoma nem maradt az egykori temetkezési helynek.
+A termőtestek ősszel jelennek meg.
+A tervezési minták leírása több szakaszból áll.
+A tető után néhány évvel a homlokzaton több módosítást hajtottak végre.
+A toktermésben a válaszfal csak részleges.
+A tradíció római számokkal különbözteti meg az egyes vetületeket.
+A trianoni békeszerződésig Szolnok-Doboka vármegye Szamosújvári járásához tartozott.
+A táblának nyoma veszett.
+A típus egy taxon nevét határozza meg.
+A tóban rákok és halak is élnek.
+A többi nyolc csapat egy mérkőzést játszik a negyeddöntőbe jutásért.
+A túlélők többségét különböző koncentrációs táborokba szállították és nagy részük ott is halt meg.
+A tüskés bozótosokat és a kaktuszfélék közelségét keresi.
+A versenyszámok az egyes rendezési években némiképp eltérőek.
+A vezetés készülődött az átállásra.
+A viszonylatot a Borsod Volán üzemeltette.
+A várfalakkal körülvett város közepén levő térrel.
+A város a két világháború között az illegális kommunista mozgalom egyik góca.
+A zsidóüldözést viszont különösebb tiltakozás nélkül vették tudomásul.
+Anyai nagyapja Kuncz József ügyvéd.
+Arany János egyik fordítója.
+Az Evolution fejlesztésének fő támogatója a Novell.
+Az apátság az idők folyamán spirituális és kulturális központtá fejlődött.
+Az autók öt osztályra és hét kategóriára vannak felosztva teljesítményük szerint.
+Az egyik legtöbbet foglalkoztatott partbíró lehetett.
+Az egyik őr tanúsítása szerint súlyosan bántalmazták fizikailag is a halála előtt.
+Az elefántokat a thaiföldi uralkodópár ajándékozta a dán királyi családnak utolsó látogatásuk alkalmával.
+Az elegáns megoldás a kapcsolat ellenőrzésének letiltása.
+Az első forduló győztesei bejutottak a csoportkörbe.
+Az emberek jelentős része minden szabadon élő állatot a vadnak gondol.
+Az invázió reggel fél nyolckor kezdődött.
+Az olimpián öt birkózó képviselte Magyarországot.
+Az udvar közepén két tucat fiatal férfit temettek el egy sekély mélyedésben.
+Az államforma így alkotmányos monarchiára változott.
+Az állami szervek fokozták készültségüket.
+Az állandó török betörések és rablások a lakosságot menekülésre kényszerítették.
+Az átlagember a hindu hétköznapokban nem állítja őt elmélkedésének fókuszába.
+Az élve született ikrek legmagasabb nyilvántartott száma a nyolcas ikrek.
+Az éneket pedig a Grand Hotelben rögzítették.
+Az érme előlapját és hátlapját is Kósa István tervezte.
+Az északi Csendes-óceán hideg vizeiben fordul elő.
+Az ívásra érett példányoknál a két hátúszó érintkezik egymással.
+Az új kikötőhely egy cölöpökkel határolt négyszögletes terület volt.
+Az új miniszterelnököt az athéni érsek iktatta be hivatalába.
+Az újabb törés azonban csak ezután következett.
+Az újságírók rövid gondolkodás után az Alekszej mellett döntöttek.
+Aztán kinevezték a Bonn-i Egyetem állattani és ásványtani professzorának.
+Azóta baráti kapcsolatot ápolnak lányuk érdekében.
+Azóta nem történt gyökeres szerkezeti változtatás.
+Beletelt egy jó darab idő, míg a százszorszép magához tért váratlan öröméből.
+Beletelt egy jó darab időbe, míg észrevette, milyen szép is körülötte a világ.
+Bonnie Tyler elengedhetetlen dala a koncertjein.
+Charlie dühösen távozik bátyja házából.
+Chicagóban született magyar emigránsok gyermekeként.
+Csak három mérkőzést játszott és ezüstérmes lett.
+Céljuk a fegyvernyugvás tartósságának biztosítása volt.
+Dalszövegében az énekesnők a címszereplő savanyú cukorkához hasonlítják magukat.
+De hamarosan más irány keltette fel az érdeklődését és Sárospatakon jogot tanult.
+Dorothy Henry bácsival és Emily nénivel él Kansasben.
+Déli elhelyezkedése miatt Közép-Európából még éppen megfigyelhető tiszta őszi éjszakákon.
+Ebben az időben különösen a zene iránt mutatott nagy hajlamot.
+Egy csúcspont fokszáma a rá illeszkedő élek száma.
+Egy időben középkori plébániatemploma után Sveta Sofijának nevezték.
+Egy kis darabon vízválasztó a Földközi-tenger és a Jordán-árok között.
+Egyik alapítója volt a Harmadik Évezred Harmadik Hullám Platformnak.
+Egykor Adorján-vár tartozéka volt.
+Ekkoriban apja az Esterházy család szolgálatában dolgozott.
+Eközben Marshall és Daphne is úton vannak.
+Elfogását a rendőrség a rend megszilárdítására tett jelentős lépésként értékelte.
+Ellátogatnak az Amalfi színházi előadására.
+Elnöke a Gazdasági és Közlekedési Minisztérium ipari helyettes államtitkára.
+Elnöksége után a mérsékelt reformer politikai irányzat egyik meghatározó alakja lett.
+Emellett a korosztályos válogatottak is itt játsszák otthoni meccseiket.
+Ez Románia leghosszabb barlangja.
+Ez a jel kerül a harmadik bemenetre.
+Ez felel meg a robotika első törvényének.
+Ez megölte.' és sírva leült.
+Ez volt az első színes távolsági közvetítés.
+Ezalatt tíz helyszínen húsz futamot rendeztek.
+Ezek felfogása szerint gyökeresen megváltoztatják a politika és a nemzeti kultúra környezetét.
+Ezek magyarok és vallásuk r.
+Ezek voltak az ember által alkotott első építmények az antarktiszi szárazföldön.
+Ezen a területen kezdjük el építeni a városunkat.
+Ezen az olimpián szerepelt először a női torna.
+Ezen kívül bejutottak az elnök irodájába is.
+Ezen kívül már Rómában is felléptek.
+Ezt követően költészete az ember felé fordult.
+Ezután a Szentendrei Honvéd játékosa volt.
+Ezután az így besorolt egyénnel kapcsolatos információk bővítését is ehhez viszonyítva fogjuk megtenni.
+Ezután még burgenlandi tartományi csapatokban játszott egy ideig.
+Ezzel fejeződött be tulajdonképpen a templom építése.
+Felfedezték a glikogén lebontását végző glikogén-foszforiláz enzimet.
+Felmerült az Iryda-program újraélesztésének az ötlete és a legyártott gépek eladása Indiának.
+Felnővén elkezdi visszanyerni az emlékezetét és bosszút esküszik.
+Felső triász ladini időszaki mészkőben alakult ki.
+Fontos folyami kikötő a Káma folyó partján.
+Fontos állomása az észak-déli irányú vasúti főútvonalnak is.
+Fosszíliáit Mongóliában fedezték fel.
+Frigyes Vilmos porosz király unokahúgát.
+Frigyes dán király unokája.
+Fája rendkívül szívós és ezért értékes.
+Fékező rendszere biztosította a visszatérést.
+Főleg nedves környezetben okoz jelentős kárt.
+Győrben utca és az egykori lakóházára kihelyezett tábla őrzi emlékét.
+Gépesített Hadtesthez került át.
+Görcsoldó hatása is ismert.
+Ha egy kicsit szétnézünk a világban, jobban kinyílik a szemünk!
+Hall munkáját az első szezonban elismerték.
+Hazatérve Gyulafehérváron lett tanár.
+Henrik francia királlyal kötött házassága a Mediciek számára presztízs-növekedést jelentett.
+Hideg időben kevésbé aktív és kevesebb táplálékot fogyaszt.
+Hiánya többek között vészes vérszegénységet és idegrendszeri zavarokat eredményez.
+Három jó elkülöníthető földrajzi térségből áll.
+Időközben megállapodás született a Körmendy-kanonok ház átvételére és az intézet bővítésére.
+Időnként megnövekedett szívvel jár.
+Ilyen modulokat ipari nyomtatókba és egyéb számítógép-vezérelt munkagépekbe szánnak.
+Indiában ezen a településen találhatók legnagyobb létszámban tibeti menekültek.
+Invertálható mátrixok determinánsa nullától különbözik.
+Itt ismét egy nemzetközi konferencia sürgős összehívását sürgette.
+Itteni tevékenységében egyre inkább szociáldemokrata hatás érvényesült.
+Jó teljesítményének köszönhetően ettől kezdve stabilan a kezdőcsapat tagjának számított.
+Jómódú zsidó családban született.
+Karrierjének kezdetén több televíziós sorozatban és rövidfilmben is szerepelt.
+Kedvelt témája a tenger és annak élővilága is.
+Kham családja időtlen idők óta a thai királyi elefántok védelmezője.
+Kiss József ügyvéd és Müller Eleonóra fia.
+Klubcsapata a Merkur volt.
+Kolozsvári kiadó lévén különös érdeklődést tanúsít a helytörténeti munkák és szerzőik iránt.
+Kopasz Károly frank király lánya és Nagy Károly dédunokája volt.
+Korábban Kanadában is előfordult.
+Korábban a főváros Budapesti Történeti Múzeumához tartozott.
+Kramer egy csehországi apostoli misszió során halt meg.
+Kutatási területei a matematika interdiszciplináris alkalmazásaival kapcsolatosak.
+Károly király uralkodásáig nyúlik vissza.
+Később Angliába ment és folytatta tanulmányait.
+Később Trevor Noah-t is életveszélyesen megfenyegette.
+Később klasszicizáló épületeket tervezett.
+Később lakói főként a közeli Körmöcbánya üzemeiben dolgoztak.
+Kóborlásai során eljut Eritreába is.
+Kóborlásai során eljut Sierra Leonéba is.
+Középiskoláit a szentpétervári klasszikus gimnáziumban végezte.
+Lajos emellett elismerte Orániai Vilmost Anglia királyának.
+Legemlékezetesebb szabadrúgását a skót Aberdeen kapusának lőtte.
+Legősibb formái a szentmisében az apostolok koráig követhetők.
+Látod már a problémát?
+Magyar Független Film és Videó Fesztivál.
+Magyar és német munkákat is fordított francia nyelvre.
+Megyeszékhelye és legnagyobb városa Norton.
+Miksa adjutánsa lett vezérőrnagyi rangban.
+Minden ismerősünknek akivel személyes kapcsolatot ápolunk kialakul a véleménye rólunk.
+Mindkét fajnak kiemelt szerepe volt az Európába érkező első emberek életében.
+Mindkét irat a Nyitrai Püspökség Levéltárában található.
+Mindkét állkapcsán volt két-két agyara.
+Munkatársa volt Szent-Iványi Domonkos.
+Már az első zsidótörvény erősen korlátozta a cég lehetőségeit.
+Másfél év szenvedés után egy agresszív gyulladás a szemét is tönkretette.
+Másnap Pierre feladja magát a rendőrségen.
+Másnap érkezett meg Lotaringiai Károly herceg serege.
+Mérgező hatása ellenére felhasználható gyógyászati célra is.
+Napjainkban az Uzsoki Utcai Kórház Krónikus és Rehabilitációs Belgyógyászati Osztályai találhatóak benne.
+Nem volt nős és nincs gyereke sem.
+Neve összekapcsolódik Jézus születésével.
+Nyilván nem az előzőekre, mert amikor azokat küldtük, akkor még ezt nem vettük figyelembe.
+Nyolc éves korában Görögországból emigrált a családjával az Egyesült Államokba.
+Nándor kosárlabda és labdarúgás sportágakban aktív.
+Olaszországba és Franciaországba betelepítették.
+Országaiban bevezette az abszolutizmust.
+Oslóban és New Yorkban élnek.
+Ott is temették el.
+Otthon munkálkodik szuperhősének kidolgozásán.
+Politikai tevékenységét főleg a parlamentben fejtette ki.
+Potrohuk végén mindig három nyúlvány látható.
+Problémát okozott egyes kereskedőknek az üzletek alaprajza is.
+Pályafutását hazájában Kubában kezdte.
+Páros munka alkalmazásával a pedagógus jobban megismerheti a gyerekek egymás közti kapcsolatát.
+Román nevét Avram Iancuról kapta.
+Románia területén Déva közelében és a Hargita-hegységben.
+Ráadásul mindketten babakocsit hoztak ajándékba.
+Részt vett még a budapesti unitárius egyház alapításában és gondnokká is választották.
+Révész Imre és végül a századfordulón Balogh Ferenc irányította az intézményt.
+Róla készült egész alakos fénykép itt megtekinthető.
+Római katolikus neveltetésben részesült.
+Rövid bizánci korszaka nem kellően dokumentált.
+Röviddel halála előtt a Lipót-rend nagykeresztjét kapta.
+Saját birtokára viteti a békebíró testét.
+Sikerült is a levegőbe emelkedniük.
+Sixtus pápa rendeletet adott ki a Granada ellenes keresztes hadjáratról.
+Sok helyen csak részlegesen értek el sikert vagy évtizedekbe telt a törekvéseik megvalósítása.
+Szakirodalmi munkássága is jelentős.
+Szerepvállalása miatt később börtönbe vetették.
+Szintén augusztusban adták át a Belvárosi Általános Iskola új épületét.
+Szép és jó színészeket válogattak össze.
+Színe fehéres vagy kékes kékes árnyalatú.
+Szürrealista és apokaliptikus látásmódja mellett igen jellemző rá a fekete humor.
+Sírja ma az Óbudai temetőben található.
+Talán rossz kereszteződésben tértünk le.
+Tanulmányait követően Nagyváradon ügyvédi irodát nyitott.
+Természetesen sok időt szánok ezekre.
+Testvére Nyúl Ferenc szintén válogatott labdarúgó.
+Tizenévesen nagybátyjával New Yorkba hajózott.
+Tudományos publikációit magyar és angol nyelven adja közre.
+Több mint tucatnyi különböző állatfajt neveztek el az emlékére.
+Több szépirodalmi munkája és főleg szociológiai cikke jelent meg.
+Ukrajnában Vörös Listás faj.
+Utána Észak-Rodéziában teljesített szolgálatot.
+Utóvégre tudom én, hogy hogyan kell úri társaságban viselkedni.
+Vele élni azonos a spirituális életre neveléssel.
+Vidéki hangversenyein magyar dalok előadásával nagy sikereket aratott.
+Zaklatták az Asszíriából Egyiptomba küldött követeket.
+Zenei hatásukként főleg a Sonic Youth-ot és a Funkadelic-et jelölték meg.
+Általában a spektroszkópiai elemzésekre kerülő minták átmeneti tárolói.
+Áramforrása kémiai akkumulátorok voltak.
+Áttérését komolyan vette és mélyen tanulmányozta a zsidó vallást.
+Életének további története nem ismert.
+Életéről csak feltevéseink vannak.
+És átnyújtotta a házitanítónak az öreg fűzfáról metszett furulyát.
+Öld meg a kommunista bolsevikokat.
+Ő festette a templom középső hajójában lévő első oltárképet is.

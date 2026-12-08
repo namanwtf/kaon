@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (ca): 300 sentences drawn at random (seed 20261208) from Common Voice ca, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Almenar, qui no l'ha feta la farà.
+A l'època medieval era una via important de pelegrinatge.
+A la ciutat és especialment important la indústria del cuir.
+A les tombes i jaciments s'han trobat figuretes que representen cap d'animals, entre ells l'ós.
+A més de ser parlamentari, també era secretari del Ministeri de Marina.
+A quina hora arriba l'autobús de Brunyola i Sant Martí Sapresa?
+A quina hora passa el primer autobús per Tavèrnoles el dos de juny?
+A través d'Espanya va marxar als Estats Units d'Amèrica.
+A vegades creix en jardins de flors silvestres, ombra i roques.
+Abans d'aquesta data, el municipi era conegut com a Lincoln Township.
+Actualment s'utilitza tot per al reg.
+Actualment, continua sent un nucli d'explotació agrícola i al mateix temps, s'utilitza com a restaurant.
+Així mateix, es van conjugar els intèrprets consolidats i emergents.
+Això dependrà de cada cas en particular.
+Això es pot formalitzar mitjançant la fórmula aritmètica de primer ordre presentada anteriorment.
+Això ho podem cridar tantes vegades com vulguem aquest vespre.
+Al costat de la dreta s'obren dues finestres, i dues més a damunt amb ampit.
+Al principi estan protegides per un vel fugisser.
+Algunes espècies són arbustives i altres són herbàcies perennes.
+Allà també va ser promotor de gestes inoblidables protagonitzades pels pilots de guerra.
+Antigament arribava fins dins les muralles de la ciutat.
+Aprèn tot el que puguis i segueix endavant.
+Apunta el sis, trenta-cinc, setanta-sis, noranta, vuitanta-quatre com a telèfon de l'Aina Corella.
+Aquest camí en el primer tram és el Camí de la Font.
+Aquest és el fet superficial i aparent.
+Aquesta mena de projeccions distorsionen els angles i les zones properes als pols.
+Aquesta torre està coronada per merlets, amb garites als angles.
+Aquesta va ser el primer traspàs del govern entre partits per mitjans pacífics.
+Aquestes habilitats de baralla, són semblants a les del Capità Amèrica.
+Aquests estudis indiquen que la fructosa no s'absorbeix completament a l'intestí prim.
+Bastant senzill per a començar.
+Bay Point no s'ha incorporat.
+Cada fluor està connectat a dos centres d'alumini.
+Cal destacar la tranquil·litat de l'aigua.
+Cal dir que el sistema emprat per les ampolles de Font Vella no és nou.
+Cap aleví d'arengada podria no atrapar mai un copèpode gran.
+Com es diu una de les noves candidatures que han sorgit?
+Com han descrit els Mossos l'actitud dels manifestants?
+Com puc arribar al carrer de Lloret de Mar número vuitanta-set?
+Compartíem un interès cap al Partit Comunista Italià.
+Condemnar-se com una pota de burro.
+Contra què protestava Arran?
+Coronen la Via Làctia més domèstica.
+De fet, el clúster permet a les empreses superar les limitacions d'escala.
+De moment no ha transcendit que el sisme hagi causat danys.
+De propietat privada, el de Batea, en canvi, era corporatiu.
+DeShong finalment es va acomiadar durant sis anys després de la revenja amb Martin.
+Demà na Cira vol anar a Benilloba.
+Demà passat en Gerard vol anar a Vilamalur.
+Demà passat en Pep i en Milos iran a Ulldecona.
+Demà passat n'Hug irà a Sant Jaume d'Enveja.
+Demà passat na Carla vol anar a la Vall d'Almonesir.
+Demà passat na Gina anirà d'excursió.
+Demà passat na Joana vol anar a la Todolella.
+Demà passat na Lea i na Nara aniran a Coix.
+Demà passat na Rita irà d'excursió.
+Des d'aleshores, els oficials municipals varen ser més estretament vigilats per la senyoria.
+Després d'això, no crec que hi torni més.
+Després del partit, va signar un contracte d'un any amb el club.
+Després n'ha fet un altre de cent dues persones més.
+Destaca la barbacana de teula suportada per permòdols.
+Dijous en Drac i na Nara aniran a Alcalà de Xivert.
+Dijous en Martí i en Grau van a Bescanó.
+Dilluns en Nel anirà a Cabrera de Mar.
+Dilluns na Lola irà a Torís.
+Dilluns na Sibil·la irà a la biblioteca.
+Dimarts en Damià i na Queralt aniran a Campanet.
+Dimarts en Dan i en Roc van a Crespià.
+Dimarts en Guifré i en David van a Llançà.
+Dimarts na Clàudia anirà a Talavera.
+Dimarts na Dúnia irà al Montmell.
+Dimarts na Nora anirà a visitar mon oncle.
+Dimarts na Rita i na Vera aniran a Fontanilles.
+Dimecres en Guillem i en Nel iran al cinema.
+Dimecres en Joan vol anar a la platja.
+Dimecres n'Oriol i na Sança aniran d'excursió.
+Dissabte en Sergi i na Laia van a Algemesí.
+Dissabte en Ton i en Quer van a Artés.
+Dissabte na Blanca anirà al teatre.
+Dissabte na Dúnia irà a Vilallonga de Ter.
+Dissabte na Mar i en Pol iran a Sant Josep de sa Talaia.
+Diumenge en Nico i en Drac iran a Boadella i les Escaules.
+Diumenge en Peris i na Cloè volen anar d'excursió.
+Diumenge na Txell i en Mateu voldrien anar a la Llosa del Bisbe.
+Divendres na Gal·la i en Nico aniran a Tavernes Blanques.
+Divendres na Lara i na Dolça volen anar a Cabacés.
+Divendres na Mira irà al teatre.
+Dos homes que treballen a la construcció estan asseguts.
+Durant el seu magisteri hi va haver diferents revoltes contra ell.
+Durant un temps va fer recerca als Arxius Secrets del Vaticà.
+El barranc de l'Escorial hi passa per sota.
+El campionat el va guanyar Rudolf Caracciola, que conduïa per l'equip Mercedes-Benz.
+El comerç mai va ser tan actiu com en l'Europa occidental.
+El deu d'agost en Genís i na Joana iran al metge.
+El deu d'agost en Rauric i na Cira volen anar a Soneja.
+El deu d'agost na Zoè irà a la platja.
+El dret civil és el dret privat comú i general dels països.
+El joc és el primer intent de realitzar un videojoc d'estratègia amb un ordinador.
+El lleial Sr. Snagsby no pot suportar aquest tracte.
+El motor està impulsat per la força motriu d'una bomba de protons.
+El mur de ponent encara es conserva, té dues filades d'espitlleres a diferent nivell.
+El nou d'octubre en Joan i na Clàudia van a Gironella.
+El nou d'octubre en Julià i en Genís volen anar a Balenyà.
+El nou d'octubre en Marc i na Clara iran a Montseny.
+El palíndrom de tallar al zero.
+El parament dels murs ofereix certes particularitats.
+El productor executiu de la sèrie va ser Aaron Spelling.
+El riu Suwannee forma la frontera oriental de la ciutat.
+El seu nom està basat en el títol d'una cançó del grup britànic Bauhaus.
+El seu nom original era Escola Anglesa de París.
+El seu pare era argenter i treballà amb ell de petit.
+El temporal de neu amaina, però no desapareix.
+El tractament diferenciat de les dejeccions ramaderes s'ha descartat, perquè no és viable econòmicament.
+El vint-i-nou de febrer en Blai i na Rita aniran a Vilafranca.
+El vint-i-nou de febrer en Bru i en Gerard volen anar a Salomó.
+El vint-i-nou de febrer na Dolça anirà a la biblioteca.
+El vint-i-tres de maig en Gerard va a Vandellòs i l'Hospitalet de l'Infant.
+El vint-i-tres de maig en Grau vol anar a la biblioteca.
+El vint-i-tres de maig na Júlia i na Maria iran a Novetlè.
+El vint-i-tres de maig na Neida i na Queralt aniran a la Palma d'Ebre.
+El vint-i-tres de maig na Txell i en Renat August aniré a la biblioteca.
+Els avenços de la psicologia han aprofundit la comprensió de l'home.
+Els cronistes i historiadors russos han formulat dues teories per explicar la mort del tsarévitx.
+Els diumenges es preparen paelles comunitàries.
+Els germans restants rebien una quantitat petita de diners.
+Els graons de l'escala es relacionen entre ells i habitualment s'uneixen en grups.
+Els membres constituents d'un Estat federal o Federació es coneixen genèricament com a estats federats.
+Els més habituals són dispnea, tos i moviments i sorolls respiratoris anormals o reduïts.
+Els picathartes són espècies generalistes que s'alimenten d'una àmplia varietat d'invertebrats.
+Els principals criteris de valorització.
+Els retorns d'immigrants cap a Bòsnia.
+Els seus llibres han estat traduïts a l'anglès i escriu originalment en danès.
+Els seus orígens es remunten als anys setanta, format amb efectius procedents dels Germans Musulmans.
+Els treballs són més variats que en les últimes dues entregues de jocs.
+Els vaixells noliejats van haver d'adaptar-se per la seva nova funció.
+Els zombis són cada vegada més poderosos i les plantes multiplicant-se per tots costats.
+Em sembla que seria arrogant per part meva donar consells concrets.
+En aquesta època va començar a utilitzar el vers lliure.
+En dues ocasions ha jugat l'Eurolliga.
+En el cinquè any, Parvati s'uneix a l'Exèrcit d'en Dumbledore amb la seva germana.
+En les taules que conformen la copa apareixen els evangelistes, relativament ben conservats.
+En tot cas, el canvi ha alterat les coses.
+Entre els símptomes hi ha l'amnèsia, al·lucinacions i deliris.
+Era al nord de Germània Superior i, conjuntament, formaven Germània Inferior.
+Era la mare d'Amfíon i Zetos.
+Era la més petita de les set principals ciutats del país.
+Es divideix en quatre facultats d'Arts, Teologia, Ciència i Medicina.
+Es presenta en peces individuals, que es venen senceres o al tall.
+Es realitzen esdeveniments i experiències i es reviu per satisfer els sentiments.
+Es troba a la localitat d'Axum, a la regió Tigray.
+Es troba al Pacífic: el Japó, Samoa, Fiji, Tuvalu i les illes Chesterfield.
+Es troba des d'Hondures fins a Colòmbia, incloent-hi Nicaragua, Costa Rica i Panamà.
+Es va mantenir fidel a la República, exercint diverses funcions durant la contesa.
+Estava format per vuit pobles amb un únic propietari tributari.
+Està situat a la Vall de Susa, una de les Valls Occitanes.
+Finalment, se seleccionaven els colors per produir inquietud en el reclús.
+Gabriel té un altre problema més, ja que va endarrerir el casament.
+Grècia es va mantenir neutral durant gran part de la guerra.
+Ha escrit diversos llibres sobre la història intel·lectual de l'Espanya contemporània.
+Hauria d'anar a l'avinguda de Gaudí número vuitanta-set.
+Hauria d'anar al carrer dels Metges número noranta-tres.
+He d'anar a Camarasa amb tren el cinc d'agost a dos quarts de tres.
+He de modificar la plantilla.
+Hi ha dos models de federalisme: l'estatunidenc i l'europeu.
+Hui en dia la Serra Grossa és un parc forestal pegat a la ciutat.
+I per aconseguir això, salut i coratge.
+Ivan va rebutjar i les relacions entre els dos es van refredar.
+Jo mateix, a la francesa.
+Joan es va escapar a l'Aragó i va organitzar una guerrilla al Comtat d'Aura.
+Just com una balda.
+Just després de Romiley, la línia es divideix en tres.
+L'Ernest no tenia aquests rampells.
+L'altre sistema està dissenyat per als nens de preescolar o inclús els més petits.
+L'amor és fructífer d'alarmes.
+L'autora també va acusar la indústria química de desinformar.
+L'edifici és obert pel costat de ponent.
+L'he vist i molts i molts cops!
+L'illa més petita de les dues només es pot veure amb marea baixa.
+L'obra presenta un parament obrat amb carreus de pedra del país.
+La banda sonora de les tempestes.
+La biblioteca auxiliar compta amb llibres de temàtica comarcal i ciències socials en general.
+La ciutat de Shorewood és part del districte escolar públic de Minnetonka .
+La contextualització destaca la importància d'un contingut.
+La frase: Vols venir a veure els meus gravats?
+La llei va ser precursora de la Llei d'ajustament agrícola.
+La llengua és negra, i l'iris és daurat a verdós or amb reticles lleugerament foscos.
+La majoria d'entrades són del dialecte llenguadocià, però també hi apareixen mots propis d'altres dialectes.
+La migració pot ser d'individus, unitats familiars o grups grans.
+La mineria de diamants, de caràcter artesanal però molt intensiva, és la seua principal amenaça.
+La porta és una reixa de ferro forjat decorada amb creus gregues.
+La primera és una nota anònima.
+La seva carrera militar no fou precisament anodina.
+La seva dieta es compon principalment de rosegadors, conills i ocells.
+La temporada del debut no va aconseguir mantenir la categoria.
+La traça del carrer és força rectilínia.
+La universitat ofereix diversos cursos als sectors d'enginyeria, arquitectura i disseny industrial.
+La volta d'arrencada gòtica és una modificació posterior i possiblement feta actualment.
+Les anades i vingudes pels fulls del manual de prestidigitació el sacsegen profundament.
+Les comunicacions en aquest territori tan particular solen ser per carta.
+Les defenses es van construir com part de les preparacions britàniques contra la invasió.
+Les dolles d'ús general normalment són d'una sola peça amb forma tubular.
+Les freqüències altes o ultrasons s'han provat contra insectes i rosegadors.
+Les mans d'una persona treballen en algun tipus de projecte.
+Les orelles són gris fosc i els ulls són relativament petits.
+Les qualitats del profeta el fan un sacerdot.
+Les seves potes eren potents, però no es creu que hagués estat un corredor ràpid.
+Linn forma part de Jefferson City, Àrea Estadística Metropolitana de Missouri.
+Lligats a les extremitats superiors se situen els ceps del bordó i del bufador.
+Lluitaré fins aconseguir la república.
+Malmeteres les pomes més boniques.
+Mira'm quina és la millor manera d'anar a Almenar amb tren.
+Moltes persones creuen equivocadament que el pal indicador és un servei públic.
+Moltes tires còmiques provenen de les experiències reals de la seva família.
+Més dolent que les porgueres a Catalunya.
+No obstant això, encara queden mostres de la vegetació natural de la zona.
+No obstant això, les imatges obtingudes mostren que no són plans generals del campus.
+No podem cometre cap error.
+No és comestible per la consistència de la seua carn.
+Només dos mesos va tardar a esclatar una nova conspiració.
+Normalment són contractats per escoles universitàries o universitats com a treballadors assalariats.
+Observa pacient el rajolí negre que omple el got de plàstic.
+Part de les finestres es troben trencades o sense vidres.
+Pel costat oriental, l'entorn de l'Aiguabarreig Segre-Cinca està protegit com a Espai d'Interès Natural.
+Per Cap d'Any en Pau irà a Aiguamúrcia.
+Per Cap d'Any na Carlota i en Blai aniran a Benicull de Xúquer.
+Per Cap d'Any na Cèlia i na Vera iran al metge.
+Per Cap d'Any na Sara va a Paüls.
+Per Sant Jordi en Josep irà a Rabós.
+Per Sant Jordi en Josep irà a visitar mon oncle.
+Per Sant Jordi na Lola va a la Iessa.
+Per Sant Jordi na Neus i en Quintí van a Moixent.
+Per Sant Jordi na Neus voldria anar a Sant Llorenç de la Muga.
+Per Sant Jordi na Sança i na Nora aniran a Costur.
+Per Sant Jordi na Zoè irà a la platja.
+Per exemple, un personatge utilitza la seva puntuació d'agilitat en intentar atacs a distància.
+Per què no la feien servir per defensar-se.
+Però, abans d'anar-hi més lluny, sé que depenc d'un pare.
+Picada de vidriol porta dol.
+Poc més enllà la pista pren direcció sud-oest.
+Posteriorment, en el seu lloc es va construir un edifici modern.
+Pot ser lleugerament sexual o molt sexual.
+Primer foren castlans, sota el senyoriu del comte pallarès corresponent.
+Quan els Phips van arribar, corrien rumors de bruixeria, sobretot a Salem.
+Quan passa l'autobús pel carrer Alcúdia?
+Que quedi tot ben batut.
+Quin clau va clavar en Pau?
+Quina és la millor manera d'arribar al carrer de Pau Claris?
+Quins espectacles de titelles fan, avui?
+Què hi ha al carrer de Berna número vint-i-set?
+Què hi ha al carrer de Provença número trenta-tres?
+Què venen al carrer de Plató número vuitanta-nou?
+Què, qui, com i, sobretot, per què va morir el capità Cook?
+Reserva'm un bitllet de tren per anar a Massanes dijous a les cinc.
+S'acostuma a usar per a delictes de traïció, crims militars, polítics i de guerra.
+S'expulsà als vàndals de les terres que havien ocupat a la Bètica.
+S'utilitza per caracteritzar el desplaçament dels elements immersos en un fluid.
+Se sol menjar cuit a la planxa o fregit, amb pa o en un entrepà.
+Segueix els protagonistes mentre combaten contra els titans a la vegada que estudien a l'institut.
+Sense toscans ni havans ja no són com les d'abans.
+Serveixen, generalment, per finalitzar un acte o l'òpera.
+Si feien ceràmica era principalment per a ús propi.
+Sol ser durant el mes de març.
+Sols les arrels que han tocat l'infern poden créixer després fins al cel.
+Sostenen que no hi ha vincle necessari entre la paraula, el pensament i el món.
+Tabac que es consumia pel nas.
+També es coneixen escrits d'un veterinari d'aquest nom.
+També es destaquen les restes dels molins de desguàs.
+També es podria posar nom als discs per primera vegada.
+També va estudiar la bioquímica de la sang.
+També és una comentarista activa en la indústria de la televisió.
+Telefona al set, quaranta-set, cinquanta-dos, zero, vuit, cinquanta-vuit.
+Tingué el grau d'oficial durant la Segona República.
+Tot i això, en ambdós casos, el diàleg entre estructura i forma és decisiu.
+Totes les cançons les va escriure Ed Roland, si no s'indica el contrari.
+Tots dos havien estat identificats durant la concentració del trenta de gener.
+Treballa en el camp de les equacions diferencials en derivades parcials i en l'anàlisi no-lineal.
+Treballava com a comptable en un banc.
+Té publicats més de deu llibres de poesia.
+Un altre aspecte destacat de la pel·lícula és la seva utilització de jocs de paraules.
+Un cop a Adri, seguirem la carretera fins al Puig Saleta.
+Un gos petit marró salta el mur de maons d'una zona enjardinada.
+Un nen juga al parc.
+Un xic de bé i un xic de mal.
+Una dona amb ulleres de sol baixa pel carrer amb una bossa de mà blava.
+Una germana seva, Margarida, va ser abadessa de Sant Daniel.
+Una part d'aquest fons ha arribat de manera fragmentària.
+Va establir l'economia amb la creació d'una moneda d'or.
+Va fundar la primera escola per a dones de les Índies Orientals Neerlandeses.
+Va morir d'una insuficiència respiratòria.
+Va ser iniciat per Ramananda.
+Va viure amb alguns amics, compositors.
+Val més bona hipoteca que formal promesa.
+Varien segons la relació del príncep amb el monarca.
+Voleu una galeta amb el te?
+Vull anar a Ripoll sense agafar el cotxe.
+És considerat un dels més grans experts en història de la música cubana.
+És la primera institució educativa ecumènica de l'Oceà Índic.
+És la primera volta que em passa.
+És una cosa dolça i fa alegria veure un enemic als peus ben emmanillat!
+Òbviament per a cada ús especialitzat, s'inclouran materials específics.

@@ -312,7 +312,7 @@ at worst, so run prediction off the main thread or accept one frame of latency f
 * Only one language is searched at a time (the layout's). Since 0.1.6 the other enabled languages are also asked whether a
   typed word is a word (never searched), see `docs/MULTILANGUAGE.md`. The engine itself supports searching several
   dictionaries (see `PredictionEngine`); the app does not use that yet.
-* No capitalisation data except for English (see `tools/dicts/README.md`), no next-word table except for English.
+* No capitalisation data except for English (see `tools/dicts/README.md`); next-word tables for every shipped language but Malay and Filipino (English from book text, the others from Common Voice and Universal Dependencies sentences: formal text, `tools/dicts/README.md` step 7b).
 * Names that are also everyday words are not capitalised (see above); a typed lower-case "china" becomes "China".
 * No morphological or grammatical model: "their/there/they're", "its/it's" and the like are not disambiguated beyond
   the bigram bonus, and valid words are never replaced.

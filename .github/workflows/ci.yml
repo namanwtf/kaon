@@ -58,8 +58,9 @@ jobs:
           path: '**/build/reports'
           retention-days: 7
 
-  # The dictionaries with hand-written inputs (word pairs, sentence starters, the never-unprompted list) are rebuilt from them and
-  # compared with the shipped files, so a list changed without its dictionary (or the other way round) fails here.
+  # Every dictionary is rebuilt from its committed inputs (word lists, hand-written word pairs and sentence starters, the
+  # never-unprompted lists, the next-word counts of tools/dicts/ngrams/) and compared with the shipped files, so an input
+  # changed without its dictionary (or the other way round) fails here.
   dicts:
     name: Dictionaries match their inputs
     runs-on: ubuntu-latest
@@ -69,10 +70,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Rebuild English and Hinglish and compare
+      - name: Rebuild every dictionary and compare
         run: |
           python -m pip install --quiet -r tools/dicts/requirements.txt
-          cd tools/dicts && python build_dicts.py --check --langs en,hi-latn
+          cd tools/dicts && python test_fetch_ngrams.py && python build_dicts.py --check
 
   # The optional Kaon Voice add-on: a separate APK with the speech model and the only RECORD_AUDIO permission.
   voice:

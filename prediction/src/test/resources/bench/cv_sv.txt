@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (sv): 300 sentences drawn at random (seed 20261208) from Common Voice sv-SE, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Adjö och lycka till, min gosse!
+Aja, i en dröm kan naturligtvis en ärkehertig vara kapellmästare i en matsal.
+Akta dina ögon, Tummetott!
+Albert var alltid så snäll mot oss.
+Alla köpte Toyota istället.
+Alla medlemsländer har samma hållning i just den frågan.
+Alla människor skulle dö det kunde man inte undslippa.
+Alla ska ha möjlighet att delta i kulturlivet.
+Allra ömkligast såg vallhunden ut.
+Alltså kan den passa här.
+Alltså var det en tillfällighet att någon var inne.
+Att målningar av Zorn nu säljs har lett till diverse negativa kommentarer.
+Bara detta att vilja slå en människa är rått.
+Behandlingen har kostat fjorton årslöner.
+Behöver du lite hjälp?
+Bengt Svensson skall tillsammans med anonyma personer ta över utvecklingen från första maj.
+Betydelsen av att inneha ett arbetstillstånd för att ta sig till Sverige ökade.
+Brottet bör med hänsyn till detta bedömas som grovt bokföringsbrott.
+Christel brukade skriva små dikter till Mona.
+De försökte förbjuda offentliga bibliotek innan de ens var uppfunna.
+De går raka vägen till återvinningen.
+De hade till och med stampat jordgolv på vinden.
+De har ett naturligt samband med varandra.
+De har nog en mer pragmatisk inställning, som jag förstår det.
+De vanligaste olympiska spelen rymmer varken minigolf eller orientering.
+De var varken trötta eller hungriga.
+De är förlovade och ska väl gifta sig snart, tror jag.
+De är nattdjur så de ligger väl och slumrar någonstans nu.
+Den andre skyndade framåt med än större hast.
+Den dramatiska upplösningen av På spåret gjorde Björn exalterad.
+Den ena vräkte upp högre än den andra.
+Den hade fått jäsa för länge.
+Den kommunala vuxenutbildningen och förskolan ingår därmed inte i utredningens uppdrag.
+Den matta rutan var ogenomtränglig för hans blick.
+Dessa åtgärder kommer att stärka arbetstagarens ställning på arbetsmarknaden.
+Det dröjde länge, innan någonting annat än starr kunde växa där.
+Det enda, som han kunde orka med, skulle vara några stycken tändstickor.
+Det finns ingen myndighet som utövar tillsyn över att dessa regler följs.
+Det finns olika näringslivsaktörer som erbjuder skolbibliotek sådana digitala system.
+Det finns även skolbibliotekscentraler som erbjuder digitala medier, kompetensutveckling, rådgivning och som driver skolbiblioteksutvecklingsfrågor.
+Det förefaller mig lustigt.
+Det gäller mig också.
+Det här är exakt vad doktorn ordinerade.
+Det kan konstateras att uttrycket handling i lagen anknyter till Tryckfrihetsförordningens terminologi.
+Det ligger i bloggarens egenintresse att följa de oskrivna reglerna för god nätetikett.
+Det ligger på gångavstånd!
+Det ljöd oupphörligen locktoner uppifrån luften.
+Det piggar opp gossen lite.
+Det reglerar skyldigheter och rättigheter mellan en beställare och en utförare.
+Det saknas en uniform.
+Det ska fan samarbeta med kvinnorna i befolkningsfrågan.
+Det skiljer sig från vad som gällt för statens beslut och agerande i övrigt.
+Det skulle innebära fortsatta satsningar på apelsinodlingar i Härjedalen.
+Det spökar här inne.
+Det var godtemplare, som hade varit på lustfärd.
+Det var ju tillräckligt om en nio, tio personer följde med till graven.
+Det var obegripligt, att den hade blivit liggande kvar där.
+Det var så författaren fick syn på henne.
+Det var ändå tur i oturen.
+Det är det där du nämnde, i Bukarest.
+Det är din andel i vinsten på det marockanska lånet.
+Det är en felaktig karaktärisering av gårdens agenda.
+Det är ett alltför enkelt, vanligt och känt tillvägagångssätt.
+Det är för mörkt.
+Det är inte alls för mycket, att du gör mig den tjänsten.
+Det är jägare ute i skogen, och de styr rätt emot det här älgståndet.
+Det är kanske kungen och hans män, som bor här?
+Det är klart vi ska lägga av.
+Det är vår ettårsdag.
+Detsamma bör gälla den som kommer hit med tillstånd.
+Detta behöver inte anmälas.
+Detta gäller såväl skönlitteratur och facklitteratur som exempelvis databaser.
+Detta motsvarar cirka artontusen företag.
+Dina äggledare funkar fint.
+Dom varvar hot med gnäll, klander och lovord, jag blir galen.
+Du erbjuder dig att laga mat åt mig.
+Du får bära hit vattnet själv.
+Du går väl inte och latar dig?
+Du har inte det svagaste begrepp om vad du talar om.
+Du inser väl att det här inte förändrar något?
+Du kan sortera skit.
+Du trodde mig inte, Karl Henrik.
+Du tror, att jag inte kan bära det.
+Du är ju alldeles genomtrött.
+Du är nu nummer fyrtiofem i kön.
+Då blev det förstås mycket roligare, än det hade varit förut.
+Då spratt Mari strax upp ur sin sömn.
+Efter att ha känt din bror förväntade jag mig något mer.
+Efter en rättsprocess stängdes tjänsten ner.
+Ella är alltid hungrig.
+Elsa Sundberg gav ett starkt intryck av självförtroende under konserten igår.
+Emellertid lyckades jag få honom med på min plan.
+En annan stor myndighet ser generellt ökade krav på automatisering, lagring och redundans.
+En ansökan om arbetstillstånd avser alltid ett arbetserbjudande hos en viss arbetsgivare.
+En kvalitetssäkring och samordning avseende innehållet leder till bättre likvärdighet för de deltagande lärarna.
+En nummer sjutton med extra jordnötter, tack!
+En sådan ansökan måste dessutom göras medan viseringen är giltig.
+En telegrafkabel är nedlagd tvärs genom Indiska havet till Bombay.
+En utredning ska tillsättas sedan ännu än en person inom idrotten avlidit.
+Enligt femtiotalets folkskolestadga bör kommuner erbjuda skolbibliotek.
+Ett annat exempel är att dela upp nämndstrukturen geografiskt, i kommundelsnämnder.
+Ett förlängt arbetstillstånd får då inte beviljas.
+Ett leende gick över raden av bleka och glåmiga ansikten.
+Ett utlämnande är en form av röjande.
+Ett återkommande inslag är den alternativa melodifestivalen.
+Flera myndigheter pekar på att det är en utmaning.
+Flocken saktade farten och for fram och tillbaka längs med kusten.
+Frukt i mat är en styggelse.
+Fyrverkerier är inte min grej.
+Får jag vara med?
+Får vi se, får vi se?
+För att lyssna på ditt meddelande.
+För de övriga eleverna i Sundsvalls kommun slutar sommaren före augusti.
+För fan jag glömde den kvinnliga solidariteten!
+För innebörden av samtycke, se lagkommentaren ovan till paragrafens första stycke.
+För vi har en bra idé.
+Förlåt att jag frågar, den här kistan är det till några enskilda eller.
+Förra gången var allt i svartvitt.
+Först duggade det bara lite, men regnet tilltog snabbt.
+Gässen vaknade och flaxade med vingarna för att kasta sig upp i luften.
+Går den på diesel?
+Hade han inga andra släktingar?
+Han blev både glad och ängslig när han såg detta.
+Han blinkade för att hålla tillbaka tårarna medan han sopade upp skärvorna.
+Han fann henne riktigt åtråvärd.
+Han fann i vrån ännu en flaska av klart glas.
+Han gick i sjön och försvann.
+Han hade inte något annat än moln och himmel omkring sig.
+Han hade upptäckt mormor själv.
+Han har under alla förhållanden yrkat att påföljden ska lindras.
+Han kunde inte tala det och inte heller kunde han förstå det.
+Han skulle hålla sig borta, men han kunde inte.
+Han smusslade till henne en lapp som hade lösningen på mordet.
+Han såg knappt åt korna och ungdjuren.
+Han såg på poststämpeln.
+Han talade om den för hönsen, och de ropade ut den till förbiflygande fåglar.
+Han är sur för att vi inte kom in på en annan klubb.
+Har du inga kläder?
+Har du något vatten med dig?
+Har du provat att klättra förut?
+Har ni någon hemlängtan?
+Har ni några husdjur?
+Hela min bonusfamilj är idel värmlänningar.
+Hjälp din far att plantera.
+Hon kan inte låta bli drinkarna.
+Hon stiger upp direkt och drar gäspande upp rullgardinen.
+Hon var alltjämt i stor ångest och villrådighet.
+Hur ett sådant skulle kunna fungera beskrivs också i nästa stycke.
+Hur gammal är du egentligen?
+Hur långt är ett lila snöre?
+Hur många bröllop är det varje år?
+Hur ställer man ens frågan?
+Huvudmannen är aktivt intresserad och stöttande när det gäller skolbiblioteksverksamheten.
+Händerna hängde orörliga, hon andades djupt och långsamt.
+Härutöver krävs att uppgiften rör säkerhetskänslig verksamhet.
+I februari publicerade Kammarkollegiet förstudien Webbaserat kontorsstöd.
+I fjärde kapitlet brottsbalken regleras brott mot frihet och frid.
+I själva verket studerade hon ingenting alls.
+I vissa situationer gäller undantag från det principiella förbudet.
+Ibland handlar det bara om ett par timmar i Kungliga biblioteket.
+Ibland tände jag för att se efter om några levde.
+Ifall det är den han ska ha.
+Ingen på hela bruket kunde få en blund i ögonen.
+Inom socialtjänsten gäller förslagen bara dokumentation om insatser för äldre eller personer med funktionsnedsättningar.
+Ja, då hade hon slutat att gråta, tagit honom på orden.
+Ja, men det betyder ingenting för mig.
+Jag går aldrig på maskerader.
+Jag går gärna till en klubb, om du menar det?
+Jag har ett nödlager som räcker i två veckor.
+Jag har inte fått prata på två timmar.
+Jag högg honom igen.
+Jag kan inte vara överallt.
+Jag kan tyvärr inte trolla med knäna.
+Jag kollar sovrummen på övervåningen.
+Jag lade yxan vid äppelträdet.
+Jag måste ta i för att det ska funka.
+Jag protesterade, svor, rasade, men möttes av absolut oförstående.
+Jag ser att du gör så gott du kan.
+Jag ska spela padel med Amina Ali.
+Jag skiter i var Max är!
+Jag skulle kunna ha gjort likadant.
+Jag var räddad och stoppade skamsen och blossande röd in mitt fruktansvärda vapen.
+Jag är mycket nervös och retlig i kväll.
+Jag är också hög.
+Jag är på stället.
+Jag är öppen för en rejäl genomlysning av uppdraget.
+Kaksi var gammal och klok.
+Kampen blev lång och blodig.
+Kan du betala dem ett brudpris nu?
+Kan du vara bank?
+Kanske ni rent av känner min bror?
+Kometen slog ned på Gröna torget och bildade en stor krater.
+Konflikten mellan Tommy och Annika komplicerade släktens julfirande.
+Köper du vitlöksbröd på vägen?
+Ledarna har nått enighet om nya former av gränskontroller för att begränsa smittspridningen.
+Lidköpings kommun har motsatt sig att hovrättens dom ändras.
+Ligger du med honom?
+Läkarsekreterarna hade en avtalsreglerad tystnadsplikt i förhållande till arbetsgivaren.
+Längre kom inte pojken.
+Låt dem hållas, hämnden kommer nog en gång.
+Låt mig hämta en själv!
+Låt oss vara vänner.
+Mamma är nittio år.
+Man knackade varnande och ilsket i våningen över oss.
+Man måste emellertid räkna med att antalet nybyggare ändå ökade.
+Mandeln i gröten visade sig tyvärr vara en bittermandel.
+Marken var slät som en landsväg.
+Med el kan vi få upp vatten.
+Medan han sökte, grät han och bad och lovade allt tänkbart.
+Men berätta nu allt nytt.
+Men de smyger sig över oss om natten, när vi sover inne i grottorna.
+Men det var inte nog med detta.
+Men han vaknade vid att huset stod i ljus låga.
+Men jag är sådan, att jag hellre tackar med handling än med ord.
+Men kom ihåg att det här är en extra besättning i riksdagen.
+Men kvinnfolk ljuger, så det går runt i skallen på en.
+Men nu återstod min farligaste fiende, matematikläraren.
+Men så småningom kom madam Söderlund på grön kvist.
+Men vilken kvinna har inte blivit älskad på det sättet?
+Musikaliteten går i släkten.
+Myndigheten ser behov av att bygga upp en hybridmiljö.
+Myndigheternas säkerhetsskyddsklassificerade uppgifter fördelar sig på olika säkerhetsskyddsklasser.
+Många var oroliga över hur det skulle påverka.
+Mår din man bra?
+Mötets tema blir Ungdomen, kriget mot kriget och revolutionen.
+Ni möter väl annars mycken tacksamhet? frågade han.
+Nu har ni latat er länge nog.
+Nu ska jag fara tillbaka till de mina.
+När pojken vaknade, var morgonen kommen med vackert och klart väder.
+När är standardavtalsklausuler en lämplig skyddsåtgärd?
+Nå, det är kanske lite för brutalt behandlingssätt, sade jag.
+Några av dem bar knallröda kostymer med gula detaljer.
+Några magra inackorderingar delade sin uppmärksamhet mellan kakan och pärlorna.
+Och få tillbaka det stulna föremålet.
+Och hennes ben var nakna ända upp till höfterna.
+Och nu vill jag säga en sak!
+Och som verkar än!
+Om det var en opportunist, varför då bara ta halsbandet?
+Om du deltog på vårt hackathon förstår jag att du är arg.
+Om något var ett helgerån, så var Martins tilltag det.
+Omsorgsgivaren ska göra systematiska och återkommande kontroller av om någon obehörigen kommer åt uppgifterna.
+Pojken låg på tvären med Boels rygg till huvudkudde.
+Pojken sprang genast fram till katten.
+Pojken stod en lång stund och funderade om han skulle läsa predikan eller inte.
+Privata aktörer som bedriver sjukvård är vårdinstanser.
+På grund av covid nitton har de flesta möten hållits digitalt.
+På så vis hade Skolinspektionen haft tillgång till samtliga överenskommelser inom den egna myndigheten.
+Regeringen får även meddela föreskrifter om när personuppgifter får föras över till tredjeland.
+Rekryteringen ska också vara förenlig med principen om unionsföreträde.
+Sanden kan gömma mycket och gömmer mycket.
+Se på Nils gåsapåg!
+Själva boken var sedan ännu mera förvånande.
+Skulle du bli väldigt besviken?
+Snälla Eva, sade jag tydligt, har du frågat Magnhild?
+Solen brände i nacken och hon kunde känna svettdropparna pärla sig på överläppen.
+Som florist var han fantastisk med sina växter.
+Spindelnäten hopades under broräcket.
+Spring inte för fort, bara!
+Stämningen var på topp när grannlandets statsminister avslutade statsbesöket på Arlanda.
+Säger du lakrits eller lakrits, kaviar eller kaviar?
+Särskilda bestämmelser ska gälla om den enskilde inte kan ta ställning.
+Så länge far levde, måste man lyda honom.
+Så skall du inte säga, förmanade Lotte.
+Ta något ur väskan.
+Tack ska du ha.
+Tiden ska då vara fyra månader i stället för tre.
+Till frukost sörplade de mangosmoothies och diskuterade utrikespolitik.
+Till sin häpnad märkte hon att detta faktum inte gjorde effekt.
+Titta vem som har väntat.
+Torkel tänker tentera i engelska på höstterminen.
+Trots det är utrymmet för att avgöra mål på handlingarna generellt sett relativt stort.
+Tummarna skälvde och ryckte till med jämna mellantider.
+Tvärs över landet sträcker sig den oländiga bergskedjan.
+Uppehållstillståndet kan inte förlängas under vistelsen i Sverige.
+Ur integritetssynpunkt skiljer sig dessa från personakterna.
+Utan hjärta, utan förståelse.
+Utomhus var det ännu varmare.
+Utredningens förslag om ändamål för kvalitetsuppföljning är alltså uttömmande.
+Vad i herrans namn säger jag.
+Vad ska vi göra nu?
+Vad skulle han ta sig till?
+Vad spännande, berätta mer!
+Var en jävla man och svara i din telefon!
+Varför talar du i en sådan ton?
+Vart har de åkt?
+Vi brukade hoppa hopprep på lunchrasten.
+Vi brukade ses i mellandagarna varje år.
+Vi hade ingen framtid på grund av dina psykiska problem.
+Vi måste faktiskt ta det här på allvar.
+Vi närmade oss landet.
+Vid det laget hade han förlorat all trovärdighet han någonsin haft.
+Vildgässen gjorde flera långa raster under dagen.
+Vår nattsömn störs av det där oljudet!
+Vårens eld brinner över jorden.
+William, om du inte kan fixa den måste du ge tillbaka hans pengar.
+Äntligen hade korpen slagit ner på ett tak.
+Är han så dum?
+Är ni ett bra team?
+Återförvildandet av Borås låg högst på agendan.
+Över soffan låg en pläd i blå toner.

@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (es): 300 sentences drawn at random (seed 20261208) from Common Voice es, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Gary le gustaban más los wargames alternativos, pero reconoció la gran idea.
+A pesar de ello, Nabil siguió en libertad.
+A pesar de todo lo anterior, el nivel científico de los profesores fue alto.
+Actualmente ahí se encuentra el jardín Ramón López Velarde y un centro comercial.
+Actualmente el proyecto está desarrollando el concepto para la implementación del entorno de usuario.
+Actualmente se encuentra en manos privadas.
+Actualmente vive y trabaja en Ecuador en donde continua su trabajo literario.
+Actuó de mediador entre sus amigos, enfrentados en los conflictos civiles.
+Acumula selenio en sus tejidos.
+Además cuenta con cadenas de carácter provincial.
+Además, cursó estudios en el Instituto de Estudios Políticos de París.
+Además, fue condecorado con la Legión de Honor, alta distinción francesa.
+Al año siguiente fue publicada en la editorial argentina Aguilar.
+Al día siguiente, la filmación comenzó en Waterbury, Connecticut.
+Al extrañar su hogar, se dedicó a investigar y practicar la cocina mexicana.
+Al final, la familia de Lolita es encarcelada.
+Alfredo comenzó su carrera jugando para los Azzurri Calcio di Torre Annunziata.
+Algunos señalaron el alejamiento del sonido del álbum debut.
+Aloysius, en Sídney, como el mejor estudiante del colegio.
+Ambos títulos eran estrictamente honoríficos.
+Aquella fue la última vez que Rasmussen trabajó con la banda.
+Así mismo, acoge dos puntos calientes de biodiversidad; los Andes Tropicales y Tumbes-Chocó-Magdalena.
+Así, si la totalidad de la población fuera productora, se crearían todavía muchas riquezas.
+Aunque devastado, el reino de Hungría permaneció intacto.
+Ayudó a su país a ganar la medalla de plata en el torneo.
+Cada copia de esta edición fue numerada a mano.
+Casi todos los acordes de estas canciones están disminuidos.
+Ciertas partes del río Luga son navegables.
+Cioran pertenece a esa raza de pensadores.
+Comenzó a componer algunos tangos.
+Como coproductor, trabajaron con el productor alemán Virtual Riot.
+Conforma una parte de la región geográfica de Grecia Central.
+Confunden sus deseos con sus necesidades.
+Consiste en tres conexiones principales.
+Contó con la participación de dieciocho equipos.
+Crecen en las dunas y en matorrales.
+Creció en Pozuelo de Alarcón, en Madrid, y estudió Arte Dramático.
+Cuando el reino de Italia se formó, la mina fue abandonada poco a poco.
+De ellos, los que más contribuyeron al periódico fueron Plejánov, Lenin y Mártov.
+De estas tierras procede uno de los mejores aceites de oliva de España.
+De modo, que es posible que al final intentara salvarse.
+Desde allí vigilan el campo hasta ver que los hermanos se acercan.
+Desde muy joven estudió música.
+Desembarcó en Bremen, Alemania, y fue enviado de vuelta a Estados Unidos.
+Dichos fósiles comprenden un cráneo incompleto y fragmentos del material postcraneal.
+Dirck Hals pasó la mayor parte de su vida en Haarlem.
+Durante la boda, Bramwell irrumpe y reta a duelo a Morgan.
+Durante su episcopado fundó una academia, un internado y un orfanato.
+Durante su mandato, ha presentado varios proyectos dedicados a la transparencia institucional.
+Ejemplo de este tipo de destello puede ser el destello verde.
+El actual presidente es David Strauss.
+El cambio interior implica cambios de color de beige y marrón a negro.
+El celibato sacerdotal está estrechamente relacionado con el sacerdocio sacramental.
+El clima es tropical, cálido y con grandes variaciones estacionales.
+El club tuvo su sede en Córdoba, Veracruz.
+El concierto fue filmado y lanzado en video.
+El condado recibe su nombre en honor a Andrew Pickens.
+El conde tenía presa en un castillo a una muchacha del pueblo.
+El crecimiento de la población se ha reducido en los últimos años.
+El decano actual es el Dr. Palacio.
+El elenco ya se encuentra grabando la segunda temporada.
+El esfuerzo es en vano: Giovanna huye con su marido.
+El estadio alberga los partidos del F. C. Porto.
+El evento fue organizado por el actor Pierce Brosnan.
+El fruto es una drupa con una sola semilla.
+El grupo audicionó y fueron elegidos para grabar el soundtrack de la película.
+El holotipo procede de Tingo María, Huánuco, Perú.
+El mentón es revocada siempre y amplia boca abierta con dientes y pone verde.
+El municipio es el hogar de importantes comunidades de etnias originarias.
+El museo contiene una gran variedad de objetos medievales de suma importancia.
+El nivel Elemental está compuesto por los grados desde parvulario hasta sexto grado.
+El nivel socioeconómico es medio y no existen centros de salud en la zona.
+El nombre del municipio conmemora esta primera cruz.
+El oso regresa a su hogar y ve el desastre causado por Masha.
+El pago lo recolecta en efectivo el conductor al final del viaje.
+El parte rendido por González Ortega desborda júbilo triunfal.
+El partido obtuvo todos los escaños del legislativo y Lon Nol fue elegido presidente.
+El perro tiene capacidad para saber que actúa en beneficio de la persona.
+El personal administrativo mantuvo a los antiguos burócratas italianos.
+El primer ministro Joseph Muscat se reunió con el presidente Barack Obama varias veces.
+El rodaje tuvo que enfrentarse a muchas dificultades.
+El sector ganadero se destaca por la producción de leche de vaca.
+El segundo es el número de etapas requeridas para obtener la pureza deseada.
+El servicio tiene una frecuencia de una hora y es ofrecido por minibuses.
+El silencio de redonda es su silencio equivalente.
+El son una banda de ninjas sin escrúpulos del espacio exterior.
+El valido tampoco fue del agrado de la nueva reina consorte.
+El verde alude la agricultura y a la esperanza en un brillante futuro.
+Ella es miembro de la Sociedad Matemática Americana.
+En Carabanchel hay una gran diversidad cultural, es un crisol de culturas.
+En Eslovaquia el sistema de calificación depende de la etapa en el sistema educativo.
+En Europa el modelo fue una revolución.
+En cambio, Lotario fue nombrado Duque de Sajonia.
+En el aparcamiento se encuentra con un hombre llamado Reggie que dice conocerlo.
+En el número dedicado al Teatro Real escribió Plácido Domingo.
+En esta pelea Kenny consiguió entrar en el Ultimate Fighter por Dana White.
+En este extremo existe un acceso a una antigua sacristía, hoy muy alterada.
+En la actualidad se encuentra restaurado y se utiliza como albergue juvenil.
+En la universidad estudió arquitectura en vez de las artes plásticas.
+En los siguientes años continuó mejorando su aportación en el equipo.
+En su mayoría fue organizado por Calvin Johnson, fundador del sello discográfico K Records.
+En sus obras se destacaba el tema del amor y el desengaño.
+Entonces ambos acuden a un simposio.
+Entonces ya no se exhibe.
+Entre los muchos graduados en esta escuela, destacan dos premios nobel.
+Es además el punto más al norte de Yukón.
+Es así como surge el caserío de San Luis de La Enramada.
+Es el actual alcalde de la ciudad de Detroit.
+Es el cuarto consecutivo que conquista el campeonato.
+Es el herrero de la aldea.
+Es licenciado en Ciencias Económicas.
+Es llamada así por su forma parecida a la concha.
+Es reconocida por ser de las primeras presentadoras en el periodismo nacional.
+Es un componente fundamental de la Arquitectura Orientada a Servicios.
+Es un medio de promoción muy apropiado para introducir nuevos productos en el mercado.
+Es una especie común y sus poblaciones son estables.
+Es uno de los elementos de la Mezcla de mercadotecnia.
+Es uno de los mayores miembros de la familia de los delfines oceánicos.
+Es usada para calcular la tasa interna de retorno de una inversión.
+Ese mismo verano firma un contrato con su actual club, el Supersport United.
+Esta Hermandad hará su estación de penitencia la noche de Marte Santo.
+Esta es la realización completa del li.
+Esta es la teoría más común del efecto Stroop.
+Esta teoría se concentra en el elemento sorpresa.
+Este Web Show tiene las acciones divididas entre Disney y RoMa Productions.
+Este aeródromo es de propiedad pública.
+Este planeta fue descubierto por el Telescopio espacial Kepler.
+Este segundo es top ventas en España.
+Este valor incluía el ganado, el maíz, la miel y la caña de azúcar.
+Estos dos escaños fueron a parar a los verdes.
+Estudió además el guano y sus propiedades fertilizantes para la agricultura.
+Estudió en la escuela Garrison y la Boston Latin School.
+Está casado con la ex-mujer del periodista y funcionario local, Juan Vega.
+Está enfocada en la mujer actual, inteligente y preparada.
+Está escrito en C y no utiliza ningún lenguaje de programación interpretado.
+Está situado en zona centro-norte del distrito.
+Europeísta convencido, fue miembro del Consejo de Europa.
+Existen diversos factores que pueden conllevar a que un alimento se vuelva peligroso.
+Existen entre ellas varias líneas de fractura.
+Express, que había salido de gira anteriormente como banda de apoyo de Joni Mitchell.
+Fiestas San Pedro, primer fin de semana de Julio.
+Finalmente, Lynch se comprometió con la Universidad de Memphis para continuar su carrera.
+Finalmente, el gráfico fue lanzado semanal y mensual como todas las otras listas.
+Forma parte de Telefe-Fox Sports.
+Forma parte del partido judicial de Soria y de la comarca de Soria.
+Formó parte de las comisiones de Política Interior, Educación, Salud y Presupuesto.
+Fue Ministro, diplomático y parlamentario por el Partido Conservador.
+Fue el sucesor del Principado de Moscú.
+Fue galardonado con la Medalla de San Olaf por el Rey de Noruega.
+Fue hijo de Fermín Espinosa Orozco y María Saucedo Flores.
+Fue profesor y organizador de la Asociación Nacional de Educación.
+Fue una boda doble, con su hermana mayor Luisa y Carlo Emanuele dal Pozzo.
+Gibbons dijo que estaba disponible.
+Grabación, mezcla y masterización de Gerardo Carrillo.
+Grocio comenzó a escribir la obra mientras estaba en prisión en los Países Bajos.
+Grupo Empresarial Ángeles opera en el área de comunicaciones, salud, turismo y finanzas.
+Habita en el Himalaya.
+Haga todo lo que pueda!
+Hanói tiene el índice de desarrollo humano más alto entre las ciudades de Vietnam.
+Hijo de Antonio Baldini, fue profesor de literatura inglesa en la Universidad de Roma.
+Historiador y activista político, fue profesor de historia en enseñanza secundaria.
+Hojas basales ausentes en la floración.
+Ian Crawford, conocido por sus papeles en The Cab, Panic!
+Idea y puesta en escena de Rita Cosentino.
+Integrada por varias especies protegidas, principalmente en el Parque Provincial Loro Hablador.
+Juega de central o lateral izquierdo y actualmente no tiene club.
+Juego basado en el popular serie de animación.
+La Fundación cuenta hoy con sedes en Chile, Argentina, Colombia y Costa Rica.
+La Fundación está compuesta principalmente por jóvenes profesionales o en formación.
+La Ley otorgaba poderes para construir la línea principal y las desviaciones.
+La capital quedó destruida por los bombardeos y desolada por la cantidad de muertos.
+La comedia era una cosa; la tragedia, otra.
+La corona fue rematada por una guirnalda de hojas de laurel.
+La energía generada en la central cubre actualmente el de la demanda del país.
+La escuela entrega Certificados, Licenciatura y Maestría en Administración de Empresas.
+La estación se encuentra localizada en Pasadena, California.
+La filosofía viene siempre ligada con la geopolítica.
+La iglesia presenta una única nave rectangular y ábside semicircular.
+La más antigua bóveda estrellada es la del crucero de la Catedral de Amiens.
+La palabra líquido hace referencia a la flexibilidad de esta tendencia laboral.
+La polinización es por colibríes.
+La producción del material estuvo a cargo de El Chávez y Maikel.
+La propiedad privada de las salitreras de Antofagasta nunca fue puesta en duda.
+La red no estaba disponible en Canadá.
+La reducción biológica de nitrógeno molecular es llevada a cabo únicamente por microorganismos procariotas.
+La sala capitular está situada en la planta tercera.
+La suma total obtenida en cada ciclo o ronda, es entregada a un miembro.
+La tarjeta dura tres horas.
+La victoria es visto como una nueva oportunidad para la raza humana.
+Lacan distingue Lo real de la realidad.
+Las flores van del rosa pálido al intenso.
+Las hembras son más grandes que los machos.
+Las lesiones se extienden en todo el espesor de la corteza.
+Las semillas aplanadas, estrechamente aladas.
+Las tierras y los recursos de agua ambos estaban en una sola mano.
+Licenciado en Letras por la Universidad Nacional de Asunción.
+Lo utilizó el equipo del Deportivo Jalapa de la Primera División.
+Los demás documentos son traducciones de textos griegos.
+Los gastos de la misma corrieron por parte del club.
+Los gobernadores de estas provincias son elegidos cada cuatro años.
+Los instrumentos se hacen cada vez más precisos y sofisticados.
+Los ojos son oscuros y las patas, negras.
+Los otros bloques contenían salas.
+Los yamasee se negaron a entregar a los suyos y mataron a los comerciantes.
+Luego adquirió territorios en el lado italiano de las montañas.
+Maxim desarrolla circuitos integrados para los mercados de la industria, comunicaciones, consumo e informática.
+McNamara comenzó su carrera en Dunfermline como lateral ofensivo.
+Muchas personas con este desorden creen que Gould lo tenía.
+Muestra los hechos desafiantes de la vida.
+Murió de cáncer a los sesenta y seis años.
+Más adelante fue nombrado por Ícaro, un personaje de la mitología griega.
+Más tarde se enamoró y se casó con Ino, la hija de Cadmo.
+Nacido en Londres, Inglaterra, fue estudiante de la Charterhouse School.
+Nació en Lodi, ciudad lombarda del entonces Reino de Italia.
+Nació en Wichita, Kansas.
+No debe secarse ni congelarse porque pierde el aroma.
+No hay señales de los nómadas.
+No obstante, ni así consigue mejorar su situación económica.
+No se le permite el contacto con otros reclusos.
+Nota: Velocidades a falta de confirmación.
+Ofrece un bello mirador sobre las tres torres del edificio.
+Otra actividad importante en la economía de Campamento es la extracción de asbesto.
+Otra distinción radica en el autor.
+Para encontrarse con Santiago Wanderers en semifinales del torneo.
+Perfeccionó el telescopio acromático.
+Pero los ríos más importantes proceden del Himalaya y desembocan por su parte izquierda.
+Pero no se reduce en absoluto a un relato marinero.
+Pese a ser considerado un federal, los invasores no lo persiguieron.
+Posiblemente interrumpió sus estudios para trabajar en la panadería de su padre.
+Posteriormente convalidó sus estudios en París.
+Posteriormente logra convertirse en una piloto exitosa y volar sola en su aeroplano.
+Preocupado por la digitalización de nuestra sociedad, vio su cultura alejarse de lo tangible.
+Presentan una alta susceptibilidad a la erosión.
+Probablemente conservó en su poder, aunque con dificultades, las ciudades de Ur y Nippur.
+Propuso algunos tipos principales de ecosistemas donde vivieron los primeros tetrápodos.
+Puede explotar al calentarse.
+Realmente es un mecanismo de defensa al que se ha acostumbrado.
+Recientes excavaciones arqueológicas han permitido descubrir los restos de la Puerta Sur.
+Richardson, se cree que los parlamentos primitivos tenían tanto una función judicial como legislativa.
+S. de Gabón, W. del Congo, W. de la Rep.
+Salvo en esa canción.
+Se alimentaría principalmente de presas pequeñas y carroña.
+Se conserva en la Galería Morava de Brno, República Checa.
+Se conserva en la santuario de Nuestra Señora de la Caridad.
+Se destaca su buena pegada tanto en pelotas paradas como en movimiento.
+Se disputa sobre cuatro etapas, una de ellas contrarreloj.
+Se distribuye por el extremo noroeste de África, en Marruecos, Argelia y Túnez.
+Se distribuyen en espiral a lo largo de una espiga simple.
+Se elaboran muchas variantes, incluyendo algunas bajas en grasa, sin manteca y de helado.
+Se encuentra a unas dos millas náuticas de Tarawa.
+Se encuentra en la zona de Las Pedrizas.
+Se encuentra generalizada en el bosque esclerófilo seco en suelos arenosos.
+Se encuentran comúnmente en comunidades mexicanas y mexicano-estadounidenses.
+Se localiza en un área famosa por su vida silvestre, incluyendo monos.
+Se notificó de la caída de muchos árboles por todo el país.
+Se puede apreciar cómo se construían las casas en la antigüedad.
+Se trata de un sucedáneo de carne.
+Se trató de la primera carrera guipuzcoana que se disputaba aquel año.
+Según algunas fuentes podría ser el bíblico Monte Sinaí.
+Siendo adoptada de pequeña, Darlin creció en Coral Springs, Florida.
+Silvana Santaella de Venezuela fue proclamada Miss Agua.
+Sin embargo, no pudo evitar el descenso en una dramática última jornada.
+Son conceptos meramente descriptivos, sin ninguna connotación evolutiva.
+Su asesino fue ahorcado y descuartizado.
+Su carrera se vio afectada por los sucesos del periodo napoleónico.
+Su color varía desde el olivo hasta el marrón oscuro con manchas oscuras.
+Su diseño no era ortodoxo.
+Su distribución se ajusta a las habituales de los monasterios cistercienses.
+Su emisión es en euskera y castellano.
+Su fundación se atribuye a navarros de Sangüesa.
+Su herramienta principal es la lógica de primer orden.
+Su masa es al menos igual a la masa de Júpiter.
+Su padre Arturo Lea Place fue asesinado posteriormente.
+Su personaje fue llevado al cine en dos ocasiones.
+Su rango varía según la subespecie en cuestión.
+Su trayectoria artística es muy amplia.
+Suele servirse con verdura y salsa para mojar.
+Sus elementos orbitales indican que puede ser un cometa extinto.
+Sus hábitats naturales son jardines rurales, áreas urbanas y zonas antiguamente boscosas ahora degradadas.
+Sus padres ambos se convirtieron en adictos al opio y cayó en deuda.
+Sólo nos queda el jaleo de una noche que no va a venir.
+Tal curso fue fundamental para la conformación del libro.
+Tan solo unas cuantas horas de flujo pueden producir marcas visibles de erosión.
+Tiene servicios diarios a Alhama-Totana-Lorca-Puerto Lumbreras-Pulpí-Águilas y a Alcantarilla-Murcia.
+Tiene una hermana llamada Paola.
+Tiene una presencia económica importante en la gobernación de Idlib.
+Tienen el cuerpo cubierto de pelos.
+Trabajó como recepcionista de noche antes de su carrera en el entretenimiento para adultos.
+Tras la guerra civil, la producción sigue aumentando.
+Ubicada en la Plaza Gral.
+Un tramo del expediente fue incluso elevado a juicio oral.
+Una encantadora e inofensiva anciana, que siempre está ofreciendo caramelos.
+Una veintena de sus trabajos literarios fueron llevados al cine.
+Usan una cámara llena de solución de amonio para ayudar a la flotación.
+Varias veces campeón con Boca, sobresalió entre muchos grandes jugadores.
+Vive en Madrid pero suele pasar dos noches a la semana en Barcelona.
+Vive en la Cueva de San Ignacio en Manresa, Cataluña.
+Y si lo hace una segunda vez, perderá su miembro.
+Ángel nunca quiso hacerse profesional y en muchas ocasiones no cobraba por sus actuaciones.
+Él va a nacer en este hospital mañana.

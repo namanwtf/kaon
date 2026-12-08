@@ -298,6 +298,8 @@ def build_one(lang, cfg, wf, out_dir, offensive_cache):
     bigrams, starts = {}, []
     if lang == "en":
         bigrams, starts = english_bigrams(entries, flags)
+    else:
+        bigrams, starts = corpus_bigrams(lang, entries, flags)
 
     triples = [(w, entries[w], flags[w]) for w in entries]
     blob = kdic.write_kdic(lang, triples, bigrams or None, starts or None, cased or None)
@@ -420,6 +422,103 @@ def english_bigrams(entries, flags):
             d[w] = max(d.get(w, 0), chat_p(i))
     out = {a: [(b, _enc(p)) for b, p in sorted(d.items(), key=lambda t: -t[1])] for a, d in merged.items() if d}
     return out, starts
+
+
+# Next-word tables of the other languages (from ngrams/<lang>.tsv.gz, see fetch_ngrams.py): the CORPUS_FIRSTS most frequent
+# words of the dictionary may have followers; each keeps its CORPUS_FOLLOWERS most frequent ones and, as in English, the best
+# follower of every further first letter that has at least EXTRA_MIN_SHARE of the word's followers.
+CORPUS_FIRSTS = 12000
+CORPUS_FOLLOWERS = 6
+CORPUS_MIN_COUNT = 2
+CORPUS_STARTERS = 40
+
+
+def never_unprompted_for(lang):
+    """The never-unprompted words of every language (curated/never_unprompted.txt) and those of [lang] in
+    curated/never_unprompted_langs.txt ("lang: words"): no pair or sentence start of the language has them as its next word."""
+    out = set(never_unprompted())
+    for line in load_list(os.path.join(HERE, "curated", "never_unprompted_langs.txt")):
+        key, _, rest = line.partition(":")
+        if key.strip() == lang:
+            out.update(unicodedata.normalize("NFC", w.lower()) for w in rest.split())
+    return out
+
+
+# Sexual words in any language, by their stem (sexual, sexuel, homosexualité, seksualny, pornografía, порно): never a next word of
+# a corpus table (corpus_bigrams), as the sexual words of curated/never_unprompted.txt in English.
+SEXUAL = regex.compile(r"sexu|seksu|σεξ|секс|^porn|^порн|^πορν")
+
+# see corpus_bigrams: a word among this many of the language's most frequent ones is never treated as another language's slur
+OWN_COMMON = 1000
+
+
+def offensive_anywhere():
+    """Every word of every offensive list (offensive/*.txt, NFC, lower case), less the everyday words of UNFLAG."""
+    import glob
+
+    out = set()
+    for p in sorted(glob.glob(os.path.join(HERE, "offensive", "*.txt"))):
+        out.update(unicodedata.normalize("NFC", w.lower()) for w in load_list(p))
+    return out - UNFLAG
+
+
+def merged_counts(lang):
+    """Pairs, totals and sentence starters of the language's corpus tables (ngrams/<lang>.tsv.gz; for Hindi also the
+    Dakshina pairs of the Hindi Wikipedia, hinglish/dakshina_hi_bigrams.tsv.gz)."""
+    import fetch_ngrams
+
+    pairs, totals, starts = fetch_ngrams.read_table(lang)
+    if lang == "hi":
+        import gzip
+
+        extra = {}
+        with gzip.open(os.path.join(HERE, "hinglish", "dakshina_hi_bigrams.tsv.gz"), "rt", encoding="utf-8") as f:
+            for line in f:
+                a, b, n = line.rstrip("\n").split("\t")
+                extra.setdefault(a, {})[b] = int(n)
+        for a, d in extra.items():
+            have = dict(pairs.get(a, []))
+            for b, n in d.items():
+                have[b] = have.get(b, 0) + n
+            pairs[a] = list(have.items())
+            totals[a] = totals.get(a, 0) + sum(d.values())
+    return pairs, totals, starts
+
+
+def corpus_bigrams(lang, entries, flags):
+    """Next-word table from the counts of openly licensed text (fetch_ngrams.py). Both words must be in the dictionary and
+    not offensive, and the next word not on the never-unprompted lists. Empty when the language has no counts."""
+    pairs, totals, starts_raw = merged_counts(lang)
+    if not pairs and not starts_raw:
+        return {}, []
+    ok = {w for w in entries if not flags[w] & kdic.FLAG_OFFENSIVE}
+    ranked = sorted(ok, key=lambda w: (-entries[w], w))
+    # a word on the offensive list of any language is never a next word either (many languages have no list of their own,
+    # and a slur is often borrowed), unless it is one of the language's own most common words ("con" is "with" in Spanish)
+    follower_ok = ok - never_unprompted_for(lang) - (offensive_anywhere() - set(ranked[:OWN_COMMON]))
+    follower_ok = {w for w in follower_ok if not SEXUAL.search(w)}
+    firsts = set(ranked[:CORPUS_FIRSTS])
+    table = {}
+    for a, lst in pairs.items():
+        tot = totals.get(a, 0)
+        if a not in firsts or tot <= 0:
+            continue
+        kept = sorted(((b, c) for b, c in lst if b in follower_ok and b != a and c >= CORPUS_MIN_COUNT), key=lambda t: (-t[1], t[0]))
+        if not kept:
+            continue
+        top = kept[:CORPUS_FOLLOWERS]
+        letters = {b[0] for b, _ in top}
+        for b, c in kept[CORPUS_FOLLOWERS:]:
+            if c / tot < EXTRA_MIN_SHARE:
+                break
+            if b[0] not in letters:
+                top.append((b, c))
+                letters.add(b[0])
+        table[a] = [(b, _enc(c / tot)) for b, c in top]
+    starts_ok = [(w, c) for w, c in starts_raw if w in follower_ok][:CORPUS_STARTERS]
+    n = sum(c for _, c in starts_raw) or 1
+    starts = [(w, _enc(c / n)) for w, c in starts_ok]
+    return table, starts
 
 
 def _enc(p):
