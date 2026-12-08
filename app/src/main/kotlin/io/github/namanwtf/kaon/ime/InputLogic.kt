@@ -136,6 +136,12 @@ class InputLogic(
     private var profile: InputProfile = InputProfile.NONE
 
     private val composing = StringBuilder()
+
+    /**
+     * Changes whenever [composing] is replaced or emptied ([replaceComposing]), not when a letter is added or removed: the
+     * taps of spatial auto-correct ([wordTaps]) belong to one generation, so a word put back or typed anew never inherits them.
+     */
+    private var composingGeneration = 0
     private var candidates: List<Candidate> = emptyList()
 
     /** The last word the user auto-corrected, while backspace can still undo it. */
@@ -296,8 +302,7 @@ class InputLogic(
     }
 
     private fun resetTransientState() {
-        composing.setLength(0)
-        wordTaps?.clear()
+        replaceComposing()
         candidates = emptyList()
         lastAutoCorrect = null
         lastSwipe = null
@@ -363,7 +368,7 @@ class InputLogic(
         }
         spaceAutoInserted = false
         lastSpaceAt = NEVER
-        wordTaps?.onLetter(composing, text)
+        wordTaps?.onLetter(composingGeneration, composing, text)
         composing.append(text)
         ed.setComposingText(composing)
     }
@@ -527,6 +532,17 @@ class InputLogic(
         }
     }
 
+    /**
+     * The composing word becomes [word] (empty: none). The one place, with typing a letter and [deleteFromComposing], where
+     * the composing word changes: a different word, so the taps of the one before are forgotten (a word put back has none).
+     */
+    private fun replaceComposing(word: CharSequence = "") {
+        composing.setLength(0)
+        composing.append(word)
+        composingGeneration++
+        wordTaps?.clear()
+    }
+
     private fun deleteFromComposing(ed: TextEditor) {
         val last = composing.codePointBefore(composing.length)
         composing.setLength(composing.length - Character.charCount(last))
@@ -546,8 +562,7 @@ class InputLogic(
         val tail = ac.corrected + ac.separator
         if (ed.textBefore(tail.length).toString() != tail) return false
         ed.deleteSurroundingText(tail.length, 0)
-        composing.setLength(0)
-        composing.append(ac.typed)
+        replaceComposing(ac.typed)
         ed.setComposingText(composing)
         rejectedWord = ac.typed
         rejectedCorrection = ac.corrected
@@ -751,8 +766,7 @@ class InputLogic(
         val reopened = ed.setComposingRegionBefore(word)
         if (!reopened) ed.deleteSurroundingText(word.length, 0)
         regionPending = reopened
-        composing.setLength(0)
-        composing.append(word)
+        replaceComposing(word)
         if (!reopened) ed.setComposingText(composing)
     }
 
@@ -778,7 +792,7 @@ class InputLogic(
             lastSpaceAt = NEVER
             rejectedWord = null
             if (composing.isNotEmpty()) {
-                composing.setLength(0)
+                replaceComposing()
                 ed.finishComposingText()
             }
             val before = ed.textBefore(DeleteWordLogic.MAX_LOOKBACK)
@@ -980,7 +994,7 @@ class InputLogic(
         pushState(c1, c1, if (composing.isEmpty()) -1 else c1 - composing.length, if (composing.isEmpty()) -1 else c1, base = false)
         ed.batch {
             if (composing.isNotEmpty()) {
-                composing.setLength(0)
+                replaceComposing()
                 ed.finishComposingText()
             }
             if (known && (downRemoved.isNotEmpty() || downLeft.isNotEmpty())) {
@@ -1077,8 +1091,7 @@ class InputLogic(
                     ed.deleteSurroundingText(word.length, 0)
                     ed.setComposingText(word)
                 }
-                composing.setLength(0)
-                composing.append(word)
+                replaceComposing(word)
             }
         }
         regionPending = reopened
@@ -1286,7 +1299,7 @@ class InputLogic(
         var rest = offer.replace
         if (composing.isNotEmpty()) {
             rest -= composing.length
-            composing.setLength(0)
+            replaceComposing()
             ed.setComposingText("")
         }
         if (rest > 0) ed.deleteSurroundingText(rest, 0)
@@ -1313,7 +1326,7 @@ class InputLogic(
             val last = ed.textBefore(1).lastOrNull()
             if (last != null && !last.isWhitespace() && TextUtil.OPENERS.indexOf(last) < 0 && last != '-' && last != '/') ed.commitText(" ")
         }
-        composing.setLength(0)
+        replaceComposing()
         ed.commitText(if (spaceWanted && smartText) "$text " else text)
         spaceAutoInserted = spaceWanted && smartText
         pendingSpaceAfter = null
@@ -1385,7 +1398,7 @@ class InputLogic(
     /** Drops the composing word and everything that depended on where the cursor was (but computes nothing for the new place). */
     private fun forgetPosition(ed: TextEditor) {
         if (composing.isNotEmpty()) {
-            composing.setLength(0)
+            replaceComposing()
             ed.finishComposingText()
         }
         lastAutoCorrect = null
@@ -1418,7 +1431,7 @@ class InputLogic(
         lastWordDeletion = null
         ed.batch {
             if (composing.isNotEmpty()) {
-                composing.setLength(0)
+                replaceComposing()
                 ed.finishComposingText()
             }
             if (lines != 0) {
@@ -1556,8 +1569,7 @@ class InputLogic(
             if (fix != null && fix.text != typed && !loneI) out = fix.text
         }
         val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1).lastOrNull()
-        composing.setLength(0)
-        wordTaps?.clear()
+        replaceComposing()
         if (learns) listener.onWordFinished(typed, asTyped = out == typed, known = out == typed && provider.knowsWord(typed, languageId))
         ed.commitText(out)
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator) else null
@@ -1636,6 +1648,7 @@ class InputLogic(
             // capitalise the sentence itself
             capitaliseSentenceStart = config.autoCapitalise && smartText && profile.inputType and SENTENCE_CAPS != 0,
             taps = if (config.spatialCorrection && typed.isNotEmpty()) wordTaps?.evidence else null,
+            spatial = config.spatialCorrection && wordTaps != null,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }

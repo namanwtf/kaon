@@ -180,20 +180,8 @@ internal object TrieSearch {
                 firstFactor[s] = costs.firstLetterFactor
                 for (j in 0 until n) {
                     val t = typed[j]
-                    var where = Float.NaN
-                    if (taps != null && c != t && folded[s] != typedFold[j]) {
-                        // where the finger landed: the key of c, or (for an accented letter no key types) its base letter's key
-                        var p = taps.penalty(tapOffset + j, c)
-                        var extra = 0f
-                        if (p.isNaN() && folded[s] != c) {
-                            p = taps.penalty(tapOffset + j, folded[s])
-                            extra = costs.accent
-                        }
-                        if (!p.isNaN()) {
-                            where = spatial.cost(p) + extra
-                            if (j == 0) firstFactor[s] = spatial.firstLetterFactor
-                        }
-                    }
+                    val where = if (taps != null && c != t && folded[s] != typedFold[j]) tapCost(taps, tapOffset + j, c, folded[s], costs, spatial) else Float.NaN
+                    if (j == 0 && !where.isNaN()) firstFactor[s] = spatial.firstLetterFactor
                     subCost[s * n + j] = when {
                         c == t -> 0f
                         folded[s] == typedFold[j] -> costs.accent
@@ -267,11 +255,29 @@ internal object TrieSearch {
 }
 
 /**
+ * The cost of reading the typed letter at [index] of [taps] as [c] ([folded]: c without its accent), from where the finger
+ * landed: the key of c, or (for an accented letter no key types) its base letter's key plus [EditCosts.accent]. NaN when the
+ * tap is not known, and the letters decide.
+ */
+internal fun tapCost(taps: TouchEvidence, index: Int, c: Char, folded: Char, costs: EditCosts, spatial: SpatialCosts): Float {
+    var p = taps.penalty(index, c)
+    var extra = 0f
+    if (p.isNaN() && folded != c) {
+        p = taps.penalty(index, folded)
+        extra = costs.accent
+    }
+    return if (p.isNaN()) Float.NaN else spatial.cost(p) + extra
+}
+
+/**
  * Weighted edit distance between two words with the same cost model as the trie search (used for the small
  * in-memory user dictionary). Returns a value above [bound] (not necessarily exact) when the distance exceeds it.
+ * With [taps] (where each letter of [typed] was tapped, from [tapOffset] on), a substituted letter costs what its tap says,
+ * as in the trie search.
  */
 internal fun weightedDistance(
     typed: String, word: String, costs: EditCosts, neighbours: KeyNeighbours, bound: Float,
+    taps: TouchEvidence? = null, tapOffset: Int = 0, spatial: SpatialCosts = SpatialCosts.OFF,
 ): Float {
     val n = typed.length
     val m = word.length
@@ -296,13 +302,16 @@ internal fun weightedDistance(
         var best = cur[0]
         for (j in 1..n) {
             val t = typed[j - 1]
+            val tf = Folding.fold(t)
+            val where = if (taps != null && c != t && cf != tf) tapCost(taps, tapOffset + j - 1, c, cf, costs, spatial) else Float.NaN
             var sc = when {
                 c == t -> 0f
-                cf == Folding.fold(t) -> costs.accent
+                cf == tf -> costs.accent
+                !where.isNaN() -> where
                 neighbours.areNeighbours(c, t) -> costs.adjacentSubstitution
                 else -> costs.substitution
             }
-            if (d == 1 && j == 1) sc *= costs.firstLetterFactor
+            if (d == 1 && j == 1) sc *= if (where.isNaN()) costs.firstLetterFactor else spatial.firstLetterFactor
             var v = prev[j - 1] + sc
             val del = prev[j] + extraD
             if (del < v) v = del

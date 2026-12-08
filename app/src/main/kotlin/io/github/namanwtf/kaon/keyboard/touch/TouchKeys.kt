@@ -49,7 +49,8 @@ class TouchKeys(
 
     /**
      * Where the letters of the word being typed were tapped, for spatial auto-correct ([WordTaps]): told every layout and every
-     * plain tap, whatever [enabled] and [recording] say, and given what was learned per key while [enabled].
+     * plain tap, whatever [enabled] and [recording] say, and given what was learned per key while [enabled], whenever the keys'
+     * edges read the model (at a touch-down, as in 0.1.9).
      */
     var wordTaps: WordTaps? = null
 
@@ -133,8 +134,9 @@ class TouchKeys(
         seenVersion = -1L
         wordTaps?.let {
             it.bind(layout, geometry, variant, keyId)
-            // what was learned for these keys, as the keys' edges use it (read again at the next touch-down)
-            if (enabled && profileName != null) refresh(geometry) else it.clearLearned()
+            // what was learned for these keys comes with the next touch-down, when the keys' edges read the model again (as in
+            // 0.1.9: a layout pass never looks the profile up, which would mark it used)
+            it.clearLearned()
         }
     }
 

@@ -42,6 +42,8 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  * @property capitaliseSentenceStart false where the field or the settings do not capitalise the start of a sentence: the
  *   words offered there with nothing typed (the strip's next words and their top-up, and the flick-up words) stay lower case
  * @property taps where each letter of [composing] was tapped, for spatial auto-correct; null (letters only) is 0.1.9
+ * @property spatial "Use where you tap to correct words" is on: the provider also holds the other enabled languages'
+ *   dictionaries, so that a word of one of them is never corrected because of its taps. False is 0.1.9
  */
 data class SuggestionRequest(
     val composing: String,
@@ -54,6 +56,7 @@ data class SuggestionRequest(
     val careful: Boolean = false,
     val capitaliseSentenceStart: Boolean = true,
     val taps: TouchEvidence? = null,
+    val spatial: Boolean = false,
 )
 
 /**

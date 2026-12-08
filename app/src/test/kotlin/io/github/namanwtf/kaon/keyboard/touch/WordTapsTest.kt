@@ -48,12 +48,15 @@ class WordTapsTest {
         time += 500
     }
 
-    /** A tap [dx] key widths right of the centre of [key], then the typing logic adds its letter to [word]. */
-    private fun GestureRig.type(w: WordTaps, word: StringBuilder, key: Int, dx: Float = 0f) {
+    /**
+     * A tap [dx] key widths right of the centre of [key], then the typing logic adds its letter to [word] (of the typing
+     * logic's word generation [generation]).
+     */
+    private fun GestureRig.type(w: WordTaps, word: StringBuilder, key: Int, dx: Float = 0f, generation: Int = 0) {
         val r = rect(key)
         tapAt(r.exactCenterX() + dx * r.width(), r.exactCenterY())
         val text = shown.keys[key].text
-        w.onLetter(word, text)
+        w.onLetter(generation, word, text)
         word.append(text)
     }
 
@@ -86,17 +89,17 @@ class WordTapsTest {
         val word = StringBuilder()
         r.type(w, word, r.key("t"))
         // a long-press letter, a flick or a swipe: no tap was reported for it
-        w.onLetter(word, "é")
+        w.onLetter(0, word, "é")
         word.append("é")
         assertTrue(w.evidence.penalty(1, 'e').isNaN())
         // a tap on a key that is not a letter (the shift) types no letter of the word
         r.tapAt(r.centre(r.shown.keys.indexOfFirst { it.type == KeyType.SHIFT }).first, r.centre(r.shown.keys.indexOfFirst { it.type == KeyType.SHIFT }).second)
-        w.onLetter(word, "x")
+        w.onLetter(0, word, "x")
         word.append("x")
         assertTrue(w.evidence.penalty(2, 'z').isNaN())
         // a tapped letter whose key typed something else (the logic was told another letter) is not taken for it
         r.tapAt(r.centre(r.key("q")).first, r.centre(r.key("q")).second)
-        w.onLetter(word, "a")
+        w.onLetter(0, word, "a")
         assertTrue(w.evidence.penalty(3, 's').isNaN())
         assertEquals(1, w.tapsInWord)
     }
@@ -108,13 +111,21 @@ class WordTapsTest {
         val word = StringBuilder()
         r.type(w, word, r.key("c"))
         r.type(w, word, r.key("a"))
-        // the logic replaced the word by another one (a swipe, a word put back) and goes on typing it
+        // the logic replaced the word by another one (a swipe, a word put back: a new generation) and goes on typing it
         val other = StringBuilder("dog")
-        r.type(w, other, r.key("s"))
+        r.type(w, other, r.key("s"), generation = 1)
         assertEquals(4, w.evidence.length)
         assertEquals("dogs", (0 until 4).map { w.evidence.letterAt(it) }.joinToString(""))
         assertTrue(w.evidence.penalty(0, 'c').isNaN())
         assertEquals(0f, w.evidence.penalty(3, 's'))
+        // the same letters put back are another word too: "od" typed with the d on the edge of f, then an "od" put back
+        val od = StringBuilder()
+        r.type(w, od, r.key("o"), generation = 2)
+        r.type(w, od, r.key("d"), dx = 0.45f, generation = 2)
+        assertEquals(2, w.tapsInWord)
+        r.type(w, StringBuilder("od"), r.key("s"), generation = 3)
+        assertTrue(w.evidence.penalty(1, 'f').isNaN(), "the put-back d has no tap")
+        assertEquals(1, w.tapsInWord)
     }
 
     @Test
@@ -135,7 +146,8 @@ class WordTapsTest {
         word = StringBuilder()
         r.type(w, word, left, dx = 0.45f)
         assertTrue(w.evidence.penalty(0, 'f') < w.evidence.penalty(0, 'h'))
-        // a fold mid-word (the whole keyboard again): the taps stay, placed on the same letters
+        // the view laid out again mid-word without the word ending (here the split switched off on the view itself; in the
+        // keyboard a fold or the split setting restarts the input, which ends the word): the taps stay, on the same letters
         r.view.setSplit(false)
         r.layoutView()
         assertEquals(1, w.tapsInWord)
@@ -179,5 +191,39 @@ class WordTapsTest {
         assertTrue(w.usesLearned)
         t.enabled = false
         assertFalse(w.usesLearned)
+    }
+
+    @Test
+    fun aLayoutPassLeavesTheModelAsItWas() {
+        var day = 20000L
+        val model = TouchModel { day }
+        val r = rig(split = false, widthPx = 1080)
+        val (t, w) = attach(r, model)
+        t.recording = true
+        repeat(6) {
+            for (c in "the") {
+                val rc = r.rect(r.key(c.toString()))
+                r.tapAt(rc.exactCenterX(), rc.exactCenterY() + 0.3f * rc.height())
+            }
+            t.onWordEnded("the", asTyped = true, known = true)
+            w.clear()
+        }
+        t.onInputFinished()
+        model.profile("another keyboard")
+        val names = model.profileNames
+        val version = model.version
+        assertEquals(2, names.size)
+        // days later, pages shown and laid out again without a touch: the model is not looked up (no ageing, no change of
+        // which profile was used last), as in 0.1.9, whatever spatial auto-correct does
+        day += 30
+        r.showLayer(io.github.namanwtf.kaon.keyboard.LayerKind.SYMBOLS1)
+        r.showLayer(io.github.namanwtf.kaon.keyboard.LayerKind.LETTERS)
+        r.layoutView()
+        assertEquals(names, model.profileNames)
+        assertEquals(version, model.version)
+        assertFalse(w.usesLearned)
+        // the next touch-down reads it, as it always did, and the word's taps get the learned shapes
+        r.tapAt(r.centre(r.key("a")).first, r.centre(r.key("a")).second)
+        assertTrue(w.usesLearned)
     }
 }

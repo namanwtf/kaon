@@ -14,13 +14,17 @@ word being typed, each letter's tap as an offset from the centre of the key that
 It is fed by `TouchKeys.onTap`, which already sees every plain tap with the key it hit. The keys are whatever layout is drawn:
 the full keyboard, the split halves (both copies of the keys in the middle), one-handed, with or without the number row, the
 letter pages of every language. A key is named by its `touchKeyId` under the current `geometryVariant` (see
-[BIG_SCREENS.md](BIG_SCREENS.md)), so a fold or a switch to the split keyboard mid-word keeps the taps already made. Pages
-with fewer than ten letter keys (symbols, the number pad) judge nothing.
+[BIG_SCREENS.md](BIG_SCREENS.md)), so a relayout of the view that keeps the word (the shift page, a new measure) keeps the
+taps already made. A fold, a rotation or switching the split keyboard on or off restarts the input, which ends the word and
+its taps. Pages with fewer than ten letter keys (symbols, the number pad) judge nothing.
 
 A letter is paired with a tap only if the tap typed exactly that one letter. Letters that come any other way (swiped, flicked
-up, long-pressed for an accent, pasted, picked from the bar, typed by a hardware keyboard) have no tap, and are judged by
-their letters alone, as before. Backspace forgets the taps of the letters it removes; a finished word, a moved cursor or a
-new field forgets them all.
+up, long-pressed for an accent, pasted, typed by a hardware keyboard) have no tap, and are judged by their letters alone, as
+before. Backspace forgets the taps of the letters it removes. Every other change of the word goes through one place in the
+typing logic (`InputLogic.replaceComposing`), which forgets all of its taps and starts a new word generation: a finished
+word, a word picked from the bar or from a personal entry, a word deleted by a swipe or the delete slide, a moved cursor, an
+undone correction, a new field. A word put back for editing (backspace into it) has no taps, and `WordTaps` drops taps of an
+older generation rather than matching letters.
 
 **Judging (prediction).** `TapPositions` (`prediction/.../TapPositions.kt`) holds the key centres and sizes (fixed arrays, no
 allocation per key press) and answers, for the letter at position *i* and another letter *c*:
@@ -29,8 +33,9 @@ allocation per key press) and answers, for the letter at position *i* and anothe
 
 with L a 2-D Gaussian around each key, in key units: spread 0.4 key widths across and 0.4 key heights down. With *Learn how
 you type* on and something learned, each key's centre moves by its learned offset and its spread follows its learned spread
-(`TouchKeys.refresh` passes them on; the learned spread is scaled so that an untrained key gets the default 0.4). With the
-setting off or nothing learned, every key uses the plain shape. Of several keys that type `c` (a split keyboard's two `g`
+(`TouchKeys.refresh` passes them on at the next touch-down, when the keys' edges read the model as they always did; a layout
+pass never looks the model up. The learned spread is scaled so that an untrained key gets the default 0.4). With *Learn how
+you type* off or nothing learned, every key uses the plain shape. Of several keys that type `c` (a split keyboard's two `g`
 keys) the one nearest the tap counts.
 
 The search (`TrieSearch.fuzzy`) is the same edit-distance search as before: one wrong, missed or extra letter, or two
@@ -40,25 +45,32 @@ when its tap is known:
     cost = clamp(penalty x weight / (ln 10 x costWeight), 0.05, 1.2)
 
 so that a tap ten times likelier on the other key counts as much as a word ten times more frequent (`weight` 1, Bayes as it
-stands). For the first letter that cost is multiplied by 1.5 (letters alone use a larger factor there; a tap is evidence,
-but the first letter decides which words are searched at all). A missed or extra letter and a swap keep their letter
-costs: a tap position says nothing about a letter that was not typed.
+stands). For the first letter that cost is multiplied by 1.5, the same factor letters alone use there (people rarely get the
+first letter wrong; with 1.0 the tuning split had a third more false corrections). A missed or extra letter and a swap keep
+their letter costs: a tap position says nothing about a letter that was not typed. The user's learned words are judged by
+the same taps as the dictionary's words (`UserDictionary.nearWords`), so a learned word is not outranked because only the
+dictionary's words had them.
 
 **Deciding.** The decision to auto-correct is the same one as before (`PredictionEngine.decideAutoCorrect`): the best
 candidate must be a correction, within the word's edit budget, frequent enough, and ahead of the next candidate by the
-margin; names, words of other enabled languages, *Careful auto-correct*, learned words and undone corrections stop it as
-before. One rule is added: a correction is **spatially sure** when every letter it changes has a tap and those changes
-together cost at most 0.3. A sure correction may fix a two-letter word ("od" to "of", "tp" to "to"), may give a word as
-rare as Zipf 2.5 (instead of 3.8), and *Careful auto-correct* counts it as a likely slip (it counts any slip to a
-neighbouring key as likely except on the first letter). A word that is valid as typed is never changed by this rule.
+margin; capitalised words mid-sentence, learned words and the other guards stop it as before, and with *Careful
+auto-correct* on so do words of the other enabled languages and undone corrections. One rule is added: a correction is
+**spatially sure** when every letter it changes has a tap and those changes together cost at most 0.1, which with the
+default spread is a tap within about a tenth of a key of the edge it shares with the other key (0.41 of the way from the
+centre of its key towards the other key's centre, for a key beside it). A sure correction may fix a two-letter word ("od"
+to "of", "tp" to "to"), may give a word as rare as Zipf 2.5 (instead of 3.8), and *Careful auto-correct* counts it as a
+likely slip (it counts a slip to a neighbouring key as likely except on the first letter). Never sure: a word that is valid
+as typed, in the main language, as a learned word, or in **any other enabled language**. For that last check the keyboard
+holds the other enabled languages' dictionaries (same script, as *Careful auto-correct* does) while this setting is on,
+even with *Careful auto-correct* off; there they are read for this check only and change nothing else.
 
 The taps are only used if they spell the word that is being judged, one for one; if anything got out of step, the letters
 alone decide.
 
 ## Privacy
 
-The tap positions are held in memory for the word being typed and forgotten when it is finished, deleted or left. They are
-never written anywhere, never learned from, and never leave the phone. *Learn how you type* stores what it always stored
+The tap positions are held in memory for the word being typed and forgotten when the word is finished, deleted, replaced or
+left (backspace forgets the removed letters' taps; a word put back for editing has none). They are never written anywhere, never learned from, and never leave the phone. *Learn how you type* stores what it always stored
 (per-key offsets and counts, encrypted, [PRIVACY.md](PRIVACY.md)); this feature only reads it, and adds nothing to it in
 any field, incognito or not.
 
@@ -69,10 +81,12 @@ On a tuning split that the bench never measures: 300 other Common Voice sentence
 drawn from the same pool as the held-out text but excluding every held-out sentence; one French sentence was dropped after
 the draw for a word the repository does not carry, so French has 299). The search is `SpatialTuning`
 (`app/src/test/kotlin/io/github/namanwtf/kaon/bench/SpatialTuning.kt`): the auto-correct part of the bench, on the tuning
-split only, for each line of a grid. Hinglish was not tuned on at all.
+split only, for each line of a grid. Hinglish was not tuned on at all. The held-out text was never used to choose anything.
 
 Sum of the committed word error rate at n1, n2 and n3 over the three tuning languages (lower is better), and of the false
-corrections (right words changed, %):
+corrections at clean, n1, n2 and n3 (right words changed, %).
+
+First, the shape and the costs, without the spatially sure rule (run while French still had 300 sentences):
 
 | setting | WER sum | false corrections sum |
 |---|---|---|
@@ -80,20 +94,32 @@ corrections (right words changed, %):
 | spread 0.3, first letter x1.0 | 71.81 | 1.24 |
 | spread 0.4, first letter x1.0 | 69.58 | 1.33 |
 | spread 0.5, first letter x1.0 | 71.70 | 1.55 |
-| spread 0.4, first letter x1.5 | 69.45 | 1.00 |
+| **spread 0.4, first letter x1.5 (chosen)** | **69.45** | **1.00** |
 | ... with spread 0.35 | 69.89 | 0.95 |
 | ... with weight 0.8 / 1.2 | 69.41 / 69.57 | 0.96 / 1.00 |
 | ... with min cost 0.1, max cost 1.5 | 69.70, 69.38 | 1.00, 1.04 |
 | ... with spread 0.35 down | 69.45 | 1.00 |
 | ... with a larger margin (1.2) | 72.12 | 0.82 |
-| ... and spatially sure at 0.3, Zipf 3.0 | 59.85 | 1.00 |
-| ... sure at 0.2 / 0.5, Zipf 3.0 | 61.05 / 58.66 | 1.00 / 1.00 |
-| **... sure at 0.3, Zipf 2.5 (chosen)** | **57.45** | **1.00** |
-| ... sure at 0.3, Zipf 3.5 | 64.17 | 1.00 |
-| ... sure at 0.5, Zipf 2.5 / 2.0 | 56.01 / 55.86 | 1.09 / 1.09 |
-| ... sure at 0.8, Zipf 2.5 | 55.09 | 1.23 |
 
-The chosen line is the last one whose false corrections do not rise above the letters-only line.
+Then the spatially sure rule, as shipped (never for a word of another enabled language; French with 299 sentences, so the
+letters-only line reads a little differently):
+
+| setting | WER sum | false corrections sum |
+|---|---|---|
+| letters only (as 0.1.9) | 88.77 | 0.91 |
+| spread 0.4, first letter x1.5, no sure rule | 70.04 | 0.90 |
+| ... sure at 0.06, Zipf 2.5 | 65.55 | 0.90 |
+| **... sure at 0.1, Zipf 2.5 (chosen)** | **63.36** | **0.90** |
+| ... sure at 0.15, Zipf 2.5 | 61.36 | 0.90 |
+| ... sure at 0.2, Zipf 2.5 | 60.48 | 0.90 |
+| ... sure at 0.3, Zipf 2.5 | 58.79 | 0.90 |
+| ... sure at 0.1 / 0.15, Zipf 3.0 | 64.68 / 63.16 | 0.90 / 0.90 |
+
+On the tuning split the false corrections are the same at every threshold from 0.06 to 0.3, and a larger threshold fixes
+more. 0.1 was chosen anyway, for what "sure" should mean: at 0.3 a tap a quarter of a key from the centre counted as sure,
+and short words of another language one key from an English word were corrected that way ("ik" to "ok" with Dutch on). A
+simulated finger does not show that kind of harm, so the threshold is the stricter one, at a cost of about 4.6 points of the
+WER sum against 0.3.
 
 ## Results (held-out bench text)
 
@@ -104,30 +130,38 @@ bench's tap noise levels ([BENCHMARK.md](BENCHMARK.md)).
 | corpus | level | WER before -> after | fixed before -> after | false corrections before -> after |
 |---|---|---|---|---|
 | en (Kaon text) | n1 | 1.03 -> 0.64 | 66.2 -> 78.9 | 0.00 -> 0.00 |
-| | n2 | 12.56 -> 6.56 | 55.1 -> 76.6 | 0.00 -> 0.00 |
-| | n3 | 5.23 -> 1.54 | 43.8 -> 83.4 | 0.00 -> 0.00 |
+| | n2 | 12.56 -> 7.29 | 55.1 -> 74.0 | 0.00 -> 0.00 |
+| | n3 | 5.23 -> 1.71 | 43.8 -> 81.6 | 0.00 -> 0.00 |
 | | clean | 0.00 -> 0.00 | | 0.00 -> 0.00 |
-| en (Common Voice) | n1 | 1.26 -> 0.69 | 55.8 -> 76.8 | 0.06 -> 0.06 |
-| | n2 | 14.96 -> 8.52 | 50.4 -> 71.7 | 0.04 -> 0.00 |
-| | n3 | 5.69 -> 2.00 | 34.1 -> 77.3 | 0.06 -> 0.06 |
+| en (Common Voice) | n1 | 1.26 -> 0.86 | 55.8 -> 70.5 | 0.06 -> 0.06 |
+| | n2 | 14.96 -> 9.64 | 50.4 -> 68.0 | 0.04 -> 0.00 |
+| | n3 | 5.69 -> 2.26 | 34.1 -> 74.2 | 0.06 -> 0.06 |
 | | clean | 0.06 -> 0.03 | | 0.06 -> 0.03 |
 | Hinglish | n1 | 0.58 -> 0.44 | 42.9 -> 57.1 | 0.00 -> 0.00 |
-| | n2 | 14.85 -> 10.04 | 45.7 -> 63.3 | 0.00 -> 0.00 |
-| | n3 | 5.82 -> 3.20 | 36.5 -> 65.1 | 0.00 -> 0.00 |
+| | n2 | 14.85 -> 10.33 | 45.7 -> 62.2 | 0.00 -> 0.00 |
+| | n3 | 5.82 -> 3.35 | 36.5 -> 63.5 | 0.00 -> 0.00 |
 | | clean | 0.00 -> 0.00 | | 0.00 -> 0.00 |
-| de (Common Voice) | n1 | 4.03 -> 3.04 | 46.1 -> 59.3 | 0.13 -> 0.10 |
-| | n2 | 26.30 -> 20.07 | 37.2 -> 52.2 | 0.05 -> 0.16 |
-| | n3 | 9.48 -> 6.11 | 29.7 -> 54.7 | 0.10 -> 0.07 |
+| de (Common Voice) | n1 | 4.03 -> 3.25 | 46.1 -> 56.4 | 0.13 -> 0.10 |
+| | n2 | 26.30 -> 20.88 | 37.2 -> 50.3 | 0.05 -> 0.16 |
+| | n3 | 9.48 -> 6.47 | 29.7 -> 52.0 | 0.10 -> 0.07 |
 | | clean | 0.12 -> 0.09 | | 0.12 -> 0.09 |
-| fr (Common Voice) | n1 | 2.01 -> 1.37 | 41.2 -> 61.8 | 0.19 -> 0.19 |
-| | n2 | 17.13 -> 11.74 | 40.8 -> 59.5 | 0.13 -> 0.09 |
-| | n3 | 6.04 -> 3.38 | 36.7 -> 65.9 | 0.17 -> 0.24 |
+| fr (Common Voice) | n1 | 2.01 -> 1.46 | 41.2 -> 58.8 | 0.19 -> 0.19 |
+| | n2 | 17.13 -> 12.80 | 40.8 -> 55.8 | 0.13 -> 0.09 |
+| | n3 | 6.04 -> 3.60 | 36.7 -> 63.3 | 0.17 -> 0.20 |
 | | clean | 0.21 -> 0.24 | | 0.21 -> 0.24 |
+
+False corrections summed over all 20 lines: 1.32 before, 1.28 after. Three lines rise: German n2 (+0.11 point), French clean (+0.03)
+and French n3 (+0.03); six fall, eleven stay. Typed valid words kept as typed fall a little
+where the taps make a real-word slip worth correcting (German n2 98.7 -> 97.5 %, the others by 0.4 point or less).
 
 Keystroke savings move by about +0.1 point in every language (en 40.1 -> 40.2 %, Common Voice English 34.5 -> 34.6 %,
 Hinglish 37.3 -> 37.4 %, de 29.7 -> 29.8 %, fr 27.5 -> 27.6 %): the prediction runs now tap each letter in the middle of its
-key, which makes the typed letters a little surer. The bar's question per key costs about 5 % more CPU at p50 on the
-desktop JVM (same machine, same run settings: en Common Voice 79 -> 83 µs, de 105 -> 112 µs; p95 within 4 %).
+key, which makes the typed letters a little surer. The bar's question per key costs more CPU on the desktop JVM (same
+machine, same run settings): en Common Voice p50 79 -> 81 µs and p95 779 -> 793 µs, en Kaon text 81 -> 88 / 690 -> 713 µs,
+de 105 -> 118 / 883 -> 989 µs, fr 91 -> 94 / 842 -> 902 µs, Hinglish 78 -> 86 / 776 -> 821 µs. On the emulator
+(`BenchTimingTest`, E2E log) the same questions with taps cost more at p95 than without (see the E2E log line "with taps").
+With the setting on and another language enabled, that language's dictionary is held too (about 0.6 to 1.4 MB of memory each, at most
+three).
 
 ## Limits
 
@@ -135,12 +169,16 @@ desktop JVM (same machine, same run settings: en Common Voice 79 -> 83 µs, de 1
   A real hand is not a Gaussian; how much of the gain holds on a phone needs real typing.
 * Only a substituted letter is judged by its tap. A missed letter, an extra letter or two swapped letters keep their letter
   costs.
-* When the keys change under a word (a fold, the split keyboard switched on, another letter page), each tap is put back on
-  the key with the same name, or else on the first key of the same letter, keeping its place on the key. On a page with
-  fewer than ten letter keys (symbols) nothing is judged by position.
-* Auto-correct still never changes a word that is valid as typed unless it was already allowed to (a rare valid word and a
-  much more frequent correction); a slip that spells another real word mostly stays.
-* German compounds stay the hardest case (20 % of words wrong at n2 after correction).
+* When the view lays the keys out again under a word without ending it, each tap is put back on the key with the same
+  name, or else on the first key of the same letter, keeping its place on the key. A fold, a rotation or switching the split
+  keyboard ends the word first. On a page with fewer than ten letter keys (symbols) nothing is judged by position.
+* The rule for a word that is valid as typed is unchanged (only a rare valid word with a much more frequent correction, and
+  never by the sure rule), but the taps make such a correction win more often; a slip that spells another real word mostly
+  stays.
+* With *Careful auto-correct* off, the other enabled languages only block the sure rule. As in 0.1.9 they do not stop an
+  ordinary correction, so a longer word of such a language one key from a frequent word of the main one can still be
+  corrected.
+* German compounds stay the hardest case (21 % of words wrong at n2 after correction).
 * The learned shapes follow *Learn how you type*: with it off, every key has the same plain shape.
 
 ## What to check on a real phone

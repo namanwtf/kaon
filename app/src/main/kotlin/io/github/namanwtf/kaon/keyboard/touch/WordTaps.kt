@@ -18,14 +18,15 @@ import io.github.namanwtf.kaon.prediction.TouchEvidence
  *
  * **Taps.** The keyboard view reports each plain tap ([onTap]: the touch went down and up on the same key) just before the key
  * types its letter; the typing logic then says which letter of the word that was ([onLetter]). A tap is kept as its key's id and
- * where on that key it landed (in key widths and heights from its centre), so a relayout during the word (a fold, the shift
- * page) keeps it. A letter that came any other way (a long press, a flick, a slide onto another key, a swipe, a paste) has no
+ * where on that key it landed (in key widths and heights from its centre), so a relayout of the view that keeps the word (the
+ * shift page, a new measure) keeps it. A fold or a switch to the split keyboard restarts the input, which ends the word. A letter that came any other way (a long press, a flick, a slide onto another key, a swipe, a paste) has no
  * tap and is judged by the letters alone, as before.
  *
  * **Learned shape.** With "Learn how you type" on and something learned for this keyboard, [TouchKeys] gives each key the offset
  * and spread its taps have ([setLearned]); otherwise every key is centred on itself.
  *
- * Privacy: the positions are kept in memory only, for the word being typed, and dropped when it ends ([clear]); nothing here is
+ * Privacy: the positions are kept in memory only, for the word being typed, and dropped when the word ends, is deleted or is
+ * replaced in any way ([clear], and a new generation in [onLetter]); a word put back for editing has none. Nothing here is
  * ever written anywhere. Main thread only; nothing here allocates on a key press.
  */
 class WordTaps {
@@ -51,6 +52,9 @@ class WordTaps {
     private val dx = FloatArray(MAX_WORD)
     private val dy = FloatArray(MAX_WORD)
     private var length = 0
+
+    /** The typing logic's generation of the word these letters belong to ([onLetter]). */
+    private var wordGeneration = 0
 
     // ---- the tap reported last, until the letter it typed arrives ----
     private var pendingId = -1
@@ -150,22 +154,23 @@ class WordTaps {
     }
 
     /**
-     * The typing logic adds [text] to the word, which was [word] before it. One letter that the last tap's key types takes that
-     * tap; anything else has none.
+     * The typing logic adds [text] to the word, which was [word] before it. [generation] is the word's generation in the typing
+     * logic, which changes whenever the word is replaced or emptied: taps of another generation belong to another word and are
+     * dropped, and letters this record has not seen (a word put back, a swiped word) have no tap. One letter that the last
+     * tap's key types takes that tap; anything else has none.
      */
-    fun onLetter(word: CharSequence, text: CharSequence) {
+    fun onLetter(generation: Int, word: CharSequence, text: CharSequence) {
         val tapped = pendingId >= 0 && text.length == 1 && text[0].lowercaseChar() == pendingLetter
         val id = pendingId
         pendingId = -1
+        if (generation != wordGeneration) {
+            wordGeneration = generation
+            length = 0
+            positions.clearTaps()
+        }
         val at = word.length
         if (at >= MAX_WORD) return
         if (at < length) truncate(at)
-        // the word changed some other way under its taps (a swipe, a word put back for editing): those letters have no tap
-        for (i in 0 until length) if (letter[i] != word[i].lowercaseChar()) {
-            length = i
-            positions.setLength(i)
-            break
-        }
         for (i in length until at) {
             letter[i] = word[i].lowercaseChar()
             keyId[i] = -1
@@ -203,7 +208,7 @@ class WordTaps {
         pendingId = -1
     }
 
-    /** The word ended or the field changed: its taps are forgotten. */
+    /** The word ended, was deleted or replaced, or the field changed: its taps are forgotten. */
     fun clear() {
         length = 0
         pendingId = -1

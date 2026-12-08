@@ -306,7 +306,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val AUTO_CORRECT = true
         const val CAREFUL_CORRECTION = false
 
-        /** On: the bench's tuning split and held-out text both correct far more slips with no more false corrections (docs/AUTOCORRECT.md). */
+        /**
+         * On: on the bench's tuning split and held-out text it fixes far more slips; false corrections, summed over every
+         * language and noise level, stay level (held-out 1.32 -> 1.28 %), a few rise by up to 0.11 point (docs/AUTOCORRECT.md).
+         */
         const val SPATIAL_CORRECTION = true
         const val SUGGESTIONS = true
         const val DOUBLE_SPACE_PERIOD = true

@@ -54,13 +54,17 @@ class SpatialCorrectionTest {
     @Test
     fun aTapBetweenTwoKeysPicksTheWordTheLanguageModelPrefers() {
         // the tap lands where t, y and g meet: closest to g (it typed "gap", not a word here), as far from t as from y
+        // (auto-correct as shipped: Careful auto-correct off. With it on, a short word's first letter is only corrected when
+        // its tap is right at the edge, which this one is not)
+        val plain = PredictionConfig(slipGuards = false)
         val tap = keys().word(at('g', 0f, -0.5f), at('a'), at('p'))
-        val tapFirst = engine(dict("tap" to 5.0f, "yap" to 3.9f)).predict("gap", null, 3, false, tap, 0)
+        val tapFirst = engine(dict("tap" to 5.0f, "yap" to 3.9f), plain).predict("gap", null, 3, false, tap, 0)
         assertEquals("tap", tapFirst.suggestions[0].text)
         assertEquals("tap", tapFirst.autoCorrect?.text)
-        val yapFirst = engine(dict("tap" to 3.9f, "yap" to 5.0f)).predict("gap", null, 3, false, tap, 0)
+        val yapFirst = engine(dict("tap" to 3.9f, "yap" to 5.0f), plain).predict("gap", null, 3, false, tap, 0)
         assertEquals("yap", yapFirst.suggestions[0].text)
         assertEquals("yap", yapFirst.autoCorrect?.text)
+        assertEquals("yap", engine(dict("tap" to 3.9f, "yap" to 5.0f)).predict("gap", null, 3, false, tap, 0).suggestions[0].text)
     }
 
     @Test
@@ -177,12 +181,29 @@ class SpatialCorrectionTest {
         // the d was tapped on its edge towards f: "of"
         val edge = keys().word(at('o'), at('d', 0.45f))
         assertEquals("of", e.predict("od", null, 3, false, edge, 0).autoCorrect?.text)
-        // the d was tapped in its middle: the taps do not say f, so it stays
+        // the d was tapped in its middle, or a quarter of a key towards f: the taps do not say f, so it stays
         val middle = keys().word(at('o'), at('d'))
         assertNull(e.predict("od", null, 3, false, middle, 0).autoCorrect)
+        val quarter = keys().word(at('o'), at('d', 0.25f))
+        assertNull(e.predict("od", null, 3, false, quarter, 0).autoCorrect)
         // off: as before
         val off = PredictionEngine(listOf(dict("get" to 4.6f)), null, qwerty, PredictionConfig(spatialSureCost = 0f))
         assertNull(off.predict("od", null, 3, false, edge, 0).autoCorrect)
+    }
+
+    @Test
+    fun aLearnedWordIsJudgedByTheTapsAsADictionaryWordIs() {
+        // "gwt": the w was tapped on its edge towards e (the dictionary's "get"), the t on its edge towards y (the learned "gwy")
+        val user = UserDictionary(true) { 20000L }
+        repeat(40) { user.learnTypedWord("gwy", knownInDictionary = false) }
+        val d = dict("get" to 5.5f)
+        val e = PredictionEngine(listOf(d), user, qwerty)
+        val tap = keys().word(at('g'), at('w', 0.45f), at('t', 0.45f))
+        val p = e.predict("gwt", null, 3, false, tap, 0)
+        // both slips are shown by the taps alike, and the user's word is the more frequent one
+        assertEquals("gwy", p.suggestions[0].text, p.suggestions.joinToString { "${it.text} ${it.score}" })
+        val score = { w: String -> p.suggestions.first { it.text == w }.score }
+        assertTrue(score("gwy") > score("get"))
     }
 
     @Test

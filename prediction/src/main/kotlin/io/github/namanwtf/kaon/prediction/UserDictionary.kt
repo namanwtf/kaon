@@ -424,15 +424,21 @@ class UserDictionary(
             .take(limit)
     }
 
-    /** Learned words that could be corrections of [typed]: same length +-2 and not obviously different. */
+    /**
+     * Learned words that could be corrections of [typed]: same length +-2 and not obviously different. With [taps] (where each
+     * letter of [typed] was tapped, from [tapOffset] on) a substituted letter costs what its tap says, as for dictionary words.
+     */
     @Synchronized
-    fun nearWords(typed: String, bound: Float, costs: EditCosts, neighbours: KeyNeighbours): List<Pair<UserWord, Float>> {
+    fun nearWords(
+        typed: String, bound: Float, costs: EditCosts, neighbours: KeyNeighbours,
+        taps: TouchEvidence? = null, tapOffset: Int = 0, spatial: SpatialCosts = SpatialCosts.OFF,
+    ): List<Pair<UserWord, Float>> {
         if (words.isEmpty()) return emptyList()
         val today = clock()
         val out = ArrayList<Pair<UserWord, Float>>()
         for ((k, e) in words) {
             if (e.inDictionary || kotlin.math.abs(k.length - typed.length) > 2) continue
-            val d = weightedDistance(typed, k, costs, neighbours, bound)
+            val d = weightedDistance(typed, k, costs, neighbours, bound, taps, tapOffset, spatial)
             if (d <= bound) out.add(toUserWord(k, e, today) to d)
         }
         return out

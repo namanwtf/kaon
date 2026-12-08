@@ -61,13 +61,17 @@ class KdicSuggestionProvider(
         val othersSig: String,
         val user: UserDictionary,
         val config: PredictionConfig,
+        /** The other enabled languages' dictionaries this engine was built with (see [OthersPlan]). */
+        val others: List<KdicDictionary>,
     ) {
         /**
          * The engine of 0.1.5: no guards, no memory of undone corrections, no recent-word boost, no other languages. Used while
          * the user's "Careful auto-correct" setting is off. Built on first use (it shares the dictionary and the learned words).
+         * The other languages' dictionaries, held only while spatial auto-correct is on, only stop a correction its taps make
+         * sure from changing a word of one of them.
          */
         val plain: PredictionEngine by lazy {
-            PredictionEngine(listOf(dictionary), user, keys, config.copy(slipGuards = false, honourReverted = false))
+            PredictionEngine(listOf(dictionary), user, keys, config.copy(slipGuards = false, honourReverted = false), spatialGuards = others)
         }
     }
 
@@ -77,6 +81,10 @@ class KdicSuggestionProvider(
      */
     @Volatile
     private var careful = false
+
+    /** "Use where you tap to correct words" as the last request said: on, the other enabled languages are held too. */
+    @Volatile
+    private var spatial = false
 
     /** Words typed lately, in memory only. */
     private val session = SessionBoost()
@@ -97,24 +105,28 @@ class KdicSuggestionProvider(
      * Which other languages the engine of [lang] holds: one immutable value, replaced whole, so a reader never sees half of
      * an update, and the question of every keystroke (a few reads, the same object) allocates nothing.
      */
-    private class OthersPlan(val lang: String, val enabled: List<String>, val careful: Boolean, val codes: List<String>) {
+    private class OthersPlan(val lang: String, val enabled: List<String>, val careful: Boolean, val spatial: Boolean, val codes: List<String>) {
         /** The codes joined, to tell whether the engine in use was built for this plan. */
         val signature: String = codes.joinToString(",")
     }
 
     @Volatile
-    private var plan = OthersPlan("", emptyList(), false, emptyList())
+    private var plan = OthersPlan("", emptyList(), false, false, emptyList())
 
-    /** The other languages to hold next to [lang]: none unless Careful auto-correct is on; else enabled, same script, with a dictionary. */
+    /**
+     * The other languages to hold next to [lang]: none unless Careful auto-correct or spatial auto-correct is on; else enabled,
+     * same script, with a dictionary.
+     */
     private fun othersPlan(lang: String): OthersPlan {
         val p = plan
         val on = careful
+        val where = spatial
         val list = enabled
-        if (p.lang == lang && p.enabled === list && p.careful == on) return p
+        if (p.lang == lang && p.enabled === list && p.careful == on && p.spatial == where) return p
         val script = KdicDictionaries.scriptOf(lang)
-        val codes = if (!on) emptyList() else list.filter { it != lang && KdicDictionaries.scriptOf(it) == script && dictionaries.isAvailable(it) }
+        val codes = if (!on && !where) emptyList() else list.filter { it != lang && KdicDictionaries.scriptOf(it) == script && dictionaries.isAvailable(it) }
             .take(KdicDictionaries.MAX_OTHERS)
-        return OthersPlan(lang, list, on, codes).also { plan = it }
+        return OthersPlan(lang, list, on, where, codes).also { plan = it }
     }
 
     override fun onEnabledLanguages(languageIds: List<String>) {
@@ -194,6 +206,7 @@ class KdicSuggestionProvider(
         store.learningEnabled = !request.incognito
         session.recording = !request.incognito
         careful = request.careful
+        spatial = request.spatial
         sentenceCaps = request.capitaliseSentenceStart
         val a = if (loadOnCaller) ensure(request.languageId) else readyOrLoad(request.languageId)
         val typed = request.composing
@@ -476,6 +489,7 @@ class KdicSuggestionProvider(
                 others.signature,
                 user,
                 config,
+                otherDictionaries,
             )
             // the table of the best words per first letter, which tops up the words between words, is built here, off the main thread
             if (wordsWanted) { if (careful) built.engine.warmUp() else built.plain.warmUp() }

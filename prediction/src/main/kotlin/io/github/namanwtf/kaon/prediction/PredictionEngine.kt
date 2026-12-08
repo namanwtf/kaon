@@ -149,9 +149,10 @@ data class PredictionConfig(
     /**
      * A correction whose changed letters were all tapped close to the keys they become costs at most this (spatial costs
      * summed): then a two-letter word may be corrected, the word may be as rare as [spatialSureMinZipf], and the careful guards
-     * count it as a likely slip. 0 turns this off.
+     * count it as a likely slip. Never for a word of any enabled language. 0.1 is a tap within about a tenth of a key of the
+     * edge it shares with that key (with the default spread); 0 turns this off.
      */
-    val spatialSureCost: Float = 0.3f,
+    val spatialSureCost: Float = 0.1f,
     /** The least frequent word (Zipf scale) such a sure correction may give; others keep [autoCorrectMinZipf]. */
     val spatialSureMinZipf: Float = 2.5f,
 ) {
@@ -206,6 +207,12 @@ class PredictionEngine(
      * auto-correct rule). Looking a word up costs a few microseconds each.
      */
     private val otherLanguages: List<KdicDictionary> = emptyList(),
+    /**
+     * Dictionaries of the user's other enabled languages that are consulted for one thing only: a word that is real in one of
+     * them is never corrected because its taps look sure ([PredictionConfig.spatialSureCost]). Nothing else changes with
+     * them (the engine of plain auto-correct keeps its 0.1.5 rules); [otherLanguages] count for this too.
+     */
+    private val spatialGuards: List<KdicDictionary> = emptyList(),
 ) : Predictor {
 
     init {
@@ -332,7 +339,9 @@ class PredictionEngine(
             }
             val budget = config.fuzzyBudget(lowerForUser.length)
             if (budget > 0f) {
-                for ((w, cost) in user.nearWords(lowerForUser, budget, config.costs, neighbours)) {
+                // the same taps as the dictionary words get, so a learned word is judged by them too
+                val where = if (taps != null && spells(taps, tapOffset, lowerForUser)) taps else null
+                for ((w, cost) in user.nearWords(lowerForUser, budget, config.costs, neighbours, where, tapOffset, config.spatialCosts)) {
                     if (w.word == lowerForUser) continue
                     merge(cands, Cand(w.word, w.zipf - config.costWeight * cost, cost, 0, null, -1, w.form, true))
                 }
@@ -357,8 +366,9 @@ class PredictionEngine(
         val ranked = cands.values.filter { it.word != typedKey }.sortedByDescending { it.score }
 
         // ---- auto-correct --------------------------------------------------------------------------------------------
-        val primaryTaps = if (taps != null && spells(taps, tapOffset, typedKey)) taps else null
-        var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart, primaryTaps, tapOffset) else null
+        // taps that may make a correction sure: only for a word that is no word in any enabled language
+        val sureTaps = if (taps != null && otherZipf < 0f && spells(taps, tapOffset, typedKey) && !inSpatialGuards(typed)) taps else null
+        var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart, sureTaps, tapOffset) else null
         // the user undid exactly this correction before and kept their spelling: it stays a suggestion, it is not applied again
         if (auto != null && user != null && config.honourReverted && user.isReverted(typedKey, auto.first.toSuggestion(style, auto.second).text)) auto = null
 
@@ -1000,6 +1010,7 @@ class PredictionEngine(
                 } else if (isCorrection) {
                     // every letter it changes was tapped near the key of the letter it becomes: a slip the taps themselves show,
                     // so a two-letter word ("od" -> "of") and a less frequent word may be fixed too
+                    // ([taps] is null for a word of another enabled language)
                     sure = taps != null && !typedValid && spatiallySure(taps, tapOffset, typedKey, c.word)
                     val minZipf = if (sure) minOf(config.autoCorrectMinZipf, config.spatialSureMinZipf) else config.autoCorrectMinZipf
                     if (sure && n == 2) budget = config.spatialSureCost
@@ -1037,6 +1048,11 @@ class PredictionEngine(
         // dropping a typed apostrophe is never the fix ("ma'am" -> "mama", "kids'" -> "kids")
         if (b.word.count { it == '\'' } < typedKey.count { it == '\'' || it == '\u2019' }) return null
         return b to null
+    }
+
+    private fun inSpatialGuards(typed: String): Boolean {
+        for (d in spatialGuards) if (d.contains(typed.lowercase(d.locale))) return true
+        return false
     }
 
     /**
