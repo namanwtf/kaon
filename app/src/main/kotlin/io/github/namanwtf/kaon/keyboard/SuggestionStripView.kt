@@ -193,12 +193,19 @@ class SuggestionStripView(context: Context) : View(context) {
     private var toolbarIcons: List<Drawable> = emptyList()
     private var pressedSlot = -1
     private var longPressed = false
+
+    /**
+     * Whether a long press on a suggestion or on the copied-text chip buzzes: Kaon's "Vibrate on key press", and never on the
+     * lighter keyboard. The service sets it; on, as by default, it is the strip of 0.1.13.
+     */
+    var longPressHaptics = true
+
     private val clipLongPress = Runnable {
         if (pressedTarget == TARGET_CLIP && clipShown) {
             longPressed = true
             pressedTarget = TARGET_NONE
             invalidate()
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            if (longPressHaptics) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             onClipDismiss?.invoke()
         }
     }
@@ -208,7 +215,7 @@ class SuggestionStripView(context: Context) : View(context) {
             longPressed = true
             pressedSlot = -1
             invalidate()
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            if (longPressHaptics) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
     }
     private val pill = RectF()

@@ -167,6 +167,20 @@ class FlickWordAndCueTest {
         assertEquals(listOf("word:Please"), r.events.log)
     }
 
+    @Test fun theCueRisesExceptOnTheLighterKeyboard() {
+        for (light in listOf(false, true)) {
+            val r = rig()
+            r.view.lightMode = light
+            r.words("e" to "Please")
+            r.settle()
+            val f = r.hold(r.indexOfLetter("e"), -1.2f)
+            assertEquals("Please", r.view.flickCueWord, "light $light")
+            assertEquals(!light, r.view.flickCueRising, "the lighter keyboard shows the cue where it ends, at once")
+            r.send(lastDown, lastTime + 40, MotionEvent.ACTION_UP, listOf(f))
+            assertEquals(listOf("word:Please"), r.events.log, "and the flick works the same")
+        }
+    }
+
     @Test fun theCueGoesWhenTheStrokeTurnsSlow() {
         val r = rig()
         r.words("e" to "Please")

@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.ime
 
 import android.content.Context
 import android.content.SharedPreferences
+import io.github.namanwtf.kaon.settings.KaonPrefs
 
 /**
  * "Remember the language for each app" (off by default): the layout the user last switched to in each app, so that the
@@ -10,8 +11,9 @@ import android.content.SharedPreferences
  * What is kept: an app's package name and a layout id ("com.example.chat" and "hi_latn_qwerty"), nothing else: no text, no
  * field, no time. It is stored in the app's own private storage (a small preferences file of its own, never backed up:
  * the app sets allowBackup="false"), at most [MAX_APPS] apps, the least recently switched forgotten first. It is shown and
- * deleted from Settings, Languages, and forgotten when the switch is turned off and with "Forget everything Kaon has
- * learned". Nothing is remembered or applied in incognito fields (the app's or "Never learn"), in password fields, or for
+ * deleted from Settings, Languages, and forgotten whenever the switch goes off (by hand, by a restored settings file or by
+ * resetting the settings, see [forgetIfOff]) and with "Forget everything Kaon has learned". While the switch is off the
+ * keyboard does not open this file at all. Nothing is remembered or applied in incognito fields (the app's or "Never learn"), in password fields, or for
  * Kaon's own settings.
  */
 class AppLanguages(private val prefs: SharedPreferences) {
@@ -89,5 +91,15 @@ class AppLanguages(private val prefs: SharedPreferences) {
 
         fun from(context: Context): AppLanguages =
             AppLanguages(context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE))
+
+        /**
+         * Forgets every app when "Remember the language for each app" is off. Called after everything that can turn it off:
+         * the switch, a restored settings file and "Reset all settings", so the remembered apps never outlive the switch.
+         */
+        fun forgetIfOff(context: Context, prefs: KaonPrefs = KaonPrefs.from(context)) {
+            if (prefs.rememberAppLanguage) return
+            val stored = context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
+            if (stored.contains(KEY)) stored.edit().remove(KEY).apply()
+        }
     }
 }

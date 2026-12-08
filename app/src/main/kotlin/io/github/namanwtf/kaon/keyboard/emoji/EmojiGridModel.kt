@@ -137,6 +137,9 @@ class EmojiGridModel {
         return true
     }
 
+    /** The title row of section [index], or -1 for a section that is empty or unknown. */
+    fun sectionStartRow(index: Int): Int = sectionStart.getOrNull(index) ?: -1
+
     /** Where section [index] starts (the top of its title row), or 0 for a section that is empty or unknown. */
     fun sectionTop(index: Int): Float {
         val r = sectionStart.getOrNull(index) ?: return 0f

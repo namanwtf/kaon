@@ -134,6 +134,15 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun theLighterKeyboardIsFoundByWhatItTurnsOff() {
+        for (q in listOf("vibration", "haptic", "sound", "key sound", "battery saver")) assertTrue("Lighter keyboard" in titles(q), "$q: ${titles(q)}")
+        // and the settings themselves still come first
+        assertEquals("Vibrate on key press", titles("vibrate").first())
+        assertTrue(titles("vibration").indexOf("Vibration strength") < titles("vibration").indexOf("Lighter keyboard"))
+        assertTrue(titles("key sound").indexOf("Lighter keyboard") > 0, "${titles("key sound")}")
+    }
+
+    @Test
     fun darkFindsTheThemeAndPureBlack() {
         val t = titles("dark")
         assertEquals("Theme", t.first())

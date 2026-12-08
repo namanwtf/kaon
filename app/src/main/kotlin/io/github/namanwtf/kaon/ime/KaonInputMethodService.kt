@@ -336,7 +336,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             strip?.toolbarOpen = false
             undoState.update(null, SystemClock.uptimeMillis())
             // "Remember the language for each app" (off by default): the language last used in this app
-            Comfort.appLanguage(prefs, appLanguages, info?.packageName, packageName, profile, session.languageId, usableLanguages().map { it.id })?.let(::openInAppLanguage)
+            Comfort.appLanguage(prefs, { appLanguages }, info?.packageName, packageName, profile, session.languageId) { usableLanguages().map { it.id } }?.let(::openInAppLanguage)
         }
         session.startField(profile.layer, profile.variant, keepPage = restart)
         applyLanguageToLogic()
@@ -477,6 +477,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.splitGap = SplitGap.fromId(prefs.splitGap)
         swallow { kv.feedback.refreshSystemSettings() }
         kv.feedback.haptics = prefs.haptics && !light
+        strip?.longPressHaptics = prefs.haptics && !light
         kv.feedback.strength = prefs.vibrationStrength
         kv.feedback.sound = prefs.sound && !light
         kv.feedback.volume = prefs.soundVolume
@@ -611,7 +612,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun setLanguage(id: String, announce: Boolean = true) {
         session.setLanguage(id)
         prefs.currentLayout = session.languageId
-        if (inputViewStarted) Comfort.languageChosen(prefs, appLanguages, lastEditorInfo?.packageName, packageName, profile, session.languageId)
+        if (inputViewStarted) Comfort.languageChosen(prefs, { appLanguages }, lastEditorInfo?.packageName, packageName, profile, session.languageId)
         if (announce) announceLanguage(session.languageId)
         applyLanguageToLogic()
         emoji.languageChanged()
@@ -635,6 +636,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         emoji.languageChanged()
     }
 
+    // opened the first time "Remember the language for each app" is used: never while it is off
     private val appLanguages by lazy { AppLanguages.from(this) }
 
     /** The language the settings app stored is not the one on the keyboard (any more): switch to it. */

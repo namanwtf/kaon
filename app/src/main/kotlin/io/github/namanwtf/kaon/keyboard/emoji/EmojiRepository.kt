@@ -32,6 +32,9 @@ class EmojiData(
      */
     val kaomoji: List<KaomojiGroup> by lazy { Kaomoji.drawable(kaomojiAll, probe) }
 
+    /** The kaomoji tab's label this phone can draw ([Kaomoji.tabLabel]); asked for with [kaomoji]. */
+    val kaomojiTab: String by lazy { Kaomoji.tabLabel(probe) }
+
     @Volatile
     private var built: EmojiSearch? = null
 
@@ -215,7 +218,12 @@ class EmojiRepository(
             source.open("chat_$lang.txt")?.use { EmojiWordIndex.parse(InputStreamReader(it, Charsets.UTF_8), list.setHash, list.entries.size) }
         } else null
         val kaomoji = source.open(Kaomoji.FILE)?.use { Kaomoji.parse(InputStreamReader(it, Charsets.UTF_8)) }.orEmpty()
-        return EmojiData(list, flags, language, probe, lang, suggest, chat, namesWanted, kaomoji).also { if (kaomojiWanted) it.kaomoji }
+        return EmojiData(list, flags, language, probe, lang, suggest, chat, namesWanted, kaomoji).also {
+            if (kaomojiWanted) {
+                it.kaomoji
+                it.kaomojiTab
+            }
+        }
     }
 
     companion object {

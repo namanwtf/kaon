@@ -100,7 +100,10 @@ class KeyboardView(context: Context) : View(context) {
             }
         }
 
-    /** The lighter keyboard ([LightMode]): nothing animates (the keys and hints change at once, no swipe trail, no mic halo). */
+    /**
+     * The lighter keyboard ([LightMode]): nothing animates (the keys and hints change at once, the flick cue does not rise, no
+     * swipe trail, a still mic halo and no spinner).
+     */
     var lightMode = false
 
     /** "Faster held backspace": a gentler start that speeds up over about two seconds. Off: the pacing the key has always had. */
@@ -876,6 +879,20 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun fitSize(label: String, type: KeyType, maxWidth: Float): Float {
         if (label.isEmpty()) return 0f
+        var size = fitAdvance(label, type, maxWidth)
+        // then the ink: a vowel sign or virama on its own ("ू", "्") is drawn around a small advance and reaches past it, more
+        // so at a bigger letter size. A label whose ink is inside its advance (every Latin letter) is not changed here
+        textPaint.textSize = size
+        var guard = 0
+        while (inkHalfWidth(label) * 2f > maxWidth && guard++ < 8) {
+            size *= 0.9f
+            textPaint.textSize = size
+        }
+        return size
+    }
+
+    /** The size of 0.1.13: the label's advance fits [maxWidth]. */
+    private fun fitAdvance(label: String, type: KeyType, maxWidth: Float): Float {
         var size = when (type) {
             KeyType.LAYER_SWITCH -> baseTextSize * 0.78f
             KeyType.ENTER -> baseTextSize * 0.8f
@@ -888,6 +905,22 @@ class KeyboardView(context: Context) : View(context) {
             textPaint.textSize = size
         }
         return size
+    }
+
+    /** How far the label's ink reaches from its centre, drawn centred on its advance as the keys draw it, at the paint's size. */
+    private fun inkHalfWidth(label: String): Float {
+        textPaint.getTextBounds(label, 0, label.length, inkRect)
+        val half = textPaint.measureText(label) / 2f
+        return maxOf(half - inkRect.left, inkRect.right - half)
+    }
+
+    /** For tests: the size of key [i]'s label ([upper] when shifted), and what the advance alone (0.1.13) would make it. */
+    internal fun labelSizeForTest(i: Int, upper: Boolean): Pair<Float, Float> {
+        val k = layout!!.keys[i]
+        val label = if (upper) k.shiftedLabel else k.label
+        textPaint.typeface = typeface
+        val advance = if (label.isEmpty()) 0f else fitAdvance(label, k.type, geometry.keyWidth(i) * 0.84f)
+        return (if (upper) sizeUpper[i] else sizeLower[i]) to advance
     }
 
     private fun publishLetterKeys() {
@@ -1207,8 +1240,8 @@ class KeyboardView(context: Context) : View(context) {
      * microphone in a warm colour, with a slash when the add-on is missing or not trusted.
      */
     private fun drawMic(c: Canvas, cx: Float, cy: Float, keyWidth: Float, keyHeight: Float) {
-        val half = minOf(rowHeight * 0.46f, keyWidth * 0.6f) * 0.5f
-        val animated = ValueAnimator.areAnimatorsEnabled()
+        val half = minOf(rowHeight * 0.46f * LabelSize.iconScale(labelSizePercent), keyWidth * 0.6f) * 0.5f
+        val animated = ValueAnimator.areAnimatorsEnabled() && !lightMode
         when (micPhase) {
             DictationPhase.LISTENING -> {
                 val level = if (animated) micLevelShown else 0.35f
@@ -1219,7 +1252,17 @@ class KeyboardView(context: Context) : View(context) {
                 drawMicIcon(c, cx, cy, half, theme.accentKeyText)
             }
             DictationPhase.CONNECTING -> drawMicIcon(c, cx, cy, half, theme.accentKeyText)
-            DictationPhase.WORKING -> {
+            // the lighter keyboard: a still microphone in a still ring, not a spinner stopped mid-turn
+            DictationPhase.WORKING -> if (lightMode) {
+                micArc.set(cx - half * 0.85f, cy - half * 0.85f, cx + half * 0.85f, cy + half * 0.85f)
+                keyPaint.style = Paint.Style.STROKE
+                keyPaint.strokeWidth = maxOf(2f * density, half * 0.2f)
+                keyPaint.color = withAlpha(theme.accentKeyText, 0.28f)
+                c.drawArc(micArc, 0f, 360f, false, keyPaint)
+                keyPaint.style = Paint.Style.FILL
+                keyPaint.strokeWidth = 0f
+                drawMicIcon(c, cx, cy, half * 0.7f, theme.accentKeyText)
+            } else {
                 val sweep = 110f
                 val start = if (animated) (SystemClock.uptimeMillis() % SPIN_PERIOD_MS) * 360f / SPIN_PERIOD_MS else 0f
                 micArc.set(cx - half * 0.85f, cy - half * 0.85f, cx + half * 0.85f, cy + half * 0.85f)
@@ -1993,6 +2036,9 @@ class KeyboardView(context: Context) : View(context) {
     internal val flickCueWord: String? get() = if (cueKey >= 0) cueWord else null
     internal val flickCueKey: Int get() = cueKey
 
+    /** Whether the cue is still rising into place (never on the lighter keyboard). For tests. */
+    internal val flickCueRising: Boolean get() = cueKey >= 0 && cueStart != 0L
+
     /** Shows, updates or hides the cue for pointer [t]: it follows what the interpreter says a lift would do, and the word on offer. */
     private fun updateCue(t: Tracker, atMs: Long = sample.timeMs) {
         sample.timeMs = atMs
@@ -2071,7 +2117,8 @@ class KeyboardView(context: Context) : View(context) {
         }
         cueKey = k
         cueWord = word
-        cueStart = SystemClock.uptimeMillis().coerceAtLeast(1L)
+        // the lighter keyboard: the cue is where it ends at once, without rising
+        cueStart = if (lightMode) 0L else SystemClock.uptimeMillis().coerceAtLeast(1L)
         // a finger that rests sends no more samples: the cue ends by itself when the stroke has lasted too long to be a flick
         removeCallbacks(cueExpire)
         val deadline = touchInterpreter.flickCueDeadline(sample)

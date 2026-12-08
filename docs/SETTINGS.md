@@ -112,14 +112,21 @@ Never in it: what Kaon learned (learned words have their own export, which says 
 remembered for each app, typing totals, the settings app's own state, and a photo used as the keyboard's background (the file
 names the photo theme; a restore keeps the theme in use instead).
 
-A restore checks the whole file before anything changes, then applies it in one edit:
+A restore reads and checks the file, asks "Restore settings from this file?" (nothing changes on Cancel), then applies it in one
+edit:
 
-- not JSON, another `format`, no `settings` object, or bigger than 256 KB: nothing changes ("not a Kaon settings file");
+- not JSON, another `format`, no `settings` object, nested deeper than a settings file, or bigger than 256 KB: nothing changes
+  ("not a Kaon settings file");
 - a key this version does not know: skipped (a file from a newer Kaon restores what this one has);
 - a value of the wrong type, a choice that does not exist, a theme this version does not have: skipped;
 - a number: a whole number, clamped into the setting's range (key height 60..150, letter size 80..140 ...);
-- the languages: layouts this version does not have are left out; the open language must be one of those in use;
-- a setting the file does not mention goes back to its default, so the keyboard is as it was when the file was saved.
+- the languages: layouts this version does not have are left out; the open language is always one of the languages in use
+  after the restore (the file's, or the default when the file has none): otherwise the keyboard opens in the first of them;
+- a setting the file does not mention goes back to its default, so the keyboard is as it was when the file was saved, except
+  the privacy switches (`SettingsBackup.KEEP_WHEN_MISSING`: Never learn, the four Learn switches and Show recently copied text),
+  which stay as they are: a file can set them but never loosens them by leaving them out;
+- when *Remember the language for each app* is off afterwards, the remembered apps are forgotten (`AppLanguages.forgetIfOff`,
+  also called by the switch and by Reset all settings).
 
 The message says how many settings were restored and how many entries of the file could not be used.
 

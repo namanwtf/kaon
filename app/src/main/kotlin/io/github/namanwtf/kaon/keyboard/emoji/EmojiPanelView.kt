@@ -799,7 +799,9 @@ class EmojiPanelView(context: Context) : View(context) {
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean = a11y.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
 
-    private fun itemDescription(item: EmojiItem): String {
+    private fun itemDescription(s: EmojiSection, index: Int, item: EmojiItem): String {
+        // a kaomoji read out as its characters is a string of punctuation: say what it is, its feeling and where it is
+        if (s.isText) return context.getString(R.string.emoji_kaomoji_description, s.title, index + 1, s.items.size)
         val entry = item.entry ?: return item.display
         if (item.tone in 0..4) {
             return context.getString(R.string.emoji_with_tone, entry.name.ifEmpty { item.display }, context.getString(TONE_NAMES[item.tone]))
@@ -807,7 +809,12 @@ class EmojiPanelView(context: Context) : View(context) {
         return entry.name.ifEmpty { item.display }
     }
 
+    /** The virtual views a screen reader walks now, in order (for tests). */
+    internal fun virtualViewsForTest(): List<Int> = ArrayList<Int>().also { a11y.visible(it) }
+
     private inner class Access : ExploreByTouchHelper(this@EmojiPanelView) {
+        fun visible(out: MutableList<Int>) = getVisibleVirtualViews(out)
+
         private fun gridId(section: Int, item: Int) = ID_CELLS + section * SECTION_SPAN + item
 
         override fun getVirtualViewAt(x: Float, y: Float): Int {
@@ -816,7 +823,10 @@ class EmojiPanelView(context: Context) : View(context) {
                 REGION_ABC -> ID_ABC
                 REGION_SEARCH -> ID_SEARCH
                 REGION_BACKSPACE -> ID_BACKSPACE
-                REGION_GRID -> if (model.cellAt(x, y - gridTop + offset, gridW, isRtl(), cellOut)) gridId(cellOut[0], cellOut[1]) else INVALID_ID
+                REGION_GRID -> when {
+                    model.cellAt(x, y - gridTop + offset, gridW, isRtl(), cellOut) -> gridId(cellOut[0], cellOut[1])
+                    else -> textHeaderAt(model.rowAt(y - gridTop + offset))
+                }
                 else -> if (r == REGION_NONE) INVALID_ID else INVALID_ID
             }
         }
@@ -827,7 +837,11 @@ class EmojiPanelView(context: Context) : View(context) {
                 val first = model.rowAt(offset).coerceAtLeast(0)
                 val last = model.rowAt(offset + (gridBottom - gridTop) - 1f).let { if (it < 0) model.rows - 1 else it }
                 for (r in first..last) {
-                    if (model.isHeader(r)) continue
+                    if (model.isHeader(r)) {
+                        val h = textHeaderAt(r)
+                        if (h != INVALID_ID) ids += h
+                        continue
+                    }
                     val si = model.sectionOfRow(r)
                     val s = sections[si]
                     val from = model.firstItemOfRow(r)
@@ -855,7 +869,7 @@ class EmojiPanelView(context: Context) : View(context) {
                         node.setBoundsInParent(r)
                         return
                     }
-                    node.contentDescription = itemDescription(item)
+                    node.contentDescription = itemDescription(s, i, item)
                     cellBounds(section, i, r)
                     if (s.isRecents) {
                         node.addAction(AccessibilityActionCompat(ACTION_REMOVE, context.getString(R.string.emoji_remove_recent)))
@@ -869,6 +883,20 @@ class EmojiPanelView(context: Context) : View(context) {
                                 ),
                             )
                         }
+                    }
+                }
+                id >= ID_HEADERS -> {
+                    // a kaomoji group's title: a heading, so TalkBack can move from feeling to feeling
+                    val section = id - ID_HEADERS
+                    node.className = "android.widget.TextView"
+                    node.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
+                    node.isClickable = false
+                    node.isHeading = true
+                    node.contentDescription = sections.getOrNull(section)?.title ?: ""
+                    val row = model.sectionStartRow(section)
+                    if (row >= 0) {
+                        val top = model.rowTopOf(row) - offset + gridTop
+                        r.set(0, top.toInt(), gridW.toInt(), (top + model.headerHeight).toInt())
                     }
                 }
                 id >= ID_TABS && id < ID_TABS + 100 -> {
@@ -924,6 +952,13 @@ class EmojiPanelView(context: Context) : View(context) {
             return true
         }
 
+        /** The heading id of title row [row] when it is a kaomoji group's title, or [INVALID_ID]. */
+        private fun textHeaderAt(row: Int): Int {
+            if (row < 0 || !model.isHeader(row)) return INVALID_ID
+            val si = model.sectionOfRow(row)
+            return if (sections.getOrNull(si)?.isText == true) ID_HEADERS + si else INVALID_ID
+        }
+
         private fun cellBounds(section: Int, item: Int, out: Rect) {
             val row = rowOfItem(section, item)
             val n = model.perRow(section)
@@ -947,6 +982,7 @@ class EmojiPanelView(context: Context) : View(context) {
         private const val ID_ABC = 200
         private const val ID_SEARCH = 201
         private const val ID_BACKSPACE = 202
+        private const val ID_HEADERS = 300
         private const val ID_CELLS = 1000
         private const val SECTION_SPAN = 4096
         private val ACTION_REMOVE = R.id.emoji_action_remove

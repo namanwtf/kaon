@@ -25,8 +25,10 @@ import java.io.OutputStream
  *
  * The file is checked before anything changes: a file that is not a Kaon settings file changes nothing; a key this version
  * does not know is skipped; a value of the wrong type or an unknown choice is skipped; a number is clamped into its range;
- * languages that this version has no layout for are left out. Restoring makes the settings what they were when the file was
- * saved: a setting the file does not mention goes back to its default.
+ * languages that this version has no layout for are left out; a file nested deeper than a settings file is not read at all.
+ * Restoring makes the settings what they were when the file was saved: a setting the file does not mention goes back to its
+ * default, except the privacy switches ([KEEP_WHEN_MISSING]), which a file can set but never loosen by leaving them out. The
+ * language the keyboard opens in is always one of the languages in use.
  *
  * Which keys are numbers and which are choices is written out below, not found by reflection (the release build shrinks the
  * classes). Every other key of [KaonPrefs.Keys.ALL] is a switch; SettingsBackupTest checks this against [KaonPrefs.Defaults],
@@ -72,6 +74,17 @@ object SettingsBackup {
     /** The other text settings, each checked on its own: the languages and the keyboard theme. */
     val TEXTS: Set<String> = setOf(K.ENABLED_LAYOUTS, K.CURRENT_LAYOUT, K.KEYBOARD_THEME)
 
+    /**
+     * The privacy switches ("Never learn", what Kaon learns, the copied-text chip): a file that does not mention one leaves it
+     * as it is, so an old or hand-made file never turns learning back on.
+     */
+    val KEEP_WHEN_MISSING: Set<String> = setOf(
+        K.INCOGNITO_FORCE, K.LEARN_TOUCH, K.LEARN_CORRECTIONS, K.LEARN_NAMES, K.LEARN_PERSONAL, K.CLIPBOARD_SUGGEST,
+    )
+
+    /** A settings file is two objects deep; anything deeper is not one (and is not handed to the parser). */
+    private const val MAX_DEPTH = 4
+
     /** What a restore did. */
     sealed class Result {
         /** [applied] settings were taken from the file, [skipped] of its entries were not (unknown, wrong type or not usable here). */
@@ -111,6 +124,7 @@ object SettingsBackup {
      * has; a language of the file that is not among them is left out.
      */
     fun restore(text: String, prefs: SharedPreferences, layouts: Set<String>): Result {
+        if (tooDeep(text)) return Result.NotSettings
         val root = runCatching { JSONObject(text) }.getOrNull() ?: return Result.NotSettings
         if (root.optString("format") != FORMAT) return Result.NotSettings
         val settings = root.optJSONObject("settings") ?: return Result.NotSettings
@@ -123,14 +137,15 @@ object SettingsBackup {
             val value = if (key in KaonPrefs.Keys.ALL) check(key, settings.opt(key), layouts) else null
             if (value == null) skipped++ else accepted[key] = value
         }
-        // the language the keyboard opens in must be one of the languages in use
-        val enabled = (accepted[K.ENABLED_LAYOUTS] as? String)?.split(',')
-            ?: (prefs.getString(K.ENABLED_LAYOUTS, null) ?: KaonPrefs.Defaults.ENABLED_LAYOUTS).split(',')
-        val current = accepted[K.CURRENT_LAYOUT]
+        // the language the keyboard opens in must be one of the languages in use once restored (the file's, or the default)
+        val enabled = ((accepted[K.ENABLED_LAYOUTS] as? String) ?: KaonPrefs.Defaults.ENABLED_LAYOUTS).split(',')
+        val current = accepted[K.CURRENT_LAYOUT] as? String
         if (current != null && current !in enabled) {
             accepted.remove(K.CURRENT_LAYOUT)
             skipped++
         }
+        val applied = accepted.size
+        if (((accepted[K.CURRENT_LAYOUT] as? String) ?: KaonPrefs.Defaults.CURRENT_LAYOUT) !in enabled) accepted[K.CURRENT_LAYOUT] = enabled.first()
 
         val editor = prefs.edit()
         for (key in KaonPrefs.Keys.ALL) {
@@ -138,19 +153,49 @@ object SettingsBackup {
                 is Boolean -> editor.putBoolean(key, v)
                 is Int -> editor.putInt(key, v)
                 is String -> editor.putString(key, v)
-                // not in the file: back to the default, so the settings are as they were saved. A theme photo is the
-                // exception: the file never names one, so the theme in use stays
-                null -> if (!(key == K.KEYBOARD_THEME && skippedPhoto(settings))) editor.remove(key)
+                // not in the file: back to the default, so the settings are as they were saved. The exceptions: a privacy
+                // switch stays as it is, and so does a theme photo (the file never names one, so the theme in use stays)
+                null -> if (key !in KEEP_WHEN_MISSING && !(key == K.KEYBOARD_THEME && skippedPhoto(settings))) editor.remove(key)
             }
         }
         editor.apply()
-        return Result.Restored(accepted.size, skipped)
+        return Result.Restored(applied, skipped)
+    }
+
+    /** Whether [text] nests arrays or objects deeper than [MAX_DEPTH] (counted outside strings), as no settings file does. */
+    internal fun tooDeep(text: String): Boolean {
+        var depth = 0
+        var inString = false
+        var escaped = false
+        for (c in text) {
+            when {
+                escaped -> escaped = false
+                inString -> if (c == '\\') escaped = true else if (c == '"') inString = false
+                c == '"' -> inString = true
+                c == '{' || c == '[' -> if (++depth > MAX_DEPTH) return true
+                c == '}' || c == ']' -> depth--
+            }
+        }
+        return false
     }
 
     fun restore(input: InputStream, prefs: SharedPreferences, layouts: Set<String>): Result {
+        val text = read(input) ?: return Result.NotSettings
+        return restore(text, prefs, layouts)
+    }
+
+    /** A file's text, or null when it is far bigger than a settings file. */
+    fun read(input: InputStream): String? {
         val bytes = input.readNBytesCompat(MAX_BYTES + 1)
-        if (bytes.size > MAX_BYTES) return Result.NotSettings
-        return restore(String(bytes, Charsets.UTF_8), prefs, layouts)
+        if (bytes.size > MAX_BYTES) return null
+        return String(bytes, Charsets.UTF_8)
+    }
+
+    /** Whether [text] is a Kaon settings file (checked before asking whether to restore it; nothing changes). */
+    fun isSettings(text: String): Boolean {
+        if (tooDeep(text)) return false
+        val root = runCatching { JSONObject(text) }.getOrNull() ?: return false
+        return root.optString("format") == FORMAT && root.optJSONObject("settings") != null
     }
 
     private fun skippedPhoto(settings: JSONObject) = settings.optString(K.KEYBOARD_THEME) == ThemeGallery.PHOTO

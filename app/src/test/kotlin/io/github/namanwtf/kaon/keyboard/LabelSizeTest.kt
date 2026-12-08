@@ -59,14 +59,16 @@ class LabelSizeTest {
         }
     }
 
-    private fun view(widthDp: Float, densityDpi: Int, label: Int, configure: (KeyboardView) -> Unit = {}): KeyboardView {
+    private fun view(
+        widthDp: Float, densityDpi: Int, label: Int, id: String = "en_qwerty", numberRow: Boolean = false, configure: (KeyboardView) -> Unit = {},
+    ): KeyboardView {
         val cfg = Configuration(base.resources.configuration).apply { this.densityDpi = densityDpi }
         val ctx = base.createConfigurationContext(cfg)
         ctx.resources.displayMetrics.apply {
             widthPixels = (widthDp * density).toInt()
             heightPixels = ((if (widthDp > 700f) 560f else 820f) * density).toInt()
         }
-        val layout = SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.LETTERS, FieldVariant.TEXT, false)
+        val layout = SwipeTestSupport.repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, numberRow)
         val v = KeyboardView(ctx)
         v.labelSizePercent = label
         configure(v)
@@ -89,18 +91,51 @@ class LabelSizeTest {
         )
         // the default display size and the largest one ("display size: large" on a 420 dpi screen is about 560)
         for ((name, width, configure) in cases) for (dpi in listOf(420, 560)) for (label in listOf(80, 100, 140)) {
-            val w = if (dpi == 560) width * 420 / 560 else width
-            val v = view(w, dpi, label, configure)
+            assertLettersInside(view(if (dpi == 560) width * 420 / 560 else width, dpi, label, configure = configure), "$name dpi=$dpi @$label%")
+        }
+    }
+
+    @Test fun lettersStayInTheirKeysInEveryScript() {
+        // InScript's vowel signs and virama ("ू", "्") are drawn around a small advance: the size is fitted by their ink
+        val cases = listOf<Triple<String, Float, (KeyboardView) -> Unit>>(
+            Triple("narrow phone", 320f, {}),
+            Triple("one-handed", 411f, { it.oneHanded = OneHandedMode.RIGHT }),
+            Triple("split, narrow gap", 840f, { it.setSplit(true); it.splitGap = SplitGap.NARROW }),
+        )
+        val layouts = listOf("hi_inscript", "ar_standard", "he_standard", "ru_jcuken", "uk_jcuken", "bg_bds", "el_greek", "hi_latn_qwerty", "fr_azerty")
+        for (id in layouts) for (numberRow in listOf(false, true)) for ((name, width, configure) in cases) for (dpi in listOf(420, 560))
+            for (label in listOf(100, 120, 140)) {
+                val v = view(if (dpi == 560) width * 420 / 560 else width, dpi, label, id, numberRow, configure)
+                assertLettersInside(v, "$id number row=$numberRow $name dpi=$dpi @$label%")
+            }
+    }
+
+    private fun assertLettersInside(v: KeyboardView, where: String) {
+        val lay = v.currentLayout!!
+        val letter = RectF(); val digit = RectF(); val hint = RectF(); val key = android.graphics.Rect()
+        for (state in ShiftState.entries) for (i in lay.keys.indices) {
+            if (lay.keys[i].type != KeyType.LETTER) continue
+            assertTrue(v.keyTextBounds(i, state, letter, digit, hint))
+            v.keyRect(i, key)
+            val at = "$where '${lay.keys[i].text}' $state"
+            assertTrue(letter.left >= key.left && letter.right <= key.right && letter.top >= key.top && letter.bottom <= key.bottom, "letter leaves its key: $at $letter $key")
+            assertTrue(!RectF.intersects(letter, hint) || hint.isEmpty, "letter and word touch: $at")
+            assertTrue(!RectF.intersects(letter, digit) || digit.isEmpty, "letter and digit touch: $at")
+        }
+    }
+
+    @Test fun atTheDefaultSizeEveryLabelWithoutAMarkIsSizedAsIn0113() {
+        // fitting by ink only ever changes a label whose ink reaches past its advance: at 100% no Latin, Cyrillic, Greek, Arabic
+        // or Hebrew key changes size, on any screen
+        val layouts = listOf("en_qwerty", "de_qwertz", "fr_azerty", "hi_latn_qwerty", "ru_jcuken", "el_greek", "ar_standard", "he_standard")
+        for (id in layouts) for (numberRow in listOf(false, true)) for ((width, dpi) in listOf(320f to 420, 411f to 420, 411f to 560, 840f to 420)) {
+            val v = view(width, dpi, 100, id, numberRow)
             val lay = v.currentLayout!!
-            val letter = RectF(); val digit = RectF(); val hint = RectF(); val key = android.graphics.Rect()
-            for (state in ShiftState.entries) for (i in lay.keys.indices) {
-                if (lay.keys[i].type != KeyType.LETTER) continue
-                assertTrue(v.keyTextBounds(i, state, letter, digit, hint))
-                v.keyRect(i, key)
-                val where = "$name dpi=$dpi @$label% '${lay.keys[i].text}' $state"
-                assertTrue(letter.left >= key.left && letter.right <= key.right && letter.top >= key.top && letter.bottom <= key.bottom, "letter leaves its key: $where $letter $key")
-                assertTrue(!RectF.intersects(letter, hint) || hint.isEmpty, "letter and word touch: $where")
-                assertTrue(!RectF.intersects(letter, digit) || digit.isEmpty, "letter and digit touch: $where")
+            for (i in lay.keys.indices) for (upper in listOf(false, true)) {
+                val label = if (upper) lay.keys[i].shiftedLabel else lay.keys[i].label
+                if (label.any { Character.getType(it) == Character.NON_SPACING_MARK.toInt() || Character.getType(it) == Character.COMBINING_SPACING_MARK.toInt() }) continue
+                val (size, advance) = v.labelSizeForTest(i, upper)
+                assertEquals(advance, size, 0f, "$id $width dp $dpi dpi '$label'")
             }
         }
     }

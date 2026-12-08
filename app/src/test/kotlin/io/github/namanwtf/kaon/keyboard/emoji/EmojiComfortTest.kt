@@ -134,6 +134,16 @@ class EmojiComfortTest {
         assertEquals(listOf("joy"), left.map { it.id }, "an empty group goes too")
         assertEquals(listOf("(^‿^)"), left.single().items)
         assertTrue(asked <= 6, "each character is asked about once: $asked")
+        // a combining accent is a character too: a font without it would draw a box or a loose accent
+        val accents = listOf(KaomojiGroup("cheer", listOf("(•̀ᴗ•́)و", "(•ᴗ•)و")))
+        assertEquals(listOf("(•ᴗ•)و"), Kaomoji.drawable(accents) { it != "\u0300" }.single().items)
+        assertEquals(accents.single().items, Kaomoji.drawable(accents) { true }.single().items)
+    }
+
+    @Test fun theKaomojiTabLabelIsOneTheFontsCanDraw() {
+        assertEquals(Kaomoji.TAB, Kaomoji.tabLabel { true })
+        assertEquals(Kaomoji.TAB_PLAIN, Kaomoji.tabLabel { it != "‿" })
+        for (c in Kaomoji.TAB_PLAIN) assertTrue(c.code < 128, "the plain label is ASCII")
     }
 
     class Host : EmojiController.Host {

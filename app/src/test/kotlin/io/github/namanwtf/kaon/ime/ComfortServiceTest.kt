@@ -12,6 +12,7 @@ import android.view.inputmethod.InputConnection
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.LightMode
+import io.github.namanwtf.kaon.keyboard.SuggestionStripView
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiHooks
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiPanelView
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiStore
@@ -43,6 +44,13 @@ class ComfortServiceTest {
 
     private val keyboard get() = root.getChildAt(1) as KeyboardView
     private val panel get() = root.getChildAt(2) as EmojiPanelView
+    private val strip: SuggestionStripView get() = findStrip(root)!!
+
+    private fun findStrip(v: android.view.View): SuggestionStripView? {
+        if (v is SuggestionStripView) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) findStrip(v.getChildAt(i))?.let { return it }
+        return null
+    }
 
     private val oldExecutor = EmojiHooks.executorFactory
     private val oldProbe = EmojiHooks.probeFactory
@@ -103,6 +111,7 @@ class ComfortServiceTest {
         assertTrue(keyboard.keyPreviewEnabled)
         assertTrue(keyboard.feedback.haptics)
         assertTrue(keyboard.feedback.sound)
+        assertTrue(strip.longPressHaptics)
     }
 
     @Test
@@ -115,12 +124,24 @@ class ComfortServiceTest {
         assertFalse(keyboard.keyPreviewEnabled, "no key bubbles")
         assertFalse(keyboard.feedback.haptics, "no vibration")
         assertFalse(keyboard.feedback.sound, "no sound")
+        assertFalse(strip.longPressHaptics, "no buzz on holding a suggestion")
         // the user's own choices are kept: Off restores them at once
         prefs.lightMode = LightMode.OFF.id
         idle()
         assertFalse(keyboard.lightMode)
-        assertTrue(keyboard.keyPreviewEnabled && keyboard.feedback.haptics && keyboard.feedback.sound)
+        assertTrue(keyboard.keyPreviewEnabled && keyboard.feedback.haptics && keyboard.feedback.sound && strip.longPressHaptics)
         assertTrue(prefs.sound && prefs.haptics && prefs.keyPreview, "the settings themselves never change")
+    }
+
+    @Test
+    fun holdingASuggestionFollowsVibrateOnKeyPress() {
+        prefs.haptics = false
+        boot()
+        startField()
+        assertFalse(strip.longPressHaptics)
+        prefs.haptics = true
+        idle()
+        assertTrue(strip.longPressHaptics)
     }
 
     @Test

@@ -36,7 +36,10 @@
     <string name="ui_backup_save">Save settings to a file</string>
     <string name="ui_backup_save_summary">Every keyboard setting in a small file you choose, to set up a new phone or go back later. Nothing you typed or Kaon learned is in it.</string>
     <string name="ui_backup_restore">Restore settings from a file</string>
-    <string name="ui_backup_restore_summary">Sets the keyboard as the file says. Anything the file does not know about keeps its default; what Kaon learned is not touched.</string>
+    <string name="ui_backup_restore_summary">Sets the keyboard as the file says. Settings not in the file go back to their defaults, except the privacy switches; what Kaon learned is not touched.</string>
+    <string name="ui_backup_restore_confirm_title">Restore settings from this file?</string>
+    <string name="ui_backup_restore_confirm_body">Your keyboard settings become the ones in the file. Settings not in the file go back to their defaults. \"Never learn\", what Kaon may learn and \"Show recently copied text\" stay as they are unless the file sets them. Nothing Kaon learned is touched.</string>
+    <string name="ui_backup_restore_confirm_yes">Restore</string>
     <string name="ui_backup_saved">Saved %1$d settings that differ from the defaults.</string>
     <string name="ui_backup_restored">Restored %1$d settings.</string>
     <string name="ui_backup_restored_skipped">Restored %1$d settings. %2$d in the file could not be used here and were left out.</string>
@@ -45,6 +48,8 @@
 
     <!-- The emoji panel: the kaomoji tab and its groups -->
     <string name="emoji_kaomoji">Kaomoji</string>
+    <!-- what TalkBack says for a kaomoji: its group ("Joy") and its place in it -->
+    <string name="emoji_kaomoji_description">Kaomoji, %1$s, %2$d of %3$d</string>
     <string name="kaomoji_joy">Happy</string>
     <string name="kaomoji_love">Love</string>
     <string name="kaomoji_hello">Hello and goodbye</string>

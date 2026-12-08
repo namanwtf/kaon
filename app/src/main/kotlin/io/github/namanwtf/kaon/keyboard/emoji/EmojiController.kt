@@ -333,7 +333,7 @@ class EmojiController(
             // one tab for all the kaomoji, a title for each feeling; nothing about them is remembered
             for ((g, group) in d.kaomoji.withIndex()) {
                 out += EmojiSection(
-                    EmojiSection.KAOMOJI_KEY + g, host.kaomojiTitle(group.id), if (g == 0) KAOMOJI_TAB else "",
+                    EmojiSection.KAOMOJI_KEY + g, host.kaomojiTitle(group.id), if (g == 0) d.kaomojiTab else "",
                     group.items.map { EmojiItem(it, null) }, span = KAOMOJI_SPAN, isText = true, tabTitle = host.kaomojiTabTitle,
                 )
             }
@@ -445,8 +445,8 @@ class EmojiController(
     companion object {
         const val RECENTS_TAB = "🕒"
 
-        /** The kaomoji tab's label, and how many emoji columns a kaomoji takes. */
-        const val KAOMOJI_TAB = "^‿^"
+        /** The kaomoji tab's label (where the fonts have its "‿", see [Kaomoji.tabLabel]), and how many emoji columns a kaomoji takes. */
+        const val KAOMOJI_TAB = Kaomoji.TAB
         const val KAOMOJI_SPAN = 3
         const val MAX_QUERY = 40
         private val NONE: List<EmojiItem> = emptyList()

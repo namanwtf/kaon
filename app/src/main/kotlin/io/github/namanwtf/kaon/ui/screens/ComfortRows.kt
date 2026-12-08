@@ -7,8 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -116,7 +118,7 @@ fun AppLanguageSection(model: PrefsModel) {
             onCheckedChange = {
                 model.prefs.rememberAppLanguage = it
                 if (!it) {
-                    store.clear()
+                    AppLanguages.forgetIfOff(context, model.prefs)
                     count = 0
                 }
             },
@@ -162,22 +164,38 @@ fun SettingsBackupSection() {
             message = if (saved == null) BackupMessage(R.string.ui_backup_failed) else BackupMessage(R.string.ui_backup_saved, listOf(saved))
         }
     }
+    // the file picked to restore from, read and checked, until the user says yes
+    var pending by remember { mutableStateOf<String?>(null) }
     val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val layouts = LayoutRepository(AssetLayoutSource(context.assets)).languages().map { it.first }.toSet()
-                    val input = context.contentResolver.openInputStream(uri) ?: return@runCatching null
-                    input.use { SettingsBackup.restore(it, prefs, layouts) }
-                }.getOrNull()
+            // read and checked off the main thread; a file too big to be a settings file reads as "" (not settings)
+            val text = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openInputStream(uri)?.use { SettingsBackup.read(it) ?: "" } }.getOrNull()
+                    ?.let { if (SettingsBackup.isSettings(it)) it else "" }
             }
-            message = when (result) {
-                null -> BackupMessage(R.string.ui_backup_failed)
-                SettingsBackup.Result.NotSettings -> BackupMessage(R.string.ui_backup_not_settings)
-                is SettingsBackup.Result.Restored ->
-                    if (result.skipped == 0) BackupMessage(R.string.ui_backup_restored, listOf(result.applied))
-                    else BackupMessage(R.string.ui_backup_restored_skipped, listOf(result.applied, result.skipped))
+            when {
+                text == null -> message = BackupMessage(R.string.ui_backup_failed)
+                text.isEmpty() -> message = BackupMessage(R.string.ui_backup_not_settings)
+                else -> {
+                    message = null
+                    pending = text
+                }
             }
+        }
+    }
+    fun restore(text: String) = scope.launch {
+        val result = withContext(Dispatchers.IO) {
+            runCatching {
+                val layouts = LayoutRepository(AssetLayoutSource(context.assets)).languages().map { it.first }.toSet()
+                SettingsBackup.restore(text, prefs, layouts)
+            }.getOrNull().also { AppLanguages.forgetIfOff(context) }
+        }
+        message = when (result) {
+            null -> BackupMessage(R.string.ui_backup_failed)
+            SettingsBackup.Result.NotSettings -> BackupMessage(R.string.ui_backup_not_settings)
+            is SettingsBackup.Result.Restored ->
+                if (result.skipped == 0) BackupMessage(R.string.ui_backup_restored, listOf(result.applied))
+                else BackupMessage(R.string.ui_backup_restored_skipped, listOf(result.applied, result.skipped))
         }
     }
 
@@ -198,5 +216,20 @@ fun SettingsBackupSection() {
     }
     message?.let { m ->
         BodyNote(stringResource(m.text, *m.args.toTypedArray()), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+
+    pending?.let { text ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text(stringResource(R.string.ui_backup_restore_confirm_title)) },
+            text = { Text(stringResource(R.string.ui_backup_restore_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pending = null
+                    restore(text)
+                }) { Text(stringResource(R.string.ui_backup_restore_confirm_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.ui_cancel)) } },
+        )
     }
 }

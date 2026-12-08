@@ -26,10 +26,20 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
   Hinglish for the Hinglish layout); the English name and keywords stay as second keywords, so "pizza" and "पिज़्ज़ा" both find
   🍕, and words of the language rank first. An emoji the language has no name for keeps its English name (Hinglish names about a
   third of them; most languages all). Off: English only, exactly as in 0.1.13.
+  How the two languages are searched (`EmojiSearch`): a whole word in either language ranks above the start of a word in either
+  ("dog" on a German keyboard finds the dog before the "Hotdog"), a query that is an emoji's whole name ranks it first, and
+  equal scores go to the shorter name, then to the emoji whose own keywords are most nearly the query ("दिल" puts the red heart
+  first). Accents are folded only on Latin, Greek and Cyrillic letters; Devanagari vowel signs, viramas and other marks stay in
+  their words ("दिल" is not "द" + "ल"), and only optional marks are folded: the nukta ("पिज्जा" finds "पिज़्ज़ा"),
+  candrabindu as anusvara ("चांद" is "चाँद"), Arabic short vowels and tanwin, Hebrew points. On an English layout, or with the
+  setting off, the scores and the order are exactly those of 0.1.13 (`EmojiSearchScriptsTest` compares with a copy of the
+  0.1.13 search over thousands of queries).
 * **Kaomoji tab.** Settings, Typing, "Kaomoji tab" (default on): a last tab, `^‿^`, with 152 kaomoji in eleven groups by feeling
   (happy, love, hello and goodbye, cheering, shy, unsure, surprised, sad, angry, sleepy, animals), drawn on key-coloured pills,
   three emoji columns wide. Tapping one types it. Kaomoji are not added to the recent emoji, are not searched, and a kaomoji with a
-  character the phone's fonts lack is left out (each character is checked once, on the loading thread). Off: the panel of 0.1.13.
+  character the phone's fonts lack is left out (each character, combining accents included, is checked once, on the loading
+  thread; the tab shows `^_^` where the fonts lack `‿`). TalkBack reads each as "Kaomoji, Joy, 3 of 14" rather than its
+  punctuation, and the group titles are headings. Off: the panel of 0.1.13.
 * **Undo chip.** About 3 seconds after a gesture word-delete or an autocorrect, an "Undo" chip appears in the strip. It uses
   the existing undo path, is kept in memory only, and goes away when you type or move the cursor.
 * **Emoji suggestions.** Settings, Typing, "Suggest emoji" (default on). While typing a word from a short, reviewed list (pizza,
@@ -201,9 +211,11 @@ No permission, no network code, no service, receiver or job was added (`tools/pr
 * **Memory** (measured on a desktop JVM, so only the order of magnitude counts): the word index is about 30 KiB of heap and the chat index about 11 KiB; the whole
   `EmojiData` (1,923 emoji with names and keywords, the search index and the word index) is about 2.0 MiB, of which about 1.0 MiB is
   the list with names alone. It exists only while the keyboard is shown (and for the grace period). With names in another
-  language, the English names and keywords are kept beside them for the search, so the names take up to about twice as much
-  (estimated, not measured); with "Emoji names in your language" off, or on an English layout, nothing changes. The kaomoji
-  file is 2.6 KB.
+  language, the English names and keywords are kept beside them for the search. Measured (heap after loading the data and
+  building the search, desktop JVM under Robolectric): English 2.1 MiB; German with the setting off 1.9 MiB, on 3.1 MiB;
+  Hinglish 2.3 MiB (it names about a third of the emoji); Hindi 3.4 MiB; Russian 3.4 MiB; Arabic 3.5 MiB. So about 1.2 to 1.6 MiB
+  more while the keyboard is shown; with "Emoji names in your language" off, or on an English layout, nothing changes. The
+  kaomoji file is 2.6 KB.
 * **Suggestion index** (measured by `EmojiSuggestMeasureTest` on a desktop JVM, so a phone is several times slower): the word
   file `suggest_en.txt` is 7,881 B (523 words; 7,463 B in 0.1.6, down from 27,177 B and 2,136 words), parsed in about 1 ms into
   about 30 KiB of heap; the chat file `chat_en.txt` is 4,078 B (190 words and phrases), parsed in about 0.3 ms into about 11 KiB.

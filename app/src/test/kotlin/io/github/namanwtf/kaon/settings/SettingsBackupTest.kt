@@ -2,6 +2,7 @@ package io.github.namanwtf.kaon.settings
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import io.github.namanwtf.kaon.ime.AppLanguages
 import io.github.namanwtf.kaon.keyboard.theme.ThemeGallery
 import org.json.JSONObject
 import org.junit.Before
@@ -25,7 +26,10 @@ class SettingsBackupTest {
     private val layouts = setOf("en_qwerty", "de_qwertz", "hi_latn_qwerty", "hi_inscript")
     private val K = KaonPrefs.Keys
 
-    @Before fun clean() { raw.edit().clear().commit() }
+    @Before fun clean() {
+        raw.edit().clear().commit()
+        context.getSharedPreferences(AppLanguages.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+    }
 
     private fun file(settings: String) = """{"format":"kaon-settings","version":1,"settings":$settings}"""
 
@@ -154,5 +158,88 @@ class SettingsBackupTest {
         assertEquals(other, prefs.keyboardTheme)
         SettingsBackup.restore(file("""{"keyboard_theme": "no_such_theme"}"""), raw, layouts)
         assertFalse(raw.contains(K.KEYBOARD_THEME))
+    }
+
+    @Test fun theOpenLanguageIsAlwaysOneInUse() {
+        // a file with only the open language: the languages go back to their default, so the open language does too
+        prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz")
+        prefs.currentLayout = "en_qwerty"
+        val r1 = SettingsBackup.restore(file("""{"current_layout": "de_qwertz"}"""), raw, layouts)
+        assertEquals(SettingsBackup.Result.Restored(0, 1), r1)
+        assertEquals(listOf("en_qwerty"), prefs.enabledLayouts)
+        assertEquals("en_qwerty", prefs.currentLayout)
+        // a file with only the languages: the keyboard opens in the first of them
+        val r2 = SettingsBackup.restore(file("""{"enabled_layouts": "de_qwertz"}"""), raw, layouts)
+        assertEquals(SettingsBackup.Result.Restored(1, 0), r2)
+        assertEquals(listOf("de_qwertz"), prefs.enabledLayouts)
+        assertEquals("de_qwertz", prefs.currentLayout)
+        // and both, agreeing
+        SettingsBackup.restore(file("""{"enabled_layouts": "de_qwertz,hi_inscript", "current_layout": "hi_inscript"}"""), raw, layouts)
+        assertEquals("hi_inscript", prefs.currentLayout)
+    }
+
+    @Test fun aFileNeverLoosensPrivacyByLeavingAKeyOut() {
+        prefs.incognitoForce = true
+        prefs.learnPersonal = false
+        prefs.learnTouch = false
+        prefs.learnNames = false
+        prefs.learnCorrections = false
+        prefs.clipboardSuggest = false
+        prefs.sound = true
+        SettingsBackup.restore(file("""{"key_label_size": 120}"""), raw, layouts)
+        assertTrue(prefs.incognitoForce)
+        assertFalse(prefs.learnPersonal)
+        assertFalse(prefs.learnTouch)
+        assertFalse(prefs.learnNames)
+        assertFalse(prefs.learnCorrections)
+        assertFalse(prefs.clipboardSuggest)
+        assertFalse(prefs.sound, "an ordinary setting goes back to its default")
+        assertEquals(120, prefs.keyLabelSize)
+        // every key kept is a real switch
+        for (key in SettingsBackup.KEEP_WHEN_MISSING) assertTrue(key in KaonPrefs.Keys.ALL && SettingsBackup.check(key, true, layouts) == true, key)
+        // a file that sets them is followed
+        SettingsBackup.restore(file("""{"incognito_force": false, "learn_personal": true}"""), raw, layouts)
+        assertFalse(prefs.incognitoForce)
+        assertTrue(prefs.learnPersonal)
+    }
+
+    @Test fun aDeeplyNestedFileIsNotReadAndChangesNothing() {
+        prefs.sound = true
+        val before = raw.all
+        val n = SettingsBackup.MAX_BYTES - 100
+        val arrays = "{\"format\":\"kaon-settings\",\"settings\":{\"key_sound\":" + "[".repeat(n)
+        val objects = "{\"format\":\"kaon-settings\",\"settings\":{\"key_sound\":" + "{\"a\":".repeat(n / 5)
+        // on a thread with a small stack, as a restore may run on
+        var results = emptyList<SettingsBackup.Result>()
+        val t = Thread(null, {
+            results = listOf(arrays, objects).map { SettingsBackup.restore(ByteArrayInputStream(it.toByteArray()), raw, layouts) }
+        }, "small", 256 * 1024)
+        t.start()
+        t.join()
+        assertEquals(listOf(SettingsBackup.Result.NotSettings, SettingsBackup.Result.NotSettings), results)
+        assertFalse(SettingsBackup.isSettings(arrays))
+        assertEquals(before, raw.all)
+        // brackets inside a string are text, not depth
+        assertTrue(SettingsBackup.isSettings(file("""{"keyboard_theme": "[[[[[[{{{{{\"]]]"}""")))
+    }
+
+    @Test fun turningRememberTheLanguageOffForgetsTheAppsOnEveryPath() {
+        val store = AppLanguages.from(context)
+        // by a restored file
+        prefs.rememberAppLanguage = true
+        store.remember("com.example.chat", "de_qwertz")
+        SettingsBackup.restore(file("""{"key_sound": true}"""), raw, layouts)
+        AppLanguages.forgetIfOff(context, prefs)
+        assertFalse(prefs.rememberAppLanguage)
+        assertEquals(0, store.count())
+        // a file that keeps it on keeps them
+        SettingsBackup.restore(file("""{"remember_app_language": true}"""), raw, layouts)
+        store.remember("com.example.chat", "de_qwertz")
+        AppLanguages.forgetIfOff(context, prefs)
+        assertEquals(1, store.count())
+        // by resetting every setting
+        prefs.resetAll()
+        AppLanguages.forgetIfOff(context, prefs)
+        assertEquals(0, store.count())
     }
 }

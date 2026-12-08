@@ -51,8 +51,11 @@ you switched the keyboard's language in, its package name and the layout you swi
 `hi_latn_qwerty`): no text, no field, no time. It is how the keyboard knows to open in that language there the next time.
 Nothing is remembered or used in incognito fields (the app's or **Never learn**), in password fields, or in Kaon's own
 settings. It is not encrypted because it holds nothing typed, but which apps you use is personal, so it is off by default, is
-left out of device-to-device transfers like the learned data, is deleted when the switch is turned off, by **Forget the
-languages of the apps** under it, and by **Clear learned words**.
+left out of device-to-device transfers like the learned data, is deleted whenever the switch goes off (by hand, by a restored
+settings file or by **Reset all settings**), by **Forget the languages of the apps** under it, and by **Clear learned words**.
+While the switch is off the keyboard does not even open the file. With a work profile, Android normally types into the work apps
+with the same keyboard, and so the same storage, so the work apps you switch the language in are remembered in the same list (by package
+name only, like any other) and are deleted the same ways.
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
@@ -207,8 +210,9 @@ not be.
 
 Your **settings** can be moved with Settings, Privacy, **Save settings to a file** and **Restore settings from a file**, in a
 file you pick (no permission is needed). It holds the keyboard's settings only: nothing you typed, nothing learned, not the
-recent emoji, not the language of each app, not the theme photo. A restore checks the file first and changes nothing if it is
-not a Kaon settings file; see [SETTINGS.md](SETTINGS.md).
+recent emoji, not the language of each app, not the theme photo. A restore checks the file first, changes nothing if it is
+not a Kaon settings file, and asks before it changes anything. A file that leaves out **Never learn**, a **Learn** switch or
+**Show recently copied text** never turns them back on; see [SETTINGS.md](SETTINGS.md).
 
 ## Seeing and deleting it
 

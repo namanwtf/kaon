@@ -2,7 +2,7 @@
 <!-- Synonyms of the comfort entries of the settings registry (ui/state/registry/ComfortEntries.kt): comma separated, lower case. -->
 <resources>
     <string name="ui_kw_label_size">letter size, label size, font size, text size, bigger letters, smaller letters, big letters, large text, readable, eyesight, key labels</string>
-    <string name="ui_kw_light_mode">battery, battery saver, power saving, save battery, lighter, low power, fewer effects, animations, smoother, performance</string>
+    <string name="ui_kw_light_mode">battery, battery saver, power saving, save battery, lighter, low power, fewer effects, animations, smoother, performance, no vibration, no haptic feedback, no sound, no key sound</string>
     <string name="ui_kw_emoji_local_search">emoji search, emoji names, emoji language, hindi emoji, hinglish emoji, local emoji, translated emoji, find emoji, annotations</string>
     <string name="ui_kw_kaomoji">kaomoji, emoticons, text faces, japanese emoticons, shrug, faces, smileys, ascii faces</string>
     <string name="ui_kw_app_language">language per app, app language, each app, remember language, automatic language, switch language, per app</string>

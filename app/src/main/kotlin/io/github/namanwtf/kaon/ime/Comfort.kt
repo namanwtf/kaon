@@ -29,18 +29,20 @@ internal object Comfort {
     /**
      * The layout to open a new field of [pkg] with, or null to keep the one showing: the language remembered for that app, when
      * "Remember the language for each app" is on, the field allows it ([AppLanguages.applies]) and the layout is still in use.
+     * [store] and [usable] are asked for only then: with the switch off the remembered apps are not even opened.
      */
     fun appLanguage(
-        prefs: KaonPrefs, store: AppLanguages, pkg: String?, ownPackage: String, profile: InputProfile, current: String, usable: Collection<String>,
+        prefs: KaonPrefs, store: () -> AppLanguages, pkg: String?, ownPackage: String, profile: InputProfile, current: String,
+        usable: () -> Collection<String>,
     ): String? {
         if (!AppLanguages.applies(prefs.rememberAppLanguage, pkg, ownPackage, profile.incognito || prefs.incognitoForce, profile.isPassword)) return null
-        return AppLanguages.pick(store.languageFor(pkg), current, usable)
+        return AppLanguages.pick(store().languageFor(pkg), current, usable())
     }
 
     /** The user switched to [layoutId] in a field of [pkg]: remembered for that app when the switch is on and the field allows it. */
-    fun languageChosen(prefs: KaonPrefs, store: AppLanguages, pkg: String?, ownPackage: String, profile: InputProfile, layoutId: String) {
+    fun languageChosen(prefs: KaonPrefs, store: () -> AppLanguages, pkg: String?, ownPackage: String, profile: InputProfile, layoutId: String) {
         if (!AppLanguages.applies(prefs.rememberAppLanguage, pkg, ownPackage, profile.incognito || prefs.incognitoForce, profile.isPassword)) return
-        store.remember(pkg, layoutId)
+        store().remember(pkg, layoutId)
     }
 
     /** The title of kaomoji group [id] (see `Kaomoji.GROUPS`); an id this version has no title for is shown as it is. */

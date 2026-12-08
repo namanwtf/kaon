@@ -50,22 +50,31 @@ object Kaomoji {
         return out
     }
 
+    /** The kaomoji tab's label, and the one used when the fonts lack its "‿" (U+203F). */
+    const val TAB = "^‿^"
+    const val TAB_PLAIN = "^_^"
+
+    /** The tab's label this phone can draw. */
+    fun tabLabel(probe: GlyphProbe): String = if (drawable(TAB, probe, HashMap())) TAB else TAB_PLAIN
+
     /**
      * The groups with only the kaomoji this phone can draw: every character of each one is asked about once (a kaomoji is
-     * many glyphs, not one), and a kaomoji with any character the fonts lack is left out, so the tab never shows a box.
+     * many glyphs, not one), the combining accents too ("•̀"), and a kaomoji with any character the fonts lack is left out,
+     * so the tab never shows a box.
      */
     fun drawable(groups: List<KaomojiGroup>, probe: GlyphProbe): List<KaomojiGroup> {
         val known = HashMap<Int, Boolean>()
-        fun ok(k: String): Boolean {
-            var i = 0
-            while (i < k.length) {
-                val cp = k.codePointAt(i)
-                i += Character.charCount(cp)
-                if (Character.isWhitespace(cp) || Character.getType(cp) == Character.NON_SPACING_MARK.toInt()) continue
-                if (!known.getOrPut(cp) { probe.canDraw(String(Character.toChars(cp))) }) return false
-            }
-            return true
+        return groups.mapNotNull { g -> g.items.filter { drawable(it, probe, known) }.takeIf { it.isNotEmpty() }?.let { KaomojiGroup(g.id, it) } }
+    }
+
+    private fun drawable(k: String, probe: GlyphProbe, known: HashMap<Int, Boolean>): Boolean {
+        var i = 0
+        while (i < k.length) {
+            val cp = k.codePointAt(i)
+            i += Character.charCount(cp)
+            if (Character.isWhitespace(cp)) continue
+            if (!known.getOrPut(cp) { probe.canDraw(String(Character.toChars(cp))) }) return false
         }
-        return groups.mapNotNull { g -> g.items.filter(::ok).takeIf { it.isNotEmpty() }?.let { KaomojiGroup(g.id, it) } }
+        return true
     }
 }
