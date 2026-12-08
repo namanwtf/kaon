@@ -25,10 +25,12 @@ import io.github.namanwtf.kaon.keyboard.OneHandedMode
 import io.github.namanwtf.kaon.keyboard.SpaceBarText
 import io.github.namanwtf.kaon.keyboard.theme.KeyboardTheme
 import io.github.namanwtf.kaon.keyboard.theme.SystemPalette
+import io.github.namanwtf.kaon.ui.screens.splitVerdictHere
 
 /**
  * The real Kaon keyboard view, embedded, drawn with the user's current settings: theme, key height, one-handed mode,
- * number row, key preview, haptics and sound. It is not connected to a text field: tapping keys shows the press
+ * number row, key preview, haptics and sound, split where the keyboard splits on this screen (the split keyboard's decision
+ * for the screen the settings are open on). It is not connected to a text field: tapping keys shows the press
  * animation, preview bubble and feedback so the settings can be felt.
  */
 @Composable
@@ -41,6 +43,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
     // the frame follows the keyboard frame by frame as it fades to a new theme (not the new theme at once, which would jump)
     val shown = remember { mutableStateOf<KeyboardTheme?>(null) }
     val theme = shown.value ?: target
+    val split = splitVerdictHere(model).verdict.splits
 
     Box(
         modifier
@@ -93,7 +96,12 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                         else -> SpaceBarText.of(layout, enabled)
                     }
                     if (kv.spaceLabel != text.language || kv.spaceVariant != text.variant) kv.setSpaceBar(text.language, text.variant, "")
+                    val wasSplit = kv.isSplit
+                    kv.splitRepeatMiddle = splitRepeatMiddle
+                    kv.setSplit(split)
                     kv.setLayout(layout)
+                    // the split was changed outside a measure: measure again to show it
+                    if (kv.isSplit != wasSplit) kv.requestLayout()
                     kv.setTheme(SystemPalette.resolve(context, this), animate = true)
                 }
             },

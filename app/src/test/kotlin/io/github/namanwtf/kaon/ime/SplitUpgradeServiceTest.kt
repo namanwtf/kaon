@@ -12,9 +12,11 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.keyboard.KeyboardView
+import io.github.namanwtf.kaon.keyboard.ScreenShapes
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import org.junit.After
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -36,9 +38,18 @@ import kotlin.test.assertTrue
 class SplitUpgradeServiceTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
 
+    @Before
+    fun setUp() {
+        // the default display size of an unfolded inner screen of 4.9 in (690 dp across at 160 dpi)
+        ScreenShapes.defaultDensityDpi = 160
+        ScreenShapes.physicalDpi = 141f
+    }
+
     @After
     fun tearDown() {
         SuggestionProviders.factory = { KaonPrediction.suggestionProvider(it) }
+        ScreenShapes.defaultDensityDpi = 0
+        ScreenShapes.physicalDpi = 0f
     }
 
     private class Shown(val split: Boolean, val left: Int, val right: Int, val keys: List<Rect>)

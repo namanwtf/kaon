@@ -70,8 +70,8 @@ class SplitKeyboardTest {
 
     // ---- the decision ----
 
-    private fun screen(w: Float, h: Float, scale: Float = 1f) = ScreenShape(w, h, scale)
-    private fun auto(w: Float, h: Float, scale: Float = 1f) = SplitDecision.shouldSplit(SplitMode.AUTO, screen(w, h, scale))
+    private fun screen(w: Float, h: Float, scale: Float = 1f, inches: Float = 0f) = ScreenShape(w, h, scale, inches)
+    private fun auto(w: Float, h: Float, scale: Float = 1f, inches: Float = 0f) = SplitDecision.shouldSplit(SplitMode.AUTO, screen(w, h, scale, inches))
 
     @Test fun automaticSplitsTheUnfoldedScreenAndBigScreensHeldSideways() {
         assertFalse(auto(411f, 891f), "a phone, or a foldable's cover screen")
@@ -105,34 +105,37 @@ class SplitKeyboardTest {
      * when it is held sideways.
      */
     @Test fun theScreensOfRealDevicesAtEveryDisplaySize() {
-        // name, short side px, long side px, default dpi, what Automatic does upright, sideways
-        class Device(val name: String, val shortPx: Int, val longPx: Int, val dpi: Int, val upright: Boolean, val sideways: Boolean)
+        // name, short side px, long side px, default dpi, diagonal in inches, what Automatic does upright, sideways
+        class Device(val name: String, val shortPx: Int, val longPx: Int, val dpi: Int, val diagonal: Float, val upright: Boolean, val sideways: Boolean) {
+            val inches: Float get() = shortPx / (kotlin.math.hypot(shortPx.toFloat(), longPx.toFloat()) / diagonal)
+            val foldable: Boolean get() = name.endsWith("inner") || name.endsWith("cover")
+        }
         val devices = listOf(
-            Device("Galaxy Z Fold5 inner", 1812, 2176, 420, true, true),
-            Device("Galaxy Z Fold5 cover", 904, 2316, 420, false, false),
-            Device("Galaxy Z Fold6 inner", 1856, 2160, 420, true, true),
-            Device("Galaxy Z Fold6 cover", 968, 2376, 420, false, false),
-            Device("Pixel Fold inner", 1840, 2208, 420, true, true),
-            Device("Pixel Fold cover", 1080, 2092, 420, false, false),
-            Device("Pixel 9 Pro Fold inner", 2076, 2152, 420, true, true),
-            Device("Pixel 9 Pro Fold cover", 1080, 2424, 420, false, false),
-            Device("OnePlus Open inner", 2268, 2440, 480, true, true),
-            Device("OnePlus Open cover", 1116, 2484, 480, false, false),
-            Device("Honor Magic V2 / V3 inner", 2156, 2344, 480, true, true),
-            Device("Honor Magic V2 / V3 cover", 1060, 2376, 480, false, false),
-            Device("vivo X Fold3 inner", 2200, 2480, 480, true, true),
-            Device("vivo X Fold3 cover", 1172, 2748, 480, false, false),
-            Device("Tecno Phantom V Fold / Fold2 inner", 2000, 2296, 480, true, true),
-            Device("Tecno Phantom V Fold / Fold2 cover", 1080, 2550, 480, false, false),
-            Device("Pixel 9", 1080, 2424, 420, false, false),
-            Device("Pixel 9 Pro XL", 1344, 2992, 480, false, false),
-            Device("Galaxy S24", 1080, 2340, 450, false, false),
-            Device("a 6.7 in phone", 1080, 2400, 420, false, false),
-            Device("Motorola Razr+ cover (a flip phone)", 1080, 1272, 420, false, false),
-            Device("Galaxy Tab A9, 8.7 in", 800, 1340, 213, false, true),
-            Device("Lenovo Tab M8, 8 in", 800, 1280, 213, false, true),
-            Device("Lenovo Legion Y700, 8.8 in", 1600, 2560, 320, false, true),
-            Device("Pixel Tablet", 1600, 2560, 320, false, true),
+            Device("Galaxy Z Fold5 inner", 1812, 2176, 420, 7.6f, true, true),
+            Device("Galaxy Z Fold5 cover", 904, 2316, 420, 6.2f, false, false),
+            Device("Galaxy Z Fold6 inner", 1856, 2160, 420, 7.6f, true, true),
+            Device("Galaxy Z Fold6 cover", 968, 2376, 420, 6.3f, false, false),
+            Device("Pixel Fold inner", 1840, 2208, 420, 7.6f, true, true),
+            Device("Pixel Fold cover", 1080, 2092, 420, 5.8f, false, false),
+            Device("Pixel 9 Pro Fold inner", 2076, 2152, 420, 8.0f, true, true),
+            Device("Pixel 9 Pro Fold cover", 1080, 2424, 420, 6.3f, false, false),
+            Device("OnePlus Open inner", 2268, 2440, 480, 7.82f, true, true),
+            Device("OnePlus Open cover", 1116, 2484, 480, 6.31f, false, false),
+            Device("Honor Magic V2 / V3 inner", 2156, 2344, 480, 7.92f, true, true),
+            Device("Honor Magic V2 / V3 cover", 1060, 2376, 480, 6.43f, false, false),
+            Device("vivo X Fold3 inner", 2200, 2480, 480, 8.03f, true, true),
+            Device("vivo X Fold3 cover", 1172, 2748, 480, 6.53f, false, false),
+            Device("Tecno Phantom V Fold / Fold2 inner", 2000, 2296, 480, 7.85f, true, true),
+            Device("Tecno Phantom V Fold / Fold2 cover", 1080, 2550, 480, 6.42f, false, false),
+            Device("Pixel 9", 1080, 2424, 420, 6.3f, false, false),
+            Device("Pixel 9 Pro XL", 1344, 2992, 480, 6.8f, false, false),
+            Device("Galaxy S24", 1080, 2340, 450, 6.2f, false, false),
+            Device("a 6.7 in phone", 1080, 2400, 420, 6.7f, false, false),
+            Device("Motorola Razr+ cover (a flip phone)", 1080, 1272, 420, 4.0f, false, false),
+            Device("Galaxy Tab A9, 8.7 in", 800, 1340, 213, 8.7f, false, true),
+            Device("Lenovo Tab M8, 8 in", 800, 1280, 213, 8.0f, false, true),
+            Device("Lenovo Legion Y700, 8.8 in", 1600, 2560, 320, 8.8f, false, true),
+            Device("Pixel Tablet", 1600, 2560, 320, 10.95f, false, true),
         )
         for (d in devices) for (scale in listOf(0.85f, 1f, 1.1f, 1.2f, 1.3f, 1.5f)) {
             val density = d.dpi * scale / 160f
@@ -140,12 +143,87 @@ class SplitKeyboardTest {
             val long = d.longPx / density
             assertEquals(d.upright, auto(short, long, scale), "${d.name} upright, display size x$scale (${short.toInt()} x ${long.toInt()} dp)")
             assertEquals(d.sideways, auto(long, short, scale), "${d.name} sideways, display size x$scale")
+            // the same with the physical size the display reports: it agrees
+            assertEquals(d.upright, auto(short, long, scale, d.inches), "${d.name} upright at x$scale, ${d.inches} in")
+            assertEquals(d.sideways, auto(long, short, scale, d.inches), "${d.name} sideways at x$scale, ${d.inches} in")
             // every screen that splits has room for two halves of five keys at least as wide as a phone's
             for (w in listOfNotNull(short.takeIf { d.upright }, long.takeIf { d.sideways })) {
                 assertTrue(w >= SplitDecision.MIN_KEYBOARD_DP, "${d.name} at x$scale: $w dp")
                 assertTrue(SplitSizing.halfDp(w - 4f) >= 190f, "${d.name} at x$scale: halves of ${SplitSizing.halfDp(w - 4f)} dp")
             }
         }
+    }
+
+    /**
+     * The phone's default density (`DENSITY_DEVICE_STABLE`, one number for the whole phone) is not always the default density
+     * of the screen the keyboard is on: a foldable's two screens can have different ones. Both ways, 420 against 480 and 480
+     * against 640, at every display size: with the physical size the display reports, every inner screen still splits where
+     * the keyboard has room for two halves ([SplitDecision.MIN_KEYBOARD_DP]), and no cover screen does.
+     */
+    @Test fun aDefaultDensityThatIsNotTheScreensOwnBothWays() {
+        val foldables = listOf(
+            // name, short px, long px, the screen's own default dpi, diagonal
+            Triple("Galaxy Z Fold5 inner", intArrayOf(1812, 2176, 420), 7.6f), Triple("Galaxy Z Fold5 cover", intArrayOf(904, 2316, 420), 6.2f),
+            Triple("Pixel Fold inner", intArrayOf(1840, 2208, 420), 7.6f), Triple("Pixel Fold cover", intArrayOf(1080, 2092, 420), 5.8f),
+            Triple("OnePlus Open inner", intArrayOf(2268, 2440, 480), 7.82f), Triple("OnePlus Open cover", intArrayOf(1116, 2484, 480), 6.31f),
+            Triple("Tecno Phantom V Fold2 inner", intArrayOf(2000, 2296, 480), 7.85f), Triple("Tecno Phantom V Fold2 cover", intArrayOf(1080, 2550, 480), 6.42f),
+            Triple("Motorola Razr+ cover", intArrayOf(1080, 1272, 420), 4.0f),
+        )
+        // (the screen's own default, the phone's default) both ways
+        val pairs = listOf(420 to 480, 480 to 420, 480 to 640, 640 to 480)
+        for ((name, px, diagonal) in foldables) for ((own, stable) in pairs) for (displaySize in listOf(0.85f, 1f, 1.5f)) {
+            val (shortPx, longPx) = px[0] to px[1]
+            val inches = shortPx / (kotlin.math.hypot(shortPx.toFloat(), longPx.toFloat()) / diagonal)
+            val dpi = (own * displaySize).toInt()
+            val density = dpi / 160f
+            val scale = ScreenShapes.sizeScale(dpi, stable)
+            val inner = name.endsWith("inner")
+            for ((w, h) in listOf(shortPx / density to longPx / density, longPx / density to shortPx / density)) {
+                // a known limit (docs/BIG_SCREENS.md): the largest display size on a screen whose own default is 640 where the
+                // phone's is 480 is 2 times the phone's default, more than any display size, so it is not believed and the
+                // screen is judged as drawn, 302 to 406 dp across: whole
+                val believed = dpi / stable.toFloat() <= ScreenShapes.MAX_SIZE_SCALE
+                assertEquals(
+                    inner && believed && w >= SplitDecision.MIN_KEYBOARD_DP, auto(w, h, scale, inches),
+                    "$name, own default $own, phone's default $stable, display size x$displaySize: ${w.toInt()} x ${h.toInt()} dp, scale $scale, $inches in",
+                )
+            }
+        }
+    }
+
+    /**
+     * The physical size comes first when it is believed: a screen physically narrower than a tablet is never split, and one
+     * as wide as an unfolded screen is, whatever its dp say; dots per inch that disagree with the dp are not believed.
+     */
+    @Test fun thePhysicalSizeComesFirstWhenItIsBelieved() {
+        // a flip phone's cover screen with a lowered display size and a default density too high for it: big in dp, 2.7 in
+        assertTrue(auto(576f, 587f), "by its dp alone it looks unfolded")
+        assertFalse(auto(576f, 587f, 1f, 2.7f), "but it is 2.7 in across")
+        // the Tecno's inner screen where the phone's default density is 640: small in dp, 5.2 in
+        assertFalse(auto(500f, 574f), "by its dp alone it looks phone-sized")
+        assertTrue(auto(500f, 574f, 1f, 5.16f), "but it is 5.2 in across")
+        assertTrue(auto(574f, 500f, 1f, 5.16f), "turned")
+        // physically wide but long and thin: the dp decide (a phone that reports far too few dots per inch)
+        assertFalse(auto(411f, 914f, 1f, 4.6f))
+        // the limits
+        assertFalse(auto(960f, 600f, 1f, SplitDecision.PHYSICAL_NEVER_BELOW_IN - 0.01f), "a tablet's dp, under 3.3 in")
+        assertTrue(auto(960f, 600f, 1f, SplitDecision.PHYSICAL_NEVER_BELOW_IN + 0.01f), "3.3 in: the dp decide, a tablet held sideways")
+        // dots per inch that disagree with the dp are not believed: the dp decide
+        assertFalse(auto(411f, 420f, 1f, 6.75f), "a flip cover reporting 160 dpi: 61 dp per inch")
+        assertTrue(auto(1280f, 800f, 1f, 2.5f), "a tablet reporting 640 dpi: 320 dp per inch")
+        assertEquals(0f, SplitDecision.believedInches(screen(411f, 420f, 1f, 6.75f)))
+        assertEquals(2.5f, SplitDecision.believedInches(screen(411f, 891f, 1f, 2.5f)))
+        assertEquals(0f, SplitDecision.believedInches(screen(411f, 891f)), "not known")
+    }
+
+    /** The physical length of a side, from the display's dots per inch, only when they are believable. */
+    @Test fun inchesComeOnlyFromBelievableDotsPerInch() {
+        assertEquals(2.571f, ScreenShapes.shortSideInches(1080f, 420f, 420f), 0.001f)
+        assertEquals(5.155f, ScreenShapes.shortSideInches(2000f, 388f, 388f), 0.001f)
+        assertEquals(0f, ScreenShapes.shortSideInches(1080f, 50f, 50f), "too few: not a real display")
+        assertEquals(0f, ScreenShapes.shortSideInches(1080f, 900f, 900f), "too many")
+        assertEquals(0f, ScreenShapes.shortSideInches(1080f, 420f, 300f), "the two directions disagree")
+        assertEquals(0f, ScreenShapes.shortSideInches(0f, 420f, 420f))
     }
 
     /** The default density is not always known (or right): then the screen as drawn decides, and still never a phone. */
@@ -155,14 +233,6 @@ class SplitKeyboardTest {
         assertFalse(auto(1173f, 527f), "and sideways")
         assertTrue(auto(571f, 656f), "the Tecno's inner screen at 560 dpi")
         assertFalse(auto(484f, 570f), "a flip phone's cover screen at the smallest display size")
-    }
-
-    @Test fun oneHandedModeAndTheWidthHaveNoSayInTheDecision() {
-        // deliberately changed: before, Automatic stayed whole while one-handed mode or a Left, Right or Full width was chosen.
-        // Now they apply only where the keyboard is whole, so the decision does not take them at all.
-        for (mode in SplitMode.entries) for ((w, h) in listOf(690f to 829f, 1280f to 800f, 411f to 891f)) {
-            assertEquals(mode != SplitMode.OFF && w >= 600f, SplitDecision.shouldSplit(mode, screen(w, h)), "$mode $w x $h")
-        }
     }
 
     @Test fun theShapeDecidesNotTheDevice() {
@@ -192,6 +262,24 @@ class SplitKeyboardTest {
         assertEquals(1f, ScreenShapes.sizeScale(480, 160), "3x: not a display size, a wrong default density")
         assertEquals(1f, ScreenShapes.sizeScale(0, 420))
         assertEquals(1f, ScreenShapes.sizeScale(420, 0))
+        // below the range: held at its low end, never taken as 1, which would make the screen look bigger than it is
+        assertEquals(ScreenShapes.MIN_SIZE_SCALE, ScreenShapes.sizeScale(300, 420), 0.001f)
+        assertEquals(ScreenShapes.MIN_SIZE_SCALE, ScreenShapes.sizeScale(160, 640), 0.001f)
+        assertEquals(1.75f, ScreenShapes.sizeScale(735, 420), 0.001f, "the high end itself is believed")
+    }
+
+    /**
+     * A flip phone's square cover screen at density 300 where the phone's default density is 420 (a lowered display size,
+     * or a default that is not the cover's own): 563 x 570 dp as drawn. The scale, 0.71, is held at 0.75, so at the default
+     * display size it is 422 dp across: whole. Taking the scale as 1 would make it an unfolded screen and split it.
+     */
+    @Test fun aDefaultDensityTooHighForTheScreenCannotMakeAFlipCoverSplit() {
+        val density = 300 / 160f
+        val w = 1056 / density
+        val h = 1069 / density
+        val scale = ScreenShapes.sizeScale(300, 420)
+        assertFalse(auto(w, h, scale), "${w.toInt()} x ${h.toInt()} dp at scale $scale")
+        assertEquals(SplitVerdict.PHONE_SIZED, SplitDecision.decide(SplitMode.AUTO, screen(w, h, scale)))
     }
 
     @Test fun modesHaveStableIdsAndUnknownMeansAutomatic() {

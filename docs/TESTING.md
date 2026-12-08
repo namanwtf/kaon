@@ -70,14 +70,18 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
 * `GestureTest`: flick up, swipe left to delete a word, swipe down, space-bar trackpad. Run by default in CI.
 * `SplitKeyboardTest`: on a big screen (the tablet leg of the minified job, below) the letters are in two halves at the
   edges with G and the space bar on both, typing on both halves works, Automatic splits a tablet held sideways, an
-  unfolded foldable emulated with `wm size 2000x2296` and `wm density 560` (571 x 656 dp, one-handed mode on) splits and a
+  unfolded screen with a raised display size emulated with `wm size 1180x1300` and `wm density 340` (555 x 612 dp; 590 x 650
+  dp at the tablet's default density 320, so the unfolded-screen rule, not the tablet one, splits it; one-handed mode on)
+  splits and a
   phone held sideways (`wm size 2400x1080`) stays whole (the size is reset afterwards), and a picture
   of the split keyboard is saved (`90-split-keyboard.png` in the leg's `shots`). On every screen, Off is the whole keyboard
   exactly where the robot computes it; on a phone Automatic never splits. Keys are found in the accessibility tree.
   `ImeRule` pins the split keyboard Off for every other test. JVM tests: `SplitKeyboardTest` (the decision, the cut and the
   geometry of every layout and page), `SplitKeyboardGestureTest` (typing, swipe typing across the gap, flicks, backspace,
   long press and trackpad on both halves), `SplitKeyboardFrameTest` and `SplitRecreationTest` (fold and unfold), `FoldableSplitTest` (the real service on
-  the inner and cover screens of every foldable in BIG_SCREENS.md, both ways round, at the default and largest display sizes), `Off018BaselineTest` (Off against key rectangles
+  the inner and cover screens of every foldable in BIG_SCREENS.md, both ways round, at the default and largest display sizes,
+  with a phone default density that is not the screen's own both ways, a flip phone's cover and a physically small panel),
+  `ScreenShapesTest` (reading the screen before and after Android 11, and the panel's inches), `Off018BaselineTest` (Off against key rectangles
   recorded before the split keyboard), `SplitOneHandedSettingTest`. The swipe words in `SplitKeyboardGestureTest` use the
   geometric decoder. "Learn how you type" on the split keyboard: `TouchKeysSplitTest` (the two copies of G learn apart, the
   split and whole profiles through folds, no learned edge in the gap at 840 and 600 dp, swipes across the gap with a learned

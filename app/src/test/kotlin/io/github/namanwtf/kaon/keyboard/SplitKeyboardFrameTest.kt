@@ -6,13 +6,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
+import androidx.test.core.app.ApplicationProvider
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The split keyboard in the big-screen column: when it splits, where the halves and the strip go, and Off. */
@@ -23,6 +28,33 @@ class SplitKeyboardFrameTest {
     private val density = 2f
 
     private class Rig(val frame: BigScreenFrame, val keyboard: KeyboardView, val strip: View)
+
+    @After fun tearDown() {
+        ScreenShapes.defaultDensityDpi = 0
+        ScreenShapes.physicalDpi = 0f
+        KeyboardSplitStatus.last = null
+    }
+
+    /**
+     * A frame outside any window, like a fresh input view, measured only by the test: it reads the screen from the system,
+     * or, with [heightDp], takes the sizes the test gives.
+     */
+    private fun systemRig(mode: SplitMode, layout: KeyboardLayout = letters, smallest: Int = 700, heightDp: Int = -1): Rig {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val kv = KeyboardView(context)
+        val strip = View(context)
+        val frame = BigScreenFrame(context).apply {
+            orientation = LinearLayout.VERTICAL
+            smallestWidthDp = smallest
+            windowHeightDp = heightDp
+            keyboard = kv
+            splitMode = mode
+            addView(strip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (40 * density).toInt()))
+            addView(kv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        kv.setLayout(layout)
+        return Rig(frame, kv, strip)
+    }
 
     private fun rig(mode: SplitMode?, smallest: Int = 700, heightDp: Int = 700, layout: KeyboardLayout = letters): Rig {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
@@ -229,4 +261,89 @@ class SplitKeyboardFrameTest {
             assertFalse(sideways.keyboard.isSplit, "$mode sideways")
         }
     }
+
+    /**
+     * A raised display size puts the unfolded screen's smallest width under 600 dp (the Tecno's inner screen sideways at 560
+     * dpi: 656 x 571 dp). The letters split, and a number pad is centred like on every screen that splits, not edge to edge.
+     */
+    @Test fun aNumberPadIsCentredOnAScreenThatSplitsAtARaisedDisplaySize() {
+        val numbers = SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.NUMERIC, FieldVariant.TEXT, false)
+        val r = rig(SplitMode.AUTO, smallest = 571, heightDp = 571, layout = numbers)
+        r.frame.sizeScale = 560f / 480f
+        r.measure(656f)
+        assertEquals(SplitVerdict.SPLIT, r.frame.verdict)
+        assertFalse(r.keyboard.isSplit, "a number pad has no split form")
+        assertTrue(r.keyboard.left > 10 * density, "not edge to edge: ${r.keyboard.left / density} dp from the left")
+        assertEquals(r.frame.width - r.keyboard.right, r.keyboard.left, "in the middle")
+        r.keyboard.setLayout(letters)
+        r.measure(656f)
+        assertTrue(r.keyboard.isSplit, "the letters split")
+    }
+
+    /** Off is the keyboard of 0.1.8: the screen is not even read. */
+    @Test fun offDoesNotReadTheScreen() {
+        val r = systemRig(SplitMode.OFF)
+        val before = ScreenShapes.reads
+        r.measure(840f); r.measure(840f)
+        assertEquals(before, ScreenShapes.reads)
+        assertEquals(SplitVerdict.OFF, r.frame.verdict)
+        assertFalse(r.keyboard.isSplit)
+    }
+
+    /**
+     * The screen is read once per configuration: the measures that follow (every key press that changes the strip, every
+     * page) do not ask the system again. A fold, an unfold or a rotation brings a new configuration, and the next measure
+     * reads the new screen at once.
+     */
+    @Test fun theScreenIsReadOncePerConfigurationAndAFoldIsFollowedAtOnce() {
+        ScreenShapes.defaultDensityDpi = 320
+        ScreenShapes.physicalDpi = 380f
+        RuntimeEnvironment.setQualifiers("w690dp-h829dp-port-xhdpi") // unfolded
+        val r = systemRig(SplitMode.AUTO)
+        val before = ScreenShapes.reads
+        r.measure(690f)
+        assertTrue(r.keyboard.isSplit, "unfolded")
+        r.measure(690f); r.measure(690f); r.measure(690f)
+        assertEquals(before + 1, ScreenShapes.reads, "read once for three more measures")
+        RuntimeEnvironment.setQualifiers("w411dp-h891dp-port-xhdpi") // folded: the cover screen
+        r.frame.dispatchConfigurationChanged(r.frame.context.resources.configuration)
+        r.measure(411f)
+        assertEquals(SplitVerdict.PHONE_SIZED, r.frame.verdict, "folded")
+        assertFalse(r.keyboard.isSplit)
+        assertEquals(before + 2, ScreenShapes.reads)
+        // a new configuration is seen even without the call (the configuration itself is compared)
+        RuntimeEnvironment.setQualifiers("w829dp-h690dp-land-xhdpi") // unfolded and turned
+        r.measure(829f)
+        assertTrue(r.keyboard.isSplit, "unfolded and turned")
+        assertEquals(before + 3, ScreenShapes.reads)
+    }
+
+    /** What the keyboard decided is left for Settings ("The keyboard last decided: ..."), with the screen it decided for. */
+    @Test fun theDecisionIsLeftForSettings() {
+        KeyboardSplitStatus.last = null
+        val r = systemRig(SplitMode.AUTO, heightDp = 829)
+        r.measure(690f)
+        val split = assertNotNull(KeyboardSplitStatus.last)
+        assertEquals(SplitMode.AUTO, split.mode)
+        assertEquals(SplitVerdict.SPLIT, split.verdict)
+        assertEquals(690f, split.screen!!.widthDp)
+        assertEquals(829f, split.screen!!.heightDp)
+        r.measure(690f)
+        assertTrue(split === KeyboardSplitStatus.last, "the same decision again: nothing new is made")
+        val cover = systemRig(SplitMode.AUTO, smallest = 411, heightDp = 891)
+        cover.measure(411f)
+        assertEquals(SplitVerdict.PHONE_SIZED, KeyboardSplitStatus.last!!.verdict)
+        val off = systemRig(SplitMode.OFF)
+        off.measure(840f)
+        assertEquals(SplitVerdict.OFF, KeyboardSplitStatus.last!!.verdict)
+        assertNull(KeyboardSplitStatus.last!!.screen, "Off does not read the screen")
+        var told = 0
+        val listener: () -> Unit = { told++ }
+        KeyboardSplitStatus.listen(listener)
+        r.frame.forceLayout() // measured at this width before: measure it again
+        r.measure(690f)
+        assertEquals(1, told, "Settings is told of a new decision")
+        KeyboardSplitStatus.stopListening(listener)
+    }
+
 }

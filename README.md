@@ -159,8 +159,8 @@ typing in two languages at once: [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md).
 
 On the unfolded inner screen of a foldable, and a tablet held sideways, the letters split into two halves, one under each
 thumb (*Split keyboard*: Automatic). G and V are on both halves, each half has its own space key, and swipe typing works across
-the gap. It splits whatever the display size, one-handed mode or width; Settings says on each screen what the keyboard does there
-and why. Where it stays whole (a tablet held upright, or with *Split keyboard* Off), the keyboard is narrower and centred
+the gap. It splits whatever the display size, one-handed mode or width; Settings says what the keyboard last decided, and
+why. Where it stays whole (a tablet held upright, or with *Split keyboard* Off), the keyboard is narrower and centred
 (*Comfortable*), or kept under one thumb on the left or right. *Full* is the edge-to-edge keyboard as before. Phones and the cover
 screen always use the full width, and the keyboard is rebuilt in place when you fold or unfold. Details:
 [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).

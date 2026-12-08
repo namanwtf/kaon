@@ -108,11 +108,21 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         // split: the strip and the keys across the whole width, the halves at its edges; Off is planned exactly as before. On
         // a screen that splits, one-handed mode and the width are set aside (as the settings say), and a page that cannot be
         // split (a number pad) is planned centred (Comfortable), so the pads do not jump to one side between two split pages
-        verdict = if (kv == null || available <= 0) SplitVerdict.UNKNOWN else SplitDecision.decide(splitMode, screenShape(available / density), available / density)
+        var screen: ScreenShape? = null
+        verdict = when {
+            splitMode == SplitMode.OFF -> SplitVerdict.OFF // the 0.1.8 keyboard: the screen is not even read
+            kv == null || available <= 0 -> SplitVerdict.UNKNOWN
+            else -> {
+                screen = screenShape(available / density)
+                SplitDecision.decide(splitMode, screen, available / density)
+            }
+        }
+        if (kv != null && available > 0) publish(screen)
         val screenSplits = verdict.splits
         val split = screenSplits && kv!!.splittable
         if (split) BigScreen.planSplit(available, density, plan)
-        else if (screenSplits) BigScreen.plan(BigScreenWidth.COMFORTABLE, available, density, smallest, plan)
+        // a number pad on a screen that splits: centred, also where a raised display size puts the smallest width under 600 dp
+        else if (screenSplits) BigScreen.plan(BigScreenWidth.COMFORTABLE, available, density, maxOf(smallest, BigScreen.MIN_SMALLEST_DP.toInt()), plan)
         else BigScreen.plan(BigScreen.effectiveMode(widthMode, oneHanded), available, density, smallest, plan)
         kv?.setSplit(screenSplits)
         for (i in 0 until childCount) {
@@ -127,10 +137,44 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
-    /** The screen the keyboard is on: read from the window manager, or the sizes a test set. */
-    private fun screenShape(measuredDp: Float): ScreenShape =
-        if (windowHeightDp < 0) ScreenShapes.of(context)
-        else ScreenShape(if (windowWidthDp >= 0) windowWidthDp.toFloat() else measuredDp, windowHeightDp.toFloat(), if (sizeScale > 0f) sizeScale else 1f)
+    // the screen read for the configuration it was read in: a measure with the same configuration reuses it (reading asks
+    // the system, and allocates); a fold, an unfold, a rotation or a new display size changes the configuration
+    private var shape: ScreenShape? = null
+    private var shapeWidthDp = 0
+    private var shapeHeightDp = 0
+    private var shapeDensityDpi = 0
+    private var shapeOrientation = 0
+
+    /** The screen the keyboard is on: read from the window manager (once per configuration), or the sizes a test set. */
+    private fun screenShape(measuredDp: Float): ScreenShape {
+        if (windowHeightDp >= 0) {
+            return ScreenShape(if (windowWidthDp >= 0) windowWidthDp.toFloat() else measuredDp, windowHeightDp.toFloat(), if (sizeScale > 0f) sizeScale else 1f)
+        }
+        val c = resources.configuration
+        val cached = shape
+        if (cached != null && shapeWidthDp == c.screenWidthDp && shapeHeightDp == c.screenHeightDp &&
+            shapeDensityDpi == c.densityDpi && shapeOrientation == c.orientation
+        ) return cached
+        val read = ScreenShapes.of(context)
+        shape = read
+        shapeWidthDp = c.screenWidthDp
+        shapeHeightDp = c.screenHeightDp
+        shapeDensityDpi = c.densityDpi
+        shapeOrientation = c.orientation
+        return read
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration?) {
+        super.onConfigurationChanged(newConfig)
+        shape = null // read the screen again at the next measure
+    }
+
+    /** Tells Settings what was decided ([KeyboardSplitStatus]), only when it changed (nothing is allocated otherwise). */
+    private fun publish(screen: ScreenShape?) {
+        val last = KeyboardSplitStatus.last
+        if (last != null && last.mode == splitMode && last.verdict == verdict && last.screen == screen) return
+        KeyboardSplitStatus.last = KeyboardSplitStatus.Decision(splitMode, verdict, screen)
+    }
 
     /** Where the keys are, in this view's coordinates (for tests). */
     fun keyboardBounds(out: android.graphics.Rect): Boolean {

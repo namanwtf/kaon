@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -23,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.keyboard.KeyboardSplitStatus
 import io.github.namanwtf.kaon.keyboard.ScreenShape
 import io.github.namanwtf.kaon.keyboard.ScreenShapes
 import io.github.namanwtf.kaon.keyboard.SplitDecision
@@ -61,7 +65,7 @@ fun SplitKeyboardSection(model: PrefsModel) {
                     selected = mode,
                     onSelect = { model.prefs.splitKeyboard = it.id },
                 )
-                SplitStatusLine(splitVerdictHere(model))
+                SplitStatusLine(model)
             }
             SplitSketch(split = mode != SplitMode.OFF)
             RowDivider()
@@ -80,17 +84,25 @@ enum class SplitHere {
     /** Whole: one-handed mode and the width apply as they say. */
     WHOLE,
 
-    /** Split (by Automatic or by "Always on big screens"): one-handed mode and the width have no effect on the letters here. */
-    SPLIT,
+    /**
+     * Split by Automatic: the width is dimmed (it has no effect here), one-handed mode stays usable, because it is what the
+     * keyboard does where it is whole, on the cover screen, and that is where the user sets it.
+     */
+    SPLIT_AUTOMATIC,
+
+    /** Split by "Always on big screens": one-handed mode and the width have no effect here, both are dimmed. */
+    SPLIT_ALWAYS;
+
+    val splits: Boolean get() = this != WHOLE
 }
 
 /** What the keyboard does on the screen the settings are open on, why, and that screen's shape. */
 class SplitHereVerdict(val verdict: SplitVerdict, val screen: ScreenShape)
 
 /**
- * Whether the keyboard is split on the screen the settings are open on: the same decision the keyboard makes
+ * Whether the keyboard would split on the screen the settings are open on: the same decision the keyboard makes
  * ([SplitDecision]), from the whole display (the keyboard always spans it, [ScreenShapes]), not from the settings' own window,
- * which is smaller in split screen or a free-form window.
+ * which is smaller in split screen or a free-form window. An estimate: the keyboard's own decision is [KeyboardSplitStatus].
  */
 @Composable
 fun splitVerdictHere(model: PrefsModel): SplitHereVerdict {
@@ -101,41 +113,68 @@ fun splitVerdictHere(model: PrefsModel): SplitHereVerdict {
     return SplitHereVerdict(SplitDecision.decide(mode, screen), screen)
 }
 
-/** [splitVerdictHere] for the one-handed and width settings: where it splits they are dimmed, with the reason. */
+/** [splitVerdictHere] for the one-handed and width settings: where it splits they are dimmed (as [SplitHere] says), with the reason. */
 @Composable
-fun splitHere(model: PrefsModel): SplitHere = if (splitVerdictHere(model).verdict.splits) SplitHere.SPLIT else SplitHere.WHOLE
+fun splitHere(model: PrefsModel): SplitHere {
+    if (!splitVerdictHere(model).verdict.splits) return SplitHere.WHOLE
+    return if (model.read { SplitMode.fromId(splitKeyboard) } == SplitMode.AUTO) SplitHere.SPLIT_AUTOMATIC else SplitHere.SPLIT_ALWAYS
+}
+
+/** The keyboard's last decision ([KeyboardSplitStatus.last]), followed as it changes, while this is on screen. */
+@Composable
+private fun keyboardLastDecision(): KeyboardSplitStatus.Decision? {
+    var last by remember { mutableStateOf(KeyboardSplitStatus.last) }
+    DisposableEffect(Unit) {
+        val listener = { last = KeyboardSplitStatus.last }
+        listener() // a decision made before this was composed
+        KeyboardSplitStatus.listen(listener)
+        onDispose { KeyboardSplitStatus.stopListening(listener) }
+    }
+    return last
+}
 
 /**
- * One quiet, read-only line: "On this screen (690 × 829 dp): split." or "...: whole, because ...". With a display size other
- * than the default, the size at the default display size follows, which is what the decision uses.
+ * One quiet, read-only line. What the keyboard really decided the last time it was measured: "The keyboard last decided:
+ * split (690 × 829 dp)." Before the keyboard has been shown since the app started, or after the setting was changed since,
+ * the decision for the screen the settings are open on, labelled as an estimate. With a display size other than the default,
+ * the size at the default display size follows, which is what the decision uses.
  */
 @Composable
-private fun SplitStatusLine(here: SplitHereVerdict) {
-    val s = here.screen
-    val size = when {
-        !s.known -> stringResource(R.string.ui_split_here_size_unknown)
-        abs(s.sizeScale - 1f) < 0.01f -> stringResource(R.string.ui_split_here_size, s.widthDp.roundToInt(), s.heightDp.roundToInt())
-        else -> stringResource(
-            R.string.ui_split_here_size_scaled, s.widthDp.roundToInt(), s.heightDp.roundToInt(),
-            (s.widthDp * s.sizeScale).roundToInt(), (s.heightDp * s.sizeScale).roundToInt(),
-        )
+private fun SplitStatusLine(model: PrefsModel) {
+    val mode = model.read { SplitMode.fromId(splitKeyboard) }
+    val last = keyboardLastDecision()
+    val line = if (last != null && last.mode == mode) {
+        val screen = last.screen
+        if (screen == null) stringResource(R.string.ui_split_last_no_size, verdictWords(last.verdict))
+        else stringResource(R.string.ui_split_last, verdictWords(last.verdict), sizeWords(screen))
+    } else {
+        val here = splitVerdictHere(model)
+        stringResource(R.string.ui_split_estimate, verdictWords(here.verdict), sizeWords(here.screen))
     }
-    val what = stringResource(
-        when (here.verdict) {
-            SplitVerdict.SPLIT -> R.string.ui_split_here_split
-            SplitVerdict.OFF -> R.string.ui_split_here_off
-            SplitVerdict.PHONE_SIZED -> R.string.ui_split_here_phone
-            SplitVerdict.TABLET_UPRIGHT -> R.string.ui_split_here_tablet_upright
-            SplitVerdict.TOO_NARROW -> R.string.ui_split_here_narrow
-            SplitVerdict.UNKNOWN -> R.string.ui_split_here_unknown
-        },
-    )
-    Text(
-        stringResource(R.string.ui_split_here, size, what),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun sizeWords(s: ScreenShape): String = when {
+    !s.known -> stringResource(R.string.ui_split_here_size_unknown)
+    abs(s.sizeScale - 1f) < 0.01f -> stringResource(R.string.ui_split_here_size, s.widthDp.roundToInt(), s.heightDp.roundToInt())
+    else -> stringResource(
+        R.string.ui_split_here_size_scaled, s.widthDp.roundToInt(), s.heightDp.roundToInt(),
+        (s.widthDp * s.sizeScale).roundToInt(), (s.heightDp * s.sizeScale).roundToInt(),
     )
 }
+
+@Composable
+private fun verdictWords(verdict: SplitVerdict): String = stringResource(
+    when (verdict) {
+        SplitVerdict.SPLIT -> R.string.ui_split_here_split
+        SplitVerdict.OFF -> R.string.ui_split_here_off
+        SplitVerdict.PHONE_SIZED -> R.string.ui_split_here_phone
+        SplitVerdict.TABLET_UPRIGHT -> R.string.ui_split_here_tablet_upright
+        SplitVerdict.TOO_NARROW -> R.string.ui_split_here_narrow
+        SplitVerdict.UNKNOWN -> R.string.ui_split_here_unknown
+    },
+)
 
 /** A small sketch of a wide screen with the keyboard at the bottom, whole or in two halves at the edges. */
 @Composable

@@ -43,8 +43,10 @@ enum class WidthClass { COMPACT, MEDIUM, EXPANDED;
  * [sizeScale], how much the user's Display size setting enlarges things (the density now over the phone's default density:
  * 1 at the default display size, about 1.1 to 1.5 when it is raised, 0.85 when lowered). [widthDp] x [sizeScale] is the
  * width the screen has at the default display size, which says how big it really is whatever the setting.
+ * [shortSideInches] is the physical length of the short side, from the panel's own dots per inch, or 0 when it is not known
+ * or not believable.
  */
-data class ScreenShape(val widthDp: Float, val heightDp: Float, val sizeScale: Float = 1f) {
+data class ScreenShape(val widthDp: Float, val heightDp: Float, val sizeScale: Float = 1f, val shortSideInches: Float = 0f) {
     /** The shorter side at the default display size. */
     val shortSideDefaultDp: Float get() = minOf(widthDp, heightDp) * sizeScale
 
@@ -103,9 +105,44 @@ object SplitDecision {
     /** Below this keyboard width (dp, as drawn) there is no room for two halves and a gap. */
     const val MIN_KEYBOARD_DP = 400f
 
-    /** True for an unfolded inner screen or a tablet, in either orientation, at any display size. */
+    /**
+     * A screen whose short side is physically shorter than this (inches) is never big, whatever its size in dp says: phones
+     * are 2.5 to 3.0 in across, flip phones' cover screens less, a 7 in tablet 3.5 in, unfolded inner screens 4.8 in or more.
+     */
+    const val PHYSICAL_NEVER_BELOW_IN = 3.3f
+
+    /**
+     * A screen whose short side is physically at least this long (inches) and that is not long and thin is big, even when
+     * the default density is not the screen's own (a foldable whose two screens have different defaults).
+     */
+    const val PHYSICAL_UNFOLDED_FROM_IN = 4.5f
+
+    /**
+     * The inches are believed only when they agree roughly with the dp: every phone, foldable and tablet in the docs has 129
+     * to 172 dp per inch at the default display size. A display that reports wrong dots per inch (some do) falls outside and
+     * is judged by its dp alone.
+     */
+    const val MIN_DP_PER_INCH = 80f
+    const val MAX_DP_PER_INCH = 240f
+
+    /** [ScreenShape.shortSideInches] when it is known and agrees with the dp ([MIN_DP_PER_INCH]), else 0. */
+    fun believedInches(screen: ScreenShape): Float {
+        val inches = screen.shortSideInches
+        if (inches <= 0f) return 0f
+        val dpPerInch = screen.shortSideDefaultDp / inches
+        return if (dpPerInch in MIN_DP_PER_INCH..MAX_DP_PER_INCH) inches else 0f
+    }
+
+    /**
+     * True for an unfolded inner screen or a tablet, in either orientation, at any display size. The physical size, when
+     * believed ([believedInches]), comes first: under [PHYSICAL_NEVER_BELOW_IN] never, from [PHYSICAL_UNFOLDED_FROM_IN] (and
+     * not long and thin) always; in between, and when it is not known, the size at the default display size decides.
+     */
     fun isBigScreen(screen: ScreenShape): Boolean {
         if (!screen.known) return false
+        val inches = believedInches(screen)
+        if (inches > 0f && inches < PHYSICAL_NEVER_BELOW_IN) return false
+        if (inches >= PHYSICAL_UNFOLDED_FROM_IN && screen.aspect <= UNFOLDED_MAX_ASPECT) return true
         val side = screen.shortSideDefaultDp
         return side >= TABLET_MIN_SIDE_DP || (side >= UNFOLDED_MIN_SIDE_DP && screen.aspect <= UNFOLDED_MAX_ASPECT)
     }

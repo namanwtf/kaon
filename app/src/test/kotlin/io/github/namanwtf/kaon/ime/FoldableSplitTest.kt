@@ -53,6 +53,7 @@ class FoldableSplitTest {
     fun tearDown() {
         SuggestionProviders.factory = { KaonPrediction.suggestionProvider(it) }
         ScreenShapes.defaultDensityDpi = 0
+        ScreenShapes.physicalDpi = 0f
     }
 
     private fun keyboard() = root.getChildAt(1) as KeyboardView
@@ -75,10 +76,12 @@ class FoldableSplitTest {
 
     /**
      * A screen of [wPx] x [hPx] pixels at [dpi] (the display size the user chose), as the system gives it to the keyboard
-     * after a fold, an unfold or a rotation: a new configuration and a new input view, measured at the full width.
+     * after a fold, an unfold or a rotation: a new configuration and a new input view, measured at the full width. [ppi] is
+     * the panel's real dots per inch (Robolectric's display says the density instead); every foldable listed is 370 to 460.
      */
-    private fun screen(wPx: Int, hPx: Int, dpi: Int, defaultDpi: Int = dpi): Boolean {
+    private fun screen(wPx: Int, hPx: Int, dpi: Int, defaultDpi: Int = dpi, ppi: Float = 400f): Boolean {
         ScreenShapes.defaultDensityDpi = defaultDpi
+        ScreenShapes.physicalDpi = ppi
         val d = dpi / 160f
         val wDp = (wPx / d).toInt()
         val hDp = (hPx / d).toInt()
@@ -93,9 +96,9 @@ class FoldableSplitTest {
     }
 
     /** Both orientations of a screen of [wPx] x [hPx] at [dpi]. */
-    private fun bothWays(name: String, wPx: Int, hPx: Int, dpi: Int, split: Boolean, defaultDpi: Int = dpi) {
-        assertEquals(split, screen(wPx, hPx, dpi, defaultDpi), "$name, ${wPx}x$hPx px at $dpi dpi")
-        assertEquals(split, screen(hPx, wPx, dpi, defaultDpi), "$name turned, ${hPx}x$wPx px at $dpi dpi")
+    private fun bothWays(name: String, wPx: Int, hPx: Int, dpi: Int, split: Boolean, defaultDpi: Int = dpi, ppi: Float = 400f) {
+        assertEquals(split, screen(wPx, hPx, dpi, defaultDpi, ppi), "$name, ${wPx}x$hPx px at $dpi dpi")
+        assertEquals(split, screen(hPx, wPx, dpi, defaultDpi, ppi), "$name turned, ${hPx}x$wPx px at $dpi dpi")
     }
 
     /** The owner's case: one-handed mode on for the cover screen, and the inner screen should still split. */
@@ -142,21 +145,58 @@ class FoldableSplitTest {
     @Test
     fun everyFoldableOfTheTable() {
         KaonPrefs.from(app).oneHanded = true
-        // name, inner px, cover px, default dpi
+        // name, inner px, cover px, default dpi, the inner and the cover panels' dots per inch
+        class Foldable(val name: String, val px: IntArray, val dpi: Int, val innerPpi: Float, val coverPpi: Float)
         val foldables = listOf(
-            Triple("Galaxy Z Fold5", intArrayOf(1812, 2176, 904, 2316), 420),
-            Triple("Galaxy Z Fold6", intArrayOf(1856, 2160, 968, 2376), 420),
-            Triple("Pixel Fold", intArrayOf(2208, 1840, 1080, 2092), 420),
-            Triple("Pixel 9 Pro Fold", intArrayOf(2076, 2152, 1080, 2424), 420),
-            Triple("OnePlus Open", intArrayOf(2268, 2440, 1116, 2484), 480),
-            Triple("Honor Magic V2 / V3", intArrayOf(2156, 2344, 1060, 2376), 480),
-            Triple("vivo X Fold3", intArrayOf(2200, 2480, 1172, 2748), 480),
-            Triple("Tecno Phantom V Fold / Fold2", intArrayOf(2000, 2296, 1080, 2550), 480),
+            Foldable("Galaxy Z Fold5", intArrayOf(1812, 2176, 904, 2316), 420, 373f, 401f),
+            Foldable("Galaxy Z Fold6", intArrayOf(1856, 2160, 968, 2376), 420, 375f, 407f),
+            Foldable("Pixel Fold", intArrayOf(2208, 1840, 1080, 2092), 420, 378f, 406f),
+            Foldable("Pixel 9 Pro Fold", intArrayOf(2076, 2152, 1080, 2424), 420, 374f, 421f),
+            Foldable("OnePlus Open", intArrayOf(2268, 2440, 1116, 2484), 480, 426f, 432f),
+            Foldable("Honor Magic V2 / V3", intArrayOf(2156, 2344, 1060, 2376), 480, 402f, 405f),
+            Foldable("vivo X Fold3", intArrayOf(2200, 2480, 1172, 2748), 480, 413f, 458f),
+            Foldable("Tecno Phantom V Fold / Fold2", intArrayOf(2000, 2296, 1080, 2550), 480, 388f, 431f),
         )
-        for ((name, px, dpi) in foldables) for (dpiNow in listOf(dpi, dpi * 3 / 2)) {
-            bothWays("$name inner at $dpiNow dpi", px[0], px[1], dpiNow, split = true, defaultDpi = dpi)
-            bothWays("$name cover at $dpiNow dpi", px[2], px[3], dpiNow, split = false, defaultDpi = dpi)
+        for (f in foldables) for (dpiNow in listOf(f.dpi, f.dpi * 3 / 2)) {
+            bothWays("${f.name} inner at $dpiNow dpi", f.px[0], f.px[1], dpiNow, split = true, defaultDpi = f.dpi, ppi = f.innerPpi)
+            bothWays("${f.name} cover at $dpiNow dpi", f.px[2], f.px[3], dpiNow, split = false, defaultDpi = f.dpi, ppi = f.coverPpi)
         }
+    }
+
+    /**
+     * The phone's default density need not be the default of the screen the keyboard is on (a foldable's two screens can
+     * have different ones), both ways: 420 against 480 and 480 against 640. Every inner screen still splits and no cover
+     * screen does. Before, a default of 640 made the Tecno's inner screen (480) look 500 dp across: whole.
+     */
+    @Test
+    fun aDefaultDensityThatIsNotTheScreensOwnBothWays() {
+        KaonPrefs.from(app).oneHanded = true
+        for ((own, phone) in listOf(420 to 480, 480 to 420, 480 to 640, 640 to 480)) {
+            bothWays("Tecno Phantom V Fold2 inner, own $own, phone's $phone", 2000, 2296, own, split = true, defaultDpi = phone, ppi = 388f)
+            bothWays("Galaxy Z Fold5 inner, own $own, phone's $phone", 1812, 2176, own, split = true, defaultDpi = phone, ppi = 373f)
+            bothWays("Tecno Phantom V Fold2 cover, own $own, phone's $phone", 1080, 2550, own, split = false, defaultDpi = phone, ppi = 431f)
+            bothWays("Galaxy Z Fold5 cover, own $own, phone's $phone", 904, 2316, own, split = false, defaultDpi = phone, ppi = 401f)
+        }
+    }
+
+    /**
+     * A flip phone's square cover screen at 300 dpi where the phone's default is 420: 563 x 570 dp, the size of an unfolded
+     * screen. It stays whole: the display size scale (0.71) is held at 0.75, not taken as 1, and the panel is 2.6 in across.
+     * Before, it split.
+     */
+    @Test
+    fun aFlipPhonesCoverScreenStaysWholeWhateverTheDensities() {
+        bothWays("a flip cover at 300 dpi, phone's default 420", 1056, 1069, 300, split = false, defaultDpi = 420, ppi = 413f)
+        // and without believable dots per inch, by the size scale alone
+        bothWays("the same, dots per inch unknown", 1056, 1069, 300, split = false, defaultDpi = 420, ppi = 1f)
+    }
+
+    /** A panel physically under 3.3 in across is never split, whatever its size in dp (a default density far too low). */
+    @Test
+    fun aPhysicallySmallScreenIsNeverSplit() {
+        bothWays("a flip cover whose default density is 300", 1080, 1100, 300, split = false, ppi = 413f) // 576 x 587 dp, 2.6 in
+        // the same dp on a panel of 4.6 in: an unfolded screen
+        bothWays("a 576 x 587 dp panel of 4.6 in", 1080, 1100, 300, split = true, ppi = 235f)
     }
 
     /** On the unfolded screen the symbols pages split too, and a number pad is whole, in the middle. */

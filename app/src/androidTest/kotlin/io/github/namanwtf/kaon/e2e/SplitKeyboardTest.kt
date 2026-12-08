@@ -111,16 +111,19 @@ class SplitKeyboardTest : KeyboardTestBase() {
     }
 
     /**
-     * The unfolded inner screen of a book-style foldable (2000 x 2296 px, a Tecno Phantom V Fold2's) with Display size
-     * raised: 571 x 656 dp, a smallest width under 600 dp. Automatic splits it, with one-handed mode on (it applies on the
-     * cover screen only).
+     * A near-square screen like an unfolded inner screen with Display size raised, emulated on the tablet (whose default
+     * density is 320 and whose panel has 320 dots per inch): 1180 x 1300 px at 340 dpi is 555 x 612 dp, a smallest width
+     * under 600 dp, which 0.1.10 kept whole. At the default display size (x 340 / 320) it is 590 x 650 dp: under the tablet
+     * limit (600 dp), so it is the unfolded-screen rule (both sides 520 dp or more, at most 1.6 times longer than wide) that
+     * splits it; the panel is 3.7 in across, between the physical limits, so the dp decide. Automatic splits it, with
+     * one-handed mode on (it applies on the cover screen only).
      */
     @Test
     fun automaticSplitsAnUnfoldedScreenWithARaisedDisplaySize() {
         assumeTrue("needs the tablet leg's big screen to emulate a foldable", bigScreen())
         prefs.splitKeyboard = "auto"
         prefs.oneHanded = true
-        onScreen("2000x2296", 560) {
+        onScreen("1180x1300", 340) {
             openEditor()
             Waits.until("the keyboard to show two halves on the emulated unfolded screen") { looksSplit() }
             assertEquals("the space bar is cut in two", 2, spaceNodes().size)

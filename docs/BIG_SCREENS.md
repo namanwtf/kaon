@@ -110,16 +110,65 @@ Only from the screen the keyboard is on, in dp. A device name is never used. The
 unfold, rotation and resize, so the answer follows them.
 
 **The screen** (`ScreenShapes`) is the whole display area the keyboard's window spans: `WindowManager.maximumWindowMetrics`
-(Android 11 and later), read at every measure. It is never 0, it is the same in split screen or a small window (the keyboard
+(Android 11 and later); before Android 11 the display's real size (`Display.getRealMetrics`), not the configuration's,
+which leaves out the system bars there. It is never 0, it is the same in split screen or a small window (the keyboard
 always spans the display), and it does not depend on whether the configuration counts the system bars (from Android 15 it
-does, before it did not). Before Android 11, or if that fails, the configuration's screen size, then the display metrics.
+does, before it did not). Only if those fail, the configuration's screen size, then the display metrics. The keyboard reads
+it once per configuration (`BigScreenFrame` keeps it while the configuration's size, density and orientation stay the same,
+so the measures that follow a key press ask the system nothing); a fold, an unfold, a rotation or a new display size is a
+new configuration, and the next measure reads the new screen. With Split keyboard Off the screen is not read at all.
 
 **The display size.** Settings > Display size changes the density, so every size in dp changes with it: a Tecno Phantom V
 Fold2's inner screen, 667 x 765 dp at its default, is 571 x 656 dp one step up, under 600 dp, which is how a phone-sized
 smallest width looks. So the decision measures the screen at the **default** display size: its size in dp times the density
-now over the phone's default density (`DisplayMetrics.DENSITY_DEVICE_STABLE`, which Display size does not change). A scale
-outside 0.75 to 1.75 (Android offers 0.85 to 1.5) is not believed and taken as 1; then the shape test below still keeps
-every phone whole.
+now over the phone's default density (`DisplayMetrics.DENSITY_DEVICE_STABLE`, which Display size does not change). Android
+offers 0.85 to 1.5. A scale under 0.75 is held at 0.75 (a phone default density too high for this screen would make it
+look bigger than it is: a flip phone's square cover screen drawn at 300 dpi where the phone's default is 420 is 563 x 570
+dp, 0.71, held at 0.75, 422 dp at the default display size, whole; taken as 1 it would have split). A scale above 1.75 is
+not believed and taken as 1; then the shape test below still keeps every phone whole.
+
+**The physical size.** The display also says how many dots it has per inch (`xdpi`, `ydpi`). When those are believable
+(100 to 800 dpi, the two within 15 % of each other) and agree with the dp (80 to 240 dp per inch at the default display
+size; every device in the table has 129 to 172), the panel's short side in inches comes first:
+
+- under **3.3 in** it is never big, whatever its size in dp (phones are 2.5 to 2.9 in across, cover screens 2.2 to 2.7 in,
+  a 7 in tablet 3.5 in);
+- from **4.5 in**, and at most 1.6 times longer than wide, it is big, whatever its size in dp (unfolded inner screens are
+  4.86 to 5.57 in across): this keeps an unfolded screen split where the phone's default density is not the inner screen's
+  own (a default of 640 where the inner screen's is 480 makes the Tecno's 667 dp look like 500 dp);
+- in between, and when the inches are not known or not believed, the dp decide as below. A display that reports wrong dots
+  per inch (a flip cover saying 160 dpi would be 6.75 in across, 61 dp per inch) falls outside the agreement band and is
+  judged by its dp.
+
+| screen | short side px | dots per inch | short side, inches | dp per inch at the default size |
+|---|---|---|---|---|
+| Pixel 9 | 1080 | 421 | 2.56 | 160 |
+| Pixel 9 Pro XL | 1344 | 482 | 2.79 | 161 |
+| Galaxy S24 Ultra | 1440 | 505 | 2.85 | 162 |
+| Galaxy Z Fold5 cover | 904 | 401 | 2.25 | 153 |
+| Pixel Fold cover | 1080 | 406 | 2.66 | 155 |
+| Tecno Phantom V Fold2 cover | 1080 | 431 | 2.50 | 144 |
+| Motorola Razr+ cover | 1080 | 417 | 2.59 | 159 |
+| Amazon Fire 7 (7 in tablet) | 600 | 170 | 3.54 | 170 |
+| Lenovo Tab M8 | 800 | 189 | 4.24 | 142 |
+| Galaxy Tab A9 | 800 | 179 | 4.46 | 135 |
+| Lenovo Legion Y700 | 1600 | 343 | 4.66 | 172 |
+| Galaxy Z Fold5 inner | 1812 | 373 | 4.86 | 142 |
+| Pixel Fold inner | 1840 | 378 | 4.87 | 144 |
+| Tecno Phantom V Fold2 inner | 2000 | 388 | 5.16 | 129 |
+| OnePlus Open inner | 2268 | 426 | 5.32 | 142 |
+| vivo X Fold3 inner | 2200 | 413 | 5.33 | 138 |
+| Honor Magic V2 / V3 inner | 2156 | 402 | 5.36 | 134 |
+| Pixel 9 Pro Fold inner | 2076 | 374 | 5.55 | 142 |
+| Pixel Tablet | 1600 | 276 | 5.80 | 138 |
+
+**The phone's default density need not be the screen's own.** `DENSITY_DEVICE_STABLE` is one number for the whole phone,
+while a foldable's two screens can have different defaults. `SplitKeyboardTest.aDefaultDensityThatIsNotTheScreensOwnBothWays`
+and `FoldableSplitTest.aDefaultDensityThatIsNotTheScreensOwnBothWays` check 420 against 480 and 480 against 640, both
+ways: every inner screen splits and no cover screen does. A default too low for the screen (the screen's own 480, the
+phone's 420) makes the screen look 14 % bigger: inner screens split anyway, cover screens stay far under 520 dp (411 dp
+at most) and under 3.3 in. A default too high (480 against 640) makes it look 25 % smaller: the Tecno's inner screen looks
+500 dp across, and it is its 5.2 in that split it.
 
 - **Big screen** (`isBigScreen`), at the default display size: the short side is at least **600 dp** (a tablet, any shape),
   **or** it is at least **520 dp** and the long side is at most **1.6** times the short one (an unfolded inner screen: 1.04
@@ -130,8 +179,14 @@ every phone whole.
   near square, at most 1.3 times taller than wide: the unfolded inner screen of a book-style foldable (about 1.0 to 1.2),
   not a tablet held upright (1.6, which stays whole). **One-handed mode and "Keyboard width on big screens" have no say:**
   one-handed mode is one switch for both screens of a foldable, and someone who uses it on the cover screen still wants the
-  halves on the inner one. They apply where the keyboard is whole: the cover screen, a phone, a tablet held upright, and
-  number pads on a screen that does not split.
+  halves on the inner one; the width is a choice for a whole keyboard on a big screen, and where the keyboard splits the
+  halves go to the edges instead. Both apply where the keyboard is whole: the cover screen, a phone, a tablet held upright,
+  and every big screen with Split keyboard Off. (So under Automatic the width applies on a tablet held upright, and with
+  Off on every big screen, as in 0.1.8; it never applies on the unfolded inner screen under Automatic.)
+- **Small tablets held sideways now split.** The unfolded-screen rule (both sides 520 dp or more, at most 1.6 times longer
+  than wide) also takes in a 7 to 8 in tablet of 16:10 whose short side is 520 to 599 dp (aspect exactly 1.6): held
+  sideways it splits under Automatic, as a tablet of 600 dp or more always did; upright it stays whole. A 5:3 tablet of
+  that size (1340 x 800 px at 240 dpi: 533 x 893 dp, 1.67) is long and thin, and stays whole both ways.
 - **Always on big screens:** every big screen, in both orientations.
 - **Off:** never. Off is the 0.1.8 keyboard exactly, with one-handed mode and the width as before.
 - Whatever the mode, the keys need at least **400 dp** of width for two halves (`MIN_KEYBOARD_DP`); every unfolded screen in
@@ -156,6 +211,7 @@ while the keyboard is shown, for little gain: the half-open phone gives the same
 | unfolded, upright, about 690 x 829 (any one-handed mode or width) | **split** | split | whole |
 | unfolded, sideways, about 841 x 701 | **split** | split | whole |
 | unfolded at a raised display size, 571 x 656 | **split** | split | whole |
+| flip phone's square cover drawn at 300 dpi (phone's default 420), 563 x 570 | whole | whole | whole |
 | tablet upright, 800 x 1280 | whole | split | whole |
 | tablet sideways, 1280 x 800 | **split** | split | whole |
 
@@ -164,8 +220,8 @@ while the keyboard is shown, for little gain: the half-open phone gives the same
 Pixels and diagonals are the makers' published specifications (GSMArena, DXOMARK, the makers' pages). The default density
 is the one Samsung and Google ship on the Fold and Pixel phones (420 dpi); a density marked * is not published and is an
 estimate (480 dpi is common on 1080p-class panels); the split does not depend on it, because the inner screens need a
-default above 600 dpi (none ships one) to fall under 520 dp, and phones and cover screens are kept whole by their shape
-whatever their density. The smallest and largest display sizes are Android's own range (`DisplayDensityUtils`: 0.85 to
+default above 600 dpi (none ships one) to fall under 520 dp, and then their 4.86 in or more still split them, and phones
+and cover screens are kept whole by their shape and their inches whatever their density. The smallest and largest display sizes are Android's own range (`DisplayDensityUtils`: 0.85 to
 1.5 times the default; a narrow screen gets less than 1.5, and makers may offer a different range). The two last columns
 are what Automatic does at the default size and, where different, at the largest; `SplitKeyboardTest.theScreensOfRealDevicesAtEveryDisplaySize`
 checks every row at 0.85, 1, 1.1, 1.2, 1.3 and 1.5, and `FoldableSplitTest` drives the real keyboard service on every
@@ -207,6 +263,10 @@ Thresholds and the margins they leave:
 | or: short side at the default display size (tablets) | at least 600 dp | (all) | none |
 | keyboard width, as drawn | at least 400 dp | 444 dp at the least (Tecno, largest size) | (never big) |
 | upright, under Automatic: height over width | at most 1.3 | 1.04 to 1.20 | tablets: 1.6 to 1.68 (whole) |
+| physical short side: never big under | 3.3 in | 4.86 to 5.57 in | 2.25 to 2.85 in (a 7 in tablet: 3.54 in) |
+| physical short side: big from (and at most 1.6) | 4.5 in | 4.86 to 5.57 in | none (tablets of 4.24 to 4.46 in are judged by their dp) |
+| inches believed: dp per inch at the default size | 80 to 240 | 129 to 144 | 144 to 162 |
+| display size scale | held at 0.75 below; above 1.75 taken as 1 | Android offers 0.85 to 1.5 | |
 
 A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 520 dp, and is phone-sized.
 
@@ -242,20 +302,34 @@ A flip phone's square-ish cover screen (Motorola Razr+, 411 x 485 dp) is under 5
   pages). They are short pads typed with a finger, and cutting a 3-column pad into halves would only scatter it. The **emoji panel** spans the full width
   while the keys are split.
 - **One-handed mode** is set aside on a screen that splits, because the two halves are already under the two thumbs; the
-  number pads shown whole there are centred too, so the keyboard does not jump to one side between pages. It applies
-  again as soon as the keyboard is whole (cover screen, Off).
-- **The settings on a screen that splits** (`splitHere`, in Appearance), Automatic or Always on big screens: the
-  one-handed switch, its side picker and "Keyboard width on big screens" have no effect on the letters there, so they are
-  dimmed and do nothing, and each says why (the halves are already under the thumbs; the halves go to the edges and number
-  pads stay in the middle), that it still applies where the keyboard is whole, such as the cover screen, and that Off lets
-  it apply on this screen. Where the keyboard is whole they work and read as before.
-- **"On this screen"** (`splitVerdictHere`): one quiet, read-only line under the Split keyboard choice says what the keyboard
-  does on the screen Settings is open on, and why, with the screen's size: "On this screen (667 × 765 dp): split.", "On this
-  screen (360 × 850 dp): whole, because this is a phone-sized screen, such as the cover screen.", "...whole, because Split
-  keyboard is Off.", "...whole, because Automatic splits a tablet only when it is held sideways.", "...whole, because the
-  keyboard is too narrow here for two halves." With a display size other than the default the size at the default display
-  size follows ("571 × 656 dp, 667 × 765 at the default display size"), which is what the decision uses. It reads the same
-  screen the keyboard does (`ScreenShapes`), so it is what a user can report from their own phone.
+  number pads shown whole there are centred too (also where a raised display size puts the screen's smallest width under
+  600 dp), so the keyboard does not jump to one side between pages. It applies again as soon as the keyboard is whole
+  (cover screen, Off).
+- **The settings on a screen that splits** (`splitHere`, in Appearance):
+  - "Keyboard width on big screens" has no effect there, under Automatic and Always on big screens alike: it is dimmed,
+    does nothing, and says why (the halves go to the edges and number pads stay in the middle), that it still applies where
+    the keyboard is whole, and that Off lets it apply on this screen. Its own description says where it applies (a whole
+    keyboard on a big screen: a tablet held upright under Automatic, every big screen with Off).
+  - **Under Automatic, one-handed mode and its side stay usable**: it is set for the cover screen, where the keyboard is
+    whole, and a foldable's owner sets it from whichever screen is open. Its description then says so: it applies where the
+    keyboard is whole, such as the cover screen, and has no effect on this screen, where Automatic splits the keyboard.
+  - Under **Always on big screens**, which splits every big screen, one-handed mode and its side are dimmed with the reason,
+    as the width.
+  - Where the keyboard is whole they work and read as before. What is dimmed follows the screen Settings is open on (the
+    same decision the keyboard makes, from the whole display).
+- **The status line** under the Split keyboard choice is read-only and says what the keyboard **really decided** the last
+  time it was measured (`KeyboardSplitStatus`: `BigScreenFrame` leaves its mode, verdict and screen there whenever they
+  change; the keyboard and Settings run in one process, the manifest declares no other): "The keyboard last decided: split
+  (667 × 765 dp).", "The keyboard last decided: whole, because the screen is phone-sized, such as the cover screen (360 ×
+  850 dp).", "The keyboard last decided: whole, because Split keyboard is Off.", "...whole, because Automatic splits a
+  tablet only when it is held sideways (...)", "...whole, because the keyboard is too narrow for two halves (...)". The
+  size is that of the screen the keyboard was on, which may be the other screen of a foldable. With a display size other
+  than the default the size at the default display size follows ("571 × 656 dp, 667 × 765 at the default display size"),
+  which is what the decision uses. Settings follows a new decision at once. Until the keyboard has been shown since the app
+  started, or when the setting was changed since its last decision, the line is the decision for the screen Settings is
+  open on, read the same way (`ScreenShapes`), labelled as an estimate: "Estimate for this screen, until the keyboard is
+  shown with this setting: split (690 × 829 dp)."
+- **The preview** at the top of Appearance shows the keyboard split where it splits on the screen Settings is open on.
 - **TalkBack** reads every key on screen, both copies included, in reading order (the left half's row, then the right
   half's). The right-hand copy of a key on both halves says so ("G, right half", "Space, right half"). Both copies stay in
   the reading order and under the finger in explore by touch, so a TalkBack user finds the key under either thumb and
@@ -313,9 +387,15 @@ is `layout|variant|wNNN` and each copy of a repeated key learns on its own (see 
   size, so the letters stay as readable). At 600 dp, e's and o's menus sit partly over the gap.
 - Postures are not used (see above). A half-open tabletop phone splits or not by its window size, like the open one.
 - The limits (520 dp, 1.6, 600 dp, 1.3, 400 dp, a 36 % half) come from published screen sizes and thumb reach; the default
-  densities of some foldables are estimates (see "Screen sizes"). The "On this screen" line shows what a real phone decides.
-- A maker that ships a wrong default density (`DENSITY_DEVICE_STABLE`) for one of the two screens of a foldable shifts the
-  sizes at the default display size by that ratio; the margins above leave room for 420 against 480 dpi either way.
+  densities of some foldables are estimates (see "Screen sizes"). The status line shows what a real phone decided.
+- A phone default density (`DENSITY_DEVICE_STABLE`) that is not the screen's own shifts the sizes at the default display
+  size by that ratio. 420 against 480 and 480 against 640 either way are covered (by the margins, and by the inches when the
+  display reports believable dots per inch). Without believable dots per inch, a default 25 % too high (640 against an
+  inner screen's 480) makes the inner screen look about 500 dp across: whole. And with the largest display size on top of a
+  screen whose own default is a third above the phone's (scale 2, more than any display size), the scale is not believed,
+  the screen is judged as drawn (302 to 406 dp), and it stays whole.
+- A display that reports dots per inch that agree with its dp but are wrong by a lot is believed; no device in the table
+  does.
 
 ## Space bar
 

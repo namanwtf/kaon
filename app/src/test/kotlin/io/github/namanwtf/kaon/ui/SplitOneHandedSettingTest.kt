@@ -12,12 +12,17 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.BigScreenWidth
+import io.github.namanwtf.kaon.keyboard.KeyboardSplitStatus
+import io.github.namanwtf.kaon.keyboard.ScreenShape
+import io.github.namanwtf.kaon.keyboard.ScreenShapes
 import io.github.namanwtf.kaon.keyboard.SplitMode
+import io.github.namanwtf.kaon.keyboard.SplitVerdict
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.screens.AppearanceScreen
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -31,9 +36,10 @@ import kotlin.test.assertTrue
 
 /**
  * On a screen where "Always on big screens" splits the keyboard, one-handed mode and the big-screen width are set aside: the
- * switch, the side picker and the width are greyed out, do nothing, and say why. Under Automatic they stay usable on a screen
- * that splits, and say that choosing one keeps the keyboard whole. On a phone (or with the split keyboard off) all work as
- * before.
+ * switch, the side picker and the width are greyed out, do nothing, and say why. Under Automatic the width is set aside the
+ * same way, and one-handed mode stays usable (it applies where the keyboard is whole, on the cover screen) and says so. On a
+ * phone (or with the split keyboard off) all work as before. Under the choice, one line says what the keyboard last decided,
+ * or, until it has been shown, an estimate for this screen.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -51,6 +57,16 @@ class SplitOneHandedSettingTest {
         prefs = KaonPrefs.from(context)
         prefs.oneHanded = true // the side picker is shown
         prefs.oneHandedRight = false
+        // the phone's default density: the density of each test's screen (the default display size)
+        ScreenShapes.defaultDensityDpi = context.resources.configuration.densityDpi
+        ScreenShapes.physicalDpi = 0f
+        KeyboardSplitStatus.last = null // the keyboard has not been shown since the app started
+    }
+
+    @After
+    fun tearDown() {
+        ScreenShapes.defaultDensityDpi = 0
+        KeyboardSplitStatus.last = null
     }
 
     private fun show() =
@@ -93,32 +109,63 @@ class SplitOneHandedSettingTest {
     }
 
     /**
-     * Deliberately changed: Automatic now splits the unfolded screen whatever one-handed mode is (it used to stay whole while
-     * it was on), so there, as with "Always on big screens", the switch and the side are set aside and say why.
+     * Deliberately changed (review): Automatic splits the unfolded screen whatever one-handed mode is, and one-handed mode
+     * stays usable there (it was dimmed), because it is set for the cover screen, where the keyboard is whole; it says so.
      */
     @Test
     @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
-    fun onTheUnfoldedScreenAutomaticSetsOneHandedModeAsideToo() {
+    fun onTheUnfoldedScreenAutomaticKeepsOneHandedModeUsableAndSaysWhereItApplies() {
         show()
-        switch().assertIsNotEnabled()
-        right().assertIsNotEnabled()
+        switch().assertIsEnabled()
+        right().assertIsEnabled()
         right().performClick()
-        assertFalse(prefs.oneHandedRight, "a greyed-out side picker changes nothing")
-        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_split), substring = true)).performScrollTo().assertExists()
-        status(R.string.ui_split_here_split, 840, 700)
+        assertTrue(prefs.oneHandedRight, "the side can be chosen for the cover screen")
+        rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_auto_split))).performScrollTo().assertExists()
+        width(R.string.ui_bs_left).assertIsNotEnabled()
+        estimate(R.string.ui_split_here_split, 840, 700)
     }
 
-    /** Deliberately changed: the same for the width under Automatic. */
+    /** Deliberately changed: the width is set aside under Automatic where it splits, with the reason. */
     @Test
     @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
     fun onTheUnfoldedScreenAutomaticSetsTheWidthAside() {
         prefs.oneHanded = false
         show()
-        switch().assertIsNotEnabled()
+        switch().assertIsEnabled()
         width(R.string.ui_bs_left).assertIsNotEnabled()
         width(R.string.ui_bs_left).performClick()
         assertEquals(BigScreenWidth.COMFORTABLE.id, prefs.bigScreenWidth, "a greyed-out width changes nothing")
         rule.onNode(hasText(context.getString(R.string.ui_ap_big_width_split))).performScrollTo().assertExists()
+    }
+
+    /**
+     * The line says what the keyboard really decided the last time it was shown, for the screen it was on (here the cover
+     * screen, while Settings is open on the unfolded one), and follows a new decision at once.
+     */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun theLineSaysWhatTheKeyboardLastDecided() {
+        KeyboardSplitStatus.last = KeyboardSplitStatus.Decision(SplitMode.AUTO, SplitVerdict.PHONE_SIZED, ScreenShape(411f, 891f))
+        show()
+        last(R.string.ui_split_here_phone, 411, 891)
+        rule.runOnIdle {
+            KeyboardSplitStatus.last = KeyboardSplitStatus.Decision(SplitMode.AUTO, SplitVerdict.SPLIT, ScreenShape(690f, 829f, 1.25f))
+        }
+        val size = context.getString(R.string.ui_split_here_size_scaled, 690, 829, 863, 1036)
+        rule.onNode(hasText(context.getString(R.string.ui_split_last, context.getString(R.string.ui_split_here_split), size)))
+            .performScrollTo().assertExists()
+    }
+
+    /** A decision made under another setting is no answer for this one: the line is an estimate until the keyboard is shown. */
+    @Test
+    @Config(sdk = [35], qualifiers = "w840dp-h700dp-xhdpi")
+    fun aDecisionUnderAnotherSettingGivesAnEstimate() {
+        KeyboardSplitStatus.last = KeyboardSplitStatus.Decision(SplitMode.OFF, SplitVerdict.OFF, null)
+        show()
+        estimate(R.string.ui_split_here_split, 840, 700)
+        prefs.splitKeyboard = SplitMode.OFF.id
+        rule.onNode(hasText(context.getString(R.string.ui_split_last_no_size, context.getString(R.string.ui_split_here_off))))
+            .performScrollTo().assertExists()
     }
 
     /** With Split keyboard Off, both work on the unfolded screen as in 0.1.8, and the line says why it is whole. */
@@ -133,7 +180,7 @@ class SplitOneHandedSettingTest {
         assertTrue(prefs.oneHandedRight)
         width(R.string.ui_bs_left).assertIsEnabled()
         rule.onNode(hasText(context.getString(R.string.ui_ap_one_handed_summary), substring = true)).performScrollTo().assertExists()
-        status(R.string.ui_split_here_off, 840, 700)
+        estimate(R.string.ui_split_here_off, 840, 700)
     }
 
     /** A tablet held upright stays whole under Automatic: both work, and the line says why. */
@@ -143,7 +190,7 @@ class SplitOneHandedSettingTest {
         show()
         switch().assertIsEnabled()
         width(R.string.ui_bs_left).assertIsEnabled()
-        status(R.string.ui_split_here_tablet_upright, 800, 1280)
+        estimate(R.string.ui_split_here_tablet_upright, 800, 1280)
     }
 
     /**
@@ -173,12 +220,18 @@ class SplitOneHandedSettingTest {
         right().assertIsEnabled()
         right().performClick()
         assertTrue(prefs.oneHandedRight)
-        status(R.string.ui_split_here_phone, 411, 891)
+        estimate(R.string.ui_split_here_phone, 411, 891)
     }
 
-    /** "On this screen (...): ..." under the Split keyboard choice. */
-    private fun status(what: Int, widthDp: Int, heightDp: Int) {
-        val line = context.getString(R.string.ui_split_here, context.getString(R.string.ui_split_here_size, widthDp, heightDp), context.getString(what))
+    /** "Estimate for this screen, ...: <what> (<w> × <h> dp)." under the Split keyboard choice. */
+    private fun estimate(what: Int, widthDp: Int, heightDp: Int) {
+        val line = context.getString(R.string.ui_split_estimate, context.getString(what), context.getString(R.string.ui_split_here_size, widthDp, heightDp))
+        rule.onNode(hasText(line)).performScrollTo().assertExists()
+    }
+
+    /** "The keyboard last decided: <what> (<w> × <h> dp)." */
+    private fun last(what: Int, widthDp: Int, heightDp: Int) {
+        val line = context.getString(R.string.ui_split_last, context.getString(what), context.getString(R.string.ui_split_here_size, widthDp, heightDp))
         rule.onNode(hasText(line)).performScrollTo().assertExists()
     }
 }

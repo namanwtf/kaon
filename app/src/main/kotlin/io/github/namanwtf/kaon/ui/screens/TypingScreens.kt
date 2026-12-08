@@ -359,12 +359,18 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
             )
             RowDivider()
             val oneHanded = model.read { oneHanded }
-            // where the keyboard is split (Automatic or "Always on big screens") it has no effect on the letters, so it is
-            // dimmed, with the reason; it still applies where the keyboard is whole (the cover screen)
-            val split = splitHere(model) == SplitHere.SPLIT
+            // where the keyboard is split it has no effect on the letters; it still applies where the keyboard is whole (the
+            // cover screen). Under Automatic it stays usable, with that said, so it can be set for the cover screen from the
+            // unfolded one; under "Always on big screens" it is dimmed, with the reason
+            val here = splitHere(model)
+            val split = here == SplitHere.SPLIT_ALWAYS
             PrefSwitchRow(
                 model, R.string.ui_ap_one_handed, KaonPrefs::oneHanded,
-                summary = if (split) R.string.ui_ap_one_handed_split else R.string.ui_ap_one_handed_summary,
+                summary = when (here) {
+                    SplitHere.SPLIT_ALWAYS -> R.string.ui_ap_one_handed_split
+                    SplitHere.SPLIT_AUTOMATIC -> R.string.ui_ap_one_handed_auto_split
+                    SplitHere.WHOLE -> R.string.ui_ap_one_handed_summary
+                },
                 enabled = !split,
             )
             Reveal(oneHanded) {
@@ -392,7 +398,7 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
         SettingsGroup {
             val bigWidth = model.read { BigScreenWidth.fromId(bigScreenWidth) }
             // where the keyboard is split the halves span the screen (its number pads centred): dimmed, with the reason
-            val widthSetAside = splitHere(model) == SplitHere.SPLIT
+            val widthSetAside = splitHere(model).splits
             Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(if (widthSetAside) R.string.ui_ap_big_width_split else R.string.ui_ap_big_width_summary),
