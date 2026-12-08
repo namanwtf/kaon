@@ -124,6 +124,7 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_fewer_emoji, KaonPrefs::fewerEmoji, summary = R.string.ui_fewer_emoji_summary, enabled = model.read { suggestEmoji })
             RowDivider()
+            EmojiComfortRows(model)
             val context = LocalContext.current
             var cleared by remember { mutableStateOf(false) }
             var confirm by rememberSaveable { mutableStateOf(false) }
@@ -362,6 +363,8 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
                 onValueChange = { model.prefs.keyHeightPercent = it },
             )
             RowDivider()
+            LabelSizeRow(model)
+            RowDivider()
             val oneHanded = model.read { oneHanded }
             // where the keyboard is split it has no effect on the letters; it still applies where the keyboard is whole (the
             // cover screen). Under Automatic it stays usable, with that said, so it can be set for the cover screen from the
@@ -458,6 +461,8 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
                     onValueChange = { model.prefs.soundVolume = it },
                 )
             }
+            RowDivider()
+            LightModeRow(model)
         }
         val touchSounds = rememberSystemTouchSounds()
         if (model.read { sound } && !touchSounds) BodyNote(stringResource(R.string.ui_ap_sound_system_off))

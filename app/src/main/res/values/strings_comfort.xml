@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The comfort settings: letter size and the lighter keyboard (Appearance), emoji names in your language and the kaomoji tab
+  (Typing, Emoji), the language of each app (Languages) and the settings file (Privacy). Search synonyms are in
+  strings_search_comfort.xml.
+-->
+<resources>
+    <!-- Appearance > Size -->
+    <string name="ui_ap_label_size">Letter size</string>
+    <string name="ui_ap_label_size_summary">How big the letters on the keys are. The small hints, the symbols and the emoji grow and shrink with them; the keys stay the same size. 100% is the size of 0.1.13.</string>
+
+    <!-- Appearance > Feedback -->
+    <string name="ui_ap_light">Lighter keyboard</string>
+    <string name="ui_ap_light_summary">To save battery: no key sound, no buzz on key press, no key bubbles and no animations. While Battery Saver is on is the default; Off keeps every effect, as in 0.1.13.</string>
+    <string name="ui_light_off">Off</string>
+    <string name="ui_light_battery_saver">While Battery Saver is on</string>
+    <string name="ui_light_always">Always</string>
+    <string name="ui_light_now_on">Battery Saver is on now, so the keyboard is lighter.</string>
+
+    <!-- Typing > Emoji -->
+    <string name="ui_emoji_local_search">Emoji names in your language</string>
+    <string name="ui_emoji_local_search_summary">Search the emoji and see their names in the language of the keyboard, such as Hindi, German or Hinglish; the English names still find them. Off searches in English only, as in 0.1.13.</string>
+    <string name="ui_kaomoji_tab">Kaomoji tab</string>
+    <string name="ui_kaomoji_tab_summary">A last tab in the emoji panel with faces made of letters, such as (^‿^) and ¯\\_(ツ)_/¯, grouped by feeling.</string>
+
+    <!-- Languages -->
+    <string name="ui_lang_per_app">Remember the language for each app</string>
+    <string name="ui_lang_per_app_summary">The keyboard opens in the language you last switched to in that app. Kept on this phone only: the app\'s name and the language, never what you type. Not in incognito or password fields.</string>
+    <string name="ui_lang_per_app_forget">Forget the languages of the apps</string>
+    <string name="ui_lang_per_app_count">Remembered for %1$d apps.</string>
+    <string name="ui_lang_per_app_none">No app remembered yet.</string>
+    <string name="ui_lang_per_app_forgotten">Done. Every app opens in the last language again.</string>
+
+    <!-- Privacy > Settings file -->
+    <string name="ui_backup_section">Your settings</string>
+    <string name="ui_backup_save">Save settings to a file</string>
+    <string name="ui_backup_save_summary">Every keyboard setting in a small file you choose, to set up a new phone or go back later. Nothing you typed or Kaon learned is in it.</string>
+    <string name="ui_backup_restore">Restore settings from a file</string>
+    <string name="ui_backup_restore_summary">Sets the keyboard as the file says. Anything the file does not know about keeps its default; what Kaon learned is not touched.</string>
+    <string name="ui_backup_saved">Saved %1$d settings that differ from the defaults.</string>
+    <string name="ui_backup_restored">Restored %1$d settings.</string>
+    <string name="ui_backup_restored_skipped">Restored %1$d settings. %2$d in the file could not be used here and were left out.</string>
+    <string name="ui_backup_not_settings">This file is not a Kaon settings file. Nothing changed.</string>
+    <string name="ui_backup_failed">The file could not be opened. Nothing changed.</string>
+
+    <!-- The emoji panel: the kaomoji tab and its groups -->
+    <string name="emoji_kaomoji">Kaomoji</string>
+    <string name="kaomoji_joy">Happy</string>
+    <string name="kaomoji_love">Love</string>
+    <string name="kaomoji_hello">Hello and goodbye</string>
+    <string name="kaomoji_cheer">Cheering</string>
+    <string name="kaomoji_shy">Shy</string>
+    <string name="kaomoji_unsure">Unsure</string>
+    <string name="kaomoji_surprise">Surprised</string>
+    <string name="kaomoji_sad">Sad</string>
+    <string name="kaomoji_angry">Angry</string>
+    <string name="kaomoji_sleepy">Sleepy</string>
+    <string name="kaomoji_animals">Animals</string>
+</resources>

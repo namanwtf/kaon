@@ -88,6 +88,21 @@ class KeyboardView(context: Context) : View(context) {
     var keyPreviewEnabled = true
     var longPressDelayMs = 350L
 
+    /** "Key label size" in percent (80..140): letters, digits, hint words, popups and previews scale with it; 100 is 0.1.13. */
+    var labelSizePercent = 100
+        set(value) {
+            val v = value.coerceIn(LabelSize.MIN, LabelSize.MAX)
+            if (field != v) {
+                field = v
+                needsRelayout = true
+                requestLayout()
+                invalidate()
+            }
+        }
+
+    /** The lighter keyboard ([LightMode]): nothing animates (the keys and hints change at once, no swipe trail, no mic halo). */
+    var lightMode = false
+
     /** "Faster held backspace": a gentler start that speeds up over about two seconds. Off: the pacing the key has always had. */
     var fasterBackspace = false
 
@@ -516,7 +531,7 @@ class KeyboardView(context: Context) : View(context) {
     /** Applies [newTheme]; with [animate] the colours fade over a fifth of a second. */
     fun setTheme(newTheme: KeyboardTheme, animate: Boolean) {
         themeAnimator.cancel()
-        if (!animate || !isAttachedToWindow || newTheme == theme) {
+        if (!animate || lightMode || !isAttachedToWindow || newTheme == theme) {
             themeTo = newTheme
             applyTheme(newTheme)
             return
@@ -702,7 +717,7 @@ class KeyboardView(context: Context) : View(context) {
         hysteresis = rowHeight * 0.22f
         swipeSlop = maxOf(rowHeight * 0.9f, SWIPE_SLOP_TOUCH_SLOPS * touchSlop)
         longPressSlop = maxOf(rowHeight * 0.45f, 2f * touchSlop)
-        baseTextSize = rowHeight * 0.40f
+        baseTextSize = LabelSize.letterSize(rowHeight, labelSizePercent)
         cornerRadius = theme.cornerRadiusFraction * (rowHeight - vGap)
         computeTextSizes(l)
         computeTextPlan()
@@ -1247,7 +1262,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun drawIcon(c: Canvas, icon: Drawable, cx: Float, cy: Float, keyWidth: Float) {
-        val half = (minOf(rowHeight * 0.46f, keyWidth * 0.6f) * 0.5f).toInt()
+        val half = (minOf(rowHeight * 0.46f * LabelSize.iconScale(labelSizePercent), keyWidth * 0.6f) * 0.5f).toInt()
         icon.setBounds(cx.toInt() - half, cy.toInt() - half, cx.toInt() + half, cy.toInt() + half)
         icon.draw(c)
     }
@@ -1680,7 +1695,7 @@ class KeyboardView(context: Context) : View(context) {
                 val dy = y - t.downY
                 if (dx * dx + dy * dy > swipeSlop * swipeSlop) {
                     t.swiping = true
-                    trailShown = true
+                    trailShown = !lightMode
                     startAnimation()
                     releaseVisuals(t)
                 }
@@ -1724,7 +1739,7 @@ class KeyboardView(context: Context) : View(context) {
         swipeHost?.onStrokePoint(swipeX(x, y), y, time)
         // a pause longer than the trail's life empties it (and stops it); the next movement of a swipe in progress brings it back
         if (t.swiping && !trailShown) {
-            trailShown = true
+            trailShown = !lightMode
             startAnimation()
         }
         trailAdd(x, y)
@@ -2120,7 +2135,8 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun stepAnimations() {
         val now = SystemClock.uptimeMillis()
-        val dt = (now - lastFrameMs).coerceIn(1L, 64L).toFloat()
+        // the lighter keyboard: every fade ends in the frame it starts
+        val dt = if (lightMode) LIGHT_STEP_MS else (now - lastFrameMs).coerceIn(1L, 64L).toFloat()
         lastFrameMs = now
         var more = false
         val n = minOf(geometry.keyCount, pressCount.size)
@@ -2152,7 +2168,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun stepMic(now: Long): Boolean {
         val k = micKeyIndex
         if (k < 0 || (micPhase != DictationPhase.LISTENING && micPhase != DictationPhase.WORKING)) return false
-        if (!isShown || windowVisibility != VISIBLE || !ValueAnimator.areAnimatorsEnabled()) return false
+        if (lightMode || !isShown || windowVisibility != VISIBLE || !ValueAnimator.areAnimatorsEnabled()) return false
         if (micPhase == DictationPhase.LISTENING) {
             // ease towards the latest level; the level itself fades between the add-on's reports (about 8 a second)
             val dt = (now - lastMicFrameMs).coerceIn(1L, 100L)
@@ -2508,6 +2524,9 @@ class KeyboardView(context: Context) : View(context) {
 
     companion object {
         const val MAX_POINTERS = 10
+
+        /** One animation step of the lighter keyboard: longer than every fade, so each one ends at once. */
+        private const val LIGHT_STEP_MS = 10_000f
 
         /** Custom accessibility action of the delete key: delete the previous word. */
         const val ACTION_DELETE_WORD = 0x4B_0001

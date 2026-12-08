@@ -288,6 +288,7 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
             )
         }
         BodyNote(stringResource(R.string.ui_priv_point_stats))
+        SettingsBackupSection()
     }
 
     if (confirmPersonal) {
@@ -321,6 +322,8 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
                     scope.launch {
                         // the recent emoji and the chosen skin tones are part of what Kaon remembers
                         withContext(Dispatchers.IO) { runCatching { EmojiStore.from(context).clear() } }
+                        // and so is the language of each app
+                        withContext(Dispatchers.IO) { runCatching { io.github.namanwtf.kaon.ime.AppLanguages.from(context).clear() } }
                         message = describe(
                             withContext(Dispatchers.IO) { runCatching { actions.clear() }.getOrElse { DataActionResult.Failed } },
                             R.string.ui_priv_done_clear,

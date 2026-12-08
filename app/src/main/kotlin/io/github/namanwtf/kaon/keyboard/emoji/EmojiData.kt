@@ -34,6 +34,9 @@ class EmojiEntry(
     val tones: Array<String>?,
     var name: String = "",
     var keywords: List<String> = emptyList(),
+    /** The English name and keywords while [name] and [keywords] are in another language (searched too, ranked after them). */
+    var altName: String = "",
+    var altKeywords: List<String> = emptyList(),
 )
 
 /** What `assets/emoji/emoji.txt` holds: every emoji with its category, in panel order. */
@@ -58,6 +61,27 @@ class EmojiList(val entries: List<EmojiEntry>, val setHash: String) {
         for (i in entries.indices) {
             entries[i].name = names.lines[i].first
             entries[i].keywords = names.lines[i].second
+            entries[i].altName = ""
+            entries[i].altKeywords = emptyList()
+        }
+        return true
+    }
+
+    /**
+     * Puts the names of another language in front of the English ones already applied: an emoji named there gets that name
+     * and keywords, its English ones becoming the second choice of the search; an emoji with an empty line keeps English.
+     * False (nothing changed) when the file is for another emoji list.
+     */
+    fun applyLocalNames(names: ParsedNames): Boolean {
+        if (names.count != entries.size || names.hash != setHash || names.lines.size != entries.size) return false
+        for (i in entries.indices) {
+            val (name, kws) = names.lines[i]
+            if (name.isEmpty()) continue
+            val e = entries[i]
+            e.altName = e.name
+            e.altKeywords = e.keywords
+            e.name = name
+            e.keywords = kws
         }
         return true
     }

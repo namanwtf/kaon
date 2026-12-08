@@ -32,6 +32,15 @@ class KeyFeedback(context: Context) {
     /** 0..100 */
     var volume = 50
 
+    /**
+     * Battery Saver as the keyboard sees it ([PowerSaveState]): read when the keyboard is shown, and again on a key press at
+     * most once a minute while [watchPowerSave] is on (the lighter keyboard follows Battery Saver). A change is reported to
+     * [onPowerSaveChanged] after the key's own feedback. Nothing is read while the keyboard is hidden.
+     */
+    val powerSave: PowerSaveState = PowerSaveState.of(context)
+    var watchPowerSave = false
+    var onPowerSaveChanged: (() -> Unit)? = null
+
     private val vibrator: Vibrator? = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(VibratorManager::class.java)?.defaultVibrator
@@ -69,6 +78,7 @@ class KeyFeedback(context: Context) {
             if (sound) playClick(type)
         } catch (_: Exception) {
         }
+        if (watchPowerSave && powerSave.refreshIfStale()) onPowerSaveChanged?.invoke()
     }
 
     /** A long press opened a popup (or the language picker). */

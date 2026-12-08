@@ -1,0 +1,124 @@
+package io.github.namanwtf.kaon.keyboard
+
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.RectF
+import android.view.View
+import androidx.test.core.app.ApplicationProvider
+import io.github.namanwtf.kaon.gesture.FlickWord
+import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** "Letter size": 100% is exactly the letters of 0.1.13; at every size the letter, digit and word stay inside their key. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class LabelSizeTest {
+    private val base: Context = ApplicationProvider.getApplicationContext()
+
+    @Test fun theDefaultIsTheLetterSizeOf0113() {
+        assertEquals(100, LabelSize.DEFAULT)
+        for (row in listOf(40f, 136.5f, 182f, 211.2f)) assertEquals(row * 0.40f, LabelSize.letterSize(row, 100), 0f)
+        assertEquals(1f, LabelSize.iconScale(100))
+        assertEquals(0.62f, LabelSize.emojiShare(0.62f, 100))
+    }
+
+    @Test fun theSizeScalesAndIsClamped() {
+        assertEquals(100f * 0.40f * 1.4f, LabelSize.letterSize(100f, 140), 0.001f)
+        assertEquals(100f * 0.40f * 0.8f, LabelSize.letterSize(100f, 80), 0.001f)
+        assertEquals(LabelSize.letterSize(100f, 140), LabelSize.letterSize(100f, 500), 0f)
+        assertEquals(LabelSize.letterSize(100f, 80), LabelSize.letterSize(100f, 0), 0f)
+        // the icons follow at half the rate, the emoji never fill their cell
+        assertEquals(1.2f, LabelSize.iconScale(140), 0.001f)
+        assertTrue(LabelSize.emojiShare(0.62f, 140) <= 0.8f)
+        assertTrue(LabelSize.emojiShare(0.62f, 80) < 0.62f)
+    }
+
+    @Test fun theTextPlanNeverOverlapsAtAnyLabelSize() {
+        val ink = KeyTextPlan.LATIN
+        for (density in listOf(2f, 2.625f, 3.5f)) for (scale in 60..150 step 10) for (label in LabelSize.MIN..LabelSize.MAX step 10) {
+            val rowH = 52f * density * scale / 100f
+            val keyH = rowH - 5f * density
+            for (hasDigit in listOf(false, true)) {
+                val p = KeyTextPlan().also { it.compute(keyH, density, LabelSize.letterSize(rowH, label), true, hasDigit, ink) }
+                val letterTop = p.letterBaseline - ink.letterAbove * p.letterSize
+                val letterBottom = p.letterBaseline + ink.letterBelow * p.letterSize
+                assertTrue(letterTop >= 0f && letterBottom <= keyH, "letter inside the key d=$density h=$scale label=$label")
+                if (p.hintFits) {
+                    val hintTop = p.hintBaseline - ink.hintAbove * p.hintSize
+                    assertTrue(hintTop >= letterBottom && p.hintBaseline + ink.hintBelow * p.hintSize <= keyH, "hint below the letter, inside")
+                }
+                if (hasDigit) assertTrue(p.digitBaseline <= letterTop + 0.01f, "digit above the letter d=$density h=$scale label=$label")
+            }
+        }
+    }
+
+    private fun view(widthDp: Float, densityDpi: Int, label: Int, configure: (KeyboardView) -> Unit = {}): KeyboardView {
+        val cfg = Configuration(base.resources.configuration).apply { this.densityDpi = densityDpi }
+        val ctx = base.createConfigurationContext(cfg)
+        ctx.resources.displayMetrics.apply {
+            widthPixels = (widthDp * density).toInt()
+            heightPixels = ((if (widthDp > 700f) 560f else 820f) * density).toInt()
+        }
+        val layout = SwipeTestSupport.repo.resolve("en_qwerty", LayerKind.LETTERS, FieldVariant.TEXT, false)
+        val v = KeyboardView(ctx)
+        v.labelSizePercent = label
+        configure(v)
+        v.setLayout(layout)
+        v.setFlickWords(layout.keys.filter { it.type == KeyType.LETTER }.map { FlickWord(it.text, "Wonderful") })
+        val w = (widthDp * ctx.resources.displayMetrics.density).toInt()
+        v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+        v.settleHintsForTest()
+        return v
+    }
+
+    @Test fun lettersStayInTheirKeysOnEveryScreenAndLayout() {
+        val cases = listOf<Triple<String, Float, (KeyboardView) -> Unit>>(
+            Triple("cover screen", 411f, {}),
+            Triple("cover screen, one-handed", 411f, { it.oneHanded = OneHandedMode.RIGHT }),
+            Triple("narrow phone", 320f, {}),
+            Triple("inner screen, split", 840f, { it.setSplit(true) }),
+            Triple("inner screen, split, narrow gap", 840f, { it.setSplit(true); it.splitGap = SplitGap.NARROW }),
+        )
+        // the default display size and the largest one ("display size: large" on a 420 dpi screen is about 560)
+        for ((name, width, configure) in cases) for (dpi in listOf(420, 560)) for (label in listOf(80, 100, 140)) {
+            val w = if (dpi == 560) width * 420 / 560 else width
+            val v = view(w, dpi, label, configure)
+            val lay = v.currentLayout!!
+            val letter = RectF(); val digit = RectF(); val hint = RectF(); val key = android.graphics.Rect()
+            for (state in ShiftState.entries) for (i in lay.keys.indices) {
+                if (lay.keys[i].type != KeyType.LETTER) continue
+                assertTrue(v.keyTextBounds(i, state, letter, digit, hint))
+                v.keyRect(i, key)
+                val where = "$name dpi=$dpi @$label% '${lay.keys[i].text}' $state"
+                assertTrue(letter.left >= key.left && letter.right <= key.right && letter.top >= key.top && letter.bottom <= key.bottom, "letter leaves its key: $where $letter $key")
+                assertTrue(!RectF.intersects(letter, hint) || hint.isEmpty, "letter and word touch: $where")
+                assertTrue(!RectF.intersects(letter, digit) || digit.isEmpty, "letter and digit touch: $where")
+            }
+        }
+    }
+
+    @Test fun biggerLabelsDrawBiggerLettersAndTheDefaultChangesNothing() {
+        fun letterHeight(label: Int): Float {
+            val v = view(411f, 420, label)
+            val i = v.currentLayout!!.keys.indexOfFirst { it.type == KeyType.LETTER && it.text == "w" }
+            val letter = RectF(); val digit = RectF(); val hint = RectF()
+            v.keyTextBounds(i, ShiftState.ONCE, letter, digit, hint)
+            return letter.height()
+        }
+        val untouched = view(411f, 420, 100) { }
+        val explicit = view(411f, 420, 100) { it.labelSizePercent = 100 }
+        assertEquals(untouched.keyHeightPx(), explicit.keyHeightPx())
+        val small = letterHeight(80); val normal = letterHeight(100); val big = letterHeight(140)
+        assertTrue(small < normal && normal < big, "$small < $normal < $big")
+        // the key itself does not change size
+        assertEquals(view(411f, 420, 80).keyHeightPx(), view(411f, 420, 140).keyHeightPx())
+    }
+}

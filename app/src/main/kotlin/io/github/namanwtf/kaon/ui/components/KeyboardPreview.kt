@@ -74,6 +74,7 @@ fun KeyboardPreview(model: PrefsModel, modifier: Modifier = Modifier) {
                     kv.longPressDelayMs = longPressDelayMs.toLong()
                     kv.fasterBackspace = fasterBackspace
                     kv.heightPercent = keyHeightPercent
+                    kv.labelSizePercent = keyLabelSize
                     kv.oneHanded = when {
                         !oneHanded -> OneHandedMode.OFF
                         oneHandedRight -> OneHandedMode.RIGHT

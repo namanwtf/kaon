@@ -16,6 +16,7 @@ it against the code:
 | `PrefControlsRenderTest` | an entry whose control is not on its screen (for the theme and the one-handed side: the choice itself); a switch or slider on a screen that has no entry; an anchor text (a heading, a button) that is not on its screen; a page that no screen links to; an entry whose `group` is not the group its screen really puts the row in; a row without `settingAnchor` |
 | `SettingsRegistryTest` | duplicate ids, missing or empty texts, synonym lists that are not clean lower case, a screen without a page entry, two rows of one screen with the same text, a row revealed by a switch on another screen, a registry line that passes its resources by position, a registry file that `SettingsRegistry.entries` does not list |
 | `PreferenceCompatibilityTest` | any stored key or default of 0.1.5 that changed or disappeared |
+| `SettingsBackupTest` | a key of `KaonPrefs.Keys.ALL` that is a number or a text but is not described in `SettingsBackup` (the settings file would not know how to check it) |
 
 ### Adding a setting
 
@@ -35,7 +36,11 @@ it against the code:
    lines between the slots keep two features from changing adjacent lines, so their merges do not conflict. A feature that is
    a screen of its own also adds its `Route` at the END of the `Route` enum and a `page(...)` line.
 
-If you forget step 2, `PrefControlCoverageTest` and `PrefControlsRenderTest` fail and say which key or row is missing.
+5. A setting that is a **number or a text** (not a switch) is also added to `settings/SettingsBackup.kt`: `NUMBERS` with its
+   range, `CHOICES` with every choice, or `TEXTS` with a check of its own. Switches need nothing: every other key is one.
+
+If you forget step 2, `PrefControlCoverageTest` and `PrefControlsRenderTest` fail and say which key or row is missing; if you
+forget step 5, `SettingsBackupTest` does.
 
 ### How search works
 
@@ -92,3 +97,50 @@ against reality:
 
 If you add a feature that does any of those things, a test fails on purpose: change the feature, or change the page and the fact
 list together, so the page stays true.
+
+## The settings file: `SettingsBackup`
+
+Settings, Privacy, "Your settings": **Save settings to a file** and **Restore settings from a file**. The file is picked with the
+system's file picker (`CreateDocument` / `OpenDocument`), so Kaon needs no storage permission. It holds the keyboard's settings,
+the keys of `KaonPrefs.Keys.ALL` that differ from their defaults, as JSON:
+
+```json
+{ "format": "kaon-settings", "version": 1, "settings": { "key_label_size": 120, "light_mode": "always", "key_sound": true } }
+```
+
+Never in it: what Kaon learned (learned words have their own export, which says it is plain text), the recent emoji, the language
+remembered for each app, typing totals, the settings app's own state, and a photo used as the keyboard's background (the file
+names the photo theme; a restore keeps the theme in use instead).
+
+A restore checks the whole file before anything changes, then applies it in one edit:
+
+- not JSON, another `format`, no `settings` object, or bigger than 256 KB: nothing changes ("not a Kaon settings file");
+- a key this version does not know: skipped (a file from a newer Kaon restores what this one has);
+- a value of the wrong type, a choice that does not exist, a theme this version does not have: skipped;
+- a number: a whole number, clamped into the setting's range (key height 60..150, letter size 80..140 ...);
+- the languages: layouts this version does not have are left out; the open language must be one of those in use;
+- a setting the file does not mention goes back to its default, so the keyboard is as it was when the file was saved.
+
+The message says how many settings were restored and how many entries of the file could not be used.
+
+## The comfort settings
+
+| Setting | Screen | Key | Default | Off / 0.1.13 |
+|---|---|---|---|---|
+| Letter size | Appearance, Size | `key_label_size` | 100 % | 100 % is exactly the letters of 0.1.13 |
+| Lighter keyboard | Appearance, Feedback | `light_mode` | While Battery Saver is on | Off |
+| Emoji names in your language | Typing, Emoji | `emoji_local_search` | on | off: English names only |
+| Kaomoji tab | Typing, Emoji | `kaomoji_tab` | on | off: no kaomoji tab |
+| Remember the language for each app | Languages | `remember_app_language` | off | off |
+
+- **Letter size** (`keyboard/LabelSize.kt`) scales the letters (`rowHeight × 0.40 × size`); the digit hints, the flick words, the
+  space bar, the key bubbles and the popups are sized from the letter, so they follow; icons follow at half the rate and the
+  emoji of the panel grow with it up to 80 % of their cell. The keys keep their size; `KeyTextPlan` still fits the letter, the
+  digit and the word into each key (shrinking the word first), and a long label still shrinks to the key's width.
+- **Lighter keyboard** (`keyboard/LightMode.kt`): no key sound, no vibration, no key bubbles, no animations (fades end at once,
+  no swipe trail, no microphone halo). The user's own sound, vibration and bubble settings are not changed. Battery Saver is
+  read from `PowerManager.isPowerSaveMode` when the keyboard is shown or its settings change, and on a key press at most once a
+  minute (after the key's own feedback). No broadcast receiver: a hidden keyboard reads nothing. Battery Saver turned on while
+  the keyboard is hidden is seen when the next field starts.
+- **Remember the language for each app** (`ime/AppLanguages.kt`): see docs/PRIVACY.md. A remembered layout that is no longer
+  in use is ignored; Kaon's own settings are never remembered.

@@ -1,0 +1,186 @@
+package io.github.namanwtf.kaon.settings
+
+import android.content.SharedPreferences
+import io.github.namanwtf.kaon.gestures.GestureSensitivity
+import io.github.namanwtf.kaon.keyboard.BigScreenWidth
+import io.github.namanwtf.kaon.keyboard.LightMode
+import io.github.namanwtf.kaon.keyboard.SplitGap
+import io.github.namanwtf.kaon.keyboard.SplitMode
+import io.github.namanwtf.kaon.keyboard.theme.KeyCorners
+import io.github.namanwtf.kaon.keyboard.theme.KeyGap
+import io.github.namanwtf.kaon.keyboard.theme.PhotoBlur
+import io.github.namanwtf.kaon.keyboard.theme.ThemeGallery
+import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
+import org.json.JSONObject
+import java.io.InputStream
+import java.io.OutputStream
+
+/**
+ * "Save settings to a file" and "Restore settings from a file" (Settings, Privacy): the keyboard's settings, [KaonPrefs.Keys.ALL],
+ * as a small JSON file the user picks with the system's file picker (no permission is needed for that).
+ *
+ * Only settings: what Kaon learned (words, how you type, the recent emoji, the language of each app) is not in it; learned
+ * words move with their own export, and a photo used as the keyboard's background stays on the phone (a restored file
+ * keeps the theme in use instead of naming a photo that is not there).
+ *
+ * The file is checked before anything changes: a file that is not a Kaon settings file changes nothing; a key this version
+ * does not know is skipped; a value of the wrong type or an unknown choice is skipped; a number is clamped into its range;
+ * languages that this version has no layout for are left out. Restoring makes the settings what they were when the file was
+ * saved: a setting the file does not mention goes back to its default.
+ *
+ * Which keys are numbers and which are choices is written out below, not found by reflection (the release build shrinks the
+ * classes). Every other key of [KaonPrefs.Keys.ALL] is a switch; SettingsBackupTest checks this against [KaonPrefs.Defaults],
+ * so a new setting that is not a switch fails the test until it is added here.
+ */
+object SettingsBackup {
+
+    const val FORMAT = "kaon-settings"
+    const val VERSION = 1
+
+    /** The name the file picker suggests. */
+    const val FILE_NAME = "kaon-settings.json"
+
+    /** A settings file is a few kilobytes; anything far bigger is not one. */
+    const val MAX_BYTES = 256 * 1024
+
+    private val K = KaonPrefs.Keys
+
+    /** The settings that are whole numbers, with the range each is clamped into (the same as their properties in [KaonPrefs]). */
+    val NUMBERS: Map<String, IntRange> = mapOf(
+        K.VIBRATION_STRENGTH to 0..100,
+        K.SOUND_VOLUME to 0..100,
+        K.KEY_HEIGHT_PERCENT to KaonPrefs.MIN_KEY_HEIGHT..KaonPrefs.MAX_KEY_HEIGHT,
+        K.LONG_PRESS_DELAY_MS to 150..1000,
+        K.PHOTO_DIM to KaonPrefs.MIN_PHOTO_DIM..KaonPrefs.MAX_PHOTO_DIM,
+        K.KEY_LABEL_SIZE to KaonPrefs.MIN_LABEL_SIZE..KaonPrefs.MAX_LABEL_SIZE,
+    )
+
+    /** The settings that are one of a few choices, with every choice. */
+    val CHOICES: Map<String, Set<String>> = mapOf(
+        K.THEME_MODE to ThemeMode.entries.map { it.id }.toSet(),
+        K.ONE_HANDED_SIDE to setOf("left", "right"),
+        K.BIG_SCREEN_WIDTH to BigScreenWidth.entries.map { it.id }.toSet(),
+        K.SPLIT_KEYBOARD to SplitMode.entries.map { it.id }.toSet(),
+        K.SPLIT_GAP to SplitGap.entries.map { it.id }.toSet(),
+        K.GESTURE_SENSITIVITY to GestureSensitivity.entries.map { it.id }.toSet(),
+        K.KEY_CORNERS to KeyCorners.entries.map { it.id }.toSet(),
+        K.KEY_GAP to KeyGap.entries.map { it.id }.toSet(),
+        K.PHOTO_BLUR to PhotoBlur.entries.map { it.id }.toSet(),
+        K.LIGHT_MODE to LightMode.entries.map { it.id }.toSet(),
+    )
+
+    /** The other text settings, each checked on its own: the languages and the keyboard theme. */
+    val TEXTS: Set<String> = setOf(K.ENABLED_LAYOUTS, K.CURRENT_LAYOUT, K.KEYBOARD_THEME)
+
+    /** What a restore did. */
+    sealed class Result {
+        /** [applied] settings were taken from the file, [skipped] of its entries were not (unknown, wrong type or not usable here). */
+        data class Restored(val applied: Int, val skipped: Int) : Result()
+
+        /** The file is not a Kaon settings file (or not readable as one); nothing changed. */
+        data object NotSettings : Result()
+    }
+
+    /** The settings stored in [prefs] (settings left at their default are not stored, and not written) as the file's text. */
+    fun save(prefs: SharedPreferences): String {
+        val stored = prefs.all
+        val settings = JSONObject()
+        for (key in KaonPrefs.Keys.ALL.sorted()) {
+            val value = stored[key] ?: continue
+            // only what a restore would accept, so a file always restores as it was saved. The photo theme is named (a restore
+            // then keeps the theme in use) though the photo is not in the file
+            if (key == K.KEYBOARD_THEME && value == ThemeGallery.PHOTO) settings.put(key, value)
+            else check(key, value, layouts = null)?.let { settings.put(key, it) }
+        }
+        return JSONObject()
+            .put("format", FORMAT)
+            .put("version", VERSION)
+            .put("settings", settings)
+            .toString(2) + "\n"
+    }
+
+    fun save(prefs: SharedPreferences, out: OutputStream): Int {
+        val text = save(prefs)
+        out.write(text.toByteArray(Charsets.UTF_8))
+        out.flush()
+        return JSONObject(text).getJSONObject("settings").length()
+    }
+
+    /**
+     * Restores the settings from a file's [text] into [prefs], in one edit. [layouts] are the language layouts this version
+     * has; a language of the file that is not among them is left out.
+     */
+    fun restore(text: String, prefs: SharedPreferences, layouts: Set<String>): Result {
+        val root = runCatching { JSONObject(text) }.getOrNull() ?: return Result.NotSettings
+        if (root.optString("format") != FORMAT) return Result.NotSettings
+        val settings = root.optJSONObject("settings") ?: return Result.NotSettings
+
+        val accepted = LinkedHashMap<String, Any>()
+        var skipped = 0
+        val names = settings.keys()
+        while (names.hasNext()) {
+            val key = names.next()
+            val value = if (key in KaonPrefs.Keys.ALL) check(key, settings.opt(key), layouts) else null
+            if (value == null) skipped++ else accepted[key] = value
+        }
+        // the language the keyboard opens in must be one of the languages in use
+        val enabled = (accepted[K.ENABLED_LAYOUTS] as? String)?.split(',')
+            ?: (prefs.getString(K.ENABLED_LAYOUTS, null) ?: KaonPrefs.Defaults.ENABLED_LAYOUTS).split(',')
+        val current = accepted[K.CURRENT_LAYOUT]
+        if (current != null && current !in enabled) {
+            accepted.remove(K.CURRENT_LAYOUT)
+            skipped++
+        }
+
+        val editor = prefs.edit()
+        for (key in KaonPrefs.Keys.ALL) {
+            when (val v = accepted[key]) {
+                is Boolean -> editor.putBoolean(key, v)
+                is Int -> editor.putInt(key, v)
+                is String -> editor.putString(key, v)
+                // not in the file: back to the default, so the settings are as they were saved. A theme photo is the
+                // exception: the file never names one, so the theme in use stays
+                null -> if (!(key == K.KEYBOARD_THEME && skippedPhoto(settings))) editor.remove(key)
+            }
+        }
+        editor.apply()
+        return Result.Restored(accepted.size, skipped)
+    }
+
+    fun restore(input: InputStream, prefs: SharedPreferences, layouts: Set<String>): Result {
+        val bytes = input.readNBytesCompat(MAX_BYTES + 1)
+        if (bytes.size > MAX_BYTES) return Result.NotSettings
+        return restore(String(bytes, Charsets.UTF_8), prefs, layouts)
+    }
+
+    private fun skippedPhoto(settings: JSONObject) = settings.optString(K.KEYBOARD_THEME) == ThemeGallery.PHOTO
+
+    /**
+     * [value] as it is stored for [key], or null when it is not a usable value: a switch must be true or false, a number a
+     * whole number (clamped into its range), a choice one of its choices. [layouts] null accepts every layout (saving).
+     */
+    internal fun check(key: String, value: Any?, layouts: Set<String>?): Any? = when (key) {
+        in NUMBERS -> (value as? Number)?.takeIf { it.toDouble().let { d -> !d.isNaN() && d == Math.floor(d) } }
+            ?.toDouble()?.coerceIn(Int.MIN_VALUE.toDouble(), Int.MAX_VALUE.toDouble())?.toInt()
+            ?.coerceIn(NUMBERS.getValue(key))
+        in CHOICES -> (value as? String)?.takeIf { it in CHOICES.getValue(key) }
+        K.ENABLED_LAYOUTS -> (value as? String)?.split(',')?.map { it.trim() }
+            ?.filter { it.isNotEmpty() && (layouts == null || it in layouts) }?.distinct()
+            ?.takeIf { it.isNotEmpty() }?.joinToString(",")
+        K.CURRENT_LAYOUT -> (value as? String)?.takeIf { it.isNotEmpty() && (layouts == null || it in layouts) }
+        // "" is the default look; the photo theme is never saved or restored (the photo is not in the file)
+        K.KEYBOARD_THEME -> (value as? String)?.takeIf { it.isEmpty() || (it != ThemeGallery.PHOTO && ThemeGallery.byId(it) != null) }
+        else -> value as? Boolean
+    }
+
+    private fun InputStream.readNBytesCompat(limit: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (out.size() < limit) {
+            val n = read(buf, 0, minOf(buf.size, limit - out.size()))
+            if (n < 0) break
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+}

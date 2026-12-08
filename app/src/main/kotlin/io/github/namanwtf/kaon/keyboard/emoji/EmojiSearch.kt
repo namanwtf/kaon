@@ -10,11 +10,13 @@ import java.util.Locale
  * a language whose names carry accents can be searched without typing them.
  */
 class EmojiSearch(private val entries: List<EmojiEntry>, private val locale: Locale = Locale.ROOT) {
-    private class Words(val name: Array<String>, val keywords: Array<String>)
+    private class Words(val name: Array<String>, val keywords: Array<String>, val altName: Array<String>, val altKeywords: Array<String>)
 
     private val words: Array<Words> = Array(entries.size) { i ->
         val e = entries[i]
-        Words(split(e.name), e.keywords.flatMap { split(it).asList() }.distinct().toTypedArray())
+        val altName = if (e.altName.isEmpty()) NONE else split(e.altName)
+        val altKeywords = if (e.altKeywords.isEmpty()) NONE else e.altKeywords.flatMap { split(it).asList() }.distinct().toTypedArray()
+        Words(split(e.name), e.keywords.flatMap { split(it).asList() }.distinct().toTypedArray(), altName, altKeywords)
     }
 
     /** The best matches, best first, at most [limit]. [accept] drops emoji (those the font cannot draw). */
@@ -60,6 +62,25 @@ class EmojiSearch(private val entries: List<EmojiEntry>, private val locale: Loc
             }
             if (s > best) best = s
         }
+        if (best >= 40) return best
+        // the English words of an emoji named in another language: found too, after the words of that language (its English
+        // name before its English keywords, as for the names themselves)
+        for (word in w.altName) {
+            val s = when {
+                word == token -> 35
+                word.startsWith(token) -> 25
+                else -> 0
+            }
+            if (s > best) best = s
+        }
+        for (word in w.altKeywords) {
+            val s = when {
+                word == token -> 30
+                word.startsWith(token) -> 20
+                else -> 0
+            }
+            if (s > best) best = s
+        }
         return best
     }
 
@@ -75,6 +96,7 @@ class EmojiSearch(private val entries: List<EmojiEntry>, private val locale: Loc
 
     companion object {
         const val MAX_RESULTS = 60
+        private val NONE = emptyArray<String>()
         private val SEPARATORS = Regex("[^\\p{L}\\p{N}]+")
     }
 }
