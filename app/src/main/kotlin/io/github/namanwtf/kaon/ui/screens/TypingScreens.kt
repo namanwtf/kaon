@@ -78,8 +78,9 @@ fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () 
             RowDivider()
             PrefSwitchRow(model, R.string.ui_suggestions, KaonPrefs::suggestions, summary = R.string.ui_suggestions_summary)
             RowDivider()
-            // the autofill chips on the bar: Android 11 and later only (the system asks the keyboard for them from then on)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // the autofill chips on the bar: Android 11 and later only (the system asks the keyboard for them from then on), and
+            // only in a build that declares them (R.bool.kaon_inline_autofill)
+            if (io.github.namanwtf.kaon.ime.autofill.InlineAutofill.declared(androidx.compose.ui.platform.LocalContext.current)) {
                 PrefSwitchRow(model, R.string.ui_inline_autofill, KaonPrefs::inlineAutofill, summary = R.string.ui_inline_autofill_summary)
                 RowDivider()
             }

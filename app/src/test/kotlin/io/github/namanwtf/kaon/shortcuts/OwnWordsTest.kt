@@ -38,6 +38,30 @@ class OwnWordsTest {
     }
 
     @Test
+    fun inTurkishAndAzerbaijaniTheCapitalIIsTheDotlessI() {
+        val ilik = TextShortcut("ılık", "ılık su")
+        val iyi = TextShortcut("iyi", "iyi akşamlar")
+        val own = OwnWords.of(listOf(ilik, iyi), emptyList())
+        for (l in listOf("tr", "az")) {
+            assertEquals(ilik, own.shortcutFor(l, "Ilık"), "$l: Ilık is ılık with a capital")
+            assertEquals(ilik, own.shortcutFor(l, "ILIK"), l)
+            assertNull(own.shortcutFor(l, "IYI"), "$l: IYI is ıyı, not iyi")
+            assertEquals(iyi, own.shortcutFor(l, "İYİ"), l)
+            assertEquals("winter", OwnWords.of(listOf(TextShortcut("kış", "winter")), emptyList()).shortcutFor(l, "KIŞ")?.expansion, l)
+        }
+        // a Turkish shortcut is told apart by the Turkish rules
+        val tr = OwnWords.of(listOf(TextShortcut("ılık", "x", "tr")), emptyList())
+        assertEquals("x", tr.shortcutFor("tr", "Ilık")?.expansion)
+        assertEquals(Problem.DUPLICATE, tr.checkShortcut(TextShortcut("Ilık", "y", "tr")), "the same Turkish shortcut, with a capital")
+        assertNull(tr.checkShortcut(TextShortcut("Iyi", "y", "tr")), "Iyi is ıyı in Turkish, another word than ılık and than iyi")
+        // other languages are unchanged: I is i
+        for (l in listOf("en", "de", "hi-latn")) {
+            assertEquals(iyi, own.shortcutFor(l, "IYI"), "$l: IYI is iyi")
+            assertNull(own.shortcutFor(l, "Ilık"), "$l: Ilık is ilık, not ılık")
+        }
+    }
+
+    @Test
     fun whatMayBeAddedAsAShortcut() {
         val e = OwnWords.EMPTY
         assertNull(e.checkShortcut(omw))

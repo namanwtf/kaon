@@ -1,5 +1,6 @@
 package io.github.namanwtf.kaon.shortcuts
 
+import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.ime.ImportCount
 import io.github.namanwtf.kaon.ime.KaonLearnedDataActions
 import io.github.namanwtf.kaon.ime.PredictionTestSupport
@@ -23,6 +24,10 @@ import kotlin.test.assertTrue
  * the backup, where Kaon 0.1.13 never looks: its backups still import, and it can still import the new ones.
  */
 class OwnWordsBackupTest {
+    /** The English text of a string resource, read from the source (this test runs without Android). */
+    private fun string(name: String): String =
+        Regex("<string name=\"$name\">(.*?)</string>").find(File("src/main/res/values/strings_shortcuts.xml").readText())!!.groupValues[1]
+
     private val sealer = FakeSealer()
 
     private inner class Phone {
@@ -60,9 +65,15 @@ class OwnWordsBackupTest {
         assertEquals(ImportCount(words = 1, ownUnreadable = true), count)
         assertEquals(listOf("zorblax"), b.words.dictionary("en").learnedWords(), "the learned words are imported")
         assertTrue(before.contentEquals(File(b.dir, OwnWordsStore.FILE_NAME).readBytes()), "the file is left as it is")
-        val message = SettingsLearnedDataActions.importMessage(count)
-        assertTrue(message.startsWith("1 word. "), message)
-        assertTrue(message.contains("Use Delete all on the Your words and shortcuts page, then import again"), message)
+        assertEquals("1 word", SettingsLearnedDataActions.importMessage(count))
+        // as the settings say it, on another phone in the same state
+        val c = Phone()
+        c.newerOwnFile()
+        val r = SettingsLearnedDataActions(c.actions).import(ByteArrayInputStream(bytes))
+        assertEquals(DataActionResult.Done("1 word", notice = R.string.ui_own_import_not_added), r)
+        val notice = string("ui_own_import_not_added")
+        assertTrue(notice.contains("update it first"), "someone back on an older Kaon is told to update, not to delete: $notice")
+        assertFalse(notice.contains("Delete all"), notice)
     }
 
     @Test
@@ -72,7 +83,8 @@ class OwnWordsBackupTest {
         a.newerOwnFile()
         val out = ByteArrayOutputStream()
         val r = SettingsLearnedDataActions(a.actions).export(out)
-        assertTrue(r is DataActionResult.Done && r.detail != null && r.detail!!.contains("left out"), "$r")
+        assertEquals(DataActionResult.Done(notice = R.string.ui_own_export_left_out), r)
+        assertTrue(string("ui_own_export_left_out").contains("left out"))
         val bytes = out.toByteArray()
         assertFalse(String(bytes.copyOfRange(maxOf(0, bytes.size - 8), bytes.size), Charsets.US_ASCII) == "KAONOWN1")
         val b = Phone()

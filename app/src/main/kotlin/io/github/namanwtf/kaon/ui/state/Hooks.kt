@@ -66,8 +66,11 @@ object VoiceAddon {
 
 /** Outcome of a learned-data action, shown to the user as a short message. */
 sealed interface DataActionResult {
-    /** Done; [detail] is an optional extra such as "132 words". */
-    data class Done(val detail: String? = null) : DataActionResult
+    /**
+     * Done; [detail] is an optional extra such as "132 words", and [notice] an optional string resource said after it (0: none),
+     * such as that the user's own words and shortcuts were left out.
+     */
+    data class Done(val detail: String? = null, val notice: Int = 0) : DataActionResult
 
     /** This build cannot do it (the prediction engine is not connected). */
     data object NotAvailable : DataActionResult

@@ -257,6 +257,8 @@ class InputLogic(
 
     val isComposing: Boolean get() = composing.isNotEmpty()
     val composingText: String get() = composing.toString()
+    /** The length of the word being typed, in chars (no allocation, unlike [composingText]). */
+    val composingLength: Int get() = composing.length
     val currentCandidates: List<Candidate> get() = candidates
     val incognito: Boolean get() = profile.incognito || config.incognitoForce
 

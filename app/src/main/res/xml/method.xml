@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One subtype per shipped layout; KeyboardLayoutSet names the file in assets/layouts. -->
-<!-- supportsInlineSuggestions: autofill chips on the bar (Android 11+, "Autofill on the bar"). Not
+<!-- supportsInlineSuggestions: autofill chips on the bar (Android 11+, "Autofill on the bar"), from @bool/kaon_inline_autofill
+     (values/bools.xml: one place to turn the declaration, the setting and the chip code off together). Not
      supportsInlineSuggestionsWithTouchExploration: with TalkBack on, Android 14 and later keep the autofill service's own
      list; on Android 11 to 13 the keyboard answers no itself while touch exploration is on. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:settingsActivity="io.github.namanwtf.kaon.ui.SettingsActivity"
     android:supportsSwitchingToNextInputMethod="true"
-    android:supportsInlineSuggestions="true"
+    android:supportsInlineSuggestions="@bool/kaon_inline_autofill"
     tools:targetApi="30">
     <subtype
         android:label="@string/subtype_en_us"

@@ -31,7 +31,7 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
 
     /** Shortcuts by language, then by trigger key ([key]). */
     private val byTrigger: Map<String, Map<String, TextShortcut>> =
-        shortcuts.groupBy { it.language }.mapValues { (_, l) -> l.associateBy { key(it.trigger) } }
+        shortcuts.groupBy { it.language }.mapValues { (_, l) -> l.associateBy { key(it.trigger, it.language) } }
 
     val isEmpty: Boolean get() = shortcuts.isEmpty() && words.isEmpty()
 
@@ -41,7 +41,7 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
      */
     fun shortcutFor(language: String, typed: String): TextShortcut? {
         if (shortcuts.isEmpty() || typed.isEmpty() || typed.length > MAX_TRIGGER) return null
-        val k = key(typed)
+        val k = key(typed, language)
         return byTrigger[language]?.get(k) ?: byTrigger[ALL_LANGUAGES]?.get(k)
     }
 
@@ -52,7 +52,7 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
     /** This value with [s] added, or in place of [replacing] (an edit). See [checkShortcut] for what is refused. */
     fun withShortcut(s: TextShortcut, replacing: TextShortcut? = null): OwnWords {
         val clean = s.copy(trigger = s.trigger.trim(), expansion = cleanExpansion(s.expansion))
-        val rest = shortcuts.filter { it != replacing && !(it.language == clean.language && key(it.trigger) == key(clean.trigger)) }
+        val rest = shortcuts.filter { it != replacing && !(it.language == clean.language && key(it.trigger, it.language) == key(clean.trigger, clean.language)) }
         return OwnWords(rest + clean, words)
     }
 
@@ -60,7 +60,7 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
 
     fun withWord(w: OwnWord, replacing: OwnWord? = null): OwnWords {
         val clean = w.copy(word = w.word.trim())
-        val rest = words.filter { it != replacing && !(it.language == clean.language && wordKey(it.word) == wordKey(clean.word)) }
+        val rest = words.filter { it != replacing && !(it.language == clean.language && wordKey(it.word, it.language) == wordKey(clean.word, clean.language)) }
         return OwnWords(shortcuts, rest + clean)
     }
 
@@ -81,7 +81,7 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
         if (e.length > MAX_EXPANSION || e.any { it.isISOControl() && it != '\n' }) return Problem.BAD_EXPANSION
         if (PersonalValues.looksSecret(PersonalKind.ADDRESS, e)) return Problem.SECRET
         if (!isLanguage(s.language)) return Problem.BAD_LANGUAGE
-        val clash = shortcuts.any { it != replacing && it.language == s.language && key(it.trigger) == key(t) }
+        val clash = shortcuts.any { it != replacing && it.language == s.language && key(it.trigger, it.language) == key(t, s.language) }
         if (clash) return Problem.DUPLICATE
         if (replacing == null && shortcuts.size >= MAX_SHORTCUTS) return Problem.FULL
         return null
@@ -93,7 +93,7 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
         if (t.isEmpty()) return Problem.NO_WORD
         if (!UserDictionary.isPlainWord(t)) return Problem.BAD_WORD
         if (!isLanguage(w.language)) return Problem.BAD_LANGUAGE
-        if (words.any { it != replacing && it.language == w.language && wordKey(it.word) == wordKey(t) }) return Problem.DUPLICATE
+        if (words.any { it != replacing && it.language == w.language && wordKey(it.word, it.language) == wordKey(t, w.language) }) return Problem.DUPLICATE
         if (replacing == null && words.size >= MAX_WORDS) return Problem.FULL
         return null
     }
@@ -104,10 +104,10 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
      * and how many shortcuts and words were added.
      */
     fun merge(other: OwnWords): Triple<OwnWords, Int, Int> {
-        val haveS = shortcuts.mapTo(HashSet()) { it.language to key(it.trigger) }
-        val haveW = words.mapTo(HashSet()) { it.language to wordKey(it.word) }
-        val addS = other.shortcuts.filter { haveS.add(it.language to key(it.trigger)) }.take((MAX_SHORTCUTS - shortcuts.size).coerceAtLeast(0))
-        val addW = other.words.filter { haveW.add(it.language to wordKey(it.word)) }.take((MAX_WORDS - words.size).coerceAtLeast(0))
+        val haveS = shortcuts.mapTo(HashSet()) { it.language to key(it.trigger, it.language) }
+        val haveW = words.mapTo(HashSet()) { it.language to wordKey(it.word, it.language) }
+        val addS = other.shortcuts.filter { haveS.add(it.language to key(it.trigger, it.language)) }.take((MAX_SHORTCUTS - shortcuts.size).coerceAtLeast(0))
+        val addW = other.words.filter { haveW.add(it.language to wordKey(it.word, it.language)) }.take((MAX_WORDS - words.size).coerceAtLeast(0))
         // [other] was made by [of] or [parse], so its entries keep the rules already
         return Triple(OwnWords(shortcuts + addS, words + addW), addS.size, addW.size)
     }
@@ -148,30 +148,42 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
             val seenS = HashSet<Pair<String, String>>()
             for (x in shortcuts) {
                 if (s.size >= MAX_SHORTCUTS) break
-                if (EMPTY.checkShortcut(x) != null || !seenS.add(x.language to key(x.trigger))) continue
+                if (EMPTY.checkShortcut(x) != null || !seenS.add(x.language to key(x.trigger, x.language))) continue
                 s += x.copy(trigger = x.trigger.trim(), expansion = cleanExpansion(x.expansion))
             }
             val w = ArrayList<OwnWord>()
             val seenW = HashSet<Pair<String, String>>()
             for (x in words) {
                 if (w.size >= MAX_WORDS) break
-                if (EMPTY.checkWord(x) != null || !seenW.add(x.language to wordKey(x.word))) continue
+                if (EMPTY.checkWord(x) != null || !seenW.add(x.language to wordKey(x.word, x.language))) continue
                 w += x.copy(word = x.word.trim())
             }
             return OwnWords(s, w)
         }
 
-        /** A trigger's key: lower case (the root rules, the same on every phone), with the straight apostrophe. */
-        fun key(trigger: String): String = fold(trigger.trim().replace('\u2019', '\''))
+        /**
+         * A trigger's key: lower case (the same on every phone, whatever its language setting), with the straight apostrophe.
+         * In Turkish and Azerbaijani ([language]) the capital "I" is the dotless "ı" and "İ" is "i"; elsewhere "I" is "i".
+         */
+        fun key(trigger: String, language: String = ALL_LANGUAGES): String = fold(trigger.trim().replace('\u2019', '\''), language)
 
         /**
-         * Lower case that does not depend on the language, with the Turkish capital dotted "İ" as "i" (in the root rules it would
-         * be "i" and a combining dot, and match nothing). The dotless "ı" stays a letter of its own: "ı" and "i" make different
-         * Turkish words.
+         * Lower case by the root rules, with the Turkish capital dotted "İ" as "i" in every language (in the root rules it would
+         * be "i" and a combining dot, and match nothing). In Turkish and Azerbaijani the capital "I" is first made "ı", as those
+         * languages write it: "IYI" is not "iyi" there. The dotless "ı" stays a letter of its own everywhere.
          */
-        private fun fold(s: String): String = s.lowercase(Locale.ROOT).replace("i\u0307", "i")
+        private fun fold(s: String, language: String): String {
+            val t = if (dotlessI(language)) s.replace('I', '\u0131').replace('\u0130', 'i') else s
+            return t.lowercase(Locale.ROOT).replace("i\u0307", "i")
+        }
 
-        private fun wordKey(word: String): String = fold(word.trim())
+        /** Whether [language] writes the capital of "ı" as "I" (Turkish, Azerbaijani). */
+        private fun dotlessI(language: String): Boolean {
+            val base = language.substringBefore('-')
+            return base == "tr" || base == "az"
+        }
+
+        private fun wordKey(word: String, language: String): String = fold(word.trim(), language)
 
         /** A word as the keyboard composes it: a letter, then letters, marks, digits or apostrophes. */
         fun isTrigger(t: String): Boolean {

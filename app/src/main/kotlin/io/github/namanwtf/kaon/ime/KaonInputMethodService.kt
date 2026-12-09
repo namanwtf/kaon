@@ -136,6 +136,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** The autofill chips on the bar (Android 11+, see [InlineAutofill]); the strip is shown while they are. */
     internal val autofill by lazy { InlineAutofill(this) { updateStrip() } }
 
+    /** Whether method.xml tells Android this keyboard shows autofill chips (R.bool.kaon_inline_autofill); read once. */
+    private var chipsDeclared = false
+
     // Several preferences can change in one go ("reset all" removes every key, one notification each): apply them once.
     private val applyRunnable = Runnable { applySettings(animateTheme = true) }
 
@@ -149,6 +152,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCreate() {
         super.onCreate()
         prefs = KaonPrefs.from(this)
+        chipsDeclared = InlineAutofill.declared(this)
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
@@ -418,37 +422,58 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * the service's own list under the field waits for the answer, with no time limit. So it is answered first thing, with no
      * other work: no (null, the service's list) when the setting is off, for a field without a text editor (TYPE_NULL: a
      * spinner, a custom view; no keys, so nowhere for chips), and with TalkBack on below Android 14 (from 14 Android itself keeps
-     * the list for TalkBack, as method.xml does not declare touch exploration).
+     * the list for TalkBack, as method.xml does not declare touch exploration). The chips' colours come from the theme the
+     * keyboard shows, or, before its views are made (the first field after the service starts), from the theme settings:
+     * colours only, no view is made here.
      */
     @RequiresApi(Build.VERSION_CODES.R)
     override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
-        if (!prefs.inlineAutofill) return null
+        if (!chipsDeclared || !prefs.inlineAutofill) return null
         val info = currentInputEditorInfo ?: return null
         if (info.inputType and android.text.InputType.TYPE_MASK_CLASS == android.text.InputType.TYPE_NULL) return null
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && touchExploring()) return null
-        return autofill.request(uiExtras, true, theme, java.util.Locale.forLanguageTag(session.language().locale))
+        return autofill.request(uiExtras, true, chipTheme(), java.util.Locale.forLanguageTag(session.language().locale))
     }
+
+    /** The theme for the chips: the one on the keys, or the one the settings name when no view has been themed yet. */
+    internal fun chipTheme(): KeyboardTheme = theme ?: SystemPalette.resolve(this, prefs)
 
     private fun touchExploring(): Boolean =
         (getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)?.isTouchExplorationEnabled == true
 
     /**
-     * Whether the autofill chips step aside for the word being typed: only when the bar is shown and holds what they would hide
-     * (the word's auto-correction or the user's shortcut). Once aside for a word they stay aside until it is done, so they do
-     * not come and go as its correction does letter by letter. No allocation: this runs on every key.
+     * Whether the autofill chips step aside for the word being typed: only when the bar is shown and holds what they would hide.
+     * In a multi-line field (a message) that is the word's auto-correction or the user's shortcut; in a single-line field (often
+     * a login's username, which may auto-correct and never gets a space) only the user's shortcut, so a correction there never
+     * hides the password manager's chips. Once aside, the chips stay aside while letters are added to the word, so they do not
+     * come and go as its correction does letter by letter; a deletion (or anything else that does not add to the word) checks
+     * again, so they come back when the word no longer has anything they would hide. No allocation: this runs on every key.
      */
     private fun chipsStepAside(candidates: List<Candidate>): Boolean {
-        if (!logic.config.suggestions || !logic.isComposing) return false
-        if (autofill.stepAside) return true
+        val length = logic.composingLength
+        val grew = length > asideLength
+        asideLength = 0
+        if (!logic.config.suggestions || length == 0) return false
+        val multiLine = profile.multiLine
         for (i in candidates.indices) {
             val c = candidates[i]
-            if (c.autoCorrect || c.kind == CandidateKind.SHORTCUT) return true
+            if (c.kind == CandidateKind.SHORTCUT || (multiLine && c.autoCorrect)) {
+                asideLength = length
+                return true
+            }
+        }
+        if (autofill.stepAside && grew) {
+            asideLength = length
+            return true
         }
         return false
     }
 
+    /** The length of the word being typed when the chips last stood aside for it (0: they are not aside). */
+    private var asideLength = 0
+
     @RequiresApi(Build.VERSION_CODES.R)
-    override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean = autofill.onResponse(response)
+    override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean = chipsDeclared && autofill.onResponse(response)
 
     override fun onWindowHidden() {
         configRestartPending = false

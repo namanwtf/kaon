@@ -51,10 +51,11 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
         private set
 
     /**
-     * The bar holds something for the word being typed that the chips would hide (its auto-correction, or the user's shortcut):
-     * the chips step aside until the word is done, then come back (the service sends new chips for what is typed, or none).
-     * Set by the keyboard ([io.github.namanwtf.kaon.ime.KaonInputMethodService.onSuggestions]); in fields where nothing would be
-     * hidden (a password, a name, an address, suggestions off) the chips stay while typing.
+     * The bar holds something for the word being typed that the chips would hide (in a message, its auto-correction; in any
+     * field, the user's shortcut): the chips step aside while that word grows, and come back once it is done or no longer has
+     * anything they would hide (the service sends new chips for what is typed, or none). Set by the keyboard
+     * ([io.github.namanwtf.kaon.ime.KaonInputMethodService.onSuggestions]); in single-line fields (a login's username, an
+     * address) a correction never hides them, and where nothing is suggested (a password, a name, suggestions off) they stay.
      */
     var stepAside = false
         set(value) {
@@ -239,6 +240,13 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
     data class Colours(val fill: Int, val text: Int, val hint: Int)
 
     companion object {
+        /**
+         * Whether this build tells Android it can show chips (R.bool.kaon_inline_autofill, the value method.xml declares) and
+         * Android can ask for them (11 and later). When false, Android never asks, and the setting is not shown.
+         */
+        fun declared(context: Context): Boolean =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && context.resources.getBoolean(R.bool.kaon_inline_autofill)
+
         const val CHIP_HEIGHT_DP = 32f
         const val MIN_WIDTH_DP = 48f
         const val MAX_WIDTH_DP = 200f

@@ -1,5 +1,6 @@
 package io.github.namanwtf.kaon.ime
 
+import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.personal.PersonalDetail
 import io.github.namanwtf.kaon.personal.PersonalDetailsStore
 import io.github.namanwtf.kaon.personal.PersonalKind
@@ -268,10 +269,13 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
     override fun clearCorrections(): DataActionResult = attempt { actions.clearCorrections(); DataActionResult.Done() }
 
     override fun export(out: OutputStream): DataActionResult =
-        attempt { DataActionResult.Done(if (actions.exportCounted(out).ownLeftOut) OWN_LEFT_OUT else null) }
+        attempt { DataActionResult.Done(notice = if (actions.exportCounted(out).ownLeftOut) R.string.ui_own_export_left_out else 0) }
 
     override fun import(input: InputStream): DataActionResult =
-        attempt { DataActionResult.Done(importMessage(actions.importCounted(input))) }
+        attempt {
+            val c = actions.importCounted(input)
+            DataActionResult.Done(importMessage(c), notice = if (c.ownUnreadable) R.string.ui_own_import_not_added else 0)
+        }
 
     override fun ownWords(): OwnWords? = runCatching { actions.ownWords() }.getOrNull()
 
@@ -288,18 +292,9 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
             val parts = ArrayList<String>()
             if (words > 0 || c.shortcuts == 0) parts += if (words == 1) "1 word" else "$words words"
             if (c.shortcuts > 0) parts += if (c.shortcuts == 1) "1 shortcut" else "${c.shortcuts} shortcuts"
-            val added = parts.joinToString(", ")
-            return if (c.ownUnreadable) "$added. $OWN_NOT_IMPORTED" else added
+            return parts.joinToString(", ")
         }
 
-        /** After an export that had to leave the user's own words and shortcuts out. */
-        internal const val OWN_LEFT_OUT =
-            "Your words and shortcuts were left out: their file can't be read. See the Your words and shortcuts page."
-
-        /** After an import whose own words and shortcuts could not be merged. */
-        internal const val OWN_NOT_IMPORTED =
-            "Your words and shortcuts file can't be read, so the backup's words and shortcuts were not added. Use Delete all on " +
-                "the Your words and shortcuts page, then import again."
 
     }
 

@@ -43,6 +43,10 @@
     <string name="ui_own_delete_all_title">Delete all your words and shortcuts?</string>
     <string name="ui_own_delete_all_body">Every word and shortcut you added is removed from this phone. It cannot be undone.</string>
     <string name="ui_own_delete_all_body_unread">Your words and shortcuts cannot be read right now, so they are not listed. This removes their file, with every word and shortcut in it, from this phone. It cannot be undone.</string>
+    <!-- Said after "Exported." when the file of the user's own words and shortcuts could not be read -->
+    <string name="ui_own_export_left_out">Your words and shortcuts were left out: their file can\'t be read. See the Your words and shortcuts page.</string>
+    <!-- Said after "Imported. 12 words." when the file of the user's own words and shortcuts could not be read -->
+    <string name="ui_own_import_not_added">Your words and shortcuts file can\'t be read, so the backup\'s words and shortcuts were not added. If you went back to an older Kaon, update it first. See the Your words and shortcuts page.</string>
     <string name="ui_own_delete_all_yes">Delete all</string>
     <string name="ui_own_cleared">Your words and shortcuts are deleted.</string>
     <string name="ui_own_problem_no_trigger">Type the shortcut.</string>

@@ -182,6 +182,19 @@ class InlineAutofillTest {
         assertTrue(d.fill != c.fill && d.text != c.text, "light and dark differ")
     }
 
+    @Test
+    fun theFirstFieldAfterTheServiceStartsGetsChipsInTheChosenTheme() {
+        prefs.themeMode = ThemeMode.DARK
+        // the service is made, its views are not yet: Android asks for chips before them
+        service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        startedInput(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT; packageName = "login.app" })
+        val expected = io.github.namanwtf.kaon.keyboard.theme.SystemPalette.resolve(app, prefs)
+        assertEquals(InlineAutofill.coloursOf(expected), InlineAutofill.coloursOf(service.chipTheme()), "the chosen theme, not the system's plain chips")
+        prefs.themeMode = ThemeMode.LIGHT
+        assertTrue(InlineAutofill.coloursOf(expected) != InlineAutofill.coloursOf(service.chipTheme()), "read from the settings each time until the views exist")
+        assertNotNull(service.onCreateInlineSuggestionsRequest(uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)))
+    }
+
     // ---- the chips on the bar ----
 
     @Test
@@ -255,6 +268,7 @@ class InlineAutofillTest {
             if (typed.isEmpty()) return emptyList()
             val out = arrayListOf(Candidate(typed, CandidateKind.TYPED))
             if (typed.lowercase() == "teh") out += Candidate("the", CandidateKind.CORRECTION, autoCorrect = true)
+            if (typed.lowercase() == "bw") out += Candidate("Best wishes", CandidateKind.SHORTCUT)
             return out
         }
     }
@@ -266,11 +280,19 @@ class InlineAutofillTest {
         return service.autofill.shown
     }
 
+    private fun deleteAndCheck(): Boolean {
+        logic().onDelete(0)
+        idle()
+        layout()
+        return service.autofill.shown
+    }
+
     @Test
     fun theChipsStepAsideOnlyWhileTheBarHoldsACorrectionTheyWouldHide() {
         SuggestionProviders.factory = { Correcting() }
         startService()
-        field()
+        // a message: its words are corrected on space, and the correction must be seen
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
         service.autofill.show(listOf(chip()))
         idle()
         layout()
@@ -278,12 +300,33 @@ class InlineAutofillTest {
         assertFalse(typeAndCheck("h"), "\"teh\" would be corrected: the chips step aside so it is seen")
         assertFalse(strip.autofillShown)
         assertEquals(View.GONE, row!!.visibility)
-        assertFalse(typeAndCheck("x"), "and stay aside until the word is done, with no flicker")
+        assertFalse(typeAndCheck("x"), "and stay aside while the word grows, with no flicker")
+        assertFalse(deleteAndCheck(), "back to \"teh\": still a correction")
+        assertTrue(deleteAndCheck(), "\"te\" has nothing to correct: the chips come back")
+        assertEquals(View.VISIBLE, row!!.visibility)
+        assertFalse(typeAndCheck("h"))
         logic().onSpace()
         idle()
         layout()
         assertTrue(service.autofill.shown, "the word is done: the chips are back")
         assertEquals(View.VISIBLE, row!!.visibility)
+    }
+
+    @Test
+    fun aSingleLineFieldKeepsItsChipsForACorrectionButNotForAShortcut() {
+        SuggestionProviders.factory = { Correcting() }
+        startService()
+        // a login's username in a plain text box: it may auto-correct, and it never gets a space
+        field(InputType.TYPE_CLASS_TEXT)
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        assertTrue(typeAndCheck("teh"), "a correction on the bar: the password manager's chips stay")
+        assertTrue(stripCandidates().isEmpty(), "and the chips are what is shown")
+        for (i in 0 until 3) logic().onDelete(0)
+        idle()
+        assertFalse(typeAndCheck("bw"), "the user's own shortcut: the chips step aside so it can be picked")
+        assertTrue(deleteAndCheck(), "no shortcut for \"b\": the chips come back")
     }
 
     @Test
@@ -303,7 +346,7 @@ class InlineAutofillTest {
             layout()
             assertTrue(typeAndCheck("teh"), "${f.first} field: the chips stay")
         }
-        // an address field auto-corrects: the chips stay while its words need nothing, and step aside for a correction
+        // an address field auto-corrects, but it is a single line: the chips stay, as for a username
         field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS, fieldId = 20)
         service.autofill.show(listOf(chip()))
         idle()
@@ -311,7 +354,13 @@ class InlineAutofillTest {
         assertTrue(typeAndCheck("main"), "address field, a word with nothing to correct: the chips stay")
         logic().onSpace()
         idle()
-        assertFalse(typeAndCheck("teh"), "address field, a word that space would correct: it is shown")
+        assertTrue(typeAndCheck("teh"), "address field, a word that space would correct: the chips stay")
+        // a multi-line address does show its correction
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS or InputType.TYPE_TEXT_FLAG_MULTI_LINE, fieldId = 21)
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        assertFalse(typeAndCheck("teh"), "multi-line address field, a word that space would correct: it is shown")
         // and with suggestions off, in a plain text field
         prefs.suggestions = false
         idle()
@@ -424,7 +473,7 @@ class InlineAutofillTest {
         shadowOf(am).setTouchExplorationEnabled(true)
         assertNotNull(service.onCreateInlineSuggestionsRequest(uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)))
         shadowOf(am).setTouchExplorationEnabled(false)
-        assertNull(inputMethodAttribute(android.R.attr.supportsInlineSuggestionsWithTouchExploration))
+        assertNull(inputMethodReference(android.R.attr.supportsInlineSuggestionsWithTouchExploration))
     }
 
     @Test
@@ -441,24 +490,35 @@ class InlineAutofillTest {
 
     @Test
     fun theKeyboardTellsAndroidItCanShowAutofillChips() {
-        // without this attribute Android never asks for chips at all (and the setting would do nothing)
-        val supports = inputMethodAttribute(android.R.attr.supportsInlineSuggestions)
-        assertEquals(true, supports, "method.xml: android:supportsInlineSuggestions")
+        // without this attribute Android never asks for chips at all (and the setting would do nothing); it comes from one bool,
+        // which also shows the setting
+        assertEquals(R.bool.kaon_inline_autofill, inputMethodReference(android.R.attr.supportsInlineSuggestions), "method.xml: android:supportsInlineSuggestions=\"@bool/kaon_inline_autofill\"")
+        assertTrue(app.resources.getBoolean(R.bool.kaon_inline_autofill))
+        assertTrue(InlineAutofill.declared(app))
+        // as Android reads it (InputMethodInfo: obtainAttributes, then TypedArray.getBoolean, which resolves the reference)
+        val parser = app.resources.getXml(R.xml.method)
+        while (parser.next() != org.xmlpull.v1.XmlPullParser.START_TAG) Unit
+        val a = app.resources.obtainAttributes(android.util.Xml.asAttributeSet(parser), intArrayOf(android.R.attr.supportsInlineSuggestions))
+        assertTrue(a.getBoolean(0, false))
+        a.recycle()
         // and not with TalkBack: there the autofill service's own list stays
-        assertNull(inputMethodAttribute(android.R.attr.supportsInlineSuggestionsWithTouchExploration))
-        // as Android reads it: the service's meta-data in the merged manifest points at that file
+        assertNull(inputMethodReference(android.R.attr.supportsInlineSuggestionsWithTouchExploration))
+        // the service's meta-data in the merged manifest points at that file
         val pm = app.packageManager
         val info = pm.getServiceInfo(android.content.ComponentName(app, KaonInputMethodService::class.java), android.content.pm.PackageManager.GET_META_DATA)
         assertEquals(R.xml.method, info.metaData.getInt("android.view.im"))
+        // the setting is found by the settings search where the chips are declared
+        val entry = io.github.namanwtf.kaon.ui.state.SettingsRegistry.entries.single { it.id == "typing.inline_autofill" }
+        assertTrue(entry.available(io.github.namanwtf.kaon.ui.state.SearchEnv(34, false, app)))
     }
 
-    /** The value of [attr] on the `input-method` element of method.xml, or null when it is not there. */
-    private fun inputMethodAttribute(attr: Int): Boolean? {
+    /** The resource [attr] refers to on the `input-method` element of method.xml, or null when it is not there. */
+    private fun inputMethodReference(attr: Int): Int? {
         val parser = app.resources.getXml(R.xml.method)
         while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
             if (parser.eventType != org.xmlpull.v1.XmlPullParser.START_TAG || parser.name != "input-method") continue
             for (i in 0 until parser.attributeCount) {
-                if (parser.getAttributeNameResource(i) == attr) return parser.getAttributeBooleanValue(i, false)
+                if (parser.getAttributeNameResource(i) == attr) return parser.getAttributeResourceValue(i, 0)
             }
             return null
         }
