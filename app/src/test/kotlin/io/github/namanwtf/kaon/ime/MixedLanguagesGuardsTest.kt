@@ -318,25 +318,33 @@ class MixedLanguagesGuardsTest {
 
     @Test
     fun germanStaysOnceJoinedUntilMostOfWhatShowedItIsGone() {
-        setup("en_qwerty", "de_qwertz")
-        provider.suggest(request("ha", emptyList()))
-        val words = (1..10).map { "qzx" + "abcdefghij"[it - 1] + "wort" }
-        // ten words learned in German: German joins at the next field. (Learned straight into German's learned data: typed
-        // on the German layout here, what is learned depends on whether the background load of the English layout queued by
-        // setup() finishes before or after the German engine built on this thread, which made this test fail now and then)
-        val de = store.dictionary("de")
-        for (w in words) de.learnPick(w, false)
-        assertEquals(10, de.wordCount)
-        provider.onInputStarted("en_qwerty", false)
-        provider.suggest(request("ha", emptyList()))
-        assertEquals(listOf("de"), provider.mixPartners("en_qwerty"))
-        // five forgotten: it stays (a word or two forgotten does not rebuild the engines), below five it goes
-        for (w in words.take(5)) store.forgetLearnedWord("de", w, now = true)
-        provider.suggest(request("ha", emptyList()))
-        assertEquals(listOf("de"), provider.mixPartners("en_qwerty"))
-        store.forgetLearnedWord("de", words[5], now = true)
-        provider.suggest(request("ha", emptyList()))
-        assertEquals(emptyList(), provider.mixPartners("en_qwerty"))
+        // the background loads run in order, at once (as on the keyboard's one loading thread): with the class's provider the
+        // English load queued by the letter keys may finish after the German engine this thread builds, and then the main
+        // dictionary is English's and nothing typed on the German layout is learned (a test-only order: on the keyboard
+        // every engine is built on that one thread, and a switch back to German queues its load after the English one)
+        val keyboard = KdicSuggestionProvider(dicts, store, executorFactory = { Inline() })
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            keyboard.onCarefulCorrection(false)
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.suggest(request("ha", emptyList()))
+            val words = (1..10).map { "qzx" + "abcdefghij"[it - 1] + "wort" }
+            // ten words learned in German (typed twice each on its layout): German joins
+            keyboard.suggest(request("ha", emptyList(), layout = "de_qwertz"))
+            for (w in words) repeat(2) { keyboard.onWordCommitted(w, null, "de_qwertz") }
+            assertEquals(10, store.dictionary("de").wordCount)
+            keyboard.suggest(request("ha", emptyList()))
+            assertEquals(listOf("de"), keyboard.mixPartners("en_qwerty"))
+            // five forgotten: it stays (a word or two forgotten does not rebuild the engines), below five it goes
+            for (w in words.take(5)) store.forgetLearnedWord("de", w, now = true)
+            keyboard.suggest(request("ha", emptyList()))
+            assertEquals(listOf("de"), keyboard.mixPartners("en_qwerty"))
+            store.forgetLearnedWord("de", words[5], now = true)
+            keyboard.suggest(request("ha", emptyList()))
+            assertEquals(emptyList(), keyboard.mixPartners("en_qwerty"))
+        } finally {
+            keyboard.release()
+        }
     }
 
     @Test

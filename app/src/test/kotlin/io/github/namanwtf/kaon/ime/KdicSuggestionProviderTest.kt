@@ -16,6 +16,49 @@ class KdicSuggestionProviderTest {
     private val dicts = KdicDictionaries(PredictionTestSupport.source)
     private val provider = PredictionTestSupport.provider(store, dicts)
 
+    /** An executor whose tasks wait until the test runs them: the keyboard's background loads, in the order the test picks. */
+    private class Held : java.util.concurrent.AbstractExecutorService() {
+        val tasks = ArrayList<Runnable>()
+        private var down = false
+        override fun execute(command: Runnable) { tasks += command }
+        fun runAll() { while (tasks.isNotEmpty()) tasks.removeAt(0).run() }
+        override fun shutdown() { down = true }
+        override fun shutdownNow(): List<Runnable> = emptyList<Runnable>().also { down = true }
+        override fun isShutdown() = down
+        override fun isTerminated() = down
+        override fun awaitTermination(timeout: Long, unit: java.util.concurrent.TimeUnit) = true
+    }
+
+    @Test
+    fun aSwitchBackToALayoutQueuesItsLoadAfterTheOneLeftSoNothingTypedIsLost() {
+        val ex = Held()
+        val keyboard = KdicSuggestionProvider(dicts, store, loadOnCaller = false, executorFactory = { ex })
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            // typing German: its engine is built in the background
+            keyboard.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
+            keyboard.onInputStarted("de_qwertz", false)
+            ex.runAll()
+            assertTrue(keyboard.suggest(request("hau", language = "de_qwertz")).size > 1, "German ready")
+            // to the English layout and straight back, before the English load (queued by the switch) ran: German's load is
+            // queued again, after it, on the one loading thread
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
+            assertEquals(2, ex.tasks.size)
+            ex.runAll() // the English load, then German's again
+            assertNotNull(dicts.peek("de_qwertz"), "German's dictionary is still the one in use")
+            // typing on at once: the bar is German's and every word is learned (nothing waits for a load again)
+            val words = (1..5).map { "qzx" + "abcde"[it - 1] + "wort" }
+            for (w in words) repeat(2) {
+                assertTrue(keyboard.suggest(request("hau", language = "de_qwertz")).size > 1, "German's bar")
+                keyboard.onWordCommitted(w, null, "de_qwertz")
+            }
+            assertEquals(5, store.dictionary("de").wordCount)
+        } finally {
+            keyboard.release()
+        }
+    }
+
     @AfterTest
     fun tearDown() = provider.release()
 

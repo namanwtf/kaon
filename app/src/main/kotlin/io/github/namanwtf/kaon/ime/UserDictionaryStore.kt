@@ -127,6 +127,13 @@ class UserDictionaryStore(
      */
     private var heldRetryAt = 0L
     private var heldRetryDelay = RETRY_MIN_MS
+
+    /**
+     * The same pause for [purgeUnread], kept apart: a file that cannot be written back (a full disk) does not delay reading a
+     * held language, nor the other way round. Starts again at [RETRY_MIN_MS] once a write back succeeds.
+     */
+    private var purgeRetryAt = 0L
+    private var purgeRetryDelay = RETRY_MIN_MS
     private var pendingSave: Runnable? = null
 
     /** Counts [dictionary] calls, so [release] can tell whether the keyboard came back before it freed the memory. */
@@ -359,9 +366,9 @@ class UserDictionaryStore(
 
     /**
      * The files [purgeUnread] may read now: the key ready (no Keystore call that may take long or fail before the first unlock)
-     * and no pause after a failed read running (under [lock]).
+     * and no pause after a failed write back running ([purgeRetryAt]) (under [lock]).
      */
-    private fun purgeMayRun(): Boolean = (sealer == null || sealer.isReady) && nowMs() >= heldRetryAt
+    private fun purgeMayRun(): Boolean = (sealer == null || sealer.isReady) && nowMs() >= purgeRetryAt
 
     /** True if [purgeUnread] has a file to write back now (under [lock]). */
     private fun purgeDue(): Boolean = removedMeanwhile.keys.any { it !in loaded } && purgeMayRun()
@@ -390,11 +397,12 @@ class UserDictionaryStore(
             }
             synchronized(lock) {
                 if (!ok) {
-                    // the notes stay; the next try waits, longer each time while it keeps failing (the same pause as a held file)
-                    heldRetryAt = nowMs() + heldRetryDelay
-                    heldRetryDelay = (heldRetryDelay * 2).coerceAtMost(RETRY_MAX_MS)
+                    // the notes stay; the next try waits, longer each time while it keeps failing (its own pause, as a held file has)
+                    purgeRetryAt = nowMs() + purgeRetryDelay
+                    purgeRetryDelay = (purgeRetryDelay * 2).coerceAtMost(RETRY_MAX_MS)
                     return
                 }
+                purgeRetryDelay = RETRY_MIN_MS
                 // (read meanwhile: the read took them, applying them again changes nothing)
                 val list = removedMeanwhile[lang] ?: return@synchronized
                 if (lang in loaded) return@synchronized
@@ -647,6 +655,8 @@ class UserDictionaryStore(
                 heldRetryDelay = RETRY_MIN_MS
                 unread.clear()
                 removedMeanwhile.clear()
+                purgeRetryAt = 0L
+                purgeRetryDelay = RETRY_MIN_MS
                 clears++
                 pendingSave?.run()
                 pendingSave = null

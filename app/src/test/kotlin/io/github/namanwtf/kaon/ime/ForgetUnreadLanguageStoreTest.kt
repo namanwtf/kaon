@@ -100,6 +100,73 @@ class ForgetUnreadLanguageStoreTest {
     }
 
     @Test
+    fun theWriteBackHasItsOwnPauseAndAHeldLanguageIsNotDelayedByIt() {
+        val sealer = FakeSealer()
+        earlierSession(sealer)
+        val fr = UserDictionaryStore(dir, ManualScheduler(), 30_000L, sealer = sealer)
+        fr.dictionary("fr").learnPick("baguettine", false)
+        fr.changed("fr")
+        fr.saveNow()
+        var now = 0L
+        val s = UserDictionaryStore(dir, ManualScheduler(), 30_000L, sealer = sealer, nowMs = { now })
+        // French held before the first unlock (no pause: only the key is waited for)
+        sealer.ready = false
+        sealer.unavailable = true
+        s.dictionary("fr")
+        assertEquals(setOf("fr"), s.heldLanguages())
+        // unlocked, but Italian's file fails to open once: the write back pauses, the held French does not
+        sealer.ready = true
+        sealer.unavailable = false
+        sealer.openUnavailable = true
+        s.forgetTaughtWord("it", "zorblatto")
+        s.saveNow()
+        sealer.openUnavailable = false
+        assertTrue(s.readsNow("fr"), "French is read again at once")
+        assertTrue(s.dictionary("fr").isLearnedWord("baguettine"))
+        s.saveNow()
+        assertTrue(readAgain(sealer).isLearnedWord("zorblatto"), "the write back waits for its pause")
+        now += UserDictionaryStore.RETRY_MIN_MS
+        s.saveNow()
+        assertFalse(readAgain(sealer).isLearnedWord("zorblatto"), "then it is done")
+        // a success starts the pause again at its shortest: the next failure waits no longer than the first did
+        UserDictionaryStore(dir, ManualScheduler(), 30_000L, sealer = sealer).also {
+            it.dictionary("it").learnPick("flurbetto", false)
+            it.changed("it")
+            it.saveNow()
+        }
+        sealer.openUnavailable = true
+        s.forgetTaughtWord("it", "flurbetto")
+        s.saveNow()
+        sealer.openUnavailable = false
+        now += UserDictionaryStore.RETRY_MIN_MS
+        s.saveNow()
+        assertFalse(readAgain(sealer).isLearnedWord("flurbetto"))
+    }
+
+    @Test
+    fun aRemovalOnAHeldLanguageSurvivesAReleaseWithTheSettingOffToo() {
+        // Forget on the layout's own language, as with several languages at once off, while its file cannot be opened yet
+        val sealer = FakeSealer()
+        val first = UserDictionaryStore(dir, ManualScheduler(), 30_000L, sealer = sealer)
+        first.dictionary("en").learnPick("zorblax", false)
+        first.changed("en")
+        first.saveNow()
+        val scheduler = ManualScheduler()
+        val s = UserDictionaryStore(dir, scheduler, 30_000L, sealer = sealer)
+        sealer.ready = false
+        sealer.unavailable = true
+        s.dictionaryNow("en")
+        scheduler.runQueued() // the background read: held
+        assertEquals(setOf("en"), s.heldLanguages())
+        s.forgetLearnedWord("en", "zorblax", now = true)
+        s.release() // memory trimmed before the phone is unlocked
+        scheduler.runQueued()
+        sealer.ready = true
+        sealer.unavailable = false
+        assertFalse(s.dictionary("en").isLearnedWord("zorblax"), "the word does not come back")
+    }
+
+    @Test
     fun theNoteSurvivesARelease() {
         val sealer = FakeSealer()
         earlierSession(sealer)
