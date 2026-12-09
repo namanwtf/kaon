@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ui.screens
 
 import android.content.Context
+import android.net.Uri
 import android.os.PowerManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +18,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -110,6 +112,7 @@ fun AppLanguageSection(model: PrefsModel) {
     var count by remember { mutableIntStateOf(store.count()) }
     var forgotten by remember { mutableStateOf(false) }
     val on = model.read { rememberAppLanguage }
+    val scope = rememberCoroutineScope()
     SettingsGroup {
         SwitchRow(
             title = stringResource(R.string.ui_lang_per_app),
@@ -118,8 +121,8 @@ fun AppLanguageSection(model: PrefsModel) {
             onCheckedChange = {
                 model.prefs.rememberAppLanguage = it
                 if (!it) {
-                    AppLanguages.forgetIfOff(context, model.prefs)
                     count = 0
+                    scope.launch(Dispatchers.IO) { runCatching { AppLanguages.forgetIfOff(context, model.prefs) } }
                 }
             },
         )
@@ -142,8 +145,15 @@ fun AppLanguageSection(model: PrefsModel) {
     }
 }
 
-/** What the last save or restore did: a string and its numbers, turned into text where it is shown. */
-private class BackupMessage(@androidx.annotation.StringRes val text: Int, val args: List<Int> = emptyList())
+/**
+ * What the last save or restore did: a string and its numbers, turned into text where it is shown, and [also], a second
+ * sentence (the file's open language was not one of its languages).
+ */
+private class BackupMessage(
+    @androidx.annotation.StringRes val text: Int,
+    val args: List<Int> = emptyList(),
+    @androidx.annotation.StringRes val also: Int? = null,
+)
 
 /** Privacy: "Your settings", save to and restore from a file the user picks. */
 @Composable
@@ -164,38 +174,44 @@ fun SettingsBackupSection() {
             message = if (saved == null) BackupMessage(R.string.ui_backup_failed) else BackupMessage(R.string.ui_backup_saved, listOf(saved))
         }
     }
-    // the file picked to restore from, read and checked, until the user says yes
-    var pending by remember { mutableStateOf<String?>(null) }
+    // the file picked to restore from, checked, until the user says yes. Its address is saved with the screen, so a rotation,
+    // fold or unfold keeps the question; the file is read again when the user says yes
+    var pendingUri by rememberSaveable { mutableStateOf<String?>(null) }
+
+    /** The file's text if it is a settings file, "" if it is not (or far too big to be one), null if it cannot be read. */
+    fun readChecked(uri: Uri): String? = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { SettingsBackup.read(it) ?: "" }
+    }.getOrNull()?.let { if (SettingsBackup.isSettings(it)) it else "" }
+
     val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
-            // read and checked off the main thread; a file too big to be a settings file reads as "" (not settings)
-            val text = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openInputStream(uri)?.use { SettingsBackup.read(it) ?: "" } }.getOrNull()
-                    ?.let { if (SettingsBackup.isSettings(it)) it else "" }
-            }
+            val text = withContext(Dispatchers.IO) { readChecked(uri) }
             when {
                 text == null -> message = BackupMessage(R.string.ui_backup_failed)
                 text.isEmpty() -> message = BackupMessage(R.string.ui_backup_not_settings)
                 else -> {
                     message = null
-                    pending = text
+                    pendingUri = uri.toString()
                 }
             }
         }
     }
-    fun restore(text: String) = scope.launch {
+    fun restore(uri: Uri) = scope.launch {
         val result = withContext(Dispatchers.IO) {
             runCatching {
+                val text = readChecked(uri) ?: return@runCatching null
                 val layouts = LayoutRepository(AssetLayoutSource(context.assets)).languages().map { it.first }.toSet()
-                SettingsBackup.restore(text, prefs, layouts)
-            }.getOrNull().also { AppLanguages.forgetIfOff(context) }
+                SettingsBackup.restore(text, prefs, layouts).also { AppLanguages.forgetIfOff(context) }
+            }.getOrNull()
         }
         message = when (result) {
             null -> BackupMessage(R.string.ui_backup_failed)
             SettingsBackup.Result.NotSettings -> BackupMessage(R.string.ui_backup_not_settings)
-            is SettingsBackup.Result.Restored ->
-                if (result.skipped == 0) BackupMessage(R.string.ui_backup_restored, listOf(result.applied))
-                else BackupMessage(R.string.ui_backup_restored_skipped, listOf(result.applied, result.skipped))
+            is SettingsBackup.Result.Restored -> {
+                val moved = if (result.openLanguageMoved) R.string.ui_backup_open_language_moved else null
+                if (result.skipped == 0) BackupMessage(R.string.ui_backup_restored, listOf(result.applied), moved)
+                else BackupMessage(R.string.ui_backup_restored_skipped, listOf(result.applied, result.skipped), moved)
+            }
         }
     }
 
@@ -215,21 +231,22 @@ fun SettingsBackupSection() {
         )
     }
     message?.let { m ->
-        BodyNote(stringResource(m.text, *m.args.toTypedArray()), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        val text = stringResource(m.text, *m.args.toTypedArray()) + (m.also?.let { " " + stringResource(it) } ?: "")
+        BodyNote(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
 
-    pending?.let { text ->
+    pendingUri?.let { picked ->
         AlertDialog(
-            onDismissRequest = { pending = null },
+            onDismissRequest = { pendingUri = null },
             title = { Text(stringResource(R.string.ui_backup_restore_confirm_title)) },
             text = { Text(stringResource(R.string.ui_backup_restore_confirm_body)) },
             confirmButton = {
                 TextButton(onClick = {
-                    pending = null
-                    restore(text)
+                    pendingUri = null
+                    restore(Uri.parse(picked))
                 }) { Text(stringResource(R.string.ui_backup_restore_confirm_yes)) }
             },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.ui_cancel)) } },
+            dismissButton = { TextButton(onClick = { pendingUri = null }) { Text(stringResource(R.string.ui_cancel)) } },
         )
     }
 }

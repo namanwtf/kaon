@@ -134,14 +134,17 @@ class ComfortServiceTest {
     }
 
     @Test
-    fun holdingASuggestionFollowsVibrateOnKeyPress() {
-        prefs.haptics = false
+    fun holdingASuggestionBuzzesAsIn0113ExceptOnTheLighterKeyboard() {
         boot()
         startField()
-        assertFalse(strip.longPressHaptics)
-        prefs.haptics = true
-        idle()
-        assertTrue(strip.longPressHaptics)
+        for (haptics in listOf(true, false)) for (light in listOf(LightMode.OFF, LightMode.ALWAYS)) {
+            prefs.haptics = haptics
+            prefs.lightMode = light.id
+            idle()
+            // 0.1.13 asked for the long-press buzz whatever "Vibrate on key press" was (the system setting decides): only the
+            // lighter keyboard stops it
+            assertEquals(light == LightMode.OFF, strip.longPressHaptics, "haptics=$haptics light=${light.id}")
+        }
     }
 
     @Test

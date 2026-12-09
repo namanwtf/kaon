@@ -123,7 +123,7 @@ class SettingsBackupTest {
         assertFalse(raw.contains(K.CURRENT_LAYOUT))
         // the open language must be one of those in use
         val r = SettingsBackup.restore(file("""{"enabled_layouts": "en_qwerty", "current_layout": "de_qwertz"}"""), raw, layouts)
-        assertEquals(SettingsBackup.Result.Restored(1, 1), r)
+        assertEquals(SettingsBackup.Result.Restored(1, 0, openLanguageMoved = true), r, "said as it is, not as an entry left out")
         assertEquals("en_qwerty", prefs.currentLayout)
         // none left: the languages stay as they are by default
         SettingsBackup.restore(file("""{"enabled_layouts": "xx_martian"}"""), raw, layouts)
@@ -165,7 +165,7 @@ class SettingsBackupTest {
         prefs.enabledLayouts = listOf("en_qwerty", "de_qwertz")
         prefs.currentLayout = "en_qwerty"
         val r1 = SettingsBackup.restore(file("""{"current_layout": "de_qwertz"}"""), raw, layouts)
-        assertEquals(SettingsBackup.Result.Restored(0, 1), r1)
+        assertEquals(SettingsBackup.Result.Restored(0, 0, openLanguageMoved = true), r1)
         assertEquals(listOf("en_qwerty"), prefs.enabledLayouts)
         assertEquals("en_qwerty", prefs.currentLayout)
         // a file with only the languages: the keyboard opens in the first of them
@@ -221,6 +221,24 @@ class SettingsBackupTest {
         assertEquals(before, raw.all)
         // brackets inside a string are text, not depth
         assertTrue(SettingsBackup.isSettings(file("""{"keyboard_theme": "[[[[[[{{{{{\"]]]"}""")))
+        assertTrue(SettingsBackup.isSettings("""{'format':'kaon-settings','settings':{'keyboard_theme':'[[[[[[{{{{{'}}"""))
+    }
+
+    @Test fun aFileNestedDeeperThanASettingsFileIsRefusedBeforeItIsParsed() {
+        // these parse as JSON (the parser takes ' as a quote too): without the depth check they would restore, and every
+        // setting they do not name would go back to its default
+        prefs.sound = true
+        prefs.keyHeightPercent = 130
+        val before = raw.all
+        val deep = file("""{"key_sound": [[[[[[true]]]]]]}""")
+        val hidden = file("""{"keyboard_theme": '"', "key_sound": [[[[[[true]]]]]]}""")
+        for (text in listOf(deep, hidden)) {
+            assertTrue(SettingsBackup.tooDeep(text), text)
+            assertEquals(SettingsBackup.Result.NotSettings, SettingsBackup.restore(text, raw, layouts), text)
+            assertEquals(before, raw.all)
+        }
+        // as deep as a settings file is fine
+        assertFalse(SettingsBackup.tooDeep(file("""{"key_sound": true}""")))
     }
 
     @Test fun turningRememberTheLanguageOffForgetsTheAppsOnEveryPath() {

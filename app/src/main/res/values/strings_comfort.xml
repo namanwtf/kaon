@@ -43,6 +43,7 @@
     <string name="ui_backup_saved">Saved %1$d settings that differ from the defaults.</string>
     <string name="ui_backup_restored">Restored %1$d settings.</string>
     <string name="ui_backup_restored_skipped">Restored %1$d settings. %2$d in the file could not be used here and were left out.</string>
+    <string name="ui_backup_open_language_moved">The language the file opens the keyboard in is not one of its languages, so the keyboard opens in the first of them.</string>
     <string name="ui_backup_not_settings">This file is not a Kaon settings file. Nothing changed.</string>
     <string name="ui_backup_failed">The file could not be opened. Nothing changed.</string>
 

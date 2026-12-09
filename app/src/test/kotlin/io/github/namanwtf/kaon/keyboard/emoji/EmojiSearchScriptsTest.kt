@@ -84,16 +84,55 @@ class EmojiSearchScriptsTest {
 
     // ---- English words on a keyboard with names in its own language ----
 
-    @Test fun anEnglishWholeWordBeatsTheStartOfAWord() {
-        assertEquals("🐕", top(data("de_qwertz"), "dog", 1).single(), "not the Hotdog")
-        assertEquals("☀️", top(data("hi_latn_qwerty"), "sun", 1).single())
-        val flags = top(data("hi_inscript"), "flag", 5)
-        assertTrue(flags.all { it.codePoints().allMatch { c -> c in 0x1F1E6..0x1F1FF } }, "$flags")
+    @Test fun englishWordsAreFoundAfterTheKeyboardsOwn() {
+        assertEquals("🐕", top(data("de_qwertz"), "dog", 1).single(), "the dog's English name, not the Hotdog")
+        for (l in listOf("ru_jcuken", "hi_inscript", "es_qwerty", "hi_latn_qwerty")) assertEquals("🐕", top(data(l), "dog", 1).single(), l)
+        // French calls the hot dog "hot dog": a word of its own name comes first, the dog right after
+        assertContains(top(data("fr_azerty"), "dog", 3), "🐕")
+        for (l in listOf("de_qwertz", "ru_jcuken", "hi_inscript", "es_qwerty", "hi_latn_qwerty")) assertEquals("☀️", top(data(l), "sun", 1).single(), l)
+        for (l in listOf("de_qwertz", "hi_inscript")) {
+            val flags = data(l).search.search("flag").take(5)
+            assertTrue(flags.all { it.category == EmojiCategory.FLAGS }, "$l: ${flags.map { it.text }}")
+        }
         assertEquals("🍕", top(data("hi_inscript"), "pizza", 1).single())
-        assertEquals("😂", top(data("de_qwertz"), "joy", 1).single())
-        // and its own words still come first
+        assertContains(top(data("de_qwertz"), "joy", 3), "😂", "after the Joystick, whose German name starts so")
         assertEquals("🐶", top(data("de_qwertz"), "hundegesicht", 1).single())
         assertEquals("🐕", top(data("de_qwertz"), "hund", 1).single())
+    }
+
+    /** The emoji whose name in the keyboard's language has a word starting with [prefix]. */
+    private fun ownNameStarts(e: EmojiEntry, prefix: String) =
+        e.name.lowercase().split(' ', ',', ':', '-').any { it.startsWith(prefix) }
+
+    @Test fun theKeyboardsOwnLanguageComesFirst() {
+        val de = data("de_qwertz")
+        // "rot": the start of a German name word ("rotes Herz") before any keyword or English word
+        val rot = de.search.search("rot", limit = 100)
+        val firstOther = rot.indexOfFirst { !ownNameStarts(it, "rot") }
+        assertTrue(rot.take(firstOther.takeIf { it >= 0 } ?: rot.size).all { ownNameStarts(it, "rot") })
+        assertTrue(rot.indexOfFirst { it.text == "❤️" } in 0 until 10, "rotes Herz: ${rot.take(10).map { it.text }}")
+        // "herz": the hearts; the card suit is called just "Herz"
+        val herz = top(de, "herz", 10)
+        assertEquals("♥️", herz.first())
+        assertContains(herz, "❤️")
+        assertTrue(de.search.search("herz").take(5).all { ownNameStarts(it, "herz") })
+        // false friends: the German word wins
+        assertEquals("🦭", top(de, "see", 1).single(), "See, Seehund: not the see-no-evil monkey")
+        assertContains(top(de, "gift", 2), "🍄", "Gift is poison")
+        assertContains(top(de, "boot", 3), "⛵", "Segelboot (its keyword is Boot)")
+        assertContains(top(de, "man", 5), "🥭", "Mango")
+        // Spanish: "car" starts "cara", face
+        val car = data("es_qwerty").search.search("car").take(5)
+        assertTrue(car.all { ownNameStarts(it, "car") } && car.any { it.text == "😀" }, "${car.map { it.text }}")
+        // Russian: "красн" (red) finds the names with red first; the red heart is called "алое сердце", red only in a keyword
+        val ru = data("ru_jcuken").search.search("красн", limit = 100)
+        assertTrue(ru.take(5).all { ownNameStarts(it, "красн") }, "${ru.take(5).map { it.text }}")
+        assertContains(ru.map { it.text }, "❤️")
+        // Hindi: "चेहरा" (face) is in 181 names; the shortest come first, all faces
+        val hi = data("hi_inscript").search.search("चेहरा", limit = 1000)
+        assertTrue(hi.take(10).all { "चेहरा" in it.name }, "${hi.take(10).map { it.text }}")
+        assertTrue(hi.take(5).all { it.category == EmojiCategory.SMILEYS }, "${hi.take(5).map { it.text }}")
+        assertContains(hi.map { it.text }, "😀")
     }
 
     // ---- English as in 0.1.13 ----

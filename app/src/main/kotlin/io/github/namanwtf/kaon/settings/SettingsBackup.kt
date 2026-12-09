@@ -87,8 +87,12 @@ object SettingsBackup {
 
     /** What a restore did. */
     sealed class Result {
-        /** [applied] settings were taken from the file, [skipped] of its entries were not (unknown, wrong type or not usable here). */
-        data class Restored(val applied: Int, val skipped: Int) : Result()
+        /**
+         * [applied] settings were taken from the file, [skipped] of its entries were not (unknown, wrong type or not usable
+         * here). [openLanguageMoved]: the file's open language is not one of the languages in use after the restore, so the
+         * keyboard opens in the first of them instead (not counted in [skipped]).
+         */
+        data class Restored(val applied: Int, val skipped: Int, val openLanguageMoved: Boolean = false) : Result()
 
         /** The file is not a Kaon settings file (or not readable as one); nothing changed. */
         data object NotSettings : Result()
@@ -140,10 +144,8 @@ object SettingsBackup {
         // the language the keyboard opens in must be one of the languages in use once restored (the file's, or the default)
         val enabled = ((accepted[K.ENABLED_LAYOUTS] as? String) ?: KaonPrefs.Defaults.ENABLED_LAYOUTS).split(',')
         val current = accepted[K.CURRENT_LAYOUT] as? String
-        if (current != null && current !in enabled) {
-            accepted.remove(K.CURRENT_LAYOUT)
-            skipped++
-        }
+        val moved = current != null && current !in enabled
+        if (moved) accepted.remove(K.CURRENT_LAYOUT)
         val applied = accepted.size
         if (((accepted[K.CURRENT_LAYOUT] as? String) ?: KaonPrefs.Defaults.CURRENT_LAYOUT) !in enabled) accepted[K.CURRENT_LAYOUT] = enabled.first()
 
@@ -159,19 +161,23 @@ object SettingsBackup {
             }
         }
         editor.apply()
-        return Result.Restored(applied, skipped)
+        return Result.Restored(applied, skipped, moved)
     }
 
-    /** Whether [text] nests arrays or objects deeper than [MAX_DEPTH] (counted outside strings), as no settings file does. */
+    /**
+     * Whether [text] nests arrays or objects deeper than [MAX_DEPTH], as no settings file does. Brackets inside strings do not
+     * count; a string is quoted with " or with ' (the parser takes both), ends only at its own quote, and \ escapes the next
+     * character in either.
+     */
     internal fun tooDeep(text: String): Boolean {
         var depth = 0
-        var inString = false
+        var quote = '\u0000' // the quote of the string we are in, or 0 outside strings
         var escaped = false
         for (c in text) {
             when {
                 escaped -> escaped = false
-                inString -> if (c == '\\') escaped = true else if (c == '"') inString = false
-                c == '"' -> inString = true
+                quote != '\u0000' -> if (c == '\\') escaped = true else if (c == quote) quote = '\u0000'
+                c == '"' || c == '\'' -> quote = c
                 c == '{' || c == '[' -> if (++depth > MAX_DEPTH) return true
                 c == '}' || c == ']' -> depth--
             }

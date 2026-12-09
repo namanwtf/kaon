@@ -880,8 +880,9 @@ class KeyboardView(context: Context) : View(context) {
     private fun fitSize(label: String, type: KeyType, maxWidth: Float): Float {
         if (label.isEmpty()) return 0f
         var size = fitAdvance(label, type, maxWidth)
-        // then the ink: a vowel sign or virama on its own ("ू", "्") is drawn around a small advance and reaches past it, more
-        // so at a bigger letter size. A label whose ink is inside its advance (every Latin letter) is not changed here
+        // then, above 100 %, the ink: a vowel sign or virama on its own ("ू", "्") is drawn around a small advance and reaches
+        // past it at a bigger letter size. At 100 % (and below) every label keeps the size of 0.1.13
+        if (labelSizePercent <= 100) return size
         textPaint.textSize = size
         var guard = 0
         while (inkHalfWidth(label) * 2f > maxWidth && guard++ < 8) {

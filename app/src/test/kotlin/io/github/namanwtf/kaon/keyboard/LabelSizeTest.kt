@@ -124,18 +124,21 @@ class LabelSizeTest {
         }
     }
 
-    @Test fun atTheDefaultSizeEveryLabelWithoutAMarkIsSizedAsIn0113() {
-        // fitting by ink only ever changes a label whose ink reaches past its advance: at 100% no Latin, Cyrillic, Greek, Arabic
-        // or Hebrew key changes size, on any screen
-        val layouts = listOf("en_qwerty", "de_qwertz", "fr_azerty", "hi_latn_qwerty", "ru_jcuken", "el_greek", "ar_standard", "he_standard")
-        for (id in layouts) for (numberRow in listOf(false, true)) for ((width, dpi) in listOf(320f to 420, 411f to 420, 411f to 560, 840f to 420)) {
-            val v = view(width, dpi, 100, id, numberRow)
+    @Test fun atTheDefaultSizeEveryLabelIsSizedAsIn0113() {
+        // the ink is only fitted above 100 %: at 100 % every key of every layout, InScript's vowel signs included, has the
+        // size of 0.1.13 (the advance alone), on every screen
+        val layouts = SwipeTestSupport.repo.languages().map { it.first }
+        assertTrue("hi_inscript" in layouts && layouts.size >= 30)
+        val screens = listOf<Triple<Float, Int, (KeyboardView) -> Unit>>(
+            Triple(320f, 420, {}), Triple(411f, 420, {}), Triple(411f * 420 / 560, 560, {}), Triple(308f, 560, {}),
+            Triple(411f, 420, { it.oneHanded = OneHandedMode.RIGHT }), Triple(840f, 420, { it.setSplit(true); it.splitGap = SplitGap.NARROW }),
+        )
+        for (id in layouts) for (numberRow in listOf(false, true)) for ((width, dpi, configure) in screens) {
+            val v = view(width, dpi, 100, id, numberRow, configure)
             val lay = v.currentLayout!!
             for (i in lay.keys.indices) for (upper in listOf(false, true)) {
-                val label = if (upper) lay.keys[i].shiftedLabel else lay.keys[i].label
-                if (label.any { Character.getType(it) == Character.NON_SPACING_MARK.toInt() || Character.getType(it) == Character.COMBINING_SPACING_MARK.toInt() }) continue
                 val (size, advance) = v.labelSizeForTest(i, upper)
-                assertEquals(advance, size, 0f, "$id $width dp $dpi dpi '$label'")
+                assertEquals(advance, size, 0f, "$id $width dp $dpi dpi '${if (upper) lay.keys[i].shiftedLabel else lay.keys[i].label}'")
             }
         }
     }

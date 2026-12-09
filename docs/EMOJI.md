@@ -26,10 +26,13 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
   Hinglish for the Hinglish layout); the English name and keywords stay as second keywords, so "pizza" and "पिज़्ज़ा" both find
   🍕, and words of the language rank first. An emoji the language has no name for keeps its English name (Hinglish names about a
   third of them; most languages all). Off: English only, exactly as in 0.1.13.
-  How the two languages are searched (`EmojiSearch`): a whole word in either language ranks above the start of a word in either
-  ("dog" on a German keyboard finds the dog before the "Hotdog"), a query that is an emoji's whole name ranks it first, and
-  equal scores go to the shorter name, then to the emoji whose own keywords are most nearly the query ("दिल" puts the red heart
-  first). Accents are folded only on Latin, Greek and Cyrillic letters; Devanagari vowel signs, viramas and other marks stay in
+  How the two languages are searched (`EmojiSearch`): the keyboard's own language first. In order: a whole word of the name, the
+  start of a word of the name, a whole word of the English name, a whole keyword, the start of a keyword, then the rest of
+  English in the order of 0.1.13. So on a German keyboard "rot" finds "rotes Herz" and the other red things first, "Boot" and
+  "Gift" are a boat and poison before English boots and gifts, "see" is the seal (Seehund), and "dog" still finds the dog by
+  its English name before the hot dog. A query that is an emoji's whole name ranks it first, and equal scores go to the
+  shorter name, then to the emoji whose own keywords are most nearly the query ("दिल" puts the red heart first, "चेहरा" the
+  faces with the shortest names). Accents are folded only on Latin, Greek and Cyrillic letters; Devanagari vowel signs, viramas and other marks stay in
   their words ("दिल" is not "द" + "ल"), and only optional marks are folded: the nukta ("पिज्जा" finds "पिज़्ज़ा"),
   candrabindu as anusvara ("चांद" is "चाँद"), Arabic short vowels and tanwin, Hebrew points. On an English layout, or with the
   setting off, the scores and the order are exactly those of 0.1.13 (`EmojiSearchScriptsTest` compares with a copy of the

@@ -477,7 +477,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.splitGap = SplitGap.fromId(prefs.splitGap)
         swallow { kv.feedback.refreshSystemSettings() }
         kv.feedback.haptics = prefs.haptics && !light
-        strip?.longPressHaptics = prefs.haptics && !light
+        // holding a suggestion buzzed as the system says in 0.1.13, whatever "Vibrate on key press" is: still so, except when light
+        strip?.longPressHaptics = !light
         kv.feedback.strength = prefs.vibrationStrength
         kv.feedback.sound = prefs.sound && !light
         kv.feedback.volume = prefs.soundVolume

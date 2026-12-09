@@ -11,9 +11,8 @@ import java.util.Locale
  * vowel signs and other marks of Indic, Arabic and Hebrew writing are part of their words (only the optional ones are
  * folded, see [fold]).
  *
- * With names in another language ([EmojiEntry.altName], "Emoji names in your language") both languages are searched, and
- * a whole word in either language ranks above the start of a word in either; a query that is an emoji's whole name, in
- * either language, ranks that emoji first. Without them (English, and every layout with the setting off) the scores are
+ * With names in another language ([EmojiEntry.altName], "Emoji names in your language") both languages are searched, the
+ * keyboard's own language first (see [scoreBoth]); a query that is an emoji's whole name ranks that emoji first. Without them (English, and every layout with the setting off) the scores are
  * exactly those of 0.1.13.
  */
 class EmojiSearch(private val entries: List<EmojiEntry>, private val locale: Locale = Locale.ROOT) {
@@ -48,7 +47,8 @@ class EmojiSearch(private val entries: List<EmojiEntry>, private val locale: Loc
                 total += s
             }
             if (!ok || !accept(e)) continue
-            if (bilingual && (tokens.contentEquals(w.name) || tokens.contentEquals(w.altName))) total += WHOLE_NAME
+            if (bilingual && tokens.contentEquals(w.name)) total += WHOLE_NAME
+            else if (bilingual && tokens.contentEquals(w.altName)) total += WHOLE_ENGLISH_NAME
             scored += Hit(total, e, if (bilingual) w.name.size else 0, if (bilingual) specificity(w, tokens) else 0f)
         }
         scored.sortWith(ORDER)
@@ -95,41 +95,51 @@ class EmojiSearch(private val entries: List<EmojiEntry>, private val locale: Loc
     }
 
     /**
-     * Two languages: every whole word (the name, then the English name, then the keywords, then the English keywords) ranks
-     * above every start of a word, in the same order, so "dog" on a German keyboard finds the dog before the "Hotdog".
+     * Two languages, the keyboard's own first. In this order, each band above the next: a whole word of the name; the start of
+     * a word of the name; a whole word of the English name; a whole keyword; the start of a keyword; then the rest of English
+     * in the order of 0.1.13 (the start of an English name word, an English keyword, the start of one). So "rot" on a German
+     * keyboard finds "rotes Herz" before any keyword, "Boot" is a boat and not a boot, and "dog" still finds the dog (its
+     * English name) before the "Hotdog".
      */
     private fun scoreBoth(w: Words, token: String): Int {
         var best = 0
-        fun names(words: Array<String>, exactFirst: Int, exact: Int, prefixFirst: Int, prefix: Int) {
-            for (k in words.indices) {
-                val word = words[k]
-                val s = when {
-                    word == token -> if (k == 0) exactFirst else exact
-                    word.startsWith(token) -> if (k == 0) prefixFirst else prefix
-                    else -> 0
-                }
-                if (s > best) best = s
+        // no bonus for the first word of the keyboard's own names: whether a language puts the thing named first ("heart with
+        // arrow") or last ("लाल दिल", red heart) differs, and the shorter name wins a tie instead (see [Hit])
+        for (word in w.name) {
+            val s = when {
+                word == token -> LOCAL_NAME
+                word.startsWith(token) -> LOCAL_NAME_START
+                else -> 0
             }
+            if (s > best) best = s
         }
-        fun keywords(words: Array<String>, exact: Int, prefix: Int) {
-            for (word in words) {
-                val s = when {
-                    word == token -> exact
-                    word.startsWith(token) -> prefix
-                    else -> 0
-                }
-                if (s > best) best = s
+        if (best >= LOCAL_NAME_START) return best
+        var englishStart = 0
+        for (k in w.altName.indices) {
+            val word = w.altName[k]
+            if (word == token) best = maxOf(best, if (k == 0) ENGLISH_NAME + 2 else ENGLISH_NAME)
+            else if (word.startsWith(token)) englishStart = maxOf(englishStart, if (k == 0) ENGLISH_NAME_START + 2 else ENGLISH_NAME_START)
+        }
+        if (best >= ENGLISH_NAME) return best
+        for (word in w.keywords) {
+            val s = when {
+                word == token -> LOCAL_KEYWORD
+                word.startsWith(token) -> LOCAL_KEYWORD_START
+                else -> 0
             }
+            if (s > best) best = s
         }
-        // no bonus for the first word here: whether a language puts the thing named first ("heart with arrow") or last
-        // ("लाल दिल", red heart) differs, and the shorter name wins a tie instead (see [Hit])
-        names(w.name, 100, 100, 52, 52)
-        if (best >= 100) return best
-        names(w.altName, 99, 96, 50, 48)
-        if (best >= 96) return best
-        keywords(w.keywords, 75, 40)
-        if (best >= 75) return best
-        keywords(w.altKeywords, 70, 35)
+        if (best >= LOCAL_KEYWORD_START) return best
+        best = maxOf(best, englishStart)
+        if (best >= ENGLISH_NAME_START) return best
+        for (word in w.altKeywords) {
+            val s = when {
+                word == token -> ENGLISH_KEYWORD
+                word.startsWith(token) -> ENGLISH_KEYWORD_START
+                else -> 0
+            }
+            if (s > best) best = s
+        }
         return best
     }
 
@@ -182,8 +192,19 @@ class EmojiSearch(private val entries: List<EmojiEntry>, private val locale: Loc
 
         private val ORDER = compareBy<Hit> { -it.score }.thenBy { it.nameWords }.thenByDescending { it.specificity }.thenBy { it.entry.index }
 
-        /** Added when the query is an emoji's whole name, in either language. */
+        /** Added when the query is an emoji's whole name; for its whole English name a little, never past the next band. */
         private const val WHOLE_NAME = 30
+        private const val WHOLE_ENGLISH_NAME = 5
+
+        // the bands of [scoreBoth], each above the next even with its bonuses
+        private const val LOCAL_NAME = 100
+        private const val LOCAL_NAME_START = 90
+        private const val ENGLISH_NAME = 80
+        private const val LOCAL_KEYWORD = 70
+        private const val LOCAL_KEYWORD_START = 60
+        private const val ENGLISH_NAME_START = 50
+        private const val ENGLISH_KEYWORD = 45
+        private const val ENGLISH_KEYWORD_START = 40
 
         private const val DEVANAGARI_NUKTA = 0x093C
         private const val DEVANAGARI_CANDRABINDU = 0x0901

@@ -195,8 +195,9 @@ class SuggestionStripView(context: Context) : View(context) {
     private var longPressed = false
 
     /**
-     * Whether a long press on a suggestion or on the copied-text chip buzzes: Kaon's "Vibrate on key press", and never on the
-     * lighter keyboard. The service sets it; on, as by default, it is the strip of 0.1.13.
+     * Whether a long press on a suggestion or on the copied-text chip asks for the long-press buzz (which the system's own
+     * touch-vibration setting then allows or not, as in 0.1.13, whatever Kaon's "Vibrate on key press" is). The service turns
+     * it off only while the lighter keyboard is active; on, the default, it is the strip of 0.1.13.
      */
     var longPressHaptics = true
 
