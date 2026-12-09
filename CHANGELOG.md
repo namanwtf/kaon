@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.1.25
+
+Missing apostrophes are put back, autofill suggestions come to the bar, and the small digits on the top row are gone.
+Everything that worked in 0.1.24 still works, each change has a switch, and nothing is sent anywhere. As before, nothing here
+has been tried on a real phone yet; it is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
+
+### Fixed
+
+- **"dont", "cant", "im" become "don't", "can't", "I'm" on space**, also on the Hinglish layout and in an English and Hinglish
+  mix. The Hinglish word list comes from chat text, where these are written without the apostrophe, so they used to stay.
+  - Always: dont, cant, wont, didnt, doesnt, isnt, arent, wasnt, werent, havent, hasnt, hadnt, couldnt, wouldnt, shouldnt,
+    im, ive, youre, youve, youll, theyre, theyve, thats, whats, wouldve, shouldve, couldve. "the wont" stays.
+  - "lets" becomes "let's" at the start of a sentence or after words like ok, so, come on, hey or chalo; "it lets you" stays.
+  - its, were, well, ill, id, hell, shell and wed are real words too: the apostrophe form is offered first on the bar, never
+    put in by itself.
+  - Hinglish words (kya, hai, nahi, u, pls) and other languages (French "dont", German "im") are left as before.
+  - Backspace right after brings your word back, and it is not changed that way again. Swiped words are not changed.
+  - In a test of typing that leaves out most apostrophes, the share put back on the Hinglish layout went from 17 % to 53 %.
+
+### Changed
+
+- **The small digits in the corners of the top row (1 to 0) are no longer drawn.** A swipe down on the key or a long press
+  still types them; the number row and the number pages are unchanged.
+- **Autofill suggestions from your autofill service (saved names, emails, addresses, logins) can show on the suggestion
+  bar** (Android 11 and later):
+  - at once in login and personal-details fields: username, password, email, phone, name, address, codes;
+  - in messages and search boxes only once you start typing, and only while what you typed matches; never over a word being
+    corrected. On Android 11 these keep the service's own list under the field;
+  - Kaon only places them: the service draws them and fills the field; Kaon never sees or keeps what they show.
+- **Swipe down** is explained on the Gestures page: flick down quickly, about two thirds of a key; a slow slide types the
+  letter.
+
+### New settings
+
+- Typing › "Fix missing apostrophes (dont → don't)" (on). Off: corrections as in 0.1.24.
+- Typing › "Show numbers on the top row" (off). On: the digits are drawn as in 0.1.24.
+- Typing › "Autofill on the bar" (on). Off: the service shows its own list under the field, as before, a moment later
+  (Android now asks the keyboard first; while the keyboard is busy, that list waits for its answer).
+
+### Known limits
+
+- In a message, Android matches saved entries against the whole text, so autofill suggestions show mainly while typing at
+  the very start.
+- Whether your autofill service offers suggestions in message fields, and how they look, still needs a real phone.
+- How it feels on your phone still needs your phone.
+
 ## 0.1.24
 
 A new layout to type Hindi in Latin letters and get Devanagari. Everything that worked in 0.1.23 still works, nothing

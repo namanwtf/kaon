@@ -34,8 +34,8 @@ android {
         applicationId = "io.github.namanwtf.kaon.voice"
         minSdk = 26
         targetSdk = 37
-        versionCode = 124
-        versionName = "0.1.24"
+        versionCode = 125
+        versionName = "0.1.25"
         if (!splitAbis) {
             ndk { abiFilters += kaonAbis }
         }
