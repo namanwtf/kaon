@@ -63,6 +63,7 @@ es: eurodiputado eurodiputados
 es: matarla matarlo matarte matarme matarnos matarlos matarlas suicid*
 es: iglesias
 es: señorías enmiendas
+es: mortal mortales víctima víctimas
 
 # ---- Italian ----------------------------------------------------------------------------------------------------------------
 it: uccid* uccis* omicid* morte morti morto morta assassin* cadavere cadaveri stupr* violentat* violenza suicid* guerra guerre
@@ -72,6 +73,7 @@ it: morire muore muoio muori moriamo morite muoiono morirà morirò moriremo mor
 it: morì vittima vittime sangue sanguinos* droga droghe cocaina eroina relatore relatrice commissaria commissario
 it: eurodeputato eurodeputati
 it: emendamenti
+it: mortale mortali nazist*
 
 # ---- Portuguese -------------------------------------------------------------------------------------------------------------
 pt: matar matou mataram matado matada assassin* morte mortes morto morta mortos mortas morrer morreu cadáver cadáveres
@@ -125,6 +127,7 @@ cs: pistole bomba bomby terror* atentát masakr genocida mučení rukojmí prost
 cs: krev krve krví zemřít umřít umírá umírají drogy drogu kokain heroin hlasoval hlasovala hlasovali zpravodaj zpravodajka
 cs: komisař komisařka poslanec poslankyně
 cs: teror* smrt* muslim* křesťan* židov* pistoli
+cs: umírat
 sk: zabi* zavraž* vražd* vrah smrť smrti zomrel zomrela mŕtvola mŕtvy znásil* samovražd* vojna vojny zbraň zbrane pištoľ
 sk: bomba bomby terror* atentát masaker genocída mučenie rukojemník prostitú* nahý nahá
 sk: krv krvi umrieť zomrieť umiera umierajú drogy kokaín heroín hlasoval hlasovala spravodajca spravodajkyňa komisár
@@ -197,6 +200,7 @@ ca: matar mata matà mataren assassin* mort morta morts mortes morir morí cadà
 ca: guerra guerres arma armes pistola bomba bombes terroris* atemptat massacre genocidi tortura ostatge prostitu* nu nua
 ca: eròtic eròtica genitals pp psoe vox
 ca: sang mor moren morirà droga drogues cocaïna heroïna ponent comissària comissari
+ca: mortal mortals suïcid* víctima víctimes
 id: bunuh membunuh dibunuh pembunuh* pembunuhan kematian mati meninggal tewas mayat jenazah perkosa* diperkosa pemerkosa*
 id: perang senjata pistol bom teroris* serangan pembantaian genosida penyiksaan sandera pelacur* telanjang
 id: soeharto suharto jokowi prabowo pki

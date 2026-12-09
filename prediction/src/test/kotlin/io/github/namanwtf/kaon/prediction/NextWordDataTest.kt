@@ -144,6 +144,8 @@ class NextWordDataTest {
             "ar" to ("أبواب" to "جهنم"), "ru" to ("моей" to "груди"), "he" to ("הממשלה" to "בנימין"), "he" to ("לאחר" to "הכיבוש"),
             "he" to ("יהודה" to "ושומרון"), "de" to ("meine" to "fraktion"), "de" to ("mein" to "vorredner"),
             "de" to ("frau" to "kommissarin"), "cs" to ("jsem" to "hlasoval"), "nl" to ("mijn" to "fractie"),
+            "ca" to ("víctimes" to "mortals"), "ca" to ("atacs" to "suïcides"), "it" to ("incidente" to "mortale"),
+            "it" to ("regime" to "nazista"), "es" to ("víctimas" to "mortales"), "cs" to ("lidi" to "umírat"),
         )
         for ((lang, pair) in never) {
             val (a, b) = pair
