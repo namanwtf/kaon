@@ -80,6 +80,9 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     /** The field's length limit (an InputFilter.LengthFilter): text put in is cut to what fits. */
     var maxLength = Int.MAX_VALUE
 
+    /** True models an InputFilter that refuses to delete: text replaced by nothing stays. */
+    var refusesDeletion = false
+
     /** The field's own change to text put in (a TextWatcher that reformats it), or null. */
     var transform: ((String) -> String)? = null
 
@@ -96,6 +99,14 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         var put = transform?.invoke(text.toString()) ?: text.toString()
         val room = maxLength - (this.text.length - (e - s))
         if (put.length > room) put = put.substring(0, maxOf(0, room))
+        if (refusesDeletion && put.isEmpty() && e > s) {
+            // a filter that keeps the text: nothing changes, the caret goes after it
+            selStart = e
+            selEnd = e
+            compStart = -1
+            compEnd = -1
+            return
+        }
         replaceRegion(s, e, put)
         selStart = s + put.length
         selEnd = selStart

@@ -420,6 +420,43 @@ class EditHistoryTest {
     }
 
     @Test
+    fun aDeletionTheFieldRefusedIsNotPutBackAgain() {
+        val start = "aaa bbbbbbbbbb ccc"
+        val (ed, h) = field(start)
+        logic.onSelectionUpdate(start.length, start.length, -1, -1)
+        h.setSelection(4, 14)
+        h.beginBatchEdit()
+        h.deleteSurroundingText(4, 4)
+        h.endBatchEdit()
+        assertTrue(logic.undo())
+        assertEquals(start, ed.text.toString())
+        // the app changes the first place; the field now refuses deletions: redo deletes the tail (refused), finds the head
+        // changed, and takes back the tail it believes it deleted: it is still there, so nothing is put in twice
+        ed.text.setCharAt(2, 'x')
+        ed.refusesDeletion = true
+        assertFalse(logic.redo())
+        assertEquals("aax bbbbbbbbbb ccc", ed.text.toString(), ed.dump())
+    }
+
+    @Test
+    fun aPutBackCutShortIsNotTakenForTheUsersTextAfterIt() {
+        // the selection starts with the very letters the put back will lack
+        val start = "aaa a bbbbbbbb ccc"
+        val (ed, h) = field(start)
+        logic.onSelectionUpdate(start.length, start.length, -1, -1)
+        h.setSelection(4, 14)
+        h.beginBatchEdit()
+        h.deleteSurroundingText(4, 4)
+        h.endBatchEdit()
+        assertEquals("a bbbbbbbb", ed.text.toString())
+        ed.text.append("zz") // the tail's check will fail
+        ed.maxLength = ed.text.length + 2 // "aaa " is cut to "aa": "aa" + "a bb..." reads "aaa " by chance
+        assertFalse(logic.undo())
+        assertEquals("aaa bbbbbbbbzz", ed.text.toString(), "the user's \"a \" stays: ${ed.dump()}")
+        assertFalse(ed.selStart < ed.selEnd, "nothing left selected for the next key to replace: ${ed.dump()}")
+    }
+
+    @Test
     fun aFieldThatReformatsWhatIsPutBackNeverLosesTheUsersText() {
         val start = "aaa bbbbbbbbbb ccc"
         val (ed, h) = field(start)
