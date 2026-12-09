@@ -136,6 +136,12 @@ class SettingsBackupTest {
         // an empty toolbar is a choice too; a button this version does not have is left out
         SettingsBackup.restore(file("""{"toolbar_items": ""}""", version = 2), raw, layouts)
         assertEquals(emptyList(), prefs.toolbarItems)
+        // so is a value of separators only: nothing named, as ""
+        for (v in listOf(",", " , ,")) {
+            prefs.toolbarItems = listOf(ToolbarChoice.PASTE)
+            assertEquals(SettingsBackup.Result.Restored(1, 0), SettingsBackup.restore(file("""{"toolbar_items": "$v"}""", version = 2), raw, layouts))
+            assertEquals(emptyList(), prefs.toolbarItems, "'$v'")
+        }
         SettingsBackup.restore(file("""{"toolbar_items": "undo, future_button,emoji,undo"}""", version = 2), raw, layouts)
         assertEquals(listOf(ToolbarChoice.UNDO, ToolbarChoice.EMOJI), prefs.toolbarItems)
         assertEquals(SettingsBackup.Result.Restored(0, 1), SettingsBackup.restore(file("""{"toolbar_items": 5}""", version = 2), raw, layouts))

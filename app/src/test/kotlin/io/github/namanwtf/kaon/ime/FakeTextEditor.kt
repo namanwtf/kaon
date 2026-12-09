@@ -153,10 +153,12 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         deletes++
         val s = maxOf(0, selStart - before)
         val e = minOf(text.length, selEnd + after)
+        val width = selEnd - selStart
         text.delete(selEnd, e)
         text.delete(s, selStart)
+        // as BaseInputConnection: the selection stays, moved back by what went before it
         selStart = s
-        selEnd = s
+        selEnd = s + width
     }
 
     /** True models a field whose backspace takes a whole cluster (a vowel sign with its letter), unlike Android's own fields. */

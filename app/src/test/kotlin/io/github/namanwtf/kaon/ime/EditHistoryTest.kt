@@ -376,6 +376,74 @@ class EditHistoryTest {
     }
 
     @Test
+    fun anEntryOfTwoEditsIsNeverHalfTakenBack() {
+        // one step that changed two places: the text around a selection deleted at once (the selection stays)
+        fun twoPlaces(): Pair<FakeTextEditor, EditHistory> {
+            val start = "aaa bbbbbbbbbb ccc"
+            val (ed, h) = field(start)
+            logic.onSelectionUpdate(start.length, start.length, -1, -1)
+            h.setSelection(4, 14)
+            h.beginBatchEdit() // one key's edit, as [InputLogic] makes each
+            h.deleteSurroundingText(4, 4)
+            h.endBatchEdit()
+            assertEquals("bbbbbbbbbb", ed.text.toString())
+            assertEquals(0 to 10, ed.selStart to ed.selEnd)
+            return ed to h
+        }
+        val (ok, _) = twoPlaces()
+        assertTrue(logic.undo())
+        assertEquals("aaa bbbbbbbbbb ccc", ok.text.toString(), "both places put back")
+        // the app adds text at the end: undo puts back the first place, then finds the second changed
+        val (ed, _) = twoPlaces()
+        ed.text.append("zz")
+        assertFalse(logic.undo())
+        assertEquals("bbbbbbbbbbzz", ed.text.toString(), "the place already put back is taken away again: ${ed.dump()}")
+        assertFalse(logic.canUndo())
+    }
+
+    @Test
+    fun aWordTheUserSelectsWhereTheirTypingEndedIsNotTakenForACompletion() {
+        val (ed, _) = field("one two", cursor = 4, p = noSuggestions)
+        logic.onSelectionUpdate(4, 4, -1, -1)
+        type("hello ")
+        assertEquals("one hello |two", ed.dump())
+        // a double tap on "two": the first tap puts the caret in the word, the second selects it
+        ed.select(12, 12)
+        logic.onSelectionUpdate(12, 12, -1, -1)
+        ed.select(10, 13)
+        logic.onSelectionUpdate(10, 13, -1, -1)
+        type("three")
+        assertEquals("one hello three", ed.text.toString())
+        assertTrue(logic.canUndo(), "typed over the user's selection: held as new text")
+        assertTrue(logic.undo())
+        assertEquals("one hello ", ed.text.toString())
+    }
+
+    @Test
+    fun aForwardDeleteReadsWhatFollowsOnce() {
+        val (ed, _) = field("abcdefghijklmnopqrstuvwxyz", cursor = 2)
+        logic.onSelectionUpdate(2, 2, -1, -1)
+        ed.textAfterCalls = 0
+        logic.edit { it.sendForwardDelete(); true }
+        assertEquals("ab|defghijklmnopqrstuvwxyz", ed.dump())
+        assertEquals(1, ed.textAfterCalls, "the look-ahead for the character also gives what follows it")
+        // near the end of the text, what was read reaches the end
+        val (end, _) = field("abc", cursor = 1)
+        logic.onSelectionUpdate(1, 1, -1, -1)
+        end.textAfterCalls = 0
+        logic.edit { it.sendForwardDelete(); true }
+        assertEquals(1, end.textAfterCalls)
+        assertTrue(logic.undo())
+        assertEquals("abc", end.text.toString())
+        // the app adds text after it: the character is not put back
+        logic.edit { it.sendForwardDelete(); true }
+        assertEquals("ab|", end.dump())
+        end.text.append("zz")
+        assertFalse(logic.undo())
+        assertEquals("abzz", end.text.toString())
+    }
+
+    @Test
     fun aDeletionIsNotPutBackWhereTheAppPutOtherTextAfterIt() {
         val (ed, _) = field("go ", p = noSuggestions)
         logic.onSelectionUpdate(3, 3, -1, -1)
