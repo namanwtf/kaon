@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.KeyCentre
 import io.github.namanwtf.kaon.prediction.KeyNeighbours
 import io.github.namanwtf.kaon.prediction.LanguageMix
+import io.github.namanwtf.kaon.prediction.MissingApostrophes
 import io.github.namanwtf.kaon.prediction.MixConfig
 import io.github.namanwtf.kaon.prediction.Prediction
 import io.github.namanwtf.kaon.prediction.PredictionConfig
@@ -450,6 +451,8 @@ class KdicSuggestionProvider(
         // where the letters were tapped, when the keyboard knows (the part after an elided article starts later)
         val atStart = request.previousWords.isEmpty()
         var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length)
+        // "Fix missing apostrophes" (English and Hinglish only): before the habits, so the user's own corrections still win
+        if (request.fixApostrophes && head.isEmpty()) prediction = engine.withMissingApostrophes(prediction, request.previousWords)
         // the user's typing habits: their own corrections, and shorthand left as typed with its full forms offered
         val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
         if (forms != null || request.learnCorrections) {
@@ -508,6 +511,23 @@ class KdicSuggestionProvider(
         val r = habits(Prediction(word, stripped, auto, p.typedIsValid))
         fun back(s: Suggestion) = if (s in whole) s else s.copy(text = head + s.text)
         return Prediction(p.typed, r.suggestions.map { back(it) }, r.autoCorrect?.let { back(it) }, r.typedIsValid)
+    }
+
+    /**
+     * True if "Fix missing apostrophes" may act on the typed word in a mix: the likeliest language of the sentence ([top]) is
+     * English or Hinglish, and no language the rules are not for has the word in its dictionary while it is likely (at the
+     * start of a sentence, where nothing tells the languages apart, or with at least [APOSTROPHE_RIVAL_SHARE] of [top]'s share).
+     * Otherwise the bar is left exactly as 0.1.24 made it: "ich bin im", "Im Sommer", "la femme dont" with English mixed in.
+     */
+    private fun apostrophesFixable(m: Mixed, words: List<String>, shares: FloatArray, top: Int, atStart: Boolean): Boolean {
+        val members = m.members
+        if (!MissingApostrophes.applies(members[top].language)) return false
+        for (j in members.indices) {
+            if (MissingApostrophes.applies(members[j].language)) continue
+            if (!m.mix.inDictionary(j, words[j])) continue
+            if (atStart || shares[j] >= APOSTROPHE_RIVAL_SHARE * shares[top]) return false
+        }
+        return true
     }
 
     /**
@@ -573,6 +593,16 @@ class KdicSuggestionProvider(
         }
         val lead = engineOf(members[0], request.careful)
         val head = heads[0]
+        // "Fix missing apostrophes", by the layout's language (English or Hinglish), on the merged bar: "dont" is a Hinglish word
+        // in the dictionary, which the mix would otherwise keep as typed on the Hinglish layout. Only where the sentence is in
+        // English or Hinglish and no other language of the mix may mean the word as typed (German "im", French "dont"); a word
+        // the user taught any language of the mix is only offered its contraction, as the mix makes no correction of it
+        if (request.fixApostrophes && head.isEmpty() && apostrophesFixable(m, words, shares, top, atStart)) {
+            prediction = lead.withMissingApostrophes(
+                prediction, previous, force = !m.mix.learnedByAny(words),
+                hinglish = members.any { it.language == MissingApostrophes.HINGLISH },
+            )
+        }
         if (forms != null || request.learnCorrections) {
             val visible = if (max >= 2) max - 1 else max
             prediction = if (head.isEmpty()) {
@@ -1356,6 +1386,13 @@ class KdicSuggestionProvider(
          * each more costs every language a little search time.
          */
         const val MIX_EXTRA = 2
+
+        /**
+         * A language the apostrophe rules are not for, whose word the typed one is, counts as likely ([apostrophesFixable]) from
+         * this share of the likeliest language's. After a word only English has, the other language of a mix of two keeps
+         * about a quarter of English's share (what [MixConfig.stay] leaves it), so English sentences still get their fixes.
+         */
+        const val APOSTROPHE_RIVAL_SHARE = 0.5f
 
         /** How many committed words keep the language they were learned into ([recentLanguages]). */
         const val RECENT_LANGUAGES = 16

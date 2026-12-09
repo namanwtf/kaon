@@ -200,7 +200,7 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
         val typedGuard = FloatArray(n) { i -> if (typedScore[i].isNaN()) Float.NaN else typedScore[i] + pairBoost(i, words[i], typedZipf[i], prev[i]) }
 
         // a word the user taught any language of the mix is theirs: only their own correction pairs change it (as one engine does)
-        val learned = (0 until n).any { i -> languages[i].user?.let { u -> isLearned(u, languages[i].dictionary, words[i]) } == true }
+        val learned = learnedByAny(words)
 
         // which language's correction, if any, is made
         val typedKey = key(typed)
@@ -399,6 +399,20 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
             if (tail >= 0) return d.freqAt(tail) / 32f
         }
         return -1f
+    }
+
+    /**
+     * True if the user taught some language of the mix its word of [words] (each language's form of the typed word, as for
+     * [merge]) as a word of their own: [merge] then makes no correction but the user's own pairs.
+     */
+    fun learnedByAny(words: List<String>): Boolean =
+        languages.indices.any { i -> languages[i].user?.let { u -> isLearned(u, languages[i].dictionary, words.getOrElse(i) { "" }) } == true }
+
+    /** True if [word] is a word of language [i]'s dictionary (learned words do not count). */
+    fun inDictionary(i: Int, word: String): Boolean {
+        val d = languages[i].dictionary
+        val w = clean(word).lowercase(d.locale)
+        return w.isNotEmpty() && d.find(w) >= 0
     }
 
     /** Whether [word] is one the user taught [user] (and not a word of [dictionary]), as one engine asks. */

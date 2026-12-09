@@ -56,6 +56,10 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  * @property mixLanguages "Type in several languages at once" is on: the words of the other enabled languages of the same
  *   alphabet are suggested, corrected and predicted as well, chosen per word from the sentence (docs/MULTILANGUAGE.md).
  *   False is 0.1.13
+ * @property fixApostrophes "Fix missing apostrophes" is on: on an English or Hinglish layout, "dont", "im" and the other forms
+ *   that always mean a contraction become it on space (also where the layout's dictionary has them as words, as Hinglish
+ *   does), "lets" becomes "let's" where the sentence says so, and "its", "were", "well" and the other words that are common as
+ *   typed have their contraction offered first ([io.github.namanwtf.kaon.prediction.MissingApostrophes]). False is 0.1.24
  */
 data class SuggestionRequest(
     val composing: String,
@@ -72,6 +76,7 @@ data class SuggestionRequest(
     val shorthand: Boolean = false,
     val learnCorrections: Boolean = false,
     val mixLanguages: Boolean = false,
+    val fixApostrophes: Boolean = false,
 )
 
 /**

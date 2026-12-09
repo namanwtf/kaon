@@ -729,4 +729,37 @@ class PreferenceCompatibilityTest {
         assertEquals(false, file.getBoolean("top_row_number_hints", true))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.24 for fixing missing apostrophes (added, never changed later): key to the default an empty store reads. */
+    private val apostrophes0124: Map<String, Any> = linkedMapOf(
+        "fix_apostrophes" to true,
+    )
+
+    @Test
+    fun theFixApostrophesKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123)
+        for (key in apostrophes0124.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("fix_apostrophes", KaonPrefs.Keys.FIX_APOSTROPHES)
+        assertEquals(apostrophes0124["fix_apostrophes"], KaonPrefs.Defaults.FIX_APOSTROPHES)
+        val p = KaonPrefs.from(context)
+        assertEquals(apostrophes0124["fix_apostrophes"], p.fixApostrophes)
+        // the correction switches next to it keep their keys and defaults
+        assertEquals(KaonPrefs.Defaults.AUTO_CORRECT, p.autoCorrect)
+        assertEquals(KaonPrefs.Defaults.CAREFUL_CORRECTION, p.carefulCorrection)
+        assertEquals(habits["learn_corrections"], p.learnCorrections)
+        file.edit().putBoolean("fix_apostrophes", false).commit()
+        val q = KaonPrefs.from(context)
+        assertEquals(false, q.fixApostrophes, "the user's own choice is kept")
+        q.fixApostrophes = true
+        assertEquals(true, file.getBoolean("fix_apostrophes", false))
+        file.edit().clear().commit()
+    }
 }

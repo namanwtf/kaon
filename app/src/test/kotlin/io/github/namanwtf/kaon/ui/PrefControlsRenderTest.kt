@@ -282,4 +282,18 @@ class PrefControlsRenderTest {
         }
         assertTrue(deaf.isEmpty(), "rows without Modifier.settingAnchor (a search result could not show them): $deaf")
     }
+
+    @Test
+    fun theFixApostrophesSwitchIsOnTheTypingScreenOnAndTurnsTheSettingOff() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.FIX_APOSTROPHES && it.route == Route.TYPING })
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        val title = context.getString(io.github.namanwtf.kaon.R.string.ui_fix_apostrophes)
+        val row = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(title, substring = true))
+        row.performScrollTo()
+        row.assertIsOn()
+        row.performClick()
+        rule.waitForIdle()
+        row.assertIsOff()
+        assertEquals(false, KaonPrefs.from(context).fixApostrophes)
+    }
 }

@@ -55,6 +55,8 @@ class Typist(
      * emoji question ([SuggestionProvider.isOtherLanguageWord]), and time each key whole ([keyNanos]). The bar is the same.
      */
     private val wholeKey: Boolean = false,
+    /** "Fix missing apostrophes (dont → don't)" (on by default): off measures exactly the corrections of 0.1.24. */
+    private val fixApostrophes: Boolean = KaonPrefs.Defaults.FIX_APOSTROPHES,
 ) {
     /** CPU time of each key while [timing] is on and [wholeKey] asked for it: the typing logic, the bar, flick words, emoji. */
     val keyNanos = ArrayList<Long>()
@@ -118,6 +120,7 @@ class Typist(
             logic.config.chatShorthand = shorthand
             logic.config.learnCorrections = corrections
             logic.config.mixLanguages = mix
+            logic.config.fixApostrophes = fixApostrophes
             flick?.let { f ->
                 f.setLanguageHint { provider.currentLanguage() }
                 logic.flickPredictor = f

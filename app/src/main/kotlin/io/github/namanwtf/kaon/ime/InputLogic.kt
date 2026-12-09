@@ -116,6 +116,9 @@ class InputLogic(
         /** "Type in several languages at once" (`KaonPrefs.Keys.MIX_LANGUAGES`): off gives the behaviour of 0.1.13. */
         var mixLanguages = false
 
+        /** "Fix missing apostrophes" (`KaonPrefs.Keys.FIX_APOSTROPHES`): off gives the behaviour of 0.1.24. */
+        var fixApostrophes = false
+
         /**
          * On "Hindi (Latin to Devanagari)" ([Transliteration]) only: a space writes the Devanagari word of the Latin word typed
          * (`KaonPrefs.Keys.TRANSLIT_SPACE`), in place of [autoCorrect], which the layout does not read. Off: the Latin word stays
@@ -1960,6 +1963,7 @@ class InputLogic(
             shorthand = config.chatShorthand,
             learnCorrections = ownCorrections,
             mixLanguages = config.mixLanguages,
+            fixApostrophes = config.fixApostrophes,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }

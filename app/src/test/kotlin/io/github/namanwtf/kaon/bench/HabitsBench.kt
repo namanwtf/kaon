@@ -12,6 +12,7 @@ import io.github.namanwtf.kaon.ime.KdicSuggestionProvider
 import io.github.namanwtf.kaon.ime.PredictionTestSupport
 import io.github.namanwtf.kaon.keyboard.touch.WordTaps
 import io.github.namanwtf.kaon.prediction.Shorthand
+import io.github.namanwtf.kaon.settings.KaonPrefs
 import java.io.File
 import java.util.Random
 
@@ -28,7 +29,17 @@ import java.util.Random
  * shorthand typed exactly was changed; how often a personal typo is right once the person has fixed it twice; and false
  * corrections (a word typed exactly as meant that was changed).
  */
-class HabitsBench(private val dictionaries: KdicDictionaries, private val shorthand: Boolean, private val corrections: Boolean) {
+class HabitsBench(
+    private val dictionaries: KdicDictionaries,
+    private val shorthand: Boolean,
+    private val corrections: Boolean,
+    /** "Fix missing apostrophes" (on by default; off is 0.1.24). */
+    private val fixApostrophes: Boolean = KaonPrefs.Defaults.FIX_APOSTROPHES,
+    /** The layout typed on, and the layouts switched on (the layout first): English alone by default. */
+    private val layout: String = LAYOUT,
+    private val enabled: List<String> = listOf(layout),
+    private val locale: String = "en-US",
+) {
 
     class Result {
         var words = 0
@@ -55,7 +66,7 @@ class HabitsBench(private val dictionaries: KdicDictionaries, private val shorth
         private fun pct(a: Int, b: Int) = if (b == 0) 0.0 else 100.0 * a / b
     }
 
-    private val board = TouchModel.Board(LAYOUT)
+    private val board = TouchModel.Board(layout)
     private val keys = Shorthand.parse(File(SHORTHAND).readText()).entries("en").keys
 
     fun run(messages: List<String>, seed: Long = 20261208L): Result {
@@ -71,12 +82,15 @@ class HabitsBench(private val dictionaries: KdicDictionaries, private val shorth
         val logic = InputLogic(provider, listener) { clock }
         val taps = WordTaps().also { it.bind(board.layout, board.g, "full", { i -> i }) }
         logic.wordTaps = taps
-        logic.languageId = LAYOUT
-        logic.locale = "en-US"
-        logic.enabledLanguages = listOf(LAYOUT)
+        logic.languageId = layout
+        logic.locale = locale
+        logic.enabledLanguages = enabled
         logic.config.chatShorthand = shorthand
         logic.config.learnCorrections = corrections
-        provider.onLetterKeys(PredictionTestSupport.keys(LAYOUT))
+        logic.config.fixApostrophes = fixApostrophes
+        logic.config.mixLanguages = enabled.size > 1
+        if (enabled.size > 1) provider.onEnabledLanguages(enabled)
+        provider.onLetterKeys(PredictionTestSupport.keys(layout))
         val fixes = HashMap<String, Int>()
 
         fun press(c: Char) {

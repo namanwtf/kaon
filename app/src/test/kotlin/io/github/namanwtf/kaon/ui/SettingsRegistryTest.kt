@@ -141,6 +141,19 @@ class SettingsRegistryTest {
         assertEquals(ids.indexOf("typing.number_row") + 1, ids.indexOf("typing.top_row_numbers"), "right after the number row")
     }
 
+    @Test
+    fun fixingMissingApostrophesIsATypingSwitchWithItsKey() {
+        val e = assertNotNull(SettingsRegistry.byId("typing.fix_apostrophes"), "the setting is gone from the registry")
+        assertEquals(KaonPrefs.Keys.FIX_APOSTROPHES, e.prefKey)
+        assertEquals(Route.TYPING, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("0.1.24" in summary, "the description says what off does: $summary")
+        // right after the other auto-correct switches on its screen
+        val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
+        assertTrue(typing.indexOf("typing.fix_apostrophes") > typing.indexOf("typing.careful_correct"), "$typing")
+    }
+
     // ---- the registry files ----
 
     private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()

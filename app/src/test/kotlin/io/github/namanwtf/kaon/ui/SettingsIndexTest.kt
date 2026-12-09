@@ -166,6 +166,14 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun apostrophesAndContractionsFindTheFixMissingApostrophesSwitch() {
+        for (q in listOf("apostrophe", "apostrophes", "contraction", "dont", "don't", "cant")) {
+            assertEquals("typing.fix_apostrophes", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("autocorrect").any { it.item.id == "typing.fix_apostrophes" }, titles("autocorrect").toString())
+    }
+
+    @Test
     fun privacyFindsLearnedDataAndUpdates() {
         val t = titles("privacy")
         assertEquals("Privacy", t.first())
