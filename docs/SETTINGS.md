@@ -79,7 +79,8 @@ in the order they always had, and "Hold a key to move the cursor" stays on the s
 its hints switch and "Fill every key with a word". The Typing screen has, after "Suggestions", "Next-word suggestions from the new
 language data" (`typing.next_word_data`, `next_word_language_data`, on; greyed out while suggestions are off): off, the languages
 that got word pairs and sentence starters after 0.1.15 read none, so the strip after a space, the ranking of suggestions and the
-flick-up words are exactly those of 0.1.15 (English and Hinglish, which had pairs then, use theirs either way).
+flick-up words are exactly those of 0.1.15, and "Pick swiped words by the sentence" (0.1.16) reads only the user's own pairs
+there (English and Hinglish, which had pairs then, use theirs either way).
 
 ## "What Kaon does in the background"
 

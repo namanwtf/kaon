@@ -93,4 +93,33 @@ class SwipeContextSourceTest {
         val curly = assertNotNull(SwipeContextSource(dicts, store).priorFor("en_qwerty", "Don\u2019t"))
         assertTrue(curly.bonus("worry", 0) > 0.0)
     }
+    /**
+     * "Next-word suggestions from the new language data" off: the dictionary's pairs of the languages that got them after
+     * 0.1.15 are not read (German here), as on the strip; English (and Hinglish) read theirs either way; the user's own pairs
+     * count either way.
+     */
+    @Test
+    fun withTheNewLanguageDataOffOnlyThePairsOf0115AndTheUsersOwnAreRead() {
+        // one language is in memory at a time: German first, English further down
+        assertNotNull(dicts.get("de_qwertz"))
+        var on = true
+        val source = SwipeContextSource(dicts, null, nextWordData = { on })
+        assertNotNull(source.priorFor("de_qwertz", "ich"))
+        assertNotNull(source.priorFor("de_qwertz", null))
+        on = false
+        assertNull(source.priorFor("de_qwertz", "ich"))
+        assertNull(source.priorFor("de_qwertz", null))
+        // English had its pairs in 0.1.15: the same either way
+        assertNotNull(dicts.get("en_qwerty"))
+        val en = assertIs<SwipeContextPrior>(source.priorFor("en_qwerty", "We"))
+        on = true
+        val enOn = assertIs<SwipeContextPrior>(source.priorFor("en_qwerty", "We"))
+        assertEquals(enOn.probability("are"), en.probability("are"))
+        // the user's own German pairs still count with it off
+        assertNotNull(dicts.get("de_qwertz"))
+        val store = UserDictionaryStore(PredictionTestSupport.tempDir(), PredictionTestSupport.ManualScheduler(), 30_000L)
+        repeat(6) { store.dictionaryNow("de").learnBigram("zorblax", "quibble", previousKnown = true, nextKnown = true) }
+        val prior = assertNotNull(SwipeContextSource(dicts, store, nextWordData = { false }).priorFor("de_qwertz", "zorblax"))
+        assertTrue(prior.bonus("quibble", 0) > 0.0)
+    }
 }

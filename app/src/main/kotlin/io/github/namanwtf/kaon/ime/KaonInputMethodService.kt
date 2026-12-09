@@ -166,7 +166,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
         swipe.preview = { keyboardView?.showSwipePreview(it) }
-        val swipeContext = SwipeContextSource(KaonPrediction.dictionaries(this), KaonPrediction.learnedData(this))
+        val swipeContext = SwipeContextSource(
+            KaonPrediction.dictionaries(this), KaonPrediction.learnedData(this), nextWordData = { prefs.nextWordLanguageData },
+        )
         swipe.priorSource = { lang -> swipeContext.priorFor(lang, logic.swipeContextWord()) }
         voice = VoiceClient(this)
         // voice typing: built in (the downloaded model), or the older add-on when the user chose it for now; nothing loads until a tap
