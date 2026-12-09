@@ -392,6 +392,7 @@ setting off, and the service's own list waits for Kaon's answer. Kaon answers at
 field (no when the setting is off, for a field without a text editor, on Android 11 for prose and search boxes, and for
 TalkBack below Android 14), so the list usually comes a few milliseconds later than with 0.1.24; if Kaon's main thread is
 busy at that moment (for example drawing the keyboard for the first time after it was started), the list waits until that
-work is done. Android asks only once the keyboard has started input for the very view being filled. The declaration is one
+work is done: no time limit for Kaon's answer was found in Android's own code, so Android's own list waits for Kaon's answer
+for as long as the main thread is busy. Android asks only once the keyboard has started input for the very view being filled. The declaration is one
 value in the build (`kaon_inline_autofill` in `res/values/bools.xml`): a build with it false never declares chips, does
 not show the setting and never runs the chip code.

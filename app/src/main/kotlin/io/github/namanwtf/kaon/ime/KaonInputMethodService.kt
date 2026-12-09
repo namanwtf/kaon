@@ -516,7 +516,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /**
      * Android asks this when a field the autofill service can fill starts input here (before [onStartInput] of that field), and
-     * the service's own list under the field waits for the answer. So it is answered first thing, with no other work: no (null,
+     * the service's own list under the field waits for the answer (no time limit for it was found in Android's code: while this
+     * main thread is busy, the list waits). So it is answered first thing, with no other work: no (null,
      * the service's list) when the setting is off, for a field without a text editor (TYPE_NULL: a spinner, a custom view; no
      * keys, so nowhere for chips), on Android 11 for prose and search boxes ([ChipField.ONCE_TYPED]: chips there wait for
      * typing, which needs the filtered answers of Android 12 and later; Android 11 keeps the service's list, as before), and

@@ -260,7 +260,7 @@ class EditingTools(
             EditingPanelView.KEY_DOWN -> move(0, 1, rtl)
             EditingPanelView.KEY_HOME, EditingPanelView.KEY_END -> {
                 val end = key == EditingPanelView.KEY_END
-                if (selectMode) logic.edit { selection.toLineEdge(it, end) } else logic.edit { it.moveToLineEdge(end) }
+                if (selectMode) logic.edit(text = false) { selection.toLineEdge(it, end) } else logic.edit(text = false) { it.moveToLineEdge(end) }
             }
             EditingPanelView.KEY_SELECT -> {
                 selectMode = !selectMode
@@ -269,16 +269,16 @@ class EditingTools(
             }
             EditingPanelView.KEY_SELECT_WORD -> {
                 selection.reset()
-                if (logic.edit { TextSelection.selectWord(it) }) selectMode = true
+                if (logic.edit(text = false) { TextSelection.selectWord(it) }) selectMode = true
                 host.editingChanged()
             }
             EditingPanelView.KEY_SELECT_ALL -> {
                 selection.reset()
-                logic.edit { it.selectionAction(TextEditor.ACTION_SELECT_ALL) }
+                logic.edit(text = false) { it.selectionAction(TextEditor.ACTION_SELECT_ALL) }
                 selectMode = true
                 host.editingChanged()
             }
-            EditingPanelView.KEY_COPY -> logic.edit { copy(it) }
+            EditingPanelView.KEY_COPY -> logic.edit(text = false) { copy(it) }
             EditingPanelView.KEY_CUT -> {
                 logic.edit { ed -> ed.hasSelection() && ed.selectionAction(TextEditor.ACTION_CUT) }
                 endSelecting()
@@ -307,7 +307,7 @@ class EditingTools(
     private fun move(columns: Int, rows: Int, rtl: Boolean) {
         val r = if (rows != 0 && !profile.multiLine) 0 else rows
         if (columns == 0 && r == 0) return
-        if (selectMode) logic.edit { selection.move(it, columns, r, rtl) } else logic.moveCursor(columns, r, rtl)
+        if (selectMode) logic.edit(text = false) { selection.move(it, columns, r, rtl) } else logic.moveCursor(columns, r, rtl)
     }
 
     /**
@@ -338,7 +338,7 @@ class EditingTools(
     fun trackpadMove(columns: Int, rows: Int): Boolean {
         if (!trackpadSelecting) return false
         val r = if (profile.multiLine) rows else 0
-        if (columns != 0 || r != 0) logic.edit { selection.move(it, columns, r, logic.rtl) }
+        if (columns != 0 || r != 0) logic.edit(text = false) { selection.move(it, columns, r, logic.rtl) }
         return true
     }
 

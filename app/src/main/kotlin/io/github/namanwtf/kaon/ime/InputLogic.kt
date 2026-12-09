@@ -1769,13 +1769,14 @@ class InputLogic(
      * Runs an editing command ([action], given the field) as one edit: the word being typed is left as it stands (it is not
      * corrected), and afterwards everything that depended on the old caret is forgotten, as for any other move of the caret.
      * During a trackpad drag the strip and the capitals wait for its end, as for [moveCursor]. False when no field is attached.
+     * [text] false: the command only moves the caret or selects (or copies), and leaves the text as it is ([textEdits]).
      */
-    fun edit(action: (TextEditor) -> Boolean): Boolean {
+    fun edit(text: Boolean = true, action: (TextEditor) -> Boolean): Boolean {
         val ed = editor ?: return false
         cancelDeleteSlideForTap()
         lastWordDeletion = null
         var done = false
-        ed.batch {
+        ed.batch(text) {
             if (composing.isNotEmpty()) {
                 replaceComposing()
                 ed.finishComposingText()
@@ -2090,9 +2091,10 @@ class InputLogic(
             block()
         } finally {
             endBatchEdit()
-            recordOwnState()
+            // counted first: whatever runs from here on sees this edit (the autofill chips' stamp of the text included)
             edits++
             if (text) textEdits++
+            recordOwnState()
         }
     }
 

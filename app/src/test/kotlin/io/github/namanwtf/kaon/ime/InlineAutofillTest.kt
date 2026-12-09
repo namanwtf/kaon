@@ -836,9 +836,61 @@ class InlineAutofillTest {
         // but once the text has changed, the chips held for the old text are not brought back
         report(0)
         logic().onText("x")
+        idle()
+        assertFalse(service.autofill.shown, "a letter typed at the start: the chips held for \"ab\" do not come back")
         logic().onDelete(0)
         report(2)
         assertFalse(service.autofill.shown, "the text changed meanwhile: the next answer brings the chips")
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+    }
+
+    private fun editKey(key: Int) {
+        val tools = KaonInputMethodService::class.java.getDeclaredField("editing").apply { isAccessible = true }.get(service) as EditingTools
+        tools.onEditKey(key, 0)
+        idle()
+    }
+
+    @Test
+    fun theToolbarsCaretKeysMoveTheCaretWithoutChangingTheText() {
+        startService()
+        val made = countMade()
+        open(sel = 0)
+        logic().onText("a")
+        logic().onText("b")
+        report(2, 0, 2)
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        // the toolbar's Home and End keys: the caret to the start of the line and back, the text as it was
+        editKey(io.github.namanwtf.kaon.keyboard.EditingPanelView.KEY_HOME)
+        report(0)
+        assertFalse(service.autofill.shown, "nothing before the caret: the chips wait")
+        editKey(io.github.namanwtf.kaon.keyboard.EditingPanelView.KEY_END)
+        report(2)
+        assertTrue(service.autofill.shown, "a caret key changes no text: the chips are back with no new answer")
+        assertEquals(1, made[0])
+    }
+
+    @Test
+    fun aFieldTheAppClearsLosesItsChips() {
+        startService()
+        countMade()
+        open(sel = 0)
+        logic().onText("h")
+        logic().onText("i")
+        report(2, 0, 2)
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        // the message is sent: the app empties the field
+        report(0)
+        assertFalse(service.autofill.shown, "empty: the chips go")
+        // Android's answer for the empty field: all of the service's entries, dropped
+        assertTrue(answer(2))
+        assertFalse(service.autofill.shown)
+        // the next message: a letter typed, and its own answer brings chips again, never the old ones before it
+        logic().onText("o")
+        idle()
+        assertFalse(service.autofill.shown, "nothing held from before the field was emptied")
         assertTrue(answer(1))
         assertTrue(service.autofill.shown)
     }

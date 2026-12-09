@@ -170,10 +170,11 @@ fun LearnedWordsScreen(actions: LearnedDataActions, onOpenTyping: (() -> Unit)? 
     }
     var message by remember { mutableStateOf<LearnedMessage?>(null) }
 
+    val load = io.github.namanwtf.kaon.ui.state.LocalLoadContext.current
     fun reload() {
         scope.launch {
-            val list = withContext(Dispatchers.IO) { runCatching { actions.learnedWords() }.getOrNull() }
-            val details = withContext(Dispatchers.IO) { runCatching { actions.personalDetails() }.getOrNull() }
+            val list = withContext(load) { runCatching { actions.learnedWords() }.getOrNull() }
+            val details = withContext(load) { runCatching { actions.personalDetails() }.getOrNull() }
             // either could not be read now: say so, rather than "Nothing learned yet"
             failedToLoad = list == null || details == null
             personal = details.orEmpty()
