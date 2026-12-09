@@ -217,6 +217,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onDestroy() {
         mainHandler.removeCallbacks(undoTick)
         mainHandler.removeCallbacks(releaseEmoji)
+        mainHandler.removeCallbacks(cancelHeldKeys)
         emoji.release()
         prefs.removeListener(prefListener)
         ownReady?.let { KaonPrediction.ownWords(this).listeners.remove(it) }
@@ -378,6 +379,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val restart = restarting || configRestart
         configRestartPending = false
         inputViewStarted = true
+        // a key held while the input finished (see onFinishInputView): kept when the same field starts again at once, for its
+        // lift to type there; any other field abandons it now
+        if (heldKeysPending) {
+            heldKeysPending = false
+            mainHandler.removeCallbacks(cancelHeldKeys)
+            if (field == lastField) keyboardView?.keepHeldTouches() else keyboardView?.cancelTouches()
+        }
         if (!restart) {
             // a new field starts on the letters: the emoji panel, the search and the toolbar close, nothing to undo carries over
             emoji.reset()
@@ -441,7 +449,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         carriedShift = null
         inputViewStarted = false
         if (finishingInput) dictation.cancel()
-        keyboardView?.cancelTouches()
+        // a key still held is abandoned once this message is done, unless the same field starts again in it: an app that
+        // gives its field a new connection (the system finishes the input and starts it again in one go, the keyboard staying
+        // on screen) must not swallow the key the user is holding, such as a comma held for its popup
+        keyboardView?.holdTouches()
+        mainHandler.removeCallbacks(cancelHeldKeys)
+        mainHandler.post(cancelHeldKeys)
+        heldKeysPending = true
         swipe.invalidate()
         logic.finishInput()
         touch.onInputFinished()
@@ -1173,6 +1187,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var undoShown = false
     private val undoTick = Runnable { refreshUndo() }
     private val releaseEmoji = Runnable { if (!inputViewStarted) emoji.release() }
+
+    /** Abandons the keys held when the input finished (see [onFinishInputView]). */
+    private val cancelHeldKeys = Runnable {
+        heldKeysPending = false
+        keyboardView?.cancelTouches()
+    }
+
+    /** [cancelHeldKeys] is posted and has not run yet. */
+    private var heldKeysPending = false
 
     private fun applyToolbar() {
         val sv = strip ?: return

@@ -1568,6 +1568,7 @@ class KeyboardView(context: Context) : View(context) {
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (layout == null) return false
+        if (touchesOnHold) cancelAllPointers()
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 // ACTION_DOWN is the first finger of a new touch sequence: no pointer can genuinely be down. A tracker that is
@@ -1994,6 +1995,22 @@ class KeyboardView(context: Context) : View(context) {
     /** Abandons every touch in progress (auto repeat, popups, swipes) without typing anything. For when the keyboard is hidden. */
     fun cancelTouches() = cancelAllPointers()
 
+    /**
+     * The field's input ended with a key still held: the touches are kept until the keyboard says what becomes of them
+     * ([keepHeldTouches] when the same field starts again at once, else [cancelTouches]). A touch event that comes before
+     * that abandons them, so nothing is typed while there is no field.
+     */
+    fun holdTouches() {
+        touchesOnHold = activePointers > 0
+    }
+
+    /** The touches kept by [holdTouches] go on: their lift types into the field that started again. */
+    fun keepHeldTouches() {
+        touchesOnHold = false
+    }
+
+    private var touchesOnHold = false
+
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if (!hasWindowFocus && isAttachedToWindow) cancelAllPointers()
@@ -2017,6 +2034,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun cancelAllPointers() {
+        touchesOnHold = false
         for (t in trackers) {
             if (t.active) {
                 touchInterpreter.onCancel(t.pointerId, gestureHost)
