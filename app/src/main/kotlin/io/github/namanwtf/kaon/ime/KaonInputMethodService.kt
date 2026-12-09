@@ -387,8 +387,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (heldKeysPending) {
             heldKeysPending = false
             mainHandler.removeCallbacks(cancelHeldKeys)
-            keptHeldKeys = field == lastField && info != null && sameFieldAsEnded(info)
-            if (keptHeldKeys) keyboardView?.keepHeldTouches() else keyboardView?.cancelTouches()
+            if (field == lastField && info != null && sameFieldAsEnded(info)) {
+                // only a finger still down keeps the shift; a plain reconnect resets it as any start does
+                keptHeldKeys = keyboardView?.holdingTouches == true
+                keyboardView?.keepHeldTouches()
+            } else {
+                keyboardView?.cancelTouches()
+            }
         }
         endedField = null
         lastSelStart = info?.initialSelStart ?: -1

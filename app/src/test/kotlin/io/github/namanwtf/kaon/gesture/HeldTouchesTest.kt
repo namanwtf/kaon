@@ -64,4 +64,29 @@ class HeldTouchesTest {
         idleFor(50)
         assertTrue("picker" in r.events.log, "the long press comes once the field is back: ${r.events.log}")
     }
+
+    @Test
+    fun aLongPressTheFingerAlreadyCancelledByMovingDoesNotComeBackWhenTheFieldIsKept() {
+        val r = GestureRig(swipeTyping = false, attach = true)
+        val a = r.indexOfLetter("a")
+        assertTrue(a >= 0 && r.layout.keys[a].popups.isNotEmpty(), "an 'a' with a popup on the page")
+        val (x, y) = r.centre(a)
+        val f = GestureRig.Finger(0, x, y)
+        val t0 = 50_000L
+        r.send(t0, t0, MotionEvent.ACTION_DOWN, listOf(f))
+        // slowly down past the long press's slop and back: the popup is not coming any more
+        for (s in 1..8) {
+            f.y = y + r.keyHeight * 0.1f * s
+            r.send(t0, t0 + s * 100L, MotionEvent.ACTION_MOVE, listOf(f))
+        }
+        for (s in 7 downTo 0) {
+            f.y = y + r.keyHeight * 0.1f * s
+            r.send(t0, t0 + (16 - s) * 100L, MotionEvent.ACTION_MOVE, listOf(f))
+        }
+        r.view.holdTouches()
+        r.view.keepHeldTouches()
+        idleFor(r.view.longPressDelayMs + 200)
+        r.send(t0, t0 + 3_000L, MotionEvent.ACTION_UP, listOf(f))
+        assertEquals(listOf("a"), r.events.texts, "the plain key, never a popup's character: ${r.events.log}")
+    }
 }

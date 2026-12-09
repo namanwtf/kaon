@@ -19,6 +19,7 @@ import android.view.inputmethod.InputConnection
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.keyboard.KeyType
 import io.github.namanwtf.kaon.keyboard.KeyboardView
+import io.github.namanwtf.kaon.keyboard.ShiftState
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import org.junit.After
 import org.junit.Before
@@ -233,6 +234,26 @@ class HeldKeyRestartTest {
         val left = text.toString()
         idleFor(1_500)
         assertEquals(left, text.toString(), "the repeat stops when the finger lifts")
+    }
+
+    // ---- the shift ----
+
+    @Test
+    fun capsLockIsResetWhenTheFieldGetsANewConnectionWithNoFingerDown() {
+        open("hello")
+        keyboard.restoreShift(ShiftState.LOCKED)
+        newConnection()
+        assertTrue(keyboard.shiftState != ShiftState.LOCKED, "a plain reconnect starts the shift afresh, as any start does")
+    }
+
+    @Test
+    fun capsLockStaysForAKeyHeldAcrossTheNewConnection() {
+        open("hello")
+        keyboard.restoreShift(ShiftState.LOCKED)
+        holdComma()
+        newConnection()
+        assertEquals(ShiftState.LOCKED, keyboard.shiftState, "the held key keeps the shift it was pressed with")
+        lift()
     }
 
     // ---- a gesture ends while the field is there ----

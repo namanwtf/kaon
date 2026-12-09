@@ -1754,6 +1754,7 @@ class KeyboardView(context: Context) : View(context) {
             if (mx * mx + my * my > longPressSlop * longPressSlop) {
                 t.longPressArmed = false
                 removeCallbacks(t.longPress)
+                t.longPressAt = 0L
             }
         }
         val claim = touchInterpreter.onMove(sample, gestureHost)
@@ -2034,7 +2035,11 @@ class KeyboardView(context: Context) : View(context) {
         val now = SystemClock.uptimeMillis()
         for (t in trackers) {
             if (!t.active) continue
-            if (t.longPressAt > 0L) postDelayed(t.longPress, (t.longPressAt - now).coerceAtLeast(0L))
+            if (t.longPressAt > 0L && t.longPressArmed && !t.popupOpen && !t.longPressFired) {
+                postDelayed(t.longPress, (t.longPressAt - now).coerceAtLeast(0L))
+            } else {
+                t.longPressAt = 0L
+            }
             if (t.repeatAt > 0L) postDelayed(t.repeat, (t.repeatAt - now).coerceAtLeast(0L))
         }
     }
