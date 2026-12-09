@@ -220,24 +220,40 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
                 // a later edit's check failed: the ones already made are taken back, newest first, so the text is as it was.
                 // Each only where what it put is there as it was put (a field may have cut it short or changed it): else the
                 // text is left as it is, never a character of the user's taken
+                var asItWas = true
                 for (i in order.take(done).reversed()) {
                     val e = entry.edits[i]
                     val expect = if (forward) e.removed else e.inserted
                     val put = if (forward) e.inserted else e.removed
-                    if (!placedAsPut(e, put)) break
+                    if (!placedAsPut(e, put)) {
+                        asItWas = false
+                        break
+                    }
                     commitText(expect)
                 }
-                if (restoreS >= 0 && restoreE >= 0) {
+                // what a check or the roll back left selected must not stay selected (the next key would replace it): the
+                // selection from before comes back where the text is as it was, else (or where none is known, or the field
+                // ignored it) just the caret
+                val leftEnd = if (selS < selE) selE else -1
+                if (!asItWas) {
+                    if (leftEnd >= 0) setSelection(leftEnd, leftEnd)
+                } else if (restoreS >= 0 && restoreE >= 0) {
                     setSelection(restoreS, restoreE)
                     ownSelection = restoreOwn
+                    if (leftEnd >= 0 && restoreS == restoreE && inner.hasSelection()) setSelection(leftEnd, leftEnd)
+                } else if (leftEnd >= 0) {
+                    setSelection(leftEnd, leftEnd)
                 }
             }
             finished = true
         } finally {
-            inner.endBatchEdit()
             replaying = false
-            // a field that failed partway (an exception): what the history holds can no longer be trusted
-            if (!finished) clear()
+            try {
+                inner.endBatchEdit()
+            } finally {
+                // a field that failed partway (an exception): what the history holds can no longer be trusted
+                if (!finished) clear()
+            }
         }
         if (!ok) {
             clear()
@@ -252,7 +268,9 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     /**
      * Selects what [e] put ([put], from [Edit.at]) to take it back, and checks it is there exactly: the selected text is
-     * [put] (or, for nothing put, the caret is where it was put), with the edit's context before it.
+     * [put] (or, for nothing put, the caret is where it was put), with the edit's context before it and what followed it
+     * after it (a put cut short may still read as [put] with the user's text after it; a deletion the field refused leaves
+     * the text it kept after the caret).
      */
     private fun placedAsPut(e: Edit, put: String): Boolean {
         val at = e.at
@@ -262,6 +280,8 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         } else if (e.context.isEmpty() && at > 0) {
             return false
         }
+        val after = e.after
+        if (after != null && inner.textAfter(CONTEXT).toString() != after) return false
         return e.context.isEmpty() || inner.textBefore(e.context.length).toString() == e.context
     }
 
@@ -679,7 +699,10 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         selS = at
         selE = at + width
         val headAfter = if (width > 0) follows?.let { (selected + it).take(CONTEXT) } else follows
-        if (head.isNotEmpty()) record(at, head, "", context, headAfter)
+        if (head.isEmpty()) return
+        // around a selection not read, what follows the head is not known (what the field would tell is after the selection)
+        if (width > 0 && headAfter == null) return lost()
+        record(at, head, "", context, headAfter)
     }
 
     override fun sendBackspace() = keyDelete(forward = false)
