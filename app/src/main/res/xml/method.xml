@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One subtype per shipped layout; KeyboardLayoutSet names the file in assets/layouts. -->
 <!-- supportsInlineSuggestions: autofill chips on the bar (Android 11+, "Autofill on the bar"). Not
-     supportsInlineSuggestionsWithTouchExploration: with TalkBack on, the autofill service's own list stays. -->
+     supportsInlineSuggestionsWithTouchExploration: with TalkBack on, Android 14 and later keep the autofill service's own
+     list; on Android 11 to 13 the keyboard answers no itself while touch exploration is on. -->
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:settingsActivity="io.github.namanwtf.kaon.ui.SettingsActivity"

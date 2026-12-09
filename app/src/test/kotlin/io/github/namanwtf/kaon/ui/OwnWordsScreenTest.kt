@@ -78,10 +78,13 @@ class OwnWordsScreenTest {
     private class Fake(var own: OwnWords = OwnWords.EMPTY, var readable: Boolean = true, var unreadable: Boolean = false) : LearnedDataActions {
         var cleared = 0
         var failSaves = false
+        /** When set, a save waits for it (it is written on another thread). */
+        var gate: java.util.concurrent.CountDownLatch? = null
         override val isAvailable = true
         override fun ownWords(): OwnWords? = if (readable && !unreadable) own else null
         override fun ownWordsUnreadable(): Boolean = unreadable
         override fun changeOwnWords(change: (OwnWords) -> OwnWords): DataActionResult {
+            gate?.await(5, java.util.concurrent.TimeUnit.SECONDS)
             if (failSaves) return DataActionResult.Failed
             own = change(own)
             return DataActionResult.Done()
@@ -100,6 +103,8 @@ class OwnWordsScreenTest {
     private fun show(fake: Fake, spec: UiThemeSpec = dark) {
         rule.setContent { KaonTheme(spec) { OwnWordsScreen(rememberPrefsModel(prefs), fake) {} } }
         rule.waitUntil(5_000) { rule.onAllNodesWithText("Add a shortcut").fetchSemanticsNodes().isNotEmpty() }
+        // and read: the list (or what could not be read) is shown, not "Loading…"
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Loading…").fetchSemanticsNodes().isEmpty() }
         rule.waitForIdle()
     }
 
@@ -143,6 +148,25 @@ class OwnWordsScreenTest {
         rule.waitUntil(5_000) { fake.own.shortcuts == listOf(omw) }
         waitFor("Saved omw.")
         rule.waitUntil(5_000) { rule.onAllNodes(hasSetTextAction() and hasText("Shortcut")).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun aSaveThatEndsLaterDoesNotCloseAnEditorOpenedMeanwhile() {
+        val gate = java.util.concurrent.CountDownLatch(1)
+        val fake = Fake().also { it.gate = gate }
+        show(fake)
+        rule.onNodeWithText("Add a shortcut").performScrollTo().performClick()
+        field("Shortcut").performTextInput("omw")
+        field("Text it stands for").performTextInput("On my way!")
+        button("Save").performScrollTo().performClick()
+        // while it is written, the user leaves that editor and starts adding a word
+        button("Cancel").performScrollTo().performClick()
+        rule.onNodeWithText("Add a word").performScrollTo().performClick()
+        field("Word").performTextInput("Kaonish")
+        gate.countDown()
+        rule.waitUntil(5_000) { fake.own.shortcuts == listOf(omw) }
+        rule.waitForIdle()
+        rule.onNode(hasSetTextAction() and hasText("Kaonish")).assertExists()
     }
 
     @Test

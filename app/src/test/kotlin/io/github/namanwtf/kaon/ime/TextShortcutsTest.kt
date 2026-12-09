@@ -131,7 +131,9 @@ class TextShortcutsTest {
     @Test
     fun inASingleLineFieldItsLineBreaksBecomeSpaces() {
         val kb = keyboard(TextShortcut("sig", "Best wishes,\n  Asha\n"), onSpace = true)
-        kb.type("thanks sig{1}") // the expansion, in the middle slot
+        kb.type("thanks sig")
+        assertEquals("Best wishes, Asha", kb.bar[1].text, "shown on one line, as it will go in")
+        kb.pick("Best wishes, Asha")
         assertEquals("thanks Best wishes, Asha ", kb.text)
         kb.field().type("thanks sig ")
         assertEquals("thanks Best wishes, Asha ", kb.text)

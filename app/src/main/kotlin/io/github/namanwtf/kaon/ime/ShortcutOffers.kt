@@ -45,10 +45,11 @@ class ShortcutOffers(private val source: () -> OwnWords) {
 
     /**
      * The bar for [typed] when it is the shortcut [s]: the word as typed, the expansion, then what [result] (the engine's) had
-     * left, none of it an auto-correction except the expansion when [expandOnSpace] is on. At most [max] entries.
+     * left, none of it an auto-correction except the expansion when [expandOnSpace] is on. At most [max] entries. In a
+     * single-line field ([multiLine] false) the expansion is shown as it will go in, on one line ([forField]).
      */
-    fun onBar(typed: String, s: TextShortcut, result: List<Candidate>, max: Int): List<Candidate> {
-        val text = textFor(typed, s)
+    fun onBar(typed: String, s: TextShortcut, result: List<Candidate>, max: Int, multiLine: Boolean = true): List<Candidate> {
+        val text = forField(textFor(typed, s), multiLine)
         val out = ArrayList<Candidate>(max)
         out += Candidate(typed, CandidateKind.TYPED)
         if (max >= 2) out += Candidate(text, CandidateKind.SHORTCUT, autoCorrect = expandOnSpace)

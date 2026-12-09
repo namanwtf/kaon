@@ -42,6 +42,47 @@ class OwnWordsBackupTest {
         words.changed("en")
     }
 
+    /** Puts a file of own words a newer Kaon wrote on this phone: this version can never read it. */
+    private fun Phone.newerOwnFile() {
+        SealedFile(sealer, OwnWordsStore.LABEL, "KAON-OWN 2").write(File(dir, OwnWordsStore.FILE_NAME), "KAON-OWN 2\nX\tnew\n".toByteArray())
+    }
+
+    @Test
+    fun anImportOntoAnUnreadableFileAddsTheLearnedWordsAndSaysWhatItLeftOut() {
+        val a = Phone()
+        a.learn("zorblax")
+        a.own.update { it.withShortcut(omw) }
+        val bytes = a.backup()
+        val b = Phone()
+        b.newerOwnFile()
+        val before = File(b.dir, OwnWordsStore.FILE_NAME).readBytes()
+        val count = b.actions.importCounted(ByteArrayInputStream(bytes))
+        assertEquals(ImportCount(words = 1, ownUnreadable = true), count)
+        assertEquals(listOf("zorblax"), b.words.dictionary("en").learnedWords(), "the learned words are imported")
+        assertTrue(before.contentEquals(File(b.dir, OwnWordsStore.FILE_NAME).readBytes()), "the file is left as it is")
+        val message = SettingsLearnedDataActions.importMessage(count)
+        assertTrue(message.startsWith("1 word. "), message)
+        assertTrue(message.contains("Use Delete all on the Your words and shortcuts page, then import again"), message)
+    }
+
+    @Test
+    fun anExportFromAnUnreadableFileKeepsTheRestAndSaysTheyWereLeftOut() {
+        val a = Phone()
+        a.learn("zorblax")
+        a.newerOwnFile()
+        val out = ByteArrayOutputStream()
+        val r = SettingsLearnedDataActions(a.actions).export(out)
+        assertTrue(r is DataActionResult.Done && r.detail != null && r.detail!!.contains("left out"), "$r")
+        val bytes = out.toByteArray()
+        assertFalse(String(bytes.copyOfRange(maxOf(0, bytes.size - 8), bytes.size), Charsets.US_ASCII) == "KAONOWN1")
+        val b = Phone()
+        assertEquals(1, b.actions.importCounted(ByteArrayInputStream(bytes)).words)
+        // and a readable one says nothing more
+        val c = Phone()
+        c.own.update { it.withShortcut(omw) }
+        assertEquals(DataActionResult.Done(), SettingsLearnedDataActions(c.actions).export(ByteArrayOutputStream()))
+    }
+
     @Test
     fun theExportHoldsThemAndTheImportBringsThemBack() {
         val a = Phone()

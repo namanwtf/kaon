@@ -165,10 +165,11 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
         fun key(trigger: String): String = fold(trigger.trim().replace('\u2019', '\''))
 
         /**
-         * Lower case that does not depend on the language: both Turkish i's fold with the Latin ones ("İ" and "ı" as "i"), so a
-         * shortcut written on a Turkish layout matches whichever i the keyboard types.
+         * Lower case that does not depend on the language, with the Turkish capital dotted "İ" as "i" (in the root rules it would
+         * be "i" and a combining dot, and match nothing). The dotless "ı" stays a letter of its own: "ı" and "i" make different
+         * Turkish words.
          */
-        private fun fold(s: String): String = s.lowercase(Locale.ROOT).replace("i\u0307", "i").replace('\u0131', 'i')
+        private fun fold(s: String): String = s.lowercase(Locale.ROOT).replace("i\u0307", "i")
 
         private fun wordKey(word: String): String = fold(word.trim())
 

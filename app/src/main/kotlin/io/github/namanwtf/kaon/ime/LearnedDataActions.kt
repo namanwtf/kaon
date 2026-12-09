@@ -55,6 +55,15 @@ interface LearnedDataActions {
     fun exportTo(out: OutputStream)
 
     /**
+     * [exportTo], saying whether the user's own words and shortcuts had to be left out (their file can never be read). The
+     * default (no own words here) is [exportTo] alone.
+     */
+    fun exportCounted(out: OutputStream): ExportResult {
+        exportTo(out)
+        return ExportResult()
+    }
+
+    /**
      * Reads a backup written by [exportTo] or a plain word list (one word per line) from [input] (not closed) and adds it to
      * what was learned. Returns the number of new words. Throws [IllegalArgumentException] if the data is damaged or too big;
      * nothing changes then.
@@ -92,8 +101,14 @@ interface LearnedDataActions {
     }
 }
 
-/** What an import added: learned words, the user's own words, and their shortcuts. */
-data class ImportCount(val words: Int, val ownWords: Int = 0, val shortcuts: Int = 0)
+/**
+ * What an import added: learned words, the user's own words, and their shortcuts. [ownUnreadable]: the backup had own words, but
+ * the file of the ones on this phone can never be read, so they were not merged (the learned words were).
+ */
+data class ImportCount(val words: Int, val ownWords: Int = 0, val shortcuts: Int = 0, val ownUnreadable: Boolean = false)
+
+/** What an export left out: [ownLeftOut], the user's own words and shortcuts, whose file can never be read. */
+data class ExportResult(val ownLeftOut: Boolean = false)
 
 /**
  * [LearnedDataActions] on the keyboard's [UserDictionaryStore], [PersonalDetailsStore] and [OwnWordsStore]: what the settings
@@ -137,11 +152,17 @@ class KaonLearnedDataActions(
         personal?.clear()
     }
     override fun exportTo(out: OutputStream) {
+        exportCounted(out)
+    }
+
+    override fun exportCounted(out: OutputStream): ExportResult {
         // read first: a backup that cannot hold them must not look whole (a file that can never be read again has nothing to
-        // give: the rest is exported, and the settings say that file could not be read)
+        // give: the rest is exported, and the result says they were left out)
+        var leftOut = false
         val mine = try {
             own?.read()
         } catch (_: OwnWordsUnreadable) {
+            leftOut = true
             null
         }?.takeIf { !it.isEmpty }?.serialize()
         store.exportTo(out)
@@ -151,6 +172,7 @@ class KaonLearnedDataActions(
             out.write(OWN_MAGIC)
             out.flush()
         }
+        return ExportResult(ownLeftOut = leftOut)
     }
 
     override fun importFrom(input: InputStream): Int = importCounted(input).let { it.words + it.ownWords }
@@ -160,10 +182,18 @@ class KaonLearnedDataActions(
         val split = splitOwn(bytes)
         // the own words are parsed before anything is changed: a damaged backup changes nothing
         val mine = split?.second?.let { OwnWords.parse(it) }
-        // and the own words must be readable now, before the learned words change (throws LearnedDataUnavailable if not)
-        if (mine != null) own?.read()
+        // and the own words must be readable now, before the learned words change (throws LearnedDataUnavailable if not). A file
+        // of them that can never be read is left alone: the learned words, kept apart from it, are imported all the same
+        var unreadable = false
+        if (mine != null) {
+            try {
+                own?.read()
+            } catch (_: OwnWordsUnreadable) {
+                unreadable = true
+            }
+        }
         val words = store.importFrom(java.io.ByteArrayInputStream(split?.first ?: bytes))
-        if (mine == null || own == null) return ImportCount(words)
+        if (mine == null || own == null || unreadable) return ImportCount(words, ownUnreadable = unreadable)
         var added = Triple(OwnWords.EMPTY, 0, 0)
         own.update { have -> have.merge(mine).also { added = it }.first }
         return ImportCount(words, ownWords = added.third, shortcuts = added.second)
@@ -237,7 +267,8 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
 
     override fun clearCorrections(): DataActionResult = attempt { actions.clearCorrections(); DataActionResult.Done() }
 
-    override fun export(out: OutputStream): DataActionResult = attempt { actions.exportTo(out); DataActionResult.Done() }
+    override fun export(out: OutputStream): DataActionResult =
+        attempt { DataActionResult.Done(if (actions.exportCounted(out).ownLeftOut) OWN_LEFT_OUT else null) }
 
     override fun import(input: InputStream): DataActionResult =
         attempt { DataActionResult.Done(importMessage(actions.importCounted(input))) }
@@ -257,8 +288,19 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
             val parts = ArrayList<String>()
             if (words > 0 || c.shortcuts == 0) parts += if (words == 1) "1 word" else "$words words"
             if (c.shortcuts > 0) parts += if (c.shortcuts == 1) "1 shortcut" else "${c.shortcuts} shortcuts"
-            return parts.joinToString(", ")
+            val added = parts.joinToString(", ")
+            return if (c.ownUnreadable) "$added. $OWN_NOT_IMPORTED" else added
         }
+
+        /** After an export that had to leave the user's own words and shortcuts out. */
+        internal const val OWN_LEFT_OUT =
+            "Your words and shortcuts were left out: their file can't be read. See the Your words and shortcuts page."
+
+        /** After an import whose own words and shortcuts could not be merged. */
+        internal const val OWN_NOT_IMPORTED =
+            "Your words and shortcuts file can't be read, so the backup's words and shortcuts were not added. Use Delete all on " +
+                "the Your words and shortcuts page, then import again."
+
     }
 
     private inline fun attempt(block: () -> DataActionResult): DataActionResult =

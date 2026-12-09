@@ -315,9 +315,20 @@ field by the autofill service, not typed by Kaon. All Kaon tells Android is the 
 the language of the keyboard. Kaon keeps nothing about the chips: they are dropped when you leave the field, close the
 keyboard or turn the setting off. Off, Android shows the service's own list under the field, as with Kaon 0.1.13.
 
-The chips step aside while a word is typed, so its suggestions and auto-correction are seen, and come back when it is done;
-in a password or email field, where no words are composed, they stay. When the bar cannot show them (an open toolbar, the
-voice status, the emoji search), Kaon turns the answer down and the service shows its own list. With TalkBack on, Kaon does
-not ask for chips at all (it does not declare `supportsInlineSuggestionsWithTouchExploration`): the service's own list stays,
-which TalkBack reads as it always did. The chips' colours are those of the theme when the field was opened; a theme changed
-while a field is open applies to its chips from the next field.
+The chips step aside only while the bar holds something for the word being typed that they would hide (its auto-correction,
+or your shortcut), and come back when the word is done; in a password, name, address or username field, or with
+suggestions off, they stay while you type. Chips that arrive while something covers their place (an open toolbar, the voice
+status, the emoji search) are kept and shown when it closes. With TalkBack on, the service's own list stays: from Android 14
+because Kaon does not declare `supportsInlineSuggestionsWithTouchExploration`, and on Android 11 to 13 because Kaon answers no
+when touch exploration is on. The chips' colours are those of the theme when the field was opened; a theme changed while a
+field is open applies to its chips from the next field.
+
+**What declaring chips costs when they are not used.** To get chips at all, Kaon tells Android it can show them
+(`supportsInlineSuggestions`). Android then asks Kaon first for every field an autofill service wants to fill, even with the
+setting off, and the service's own list waits for Kaon's answer. Kaon answers at once, before anything else it does for that
+field (no when the setting is off, for a field without a text editor, and for TalkBack below Android 14), so the list usually
+comes a few milliseconds later than with 0.1.13; if Kaon's main thread is busy at that moment (for example drawing the
+keyboard for the first time after it was started), the list waits until that work is done. Android asks only once the
+keyboard has started input for the very view being filled, and it has no time limit: a view that the autofill service can
+fill but that never starts input in the keyboard would get no list at all while Kaon is the keyboard. This has not been seen
+on a phone yet; if it happens, switching to another keyboard for that field brings the list back.

@@ -94,13 +94,22 @@ class InlineAutofillTest {
             }
             k = k.superclass
         }
-        service.onStartInputView(EditorInfo().apply {
+        val info = EditorInfo().apply {
             this.inputType = inputType
             this.fieldId = fieldId
             imeOptions = EditorInfo.IME_ACTION_NEXT
             packageName = "login.app"
-        }, false)
+        }
+        startedInput(info)
+        service.onStartInputView(info, false)
         idle()
+    }
+
+    /** What the system does when input starts in a field, before it asks for chips: the service's current editor info. */
+    private fun startedInput(info: EditorInfo) {
+        val f = android.inputmethodservice.InputMethodService::class.java.getDeclaredField("mInputEditorInfo")
+        f.isAccessible = true
+        f.set(service, info)
     }
 
     /** Two passes, as on a phone: the strip finds the room for the chips in the first, and the row asks for the second. */
@@ -239,33 +248,78 @@ class InlineAutofillTest {
     private fun logic(): InputLogic =
         KaonInputMethodService::class.java.getDeclaredField("logic").apply { isAccessible = true }.get(service) as InputLogic
 
+    /** Suggestions that auto-correct "teh" to "the" (the stub corrects nothing). */
+    private class Correcting : SuggestionProvider {
+        override fun suggest(request: SuggestionRequest): List<Candidate> {
+            val typed = request.composing
+            if (typed.isEmpty()) return emptyList()
+            val out = arrayListOf(Candidate(typed, CandidateKind.TYPED))
+            if (typed.lowercase() == "teh") out += Candidate("the", CandidateKind.CORRECTION, autoCorrect = true)
+            return out
+        }
+    }
+
+    private fun typeAndCheck(word: String): Boolean {
+        for (ch in word) logic().onText(ch.toString())
+        idle()
+        layout()
+        return service.autofill.shown
+    }
+
     @Test
-    fun theChipsStepAsideWhileAWordIsTypedSoItsCorrectionIsSeen() {
+    fun theChipsStepAsideOnlyWhileTheBarHoldsACorrectionTheyWouldHide() {
+        SuggestionProviders.factory = { Correcting() }
         startService()
         field()
         service.autofill.show(listOf(chip()))
         idle()
         layout()
-        assertTrue(strip.autofillShown)
-        logic().onText("h")
-        logic().onText("e")
-        idle()
-        layout()
-        assertFalse(service.autofill.shown, "a word is being typed")
+        assertTrue(typeAndCheck("te"), "nothing to hide yet: the chips stay")
+        assertFalse(typeAndCheck("h"), "\"teh\" would be corrected: the chips step aside so it is seen")
         assertFalse(strip.autofillShown)
         assertEquals(View.GONE, row!!.visibility)
+        assertFalse(typeAndCheck("x"), "and stay aside until the word is done, with no flicker")
         logic().onSpace()
         idle()
         layout()
         assertTrue(service.autofill.shown, "the word is done: the chips are back")
         assertEquals(View.VISIBLE, row!!.visibility)
-        // a password field composes no words: its chips stay while typing
-        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, fieldId = 2)
+    }
+
+    @Test
+    fun theChipsStayWhileTypingWhereNothingWouldBeHidden() {
+        SuggestionProviders.factory = { Correcting() }
+        startService()
+        val fields = listOf(
+            "name" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME),
+            "username" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS),
+            "email" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),
+            "password" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD),
+        )
+        for ((i, f) in fields.withIndex()) {
+            field(f.second, fieldId = 10 + i)
+            service.autofill.show(listOf(chip()))
+            idle()
+            layout()
+            assertTrue(typeAndCheck("teh"), "${f.first} field: the chips stay")
+        }
+        // an address field auto-corrects: the chips stay while its words need nothing, and step aside for a correction
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS, fieldId = 20)
         service.autofill.show(listOf(chip()))
         idle()
-        logic().onText("x")
+        layout()
+        assertTrue(typeAndCheck("main"), "address field, a word with nothing to correct: the chips stay")
+        logic().onSpace()
         idle()
-        assertTrue(service.autofill.shown)
+        assertFalse(typeAndCheck("teh"), "address field, a word that space would correct: it is shown")
+        // and with suggestions off, in a plain text field
+        prefs.suggestions = false
+        idle()
+        field(fieldId = 30)
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        assertTrue(typeAndCheck("teh"), "suggestions off: nothing on the bar to hide")
     }
 
     /** An answer of the system, made with its test factories: suggestions with nothing behind them, of [heightPx]. */
@@ -291,33 +345,98 @@ class InlineAutofillTest {
     }
 
     @Test
-    fun anAnswerMadeForAnotherScreenDensityNeverCrashesTheKeyboard() {
+    fun anAnswerMadeForAnotherScreenDensityIsMadeAtItsOwnSpecsHeight() {
         startService()
         field()
+        val asked = ArrayList<android.util.Size>()
+        service.autofill.inflater = { _, size, done ->
+            asked += size
+            done(Stand(app, 120f))
+        }
         // the chips' height of the spec is not what the screen's density gives now (it changed between request and answer)
         val odd = (InlineAutofill.CHIP_HEIGHT_DP * density).toInt() + 17
-        service.onInlineSuggestionsResponse(response(2, odd))
+        assertTrue(service.onInlineSuggestionsResponse(response(2, odd)))
         idle()
-        layout()
-        // nothing behind these stand-ins, so no chip can be made: none shown, and the bar is the bar
+        assertEquals(List(2) { android.util.Size(ViewGroup.LayoutParams.WRAP_CONTENT, odd) }, asked)
+        assertTrue(service.autofill.shown)
+        // and a chip that cannot be made is left out, never a crash of the keyboard
+        service.autofill.inflater = { _, _, _ -> throw IllegalArgumentException("not within the spec") }
+        service.onInlineSuggestionsResponse(response(1, odd))
+        idle()
         assertFalse(service.autofill.shown)
-        assertFalse(strip.autofillShown)
     }
 
     @Test
-    fun anAnswerWhileTheBarIsCoveredIsTurnedDownSoTheServiceShowsItsOwnList() {
+    fun chipsThatArriveWhileTheBarIsCoveredShowWhenItIsFree() {
         startService()
         field()
         layout()
+        service.autofill.inflater = { _, _, done -> done(Stand(app, 120f)) }
         strip.toolbarItems = listOf(ToolbarItem(1, "Settings", R.drawable.ic_tb_toggle))
         strip.toolbarOpen = true
-        assertFalse(service.onInlineSuggestionsResponse(response(1, (InlineAutofill.CHIP_HEIGHT_DP * density).toInt())))
-        assertFalse(service.autofill.shown)
+        // the answer arrives while the toolbar is open: kept, not shown
+        assertTrue(service.onInlineSuggestionsResponse(response(1, (InlineAutofill.CHIP_HEIGHT_DP * density).toInt())))
+        idle()
+        layout()
+        assertTrue(service.autofill.shown, "kept")
+        assertEquals(View.GONE, row!!.visibility, "covered by the toolbar")
         strip.toolbarOpen = false
-        strip.setVoiceStatus(VoiceStripStatus("Listening", transcript = false))
-        assertFalse(service.onInlineSuggestionsResponse(response(1, (InlineAutofill.CHIP_HEIGHT_DP * density).toInt())))
-        strip.setVoiceStatus(null)
-        assertTrue(service.onInlineSuggestionsResponse(response(1, (InlineAutofill.CHIP_HEIGHT_DP * density).toInt())), "the bar is free")
+        idle()
+        layout()
+        assertEquals(View.VISIBLE, row!!.visibility, "shown once the toolbar is closed")
+        assertEquals(1, row!!.fitting)
+    }
+
+    @Test
+    fun theRequestIsAnsweredNoWhereChipsCannotHelp() {
+        startService()
+        val extras = uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)
+        // a field without a text editor (a spinner, a custom view): no keys, so nowhere for chips
+        startedInput(EditorInfo().apply { inputType = InputType.TYPE_NULL; packageName = "login.app" })
+        assertNull(service.onCreateInlineSuggestionsRequest(extras))
+        // a text field: chips
+        startedInput(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT; packageName = "login.app" })
+        assertNotNull(service.onCreateInlineSuggestionsRequest(extras))
+        prefs.inlineAutofill = false
+        idle()
+        assertNull(service.onCreateInlineSuggestionsRequest(extras), "off: no, at once")
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun withTalkBackBelowAndroid14TheServiceKeepsItsList() {
+        startService()
+        field()
+        val extras = uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)
+        assertNotNull(service.onCreateInlineSuggestionsRequest(extras))
+        val am = app.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+        shadowOf(am).setTouchExplorationEnabled(true)
+        assertNull(service.onCreateInlineSuggestionsRequest(extras))
+        shadowOf(am).setTouchExplorationEnabled(false)
+    }
+
+    @Test
+    fun withTalkBackFromAndroid14AndroidItselfKeepsTheList() {
+        // (from 14 Android does not ask a keyboard that does not declare touch exploration; Kaon does not check again)
+        startService()
+        field()
+        val am = app.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+        shadowOf(am).setTouchExplorationEnabled(true)
+        assertNotNull(service.onCreateInlineSuggestionsRequest(uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)))
+        shadowOf(am).setTouchExplorationEnabled(false)
+        assertNull(inputMethodAttribute(android.R.attr.supportsInlineSuggestionsWithTouchExploration))
+    }
+
+    @Test
+    fun theKeyboardsShortcutsAreNotOfferedWhileThePhoneIsLocked() {
+        startService()
+        val shortcuts = logic().shortcuts!!
+        val keyguard = app.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+        shadowOf(keyguard).setKeyguardLocked(false)
+        assertFalse(shortcuts.locked())
+        shadowOf(keyguard).setKeyguardLocked(true)
+        assertTrue(shortcuts.locked(), "the shortcuts ask the same lock as the personal details")
+        shadowOf(keyguard).setKeyguardLocked(false)
     }
 
     @Test

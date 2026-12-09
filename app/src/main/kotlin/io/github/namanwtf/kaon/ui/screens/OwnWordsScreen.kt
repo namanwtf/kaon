@@ -153,6 +153,8 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
     var origA by rememberSaveable { mutableStateOf("") }
     var origB by rememberSaveable { mutableStateOf("") }
     var origLanguage by rememberSaveable { mutableStateOf(OwnWords.ALL_LANGUAGES) }
+    // counts the editors opened: a save closes only the editor it was made in, not one opened while it was written
+    var editorSerial by rememberSaveable { mutableStateOf(0) }
     // the entry the user is being asked to remove (EDIT_NONE: none)
     var ask by rememberSaveable { mutableStateOf(EDIT_NONE) }
     var askA by rememberSaveable { mutableStateOf("") }
@@ -188,6 +190,8 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
     }
     fun openEditor(kind: String, a: String = "", b: String = "", language: String = OwnWords.ALL_LANGUAGES, original: Boolean = false) {
         edit = kind
+        editorSerial++
+        saving = false
         saveFailed = false
         fieldA = a
         fieldB = b
@@ -216,6 +220,8 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
     }
     val closeEditor = {
         edit = EDIT_NONE
+        editorSerial++
+        saving = false
         saveFailed = false
     }
     // the editor stays open, with what was typed, until the change is written; a failure is said in it
@@ -232,13 +238,16 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
         }
         saving = true
         saveFailed = false
+        val serial = editorSerial
         change(OwnMessage(R.string.ui_own_saved, name), block) { ok ->
-            saving = false
-            if (ok) {
-                edit = EDIT_NONE
-            } else {
-                saveFailed = true
-                message = null // said in the editor, where the user is looking
+            if (serial == editorSerial) {
+                saving = false
+                if (ok) {
+                    edit = EDIT_NONE
+                } else {
+                    saveFailed = true
+                    message = null // said in the editor, where the user is looking
+                }
             }
         }
     }
@@ -398,7 +407,7 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
         AlertDialog(
             onDismissRequest = { confirmAll = false },
             title = { Text(stringResource(R.string.ui_own_delete_all_title)) },
-            text = { Text(stringResource(R.string.ui_own_delete_all_body)) },
+            text = { Text(stringResource(if (failed) R.string.ui_own_delete_all_body_unread else R.string.ui_own_delete_all_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmAll = false

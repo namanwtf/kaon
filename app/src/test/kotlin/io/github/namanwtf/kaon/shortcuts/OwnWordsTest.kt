@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.shortcuts
 
 import io.github.namanwtf.kaon.shortcuts.OwnWords.Problem
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -23,12 +24,17 @@ class OwnWordsTest {
     }
 
     @Test
-    fun theTurkishIsMatchTheLatinOnes() {
+    fun theTurkishCapitalDottedIMatchesItsSmallI() {
         val iyi = TextShortcut("İyi", "İyi akşamlar")
         val own = OwnWords.of(listOf(iyi), emptyList())
-        for (typed in listOf("iyi", "İyi", "IYI", "ıyı", "İYİ")) assertEquals(iyi, own.shortcutFor("tr", typed), typed)
+        for (typed in listOf("iyi", "İyi", "İYİ")) assertEquals(iyi, own.shortcutFor("tr", typed), typed)
         assertEquals(OwnWords.key("iyi"), OwnWords.key("İYİ"))
-        assertEquals(Problem.DUPLICATE, own.checkShortcut(TextShortcut("iyi", "x")), "the same shortcut, the other i")
+        assertEquals(Problem.DUPLICATE, own.checkShortcut(TextShortcut("iyi", "x")), "the same shortcut, written with a capital İ")
+        // the dotless ı is another letter: "ıyı" is not "iyi"
+        assertNull(own.shortcutFor("tr", "ıyı"))
+        val kis = OwnWords.of(listOf(TextShortcut("kış", "winter")), emptyList())
+        assertNull(kis.shortcutFor("tr", "kiş"))
+        assertEquals("winter", kis.shortcutFor("tr", "KIŞ".lowercase(Locale.forLanguageTag("tr")))?.expansion)
     }
 
     @Test

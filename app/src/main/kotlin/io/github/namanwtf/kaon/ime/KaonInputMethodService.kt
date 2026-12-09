@@ -413,9 +413,39 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     // ---- autofill chips (Android 11+): the system asks how they should look, then hands them over; see InlineAutofill ----
 
+    /**
+     * Android asks this when a field the autofill service can fill starts input here (before [onStartInput] of that field), and
+     * the service's own list under the field waits for the answer, with no time limit. So it is answered first thing, with no
+     * other work: no (null, the service's list) when the setting is off, for a field without a text editor (TYPE_NULL: a
+     * spinner, a custom view; no keys, so nowhere for chips), and with TalkBack on below Android 14 (from 14 Android itself keeps
+     * the list for TalkBack, as method.xml does not declare touch exploration).
+     */
     @RequiresApi(Build.VERSION_CODES.R)
-    override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? =
-        autofill.request(uiExtras, prefs.inlineAutofill, theme, java.util.Locale.forLanguageTag(session.language().locale))
+    override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
+        if (!prefs.inlineAutofill) return null
+        val info = currentInputEditorInfo ?: return null
+        if (info.inputType and android.text.InputType.TYPE_MASK_CLASS == android.text.InputType.TYPE_NULL) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && touchExploring()) return null
+        return autofill.request(uiExtras, true, theme, java.util.Locale.forLanguageTag(session.language().locale))
+    }
+
+    private fun touchExploring(): Boolean =
+        (getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)?.isTouchExplorationEnabled == true
+
+    /**
+     * Whether the autofill chips step aside for the word being typed: only when the bar is shown and holds what they would hide
+     * (the word's auto-correction or the user's shortcut). Once aside for a word they stay aside until it is done, so they do
+     * not come and go as its correction does letter by letter. No allocation: this runs on every key.
+     */
+    private fun chipsStepAside(candidates: List<Candidate>): Boolean {
+        if (!logic.config.suggestions || !logic.isComposing) return false
+        if (autofill.stepAside) return true
+        for (i in candidates.indices) {
+            val c = candidates[i]
+            if (c.autoCorrect || c.kind == CandidateKind.SHORTCUT) return true
+        }
+        return false
+    }
 
     @RequiresApi(Build.VERSION_CODES.R)
     override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean = autofill.onResponse(response)
@@ -896,7 +926,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- InputLogic.Listener ----
 
     override fun onSuggestions(candidates: List<Candidate>) {
-        autofill.composing = logic.composingText.isNotEmpty() // autofill chips step aside while a word is typed
+        autofill.stepAside = chipsStepAside(candidates)
         strip?.setCandidates(candidates)
         // learned addresses and numbers also show in email and phone fields, where the strip is otherwise empty
         val p = candidates.any { it.kind == CandidateKind.PERSONAL }

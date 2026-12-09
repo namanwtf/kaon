@@ -51,11 +51,12 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
         private set
 
     /**
-     * A word is being typed: the chips step aside, so that the bar's suggestions and its auto-correction are seen, and come back
-     * when the word is done (the service sends new chips for what is typed, or none). Fields where words are not composed (a
-     * password, an email address, a number) keep their chips while typing.
+     * The bar holds something for the word being typed that the chips would hide (its auto-correction, or the user's shortcut):
+     * the chips step aside until the word is done, then come back (the service sends new chips for what is typed, or none).
+     * Set by the keyboard ([io.github.namanwtf.kaon.ime.KaonInputMethodService.onSuggestions]); in fields where nothing would be
+     * hidden (a password, a name, an address, suggestions off) the chips stay while typing.
      */
-    var composing = false
+    var stepAside = false
         set(value) {
             if (field == value) return
             field = value
@@ -142,29 +143,29 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
     }
 
     /**
-     * The service's answer, from [android.inputmethodservice.InputMethodService.onInlineSuggestionsResponse]: true when its
-     * chips will be on the bar. An empty answer takes the chips away (and gives the bar back to the suggestions). False, and no
-     * chips, while the bar cannot show them ([SuggestionStripView.autofillCovered]: an open toolbar, the voice status, the emoji
-     * search): the service then shows its own list under the field instead of nothing.
+     * The service's answer, from [android.inputmethodservice.InputMethodService.onInlineSuggestionsResponse]: true when it
+     * holds chips. An empty answer takes the chips away (and gives the bar back to the suggestions). Chips that arrive while
+     * something covers their place (an open toolbar, the voice status, the emoji search) are kept and shown once it is gone
+     * ([place]). (Android does not read the answer's value: it never brings back the service's own list.)
      */
     @RequiresApi(Build.VERSION_CODES.R)
     fun onResponse(response: InlineSuggestionsResponse): Boolean {
-        if (strip?.autofillCovered != false) {
-            clear()
-            return false
-        }
         val chips = response.inlineSuggestions.map { s ->
             Chip(s.info.isPinned) { done ->
                 // the size the spec of this very suggestion allows (the screen's density may have changed since the request);
                 // a chip that cannot be made is left out, never a crash of the keyboard
                 runCatching {
                     val size = Size(ViewGroup.LayoutParams.WRAP_CONTENT, s.info.inlinePresentationSpec.maxSize.height)
-                    s.inflate(context, size, context.mainExecutor) { v -> done(v) }
+                    val test = inflater
+                    if (test != null) test(s, size, done) else s.inflate(context, size, context.mainExecutor) { v -> done(v) }
                 }.onFailure { done(null) }
             }
         }
         return show(chips)
     }
+
+    /** Tests only: makes the view of one suggestion in place of the system, and sees the size asked for. */
+    internal var inflater: ((Any, Size, (View?) -> Unit) -> Unit)? = null
 
     /**
      * Shows [chips] (pinned ones first, at most [MAX_CHIPS]) once all their views are made; none takes the chips away. True when
@@ -215,7 +216,7 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
 
     /** Shows the chips held, or steps them aside while a word is typed. */
     private fun refresh() {
-        shown = views.isNotEmpty() && !composing
+        shown = views.isNotEmpty() && !stepAside
         strip?.autofillShown = shown
         place()
         onChanged()

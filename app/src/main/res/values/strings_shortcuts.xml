@@ -36,12 +36,13 @@
     <string name="ui_own_remove_body">Kaon will stop offering it. You can add it again at any time.</string>
     <string name="ui_own_removed">Removed %1$s.</string>
     <string name="ui_own_saved">Saved %1$s.</string>
-    <string name="ui_own_unreadable">Your words and shortcuts file could not be read. It is kept as it is: Delete all removes it so you can add new ones.</string>
+    <string name="ui_own_unreadable">Your words and shortcuts file could not be read. If you went back to an older Kaon, update it to read them again. Otherwise Delete all removes the file, and you can add new ones or import them from a backup.</string>
     <string name="ui_own_failed">Could not save the change. Try again.</string>
     <string name="ui_own_delete_all">Delete all your words and shortcuts</string>
     <string name="ui_own_delete_all_summary">Learned words stay. They have their own delete.</string>
     <string name="ui_own_delete_all_title">Delete all your words and shortcuts?</string>
     <string name="ui_own_delete_all_body">Every word and shortcut you added is removed from this phone. It cannot be undone.</string>
+    <string name="ui_own_delete_all_body_unread">Your words and shortcuts cannot be read right now, so they are not listed. This removes their file, with every word and shortcut in it, from this phone. It cannot be undone.</string>
     <string name="ui_own_delete_all_yes">Delete all</string>
     <string name="ui_own_cleared">Your words and shortcuts are deleted.</string>
     <string name="ui_own_problem_no_trigger">Type the shortcut.</string>

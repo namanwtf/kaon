@@ -1771,7 +1771,7 @@ class InputLogic(
         // the user's own shortcut comes first: its expansion takes the middle slot, and the word is never corrected into another
         // (after a backspace took an expansion back, it is still offered, but a space leaves the word as typed)
         val shortcut = shortcutFor(typed)
-        val bar = if (shortcut != null) shortcuts!!.onBar(typed, shortcut, result, SLOTS).let { b ->
+        val bar = if (shortcut != null) shortcuts!!.onBar(typed, shortcut, result, SLOTS, profile.multiLine).let { b ->
             if (typed == rejectedWord) b.map { if (it.autoCorrect) it.copy(autoCorrect = false) else it } else b
         } else result
         if (!keepStrip) {

@@ -219,7 +219,7 @@
     <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing: words, word pairs, the corrections you undid, email addresses, phone numbers and addresses, and your recent emoji and chosen skin tones. It cannot be undone.</string>
     <string name="ui_priv_clear_confirm_yes">Clear</string>
     <string name="ui_priv_export">Export learned words</string>
-    <string name="ui_priv_export_summary">Save them to a file you choose. The file is not encrypted: it holds the words you typed, the word pairs, your own corrections, the corrections you undid and the words and shortcuts you added in plain text, so keep it private. Email addresses, phone numbers and addresses are never exported.</string>
+    <string name="ui_priv_export_summary">Save them to a file you choose. The file is not encrypted: it holds the words you typed, the word pairs, your own corrections, the corrections you undid and the words and shortcuts you added in plain text, so keep it private. Email addresses, phone numbers and addresses are never exported. If the file of your words and shortcuts cannot be read, they are left out, and Kaon says so.</string>
     <string name="ui_priv_import">Import learned words</string>
     <string name="ui_priv_import_summary">Add words from a file you exported before.</string>
     <string name="ui_priv_not_available">Not available in this version yet.</string>
