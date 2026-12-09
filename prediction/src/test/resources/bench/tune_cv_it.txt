@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (it): 300 sentences drawn at random (seed 20261209) from Common Voice it, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Gioacchino Toma è stata dedicata una via residenziale del quartiere Vomero di Napoli.
+A destra è mostrato il colore verde olivastro.
+A differenza della serie animata, il videogioco attirò poco l'attenzione del pubblico.
+A dimostrazione che l'informatica non serve solo per simulare ma anche per sconvolgere pareri.
+A soli due anni, rimane orfano di madre.
+A temperatura e pressione ambiente si presenta come gas incolore, inodore e molto infiammabile.
+Al contempo si occupa con passione di dirigere la sua Accademia.
+Al suo interno, come suggerisce il nome, è situata la capitale irlandese Dublino.
+Alla storia passerà come l'ultimo concerto sostenuto dalla musicista.
+Anche i cambi erano prodotti dalla Casa anglo-tedesca.
+Anche i libri successivi hanno il medesimo trattamento.
+Anche le prestazioni dipendevano se era o meno installata la marmitta catalitica.
+Anche nella controfacciata è presente un ulteriore finestra.
+Appare, inoltre, buon conoscitore degli archivi pubblici e privati della città e della regione.
+As God as my witness, he is broken in half!
+Assai scarne sono le decorazioni parietali superstiti.
+Attorno all'età di cinque anni si è trasferito a Dublin nel Michigan.
+Attraverso ulteriori viaggi a Cuba e in Argentina, accresce la sua opera fotografica.
+Bayinnaung prese in mano le sorti del paese con la carica di reggente.
+Calzettoni rossi con inserti gialli.
+Ciò denota una tendenza psicologica maniacale che spesso denota depressione da parte del paziente.
+Collabora con il Corriere della Sera.
+Come altre malattie del metabolismo dei lipidi, l'ipercolesterolemia implica un rischio elevato di aterosclerosi.
+Come sposa di Ra-Horakhti, invece, compariva con il capo sormontato dal disco solare.
+Come suo fratello minore Owen, Deckard è un combattente sporco.
+Con Damien canta stabilmente anche Lisa Hannigan.
+Con essi, Quinn non scese mai in campo.
+Conquista anche l'amore di Gilda, che in realtà ha sempre provato qualcosa per lui.
+Consensi quasi unanimi invece per l'interpretazione di David Staller.
+Continuò a fare numerosi viaggi nel Medio Oriente, dipingendo e facendo numerose fotografie.
+Così il denaro ha incoraggiato sia a più gol e maggior fair play.
+Dei ventuno partiti, in sedici arrivarono al traguardo.
+Di conseguenza, le donne sono fisicamente perfette, mentre i maschi sono orribili creature bestiali.
+Di questo scherzo furono rese pubbliche solo due registrazioni.
+Diversi personaggi tentano di opporsi al dilagare di questa entità distruttiva.
+Dopo due mesi l'esercito ottomano aveva una grave carenza di cibo e munizioni.
+Dopo il congedo Fraser tornò nel Regno Unito.
+Dopo incontra una giovane donna diretta a Barcellona.
+Dopo la pace sposò la figlia di Masséna.
+E questa volta è la regina a opporsi vigorosamente.
+Ebbe almeno quattro figli: Hieronymus, Isabella, Catharina e Maria.
+Egli fece anche completare la fortezza di Hanau iniziata dal padre.
+Egli fu tra i trecento ufficiali generali che aderirono alla neocostituita Repubblica Sociale Italiana.
+Egli, quando finì il libro, andò a uccidersi, ma lì trovò Nami.
+Entrambe le foto furono prese nello stesso posto, all'ingresso del Dakota Building.
+Entrambe le lottatrici ottennero il riconoscimento Fight of the Night.
+Entrambi i lavori sono stati rappresentati anche in Italia.
+Era anche nipote del Cardinale de Bouillon.
+Era endemica di Réunion.
+Era il quarto figlio e terzo maschio di Benito Mussolini e Rachele Guidi.
+Era infatti basata sulla stessa piattaforma della Mitsubishi Carisma.
+Era inoltre possibile richiedere anche la trazione integrale.
+Era suddiviso in due parti.
+Era un amico di Johann Wolfgang von Goethe.
+Erano opere di gusto neoclassico e di soggetto mitologico o storico.
+Esempi di uffici complessi sono un dicastero o il governo.
+Esiste anche una versione femminile del torneo, la Svenska Cupen damer.
+Esso venne poi dedicato dai cristiani a San Martino Guerriero, nel V secolo.
+Ewa si dispera, ma non riesce a trovare le due figlie.
+Figlio di Edward Henderson, studiò presso il Dulwich College e la Dollar Academy.
+Fu anche presidente dell'Opera nazionale per gli orfani del terremoto Calabro-Siculo.
+Fu della famiglia dei Geppi.
+Fu il primo studente di origini australiane a conseguire il dottorato alla Oxford University.
+Fu la settima partecipazione di questo paese ai Giochi olimpici.
+Fu una principessa di Megara.
+Gli assoni rilasciano ormoni peptidici nel torrente capillare.
+Gli esemplari finora raccolti risalgono al Neogene.
+Ha lavorato per il prestigioso giornale Wiener Zeitung.
+Hai un momento, Dio?
+I Romani la occuparono poco dopo per breve tempo.
+I biofilm possono essere impiegati per fini utili.
+I browser non si utilizzano solo per navigare in internet.
+I dialetti confinanti sono solitamente mutualmente intelligibili, ma le varietà lontane no.
+I due ex sposini, finalmente riconciliati, si preparano ora a sposarsi una seconda volta.
+I due figli di Antonio, Pietro e Leonardo, ripartirono la famiglia in due diramazioni.
+I due si fermano e decidono di coprire la fuga del resto della compagnia.
+I finanziamenti furono trovati soprattutto a Milano.
+I missili e i mitragliatori vulcan di bordo si trovano sul lato destro.
+I primi modelli furono principalmente impiegati durante la prima guerra mondiale dagli statunitensi.
+I suoi discendenti si stabilirono a Ferrara; questo ramo risulta estinto.
+I suoi lineamenti si stagliavano fermi e regolari.
+Il campanaro si nutre di nettare, frutta e insetti.
+Il colore è brunastro con ventre scuro e cavità della bocca nera.
+Il complotto del senatore viene sventato e gli studenti tornano a casa.
+Il computo esclude le statistiche dei turni preliminari.
+Il controllo avviene solo tramite tasti di comando.
+Il dipinto fu destinato a decorare una sala del castello di Fontainebleau.
+Il disegno di copertina, uno zero stilizzato, è stato fatto da Allen.
+Il fagotto rappresenta le esperienze che un uomo si porta con sé.
+Il film fu prodotto dalla Jesse L. Lasky Feature Play Company.
+Il film venne poi interpretato da Harrison Ford.
+Il giocatore può anche incontrare e interagire con gli altri personaggi non giocabili.
+Il giorno seguente firmò con la squadra di allenamento dei Miami Dolphins.
+Il giro seguente Brambilla passò Lauda, portandosi al secondo posto.
+Il giudice Terranova non fece in tempo a intuire il pericolo.
+Il manoscritto iniziale si interrompe bruscamente.
+Il nome deriva da Stefano Antonio Morcelli, sacerdote lombardo di Chiari.
+Il nome deriva dalla città di Linares, in Spagna.
+Il padre ricevette l'ordine di recarsi in Aulide per partecipare alla guerra di Troia.
+Il paese fa parte della lista dei Paesi Meno Sviluppati, stilata dalle Nazioni Unite.
+Il reattore dunque, si trovava in una situazione molto instabile e pericolosa.
+Il ristorante chiuse poco dopo e il compositore riprese a comporre samba.
+Il singolo ha raggiunto la decima posizione nella classifica inglese Official Singles Chart.
+Il soffitto è costituito da una volta a crociera.
+Il suo abito sontuoso è di stoffa e pelliccia.
+Il tatto è il senso più importante per il feto.
+Il tema principale della canzone è il potere dell'amore universale.
+Il terminò l'attività sportiva.
+In Italia è trasmesso da Radio Flash Orizzonte.
+In alcune nazioni la gamma è riservata alle comunicazioni militari.
+In altri casi può essere una risorsa proprio contro queste tattiche.
+In ambito specificamente filologico spiccano soprattutto le cure dedicate alle opere di Pietro Bembo.
+In casa Sheffield si nasconde una celebrità convalescente dopo un intervento di chirurgia estetica.
+In questa fase, ha deciso di diventare a tempo pieno alpinista.
+In queste zone, le linee sono tra orizzontali e verticali.
+In realtà questa traslazione è sempre molto piccola, nell'ordine delle decine di centimetri.
+In seguito andò a vivere in Oriente con la moglie, probabilmente ad Antiochia.
+In seguito venne governata da Bonifacio marchese di Toscana e sua figlia Matilde.
+In seguito, si ritirò a vita eremitica in Egitto.
+In spagnolo è famosa inoltre la versione di Luis Miguel.
+In tale competizione si affrontano, solo squadre della stessa categoria.
+Infine Malammore, psicologicamente provato, spara un solo colpo a Maria Rita, uccidendola.
+Infine, ha anche cantato la sigla iniziale del manga, Bobobo-bo Bo-bobo.
+Inoltre Ottone aveva mostrato poco rispetto per i costumi locali.
+Inoltre ha giocato per la Costone Siena.
+Inoltre i lavoratori hanno diritto ad ottenere informazioni inerenti ain campi molto ampi.
+Inoltre la rendita minima sarà garantita da un fondo risparmi straordinario.
+Inoltre, venne chiusa la via ausiliare del viale Javier Pardo.
+Interessa il dipartimento dell'Alta Savoia ed il comune di Chamonix.
+Jesse Owens è il grande favorito.
+Jodie Foster e Harvey Keitel sono stati i presidenti onorari.
+Khalid si installò a Riad ed era sostenuto dalle truppe egiziane.
+L'accesso avveniva dal lato settentrionale.
+L'album diventò un grande successo della disco music.
+L'album è entrato in classifica in diversi Paesi.
+L'aspetto corpuscolare della luce fu confermato definitivamente dagli studi sperimentali di Arthur Holly Compton.
+L'aspetto generale rassomiglia molto a quello dei criceti.
+L'attrice che interpreta il ruolo di Melinda è Jennifer Love Hewitt.
+L'edificio, di costruzione novecentesca, è utilizzato dai conti Della Gherardesca per le sepolture.
+L'energia rigenerativa può essere richiamata anche al di fuori del ciclo rigenerativo.
+L'intera vita di Roswell Johnson si svolgerà lontana dal mondo dello spettacolo.
+L'opera, come si può già evidenziare dai suoi titoli, intende descrivere il mondo conosciuto.
+L'ultimo film su cui è apparso è Africa.
+L'università raggruppò questi studenti in diverse classi in base alla loro educazione ed esperienza.
+La città di Padova gli ha intitolato una via.
+La competizione si è svolta tutti i giorni dalla mattina al pomeriggio.
+La famiglia viveva quindi in condizione economiche molto difficili, dovendo contare sulla pubblica elemosina.
+La fermata era dotata in passato di servizi igienici.
+La grafica era affidata a Kam-pah, che precedentemente aveva lavorato per lo Smash Hits.
+La nuova famiglia è basata sulla Embraer E-Jet family che andrà a sostituire.
+La pole position è andata a Casey Stoner.
+La posizione della Serbia era simile a quella della Grecia.
+La prima maglia è bianca e rossa, calzoncini rossi e calzettoni bianchi.
+La sede municipale è però rimasta a Monticello Conte Otto.
+La serie ha ottenuto un responso negativo da parte della critica.
+La sicurezza alimentare di milioni di persone è dunque a rischio.
+La sintesi dell'eme ha luogo nel citoplasma e nel mitocondrio della cellula.
+La stazione è capolinea della ferrovia Piraineto-Punta Raisi, breve diramazione della ferrovia Palermo-Trapani.
+La stessa Eva scopre che Jimmy è l'ultimo discendente del barone.
+La storia di Santillana del Mar si identifica interamente con quella della Cantabria.
+La sua esaltazione dell'amore fraterno fu considerata fuori dal comune.
+La sua fanciullezza fu segnata da eventi prodigiosi, testimoni di una fede solida.
+La sua figura è collegata a re Artù.
+La tela definitiva è nella Galleria d'Arte Moderna di Bologna.
+Lasciava la moglie e due figli.
+Le atmosfere del film sono principalmente notturne, e posseggono una fotografia molto contrastata.
+Le capacità di volo variano a seconda della specie.
+Le dinamiche interne della Coalizione pan-verde sono diverse da quelle della Coalizione pan-azzurra.
+Le persone che sono interessate a entrambi i lati del rapporto sono chiamate switch.
+Le pinne impari erano dotate di grandi placche dorsali.
+Le stime ambientali fanno parte della valutazione.
+Le vincenti delle due semifinali disputano la finale.
+Lo spazio per i passeggeri posteriori era estremamente limitato.
+Lo splendore sembra provenire da una sorgente luminosa, compressa e diretta.
+Lo stato di conservazione delle mangrovie di questa ecoregione è estremamente variabile.
+Lui però si affeziona al pesce nonostante il disappunto della fidanzata.
+Lì riprese ad insegnare economia ed estimo.
+Lì, vinti dalla paura, finiscono per baciarsi.
+Ma Christian gli spara, fermando la sua fuga.
+Ma contemporaneamente, ancora giovinetto, inizia ad emerge la sua vocazione artistica.
+Ma un annuncio ufficiale della Bad Boy Records non vi fu.
+Maggie confessa a Lucy di aver baciato Parker, e viene espulsa dalle Kappa.
+Mantiene gli scudi degli Ayala e della famiglia Silva, rivali nella Toledo medievale.
+Max accetta di aiutarli...
+Molti brani saranno in seguito ri-registrati da un'altra formazione in versioni differenti dalle originali.
+Molti dei romanzi si svolgono in piccole cittadine rurali.
+Molti dei suoi studenti hanno vinto premi nelle più importanti competizioni internazionali.
+Molti paesi europei non richiedono ricette.
+Molto adattabile, è rinvenibile in una vasta tipologia di habitat.
+Morì pochi giorni dopo in Belgio.
+Nacque da Giovanna e Domenico Napoli, quartogenito di sette.
+Negli anni seguenti Eudossia divenne una figura importante presso la corte d'Aragona.
+Negli archivi statunitensi del Progetto Blue Book non c'è alcun riferimento all'avvistamento.
+Nei bambini l'osteomalacia si chiama rachitismo.
+Nei documenti restano poche tracce della sua reggenza di soli quattro anni.
+Nei primi decenni dell'Ottocento quasi tutta l'Europa aveva abolito l'utilizzo di questa pratica.
+Nel film Deodato interpreta un cannibale italiano, che in una scena mangia un uomo.
+Nel film fanno una breve apparizione alcuni autentici campioni di poker.
+Nell'inseguirli, Sylvia e Fane si scoprono vicendevolmente innamorati e li lasciano andare via.
+Nella capitale inglese ha studiato teatro presso il Drama Centre London.
+Nella lanterna si aprono otto monofore con arco a tutto sesto.
+Nessuna delle altre ville della zona possiede decorazioni simili.
+Nessuno di essi è stato pubblicato nel Regno Unito.
+Non mancano tuttavia esperienze per il piccolo e il grande schermo.
+Nonostante gli ostacoli, Tom riesce a vincere.
+Nonostante la struttura architettonica differente, l'ala ha ancora uno stile tardo-rinascimentale.
+Numerosi i suoi contributi sulla didattica dell'architettura.
+Oggi queste pianure dolcemente digradanti sono segnate da mese, basse colline e crateri sparsi.
+Ogni impianto venne perciò ubicato vicino o accanto a un fiume.
+Ognuno sperava di tenere la questione problematica al di fuori della campagna elettorale.
+Partecipò al dibattito culturale battendosi per il nuovo come categoria estetica assoluta.
+Parti del suo territorio sono comprese nei confini della contea di Bexar.
+Pascal però riprende con sé la figlia con il bambino, dopo un certo tempo.
+Per Walcott è il quarto lancio della sua giovane carriera oltre gli ottanta metri.
+Per ovviare al problema, l'azienda costruttrice ricorse ad una parziale riprogettazione di alcuni particolari.
+Per sbaglio, però, Homer inizia la corsa sulla rampa e decolla.
+Per tale ragione, non sono possibili ulteriori ampliamenti.
+Piogge intense e violente a volte con grandine.
+Più volte fu sospesa e il suo lavoro interrotto da controlli e censura.
+Poteva ospitare dodicimila fedeli.
+Precisamente si sono esibiti a Cosenza, Bari, Roma, Firenze e Milano.
+Presenta una porta ormai completamente murata, che doveva dare accesso alle stanze del romitorio.
+Quattro anni dopo ad vinse quattro medaglie di bronzo.
+Quest'impostazione stilistica sarebbe stata poi abbandonata nel passaggio dalla seconda alla terza generazione.
+Quest'ultima particolarità è più costante rispetto alle due precedenti.
+Questa cavità articolata ha sia funzione digestiva che vascolare, come per gli Cnidari.
+Questa gara è il corso di mezza maratona più veloce al mondo.
+Questa parte della regione slesiana era stata quella meno affetta nei secoli dalla germanizzazione.
+Questa pianta è di difficile determinazione.
+Questa unità era formata interamente da piloti donna.
+Questo disco è l'ultimo pubblicato da Frank Sinatra prima del suo temporaneo ritiro.
+Qui frequenta il liceo e l'università, specializzandosi in lingue straniere.
+Ricoprì ruoli amministrativi apicali per Comit, Assicurazioni Generali e altre imprese.
+Savoy pubblicizzò la scoperta alla stampa ponendola come sua.
+Schuester si riuniscono tutti i membri del vecchio Glee club.
+Scrive opere teatrali presentate al teatro comunale di Teramo.
+Secoli dopo, è entrato a far parte dello spazio controllato dagli Smoke Jaguar.
+Segue una lista degli sponsor del torneo.
+Si notava nei suoi scritti l'influenza di Alphonse Daudet e di George Sand.
+Si riconoscono tre larghe categorie di distribuzione spaziale: uniforme, casuale e a gruppi.
+Si riscontra soprattutto nei batteri, mentre negli eucarioti viene usata l'ossidasi ossigeno-dipendente.
+Si tratta di un tipo particolare di fobia sociale.
+Si trattava comunque di soluzioni estemporanee, limitate alla permanenza nei particolari teatri coloniali.
+Si usarono pure striscioni, trainati da altri aerei, per esercitarsi nelle formazioni di attacco.
+Si è potuto così stabilire che si tratta di un asteroide binario.
+Smith era a New York, in quel momento e ha in sostituito Curry.
+Solitamente si svolge l'ultima settimana di aprile.
+Sono abbastanza semplici, di forma quadrata con portici ad arcate.
+Sono presenti delle macchie bianche ben definite sopra ogni occhio e dietro ogni orecchio.
+Sono presenti tutti i mostri dei precedenti capitoli e altri nuovi.
+Sono utilizzate fresche, o possono essere congelate ed usate in un secondo tempo.
+Sopra il protiro poggiano due lesene composite che sorreggono un frontone spezzato triangolare.
+Souza ha fatto coppia con Víctor Estrella.
+Specchi d'acqua di dimensioni ancora minori sono comuni in tutta la zona.
+Sposata con l'attore Raymond Hawthorne, è madre delle attrici Sophia ed Emmeline Hawthorne.
+Successivamente divenne professore di diritto e metafisica all'Università di Basilea.
+Successivamente è stata impiegata per molti altri usi.
+Successivamente, si procedette con l'ordine del giorno.
+Suo fratello maggiore Pedro era anch'egli calciatore.
+Suoi fratelli furono Maria Isabella, Laura, Francesco Maria, Galeotto, Virginia, Fulvia, Giovanni e Alessandro.
+Tale processo evolutivo è in fase iniziale alle Grazie.
+Tale risultato è noto come teorema della base di Hilbert.
+Testi e musiche dei Casinò Royale, eccetto dove indicato.
+Tuttavia la crisi finanziaria ha portato ad una sospensione dei lavori.
+Tuttavia sua madre la difese fermamente.
+Tuttavia vi sono, alcuni saponi da barba in crema.
+Tuttavia, l'esercito non nacque dal nulla.
+Tutte le didascalie devono essere lette da sinistra a destra.
+Un ampio studio di Jolly e al.
+Un anno dopo fu eletto rappresentante della contea di Independence alla decima assemblea generale.
+Un anno dopo lasciò la Segreteria di Stato.
+Un esempio analogo è costituito dal giubbotto antiproiettile che segue il medesimo principio.
+Un fratello fu operaio tessile e una sorella sposò un barbiere.
+Un parroco coadiuvato era preposto alla cura dei fedeli.
+Un piccolo paese del Texas viene assalito da una moltitudine di pipistrelli, insolitamente aggressivi.
+Un'altra donna ha dichiarato di aver subito un simile trattamento per due settimane consecutive.
+Un'ulteriore distinzione è quella tra fratture fisiologiche e patologiche.
+Unico varco centrale con portale sormontato da finestra.
+Viaggia sempre insieme a Lucciola, il suo unico amico.
+Vicenza grazie al gol di Giuliano Fiorini.
+Victoria ha lavorato per alcuni anni nella gioielleria di sua madre.
+Viene anche tracciata la strada per superarle, ovvero quella indicata da Dio.
+Viene scelto con la prima chiamata assoluta dai Dallas Mavericks.
+Voglio interpretare tutti i diversi tipi di personaggi e spero di continuare a farlo.
+Vorrebbe coinvolgere Jake nel progetto, ma il ragazzo non mostra molto entusiasmo...
+Wishart propone alla ragazza un altro dei suoi nipoti ma lei decide di andarsene.
+È autore di circa trenta pubblicazioni scientifiche.
+È composta da due linee.
+È divisa in ventuno rajon e cinque città.
+È il capoluogo della Contea di Orange.
+È il primo gioco in assoluto a fare parte della collana Games for Windows.
+È il primo partito in Libano che si concentra principalmente sulla politica verde.
+È largamente utilizzato nei grandi cantieri di infrastrutture viarie.
+È sepolto al Cimitero di Trespiano.
+È sepolto nel City Cemetery di Derry.
+È stata scoperta sugli Harrow Peaks nella Terra della regina Victoria in Antartide.
+È stato inoltre compositore e scrittore di romanzi.
+È un esterno sinistro.
+È un thriller sociologico ricco di inquietanti prospettive sul futuro dell'umanità.
+È uno dei complessi religiosi costruiti in Montenegro nel medioevo.

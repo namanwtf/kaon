@@ -13,17 +13,32 @@ import java.text.Normalizer
  * never waits ([KdicDictionaries.peek], [UserDictionaryStore.dictionaryNow]); with the dictionary not in memory yet there is
  * no context and the swipe decodes as before. Reads only; nothing is learned or kept here. The keyboard does not ask at all in
  * incognito fields, fields that ask for no suggestions or no personalised learning (`SwipeTypingController.contextAllowed`).
+ *
+ * With "Next-word suggestions from the new language data" off ([nextWordData] false) the pairs are those of 0.1.16, as on the
+ * strip ([KdicDictionaries.forNextWordData]): English its own, Hinglish its pairs of 0.1.16 (once the keyboard has read them,
+ * [KdicDictionaries.olderPairsNow]; until then none), the other languages none. The user's own pairs count either way.
  */
 class SwipeContextSource(
     private val dictionaries: KdicDictionaries,
     private val store: UserDictionaryStore?,
     private val params: SwipeContextPrior.Params = SwipeContextPrior.Params(),
+    private val nextWordData: () -> Boolean = { true },
 ) {
     /** The prior for a word swiped after [previous] (null: at the start of a sentence or field), or null if nothing is known. */
     fun priorFor(languageId: String, previous: String?): SwipePrior? {
         val dict = dictionaries.peek(languageId) ?: return null
         val prev = previous?.let { normalisePrevious(nfc(it)) }?.takeIf { it.isNotEmpty() }?.lowercase(dict.locale)
-        val followers = if (prev == null) dict.sentenceStarters() else dict.followersOf(prev)
+        val on = nextWordData()
+        val pairs = when {
+            KdicDictionaries.usesNewPairs(languageId, on) -> dict
+            KdicDictionaries.languageOf(languageId) in KdicDictionaries.OLDER_PAIRS -> dictionaries.olderPairsNow(dict)
+            else -> null
+        }
+        val followers = when {
+            pairs == null -> emptyList()
+            prev == null -> pairs.sentenceStarters()
+            else -> pairs.followersOf(prev)
+        }
         val user = store?.dictionaryNow(KdicDictionaries.languageOf(languageId))
         // every learned follower of the word: the share of each is over all of them
         val userPairs = user?.followerWeights(prev.orEmpty()).orEmpty()

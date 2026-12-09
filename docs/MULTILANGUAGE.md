@@ -317,7 +317,9 @@ word pairs in the language judgement (`pairWeight` 0).
 ## Known limits
 
 * At most three languages, and one alphabet at a time.
-* Only English and Hinglish have next-word data; Spanish, French and German next words come from the user's own typing.
+* With "Next-word suggestions from the new language data" off, only English and Hinglish have next-word data, and the next
+  words of the other languages come from the user's own typing; on (the default), every language with a table below has its
+  own ("Next-word data of every language"). The results above were measured before those tables.
 * A word that is spelled the same in two languages ("come", "sale", "pain") is judged by the sentence; at the start of a
   sentence the layout's language leads.
 * A typo of one language that is a real word of another is left alone when it is about as likely as the correction
@@ -334,3 +336,26 @@ word pairs in the language judgement (`pairWeight` 0).
 * Contractions of other languages ("cest" -> "c'est") are not added; the French dictionary has no elided forms.
 * Emoji keywords exist only for English.
 * Turning the setting on or off takes effect from the next field the keyboard opens in.
+
+## Next-word data of every language
+
+Until 0.1.15 only English and Hinglish had a table of word pairs, so the other languages offered next words only from what the
+user had typed before. Every shipped language with enough openly licensed text now has one (all but Malay and Filipino):
+counted in Mozilla Common Voice sentences (CC0) and, where those are few, Universal Dependencies treebanks (CC BY-SA 4.0), with
+the same rules as English (no offensive, sexual or identity word is ever offered unprompted) and more: no word of violence,
+death or weapons, and no name of a person, party or ethnic group (a hand-written list for every language and, where the
+text has capitals, any word it mostly capitalises, and after a first name any word it capitalises half the time), is offered
+as a next word or sentence start; they still complete when typed. Words of religion, ethnic group or party get no next
+words either, words of death, injury, weapons, crime, courts and the intimate body follow only one another, and a pair seen only in Wikipedia, parliament, news or scripture text is offered
+only when its next word is one of the language's most frequent (`tools/dicts/curated/sensitive_langs.txt`). How they are built, their
+sources and sizes: `tools/dicts/README.md` (step 7b) and `tools/dicts/ngrams/README.md`; what they do on held-out text:
+docs/BENCHMARK.md ("Every language" and "Next-word data per language"). This is data only: the engine reads these tables
+exactly as it reads the English one. With nothing typed, the flick-up keys of these languages show the followers of the previous word
+(or the sentence starters) that make up at least 2 % of what follows it first and the language's most frequent words on the keys the table leaves empty, so they are
+never empty after a word the table does not know. *Next-word suggestions from the new language data* (Settings, Typing, on
+by default) off makes these languages read no pairs at all: the strip after a space, the ranking of suggestions and the flick-up
+keys are exactly those of 0.1.15 (the engine is built on the dictionary without its pair section, `KdicDictionary.withoutPairs`;
+`NextWordDataSettingTest`, `FlickFollowPreviousTest`). Hinglish had pairs before and the new data changed them: off, it reads
+its pairs of 0.1.16 (`assets/dicts/older/hi-latn.kdp`, `KdicDictionaries.olderPairs`, less seven violent pairs). English uses its
+pairs either way. With several languages typed at once, each language of the mix reads its pairs
+by the same rule, on the bar and on the flick-up keys.

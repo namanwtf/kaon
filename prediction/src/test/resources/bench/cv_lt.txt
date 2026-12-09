@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (lt): 300 sentences drawn at random (seed 20261208) from Common Voice lt, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A lygoje žaidė dvi rungtynes.
+Albumas buvo parduotas didesniu nei septynių milijonų tiražu.
+Albumas sulaukė didžiulio kritikų pripažinimo ir pateko į daugelį geriausių metų albumų dešimtukų.
+Anga garsėjo savo prekyba ir turtais.
+Anksčiau kaimas priklausė Šilutės rajonui.
+Antrojo pasaulinio karo metais baigė Naujosios Vilnios gimnaziją.
+Antrosios kartos lėliukės žiemoja.
+Apdovanotas Klaipėdos išvadavimo medaliu.
+Apdovanotas pirmojo laipsnio Laisvės kovos kryžiumi.
+Apie filosofo biografiją žinoma tik iš nuotrupų.
+Apie šešerius metus vargonininkavo ir vadovavo chorui Prienuose.
+Apylinkės pasižymi vaizdingais paplūdimiais.
+Apylinkėse yra žemyninės kopos.
+Atlaidų metu teikiamas Sutvirtinimo sakramentas.
+Atskiros mažosios šeimos lengvai persikrausto į naujus namus.
+Atstovavo Lietuvai Europos jaunių ir Europos moterų čempionatuose.
+Auga pavieniui arba grupelėmis po kelis ar keliolika individų.
+Baigė Pietų Kalifornijos universiteto Kino ir televizijos mokyklą.
+Baigė Raguviškių pradinę mokyklą.
+Baigė Saločių vidurinę mokyklą.
+Bankas atskaitingas valdybai ir gubernatoriui.
+Bendrovei priklauso trečias didžiausias aukso rezervas pasaulyje šešiose aukso kasyklose.
+Bent penkiuose įrašuose paminėta Deno karinė veikla pietinėje Palestinoje.
+Beveik kiekviename Lietuvos miestelyje veikė žydų liaudies bankai.
+Bibliografijos skyrius bibliotekoje laikytas prestižiniu.
+Buvo minimas istoriniuose šaltiniuose nuo V amžiaus.
+Būdamas jaunuolis Dionisas buvo nepaprastai patrauklus.
+Būna užšalusi nuo spalio pabaigos ar lapkričio pradžios iki gegužės.
+Centras vykdo projektus Rytų partnerystės šalyse.
+Cukraus gamyba rėmėsi vergų darbu.
+Dabar bazėje įsikūrusios Tailando karališkosios oro pajėgos.
+Dailininko darbų yra prestižiniuose interjeruose Lietuvoje ir užsienyje.
+Dalyvauja žemesniųjų divizionų pirmenybėse.
+Daug kur išlikusi viduramžiška architektūra.
+Daug metų vadovauja mokyklos akordeonų orkestrui.
+Daugeliu atveju pusiasalis geologine prasme sudaro vieną visumą su žemynu.
+Daugiausia paplitę arktinių vandenų gelmėse.
+Daugiausia į sukilėlius pereidavo valstiečių.
+Didžiausią įtaką Taino indėnai padarė Jamaikos kalbai ir virtuvei.
+Didžioji dalis gyventojų yra turkai.
+Diena ateina po aušros.
+Domėjosi ir baltų kalbomis.
+Driekiasi tarp Mergelių salų šiaurėje ir Trinidado pietuose.
+Dryžiai kai kur gali pereiti į dėmes.
+Dvarvietėje stovi ne dvaro laikotarpio gyvenamieji namai.
+Dženė ir Amsterdamas kartu išvyksta iš miesto.
+Eiliniai Tarybos posėdžiai rengiami ne rečiau kaip keturis kartus per metus.
+Emma su džiaugsmu priėmė pasiūlymą įgarsinti vieną iš šio animacinio filmo herojų.
+Etiopija yra federalinė parlamentinė respublika.
+Festivalio metu žiūrovai gyvena palapinių miestelyje.
+Fotografavo rentgeno juostoje tremtinių ir vietinių gyventojų gyvenimą.
+Galiausiai balsai toje valstijoje buvo perskaičiuoti.
+Geltona trama paspaudus ar perpjovus iškart nusidažo tamsiai mėlyna arba juosvai mėlyna spalva.
+Geriausiai įkūnijo baroko stilistiką freskų technikoje.
+Grindų dangai panaudotos dviejų spalvų keraminės plytelės su ornamentuotu apvadu visu patalpos perimetru.
+Grįžęs į Ignaliną toliau dirbo ryšių mazge.
+Gyvena didžiojoje Europos dalyje ir Sibire.
+Gyvena kalnų spygliuočių miškuose.
+Gyvenamųjų namų fasadai turėjo būti atsukti į turgaus ar gatvės pusę.
+Gyvenvietė įsikūrusi vaizdingose Sartų regioninio parko apylinkėse.
+Imperijos nuosmukiu netruko pasinaudoti kaimynai.
+Izraelio pirmieji pasirinkimai buvo renkami Izraelio transliavimo tarnybos.
+Iš jų metalo liekanų nulietas vienas ir jis buvo pakabintas laikinoje varpinėje šventoriuje.
+Iš kitų pusių piliakalnį juosia pelkėtas Krašuonos upelio slėnis.
+Iš pietų skalauja Gvinėjos įlanka.
+Iš po skydo išteka mėlynomis ir baltomis banguotomis juostomis pavaizduota upė.
+Iš rytų pusės aplenkia Druskininkus.
+Iš senųjų stalo žaidimų dabar plačiausiai žaidžiami šachmatai ir go.
+Iš ten Augustavo kanalu grįžti į Augustavą.
+Iš vakarų skalauja Adrijos jūra.
+Iš čia savu ruožtu pateko į krikščionybę.
+Išteka iš didžiausio šalies ežero Mjosos pietinio galo.
+Jam pavyko sustabdyti deportaciją.
+Jam taip pat padeda gabi advokatė.
+Jame daug naudojamas sintezatorius.
+Jame šoka įvairių profesijų žmonės.
+Jau namuose radijas praneša ir jų pavardes.
+Jaunystėje per avariją patyrė sunkią traumą.
+Ji apima buvusio Kartenos valsčiaus teritorijos centrinę dalį.
+Jie buvo panaudoti per Šešių dienų karą.
+Jie formavosi dabartinio Benino miesto teritorijoje.
+Jie sukūrė istorinę to paties pavadinimo karalystę.
+Jie turi keturias dukras.
+Jie yra chemiškai atsparūs.
+Jie čia kėlėsi trūkstant žemių lygumose.
+Jiems talkino atsargos kapitonas Zigmas Jurevičius.
+Jis dažnai siejamas su Afrodite.
+Jis gali būti sekundės arba netgi dešimties ir daugiau minučių trukmės.
+Jis nebuvo tarp pagrindinių Aleksandro karvedžių ir iki Aleksandro mirties minimas retai.
+Jis nutraukė sutartį ir pabėgo.
+Jis pradėjo garsėti tarptautiniu mastu.
+Jis prisidėjo prie eilės Stepheno Kingo ir Thomas Harris romanų ekranizacijų.
+Jis yra pasaulio motociklų čempiono Valentino Rossi tėvas.
+Jo skulptūrose svarbus drabužių vaizdavimas.
+Jo tėvai buvo slidininkai.
+Jo tėvas buvo darbininkas iš San Tomė ir Prinsipės.
+Jo vadovaujama partija pasuko demokratinio socializmo keliu.
+Jo veiklą prižiūri Grenlandijos aplinkos ministerija.
+Joje vyko garsūs šv.
+Jos pradžia vadinama ekspozicija.
+Jos priklauso romanų kalbų grupei.
+Jos šiaurės vakarine papėde eina kaimo keliukas.
+Juo tampa miesto ar rajono žymūs veikėjas ar verslininkas.
+Jūros pakrantėje yra Australijos Mausono ir Deiviso antarktinės stotys.
+Jų buveines naikina žemės ūkio plėtra ir miškų kirtimas.
+Jų ir delegacijos vadovo išlaikymo išlaidas apmoka turnyro šeimininkai.
+Kai kuriose srityse plito aukso dirbiniai.
+Kaime yra dvejos neveikiančios kapinės.
+Kaime yra seniausia sentikių bendruomenė Vilniaus krašte.
+Kaip kompozitorius daugiausiai reiškėsi po Antrojo pasaulinio karo.
+Kalnagūbriai spinduliškai nusidriekę į pietvakarius nuo Hindukušo.
+Kalno viršūnėje pastatytas pagrindinis šalies televizijos retransliatorius.
+Karališkajam laivynui siunčiami eskortiniai lėktuvnešiai būdavo pritaikomi Karališkojo laivyno tradicijoms.
+Karo metais dėstė Telšių kunigų seminarijoje.
+Kauno bažnytinė provincija yra pati didžiausia šalyje.
+Ketvirtfinaliuose kovos buvo atkaklios.
+Kieme stovėjo arklidės ir ratinė.
+Kitose šalyse tai yra paskutinė savaitės diena.
+Klaipėdos rajono savivaldybės Baltijos jūros ir Kuršių marių kranto linija mažai vingiuota.
+Kolumbijos universitete suteiktas daktaro laipsnis.
+Komandiniame fechtavime špagomis medalių nepelnė.
+Kompiuterio pagalba jos yra užrašomos ir iš gaunamų duomenų galima spręsti apie smegenų veiklą.
+Kriauklė virš skydo simbolizuoja įvairų salyno jūrinį gyvenimą.
+Krymo totoriai atsirado kaip tauta Krymo chanato laikais.
+Kumykų kaimai suplanuoti horizontaliai.
+Labai greitai iš niekam nežinomo nusikaltėlio jis tapo beveik kultiniu gangsteriu.
+Labiausiai paplitę buvo Italijoje.
+Laidotuvių išvakarėse buvo atidaryta foto paroda.
+Liaudies komisarų tarybos pirmininku išrinktas Mečys Gedvilas.
+Lichtenšteinas buvo pirmojo Berlyno zoologijos sodo iniciatorius ir direktorius.
+Lietuvos nusipelnęs mokslo veikėjas.
+Lietuvos žurnalistų sąjungos ir Tautodailininkų sąjungos narys.
+Liumjerai greitai tapo pagrindiniais kino gamintojais Europoje.
+Maiklas lieka sėdėti vienas savo namuose prie ežero.
+Maršalo Europos saugumo tyrimų centras.
+Maskvos universitetas jo nepriėmė.
+Mauderodės spaustuvė per Antrąjį pasaulinį karą sunaikinta.
+Mergelės Marijos tarnaičių kongregacijos vienuolynas.
+Midus gaminamas ir vartojamas jau nuo senų laikų.
+Mieste veikia keli universitetai.
+Mičigano universitete baigė architektūros specialybę.
+Mokėsi Priekulės vidurinėje mokykloje.
+Mokėsi Purvynės pradinėje ir Antalieptės vidurinėje mokyklose.
+Namuose geltoni marškinėliai ir mėlyni šortai.
+Natūraliai auga vakarų ir centrinėje Afrikoje.
+Naujosios Kaledonijos varna pasižymi labai tamsiu juodu atspalviu.
+Netrukus po to Bavarijos Alpėse ant kalvos jis ėmėsi statyti šią nuostabią pilį.
+Nugara tamsiai ruda su juodų plaukų priemaiša.
+Nuo jaunystės susižavėjo šachmatais.
+Nuo to laiko miestas visada buvo popiežiaus pusėje.
+Nuosavybės ir Lietuvos nepriklausomybės šalininkas.
+Nuotraukas parengė fotografas Kęstutis Stoškus.
+Omaras nuolatos seka jų karštais pėdsakais.
+Oskaras Koršunovas režisavo kitų autorių parašytus kūrinius.
+Pagal mitą Medūza iš pradžių buvusi graži moteris.
+Pagal talpą yra trečias stadionas šalyje.
+Pagrindinis kelias per Lapes.
+Pakistanas yra ir didžiausias šalies ekonominės pagalbos donoras.
+Palaidotas Paryžiaus Monmartro kapinėse.
+Palaidotas Trakų Vokės koplyčioje.
+Pamatas su tašytų akmenų mūro cokoliu.
+Panaši pavadinimo kilmės istorija yra ir nikelio.
+Panašus ginklas kalis būdingas Pietų Filipinams.
+Paplitusios jūrų gelmėse prie Japonijos.
+Parke saugoma unikali kalnų gamta.
+Pasauliui prasidėjo Aukso amžius.
+Pasibaigus sezonui Rafa su klubu pasirašė naują trejų metų trukmės kontraktą.
+Pateko į Trečią lygą.
+Patyrusio programuotojo rankose tai labai efektyvus metodas.
+Per Pirmąjį pasaulinį karą buvo apgriauti bažnyčios bokštai.
+Per kaimą teka Nevėžis.
+Per savo gyvenimą parašė kelias dešimtis knygų.
+Per savo penkerių metų kadenciją nebuvo ypatingai pasižymėjęs.
+Pietuose stačiais skardžiais leidžiasi į vandenyną.
+Piliakalnis įrengtas Neries kairiojo kranto aukštumos kyšulyje.
+Piliakalnis įrengtas aukštumos kyšulyje tarp griovų į Virintos slėnį.
+Pirmojo pasaulinio karo metu dalyvavo kovose prieš austrus ir vokiečius.
+Pirmuoju katedros vedėju buvo doc.
+Pirmąją knygą Lietuvoje rusėnų kalba išspausdino Pranciškus Skorina.
+Po Antrojo pasaulinio karo atsidūrusi Lietuvoje išmoko lietuvių kalbą.
+Po Antrojo pasaulinio karo dvare įsikūrė Liberiškio tarybinis ūkis.
+Po Antrojo pasaulinio karo kaimas ir dvaras išnyko.
+Po jaunais medeliais iki šiol išsilaikė pieviniai augalai.
+Po pratybų visą mėnesį iki filmavimo pradžios grupė kartu gyveno Jodorowsky namuose.
+Po to miestas nebeatsigavo.
+Pradžioje daugelis tyrėjų tvirtino pastebėję reiškinį naudodamiesi astronominiais matavimų metodais.
+Prakritė suteikianti žinių apie polinkį į tam tikras ligas.
+Prie sodo veikia Šiaulių universiteto Botanikos sodo draugų klubas.
+Prinoksta rugsėjo mėnesį ir netrukus nukrenta.
+Prof. Augustas Leskynas paskatino domėtis lietuvių etnologija.
+Raitoji artilerija paprastai buvo kavalerijos dalinių dalis.
+Randama iberų kultūros liekanų.
+Raudonas kryžius pirmą kartą panaudotas kryžiaus žygiuose ir yra vienas seniausių Anglijos simbolių.
+Reikėjo dar gauti Lenkijos sutikimą.
+Reunjono sala priklauso Prancūzijos užjūrio regionui.
+Rokiškio aukštesniosios pedagoginės mokyklos dėstytojas.
+Rūšies paplitimas ir populiacija nėra iki galo ištirta.
+Sampilų pagrindus juosia grioviai.
+Senovės Egipto palikimas domino arabų mokslininkus.
+Sidabro medalį pirmą kartą iškovojusi kaunietė Salomėja Zaksaitė surinko pustaškiu mažiau.
+Silicis yra šiuolaikinės elektronikos pramonės pagrindas.
+Skelbė Romos vyskupo viršenybę kitų vyskupų atžvilgiu.
+Skersinės fleitos yra naudojamos bene dažniausiai.
+Sklypą papuošė ir akmeniniai Gediminaičių stulpai.
+Sovietinės okupacijos metais daugėjo instituto darbuotojų.
+Sovietmečiu bareljefai buvo nuplėšti ir sunaikinti.
+Sprendimą priima vyriausybė ir jis turi būti išspausdintas oficialioje Rumunijos žiniasklaidoje.
+Statė sieną Dalmatijoje ir dirbo Graikijos Chijo saloje.
+Stogo galuose pastatyti bokšteliai.
+Su bendraminčiais buvo subūręs jaunimo estrados ansamblį.
+Su savimi visada nešiojosi keturis pistoletus.
+Sudaro sujungtų namų eiles.
+Svarbiausia laikoma pirmoji kategorija.
+Svarbiausius darbus atliko Varšuvos dailininkai.
+Tada aplinkui Semą ima rinktis vaikai ir reikalauja pasekti jiems pasaką.
+Tai buvo pirmasis Holivudo pramogų ir prekybos dienraštis.
+Tai daugiausia gyventojų turinti šalies muchafaza.
+Tai pirmasis istorijoje filmas sukurtas kompiuteriu.
+Tai vienas iš galimų Fermi paradokso paaiškinimų.
+Tai vienas iš nedaugelio išlikusių tarpukario laikotarpio statybos vandentiekio bokštų Lietuvoje.
+Tai visų kraštinių ilgių suma.
+Taip pat gali sukurti energiją fermentacijos būdu.
+Taip pat gerą prognozę lemia ilgiau trunkanti remisija.
+Taip pat mokėsi Žiuljano akademijoje.
+Tais pačiais metais laimėta pasaulio taurė.
+Takelį prodiusavo The Invisible Men ir Parker and James.
+Tačiau ir bandymą karinėmis priemonėmis atsiskyrimą sustabdyti jis laikė nelegaliu.
+Tačiau jam niekada neteko žaisti mačo dėl pasaulio čempiono vardo.
+Teka rytų kryptimi per Kolymos žemumą.
+Ten lankė tarptautinę mokyklą.
+Ten įstojo į pranciškonų ordiną.
+The Cure taip pat pradėjo kurti savo unikalų gotikinį skambesį.
+Tikintieji priklausė Širvintos evangelikų liuteronų parapijai.
+Tobulinosi Minsko ir Maskvos universitetuose.
+Todėl jos istorija yra visos Bengalijos istorija.
+Todėl pirmame paieškos sistemos puslapyje randami labiausiai cituojami dokumentai.
+Tokių automobilių buvo pagaminta aštuoniolika.
+Tos dvi imperijos klestėjo vienu metu.
+Trečio rango laivo vadas paprasta būna trečio rango kapitonas.
+Tuo metu Jėzus buvo pririštas prie stulpo ir vainikuotas erškėčių vainiku.
+Tuo pat metu menininko žinomumas užsienyje tik augo.
+Turnyro nugalėtoja išsisprendė priešpaskutiniame rate.
+Tą pačią dieną Rusijos karinis laivynas pradėjo karines pratybas Kaliningrade.
+Tėbai atsisakė ketinimų užimti Peloponesą.
+Upė įteka į Bebro upę.
+Upės žiotyse įkurtas Čagreso miestas tapo svarbiu uostu.
+Užima Pakaspijo žemumos rytus.
+Užpakalinė jo dalis be kylio.
+Vaisiakūniai suaugę po kelis ir sudaro skrotelės pavidalo telkinius.
+Vaisiaus vystymąsi gimdoje veikia keli faktoriai.
+Vakaruose išteka upelis Verknės upės link.
+Viduramžiais spynų gaminimu garsėjo Niurnbergo kalviai.
+Vidurupyje iš upės vanduo imamas Socho eksklavo reikmėms.
+Viena iš žinomiausių versijų yra legenda apie Date šeimos susirinkimą vėlų vakarą Edo pilyje.
+Vienas svarbiausių švietimo ir jėzuitų mokslo centrų Lietuvoje.
+Vienintelis statinys saloje yra švyturys.
+Vietoje jo dažniausiai naudojami kadmio pigmentai.
+Vikšrai minta daugeliu žolinių augalų.
+Vincentas vėl pradėjo tapyti.
+Visos jos yra prieinamos skaitytojams.
+Visą kompleksą supa aukšta mūrinė tvora.
+Vyrauja žolinė augalija su krūmų sąžalynais.
+Vėliau Karaliaučiuje pakrikštytas Henriko vardu.
+Vėliau atėję pečenegai X a. regione paliko nemažai vadinamųjų akmens bobų.
+Vėliau ji buvo perstatyta ir išplėsta.
+Vėliau pamaldos laikytos tik lenkų kalba.
+Ypač daug prisidėjo kuriant rūšių teoriją.
+Yra Argentinos klubo Boca Juniors žaidėjas.
+Yra Russell Group narys.
+Yra Vilkiškių pagrindinė mokykla.
+Yra ir originalius tikėjimus sukūrusių sektų.
+Yra išlikęs Argentinos gubernatoriaus Juan Manuel de Rosas namas.
+Yra šalia plento ir Ringovės upelio.
+Čia išsišakoja į daugybę vadžių ir atšakų.
+Čia seminarija veikė iki pat Antrojo pasaulinio karo pabaigos.
+Čolų dinastija buvo didžiausias tamilų kultūros ir meno suklestėjimas.
+Įmonė tokias patalpas nuomoja.
+Įsikūrusi Vidžemės aukštumos centrinėje dalyje.
+Įteka į Arkties vandenyno Boforto jūrą.
+Šalia įsikūręs Šilalės kaimas.
+Šalyje sustiprėjo ir kitos politinės srovės.
+Ši istorija primena Demetros ir jos dukros Persefonės istoriją graikų mituose.
+Šiai dainai taip pat sukurtas vaizdo klipas.
+Šiame krašte veikia visas būrys knygos mylėtojų.
+Šie baltymai veikia kaip atsakas į ląstelės stresą.
+Šios geografinės nuorodos suteikimą ir vartojimą reglamentuoja valstybių nustatytos taisyklės.
+Šis padažas dažniausiai valgomas su kepta jautiena ir kitais mėsos patiekalais.
+Šis vardas kilęs iš vyriško vardo Dragan.
+Šis žaidimas pasižymi dialogų ir galimybių gausa.
+Šiuo metu gyvena Kalifornijoje.
+Šiuo metu kapinės yra apaugusios mišku.
+Šiuo metu minėti pastatai dėl neigiamo aplinkos ir pašalinių žmonių poveikio nyksta.
+Šiuolaikiniai žalieji stogai su specialiai pagaminta augalijai skirta danga yra gan naujas reiškinys.
+Šių dienų skaičius priklauso nuo vietos poliaračio atžvilgiu.
+Šį filmą režisuoja garsus amerikiečių fotografas Terry Richardson.
+Žaidžiama ant kieto grindinio krepšinio ar rankinio aikštelės išmatavimų salėje arba lauko aikštelėje.
+Žemaičių vyskupo Mikalojaus Radvilos brolis.
+Žiemą Zubovai gyveno Ginkūnų ir kituose dvaruose.
+Žmonių norams tenkinti naudojami keturi gamybos veiksniai.
+Žuvo mažiausiai penki kariai.

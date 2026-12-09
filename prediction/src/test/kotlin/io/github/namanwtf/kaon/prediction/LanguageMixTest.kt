@@ -65,6 +65,11 @@ class LanguageMixTest {
         val es2 = mixOf(en, es)
         assertEquals(1, es2.languageOf("playa", listOf("vamos", "a", "la")))
         assertEquals(0, es2.languageOf("weekend", listOf("this")))
+        // a language without word pairs (Spanish with "Next-word suggestions from the new language data" off) is judged too
+        val esNoPairs = mixOf(en, es.withoutPairs())
+        assertEquals(1, esNoPairs.languageOf("playa", listOf("vamos", "a", "la")))
+        assertEquals(0, esNoPairs.languageOf("weekend", listOf("this")))
+        assertEquals(1, esNoPairs.languageOf("cansada", listOf("estoy", "muy")))
     }
 
     @Test fun aWordOfEitherLanguageIsNeverTurnedIntoTheOther() {
@@ -136,7 +141,7 @@ class LanguageMixTest {
         }
         assertEquals(0f, en.pairProbability("thank", "zebra"))
         assertEquals(0f, en.pairProbability("qqqq", "you"))
-        assertEquals(0f, es.pairProbability("de", "la"), "no pairs in this dictionary")
+        assertEquals(0f, es.withoutPairs().pairProbability("de", "la"), "no pairs in this dictionary")
     }
 
     @Test fun theCaseOfTheWordsBeforeDoesNotMatter() {

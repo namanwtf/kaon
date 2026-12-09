@@ -365,6 +365,11 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * [Dakshina](https://github.com/google-research-datasets/dakshina) (Roark et al., Google, CC BY-SA 4.0): the Hindi
   romanisations that native speakers wrote, which shaped the spellings of the Hinglish dictionary (changed: reduced to word
   counts and word pairs).
+* Next-word data of the languages other than English: [Mozilla Common Voice](https://github.com/common-voice/common-voice)
+  sentences (CC0), [Universal Dependencies](https://universaldependencies.org) treebanks (CC BY-SA 4.0 / CC BY 4.0, the
+  treebanks and their authors in `tools/dicts/ngrams/README.md`) and, for Hinglish,
+  [Hinglish-TOP](https://github.com/google-research-datasets/Hinglish-TOP-Dataset) (Google, Apache-2.0); changed: reduced to
+  counts of word pairs.
 * [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (List of Dirty, Naughty,
   Obscene, and Otherwise Bad Words, CC BY 4.0): the lists that mark words as offensive so they are never suggested.
 * Google Books Ngrams (data free to use with acknowledgement of the Google Books Ngram Viewer,

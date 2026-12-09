@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (lt): 300 sentences drawn at random (seed 20261209) from Common Voice lt, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Abi akys dažniausiai dešinėje pusėje.
+Aikštelės vidurys apardytas didelės duobės.
+Ainų skaičius skirtinguose šaltiniuose labai svyruoja dėl toli pažengusios asimiliacijos su japonais.
+Aiškios geometrinės formos turėjo lemiamos įtakos moderno stiliui formuojantis Austrijoje ir Vokietijoje.
+Ankstyviausių bronzos dirbinių aptikta Kretos saloje.
+Anksčiau buvo laidojama prie Andrioniškio bažnyčios.
+Antsparniai juodos ir oranžinės spalvos.
+Apdovanotas Lietuvos kariuomenės kūrėjų savanorių medaliu.
+Atsisakė trečią kartą kandidatuoti į Generalinio sekretoriaus pareigas.
+Aukščiausia Kordobos kalnagūbrių ir Komečingonų kalnų grandinės vieta.
+Baigė Baisogalos vidurinę mokyklą.
+Baltijos jūros pakrantėse ties Lietuva reta.
+Bažnyčia priklauso Pošvientnės Jėzaus Apsireiškimo parapijai.
+Bažnyčioje vyksta sekmadienio pamaldos.
+Bažnyčios statyba susirūpinta po Pirmojo pasaulinio karo.
+Bet koks dydis gali būti pridėtas arba atimtas prie abiejų pusių.
+Boro rūgštis kartais randama vulkanų versmėse.
+Buvo vedęs ir išsiskyrė tris kartus.
+Buvusi šiaurinė Salotės kaimo dalis.
+Buvęs uostas ir tvirtovė išnyko.
+Būdingi aukšti pavasario potvyniai ir dažni vasaros poplūdžiai.
+Ceremonija įvyko be incidentų.
+Cerkvėje yra didelis kupolas ir keturios navos.
+Dabar sala lankoma turistų.
+Dabar tai svarbus laivybinis kelias tarp Vakarų šalių ir Rytų Azijos.
+Dabartinio miesto teritorijoje apsigyveno keltai.
+Daina vis dar laikas nuo laiko patenka tarp geriausiųjų.
+Daugelis žmonių kultūrų laidojo mirusios gyvūnus.
+Daugpilio miestas į savivaldybės sudėtį neįeina.
+Dauguma maisto produktų importuojama.
+Dešimt šimtmečių sudaro tūkstantmetį.
+Diagnozę patvirtina laboratoriniai tyrimai.
+Dziaji apskrities administracinis centras.
+Dėl dažnų alerginių reakcijų jų pastaruoju metu atsisakyta.
+Dėl savo specifikos miestai tapo svarbiausiais civilizacijų pažangos centrais.
+Dėl specifinio klimato čia mažai miškų.
+Dėl to visa senoji autonominės srities istorija neatsiejamai susijusi su šio regiono istorija.
+Dėstė tuometinėje Aukštesniojoje medicinos mokykloje.
+Egzistuoja ir politinė pavadinimų perskyra.
+Eksporto sumažėjimas sukėlė Abadano krizę.
+Emigracinės vyriausybės dažnai suformuojamos karo metu.
+Entemenos kariuomenė vijosi juos iki pačios Umos.
+Epimetėjas ir Pandora susituokė.
+Estija prijungta prie Sovietų Sąjungos.
+Europos Tarybos Vietų ir regionų valdžių kongreso narys.
+Ežeras priklauso Nemuno vidurupio baseinui.
+Ežeras yra daugybės retų paukščių migracijos ir perėjimo vieta.
+Filmo Ledynmetis ir tęsinys.
+Finale Burkina Faso futbolininkai nusileido Nigerijai.
+Gali būti naudojamas perdirbtas popierius.
+Giesmyno pasirodymas buvo reikšmingas faktas to meto literatūriniame gyvenime.
+Gimė ir augo Kartenos miestelyje.
+Ginklo veikimas yra pagrįstas pusiau laisvos spynos atatranka.
+Grafinė planšetė naudojama kartu su projektavimo ir piešimo programine įranga.
+Grupę įkūrė mokyklos draugai Isaac Slade ir Joe King.
+Holivudo šlovės alėjoje atidengta jos vardo žvaigždė.
+Iki Antrojo pasaulinio karo priklausė Berlyno dailininkų asociacijai.
+Iš pietų ir vakarų prieina Josvainių miškai.
+Iš šio albumo du singlai pasiekė aukščiausią sąrašų poziciją Jungtinėje Karalystėje.
+Išlikęs jo fragmentas vadinamas Vilko keliu.
+Išrinktas Lietuvos fizinio lavinimo sąjungos Centro valdybos sekretoriumi.
+Išsidėstęs prie Odensės upės.
+Ja buvo rašoma ir literatūra.
+Jam buvo atskaitingi vyriausybė ir valstybės kontrolierius.
+Jam buvo suteikta garbė du paveikslus privačiai pademonstruoti karalienei Viktorijai Londone.
+Jam tvirtinti aplink malūną yra įkasti geležiniai stulpeliai.
+Jame pagrindinį vaidmenį atliko aktorius Matt Damon.
+Jaunystėje domėjosi hebrajų literatūra.
+Ji patyrė labai stiprią įtaką iš Pietų Azijos.
+Jie jungėsi su Neries vaga ir pilį gynė nuo sausumos pusės.
+Jis turi penkis sūnus.
+Jo planeta Uranas ir skaičius Keturi.
+Jo siela buvo paimta į Rojų ir jis užėmė aukštą vietą šalia Alacho.
+Jo sukurtus minosvaidžius daug šalių kopijavo Antrojo pasaulinio karo metais ir po jo.
+Jo tėvo vardas pateikiamas įvairiai.
+Joje studijavo pirmasis Romos imperatorius Augustas.
+Jokūbo festivalio meno vadovas.
+Jos išsidėsčiusios tam tikra tvarka.
+Jos turtą per trečiąsias šalis ar varžytinėse įsigijo kiti kompiuterinių žaidimų kūrėjai.
+Jovanas Vladimiras su savo kariuomene pasitraukė į kalnus ir iš ten organizavo pasipriešinimą.
+Juosta paremta tikrais įvykiais.
+Ją finansavo britai bei carienės Aleksandros Fiodorovnos fondas.
+Ją tikriausiai atitinka Medeina.
+Jų šaknys silpnesnės negu pušų ir išsidėsčiusios žemės paviršiuje.
+Kaimas laikomas vienu gražiausiu Kelmės rajone.
+Kaimas patenka į Papės regioninį parką.
+Kaime yra Krušinianų musulmonų kapinės.
+Kaimo apylinkėse nuo seno gulėjo keistų formų akmuo.
+Kariavo su Tlaskala ir Čolula.
+Karo belaisvių stovykloje įkūrė lenkų mokyklą.
+Kartkartėmis Ikaras priartėja prie Žemės.
+Kasmet atidaroma nauja vyresniųjų mokinių klasė.
+Kepurėlė ir kotas rudai rusvi.
+Keturiasdešimt dvi šalys patvirtino savo dalyvavimą konkurse.
+Ketvirtadieniais vyko turgaus diena.
+Kitapus plento telkšo Ilgis.
+Kiti dainininkės albumai didesnio susidomėjimo nesulaukė.
+Kiti mokiniai atvyko iš Kvėdarnos vidurinės mokyklos.
+Kiti nuostatų punktai atitiko Londono susitarimą.
+Kitą dešimtmetį keliavo po Ameriką kol galiausiai įsikūrė Vašingtono valstijoje ir atsidėjo rašytojos darbui.
+Konsulinių teismų veikimą reguliavo valstybinės sutartys.
+Koplyčia sumūryta iš baltų silikatinių plytų.
+Kritinės teisės studijų atstovų suformuluotas vad.
+Kronikos autorius greičiausiai buvo Livonijos ordino brolis.
+Kunigiškių pagrindinės mokyklos mokytojas.
+Kurtuvėnų pagrindinės mokyklos mokytojas.
+Kvebeko gubernatorius buvo kartu ir visos Naujosios Prancūzijos generalgubernatorius.
+Kybartų bendruomenės tarybos narys.
+Laida trunka apie vieną valandą.
+Laikas kitose laiko juostose buvo matuojamas nuo Grinvičo.
+Laivas nuskendo per kelias minutes.
+Lankyti Lietuvių kalbos seminarą privalėjo visi iš lietuviškų apskričių kilę studentai.
+Lankėsi pasauliniuose orientalistų kongresuose.
+Leidinys sukurtas Henriko Gudavičiaus iniciatyva.
+Leidėjai bausti administracinėmis baudomis už skelbtas publikacijas.
+Lentelėje nurodyti masės procentai.
+Lentpjūvę gina inžinierius Stasys.
+Lietuvoje paplitę džiūvėsiai gaminami iš kvietinių miltų.
+Lietuvoje vandens slidžių sportą propaguoja Lietuvos vandens slidininkų sąjunga.
+Lietuvos architektų sąjungos Kauno skyriaus narys.
+Lietuvos teisininkų draugijos Zarasų skyriaus pirmininkas.
+Lietuvos teisininkų draugijos pirmininkas.
+Lietuvos valstiečių liaudininkų sąjungos narė.
+Liubartuvo apskrities administracinis centras.
+Lizdą suka ant žemės tarp žolių.
+Maisto priedų naudojimas ribojamas arba draudžiamas tradicinių produktų gamyboje.
+Maskvos priešlėktuvinės gynybos sistemoje buvo objekto viršininkas.
+Mažeikių vardu vadintas kaimas buvęs kitoje geležinkelio linijos pusėje.
+Mažose grupėse valdžia paprastai būna neformali.
+Mieste likę dalis jo relikvijų.
+Miesto geografija ir išdėstymas labai priminė Niujorką.
+Mokyklos globėjas tautosakininkas Simonas Stanevičius.
+Mokėsi Maskvos karinių oro pajėgų akademijoje.
+Muromači laikotarpiu Sakajus buvo vienas turtingiausių miestų Japonijoje.
+Navų ir transepto sandūroje kyšo bokštelis.
+Neršto migracijos ir neršto metu lašišos nesimaitina.
+Netoli Mickūnų seniūnijos yra pradinė mokykla.
+Netoliese stūkso Sinajaus kalnas.
+Nuo aplinkinių kalnų į upę suteka daug intakų.
+Nuo keturiolikos metų buvo šaltkalvių dirbtuvių mokinys.
+Nuo tada gubernatorius formaliai buvo priklausomas nuo Peru vicekaraliaus Limoje.
+Nuo tada jos vystėsi atskirai.
+O berniukų klasių pagrindu senajai gimnazijai suteiktas naujas pavadinimas Vytauto Didžiojo valstybinė berniukų gimnazija.
+Ocelotas paplitęs Amerikos žemyne.
+Oficiali Paragvajaus ir Argentinos Korienteso bei Misioneso provincijų kalba.
+Ornamentus pakeitė peizažas arba interjeras.
+Oro uostas pavadintas Prancūzijos generolo ir politiko Charles de Gaulle garbei.
+Pagal šias teorijas mitais buvo suprantami kaip primityvus šiuolaikinio mokslo atitikmuo.
+Pakrantėse įsikūrusios poilsio bazės.
+Pamaldose Kybartuose dalyvauja tikinčiųjų ir iš aplinkinių rajonų.
+Panašiai atitvertas virš įėjimo durų įrengtas vargonų choras.
+Paplitusios Atlanto ir Ramiojo vandenynų šiaurinėje dalyje.
+Pasibaigus sezonui baigėsi ir jo sutartis su klubu.
+Paskutinėse lenktynėse Meksikoje ji pelnė pirmąją savo pergalę.
+Pati failų sistema vartotojui yra tiesiogiai nepasiekiama per telefono interfeisą.
+Pavėsinė stipriai apgadinta turistų.
+Pačiame pusiasalio gale yra Apaštalo Andriejaus kyšulys.
+Pažeisti gali būti nebūtinai vieno tipo nervai.
+Per kaimą eina senasis kelias iš Kupiškio į Šimonis.
+Per konkursą taip pat buvo svarstomos galimybės atstatyti pilį.
+Per metus vystosi viena generacija.
+Per sąsiaurį nutiestas automobilių tiltas ir nebeveikiantis geležinkelio tiltas.
+Petro ir Povilo liuteronų mokykloje Sankt Peterburge.
+Pietinis krantas apaugęs medžiais ir krūmynais.
+Pietinėje ežero dalyje pastatytas didelis turizmo centras.
+Pietuose muchafaza turi siaurą priėjimą prie Akabos įlankos.
+Piligrimai joje turi praleisti tris dienas.
+Pilkapyno radinius saugo Lietuvos nacionalinis muziejus.
+Pilvas baltas ar tamsiai geltonas.
+Pilvo kojos gerai išsivysčiusios.
+Pirminės formos ševronai nuo to laiko naudoti tik įvairiuose paraduose.
+Pirmojo pasaulinio karo pradžioje persikėlė į Lietuvą.
+Plėtojo jėgos įveikimo teise idėją.
+Po Antrojo pasaulinio karo joje veikė kultūros centras.
+Po Antrojo pasaulinio karo koplyčia toliau buvo niokojama.
+Po Odisėjo aukščiausias įgulos vadas.
+Po karo naudota kaip krovininė ir keleivinė stotis.
+Po šio čempionato baigė savo karjerą rinktinėje.
+Prasideda Angaros kalvagūbrio šiauriniame pakraštyje.
+Prasideda Vakarų Ghatų kalnuose.
+Prezidentas renkamas visuotiniu balsavimu šešerių metų kadencijai.
+Prie šio sumanymo grįžta po gero dešimtmečio.
+Priekinio ir galinio fasado ketvirtajame tarpsnyje buvo lotyniško stiliaus kryžius.
+Prieš tai iš pareigų buvo atšauktas kaunietis Jonas Viesulas.
+Programėlę atsisiųsti galima čia.
+Provincijos sostinė yra Mantuja.
+Reformacijos laikotarpiu arijonizmas atgaivintas Vakarų Europoje.
+Regionas garsėja gamtos grožiu.
+Rosinio pasitraukimas iš operos.
+Rusijos stačiatikių bažnyčia bei Armėnų apaštališkoji bažnyčia taip pat turi gausias tikinčiųjų gretas.
+Rygos maratono varžybos yra didžiausias bėgimo renginys Pabaltyje.
+Rytuose telkšo miesto tvenkinys.
+Rūkymą draudė ir graikų stačiatikių bažnyčia.
+Santjagas nepaklūsta pareigūnams ir pasprunka tolyn.
+Santykiai tarp prancūzų ir irokėzų niekada nebuvo geri.
+Savaime paplitę Juodosios ir Kaspijos jūrų baseinuose.
+Skiriamos sintaksinės ir minties figūros.
+Skroblaus slėnis pasižymi ypatingomis gamtinėmis sąlygomis ir didele bioįvairove.
+Smūgis iš šono leisdavo nesunkiai išvesti bėgantį gyvūną iš pusiausvyros.
+Sodyba su išlikusiais dvaro fragmentais vertinga kaip Žemaičių kraštui būdingas dvarų architektūros statinių kompleksas.
+Sovietmečiu Vainutas buvo Vainuto tarybinio ūkio centrinė gyvenvietė.
+Sovietmečiu abi gyvenvietės sujungtos.
+Spausdintų knygų atsiradimas ženkliai išplėtė visuomenės galimybes susipažinti su šia populiaria skaitinių knyga.
+Studijavo Prūsijos karo koledže Berlyne.
+Svarbus vandens šaltinis dykumoje yra Mohavių upė.
+Tai buvo blogiausias žemės drebėjimas rašytinėje Vakarų Europos istorijoje.
+Tai buvo didžiausia Lietuvos spaustuvė.
+Tai buvo pirma kolonija dabartinėje Malaizijoje.
+Tai būtent ir suteikė joms teisę dalyvauti Europos taurės varžybose.
+Tai galėtų paaiškinti gama spinduliavimą iš tolimųjų sričių.
+Tai turėjo būti atlyginimas jai už suteiktą pagalbą.
+Tai vieni iš seniausių antkapinių paminklų formų visoje Lietuvoje.
+Tai vienintelis toks kalnas pasaulyje.
+Taip pat Japonijos salose.
+Taip pat daugelis jų yra svarbi eksporto prekė.
+Taip pat kanalą retransliuoja Telia televizija.
+Taip pat prancūzų šnekamosios kalbos posakis.
+Taip pat veikia universiteto sporto asociacija.
+Taip pat šiuo žodžiu vadinama daug geografinių objektų pasaulyje.
+Tais laikais bačata vadinosi triukšmingi vargšų vakarėliai.
+Tam yra keli būdai.
+Tapyba artima abstrakčiojo ekspresionizmo stilistikai.
+Tarp jos kovotojų buvo gausu islamo ekstremistų iš užsienio šalių.
+Tarp plaukelių laikoma oro atsarga kvėpavimui kai vabalas būna vandenyje.
+Tarpukariu apdovanojimą pelnė ne vienas Lietuvos pilietis.
+Tarpukariu kaimas buvo Žeimelio valsčiuje.
+Teismo nutartį dėl gynėjo nušalinimo gynėjas ir kaltinamasis gali apskųsti.
+Ten Goką treniruoja dievo pavaldinys ponas Popas.
+Teologijos ir teisės daktaras.
+Tiesiai link vandenyno teka Pietų Paraiba.
+Tiestas parodė ėriuką ir pareikalavo savo teisės į sostą.
+Titano gravitacija beveik tris kartus mažesnė negu Žemės.
+Tradiciniai rūbai iš elnių kailių.
+Trasa padaryta Caesars Palace viešbučio ir kazino komplekso automobilių stovėjimo aikštelėje.
+Trimatės kompiuterinės grafikos vaizdavime dideli duomenų rinkiniai yra susiejami su lygiagrečiomis gijomis.
+Tuomet tiltas buvo iš naujo iškilmingai atidarytas.
+Tuomet upių santakoje buvo supiltas piliakalnis ir pastatyta pilis.
+Turi inulino ir tanino.
+Turi medicininių ir haliucinogeninių savybių.
+Turėjo dar vieną brolį Andrių.
+Turėjo pramoginės muzikos orkestrą.
+Tvenkinį iš visų pusių supa kolektyvinių sodų bendrijos gyvenvietė.
+Tyras išsidėstęs ant Viduržemio jūros kranto.
+Uodegos šalinamos iki pirmo slankstelio iš karto po gimimo.
+Vaikinai ieško būdų prasimanyti pinigų ir audringai gyvena.
+Vaikystėje gyvendamas Rygoje Dimant šnekėjo rusiškai.
+Vaisiai prinoksta rugsėjo mėnesį ir ant šakelių išsilaiko iki pat žiemos.
+Vaisius išplatina vanduo ir vandens paukščiai.
+Vakarinėje pakrantėje yra stovyklavietė.
+Valstybinės egzaminų komisijos nutarimu pripažinta dramos teatro aktoriaus kvalifikacija.
+Valstybinės paminklosaugos komisijos narys.
+Vasaros metu vietomis išdžiūsta.
+Vasarą upė smarkiai nusenka.
+Versalio sutartimi sąjungininkai uždraudė naudoti visus šiuos lėktuvus.
+Videniškiai buvo didikų Giedraičių tėvonija.
+Vidurinė girios dalis negyvenama.
+Vienas seniausių Prancūzijos teritorijoje miestų.
+Vinys buvo naudojamos dar senovės Romoje.
+Virtiniai su kepenų įdaru tradiciškai patiekti su sriuba.
+Visas vystymasis trunka vienerius metus.
+Visi jie pasiekti su McLaren komanda.
+Visos plano dalys gražiai dera tarpusavyje.
+Visą turtą jis išleido įvairiausiems valgiams.
+Vykdoma naudingų iškasenų gavyba.
+Vyriausiasis vadas pavaldus gynybos ministrui.
+Vėliau emigravo į Jungtines Amerikos Valstijas.
+Vėliau ir kitomis kalbomis.
+Yra karinė oro pajėgų bazė.
+Yra keltas per Senegalą kelyje tarp Nuakšoto ir Dakaro.
+Zarasų rajono savivaldybės taryba.
+Čia buvo statomi laivai ir ruošiamasi Ispanijos puolimui.
+Čing valdžios ministru pirmininku paskirtas Juan Šikai laviravo tarp Čing ir revoliucionierių vyriausybės.
+Į pietus nuo salos driekiasi smėlio nerija.
+Į rytus nuo piramidės yra Egipto senosios karalystės laikų kapinės.
+Į tai atsižvelgiama nustatant leistiną transporto priemonių greitį.
+Į šiaurės vakarus nuo pilkapyno yra Kvietinių senosios kapinės.
+Įeina į Gražutės regioninį parką.
+Įeina į Maupiti komuną.
+Įlankoje iš šiaurės pusės gyvenvietę apsaugo Arklių ragas.
+Įrašas pelnė Grammy Award apdovanojimą už geriausią operos įrašą bei geriausią šiuolaikinį kūrinį.
+Įrodymo nebuvimas dar nėra nebuvimo įrodymas.
+Įsteigtas Švento Kryžiaus kalnų nacionalinis parkas.
+Įteka į Atabaskos ežerą.
+Šalia kaimo stovi buvę kolūkio pastatai.
+Šalia karvių vaizduojami žmonės.
+Ši vienuolyne įrengė kareivines.
+Šia implikacijos teorija Luisas siekė loginę išvadą priartinti prie įprastinio jos naudojimo.
+Šia kalba yra užrašų metro stotyse.
+Šiaurėje sala užsibaigia Arkties kyšuliu.
+Šimtai jų mokyklą baigė su medaliais.
+Šio incidento priežastys lieka ginčytinos.
+Šios sąvokos nereikėtų painioti su sąvoka informacija.
+Šis laidojimo būdas Skandinavijoje ilgiausiai išsilaikė.
+Šis mažas grybas išsiskiria savo ryškia oranžiškai raudona spalva.
+Šita operacija parodė prancūzų silpną vietą.
+Šiuo laikotarpiu įstaigoje buvo atliekami rekonstrukcijos darbai.
+Šių dienų deglas atitinka specialius reikalavimus.
+Šlaituose auga drėgnieji miškai.
+Švietimo ir sporto skyriaus vedėjo pavaduotojas.
+Žurnalą puošė Mažosios Lietuvos vėliava ir herbas Vytis.

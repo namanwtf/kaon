@@ -39,6 +39,27 @@ object BenchText {
     )
 
     /**
+     * The held-out text of every other language with a layout and a next-word table built from openly licensed text
+     * (tools/dicts/fetch_ngrams.py): sentences of the bucket the tables never counted, drawn by tools/bench/make_heldout.py
+     * (Common Voice, CC0, filled up with Universal Dependencies sentences where Common Voice has too few), and for Hinglish
+     * a sample of the Hinglish-TOP test split (Apache-2.0). German and French are measured in [corpora].
+     */
+    fun languageCorpora(): List<BenchCorpus> = LANGUAGE_LAYOUTS.map { (lang, layout) ->
+        if (lang == "hi-latn") BenchCorpus("hi-latn.htop", layout, "hi-Latn-IN", "Hinglish, Hinglish-TOP test sample", lines("bench/htop_hi-latn.txt"))
+        else BenchCorpus("$lang.cv", layout, lang, "$lang, held-out sample", lines("bench/cv_$lang.txt"))
+    }
+
+    /** Language and the layout its held-out text is typed on (the layout picks the dictionary). */
+    val LANGUAGE_LAYOUTS: List<Pair<String, String>> = listOf(
+        "hi-latn" to "hi_latn_qwerty", "es" to "es_qwerty", "it" to "it_qwerty", "pt" to "pt_qwerty", "nl" to "nl_qwerty",
+        "sv" to "sv_qwerty", "da" to "da_qwerty", "nb" to "nb_qwerty", "fi" to "fi_qwerty", "pl" to "pl_qwerty",
+        "cs" to "cs_qwertz", "ru" to "ru_jcuken", "uk" to "uk_jcuken", "el" to "el_greek", "tr" to "tr_q",
+        "he" to "he_standard", "ar" to "ar_standard", "hi" to "hi_inscript", "ca" to "ca_qwerty", "bg" to "bg_bds",
+        "hu" to "hu_qwertz", "ro" to "ro_qwerty", "id" to "id_qwerty", "sk" to "sk_qwertz", "sl" to "sl_qwertz",
+        "lt" to "lt_qwerty", "lv" to "lv_qwerty", "is" to "is_qwerty",
+    )
+
+    /**
      * The tuning split (docs/AUTOCORRECT.md): other Common Voice sentences of the same pools as the held-out samples, none of
      * them in the held-out text. Parameters are chosen on these; the held-out corpora above are for measuring only.
      */
@@ -51,9 +72,13 @@ object BenchText {
     /** A word as the bench counts it: letters, with apostrophes between letters ("don't", "l'astre"). */
     class Word(val start: Int, val end: Int, val text: String)
 
+    /** A letter or a combining mark (the vowel signs of Devanagari are marks: "है" is one word, not two). */
+    private fun isLetterOrMark(c: Char): Boolean = c.isLetter() ||
+        Character.getType(c).let { it == Character.NON_SPACING_MARK.toInt() || it == Character.COMBINING_SPACING_MARK.toInt() }
+
     fun isWordChar(s: String, i: Int): Boolean {
         val c = s[i]
-        if (c.isLetter()) return true
+        if (isLetterOrMark(c)) return true
         return c == '\'' && i > 0 && s[i - 1].isLetter() && i + 1 < s.length && s[i + 1].isLetter()
     }
 

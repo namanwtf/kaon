@@ -192,38 +192,41 @@ class FlickContextTest {
     }
 
     @Test fun aLanguageWithoutWordPairsShowsItsMostFrequentWords() {
-        // German has no pair table and no starters: with nothing typed its most frequent words fill the keys, one per letter,
-        // as in 0.1.6, but only the function words (not 0.1.6's long tail), and never a name
-        val deDict = TestDicts.load("de")
-        val de = TestDicts.engine("de")
-        val after = de.flickWords("", "und")
+        // Malay has no pair table and no starters (too little openly licensed text, tools/dicts/README.md step 7b; German was
+        // the example until it got one): with nothing typed its most frequent words fill the keys, one per letter, as in
+        // 0.1.6, but only the function words (not 0.1.6's long tail), and never a name
+        val msDict = TestDicts.load("ms")
+        assertTrue(!msDict.hasBigrams, "Malay ships no pair table")
+        val ms = TestDicts.engine("ms")
+        val after = ms.flickWords("", "dan")
         val texts = after.map { it.text }
-        for (w in listOf("der", "und", "in", "nicht", "zu", "mit")) assertTrue(w in texts, "$w missing in $texts")
+        for (w in listOf("yang", "tak", "boleh", "untuk", "ini", "saya")) assertTrue(w in texts, "$w missing in $texts")
         assertTrue(after.size in 12..26, "$texts")
         for (s in after) {
-            val node = deDict.find(s.text.lowercase(deDict.locale))
-            assertTrue(node >= 0 && deDict.freqAt(node) / 32f >= de.config.flickFallbackZipf, s.text)
-            assertEquals(0, deDict.flagsAt(node) and (WordFlags.PROPER or WordFlags.ACRONYM), s.text)
+            val node = msDict.find(s.text.lowercase(msDict.locale))
+            assertTrue(node >= 0 && msDict.freqAt(node) / 32f >= ms.config.flickFallbackZipf, s.text)
+            assertEquals(0, msDict.flagsAt(node) and (WordFlags.PROPER or WordFlags.ACRONYM), s.text)
         }
         val letters = after.map { it.text[0].lowercaseChar() }
         assertEquals(letters.distinct(), letters)
         // capitalised at the start of a sentence, unless the field does not capitalise
-        assertEquals("Der", de.flickWords("", null, atSentenceStart = true).first().text)
-        assertEquals("der", de.flickWords("", null, atSentenceStart = true, capitalise = false).first().text)
-        // the typed letters are evidence of their own (only the likely completions: "schon")
-        val sch = de.flickWords("sch")
-        assertTrue(sch.isNotEmpty(), sch.toString())
-        for (s in sch) assertTrue(s.text.lowercase().startsWith("sch"), s.text)
+        assertEquals("Yang", ms.flickWords("", null, atSentenceStart = true).first().text)
+        assertEquals("yang", ms.flickWords("", null, atSentenceStart = true, capitalise = false).first().text)
+        // the typed letters are evidence of their own (only the likely completions)
+        val sa = ms.flickWords("sa")
+        assertTrue(sa.isNotEmpty(), sa.toString())
+        for (s in sa) assertTrue(s.text.lowercase().startsWith("sa"), s.text)
         // and the user's own pairs come first and take their key
-        val user = UserDictionary(true, locale = deDict.locale) { 20000L }
-        repeat(4) { user.learnBigram("guten", "morgen", previousKnown = true, nextKnown = true) }
-        val guten = PredictionEngine(listOf(deDict), user).flickWords("", "guten")
-        assertEquals("morgen", guten.first().text)
-        assertEquals(listOf("morgen"), guten.filter { it.text.startsWith("m") }.map { it.text })
+        val user = UserDictionary(true, locale = msDict.locale) { 20000L }
+        repeat(4) { user.learnBigram("selamat", "pagi", previousKnown = true, nextKnown = true) }
+        val selamat = PredictionEngine(listOf(msDict), user).flickWords("", "selamat")
+        assertEquals("pagi", selamat.first().text)
+        assertEquals(listOf("pagi"), selamat.filter { it.text.startsWith("p") }.map { it.text })
     }
 
-    @Test fun everyLanguageWithoutPairsFillsSomeKeys() {
-        for (lang in listOf("fr", "es", "it", "pt", "nl", "pl", "ru", "tr", "sv")) {
+    @Test fun everyLanguageFillsSomeKeysAtASentenceStart() {
+        // with its pair table (most languages since 0.1.13) or without one (Malay, Filipino)
+        for (lang in listOf("fr", "es", "it", "pt", "nl", "pl", "ru", "tr", "sv", "de", "ms", "fil")) {
             val words = TestDicts.engine(lang).flickWords("", null, atSentenceStart = true)
             assertTrue(words.size >= 8, "$lang: $words")
         }

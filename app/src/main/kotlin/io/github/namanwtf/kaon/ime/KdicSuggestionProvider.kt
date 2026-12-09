@@ -38,6 +38,10 @@ import java.util.concurrent.RejectedExecutionException
  *    the user undid and kept their spelling against is remembered with the learned words and not made again.
  *  - The dictionaries of the user's other enabled languages (same writing system) only say that a typed word is a real word
  *    there, so it is not "corrected" into the current language (see `docs/MULTILANGUAGE.md`).
+ *  - With "Next-word suggestions from the new language data" off ([onNextWordData]) the engine of a language that got its
+ *    word pairs after 0.1.15 is built on its dictionary without them ([KdicDictionary.withoutPairs]), and Hinglish's on its
+ *    dictionary with the pairs of 0.1.16 ([KdicDictionaries.olderPairs]): the dictionaries of 0.1.16, so the words between
+ *    words and the ranking are those of 0.1.16 ([KdicDictionaries.forNextWordData]).
  *  - With "Type in several languages at once" ([SuggestionRequest.mixLanguages]) up to two of them are typed with the layout's
  *    language as equals: each has its own engine and learned words, and [LanguageMix] merges their answers per word, judging the
  *    language from the sentence. Learned words go to the language they belong to.
@@ -64,6 +68,11 @@ class KdicSuggestionProvider(
 
     private class Active(
         val language: String,
+        /** The dictionary as [KdicDictionaries] holds it, to tell whether it is still the one in use. */
+        val source: KdicDictionary,
+        /** Whether [dictionary] has the word pairs and sentence starters of [source] ([KdicDictionaries.usesNewPairs]). */
+        val pairs: Boolean,
+        /** The dictionary the engines read: [source], or [source] without its word pairs or with those of 0.1.16. */
         val dictionary: KdicDictionary,
         val keys: KeyNeighbours,
         val engine: PredictionEngine,
@@ -75,6 +84,8 @@ class KdicSuggestionProvider(
         val others: List<KdicDictionary>,
         /** The languages typed at once, the layout's first ("Type in several languages at once"); null when off or alone. */
         val mixed: Mixed? = null,
+        /** The "Next-word suggestions from the new language data" setting this was built with (every language of [mixed] follows it). */
+        val nextWordData: Boolean = true,
     ) {
         /**
          * The engine of 0.1.5: no guards, no memory of undone corrections, no recent-word boost, no other languages. Used while
@@ -299,6 +310,14 @@ class KdicSuggestionProvider(
 
     override fun onCarefulCorrection(on: Boolean) {
         careful = on
+    }
+
+    /** "Next-word suggestions from the new language data" ([onNextWordData]); on, as until told, is what ships. */
+    @Volatile
+    private var nextWordData = true
+
+    override fun onNextWordData(on: Boolean) {
+        nextWordData = on
     }
 
     /** "Learn names and places" ([onLearnNames]); off (as until told) is 0.1.8. */
@@ -1022,8 +1041,10 @@ class KdicSuggestionProvider(
         val lang = KdicDictionaries.languageOf(layoutId)
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         val a = active
-        return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.dictionary &&
-            a.othersSig == othersPlan(lang).signature
+        return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.source &&
+            a.pairs == KdicDictionaries.usesNewPairs(lang, nextWordData) && a.othersSig == othersPlan(lang).signature &&
+            // the other languages of a mix read their pairs by the setting too, whatever the layout's language does (English)
+            (a.mixed == null || a.nextWordData == nextWordData)
         ) a else null
     }
 
@@ -1042,7 +1063,10 @@ class KdicSuggestionProvider(
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         synchronized(this) {
             val gen = generation
-            val dict = dictionaries.get(layoutId) ?: return null
+            val source = dictionaries.get(layoutId) ?: return null
+            val on = nextWordData
+            val pairs = KdicDictionaries.usesNewPairs(lang, on)
+            val dict = dictionaries.forNextWordData(source, on)
             val user: UserDictionary = store.dictionary(lang)
             dictionaries.shorthand() // a few KB, read once, here off the main thread
             // the languages that join the mix only once typed: their learned data read here, before the plan, so the engine is
@@ -1051,15 +1075,16 @@ class KdicSuggestionProvider(
             val others = othersPlan(lang)
             val otherDictionaries = dictionaries.getOthers(lang, others.codes) // a few ms each, on the loading thread
             val engine = PredictionEngine(listOf(dict), user, nb, config, session, otherDictionaries)
-            val mixed = if (others.partners.isEmpty()) null else buildMix(lang, dict, user, nb, engine, others.partners, otherDictionaries)
+            val mixed = if (others.partners.isEmpty()) null else buildMix(lang, dict, user, nb, engine, others.partners, otherDictionaries, on)
             val built = Active(
-                lang, dict, nb,
+                lang, source, pairs, dict, nb,
                 engine,
                 others.signature,
                 user,
                 config,
                 otherDictionaries,
                 mixed,
+                on,
             )
             if (mixed != null) {
                 // the layout's member shares the engines of the Active (the plain one is built on first use)
@@ -1083,15 +1108,17 @@ class KdicSuggestionProvider(
      */
     private fun buildMix(
         lang: String, dict: KdicDictionary, user: UserDictionary, nb: KeyNeighbours, engine: PredictionEngine,
-        partners: List<String>, held: List<KdicDictionary>,
+        partners: List<String>, held: List<KdicDictionary>, nextWordData: Boolean,
     ): Mixed? {
         val members = ArrayList<Member>()
         members += Member(lang, dict, user, engine) { error("set once built") }
         val all = listOf(dict) + held
         for (code in partners) {
-            val d = held.firstOrNull { KdicDictionaries.languageOf(it.language) == code } ?: continue
+            val held1 = held.firstOrNull { KdicDictionaries.languageOf(it.language) == code } ?: continue
             val u = store.dictionary(code)
-            val rest = all.filter { it !== d }
+            val rest = all.filter { it !== held1 }
+            // its word pairs as the "Next-word suggestions from the new language data" setting has them, as the layout's
+            val d = dictionaries.forNextWordData(held1, nextWordData)
             members += Member(
                 code, d, u,
                 PredictionEngine(listOf(d), u, nb, config, session, rest),

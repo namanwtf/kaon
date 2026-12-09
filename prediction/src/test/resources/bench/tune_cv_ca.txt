@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (ca): 300 sentences drawn at random (seed 20261209) from Common Voice ca, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A causa dels diferents usos, hi ha diversos tipus de tenda.
+A continuació s'inclou la lletra oficial i algunes de les populars.
+A la façana de llevant hi ha una altra finestra d'arc primitiu esglaonat.
+A la mitjanit, les naus van rebre combustible.
+A més, no es va al·legar cap acusació de frau en el recompte.
+Actualment, ell viu a Melbourne, Victòria.
+Això era vist com un presagi i tots els presos van ser alliberats.
+Això representa la sisena regió tenint en compte la seva població.
+Al centre del Pacífic nord, es va formar una depressió tropical.
+Al límit, la freqüència és infinita.
+Al mur oriental n'hi ha unes set en cada un dels pisos.
+Al parc d'aquesta casa tradicional de fusta es troba un agradable jardí japonès.
+Alguns dels seus assoliments consisteixen en treballs originals sobre compiladors, optimització de codi i paral·lelització.
+Als pisos, les obertures són bastides en maons, algunes amb refeccions més modernes.
+Anem a la Secuita.
+Aparentment ningú vol compartir la cambra amb l'estranya jove.
+Apunta a l'agenda el número de la Lea Vallecillo: sis, quaranta-tres, vint-i-nou, vint-i-sis, seixanta-tres.
+Apunta el sis, vuitanta-u, setanta, vuitanta-quatre, dinou com a telèfon del Yeray Lodeiro.
+Aquest edifici destaca pels elements clàssics existents a la seva façana.
+Aquest es dedica a afaiçonar peces de terra cuita.
+Aquest transmissor estaria dins de l'àrea metropolitana de Columbus.
+Aquest últim és llavors cridat de Londres: li proposen el primer paper per una obra.
+Aquesta espècie està ben adaptada als estius calorosos i a una humitat baixa.
+Ara n'hi ha nou-cents vuitanta-sis.
+Artesans que es dediquen a fer olles sense problemes de refrigeració.
+Bràctea interna de dents punxants.
+Bé, doncs, intentem imaginar-ho.
+Com es fa per anar del carrer del Cardenal Reig a la plaça de Tetuan?
+Com ho faig per anar a la plaça dels Jardins d'Elx número seixanta?
+Com ho puc fer per anar a Tivenys a peu?
+Com ho puc fer per anar al carrer Rector de Vallfogona cantonada Quintana?
+Com pots trobar les dades de l'editorial d'un llibre?
+Com puc anar a la Vall d'en Bas el dos de juny a les onze?
+Com puc arribar a Borredà sense agafar el metro?
+Com puc arribar a Tírvia amb tren?
+Com puc arribar al carrer de Lluçà número quinze?
+Com suplement es pot donar per tractar o prevenir l'osteoporosi o el raquitisme.
+Com són els ossos jugals dels sirenis?
+Comença el judici que ensenyarà al món la veritat.
+Complert aquest termini de bloqueig, s'han de suprimir les dades.
+Compro pis per aquesta zona.
+Correspon aproximadament amb la regió històrica de la Provença.
+Creu que una persona aliena als clans coneguts s'enfila per l'escala del poder.
+D'aquesta última caparreta, és el principal parasitoide i el probablement el responsable del seu control.
+De tornada a Copenhaguen començaren els preparatius per casar-la.
+Debutà acompanyat per la Reial Orquestra de Dresden.
+Del vint-i-tres d'abril al cinc de maig.
+Demà en Grau i en Nil iran a Picanya.
+Demà passat na Dolça va a Manacor.
+Després de la dissolució de Soft Ballet, Ken Morioka va tornar als seus innombrables projectes.
+Determinar la densitat d'un cos.
+Dijous en Renat August anirà a la Pera.
+Dijous na Berta irà a Vilar de Canes.
+Dijous na Carlota vol anar al teatre.
+Dilluns en Genís va al Bruc.
+Dilluns en Nico i na Nina iran a Ripoll.
+Dilluns na Carlota i en Martí aniran a Mont-ras.
+Dilluns na Mireia i na Bruna aniran a Biar.
+Dimarts na Carla anirà a Reus.
+Dimecres en Drac i na Lea aniran a Bonrepòs i Mirambell.
+Dimecres na Duna irà a Riumors.
+Dissabte na Sibil·la anirà a visitar mon oncle.
+Diumenge na Gina i na Cora iran a la biblioteca.
+Diumenge na Laia anirà a Fontanars dels Alforins.
+Diumenge na Queralt i na Tanit aniran a Llinars del Vallès.
+Divendres en Manel irà d'excursió.
+Divendres en Quer vol anar al teatre.
+Divendres na Cel i en Dídac aniran a Bellver de Cerdanya.
+Dos terços dels membres han d'aprovar, però, dites recomanacions.
+Durant anys, l'hospital ha tractat a immigrants de l'antiga Unió Soviètica, Etiòpia i altres països.
+Durant dos anys va tenir el comandament només a un grau per sota de Cèsar.
+Edifici de planta baixa, tres pisos superior i golfes.
+El Vendrell, vila vella i vi novell.
+El bacteri es va separar dels residus domèstics.
+El camí de la imaginació no té límits.
+El deu d'agost en Gerard i na Mira iran a Sant Salvador de Guardiola.
+El deu d'agost en Manel i na Mira aniran a Miramar.
+El deu d'agost na Lea vol anar al metge.
+El famós rapte de les sabines va provocar la guerra.
+El foc ha estat encerclat pels efectius de bombers que hi treballen.
+El meu número es el sis, cinquanta-tres, noranta-cinc, zero, u, noranta.
+El meu número es el sis, zero, u, deu, divuit, vuitanta.
+El meu pare es diu Pablo Llovera: ela, ela, o, ve baixa, e, erra, a.
+El meu pare es diu Tom Prada: pe, erra, a, de, a.
+El moviment pels drets civils va coincidir amb el període en què Schmied era alcalde.
+El nou d'octubre en Quintí i na Rita voldrien anar a Moncofa.
+El nou d'octubre en Tom i na Lola aniran a Fageca.
+El nou d'octubre na Jana anirà a la platja.
+El nou d'octubre na Sança i en Genís aniran a Castellví de la Marca.
+El nét volia complir la seua paraula?
+El poble va esdevenir part de Haytor Hundred quan es va segregar de Kerswell Hundred.
+El portal d'entrada és adovellat i a la clau hi ha l'escut de la casa.
+El productor contracta dues cantants.
+El propietari de la revista és Erno Elsinga.
+El quadre compleix precisament aquestes qualitats.
+El riu Guayas forma un delta molt complex.
+El seu actual director és Josep Serra.
+El seu estat de conservació està en perill crític.
+El seu pare va nàixer en Guadeloupe.
+El seu regnat fou probablement curt, ja que va deixar molt poques monedes.
+El signe d'interrogació és clarament auto-semblant.
+El tractat es considera un gran triomf de la diplomàcia russa.
+El transport sempre era la clau de l'èxit de Lexington.
+El títol enllaça amb la pàgina web trobada.
+El vint-i-nou de febrer en Garbí anirà als Plans de Sió.
+El vint-i-nou de febrer en Guiu anirà a Lliçà d'Amunt.
+El vint-i-nou de febrer na Beth vol anar a Vallbona de les Monges.
+El vint-i-nou de febrer na Thaís irà a Benavent de Segrià.
+El vint-i-tres de maig en Drac i na Lena iran a visitar mon oncle.
+El web antifrau Quatloos considera que el Regne d'EnenKio és una estafa.
+Els diversos pobles del Sàhara es solen classificar segons les línies etnolingüístiques.
+Els fracassos logístics dels musulmans incloïen la seva vestimenta.
+Els pirates dels mars imaginaris.
+Emprar tots els mitjans possibles per a aconseguir una cosa.
+En acabar es netejaven les classes per torns.
+En aquell moment, s'anomenava Doowon Technical Junior College.
+En aquests primers prototips ja ha quedat demostrat la presència de tecnologia robòtica molt avançada.
+En cada gràfica, les plaques són subconjunts de varietats dimensionals.
+En el seu centre hi ha la fòvea òptica.
+En el seu extrem nord-oest hi ha la bassa del Molí del Solà.
+En gratitud per donar-li crèdit, Gauguin va decidir regalar-li un retrat.
+Encara no s'ha alliberat completament de l'estigma i del sobrenom.
+Es dediquen a la ramaderia, la pesca i la caça.
+Es remata per un terrat amb barana coronada per pinacles.
+Es troba a Fiji i Tonga.
+Es troba des de Madeira, les Canàries i Cap Verd fins a Angola.
+Es troba des de l'Àfrica Oriental fins a Samoa i les Hawaii.
+Es troba en dipòsits oxidats de zinc i coure.
+Es va exercir com a degà del Col·legi d'Advocats de Madrid.
+Es va reconstruir segons l'aparença que tenia anteriorment.
+Es va sentir un cop sord com de la caiguda d'una gran massa.
+Es van incorporar els suggeriments soviètics, però es va deixar a França sense cap rol.
+Essencialment, hi ha tres tipus de danys que poden patir les armadures.
+Estar sobre un volcà.
+Estudià violoncel i harmonia a Barcelona amb Bonaventura Dini i Enric Morera.
+Et fa fora dels cinemes d'una manera elegant.
+Ets la menys indicada per anar donant lliçons pel món.
+Exemples notables són el Castell de Vianden i l'Abadia d'Echternach.
+Existeixen dispositius més barats si rebaixem prestacions.
+Feia servir el disseny de carrosseria del Nissan R'nessa.
+Finalment, la policia ha retirat l'operatiu que havia desplegat.
+Fins avui, hi ha dos autobusos que recorren la ruta Bayog-Zamboanga.
+Floració primaveral, d'abril a setembre.
+Fou fundador del partit de dretes Partit de la Nova Era.
+Fou guardonat en diversos certàmens de Sabadell, Sant Cugat i Balaguer.
+Gràficament, la corba d'Engel es representa al primer quadrant del sistema de coordenades cartesianes.
+Hauria d'anar al carrer del Marbre número vuitanta-quatre.
+Haver-hi més mànigues que jaquetes.
+He d'anar del carrer dels Encants Vells al carrer de Tous.
+Hi ha disponibles diferents paquets de Nadal que inclouen menjars, espectacles i entreteniment.
+Hi ha dos habitatges per cada pis.
+Hi ha sistemes especialitzats prou diferents dels tradicionals.
+Ho diu així, en gerundi.
+Holden Caulfield de Salinger.
+Identitats polititzades: canvien realment alguna cosa?
+Johnson va jugar a futbol universitari amb els Grambling State Tigers.
+Knowlton va assistir a escoles locals i més tard a la New Salem Academy.
+L'Alcaldia o regidoria delegada resoldrà les reclamacions, si se'n presenten.
+L'alegria, el diable ni la coneix de vista.
+L'edifici consta d'un vestíbul central amb les instal·lacions en un annex.
+L'element químic semimetàl·lic que recorda els càstigs corporals autoinfligits.
+L'interior de fusta, i el terra del temple amb fusta de xiprer.
+L'obra va ser concebuda com una fita de toponímia.
+L'Àngels deixa anar una de les seves rialletes insofribles.
+L'últim cos, també de vuit obertures, és més petit i està coronat per una cúpula.
+L'ús original de l'instrument no va ser en navegació marítima.
+La Biblioteca estatal administra i finança totes les biblioteques públiques de Tasmània.
+La Rosa i tu fa més de tres anys que no esteu junts.
+La coberta és a dos vessants.
+La idea és que jugar amb els embarbussaments li provoqui un atac de quequesa.
+La meva gossa va arriscar la seva vida per salvar el meu infant.
+La neutralitat de la xarxa és fonamental per a la llibertat d'expressió.
+La reacció del públic a Furong Jiejie és mixta.
+La roba interior de l'àvia que fa bordar.
+La seva equipació consistia en camisa blanca i pantaló negre.
+La seva finalitat era preparar als futurs oficials de l'Armada Imperial Japonesa.
+La seva àrea es pot calcular com es descriu a baix.
+La televisió per cable al Regne Unit és explotada per aproximadament cinc teleoperadors.
+La tina se situa al marge esquerre del camí que va al mas Flaquer.
+La utilització d'una finestra canvia l'espectre en freqüència del senyal.
+Les autoritats índies asseguren que també han mort soldats xinesos.
+Les bases específiques de cada línia de subvencions fixaran les despeses subvencionables.
+Les colades de fang poden ser causades per pluges inusualment fortes o un desgel sobtat.
+Les colònies en són grans i poden assolir alguns metres de diàmetre.
+Les obertures havien estat emmarcades per una franja d'estuc.
+Les referències a la pràctica religiosa domèstica solen combinar els Lares amb els Penates.
+Les seues panoràmiques sobre la zona fan que el cim forme part de recorreguts senderistes.
+Les teles eren estampades, pintades o tenyides, o bé brodades amb diverses aplicacions.
+Llampecs a llevant, vent a ponent.
+Marca el sis, noranta-dos, setanta-nou, cinquanta, noranta-sis.
+Marca el sis, zero, quatre, noranta-u, quaranta, cinquanta-nou.
+Marca el sis, zero, sis, cinquanta-u, zero, vuit, cinquanta-dos.
+McCarroll menciona Alexander McQueen com el seu dissenyador favorit.
+Moltes persones dempeus al costat d'una font sota d'una ombrel·la blava i blanca.
+Molts descendents del clan Chiba viuen actualment a la prefectura de Chiba.
+Molts minerals cristal·litzen en aquest tipus de xarxa, com ara l'olivina o el topazi.
+Muhammad es va sotmetre als almohades.
+Murfreesboro ja no és un port actiu.
+Més tard es va convertir en un amfiteatre a l'aire lliure.
+Més tard va ser nomenat per Ruanda, un país d'Àfrica Central.
+Ni un dia s'ha complit l'horari.
+No obstant això, la seva personalitat de narrador es distingeix com a única, diferent.
+No obstant això, no ha estat confirmat.
+No obstant això, són més notòries les diferències temàtiques.
+No obstant, amb un tractament adequat, és possible una vida més sana i duradora.
+No s'ha pogut aconseguir, de moment, la seua reproducció en captivitat.
+Normalment, la cèl·lula es refreda durant la nit abans de l'ús per preservar l'activitat enzimàtica.
+Ofrena floral a Rafel de Casanova a Moià.
+On publica les constitucions dels dos sínodes?
+Originalment l'oficina s'anomenava Ministeri d'Assumptes Nadius, o simplement Ministeri Nadiu.
+Pel que fa a la flora, Lesotho és un país summament àrid.
+Per Cap d'Any na Beth irà a la biblioteca.
+Per Cap d'Any na Bruna i na Beth volen anar a Seròs.
+Per Cap d'Any na Mireia anirà al cinema.
+Per Cap d'Any na Vera i na Xènia volen anar a la platja.
+Per Sant Jordi en Lleó vol anar a Sant Julià de Vilatorta.
+Per Sant Jordi na Bruna voldria anar a Talamanca.
+Per Sant Jordi na Jana anirà a la biblioteca.
+Per a entrenaments especials amb avions de caça nocturna, l'esquadrilla també va rebre Goster Gladiators.
+Però era molt vell i difícilment podia controlar als kazakhs.
+Però l'Àngela et va donar el teu barret abans que Gussie hagués estat allà.
+Però, tenint-ho tot en compte, no podem aturar aquí tota la nit.
+Poc després rep les aigües del riu Tay per la dreta.
+Posteriorment passà a exercir d'entrenador de la selecció estatal francesa de trial.
+Prego molt pels deutes del moro.
+Presideix la catedral i és situada dins l'absidiola de l'altar major.
+Primer de tot, llevar un partit corrupte.
+Producte, producte en desenvolupament i disseny jove.
+Prèviament han sol·licitat permís a l'ajuntament.
+Ptolemeu es va proclamar rei.
+Puig va néixer a Montevideo, al si d'una família d'origen català.
+Quan entra a l'edifici comença a fer el trajecte pel magatzem ballant.
+Quan la platja està en marea baixa no es comunica amb cap altra platja.
+Quan passa l'autobús pel carrer Nou de Dulce?
+Quan vaig graduar-me en ganduleria, vaig enviar algú a recollir el títol.
+Quant dura el trajecte en autobús fins a Santa Oliva?
+Quedar-se una cosa a dins.
+Qui a cartes juga, els cabells s'empenya.
+Quina espècie alleta cries que no són seves?
+Quina llum afable i suau malgrat la seva brillantor!
+Què hi ha al carrer del Civader número cinquanta-set?
+Reconeix les disfuncions del comportament analitzant els principis bàsics de psicologia general.
+Regenta la vida dels seus pares, però oblida la seva pròpia felicitat.
+Regió abdominal lleugerament aplanada.
+Robinson va néixer a Chicago, Illinois.
+S'està fent una adaptació en una pel·lícula protagonitzada i produïda per Hugh Jackman.
+Sa Senyoria no dirà res.
+Seixanta-dos de la Ciutadella.
+Semblen fets l'un per a l'altre.
+Stosur es va recuperar per jugar els play-off de la Copa Fed contra Suïssa.
+Tals objectes són, de fet, el resultat de l'esgotament del combustible nuclear de les estrelles.
+També es va exercir com a ministre d'Afers dels Veterans i com ministre d'Afers Multiculturals.
+També es van afegir aletes per millorar l'estabilitat.
+També hi fa al·lusió la corona de baró al capdamunt de l'escut.
+També penso que ara el procés ha de ser en mans dels polítics.
+També posseeix l'habilitat de comunicar-se i controlar les criatures marines.
+També se celebren carreres de cintes, concurs morfològic i subhasta de bestiar maresmenc i rucs.
+Tampoc no és clar si prevaldrà l'horari d'estiu o el d'hivern.
+Tant de bo fos tan senzill com això.
+Tenim empresonaments injustos i exilis necessaris, afirma.
+Tenir el cap a lloure.
+Tenir la bossa d'en Rothschild.
+Tenir nens és una sort.
+Tot i que sembla una mescla d'estudis estranya, en aquella època era força habitual.
+Totes tenen llinda monolítica, i brancals i ampit de pedra.
+Town va dissenyar moltes altres cases senyorials a Hillhouse.
+Té quatre extremitats accionades hidràulicament.
+Ulleres i bastó, senyal de doctor.
+Un gest maquinal, quasi oblidat.
+Un grup de persones es reuneix al davant d'estàtues de plàstic.
+Un home recol·lecta verdures d'un camp marró.
+Una generació de finals de juny fins a finals d'agost, segons l'altitud i la localitat.
+Una revisió del sistema educatiu espanyol de tan poc rendiment?
+Una versió diferent de la història afirma que va ser ell qui va emportar-se l'or.
+Unes paraules, unes mirades xamoses.
+Uns quants anys més tard esdevingué la directora de l'escola.
+Va estar bé per part teva, delicat i gran.
+Va exercir fins a la seva mort i llavors el títol va quedar vacant.
+Va fundar la ciutat d'Oviedo, on fou enterrat al costat de la seva dona.
+Va liderar les forces sèrbies a Croàcia durant la Guerra de la Independència de Croàcia.
+Va néixer a Webster County, Mississipí, i es va llicenciar al Millsaps College.
+Va rebre l'educació musical al Conservatori de Sant Petersburg.
+Va treballar com a editora d'una revista i fent xerrades als joves sobre patriotisme.
+Va treballar en favor de l'arribada de la democràcia a Espanya i l'autonomia per Andalusia.
+Vaig al carrer del Penyal.
+Van ser una gran influència en l'establiment d'una cultura de bars contemporània a Auckland.
+Van tenir un fill, Gheorghe.
+Varen tenir dos fills, Martí i Regina.
+Vega va tornar a casar-se, aquesta vegada amb una dona epilèptica.
+Veuré com ho aconsegueixes en quinze minuts.
+Virgínia Occidental, Virgínia i Carolina del Nord.
+Viu i treballa de fotògraf, conservador, i autor a Berlín.
+Vull anar al carrer de Santa Joaquima de Vedruna amb tren.
+Vull dir, per què algú s'ha d'estripar els pantalons?
+Wurmbrand va començar a predicar amb pastors locals de gairebé totes les confessions.
+És el principal escenari esportiu de la ciutat.
+És llicenciada en dret a la Universitat d'Alacant.
+És parella del també polític d'Iniciativa Joan Saura.
+És un terme que es fa servir poques vegades en altres esports.
+És un òrgan estatutari finançat pel govern australià, però que funciona de manera independent.

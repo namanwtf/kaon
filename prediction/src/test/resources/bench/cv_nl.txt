@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (nl): 300 sentences drawn at random (seed 20261208) from Common Voice nl, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Aalst staat bekent om de viering van carnaval.
+Alle maatregelen waardoor de wegen veiliger worden, moeten door ons worden verwelkomd.
+Alle seinen staan op rood.
+Alles moet gedaan worden om te voorkomen dat de situatie zou kunnen escaleren.
+Als dat zomaar kan in een democratie, verhuis ik liever naar een totalitaire staat.
+Als u op dit punt te laks bent, boeken we geen vooruitgang.
+Als we die doelen willen bereiken, dan moeten we de kansen nu grijpen.
+Als wij daarnaast nog lauweren kunnen oogsten, is dat des te beter!
+Als wij een goed financieel beheer voeren, zullen anderen ons voorbeeld volgen.
+Als zij voldoen aan de criteria kan dat absoluut de tijdelijke nood verlichten.
+Begint u daarom niet aan ondeugdelijke compromissen op dit gebied.
+Belangrijk is dat er steeds vooruitgang zal worden geboekt als we vastbesloten blijven.
+Bijna ieder lid van de commissie is aan het woord gekomen.
+Bovendien hebben bepaalde grote lidstaten de regelgeving voor de interne markt genegeerd.
+Bovendien is de telling uiterst traag verlopen.
+Bovendien moet de sector zekerheid gegeven worden.
+Creativiteit en innovatie kunnen niet in een vacuüm worden beoordeeld.
+Daar moeten we een standpunt over innemen.
+Daar zijn zeker verscheidene redenen voor.
+Daarin zit het voordeel van begrotingssteun.
+Daarom heb ik voor het verslag-Daul gestemd.
+Daarom moet er aan dit thema veel aandacht worden besteed tijdens de topontmoeting.
+Daarom moeten we stevig doorgaan.
+Daarom sta ik principieel sceptisch tegenover financiële steun en subsidies.
+Daarom was het mogelijk om een overeenkomst in eerste lezing te behalen.
+Dames en heren, zes vraagstukken houden ons bezig.
+Dank ook voor alle vriendelijke woorden die tot mij zijn gericht.
+Dat begrijp ik niet helemaal.
+Dat ben ik volstrekt met hem eens.
+Dat brengt mij bij mijn laatste punt.
+Dat geldt in het bijzonder voor verboden massavernietigingswapens.
+Dat is een geheel nieuw feit.
+Dat is een grote vooruitgang!
+Dat is goed, maar dat is niet goed genoeg.
+Dat is het tweede punt waarop ik u moet attenderen.
+Dat is hoe de zaken er op dit moment voorstaan.
+Dat is natuurlijk een volstrekt onaanvaardbare situatie.
+Dat is, denk ik, niet omstreden en dat steunen wij ook.
+Dat klinkt eigenlijk tamelijk schamel.
+Dat was geen goed compromis.
+Dat zal ook bij de stemming tot uiting komen.
+Dat zijn in het kort de drie elementen waarop de ingediende amendementen betrekking hebben.
+Dat zou niet eerlijk zijn!
+Dat zouden we op handelsgebied nooit tolereren.
+De bevolking heeft amper nog vertrouwen in de politiek.
+De burgers willen dat graag weten.
+De commissaris kwam met zowel goed als slecht nieuws in zijn uiteenzetting.
+De deelnemers staan onder grote druk.
+De financiering van de sociale bescherming zal dus vanzelfsprekend herzien moeten worden.
+De hulp is verkeerd terecht gekomen, maar absoluut ook verkeerd gegeven.
+De interne markt is voor een groot deel af.
+De kastanjeboom was al bijna honderd jaar oud.
+De koersontwikkeling mag geen paniek veroorzaken.
+De kwestie was daarmee afgehandeld.
+De laatste twaalf maanden is er bij de hervormingen te weinig vooruitgang geboekt.
+De landbouwinkomsten liggen van links, rechts en vanuit het midden onder vuur.
+De lidstaten hebben zich echter vaak doof gehouden.
+De maatregelen binnen die samenwerking kunnen elkaar aanvullen.
+De nationale parlementen moeten dan ook betrokken worden bij deze vernieuwingen.
+De opheffing van het embargo zou een totaal verkeerd signaal zijn.
+De overeengekomen tekst is niet erg duidelijk op dit punt.
+De praktijken van de structuurfondsen moeten ook zo eenvoudig en doeltreffend mogelijk zijn.
+De rapporteur heeft echter een zinvol evenwicht weten te vinden.
+De reden van de voorliggende vraag ligt in onze economische structuur.
+De sociale dialoog vormt een actief werkgelegenheidsbeleid.
+De structurele oorzaken van de armoede in de ontwikkelingslanden moeten worden aangepakt.
+De technische mogelijkheden zijn voorhanden.
+De tegenstanders voeren een achterhoedegevecht.
+De tegenstanders zijn echter afkerig van proeven.
+De tijd glipt ons door de vingers.
+De uiteindelijke kosten zijn zo verschillend, dat er soms absoluut ongelooflijke toestanden ontstaan.
+De vaas staat op de tafel.
+De vernietiging van het culturele werelderfgoed mag niet onbestraft blijven.
+De verpakking van financiële producten kan de markten erg ondoorzichtig maken.
+De visserij is een strategische sector voor deze gebieden.
+De vissers willen dat u iets doet.
+De vorige sprekers hebben alle fundamentele punten van deze hervorming al besproken.
+Derde voorbeeld: de hervorming van de instellingen.
+Derhalve heb ik voor het verslag gestemd.
+Derhalve ondersteunen wij dit verzoek.
+Desalniettemin willen wij, net als iedereen, dat de richtlijn er snel komt.
+Deze amendementen hebben betrekking op de sociale aspecten van de visverwerkende industrie.
+Deze beroving van rechten is sociaal, religieus en economisch van aard.
+Deze maatregelen moeten echter transparant zijn.
+Deze medicijnen bestaan niet of zijn te duur.
+Deze situatie heeft een grillig verloop gehad.
+Die angst moeten we loslaten.
+Die centrale bank kan dat dus rechtvaardigen, ook naar buiten toe.
+Die duidelijke focus is nu enigszins gefragmenteerd.
+Die zijn er niet; wij meten overduidelijk met twee maten.
+Dit aspect moet echter goed worden bestudeerd.
+Dit doel is misschien niet eenvoudig te verwezenlijken, maar we moeten ons ervoor inzetten.
+Dit is de basis van de democratie.
+Dit is een aspect waarop misschien onvoldoende gewezen is.
+Dit is geen politiek probleem, maar een zaak van veiligheid en economie.
+Dit is voor velen vanzelfsprekend, maar niet voor iedereen.
+Dit leidt tot discriminatie van vrouwen.
+Dit verslag bevat een zeer nuttige waarschuwing en komt als geroepen.
+Dit voorstel is er één in een lange reeks.
+Doe je het rolluik naar beneden?
+Door de huidige crisis hebben velen hun oordeel moeten bijstellen.
+Een andere vereiste om dit te doen slagen, is partnerschap.
+Een compromis dat gedragen wordt door verschillende fracties is de juiste aanpak.
+Een maatschappij die is gebouwd op uitsluiting en onderdrukking kan geen stand houden.
+Een minderheid van lidstaten blokkeert de zaak nog steeds.
+Een oorlog die duidelijke risico's voor verspreiding met zich meebrengt.
+En dat terwijl het allemaal veel simpeler kan.
+En deze gelden moeten uit de sowieso al krappe nationale begroting gefinancierd worden.
+Enerzijds moet er voor gezorgd worden dat de interne markt behoorlijk kan functioneren.
+Er heerst een zekere uitbreidingsmoeheid.
+Er is ook gesproken over de reikwijdte van deze maatregelen.
+Er is ook gesproken over restrictieve maatregelen om het begrotingstekort te beperken.
+Er is sprake van overproductie.
+Er moet haast gemaakt worden met maatregelen die de vervuiling van de zeegebieden tegengaan.
+Er moeten geen dingen de mensen worden gedaan, maar samen hen.
+Er worden hier voortdurend stemmingen en andere zaken uitgesteld, vooral op donderdag.
+Er zijn plannen om beter te omschrijven wat milieuvriendelijke schepen zijn.
+Europa kijkt reikhalzend uit naar de creatieve ideeën van zijn burgers.
+Europa mag de innovatietrein niet missen.
+Gelatine en vet kan men niet gewoon gelijkschakelen met vlees.
+Gelukkig heeft men daarvoor reeds in de richtlijn over televisie zonder grenzen gezorgd.
+Gezamenlijke werkgelegenheidsprojecten kunnen dit proces succesvol ondersteunen.
+Helaas is intussen veel kostbare tijd verloren.
+Het befaamde subsidiariteitsbeginsel zou ook voor de buurtwinkel moeten gelden.
+Het bepalen van de grenzen keert terug naar waar het thuishoort: naar de democratie.
+Het comité van aanbeveling doet zijn werk volledig onafhankelijk en autonoom.
+Het doel is echter om de lidstaten wetgeving in handen te geven.
+Het doel van die mededeling was drievoudig.
+Het gaat daarbij niet alleen om lichamelijke, maar ook om geestelijke of zintuiglijke handicaps.
+Het gaat hier niet zozeer om de veiligheid.
+Het gaat om een procedure, een programma om het terrorisme te bestrijden.
+Het gaat om lijkschouwingstests.
+Het geplande actieprogramma zal dit belangrijke doel ondersteunen.
+Het heeft ook een belangrijke politieke symboliek.
+Het is aan de consumenten om te bepalen welke producten ze willen gebruiken.
+Het is absoluut essentieel dat wij erbij betrokken worden.
+Het is dan ook de hoogste tijd om doeltreffende maatregelen te nemen!
+Het is duidelijk dat er spoedig verandering moet komen in de situatie.
+Het is dus de hoogste tijd om het toezicht op ratingbureaus aan te scherpen.
+Het is een eenvoudige keuze.
+Het is met andere woorden weggesmeten geld.
+Het is onze taak om hen hierbij te helpen.
+Het is ook een gebied dat het veiligheidsbeleid beïnvloedt.
+Het laatste onderdeel zijn de audiovisuele media.
+Het milieu dient echter consequenter en gerichter in het vervoersbeleid opgenomen te worden.
+Het risico op een dergelijke cultuur is integendeel groot.
+Het spreekt vanzelf dat we overschotten volgend jaar dienen te vermijden.
+Het terrein lag zo goed als braak.
+Het terrorisme heeft een nieuwe dimensie gekregen.
+Het voorgestelde artikel inzake openheid is een zeer geringe stap voorwaarts.
+Het was een groot genoegen voor u te werken.
+Het was niet zo makkelijk om dat probleem op te lossen.
+Het zou zijn laatste succes zijn.
+Hier is evenwel de juiste rechtsgrondslag gekozen.
+Hier moeten we gezamenlijk voor zorgen en daartoe moeten we de nodige stappen ondernemen.
+Hiertoe stelt men een begroting vast die ook gezond moet zijn, met een medefinanciering.
+Hij zegt dat daarover nog wordt gedebatteerd.
+Hoe zullen de betrokkenen weten in wel geval zij verkeren?
+Ik ben bij het onderzoek echter op bijzonder eigenaardige dingen gestoten.
+Ik ben daar echt heel verdrietig over.
+Ik dank allen die hun steentje hebben bijgedragen.
+Ik denk dat dit een zeer positieve oplossing is.
+Ik denk dat in de eerste plaats de politieke wil aanwezig moet zijn.
+Ik geloof daarom dat we een juiste en aanvaardbare benadering hebben gevonden.
+Ik geloof dat er voldoende garanties zijn dat er geen fondsen zullen worden overgeheveld.
+Ik geloof er echter niet in.
+Ik heb de gecorrigeerde tekst hier voor me liggen.
+Ik heb niets ontvangen, en dus kan ik u nu geen concreet antwoord geven.
+Ik hoop voor de elf landen dat het experiment slaagt.
+Ik kijk met genoegen uit naar de komende jaren van samenwerking!
+Ik roep de lidstaten op hun discours met concrete acties kracht bij te zetten.
+Ik veronderstel dat ook een aantal van u op scholen op bezoek geweest is.
+Ik vertrouw erop dat u zich voor een moratorium zult inzetten.
+Ik verzoek u mijn verslag en de amendementen goed te keuren.
+Ik vind dat we alles op zijn tijd moeten behandelen.
+Ik was daar uiteraard voor, maar we staan nu op een scharniermoment.
+Ik was niet verbaasd toen ik dat zag in het verslag.
+Ik wijs erop dat dit onderwerp nooit helemaal zal worden afgesloten.
+Ik wil de commissaris een paar suggesties voor meer verbeeldingskracht aan de hand doen.
+Ik wil ook benadrukken dat de lidstaten ook financiële bijdragen leveren.
+Ik wil twee zaken naar voren brengen.
+Ik wil zijn persoverzicht aanvullen met enkele berichten.
+Ik zet met name vraagtekens bij het gebruik van het aanbestedingsrecht als instrument.
+Ik zit echter nog wel met een aantal punten.
+Ik zou hier graag opheldering over krijgen.
+In beide gevallen kan immers de ene niet zonder de andere.
+In dit geval gaat het protectionisme van sommige lidstaten ten koste van andere.
+In het verleden is dit wel eens anders geweest.
+In het verslag dat nu voor ons ligt worden nieuwe en onaanvaardbare mechanismen voorgesteld.
+In mijn hoedanigheid van voorzitter heb ik mijn verantwoordelijkheden op mij genomen.
+Indien dat alsnog gebeurt, dan zal die uitnodiging zorgvuldig en positief beoordeeld worden.
+Industriebeleid maakt naar mijn mening deel uit van de verandering.
+Juist daarover bestaat gerede twijfel.
+Kan men voorkomen dat de mondialisering een boemerangeffect heeft voor de allerarmsten?
+Laten we beide programma's succes toewensen.
+Laten we dat nu in godsnaam eindelijk eens onder ogen zien.
+Maar dan beginnen alle problemen.
+Maar de basis waarop we nu kunnen voortbouwen, is solide en goed van opzet.
+Maar de ombudsman is geduldig.
+Maar er moet nog veel meer gebeuren.
+Maar ik geloof dat we inderdaad belangrijke technische vorderingen hebben gemaakt.
+Maar niet het geld is het probleem, maar de onstabiele politieke situatie.
+Maar op sommige punten lijdt het debat onder een gebrek aan zakelijkheid en sereniteit.
+Maar twee groepen staan tegenover elkaar.
+Mag ik tot slot nog heel kort iets zeggen?
+Men kan het publiek geen projecten opdringen zonder de publieke opinie erbij te betrekken.
+Mensenrechten zijn niet slechts een middel om andere politieke doelstellingen te bereiken.
+Met dit verslag wordt aan beide eisen gehoor gegeven.
+Middagclubs die door vrijwilligers worden georganiseerd, doen vaak waardevol werk.
+Mijn vierde idee is dat illegale immigratie hoe dan ook moet worden bestreden.
+Mijns inziens heeft de rapporteur een behoorlijk compromis tot stand weten te brengen.
+Mijns inziens is de hele gang van zaken weinig verheffend.
+Moskeeën worden in brand gestoken.
+Neem alleen de veelvuldig bediscussieerde noodzaak om de financiële markten te hervormen.
+Niet iedere partner accepteert dezelfde tekst.
+Niet iedereen is hier blij mee.
+Normaal duurt dit een half uur.
+Ons voorstel is derhalve dat er nog tijdens deze vergaderperiode over wordt gestemd.
+Onze arbeid wordt te zwaar belast.
+Onze fractie zal daarom voor alle amendementen van de rapporteur stemmen.
+Ook dat wordt nauwelijks vermeld.
+Ook de opleiding van geestelijken moet worden hervat.
+Ook dit is een uiterst kiese politieke kwestie.
+Ook in democratisch opzicht zal een goed voorbeeld goed doen volgen.
+Ook op het gebied van ontwikkeling zijn er tekortkomingen.
+Op die manier kunnen wij deze controversiële activiteit beter volgen.
+Op dit ogenblik zie ik geen andere mogelijkheid.
+Over de kwestie van de werkgelegenheid hebben verschillende collega's hun mening al gegeven.
+Ozonsmog neemt nog steeds toe.
+Pas dan had deze richtlijn efficiënt kunnen zijn.
+Preventief oorlog voeren helpt net zo weinig als het opnieuw invoeren van autoritaire structuren.
+Rusland is buurland en belangrijk partner.
+Sommigen wilden een lijst opstellen.
+Soms is het probleem namelijk dat goedkope vliegtickets niet kunnen worden geruild.
+Soms werken individuele slachtoffers historische veranderingen in de hand.
+Spelen zij in deze kwestie geen sleutelrol?
+Staat u mij toe deze bijdragen op te noemen.
+Ten derde moeten wij de handen ineenslaan om de interne veiligheid te versterken.
+Ten eerste op het politieke en diplomatieke vlak.
+Toch is dit een belangrijk beleid, dat hoe dan ook verder moet worden ontwikkeld.
+Toch valt er een zeker bewustwordingsproces te bespeuren.
+Tot dusverre hebben we daartoe nog geen noodzaak gezien.
+Twee afdelingen introduceren in feite rechtstreekse censuur van de media door de regering.
+Tweede belangrijke punt: het probleem van de politieke controle.
+U hebt gehamerd op dat wijdere panorama.
+Uit die studie blijkt dat er een grote onevenwichtigheid bestaat.
+Uiteraard is elke lidstaten zelf direct verantwoordelijk voor zijn eigen pensioenstelsel.
+Vandaar dat we nu weer overleg voeren.
+Verder zullen wij met de verslagen instemmen.
+Voor de eerste kwestie wordt nog steeds naar een oplossing gezocht.
+Voor ieder geval moet bekeken worden welk niveau het meest aangewezen is.
+Voor ons is dit een fundamentele zaak.
+Voorlopig is het aan de lidstaten zelf om hier werk van te maken.
+Voorts impliceert dit beleid een rationeel gebruik van water.
+Voorts zijn in veel nieuwe lidstaten de onderwijsstelsels verouderd.
+Vroeger hadden wij het niet over additieven, maar over vreemde stoffen.
+Waar hebben wij fouten gemaakt?
+Waarom wil men het dan voor de vervaardiging van druivensap verbieden?
+Waren het misschien politieagenten?
+Wat de inhoud van de overeenkomst betreft, die is zoals gebruikelijk.
+Wat is het nut van een nieuw handvest voor de rechten van vrouwen?
+Wat voor waarde schuilt er in het aantasten van het leven van gewone mensen?
+Wat zijn wij ze verschuldigd?
+We hadden onze eigen redenen om het te verwerpen.
+We hebben dit bij vele gelegenheden hier in de plenaire vergadering besproken.
+We hebben er de buik vol van.
+We hebben verschillende aanvragen voor de debatten over de schendingen van de mensenrechten.
+We hebben zelf te weinig olie en gas.
+We kijken uit naar de voortzetting van de dialoog met u tijdens de onderhandelingen.
+We moeten een bredere visie hanteren op wie onze energieleveranciers zijn.
+We moeten hier nu rekening mee houden.
+We moeten iedere oorlogvoerende partij oproepen tot de noodzakelijke verzoening na het vredesproces.
+We moeten koste wat kost de eurozone uitbreiden.
+We vinden dat schadelijk voor onze democratie.
+We zeggen allemaal hetzelfde.
+We zullen in september ook een wetgevingsvoorstel presenteren.
+Welnu, vandaag kunnen we zeggen: missie volbracht.
+Wie moet beoordelen of de samenstelling evenwichtig is of niet?
+Wij geloven evenwel niet in de conventiemethode.
+Wij hebben de ontwerpresolutie bestudeerd.
+Wij hebben met ruime meerderheid voor de amendementen kunnen stemmen.
+Wij hebben negen jaar op deze richtlijn moeten wachten.
+Wij leven in een nieuw tijdperk.
+Wij moeten deze weg naar mijn mening verder volgen.
+Wij moeten heel zorgvuldig overdenken hoe wij deze kwestie benaderen.
+Wij moeten voorkomen dat de havens voortdurend door uiteenlopende organen worden gecontroleerd.
+Wij stemmen dus niet in met dit voorstel.
+Wij vinden dit niet nodig.
+Wij wijzen dit punt dan ook af omdat het een verkeerd concept is.
+Wij willen geen zaken opleggen.
+Wij zijn echter van mening dat wij op meerdere gebieden verder hadden kunnen gaan.
+Ze hadden hem dan toch tot een bekentenis kunnen dwingen.
+Ze moet bij het bepalen van de globale agenda een leidersrol vervullen.
+Ze worden nog steeds gediscrimineerd en er bestaan nog steeds vooroordelen.
+Zij moet echter ook antwoorden vinden op de algemene politieke crisis in de regio.
+Zijn er programma's die niet goed functioneren?
+Zo hopen we de zaken in de door u aangegeven richting te sturen.
+Zo zijn er nog meer te noemen.
+Zonder bossen zouden de gevolgen van de klimaatverandering nog ernstiger zijn.
+Zorgvuldig beheer kan de hoeveelheid illegaal en niet-duurzaam geïmporteerd hout verminderen.

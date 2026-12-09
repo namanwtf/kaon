@@ -56,6 +56,8 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
 
     override fun onLearnTouch(on: Boolean) = swallow { inner.onLearnTouch(on) }
 
+    override fun onNextWordData(on: Boolean) = swallow { inner.onNextWordData(on) }
+
     override fun knowsWord(word: String, languageId: String): Boolean = orElse(false) { inner.knowsWord(word, languageId) }
 
     override fun currentLanguage(): String? = orElse(null) { inner.currentLanguage() }
@@ -94,6 +96,8 @@ class SafeFlickPredictor(private val inner: FlickPredictor) : FlickPredictor, Re
     override fun release() = swallow { inner.release() }
 
     override fun setFillEveryKey(on: Boolean) = swallow { inner.setFillEveryKey(on) }
+
+    override fun setNextWordData(on: Boolean) = swallow { inner.setNextWordData(on) }
 
     override fun setLanguageHint(hint: (() -> String?)?) = swallow { inner.setLanguageHint(hint) }
 }

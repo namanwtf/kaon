@@ -1,0 +1,305 @@
+# Kaon Bench tuning sample (hi-latn): 300 sentences drawn at random (seed 20261209) from Hinglish-TOP validation, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Hinglish-TOP (Google Research, 2022), github.com/google-research-datasets/Hinglish-TOP-Dataset at commit fdd3998a6573130659bfa1ce4b1ebe698df2bf3a,
+# the code-switched query column, Apache License 2.0.
+Aa j ke events
+Aaj Chicago me traffic kaisa hai
+Aaj baarish ka kya chance hai ?
+Aaj mere paas konse reminders he for chores ?
+Aaj mujhe mera alarm set karne ki zaroorat hai
+Aaj shaam temperature kesa he ?
+Agale mahine dance recital ka reminder kab he ?
+Agle hafte ke sabhi set kiye huwe alarms dikhao .
+Alarms ko band kardo
+America me hottest city aaj konsa he
+Ann Arbor se baahar nikalne ke liye sabse tez raasta kaun sa hai
+Atlanta se San Diego tak drive karne ke liye kitna samay lagega
+Barnard , Vermont aur Wangaratta , Australia ke beech distance kitna hai
+Becky ko Messenger par likhiye aur puchiye ki what she ' s up to
+Chicago me December me hone wale family friendly events
+Chris ko message karo aur pucho ki vo mere ghar ke kitne close he .
+Clock app par alarm set kare
+Dallas se Atlanta kitna door he
+Daniel ko message kariye aur boliye ki Wednesday works for me
+Dawn ko message karo ke I like your kisses .
+Death Valley mein kitni garmi hai ?
+Dog grooming ke reminder ko saturday ke liye move kardo
+Ed Sheeran ke sabhi songs ko skip kardo
+Escondido me Holiday parties
+Ethiopia ke liye forecast
+Florida me Walt Disney World ke liye mujhe driving directions do
+George ko message karo , she is here now . Safe and sound .
+Hamari family vacationke liye flight reservations banane ka mera reminder kab he ?
+Is hafte ke liye Hamilton Musical
+Is hafte mere paas kaun se alarms hai
+Is song ko like mat karo
+Is weekend ko Salem ko drive karke jaane ke liye kitna samay lagega
+Is weekend ko Wewa me kis tarah ke festivals hone wale hai
+Jane ko message karke pucho agar wah aa sakti hai
+Jessica ko bolo ki i am on my way
+Jordan se pucho ki when the wedding is .
+Julie ko video message send kare .
+June me Seattle me fun events ho rahe he
+Kaise hoga waha this weekend
+Kal Tokyo me kitna garm hone wala hai in C
+Kal baarish hone ke kya chances he ?
+Kal florida ka temperature kya hoga
+Kal hawa kesi hogi
+Kal humidity kya hogi ?
+Kal ke liye alarm chahiye
+Kal ke liye alarm ko delete kare
+Kal ke liye mere paas kitne reminders hai ?
+Kal ke liye reminder ko badal do
+Kal morning ke liye alarm banaye
+Kal subah ke liye alarm cancel kare
+Kuch love songs dhundh rahi hu.
+Kya Belt Parkway par koi traffic hai
+Kya Friday ko Key Largo me koi convention hone wala hai
+Kya Main St par koi accidents he ?
+Kya Pennsylvania Turnpike par koi delays he kya
+Kya aaj Bordentown me koi toofan hai
+Kya aaj poora din cloudy rahega ?
+Kya aap mere liye country song play kar sakte he ?
+Kya aap mere liye wo playlist baja sakte hai jisme Roar tha ?
+Kya is weekend ko Sacramento me karne ke liye kuch hai
+Kya is weekend ko barf padegi ?
+Kya kal yaha hot hone wala hai
+Kya koi toofan mere area ki taraf badh raha hai ?
+Kya mere paas bohot zyada time bacha hai
+Kya mere paas koi upcoming reminders he ?
+Kya meri trip ke liye koi construction delays he
+Kya muje aaj raincoat ki zarurat hogi
+Kya muje hat leni chahiye ?
+Kya muje kal evening me jacket kizarurat hogi
+Kya mujhe apne winter gloves abhi lana chahiye
+Kya snowstorm ki wajah se airpot band rahega
+Kya the Jaguar game ke dauraan Jacksonville ki sadakon ko block kardiya jayega ?
+Kya timer abhi chalu he ?
+Lake mead tak jane ke liye me konse Highway se ja sakta hu ?
+Lancashire ke liye forecast kya hai ?
+Last song tak skip kare
+Laughlin se Las Vegas drive karke jane me kitna time lagta he
+Los Angeles me traffic ki situation kesi he
+Mai kitne samay se jogging kar raha hu
+Manhattan ke liye traffic info
+Mary ke liye video message banaye
+Me Dallas me aaj raat children ke sath kya kar sakta hu
+Me Sarah ko voice message se reply dena chahti hu
+Me ek video message record kar ke use Jane ko send karna chahta hu
+Me holiday ke reminders ko kese set up karu ?
+Me kitne minutes se daud raha hu
+Me tampa kab tak pohochunga
+Mere Thursday ke alarms kab schedule kiye gaye he ?
+Mere aur meri wife ke liye mere sabhi reminders ko dikhao please
+Mere liye timer set kare
+Mere reminder ko Next friday ke liye Reschedule kare , for my dentist appointment .
+Mere timer me ten minutes add kare
+Messenger par Kathy aur Uncle Pete ko message karo ki mai salad la sakta hu
+Monday ko dinner ka reminder update kare .
+Montreal Quebec ka weather kya he ?
+Muje Florida ka weather janna he
+Muje Friday morning par thank you notes mail karne ke liye remind karaye
+Muje Moncks Corner me the Walmart tak drive karne me kitna time lagega
+Muje aaj beach tak pohoch ne me kitna time lagega
+Muje bataiye ki Miami me traffic abhi kesa he
+Muje bataiye ki is week store me kya he
+Muje mere jumping jacks group ke sabhi naye video messages dikhao
+Muje meri dentist ki appointment ke bare me kal remind karaye .
+Muje meri mom ke ghar se the nearest dry cleaners tak ka direction bataye
+Muje next week ke liye forecast dijiye
+Muje remind karaye to organise meeting .
+Muje subah me gas lene ke liye remind karaye
+Muje vitamins lene ke liye ek reminder chahiye ; ise daily kare .
+Mujhe Marion pahunchne ke liye kitna samay lagega
+Mujhe Messenger par meri mom se messages haasil karen
+Mujhe Yonkers se White Plains tak ka samay do .
+Mujhe aaj Chicago me traffic kaisa hone ki ummeed karni chahiye
+Mujhe aur contact lens solution khareedne ka yaad dilaiye
+Mujhe do ghante me break lene ke liye yaad dilaye
+Mujhe lagta hai ki baahar abhi bhi baarish ho rahi hai
+Mujhe mausam ke baare me batao
+Mujhe meri behen ko The silent voice movie ke baarey me batana yad dilaye
+Mujhe new messages dikhao work chat se
+Mujhe ye messages kaun karraha hai?
+My weekly reminder ko hataiye to play video games with chad
+Nashville me Art parties grownups ke liye
+Next spring New York me David Gilmore concerts ke liye check kariye
+Nicola ko message kare ki Okay .
+Northumberland me weather kesa he ?
+Orlando me Christmas parties
+Panama City me traffic kesi lag rahi he
+Pandora par Lady Gaga play karo
+Paris me mausam kaisa hai
+Please , phir se last album
+Please Kelly Rolland ke Motivation ko bajao .
+Please Rebecca ko text kare ki I miss her
+Please Roxy ke liye reminders lagaiye
+Please mere sabhi reminders ko delete karo
+Please mere spotify playlist ko bajaye
+Please mujhe bataye ki aaj mausam kaisa hone wala hai .
+Rap station me badlen
+Robert ko text karo aur kaho ki I'm on my way
+Saturday ko hamare beach trip ka reminder ko hata den
+Saturday ko kya chal raha hai
+Southlake Town Square par Concerts he
+Sundays ko plants ko water dene ke reminder ko hataye
+Tampa me next month music festival
+Thanksgiving par Chicago me karne ke liye cheeze
+The Hawaii Convention Center me upcoming events.
+Thursday ko kitni garmi hone wali hai ?
+Thurway par ek accident hua hai , Is information ko James ko bhejo .
+Timer ka status kya hai?
+Timer me kitna time bacha hua hai ?
+Training meeting ka reminder delete kare
+Tulsa me kya time par traffic sabse khaarab rehti hai
+Us song ko pause kijiye
+Walmart ke liye meri drive kitni lambi hai
+Yao ko message karo ki I'll be late due to heavy traffic.
+Yeh message kiska hai?
+aaj beach par hawa kitni tez hai
+aaj ke liye precipitation rate kya hai ?
+aaj ki humidity kya hai ?
+aaj raat ko centimeters me kitni barf girne ki umeed hai
+aaj raat ko temperature below freezing hoga
+aane waale Saturday ke liye mere paas kya reminders hai
+abhi highway kaisa dikh raha hai
+abhi se ek ghante ka alarm set kariye
+abhi tornado kaha located hai
+abhi valley me traffic
+agle hafte Manila ke aas pas ka temperature Celsius me
+agle hafte ke liye mausam kya hai
+agle hafte me kya events hai
+agle hafte shuru hone wale naye school ke schedule ke liye reminder banao .
+agle mothers day ko mujhe meri mom ko flowers bhejne ke liye yaad dilaayen
+agle week Seattle me karne ke liye cheezen
+agley do gaaney skip kare
+aj Houston ke liye hour by hour forecast kya hai ?
+aj kitni der tak barish hogi ?
+alarm bajne mei kitne ghante hein
+alarm ki awaaz ko loud par set karen
+alarms set karo for Friday, Saturday and Sunday
+atlantic beach tak drive kitni lambi hai
+baaki hafte ke liye forecast kya hai
+bahar ka weather forecast ?
+bradenton se miami tak traffic kaisa hai
+broadway musical soundtracks ko bajaaen
+brooklyn mein traffic kaisi hai
+chats ko abhi lao
+current mausam ki advisory
+current timer ko change kare
+current traffic conditions me muje mere destination tak pohochne me kitna time lagega
+dad ke pass jane ke liye traffic kesa he
+das minute ke liye ek timer set kariye
+ek naya alarm set kariye
+existing alarm cancel kare
+eye doctor ke liye mera reminder kab hai ?
+fast driving ke liye music khoje
+fiction book of the month group ko ek text likhiye.
+ghar se kaam tak kitne miles hai
+houston me shen yun
+hurricane ka mausam kab khatam hoga
+hurricane season kaha he
+interstate traffic se bachne ke liye Pittston jaane ke liye sabse tez rasta kaunsa hai
+is afternoon ke liye mere alarm ko cancel kare
+is hafte ka sabse hottest day kaunsa hai
+is hafte ke liye mere sabhi alarms ko display karo
+is mahine hamare pas kitni baarish hui hai
+is mahine ke Mondays ke liye mere alarm list kare
+is summer art in the park events near me
+is weekend Newcastle mei weather kaisa hai
+kal ke liye event add kare
+kal se reminders le aur unhe aaj par le aaye
+kripya aaj evening ke liye Jogtime ka alarm set kariye
+kya Costa Rica me abhi garmi hai
+kya Kellogg par accidents hai
+kya aaj dopahar ko garm hoga
+kya aaj mere aas pas bahut zyada traffic hai
+kya aaj raat Oconto me koi Christmas concerts hai
+kya aaj traffic pehle se zyada behtar hai
+kya aap Peter ko message karke batasakte hai ki dinner still on tonight ?
+kya aap is hafte ka top hip hop song bajasakte hai?
+kya abhi windy hai
+kya agle hafte atlanta area me koi family friendly christmas parties hai
+kya ap Abby ko video message bhejenge please
+kya ap justin bieber ka new song baja sakte hai
+kya baarish bilkul honi chahiye ?
+kya concert ki wajah se koi sadak band hai ?
+kya ghar pahuchne ka koi tez alternative hai
+kya is week ko town me kuch chalraha hai
+kya is weekend koi kid friendly events hai
+kya mausam acha rahega
+kya mere raaste me koi slow downs hai
+kya mexico me zyada garm hai ya canada me
+kya mujhe coat ki zaroor hai ?
+kya mujhe ear muffs lana chahiye
+kya mujhe long johns pehanna chahiye ?
+kya mujhe mere dono timers dikha sakte hai
+kya the turnpike par koi traffic delays hai?
+kya ye bumper to bumper out hai
+landlord se milne ke liye mere weekly reminder hataye
+last Tuesday par Collene ko kya message diya gaya tha
+last week ko meri cousin ne uske message me kya kaha tha ?
+mai mera approaching alarm dekhna chahta hu
+mai ne kounse reminders set kiya hai ?
+maine agle hafte ke liye kitne reminders set kiye hai ?
+mcdonough me geranium drop kis time par start hota he
+mera agla alarm kitne bajhe ke liye set hai
+mere alarm ko badal do
+mere beagle ke liye dog walk ka recurring reminder delete karen
+mere cheese kharidne ke reminder ko cancel kariye
+mere client ko message ke dwara bolo ki mujhe der hochuki hai
+mere contacts mei sabko message kare ki Merry Christmas !
+mere dad ko happy birthday ka message bhejo .
+mere last reminder ko cancel kardo .
+mere lunch reminder ko delete kare jo ki kal ke liye set tha
+mere reminder ko cancel kare to take my medicine tonight
+mere sabhi alarms remove kijiye .
+mere set kiye huwe alarm ko hata do
+mere timer par kitna samay baaki hai
+mere timer se twenty minutes ghatado
+mere work se meri sister ki nayi jagah tak jaane me kitna samay lagega
+meri current location se airport tak koi reported delays hai
+meri ma ko message bhejo
+meri ma ko video message bhejo
+message bheje ye pata karne ke liye ki Kate kaha hai
+mom ko no text kare
+mujhe aaj kis raaste se ghar jana chahiye
+mujhe austin pahunchne me kitna waqt lagega
+mujhe badme Karin ko Saturday ke event ke bare mei email karne liye yaad dilaye
+mujhe dry cleaning pick up karne ke reminders dikhao
+mujhe kaam par jaane ke liye sabse ache raaste dikhao .
+mujhe mere chat requests chahiye
+mujhe mere ghar se hindu temple drive karne mei kitna lamba padega
+mujhe saturday ko work karne ke liye yaad dilaye
+mujhe sone se pehle mera lunch pack karne liye yaad dilaye n
+mujhe sunday ko watter bottles khareedne ke liye yaad dilaayen
+next Wednesday ke liye mere alarms dikhaye .
+next week me boston ka kya forecast hai
+next week temperature kya hone ki ummeed hai
+p diddy ke sarey tracks bajaye
+pandora mei playlist repeat kare
+playlist se is gaaney ko delete kare
+please , mujhe Philippines Island ka weather dekhne do
+please Mujhe aur Michael Jackson chahiye .
+please kya aap mujhe mere kal ke reminders ke baare me bata sakte hai
+please mere kiye ek alarm banao
+please mujhe har roz soda nahi peene ke liye yaad dilayen
+please saare classical songs ko skip kardo
+please timer ko fir se shuru kardijiye
+rap songs play kare
+rolling stones ka gimme shelter play kare
+saarey alarms delete kardo jo bhi maine set kiye hai
+shaam ke news ke liye alarm set kare
+song ko phir se chalate jao
+sunday ko traffic normal hai
+ted ke sath camping jane wale mere do most recent reminders delete kare
+tiki bar thread me konse new messages hai ?
+time ko shut off kare
+timer aur kitna lamba hai
+timer ko reset kare please .
+tokyo me mausam kaisa hai ?
+video message create karo
+virtual assistant meeting ke group ko remind kare
+wednesday ke din ka beautician ke sath appointment lene ke liye ek reminder set kare
+weekend ke har din ke liye alarm set kare

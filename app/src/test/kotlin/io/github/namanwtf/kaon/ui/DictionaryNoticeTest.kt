@@ -41,7 +41,8 @@ class DictionaryNoticeTest {
     @Test
     fun theShippedNoticeNamesEverySourceAndItsLicence() {
         val text = DictionaryNotice.load(context)
-        for (needle in listOf("CC BY-SA 4.0", "wordfreq", "Google Books", "LDNOOBW", "CC BY 4.0", "SCOWL", "Kevin Atkinson", "SUBTLEX", "Wolf Garbe", "pyspellchecker")) {
+        for (needle in listOf("CC BY-SA 4.0", "wordfreq", "Google Books", "LDNOOBW", "CC BY 4.0", "SCOWL", "Kevin Atkinson", "SUBTLEX", "Wolf Garbe", "pyspellchecker", "Common Voice", "Universal Dependencies", "Hinglish-TOP", "Apache License",
+            "Grant of Copyright License", "END OF TERMS AND CONDITIONS", "never_next_langs.txt")) {
             assertTrue(needle in text, "the notice must mention $needle")
         }
         assertFalse("\n   " in text, "continuation lines are joined for the narrow screen")

@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (pl): 300 sentences drawn at random (seed 20261209) from Common Voice pl, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A co z innymi statkami, panie komisarzu, a więc prawie wszystkimi, oprócz trawlerów?
+A gdzie są gwarancje dotyczące praw człowieka?
+A ja teraz chcę, żeby tak, jak dawniej.
+A może firma odpowiedzialna za import?
+A pan Tarkowski unosił sie nad słodyczą i anielską twarzyczką Nel.
+A więcej nie wiemy nic.
+Ale czy ten mandat rzeczywiście umożliwi wstrzymanie negocjacji dwustronnych na korzyść prawdziwego podejścia europejskiego?
+Ale zobaczył, że jest sucha i surowa.
+Bawił się, idąc ulicą, jak mu się nudziło, w kolej.
+Bo takich żartów się nie robi.
+Była zła, mimo że nie zależało jej na nim.
+Będzie nam dobrze z sobą.
+Całkiem spoko ten twój szwagier.
+Całą noc ich tam chyba nie zostawisz.
+Chcę wymiany: ty wciągany przeze mnie, ja przez ciebie.
+Chodziłeś już do gimnazjum.
+Cieszę się, żem okaleczył tego łotra.
+Co Komisja ma zamiar uczynić w tej sprawie?
+Co dwie głowy, to nie jedna.
+Co jeszcze Komisja może zrobić, aby uniknąć takich sytuacji w terenie?
+Co leży w sercu demokracji?
+Co może i co musi uczynić?
+Co należy jeść, a czego nie?
+Co powstrzymuje Komisję od podjęcia działań w tym przypadku?
+Co robimy zamiast zwiększania w tym momencie presji na Radę?
+Co się stało, wiesz sam.
+Co stanie się z tym programem, kiedy zostaną opracowane strategiczne ramy badań i innowacji?
+Co to kurde ma być, chyba sobie żartujesz.
+Czego innego można by od niego oczekiwać?
+Czemu Bruksela i francuski rząd knują zagładę całego sektora naszej gospodarki?
+Czemu tak długo nie wracają?
+Czy Komisja chce prowadzić właśnie taką politykę?
+Czy Rada zdaje sobie z odpowiedzialności, jaką w tej chwili ponosi?
+Czy będzie to również rok walki z globalizacją, która powoduje bezrobocie?
+Czy chodzi o egzekwowanie zasad i procedur co do joty, czy o sprawiedliwość?
+Czy demokracja w Europie jest doskonała?
+Czy doniesienia te są prawdziwe?
+Czy grozi nam całkowita, orwellowska cenzura internetu?
+Czy instrumenty, którymi obecnie dysponujemy, są odpowiednie, czy można je ulepszyć?
+Czy istnieje harmonogram podejmowania odpowiednich decyzji?
+Czy istnieją jakieś wskazówki czy porady jak można to osiągnąć w przyszłości?
+Czy jest to krok we właściwym kierunku?
+Czy jest to możliwe?
+Czy jest z nami czterdziestu posłów, którzy zechcą wstać?
+Czy jesteśmy przygotowani do radzenia sobie z pandemią w Europie?
+Czy ktoś zgłasza zastrzeżenia?
+Czy majster zauważył to wówczas?
+Czy mamy wspólne zasady w tym zakresie?
+Czy mogę prosić pana komisarza o kilka słów komentarza w tej sprawie?
+Czy możemy spodziewać się działań mających na celu zahamowanie zbyt gwałtownego wzrostu płac?
+Czy możemy tak po prostu tak postąpić?
+Czy możliwe, że w ostatecznym rozrachunku uczynimy problem jeszcze większym?
+Czy można przewidzieć wykorzystanie tych pieniędzy na podobne projekty?
+Czy mógłbym jednak zasugerować Komisji i Radzie wzięcie pod uwagę rzeczy następującej?
+Czy nie da się ograniczyć tego prawie bizantyjskiego sposobu funkcjonowania tego urzędu?
+Czy pan poseł jest nieobecny?
+Czy podali jakiekolwiek przyczyny, dla których ich tu dzisiaj nie ma?
+Czy powinniśmy zatem dopuścić te kraje do Schengen?
+Czy prawo to jest równie istotnym prawem podstawowym jak wolność słowa?
+Czy przyszła już moja paczka?
+Czy próbujemy uregulować ich przyjmowanie okrężną drogą?
+Czy rząd irlandzki jest gotowy, aby coś zrobić z tą sytuacją?
+Czy składanie wyjaśnień jest planowane?
+Czy sugerowała pani, że wszystkie fundusze należałoby połączyć?
+Czy są jakieś komentarze?
+Czy są one naprawdę skuteczne?
+Czy ta Izba nie ma poczucia samoświadomości?
+Czy ta epidemia zaczęła się w Niemczech, czy w innym państwie członkowskim?
+Czy ta sprawa była w ogóle kiedykolwiek poruszana z Rosjanami?
+Czy tak wygląda prawdziwy sygnał, który chcą państwo wysłać społeczeństwu europejskiemu?
+Czy te prawa człowieka są ważne dla naszych partnerów?
+Czy też Hanna potrafiłaby przyrządzić filiżankę dobrej kawy?
+Czy to faktycznie jest kraj, z którym możemy robić interesy?
+Czy to jest godne przedstawienie dumnych Węgier?
+Czy to prawda, że Komisja pracuje obecnie nad wnioskiem dotyczącym utworzenia Europejskiego Funduszu Walutowego?
+Czy to wam nic nie mówi?
+Czy widzi ich też ktoś inny prócz mnie na moście?
+Czy wzmacniamy ją w ten sposób?
+Czy władze węgierskie wykonują swoje obowiązki?
+Czy za każdym razem mamy tworzyć nową podstawę prawną dla tego instrumentu?
+Czy zamierza je uwzględnić, czy opinie te zostaną po prostu wyrzucone do kosza?
+Czy zbudowanie takich kompetencji wymaga europejskiej marki?
+Czy zechciałby pan poinformować nas, czy podobne negocjacje dotyczą także innych banków w Irlandii?
+Czy zgadza się pan, że liberalne dogmaty wymagają weryfikacji?
+Czy zrobiliśmy wszystko, co powinniśmy byli zrobić?
+Czyż można jednak nie uwzględnić niezaprzeczalnych korzyści handlowych jednolitego rynku?
+Czyż nie mamy tu aby do czynienia z konfliktem interesów?
+Cóż za ironia losu sprawiła, że historia się powtarza!
+Dla mnie byłoby to zbyt wielkim ciężarem.
+Dla takiej frajdy nie trzeba było iść tak daleko!
+Dlaczego Parlament Europejski nie wyraził wówczas zaniepokojenia?
+Dlaczego mówię o tym dziś?
+Dlaczego nie może się tak stać również w przypadku mediów?
+Dlaczego nie pięć, cztery, trzy, a może nawet zero?
+Dlaczego nie pojadą, gdzie cieplej?
+Dlaczego niektórzy posłowie odrzucili uzasadnione słowa krytyki pod adresem afgańskiego systemu sądowniczego?
+Dlaczego pozwala ona, by w regionie tym panowała bezkarność?
+Dlaczego realizują państwo taką politykę?
+Dlatego, że nie wierzymy, że nasi obywatele zdecydują jak należy?
+Do Republiki Czeskiej lub jakiejś innej wielkiej prezydencji?
+Do czego tu próbują nas zmusić?
+Dobry jurysta musi być zatem również wytrawnym językoznawcą.
+Doktor przechadzał się zamyślony po celi.
+Domaga się finansowania dla administracji!
+Dominika woli myszki przewodowe bo nie musi w nich zmieniać baterii.
+Dostanę grube, wełniane skarpety.
+Drwal z korpo skończył spotkanko.
+Drzewa, krzewy i trawa służące za jedyne schronienie też nie ułatwiają przetrwania.
+Drzwi za sobą zamyka, och! Nareszcie sami.
+Dwaj pozostali towarzysze stanęli mu po bokach gwoli przecięcia możliwej ucieczki.
+Dzielni są wasi chłopcy!
+Długo jednak nie wracał.
+Ej no, wystraszylaś kiciusia!
+Filmy reżyserów Smarzowskiego i Koterskiego.
+Fredek zwisał jak worek.
+Gdy była chora, leżała na brzuchu, rozkrzyżowana; czasem, gdy miała miesiączkę.
+Gdzie jest twój ojciec?
+Gdzie są te obniżki?
+Gdzie zaszliśmy, powtarzając wciąż te same słowa?
+Globaliści wszystkich krajów łączcie się!
+Głębokie cienie kontrastują z jasnymi punktami kadrów.
+I co otrzymaliśmy w zamian?
+I co się okazuje?
+I czuję tak samo wszystko.
+I moja miłość do ciebie wplątana w to także.
+I podał Maciusiowi papier, wciąż stojąc na baczność.
+I za to raz jeszcze serdecznie państwu dziękuję!
+Ile lat miała najstarsza osoba na świecie?
+Ile razy przychodziłem do niej, matka jej głaskała mnie po głowie.
+Jak dobrze potrafimy sobie poradzić na naszym własnym podwórku?
+Jak długo trwało jej osłupienie?
+Jak mamy to wszystko osiągnąć?
+Jak państwo to uzasadniają?
+Jak rozłożona jest odpowiedzialność między państwo członkowskie ubezpieczenia i państwo członkowskie leczenia?
+Jak to wszystko mogło się wydarzyć?
+Jak wyglądałaby nasza sytuacja, gdybyśmy wdrożyli postanowienia tak zwanego planu Delorsa?
+Jaki interes jest faktycznym interesem Wspólnoty?
+Jaki powinien być nasz następny krok?
+Jaki wpływ miało przedłużenie ochrony praw autorskich w Stanach Zjednoczonych na zachodzące tam zmiany?
+Jakie doświadczenia zebrano w tym kontekście?
+Jakie mają one wpływ na budżet europejski?
+Jakie są kluczowe punkty tej umowy ze Szwajcarią?
+Jakie są lepsze przykłady terroryzmu niż komunizm w Rosji, Europie Wschodniej i Azji?
+Jano wchodzi do kuchni.
+Jednak czy naród nie ma racji tylko dlatego, że jest mniej liczny?
+Jest godzina dwunasta zero zero.
+Jest godzina dziewiętnasta czterdzieści.
+Jest godzina jedenasta trzydzieści.
+Jest godzina siódma piętnaście.
+Jest to całkowicie nieprawdziwe!
+Jeszcze delegat podpisał w księdze więziennej pokwitowanie, że odebrał Maciusia.
+Jeśli inne państwa chronią swoich rolników, to dlaczego Europa nie miałaby chronić swoich?
+Jeśli tak, to co konsument otrzymuje w zamian?
+Jeśli tak, to czyż Południowi Sudańczycy nie są faktycznie uprawnieni do umorzenia długu?
+Jeżeli jednak jest to tak atrakcyjne, to dlaczego nie ma aplauzu ze wszystkich stron?
+Jeżeli ktoś jest zawsze wesoły, a raz smutny, najbardziej żal wtedy.
+Jurek Owsiak robi dobrą robotę.
+Już wystarczająco dużo powiedziano o chińskiej wersji robót przymusowych!
+Kama musiała je zdobyć w jakiś sprytny sposób.
+Każdy krok jego wyciśnie krwawy ślad.
+Kiedy Komisja będzie w stanie poprzeć ten pożądany system?
+Kiedy będziemy mieć odwagę wydostać się z tej pułapki?
+Kiedy informacje te zostały ujawnione?
+Kiedy miliony ludzi dotyka bezrobocie, to jak możemy mówić o demokracji?
+Kiedy powiemy, że taki kierunek jest nie do przyjęcia?
+Komary latały dookoła nich.
+Krzyczał przez chwilę wysokim falsetem.
+Kto by był na jego miejscu.
+Kto będzie reprezentował prezydencję Rady następnym razem?
+Kto mówi o podatnikach teraz zagrożonych tą katastrofą?
+Kto nie poczuł na przykład dumy z reprezentowania Unii, nosząc kamizelkę obserwatora wyborów?
+Kto powiedział, że tak się stanie?
+Kto więc ją kontroluje?
+Lecz jaka będzie sytuacja w kolejnych kadencjach?
+Lecz przede wszystkim postawię ci jeden zasadniczy warunek.
+Licząc obroty pulsarów można odmierzać upływ czasu.
+Magdalena zaparzyła miętę i wróciła do czytania Misesa.
+Matka robi mu okłady i ciepłą kąpiel.
+Mi tam kotek bardziej odpowiada, ale twój wybór.
+Miałem kupić cukier zwykły czy trzcinowy?
+Miejmy nadzieję, że nie zostanie on zakłócony przez wulkan ani cokolwiek czy kogokolwiek innego!
+Miejmy proszę więcej odpowiedzialności a mniej słów!
+Mimo świeckiego charakteru edukacji w Bułgarii, w regionach tych ogłoszono religijne święto szkolne!
+Moi drodzy: Matematyka, fizyka, plastyka to słowa akcentowane na trzecią sylabę od końca.
+Muszę tutaj pana zapytać, komisarzu Barnier, gdzie jest gwarancja prawa do strajku?
+Muzyka dla moich uszu.
+Myślałam o jakimś horrorze.
+Na autostradzie utworzył się długi korek, przez co wiele osób spóźniło się do pracy.
+Na horyzoncie widniał budynek, którego wcześniej tam nie było.
+Na pożegnanie wręczyła mu swoją gabinetową fotografię, zdjętą przed paru dniami.
+Na progu jeszcze przystanął, popatrzał i poszedł.
+Na ziemi poniewierały się resztki potłuczonych naczyń, kawałki żelaza i szkła.
+Nie boisz się pana, prawda?
+Nie był na pogrzebie i nie pokazał się trzy dni w domu.
+Nie dajcie się w to zaangażować!
+Nie jestem już księżniczką.
+Nie może być to celem produkcji biogazu!
+Nie możecie zgłaszać tych górnolotnych postulatów, a następnie nie robić nic!
+Nie wstyd ci to przed ludźmi?
+Niech nie spostrzeże, że ci tak pilno!
+Nikt nie prosił o wykładanie pieniędzy na stół!
+Nikt się nie odezwał.
+O, jakże często dręczyłaś moje serce!
+Obydwaj zrozumieli, że bójka, którą toczyli przed chwilą, stała się już zbyteczna.
+Oczy Andrzeja nagle ożywiły się.
+Od kiedy są dostępne wymagania dotyczące tego typu systemów krajowych?
+Odwróciłem się z obrzydzeniem i skierowałem spojrzenie w dół.
+Okrzyk ten zabrzmiał jakby głos z chmur.
+Ona myśli, że już śpię.
+Oto i sposób informowania obywateli!
+Pamiętaj o wzięciu kremu do opalania!
+Pan tak dobrze tańczy!
+Pani musiała długo stać, tylko nie wiedziałem.
+Po co nam aż tyle programów?
+Po co tam pojedzie z takimi nowinami?
+Po drugie, w przypadku szkód, która instytucja lub firma będzie ponosiła koszty?
+Po pierwsze, co to jest kultura?
+Pochylił się nad łóżkiem.
+Początkowy entuzjazm neofity wyczerpał się z biegiem czasu.
+Pod wpływem trifluorku chloru zapłonowi ulegają nawet szkło, beton, czy azbest.
+Podbiegał do tego, kogo się bał, aby już szybko był z tym koniec.
+Podlasiak skrzyżował dłonie na żołędnych wzorach zbryzganej słońcem kamizeli.
+Podoba mi się zdjęcie Winstona Churchila z karabinem maszynowym.
+Ponowne wizje miniaturowych twarzyczek.
+Potem co noc ktoś ubywał.
+Potem zawrócił pomału i poszedł w stronę parku.
+Powiedziałem jej zaraz o tobie, ale wybuchnęła tylko śmiechem.
+Powieki rycerza drgnęły, uczucie litości musnęło jego serce na jedno okamgnienie.
+Połóżmy kres tej hipokryzji!
+Pośliznąłeś się, więc wolniej, ostrożniej.
+Prawidła chronią buty przed deformacją.
+Przecie jest lewica, jest prawica.
+Przecież to całe sześć pensów.
+Przeciwko niemu kierowali wszystkie te straszliwe historie i swój śmiech bezlitosny.
+Przeciwnik zbladł jak płótno.
+Prędko przegrywa dolara i idzie spać do sionki.
+Pusty brzuszek pęczniał mu w oczach.
+Raz jeszcze pytam, kto na tym najbardziej cierpi?
+Rozmaite mogłyby być sposoby rodzenia się, umierania i odradzania.
+Sama w mieszkaniu w biustonoszu i w majtkach.
+Sara postąpiła krokiem w jej stronę.
+Schizofreniczne rozszczepienie graniczące chwilami z lekkim bzikiem.
+Schludnie ubrany pan zapraszał uroczą panią do tańca.
+Siedzibą gminy były Borki Wielkie.
+Skąd pochodzi ten produkt?
+Spodnie z gurtem kupię hurtem.
+Stan wojenny bywał dla mnie zagadką.
+Stawię się w słowie.
+Staś, oczywiście, uważał mowę tę za najpiękniejszą w świecie.
+Stół z powyłamywanymi nogami.
+Szaleństwo wyzierało z jego pałających, szeroko rozwartych, nieruchomych oczu.
+Szkoda, że nie okazujesz zapału do języka francuskiego.
+Słowem: pies, który dużo szczeka, nie gryzie.
+Słyszał, jak się rozbiera.
+Tam daleko stoi, kto?
+Tata jest człowiekiem sprawiedliwym.
+Te rządy muszą pokazać, na co je stać!
+To było na pewno lepsze niż Werner Kraus, albo ja jestem wariat.
+To nie broń pneumatyczna, tylko zwykła wiatrówka.
+To oni przeszli obok niej.
+Toteż musi opustoszeć, a wówczas nikt nam nie będzie przeszkadzał.
+Troje zaczerwienili się z całkiem różnych powodów.
+Trzeba znowu do biblioteki pojechać, bo mi się materiał kończy.
+Ty nie masz tak prawa mówić.
+Tym razem ani Podlasiak, ani jednoręki nie powitali nowej obietnicy radosnymi okrzykami.
+Usiadł na miedzy i zaczął gorączkowo myśleć.
+Usiedli przodem do wnętrza koła, na złość.
+Uwierz i odważ się!
+W Gazie, na Kubie!
+W jaki sposób Rada zamierza osiągnąć kompromis przy tak różnych kwotach?
+W jaki sposób można poprawić współpracę?
+W jaki sposób państwo może w tych okolicznościach bronić swoich obywateli?
+W jakim punkcie jesteśmy dziś?
+W pewnym momencie ona stanęła i zdjęła kapelusz z głowy.
+W pokoju Janka kasztan wsadzał głowę przez okno.
+W łóżku próbował sobie przypomnieć, jak wygląda.
+Weszli do bardzo ciemnego parku.
+Wiem, że jestem w niełasce.
+Wiemy, jaki pan jest!
+Wino, które się tutaj narodziło!
+Więc naprawdę Ania przyszła wczoraj do mnie?
+Wprzód trzeba ręce umyć.
+Wspieramy ich czy też dyktaturę, która póki co nimi rządzi?
+Wszyscy znamy to powiedzenie, ale drogi panie komisarzu, gdzie w tym materiale dane liczbowe?
+Wyrosły z niego bardzo nieprzyjemne węże.
+Z otwartego okna było słychać radio.
+Z początku nie chciał wierzyć, ale uwierzył.
+Za kogo wy się do diabła uważacie?
+Zaczęły się dziać dziwne rzeczy.
+Zamiast tego róbmy mniej!
+Zatem jakie działania można w tej sprawie podjąć?
+Zatem kto wysyła te wiadomości?
+Zatem skąd moje oburzenie?
+Zawsze myślałem z przeszkodami.
+Zebrali się na tajną naradę bez króla.
+Zrazu nie poznały się, potem jednak odnalazły wzajem rysy lat dziecięcych.
+Zrozumiałem, że nasza załoga była przygotowana na podobne zajście.
+Ćwiczyliśmy skok w dal i skok wzwyż.
+Łukasz nie miał pojęcia, co się właściwie stało.
+Świetnie, a nade wszystko zgrabnie siedziała na koniu.

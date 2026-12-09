@@ -33,6 +33,12 @@ object BenchReport {
             add(Headline("swipe.$lang.neural.std.top10k.top1", true, 1.0))
             add(Headline("swipe.$lang.neural.std.heldout.top1", true, 1.0))
         }
+        for ((lang, _) in BenchText.LANGUAGE_LAYOUTS) {
+            val c = if (lang == "hi-latn") "hi-latn.htop" else "$lang.cv"
+            add(Headline("nextword.$c.top3", true, 1.0))
+            add(Headline("ksr.$c", true, 1.0))
+            add(Headline("ac.$c.n1.wer_after", false, 0.5))
+        }
         add(Headline("emoji.en.hit", true, 2.0))
         add(Headline("emoji.en.false_per100", false, 0.5))
         add(Headline("flick.en.chat.typed1.hit", true, 1.0))
@@ -132,6 +138,19 @@ object BenchReport {
         for (k in 1..3) row("completion top-1 after $k letter${if (k > 1) "s" else ""}", ids.map { p("complete.$it.k$k.top1") })
         row("**keystroke savings (KSR)**", ids.map { "**${p("ksr.$it")}**" })
         row("sentences whose text came out different (KSR replay)", ids.map { "${f("ksr.$it.text_differs", 0)} of ${f("corpus.$it.sentences", 0)}" })
+
+        append("\n### Every language (held-out samples, 3 slots, n1 taps)\n\n")
+        append("The languages without a column above, each on its own held-out sample (tools/bench/make_heldout.py), with German and French ")
+        append("repeated from the tables above. Next-word top-3 counts every word, sentence starts included.\n\n")
+        header("language", listOf("sentences / words", "next word top-1", "next word top-3", "top-3 after a word", "completion top-3, 2 letters", "KSR", "n1 WER before / after", "n1 false corrections"))
+        val langIds = listOf("de.cv", "fr.cv") + BenchText.LANGUAGE_LAYOUTS.map { (lang, _) -> if (lang == "hi-latn") "hi-latn.htop" else "$lang.cv" }
+        for (id in langIds) {
+            row(if (id == "hi-latn.htop") "hi-latn (Hinglish-TOP)" else id.substringBefore('.'), listOf(
+                "${f("corpus.$id.sentences", 0)} / ${f("corpus.$id.words", 0)}", p("nextword.$id.top1"), p("nextword.$id.top3"),
+                p("nextword.$id.after.top3"), p("complete.$id.k2.top3"), p("ksr.$id"),
+                "${p("ac.$id.n1.wer_before")} / ${p("ac.$id.n1.wer_after")}", p("ac.$id.n1.false_corr"),
+            ))
+        }
 
         append("\n### Auto-correct under simulated taps\n\n")
         append("Touch model: ")

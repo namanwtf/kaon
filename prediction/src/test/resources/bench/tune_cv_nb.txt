@@ -1,0 +1,306 @@
+# Kaon Bench tuning sample (nb): 300 sentences drawn at random (seed 20261209) from Common Voice nb-NO, UD_Norwegian-Bokmaal, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+# Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
+# tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
+Alle brettspillene er utsolgt, men vi får en ny leveranse neste uke.
+Alle slår jo hodet når de kommer inn.
+Bakgrunnen for forslaget er nettopp behovet for mer samarbeid og å koordinere ressursene.
+Bøker må være noe mer enn det som står i avisene.
+Den har ingen fredsrelevante funksjoner, selv om behovet for det er der.
+Den underbygde en spesiell form for patriotisme.
+Der er det rett og slett uhøflig å ikke kle seg pent.
+Det er mulig å selge boligen som den er.
+Det er politikernes ansvar at det blir gjort.
+Det er rimelig grunn til å tro at denne formiddagens venting ikke var enestående.
+Det er vondt å tenke på at han ikke lenger skal besøke skolen.
+Det innebærer blant annet at vi igangsetter færre kurs.
+Det kan til og med komme flere penger tilbake det var.
+Det kommer noen som skal hjelpe deg om et øyeblikk.
+Det kostet mye mer enn forventet.
+Det kreves også kompensasjon for de siste års lønnsøkninger.
+Det må være svært viktig i rehabiliteringen å få folk i trening.
+Det var blomstene som valgte meg.
+Det viktigste er likevel ham selv.
+Dette er den beste skjermen du kan få tak i.
+Dette er ingen privat konfesjon, det er iallfall også et faktum.
+Disse tallene er høyere enn siste måling.
+Du må komme på besøk i morgen.
+Eldsterådet har endelig beslutningsmyndighet for menighetens økonomi.
+Eng såvel som åker var steinet og folk sådde mellom steinene.
+Et meget viktig poeng for svært mange lesere.
+Et piano har strenger, akkurat som en gitar.
+Etikk er vanskelige saker, men det kan forstås.
+Fem norske misjonærer arbeider der med evangelisering og helsearbeid.
+Flyselskapet har allerede måttet ansette flere nye medarbeidere.
+Folketrygden går mot lik pensjon for alle.
+For at uttalen skal være entydig, skriver man tall med bokstaver.
+Forsvarets forskningsinstitutt hadde ikke utført noen forsking innen området.
+Ganske snart vil du oppdage at du er med barn.
+Han setter i gang å bygge av plankene fra det gamle huset.
+Han skal ha fest i kjelleren.
+Han skal kalles Guds sønn, og Gud selv skal gi ham Davids trone.
+Har du gjort det jeg ba deg om?
+Har du hørt historien om tre jenter?
+Historie ble opprinnelig videreformidlet gjennom fortelling av myter.
+Hovedretten, stroganoff med ris, ble servert ved middagstid.
+Hvis dere elsker meg, gjør dere det jeg ber dere om.
+I løpet av kurset lærte mannen å forbedre sine forventninger til hunden.
+I vår tid er det figurative uttrykk i et vanskelig forhold til det illustrative.
+Idéen var å utvikle multimedieprogrammer for serviceopplæring.
+Interesserte selskaper har to måneder på å komme med bud.
+Intet menneskelig er oss fremmed, om man borer dypt nok.
+Jeg skriver det snarere som en besvergelse.
+Jeg var en uforsonlig ung mann med rødt på jakkeslaget.
+Jo flere ministre jo mer søl.
+Kelner, kelner, det er en flue i suppen min!
+Kjære vene, kinoen var utsolgt.
+Klær kommer i alle farger og fasonger.
+Kok dem myke i saltet vann.
+Kongen bor på slottet.
+Krisen var ikke mulig å løse umiddelbart.
+Lavskriker er utrolig skumle.
+Læring er hardt arbeid og matte er ikke noe unntak.
+Man burde ha førerkort for å sykle.
+Man må hele tiden holde masken, holde seg inne med folk.
+Mange foretrekker gassgrill, fremfor kull.
+Mange programledere jobber også når de ikke er på sending.
+Men det kunne alltids gått verre.
+Men gjort er gjort.
+Menneskets trang til å underkaste seg og bli en brikke i et spill.
+Ni departementer jobber med barn og bevegelse.
+Noe vanskelig å se om det brenner når det blåser fælt.
+Noen tør altså ikke åpent oppgi sin informasjon om forholdene.
+Også blant funksjonærene i resepsjonen var stemningen god i morges.
+Opplysningene som er innsamlet i de forskjellige målgruppene kan deles grovt i tre hovedgrupper.
+Pressemeldingen sendes derfor samtlige videregående skoler til orientering.
+På mange kontor må man ha besøkslapp for å komme inn.
+Rørleggere vet mer om rør enn elektrikere.
+Selvsagt må salg av krøtter registreres.
+Si nøyaktig det som står skrevet her.
+Sikker på at dere ikke vil gi dere?
+Sil sausen og smak den til.
+Som fylkesmann lever jeg ut som samfunnsmenneske på en annen måte.
+Som veileder var hun grundig, inspirerende og alltid villig tilgjengelig.
+Statsbedrifter er privatisert, fagforeningene vingestekket og forskjellene mellom folk har øket.
+Stedet er godt merket fra hovedveien og ligger ovenfor denne.
+Ved en tilfeldighet og ansattes private initiativ.
+Vet du forskjellen på hatt og pipe?
+Vi bygger den inn i trekasse, så vi ikke skal ødelegge den.
+Vi har igjen noe å lære av den tyske helsetjenesten.
+Vi har ikke råd til å vente så lenge.
+Vi setter ikke lenger pris på maten fordi den er for billig.
+Vi snakker heller ikke om en spesiell norsk matematikk.
+Vi var derimot rike på håp og pågangsmot.
+Viktigere er det at far skal hjem og synge fireåringen i søvn.
+Økt markedseksponering av universitetsforskningen er imidlertid ikke uproblematisk.
+AUF-leder Martin Henriksen skulle ønske at statsminister Jens Stoltenberg begeistret velgerne mer.
+Akkurat som Kasakhstan nå om dagen.
+Alt foregår uten kontroll fra myndighetene.
+Arkitektur gir rom for dialog, bokstavelig talt.
+B har en betydelig farmakologisk kompetanse.
+Bulgogi er en tradisjonell, koreansk rett hvor kjøtt grilles midt på restaurantbordet du sitter ved.
+Byer går fra å være en prikk på kartet til detaljerte oversikter.
+Bør vi ikke ha en kontakt i Pakistan, undrer Chaudry.
+Da Karen Helene leser nyheten, kjennes det like uvirkelig som da Sverre døde.
+Da betyr det ingenting at jeg må gå med burka.
+Da må man bruke tid og hode.
+Datterselskapet i Norge er omgjort til en filial som langt på vei sentralstyres fra Stockholm.
+De dokumenterer heller ikke at barna ikke forstår det de ser.
+De er åpne for nye ideer.
+De fleste småsover og reagerer ikke på at prøven blir tatt.
+De ser litt utilpass ut.
+De skal gis bort.
+De spør om de kan få autografen, sånn som hjemme.
+De takler motgang, og de streber ikke etter status og penger.
+De tok oppgaven alvorlig.
+Den direkte personbeskatningen reduseres tilsvarende.
+Den fjerde januar ble samtlige bombetokt og raketter registrert i og rundt vesle Gaza.
+Den mest nærliggende forklaring er ren kynisme.
+Den våte snøen laver ned.
+Depresjon handler om negative tanker.
+Derfor er det høyt spill å satse på en politisk uerfaren statsråd i Arbeidsdepartementet.
+Derfor har Arbeiderpartiet, Sosialistisk Venstreparti og Senterpartiet påtatt seg ansvaret for å danne en flertallsregjering.
+Dersom det kommer flere eksempler så kan det føre til holdningsendringer blant konsumentene.
+Dessuten mangler Israel helt en strategi for incentiver til moderate palestinere.
+Det betyr bare ikke at skatten er rettferdig eller fornuftig.
+Det blir merkelig øvelser om ord.
+Det bærer rett på operasjonsbordet på intensivavdelingen igjen.
+Det er den folk ser.
+Det er den mest antiautoritære tingen jeg kunne gjort, så det er jeg stolt av.
+Det er dumt om det føles upassende, om det setter folk i en ubehagelig posisjon.
+Det er en fysisk tett sport, kontret Fashanu.
+Det er en måte å krenke menn på, som er mer eksplisitt i pakistanske miljøer.
+Det er ett minutt det dreier seg om.
+Det er jo bare et kosttilskudd, basert på gurkemeie.
+Det er som de fleste familiealbum, men med én viktig forskjell.
+Det fremstår som et grunnlag for verdensrevolusjon som Che Guevara bare kunne drømme om.
+Det kan blant annet medføre uønskede kommentarer.
+Det kan derfor hverken finnes sannhet av etisk karakter eller objektive fakta.
+Det kommer i natt norsk tid også meldinger om store problemer med valgavviklingen i Florida.
+Det passet dårlig at et slikt inntrykk festet seg før velgerne hadde sagt sitt.
+Det samme skjer nå.
+Det skjedde ofte at moren sovnet med røyken i hånden.
+Det som har vært absolutte fordeler ved dette, er å slippe helt matplanlegginga.
+Det var dårlig gjort, ler Tobben.
+Det var et ikonisk mål.
+Det var hit Justin kom da han var fem.
+Dette gjelder ikke bare ligningsdata.
+Dette initiativet gir også tildelingen en solid forankring i Alfred Nobels testamente.
+Dette spillet prøver seg på en ny vri.
+En dag ringer Cathrine på døren hos naboen.
+En svær komfyr sto øverst på ønskelista.
+Enkelheten hjelper meg til å fokusere på de virkelige verdier.
+Er det noen andre som ser tegnene og sender bekymringsmeldinger?
+Er du nysgjerrig på hvordan kjente folk egentlig lever?
+Er slike holdninger virkelig toleranse, romslighet og å ta hensyn til mangfoldet?
+Espen rekker opp hånden.
+Espens mor, Anne Grete, og onkelen er på et familiebesøk i Steinkjer.
+Etter at drøyt halve VM-runden var kjørt, var han på annenplass.
+Etter bare fjorten dager ble løftet brutt.
+Etter hvert drar Tupac en av kvinnene til seg.
+Etter hvert er han sjeldent hjemme, men fortsetter å sørge for dem økonomisk.
+Etterforskningen fortsetter med flere vitneavhør og gjennomgang av innholdet på overvåkingsvideoer.
+Etterpå dundrer orgelmusikken ut mot oss.
+Faktisk er det vanlig at alle kan bli nokså betatt av sitt eget kjønn.
+Familiefar Olav Johansen hadde fått en telefon fra Forsvaret.
+Faren startet Cafe Frölich, som var en folkelig utgave av Theatercaféen.
+Feiret Johann Olav Koss.
+Fem uker i valgseierens glans er over for de rødgrønne.
+Finnes der vett og forstand i slikt?
+For Norges vedkommende kan det se ut til at den økonomiske krisen går mot slutten.
+For det meste ligger hun på sofaen, er sløv og snakker usammenhengende.
+Fra fin hagefest til finanser.
+Fra før har regjeringen skjerpet underholdskravet for familieetablering.
+Fredag møter Norge Montenegro.
+God forvaltning av fellesskapets eiendom krever at staten også er en god eier.
+Godt dere minner oss på det.
+Graff forstår reaksjonene fra fotball-Norge, og ikke minst Branns reaksjoner.
+Han ber oss kjenne på bicepsen, tøyser og ler.
+Han fikk daglig høre nedsettende kommentarer.
+Han har korrespondanse med Helsedirektoratet.
+Han parkerte, lot bilen stå på tomgang og gikk inn.
+Han var selv med på jorden rundt-reisen før dette skjedde.
+Her er ingen navn, bare henvisninger til et arkivnummer i Bergen Helseråds gamle adopsjonsarkiv.
+Her fra Beaivvas Sami Teahters teaterstykke om Kautokeino-opprøret.
+Her får han bryne seg på Marco Materazzi i en internkamp.
+Her inspiserer han et militært kjøretøy.
+Her ser vi en bedrift som snublet.
+Hun halvt sitter, halvt ligger i sovesofaen i stua i Brooklyn.
+Hva er ditt favorittreisemål?
+Hva har vi oppnådd da?
+Hvem som kjøpte sprit til sønnen, vet han ikke.
+Hvor flotte de er.
+Hvorfor deler du ikke litt av ditt privatliv med oss?
+Håpet var stort etter hans valgseier.
+I Kongo gjaldt snarere jungelens lov.
+I London og Singapore kanskje en engelsk fot.
+I Norge har vi den eldste bilparken i Vest-Europa med gjennomsnittlig ti år gamle biler.
+I Prousts ånd fremkaller Mendelsohn det tapte og gjenspeiler en hel verden gjennom seks mennesker.
+I dag er smaksopplevelsene langt mer varierte og raffinerte.
+I friminuttene på barneskolen hender det at hun låser seg inne på do.
+I mellomtida får homofobien fritt utløp på verdens fotballbaner.
+I møter viser de til nettolønnsordningen og sier at det så langt har gått bra.
+I år har det vært svært jevnt mellom kandidatene på målingene.
+Ikke en eneste minibank finnes i Hargeisa.
+Individualismen har overvunnet og alvorlig svekket solidaritetens fellesskap.
+Innbyggere i landsbyen tror det er jødiske ekstremister uten tilknytning til lokalmiljøet som står bak.
+Innen årets utgang skal Nyordboken på norsk være ferdig.
+Ja, kanskje er det det?
+Jarstein avviste at ropingen hadde gått inn på ham.
+Jeg ble veldig lei meg da jeg hørte hva som hadde skjedd.
+Jeg er jo ikke noen liten... og nå skal jeg ikke si som Valla ...
+Jeg fant ikke noe svar.
+Jeg har sett tusen potteskår.
+Jeg henger med andre forfattere, filmmakere, teaterfolk.
+Jeg kan berolige mine mulige lesere med at jeg ikke er rammet av forfølgelsesvanvidd.
+Jeg kan i hovedsak si meg enig i representanten Hagens fremstilling av dette.
+Jeg kunne altså ikke registrere uniformering blant somaliske kvinner.
+Jeg putter den i nettet, og setter det utenfor rommet hennes.
+Jeg sa, kom og heng opp vasken!!!
+Jeg tenker ikke så mye over hva jeg legger ut.
+Jeg trodde det var vanlige joggere.
+Jeg vurderer å tatovere den på rumpa.
+Joly svarer med en video hvor hun hyller mangfoldet i den fransktalende verden.
+Journalistene i Elle sang til henne med kleshengere i ørene.
+Kanskje bil-lekene var finere enn de andre lekene.
+Kanskje gikk han opp rømningstrappen i bakgården?
+Kontoret er et annet, men budskapet det samme.
+Kunststudent Endresen tror overdosene skyldes nye brukere som ikke har erfaring med det livsfarlige rusmiddelet.
+La meg påpeke allerede nå.
+Logisk og enkelt bygget opp, ryddig, lettlest.
+Læreren husker ikke lenger hvor mange ganger hun kom på skolen uten mat.
+Man blir sjelelig syk om man ikke får uttrykke seg.
+Med et sterkt, langt tau og taljer fikk han byttet motor.
+Men dansemotene er ennå et godt stykke unna motebildet for øvrig.
+Men det er rart ...
+Men det finnes dokumenter som bekrefter jentenes historie.
+Men det var kjemi, og det var bobler og alle filmklisjeer på en gang.
+Men han driblet, spøkte, følte tilhørighet og skjebnefellesskap med gutta igjen.
+Men noe var helt nytt for oss.
+Men nå er hun i ferd med å miste hodet.
+Men plutselig hører hun ikke pusten hans lenger.
+Men så smalt det igjen.
+Men torsdag droppet altså fire av dem møtet og dro på safari i stedet.
+Mens Hagen er blitt slaktet, er Siem og Fredriksen tiljublet.
+Mopeden kan ha reddet Espen.
+Musikk er en viktig del av livet på Færøyene.
+Nå viser det seg at det også sitter en mus under kjøleskapet.
+Nå viser en ny medarbeiderundersøkelse at de ansatte trives og er fornøyde med sjefen.
+Når ble du eller jeg sist begeistret for en leder av et politisk parti?
+Når døtrene spør hvorfor hun tar piller, sier moren at hun har migrene.
+Offentlig sektor skal tjene alle, men den kan ikke gjøre alt.
+Og annonsører gir ikke ved dørene.
+Og da jeg så de hadde et velkomsttilbud, var jeg lett å lede.
+Og det som kom siden ...
+Og hva kan man gjøre med det?
+Og hvordan behandler han et menneske?
+Og livene deres er bra nå.
+Og mange potensielt store spillere gir opp karrieren av frykt for reaksjoner.
+Olav Johansen havnet etter hvert på en militærbase ved Lubumbashi.
+Om da hun ble mishandlet av den jevnaldrende ungdomskjæresten i fire år.
+Om det er tilfredsstillende?
+Onsdag dukket profilen opp igjen, men fortsatt får vi ingen svar.
+Opprørerne har vært tilbakeholdne med å gå i dialog, også da Gaddafi fortsatt hadde makt.
+Politibilen kjører rundt på leting.
+På Christian Michelsens barnehjem i Os var det en egen spedbarnsavdeling.
+På det kirkelige området ble enevoldstidens ordninger og forvaltning videreført.
+På gulvet der, peker han.
+På gulvet der, på mitt soverom, forteller Martin.
+Regjeringen vil innføre en tilbakeføringsgaranti for tett oppfølging ved løslatelse fra fengsel.
+Regjeringen vil legge fram en helhetlig plan for å avskaffe fattigdom i Norge.
+Regjeringen vil styrke fellesskapsverdiene og samfunnsansvaret.
+Rektor tenker heller ikke i de baner.
+Riksantikvaren skal uttale seg om den enkelte søknad.
+Saken fortsetter under bildet.
+Scoret ti mål mot Lørenskog.
+Selv ble jeg i egenskap av paneldebattleder bedt om å annonsere vinneren.
+Selvsagt burde vi det.
+Senere lanseres trolig krav om en generell samarbeidsavtale.
+Sett hvordan hun sparket.
+Shabana ville til New York for å jobbe mer med stand-up.
+Sju menn og en kvinne ble kidnappet og halshugget mens jeg var der nede.
+Skal vi gripe dem, trengs det vilje til politisk fornyelse.
+Som direktør for Det Norske Nobelinstitutt har jeg vært på utallige svensk-norske møter.
+Som dyslektiker falt han tidlig utenfor det britiske utdanningssystemet.
+Spredningen muliggjøres av økonomisk støtte fra høyreorienterte organisasjoner, og samarbeid med ulike mediebedrifter og grasrotorganisasjoner.
+Spurte om han kunne handle.
+Så vi har ingen planer om det.
+Tidligere og pågående reformarbeid innenfor Den norske kirke er dessuten referert i utredningen.
+Tilbake var bare synsinntrykkene, blodet og små sår som åpnet seg langs håndleddet.
+Tingene skjedde for raskt til at avisdeskene, trykkeriene, transportørene og avisbudene kunne holde følge.
+Torill Elvira Mortensen er på linje med Karlsen.
+Trøster meg med at jeg ikke kjører så mye bil.
+Var det dette han skulle gjøre resten av livet?
+Ved enkelte anledninger ganske grovt.
+Verden er dessuten altfor komplisert til at to land alene kan bestemme.
+Vestnes Storband hadde sin avdeling, likeså fiolinvirtuosen Ola Kvernberg og trekkspilleren Heine Bugge.
+Vi har store naturressurser og uberørt natur.
+Vi leser opp for hverandre.
+Vi var separert i halvannet år.
+Vi ønsker å forebygge bedre, oppklare mer, reagere raskere og rehabilitere bedre.
+Vil vi ikke da få et annerledes samfunn?
+Volda stiller denne sesongen med flere nye spillere.
+Wold synes det festes strenge krav til hvor ordentlige politikere skal være.
+Åpner pc'en igjen, sjekker twitter og facebook.

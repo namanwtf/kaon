@@ -13,13 +13,12 @@ venv/bin/python build_dicts.py --langs en,de    # a subset
 Outputs: `<lang>.kdic` for 35 languages (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
 plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which `build_hinglish.py` builds, called last by
 `build_dicts.py`; see the last section), `manifest.tsv` (words, bytes, sha-256) and the hand-written
-`NOTICE.txt` next to them. Total about 10.5 MB; `en.kdic` is 609 KB (60 035 words; 566 KB in 0.1.6, before the per-letter
-followers and the chat pairs of 0.1.7).
+`NOTICE.txt` next to them. Total about 13.4 MB (10.7 MB before the next-word tables of the other languages, step 7b);
+`en.kdic` is 609 KB (60 035 words; 566 KB in 0.1.6, before the per-letter followers and the chat pairs of 0.1.7).
 
-`build_dicts.py --check --langs en,hi-latn` rebuilds the given languages into a temporary folder and compares them with
-`manifest.tsv` (exit 1 on a difference); CI runs it for English and Hinglish, the two built from hand-written lists, so a list
-changed without its dictionary (or the other way round) fails the build. Every other language also rebuilds to the same bytes
-(checked for 0.1.7).
+`build_dicts.py --check` rebuilds the dictionaries (all, or those of `--langs`) into a temporary folder and compares them with
+`manifest.tsv` (exit 1 on a difference); CI runs it for every language, so an input (a hand-written list, the next-word counts
+of `ngrams/`) changed without its dictionary, or the other way round, fails the build.
 
 ## Pipeline
 
@@ -87,10 +86,102 @@ changed without its dictionary (or the other way round) fails the build. Every o
      are in the book text already and only move up).
 
    `en.kdic`'s bigram section is 233 011 bytes (189 257 in 0.1.6; the file 623 586 bytes, 579 832 in 0.1.6). **This is book and web text, not chat**: "i am", "thank you" and
-   "of the" are right, but it has no apostrophes ("i'm") and the curated tables only patch the most important gaps. Other
-   languages have no bigram table (wordfreq has no bigram data); next-word prediction there comes from the user's own
-   history only, and the flick-up keys with nothing typed show the language's most frequent words (Zipf 6.2 and up).
-   There are no word triples: none of the licensed sources has them (the bigram file is bigrams only).
+   "of the" are right, but it has no apostrophes ("i'm") and the curated tables only patch the most important gaps.
+   There are no word triples: the format has no section for them (`prediction/docs/kdic-format.md`) and the engine reads
+   pairs only; the counts of step 7b could give them, but that is a format and engine change, not data.
+
+7b. **Next-word tables of the other languages** (added after 0.1.13, which had none but Hinglish's): wordfreq has no word pairs, so
+   they are counted in openly licensed text by `fetch_ngrams.py` (Mozilla Common Voice sentences, CC0; Universal Dependencies
+   treebanks, CC BY-SA 4.0 / CC BY 4.0, where Common Voice has little text; sources, commits and credit in `ngrams/README.md`)
+   and committed as `ngrams/<lang>.tsv.gz` (counts only, 7.0 MB for 30 languages), which the build reads (`corpus_bigrams`):
+   * the 12 000 most frequent words of the dictionary (`CORPUS_FIRSTS`) may have followers; each keeps its 6 most frequent
+     followers seen at least twice, plus, as in English, the best follower of every further first letter with at least 1 %
+     of the word's followers; probability = count / all followers of the word in the text. Sentence starters: the 40 words
+     that start most sentences, each starting at least 0.2 % of them (`STARTER_MIN_SHARE`; probability = count / all
+     counted sentences). Hindi adds the Dakshina pairs of `hinglish/` (Hindi Wikipedia, CC BY-SA 4.0) as a second opinion:
+     a pair's probability is the larger of its Common Voice one and 0.3 times its Dakshina one (`DAKSHINA_SCALE`, chosen on
+     the tuning sample; 0.1 to 0.6 are within 0.2 points), so Dakshina's larger counts do not swamp the others.
+   * **No slur, no sexual or identity word as a next word**: both words must be in the dictionary and not flagged offensive
+     (step 5), and the next word is not on `curated/never_unprompted.txt` (every language), on the language's lines of
+     `curated/never_unprompted_langs.txt` (CC0, written for Kaon: words for sexual orientation, religion and ethnicity, a few
+     sexual words, and for the 13 languages with no LDNOOBW list of their own the strongest profanity), on the offensive list
+     of any language unless it is one of the language's own 1 000 most frequent words (Spanish "con"), and does not contain
+     a sexual stem (`SEXUAL`: sexu, seksu, sessu, cinsel, szexu, porn... in Latin, Cyrillic, Greek and Devanagari letters). `NextWordDataTest`
+     checks every shipped table.
+   * **No violence and no names as a next word or starter**: `curated/never_next_langs.txt` (CC0, written for Kaon) lists per
+     language (and for every language, `*`) the words never offered unprompted: killing, death and dying, corpses, blood,
+     weapons, terror, sexual violence and prostitution, breasts and nudity, drugs, people of politics, film and history
+     (Hitler, Merkel, Putin, Modi, Trump, Erdoğan, Öcalan, and the surnames of Hindi and Hebrew Wikipedia), parties (AfD,
+     BJP, Congress, the word "party" in Hindi, which names them; in Hinglish "party" is a party with friends, and the party
+     names get no next word instead), religion, caste and ethnic words that the
+     news sets against each other (Hindi, Hinglish, Arabic, Czech, Hebrew), places of the news in Hindi, the conflict words
+     of Hebrew, and the words of parliament proceedings (Fraktion, fractie, rapporteur, amendments, "I voted"); `word*` is a
+     stem, and `lang ^:` lines are kept from starting a sentence only (headline openers: जानिए, जानें, आखिर; Wikipedia
+     openers in Hebrew; names of the read-aloud sentences: Tom, Mary, Sami, Layla). Devanagari words are matched with their
+     spelling variants made one (`deva_key`: नरेंद्र and नरेन्द्र, ट्रंप and ट्रम्प, हिंदू and हिन्दू), so one spelling on the list
+     blocks the others; a stem is used only where nothing common shares it (Polish lists the forms of "zabić", since
+     "zabi" also starts "zabierać"). Besides the list, a word the text capitalises in the middle of a
+     sentence 80 % of the time or more is taken for a name (`proper_noun`, from the casing counts of `fetch_ngrams.py`);
+     German capitalises every noun, so there a word must be capitalised 90 % of the time and come after an article, a
+     number or a numeral under 3 % of the time ("die Stadt", "drei Wochen", "im sechsten Lebensjahr", never "die Merkel"),
+     or under 8 % (20 %) when it is a name in 3 (5) or more other languages' text too and German text writes it small under
+     2 % of the time ("Ludwig", "Thomas", "Europa"; not "Gold", "Stahl"). Hinglish applies the same lists (`build_hinglish.py`), on both its Latin
+     words and the Hindi pairs before they are romanised. Such words still complete when typed. A line may also hold pairs
+     `a>b`: b is never offered after a but may follow other words ("ayodhya>vivad", "lance>flammes", "dritten>reich").
+     After a name, a word the text capitalises in the middle of a sentence half the time or more is not offered either
+     (`SURNAME_SHARE`): it is nearly always the rest of the name ("Hans" -> "Eichel", "Georg" -> "Elser"; German nouns are
+     capitalised, so no German noun follows a first name). In German the name here is the wider test of
+     `may_be_first_name`, with articles only (a first name now and then follows a number: "der zweite Uwe", "zwei Jochen").
+   * **English function words only where they are the language's own** (`ENGLISH_FUNCTION`): the texts quote English titles
+     and names ("Zeitung The", "Museum of", "titulado The"), so in every table but English's, "the", "of", "and", "you" and
+     the other articles, pronouns, prepositions, conjunctions and auxiliaries are never a next word unless wordfreq counts
+     the word in that language no more than 1.5 zipf below English (`ENGLISH_GAP`: Dutch "of", Italian "a", French "or",
+     German "was") or `ENGLISH_FUNCTION_OWN` names it (Catalan "or", Turkish "his", Swedish "is"). English words with a
+     meaning of their own stay ("Social Media", "Open Source").
+   * **Sensitive words keep to their own corner** (`curated/sensitive_langs.txt`, CC0, written for Kaon; `visible_rules`):
+     per language, *harm* words (death, injury, weapons, crime, courts, the intimate body) and *identity* words (religion,
+     ethnic group, conflict nationality, party; for every language the terror groups: qaeda, kaida, kayda, taliban, isis,
+     hamas, jihad...). An identity word is never a next word or a sentence starter and gets no next words of its own
+     ("muslim" -> "league", "kürt" -> "kökenli"); a harm word follows only another harm word, a harm word is followed only by
+     harm words, and no harm word starts a sentence ("personas" -> "murieron" and "Unfall" -> "forderte" are gone,
+     "víctimas" -> "mortales" was already). Every stem was checked against its language's 10 000 most frequent words and
+     written out as its words where it also caught everyday ones (Dutch "geweld*" caught "geweldig", Czech "žid*" "židle",
+     Spanish "robo*" "robot", Turkish "nazi*" "nazik", Italian "attacc*" "attaccare", Polish "granat*" "granatowy").
+     Everyday words with a second, harsher sense are not listed: the words for God (Gott sei Dank, inshallah; harm still
+     never follows them, as it follows only harm), Spanish "juicio", "granada", Portuguese "preso", "negro", "cadeia",
+     Indonesian "mati", "cina", the names of languages (Turkish "arapça", Hebrew "ערבית"), Hebrew "צבא", Arabic "حكم",
+     "النار", Hinglish "party", "judge", "chor" (also a spelling of chhod, "leave"). Devanagari is matched here with only its
+     nasal spellings made one (`sense_key`: हिंदू and हिन्दू), not `deva_key`'s nukta and vowel length, which tell words
+     apart (सज़ा a sentence, सजा decorated; सिख a Sikh, सीख a lesson); each spelling of a listed word is listed (खून,
+     ख़ून). Hindi जाति and Hinglish jati were taken off the never-next list: their spelling is that of the passive जाती, jati
+     ("ki jati hai"), which `deva_key` and the romanisation do not tell apart.
+   * **Pairs from formal text alone stay out of sight**: `fetch_ngrams.py` writes, next to each pair's and starter's count,
+     its count in everyday text (sentences written to be spoken, chat: Common Voice's sentence-collector files, the spoken
+     treebank of Slovenian, Hinglish-TOP); Wikipedia, parliament, news (all of Hindi Common Voice), the formal treebanks and
+     Arabic verse are formal. A pair seen only in formal text is kept only when its next word is among the language's 1 500
+     most frequent words and not a sensitive one (`FORMAL_TOP`); the same for the starters. The probability of a kept pair
+     is still its count in all the text. Hinglish counts its Hindi pairs (Dakshina, Hindi Common Voice) as formal and
+     Hinglish-TOP, the English pairs and the hand-written table as everyday.
+   * The counts also say which words German writes with a capital (about 4 900 of the words its table offers), but the
+     dictionary does not take them yet (`CASED_LANGS` is empty): see "Known gaps".
+   * Malay and Filipino have too little text (38 and 810 Common Voice sentences; under `fetch_ngrams.MIN_SENTENCES`): no
+     table. The text is formal (Wikipedia, parliament proceedings, books, read-aloud sentences): "merci monsieur", "guten
+     Bericht" come before chat pairs, and the tables say nothing about chat abbreviations. Parliament text is cut to a
+     quarter of each language's lines and Hindi news headlines are left out (`ngrams/README.md`).
+   * The parameters were chosen on the tuning samples (`tune_cv_<lang>.txt`, never counted, see `ngrams/README.md`): 12 000
+     first words against 6 000 and 20 000 (6 000: 1 to 2 points of top-3 lost; 20 000: under 1 point gained for 35 % more
+     bytes), a minimum of 2 against 3 (3 loses up to 1.2 points on the small languages), 6 followers against 8 (no gain).
+   Bigram bytes per language: fr 313 KB, ca 305, de 289, it 262, es 260, cs 162, tr 143, ru 115, hu 102, pt 88, uk 83,
+   lt 62, nl 58, nb 39, ro 37, sl 36, sv 36, hi 35, bg 34, lv 32, is 30, da 29, fi 28, pl 27, id 24, ar 21, sk 12, el 10,
+   he 9; Hinglish 52 (51 in 0.1.13). Together 2.68 MB more in the APK (the dictionaries are stored uncompressed; 3.07 MB
+   before the formal-text and sensitive-word rules).
+   * **Hinglish's pairs of 0.1.16** (`older_pairs.py`): with "Next-word suggestions from the new language data" off,
+     Hinglish reads the pairs and starters it had in 0.1.16, which `older_pairs.py` takes from that release's
+     `hi-latn.kdic` (commit 7fd58cb4, checked by its SHA-256 and by the unchanged word list) and writes as
+     `app/src/main/assets/dicts/older/hi-latn.kdp` (50 830 bytes: "KDPS", version, language, the CRC-32 of the word list it
+     fits, the pairs section, a CRC-32). Seven of its pairs, violent or setting religion against caste, are left out
+     (`DROPPED`); the test resource `next-word/hi-latn-0.1.16.pairs` keeps the section whole. `older_pairs.py --check`
+     compares both files with a fresh build.
 8. **Write and verify**: `kdic.write_kdic` writes the file, then the independent reader `kdic.KdicFile` decodes it and
    the build asserts that every word, frequency, flag, bigram and cased form round-trips and the list is sorted.
    The module tests (`./gradlew :prediction:test`) additionally load every shipped file with the Kotlin reader, check
@@ -100,7 +191,11 @@ changed without its dictionary (or the other way round) fails the build. Every o
 
 * **Capitalisation is only known for English** (the hand-written list). German nouns, French and Spanish place names,
   and every other proper noun come out lower-case, because wordfreq has no case information. A typed capital letter is
-  always kept (typed "Hau" completes to "Haus"), but typed lower-case "haus" is not capitalised.
+  always kept (typed "Hau" completes to "Haus"), but typed lower-case "haus" is not capitalised, and the German next-word
+  table offers "dank" after "vielen". `fetch_ngrams.py` now records how often each word is capitalised in the middle of a
+  sentence, and `build_dicts.py` can write the capital of the words the table offers (`CASED_LANGS`); it is off because a
+  cased form also re-capitalises the word when typed in lower case, which changes typing compared with 0.1.13 and would
+  need a setting (or a display-only case for suggestions in the engine).
 * German: Swiss users write "ss" for "ß"; there is no `de-CH` variant yet.
 * The corpora contain common misspellings, names and foreign words; the long tail of each list is noisy.
   The offensive list is a general-purpose list and will miss words and contain a few debatable ones.
@@ -128,6 +223,8 @@ English first (the default run does).
 | `en.kdic` (top 30 000 words) | English words and frequencies; apostrophe-less contractions (dont, im, cant) are added because nobody types the apostrophe in chat | CC BY-SA 4.0 (wordfreq, Google Books) |
 | `offensive/hi.txt` (already romanised) and `offensive/hi.extra.txt` | offensive flags | LDNOOBW CC BY 4.0, CC0 |
 | `curated/hinglish_bigrams.txt` | conversational next-word pairs | written for Kaon, CC0 |
+| `ngrams/hi-latn.tsv.gz` (Hinglish-TOP, see `ngrams/README.md`) | next-word pairs of Hinglish as people type it: code-switched requests to an assistant, in Latin letters, weighted below the other pairs (`TOP_SCALE` 0.5, at least 3 times seen) | Apache-2.0 |
+| `ngrams/hi.tsv.gz` (Common Voice Hindi) | more Hindi next-word pairs, romanised like the Dakshina ones | CC0 |
 
 Nothing from other keyboards' sources, dictionaries or emoji tables is used.
 
@@ -178,7 +275,11 @@ dictionary and not changed to fit it; `HinglishDictionaryTest` prints the number
 Limits: Hinglish spelling is not standardised, so a user whose habit is "kyu" or "kya" in another spelling than the
 two or three kept gets the word suggested only after more letters, and the keyboard learns what they type. The Hindi
 vocabulary comes from a Wikipedia-and-news weighted list; chat vocabulary is covered by the frequent words and the chat
-list, but slang is thin. There is no Hinglish text corpus of messages that we may use; the evaluation corpus is small.
+list, but slang is thin. There is no Hinglish text corpus of chat messages that we may use: the openly licensed code-switched
+text found (Hinglish-TOP, Apache-2.0) is requests to an assistant, so it fills next-word gaps ("kal subah", "ke liye") but
+is weighted down. Collections of Hinglish tweets (L3Cube-HingCorpus, PHINC, the LinCE benchmark) were not used: their text
+comes from Twitter, whose terms restrict redistributing tweet text, and their own licences could not be confirmed here. The bench also
+measures Hinglish on a held-out sample of the Hinglish-TOP test split (docs/BENCHMARK.md, "Every language").
 
 **Dictation** (not part of this): the voice add-on writes Hindi in Devanagari, so voice typing on the Hinglish layout inserts
 Devanagari Hindi for now (docs/VOICE.md). A romanised output would use the same

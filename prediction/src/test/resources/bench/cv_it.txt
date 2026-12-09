@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (it): 300 sentences drawn at random (seed 20261208) from Common Voice it, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Bertinoro sorge la concattedrale di Santa Caterina.
+A capo il senatore Harry S. Truman.
+A quella vittoria sleale non fa seguito alcun atto di giubilo.
+A rendere facilmente riconoscibile il capo, anche da lontano, contribuisce un faro.
+A sorreggere lo scudo araldico vi sono due figure.
+Ad Arles tiene anche seminari degni di nota.
+Ad ogni modo, la restaurazione ebbe breve vita.
+Al suo fianco è Giovanni Evangelista, mentre a lato di Adamo sta Mosè.
+Al turno successivo viene eliminato da Guido Pella.
+Alcune loro spade sono state acquistate perfino da alcuni regnanti.
+Alcune scene furono girate al Big Bear Lake in California.
+Alcuni autori però ritengono che il plateau sia almeno parzialmente di origine continentale.
+Alcuni neonati devono essere trasferiti da un ospedale ad un altro.
+All'ultimo giro cade Bautista.
+Alla fine della sua carriera ricca di numerosi successi ha iniziato ad allenare.
+Altri erano travestiti da scheletri.
+Altri studiosi individuano differenti cause ambientali per l'aumento dei tumori.
+Amico di Alfred Loisy, scrisse numerose opere sul cattolicesimo.
+Ampie tracce dell'arte dei popoli germanici si ritrovano nei corredi funebri.
+Anche Piero prese parte alle operazioni.
+Animato prima da Frank Oz e successivamente da Eric Jacobson.
+Anna Luce accusa Enzio di usarla.
+Annabeth è rimasta ferita alla coscia e ha perso molto sangue.
+Asami prende delle siringhe e immobilizza a terra Aoyama, che rimane cosciente.
+Attualmente risiede nella città di Middletown, nel Connecticut.
+Attualmente vive a Valencia County situata a sud di Albuquerque nel Nuovo Messico.
+Attualmente vivono in Florida.
+Aveva il dono della metamorfosi, che contribuiva ad aumentarne il fascino.
+Beatrice però convinse il marito ad aspettare proposte migliori.
+Casey Novak è rappresentata da Diane Neal, in Italia è doppiata da Paola Majano.
+Cinzano Milano e Spartak Leningrado qualificate automaticamente ai quarti.
+Ciò portò ad un allontanamento temporaneo tra le sorelle.
+Collabora con il padre in vari lavori nel bergamasco.
+Come giornalista, Nevins seguì diverse campagne elettorali di Al Smith.
+Come il padre, è tifoso del Milan.
+Comunque, dieci giorni dopo, ne fu annunciata la morte dalle autorità militari.
+Con questo matrimonio, ella perse i propri diritti su Barth.
+Corman aveva da sempre voluto fare un film sull'aviazione, essendo lui stesso un pilota.
+Cresce a Burg, nel Canton Argovia, con un fratello ed una sorella minori.
+Cristal confida ad Adam di avere un tumore al cervello.
+Da lì lui e il padre avranno un buon rapporto.
+Da qui si attraversa il Texas Panhandle, dove forma Lago di Meredith.
+Da una fessura, però vede Gail aggredita da un essere mostruoso.
+Di solito, per questo scopo si usa un metodo di Newton modificato.
+Di tutte queste realtà Angelini è Presidente o amministratore unico.
+Direttore del festival è stato per il ventitreesimo anno Alfred Bauer.
+Dolore persistente alle arcate dentali durante l'età dello sviluppo cranio mandibolare.
+Dopo Heavenly Valley è la seconda zona sciistica della zona del lago Tahoe.
+Dopo fu nominato Cavaliere della Giarrettiera.
+Dopo il crollo del Banco Ambrosiano il suo ruolo è ridimensionato.
+Dopo la maturità classica consegue la laurea in Giurisprudenza all'Università di Ferrara.
+Durante lo spettacolo, nel teatro scoppia una caldaia, provocando il panico tra il pubblico.
+E così è stata costituita la prima società calcistica del Paraguay.
+Ecco perché si ottiene una miscela dei composti variamente sostituiti.
+Egli rimase Duca di Nassau sino alla sua morte.
+Entrambi sono caratterizzati dalla sintassi descritta nella tabella che segue.
+Era inoltre uno dei membri di spicco del Comitato Centrale del Partito Popolare Cambogiano.
+Esempi di questa architettura sono il già citato Texas Instruments Inc.
+Esistono molti tipi di Puja.
+Essi sono il prodotto di acquisizioni o provengono dal patrimonio stesso dell'Archivio.
+Esso è situato nella costa settentrionale della Sicilia ed è affacciato sul Mar Tirreno.
+Fece rappresentare anche due riviste.
+Fin in tenera età si interessa all'arte visitando anche musei e mostre.
+Fra i suoi allievi vi fu Ernest van Dyck.
+Fu abitato anche da Pietro da Morrone.
+Fu anche impiegato della Matica slovenská a Martin.
+Fu battezzato così in onore in onore del matematico italiano Giuseppe Peano.
+Fu durante questi anni, infatti, che cominciò a scrivere poesie.
+Fu varata una politica religiosa anticlericale.
+Glasgow e Caledonian confluirono invece negli Glasgow Caledonian.
+Gli anni successivi portarono a una crescita massiccia per la nuova compagnia aerea.
+Gli arti anteriori e posteriori sono della stessa lunghezza.
+Gli episodi realizzati furono tredici, ma solo cinque vennero programmati dalla Fox.
+Gli esercizi in forma libera permettono un movimento su piani multipli e richiedono equilibrio.
+Gli ioni negativi sono creati in una sorgente ionica.
+Gli occhi si strinsero, e un gemito lungo sibilò nella camera.
+Gli oggetti, in questo senso, veicolano sempre un messaggio per chi li utilizza.
+Gli stivaletti erano allacciati con ganci e bottoni.
+Gli è dedicata una strada a Roma.
+Ha dato i natali allo psicanalista e psichiatra Harry Sullivan.
+Ha lavorato anche per casa di produzione come Hot House Entertainment e Titan Media.
+Ha origine da alcuni bassi rilievi collinari a nord della città di Ouagadougou.
+Ha poi frequentato un corso di specializzazione in educazione religiosa.
+Ha sede a Coira, capoluogo dei Grigioni.
+Ha una laurea specialistica in economia internazionale presso l'Università autonoma di Madrid.
+Hana condurrà una vita simile a quella di un uomo.
+Hanno quindi chiesto al papa una decisione utile.
+I canini, nei maschi, erano di grandi dimensioni, mentre nelle femmine erano ridotti.
+I colori sociali della squadra sono il rosso ed il bianco.
+I contributi dunque rimangono in larga parte individuali.
+I due hanno lavorato nella Casa orfanotrofio ebraico ad Utrecht.
+I due si sposano e i festeggiamenti hanno inizio.
+I fantasmi lasciano il cimitero per andare a ballare in un albergo.
+I femori delle zampe anteriori sono esposti.
+I firewall sono generalmente classificati come basati su rete o basati su host.
+I macchinari rimasero sul posto, abbandonati come gli edifici.
+I maschi sono molto territoriali.
+I nemici furono così ingannati ed abbandonarono le loro posizioni.
+I nomi di molti re sumeri sono stati mutuati dal loro titolo.
+I piedi sono grigio argentati.
+I play-out furono divisi in due fasi.
+I rami del plesso cervicale si dividono in rami cutanei e rami muscolari.
+Il Cinquecento fu un secolo di espansione politica, territoriale e commerciale per la Spagna.
+Il Kuressaare vince lo spareggio e rimane in Meistriliiga.
+Il Maestro Khan fu costretto a combattere Iron Fist quando l'attacco Heroes for Hire.
+Il Partizani Tirana ha vinto il trofeo per la quattordicesima volta.
+Il Regno di Sardegna operò per riorganizzare le opere difensive del territorio spezzino.
+Il Wacker Innsbruck si mantiene ai vertici della classifica.
+Il brano figura il featuring di Samuel Heron.
+Il caso venne risolto in via extragiudiziale per un importo non divulgato.
+Il castello era residenza estiva della duchessa Anna Amalia.
+Il colore di fondo è verdastro o olivastro punteggiato di chiaro.
+Il controllo negativo consiste in un campione in cui la sequenza bersaglio manca.
+Il farmaco si impiega con cautela in pazienti affetti da insufficienza renale.
+Il figlio era presente a questa sventura.
+Il film fu girato negli stabilimenti della Titanus e in esterni a Roma.
+Il generatore entra in funzione mettendo in rotazione il rotore.
+Il grassetto indica giocatori ancora in attività in Nazionale.
+Il gruppo fonde insieme hip hop e rock con i testi in lingua esperanto.
+Il lupo di Vancouver è di medie dimensioni.
+Il mese prima però venne presentato in anteprima al Paris Festival of Fantastic Films.
+Il miracolo avrebbe messo in fuga i carnefici attoniti.
+Il nome proprio deriva dalla sua distribuzione sul territorio della Malaysia centrale.
+Il padre morì poco dopo questa competizione.
+Il presidente della Repubblica nomina anche un direttore generale dell'Istituto.
+Il respiro che usa per ferire i nemici è di tipo tuono.
+Il serpente si mette allora in cammino, diretto al fiume.
+Il suo primo studio si trovava a Bilbao, sua città natale.
+Il tema di questa edizione è stato Zecchino Story.
+Il tratto Ovada-Arenzano è stato quindi percorso in pullman.
+Il vaccino può causare malattie negli esseri umani.
+Il videoclip utilizza una versione remixata del brano.
+In breve tempo sono chiamati i Beatles italiani.
+In cattività, questi animali vivono fino a ventisei anni.
+In generale, la forma del corpo ricordava vagamente quella di una sardina.
+In precedenza era sotto la giurisdizione del Ministero delle Costruzioni.
+In programma otto eventi.
+In quei mesi la città fu anche sede del governo militare alleato.
+In quello di sinistra vi era ricreata una cappella a pianta circolare con cupola.
+In realtà, Bartok utilizza scale modali come nelle danze popolari originali.
+In tale commercio gli Ebrei Livornesi si dedicarono con profitto.
+In tali casi il calcio, inutile, è usualmente rimosso.
+Iniziò così una feroce guerra coniugale.
+Inoltre servì come tutore di corte e come supervisore nella cappella del tribunale.
+Inoltre, solo la banchina in direzione sud è accessibile.
+Ipotesi tuttavia qualificata per essere diretta ai residenti all'estero.
+Kellino, un regista specializzato in farse.
+Kerry batté in finale Galway ottenendo la trentaduesima vittoria della sua storia.
+L' è una variante di hentai nota prevalentemente in Giappone.
+L'anno seguente presiedette all'ingresso trionfante di Alfonso V a Napoli.
+L'architettura dell'informazione consiste nell'organizzazione semantica e logica di ambienti informativi.
+L'azione ha luogo in Corinto, pochi anni prima della guerra di Troia.
+L'azione offensiva che rese famigerata la strada divenne una fonte di controversie.
+L'internodo inferiore è glabro, mente nella parte superiore i peduncoli sono fittamente pelosi.
+L'uso è attestato anche in Francia.
+La Banda di Carlton prese parte alla Guerra di mafia di Melbourne.
+La capitale fu posta ad Aden.
+La casa produttrice ha smentito che questo sia un problema.
+La celebrazione è stata presieduta dal sindaco di Roma On.
+La cifra stanziata inizialmente era inferiore a quella della maggior parte delle produzioni americane.
+La diocesi scomparve in seguito alle invasioni barbariche.
+La federazione controlla inoltre la nazionale di pallacanestro della Siria.
+La foresta domina il paesaggio.
+La linea attraversa il confine tra Canada e Stati Uniti a Norton, nel Vermont.
+La lunghezza del corpo, così come la sua morfologia, è sconosciuta.
+La madre cerca di consolarlo e lo chiama con sé ai riti nel tempio.
+La molecola, pertanto, è planare.
+La nudità, di notevole precisione anatomica, è ormai esibita con disinvoltura.
+La pesca di squali è un'attività molto delicata.
+La piattaforma era stata prevista per il raddoppio del binario.
+La popolazione dei Piceni era stanziata sulle coste del mar Adriatico.
+La principale attività politica svolta dal partito è la propaganda dei propri principi.
+La principale struttura civile di Borgo Rivera è l'ex mattatoio.
+La ragazza per cui Mario ha interesse abita nel Quartiere Coppedè.
+La ragione principale che ha portato alla decisione è di natura economica.
+La sala delle parate ospita anche il Detroit Roller Derby.
+La scorza è bruno-rossastra.
+La seconda, anch'essa utilizzata a fini sepolcrali, si può ricondurre all'età dei metalli.
+La serie è prodotta da Southern Star, filiale australiana di Endemol.
+La sigla è la canzone The Robots dei Kraftwerk.
+La specie è originaria del sud-est asiatico, Cina meridionale, Taiwan, Laos e Vietnam.
+La struttura richiamava gli antichi castelli gotici tipici delle regioni dell'Europa settentrionale.
+La sua prima passione però è la musica.
+La sua scoperta è talvolta erroneamente attribuita al nonno.
+LaTeX è inoltre lo standard nella scrittura di testi matematici e formule chimiche.
+Le aree tradizionali come silvicoltura e agricoltura sono ancora importanti.
+Le gare della rassegna si sono svolte interamente all'interno della Water Polo Arena.
+Le lingue bantu tendono a non presentare gruppi di consonanti consecutive.
+Le navi erano dotate di generatori diesel e motori elettrici.
+Le nazioni minori possono quindi cambiare schieramento politico ed essere manovrate di conseguenza.
+Le specie di questa sottotribù sono erbe o arbusti a ciclo biologico perenne.
+Le tre celeberrime porte risalgono invece al Tre-Quattrocento.
+Le tre linee furono soppresse poco dopo per scarso traffico.
+Le ultime tre canzoni sono state utilizzate nella serie televisiva Girlfriends.
+Lo statunitense Sacha Gros era il detentore uscente della Coppa generale.
+Lo stesso termine designa anche il falso frutto derivato dal suo sviluppo.
+Lombardo fu sepolto nel cimitero Mount Carmel ad Hillside, Illinois.
+Ma il tenace chimico non si abbatte per la guerra che gli muovono.
+Ma in quel momento il rimorso prende Elettra e assedia Oreste stesso.
+Ma l'esperienza in A dura solo una stagione.
+McBain scandisce la sua storia in sei giorni, dal lunedì al venerdì.
+Molto saltuariamente reciterà al cinema come attore o come doppiatore.
+Morì l'anno successivo a Bologna e venne sepolto nella chiesa di San Domenico.
+Nei pressi si trova il forte Tagliata delle Fontanelle.
+Nei pressi sono ancora attive molte cave di pietra.
+Nei vari bootleg si può notare come il brano cambi da spettacolo a spettacolo.
+Nella città ha sede uno dei sei quartieri generali regionali della polizia granducale.
+Nella parte occidentale della baia ci sono alcune piccole isole.
+Nella sala sono conservati tre altari in marmo.
+Nella zona è presente una riserva della biosfera.
+Nello stesso anno venne anche costruito il Palazzetto dello sport.
+Non esistono ritratti o disegni dal vivo di Fletcher Christian.
+Non lo erano, ma erano molto meno fragili di quelli in gommalacca.
+Non lo superano, ma si scambiano le posizioni.
+Non risulta essere stato distribuito in italiano.
+Non riuscì comunque ad ottenere alcun risultato rilevante.
+Non è comunque in grado di affrontare un Agente.
+Nonostante tutto alla fine dell'anno il commissario tecnico Bebeto lascia la panchina azzurra.
+Oggi all'interno del complesso è presente una cappella realizzata nel Quattrocento.
+Otto atleti per squadra.
+Parimenti nel libro si occupa anche di argomentazioni pertinenti alla filosofia ed alla poetica.
+Passano gli anni e Cosetta è diventata una papera adolescente.
+Per ogni scenografo viene indicato il film che gli è valso la candidatura.
+Per sempre in blu.
+Per variare un po' il tema, è stata aggiunta anche una sezione a falange.
+Petali e sepali presentano una forte variabilità di colore, dal bianco al rosa.
+Peter però si prende tutto il merito e a Joe la cosa non piace.
+Piantare baracca e burattini.
+Plutarco sostiene il valore della vita di ogni essere animato.
+Potrebbe essere presente anche nel confinante Venezuela.
+Predilige i boschi di conifere.
+Prima di questo momento le società spingevano gli scienziati verso comportamenti riservati.
+Probabilmente ingannata dalla memoria, la cronologia degli eventi presentata da Anna è talvolta confusa.
+Propose il decreto sugli ostaggi e la creazione del Comitato di Salute pubblica.
+Può giocare sia come prima punta che come seconda punta.
+Quest'ultimo ebbe due figli: Vincenzo e Leonardo.
+Questa chiesa venne distrutta durante la Prima guerra mondiale.
+Questa miscela digerente è definita succo gastrico.
+Questi provvedimenti lo resero un simbolo dell'anticlericalismo della Prima Repubblica.
+Questi ultimi, dunque, vessati anche dai tributi imposti loro da Roma, si ribellarono nuovamente.
+Questo modo di operare risulta vantaggioso rispetto ai metodi probabilistici classici.
+Qui attraccano e partono i traghetti giornalieri da e per Spalato.
+Raccolta di materiali a stampa e di volantini di propaganda.
+Riesce tuttavia ad ottenere una terza posizione per la fascia di Best National Costume.
+Ryan Key era legato a lui da una fraterna amicizia.
+Sa suonare sia il basso elettrico normale che quello fretless.
+Sasso fu fondato, secondo alcune fonti storiche locali, dagli abitanti della vicina Taggia.
+Secondo la sua agiografia nacque da una famiglia di pagani.
+Secondo quanto riferito, è stato nominato ministro e prefetto.
+Sempre vicino alla sensibilità e alla cultura dei parmigiani.
+Si hanno poche notizie biografiche su questa famiglia.
+Si nutre di semi e anche d'insetti.
+Si trova alla sommità di un poggio, con un'ampia veduta su Firenze.
+Si trova interamente nel territorio del comune di Gela.
+Sono catturati soprattutto con le reti a strascico.
+Sono molti i diritti legati alla residenza che si perdono con essa.
+Sono pesci bentonici; la maggior parte delle specie vive su rocciosi.
+Sono state inoltre trovate caverne e archi naturali.
+Sotto la Blue Print.
+Stavolta però il verdetto è di colpevolezza.
+Strutturalmente è correlato alle benzodiazepine.
+Studiò al Collegio scozzese di Parigi.
+Studiò anche la genesi dell'umor acqueo.
+Successivamente rientrò in Spagna per salvare il suo villaggio dal mutante Conquistador.
+Sul lato maggiore spicca una grande loggia a tre archi, sormontata da timpano.
+Sul petto è rappresentata Minerva attorniata da due figure danzanti.
+Sullo sfondo si possono notare due stemmi del Regno d'Italia.
+Suo figlio sposò in seconde nozze una figlia di Tancredi di Sicilia, Costanza.
+Tale formazione non è però stata rilevata dalle osservazioni successive.
+Tentare di unirli diminuisce lo splendore di entrambi.
+Terminato questo periodo, disputò un'altra stagione con la maglia del Lyn Oslo.
+Tornato in America vive a Taos e a San Francisco.
+Tra l'altro lo stesso identico risultato si è ripetuto anche l'anno seguente.
+Tra le materie figuravano tre ore a settimana di francese e tre di calligrafia.
+Tuttavia, mettendosi fra i due, Tebaldo ferisce mortalmente Mercuzio.
+Tutte le confessioni religiose vanno rispettate per una ragione o per l'altra.
+Un anno dopo diviene sindaco.
+Un barbone ruba un borsellino e lo nasconde.
+Un caso insolito di questa usanza dei nomi postumi si ebbe per Laozi.
+Un tempo di ritorno più lungo indica quindi un evento più raro, meno probabile.
+Un tempo si preparava per riduzione del nitrato corrispondente mediante sua calcinazione con piombo.
+Una legge agraria assegnò appezzamenti di terreno a cittadini nullatenenti.
+Una piccola reliquia di un martire è cucita in esso.
+Viene servito in un bicchiere con stelo alto dalla forma tipica a palloncino.
+Viene utilizzata come finisher da Zack Ryder che la chiama Rough Ryder.
+Viene utilizzata nella produzione di saponi.
+Visse a Maiorca, in Spagna, fino alla sua morte.
+Zenone confiscò tutte le sue proprietà, depose Basilisco e lo fece ordinare sacerdote.
+È anche allenatore, analista e storico degli sport britannici.
+È attivo anche come sound engineer e curatore del missaggio.
+È considerata tra i più influenti designer di spazi culturali.
+È disponibile in numerose varietà di colori.
+È l'unica sinagoga disegnata dal grande architetto statunitense Frank Lloyd Wright.
+È membro della Norwegian Academy of Science and Letters.
+È sede di svariate industrie e di una prestigiosa università.
+È stata amica dei letterati Ivy Compton-Burnett e Robert Liddell.
+È stata la prima donna australiana a vincere il titolo.
+È stato membro del parlamento, quando si è laureato in scienze politiche a Lovanio.
+È un importante centro per la produzione cinematografica e teatrale.
+È un insetticida che non possiede attività sistemica.

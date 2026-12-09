@@ -204,7 +204,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
         swipe.preview = { keyboardView?.showSwipePreview(it) }
-        val swipeContext = SwipeContextSource(KaonPrediction.dictionaries(this), KaonPrediction.learnedData(this))
+        val swipeContext = SwipeContextSource(
+            KaonPrediction.dictionaries(this), KaonPrediction.learnedData(this), nextWordData = { prefs.nextWordLanguageData },
+        )
         swipe.priorSource = { lang -> swipeContext.priorFor(lang, logic.swipeContextWord()) }
         voice = VoiceClient(this)
         // voice typing: built in (the downloaded model), or the older add-on when the user chose it for now; nothing loads until a tap
@@ -691,11 +693,13 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         touch.recording = prefs.learnTouch && profile.composing && !profile.isPassword && !profile.noSuggestions && !logic.incognito
         provider.onLearnNames(prefs.learnNames)
         provider.onLearnTouch(prefs.learnTouch)
+        provider.onNextWordData(prefs.nextWordLanguageData)
 
         // gestures: the user's switches combined with what this field allows (no predicted words where nothing may be shown or learned)
         val gc = GestureConfig.from(prefs, profile)
         c.flickWords = gc.predictsWords
         logic.flickPredictor?.setFillEveryKey(prefs.gestureFlickFillEveryKey)
+        logic.flickPredictor?.setNextWordData(prefs.nextWordLanguageData)
         // switched on while a field is open: the hints need the engine, which is otherwise only prepared when a field starts
         if (inputViewStarted && !flickWasWanted && c.flickWords && c.suggestions) logic.prepareFlickWords(session.languageId)
         kv.flickHintsVisible = gc.hints

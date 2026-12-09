@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (da): 300 sentences drawn at random (seed 20261208) from Common Voice da, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+Ak, I arme stakler!
+Alt bør man kende!
+Anastasia og de små skildpadder var mine legekammerater.
+Anders og Hans Christian!
+At fotokopiere gener og herefter kalde dette en opfindelse er en videnskabelig parodi.
+At man dog kan besøge Dem...
+At nå de mål, jeg har beskrevet, vil kræve et langsigtet udsyn og engagement.
+Bare jeg havde grevskab!
+Begrundelsen skal i så fald gives efterfølgende.
+Betænkningen pålægger ikke de formidlende banker oplysningspligt.
+Blegselleri ødelægger alt mad, det bliver tilføjet til.
+Bliv du i din varme seng, jeg skal nok pleje dig!
+Bliv klog sammen med dine elever.
+Bogbrændinger hører til dagens orden.
+Brockenhuus til Egeskov i Fyn, om hvis styrke der endnu gik ry.
+Bøger skal hun få til læsning.
+Da det nu blev efterår, havde Tommelise hele sit udstyr færdigt.
+Da hun vågnede, troede hun øjeblikkelig, at hun endnu holdt den.
+De forstaar, Herr Dupont... vi maa have Folk, som kan arbejde.
+De gør det ikke af godgørenhed.
+De må snart se at gå ud.
+De nedbrændte skove bør retableres under hensyntagen til de klimatiske og økologiske særpræg.
+De skal tage til et bad!
+De steder, hvor situationen er vanskelig, kan man benytte definitionen af bylufthavnen som middel.
+De taler meget godt for Dem!
+De usikre elementer skal holdes nede på et minimum i denne økonomiske malstrøm.
+De var færdige med at spise.
+De var langt fra land, da Elisa vågnede.
+De ækle abekatte sad oppe i træerne og grinede med alle deres tænder.
+De ændres under gæringsprocessen og udskilles eller filtreres fra på naturlig vis.
+Degnen var gået ind for at sige god dag til konen.
+Den anden mulighed er at forbedre flymotorernes brændstofeffektivitet.
+Den er dybere end det, og den går meget længere end det.
+Den giver vist dejlig mælk!
+Den lille pige tog ham om halsen.
+Den lykkeligste af alle!
+Den skaber også holdninger til aids i den bredere befolkning.
+Den trøster altid mig!
+Denne atavisme må overvindes hurtigst muligt.
+Denne subjektivitet relativerer denne rets prætention om at være universel.
+Der blev givet en vetoret baseret på befolkningsantal til brug for de store lande.
+Der er beretninger om, at der finder totur sted.
+Der er en hårdt optagelsesprøve til konservatoriet.
+Der er en moderat svækket hukommelse.
+Der er endvidere mange arter, som venter på at blive opdaget og beskrevet.
+Der er herudover gennemført forlods overtagelse af otte ejendomme.
+Der er ikke nogen klar definition på europæiske havområder.
+Der er tale om et rusmiddel, der skal behandles som sådant.
+Der findes ingen væsentlige eller rationelle begrundelser herfor.
+Der har du et lys til, min lille ven!
+Der løb en stor, bred å.
+Der skulle rigtignok have været læst, men det kunne han jo ikke nu.
+Der var engang en lille dreng, der var forkølet.
+Der var gjort for meget af den ting, sagde de.
+Der var tre dejlige søstre, så gennemsigtige og fine.
+Derfor anmoder min gruppe om, at dette punkt tages af dagsordenen.
+Desværre kan svampefiskeri imidlertid ikke på nuværende tidspunkt medtages i aftalen.
+Det andet spørgsmål er den europæiske flyindustris fremtid.
+Det drejer sig for det meste om sintret eller komprimeret farligt affald.
+Det er bestemt fristende at tænke på gengældelsesaktioner via toldtariffer.
+Det er den rene sandhed lige ud af naturhistorien.
+Det er en milepæl på vores vej til fremtiden.
+Det er endnu en temmelig sart plante, som kræver vores fulde opmærksomhed.
+Det er et centralt aspekt for strategiske investorer såsom dem på bilmarkedet.
+Det er et farligt fruentimmer!
+Det er for små drenge, som sammenligner deres muskler, men ikke for borgerne.
+Det er ganske givet nødvendigt at styrke europæiske samproduktioner.
+Det er i hvert fald mere behagelig læsning, hvad mine områder angår.
+Det er imidlertid uvist, om kontrollen overalt er optimal.
+Det er jeg ked af at se på!
+Det er jo blevet efterår!
+Det er lykkedes ham at give sobert udtryk for udvalgets holdning.
+Det er noget komplet sludder.
+Det er nok blanklæder!
+Det er vigtigt at anerkende.
+Det er virkelig kun en rigtig snue, ikke en politisk snue.
+Det gør ikke noget, det bliver meget bedre, end man tror!
+Det hagler og stormer, sagde hun.
+Det har jeg aldeles ikke i sinde!
+Det har været noget af en føljeton.
+Det havde jeg aldrig troet!
+Det kender jeg ikke i din tro og dine gerninger.
+Det kommer vi til at gå noget i clinch med i den kommende tid.
+Det udelukker ikke, at private udbydere kan og skal tumle sig her.
+Det var en særdeles net familie, Peitersens.
+Det var en ældgammel hval.
+Det var et smukt par, et godt parti.
+Det var i grunden en rar aften!
+Det var som gik der en gloende syl ind i kindbenet.
+Det virker som en rød klud på en tyr.
+Det virker som noget meget mystisk og specialiseret.
+Det, der foregår, er uacceptabelt.
+Dette følsomme biologiske område fortjener beskyttelse.
+Dette glas skal bruges til at drikke af.
+Dette omfatter forslaget om finansiering af forskning i fosterstamceller.
+Disse tilsagn danner igen i morgen grundlag for vores afstemning.
+Dog er det nødvendigt at beskytte de europæiske landmænds særpræg.
+Du kan tro, der var kraft i den første tandpine!
+Du var kommet lige så tidligt som dit brev.
+Dum er jeg ikke!
+Efter min mening er denne omrokering og forhøjelse af budgetressourcerne ikke selvbetjening.
+En sådan opdragelse fremmer udviklingen af narcissisme og selvoptagethed.
+Eneforhandleren kan dog sælge til enhver potentiel køber, der besøger hans forretning.
+Er du sød at gå?
+Fartøiet med dem er da forgaaet!
+Farvel du smukke lille fugl!
+Feernes dronning bor derinde.
+For det tredje er der angivet et for højt kødindhold.
+For det tredje er tiden ved at rinde ud.
+Fra hvert blad dryppede en skinnende rød dugdråbe.
+Frihandel er ikke noget uartigt ord.
+Fælles operationer og pilotprojekter iværksættes efter aftale med de berørte medlemsstater.
+Først anså vi det slet ikke for muligt.
+Først mig selv, så kunsten!
+Først og fremmest giver de afkald på maksimale udbytter, og vi radrenser vores majs.
+Gabet mellem verdens rige og fattige er vokset.
+Gennem luften, over havet til Italien, hen hvor det gamle evige Roma lå.
+Gid solidariteten vil sejre over det tøjlesløse ønske om profit.
+Glæden, jeg fik, var uendelig stor og velsignet!
+Grænsen er lang og følger floden.
+Ham gad jeg nok se, for nu er jeg lystig!
+Han fik et piskesmæld i bilulykken.
+Han har det evige liv!
+Han hed Kay og hun hed Gerda.
+Han kiggede op på lille Claus.
+Han stod ganske nær ved hyrdinden.
+Han tog det på en anden måde.
+Han var forresten drejer af profession og drejede især paraplyskafter og paraplyringe.
+Han var så fornøjet.
+Har du fyrtøjet med? spurgte heksen!
+Havde vi ikke det indre marked, måtte den britiske regering betale hele gildet selv.
+Hele gangen var med gamle portrætter, riddere i harnisk og fruer i silkekjole.
+Hele sommeren igennem levede den stakkels Tommelise ganske alene i den store skov.
+Hele ugen igennem måtte lille Claus pløje for store Claus.
+Hendes Moder græd rigtignok dybt og bedrøvet, men sagde dertil.
+Her er kommet gode klæder at slide for de fire børn!
+Her er man rigtig på det tørre!
+Her har jeg jo endnu en skilling hjemmefra!
+Her skinner åndens sol ind i et fredet åndens hjem, opliver og levendegør.
+Heri fæstes der særlig opmærksomhed mod sexturisme.
+Herregaarden er muligviis faldet sammen!
+Hesten uden stedsans valgte at følge striberne. Desværre kom der en zebra på tværs.
+Himlen var flot blå, og i solnedgangen blev skyerne helt pink.
+Holder du ikke mest af mig, blandt dem alle sammen!
+Hov, jeg kan se, at jeg allerede har talt i fem minutter.
+Hun derimod forkyndte efterårets komme.
+Hun fik en saks frem og klippede lidsen over.
+Hun frygtede en skjult hensigt med denne fart.
+Hun skyndte sig hjem og tog en økse.
+Huset var meget vejrbestandigt.
+Huset, hun boede i, var lille og net, men kedeligt at se på.
+Hvad en stat bygget på løgne kunne miste, bevarede ungarerne som nation.
+Hvad med æg, ost, grøntsager eller frugt?
+Hvad mon der er på færde? Hør, hvor det summer!
+Hvad? tænkte prinsessen, skulle jeg virkelig være kommet mig!
+Hvem er det, og hvor har i fået det fra? spurgte apotekeren.
+Hvilken atlet vil bevidst skade sit hjerte, lever, nyrer eller reproduktive organer?
+Hvilken kunde drejer det sig om?
+Hvilken vise kunne vel smørblomsten synge? Den var heller ikke om Kay.
+Hvis man virkelig vil, kan man ganske vist stadig afvise disse gamle fly.
+Hvor det dog er løjerligt i verden!
+Hvor er åbenheden henne til at vedstå, at reformer gør ondt af og til?
+Hvorfor etableres der ikke områder med rygeforbud?
+Hvorfra er den historie der kommet i bogen? sagde Have-Ole!
+Hvorfra har I den bog? spurgte skoleholderen.
+Hvorledes gik det ham? Det gik ham godt, misundelsesværdigt godt!
+I alt for mange medlemsstater er pensionssystemer grundlæggende pyramidesystemer.
+I byerne skjuler der sig forfald, misrøgt og fattigdom bag de monumentale facader.
+I dagningen var luften ren og stille.
+I en lille bugt traf hun en hel flok små menneskebørn.
+I galop, i galop gik det.
+I henhold til vores oplysninger har man endnu ikke truffet beslutning om en bygmester.
+I lufthavnen er der mange checkinskranker.
+I vort kød, i vor onde natur, bor intet godt!
+Imponerende. I hører fra mig.
+Internettet har en aura af fremskridt.
+Ja det var det utroligste!
+Ja hvor var han at finde og findes måtte han.
+Ja ved du, hvad de fejler!
+Ja, jeg er på vej.
+Ja, jeg kender det ikke, sagde konen, og du kan jo ikke se!
+Ja, når vi kan finde ædelstenen i hovedet på den!
+Ja, rejse er godt nok!
+Jeg bliver siddende her, så længe den vind blæser.
+Jeg bærer på en svær sygdom!
+Jeg deltog forleden i et seminar om grænseoverskridende kriminalitet.
+Jeg har allerede sagt, det er en farverig sag.
+Jeg har læst hans navn mellem de lærdes!
+Jeg kan kun bekræfte, at der skal afholdes et kabinetsmøde i overmorgen.
+Jeg mener også, at uorganiske stoffer skal håndteres anderledes end organiske kemikalier.
+Jeg må op af skuffen!
+Jeg nyder gerne en kold øl efter en hård dag.
+Jeg sad og sov på roret, da de sejlede ud fra Nordkap!
+Jeg synes helt klart bedst om løvskove.
+Jeg tror, vi bliver nødt til at mase på.
+Jeg tålte ikke slig medfart!
+Jeg vidste, jeg var af godt sølv, god klang og med ægte præg.
+Jeg vil gerne give en kort definition på både varemærkeforfalskede og piratkopierede varer.
+Jensens udmærkede betænkning medtager meget af det, mit udvalg har foreslået.
+Just den morgen havde Vorherre kaldt ham.
+Kairo indrømmede, at de havde modtaget ham ved hjælp af ekstraordinære procedurer.
+Kan der ingen børn komme med på det bal?
+Klimakrisen, fødevarekrisen og den sociale krise kan stadig mærkes med usvækket styrke.
+Kom der en stor sort sky, så var det, som søen ville sige.
+Kromanden begravede den gamle bedstemoder, som det kunne være hans egen.
+Kunstfuglen havde sin plads på en silkepude tæt ved kejserens seng.
+Lad os altså forsvare ytringsfriheden med næb og kløer.
+Lad os slå ind på denne kurs.
+Libanons hær bør have monopol på militær aktivitet og kontrollere landets territorium.
+Lille Claus holdt midt på den.
+Lovgivningen er særligt vigtig for spædbørns sundhed i forbindelse med amning.
+Lægen skal da straks tilkaldes og træffe afgørelse vedrørende anvendelsen af tvangsfiksering med bælte.
+Madammen har ånd og stor dannelse!
+Man får klarhed i sig selv, når man taler med Dem.
+Man har indtryk af, at ploven er spændt for okserne.
+Man har set seniormedlemmer give sig af med dette, og ligefrem en tidligere formand.
+Man må være glad ved det gode, man har haft!
+Man snublede lidt i starten.
+Men De er vred på mig!
+Men behovet for yderligere, ubegrænsede beføjelser er ikke blevet bevist.
+Men jeg tror ikke på bilen som en fetich.
+Men således er det, ikke at have tankerne med sig!
+Midt derinde i den tomme uendelige snesal var der en frossen sø.
+Militære øvelsesflyvninger i lav højde skal forbydes, hvis der er risiko for borgerne.
+Mine skibe er indefrosset, men der er varmt på mit kontor.
+Moder, jeg har været i de varme lande!
+Nej det er dog alt for galt!
+Nej hvor det kriblede og krablede der!
+Nej, de skal skrottes forskriftsmæssigt af dertil godkendte virksomheder på stedet.
+Nej, hvad skal jeg dog med den tossede kiste?
+Nej, hvor det var morsomt, hvad hun fik at se!
+Nu forstod han tydeligt hvad konen havde ment.
+Nu får vi et ansigt, vi får en adresse.
+Nu har solskinnet længe nok fortalt.
+Nu kom lærredet i hus, nu kom det under saks.
+Nu var det springet om at gøre.
+Nu vil bankcheferne endnu en gang få rekordhøje lønninger.
+Når dens opgave er afsluttet, visner den stille bort.
+Når hjertets kanariefugl begynder at skrige op, så putter fornuften fingrene i ørene.
+Og asnet stod ved vejkanten og skottede hen til den.
+Og der gik uger og der gik dage.
+Og hen over marken kom en hel skare børn.
+Og moder tog den lille ved hånden.
+Og nissen pustede til ilden, der blussede og brændte.
+Og saa hentede de den lille Snegle-Frøken.
+Og så kørte Hjalmar igen hjem.
+Og så strakte den frem sine tynde ben.
+Og vi flyver ud på landet, for at se om ikke foråret kommer!
+Oh, det ville blive et skrækkeligt vejr!
+Oh, hvad er smerten i mine fingre, mod den kval mit hjerte lider!
+Oh, så har jeg fundet ham!
+Ordførerens redigering har altså, efter vores mening, været for afgrænsende.
+Prenez garde aux enfants!
+På den baggrund bør anvendelsen heraf ske efter nøgtern overvejelse.
+På det punkt vil vi være urokkelige.
+Resultatet er demokrati og borgere over for dette kontinents solkonger.
+Rådet mindede ligeledes om sin sædvanlige og stærke modstand mod dødsstraffen.
+Røgmanden dansede så ganske alene, og det var ikke så dårligt!
+Sammen er vi fast besluttet på at undgå nye færgekatastrofer.
+Schweizeren stod i silke og fløjl med stor sølvbeslagen stok.
+Se på, hvor let det er nu om dage at downloade musik fra internettet.
+Siden da ser det ud til at have mistet noget af sin glans.
+Sikken et forbryderisk spild af tapre unge menneskers liv!
+Skulle jeg gå tilbage igen og lade dem vide, hvorledes jeg har det!
+Slamkisten er et lyst Pragtgemak mod Mosekonens Bryggeri!
+Soldrevne elværkers produktion svinger derfor betydeligt i løbet af en dag eller et år.
+Spiritus som whisky bliver destilleret ved lav alkoholprocent og får smagen fra råstofferne.
+Store navne lyste i videnskab og kunst, navne, vi ikke kender.
+Sumpbævere skal holdes i grupper.
+Så kunne de da nok se, det kunne ikke hjælpe noget at de søgte.
+Således kunne nu aldrig en dansk las tale!
+Tante blev aldeles overvældet af min fantasi, og sagde.
+Tidligere var fattigdom og rigdom i højere grad afhængig af erhvervsstrukturer.
+To punkter har vi særligt bidt mærke i.
+Tommelise var så bedrøvet.
+Tror du ikke, at han kommer nu!
+Ud over specialfremstillede varer køber de almindelige fødevarer, som normalt ikke indeholder gluten.
+Uddybning og udvidelse går hånd i hånd.
+Udnyttelsen af rummet er ganske umærkeligt blevet en del af dagligdagen.
+Ved den stenrejste milepæl, under det store piletræ, legede Rasmus og Johanne.
+Vi bør se kritisk på den sydkoreanske domstols beslutning.
+Vi er kommet godt frem!
+Vi er meget foruroligede over disse voldelige angreb.
+Vi har fastholdt vores prærogativer.
+Vi har klynket i årevis, da det eneste valg stod imellem diktaturer eller teokratier.
+Vi har løst de problemer, som programmet havde i starten.
+Vi kan ikke lukke kulkraftværker eller kulminer fra den ene dag til den anden.
+Vi ser op mod den samme himmel. Vi bor på en fælles klode.
+Vi skal have øget denne sum i de næste år.
+Vi skal på dette grundlag i højere grad måle resultater i stedet for input.
+Vi understreger derfor, at denne indsats kræver retfærdige, upartiske og uafhængige retssager.
+Vi ved vældig meget, og der er ingen genvej.
+Vi vil helt afgjort presse på, for at disse ting bliver gennemført.
+Vi ønsker at fortsætte med samme omhu for vores forhandlingsdokumenter.
+Ville en tese om større forbrug løse problemerne?
+Vin er et fermenteret produkt, ikke et blandet produkt.
+Vores arbejde er ikke færdigt.
+Vores empati er ikke tilstrækkelig.
+Åbenheden i gasbranchen skal øges, og forsyningsruter og leverandører skal diversificeres.
+Ét sted skal man jo være!

@@ -44,6 +44,8 @@
     <string name="ui_spatial_correct_summary">Auto-correct also looks at where your finger landed on each key, so a tap on the edge between two keys can become either letter. Used only for the word you are typing, never stored. Off, Kaon corrects by the letters alone, as in 0.1.9.</string>
     <string name="ui_suggestions">Suggestions</string>
     <string name="ui_suggestions_summary">Show word suggestions above the keys.</string>
+    <string name="ui_next_word_data">Next-word suggestions from the new language data</string>
+    <string name="ui_next_word_data_summary">Uses each language\'s word pairs to suggest the next word, rank suggestions and choose the flick-up words. When off, languages other than English and Hinglish suggest as before.</string>
     <string name="ui_double_space">Double space for a full stop</string>
     <string name="ui_double_space_summary">Tap the space bar twice to end a sentence.</string>
     <string name="ui_smart_punct">Smart punctuation</string>

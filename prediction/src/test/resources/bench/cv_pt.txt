@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (pt): 300 sentences drawn at random (seed 20261208) from Common Voice pt, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Argentina jogará contra o Chile nas finais.
+A cabeça direita e o coração limpo.
+A casa abre as janelas e o sol se espalha.
+A documentação não descreve se a iluminação externa será instalada.
+A economia está tremendo e afetando a China.
+A hera subiu o prédio e se enrolou na chaminé.
+A lente estava pesada em?, mas tinha um zoom incrível.
+A linha se forma à direita.
+A menina abraçou seu coelho.
+A necessidade é a mãe da inventividade.
+A orquestra tem sua estréia hoje.
+A partir desta dieta, você precisa prestar muita atenção.
+A perda de uma pessoa é o lucro de outra pessoa.
+A regra tem sido longa e próspera.
+A retenção de dados é muito invasiva para a privacidade pessoal.
+A sorte é de quem a encontra.
+A verdade era verde e ele bebeu um burro.
+Afinal, é para isso que existe o sindicato.
+Agora muita ordem e muita economia, e assim você pode ir puxando.
+Agora vamos votar pelo resto da moção.
+Alface não mata a fome.
+Além disso, a intervenção efêmera pode ajudar a revelar oportunidades de design.
+Antes de iniciar o desenvolvimento da Sociedade da Informação.
+Ao mesmo tempo? pessoas estavam passando minha loja o tempo todo? rumo a Meca.
+Aprenda mais sobre isso aqui.
+Após a audiência, o cliente ainda insiste na entrega.
+As pessoas estão do lado de fora de um edifício perto de uma rua.
+Atraídos pela rotina, eles até sentiram tentações de orar pelo pobre animal.
+Atuou como secretário-geral do Conselho Executivo e como membro do Conselho de administração.
+Autoriza, registra, identifica e controla os operadores do setor de laticínios, tanques e cisternas.
+Bom dia, coloque-o no pote, que não vai faltar em patches.
+Cada ave encontra seu lindo ninho.
+Casei-me há quatro meses, podia dizer quatro dias.
+Certamente o processo de adestramento vem de muitos anos atrás.
+Cheerleaders fizeram pirâmides de três pessoas.
+Claro, sempre há tudo.
+Coloque a cebola picada na mesma panela por cerca de quinze minutos.
+Como fica claro a partir das bases, que podem ser consultadas via web.
+Como o conhecimento não precisa ser um ativo descartável.
+Como o resfriamento lento do estado gasoso quente resulta em cristais puros?
+Como você chegou aqui?
+Crianças pulando em poças.
+Da mesma forma, uma patente pode impedir que concorrentes desenvolvam produtos similares.
+Daqueles que se casam nos anos cinquenta, poucos chegam nos anos sessenta.
+De seu gesto único, ficou claro que o rinoceronte era hostil.
+Debates tentam descobrir como invocar os infortúnios que eles prevêem.
+Deixe-me mostrar-lhe algum ceticismo.
+Depois de janeiro, podar a árvore frutífera.
+Desta forma, a Microsoft satisfez um pedido histórico da Plataforma para a Linguagem.
+Dimitrij me ajudou com o dever de casa.
+Divisão de poderes entre a soberania federal e a dos estados.
+Documentação provando a representação com a qual o signatário atua.
+Dois cães nos chicotes de fios que correm na grama alta.
+Dois cães passam uns aos outros perto de um pouco de água.
+Dois homens em casacos estão falando sob um guarda-chuva.
+Dois homens que jogam o frisbee ao ar livre em um campo.
+Dois homens trabalhadores fazendo seu trabalho com seu supervisor.
+Dois jogadores de hóquei estão brigando pelo disco.
+Dois jovens sentados em uma mesa e sorrindo.
+Dois meninos puxando uma carroça.
+Dois policiais vestindo coletes fluorescentes em pé na calçada enquanto as pessoas passam.
+Dora tem um trampolim em seu jardim.
+Duas crianças estão brincando na praia e a garota está pulando.
+Dá-me dinheiro, que dicas não vinculam.
+Dê a série atual duas estrelas.
+Dê-me a sala de recepção.
+E assim ele viveu feliz até o fim de seus dias.
+E ele fez isso.
+E isso é uma realidade.
+E um olhar gentil que parecia sair da tela.
+E você se casou com ela.
+Ela estará aqui por volta das nove.
+Ela nos verá no jantar.
+Ela tem o sorriso mais lindo que eu já vi.
+Ele colocou no bolso de trás.
+Ele era um ser insignificante e pretensioso.
+Ele gostava de disparar tiros e sentia prazer em pescar.
+Ele não podia mais fazer isso.
+Ele resolveu a equação muito mais rápido do que se pensava anteriormente.
+Ele só sabia disso ontem.
+Ele veio, como a roda do tempo, o primeiro domingo da Quaresma.
+Ele é muito falante.
+Eles pousaram no lado escuro da lua.
+Eles vão as leis onde os reis querem.
+Eles vão me encontrar de qualquer maneira.
+Em junho, a sardinha no suco.
+Em uma entrevista de emprego, o ideal é se vestir com mais discrição.
+Encorajamos todos a participar ativamente, obtendo seus comentários ou sugestões de mudanças.
+Então a coisa veio em cima dele em um flash.
+Então ele se levantou e saiu.
+Enviei o resultado a seu assistente.
+Era uma tenda como muitos no oásis.
+Esquiadores em uma montanha de neve.
+Essas leis podem violar os direitos da União.
+Esta invenção pode significar o fim de todas as doenças.
+Esta é uma boa oportunidade para uma oportunidade de educar.
+Estamos convencidos lendo a Vida dos grandes mestres de Plutarco.
+Estar na posse dos documentos que provam isso desde o começo da atividade.
+Estou acompanhando meu pedido.
+Está realmente perto da meia-noite agora.
+Está tudo bem na Jamaica?
+Eu acredito, por outro lado, nas altas vocações científicas.
+Eu ainda digo que essa pessoa de John Doe é um mito.
+Eu deixei os óculos de sol na mesa de jantar.
+Eu dirigi para o hospital em sucessão.
+Eu espero que dê certo.
+Eu espero que você esteja bem.
+Eu estou bem se você está bem sobre isso.
+Eu estou no final da minha corda.
+Eu estudei C na universidade.
+Eu gostaria que eles fossem coelhos.
+Eu gostaria que você me levasse lá se pudesse.
+Eu já vi caras como você passar antes.
+Eu não me sinto bem.
+Eu não o revi.
+Eu não te culpo.
+Eu olhei para o relógio depois de descer do ônibus.
+Eu quero dizer que ainda há tempo.
+Eu quero falar com vocês dois.
+Eu quero fazer doação.
+Eu quero que meu jardim seja cheio de rosas, petúnias e flores de paixão.
+Eu te enviei um email hoje.
+Eu tenho muita coisa em mente.
+Eu vou sentir falta da Annie.
+Execute programas de treinamento específicos para acrobatas no solo ou em dispositivos.
+Falsos amigos são piores que inimigos abertos.
+Feliz aniversário para a garota de sorte de nós.
+Fins de semana são sempre divertidos.
+Foi o que o prefeito disse e ele se levantou.
+Grande seco, ótimo encharcado.
+Havia sangue por toda parte.
+Homem vermelho, do bastão de Judas.
+Homens e mulheres fora de mãos dadas para formar círculos.
+Há armários no segundo andar do primeiro andar.
+Há também muita variedade, então há algo para agradar a todos.
+Há trabalhadores colocando os trilhos para um carrinho.
+Há um melão ao lado dele.
+Inicialmente o plano parecia ser bom.
+Isso não diz muito para o meu.
+Isso é encontrado tanto em carreiras intelectuais quanto em todas as outras.
+Isso é tudo que você é.
+Isto não é um chupa-cabra?
+Jefferson joga pelo Botafogo.
+Jogando no mercado com o dinheiro da empresa?
+Já verificou sua situação eleitoral?
+Laranja precoce, rara, azeda e mais cara, apareceu no mercado desafiador.
+Ligue para a minha namorada.
+Livros e uma concha apertada, pouco dinheiro e pequeno castelo.
+Maria apertou o botão do elevador.
+Marte é quase inabitável.
+Mas antes de eu ir? eu quero te contar uma pequena história.
+Mas isso não é tudo.
+Mas o mesmo trote do cavalo veio agravar-lhe a comoção.
+Mas os cavalos se cansam pouco a pouco.
+Mas, bem cuidado, o costume, tomado como harmonia, facilita a estabilidade para nós.
+Melhor suporte de mídia em todas as plataformas.
+Meu chaveiro é pesado e desajeitado para carregar no meu bolso.
+Meu conselho é pato e cruzar com a direita.
+Meus pais estão em casa para trabalhar.
+Muitas pessoas gritaram e gritaram.
+Muitos deles estavam certos sobre o que disseram, enquanto alguns estavam errados.
+Na casa da irmã, apenas uma vez por semana.
+Nas noites de inverno, havia refugiados naufragados em uma ilha deserta.
+Natal na quinta-feira, cada galinha produz cem pesquisas.
+Nenhuma esperança? nenhuma aventura? nenhum reis ou destinos antigos? nenhum tesouro? e nenhuma pirâmide.
+Nestas cidades, há muito menos degradação do que miséria.
+Ninguém conseguiu desencadear o mistério.
+No ano passado, comprei meus presentes com antecedência: a dois meses do Natal.
+No caso de usar fontes próprias, o título concessional deve ser certificado.
+No primeiro caso, o reitor pode decidir sobre sua substituição pelo substituto ou substituto.
+Nos lances graves, gravíssimo.
+Nossos comerciantes compraram aquele homem e o trouxeram para o Egito.
+Não chore, mãe diz que você tem que compartilhar.
+Não faz sentido ir lá em cima!
+Não foi um prazer reunir bons amigos?
+Não havia outro veículo envolvido no acidente.
+Não importa se ele é culpado.
+Não é necessário, então, esperar por junho ou setembro.
+Não, você é filho.
+O Carlos nunca foi no Varjão, nem no Lago Oeste.
+O Departamento de Serviços de Saúde depende da Gestão de Serviços de Saúde.
+O Felipe abriu uma conta no Banco do Brasil.
+O Sr. Yamada está fora da sala de aula.
+O Wilson encerrou a conta da Caixa.
+O ceú é maravilhoso.
+O cliente é tão ruim quanto ladrão.
+O cão do Collie escava na areia.
+O céu já estava escuro.
+O futuro é incerto.
+O homem digno ganha para viver; o menos honesto vive para ganhar.
+O inglês não disse nada.
+O monge ficou irritado.
+O mínimo que você pode fazer é ligar para um dos três.
+O novo filme do Homem-Aranha será lançado esse ano.
+O papel deve ser destinado ao usuário final.
+O peixe, porque a garganta morre.
+O que ele diz?
+O que ele vai fazer com as ovelhas?
+O que eu deveria fazer?
+O que você aconselha, senhor?
+O raio chove e o riser o move.
+O sol é quente ou muito quente?
+O solo úmido é bom para a flora.
+O tráfico está muito lento.
+O xadrez é uma simulação militar.
+Oferta economicamente vantajosa, que atende aos requisitos de seleção definidos pelas folhas de aplicação.
+Olá, meu nome é Maria.
+Onde fica a capital da Argentina?
+Ore agora e responda o que eu vou te perguntar!
+Os Filhos da Terra foram amados.
+Os doentes se tornam como criaturas.
+Os dois calmamente pararam por alguns instantes.
+Os figos querem água; as pêras e o melão, o vinho felló.
+Os meninos balançam em um balanço verde fora de uma estrutura de madeira velha.
+Os olhos são o espelho da alma.
+Os pecados do Carnaval saem por todos os santos.
+Os segredos eram desconhecidos.
+Os trabalhadores receberão a compensação pelas despesas normais justificadas pelo conceito de dietas.
+Oxalá tenham razão; mas creia que não falei senão depois de muito examinar...
+Para janeiro a cana no canto e para março a vara no braço.
+Para o homem ocupado não há um longo dia.
+Para todos os santos, e não além, você tem que semear.
+Peixe presunto, peixe faminto.
+Poderia ter sido aço? prata ou platina.
+Por que temos uma cauda por natureza?
+Porque eu sou do tamanho do que vejo.
+Preparar os rascunhos de anúncios públicos para a seleção de professores temporários.
+Presume-se que a atividade continue indefinidamente.
+Proposta para processamento em uma única leitura.
+Protestantes abriram um novo templo.
+Qual foi a Segunda Guerra Mundial?
+Qual é o tempo amanhã?
+Qualquer outra atividade que possa contribuir para a realização dos objetivos fundacionais.
+Quando o cavalo está correndo, não use o duro.
+Quando o vilão é rico, ele não tem parente ou amigo.
+Quando pedimos muito, vamos ler; quando nós temos você, nós cuspimos em você.
+Quando você é amado, você pode fazer qualquer coisa na criação.
+Quanta bateria você ainda tem?
+Quanto mais alto eles escalam, mais eles caem.
+Quanto mais você trabalha?, mais sortudo você é.
+Quanto tempo você vai estar aqui?
+Que tipo de pessoas estará lendo uma brochura para turistas?
+Quem paga um pouco, paga caro.
+Se pararmos e tirarmos fotos, chegaremos às quatro da tarde.
+Se tais alegações não forem apresentadas, elas se tornarão definitivas.
+Se você fizer uma tempestade novamente, tentarei voar mais alto e não nos alcançará.
+Sempre faça uma pergunta objetiva.
+Sempre feche as portas do galpão.
+Seu governo está contando com você.
+Seu irmão deve mandá-la para o trabalho.
+Soa como um sino.
+Sobre a cômoda, ao pé do oratório, ardia uma lamparina de azeite.
+Supervisiona a gestão econômica derivada de vendas pelos diferentes procedimentos.
+Tem uma área construída de oitenta e oito metros, noventa decímetros quadrados.
+Tocar música do Youtube.
+Todas as bebidas desta loja estão livres de álcool.
+Todo galo canta em seu galinheiro.
+Toque no círculo para escapar.
+Traga seus olhos para o Natal e floresça na Quaresma.
+Três garotos estão jogando Monopoly na mesa.
+Três pessoas sentam-se perto de uma rua.
+Tudo pode fazer isso se quiser.
+Um adulto e uma criança estão passando por um edifício de estilo contemporâneo.
+Um barco de corrida vermelho de alta velocidade salta sobre a água.
+Um bebê está agarrado a sua mãe.
+Um cara voa pelo ar em sua bicicleta em um parque de skate.
+Um casal assistindo a um show em um restaurante.
+Um grupo de mulheres jogando roller derby em uma formação compacta.
+Um grupo de médicos examinou os prontuários médicos do paciente.
+Um grupo de patinadores de gelo de velocidade.
+Um grupo de pessoas está reunido em uma área pública.
+Um homem olha para uma mulher enquanto ela mostra a mão.
+Um homem que rema um caiaque ao longo da costa de um rio.
+Um homem sem camisa, segurando uma raquete de tênis e uma bola.
+Um homem vestido de branco, servindo uma bola de tênis.
+Um menino aponta uma bola de basquete no aro.
+Um menino está prestes a espirrar ao lado de sua mãe.
+Um olho no peixe e o outro no gato.
+Um surfista montando uma onda nas águas azuis.
+Um árbitro assiste de perto quando um arremessador canhoto lança um arremesso do montículo.
+Uma corrente de amor correu de seu coração e o menino começou a rezar.
+Uma jovem garota está escorregando em um trenó.
+Uma menina parece triste enquanto ela está com o cabelo penteado.
+Uma nação faz parte da raça humana.
+Uma pessoa que joga com seu cão preto na grama.
+Uma rapariga vestiu-se na roupa asiática tradicional que come uma refeição.
+Uma tarde? um de seus servos adoeceu? e parecia que ele iria morrer.
+Vamos ver alguns exemplos.
+Você está indo para Kyoto este junho?
+Você pode adicionar o artista ao novo mix indie.
+Você pode me ajudar a encontrar o Patrício?
+Você pode tirar uma foto?
+Você vai fazer isso por mim?
+Você viu minha chave?
+Você é o melhor.
+À direita está o riacho das Três Gargantas e a Ponte do Arco.
+É a principal necessidade do usuário de língua catalã.
+É assim que será com nosso amor um pelo outro.
+É o caso de uma nova fórmula química ou de uma invenção mecânica.
+É um edifício neoclássico sóbrio, com três andares marcados por um simples imposto.

@@ -1,0 +1,306 @@
+# Kaon Bench tuning sample (id): 300 sentences drawn at random (seed 20261209) from Common Voice id, UD_Indonesian-GSD, UD_Indonesian-CSUI, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+# Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
+# tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
+Ada baiknya tidak asal bicara.
+Ada pulau di laut.
+Adik laki-laki Pak Kobayashi sedang bermain sepak bola.
+Akibat dari kemacetan lalu lintas, dia tidak dapat melihat keberangkatannya di stasiun.
+Aku akan membelikan tas ini untukmu.
+Aku hampir menjatuhkan piring-piring itu.
+Aku ingin kamu buat teh untukku.
+Aku ingin menginap semalam.
+Aku lebih cantik darimu.
+Aku mau belajar bahasa Arab.
+Aku melihat dari jendela garasi, terkejut pada apa yang aku lihat.
+Aku menunggu balasanmu ya!
+Aku sedang makan roti.
+Aku sedang membuat boneka untuk Anna.
+Aku takut datang terlambat.
+Aku tidak berbicara dengan bahasa Inggris.
+Aku tidak mendengar beritanya kemarin.
+Aku tidak tahu artinya kebencian.
+Ambil semua barangmu dan pergilah.
+Anda bisa mengunjungi saya besok.
+Anda juga bekerja dengan baik, ya.
+Anda lapar? sama, saya juga sedang lapar..
+Angin bertiup kencang dari arah Utara.
+Anjing rumah tetangga tidak besar.
+Apa kamu bisa berski dengan baik?
+Apa kau cemburu padanya?
+Apa yang orang tersebut katakan?
+Apa yang terjadi bukanlah kesalahan Tom.
+Apakah Anda sudah diberitahu kapan harus datang?
+Apakah ada sesuatu yang ingin kamu tanyakan padaku?
+Apakah kamu menyukai baseball, Bin?
+Apakah kamu suka bowling?
+Apakah ransel ini miliknya?
+Aplikasi itu sangat berguna.
+Awas! Ada truk lewat!
+Ayah saya bisa berbicara bahasa Inggris dengan baik.
+Ayahku tidak merestui pernikahan kami.
+Bagaimana kalau kita bermain tenis pada hari Sabtu siang.
+Bagaimana kamu bisa mendapatkannya?
+Bagi saya, tidak ada perbedaan mendasar antara kebudayaan dari kedua negara tersebut.
+Baik, saya akan terima tawaran Anda.
+Banjir disebabkan oleh sampah yang menumpuk di sungai.
+Baru kemarin saya tahu hal tersebut.
+Berapa banyak kain yang kau beli?
+Besok adalah hari cutinya.
+Bibiku membawakanku beberapa bunga.
+Bocah itu bernama Fadli.
+Buatlah sesuatu yang dapat bermanfaat bagi orang banyak.
+Bukankah Tom terlihat sedikit lelah?
+Buku ini sulit karena huruf kanjinya banyak.
+Buku itu punya saya.
+Bulu kucing sangat halus.
+Burungnya ada di atas langit.
+Cepatlah, atau anda akan ketinggalan kereta.
+Dahulu ada pangeran memelihara anak burung di kepalanya.
+Dapatkah saya melihat paspor anda?
+Datanglah ke rumah kapanpun kamu suka.
+Di dekat rumahku mengalir sungai kecil.
+Di mana kamu membeli buku itu?
+Di mana kita akan bertemu.
+Di rumahku cuma ada halaman kecil.
+Di sana ada kucing sedang tidur.
+Di sana tidak ada orang selain Tom.
+Di sebelah rumahku didirikan bangunan tinggi.
+Dia adalah warga negara Inggris, namun dia lahir di Perancis.
+Dia akan sangat senang.
+Dia buta karena memiliki satu mata.
+Dia harus membeli sebuah mobil bekas.
+Dia melihat kapal di kejauhan.
+Dia membaca sebanyak dua puluh buku setiap minggu.
+Dia memiliki rambut yang kering.
+Dia mempunyai sepuluh anak.
+Dia mencoba berhenti merokok.
+Dia menjadi pelupa, dan hal itu mengkhawatirkannya.
+Dia menyandarkan kepalanya diatas bantal.
+Dia menyelesaikan pekerjaannya tanpa tidur maupun istirahat.
+Dia mirip dengan ibunya.
+Dia mulai merasa sakit.
+Dia nampaknya sedang sakit.
+Dia pergi menaiki tangga.
+Dia punya dua kucing.
+Dia telah mengijinkannya untuk bepergian sendiri.
+Dia tidak bisa melihat tanpa kacamata.
+Dia tidak ingin kamu tahu.
+Dia yang berfikir telah cukup belajar, maka dia tidak belajar apapun.
+Dinding kelas ini tebal.
+Dinosaurus sekarang sudah punah.
+Dua ratus orang meninggal karena kolera tahun lalu.
+Dua tahun yang akan datang saya akan pulang ke negara asal.
+Gajah Afrika memiliki telinga lebih besar dibandingkan gajah Asia.
+Gempa bisa terjadi kapan saja.
+Grup itu sedang sangat aktif saat ini.
+Gunung berapi itu telah meletus dua kali tahun ini.
+Habis ke luar kota, aku capek.
+Hari Jumat lalu kami rapat di ruangan ini.
+Hari ini saya banyak berjalan kaki.
+Hari ini saya tidak sarapan.
+Hawanya dingin karena angin sedang bertiup.
+Ibu dan ayah pulang ke rumah.
+Ibu, saya juga ingin menikah.
+Itu tadi menarik, ya?
+Jaga tanganmu tetap bersih.
+Jangan mandi hari ini.
+Jangan marah, mohon bersabar, ini hanya ujian.
+Jika Tuhan tidak ada, mungkin pena tidak mungkin bisa ditemukan.
+Jika ada orang yang dapat memperbaikinya, orang itu adalah Tom.
+Jika dia bertanya, saya akan berikan. Jika tidak, tidak.
+Jika masih ada sisa kopi tolong berikan padaku.
+Jutaan orang di seluruh dunia berduka atas meninggalnya Nelson Mandela.
+Kalau besok cerah, mari kita bermain tenis.
+Kamera ini mahal, tetapi sangat praktis.
+Kami berbaris dari orang yang badannya pendek.
+Kami berhasil berenang menyebrangi sungai.
+Kami tak bisa tidur karena suara ribut itu.
+Kamu masih marah, ya?
+Kamu pasti lelah setelah perjalanan jauh.
+Kamu suka selai kacang?
+Kamus mana yang ingin kamu jadikan rujukan?
+Kapal itu mengibarkan bendera Amerika.
+Kapan kamu akan kembali ke Surabaya?
+Kapan saya harus melapor pajak?
+Karena dua hari yang lalu dingin, salju turun.
+Karena sudah larut, saya pulang ke rumah.
+Ke mana-mana tidak masalah.
+Kebanyakan film Hollywood berakhir dengan bahagia.
+Kemarin Pak Lee belajar huruf kanji dari Pak Matsui.
+Kemarin saya pergi ke konser bersama teman.
+Kemarin, dia menceritakan hal yang benar.
+Kemudian, majalah ini saya pinjamkan ke Pak Yamada.
+Kenapa dia ada di sini?
+Kita harus mulai dari sekarang.
+Lalu lintas Jakarta Selatan di hari senin pagi biasanya macet.
+Lama-lama dia kehilangan kesabaran.
+Lift ini berhenti dari lantai dua sampai lantai sembilan.
+Lihat dan dengarkan aku.
+Los Angeles adalah kota terbesar kedua di Amerika Serikat.
+Maaf, jam berapa sekarang?
+Maaf, mana jalan menuju stasiun yang paling singkat?
+Mafia adalah salah satu jenis organisasi kriminal.
+Makanlah sayur agar tumbuh besar dan kuat.
+Marc akan menjual mobil.
+Mari kita terbangkan layang-layang.
+Mary belajar di kamarnya.
+Mary menolak undangan ke konser.
+Mary selalu membentak ketika dia marah.
+Masih ada cukup waktu.
+Mendingan naik ojek daripada bus.
+Menu set di kantin itu murah dan enak.
+Minggu lalu adalah hari ulang tahun ibu saya.
+Mobil Pak Tanaka putih dan besar.
+Mungkin saya gemuk, tapi saya semangat.
+Orang yang memakai baju kuning adalah Pak Hayashi.
+Pak Matsui menuangkan kopi untuk saya.
+Pak Matsui sedang berbicara dengan Pak Kobayashi.
+Pak Yamada ayahnya dokter.
+Para murid telah berkumpul di depan sekolah.
+Penyair sering membandingkan kematian dengan tidur.
+Permisi, apakah Tom di sini hari ini?
+Pulau itu ada di Jepang sebelah barat.
+Rambut Tom sudah memutih.
+Robert suka mengobrol dengan pacarnya.
+Rumahku dekat sekali dengan taman.
+Saat besar nanti, aku ingin menjadi presiden.
+Saudara lelakiku melakukan itu atas namaku.
+Saya akan mengirim surat kepada Pak Tanaka.
+Saya berhenti dari pekerjaan saya sebagai seorang guru.
+Saya bermaksud bersih-bersih setelah pulang ke rumah.
+Saya bernyanyi sambil berdiri.
+Saya cukup ahli dalam pertolong pertama.
+Saya dengar Pak Yamada bulan depan pergi ke Tokyo.
+Saya ingin menunjukkan Tom apa yang kubawa hari ini.
+Saya kadang-kadang pergi ke toko buku di sana.
+Saya kesusahan karena kehilangan paspor di luar negeri.
+Saya membeli buah dan sayur di toko sayur.
+Saya membuat meja sendirian.
+Saya memotong sayur dan mencucinya.
+Saya mendengar anda, tapi saya tidak dapat melihat anda.
+Saya mengambilkan garam untuk Pak Lee.
+Saya naik pesawat terbang.
+Saya pergi ke bank dan menyetor uang.
+Saya pergi ke sekolah.
+Saya punya banyak koleksi perangko.
+Saya punya dua ekor kucing.
+Saya sama sekali tidak mengerti Bahasa Jerman.
+Saya sangat suka makan kue coklat.
+Saya sudah beberapa kali keluar negeri tahun ini.
+Saya sudah tidak bisa berkata apa-apa.
+Saya tidak bisa melupakan matanya.
+Saya tidak masuk sekolah karena sakit.
+Saya tinggal di Indonesia.
+Selamat siang. Permisi, saya mencari Loretta.
+Sepertinya tidak ada orang di desa.
+Setelah pulang rumah, saya mandi duluan.
+Siapa yang sedang membaca?
+Silakan pilih baju yang kamu inginkan!
+Sulit bagi pasangan tersebut untuk tinggal bersama lebih lama lagi.
+Tas besar itu punya saya.
+Terima kasih untuk pertolongan Anda.
+Tidak boleh berbicara dengan orang di sebelah saat pelajaran.
+Tidak boleh meletakkan barang di sini.
+Tidak memerlukan waktu lama.
+Tidak, aku tidak suka coklat.
+Tolong beritahu cara penulisan nama Anda.
+Tolong perlihatkan kepada saya, lengan kamu yang terluka.
+Tom berkata dia melihat namanya pada daftar.
+Tom berkata dia sedang berusaha berhenti merokok.
+Tom berlaku seolah-olah tidak melihatnya.
+Tom datang kemari sendirian.
+Tom dulunya sangat pemalu.
+Tom kesulitan dalam membuat keputusan.
+Tom memarahi anak laki-lakinya karena telah terlambat.
+Tom mencucukkan pensilnya kedalam lubang.
+Tom menunjukkan Mary bagaimana cara mengasah pisau.
+Tom menyadari dirinya sedang dihiraukan.
+Tom mungkin saja lupa kamu di sini.
+Tom sering bersumpah serapa ketika marah.
+Tom terlihat seperti sedang mencari seseorang.
+Tom tidak perlu pergi ke sana sendirian.
+Tom tidak suka berbicara di depan umum.
+Tom tinggal di apartemen diatas tempat Mary.
+Tom, kamu dalang dibalik semua ini!
+Warna ini sangat cantik.
+Akankah Ajeng dkk bisa melewati itu semua dan dapat terus menjalin persahabatan yang tulus?
+Akupunktur berasal dari Tiongkok dan pada umumnya dikaitkan dengan Obat-obatan Tradisional Tiongkok.
+Altruisme adalah lawan dari sifat egois yang mementingkan diri sendiri.
+Angka ini hanya mencakup satu kanagarian saja di ranah Minang, dan belum termasuk nagari-nagari lainnya.
+Apa yang akan terjadi dengan Popo dan Nando?
+Apa yang harus ia lakukan sebagai langkah awal mencapai cita-citanya dalam industri ini?
+Apakah mereka bisa menyelesaikan semua masalah masing masing?
+Bagaimana jika ia tidak akan pergi ke bola itu?
+Balongmojo adalah sebuah desa di Kecamatan Benjeng, Kabupaten Gresik, provinsi Jawa Timur.
+Banggle adalah sebuah nama desa di wilayah Ngadiluwih, Kabupaten Kediri, Provinsi Jawa Timur, Indonesia.
+Bangunan atap termasuk bubungan adalah gaya Tiongkok.
+Bars stools dibuat sesuai dengan keinginan dan selera yang pemilik bar.
+Baru kemudian, Ranggalawe dapat ditewaskan oleh Menak Jingga.
+Belum lama ini kawanan monyet menyerbu kantor perdana menteri dan departemen pertahanan.
+Berapa hari pengaturan tersebut dapat dilaksanakan?
+Berhasilkah Jessy, Jovan dan Titaz mengatasi masalah makhluk gaib tersebut?
+Berpalingkah engkau dari kepercayaan dan persembahanku?
+Cassandra marah dan mengusir Rachel keluar dari kelasnya.
+Cinere adalah sebuah kelurahan yang terletak di kecamatan Cinere, Kota Depok, Jawa Barat, Indonesia.
+Dalihnya adalah penderitaan penduduk Jerman di perbatasan utara dan barat Cekoslowakia, yang dikenal sebagai Sudetenland.
+Desa Dramaga merupakan ibu kota dan pusat pemerintahan dari kecamatan Dramaga.
+Di manakah harta raja itu sekarang?
+Dia merupakan santo pelindung bagi tentara dan kuda.
+Hukum fisika dipahami sebagai aturan yang mengatur sifat materi, bentuk dan perubahan mereka.
+Ia memberikan peluit pada Hidenori agar bisa digunakan saat Hidenori membutuhkan bantuannya.
+Ia tiba melalui badan Misi Rheinische Missionsgesellschaft.
+Ia tidak memiliki keturunan namun memiliki karir militer yang menakjubkan.
+Ibukota kecamatan yang cukup besar di Kabupaten Malang antara lain Lawang, Singosari, Turen, dan Kepanjen.
+Ingin menikmati foto di layar yang lebih besar?
+Ini adalah sampah yang umum dipikirkan manusia.
+Kanaungan adalah desa di Kecamatan Labakkang, Kabupaten Pangkajene dan Kepulauan, Sulawesi Selatan, Indonesia.
+Kebontemu adalah sebuah desa di wilayah Kecamatan Peterongan, Kabupaten Jombang, Provinsi Jawa Timur.
+Kecamatan ini dapat dibilang kecamatan yang maju, mengapa?
+Kecamatan ini terletak di bagian utara Kabupaten Jember.
+Kedungsari adalah desa yang berada di kecamatan Tarokan, Kabupaten Kediri, Jawa Timur, Indonesia.
+Kemudian ia kembali bertanya, apakah mungkin membangkitkan Islam kembali?
+Kenapa para penambang menggunakan tembakau kunyah?
+Ketika Pelops dibunuh oleh ayahnya sendiri, Tantalos, Klotho menghidupkan kembali Pelops.
+Ketika langit-langit runtuh, obito menyelamatkan kakashi yang terjatuh dari reruntuhan.
+Kitab-kitab tersebut dalam Alkitab bahasa Indonesia diberi judul: Kejadian, Keluaran, Imamat, Bilangan, dan Ulangan.
+Kiva sendiri merupakan singkatan dari King of Vampire, atau Raja Vampir.
+Lalu apa yang menentukan suatu campuran akan menghasilkan efek kacang Brasil atau kebalikannya?
+Makanan pertama apa yang dimakan orang di surga?
+Mekanisme pendistribusian pada layanan kabel sebenarnya sederhana tapi membutuhkan dana yang besar untuk biaya operasional.
+Mengapa engkau lari diam-diam dan mengakali aku?
+Mengapa orang mau melakukan baptisan ulang?
+Mereka juga memiliki ischial callosities berwarna merah muda pucat.
+Mereka menghalau massa yang masih ada di gedung itu.
+Meski misteri ini mengatasi akal, ia tidak bertentangan dengan akal.
+Namun dia malah bertemu dengan Rusda.
+Ngali adalah sebuah pulau kecil berada di Teluk Saleh, sebelah utara Pulau Sumbawa.
+Pada hari kedua pemakaman, tarian prajurit Ma 'randing ditampilkan untuk memuji keberanian almarhum semasa hidupnya.
+Pekerjaan spesialisasinya adalah sebagai ahli kamera dan asisten sutradara.
+Penggambaran dirinya dalam dunia seni sangatlah beragam.
+Pergine Valsugana adalah komune yang terletak di Provinsi Trento, Italia.
+Pinisi sebenarnya merupakan nama layar.
+Roekman menambahkan kontrak penyewaan pesawat dengan Mirantha bersifat jangka panjang yakni selama enam tahun.
+Roy kelihatan belangnya sebagai penjudi dan tukang main perempuan.
+Salahkah jika ia melakukannya?
+Selain itu, keduanya diharapkan dapat saling melengkapi khazanah filsafat secara luas.
+Selain itu, terdapat juga minoritas kaum Yahudi.
+Sementara Lara dititipkan di kampung bersama Gustav.
+Serial ini adalah dasar dalam serial Super Sentai di Jepang Chouriki Sentai Ohranger.
+Setelah jamuan makan berakhir, tuan rumah meminta diri beberapa saat untuk menyelesaikan pembayaran.
+Siapa sangka bahwa mereka ditakdirkan untuk saling mencintai?
+Siapa yang akan dipilih oleh Naia?
+Siapa yang tak kenal Ramlan Surbakti?
+Sumberejo adalah desa di kecamatan Besuki, Situbondo, Jawa Timur, Indonesia.
+Sumberpitu adalah desa di kecamatan Cepu, Blora, Jawa Tengah, Indonesia.
+Sumbersecang adalah sebuah desa di wilayah Kecamatan Kotaanyar, Kabupaten Probolinggo, Provinsi Jawa Timur, Indonesia.
+Sungai ini merupakan sumber air bersih di dua negara tersebut.
+Syahiduddin kemudian meminta kepada kakaknya, Huwaenah untuk membantunya mengurus santri-santri putri.
+Tengkuluk merupakan hiasan kepala perempuan yang berbentuk runcing dan bercabang.
+Tingzhou atau Minxi, merupakan daerah pemukiman Hakka di bagian barat Provinsi Fujian.
+Ungkapan ini berlaku demi untuk mempertahankan martabat, hak dan harga diri sebagai orang Madura.
+Verona merupakan kota terbesar di provinsi ini.
+Xylanase yang berasal dari P. oxalicum diketahui dapat digunakan pada suhu tinggi dan pH basa.
+YouTube jarang menaruh tautan unduh di video-videonya agar ditonton melalui situs webnya saja.

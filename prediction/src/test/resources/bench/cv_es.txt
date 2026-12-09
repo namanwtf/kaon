@@ -1,0 +1,304 @@
+# Kaon Bench held-out sample (es): 300 sentences drawn at random (seed 20261208) from Common Voice es, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
+# For measuring only.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A España llegó sólo la primera versión, de la que se conservan trece manuscritos.
+A partir de esto, se entrega al desánimo.
+A pesar de que fue bien recibida, la serie solo duró seis episodios.
+Acostumbraba dirigirse a los fieles desde un programa radial en la Radio Jackson.
+Actualmente el castellano hablado en La Rioja cuenta con rasgos relacionados con el euskera.
+Actualmente se desconoce el paradero de esta obra.
+Actualmente tiene su sede en la colonia Roma del Distrito Federal.
+Actualmente, es concejal y portavoz adjunto de Geroa Bai en el Ayuntamiento de Pamplona.
+Actualmente, forma parte de Los Pumas.
+Actúa directamente en un punto delimitado de la caseína con calcio.
+Además sus influencias lingüísticas se extienden hasta San Carlos y Puntarenas.
+Además, el mar Negro fue, supuestamente, navegado por los argonautas.
+Ahora, ofrece televisores con alimentación solar.
+Al cabo de esa temporada fue campeón de la Recopa Sudamericana.
+Al darse cuenta de esta revelación, los animales ayudan a Bo a escapar.
+Al emplearse en otros idiomas, las combinaciones de puntos braille cambian de significado.
+Al tiempo de su muerte, estaba planeando invadir Aquitania, en el suroeste de Francia.
+Algunos años más tarde se casó y formó una familia.
+Allí mantiene su condición de estudiante excelso.
+Ambos fueron atacados, asesinados y devorados por uno o más osos grizzly.
+Apareció al principio de la película La era del rock interpretada por Tom Cruise.
+Asimismo, se encuentra cerca de la línea fronteriza con el Ecuador.
+Así mismo, contiene material audiovisual referente a su colección.
+Así, el complejo sirve para anclar los filamentos de actina a la membrana.
+Aunque aparentemente pueda parecer igual que el anterior, no es así.
+Bosquejo del árbol genealógico del licenciado Juan Lindo.
+Caerle mal es lo peor que te puede suceder allí dentro.
+Casi nada se sabe de su vida.
+Caso de los hombres se lleva a cabo en septiembre.
+Cierto número continuaba asegurando que ellos no se hacían responsables de las posibles consecuencias.
+Combatió en la Guerra civil con el Bando sublevado.
+Con gran brillantez se ha celebrado este año el día de la Hispanidad.
+Con la autonomía andaluza, la gestión del puente pasó a la Junta de Andalucía.
+Con su música cantaban y bailaban durante las festividades.
+Consta de un sótano, planta baja, planta alta y un ático.
+Contraataques locales por equipos de infantería-tanque rechazaron a las fuerzas iraquíes en varios puntos.
+Contrajo matrimonio con Joan Francesca Gomez.
+Creció en Esplugas de Llobregat, Barcelona.
+Cónyuge: Gisela: Princesa de los Francos y Reina de los Lombardos.
+De Nicolás queda copiosa descendencia en Costa Rica.
+De esta manera, Enslaved consiguió su tercer galardón en cuatro años.
+Dejando así papel picado, botellas de alcohol y actos de vandalismo.
+Desde Cárdenas se puede llegar mediante el ferrocarril San Luis Potosi-Tampico.
+Desde entonces hasta su muerte, practicó esta lengua apasionadamente.
+Desde sus inicios en el deporte, Pablo ha competido en varios equipos.
+Destacan PayPal, Mastercard, Visa o American Express.
+Duelo y enfermedad riman aquí como símbolos de iluminación.
+Durante este periodo probablemente fue el mayor propietario de tierra en Noruega.
+Durante estos años la banda se ha vuelto de culto.
+Durante los tres últimos fungió como vicepresidente del tribunal.
+El Ministerio oficialmente la denegó.
+El armamento es estándar para la mayoría de los personajes.
+El banco tiene una presencia significativa en los mercados financieros globales.
+El cambio de vía se realiza gracias a una pasarela.
+El campeón defensor es el Maccabi Tel Aviv.
+El casco urbano de la ciudad se divide en varios barrios y urbanizaciones.
+El castillo es su mayor atractivo.
+El centro administrativo es la ciudad de Indore.
+El clima es templado y frío en el otoño y muy frío en invierno.
+El comercio de abarrotes es otra actividad que causa bastante movimientos en esta zona.
+El descubrimiento de que tiene un hijo marcará su nueva vida.
+El edificio tiene nueve plantas, dos de ellas sótanos.
+El enfoque anterior se puede extender fácilmente a tres dimensiones.
+El equipo se presentó con un único monoplaza, el de Geoffrey Crossley.
+El estudio del arquitecto español rehabilitó completamente el abandonado Teatro Góngora.
+El fruto es el alimento de pájaros que dispersan sus semillas.
+El jugador de baloncesto Stephen Curry es productor ejecutivo.
+El macho siempre sigue a la hembra, cuidando de rivales y predadores.
+El match se jugó en La Habana, Cuba.
+El mejor amigo de Teru y compañero de clase.
+El mensaje es uno de los aspectos más importantes de una campaña política.
+El mismo día la emperatriz Fu se suicidó.
+El nazi es ahora un arquitecto que vive una vida ordenada, Hans Fromm.
+El nombre de esta franja se llama Marina Peninsula.
+El nuevo templo incluyó una nave y dos alas.
+El número de delegadas mujeres se ha decidido que debe incrementarse.
+El origen del nombre de la aldea es oscuro.
+El ovario es oblongo, con el ápice piloso.
+El pedúnculo es corto y tomentoso.
+El puerto principal que comunica Mitilene con el continente es el Pireo.
+El registro de dominios está restringido a personas u organizaciones residentes en la isla.
+El reparto de escaños se mantuvo sin cambios en relación a las elecciones anteriores.
+El resto del cuadro queda en la oscuridad, sin que aparezcan paisajes o arquitecturas.
+El rigor científico está asegurada por las fuentes y la revisión por expertos reputados.
+El salmorejo canario no tiene gran dificultad de preparación.
+El templo dispone de portadas en las fachadas sur y oeste.
+El teorema de fluctuación cuantifica de manera exacta dicha probabilidad.
+El viudo se preocupa de una hija y un hijo.
+Ella tiene ascendencia Africana del oeste, Portuguesa, Francesa, Alemana y Caboverdiana.
+Ellas se habían casado son soldados australianos que participaron en la ocupación de Japón.
+Ellos están en su suelo.
+En Oceanía, la canción consiguió una recepción aceptable.
+En aquel entonces estaba al mando del teniente coronel español Roberto Delgado.
+En diciembre de ese año fue derrocado por el coronel Juan Francisco Borges.
+En el sudoeste es típicamente preparado cerca de Navidad.
+En esa zona se encuentra la localidad de Loreto.
+En este sentido, los presupuestos de las empresas bajan notoriamente.
+En la ciudad hay varias fabricas de madera y comida.
+En la práctica, no existe diferencia alguna entre las dos versiones de la institución.
+En otras palabras: Perseo es un semidiós.
+En su Sinfonía No.
+En todo el valle se habla idioma fala y idioma español.
+En un indeterminado tiempo la Sra.
+Endemismo de Sierra Nevada en España.
+Era hijo del condestable Anne de Montmorency y de Magdalena de Saboya.
+Era por tanto tía de Príamo y abuela de Eneas.
+Es considerado como el congreso constituyente o fundador del Partido Socialista de Argentina.
+Es considerado santo, taumaturgo y confesor, para la Iglesia católica y la Iglesia ortodoxa.
+Es de Lomas de Zamora.
+Es la montaña más alta del municipio de As Pontes de García Rodríguez.
+Es la organización más conocida dedicada a la promoción de la democracia.
+Es padre de Daniel Giralt-Miracle.
+Es sede de famosos torneos internacionales de tenis como el Masters de Miami.
+Es un contrato consensual, bilateral imperfecto, de buena fe y se presume oneroso.
+Es un árbol o arbusto de madera dura perennifolio no trepador.
+Es una pequeña planta vivaz con raíz bulbosa y flores vistosas y olorosas.
+Es una planta bulbosa con tallos solitarios o en pequeños grupos.
+Es una salsa de lenta preparación que conviene preparar y servir inmediatamente.
+Ese mismo año consigue su primer título del Campeonato Cearense.
+Esos aluviones explican, en cierta forma, la posible etimología de su nombre.
+Esta cuarta dimensión sería el hiperespacio.
+Esta cuenta posiblemente apócrifa ha inspirado a varios escritores.
+Esta ronda se jugó en una eliminatoria de ida y vuelta.
+Estas industrias siempre crecen cerca del mercado.
+Estas manchas fueron creadas probablemente por depósitos de cenizas procedentes de pequeños respiraderos volcánicos.
+Este lugar cumplía la función de campo de concentración indígena, donde tenían mapuches reducidos.
+Este período de fricción diplomática se conoció como las guerras del cóctel.
+Este sistema electoral no se ha vuelto a utilizar nunca en las elecciones navarras.
+Estos consisten de formas de gran tamaño que estaban adaptadas a planear.
+Estudioso y viajero, además hizo aportaciones a la química, la mineralogía y la lingüística.
+Estudió en el Colegio de las Artes de Toronto hasta su graduación.
+Estuvo largo tiempo en el convento de los capuchinos de Sarriá.
+Está cerca de Mansilla, en terreno desigual y quebrado.
+Está compuesto enteramente por canciones covers que Bonnie Tyler ha seleccionado personalmente.
+Está muy cerca de la iglesia de San Pablo.
+Está situada en la parte centro-sur de la comarca de la Ribera Alta.
+Están narradas en su tumba.
+Evan Williams es el segundo distribuidor de venta directa de bourbon en Kentucky.
+Existen además especies de fauna y flora únicas en el mundo.
+Fabricaban diversos utensilios de barro.
+Finalizó su carrera en Brandeis, donde fue presidente del Departamento de Antropología.
+Finalmente alcanzan el transmisor pero son atacadas por dos cazadores.
+Finalmente, los viernes se pasa el conteo completo, con notas y extras incluidos.
+Florece desde el verano hasta principios del otoño.
+Floriana Lebovici introduce nuevas maquetas magníficas que se convierten en marca de la casa.
+Formó parte de la Organización Sindical Española.
+Fue descubridor de Éfeso.
+Fue electo por Cuentas Claras, sin embargo, incorporó a Voluntad Popular.
+Fue encontrada en el álbum de un soldado alemán.
+Fue militante activo del movimiento estudiantil universitario.
+Fue protagonizado por la comediante Chelsea Handler.
+Fundó además otras abadías y algunos obispados, construyó catedrales e iglesias.
+Gambito fue a Londres, donde se enfrentó contra Wolverine.
+Generalmente, una vez hallada la página, se leía el primer párrafo.
+Gente amante del cuero y el color negro.
+Ha realizado giras internacionales y ha aparecido en la televisión australiana y neozelandesa.
+Habita en Guinea África.
+Habita en Sikkim, Darjeeling, Nepal, Bután y Tíbet.
+Hay dos torres en construcción en Catalinas actualmente.
+Hay una Fundación alavesa que lleva su nombre.
+Hecha por el historiador Diego Muñoz Camargo, vecino y natural de la misma ciudad.
+Hizo un gobierno de partido, con algunas obras públicas y muchos anuncios institucionales.
+Hoffmann presumía que el animal era un cocodrilo.
+Incluso fue llamada por el rey Fernando el Católico.
+Izzy estudió en la Guildhall School of Music and Drama en Londres.
+Jeanine Basinger ha llegado a ser una autoridad en la historia del cine estadounidense.
+Karen es una chica de pelo castaño y abundantes pecas.
+Karl Wilhelm von Toll era hijo de Conrad Friedrich von Toll.
+Kim Leon es una aprendiz tranquila que trabaja en una zapatería personalizada.
+La batalla siguió durante la noche y terminó con la victoria de la coalición.
+La característica saliente del grupo eran sus ropajes de escena completamente blancos.
+La ciudad estaba separada por una muralla y un foso del castillo.
+La cuarta ronda previa siguió la dinámica de su antecesora.
+La demarcación carece de ríos definidos, contando solo con arroyos intermitentes.
+La distribución de los creyentes dentro de la República Checa no es uniforme.
+La estación cuenta con accesos por escaleras, rampa y ascensor.
+La gala televisada tuvo seis artistas, cada uno de ellos con una canción candidata.
+La madera se utiliza en la industria de la construcción.
+La misma noche, Kushida fue liberado de su contrato.
+La peculiaridad de esta marcha es que no para por la noche.
+La pila bautismal es una bella pieza gótica tallada en arenisca.
+La planta superior tiene la forma de un frontón griego.
+La potencia está almacenada en cualquier baterías o condensador.
+La precesión es aún más compleja si consideramos un cuarto movimiento: la nutación.
+La producción de Sabor es extensa.
+La sección inglesa está protegida dentro del Parque Nacional de Northumberland.
+La sede de la cofradía es la Iglesia parroquial de San Martín.
+La sinonimia parcial es mucho más frecuente.
+La tierra es de baja retención de humedad, arenosa y con predominancia de bosques.
+Las cobras del noroeste de África pueden ser totalmente negras.
+Las cubiertas forman un sistema independiente del resto del pasaje.
+Las estatuas son emotivas y, a menudo, ingeniosas modificaciones de esculturas de Bernini.
+Las naves son bastante elevadas.
+Las orejas son pequeñas y redondas y de color claro.
+Las siete torres conectadas son los edificios residenciales más altos del mundo.
+Les pagó tributo y otra vez tributo.
+Los alados pierden las alas inmediatamente o seguido del contacto con el sexo opuesto.
+Los cultivos son susceptibles a ataques por hongos, y escarabajos de pepino.
+Los datos recolectados para proyectos previos se usan para estimar el tiempo total.
+Los dos disfrutaron muchas noches íntimas juntos en su balsa y crearon un hijo.
+Los hijuelos se utilizan para propagar muchas clases de bulbos.
+Los hongos crecen en conjunto y florecen en el verano u otoño.
+Los remolcadores son muy potentes para su tamaño.
+Los servidores dedicados son servidores que funcionan independientemente del cliente.
+Luego, Hume procede a delinear la naturaleza de estas virtudes en detalle.
+Luego, supervisó este trabajo para los estudios Republic, durante dos años y medio.
+Mientras estaba alejado, su padre murió en la batalla de Vilcapugio.
+Milita en Regional Preferente.
+Miracle fue recibido con críticas mixtas.
+Muchas de estas estaciones tenían el mismo diseño, y todavía hoy son identificables.
+Muchos revólveres Enfield No.
+Más adelante desarrolló el gusto por la poesía y la filosofía.
+Más tarde consiguió el título de doctor en filosofía en la Universidad de Tubinga.
+Más tarde fue periodista y escritor en Berlín.
+Nació en Nuevo León.
+Nelly en aquel entonces tenía dos hijos.
+No descarta realizar todo el Corredor Navarro en Alta Velocidad a largo plazo.
+No hay que confundir estos tipos de datos con los tipos de datos abstractos.
+No puede ser utilizado con fines comerciales o de publicidad.
+Nuevamente no fue así.
+Obtuvo el premio Santa Clara de Asís y menciones periodísticas destacadas.
+Obtuvo su título de abogado en la Pontificia Universidad Javeriana de Bogotá.
+Otros colonos llegaron al plan de cuba procedentes de Armenia, Manizales y Pereira.
+Parecía estar predicando y sostenía un gran libro en su mano izquierda.
+Pedro Sarmiento de Gamboa sería el gobernador de las colonias a fundar.
+Peeta regresa y se alarma porque Katniss sigue ahí, y la impulsa a correr.
+Pero la idea fue finalmente rechazada tanto por socialistas como por radicales.
+Por parte de España se han producido varios hechos importantes.
+Por su parte Saravia afirmó que fue expulsado de dicho espacio político.
+Por último, las herramientas de modelado y las de Ingeniería de Software Automatizada.
+Posteriormente ingresó a Psicología en la Pontificia Universidad Católica de Chile.
+Posteriormente se incorporaron, en este orden: Islas Baleares, Castilla-La Mancha y Extremadura.
+Posteriormente, investigó los sistemas ópticos para procesar información.
+Presenta un proceso maxilar anterior en forma de cuña.
+Principalmente, la caldera estaba constituida por tres circuitos: el de agua-vapor, aire-humos y cenizas.
+Puede ser utilizado para las flores cortadas, jardín.
+Quetzalcóatl rige la creación siguiente, el sol de viento.
+Recibió su educación primaria y secundaria en Ter Apel.
+Renault entonces liquidó la compañía.
+Representó varias obras musicales Grease al dar el paso a gran pantalla.
+Rodeados y atacados, los insurrectos serán liquidados sin piedad.
+Santa Eulalia es el barrio más poblado de la ciudad.
+Santa Fe, cruza Avenida Callao, Avenida Pueyrredón, y llega hasta Avenida Coronel Díaz.
+Se conserva en el santuario de Nuestra Señora de la Caridad.
+Se construyeron en la zona campos de entrenamiento que llegaron hasta el cementerio.
+Se cree que el poste vertical permanecía fijo en los lugares de ejecución.
+Se cree que fue asesinado por un ninja rival llamado Fuma Kotaro.
+Se cultivan melones,gandules, arroz y maíz.
+Se dedicó al ciclismo en pista, especializándose en la Velocidad.
+Se encuentra desde Australia hasta Nueva Caledonia, Fiyi, Tonga y la Samoa Americana.
+Se encuentra en Socotra y Yemen.
+Se han reportado hombres que experimentaron orgasmos múltiples, sin ninguna eyaculación.
+Se intenta rescatar la pintura mural que decora muchas de las habitaciones.
+Se les conoce vulgarmente como inseparables.
+Se realiza con tijeras o bisturí y requiere sutura.
+Se relaciona en Madrid con escritores como Francisca Aguirre o Fernando Quiñones, entre otros.
+Se trata de un concierto con una gran presencia de elementos folclóricos.
+Según antiguas descripciones echaban el lazo a los enemigos en la batalla.
+Serie completamente nueva, no un remake o tercera versión.
+Sin embargo, Roosevelt escribió una carta a Stalin tratando de nuevo el asunto polaco.
+Sin embargo, permaneció volando hasta que chocó en el seto al final del campo.
+Son de color verde opaco e irregular cubiertos de manchas de color púrpura.
+Son realizados usando diapositivas con ayuda del software.
+Sospecha que este ha sido asesinado por su prima Verde y su hermano Cesare.
+Su amor será probado por la confianza, los celos y secretos del pasado.
+Su apodo proviene del guitarrista tejano T-Bone Walker.
+Su base de operaciones se encuentra en la ciudad de Monterrey, Nuevo León.
+Su circunscripción ha estado siempre fluctuando y depende de la autoridad.
+Su contracción produce una flexión plantar y estabiliza el tobillo en el plano transversal.
+Su femenino es Fabia o Fabiola.
+Su hábitat son bosques de coníferas, bosques mixtos y matorrales.
+Su madre muere de dolor.
+Su padre era amigo de Charles Dickens.
+Su primer cura doctrinero fue Antonio Bogarín.
+Su renombre era inmenso.
+Su tío Robert Shaw fue un notorio explorador del Asia Central.
+Su último club fue el Ik Start de Noruega.
+Superada la crisis, en pocos años los mercados volvieron por sus fueros.
+Sus hábitats naturales son los bosques húmedos tropicales y subtropicales.
+Sus libros de prosa analizan, desde la crónica testimonial, procesos culturales.
+Sus observaciones meteorológicas se publican diariamente.
+Tallos erectos glabros o glabrescentes, a menudo rojizos.
+Tenía en las manos un pequeño breviario y una rosa roja.
+Tenía por cabecera a la ciudad de Concepción.
+Tenía un tono de casa de citas.
+Todas escritas por Steve Marriott y Ronnie Lane, excepto donde se indique.
+Todos ellos, ligados a un patrimonio en peligro de desaparición.
+Tras ello, se convirtió en entrenador de porteros del Olympiakos.
+Tres de sus caras son planas.
+Tuvo su papel más destacado en la guerra de independencia dominicana.
+Un día Homer se despierta y descubre que la basura no está más.
+Un waqf estuvo dedicado a Halil ar-Rahman.
+Una dirección utilizada para designar una localización de memoria a menudo ocupa una palabra.
+Una vez que las flores han sido polinizadas, oscurecen a rojo.
+Una vez terminado de construir este fondo, el estadio estuvo acabado.
+Viena era una ciudad con una elevada densidad de población y edificios.
+Vivió su infancia allí y su juventud en Málaga.
+Wight participó en Royal Rumble, pero fue eliminado por Kane.
+Y si su ofrenda para holocausto fuere de ovejas, macho sin defecto lo ofrecerá.
+Él iba conociendo las distintas ciudades y luchaba por el bien de su patria.

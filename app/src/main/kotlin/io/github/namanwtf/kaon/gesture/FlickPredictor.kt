@@ -47,6 +47,13 @@ interface FlickPredictor {
     fun setFillEveryKey(on: Boolean) {}
 
     /**
+     * The "Next-word suggestions from the new language data" setting: true (the default) lets the next-word tables of the
+     * languages that got one after 0.1.15 choose the words with nothing typed, the keys they leave empty topped up with the
+     * most frequent words; false is the fill of 0.1.15 for every language. The default implementation ignores it.
+     */
+    fun setNextWordData(on: Boolean) {}
+
+    /**
      * Where the language of the sentence comes from when several languages are typed at once ("Type in several languages at
      * once"): [hint] gives a dictionary code ("hi-latn") or null for the layout's. The flick-up words then come from that
      * language, as the strip's do. The default ignores it.

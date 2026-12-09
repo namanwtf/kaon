@@ -524,6 +524,37 @@ class PreferenceCompatibilityTest {
         file.edit().clear().commit()
     }
 
+    /** Keys new after 0.1.15 for the new next-word language data (added, never changed later): key to the default an empty store reads. */
+    private val nextWordData: Map<String, Any> = linkedMapOf(
+        "next_word_language_data" to true,
+    )
+
+    @Test
+    fun theNextWordDataKeyIsRegisteredWithItsDefaultAndTheKeysNextToItKeepTheirs() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in nextWordData.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        assertEquals("next_word_language_data", KaonPrefs.Keys.NEXT_WORD_LANGUAGE_DATA)
+        assertEquals(nextWordData["next_word_language_data"], KaonPrefs.Defaults.NEXT_WORD_LANGUAGE_DATA)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.nextWordLanguageData)
+        // the switches next to it (suggestions, and the flick-up words it also changes) keep their keys and defaults
+        assertEquals(true, p.suggestions)
+        assertEquals(true, p.gestureFlickUp)
+        assertEquals(true, p.gestureFlickUpHints)
+        assertEquals(false, p.gestureFlickFillEveryKey)
+        p.nextWordLanguageData = false
+        assertEquals(false, KaonPrefs.from(context).nextWordLanguageData, "the user's own choice is kept")
+        assertEquals(false, file.getBoolean("next_word_language_data", true))
+        file.edit().clear().commit()
+    }
+
     /** Keys new after 0.1.13 for swipe typing (added, never changed later): key to the default an empty store reads. */
     private val swipe0113: Map<String, Any> = linkedMapOf(
         "swipe_preview" to true,

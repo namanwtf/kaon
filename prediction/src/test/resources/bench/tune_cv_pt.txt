@@ -1,0 +1,304 @@
+# Kaon Bench tuning sample (pt): 300 sentences drawn at random (seed 20261209) from Common Voice pt, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+A Comissão Mista ditará seu regulamento interno.
+A Paula e o Rogério nasceram em Porto Alegre.
+A Terra tem cerca de quatro ponto cinco milhões de anos.
+A culpa não é minha.
+A menina está usando um dispositivo flutuante na água.
+A oferta é muito fraca.
+A polícia ainda encontrou os corpos de ambos na área de Llanaber.
+A propriedade é nove dezenas dos nossos.
+A publicação do código fonte e a criação do Mozilla.
+A transação já expirou.
+A área de apego total é de cerca de três a nove hectares.
+Acredita-se que os quatro homens vêm da Inglaterra.
+Afeta positivamente a correta previsão do orçamento setorial.
+Agora está cortado, parece que há obras.
+Agora você apenas vira e vai direto para baixo.
+Algumas pessoas cometem os mesmos erros repetidamente.
+Alguém em uma camisa verde limão está segurando uma árvore.
+Alguém que monta uma bicicleta azul da sujeira em um curso da sujeira.
+Além disso, se descobrissem o cadáver, não a enterrariam em sagrado.
+Aos outros dou o direito de ser como são.
+Aprenda a tocar a cifra de Hoje.
+Arco-íris de manhã, a chuva está aqui.
+As formigas de fogo estão conquistando o mundo.
+As lojas daquele bairro eram muito interessantes.
+As mulheres se alinham no estado em vestidos festivos na frente de uma platéia.
+As partes podem ser acompanhadas por assessores.
+As pétalas caem com o próximo sopro de vento.
+As telas sensíveis ao toque não fornecem feedback tátil.
+Assexuado significa que você não encontra ninguém sexualmente atraente.
+Assim como você perguntará, a resposta que você terá.
+Assim, a relação entre custos de produção e produtos mudou.
+Atrasar os tratamentos estraga a qualidade de vida das pessoas.
+Atrás do cabeçalho, é adicionado um novo volume que abriga a sacristia.
+Avós sentado em um banco com seu neto.
+Badall não pode mentir: ele quer comer ou quer dormir.
+Bem, vamos lá, bem, se você for sozinho.
+Bom ano para o primeiro de junho, ano de legume.
+Bom piloto, bom senhorzinho.
+Bom vinho arruína a bolsa? e o vinho ruim estraga o estômago.
+Bons playgrounds têm muito mais a oferecer do que balanços e escorregadores.
+Chefs preparam comida para os clientes de um restaurante de sushi.
+Com a garota com o cabelo negro, seus dias nunca mais seriam os mesmos.
+Como esse processo se alimenta.
+Como se atreve a dizer algo assim?
+Como você sabe que está correto?
+Como é esse preço?
+Compromisso com a atribuição de mídia: sim, veja dobras.
+Confie no seu coração, mas nunca se esqueça que você está no deserto.
+Copo de vinho branco.
+Dançarina étnica fica na frente de outros artistas em um palco.
+Deixe-me estar no chão, que o mar me rasga.
+Dois filhotes caminhando sobre pedras.
+Dois homens assistem outro jogo em uma corneta de bronze.
+Dois homens e uma mulher vendo fumaça saem de um prédio próximo.
+Dois homens passando por um mural de um carro.
+Duas mulheres se abraçam em uma sala lotada onde as pessoas estão tomando bebidas.
+Duas pessoas vestindo todo branco estão pintando uma parede de tijolos.
+E essa permissão não foi dada sem questionar.
+E se formos comprar antes de ir para a praia.
+E uma ou duas pessoas estavam retornando.
+Ela ganhou a Medalha de Honra do Congresso!
+Ela quer ficar sozinha.
+Ela é de Belo Horizonte.
+Ele decidiu retornar ao estábulo de seu amigo pela rota mais longa possível.
+Ele não tirou fotos antes de terminar seu trabalho.
+Ele observou os falcões enquanto flutuavam no vento.
+Ele olhou para mim e sorriu.
+Ele é um grande noma da poesia brasileira.
+Eles estavam todos em pé quando ela escreveu.
+Eles estão adotando metodologias ágeis.
+Eles já estavam por volta das dez.
+Eles nunca vão nos fechar hoje!
+Eles não lhes asseguraram que na capital encontravam comida consistente nas estalagens.
+Eles sempre foram apenas alguém para encher as arquibancadas.
+Eles tinham muito a divulgar.
+Em abril, duas horas de sono é dormir.
+Em abril, você perdeu muitas músicas e pouco para vir.
+Em fevereiro, dia inteiro.
+Em nome de todos os meus colegas, gostaria de expressar minha mais alta gratidão!
+Em que época o brasileiro teve mais poder de compra?
+Em última instância e caso o empate persista, a adjudicação será decidida por sorteio.
+Enquanto isso, faça um alho picado e salsa e adicione a metade fervendo.
+Especialmente gosto de água espumosa.
+Esta empresa acabou por ser um grande sucesso, apesar de dúvidas nos anos anteriores.
+Esta jovem está desfrutando da inocência da infância e do clima quente.
+Esta seria uma visão muito estreita.
+Este biscoito é gostoso.
+Estou ansioso para perder uma vida longa.
+Eu acho que é muito legal!
+Eu ainda acho o artigo desnecessariamente obscuro.
+Eu atribuo o exercício da autoridade dos pais exclusivamente ao progenitor da mãe.
+Eu corri para comprar ingressos.
+Eu estou de dieta.
+Eu moro em Bangor.
+Eu não podia trabalhar na cidade.
+Eu não posso falar por um tempo.
+Eu não quero me arriscar.
+Eu não sou o primeiro a morrer por falar isso.
+Eu posso colocar isso na garagem.
+Eu posso enviar informações contextuais para ele de outros aplicativos.
+Eu queria que eles fizessem parte de sua herança.
+Eu quero pipoca e uma garrafa de água!
+Eu realmente gosto de assistir a transmissões ao vivo de conferências de desenvolvedores.
+Eu sei que sou um luxo.
+Eu sinto uma dor aguda na minha mão esquerda.
+Eu sou professora de história.
+Eu suponho que você poderia escrever os números verticalmente.
+Eu tenho como objeto de comparação a Virginia, que já mencionei.
+Eu tenho dor no estômago.
+Eu tenho dormido por muito tempo.
+Eu tenho uma proposta para vocês.
+Existem defensores e detratores para todos os gostos.
+Felizmente, não há comprimidos.
+Flush de costela de vento e inimigo reconciliado.
+Geralmente é costume trazer o dinheiro com você.
+Hoje é uma data que vou lembrar para sempre na memória.
+Hoje, a nova namorada foi demitida.
+Isso me deu arrepios.
+Isso me parece singular.
+Isso é bem verdade.
+Isso é o que significa!
+Isso é um pouco novo no mundo dos laptops.
+Letícia era minha amiga na escola.
+Levante a pedra quadrada sobre a cerca.
+Lua coberta, nebulosa ou arranhada.
+Lua crescente muda as pessoas.
+Lucas se encontrou com José e João.
+Macho com óculos de proteção sentado no chão com um panfleto.
+Mas isso lhes ensinará uma lição.
+Meninos em toucas nadam em pistas de uma piscina.
+Meu cortador está quebrado.
+Meus fones de ouvido são muito ruins.
+Mostre-me sua esposa e conte como é seu marido.
+Na velhice eles se tornam bestas.
+Naquele momento, o telefone tocou.
+Nenhum de nós tinha a Geórgia se encaixando, mas eu não pensei.
+No casamento, o hóspede nunca ficará desapontado.
+No caso em que a posição de reitor está vago, o deputado assumirá temporariamente.
+No dia seguinte,? ele acordou refrescado.
+Noite de Natal, o melhor do ano.
+Nos povos aristocráticos, a sociedade só sabe dizer o pai.
+Nosso gerador foi interrompido por ondas de alta frequência.
+Nunca gaste seu dinheiro antes de obtê-lo.
+Não coloque nenhum pó em maio ou argila em agosto.
+Não criaram coisa nova.
+Não há caminhos retos na vida.
+Não há religião que não lance invisível contra o jejum e o luxo.
+Não importa aqueles caras.
+Não que eles não procurem seus interesses.
+Não venda a pele até que o urso na toca durma.
+Nós estaremos abertos como de costume.
+Nós fomos alimentados com mentiras há tanto tempo que estamos nos acostumando com isso.
+Nós vamos filmar as obras.
+Nós viemos de Bellmunt del Priorat.
+Nós viemos de Castell.
+Nós viemos de Milão.
+Nós viemos de Setaigües.
+O Conselho, nessa situação, só pode fazer acordos urgentes e necessários.
+O arco-íris ao pôr do sol chove ou deixa claro.
+O arco-íris pela manhã, a água se divide.
+O argumento merece uma explicação.
+O couro velho não segura a costura.
+O cão magro com a cauda longa está viajando pelo campo.
+O código é usado quando os segredos são enviados.
+O dano ao pano foi reparado rapidamente.
+O deadline é amanhã.
+O entendimento correto entre a Europa e os países mediterrânicos associados é a chave.
+O gerente é responsável pelos atos de seu delegado ou substituto.
+O homem está instalando a telha na parede do banheiro.
+O idiota engana todos os seus pensamentos.
+O levante aumentou de intensidade.
+O mel não é bom para a boca do burro.
+O menino estava tentando entender a verdade do que o velho dissera.
+O meu fim evidente era atar as duas pontas da vida.
+O parlamento segue sempre o lado mais forte.
+O pote com a balsa foi um giro inteligente.
+O povo é contra a regulamentação do serviço de internet.
+O que deve ser feito agora?
+O que ocorrerá àqueles que não tiverem se vacinado?
+O que vamos fazer?
+O que você acha do desempenho do facilitador?
+O que você estava fazendo em Boston?
+O que você quer dizer?
+O que você sabe sobre isso.
+O relatório preliminar de sustentabilidade ambiental do plano acompanha o pedido.
+O sol brilha nos dois lados da sebe.
+O velho devolveu o livro ao menino.
+Oriente os clientes sobre a localização das mercadorias.
+Os candidatos admitidos, uma vez nomeados, iniciarão um período experimental de quatro meses.
+Os candidatos terão um prazo de dez dias úteis para alterações ou reclamações.
+Os eventos cujo objetivo é a busca de financiamento ou apresentações comerciais.
+Os eventuais concorrentes, nesse período, podem associar e unir suas propostas.
+Os jovens estão em pé ao redor de um tambor em uma festa.
+Os narcisos estão florescendo.
+Os presságios começarão a falar de? e você tentará ignorá-los.
+Parece que Lena deu uma jaqueta para casa.
+Pasmo sempre quando acabo qualquer coisa.
+Pelo estilo se vê o autor.
+Pere montou a plataforma verde.
+Pessoa mais velha está ajudando uma criança em patins de gelo.
+Pessoas recebendo comida em uma caminhada até a janela do restaurante.
+Portanto, a alternativa selecionada terá efeitos significativos no meio ambiente.
+Prestígio do equipamento, feira, amostra ou bienal que acolhe a atividade no circuito profissional.
+Procuramos ajudá-los a ser autônomos em tecnologia digital.
+Quais foram os fatos mais interessantes para você e por quê?
+Qualquer situação que a impeça será arquivada por escrito pela parte interessada.
+Qualquer um que acordar tarde tem que trabalhar o dia todo.
+Quando ele fala em nossa língua, eu posso interpretar o que ele disse.
+Quantos anos tem Ellie Goulding?
+Quantos terremotos ocorrem todos os anos?
+Que bem vai fazer?
+Que esplendor de rosto e que maturidade tem a composição?
+Quem em maio come sardinhas em agosto encontra a espinha.
+Quem está mentindo sempre anda descalço.
+Quem joga e ganha vinho, e volta a jogar vinho, paga o vinho.
+Quem peca na juventude perde a saúde para sempre.
+Respire profundamente e você sentirá o cheiro de gás no ar.
+Rita deu-se pressa em dizê-lo ao outro, e sobre isso deliberaram.
+Robert é o rei do recreio.
+Scanners com alimentadores automáticos de documentos realmente existem.
+Se a neblina da grama, a chuva com certeza.
+Se isso não for possível, as chamadas necessárias serão feitas.
+Se todos estivessem adivinhando, ninguém estaria doente.
+Se você agir como uma ovelha, o lobo irá devorá-lo.
+Será útil superar esses obstáculos pelo caminho dos votos ou pela pressão direta.
+Sete anos atrás, tudo está chegando.
+Sim, mas depende de você.
+Sobrevivência das vítimas permanece nossa prioridade!
+Somente a democracia anglo-americana, até agora, conseguiu permanecer em paz.
+Somente o grau que é de um guindaste superior será levado em conta.
+Sua esposa foi procurada pela Universidade da Flórida.
+Sua estratégia é entrar online primeiro.
+Suas camisas vermelhas permanecem no campo de rugby após cada jogo.
+Surpresa é uma vantagem.
+Só pode ser usado na superfície agrícola.
+Também seria necessário prever a localização do circuito em espaços com menor valor natural.
+Temos como objetivo a vitória.
+Tenho certeza que ela é a única a se casar.
+Tirando a jaqueta para fora? ele começou a limpar os óculos.
+Toque alguma música do Green Day.
+Trabalhadores de fábrica trabalham com pacotes amarelos.
+Traga seus problemas para o chefe sábio.
+Três opiniões em um dia para incentivar as pessoas a se registrarem para votar.
+Turistas em um templo islâmico em um dia ensolarado.
+Um aleijado manteve sua pontuação baixa.
+Um alpinista é preso por cordas a uma face de rocha marrom.
+Um assistente segura os pés e os fixa no chão.
+Um cão com orelhas flexíveis é executado em uma floresta no outono.
+Um cão preto e branco limita através da grama alta do trigo.
+Um esquiador com uma jaqueta marrom faz um truque na neve.
+Um grupo de aldeões africanos na escola.
+Um grupo de pessoas asiáticas idosas reuniu instrumentos de tocar em um parque.
+Um grupo de pessoas canta e dança em um concerto.
+Um grupo de pessoas em uma cozinha fazendo bebidas.
+Um homem andando na rua carregando um saco de lixo.
+Um homem de camisa azul andando de moto no Japão.
+Um homem de suéter azul estava sentado à mesa.
+Um homem e sua namorada estão atravessando a rua.
+Um homem e uma mulher estão tendo uma conversa em um banco do parque.
+Um homem em calção de banho está de pé contra algumas pedras.
+Um homem está sentado e ele está cercado por sapatos.
+Um homem faz um back flip em uma piscina enquanto os espectadores assistem.
+Um homem novo em uma camisa amarela que senta-se em um triciclo.
+Um homem tentando amarrar uma vaca com uma corda.
+Um homem vestindo uma camisa preta está andando na rua.
+Um macho jovem vestindo uma camisa branca com um personagem delineado muito sombriamente.
+Um menino está saltando no skate no meio de uma ponte vermelha.
+Um motociclista está dirigindo em um poço lamacento.
+Um representante do departamento responsável pela habitação, que exerce a presidência.
+Um time de futebol feminino se une.
+Um valentão é sempre um covarde.
+Uma aula cheia de alunos.
+Uma banda de quatro jogadores toca no palco.
+Uma menina está comendo cereal fora de uma tigela branca.
+Uma menina olhando através de uma câmera.
+Uma mulher em uma camisa branca está pintando uma barreira de estrada.
+Uma mulher está caindo pelo ar.
+Uma mulher loira está olhando para baixo, enquanto outros se sentam em segundo plano.
+Uma raposa caída não pega galinhas.
+Vamos resolver o problema.
+Vamos ver alguns exemplos fictícios.
+Victoria faz as coisas de uma maneira muito maior.
+Você estava aqui na minha noite de núpcias.
+Você não entende o velho até envelhecer.
+Você ouviu a previsão do tempo?
+Você poderia me reservar um táxi, por favor?
+Você precisa completar este arranjo com os ensinamentos do acordeão diatônico.
+Você tem conta no Twitter?
+Você tem uma ou duas garrafas de água em seu carro?
+Você trabalha na indústria cinematográfica?
+Você vai mudar o padeiro, e o ladrão não vai escapar.
+Vocês deveriam tentar começar pequeno.
+Vou te dar um tempo.
+É bom lembrar um homem do referendo escocês.
+É difícil entender esse dialeto então.
+É difícil ou mesmo impossível definir a expressão de aptidão.
+É mais fácil suportar o frio se você tiver uma bebida quente na barriga.
+É o suficiente para ver quem é.
+É por isso que eu queria que o almoço fosse caseiro.
+É um lugar maravilhoso, onde você não deve perder nada que você vê.

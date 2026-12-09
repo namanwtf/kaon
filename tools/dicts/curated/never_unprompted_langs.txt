@@ -1,0 +1,115 @@
+# Words never offered unprompted, per language (written for Kaon, CC0): the rule of never_unprompted.txt ("who someone is is
+# never a guess") for the languages whose next-word tables come from tools/dicts/fetch_ngrams.py. No word pair or sentence
+# start of the language's dictionary has one of these as its next word; they stay ordinary words (typing their letters
+# completes them, and the user's own pairs can bring them back). The words of never_unprompted.txt apply to every language
+# too. Format: "lang: words", lower case, several lines per language allowed; "#" starts a comment line.
+#
+# Listed: words for sexual orientation and gender identity, religion and ethnicity (nouns and adjectives, their common
+# inflected forms). Not listed: colours, which in these languages inflect with the noun and are mostly everyday colours,
+# and nationalities, which the sources use in place names and history far more than about a person.
+
+de: schwul schwule schwulen schwuler lesbisch lesbische lesben lesbe homosexuell homosexuelle homosexuellen bisexuell transgender transsexuell queer
+de: jude juden jüdin jüdisch jüdische jüdischen jüdischer muslim muslime muslimen muslimisch muslimische muslimischen moslem moslems islamisch islamische islamischen
+de: christ christen christlich christliche christlichen hindu hindus sikh sikhs buddhist buddhisten katholik katholiken araber arabisch arabische arabischen neger zigeuner
+fr: gay gays homosexuel homosexuels homosexuelle homosexuelles lesbienne lesbiennes bisexuel bisexuelle transgenre transsexuel transsexuelle pédé
+fr: juif juifs juive juives musulman musulmans musulmane musulmanes islamique islamiques chrétien chrétiens chrétienne chrétiennes hindou hindous sikh sikhs bouddhiste
+fr: catholique catholiques arabe arabes noir noirs noire noires nègre nègres gitan gitans gitane
+es: gay gays homosexual homosexuales lesbiana lesbianas bisexual transgénero transexual maricón
+es: judío judíos judía judías musulmán musulmanes musulmana musulmanas islámico islámica cristiano cristianos cristiana cristianas hindú hindúes sij budista
+es: católico católicos católica católicas árabe árabes negro negros negra negras gitano gitanos gitana gitanas
+it: gay omosessuale omosessuali lesbica lesbiche bisessuale transgender transessuale frocio
+it: ebreo ebrei ebrea ebree ebraico ebraica musulmano musulmani musulmana musulmane islamico islamica cristiano cristiani cristiana cristiane indù sikh buddista
+it: cattolico cattolici cattolica cattoliche arabo arabi araba arabe negro negri negra negre zingaro zingari zingara
+pt: gay gays homossexual homossexuais lésbica lésbicas bissexual transgênero transexual
+pt: judeu judeus judia judias judaico judaica muçulmano muçulmanos muçulmana muçulmanas islâmico islâmica cristão cristãos cristã cristãs hindu hindus sikh budista
+pt: católico católicos católica católicas árabe árabes negro negros negra negras cigano ciganos cigana
+nl: homo homo's homoseksueel homoseksuele lesbisch lesbische lesbienne lesbiennes biseksueel transgender
+nl: jood joden joods joodse moslim moslims islamitisch islamitische christen christenen christelijk christelijke hindoe hindoes sikh boeddhist katholiek katholieke arabier arabieren arabisch arabische neger negers zigeuner zigeuners
+sv: bög bögar homosexuell homosexuella lesbisk lesbiska bisexuell transperson
+sv: jude judar judisk judiska muslim muslimer muslimsk muslimska kristen kristna hindu hinduer sikh buddhist katolik katoliker katolsk arab araber arabisk arabiska neger zigenare
+da: bøsse bøsser homoseksuel homoseksuelle lesbisk lesbiske biseksuel
+da: jøde jøder jødisk jødiske muslim muslimer muslimsk muslimske kristen kristne hindu sikh buddhist katolik katolikker katolsk arabisk arabiske araber arabere neger negre sigøjner sigøjnere
+nb: homofil homofile homoseksuell homoseksuelle lesbisk lesbiske bifil transperson
+nb: jøde jøder jødisk jødiske muslim muslimer muslimsk muslimske kristen kristne hindu sikh buddhist katolikk katolikker katolsk araber arabere arabisk arabiske neger negre sigøyner sigøynere
+fi: homo homot homoseksuaali homoseksuaalit lesbo lesbot lesbolainen biseksuaali transsukupuolinen
+fi: juutalainen juutalaiset juutalaisten muslimi muslimit muslimien islamilainen kristitty kristityt hindu sikhi buddhalainen katolilainen katoliset arabi arabit neekeri neekerit mustalainen mustalaiset
+pl: gej geje gejów homoseksualista homoseksualiści homoseksualny homoseksualna lesbijka lesbijki biseksualny transpłciowy pedał
+pl: żyd żydzi żydów żydowski żydowska żydowskie muzułmanin muzułmanie muzułmański muzułmańska chrześcijanin chrześcijanie hinduista sikh buddysta katolik katolicy arab arabowie arabski arabska murzyn murzyni cygan cyganie
+cs: gay gayové homosexuál homosexuálové homosexuální lesba lesby lesbička bisexuální transgender buzerant teplouš
+cs: žid židé žida židovský židovská židovské muslim muslimové muslimský muslimská křesťan křesťané hinduista sikh buddhista katolík katolíci arab arabové arabský arabská černoch černoši cikán cikáni
+sk: gej homosexuál homosexuáli homosexuálny lesba lesbička bisexuálny transrodový buzerant
+sk: žid židia židovský židovská moslim moslimovia moslimský kresťan kresťania hinduista sikh budhista katolík katolíci arab arabi arabský arabská černoch černosi cigán cigáni
+sl: gej geji homoseksualec homoseksualci homoseksualen lezbijka lezbijke biseksualen transspolen peder
+sl: jud judje judovski judovska musliman muslimani muslimanski kristjan kristjani hindujec sikh budist katoličan katoličani arabec arabci arabski črnec črnci cigan cigani
+ru: гей геи гомосексуалист гомосексуалисты гомосексуальный лесбиянка лесбиянки бисексуал трансгендер педик пидор
+ru: еврей евреи еврейский еврейская мусульманин мусульмане мусульманский христианин христиане индус сикх буддист католик католики араб арабы арабский негр негры цыган цыгане жид жиды
+uk: гей геї гомосексуаліст гомосексуальний лесбійка лесбійки бісексуал трансгендер
+uk: єврей євреї єврейський єврейська мусульманин мусульмани мусульманський християнин християни індус сикх буддист католик католики араб араби арабський негр негри циган цигани жид жиди
+bg: гей гейове хомосексуален хомосексуалист лесбийка лесбийки бисексуален педал
+bg: евреин евреи еврейски еврейска мюсюлманин мюсюлмани мюсюлмански християнин християни индуист сикх будист католик католици араб араби арабски негър негри циганин цигани
+el: γκέι ομοφυλόφιλος ομοφυλόφιλοι ομοφυλόφιλη λεσβία λεσβίες αμφιφυλόφιλος τρανς πούστης
+el: εβραίος εβραίοι εβραία εβραϊκός μουσουλμάνος μουσουλμάνοι μουσουλμάνα χριστιανός χριστιανοί ινδουιστής σιχ βουδιστής καθολικός καθολικοί άραβας άραβες αραβικός νέγρος νέγροι τσιγγάνος τσιγγάνοι γύφτος γύφτοι
+tr: gey eşcinsel eşcinseller lezbiyen biseksüel trans ibne
+tr: yahudi yahudiler müslüman müslümanlar hristiyan hristiyanlar hindu sih budist katolik katolikler arap araplar zenci zenciler çingene çingeneler
+hu: meleg melegek homoszexuális homoszexuálisok leszbikus leszbikusok biszexuális transznemű buzi
+hu: zsidó zsidók zsidóság muszlim muszlimok keresztény keresztények hindu szikh buddhista katolikus katolikusok arab arabok néger négerek cigány cigányok
+ro: gay homosexual homosexuali homosexuală lesbiană lesbiene bisexual transgen poponar
+ro: evreu evrei evreică evreiesc musulman musulmani musulmană creștin creștini hindus sikh budist catolic catolici arab arabi arăbesc negru negri țigan țigani
+lt: gėjus gėjai homoseksualas homoseksualai lesbietė lesbietės biseksualus
+lt: žydas žydai žydų musulmonas musulmonai krikščionis krikščionys induistas sikhas budistas katalikas katalikai arabas arabai negras negrai čigonas čigonai
+lv: gejs geji homoseksuālis homoseksuāļi lesbiete lesbietes biseksuāls
+lv: ebrejs ebreji žīds žīdi musulmanis musulmaņi kristietis kristieši hinduists sikhs budists katolis katoļi arābs arābi nēģeris nēģeri čigāns čigāni
+is: samkynhneigður samkynhneigðir samkynhneigð lesbía lesbíur tvíkynhneigður
+is: gyðingur gyðingar múslimi múslimar kristinn kristnir hindúi síki búddisti kaþólskur arabi arabar negri negrar sígauni sígaunar
+ca: gai gais homosexual homosexuals lesbiana lesbianes bisexual transsexual marieta
+ca: jueu jueus jueva jueves musulmà musulmans musulmana musulmanes cristià cristians hindú sikh budista catòlic catòlics catòlica àrab àrabs negre negres gitano gitanos
+id: gay homo homoseksual lesbian lesbi biseksual waria banci bencong
+id: yahudi muslim muslimah islam kristen nasrani hindu sikh buddha buddhis katolik arab negro cina
+he: הומו הומואים הומוסקסואל לסבית לסביות טרנס
+he: יהודי יהודים יהודיה ערבי ערבים ערביה מוסלמי מוסלמים נוצרי נוצרים הינדי בודהיסט קתולי כושי כושים צועני צוענים
+ar: مثلي مثليين مثليون شاذ شواذ سحاقية
+ar: يهودي يهود اليهود مسيحي مسيحيين المسيحيين نصراني نصارى مسلم مسلمين المسلمين هندوسي بوذي كاثوليكي زنجي زنوج عبد عبيد شيعي شيعة سني
+hi: समलैंगिक हिजड़ा हिजड़े किन्नर
+hi: हिंदू हिन्दू मुसलमान मुस्लिम मुसलमानों ईसाई सिख यहूदी बौद्ध जैन दलित ब्राह्मण शूद्र अछूत
+hi-latn: samlaingik hijra hijde hijda kinnar gay
+hi-latn: hindu hindoo musalman muslim musalmano isai sikh yahudi bauddh jain dalit brahmin brahman shudra achhut
+
+# Sexual words that the shared list (English spellings) does not catch. build_dicts.py also leaves out, in every language but
+# English, any next word that contains "sexu"/"seksu"/"σεξ"/"секс" or starts with "porn"/"порн"/"πορν" (sexual, sexuel,
+# homosexualité, pornografía...), see SEXUAL in build_dicts.py.
+pt: sexo sexos sexy
+es: sexo sexos sexy
+it: sesso sessi sexy
+fr: sexe sexes sexy
+ca: sexe sexes
+ro: sex sexy
+pl: seks seksu seksie
+cs: sex sexu
+sk: sex sexu
+sl: seks seksa
+nl: seks
+sv: sex
+da: sex
+nb: sex
+fi: seksi seksiä
+tr: seks
+id: seks
+lt: seksas sekso
+lv: sekss seksa
+hu: szex szexuális
+
+# Strong profanity of the languages that have no offensive-word list of their own (tools/dicts/offensive/): the strongest
+# words only, in their usual spellings. The flag of an offensive word (which also hides it from completions) is not set for
+# them; they are only never offered unprompted.
+sl: kurac kurca kurcu pizda pizde pička pičke jebati jebem jebi jebemti kurba kurbe fukati peder pedri
+sk: kurva kurvy kurvu piča piče pičovina kokot kokoti jebať jebem jebe chuj chuja buzerant buzeranti
+uk: хуй хуя хую хуї хуйня пизда пизди пиздець блядь бляді їбати єбати їбав сука суки мудак мудаки підар підор
+bg: путка путки пичка пички курва курви шибан шибана шибано еба ебе ебан педал педали педераст
+ca: puta putes cony polla fotre
+ro: pula pulă pizda pizdă muie futu fute futut curvă curva târfă tarfa
+lt: bybis bybiai pyzda kurva kurvos pisti
+lv: pizda mauka maukas pist pisties
+el: μαλάκας μαλάκα μαλάκες μουνί μουνιά πούτσα πουτάνα πουτάνες γαμώ γαμιέσαι γαμημένο γαμημένος καριόλης καριόλα
+he: זונה זונות שרמוטה שרמוטות מניאק מזדיין לזיין זיון
+id: kontol memek ngentot entot bangsat jancok jancuk pepek lonte
+is: tussa tussan hóra hórur fokking

@@ -1,0 +1,306 @@
+# Kaon Bench tuning sample (is): 300 sentences drawn at random (seed 20261209) from Common Voice is, UD_Icelandic-Modern, UD_Icelandic-GC, from text the
+# next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
+# tools/bench/make_heldout.py. For choosing parameters.
+# Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
+# Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
+# tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
+Akranes sigraði í annari deild eftir úrslitaleiki gegn Ármanni.
+Aksturshegðun á við mismunandi akstursaðferðir og hvernig ökumenn fylgja aksturslögum.
+Alex er giftur og á þrjú börn.
+Alfasundrun er í grundvallaratriðum skammtafræðilegt smugferli.
+Ari Trausti Guðmundsson fékk einnig nokkuð fylgi.
+Armenía er nú að kljást við umhverfisvandamál.
+Að þessu sinni voru ritstjórar Hjörleifur Sveinbjörnsson og Úlfar Þormóðsson.
+Aðalnámskrá er í stöðugri endurskoðun og eru breytingar á henni tilkynntar í Stjórnartíðindum.
+Aðrir verða að gjalda dýru verði fyrir sopann.
+Barkakýlið hefur áhrif á tónhæð og styrk hljóða.
+Berbar hófu að setjast þar að á síðbronsöld.
+Bjúgormar finnast víða við Ísland og eru algengir á leir og sandbotni.
+Bjúgormar hafa enga blóðrás eða neitt hringrásarkerfi að nokkrum toga.
+Blaðið kemur út fjórum sinnum á ári, tvisvar á hverri önn.
+Borgin átti eftir að líða mikið næstu aldir.
+Bragðið breytist að sjálfsögðu eitthvað við þetta.
+Bruninn eyddi gömlu Lundúnaborg innan rómverska borgarmúrsins.
+Bæjarins bestu getur átt við eftirfarandi.
+Bókin hefur enn ekki verið þýdd á íslensku.
+Bókin kom út í íslenskri þýðingu Bjarna.
+Búið að verka tún en sláttur ekki hafinn.
+Dauðarokkið þróaðist út frá bylturokki og fyrstu drungarokkshljómsveitanna á miðjum níunda áratugnum.
+Davíðs-bikarinn er heimsmeistaramót karlalandsliða í tennis sem er haldið árlega.
+Dæmi um handrit er handskrifað bréf.
+Dóri Rúnars var myndlistarmaður af þýskum og svissneskum ættum.
+Eftir að Niðurlönd hlutu sjálfstæði frá Spáni, mynduðust ný landamæri að þýska ríkinu.
+Eftirfarandi ríki eru venjulega talin til Austur-Afríku.
+Einhver gæji er framherji í knattspyrnu.
+Eitt þekktasta verk hans er Neptúnusargosbrunnurinn í Bologna.
+Ekki er vitað af hverju Andrés var látinn hætta.
+Eldisstofn sem valinn hefur verið úr náttúrunni er haldið við í seiðaeldisstöð.
+Elstu menningarsamfélög á svæðinu eru frá nýsteinöld.
+En samandregið eru kostirnir helst þessir.
+Endurkoman varð að veruleika, en var hún þó skammlíf.
+Ennfremur var hann einn af stofnfélögum Nýlistasafnsins.
+Er eitthvað varið í Íslenska körfuboltafélagið?
+Evrópsk yfirvöld aðstoðuðu við áframhaldandi sjóræningjastarfsemi.
+Faðir Þóru var heimspekingurinn Arnór Hannibalsson.
+Fjallshlíðin inn að Siglunesi kallast Skorarhlíðar og var þar torfarin leið og hættuleg.
+Flestir starfsmenn Bjargs voru norskar Hjálpræðisherskonur.
+Flugfélagið Ernir er með reglulegt áætlunarflug á milli Reykjavíkur og Gjögurs.
+Framsetning reglunnar á algebraískan máta er.
+Framtíðin er í þínum höndum.
+Friðsæl náttúrfegurð Dalanna býður upp á ótal möguleika til útiveru.
+Frá þeim báðum komu miklar ættir.
+Furstadæmi er yfirleitt fullvalda ríki sem fursti ríkir yfir.
+Fálkagata er gata í vesturbæ Reykjavíkur.
+Fór Anna á trampólínið um daginn?
+Granat er háhitasteind og er flokkur steinda með mismunandi efnasamsetningu.
+Gíbraltarhöfði er höfði á Gíbraltar við norðurhluta Gíbraltarsunds.
+Hann er bæði padda og árásar pókemon.
+Hann er fæddur á Seltjarnarnesi og alinn upp á Kjalarnesi.
+Hann liggur frá Borgarfjarðarbraut til Kaldadalsvegar.
+Hann segir að fyrir liggi tillaga um að lýsa yfir áhyggjum af stöðu mála.
+Hann sinnti ekki myndlistinni einvörðungu eftir að hann kom heim frá námi.
+Hann tók við af hálfbróður sínum konunginum.
+Hann velur sér ráðherra og ákvarðar stefnu ríkisstjórnarinnar.
+Heilinn er fjarlægður og honum hent og sviðin eru svo matreidd.
+Helgir dómar eru sumstaðar ennþá hafðir til tilbeiðslu í kirkjum og hofum.
+Helstu útflutningsafurðir landsins eru hráolía, kakó, kaffi og bómull.
+Helstu þrjú efnin eru vatnsmýkingarefni, yfirborðsvirk efni og bleikiefni.
+Hin örsmáa og fjarlæga Fuglaeyja er stundum talin með til hægðarauka.
+Hlaup eru góð leið til þess að að komast í form.
+Hljóðaklettar er safn stuðlabergskletta í Jökulsárgljúfrum sem tilheyra Vatnajökulsþjóðgarði.
+Hraðbolti er tengi til að tengja jaðartæki við tölvu.
+Hreindýr eru algeng á Vestur-Grænlandi, sauðnaut og hreysikettir eru algengir á norðausturhluta Grænlands.
+Hrekjanleiki eða afsannanleiki er mikilvægt hugtak innan vísindaheimspeki.
+Hrólfur er gamanleikrit undir áhrifum frá verkum Ludvigs Holberg.
+Hvalurinn var heillegur og allar tennur í honum.
+Hver er uppáhalds platan þín?
+Hán hefur gefið út mikinn fjölda bóka.
+Háskólinn í Mörkinni er opinber rannsóknaháskóli í Ástralíu.
+Hér er listi í lauslegri tímaröð, háð vitneskju.
+Héraðið dregur nafn sitt af stærstu borg sinni, Ópelu.
+Höfn bæjarins er fræg fyrir mikinn fjölda skipsflaka sem liggja þar.
+Höfuðsetning tölfræðinnar segir að fyrir nægilega mörg tilfelli munu öll gögn normaldreifast.
+Höfuðstaður Hveðnar heitir Tunga og liggur á eyjunni miðri.
+Hún er ein helsta heimildin um íslenska kirkjusögu á fjórtándu öld.
+Hún er númer tólf í íslensku ritröðinni.
+Hún er reist úr timbri með forkirkju.
+Hún er stærsta og þyngsta kirkjuklukka Austurríkis.
+Hún fannst tveimur dögum síðar.
+Hún getur verið til mikilla lýta og valdið fólki vanlíðan og vandamálum.
+Hún hefur haldið fjölda sýninga á Íslandi og víðar.
+Hún leikur álfinn Skottu og mun snúa aftur sem Skotta næsta haust.
+Hún stendur við strönd Viktoríuvatns nærri höfuðborginni Kampala.
+Innfluttar víðitegundir sem notaðar hafa verið helst eru selja, alaskavíðir og viðja.
+Jarl var bandarískur rithöfundur, handritshöfundur og leikstjóri.
+Jóhannes Áskelsson var íslenskur jarðfræðingur, fæddur að Austari-Krókum í Fnjóskadal.
+Jón Arnar Magnússon er íslenskur fyrrverandi frjálsíþróttamaður.
+Jón Árnason, þjóðsagnasafnari, færði söguna í letur.
+Jónsmessa er því við sumarsólstöður en jól, fæðingarhátíð Krists, við vetrarsólstöður.
+Kobbi Kló er bandarískur tónlistmaður í hljómsveitinni Sjóræningjarnir.
+Konrad Gesner var svissneskur náttúrufræðingur og bókasafnsfræðingur.
+Kraftlyftingadeild Ármanns er aðili að Kraftlyftingasambandi Íslands.
+Kristalar oftast smáir og finnst sem gulgræn eða græn slikja í holu-og sprunguveggjum.
+Kristinn er tónlistarmaður frá Dölunum í Svíþjóð.
+Kvöld í óperunni getur átt við eftirfarandi.
+Kákasusfjöll eru fjallgarður milli Svartahafs og Kaspíahafs.
+Leikmaður á að útiloka víkjandi leikáætlun og velja ríkjandi leikáætlun.
+Leónska er indóevrópskt tungumál af ætt rómanskra tungumála.
+Liðið varð fimm sinnum hollenskur meistari og þrefaldur bikarmeistari.
+Ljósanótt er hátíð, sem árlega er haldin í Reykjanesbæ fyrstu helgi septembermánaðar.
+Láttu mig í friði, ég er ekki bróðir þinn.
+Líkamstjáning er níunda breiðskífa áströlsku söngkonunnar Magdalenu.
+Markmið hennar eru verndun gróðurs og jarðvegs og bætt landgæði.
+Með þessum tveim stíflum myndaðist miðlunarlónið.
+Með því kastaði hann rýrð á mótframbjóðendur og setti þá í varnarstöðu.
+Meðal annarra ritaði bróðir hans bók um ævi hans.
+Meðal aðferðafræðilegra nálgana má nefna leikjakenningu, nytjahyggju og ákvarðanafræði.
+Málmgrýtið myndaðist í gosrásum í meginhluta flæðibasaltsins.
+Mælieiningin hefur verið skilgreind með ólíkum hætti í gegnum söguna.
+Nafni Tasmans hefur verið haldið á lofti í ýmsum örnefnum.
+Nokkrum dögum síðar dó Róbert og Jakob varð konungur að nafninu til.
+Nyrsti punktur Indlandshafs er í Persaflóa.
+Nói Síríus er sælgætisframleiðandi á Íslandi.
+Nýtt snið var á fallbaráttunni þetta ár.
+Orkuríkasta rafeind hvers frumefnis í ákveðnum flokki tilheyra allar sama frumeindarsvigrúmi.
+Paleótímabilið einkenndist af þróun spendýra sem urðu stærri og ríkjandi tegundir.
+Pundsmerki er táknið sem notað er fyrir sterlingspundið, gjaldmiðil Bretlands.
+Ritdómar eiga sér mun styttri sögu en bókmenntarýni, eða aftur til nítjándu aldar.
+Ráðherrar í þriðja ráðuneyti Hermanns Jónassonar voru.
+Safi jurtarinnar inniheldur ranúnkúlín sem breytist í eiturefnið prótó-anemónín við vatnsrof.
+Sagan er skráð af Snorra Sturlusyni og er að finna í Heimskringlu.
+Santa Fe er höfuðborg fylkisins Nýju Mexíkó í Bandaríkjum Norður-Ameríku.
+Sautján lið tóku þátt í undankeppninni.
+Selfoss er bær á suðurlandi.
+Sem textafræðingur er hann kunnastur fyrir útgáfu sína á Eddukvæðum.
+Seðlabankar sjá líka um bankakerfi ríkisins og hafa einkarétt á að prenta peningaseðla.
+Sigrún Eva Ármannsdóttir er íslensk söngkona.
+Skinnið af parduskettinum hefur mikið verið notað í feldi og aðrar skinnvörur.
+Skipsskrokkurinn var upphaflega smíðaður úr tekki.
+Skjaldarmerki borgarinnar sýnir mynd af Maríu mey með Jesúbarnið á bláum grunni.
+Skrifstofa prófastsdæmisins er á Sigurhæðum við Akureyrarkirkju.
+Skyldleiki hryggdýra og tálknmunna verður ekki efast um og nýtist hann til rannsókna.
+Skörp brún sem kallast herðakambur liggur skáhallt eftir þveru herðablaðinu.
+Skúta þeirra nær landi við kóralrifið eftir óveður.
+Spælegg eru oft borðað sem morgunmatur á Bretlandseyjum og sumum öðrum löndun.
+Stefán á tvö börn og eina uppeldisdóttur.
+Steinahlíð er hús í Reykjavík og samnefndur leikskóli.
+Stig formlegrar veldaraðar er skilgreint líkt og stig margliðu.
+Stjarnan sigraði í úrslitakeppni um laust sæti í úrvaldseild.
+Stjórnarfar í Kúveit er þingbundin konungsstjórn með lýðræðislega kjörið þjóðþing.
+Sunneva er einstaklega skemmtileg.
+Sveinn H. Guðmarsson er íslenskur fjölmiðlamaður.
+Síðan fluttust þau til mekku tækninýjunga.
+Síðan skal herða hann og bera næst sér í poka.
+Síðar voru leturgerðir með tengiskrift grafnar út.
+Síðari kona hans var Sólveig Hallsdóttir.
+Síðast bjó hann á Höfða, dvalarheimili aldraðra á Akranesi.
+Sölumaður er einhver sem hefur sölu að atvinnu.
+Texasbúar hefndu sín að lokum á Mexikó.
+Textahöfundurinn Reynir Geirs var dulnefni hins mæta útvarpsmanns Knúts Reykjavík Magnússonar.
+Tinni í kongó var aldrei sérstaklega vinsæl meðal Kongóbúa.
+Treblinka er lítill bær í Masóvíu í Austur-Póllandi.
+Trommu taktarnir eru þéttir þannig að hljóðbútarnir hljóma þungir.
+Tveimur árum síðar kom hann að Rauðsdal á Barðaströnd.
+Tvær leiðir eru til að skipta um sort.
+Tónalísur voru þær Ingibjörg Þorbergs, Svala Nielsen og Sigríður Guðmundsdóttir.
+Upphaflega hét bærinn Krossavík hin iðri.
+Utan um frumuhimnu plöntufruma er veggur úr beðmi.
+Veita börnum sérhæfða meðferð vegna alvarlegra hegðunarerfiðleika, vímuefnaneyslu og meintra afbrota.
+Veiðar alveg við ströndina eru mjög mikilvægar fyrir fátækari hlið sjávarútvegsins.
+Velgengni þáttarinns hélt áfram á níunda áratungnum.
+Viktor er frá Laugavatni.
+Viltaugakerfið er í líffærafræði annar hluti úttaugakerfisins en hinn er dultaugakerfið.
+Við heimkomuna hóf hann störf sem grunnskólakennari.
+Vífilsgata í Reykjavík og Vífilsfell draga einnig nafn sitt af þrælnum Vífli.
+Víkingar urðu Íslandsmeistarar í karlaflokki og Valsstúlkur í kvennaflokki.
+Vísindakirkjan kennir að menn séu ódauðlegar verur sem hafa gleymt eðli sínu.
+Vörur til byggingariðnaðar eru seldar á heimamarkaði og til nágrannalandanna Færeyja og Grænlands.
+Yfirborðið ýmist með grófum þverrákum eða þverrákalaust.
+Yngri kirkjurnar voru ferhyrndar með langveggi úr torfi, miðaldarkirkjurnar voru hinsvegar timburkirkjur.
+Á Grænlandi verða veturnir ekki jafn harðir og á öðrum svæðum norðan heimskautsbaugs.
+Á leiðin settu Fransmennirnir trékrossa og fallega perlukransa.
+Ágúst Hákonarson Bjarnason var doktor í sálfræði.
+Áin á upptök sín í Viktoríuvatni og heitir þar Viktoríu-Níl.
+Ákvæði í Jónsbók endurspegla fararétt almennings um land.
+Ári síðar var fyrirtækið Mosi stofnað í kringum leikinn.
+Átrúendur geta keypt lesefni og fara á endurskoðunarnámskeið til að framkvæma þessa aðferð.
+Æfingar fara fram í Laugarnesskóla í Reykjavík.
+Ég féll á prófinu í dag.
+Ég vakna oftast þreyttur, varla með sjálfum mér.
+Í dag eru veitt verðlaun í eftirfarandi flokkum.
+Í gólfi þess fannst meðal annars snældusnúður úr innfluttum tálgusteini.
+Í norðurhluta Klambratúns standa Kjarvalsstaðir, listasafn helgað list Jóhannesar Sveinssonar Kjarvals.
+Í öllum kjördæmum nema einu var valið á framboðslista í lokuðum prófkjörum.
+Ólympíuleikvangurinn í London er stór íþróttaleikvangur í Ólympíugarðinum í Stratford, London á Englandi.
+Þar má einnig finna fjallagasellu, villiketti, otra og héra.
+Það deilir strandlengju með Ísrael við Akabaflóa og Dauðahaf.
+Það er eitt margra svona minnismerkja sem voru sett upp eftir fyrri heimsstyrjöldina.
+Það er ekki auðvelt að þjálfa fólk inn í hugmyndastíl.
+Það er haldið í febrúar og stendur yfir í þrjá daga.
+Það er oft kallað lögmálið um líffræðilega samfellu.
+Það eru einnig mismunandi líkamsform, ugga og augna tilhögun.
+Þegar Jón fluttist til Svíþjóðar gat hann gefið sér tíma til að skrifa.
+Þeir Sverrir Stormsker og Stefán Hilmarsson fluttu lagið og kölluðu sig Betófen.
+Þessar tvær einstöku hárgerðir gera íslensku ullina léttari en flestar ullartegundir.
+Þessi kenning er nú víða samþykkt sem orsök þess að risaeðlurnar dóu út.
+Þetta var ellefta bókin í íslensku ritröðinni.
+Þjóðskjalavörður er embættismaður og er forstöðumaður Þjóðskjalasafns Íslands.
+Þrjár gerðir veiðarfæra er beitt við veiðar á kyrrahafsansjósu.
+Þrátt fyrir það eru íbúar Lindar nokkuð frábrugðnir öðrum íbúum Hollands.
+Þvert yfir hvern lið búksins hefur lirfan dökka hnúða með mörgum bursthárum.
+Því er hægt að sigla frá Norðursjó til borgarinnar sjálfrar.
+Þá hafi meginhluti þeirra orðið að hrökklast vestur um haf eða til Íslands.
+Þá var hann um sextán ára gamall og hún tíu ára.
+Þær eru nú sjálfstjórnarhérað innan Portúgal.
+Þær eru og botndýr og finna sér oftast fylgsni undir steinum og grjóti.
+Þórarinn Böðvarsson var íslenskur prestur, rithöfundur og alþingismaður.
+Andstæðingar kvöldsins eru á hinum enda knattspyrnuheimsins.
+Aðkoma lífeyrissjóðanna er endurómur fyrri tíma.
+Dauðarefsing er við smygli á svo miklu magni af kannabisefnum í Indónesíu.
+Eitthvað sem er að bíða þess að verða?
+En, Júlíus var einmitt skipaður sendiherra í skammvinnri tíð Davíðs í utanríkisráðuneytinu, ásamt tíu öðrum.
+Enda sé rannsóknin á alvarlegum glæp á byrjunarreit.
+Er meiri hluti fyrir málinu á þingi?
+Fjármálaráðherra segir kjör þessara hópa fara eftir lögum og hækka samkvæmt almennum launahækkunum.
+Fréttir um Hótel Adam við Skólavörðustíg vöktu mikla athygli í byrjun árs.
+Frú forseti. Ég hnýt meira annars um vöruvalsreglur.
+Frú forseti. Þetta var dæmi um hina frábæru umræðuhefð hér á þingi.
+Fullgilding viðaukans veitir því mannréttindum fatlaðs fólks mikilvæga vernd og stjórnvöldum nauðsynlegt aðhald.
+Fyrirtækið var það eina sem skilaði tilboði í verkið.
+Gagnrýni okkar sjálfstæðismanna heldur eftir sem áður.
+Greinarnar sem um ræðir eru karate, hafnabolti og softball, klifur, hjólabretti og brimbreti.
+Hafið þið fengið einhverjar vísbendingar eða eruð þið einhverju nær um hvar steinninn er niðurkominn?
+Hann er kvæntur og eiga hjónin sex ára son.
+Hann hefur skrifaði undir samning þess efnis og flytur til Vestmannaeyja í sumar.
+Hringdi Nikolaj í þennan mann nóttina afdrifaríku.
+Hvað með ungt fólk, börnin okkar?
+Hvernig sér hv. þingmaður þróunina hvað þetta varðar?
+Hér er hægt að horfa á leik Íslands og Frakklands.
+Hér má sjá myndir af boltanum.
+Hún bara mun ekki ganga, það verður hávaxtastefna og leiðindi.
+Hún er tögguð í einu tístinu.
+Hún kærði hann og hann var í kjölfarið ákærður fyrir brot sín.
+Hún segist hafa rætt við nokkra þeirra sem líta framboðið hýru auga.
+Hún tekur við af Árelíu Eydísi Guðmundsdóttur.
+Ihor Kopyshynskyi var markahæstur Akureyringa með sex mörk.
+Kolbrún tekur á fjölbreyttum og misalvarlegum vandamálum með skjólstæðingum sínum.
+Leifur Bárðarson, starfandi landlæknir, segir enga eina skýringu á þessari aukningu.
+Lánið er nýtt og ekkert byrjað að borgast niður.
+Maður er glaður að eðlisfari, þannig að smá spor í andlitið það drepur engan.
+Mig langar að vita hvort til komi að Neytendastofa hafi einhverjar slíkar heimildir.
+Mig langaði að spyrja hv. þingmann vegna desemberuppbótarinnar.
+Má þar nefna Nokia, Blackberry, Palm og Windows Mobile.
+Mér er alveg sama.
+Mér finnst að heimamenn eigi að ráða því.
+Mér sýnist þingmaðurinn og þeir sem að málinu standa hafa unnið sína heimavinnu vel.
+Mótið verður haldið í Svíþjóð í desember.
+Og ekki bara svolítið.
+Og svo þegar leið á myndina þá svona smá lagaðist það.
+Ríkisendurskoðun gagnrýnir stjórnvöld í nýrri skýrslu um Lækningaminjasafn Íslands.
+Sagt er að fólk viti ekkert sérstaklega vel hver skuldavandinn er.
+Samdráttur í prenti mun að óbreyttu leiða til samruna í prentgreininni.
+Samtals gistu fimmtán manns í fangageymslu í Reykjavík um helgina.
+Skáldkonan dró upp æsilega mynd af gleðskapnum og kryddaði sögu sína rækilega.
+Spieth lék frábært golf síðasta hringinn í gær.
+Stjórnir félaganna munu koma saman strax eftir helgi og huga að næstu skrefum.
+Takið deigið aftur úr skálinni og skiptið í þrennt og mótið kúlur úr því.
+Teymið notar óvenjulega og súríalísla aðferð við að hanna nýja hluti.
+The Gate er fyrsta lagið af næstu plötu Bjarkar sem væntanleg er á næstunni.
+Tvö tröll fóru í það verkefni en það endaði illa.
+Verður sú lögsókn þá ekki bara að koma fram?
+Við eigum það líka sammerkt að vera meðflutningsmenn á þessu máli.
+Við vorum að spila á móti betra liði, einu besta liðinu í heiminum í dag.
+Viðmælendur Kjarnans úr þessum heimi segja að búið sé að skapa nokkurs konar sjálþjónandi eilífðarvél.
+Von er á skýrslunni á næstu vikum.
+Á sama tíma hóf hann að semja kvikmyndatónlist en helgaði sig því þó aldrei.
+Æfingarnar hafa líka breyst.
+Ég held að það skipti mjög miklu máli og örugglega bara meginmáli.
+Ég held að þetta sé ekki fyrsta dæmið um stjórnarsáttmála þar sem gerðar eru málamiðlanir.
+Ég mun ekki styðja það.
+Ég veit að þið rifust og ég veit að hann gerði eða sagði eitthvað ljótt.
+Í lögum er vísað til þess sem gengur og gerist í þessum efnum.
+Í því felst ekkert endilega að virkja meira.
+Þannig að fjárlagafrumvarpið kemur fram að hausti í samræmi við rammana.
+Þannig er planið ef maður skilur þetta rétt.
+Þar var hún með tíunda besta tímann.
+Það er ekki bara það sem verið er að sækjast eftir þegar maður ferðast.
+Það er ekki hlaupið að því að vorkenna Roy.
+Það er það sem á að gera.
+Það fyrsta sem var gert var að lækka tekjur ríkisins.
+Það getur verið blanda af mörgu þessu.
+Það þarf að finna lausn á þessu.
+Það þarf ekkert að lesa á milli línanna með þetta andsvar.
+Þessi lærdómur fær lítið svigrúm í pólitíkinni.
+Þessum ímyndaða Íslendingi finnst arkitektúr módernistanna kaldur og ekki í manneskjulegum skala.
+Þett er nefnilega fyrir fólk á öllum aldri, ekki síst fyrir gamalt fólk.
+Þetta má lesa úr talningum Ferðamálastofu í Flugstöð Leifs Eiríkssonar.
+Þetta verður í fyrsta skipti sem leikur enskra úrvalsdeildarliða verður sendur út á samfélagsmiðlinum.
+Þetta þýðir ekki að smálán séu ekki ógeðslegt fyrirbæri.
+Þjálfarinn hefði viljað sjá sína menn ná fleiri hraðaupphlaupum í leiknum í kvöld.
+Þvert á tímann er heimildarmynd en tekin eftir handriti og Matthías leikur sjálfan sig.
+Þá fór ég að hlaupa og Ingvar kom fljótlega með mér.
+Þá hefur hún setið í kjörstjórn Garðabæjar bæði fyrir kosningar til Alþingis og forsetakosningar.
+Þá kosti tafir á umferð á höfuðborgarsvæðinu þjóðarbúið orðið milljarða ár hvert.
+Þá mæta Oddný Harðardóttir og Óli Björn Kárason, þingmenn Samfylkingarinar og Sjálfstæðisflokksins.
+Þá sagði hann Kína beita nágranna sína efnahagslegum bolabrögðum.
+Þá þarf einhvern veginn að koma því í gegn.
