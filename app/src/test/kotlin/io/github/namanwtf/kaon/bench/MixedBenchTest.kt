@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 
 /**
  * The mixed-language part of Kaon Bench ([MixedBench]): each evaluation text typed with both languages switched on, with
- * "Type in several languages at once" off (0.1.13) and on, and English alone with a second language on. Writes
+ * "Type in several languages at once" off (as before) and on, and English alone with a second language on. Writes
  * build/kaon-bench/mixed.md; docs/BENCHMARK.md ("Several languages at once") quotes it. Runs with `./gradlew kaonBench` (or
  * KAON_MIXED_BENCH=1 for this part only).
  */
@@ -40,7 +40,7 @@ class MixedBenchTest {
                     val r = if (mode == "typed") MixedBench.run(s, true, MixedBench.mixedFromTheStart) else MixedBench.run(s, mode == "on")
                     results["${s.id}.$mode"] = r
                     val label = when (mode) {
-                        "off" -> "off (0.1.13)"
+                        "off" -> "off (as before)"
                         "on" -> if (typedFirst) "on (not typed yet: not mixed)" else "on"
                         else -> "on, once typed"
                     }
@@ -54,7 +54,7 @@ class MixedBenchTest {
             }
         }
         val heap = buildString {
-            append("\n| keyboard | heap held, mix off (0.1.13) | heap held, mix on |\n|---|---|---|\n")
+            append("\n| keyboard | heap held, mix off (as before) | heap held, mix on |\n|---|---|---|\n")
             for ((title, enabled) in listOf(
                 "English alone" to listOf("en_qwerty"),
                 "English + Hinglish" to listOf("en_qwerty", "hi_latn_qwerty"),
@@ -64,7 +64,7 @@ class MixedBenchTest {
             }
         }
         val perKey = buildString {
-            append("\n| keyboard | suggest, mix off (0.1.13) | suggest, mix on | emoji question, mix on |\n|---|---|---|---|\n")
+            append("\n| keyboard | suggest, mix off (as before) | suggest, mix on | emoji question, mix on |\n|---|---|---|---|\n")
             for ((title, enabled) in listOf(
                 "English + Hinglish" to listOf("en_qwerty", "hi_latn_qwerty"),
                 "English + Spanish + French" to listOf("en_qwerty", "es_qwerty", "fr_azerty"),
@@ -80,7 +80,7 @@ class MixedBenchTest {
         val shipped = SWEPT.filter { io.github.namanwtf.kaon.ime.KdicDictionaries.languageOf(it) in TYPED_FIRST }
             .map { MixedBench.typoSweep(it, "bench/cv_en.txt") }
         val sweep = buildString {
-            append("\n| other language on | English one-key typos that are its words | fixed, mix off (0.1.13) | fixed, mix on | lost | gained |\n|---|---|---|---|---|---|\n")
+            append("\n| other language on | English one-key typos that are its words | fixed, mix off (as before) | fixed, mix on | lost | gained |\n|---|---|---|---|---|---|\n")
             for (w in sweeps) append("| %s | %d | %d | %d | %d | %d |\n".format(w.partner, w.tried, w.offFixed, w.onFixed, w.lost.size, w.gained.size))
             for (w in shipped) append("| %s, not typed yet (as shipped) | %d | %d | %d | %d | %d |\n".format(w.partner, w.tried, w.offFixed, w.onFixed, w.lost.size, w.gained.size))
             for (w in sweeps) if (w.lost.isNotEmpty()) append("\n%s lost: %s\n".format(w.partner, w.lost.joinToString("; ")))
@@ -98,7 +98,7 @@ class MixedBenchTest {
             assertTrue(w.lost.size <= limit, "${w.partner}: at most $limit English one-key fixes lost, gains aside (${w.lost})")
         }
         // a language not typed yet is not mixed: no English fix lost to it
-        for (w in shipped) assertTrue(w.lost.isEmpty() && w.offFixed == w.onFixed, "${w.partner}, not typed yet: as 0.1.13 (${w.lost})")
+        for (w in shipped) assertTrue(w.lost.isEmpty() && w.offFixed == w.onFixed, "${w.partner}, not typed yet: as before (${w.lost})")
         for (s in MixedBench.evaluation) {
             val off = results.getValue("${s.id}.off")
             val on = results.getValue("${s.id}.on")

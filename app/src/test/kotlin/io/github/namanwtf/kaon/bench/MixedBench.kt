@@ -9,7 +9,7 @@ import io.github.namanwtf.kaon.prediction.MixConfig
 
 /**
  * The mixed-language part of Kaon Bench (docs/BENCHMARK.md, "Several languages at once"): messages that mix two languages,
- * typed with both switched on, with "Type in several languages at once" off (exactly 0.1.13: the layout's language is typed,
+ * typed with both switched on, with "Type in several languages at once" off (exactly as before: the layout's language is typed,
  * the other only keeps its words from being corrected) and on. The same [Typist] as the main tables: prediction, completion,
  * keystroke savings and auto-correct under the simulated taps.
  *
@@ -112,7 +112,7 @@ object MixedBench {
     /**
      * English one-key typos that happen to be words of [partner] (a neighbouring key on QWERTY in place of one letter of a
      * word of [file], three letters or more), typed in their English sentence (up to six words before) on the English layout
-     * with [partner] also on: how many the keyboard turns back into the meant word with the mix off (0.1.13) and on. The words
+     * with [partner] also on: how many the keyboard turns back into the meant word with the mix off (as before) and on. The words
      * of the other language must not cost the English fixes: the mix should lose none.
      */
     fun typoSweep(partner: String, file: String, config: MixConfig = MixConfig(), lines: Int = 1500): Sweep {

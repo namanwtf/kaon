@@ -264,7 +264,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /**
          * Boolean. "Type in several languages at once": with two or more languages of one alphabet switched on, the words of up
          * to three of them are suggested, corrected and predicted together, the language chosen per word from the sentence
-         * (docs/MULTILANGUAGE.md). Off is exactly 0.1.13: only the layout's language is typed, the others only keep their words
+         * (docs/MULTILANGUAGE.md). Off is exactly as before: only the layout's language is typed, the others only keep their words
          * from being corrected. Changes nothing with one language.
          */
         const val MIX_LANGUAGES = "mix_languages"

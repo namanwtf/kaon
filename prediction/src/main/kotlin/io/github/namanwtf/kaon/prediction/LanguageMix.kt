@@ -53,6 +53,8 @@ data class MixConfig(
     val typedFirst: Set<String> = setOf("de"),
     /** How much of [typedFirst]'s typing shows the user writes it: words and word pairs learned in it. */
     val typedEvidence: Int = 10,
+    /** Once joined, a [typedFirst] language stays with this much (less than [typedEvidence]: forgetting a word or two keeps it). */
+    val typedKeep: Int = 5,
 )
 
 /**
@@ -185,9 +187,9 @@ class LanguageMix(val languages: List<Lang>, val config: MixConfig = MixConfig()
         }
 
         // the typed word as a word of each language, on the common scale (NaN: not a word there)
+        if (results.none { it?.autoCorrect != null }) return bar(typed, merged, null, null, results, max)
         val typedZipf = FloatArray(n) { i -> zipfOf(i, words[i]) }
         val typedScore = FloatArray(n) { i -> if (typedZipf[i] < 0f) Float.NaN else typedZipf[i] + off[i] }
-        if (results.none { it?.autoCorrect != null }) return bar(typed, merged, null, null, results, max)
 
         // the word before, in each language's case ([pairBoost]), and rule 1's view of the typed word: as above, with its pair
         // with the word before ([MixConfig.guardPairWeight]); only worked out when some language proposes a correction

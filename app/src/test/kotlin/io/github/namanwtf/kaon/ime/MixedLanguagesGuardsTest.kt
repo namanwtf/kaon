@@ -13,7 +13,8 @@ import kotlin.test.assertTrue
  * shorthand rules, the words the user taught, the corrections they taught and the slips they fixed (each where it belongs).
  */
 class MixedLanguagesGuardsTest {
-    private val store = PredictionTestSupport.store(PredictionTestSupport.tempDir())
+    private val storeDir = PredictionTestSupport.tempDir()
+    private val store = PredictionTestSupport.store(storeDir)
     private val dicts = KdicDictionaries(PredictionTestSupport.source)
     private val provider = PredictionTestSupport.provider(store, dicts)
 
@@ -102,6 +103,100 @@ class MixedLanguagesGuardsTest {
         assertNull(auto("habe", emptyList()))
         // with the setting off nothing changed
         assertEquals("have", auto("habe", emptyList(), mix = false))
+    }
+
+    /** An executor that runs each task at once, on the caller: the keyboard's background load, step by step. */
+    private class Inline : java.util.concurrent.AbstractExecutorService() {
+        private var down = false
+        override fun execute(command: Runnable) = command.run()
+        override fun shutdown() { down = true }
+        override fun shutdownNow(): List<Runnable> = emptyList<Runnable>().also { down = true }
+        override fun isShutdown() = down
+        override fun isTerminated() = down
+        override fun awaitTermination(timeout: Long, unit: java.util.concurrent.TimeUnit) = true
+    }
+
+    @Test
+    fun aColdStartWithGermanTypedBeforeBuildsTheMixWithGermanAtOnce() {
+        setup("en_qwerty", "de_qwertz")
+        typeGerman()
+        store.saveNow()
+        // a new start, as the keyboard does it: nothing read on the main thread, the load in the background (here inline)
+        val dir = storeDir
+        val cold = PredictionTestSupport.store(dir)
+        val keyboard = KdicSuggestionProvider(KdicDictionaries(PredictionTestSupport.source), cold, loadOnCaller = false, executorFactory = { Inline() })
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            keyboard.onCarefulCorrection(false)
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.onMixLanguages(true)
+            keyboard.onInputStarted("en_qwerty", false)
+            // the first key already has German: a full bar, the space bar's languages as they stay
+            assertEquals(listOf("de"), keyboard.mixPartners("en_qwerty"))
+            val bar = keyboard.suggest(request("habe", emptyList()))
+            assertTrue(bar.size > 1, "a full bar on the first key: $bar")
+            assertNull(bar.firstOrNull { it.autoCorrect }, "German \"habe\" is left alone")
+            assertEquals(listOf("de"), keyboard.mixPartners("en_qwerty"))
+        } finally {
+            keyboard.release()
+        }
+    }
+
+    @Test
+    fun germanNotMixedYetLearnsAsWithTheSettingOff() {
+        // only the mix asks for other languages (spatial and Careful auto-correct off): German not typed yet is not held for
+        // it, so a fix into a German word is learned (or not) exactly as with the setting off
+        fun learned(mix: Boolean): String? {
+            val s = PredictionTestSupport.store()
+            val p = PredictionTestSupport.provider(s, dicts)
+            try {
+                p.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+                p.onCarefulCorrection(false)
+                val req = SuggestionRequest("hsus", listOf("das"), "en_qwerty", "en-US", 3, spatial = false, mixLanguages = mix, learnCorrections = true)
+                repeat(3) {
+                    p.suggest(req)
+                    p.onWordFixed("hsus", "haus", "das", false, "en_qwerty", true)
+                }
+                return s.dictionary("en").correctionFor("hsus")
+            } finally {
+                p.release()
+            }
+        }
+        assertEquals(learned(false), learned(true))
+    }
+
+    @Test
+    fun germanStaysOnceJoinedUntilMostOfWhatShowedItIsGone() {
+        setup("en_qwerty", "de_qwertz")
+        provider.suggest(request("ha", emptyList()))
+        val words = (1..10).map { "qzx" + "abcdefghij"[it - 1] + "wort" }
+        // ten words learned in German (typed twice each on its layout): German joins
+        provider.suggest(request("ha", emptyList(), layout = "de_qwertz"))
+        for (w in words) repeat(2) { provider.onWordCommitted(w, null, "de_qwertz") }
+        assertEquals(10, store.dictionary("de").wordCount)
+        provider.suggest(request("ha", emptyList()))
+        assertEquals(listOf("de"), provider.mixPartners("en_qwerty"))
+        // five forgotten: it stays (a word or two forgotten does not rebuild the engines), below five it goes
+        for (w in words.take(5)) store.forgetLearnedWord("de", w, now = true)
+        provider.suggest(request("ha", emptyList()))
+        assertEquals(listOf("de"), provider.mixPartners("en_qwerty"))
+        store.forgetLearnedWord("de", words[5], now = true)
+        provider.suggest(request("ha", emptyList()))
+        assertEquals(emptyList(), provider.mixPartners("en_qwerty"))
+    }
+
+    @Test
+    fun aSwipedWordLearnedIntoAnotherLanguageOfTheMixIsTakenBackThere() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        val hi = store.dictionary("hi-latn")
+        hi.learnBigram("mujhe", "lagta", true, true) // seen once: pending
+        provider.suggest(request("lagta", listOf("kal", "mujhe")))
+        // swiped after "mujhe" in a Hinglish sentence: learned into Hinglish, its pair's second sighting keeps the pair
+        provider.onSwipeWordCommitted("lagta", "mujhe", "en_qwerty")
+        assertEquals(listOf("lagta"), hi.followersOf("mujhe").map { it.first })
+        // replaced from the bar: what it taught Hinglish goes back
+        provider.onSwipeWordReplaced("lagta", "mujhe", "en_qwerty")
+        assertTrue(hi.followersOf("mujhe").none { it.first == "lagta" }, "${hi.followersOf("mujhe")}")
     }
 
     @Test
