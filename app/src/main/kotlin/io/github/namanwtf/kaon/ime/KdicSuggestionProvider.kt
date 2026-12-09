@@ -396,15 +396,16 @@ class KdicSuggestionProvider(
             dropPending() // nothing waits to be learned once a field that learns nothing is typed in
         }
         store.learningEnabled = !request.incognito
-        flushPending() // (any dictionary held now, the layout's or one still held as another language's: its words go in)
         session.recording = !request.incognito
         careful = request.careful
         spatial = request.spatial
         learnFixes = request.learnCorrections
         sentenceCaps = request.capitaliseSentenceStart
         mixOn = request.mixLanguages
+        // what waited for a load, with this request's switches: learned once its layout's engine is built (the keyboard asks
+        // again as soon as a load is done)
+        flushPending()
         val a = if (loadOnCaller) ensure(request.languageId) else readyOrLoad(request.languageId)
-        if (a != null) flushPending() // (the keyboard asks again as soon as a load is done)
         val typed = request.composing
         val max = request.maxResults
         mixState = null
@@ -688,15 +689,18 @@ class KdicSuggestionProvider(
             return
         }
         flushPending() // what waited for a load first: the words are learned in the order typed
-        if (!learnCommitted(word, previousWord, languageId, replay = false)) holdPending(word, previousWord, languageId)
+        // while words of this layout still wait (its engine is not built yet), this one waits behind them, judged as they are
+        if (waiting(languageId) || !learnCommitted(word, previousWord, languageId, replay = false)) holdPending(word, previousWord, languageId)
     }
+
+    /** True if a [PendingWord] of [languageId] still waits to be learned. */
+    private fun waiting(languageId: String): Boolean = synchronized(pendingWords) { pendingWords.any { it.languageId == languageId } }
 
     /**
      * Learns a committed [word] as [onWordCommitted] does; false (nothing learned) if the dictionary it needs is not held yet
-     * (its load still queued). [replay]: a word held back for that ([PendingWord]), learned now: the user's own correction
-     * of the word being typed ([ownAuto]) is not its, and the layout's dictionary may also be one held as another
-     * language's (the layout switched again meanwhile). [atSentenceStart] as it was when the word was committed; no pair
-     * unless [pair].
+     * (its load still queued). [replay]: a word held back for that ([PendingWord]), learned now that its layout's engine is
+     * built ([ready]): the user's own correction of the word being typed ([ownAuto]) is not its. [atSentenceStart] as it was
+     * when the word was committed; no pair unless [pair].
      */
     private fun learnCommitted(
         word: String,
@@ -710,9 +714,7 @@ class KdicSuggestionProvider(
         // from [pendingWords] is judged from itself and the word before it only: the sentence around it is not kept)
         val lang = learningLanguage(word, previousWord, languageId)
         val layoutLang = KdicDictionaries.languageOf(languageId)
-        val dict = heldDictionary(languageId, lang)
-            ?: (if (replay && lang == layoutLang) dictionaries.peekOther(lang) else null)
-            ?: return false
+        val dict = heldDictionary(languageId, lang) ?: return false
         val w = learnable(word, lang, dict)
         if (w.isEmpty()) return true
         val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
@@ -764,10 +766,17 @@ class KdicSuggestionProvider(
         !dictionaries.isAvailable(languageId) || (dictionaries.isLoaded(languageId) && dictionaries.peek(languageId) == null)
 
     /**
-     * Learns the [PendingWord]s whose dictionary is held now, in order; the others wait, still ahead of any word kept since.
-     * The whole pass holds the list's lock, so a clear or a forget from another thread (Settings) waits for it, or comes first;
-     * a word waiting when the store removed anything since (a forget, everything cleared) is not learned at all, so it cannot
-     * go into what was just cleared. One whose dictionary will never come is dropped.
+     * Learns the [PendingWord]s whose layout's engine is built now ([ready]: the layout is the one typed in and its load is
+     * done), in order, judged exactly as a word committed now (with several languages at once, the language it belongs to);
+     * the others wait, still ahead of any word of their layout kept since. The whole pass holds the list's lock, so a clear or
+     * a forget from another thread (Settings) waits for it, or comes first; a word waiting when the store removed anything
+     * since (a forget, everything cleared) is not learned at all, so it cannot go into what was just cleared. One whose
+     * dictionary will never come is dropped.
+     *
+     * Accepted: one word can still slip past a clear from Settings. A word learned here, or committed and learned on the main
+     * thread, reads [UserDictionaryStore.removalEpoch] and then writes to the dictionary; a clear or a forget that runs on
+     * another thread between the two does not stop it, and that one word stays learned (as if typed right after the clear).
+     * Closing that gap would mean taking the store's lock around every word learned on the main thread.
      */
     private fun flushPending() {
         synchronized(pendingWords) {
@@ -779,7 +788,12 @@ class KdicSuggestionProvider(
             var i = 0
             while (i < pendingWords.size) {
                 val p = pendingWords[i]
-                val done = p.removals != store.removalEpoch || unloadable(p.languageId) ||
+                if (p.removals != store.removalEpoch || unloadable(p.languageId)) {
+                    pendingWords.removeAt(i)
+                    continue
+                }
+                // its layout's engine not built yet (still loading, or another layout typed in now): it waits for it
+                val done = ready(p.languageId) != null &&
                     learnCommitted(p.word, p.previousWord, p.languageId, replay = true, atSentenceStart = p.atSentenceStart, pair = !p.pairless)
                 if (done) pendingWords.removeAt(i) else i++
             }
@@ -819,9 +833,10 @@ class KdicSuggestionProvider(
 
     /**
      * The last waiting word [word] of [languageId] (after [previousWord] if given) no longer stands: fixed by hand, or a swiped
-     * word replaced from the bar, before its dictionary was held. Taken out, so that it is not counted when the load is done.
+     * word replaced from the bar, before it was learned. Taken out, so that it is not counted when the load is done. True if it
+     * waited.
      */
-    private fun dropLastPending(word: String, languageId: String, previousWord: String? = null, checkPrevious: Boolean = false) {
+    private fun dropLastPending(word: String, languageId: String, previousWord: String? = null, checkPrevious: Boolean = false): Boolean {
         val lang = KdicDictionaries.languageOf(languageId)
         synchronized(pendingWords) {
             for (i in pendingWords.indices.reversed()) {
@@ -829,9 +844,10 @@ class KdicSuggestionProvider(
                 if (p.languageId != languageId || !sameWord(p.word, word, lang)) continue
                 if (checkPrevious && p.previousWord != previousWord) continue
                 pendingWords.removeAt(i)
-                return
+                return true
             }
         }
+        return false
     }
 
     /** Forgets the [PendingWord]s: a field that learns nothing, everything learned cleared, the keyboard released. */
@@ -841,6 +857,7 @@ class KdicSuggestionProvider(
 
     override fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {
         if (!store.learningEnabled) return
+        if (waiting(languageId)) return // the word picked waits to be learned ([onWordCommitted]): as while its dictionary loads
         val lang = learningLanguage(word, previousWord, languageId)
         val dict = heldDictionary(languageId, lang) ?: return
         val w = learnable(word, lang, dict)
@@ -869,6 +886,13 @@ class KdicSuggestionProvider(
 
     override fun onSwipeWordCommitted(word: String, previousWord: String?, languageId: String) {
         if (store.learningEnabled) flushPending() // before the receipt: taking the swipe back must not take those words too
+        if (waiting(languageId)) {
+            // words of this layout still wait for its engine: so does the swiped word, behind them, with no receipt (taken back,
+            // it leaves the list instead: [onSwipeWordReplaced]) and not confirmed, as while its dictionary loads
+            swipeReceipt = null
+            onWordCommitted(word, previousWord, languageId)
+            return
+        }
         val receipt = swipeReceiptFor(word, previousWord, languageId)
         onWordCommitted(word, previousWord, languageId)
         confirmSwiped(word, previousWord, languageId) // (the word before as the receipt's: the same language)
@@ -939,7 +963,7 @@ class KdicSuggestionProvider(
         if (!store.learningEnabled) return
         // the typed word was committed while the dictionary was loading and waits to be learned: it was no use of it, so it
         // is not counted when the load is done (never a typo learned as a word, whatever "Learn from your corrections" says)
-        if (committed && dictionaries.peek(languageId) == null) dropLastPending(typed, languageId)
+        val waited = committed && dropLastPending(typed, languageId)
         if (!learnFixes) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
@@ -957,7 +981,8 @@ class KdicSuggestionProvider(
         val ts = if (otherDict != null) learnable(typed, seen, seenDict).ifEmpty { t } else t // the form that language counted
         val name = CorrectionRules.isName(ts, !previousWord.isNullOrEmpty(), seenDict, seenUser)
         // the typed word was committed and counted, then fixed: that sighting was no use of it (a name keeps its uses' word)
-        var seenChanged = committed && seenUser.retractSighting(ts, name)
+        // (one that waited was never counted: nothing to take back)
+        var seenChanged = committed && !waited && seenUser.retractSighting(ts, name)
         // the fix is counted with the layout's pairs, which it may become one of
         val times = user.noteFix(t, m)
         // the same slip fixed again, one key away from a word of the dictionary: if it was learned only from such typing, it

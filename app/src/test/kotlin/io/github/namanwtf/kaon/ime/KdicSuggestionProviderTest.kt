@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
 import io.github.namanwtf.kaon.ime.PredictionTestSupport.request
+import io.github.namanwtf.kaon.prediction.MixConfig
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,6 +141,23 @@ class KdicSuggestionProviderTest {
     }
 
     @Test
+    fun aForgetThatRemovesNothingKeepsTheWaitingWords() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("zorblax", "zorblax"))
+            // a long press on a word that was never learned, nor waits: nothing was removed
+            assertFalse(k.forgetWord("flurbo", "en_qwerty"))
+            assertFalse(store.forgetLearnedWord("en", "flurbo"))
+            ex.runAll()
+            k.suggest(request(""))
+            assertTrue(store.dictionary("en").isLearnedWord("zorblax"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
     fun atMost64WordsWaitTheFirstOnes() {
         val ex = Held()
         val k = startedKeyboard(ex)
@@ -196,20 +214,97 @@ class KdicSuggestionProviderTest {
     }
 
     @Test
-    fun wordsTypedBeforeASwitchAreLearnedOnceTheirDictionaryIsLoadedEvenOnTheOtherLayout() {
+    fun wordsTypedBeforeASwitchWaitForTheirOwnLayoutsEngineNotTheDictionaryHeldForAnother() {
         val ex = Held()
         val k = startedKeyboard(ex)
         try {
             typeWhileLoading(k, listOf("zorblax", "zorblax"))
             // to German before the English load ran: both loads run, German's last, and with spatial auto-correct on (the
-            // default) English stays held next to it as another language
+            // default) English stays held next to it as another language: still not the engine the words are judged by
             k.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
             k.onInputStarted("de_qwertz", false)
             val german = SuggestionRequest("ha", emptyList(), "de_qwertz", "de-DE", 3, spatial = true)
             k.suggest(german)
             ex.runAll()
             k.suggest(german)
-            assertTrue(store.dictionary("en").isLearnedWord("zorblax"), "learned while typing on German")
+            assertFalse(store.dictionary("en").isLearnedWord("zorblax"), "not learned while typing on German")
+            assertEquals(2, k.pendingWordCount)
+            // back to English: learned once its engine is built
+            k.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            k.onInputStarted("en_qwerty", false)
+            val english = SuggestionRequest("", emptyList(), "en_qwerty", "en-US", 3, spatial = true)
+            k.suggest(english)
+            ex.runAll()
+            k.suggest(english)
+            assertTrue(store.dictionary("en").isLearnedWord("zorblax"))
+            assertEquals(0, k.pendingWordCount)
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun withSeveralLanguagesAtOnceGermanWordsTypedBeforeTheEngineIsBuiltAreLearnedAsGerman() {
+        val ex = Held()
+        // German in the mix from the start (not only once typed), so the engine built is English and German at once
+        val k = KdicSuggestionProvider(dicts, store, loadOnCaller = false, mixConfig = MixConfig(typedFirst = emptySet()), executorFactory = { ex })
+        fun mixed(typed: String, previous: String?) =
+            SuggestionRequest(typed, listOfNotNull(previous), "en_qwerty", "en-US", 3, spatial = true, mixLanguages = true)
+        try {
+            k.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            k.onMixLanguages(true)
+            k.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            k.onInputStarted("en_qwerty", false)
+            val words = listOf("ich", "habe", "qzxwort", "ich", "habe", "qzxwort")
+            var prev: String? = null
+            for (w in words) {
+                assertEquals(listOf(w), k.suggest(mixed(w, prev)).map { it.text }, "still loading")
+                k.onWordCommitted(w, prev, "en_qwerty")
+                prev = w
+            }
+            // the background load has read the English dictionary but not built the engine (the mix) yet, and a word is
+            // committed in that moment: none of them is learned as English for want of the mix
+            assertNotNull(dicts.get("en_qwerty"))
+            k.onWordCommitted("habe", "ich", "en_qwerty")
+            assertFalse(store.dictionary("en").isLearnedWord("qzxwort"), "not judged without the mix")
+            ex.runAll()
+            k.suggest(mixed("", "habe"))
+            assertEquals(listOf("de"), k.mixPartners("en_qwerty"))
+            assertEquals(0, k.pendingWordCount)
+            assertTrue(store.dictionary("de").isLearnedWord("qzxwort"), "learned as German")
+            assertFalse(store.dictionary("en").isLearnedWord("qzxwort"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun aTypoFixedByHandRightAfterAQuickSwitchBackIsNotLearned() {
+        store.dictionary("en").learnTypedWord("teh", false) // seen once before: one more sighting would make it a word
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        val english = SuggestionRequest("", emptyList(), "en_qwerty", "en-US", 3, spatial = true)
+        val german = SuggestionRequest("ha", emptyList(), "de_qwertz", "de-DE", 3, spatial = true)
+        try {
+            k.suggest(english)
+            ex.runAll()
+            // English to German (English stays held next to it as another language) and straight back: English's load queued
+            k.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
+            k.onInputStarted("de_qwertz", false)
+            k.suggest(german)
+            ex.runAll()
+            k.suggest(german)
+            k.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            k.onInputStarted("en_qwerty", false)
+            k.suggest(SuggestionRequest("teh", emptyList(), "en_qwerty", "en-US", 3, spatial = true))
+            k.onWordCommitted("teh", null, "en_qwerty")
+            k.suggest(english)
+            // backspaced into and fixed by hand, the load still queued
+            k.onWordFixed("teh", "the", null, false, "en_qwerty", committed = true)
+            k.onWordCommitted("the", null, "en_qwerty")
+            ex.runAll()
+            k.suggest(english)
+            assertFalse(store.dictionary("en").isLearnedWord("teh"))
             assertEquals(0, k.pendingWordCount)
         } finally {
             k.release()
@@ -258,10 +353,13 @@ class KdicSuggestionProviderTest {
 
     @Test
     fun forgettingAWaitingWordAlsoForgetsThePairsStartingFromItAndMatchesItsLearnedForm() {
+        // a name the user writes ("Arunix", learned with its capital), with "Learn names" on
+        repeat(2) { store.dictionary("en").learnTypedWord("Arunix", false) }
         val ex = Held()
         val k = startedKeyboard(ex)
+        k.onLearnNames(true)
         try {
-            typeWhileLoading(k, listOf("zorblax", "flurbo", "zorblax", "flurbo"))
+            typeWhileLoading(k, listOf("zorblax", "Arunix", "flurbo", "zorblax", "Arunix", "flurbo"))
             assertTrue(k.forgetWord("zorblax", "en_qwerty"), "a waiting word was forgotten")
             ex.runAll()
             k.suggest(request(""))
@@ -269,6 +367,7 @@ class KdicSuggestionProviderTest {
             assertFalse(en.isLearnedWord("zorblax"))
             assertTrue(en.isLearnedWord("flurbo"))
             assertTrue(en.followersOf("zorblax").isEmpty(), "no pair from the forgotten word")
+            assertTrue(en.namesAfter("zorblax", 3).isEmpty(), "no name learned after the forgotten word: ${en.namesAfter("zorblax", 3)}")
         } finally {
             k.release()
         }

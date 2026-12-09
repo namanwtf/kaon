@@ -134,7 +134,8 @@ Envelope encryption, so that a save costs no trip to secure hardware:
   writes nothing; a word learned before its language's file was read is learned in memory and merged with the file once a
   background thread has read it; personal details are read on their own background thread. A word typed before the
   layout's dictionary is loaded (at the keyboard's start, or right after a switch to another layout) waits in memory, at most
-  64 words, and is learned by the same rules once the dictionary is there; never in a field that learns nothing (incognito,
+  64 words, and is learned by the same rules once that layout's dictionary is loaded while it is the layout in use (with
+  several languages at once, into the language it belongs to); never in a field that learns nothing (incognito,
   a password, no suggestions). A word fixed by hand, or a swiped word replaced from the bar, while it waits is not learned.
   The waiting words are dropped when such a field starts, when the keyboard is hidden (what can be learned by then is
   learned first), when all learned data is cleared or any learned word is removed, when the word is forgotten (and no pair

@@ -193,8 +193,9 @@ class UserDictionaryStore(
     private var removals = 0L
 
     /**
-     * Changes whenever the user removes learned data (a word forgotten, everything cleared), before it is removed: something
-     * held to be learned later (a word typed while its dictionary was loading) is not learned once this changed.
+     * Changes whenever the user removes learned data: a word forgotten (once it is gone from memory; asking to forget a word
+     * that was not there changes nothing), everything cleared (before anything is cleared). Something held to be learned later
+     * (a word typed while its dictionary was loading) is not learned once this changed.
      */
     val removalEpoch: Long get() = synchronized(lock) { removals }
 
@@ -548,7 +549,6 @@ class UserDictionaryStore(
      * Keystore.
      */
     fun forgetLearnedWord(language: String, word: String, undoneTo: String? = null, now: Boolean = false, fixedTo: String? = null): Boolean {
-        if (undoneTo == null && fixedTo == null) synchronized(lock) { removals++ }
         val d = if (now) dictionaryNow(language) else dictionary(language)
         val removed = when {
             fixedTo != null -> d.forgetCorrection(word, fixedTo)
@@ -557,6 +557,7 @@ class UserDictionaryStore(
         }
         noteRemoved(language, word, fixedTo?.let { FIXED + it } ?: undoneTo)
         if (removed) {
+            if (undoneTo == null && fixedTo == null) synchronized(lock) { removals++ }
             changed(language)
             if (undoneTo == null && fixedTo == null) clearListeners.forEach { it.onForgotten(word) }
         }
@@ -573,7 +574,6 @@ class UserDictionaryStore(
     fun forgetTaughtWord(language: String, word: String): Boolean {
         val lang = checkedLanguage(language)
         val d = synchronized(lock) {
-            removals++
             val d = loaded[lang]
             if (d == null || lang in unread || lang in held) {
                 val list = removedMeanwhile.getOrPut(lang) { ArrayList() }
@@ -583,6 +583,7 @@ class UserDictionaryStore(
             d
         }
         if (d == null || !d.isLearnedWord(word) || !d.forget(word)) return false
+        synchronized(lock) { removals++ }
         changed(lang)
         clearListeners.forEach { it.onForgotten(word) }
         return true
@@ -658,6 +659,7 @@ class UserDictionaryStore(
     fun clearAll() {
         synchronized(ioLock) {
             synchronized(lock) {
+                removals++ // before anything is cleared ([removalEpoch])
                 val all = languages()
                 for (l in all) loaded[l]?.clear()
                 dirty.clear()
@@ -668,7 +670,6 @@ class UserDictionaryStore(
                 removedMeanwhile.clear()
                 purgeRetryAt = 0L
                 purgeRetryDelay = RETRY_MIN_MS
-                removals++
                 clears++
                 pendingSave?.run()
                 pendingSave = null
