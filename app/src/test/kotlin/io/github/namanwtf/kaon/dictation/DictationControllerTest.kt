@@ -24,11 +24,13 @@ class DictationControllerTest {
         var setup: DictationProblem? = null
         var timeoutMs = 0L
         var noAnswer = DictationProblem.FAILED
+        var readsTextLanguage = true
 
         override fun availability() = availability
         override fun setupNeeded() = setup
         override fun connectTimeoutMs() = timeoutMs
         override fun noAnswerProblem() = noAnswer
+        override fun readsTextLanguage() = readsTextLanguage
         override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean {
             starts++
             this.options = options
@@ -55,6 +57,9 @@ class DictationControllerTest {
         override fun onLevel(level: Float) { levels += level }
         val setups = ArrayList<DictationProblem>()
         override fun openVoiceSetup(problem: DictationProblem): Boolean { setups += problem; return true }
+        var style: DictationStyle = DictationStyle.PLAIN
+        var styles = 0
+        override fun style(): DictationStyle { styles++; return style }
     }
 
     private class FakeTimer : DictationTimer {
@@ -100,6 +105,119 @@ class DictationControllerTest {
         assertFalse(o.partials)
         assertFalse(o.continuous)
         assertEquals(DictationController.MAX_SECONDS, o.maxSeconds)
+    }
+
+    /**
+     * A style (the Hinglish layout's) that asks for English with a prompt, only from an engine that reads the text language,
+     * and writes the text in capitals, to be seen.
+     */
+    private class ShoutingStyle : DictationStyle {
+        var finals = 0
+        var partials = 0
+        override fun options(base: DictationOptions, readsTextLanguage: () -> Boolean) =
+            if (readsTextLanguage()) base.copy(language = "en", prompt = "p", textLanguage = "hinglish") else base
+        override fun text(transcript: String, final: Boolean): String {
+            if (final) finals++ else partials++
+            return if (transcript == "drop" && final) "" else transcript.uppercase()
+        }
+    }
+
+    @Test
+    fun withoutAStyleTheOptionsAndTheTextAreAsBefore() {
+        host.language = "hi"
+        listening()
+        val o = engine.options!!
+        assertEquals("hi", o.language)
+        assertNull(o.prompt)
+        assertNull(o.textLanguage)
+        cb.onPartial("कल मिलते")
+        assertEquals("कल मिलते", controller.ui.partial)
+        cb.onFinal("कल मिलते हैं।", "hi", 0)
+        assertEquals(listOf<Pair<String, String?>>("कल मिलते हैं।" to "hi"), host.inserted)
+    }
+
+    @Test
+    fun theStyleShapesTheOptionsThePartialsAndTheFinal() {
+        host.language = "hi"
+        host.style = ShoutingStyle()
+        listening()
+        val o = engine.options!!
+        assertEquals("en", o.language)
+        assertEquals("p", o.prompt)
+        assertEquals("hinglish", o.textLanguage)
+        assertEquals(DictationController.MAX_SECONDS, o.maxSeconds)
+        assertFalse(o.continuous)
+        cb.onPartial("kal milte")
+        assertEquals("KAL MILTE", controller.ui.partial)
+        cb.onFinal("kal milte hain.", "en", 0)
+        assertEquals(listOf<Pair<String, String?>>("KAL MILTE HAIN." to "en"), host.inserted)
+    }
+
+    @Test
+    fun aFinalTheStyleDropsInsertsNothingAndTheStripSaysNothingWasHeard() {
+        host.style = ShoutingStyle()
+        listening()
+        cb.onFinal("drop", "en", 0)
+        assertTrue(host.inserted.isEmpty())
+        cb.onEnded(EndReason.DONE)
+        assertEquals(DictationPhase.ERROR, controller.ui.phase)
+        assertEquals(DictationProblem.NO_SPEECH, controller.ui.problem)
+    }
+
+    @Test
+    fun aDroppedFinalAtTheTimeLimitAlsoSaysNothingWasHeard() {
+        host.style = ShoutingStyle()
+        listening()
+        cb.onFinal("drop", "en", 0)
+        cb.onEnded(EndReason.MAX_DURATION)
+        assertEquals(DictationProblem.NO_SPEECH, controller.ui.problem)
+    }
+
+    @Test
+    fun thePartialsAndTheFinalAreToldApart() {
+        val style = ShoutingStyle()
+        host.style = style
+        listening()
+        cb.onPartial("drop")
+        assertEquals("DROP", controller.ui.partial, "only a final can be dropped")
+        cb.onFinal("kal", "en", 0)
+        assertEquals(1, style.partials)
+        assertEquals(1, style.finals)
+    }
+
+    @Test
+    fun aFinalThatIsInsertedEndsAsBefore() {
+        host.style = ShoutingStyle()
+        listening()
+        cb.onFinal("kal", "en", 0)
+        cb.onEnded(EndReason.DONE)
+        assertEquals(DictationUi.IDLE, controller.ui)
+    }
+
+    @Test
+    fun theStyleIsToldWhetherTheEngineReadsTheTextLanguage() {
+        // an engine that ignores it (the add-on of 0.1.13): the request of 0.1.13, the text still styled
+        host.language = "hi"
+        host.style = ShoutingStyle()
+        engine.readsTextLanguage = false
+        listening()
+        val o = engine.options!!
+        assertEquals("hi", o.language)
+        assertNull(o.prompt)
+        assertNull(o.textLanguage)
+        cb.onFinal("kal", "hi", 0)
+        assertEquals("KAL", host.inserted.single().first)
+    }
+
+    @Test
+    fun theStyleIsTakenOnceAtTheTap() {
+        listening()
+        assertEquals(1, host.styles)
+        host.style = ShoutingStyle() // the layout changed during the dictation
+        cb.onPartial("kal")
+        cb.onFinal("kal", "hi", 0)
+        assertEquals("kal", host.inserted.single().first)
+        assertEquals(1, host.styles)
     }
 
     @Test

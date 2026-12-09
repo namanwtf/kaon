@@ -65,6 +65,9 @@ class BuiltInEngine(
 
     override fun availability(): VoiceClient.Availability = VoiceClient.Availability.AVAILABLE
 
+    /** The engine in this app reads [DictationOptions.textLanguage] (it passes it into the session's [SessionConfig]). */
+    override fun readsTextLanguage(): Boolean = true
+
     override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean {
         if (running != null || open.get() > 0) return false
         val gen = ++generation
@@ -152,6 +155,7 @@ class BuiltInEngine(
                     threads = options.threads,
                     prompt = options.prompt,
                     quietSpeech = options.quietSpeech,
+                    textLanguage = options.textLanguage,
                 ),
                 listener = listener,
             )

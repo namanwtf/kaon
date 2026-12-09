@@ -49,7 +49,8 @@ object Credits {
             name = "Dakshina dataset",
             licence = "CC BY-SA 4.0",
             url = "https://github.com/google-research-datasets/dakshina",
-            usedFor = "How native speakers write Hindi in English letters, which shaped the spellings of the Hinglish dictionary.",
+            usedFor = "How native speakers write Hindi in English letters, which shaped the spellings of the Hinglish dictionary " +
+                "and of voice typing on the Hinglish keyboard.",
         ),
         Credit(
             name = "LDNOOBW",

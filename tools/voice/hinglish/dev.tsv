@@ -1,0 +1,33 @@
+# Hinglish voice typing: development sentences (written for Kaon, CC0). Devanagari as Whisper writes Hindi speech
+# (language "hi": English words in Devanagari too), then how the sentence is typed in chat. Used while building the
+# romaniser; the held-out sentences are in heldout.tsv and are never used for tuning.
+कल मिलते हैं	kal milte hain
+मैं अभी घर पर हूँ	main abhi ghar par hoon
+तुम कहाँ हो	tum kahan ho
+क्या कर रहे हो	kya kar rahe ho
+मुझे नहीं पता	mujhe nahi pata
+ठीक है भाई	theek hai bhai
+अच्छा चलो फिर	accha chalo phir
+मीटिंग कितने बजे है	meeting kitne baje hai
+मैं तुम्हें बाद में कॉल करता हूँ	main tumhe baad mein call karta hoon
+आज ऑफिस नहीं जा रहा	aaj office nahi ja raha
+यार बहुत ज़्यादा काम है	yaar bahut zyada kaam hai
+खाना खा लिया	khana kha liya
+मैसेज देख लेना	message dekh lena
+वो अभी तक नहीं आया	wo abhi tak nahi aaya
+सब ठीक है ना	sab theek hai na
+मुझे समझ नहीं आया	mujhe samajh nahi aaya
+लड़की बहुत अच्छी है	ladki bahut acchi hai
+ज़रूर आना	zaroor aana
+क्यों नहीं	kyun nahi
+फ़ोन चार्ज नहीं है	phone charge nahi hai
+मेरा फ़ोन खो गया	mera phone kho gaya
+थोड़ा लेट हो जाएगा	thoda late ho jayega
+प्लीज़ जल्दी आओ	please jaldi aao
+बर्थडे पार्टी कब है	birthday party kab hai
+कोई बात नहीं	koi baat nahi
+तुम्हारी तबीयत कैसी है	tumhari tabiyat kaisi hai
+मैं रास्ते में हूँ	main raste mein hoon
+उसने मुझे बताया	usne mujhe bataya
+चलो मूवी देखते हैं	chalo movie dekhte hain
+सॉरी यार भूल गया	sorry yaar bhool gaya

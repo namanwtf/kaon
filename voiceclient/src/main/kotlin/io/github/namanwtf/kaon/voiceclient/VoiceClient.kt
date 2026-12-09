@@ -78,6 +78,21 @@ class VoiceClient(context: Context) {
     /** True when an add-on signed with the same certificate as this keyboard is installed. */
     fun isAvailable(): Boolean = availability() == Availability.AVAILABLE
 
+    /**
+     * The add-on that [start] would use reads [DictationOptions.textLanguage]: its service declares
+     * [VoiceProtocol.META_TEXT_LANGUAGE]. False for an add-on of 0.1.13 or older, when there is none, and when the package
+     * manager will not say.
+     */
+    fun readsTextLanguage(): Boolean {
+        val pkg = resolvePackage() ?: return false
+        return try {
+            val info = pm.getServiceInfo(ComponentName(pkg, VoiceProtocol.SERVICE_CLASS), PackageManager.GET_META_DATA)
+            info.metaData?.getBoolean(VoiceProtocol.META_TEXT_LANGUAGE, false) == true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
     val isActive: Boolean get() = active
 
     /**

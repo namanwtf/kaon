@@ -77,6 +77,7 @@ object SettingsBackup {
         K.KEY_GAP to KeyGap.entries.map { it.id }.toSet(),
         K.PHOTO_BLUR to PhotoBlur.entries.map { it.id }.toSet(),
         K.LIGHT_MODE to LightMode.entries.map { it.id }.toSet(),
+        K.VOICE_HINDI_SCRIPT to setOf(KaonPrefs.Defaults.VOICE_SCRIPT_LATIN, KaonPrefs.Defaults.VOICE_SCRIPT_DEVANAGARI),
     )
 
     /** The other text settings, each checked on its own: the languages, the keyboard theme and the toolbar's buttons. */

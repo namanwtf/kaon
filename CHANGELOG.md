@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.1.15
+
+Voice typing on the Hinglish keyboard writes Hindi in Latin letters, the way Hinglish is typed in chat, and keeps English
+words in English. Everything that worked in 0.1.14 still works, and the new default has a setting that brings back the 0.1.14
+behaviour. As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by the emulators in CI,
+and by recordings run through the speech model on a computer.
+
+### Changed (new default)
+
+- **Hinglish voice typing in Latin letters.** On the Hinglish keyboard, saying "shaam ko hum sab milkar..." now types
+  "Sham ko ham sab milkar..." instead of Urdu or Devanagari letters. English words you say stay in English. Any Devanagari
+  left is spelled the way Kaon's Hinglish dictionary spells it.
+  - Measured on 11 real Hindi recordings: 10 came out in Latin letters as Hinglish; one was turned into an English
+    translation. With 0.1.14's request, 9 of the 11 came out in Urdu letters.
+  - If the speech model only repeats back its own instructions (it can do this on noise), Kaon types nothing and says it did
+    not hear anything.
+  - Setting: Settings, Voice typing, **Write Hindi voice typing in**: Latin letters (the new default) or Devanagari, which
+    is exactly 0.1.14. Only the Hinglish keyboard is affected; every other keyboard and the Hindi (Devanagari) keyboard are
+    unchanged.
+
+Details: [docs/VOICE.md](docs/VOICE.md), "Hinglish in Latin letters".
+
+### The Kaon Voice add-on
+
+- The add-on now tells the keyboard that it understands the new request. If you keep an older add-on, the keyboard asks it
+  exactly what 0.1.14 asked, and any Devanagari in what it writes is spelled in Latin letters; Urdu letters stay as they
+  are. Choosing Devanagari in the setting above gives the old output back. Update the add-on to 0.1.15 for the full change.
+
+### Known limits
+
+- The speech model recognises Hindi only moderately well, and its own spelling of Hindi words is kept as it writes them.
+- Now and then a Hindi sentence comes out as an English translation (1 of the 11 recordings).
+- How it sounds and feels on your phone, and how long it takes there, still needs your phone.
+
 ## 0.1.14
 
 Kaon is more comfortable to use: bigger letters if you want them, a lighter keyboard for Battery Saver, emoji search in your

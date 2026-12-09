@@ -1,0 +1,74 @@
+# Hinglish voice typing: held-out sentences (written for Kaon, CC0). Devanagari as Whisper writes Hindi speech (language
+# "hi": English words in Devanagari too), then how the sentence is typed in chat. Never used for tuning: the romaniser is
+# only measured on them (voicecleanup/src/test/kotlin/io/github/namanwtf/kaon/voicecleanup/HinglishVoiceEvaluationTest.kt,
+# docs/VOICE.md).
+तुम कब आ रहे हो	tum kab aa rahe ho
+मैं पाँच मिनट में पहुँच जाऊँगा	main paanch minute mein pahunch jaunga
+आज बहुत गर्मी है	aaj bahut garmi hai
+खाना बन गया है	khana ban gaya hai
+मम्मी बुला रही हैं	mummy bula rahi hain
+मैंने तुम्हें मैसेज किया था	maine tumhe message kiya tha
+तुमने रिप्लाई क्यों नहीं किया	tumne reply kyun nahi kiya
+मेरा नेटवर्क नहीं आ रहा	mera network nahi aa raha
+कल का प्लान क्या है	kal ka plan kya hai
+हम लोग शाम को मिलेंगे	hum log shaam ko milenge
+उसको बोल देना कि मैं नहीं आऊँगा	usko bol dena ki main nahi aaunga
+यह बहुत मज़ेदार था	yeh bahut mazedaar tha
+मुझे भूख लगी है	mujhe bhookh lagi hai
+चाय पियोगे	chai piyoge
+तुम्हारा नंबर क्या है	tumhara number kya hai
+मैं थोड़ा बिज़ी हूँ	main thoda busy hoon
+बाद में बात करते हैं	baad mein baat karte hain
+सच में	sach mein
+मैं मज़ाक कर रहा था	main mazaak kar raha tha
+उसकी शादी अगले महीने है	uski shaadi agle mahine hai
+तुम्हें पता है क्या हुआ	tumhe pata hai kya hua
+ट्रेन लेट है	train late hai
+मैं स्टेशन पर इंतज़ार कर रहा हूँ	main station par intezaar kar raha hoon
+बस निकल गई	bus nikal gayi
+जल्दी से तैयार हो जाओ	jaldi se taiyaar ho jao
+कितना टाइम लगेगा	kitna time lagega
+पैसे भेज दिए हैं	paise bhej diye hain
+चेक कर लो	check kar lo
+मेरे पास अभी टाइम नहीं है	mere paas abhi time nahi hai
+कोई प्रॉब्लम नहीं	koi problem nahi
+टेंशन मत लो	tension mat lo
+सब कुछ ठीक हो जाएगा	sab kuch theek ho jayega
+तुम बहुत अच्छे हो	tum bahut acche ho
+थैंक यू सो मच	thank you so much
+गुड मॉर्निंग	good morning
+घर पहुँच कर बताना	ghar pahunch kar batana
+दरवाज़ा खोलो	darwaza kholo
+मैं नीचे खड़ा हूँ	main neeche khada hoon
+आज छुट्टी है	aaj chutti hai
+बच्चे स्कूल गए हैं	bacche school gaye hain
+उसका जन्मदिन कब है	uska janamdin kab hai
+मुझे नहीं लगता	mujhe nahi lagta
+शायद बारिश होगी	shayad baarish hogi
+छाता ले लेना	chhata le lena
+मैं तुम्हारा इंतज़ार करूँगा	main tumhara intezaar karunga
+बहुत दिन हो गए	bahut din ho gaye
+कैसे हो तुम	kaise ho tum
+सब बढ़िया	sab badhiya
+मैंने अभी देखा	maine abhi dekha
+फोटो भेजो	photo bhejo
+वीडियो कॉल करें	video call karein
+लैपटॉप की बैटरी खत्म हो गई	laptop ki battery khatam ho gayi
+ऑनलाइन ऑर्डर कर दिया	online order kar diya
+डिलीवरी कल आएगी	delivery kal aayegi
+यार मूड ठीक नहीं है	yaar mood theek nahi hai
+चल कोई नहीं	chal koi nahi
+तुम्हें कुछ चाहिए	tumhe kuch chahiye
+दूध लेते आना	doodh lete aana
+दवाई टाइम पर लेना	dawai time par lena
+मुझे डर लग रहा है	mujhe darr lag raha hai
+उसने फ़ोन नहीं उठाया	usne phone nahi uthaya
+गाड़ी पार्क कर दी	gaadi park kar di
+मैं ड्राइव कर रहा हूँ	main drive kar raha hoon
+रास्ते में ट्रैफिक है	raste mein traffic hai
+हैप्पी बर्थडे भाई	happy birthday bhai
+बहुत बहुत बधाई हो	bahut bahut badhai ho
+एक्चुअली मैं भूल गया था	actually main bhool gaya tha
+सीरियसली	seriously
+ओके डन	ok done
+मैं आ जाऊँगी	main aa jaungi

@@ -45,7 +45,10 @@ class KeyboardVoiceEngineTest {
         var stops = 0
         var releases = 0
         var options: DictationOptions? = null
+        /** The add-on of 0.1.13 ignores the text language: false. */
+        var readsTextLanguage = false
         override fun availability() = availability
+        override fun readsTextLanguage() = readsTextLanguage
         override fun start(options: DictationOptions, callback: VoiceClient.Callback): Boolean { starts++; this.options = options; return true }
         override fun stop() { stops++ }
         override fun release() { releases++ }
@@ -168,6 +171,57 @@ class KeyboardVoiceEngineTest {
         addon.availability = VoiceClient.Availability.AVAILABLE
         assertNull(engine.setupNeeded())
         assertEquals(VoiceRoute.ADDON, engine.route)
+    }
+
+    // ---- the Hinglish layout: which engine is asked for Latin letters ----
+
+    /** What [DictationController] does at a tap: the route, then the style's options asked of the engine, then the start. */
+    private fun tapWithTheHinglishStyle(): DictationOptions? {
+        val style = HinglishVoice({ emptyMap() }, java.util.concurrent.Executor { it.run() }).style("hi-Latn-IN", "latin", latin = true, autoLanguage = false)
+        if (engine.setupNeeded() != null) return null
+        val o = style.options(DictationOptions(language = "hi")) { engine.readsTextLanguage() }
+        assertTrue(engine.start(o, object : VoiceClient.Callback {}))
+        return o
+    }
+
+    @Test
+    fun theBuiltInEngineIsAskedForLatinLettersEvenWithTheAddonOf0113Installed() {
+        addon.availability = VoiceClient.Availability.AVAILABLE
+        addon.readsTextLanguage = false
+        modelReady = true
+        tapWithTheHinglishStyle()
+        assertEquals(VoiceRoute.BUILT_IN, engine.route)
+        assertEquals("en", builtInOptions?.language)
+        assertEquals(HinglishVoice.PROMPT, builtInOptions?.prompt)
+        assertEquals("hinglish", builtInOptions?.textLanguage)
+        assertEquals(0, addon.starts)
+    }
+
+    @Test
+    fun theAddonOf0113UsedAfterTheBuiltInEngineWasSwitchedOffGetsTheRequestOf0113() {
+        addon.availability = VoiceClient.Availability.AVAILABLE
+        addon.readsTextLanguage = false
+        modelReady = true
+        guard.allowed = false
+        tapWithTheHinglishStyle()
+        assertEquals(VoiceRoute.ADDON, engine.route)
+        assertEquals("hi", addon.options?.language)
+        assertNull(addon.options?.prompt)
+        assertNull(addon.options?.textLanguage)
+        assertNull(builtInOptions)
+    }
+
+    @Test
+    fun aNewerAddonUsedAfterTheBuiltInEngineWasSwitchedOffIsAskedForLatinLetters() {
+        addon.availability = VoiceClient.Availability.AVAILABLE
+        addon.readsTextLanguage = true
+        modelReady = true
+        guard.allowed = false
+        tapWithTheHinglishStyle()
+        assertEquals(VoiceRoute.ADDON, engine.route)
+        assertEquals("en", addon.options?.language)
+        assertEquals(HinglishVoice.PROMPT, addon.options?.prompt)
+        assertEquals("hinglish", addon.options?.textLanguage)
     }
 
     @Test

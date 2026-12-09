@@ -24,9 +24,11 @@ import io.github.namanwtf.kaon.dictation.DictationController
 import io.github.namanwtf.kaon.dictation.DictationHost
 import io.github.namanwtf.kaon.dictation.DictationPhase
 import io.github.namanwtf.kaon.dictation.DictationProblem
+import io.github.namanwtf.kaon.dictation.DictationStyle
 import io.github.namanwtf.kaon.dictation.DictationTexts
 import io.github.namanwtf.kaon.dictation.DictationTimer
 import io.github.namanwtf.kaon.dictation.DictationUi
+import io.github.namanwtf.kaon.dictation.HinglishVoice
 import io.github.namanwtf.kaon.dictation.KeyboardVoiceEngine
 import io.github.namanwtf.kaon.dictation.VoiceSetupLauncher
 import io.github.namanwtf.kaon.dictation.dictationLanguage
@@ -821,7 +823,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             keyboardView?.setDictationLevel(level)
         }
         override fun openVoiceSetup(problem: DictationProblem): Boolean = VoiceSetupLauncher.open(this@KaonInputMethodService, problem)
+        override fun style(): DictationStyle = session.language().let { hinglishVoice.style(it.locale, it.script, prefs.voiceHindiLatin, prefs.voiceAutoLanguage) }
     }
+
+    /** Voice typing on the Hinglish layout in Latin letters (its word table is read only at its first such dictation). */
+    private val hinglishVoice by lazy { HinglishVoice.forKeyboard(this) }
 
     private class HandlerTimer(private val handler: Handler) : DictationTimer, SwipeTypingController.SwipeReleaseTimer {
         override fun postDelayed(delayMs: Long, task: Runnable) {
