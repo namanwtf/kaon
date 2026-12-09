@@ -135,8 +135,10 @@ Envelope encryption, so that a save costs no trip to secure hardware:
   background thread has read it; personal details are read on their own background thread. A word typed before the
   layout's dictionary is loaded (at the keyboard's start, or right after a switch to another layout) waits in memory, at most
   64 words, and is learned by the same rules once the dictionary is there; never in a field that learns nothing (incognito,
-  a password, no suggestions), and the waiting words are dropped when such a field starts, when all learned data is
-  cleared, when the word is forgotten and when the keyboard is let go.
+  a password, no suggestions). A word fixed by hand, or a swiped word replaced from the bar, while it waits is not learned.
+  The waiting words are dropped when such a field starts, when the keyboard is hidden (what can be learned by then is
+  learned first), when all learned data is cleared or any learned word is removed, when the word is forgotten (and no pair
+  starts from it), when its dictionary cannot be read, and when the keyboard is let go.
 * Each file is `KAONSEAL` (8 bytes), a format version (1), a fresh random 12-byte IV, then the ciphertext with its 16-byte
   tag. The header and a label (`userdict:en`, `personal`, `touch`, `emoji:recents`...) are authenticated, so a file copied over another
   one, or changed by a single bit, does not open. A preference value is `kaon-sealed:` and the same blob in Base64.

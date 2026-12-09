@@ -158,6 +158,163 @@ class KdicSuggestionProviderTest {
     }
 
     @Test
+    fun aTypoCommittedWhileLoadingAndFixedByHandIsNotLearned() {
+        store.dictionary("en").learnTypedWord("teh", false) // seen once before: one more sighting would make it a word
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("teh"))
+            // backspaced into and fixed by hand, still loading
+            k.onWordFixed("teh", "the", null, false, "en_qwerty", committed = true)
+            k.onWordCommitted("the", null, "en_qwerty")
+            ex.runAll()
+            k.suggest(request(""))
+            assertFalse(store.dictionary("en").isLearnedWord("teh"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun aSwipedWordReplacedWhileLoadingIsNotLearned() {
+        store.dictionary("en").learnTypedWord("zorblax", false)
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            k.onSwipeWordCommitted("zorblax", "the", "en_qwerty")
+            k.onSwipeWordReplaced("zorblax", "the", "en_qwerty") // another word of the bar in its place
+            k.onWordCommitted("flurbo", "the", "en_qwerty")
+            k.onWordCommitted("flurbo", "the", "en_qwerty")
+            ex.runAll()
+            k.suggest(request(""))
+            val en = store.dictionary("en")
+            assertFalse(en.isLearnedWord("zorblax"))
+            assertTrue(en.isLearnedWord("flurbo"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun wordsTypedBeforeASwitchAreLearnedOnceTheirDictionaryIsLoadedEvenOnTheOtherLayout() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("zorblax", "zorblax"))
+            // to German before the English load ran: both loads run, German's last, and with spatial auto-correct on (the
+            // default) English stays held next to it as another language
+            k.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
+            k.onInputStarted("de_qwertz", false)
+            val german = SuggestionRequest("ha", emptyList(), "de_qwertz", "de-DE", 3, spatial = true)
+            k.suggest(german)
+            ex.runAll()
+            k.suggest(german)
+            assertTrue(store.dictionary("en").isLearnedWord("zorblax"), "learned while typing on German")
+            assertEquals(0, k.pendingWordCount)
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun hidingTheKeyboardBeforeTheLoadEndsDropsTheWaitingWords() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("zorblax", "zorblax"))
+            k.onHidden()
+            assertEquals(0, k.pendingWordCount)
+            ex.runAll()
+            k.onInputStarted("en_qwerty", false)
+            k.suggest(request(""))
+            assertFalse(store.dictionary("en").isLearnedWord("zorblax"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun wordsWaitingForADictionaryThatFailsToLoadAreDropped() {
+        val broken = object : DictionarySource {
+            override fun has(language: String) = PredictionTestSupport.source.has(language)
+            override fun open(language: String): java.io.InputStream =
+                if (language == "en") throw java.io.IOException("damaged") else PredictionTestSupport.source.open(language)
+        }
+        val ex = Held()
+        val k = KdicSuggestionProvider(KdicDictionaries(broken), store, loadOnCaller = false, executorFactory = { ex })
+        try {
+            k.onEnabledLanguages(listOf("en_qwerty"))
+            k.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            k.onInputStarted("en_qwerty", false)
+            typeWhileLoading(k, listOf("zorblax", "zorblax"))
+            assertEquals(2, k.pendingWordCount)
+            ex.runAll() // the file cannot be read
+            k.suggest(request("zo"))
+            assertEquals(0, k.pendingWordCount, "not kept, and not tried again on every word")
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun forgettingAWaitingWordAlsoForgetsThePairsStartingFromItAndMatchesItsLearnedForm() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("zorblax", "flurbo", "zorblax", "flurbo"))
+            assertTrue(k.forgetWord("zorblax", "en_qwerty"), "a waiting word was forgotten")
+            ex.runAll()
+            k.suggest(request(""))
+            val en = store.dictionary("en")
+            assertFalse(en.isLearnedWord("zorblax"))
+            assertTrue(en.isLearnedWord("flurbo"))
+            assertTrue(en.followersOf("zorblax").isEmpty(), "no pair from the forgotten word")
+        } finally {
+            k.release()
+        }
+        // French, where "d'Arunix" is learned as "Arunix": forgetting the learned form takes the waiting word too
+        val ex2 = Held()
+        val f = KdicSuggestionProvider(dicts, store, loadOnCaller = false, executorFactory = { ex2 })
+        try {
+            f.onEnabledLanguages(listOf("fr_azerty"))
+            f.onLetterKeys(PredictionTestSupport.keys("fr_azerty"))
+            f.onInputStarted("fr_azerty", false)
+            f.onWordCommitted("d'zorblix", null, "fr_azerty")
+            f.onWordCommitted("d'zorblix", null, "fr_azerty")
+            assertEquals(2, f.pendingWordCount)
+            assertTrue(f.forgetWord("Zorblix", "fr_azerty"))
+            assertEquals(0, f.pendingWordCount)
+        } finally {
+            f.release()
+        }
+    }
+
+    @Test
+    fun wordsLearnedFromTheWaitingListInTheMomentEverythingIsClearedDoNotComeBack() {
+        // a clear from Settings (another thread): the learned data is gone, and before the keyboard hears of it, the
+        // keyboard's thread learns the waiting words (here: a listener told first does that, at exactly that moment)
+        var keyboard: KdicSuggestionProvider? = null
+        store.addClearListener(object : UserDictionaryStore.ClearListener {
+            override fun onForgotten(word: String) = Unit
+            override fun onClearedAll() {
+                keyboard?.suggest(request(""))
+            }
+        })
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        keyboard = k
+        try {
+            typeWhileLoading(k, listOf("zorblax", "zorblax"))
+            ex.runAll()
+            store.clearAll()
+            assertFalse(store.dictionary("en").isLearnedWord("zorblax"), "typed before everything was cleared")
+            assertEquals(0, k.pendingWordCount)
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
     fun aSwitchBackToALayoutQueuesItsLoadAfterTheOneLeftSoNothingTypedIsLost() {
         val ex = Held()
         val keyboard = KdicSuggestionProvider(dicts, store, loadOnCaller = false, executorFactory = { ex })
