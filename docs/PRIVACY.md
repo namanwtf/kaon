@@ -294,7 +294,7 @@ key included.
 
 * Learned **only in fields made for them**, read from the field's input type: email addresses in email address fields,
   phone numbers in phone number fields (`TYPE_CLASS_PHONE`), postal addresses in postal address fields. Android does not give
-  a keyboard the field's autofill hints, so a field that does not say what it is counts as an ordinary text field, and
+  a keyboard the field's autofill hints when the field opens, so a field that does not say what it is counts as an ordinary text field, and
   nothing is learned there: an email address typed in a message or a note is not learned.
 * The field's whole value is taken when you leave the field or press its action (Next, Send, Done...), and only if **you
   typed most of it on the keys** in that visit: more than half of its characters, spaces aside (letters swiped or flicked
@@ -342,24 +342,43 @@ key included.
 
 ## Autofill on the bar (Android 11 and later)
 
-**Switched off in this version.** The chips are built and tested, but Kaon does not declare them to Android
-(`kaon_inline_autofill` is false in `res/values/bools.xml`): Android never asks Kaon about autofill, your autofill service's
-own list under the field is exactly as before, and the setting is not shown. Shipping them later is that one value set to
-true; the rest of this section describes them as they will then work. Text shortcuts are on.
-
-With *Autofill on the bar* on (Settings, Typing; on by default), the passwords, addresses and one-time codes your autofill
+With *Autofill on the bar* on (Settings, Typing; on by default), the logins, addresses and one-time codes your autofill
 service (Google, Bitwarden, a browser's...) offers for a field show as chips on Kaon's suggestion bar instead of in a list
 under the field. Each chip is drawn by Android for the autofill service, inside a surface Kaon places but cannot look into:
 Kaon never receives what a chip holds, never reads it, never stores it and never learns from it, and the text is put into the
 field by the autofill service, not typed by Kaon. All Kaon tells Android is the size and colours the chips should have and
 the language of the keyboard. Kaon keeps nothing about the chips: they are dropped when you leave the field, close the
-keyboard or turn the setting off. Off, Android shows the service's own list under the field, as with Kaon 0.1.13.
+keyboard or turn the setting off. Off, Kaon makes no request and Android shows the service's own list under the field, as
+before, a moment later: it cannot be exactly as in Kaon 0.1.24, because Android now asks Kaon first (see the last
+paragraph). The setting was never shown before this version, so it starts on; a
+value stored by an earlier build is kept.
+
+**Where they show.** When a field opens, Android tells a keyboard its input type and action, not its autofill hints (those go
+to the autofill service; the chips of an answer may carry hints the service chose, which Kaon does not use), so Kaon goes by
+the input type, the action and whether the service answers at all (`ime/autofill/ChipField.kt`):
+
+* **At once**, as soon as the service offers them: password fields (one autofill session covers the whole login form, so
+  its password field gets chips like its username; the chips are the service's own drawing either way), email, phone,
+  postal address, person name and web address fields, number and date fields (a one-time code, a card), and any other
+  single-line text field the service answers for (a login's username, an address line: the service answering is what says
+  the field is one of its own).
+* **Only once you type**, in prose (a multi-line field, or one the app marks as a message or a subject) and in search boxes
+  (action Search, or a list filter), when not one of the kinds above. On Android 11 these fields get no chips at all: Kaon
+  answers no and the service shows its own list, as before. From Android 12: when the field opens, the service's answer for the empty field is dropped and its chips are never even
+  made. Once you have typed in the field during this visit and it holds text before the cursor, Android's next answer, which
+  it has filtered by the field's text, is shown; when the service has nothing for what you typed, Android sends an empty
+  answer and the chips go. Emptying the field makes them wait again; moving the cursor to the start and back without typing
+  brings back the chips that were shown. Kaon asks the field nothing for this: it uses the word being typed, where it
+  expects the cursor after its own edits, or the field's last report of its cursor (kept across a rotation or a fold); where
+  none is known, the chips wait. Android matches the service's entries against the whole text of the field, so in practice
+  chips come while you type at its start. Another field takes the chips away and starts afresh, also a web page's other
+  text box in the same view when its hint or name differs (two boxes alike in both cannot be told apart).
 
 The chips step aside only while the bar holds something for the word being typed that they would hide: your shortcut, or,
-in a multi-line field such as a message, its auto-correction. In a message they stay aside while that word grows (or the bar
-is asked again for it) and come back when it is done or a backspace leaves nothing they would hide. In a single-line field
-(a login's username, a search box, an address line) they step aside only while the word is your shortcut, and a correction
-never hides them; in a password, name or email field, or with suggestions off, they stay while you type. Chips that
+in prose (a multi-line field, a message or a subject), its auto-correction: they never come up over a correction there. In
+prose they stay aside while that word grows (or the bar is asked again for it) and come back when it is done or a backspace leaves nothing they would hide. In any other single-line
+field (a login's username, a search box, an address line) they step aside only while the word is your shortcut, and a
+correction never hides them; in a name or email field, or with suggestions off, they stay while you type. Chips that
 arrive while something covers their place (an open toolbar, the voice status, the emoji search) are kept and shown when
 it closes. With TalkBack on, the service's own list stays: from Android 14
 because Kaon does not declare `supportsInlineSuggestionsWithTouchExploration`, and on Android 11 to 13 because Kaon answers no
@@ -370,11 +389,10 @@ the next field.
 **What declaring chips costs when they are not used.** To get chips at all, Kaon tells Android it can show them
 (`supportsInlineSuggestions`). Android then asks Kaon first for every field an autofill service wants to fill, even with the
 setting off, and the service's own list waits for Kaon's answer. Kaon answers at once, before anything else it does for that
-field (no when the setting is off, for a field without a text editor, and for TalkBack below Android 14), so the list usually
-comes a few milliseconds later than with 0.1.13; if Kaon's main thread is busy at that moment (for example drawing the
-keyboard for the first time after it was started), the list waits until that work is done. Android asks only once the
-keyboard has started input for the very view being filled, and it has no time limit: a view that the autofill service can
-fill but that never starts input in the keyboard would get no list at all while Kaon is the keyboard. This has not been seen
-on a phone yet; if it happens, switching to another keyboard for that field brings the list back. The declaration is one
+field (no when the setting is off, for a field without a text editor, on Android 11 for prose and search boxes, and for
+TalkBack below Android 14), so the list usually comes a few milliseconds later than with 0.1.24; if Kaon's main thread is
+busy at that moment (for example drawing the keyboard for the first time after it was started), the list waits until that
+work is done: no time limit for Kaon's answer was found in Android's own code, so Android's own list waits for Kaon's answer
+for as long as the main thread is busy. Android asks only once the keyboard has started input for the very view being filled. The declaration is one
 value in the build (`kaon_inline_autofill` in `res/values/bools.xml`): a build with it false never declares chips, does
 not show the setting and never runs the chip code.

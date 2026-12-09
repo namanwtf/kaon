@@ -75,7 +75,7 @@ ones added with text shortcuts and inline autofill (`registry/ShortcutsEntries.k
 
 | Id | Where | Stored key | Default | Off means |
 |---|---|---|---|---|
-| `typing.inline_autofill` | Typing, under Suggestions (Android 11 and later only); **not shown in this version**: the chips are built but switched off (`kaon_inline_autofill` false in `res/values/bools.xml`), so Android's own autofill list is as in 0.1.13 | `inline_autofill` | on | the autofill service's own list under the field, as in 0.1.13 |
+| `typing.inline_autofill` | Typing, under Suggestions (Android 11 and later only; shown since the chips ship, `kaon_inline_autofill` true in `res/values/bools.xml`). On: chips at once in login fields (passwords included) and personal-details fields; in prose (a multi-line field, a message, a subject) and search boxes only once something is typed and the service still offers chips for it, and on Android 11 not at all there (see [PRIVACY.md](PRIVACY.md#autofill-on-the-bar-android-11-and-later)). The setting was never shown before this version, so no one can have chosen it; a value stored by an earlier build is kept | `inline_autofill` | on | no request is made: the autofill service's own list under the field, as before, a moment later (the declaration makes Android ask Kaon first, so it cannot be exactly 0.1.24, which did not declare chips) |
 | `own.text_shortcuts` | Typing, *Your words and shortcuts* | `text_shortcuts` | on | shortcuts are not offered on the bar (none exist until you add one, so nothing changes for a user who has none) |
 | `own.shortcuts_on_space` | the same screen, shown while `own.text_shortcuts` is on | `shortcuts_on_space` | off | a shortcut is only offered on the bar; space types the shortcut as written |
 

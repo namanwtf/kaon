@@ -181,8 +181,9 @@ private fun LearningRows(model: PrefsModel) {
     var resets by rememberSaveable { mutableStateOf(0) }
     var confirm by rememberSaveable { mutableStateOf(false) }
     // read off the main thread (the file may not be loaded yet); read again after a reset
+    val load = io.github.namanwtf.kaon.ui.state.LocalLoadContext.current
     val summary by produceState<TouchModelStore.Summary?>(null, resets) {
-        value = withContext(Dispatchers.IO) { TouchModelStore.get(context).summary() }
+        value = withContext(load) { TouchModelStore.get(context).summary() }
     }
     val learned = summary
     ActionRow(
@@ -243,8 +244,9 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
         // Where the neural swipe model is off on this phone (see NeuralGuard) say so plainly, and without alarm.
         val appContext = LocalContext.current.applicationContext
         // the guard reads a file and /proc/cpuinfo (and may write its markers): not on the main thread
+        val load = io.github.namanwtf.kaon.ui.state.LocalLoadContext.current
         val neuralStatus by produceState(NeuralStatus.AVAILABLE, appContext) {
-            value = withContext(Dispatchers.IO) { NeuralGuards.get(appContext).status() }
+            value = withContext(load) { NeuralGuards.get(appContext).status() }
         }
         val simpleDecoder = neuralStatus != NeuralStatus.AVAILABLE
         if (!model.read { swipeTyping }) BodyNote(stringResource(R.string.ui_swipe_off_hint))

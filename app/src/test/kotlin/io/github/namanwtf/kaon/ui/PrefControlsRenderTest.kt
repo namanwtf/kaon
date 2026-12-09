@@ -8,7 +8,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -61,6 +61,10 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class PrefControlsRenderTest {
+    // the v2 rule: what a screen's coroutines do is queued for the test's own thread. The screens' reads when they open (the
+    // typing, privacy, learned-words, own-words and stats screens) run in place ([LocalLoadContext], StatsScreen's countIn), so
+    // a screen is complete, its reads done, once the test is idle: nothing comes back later from a worker thread, and nothing is
+    // checked before it is there
     @get:Rule
     val rule = createComposeRule()
 
@@ -83,7 +87,11 @@ class PrefControlsRenderTest {
         disclosure: DisclosureState = DisclosureState.allOpen(), // every collapsible group open, so that every row is there to be found
         focus: SettingFocus = SettingFocus(),
     ) {
-        CompositionLocalProvider(LocalDisclosure provides disclosure, LocalSettingFocus provides focus) {
+        CompositionLocalProvider(
+            LocalDisclosure provides disclosure,
+            LocalSettingFocus provides focus,
+            io.github.namanwtf.kaon.ui.state.LocalLoadContext provides kotlin.coroutines.EmptyCoroutineContext,
+        ) {
             when (route) {
                 Route.HOME -> HomeScreen(model, ImeStatus(enabled = true, selected = true), VoiceAddonState.NOT_INSTALLED, voiceInstallable = true, versionName = "1") {}
                 Route.TYPING -> TypingScreen(model) {}
@@ -99,7 +107,7 @@ class PrefControlsRenderTest {
                     model, VoiceAddonState.READY, canInstall = true, canOpenSetup = false, onInstall = {}, onOpenSetup = {}, onBack = {},
                     builtIn = io.github.namanwtf.kaon.ui.state.BuiltInVoice(io.github.namanwtf.kaon.ui.state.NoSpeechModel, micGranted = true, onAllowMic = {}, onUninstallAddon = {}),
                 )
-                Route.STATS -> StatsScreen(TypingStats.UNATTACHED, NoLearnedData) {}
+                Route.STATS -> StatsScreen(TypingStats.UNATTACHED, NoLearnedData, countIn = kotlin.coroutines.EmptyCoroutineContext) {}
                 Route.LEARNED_WORDS -> LearnedWordsScreen(NoLearnedData) {}
                 Route.OWN_WORDS -> io.github.namanwtf.kaon.ui.screens.OwnWordsScreen(model, NoLearnedData) {}
                 Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}, {})
@@ -145,6 +153,14 @@ class PrefControlsRenderTest {
             assertTrue(switches.size + sliders.size > 0 || route == Route.ABOUT || route == Route.PRIVACY, "$route: found no switch or slider, so the check proves nothing")
         }
         assertTrue(unregistered.isEmpty(), "rows on a screen with no line in SettingsRegistry (they cannot be found by search): $unregistered")
+    }
+
+    @Test
+    fun outsideTestsTheScreensReadOffTheMainThread() {
+        var seen: kotlin.coroutines.CoroutineContext? = null
+        rule.setContent { seen = io.github.namanwtf.kaon.ui.state.LocalLoadContext.current }
+        rule.waitForIdle()
+        assertEquals(kotlinx.coroutines.Dispatchers.IO, seen)
     }
 
     @Test

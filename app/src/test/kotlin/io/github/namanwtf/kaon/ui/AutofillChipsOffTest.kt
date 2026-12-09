@@ -31,9 +31,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * This version ships with the autofill chips built but switched off (R.bool.kaon_inline_autofill false): Android is told the
- * keyboard does not show chips, so the autofill service's own list is exactly as before, and the setting is not offered. Turning
- * the bool on is the only change needed to ship them; this test then no longer applies and is skipped.
+ * A build with the autofill chips switched off (R.bool.kaon_inline_autofill false, as in Kaon 0.1.18 to 0.1.24): Android is told
+ * the keyboard does not show chips, so the autofill service's own list is exactly as before, and the setting is not offered.
+ * The chips now ship (the bool is true), so this test is skipped; it applies again to a build that sets the bool false.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

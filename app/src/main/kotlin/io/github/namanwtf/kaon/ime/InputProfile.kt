@@ -41,9 +41,7 @@ data class InputProfile(
 ) {
     /** A password field of any kind (text or number): nothing about what is typed should be shown, such as key previews. */
     val isPassword: Boolean
-        get() = variant == FieldVariant.PASSWORD ||
-            ((inputType and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER &&
-                (inputType and InputType.TYPE_MASK_VARIATION) == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+        get() = isPasswordType(inputType)
 
     /**
      * Dictation may write here: a plain text field (not a number, phone, email or URL field) that is not a password
@@ -62,6 +60,21 @@ data class InputProfile(
             (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
 
     companion object {
+        /**
+         * Whether [inputType] is a password field of any kind: a text password (plain, visible or web) or a number password.
+         * The one test for it, shared by [isPassword] and the autofill chips ([io.github.namanwtf.kaon.ime.autofill.ChipField]).
+         */
+        fun isPasswordType(inputType: Int): Boolean {
+            val variation = inputType and InputType.TYPE_MASK_VARIATION
+            return when (inputType and InputType.TYPE_MASK_CLASS) {
+                InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                    variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                    variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+                InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                else -> false
+            }
+        }
+
         /** Profile used when no field is attached. */
         val NONE = InputProfile(LayerKind.LETTERS, FieldVariant.TEXT, false, false, false, EnterAction.NEWLINE, 0, false)
 
@@ -94,9 +107,7 @@ data class InputProfile(
         private fun textProfile(
             inputType: Int, variation: Int, flags: Int, noLearning: Boolean, enter: EnterAction, multiLine: Boolean,
         ): InputProfile {
-            val password = variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+            val password = isPasswordType(inputType)
             val email = variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
                 variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
             val uri = variation == InputType.TYPE_TEXT_VARIATION_URI

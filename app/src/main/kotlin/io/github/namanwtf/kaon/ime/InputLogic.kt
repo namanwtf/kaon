@@ -293,11 +293,29 @@ class InputLogic(
     var edits = 0L
         private set
 
+    /**
+     * Counts the edits of [edits] that may have changed the text (all but moves of the caret or the selection). Only ever
+     * grows; the autofill chips use it to tell a caret that moved from text that changed.
+     */
+    var textEdits = 0L
+        private set
+
     val isComposing: Boolean get() = composing.isNotEmpty()
     val composingText: String get() = composing.toString()
     /** The length of the word being typed, in chars (no allocation, unlike [composingText]). */
     val composingLength: Int get() = composing.length
     val currentCandidates: List<Candidate> get() = candidates
+
+    /**
+     * Whether the field holds text before the caret (or a selection), as far as the keyboard already knows without asking the
+     * field: the word being typed, or where this logic expects the caret after its own edits, or else where the field last
+     * [reported] it (the larger end of its selection; -1 for unknown). Nothing is read from the field and nothing allocated.
+     */
+    fun textBeforeCaret(reported: Int): Boolean {
+        if (composing.isNotEmpty()) return true
+        val ed = editor ?: return false
+        return if (ed.expectedSelection(probe)) maxOf(probe[0], probe[1]) > 0 else reported > 0
+    }
     val incognito: Boolean get() = profile.incognito || config.incognitoForce
 
     /**
@@ -1065,7 +1083,7 @@ class InputLogic(
         val n = slideChars[units.coerceIn(0, slideUnits)]
         if (n == slideSelected) return n
         var ok = false
-        ed.batch { ok = ed.setSelection(slideAnchor - n, slideAnchor) }
+        ed.batch(text = false) { ok = ed.setSelection(slideAnchor - n, slideAnchor) }
         if (ok) slideSelected = n
         return slideSelected
     }
@@ -1594,7 +1612,7 @@ class InputLogic(
         val lines = if (rows != 0 && profile.multiLine) rowsWithinText(ed, rows) else 0
         if (columns == 0 && lines == 0) return
         lastWordDeletion = null
-        ed.batch {
+        ed.batch(text = false) {
             if (composing.isNotEmpty()) {
                 replaceComposing()
                 ed.finishComposingText()
@@ -1754,13 +1772,14 @@ class InputLogic(
      * Runs an editing command ([action], given the field) as one edit: the word being typed is left as it stands (it is not
      * corrected), and afterwards everything that depended on the old caret is forgotten, as for any other move of the caret.
      * During a trackpad drag the strip and the capitals wait for its end, as for [moveCursor]. False when no field is attached.
+     * [text] false: the command only moves the caret or selects (or copies), and leaves the text as it is ([textEdits]).
      */
-    fun edit(action: (TextEditor) -> Boolean): Boolean {
+    fun edit(text: Boolean = true, action: (TextEditor) -> Boolean): Boolean {
         val ed = editor ?: return false
         cancelDeleteSlideForTap()
         lastWordDeletion = null
         var done = false
-        ed.batch {
+        ed.batch(text) {
             if (composing.isNotEmpty()) {
                 replaceComposing()
                 ed.finishComposingText()
@@ -2068,15 +2087,18 @@ class InputLogic(
         listener.onAutoShift(advice)
     }
 
-    private inline fun TextEditor.batch(block: () -> Unit) {
+    /** [text] false: the block only moves the caret or the selection (counted in [edits], not in [textEdits]). */
+    private inline fun TextEditor.batch(text: Boolean = true, block: () -> Unit) {
         regionPending = false
         beginBatchEdit()
         try {
             block()
         } finally {
             endBatchEdit()
-            recordOwnState()
+            // counted first: whatever runs from here on sees this edit (the autofill chips' stamp of the text included)
             edits++
+            if (text) textEdits++
+            recordOwnState()
         }
     }
 

@@ -161,9 +161,10 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
     var askB by rememberSaveable { mutableStateOf("") }
     var askLanguage by rememberSaveable { mutableStateOf("") }
 
+    val load = io.github.namanwtf.kaon.ui.state.LocalLoadContext.current
     fun reload() {
         scope.launch {
-            val (read, bad) = withContext(Dispatchers.IO) {
+            val (read, bad) = withContext(load) {
                 val r = runCatching { actions.ownWords() }.getOrNull()
                 r to (r == null && actions.ownWordsUnreadable())
             }

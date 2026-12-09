@@ -203,8 +203,9 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
         DataActionResult.Unavailable -> PrivacyMessage(R.string.ui_priv_unavailable_now)
     }
 
+    val load = io.github.namanwtf.kaon.ui.state.LocalLoadContext.current
     fun refreshCount() {
-        scope.launch { count = withContext(Dispatchers.IO) { runCatching { actions.learnedWordCount() }.getOrNull() } }
+        scope.launch { count = withContext(load) { runCatching { actions.learnedWordCount() }.getOrNull() } }
     }
     androidx.compose.runtime.LaunchedEffect(actions) { refreshCount() }
 
