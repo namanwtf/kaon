@@ -347,8 +347,9 @@ the language of the keyboard. Kaon keeps nothing about the chips: they are dropp
 keyboard or turn the setting off. Off, Android shows the service's own list under the field, as with Kaon 0.1.13.
 
 The chips step aside only while the bar holds something for the word being typed that they would hide: your shortcut, or,
-in a multi-line field such as a message, its auto-correction. They stay aside while that word grows, and come back when it
-is done or no longer has anything they would hide (after a backspace, say). In a single-line field (a login's username, a
+in a multi-line field such as a message, its auto-correction. In a message they stay aside while that word grows (or the bar
+is asked again for it) and come back when it is done or a backspace leaves nothing they would hide; in a single line they
+step aside only while the word is your shortcut. In a single-line field (a login's username, a
 search box, an address line) a correction never hides them; in a password, name or email field, or with suggestions off,
 they stay while you type. Chips that arrive while something covers their place (an open toolbar, the voice
 status, the emoji search) are kept and shown when it closes. With TalkBack on, the service's own list stays: from Android 14
