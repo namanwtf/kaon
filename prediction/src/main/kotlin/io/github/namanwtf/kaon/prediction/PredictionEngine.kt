@@ -577,10 +577,16 @@ class PredictionEngine(
      * word instead of 7. Which words may appear is as in 0.1.7: the typed letters are evidence of their own, so a name
      * ("January", "I'm"), an abbreviation or a word of that list typed so far is an ordinary word.
      *
-     * A dictionary with no word pairs and no sentence starters at all (most languages but English and Hinglish) has nothing
-     * to rank by with nothing typed; there the keys a context does not fill show that language's most frequent words, one per
-     * letter, if they are frequent enough ([PredictionConfig.flickFallbackZipf]): the function words ("der", "und", "ich"),
-     * as 0.1.6 did, but not its long tail.
+     * A dictionary with no word pairs and no sentence starters at all (Malay, Filipino; until 0.1.13 all but English and
+     * Hinglish) has nothing to rank by with nothing typed; there the keys a context does not fill show that language's most
+     * frequent words, one per letter, if they are frequent enough ([PredictionConfig.flickFallbackZipf]): the function words
+     * ("der", "und", "ich"), as 0.1.6 did, but not its long tail.
+     *
+     * [topUp] (with nothing typed) fills the keys the context leaves empty in the same way in a language that has word pairs:
+     * its most frequent words, one per letter, below every word the context speaks for, so the keys are never left empty
+     * after a word the pairs know nothing about. [dictionaryPairs] = false reads none of the dictionaries' pairs and sentence
+     * starters (the user's own pairs still count), as for a language that has none: the rule of a language whose table is
+     * newer than the person's setting ("Flick-up words follow the previous word" off, see KdicFlickPredictor).
      *
      * [fillEveryKey] = true is the 0.1.6 rule (the "Fill every key with a word" setting): the best word of every letter, with
      * the pairs and the user's evidence as a bonus and plain frequency everywhere else, so most keys have a word; rare words
@@ -598,6 +604,9 @@ class PredictionEngine(
      * @param fillEveryKey the 0.1.6 rule instead of the contextual one
      * @param capitalise with nothing typed at the start of a sentence: capitalise the words (false where the field or the
      *   settings do not capitalise sentences)
+     * @param dictionaryPairs false: the dictionaries' word pairs and sentence starters are not read (with either rule)
+     * @param topUp with the contextual rule and nothing typed: the most frequent words fill the keys the context leaves empty
+     *   even where the dictionary has word pairs
      */
     fun flickWords(
         typed: String,
@@ -605,9 +614,11 @@ class PredictionEngine(
         atSentenceStart: Boolean = false,
         fillEveryKey: Boolean = false,
         capitalise: Boolean = true,
+        dictionaryPairs: Boolean = true,
+        topUp: Boolean = false,
     ): List<Suggestion> =
-        if (fillEveryKey) flickWordsEveryKey(typed, previousWord, atSentenceStart, capitalise)
-        else contextualFlickWords(typed, previousWord, atSentenceStart, capitalise)
+        if (fillEveryKey) flickWordsEveryKey(typed, previousWord, atSentenceStart, capitalise, dictionaryPairs)
+        else contextualFlickWords(typed, previousWord, atSentenceStart, capitalise, dictionaryPairs, topUp)
 
     /**
      * Words to fill the rest of the strip between words when the word pairs ([nextWords]) know fewer than it has slots: the
@@ -655,7 +666,14 @@ class PredictionEngine(
     private val flickScratch = ThreadLocal.withInitial { FlickScratch(dictionaries, config) }
 
     /** The contextual rule of [flickWords]. */
-    private fun contextualFlickWords(typed: String, previousWord: String?, atSentenceStart: Boolean, capitalise: Boolean): List<Suggestion> {
+    private fun contextualFlickWords(
+        typed: String,
+        previousWord: String?,
+        atSentenceStart: Boolean,
+        capitalise: Boolean,
+        dictionaryPairs: Boolean = true,
+        topUp: Boolean = false,
+    ): List<Suggestion> {
         val composed = nfc(typed)
         if (composed.isNotEmpty() && (!isWordLike(composed) || composed.length > TrieSearch.MAX_DEPTH - 2)) return emptyList()
         val n = composed.length
@@ -663,8 +681,9 @@ class PredictionEngine(
         val prevKey = previousWord?.takeIf { it.isNotBlank() }?.let { normalisePrevious(nfc(it)) }?.takeIf { it.isNotEmpty() }
         // what the pairs are about: the previous word, or "" for the start of a sentence; null when neither is known
         val context: String? = prevKey ?: if (atSentenceStart) "" else null
-        // a language without any pairs or starters: its most frequent words fill the keys a context leaves empty
-        val fallback = n == 0 && !dictionaries[0].hasBigrams
+        // a language without any pairs or starters (or whose pairs are not read, or topped up): its most frequent words fill
+        // the keys a context leaves empty
+        val fallback = n == 0 && (!dictionaryPairs || !dictionaries[0].hasBigrams || topUp)
         if (n == 0 && context == null && !fallback) return emptyList()
         val lowers = Array(dictionaries.size) { composed.lowercase(dictionaries[it].locale) }
         val typedFold = foldString(lowers[0])
@@ -677,7 +696,7 @@ class PredictionEngine(
         // ---- the dictionaries' pairs for this context (or their sentence starters) ----------------------------------
         var dictMass = 0f
         var dictPrefix = 0f
-        if (context != null) for ((i, dict) in dictionaries.withIndex()) {
+        if (context != null && dictionaryPairs) for ((i, dict) in dictionaries.withIndex()) {
             val list = if (context.isEmpty()) dict.sentenceStarters() else dict.followersOf(context.lowercase(dict.locale))
             val scale = if (i == 0) 1f else pow10(-config.secondaryDictionaryPenalty * i)
             for (f in list) {
@@ -780,7 +799,7 @@ class PredictionEngine(
             }
         }
 
-        // ---- a language without pairs: its most frequent words on the keys still empty ------------------------------------
+        // ---- a language without pairs (or topped up): its most frequent words on the keys still empty --------------------
         if (fallback) {
             val dict = dictionaries[0]
             for (b in firstLetterBest[0]) {
@@ -813,7 +832,13 @@ class PredictionEngine(
     }
 
     /** The 0.1.6 rule (the "Fill every key with a word" setting): the best word per letter, frequency where nothing else speaks. */
-    private fun flickWordsEveryKey(typed: String, previousWord: String?, atSentenceStart: Boolean, capitalise: Boolean): List<Suggestion> {
+    private fun flickWordsEveryKey(
+        typed: String,
+        previousWord: String?,
+        atSentenceStart: Boolean,
+        capitalise: Boolean,
+        dictionaryPairs: Boolean = true,
+    ): List<Suggestion> {
         val composed = nfc(typed)
         if (composed.isNotEmpty() && (!isWordLike(composed) || composed.length > TrieSearch.MAX_DEPTH - 2)) return emptyList()
         val n = composed.length
@@ -854,8 +879,8 @@ class PredictionEngine(
             }
         }
         if (session != null) for (c in cands.values) if (c.dict != null) c.score += session.boostFor(c.word)
-        if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, composed)
-        else if (n == 0 && atSentenceStart) addStarterEvidence(cands)
+        if (prevKey != null) addBigramEvidence(cands, prevKey, lowers, composed, dictionaryPairs)
+        else if (n == 0 && atSentenceStart && dictionaryPairs) addStarterEvidence(cands)
 
         // the best word of each next letter. Words that only have their frequency to recommend them must not be far below
         // the best such word of this prefix (the rare abbreviations and names that fill the long tail of a letter), nor
@@ -890,11 +915,12 @@ class PredictionEngine(
     /**
      * Builds ahead what [flickWords] needs for an empty word, so the first flick does not: the table of the best words per
      * first letter (a few milliseconds, once per engine) when the 0.1.6 rule is wanted ([fillEveryKey], also [fillerWords])
-     * or the dictionary has no word pairs (its keys are filled from that table); and the dictionaries' sentence starters.
+     * or the dictionary has no word pairs, or its keys are topped up ([frequentFill]: [flickWords] with `topUp` or without
+     * `dictionaryPairs`), as the keys are filled from that table; and the dictionaries' sentence starters.
      */
-    fun warmUp(fillEveryKey: Boolean = true) {
+    fun warmUp(fillEveryKey: Boolean = true, frequentFill: Boolean = false) {
         for (d in dictionaries) d.sentenceStarters()
-        if (fillEveryKey || !dictionaries[0].hasBigrams) firstLetterBest
+        if (fillEveryKey || frequentFill || !dictionaries[0].hasBigrams) firstLetterBest
     }
 
     private fun addStarterEvidence(cands: HashMap<String, Cand>) {
@@ -1021,11 +1047,11 @@ class PredictionEngine(
         }
     }
 
-    private fun addBigramEvidence(cands: HashMap<String, Cand>, prevKey: String, lowers: Array<String>, typed: String) {
+    private fun addBigramEvidence(cands: HashMap<String, Cand>, prevKey: String, lowers: Array<String>, typed: String, dictionaryPairs: Boolean = true) {
         val typedFold = foldString(lowers[0])
         // dictionary bigrams
         for ((i, dict) in dictionaries.withIndex()) {
-            if (!dict.hasBigrams) continue
+            if (!dict.hasBigrams || !dictionaryPairs) continue
             val penalty = if (i == 0) 0f else config.secondaryDictionaryPenalty * i
             for (f in dict.followersOf(prevKey.lowercase(dict.locale))) {
                 if (typedFold.isEmpty() && UnpromptedWords.blocked(f.word)) continue // with nothing typed: never unprompted

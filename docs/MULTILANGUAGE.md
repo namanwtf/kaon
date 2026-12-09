@@ -102,6 +102,7 @@ counted in Mozilla Common Voice sentences (CC0) and, where those are few, Univer
 the same rules as English (no offensive, sexual or identity word is ever offered unprompted). How they are built, their
 sources and sizes: `tools/dicts/README.md` (step 7b) and `tools/dicts/ngrams/README.md`; what they do on held-out text:
 docs/BENCHMARK.md ("Every language" and "Next-word data per language"). This is data only: the engine reads these tables
-exactly as it reads the English one. So the flick-up words of these languages follow the English rule too: with nothing typed, the
-keys show the followers of the previous word (or the sentence starters), not the most frequent words of the language, which
-only a language without a table (Malay, Filipino) still shows.
+exactly as it reads the English one. With nothing typed, the flick-up keys of these languages show the followers of the previous word
+(or the sentence starters) first and the language's most frequent words on the keys the table leaves empty, so they are
+never empty after a word the table does not know; *Flick-up words follow the previous word* (Settings, Gestures, on by
+default) off fills them exactly as 0.1.13 did (docs/GESTURES.md).

@@ -80,6 +80,8 @@
     <string name="ui_g_hints">Show predicted words on the keys</string>
     <string name="ui_g_hints_summary">A small hint on each letter shows the word a flick up would insert.</string>
     <string name="ui_g_fill_keys">Fill every key with a word</string>
+    <string name="ui_g_follow_previous">Flick-up words follow the previous word</string>
+    <string name="ui_g_follow_previous_summary">Uses each language\'s word pairs to choose the words on the keys, with its most common words on the rest. When off, languages other than English and Hinglish show their most common words, as before.</string>
     <string name="ui_g_fill_keys_summary">Puts a word on every letter key, as before, even where it does not fit the sentence. When off, keys only show words that fit what you are writing.</string>
     <string name="ui_g_undo">Swipe right to bring the word back</string>
     <string name="ui_g_undo_summary">Slide right to put back the last word you deleted by swiping left. Works together with swipe left.</string>

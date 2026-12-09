@@ -76,6 +76,20 @@ class KdicFlickPredictor(
         if (on && !was) built?.let { b -> runInBackground { b.engine.warmUp(fillEveryKey = true) } }
     }
 
+    /**
+     * The "Flick-up words follow the previous word" setting (on by default). The languages that had word pairs in 0.1.13
+     * ([PAIRS_IN_0_1_13]: English, Hinglish) keep their rule either way. The others got a next-word table after 0.1.13: on,
+     * the table picks the words with nothing typed and the keys it leaves empty get the language's most frequent words (as
+     * 0.1.13 filled them), so a key is never left empty after a word the table does not know; off, the table is not read
+     * for flick-up words and the keys are filled exactly as in 0.1.13.
+     */
+    @Volatile
+    private var followPreviousWord = true
+
+    override fun setFollowPreviousWord(on: Boolean) {
+        followPreviousWord = on
+    }
+
     override fun setReadyListener(listener: Runnable?) {
         readyListener = listener
     }
@@ -116,9 +130,11 @@ class KdicFlickPredictor(
         if (parts != null && word.isEmpty()) return emptyList() // "l'" : nothing to complete yet
         val previous = request.previousWords.lastOrNull()?.let { Elision.content(it, lang) }?.takeIf { it.isNotEmpty() }
 
+        val older = lang in PAIRS_IN_0_1_13
         val found = b.engine.flickWords(
             word, previous, atSentenceStart = request.previousWords.isEmpty(), fillEveryKey = fillEveryKey,
             capitalise = request.capitaliseSentenceStart,
+            dictionaryPairs = older || followPreviousWord, topUp = !older && followPreviousWord,
         )
         val out = ArrayList<FlickWord>(found.size + 1)
         for (s in found) {
@@ -205,7 +221,7 @@ class KdicFlickPredictor(
         val user = store.dictionary(lang)
         built?.let { if (it.language == lang && it.dictionary === dictionary && it.user === user) return it }
         val engine = PredictionEngine(listOf(dictionary), user)
-        engine.warmUp(fillEveryKey = fillEveryKey)
+        engine.warmUp(fillEveryKey = fillEveryKey, frequentFill = lang !in PAIRS_IN_0_1_13)
         val b = Built(lang, dictionary, user, engine)
         synchronized(stateLock) { if (gen == generation) built = b }
         b
@@ -213,4 +229,12 @@ class KdicFlickPredictor(
 
     /** One engine is built at a time; [release] never takes it. */
     private val buildLock = Any()
+
+    companion object {
+        /**
+         * The languages whose dictionaries had word pairs in 0.1.13: their flick-up words follow the same rule as then
+         * whatever [setFollowPreviousWord] says (English's table is unchanged; Hinglish's grew).
+         */
+        val PAIRS_IN_0_1_13: Set<String> = setOf("en", "hi-latn")
+    }
 }

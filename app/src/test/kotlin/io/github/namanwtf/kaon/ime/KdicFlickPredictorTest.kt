@@ -42,6 +42,36 @@ class KdicFlickPredictorTest {
     private val mid = listOf("know")
 
     @Test
+    fun followingThePreviousWordUsesTheNewTablesAndTopsUpTheKeysAndOffIsThe0113Fill() {
+        dicts.get("de_qwertz")
+        val on = predictor(NoFlickWords) // the default
+        val off = predictor(NoFlickWords).also { it.setFollowPreviousWord(false) }
+        fun de(previous: List<String>) = request("", previous = previous, language = "de_qwertz")
+        // after a word the German table does not know: the keys are not left empty, they get the 0.1.13 fill
+        val unknownOn = on.predict(de(listOf("zwetschgenbaum")), emptyList())
+        assertTrue(unknownOn.size >= 12, unknownOn.toString())
+        assertEquals(off.predict(de(listOf("zwetschgenbaum")), emptyList()), unknownOn)
+        // after "vielen" the table puts "dank" on d; off, d has the most frequent d word, as in 0.1.13
+        assertEquals("dank", byLetter(on.predict(de(listOf("vielen")), emptyList()))["d"])
+        val vielenOff = byLetter(off.predict(de(listOf("vielen")), emptyList()))
+        assertEquals("der", vielenOff["d"], vielenOff.toString())
+        // the other keys keep a word either way
+        assertTrue(on.predict(de(listOf("vielen")), emptyList()).size >= 12)
+        // and the setting can be turned on again
+        off.setFollowPreviousWord(true)
+        assertEquals("dank", byLetter(off.predict(de(listOf("vielen")), emptyList()))["d"])
+
+        // English (word pairs already in 0.1.13) is the same either way: after a word its table does not know, nothing
+        val enOff = predictor(NoFlickWords).also { it.setFollowPreviousWord(false) }
+        for (previous in listOf(listOf("thank"), listOf("zwxq"), emptyList(), mid)) {
+            for (typed in listOf("", "th")) {
+                assertEquals(on.predict(request(typed, previous = previous), emptyList()), enOff.predict(request(typed, previous = previous), emptyList()), "$previous '$typed'")
+            }
+        }
+        assertEquals(emptyList(), on.predict(request("", previous = listOf("zwxq")), emptyList()))
+    }
+
+    @Test
     fun aTypedPrefixGetsOneWordPerNextLetterThatContinuesIt() {
         dicts.get("en_qwerty")
         val words = predictor().predict(request("th", previous = mid), emptyList())

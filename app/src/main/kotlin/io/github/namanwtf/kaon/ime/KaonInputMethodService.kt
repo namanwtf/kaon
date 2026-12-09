@@ -502,6 +502,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val gc = GestureConfig.from(prefs, profile)
         c.flickWords = gc.predictsWords
         logic.flickPredictor?.setFillEveryKey(prefs.gestureFlickFillEveryKey)
+        logic.flickPredictor?.setFollowPreviousWord(prefs.gestureFlickFollowPrevious)
         // switched on while a field is open: the hints need the engine, which is otherwise only prepared when a field starts
         if (inputViewStarted && !flickWasWanted && c.flickWords && c.suggestions) logic.prepareFlickWords(session.languageId)
         kv.flickHintsVisible = gc.hints

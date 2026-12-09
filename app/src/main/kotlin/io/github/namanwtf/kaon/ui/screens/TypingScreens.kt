@@ -229,6 +229,8 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_g_hints, KaonPrefs::gestureFlickUpHints, summary = R.string.ui_g_hints_summary, enabled = model.read { gestureFlickUp })
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_fill_keys, KaonPrefs::gestureFlickFillEveryKey, summary = R.string.ui_g_fill_keys_summary, enabled = model.read { gestureFlickUp })
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_g_follow_previous, KaonPrefs::gestureFlickFollowPrevious, summary = R.string.ui_g_follow_previous_summary, enabled = model.read { gestureFlickUp })
         }
         // The gesture that can delete by surprise is off by default. It and its undo sit in a group that can be folded away; the
         // group starts open (so nothing that existed is hidden) and remembers what the user chose. The order of the cards is the

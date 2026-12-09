@@ -112,6 +112,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          * gives evidence for it, so some keys stay empty.
          */
         const val GESTURE_FLICK_FILL_EVERY_KEY = "gesture_flick_fill_every_key"
+        const val GESTURE_FLICK_FOLLOW_PREVIOUS = "gesture_flick_follow_previous"
 
         /** Boolean. Gesture: a quick swipe left on the letter keys deletes the previous word. Off by default. */
         const val GESTURE_SWIPE_LEFT_DELETE = "gesture_swipe_left_delete"
@@ -284,7 +285,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
-            DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS, GESTURE_FLICK_FILL_EVERY_KEY,
+            DOUBLE_SPACE_PERIOD, SMART_PUNCTUATION, SWIPE_TYPING, GESTURE_FLICK_UP, GESTURE_FLICK_UP_HINTS, GESTURE_FLICK_FILL_EVERY_KEY, GESTURE_FLICK_FOLLOW_PREVIOUS,
             GESTURE_SWIPE_LEFT_DELETE, GESTURE_SWIPE_DOWN_SYMBOLS, GESTURE_TRACKPAD, GESTURE_TRACKPAD_LONG_PRESS,
             GESTURE_SWIPE_RIGHT_UNDO, GESTURE_SENSITIVITY, GESTURE_DELETE_RUN, FASTER_BACKSPACE, SPACE_BAR_FULL_NAME, INCOGNITO_FORCE, VOICE_KEY, VOICE_LIVE_TEXT, VOICE_AUTO_LANGUAGE, VOICE_USE_ADDON, LONG_PRESS_DELAY_MS,
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
@@ -345,6 +346,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** Off: the flick-up words follow the sentence (0.1.7); on is the 0.1.6 rule, a word on every key. */
         const val GESTURE_FLICK_FILL_EVERY_KEY = false
+        const val GESTURE_FLICK_FOLLOW_PREVIOUS = true
 
         /**
          * Off: a glide from a letter is what people try first on a touch keyboard, and with swipe typing off a quick
@@ -520,6 +522,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var gestureFlickFillEveryKey: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_FLICK_FILL_EVERY_KEY, Defaults.GESTURE_FLICK_FILL_EVERY_KEY)
         set(v) = put(Keys.GESTURE_FLICK_FILL_EVERY_KEY, v)
+    var gestureFlickFollowPrevious: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_FLICK_FOLLOW_PREVIOUS, Defaults.GESTURE_FLICK_FOLLOW_PREVIOUS)
+        set(v) = put(Keys.GESTURE_FLICK_FOLLOW_PREVIOUS, v)
     var gestureSwipeLeftDelete: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_SWIPE_LEFT_DELETE, Defaults.GESTURE_SWIPE_LEFT_DELETE)
         set(v) = put(Keys.GESTURE_SWIPE_LEFT_DELETE, v)

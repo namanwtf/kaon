@@ -79,6 +79,8 @@ class SafeFlickPredictor(private val inner: FlickPredictor) : FlickPredictor, Re
     override fun release() = swallow { inner.release() }
 
     override fun setFillEveryKey(on: Boolean) = swallow { inner.setFillEveryKey(on) }
+
+    override fun setFollowPreviousWord(on: Boolean) = swallow { inner.setFollowPreviousWord(on) }
 }
 
 /** Runs [block]; whatever it throws, an Error included, is dropped. For optional features only. */

@@ -45,6 +45,13 @@ interface FlickPredictor {
      * (the default) for words only where the sentence so far speaks for them. The default implementation ignores it.
      */
     fun setFillEveryKey(on: Boolean) {}
+
+    /**
+     * The "Flick-up words follow the previous word" setting: true (the default) lets the next-word tables of the languages
+     * that got one after 0.1.13 choose the words with nothing typed, the keys they leave empty topped up with the most
+     * frequent words; false is the fill of 0.1.13 for every language. The default implementation ignores it.
+     */
+    fun setFollowPreviousWord(on: Boolean) {}
 }
 
 /** Where the keyboard gets its [FlickPredictor]: the prediction engine's, unless a test or tool replaces [factory]. */

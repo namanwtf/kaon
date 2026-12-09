@@ -375,4 +375,34 @@ class PreferenceCompatibilityTest {
         assertEquals("medium", KaonPrefs.from(context).splitGap)
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.13 for the flick-up words (added, never changed later): key to the default an empty store reads. */
+    private val flickFollow: Map<String, Any> = linkedMapOf(
+        "gesture_flick_follow_previous" to true,
+    )
+
+    @Test
+    fun theFlickFollowKeyIsRegisteredWithItsDefaultAndTheFlickKeysBeforeItKeepTheirs() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in flickFollow.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        assertEquals("gesture_flick_follow_previous", KaonPrefs.Keys.GESTURE_FLICK_FOLLOW_PREVIOUS)
+        assertEquals(flickFollow["gesture_flick_follow_previous"], KaonPrefs.Defaults.GESTURE_FLICK_FOLLOW_PREVIOUS)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.gestureFlickFollowPrevious)
+        // the flick-up switches next to it keep their keys and defaults
+        assertEquals(true, p.gestureFlickUp)
+        assertEquals(true, p.gestureFlickUpHints)
+        assertEquals(false, p.gestureFlickFillEveryKey)
+        p.gestureFlickFollowPrevious = false
+        assertEquals(false, KaonPrefs.from(context).gestureFlickFollowPrevious, "the user's own choice is kept")
+        assertEquals(false, file.getBoolean("gesture_flick_follow_previous", true))
+        file.edit().clear().commit()
+    }
 }
