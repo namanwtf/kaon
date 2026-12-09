@@ -194,10 +194,15 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         if (!known) adoptInner()
         val restoreS = selS
         val restoreE = selE
+        val restoreOwn = ownSelection
         replaying = true
         var ok = true
+        var finished = false
         inner.beginBatchEdit()
         try {
+            // a composing span in the field (the app's own, or one the keyboard was not told of) would take the text put in
+            // instead of the selection checked: it is ended first (one call per undo, none per key)
+            finishComposingText()
             val order = if (forward) entry.edits.indices else entry.edits.indices.reversed()
             var done = 0
             for (i in order) {
@@ -212,19 +217,27 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
                 done++
             }
             if (!ok) {
-                // a later edit's check failed: the ones already made are taken back, newest first, so the text is as it was
+                // a later edit's check failed: the ones already made are taken back, newest first, so the text is as it was.
+                // Each only where what it put is there as it was put (a field may have cut it short or changed it): else the
+                // text is left as it is, never a character of the user's taken
                 for (i in order.take(done).reversed()) {
                     val e = entry.edits[i]
                     val expect = if (forward) e.removed else e.inserted
                     val put = if (forward) e.inserted else e.removed
-                    if (!setSelection(e.at, e.at + put.length)) break
+                    if (!placedAsPut(e, put)) break
                     commitText(expect)
                 }
-                if (restoreS >= 0 && restoreE >= 0) setSelection(restoreS, restoreE)
+                if (restoreS >= 0 && restoreE >= 0) {
+                    setSelection(restoreS, restoreE)
+                    ownSelection = restoreOwn
+                }
             }
+            finished = true
         } finally {
             inner.endBatchEdit()
             replaying = false
+            // a field that failed partway (an exception): what the history holds can no longer be trusted
+            if (!finished) clear()
         }
         if (!ok) {
             clear()
@@ -235,6 +248,21 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         undoChars += if (forward) entry.chars else -entry.chars
         onChange?.invoke()
         return true
+    }
+
+    /**
+     * Selects what [e] put ([put], from [Edit.at]) to take it back, and checks it is there exactly: the selected text is
+     * [put] (or, for nothing put, the caret is where it was put), with the edit's context before it.
+     */
+    private fun placedAsPut(e: Edit, put: String): Boolean {
+        val at = e.at
+        if (at < 0 || !setSelection(at, at + put.length)) return false
+        if (put.isNotEmpty()) {
+            if (inner.selectedText()?.toString() != put) return false
+        } else if (e.context.isEmpty() && at > 0) {
+            return false
+        }
+        return e.context.isEmpty() || inner.textBefore(e.context.length).toString() == e.context
     }
 
     /**
@@ -636,7 +664,8 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         val context = contextBefore(at)
         // the field keeps its selection between the two: the text after the tail and the selected text are what the two
         // edits are checked against (read only when there is a selection or a tail; otherwise as for any deletion)
-        val selected = textOf(selS, selE)
+        // (only a selection known already or short enough to be worth one read: the edits around a long one are not put back)
+        val selected = if (selE - selS <= SELECTION_READ || (selText != null && selE - selS == selText?.length)) textOf(selS, selE) else null
         val tailContext = if (selected != null) (contextBefore(selS) + selected).takeLast(CONTEXT) else ""
         inner.deleteSurroundingText(before, after)
         if (head == null) {
@@ -1007,6 +1036,9 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
         /** Characters kept over all entries (removed and inserted text); the oldest entries go first. */
         const val MAX_CHARS = 20_000
+
+        /** The longest selection read to check the text deleted around it ([deleteSurroundingText]). */
+        private const val SELECTION_READ = 64
 
         /** A typing step adds at most this many characters (more is a word put in at once: an entry of its own). */
         private const val TYPING_STEP = 2

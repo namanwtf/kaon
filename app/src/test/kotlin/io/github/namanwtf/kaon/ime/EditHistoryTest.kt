@@ -4,6 +4,7 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -399,6 +400,64 @@ class EditHistoryTest {
         assertFalse(logic.undo())
         assertEquals("bbbbbbbbbbzz", ed.text.toString(), "the place already put back is taken away again: ${ed.dump()}")
         assertFalse(logic.canUndo())
+    }
+
+    @Test
+    fun aFieldThatCutsShortWhatIsPutBackNeverLosesTheUsersText() {
+        val start = "aaa bbbbbbbbbb ccc"
+        val (ed, h) = field(start)
+        logic.onSelectionUpdate(start.length, start.length, -1, -1)
+        h.setSelection(4, 14)
+        h.beginBatchEdit()
+        h.deleteSurroundingText(4, 4)
+        h.endBatchEdit()
+        ed.text.append("zz") // the app adds text: the second place's check fails
+        ed.maxLength = ed.text.length // and the field takes nothing more (a length limit)
+        assertFalse(logic.undo())
+        // the first place's text was cut to nothing: what sits there is the user's, and it stays
+        assertEquals("bbbbbbbbbbzz", ed.text.toString(), ed.dump())
+        assertFalse(logic.canUndo())
+    }
+
+    @Test
+    fun aFieldThatReformatsWhatIsPutBackNeverLosesTheUsersText() {
+        val start = "aaa bbbbbbbbbb ccc"
+        val (ed, h) = field(start)
+        logic.onSelectionUpdate(start.length, start.length, -1, -1)
+        h.setSelection(4, 14)
+        h.beginBatchEdit()
+        h.deleteSurroundingText(4, 4)
+        h.endBatchEdit()
+        ed.text.append("zz")
+        ed.transform = { it.uppercase() } // the field rewrites what is put in
+        assertFalse(logic.undo())
+        // not what was put back: left as it is, and nothing of the user's text is taken with it
+        assertEquals("AAA bbbbbbbbbbzz", ed.text.toString(), ed.dump())
+    }
+
+    @Test
+    fun anUndoThatFailsPartwayForgetsTheHistory() {
+        val (ed, h) = field()
+        type("one two ")
+        assertTrue(h.canUndo())
+        ed.failNextCommit = true
+        assertFailsWith<IllegalStateException> { h.undo() }
+        assertFalse(h.canUndo(), "what it holds can no longer be trusted")
+        assertFalse(h.canRedo())
+    }
+
+    @Test
+    fun aComposingSpanOfTheAppsIsNotWhatAnUndoReplaces() {
+        val (ed, _) = field("hello world ", p = noSuggestions)
+        logic.onSelectionUpdate(12, 12, -1, -1)
+        type("hi ")
+        assertEquals("hello world hi |", ed.dump())
+        // the app marks "hello" as composing itself and says so; its setSelection keeps the span, as Android's does
+        ed.keepsComposingOnSetSelection = true
+        ed.appComposes(0, 5)
+        logic.onSelectionUpdate(15, 15, 0, 5)
+        assertTrue(logic.undo(), ed.dump())
+        assertEquals("hello world ", ed.text.toString(), "the word typed is taken back, not the app's span")
     }
 
     @Test
