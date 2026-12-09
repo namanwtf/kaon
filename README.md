@@ -116,8 +116,9 @@ shortcuts, above, are on.
 
 Each key can show a word that fits the sentence. **Flick up** on the key to type it, or flick a long way toward the
 suggestion bar with your thumb; the word rises above the key while your finger is down, and sliding back cancels.
-**Slide left from backspace** to delete one word per key you cross. **Swipe down** on a key for its number or symbol, and
-**drag the space bar** to move the cursor. Swipe left to delete a word is there too, off until you switch it on.
+**Slide left from backspace** to delete one word per key you cross. **Swipe down** on a key for its number or symbol (the
+small numbers on the top row are hidden unless you switch on *Show numbers on the top row*), and **drag the space bar** to move
+the cursor. Swipe left to delete a word is there too, off until you switch it on.
 **Swipe typing** with Kaon's own open-source engine is off by default and opt-in: Settings, Gestures and swipe typing.
 Put a second finger down while you drag the space bar (or hold shift and drag it) to **select text** instead.
 Every gesture has its own switch, and *Gesture sensitivity* makes them lighter or firmer. Details: [docs/GESTURES.md](docs/GESTURES.md).

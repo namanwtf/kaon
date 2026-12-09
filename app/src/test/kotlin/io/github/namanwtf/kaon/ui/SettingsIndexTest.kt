@@ -183,6 +183,17 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun theDigitsOnTheTopRowAreFoundByWhatPeopleCallThem() {
+        for (q in listOf("numbers on keys", "small numbers", "hide numbers", "top row numbers", "digits on keys")) {
+            assertTrue("Show numbers on the top row" in titles(q).take(3), "$q: ${titles(q)}")
+        }
+        assertEquals("Show numbers on the top row", titles("show numbers on the top row").first())
+        // and the number row is still found by its own words
+        assertTrue("Number row" in titles("digits"))
+        assertEquals("Number row", titles("number row").first())
+    }
+
+    @Test
     fun theCurrentNamesStillFindThemselvesFirst() {
         for (e in SettingsRegistry.entries.filter { it.searchable && offeredByThisBuild(it, context) }) {
             val title = context.getString(e.title)

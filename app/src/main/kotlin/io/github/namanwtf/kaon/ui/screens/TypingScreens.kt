@@ -100,6 +100,9 @@ fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () 
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_number_row, KaonPrefs::numberRow, summary = R.string.ui_number_row_summary)
             RowDivider()
+            // the digits in the corners of the top row: there are none while the number row is shown, so dimmed then
+            PrefSwitchRow(model, R.string.ui_top_row_numbers, KaonPrefs::topRowNumberHints, summary = R.string.ui_top_row_numbers_summary, enabled = model.read { !numberRow })
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_key_preview, KaonPrefs::keyPreview, summary = R.string.ui_key_preview_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_faster_backspace, KaonPrefs::fasterBackspace, summary = R.string.ui_faster_backspace_summary)

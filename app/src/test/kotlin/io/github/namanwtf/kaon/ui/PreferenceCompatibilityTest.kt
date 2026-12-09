@@ -692,4 +692,41 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("translit_space", false))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.24 for the digits in the corners of the top row (added, never changed later): key to the default an empty store reads. */
+    private val topRow0124: Map<String, Any> = linkedMapOf(
+        "top_row_number_hints" to false,
+    )
+
+    @Test
+    fun theTopRowNumbersKeyIsRegisteredOffByDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123)
+        for (key in topRow0124.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("top_row_number_hints", KaonPrefs.Keys.TOP_ROW_NUMBER_HINTS)
+        assertEquals(topRow0124["top_row_number_hints"], KaonPrefs.Defaults.TOP_ROW_NUMBER_HINTS)
+        val p = KaonPrefs.from(context)
+        assertEquals(false, p.topRowNumberHints, "the digits are not drawn unless the user asks for them")
+        // the settings that act on the same digits keep their keys and defaults: the number row, the swipe down, the long press
+        assertEquals(v015["number_row"], p.numberRow)
+        assertEquals(v015["gesture_swipe_down_symbols"], p.gestureSwipeDownSymbols)
+        assertEquals(v015["long_press_delay_ms"], p.longPressDelayMs)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(!file.contains("top_row_number_hints"), "nothing is written for a user who never chose")
+        file.edit().putBoolean("top_row_number_hints", true).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(true, q.topRowNumberHints, "the user's own choice is kept")
+        p.topRowNumberHints = false
+        assertEquals(false, file.getBoolean("top_row_number_hints", true))
+        file.edit().clear().commit()
+    }
 }

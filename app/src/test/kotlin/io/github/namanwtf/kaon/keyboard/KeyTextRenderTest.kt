@@ -61,7 +61,7 @@ class KeyTextRenderTest {
         Size("inner screen landscape, full 900 dp (no boost)", 900f, 420, 1.0f, 1.0f),
     )
 
-    private fun viewFor(s: Size, percent: Int = 100, layoutId: String? = null, onlyEvery: Int = 1): Pair<KeyboardView, Context> {
+    private fun viewFor(s: Size, percent: Int = 100, layoutId: String? = null, onlyEvery: Int = 1, digits: Boolean = true): Pair<KeyboardView, Context> {
         val layout = if (layoutId == null) this.layout else SwipeTestSupport.repo.resolve(layoutId, LayerKind.LETTERS, FieldVariant.TEXT, false)
         val words = scriptWords[layoutId] ?: this.words
         val cfg = Configuration(base.resources.configuration).apply { densityDpi = s.densityDpi; fontScale = s.fontScale }
@@ -72,6 +72,8 @@ class KeyTextRenderTest {
             heightPixels = ((if (s.widthDp > 700f) 560f else 820f) * density).toInt()
         }
         val v = KeyboardView(ctx)
+        // the digits in the corners of the top row drawn (as in 0.1.24): the letters and the words are checked against them
+        v.digitHintsVisible = digits
         v.heightPercent = percent
         v.setRowBoost(s.boost)
         v.setLayout(layout)
@@ -116,6 +118,27 @@ class KeyTextRenderTest {
             report.append("%-12s %-52s @%3d%%: key %.1f x %.1f dp, %d of %d hints drawn\n".format(id ?: "en_qwerty", s.name, percent, v.keyWidthPx() / d, rowDp, shown / 3, keys / 3))
         }
         println("KEYTEXT\n$report")
+    }
+
+    @Test fun withTheTopRowDigitsHiddenNothingTouchesEitherAndTheWordsDoNotMove() {
+        // "Show numbers on the top row" off (the default): the digit is not drawn, and the words are where they were with it
+        for (s in listOf(sizes[0], sizes[4], sizes[5], sizes[7])) for (percent in listOf(60, 100, 150)) {
+            val (shown, _) = viewFor(s, percent)
+            val (hidden, _) = viewFor(s, percent, digits = false)
+            val lay = hidden.currentLayout!!
+            val letter = RectF(); val digit = RectF(); val hint = RectF(); val shownHint = RectF(); val key = android.graphics.Rect()
+            for (state in ShiftState.entries) for (i in lay.keys.indices) {
+                if (lay.keys[i].type != KeyType.LETTER) continue
+                val where = "${s.name} @$percent% key '${lay.keys[i].text}' $state"
+                assertTrue(hidden.keyTextBounds(i, state, letter, digit, hint))
+                shown.keyTextBounds(i, state, RectF(), RectF(), shownHint)
+                hidden.keyRect(i, key)
+                assertTrue(digit.isEmpty, "no digit drawn: $where")
+                assertTrue(!intersects(letter, hint), "letter and hint touch: $where")
+                assertTrue(letter.top >= key.top && letter.bottom <= key.bottom, "the letter leaves its key: $where")
+                assertEquals(shownHint, hint, "the word is drawn where it was with the digit: $where")
+            }
+        }
     }
 
     @Test fun lettersOnKeysWithoutAWordStayExactlyWhereTheyWereWithoutHints() {

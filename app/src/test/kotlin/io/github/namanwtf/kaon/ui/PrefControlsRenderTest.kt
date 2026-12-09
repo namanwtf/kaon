@@ -9,7 +9,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.components.SettingAnchored
@@ -184,6 +190,32 @@ class PrefControlsRenderTest {
             if (rule.onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()) missing += "${e.id}: '$text' on ${e.route}"
         }
         assertTrue(missing.isEmpty(), "the jump to these rows would find nothing: $missing")
+    }
+
+    /** "Show numbers on the top row": off at first, a click stores it, and dimmed (not hidden) while the number row is on. */
+    @Test
+    fun theTopRowNumbersSwitchIsOffAtFirstAndDimmedWhileTheNumberRowIsOn() {
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_top_row_numbers)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label)
+        rule.onNode(row).performScrollTo().assertIsOff().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.topRowNumberHints, "the click is stored")
+        rule.onNode(row).assertIsOn()
+        // the number row has the digits: there are none in the corners to show, so the switch is dimmed and keeps its value
+        prefs.numberRow = true
+        rule.waitForIdle()
+        rule.onNode(row).assertIsNotEnabled().assertIsOn()
+        prefs.numberRow = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsEnabled()
+        // the row comes right under the number row
+        val numberRow = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_number_row)))
+            .fetchSemanticsNode().boundsInRoot
+        val topRow = rule.onNode(row).fetchSemanticsNode().boundsInRoot
+        assertTrue(topRow.top >= numberRow.bottom - 1f && topRow.top - numberRow.bottom < numberRow.height, "under the number row: $numberRow, $topRow")
     }
 
     /** A page is a row somewhere: on Home, or a link inside another screen. */

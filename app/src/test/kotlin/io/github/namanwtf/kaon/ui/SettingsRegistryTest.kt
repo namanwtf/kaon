@@ -127,6 +127,20 @@ class SettingsRegistryTest {
         }
     }
 
+    @Test
+    fun theTopRowNumbersSitNextToTheNumberRowOnTheTypingScreen() {
+        val e = assertNotNull(SettingsRegistry.byId("typing.top_row_numbers"), "the top row numbers have no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        assertEquals(Route.TYPING, e.route)
+        assertEquals(KaonPrefs.Keys.TOP_ROW_NUMBER_HINTS, e.prefKey)
+        assertEquals("Show numbers on the top row", context.getString(e.title))
+        // dimmed while the number row is on, never hidden: no switch reveals it and no folded group holds it
+        assertEquals(null, e.revealedBy)
+        assertEquals(null, e.group)
+        val ids = entries.map { it.id }
+        assertEquals(ids.indexOf("typing.number_row") + 1, ids.indexOf("typing.top_row_numbers"), "right after the number row")
+    }
+
     // ---- the registry files ----
 
     private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()

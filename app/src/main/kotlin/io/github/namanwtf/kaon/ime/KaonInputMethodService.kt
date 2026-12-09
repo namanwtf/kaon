@@ -708,6 +708,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // switched on while a field is open: the hints need the engine, which is otherwise only prepared when a field starts
         if (inputViewStarted && !flickWasWanted && c.flickWords && c.suggestions) logic.prepareFlickWords(session.languageId)
         kv.flickHintsVisible = gc.hints
+        // the digits in the corners of the top row: drawn or not, a swipe down and a long press type them all the same
+        kv.digitHintsVisible = prefs.topRowNumberHints
         gestures?.config = gc
         applySpaceBar(kv)
 
