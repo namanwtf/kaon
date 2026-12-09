@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.23
+
+Swipe typing matches a little more sharply, most of all in Hinglish, Finnish, Arabic and Hebrew. Everything that worked in
+0.1.22 still works, and one new setting, on by default, brings back 0.1.22's swipe matching exactly. Nothing is sent
+anywhere. As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by the emulators in CI,
+and by typing tests on a computer.
+
+### Changed
+
+- **A doubled letter no longer wins a swipe on length alone.** A swipe draws "son" and "soon" the same way, but the longer
+  spelling used to score higher for the letter the finger never draws. Now a doubled letter counts once, so the more common
+  word wins: "kam" and "kuch" in Hinglish, "son" in English.
+- **The sentence so far can settle a close call between two swiped words** a little more often.
+- **New setting:** Settings › Gestures and swipe, "Sharper swipe matching" (on). Turn it off to get 0.1.22's swipe matching
+  exactly. It is dimmed while swipe typing is off.
+
+### Measured (docs/BENCHMARK.md)
+
+- Real swipes by people (FUTO test split, English, 16 719 swipes): right first 89.1 % → 89.3 % with the sentence, 88.8 % →
+  88.9 % without; under 3 ms per swipe, as before.
+- Made-up swipes, 10 000 words: Hinglish 72.6 % → 74.6 %, English 89.1 % → 89.4 %. Words the tuning never saw: Hinglish
+  86.1 % → 89.8 %.
+- 2 000 most common words per language: Finnish 82.1 % → 86.1 %, Arabic 66.7 % → 69.1 %, Hebrew 81.4 % → 83.1 %; every
+  other language up or within 0.1.
+
+### Known limits
+
+- English is about even. Words weighted by how often they are used come out 0.2 points lower (96.1 % → 95.9 %), and on
+  people's real swipes, words with a doubled letter are right first 81.8 % of the time against 83.1 % before.
+- A word you have typed yourself, such as "wk", can now beat "week" more easily on the same swipe.
+- The two parts share the one setting; they cannot be turned off separately.
+- How it feels on your phone still needs your phone.
+
 ## 0.1.22
 
 Words you type right after the keyboard opens or after switching layout are now learned. Everything that worked in 0.1.21
