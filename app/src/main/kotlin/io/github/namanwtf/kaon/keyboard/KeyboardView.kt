@@ -88,6 +88,24 @@ class KeyboardView(context: Context) : View(context) {
     var keyPreviewEnabled = true
     var longPressDelayMs = 350L
 
+    /** "Key label size" in percent (80..140): letters, digits, hint words, popups and previews scale with it; 100 is 0.1.13. */
+    var labelSizePercent = 100
+        set(value) {
+            val v = value.coerceIn(LabelSize.MIN, LabelSize.MAX)
+            if (field != v) {
+                field = v
+                needsRelayout = true
+                requestLayout()
+                invalidate()
+            }
+        }
+
+    /**
+     * The lighter keyboard ([LightMode]): nothing animates (the keys and hints change at once, the flick cue does not rise, no
+     * swipe trail, a still mic halo and no spinner).
+     */
+    var lightMode = false
+
     /** "Faster held backspace": a gentler start that speeds up over about two seconds. Off: the pacing the key has always had. */
     var fasterBackspace = false
 
@@ -516,7 +534,7 @@ class KeyboardView(context: Context) : View(context) {
     /** Applies [newTheme]; with [animate] the colours fade over a fifth of a second. */
     fun setTheme(newTheme: KeyboardTheme, animate: Boolean) {
         themeAnimator.cancel()
-        if (!animate || !isAttachedToWindow || newTheme == theme) {
+        if (!animate || lightMode || !isAttachedToWindow || newTheme == theme) {
             themeTo = newTheme
             applyTheme(newTheme)
             return
@@ -702,7 +720,7 @@ class KeyboardView(context: Context) : View(context) {
         hysteresis = rowHeight * 0.22f
         swipeSlop = maxOf(rowHeight * 0.9f, SWIPE_SLOP_TOUCH_SLOPS * touchSlop)
         longPressSlop = maxOf(rowHeight * 0.45f, 2f * touchSlop)
-        baseTextSize = rowHeight * 0.40f
+        baseTextSize = LabelSize.letterSize(rowHeight, labelSizePercent)
         cornerRadius = theme.cornerRadiusFraction * (rowHeight - vGap)
         computeTextSizes(l)
         computeTextPlan()
@@ -861,6 +879,21 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun fitSize(label: String, type: KeyType, maxWidth: Float): Float {
         if (label.isEmpty()) return 0f
+        var size = fitAdvance(label, type, maxWidth)
+        // then, above 100 %, the ink: a vowel sign or virama on its own ("ू", "्") is drawn around a small advance and reaches
+        // past it at a bigger letter size. At 100 % (and below) every label keeps the size of 0.1.13
+        if (labelSizePercent <= 100) return size
+        textPaint.textSize = size
+        var guard = 0
+        while (inkHalfWidth(label) * 2f > maxWidth && guard++ < 8) {
+            size *= 0.9f
+            textPaint.textSize = size
+        }
+        return size
+    }
+
+    /** The size of 0.1.13: the label's advance fits [maxWidth]. */
+    private fun fitAdvance(label: String, type: KeyType, maxWidth: Float): Float {
         var size = when (type) {
             KeyType.LAYER_SWITCH -> baseTextSize * 0.78f
             KeyType.ENTER -> baseTextSize * 0.8f
@@ -873,6 +906,22 @@ class KeyboardView(context: Context) : View(context) {
             textPaint.textSize = size
         }
         return size
+    }
+
+    /** How far the label's ink reaches from its centre, drawn centred on its advance as the keys draw it, at the paint's size. */
+    private fun inkHalfWidth(label: String): Float {
+        textPaint.getTextBounds(label, 0, label.length, inkRect)
+        val half = textPaint.measureText(label) / 2f
+        return maxOf(half - inkRect.left, inkRect.right - half)
+    }
+
+    /** For tests: the size of key [i]'s label ([upper] when shifted), and what the advance alone (0.1.13) would make it. */
+    internal fun labelSizeForTest(i: Int, upper: Boolean): Pair<Float, Float> {
+        val k = layout!!.keys[i]
+        val label = if (upper) k.shiftedLabel else k.label
+        textPaint.typeface = typeface
+        val advance = if (label.isEmpty()) 0f else fitAdvance(label, k.type, geometry.keyWidth(i) * 0.84f)
+        return (if (upper) sizeUpper[i] else sizeLower[i]) to advance
     }
 
     private fun publishLetterKeys() {
@@ -909,6 +958,48 @@ class KeyboardView(context: Context) : View(context) {
     private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
+    }
+
+    /** The word a swipe in progress would type, above the finger ("Show the word as you swipe"); set by the swipe host. */
+    private val swipeBubble = SwipeWordBubble()
+
+    /** The word shown above the finger (for tests), or null. */
+    internal val swipePreviewWord: String? get() = swipeBubble.word
+
+    /** Where the word above the finger is drawn (for tests), and whether it went below the finger. */
+    internal val swipePreviewBounds: android.graphics.RectF get() = swipeBubble.bounds
+    internal val swipePreviewBelow: Boolean get() = swipeBubble.below
+
+    /**
+     * Shows [word] above the finger while a swipe is under way; null hides it. A word that arrives after the finger lifted is
+     * not shown.
+     */
+    fun showSwipePreview(word: String?) {
+        val w = word?.takeIf { swipeUnderWayAny() }
+        if (swipeBubble.visible) invalidateBubble()
+        if (swipeBubble.set(w)) placeBubble()
+    }
+
+    private fun swipeUnderWayAny(): Boolean {
+        for (o in trackers) if (o.active && o.swipeCandidate && o.swiping) return true
+        return false
+    }
+
+    private fun placeBubble() {
+        if (!swipeBubble.visible || trailSize == 0) return
+        val last = (trailFirst + trailSize - 1) % TRAIL_CAPACITY
+        swipeBubble.place(trailX[last], trailY[last], baseTextSize * 1.05f, textPaint.typeface, density, rowHeight * 1.0f, 0f, width.toFloat(), -top.toFloat() + 2f * density)
+        invalidateBubble()
+    }
+
+    private fun invalidateBubble() {
+        val b = swipeBubble.bounds
+        if (!b.isEmpty) invalidateRect(b.left, b.top, b.right, b.bottom)
+    }
+
+    private fun hideBubble() {
+        if (swipeBubble.visible) invalidateBubble()
+        swipeBubble.set(null)
     }
 
     /** Points of the trail right now (for tests). */
@@ -1064,6 +1155,7 @@ class KeyboardView(context: Context) : View(context) {
         }
         if (handed != OneHandedMode.OFF) drawSideButton(canvas)
         if (trailVisible) drawTrail(canvas)
+        if (swipeBubble.visible) swipeBubble.draw(canvas, theme.previewFill, theme.previewText)
         drawOverlays(canvas, l, shifted)
         drawCue(canvas)
     }
@@ -1192,8 +1284,8 @@ class KeyboardView(context: Context) : View(context) {
      * microphone in a warm colour, with a slash when the add-on is missing or not trusted.
      */
     private fun drawMic(c: Canvas, cx: Float, cy: Float, keyWidth: Float, keyHeight: Float) {
-        val half = minOf(rowHeight * 0.46f, keyWidth * 0.6f) * 0.5f
-        val animated = ValueAnimator.areAnimatorsEnabled()
+        val half = minOf(rowHeight * 0.46f * LabelSize.iconScale(labelSizePercent), keyWidth * 0.6f) * 0.5f
+        val animated = ValueAnimator.areAnimatorsEnabled() && !lightMode
         when (micPhase) {
             DictationPhase.LISTENING -> {
                 val level = if (animated) micLevelShown else 0.35f
@@ -1204,7 +1296,17 @@ class KeyboardView(context: Context) : View(context) {
                 drawMicIcon(c, cx, cy, half, theme.accentKeyText)
             }
             DictationPhase.CONNECTING -> drawMicIcon(c, cx, cy, half, theme.accentKeyText)
-            DictationPhase.WORKING -> {
+            // the lighter keyboard: a still microphone in a still ring, not a spinner stopped mid-turn
+            DictationPhase.WORKING -> if (lightMode) {
+                micArc.set(cx - half * 0.85f, cy - half * 0.85f, cx + half * 0.85f, cy + half * 0.85f)
+                keyPaint.style = Paint.Style.STROKE
+                keyPaint.strokeWidth = maxOf(2f * density, half * 0.2f)
+                keyPaint.color = withAlpha(theme.accentKeyText, 0.28f)
+                c.drawArc(micArc, 0f, 360f, false, keyPaint)
+                keyPaint.style = Paint.Style.FILL
+                keyPaint.strokeWidth = 0f
+                drawMicIcon(c, cx, cy, half * 0.7f, theme.accentKeyText)
+            } else {
                 val sweep = 110f
                 val start = if (animated) (SystemClock.uptimeMillis() % SPIN_PERIOD_MS) * 360f / SPIN_PERIOD_MS else 0f
                 micArc.set(cx - half * 0.85f, cy - half * 0.85f, cx + half * 0.85f, cy + half * 0.85f)
@@ -1247,7 +1349,7 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun drawIcon(c: Canvas, icon: Drawable, cx: Float, cy: Float, keyWidth: Float) {
-        val half = (minOf(rowHeight * 0.46f, keyWidth * 0.6f) * 0.5f).toInt()
+        val half = (minOf(rowHeight * 0.46f * LabelSize.iconScale(labelSizePercent), keyWidth * 0.6f) * 0.5f).toInt()
         icon.setBounds(cx.toInt() - half, cy.toInt() - half, cx.toInt() + half, cy.toInt() + half)
         icon.draw(c)
     }
@@ -1557,7 +1659,7 @@ class KeyboardView(context: Context) : View(context) {
             if (host != null && host.isEnabled()) {
                 t.swipeCandidate = true
                 clearTrail()
-                host.onStrokeStart(swipeX(x, y), y, time)
+                host.onStrokeStart(swipeX(x, y), y, time, shift.isUpperCase, shift.state == ShiftState.LOCKED)
                 trailAdd(x, y)
             }
         }
@@ -1680,7 +1782,7 @@ class KeyboardView(context: Context) : View(context) {
                 val dy = y - t.downY
                 if (dx * dx + dy * dy > swipeSlop * swipeSlop) {
                     t.swiping = true
-                    trailShown = true
+                    trailShown = !lightMode
                     startAnimation()
                     releaseVisuals(t)
                 }
@@ -1724,10 +1826,14 @@ class KeyboardView(context: Context) : View(context) {
         swipeHost?.onStrokePoint(swipeX(x, y), y, time)
         // a pause longer than the trail's life empties it (and stops it); the next movement of a swipe in progress brings it back
         if (t.swiping && !trailShown) {
-            trailShown = true
+            trailShown = !lightMode
             startAnimation()
         }
         trailAdd(x, y)
+        if (swipeBubble.visible) {
+            invalidateBubble()
+            placeBubble()
+        }
     }
 
     /** A stroke's x as swipe typing sees it: on the whole keyboard (a split keyboard's gap closed up). No allocation. */
@@ -1739,6 +1845,7 @@ class KeyboardView(context: Context) : View(context) {
             t.swipeCandidate = false
             t.swiping = false
             clearTrail()
+            hideBubble()
             swipeHost?.onStrokeCancel()
         }
     }
@@ -1773,7 +1880,8 @@ class KeyboardView(context: Context) : View(context) {
                 t.longPressFired -> {} // the long press already did its job (the language picker opened)
                 t.swiping -> {
                     trailAdd(x, y)
-                    val consumed = swipeHost?.onStrokeEnd(swipeX(x, y), y, time, shift.isUpperCase) == true
+                    hideBubble()
+                    val consumed = swipeHost?.onStrokeEnd(swipeX(x, y), y, time, shift.isUpperCase, shift.state == ShiftState.LOCKED) == true
                     t.swipeCandidate = false
                     t.swiping = false
                     if (!consumed) {
@@ -1978,6 +2086,9 @@ class KeyboardView(context: Context) : View(context) {
     internal val flickCueWord: String? get() = if (cueKey >= 0) cueWord else null
     internal val flickCueKey: Int get() = cueKey
 
+    /** Whether the cue is still rising into place (never on the lighter keyboard). For tests. */
+    internal val flickCueRising: Boolean get() = cueKey >= 0 && cueStart != 0L
+
     /** Shows, updates or hides the cue for pointer [t]: it follows what the interpreter says a lift would do, and the word on offer. */
     private fun updateCue(t: Tracker, atMs: Long = sample.timeMs) {
         sample.timeMs = atMs
@@ -2056,7 +2167,8 @@ class KeyboardView(context: Context) : View(context) {
         }
         cueKey = k
         cueWord = word
-        cueStart = SystemClock.uptimeMillis().coerceAtLeast(1L)
+        // the lighter keyboard: the cue is where it ends at once, without rising
+        cueStart = if (lightMode) 0L else SystemClock.uptimeMillis().coerceAtLeast(1L)
         // a finger that rests sends no more samples: the cue ends by itself when the stroke has lasted too long to be a flick
         removeCallbacks(cueExpire)
         val deadline = touchInterpreter.flickCueDeadline(sample)
@@ -2120,7 +2232,8 @@ class KeyboardView(context: Context) : View(context) {
 
     private fun stepAnimations() {
         val now = SystemClock.uptimeMillis()
-        val dt = (now - lastFrameMs).coerceIn(1L, 64L).toFloat()
+        // the lighter keyboard: every fade ends in the frame it starts
+        val dt = if (lightMode) LIGHT_STEP_MS else (now - lastFrameMs).coerceIn(1L, 64L).toFloat()
         lastFrameMs = now
         var more = false
         val n = minOf(geometry.keyCount, pressCount.size)
@@ -2152,7 +2265,7 @@ class KeyboardView(context: Context) : View(context) {
     private fun stepMic(now: Long): Boolean {
         val k = micKeyIndex
         if (k < 0 || (micPhase != DictationPhase.LISTENING && micPhase != DictationPhase.WORKING)) return false
-        if (!isShown || windowVisibility != VISIBLE || !ValueAnimator.areAnimatorsEnabled()) return false
+        if (lightMode || !isShown || windowVisibility != VISIBLE || !ValueAnimator.areAnimatorsEnabled()) return false
         if (micPhase == DictationPhase.LISTENING) {
             // ease towards the latest level; the level itself fades between the add-on's reports (about 8 a second)
             val dt = (now - lastMicFrameMs).coerceIn(1L, 100L)
@@ -2508,6 +2621,9 @@ class KeyboardView(context: Context) : View(context) {
 
     companion object {
         const val MAX_POINTERS = 10
+
+        /** One animation step of the lighter keyboard: longer than every fade, so each one ends at once. */
+        private const val LIGHT_STEP_MS = 10_000f
 
         /** Custom accessibility action of the delete key: delete the previous word. */
         const val ACTION_DELETE_WORD = 0x4B_0001

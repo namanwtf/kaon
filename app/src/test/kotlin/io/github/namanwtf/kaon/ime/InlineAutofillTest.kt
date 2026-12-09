@@ -209,7 +209,7 @@ class InlineAutofillTest {
     fun chipsGoOverTheSuggestionsAndTheKeyboardsViewsKeepTheirPlaces() {
         startService()
         field()
-        assertEquals(3, root.childCount, "no row until chips first arrive")
+        assertEquals(4, root.childCount, "no row until chips first arrive (the strip, the keys, the emoji panel, the editing keys)")
         assertTrue(service.autofill.show(listOf(chip(), chip())))
         idle()
         layout()
@@ -217,10 +217,11 @@ class InlineAutofillTest {
         assertTrue(strip.autofillShown)
         assertEquals(View.VISIBLE, strip.visibility)
         assertEquals(View.VISIBLE, r.visibility)
-        // the keys and the emoji panel keep their indexes; the row is last
+        // the keys, the emoji panel and the editing keys keep their indexes; the row is last
         assertTrue(root.getChildAt(1) is KeyboardView)
         assertTrue(root.getChildAt(2) is EmojiPanelView)
-        assertSame(r, root.getChildAt(3))
+        assertTrue(root.getChildAt(3) is io.github.namanwtf.kaon.keyboard.EditingPanelView)
+        assertSame(r, root.getChildAt(4))
         // laid over the strip, and taking no room of its own
         assertEquals(strip.top, r.top)
         assertEquals(strip.height, r.height)

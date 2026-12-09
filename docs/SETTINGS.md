@@ -16,6 +16,7 @@ it against the code:
 | `PrefControlsRenderTest` | an entry whose control is not on its screen (for the theme and the one-handed side: the choice itself); a switch or slider on a screen that has no entry; an anchor text (a heading, a button) that is not on its screen; a page that no screen links to; an entry whose `group` is not the group its screen really puts the row in; a row without `settingAnchor` |
 | `SettingsRegistryTest` | duplicate ids, missing or empty texts, synonym lists that are not clean lower case, a screen without a page entry, two rows of one screen with the same text, a row revealed by a switch on another screen, a registry line that passes its resources by position, a registry file that `SettingsRegistry.entries` does not list |
 | `PreferenceCompatibilityTest` | any stored key or default of 0.1.5 that changed or disappeared |
+| `SettingsBackupTest` | a key of `KaonPrefs.Keys.ALL` that is a number or a text but is not described in `SettingsBackup` (the settings file would not know how to check it) |
 
 ### Adding a setting
 
@@ -35,7 +36,11 @@ it against the code:
    lines between the slots keep two features from changing adjacent lines, so their merges do not conflict. A feature that is
    a screen of its own also adds its `Route` at the END of the `Route` enum and a `page(...)` line.
 
-If you forget step 2, `PrefControlCoverageTest` and `PrefControlsRenderTest` fail and say which key or row is missing.
+5. A setting that is a **number or a text** (not a switch) is also added to `settings/SettingsBackup.kt`: `NUMBERS` with its
+   range, `CHOICES` with every choice, or `TEXTS` with a check of its own. Switches need nothing: every other key is one.
+
+If you forget step 2, `PrefControlCoverageTest` and `PrefControlsRenderTest` fail and say which key or row is missing; if you
+forget step 5, `SettingsBackupTest` does.
 
 ### How search works
 
@@ -86,6 +91,34 @@ sit in a group that starts closed. Groups today: `typing_fine_tuning` (long-pres
 delete words with its undo; its summary says how many of the two are on, undo counting only while it can act). The gesture cards are
 in the order they always had, and "Hold a key to move the cursor" stays on the space-bar trackpad card.
 
+## Choosing and ordering the toolbar's buttons
+
+Settings, Typing, under "Show toolbar button": "Classic toolbar" (`toolbar_classic`, off) and "Toolbar buttons"
+(`toolbar_items`, an `ActionRow` that opens a dialog). The choice is stored as one comma-separated list of ids in the order shown
+(`ToolbarChoice`: `edit`, `undo`, `redo`, `paste`, `one_handed`, `incognito`, `emoji`, `settings`); never set, it reads as the
+default `edit,undo,redo,emoji,settings`, and an id this version does not know is skipped, so a newer value does no harm. The dialog
+has a check box and up and down buttons per row (each with its own TalkBack label), Done, and Default. "Classic toolbar" shows
+exactly the toolbar of 0.1.16 (Emoji, then Settings) whatever is chosen, and dims "Toolbar buttons". Both rows are dimmed while
+"Show toolbar button" is off (it stays off by default, as since 0.1.7). The trackpad's selecting has its own switch on the
+trackpad card of Gestures ("Select text with the trackpad", `gesture_trackpad_select`, on); see [GESTURES.md](GESTURES.md).
+
+The upgrade keeps an existing toolbar as it was: `KaonPrefs.migrate()` runs once, when the keyboard or the settings start
+(the step done is kept as `prefs_version`, which is not a setting: not in `Keys.ALL`, never shown; "Reset all" keeps it, as
+the defaults it leaves need no upgrade). A user who ever set "Show toolbar button" (0.1.13 stores it only once it is
+touched: on, or on and then off again) and never chose buttons gets `toolbar_items` = `emoji,settings`, exactly the two
+buttons of 0.1.13, in that order, now or when they switch the toolbar back on (their own choice, which they can change;
+"Classic toolbar" stays off). A new install, a user who never touched the switch, or one who reset all settings, gets the
+new default when switching the toolbar on. The undo history exists only while Undo or Redo can be reached
+from the toolbar (Edit, Undo or Redo chosen, the toolbar on and not classic) and only where the keyboard learns; see
+[PRIVACY.md](PRIVACY.md). Where it does not exist (a password, incognito or "no suggestions" field, the incognito
+switch), Undo and Redo stay where they are, greyed out, on the toolbar and in the editing keys, as in any field with
+nothing to take back. One limit: typing over a selection the app made (a word long-pressed in the app, a browser's
+address completion) forgets the history before it, and the new word is held as new text only. One Undo takes the whole new
+word away, but the selected text it replaced was never read, so Undo cannot bring it back. Letters typed into the app's own
+completion of the word (a search or web field that selects the rest of the word after each letter) are not held at all, and
+Undo stays greyed there. Every undo and redo also checks that the text after it is still what followed it. A selection made by the keyboard
+(Select word, Select all, the editing keys, the trackpad) is undone to the text it replaced.
+
 ## "What Kaon does in the background"
 
 Settings, Privacy, `BackgroundScreen`. Every list on it comes from `BackgroundFacts`, and `BackgroundFactsTest` holds the lists
@@ -106,3 +139,66 @@ against reality:
 
 If you add a feature that does any of those things, a test fails on purpose: change the feature, or change the page and the fact
 list together, so the page stays true.
+
+## The settings file: `SettingsBackup`
+
+Settings, Privacy, "Your settings": **Save settings to a file** and **Restore settings from a file**. The file is picked with the
+system's file picker (`CreateDocument` / `OpenDocument`), so Kaon needs no storage permission. It holds the keyboard's settings,
+the keys of `KaonPrefs.Keys.ALL` that differ from their defaults, as JSON:
+
+```json
+{ "format": "kaon-settings", "version": 2, "settings": { "key_label_size": 120, "light_mode": "always", "toolbar_items": "edit,undo,emoji" } }
+```
+
+`version` 1 is the file of 0.1.14 to 0.1.16, whose toolbar had no choice of buttons; 2 knows `toolbar_items`
+(`SettingsBackup.TOOLBAR_ITEMS_SINCE`).
+
+Never in it: what Kaon learned (learned words have their own export, which says it is plain text), the recent emoji, the language
+remembered for each app, typing totals, the settings app's own state, and a photo used as the keyboard's background (the file
+names the photo theme; a restore keeps the theme in use instead).
+
+A restore reads and checks the file, asks "Restore settings from this file?" (nothing changes on Cancel; the question survives a
+rotation, fold or unfold, and the file is read again on yes), then applies it in one edit:
+
+- not JSON, another `format`, no `settings` object, nested deeper than a settings file, or bigger than 256 KB: nothing changes
+  ("not a Kaon settings file");
+- a key this version does not know: skipped (a file from a newer Kaon restores what this one has);
+- a value of the wrong type, a choice that does not exist, a theme this version does not have: skipped;
+- a number: a whole number, clamped into the setting's range (key height 60..150, letter size 80..140 ...);
+- the languages: layouts this version does not have are left out; the open language is always one of the languages in use
+  after the restore (the file's, or the default when the file has none): otherwise the keyboard opens in the first of them,
+  and the message says so;
+- a setting the file does not mention goes back to its default, so the keyboard is as it was when the file was saved, except
+  the privacy switches (`SettingsBackup.KEEP_WHEN_MISSING`: Never learn, the four Learn switches and Show recently copied text),
+  which stay as they are: a file can set them but never loosens them by leaving them out;
+- the toolbar's buttons (`toolbar_items`): the buttons this version has, in the file's order (an empty value is an empty
+  toolbar). A version 1 file that has `toolbar_button` (on, or off after being on) and no `toolbar_items` gets Emoji, then
+  Settings, the toolbar of that version, as the upgrade gives it (`KaonPrefs.migrate()`); in a version 2 file, no
+  `toolbar_items` means the default buttons;
+- the restored settings are this version's: `prefs_version` is set to the current step, so the upgrade never runs over them;
+- when *Remember the language for each app* is off afterwards, the remembered apps are forgotten (`AppLanguages.forgetIfOff`,
+  also called by the switch and by Reset all settings).
+
+The message says how many settings were restored and how many entries of the file could not be used.
+
+## The comfort settings
+
+| Setting | Screen | Key | Default | Off / 0.1.13 |
+|---|---|---|---|---|
+| Letter size | Appearance, Size | `key_label_size` | 100 % | 100 % is exactly the letters of 0.1.13 |
+| Lighter keyboard | Appearance, Feedback | `light_mode` | While Battery Saver is on | Off |
+| Emoji names in your language | Typing, Emoji | `emoji_local_search` | on | off: English names only |
+| Kaomoji tab | Typing, Emoji | `kaomoji_tab` | on | off: no kaomoji tab |
+| Remember the language for each app | Languages | `remember_app_language` | off | off |
+
+- **Letter size** (`keyboard/LabelSize.kt`) scales the letters (`rowHeight × 0.40 × size`); the digit hints, the flick words, the
+  space bar, the key bubbles and the popups are sized from the letter, so they follow; icons follow at half the rate and the
+  emoji of the panel grow with it up to 80 % of their cell. The keys keep their size; `KeyTextPlan` still fits the letter, the
+  digit and the word into each key (shrinking the word first), and a long label still shrinks to the key's width.
+- **Lighter keyboard** (`keyboard/LightMode.kt`): no key sound, no vibration, no key bubbles, no swipe word preview, no animations (fades end at once,
+  no swipe trail, no microphone halo). The user's own sound, vibration and bubble settings are not changed. Battery Saver is
+  read from `PowerManager.isPowerSaveMode` when the keyboard is shown or its settings change, and on a key press at most once a
+  minute (after the key's own feedback). No broadcast receiver: a hidden keyboard reads nothing. Battery Saver turned on while
+  the keyboard is hidden is seen when the next field starts.
+- **Remember the language for each app** (`ime/AppLanguages.kt`): see docs/PRIVACY.md. A remembered layout that is no longer
+  in use is ignored; Kaon's own settings are never remembered.

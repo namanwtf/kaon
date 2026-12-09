@@ -123,7 +123,7 @@ class SettingsSearchScenarioTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     private fun index(sdk: Int = 35, voice: Boolean = true, layouts: List<Pair<String, String>> = emptyList()) =
-        SearchIndexSource.buildIndex(SettingsRegistry.entries, { context.getString(it) }, sdk, voice, layouts)
+        SearchIndexSource.buildIndex(SettingsRegistry.entries, { context.getString(it) }, io.github.namanwtf.kaon.ui.state.SearchEnv(sdk, voice, context), layouts)
 
     private fun titles(query: String, idx: SettingsIndex = index()) = idx.search(query).map { it.item.title }
 
@@ -131,6 +131,15 @@ class SettingsSearchScenarioTest {
     fun vibrateFindsHaptics() {
         assertEquals("Vibrate on key press", titles("vibrate").first())
         assertTrue("Vibration strength" in titles("vibration"))
+    }
+
+    @Test
+    fun theLighterKeyboardIsFoundByWhatItTurnsOff() {
+        for (q in listOf("vibration", "haptic", "sound", "key sound", "battery saver")) assertTrue("Lighter keyboard" in titles(q), "$q: ${titles(q)}")
+        // and the settings themselves still come first
+        assertEquals("Vibrate on key press", titles("vibrate").first())
+        assertTrue(titles("vibration").indexOf("Vibration strength") < titles("vibration").indexOf("Lighter keyboard"))
+        assertTrue(titles("key sound").indexOf("Lighter keyboard") > 0, "${titles("key sound")}")
     }
 
     @Test
@@ -175,7 +184,7 @@ class SettingsSearchScenarioTest {
 
     @Test
     fun theCurrentNamesStillFindThemselvesFirst() {
-        for (e in SettingsRegistry.entries.filter { it.searchable }) {
+        for (e in SettingsRegistry.entries.filter { it.searchable && offeredByThisBuild(it, context) }) {
             val title = context.getString(e.title)
             val hits = titles(title)
             assertTrue(title in hits.take(3), "searching for '$title' (${e.id}) did not put it in the first three: ${hits.take(5)}")
@@ -185,7 +194,7 @@ class SettingsSearchScenarioTest {
     @Test
     fun everySearchableEntryCanBeFoundByAWordOfItsTitle() {
         val idx = index()
-        for (e in SettingsRegistry.entries.filter { it.searchable }) {
+        for (e in SettingsRegistry.entries.filter { it.searchable && offeredByThisBuild(it, context) }) {
             val word = SettingsIndex.terms(context.getString(e.title)).maxByOrNull { it.length } ?: continue
             assertTrue(idx.search(word, limit = 100).any { it.item.id == e.id }, "${e.id} is not found by '$word'")
         }

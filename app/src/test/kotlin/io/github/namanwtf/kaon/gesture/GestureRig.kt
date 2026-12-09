@@ -50,6 +50,9 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     override fun onTrackpadStart() { log += "trackStart" }
     override fun onTrackpadMove(columns: Int, rows: Int) { log += "track:$columns,$rows"; moves += columns to rows }
     override fun onTrackpadEnd() { log += "trackEnd" }
+    override fun onTrackpadSelect() { log += "trackSelect" }
+    var selectAllowed = true
+    override fun trackpadSelectAllowed(): Boolean = selectAllowed
     val moves = ArrayList<Pair<Int, Int>>()
 
     // slide left from backspace: each unit stands for a 4-char word, the text holds [slideWords] of them
@@ -77,7 +80,26 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     override fun isEnabled() = swipeEnabled
     override fun onLetterKeys(geometry: LetterKeyGeometry) {}
     override fun onStrokeStart(x: Float, y: Float, timeMs: Long) { strokeStarts++ }
-    override fun onStrokePoint(x: Float, y: Float, timeMs: Long) { strokePoints++ }
+    override fun onStrokePoint(x: Float, y: Float, timeMs: Long) { strokePoints++; pointX = x; pointY = y; onPoint?.invoke() }
+
+    /** Where the last stroke point was, in the view's coordinates. */
+    var pointX = 0f
+    var pointY = 0f
+
+    /** Called on each stroke point (a host that shows the word above the finger does it from here). */
+    var onPoint: (() -> Unit)? = null
+
+    /** The shift and caps lock state the last stroke started and ended with. */
+    var strokeShift: Pair<Boolean, Boolean>? = null
+    var strokeEndShift: Pair<Boolean, Boolean>? = null
+    override fun onStrokeStart(x: Float, y: Float, timeMs: Long, shifted: Boolean, capsLock: Boolean) {
+        strokeShift = shifted to capsLock
+        onStrokeStart(x, y, timeMs)
+    }
+    override fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean, capsLock: Boolean): Boolean {
+        strokeEndShift = shifted to capsLock
+        return onStrokeEnd(x, y, timeMs, shifted)
+    }
     override fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean): Boolean {
         strokeEnds++
         if (swipeWordFound) log += "swipeWord"
@@ -291,6 +313,13 @@ class GestureRig(
     }
 
     companion object {
+        /** The gesture switches of a new user in a plain text field (the settings' defaults). */
+        val SHIPPED: GestureConfig
+            get() = GestureConfig.from(
+                io.github.namanwtf.kaon.settings.KaonPrefs(io.github.namanwtf.kaon.settings.FakeSharedPreferences()),
+                io.github.namanwtf.kaon.ime.InputProfile.from(android.text.InputType.TYPE_CLASS_TEXT, 0, null, 0),
+            )
+
         val ALL_ON = GestureConfig(
             flickUp = true, hints = true, flickDown = true, swipeLeftDelete = true,
             swipeRightUndo = false, spaceTrackpad = true, longPressTrackpad = false,

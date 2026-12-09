@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.Route
+import io.github.namanwtf.kaon.ui.state.SearchEnv
 import io.github.namanwtf.kaon.ui.state.SettingEntry
 import io.github.namanwtf.kaon.ui.state.SettingsRegistry
 import io.github.namanwtf.kaon.ui.state.UiPrefs
@@ -54,3 +55,14 @@ val PREF_CONTROLS: List<PrefControl> = SettingsRegistry.entries.mapNotNull { e -
     val key = e.prefKey ?: return@mapNotNull null
     PrefControl(key, e.route, CONTROL_TEXT[key] ?: e.anchorRes ?: e.title, { revealFor(e) })
 }
+
+/**
+ * Whether this build offers [e] on a phone like the tests' (Android 15, voice typing installed). An entry a build switches off
+ * (the autofill chips while R.bool.kaon_inline_autofill is false) is neither on its screen nor found by search, so the checks
+ * that every entry is both skip it; with the bool on they check it like any other.
+ */
+fun offeredByThisBuild(e: SettingEntry, context: android.content.Context): Boolean = e.available(SearchEnv(35, true, context))
+
+/** [PREF_CONTROLS] without the controls of entries this build does not offer (see [offeredByThisBuild]). */
+fun offeredControls(context: android.content.Context): List<PrefControl> =
+    PREF_CONTROLS.filter { c -> SettingsRegistry.entries.filter { it.prefKey == c.key }.all { offeredByThisBuild(it, context) } }

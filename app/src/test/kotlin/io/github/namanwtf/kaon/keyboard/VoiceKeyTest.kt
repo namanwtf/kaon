@@ -238,6 +238,33 @@ class VoiceKeyTest {
     }
 
     @Test
+    fun theLighterKeyboardDrawsAStillMicrophoneWhileWorking() {
+        val view = attached()
+        val looper = shadowOf(Looper.getMainLooper())
+        val (x, y) = micCentre(view)
+        view.setTheme(KeyboardThemes.kaonDark(), animate = false)
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        fun picture(): IntArray {
+            bmp.eraseColor(0)
+            view.draw(Canvas(bmp))
+            val h = (view.keyHeightPx() / 2f).toInt().coerceAtLeast(4)
+            return IntArray(4 * h * h).also { bmp.getPixels(it, 0, 2 * h, (x - h).toInt(), (y - h).toInt(), 2 * h, 2 * h) }
+        }
+        view.setDictation(DictationPhase.WORKING, null)
+        val spinner = picture()
+        view.lightMode = true
+        view.invalidate()
+        looper.idleFor(Duration.ofMillis(20)) // one frame: on the lighter keyboard every fade ends in it
+        val still = picture()
+        assertTrue(!spinner.contentEquals(still), "a microphone, not a stopped spinner")
+        val frames = view.micFrames
+        looper.idleFor(Duration.ofMillis(500))
+        assertEquals(frames, view.micFrames, "no frame on the lighter keyboard")
+        assertTrue(still.contentEquals(picture()), "and it stays still")
+        view.setDictation(DictationPhase.IDLE, null)
+    }
+
+    @Test
     fun aHiddenKeyboardDoesNotAnimateTheMicAndPicksUpWhenShownAgain() {
         val view = attached()
         val looper = shadowOf(Looper.getMainLooper())

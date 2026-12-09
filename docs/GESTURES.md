@@ -15,6 +15,8 @@ view and turns its decisions into `GestureHost` calls; the input service forward
 | Swipe down | a key | inserts the key's digit or symbol (the digit hint, else the matching key of the first symbols page); on the layer key it switches layer (`ActionPolicy`) |
 | Drag | space bar, from half a key height | trackpad: moves the caret by characters, and by lines on larger vertical moves (multi-line fields only); a haptic tick per step. In right-to-left languages the caret follows the finger on the screen |
 | (trackpad details) | | the caret is read from the field before the first step (Android 12+), so a keyboard that was hidden and shown again, or a fold or rotation, never moves it from an old position; the text around the caret is read once per drag and the suggestion strip and capitalisation are refreshed when the drag ends (known limit: the text read for a drag is trusted for 1.5 s between steps, so an app that rewrites text around the caret mid-drag without moving it is not noticed until the next step reads again) |
+| Drag, then a second finger (0.1.17) | space bar drag under way, a second finger down anywhere on the keys | the drag selects: from the caret where the second finger landed, the steps move one end of a selection (characters, and lines in multi-line fields, as the caret moved). The second finger types nothing and can lift again; the drag selects until its own finger lifts, and the selection stays. One light tick when selecting starts. Only a drag that is clearly one: it has lasted 250 ms or moved the caret 6 steps when the second finger lands; before that (a space press rolling into the next letter in fast two-thumb typing) the second finger types its key exactly as in 0.1.13. Not in the emoji search (no text to select: the finger types into the search). A word typed over the selection is one Undo step that puts the selected text back (a selection the app made instead can only have the new word taken away, see SETTINGS.md). Its own switch, on by default; off, the second finger types its key as in 0.1.13 |
+| Shift held, then drag (0.1.17) | a finger holding shift, another dragging the space bar | the same selecting drag from its start. Shift held and a tap on the space bar still types a space; shift goes back to what it was when it is released, as for any key typed while it is held |
 | Hold, then drag | a letter or symbol key without a long-press popup (not shift, enter, the layer key, delete or the globe). Since 0.1.7 the comma always has its long-press popup while the comma settings are on or the globe is hidden (the gear, or the keyboard picker), so holding the comma opens that popup and is no longer a hold-to-move key; hold a key without a popup instead (for example a letter without accented forms). With the comma settings off and the globe shown (two layouts, or the one-layout globe switch on), the comma has no popup and is a hold-to-move key again, as in 0.1.6. The setting's own text says so | the same trackpad (off by default; needs the space-bar trackpad switch too) |
 
 If a flick has no meaning (no word on the key, no symbol, switch off) the key the finger went down on is typed, so no
@@ -25,6 +27,8 @@ keystroke is swallowed.
 | Key | Default | Meaning |
 |---|---|---|
 | `swipe_typing` | **off** (0.1.2) | glide across the letters to type a word. Off by default in 0.1.2: a crash on one phone could not be reproduced and the swipe model's native code is the main suspect, so it is opt-in until confirmed on real hardware. Switch it on at the top of the Gestures and swipe screen |
+| `swipe_preview` | on | "Show the word as you swipe": while a swipe is drawn, the word it would type floats above the finger (in the colours of the key previews). The stroke so far is decoded on the swipe thread at most every 90 ms and never twice at once; nothing runs between swipes. Off: no word above the finger, nothing decoded before the lift, as in 0.1.13. In the swipe typing card, dimmed while swipe typing is off |
+| `swipe_context` | on | "Pick swiped words by the sentence": when a stroke fits two words about as well ("were" / "we're", "its" / "it's", "to" / "too"), the word before it decides, from the same word pairs the bar uses between words (the dictionary's and the user's own learned pairs). A small, capped bonus that grows with how often the word follows the previous one, added to the decoder's best 12 words (`SwipeContextPrior`, swipe/docs/swipe-accuracy.md), so of two words after the same word the one written more often there never ends up behind the other. Not used in incognito, in fields that ask for no personalised learning and in fields without suggestions. (Separately, with or without this setting, a swiped word replaced from the bar takes back exactly what learning it changed, its use and its word pair: a fix.) Off: the shape and how common a word is decide alone, as before |
 | `gesture_flick_up` | on | flick up inserts the predicted word |
 | `gesture_flick_up_hints` | on | draw that word as a small hint on the key |
 | `gesture_flick_fill_every_key` | off | "Fill every key with a word": on puts a word on every letter key as 0.1.6 did (plain frequency where nothing else speaks); off shows a word only where the sentence so far supports it (word pairs, sentence starters, your own pairs, the typed letters), so keys without a likely word stay empty and a flick there types the letter (`PredictionEngine.flickWords`, measured by `FlickEvaluationTest`). Languages without word pairs (all but English and Hinglish) show their most frequent function words with nothing typed. While a word is typed only its likely completions get a key (about 2 keys; at least 4 % likely with 1 letter typed, 3 % with more), measured by typing held-out text letter by letter (`FlickReplayTest`, tables in `tools/dicts/README.md`). Sexual, identity and web-spam words are never offered with nothing typed (`tools/dicts/curated/never_unprompted.txt`) |
@@ -33,6 +37,7 @@ keystroke is swallowed.
 | `gesture_swipe_down_symbols` | on | swipe down inserts symbol / switches layer |
 | `gesture_trackpad` | on | space bar drag moves the caret |
 | `gesture_trackpad_long_press` | off | hold a key, then drag, moves the caret (can clash with long-press habits) |
+| `gesture_trackpad_select` | on (0.1.17) | a second finger during a space-bar drag, or shift held as it starts, makes the drag select text. Needs `gesture_trackpad`. Off: a second finger types its key, exactly as in 0.1.13 |
 | `gesture_sensitivity` | `normal` | `light` / `normal` / `firm`: how much movement gestures need before they start (x1.25 / x1 / x0.8 of the distances, the steps of the slide from backspace included; the trackpad's speed and the safety rules are not scaled). Normal keeps the earlier distances, straightness and path for flick up (and everything else as before); flick up adds only the decision at the lift, a recoil latch, a 480 ms route for long strokes and 700 ms to lift. Flick up has its own profile per choice (see "Flick up rules") |
 | `gesture_delete_run` | **off** | several quick swipes left in a row delete 1, then 2 (from the 4th), then 3 words (from the 8th); a pause of 0.7 s, or a swipe that deleted nothing, starts over. Needs swipe left |
 | `big_screen_width` | `comfortable` | keyboard width on big screens (Full is the old edge-to-edge keyboard), see docs/BIG_SCREENS.md |
@@ -254,7 +259,11 @@ at the lift anyway). A tap or a stroke that is not going up is typed on lift as 
 
 1. One gesture finger. A second finger going down ends the first finger's gesture only while that is still undecided
    (rolling typing stays plain typing, both keys type). A trackpad drag already under way, or a flick already decided, is
-   not interrupted. The second finger is never a gesture.
+   not interrupted. The second finger is never a gesture. With `gesture_trackpad_select` on (0.1.17) a second finger that
+   lands while a trackpad drag is under way types nothing and turns the drag into a selecting drag; a finger that lands on
+   the space bar while the gesture finger holds shift becomes the gesture finger, and its drag (if it becomes one) selects.
+   A flick, a swipe word, the backspace slide and every other gesture are untouched: only a drag already decided as the
+   trackpad (or one from the space bar with shift held) can select.
 2. Swipe typing beats swipe left when swipe typing is live. A stroke from a letter counts as a flick only when it is
    short (path at most two key heights), fast (distance reached within 250 ms), straight, and ends at its farthest point,
    or (flick up only, 0.1.7) when it is a long flick up (see "Long flick up"). Other longer, slower or curved strokes are
@@ -361,6 +370,17 @@ the fitted strings are made when a word is set, so drawing a frame only reads th
   (`gestureSwipeDownSymbols`, `gestureSwipeLeftDelete`, `gestureTrackpad`, `gestureFlickUp`) are the ones above, and the
   Gestures screen writes the same keys. `SeedWordsOnDeviceDataTest` checks its flick-up expectation with the real dictionary and the engine's predictor:
   in an empty field the key g has a word starting with g and the flick leaves exactly that word in the field.
+
+### Selecting with the trackpad (0.1.17)
+
+The selection is made with absolute positions (`setSelection`, one per step), not with shift and the arrow keys: most fields
+only select with shift when shift is held in their own key state, which an input method cannot do. One end (where the
+caret was when selecting started, or the start of a selection that was already there) stays; the other follows the finger,
+by clusters (an emoji is one step), and in multi-line fields by the text's own lines (an input method cannot see where the
+field wraps them; on wrapped text a vertical step goes to the same column of the next paragraph). The text around the
+moving end is read when selecting starts and again near the edge of what was read (`TextSelection`). In right-to-left
+languages the moving end follows the finger on the screen. The selection stays after the lift, for the field's own menu
+or the editing keys (copy, cut). Tests: `TrackpadSelectGestureTest` (touch events on the real view), `TextSelectionTest`.
 
 ## Not covered by gestures
 

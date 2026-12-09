@@ -46,7 +46,8 @@ class ResetNotificationTest {
         prefs.haptics = false
         prefs.enabledLayouts = listOf("de_qwertz")
         prefs.resetAll()
-        assertTrue(fake.map.isEmpty(), "${fake.map}")
+        // no setting is left; only the step of the settings upgrade done, which is not a setting (nothing left to upgrade)
+        assertEquals(mapOf<String, Any?>(KaonPrefs.PREFS_VERSION to KaonPrefs.CURRENT_PREFS_VERSION), fake.map.toMap(), "${fake.map}")
         assertFalse(prefs.oneHanded)
     }
 }

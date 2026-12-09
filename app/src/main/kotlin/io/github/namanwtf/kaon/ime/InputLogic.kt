@@ -211,6 +211,16 @@ class InputLogic(
     /** The words before the composing word, computed when the word starts and reused while it grows (saves a binder call per key). */
     private var previousWordsCache: List<String>? = null
 
+    /** The words before the caret as the last suggestion refresh read them, with no word being typed, and where the caret was. */
+    private var contextWords: List<String>? = null
+
+    /**
+     * Keep the words before the cursor of each suggestion refresh for [swipeContextWord] (set by the service while swipe typing
+     * with the sentence context is on); off, a refresh does nothing for it.
+     */
+    var keepSwipeContext = false
+    private var contextAt = -1
+
     /**
      * The composing word is a piece of a larger token (it follows a digit, "@", "#", "/", "." and the like directly, see
      * [TextUtil.gluedToToken]) so it is not auto-corrected. Computed with [previousWordsCache].
@@ -240,6 +250,9 @@ class InputLogic(
      * and that is still owed. The text around the caret is read once and followed from step to step ([win]).
      */
     private var cursorBurst = false
+
+    /** The direction the columns of the current [moveCursor] are mirrored by (see [rtlAtCaret]). */
+    private var moveRtl = false
     private var burstDirty = false
     private var win = ""
     private var winCaret = 0
@@ -267,7 +280,7 @@ class InputLogic(
      * incognito fields and in fields that ask for no suggestions (the app says its text is not prose). Every learning
      * hook goes through this one check.
      */
-    private val learns: Boolean get() = !incognito && !profile.noSuggestions
+    private val learns: Boolean get() = learnsIn(profile, config.incognitoForce)
 
     /** Words the user fixes by hand ("Learn from your corrections"). */
     private val handFixes = HandFixes()
@@ -293,6 +306,7 @@ class InputLogic(
     fun startInput(editor: TextEditor?, profile: InputProfile, sameField: Boolean = false) {
         this.editor?.finishComposingText()
         if (!sameField) personal?.finish(edits)
+        history = editor as? EditHistory
         // what Kaon itself writes is told to the personal-details learning, so that text from elsewhere stands out from it
         this.editor = personal?.let { p -> editor?.let { OwnInsertions(it, p) } } ?: editor
         this.profile = profile
@@ -312,6 +326,7 @@ class InputLogic(
         personal?.finish(edits)
         editor?.takeIf { composing.isNotEmpty() }?.finishComposingText()
         editor = null
+        history = null
         resetTransientState()
         publish(emptyList())
         publishFlickWords(null, emptyList())
@@ -336,6 +351,7 @@ class InputLogic(
         pendingSpaceAfter = null
         lastSpaceAt = NEVER
         previousWordsCache = null
+        contextWords = null
         composingGlued = false
         composingInCode = false
         composingFragment = false
@@ -718,6 +734,7 @@ class InputLogic(
             lastWordDeletion = null
             rejectedWord = null
             previousWordsCache = null // the word before the next one typed is the swiped one
+            contextWords = null
             if (ed.hasSelection() && composing.isEmpty()) ed.commitText("")
             if (composing.isNotEmpty()) {
                 finishWord(ed, " ", allowCorrection = true)
@@ -732,10 +749,7 @@ class InputLogic(
             spaceAutoInserted = true
             pendingSpaceAfter = null
             lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
-            if (learns) {
-                provider.onWordCommitted(best, previous, languageId)
-                provider.onWordSwiped(best, languageId)
-            }
+            if (learns) provider.onSwipeWordCommitted(best, previous, languageId)
             counter?.wordSwiped(best)
             candidates = words.take(SLOTS).mapIndexed { i, w ->
                 Candidate(w, if (i == 0) CandidateKind.TYPED else CandidateKind.CORRECTION)
@@ -748,10 +762,27 @@ class InputLogic(
         updateAutoShift()
     }
 
+    /**
+     * The word a swipe made now would follow (the word being typed, or the last word before the cursor), for "Pick swiped words
+     * by the sentence"; null at the start of a sentence or of the field. Taken from what the last suggestion refresh read while
+     * the caret is still where it was then, so a swipe does not ask the app for its text again; the field is read only when
+     * nothing was read for this place (suggestions and auto-correct both off).
+     */
+    fun swipeContextWord(): String? {
+        val ed = editor ?: return null
+        if (composing.isNotEmpty()) return composing.toString()
+        val cached = contextWords
+        if (cached != null && contextAt >= 0 && ed.expectedSelection(probe) && probe[0] == contextAt && probe[1] == contextAt) {
+            return cached.lastOrNull()
+        }
+        return TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), 0, 1).lastOrNull()
+    }
+
     /** A strip tap right after a swipe replaces the swiped word by the tapped alternative. Returns true if it did. */
     private fun replaceSwipeWord(ed: TextEditor, cand: Candidate): Boolean {
         val sw = lastSwipe ?: return false
         if (composing.isNotEmpty()) return false
+        if (cand.text == sw.word) return true // the swiped word itself: nothing to replace, nothing to learn again
         val tail = sw.word + " "
         if (ed.textBefore(tail.length).toString() != tail) {
             lastSwipe = null
@@ -767,11 +798,12 @@ class InputLogic(
             lastSpaceAt = NEVER
             if (learns) {
                 val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
-                provider.onWordCommitted(cand.text, previous, languageId)
-                provider.onWordSwiped(cand.text, languageId)
+                provider.onSwipeWordReplaced(sw.word, previous, languageId) // what the swipe taught was not meant
+                provider.onSwipeWordCommitted(cand.text, previous, languageId)
             }
         }
         previousWordsCache = null
+        contextWords = null
         refreshSuggestions(keepStrip = true) // the emoji and flick-up words follow the word swapped in
         updateAutoShift()
         return true
@@ -1062,6 +1094,7 @@ class InputLogic(
         lastDictation = null
         rejectedWord = null
         previousWordsCache = null
+        contextWords = null
         slideUnits = DeleteSlide.boundaries(then, byCharacter = profile.isPassword, out = slideChars).coerceAtLeast(0)
         slideText = then
         slideAnchor = c0
@@ -1139,6 +1172,7 @@ class InputLogic(
             lastSpaceAt = armLastSpaceAt
         }
         previousWordsCache = null
+        contextWords = null
         afterEdit()
         if (restore) lastWordDeletion = wordDeletion // after afterEdit(), which forgets it
         return false
@@ -1199,6 +1233,7 @@ class InputLogic(
             pendingSpaceAfter = null
             lastSpaceAt = NEVER
             previousWordsCache = null
+            contextWords = null
         }
         afterEdit()
         return true
@@ -1223,6 +1258,7 @@ class InputLogic(
             pendingSpaceAfter = null
             lastSpaceAt = NEVER
             previousWordsCache = null
+            contextWords = null
         }
         afterEdit()
         return true
@@ -1345,6 +1381,7 @@ class InputLogic(
         ed.commitText(offer.text)
         clearFlagsAfterPlainCommit()
         previousWordsCache = null
+        contextWords = null
     }
 
     /**
@@ -1498,6 +1535,7 @@ class InputLogic(
         pendingSpaceAfter = null
         lastSpaceAt = NEVER
         previousWordsCache = null
+        contextWords = null
     }
 
     /**
@@ -1511,8 +1549,9 @@ class InputLogic(
      * press would move the focus to another view) and at the start or end of the text. In a right-to-left language the
      * columns follow the finger on the screen, not the order of the text.
      */
-    fun moveCursor(columns: Int, rows: Int = 0) {
+    fun moveCursor(columns: Int, rows: Int = 0, rtl: Boolean = this.rtl) {
         val ed = editor ?: return
+        moveRtl = rtl
         // only a multi-line field has other lines: up and down key presses in a single-line field move the focus away
         val lines = if (rows != 0 && profile.multiLine) rowsWithinText(ed, rows) else 0
         if (columns == 0 && lines == 0) return
@@ -1564,7 +1603,7 @@ class InputLogic(
 
     private fun moveColumns(ed: TextEditor, visualSteps: Int) {
         // the text runs the other way in right-to-left languages: the caret goes towards the finger on the screen
-        val steps = if (rtl) -visualSteps else visualSteps
+        val steps = if (moveRtl) -visualSteps else visualSteps
         val now = clock()
         val followed = cursorBurst && winValid && now - winAt <= WINDOW_MS &&
             !(winCaret < WINDOW_MARGIN && winMoreBefore) && !(win.length - winCaret < WINDOW_MARGIN && winMoreAfter)
@@ -1596,6 +1635,108 @@ class InputLogic(
         }
         winValid = false
         ed.moveCursor(visualSteps, false)
+    }
+
+    // ---- editing commands: undo and redo, the editing keys, selecting with the trackpad ----
+
+    /** The field's undo history, when the keyboard keeps one for it (it is the editor given to [startInput]). */
+    private var history: EditHistory? = null
+
+    fun canUndo(): Boolean = history?.canUndo() == true
+    fun canRedo(): Boolean = history?.canRedo() == true
+
+    /**
+     * Takes back the last typing step, word, correction, pick, paste or deletion. False when there is nothing it can take back.
+     * An auto-correction taken back this way counts as one taken back with backspace or the Undo chip ([undoAutoCorrect]): the
+     * word as typed is the composing word again, and it is not corrected again or learned until it is finished as it is.
+     */
+    fun undo(): Boolean {
+        val h = history?.takeIf { it.canUndo() } ?: return false
+        val ac = lastAutoCorrect?.takeIf { composing.isEmpty() }
+        val done = edit { h.undo() }
+        if (done && ac != null) correctionUndone(ac)
+        return done
+    }
+
+    /** Undo took back the auto-correction [ac]: if the word as typed now ends the text before the caret, as backspace leaves it. */
+    private fun correctionUndone(ac: AutoCorrection) {
+        val ed = editor ?: return
+        if (ed.hasSelection()) return
+        val before = ed.textBefore(ac.typed.length + 2)
+        if (!before.endsWith(ac.typed)) return
+        val start = before.length - ac.typed.length
+        // the word as typed, not the end of a longer one
+        if (start > 0 && TextUtil.isWordCodePoint(Character.codePointBefore(before, start), false)) return
+        val after = ed.textAfter(1)
+        if (after.isNotEmpty() && TextUtil.isWordCodePoint(Character.codePointAt(after, 0), false)) return
+        if (profile.composing) {
+            ed.batch {
+                val reopened = ed.setComposingRegionBefore(ac.typed)
+                if (!reopened) ed.deleteSurroundingText(ac.typed.length, 0)
+                regionPending = reopened
+                replaceComposing(ac.typed)
+                if (!reopened) ed.setComposingText(composing)
+            }
+        }
+        rejectedWord = ac.typed
+        rejectedCorrection = ac.corrected
+        handFixes.undone(ac.typed)
+        counter?.autocorrectUndone()
+        afterEdit()
+    }
+
+    /**
+     * Whether the text at the caret runs right to left (the nearest letter with a direction, before the caret, else after it;
+     * the language's direction when there is none): the editing keys' arrows then move the caret the way they point.
+     */
+    fun rtlAtCaret(): Boolean {
+        val ed = editor ?: return rtl
+        strongRtl(ed.textBefore(DIRECTION_LOOK), fromEnd = true)?.let { return it }
+        strongRtl(ed.textAfter(DIRECTION_LOOK), fromEnd = false)?.let { return it }
+        return rtl
+    }
+
+    private fun strongRtl(t: CharSequence, fromEnd: Boolean): Boolean? {
+        var i = if (fromEnd) t.length else 0
+        while (if (fromEnd) i > 0 else i < t.length) {
+            val cp = if (fromEnd) Character.codePointBefore(t, i) else Character.codePointAt(t, i)
+            i += if (fromEnd) -Character.charCount(cp) else Character.charCount(cp)
+            when (Character.getDirectionality(cp)) {
+                Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return true
+            }
+        }
+        return null
+    }
+
+    /** Puts back what [undo] took back. */
+    fun redo(): Boolean = history?.takeIf { it.canRedo() }?.let { h -> edit { h.redo() } } ?: false
+
+    /**
+     * Runs an editing command ([action], given the field) as one edit: the word being typed is left as it stands (it is not
+     * corrected), and afterwards everything that depended on the old caret is forgotten, as for any other move of the caret.
+     * During a trackpad drag the strip and the capitals wait for its end, as for [moveCursor]. False when no field is attached.
+     */
+    fun edit(action: (TextEditor) -> Boolean): Boolean {
+        val ed = editor ?: return false
+        cancelDeleteSlideForTap()
+        lastWordDeletion = null
+        var done = false
+        ed.batch {
+            if (composing.isNotEmpty()) {
+                replaceComposing()
+                ed.finishComposingText()
+            }
+            done = action(ed)
+        }
+        winValid = false
+        if (cursorBurst) {
+            forgetPosition(ed)
+            burstDirty = true
+        } else {
+            cursorMoved(ed)
+        }
+        return done
     }
 
     private fun matchesOwnState(selStart: Int, selEnd: Int, candStart: Int, candEnd: Int, now: Long): Boolean {
@@ -1719,6 +1860,7 @@ class InputLogic(
      */
     private fun refreshSuggestions(keepStrip: Boolean = false) {
         val ed = editor
+        if (contextWords != null) contextWords = null // whatever this refresh reads (or not), the old words are stale
         // learned email addresses, phone numbers and addresses where the field asks for one: they take the strip
         val mine = if (ed != null && !keepStrip) personal?.offers(ed) else null
         if (mine != null && config.suggestions) {
@@ -1750,6 +1892,10 @@ class InputLogic(
             composingBeforeWord = typed.isNotEmpty() && config.emojiContext && TextUtil.startsWithWordChar(ed.textAfter(1))
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
+        if (typed.isEmpty() && keepSwipeContext) {
+            contextWords = previous
+            contextAt = if (ed.expectedSelection(probe) && probe[0] == probe[1]) probe[0] else -1
+        }
         val request = SuggestionRequest(
             composing = typed,
             previousWords = previous,
@@ -1921,6 +2067,16 @@ class InputLogic(
 
         /** A longer selection replaced by dictation is not remembered for the undo (it is held in memory until the next edit). */
         private const val MAX_RESTORABLE_SELECTION = 4_000
+
+        /** Characters either side of the caret looked at for the direction of the text there ([rtlAtCaret]). */
+        private const val DIRECTION_LOOK = 32
+
+        /**
+         * Whether what is typed in a field with [profile] may be learned from (see [learns]): not in an incognito field (by the
+         * app's flag or the keyboard's switch, [incognitoForce]), nor in a field that asks for no suggestions.
+         */
+        fun learnsIn(profile: InputProfile, incognitoForce: Boolean): Boolean =
+            !(profile.incognito || incognitoForce) && !profile.noSuggestions
     }
 }
 

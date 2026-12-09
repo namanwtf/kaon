@@ -131,6 +131,7 @@ class UserDictionary(
         set(value) {
             field = value
             if (!value) synchronized(this) {
+                changedOtherwise() // a swiped word's receipt from before is void
                 pendingFixes.clear()
                 sightings.clear()
             }
@@ -151,6 +152,7 @@ class UserDictionary(
      */
     @Synchronized
     fun learnTypedWord(wordIn: String, knownInDictionary: Boolean, atSentenceStart: Boolean = false) {
+        learned()
         val word = nfc(wordIn)
         if (!learningEnabled || knownInDictionary || !acceptable(word)) return
         val key = lower(word)
@@ -194,6 +196,7 @@ class UserDictionary(
      */
     @Synchronized
     fun learnPick(wordIn: String, inDictionary: Boolean, atSentenceStart: Boolean = false) {
+        changedOtherwise()
         val word = nfc(wordIn)
         if (!learningEnabled || !acceptable(word)) return
         val key = lower(word)
@@ -219,6 +222,7 @@ class UserDictionary(
      */
     @Synchronized
     fun confirm(wordIn: String) {
+        learned()
         if (!learningEnabled) return
         words[lower(nfc(wordIn))]?.chosen = true
     }
@@ -247,6 +251,7 @@ class UserDictionary(
      */
     @Synchronized
     fun learnBigram(previousIn: String, nextIn: String, previousKnown: Boolean = false, nextKnown: Boolean = false) {
+        learned()
         if (!learningEnabled) return
         val previous = nfc(previousIn)
         val next = nfc(nextIn)
@@ -279,6 +284,165 @@ class UserDictionary(
     }
 
     /**
+     * What learning one committed word may change, recorded before it is learned, so that [takeBack] can put it back exactly
+     * (a swiped word the user then replaced from the bar was not meant). Opaque; memory only; valid only for the dictionary that
+     * issued it and only while nothing but the word's own learning changed that dictionary ([seal]).
+     */
+    class Receipt internal constructor(
+        internal val owner: UserDictionary,
+        internal val otherChangesAt: Long,
+        internal val restore: () -> Boolean,
+    ) {
+        /** [UserDictionary.changes] right after the word was learned ([seal]); -1 until then, or when it cannot be taken back. */
+        internal var sealedAt = -1L
+    }
+
+    /**
+     * Every change of what is held here: learning included. A [Receipt] is taken back only while this has not moved since
+     * the word it was issued for was learned.
+     */
+    private var changes = 0L
+
+    /**
+     * Changes other than learning a word, its pair and its name context: a file read or merged in, clearing, forgetting, a
+     * sighting retracted, the corrections, an import, learning switched off. A [Receipt] issued before one of them is void.
+     */
+    private var otherChanges = 0L
+
+    private fun learned() {
+        changes++
+    }
+
+    private fun changedOtherwise() {
+        changes++
+        otherChanges++
+    }
+
+    /**
+     * Records the state that [learnTypedWord] / [confirm] of [wordIn] and [learnBigram] / [learnNameAfter] of [previousIn] then
+     * [wordIn] may change: the word (its weight, uses, case votes, whether it was chosen, or that it was only pending or not
+     * there), its last sighting, the pair (kept or pending) and the name context of [previousIn]. Call it right before learning
+     * the word, and [seal] right after; [previousIn] null when no pair is learned (a cut word), "" for the start of a sentence.
+     * [takeBack] restores exactly that, so a pair seen once before stays pending, a weight at [Config.maxWeight] loses only what
+     * was really added, and a word confirmed by the swipe goes back to unconfirmed.
+     *
+     * Not undone: words or pairs the size limits dropped while it was learned (the weakest, see [Config.maxWords]).
+     */
+    @Synchronized
+    fun receipt(wordIn: String, previousIn: String?): Receipt {
+        val key = lower(nfc(wordIn))
+        val word = words[key]?.let { copyOf(it) }
+        val wordEntry = words[key]
+        val pend = pending[key]?.let { copyOf(it) }
+        val sighting = sightings[key]
+        val a = previousIn?.let { lower(nfc(it)) }
+        val pairKey = a?.let { it + '\u0000' + key }
+        val pair = a?.let { bigrams[it]?.get(key) }?.let { copyOf(it) }
+        val pendPair = pairKey?.let { pendingBigrams[it] }?.let { copyOf(it) }
+        val names = a?.let { nameContexts[it] }?.let { NameContext(it.names, it.total, it.lastDay) }
+        return Receipt(this, otherChanges) {
+            var changed = false
+            // the word
+            val now = words[key]
+            if (word == null) {
+                if (now != null) {
+                    words.remove(key)
+                    wordsVersion = VERSIONS.incrementAndGet()
+                    changed = true
+                }
+            } else if (now != null && now === wordEntry) {
+                if (!same(now, word)) {
+                    setFrom(now, word)
+                    changed = true
+                }
+            } else {
+                words[key] = word
+                wordsVersion = VERSIONS.incrementAndGet()
+                changed = true
+            }
+            if (!samePending(pending[key], pend)) {
+                if (pend == null) pending.remove(key) else pending[key] = pend
+                changed = true
+            }
+            if (sighting == null) sightings.remove(key) else sightings[key] = sighting
+            if (a != null && pairKey != null) {
+                // the pair
+                val m = bigrams[a]
+                if (pair == null) {
+                    if (m?.remove(key) != null) {
+                        if (m.isEmpty()) bigrams.remove(a)
+                        recount()
+                        changed = true
+                    }
+                } else {
+                    val cur = m?.get(key)
+                    if (cur == null) {
+                        bigrams.getOrPut(a) { HashMap() }[key] = pair
+                        recount()
+                        changed = true
+                    } else if (!same(cur, pair)) {
+                        setFrom(cur, pair)
+                        changed = true
+                    }
+                }
+                if (!samePending(pendingBigrams[pairKey], pendPair)) {
+                    if (pendPair == null) pendingBigrams.remove(pairKey) else pendingBigrams[pairKey] = pendPair
+                    changed = true
+                }
+                val nc = nameContexts[a]
+                if (names == null) {
+                    if (nameContexts.remove(a) != null) changed = true
+                } else if (nc == null || nc.names != names.names || nc.total != names.total || nc.lastDay != names.lastDay) {
+                    nameContexts[a] = names
+                    changed = true
+                }
+            }
+            changed
+        }
+    }
+
+    /**
+     * The word [receipt] was issued for is learned now: from here on, any change makes the receipt void. If something other
+     * than learning changed this dictionary since the receipt was issued (a file merged in meanwhile), it is void already.
+     */
+    @Synchronized
+    fun seal(receipt: Receipt) {
+        receipt.sealedAt = if (receipt.owner === this && receipt.otherChangesAt == otherChanges) changes else -1L
+    }
+
+    /**
+     * Puts back what [receipt] recorded. Refused (false) when the receipt is not this dictionary's, was not sealed, or anything
+     * changed here since it was sealed (a file merged in, a word forgotten or cleared, more learning), and while learning is
+     * off: what it recorded may no longer be what was there. Returns whether anything changed.
+     */
+    @Synchronized
+    fun takeBack(receipt: Receipt): Boolean {
+        if (!learningEnabled || receipt.owner !== this || receipt.sealedAt < 0 || receipt.sealedAt != changes) return false
+        receipt.sealedAt = -1L // once
+        val changed = receipt.restore()
+        if (changed) changedOtherwise()
+        return changed
+    }
+
+    private fun same(e: Entry, o: Entry) = e.weight == o.weight && e.lastDay == o.lastDay && e.inDictionary == o.inDictionary &&
+        e.form == o.form && e.caps == o.caps && e.uses == o.uses && e.chosen == o.chosen
+
+    private fun samePending(p: Pending?, o: Pending?) =
+        if (p == null || o == null) p == null && o == null else p.count == o.count && p.lastDay == o.lastDay && p.form == o.form
+
+    private fun copyOf(e: Entry) = Entry(e.weight, e.lastDay, e.inDictionary, e.form, e.caps, e.uses, e.chosen)
+    private fun copyOf(p: Pending) = Pending(p.count, p.lastDay).also { it.form = p.form }
+    private fun setFrom(e: Entry, from: Entry) {
+        e.weight = from.weight
+        e.lastDay = from.lastDay
+        e.inDictionary = from.inDictionary
+        e.form = from.form
+        e.caps = from.caps
+        e.uses = from.uses
+        e.chosen = from.chosen
+    }
+
+    /**
      * Call after [learnTypedWord] / [learnPick] for every word ([wordIn], as typed) that followed [previousIn] in the same
      * sentence. When the word is one of the user's names (a learned word written with a capital first letter), [previousIn] is
      * counted as a word names follow ("hi", "with", "to"...); from then on every word after it is counted too, so the share of
@@ -287,6 +451,7 @@ class UserDictionary(
      */
     @Synchronized
     fun learnNameAfter(previousIn: String, wordIn: String) {
+        learned()
         if (!learningEnabled) return
         val previous = nfc(previousIn)
         if (previous.isEmpty() || !acceptableInPair(previous)) return
@@ -356,6 +521,7 @@ class UserDictionary(
     /** Removes one word (and every pair containing it). Returns whether there was anything to remove. */
     @Synchronized
     fun forget(word: String): Boolean {
+        changedOtherwise()
         val key = lower(word)
         var removed = words.remove(key) != null
         sightings.remove(key)
@@ -391,6 +557,7 @@ class UserDictionary(
      */
     @Synchronized
     fun rememberReverted(typed: String, corrected: String) {
+        changedOtherwise()
         if (!learningEnabled) return
         val key = revertedKey(typed, corrected) ?: return
         reverted.remove(key)
@@ -406,6 +573,7 @@ class UserDictionary(
     /** Forgets the undone correction of [typed] into [corrected]; true if it was remembered. */
     @Synchronized
     fun forgetRevertedPair(typed: String, corrected: String): Boolean {
+        changedOtherwise()
         val key = revertedKey(typed, corrected) ?: return false
         return reverted.remove(key) != null
     }
@@ -416,6 +584,7 @@ class UserDictionary(
      */
     @Synchronized
     fun forgetRevertedFor(typed: String): Boolean {
+        changedOtherwise()
         val key = revertedWord(typed) ?: return false
         return reverted.keys.removeAll { it.substringBefore('\t') == key }
     }
@@ -446,6 +615,7 @@ class UserDictionary(
      */
     @Synchronized
     fun learnCorrection(typedIn: String, meantIn: String, noted: Boolean = false): Boolean {
+        changedOtherwise()
         if (!learningEnabled) return false
         val typed = fixWord(typedIn) ?: return false
         val meant = fixWord(meantIn) ?: return false
@@ -480,6 +650,7 @@ class UserDictionary(
      */
     @Synchronized
     fun noteFix(typedIn: String, meantIn: String): Int {
+        changedOtherwise()
         if (!learningEnabled) return 0
         val typed = fixWord(typedIn) ?: return 0
         val meant = fixWord(meantIn) ?: return 0
@@ -505,6 +676,7 @@ class UserDictionary(
      */
     @Synchronized
     fun usedCorrection(typed: String, meant: String): Boolean {
+        changedOtherwise()
         if (!learningEnabled) return false
         val a = fixWord(typed) ?: return false
         val b = fixWord(meant) ?: return false
@@ -521,6 +693,7 @@ class UserDictionary(
      */
     @Synchronized
     fun retainCorrections(keep: (String, String) -> Boolean): Boolean {
+        changedOtherwise()
         var dropped = false
         for (a in fixes.keys.toList()) for (b in fixes[a]?.keys?.toList().orEmpty()) {
             if (!keep(a, b) && removeFix(a, b)) dropped = true
@@ -555,6 +728,7 @@ class UserDictionary(
      */
     @Synchronized
     fun rejectCorrection(typed: String, meant: String): Boolean {
+        changedOtherwise()
         val a = fixWord(typed) ?: return false
         val b = fixWord(meant) ?: return false
         val f = fixes[a]?.get(b) ?: return false
@@ -591,6 +765,7 @@ class UserDictionary(
      */
     @Synchronized
     fun forgetFixesSeenOnce(): Boolean {
+        changedOtherwise()
         val any = pendingFixes.isNotEmpty()
         pendingFixes.clear()
         return any
@@ -599,6 +774,7 @@ class UserDictionary(
     /** Forgets the pair [typed] to [meant], kept or seen once; true if it was kept. */
     @Synchronized
     fun forgetCorrection(typed: String, meant: String): Boolean {
+        changedOtherwise()
         val a = fixWord(typed) ?: return false
         val b = fixWord(meant) ?: return false
         pendingFixes.remove("$a\t$b")
@@ -608,6 +784,7 @@ class UserDictionary(
     /** Forgets every pair that corrects into [meant] (holding the corrected word on the bar); true if one was kept. */
     @Synchronized
     fun forgetCorrectionsTo(meant: String): Boolean {
+        changedOtherwise()
         val b = fixWord(meant) ?: return false
         pendingFixes.keys.removeAll { it.substringAfter('\t') == b }
         var any = false
@@ -626,6 +803,7 @@ class UserDictionary(
      */
     @Synchronized
     fun retractSighting(typedIn: String, name: Boolean): Boolean {
+        changedOtherwise()
         if (!learningEnabled) return false
         val key = lower(nfc(typedIn))
         val p = pending[key]
@@ -663,6 +841,7 @@ class UserDictionary(
      */
     @Synchronized
     fun unlearnSlip(typedIn: String): Boolean {
+        changedOtherwise()
         if (!learningEnabled) return false
         val key = lower(nfc(typedIn))
         var removed = pending.remove(key) != null
@@ -731,6 +910,7 @@ class UserDictionary(
     /** Forgets everything. */
     @Synchronized
     fun clear() {
+        changedOtherwise()
         reverted.clear()
         words.clear()
         pending.clear()
@@ -821,6 +1001,22 @@ class UserDictionary(
             .take(limit)
     }
 
+    /**
+     * Every word the user typed after [previous] with its weight (>= minWeight), in no order: one pass, nothing sorted (the
+     * swipe's sentence context needs each word's share of all of them, not a ranking).
+     */
+    @Synchronized
+    fun followerWeights(previous: String): List<Pair<String, Float>> {
+        val m = bigrams[lower(previous)] ?: return emptyList()
+        val today = clock()
+        val out = ArrayList<Pair<String, Float>>(m.size)
+        for ((w, e) in m) {
+            val v = effective(e, today)
+            if (v >= config.minWeight) out += w to v
+        }
+        return out
+    }
+
     /** The learned words (not in the main dictionaries) with their spelling and frequency, strongest first (for swipe typing). */
     @Synchronized
     fun learnedWordFrequencies(): List<UserWord> {
@@ -888,7 +1084,10 @@ class UserDictionary(
 
     /** Drops decayed entries and enforces the size caps. Called automatically while learning; also call before saving. */
     @Synchronized
-    fun maintain() = enforceCaps(clock(), force = true)
+    fun maintain() {
+        changedOtherwise()
+        enforceCaps(clock(), force = true)
+    }
 
     // -----------------------------------------------------------------------------------------------------------------
     // Serialisation
@@ -927,6 +1126,7 @@ class UserDictionary(
      */
     @Synchronized
     fun load(bytes: ByteArray, merge: Boolean = false) {
+        changedOtherwise()
         require(bytes.size <= MAX_FILE_BYTES) { "user dictionary file too large" }
         val lines = String(bytes, Charsets.UTF_8).lineSequence().iterator()
         require(lines.hasNext() && lines.next().trimEnd('\r') == HEADER) { "not a Kaon user dictionary" }
@@ -1035,6 +1235,7 @@ class UserDictionary(
     /** Adds words from a plain-text list (one per line) as if the user had taught them. Returns how many were added. */
     @Synchronized
     fun importWordList(text: String): Int {
+        changedOtherwise()
         require(text.length <= MAX_FILE_BYTES) { "word list too large" }
         var n = 0
         val today = clock()

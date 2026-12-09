@@ -49,7 +49,8 @@ object Credits {
             name = "Dakshina dataset",
             licence = "CC BY-SA 4.0",
             url = "https://github.com/google-research-datasets/dakshina",
-            usedFor = "How native speakers write Hindi in English letters, which shaped the spellings of the Hinglish dictionary.",
+            usedFor = "How native speakers write Hindi in English letters, which shaped the spellings of the Hinglish dictionary " +
+                "and of voice typing on the Hinglish keyboard.",
         ),
         Credit(
             name = "LDNOOBW",
@@ -67,7 +68,7 @@ object Credits {
             name = "Unicode emoji data and CLDR",
             licence = "Unicode License v3",
             url = "https://github.com/unicode-org/cldr",
-            usedFor = "The emoji, their names and the search keywords of the emoji panel and the emoji suggestions.",
+            usedFor = "The emoji, their names and the search keywords of the emoji panel (in every layout language) and the emoji suggestions.",
         ),
         Credit(
             name = "Jetpack Compose and AndroidX",

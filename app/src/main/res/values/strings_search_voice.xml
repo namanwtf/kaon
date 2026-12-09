@@ -7,4 +7,5 @@
     <string name="ui_kw_voice_use_addon">kaon voice app, add-on, separate app, old voice app, for now</string>
     <string name="ui_kw_voice_auto_language">detect language, spoken language, speech language, automatic language</string>
     <string name="ui_kw_voice_strip_mic">microphone in suggestion bar, mic on the right, voice button, emoji key, bottom row</string>
+    <string name="ui_kw_voice_hindi_script">hinglish, hindi, devanagari, latin letters, english letters, roman, romanised, script, transliterate</string>
 </resources>

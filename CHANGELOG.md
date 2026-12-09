@@ -1,5 +1,157 @@
 # Changelog
 
+## 0.1.17
+
+Editing tools: undo and redo, keys for moving the cursor and selecting text, selecting with the space-bar trackpad, and a
+toolbar whose buttons you choose. Everything that worked in 0.1.16 still works: the toolbar stays off by default, a toolbar you
+already had keeps its two buttons, and each new default has a setting that brings back the 0.1.16 behaviour. As before, nothing
+here has been tried on a real phone yet; it is checked by unit tests and by the emulators in CI.
+
+### New
+
+- **Undo and redo** on the toolbar: a word, a run of backspaces, a correction, a suggestion you picked or a paste at a time.
+  - Kept in memory only for the field you are typing in, and dropped when you leave it. Never kept in password fields, in
+    incognito, or in fields that ask for no suggestions; there Undo and Redo stay greyed out.
+  - Before undoing or redoing, Kaon checks that the text around it is still what it was, so it never takes back the wrong text.
+    Where it cannot be sure (an app that completes your word as you type, text the app changed meanwhile) it does nothing.
+- **Editing keys**: the toolbar's Edit button shows arrows, Home and End, select, select word, select all, and the app's own
+  copy, cut and paste in place of the letters. Kaon still never reads or changes the clipboard itself.
+- **Choose the toolbar's buttons**: Settings, Typing, **Toolbar buttons**. Pick and order Edit, Undo, Redo, Paste, one-handed
+  mode, incognito, Emoji and Settings. A new toolbar gets Edit, Undo, Redo, Emoji and Settings.
+  - If you had the toolbar on (or ever switched it on), you keep Emoji and Settings, exactly as before.
+  - **Classic toolbar** shows exactly the toolbar of 0.1.16, whatever is chosen.
+- **Select text with the trackpad**: while dragging the space bar, put a second finger down (or hold shift as you start the
+  drag) and the drag selects instead of moving the cursor.
+  - Setting: Settings, Gestures, trackpad card, **Select text with the trackpad** (on). Off: a second finger types its key,
+    as in 0.1.16.
+
+### Settings file
+
+- The settings file now saves the toolbar's buttons (file version 2). A file saved by 0.1.14 to 0.1.16 restores as before,
+  with the toolbar you had. An older Kaon reading a new file restores everything it knows and says what it skipped.
+
+Details: [docs/SETTINGS.md](docs/SETTINGS.md), [docs/GESTURES.md](docs/GESTURES.md), [docs/PRIVACY.md](docs/PRIVACY.md).
+
+### Known limits
+
+- Typing over a selection the app made (a word the app selected, a browser's address completion) cannot be undone back to
+  the selected text, because Kaon never read it; one Undo removes the new word.
+- How it feels on your phone still needs your phone.
+
+## 0.1.16
+
+Swipe typing picks the right word more often when a swipe could be either of two words, shows the word as you draw it, and
+types in capitals with caps lock on. Everything that worked in 0.1.15 still works, and each new default has a setting that
+brings back the 0.1.15 behaviour. As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by
+the emulators in CI, and by swipes generated on a computer.
+
+### Changed (new defaults)
+
+- **Swipe picks words by the sentence.** When a swipe fits two words about as well ("were" / "we're", "its" / "it's",
+  "to" / "too"), the word before it decides, using the same word pairs the suggestion bar uses, your own included. The bonus
+  is small and capped, so it only settles near-ties and never turns your own habits around.
+  - Measured on synthetic swipes of held-out sentences: English 93.1 to 93.2 % right first time (91.2 to 91.4 % for sloppy
+    swipes); Hinglish 86.6 to 87.8 % (82.9 to 85.3 % sloppy). It costs about 0.05 ms per swipe.
+  - Not used in incognito, in fields that ask for no learning, or in fields without suggestions.
+  - Setting: Settings, Gestures, swipe typing, **Pick swiped words by the sentence**. Off is exactly 0.1.15.
+- **The word floats above your finger while you swipe.** It uses the colours of the key previews. The swipe so far is
+  checked at most every 90 ms and nothing runs between swipes; at the lift it delays the word on 2 to 3 % of swipes, by
+  about 2 ms at most.
+  - The lighter keyboard (Battery Saver) does not show it.
+  - Setting: Settings, Gestures, swipe typing, **Show the word as you swipe**. Off is exactly 0.1.15.
+
+### Fixed
+
+- With caps lock on, a swiped word is typed in capitals ("HELLO"); before, only its first letter was.
+- Replacing a swiped word from the suggestion bar now takes back exactly what that swipe taught Kaon, so a wrong swipe is
+  not learned.
+
+Details: [docs/GESTURES.md](docs/GESTURES.md) and [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### Known limits
+
+- The numbers above come from swipes generated on a computer. A bench for swipes drawn by people is in the repository, but
+  its data could not be downloaded on the build machine, so how much this helps on real swipes is not measured yet.
+- How it feels on your phone still needs your phone.
+
+## 0.1.15
+
+Voice typing on the Hinglish keyboard writes Hindi in Latin letters, the way Hinglish is typed in chat, and keeps English
+words in English. Everything that worked in 0.1.14 still works, and the new default has a setting that brings back the 0.1.14
+behaviour. As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by the emulators in CI,
+and by recordings run through the speech model on a computer.
+
+### Changed (new default)
+
+- **Hinglish voice typing in Latin letters.** On the Hinglish keyboard, saying "shaam ko hum sab milkar..." now types
+  "Sham ko ham sab milkar..." instead of Urdu or Devanagari letters. English words you say stay in English. Any Devanagari
+  left is spelled the way Kaon's Hinglish dictionary spells it.
+  - Measured on 11 real Hindi recordings: 10 came out in Latin letters as Hinglish; one was turned into an English
+    translation. With 0.1.14's request, 9 of the 11 came out in Urdu letters.
+  - If the speech model only repeats back its own instructions (it can do this on noise), Kaon types nothing and says it did
+    not hear anything.
+  - Setting: Settings, Voice typing, **Write Hindi voice typing in**: Latin letters (the new default) or Devanagari, which
+    is exactly 0.1.14. Only the Hinglish keyboard is affected; every other keyboard and the Hindi (Devanagari) keyboard are
+    unchanged.
+
+Details: [docs/VOICE.md](docs/VOICE.md), "Hinglish in Latin letters".
+
+### The Kaon Voice add-on
+
+- The add-on now tells the keyboard that it understands the new request. If you keep an older add-on, the keyboard asks it
+  exactly what 0.1.14 asked, and any Devanagari in what it writes is spelled in Latin letters; Urdu letters stay as they
+  are. Choosing Devanagari in the setting above gives the old output back. Update the add-on to 0.1.15 for the full change.
+
+### Known limits
+
+- The speech model recognises Hindi only moderately well, and its own spelling of Hindi words is kept as it writes them.
+- Now and then a Hindi sentence comes out as an English translation (1 of the 11 recordings).
+- How it sounds and feels on your phone, and how long it takes there, still needs your phone.
+
+## 0.1.14
+
+Kaon is more comfortable to use: bigger letters if you want them, a lighter keyboard for Battery Saver, emoji search in your
+own language, kaomoji, a settings file, and an optional language per app. Everything that worked in 0.1.13 still works. Each
+new default has a setting that brings back the 0.1.13 behaviour, and a setting you chose yourself is kept. As before, nothing
+here has been tried on a real phone yet; it is checked by unit tests and by the emulators in CI.
+
+### Added
+
+- **Letter size.** Settings, Appearance, Size, **Letter size**: 80 % to 140 %. The keys keep their size; the letters, the
+  digit hints, the flick words and the key bubbles grow with it, and a letter never spills out of its key. 100 % (the
+  default) is exactly the letters of 0.1.13.
+- **Emoji search in your language.** The emoji search knows the emoji's names in each keyboard language (from the Unicode
+  CLDR), as well as in English: "Herz" on the German keyboard and "दिल" on the Hindi one find the heart. Your keyboard's own
+  language ranks first. Setting: Typing, Emoji, **Emoji names in your language** (on). Off: English names only, as in
+  0.1.13. On an English keyboard the search is exactly as before.
+- **Kaomoji.** A kaomoji tab in the emoji panel, ( ^‿^ ) and friends, in groups. Setting: Typing, Emoji, **Kaomoji tab**
+  (on). Off: no tab, as in 0.1.13. TalkBack reads each one as "Kaomoji" with its group.
+- **A settings file.** Settings, Privacy, **Save settings to a file** and **Restore settings from a file**, through the
+  system's file picker, so Kaon needs no storage permission. The file holds only the settings you changed; never anything
+  Kaon learned, your recent emoji, your typing totals or a background photo. A restore asks first, checks everything it
+  reads, and never loosens a privacy switch (Never learn, the Learn switches, Show recently copied text) that the file
+  leaves out.
+- **Remember the language for each app** (off). When on, Kaon opens in the language you last used in each app. It keeps
+  only app names and languages, on the phone, never in password or no-learning fields; turning it off forgets them.
+
+### Changed (new default)
+
+- **A lighter keyboard while Battery Saver is on.** No key sound, no vibration, no key bubbles, no animations, while the
+  phone's Battery Saver is on. Your own sound, vibration and bubble settings are not changed. Setting: Appearance, Feedback,
+  **Lighter keyboard**: Off (exactly 0.1.13), While Battery Saver is on (the new default), or Always.
+
+Details: [docs/SETTINGS.md](docs/SETTINGS.md), [docs/EMOJI.md](docs/EMOJI.md), [docs/PRIVACY.md](docs/PRIVACY.md).
+
+### The Kaon Voice add-on
+
+- Nothing changed in the add-on. It is released again as 0.1.14 so that its version matches the keyboard's.
+
+### Known limits
+
+- The emoji names in other languages add about 1 MB to the app, and about 1.2 to 1.6 MB of memory while the emoji panel is
+  open on a keyboard that is not English.
+- How the bigger letters and the lighter keyboard feel still needs your phone.
+
 ## 0.1.13
 
 The split keyboard's empty middle is narrower, and you can choose how wide it is. Everything that worked in 0.1.12 still

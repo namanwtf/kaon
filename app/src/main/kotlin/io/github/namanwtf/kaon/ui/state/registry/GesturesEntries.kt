@@ -9,6 +9,8 @@ import io.github.namanwtf.kaon.ui.state.SettingGroups
 /** The registry lines of the gestures screen(s); the synonyms are in `res/values/strings_search_gestures.xml`. */
 internal val gesturesSettings: List<SettingEntry> = listOf(
     setting(id = "gestures.swipe_typing", route = Route.GESTURES, title = R.string.ui_swipe_typing, summary = R.string.ui_swipe_typing_summary, keywords = R.string.ui_kw_swipe_typing, key = KaonPrefs.Keys.SWIPE_TYPING),
+    setting(id = "gestures.swipe_preview", route = Route.GESTURES, title = R.string.ui_swipe_preview, summary = R.string.ui_swipe_preview_summary, keywords = R.string.ui_kw_swipe_preview, key = KaonPrefs.Keys.SWIPE_PREVIEW),
+    setting(id = "gestures.swipe_context", route = Route.GESTURES, title = R.string.ui_swipe_context, summary = R.string.ui_swipe_context_summary, keywords = R.string.ui_kw_swipe_context, key = KaonPrefs.Keys.SWIPE_CONTEXT),
     setting(id = "gestures.flick", route = Route.GESTURES, title = R.string.ui_g_flick, summary = R.string.ui_g_flick_summary, keywords = R.string.ui_kw_flick, key = KaonPrefs.Keys.GESTURE_FLICK_UP),
     setting(id = "gestures.flick_hints", route = Route.GESTURES, title = R.string.ui_g_hints, summary = R.string.ui_g_hints_summary, keywords = R.string.ui_kw_flick_hints, key = KaonPrefs.Keys.GESTURE_FLICK_UP_HINTS),
     setting(id = "gestures.flick_fill", route = Route.GESTURES, title = R.string.ui_g_fill_keys, summary = R.string.ui_g_fill_keys_summary, keywords = R.string.ui_kw_flick_fill, key = KaonPrefs.Keys.GESTURE_FLICK_FILL_EVERY_KEY),
@@ -18,6 +20,7 @@ internal val gesturesSettings: List<SettingEntry> = listOf(
     setting(id = "gestures.undo", route = Route.GESTURES, title = R.string.ui_g_undo, summary = R.string.ui_g_undo_summary, keywords = R.string.ui_kw_undo, key = KaonPrefs.Keys.GESTURE_SWIPE_RIGHT_UNDO, group = SettingGroups.GESTURES_ADVANCED),
     setting(id = "gestures.backspace_slide", route = Route.GESTURES, title = R.string.ui_g_backspace_slide, summary = R.string.ui_g_backspace_slide_summary, keywords = R.string.ui_kw_backspace_slide, key = KaonPrefs.Keys.GESTURE_BACKSPACE_SLIDE),
     setting(id = "gestures.trackpad_hold", route = Route.GESTURES, title = R.string.ui_g_trackpad_hold, summary = R.string.ui_g_trackpad_hold_summary, keywords = R.string.ui_kw_trackpad_hold, key = KaonPrefs.Keys.GESTURE_TRACKPAD_LONG_PRESS),
+    setting(id = "gestures.trackpad_select", route = Route.GESTURES, title = R.string.ui_g_trackpad_select, summary = R.string.ui_g_trackpad_select_summary, keywords = R.string.ui_kw_trackpad_select, key = KaonPrefs.Keys.GESTURE_TRACKPAD_SELECT),
     setting(id = "gestures.sensitivity", route = Route.GESTURES, title = R.string.ui_g_sens_title, summary = R.string.ui_g_sens_summary, keywords = R.string.ui_kw_sensitivity, key = KaonPrefs.Keys.GESTURE_SENSITIVITY, anchor = R.string.ui_gestures_section_sensitivity),
     setting(id = "gestures.delete_run", route = Route.GESTURES, title = R.string.ui_g_delete_run, summary = R.string.ui_g_delete_run_summary, keywords = R.string.ui_kw_delete_run, key = KaonPrefs.Keys.GESTURE_DELETE_RUN, group = SettingGroups.GESTURES_ADVANCED),
 )

@@ -99,6 +99,15 @@ interface GestureHost {
     /** Move the cursor by [columns] characters (negative = left) and [rows] lines (negative = up). */
     fun onTrackpadMove(columns: Int, rows: Int) {}
     fun onTrackpadEnd() {}
+
+    /**
+     * The trackpad drag selects from here on (a second finger went down, or it started with shift held): the following
+     * [onTrackpadMove] steps move one end of a selection that starts at the caret, until [onTrackpadEnd].
+     */
+    fun onTrackpadSelect() {}
+
+    /** Whether a trackpad drag may select now (not in the emoji search, which has no text to select): else a second finger types. */
+    fun trackpadSelectAllowed(): Boolean = true
 }
 
 /** One touch sample, reused for every call so the touch path never allocates. Valid only during the call. */
@@ -220,6 +229,10 @@ interface SwipeTypingHost {
     fun onLetterKeys(geometry: LetterKeyGeometry)
 
     fun onStrokeStart(x: Float, y: Float, timeMs: Long)
+
+    /** [onStrokeStart] with the shift state the stroke starts in ([capsLock]: caps lock is on), for the word shown while swiping. */
+    fun onStrokeStart(x: Float, y: Float, timeMs: Long, shifted: Boolean, capsLock: Boolean) = onStrokeStart(x, y, timeMs)
+
     fun onStrokePoint(x: Float, y: Float, timeMs: Long)
 
     /**
@@ -228,6 +241,9 @@ interface SwipeTypingHost {
      * [shifted] is true when shift was on, so the word can be capitalised.
      */
     fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean): Boolean
+
+    /** [onStrokeEnd] knowing whether caps lock is on (the whole word is then typed in capitals). */
+    fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean, capsLock: Boolean): Boolean = onStrokeEnd(x, y, timeMs, shifted)
 
     /** The stroke was abandoned (second finger, cancel). */
     fun onStrokeCancel()

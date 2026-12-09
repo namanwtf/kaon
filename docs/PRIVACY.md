@@ -19,6 +19,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 | Previous wrapped data keys, kept when one had to be replaced (at most three) | `files/learned/vault.key.old`, `.old.1`, `.old.2` | wrapped by the Keystore key |
 | A note that the data key did not open in a run (a random run id, nothing else) | `files/learned/vault.key.lost` | plain, holds no data |
 | Typing stats: whole-number totals (words typed, letters, emoji picked...) | `shared_prefs/kaon_stats.xml` | plain, on purpose (below) |
+| The language of each app (*Remember the language for each app*, off by default): an app's package name and a layout id, at most 200 apps | `shared_prefs/kaon_app_languages.xml` | plain, holds no typed text (below) |
 
 **How you type** (*Learn how you type*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) is, per keyboard (layout, key arrangement
 and screen width), for each letter key: the average offset of your taps from the key's centre, their spread, and how many
@@ -64,12 +65,31 @@ the keyboard has none of them, and the settings say "Your words and shortcuts fi
 is and never written over: nothing can be added until **Delete all your words and shortcuts** removes it. An export then
 leaves them out (they cannot be read) and keeps the rest.
 
+**The language of each app** (Settings, Languages, *Remember the language for each app*, off by default) keeps, for each app
+you switched the keyboard's language in, its package name and the layout you switched to (`com.example.chat` and
+`hi_latn_qwerty`): no text, no field, no time. It is how the keyboard knows to open in that language there the next time.
+Nothing is remembered or used in incognito fields (the app's or **Never learn**), in password fields, or in Kaon's own
+settings. It is not encrypted because it holds nothing typed, but which apps you use is personal, so it is off by default, is
+left out of device-to-device transfers like the learned data, is deleted whenever the switch goes off (by hand, by a restored
+settings file or by **Reset all settings**), by **Forget the languages of the apps** under it, and by **Clear learned words**.
+While the switch is off the keyboard does not even open the file. With a work profile, Android normally types into the work apps
+with the same keyboard, and so the same storage, so the work apps you switch the language in are remembered in the same list (by package
+name only, like any other) and are deleted the same ways.
+
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
 phone can draw), the downloaded voice model and update files. The photo you chose for a keyboard theme (a resized copy,
 `no_backup/theme/photo.jpg`, and its average colour in `photo.txt`, see [THEMES.md](THEMES.md)) is not encrypted either,
 but it is kept where no backup or device-to-device transfer copies it, and never leaves the phone. The clipboard chip and the words-typed-lately boost are kept
-in memory only, as before: nothing of them is written anywhere.
+in memory only, as before: nothing of them is written anywhere. So is the undo history of the editing tools (0.1.17): one
+field's edits, kept while that field is being typed in and dropped when another field starts (an app that restarts its input
+counts as another field; only the window rebuilt by a fold or rotation keeps it), when the field submits or the app empties
+it, and when the keyboard hides. It is made only where the keyboard may learn from what is typed, never in a password field,
+an incognito field (the app's flag or the keyboard's own incognito switch, which drops it at once when switched on) or a
+field that asks for no suggestions, and only while Undo or Redo can be reached (the toolbar on, not the classic toolbar,
+with Edit, Undo or Redo among its buttons). Anywhere else no history exists at all. The editing keys' Copy, Cut and Paste
+are the field's own commands (the app's copy, cut and paste, as from its own menu; a field that refuses to copy does not
+cut either): the keyboard still never reads or changes the clipboard itself.
 
 Never learned, anywhere: text typed in password fields, in fields that ask for no personalised learning
 (`IME_FLAG_NO_PERSONALIZED_LEARNING`) or no suggestions, and anything while **Never learn** is on. The word dictionary keeps
@@ -217,6 +237,12 @@ exported either: it belongs to one phone's screens and is learned again on the n
 cannot be read at the moment of an export or import (the Keystore failed), it stops and says so, and nothing is written or
 merged: a backup that silently lacks a language, or words merged into one that could never be saved, would look fine and
 not be.
+
+Your **settings** can be moved with Settings, Privacy, **Save settings to a file** and **Restore settings from a file**, in a
+file you pick (no permission is needed). It holds the keyboard's settings only: nothing you typed, nothing learned, not the
+recent emoji, not the language of each app, not the theme photo. A restore checks the file first, changes nothing if it is
+not a Kaon settings file, and asks before it changes anything. A file that leaves out **Never learn**, a **Learn** switch or
+**Show recently copied text** never turns them back on; see [SETTINGS.md](SETTINGS.md).
 
 ## Seeing and deleting it
 

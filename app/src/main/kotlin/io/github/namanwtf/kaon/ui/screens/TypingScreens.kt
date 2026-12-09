@@ -125,6 +125,7 @@ fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () 
         SectionTitle(stringResource(R.string.ui_toolbar_section))
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_toolbar_button, KaonPrefs::toolbarButton, summary = R.string.ui_toolbar_button_summary)
+            ToolbarChoiceRows(model)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_emoji_key, KaonPrefs::emojiKey, summary = R.string.ui_emoji_key_summary)
             RowDivider()
@@ -134,6 +135,7 @@ fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () 
             RowDivider()
             PrefSwitchRow(model, R.string.ui_fewer_emoji, KaonPrefs::fewerEmoji, summary = R.string.ui_fewer_emoji_summary, enabled = model.read { suggestEmoji })
             RowDivider()
+            EmojiComfortRows(model)
             val context = LocalContext.current
             var cleared by remember { mutableStateOf(false) }
             var confirm by rememberSaveable { mutableStateOf(false) }
@@ -223,7 +225,12 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             summary = R.string.ui_swipe_typing_summary,
             animation = R.string.ui_swipe_typing_anim,
             prop = KaonPrefs::swipeTyping,
-        )
+        ) {
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_swipe_preview, KaonPrefs::swipePreview, summary = R.string.ui_swipe_preview_summary, enabled = model.read { swipeTyping })
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_swipe_context, KaonPrefs::swipeContext, summary = R.string.ui_swipe_context_summary, enabled = model.read { swipeTyping })
+        }
         // Where the neural swipe model is off on this phone (see NeuralGuard) say so plainly, and without alarm.
         val appContext = LocalContext.current.applicationContext
         // the guard reads a file and /proc/cpuinfo (and may write its markers): not on the main thread
@@ -262,6 +269,8 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
         GestureCard(model, GestureKind.TRACKPAD, R.string.ui_g_trackpad, R.string.ui_g_trackpad_summary, R.string.ui_g_trackpad_anim, KaonPrefs::gestureTrackpad) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_trackpad_hold, KaonPrefs::gestureTrackpadLongPress, summary = R.string.ui_g_trackpad_hold_summary, enabled = model.read { gestureTrackpad })
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_g_trackpad_select, KaonPrefs::gestureTrackpadSelect, summary = R.string.ui_g_trackpad_select_summary, enabled = model.read { gestureTrackpad })
         }
         // 0.1.7: a slide from the delete key; a plain switch below the cards that were there before (their order is unchanged)
         SettingsGroup {
@@ -372,6 +381,8 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
                 onValueChange = { model.prefs.keyHeightPercent = it },
             )
             RowDivider()
+            LabelSizeRow(model)
+            RowDivider()
             val oneHanded = model.read { oneHanded }
             // where the keyboard is split it has no effect on the letters; it still applies where the keyboard is whole (the
             // cover screen). Under Automatic it stays usable, with that said, so it can be set for the cover screen from the
@@ -468,6 +479,8 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
                     onValueChange = { model.prefs.soundVolume = it },
                 )
             }
+            RowDivider()
+            LightModeRow(model)
         }
         val touchSounds = rememberSystemTouchSounds()
         if (model.read { sound } && !touchSounds) BodyNote(stringResource(R.string.ui_ap_sound_system_off))

@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.keyboard.emoji
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -417,5 +418,32 @@ class EmojiPanelViewTest {
         panel.scrollToSection(2, animate = false)
         assertTrue(node(2).isSelected)
         assertFalse(node(0).isSelected)
+    }
+
+    @Test
+    fun aKaomojiIsReadAsAKaomojiOfItsGroupAndTheGroupTitlesAreHeadings() {
+        build()
+        val joy = EmojiSection(EmojiSection.KAOMOJI_KEY, "Joy", Kaomoji.TAB, listOf("(^‿^)", "(•̀ᴗ•́)و", "ヽ(°〇°)ﾉ").map { EmojiItem(it, null) }, span = 3, isText = true)
+        val sad = EmojiSection(EmojiSection.KAOMOJI_KEY + 1, "Sad", "", listOf("(╥_╥)").map { EmojiItem(it, null) }, span = 3, isText = true)
+        panel.setSections(listOf(joy, sad))
+        assertEquals(activity.getString(R.string.emoji_kaomoji_description, "Joy", 2, 3), node(cellId(0, 1)).contentDescription.toString())
+        assertEquals("Kaomoji, Sad, 1 of 1", node(cellId(1, 0)).contentDescription.toString())
+        val provider = ViewCompat.getAccessibilityDelegate(panel)!!.getAccessibilityNodeProvider(panel)!!
+        assertTrue(provider.performAction(cellId(0, 1), AccessibilityNodeInfo.ACTION_CLICK, null))
+        assertEquals(listOf("emoji (•̀ᴗ•́)و"), log)
+        // the titles: headings, read by name, not buttons
+        val title = node(300)
+        assertTrue(title.isHeading)
+        assertEquals("Joy", title.contentDescription.toString())
+        assertFalse(title.isClickable)
+        val r = Rect()
+        title.getBoundsInParent(r)
+        assertTrue(r.height() > 0 && r.width() > 0)
+        // and they are among the views a screen reader walks, before their kaomoji
+        val visible = panel.virtualViewsForTest()
+        assertTrue(visible.indexOf(300) in 0 until visible.indexOf(cellId(0, 0)), "$visible")
+        // an emoji category title stays as it was: not a virtual view
+        build()
+        assertFalse(panel.virtualViewsForTest().any { it in 300 until 1000 })
     }
 }
