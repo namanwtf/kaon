@@ -97,6 +97,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Glide over the letters to type a word. */
         const val SWIPE_TYPING = "swipe_typing"
 
+        /** Boolean. While a swipe is under way, the word it would type floats above the finger. On by default; off is 0.1.13. */
+        const val SWIPE_PREVIEW = "swipe_preview"
+
+        /**
+         * Boolean. A swiped word that the stroke leaves open ("were" or "we're", "of" or "off") is chosen by the word before it, with
+         * the same word pairs the bar's next words use (the dictionary's and the user's own). On by default; off is 0.1.13.
+         */
+        const val SWIPE_CONTEXT = "swipe_context"
+
         /**
          * Boolean. Gesture: flick up on a letter key inserts the word shown on it. Off in password, incognito and
          * no-suggestion fields and whenever the suggestion strip is switched off, whatever this says.
@@ -337,6 +346,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SPATIAL_CORRECTION,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
+            SWIPE_PREVIEW, SWIPE_CONTEXT,
         )
     }
 
@@ -379,6 +389,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          * native code runs when the keyboard opens. Only the `qa` build type (CI) turns it on.
          */
         val SWIPE_TYPING: Boolean = io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT
+        const val SWIPE_PREVIEW = true
+        const val SWIPE_CONTEXT = true
         const val GESTURE_FLICK_UP = true
         const val GESTURE_FLICK_UP_HINTS = true
 
@@ -576,6 +588,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeTyping: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_TYPING, Defaults.SWIPE_TYPING)
         set(v) = put(Keys.SWIPE_TYPING, v)
+    var swipePreview: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_PREVIEW, Defaults.SWIPE_PREVIEW)
+        set(v) = put(Keys.SWIPE_PREVIEW, v)
+    var swipeContext: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_CONTEXT, Defaults.SWIPE_CONTEXT)
+        set(v) = put(Keys.SWIPE_CONTEXT, v)
     var gestureFlickUp: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP, Defaults.GESTURE_FLICK_UP)
         set(v) = put(Keys.GESTURE_FLICK_UP, v)

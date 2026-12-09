@@ -9,6 +9,8 @@ import io.github.namanwtf.kaon.ui.state.SettingGroups
 /** The registry lines of the gestures screen(s); the synonyms are in `res/values/strings_search_gestures.xml`. */
 internal val gesturesSettings: List<SettingEntry> = listOf(
     setting(id = "gestures.swipe_typing", route = Route.GESTURES, title = R.string.ui_swipe_typing, summary = R.string.ui_swipe_typing_summary, keywords = R.string.ui_kw_swipe_typing, key = KaonPrefs.Keys.SWIPE_TYPING),
+    setting(id = "gestures.swipe_preview", route = Route.GESTURES, title = R.string.ui_swipe_preview, summary = R.string.ui_swipe_preview_summary, keywords = R.string.ui_kw_swipe_preview, key = KaonPrefs.Keys.SWIPE_PREVIEW),
+    setting(id = "gestures.swipe_context", route = Route.GESTURES, title = R.string.ui_swipe_context, summary = R.string.ui_swipe_context_summary, keywords = R.string.ui_kw_swipe_context, key = KaonPrefs.Keys.SWIPE_CONTEXT),
     setting(id = "gestures.flick", route = Route.GESTURES, title = R.string.ui_g_flick, summary = R.string.ui_g_flick_summary, keywords = R.string.ui_kw_flick, key = KaonPrefs.Keys.GESTURE_FLICK_UP),
     setting(id = "gestures.flick_hints", route = Route.GESTURES, title = R.string.ui_g_hints, summary = R.string.ui_g_hints_summary, keywords = R.string.ui_kw_flick_hints, key = KaonPrefs.Keys.GESTURE_FLICK_UP_HINTS),
     setting(id = "gestures.flick_fill", route = Route.GESTURES, title = R.string.ui_g_fill_keys, summary = R.string.ui_g_fill_keys_summary, keywords = R.string.ui_kw_flick_fill, key = KaonPrefs.Keys.GESTURE_FLICK_FILL_EVERY_KEY),

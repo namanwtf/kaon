@@ -114,6 +114,134 @@ class UserDictionaryTest {
         assertEquals(3, u.bigramTotal)
     }
 
+    /** What a swipe commits learns, then the swipe is replaced: [UserDictionary.takeBack] puts back exactly what it changed. */
+    private fun swipe(u: UserDictionary, previous: String, word: String, known: Boolean = true): UserDictionary.Receipt {
+        val r = u.receipt(word, previous)
+        u.learnTypedWord(word, known)
+        u.learnBigram(previous, word, true, true)
+        u.learnNameAfter(previous, word)
+        u.confirm(word)
+        u.seal(r)
+        return r
+    }
+
+    @Test fun theNameContextGoesBackToo() {
+        val u = dict()
+        repeat(4) { u.learnTypedWord("Naman", knownInDictionary = false) } // a learned name
+        u.learnNameAfter("hi", "Naman") // names follow "hi" once
+        assertEquals(emptyList(), u.namesAfter("hi", 2), "once is not enough")
+        val r = swipe(u, "hi", "Naman", known = false)
+        assertEquals(listOf("Naman"), u.namesAfter("hi", 2).map { it.first }, "the swipe made it twice")
+        assertTrue(u.takeBack(r))
+        assertEquals(emptyList(), u.namesAfter("hi", 2), "back to once")
+        u.learnNameAfter("hi", "Naman") // the user's own second time: now names come after "hi"
+        assertEquals(listOf("Naman"), u.namesAfter("hi", 2).map { it.first })
+    }
+
+    @Test fun aFileMergedInAfterTheSwipeIsNeverOverwritten() {
+        val other = dict()
+        repeat(9) { other.learnBigram("going", "too", true, true) }
+        repeat(5) { other.learnTypedWord("kaonic", false) }
+        val file = other.serialize()
+        val u = dict()
+        u.learnBigram("going", "too", true, true)
+        val r = swipe(u, "going", "too")
+        u.load(file, merge = true) // the file of an unread language arrives after the swipe
+        val merged = String(u.serialize())
+        assertFalse(u.takeBack(r), "refused: the receipt no longer describes what is here")
+        assertEquals(merged, String(u.serialize()))
+        assertEquals(9f, u.followersOf("going").single().second)
+        // and a word the receipt saw as absent is not removed
+        val v = dict()
+        val r2 = swipe(v, "the", "kaonic", known = false)
+        v.load(file, merge = true)
+        assertFalse(v.takeBack(r2))
+        assertTrue(v.isLearnedWord("kaonic"))
+    }
+
+    @Test fun aWordClearedOrForgottenAfterTheSwipeIsNotBroughtBack() {
+        val u = dict()
+        repeat(3) { u.learnTypedWord("kaonic", false) }
+        val r = swipe(u, "the", "kaonic", known = false)
+        assertTrue(u.forget("kaonic"))
+        assertFalse(u.takeBack(r))
+        assertFalse(u.isLearnedWord("kaonic"))
+        repeat(3) { u.learnTypedWord("kaonic", false) }
+        val r2 = swipe(u, "the", "kaonic", known = false)
+        u.clear()
+        assertFalse(u.takeBack(r2))
+        assertEquals(0, u.wordCount)
+    }
+
+    @Test fun aReceiptIsOnlyForItsDictionaryOnlyOnceAndOnlyUntilTheNextChange() {
+        val u = dict()
+        val v = dict()
+        u.learnBigram("one", "of", true, true)
+        val r = swipe(u, "one", "of")
+        assertFalse(v.takeBack(r), "another dictionary's")
+        u.learnTypedWord("kaonic", false) // more learning after the swipe
+        assertFalse(u.takeBack(r))
+        val r2 = swipe(u, "one", "of")
+        assertTrue(u.takeBack(r2))
+        assertFalse(u.takeBack(r2), "once")
+        val r3 = u.receipt("of", "one") // never sealed
+        assertFalse(u.takeBack(r3))
+    }
+
+    @Test fun aPairSeenOnceStaysPendingWhenTheSwipeThatKeptItIsTakenBack() {
+        val u = dict()
+        u.learnBigram("going", "too", true, true) // seen once: pending
+        val r = swipe(u, "going", "too")
+        assertEquals(listOf("too" to 2f), u.followersOf("going"), "the swipe's sighting kept it")
+        assertTrue(u.takeBack(r))
+        assertTrue(u.followersOf("going").isEmpty())
+        assertEquals(0, u.bigramTotal)
+        u.learnBigram("going", "too", true, true) // the user's own sighting is still counted
+        assertEquals(listOf("too" to 2f), u.followersOf("going"))
+    }
+
+    @Test fun takingBackAtTheWeightCapRemovesOnlyWhatWasAdded() {
+        val u = dict(UserDictionary.Config(maxWeight = 4f))
+        repeat(6) { u.learnBigram("one", "of", true, true) }
+        assertEquals(4f, u.followersOf("one").single().second)
+        val r = swipe(u, "one", "of")
+        assertEquals(4f, u.followersOf("one").single().second)
+        assertFalse(u.takeBack(r), "nothing changed")
+        assertEquals(4f, u.followersOf("one").single().second, "the swipe added nothing at the cap, so nothing goes")
+    }
+
+    @Test fun aLearnedWordIsNoLongerConfirmedAndLosesTheSwipesUse() {
+        val u = dict()
+        repeat(2) { u.learnTypedWord("kaonic", false) }
+        val before = String(u.serialize())
+        val r = swipe(u, "the", "kaonic", known = false)
+        assertTrue(String(u.serialize()) != before)
+        assertTrue(u.takeBack(r))
+        assertEquals(before, String(u.serialize()))
+        assertTrue(u.retractSighting("kaonic", name = false), "not shielded as a confirmed word")
+    }
+
+    @Test fun aWordTheSwipeMadeIsForgottenAgain() {
+        val u = dict()
+        u.learnTypedWord("kaonic", false) // seen once
+        val r = swipe(u, "", "kaonic", known = false)
+        assertTrue(u.isLearnedWord("kaonic"))
+        assertTrue(u.takeBack(r))
+        assertFalse(u.isLearnedWord("kaonic"))
+        u.learnTypedWord("kaonic", false) // the user's own sighting still counts
+        assertTrue(u.isLearnedWord("kaonic"))
+    }
+
+    @Test fun nothingIsTakenBackWhileLearningIsOff() {
+        val u = dict()
+        u.learnBigram("one", "of", true, true)
+        val r = swipe(u, "one", "of")
+        u.learningEnabled = false
+        assertFalse(u.takeBack(r))
+        u.learningEnabled = true
+        assertEquals(listOf("of"), u.followersOf("one").map { it.first })
+    }
+
     @Test fun incognitoDisablesAllLearning() {
         val u = UserDictionary(learningEnabled = false) { day }
         repeat(5) {

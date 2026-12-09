@@ -1,5 +1,8 @@
 package io.github.namanwtf.kaon.ime.swipe
 
+import io.github.namanwtf.kaon.swipe.SwipeEngine
+import io.github.namanwtf.kaon.swipe.SwipeLayout
+
 /** An immutable copy of a finished stroke, safe to hand to another thread. Only the first [size] entries are valid. */
 class Stroke(val xs: FloatArray, val ys: FloatArray, val ts: LongArray, val size: Int)
 
@@ -24,11 +27,18 @@ class StrokeBuffer(val capacity: Int = DEFAULT_CAPACITY) {
     var size = 0
         private set
 
+    /** The length of the path the finger drew so far, over every point offered (kept or not), in pixels. */
+    var pathLength = 0.0
+        private set
+    private var lastX = 0f
+    private var lastY = 0f
+
     /** Sampling step: 1 keeps every point, 2 every second one and so on. */
     val sampleStep: Int get() = step
 
     fun clear() {
         size = 0
+        pathLength = 0.0
         step = 1
         offered = 0
     }
@@ -36,6 +46,7 @@ class StrokeBuffer(val capacity: Int = DEFAULT_CAPACITY) {
     /** Offers a point. Non-finite coordinates are ignored. */
     fun add(x: Float, y: Float, timeMs: Long) {
         if (!x.isFinite() || !y.isFinite()) return
+        travel(x, y)
         val take = offered % step == 0
         offered++
         if (!take) return
@@ -46,7 +57,18 @@ class StrokeBuffer(val capacity: Int = DEFAULT_CAPACITY) {
     fun addFinal(x: Float, y: Float, timeMs: Long) {
         if (!x.isFinite() || !y.isFinite()) return
         if (size > 0 && xs[size - 1] == x && ys[size - 1] == y && ts[size - 1] == timeMs) return
+        travel(x, y)
         store(x, y, timeMs)
+    }
+
+    private fun travel(x: Float, y: Float) {
+        if (size > 0 || offered > 0) {
+            val dx = (x - lastX).toDouble()
+            val dy = (y - lastY).toDouble()
+            pathLength += Math.sqrt(dx * dx + dy * dy)
+        }
+        lastX = x
+        lastY = y
     }
 
     private fun store(x: Float, y: Float, timeMs: Long) {
@@ -72,6 +94,14 @@ class StrokeBuffer(val capacity: Int = DEFAULT_CAPACITY) {
         step *= 2
         offered = 0
     }
+
+    /**
+     * Whether the stroke so far may be long enough for the decoder: [SwipeEngine.MIN_POINTS] points and a path of
+     * [SwipeEngine.MIN_LENGTH_KEY_WIDTHS] key widths ([pathLength], kept as the points come: O(1), no allocation). The decoder's
+     * own check ([SwipeEngine.isTap]) on the kept points decides at the lift.
+     */
+    fun mayBeSwipe(layout: SwipeLayout): Boolean =
+        size >= SwipeEngine.MIN_POINTS && pathLength >= SwipeEngine.MIN_LENGTH_KEY_WIDTHS * layout.keyWidth
 
     /** Copies the stroke so far. */
     fun snapshot(): Stroke = Stroke(xs.copyOf(size), ys.copyOf(size), ts.copyOf(size), size)
