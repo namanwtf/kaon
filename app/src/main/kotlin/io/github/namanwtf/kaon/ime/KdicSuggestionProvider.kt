@@ -242,19 +242,21 @@ class KdicSuggestionProvider(
 
     /**
      * Works out [typedLanguages] again from the learned data of the enabled languages that join the mix only once typed ([only]
-     * alone if given). [read]: read the files (the loading thread); else only the data already read (the main thread, after a
-     * word is learned or forgotten). A language whose data is not read yet, or is held (the Keystore not ready), keeps what was
-     * known of it. Nothing with the mix off: no other language's learned data is even read then.
+     * alone if given). [read]: read the files first (the loading thread), before the lock is taken: the main thread takes it
+     * too and must never wait for a file or the Keystore; else only the data already read (the main thread, after a word is
+     * learned or forgotten). A language whose data is not read yet, or is held (the Keystore not ready), keeps what was known
+     * of it. Nothing with the mix off: no other language's learned data is even read then.
      */
     private fun refreshTyped(read: Boolean, only: String? = null) {
         val gated = mixConfig.typedFirst
         if (gated.isEmpty() || !mixOn) return
-        synchronized(typedLock) {
+        val list = enabled
+        if (read) for (code in list) if (code in gated && (only == null || code == only)) store.dictionary(code)
+        synchronized(typedLock) { // (only the decision: nothing here reads a file)
             val current = typedLanguages
             var next = current
-            for (code in enabled) {
+            for (code in list) {
                 if (code !in gated || (only != null && code != only)) continue
-                if (read) store.dictionary(code) else if (!store.isRead(code)) continue
                 if (!store.isRead(code)) continue
                 val u = store.dictionaryNow(code)
                 val n = u.wordCount + u.bigramTotal
@@ -265,10 +267,14 @@ class KdicSuggestionProvider(
         }
     }
 
-    /** True if the mix is on and the learned data of a language that joins it only once typed is not read yet (or is held). */
+    /**
+     * True if the mix is on and the learned data of a language that joins it only once typed is still to be read: not read yet,
+     * or held while it can now be read again. One held while it cannot (the Keystore before the first unlock) does not count:
+     * a field start then queues nothing; the first one once the Keystore is ready reads it.
+     */
     private fun typedUnread(): Boolean {
         val gated = mixConfig.typedFirst
-        return mixOn && gated.isNotEmpty() && enabled.any { it in gated && !store.isRead(it) }
+        return mixOn && gated.isNotEmpty() && enabled.any { it in gated && store.readsNow(it) }
     }
 
     /** After a word was learned into [lang]: it may now be a language the user types ([refreshTyped]). */
@@ -695,10 +701,13 @@ class KdicSuggestionProvider(
         noteTyped(lang)
     }
 
-    override fun onWordSwiped(word: String, languageId: String) {
+    override fun onWordSwiped(word: String, languageId: String) = confirmSwiped(word, mixState?.previous?.lastOrNull(), languageId)
+
+    /** [onWordSwiped] after [previousWord]: the language the word was learned into ([learningLanguage]). */
+    private fun confirmSwiped(word: String, previousWord: String?, languageId: String) {
         // only what the two learning switches use (a word the user means): with both off nothing changes, as in 0.1.8
         if (!store.learningEnabled || !(learnTouch || learnNames)) return
-        val lang = learningLanguage(word, mixState?.previous?.lastOrNull(), languageId)
+        val lang = learningLanguage(word, previousWord, languageId)
         val dict = heldDictionary(languageId, lang) ?: return
         val w = learnable(word, lang, dict)
         if (w.isEmpty() || known(dict, w)) return
@@ -709,7 +718,7 @@ class KdicSuggestionProvider(
     override fun onSwipeWordCommitted(word: String, previousWord: String?, languageId: String) {
         val receipt = swipeReceiptFor(word, previousWord, languageId)
         onWordCommitted(word, previousWord, languageId)
-        onWordSwiped(word, languageId)
+        confirmSwiped(word, previousWord, languageId) // (the word before as the receipt's: the same language)
         if (receipt != null) store.dictionaryNow(receipt.lang).seal(receipt.receipt) // any change from here on voids it
         swipeReceipt = receipt
     }
@@ -833,10 +842,13 @@ class KdicSuggestionProvider(
         // With the setting off, exactly as 0.1.13: only the layout's language (another language's words are its own, and its
         // learned words are not even read). Only a word the user taught another language goes from there: forgetting "the" on
         // English leaves Hinglish's own corrections into "the" alone
-        // (any language of the mix, also one not mixed yet or no longer: a word learned into German while it was mixed can
-        // still be forgotten from the English layout)
+        // (every enabled language of the same letters, not only the ones mixed now: the mix changes as languages join or leave
+        // it, and a word learned into German while it was mixed, or into Spanish beside a German not mixed yet, can still be
+        // forgotten from the English layout)
         if (mixOn) {
-            for (other in KdicDictionaries.mixPartners(languageId, enabled) { dictionaries.isAvailable(it) }) {
+            val script = KdicDictionaries.scriptOf(main)
+            for (other in enabled) {
+                if (other == main || KdicDictionaries.scriptOf(other) != script || !dictionaries.isAvailable(other)) continue
                 val w = learnable(word, other)
                 if (w.isNotEmpty() && store.dictionaryNow(other).isLearnedWord(w) && forgetIn(word, languageId, other)) forgotten = true
             }

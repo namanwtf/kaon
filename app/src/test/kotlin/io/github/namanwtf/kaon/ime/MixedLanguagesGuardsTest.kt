@@ -142,6 +142,110 @@ class MixedLanguagesGuardsTest {
         }
     }
 
+    /** A counting executor that runs each task at once, on the caller. */
+    private class Counting : java.util.concurrent.AbstractExecutorService() {
+        var tasks = 0
+        private var down = false
+        override fun execute(command: Runnable) { tasks++; command.run() }
+        override fun shutdown() { down = true }
+        override fun shutdownNow(): List<Runnable> = emptyList<Runnable>().also { down = true }
+        override fun isShutdown() = down
+        override fun isTerminated() = down
+        override fun awaitTermination(timeout: Long, unit: java.util.concurrent.TimeUnit) = true
+    }
+
+    @Test
+    fun theMainThreadNeverWaitsWhileGermansLearnedDataIsRead() {
+        setup("en_qwerty", "de_qwertz")
+        typeGerman()
+        store.saveNow()
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val goOn = java.util.concurrent.CountDownLatch(1)
+        // a slow file: German's learned data is read by the background load while the main thread goes on
+        val slow = UserDictionaryStore(storeDir, PredictionTestSupport.ManualScheduler(), 30_000L, readBytes = { f ->
+            if (f.name.contains("_de.")) {
+                reading.countDown()
+                goOn.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            }
+            f.readBytes()
+        })
+        val keyboard = KdicSuggestionProvider(KdicDictionaries(PredictionTestSupport.source), slow, loadOnCaller = false)
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            keyboard.onCarefulCorrection(false)
+            keyboard.onMixLanguages(true)
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.onInputStarted("en_qwerty", false)
+            assertTrue(reading.await(10, java.util.concurrent.TimeUnit.SECONDS), "German's file is being read")
+            // meanwhile, on the main thread: a new field, a word committed and forgotten on the German layout
+            val main = Thread {
+                keyboard.onInputStarted("de_qwertz", false)
+                keyboard.onWordCommitted("zeit", "keine", "de_qwertz")
+                keyboard.forgetWord("zeit", "de_qwertz")
+                keyboard.onInputStarted("en_qwerty", false)
+            }
+            main.start()
+            main.join(5_000)
+            val waited = main.isAlive
+            goOn.countDown()
+            main.join(10_000)
+            assertFalse(waited, "the main thread waited for a file being read")
+        } finally {
+            goOn.countDown()
+            keyboard.release()
+        }
+    }
+
+    @Test
+    fun aFieldStartQueuesNothingWhileGermansLearnedDataWaitsForTheKeystore() {
+        val sealer = io.github.namanwtf.kaon.vault.FakeSealer()
+        val sealed = UserDictionaryStore(storeDir, PredictionTestSupport.ManualScheduler(), 30_000L, sealer = sealer)
+        val typing = PredictionTestSupport.provider(sealed, dicts)
+        typing.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+        typing.onCarefulCorrection(false)
+        typing.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
+        typing.onInputStarted("de_qwertz", false)
+        repeat(2) {
+            var prev: String? = null
+            for (w in "ich habe heute leider keine zeit aber morgen kann ich gerne mit dir in die stadt gehen".split(' ')) {
+                typing.suggest(request(w, listOfNotNull(prev), layout = "de_qwertz"))
+                typing.onWordCommitted(w, prev, "de_qwertz")
+                prev = w
+            }
+        }
+        sealed.saveNow()
+        typing.release()
+        // the phone restarts: the Keystore cannot be used before the first unlock, German's learned data is held
+        sealer.ready = false
+        sealer.unavailable = true
+        val cold = UserDictionaryStore(storeDir, PredictionTestSupport.ManualScheduler(), 30_000L, sealer = sealer)
+        val ex = Counting()
+        val keyboard = KdicSuggestionProvider(KdicDictionaries(PredictionTestSupport.source), cold, loadOnCaller = false, executorFactory = { ex })
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            keyboard.onCarefulCorrection(false)
+            keyboard.onMixLanguages(true)
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.onInputStarted("en_qwerty", false)
+            val first = ex.tasks
+            assertTrue(first >= 1, "the first load")
+            assertEquals(setOf("de"), cold.heldLanguages())
+            repeat(5) {
+                keyboard.onInputStarted("en_qwerty", false)
+                keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            }
+            assertEquals(first, ex.tasks, "nothing queued while German's data waits for the Keystore")
+            // unlocked: the next field reads it, and German joins
+            sealer.unavailable = false
+            sealer.ready = true
+            keyboard.onInputStarted("en_qwerty", false)
+            assertTrue(ex.tasks > first)
+            assertEquals(listOf("de"), keyboard.mixPartners("en_qwerty"))
+        } finally {
+            keyboard.release()
+        }
+    }
+
     @Test
     fun germanNotMixedYetLearnsAsWithTheSettingOff() {
         // only the mix asks for other languages (spatial and Careful auto-correct off): German not typed yet is not held for
@@ -197,6 +301,32 @@ class MixedLanguagesGuardsTest {
         // replaced from the bar: what it taught Hinglish goes back
         provider.onSwipeWordReplaced("lagta", "mujhe", "en_qwerty")
         assertTrue(hi.followersOf("mujhe").none { it.first == "lagta" }, "${hi.followersOf("mujhe")}")
+    }
+
+    @Test
+    fun aSwipedWordIsConfirmedInTheLanguageItIsLearnedInto() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        provider.onLearnTouch(true)
+        // a word the user taught both languages: Hinglish in Hinglish sentences, English with the setting off
+        repeat(2) {
+            provider.suggest(request("jhakkas", listOf("mujhe", "bahut")))
+            provider.onWordCommitted("jhakkas", "bahut", "en_qwerty")
+        }
+        repeat(3) {
+            provider.suggest(request("jhakkas", listOf("it", "was"), mix = false))
+            provider.onWordCommitted("jhakkas", "was", "en_qwerty")
+        }
+        val en = store.dictionary("en")
+        val hi = store.dictionary("hi-latn")
+        assertTrue(en.isLearnedWord("jhakkas"), "learned into English")
+        assertTrue(hi.isLearnedWord("jhakkas"), "learned into Hinglish")
+        // the last question was about another place in the text (English); the word before the swipe is "bahut", in a
+        // Hinglish sentence: the swipe is learned into Hinglish, and confirmed there too
+        provider.suggest(request("the", listOf("i", "think", "that", "it", "is", "really", "good", "for")))
+        provider.onSwipeWordCommitted("jhakkas", "bahut", "en_qwerty")
+        val none = io.github.namanwtf.kaon.prediction.KeyNeighbours.NONE
+        assertTrue(hi.isConfirmedWord("jhakkas", none) { false }, "confirmed where it was learned")
+        assertFalse(en.isConfirmedWord("jhakkas", none) { false }, "and not in the other language")
     }
 
     @Test
@@ -398,6 +528,21 @@ class MixedLanguagesGuardsTest {
         assertTrue(store.dictionary("hi-latn").isLearnedWord("jhakkas"))
         assertTrue(provider.forgetWord("jhakkas", "en_qwerty"))
         assertFalse(store.dictionary("hi-latn").isLearnedWord("jhakkas"))
+    }
+
+    @Test
+    fun withTheSettingOnForgetLooksAtEveryLanguageOfTheSameLettersNotOnlyTheFirstTwo() {
+        // German switched on but not typed: the mix is French and Spanish, while German and French come first in the list
+        setup("en_qwerty", "de_qwertz", "fr_azerty", "es_qwerty")
+        provider.onMixLanguages(true)
+        assertEquals(listOf("fr", "es"), provider.mixPartners("en_qwerty"))
+        repeat(2) {
+            provider.suggest(request("flurbito", listOf("pero", "estoy", "muy")))
+            provider.onWordCommitted("flurbito", "muy", "en_qwerty")
+        }
+        assertTrue(store.dictionary("es").isLearnedWord("flurbito"), "learned into Spanish")
+        assertTrue(provider.forgetWord("flurbito", "en_qwerty"))
+        assertFalse(store.dictionary("es").isLearnedWord("flurbito"))
     }
 
     private fun weight(u: UserDictionary, typed: String, meant: String): Float {
