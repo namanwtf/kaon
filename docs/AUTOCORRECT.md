@@ -85,6 +85,52 @@ email, web address, number or no-suggestion fields, never in a word glued to a t
 in code (also with suggestions and auto-correct both off), and never while the phone is locked. Only a space expands one: not
 punctuation, and not the space put in when dictation starts.
 
+## Missing apostrophes (dont → don't)
+
+Settings, Typing, *Fix missing apostrophes (dont → don't)* (`fix_apostrophes`, on by default; off is exactly 0.1.24). It acts
+only when the layout's language is English or Hinglish (`MissingApostrophes`, applied by
+`PredictionEngine.withMissingApostrophes` on the merged bar, before your own corrections and the undo memory).
+
+**Why "cant" stayed "cant".** On the English layout 0.1.24 already made these words contractions (except "lets"). On the
+Hinglish layout it did not: the Hinglish dictionary is built from chat text, which holds "dont", "im", "cant", "didnt",
+"youre", "thats" and the like as words of their own. A word of the layout's dictionary is valid, so it was never corrected,
+and in the mix the English contraction was skipped on purpose because another language of the mix had the typed word (the
+rule that keeps French "dont" and German "im"). This was so with *Careful auto-correct* on or off and with the mix on or off.
+
+What the setting does:
+
+* **Always fixed on space**: dont, cant, wont, didnt, doesnt, isnt, arent, wasnt, werent, havent, hasnt, hadnt, couldnt,
+  wouldnt, shouldnt, im, ive, youre, youve, youll, theyre, theyve, thats, whats, wouldve, shouldve, couldve ("i" is "I" as
+  before). "wont" after "his", "her", "the" and the like is the noun and stays.
+* **"lets"** becomes "let's" only at the start of a sentence or after a word that asks ("ok", "so", "yeah", "please", "come
+  on", "chalo", "acha", "haan" ...). "he lets him" stays, with "let's" first on the bar.
+* **Words that are words**: its, were, well, ill, id, hell, shell, wed are never replaced; the contraction is the first
+  suggestion on the bar (the middle slot), one tap away. The dictionaries' word pairs hold no contractions (they are built
+  from text split at apostrophes), so they cannot tell "were here" from "we're here", and the word that would tell is not
+  typed yet when space decides.
+* Hinglish words (kya, hai, nahi), chat shorthand (u, ur, pls) and the other corrections (teh, recieve, adn on English) are
+  unchanged. French, Italian and Dutch apostrophes and German "im" are unchanged: the rule follows the layout's language.
+* **Undo and learning**: backspace straight after the fix puts the word back, and with *Learn from your corrections* (or
+  *Careful auto-correct*) it is not fixed again, as for every correction. A word you added yourself is never fixed. In
+  password fields nothing is corrected; in incognito fields the fix happens but nothing is learned or remembered.
+
+Kaon Bench (`ApostropheBenchTest`, build/kaon-bench/apostrophes.md), off (0.1.24) and on:
+
+The person of the typing-habits bench who leaves out 85 % of apostrophes (habits_eval_en.txt, n1 touch noise):
+
+| keyboard | setting | committed WER | apostrophe left out, put back | false corrections |
+|---|---|---|---|---|
+| English | off (0.1.24) | 5.16 % | 53.3 % (16 of 30) | 0.82 % (3 of 365) |
+| English | on | 5.16 % | 53.3 % (16 of 30) | 0.82 % (3 of 365) |
+| Hinglish + English | off (0.1.24) | 7.17 % | 16.7 % (5 of 30) | 0.00 % (0 of 365) |
+| Hinglish + English | on | 5.16 % | 53.3 % (16 of 30) | 0.82 % (3 of 365) |
+
+The three "false corrections" are the same on both keyboards: that person writes "im" three times and means it as typed; it
+becomes "I'm", as English always did and as asked. The apostrophes still not put back are mostly words that are words ("its",
+"well", "were"), offered first instead, and words the touch noise also put a wrong letter in. On the auto-correct corpora (false corrections and committed WER, clean and at n1, n2,
+n3, for en.kaon, en.cv, hi-latn, de.cv and fr.cv) every number is identical off and on, to the hundredth: those texts have
+their apostrophes, the Hinglish one has none of these forms, and German and French are not touched.
+
 ## Privacy
 
 The tap positions are held in memory for the word being typed and forgotten when the word is finished, deleted, replaced or

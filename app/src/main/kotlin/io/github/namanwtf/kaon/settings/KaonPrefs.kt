@@ -85,6 +85,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val SPATIAL_CORRECTION = "spatial_correction"
 
+        /**
+         * Boolean (after 0.1.24). "Fix missing apostrophes (dont → don't)", on an English or Hinglish layout: "dont", "cant", "im",
+         * "thats" and the other forms that always mean a contraction become it on space (with auto-correct on), also on the
+         * Hinglish layout, whose dictionary has them as words; "lets" becomes "let's" at the start of a sentence or after "ok",
+         * "so", "chalo"; "its", "were", "well", "ill", "id", "hell", "shell", "wed" stay as typed with the contraction first on the
+         * bar ([io.github.namanwtf.kaon.prediction.MissingApostrophes]). On by default; off corrects exactly as 0.1.24.
+         */
+        const val FIX_APOSTROPHES = "fix_apostrophes"
+
         /** Boolean. Show the suggestion strip. */
         const val SUGGESTIONS = "suggestions"
 
@@ -407,6 +416,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             TEXT_SHORTCUTS, SHORTCUTS_ON_SPACE, INLINE_AUTOFILL,
             SPATIAL_CORRECTION,
             MIX_LANGUAGES,
+            FIX_APOSTROPHES,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
             TOOLBAR_ITEMS, TOOLBAR_CLASSIC, GESTURE_TRACKPAD_SELECT,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
@@ -441,6 +451,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val AUTO_CAPITALISE = true
         const val AUTO_CORRECT = true
         const val CAREFUL_CORRECTION = false
+        /** On: the missing-apostrophe forms are fixed on English and Hinglish layouts (off is 0.1.24). */
+        const val FIX_APOSTROPHES = true
 
         /**
          * On: on the bench's tuning split and held-out text it fixes far more slips; false corrections, summed over every
@@ -661,6 +673,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var carefulCorrection: Boolean
         get() = prefs.getBoolean(Keys.CAREFUL_CORRECTION, Defaults.CAREFUL_CORRECTION)
         set(v) = put(Keys.CAREFUL_CORRECTION, v)
+
+    /** "Fix missing apostrophes (dont → don't)" ([Keys.FIX_APOSTROPHES]). */
+    var fixApostrophes: Boolean
+        get() = prefs.getBoolean(Keys.FIX_APOSTROPHES, Defaults.FIX_APOSTROPHES)
+        set(v) = put(Keys.FIX_APOSTROPHES, v)
     var suggestions: Boolean
         get() = prefs.getBoolean(Keys.SUGGESTIONS, Defaults.SUGGESTIONS)
         set(v) = put(Keys.SUGGESTIONS, v)

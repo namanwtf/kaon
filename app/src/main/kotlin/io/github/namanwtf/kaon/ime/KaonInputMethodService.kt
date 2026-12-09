@@ -674,6 +674,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.chatShorthand = prefs.chatShorthand
         c.learnCorrections = prefs.learnCorrections
         c.mixLanguages = prefs.mixLanguages
+        c.fixApostrophes = prefs.fixApostrophes
         c.translitSpace = prefs.translitSpace
         c.translitSwipe = prefs.translitSwipe
         c.suggestions = prefs.suggestions

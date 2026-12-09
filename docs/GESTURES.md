@@ -80,6 +80,27 @@ that is not a letter (symbol, layer) is still committed as soon as it is clear, 
 
 There is no separate "older, more sensitive flick up" switch any more: Normal is that behaviour.
 
+## Swipe down: the motion
+
+Swipe down (type the key's number or symbol) works in every setup: swipe typing on or off, flick up on or off, every
+sensitivity, every row, and with the number hints on the keys hidden (it does not read the drawing; a key without a hint
+takes the character at the same place of the symbols page). What makes it feel unreliable is the motion, which is a flick
+and not a slide. Measured on a phone (`SwipeDownMotionTest`, 411 dp wide at 420 dpi, letter keys about 47 dp high, rows
+52 dp apart):
+
+| | Normal (shipped) | Light | Firm |
+|---|---|---|---|
+| distance down | at least 0.6 of a row (31 dp, about 5 mm: two thirds of a key) | 0.48 of a row (25 dp, about half a key) | 0.75 of a row (39 dp, most of a key) |
+| speed | that distance within 250 ms of touching the key | same | same |
+| lift | within 500 ms of touching | same | same |
+| direction | straight down, at most about 33 degrees off the vertical, straightness at least 0.75 | same | same |
+| end | not slid back: the lift at least 80 % of the farthest point | same | same |
+
+So: put the finger on the key and flick it down quickly, a little more than half a key. Half a key or less is a tap and
+types the letter; a slide that takes 400 ms types the letter (or, with swipe typing on, the key it ends on). The distance is
+measured in rows (the row pitch, 52 dp at 100 % key height), so it grows with *Key height*. The Gestures page says this
+under *Swipe down for symbols*.
+
 ## Long flick up (0.1.7)
 
 The owner, on a real phone with swipe typing on: a flick up toward the bar typed a swipe word or a letter instead of the word on
@@ -365,6 +386,8 @@ the fitted strings are made when a word is set, so drawing a frame only reads th
 - `GestureEndToEndTest` (Robolectric): every gesture from touch events on the real view to the host call, the switches,
   arbitration, second finger, re-entrancy, haptics, hints.
 - `InputLogicGestureTest`, `InputConnectionEditorGestureTest`, `GesturePureTest`, `FlickHintFaderTest`.
+- `SwipeDownMotionTest`: the swipe-down motion at phone density in every setup (swipe typing, flick up, sensitivity), what
+  still types the letter, and the top row's digits with the hints taken off the keys.
 - 0.1.7: `LongFlickUpTest`, `DeleteSlideTest` (`:gestures`), `SwipeWordsVsFlickUpTest` (`:swipe`), `LongFlickUpViewTest`,
   `DeleteSlideGestureTest`, `DeleteSlideLogicTest`.
 - The device test `GestureTest` (branch `e2e`) uses the same distances and timings: flick down 1.2 key heights in 100 ms,

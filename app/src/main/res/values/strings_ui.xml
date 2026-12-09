@@ -81,7 +81,7 @@
     <string name="ui_g_delete_summary">Off by default. A quick, short slide left on the letters removes the previous word. With swipe typing on, a slow or long slide types a word instead; with it off, any quick slide left deletes.</string>
     <string name="ui_g_delete_anim">Animation: a finger slides left across the keys and the last word disappears letter by letter.</string>
     <string name="ui_g_symbols">Swipe down for symbols</string>
-    <string name="ui_g_symbols_summary">Swipe down on a key to type its number or symbol. On the symbols key it opens the numbers and symbols page.</string>
+    <string name="ui_g_symbols_summary">Put your finger on a key and flick it down quickly, a little more than half a key, to type the key\'s number or symbol: the top row types 1 to 0, the other letters the symbol in the same place on the symbols page (on QWERTY, a types @). A slow slide types a letter instead. On the symbols key it opens the numbers and symbols page.</string>
     <string name="ui_g_symbols_anim">Animation: a finger swipes down on a key, and the keys show the numbers and symbols that a swipe down types.</string>
     <string name="ui_g_trackpad">Space-bar trackpad</string>
     <string name="ui_g_trackpad_summary">Slide along the space bar to move the text cursor, with a small tick for each step.</string>

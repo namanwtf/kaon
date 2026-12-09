@@ -450,6 +450,8 @@ class KdicSuggestionProvider(
         // where the letters were tapped, when the keyboard knows (the part after an elided article starts later)
         val atStart = request.previousWords.isEmpty()
         var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length)
+        // "Fix missing apostrophes" (English and Hinglish only): before the habits, so the user's own corrections still win
+        if (request.fixApostrophes && head.isEmpty()) prediction = engine.withMissingApostrophes(prediction, previous, atStart)
         // the user's typing habits: their own corrections, and shorthand left as typed with its full forms offered
         val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
         if (forms != null || request.learnCorrections) {
@@ -573,6 +575,9 @@ class KdicSuggestionProvider(
         }
         val lead = engineOf(members[0], request.careful)
         val head = heads[0]
+        // "Fix missing apostrophes", by the layout's language (English or Hinglish), on the merged bar: "dont" is a Hinglish word
+        // in the dictionary, which the mix would otherwise keep as typed on the Hinglish layout
+        if (request.fixApostrophes && head.isEmpty()) prediction = lead.withMissingApostrophes(prediction, prevs[0], atStart)
         if (forms != null || request.learnCorrections) {
             val visible = if (max >= 2) max - 1 else max
             prediction = if (head.isEmpty()) {

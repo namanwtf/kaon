@@ -485,6 +485,44 @@ class PredictionEngine(
     }
 
     /**
+     * [p] (a [predict] result for the word it was asked about, or the bar of several languages merged) with "Fix missing
+     * apostrophes" ([MissingApostrophes]), for an engine whose language is English or Hinglish; any other returns [p] itself.
+     *
+     *  * A form that always means a contraction ("dont", "im", "cant"; "lets" at the start of a sentence or after "ok") becomes the
+     *    auto-correction, ahead of what the dictionary decided: on Hinglish too, whose dictionary has these forms as words. Not
+     *    when the user taught the typed form as a word of their own, nor (with [PredictionConfig.honourReverted]) when they undid
+     *    exactly this correction before: then it is only offered first.
+     *  * A form that is a common word as typed ("its", "were", "well", "ill") is never replaced: its contraction is offered first.
+     *
+     * Words in capitals or in mixed case are left alone, as is a word the bar already corrects into something else (except by
+     * the first rule). Call it before [withHabits]: the user's own corrections and chat shorthand come after it and win.
+     */
+    fun withMissingApostrophes(p: Prediction, previousWord: String?, atSentenceStart: Boolean): Prediction {
+        if (!MissingApostrophes.applies(dictionaries.first().language)) return p
+        val typed = p.typed
+        if (typed.isEmpty() || typed.any { !Character.isLetter(it) }) return p
+        val style = CaseStyle.of(typed)
+        if (style != CaseStyle.LOWER && style != CaseStyle.CAPITALISED) return p
+        val key = typed.lowercase(Locale.ROOT)
+        val automatic = MissingApostrophes.automatic(key, previousWord, atSentenceStart)
+        val target = automatic ?: MissingApostrophes.AMBIGUOUS[key] ?: return p
+        var text = MissingApostrophes.shown(target)
+        if (style == CaseStyle.CAPITALISED) text = text.replaceFirstChar { it.uppercaseChar() }
+        val makeAuto = automatic != null && user?.isLearnedWord(key) != true &&
+            !(config.honourReverted && user?.isReverted(key, text) == true)
+        if (!makeAuto && p.autoCorrect != null) return p
+        val first = if (makeAuto) {
+            Suggestion(text, FORCED_SCORE, SuggestionKind.CORRECTION)
+        } else {
+            p.suggestions.firstOrNull { it.text == text } ?: Suggestion(text, p.suggestions.firstOrNull()?.score ?: 0f, SuggestionKind.CORRECTION)
+        }
+        val out = ArrayList<Suggestion>(p.suggestions.size + 1)
+        out += first
+        for (s in p.suggestions) if (s.text != text) out += s
+        return p.copy(suggestions = out, autoCorrect = if (makeAuto) first else null)
+    }
+
+    /**
      * True if [word] is a word of this language's dictionary (not of [otherLanguages]: the user's pairs are kept per language);
      * learned words do not count.
      */
@@ -1348,6 +1386,9 @@ class PredictionEngine(
 
     companion object {
         private val LN2 = Math.log(2.0)
+
+        /** The score of a correction made by a rule rather than by the ranking (as the forced contractions above have). */
+        private const val FORCED_SCORE = 100f
 
         /** A frequency byte of the dictionary (32 x Zipf) as the share of all words: 10^(zipf - 9). */
         private val WORD_PROBABILITY = FloatArray(256) { Math.pow(10.0, it / 32.0 - 9.0).toFloat() }
