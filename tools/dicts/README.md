@@ -13,7 +13,7 @@ venv/bin/python build_dicts.py --langs en,de    # a subset
 Outputs: `<lang>.kdic` for 35 languages (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
 plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which `build_hinglish.py` builds, called last by
 `build_dicts.py`; see the last section), `manifest.tsv` (words, bytes, sha-256) and the hand-written
-`NOTICE.txt` next to them. Total about 14.1 MB (10.7 MB before the next-word tables of the other languages, step 7b);
+`NOTICE.txt` next to them. Total about 13.8 MB (10.7 MB before the next-word tables of the other languages, step 7b);
 `en.kdic` is 609 KB (60 035 words; 566 KB in 0.1.6, before the per-letter followers and the chat pairs of 0.1.7).
 
 `build_dicts.py --check` rebuilds the dictionaries (all, or those of `--langs`) into a temporary folder and compares them with
@@ -93,27 +93,44 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
 7b. **Next-word tables of the other languages** (added after 0.1.13, which had none but Hinglish's): wordfreq has no word pairs, so
    they are counted in openly licensed text by `fetch_ngrams.py` (Mozilla Common Voice sentences, CC0; Universal Dependencies
    treebanks, CC BY-SA 4.0 / CC BY 4.0, where Common Voice has little text; sources, commits and credit in `ngrams/README.md`)
-   and committed as `ngrams/<lang>.tsv.gz` (counts only, 6.1 MB for 30 languages), which the build reads (`corpus_bigrams`):
+   and committed as `ngrams/<lang>.tsv.gz` (counts only, 6.3 MB for 30 languages), which the build reads (`corpus_bigrams`):
    * the 12 000 most frequent words of the dictionary (`CORPUS_FIRSTS`) may have followers; each keeps its 6 most frequent
      followers seen at least twice, plus, as in English, the best follower of every further first letter with at least 1 %
      of the word's followers; probability = count / all followers of the word in the text. Sentence starters: the 40 words
-     that start most sentences. Hindi adds the Dakshina pairs of `hinglish/` (Hindi Wikipedia, CC BY-SA 4.0).
+     that start most sentences, each starting at least 0.2 % of them (`STARTER_MIN_SHARE`; probability = count / all
+     counted sentences). Hindi adds the Dakshina pairs of `hinglish/` (Hindi Wikipedia, CC BY-SA 4.0) as a second opinion:
+     a pair's probability is the larger of its Common Voice one and 0.3 times its Dakshina one (`DAKSHINA_SCALE`, chosen on
+     the tuning sample; 0.1 to 0.6 are within 0.2 points), so Dakshina's larger counts do not swamp the others.
    * **No slur, no sexual or identity word as a next word**: both words must be in the dictionary and not flagged offensive
      (step 5), and the next word is not on `curated/never_unprompted.txt` (every language), on the language's lines of
      `curated/never_unprompted_langs.txt` (CC0, written for Kaon: words for sexual orientation, religion and ethnicity, a few
      sexual words, and for the 13 languages with no LDNOOBW list of their own the strongest profanity), on the offensive list
      of any language unless it is one of the language's own 1 000 most frequent words (Spanish "con"), and does not contain
-     a sexual stem (`SEXUAL`: sexu, seksu, porn... in Latin, Cyrillic and Greek letters). `NextWordDataTest` checks every
-     shipped table.
-   * Malay and Filipino have too little text (42 and 925 Common Voice sentences; under `fetch_ngrams.MIN_SENTENCES`): no
+     a sexual stem (`SEXUAL`: sexu, seksu, porn... in Latin, Cyrillic, Greek and Devanagari letters). `NextWordDataTest`
+     checks every shipped table.
+   * **No violence and no names as a next word or starter**: `curated/never_next_langs.txt` (CC0, written for Kaon) lists per
+     language (and for every language, `*`) the words never offered unprompted: killing, death, corpses, weapons, terror,
+     sexual violence and prostitution, people of politics and history (Hitler, Merkel, Putin, Modi, Erdoğan, Öcalan...),
+     parties (AfD, BJP, Congress...), ethnic slurs and ethnic groups where the text used them in news of violence; `word*`
+     is a stem, and `lang ^:` lines are kept from starting a sentence only (places of the news: Delhi, UP, Pakistan; names
+     of the read-aloud sentences: Tom, Mary, Sami, Layla). Besides the list, a word the text capitalises in the middle of a
+     sentence 80 % of the time or more is taken for a name (`proper_noun`, from the casing counts of `fetch_ngrams.py`);
+     German capitalises every noun, so there a word must be capitalised 90 % of the time and come after an article under 3 %
+     of the time ("die Stadt", never "die Merkel"), or under 8 % (20 %) when it is a name in 3 (5) or more other languages'
+     text too ("Ludwig", "Thomas", "Europa"). Hinglish applies the same lists (`build_hinglish.py`), on both its Latin
+     words and the Hindi pairs before they are romanised. Such words still complete when typed.
+   * The counts also say which words German writes with a capital (about 4 900 of the words its table offers), but the
+     dictionary does not take them yet (`CASED_LANGS` is empty): see "Known gaps".
+   * Malay and Filipino have too little text (38 and 810 Common Voice sentences; under `fetch_ngrams.MIN_SENTENCES`): no
      table. The text is formal (Wikipedia, parliament proceedings, books, read-aloud sentences): "merci monsieur", "guten
-     Bericht" come before chat pairs, and the tables say nothing about chat abbreviations.
+     Bericht" come before chat pairs, and the tables say nothing about chat abbreviations. Parliament text is cut to a
+     quarter of each language's lines and Hindi news headlines are left out (`ngrams/README.md`).
    * The parameters were chosen on the tuning samples (`tune_cv_<lang>.txt`, never counted, see `ngrams/README.md`): 12 000
      first words against 6 000 and 20 000 (6 000: 1 to 2 points of top-3 lost; 20 000: under 1 point gained for 35 % more
      bytes), a minimum of 2 against 3 (3 loses up to 1.2 points on the small languages), 6 followers against 8 (no gain).
-   Bigram bytes per language: de 345 KB, fr 358, ca 324, it 311, es 305, cs 217, tr 188, hu 142, pl 140, ru 137, nl 122,
-   hi 96, pt 95, lt 94, uk 85, fi 45, nb 45, ro 42, sl 40, lv 39, sv 37, bg 35, is 33, da 32, id 30, ar 29, he 16, sk 13,
-   el 11; Hinglish 62 (51 in 0.1.13). Together 3.42 MB more in the APK (the dictionaries are stored uncompressed).
+   Bigram bytes per language: fr 351 KB, de 335, ca 318, it 299, es 294, cs 211, tr 182, hu 136, ru 131, pt 92, lt 90,
+   uk 84, nl 59, nb 43, ro 41, hi 39, sl 39, lv 38, sv 37, fi 35, bg 34, is 32, da 30, pl 29, id 27, ar 23, he 15, sk 13,
+   el 11; Hinglish 55 (51 in 0.1.13). Together 3.07 MB more in the APK (the dictionaries are stored uncompressed).
 8. **Write and verify**: `kdic.write_kdic` writes the file, then the independent reader `kdic.KdicFile` decodes it and
    the build asserts that every word, frequency, flag, bigram and cased form round-trips and the list is sorted.
    The module tests (`./gradlew :prediction:test`) additionally load every shipped file with the Kotlin reader, check
@@ -123,7 +140,11 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
 
 * **Capitalisation is only known for English** (the hand-written list). German nouns, French and Spanish place names,
   and every other proper noun come out lower-case, because wordfreq has no case information. A typed capital letter is
-  always kept (typed "Hau" completes to "Haus"), but typed lower-case "haus" is not capitalised.
+  always kept (typed "Hau" completes to "Haus"), but typed lower-case "haus" is not capitalised, and the German next-word
+  table offers "dank" after "vielen". `fetch_ngrams.py` now records how often each word is capitalised in the middle of a
+  sentence, and `build_dicts.py` can write the capital of the words the table offers (`CASED_LANGS`); it is off because a
+  cased form also re-capitalises the word when typed in lower case, which changes typing compared with 0.1.13 and would
+  need a setting (or a display-only case for suggestions in the engine).
 * German: Swiss users write "ss" for "ß"; there is no `de-CH` variant yet.
 * The corpora contain common misspellings, names and foreign words; the long tail of each list is noisy.
   The offensive list is a general-purpose list and will miss words and contain a few debatable ones.

@@ -2,303 +2,303 @@
 # next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
 # For measuring only.
 # Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
-Abay Dağlı önce Almanya'da sonra Türkiye'de aile kurdu.
-Adamakıllı yaz başlamış olduğu için, herkes terlemişti.
-Adını Batı Gürcistan'ın otokton halkı Megrellerden almıştır.
-Afrika'nın en uzun ikinci nehri olan Kongo Nehri'nin en uzun kolu üzerinde bulunur.
-Akaryakıt gemisinde komutanlık yaptı.
-Aksi halde hücrenin çalışması sekteye uğrar ve bu da enerji kaybına sebep olur.
-Akşamları sokaklarda yiyecek ve şarap içerken amatör klapaların şarkı söylediğini duymak alışıldık bir durumdur.
-Albüm dijital satış listelerinde de zirveye yerleşmiştir.
-Alman Devrimi'nden sonra önde gelen Spartaküs üyeleri tahliye edildi.
-Almanya ve Fransa savaşın son safhalarında Türkiye ve Japonya tarafında savaşa katılacak.
-Amerika Birleşik Devletleri Donanması'ndan kaynaklanmaktadır.
-Amsterdam'daki Van Gogh Müzesi'nin envanterinde yer alır.
-Anarşist sanat olarak da bilinen dadaizm bu kabarede doğmuştur.
-Ancak Ankara Bölge İdari Mahkemesi Bursaspor'un tekrar birinci ligde oynamasına karar verdi.
-Ancak abisi sakatlıklardan dolayı kariyerinde beklenen yükselişi yapamadı.
-Ancak bu durum uzun sürmedi.
-Ancak italik yazılara rağmen hikâyenin okunması zordur.
-Ancak sonraları Yavuz Sultan Selim zamanında Memlükler ile beraber hareket etmeye başladı.
-Antlaşmanın sebebi Alman Konfederasyonu'nun liderliği konusunda Prusya ve Almanya arasındaki anlaşmazlıktır.
-Ar dünyası değil, kâr dünyası.
-Aralarında uzun süren kavgalar oldu.
-Arapçanın Fas üniversitelerinde ve mahkemelerinde yayılmasına aktif olarak katıldı.
-Ardında devlet memuru olarak Kayseri'de görev aldı.
-Asuman Baytop onun üniversitedeki asistanıydı.
-Asya Oyunları olarak da bilinir.
-Asıl adı Mesude Sunay'dır.
-Avusturya Sosyal Demokrat Partisi üyesi olarak siyaset yapmıştır.
-Aynı yıl oradaki takım arkadaşı merhum futbolcu Emre İncemollaoğlu ile birlikte Beşiktaş'a transfer oldu.
-Aynı yıl yeni tasarımlı yirmi Dolarlık banknotlar dolaşıma sunulur.
-Aynı zamanda Amerika Birleşik Devletleri Patent İdaresi'nin de ilk başkanıdır.
-Aynı zamanda Büyük Çin Kanalı kendi hükümdarlığı döneminde inşaasına başlanmıştır.
-Aynı zamanda geleneksel bir zeytinyağı ve tekstil merkezidir.
-Ayrıca Artuklu kaynaklarına göre böyle bir mevki yazılı olarak yoktur.
-Ayrıca imparatorluğun sonraki iki hükümdarı olan Şahruh ve Uluğ Bey'e de eğitim ve terbiye vermiştir.
-Az sayıda felsefe Amerikan kökenli olarak bilinir.
-Ağacın kafein içeren meyvesi bazen içeceklerde lezzet verici içerik olarak kullanılmaktadır.
-Ağrotur ve Dikelya için toplanan herhangi bir ekonomik istatistiki bilgi yoktur.
-Aşiretin iki kolu arasındaki kan davası nedeniyle zor seneler geçirdi.
-Babası yoluyla ikinci Baronet unvanını almıştır.
-Babasına karşı komplo yapanların arası sonradan bozuldu.
-Baraj havzasında barajın üst seviyesinden daha alçakta bir alan bulunmaktadır.
-Bazen kar bölgedeki kar tüm yıl erimez.
-Başbakan Yardımcılarının kendisine bağlı kuruluşları da bulunmaktaydı.
-Başta adenom olarak oluşabilir.
-Bedri istasyona giderken bir arabaya binmişti.
-Belde yolu bozulmuş asfalt olup hemen hemen her yıl yenilenmektedir.
-Belçika'da Flamancanın konuşulduğu bölge Flamanca topluluğunu oluşturmaktadır.
-Ben de seni bekliyordum.
-Benim tek vazifem bas çalmak değil.
-Berlin ve Münih'te drama üzerine eğitim aldı.
-Beyaz Muhafız subayları kendi aralarında iktidar için yarışmaya başladılar ve birbirlerinin suikastlerini planladılar.
-Beyindeki işlevi bu noktada belirsizdir.
-Bilimsel gösterimde veya on olarak yazılır.
-Bir spor otomobilden beklenen her şeyi sunmaktadır.
-Bir süre Arjantin'de sinema eğitimi aldı.
-Bir yıldız aynı zamanda meydana gelen büyük miktarlardaki kozmik afetlerden de korunabilmelidir.
-Birinci kata iki yandan başlayıp kapıda birleşen merdivenlerle ulaşılır.
-Birinci İngiliz-Hollanda Savaşı sırasında general olarak görev yaptı.
-Birkaç dakika sonra da arkadaşlarının feci şekilde ölümüne tanık olurlar.
-Birçok Romalı kız gibi ilk evliliğini henüz on'lu yaşlarında yapmıştır.
-Birçok bilim kurumunun üyesi oldu.
-Bitkinin çiçeklenme zamanı nisan ayında başlar ve temmuz ayında biter.
-Bizanslılar ve Hunlar hiç ortaya çıkmadı.
-Bordo'daki diğer çeşitlerden çok daha geç olgunlaşır bu nedenle kendi bölgesinde gözden düşmüştür.
-Boğaziçi Üniversitesi Fen-Edebiyat Fakültesi tarih bölümünü bitirdi.
-Boş da olsa gülerler ve hallerinden memnun olmasalar da, hayatlarında bir değişiklik istemezler.
-Bu beş büyük porno stüdyolarından biri olmuştur.
-Bu burçlardan her birinin ayrı bir işareti vardır.
-Bu depremlerin nedeni genellikle belirsizdir.
-Bu durumda vücut ısısı sağlam kalmaz ve dışarıdaki sıcaklığa uyum sağlar ve metabolizma yavaşlar.
-Bu evlilikten üç çocukları olmuştur.
-Bu görevde katılımcılara iki görsel gösterilir ve iki görsel arasında fark olup olmadığı sorulur.
-Bu isim Osmanlıca kayıtlarda da Kozluca olarak geçmektedir.
-Bu kalkan tutucular ile ülkede var olan etnik çeşitlilik ifade edilmektedir.
-Bu kuvvetlere göre de farklı kromatografik yöntemler farklı gruplarda toplanırlar.
-Bu makamın dizisinin seyri inicidir.
-Bu nedenle yoğunluklarını etkileyen çok fazla iç gözenekliliğe sahip olmalarının pek mümkün olmadığı düşünülmektedir.
-Bu olgunun stratejik oy kullanma ve boşa harcanmış oylardan kaçınma isteğiyle ilişkili olduğunu savunur.
-Bu sayede Osmanoğulları gibi çeviriler de yapmıştı.
-Bu son olay neticesinde birçok beyaz Avrupalı sahip oldukları toprakları satarak Kenya'yı terk etmişlerdir.
-Bu sözleşmelerin hepsi İnsan Hakları Evrensel Beyannamesi için tamamlayıcıdır.
+Abaza Mehmed Paşa tarafından inşa ettirilmiştir.
+Adana Erkek Lisesi'nden mezun oldu.
+Adı geçen ikinci eser genellikle güvenilir olamadığı için kabul görmez.
+Aforoz son çare olarak başvurulan bir önlemdir ve pek nadir kullanılır.
+Akdeniz'e inerek Mora civarına gelen Rus Donanması ikmal için Koron'a uğradı.
+Akut yetersiz üretim genellikle ölümcüldür.
+Alabalıklar nehrin birleştiği yerin üzerinde güneyden kuzeye doğru akmaktadır.
+Albüm kaset formatında yayınlandı.
+Alman sinemasının altın dönemlerine bir gönderme yapılır.
+Altay havzalarının dışındaki toplam su hacmi sadece on bin kilometre küp suya ulaşabilmiştir.
+Anadolu yalnız başına bu koca devletlerle nasıl başa çıkacak?
+Ancak Libya'nın dışlanması gerekiyordu.
+Ancak bir şekilde hapishaneden çıkabildi.
+Ancak bu durumda geleneksel yakıtla üretilen oksijen türbinden geçmeden yakılmaktaydı.
+Ancak bu sezonda ligde toplamda yalnızca dört maçta oynama şansı yakaladı.
+Ancak daha yeni üretilmiş olmalarına rağmen çok kısa sürede eskimiş bir tank oldular.
+Ancak teslim olma anlaşmasına bir riayetsizlik olarak Hannibal bunları köle pazarlarına gönderdi.
+Ancak şarkı daha sonra tekrar yayımlandı ve Amerikan müzik listelerinde dokuz numaraya kadar yükseldi.
+Aradaki bu muazzam mesafe elimi kolumu bağlıyordu.
+Arazi alüvyonlu oluşumlarla karakterizedir.
+Ardanuç ilçesinde Çıralar köyünün eski adı da Cara'dır.
+Ardından Inter Milan'a transfer oldu.
+Ardından geride kalan birliğine katıldı.
+Ateşin içinde olan demektir.
+Atina Festivali'nde Yunan Ulusal Turist Örgütü.
+Atina'nın en tanınmış simgesidir.
+Ayaspaşa mahallesinin resmi adı dır.
+Aynı zamanda Brett'in peşine düşen ve sürekli görünüşüne dikkat çeken büyük bir flörtçüdür.
+Aynı zamanda Fransa tarafındaki çıkışında güçlendirme çalışmaları yapıldı.
+Aynı zamanda Mısır'ın Garbiye ilinin idari merkezidir.
+Aynı zamanda Rusya'nın diğer ülkeler arasındaki ilişkileri ele alınıyordu.
+Aynı zamanda oyuncu ve yönetmen olarak da çalışmıştır.
+Ayrıca Göksel bu şarkıyı söylemiştir.
+Ayrıca kartlar üzerinde bir adet yazım koruma tırnağı mevcuttur.
+Ayvalık'ın merkezinde her perşembe günü büyük bir pazar kurulur.
+Açık ve bulutsuz havada ay göründüğü zaman çıkan soğuk demektir.
+Ağa Han daha sonra ülkenin çoğulculuğuna bir övgü olarak Kanada'yı seçti.
+Aşağıda açıklanacak altı tip lisans için de aynı etiket kullanılır.
+Babası bir süpermarket sahibi ve sanatçıydı.
+Babası dönemindeki putperestliği yasakladı.
+Balıkesir Necati Bey Erkek Öğretmen Okulu'na girdi.
+Batı Latin dillerin ile arasında bazı ses değişiklikleri de bulunmaktadır.
+Bazı toplulukların psikodinamik tedavileri ile yapılan araştırmalar farklı sonuçlar vermiştir.
+Başarısız harekât Sovyet askeri çevrelerinde gündem edilmişse de resmî tarih yazımına çok sonraları dahil edilmiştir.
+Başka diller de bilmesinden dolayı yabancı devletlerle iletişim kuran heyetlerde bulundu.
+Başkanlık yaptığı dönemde Beşiktaş ilk Millî Küme şampiyonluğunu elde etmiştir.
+Beldenin kurulum yeri dağlık alanlarla çevrilidir.
+Bellekte adreslenebilen en küçük veri parçası bayt olarak adlandırılır.
+Ben kendisine 'düşünelim' diye cevap verdim.
+Benim böyle şeyleri düşünmem ayıp!
+Bereket Tanrısı figürlerinde küçük fakat çirkin bir adam olarak ifade edilir.
+Bilet internet üzerinden veya tren istasyonlarından temin edilebilir.
+Bir süre burada çalıştıktan sonra Şuşa şehrine dönmüştür.
+Bir süre eğlenceli vakit geçirirler.
+Bir yıl sonra diziden ayrıldı.
+Birinci erkek futbol takımı beşinci lig olan Bremen-Liga'da mücadele etmektedir.
+Birinci sınıfın sonunda sınavlara hazırlanırken gözlerinden hastalanmış ve öğrenimini bırakmak zorunda kalmıştır.
+Birincil fare düğmesini basılı tutmak bağlamsal menüyü de hedefleyecektir.
+Birçok aile fertleri gurbetçi olarak yurt dışına işçi gitmiştir.
+Birçok demiryolu ve lokomotif tasarımı da yapmıştır.
+Bitişikteki kraliyet ormanı onun tercih ettiği avlanma yeriydi.
+Bizim kamyon şosenin bir kenarında muazzam bir hayvan ölüsü gibi hareketsiz duruyordu.
+Boyu en fazla dokuz santimetre uzunluğundadır.
+Boyun kesimi olarak da adlandırılan boynun son delinmesi genellikle büyük sel sırasında meydana gelir.
+Bu balina türü turistler arasında popülerdir ve daha çok turistler tarafından tüketir.
+Bu bir sorun olabilir.
+Bu da çok daha fazla ortak çaba gerektiriyor.
+Bu durum kişisel deney olarak adlandırılır.
+Bu evlilikten bir kızı dünyaya geldi.
+Bu görevinin dışında İstanbul Aydın Üniversitesi Hukuk Fakültesi'nde ceza hukuku alanında ders vermektedir.
+Bu iyi bir plan.
+Bu kapsamda Amerika Birleşik Devletleri'nde millî marş protestolarını da desteklemiştir.
+Bu listelerin en önemlilerinden bazıları aşağıda listelenmiştir.
+Bu merkezde otuzdan fazla parkur ve lokanta mevcuttur.
+Bu nevi yayım eski Erzurum Lisesinin talebe hareketlerine bakmak lazımdır.
+Bu paraşütün devreye girmesi ile asıl paraşüt uçuculuğunu kaybeder.
+Bu sebeple bu tür elemanlara daha genel bir isim verilmiş ve indüktör denilmiştir.
+Bu sorun özellikle Amerikan İngilizcesi ve Birleşik Krallık İngilizcesi arasında yaşanmaktadır.
+Bu süre içinde birçok macera yaşar.
 Bu sıkı disiplinli önlemler arasında halkın akşam hava karardıktan sonra sokağa çıkması yasaklanması da bulunmaktaydı.
-Bu takımda yetmiş maçta on yedi gol kaydetti.
-Bu yılan balık ve kurbağa ile besleniyor.
-Bugün çabuk giden yarın geri döner.
-Buna karşılık konsept hala bu şekilde algılanmadığı pek çok ülkede sürdürülmektedir.
-Buna kızan gergedanlar onu kovalar.
-Bundan dolayı hiçbir sebeple Bu sembolün Bizans'tan Osmanlı'ya devredildiğini söyleyemeyiz.
-Bundan sonra destanda hiç tarih geçmez.
-Bunlar yirmi üç tür ve on bir alt türe ayrılmaktadır.
-Bunlara ek olarak otuzdan fazla kuş olmayan dinozorun korunmuş tüylere sahip fosilleri de bulundu.
-Bunlardan birkaçı aşağıda listelenmiştir.
-Bunların hiçbiri bizi etkilemez.
-Bunların yalnızca bir kısmı kaldı.
-Bunun anlamı mantarın zararlı hücreleri yok ettiğiydi.
-Burada ark ve yol arası harç ile doldurulmamış iki metrelik bir bölüm vardır.
-Burada dikkati çeken ilk şey mimari.
-Buralarda birkaç yüz insanı çalışır.
-Burnun uç kesimlerinde Rumelifeneri köyü yer alır.
-Bölge iklim koşullarına göre oldukça ılıman bir iklim hüküm sürmektedir.
-Bölümler kaldığı yer olan Panama'dan devam etmektedir.
-Böylece kahinin kehaneti de yerine gelmiş olur.
-Böylece sıradan bir taklitçi kadar bir biçemi aşırı derecede kullanarak bilinçli olarak taklitçilik yolunda ilerler.
-Böylesi bir sistem için doğrusal olmayan-zamanla değişmeyen tanımı yapılabilir.
-Bütün kanatlarda toplumu yeni ahlaki temellerle değiştirme söz konusu olmuştur.
-Cankurtaran ve tekne yapımı işlerinde çalışmıştır.
-Cenazesi Soğukkuyu Hristiyan Mezarlığı'nda defnedildi.
-Cepheleri kırmızı kiremitle kaplıdır.
-Cumhuriyetin tehlikeye girdiğini gören Venizelosçular başarısız darbe girişiminde bulundu.
-Daha fazla vokal ve enstrümantasyon özelliğine sahiptir.
-Daha sonra Atatürk'ün talimatlarıyla Samsun'a göç edilmiş ve Samsun'da altı ay kadar çadırlarda yaşamışlardır.
-Daha sonra Bakü'ye dönmüş ve Azerbaycan Devlet Konservatuvarı'nda eğitimine devam etmiştir.
-Daha sonra Kalkınma Ekonomisi bölümünde yüksek lisans yapmış fakat tez aşamasını tamamlayamamıştır.
-Daha sonra evin tüm iç malzemeleri yıkılır.
-Daha sonra hepsi bir gemiye binip kaçar.
-Daha sonra kameranın arka tarafına geçti.
-Daha sonra tam tersi yaşandı.
-Daha sonra ulusal bir yarışma ile okul yarışması başlatıldı.
-Daha sonraki yaşamı boyunca toplam on kitap yazdı.
-Daha sonraları millî takımın devamlı oyuncusu oldu.
-Dağılma fazı homojen bir ortamdır.
-Dil oyunlarının en zor tarafı sözlü olmasıdır.
-Direnişçilerin birçoğu Breton'un ve Güney Fransa'nın dağlık bölgelerinde operasyonlarını yürüttü.
-Divan şairi Nedim'in hikâyesi de aktarılan öykülerden birisidir.
-Dizi boyunca tüm yaşanılan maceralar işte bu üste gerçekleşmektedir.
-Dizide başından vurulduğu halde savaşın bitiminden sonra tekrar iyileşen bir asker rolündedir.
-Diğer beş milletvekili ise ilk kez Kars milletvekilliğine seçilmişlerdi.
-Diğer parti rolleri arasında parti askeri bürosu başkanlığı ve parti askeri komitesi başkanlığı da vardı.
-Diğer şarkı ise Hadise'nin ilk defa Bodrum'da söylediği Aşkkolik parçasıdır.
-Dolayısıyla bu isim Tunç Çağı Hititlere atıfta bulunmamaktadır.
-Doğum tarihi hâlâ belirsiz olmakla birlikte beşinci yüzyılın sonlarında doğmuş ve altıncı yüzyılda yaşamış olabilir.
-Doğurganlığı ve dişiliği içerir.
-Dörtnala geriye gitti ve geçit başında bulunan yedinci Louis'yi durumdan haberdar etti.
-Düşman yaralıydı ve silahı varmış gibi görünmüyordu.
-Ele geçen buluntulardan Karaz kültürünün söz konusu höyükte etkisini yaşattığını göstermektedir.
-Elli konu on dört bölüme ayrılmıştır.
-Emekliye ayrılıp yazarlıkla geçindi.
-En büyük endişelerden biri kemik yoğunluğu ve kemik kaybıdır.
-Erken Demir Çağı ile ilişkilendirilebilecek ağız kenarı yivli seramik parçası da kesin olmamakla birlikte saptanmıştır.
-Eski Amerikan paraları üzerinde Özgürlük Bayrağı'nı taşıyan insan tasviri buna örnek olarak verilebilir.
-Eski Korecenin dönemlendirmesinin sınırları tartışmalıdır.
-Etraftaki Rus köyleri de Rus ordusu tarafından kontrol altına alınmıştı.
-Ev sahipliğini Sivasspor yapmaktadır.
-Eyüpsultan ilçesine sınırı vardır.
-Eğik harfle yazılanlar ise yapım tarihi net bilinmeyen yel değirmenleridir.
-Fakat buna rağmen kariyerinde sadece bir kırmızı kart vardır.
-Fakat teyzesi torunun bu haline üzülüp Reşat Bey'in haberi olmadan Kemal'i eve gizlice sokmuştur.
-Film güçlerini gizlemek zorunda kalan bir süper kahramanlar ailesi hakkındadır.
-Fransızlar özellikle doğudan sürülen Almanları yeniden yerleştirmeyi reddetti.
-Gece ya da gündüz beslenebilirler.
-Genellikle sadece cinsel organları kaplayacak kadar kumaş kullanır.
-Gençliğinde matematik ve müziğe ilgi duydu.
-Geçmiş ve günümüz Hintçesi ve Hint toplumları ana konusunu oluşturur.
-Göl derinliği bazen üç m'ye kadar ulaşır.
-Görecelik yasasına göre madde enerjiye dönüşür.
-Görünüş olarak dil peynirine benzer fakat tat olarak farklıdır.
-Göçmenlerden bin ila bin beş yüz avro para alınıyordu.
-Güzin Hanım istemeyerek yaklaştı.
-Hacettepe Üniversitesi Ankara Devlet Konservatuvarı mezunudur.
-Halen İstanbul Aydın Üniversitesi öğretim üyesidir.
-Halk arasında her iki ad da kullanılmaktadır.
-Hastalık genç kuşlarda daha şiddetlidir ve hindinin yoğun olarak yetiştirildiği her yerde küresel çapta görülür.
-Hastalığının tedavisi yıllarca sürebileceği için nişanlısının tedavi olana kadar onu beklemesini istemez.
-Hatay'ın Kırıkhan ilçesinde dünyaya geldi.
-Hatıra amaçlı avcılığı destekleyenler kadar karşı çıkanlar da vardır.
-Hem yazlık hem de kışlık bir turizm beldesidir.
-Her puan türünde ağırlıklı olan sınav farklıdır.
-Her sporcunun koparmada ve silkmede üç kez halter kaldırmasına izin verilir.
-Hâlen tüm zamanların en iyi ikinci derecesine sahiptir.
-Işığını akşamdan önce yakan sabaha çırasında yağ bulamaz.
-Kadın kocasının çarığı, anasının sarığıdır.
-Kamp sonrasında Kartalspor'a kiralandı ve birinci Ligde forma giydi.
-Karar gazetesinde köşe yazarlığına devam etmektedir.
-Karartma ayrıca kükürt dioksitin indirgenmesiyle de meydana gelebilir.
-Kariyeri boyunca elli kadar filme imza atmıştır.
-Katmer Türkiye'nin Güneydoğu Anadolu bölgesinde özellikle Gaziantep ve civarında tatlı olur ve antep fıstığıyla yapılır.
-Kaynarca ilçesi Sakarya ilinin kuzey batısında yer alır.
-Kaşifler elementi Kaliforniya ve Kaliforniya Üniversitesi'nin onuruna kaliforniyum olarak isimlendirdiler.
-Kendilerine özgü söyleyiş teknikleri ve müzik tarzlarıyla müzik dünyasında ekol haline geldiler.
-Kendisi yükseltgenerek azot verir.
-Kendisi çok cimridir ve paraya düşkündür.
-Klipte iki balığın hikâyesinin anlatıldığı yazılar vardır.
-Korkmaz ise elinde Ateş'in kendisinden on milyon avro istediği ses kayıtlarının olduğunu belirtti.
-Koyu, siyah gözlerinde onun...
-Kozmik yoğunluk alanındaki aşırı yoğunlukların çöküşü genellikle asferiktir.
-Kök hücreler mitoz bölünme yoluyla çoğalan hücreler olup çeşitli özel hücre tipleri oluşturmalarıyla ayrılırlar.
-Köprünün bir ana gözü ve iki yan gözü olmak üzere toplam üç gözü vardır.
-Kötü tat ve kokuya neden olan organik maddeleri parçalar.
-Köydeki caminin ve tarihi hamamın çevresinde antik taşlar göze çarpmaktadır.
-Köye bağlı Kendirli mahallesinde ve Kadıoğlu mahallesinde birer tümülüs bulunur.
-Lastik bantlar palleri roket gövdesinin içinden çekip çıkarır.
-Lav akışlarının davranışı çoğunlukla lavın viskozitesine göre belirlenmektedir.
-Londra'ya giderek gazetecilik ve felsefe öğrenimi gördü.
-Mahabad Vakıflar Dairesi Müdürlüğünü yaptıktan sonra babasının yerine kadılığına atanmıştır.
-Maliki mezhebi hariç kaçan hayvan konusunda görüş ortaklığı vardır.
-Massagetlerin kökenlerinin İrani olduğuna dair görüşler ve iddialar bulunmaktadır.
-Matematiği iki yılda tamamladıktan ve az çok verimsiz bulduktan sonra fiziğe geçme kararı verdi.
-Mekteb-i Hukuk üçüncü Sınıf terktir.
-Mermi başının içinden geçti ve sağ gözünün yanından çıktı.
-Mezuniyetinden sonra iki yıl boyunca doktorluk yaptı.
-Mihriye ablalarını sofradan kaldırıp mutfağa yollamaktan hiç çekinmiyorlar.
-Mimar Sinan Devlet Konservatuvarı Tiyatro Ana sanat Dalı mezunudur.
-Monokristalin silikon yarı iletken malzeme üretiminde kullanılır.
-Mora Despotu Konstantinos da tüm birlikleriyle surların gerisinde savunma pozisyonu almıştı.
-Mustafa Kemal ve Ali Fuad Bey gibi subaylarla yakın ilişkiler kurdu.
-Mutasyon geçirmiş kalıtsal bilgi ancak yeni bir mutasyonla eski durumuna dönebilir.
-Müzeyyen tanıdığı kadınların hiçbirine benzememektedir.
-Mısır Kültür Bakanlığı bünyesinde yer alan Antikite Kurulu'ndaki görevini halan sürdürmektedir.
-Nadir'in başlangıçta Afganların saldırmasına izin vermiş olması muhtemeldir.
-Ne yazık ki kapsüllerin hiçbiri Ay'a ulaşamadı.
-Nehirlerin taşması ile pek çok araba suya kapıldı.
-Nitekim çabucak eski halini aldı.
-Norman ayrıca Müzeye birçok örnek sundu.
-Olay süreleri otuz ile elli gün arasındaydı.
-Onu Kafkas dağının tepesindeki bu işkenceden Zeus'un oğlu olan yarı tanrı ve ölümlü Herakles kurtarır.
-Onun bilimsel eserleri çok okunmuş ve sık sık onun hakkında yazılar yazılmıştır.
-Orta Asya'nın kuzeyinde yer alır.
-Otoriteye göre on dört ila yirmi yedi arası değişen alt türü bulunur.
-Oyunların kapanış töreninde bayrak bir sonraki Akdeniz Oyunları'na ev sahipliği yapacak ülkeye teslim edilmektedir.
-Patlayıcı kablo otuz iki yükü mikro saniyenin birkaç ondalık diliminde infilak ettirdi.
-Peru siyasetine girmeden önce Amerika Birleşik Devletleri'nde çalıştı.
-Pirinç ezilerek özel yöntemlerle hamur kıvamına ve istenen şekle getirilir.
-Polonya'nın ulusal ressamı olarak bilinir.
-Polonyalı köylü partileri tarafından da desteklendi.
-Romana'nın üçüncü yüzü romanlarda geçmiştir.
-Sadece otuz dakikalık Transandantal Meditasyonun beni sanki birkaç saat uyumuşum gibi tazelediğini görüyorum!
-Sadece pazar günleri çizim ve resim yapmakta özgürdü.
-Safevi hükümdarı Şah Safi'den yakın ilgi gördü ve İsfahan'a yerleştirildi.
-Savaş sonrası dönemde iki kez parlamentoya girdi ve çok az destek aldı.
-Sayısız tür hakkında yazılar yazdı.
-Sektörde tekrar aktif olarak çalışmaktadır.
-Ses yalıtımında ve yankı oluşumunda ses iskandili oluşur.
-Sevecen karakteri ile arkadaşları arasında sevilir.
-Sevgili vefakâr arkadaşının son sözü tekrar duyuldu.
-Siyah inekten beyaz süt sağılır.
-Sonraki yıllarda yine çeşitli tiyatro toplulukları tarafından oynanmaya devam etmiştir.
-Sonunda sıkı önlemler alındı ve salgın sekiz ay sonra azaldı.
-Su geçirmeyen mayın suyun sığ olduğu kesimlerde kullanılmıştır.
-Sultan ikinci Abdülhamid'in onikinci karısı Behice Hanım'ın kuzeniydi.
-Süper Lig ekiplerinden Kayseri Erciyesspor'da forma giymektedir.
-Sürgün verme ve çelikle üretilebilmektedir.
-Tedavi için Mogadişu'daki bir hastaneye transfer edildi ve burada birkaç hafta hastanede kaldı.
-Teknenin Eski Krallığın dördüncü hanedanının ikinci firavunu Keops için inşa edildiğine kesin gözüyle bakılmaktadır.
-Telekomünikasyon bir iletişim yöntemidir.
-Tezinde Lenin'i eleştirdiği gerekçesiyle üniversiteden ve Bulgar Komünist Partisi'nden atıldı.
-Toplamda bir altın ve bir gümüş madalya kazanan Fransa en başarılı ülke oldu.
-Tüm bilgiler albüm kitapçığından alındı.
-Tüm rakipleri elendikten sonra ringde kalan son güreşçi maçın galibi olur.
-Tüm saatler yerel saatine göredir.
-Türbesi Gevrek Seydi Köyündedir.
-Türk Deniz Kuvvetleri ve Pakistan Deniz Kuvvetleri ile yakın ilişkiler kurdu.
-Türkiye'de sosyolojinin kurumsallaşmasında önemli rol oynamıştır.
-Türkçeye çeviri bu kelime üzerinden yapılmıştır.
-Uluslararası Af Örgütü tarafından vicdan mahkumu olarak kabul edildi.
-Ve tüm bu faydalar ek bir ücret ödemeden gelir.
-Vilayetin, yemek listesi büyüklüğünde haftalık gazetesinin yarısını asfalt şose havadisleri dolduruyor.
-Yabani hayvan popülasyonu da fazladır.
-Yafa'da liseyi bitirdikten sonra Tel Aviv Üniversitesi'nde İngiliz ve Fransız filolojisi okudu.
-Yalnızca beşinci katmanda bir tabut bulundu.
-Yangın sindirimi ve soğutmada kullanılır.
-Yarışmanın yönetmenleri İrlanda'nın Ermenistan'dan sonra ve Moldova'dan önce ikinci sırada sahne almasına karar vermiştir.
-Yazı işleri müdürü ve sahibi Şeref Yılmaz'dır.
-Yağmurdere Osmanlı döneminde nahiyenin adı olup nahiye merkezi olarak çeşitli köyler görülmektedir.
-Yemen sorunun çözümünde Altın Madalya ile ödüllendirilmiştir.
-Yemen'de kalan Türkler yerliler ile evlendi ve daha sonrasında çoğu Türkiye'dekiler tarafından öldükleri sanılmıştır.
-Yeni Anayasanın sekizinci zımni.
-Yenilenen parti tüzüğünde partinin merkez sağcı parti olduğu ve liberal demokrasiyi desteklediği yazıldı.
-Yok ettiği düşman tanklarının bazı bilerek sayılmamıştır.
-Yolda beş on adım gittikten sonra bir araba geçti.
-Yönetimi Rusya Kamu Ağları Enstitüsü tarafından yapılmaktadır.
-Yöntemin adı da buradan gelmiştir.
-Yük bindiğinde kazık bağı gibi yana bükülmez.
-Yüzlerce yerli türün soyunun tükenmesine ya da neredeyse tükenmesine neden olduğu söylenir.
-Zehra adında bir eşi ve iki çocuğu vardı.
-Çeşitli kademelerde hakim olarak görev yapmıştır.
-Çiftin bir oğlu ve bir kızı vardı.
-Çocuk gider ve askeri üniforma ile döner.
-Ölen son İstiklâl Gazisi ve İstiklâl Madalyası sahibi Gazi Mustafa Şevki Yakut'tur.
-Ölüm nedeninin kombine ilaç ve uyuşturucu zehirlenmesi olduğu bildirildi.
-Ölümünün medyaya duyurulması on dört Ocak'a ertelendi.
-Özel bir alet bir yıldızı takip eder ve gökyüzünün fotoğrafını çekerken teleskopun konumunda ayarlamalar yapar.
-Özel halk otobüsleri ile ulaşım sona ermiştir.
-Ülkedeki en büyük kayak merkezi genişletildi ve modernize edildi.
-Üreme döneminde böcekler ve tohumlarla beslenirler.
-Üstelik bu ilk filminde Muhterem Nur'la birlikte başrolleri paylaşıyorlardı.
-İki gün sonra akşamüzeri eve dönerken kapının önünde ona rastladım.
-İktisadi olarak iyi konumda olan bir ülkede faiz oranları oldukça düşüktür.
-İlaç dünya çapında yaygın olarak pazarlanmaktadır.
-İlk beş sezon boyunca birkaç istisna hariç dizinin her bölümünde ölür.
-İlk önceleri tarih ve coğrafya öğretmenliği yaptı.
-İlk şiirini sekiz yaşında yazdı.
-İnfaz sırasında Şah başının arkasından vuruldu.
-İspanya grup aşamasında elenene kadar Hollanda ve Şili'ye karşı oynadıkları maçlarda forma giydi.
-İstanbul Kraliyet Tiyatrosu'nun kuruluş çalışmalarında bulunmuş ve ilk oyununda oynamıştır.
-Şadırvan çevresi duvarla çevrilidir.
-Şairin yazdıkları aynı zamanda kader de olmaktadır.
-Şiir dışında edebiyatın hemen her türünde eser vermiş bir edebiyatçıdır.
-Şiirleri en çok bestelenen bir şair olarak da anıldı.
-Şirketin ürünlerini Berik Gıda Türkiye'ye ithal etmektedir.
-Şu anda aracın içinde böyle bir plak bulunmamaktadır.
+Bu takımda on altı maça çıkan oyuncu altı gol attı.
+Bu yüzden bu katmana sözdizim katmanı da denildiği olur.
+Bugün Uganda'nın bulunduğu yere kadar ırmak boyunca bir dizi karakol kurdurdu.
+Buna göre işçi sınıfı Çin'de gelişmediği için kısıtlı bir güce sahipti.
+Buna karşın Avrupa dillerindeki kimi örneklerde ölü sesli harflerin gösterilmesine yarar.
+Bundan başka peşrev mermisi ve geliştirilmiş peşrev mermileri atmaktaydı.
+Bundan sonra bir film daha yapıp hayata veda edecektir.
+Bunlarda yamyamlık sıradandır ve çiftleşme harici erginaltı bireylerde de görülür.
+Bunlardan en önemlileri on üç bin sivilin öldüğü Dersim olayları yani Dersim İsyanı'dır.
+Bunları destekleyecek üç madde vardır.
+Bunu Microsoft Mobile bölümü yapacaktır.
+Bunu bekliyormuş gibi hemen siyah kaplı defteri cebime koydum.
+Bunun başka bir avantajı da nehirdeki tekneleri yağmacı gemilerine karşı koruyabilmekti.
+Burada donup kalmak ve ertesi gün sessiz sedasız bir yere gömülüvermek.
+Burada kalmak için bir süre erkek kılığında dolaşır.
+Bursa Organize Sanayi Bölgesi'ne erişimi sağlar.
+Böbrek transplantasyonu sonrası yenilenme olasılığı da yüksektir.
+Bölgede Doğu Anadolu karasal iklimi yoğun bir şekilde etkilidir.
+Böyle bir durumda bir Yahudi sokakta görülürse en büyük aşağılamalara maruz kalıyor.
+Böylece tablo aşağıdaki gibi oluşturulmalıdır.
+Böylelikle Kızıl Deniz'de hacı adayları ve hacılar için güvenlik sağlandı.
+Bütün bu gördüğün dağların, ovaların nimeti hep burda kalırdı.
+Bütün İrlanda krallıklarını birleştirdi.
+Cenazesi Fas kralı Muhammed'in de katıldığı törenle Marakeş'te defnedilmiştir.
+Cerrahi işlemler sonrasında da tampona emdirilerek kullanılabilir.
+Cezayir'in bağımsızlığından sonra Cezayirli Müslümanlar yerleşti.
+Daha büyük taneleri genellikle granül alüminyum tozu olarak adlandırılır.
+Daha sonra Almanların lideri Türkler için teslim olmayı ve onlar için savaşmayı teklif etti.
+Daha sonra Boluspor'da oynadı.
+Daha sonra Boğaziçi Üniversitesinde moleküler biyoloji ve genetik okumaya başladı.
+Daha sonra Hollanda devlet televizyonunun Türkiye temsilcisi oldu.
+Daha sonra desteklediği Kruşçev başa geçince onun yakın danışmanlarından biri ve başbakan birinci yardımcısı oldu.
+Daha sonra güreş antrenörü olarak uzun süreli bir kariyeri oldu.
+Daha sonra oyuncular kalan kahramanlardan seçim yaparlar.
+Daha sonra sırasıyla Mercan ve Kalender olmak üzere diğer aileler yerleşmiş olmaktadır.
+Daha sınırlı anlamda ise spora çok fazla katkı sağlamış bireydir.
+Daha çok portre ve figür alanında eser üretti.
+Dayanıklılık Geliştirme Forumu yapıldı ve Ölü Deniz Dayanıklılık Ajandası kabul edildi.
+Dezavantajları ise alınan greftlerin düzensiz kenarlı ve değişken kalınlıkta olmasıdır.
+Dikkatli kontrol teorisi kaygıya ve bilişsel performansa odaklanır.
+Dil yüzeyinde derin oluklar saptanır.
+Dini referanslı bazı direniş hareketleri ise Tayland idaresine karşı çıkmakta ve bazı eylemler düzenlemektedir.
+Direniş faaliyetleri nedeniyle işkence gördü ve öldürüldü.
+Dizi rekor izleyici sayısıyla karşılaştı.
+Diğer baklava çeşitlerine göre bu tatlının içinde bolca badem bulunur.
+Dişiler her yaz bir batında dört ila altı yavru doğurur.
+Doğal zamk esaslı bağlayıcılar bitkilerden ekstrakte edilen maddelerden yapılır.
+Doğru koşullarda yetiştiği takdirde ise yirmi ila otuz sene yaşayabilirler.
+Dönemin sonlarında doğru yağmur ormanları neredeyse tümüyle ortadan kalkmıştır.
+Dünya çevresindeki tam bir turu yaklaşık yüz dakikada atarlar.
+Efsanelerde Gargantua'nın Merlin tarafından yaratıldığı anlatılan bir dev hanedanına dayandığı söylenir.
+Ekonomi yönünden bölümde yaşayan insanların geçim kaynağı ağırlıklı olarak tarım ve hayvancılıktan ibarettir.
+Ekvatora bağlı koordinat sistemine ilişkin iki terimden biridir.
+El yıkama ve çamaşır makinesi için tasarlanmıştır.
+En çok ribozomun yapısı üzerine yaptığı öncü çalışmalarıyla bilinir.
+Ermenistan Krallığı bu iki imparatorluk arasında antlaşma sonucu bölündü.
+Ermişlerden birisi Mahallenin güneydoğusunda bulunan Çataldağdan taşı atıyormuş diğeri ise köprüyü yapıyormuş.
+Eski Adigeler tarafından kutsal sayılmış dağlardan biridir.
+Eski Sovyetler Birliği'nde en büyük makine yapım enstitüsüydü.
+Etkilendiği en büyük etkenlerden biri piyanist büyükannesiydi.
+Etkinliği ilk olarak Fransa ve İsrail'de gösterilmiştir.
+Eğer münasip tarzlarda bu hissiyat tehlikesiz yollara sevk edilmezse işin sakat olacağı tabiîdir.
+Facebook yöneticileri ise bu yeni arayüz için ısrar etmektedirler.
+Faroe adalarındaki ilk balık fabrikası burada kurulmuştur.
+Filo ilk olarak Polonya Seferi sırasında Güney Ordular Grubuna hava desteği vermiştir.
+Fransız asıllı olduğu doğru değildir.
+Gemerek'in ilçe olmasının ardından ise buraya bağlandı.
+Genelde tehdit mektuplarını siyah bir el izi ile birlikte gönderdikleri için Kara Eller olarak anılmışlardır.
+Gerçek bir halka salınıcının çalışması yalnızca güç gerektirir.
+Gezegenin yörüngesinin bizim güneş sistemimizdeki gezegenlerinkine benzer şekilde düşük bir dışmerkezliliği vardır.
+Geçmişte bazıları sembollerin dünyadaki bilinen en eski yazı biçimini temsil ettiğini iddia etmişlerdir.
+Grguriç çocukluğundan beri bir Lego hayranı.
+Göçler sonrasında köyün nüfusu oldukça azalmıştır.
+Gün içi haber kuşaklarında spikerlik görevini sürdürdü.
+Günlük yaşam ile dalga geçti.
+Günümüzde Endonezya haricinde çeşitli ülkelerde de yaygınlaşmaya başlamıştır.
+Haberi verenden alan uz gerek.
+Hacettepe Üniversitesi Tıp Fakültesi'nde ihtisasını tamamladı.
+Hafif metalin havaya temas edip oksitlenmesiyle oluşur.
+Hakkında az bilgi olan ve seyrek görülen bir türdür.
+Harbiye Cemil Topuzlu Açıkhava Tiyatrosu'ndaki galayı yaklaşık beş bin biletli izleyici izledi.
+Hazirandan Ekime kadar buzlar serbest yüzer.
+Haçlı orduları bu kaleyi almak için hücumlar yaptılar.
+Her sınıfın içinde birkaç takım vardı.
+Hidratlı magnezyum klorür en kolay bulunabilen formdur.
+Hiçbir şey olmamış gibi, ayağa kalktı.
+Hızlı sürmediğini söyleyerek arabayı düzgün kullandığını doğruladı.
+Kadınlar gerçekte porno yıldızları.
+Kadınlarda ilk kez on dört ülkenin bu turnuvaya katıldı.
+Kahire'de El-Ezher Üniversitesinde eğitime başladı ve bu zaman zarfında çeşitli alimlerin derslerine katıldı.
+Kanatta kırmızı kahverengi omuz beneği ve iki açık renkli bant bulunur.
+Karaciğer ve böbrek yetersizliğinde doz ayarlanması gerekmez.
+Kardeşi Selim Soydan da kendisi gibi futbolculuk yapmıştır.
+Karınca zevali gelince kanatlanır.
+Katolik Kilisesi karşıtı görüşleriyle tanınmıştır.
+Katolik dinine mensup olanların bağlı olduğu kiliseden bir yazı getirmesi istenmektedir.
+Kendisinin artık tanınmadığını düşünmekte ve bu yüzden herkese sitem etmektedir.
+Kitapları birçok dile çevrildi.
+Klasikler basit ve küçük el cihazlarıdır.
+Klibin sonlarına doğru beyaz renkteki elektronik darbeler arasında dolaşır.
+Kuhn bilimsel çalışma ortamının sırayla geçirdiği üç evre tanımlar.
+Kullanıcıya yüklü miktarda verinin sunulduğu karmaşık uygulamalarda veri ve gösterimin soyutlanması esasına dayanır.
+Kulübün orijinal formaları gök mavisi ve lacivert tişört ve siyah şorttu.
+Kurbağagillerde omurga bölgelere ayrılmaya başlamıştır.
+Kurbağaların iyiye işaret sayıldığı kültürler de vardır.
+Kürdistan Bölgesel Yönetimi Futbol Federasyonu tarafından denetlenmektedir.
+Küresel pazarda ise bu pay yüzde otuz seviyesindedir.
+Kısa süre araştırma görevlisi olarak çalıştı.
+Kızıl gözlü bir baykuş.
+Ligin devre arasında ise sezon sonuna kadar İkinci Lig ekibi Adanaspor'a kiralık verilmiştir.
+Londra'da bulunan Sanat Eğitim Vakfı'nda eğitim almadan önce bir süre bilirkişi olarak çalışmıştır.
+Luna'nın anne ve babası büyücüdür.
+Mahallenin içinden İlimbey Deresi Geçmektedir.
+Malzemelerin Napoli bölgesinden olması önemlidir.
+Maskesinde Hokey oyuncularının kullandığı maskelerden esinlenilmiştir.
+Mavi balinalar ortalama uzunluğuyla hayvan krallığındaki en uzun penise sahiptir.
+Meclis içindeki muhalefet grubu olan İkinci Grup'ta yer aldı.
+Menisküs yırtığı teşhisi konuldu.
+Mercan resifleri nedeniyle dalış turizmi için önemli mekanları barındırır.
+Mevcut hükümetin, bu sorunu çözüme kavuşturmayı başaracağını düşünüyor musunuz?
+Meydan ayrıca siyasal olmayan görüntüler ve olaylar için düzenli bir mevkidir.
+Milli Meclisin Tarım siyaset komitesinin Başkan Yardımcısıdır.
+Mimari açıdan Osmanlı dönemi izlerini taşımaktadır.
+Mit adını bu şekilde almıştır.
+Moğol saldırılarından sonra Rey şehrinden kaçan halk buraya yerleşmiştir.
+Muhasebe işletme kümesinin bir parçasıdır.
+Mükemmel akustiği nedeniyle kilise çok popüler bir konser salonudur.
+Müslüman olmayan insanlarla bir sorunum yok.
+Ne yazık ki çalışmalarından hiçbiri günümüze kadar ulaşmamıştır.
+Normal ambalajlama hatlarında veya aseptik olarak doldurulabilirler.
+Notlardaki görünüm istikrarlı olarak açıklandı.
+Okulu yenilemek için İstanbul'dan özel bir ekip getirilmiştir.
+Onlarca sahtekar hayatta kalan Romanov'lar ilan edilmiştir.
+Oramiral Vural Beyazıt'ın ağabeyidir.
+Ostrogotlar onu ve yakındaki adaları yağmaladı.
+Oysa romanda safi militarist düşüncenin değişmezliği ve aptallığına ilişkin pek çok bölüm vardı.
+Oyuncu Burcu Biricik ile kuzendir.
+Oyunun arka plan müziklerinde albümün çeşitli parçaları bulunmaktadır.
+Oyunun dinamik olarak sürekli görev oluşturması oyuncuya sınırsız görev imkânı sağlamaktadır.
+Pitons dağları Saint Lucia'nın ulusal bir sembolüdür.
+Program Birleşik Krallık televizyonlarında yayınlandı.
+Program arayüzünde popüler ve türlere göre film ve dizi listelenmekte.
+Proje için ihale teslim etmiş yalnızca iki konsorsiyum var.
+Romanya Tatar Türkleri Müslüman Demokrat Birliği Tatarları siyasi olarak Romanya'da temsil etmektedir.
+Rusya Federasyonu'nda yer alan Tuva Cumhuriyeti'nin bir konsolosluğu şehirde yer alır.
+Saatler ile değil yıldızlara bakarak ölçülür.
+Saltuklular ve Artuklular ile birlikte Haçlılara ve Gürcülere karşı savaştılar.
+Samandağ'da herkes birbirinin milliyetine ve dinine büyük saygı gösterir.
+Samoa'da oynanan grup maçlarını lider tamamlayan ekip ikinci tura adını yazdırdı.
+Saçma emir ve isteklerinin sonu gelmez.
+Seçimde uluslararası oyuncular da bulundu.
+Sinema salonlarındaki kısıtlamaya karşın Grinin Elli Tonu internette en çok paylaşılan filmler arasındaki yerini aldı.
+Son beş kilometre ve on kilometre Açık Deniz Dünya Şampiyonudur.
+Sonrasında Karadeniz'de bazı faaliyetlerde bulunmuştur.
+Sonuncu savaş ise Yedi Yıl Savaşları olarak bilinmektedir.
+Sınava giren kişinin bunu sınavdan önce bilme ihtimali yoktur.
+Sıçana rakı içirmişler, kediye meydan okumuş.
+Tablonun üzerindeki sıralama butonuna basılarak ilgili kategori ile ilgili yeniden sıralama yapılabilir.
+Tam yarı yolda bulunan küçük ve kuru söğüt ağacı henüz ufukta ve sisler içindeydi.
+Tarihöncesine ait kalıntılar kontluktaki platoların çok eski tarihlerde yerleşime açıldığını gösterir.
+Temel yaşam desteğine geçiş süresi iki dakikayı geçmemelidir.
+Tepegözle karşılaşır ve onu öldürür.
+Tepeli kiraz kuşları Subtropikal veya tropikal ormanlarda yaşar.
+Teşekkür etmene gerek yok.
+Teşkilatı ve işleyişi Anayasa ve İç Tüzük ile düzenlenir.
+Toprak sanayi sektöründe çalıştı.
+Turizm ve sağlık sektörleri gelişmiştir.
+Türde cinsler benzer renktedirler.
+Ucundan yağmur suları süzülen harap bir şemsiyeyi koluna takmıştı.
+Ulusal Çiftçiler Birliği'nin lideriydi.
+Uygulamaların artık bildirim göndermeden önce kullanıcıdan izin istemesi gerekiyor.
+Uygulanan bu kapı serilerine kuantum algoritması adı verilir.
+Uzun zamanlar deniz kenarında ve surlar içindeki bir hapishanede kaldım.
+Uçları kapalı lake bambudan biçimlendirilmiştir ve flütün üstü yerine yan tarafında beş durağı vardır.
+Vuku bulan savaşta Arap ordusu ağır bir şekilde yenildi ve geri çekilmek zorunda kaldı.
+Yalnız bir yol meselesi var ki, bunu kendime iş edindim ve aylardır uğraşıyorum.
+Yalova'nın il olmasından sonra yirminci ve yirmi birinci dönemde Yalova milletvekili seçildi.
+Yanına yaklaşınca gülerek doğruldu.
+Yapabileceğim bir şey var mı?
+Yaprak munçakları yalnız yaşar ve hem gece hem de gündüz etkin oldukları görülmüştür.
+Yapının önemli bir kısmı şimdi harap durumdadır.
+Yaza çıkardık danayı, beğenmez oldu anayı.
+Yazdığı kitaplara da yansıyan çok çeşitli ilgi alanlarına sahipti.
+Yeni Zelanda ve Okyanusya bölgelerinde yaygındır.
+Yeni modellerde kartalların gagaları kapalı ve daha oturur konumdadır.
+Yerleşim sınırları içerisinde on dokuzuncu yüzyıl sonlarında yapıldığı düşünülen kilise harabesi bulunmaktadır.
+Yoksul bir geçmişi vardır.
+Yılda yalnızca yaklaşık sekiz gün hava açık olur.
+Zaman zaman bunun üzerine çalışıyordu fakat pratik olarak birkaç problem vardı.
+Zira yılan çoğu Doğu mitolojisi gibi Pers mitolojisinde de kötülüğün sembolüdür.
+Çin Cumhuriyeti parlamentosuna Doğu Türkistan'ı temsilen aday gösterilerek siyasi hayata atıldı.
+Çizgi roman karakteri Tenten'in yaratıcısıdır.
+Çocuk biraz daha bekledikten sonra gene koşarak kendi tarlasına döndü.
+Çoğu filminde olduğu gibi Cem Yılmaz'ın canlandırdığı kötü başrol ve uzaylı psikopat karakter.
+Çoğu folyo içinden dümdüz geçti.
+Ölümünden sonra bütün malı Devlet Hazinesine intikal edildi.
+Önizleme bölmesi taranan belgeleri gösterir.
+Örneğin İngiltere'de ilk dönemlerde bir futbolcunun bir maçta üç gol peşpeşe atması hat-trick kabul edilmekteydi.
+Öğrenimini Havana Üniversitesi'nde yaptı.
+Üstelik halefleri tarafından papa olarak kabul edildi.
+Üvendire bu iki ifadenin arasında olanları gösterir.
+Üç yarı final serisinde ilk üç sırayı alan sporcular finale yükseldi.
+İki tarafın yeni sevgilileri de evde toplanınca iş iyice içinden çıkılmaz bir hal alır.
+İki yıl boyunca çeşitli oyunlarda rol aldı.
+İkisi de Kuruçeşme Sarayı'nda doğdu.
+İlk önce Bakü'deki nağara okuluna gitti ve okulun mezunu oldu.
+İlçe Karasal iklimin hakim olduğu yörelere oranla daha fazla yağış almaktadır.
+İsminde eter geçmesine rağmen eter değildir.
+İspanya bir federasyon olmayıp merkezi olmayan üniter bir devlettir.
+İç surdaki bir kule özellikle ilginç bulunmuştur.
+İçerisinde bugün bir cami kalıntısı ve köy evleri mevcuttur.
+İşyeri arkadaşları gibi daha mesafeli ilişkide olunan kişilerin bu partilere davet edilmesi pek tercih edilmiyor.
+Şairlik yönü de bulunmaktadır.
+Şarkı orta seviye tempo numarasıdır.
+Şehir aynı zamanda büyük bir mühimmat fabrikasına ev sahipliği yapmaktadır.
+Şehir merkezinde farklı işlerde çalışanlar da bulunmaktadır.
+Şeref muhafızlarındaki subaylar kılıç taşırlardı.
+Şimdi hepsini yeni bir yolculuk bekliyor.
+Şimdiye kadar yayınlanmış on beş çocuk kitabı vardır.
+Şirket hala Kocadağ Ailesi tarafından yönetilmektedir.

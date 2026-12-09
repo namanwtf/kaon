@@ -4,303 +4,303 @@
 # Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
 # Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
 # tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
-Ada banyak kata yang ditulis dengan katakana dalam bahasa Jepang.
-Ada lebih banyak perempuan daripada laki-laki di dunia.
-Adik laki-laki saya berumur sembilan tahun.
-Air hujan menghujani jendela.
-Aku dan John adalah teman lama.
-Aku kenal anak yang duduk paling dekat dengan pintu.
-Aku masih ingin di sini.
-Aku memiliki tawaran bisnis denganmu.
-Aku mendengar dia dikeluarkan dari tempat kerjanya.
-Aku menulis surat untuk putriku.
-Aku suka kebudayaan Perancis.
-Aku tidak melakukan kesalahan apapun.
-Aku tidak punya banyak uang seperti yang kau kira.
-Alam semesta penuh dengan misteri.
-Anak-anak belajar untuk merespon suara yang berima sejak usia kecil.
-Anda mungkin tidak menyukai apa yang anda dengar.
-Anda terlihat sangat pucat. Apakah Anda baik-baik saja?
+Ada lima puluh orang di dalam ruangan ini.
+Ada sepuluh orang di ruangan ini.
+Ada yang bilang kalau dia pergi untuk melunasi hutangnya.
+Adik laki-laki saya badannya sangat kuat.
+Adikku ingin sekali menjadi polwan.
+Aku akan membantu saat kau dalam masalah.
+Aku harus memanfaatkan ruang yang kecil itu sebaik-baiknya.
+Aku ingat dengan jelas hari itu.
+Aku ingin ke luar negeri.
+Aku ingin minuman dingin.
+Aku mau mati bersama Getter Jaani.
+Aku melihatnya dengan mataku sendiri.
+Aku menunjukkan kamarku padanya.
+Aku sudah tak mampu menahannya lagi.
+Aku sudah tidak tahan lagi!
+Aku tahu apa yang Tom lihat.
+Aku telah berusaha untuk menghiburnya, tapi dia tak melakukan apa-apa tapi malah menangis.
+Aku terkejut karena halilintar yang tiba-tiba.
+Aku tidak mau tinggal dengan itu.
+Anak kucing itu tadi sedang minum susu di bawah meja.
+Anak-anak adalah bunga dari kehidupan kita.
+Anda seharusnya tidak sendirian, Tom.
+Anda selalu makan siang di mana.
+Anda tidak perlu kuatir dengan hal itu.
 Anjing itu nampaknya sakit.
-Apa di sini saya bisa tukar yen ke dolar?
-Apa kau ingin makan sesuatu?
+Apa Anda merasa bersalah?
+Apa ada kucing di atas meja?
+Apa dia lulus di ujian itu?
+Apa kamu sudah selesai?
 Apa memang benar begitu?
-Apa mungkin kamu punya kamus bahasa Inggris yang lain?
-Apa yang membuatnya berniat untuk melamarnya?
-Apa yang sedang kamu tulis?
-Apakah Anda pernah ke Amerika?
-Apakah Anda suka apel?
-Apakah ada kamar yang tersedia untuk malam ini?
-Apakah aku boleh meminjam kamusmu?
-Apakah aku terlihat seperti seorang idiot?
-Apakah dia tahu apa yang kamu lakukan?
-Apakah kamu marah pada apa yang aku katakan?
-Apakah kamu mau minuman?
-Apakah kamu tidak merasa dingin.
-Apakah ransel ini miliknya?
-Api itu membakar habis sepuluh rumah.
-Asalkan beberapa orang memahamiku.
-Ayo coba sekali lagi.
-Bahasa Inggris lebih sulit bagiku daripada matematika.
-Baiklah, mari kita mulai pelajaran.
-Bank buka dari pukul sembilan pagi sampai pukul tiga sore.
-Belanda adalah negara yang kecil.
-Beritahukan semuanya kepada saya.
-Besok saya akan bertemu dengan teman orang luar negeri.
-Besok saya akan mengumpulkan karangan kepada guru.
-Besok saya pergi ke Paris.
-Biasanya kami memanggil dia Toshi.
-Bibi saya membuatkan saya rok baru.
-Bisakah saya minta beberapa menit lagi?
-Bob terkenal di sekolah.
-Bukankah itu agak aneh?
-Bulan lalu saya baru memotong rambut, tetapi sekarang sudah panjang.
-Cara terbaik agar mimpimu menjadi kenyataan adalah bangun.
-Di dalam kulkas ada sayur dan telur.
-Di dekat rumahku ada beberapa toko.
-Di dekat rumahku ada jalan besar.
-Di kamar saya ada kursi kecil.
+Apa yang akan kamu mainkan?
+Apa yang kau pikir?
+Apa yang selalu membuatmu khawatir?
+Apakah Anda butuh tempat tinggal?
+Apakah Tom tahu berapa banyak yang kamu keluarkan untuk itu?
+Apakah anda menyukai makanan Indonesia?
+Apakah kamu bisa lebih cepat?
+Atap genting itu menghilang.
+Ayah menceritakan padaku pengalaman-pengalamannya selama masa perang.
+Bagaimana kalau kita tunda besok saja..?
+Beberapa kali mesin penjual otomatis itu tidak memberikan kembalian.
+Beli tiket di mana, ya?
+Berapa banyak orang yang mati?
+Berapa biaya sewa untuk ruangan ini?
+Berapa lama kamu akan pergi, Tom?
+Besok saya tidak pergi ke sekolah karena tidak ada pelajaran.
+Besok suhu naik sampai tiga puluh derajat, jadi akan panas.
+Bila terdapat banyak kendaraan di jalan, kita mengatakannya dalam bahasa Inggris, jalanan padat.
+Bimbinglah aku dijalan yang benar.
+Bukan itu yang aku cari.
+Bukankah Tom sungguh tahu cara memasak?
+Buku adalah teman terbaikku.
+Buku saya amat berat.
+Bulan depan pelajar asing dari Tiongkok akan datang.
+Bunga ini ditemukan di bagian lain Hokkaido.
+Dapatkah dia berbicara bahasa Inggris?
+Dengarkan baik-baik maksud perkataan saya.
+Di Jepang musim semi anginnya kencang.
+Di Jepang, pada musim panas cuacanya sangat panas.
+Di atas meja ada berapa buah gelas.
+Di atas meja diletakkan kalender.
+Di dalam kotak ada anjing kecil.
+Di dekat rumahku ada taman bagus.
+Di halaman rumah Pak Tanaka ada pohon dan bunga.
 Di kelas ini ada tujuh buah komputer.
-Di mana ada kemauan, disitu pasti ada jalan.
+Di rumah Pak Hayashi ada seekor kucing.
 Di rumah Pak Kobayashi ada binatang peliharaan.
-Di sini ada delapan lembar prangko.
+Di rumah saya ada tiga ekor ayam.
+Di sana ada orang, kan. Orang itu siapa.
+Di sebelah kiri Pak Tanaka ada Pak Kimura.
+Di sekolah setiap hari ada ujian kanji.
 Di sini kamar yang sangat tenang.
-Dia adalah seorang murid sekolah.
-Dia belum kembali dari gunung.
-Dia bermain dengan boneka.
-Dia dan ibunya pergi berbelanja.
-Dia dinikahi oleh lelaki yang kaya-raya.
-Dia mengajak Tom pergi memancing.
-Dia meninggal sebagai seorang wanita yang bahagia.
-Dia meninggalkan sarung tangannya di dalam mobil.
-Dia menyemangati saya untuk mencoba lagi.
-Dia penuh dengan kualitas.
-Dia punya sedikit gigi.
-Dia terserang demam tinggi.
-Dia tidak bersemangat lagi.
-Dia tinggal tepat berhadapan dengan tempat kami.
-Dibandingkan rumahnya, rumahku terlihat lebih kecil.
-Dulu aku suka film ini.
-Dulu, saya pernah bekerja di bank.
-Foto itu diambil bulan lalu.
-Gadis itu terkenal bukan karena kecantikannya, tapi karena kebaikannya.
-Gaya hidup dan keseimbangan makanan yang teratur adalah kunci bagi hidup sehat.
-George telah mengirimi aku kartu ucapan ulang tahun.
-Gerbang pintu sebelah timur sudah ditutup.
-Gula menggantikan madu sebagai pemanis.
-Guru menuliskan pendapat pendek pada masing-masing kertas tugas.
+Di taman ada pohon.
+Dia bereputasi sebagai pengacara terbaik di kota ini.
+Dia bertindak seperti orang suci.
+Dia memasak makanan yang enak untuk dirinya sendiri.
+Dia mengalami sedikit kemajuan dalam Bahasa Inggris.
+Dia menjadi bersemangat setelah melihat pemandangan indah itu.
+Dia menulis surat untuk ibunya.
+Dia ngotot mengatakan bahwa analisanya tepat.
+Dia sedang berusaha untuk berhenti merokok.
+Dia sekarang menulis sebuah buku.
+Dia selalu sibuk di pagi hari.
+Dia seorang yang mudah diajari.
+Dia setuju sepenuhnya dengan kita.
+Dia terpilih menjadi anggota tim.
+Dia tidak sepenuhnya mempercayaiku.
+Dimana anda menangkap mereka?
+Dokter gigi yang murah hati itu memberikan sejumlah dua milyar yen untuk amal.
+Fotografi merupakan hobi yang mahal.
+Gordon tertarik dengan gaya hidup Jepang.
+Guru itu tidak keberatan menjelaskan persoalan itu lagi.
 Hai, Pak Tanaka, selamat malam.
-Hal yang aneh telah terjadi di hari ulang tahunnya.
-Hal-hal ini tidak berjalan sesuai yang direncanakan.
-Halo, nama saya Tasya dan saya berasal dari Kota Jakarta.
-Harga motor gede itu sungguh fantastis.
-Hidup di penjara lebih buruk dibanding hidupnya seekor binatang.
-Ibunya sedang menulis surat.
-Ini adalah daftar makanan yang harus kamu hindari.
-Ini adalah rumah yang dibangun oleh Jack.
-Ini adalah tempat yang bagus untuk kami mendirikan tenda.
-Ini dia yang dicari-cari, muncul juga kau..
-Istriku terobsesi dengan kebersihan.
-Itu koran hari ini.
-Itu tak 'kan terjadi.
-Jakarta sudah padat penduduk.
-Jalan kecil melintasi jembatan, menembus pedesaan, dan kearah bukit.
-Jalanan sepi dari kendaraan.
-Jangan lari-lari di ruangan ini.
-Jangan lupa pekerjaan rumah.
-Jangan lupa ya datang ke acara ulangtahunku!
+Hai, saya punya janji dengan manajer umum, ini surat pemberitahuan wawancaranya.
+Hal ini bisa membuatmu frustrasi.
+Harga saham anjlok ke titik terendah.
+Hari ini berawan dan kemungkinan hujan, jadi kita lebih baik tidak pergi berselancar.
+Hari ini keluar rumah lebih awal.
+Hari ini saya ada waktu luang.
+Ibu saya selalu meminta saya berbelanja.
+Ibunya selalu mengeluh tentang hal itu.
+Ini adalah negara yang sangat indah.
+Ini akan menjadi mudah setelah kamu tahu caranya.
+Ini kaset yang saya beli kemarin.
+Ini semua yang saya punya.
+Isi botolnya dengan air.
+Jalan itu sejajar dengan sungai.
+Jam tangan ini perlu diperbaiki.
+Jangan bergerak! Sekali kamu bergerak, kamu akan mati!
+Jangan lupa untuk bertemu saya di stasiun.
+Jangan menetap di sini.
+Jangan menuduh orang lain.
 Jangan pernah kau kembali.
-Jangan pernah ribut di ruangan ini.
-Jika Anda mendaftar di Facebook, informasi pendaftaran akan dikirim ke agen intelejen.
-Jika Tom lebih dewasa, dia akan mengerti.
-Jika masih ada pertanyaan, silakan disampaikan.
-John tiba di Jepang kemarin.
-Kadang aku pergi, kadang tidak.
-Kakak perempuan Pak Kimura orang yang sangat cantik.
-Kalau begitu, pelajaran dimulai.
+Jembatan Golden Gate terbuat dari besi.
+Jika aku bisa terlahir kembali, aku ingin jadi kucing.
+Kaki kiri Mary lumpuh.
+Kalau bukan kampanye, namanya apa dong..?
 Kalau mau datang ke rumahku tolong telepon dulu.
-Kalau mengarah ke event lama, tentu saja perlu.
-Kalau pergi, kunci pintu ya.
-Kalau semua pergi, saya juga pergi.
-Kalau sudah pulang rumah, pertama-tama saya mengerjakan pekerjaan rumah.
-Kami memancing dari waktu ke waktu.
-Kami pergi nonton semalam.
-Kami semua hadir pada pertemuan itu.
-Kami sudah muak dengan keluhanmu.
-Kamu bisa di sini terus, asalkan kamu tetap diam.
-Kamu dapat menghubunginya dengan menelpon nomor ini.
-Kamu harus bisa melakukannya.
-Kamu sudah dari dulu ingin kesana bukan?
-Kamu tahu apa yang mereka katakan tentang Mary.
+Kalau sudah dewasa, boleh minum arak.
+Kalau tidak keberatan, aku mengundangmu makan malam.
+Kami punya dua orang anak.
+Kami terlambat akibat dari kemacetan lalu lintas.
+Kamu harus membersihkan kamarmu.
+Kamu mau pergi ke mana?
+Kamu sudah makan nasi?
 Kapan Tom berkata Mary akan datang?
-Karena Pak Matsui tidak suka rokok, dia tidak merokok.
-Karena kamarnya gelap, saya menyalakan lampu.
-Ke mana perginya dia?
-Kecepatan pesawat jauh lebih tinggi daripada helikopter.
-Kemarin saya bertemu dia.
-Kemarin saya tidak pergi ke perusahaan, tetapi pergi ke rumah sakit.
-Kemarin siang saya pergi ke kedai kopi bersama dengan Pak Kimura.
-Kematian tidak bisa dihindari.
-Kemudian mereka melihat matahari terbit.
-Kepribadianmu mencerminkan pilihan politikmu.
-Kerugiannya mencapai satu juta dolar.
-Ketika babi dapat terbang!
-Ketika keluar, saya lupa mematikan lampu.
-Ketika saya datang ke sini, saya tidak kenal siapa pun.
-Ketika saya sampai stasiun, keretanya telah berangkat.
-Kita bisa mencari jati diri kita sendiri.
-Kita harus tetap di sini sampai Tom kembali.
-Lift ini berhenti dari lantai dua sampai lantai sembilan.
-Makanan kesukaan Anda apa.
-Makanan terbaik saat ini.
-Mary memiliki ketertarikan dalam bahasa Jepang dan sejarah.
-Masakan ini kelihatannya tidak enak.
-Masih ada cukup waktu.
+Karena kemarin hujan, saya seharian berada di rumah.
+Karena kemarin sangat dingin, saya masuk angin.
+Karena rumahku di atas bukit, pemandangannya indah.
+Karena saya tidak tahu pukul berapa, saya melihat jam di kelas.
+Karena terluka, dia memutuskan untuk kembali ke Amerika.
+Karena tidak menemukan kunci, saya mencarinya di dalam tas.
+Katakan padanya untuk tidak ikut campur.
+Kau akan menjadi lebih kuat bila kamu latihan.
+Kau dalam masalah jika makan kue itu!
+Kelas sebelah bisa menampung seratus orang.
+Kemana saja kamu selama ini?
+Kemarin saya memotong pohon.
+Ken pernah pergi ke Inggris.
+Ken sama tingginya dengan Bill.
+Kepalaku masih terasa pusing.
+Kita tidak bisa hidup tanpa air.
+Kita tidak harus menjualnya.
+Komodo merupakan satwa langka.
+Kota-kota itu memiliki kesamaan dalam peraturan lalu-lintas.
+Kudengar mereka telah menemukan jejak kaki manusia salju yang mengerikan di Pegunungan Himalaya.
+Kyoto terkenal dengan kuil dan viharanya.
+Lebih baik berhenti membaca buku di tempat gelap.
+Maaf Pak, tadi saya sedang di jalan.
+Makan pagi telah dipesan.
+Mari saya bawakan barang itu.
+Mary ingin menjadi seorang pengajar.
+Masih ada orang-orang yang tidak bisa membaca.
+Masih sedikit masyarakat kita yang menguasai bahasa Inggris.
 Mau makan atau minum?
-Mengapa kamu mau belanja di sini? Semuanya mahal.
-Mengapa saya harus menunggu?
+Maukah anda untuk jalan jalan dan mencari makanan?
+Membuat sebuah makanan cepat saji.
+Mengapa burung ini disebut robin redbreast?
 Mengunjungi benteng itu adalah pengalaman yang bernilai.
-Merajut dapat merupakan hobi yang mahal.
-Mereka akan datang jam lima tepat.
-Minggu lalu saya tidak bisa belajar karena sibuk.
-Motor dan mobil boleh memasuki lahan parkir itu.
-Musim semi sudah datang, tetapi hawanya belum hangat.
-Orang tua saya tidak di rumah sekarang.
-Pak Hayashi bekerja di perusahaan komputer.
-Pak Kimura sangat lucu.
-Pak Kimura sangat pandai.
-Pak Kimura suka bunga.
-Pak Tanaka membeli lima buah keik.
-Para hadirin nampak bosan.
-Pelajaran mulai pukul sembilan pagi.
-Perempuan itu membeli buku tentang burung.
-Presiden meresmikan jembatan penghubung antar pulau.
-Pulau itu mudah dijangkau dengan perahu.
-Pulau itu tertutup es dan salju selama musim dingin.
-Rendang merupakan salah satu makanan terenak di dunia yang berasal dari Indonesia.
+Menurut pelatih, Bob adalah perenang bagus.
+Mereka mengatakan bahwa dia adalah musisi ketika masih muda.
+Minggu depan saya pergi ke agen real estat dan mencari kamar baru.
+Mona Lisa mungkin adalah lukisan paling terkenal yang pernah dibuat.
+Muiriel tidak ada pilihan lain. Dia hanya dengan menerima kekalahannya.
+Mungkin kebahagiaan yang sedang menunggu kita bukanlah kebahagiaan yang kita inginkan.
+Musim Hujan telah tiba.
+Musim Panen telah tiba.
+Musim panas di Jepang panas.
+Musim panen terjadi di saat musim kemarau telah tiba.
+Namaku dikenal oleh semua orang di kota kami.
+Nancy adalah perempuan yang sulit untuk aku dekati.
+Orang Inggris terbiasa untuk berdiri untuk mengantri.
+Orang yang ada di sana mungkin Pak Yamada.
+Pak Kimura kadang-kadang membuat makan malam.
+Pak Kobayashi pergi bekerja ke luar negeri selama sebulan dari minggu depan.
+Pasangan itu telah berpisah, tidak pernah bertemu lagi.
+Pecahan kaca berserakan di sepanjang jalan.
+Pedih rasanya melihat anak-anak yang menderita karena kelaparan di Afrika.
+Pekerjaan saya sibuk tetapi menarik.
+Pelajaran guru mana yang paling menarik.
+Pelayanan surat di negara itu tidak cepat.
+Pemandu mengantarkan kami ke hotel.
+Perempuan itu sangat mencintai ibunya.
+Pernahkan kamu melihat patung Liberty?
+Pipa Air bersih mengalami kebocoran.
+Pukul sepuluh lewat lima puluh satu menit.
+Pulau itu terletak dua mil dari pantai.
+Rasanya seperti Anda menjadi Iron Man.
+Rumah sakit itu tutup pada hari Rabu dan Minggu.
+Rumah saya terletak di sebuah bukit.
 Rumahku di sebelah utara kota.
-Saat aku dewasa, aku ingin menjadi raja.
-Saeb sangat menyegani Horace.
-Salah satu impiannya adalah lolos mendapatkan beasiswa ke luar negeri.
-Salah satu mesin pesawat mati.
-Salon ada di sebelah stasiun.
-Saya akan datang lagi nanti.
+Sampai jumpa besok pagi.
 Saya akan masak gulai kambing nanti malam.
-Saya akan tinggal di sini selama seminggu.
-Saya berikan surat ini padamu.
-Saya berjalan kaki sampai stasiun.
-Saya bernyanyi sambil berdiri.
-Saya besok pergi ke kedutaan.
-Saya dengar dua tahun yang akan datang di sana akan dibuka perpustakaan.
-Saya duduk di kursi dan bercerita.
-Saya harap saya dapat bertemu anda lagi, segera.
-Saya ingin Anda mempertimbangkan kembali keputusan Anda.
-Saya keluar rumah pukul sembilan.
-Saya lupa nama saudara lelakimu, siapa namanya?
-Saya makan roti, telur, dan lain-lain.
-Saya membeli kamera dengan harga tiga puluh ribu yen.
-Saya memberi tahu teman saya nomor telepon Bapak Kimura.
-Saya memotong kertas ini dari atas ke bawah.
-Saya memotong sayur dan mencucinya.
-Saya menduga ada penyusup yang masuk ke dalam kamar tidur.
+Saya berbisnis di sini.
+Saya berencana ingin bekerja di luar negeri.
+Saya berharap saya memperoleh problem ini.
+Saya beritahu Tom bahwa saya tidak butuh pertolongannya.
+Saya berjalan kaki dari sekolah ke rumah.
+Saya dengan senang hati akan membantu anda.
+Saya dibonceng di belakang sepeda teman.
+Saya duduk beristirahat karena lelah.
+Saya harus mengembalikan buku selambat-lambatnya hari Selasa.
+Saya ingin kursi di dekat jasku.
+Saya ingin lebih pandai berbahasa Inggris.
+Saya ingin tinggal di tempat tinggi.
+Saya kemarin membeli sepatu putih di toserba.
+Saya membeli oleh-oleh untuk keluarga.
+Saya meminjamkan uang ke Pak Yamada.
+Saya memotong buah menjadi separuh.
 Saya menelepon rumah tetapi tidak ada siapa-siapa.
-Saya mengangkat tangan ke atas.
-Saya mengembalikan uang ke Pak Matsui.
-Saya menyusun dua buah vas di atas meja.
-Saya menyusun mangkuk dan sumpit di atas meja.
-Saya merasa sakit parah.
-Saya paham maksud anda.
-Saya pergi jalan-jalan ke luar negeri dua minggu mulai minggu depan.
-Saya pikir dia sakit.
-Saya puas dengan makan malam stik.
-Saya seharusnya membersihkan ruangan itu.
-Saya selalu makan siang di sini.
-Saya sudah menunggu selama dua jam. Saya tidak bisa menunggu lebih lama lagi.
-Saya tidak bisa menerima hadiah darimu.
-Saya tidak boleh makan ayam.
-Saya tidak ingin mempermalukan Tom.
-Saya tidak mau gula.
-Saya tidak tahu pasti kapan dia akan kembali.
-Sayang sekali kamu tidak bisa datang.
-Sejumlah mahasiswa melakukan aksi damai.
-Selalu ada pengecualian dalam peraturan.
-Sementara itu aku akan berlibur ke pulau seribu.
-Semua datang kecuali Jim.
-Semua kamus mengandung kesalahan.
-Semuanya adalah teman, kelak harus banyak saling memperhatikan.
-Seorang laki-laki kaya yang tidur diatas tempat tidur emas.
-Seorang sopir tidur didalam mobil.
-Setiap hari minggu umat kristiani pergi ke Gereja untuk beribadah.
-Setiap jengkal pulau telah dijelajahi.
-Setiap kali bertemu, mereka bertengkar.
-Siapakah yang menemukan Amerika?
-Silakan bekerja di sana.
-Sri biasa berjualan keliling.
-Sudah lima tahun berlalu, semenjak mereka datang ke Jepang.
-Sudah pesan tempat di pesawat?
-Sungai Shinano paling panjang dibandingkan sungai lainnya di Jepang.
-Sungguh, ingin belajar bahasa Jepang bersama-sama.
-Tamu memiliki mata yang tajam.
-Tas yang besar dan hitam milik saya.
-Terima kasih untuk pertolongan Anda.
-Tidak ada opsi lain.
-Tidak ada tumbuhan di bulan.
-Toko sayur ini menjual dengan harga murah pada tanggal delapan setiap bulan.
-Tolong buka jendela di sana.
-Tom berharap dia memiliki waktu yang lebih panjang.
-Tom berjanji untuk tidak terlambat lagi.
-Tom berlaku seolah-olah tidak mendengarkan.
-Tom membidik dan menembakkan tembakan peringatan.
-Tom mempunyai istri yang cantik.
-Tom mengambil pisau dan memeriksanya.
-Tom mengisyaratkan Mary untuk mengikutinya.
-Tom suka berkeliling sendiri.
-Tom tahu ada yang salah, iya kan?
-Tom terlalu tua untuk melakukan hal semacam ini.
-Tom tidak mengetahui banyak hal tentang Indonesia.
-Tuhan telah memberikan hari, Tuhan akan memberikan makanan.
-Universitas mulai bulan April.
-Apa hendak patik salahkan lagi?
-Apa nama lembaga yang akan melayani radio-radio ini?
-Apa yang akan terjadi?
-Apakah dapat ahlun nujum mengembalikan balik daripada jin itu?
-Arnaud Clement sedang berjuang menyisihkan peserta asal Jerman Michael Berrer.
-Bahkan ia menolak telah menikah dan memiliki anak dari Sakuntala.
-Bangunan atap termasuk bubungan adalah gaya Tiongkok.
-Benar atau tidak bilangan aku itu?
-Desa Dramaga merupakan ibu kota dan pusat pemerintahan dari kecamatan Dramaga.
-Di bawah pendudukan Sekutu, Jepang mendapat larangan terbang dari Komandan Tertinggi Kekuatan Sekutu.
-Dia dilahirkan di Nabire.
-Grimes merupakan sebuah di Dale, Alabama, Amerika Serikat.
-Ia sengaja berbicara dalam bahasa Arab kepada anaknya.
-Jika elektron tidak jadi jatuh ke-pusatnya apa yang terjadi?
-Johnson dikenal luas karena kepribadian yang sok kuasa dan mencengkeram para politikus utama.
-Karangsari adalah kelurahan yang berada di kecamatan Neglasari, Kota Tangerang, Banten, Indonesia.
-Kata celebrity sebenarnya berakar dari kata celebrate yang artinya 'rayakan', 'merayakan'.
-Kesenian Lais Diambil Dari Nama Seseorang Yang Sangat Terampil Dalam Memanjat Pohon Kelapa Yang Bernama?
-Lalu siapa yang akan memperhatikan nasib rakyat kita?
-Lele, secara ilmiah terdiri dari banyak spesies.
-Loji-Loji awal berkimpul di kedai atau tempat umum tetap lainnya dengan ruangan khusus.
-Masing-masing pihak disebut berada dalam suatu pertukaran bila mereka berunding dan mengarah pada suatu persetujuan.
-Menurutnya untuk akuisisi ini perseroan akan melakukan rights issue.
-Menyumbangkan uang untuk amal belum begitu berkembang di Cina sebaik di banyak negara lain.
-Mereka tersedia dalam berbagai rasa seperti mint atau permen karet dan harus dibuang setelah digunakan.
-Morales juga berpartisipasi dalam triathlon.
-Negara ini punya tradisi musik yang panjang, dapat ditelusuri hingga sedini Zaman Pertengahan.
-Pada bulan Poush, dilakukan panen dan para petani memperoleh banyak makanan dan penghasilan.
-Para staff diminta untuk menilai kemungkinan seorang pasien yang datang adalah pasien palsu.
-Salad adalah bagian penting dalam masakan Perancis.
-Saya kira lebih tinggi dari target tahun ini.
-Sebagai anggota Kongres, ia dinilai sebagai orang konservatif.
-Sewaktu menumpang penerbangan domestik, pramugari bahkan menyapanya dengan bahasa Inggris.
-Siapakah yang mendapatkan hukuman itu?
-Siti Akbari adalah film Indonesia yang dibintangi antara lain oleh Roekiah dan Rd Mochtar.
-Suatu hari Annie diadopsi oleh keluarga kaya, Brightons.
-Sumberejo adalah desa di kecamatan Wuryantoro, Kabupaten Wonogiri, Jawa Tengah, Indonesia.
-Sumberjaya adalah desa di kecamatan Sumberjaya, Majalengka, Jawa Barat, Indonesia.
-Tapi kecelakaan lain kembali terjadi, dan kali ini korbannya seorang gadis lain...
-Tidak seperti pertemuan sebelumnya, pertempuran ini tidak dipublikasikan.
-Tona'as pemimpin mereka kemudian memutuskan untuk bertemu dan berbicara tentang hal ini.
-Untuk penerimaan masih 'on track'.
-Upaya dan proyek-proyek renovasi telah dilakukan oleh pemerintah Republik Rakyat Cina guna memperbaiki kerusakan.
-Utama adalah salah satu kelurahan di Kecamatan Cimahi Selatan, Kota Cimahi, Jawa Barat, Indonesia.
+Saya menggunakan garpu ketika makan keik.
+Saya merasa senang sekali berjumpa dengan anda.
+Saya pergi ke perusahaan setiap pagi pukul sembilan.
+Saya pikir itulah masalahnya.
+Saya sedang mencari dompet hitam seperti ini.
+Saya sekelas dengan Pak Matsui.
+Saya setiap pagi makan sayur dan buah.
+Saya tidak begitu banyak minum arak.
+Saya tidak bisa bahasa Spanyol.
+Saya tidak bisa percaya bahwa Tom adalah seorang kakek.
+Saya tidak ingin memakai jas karena panas saat musim panas.
+Saya tidak memiliki kaitan dengan regu itu.
+Saya tidak mengerti kata itu.
+Saya tidak naik lift, tetapi naik tangga.
+Saya tidak pernah mendengar cerita menyeramkan sepanjang hidupku.
+Saya tidak suka bunga buatan.
+Sebaiknya kamu pakai jasmu.
+Sebotol anggur putih dingin.
+Selain itu, kamu bisa menyelam dan melihat kehidupan laut dangkal di sana.
+Semua orang merasa tegang karena ceritanya.
+Seorang temanku sedang belajar di luar negeri.
+Setiap pagi saya membaca koran dan pergi ke perusahaan.
+Si gadis mendengarkan musik, si pemuda membaca buku.
+Sialan, Tom. Jangan terulang kembali!
+Siapa saja bisa berkontribusi.
+Sudah berapa lama kamu dan Tom bersama?
+Sudah waktunya untuk bangun!
+Tahukah kenapa langit terlihat berwarna biru?
+Tas itu milik siapa.
+Tekadnya dalam menggapai mimpi patut diacungi jempol.
+Teman saya bekerja sebagai pemandu wisata.
+Teman-teman, tolong bantu unggah ini.
+Terima kasih atas kerja kerasmu.
+Terserah kamu kalau begitu.
+Tetap tenang dan waspadalah!
+Tidak ada anak laki-laki di kelas yang lebih tinggi dari Bill.
+Tidak ada barang lain di dalam kamar, kecuali hanya sebuah ranjang yang sudah lapuk.
+Tidak ada yang menyambut baik proposal itu.
+Tidak diperbolehkan merokok di ruangan ini.
+Tindakan tersebut sangat patut ditiru.
+Tinggalkan sendiri, gadis kecil itu mulai menangis.
+Tolong bertanya lewat telepon kalau tidak tahu jalan.
+Tolong jangan merokok di ruangan ini.
+Tolong lepas topi anda di ruangan ini.
+Tolong perlihatkan yang ini!
+Tolong tutup gorden tersebut!
+Tom berjalan dengan pelan.
+Tom bertanya-tanya apakah anaknya akan mengingat hari ini hari ayah?
+Tom dapat mengatakan bahwa Mary cukup ketakutan.
+Tom memberitahu Mary bahwa dia tidak ingin melakukan apapun.
+Tom menembak Mary dengan senapan.
+Tom mengemudi terlalu cepat.
+Tom menunggu tepuk tangan mereda sebelum dia mengumumkan lagu selanjutnya.
+Tom merasa seperti sedang tidak belajar.
+Tom pergi ke sekolah bersama dengan anak laki-laki saya.
+Tom perlu menurunkan ekspektasinya.
+Tom sangat berbeda dari ayahnya.
+Tom sangat suka bermain gitar.
+Tom tahu ada masalah.
+Tom tidak akan pernah berkencan dengan seseorang seperti Mary.
+Tom tidak pernah datang tepat waktu.
+Trafo tersebut rusak dikarenakan meledak.
+Umur dia hampir empat puluh tahun.
+Untuk melindungi kepala harus memakai helm.
+Untuk mempelajari organ dalamnya, kami membedah katak.
+Walaupun sudah pukul dua belas malam, saya tetap belajar.
+Zlatan sedang menderita cidera siku.
+Ada sejumlah kebingungan mengenai status Local Government di Australia.
+Ambiguitas umumnya berbeda dengan ketidakjelasan.
+Apa yang sudah kukatakan padanya, si pembuat Tintin, dan akhirnya mendunia?
+Artikel ini mengenai pengusaha.
+Bahasa Komering atau bahasa Kumoring adalah bahasa yang digunakan suku Komering dan Kayu Agung.
+Belakangan, Vermouth juga mengetahui rahasia Shiho, namun dia tidak membeberkannya pada anggota organisasi yang lain.
+Dan apakah benar tebakan Tiara kalau damar anak orang kaya?
+Desa ini memiliki jumlah penduduknya sebagian besar bersuku daerah Sasak.
+Dua orang rekan Zuckerberg di Harvard mengklaim ide pembuatan Facebook datang dari mereka.
+Edo mencoba menghubungi Ana, tetapi Ana tidak mengangkatnya.
+Ini sangat meyakinkan dan memberi suasana kondusif.
+Kabupaten Lampung Timur adalah salah satu kabupaten di Provinsi Lampung, Indonesia.
+Ngujung adalah desa yang berada di kecamatan Temayang, Kabupaten Bojonegoro, Jawa Timur, Indonesia.
+Richardson memulai karier juniornya di klub Leeds United, kemudian memulai karier seniornya di klub tersebut.
+Salah satu yang terkenal adalah Pegunungan Kunlun yang dikenal sebagai tempat Fuxi dan Nuwa muncul.
+Sebuah pertanyaan, mengapa dipahatkan relief Garudeya?
+Seni ini tumbuh pesat terutama di Amerika Selatan, yang kemudian menjadi pelopor kerajinan perkamen.
+Skenario episode ini ditulis dan disutradarai oleh Ian Brennan.
+Somad ternyata berlatih silat. Retno marah besar pada Somad.
+Tegalrejo adalah sebuah kecamatan di Kota Yogyakarta, Provinsi Daerah Istimewa Yogyakarta, Indonesia.
+Traktor tangan memiliki banyak tuas kendali untuk mempermudah pekerjaan.
+Tunjungsekar adalah sebuah kelurahan di wilayah Kecamatan Lowokwaru, Kota Malang, Provinsi Jawa Timur.
+Virus ini juga menyebar ke Mesir dan Kamerun.

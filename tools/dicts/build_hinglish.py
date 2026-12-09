@@ -252,8 +252,18 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
     ok = {w for w in entries if not flags[w] & kdic.FLAG_OFFENSIVE}
     firsts = set(sorted(ok, key=lambda w: (-entries[w], w))[:BIGRAM_FIRSTS])
     table = collections.defaultdict(dict)
-    follower_ok = ok - build_dicts.never_unprompted_for(LANG)  # never offered unprompted (curated/never_unprompted*.txt)
-    follower_ok = {w for w in follower_ok if not build_dicts.SEXUAL.search(w)}
+    # never offered as a next word or starter: the never-unprompted and never-next lists (curated/), the SEXUAL stems, and
+    # the offensive words of every language unless among Hinglish's own most common words (as build_dicts.corpus_followers_ok)
+    ranked = sorted(ok, key=lambda w: (-entries[w], w))
+    own = set(ranked[:build_dicts.OWN_COMMON]) - build_dicts.own_offensive("hi")  # Hindi's lists are romanised
+    anywhere = build_dicts.offensive_anywhere() - own
+    blocked = build_dicts.next_word_blocked(LANG)
+    follower_ok = {w for w in ok if w not in anywhere and not blocked(w)}
+    _, _, starter_only = build_dicts.never_next_for(LANG)
+    # the Hindi pairs are filtered in Devanagari too, before they are romanised
+    hi_blocked = build_dicts.next_word_blocked("hi")
+    hi_off = build_dicts.offensive_anywhere()
+    hi_ok = lambda w: w not in hi_off and not hi_blocked(w)
 
     def put(a, b, p):
         if a in firsts and b in follower_ok and a != b:
@@ -261,13 +271,13 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
 
     hi = collections.defaultdict(collections.Counter)
     for a, b, n in read_tsv_gz("dakshina_hi_bigrams.tsv.gz"):
-        if a in primary and b in primary:
+        if a in primary and b in primary and hi_ok(b):
             hi[primary[a]][primary[b]] += int(n)
     # the Hindi pairs of Common Voice (ngrams/hi.tsv.gz, CC0), romanised the same way
     cv_pairs, _, _ = fetch_ngrams.read_table("hi")
     for a, fols in cv_pairs.items():
         for b, n in fols:
-            if a in primary and b in primary:
+            if a in primary and b in primary and hi_ok(b):
                 hi[primary[a]][primary[b]] += n
     for a, fols in hi.items():
         top = fols.most_common(6)
@@ -293,7 +303,8 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
         key = key.strip().lower()
         fols = [x.lower() for x in rest.split()]
         if key == "^":
-            starts = [(w, build_dicts._enc(max(0.12, 0.45 - 0.05 * i))) for i, w in enumerate([f for f in fols if f in follower_ok])][:12]
+            starts = [(w, build_dicts._enc(max(0.12, 0.45 - 0.05 * i)))
+                      for i, w in enumerate([f for f in fols if f in follower_ok and f not in starter_only])][:12]
             continue
         for i, w in enumerate(f for f in fols if f in follower_ok):
             if key in firsts and w != key:

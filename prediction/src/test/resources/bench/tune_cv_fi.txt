@@ -4,303 +4,303 @@
 # Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
 # Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
 # tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
-Ainoa esiin nouseva asia oli lisääntynyt sähkönkulutus, joka oli tapahtunut emoaluksella.
-Ajankohtaan nähden mietinnöstä on paisunut käsittelyn aikana liian laaja.
-Algeria luo vähitellen demokraattisia instituutioita.
-Aloin kammeta itseään ylös sängystä.
-Ammattitaitoiset lehtimiehet ovat valmiina luomaan objektiivista sisältöä.
-Ammattiyhdistykset pidetään siis tiukasti kurissa.
-Ammattiyhdistysliike ja työnantajat ovat yhtäkkiä samalla puolella.
-Amsterdam tuotti pettymyksen toimielinuudistuksen tasolla.
-Amsterdamin konferenssin tulos oli hyödyllinen mutta puutteellinen.
-Amsterdamin neuvottelujen tuloksista voidaan olla kahta eri mieltä.
-Amsterdamin sopimuksessa on kauniita sanoja avoimuudesta, kestävästä kehityksestä ja työllisyydestä.
-Amsterdamin sopimuksessa tämä on suunniteltu toteuttavan viisivuotiskauden aikana.
-Amsterdamin sopimus on hyvin vaatimaton ja siitä voimme olla iloisia.
-Amsterdamin sopimus sisältää tältä osin unionille ja sen toimielimille kuuluvia lisävaatimuksia.
-Amsterdamin sopimus tarjoaa meille siihen kenties myös rajallisesti välineitä.
-Amsterdamin sopimusta on innoittanut sama halu ottaa kansalaisten huolenaiheet paremmin huomioon.
-Amsterdamissa päättyneessä hallitusten välisessä konferenssissa tehtiin ensimmäinen ratkaisu.
-Amsterdamissa työllisyyskeskustelu oli erityisen kiihkeää.
-Analysoimme parhaillaan kuulemisen aikana saatua materiaalia.
-Analyysit lisäävät selvästi tuntemustamme euroalueella tapahtuvasta kehityksestä.
-Angolan junahyökkäyksestä minulla ei ole liiemmin lisättävää.
-Ankeriaan tekee erikoiseksi se, että se elää sekä makeassa että suolaisessa vedessä.
-Arkin metsä oli jaettu pieniin neliskanttisiin segmentteihin, joista jokaisessa kasvoi hiukan eri puulajeja.
-Astia oli täpösen täynnä mustanruskeita kahvinpapuja.
-Cassandra oli käynyt ensiapukurssin ja hän tiesi välittömästi, mitä hänen oli tehtävä.
-Cassandra palasi tuolille sänkyni viereen istumaan.
-Ehkä he eivät vain pysyneet perässä, ja siksi ovat nyt mennyttä kalua.
-Ehkä hänkin tiesi, että näin olisi parempi.
-Ei hän niinkään pystymätön ole.
-Ei hän sinne lähde.
-Ei ole robotin tehtävä kantaa tunteiden taakkaa, se olkoon ihmisen kirous, Mysteerimies päätteli.
-Ei se sitten purrutkaan.
-Eikä rakkineessa ollut avaimellekaan paikkaa.
-Eikö ihmisessäkin ole rajaton elämä?
-Eipä sillä, että näillä jaloilla enää pääsisikään juoksuun.
-Emme voi pysyä hiljaa tämän pian uhkaavan humanitaarisen katastrofin edessä.
-En ole varma, miten bakteerit voisivat auttaa jo pitkälle kehittyneessä Alzheimerissa.
-En ollut uskoa sitä näkyä, joka seurasi videolla.
-En saa tätä purkkia helposti auki.
-Enhän minä ollut tehnyt mitään väärää?
-Enne lähtöään Ventukselle, Mysteerimies oli käskenyt seuraajiaan syöksemään hallituksen vallasta.
-Ennen kuin poistuisimme sukkulasta, meidän oli otettava yhteys arkkiin.
-Erämaa kuistin ympärillä tumma.
-Finian pinkoi minkä kerkesi hengästyneenä.
-Hautuumaan ohi päästyä poikkesin pappilan tielle.
-Huhtikuussa tuntuu jo keväiseltä.
-Huone oli suuri ja kolkko.
-Hän ei tiennyt enää mitään.
-Hän ei tuntenut, nähnyt, haistanut, maistanut tai kuullut.
-Hän ei uskonut semmoiseen.
-Hän katsoi alas jalkoihinsa nojaten poskensa kämmeniään vasten.
-Hän kierteli ja kaarteli.
-Hän näkee nuo terävät silmät.
-Hän seisoi mietteissään vehnäpeltoon päin kääntyneenä.
-Hän turvautui kiitollisena Nymarkiin.
-Hän vain taputti kunnianosoitukseksi.
-Hän valmiina odotti äidin viimeistä käskyä.
-Hän vilkaisee kotaan, jossa hämärtyy.
-Iloiten ja laulellen palasi joukko kotia.
-Istuin alas ja samassa palaset alkoivat yhdistyä päässäni.
-Ja Harish oli pannut tämän asian merkille.
-Ja Ritvalla selvästi viirasi päässä.
-Ja ennen kaikkea millä mentaliteetilla?
-Ja mitä pahaa siinä oikeastaan oli?
-Ja niin koko maailmaa.
-Ja se hohde muuttuu yhä keltaisemmaksi.
-Ja varpaat ovat venyneet hirmuisen pitkiksi.
-Jaanan poistuttua kokoushuoneesta edessämme oli liuta tärkeitä päätöksiä.
-Jalogatit säteilivät eri väreissä ympärillämme kauniimpina kuin mikään, mitä olin ennen nähnyt.
-Jo heidän olemassa olonsa halvensi kaikkea sitä, mitä Luoja oli luonut.
-John ei häntä estänyt lähtemästä.
-Jopi on niitä Topille luvannut.
-Jos ne eivät tuota enempää meitä kunnioita, niin miksi meidänkään pitäisi niitä kunnioittaa?
-Jäin aluksen sisään, mutta kuulin oven läpi, että ulkopuolella alkoi tapahtua.
-Kaikki pahuuden kasvatit oli nyt puhdistettu arkista.
-Kaikkien on osallistuttava työntekoon, jota on tehtävä viikossa vähimmäismäärän verran.
-Kansainvälisen yhteisön työ terrorismin kitkemiseksi ei ole päättynyt.
-Kanto on säkin puhkaissut.
-Katseli huonetta, lamppua pöydällä ja huonekaluja.
-Katsoin ikkunasta ulos lentäessämme Nahuakon ohi.
-Katsoin tarkemmin hirviön jalkoja.
-Kauniita kirjoja, joissa puhuttiin kansastakin.
-Kenellä vanha sauna, siitä kyhää.
-Keskeytin tieteellisen monologini, sillä lamppu hoitohuoneen edustalla oli sammutettu.
+Aivan kuin ketään ei olisi kiinnostanut enää valvoa mitään maapallolla.
+Alberin mietinnössä on esitetty eräänlainen lopputulos tästä dynamiikasta.
+Alma ei silmiään haudasta nostanut.
+Aloin nakella karpeille paloja.
+Aloitimme matkamme kohti kaupunkia.
+Amsterdamin sopimukseen sisältyy valtuutuksia.
+Amsterdamin sopimuksella on saatu aikaan sosiaalinen tasapaino.
+Amsterdamin sopimus avaa sen mahdollisuuden.
+Amsterdamissa tämä asia kirjattiin sopimukseenkin.
+Andorraa koskevia neuvotteluja ei ole vielä saatu onnistuneesti päätökseen.
+Angolan kansa ansaitsee toisenlaisen kohtalon.
+Asia näytti entisestäänkin yhä vain pahenevan.
+Dolo oli nopeasti liikkuva riistaeläin, joka on suurten taivaalla lentävien fuhujen lempiherkkua.
+Ehkä olin vain ylireagoinut tilanteeseen, ja suurennellut asiaa pääni sisällä.
+Ehkä saisimme sen kesytettyä.
+Ei kuulu kelloja eikä lehmien ammumista.
+Ei, hiljaa oli Topi ystäväänsä huudellut.
+Eihän se mikään oikea takka ollut, vaan taas yksi aluksen monista simulaatioista.
+Eikö niille kukaan siitä mahda mitään?
+Eikö voisi keittää niistä jauhoista?
+En arvannut, että Hydrus pystyisi jarruttamaan hyperaktiiviset jalkani niin tehokkaasti.
+En ikinä onnistunut ymmärtämään, miten arkin painovoima oikein toimii.
+En minä enää halunnut kuolla.
+Entä toimisiko Thomas itsekkäästi, jos hän eväisi tyttäreltään mahdollisuuden parempaan elämään?
+Ester auttaa Repekan sinne.
+Finian katsoi minua tyrmistyneenä, varmaan ajatteli, etten kerrasta oppinut mitään.
+Hakekoon, joka on avaintansa vailla.
+Harjani liehuu ja sierameni tulta syöksevät.
+He nostavat jauhot veräjästä pihan puolelle.
+He olivat kuin kaksosveljet.
+Hei, olen Tukuk, tappiaisten johtaja.
+Heilunnasta tuohtuneena otin yhteyden muihin tankkeihin ja määräsin joukot ulkosalle.
+Hyvin tehty se on.
+Hyökkäyksen loputtua aloin pikakelaamaan videota.
+Hämmästyksekseni aloitimme hurjan kiidon kohti maata.
+Hän ei puhu juuri koskaan.
+Hän katsoi syrjään ja oli pahoillaan.
+Hän seurasi poikien pallonlyöntiä.
+Hän työntyisi aivan varmasti mukaani työhuoneelle tutkimaan näytteitä.
+Häntä en ollut aikaisemmin näillä kulmilla tavannutkaan.
+Ihanaa miten huomaavainen aviomies minulla olikaan.
+Isompia ja pienempiä sikin sokin.
+Ja liikkumattomuus, ja äänettömyys.
+Ja nyt se ählämi änkee meille kylälle mun lapsen kaa.
+Ja se riittikin vuosiksi.
+Ja sitten ne äkkiä taas kirkastuivat.
+Ja sähkösytytyksellä se käy.
+Jo tavallista kävelyä nopeampi eteneminen sai minut haukkomaan täällä henkeä.
+Juhlat jatkuivat pitkälle yöhön.
+Juostessamme alusta kohti, katsoin taakse.
+Kaikki tavarat oli ostettu.
+Katsoppas kuinka sinä olet jo suuri.
+Kenen idea oli suunnitella turvatoimet siten, että kaikki tärkeät ihmiset kootaan samaan paikkaan?
+Kesällä kaksituhattayhdeksäntoista leirille oli koottu yli seitsemänkymmentätuhatta ihmistä.
 Kiitos Knutin, ymmärsin tämän vihdoista viimein.
-Kirjeen saatuamme meistä tuntui siltä kuin kesä olisi saapunut pitkän talven jälkeen.
-Knut oli silmin nähden vieläkin shokissa.
-Koko hänen kyyryinen yläruumiinsa vapisee.
-Kokoontumisrajoituksia on tarpeen edelleen asettaa.
-Kuitenkin hän purskahti itkuun ja niin tein minäkin.
-Kun saavuimme salaiselle lähteelle, en ollut uskoa silmiäni.
-Kun tulette tutustumaan siirtokuntaamme, haluamme, ettei tappiaisille aiheuteta minkäänlaista vahinkoa.
-Kuuluu viikatteiden ja haravien suhinaa.
-Kärpäset kimahtelevat ja humisevat.
-Leiristä saatujen tietojen mukaan suomalaislasten oikeus henkiinjäämiseen ja kehittymiseen on vakavasti vaarantunut.
-Luin tänään mielenkiintoisen artikkelin.
-Luotain oli saanut alueen korkeuskäyrät mitattua usean kymmenen neliökilometrin alueelta.
-Meillä oli mökki alhaalla harjun rinteellä.
-Menimme myöhemmin samana päivänä syömään illallista arkin ravintolaan.
-Minun ei kuitenkaan tarvinnut olla julma, sillä Osaloni alkoi välittömästi moittia Tarjan ideaa.
-Minun oli toimittava nopeasti.
-Mistä tänne olisi lisää ihmisiä tullut?
-Mitenkä tässä on ennättänyt sitä keitellä?
-Mitäköhän tästäkin päivästä minun tulisi ajatella?
-Mitään rikasta eliittiä ei ole.
-Mummo tähystelee vielä pihalle päin.
-Musta pimeys ammotti heille vastaan.
-Mutta eiväthän rikkaat karuihin taivaankappaleisiin tyytyneet.
+Kipeästi koskee Juutaksen rintaan.
+Korjauttaisi itse tämän tuvan.
+Korkeimpien talojen lähellä tappiaisia oli jonoksi asti käymälöiden edessä.
+Kotiuttaminen tapahtuu viranomaisen tekemän tapauskohtaisen harkinnan perusteella lainsäädäntöömme sekä kansainväliseen oikeuteen nojaten.
+Kuka tyydyttää rahvaan ahnastelua?
+Kukistettuaan Ilmattaren joukot lopullisesti Mysteerimies aloitti matkan kohti Marssia.
+Kuulimme, kuinka pallo osui luolan suulle.
+Kuvittelimme olevamme elämämme kunnossa arkissa, mutta toisin kävi.
+Kylmä hiki nousi tetulaisten otsaan.
+Kyyristyin kurkistamaan syvennyksen sisään.
+Lajit olivat löytäneet yhteisymmärryksen.
+Liekit olivat kuitenkin vielä nuoria, vailla elämän tuomaa kokemusta.
+Liekö planeettaa kohdannut samanlainen joukkotuho, kun maapallolla dinosaurusten aikaan.
+Luola oli täysin autio.
+Lähetys kestäisi viikon ja vastaus toisen.
+Marsia johtavalla niin kutsutulla demokraattisella hallituksella ei ollut harmainta aavistustakaan maalaisten olemassa olosta.
+Maunon Pertta alkoi laulaa heleällä äänellä.
+Maunon Pertta tulee saunalle.
+Miksi ei vienyt heti takaisin kaikkia?
+Minkä minä kuolleella teen, ajattelin.
+Minuahan eivät Jaanat pysäytä.
+Minun oli taisteltava kaikin voimin vastaan ja pysyttävä tajuissani.
+Mitä ihmettä meteoriparvi käytännössä oikein tarkoittaa?
+Mitä niitä siihen jättää?
+Mitä oli sisaren lahjat tämän suhteen?
+Mitä ovat maailman makeudet?
+Mitä se Juutas siellä pihalla?
+Mitähän ne vieraat ovat?
+Mitäköhän piirros oikein tarkoitti?
 Mutta en vain pysty sulattamaan ajatusta elämästä ilman omaa Samueliani.
-Mutta hän oli vihassa isällekin.
-Mutta kyyneleitä ei hänellä enää ollut.
-Mutta maitoa kaataa hän Muttiselle.
-Mutta niinhän ne ihmiset.
-Myös uuden hallituksen aikana olen ulkoministerinä aina valiokunnan käytettävissä tässäkin asiassa.
-Nancy nakutteli koneen lataamaan videot arkkiin.
-Narri olin, että niitä istuttelin.
-Ne olivat kuin pieniä ohjainsauvoja.
-Ne voivat iskeä loppupäivästä, kun tappiaiskaupunki on alistettu ja Mysteerimiehen päänahka leikattu.
-Neiti meni hälisten keittiön läpi sisään.
-Niin on muka äiti käskenyt.
-Niin, eivät koskaan, eivät koskaan.
-Niin, kuuluu kirous, ja kauhea karjaisu.
-Nuori olet, tee työtä, sanovat.
-Nyt jo mammankin täytyy se myöntää.
-Nyt ollaan siinnä tilanteessa, että vihollinen pääsee pakoon.
-Nyt teemme sen vain yhdessä Avaruuden rakentajien kanssa.
-Nyt vasta loppusuoritukseni alkaa.
-Näin taivasta vasten kuinka otukset kiipeilivät pitkin sukkulan kattolasia.
-Oli sillä ennenkin rouva, sitä kiusaamassa.
-Olikohan tuolla jotain samanlaista kaipuuta?
-Olimme rakentaneet oman kaupunkimme aivan tappiaisten viereen.
-Olin niin innoissani ajatuksestani, mutta ehkä Raivo oli oikeassa.
-Olisiko se ollut niin väärin, että olisin saanut edes itseni tappaa?
-Pahaa aavistamaton Annabelle luotti sanaani ja poistui ylös.
-Parivaljakko oli päässyt veneellä järven keskelle.
-Pensaan nimi tarkoitti tappiaiskielellä, filaitokkililla, vaaraa.
-Pitkät sähköä salamoivat hännät huiskivat sinne tänne.
-Pitää nauttia siitä, mitä vielä saa.
-Poistuin pöpeliköstä takaisin lähteen suuntaan.
-Polutonta rinnettä, sakeaan viidakkoon.
-Pyytää Topia tuomaan itselleen kodasta piimää.
-Raivo ymmärsi myös tilanteen eikä pahastunut siitä, että jouduin poistumaan nopeasti paikalta.
-Rajoitukset pidetään voimassa toistaiseksi.
-Rakastanhan sinua koko sielullani.
-Rimpuilin niin kovasti irti lonkeroisten otteesta, että putosin sängyltä lattialle.
-Ritva kiskaisi taskustaan keittiöveitsen ja upotti sen ilmalukkoa rassaavan varakapteenin selkään.
-Roberto tuli Jorge-poikansa kanssa ovelle.
-Ruipeloisen katseesta pystyi lukemaan pelon hänen nähdessään meitä takaa ajavat liskot.
-Samalla on pyritty selvittämään ehtoja, joita kurdihallinnolla on lasten päästämiseksi pois vahingollisista leiriolosuhteista.
-Se aikoo jo lähteä sinne juoksemaan.
-Se toitottaa kuin vaskitorvi.
-Se vaikutti olevan niin kaukana.
-Semmoiselta se toisistakin tuntui.
-Sen jälkeen tulevat he ulos jyrkänteelle.
-Siihen asti kaupunki oli kehittynyt koko aika uusien innovaatioiden seurauksena.
-Sillä kahvia minulla on aina.
-Sillä nyt olisi puhuttava siitä.
-Sitten ne silmät kirkastuvat.
-Sodassa tärkeintä oli vastustajan kukistaminen, ei ympäristön suojelu.
+Muuten en raivoltani kykenisi ajattelemaan selkeästi.
+Muutoin Mysteerimies tappiaisineen piirittäisi meidät.
+Muutoinhan Hydrukselle matkanneista olisi enää vain kaksi elossa.
+Mysteerimies suoristi aluksemme ja lensimme nyt vaakatasossa.
+Niillä oli pitkä häntä ja pieni suippo kuono.
+Noh, se ainakin selvitti sen ongelman, mihin laskeudutaan.
+Nyt kaiken maailman koirat ja kissat vievät arkkipaikkoja ihmisiltä.
+Nyt kuuluukin Malakiaksen ääni aittojen takaa.
+Nyt lähtee puuhirviöltä nirri pois.
+Nyt näin hirviön ensimmäistä kertaa läheltä.
+Nyt olisimme valmiita palaamaan pelastuspartion mukana arkkiin.
+Nyt pitäisi palata kotiin etuajassa jo sen takia, ettemme voineet kantaa enempää takaisin.
+Nyt suurten olentojen läheisyys vaivasi minua.
+Näimme kuvasta, että liskot partioivat vieläkin luukulla.
+Nämä meille uskotut tehtävät ovat pakahduttavan suuria.
+Oletko jo käynyt lounaalla?
+Olimme kulkeneet pitkän tien yhdessä, mutta nautimme yhä toistemme seurasta, kosketuksesta.
+Olimme voittaneet yhden Hydruksen suurimmista vaaroista.
+Olin jo päässyt kävelymatkallani tappiaiskaupungin pääaukiolle.
+Olisimmepa voineet tähystää aluetta arkista käsin.
+Olisin kuvitellut hänen suuntaavan kaupunkiin, mutta mikäs siinnä.
+Oltiin ihan ääneti, veistettiin ja kehrättiin.
+Onneksi tunsin oloni tänään jo todella terveeksi.
+Ovi kävi ja hän vavahti.
+Painoin taas nappia ja arkun kansi sulkeutui.
+Paljasjaloin hän siinä seisoi ja onki.
+Paronittaren tapasin hänen sisimmästä huoneestaan.
+Pian se kääntyi laskuun ja törmäsi maahan meren toisella puolella.
+Pitää panna pojat ja tytöt työhön.
+Raivo alkoi selostaa, miten mahtavaa olisi, jos löytäisimme bakteereja, jotka voisivat parantaa sairauksia.
+Rosina on kuin tuli ja leimaus.
+Rosinan sydäntä ennättää parahiksi epäilyttämään.
+Sama on Juutas ollut ikänsä.
+Se huiskaisi tankkia hännällään lamauttaen täysin tankin sähkölaitteiston.
+Se oli Ventuksella kuin kultaa, ja rikkaat käyttivät ainetta statussymbolinaan.
+Se oli pikimustaa kiveä, jota pystyi leikkaamaan puukolla.
+Se on heti mentävä hakemaan saunapuita.
+Siinä menisi viikko tai kaksi.
+Sitten hän marssi ulos soittaakseen muutaman puhelun.
+Sitten menee Juutas riihelle.
+Sitä täytyi hänen nyt pysähtyä katsomaan.
+Sydämestään he olisivat suoneet hänen onnistuvan.
 Sähkön leiskunta oli tavallaan kaunista katseltavaa.
-Tai vähintään yksi apulainen.
-Taivas on luoteisen puolelta samea.
-Talossa oltiin tulisessa kiireessä häävalmistuksien kanssa.
-Tee tämä tehtävä huolellisesti.
-Tein hitaasti täysikäännöksen ja lähdin kävelemään kohti avaruussukkulaa.
-Thomas, tahdossansa heikko, oli myynyt ihmiskunnan alkukodin halpaan hintaan rikkaalle yläluokalle.
-Toisaalta olin myös innoissani siitä, että pääsisin tapaamaan uudet kokelaat.
-Toisaalta pohjoiset lajit kärsivät.
-Topi kiroaa hupaisesti ja lähtee.
-Tukukilla oli vankka usko apujoukkoihin, sillä niistä merkittävin osa saapui Fadlaqasta.
-Tulin saliin ennen paronia.
-Tunnistin välittömästi ritsassa olevan ammuksen.
-Tuo ei ole mikään syy.
-Tuo tänne, Petu, se täkki.
-Turvajoukot saavat tutkia mokomatkin terroristit.
-Työ kävi Martin oman suunnitelman mukaan.
-Täytyy myös muistaa ruokkia kissat.
-Uudet ystävät, joita kukaan muu ei olisi voinut nähdä.
-Vaatteet märkinä saavuin vihdoin Knutille ja koputin oveen.
-Vai pahentaisiko se vain tilannetta?
-Vain minuuteissa hirviöstä ei ollut kuin hiillos jäljellä.
-Voisiko se olla lonkeroisten valoa?
-Voisin katsoa vaikka jonkin vanhan maalaisen elokuvan.
-Yhtäkkiä huomasin, kuinka minua katsottiin.
-Yli rusahtelevien aitojen, läpi kahisevien pehkojen.
-Äänestimme ensimmäisessä käsittelyssä kolme kuukautta sitten.
-Äänestimme erikseen neljännestä, mutta emme viidennestä luetelmakohdasta.
-Äänestimme kuitenkin tyhjää, sillä mietinnössä hukattiin tilaisuus puuttua vakavaan ongelmaan.
-Äänestimme siksi esityksen puolesta.
-Äänestimme tällaisia ehdotuksia vastaan.
-Äänestimme väärin siinä asiassa.
-Äänestin kuitenkin tyhjää, koska jotkin kertomuksen kohdat ovat erittäin epätasapainoisia.
-Äänestin kyseisen säännöksen puolesta, mutta sitä ei hyväksytty, mikä on mielestäni valitettavaa.
-Äänestin loppujen lopuksi tyhjää, koska olen huolestunut erityisesti maaperään liittyvistä asioista.
-Äänestin mietinnön puolesta seuraavista syistä.
-Äänestin mietintöä vastaan vaikka olisi pitänyt äänestää puolesta.
-Äänestin neuvottelujen aloittamisen puolesta.
-Äänestin näin ollen ehdotuksen puolesta.
-Äänestin näin ollen käsiteltävänä olevaa ehdotusta vastaan.
-Äänestin puolesta, sillä ehdolla, että komissio sitoutuisi tuomaan innovointia kaikille aloille.
-Äänestin päätöslauselman lopullista hyväksymistä vastaan.
-Äänestin päätöslauselman puolesta ja kaikkia esitettyjä tarkistuksia vastaan.
-Äänestin päätöslauselman puolesta, koska hiviä ja aidsia koskeva tutkimus on elintärkeää.
-Äänestin radiotaajuuspoliittisen ohjelman perustamisen puolesta kaikista näistä syistä.
-Äänestin sen puolesta, vaikken pidäkään sen sisällöstä kaikilta osin.
-Äänestin sen vuoksi päätöslauselmaesitystä vastaan.
-Äänestin siksi tämän säädösaloitteen puolesta.
-Äänestämme ensin sosialidemokraattisen ryhmän pyynnöstä.
-Äänestämme huomenna ja meidän on kiinnitettävä huomiota budjettivaliokunnan kantaan.
-Äänestämme huomenna komissionne valintaa vastaan.
-Äänestämme luonnollisesti sen puolesta.
-Äänestämme mietinnön puolesta ja toivomme, että se hyväksytään täysistunnossa.
-Äänestämme nyt koko päätöslauselmaesityksestä tarkistukset mukaan luettuina.
-Äänestämme näin ollen päätöslauselman puolesta.
-Äänestämme tästä aiheesta hetken kuluttua keskustelujen jälkeen.
-Äänestämättä jättävien kasvavan määrän pitäisi olla meille vakavasti otettava varoitus.
-Äänestän näin ollen tätä ehdotusta vastaan.
-Äänestän sen vuoksi tämän tärkeän mietinnön puolesta.
-Äänestän siis mietintöä vastaan ja korostan, että keskustelua on jatkettava.
-Äänestän taiteilijoiden sosiaalista asemaa koskevan mietinnön puolesta.
-Äänestän tämän mietinnön ja perustuslain puolesta kolmesta yksinkertaisesta syystä.
-Äänestän tätä aihetta koskevan mietinnön puolesta.
-Äänestän tätä asiakirjaa vastaan.
-Aamulla herättyäni luen lehteä puolisen tuntia , vaimon keittämää aamukahvia hörppäillen .
-Alueella ei ollut laivoja rikkoutumisen aikaan.
-Bryssel on rakentamassa imperiumia .
-Ei pitäisi tehdä hätäisiä johtopäätöksiä, jos kulutus nousee jollakin desimaalilla.
-Ei sellainen tuntunut silloin tärkeältä , koska elämä täyttyi muusta itselle paljon keskeisemmästä .
-Ei sellaisia leikkauksia keksitäkään , joita Andersson ja Huttu-Juntunen eivät hyväksyisi pysyäkseen hallituksessa .
-Eli olin siis viimeisessä vaunussa.
-Ethän unohda sekunniksikaan, että jos isä ei muutu, hän kuolee nopeasti.
-Halusin tuntea sen kuinka kuolen.
-Halvat kulutustavarat naapurimaa Kiinasta ovat virranneet Venäjän kaukoidän kauppoihin .
+Söimme illallista ja katsahdin arkin ikkunasta ulos.
+Teeskentelyä oli jatkettava koko loppu päivä.
+Teitä tervehtii tappiaisten johtaja Tukuk ja hänellä on tämä sanottavanaan.
+Tunsin hänen katseensa kuin puukkona selässäni.
+Tunsin oloni loistavaksi, kun olin saanut pojan paremmalle tuulelle.
+Tuskin kehottaa hän siihen isoa Sanelmaa.
+Tähystelivät ympärilleen, vaan eivät nähneet mitään.
+Tämä on olennaista yhteisöllisyyden kannalta.
+Tämä tietysti edellyttää sitä, että minun pitäisi vielä pysyä sängyssä.
+Tänne mahtuisi useampikin sähköhuiskiainen.
+Ulla oli tyyni ja rauhoitti heitä.
+Uusi koti, uusi elämä.
+Uusi punertava koti otti meidät syleilyynsä, kun painovoima alkoi vaikuttaa.
+Uusi uljas lippu komeili loistossaan.
+Valtavia varjoja alkoi lipua maata pitkin.
+Vatsaa väänsi, tänään jäisi aamupala väliin.
+Yhtäkkiä se urahti ja nousi jaloilleen.
+Älä katso sitä ihan vielä.
+Älä usko minun vihoittelevan.
+Äänemme kaikuvat kuuroille korville, elleivät ne saa seurakseen tarvittavaa poliittista tahtoa.
+Ääneni rekisteröitiin niin, että puolsin hallitustenvälistä konferenssia koskevaa päätöslauselmaa.
+Äänestettyjen tavoitteiden epärealistisuus on silmiinpistävää.
+Äänestettäessä jokaisella valtiolla on sen kokoa vastaava äänimäärä.
+Äänestimme mietintöä vastaan kaikista näistä syistä.
+Äänestimme näistä syistä joitakin tarkistuksia vastaan ja pidättäydyimme lopullisesta äänestyksestä.
+Äänestin direktiivin hylkäämistä koskevan tarkistuksen puolesta.
+Äänestin direktiivin hyväksymisen puolesta.
+Äänestin edellä mainituista syistä mietinnön puolesta.
+Äänestin esittelijän tekemän arvioinnin puolesta.
+Äänestin hänen koskemattomuutensa pidättämisen puolesta.
+Äänestin kertomuksen puolesta, koska se esittää kaikki asiaan liittyvät seikat tasapainoisesti.
+Äänestin kollegojeni tavoin mietinnön puolesta.
+Äänestin kuitenkin mietintöä vastaan, koska siinä on useita merkittäviä puutteita.
+Äänestin kuitenkin tyhjää muiden kohtien vuoksi.
+Äänestin mietinnössä ehdotettujen suositusten puolesta.
+Äänestin puolesta, koska minusta tämä komission röyhkeys menee yksinkertaisesti liian pitkälle.
+Äänestin siksi mietinnön puolesta.
+Äänestin siksi tämän mietinnön puolesta.
+Äänestäjät eivät ole myöskään tunteneet itseään hyväksikäytetyiksi näiden kiintiöiden takia.
+Äänestäminen ja ääntenlaskenta eivät sitä paitsi antaneet aihetta keskusteluun.
+Äänestäminen tämän kodifikaation puolesta ei muuta millään tavoin tätä mielipidettä.
+Äänestämme komission ehdotuksen puolesta.
+Äänestämme kukin haluamaamme suuntaan.
+Äänestämme näin ollen vastaavasti huomenna.
+Äänestämme näitä tavoitteita vastaan, koska vastustamme tätä politiikkaa parlamentissa ja kaduilla.
+Äänestämme tulevasta talousarvioesityksestä näiden pyrkimysten mukaisesti.
+Äänestämme tänään päätöslauselmaesityksestä tässä hengessä.
+Äänestämme tästä tarkistuksesta nyt.
+Äänestän neuvoston hyväksymän paketin puolesta.
+Äänestän näin ollen tyhjää, koska ehdotukseen sisältyy sekä kielteisiä että myönteisiä kohtia.
+Äänestän perustuslakisopimuksen hyväksymisen puolesta.
+Äänestän päätöslauselman puolesta, vaikka siinä ei mennäkään riittävän pitkälle.
+Äänestän siis mietintöä vastaan.
+Äänestän tarkistusta vastaan myös siksi, että olen vihdoin saanut selville, mistä on kysymys.
+Äänestän tästä sopimuksesta tyhjää.
+Äänestän vastahakoisesti tämän mietinnön puolesta tänään.
+Äänestättekö sen puolesta vai sitä vastaan?
+Äänestävätkö he paketin puolesta vai vastaan?
+Ai , minä kun luulin että sinulla oli silmälasit !
+Ai miten ihanaa !
+Ajatusvirtani jatkaa tuohtunutta tulvaansa.
+Buckler on vaalea , makeahko , lievästi vierremäinen .
+Dinosaurukset olivat hirmuliskoja .
+Eiköhän mennä nukkumaan kaikki , Ahola sanoi .
+Eikös se ole tiedottaja tai tällainen , joka tekee kommunikaatiota .
+Eilen ajoin yksin mökille.
+En koskaan saa tätä anteeksi, enkä tule koskaan saamaankaan.
+Euroopan laajuisesti tarkasteltuna Volkswagen-konserni oli markkinajohtaja .
+Hanketta johti professori Risto Rinne Turun yliopiston kasvatustieteiden laitokselta.
 Harri Dahlström kun ei ole tyypillinen harmaaseen massaan sulautuva virkamies .
-Hauska ajatus, jos tekee parodiaa.
-Hauskaa nähdä heidän uusi kotinsa ja toivottavasti tutustua uusiin ihmisiin siellä.
-Ihanan johdonmukaista , vai kuinka ?
-Ilmatieteen laitoksen mukaan lunta satoi runsaimmin päivällä .
-Jeanne Le Blanc oli arvostettu eläinlääkäri ja tuttu monille kaupunkilaisille .
-Joku tai jompikumpi on aina pomo.
-Jonakin päivänä hän soittaisi ja pyytäisi Annan ottamat kuvat nähdäkseen .
-Jussi maalasi aitaa monta metriä .
-Kai mä voin tulla sisään ? hän kysyi klompsuttaen halliin vastausta odottamatta .
-Kannen päällä vuorottelivat hitaasti punainen taivas ja kivinen kamara.
-Kaveri katosi jäljettömiin .
-Kello on puoli viisi.
-Kenelle kanava annetaan , on ennen kaikkea poliittinen kysymys .
-Kestää kauan ennen kuin sen omaksuu .
-Kirjakauppojen pokkarihyllyssä näkee rivikaupalla osasta toiseen etenevää tarinaa, ja niitä on paljon.
-Kokoelma on välittäjän hallussa .
-Kuka toimi komppanian päällikkönä , Aalto , Koljonen vai Sundström ?
-Kun saisi keskittyä noihin todellisiin rikollisiin , niin tulisi meikäläisen työstäkin jotakin näkyvää jälkeä .
-Kurdit taistelevat luodakseen joko oman valtion, Kurdistanin, tai vaihtoehtoisesti suuremman itsehallinnon puolesta.
-Käännyin kantapäiden varassa ja lähdin varovasti kohti rullaportaita.
-Laajan tietoarkiston luomista koskevan tavoitteen mukaisesti ollaan parhaillaan perustamassa atk-pohjaista tietojärjestelmää EMN:n toiminnan selkärangaksi.
-Lea Pulkkisen väitöskirjapalkinto on jaettu Turun yliopistossa väitelleelle terveystieteiden tohtori, sairaanhoitaja Tiina Pelanderille.
-Liisa peruutti autonsa katukäytävään .
-Linko veikkaa nykytaiteen hyväksymissykliksi viittäkymmentä vuotta .
-Luulen , että minulta tuli lapsivesi .
-Lähdetkö sinä mukaan kuule .
-Meeri on tulossa jäähyaitiosta , lääkärin vastaanottohuoneesta .
-Meillä ei ole esittää tutkimustuloksia .
-Mieleeni hiipi ajatus , että ehkäpä asioita pitäisi miettiä uudestaan .
-Mies odottaa Pekua kotona, istuu usein puhelimen vieressä ja tahtoo soittaa.
-Mies vastaa jollain kielellä, jossa on paljon soinnillisia s-kirjaimia.
-Miksei ne pane lapselle nimeksi Mikko ?
-Mutta ei minulla ole aikaa muuttaa uuteen taloon.
-Märkäajon lisäksi Panasoniciin voi olla erittäin tyytyväinen teriä ja verkkoja huuhdottaessa.
-Nakayama haluaa auttaa suurlähettilästä kotimaassaan .
-Norjalaiset naisopiskelijat tupakoivat eniten koko Euroopassa.
-Nyt pitäisi hakea niitä asioita , mistä me olemme samaa mieltä .
-Nyt tapahtunut fuusio on samaa, mitä itse kukin yhtiö on ajanut takaa omilla toimenpiteillään.
-Näin monta ohikulkijaa .
-Oletko valmis leikkauttamaan hiuksesi lyhyeksi , jos niin vaaditaan ?
-Oli lempeä ja lämmin kesäilta .
-Olin syönyt kaiken puuron, mutta olin edelleen nälkäinen ja nuolin lusikkani yhä uudelleen.
-Onks teillä ihan täyttä vai miten se on .
-Parhaiten runo aukeaa lukijalle luomalla runo uudestaan .
-Poika pysähtyi ja katsoi suurta haukkaa, joka peitti auringon pieneksi hetkeksi.
-Saada tarina elämään ja ihmiset mukaan .
-Saat minulta luottoa .
-Salissa on videotykki, valtaisa valkokangas ja varmasti riittävä määrä taulutilaa.
-Se sisäinen lapseni ei vaan suostu katoamaan.
-Siellä oli kaksi arvokasta rouvaa , jotka järjestivät konsertteja .
-Silloin ei vain tiedetty niin paljon kuin nyt .
-Sinä voit ajatella siitä asiasta ihan mitä itse haluat.
-Sirpa Nuotio Suomen Akatemiasta valotti Akatemian tutkimusrahoituksen uusia painotuksia ja mahdollisuuksia.
-Suhteen hiominen kesti aikansa .
-Tahnoja kannattaa maistella ja lisäillä suolaa ja muitakin mausteita niin halutessaan.
-Tai sit tää on rikki.
-Theron mietti merenalaista kaupunkia ja vanhuksen puheita koko yön.
-Tilastoissa asuntojen hintojen nousu näyttää maltilliselta ja omistusasuminen vaikuttaa vuokraamista viisaammalta.
-Toisiko Se tällä kertaa mukanaan siunauksen vai tuhon?
-Tämä on minun ostamani ja viimeistä markkaa myöten minun maksamani .
-Tämä viittaa siihen , että nano-bakteeri ei ole harmiton .
-Tästä pitäisi kirjoittaa lisää .
-Vanhemmat olivat iäkkäitä ja ankaria , Markku oli ainoa lapsi .
-Vastaus oli täysin odotetun kaltainen .
-Vimin voi sulkea tallentamatta muutoksia komennolla :q!
-Väsyneet bloggaajat valtasivat kaikki mahdolliset istumapaikat ja nautiskelivat aamiaisen mallistoon tutustumisen lomassa.
+He hoitavat omat hommansa , minä hoidan omani .
+He itse saivat tunnustusta .
+He uskaltavat kuitenkin jo katsoa ulos.
+Hernesniemi jäi välierässään viimeiseksi .
+Huiput urheilkoot ja heitä seurattakoon .
+Ihminen paranee taudista .
+Ikkuna on suunniteltu siten, että jos menee maustekaapille, iskee vasemman silmäkulmansa siihen ikkunan kulmaan.
+Irakiin kohdistuvista pakotteista on tullut avuttomia ihmisiä vastaan käytettävä joukkotuhoase.
+Jokaisesta osallistujamaasta tulee taatusti kovatasoinen joukko ajajia .
+Jos valtionyhtiöiden velat lasketaan mukaan, Venäjän valtionvelka on Deutsche Bankin raportin mukaan viidennes maan bkt:sta.
+Jälkeenpäin on selvinnyt , että useimmat Valan sotarunoista oli kirjoitettu ennen sotaa .
+Kaikesta voi puhua , sanovat asiantuntijat .
+Kaikkea sitä pitää vanhoilla päivillään opetella .
+Kamalaa , tämä on hölmöläisten työtä ja skandaali .
+Katselin etuhampaansa menettänyttä pikkupoikaa .
+Kauko Juhantaloa lainatakseni : Ei sovi vellihousuille !
+Kelaa lusikkaa sopivan hitaasti saadaksesi sen kulkemaan alle metrin päässä pohjasta .
+Kerroin asustavani koulun kryptassa.
+Kirjoittajamme oppeja ovat monet yrittäneet soveltaa käytäntöön , tulokset ovat olleet perin vaihtelevia .
+Kolmannen lajin nimi oli SNR-tölkinetsintä.
+Kottila rajoittui etelässä Vuoksen pohjoisen laskuhaaraan, idässä Sakkolan kuntaan sekä pohjoisessa ja lännessä Räihärannan kylään.
+Koulutus tapahtuu Vaasassa omassa Kotipizza-opistossa .
+Kun tiellä on runsaasti sohjoa, on NRW:llä syytä ajaa vieläkin varovaisemmin kuin useimmilla muilla renkailla.
+Kuulitkos että Käpyläntiellä on tapettu mies ?
+Kyllä minä vielä sinulle näytän .
+Kävelin päätyyn asti ja huomasin ettei ollut vessaa eikä päätyovea kumpaakaan.
+Käytännössähän tässä rajoitetaan kansallisvaltioiden suvereniteettia talouspolitiikan puolella, Aunesluoma toteaa.
+Lehdessä oli artikkeli koskien kirjolohen puhtautta .
+Listassa edellisenä näkyy seinänaapurin sukunimi.
+Lisäksi elokuvassa haastatellaan nykypoliitikkoja.
+Lopputuloksena on läjä keskeytettyjä kursseja.
+Luokitusnäkymät tosin ovat negatiiviset, mikä tarkoittaa sitä, että uhka luokituksen laskusta säilyy.
+Maan bruttokansantuote on laskenut voimakkaasti.
+Marjaisan herkun voi tehdä muistakin marjoista kuin mustikasta....
+Me emme saa luopua toivosta .
+Me otetaa Makkosen kans vasikkaa .
+Mentävähän se on jos on tarvetta , Mauri oli sanonut huolettomasti .
+Mielestämme satelliittiseuranta on tärkeä valvontatoimi, jolla liikakalastus estetään.
+Mies opetti koiraa kulkemaan rinnallaan .
+Mikkelinsaarilla on ollut myös muunlaista vartiotoimintaa.
+Minä luulin , ettette te buddhalaiset saa tappaa , mutisin nolona .
+Missä kaikkialla olet asunut .
+Muninta alkaa yleensä kesäkuun alkupuolella.
+Mutta Peku on kieltänyt soittamasta, eikä mies tahdo suututtaa häntä.
+Mårtenilla oli vyöllään pistooli ja miekka, jotka toivat hänelle turvan tunnetta.
+Möttölä valittiin uransa aikana kahdeksan kertaa Suomen parhaaksi koripalloilijaksi.
+Ne ovat oikeita kirjeitä, eivät laskuja joukkokirjeitä mainoksia niin kuin Harmaan tytön oma posti.
+Nyt Kettunen myy päivässä kahdesta kolmeen sataa levyä , hyvänä päivänä vielä enemmän .
+Näin kuin ajattelee, ei oikeastaan palaa koskaan, Q tiesi.
+Näpsäkkäästi tyttö selvittää tämänkin pulman .
+Olimme Sallan ja Jonnan kanssa ensimmäisiä paikalle saapuneita, mutta hiljalleen tila täyttyi tutuista kasvoista.
+Olin tehnyt jotain outoa, eikä juna enää liikkunut minnekään.
+Olisit nyt vielä yrittänyt .
+Omasta mielestään Martin olisi ansainnut paikan .
+On hauskaa , että sinäkin pääset tulemaan .
+Onko tää esimerkki ihan sun itse keksimä ?
+Orrella kanat voivat levähtää , korokkeella taas syödään , juodaan ja munitaan .
+Paavo kertoi opettajan selittäneen hänelle , mikä piti maapallon pyörimässä ; .
+Pahin oli lusikka , joka oli littana kuin jäätelötikku .
+Periaatteellisella tasolla neljä viidestä olisi valmis tai ehkä valmis taksimatkan jakamiseen muiden matkustajien kanssa .
+Pesä on havupuun oksalla lähellä runkoa, tavallisesti muutaman metrin korkeudella maasta.
+Päätökset kirjataan rehtorin päätösluetteloon , josta toimitetaan jäljennös opetusvirastoon .
+Rajansa minunkin röyhkeydelläni .
+Romantiikan nälkä kasvaa kasvamistaan, jos sitä ei saada tyydytettyä.
+Ryhmällä on tarkoitus tehdä ehdotus .
+Se muisti että minä jaksan vaikka miten kauan matkia .
+Se on vahva ja sillä luulisi olevan suuren painoarvon .
+Se sanoi ihmetelleensä , kuka tuo on joka hänen pitäisi tuntea .
+Se tömäytti eteeni tuopin .
+Sen sijaan mieshormonien korvaaminen naisvastaavilla tekee tehtävänsä .
+Sen takia en voi tanssia että minä odotan lasta .
+Siinä hän seisoo , oven suussa kädet pitkin kylkiä , paidatta ja paljaana .
+Sillä on kaikenlaista roinaa nurkat täynnä .
+Silti on puhuttava .
+Sinähän joit sitä aika paljon viime keväänä?
+Sitten ilmoitin olevani ei-johtavassa asemassa työskentelevä toimihenkilö .
+Sotkua sotkun päälle, mitä väliä.
+Suomalaiset muka huonoja markkinamiehiä ?
+Särkylääkettä saa ottaa , jos se kovin särkee .
+Tai ehkä on tuotu, mutta toinen ei ole kuunnellut.
+Tiedotusvälineisiin kulkeutuneet tarinat Korkeimman totuuden toiminnasta ovat toinen toistaan sensaatiomaisempia .
+Todisteet hänen kuolemastaan ovat ristiriitaisia, eikä voida varmuudella sanoa, olivatko puukoniskut itse aiheutettuja.
+Toimitusjohtaja Päivikki Palosaari on peruskorjannut työntekijöilleen vanhaan terveystaloon kuusi asuntoa .
+Tosiasiassa kaikilla on oltava oikeus haistella eurooppalaisia tuulia.
+Tuolloin laskeutumiskapseli laskeutui Venuksen kaasukehään laskuvarjon varassa.
+Työ on luonteeltaan ennen kaikkea aivotyötä .
+Tällaista yleisönkin luulisi arvostavan .
+Tämä kauppa tekisi hänestä entistäkin rikkaamman, ehkä jopa Tukholman rikkaimman porvarin.
+Tämä pallo ei ole punainen , mutta se on lila .
+Tänä vuonna juhlien alkupuolella esiintyvät Riccardo Mutin johtamat Wienin filharmonikot .
+Tää on tän verran ku se on.
+Usko siihen , että hyvinvointipalvelujen purkaminen nostaa Suomen lamasta on vahva .
+Vapaaehtoiset työskentelivät kellon ympäri .
+Vientimaana Suomi on joka tapauksessa riippuvainen muiden maiden kehityksestä.
+Vihdoinkin asumaan vuokralle !
+Virtain seiväskomeetan ei ollut tarkoitus hypätä kuin pari kertaa Forssassa .
+Voit lähteä lomailemaan ja hankkia kivoja pieniä lahjoja ystäville .
+Välinpitämätön kasvatus luo epävarmuutta , joka heijastuu aikuisikään asti .
+Väyrynen perustaisi EU:lle omat valmiusjoukot .
+Yksi ehkä helpoimmin havaittavia on toimistoluolakarhu.
+Äiti kielsi Mikkoa nyrpistämästä nenäänsä .
+Älytavaroideni epätoivoinen vaikerrus kaikui syyttävänä korvissani.

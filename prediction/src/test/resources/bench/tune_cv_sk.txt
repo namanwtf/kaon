@@ -4,303 +4,303 @@
 # Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
 # Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
 # tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
-A kým ich doniesla, zameškala pol dňa.
-Aj keď môže byť zrušený rovnakým spôsobom ako bežný zákon.
-Aj štúdium kozmického žiarenia možno považovať za odvetvie astronómie.
-Aká je výhoda e-kníh v porovnaní s tlačenými?
-Akákoľvek údržba systému je v danom prípade náročná.
-Bez veľkých zmien pretrvala dve svetové vojny.
-Centrum je vľavo od hlavnej cesty.
-Detva je vzdialená východne od Zvolena a severozápadne od Lučenca.
-Dielo je vydané v deň, keď sa oprávnene začalo s verejným rozširovaním rozmnoženiny diela.
-Dnes sa už nepoužíva.
-Doteraz sa vedú polemiky o presnom dátume ich príchodu.
-Dovtedy bolo poslednou planétou slnečnej sústavy Pluto.
-Dravé dinosaury žili v menších skupinách alebo osamote.
-Dátovú infraštruktúru treba doplniť o výkonný a spoľahlivý hardvér.
-Elypsovité náušníky sú uchytené mimo vrcholu, čo posúva náhlavný oblúk výrazne dopredu.
-Existencia zvukových kníh ani náhodou nie je novinkou.
-Fosfor vytvára viacero typov organických zlúčenín.
-Hitler mu bol svedkom na svadbe no napriek tomu bol ich osobný vzťah chladný.
-Horčík je významne zastúpený v zemskej kôre i vo vesmíre.
-Hra skončila krátko po tom ako stratil kontrolu nad oblasťou vpravo dolu.
-Hranice dištriktov boli vedené tak, aby vo väčšine mali prevahu nemaďarské národy.
-Informácie o doprave sú rovnako vo francúzskom jazyku.
-Intenzita využívania sociálnych sietí je tiež jedným zo zaujímavých údajov.
-Je viditeľná dokonca aj voľným okom.
-Jedna možná klasifikácia asteroidov je z hľadiska veľkosti.
-Jeho hlavným centrom je Boston.
-Kameru jedna otoč vľavo o desať stupňov!
-Každoročne v máji a októbri sa tu koná slávnostná svätá omša.
-Konkrétne sa tieto fakty týkajú týchto sociálnych sietí.
+A dolámaného doktori ešte aj porezali.
+Alžbety za hradbami mesta.
+Analogicky je schopný rozoznať aj ľudské hlasy.
+Arabi nemajú často nič iného, ako svoje datle.
+Avšak následkom sú dodatočné komplikácie.
+Bez slnečnej energie by neexistovalo nič živé, vodné a bahenné rastliny nevynímajúc.
+Bohaté sú aj zásoby stavebných surovín.
+Bolo uskutočnených mnoho analýz internetu a jeho štruktúry.
+Bratislavský a Košický dištrikt tak zhruba kopírovali historicky vymedzené územie Slovenska.
+Celkovo vyzeral silný zobák týchto dinosaurov ako zobák papagájov.
+Dokonale využil umenie propagandy pre ciele nacizmu.
+Dramaticky postihol krutý osud Židov.
+Ej bisťu, vieš sa Ty ale valaškou oháňať!
+Gréci sa totiž s Bulharskom dohodli na výmene obyvateľov.
+Hviezdy oblak v Štíte je jedna z najjasnejších a najlepšie viditeľných oblasti Mliečnej cesty.
+Iba pri dolnom toku Hornádu a Slanej.
+Je tri štvrte na jednu.
+Jedným z kľúčových pojmov biológie je princíp evolúcie.
 Košice boli najväčším stredovekým mestom na území Slovenska.
-Kráľovské vojsko zvíťazilo a panovník následne potrestal svojich niekdajších prívržencov.
-Na Marse bola pozorovaná aj oblačnosť.
-Na pozorovanie týchto galaxii preto treba aspoň stredný alebo veľký ďalekohľad.
-Na tomto území ho nahradila káva.
-Na vnútornej strane sú nahnuté tak, aby vám čo najvernejšie kopírovali ucho.
-Nadmorská výška je približne deväťdesiatpäť metrov nad hladinou mora.
-Najbližšie mali ku Grékom.
-Narodil sa v Berlíne.
-Nastav svetlo v garáži na deväťdesiat percent.
-Nebodaj by si chcela radšej Paľa ako Ďura?
-Netlačia na temeno ani sa nekĺžu dopredu.
-Nápisy však málokedy dávajú zmysel.
-Odporúčame tiež vytváranie novších produktov s pridanou hodnotou s interaktívnymi prvkami.
-Okrem iného stojí v blízkosti obchodných centier a pri železničnej stanici.
-Orgán kontroly najmenej raz za rok predloží valnému zhromaždeniu správu o svojej činnosti.
-Po pár hodinách nosenia mi to začalo prekážať.
-Považuje sa za najkrajší župný dom v bývalom Uhorsku.
-Počas nasledujúcich desiatich rokov nezávisle od seba vytvorili princípy elektronického počítača.
-Pravou rukou drží zlaté žezlo.
-Pri tejto príležitosti sú v meste organizované podujatia rôzne druhu.
-Prosím, poraďte mi, kde sa dajú stiahnuť audioknihy v slovenčine.
-Proti tomu sa v barokovej ére postavil Bohuslav Balbín.
+Krásno ako nové sídlo farnosti sa začalo rozvíjať veľmi rýchlo.
+Kráter na Mesiaci je pomenovaný na jeho pamiatku.
+Ku koncu života žil v Prahe.
+Leží totiž priamo na Mliečnej ceste a hlavou smeruje k juhu.
+Magnetom je jeho jedinečný mikrofón.
+Mesto je významnou železničnou križovatkou.
+Mestom preteká rieka Torysa.
+Mestská knižnica v Bratislave je verejnou univerzálnou knižnicou mesta Bratislavy.
+Na juhu Európy ohnivý Talian a Španielčan sa spokojí viac-menej s rastlinnou stravou.
+Na výstavbu priehrady boli vypracované viaceré projekty.
+Nachádza sa presne pod ním.
+Nachádzajú sa tu štyri základné školy.
+Naopak naposledy mohli diváci vidieť v Berlíne jazdecké pólo.
+Napíšte článok o strednej a východnej Európe a vyhrajte zaujímavé ceny!
+Nastav teplotu v pivnici na dvadsať osem stupňov Celzia.
+Nastav termostat v obývačke na tridsať jeden stupňov Celzia.
+Nemá nijaké meno rovnako ako ostatné hviezdy v tomto súhvezdí.
+Neodmysliteľnou súčasťou akvária je stojan.
+Neskôr v meste vznikli rôzne kultúrne krúžky a organizácie.
+Niekedy sa jeho dĺžka vysvetľuje adaptáciou na plávanie.
+No to som si mohol myslieť, že na Teba nie je spoľah.
+Nárečia sa značne odlišujú od spisovného jazyka.
+Obec v tomto čase bola v rukách ostrihomského arcibiskupa.
+Objavil veľa nových syntetických farbív.
+Obracaj sa gazdiná, kým sa máš pre koho!
+Ochrana fyzických osôb v súvislosti so spracúvaním osobných údajov patrí medzi základné práva.
+Odčerpávanie minerálov z vody do akadamy spôsobuje znižovanie tvrdosti vody.
+Okolo nej obieha slabší sprievodca.
+Podľa neho na prvom mieste stojí jedinec.
+Podľa výskumu sociálne siete na tento účel využíva až tridsať päť percent populácie.
+Popísať povahu mačky nie je ľahké.
+Použitie kyseliny sírovej je veľmi široké.
+Počas druhej svetovej vojny sa stala útočiskom partizánskeho odboja.
+Prevádzkareň znamená efektívny a skutočný výkon činnosti prostredníctvom stálych dojednaní.
+Pri virtualizovaní je eliminované riziko ovplyvňovania služieb navzájom.
+Primitívne formy však mali všetky tri rohy krátke a rovnako dlhé.
+Proti jeho rozhodnutiu sa nebolo možné odvolať.
+Práva nositeľov práv k jednotlivým súčastiam databázy zostávajú zachované.
 Príjemne uľahčuje zasúvanie i vyberanie.
-Príkladom môžu byť dáta a dátové banky z oblasti genetiky.
-Reaguje s vodou za tvorby vodíka.
-Rovnako je to aj so vzdelaním.
-Rozprestiera sa na juhozápade mesta.
-Rôzne tradície to popisujú rôznym spôsobom.
-S postupujúcou rekonštrukciou sa sprístupnili turisticky veľmi atraktívne priestory chrámu.
-Samotné námestie je veľkou atrakciou.
-Servery, ktoré nie sú súčasťou konkrétnej siete majú smolu.
-Simpsonovci v priebehu svojej televíznej existencie získali celý rad ocenení.
-Slovensko tak prišlo o vyše štvrtinu svojho územia.
-Slúchadlá vás oslobodia od väčšiny rušivých vplyvov.
-Sídli v Kultúrnom dome.
-Súčasné mesto Vrbové je veľmi staré mesto.
+Príkladom je arabské písmo a hebrejské písmo.
+Silné vetry zo severovýchodu niekedy vyvolávajú silné púštne búrky.
+Striedavo žije v Londýne a na Slovensku.
+Sú to akési tajné náuky.
+Súhvezdie Herkules leží v oblasti bohatej na hviezdy.
+Súhvezdie je malé a veľmi nevýrazné.
+Súhvezdie je oblasť chudobná na hviezdy a iné objekty.
+Súhvezdie je plošne veľmi malé a jeho hviezdy netvoria nijaký výrazný obrazec.
+Takto je možné ho uchovávať pomerne dlhú dobu.
 Takéto dohody však tiež obsahovali podmienky o financovaní projektov.
-Tento dokument má za cieľ zvážiť akým spôsobom by sme túto úlohu mohli plniť.
-Tento zvyk sa zachoval až do konca prvej svetovej vojny.
-Tieto príspevky sú zvyčajne chronologicky zoradené.
-Tieto súťaže sa konali na štadióne.
-To bol koniec prvej republiky.
-Tu sa tiež formulujú nové modely akademického publikovania.
-Udržiavajú si tradičné spôsoby správania a spoločenskej organizácie.
-V letných mesiacoch tu dochádza pravidelne k prehrievaniu.
-V roku Tisíc dvesto štyridsať jeden napadli Uhorsko Mongoli.
-V rámci frekvencie využívania sociálnych sietí a úrovne digitálnej gramotnosti je vzájomná závislosť.
-V severovýchodnej časti mesta je mestská časť Nová štvrť.
-V takomto zmysle sa problém človeka rieši na pôde teologickej problematiky Boha.
-V ťažkej situácii dával nádej.
-Viac ako tretina obyvateľstva využíva nielen jednu, ale viac sociálnych sietí.
-Villa Cassa bola najdôležitejšou osadou v regióne s veľkým farským kostolom.
-Vodík má rad významných využití.
-Vyvinul niekoľko laboratórnych prístrojov.
+Tí menej intenzívnejší zaostávajú i za celoslovenským priemerom.
+U intenzívnych používateľov sa index digitálnej gramotnosti približuje k maximu.
+Už žiadne šmátranie po kábli s posuvným potenciometrom.
+V chotári tejto obce sa našli stopy po slovanskom sídlisku.
+V meste nie je mestská hromadná doprava.
+V osobnom živote, ale azda ešte viac v dynamickom kolektíve modernej organizácie.
+V porovnaní s nimi sa termín audiokniha objavil len nedávno.
+V súčasnosti má Dánsko vysokú životnú úroveň a vyspelé hospodárstvo.
+V takejto podobe pretrvala veža do súčasnosti.
+Vláda je vedená ministerským predsedom.
+Vtedy začínali Egypťania stavať pyramídy.
+Vyhnaní však boli františkáni a jezuiti.
+Vyrastal v chudobných pomeroch spojených s tvrdou výchovou.
+Vysielanie je možné použiť iba so súhlasom vysielateľa, ak tento zákon neustanovuje inak.
+Využívajú sa len na rozmnožovanie prípadne liečenie rýb.
+Vzhľadom k neexistencii analógového ekvivalentu sa zvyšuje riziko jeho poškodenia, skreslenia alebo straty.
+Väčšina galaxií je gravitačne spojená s množstvom iných galaxií.
+Výskumníci riešia otázky intelektuálneho vlastníctva analyzovaných dát.
 Vývoj týchto disciplín fyziku tiež spätne ovplyvňuje.
-Všetky ostatné súcna sú od neho závislé a mohli by aj nebyť.
-Za ňu dostanete slúchadlá ktoré splnia vaše požiadavky na výbornú.
-Zapni svetlo na verande.
-Zapni svetlo v pivnici.
-Zo strachu pred kurucmi zamuroval do základov meštianskeho domu svoje cennosti.
-Zvukové knihy či audioknihy v Mestskej knižnici.
-Zároveň výrazne zvyšujeme dostupnosť služieb minimalizovaním výpadkov, spojených s údržbou.
-Často som sa stretol s otázkou koľko watové použiť žiarovky alebo žiarivky.
-Časť z nich sa venovala ťažbe dreva.
-Ďalej je Francúzsko jedným zo zakladajúcich členov Organizácie Spojených národov.
-Špagátovitý káblik má tri metre a vďaka jeho ľahkosti ho takmer vôbec necítite.
-Študoval vzťahy medzi štruktúrou a funkciou enzýmov.
-Štúrovo leží na rieky Dunaj.
-A ak sa za týchto okolností zjavil Hádes, bolo to nedobré.
-A dostal som sa do pasce.
-A nemýlil som sa.
-Aby nás neobvinili z farizejstva.
-Ako kráčal k dverám, mince v mešci príjemne zacinkali.
-Ako som počúval otcove husle, pred očami sa mi zjavil portrét ženy z medailónu.
-Ako som takto táral, pochopil som, že rozprávam hlúposti.
-Aladin sa na chvíľu zamyslel.
-Ale aj hlupáci a blbci vedia na seba vziať rôznu podobu.
-Ale ich vodca ma rázne prerušil.
-Ale kým som tak urobil, muž sa na mňa usmial.
-Ale mojou manželkou sa stala Marga.
-Ale neotvoril ho ihneď.
-Ani nemukla a bez pohnutia sa dívala na spiace dieťa.
-Bez Ducha Svätého nebudeme schopní ničoho.
-Bez problémov našiel moje pery, akoby dôverne poznal moju tvár.
-Bezpochyby to urobila zámerne.
-Biely vždy dáva mat.
-Bol by som nerád, keby mi bezočivá penica uchmatla tučnú korisť.
-Bolo to beznádejné, nedokázal sa zdvihnúť ani o centimeter.
-Brúsil si na nás zubiská a najradšej by nás zhltol ako malinu.
-Buchta láskyplne sledovala siláka Fridolína.
-Celý zvyšok predpoludnia sa mu pracovalo veľmi ťažko.
-Ceny boli založené v poslednej vôli švédskeho vedca a priemyselníka Alfreda Nobela, vynálezcu dynamitu.
-Chcel som jej povedať, že to mesto poznám.
-Chcela zistiť, odkiaľ pochádza tá zvláštna neznáma hudba.
-Chichúňali sme sa ako pojašení, prebehli sme cez trávnik a smerovali k múru.
-Chris mi otvoril a ja som nastúpila.
-Chris zaprotestoval, ale zavrela som okno.
-Chris, skutočný vinník, sa tváril pokojne ako Angličan.
-Chrisovo miesto bolo prázdne.
-Chvíľu čakal, ale mnoho ľudí mu netlieskalo.
-Do tváre sa mu opieral príjemný letný vzduch.
-Dobrý Bože, osloboď nás od pyšného presvedčenia, že sme skúsení a múdri.
-Dvere sa napodiv pohli a ja som stuhol.
-Džin ho každý večer otupoval a džin ho každé ráno znovu oživoval.
-Fizeauov experiment bol koncepčne podobný návrhom Beeckmana a Galilea.
-Historický revizionizmus sa snaží spochybňovať holokaust vedeckými metódami.
-Hneď vzali Vilka medzi seba.
-Holeňový vred mu natreli hojivou masťou.
-Horšie však bolo, že ten divý kôň zmizol.
-Ich správy potvrdil International Chernobyl Project Mezinárodnej agentúry pre atómovú energiu.
-Ide v nich napospol o reglementovanie podmienok azylu pre zlodejov, ktorí utečú do kostolov.
-Iná obsahová náplň priláka nový typ čitateľov, to je jasné.
-Jazmína sa vyštverala na vysokánsky štíhly kmeň jednej z najvyšších datľových paliem v kráľovskej záhrade.
-Je príznačné, že tu bol neskôr postavený chrám sv. Vlasija.
-Je to syn Krona a Rheiy.
+Vždy však je radno pridržiavať sa viac rastlinnej stravy, ako mäsitej.
+Z trhovej osady sa postupne stáva obchodné poddanské mesto.
+Zhotoviteľ databázy je osoba, ktorá iniciovala a zabezpečila zhotovenie databázy.
+Zvukové knihy a audioknihy v Mestkej knižnici v Bratislave.
+Ďalekohľadom nie je ťažko rozlíšiť jej vonkajšie časti.
+Štát investoval do rozsiahlej bytovej výstavby.
+A Ján Čapek zo Sán mal povinnosť k svojim mužom.
+A jeho želanie zostať v ten deň so mnou ma dojalo.
+A povedal som jej, že je inteligentné dievča.
+A čo je ešte horšie, zároveň ho znejasňujem.
+Abu síce nevedel čítať, no páčili sa mu obrázky.
+Aj keď mi jeho správanie pripadalo čudné, obdivovala som jeho odhodlanie.
+Aj tu je však jeden problém.
+Ako len tvrdohlavo a zaťato hľadal úkryt pred tou láskavou náručou!
+Ako vlak, ktorý zišiel z koľají.
+Akoby dvor bol plný ľudí.
+Aladin sa prehrabával v starej truhlici.
+Aladinove kráľovské rúcho zmizlo.
+Ale moja forma nemala dlhé trvanie.
+Ani sa to nechcem dozvedieť.
+Asi sa dopočul, že chodím s Chrisom.
+Bajraktar do roka obnovil disciplínu v rozvrátenej osmanskej armáde a urobil ju schopnou boja.
+Bezprostredne za skúmanou pasážou nasleduje zmienka o založení novgorodského chrámu sv. Sofie.
+Boh je milostivý a spásny.
+Boja, ktorého medze určovala Zlatá bulla.
+Bola to dávna myšlienková asociácia.
+Bolesť povolila len nepatrne.
+Boli veľmi citlivé a milé.
+Bolo to bláznovstvo, povedala a ja som jej za seba potvrdil, že má pravdu.
+Chvíľu mlčky prehliadal Margu a oficiálne konštatoval jej smrť.
+Chýba jej predovšetkým jasnosť.
+Cirkevný trest spočíva v pokání.
+Cítil som vôňu jeho tela, ktorá bola premiešaná so zápachom tabaku a alkoholu.
+Detaily tohto procesu závisia od množstva a typu hmoty vo vesmíre.
+Dievča sa pozviechalo na kolená.
+Dnes meškáš, povedala, bála som sa, že neprídeš.
+Erbenom členstvom v komisii pre slovanskú právnu terminológiu.
+Hore bolo samé nebo a dole hlbočina.
+Hrabala som sa vo vaku a hľadala som bundu.
+Individualista, vzbúrenec, latentný terorista.
+Iných stopárov som tu zatiaľ ešte nevidel.
+Ja som ju napriek tomu nehanebne vyzliekal očami.
+Ja som urobila to isté.
+Je na dva zámky.
+Je to kúsok histórie, ktorú zabudli zmeniť.
 Jediným uznávaným zmyslom manželstva bolo splodiť deti, ktoré mali slúžiť Strane.
-Jednou z hlavných postáv eposu je mýtický kováč lllmarillen.
-Jeho dej sa odohráva vo fiktívnom mužstve Miami Sharks.
+Jedna z nich sa týkala toho, že vďaka opozícii voči komunizmu podporoval pravicových diktátorov.
+Jeho knihy boli odstránené z verejných knižníc a bolo mu bránené vykonávať akékoľvek zárobkové povolanie.
+Jeho najvýznamnejším dielom je preklad Biblie do nemčiny.
+Jeho pôvod je predmetom mnohých vedeckých debát.
+Jeho ruka potajomky vkĺzla do čižmy.
+Jestvuje len jeden a jediný spôsob, ako sa zachrániť.
+Kasandra preto vyslala včielky popoludní na pole, aby nazbierali kukuricu.
 Katka si zaumienila, že Maja musí ísť do paláca s ňou.
-Keď sme prišli domov, povedal som im, aby išli do izby.
-Lavdima Lavdoshaja zaraďovali k príslušníkom konzervatívneho krídla.
-Lenže Jasper chcel peniaze, ktoré mu sľúbila za krádež šteniat.
-Lori ma nežiadala o schôdzku na konci sveta.
-Lúč svetla bol namierený na zrkadlo umiestnené vo vzdialenosti niekoľkých kilometrov.
-Maja s úžasom obdivovala jeho veľké krídla s červeným vzorom.
-Maja si zatiaľ hladkala boľavé plece.
-Mal obrovskú hlavu a ostré silné hryzadlá.
-Mal vysokú, štíhlu, ale svalnatú postavu a pophyboval sa s nesmiernou ľahkosťou.
-Malo by ísť o Benedikta, Cyrila, Metoda, Brigitu, Katarínu a Teréziu, všetko svätých.
-Mama by sa nepotešila, keby som sa správala podľa vlastných predstáv.
-Marx tu zdôrazňuje pojem odcudzenia.
-Mladí tancovali takmer v objatí a ja som musel chvíľu čakať.
-Možno moje postavy vedia hrať šach.
-Možno to bola tlmená ozvena nevedomia.
-Mravčia masérka Tina mu už polhodinu masírovala nohy.
-Musíš Veľkého brata milovať.
-My sme mŕtvi, im patrí budúcnosť.
-Má to vpísané do tváre.
-Na Aladina celkom zabudli.
-Na lúke pred stromom sa ozývalo funenie a nejasné hlasy.
-Na otca sa nepamätám.
-Najbližšie číslo časopisu Patmos pripravíme ku koncu školského roku.
-Najzaujímavejšie bolo sledovať Profesora večer.
-Namiesto toho som zašiel k predavačovi novín.
-Nanešťastie si Tekla zaumienila, že pri tejto príležitosti predvedie huslové sólo.
-Napriek tomu nerob unáhlené závery.
-Napriek týmto úžasným poznatkom vedy a techniky neexistuje zatiaľ žiadna definícia, čo je to život.
-Naviac každý mesiac prebieha súťaž o najlepšiu fotografiu.
-Nedal sa zastaviť, vraj si ju hneď musí vyskúšať.
-Netrvalo dlho a nad jaskynkou sa zachvel list, spod ktorého vyliezol prečudesný chrobák.
-Nevdojak som sa poobzeral, či neuvidím Háda.
-Nie je potrebné hľadať dôvod.
-Niekto z mojich niekdajších šéfov, vedúcich kádrového oddelenia alebo veliteľov na vojenských cvičeniach.
-Niektorí radikálnejší stúpenci hnutia priznávali, na rozdiel od katarov, právo kázať aj ženám.
-Nikto ho zatiaľ neuderil.
-Nikto sa mu nečuduje.
-Nimi sa budeme zaoberať podrobnejšie.
-Náklady na sociálnu solidaritu budú hradené z jasne pomenovaných zdrojov.
-Nález železného kľúča od visiaceho zámku mohol súvisieť s už spomenutou ochrannou funkciou.
-O niečo neskôr prišiel taxík.
-Obyvatelia Makovej lúky sa kvôli tej ľudskej stope naozaj pripravovali na evakuáciu.
-Od bohatších ľudí požaduje mierne vyššie príspevky ako pred jeho zavedením.
-Od malička mi bolo z každej strany vštepovaných niekoľko vecí.
-Okrem požičiavania si, zadovažoval si peniaze predávaním úradov, ba aj kardinálskych titulov.
-Omar prikývol a usmial sa.
-Opisuje ich neobyčajne presvedčivo, pútavo a s hlbokým porozumením.
-Opäť pomyslel na Katharine.
-Ospravedlnil som sa jej.
-Otec nezomrel na dajakú chorobu.
-Perzská ríša začala po svojej katastrofálnej porážke rýchlo upadať.
-Po hodine na mňa Chris čakal pred triedou.
-Po skončení napoleonských vojen vzniklo medzi Grékmi žijúcimi v emigrácii hnutie proti sultánovej vláde.
+Keby som ich mohla premeniť na chrobáky, obidvoch by som bez štipky milosrdenstva zabila.
+Keď Maja váhavo pokrútila hlavou, Petronila sa nahlas zasmiala.
+Keď som mal vši, nikam som necestoval, nechodieval som domov.
+Keďže šiel peši, trvalo mu to asi tri mesiace.
+Maja s Vilkom sedeli na lesnej čistine a vymýšľali si o nich príbehy.
+Maji sa to však nezdalo.
+Marga zomrela v posledných minútach decembra.
+Marginým svätcom bol taliansky spevák Gianni Morandi, mojím Angličan Tom Jones.
+Mauglí sa však stále tvrdohlavo držal stromčeka.
+Mauglí veselo poskakoval vedľa medveďa.
+Medzi prezidentské právomoci spadá aj menovanie sudcov.
+Moja rodina má rôzne priezviská: Križiak, Kosec rožkatý, ale najčastejšie nám hovoria Kútnik.
+Moji rodičia sa báli.
+Mravce roztiahli plachtu a razom všetko stíchlo.
+Musím zbaviť Margu myšlienky na smrť.
+Má pokojný, rozvážny hlas, dbá na každé slovo a tvári sa vážne.
+Môžeme ich pripraviť o existenciu.
+Na Námestí víťazstva bol Winston ešte pred stanoveným časom.
+Na chrbte cítil, ako ich zraky priťahuje jeho belasá uniforma.
+Na druhý deň som zistil, že ležím celkom oblečený na skladacej posteli.
+Na hlavnej stránke v pravom menu je ikona určená pre registráciu nového používateľa.
+Na môj zarazený pohľad odpovedala pozvaním: Ak túto sobotu nepôjdeš domov do Tirany, príď sem.
+Na plece mu zľahka doľahla čiasi ruka.
+Na samom začiatku sa mi prvá krásna tvár sveta zjavila v podobe mojej mamy.
+Na tretí raz sa s ohlušujúcim rachotom rozletela dokorán.
+Na všeobecné počudovanie sa prihlásil leňoch Vilko.
+Nakoniec ma chcela privítať.
+Namiesto toho som ho opäť poprosila, aby mi dovoliť dotknúť sa ich.
+Napokon sa mucha upokojila.
+Napokon sa naklonil k Maji.
+Napriek všetkému bol Aladin trochu sklamaný.
+Nastala chvíľa, aby som si oživil v pamäti tú ženu.
+Naši neurológovia pracujú na tom už teraz.
+Našla ho v novo poňatom úrade pápeža.
+Neskrývame však ani obavy a pochybnosti.
+Netúžil som prekladať Danteho Peklo.
+Nevešajte hlavu, sústreďte sa na podstatné záležitosti.
+Nik sa však nezastavil.
+O nej a o koníkovi nikto nič nevedel.
+Oblievala ma smrteľná hrôza a trepal som nohami zo všetkých síl.
+Obsah alkaloidov je jednou z vlastností, ktoré sa sledujú počas šľachtenia.
+Obvykle sú cennejšie mladšie a menšie lístky u špičky výhonku a pupeň.
+Od slečny Kasandry však vedela, že je to povolanie iba pre mravce.
+Odložila som knihu a otvorila zošit z angličtiny.
+Opantal ho pocit absolútnej bezmocnosti.
+Oproti nim bolo kino.
+Opäť ho pochytila temná panika.
+Otočil sa a prekvapene sa díval.
+Pila som, lebo som sa bála, povedala mi.
+Pinocchiovo prvé predstavenie malo obrovský úspech.
+Po chvíli štartujeme automat elektronických šípok.
 Pochopil som to, keď som prišiel na koniec schodišťa a stretol som suseda z prízemia.
-Pochádzala z drobnej slovenskej zemianskej rodiny.
-Pocitom, ktorý tam prevládal, bola číra zvedavosť.
-Pocítila prenikavú, pálčivú bolesť.
 Podľa legendy v kláštore žil mních, ktorý zhrešil.
-Pohreb bol na druhý deň.
-Ponášalo sa to na rovnicu o dvoch neznámych.
-Poprosil som ju, aby ma odprevadila domov.
-Posledný krok je vydanie evidenčného čísla auta.
-Potom Irma prerušila aj moje výpočty.
-Potom knihu zavrela a dievčatko pobozkala.
-Potom sa obrátila k bratom.
+Podľa mojich predstáv sa vracali do pekných domov s vyhrievanými bazénmi.
+Pomaly sa odplazil preč.
+Popoludnie už bolo znesiteľnejšie.
+Poskladali sme vlhkú deku, napchali ju do koša, ktorý sme pomaly uväzovali o korman.
+Potom oko zasa zatvorilo.
+Potom si ľahli spať.
 Pousmejú sa a zíde im na um moja prezývka.
-Povedal, že v Paríži prší.
-Povedala mi, že sa milujeme naposledy.
-Poďte Herta a Siracha, nastal čas bojovať!
-Presadni si na druhú stranu postele.
-Preto szabolcsská synoda schválila niekoľko kánonov, ktoré ich mali brániť pred takouto ujmou.
-Prichádzali a záhadne odchádzali ďalší väzni.
-Prichádzali tam, keď si ich predvolal Cerberus.
-Prioritami vlády v sociálnej oblasti je zníženie nezamestnanosti a zvýšenie efektívnosti sociálneho systému.
-Prišiel na to niekto iný: Zelené oči.
-Prišiel onedlho so stetoskopom v ruke.
-Prvé naozajstné husľové koncerty zložil Vivaldi a Bach.
-Prvý otras som zažila na fyzike.
-Rešpektovali ste otca bezvýhradne?
-Rovnako pri dodaní či vyzdvihnutí fotografií ste ušetrení od úmorného vyčkávania v rade.
-S višňovou vôňou tela.
-Sadli si na konár medzi šuštiace lístie topoľa.
-Sedeli sme pri stole oproti sebe.
-Si škvrna, ktorú treba zotrieť.
+Poviedka mala názov Prípad z praxe.
+Pozri aj: Kompletný zoznam lunárnych astronautov.
+Požiadavka primeraného vzdelania klerika nepotrebuje obšírnejší komentár.
+Pravdu povediac, nemala som to v úmysle.
+Preštudoval šachovú úlohu a rozostavil figúrky.
+Pri susedných stoloch ma počuli.
+Priplávala som ku kovovým schodíkom a s námahou som vystupovala von, keď ma striaslo.
+Prišla tam pred niekoľkými hodinami a niekoľko hodín sa zdráhala zatelefonovať mi.
+Program prehliadky nájdete tu.
+Prvýkrát počas celého výsluchu som sa mu pozrel do očí.
+Práve sa chystala roztiahnuť krídla a vzlietnuť, keď v tieni steny zbadala strážcu.
+Práve sme sa pomilovali.
+Režíruje ho holandský režisér Dick Maas.
+Rovnako prekvapujúco dobre vedela rozprávať bez pohybovania perami.
+Rozbehla som sa po rovine.
+Rozoberá problém skladania pohybov a prvý formuluje myšlienku relatívnosti pohybov.
+Roztočil som laso a chytil stonožku do slučky.
+Sebecký pocit, že sme opäť o čosi starší.
+Sedela som vedľa neho na vrchole Squaw Peaku a zmocnil sa ma pocit šťastia.
+Skĺzla som z dosky a ponorila sa.
 Sledoval ju v televízii vo svojom byte s výhľadom na Námestie svätého Petra.
-Slniečko hrialo, ľan schol a krtko zaspal.
-Správal sa, akoby sa nič nestalo.
-Stisla peniaze v ruke a odišla.
-Stráca svoj vidiecky a náboženský charakter a stáva sa mestskou a svetskou.
-Stále som mal pred sebou obraz ženy v medailóne.
-Sultán sa spokojne usmial.
-Svojho času som ich spomínal pri popisovaní nosenia fotografickej tašky na ruksaku.
-Svätoštefanská legislácia predpokladá, že veriaci budú v nedeľu chodiť do kostola.
-Sú to naše Vianoce.
-Takto sa pre mňa začal dvojtvárny život.
-Takéto neodborné opravy boli príčinou takmer každodenných mrzutostí.
-Takže väčšina účastníkov oslavy si nemohla uvedomiť súvislosti.
-To vysvetlila Del Ponteová Chorvátom, keď v pondelok na pozvanie premiéra prišla do Záhrebu.
-Traja ďalší ortodoxní biskupi boli tiež popravení.
-Tá správa bola jasná: jej telo túži po mojom tele.
-Tá žena patrí niekomu inému a ja som strašidlo.
-Túto reputáciu je možné napraviť iba presadením iného mena.
-Tým výrazne prispeli ku vzniku učenia o transsubstanciácii.
+Slávnostne, s nádejou v lepšiu budúcnosť.
+Smiali sme sa, až sme lapali dych, a držali sa za ruky.
+Soni mi to obyčajne nedovoľovala bez prezervatívu.
+Spočiatku ma táto hra bavila.
+Spôsob jej domestikácie je jednou z najväčších záhad genetiky.
+Stredný vchod, prvé poschodie vpravo...
+Strčil som tam aj fľašu so zvyškom vodky Smirnoff.
+Stál tam v otrhaných šatách, aké nosieval, keď sa túlal po uliciach.
+Súčasne výbojmi na východ vznikla Billungská marka.
+Tam Vám vydajú slovenský technický preukaz.
+Ten, ktorý pod jagavosť tém hodnú bestsellerov rozostavil pasce, v ktorých uviazol sám.
+Tento jav sa nazýva kontinentálny drift.
+Tieto neskôr umožnili vznik atómov vodíku a hélia.
+Tieto zníženia boli dočasné, avšak Bush požiadal Kongres, aby sa stali stálymi.
+Tlaková výš sa z Poľska presunie nad Ukrajinu.
+To sú moji rodičia, povedala.
+To, čo videl, ho rozzúrilo.
+Trvalo to len chvíľu.
+Tuším mi to lichotilo.
+Tvoj biceps by som obopol palcom a ukazovákom.
+Tvoja teória je veľmi vyumelkovaná.
+Určený čas a meno kina mi utkveli v mozgu.
 Uveličene sa obzerala okolo seba.
-Učili sa poznávať všetky jesenné farby kvetov a každé ráno kontrolovali na teplomeri teplotu.
+Uveďme jeden príklad za všetky.
 Už nebežal, ani nejasal.
-Už som ho niekde počul.
-Už vedela, na čo ho Barbie potrebuje.
-V jeden z tých dní som sa vrátil k svojmu pracovnému stolu.
-V listoch oznamovali rodine svoje celoživotné rozhodnutie.
-V mnohých prípadoch to zaberie.
-V mysli mu naskočila O 'Brienova tvár, aj keď ju nevyvolala nijaká konkrétna asociácia.
-V poslednom roku opustil štúdium medicíny a začal sa naplno venovať matematike, astronómii a fyzike.
-V prijímacej sieni to vyzeralo, akoby sa tadiaľ prehnala búrka.
-V súlade s plánom pritom posilili svoj útvar po krídlach šíku.
-V takýchto mrákotách zaznel v ktoromsi kúte môjho mozgu pohrebný motív vzdialenej trúby.
-V takýchto veciach bol Winston majster.
-V takýto večer však treba prísť skôr a obsadiť si stôl.
-V temnej miestnosti blikalo iba svetlo sviec.
-V ten deň, keď som sa prebudila chorá, som sledovala z obloka návrat osadenstva vily.
-V tú nedeľu básne vyšli.
+V chodbe páchla varená kapusta a staré handrové rohožky.
+V istom zmysle to bol začiatok mojej manželskej nevery.
+V mysli mu mimovoľne naskočila ďalšia spomienka.
+V polovici minulého storočia ich slávny albánsky agrárny proletariát pripravil o všetko bohatstvo.
+V takom prípade som vedel, čo mi povedia.
+V tej chvíli mi bolo všetko jasné, vedela som, v čom je problém.
+V tomto omámení som si spomenul na niečo zvláštne, čo som kdesi čítal alebo počul.
 V šere som vybrala deku a pozakrývala ju.
-Vedela, že nemôže strácať čas.
-Velením týchto vojsk poveril bývalých dôstojníkov Nového poriadku, čo rozhorčilo reakcionárov.
-Veru, Ferdo sa ocitol v peknej kaši.
-Veľmi dobre som vedel, že má pravdu.
-Vláda prehodnotí platné znenie zákona o sociálnom poistení ešte pred nadobudnutím jeho účinnosti.
-Vláda pripraví koncepciu legislatívnych opatrení a ekonomickú stratégiu pre digitalizáciu televízneho a rozhlasového vysielania.
-Vláda zdokonalí transparentný systém financovania cirkví a náboženských spoločností.
+Večer sa zakutral pod perinu a sníval o akrobatoch.
+Veď ty si biely ani krieda. Čo ti je?
+Vidím niekoho veľkého a modrého.
+Vlak bol plný proletov so sviatočnou náladou, ktorú v každom vyvolávalo letné počasie.
+Vnútri bolo teplúčko a sucho a voňali tam hríby.
+Vo svojich snahách o zachovanie čistoty viery sa opieral väčšinou o inkvizíciu.
 Vo svätoštefanských zákonoch je prítomná už spomínaná kombinovaná sankcia za tento zločin.
+Vrhol pohľad na ciferník.
 Vtedy sa Profesor opäť púšťal do práce.
-Vystrela k nemu zdravú ruku a on jej pomohol na nohy.
-Vyšiel som z obchodu.
-Všetko v Pythone je objekt vrátane tried, funkcií, čísel a modulov.
-Všetkých, ktorí tam bývali, stihlo nešťastie.
-Z takýchto listín je zaujímavý predovšetkým nález, datovaný zhruba polovicou trinásteho storočia.
+Vtedy som sa dozvedela len toľko, že mi zomrel otec.
+Vtom sa mu zlatisté oči rozžiarili.
+Vtom sa ozval srdcervúci výkrik.
+Vtom sa v temnici zjavili dobré víly.
+Vtom zbadal Aladin pred sebou jasnovidca.
+Vybavím to rýchlo a hneď zaspím dobrým spánkom.
+Vyhol som sa jej, pretože som rýchlo stratil naivnosť, túto vznešenú a krásnu vlastnosť.
+Vyspevovali sme odrhovačky, občas sme lúštili krížovky alebo sa hrali slovné hry.
+Vytrhla som Blythe fotoaparát a odfotila som ich.
+Väčšinou sedávame na okne za záclonou alebo v kúte izby a sledujeme ho.
+Vôbec som im neprotirečil, postupoval som podľa inej taktiky.
+Werfelovo dielo je veľmi obsiahle, obsahuje romány, kratšie prozaické diela, drámy aj básne.
+Winston i Syme postrčili svoje podnosy k okienku.
+Z jeho úvah vyprchal napoly príjemný pocit.
 Z tohto hľadiska bol Lavdim Lavdoshaj najnevyspytateľnejším človekom, akého som kedy poznal.
-Zahriatím sa vnútro roztavilo.
-Zasadanie otvoril a viedol predsedajúci zborový farár brat Bakalár.
-Zasiahnutý netvor sa zmietal od bolesti a zletel zo skaly.
-Zazrel bielko okolo dúhoviek Júliiných očí.
-Začal ma trápiť komplex impotentnosti.
-Zbadal dolu Šer Chána.
-Zišla o ďalšie dva schody.
-Znehybnel som, ležiac na boku: to vzlykala Marga.
-Zrazu si Aladin uvedomil, že naňho so záujmom hľadí vysoký, vážny a trochu zavalitý mladík.
-Zvieratká odpočívali pred svojimi príbytkami, večerali a popíjali púpavovú šťavu od cikád.
-Zvončeky už hlásili, že sa blíži nepriateľ.
-Človeka to bohvieako nezaujímalo, popíjal z pohára a škriabal na papier tie svoje znaky.
-Ďalšia balkánska cesta Carly Q Ponteovej vedie do Belehradu.
-Žiaľ, bol priťažký, lebo maškrtil kandizované datle.
+Z veľkej miery jeho postoje vysvetľovala manželka Laura.
+Zakrivenosť jeho chrbtice bola ohromujúca.
+Zakrátko na to prišiel.
+Zaujímavá nie je ani smrť otca mojej mamy, ani smrť môjho otca.
+Zavalíme ľan kameňom, aby ostal vo vode.
+Zažal fakľu a vysadol na koňa.
+Zbadala som jej prekvapený výraz.
+Zdvihli sa obrovitánske vlny.
+Zemská kôra nadobudla vlastnosti dnešnej zemskej kôry.
+Zhodil ma na trávu a veľmi dlho sme sa bozkávali.
+Zodvihol pohár a opäť vystrel ramená.
+Zrazu sa zachvela zem a dievčatko skoro spadlo.
+Zároveň navrhne zákonné riešenie ochrany práv detí.
+Zároveň so zrušením janičiarskych zborov boli zrušené aj zvyky feudálnej jazdy, sipáhijov.
+Častý pobyt na mori podnietil jeho záujem o oceány a aspekty hydrosféry.
+Čierne diery by mohli prirodzene vzniknúť.
+Človek očakával, že ho zabijú.
+Čo to tu smrdí?
+Ľudská postava vcelku s kniežacou čiapkou, alebo korunou držiacou atribúty moci.
+Šer Chán ich počúval zo svojho úkrytu z kroví.
+Žalúzie na oknách boli spustené.

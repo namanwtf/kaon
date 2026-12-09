@@ -4,303 +4,303 @@
 # Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
 # Universal Dependencies treebanks (the '# text' lines), github.com/UniversalDependencies/<treebank> at the commits in
 # tools/dicts/fetch_ngrams.py, CC BY-SA 4.0 (UD_Finnish-FTB: CC BY 4.0); credit in tools/dicts/ngrams/README.md.
-Ali bi ga hotel videti?
 Ali ga lahko premagate?
-Ali mu boš dovolil, da z menoj govori na takšen način?
-Ali tega ne veš?
-Ampak kaj lahko storim?
-Blato lahko umaže dragulj, ne more pa ga spremeniti v blato.
-Bolje je dvakrat vprašati, kot enkrat preslišati.
-Bolje je, da se rodimo srečni kot bogati.
-Boljši danes kos kakor jutri gos.
-Brez muje se še čevelj ne obuje.
-Dan se po jutru pozna.
-Delo je najboljša prikuha starosti.
-Denar v mošnjičku bo zmeraj v modi.
-Dobro storiti, pa ne okrog zvoniti.
-Drevesu okrepiš korenine, če mu odrežeš kilave veje.
-Ema je videla meduzo.
+Ali se lahko spremeni?
+Ampak povedal si ji, da sem se zlagal.
+Bil je velik neuspeh.
+Bog je edino bitje, ki vlada, ne da bi mu bilo treba obstajati.
+Brez ljubezni je življenje živa smrt.
+Brezdelnost uči slabo delati.
+Da, bolje je počakati in upati.
+Dal si mi le razlago.
+Domače perilo naj se doma pere.
+Druga ženska ga je udarila v glavo.
 En dan poučuje drugega.
-Graja je podobna vetru: če je ne vidimo, jo čutimo.
+Eno pokvarjeno jajce pokvari celo peko.
+Godalni kvartet fizikov potrebuje novega čelista.
+Gospod Roblek bo prišel pravočasno.
 Grem iskat moje dleto.
-Hrast je močan in daje tudi senco.
-Hudič naj ga vzame!
-Hudo je biti priklenjen, pa čeprav z zlato verigo.
-Hvala, to pa je zelo pozorno.
-Imaš prav, lahko počaka do jutra.
-Imel sem se lepo.
-Imeli smo le en ščepec soli v celi juhi.
-Imeli smo nekaj okusnih jabolk s karamelo.
-Ja, slišala si me.
-Ja, tako bi lahko bilo.
-Janez je svetovni teniški igralec.
+Hej, Leonard, ali imaš sekundo časa?
+Hiša ti lahko nadomesti ves svet, ves svet pa ne tvoje hiše.
+Hiše so zgrajene iz rdečih glinenih opek.
+Hočeš, da to storim?
+Ima pameten način nošenja oblačil.
+Imam seznam kandidatov, ki vas lahko zamenjajo.
+Imate kakšno sredstvo za lase?
+In kaj je rekla?
+Iz te moke ne bo kruha.
+Izberete lahko med da ali ne.
+Ja, to je pravo mesto.
+Jaz vidim samo morje, nič posebnega.
 Je vesela, ker se z nekom videvam?
-Jezik nima nog, pa vendar marsikoga brcne.
-Jutri grem v Nemčijo.
-Kadar prožiš puščico resnico, namoči njeno konico v med.
-Kaj boš naredil gospod?
-Kaj je to pomenilo?
-Kaj naj mu povem?
-Kako bi ga naj vzel?
-Kako dolgo pa bo ostal tukaj?
-Kako si to naredil?
-Kdo bi pa v tem primeru bil kontrolna skupina?
-Kdor se doma poniža, ga na tujem pohodijo.
+Joško je našel telefon.
+Jurij nam je povedal, da naj prinesemo dodatne jagode.
+Kaj je narobe s tabo?
+Kaj je z mano?
+Kako dolgo boš odsoten?
+Kako lahko vemo, da so videli njegovo hišo?
+Kako ve, da sva bila midva?
+Kar ne pride od srca, ne seže do srca.
+Kdaj bo vlak danes prispel?
+Kdor ima smodnik, strelja.
+Kdor ravna v jezi, stopa v vihar z razpetimi jadri.
 Kdor se nad starši jezi, tega sreča samo duši.
-Kdor se za tele pravda, kravo zapravi.
-Kdor veliko govori, veliko ve ali pa veliko laže.
-Kdor živi brez upanja, ne ve, kaj je radost.
-Kje je tvoj oče?
-Ko bosta dosegla naravno točko zaustavljanja se bi rad z vama pogovoril.
-Ko govoriš, morajo biti tvoje besede boljše od molka.
-Kratek rez je pogosto za take stvari prekratek.
-Kratka pamet ima dolg jezik.
-Kupec mora biti zelo pozoren na končno ceno nakupa.
+Kdor vstane pozno, mora delati ves dan.
+Kdor zna lajati, mu ni treba znati govoriti.
+Kdor želi vrtnico sprejeti, mora sprejemati tudi trnje.
+Kje je Cilka pustila ključe?
+Ko citre najlepše pojejo, poči struna.
+Kovino se spozna v ognju, človeka v vinu.
+Lahko igraš tudi rusko ruleto z navadnim revolverjem.
+Lažni prijatelji so slabši od odprtih sovražnikov.
 Leopard ne spremeni svojih madežev.
-Ljubezen se pri moškemu začne v očeh, pri ženski v ušesu.
-Marjana je obšel velik strah.
-Materinska ljubezen se ne stara.
-Medeninasta cev je obkrožala visoko steno.
-Mislil sem, da boste z njimi zadovoljni.
-Mislim, da imam manjši pretres.
-Mlada mačka je skotila mladiče.
-Moj stric je bil sadjar.
-Na moji tabli ni nobenih nepravilnih enačb.
-Na starem ognjišču rado gori.
-Najbolj prazen je tisti, ki je samega sebe poln.
-Najbolje pišem s črnim kulijem.
-Navajen sem na to.
-Načrtujemo obisk Velikega kanjona.
-Ne bo vam škodovalo.
-Ne bojim se te.
-Ne moreš vlomiti sredi noči in začeti pospravljati.
-Ne vem. Povej ji, da sem bolan.
-Ne vemo, kaj imamo, dokler ne izgubimo.
-Ni bolj praznega človeka, kot je tisti, ki je sam sebe poln.
-Niti najmanj se ne veselim.
-Nič se mi ni zgodilo.
-Obesite kozarce na obe veji.
-Od vsake klevete nekaj ostane.
-Odpravljaš se torej na pot?
-Otroci v juniju skoraj nič niso v šoli.
-Oznaka M se uporablja za moške.
-Oči so prvi sel ljubezni.
-Paket je označen kot zastarel.
-Poglej, mama je dodala še spominsko kartico.
-Pogrešaš kaj svoje starše?
-Poljubljali so se kar na dvorišču.
-Poslal bom nekaj pošte svoji družini.
-Poslal je fanta, da je opravil nalogo.
-Prazen žakelj ne stoji pokonci.
-Prepričan sem, da Cene ni strahopetec.
-Pri prejšnjem sosedu te to ni motilo.
-Pripombe so me vodile v divji lov.
-Pripravi se in streljaj.
-Prišlo bo torej pohištvo?
-Prosim, ne hranite rac!
-Rakuni so tudi sesalci.
+Lima je glavno mesto Peruja.
+Ljubezen je cvet, ki v zakonu prinaša plodove.
+Ljubezni in rdečega nosu ne moreš skriti.
+Ljubimec je ljubosumen na ljubimca, ne na moža.
+Malih črk pri branju ne vidim.
+Mladost mine, ko cvet izgine.
+Moj brat Evgen je padel s kolesa.
+Moja žena je rodila otroka prejšnji teden.
+Moje potovanje v Belgijo je bilo katastrofalno.
+Morala sva poslati nekaj pisem.
+Na nizkega osla se lahko vsakdo povzpne.
+Najdragocenejši so tisti prijatelji, ki jih ne poznamo.
+Navedeni so v izvirni obliki.
+Ne bodi tako neumen!
+Ne daj znati kmetu, da se štruklji jedo s sirom.
+Ne išči sreče v oblakih; skloni se in jo poberi!
+Ne pozabi na moški vzorec za plešavost.
+Nedelja mi ne ustreza.
+Nekaj te moram vprašati.
+Nekateri ljudje želijo jesti morske galebe, drugi pa ne.
+Nekoč je bila neka resnica, a jo je rja požrla.
+Neuporabna so kot vrata na podmornici.
+Ni pogledal gor, gledal je dol.
+Niso vsi srečni, ki imajo srečo.
+Njegov širok nasmeh je zaslužil veliko prijateljev.
+O moj bog, ubili so papeža!
+Ob nakupu podcenjuje, po nakupu precenjuje.
+Občudujemo in ljubimo dober kruh.
+Odpadli cvet se ne vrne več na vejo.
+Oglejte si plavajoči dnevnik v široki reki.
+Oh, kaj pa vem!
+Osel gre samo enkrat na led.
+Ovce je peljal domov s pomočjo psa.
+Oče skopuh, sin goljuf.
+Papirnica je polna papirja.
+Pes je zmečkal svoj rep.
+Pisarniška barva je bila dolgočasnega odtenka.
+Pol kg sladkorja stane več kot deset jajc.
+Poskusite popraviti to razpoko z lepilom.
+Poznamo začetek, poznamo konec, sredina pa je neznanka.
+Počakal bom v avtu.
+Prejšnji teden smo obiskali semensko banko.
+Prepričan sem, da je svet raven.
+Pri tem se je neprijetno smejal.
+Pri ženi iščemo vrline, pri ljubici lepoto.
+Prijateljstvo je bilo na svetu pred trgovino.
+Primarna tuljava ima petdeset obratov.
+Priznam, da prostor izgleda lepo.
+Rabljen plug se sveti, stoječa voda zaudarja.
+Rad imam filme, a raje imam karikature.
+Redek obisk prijateljstvo poveča.
 Reko merimo s palico, ljudi po besedah.
-Se vam je to res zgodilo?
-Sestra Petra je stala sredi sobe.
-Seveda, takoj bom nazaj.
+Resnica je grenčica, ki je ne smemo ponuditi brez sladkorja.
+Resnica je kot olje: zmeraj priplava na vrh.
+Samo neumni je vedno zadovoljen s seboj.
 Si lahko sposodim nekaj tvojih risank?
-Si prepričan, da nočeš na urgenco?
-Sovražni sreči pokaži nasmejan obraz.
-Spomin je zaklad uma.
-Sreča je kakor čaša; bolj je svetla, bolj je krhka.
-Stara zmota ima več prijateljev kot nova resnica.
-Ta del je resničen.
-Ta izjava je popolnoma napačna.
-Tega sem se bal.
-Temen lonček je visel v sprednji omari.
-Težje je roko zganiti kot jezik.
-Težki pacienti se zelo radi pritožijo.
-Ti si to naredila?
-To je bila seveda metafora.
-To je moja žena zbrana družba.
-To je nesprejemljivo, nekaj moramo storiti!
-To je prefinjen mehanski sistem!
-To je vse, kar vem.
-To naredimo v kronološkem vrstnem redu.
-To sploh ni stanovanje.
-Tudi najslabši od njih bi premagal tvoj nizek rezultat.
-Umrl je kralj Matjaž!
-Utopljen človek se ne bo dvignil na površje.
-V sodu vina se skriva kup čudes.
-Vedno sem hotel potovati po svetu.
-Veliko zgodbe ima smisel, nekaj pa vendarle ne.
-Vendar pa mislim, da to ni nemogoče.
-Veš, kaj naredimo s takimi?
-Vilic sicer nikoli ne dajo v usta.
+Sila se rada s silo stepe.
+Sreča je prava potepenka; nikoli ne ostane pri enem samem človeku.
+Srečala sta se pod peskom.
+Starih šeg ne vseh zatreti, novih pa ne vseh sprejeti.
+Ste vedeli, da so januarja zaprti?
+Strasti, ki polnijo mošnjo, praznijo srce.
+Sva intelektualna potomca Arhimeda.
+Ta je bila moja najljubša!
+Ta svetilka je zelo lepa.
+To je neugoden položaj.
+To ti je bimbo, ki se prehitro pelje iz Maribora v Ljubljano.
+Toda kakšna je uporaba govorjenja?
+Tudi najpametnejša mačka zaman išče miši tam, kjer jih ni.
+Tuja šega domačo zbega.
+Uporabite svinčnik, da napišete prvi osnutek.
+V aprilu bomo obiskali muzej.
+V jezeru so našli potapljača.
+V oktobru burja, mraz, januarja sončen čas.
+V tujini je človeku od vsega najljubša domovina.
+V četrtek sem jih izgubil.
+V šoli se je naučil plavati.
+Velik moker madež je bil na ovalni preprogi.
+Velike bolečine so neme.
+Videl ji je solze v očeh.
+Vojna prinese hitro škodo in pozno korist.
+Vola primeš za roge, človeka za besedo.
 Vsak lončar svoje lonce hvali.
-Vsak ptič meni, da ima najlepše gnezdo.
-Vstal je, da bi splezal na drevo.
-Všeč mi je tvoj klobuk.
-Z jezikom lahko ves svet preorješ, z rokami pa le krpo zemlje.
-Zamuda je tako dobra, kot je dober človek.
-Zavist je sama najhujša kazen zavistnežu.
-Zlo se te ne izogiba, ti izogibaj se zla.
-Znano zdravilo za nespečnost je, vdiranje v sosedovo stanovanje.
-Čakala je na mojem sprednjem travniku.
+Vsaka pesem se enkrat izpoje.
+Vsi vedo, čemu bi se lagal?
+Zakaj je to pomembno?
+Zate to ni nič novega.
+Zdravo, moje ime je Brenda.
+Zlahka pridobljeno bogastvo otroci malokdaj uživajo.
+Zločinec praznuje svoje zmagoslavje.
+Čas zaceli vse rane.
 Če dolgo sekaš, mora pasti tudi najdebelejši hrast.
-Če ne tvegaš, ne uspeš.
-Če se vedeš kot ovca, te bo volk požrl.
-Če si bogat, si vsem trn v peti.
-Če v svoji sreči visoko prilezeš, lahko tudi globoko padeš.
-Česar je polno srce, rado iz ust gre.
-Čisti pudri imajo malo nečistoč.
-Čistost je lepa čednost.
-Še en korak in ledena plošča bo počila.
-Šla je v park, da bi posnela nekaj posnetkov.
-Študent je strmel in molčal.
-Življenje je dober učitelj, ki si zasluži tudi dobro plačilo.
-Al Kidan leži v nizki globeli, kamor občasne poplave prinašajo tudi pesek iz Perzijskega zaliva.
-Ali so praljudje vedeli več kot Klaus z naslovnice?
-Antibiotiki ne učinkujejo proti virusnim okužbam oziroma virusom, ki povzročajo navadni prehlad.
-Anuša je namreč hindujsko ime ene od najsvetlejših zvezd na nebu.
-Barica se močno kuja.
-Besede je uporabljala skoraj tako, kakor da jih oblikuje.
+Če hočeš izgubiti prijatelja, mu posodi denar.
+Čez sedem let vse prav pride.
+Čigar kruh jem, tega pesem pojem.
+Človek je vaba za človeka.
+Še vedno ne govoriš z mano?
+Šel sem v Tokio pred nekaj leti.
+Žice je treba pokriti z gumo.
+Življenje je kot blisk; oba hitro mineta.
+Alan Greenspan, predsednik Zveznih rezerv, na ta načrt gleda pesimistično.
+Andreji je kupila rokavice s prsti.
+Bil je kurator prve monografske razstave o knjižnici Zamoyski.
 Bilo je precej strašljivo.
-Bolj verjetno je, da je to dan, ko je bil pokopan.
-Celo graničarjem se ni dalo več stražiti.
-Charlotte se spomni, da je materi pred smrtjo obljubila, da se bo poročila z Albertom.
-Cox je popravil precej teh napak in na novo napisal omrežni podsistem.
-Dajte mu vedeti, da je pomembno postavljati blagor drugih pred svoj blagor.
-Donavska komisija se je odločila uničiti dva stebra, ki sta ovirala plovbo.
-Dvaindvajset jih je imel, ko se je odpravil nazaj domov, onkraj ...
-Dve leti pozneje je v preobleki pobegnil iz Pariza.
-Enota dolžine je izražena relativno ali absolutno.
-Frekvenca dihanja se meri s številom vdihov na minuto.
-Hrano po navadi pojedo na tleh.
-In kaj lahko iz nje razberemo?
-In prav ker njena trdnost popušča, je treba govoriti o tem.
-In to je tisto, kar naredi porod lažji, izkušnjo pa lepo.
-Iz lupine izdolbite meso, nato ga pretlačite in kašo nanesite na roke, podlakti in komolce.
-Iztrga se iz letargije in vzdigne slušalko.
-Ja, tam, tam zgoraj!
-Ja, to je nekaj nepojmljivega, ljudje, tukaj ste pa dvolični.
-Jezusa snamejo s križa in ga pokopljejo.
-Kadar pride v tem procesu do motnje, izbruhne smrtna bolezen.
-Kako dolgo je trajalo razmerje s tisto sestro?
-Kako vam je uspelo zbrati pomoč za žrtve vojne?
-Kar pomeni, da je prepuščena presoja tako lahko tudi drugim interesom, ne vselej gospodarskim.
+Bilo je prvič, da so ga povabili na praznovanje cesarjevega rojstnega dne.
+Bojim se, da je tistega sončnega poletnega dne v Srebrenici umiralo na stotine nedolžnih ljudi.
+Bruno , na svidenje , lahko greste , ja , ja , ja .
+Celo po zidovih sem videla žene in otroke.
+ChemSpider je podatkovna zbirka kemikalij, ki je v lasti Kraljeve kemijske družbe.
+Da imate visoko vročino.
+Dekle je ob vzvratni vožnji začelo vpiti, da bi jo utišal, sem prijel nož.
+Dolgo sem ležal buden in premišljeval o tej zadevi.
+Dva dni pozneje, ko je taval po zagrebških ulicah, je srečal svojega starega profesorja arheologije.
+Enostaven in brezplačen dostop do podatkov pospešuje njihovo inovativno uporabo in gospodarski potencial.
+Ful dosti kasirajo za uro ali pa za pol ure .
+Gre za paviljonski čebelnjak s panji tipa neiseer, ki jih čebelarji že dolgo ne poznajo.
+Hana je le mignila s prstom in trojka je takoj blokirala izhod iz hlevčka.
+Igarka , kje pa je to mesto ?
+Igralec lahko izbira, kot kdo želi igrati.
+In kako je s požrešnostjo?
+Isaac Newton je trdil, da je svetloba sestavljena iz številnih majhnih delcev.
+Ivanica , Srbija .
+Izrael in Vatikan sta vzpostavila diplomatske stike.
+Jaz te bom zagovarjala, ker si nedolžna.
+Jugoslovanski narodi so izšli iz hladne vojne brez skupne identitete.
+Kadar so dovoljena večja tveganja kupca, se lahko uporabijo tudi nižji nivoji.
+Kakšno je vaše mnenje o tem?
 Kar tako, da malo razbijemo sivino razvoja mobilnikov na tej strani oceana.
-Ker njegovo ravnanje nasprotuje predpisom, pravimo da je protipravno.
-Ko pride čas treh dobrih mož, tedaj so trgovine navadno že izropane.
+Kazalo je, da bodo drug z drugim lepo shajali.
+Kitajska tradicionalna medicina uporablja še vonjanje in okušanje.
 Koliko iskanja in koliko dela je šlo v nič!
-Končno je bil odpuščen iz državne službe.
-Kot primer si oglejmo, kako nekoga s pomočjo spleta naučimo delati sir.
-Kot tak ni nekaj, kar se zgodi v praznem prostoru.
-Le rahel košček neba ju je zares ločeval.
-Limbarska gora nad Moravčami je za številne obiskovalce vedno bolj priljubljena izletniška točka.
-Mala Prometeja, ki je dobila ime po Prometeju.
-Med drugo svetovno vojno je bil Port Vila ameriško in avstralsko letalsko oporišče.
+Kritični so tudi do vladajočih strank, ki naj bi le ohranjale status quo.
+Leta so tekla, najino otroštvo je minilo, mati je umrla, midva pa sva se starala.
+Mali Oliver Neuville je nemški reprezentanci priigral četrtfinale.
+Maribor bo v tretjem krogu kvalifikacij igral s francoskim Lyonom.
 Med koncerti bodo razglasili rezultate tekmovanj in najboljšim podelili nagrade.
-Med ljudmi so se širile govorice.
-Megan je pogledala proti Molly, ta pa je zmignila z rameni.
+Medtem se je vrnilo še več mož.
 Merila zadovoljstva kupca so zelo različna.
-Mesto je takrat najlepše.
-Modre čelade so naša kapitulacija.
-Molčanje starcev, ki žalujejo pred hišo pokojnega, je zagotovo starodavno.
-Morda malce predrzno, a Lorcove verze si je vredno izposoditi za opredelitev zelene Ljubljane.
-Moškim je vstop dovoljen šele po polnoči.
-Na brniškem letališču ga je z vojaškimi častmi sprejel gostitelj, predsednik slovenske vlade Janez Drnovšek.
-Na dan varčevalcev, ki je hkrati tudi dan reformacije, ste šli v Puconcih k maši.
-Na zaslonu je bila panorama Manhattna.
-Najbolj pogosto uporabljen sistem za razvrščanje težavnosti krupa je Westleyjeva lestvica.
-Nakup revije ni pogoj za sodelovanje v nagradni igri.
-Napotili sva se naprej proti novi trgovini.
-Nekaj danes že legendarnih vicev preberem naglas tudi P.
-Nekateri so pri krajanih naleteli na več, drugi na manj odobravanja.
-Nemara zato, da je iz grenkih izkušenj pozneje nastala genialna poezija?
-Nenadoma je njegova mati doumela, o čem govori.
-Nikar ne govori takih neumnosti, stric Tom, mu je odvrnila Trish.
-Nikoli ni bilo toliko socialno patoloških pojavov kot danes.
-Nič se ni zganilo za njim.
-Njegov delovni čas se ne konča, ko se trgovina zapre.
-Njeni orožji sta preračunljivost in obzirnost.
-Ob nedavnem obračunu z bikom v areni v Valenciji je naredil napako.
-Ob tem dodajmo še to, da je svoje poslanstvo v Olimpiji končal tudi Mladen Rudonja.
-Oba s Primožem sva bolj zrela, on tudi kot tekmovalec.
-Od njegove zasnove in modeliranja prek kodiranja in razhroščevanja do distribucije in vzdrževanja.
-Od vampirizma do satanizma.
-Odkar je veliki beli morski pes postal slaven, ga neusmiljeno lovijo.
-Oranje se prilagodi globini živice.
-Očitno so ocenili, da je grožnja svetovne gospodarske recesije že mimo.
-Pa poiščimo argumente za trditve obeh strani in jih med seboj primerjajmo.
-Pa vendar ju ni, obstaja le subjektiven pogled.
-Pobočje je bilo čedalje bolj strmo.
-Poleg vsega seveda tudi zaradi velikih stroškov.
-Poravnavo so včeraj na upravni enoti Ljubljana Bežigrad podpisali predstavniki nadškofije in Gospodarskega razstavišča.
-Postavil ga bo na mizo ob izredni slovesnosti.
-Pot k psihiatru je za nekatere nepremostljiva ovira.
-Pravzaprav že kar leteti na preprogah.
-Preden začnete načrtovati nosečnost, začnite zdravo jesti in čistiti toksine iz telesa.
-Prevozniki nižajo stroške amortizacije, zato je zaznati zastarelost voznega parka.
-Pri nas je to dokaj izkrivljen pojem, ki ne pove prav dosti.
-Pri tem moram izpostaviti odgovornost za opravljeno oziroma neopravljeno delo.
-Pri tem se posvetujte z zdravnikom.
-Prišlo je do spremembe duha v umetniških skupnostih.
-Prodaja plošče je bila povprečna in njihove glasbe radijske postaje niso hotele predvajati.
-Različne nacionalnosti so živele skupaj pod diktaturo.
-Razpošiljanje sem že naročila.
-Rekel si, da si se začel zdraviti ob začetku letošnjega koledarskega leta.
-Resnično grozen hotel v še bolj groznem umetniškem filmu Jima Jarmuscha.
-Rešena je ruskega varuštva.
-S preprečevanjem neredov se je morala ukvarjati tudi policija v mehiškem glavnem mestu.
-Samo pomislite, koliko sejemskih hiš je ob neposredni bližini naših meja!
-Se mi je samo zdelo ali pa sem vse to že nekje videla?
-Sicer pa se bomo o določbah o stavki s sindikati še temeljito pogovarjali.
-Sicer pa so policisti mnenja, da z represivno preventivnimi akcijami dosegajo le začasne rezultate.
-Sikboj začne govort potihem.
-Sive lase ljudem in tudi predsedniku dela tako imenovani načrt ekološke sanacije.
+Mladi gasilci so prav željni vaj.
+Motijo nas samo posledice prenaseljene zgradbe in vzporedne kriminalne dejavnosti!
+Motnje srčnega ritma nastanejo zaradi nepravilnosti v delovanju prevodnega sistema srca.
+Muzej je imel prve razstavne in delovne prostore v Žleznikarjevi hiši na slovenjegraškem Trgu svobode.
+Na ogled so preša, panji, točila, koši za čebele, vosek itd.
+Na splošno velja, da nosečnost naj ne bi vplivala na dolgotrajno delovno nezmožnost.
+Nacionalni program predvideva tudi priprave programov na lokalni ravni.
+Nagrade niso prenosljive in jih ni mogoče zamenjati za gotovino ali drugo blago.
+Naj posameznik in posameznica ravnata tako ali drugače, vsakič reproducirata suplementacijski institucionalni proces.
+Najpomembnejši predmeti samostanske zakladnice so razstavljeni v cerkvi sv. Dimitrija.
+Namočite halogo za dve minuti.
+Naslednji dan se je Vatanen z zajčkom napotil v heinolsko banko.
+Nato pa pogovor pretrga poltiho ječanje, ki se vse bolj bliža.
+Nekaj vikendov je preživel z mamo.
+Nekateri brskalniki Mailto URLjev ne podpirajo in ob izbiri tovrstne povezave javijo napako.
+Nič lažjo, kot jo s seboj vlačijo pravi marinci.
+Njegov psihični status deluje iz dveh nasprotujočih si možnosti: iz ljubezni ali iz sovraštva.
+Njen vpliv na moža je bil velik in na splošno koristen.
+Njihovo zakonsko nezvestobo iz Kartuma uvožena lokalna oblast kaznuje z usmrtitvijo.
+Ob prihodnjem zagonu se znajdemo v natanko takem okolju, kot smo ga zapustili.
+Obrnem se k njemu.
+Od srca se mi je odvalil tono težak kamen.
+Omenjeni problem z dostopom brez avtomobila občutijo tudi drugi stanovalci ulice, ne le Jesenšek.
+Opravljal je tudi različne diplomatske naloge.
+Ostanke teh prvih majhnih kontinentov imenujemo kratoni.
+Pa naj še kdo reče, da naša dežela ni lepa.
+Pa nič ne škodi, če to ponavljam še in še.
+Po letu in pol je plinarna že začela obratovati.
+Pobočnica je zlate barve.
+Podobno kot Kraljevske kronike tudi Shakespearove komedije niso enota, ki živi povsem sama zase.
+Poklic kuharice je predstavila Katarina Marcola iz ljubljanske gostilne Jernej.
+Ponekod pa je celo popolnoma spregledal mnenja strokovnjakov in raje prisluhnil drugačnim interesom.
+Popovke se običajno drstijo v obalnih lagunah.
+Posledica tega so izrazito vidne, kot majhen kovanec velike rumene pege.
+Postrvi imajo krajna ali terminalna usta, ki so na koncu gobca.
+Prav takega igralca bi potrebovali, se je pošalil.
+Pravilni odgovor se glasi: knjiga je v ovitku škatli od kasete.
+Pravzaprav lahko da je on vam v večjo pomoč kot vi njemu.
+Predlagatelj je Komisija za spremljanje in nadzor lastninskega preoblikovanja družbene lastnine.
+Prenašajte drug drugega in odpuščajte drug drugemu, če se ima kateri kaj pritožiti proti kateremu.
+Pri tem je bil Kučan nesporno človek levice.
+Pri vinih nižje kakovosti ne pride do imenovane pozitivne reakcije in se začnejo prehitro starati.
+Prijateljičin pogled je govoril isto: Hčerka nenavadne Eme?
+Pripada rodu Hepacivirus iz družine Flaviviridae.
+Pripadam generaciji, ki ji je socialen čut zelo pomemben, tako sem bil vzgojen.
+Pripovedovala sem ji o Ireni, kako super punca je in kaj vse sva se pogovarjali.
+Programska oprema vsebuje obsežno, integrirano gradivo za usposabljanje, vključno z elektronskim učbenikom.
+Prosimo načrtovalce srečanja Bush-Putin, da ju z Brnika odpeljejo naravnost na Brdo in nazaj.
+Prsne plavuti štrlijo navzdol.
+Rada bi bila ob njej, ko bo umrla.
+Razen Iskratela do letošnje vojne slovenska podjetja v Iraku niso imela večjih poslov.
+Rdeča armada je z vzhoda napadla ozemlje Poljske.
+Resolucije omogočijo, da Odbor regij izrazi svoje stališče o pomembnih in aktualnih vprašanjih.
+Ruski pohlep po prevladi ni bil niti za las boljši od nemškega.
+Sedaj, ko imate vsa območja, koordinate in URLje, lahko izdelate zemljevidovo krmilno datoteko.
 Skrajni čas je, da se odločite, komu boste naklonili svoja čustva.
-Slovenci svoji državi često očitajo požrešnost.
-Spominjam se pogovora med dvema sestrama.
-Sprašujem se, zakaj je predsednik vlade Drnovšek tako priljubljen, saj pravzaprav ne počne nič.
-Statistiko porabe so zbirali v interpretativnem okviru, ki je temeljil na individualistični psihologiji.
-Stresemo ga v stekleno skledo.
-Strukturno je podobna kokainu.
-Superprevodniki imajo namreč še eno zanimivo lastnost: iz svoje notranjosti izrivajo magnetno polje.
-Sveta Barbara, mučenka, je prva adventna svetnica.
-Tako dobro se je znala vživeti v Charisina občutja, da se je sama presenetila.
-Tako je na Koroško, v Mežiško dolino, prišla velenjska Era.
-Tako lahko v nekem organizmu kombinirajo na primer ribje, mišje, človeške in žuželčje gene.
-Ti užitki so bili prav neverjetni.
-Tisto za hribe pa je mogoče gorski bicikel .
-To je samo preizkušnja, v katero vas je postavil moj Božji Sin.
-To je turističen kraj.
-Točno tako je s standardi, ki nastajajo v Internetu.
-Trenutna zakonodaja ne odraža zahtev in potreb industrijskih podjetij.
-V bogatih četrtih, na jugu, pa so sredi veličastnih parkov kraljevali kioski.
-V helenističnem obdobju so nekatere mestne države ustanovile javne šole.
-V nedeljo ob enih sem bil dogovorjen z dekanom, zadolženim za študentke na Duku.
-V ta namen vsake tri mesece podelijo denarne nagrade tistim, ki so dali koristne predloge.
-V šoli je bil zelo uspešen, dosegal je visoke ocene.
-Velikanski zabaviščni prostor je ograjen in mrki redarji preverjajo vsak nahrbtnik posebej.
-Veljavna izpeljana enota za silo je newton.
-Vendar je v trenutku hude utrujenosti in duševne krize svoje tovariše rešila obupa.
-Več kakor milijon Židov in Nežidov je že končalo njeno osnovno izobraževanje.
-Vsako človeško sporazumevanje uporablja štiri zelo splošne oblike sporazumevanja.
-Vse dokumente si lahko prenesete iz spletnega mesta knjižnice.
-Vse to je navdihnilo moto francoske revolucije: svoboda, enakost, bratstvo.
-Vsi, ki mi pri tem pomagajo, vedo, koliko mi to druženje pomeni.
-Za jutri ostane le nekaj čokolade, sladkorja in podobne jurišne hrane.
-Za okužbo zadostuje že stik z okuženo površino.
-Zanimiva izkušnja je bila zanj hoja po žerjavici.
-Zaradi vznemirjanja glede nemških predlogov je Blair zdaj preložil obisk Berlina.
-Zato so si želeli sanitarni prostor na podstrešju.
+Slišal je nejevoljen, pridušen pogovor pijanih mož.
+Slišal sem, da se je s podjetništvom začel ukvarjati že kot študent.
+Slišalo se je samovšečno in samozadovoljno, je pomislila Molly, in nemara sem res bila taka.
+Spojine v šentjanževki lahko razdelimo v sedem skupin.
+Spominjal se je njunih skupnih let in se nikakor ni mogel otresti misli nanje.
+Sprejel jo bo za svojo in se v njej počutil doma.
+Stvari so ponovno začele iti na bolje.
+Ta prostor obstaja, če ga neguješ.
+Takega so pripeljali na sredino tistega prostora, ki so ga obkrožali vojaki.
+Takrat smo s prijateljicami najraje prebirale knjige iz zbirke Baletni copatki.
+Tam, kjer ste dobri, ste vladar.
+Te razmere seveda zadevajo denar.
+The last goodnight Pictures of you v nadaljevanju Belvijevega jutra .
+To je nekako tako, kot če bi kdo kar po domače izvedel popravilo telesne napeljave.
+Toda pošiljanje državnih sredstev Nase ali Ese v Moskvo bi sprožilo močne proteste zahodnih lobistov.
+Trenirali smo zelo dobro in sposobni smo premagati Ukrajince.
+Trenutni človekovi posegi v nečloveški svet so čezmerni, situacija pa se hitro poslabšuje.
+Tudi trener je izkušen in hkrati pozitivna osebnost.
+V Franciji in Angliji so tegobnega srca že sprožili zapoznele ukrepe pripravnosti.
+V Moskvi žensko gledališče uprizarja igre, ki so jih o ženskah napisale ženske.
+V dvajsetem stoletju je večina držav, ki je razvila jedrsko orožje, orožje tudi preizkusila.
+V gledališču smo priča igri, ki oponaša ali zrcali življenje, performans pa je življenje samo.
+V mislih so mu odmevale Strathmorove besede: Takoj pojdite!
+V točilnici, kjer so postavljene številne tinajas, velike posode za vino, spijemo kavo.
+V zadnjih letih življenja si je zdravje uničil z zlorabo alkohola.
+V Čepincih je obilo možnosti za pešačenje in kolesarjenje, saj poti vodijo na vse strani.
+Vabim vas na tortice v slaščičarno tja čez.
+Vanjo odlagamo vse gospodinjske odpadke, ki izvirajo iz žive narave, in odpadke z vrta.
+Vendar jih danes najbrž pogosteje legitimiziramo tudi s tako imenovanimi racionalnimi argumenti.
+Vetra ni dobesedno nič.
+Večina častnikov je prestarih in nadomestiti jih je treba z mlajšimi.
+Videl je, kako sem majhna in slaba.
+Videli so veliko golov, želje in teka.
+Voda ostaja najboljši dodatek za gnojevko.
+Vsak gledalec bo torej na vlaku doživel drugačno predstavo.
+Vsi barbudosi imajo visoko telo, velike oči in na bradi par brkov.
+Vsi trije so naenkrat uperili vanj baterije.
+Vso noč sem prebil med budnostjo in sanjami, vendar brez moči in brez jasnega spoznanja.
+Z njimi se izboljša tudi obrambna moč telesa.
+Zaprl sem vrata za sabo.
+Zaradi tega bi bilo najprimerneje opustiti sečnjo in spravilo lesa v njihovi neposredni bližini.
+Zaradi zgrajenih nasipov je poplavna voda počasneje odtekala in poplave so bile celo dolgotrajnejše.
 Zato tudi mi, ko smo govorili o sanacijskem programu TAM-a, nismo podprli prisilne poravnave.
-Zdaj domnevajo, da k delovanju bistveno prispevajo valepotriati v sodelovanju s spojinami iz eteričnega olja.
-Zdaj pa mi je neka prijateljica rekla, da v slovenskih stavkih uporabljam včasih nemško sintakso.
-Zdravniki lahko tudi spodbudijo bolnike, da svoje partnerje prepričajo, naj kontaktirajo zdravnika.
-Zelena je simbol islama.
-Zelo kritični so tako do sebe kot tudi do odraslih, od učiteljev zahtevajo zelo veliko.
-Zmikavta sta ponoči zavila vsak v svoj lokal, kjer so seveda že zaprli.
-Zoper vse so napisali kazensko ovadbo okrožnemu državnemu tožilstvu v Novem mestu.
-Zveza med jedrom ene povedi in izhodiščem naslednje ustvarja vsebinsko zaokroženost besedila.
-Če ne bo prijav invalidnih občanov Ilirske Bistrice, jih bodo dodelili drugim prosilcem.
-Če niste povsem prepričani o sebi in svojih čustvih, dajte raje prednost drugim.
-Čez poletje smo dobro trenirali in je povsem logično, da so igralci željni ledu.
-Šipe prekrije plast prahu.
-Študentje so se zdramili iz otopelosti.
+Zazdelo se mu je, da je med njimi prepoznal ...
+Zdaj pa se je to spremenilo.
+Zgledi za pridige in katehezo.
+Zgoraj v kopalnici sem se hitro umila.
+Zoper njiju so podali kazensko ovadbo, nato pa vrnili na Hrvaško.
+Čas za prijave na ministrstvo za kulturo je pač, vsi sprašujejo, kaj prijaviti in kako.
+Če torej testiranje urina kaže znake okužbe, se priporoča zdravljenje, četudi ni simptomov.
+Če želite jed z ribami, lahko dodate na kocke razrezano polenovko.
+Čeprav je jezero Kyoga del sistema afriških Velikih jezer, samo ne šteje za veliko jezero.
+Četudi ste morda počivali, ste se duševno izpraznili.
+Človekova negativna čustva in občutenja se kažejo v različnih pojavnih oblikah.
+Štiri skodelice vode zavrite in zmanjšajte plamen.
+Živi z blago obliko Marfanovega sindroma.

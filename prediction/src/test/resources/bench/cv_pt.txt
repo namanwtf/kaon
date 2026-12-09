@@ -2,303 +2,303 @@
 # next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
 # For measuring only.
 # Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
-A Aline dá aula no colégio Marista da Octogonal.
-A Internet é construída sobre muitos protocolos que se complementam perfeitamente.
-A Letônia e a Estônia estão entre o Mar Báltico e a Rússia.
-A Terra não é um planeta qualquer!
-A avó fez arroz quase tudo: coelho, frango, salsichas, frango, etc.
-A cintura amassada pareceu romper o forte envoltório de baleias.
-A comunicação não verbal é, por vezes, mais significativa do que as palavras faladas.
-A cor do escritório era um tom aborrecido.
-A corda amarrará os sete livros de uma só vez.
-A documentação de remessa consiste em: projeto técnico e documentação anexa.
-A duração máxima do exame neste campo é de três horas.
-A forma de prestação será a competição por mérito reservada aos oficiais nacionais qualificados.
-A imagem mostra várias pessoas comendo em mesas ao ar livre.
-A importância dos padrões web para garantir aos usuários a escolha de escolher.
-A linha está ocupada.
-A madeira é o melhor para fazer brinquedos e blocos.
-A mulher bem composta traz o homem para fora de uma porta.
-A operação tem um suprimento de água potável de um poço localizado na fazenda.
-A posição onde o valencianismo é encontrado é fundamental.
-A religião é a única coisa que pode conter todas as pessoas daqui.
-A reunião está marcada para a tarde de amanhã.
-A situação de incapacidade temporária do trabalhador durante o período experimental perturba o cálculo.
-A soberania da União é um trabalho artificial.
-A água do mar é remédio.
-Abra o arquivo de texto e corrija-o.
-Acho que eles perceberam que nada deveria ser feito no momento.
-Adicionar jesus está bem para a lista de reprodução do Daily Lift.
-Afinal, eles estão vivendo sob o teto dos outros.
-Amigo Tarambana, que perde suas vitórias.
-Antes de San Martin, vi pão e vinho; depois do verão, fome e frio.
-Antes de descer, a hiena pára, sai da geladeira e sai.
-Antes de entrar no assunto, é necessário destacar duas considerações anteriores.
-Aprovar as bases que regem o presente convite e que aparecem em anexo primeiro.
-Após esse período, você tem mais vinte dias corridos para concluir o procedimento correspondente.
-As convenções de cosplay serão este mês.
-As crianças estão brincando em uma fonte.
-As crianças estão lendo e trabalhando em trabalhos escolares em um ambiente de biblioteca.
-As dunas são alteradas pelo vento?, mas o deserto nunca muda.
-As estrelas são brancas.
-As pessoas estão saindo de alívio!
-As principais empresas internacionais do setor nos ofereceram traduções.
-Assessorar empresas locais e privadas no planejamento de ações.
-Assim como você perguntará, a resposta que você terá.
-Bom dia a todos.
-Cada vez eles serão mais baratos, pois temos mais laptops em produção.
-Café é bom, lanches são deliciosos.
-Calcule a compactação da lactação ou a redução parcial, total ou parcial dos dias.
-Cara fazendo um tiro de basquete com espectadores assistindo.
-Cerca de um em vinte.
-Certamente isso geralmente é o caso.
-Claro que ela veio.
-Colina de George e os bosques de Painshill.
-Com certeza parece bom daqui.
-Como comer ou dormir? ou como procurar amor ou encontrar um emprego.
-Como está o tempo?
-Como fazemos para escolher?
-Condenação por sentença final, que implica a desqualificação para cargo público.
-Consequentemente, o que está faltando a nós?
-Consistirá na realização de um teste prático relacionado com a escala correspondente.
-Correram ainda algumas semanas.
-Costa Rica foi incrível no campo!
-Cumprir as disposições desta Especificação, usando os meios descritos nela ou outros legalmente permitidos.
-Dano sofrido faz você saber, mas raramente rico.
-Davi nunca tinha viajado pela Passaredo para Recife.
-De acordo com o sinal, o estacionamento está livre.
-Desculpe por interromper sua palestra?, senhor Edward.
-Desculpe, não consigo me lembrar disso.
-Desculpe? o período de teste expirou.
-Diga a Nathan para entrar na extensão.
-Diga olá a Nova York por mim.
-Disponibilidade da versão do Windows de sessenta e quatro bits.
-Dois cães estão correndo por um caminho da floresta.
-Dois garotos jogando um jogo? um com a boca bem aberta.
-Dos crimes contra a administração pública.
-Duas mulheres em vestidos sorrindo para a câmera.
-Duas pessoas ajudando um cavalheiro através da água.
-Dê-lhe diretamente naquele momento.
-E eu acho ótimo!
-E me pegue uma caneta.
-E um copo de leite.
-Ei, olhe, porco voador!
-Ela e Heather estavam conversando.
-Ela estava esperando por sua resposta.
-Ela intuitivamente acha que é melhor não ficar mais tempo.
-Ela me chamou a atenção!
-Ele criou filhos, ele cresceu corvos.
-Ele esqueceu seu pijama em casa.
-Ele estava pensando em presságios e alguém apareceu.
-Ele foi ao ginásio para fortalecer seus músculos.
-Ele preparou um sanduíche e bebeu chá quente de um copo de cristal.
-Ele também permite que você instale gerentes para conteúdo específico quando necessário.
-Eles montaram seus cavalos.
-Eles são muito impressionantes? eu vou admitir.
-Em geral, as pessoas com? têm dificuldades em estimar os riscos corretamente.
-Em outras palavras, a população que pode viver de maneira sustentável na floresta diminuirá.
-Em palavras fortes, ouvidos surdos.
-Enquanto o fazia, ele conversou com o monge sobre as guerras tribais.
-Então eu entrego e assino em nome de Sua Majestade o Rei.
-Era a luz das estrelas? e eu expliquei os Signos do Zodíaco para ela.
-Escolha um mapa e coloque-o debaixo de um tapete.
-Espero que ele cresça para se parecer com você.
-Esses tipos de empresas têm um pilar fundamental nos jovens talentos formados nas universidades.
-Esta pintura é pura arte.
-Esta é a véspera de Natal.
-Este aspecto é muito importante e não foi suficientemente sublinhado.
-Este inconveniente será corrigido em versões futuras.
-Este prato gostava de todos e festejava.
-Este projeto não tem cabeça nem pé.
-Estes sistemas são essenciais para o desenvolvimento do catalão em novas tecnologias.
-Estes são recursos importantes quando você tem armas à mão.
-Estou ansioso para te ver, Esteve.
-Estou indo para casa e vejo minha esposa e família.
-Está chovendo muito? pegue um guarda-chuva.
-Estão me perseguindo! Socorro!
-Eu acho que ele estava com Mohamed.
-Eu ainda não consigo entender isso.
-Eu encolhi meus ombros.
-Eu gosto de aprender novas línguas.
-Eu gosto de filmes?, mas eu prefiro desenhos animados.
-Eu nunca roubei um relógio na minha vida.
-Eu não o vejo.
-Eu os vi há duas horas.
-Eu poderia fazer um livro anedótico apenas por aquelas trinta horas.
-Eu poderia, por favor, te ver um minuto?
-Eu preciso adicionar uma música por Amanda Stern para o playlist cloud rap.
-Eu quero reservar um bar de ostras para um na cidade da Marinha.
-Eu recomendo aos meus colegas aqui.
-Eu te dei cinquenta no outro dia.
-Eu tenho maneiras de fazê-los falar.
-Eu tenho medo de cachorros.
-Eu trabalho em uma fábrica.
-Eu vou descobrir tudo.
-Facilita a criação do retorno esperado a longo prazo.
-Função: Descreve o conteúdo da tela por síntese de voz.
-Hoje amanheceu com Sol.
-Hoje, a temperatura será maior entre noventa e quatro e onze graus Celsius.
-Houve um baque como a queda de uma grande massa.
-Inclui todos os elementos fornecidos pelo fabricante para a instalação correta.
-Integrações com outros sistemas que suportam.
-Inverno de muito sorvete, muita fruta garantida.
-Isso combina com você?
-Isso é facilmente entendido.
-Ligue para a minha irmã.
-Limpar é muito criativo.
-Mais importante, eu estruturo minha gramática para poder ditar continuamente.
-Mantenha e monitore o material e os efeitos do centro.
+A Argentina jogará contra o Chile nas finais.
+A cabeça direita e o coração limpo.
+A casa abre as janelas e o sol se espalha.
+A documentação não descreve se a iluminação externa será instalada.
+A economia está tremendo e afetando a China.
+A hera subiu o prédio e se enrolou na chaminé.
+A lente estava pesada em?, mas tinha um zoom incrível.
+A linha se forma à direita.
+A menina abraçou seu coelho.
+A necessidade é a mãe da inventividade.
+A orquestra tem sua estréia hoje.
+A partir desta dieta, você precisa prestar muita atenção.
+A perda de uma pessoa é o lucro de outra pessoa.
+A regra tem sido longa e próspera.
+A retenção de dados é muito invasiva para a privacidade pessoal.
+A sorte é de quem a encontra.
+A verdade era verde e ele bebeu um burro.
+Afinal, é para isso que existe o sindicato.
+Agora muita ordem e muita economia, e assim você pode ir puxando.
+Agora vamos votar pelo resto da moção.
+Alface não mata a fome.
+Além disso, a intervenção efêmera pode ajudar a revelar oportunidades de design.
+Antes de iniciar o desenvolvimento da Sociedade da Informação.
+Ao mesmo tempo? pessoas estavam passando minha loja o tempo todo? rumo a Meca.
+Aprenda mais sobre isso aqui.
+Após a audiência, o cliente ainda insiste na entrega.
+As pessoas estão do lado de fora de um edifício perto de uma rua.
+Atraídos pela rotina, eles até sentiram tentações de orar pelo pobre animal.
+Atuou como secretário-geral do Conselho Executivo e como membro do Conselho de administração.
+Autoriza, registra, identifica e controla os operadores do setor de laticínios, tanques e cisternas.
+Bom dia, coloque-o no pote, que não vai faltar em patches.
+Cada ave encontra seu lindo ninho.
+Casei-me há quatro meses, podia dizer quatro dias.
+Certamente o processo de adestramento vem de muitos anos atrás.
+Cheerleaders fizeram pirâmides de três pessoas.
+Claro, sempre há tudo.
+Coloque a cebola picada na mesma panela por cerca de quinze minutos.
+Como fica claro a partir das bases, que podem ser consultadas via web.
+Como o conhecimento não precisa ser um ativo descartável.
+Como o resfriamento lento do estado gasoso quente resulta em cristais puros?
+Como você chegou aqui?
+Crianças pulando em poças.
+Da mesma forma, uma patente pode impedir que concorrentes desenvolvam produtos similares.
+Daqueles que se casam nos anos cinquenta, poucos chegam nos anos sessenta.
+De seu gesto único, ficou claro que o rinoceronte era hostil.
+Debates tentam descobrir como invocar os infortúnios que eles prevêem.
+Deixe-me mostrar-lhe algum ceticismo.
+Depois de janeiro, podar a árvore frutífera.
+Desta forma, a Microsoft satisfez um pedido histórico da Plataforma para a Linguagem.
+Dimitrij me ajudou com o dever de casa.
+Divisão de poderes entre a soberania federal e a dos estados.
+Documentação provando a representação com a qual o signatário atua.
+Dois cães nos chicotes de fios que correm na grama alta.
+Dois cães passam uns aos outros perto de um pouco de água.
+Dois homens em casacos estão falando sob um guarda-chuva.
+Dois homens que jogam o frisbee ao ar livre em um campo.
+Dois homens trabalhadores fazendo seu trabalho com seu supervisor.
+Dois jogadores de hóquei estão brigando pelo disco.
+Dois jovens sentados em uma mesa e sorrindo.
+Dois meninos puxando uma carroça.
+Dois policiais vestindo coletes fluorescentes em pé na calçada enquanto as pessoas passam.
+Dora tem um trampolim em seu jardim.
+Duas crianças estão brincando na praia e a garota está pulando.
+Dá-me dinheiro, que dicas não vinculam.
+Dê a série atual duas estrelas.
+Dê-me a sala de recepção.
+E assim ele viveu feliz até o fim de seus dias.
+E ele fez isso.
+E isso é uma realidade.
+E um olhar gentil que parecia sair da tela.
+E você se casou com ela.
+Ela estará aqui por volta das nove.
+Ela nos verá no jantar.
+Ela tem o sorriso mais lindo que eu já vi.
+Ele colocou no bolso de trás.
+Ele era um ser insignificante e pretensioso.
+Ele gostava de disparar tiros e sentia prazer em pescar.
+Ele não podia mais fazer isso.
+Ele resolveu a equação muito mais rápido do que se pensava anteriormente.
+Ele só sabia disso ontem.
+Ele veio, como a roda do tempo, o primeiro domingo da Quaresma.
+Ele é muito falante.
+Eles pousaram no lado escuro da lua.
+Eles vão as leis onde os reis querem.
+Eles vão me encontrar de qualquer maneira.
+Em junho, a sardinha no suco.
+Em uma entrevista de emprego, o ideal é se vestir com mais discrição.
+Encorajamos todos a participar ativamente, obtendo seus comentários ou sugestões de mudanças.
+Então a coisa veio em cima dele em um flash.
+Então ele se levantou e saiu.
+Enviei o resultado a seu assistente.
+Era uma tenda como muitos no oásis.
+Esquiadores em uma montanha de neve.
+Essas leis podem violar os direitos da União.
+Esta invenção pode significar o fim de todas as doenças.
+Esta é uma boa oportunidade para uma oportunidade de educar.
+Estamos convencidos lendo a Vida dos grandes mestres de Plutarco.
+Estar na posse dos documentos que provam isso desde o começo da atividade.
+Estou acompanhando meu pedido.
+Está realmente perto da meia-noite agora.
+Está tudo bem na Jamaica?
+Eu acredito, por outro lado, nas altas vocações científicas.
+Eu ainda digo que essa pessoa de John Doe é um mito.
+Eu deixei os óculos de sol na mesa de jantar.
+Eu dirigi para o hospital em sucessão.
+Eu espero que dê certo.
+Eu espero que você esteja bem.
+Eu estou bem se você está bem sobre isso.
+Eu estou no final da minha corda.
+Eu estudei C na universidade.
+Eu gostaria que eles fossem coelhos.
+Eu gostaria que você me levasse lá se pudesse.
+Eu já vi caras como você passar antes.
+Eu não me sinto bem.
+Eu não o revi.
+Eu não te culpo.
+Eu olhei para o relógio depois de descer do ônibus.
+Eu quero dizer que ainda há tempo.
+Eu quero falar com vocês dois.
+Eu quero fazer doação.
+Eu quero que meu jardim seja cheio de rosas, petúnias e flores de paixão.
+Eu te enviei um email hoje.
+Eu tenho muita coisa em mente.
+Eu vou sentir falta da Annie.
+Execute programas de treinamento específicos para acrobatas no solo ou em dispositivos.
+Falsos amigos são piores que inimigos abertos.
+Feliz aniversário para a garota de sorte de nós.
+Fins de semana são sempre divertidos.
+Foi o que o prefeito disse e ele se levantou.
+Grande seco, ótimo encharcado.
+Havia sangue por toda parte.
+Homem vermelho, do bastão de Judas.
+Homens e mulheres fora de mãos dadas para formar círculos.
+Há armários no segundo andar do primeiro andar.
+Há também muita variedade, então há algo para agradar a todos.
+Há trabalhadores colocando os trilhos para um carrinho.
+Há um melão ao lado dele.
+Inicialmente o plano parecia ser bom.
+Isso não diz muito para o meu.
+Isso é encontrado tanto em carreiras intelectuais quanto em todas as outras.
+Isso é tudo que você é.
+Isto não é um chupa-cabra?
+Jefferson joga pelo Botafogo.
+Jogando no mercado com o dinheiro da empresa?
+Já verificou sua situação eleitoral?
+Laranja precoce, rara, azeda e mais cara, apareceu no mercado desafiador.
+Ligue para a minha namorada.
+Livros e uma concha apertada, pouco dinheiro e pequeno castelo.
+Maria apertou o botão do elevador.
 Marte é quase inabitável.
-Mas as maçãs vendidas lá são realmente deliciosas.
-Mas eu sabia melhor do que confiar nele.
-Mas já era tarde demais.
-Mas se você não estiver propenso a estudar, o silêncio não fará diferença.
-Mas todo mundo e sua tia Lilian passaram por essa bolsa.
-Meu acordo com vocês senhores permanece!
-Meu amigo Marko está chegando neste final de semana.
-Meu irmão é um bom jogador de futebol, então ele me ensinou.
-Monitorar os relatórios de inclusão no Plano de Inspeção Territorial.
-Mostre-me a mulher e eu lhe direi o que o marido dela tem.
-Muitas pessoas assistem a um desfile ao lado de uma rua.
-Na política, a ocasião se apresenta em todos os momentos.
-Ninguém está tentando roubar de você.
-No entanto, se olharmos mais além dessas evidências, a coisa pode ir muito além.
-No início da computação, praticamente todo o software era gratuito.
-No total, mais de quarenta palestrantes participarão.
-Não deixe que expliquem, porque não pode ser explicado!
-Não esqueça de assinar o formulário.
-Não importa o dinheiro.
-Não se preocupe com isso.
-Não tenho escolha a não ser voltar.
-Não tente compensar a realidade.
-Nós estamos indo para o jogo de futebol hoje à noite.
-Nós o censuramos tanto quanto nossos ancestrais, mas por diferentes razões.
-Nós representamos esses valores no novo gráfico.
-Nós sabemos o que você está fazendo.
-Nós viemos de Constantino.
-O Alex Fabiano marcou dois gols.
-O Facebook também coleta dados sobre não-membros.
-O Jardel jogou pelo Atlético.
-O agente secretamente entrou na embaixada do telhado.
-O amor antigo não perde suas raízes.
-O amor mede todas as desigualdades.
-O arco-íris no campo, o tempo de hoje será amanhã.
-O chão é muito legal.
-O desempenho do revendedor que resulta na depreciação do domínio público ou das instalações.
-O diabo quando é velho sabe mais sobre a experiência do que sobre conselhos.
-O frio de junho mata a divisão.
-O galo estava na frente do ovo.
-O garoto se aproximou da garota? e quando ela sorriu? ele fez o mesmo.
-O homem foi preso pela polícia na Hungria.
-O homem na camisa vermelha olha o cão em um curso da agilidade.
-O incidente não é tratado como suspeito.
-O menino está fazendo um salto no ar em sua bicicleta.
-O número total no congresso será de pelo menos trezentos e noventa.
-O ouro perderia seu valor.
-O professor era bem legal.
-O que quer dizer que está tudo bem?
-O que você está fazendo aqui?
-O que você tem?
-O serviço de hospedagem e backup custará seiscentos euros por ano.
-O serviço de saúde é outro problema importante.
-O show foi um fracasso desde o início.
-O tratado de Tordesilhas queria dividir o novo mundo.
-O trânsito hoje estava terrível.
-Onde ele manteve seu dinheiro?
-Onde não há distinções, não pode haver superioridade, a perfeita igualdade não oferece tentação.
-Onde você esteve por tanto tempo?
-Os chefes eram quase tirânicos.
-Os comentários instrumentais também desempenham um papel importante no plano de orquestração.
-Os códigos Asterisk identificam os tipos prioritários de habitats na União Europeia.
-Os interesses podem corresponder ao quadro ou eles podem não fazê-lo.
-Os leões caçam suas presas com sprints?, enquanto os lobos aproveitam sua resistência.
-Ou você acha que isso iria estragar ele?
-Palavras boas não maculam o repolho.
-Para comer o coração de alguém.
-Para novembro, quem não plantou, para lembrar.
-Para o desempenho e avaliação deste teste, o Tribunal terá consultores especializados.
-Para um jantar longo, muito sonhador.
-Participe na elaboração de instruções internas do Escritório.
-Pegue o arroz em um lugar seco e frite um pouco.
-Pessoas estudando um display.
-Pessoas que colocam em uma praia pequena, aproveitando o clima quente.
-Pessoas recebendo comida em uma caminhada até a janela do restaurante.
-Podemos jogar tênis aqui?
-Por favor, não alimente os pombos, senão eles vão te assombrar para sempre!
-Por favor, procure o show Estátua de James Outram.
-Por outro lado, as cabeças grandes sempre me diziam coisas e me incomodavam.
-Por que as pessoas estão tão deprimidas?
-Posso fazer algo Cassie?
-Preencha um molde e coloque-o no freezer até que fique preso.
-Primeiro de tudo, precisamos do corredor do Mediterrâneo por razões econômicas.
-Qual o seu WhatsApp?
-Qual é o tempo hoje?
-Quando a criança se parece com o pai, ele tira dúvidas da mãe.
-Quando o arco-íris sair pela manhã, chova no caminho.
-Quando você tira férias de novo?
-Que estranho capricho da fortuna, de fato!
-Que tipo de golpe um deve entregar em seguida, a fim de permanecer vivo?
-Quem corre dois coelhos não pega ninguém.
-Quem duvida é perdido.
-Quem está mentindo sempre anda descalço.
-Quem mais sabe disso?
-Quem paga, bem, eles o servem.
-Realizar o próprio destino é a única obrigação real de uma pessoa.
-Reintegrar os fundos recebidos nos casos previstos na base dez.
-Sabe me dizer se o Gouveia está?
-Se abril estiver chovendo, o fazendeiro não será pobre.
-Se ele disse ao surdo, ele não disse o perecível.
-Se meu padrasto vendesse essa escultura antiga, provavelmente se tornaria milionário.
-Se o Natal cair na quinta-feira, dobre o arado e venda os touros.
-Será que isso é um erro?
-Seu pai não disse mais nada.
-Seus rostos estavam cobertos com os panos azuis? e seus olhos mostravam medo.
-Sua visão e previsão me surpreenderam.
-Telhas de metal de platina não estão disponíveis nas prateleiras.
-Tia Stephanie vem ainda?
-Todo mundo pode subir para um burro baixo.
-Trazia as calças curtas para que lhe ficassem bem esticadas.
-Tudo fica bem se acaba bem.
-Tudo na bolsa e a bolsa no chão.
-Um cachorro em um carro.
-Um cão preto menor que luta com um cão marrom maior em uma floresta.
-Um grupo de pessoas conversam umas com as outras.
-Um grupo de pessoas em uniformes combinando correndo ao redor de uma pista.
-Um homem com uma barba e bandanas brancas está tocando violão na calçada.
-Um homem com óculos limpando o gramado.
-Um homem sem pátria é como um solo sem sementes.
-Um homem vestindo um uniforme de artes marciais está saltando pelo ar.
-Um palhaço de rodeio está caindo quando um touro está perto de chutá-lo.
-Um terno costurado salva um novo.
-Um treinador de um jogo escuta seus fones de ouvido e assiste ao jogo.
-Um violinista que joga atrás de uma sombra da gaiola.
-Uma acuidade horrível das sensações, e a compreensão profunda de estar sentindo...
-Uma banda com membros segurando seus chapéus.
-Uma equipe de jogadores vestidos de branco e verde posando para uma foto.
-Uma garota está ajudando outro para tirar uma foto com uma câmera digital.
-Uma garota faz waffles na cozinha.
-Uma jovem garota contorce seu corpo durante uma performance.
-Uma menina que retrocede uma bola de futebol em um estádio de futebol.
-Uma mulher em uma camisa roxa andando.
-Uma mulher está brincando no chão com um cachorro grande.
-Uma mulher está segurando uma lata de bebida.
-Uma pessoa vestida colorida está levantando com um guarda-chuva azul e branco.
-Venho, por meio desta carta, solicitar uma reunião.
-Verificou-se que eles não existiam e foram colocados para criá-los.
-Vire para a direita.
-Você ainda fala do Neymar?
-Você ainda não viu nada.
-Você consegue pensar em outra pergunta para perguntar a um parceiro?
-Você estava no Japão?
-Você estava por aí ontem caminhando com eles por uma hora.
-Você não precisa ir comigo.
-Você precisa da minha chave, por favor.
-Você precisa dançar ao som que eles tocam.
-Você precisa perguntar o que você gostaria de obter no restaurante.
-Você tem que ser otimista sobre ele.
-Você terá um dia lucrativo se não tomar sol na cama.
-Vou subir e mandar com um mensageiro.
-Várias pessoas mais velhas estão na frente de uma barraca de comida.
-Às vezes eu só quero relaxar? às vezes eu quero cuidar dos negócios.
-É melhor matar um homem do que colocar um mau hábito.
-É um bom homem, empregado no arsenal de guerra.
+Mas antes de eu ir? eu quero te contar uma pequena história.
+Mas isso não é tudo.
+Mas o mesmo trote do cavalo veio agravar-lhe a comoção.
+Mas os cavalos se cansam pouco a pouco.
+Mas, bem cuidado, o costume, tomado como harmonia, facilita a estabilidade para nós.
+Melhor suporte de mídia em todas as plataformas.
+Meu chaveiro é pesado e desajeitado para carregar no meu bolso.
+Meu conselho é pato e cruzar com a direita.
+Meus pais estão em casa para trabalhar.
+Muitas pessoas gritaram e gritaram.
+Muitos deles estavam certos sobre o que disseram, enquanto alguns estavam errados.
+Na casa da irmã, apenas uma vez por semana.
+Nas noites de inverno, havia refugiados naufragados em uma ilha deserta.
+Natal na quinta-feira, cada galinha produz cem pesquisas.
+Nenhuma esperança? nenhuma aventura? nenhum reis ou destinos antigos? nenhum tesouro? e nenhuma pirâmide.
+Nestas cidades, há muito menos degradação do que miséria.
+Ninguém conseguiu desencadear o mistério.
+No ano passado, comprei meus presentes com antecedência: a dois meses do Natal.
+No caso de usar fontes próprias, o título concessional deve ser certificado.
+No primeiro caso, o reitor pode decidir sobre sua substituição pelo substituto ou substituto.
+Nos lances graves, gravíssimo.
+Nossos comerciantes compraram aquele homem e o trouxeram para o Egito.
+Não chore, mãe diz que você tem que compartilhar.
+Não faz sentido ir lá em cima!
+Não foi um prazer reunir bons amigos?
+Não havia outro veículo envolvido no acidente.
+Não importa se ele é culpado.
+Não é necessário, então, esperar por junho ou setembro.
+Não, você é filho.
+O Carlos nunca foi no Varjão, nem no Lago Oeste.
+O Departamento de Serviços de Saúde depende da Gestão de Serviços de Saúde.
+O Felipe abriu uma conta no Banco do Brasil.
+O Sr. Yamada está fora da sala de aula.
+O Wilson encerrou a conta da Caixa.
+O ceú é maravilhoso.
+O cliente é tão ruim quanto ladrão.
+O cão do Collie escava na areia.
+O céu já estava escuro.
+O futuro é incerto.
+O homem digno ganha para viver; o menos honesto vive para ganhar.
+O inglês não disse nada.
+O monge ficou irritado.
+O mínimo que você pode fazer é ligar para um dos três.
+O novo filme do Homem-Aranha será lançado esse ano.
+O papel deve ser destinado ao usuário final.
+O peixe, porque a garganta morre.
+O que ele diz?
+O que ele vai fazer com as ovelhas?
+O que eu deveria fazer?
+O que você aconselha, senhor?
+O raio chove e o riser o move.
+O sol é quente ou muito quente?
+O solo úmido é bom para a flora.
+O tráfico está muito lento.
+O xadrez é uma simulação militar.
+Oferta economicamente vantajosa, que atende aos requisitos de seleção definidos pelas folhas de aplicação.
+Olá, meu nome é Maria.
+Onde fica a capital da Argentina?
+Ore agora e responda o que eu vou te perguntar!
+Os Filhos da Terra foram amados.
+Os doentes se tornam como criaturas.
+Os dois calmamente pararam por alguns instantes.
+Os figos querem água; as pêras e o melão, o vinho felló.
+Os meninos balançam em um balanço verde fora de uma estrutura de madeira velha.
+Os olhos são o espelho da alma.
+Os pecados do Carnaval saem por todos os santos.
+Os segredos eram desconhecidos.
+Os trabalhadores receberão a compensação pelas despesas normais justificadas pelo conceito de dietas.
+Oxalá tenham razão; mas creia que não falei senão depois de muito examinar...
+Para janeiro a cana no canto e para março a vara no braço.
+Para o homem ocupado não há um longo dia.
+Para todos os santos, e não além, você tem que semear.
+Peixe presunto, peixe faminto.
+Poderia ter sido aço? prata ou platina.
+Por que temos uma cauda por natureza?
+Porque eu sou do tamanho do que vejo.
+Preparar os rascunhos de anúncios públicos para a seleção de professores temporários.
+Presume-se que a atividade continue indefinidamente.
+Proposta para processamento em uma única leitura.
+Protestantes abriram um novo templo.
+Qual foi a Segunda Guerra Mundial?
+Qual é o tempo amanhã?
+Qualquer outra atividade que possa contribuir para a realização dos objetivos fundacionais.
+Quando o cavalo está correndo, não use o duro.
+Quando o vilão é rico, ele não tem parente ou amigo.
+Quando pedimos muito, vamos ler; quando nós temos você, nós cuspimos em você.
+Quando você é amado, você pode fazer qualquer coisa na criação.
+Quanta bateria você ainda tem?
+Quanto mais alto eles escalam, mais eles caem.
+Quanto mais você trabalha?, mais sortudo você é.
+Quanto tempo você vai estar aqui?
+Que tipo de pessoas estará lendo uma brochura para turistas?
+Quem paga um pouco, paga caro.
+Se pararmos e tirarmos fotos, chegaremos às quatro da tarde.
+Se tais alegações não forem apresentadas, elas se tornarão definitivas.
+Se você fizer uma tempestade novamente, tentarei voar mais alto e não nos alcançará.
+Sempre faça uma pergunta objetiva.
+Sempre feche as portas do galpão.
+Seu governo está contando com você.
+Seu irmão deve mandá-la para o trabalho.
+Soa como um sino.
+Sobre a cômoda, ao pé do oratório, ardia uma lamparina de azeite.
+Supervisiona a gestão econômica derivada de vendas pelos diferentes procedimentos.
+Tem uma área construída de oitenta e oito metros, noventa decímetros quadrados.
+Tocar música do Youtube.
+Todas as bebidas desta loja estão livres de álcool.
+Todo galo canta em seu galinheiro.
+Toque no círculo para escapar.
+Traga seus olhos para o Natal e floresça na Quaresma.
+Três garotos estão jogando Monopoly na mesa.
+Três pessoas sentam-se perto de uma rua.
+Tudo pode fazer isso se quiser.
+Um adulto e uma criança estão passando por um edifício de estilo contemporâneo.
+Um barco de corrida vermelho de alta velocidade salta sobre a água.
+Um bebê está agarrado a sua mãe.
+Um cara voa pelo ar em sua bicicleta em um parque de skate.
+Um casal assistindo a um show em um restaurante.
+Um grupo de mulheres jogando roller derby em uma formação compacta.
+Um grupo de médicos examinou os prontuários médicos do paciente.
+Um grupo de patinadores de gelo de velocidade.
+Um grupo de pessoas está reunido em uma área pública.
+Um homem olha para uma mulher enquanto ela mostra a mão.
+Um homem que rema um caiaque ao longo da costa de um rio.
+Um homem sem camisa, segurando uma raquete de tênis e uma bola.
+Um homem vestido de branco, servindo uma bola de tênis.
+Um menino aponta uma bola de basquete no aro.
+Um menino está prestes a espirrar ao lado de sua mãe.
+Um olho no peixe e o outro no gato.
+Um surfista montando uma onda nas águas azuis.
+Um árbitro assiste de perto quando um arremessador canhoto lança um arremesso do montículo.
+Uma corrente de amor correu de seu coração e o menino começou a rezar.
+Uma jovem garota está escorregando em um trenó.
+Uma menina parece triste enquanto ela está com o cabelo penteado.
+Uma nação faz parte da raça humana.
+Uma pessoa que joga com seu cão preto na grama.
+Uma rapariga vestiu-se na roupa asiática tradicional que come uma refeição.
+Uma tarde? um de seus servos adoeceu? e parecia que ele iria morrer.
+Vamos ver alguns exemplos.
+Você está indo para Kyoto este junho?
+Você pode adicionar o artista ao novo mix indie.
+Você pode me ajudar a encontrar o Patrício?
+Você pode tirar uma foto?
+Você vai fazer isso por mim?
+Você viu minha chave?
+Você é o melhor.
+À direita está o riacho das Três Gargantas e a Ponte do Arco.
+É a principal necessidade do usuário de língua catalã.
+É assim que será com nosso amor um pelo outro.
+É o caso de uma nova fórmula química ou de uma invenção mecânica.
+É um edifício neoclássico sóbrio, com três andares marcados por um simples imposto.

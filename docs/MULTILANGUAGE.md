@@ -99,7 +99,10 @@ Switching the other language off, or turning "Careful auto-correct" off, restore
 Until 0.1.13 only English and Hinglish had a table of word pairs, so the other languages offered next words only from what the
 user had typed before. Every shipped language with enough openly licensed text now has one (all but Malay and Filipino):
 counted in Mozilla Common Voice sentences (CC0) and, where those are few, Universal Dependencies treebanks (CC BY-SA 4.0), with
-the same rules as English (no offensive, sexual or identity word is ever offered unprompted). How they are built, their
+the same rules as English (no offensive, sexual or identity word is ever offered unprompted) and more: no word of violence,
+death or weapons, and no name of a person, party or ethnic group (a hand-written list for every language and, where the
+text has capitals, any word it mostly capitalises), is offered as a next word or sentence start; they still complete when
+typed. How they are built, their
 sources and sizes: `tools/dicts/README.md` (step 7b) and `tools/dicts/ngrams/README.md`; what they do on held-out text:
 docs/BENCHMARK.md ("Every language" and "Next-word data per language"). This is data only: the engine reads these tables
 exactly as it reads the English one. With nothing typed, the flick-up keys of these languages show the followers of the previous word

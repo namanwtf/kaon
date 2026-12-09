@@ -299,7 +299,7 @@ def build_one(lang, cfg, wf, out_dir, offensive_cache):
     if lang == "en":
         bigrams, starts = english_bigrams(entries, flags)
     else:
-        bigrams, starts = corpus_bigrams(lang, entries, flags)
+        bigrams, starts = corpus_bigrams(lang, entries, flags, cased)
 
     triples = [(w, entries[w], flags[w]) for w in entries]
     blob = kdic.write_kdic(lang, triples, bigrams or None, starts or None, cased or None)
@@ -444,80 +444,201 @@ def never_unprompted_for(lang):
     return out
 
 
-# Sexual words in any language, by their stem (sexual, sexuel, homosexualité, seksualny, pornografía, порно): never a next word of
-# a corpus table (corpus_bigrams), as the sexual words of curated/never_unprompted.txt in English.
-SEXUAL = regex.compile(r"sexu|seksu|σεξ|секс|^porn|^порн|^πορν")
+# Sexual words in any language, by their stem (sexual, sexuel, homosexualité, seksualny, pornografía, порно, सेक्स, यौन): never a
+# next word of a corpus table (corpus_bigrams), as the sexual words of curated/never_unprompted.txt in English.
+SEXUAL = regex.compile(r"sexu|seksu|σεξ|секс|^porn|^порн|^πορν|सेक्स|^यौन|^पोर्न|^sex$|^sexy$|^seks$")
+
+NEVER_NEXT = os.path.join(HERE, "curated", "never_next_langs.txt")
+
+
+def never_next_for(lang):
+    """curated/never_next_langs.txt for [lang] (its own lines and the "*" lines): (words, stems, starter-only words)."""
+    words, stems, starters = set(), set(), set()
+    for line in load_list(NEVER_NEXT):
+        key, _, rest = line.partition(":")
+        key = key.strip()
+        only_start = key.endswith("^")
+        if key.rstrip("^").strip() not in ("*", lang):
+            continue
+        for w in rest.split():
+            w = unicodedata.normalize("NFC", w.lower())
+            if only_start:
+                starters.add(w)
+            elif w.endswith("*"):
+                stems.add(w[:-1])
+            else:
+                words.add(w)
+    return words, tuple(sorted(stems)), starters
+
+
+def next_word_blocked(lang):
+    """A test for the words that are never a next word or a sentence starter of [lang]'s table: the never-unprompted words,
+    the words and stems of never_next_langs.txt and the SEXUAL stems."""
+    unprompted = never_unprompted_for(lang)
+    words, stems, _ = never_next_for(lang)
+    return lambda w: w in unprompted or w in words or w.startswith(stems) or bool(SEXUAL.search(w))
+
+
+# Names (people, places, parties) are never a next word or starter either. In the languages written with capitals a word the
+# text capitalises in the middle of a sentence at least PROPER_SHARE of the time is taken for one (fetch_ngrams writes how
+# often); German capitalises its nouns, so there it takes NAME_SHARE_DE capitalised and fewer than NAME_DET_DE of the times
+# after an article or determiner ("die Stadt", never "die Berlin"), or fewer than NAME_DET_ELSEWHERE_DE[n] when it is a name
+# in n or more other languages' text too ("Thomas", "Ludwig", "Europa"; German nouns are rarely capitalised elsewhere). The
+# lists of never_next_langs.txt do the rest.
+PROPER_SHARE = 0.8
+NAME_SHARE_DE = 0.9
+NAME_DET_DE = 0.03
+NAME_DET_ELSEWHERE_DE = ((5, 0.2), (3, 0.08))
+_names_elsewhere = {}
+
+
+def names_elsewhere():
+    """{word: the languages whose counted text capitalises it at least PROPER_SHARE of the time} (German left out)."""
+    import fetch_ngrams
+
+    if not _names_elsewhere:
+        _names_elsewhere["_"] = set()
+        for lang in sorted(fetch_ngrams.LANGS):
+            if lang in ("de", "hi", "hi-latn"):
+                continue
+            for w, (_, cap, mid, _) in fetch_ngrams.read_table(lang).casing.items():
+                if cap >= PROPER_SHARE * mid:
+                    _names_elsewhere.setdefault(w, set()).add(lang)
+    return _names_elsewhere
+
+
+def proper_noun(lang, casing, w):
+    c = casing.get(w)
+    if not c:
+        return False
+    _, cap, mid, det = c
+    n = len(names_elsewhere().get(w, set()) - {lang})
+    if lang == "de":
+        return cap >= NAME_SHARE_DE * mid and (det < NAME_DET_DE * mid or any(n >= k and det < s * mid for k, s in NAME_DET_ELSEWHERE_DE))
+    return cap >= PROPER_SHARE * mid
+
+
+# The words of a CASED_LANGS table capitalised in at least CASED_SHARE of CASED_MIN or more occurrences in the middle of a
+# sentence get their capital (the cased section of the dictionary). No language uses it: a cased form also re-capitalises
+# the word when typed in lower case (PredictionEngine.fixKnownCapitalisation), which for German nouns would change how
+# typing works compared with 0.1.13 and needs a setting first (README.md, "Known gaps").
+CASED_SHARE = 0.95
+CASED_MIN = 20
+CASED_LANGS = set()
+
+# A sentence starter must start at least STARTER_MIN_SHARE of the counted sentences (else a rare first word, often a name of
+# the source, would own a key at every sentence start).
+STARTER_MIN_SHARE = 0.002
 
 # see corpus_bigrams: a word among this many of the language's most frequent ones is never treated as another language's slur
 OWN_COMMON = 1000
 
 
 def offensive_anywhere():
-    """Every word of every offensive list (offensive/*.txt, NFC, lower case), less the everyday words of UNFLAG."""
+    """Every word of every offensive list (offensive/*.txt, NFC, lower case). UNFLAG (English words that are not flagged
+    offensive, such as "suck" or "genitals") is not taken off: none of them is offered as a next word either."""
     import glob
 
     out = set()
     for p in sorted(glob.glob(os.path.join(HERE, "offensive", "*.txt"))):
         out.update(unicodedata.normalize("NFC", w.lower()) for w in load_list(p))
-    return out - UNFLAG
+    return out
 
 
-def merged_counts(lang):
-    """Pairs, totals and sentence starters of the language's corpus tables (ngrams/<lang>.tsv.gz; for Hindi also the
-    Dakshina pairs of the Hindi Wikipedia, hinglish/dakshina_hi_bigrams.tsv.gz)."""
-    import fetch_ngrams
+# Hindi: the Dakshina pairs (Hindi Wikipedia) keep only pairs seen 3 times or more, so their sum is not the word's real number
+# of followers and a rare pair would look likely (3 of 63). They are taken as a share of the kept pairs times DAKSHINA_SCALE,
+# about the part of all followers that pairs seen 3 or more times make up (chosen on the tuning sample), and a pair needs
+# DAKSHINA_MIN of them.
+DAKSHINA_SCALE = 0.3
+DAKSHINA_MIN = 5
 
-    pairs, totals, starts = fetch_ngrams.read_table(lang)
+
+def dakshina_hi():
+    """hinglish/dakshina_hi_bigrams.tsv.gz: {a: {b: count}}."""
+    import gzip
+
+    out = {}
+    with gzip.open(os.path.join(HERE, "hinglish", "dakshina_hi_bigrams.tsv.gz"), "rt", encoding="utf-8") as f:
+        for line in f:
+            a, b, n = line.rstrip("\n").split("\t")
+            out.setdefault(a, {})[b] = int(n)
+    return out
+
+
+def corpus_probabilities(lang, table):
+    """{a: {b: p}} from the corpus counts: count / all followers of a in the text; for Hindi with the Dakshina pairs added
+    (DAKSHINA_SCALE), the larger of the two where both have the pair."""
+    probs = {}
+    for a, lst in table.pairs.items():
+        tot = table.totals.get(a, 0)
+        if tot > 0:
+            probs[a] = {b: c / tot for b, c in lst if c >= CORPUS_MIN_COUNT}
     if lang == "hi":
-        import gzip
-
-        extra = {}
-        with gzip.open(os.path.join(HERE, "hinglish", "dakshina_hi_bigrams.tsv.gz"), "rt", encoding="utf-8") as f:
-            for line in f:
-                a, b, n = line.rstrip("\n").split("\t")
-                extra.setdefault(a, {})[b] = int(n)
-        for a, d in extra.items():
-            have = dict(pairs.get(a, []))
+        for a, d in dakshina_hi().items():
+            kept = sum(d.values())
+            have = probs.setdefault(a, {})
             for b, n in d.items():
-                have[b] = have.get(b, 0) + n
-            pairs[a] = list(have.items())
-            totals[a] = totals.get(a, 0) + sum(d.values())
-    return pairs, totals, starts
+                if n >= DAKSHINA_MIN:
+                    have[b] = max(have.get(b, 0.0), DAKSHINA_SCALE * n / kept)
+    return probs
 
 
-def corpus_bigrams(lang, entries, flags):
-    """Next-word table from the counts of openly licensed text (fetch_ngrams.py). Both words must be in the dictionary and
-    not offensive, and the next word not on the never-unprompted lists. Empty when the language has no counts."""
-    pairs, totals, starts_raw = merged_counts(lang)
-    if not pairs and not starts_raw:
-        return {}, []
+def own_offensive(lang):
+    """The words of [lang]'s own offensive lists (offensive/<lang>.txt and .extra.txt), NFC, lower case."""
+    return {unicodedata.normalize("NFC", w.lower()) for ext in (".txt", ".extra.txt")
+            for w in load_list(os.path.join(HERE, "offensive", lang + ext))}
+
+
+def corpus_followers_ok(lang, entries, flags, casing):
+    """The words a corpus table of [lang] may offer as a next word or starter: in the dictionary, not offensive in any
+    language (unless one of the language's own OWN_COMMON most common words: "con" is "with" in Spanish), not blocked
+    (next_word_blocked) and not a name (proper_noun)."""
     ok = {w for w in entries if not flags[w] & kdic.FLAG_OFFENSIVE}
     ranked = sorted(ok, key=lambda w: (-entries[w], w))
-    # a word on the offensive list of any language is never a next word either (many languages have no list of their own,
-    # and a slur is often borrowed), unless it is one of the language's own most common words ("con" is "with" in Spanish)
-    follower_ok = ok - never_unprompted_for(lang) - (offensive_anywhere() - set(ranked[:OWN_COMMON]))
-    follower_ok = {w for w in follower_ok if not SEXUAL.search(w)}
+    own = set(ranked[:OWN_COMMON]) - own_offensive(lang)
+    blocked = next_word_blocked(lang)
+    anywhere = offensive_anywhere() - own
+    return {w for w in ok if w not in anywhere and not blocked(w) and not proper_noun(lang, casing, w)}, ranked
+
+
+def corpus_bigrams(lang, entries, flags, cased=None):
+    """Next-word table from the counts of openly licensed text (fetch_ngrams.py). Both words must be in the dictionary and
+    not offensive, and the next word one corpus_followers_ok allows. Empty when the language has no counts. The words a
+    CASED_LANGS table offers get their usual capital in [cased]."""
+    import fetch_ngrams
+
+    t = fetch_ngrams.read_table(lang)
+    if not t.pairs and not t.starts:
+        return {}, []
+    follower_ok, ranked = corpus_followers_ok(lang, entries, flags, t.casing)
     firsts = set(ranked[:CORPUS_FIRSTS])
+    probs = corpus_probabilities(lang, t)
     table = {}
-    for a, lst in pairs.items():
-        tot = totals.get(a, 0)
-        if a not in firsts or tot <= 0:
+    for a, d in probs.items():
+        if a not in firsts:
             continue
-        kept = sorted(((b, c) for b, c in lst if b in follower_ok and b != a and c >= CORPUS_MIN_COUNT), key=lambda t: (-t[1], t[0]))
+        kept = sorted(((b, p) for b, p in d.items() if b in follower_ok and b != a), key=lambda t: (-t[1], t[0]))
         if not kept:
             continue
         top = kept[:CORPUS_FOLLOWERS]
         letters = {b[0] for b, _ in top}
-        for b, c in kept[CORPUS_FOLLOWERS:]:
-            if c / tot < EXTRA_MIN_SHARE:
+        for b, p in kept[CORPUS_FOLLOWERS:]:
+            if p < EXTRA_MIN_SHARE:
                 break
             if b[0] not in letters:
-                top.append((b, c))
+                top.append((b, p))
                 letters.add(b[0])
-        table[a] = [(b, _enc(c / tot)) for b, c in top]
-    starts_ok = [(w, c) for w, c in starts_raw if w in follower_ok][:CORPUS_STARTERS]
-    n = sum(c for _, c in starts_raw) or 1
-    starts = [(w, _enc(c / n)) for w, c in starts_ok]
+        table[a] = [(b, _enc(p)) for b, p in top]
+    _, _, starter_only = never_next_for(lang)
+    n = t.sentences or sum(c for _, c in t.starts) or 1
+    starts = [(w, _enc(c / n)) for w, c in t.starts
+              if w in follower_ok and w not in starter_only and c >= STARTER_MIN_SHARE * n][:CORPUS_STARTERS]
+    if cased is not None and lang in CASED_LANGS:
+        offered = {b for fols in table.values() for b, _ in fols} | {w for w, _ in starts}
+        for w in offered:
+            c = t.casing.get(w)
+            if c and c[0] != w and c[2] >= CASED_MIN and c[1] >= CASED_SHARE * c[2] and w not in cased:
+                cased[w] = c[0]
     return table, starts
 
 

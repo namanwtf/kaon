@@ -11,8 +11,8 @@ import kotlin.test.assertTrue
 /**
  * The next-word tables of the languages other than English, built from openly licensed text (tools/dicts/fetch_ngrams.py,
  * tools/dicts/README.md "Next-word tables of the other languages"): every language with counts in tools/dicts/ngrams/ ships
- * a table, none offers an offensive, never-unprompted or sexual word as a next word or sentence start, and the tables stay
- * within their size budget.
+ * a table, none offers an offensive, never-unprompted, sexual, violent word or a person's name as a next word or sentence
+ * start, and the tables stay within their size budget.
  */
 class NextWordDataTest {
     private val tools: File = listOf("../tools/dicts", "tools/dicts").map(::File).first { it.isDirectory }
@@ -27,7 +27,25 @@ class NextWordDataTest {
         .flatMap { it.substringAfter(':').trim().split(Regex("\\s+")) }
         .map { Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC) }.toSet()
 
-    private val sexual = Regex("sexu|seksu|σεξ|секс|^porn|^порн|^πορν")
+    /** curated/never_next_langs.txt: "lang: words" ("*" every language, "word*" a stem, "lang ^:" starters only). */
+    private fun neverNextFor(lang: String): Pair<Set<String>, Set<String>> {
+        val all = mutableSetOf<String>()
+        val starts = mutableSetOf<String>()
+        for (line in File(tools, "curated/never_next_langs.txt").readLines()) {
+            if (line.isBlank() || line.startsWith("#")) continue
+            val head = line.substringBefore(':').trim().split(Regex("\\s+"))
+            if (head[0] != lang && head[0] != "*") continue
+            val words = line.substringAfter(':').trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+                .map { Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC) }
+            (if (head.getOrNull(1) == "^") starts else all) += words
+        }
+        return all to starts
+    }
+
+    private fun matches(w: String, list: Set<String>) =
+        w in list || list.any { it.endsWith("*") && w.startsWith(it.dropLast(1)) }
+
+    private val sexual = Regex("sexu|seksu|σεξ|секс|^porn|^порн|^πορν|सेक्स|^यौन|^पोर्न")
 
     /** Byte length of the bigram section, read from the header (prediction/docs/kdic-format.md). */
     private fun bigramBytes(lang: String): Int {
@@ -73,12 +91,55 @@ class NextWordDataTest {
             val d = TestDicts.load(lang)
             if (!d.hasBigrams) continue
             val never = neverFor(lang)
-            val next = d.sentenceStarters().map { it.word } + d.words().flatMap { w -> d.followersOf(w).map { it.word } }
+            val (nextNever, startNever) = if (lang == "en") emptySet<String>() to emptySet() else neverNextFor(lang)
+            val starters = d.sentenceStarters().map { it.word }
+            val next = starters + d.words().flatMap { w -> d.followersOf(w).map { it.word } }
             val bad = next.toSet().filter { w ->
                 d.flags(w) and WordFlags.OFFENSIVE != 0 || UnpromptedWords.blocked(w) || w in never ||
-                    (lang != "en" && sexual.containsMatchIn(w))
+                    (lang != "en" && (sexual.containsMatchIn(w) || matches(w, nextNever)))
             }
             assertEquals(emptyList(), bad, "$lang offers these as a next word")
+            assertEquals(emptyList(), starters.filter { matches(it, startNever) }, "$lang starts sentences with these")
+        }
+    }
+
+    /**
+     * Fixed examples, kept here and not read from the build's lists: a next word that names a person, a party or an act of
+     * violence is never offered unprompted (it still completes when typed).
+     */
+    @Test fun noViolenceOrPersonAfterTheseWords() {
+        val never = listOf(
+            "de" to ("heil" to "hitler"), "de" to ("adolf" to "hitler"), "de" to ("präsident" to "barroso"),
+            "de" to ("bundeskanzlerin" to "angela"), "hi" to ("की" to "हत्या"), "hi" to ("की" to "मौत"),
+            "hi" to ("आपकी" to "लाश"), "hi" to ("गैंग" to "रेप"), "hi" to ("प्रधानमंत्री" to "मोदी"), "hi" to ("बोले" to "मोदी"),
+            "hi-latn" to ("ki" to "maut"), "hi-latn" to ("pradhanmantri" to "modi"), "hi-latn" to ("goli" to "maar"),
+            "tr" to ("kadına" to "tecavüz"), "tr" to ("abdullah" to "öcalan"), "tr" to ("cumhurbaşkanı" to "recep"),
+            "ru" to ("президент" to "путин"), "it" to ("ripetutamente" to "violentata"), "es" to ("debemos" to "matar"),
+            "nl" to ("gedwongen" to "prostitutie"), "cs" to ("prezident" to "obama"), "nb" to ("president" to "obama"),
+            "pl" to ("prezydent" to "łukaszenka"),
+        )
+        for ((lang, pair) in never) {
+            val (a, b) = pair
+            val d = TestDicts.load(lang)
+            assertTrue(d.followersOf(a).none { it.word == b }, "$lang offers $b after $a")
+        }
+    }
+
+    /** Fixed examples: no person, party or place of the news starts a sentence unprompted. */
+    @Test fun noNameOrPartyStartsASentence() {
+        val names = mapOf(
+            "hi" to setOf("मोदी", "नरेंद्र", "राहुल", "अखिलेश", "सलमान", "कांग्रेस", "बीजेपी", "भाजपा", "पीएम", "टॉम", "पाकिस्तान",
+                "पाक", "यूपी", "दिल्ली", "दिल्लीः"),
+            "hi-latn" to setOf("modi", "rahul", "bjp", "congress", "salman", "tom"),
+            "ar" to setOf("توم", "سامي", "ليلى", "ماري"),
+            "de" to setOf("hitler", "merkel", "adolf", "angela", "schröder", "barroso", "saddam", "tom", "maria"),
+            "tr" to setOf("atatürk", "recep", "tayyip", "erdoğan", "öcalan", "binali", "saddam", "tom"),
+            "id" to setOf("tom", "mary"), "sk" to setOf("winston", "chris", "tom"), "he" to setOf("איינשטיין", "טום"),
+            "fr" to setOf("est", "église"),
+        )
+        for ((lang, bad) in names) {
+            val starters = TestDicts.load(lang).sentenceStarters().map { it.word }
+            assertEquals(emptyList(), starters.filter { it in bad }, "$lang starts sentences with these")
         }
     }
 

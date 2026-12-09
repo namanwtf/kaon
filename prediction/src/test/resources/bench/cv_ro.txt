@@ -2,303 +2,303 @@
 # next-word tables of tools/dicts/fetch_ngrams.py never counted. Drawn by tools/bench/make_heldout.py.
 # For measuring only.
 # Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
-A avut laptopul pornit toată ziua.
-A gândi înseamnă a căuta lumănări într-o pădure.
-A trebuit să învăț să comunic și să mă adaptez noilor situații.
-A început apoi să-mi placă modelul de case al orașului, diversitatea etnică.
-Aceasta a fost o realizare foarte mare.
-Aceasta este arestată de patru luni.
-Aceasta este o cetățeană europeană foarte devotată.
-Aceasta este o dovadă a optimismului nostru.
-Aceasta este o formă de eliberare a presiunii.
-Aceasta este o victorie pentru consumatori.
-Aceasta este provocarea cu care ne confruntăm.
-Aceasta este întrebarea care se pune.
-Aceasta nu este o reacție previzibilă.
-Aceasta va fi crucială pentru rezolvarea crizei.
-Această atitudine nu poate fi tolerată.
-Această dezbatere este o mare farsă.
-Această problemă a fost ridicată în mod just.
-Această problemă reprezintă un motiv de îngrijorare.
-Același lucru este valabil și aici.
+A avut tot dreptul să ia cuvântul.
+A fost o modalitate plăcută de colaborare.
+A fost pus de primar ca să mă instige.
+A sosit momentul să fim solidari.
+Aceasta a fost cu siguranță un concept supraevaluat.
+Aceasta ar fi ultima picătură, în orice caz.
+Aceasta are ca scop protejarea speciei.
+Aceasta era ideea la care m-am referit.
+Aceasta este o idee bună.
+Aceasta este o măsură importantă și necesară.
+Aceasta este o problemă importantă pentru noi toți.
+Aceasta este o sarcină pentru următoarea legislatură.
+Aceasta este o situație foarte gravă.
+Aceasta nu ar trebui să fie o problemă.
+Aceasta nu va fi prima anchetă deschisă împotriva băncii americane.
+Aceasta înseamnă că am procedat corect.
+Această abordare este malițioasă și contraproductivă.
+Această lipsă de sincronie reprezintă un risc.
+Această muncă include, în mod clar, multe aspecte.
+Această practică a salvat vieți, precum și bunuri.
+Această problemă a fost suspendată de ani întregi.
 Acest aspect este bătut în cuie, în legislație.
-Acest fapt se bazează pe trei argumente.
-Acest lucru a atenuat vremurile dificile.
-Acest lucru este ceva ce trebuie să facem.
-Acest lucru necesită un efort comun.
-Acest lucru nu era posibil anterior.
-Acest lucru nu se întâmpla anterior.
-Acest lucru poate fi tratat la nivel regional.
-Acest lucru trebuie analizat fără doar și poate.
-Acest lucru trebuie să devină explicit, nu implicit.
-Acest lucru trebuie să se întâmple.
-Acest raport nu susține această idee.
-Acest raport se adaugă, de asemenea?
-Acest raport validează o crimă ecologică.
-Acest vot va ajuta și în această privință.
-Acesta ar fi un pas foarte pozitiv.
-Acesta este anul tuturor dezbaterilor nucleare.
-Acesta este panaceul magic de care avem nevoie.
-Aceste cifre sunt inacceptabil de mari.
-Aceste date au fost înregistrate înainte de criză.
-Aceste măsuri nu sunt nici noi, nici temporare.
-Acestea mă umplu de mult optimism.
-Acestea sunt simple modificări efective ale textului.
-Acum totuși, trebuie să privim către viitor.
-Acum trebuie să facem acest lucru.
-Acum vorbim de noi reguli pentru capital.
-Adevărul este important, dar el nu furnizează gaz.
-Al treilea atu este economia competitivă de export.
-Al treilea element este rigiditatea bugetului nostru.
-Altminteri, riscăm să cădem pradă absurdului.
-Alții le trimit să facă alte lucruri.
-Am acceptat toate propunerile raportorului socialist.
-Am aflat de la comisarul șef Ion Iacobescu, comandantul Poliției Costești.
-Am auzit criticile făcute în această privință.
-Am avut dreptate maximă, nu-i așa?
-Am avut un club.
-Am plecat în altă parte.
-Am un al doilea comentariu de făcut.
-Am vorbit, de asemenea, despre teribila suferință.
-Am încredere că aceste principii vor rămâne reciproce.
-Ampla reformă agricolă adoptată este insuficientă.
-Ar fi trebuit să aleg între familie și cofetărie.
-Ar putea beneficia de propriul buget.
-Ar putea submina procesul de democratizare.
-Ar trebui să avem ca scop negocierile.
-Ar trebui să devină mai accesibilă.
-Ar trebui să fie deschisă și transparentă.
+Acest lucru este de asemenea important.
+Acest lucru este întotdeauna o problemă, desigur.
+Acest lucru mi se pare regretabil.
+Acest lucru nu are nicio legătură cu voturile.
+Acest lucru poate constitui un moratoriu de facto.
+Acest lucru reprezintă o adevărată realizare.
+Acest lucru trebuie să se schimbe.
+Acest model regretabil de comportament persistă.
+Acest raport are multe puncte slabe.
+Acest triunghi trebuie să fie unul isoscel.
+Acesta a fost principalul avantaj al acestei comisii.
+Acesta este fenomenul clasic al țapului ispășitor.
+Acesta este motivul care ne aduce astăzi aici.
+Acesta este un aspect foarte important.
+Acesta nu este un precedent pentru viitor.
+Aceste două state membre sunt extrem de diferite.
+Acestea au fost scoase din context.
+Acestea sunt cazurile posibile de fraudă.
+Acestea sunt motivele pentru care votez pentru.
+Acestea sunt întrebările la care trebuie să răspundem.
+Acestea vor avea urmări dramatice, ușor de prevăzut.
+Acestea vor rămâne mereu în amintirea noastră.
+Acești oameni nu se pot întoarce acasă.
+Aceștia sunt în întregime responsabilitatea dvs.
+Acolo locuiesc zece milioane de oameni.
+Acum a sosit momentul să luăm măsuri.
+Acum acționăm dintr-o dată împotriva lor.
+Acum este momentul pentru încheierea unui acord.
+Acum este momentul să punem oferte pe masă.
+Acuză imigranții de încălcarea valorilor europene.
+Adevărata justificare în joc este totuși aceasta.
+Afirmațiile sale despre dreptate sunt ignorate aici.
+Aici mă refer și la capitalele statelor membre.
+Am acasă un cuptor în care bag produsele după ce le pictez.
+Am ales să împărțim raportul în două părți.
+Am avut patru raportori din două comisii diferite.
+Am colaborat în mod foarte loial cu dumnealui.
+Am două întrebări concrete pentru dumneavoastră.
+Am fost oprit de multe ori în aeroporturi.
+Am fost prudent și am depus eforturi stăruitoare.
+Am gătit pentru mii de persoane până acum, poate zeci de mii.
+Am mers în jos.
+Am propus un amendament în acest sens.
+Am stabilit contacte strânse cu raportorii.
+Am stat înăuntru destul de mult.
+Am votat împotriva propunerii de rezoluție.
+Am vrut doar să clarific acest lucru.
+Anul trecut, am urmat o procedură simplificată.
+Aplicarea directivei a întărit companiile cu monopol.
+Apoi sunt banii, sau mai degrabă resursele.
+Apoi, fiecare va merge pe propriul drum.
+Ar trebui să facem un pas curajos înainte.
+Ar trebui să salutăm asemenea măsuri.
+Ar trebui să susținem acest lucru.
 Are, de asemenea, nevoie de reforme substanțiale.
-Articurial vinde la licitație anual câte o piesă istorică, în scopuri caritabile.
-Asta este ceea ce am vrut să spun.
-Astfel, unele date trebuie încă să fie validate.
-Astăzi s-au afirmat multe aici despre acest subiect.
-Atunci nu va mai fi nevoie de cote.
-Avem capacitatea de a schimba lucrurile.
-Avem o listă foarte lungă de solicitări.
-Aveți la dispoziție patru minute pentru discurs.
-Azi, importă mai mult de jumătate.
-Aș dori doar să subliniez unele aspecte.
-Aș dori să adresez câteva critici cadrului actual.
-Aș dori să clarific un lucru.
-Aș dori să îi mulțumesc comisarului pentru răspuns.
-Așadar, aceasta este o sarcină dificilă.
-Așadar, cred că am acoperit punctele principale.
-Așteptăm nominalizarea pe se de pentru postul vacant.
-Ați procedat foarte bine, dnă comisar.
-Ați spus că studiul a fost încheiat.
-Bineînțeles, nu putem permite acest lucru.
-Ca să fim cinstiți, uneori așa stau lucrurile.
-Capturile ilegale le transformă în ceva fără sens.
-Care a fost rezultatul acestui fapt?
-Care este părerea dvs. în această privință?
-Ce alte colaborări vei avea pe viitor.
-Ce dezastru s-a dovedit a fi!
-Ce motiv se ascunde în spatele acesteia?
-Ceea ce este adevărat, dar nu imediat.
-Cei din urmă trebuie mereu să aibă prioritate.
-Cel de-al doilea pas este cel de astăzi.
-Cele mai afectate dintre acestea sunt Ialomița și Dâmbovița.
-Cinci la sută nu reprezintă un proces semnificativ.
-Cineva s-a referit la economiile emergente.
-Coloanele de mașini se întindeau pe o porțiune de circa un kilometru.
-Concurența este denaturată în mod necesar.
-Conformitatea cu tratatele este extrem de importantă.
-Consider cu fermitate că ar trebui să avem.
-Consider că trebuie să reconsiderăm acest lucru.
-Considerăm că acest lucru este absolut esențial.
-Costă circa o mie de lei, dar pentru mine este o sumă.
-Cred că acest lucru este esențial.
-Cred că acest lucru este fezabil.
-Cred că am obținut un rezultat foarte bun.
-Cred că este un quid pro quo rezonabil.
-Cred că motivul este unul complet politic.
-Cred că trebuie continuate aceste demersuri.
-Cu alte cuvinte, acest caz a fost înlăturat.
-Cu toate acestea, decizia a fost deja adoptată.
-Cu toate acestea, există o diferență.
-Cu toate acestea, nu au oprit procesul.
-Cum se poate aplica acest schimb neechitabil?
-Cum se realizează această unitate de opinii?
-Cutremure precum acesta pot fi prezise foarte rar.
-Când va fi anulată această taxă?
-Cât vor mai insista să urmeze această cale?
-Da, dar nu una redactată liber.
-Dacă îi prindem nu îi exmatriculăm din facultate.
-Dar despre ce este vorba până la urmă?
-Dar mai sunt și oameni care au rămas.
+Asta doresc ei de la noi.
+Asta e tot ce am să vă spun.
+Asta este ceea ce vom face.
+Astfel, îi ajutăm din punct de vedere tehnic.
+Astăzi avem de-a face cu al doilea punct.
+Astăzi, aceste energii trebuie să provină de jos.
+Atunci vom fi pus bazele pentru acestea.
+Atât am avut de spus pentru moment.
+Avem deja suficiente cifre și rapoarte.
+Avem nevoie de o comunitate energetică europeană.
+Avem o responsabilitate comună în lume.
+Aș dori foarte mult să aflu de ce.
+Aș dori să le mulțumesc tuturor pentru aceasta.
+Aș dori să vă dau un exemplu.
+Așa cum este sindicatul fotbaliștilor, să fie și unul al antrenorilor.
+Bineînțeles că nu astfel se sfârșește totul.
+Bărbați și femei, bătrâni și copii.
+Care este următorul pas acum după dezbatere?
+Care sunt slăbiciunile pe care le-am descoperit?
+Ce este un ingredient activ sau un excipient?
+Cea de-a doua caracteristică nouă este modularea.
+Cei doi bărbați sunt acum în carantină.
+Cercetările vizează, de asemenea, rețete eliberate pentru bolnavi de cancer.
+Comisia a preluat inițiativa în acest caz.
+Comisia are un rol dublu în acest domeniu.
+Comisia este pe deplin de acord cu aceasta.
+Comisia trebuie să recupereze acești bani imediat.
+Consider acest punct extrem de important.
+Corupția din spitale e ca cea națională.
+Cotele de lapte constituie un exemplu.
+Cred acest lucru cu toată sinceritatea.
+Cred că această propunere este bună.
+Cred că acesta este un lucru foarte bun.
+Cred că avem nevoie de curaj.
+Cred că ceea ce facem nu este necesar.
+Cred că este de datoria noastră.
+Cred că este exagerată și eronată.
+Cred că este un lucru bun, important.
+Criteriile pentru simulare vor fi stabilite joi.
+Criza a împiedicat atingerea multor obiective fixate.
+Criza economică a afectat grav economia mondială.
+Croația nu a finalizat încă aceste reforme.
+Cu alte cuvinte, este coeziune pentru competitivitate.
+Cu alte cuvinte, face imposibilă acuzarea acestora.
+Cu toate acestea, realitatea este diferită.
+Cultivă porumb și grâu și începe să vâneze.
+Cum ar trebui să revitalizăm proiectul european?
+Cum s-a putut întâmpla acest lucru?
+Cum se pot controla toate acestea?
+Da, au avut loc într-adevăr expulzări colective.
+Dacă era deranjat de reacția lui Bergodi, discutau după meci.
+Dacă vei fi mult timp prefăcut, te vei preface fără voie.
+Dar ne aflăm pe drumul cel bun acum.
+Dar să nu ne învârtim în jurul cozii.
 Dar, în același timp, să fim sinceri.
-De aceea, acum propunem, de exemplu, separarea.
-De aceea, este nevoie de o directivă.
-De fapt, sunt mâncarea mea preferată mărturisește Virginia.
-Demnitatea umană este mai importantă decât banii.
-Desigur, până acum nimic nu este nou.
-Detest foarte mult la oameni lipsa de respect și de caracter a unora.
-Din acest motiv, am votat împotriva acestui acord.
-Din nefericire, aceasta a fost propunerea inițială.
-Din nefericire, perspectivele nu sunt roz.
-Din păcate, voi sublinia un punct slab.
-Din toate acestea pot desprinde două concluzii.
-Dispunem de multe instrumente pentru a face asta.
-Dle președinte, acesta nu este spirit de compromis.
-Doamnă președintă, acest scenariu nu va funcționa.
-Domnule președinte, vă mulțumesc pentru îngăduință.
-Doresc să ofer un exemplu relevant.
-După o vară plină de tensiune, învățământul românesc trece într-o altă etapă.
-Ei bine, susținem oameni chiar acum.
-Ei bine, în două cuvinte, aproape l-am finalizat.
-El a reușit să-l imobilizeze pe bărbat.
-Erau, pe atunci, cursuri de bucătar, frizer și operator de firme.
-Este adevărat că au existat unele schimbări.
-Este o perioadă grea pentru toată lumea.
-Este parte a proiectului nostru european.
-Este timpul să acționăm pe baza acestui raport.
-Este timpul să începem să ne respectăm reciproc.
-Este un gest nesemnificativ pentru noi toți.
-Eu nu pot să le comentez.
-Europa are nevoie de o singură voce.
-Europa trebuie să profite de centralitatea sa.
-Evident, al doilea aspect îl reprezintă inovarea.
-Există așadar un joc care trebuie jucat.
-Există o nemulțumire tot mai mare.
-Extremismul violent se răspândește în afara regiunii.
-Eșecul, rămâne unul din cele mai profunde stigmate.
+De aceea am votat în favoarea acestui raport.
+De aceea, trebuie adresate o serie de întrebări.
+De asemenea, doresc să-i urez toate cele bune.
+De asemenea, trebuie să privim spre viitor.
+De ce este atât de important acum?
+De ce eu am scăpat, nu știu nici azi.
+De ce mai avem atunci această dezbatere?
+De fapt avem nevoie de curaj!
+De zece ani nu îmi mai luasem niciun concediu.
+Despre ce este vorba în dezbaterea de față?
+Din acest motiv am votat împotrivă.
+Din păcate, acest lucru nu este posibil deocamdată.
+Din păcate, situația romilor demonstrează acest lucru.
+Dle președinte, sunt mai multe aspecte aici.
+Dnă președintă, dle comisar, doamnelor și domnilor.
+Doar atunci se poate desfășura o procedură accelerată.
+Doresc să discut pe scurt câteva puncte.
+Doris este patiseria bine cunoscută de sibieni, așezată în piața mică.
+Dragi prieteni, puteți observa eroarea de logică.
+Dumnezeu să-i binecuvânteze pe copiii tăi.
+Edilii s-au aliat pentru atragerea banilor europeni.
+Ei bine, acesta este mult mai diferit.
+Ei luptă pentru a demonstra acest lucru.
+Ele nu sunt destinate protejării muzicienilor.
+Eram de partea lor sau de partea bancherilor?
+Erica are douăzeci și trei de ani și este secretară.
+Este ceea ce trebuie să facem.
+Este cu adevărat prizoniera zonei euro.
+Este hotărât să facă o schimbare.
+Este timpul să ascultăm vocile care contează.
+Este tot ceea ce vă cer.
+Este vorba despre un acord provizoriu.
+Este, de fapt, un deschizător de drumuri.
+Eu nu vreau mâncare rece.
+Eu însumi sunt membru de partid.
+Europa are acum nevoie urgentă de inovare.
+Europa trebuie să transmită în continuu acest mesaj.
+Evaluarea acestor două aspecte nu este ușoară.
+Exact acest lucru am încercat să facem.
+Există multe motive în acest sens.
+Există, de asemenea, un alt aspect.
+Extinderea nu a afectat acest proiect.
+Femeile sunt la parter, iar bărbații au etajele unu și doi.
+Fiecare parte va trebui să decidă pentru sine.
 Fiecare sezon aduce oricum, un nou volum de muncă.
-Fără acest lucru, restul sunt doar vorbe.
-Georgeta mai avea o fetiță de șase ani.
-Hamas a susținut inițiativa arabă de pace.
-Iar pentru asta este nevoie de curaj.
-Iată câteva argumente în sprijinul votului meu.
-Impactul acestui eveniment nu trebuie subestimat.
-Incomplet și imperfect, manuscrisul greu descifrabil avea doar o sută patruzeci și patru pagini.
-Instituirea păcii este datoria noastră comună.
-Inutil să mai spun, am sprijinit raportul.
-Invocarea acestei libertăți este un simplu pretext.
-Iranul face în mod regulat exerciții militare și anunță teste de armament.
-Iti promit regina Jodha, ca nu voi.
-Iti promit, regina Jodha.
-Jagat, nu m-am asteptat ca tu sa vi.
-La o expoziție de artă modernă, era prezentat prototipul unei lucrări.
-La țară, tinerii se strâng în căminele culturale, iar la oraș în cluburi.
-Le-aș recomanda colegilor să citească acest raport.
-Luăm banii unde îi găsim și atât.
-M-am bucurat să aud rezultatul votului de astăzi.
-M-am săturat de această ipocrizie constantă.
-Mai am doar o ultimă frază de adăugat.
-Mai am două observații concise de făcut.
-Mai bine mai târziu decât niciodată, totuși.
-Mai multe state membre i se opun categoric.
-Metrologia este o știință a măsurătorilor.
-Mi se pare clar că așa se procedează.
-Mingea este acum la dumneavoastră în teren.
-Moartea este un fenomen simplu în natură. Doar oamenii îl fac înspăimântător.
-Mâna pictorului face o magie și transformă culoarea.
-Mă adresez dumneavoastră într-o perioadă dificilă.
-Mă refer la energie, transporturi și comunicații.
-Ne împrumutăm pentru a achita pensiile din prezent.
-Necazurile îi fac pe oameni să solicite inclusiv ajutoare nerambursabile.
-Nu aceasta a fost sarcina noastră.
-Nu am nici lista corectă a vorbitorilor.
-Nu avem nevoie de o nouă politică energetică.
-Nu avem niciun interes vital în aceste state.
-Nu așa îmi imaginez eu politica de azil.
-Nu cred că se va întâmpla așa ceva.
-Nu este de ajuns să elaborezi un buget.
-Nu este necesar să mergem mai departe?
-Nu iert pe nimeni.
-Nu moneda euro a fost problema.
-Nu ne mai permitem acest lucru.
-Nu pesimiștii sunt cei care realizează lucruri mari.
-Nu pot sa inteleg cand ma-m.
-Nu se aplică în acest caz.
-Nu trebuie nici să compromitem principiul excelenței.
-Nu trebuie să ne asumăm riscuri disproporționate.
-Nu va mai rămâne nici urmă de ton.
-Nu vreau să-l înnebunesc cu întrebarea mea.
-Numai atunci putem vorbi despre aderare.
-O astfel de libertate nu trebuie cenzurată.
-O găină este doar modalitatea găsită de un ou de a face alt ou.
-Pachetul este bun și merită să fie votat.
-Parlamentul a luat notă de rezervele noastre.
-Pe de altă parte este gazul.
+Fiecare își poate expune punctul de vedere.
+Fără cameramani și pază de corp.
+Grupul nostru condamnă fără rezerve totalitarismul.
+Guvernul și-a asumat răspunderea pentru trei legi care vor schimba funcționarea statului.
+Haideți să fim o instituție a prezentului.
+Ideea i-a venit după ce a susținut un concert la penitenciarul Rahova.
+Inovarea nu trebuie să fie înghițită de cercetare.
+Iti multumesc foarte mult.
+Iti pasa de copil?
+Iti pot intelege, ingrijorarea.
+La acest spectacol sunt valabile și abonamentele de premieră.
+La fel au pățit și părinții Mariei Lungu, care este și acum în spital.
+La mare a deprins pasiunea pentru ambarcațiuni.
+La trei inși, în doisprezece zile, plăteam trei mii șase sute lei.
+La urma urmei, suntem o comunitate europeană.
+La votul final am votat pentru.
+Locurile de muncă reprezintă o altă provocare majoră.
+M-am îndrăgostit de ele, a spus Piersic despre melodiile lui iag.
+Menținerea integrității pădurilor rămâne o prioritate.
+Mihail Stănculescu a apelat și el la acest sistem.
+Moartea civililor cu cel mai scăzut cost posibil.
+Moneda euro este o realizare istorică.
+Mulți cetățeni individuali au avut aceeași convingere.
+Mă bucur că am clarificat acest lucru.
+Mă bucur că vorbesc după dumnealui.
+Mă tem că a fost o ocazie ratată.
+Ne confruntăm cu o criză energetică.
+Ne-ar plăcea foarte mult să îl credem.
+Negocierile referitoare la acestea s-au încheiat deja.
+Nevăzătorii vor primi un pliant plastifiat în limbajul specific.
+Nici măcar un cuvânt despre toate acestea.
+Niciun text legislativ nu a abordat acest aspect.
+Noi ne axăm mai degrabă pe proces.
+Nu ar trebui să uităm acest fapt.
+Nu este doar o problemă de azil.
+Nu este pregătit să aibă o relație durabilă.
+Nu există conceptul de caveat emptor.
+Nu există nici o limită de timp.
+Nu există nicio cale de a evita falimentul.
+Nu există niciun dubiu.
+Nu mă interesează să fiu investitor.
+Nu pot să nu mă întreb.
+Nu prea mai cred în acest lucru.
+Nu regret nimic din toată cariera mea de jucător profesionist.
+Nu stiu ce s-a intamplat cu el.
+Nu suntem de acord cu aceasta.
+Nu trebuie să ne temem de aceste lucruri.
+Nu vreau să critic deputații care au amintit-o.
+Nu îmi plac oamenii răi, care îi dușmănesc pe ceilalți.
+Nu, acesta este un drept fundamental.
+O felicit pe raportoare pentru activitatea sa.
+Orice astfel de plan trebuie abandonat.
+Oricum, merită să luptăm pentru aceasta.
+Pactul avea rolul de gardian al tratatelor.
+Pe durata crizei trebuie să se facă reduceri.
 Pentru mine este foarte importantă o întrebare.
-Permiteți-mi să încerc să le răspund.
-Planeta ne transmite un semnal de alarmă.
-Poate că trebuie să alegem o altă abordare.
-Pot fi de acord cu asta.
-Potrivit apelului sosit prin unu unu doi, o persoană a rămas încarcerată.
-Președinția belgiană a fost foarte activă.
-Primul, principiile care se aplică donării de organe.
-Prin urmare, am decis să nu sprijin raportul.
-Prin urmare, am votat în favoarea acesteia.
-Prin urmare, am votat în favoarea acestui raport.
-Prin urmare, raportul va fi supus votului joi.
-Problemele cu care ne confruntăm sunt europene.
-Procurorul spune că Pleșiță inspira teamă în timpul audierilor din dosar.
-Propun să procedăm după cum urmează.
+Permiteți-mi să vă supun atenției patru aspecte.
+Personal, aș dori să fac trei observații.
+Poate nu am fost suficient de expliciți.
+Pot fi date, desigur, două motive.
+Prezentul raport înglobează tocmai aceste cerințe.
+Prețul scade cu încă un pas, la o sută patru mii euro.
+Primul proiect nu a îndeplinit cerințele mele.
+Prin urmare, este un instrument esențial.
+Prin urmare, nu există nicio problemă.
+Prin urmare, nu voi reveni asupra discursului meu.
+Prin urmare, să ne alegem partenerii cu prudență.
+Probabil că vom propune o amânare a votului.
+Problema are o dimensiune politică mult mai amplă.
+Problema azilului este una foarte delicată.
+Procedând astfel, vom lua prima decizie esențială.
+Proiectul de directivă are anumite lacune.
 Pur și simplu, nu avem suficiente oportunități.
-Rezultatul a fost contrar bunelor noastre intenții.
-Răspunsul afirmă foarte insistent acest lucru.
-Răspunsul primit a fost mai mult decât nesatisfăcător.
-S-a exagerat mult în cele spuse până acum.
-Se pare că era o navă malteză.
-Se referă la cultură și civilizație.
-Se va considera că aplicăm standarde duble.
-Sectorul are nevoie de un plan.
-Serviciul tehnic va lua notă de aceasta.
-Solicit colegilor mei să aprobe proiectul de buget.
-Sprijinul dvs. a fost apreciat foarte mult.
-Sunt conștient de complexitatea acestei inițiative.
-Sunt de acord că acest aspect este important.
-Sunt o persoană optimistă și realistă.
-Sunt probleme cu banii, însă nu trebuie să facem atâta caz.
-Suporterii adevărați se văd mai ales la greu.
-Surprizele din viitor nu pot fi niciodată excluse.
-Susținem pacea și îndemnăm la instaurarea acesteia.
-Să luăm, de exemplu, eficiența energetică.
-Să mergem mai departe pe acest drum.
-Să sperăm că vom ajunge acolo.
-Timpul a consumat ce era de consumat.
-Toate acestea vor accelera căutarea de alternative.
-Tocmai aceasta ar putea fi problema.
-Tocmai asta facem în acest moment.
-Toți jucătorii de la echipă lucrează la finalizare.
-Trebuie depus un efort real în direcția consolidării.
-Trebuie să ai un interes în soluționarea problemelor.
-Trebuie să analizăm cum cheltuim banii.
-Trebuie să avem o agendă pentru schimbare.
-Trebuie să existe progrese și la nivel municipal.
-Trebuie să facă o alegere clară.
-Trebuie să fie un sfârșit al uniunii transferurilor.
-Trebuie să luăm în considerare acest lucru.
-Trebuie să ne păstrăm simțul măsurii.
-Trebuie să îi spunem acest lucru.
-Turcia este un actor economic puternic.
-Ucraina face parte din vecinătatea noastră.
-Un alt exemplu este cel al rolului femeii.
-Un ultim aspect se referă la concluzii.
-Una se referă la politica externă.
-Unde este acest program, dle comisar?
-Uniunea s-a angajat ulterior să suplimenteze finanțarea.
-V-ați schimbat poziția în această privință?
+Până la urmă, instrumentele sunt instituite.
+Păcatul nostru este că nu acționăm.
+Relansarea economică este pe calea cea bună.
+Riscul moral implicat aici este deosebit de ridicat.
+S-a bazat pe cele mai bune probe științifice.
+Salut în special secțiunea referitoare la internet.
+Se datorează excelentei cooperări a grupurilor.
+Se va întâmpla pur și simplu.
+Siguranța trebuie să constituie prioritatea de top.
+Spunem că vrem să ne facem datoria.
+Sunt pe deplin în favoarea acestui lucru.
+Sunt prieteni și toată lumea cunoaște acest lucru.
+Sunt sigur că un acord este aproape.
+Sunt întru totul de acord cu această propunere.
+Sunteți dezamăgiți, dar acesta este răspunsul meu.
+Să sperăm că vom avea rezultate bune.
+Terorismul este politic și terorismul este o crimă.
+Timpul este un factor uriaș în unele cazuri.
+Tinerii nu reprezintă singura categorie problematică.
+Toate aceste acțiuni nu au loc într-un vid.
+Toate aceste aspecte sunt legate între ele.
+Toate aceste rapoarte s-au dovedit a fi false.
+Toate aceste speranțe au fost spulberate.
+Toate condițiile tehnice au fost îndeplinite.
+Totuși, am inclus și un număr de recomandări.
+Toți elevii de la Lombardo Radice vorbesc fluent limba italiană.
+Trebuie să arate din ce sunt făcute!
+Trebuie să dezvoltăm instrumente în acest domeniu.
+Trebuie să profităm de această posibilitate.
+Trebuie să spunem acest lucru foarte clar.
+Trebuie să îndrăznim să facem alegeri adevărate.
+Tânărul va fi îmbrăcat în mire.
+Un bărbat și două femei din comuna Moara nu s-au lăsat păcăliți.
+Uneori, acest lucru poate duce la faliment.
+Unul dintre motive îl reprezintă aglomerația din spitale.
 Va fi ceva cu adevărat dezastruos.
-Vina le revine în acest caz statelor membre.
-Voi lua în considerare acest lucru.
-Voi reveni imediat la acest aspect.
-Voi trece acum la ultima mea întrebare.
-Vorbim de probleme financiare sau structurale?
-Vorbim despre dezvoltare durabilă în sensul de mediu.
-Votez în favoarea cererii de ridicare a imunității.
-Votul va avea loc mâine, miercuri.
-Vrem să cumpărăm energie de la aceste țări.
-Vânzătorii au găsit oameni așteptând cuminți ca tarabele să fie deschise.
-Vă mulțumesc foarte mult, domnule președinte.
-Vă rog să-mi permiteți să-mi termin comentariile.
-Vă rugăm să abordați și acest subiect.
-Vă voi pune cu plăcere documentele la dispoziție.
-În acest cămin au prioritate studenții în ani terminali.
-În decisiv totul a fost de partea lui Del Potro.
-În realitate, nimic nu mai este ce-a fost.
-În vederile naționalei mari se aflau Găman și Torje.
-Încă de la prima accesare m-a atras foarte mult.
-Își încheie comentariul Ria Novosti.
+Va fi nevoie de multe negocieri.
+Vin din proprie inițiativă.
+Vom prezenta în continuare ordinea lucrărilor.
+Vă aduceți aminte cazul Popoviciu.
+Vă invit să facem acest lucru.
+Vă rog să ascultați această declarație.
+Vă rugăm să sprijiniți acest lucru.
+În această perioadă au început însă să crească solicitările.
+În cel mai scurt timp Bianca vrea să studieze și limba italiană.
+În consecință, pot acționa mai rapid și mai eficient.
+În urma impactului muncitorul a decedat pe loc.
+Întâlniri asemănătoare au avut loc la Washington și Melbourne.
+Și se întorsese de două zile din Franța.
+Șoferul tirului a scăpat fără nicio leziune.

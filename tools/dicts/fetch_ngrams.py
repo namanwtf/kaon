@@ -20,14 +20,30 @@ Sources (licences in ngrams/README.md and app/src/main/assets/dicts/NOTICE.txt):
 * Hinglish-TOP (Google Research, Apache-2.0): code-switched Hinglish requests in Latin letters, train split and the
   generated set; its test split is held out (bench), its validation split is for tuning.
 
-Held-out text: every sentence gets a bucket from the SHA-256 of its normalised text (`bucket`). Bucket 0 (5 %) is held out
-for measuring (tools/dicts/make_heldout.py draws the bench samples from it) and bucket 1 (5 %) is for tuning; neither is
-counted. The sentences of the existing bench files (prediction/src/test/resources/bench/) are never counted either.
+Held-out text: every line gets a bucket from the SHA-256 of its loose form (`loose`: case-folded, punctuation and spacing
+dropped, so near-duplicates share a bucket). Bucket 0 (5 %) is held out for measuring (tools/bench/make_heldout.py draws the
+bench samples from it) and bucket 1 (5 %) is for tuning; neither is counted, and neither is a line one of whose sentences is
+in bucket 0 or 1 (a held-out sentence may also sit inside a longer line). The sentences of the existing bench files
+(prediction/src/test/resources/bench/) are never counted either, compared in their loose form, nor a line with one of them
+in it.
+
+What is counted, per source:
+* Hindi Common Voice is mostly news headlines (no sentence-final punctuation: "... को गोली मारी"); only its lines that end
+  like a sentence (। ? ! .) are counted (`SENTENCES_ONLY`).
+* Parliament proceedings (Europarl files of Common Voice) are at most PARLIAMENT_SHARE of the lines counted where the language
+  has other text, chosen by a hash of the line (`PARLIAMENT`): Polish and Dutch would otherwise be mostly Europarl.
 
 Output, ngrams/<lang>.tsv.gz, one record per line, tab-separated:
     word <TAB> next word <TAB> count      a pair (words lower-cased as the keyboard does)
     ^ <TAB> word <TAB> count              a sentence starter
     word <TAB> * <TAB> count              how often the word was followed by any word (the denominator of its pairs)
+    ^ <TAB> * <TAB> count                 how many sentences were counted (the denominator of the starters)
+    = <TAB> Form <TAB> cap <TAB> mid <TAB> det
+                                          casing: of the mid sentences occurrences (mid) of the word lower(Form), cap were
+                                          capitalised, most often as Form; det of them came right after an article or
+                                          determiner (German only, see DETERMINERS). Only words capitalised in at least
+                                          half of 3 or more occurrences; build_dicts.py uses it to keep names out of the
+                                          tables and to give the words it offers their usual case.
 Only words of the language's shipped dictionary (app/src/main/assets/dicts/<lang>.kdic: its word list, which does not depend
 on these tables) are kept, and only the FIRSTS most frequent of them get followers (build_dicts.py uses fewer, so a word the
 build filters out still leaves enough); per word, its MAX_FOLLOWERS most frequent
@@ -96,6 +112,11 @@ LANGS = {
 
 # Common Voice files that are lists, not sentences
 CV_SKIP = re.compile(r"addresses|cities|singleword|toponym|wikidata")
+# Common Voice files of parliament proceedings: at most PARLIAMENT_SHARE of the counted lines where there is other text
+PARLIAMENT = re.compile(r"europarl")
+PARLIAMENT_SHARE = 0.25
+# languages whose Common Voice text is counted only where a line ends like a sentence (Hindi: the rest are news headlines)
+SENTENCES_ONLY = {"hi": "।?!."}
 
 FIRSTS = 14000
 MIN_PAIR = 2
@@ -103,6 +124,12 @@ MAX_FOLLOWERS = 10
 EXTRA_SHARE = 0.01
 MIN_TOTAL = 3
 STARTERS = 60
+CASE_MIN = 3  # occurrences mid sentence before a word's casing is written
+# German: words after these are nouns rather than names (names rarely take an article)
+DETERMINERS = {"de": set("der die das den dem des ein eine einen einem einer eines im am zum zur vom beim ins ans "
+                         "diese dieser diesem diesen dieses jede jeder jedem jeden jedes kein keine keinen keinem keiner "
+                         "mein meine meinen meinem meiner dein deine sein seine seinen seinem seiner ihr ihre ihren ihrem "
+                         "ihrer unser unsere unseren unserem unserer euer eure welche welcher welches alle viele".split())}
 MIN_SENTENCES = 2000  # a language with fewer counted sentences gets no table (too little text to say what comes next)
 BUCKETS = 20
 HELDOUT, TUNE = 0, 1
@@ -127,9 +154,34 @@ def norm(sentence):
     return " ".join(unicodedata.normalize("NFC", sentence).replace("’", "'").split())
 
 
+LOOSE_DROP = regex.compile(r"[^\p{L}\p{M}\p{N}\s]")
+
+
+def loose(sentence):
+    """The form near-duplicates share: NFC, case-folded, without punctuation, single spaces."""
+    return " ".join(LOOSE_DROP.sub(" ", unicodedata.normalize("NFC", sentence).casefold()).split())
+
+
 def bucket(sentence):
-    """0..BUCKETS-1 from the SHA-256 of the normalised sentence: HELDOUT and TUNE are never counted."""
-    return int.from_bytes(hashlib.sha256(norm(sentence).encode("utf-8")).digest()[:4], "big") % BUCKETS
+    """0..BUCKETS-1 from the SHA-256 of the sentence's loose form: HELDOUT and TUNE are never counted."""
+    return int.from_bytes(hashlib.sha256(loose(sentence).encode("utf-8")).digest()[:4], "big") % BUCKETS
+
+
+SPLIT = regex.compile(r"(?<=[" + re.escape(".!?…。।؟") + r"])\s+")
+
+
+def held_out_anywhere(line):
+    """True if the line or one of its sentences is in the held-out or tuning bucket (neither is counted)."""
+    if bucket(line) in (HELDOUT, TUNE):
+        return True
+    parts = SPLIT.split(line)
+    return len(parts) > 1 and any(bucket(p) in (HELDOUT, TUNE) for p in parts if p.strip())
+
+
+def kept_share(line, share):
+    """A stable choice of about [share] of the lines (by a hash other than the bucket's)."""
+    h = int.from_bytes(hashlib.sha256(("kept:" + loose(line)).encode("utf-8")).digest()[:4], "big")
+    return h < share * 2 ** 32
 
 
 def lower(word, lang):
@@ -142,8 +194,9 @@ def is_word(tok):
     return all(c.isalpha() or unicodedata.category(c).startswith("M") or c in "'·" for c in tok) and any(c.isalpha() for c in tok)
 
 
-def sentences_of(text, lang):
-    """Lower-cased words of each sentence of a line; a token that is not a word (a number) stays as a gap ("")."""
+def tokens_of(text, lang):
+    """Each sentence of a line as a list of (word lower-cased, word as written, elided): a token that is not a word (a
+    number) stays as a gap (""); elided is true for the part after an elision head ("est" of "C'est")."""
     heads = ELISION.get(lang)
     cur = []
     for m in TOKEN.finditer(text.replace("’", "'")):
@@ -154,14 +207,21 @@ def sentences_of(text, lang):
             cur = []
             continue
         t = t.strip("'")
+        elided = False
         if heads and "'" in t:
             head, _, tail = t.partition("'")
             if head.lower() in heads:
-                t = tail
-        w = lower(t, lang) if t and is_word(t) else ""
-        cur.append(w)
+                t, elided = tail, True
+        ok = t and is_word(t)
+        cur.append((lower(t, lang) if ok else "", t if ok else "", elided))
     if cur:
         yield cur
+
+
+def sentences_of(text, lang):
+    """Lower-cased words of each sentence of a line; a token that is not a word (a number) stays as a gap ("")."""
+    for s in tokens_of(text, lang):
+        yield [w for w, _, _ in s]
 
 
 def git_checkout(url, commit, paths, cache):
@@ -186,14 +246,15 @@ def git_checkout(url, commit, paths, cache):
 
 
 def excluded_sentences(but=lambda name: False):
-    """The sentences of the bench's existing samples (held-out and tuning), never counted; `but` leaves out the files whose
-    name it accepts (tools/bench/make_heldout.py leaves out its own samples, so that drawing them again gives the same)."""
+    """The sentences of the bench's existing samples (held-out and tuning) in their loose form, never counted; `but` leaves out
+    the files whose name it accepts (tools/bench/make_heldout.py leaves out its own samples, so that drawing them again gives
+    the same)."""
     out = set()
     for p in glob.glob(os.path.join(REPO, "prediction", "src", "test", "resources", "bench", "*.txt")):
         if but(os.path.basename(p)):
             continue
         with open(p, encoding="utf-8") as f:
-            out.update(norm(l) for l in f if l.strip() and not l.startswith("#"))
+            out.update(loose(l) for l in f if l.strip() and not l.startswith("#"))
     return out
 
 
@@ -207,6 +268,21 @@ def cv_lines(locale, cache, files=False):
             lines = [l.strip() for l in f if l.strip()]
         out.append((os.path.basename(p), lines))
     return out if files else [l for _, ls in out for l in ls]
+
+
+def counted_cv_lines(lang, locale, cache):
+    """The Common Voice lines a table counts (before the held-out buckets): parliament files down to PARLIAMENT_SHARE of the
+    lines where there is other text, and for SENTENCES_ONLY languages only the lines that end like a sentence."""
+    files = cv_lines(locale, cache, files=True)
+    ends = SENTENCES_ONLY.get(lang)
+    if ends:
+        files = [(n, [l for l in ls if l.rstrip("\"'”’ ")[-1:] in ends]) for n, ls in files]
+    parl = [l for n, ls in files if PARLIAMENT.search(n) for l in ls]
+    other = [l for n, ls in files if not PARLIAMENT.search(n) for l in ls]
+    if parl and other and len(parl) > PARLIAMENT_SHARE * (len(parl) + len(other)):
+        share = PARLIAMENT_SHARE * len(other) / ((1 - PARLIAMENT_SHARE) * len(parl))
+        parl = [l for l in parl if kept_share(l, share)]
+    return other + parl
 
 
 def ud_lines(tb, cache, splits=("train", "dev", "test")):
@@ -239,58 +315,102 @@ def source_lines(lang, cache):
     if lang == "hi-latn":
         return hinglish_top(cache, "train")
     locale, tbs = LANGS[lang]
-    lines = cv_lines(locale, cache) if locale else []
+    lines = counted_cv_lines(lang, locale, cache) if locale else []
     for tb in tbs:
         lines += ud_lines(tb, cache)
     return lines
 
 
 def dictionary_words(lang):
-    """The words of the shipped dictionary and its FIRSTS most frequent ones."""
+    """The words of the shipped dictionary with their frequency byte, and its FIRSTS most frequent ones."""
     sys.path.insert(0, HERE)
     import kdic
 
     with open(os.path.join(REPO, "app", "src", "main", "assets", "dicts", lang + ".kdic"), "rb") as f:
         words = kdic.KdicFile(f.read()).words
     ranked = sorted(words, key=lambda t: (-t[1], t[0]))
-    return {w for w, _, _ in words}, {w for w, _, _ in ranked[:FIRSTS]}
+    return {w: f for w, f, _ in words}, {w for w, _, _ in ranked[:FIRSTS]}
+
+
+VISARGA = "\u0903"
+
+
+def visarga_colon(w, vocab):
+    """Hindi: a word ending in a visarga that is the word before it plus a colon typed as a visarga ("दिल्लीः"): the word.
+    A real visarga ending ("अतः") stays, as the word without it is rarer."""
+    if w.endswith(VISARGA) and len(w) > 1:
+        stem = w[:-1]
+        if stem in vocab and vocab[stem] >= vocab.get(w, 0):
+            return stem
+    return w
 
 
 def count(lang, lines, cache=None):
     skip = excluded_sentences()
     if lang == "hi-latn":  # a generated or training query that is also a test or validation query is not counted
-        skip |= {norm(l) for split in ("validation", "test") for l in hinglish_top(cache, split)}
+        skip |= {loose(l) for split in ("validation", "test") for l in hinglish_top(cache, split)}
     seen = set()
     unigrams = collections.Counter()
     sents = []
     used = 0
     for line in lines:
         n = norm(line)
-        if n in seen or n in skip:
-            continue  # duplicates (the same sentence in two files) count once
-        seen.add(n)
-        if lang != "hi-latn" and bucket(n) in (HELDOUT, TUNE):
+        key = loose(n)
+        if key in seen or key in skip or any(loose(p) in skip for p in SPLIT.split(n)):
+            continue  # duplicates (the same sentence in two files, or with other punctuation or case) count once, and a
+            # line with a sentence of the bench's samples in it is not counted
+        seen.add(key)
+        if lang != "hi-latn" and held_out_anywhere(n):
             continue
         used += 1
-        for s in sentences_of(n, lang):
+        for s in tokens_of(n, lang):
             sents.append(s)
-            unigrams.update(w for w in s if w)
+            unigrams.update(w for w, _, _ in s if w)
     vocab, firsts = dictionary_words(lang)
     pairs = collections.Counter()
     totals = collections.Counter()
     starts = collections.Counter()
+    cased = lang != "hi-latn"
+    mid = collections.Counter()
+    cap = collections.Counter()
+    det = collections.Counter()
+    forms = collections.defaultdict(collections.Counter)
+    dets = DETERMINERS.get(lang, set())
     for s in sents:
-        if s[0] in vocab:
-            starts[s[0]] += 1
-        for a, b in zip(s, s[1:]):
+        if lang == "hi":
+            s = [(visarga_colon(w, vocab), t, e) for w, t, e in s]
+        words = [w for w, _, _ in s]
+        # a sentence that starts with an elided word ("C'est") starts with the elision head, not with "est"
+        if words[0] in vocab and not s[0][2]:
+            starts[words[0]] += 1
+        for a, b in zip(words, words[1:]):
             if a in firsts and b:
                 totals[a] += 1
                 if b in vocab and a != b:
                     pairs[a + "\t" + b] += 1
-    return used, len(sents), unigrams, vocab, pairs, totals, starts
+        if cased:
+            for i in range(1, len(s)):
+                w, t, _ = s[i]
+                if not w or w not in vocab or t[:1].lower() == t[:1]:
+                    if w in vocab:
+                        mid[w] += 1
+                        if words[i - 1] in dets:
+                            det[w] += 1
+                    continue
+                mid[w] += 1
+                cap[w] += 1
+                forms[w][t] += 1
+                if words[i - 1] in dets:
+                    det[w] += 1
+    casing = {}
+    for w, c in cap.items():
+        if mid[w] >= CASE_MIN and 2 * c >= mid[w]:
+            form = sorted(forms[w].items(), key=lambda t: (-t[1], t[0]))[0][0]
+            casing[w] = (form, c, mid[w], det[w])
+    return used, len(sents), unigrams, vocab, pairs, totals, starts, casing
 
 
-def table(pairs, totals, starts):
+def table(pairs, totals, starts, n_sentences=0, casing=None):
     by_first = collections.defaultdict(list)
     for k, c in pairs.items():
         if c >= MIN_PAIR:
@@ -312,8 +432,13 @@ def table(pairs, totals, starts):
                 letters.add(b[0])
         rows.append("%s\t*\t%d" % (a, tot))
         rows += ["%s\t%s\t%d" % (a, b, c) for b, c in sorted(keep, key=lambda t: (-t[1], t[0]))]
+    if n_sentences:
+        rows.append("^\t*\t%d" % n_sentences)
     for w, c in sorted(starts.items(), key=lambda t: (-t[1], t[0]))[:STARTERS]:
         rows.append("^\t%s\t%d" % (w, c))
+    for w in sorted(casing or {}):
+        form, c, m, d = casing[w]
+        rows.append("=\t%s\t%d\t%d\t%d" % (form, c, m, d))
     return rows
 
 
@@ -325,22 +450,38 @@ def write_gz(path, rows):
         f.write(raw.getvalue())
 
 
+class Table:
+    """A read ngrams/<lang>.tsv.gz: pairs {a: [(b, count)]}, totals {a: n}, starts [(w, count)], sentences (the starters'
+    denominator) and casing {word: (form, cap, mid, det)}; empty if there is none."""
+
+    def __init__(self):
+        self.pairs, self.totals, self.starts, self.sentences, self.casing = collections.defaultdict(list), {}, [], 0, {}
+
+    def __iter__(self):  # pairs, totals, starts = read_table(lang)
+        return iter((self.pairs, self.totals, self.starts))
+
+
 def read_table(lang):
-    """ngrams/<lang>.tsv.gz -> (pairs {a: [(b, count)]}, totals {a: n}, starters [(w, count)]); empty if there is none."""
+    """ngrams/<lang>.tsv.gz as a Table."""
     path = os.path.join(OUT, lang + ".tsv.gz")
-    pairs, totals, starts = collections.defaultdict(list), {}, []
+    t = Table()
     if not os.path.exists(path):
-        return pairs, totals, starts
+        return t
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
-            a, b, c = line.rstrip("\n").split("\t")
-            if a == "^":
-                starts.append((b, int(c)))
+            parts = line.rstrip("\n").split("\t")
+            a, b = parts[0], parts[1]
+            if a == "=":
+                t.casing[b.lower() if lang != "tr" else lower(b, lang)] = (b, int(parts[2]), int(parts[3]), int(parts[4]))
+            elif a == "^" and b == "*":
+                t.sentences = int(parts[2])
+            elif a == "^":
+                t.starts.append((b, int(parts[2])))
             elif b == "*":
-                totals[a] = int(c)
+                t.totals[a] = int(parts[2])
             else:
-                pairs[a].append((b, int(c)))
-    return pairs, totals, starts
+                t.pairs[a].append((b, int(parts[2])))
+    return t
 
 
 def main():
@@ -350,14 +491,14 @@ def main():
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     for lang in args.langs.split(","):
-        used, n_sent, uni, vocab, pairs, totals, starts = count(lang, source_lines(lang, args.cache), args.cache)
+        used, n_sent, uni, vocab, pairs, totals, starts, casing = count(lang, source_lines(lang, args.cache), args.cache)
         path = os.path.join(OUT, lang + ".tsv.gz")
         if n_sent < MIN_SENTENCES:
             if os.path.exists(path):
                 os.remove(path)
             print("%-7s %d sentences: too few, no table" % (lang, n_sent))
             continue
-        rows = table(pairs, totals, starts)
+        rows = table(pairs, totals, starts, n_sent, casing)
         write_gz(path, rows)
         print("%-7s lines %8d  sentences %8d  tokens %9d  rows %7d  %8d bytes" % (
             lang, used, n_sent, sum(uni.values()), len(rows), os.path.getsize(path)))

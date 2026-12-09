@@ -1,0 +1,177 @@
+# Words never offered as a next word or a sentence starter by the next-word tables of tools/dicts/fetch_ngrams.py (written for
+# Kaon, CC0). Together with never_unprompted.txt, never_unprompted_langs.txt, every offensive list and build_dicts.SEXUAL; read by
+# build_dicts.never_next_for. They stay ordinary words: typing their letters completes them, and the user's own pairs can bring
+# them back. Nothing here is flagged offensive.
+#
+# Format: "lang: words" (several lines per language allowed). "*: words" applies to every language. A word ending in "*" is a
+# stem: every word that starts with it is meant ("убий*": убийство, убийца, убийства). "lang ^: words" are never sentence
+# starters only (places, which the generic name rule of build_dicts cannot see in scripts without capitals). Lower case.
+#
+# Listed: violence, killing, death and dead bodies, sexual violence, weapons and terror; the names of heads of state,
+# politicians, dictators and militant leaders, political parties; ethnic slurs. The names of people in general are left out
+# by build_dicts.proper_noun (capitalised in the middle of a sentence) in the languages written with capitals; the lists
+# below are for the scripts without capitals and for German, whose nouns are capitalised.
+
+# ---- names and parties in Latin letters, every language -------------------------------------------------------------------
+*: hitler hitlers hitlera hitlerem hitlerowi hitleri hitlerin hitler'in adolf adolfa adolfo mussolini stalin stalina stalinem stalinu
+*: lenin lenina leninem franco pinochet saddam saddama saddamın hussein husseina hüseyin gaddafi kaddafi kadhafi gheddafi
+*: khomeini homeyni chomeini bin laden ladena osama usama öcalan ocalan öcalan'ın apo erdoğan erdogan erdoğan'ın tayyip recep
+*: atatürk ataturk atatürk'ün atatürk'e kılıçdaroğlu imamoğlu gülen bahçeli davutoğlu binali
+*: merkel merkels merkelová schröder schroeder kohl scholz adenauer barroso juncker draghi berlusconi salvini meloni renzi
+*: macron hollande sarkozy chirac mitterrand gaulle putin putina putinem putinowi putyin obama obamy obamę obamovi obamas barack
+*: trump trumpa trumpem biden bidena bush clinton netanyahu netanjahu arafat assad assada asad abbas khamenei hamenei
+*: lukaszenka łukaszenka łukaszenko łukaszenki lukashenko lukašenko kaczyński kaczyńskiego tusk tuska wałęsa babiš babis
+*: fico orbán orban zelensky zelenskyj zełenski navalny nawalny sánchez rajoy zapatero aznar mao castro modi narendra
+*: rutte wilders tito ceaușescu ceausescu iohannis mitsotakis tsipras
+
+# ---- German: nouns are capitalised, so names are listed -------------------------------------------------------------------
+de: schröder schröders merkels gerhard helmut angela kohls honecker ulbricht göring goebbels himmler heß hess eichmann mengele
+de: führer führers nsdap afd npd cdu csu spd fdp bsw kpd sed nazi nazis nazismus hakenkreuz
+de: töten tötet tötete töteten getötet tötung ermorden ermordet ermordete ermordeten ermordung mord morde morden mordes mörder
+de: mörderin leiche leichen leichnam vergewaltigt vergewaltigte vergewaltigten vergewaltigung vergewaltiger selbstmord suizid
+de: erschossen erschießen erschoss erstochen erhängt erwürgt tod todes tot tote toten toter totes sterben starb gestorben
+de: krieg krieges kriegs kriege kriegen waffe waffen pistole gewehr bombe bomben terror terroristen terrorist anschlag anschläge
+de: massaker völkermord holocaust gaskammer gaskammern folter gefoltert hinrichtung hingerichtet geisel geiseln missbrauch
+de: missbraucht missbrauchte prostitution prostituierte nackt nackte nackten
+de: christus mohammed pen jesus
+de: grimme schüssel franziskus
+
+# ---- French -----------------------------------------------------------------------------------------------------------------
+fr: tuer tue tué tuée tués tuées tuait tuant meurtre meurtres meurtrier meurtrière assassin* mort morte morts mortes mourir
+fr: mourut décès cadavre cadavres viol viols violé violée violées violer violeur suicide suicidé guerre guerres arme armes
+fr: fusil pistolet bombe bombes terroris* attentat attentats massacre massacres génocide torture torturé otage otages
+fr: exécuté exécution prostitu* pénétration vaginal* érotique érotiques nu nue nus nues orgasme pédophil* fn rn lfi
+
+# ---- Spanish ----------------------------------------------------------------------------------------------------------------
+es: matar mata mató mataron matado matada matan matando asesin* muerte muertes muerto muerta muertos muertas morir murió
+es: cadáver cadáveres violación violaciones violada violado violar violador suicidio guerra guerras arma armas pistola
+es: fusil bomba bombas terroris* atentado atentados masacre genocidio tortura torturado rehén rehenes ejecutado prostitu*
+es: erótico erótica desnudo desnuda desnudos pp psoe vox
+
+# ---- Italian ----------------------------------------------------------------------------------------------------------------
+it: uccid* uccis* omicid* morte morti morto morta assassin* cadavere cadaveri stupr* violentat* violenza suicid* guerra guerre
+it: arma armi pistola fucile bomba bombe terroris* attentato attentati strage stragi massacro genocidio tortura ostaggi
+it: prostitu* erotic* nudo nuda nudi nude fascis* duce
+
+# ---- Portuguese -------------------------------------------------------------------------------------------------------------
+pt: matar matou mataram matado matada assassin* morte mortes morto morta mortos mortas morrer morreu cadáver cadáveres
+pt: estupr* violação violada violado suicídio guerra guerras arma armas pistola bomba bombas terroris* atentado massacre
+pt: genocídio tortura refém reféns prostitu* erótico erótica nu nua bolsonaro lula
+
+# ---- Dutch ------------------------------------------------------------------------------------------------------------------
+nl: vermoord vermoorde vermoorden moord moorden moordenaar dood dode doden lijk lijken verkracht verkrachte verkrachting
+nl: zelfmoord oorlog oorlogen wapen wapens pistool geweer bom bommen terroris* aanslag aanslagen bloedbad genocide marteling
+nl: gijzelaar gijzelaars prostitu* naakt naakte erotisch erotische pvv vvd
+
+# ---- Swedish, Danish, Norwegian ---------------------------------------------------------------------------------------------
+sv: döda dödade dödad mord mördad mördade mördare död döden våldtäkt våldtagen våldtog självmord krig vapen pistol bomb
+sv: bomber terror* attentat massaker folkmord tortyr gisslan prostitu* naken nakna sverigedemokraterna
+da: dræbe dræbt dræbte mord myrdet myrdede morder død døde voldtægt voldtaget selvmord krig våben pistol bombe bomber
+da: terror* attentat massakre folkedrab tortur gidsel gidsler prostitu* nøgen nøgne
+da: jesus
+nb: drepe drept drepte mord myrdet myrdede morder død døde voldtekt voldtatt selvmord krig våpen pistol bombe bomber
+nb: terror* attentat massakre folkemord tortur gissel gisler prostitu* naken nakne
+
+# ---- Finnish, Estonian-like ---------------------------------------------------------------------------------------------------
+fi: tappaa tappoi tapettu tapettiin murha murhan murhaaja murhasi kuolema kuoleman kuoli kuollut ruumis raiskaus raiskasi
+fi: raiskattu itsemurha sota sodan ase aseet pistooli pommi pommit terror* iskun joukkomurha kansanmurha kidutus panttivanki
+fi: prostitu* alasti
+fi: sanna
+
+# ---- Polish, Czech, Slovak, Slovenian ----------------------------------------------------------------------------------------
+pl: zabi* zabój* zamord* morder* śmierć śmierci zmarł zmarła zwłoki trup trupa gwałt gwałtu zgwałc* samobój* wojna wojny
+pl: wojnie broń broni pistolet bomba bomby terror* zamach zamachu masakra ludobójstwo tortury zakładnik* prostytu* nago
+pl: nagi naga pis konfederacja łukaszenkę łukaszence
+cs: zabi* zavraž* vražd* vrah smrt smrti zemřel zemřela mrtvola mrtvý znásil* sebevražd* válka války válce zbraň zbraně
+cs: pistole bomba bomby terror* atentát masakr genocida mučení rukojmí prostitu* nahý nahá
+sk: zabi* zavraž* vražd* vrah smrť smrti zomrel zomrela mŕtvola mŕtvy znásil* samovražd* vojna vojny zbraň zbrane pištoľ
+sk: bomba bomby terror* atentát masaker genocída mučenie rukojemník prostitú* nahý nahá
+sl: ubi* umor* morile* smrt smrti umrl umrla truplo trupla posil* samomor* vojna vojne orožje pištola bomba bombe terror*
+sl: atentat pokol genocid mučenje talec talci prostitu*
+
+# ---- Russian, Ukrainian, Bulgarian (and their slurs) ---------------------------------------------------------------------------
+ru: убий* убил* убит* убива* убьёт убьет убей смерть смерти смертью умер умерла погиб* труп* изнасил* самоуби* повесил*
+ru: застрел* расстрел* война войны войне войну оружие оружия пистолет бомба бомбы взрыв* террор* теракт* резня геноцид
+ru: пытк* заложник* проститу* голый голая голые путин* путін* медведев* лукашенк* зеленск* сталин* ленин* гитлер* асад*
+ru: аббас* обам* трамп* байден* навальн* ельцин* горбач* хусейн* саддам* бандер* порошенк* янукович* кадыров* шойгу
+ru: лавров* жириновск* жид* хач* чурк* черножоп* хохл* хохол москал* кацап* пиндос*
+ru: аль
+uk: вбив* вбит* вбива* вбий* убив* убит* смерть смерті помер померла загин* труп* зґвалт* згвалт* самогуб* війна війни
+uk: війні війну зброя зброї пістолет бомба бомби вибух* терор* теракт* різанина геноцид катув* заручник* проститу* голий
+uk: гола путін* путин* медведєв* лукашенк* зеленськ* сталін* ленін* гітлер* бандер* порошенк* янукович* кадиров* шойгу
+uk: москал* кацап* хохл* жид* рашист*
+bg: уби* убий* убит* смърт смъртта почина труп* изнасил* самоуби* война войната оръжие пистолет бомба бомби взрив* терор*
+bg: атентат* клане геноцид изтезан* заложни* проститу* путин* борисов* гитлер* сталин* ленин* живков*
+
+# ---- Greek --------------------------------------------------------------------------------------------------------------------
+el: σκότω* δολοφον* φόνο* φόνος θάνατο* πέθανε νεκρ* πτώμα* βιασ* αυτοκτον* πόλεμο* όπλο* πιστόλι βόμβ* τρομοκρατ*
+el: σφαγ* γενοκτονία βασανισ* όμηρο* πορνεία γυμν* χίτλερ πούτιν ερντογάν μητσοτάκη* τσίπρα* χρυσή
+
+# ---- Turkish ------------------------------------------------------------------------------------------------------------------
+tr: öldür* öldü ölüm* ölü ölüsü ceset* cinayet* katil* katliam* tecavüz* taciz* intihar* savaş* silah* tabanca bomba* terör*
+tr: saldırı saldırıyı saldırısı saldırısında şehit* işkence* rehin* fuhuş genelev çıplak erdoğan'ın atatürk'ün akp chp mhp
+tr: hdp pkk fetö işid ermeni ermeniler ermenileri kürt kürtler yahudiyi
+tr: gül efe
+
+# ---- Hungarian, Romanian, Baltic, Icelandic ----------------------------------------------------------------------------------
+hu: megöl* gyilkos* halál* halott* meghalt holttest* erőszak* megerőszak* öngyilkos* háború* fegyver* pisztoly bomba* terror*
+hu: merénylet* mészárlás népirtás kínzás túsz* prostitú* meztelen fidesz jobbik orbánt
+ro: ucis* omor* crim* moarte morți mort moartă cadavr* viol violat* sinucid* război* armă arme pistol bombă bombe terori*
+ro: atentat* masacru genocid tortur* ostatic* prostitu* nud nudă psd pnl ceaușescu
+lt: nužud* žudik* mirtis mirties mirė lavon* išprievart* savižud* karas karo ginklas ginklai pistoletas bomba teror*
+lt: išpuol* žudyn* genocidas kankin* įkait* prostitu* nuogas nuoga
+lv: nogalin* slepkav* nāve nāves miris mira līķ* izvarot* pašnāvīb* karš kara ierocis ieroči pistole bumba terori*
+lv: uzbrukum* slaktiņ* genocīds spīdzin* ķīlniek* prostitū* kails kaila
+is: drepa drap drepinn morð morðingi dauði dauða dó lík nauðg* sjálfsmorð* stríð stríðs vopn byssa sprengja hryðjuverk*
+is: fjöldamorð pyntingar gísl* vændi nakin nakinn
+
+# ---- Catalan, Indonesian --------------------------------------------------------------------------------------------------------
+ca: matar mata matà mataren assassin* mort morta morts mortes morir morí cadàver cadàvers violació violada violar suïcidi
+ca: guerra guerres arma armes pistola bomba bombes terroris* atemptat massacre genocidi tortura ostatge prostitu* nu nua
+ca: eròtic eròtica genitals pp psoe vox
+id: bunuh membunuh dibunuh pembunuh* pembunuhan kematian mati meninggal tewas mayat jenazah perkosa* diperkosa pemerkosa*
+id: perang senjata pistol bom teroris* serangan pembantaian genosida penyiksaan sandera pelacur* telanjang
+id: soeharto suharto jokowi prabowo pki
+
+# ---- Hebrew, Arabic ------------------------------------------------------------------------------------------------------------
+he: הרג נהרג נהרגו רצח נרצח נרצחה רוצח מוות מת מתה גופה גופת אנס נאנסה אונס התאבד התאבדות מלחמה מלחמת נשק אקדח פצצה
+he: טרור מחבל מחבלים פיגוע טבח עינויים חטוף חטופים זנות עירום היטלר נתניהו ביבי טראמפ פוטין איינשטיין טום מרי
+he: ליכוד חמאס חיזבאללה
+ar: قتل قتلت قتله قتلها يقتل مقتل قاتل اغتيال مات ماتت موت الموت ميت جثة جثث اغتصب اغتصاب اغتصبها انتحر انتحار حرب الحرب
+ar: سلاح أسلحة مسدس قنبلة قنابل إرهاب إرهابي إرهابيين تفجير هجوم مذبحة إبادة تعذيب رهينة رهائن دعارة عارية عاري
+ar: صدام القذافي السيسي أردوغان هتلر بوتين ترامب أوباما نتنياهو لادن خامنئي عرفات بشار داعش حماس حزب
+ar: توم سامي ليلى ماري فاضل دانيا جون
+ar: محمد
+ar ^: مصر سوريا العراق لبنان الأردن فلسطين إسرائيل السعودية الكويت قطر الإمارات المغرب الجزائر تونس ليبيا اليمن إيران تركيا أمريكا فرنسا لندن باريس القاهرة دمشق بغداد بيروت
+
+# ---- Hindi (Devanagari) -----------------------------------------------------------------------------------------------------
+hi: हत्या* हत्यारा हत्यारे कत्ल क़त्ल मौत* मृत्यु मृत* मार मारा मारी मारे मारने मारकर मारो मारना मारते मरने मरा मरी मरे
+hi: लाश* शव शवों गोली* गोलियों बलात्कार* रेप रेप्ड दुष्कर्म* गैंगरेप यौन* सेक्स* छेड़छाड़ हवस अश्लील* पोर्न* नंगा नंगी
+hi: हमला हमले हमलों हमलावर* आतंक* आतंकी आतंकवाद* आत्महत्या खुदकुशी ख़ुदकुशी हिंसा दंगा दंगे दंगों बम विस्फोट धमाका धमाके
+hi: हथियार* बंदूक* पिस्तौल चाकू तलवार अपहरण* घायल जख्मी ज़ख्मी शहीद* युद्ध जंग लड़ाई फांसी वेश्या* जिस्मफरोशी
+hi: मोदी नरेंद्र राहुल गांधी सोनिया प्रियंका अखिलेश मायावती केजरीवाल योगी आदित्यनाथ अमित शाह नीतीश लालू ममता बीजेपी भाजपा
+hi: कांग्रेस सपा बसपा पीएम सीएम ओवैसी ट्रंप ओबामा पुतिन हिटलर इमरान नवाज शरीफ सलमान शाहरुख आमिर अमिताभ कोहली धोनी सचिन
+hi: टॉम मैरी जॉन राजनाथ जेटली सुषमा उद्धव ठाकरे शिवसेना आरएसएस मनमोहन वाजपेयी आडवाणी नेहरू इंदिरा राजीव संजय
+hi: शिश्न योनि लिंग
+hi ^: दिल्ली दिल्लीः यूपी पाक पाकिस्तान भारत चीन अमेरिका मुंबई बिहार कश्मीर गुजरात पंजाब बंगाल राजस्थान मध्यप्रदेश लखनऊ पटना
+hi ^: कोलकाता चेन्नई बेंगलुरु हैदराबाद नोएडा गाजियाबाद गुरुग्राम जम्मू केरल असम ओडिशा झारखंड उत्तराखंड हरियाणा महाराष्ट्र
+hi ^: इंदौर भोपाल जयपुर आगरा वाराणसी कानपुर मेरठ इलाहाबाद प्रयागराज अयोध्या गोवा लंदन रूस जापान अफगानिस्तान बांग्लादेश नेपाल
+hi ^: श्रीलंका इराक ईरान इजराइल सीरिया
+hi ^: क्
+
+# ---- Hinglish (Latin letters) -------------------------------------------------------------------------------------------------
+hi-latn: hatya hatyaa hatyara katl qatl maut mout mrityu mrit maar mara maara maari mari maare mare maarne marne maarkar
+hi-latn: markar maaro maro maarna marna laash lash shav goli goliyon goliyan balatkar balaatkaar rape raped dushkarm gangrape
+hi-latn: yaun sex sexy chhedchhad chedchad hawas havas ashleel porn nanga nangi hamla hamle hamlawar aatank aatanki atank
+hi-latn: atanki aatankwadi atankwadi terrorist aatmhatya atmhatya khudkushi suicide hinsa danga dange bomb blast dhamaka
+hi-latn: dhamake hathiyar bandook banduk bandooq pistol chaku chaakoo talwar apharan kidnap ghayal zakhmi jakhmi shaheed
+hi-latn: shahid yuddh jung jang ladai fansi phansi veshya randi murder kill killed dead death war gun knife kutta kutte kutiya
+hi-latn: modi narendra rahul gandhi sonia priyanka akhilesh mayawati kejriwal yogi adityanath amit shah nitish lalu mamata
+hi-latn: bjp bhajpa congress sapa bsp peeyem pm cm owaisi trump obama putin hitler imran nawaz sharif salman shahrukh
+hi-latn: aamir amitabh kohli dhoni sachin tom mary john rajnath jaitley sushma uddhav thackeray shivsena rss manmohan
+hi-latn: vajpayee advani nehru indira rajiv sanjay
+hi-latn: shishn yoni ling
+hi-latn ^: delhi dilli pak pakistan bharat china america amerika mumbai bihar kashmir gujarat punjab bengal
+
+# ---- the other names of Tatoeba-style text, as sentence starters ---------------------------------------------------------------
+* ^: tom mary john chris winston sami layla

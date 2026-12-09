@@ -2,303 +2,303 @@
 # next-word tables of tools/dicts/fetch_ngrams.py never counted (none of it in the held-out sample). Drawn by
 # tools/bench/make_heldout.py. For choosing parameters.
 # Common Voice: github.com/common-voice/common-voice at commit 607e80594d06b65968af503d15fe60f81b7da2d2, server/data/<locale>/*.txt, CC0 1.0.
-A je to naprostá pravda!
-A to včetně evropských socialistických vlád.
-A třídu Libereckého kraje.
-A vzápětí sám spustí lasery a zničí svět.
-Ale článek se dodržuje, dokud není změněn.
-Alternativní Země je zachráněna a všichni se vrátí zpět do své reality.
-Avšak jsou stále hluboko v kosmu.
-Belgie se hroutí a ostatní budou následovat.
-Byl pětkrát nominován na cenu Emmy za herecký výkon.
-Byla vybudována z kamenných kvádrů a obložena bílými bloky z vápence.
-Byly také osvobozeny od platby desátku.
-Během soudu veškerá obvinění odmítal.
-Běžně se používají konzultace na internetu.
-Celkem bylo u mateřské továrny postaveno třináct kusů.
-Celkem mělo být vyrobeno pět milionů dávek.
-Chrám stále slouží svému účelu a je ve správě římskokatolické farnosti Mimoň.
-Co se však ve skutečnosti stalo?
-Deník je považovaný za levicově orientovaný.
-Dle vlády byl zásah rovněž nezbytný v demokratické společnosti.
-Dnes je možné ji také číst zdarma na Internetu.
-Dnes silnice vykazuje různou kvalitu dle aktuálního využití.
-Dnes slouží jako kaple sirotčince.
-Do prvního ročníku některá města tedy vyslala jakési městské reprezentace tvořené hráči různých klubů.
-Do současnosti přežily tři čeledi navzájem nepříliš si podobných zvířat.
-Dominantními druhy stromového patra jsou jehličnaté lesy.
-Domnívám se, že musíme utrácet, abychom ušetřili.
-Doprovázela jej plavidla Středomořského loďstva Royal Navy.
-Dovolte mi ještě jednu poznámku k eurobondům.
-Děj se odehrává za druhé světové války v Tunisku.
-Důležitou informaci o vlastnostech tranzistoru podávají jeho vstupní a výstupní charakteristiky.
-Důvodem odvolání byl rozvod.
-Filip je příbuzný rodiny Černých.
-Film obdržel většinou negativní ohlasy od kritiků.
-Financování těchto akcí by to také mělo zohledňovat.
-Hraje na postu středního obránce.
-Hrozil blížícím se soudem v podobě asyrského vpádu a zničení národa.
-Hynek Albrecht se narodil v Praze.
-Hřbitov byl později zrušen.
-I přes opakované zákroky pacient není nikdy s výkonem spokojen.
-Ihned následovalo pozvání ke koncertu do francouzského Cannes.
-Ihned po válce začal pracovat ve vrcholných orgánech Revolučního odborového hnutí.
-Inspirován hlasem své manželky se pustil do dalšího muzikálu.
-Jack Black se potřetí ujal moderování.
-Jak moc se mýlili!
-Jak ukazují všechny průzkumy, obyvatelstvo je velmi zřetelně proti.
-Jak vypadá situace v oblasti životního prostředí a zemědělství?
-Jako jeho asistent cestoval na Kanárské ostrovy a do Maroka.
-Jako kapelník pro Karla Gotta napsal řadu písní.
-Jako první v českém dějepisectví přináší zprávu o působení Cyrila a Metoděje.
-Jako trenér navázal na hráčskou kariéru a nejdříve se věnoval klubu Universidad de Chile.
-Jako znak království byly tehdy užívány osobní znaky jednotlivých králů.
-Je autorem mnoha odborných prací z oboru šlechtění a genetiky rostlin.
-Je dnes nejpřesnější přístroj a metoda na měření délky a změny vzdálenosti.
-Je na čase jednat.
-Je to bílá krystalická látka bez zápachu.
-Je to mimořádně důležitá priorita pro obchodní politiku Unie.
-Je to především výzva pro členské státy.
-Je to čtvrté největší jezero v Karelské republice.
-Je zřejmé, že tato iniciativa si zasluhuje plnou podporu.
-Jedná se o třetí století prvního tisíciletí.
-Jedná se vodní rostlinu.
-Jeho životní styl je parazitující s častým střídáním sexuálních partnerů.
-Její základ jsou čtyři jednoduché mramorové kostky spojené sklem a ocelí.
-Jimmy je donucen utéct přes balkón a Roger uvidí kus jeho kožené bundy.
-Jinak v ostatních zemích nebudou vědět, na koho se obracet.
-Jiné zprávy uvádějí i případy dalších mužů odsouzených za vykonávání stejnopohlavní sexuální aktivity.
-Jsem přesně stejného názoru.
-Jsme realisté a neočekáváme žádné dramatické změny.
-Jsme si velmi dobře vědomi významu zdraví.
-Jsou rozšířeny téměř po celém světě.
-Jsou veřejné investice jediným nástrojem?
-K tomu Lisabonská smlouva vytvořila rámec a potřebné nástroje.
-Kaple je jednou ze čtyř církevních staveb na území města Kopřivnice.
-Každý rozpočet je svého druhu kompromisem.
-Kostel je rovněž zdoben vitrážemi.
-Kulovitá hlavice pažní kosti v něm zapadá do kloubní jamky chrupavky.
-Kvete se skupinou raně kvetoucích odrůd.
-Kvete žlutě a červeně.
-Kvůli přesunu byla krátkodobě zvýšena hladiny Vltavy o více než půl metru.
-Letoun neměl zahraniční uživatele a nikdy se nedostal do boje.
-Lidstvo na Zemi je totálně podrobeno.
-Liší se i zápisy pro pravděpodobnost přechodu.
-Léky údajně ukradla svému lékaři ze stolu během běžné kontroly.
-Mají spolu syna Samuela Johna.
-Mezi dvěma světovými válkami se z části domu stala hudební škola.
-Mezi českou fotbalovou elitou si jihlavský tým vedl nad očekávání dobře.
-Mezitím se angažoval v regionální politice.
-Mniši klášter postavili před městskými hradbami tehdejší Vídně.
-Motor byl kompletně přepracován.
-Motory jsou uložené vpředu napříč a pohánějí přední kola.
-Musím pochválit úsilí a práci humanitárních organizací.
-Musíme být lépe informováni o uvádění původu výrobků, které kupujeme.
-México doživotní bezplatnou jízdenku zdarma.
-Místo toho začne plácat něco o solidaritě.
-Město je velmi dobře dopravně dostupné.
-Můžeme něco udělat i s poptávkou.
-Na její náladě závisí tvář lesa.
-Na jihovýchodní straně vybíhá prostor do apsidy.
-Na jižním předměstí Portlandu sídlí velká elektrotechnická firma Fairchild Semiconductor.
-Na vrchol nevede žádná oficiální cesta.
-Na zadní straně je po obvodu medaile vavřínový věnec.
-Na základě výsledků voleb byl předseda Likudu Benjamin Netanjahu pověřen sestavením nové vlády.
-Na západních svazích se nachází lyžařský areál.
-Na území Španělska se nachází patnáct národních parků.
-Narodil se do bývalé šlechtické rodiny.
-Narodil se v Jindřichově Hradci v rodině lesního na panství Černínů z Chudenic.
-Nastupoval povětšinou na postu ofenzivního záložníka.
-Navrhl ji Charles Holden.
-Naše politiky jsou nesourodé.
-Ne nadarmo se tak říká, že v jednoduchosti je síla.
-Nebezpečný při kontaktu s pokožkou nebo očima.
-Nebo v tom někdo vidí nějaký smysl?
-Nejedná se o oficiální administrativní čtvrť.
-Nejprve byl učitelem hlavní školy.
-Největší hrozbou pro lidstvo je jaderný vojenský arzenál.
-Nejúčinnější léčbou je okamžitý sestup do nižší nadmořské výšky.
-Nejčastěji klade dvě vejce.
-Nelze ji ale brát jako univerzální nástroj.
-Není s jistotou známo jak a kde byla vyšlechtěna.
-Neslyšící byla podle většiny zdrojů již od narození.
-Neznámý útočník ho zabil jednou ranou do hlavy a z místa uprchl.
-Neúspěchu se naopak dočkaly její muzikálové adaptace klasických děl.
-Nohy jsou pevně na zemi.
-Nové stanice byly do sítě přidány jednoduše jejich připojením a případně pojmenováním.
-Noční jezdec umírá během vážné havárie.
-Následně měl zámek sloužit jako středisko pracujícího dorostu.
-Následně odešel ze soudnictví do advokacie.
-Následně studoval práva na Vídeňské univerzitě.
-Následující čtvrtstoletí určoval podobu hudebního života ve Vídni právě on sám.
-Návrh současně zvýší práva pacientů, jak konstatovala paní poslankyně Roth-Behrendt.
-Některé chodí takto i do školy a do práce.
-O dva dny později došlo k dalšímu poškození nápravy.
-O nevyřešených otázkách můžeme hovořit v průběhu vyjednávání.
-O rok později se pokoušela zastavit postup spojenců v bitvě o Normandii.
-Ocas je delší než tělo.
-Od té doby se držel na předních příčkách tohoto prestižního časopisu.
-Opět se změnila i znělka.
-Osa vnějšího úhlu dělí na polovinu vnější úhel.
-Ovšem než k tomu mohlo dojít Německo prohrálo válku a všechny německé monarchie padly.
-Pedro se však má do Španělska vrátit.
-Po dobu personální unie s Velkou Británií byl udělován i v Anglii.
-Po elektrifikaci jsou právě tramvaje důležitou součástí ostravského dopravního systému.
-Po krátké roztržce se Benedict neočekávaně ocitne v Dannyho světě.
-Po skončení války se škola opět obnovila.
-Po studiích na univerzitě v Oxfordu se začal věnovat televizní tvorbě.
-Po ukončení aktivní kariéry se věnoval trenérské činnosti.
-Po ukončení kariéry kosmonauta byl zaměstnán v soukromém sektoru.
-Pochází z vojenské rodiny.
-Pod hrází rybníka se nalézá chátrající budova velkého vodního mlýna.
-Pod radnicí stojí skupina soch.
-Podle toho se mění i aerodynamické síly působící na tyto plochy.
-Podle těchto nařízení byl státní úřad povinen odpovědět na žádost strany v jazyce podání.
-Podle vyjádření místní správy je cílem města stát se Silicon Valley Brazílie s plážemi.
-Podvozky jsou rovněž původní.
-Poměrně záhy byly provedeny implementace tohoto útoky a publikovány nástroje pro jeho provedení.
-Postavil si dokonce vlastní klavír.
-Postupně se vrátil i do významných stranických funkcí.
-Poté organizoval první cestu studentů do Prahy.
-Později byly založeny i mládežnické výběry.
-Pořad byl produkován společností Friendly Production.
-Pravá však brzy zaniká.
-Problém v souvislosti s přeshraniční autokarovou dopravou zůstal také nevyřešen.
-Problémem je, jak bezpečně zvýšit počet dárců.
-Probíhají v něm i koncerty klasické a náboženské hudby.
-Proslavil se svými překlady arabských knih do latiny.
-Proto bychom jej měli podpořit bez výhrad.
-Proto byli považováni za strážce zvyků a práva.
-Proto je třeba právní předpisy opravit.
-Proto si myslím, že je třeba vnímat tuto záležitost citlivě.
-Proto už nemáte možnost volby, musíte hovořit o Evropě.
-Protéká spolkovými zeměmi Durynsko a Dolní Sasko.
-První delší zastávka byla v Grónsku.
-Publikoval v tisku a vydal několik knih.
-Pyramida byla postavena zejména pro Kongres představitelů světových a tradičních náboženství.
-Python balíček není teď aktuální, ale pár lidí si ho už nainstalovalo a otestovalo.
-Pí následně zabije kuchaře.
-Písnička Pro Tebe se pravidelně objevuje v rádiích.
-Předchozí sondy byly zničeny v atmosféře planety.
-Přednášela na George Washington University ve Washingtonu a absolvovala autorská čtení v řadě zemí.
-Přesná doba vzniku osady Dobrá Voda není známá.
-Přesto díky našemu sociálnímu modelu představujeme ve světě určitou sílu.
-Přesto se ve zdivu dochovaly jeho románské zbytky.
-Přesto zde stále převažuje zemědělský a venkovský ráz.
-Při boji je Mirko těžce zraněn a umírá.
-Přinesla by jen minimální změny, určitý druh adaptace.
-Přinášet návrhy na schválení pro vedoucí vládu.
-Původní vstupné bylo deset krejcarů.
-Rovněž potřebujeme lepší kapitalizaci, k čemuž se vrátíme.
-Rovněž vytvořil základy evoluční teorie.
-Ročně se zde uskuteční deset až dvanáct koncertů vážné hudby.
-S oběma navázal velice blízké vztahy.
-S příchodem války byly plány zastaveny.
-Samička poté klade asi deset vajíček do půdy.
-Seriál se odehrává ve světě podobném středověké Evropě.
-Severozápadní svahy spadají do Smutné doliny.
-Snímek zachycuje první týden po smrti princezny Diany.
-Socha vznikla v Praze a je pojmenovaná podle místa svého nalezení v Českém Krumlově.
-Spolu pak měli tři syny.
-Správním městem okresu je Pratt.
-Spíše než na vesnici je vhodný do města.
-Starý zámek byl posléze přeměněn na byty.
-Stačí si vzpomenout na případ společnosti Mattel.
-Studoval na Kolumbijské univerzitě v New Yorku a na Univerzitě v Berlíně.
-Studoval práva a také technické vědy.
-Stát se to ve Venezuele, každý z nás by protestoval.
-Tak to je vše.
-Takovému peří se říkalo peří prachové.
-Také o tom musíme hovořit v Nižním Novgorodu.
-Také tyto zločiny stále tutlá.
-Takže něčeho bylo dosaženo.
-Takže skončím něčím, co už bylo řečeno.
-Tato hospodářská transformace musí být doplněna úsilím o reformu institucí.
-Ten poblíž hřbitova založil první městský špitál.
-To je jeden z klíčů k jejich budoucí konkurenceschopnosti.
-To vede ke zvýšení tlaku v pravé předsíni.
-To však může vést k rozporům se zájmy ochrany přírody.
-Toho dne zahynulo tři až čtyři tisíce Osmanů.
-Toto je podstata zprávy, o níž dnes diskutujeme.
-Toto se opakuje i na konci utkání.
-Tyto detektory jsou také nákladné.
-Tyto údaje je nutné brát s rezervou.
-Téhož roku došlo v rámci pozemkové reformy k vyvlastnění lichtenštejnského lesního statku Adamov.
-Tónem se obvykle myslí malá odchylka barvy.
-Těmito obavami se musíme zabývat.
-U hřbitova stojí barokní kaple.
-U starších lidí je přirozenou náhradou farmaceutických prostředků.
-Ulice je orientována od jihozápadu na severovýchod.
-Unger nejprve studoval právo v Štýrském Hradci.
-Ustanovení by také obětem umožňovalo zahájit soudní řízení.
-V Bavorsku byl funkcionářem Komunistické strany Německa a členem jejího zemského vedení.
-V Dolních Pasekách se nacházelo panské sídlo chráněné vodním příkopem.
-V Paříži před první světovou válkou byl členem avantgardních uměleckých hnutí.
-V Praze natáčení probíhalo v Divadle na Vinohradech a v parku v Libni.
-V blízkosti chaty se nachází dělostřelecká tvrz z období první republiky.
-V blízkosti rybníku Racek se nachází chatová oblast.
-V nejstarším období se vlastníci obce často měnili.
-V obou těchto oblastech jsou také zastoupeny všechny rody této čeledi.
-V parlamentu se zaměřoval na bezpečnostní tematiku.
-V praxi se oba tyto pojmy nerozlišují.
-V presbytáři je hlavní oltář Povýšení svatého Kříže.
-V rámci zákona se uchylujete k diktatuře a tyranii většiny.
-V té době také začalo probíhat zalesňování.
-V této době byla také postavena sladovna.
-V této době město patřilo mezi významná obchodní střediska.
-V této sbírce je mnoho z jeho vrcholných básní.
-Ve Zbrojovce nastupoval nejčastěji na levém kraji zálohy.
-Ve druhé sezóně také zájezd do Egypta od cestovní kanceláře Blue Style.
-Ve druhé světové válce byl raněn a přišel o nohu.
-Ve funkci hlavy katolické církve výrazně podporoval mariánskou úctu a zdůrazňoval povolání ke svatosti.
-Ve městech sídlila velká část šlechty.
-Ve směru od rovníku navazují na tropický deštný les.
-Ve společnosti zastávali vysoká společenská postavení.
-Ve stěnách ochozu bylo oboustranně umístěno třicet čtyři pohřebních nik.
-Ve své badatelské činnosti se věnoval zejména problematice odboje.
-Vedle pedagogického působení i v Budapešti pokračoval ve studiu hudby.
-Vozidlo má standardní silniční kola s pneumatikami i železniční dvojkolí.
-Vozítko používá autonomní software schopný rozhodovat se podle údajů ze senzorů.
-Vražda měla celosvětový ohlas.
-Vrcholem hory prochází Hlavní evropské rozvodí.
-Vychází vstříc také podnikatelům a jejich specifickým požadavkům pojištění dle oboru podnikání.
-Vyskytuje se u většiny obratlovců.
-Vyskytuje se zde také stepní fauna.
-Vystupovala především na scéně Komorního divadla.
-Vytvořte stručný plakát prezentující vaši práci, její cíle a výsledky.
-Vzděláním je středoškolská učitelka.
-Vzniká vytvořením válcové dutiny uvnitř kotle.
-Vévoda bavorský tak někdy někomu něco ocukroval.
-Výroba byla obnovena ještě toho roku.
-Většina fontán dodnes ve městě funguje a nabízí pitnou vodu.
-Většina knih vychází v malých nákladech v řádu stovek výtisků.
-Věřím, že toto hlasování ukončí uplatňování tohoto kontroverzního opatření.
-Všechny mají své vlajky.
-Williamsová se v průběhu turnaje ocitla dvakrát na pokraji vyřazení.
-Z hlediska dlouhodobých cílů nás čeká velký skok kupředu.
-Z toho důvodu musíme podporovat pěstování plodin bohatých na bílkoviny.
-Z valné většiny se mu to ale nepodařilo.
-Za první Československé republiky provozoval v Praze na Smíchově garáže.
-Za skutky ve válce s Maury je zvolen velmistrem Řádu německých rytířů.
-Zbytek poloostrova zabírá stejně sporné ruské federální město Sevastopol.
-Zde absolvoval základní a střední školu.
-Zde žil a pracoval do konce svého života.
-Ze všech zatčených nakonec obvinila deset osob.
-Znemožnili jsme jí to.
-Způsoby rozdělování a ochrany paměti se napříč operačními systémy liší.
-Zvláštní pozornost věnuje Paola pomoci mládeži z chudých vrstev.
-Zvukový záznam projevu je dnes cenným historickým dokumentem.
-Záleží na konkrétním typu licence pod níž bývá provozován.
-Zápas vyhrál Randy a obhájil svůj titul.
-Zároveň došlo ke zlepšení turistické dostupnosti místa pro větší okruh zájemců.
-Zásobování vozů elektrickou energií je použit centrální zdroj energie.
-Získal nominaci na cenu Grammy za Nejlepší ženské popové pěvecké vystoupení.
-Zúčastnilo se jí dvacet čtyři jezdců a deset týmů.
-Úroveň vodní hladiny značně kolísá.
-Ústí potom zprava do potoka Sorek.
-Úvodní tři etapy se jely v Nizozemsku.
-Četné hybridy jsou komerčně pěstovány jako okrasná rostlina.
-Čili bylo zapotřebí účinnější výzbroje než silnějšího pancéřování.
-Štíhlé nosníky trupu vycházely ze zadní části kabiny na úrovni odtokové hrany křídla.
-Švýcarsko reprezentoval na přelomu a v prvních letech nového tisíciletí.
-Že nechceme výrobky vyráběné prostřednictvím nucené nebo otrocké práce!
+A ještě lépe vědět, proč to nefunguje.
+A v noci zmizí.
+A zaznamenáváme si i hodnocení pro každou otázku, takže přesně na to už myslím.
+Absencí jakékoliv údržby postupně chátral.
+Aloe trpí v kultuře různými chorobami zejména při nedostatku slunečního svitu.
+Americký zákon se nemění, neprochází to Kongresem.
+Až po několika tisících letech se životní úroveň vrátila na úroveň před revolucí.
+Biologický faktor je to proto, že jsme společenští tvorové.
+Byl rovněž organizačně schopným.
+Byla známá pro velké reformy během vlády svého syna Selima.
+Byly uskutečněny zkušební lety, ale jejich vyhodnocení vyžaduje čas.
+Během roku odehrál pouze dvě ligové střetnutí.
+Běží tedy kompletně ve webovém prohlížeči a přitom jej není třeba instalovat.
+Celkem bylo propuštěno dalších několik set pracovníků.
+Celkem měl Ču Su patnáct synů a jedenáct dcer.
+Chile je prezidentská republika.
+Co s tím budete dělat?
+Design stanice je od Harryho Forda.
+Dlouhou dobu sloužila rotunda jako soukromá kaple v místní tvrzi.
+Dnes jsou tyto rezervace mnohem větší a jsou přísně chráněny.
+Dnešní pořad jednání zahrnuje volbu předsedy Evropské komise.
+Dnešní rozprava je o pravdě.
+Do profesionálního fotbalu ho z divizního Českého Těšína vytáhl Vlastimil Petržela.
+Do singlové soutěže římského tenisového turnaje nastoupilo padesát šest hráček.
+Domnívám se, že bychom o tom měli diskutovat.
+Domnívám se, že se vytratil veškerý smysl pro proporce.
+Dopřejme si čas a počkejme, až krize pomine.
+Dovolte mi ještě stručně uvést dvě otázky.
+Děkuji, že to uznáte.
+Důvodem pro sestavení císařského vojska bylo vyhnání cizích vojsk z vlastního území.
+Enterprise nachází loď bez warp pohonu.
+Finální mix byl dokončený v New Yorku a názory byly smíšené.
+Forma nejstaršího osídlení Staré Lysé není známa.
+Francii reprezentovala v prvním desetiletí jednadvacátého století.
+Hubáček patřil k významným novinářům své doby.
+Hypoteční poradenství spadá do oblasti finančního poradenství.
+I zde bohužel státní orgány odpověděly represí a násilím.
+I žena měla podle Zákoníku vysoké společenské postavení.
+Instalovaný výkon je také důležitým parametrem pro regulaci elektrické sítě.
+Jak by měl podle mě takový společný postoj vypadat?
+Jak by se mělo financovat?
+Jak se těšíš na budoucnost?
+Jako jediný má výčitky svědomí a celé události lituje.
+Jako mladý se zajímal o letectví a rugby.
+Jako první reprezentant Slovenska získal medaili na zimních olympijských hrách.
+Jako první Čech byl jmenován členem Královské hudební akademie.
+Jakou úlohu byste podle našeho názoru měli zastávat?
+Jaká je hlavní forma prevence sexuálního násilí?
+Japonsko chce vytvořit impérium po vzoru Anglie.
+Jde o jeden z nejvýznamnějších symbolů levice.
+Jde o kopec sopečného původu.
+Je naprosto nezbytné provést tuto revizi co nejdříve.
+Je nutné garantovat přístup k technickým informacím.
+Je pozoruhodná svou konstrukcí.
+Je to také důsledek zákona zachování hybnosti.
+Je tu nedostatek pitné vody, potravin a dalších základních materiálů.
+Je vdaná a má tři syny.
+Je zapsán v České knize rekordů.
+Jednalo se o debut Toga na zimních hrách.
+Jeho hrob se stal poutním místem.
+Jeho metropolí je velkoměsto Sydney.
+Její snahou je rekonstruovat původní text a jeho změny.
+Jinak již však v tomto městě veřejně nepůsobil.
+Jméno Luigi Mario bylo také použito ve filmu Super Mario Bros.
+Johann se zasloužil nejen o rozvoj textilního průmyslu v severních a východních Čechách.
+Jsem přesvědčen, že běloruský lid po tom stále více touží.
+Jsou známé značnou kvalitou svých obrazů.
+Já tedy opravdu velmi doufám, že tohle není vaše!
+Já to vím až moc dobře, protože jsem právník.
+K jeho pevnému ustanovení tedy přispělo až zdokonalení počítačů a vynález internetu.
+K původním čtyřem písním byly přidány nahrávky z koncertů a nahrávky dříve nevydané.
+Karoserie osobních automobilů se dají dělit do několika druhů.
+Každý člen týmu při prezentaci konkrétně popíše svou práci na projektu.
+Klip je animovaný ve stylu Happy Tree Friends.
+Kritickou částí zadání mělo být požadované povinné kryté stání.
+Kvetou za čtyři až pět let.
+Kvůli omezení nákladů byl stadion postaven bez střechy a ústředního vytápění.
+Kvůli tomto skandálu si vzala tříměsíční volno.
+Lanžhot je významným střediskem slovácké folklórní oblasti Podluží a je také sídlem stejnojmenného mikroregionu.
+Leží za severozápadním okrajem újezdu.
+Listeny chybí nebo jsou nepatrné.
+Loď má čtvercový půdorys s užším trojbokým závěrem.
+Mají dobře vyvinuté prsty se silnými drápy.
+Manželé se konečně mohou těšit ze shledání.
+Mezi ostrovem a městem je v moři velký útes.
+Mikeš se narodil v Praze v rodině českolipského legionáře.
+Mimo Nizozemska hrál v Belgii.
+Mnozí Vás podporují, ale mnozí dělají problémy.
+Musí být používány způsobem, který bude pro Romy přínosem.
+Musí ji tedy nahradit Christine.
+Musíme probudit dovednosti a talenty, které v nás spí.
+Musíme přijmout opatření, která ochrání i budoucí generace.
+Měl dva mladší bratry a dvě sestry.
+Měli bychom se bavit právě o takových inovacích.
+Může také vznikat malé množství kyseliny chlorovodíkové.
+Na automatickou opravu potřebujeme Martina.
+Na konci se nacházejí dílny.
+Na konec bych chtěla učinit dvě závěrečné poznámky.
+Na mistrovství Evropy získal několik medailí.
+Na zbylou část britského sektoru si činí nárok Chile.
+Na závislosti na specializaci konkrétního robota pak používá i další typy zbraní.
+Na Říšské radě později zasedal v poslaneckém klubu Sjednocená německá levice.
+Na řece byly vybudovány přehradní nádrže a vodní elektrárny.
+Nachází se na jihozápadě Liberce.
+Narodil se v zámožné rodině nižší šlechty v oblasti Přímoří.
+Narodila se ve čtvrti Manhattan v New York City ve státě New York.
+Navštěvoval katolickou obecnou školu a později i školu evangelickou.
+Naše rybáře již rok ekonomicky zatěžuje cena paliva.
+Nebylo tedy nikdy vypuštěno a je závislé na vodních srážkách.
+Nedalo něj byl pohřben Josef Kačer a náhrobek je stále patrný.
+Nedostatek kvalifikované pracovní síly je označován za jeden z největších problémů dneška.
+Nedávno psychologové v chování vytvořili soubor základních experimentů v úsilí o tento cíl.
+Nejstarší dochované dílo gruzínské literatury je legenda o jejím umučení.
+Nejvyšším článkem územní samosprávy pak byla zemská samospráva.
+Nemyslím si, že Euroregiony selhaly.
+Nemáte projekt na environmentální a sociální transformaci Evropy.
+Neměl by jim být umožněn úspěch.
+Neměli bychom se namísto toho zabývat budoucností?
+Nepatřil k žádné sněmovní frakci.
+Neustále hrozí, že Izrael přeruší dodávku energie.
+Nicméně ne všechny jsou orientovány tím správným směrem.
+Nicméně policie mučicí metody používá.
+Nyní bohužel se to potvrdilo.
+Nyní musíme Listinu uvést do praxe.
+Nyní slouží jako kazatel.
+Následně začala studovat dějiny výtvarného umění na Filozofické fakultě Univerzity Palackého v Olomouci.
+Následovala pedagogická kariéra v Anglii a Švýcarsku.
+Následuje po čísle pět set třicet tři a předchází číslu pět set třicet pět.
+Název románu je nesprávně překládán do Češtiny.
+Nížiny se v Abcházii vyskytují převážně jenom u pobřeží Černého moře.
+Některými věcmi si však můžeme být jisti.
+O převzetí této dráhy ani provozování pravidelné dopravy na ní neprojevil údajně zájem nikdo.
+O tomto dni není jako během zbytku adventu zakázána květinová výzdoba kostela.
+Oba bratři dodávali také oltářní obrazy.
+Od středu směrem ke břehu se rozpětí pilířů zmenšuje.
+Odehrává se v Itálii.
+Osud však už chystal svá překvapení.
+Otevřel v něm galerii a pořádá zde koncerty.
+Palba byla zahájena před jedenáctou hodinou dopolední.
+Plody jsou uspořádány v souplodí a jejich interpretace není jednoznačná.
+Po jeho operačním turné pracoval v Pentagonu jako asistent náčelníka námořní rezervy.
+Po letech výzkumů mohou být na sebe příslušní vědci hrdí.
+Po návratu z léčení sloužil na vojenské střelnici Hluboká na Slovensku.
+Po vyčerpání zásob v přístupných polohách pokračovala holá těžba do vyšších poloh.
+Po válce se mu podařilo texty znovu najít a zachránit.
+Po úmrtí sládka a nájemce Františka Čápa je pivovar opět pod správou arcibiskupství.
+Po čtyřech letech vězení zažil osvobození tábora a vrátil se do vlasti.
+Podle mne je to beze vší pochyby září.
+Podle mého názoru jsou v této diskusi důležité dvě věci.
+Podle našeho názoru je třeba zemědělce odměňovat za služby společnosti.
+Podobným případem jsou hvězdy pohybové skupiny Velká medvědice.
+Podobně nejsou makroregionální subjekty odpovědí na zvyšování účinnosti regionálního financování.
+Podobu původní tvrze neznáme.
+Pohlavně dospívá ve druhém nebo třetím roce života.
+Pomáhalo nám několik mužů.
+Posledně uvedený výkon je také jejím osobním rekordem a stále platným rekordem Bulharska.
+Postupem času se Bratrstvo začalo projevovat i politicky a narůstala jeho agresivita.
+Poté byla slavnostně zpřístupněna i Masarykova vyhlídka na Hrádku.
+Později byla nominována i na zisk ceny Emmy za režii.
+Počátek jeho pobytu ve Vídni provázely finanční problémy.
+Pravděpodobně se umění učil u svého otce.
+Pro své houslové umění získal přízeň královské milenky Madame de Pompadour.
+Pro tento účel byla hra upravena.
+Pro tyto účely je též připravován uměle.
+Profiloval se jako odborník na lesnictví.
+Promluvím nyní jako jeden z autorů písemného prohlášení č.
+Propuknutí choroby až donedávna znamenalo jistou smrt.
+Prostě jsme museli souhlasit a také jsme to udělali.
+Proto jsme se rozhodli nepodpořit alternativní usnesení.
+Proto naše skupina bude hlasovat proti této dohodě.
+Proto se musíme pokusit dosáhnout maximálního možného pokroku.
+Protéká územím okresu Nitra.
+Prvním knížetem byl Jaroslav Moudrý.
+Prvořadá důležitost musí být přiznána způsobu, jakým budou údaje využívány.
+Práce na zahradě je vždy dřina.
+Právě proto bychom se touto záležitostí měli zabývat.
+Právě zde se tito dva hudebníci poprvé potkali a začali pracovat na skládání písní.
+Publikuje a přednáší v tuzemsku i zahraničí v oblasti urgentní a horské medicíny.
+Pátý žebříček byl sestaven na webu www.forbiddenplanet.com.
+Před vysvětlením hlasování musíte předem nahlásit své jméno.
+Předmětem jejího podnikání byly překlady textů.
+Předseda se bude, ostatně jako vždy, snažit udělat maximum.
+Předsedou představenstva byl zvolen Luděk Sekyra.
+Přeji mu mnoho úspěchu.
+Při bohoslužbách často doprovází písně na kytaru.
+Při broušení ztrácí přes polovinu své původní váhy.
+Přístupová procedura pak definuje konkrétní algoritmus pro nalezení požadovaných dat.
+Recept byl úspěšný a album se stalo číslem jedna na žebříčcích ve Spojených státech.
+Regina je hlavním sídlem kanadské jízdní policie a University of Regina.
+Ropa je zastaralý zdroj.
+Roztok by se také měl uchovávat při stabilní teplotě.
+Rozšíření predikátu se však dělo také cestou individuálních privilegií pro některý rod.
+Rád bych to zde uvedl do zápisu.
+S tímto titulem mohl následně začít přednášet na univerzitě.
+Samec se zbarvením neliší od samice.
+Skalní plošina byla lidmi osídlena již v době bronzové.
+Skladbu napsal frontman skupiny Lou Reed.
+Souhlasím však s tím, že bychom měli pokročit co nejdříve.
+Současně potřebujeme znát budoucí rizika, kterým budeme vystaveni.
+Současně si také doplňoval vzdělání.
+Společně se rozhodly schválit ustanovení o důvěrnosti.
+Spoléháme na odhodlání a odbornost Evropského parlamentu.
+Stavba je obehnána zdí bývalého hřbitova.
+Stavební podoba středověkého hradu je zcela neznámá.
+Stojí na místě kde se již v minulosti nacházel pravoslavný chrám.
+Symbiotické svazky se dále mohou členit podle různých hledisek.
+Sídlo je v Římě.
+Ta však zemřela měsíc po narození Teodolindy.
+Tak jsem jezdil bez nich.
+Tak tomu bude i v budoucnosti.
+Tak význačná událost si zaslouží zdůraznění.
+Takto zpracovaný kufr se vyznačuje vysokou kvalitou.
+Tato smlouva ušla velmi dlouhou cestu.
+Teologii studoval v Lublani.
+To je recept na zvýšení nezaměstnanosti.
+To je ta dobrá část.
+To jim dovoluje zvedat rozpočty a hrát důležitou roli v implementaci.
+To není žádná protiruská politika.
+To se mělo stát zárukou příštích dobrých vztahů s říší.
+Trvalky naopak zůstávají na stanovišti celý rok.
+Tvoří tak jednu z dominant města Mělníka.
+Ty jsou mimo využití v zařízeních pro indukční ohřev nežádoucí.
+Tyto stroje pak v armádě převládaly až do konce osmdesátých let.
+Tyto zásady měly ve Francii vést k větší centralizaci moci.
+Tím se Česko stalo po Německu a Rakousku třetí nejaktivnější zemí v celé Evropě.
+Tímto způsobem se také zvyšuje šance na nalezení globálního maxima.
+Těšíme se proto na dialog s vámi v procesu jednání.
+Třetím příkladem jsou práce pro mír a civilní řešení konfliktů.
+U slaného se nachází také malé vnitrostátní letiště sloužící především pro rekreační lety.
+Uprostřed je vyobrazen státní znak Kataru.
+Upřednostňoval především jedince bílého zbarvení.
+Uvnitř byla rovněž umístěna výstava na téma street artu.
+Uvádí se jako kandidát Německé pokrokové strany.
+Už se musíte přestat vymlouvat.
+Už v dětství hrál několik rolí v divadle.
+V každém díle také potkávají různé celebrity.
+V neposlední řadě se zabývá i analýzou charakteru Sovětského svazu.
+V následujícím období je realizována další výstavba.
+V obou případech se pokrytí rychle rozšířilo do téměř každé domácnosti na Islandu.
+V obvodu stanice se nachází rovněž železniční zastávka Blansko město.
+V počátcích je třeba začít pouze s malým množstvím měkké stravy.
+V tomto jazyce se dochovalo značné množství rané křesťanské a dokonce i židovské literatury.
+V tomto případě neexistují žádné jasné, objektivní a přesvědčivé důkazy.
+V tomto roce již vlastnil výrobní závody.
+V tomto zařízení působil až do svého skonu.
+V časech Sovětského svazu zde fungovalo muzeum dějin náboženství a ateismu.
+V čem přesně označení spočívá?
+V čem se tedy v této sněmovně lišíme??
+V žádném případě nemůže být vynutitelná.
+Vaření zlepšuje chuťové vlastnosti.
+Ve hře je důvěryhodnost a stabilita demokracie v Gruzii.
+Ve městě byl zřízen koncentrační tábor.
+Ve skutečnosti se vévodkyni de Berry blížil termín ukončení tajného těhotenství.
+Ve spodní části se nachází řitní ploutev.
+Ve vězení o dva roky později zemřel.
+Vládní kabinet rovněž disponuje výkonnou mocí.
+Vnitrostátní železniční společnosti musí zajistit, aby dodržovaly příslušné bezpečnostní normy.
+Vnější opevnění je na nižší úrovní a bylo přistavěno až později.
+Vodní doprava je možná od Nottinghamu.
+Vrch je součástí bývalého vojenského prostoru Ralsko.
+Vymyslel většinu textů a hudby.
+Vyniká zde svou rychlostí i silou.
+Vystudoval učitelský ústav v Příbrami.
+Vystupují v ní pouze tři postavy.
+Vzhled plodu je velmi atraktivní.
+Vznikl ve dvou odlišných verzích.
+Válka skončila dočasnou okupací Etiopie a vytvořením Italské východní Afriky.
+Výrazným prvkem písně je violoncello.
+Většina hlasujících se vyslovila pro zbudování velké haly.
+Většina městských památek se nachází v severní části.
+Věž je přístupná pouze v doprovodu horského vůdce.
+Všechny skladby napsal Bob Dylan.
+Wesley má zpočátku výhrady k zabíjení lidí.
+Z jeho skladeb se žádná nedochovala.
+Z toho vyplyne transparentnost pro občany.
+Z čeho mají ale takový strach?
+Za prvé se výrazně omezila oblast působnosti tohoto ujednání.
+Za svou odvahu si od Jana Lucemburského vysloužil mimo jiné i hrad Kamýk.
+Zbytek populace podniká nebo za prací dojíždí mimo obec.
+Zcela souhlasím a velmi doufám, že bude toto přání schváleno.
+Zdroj vody je sněhový.
+Zejména u mladých lidí postačuje k uzavření dýchacích cest i poměrně malá síla.
+Značka Alpine byla několikrát použita i pro sportovní modely z produkce Renaultu.
+Zvenku se budova jeví jako travnatá mohyla.
+Záda jsou jemná a ocas je poměrně dlouhý.
+Základem této kontroverznosti je následující.
+Zámeček Vysoká Lhota je jedinou oficiálně vyhlášenou kulturní památkou celé obce Čerčany.
+Zároveň mají tyto technologie velký tržní potenciál v oblasti růstu.
+Zároveň se odehrálo zatím poslední vystoupení původní sestavy.
+Získal i Rytířský kříž Železného kříže s meči a dubovými ratolestmi.
+Zúčastnila se několika soutěží krásy.
+Údolí hraje významnou roli v ekonomice celého státu.
+Účast žen v procesu demokratizace balkánského regionu je nezbytná.
+Účelem stanice je monitorování změn koncentrací skleníkových plynů a dalších látek v atmosféře.
+Čaj se prodává především na portugalské pevnině.
+Čtenářka již byla tam, kde se příběh vyostřoval.
+Čtvrť patří k oblastem s nejvyšším podílem přistěhovalců.
+Železniční nákladní doprava v Evropě je omezována dvěma oblastmi.
+Židovská obec tedy začala s přípravou její přestavby.
+Žije i na větších ostrovech Středomoří.

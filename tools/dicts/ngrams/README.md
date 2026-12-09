@@ -1,7 +1,8 @@
 # tools/dicts/ngrams: next-word counts of the languages other than English
 
 `<lang>.tsv.gz` holds, for one language, how often a word was followed by another in openly licensed text, how often each
-word was followed by any word, and how often a word started a sentence. `../fetch_ngrams.py` derives them from the pinned
+word was followed by any word, how often a word started a sentence (and how many sentences were counted), and for words
+often written with a capital in the middle of a sentence how often they were (German also: how often after an article). `../fetch_ngrams.py` derives them from the pinned
 sources below (it is not needed to build the app or the dictionaries); `../build_dicts.py` and `../build_hinglish.py` read
 them and write the next-word tables of the `.kdic` files. The text itself is not stored: only counts of word pairs, cut to the
 words of the language's dictionary and to the most frequent followers of each word (see the script's docstring).
@@ -23,7 +24,12 @@ Macedonian and Persian have dictionaries but no layout, so they are not shipped 
   `607e80594d06b65968af503d15fe60f81b7da2d2` (the commit the bench's English, German and French samples come from), released
   under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (the `LICENSE` of that folder). Files that are lists
   rather than sentences (addresses, cities, toponyms, single words, Wikidata templates) are left out. Much of it is
-  Wikipedia sentences, parliament proceedings (Europarl) and books: formal written language, not chat.
+  Wikipedia sentences, parliament proceedings (Europarl) and books: formal written language, not chat. So that parliament
+  text does not make up a language's table, the Europarl files are cut to at most 25 % of the counted lines where the
+  language has other text (`PARLIAMENT_SHARE`; Polish had 205 000 Europarl lines against 23 000 others, Dutch 251 000
+  against 66 000). The Hindi collection is mostly news headlines ("... को गोली मारी"): only its lines that end like a
+  sentence (। ? ! .) are counted (`SENTENCES_ONLY`, 5 282 lines), and a colon typed as a visarga ("दिल्लीः") is read as the
+  word before it.
 * **Universal Dependencies** treebanks (the `# text` lines, plain sentences), only where Common Voice has little text, and only
   treebanks without a non-commercial clause (Arabic-PADT, Bulgarian-BTB, Greek-GDT, Hebrew-HTB, Hindi-HDTB and
   Russian-SynTagRus were left out for theirs). Licence CC BY-SA 4.0 unless noted; repositories
@@ -61,7 +67,10 @@ dictionaries are distributed under CC BY-SA 4.0 as before (`app/src/main/assets/
 
 ## Held out
 
-Every sentence gets a bucket from the SHA-256 of its normalised text (`fetch_ngrams.bucket`); buckets 0 and 1 (10 %) are
-never counted. `tools/bench/make_heldout.py` draws the bench's held-out samples (`prediction/src/test/resources/bench/cv_<lang>.txt`)
-from bucket 0 and its tuning samples (`tune_cv_<lang>.txt`) from bucket 1; the sentences of the existing English, German and
-French samples are never counted either.
+Every line gets a bucket from the SHA-256 of its loose form (`fetch_ngrams.bucket`: case-folded, without punctuation, single
+spaces, so that "Ein Satz." and "ein Satz" share a bucket and are counted once); buckets 0 and 1 (10 %) are never counted,
+nor a line one of whose sentences is in bucket 0 or 1, nor a line with a sentence of the bench's samples in it.
+`tools/bench/make_heldout.py` draws the bench's held-out samples (`prediction/src/test/resources/bench/cv_<lang>.txt`) from
+bucket 0 and its tuning samples (`tune_cv_<lang>.txt`) from bucket 1 (one sentence per loose form); the sentences of the
+existing English, German and French samples are never counted either. The Hinglish tuning and held-out samples share no query (in their loose form), and
+none of them is counted. `tools/dicts/test_fetch_ngrams.py` tests the buckets, the near-duplicates and the counting.

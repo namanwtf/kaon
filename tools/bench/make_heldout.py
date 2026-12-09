@@ -72,20 +72,32 @@ def draw(lang, cache, which):
     rng = random.Random(SEED + (0 if which == "heldout" else 1))
     if lang == "hi-latn":
         lines = fn.hinglish_top(cache, "test" if which == "heldout" else "validation")
-        pool = sorted({fn.norm(l) for l in lines if keep(fn.norm(l), lang, letters)})
+        # one query per loose form, and none of the tuning queries is also a test query
+        other = {fn.loose(l) for l in fn.hinglish_top(cache, "test")} if which == "tune" else set()
+        by_loose = {}
+        for l in lines:
+            n = fn.norm(l)
+            if keep(n, lang, letters) and fn.loose(n) not in other:
+                by_loose.setdefault(fn.loose(n), n)
+        pool = sorted(set(by_loose.values()))
         return sorted(rng.sample(pool, min(COUNT, len(pool)))), ["Hinglish-TOP " + ("test" if which == "heldout" else "validation")]
     want = fn.HELDOUT if which == "heldout" else fn.TUNE
     skip = fn.excluded_sentences(but=own_sample)
     locale, tbs = fn.LANGS[lang]
 
     def pool_of(lines):
-        return sorted({n for n in (fn.norm(l) for l in lines) if n not in skip and fn.bucket(n) == want and keep(n, lang, letters)})
+        by_loose = {}
+        for n in sorted(fn.norm(l) for l in lines):
+            if fn.loose(n) not in skip and fn.bucket(n) == want and keep(n, lang, letters):
+                by_loose.setdefault(fn.loose(n), n)  # near-duplicates (case, punctuation) once
+        return sorted(by_loose.values())
 
     pool = pool_of(fn.cv_lines(locale, cache))
     sources = ["Common Voice %s" % locale]
     sample = sorted(rng.sample(pool, min(COUNT, len(pool))))
     if len(sample) < COUNT and tbs:
-        ud = [s for s in pool_of(l for tb in tbs for l in fn.ud_lines(tb, cache)) if s not in set(sample)]
+        have = {fn.loose(x) for x in sample}
+        ud = [s for s in pool_of(l for tb in tbs for l in fn.ud_lines(tb, cache)) if fn.loose(s) not in have]
         sample += sorted(rng.sample(ud, min(COUNT - len(sample), len(ud))))
         sources += tbs
     return sample, sources
