@@ -8,8 +8,9 @@ Hugging Face datasets-server rows API, 100 rows per request, from the start of t
 (one JSON object per line, gzip) to a cache folder OUTSIDE the repository: the data is never committed, never bundled in an
 APK and never read by the keyboard. Only the bench reads it, on the developer's machine, when KAON_SWIPE_REAL points at it.
 
-Split: use "test" (the default). The keyboard's swipe encoder was not trained on it; "dev" may have been used to choose the
-encoder's checkpoint and "train" was trained on, so neither measures anything.
+Split: use "test" (the default). The keyboard's swipe encoder was not trained on it; "validation" (the data set's dev split)
+may have been used to choose the encoder's checkpoint and "train" was trained on, so neither measures accuracy. Kaon tunes its
+own parameters on "validation" (--split validation) and reports only "test".
 
 This is a developer tool: run it by hand. It is not part of the build, the tests or CI.
 """

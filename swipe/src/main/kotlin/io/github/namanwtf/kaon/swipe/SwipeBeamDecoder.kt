@@ -21,6 +21,11 @@ data class SwipeCandidate(val surface: String, val score: Double, val freq: Int)
  * neighbour ("help"). When this is non-null the doubled letter needs no frame: entering the
  * first letter also offers the doubled node, at this (non-negative) log-score cost per extra
  * letter. Null keeps the original behaviour (the second letter needs its own frame).
+ *
+ * [doubledLetterLength] says what "len" and "depth" count in the two formulas when doubled letters are free: every letter
+ * ([DoubledLength.LETTERS], up to Kaon 0.1.22), or the keys the finger visits ([DoubledLength.KEY_VISITS], a doubled letter
+ * counts once). Counting letters gives a word with a doubled letter a length bonus for a letter that has no frame ("soon" over
+ * "son", "kaam" over "kam"), in the final score and in the beam's pruning.
  */
 data class SwipeScoringParams(
     val gamma: Double,
@@ -30,6 +35,7 @@ data class SwipeScoringParams(
     val betaPrune: Double,
     val beamWidth: Int,
     val doubleLetterPenalty: Double? = null,
+    val doubledLetterLength: DoubledLength = DoubledLength.LETTERS,
 ) {
     init {
         require(beamWidth >= 1) { "beamWidth must be >= 1" }
@@ -60,9 +66,26 @@ data class SwipeScoringParams(
         @JvmStatic
         fun geometricV3(beamWidth: Int = 100) = geometric(beamWidth).copy(doubleLetterPenalty = DEFAULT_DOUBLE_LETTER_PENALTY)
 
+        /** [tunedV3] with doubled letters counted once in the length ([DoubledLength.KEY_VISITS]). */
+        @JvmStatic
+        fun tunedV4(beamWidth: Int = 100) = tunedV3(beamWidth).copy(doubledLetterLength = DoubledLength.KEY_VISITS)
+
+        /** [geometricV3] with doubled letters counted once in the length ([DoubledLength.KEY_VISITS]). */
+        @JvmStatic
+        fun geometricV4(beamWidth: Int = 100) = geometricV3(beamWidth).copy(doubledLetterLength = DoubledLength.KEY_VISITS)
+
         /** Log-score cost of a doubled letter that has no frame of its own (0 = free, the best value on the synthetic sets). */
         const val DEFAULT_DOUBLE_LETTER_PENALTY = 0.0
     }
+}
+
+/** What the length terms of [SwipeScoringParams] count (see [SwipeScoringParams.doubledLetterLength]). */
+enum class DoubledLength {
+    /** Every letter of the word ("hello" is 5). */
+    LETTERS,
+
+    /** Every key visit: a doubled letter counts once ("hello" is 4). Only with free doubled letters. */
+    KEY_VISITS,
 }
 
 /**
@@ -84,6 +107,10 @@ class SwipeBeamDecoder(val params: SwipeScoringParams = SwipeScoringParams.tuned
     private val width = params.beamWidth
     private val lpOnly = params.gammaPrune == 0.0 && params.betaPrune == 0.0
     private val doublePenalty = params.doubleLetterPenalty ?: -1.0
+    private val visits = params.doubleLetterPenalty != null && params.doubledLetterLength == DoubledLength.KEY_VISITS
+
+    /** The length the formulas use for [node]: its depth, or its key visits. */
+    private fun lengthOf(lexicon: SwipeLexicon, node: Int): Int = if (visits) lexicon.visits(node) else lexicon.depth(node)
 
     // current beam
     private var beamNode = IntArray(width)
@@ -266,7 +293,7 @@ class SwipeBeamDecoder(val params: SwipeScoringParams = SwipeScoringParams.tuned
             return
         }
         for (i in 0 until n) {
-            val d = lexicon.depth(candNode[i])
+            val d = lengthOf(lexicon, candNode[i])
             candKey[i] = if (lpOnly) candScore[i] else candScore[i] / prunePow[d] + params.betaPrune * d
         }
         // threshold = width-th largest key
@@ -303,7 +330,7 @@ class SwipeBeamDecoder(val params: SwipeScoringParams = SwipeScoringParams.tuned
         for (h in 0 until beamSize) {
             val node = beamNode[h]
             if (node == 0 || !lexicon.isWord(node)) continue
-            val len = lexicon.depth(node)
+            val len = lengthOf(lexicon, node)
             val base = beamScore[h] / finalPow[minOf(len, MAX_DEPTH)] + params.beta * len
             for (e in lexicon.entryStart[node] until lexicon.entryStart[node + 1]) {
                 val score = base + params.lambda * lexicon.logFreq(e)

@@ -122,4 +122,21 @@ class SwipeContextSourceTest {
         val prior = assertNotNull(SwipeContextSource(dicts, store, nextWordData = { false }).priorFor("de_qwertz", "zorblax"))
         assertTrue(prior.bonus("quibble", 0) > 0.0)
     }
+
+    /** "Sharper swipe matching" gives the context its larger cap; off, the cap of 0.1.22. */
+    @Test
+    fun theParametersComeFromTheSettingAtEachStroke() {
+        val dict = assertNotNull(dicts.get("en_qwerty"))
+        var sharper = true
+        val source = SwipeContextSource(dicts, null, params = { if (sharper) SwipeContextPrior.Params.SHARPER else SwipeContextPrior.Params() })
+        val now = assertNotNull(source.priorFor("en_qwerty", "going"))
+        sharper = false
+        val old = assertNotNull(source.priorFor("en_qwerty", "going"))
+        val f = dict.frequency("to")
+        assertEquals(SwipeContextPrior.Params().cap, old.bonus("to", f), 1e-9)
+        assertTrue(now.bonus("to", f) > old.bonus("to", f), "a likely follower gets more than the old cap")
+        assertTrue(now.bonus("to", f) <= SwipeContextPrior.SHARPER_CAP + 1e-9)
+        // the default keeps the parameters of 0.1.22
+        assertEquals(old.bonus("to", f), assertNotNull(SwipeContextSource(dicts, null).priorFor("en_qwerty", "going")).bonus("to", f), 1e-9)
+    }
 }

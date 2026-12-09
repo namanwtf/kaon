@@ -19,22 +19,36 @@ import kotlin.math.sqrt
  * the lexicon's alphabet by letter, and lexicon letters missing from the layout become
  * unreachable. [decode] is synchronized, so one engine runs one decode at a time; use several
  * engines for parallel decoding.
+ *
+ * [classic] switches to the matching of Kaon 0.1.22 ([classicNeuralParams], [classicFallbackParams], the same shape
+ * rescoring): "Sharper swipe matching" off. The decoders of either matching are built when first used.
  */
 class SwipeEngine(
     neural: EmissionModel?,
     private val fallback: EmissionModel = GeometricEmissionModel(),
-    neuralParams: SwipeScoringParams = SwipeScoringParams.tunedV3(),
-    fallbackParams: SwipeScoringParams = SwipeScoringParams.geometricV3(),
+    neuralParams: SwipeScoringParams = SwipeScoringParams.tunedV4(),
+    fallbackParams: SwipeScoringParams = SwipeScoringParams.geometricV4(),
     neuralShape: ShapeRescoring? = ShapeRescoring(),
     fallbackShape: ShapeRescoring? = ShapeRescoring(),
+    private val classicNeuralParams: SwipeScoringParams = SwipeScoringParams.tunedV3(),
+    private val classicFallbackParams: SwipeScoringParams = SwipeScoringParams.geometricV3(),
 ) : Closeable {
 
     @Volatile
     private var neural: EmissionModel? = neural
     private val neuralDecoder = SwipeBeamDecoder(neuralParams)
     private val fallbackDecoder = SwipeBeamDecoder(fallbackParams)
+    private val classicNeuralDecoder by lazy { SwipeBeamDecoder(classicNeuralParams) }
+    private val classicFallbackDecoder by lazy { SwipeBeamDecoder(classicFallbackParams) }
     private val neuralRescorer = neuralShape?.let { SwipeShapeRescorer(it) }
     private val fallbackRescorer = fallbackShape?.let { SwipeShapeRescorer(it) }
+
+    /**
+     * True: decode with the matching of Kaon 0.1.22 ("Sharper swipe matching" off): every letter of a doubled letter counts
+     * in the word's length. Read at the start of each [decode]; may be set from any thread.
+     */
+    @Volatile
+    var classic: Boolean = false
 
     // scratch for normalised points, grown on demand
     private var nx = DoubleArray(256)
@@ -145,8 +159,9 @@ class SwipeEngine(
         val features = SwipeFeaturizer.featurize(nx, ny, nt, m)
         val padded = layout.padded
 
+        val old = classic
         var emissions: Emissions? = null
-        var decoder = fallbackDecoder
+        var decoder = if (old) classicFallbackDecoder else fallbackDecoder
         var rescorer = fallbackRescorer
         val model = neural
         if (model != null) {
@@ -156,7 +171,7 @@ class SwipeEngine(
                 // a model that produces non-finite output is not trusted for this swipe
                 if (out.isFinite()) {
                     emissions = out
-                    decoder = neuralDecoder
+                    decoder = if (old) classicNeuralDecoder else neuralDecoder
                     rescorer = neuralRescorer
                 }
             } catch (e: Exception) {

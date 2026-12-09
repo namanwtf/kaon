@@ -16,18 +16,24 @@ import kotlin.math.min
  * @property points number of arc-length samples both paths are reduced to.
  * @property maxDistance per-sample distance cap in key units, so one wild point (an overshoot,
  *   a stray start) cannot dominate the mean.
+ * @property endWeight extra weight on where the stroke starts and ends: the mean of the (capped) distances between the
+ *   stroke's first and last points and the word's first and last keys is added to the cost this many times. A finger
+ *   starts on the word's first key and lifts on its last one far more precisely than it passes the keys between, so "had"
+ *   and "has", "big" and "bug" are told apart by their ends. 0 is the rescoring of Kaon 0.1.22.
  */
 data class ShapeRescoring(
     val weight: Double = DEFAULT_WEIGHT,
     val pool: Int = DEFAULT_POOL,
     val points: Int = DEFAULT_POINTS,
     val maxDistance: Double = DEFAULT_MAX_DISTANCE,
+    val endWeight: Double = 0.0,
 ) {
     init {
         require(weight >= 0.0 && weight.isFinite()) { "weight must be finite and >= 0" }
         require(pool >= 1) { "pool must be >= 1" }
         require(points >= 4) { "points must be >= 4" }
         require(maxDistance > 0.0) { "maxDistance must be > 0" }
+        require(endWeight >= 0.0 && endWeight.isFinite()) { "endWeight must be finite and >= 0" }
     }
 
     companion object {
@@ -153,7 +159,11 @@ internal class SwipeShapeRescorer(val config: ShapeRescoring) {
             val d = hypot(strokeX[i] - wordX[i], strokeY[i] - wordY[i])
             sum += if (d < cap) d else cap
         }
-        return sum / n
+        val mean = sum / n
+        if (config.endWeight == 0.0) return mean
+        val dStart = min(hypot(strokeX[0] - wordX[0], strokeY[0] - wordY[0]), cap)
+        val dEnd = min(hypot(strokeX[n - 1] - wordX[n - 1], strokeY[n - 1] - wordY[n - 1]), cap)
+        return mean + config.endWeight * (dStart + dEnd) / 2
     }
 
     /** Uniform arc-length resampling of the polyline `(px, py)[0, m)` into [n] points; false if it has no length. */

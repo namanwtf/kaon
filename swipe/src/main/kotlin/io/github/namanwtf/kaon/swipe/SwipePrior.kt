@@ -52,6 +52,15 @@ class SwipeContextPrior(
             require(scale > 0.0 && scale.isFinite()) { "scale must be finite and > 0" }
             require(cap >= 0.0 && cap.isFinite()) { "cap must be finite and >= 0" }
         }
+
+        companion object {
+            /**
+             * "Sharper swipe matching": the cap doubled to 1.0, chosen on strokes drawn by people (the FUTO swipe-1 validation
+             * split; swipe/docs/swipe-accuracy.md). The defaults ([Params()]) are those of Kaon 0.1.16 to 0.1.22.
+             */
+            @JvmField
+            val SHARPER = Params(cap = SHARPER_CAP)
+        }
     }
 
     /** True when nothing is known about the context: the prior changes no score. */
@@ -71,6 +80,9 @@ class SwipeContextPrior(
         const val DEFAULT_WEIGHT = 1.0
         const val DEFAULT_SCALE = 30.0
         const val DEFAULT_CAP = 0.5
+
+        /** The cap of [Params.SHARPER]. */
+        const val SHARPER_CAP = 1.0
 
         /** How words are looked up: lower case in [locale] (Turkish keeps its dotless i), curly apostrophes straight. */
         @JvmStatic

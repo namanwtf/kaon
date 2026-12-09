@@ -72,6 +72,8 @@ class SwipeTypingControllerTest {
 
     private var latch = CountDownLatch(1)
     private var received: List<String>? = null
+    @Volatile
+    private var lastEngine: SwipeEngine? = null
     private val deliveries = ArrayList<Runnable>()
     private var holdDeliveries = false
 
@@ -79,7 +81,7 @@ class SwipeTypingControllerTest {
         words = source,
         guard = OpenNeuralGuard,
         deliver = { r -> if (holdDeliveries) synchronized(deliveries) { deliveries += r } else r.run() },
-        engineFactory = { engines.incrementAndGet(); SwipeEngine.geometricOnly() },
+        engineFactory = { engines.incrementAndGet(); SwipeEngine.geometricOnly().also { lastEngine = it } },
         executorFactory = { Counting(SwipeTypingController.singleThread(), tasks).also { executors += it } },
         rebuildExecutorFactory = { SwipeTypingController.rebuildThread().also { rebuilds += it } },
     ).also {
@@ -434,5 +436,23 @@ class SwipeTypingControllerTest {
         val last = pts.last()
         assertTrue(ctl.onStrokeEnd(last.first, last.second, t + 2, false))
         assertTrue("hello" in await().orEmpty())
+    }
+
+    /** "Sharper swipe matching" off decodes as in 0.1.22: the setting reaches the engine before each stroke. */
+    @Test
+    fun theSharperMatchingSettingReachesTheEngine() {
+        enable()
+        swipe("hello")
+        assertTrue("hello" in await().orEmpty())
+        val engine = assertNotNull(lastEngine)
+        assertEquals(false, engine.classic, "sharper matching is the default")
+        ctl.classicMatching = true
+        swipe("world")
+        assertTrue("world" in await().orEmpty())
+        assertEquals(true, engine.classic)
+        ctl.classicMatching = false
+        swipe("people")
+        assertTrue("people" in await().orEmpty())
+        assertEquals(false, engine.classic)
     }
 }

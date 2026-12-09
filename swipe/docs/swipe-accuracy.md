@@ -205,7 +205,8 @@ likely one always gets at least the bonus of the other: the context cannot turn 
 version divided by the word's unigram probability, which favoured rare words: with "going to" written six times and
 "going too" once, it put "too" first on 40 of 40 strokes.)
 
-Parameters: weight 1.0, scale 30, cap 0.5 natural-log points (the decoder weighs `4 * ln(freq)`, so the cap is worth a
+Parameters: weight 1.0, scale 30, cap 0.5 natural-log points (1.0 since "Sharper swipe matching", at the end of this
+document, chosen on strokes drawn by people; the rest of this section is about 0.5) (the decoder weighs `4 * ln(freq)`, so the cap is worth a
 0..255 frequency value about 1.13 times higher: the context decides near-ties only). They were chosen on tuning text only
 (`SwipeContextTuning`: the Common Voice tuning split and the typing-habits tuning text, 2,839 words, two noise levels;
 grid weight 0.25-4, scale 1-1000, cap 0.25-5). Without context: top-1 91.90 % and 90.00 %. The chosen setting: 92.04 %
@@ -310,3 +311,75 @@ fix, so no switch.
   as a tap; unchanged.
 - Beam width, sampling and the first and last points: no change was measured to help on synthetic strokes, and without real
   strokes there is no evidence to tune them on.
+
+## Sharper swipe matching (after 0.1.22)
+
+"Sharper swipe matching" (`swipe_sharper`, Settings, Gestures and swipe; on by default) holds two changes. Off, strokes are
+matched exactly as in 0.1.22: `SwipeEngine.classic` decodes with `tunedV3` / `geometricV3`, and the app gives the sentence
+context `SwipeContextPrior.Params()` (cap 0.5); `SwipeSharperMatchingTest.classicIsExactlyTheMatchingOf0122` compares the two
+candidate lists.
+
+### Where swipe failed, measured first
+
+`SwipeLab` (swipe module tests, run by hand with `KAON_SWIPE_LAB`; not part of the bench) decodes synthetic strokes of every
+language and the FUTO swipe-1 strokes, and sorts each miss by what the winner did to the word. Shipped 0.1.22, neural:
+
+- English, 10 000 words each once, standard noise: 88.9 % top-1. By length of the key path: 2 keys 82 %, 3 keys 70 %,
+  4 keys 78 %, 5-6 86 %, 7-9 94 %, 10 or more 98 %; by frequency rank: the first 100 words 98 %, ranks 3 000 to 10 000 87 %.
+  Misses: a key more or fewer in the middle 3.0 % of words ("three" / "the", "four" / "for", "part" / "pat"), another last key
+  1.8 %, another key in the middle 1.8 %, another first key 1.4 %, a doubled letter 0.9 % ("son" read as "soon", "met" as
+  "meet"), apostrophe twins 0.4 %. Sloppy strokes 87.1 %, strokes 0.25 row low 87.6 %, very sloppy (sd 0.40 key) 77.1 %.
+- Hinglish, same set: 72.5 %. A doubled letter was the largest cause by far: 10.4 % of all words ("kuch" read as "kuchh",
+  "kam" as "kaam", "sath" as "saath"); the stroke of both spellings is the same, and the spelling with more letters won.
+- People's strokes (FUTO test split, English): 90.2 % top-1 of the swiped words (the bench counts taps as misses too:
+  88.8 %); 3.2 % of the words are not in the dictionary; words with a doubled letter 83.1 %; "its" typed as "it's" 71 times.
+
+The doubled-letter misses have one cause in the decoder. Since the ranking fix a doubled letter needs no frame of its own
+(`doubleLetterPenalty` 0), so "son" and "soon" get the same CTC score from a stroke s-o-n; but the length terms of the
+final score (`ctc / len^0.9 + 0.25 * len`) and of the beam's pruning still counted letters, so the doubled spelling got a
+length bonus for a letter the finger never drew. "soon" (frequency 150) beat "son" (151) on a perfect stroke.
+
+### The changes
+
+1. **A doubled letter counts once in the length** (`SwipeScoringParams.doubledLetterLength = DoubledLength.KEY_VISITS`,
+   presets `tunedV4` and `geometricV4`, the engine defaults now). The trie keeps one byte per node with its key visits
+   (`SwipeLexicon.visits`), so the decoder does no extra work per frame; memory grows by one byte per node (English lexicon
+   2.49 to 2.63 MB). Two spellings of one stroke are now ordered by frequency alone.
+2. **The sentence context's cap is 1.0** (`SwipeContextPrior.Params.SHARPER`, was 0.5): a follower the word pairs give at
+   least about 6 % gets the full bonus. Chosen on the FUTO validation split, where 0.5 / 1.0 / 1.5 gave 90.6 / 90.6 / 90.7 %
+   top-1 and 98.83 / 98.98 / 99.11 % weighted by use, and on the synthetic held-out sentences, where 1.0 was best for
+   Hinglish; 1.5 was 0.1 point better on people's strokes only, and 1.0 is the smaller step from 0.5.
+   The synthetic tuning of 0.1.16 (`SwipeContextTuning`, above) had preferred 0.5, 0.75 breaking more words than it fixed; on
+   people's strokes the larger cap fixes more and breaks a few more (66 / 10 against 47 / 5 on the test split), and on the
+   bench's synthetic English sentences it fixes 16 and breaks 12 against 10 / 5, the same net gain.
+
+Tuned on the validation split and synthetic strokes, reported on the test split (docs/BENCHMARK.md, "Swipe: strokes drawn by
+people"): all words 88.8 to 88.9 % without the context, 89.1 to 89.3 % with it; top-3 93.7 to 93.9 %; words with a doubled
+letter 83.1 to 81.8 %, the one group that lost (the old bonus had favoured them); the context fixed 66 words and broke 10
+(47 / 5 with the old cap). Synthetic, standard noise: English 89.1 to 89.4 %, Hinglish 72.6 to 74.6 % (held-out words 86.1 to
+89.8 %), the model-free fallback 74.8 to 77.3 %; every other language with a letter layout up or within 0.1 point on its
+2 000 most frequent words (Finnish +4.0, Hindi in Latin letters +2.8, Arabic +2.4, Hebrew +1.7). English weighted by use is
+0.2 lower (96.1 to 95.9 %). Decode time is the same within noise (2.19 / 2.79 ms p50 / p95 against 2.15 / 2.72 ms).
+`SwipeAccuracyBenchmarkTest` now: neural 93.5 / 98.6 / 99.2 % (usage-weighted), 84.0 / 95.0 / 96.7 % (raw frequency);
+geometric 79.7 % and 73.1 % top-1.
+
+On the 50k test list "well" and "week" now come second on perfect strokes, behind "wl" and "wk": the encoder reads the short
+w-to-e hop at the start weakly, and the length bonus of the doubled letter used to make up for it. Neither entry is in the
+shipped dictionary, where both words stay first (`SwipeSharperMatchingTest.doubledLetterWordsStayFirstOnTheShippedDictionary`);
+`SwipeRankingRegressionTest` names the two exceptions.
+
+### Tried and left out
+
+All measured with `SwipeLab` on the FUTO validation split (16 437 swipes) and on synthetic strokes of English and Hinglish:
+
+- Weighting the first and last points more in the shape check (`ShapeRescoring.endWeight`, kept at 0): +1 to +2 points on
+  synthetic strokes, but 89.8 % (weight 1) and 88.6 % (weight 2) on people's strokes against 90.2 %. People end a stroke
+  sloppily (the last point spreads 0.55 key sideways, the first 0.29), and the synthetic model does not.
+- The start point alone: no gain on people's strokes. Adding a dynamic time warping distance to the mean distance: -0.1 to
+  -0.7. Shape weight 2.0: +0.2 on people's strokes, -0.8 on synthetic ones; 4 to 6: worse on both.
+- Length bonus 0.5: better on synthetic strokes, -0.1 on people's. Beam 150 or 200, a candidate pool of 20 or 30, frequency
+  weight 3 to 5: no gain.
+- Half a letter for a doubled letter (0.25, 0.5), or key visits in the final score only: between 0.1.22 and the full change
+  on every set; the full change is best for Hinglish and on people's strokes.
+- Learning each person's offset from their own strokes (132 people, 8 000 swipes): no offset 89.3 %, the best fixed offset per
+  person known in advance 89.4 %, learned online 89.1 to 89.4 %. Not worth a learned state.
