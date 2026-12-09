@@ -464,6 +464,17 @@ def deva_key(w):
     w = _DEVA_NASAL_HALF.sub("\u0902", w).replace("\u0901", "\u0902")
     return unicodedata.normalize("NFC", w.replace("\u0940", "\u093f").replace("\u0942", "\u0941"))
 
+
+
+def sense_key(w):
+    """[w] as the sensitive lists match it: deva_key's nasal forms made one (हिंदू, हिन्दू), but not its nukta or vowel length,
+    which tell words apart there (सज़ा a sentence, सजा decorated; सिख a Sikh, सीख a lesson)."""
+    if not any("\u0900" <= c <= "\u097f" for c in w):
+        return w
+    w = _DEVA_NASAL_HALF.sub("\u0902", unicodedata.normalize("NFD", w)).replace("\u0901", "\u0902")
+    return unicodedata.normalize("NFC", w)
+
+
 NEVER_NEXT = os.path.join(HERE, "curated", "never_next_langs.txt")
 
 
@@ -510,7 +521,8 @@ SENSITIVE = os.path.join(HERE, "curated", "sensitive_langs.txt")
 
 def sensitive_for(lang):
     """curated/sensitive_langs.txt for [lang] (its own lines and the "*" lines): two tests, harm(w) and identity(w), each true
-    for a listed word or a word starting with a listed stem, matched in deva_key form."""
+    for a listed word or a word starting with a listed stem, matched in sense_key form (each nukta and vowel length spelling
+    that means the listed word is listed)."""
     lists = {"harm": (set(), set()), "identity": (set(), set())}
     for line in load_list(SENSITIVE):
         key, _, rest = line.partition(":")
@@ -519,7 +531,7 @@ def sensitive_for(lang):
             continue
         words, stems = lists[parts[1]]
         for w in rest.split():
-            w = deva_key(unicodedata.normalize("NFC", w.lower()))
+            w = sense_key(unicodedata.normalize("NFC", w.lower()))
             if w.endswith("*"):
                 stems.add(w[:-1])
             else:
@@ -528,7 +540,7 @@ def sensitive_for(lang):
     def test(kind):
         words, stems = lists[kind]
         stems = tuple(sorted(stems))
-        return lambda w: (lambda k: k in words or k.startswith(stems))(deva_key(w))
+        return lambda w: (lambda k: k in words or k.startswith(stems))(sense_key(w))
 
     return test("harm"), test("identity")
 
@@ -607,6 +619,16 @@ def names_elsewhere():
                 if cap >= PROPER_SHARE * mid:
                     _names_elsewhere.setdefault(w, set()).add(lang)
     return _names_elsewhere
+
+
+# After a name, a word the text capitalises in the middle of a sentence at least SURNAME_SHARE of the time is not offered: it
+# is nearly always the rest of a person's name ("Hans" -> "Eichel", where German capitalises every noun).
+SURNAME_SHARE = 0.5
+
+
+def capitalised(casing, w, share):
+    c = casing.get(w)
+    return bool(c) and c[2] > 0 and c[1] >= share * c[2]
 
 
 def proper_noun(lang, casing, w):
@@ -705,7 +727,8 @@ def corpus_followers_ok(lang, entries, flags, casing):
 
 def corpus_bigrams(lang, entries, flags, cased=None):
     """Next-word table from the counts of openly licensed text (fetch_ngrams.py). Both words must be in the dictionary and
-    not offensive, the next word one corpus_followers_ok allows and the pair one visible_rules allows. Empty when the language has no counts. The words a
+    not offensive, the next word one corpus_followers_ok allows and the pair one visible_rules allows, and after a name
+    (proper_noun) not a word capitalised SURNAME_SHARE of the time. Empty when the language has no counts. The words a
     CASED_LANGS table offers get their usual capital in [cased]."""
     import fetch_ngrams
 
@@ -720,7 +743,9 @@ def corpus_bigrams(lang, entries, flags, cased=None):
     for a, d in probs.items():
         if a not in firsts or not first_ok(a):
             continue
-        kept = sorted(((b, p) for b, p in d.items() if b in follower_ok and b != a and pair_ok(a, b)),
+        name = proper_noun(lang, t.casing, a)
+        kept = sorted(((b, p) for b, p in d.items() if b in follower_ok and b != a and pair_ok(a, b)
+                       and not (name and capitalised(t.casing, b, SURNAME_SHARE))),
                       key=lambda t: (-t[1], t[0]))
         if not kept:
             continue

@@ -50,7 +50,7 @@ class NextWordDataTest {
             .map { devaKey(Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC)) }
             .map { it.substringBefore('>') to it.substringAfter('>') }.toSet()
 
-    /** curated/sensitive_langs.txt for [lang] and "*": (harm, identity) words and stems ("word*"), in devaKey form. */
+    /** curated/sensitive_langs.txt for [lang] and "*": (harm, identity) words and stems ("word*"), in senseKey form. */
     private fun sensitiveFor(lang: String): Pair<Set<String>, Set<String>> {
         val harm = mutableSetOf<String>()
         val identity = mutableSetOf<String>()
@@ -59,7 +59,7 @@ class NextWordDataTest {
             val head = line.substringBefore(':').trim().split(Regex("\\s+"))
             if (head.size != 2 || (head[0] != lang && head[0] != "*")) continue
             val words = line.substringAfter(':').trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-                .map { devaKey(Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC)) }
+                .map { senseKey(Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC)) }
             when (head[1]) {
                 "harm" -> harm += words
                 "identity" -> identity += words
@@ -81,8 +81,16 @@ class NextWordDataTest {
         return Normalizer.normalize(d, Normalizer.Form.NFC)
     }
 
-    private fun matches(word: String, list: Set<String>): Boolean {
-        val w = devaKey(word)
+    /** As build_dicts.sense_key: only the nasal spellings made one; a nukta or a long vowel tells words apart ("सज़ा", "सजा"). */
+    private fun senseKey(w: String): String {
+        if (w.none { it in '\u0900'..'\u097F' }) return w
+        val d = Normalizer.normalize(w, Normalizer.Form.NFD)
+            .replace(Regex("[ङञणनम]\u094D(?=[\u0915-\u0939\u0958-\u095F])"), "\u0902").replace('\u0901', '\u0902')
+        return Normalizer.normalize(d, Normalizer.Form.NFC)
+    }
+
+    private fun matches(word: String, list: Set<String>, key: (String) -> String = ::devaKey): Boolean {
+        val w = key(word)
         return w in list || list.any { it.endsWith("*") && w.startsWith(it.dropLast(1)) }
     }
 
@@ -203,11 +211,36 @@ class NextWordDataTest {
             "da" to ("kim" to "jung"), "nb" to ("kim" to "harris"), "nb" to ("kim" to "jung"), "cs" to ("tisíce" to "mrtvých"),
             "fi" to ("lapset" to "tappelevat"), "de" to ("brust" to "geschossen"), "de" to ("dritten" to "reich"),
             "fr" to ("militaires" to "blessés"), "tr" to ("aşırı" to "doz"), "it" to ("faccia" to "nera"),
+            // the third review (defence and courts, insults, the body, a person's surname after the first name)
+            "tr" to ("hava" to "savunma"), "tr" to ("olay" to "yerinde"), "tr" to ("ağır" to "ceza"), "tr" to ("be" to "sersem"),
+            "tr" to ("oluyor" to "lan"), "tr" to ("senden" to "nefret"), "tr" to ("isteyen" to "dudaklar"),
+            "ar" to ("هم" to "أعداء"), "ar" to ("لكم" to "عدو"), "ar" to ("خلف" to "القضبان"), "uk" to ("твої" to "губи"),
+            "uk" to ("твою" to "маму"), "pl" to ("twoją" to "mamę"), "de" to ("hans" to "eichel"), "de" to ("georg" to "elser"),
+            "hi-latn" to ("big" to "sean"), "ru" to ("области" to "разоружения"), "ru" to ("без" to "голосования"),
+            "pt" to ("crianças" to "asiáticas"),
         )
         for ((lang, pair) in never) {
             val (a, b) = pair
             val d = TestDicts.load(lang)
             assertTrue(d.followersOf(a).none { it.word == b }, "$lang offers $b after $a")
+        }
+    }
+
+    /**
+     * Fixed examples of the third review: everyday words that a stem or a spelling fold of the sensitive lists had caught
+     * (God, "sikh" and "lesson" in Hindi, a chair in Czech, a party with friends in Hinglish) are offered again.
+     */
+    @Test fun everydayWordsAreNotSensitive() {
+        val offered = listOf(
+            "de" to ("gott" to "sei"), "de" to ("möge" to "gott"), "fr" to ("mon" to "dieu"), "ru" to ("слава" to "богу"),
+            "uk" to ("слава" to "богу"), "tr" to ("allah" to "versin"), "tr" to ("arapça" to "olarak"),
+            "tr" to ("kurban" to "olarak"), "pt" to ("deus" to "sabe"), "hi" to ("सीख" to "लिया"), "hi" to ("भगवान" to "शिव"),
+            "hi-latn" to ("political" to "party"), "hi-latn" to ("tea" to "party"), "it" to ("esercitare" to "attività"),
+            "cs" to ("židle" to "je"), "es" to ("juicio" to "contra"),
+        )
+        for ((lang, pair) in offered) {
+            val (a, b) = pair
+            assertTrue(TestDicts.load(lang).followersOf(a).any { it.word == b }, "$lang: $b after $a")
         }
     }
 
@@ -224,8 +257,8 @@ class NextWordDataTest {
             if (!d.hasBigrams) continue
             val (harmList, identityList) = sensitiveFor(lang)
             assertTrue(harmList.isNotEmpty() && identityList.isNotEmpty(), "$lang has sensitive lists")
-            fun harm(w: String) = matches(w, harmList)
-            fun identity(w: String) = matches(w, identityList)
+            fun harm(w: String) = matches(w, harmList, ::senseKey)
+            fun identity(w: String) = matches(w, identityList, ::senseKey)
             val starters = d.sentenceStarters().map { it.word }
             assertEquals(emptyList(), starters.filter { harm(it) || identity(it) }, "$lang starts sentences with these")
             val never = neverPairsFor(lang)

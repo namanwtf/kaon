@@ -101,9 +101,9 @@ user had typed before. Every shipped language with enough openly licensed text n
 counted in Mozilla Common Voice sentences (CC0) and, where those are few, Universal Dependencies treebanks (CC BY-SA 4.0), with
 the same rules as English (no offensive, sexual or identity word is ever offered unprompted) and more: no word of violence,
 death or weapons, and no name of a person, party or ethnic group (a hand-written list for every language and, where the
-text has capitals, any word it mostly capitalises), is offered as a next word or sentence start; they still complete when
-typed. Words of religion, ethnic group or party get no next words either, words of death, injury, weapons, crime, courts and
-the intimate body follow only one another, and a pair seen only in Wikipedia, parliament, news or scripture text is offered
+text has capitals, any word it mostly capitalises, and after a first name any word it capitalises half the time), is offered
+as a next word or sentence start; they still complete when typed. Words of religion, ethnic group or party get no next
+words either, words of death, injury, weapons, crime, courts and the intimate body follow only one another, and a pair seen only in Wikipedia, parliament, news or scripture text is offered
 only when its next word is one of the language's most frequent (`tools/dicts/curated/sensitive_langs.txt`). How they are built, their
 sources and sizes: `tools/dicts/README.md` (step 7b) and `tools/dicts/ngrams/README.md`; what they do on held-out text:
 docs/BENCHMARK.md ("Every language" and "Next-word data per language"). This is data only: the engine reads these tables

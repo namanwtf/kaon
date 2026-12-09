@@ -217,6 +217,42 @@ class VisibleRulesTest(unittest.TestCase):
         self.assertFalse(harm("जाती") or identity("जाती"))  # the passive "is done", not caste
         self.assertFalse(harm("जानें"))  # "know", and "lives" only after a harm word
 
+    def test_a_nukta_or_a_long_vowel_is_another_word_for_the_sensitive_lists(self):
+        import build_dicts
+
+        harm, identity = build_dicts.sensitive_for("hi")
+        self.assertTrue(harm("सज़ा") and not harm("सजा"))  # a sentence; decorated
+        self.assertTrue(identity("सिख") and not identity("सीख"))  # a Sikh; a lesson
+        self.assertTrue(harm("ख़ून") and harm("खून"))  # both spellings are listed
+        self.assertEqual(build_dicts.sense_key("हिन्दू"), build_dicts.sense_key("हिंदू"))
+
+    def test_everyday_words_are_not_sensitive(self):
+        import build_dicts
+
+        for lang, words in {"de": ["gott", "verwundert", "kriegst", "kämpfen"], "es": ["dios", "juicio", "granada", "robot"],
+                            "pt": ["deus", "preso", "negro", "cadeia"], "fr": ["dieu", "tiré"], "tr": ["parti", "kurban",
+                            "hayatını", "arapça", "allah", "nazik", "şiddetli"], "it": ["attaccare", "esercitare", "giudicare"],
+                            "pl": ["granatowy", "ranny", "pochwalić"], "uk": ["заручини", "бог"], "id": ["mati", "cina", "arab",
+                            "tuhan", "tembakau"], "he": ["ערבית", "צבא"], "ar": ["حكم", "النار"], "cs": ["židle"],
+                            "is": ["moskvu", "skotlandi"], "sl": ["zapored"], "ro": ["furtună", "violet"],
+                            "hi-latn": ["party", "judge", "chor", "allah"], "hi": ["भगवान", "अल्लाह"]}.items():
+            harm, identity = build_dicts.sensitive_for(lang)
+            for w in words:
+                self.assertFalse(harm(w) or identity(w), lang + " " + w)
+        harm, identity = build_dicts.sensitive_for("it")
+        self.assertTrue(harm("attacco") and harm("esercito") and harm("giudice"))
+        harm, identity = build_dicts.sensitive_for("pt")
+        self.assertTrue(identity("asiáticas"))
+
+    def test_a_capitalised_word_after_a_name_is_its_surname(self):
+        import build_dicts
+
+        casing = {"eichel": ("Eichel", 90, 100, 1), "ist": ("ist", 0, 100, 0), "hälfte": ("Hälfte", 49, 100, 0)}
+        self.assertTrue(build_dicts.capitalised(casing, "eichel", build_dicts.SURNAME_SHARE))
+        self.assertFalse(build_dicts.capitalised(casing, "ist", build_dicts.SURNAME_SHARE))
+        self.assertFalse(build_dicts.capitalised(casing, "hälfte", build_dicts.SURNAME_SHARE))
+        self.assertFalse(build_dicts.capitalised(casing, "unknown", build_dicts.SURNAME_SHARE))
+
 
 if __name__ == "__main__":
     unittest.main()

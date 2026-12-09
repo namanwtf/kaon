@@ -213,24 +213,38 @@ class KdicDictionaries(private val source: DictionarySource) {
     private var older: Older? = null
 
     /**
+     * The languages whose 0.1.16 pairs file was missing or damaged ([olderPairs]): it is not read again for as long as this
+     * object lives (an asset does not mend itself), so an engine rebuilt on every change of field or setting does not read a
+     * bad file each time. Not cleared by [release]. A read cut short by low memory is not remembered.
+     */
+    @Volatile
+    private var olderFailed: Set<String> = emptySet()
+
+    /**
      * [dictionary] with the word pairs and sentence starters its language had in 0.1.16 ([OLDER_PAIRS]: Hinglish), for "Next-word
      * suggestions from the new language data" off. Reads the small pairs file on first use (call it off the main thread) and
      * keeps the result for this dictionary until another one is asked for or [release]. Null for the other languages, and if
-     * the file is missing or damaged (then the setting off reads no pairs of the dictionary in that language).
+     * the file is missing or damaged (then the setting off reads no pairs of the dictionary in that language, and the file is
+     * not tried again: [olderFailed]).
      */
     fun olderPairs(dictionary: KdicDictionary): KdicDictionary? {
         older?.let { if (it.source === dictionary) return it.view }
-        if (dictionary.language !in OLDER_PAIRS) return null
+        val lang = dictionary.language
+        if (lang !in OLDER_PAIRS || lang in olderFailed) return null
         val gen = generation
         val view = try {
-            source.openOlderPairs(dictionary.language)?.use { dictionary.withPairsFrom(it.readBytes()) }
+            source.openOlderPairs(lang)?.use { dictionary.withPairsFrom(it.readBytes()) }
         } catch (e: IOException) {
             null
         } catch (e: RuntimeException) {
             null
         } catch (e: OutOfMemoryError) {
-            null
-        } ?: return null
+            return null // perhaps not the file: tried again next time
+        }
+        if (view == null) {
+            synchronized(stateLock) { olderFailed = olderFailed + lang }
+            return null
+        }
         synchronized(stateLock) { if (gen == generation) older = Older(dictionary, view) }
         return view
     }

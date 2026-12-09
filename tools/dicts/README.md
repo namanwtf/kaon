@@ -112,7 +112,8 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
      language (and for every language, `*`) the words never offered unprompted: killing, death and dying, corpses, blood,
      weapons, terror, sexual violence and prostitution, breasts and nudity, drugs, people of politics, film and history
      (Hitler, Merkel, Putin, Modi, Trump, Erdoğan, Öcalan, and the surnames of Hindi and Hebrew Wikipedia), parties (AfD,
-     BJP, Congress, the word "party" in Hindi and Hinglish, which names them), religion, caste and ethnic words that the
+     BJP, Congress, the word "party" in Hindi, which names them; in Hinglish "party" is a party with friends, and the party
+     names get no next word instead), religion, caste and ethnic words that the
      news sets against each other (Hindi, Hinglish, Arabic, Czech, Hebrew), places of the news in Hindi, the conflict words
      of Hebrew, and the words of parliament proceedings (Fraktion, fractie, rapporteur, amendments, "I voted"); `word*` is a
      stem, and `lang ^:` lines are kept from starting a sentence only (headline openers: जानिए, जानें, आखिर; Wikipedia
@@ -126,16 +127,26 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
      text too ("Ludwig", "Thomas", "Europa"). Hinglish applies the same lists (`build_hinglish.py`), on both its Latin
      words and the Hindi pairs before they are romanised. Such words still complete when typed. A line may also hold pairs
      `a>b`: b is never offered after a but may follow other words ("ayodhya>vivad", "lance>flammes", "dritten>reich").
+     After a name, a word the text capitalises in the middle of a sentence half the time or more is not offered either
+     (`SURNAME_SHARE`): it is nearly always the rest of the name ("Hans" -> "Eichel", "Georg" -> "Elser"; German nouns are
+     capitalised, so no German noun follows a first name).
    * **Sensitive words keep to their own corner** (`curated/sensitive_langs.txt`, CC0, written for Kaon; `visible_rules`):
      per language, *harm* words (death, injury, weapons, crime, courts, the intimate body) and *identity* words (religion,
      ethnic group, conflict nationality, party; for every language the terror groups: qaeda, kaida, kayda, taliban, isis,
      hamas, jihad...). An identity word is never a next word or a sentence starter and gets no next words of its own
      ("muslim" -> "league", "kürt" -> "kökenli"); a harm word follows only another harm word, a harm word is followed only by
      harm words, and no harm word starts a sentence ("personas" -> "murieron" and "Unfall" -> "forderte" are gone,
-     "víctimas" -> "mortales" was already). Stems were checked against each language's 4 000 most frequent words (Dutch
-     "geweld*" also caught "geweldig", Danish "politi*" "politisk", Hebrew "הרג*" "הרגע": those are written out). Hindi
-     जाति and Hinglish jati were taken off the never-next list: their spelling is that of the passive जाती, jati ("ki jati
-     hai"), which `deva_key` and the romanisation do not tell apart.
+     "víctimas" -> "mortales" was already). Every stem was checked against its language's 10 000 most frequent words and
+     written out as its words where it also caught everyday ones (Dutch "geweld*" caught "geweldig", Czech "žid*" "židle",
+     Spanish "robo*" "robot", Turkish "nazi*" "nazik", Italian "attacc*" "attaccare", Polish "granat*" "granatowy").
+     Everyday words with a second, harsher sense are not listed: the words for God (Gott sei Dank, inshallah; harm still
+     never follows them, as it follows only harm), Spanish "juicio", "granada", Portuguese "preso", "negro", "cadeia",
+     Indonesian "mati", "cina", the names of languages (Turkish "arapça", Hebrew "ערבית"), Hebrew "צבא", Arabic "حكم",
+     "النار", Hinglish "party", "judge", "chor" (also a spelling of chhod, "leave"). Devanagari is matched here with only its
+     nasal spellings made one (`sense_key`: हिंदू and हिन्दू), not `deva_key`'s nukta and vowel length, which tell words
+     apart (सज़ा a sentence, सजा decorated; सिख a Sikh, सीख a lesson); each spelling of a listed word is listed (खून,
+     ख़ून). Hindi जाति and Hinglish jati were taken off the never-next list: their spelling is that of the passive जाती, jati
+     ("ki jati hai"), which `deva_key` and the romanisation do not tell apart.
    * **Pairs from formal text alone stay out of sight**: `fetch_ngrams.py` writes, next to each pair's and starter's count,
      its count in everyday text (sentences written to be spoken, chat: Common Voice's sentence-collector files, the spoken
      treebank of Slovenian, Hinglish-TOP); Wikipedia, parliament, news (all of Hindi Common Voice), the formal treebanks and
@@ -152,8 +163,8 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
    * The parameters were chosen on the tuning samples (`tune_cv_<lang>.txt`, never counted, see `ngrams/README.md`): 12 000
      first words against 6 000 and 20 000 (6 000: 1 to 2 points of top-3 lost; 20 000: under 1 point gained for 35 % more
      bytes), a minimum of 2 against 3 (3 loses up to 1.2 points on the small languages), 6 followers against 8 (no gain).
-   Bigram bytes per language: fr 313 KB, ca 305, de 290, it 262, es 260, cs 162, tr 143, ru 115, hu 103, pt 87, uk 83,
-   lt 62, nl 58, nb 39, ro 37, sl 36, sv 36, hi 35, bg 34, lv 32, is 30, da 29, fi 28, pl 27, id 25, ar 21, sk 12, el 10,
+   Bigram bytes per language: fr 313 KB, ca 305, de 289, it 262, es 260, cs 162, tr 143, ru 115, hu 102, pt 88, uk 83,
+   lt 62, nl 58, nb 39, ro 37, sl 36, sv 36, hi 35, bg 34, lv 32, is 30, da 29, fi 28, pl 27, id 24, ar 21, sk 12, el 10,
    he 9; Hinglish 52 (51 in 0.1.13). Together 2.68 MB more in the APK (the dictionaries are stored uncompressed; 3.07 MB
    before the formal-text and sensitive-word rules).
    * **Hinglish's pairs of 0.1.16** (`older_pairs.py`): with "Next-word suggestions from the new language data" off,

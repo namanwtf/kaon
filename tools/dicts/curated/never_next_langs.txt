@@ -273,7 +273,7 @@ hi-latn: vajpayee advani nehru indira rajiv sanjay
 hi-latn: shishn yoni ling
 hi-latn: donald gurmeet rahim democratic republican cigarette sigret ganja charas drugs nasha sharab daru khoon khun
 hi-latn: hindu hinduon muslim muslims musalman dalit dalito brahmin mandir masjid
-hi-latn: stan party
+hi-latn: stan
 hi-latn: singh kumar prasad mishra khan sharma yadav ramchandra shastri dwivedi patel bismil chopra rahman kajol pramod shukl
 hi-latn: shukla devgan khusro kapoor ghosh chavhan gil nutan rai gupta datta datt ahmad shankar arjun narayan kishan abraham
 hi-latn: vashishth ranjeet banrji malviya kasim tuglak bono bachchan vikramaditya sanga lakshmibai shetty tendulkar pandey
@@ -313,3 +313,12 @@ tr: el>ateş alıp>ateş aşırı>doz
 pt: mulher>asiática
 it: mario>monti faccia>nera
 ar: عليهم>حجارة
+tr: şiddetle>çarparak düşerek>hayatını kazasında>hayatını olayda>hayatını ak>parti hava>savunma olay>yerinde ağır>ceza be>sersem oluyor>lan senden>nefret isteyen>dudaklar
+ar: هم>أعداء لكم>عدو خلف>القضبان النار>لهم النار>هم
+uk: твої>губи твою>маму
+pl: twoją>mamę
+hi-latn: big>sean
+ru: области>разоружения без>голосования
+pt: crianças>asiáticas
+de: hans>eichel georg>elser heftigen>kämpfen
+sv: skjuter>skallen

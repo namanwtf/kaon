@@ -185,6 +185,38 @@ class NextWordDataSettingTest {
     }
 
     @Test
+    fun aDamagedPairsFileIsReadOnceOnly() {
+        val file = java.io.File("src/main/assets/dicts/older/hi-latn.kdp").readBytes()
+        val bad = file.copyOf().also { it[file.size / 2] = (it[file.size / 2].toInt() xor 0x41).toByte() }
+        var reads = 0
+        val dicts = KdicDictionaries(object : DictionarySource {
+            override fun has(language: String) = PredictionTestSupport.source.has(language)
+            override fun open(language: String) = PredictionTestSupport.source.open(language)
+            override fun openOlderPairs(language: String): java.io.InputStream { reads++; return bad.inputStream() }
+        })
+        val h = dicts.get("hi_latn_qwerty")!!
+        repeat(5) {
+            assertEquals(null, dicts.olderPairs(h))
+            assertTrue(!dicts.forNextWordData(h, on = false).hasBigrams)
+        }
+        // a new dictionary object (the engine rebuilt, or the dictionary read again after release) does not read it again either
+        dicts.release()
+        val again = dicts.get("hi_latn_qwerty")!!
+        assertEquals(null, dicts.olderPairs(again))
+        assertEquals(1, reads)
+        // a good file is read once and kept
+        var goodReads = 0
+        val good = KdicDictionaries(object : DictionarySource {
+            override fun has(language: String) = PredictionTestSupport.source.has(language)
+            override fun open(language: String) = PredictionTestSupport.source.open(language)
+            override fun openOlderPairs(language: String): java.io.InputStream { goodReads++; return file.inputStream() }
+        })
+        val g = good.get("hi_latn_qwerty")!!
+        repeat(3) { assertTrue(good.olderPairs(g)!!.hasBigrams) }
+        assertEquals(1, goodReads)
+    }
+
+    @Test
     fun hinglishFollowsTheSettingBothWaysOnTheNextQuestion() {
         val provider = PredictionTestSupport.provider()
         val then = PredictionTestSupport.provider(PredictionTestSupport.store(), KdicDictionaries(as0116))
