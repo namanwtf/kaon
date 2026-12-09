@@ -1,0 +1,70 @@
+package io.github.namanwtf.kaon.ime.autofill
+
+import android.text.InputType
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** Where the autofill chips may show, by the field's input type (the one thing Android tells a keyboard about a field). */
+class ChipFieldTest {
+    private val text = InputType.TYPE_CLASS_TEXT
+    private val multi = InputType.TYPE_TEXT_FLAG_MULTI_LINE
+
+    @Test
+    fun passwordFieldsAndFieldsWithoutAnEditorGetNoChips() {
+        for (t in listOf(
+            InputType.TYPE_NULL,
+            text or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            text or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            text or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            text or InputType.TYPE_TEXT_VARIATION_PASSWORD or multi,
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+        )) assertEquals(ChipField.NONE, ChipField.of(t), "input type $t")
+    }
+
+    @Test
+    fun personalDetailAndLoginFieldsShowChipsAtOnce() {
+        for (t in listOf(
+            text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            text or InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
+            text or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS,
+            text or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS or multi, // a multi-line address is still an address
+            text or InputType.TYPE_TEXT_VARIATION_PERSON_NAME,
+            text or InputType.TYPE_TEXT_VARIATION_URI,
+            InputType.TYPE_CLASS_PHONE,
+            InputType.TYPE_CLASS_NUMBER, // a one-time code, a card number
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED,
+            InputType.TYPE_CLASS_DATETIME, // a card's expiry
+            // a single line that says nothing about itself: a username, an address line; the service answering says what it is
+            text,
+            text or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+            text or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT,
+            text or InputType.TYPE_TEXT_FLAG_CAP_WORDS,
+        )) assertEquals(ChipField.AT_ONCE, ChipField.of(t), "input type $t")
+    }
+
+    @Test
+    fun proseShowsChipsOnlyOnceSomethingIsTyped() {
+        for (t in listOf(
+            text or multi,
+            text or multi or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT,
+            text or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE,
+            text or InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE,
+            text or InputType.TYPE_TEXT_VARIATION_EMAIL_SUBJECT,
+            text or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT or multi, // a web page's text area
+        )) {
+            assertEquals(ChipField.ONCE_TYPED, ChipField.of(t), "input type $t")
+            assertTrue(ChipField.isProse(t), "input type $t")
+        }
+    }
+
+    @Test
+    fun proseIsWhereTheChipsStepAsideForACorrection() {
+        assertTrue(ChipField.isProse(text or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS or multi), "a multi-line address shows its corrections")
+        assertFalse(ChipField.isProse(text))
+        assertFalse(ChipField.isProse(text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS))
+        assertFalse(ChipField.isProse(InputType.TYPE_CLASS_NUMBER))
+        assertFalse(ChipField.isProse(InputType.TYPE_CLASS_PHONE))
+    }
+}

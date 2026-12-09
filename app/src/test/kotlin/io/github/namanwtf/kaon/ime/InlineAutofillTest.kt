@@ -86,7 +86,8 @@ class InlineAutofillTest {
         root = service.onCreateInputView() as ViewGroup
     }
 
-    private fun field(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 1) {
+    /** Starts input in a field; with [emptyCaret] the field tells where its caret is (at 0, an empty field), as apps do. */
+    private fun field(inputType: Int = InputType.TYPE_CLASS_TEXT, fieldId: Int = 1, emptyCaret: Boolean = false) {
         val c = BaseInputConnection(root, true)
         var k: Class<*>? = service.javaClass
         outer@ while (k != null) {
@@ -104,6 +105,10 @@ class InlineAutofillTest {
             this.fieldId = fieldId
             imeOptions = EditorInfo.IME_ACTION_NEXT
             packageName = "login.app"
+            if (emptyCaret) {
+                initialSelStart = 0
+                initialSelEnd = 0
+            }
         }
         startedInput(info)
         service.onStartInputView(info, false)
@@ -171,7 +176,7 @@ class InlineAutofillTest {
         assertEquals(Locale.forLanguageTag("en-US"), request.supportedLocales[0])
         // a version of the system's chips this does not know: no chips, the autofill service's own drop-down
         assertNull(service.onCreateInlineSuggestionsRequest(uiExtras("androidx.autofill.inline.ui.version:v9")))
-        // the setting off: no request, as with Kaon 0.1.13
+        // the setting off: no request, as with Kaon 0.1.24
         prefs.inlineAutofill = false
         idle()
         assertNull(service.onCreateInlineSuggestionsRequest(extras))
@@ -301,12 +306,14 @@ class InlineAutofillTest {
     fun theChipsStepAsideOnlyWhileTheBarHoldsACorrectionTheyWouldHide() {
         SuggestionProviders.factory = { Correcting() }
         startService()
-        // a message: its words are corrected on space, and the correction must be seen
-        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        // a message: its words are corrected on space, and the correction must be seen (and its chips come once something is
+        // typed: here after the first letter)
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, emptyCaret = true)
+        assertFalse(typeAndCheck("t"))
         service.autofill.show(listOf(chip()))
         idle()
         layout()
-        assertTrue(typeAndCheck("te"), "nothing to hide yet: the chips stay")
+        assertTrue(typeAndCheck("e"), "nothing to hide yet: the chips stay")
         assertFalse(typeAndCheck("h"), "\"teh\" would be corrected: the chips step aside so it is seen")
         assertFalse(strip.autofillShown)
         assertEquals(View.GONE, row!!.visibility)
@@ -355,11 +362,13 @@ class InlineAutofillTest {
         for (ch in "ghan") assertTrue(typeAndCheck(ch.toString()), "typing on past the shortcut (\"me$ch...\"): the chips are back")
         assertEquals(View.VISIBLE, row!!.visibility)
         // in a message the chips would stay aside while the word grows
-        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, fieldId = 2)
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, fieldId = 2, emptyCaret = true)
+        assertFalse(typeAndCheck("m"), "a message: no chips before something is typed")
         service.autofill.show(listOf(chip()))
         idle()
         layout()
-        assertFalse(typeAndCheck("me"))
+        assertTrue(service.autofill.shown)
+        assertFalse(typeAndCheck("e"))
         assertFalse(typeAndCheck("ghan"), "multi-line: aside until the word is done")
     }
 
@@ -373,11 +382,12 @@ class InlineAutofillTest {
         SuggestionProviders.factory = { Correcting() }
         startService()
         // a message: aside for the shortcut "me", and while "meghan" grows from it
-        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, emptyCaret = true)
+        assertFalse(typeAndCheck("m"))
         service.autofill.show(listOf(chip()))
         idle()
         layout()
-        assertFalse(typeAndCheck("me"))
+        assertFalse(typeAndCheck("e"))
         assertFalse(typeAndCheck("gh"))
         logic().refresh()
         idle()
@@ -420,7 +430,6 @@ class InlineAutofillTest {
             "name" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME),
             "username" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS),
             "email" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),
-            "password" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD),
         )
         for ((i, f) in fields.withIndex()) {
             field(f.second, fieldId = 10 + i)
@@ -532,6 +541,190 @@ class InlineAutofillTest {
         prefs.inlineAutofill = false
         idle()
         assertNull(service.onCreateInlineSuggestionsRequest(extras), "off: no, at once")
+    }
+
+    @Test
+    fun aPasswordFieldIsAnsweredNoAndKeepsTheServicesOwnList() {
+        startService()
+        val extras = uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)
+        for (t in listOf(
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+        )) {
+            startedInput(EditorInfo().apply { inputType = t; packageName = "login.app" })
+            assertNull(service.onCreateInlineSuggestionsRequest(extras), "password field $t: no chips, the service's own list")
+        }
+        // the login's other field, and a message, do ask (a message shows them only once something is typed)
+        for (t in listOf(
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE,
+        )) {
+            startedInput(EditorInfo().apply { inputType = t; packageName = "login.app" })
+            assertNotNull(service.onCreateInlineSuggestionsRequest(extras), "field $t")
+        }
+    }
+
+    private val chipHeight get() = (InlineAutofill.CHIP_HEIGHT_DP * density).toInt()
+
+    /** Makes stand-ins for the views of the answers that follow, and counts how many were asked for. */
+    private fun countMade(): IntArray {
+        val made = IntArray(1)
+        service.autofill.inflater = { _, _, done ->
+            made[0]++
+            done(Stand(app, 120f))
+        }
+        return made
+    }
+
+    /** The system's answer for the field as it is now (it filters the service's entries by the field's text), with [n] chips. */
+    private fun answer(n: Int): Boolean {
+        val holds = service.onInlineSuggestionsResponse(response(n, chipHeight))
+        idle()
+        layout()
+        return holds
+    }
+
+    @Test
+    fun aMessageFieldShowsNoChipsWhenOpenedAndOnlyOnceSomethingIsTyped() {
+        startService()
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, emptyCaret = true)
+        val made = countMade()
+        // opened: the service answers with all its entries, for an empty field. Nothing shows, and no view is even made.
+        assertTrue(answer(2), "the answer holds chips")
+        assertFalse(service.autofill.shown, "a message: no chips when it is opened")
+        assertFalse(strip.autofillShown)
+        assertEquals(0, made[0], "the views of a dropped answer are never made")
+        assertTrue(row == null || row!!.visibility == View.GONE)
+        // a letter typed: the answer for the empty field is not brought back
+        logic().onText("a")
+        idle()
+        layout()
+        assertFalse(service.autofill.shown, "the answer made for the empty field stays dropped")
+        // Android's new answer for "a": the service still has chips for it, so they show
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown, "typed, and the service still offers chips for it")
+        assertEquals(View.VISIBLE, row!!.visibility)
+        assertEquals(1, made[0])
+        // the service has nothing for what is typed now: an empty answer takes them away
+        logic().onText("x")
+        assertFalse(answer(0))
+        assertFalse(service.autofill.shown, "nothing offered for \"ax\": no chips")
+        // back to an empty field: the chips wait again, and the answer for the empty field is dropped
+        logic().onDelete(0)
+        logic().onDelete(0)
+        idle()
+        assertTrue(answer(2))
+        assertFalse(service.autofill.shown, "empty again: no chips")
+        logic().onText("b")
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        // leaving the field and opening another message: none at first again
+        service.onFinishInputView(true)
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, fieldId = 2, emptyCaret = true)
+        assertTrue(answer(2))
+        assertFalse(service.autofill.shown, "a new message: no chips when it is opened")
+    }
+
+    @Test
+    fun aMessageThatAlreadyHoldsTextShowsNoChipsUntilTheUserTypes() {
+        startService()
+        // a draft: the field opens with text in it, but nothing has been typed in this visit
+        val c = BaseInputConnection(root, true)
+        c.commitText("Hello", 1)
+        var k: Class<*>? = service.javaClass
+        outer@ while (k != null) {
+            for (f in k.declaredFields) {
+                if (f.name == "mInputConnection" && InputConnection::class.java.isAssignableFrom(f.type)) {
+                    f.isAccessible = true
+                    f.set(service, c)
+                    break@outer
+                }
+            }
+            k = k.superclass
+        }
+        val info = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE
+            fieldId = 3
+            packageName = "chat.app"
+            initialSelStart = 5
+            initialSelEnd = 5
+        }
+        startedInput(info)
+        service.onStartInputView(info, false)
+        idle()
+        countMade()
+        assertTrue(answer(1))
+        assertFalse(service.autofill.shown, "a short message field: no chips when it is opened, even with text in it")
+        logic().onText(" ")
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown, "typed in: chips while the service offers them")
+    }
+
+    @Test
+    fun loginAndPersonalDetailFieldsShowChipsAtOnce() {
+        startService()
+        val fields = listOf(
+            "email" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),
+            "web email" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS),
+            "phone" to InputType.TYPE_CLASS_PHONE,
+            "address" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS or InputType.TYPE_TEXT_FLAG_MULTI_LINE),
+            "name" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME),
+            "web address" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI),
+            "username (a single line the service answers for)" to InputType.TYPE_CLASS_TEXT,
+            "web form's text box" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT),
+            "one-time code" to InputType.TYPE_CLASS_NUMBER,
+        )
+        for ((i, f) in fields.withIndex()) {
+            field(f.second, fieldId = 40 + i, emptyCaret = true)
+            countMade()
+            assertTrue(answer(2))
+            assertTrue(service.autofill.shown, "${f.first} field: chips as soon as the service offers them")
+            service.onFinishInputView(true)
+        }
+    }
+
+    @Test
+    fun inAMessageTheChipsNeverComeUpOverTheWordsAutoCorrection() {
+        SuggestionProviders.factory = { Correcting() }
+        startService()
+        // a short message (single line): prose, so its corrections are seen as in a multi-line message
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE, emptyCaret = true)
+        countMade()
+        logic().onText("t")
+        logic().onText("e")
+        logic().onText("h")
+        idle()
+        // "teh" would be corrected: the service's answer for it arrives, and does not cover the correction
+        assertTrue(answer(1))
+        assertFalse(service.autofill.shown, "the chips do not come up over the correction")
+        assertTrue(stripCandidates().any { it.autoCorrect }, "the correction stays on the bar")
+        // the word grows: still aside, with each new answer
+        logic().onText("x")
+        assertTrue(answer(1))
+        assertFalse(service.autofill.shown, "aside while the word grows")
+    }
+
+    @Test
+    fun theShippedBuildAsksForChipsOnlyWithTheSwitchOn() {
+        // the build as it ships (the chips declared by R.bool.kaon_inline_autofill), not forced by the test
+        assertTrue(InlineAutofill.declared(app), "this version ships the chips")
+        assertTrue(prefs.inlineAutofill, "on by default: the setting was never shown before, so nobody chose it")
+        service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        root = service.onCreateInputView() as ViewGroup
+        assertTrue(service.chipsDeclared)
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        val extras = uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)
+        assertNotNull(service.onCreateInlineSuggestionsRequest(extras))
+        // off: no request at all, so the autofill service shows its own list under the field, as with Kaon 0.1.24
+        prefs.inlineAutofill = false
+        idle()
+        assertNull(service.onCreateInlineSuggestionsRequest(extras))
+        assertFalse(service.autofill.shown)
+        // a choice stored by an earlier build is kept: off stays off
+        val again = KaonPrefs.from(app)
+        assertFalse(again.inlineAutofill)
     }
 
     @Test

@@ -68,7 +68,7 @@ val PREF_CONTROLS: List<PrefControl> = SettingsRegistry.entries.mapNotNull { e -
 
 /**
  * Whether this build offers [e] on a phone like the tests' (Android 15, voice typing installed). An entry a build switches off
- * (the autofill chips while R.bool.kaon_inline_autofill is false) is neither on its screen nor found by search, so the checks
+ * (the autofill chips in a build with R.bool.kaon_inline_autofill false) is neither on its screen nor found by search, so the checks
  * that every entry is both skip it; with the bool on they check it like any other.
  */
 fun offeredByThisBuild(e: SettingEntry, context: android.content.Context): Boolean = e.available(SearchEnv(35, true, context))

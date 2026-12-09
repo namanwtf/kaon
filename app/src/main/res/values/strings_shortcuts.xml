@@ -59,5 +59,5 @@
     <string name="ui_own_problem_duplicate">You already have this one for this language.</string>
     <string name="ui_own_problem_full">The list is full. Remove one first.</string>
     <string name="ui_inline_autofill">Autofill on the bar</string>
-    <string name="ui_inline_autofill_summary">Passwords, addresses and codes from your autofill service show as chips on the bar. Kaon never sees what they hold. Off, they show as a list under the field, as in Kaon 0.1.13.</string>
+    <string name="ui_inline_autofill_summary">Logins, addresses and codes from your autofill service show as chips on the bar: at once in login and address fields, in messages only once you type something they match, never in password fields. Kaon never sees what they hold. Off, they show as a list under the field, as in Kaon 0.1.24.</string>
 </resources>

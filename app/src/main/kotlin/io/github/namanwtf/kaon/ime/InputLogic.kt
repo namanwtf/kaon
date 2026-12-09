@@ -295,6 +295,17 @@ class InputLogic(
     /** The length of the word being typed, in chars (no allocation, unlike [composingText]). */
     val composingLength: Int get() = composing.length
     val currentCandidates: List<Candidate> get() = candidates
+
+    /**
+     * Whether the field holds text before the caret (or a selection), as far as the keyboard already knows without asking the
+     * field: the word being typed, or where this logic expects the caret after its own edits, or else where the field last
+     * [reported] it (the larger end of its selection; -1 for unknown). Nothing is read from the field and nothing allocated.
+     */
+    fun textBeforeCaret(reported: Int): Boolean {
+        if (composing.isNotEmpty()) return true
+        val ed = editor ?: return false
+        return if (ed.expectedSelection(probe)) maxOf(probe[0], probe[1]) > 0 else reported > 0
+    }
     val incognito: Boolean get() = profile.incognito || config.incognitoForce
 
     /**

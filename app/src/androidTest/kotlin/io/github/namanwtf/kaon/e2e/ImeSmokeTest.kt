@@ -34,7 +34,7 @@ class ImeSmokeTest : KeyboardTestBase() {
     /**
      * Android asks a keyboard for autofill chips ("Autofill on the bar") only when its input method declares
      * `supportsInlineSuggestions`: read here as the system reads it, from the installed keyboard's own input method info, and
-     * checked against the build's choice (R.bool.kaon_inline_autofill: off in this version, so the system must see no chips).
+     * checked against the build's choice (R.bool.kaon_inline_autofill: on from this version, so the system must see chips).
      */
     @Test
     fun theSystemSeesWhetherKaonShowsAutofillChips() {
@@ -64,7 +64,7 @@ class ImeSmokeTest : KeyboardTestBase() {
                 break
             }
         }
-        // the build's own choice (R.bool.kaon_inline_autofill; false in this version, where the chips do not ship yet)
+        // the build's own choice (R.bool.kaon_inline_autofill; true from this version, which ships the chips)
         val declared = context.resources.getBoolean(io.github.namanwtf.kaon.R.bool.kaon_inline_autofill)
         assertEquals("the installed input method declares supportsInlineSuggestions as the build says", declared, supports)
         assertEquals("with TalkBack on, the autofill service keeps its own list", null, withTalkBack)
