@@ -917,8 +917,8 @@ choice: the keyboard only changes anything when the active layout's language is 
 starts (`DictationController.begin`). The plain style changes nothing. The Latin style does two things:
 
 1. **It asks the model for Latin letters.** It sends `language = "en"` with a short romanised Hinglish prompt
-   (`HinglishVoice.PROMPT`: "yeh Hindi aur English mein likha hai, jaise chat mein likhte hain. kuch words English mein hi
-   rehte hain.") and asks the clean-up to treat the text as Hinglish (`textLanguage = "hinglish"`, which is English and Hindi
+   (`HinglishVoice.PROMPT`: "yeh Hindi aur English mein likha hai, jaise chat mein likhte hain. Hindi ke words Roman
+   spelling mein, English ke words English spelling mein.") and asks the clean-up to treat the text as Hinglish (`textLanguage = "hinglish"`, which is English and Hindi
    fillers together). Whisper writes text in the language it is told; told English and given a romanised example, base mostly
    writes what it hears in Latin letters instead of translating it. This happens only when the engine in use reads
    `textLanguage` (`DictationEngine.readsTextLanguage`): the built-in engine always, the Kaon Voice add-on only when its
@@ -929,25 +929,30 @@ starts (`DictationController.begin`). The plain style changes nothing. The Latin
    dictionary prefers for that word, stored only where it differs from the rules; any other word is spelled by
    `DevanagariRules`, a Kotlin port of `tools/dicts/hinglish_rules.py` (the same rules that built the dictionary; a test checks
    the port against the Python's first choice for all 23,814 words of the dictionary's Hindi list, the table's words
-   included). The danda becomes a full stop on the word before it, with a space after it when a word follows; Devanagari
-   digits become 0-9; a Devanagari word glued to a Latin one ("meetingमें") becomes two words; joiners, Vedic signs
+   included). The danda becomes a full stop on the word before it (none after "?" or "!"), with a space after it when a word or an opening quote follows; Devanagari
+   digits become 0-9; a Devanagari word glued to a Latin word or a number ("meetingमें", "5बजे") becomes two words; joiners, Vedic signs
    (U+1CD0-1CFF) and Devanagari Extended signs (U+A8E0-A8FF) are left out of a word's spelling, ॲ is read as अ and ऀ as ँ.
    Text without Devanagari is returned as it is, and so are other scripts: **Urdu (Perso-Arabic) letters, which base writes
    for Hindi speech asked for `hi` (with *Detect the language*, or with the add-on of 0.1.13), are left as they are**. The
    table is read once, on the `kaon-voice-io` executor (`VoiceReadiness.IO`), the first time a Hinglish dictation starts;
    until it is read, and if it cannot be read, the rules alone are used.
 3. **It drops the prompt coming back.** On noise, a cough or silence Whisper can write its prompt again instead of what was
-   said. A transcript made only of the prompt's own pieces is not typed (`HinglishVoice.isEcho`): whole clauses or sentences
-   of it, alone, in a row or repeated, or its last words cut mid-sentence (4 words or more), compared after step 2 (so an echo
-   in Devanagari is caught) in any capitals and punctuation, with the spellings of one word folded together ("hain", "hai",
-   "he"; "mein", "me"; "kuchh", "kuch"; "rehte", "rahte"). A dictation that ends with only such a final says "Did not hear
-   anything. Tap the mic to try again.", as for silence (`DictationController`: a final the style drops ends as `NO_SPEECH`). The prompt itself was chosen
-   to say nothing anyone would send (it describes how the text is written), so an echo the check misses is not a message:
-   the first version of this feature had "kal office mein meeting hai" in it, which reads like a real message when it comes
-   back. Words of the prompt inside other speech are kept ("kuch words English mein bolo").
+   said, usually its last sentence. In a dictation that sent the prompt (not with *Detect the language*, not with the add-on
+   of 0.1.13: with no prompt there is nothing to come back), a final made only of the prompt is not typed
+   (`HinglishVoice.isEcho`): the whole prompt, its last sentence, or a run of its sentences that ends with the last one, once
+   or repeated. It is compared after step 2 (so an echo in Devanagari is caught), in any capitals and punctuation, with the
+   spellings of one word folded together ("hain", "hai", "he"; "mein", "me"; "kuchh", "kuch"; "rehte", "rahte"); digits and
+   emoji are not read, so they are ignored only when every word matches. An earlier sentence or clause of the prompt on its
+   own ("Jaise chat mein likhte hain."), part of the last sentence, or the last sentence with any other word, is speech and
+   is typed. Partials are never dropped (the strip does not blank for a moment). A dictation that ends, normally or at the
+   time limit, with only such a final says "Did not hear anything. Tap the mic to try again.", as for silence
+   (`DictationController`: a final the style drops ends as `NO_SPEECH`). The prompt says nothing anyone would send (it
+   describes how the text is written), and its last sentence, the part that comes back, is the least likely thing to be said
+   on its own. Earlier versions: the first had "kal office mein meeting hai" in it, which reads like a real message when it
+   comes back; the second ended with "kuch words English mein hi rehte hain", close to things people say.
 
 With **Detect the language** on, the keyboard does not choose a language or a prompt (the model decides, as before), and only
-steps 2 and 3 apply. Partial text and the final text are styled the same way. Nothing goes over the network and nothing runs
+step 2 applies (no prompt was sent, so step 3 has nothing to drop). Partial text and the final text are romanised the same way (only the final is checked for an echo). Nothing goes over the network and nothing runs
 between dictations; the table takes an estimated 1-2 MB of memory once read (7,545 pairs of short strings).
 
 **Why Latin by default on this layout.** The layout types Latin letters, its dictionary, suggestions and next words are Latin, and
@@ -968,11 +973,17 @@ women, 3 s to 30 s; the recordings are not in the repository):
 | `en` with a two-word romanised prompt | romanised Hindi for 7, an English translation for 3 |
 | `en` with the first prompt ("haan bhai, main theek hoon. tum kya kar rahe ho? kal office mein meeting hai.") | **romanised Hindi for 10 of 11**, English words kept in English ("settings", "personal details", "update address", "save button"); one (a 24 s customer-care message) came out as a shortened English translation |
 
-**The shipped prompt was not measured.** The prompt above was replaced after review, because when it came back on noise it
-read like a real message ("Kal office mein meeting hai."). The shipped one has the same form (romanised Hindi spelled as the
-dictionary spells it, English words inside, about the same length, two sentences instead of three), but it could not be run
-on the recordings again (whisper models are not run on the machine where this was changed). It needs the same 11 recordings
-run with it before a release, and a phone check.
+**The shipped prompt was not measured.** The prompt above was replaced twice after review: when it came back on noise it read
+like a real message ("Kal office mein meeting hai."), and the second version's last sentence was too close to speech. The
+shipped one has the same form (romanised Hindi spelled as the dictionary spells it, English words inside, about the same
+length, two sentences instead of three), but it could not be run on the recordings again (whisper models are not run on the
+machine where this was changed). **Running the same 11 recordings with it is the release gate**, with a phone check: if it
+does worse than the first prompt (10 of 11 romanised), the wording has to change before release.
+
+**For the CHANGELOG at release.** People who upgrade the keyboard but keep the Kaon Voice add-on of 0.1.13 (used when they
+chose it during setup, or after the built-in engine was switched off) get the same request as before on the Hinglish layout,
+but the Devanagari in what it writes is now romanised; Settings, Voice typing, *Write Hindi voice typing in*, *Devanagari*
+gives the 0.1.13 output back. Urdu letters it writes stay as they are.
 
 Examples, `en` with the first prompt: "sham ko ham sab milkar bhagi ce me deer tak bata karte te." (said: "shaam ko hum sab
 milkar bagiche mein der tak baatein karte the"); "man nishchit rupe se is mein madad kar sakti ho. bus app khole aur settings per

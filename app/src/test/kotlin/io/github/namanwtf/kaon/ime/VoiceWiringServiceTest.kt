@@ -54,20 +54,20 @@ class VoiceWiringServiceTest {
     private lateinit var keyboard: KeyboardView
     private lateinit var strip: SuggestionStripView
 
-    private fun install(pkg: String, sig: String = signature, readsTextLanguage: Boolean = false) {
+    private fun install(pkg: String, sig: String = signature, service: Boolean = false, readsTextLanguage: Boolean = false) {
         val appInfo = ApplicationInfo().apply { packageName = pkg; uid = Process.myUid() }
         val info = PackageInfo().apply {
             packageName = pkg
             applicationInfo = appInfo
             @Suppress("DEPRECATION")
             signatures = arrayOf(Signature(sig))
-            if (readsTextLanguage) {
-                // an add-on newer than 0.1.13: its service says it reads the dictation's text language
+            if (service) {
+                // the add-on's service; one newer than 0.1.13 says that it reads the dictation's text language
                 services = arrayOf(android.content.pm.ServiceInfo().apply {
                     name = VoiceProtocol.SERVICE_CLASS
                     packageName = pkg
                     applicationInfo = appInfo
-                    metaData = Bundle().apply { putBoolean(VoiceProtocol.META_TEXT_LANGUAGE, true) }
+                    if (readsTextLanguage) metaData = Bundle().apply { putBoolean(VoiceProtocol.META_TEXT_LANGUAGE, true) }
                 })
             }
         }
@@ -412,7 +412,7 @@ class VoiceWiringServiceTest {
      */
     private fun withFakeAddon(chosen: Boolean = true, readsTextLanguage: Boolean = false): FakeAddon {
         KaonPrefs.from(app).voiceUseAddon = chosen
-        install(VoiceProtocol.ADDON_PACKAGE, readsTextLanguage = readsTextLanguage)
+        install(VoiceProtocol.ADDON_PACKAGE, service = true, readsTextLanguage = readsTextLanguage)
         val fake = FakeAddon()
         shadowOf(app).setComponentNameAndServiceForBindService(ComponentName(VoiceProtocol.ADDON_PACKAGE, VoiceProtocol.SERVICE_CLASS), fake.binder)
         return fake
@@ -512,7 +512,9 @@ class VoiceWiringServiceTest {
         val addon = withFakeAddon(readsTextLanguage = true)
         startOptionsOfATap(addon)
         addon.send(VoiceProtocol.EVT_READY)
-        addon.send(VoiceProtocol.EVT_FINAL) { putString(VoiceProtocol.KEY_TEXT, "Kuch words English mein hi rehte hain.") }
+        addon.send(VoiceProtocol.EVT_FINAL) {
+            putString(VoiceProtocol.KEY_TEXT, "Hindi ke words Roman spelling mein, English ke words English spelling mein.")
+        }
         addon.send(VoiceProtocol.EVT_ENDED) { putInt(VoiceProtocol.KEY_REASON, 0) }
         idle()
         assertNotNull(strip.voice, "the strip says why nothing was typed")

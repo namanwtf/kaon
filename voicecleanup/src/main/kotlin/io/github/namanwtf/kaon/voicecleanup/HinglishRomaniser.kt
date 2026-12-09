@@ -17,7 +17,7 @@ import java.text.Normalizer
  *  3. a word the rules cannot read (a sign they do not cover) is left in Devanagari.
  *
  * The danda (।, ॥) becomes a full stop on the word before it (with a space after it when a word follows), Devanagari
- * digits become 0-9, a Devanagari word glued to a Latin one is set apart by a space, and a romanised word that starts a
+ * digits become 0-9, a Devanagari word glued to a Latin word or a number is set apart by a space, and a romanised word that starts a
  * sentence gets a capital, as the clean-up gives every other dictation. Other scripts are left as they are: Urdu (Perso-
  * Arabic) letters, which the model writes for Hindi speech when asked for "hi", are not read. No I/O and no state: one instance can be shared by any thread.
  */
@@ -37,18 +37,21 @@ class HinglishRomaniser(private val words: Map<String, String> = emptyMap()) {
                     var j = i
                     while (j < text.length && (isWordChar(text[j]) || text[j] == ZWJ || text[j] == ZWNJ)) j++
                     val latin = word(text.substring(i, j))
-                    // a Devanagari word glued to a Latin one ("meetingमें") is two words
-                    if (sb.isNotEmpty() && sb[sb.length - 1].isLatinLetter() && latin.firstOrNull()?.isLatinLetter() == true) sb.append(' ')
+                    // a Devanagari word glued to a Latin word or a number ("meetingमें", "5बजे") is two words
+                    if (sb.isNotEmpty() && (sb[sb.length - 1].isLatinLetter() || sb[sb.length - 1] in '0'..'9') &&
+                        latin.firstOrNull()?.isLatinLetter() == true
+                    ) sb.append(' ')
                     sb.append(if (startsSentence(sb) && latin.isNotEmpty() && latin[0].isLowerCase()) latin.replaceFirstChar { it.uppercaseChar() } else latin)
                     if (j < text.length && text[j].isLatinLetter() && latin.lastOrNull()?.isLatinLetter() == true) sb.append(' ')
                     i = j
                     continue
                 }
                 c == DANDA || c == DOUBLE_DANDA -> {
-                    // a full stop sits on its word ("है ।" -> "hai."), and a word right after it gets its space
+                    // a full stop sits on its word ("है ।" -> "hai."), is not added after one ("है?।" -> "hai?"), and a word
+                    // (or an opening quote) right after it gets its space
                     while (sb.isNotEmpty() && (sb[sb.length - 1] == ' ' || sb[sb.length - 1] == '\u00A0')) sb.setLength(sb.length - 1)
-                    sb.append('.')
-                    if (i + 1 < text.length && (isWordChar(text[i + 1]) || text[i + 1].isLetterOrDigit())) sb.append(' ')
+                    if (sb.isEmpty() || sb[sb.length - 1] !in ".?!") sb.append('.')
+                    if (startsWord(text, i + 1) || (i + 1 < text.length && text[i + 1] in QUOTES && startsWord(text, i + 2))) sb.append(' ')
                 }
                 c in '\u0966'..'\u096F' -> sb.append('0' + (c - '\u0966'))
                 c == ABBREVIATION -> sb.append('.')
@@ -70,6 +73,9 @@ class HinglishRomaniser(private val words: Map<String, String> = emptyMap()) {
         return deva
     }
 
+    private fun startsWord(text: String, at: Int): Boolean =
+        at < text.length && (isWordChar(text[at]) || text[at].isLetterOrDigit())
+
     private fun startsSentence(sb: StringBuilder): Boolean {
         var k = sb.length - 1
         while (k >= 0 && (sb[k].isWhitespace() || sb[k] in OPENING)) k--
@@ -83,6 +89,7 @@ class HinglishRomaniser(private val words: Map<String, String> = emptyMap()) {
         private const val DOUBLE_DANDA = '\u0965'
         private const val ABBREVIATION = '\u0970'
         private const val OPENING = "\"'“‘(["
+        private const val QUOTES = "\"'“”‘’«»"
 
         /** Signs that change nothing in chat spelling: the Vedic accents, the avagraha and the om-like ligature marks. */
         private val IGNORABLE = setOf('\u0951', '\u0952', '\u0953', '\u0954', '\u093D', '\u0971')

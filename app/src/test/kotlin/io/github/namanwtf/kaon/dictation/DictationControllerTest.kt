@@ -112,9 +112,14 @@ class DictationControllerTest {
      * and writes the text in capitals, to be seen.
      */
     private class ShoutingStyle : DictationStyle {
-        override fun options(base: DictationOptions, readsTextLanguage: Boolean) =
-            if (readsTextLanguage) base.copy(language = "en", prompt = "p", textLanguage = "hinglish") else base
-        override fun text(transcript: String) = if (transcript == "drop") "" else transcript.uppercase()
+        var finals = 0
+        var partials = 0
+        override fun options(base: DictationOptions, readsTextLanguage: () -> Boolean) =
+            if (readsTextLanguage()) base.copy(language = "en", prompt = "p", textLanguage = "hinglish") else base
+        override fun text(transcript: String, final: Boolean): String {
+            if (final) finals++ else partials++
+            return if (transcript == "drop" && final) "" else transcript.uppercase()
+        }
     }
 
     @Test
@@ -157,6 +162,27 @@ class DictationControllerTest {
         cb.onEnded(EndReason.DONE)
         assertEquals(DictationPhase.ERROR, controller.ui.phase)
         assertEquals(DictationProblem.NO_SPEECH, controller.ui.problem)
+    }
+
+    @Test
+    fun aDroppedFinalAtTheTimeLimitAlsoSaysNothingWasHeard() {
+        host.style = ShoutingStyle()
+        listening()
+        cb.onFinal("drop", "en", 0)
+        cb.onEnded(EndReason.MAX_DURATION)
+        assertEquals(DictationProblem.NO_SPEECH, controller.ui.problem)
+    }
+
+    @Test
+    fun thePartialsAndTheFinalAreToldApart() {
+        val style = ShoutingStyle()
+        host.style = style
+        listening()
+        cb.onPartial("drop")
+        assertEquals("DROP", controller.ui.partial, "only a final can be dropped")
+        cb.onFinal("kal", "en", 0)
+        assertEquals(1, style.partials)
+        assertEquals(1, style.finals)
     }
 
     @Test

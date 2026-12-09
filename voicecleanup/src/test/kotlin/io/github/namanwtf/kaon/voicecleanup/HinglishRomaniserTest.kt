@@ -61,6 +61,20 @@ class HinglishRomaniserTest {
     }
 
     @Test
+    fun aDandaAfterAQuestionOrExclamationMarkAddsNoSecondStop() {
+        assertEquals("Hai?", r.romanise("है?।"))
+        assertEquals("Hai!", r.romanise("है! ।"))
+        assertEquals("Hai? Kal", r.romanise("है?।कल"))
+    }
+
+    @Test
+    fun anOpeningQuoteAfterADandaGetsItsSpaceAndAClosingOneDoesNot() {
+        assertEquals("Hai. \"Kal\"", r.romanise("है।\"कल\""))
+        assertEquals("\"Kal hai.\"", r.romanise("\"कल है।\""))
+        assertEquals("\"Kal hai.\" Accha", r.romanise("\"कल है।\" अच्छा"))
+    }
+
+    @Test
     fun aJoinerInFrontOfAWordIsDroppedAndOneInAnEmojiIsKept() {
         assertEquals("Kal", r.romanise("\u200Dकल"))
         assertEquals("Kal", r.romanise("\u200Cकल"))
@@ -80,6 +94,8 @@ class HinglishRomaniserTest {
         assertEquals("Meeting mein hai", r.romanise("Meetingमें है"))
         assertEquals("Kal meeting hai", r.romanise("कलmeeting है"))
         assertEquals("5 baje", r.romanise("5 बजे"))
+        assertEquals("5 baje", r.romanise("5बजे"))
+        assertEquals("10 baje", r.romanise("१०बजे"))
     }
 
     @Test

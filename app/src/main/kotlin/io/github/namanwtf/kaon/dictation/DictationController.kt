@@ -334,8 +334,7 @@ class DictationController(
                 continuous = false,
                 maxSeconds = MAX_SECONDS,
             ),
-            engine.readsTextLanguage(),
-        )
+        ) { engine.readsTextLanguage() }
         val started = engine.start(options, Session(id, style))
         val wait = engine.connectTimeoutMs()
         if (started && wait > 0 && id == current && ui.phase == DictationPhase.CONNECTING) timer.postDelayed(wait, noAnswer)
@@ -365,7 +364,7 @@ class DictationController(
 
         override fun onPartial(text: String) {
             if (!live() || !ui.busy || !host.livePartials()) return
-            val styled = style.text(text)
+            val styled = style.text(text, final = false)
             val shown = if (styled.length > MAX_PARTIAL) styled.takeLast(MAX_PARTIAL) else styled
             if (shown != ui.partial) set(ui.copy(partial = shown))
         }
@@ -377,7 +376,7 @@ class DictationController(
         override fun onFinal(text: String, language: String?, utterance: Int) {
             if (!live() || !ui.busy || finalHandled) return
             finalHandled = true
-            val styled = style.text(text)
+            val styled = style.text(text, final = true)
             if (styled.isNotBlank()) host.insert(styled, language) else if (text.isNotBlank()) finalDropped = true
             if (ui.partial.isNotEmpty()) set(ui.copy(partial = ""))
         }
@@ -392,7 +391,7 @@ class DictationController(
                 ui.phase == DictationPhase.ERROR -> {} // the error already says why
                 reason == EndReason.NO_SPEECH -> fail(DictationProblem.NO_SPEECH, id)
                 // only words the style dropped (the prompt coming back on a cough): nothing was heard, as for silence
-                reason == EndReason.DONE && finalDropped -> fail(DictationProblem.NO_SPEECH, id)
+                (reason == EndReason.DONE || reason == EndReason.MAX_DURATION) && finalDropped -> fail(DictationProblem.NO_SPEECH, id)
                 // an end without a reason given: the engine in use words it (the add-on's leads to Kaon's own voice typing)
                 reason == EndReason.ERROR -> fail(engine.problemFor(VoiceError.INTERNAL), id)
                 else -> set(DictationUi.IDLE)
