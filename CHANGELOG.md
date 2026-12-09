@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.1.20
+
+Fixes only: a held key that typed nothing, and words you removed that could come back. Everything that worked in 0.1.19 still
+works, no setting changed its default, and nothing new is learned or sent anywhere. As before, nothing here has been tried
+on a real phone yet; it is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
+
+### Fixed
+
+- **A held key now types when you let go, even if the app refreshes the field under your finger.** Some apps hand their text
+  field a new connection while it stays on screen; a key held across that moment (a long hold on the comma, for example)
+  typed nothing. Now a plain key, its long-press popup, or a held backspace carries on, but only if it is the same field
+  with the same text and cursor; if another field takes over, or the keyboard closes, the press is dropped as before. A
+  backspace slide or a swipe under way at that moment is ended safely instead (the slide puts your text back; the swipe
+  types nothing), and Shift and Caps Lock reset as usual unless a key is really held down.
+- **A word you remove stays removed in every language of the mix**, including a language whose learned words had not been
+  read yet (for example before the phone's first unlock). The removal is kept until that language's file can be opened, and
+  then the word is dropped from it; your other words and corrections in that language stay.
+- **A word, correction or slip you remove is no longer brought back when Android frees memory**, if its language's file
+  could not be opened at that moment. This also holds with "Type in several languages at once" switched off.
+- With autofill suggestions switched on (they are still off in this build), the saved entries no longer pop back up in the
+  middle of a word in a message.
+
+### Known limits
+
+- In an app with two empty fields that look exactly the same (same kind, same hint, same options), a key held while the app
+  itself moves the focus from one to the other can land in the second one. It stays within the same app and the same kind
+  of field, never a password field.
+- How it feels on your phone still needs your phone.
+
 ## 0.1.19
 
 Type in several languages at once without switching the keyboard, and two more Undo safety checks. Everything that worked in
