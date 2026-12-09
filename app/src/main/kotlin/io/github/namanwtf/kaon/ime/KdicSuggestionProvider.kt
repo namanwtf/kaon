@@ -100,15 +100,26 @@ class KdicSuggestionProvider(
      */
     private var ownAuto: Pair<String, String>? = null
 
-    /** What the last swiped word changed in what is learned, until another word is committed (main thread). */
+    /**
+     * What the last swiped word changed in what is learned, until another word is committed, the field changes, the keyboard
+     * hides, learning is switched off or learned data is forgotten or cleared (it holds the word and the word before it).
+     */
     private class SwipeReceipt(val lang: String, val word: String, val receipt: UserDictionary.Receipt)
+    @Volatile
     private var swipeReceipt: SwipeReceipt? = null
 
     init {
         // "Clear learned words" and removing a word also empty what is only kept in memory
         store.addClearListener(object : UserDictionaryStore.ClearListener {
-            override fun onForgotten(word: String) = session.forget(word.lowercase())
-            override fun onClearedAll() = session.clear()
+            override fun onForgotten(word: String) {
+                swipeReceipt = null
+                session.forget(word.lowercase())
+            }
+
+            override fun onClearedAll() {
+                swipeReceipt = null
+                session.clear()
+            }
         })
     }
 
@@ -219,6 +230,7 @@ class KdicSuggestionProvider(
 
     override fun suggest(request: SuggestionRequest): List<Candidate> {
         ownAuto = null
+        if (request.incognito) swipeReceipt = null
         store.learningEnabled = !request.incognito
         session.recording = !request.incognito
         careful = request.careful
@@ -334,6 +346,7 @@ class KdicSuggestionProvider(
         val receipt = swipeReceiptFor(word, previousWord, languageId)
         onWordCommitted(word, previousWord, languageId)
         onWordSwiped(word, languageId)
+        if (receipt != null) store.dictionaryNow(receipt.lang).seal(receipt.receipt) // any change from here on voids it
         swipeReceipt = receipt
     }
 
@@ -350,8 +363,9 @@ class KdicSuggestionProvider(
     override fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) {
         val r = swipeReceipt ?: return
         swipeReceipt = null
-        // exactly what the swipe taught goes back: its word pair, its use, whether it was confirmed (nothing it did not add)
-        if (r.word != swiped || r.lang != KdicDictionaries.languageOf(languageId)) return
+        // exactly what the swipe taught goes back: its word pair, its use, whether it was confirmed (nothing it did not add);
+        // refused by the dictionary when anything else changed it since (a file merged in, a word forgotten)
+        if (!store.learningEnabled || r.word != swiped || r.lang != KdicDictionaries.languageOf(languageId)) return
         if (store.dictionaryNow(r.lang).takeBack(r.receipt)) store.changed(r.lang)
     }
 
@@ -464,6 +478,7 @@ class KdicSuggestionProvider(
     // ---- lifecycle ----
 
     override fun onInputStarted(languageId: String, incognito: Boolean) {
+        swipeReceipt = null // another field: the swiped word is no longer the one before the cursor
         store.learningEnabled = !incognito
         session.recording = !incognito
         store.activeLanguage = KdicDictionaries.languageOf(languageId)
@@ -493,12 +508,14 @@ class KdicSuggestionProvider(
     }
 
     override fun onHidden() {
+        swipeReceipt = null
         // what was learned is written in the background; the dictionary and the learned words stay in memory for the next
         // time the keyboard is shown, which is then instant (the service calls release() when the system is short of memory)
         store.saveInBackground()
     }
 
     override fun release() {
+        swipeReceipt = null
         val ex: ExecutorService?
         synchronized(stateLock) {
             generation++

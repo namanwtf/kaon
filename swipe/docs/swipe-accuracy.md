@@ -251,6 +251,18 @@ kept at weight 1), a weight at the cap loses nothing it did not gain, and a lear
 unconfirmed again (it can still be taken back as a slip). Tapping the swiped word itself changes nothing. A fix, with or
 without the setting; never in incognito or fields that ask for no learning.
 
+The receipt is sealed right after the word is learned and is good for that dictionary only, once, and only while nothing
+else changed it: a file read or merged in (a language whose file was not read yet when the swipe came), a word forgotten,
+"Clear learned words", a correction learned or removed, an import, more typing. Then the take-back is refused and what is
+there stays (a merged weight is never overwritten, a forgotten word never brought back). The keyboard also drops the
+receipt when another word is committed, the field changes, the keyboard hides, an incognito field starts, or learned data
+is forgotten or cleared, so it never keeps the swiped word and the word before it longer than the swipe's alternatives are
+on the bar.
+
+Deliberately not undone: words or pairs the size limits dropped while the swiped word was learned (the weakest go when a
+limit is reached), the session's own boost of the word in careful mode (memory only, gone with the session), and the
+personal-details store's note that the word was typed (it only learns email addresses, phone numbers and addresses).
+
 Where it does not run: in incognito (the switch or the field's own flag), in fields that ask for no personalised learning,
 and in fields without suggestions, the context is not read at all (`SwipeTypingController.contextAllowed`); the stroke is
 decoded as in 0.1.13. This is stricter than the bar, which still reads the learned pairs in those fields without learning.

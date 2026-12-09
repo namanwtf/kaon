@@ -64,12 +64,50 @@ class SwipeReplacementLearningTest {
 
     @Test
     fun theSwipedWordItselfTappedInTheBarChangesNothing() {
-        type("so ")
-        logic.onSwipeWords(listOf("hello", "hells"))
+        type("zorblax quibble zorblax so ") // "zorblax" learned, never swiped
+        logic.onSwipeWords(listOf("zorblax", "zebra")) // its use, "so zorblax" seen once (pending), confirmed
         val learned = String(user.serialize())
         logic.onCandidate(0)
-        assertEquals("so hello ", editor.text.toString())
-        assertEquals(learned, String(user.serialize()))
+        assertEquals("zorblax quibble zorblax so zorblax ", editor.text.toString())
+        assertEquals(learned, String(user.serialize()), "not taken back")
+        assertTrue(user.followersOf("so").isEmpty(), "not learned a second time: the pair is still seen once")
+        user.learnBigram("so", "zorblax", true, true)
+        assertEquals(listOf("zorblax"), user.followersOf("so").map { it.first }, "the swipe's sighting is still counted")
+    }
+
+    @Test
+    fun aFileReadAfterTheSwipeIsNeverUndoneOrLost() {
+        val dir = PredictionTestSupport.tempDir()
+        val s1 = PredictionTestSupport.store(dir)
+        repeat(5) { s1.dictionary("en").learnTypedWord("zorblax", false) }
+        s1.changed("en")
+        s1.saveNow()
+        // a new start: the language's file is not read yet when the swipe comes
+        val scheduler = PredictionTestSupport.ManualScheduler()
+        val s2 = PredictionTestSupport.store(dir, scheduler)
+        val p2 = KdicSuggestionProvider(dictionaries, s2)
+        p2.onSwipeWordCommitted("zorblax", "the", "en_qwerty")
+        scheduler.runQueued() // the file is read and merged in
+        assertTrue(s2.dictionaryNow("en").isLearnedWord("zorblax"))
+        p2.onSwipeWordReplaced("zorblax", "the", "en_qwerty")
+        assertTrue(s2.dictionaryNow("en").isLearnedWord("zorblax"), "the merged word is kept")
+        s2.saveNow()
+        assertTrue(PredictionTestSupport.store(dir).dictionary("en").isLearnedWord("zorblax"), "and saved")
+    }
+
+    @Test
+    fun aWordForgottenOrClearedAfterTheSwipeIsNotBroughtBack() {
+        type("zorblax quibble zorblax so ")
+        logic.onSwipeWords(listOf("zorblax", "zebra"))
+        assertTrue(store.forgetLearnedWord("en", "zorblax", now = true))
+        logic.onCandidate(1)
+        assertFalse(user.isLearnedWord("zorblax"), "forgotten stays forgotten")
+        type("zorblax quibble zorblax so ")
+        logic.onSwipeWords(listOf("zorblax", "zebra"))
+        store.clearAll()
+        logic.onCandidate(1)
+        assertFalse(user.isLearnedWord("zorblax"), "cleared stays cleared")
+        assertEquals(0, user.wordCount)
     }
 
     @Test
