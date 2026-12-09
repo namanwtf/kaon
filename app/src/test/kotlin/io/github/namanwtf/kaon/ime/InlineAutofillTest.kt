@@ -76,8 +76,13 @@ class InlineAutofillTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
+    /**
+     * The keyboard of a build that declares chips (R.bool.kaon_inline_autofill true): this version ships with them off, and
+     * these tests keep the chip code working for when they are switched on.
+     */
     private fun startService() {
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        service.chipsDeclared = true
         root = service.onCreateInputView() as ViewGroup
     }
 
@@ -187,11 +192,14 @@ class InlineAutofillTest {
         prefs.themeMode = ThemeMode.DARK
         // the service is made, its views are not yet: Android asks for chips before them
         service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
+        service.chipsDeclared = true
         startedInput(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT; packageName = "login.app" })
         val expected = io.github.namanwtf.kaon.keyboard.theme.SystemPalette.resolve(app, prefs)
         assertEquals(InlineAutofill.coloursOf(expected), InlineAutofill.coloursOf(service.chipTheme()), "the chosen theme, not the system's plain chips")
         prefs.themeMode = ThemeMode.LIGHT
-        assertTrue(InlineAutofill.coloursOf(expected) != InlineAutofill.coloursOf(service.chipTheme()), "read from the settings each time until the views exist")
+        idle()
+        assertTrue(InlineAutofill.coloursOf(expected) != InlineAutofill.coloursOf(service.chipTheme()), "read again when a setting changes, until the views exist")
+        assertEquals(InlineAutofill.coloursOf(io.github.namanwtf.kaon.keyboard.theme.SystemPalette.resolve(app, prefs)), InlineAutofill.coloursOf(service.chipTheme()))
         assertNotNull(service.onCreateInlineSuggestionsRequest(uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)))
     }
 
@@ -269,6 +277,7 @@ class InlineAutofillTest {
             val out = arrayListOf(Candidate(typed, CandidateKind.TYPED))
             if (typed.lowercase() == "teh") out += Candidate("the", CandidateKind.CORRECTION, autoCorrect = true)
             if (typed.lowercase() == "bw") out += Candidate("Best wishes", CandidateKind.SHORTCUT)
+            if (typed.lowercase() == "me") out += Candidate("Meghan Rao", CandidateKind.SHORTCUT)
             return out
         }
     }
@@ -326,7 +335,31 @@ class InlineAutofillTest {
         for (i in 0 until 3) logic().onDelete(0)
         idle()
         assertFalse(typeAndCheck("bw"), "the user's own shortcut: the chips step aside so it can be picked")
+        assertTrue(typeAndCheck("x"), "\"bwx\" is not a shortcut: in a single line the chips come back at once")
+        assertFalse(deleteAndCheck(), "back to \"bw\": aside again")
         assertTrue(deleteAndCheck(), "no shortcut for \"b\": the chips come back")
+    }
+
+    @Test
+    fun aUsernameThatStartsWithAShortShortcutKeepsItsChips() {
+        SuggestionProviders.factory = { Correcting() }
+        startService()
+        field(InputType.TYPE_CLASS_TEXT)
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        // the user has a shortcut "me"; their username is "meghan"
+        assertTrue(typeAndCheck("m"))
+        assertFalse(typeAndCheck("e"), "\"me\" is a shortcut: the chips step aside for it")
+        for (ch in "ghan") assertTrue(typeAndCheck(ch.toString()), "typing on past the shortcut (\"me$ch...\"): the chips are back")
+        assertEquals(View.VISIBLE, row!!.visibility)
+        // in a message the chips would stay aside while the word grows
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, fieldId = 2)
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        assertFalse(typeAndCheck("me"))
+        assertFalse(typeAndCheck("ghan"), "multi-line: aside until the word is done")
     }
 
     @Test
@@ -490,6 +523,8 @@ class InlineAutofillTest {
 
     @Test
     fun theKeyboardTellsAndroidItCanShowAutofillChips() {
+        // only in a build that ships the chips (this version does not: see AutofillChipsOffTest)
+        org.junit.Assume.assumeTrue(InlineAutofill.declared(app))
         // without this attribute Android never asks for chips at all (and the setting would do nothing); it comes from one bool,
         // which also shows the setting
         assertEquals(R.bool.kaon_inline_autofill, inputMethodReference(android.R.attr.supportsInlineSuggestions), "method.xml: android:supportsInlineSuggestions=\"@bool/kaon_inline_autofill\"")

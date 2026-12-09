@@ -70,7 +70,7 @@ ones added with text shortcuts and inline autofill (`registry/ShortcutsEntries.k
 
 | Id | Where | Stored key | Default | Off means |
 |---|---|---|---|---|
-| `typing.inline_autofill` | Typing, under Suggestions (Android 11 and later only) | `inline_autofill` | on | the autofill service's own list under the field, as in 0.1.13 |
+| `typing.inline_autofill` | Typing, under Suggestions (Android 11 and later only); **not shown in this version**: the chips are built but switched off (`kaon_inline_autofill` false in `res/values/bools.xml`), so Android's own autofill list is as in 0.1.13 | `inline_autofill` | on | the autofill service's own list under the field, as in 0.1.13 |
 | `own.text_shortcuts` | Typing, *Your words and shortcuts* | `text_shortcuts` | on | shortcuts are not offered on the bar (none exist until you add one, so nothing changes for a user who has none) |
 | `own.shortcuts_on_space` | the same screen, shown while `own.text_shortcuts` is on | `shortcuts_on_space` | off | a shortcut is only offered on the bar; space types the shortcut as written |
 

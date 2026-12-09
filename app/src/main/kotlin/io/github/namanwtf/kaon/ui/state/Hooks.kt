@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ui.state
 
 import android.content.Context
+import androidx.annotation.StringRes
 import android.content.Intent
 import java.io.InputStream
 import java.io.OutputStream
@@ -70,7 +71,7 @@ sealed interface DataActionResult {
      * Done; [detail] is an optional extra such as "132 words", and [notice] an optional string resource said after it (0: none),
      * such as that the user's own words and shortcuts were left out.
      */
-    data class Done(val detail: String? = null, val notice: Int = 0) : DataActionResult
+    data class Done(val detail: String? = null, @StringRes val notice: Int = 0) : DataActionResult
 
     /** This build cannot do it (the prediction engine is not connected). */
     data object NotAvailable : DataActionResult

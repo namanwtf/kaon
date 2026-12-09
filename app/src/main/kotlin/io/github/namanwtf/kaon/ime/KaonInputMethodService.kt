@@ -136,8 +136,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** The autofill chips on the bar (Android 11+, see [InlineAutofill]); the strip is shown while they are. */
     internal val autofill by lazy { InlineAutofill(this) { updateStrip() } }
 
-    /** Whether method.xml tells Android this keyboard shows autofill chips (R.bool.kaon_inline_autofill); read once. */
-    private var chipsDeclared = false
+    /**
+     * Whether method.xml tells Android this keyboard shows autofill chips (R.bool.kaon_inline_autofill); read once. False: no
+     * chip code runs at all (Android never asks). Tests of the chip code set it before the views are made.
+     */
+    internal var chipsDeclared = false
 
     // Several preferences can change in one go ("reset all" removes every key, one notification each): apply them once.
     private val applyRunnable = Runnable { applySettings(animateTheme = true) }
@@ -152,7 +155,6 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCreate() {
         super.onCreate()
         prefs = KaonPrefs.from(this)
-        chipsDeclared = InlineAutofill.declared(this)
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
@@ -196,6 +198,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // where the letters of the word being typed were tapped, for spatial auto-correct (memory only, one word at a time)
         WordTaps().also { touch.wordTaps = it; logic.wordTaps = it }
         prefs.addListener(prefListener)
+        chipsDeclared = InlineAutofill.declared(this)
+        if (chipsDeclared) chipThemeCache = SystemPalette.resolve(this, prefs)
     }
 
     override fun onDestroy() {
@@ -303,7 +307,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         container = root
         keyboardView = kv
         strip = sv
-        autofill.attach(root, sv)
+        if (chipsDeclared) autofill.attach(root, sv)
         panel = pv
         shownSections = null
         toolbarApplied = false
@@ -411,7 +415,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         stats.flush()
         refreshUndo() // nothing to undo once the field is gone
         if (finishingInput) hideClip()
-        autofill.clear() // the chips belong to the field; the next field's come with its own answer
+        if (chipsDeclared) autofill.clear() // the chips belong to the field; the next field's come with its own answer
         super.onFinishInputView(finishingInput)
     }
 
@@ -435,19 +439,26 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         return autofill.request(uiExtras, true, chipTheme(), java.util.Locale.forLanguageTag(session.language().locale))
     }
 
-    /** The theme for the chips: the one on the keys, or the one the settings name when no view has been themed yet. */
-    internal fun chipTheme(): KeyboardTheme = theme ?: SystemPalette.resolve(this, prefs)
+    /**
+     * The theme for the chips: the one on the keys, or, before any view has been themed, the one the settings name, resolved
+     * when the service starts and again when a setting or the configuration changes ([applySettings]), never on the request.
+     */
+    internal fun chipTheme(): KeyboardTheme = theme ?: chipThemeCache ?: SystemPalette.resolve(this, prefs).also { chipThemeCache = it }
+
+    /** [chipTheme] while the keyboard has no views yet. */
+    private var chipThemeCache: KeyboardTheme? = null
 
     private fun touchExploring(): Boolean =
         (getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)?.isTouchExplorationEnabled == true
 
     /**
      * Whether the autofill chips step aside for the word being typed: only when the bar is shown and holds what they would hide.
-     * In a multi-line field (a message) that is the word's auto-correction or the user's shortcut; in a single-line field (often
-     * a login's username, which may auto-correct and never gets a space) only the user's shortcut, so a correction there never
-     * hides the password manager's chips. Once aside, the chips stay aside while letters are added to the word, so they do not
-     * come and go as its correction does letter by letter; a deletion (or anything else that does not add to the word) checks
-     * again, so they come back when the word no longer has anything they would hide. No allocation: this runs on every key.
+     * In a multi-line field (a message) that is the word's auto-correction or the user's shortcut, and once aside the chips stay
+     * aside while letters are added to the word, so they do not come and go as its correction does letter by letter; a
+     * deletion (or anything else that does not add to the word) checks again. In a single-line field (often a login's
+     * username, which may auto-correct and never gets a space) only while the word itself is one of the user's shortcuts: a
+     * correction never hides the password manager's chips there, and typing on past a short shortcut ("me", then "meghan")
+     * brings them back. No allocation: this runs on every key.
      */
     private fun chipsStepAside(candidates: List<Candidate>): Boolean {
         val length = logic.composingLength
@@ -462,7 +473,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
                 return true
             }
         }
-        if (autofill.stepAside && grew) {
+        if (multiLine && autofill.stepAside && grew) {
             asideLength = length
             return true
         }
@@ -536,7 +547,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- settings ----
 
     private fun applySettings(animateTheme: Boolean) {
-        val kv = keyboardView ?: return
+        val kv = keyboardView ?: run {
+            // no views yet: only the chips' colours for the first field follow the settings (see chipTheme)
+            if (chipsDeclared) chipThemeCache = SystemPalette.resolve(this, prefs)
+            return
+        }
         kv.keyPreviewEnabled = prefs.keyPreview && !profile.isPassword
         kv.longPressDelayMs = prefs.longPressDelayMs.toLong()
         kv.fasterBackspace = prefs.fasterBackspace
@@ -576,7 +591,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             it.enabled = prefs.textShortcuts
             it.expandOnSpace = prefs.shortcutsOnSpace
         }
-        if (!prefs.inlineAutofill) autofill.clear()
+        if (chipsDeclared && !prefs.inlineAutofill) autofill.clear()
         // emoji suggested for what is typed: needs suggestions on, and is told nothing in password, incognito and similar fields (see InputLogic)
         c.emojiContext = prefs.suggestEmoji && prefs.suggestions
         emoji.suggestEnabled = c.emojiContext
@@ -669,7 +684,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.incognito = logic.incognito
         val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS) ||
             dictation.ui.phase != DictationPhase.IDLE || toolbarApplied || undoShown || emoji.mode == EmojiController.Mode.SEARCH ||
-            sv.micShown || sv.clipLabel != null || personalShown || autofill.shown
+            sv.micShown || sv.clipLabel != null || personalShown || (chipsDeclared && autofill.shown)
         // INVISIBLE, not GONE: the keyboard keeps one height from field to field (an address bar, a password field and a text
         // box would otherwise differ by a strip and make the app behind it re-layout), and a preview over a top-row key
         // has the strip's space to rise into
@@ -951,7 +966,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- InputLogic.Listener ----
 
     override fun onSuggestions(candidates: List<Candidate>) {
-        autofill.stepAside = chipsStepAside(candidates)
+        if (chipsDeclared) autofill.stepAside = chipsStepAside(candidates)
         strip?.setCandidates(candidates)
         // learned addresses and numbers also show in email and phone fields, where the strip is otherwise empty
         val p = candidates.any { it.kind == CandidateKind.PERSONAL }

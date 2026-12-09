@@ -62,6 +62,28 @@ class OwnWordsTest {
     }
 
     @Test
+    fun aShortcutForEveryLanguageWithACapitalIFiresAsEachKeyboardWritesIt() {
+        // saved for every language as "IG" (on a Turkish keyboard that is shift and ı)
+        val ig = TextShortcut("IG", "Instagram")
+        val own = OwnWords.of(listOf(ig), emptyList())
+        for (l in listOf("tr", "az")) {
+            assertEquals(ig, own.shortcutFor(l, "IG"), "$l: typed as saved")
+            assertEquals(ig, own.shortcutFor(l, "ıg"), "$l: its small letters")
+            assertNull(own.shortcutFor(l, "ig"), "$l: ig is another word")
+        }
+        for (l in listOf("en", "de")) {
+            assertEquals(ig, own.shortcutFor(l, "IG"), l)
+            assertEquals(ig, own.shortcutFor(l, "ig"), l)
+            assertNull(own.shortcutFor(l, "ıg"), l)
+        }
+        // one made for Turkish comes before the one for every language
+        val tr = TextShortcut("ıg", "Turkish", "tr")
+        val both = OwnWords.of(listOf(ig, tr), emptyList())
+        assertEquals(tr, both.shortcutFor("tr", "IG"))
+        assertEquals(ig, both.shortcutFor("en", "IG"))
+    }
+
+    @Test
     fun whatMayBeAddedAsAShortcut() {
         val e = OwnWords.EMPTY
         assertNull(e.checkShortcut(omw))

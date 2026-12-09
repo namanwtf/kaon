@@ -102,9 +102,11 @@ shortcuts come before your learned corrections and the chat shorthand ([docs/AUT
 kept encrypted, included in **Export learned words**, never used in password fields, and they work in incognito fields
 without learning anything.
 
-**Autofill on the bar** (Android 11 and later, on by default): the passwords, addresses and codes your autofill service
-offers show as chips on the suggestion bar, in the keyboard's colours, beside the paste chip and the mic. Android draws them
-for the autofill service; Kaon never sees what they hold. Off, they show as a list under the field, as before.
+**Autofill chips on the bar** are built but switched off in this version: Kaon does not tell Android it can show them, so
+your autofill service's own list under the field is exactly as before, and there is no setting for them yet. When they ship
+(Android 11 and later), the passwords, addresses and codes your autofill service offers will show as chips on the suggestion
+bar, in the keyboard's colours; Android draws them for the autofill service, and Kaon never sees what they hold. Text
+shortcuts, above, are on.
 
 ### Gestures
 
@@ -202,8 +204,8 @@ disk. There is no clipboard history and nothing watches the clipboard.
   Typing. Nothing is learned in password fields, in fields that ask for private typing (incognito), or while *Never learn* is
   on. Long-press a learned suggestion to forget it. The words and shortcuts you add yourself are kept the same way, in their
   own file, and stay when you clear learned words. What is protected and what is not: [docs/PRIVACY.md](docs/PRIVACY.md).
-* **Autofill chips.** With *Autofill on the bar*, Android draws your autofill service's chips inside Kaon's bar; Kaon cannot
-  read them and keeps nothing of them.
+* **Autofill chips.** Switched off in this version (Android's own autofill list is unchanged). When they ship, Android draws
+  your autofill service's chips inside Kaon's bar; Kaon cannot read them and keeps nothing of them.
 * **Copied text.** When the keyboard opens in a text field, text you copied in the last minute is offered once as a chip on
   the suggestion bar. It is read only then, held in memory only while the chip shows, and never in password or incognito
   fields. Card numbers, codes and text an app marks as sensitive show only as "Paste". *Show recently copied text* in
@@ -367,12 +369,10 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * **Voice typing uses the small base model**, so accuracy is lower than larger models, especially with accents and noise. On the
   Hinglish layout it writes Hindi in Devanagari for now.
 * The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
-* **Autofill chips** are drawn by Android for your autofill service, so how they look and sit beside the keys has only been
-  checked with stand-in chips; a chip that does not fit whole is left out rather than cut. With TalkBack on, the autofill
-  service keeps its own list under the field. Because Kaon declares that it can show chips, Android asks Kaon first for
-  every field an autofill service fills, even with the setting off: the service's own list then waits for Kaon's answer
-  (normally a few milliseconds), and a view that never starts input in the keyboard could get no list at all. Not yet
-  checked on a phone ([docs/PRIVACY.md](docs/PRIVACY.md)).
+* **Autofill chips on the bar** are built but switched off in this version, so Android's own autofill list works exactly as
+  before. They have only been checked with stand-in chips, not on a phone; once declared, Android would ask Kaon first for
+  every field an autofill service fills, and the service's own list would wait for Kaon's answer (normally a few
+  milliseconds). Switching them on is one value in the build ([docs/PRIVACY.md](docs/PRIVACY.md)).
 * **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
   the thumbs, still need checking on the phone itself.
 

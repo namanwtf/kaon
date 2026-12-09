@@ -3,6 +3,8 @@
     <!-- Whether Kaon tells Android it can show autofill chips on the bar (method.xml, android:supportsInlineSuggestions; read by
          Android 11 and later with TypedArray.getBoolean, so this reference is resolved). While true, Android waits for the
          keyboard's answer before the autofill service's own list, even with the setting off (see docs/PRIVACY.md). False: Android
-         never asks, the "Autofill on the bar" setting is hidden and the chip code never runs. -->
-    <bool name="kaon_inline_autofill">true</bool>
+         never asks, the "Autofill on the bar" setting is hidden and the chip code never runs.
+         Off in this version: the chips are built and tested, but not shipped yet. Setting this to true is the only change
+         needed to ship them. -->
+    <bool name="kaon_inline_autofill">false</bool>
 </resources>

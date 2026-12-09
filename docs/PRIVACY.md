@@ -307,6 +307,11 @@ key included.
 
 ## Autofill on the bar (Android 11 and later)
 
+**Switched off in this version.** The chips are built and tested, but Kaon does not declare them to Android
+(`kaon_inline_autofill` is false in `res/values/bools.xml`): Android never asks Kaon about autofill, your autofill service's
+own list under the field is exactly as before, and the setting is not shown. Shipping them later is that one value set to
+true; the rest of this section describes them as they will then work. Text shortcuts are on.
+
 With *Autofill on the bar* on (Settings, Typing; on by default), the passwords, addresses and one-time codes your autofill
 service (Google, Bitwarden, a browser's...) offers for a field show as chips on Kaon's suggestion bar instead of in a list
 under the field. Each chip is drawn by Android for the autofill service, inside a surface Kaon places but cannot look into:

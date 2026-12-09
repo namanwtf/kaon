@@ -33,10 +33,11 @@ class ImeSmokeTest : KeyboardTestBase() {
 
     /**
      * Android asks a keyboard for autofill chips ("Autofill on the bar") only when its input method declares
-     * `supportsInlineSuggestions`: read here as the system reads it, from the installed keyboard's own input method info.
+     * `supportsInlineSuggestions`: read here as the system reads it, from the installed keyboard's own input method info, and
+     * checked against the build's choice (R.bool.kaon_inline_autofill: off in this version, so the system must see no chips).
      */
     @Test
-    fun theSystemSeesThatKaonCanShowAutofillChips() {
+    fun theSystemSeesWhetherKaonShowsAutofillChips() {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
         val id = ImeRule.imeId(context)
         val manager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -63,14 +64,16 @@ class ImeSmokeTest : KeyboardTestBase() {
                 break
             }
         }
-        assertEquals("the installed input method declares supportsInlineSuggestions", true, supports)
+        // the build's own choice (R.bool.kaon_inline_autofill; false in this version, where the chips do not ship yet)
+        val declared = context.resources.getBoolean(io.github.namanwtf.kaon.R.bool.kaon_inline_autofill)
+        assertEquals("the installed input method declares supportsInlineSuggestions as the build says", declared, supports)
         assertEquals("with TalkBack on, the autofill service keeps its own list", null, withTalkBack)
         // and what the system itself made of it: its own input method info, as `dumpsys input_method` prints it
         val dump = androidx.test.uiautomator.UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation())
             .executeShellCommand("dumpsys input_method")
         val line = dump.lineSequence().firstOrNull { "mId=${info.id}" in it && "mInlineSuggestionsEnabled=" in it }
         assertTrue("the system's dump has Kaon's input method info: ${dump.take(1500)}", line != null)
-        assertTrue("the system reads supportsInlineSuggestions as true: $line", "mInlineSuggestionsEnabled=true" in line!!)
+        assertTrue("the system reads supportsInlineSuggestions as $declared: $line", "mInlineSuggestionsEnabled=$declared" in line!!)
     }
 
     @Test

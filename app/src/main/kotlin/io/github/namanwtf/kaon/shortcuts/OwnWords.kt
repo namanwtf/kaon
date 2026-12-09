@@ -29,9 +29,19 @@ data class OwnWord(val word: String, val language: String = OwnWords.ALL_LANGUAG
  */
 class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words: List<OwnWord>) {
 
-    /** Shortcuts by language, then by trigger key ([key]). */
+    /** Shortcuts made for one language, by language, then by trigger key ([key], by that language's rules). */
     private val byTrigger: Map<String, Map<String, TextShortcut>> =
-        shortcuts.groupBy { it.language }.mapValues { (_, l) -> l.associateBy { key(it.trigger, it.language) } }
+        shortcuts.filter { it.language != ALL_LANGUAGES }.groupBy { it.language }.mapValues { (_, l) -> l.associateBy { key(it.trigger, it.language) } }
+
+    /**
+     * The shortcuts for every language, keyed as the language being typed folds a word: by the root rules, and (made the
+     * first time a Turkish or Azerbaijani keyboard asks) by theirs, where a capital I is the dotless ı. So "IG", saved for
+     * every language, is found as "ig" in English and as "ıg" in Turkish, as each keyboard writes it.
+     */
+    private val allRoot: Map<String, TextShortcut> by lazy { forAll().associateBy { key(it.trigger, ALL_LANGUAGES) } }
+    private val allDotlessI: Map<String, TextShortcut> by lazy { forAll().associateBy { key(it.trigger, "tr") } }
+
+    private fun forAll(): List<TextShortcut> = shortcuts.filter { it.language == ALL_LANGUAGES }
 
     val isEmpty: Boolean get() = shortcuts.isEmpty() && words.isEmpty()
 
@@ -42,7 +52,7 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
     fun shortcutFor(language: String, typed: String): TextShortcut? {
         if (shortcuts.isEmpty() || typed.isEmpty() || typed.length > MAX_TRIGGER) return null
         val k = key(typed, language)
-        return byTrigger[language]?.get(k) ?: byTrigger[ALL_LANGUAGES]?.get(k)
+        return byTrigger[language]?.get(k) ?: (if (dotlessI(language)) allDotlessI else allRoot)[k]
     }
 
     /** The words the user added for [language] and for every language, as they wrote them. */
