@@ -8,7 +8,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -55,6 +55,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class PrefControlsRenderTest {
+    // the v2 rule: a screen's load that comes back from another thread (withContext(Dispatchers.IO) in a produceState, as on the
+    // typing and privacy screens) is queued for the test's own thread, never applied from the worker thread it finished on
+    // (which, with the older unconfined rule, could change the views from that thread: CalledFromWrongThreadException)
     @get:Rule
     val rule = createComposeRule()
 
