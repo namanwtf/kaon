@@ -570,6 +570,9 @@ class SuggestionStripView(context: Context) : View(context) {
      * copied-text chip, the Undo chip, the toolbar toggle and the microphone stay where they are. [onAutofillArea] says where
      * the chips may go.
      */
+    /** Something covers the place of the autofill chips now: an open toolbar, the voice status or the emoji search. */
+    val autofillCovered: Boolean get() = voice != null || search != null || (toolbarOpen && toolbarItems.isNotEmpty())
+
     var autofillShown = false
         set(value) {
             if (field == value) return

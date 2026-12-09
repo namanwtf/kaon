@@ -54,7 +54,15 @@ text is refused if it looks like a secret (a number shaped like a US social secu
 12 or more digits or a token: the same checks as for personal details below), so a card number cannot be kept as a shortcut.
 Using a shortcut learns nothing: it works in incognito fields and while **Never learn** is on, and neither the shortcut nor its
 text reaches the learning or the typing stats. Shortcuts are never offered or expanded in password fields, or in email, web
-address, number or no-suggestion fields (the keyboard does not compose words there).
+address, number or no-suggestion fields (the keyboard does not compose words there), and never while the phone is locked
+(the keyguard is up), as with the learned personal details, so a shortcut's text never shows over the lock screen. A shortcut
+is 2 to 24 letters or digits starting with a letter, and its text at most 1000 characters: the editor's fields stop taking
+characters just past those limits and say what is wrong. In a single-line field a text's line breaks go in as spaces.
+
+If the file of your words and shortcuts can never be read again (it is damaged, its key is gone, or a newer Kaon wrote it),
+the keyboard has none of them, and the settings say "Your words and shortcuts file could not be read". The file is kept as it
+is and never written over: nothing can be added until **Delete all your words and shortcuts** removes it. An export then
+leaves them out (they cannot be read) and keeps the rest.
 
 Not learned data, and not encrypted: your settings (`kaon_prefs`), the settings app's own state (`kaon_ui_state`), small
 flags such as whether the microphone was asked for, the emoji font support cache (`cache/emoji_support.bin`, which emoji the
@@ -201,7 +209,9 @@ or force the data to wait in plain text. The cost is stated below.
 What Kaon learned does not move to a new phone: not by cloud backup, and not by a device-to-device transfer when you set up
 the new phone from the old one. Its key lives in the old phone's Keystore, so a copy could not be opened anyway. To move your
 learned words, use **Export learned words** on the old phone and **Import** on the new one. The export includes your words and
-shortcuts (at the end of the file, where Kaon 0.1.13 and earlier ignore them, so an older Kaon still imports the rest). Email addresses, phone numbers and
+shortcuts (at the end of the file, where Kaon 0.1.13 and earlier ignore them, so an older Kaon still imports the rest). Kaon
+0.1.13 and earlier refuse a backup file larger than 4 MB as a whole, so a backup whose learned words are close to that size
+and that carries many long shortcuts may import only on this version and later. Email addresses, phone numbers and
 addresses are deliberately not exported: they are learned again on the new phone as you type them. How you type is not
 exported either: it belongs to one phone's screens and is learned again on the new one. If some learned words
 cannot be read at the moment of an export or import (the Keystore failed), it stops and says so, and nothing is written or
@@ -304,3 +314,10 @@ Kaon never receives what a chip holds, never reads it, never stores it and never
 field by the autofill service, not typed by Kaon. All Kaon tells Android is the size and colours the chips should have and
 the language of the keyboard. Kaon keeps nothing about the chips: they are dropped when you leave the field, close the
 keyboard or turn the setting off. Off, Android shows the service's own list under the field, as with Kaon 0.1.13.
+
+The chips step aside while a word is typed, so its suggestions and auto-correction are seen, and come back when it is done;
+in a password or email field, where no words are composed, they stay. When the bar cannot show them (an open toolbar, the
+voice status, the emoji search), Kaon turns the answer down and the service shows its own list. With TalkBack on, Kaon does
+not ask for chips at all (it does not declare `supportsInlineSuggestionsWithTouchExploration`): the service's own list stays,
+which TalkBack reads as it always did. The chips' colours are those of the theme when the field was opened; a theme changed
+while a field is open applies to its chips from the next field.

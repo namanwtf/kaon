@@ -36,6 +36,7 @@
     <string name="ui_own_remove_body">Kaon will stop offering it. You can add it again at any time.</string>
     <string name="ui_own_removed">Removed %1$s.</string>
     <string name="ui_own_saved">Saved %1$s.</string>
+    <string name="ui_own_unreadable">Your words and shortcuts file could not be read. It is kept as it is: Delete all removes it so you can add new ones.</string>
     <string name="ui_own_failed">Could not save the change. Try again.</string>
     <string name="ui_own_delete_all">Delete all your words and shortcuts</string>
     <string name="ui_own_delete_all_summary">Learned words stay. They have their own delete.</string>

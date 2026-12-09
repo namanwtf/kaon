@@ -368,7 +368,8 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
   Hinglish layout it writes Hindi in Devanagari for now.
 * The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
 * **Autofill chips** are drawn by Android for your autofill service, so how they look and sit beside the keys has only been
-  checked with stand-in chips; a chip that does not fit whole is left out rather than cut.
+  checked with stand-in chips; a chip that does not fit whole is left out rather than cut. With TalkBack on, the autofill
+  service keeps its own list under the field.
 * **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
   the thumbs, still need checking on the phone itself.
 

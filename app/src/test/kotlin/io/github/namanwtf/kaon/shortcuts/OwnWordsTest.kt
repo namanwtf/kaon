@@ -23,6 +23,15 @@ class OwnWordsTest {
     }
 
     @Test
+    fun theTurkishIsMatchTheLatinOnes() {
+        val iyi = TextShortcut("İyi", "İyi akşamlar")
+        val own = OwnWords.of(listOf(iyi), emptyList())
+        for (typed in listOf("iyi", "İyi", "IYI", "ıyı", "İYİ")) assertEquals(iyi, own.shortcutFor("tr", typed), typed)
+        assertEquals(OwnWords.key("iyi"), OwnWords.key("İYİ"))
+        assertEquals(Problem.DUPLICATE, own.checkShortcut(TextShortcut("iyi", "x")), "the same shortcut, the other i")
+    }
+
+    @Test
     fun whatMayBeAddedAsAShortcut() {
         val e = OwnWords.EMPTY
         assertNull(e.checkShortcut(omw))

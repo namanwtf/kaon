@@ -20,6 +20,7 @@ import java.util.Locale
  *    no-suggestion field; not in a word glued to a token ("#omw", "x.omw"), in code, or in the middle of a longer word. Also in
  *    incognito fields and with Never learn on: a shortcut is the user's own explicit data, and using one learns nothing (the
  *    shortcut and its expansion are never shown to the learning, never counted in the typing stats, and nothing is stored).
+ *  - Not while the phone is locked ([locked]). In a single-line field an expansion's line breaks become spaces ([forField]).
  *  - Off ([enabled] false): nothing is offered or expanded, exactly as before shortcuts existed.
  */
 class ShortcutOffers(private val source: () -> OwnWords) {
@@ -29,8 +30,18 @@ class ShortcutOffers(private val source: () -> OwnWords) {
     /** "Expand shortcuts on space" (`KaonPrefs.Keys.SHORTCUTS_ON_SPACE`). */
     var expandOnSpace: Boolean = false
 
+    /**
+     * The phone is locked (the keyguard is up): nothing is offered or expanded, as with the learned personal details, so a
+     * shortcut's text never shows over the lock screen. Asked only when a typed word is a shortcut.
+     */
+    var locked: () -> Boolean = { false }
+
     /** The shortcut [typed] stands for in [language] (a dictionary language, "en"), or null. Memory only: fine on every key. */
-    fun find(language: String, typed: String): TextShortcut? = if (!enabled) null else source().shortcutFor(language, typed)
+    fun find(language: String, typed: String): TextShortcut? {
+        if (!enabled) return null
+        val s = source().shortcutFor(language, typed) ?: return null
+        return if (locked()) null else s
+    }
 
     /**
      * The bar for [typed] when it is the shortcut [s]: the word as typed, the expansion, then what [result] (the engine's) had
@@ -50,6 +61,12 @@ class ShortcutOffers(private val source: () -> OwnWords) {
     }
 
     companion object {
+        /** [text] as it goes into a field: whole in a multi-line field, its line breaks made spaces in a single-line one. */
+        fun forField(text: String, multiLine: Boolean): String =
+            if (multiLine || text.indexOf('\n') < 0) text else text.replace(LINE_BREAKS, " ").trim()
+
+        private val LINE_BREAKS = Regex("[ \t]*\n[ \t\n]*")
+
         /**
          * The expansion as it goes into the text after [typed]: as the user wrote it, except that a shortcut typed with a capital
          * first letter ("Omw", at the start of a sentence) gives the expansion a capital first letter too. A shortcut typed all in

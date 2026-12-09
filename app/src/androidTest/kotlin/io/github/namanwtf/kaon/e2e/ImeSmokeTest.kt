@@ -31,6 +31,35 @@ class ImeSmokeTest : KeyboardTestBase() {
         )
     }
 
+    /**
+     * Android asks a keyboard for autofill chips ("Autofill on the bar") only when its input method declares
+     * `supportsInlineSuggestions`: read here as the system reads it, from the installed keyboard's own input method info.
+     */
+    @Test
+    fun theSystemSeesThatKaonCanShowAutofillChips() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
+        val id = ImeRule.imeId(context)
+        val manager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        val info = manager.inputMethodList.first { it.id == id }
+        val pm = context.packageManager
+        var supports: Boolean? = null
+        var withTalkBack: Boolean? = null
+        info.serviceInfo.loadXmlMetaData(pm, "android.view.im").use { parser ->
+            while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType != org.xmlpull.v1.XmlPullParser.START_TAG || parser.name != "input-method") continue
+                for (i in 0 until parser.attributeCount) {
+                    when (parser.getAttributeNameResource(i)) {
+                        android.R.attr.supportsInlineSuggestions -> supports = parser.getAttributeBooleanValue(i, false)
+                        android.R.attr.supportsInlineSuggestionsWithTouchExploration -> withTalkBack = parser.getAttributeBooleanValue(i, false)
+                    }
+                }
+                break
+            }
+        }
+        assertEquals("the installed input method declares supportsInlineSuggestions", true, supports)
+        assertEquals("with TalkBack on, the autofill service keeps its own list", null, withTalkBack)
+    }
+
     @Test
     fun keyboardAppearsForATextField() {
         val robot = openEditor()

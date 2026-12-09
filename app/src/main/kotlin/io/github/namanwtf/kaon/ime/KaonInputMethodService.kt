@@ -171,7 +171,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.personal = personal
         // the user's own text shortcuts (Settings, "Your words and shortcuts"): read in the background, offered on the bar
         val own = KaonPrediction.ownWords(this)
-        logic.shortcuts = ShortcutOffers { own.now() }
+        logic.shortcuts = ShortcutOffers { own.now() }.also { it.locked = personal.locked } // nor over the lock screen
         own.listeners += askAgain
         ownReady = askAgain
         val timer = HandlerTimer(main)
@@ -896,6 +896,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- InputLogic.Listener ----
 
     override fun onSuggestions(candidates: List<Candidate>) {
+        autofill.composing = logic.composingText.isNotEmpty() // autofill chips step aside while a word is typed
         strip?.setCandidates(candidates)
         // learned addresses and numbers also show in email and phone fields, where the strip is otherwise empty
         val p = candidates.any { it.kind == CandidateKind.PERSONAL }

@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.personal.PersonalDetailsStore
 import io.github.namanwtf.kaon.personal.PersonalKind
 import io.github.namanwtf.kaon.shortcuts.OwnWords
 import io.github.namanwtf.kaon.shortcuts.OwnWordsStore
+import io.github.namanwtf.kaon.shortcuts.OwnWordsUnreadable
 import io.github.namanwtf.kaon.ui.state.DataActionResult
 import io.github.namanwtf.kaon.ui.state.LearnedWordItem
 import io.github.namanwtf.kaon.ui.state.PersonalItem
@@ -66,8 +67,14 @@ interface LearnedDataActions {
      */
     fun importCounted(input: InputStream): ImportCount = ImportCount(importFrom(input))
 
-    /** The user's own words and shortcuts; [OwnWords.EMPTY] where there are none. Throws [LearnedDataUnavailable] while they cannot be read. */
+    /**
+     * The user's own words and shortcuts; [OwnWords.EMPTY] where there are none. Throws [LearnedDataUnavailable] while they cannot
+     * be read, and [OwnWordsUnreadable] when their file can never be read.
+     */
     fun ownWords(): OwnWords = OwnWords.EMPTY
+
+    /** Their file is there but can never be read: only deleting it helps. */
+    fun ownWordsUnreadable(): Boolean = false
 
     /** Changes the user's own words and shortcuts with [change] and writes them at once; returns what is kept now. */
     fun changeOwnWords(change: (OwnWords) -> OwnWords): OwnWords = OwnWords.EMPTY
@@ -130,8 +137,13 @@ class KaonLearnedDataActions(
         personal?.clear()
     }
     override fun exportTo(out: OutputStream) {
-        // read first: a backup that cannot hold them must not look whole
-        val mine = own?.read()?.takeIf { !it.isEmpty }?.serialize()
+        // read first: a backup that cannot hold them must not look whole (a file that can never be read again has nothing to
+        // give: the rest is exported, and the settings say that file could not be read)
+        val mine = try {
+            own?.read()
+        } catch (_: OwnWordsUnreadable) {
+            null
+        }?.takeIf { !it.isEmpty }?.serialize()
         store.exportTo(out)
         if (mine != null) {
             out.write(mine)
@@ -158,6 +170,8 @@ class KaonLearnedDataActions(
     }
 
     override fun ownWords(): OwnWords = own?.read() ?: OwnWords.EMPTY
+
+    override fun ownWordsUnreadable(): Boolean = own?.isUnreadable == true
 
     override fun changeOwnWords(change: (OwnWords) -> OwnWords): OwnWords = own?.update(change) ?: OwnWords.EMPTY
 
@@ -229,6 +243,8 @@ class SettingsLearnedDataActions(private val actions: LearnedDataActions) : io.g
         attempt { DataActionResult.Done(importMessage(actions.importCounted(input))) }
 
     override fun ownWords(): OwnWords? = runCatching { actions.ownWords() }.getOrNull()
+
+    override fun ownWordsUnreadable(): Boolean = actions.ownWordsUnreadable()
 
     override fun changeOwnWords(change: (OwnWords) -> OwnWords): DataActionResult = attempt { actions.changeOwnWords(change); DataActionResult.Done() }
 

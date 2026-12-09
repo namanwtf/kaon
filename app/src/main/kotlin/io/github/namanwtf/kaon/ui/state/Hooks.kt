@@ -129,8 +129,11 @@ interface LearnedDataActions {
     fun changeOwnWords(change: (io.github.namanwtf.kaon.shortcuts.OwnWords) -> io.github.namanwtf.kaon.shortcuts.OwnWords): DataActionResult =
         DataActionResult.NotAvailable
 
-    /** Deletes every one of them (and nothing else). */
+    /** Deletes every one of them (and nothing else), also a file of them that cannot be read. */
     fun clearOwnWords(): DataActionResult = DataActionResult.NotAvailable
+
+    /** After [ownWords] gave null: their file is there but can never be read, and only deleting it ([clearOwnWords]) helps. */
+    fun ownWordsUnreadable(): Boolean = false
 }
 
 /** One learned email address, phone number or postal address, as the user wrote it. */

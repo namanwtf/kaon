@@ -75,17 +75,22 @@ class OwnWordsScreenTest {
         prefs = KaonPrefs.from(context)
     }
 
-    private class Fake(var own: OwnWords = OwnWords.EMPTY, val readable: Boolean = true) : LearnedDataActions {
+    private class Fake(var own: OwnWords = OwnWords.EMPTY, var readable: Boolean = true, var unreadable: Boolean = false) : LearnedDataActions {
         var cleared = 0
+        var failSaves = false
         override val isAvailable = true
-        override fun ownWords(): OwnWords? = if (readable) own else null
+        override fun ownWords(): OwnWords? = if (readable && !unreadable) own else null
+        override fun ownWordsUnreadable(): Boolean = unreadable
         override fun changeOwnWords(change: (OwnWords) -> OwnWords): DataActionResult {
+            if (failSaves) return DataActionResult.Failed
             own = change(own)
             return DataActionResult.Done()
         }
         override fun clearOwnWords(): DataActionResult {
             cleared++
             own = OwnWords.EMPTY
+            readable = true
+            unreadable = false
             return DataActionResult.Done()
         }
     }
@@ -119,6 +124,25 @@ class OwnWordsScreenTest {
         rule.waitUntil(5_000) { fake.own.shortcuts == listOf(omw) }
         waitFor("Saved omw.")
         rule.onNodeWithText("On my way!").assertExists()
+    }
+
+    @Test
+    fun theEditorStaysOpenWithWhatWasTypedUntilTheSaveIsWritten() {
+        val fake = Fake().also { it.failSaves = true }
+        show(fake)
+        rule.onNodeWithText("Add a shortcut").performScrollTo().performClick()
+        field("Shortcut").performTextInput("omw")
+        field("Text it stands for").performTextInput("On my way!")
+        button("Save").performScrollTo().performClick()
+        waitFor("Could not save the change. Try again.")
+        field("Shortcut").assertExists()
+        rule.onNode(hasSetTextAction() and hasText("omw")).assertExists()
+        rule.onNode(hasSetTextAction() and hasText("On my way!")).assertExists()
+        fake.failSaves = false
+        button("Save").performScrollTo().performClick()
+        rule.waitUntil(5_000) { fake.own.shortcuts == listOf(omw) }
+        waitFor("Saved omw.")
+        rule.waitUntil(5_000) { rule.onAllNodes(hasSetTextAction() and hasText("Shortcut")).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
@@ -253,6 +277,30 @@ class OwnWordsScreenTest {
         show(fake)
         rule.onNodeWithText("Your words and shortcuts cannot be read right now. Unlock the phone and try again.").assertExists()
         rule.onNode(hasText("Add a shortcut") and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun aFileThatCanNeverBeReadIsSaidAndDeleteAllIsTheWayOut() {
+        val fake = Fake(unreadable = true)
+        show(fake)
+        rule.onNodeWithText("Your words and shortcuts file could not be read", substring = true).assertExists()
+        rule.onNode(hasText("Add a shortcut") and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).assertIsNotEnabled()
+        rule.onNode(hasText("Add a word") and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).assertIsNotEnabled()
+        rule.onNodeWithText("Delete all your words and shortcuts").performScrollTo()
+        rule.onNode(hasText("Delete all your words and shortcuts") and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).assertIsEnabled()
+        rule.onNodeWithText("Delete all your words and shortcuts").performClick()
+        inDialog("Delete all").performClick()
+        rule.waitUntil(5_000) { fake.cleared == 1 }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Your words and shortcuts file could not be read", substring = true).fetchSemanticsNodes().isEmpty() }
+        rule.onNode(hasText("Add a shortcut") and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).assertIsEnabled()
+    }
+
+    @Test
+    fun aFileHeldForNowCanAlsoBeDeleted() {
+        val fake = Fake(readable = false)
+        show(fake)
+        rule.onNodeWithText("Delete all your words and shortcuts").performScrollTo()
+        rule.onNode(hasText("Delete all your words and shortcuts") and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).assertIsEnabled()
     }
 
     @Test

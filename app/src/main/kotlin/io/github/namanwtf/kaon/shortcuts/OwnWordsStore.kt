@@ -23,7 +23,9 @@ import java.util.concurrent.CopyOnWriteArrayList
  *  - A file that cannot be opened now (the Keystore failed, or reading failed) is **held**: the keyboard has none of it, the
  *    settings say it cannot be read now ([LearnedDataUnavailable]) and change nothing, and it is never written over. It is
  *    tried again at the next [prepare] or [read], at most every [RETRY_MS]. A file that can never be opened again (damaged,
- *    or its key is gone) starts empty and is replaced at the next change.
+ *    its key is gone, or a newer Kaon's format) is **unreadable** ([OwnWordsUnreadable]): the keyboard has none of it, and
+ *    it is kept and never written over until the user deletes it ([clear], "Delete all" in the settings).
+ *  - A background read that started before a change ([update], [clear]) does not put back what it read: the change wins.
  *
  * Thread safe.
  */
@@ -43,6 +45,13 @@ class OwnWordsStore(
     private var current: OwnWords? = null
     @Volatile
     private var held = false
+
+    /** The file is there but can never be read by this version ([OwnWordsUnreadable]): kept, never written over. */
+    @Volatile
+    private var unreadable = false
+
+    /** Counts changes made by [update] and [clear]: a read that started before one does not put back what it read. */
+    private var generation = 0L
     private var reading = false
     private var retryAt = Long.MIN_VALUE
 
@@ -68,39 +77,51 @@ class OwnWordsStore(
         scheduler.run { runCatching { readFile() } }
     }
 
+    /** The file is there but can never be read by this version: the settings say so and offer only "Delete all". */
+    val isUnreadable: Boolean get() = unreadable
+
     /**
      * Everything, read now on the calling thread if it was not read yet (the settings, off the main thread). Throws
-     * [LearnedDataUnavailable] while the file cannot be opened: what is in memory then is not what the user has.
+     * [LearnedDataUnavailable] while the file cannot be opened (what is in memory then is not what the user has), and
+     * [OwnWordsUnreadable] when it can never be read.
      */
     fun read(): OwnWords {
         val c = synchronized(lock) {
             val c = current
+            if (c != null && unreadable) throw OwnWordsUnreadable()
             if (c != null && !held) return c
             reading = true
             c
         }
         val r = readFile()
         if (held) throw LearnedDataUnavailable("own words cannot be read now")
+        if (unreadable) throw OwnWordsUnreadable()
         return r ?: c ?: OwnWords.EMPTY
     }
 
     private fun readFile(): OwnWords? {
         val f = file
+        val started = synchronized(lock) { generation }
         var hold = false
+        var bad = false
         val read: OwnWords? = try {
             if (!f.isFile) OwnWords.EMPTY
-            else if (f.length() > OwnWords.MAX_FILE_BYTES + SealedFormat.OVERHEAD) null
+            else if (f.length() > OwnWords.MAX_FILE_BYTES + SealedFormat.OVERHEAD) null.also { bad = true }
             else OwnWords.parse(readBytes(f))
         } catch (_: LearnedDataDamaged) {
-            null // can never be opened again: start empty, the next change replaces it
+            bad = true // can never be opened again (damaged, or its key is gone): kept until the user deletes it
+            null
         } catch (_: IllegalArgumentException) {
-            null // not this format: the same
+            bad = true // not this format (a newer Kaon's?): the same
+            null
         } catch (_: Exception) {
             hold = f.exists() // there, but not readable now: never written over
             null
         }
         synchronized(lock) {
             reading = false
+            // changed by the user while this was read: what they did is newer than what was read
+            if (generation != started) return current
             if (hold) {
                 held = true
                 retryAt = nowMs() + RETRY_MS
@@ -108,16 +129,18 @@ class OwnWordsStore(
                 return null
             }
             held = false
+            unreadable = bad
             current = read ?: OwnWords.EMPTY
         }
         listeners.forEach { it.run() }
-        return current
+        return if (bad) null else current
     }
 
     /**
      * Changes what is kept with [change] (given what is kept now, it returns the new value), writes it at once and tells the
-     * keyboard. Off the main thread. Throws [LearnedDataUnavailable] while the file cannot be opened (nothing changes), and
-     * [IOException] when it could not be written (nothing changes either).
+     * keyboard. Off the main thread. Throws [LearnedDataUnavailable] while the file cannot be opened and [OwnWordsUnreadable]
+     * when it can never be (nothing changes, and the file is not written over), and [IOException] when it could not be
+     * written (nothing changes either).
      */
     fun update(change: (OwnWords) -> OwnWords): OwnWords {
         synchronized(ioLock) {
@@ -130,7 +153,10 @@ class OwnWordsStore(
             } else {
                 writeBytes(file, after.serialize())
             }
-            synchronized(lock) { current = after }
+            synchronized(lock) {
+                current = after
+                generation++
+            }
             listeners.forEach { it.run() }
             return after
         }
@@ -144,7 +170,9 @@ class OwnWordsStore(
                 File(dir, "$FILE_NAME.tmp").delete()
                 deleted(file)
                 held = false
+                unreadable = false
                 current = OwnWords.EMPTY
+                generation++
             }
             listeners.forEach { it.run() }
         }
@@ -175,3 +203,9 @@ class OwnWordsStore(
         }
     }
 }
+
+/**
+ * The file of the user's own words and shortcuts is there but can never be read by this version: damaged, its key is gone, or
+ * it was written by a newer Kaon. It is kept as it is; only the user's "Delete all" ([OwnWordsStore.clear]) replaces it.
+ */
+class OwnWordsUnreadable : IOException("your words and shortcuts file could not be read")

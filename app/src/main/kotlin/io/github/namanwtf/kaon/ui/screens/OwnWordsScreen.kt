@@ -137,6 +137,11 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
     val focus = LocalFocusManager.current
     var own by remember { mutableStateOf<OwnWords?>(null) }
     var failed by remember { mutableStateOf(false) }
+    // the file is there but can never be read: only "Delete all" helps
+    var unreadable by remember { mutableStateOf(false) }
+    // a save in flight (the editor stays open until it is written), and one that failed (said in the editor)
+    var saving by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<OwnMessage?>(null) }
     var confirmAll by rememberSaveable { mutableStateOf(false) }
@@ -156,8 +161,12 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
 
     fun reload() {
         scope.launch {
-            val read = withContext(Dispatchers.IO) { runCatching { actions.ownWords() }.getOrNull() }
+            val (read, bad) = withContext(Dispatchers.IO) {
+                val r = runCatching { actions.ownWords() }.getOrNull()
+                r to (r == null && actions.ownWordsUnreadable())
+            }
             failed = read == null
+            unreadable = bad
             own = read ?: OwnWords.EMPTY
         }
     }
@@ -168,15 +177,18 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
             message = null
         }
     }
-    fun change(done: OwnMessage, block: (OwnWords) -> OwnWords) {
+    fun change(done: OwnMessage, block: (OwnWords) -> OwnWords, after: (Boolean) -> Unit = {}) {
         scope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { actions.changeOwnWords(block) }.getOrElse { DataActionResult.Failed } }
-            message = if (r is DataActionResult.Done) done else OwnMessage(R.string.ui_own_failed)
+            val ok = r is DataActionResult.Done
+            message = if (ok) done else OwnMessage(R.string.ui_own_failed)
+            after(ok)
             reload()
         }
     }
     fun openEditor(kind: String, a: String = "", b: String = "", language: String = OwnWords.ALL_LANGUAGES, original: Boolean = false) {
         edit = kind
+        saveFailed = false
         fieldA = a
         fieldB = b
         fieldLanguage = language
@@ -202,17 +214,33 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
         editingShortcut -> all.checkShortcut(TextShortcut(fieldA, fieldB, fieldLanguage), replacingS)
         else -> all.checkWord(OwnWord(fieldA, fieldLanguage), replacingW)
     }
-    val closeEditor = { edit = EDIT_NONE }
+    val closeEditor = {
+        edit = EDIT_NONE
+        saveFailed = false
+    }
+    // the editor stays open, with what was typed, until the change is written; a failure is said in it
     val save = {
         val name = fieldA.trim()
-        if (editingShortcut) {
+        val block: (OwnWords) -> OwnWords = if (editingShortcut) {
             val sc = TextShortcut(fieldA, fieldB, fieldLanguage)
-            change(OwnMessage(R.string.ui_own_saved, name)) { it.withShortcut(sc, replacingS) }
+            val replacing = replacingS
+            { it.withShortcut(sc, replacing) }
         } else {
             val w = OwnWord(fieldA, fieldLanguage)
-            change(OwnMessage(R.string.ui_own_saved, name)) { it.withWord(w, replacingW) }
+            val replacing = replacingW
+            { it.withWord(w, replacing) }
         }
-        edit = EDIT_NONE
+        saving = true
+        saveFailed = false
+        change(OwnMessage(R.string.ui_own_saved, name), block) { ok ->
+            saving = false
+            if (ok) {
+                edit = EDIT_NONE
+            } else {
+                saveFailed = true
+                message = null // said in the editor, where the user is looking
+            }
+        }
     }
     val editor: @Composable () -> Unit = {
         OwnEditor(
@@ -224,6 +252,8 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
             languages = ownLanguages(layouts, also = fieldLanguage),
             allLabel = allLabel,
             problem = problem,
+            saving = saving,
+            saveFailed = saveFailed,
             onA = { fieldA = it.take(if (editingShortcut) OwnWords.MAX_TRIGGER + 8 else 64) },
             onB = { fieldB = it.take(OwnWords.MAX_EXPANSION + 1) },
             onLanguage = { fieldLanguage = it },
@@ -254,6 +284,7 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
         }
         when {
             all == null -> BodyNote(stringResource(R.string.ui_own_loading), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            unreadable -> BodyNote(stringResource(R.string.ui_own_unreadable))
             failed -> BodyNote(stringResource(R.string.ui_own_unavailable))
             query.isNotBlank() && shortcuts.isEmpty() && words.isEmpty() -> BodyNote(stringResource(R.string.ui_own_no_match))
         }
@@ -338,7 +369,8 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
                 summary = stringResource(R.string.ui_own_delete_all_summary),
                 onClick = { confirmAll = true },
                 destructive = true,
-                enabled = total > 0,
+                // also when the file cannot be read: deleting it is the way out
+                enabled = total > 0 || failed,
             )
         }
     }
@@ -354,7 +386,7 @@ fun OwnWordsScreen(model: PrefsModel, actions: LearnedDataActions, onBack: () ->
                 TextButton(onClick = {
                     val s = TextShortcut(askA, askB, askLanguage)
                     val w = OwnWord(askA, askLanguage)
-                    change(OwnMessage(R.string.ui_own_removed, askA)) { if (shortcut) it.withoutShortcut(s) else it.withoutWord(w) }
+                    change(OwnMessage(R.string.ui_own_removed, askA), { if (shortcut) it.withoutShortcut(s) else it.withoutWord(w) })
                     close()
                 }) { Text(stringResource(R.string.ui_learned_remove)) }
             },
@@ -399,6 +431,8 @@ private fun OwnEditor(
     languages: List<String>,
     allLabel: String,
     problem: OwnWords.Problem?,
+    saving: Boolean,
+    saveFailed: Boolean,
     onA: (String) -> Unit,
     onB: (String) -> Unit,
     onLanguage: (String) -> Unit,
@@ -458,10 +492,18 @@ private fun OwnEditor(
                 }
             }
         }
+        if (saveFailed) {
+            Text(
+                stringResource(R.string.ui_own_failed),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.ui_cancel)) }
             Spacer(Modifier.width(8.dp))
-            Button(onClick = onSave, enabled = problem == null) { Text(stringResource(R.string.ui_own_save)) }
+            Button(onClick = onSave, enabled = problem == null && !saving) { Text(stringResource(R.string.ui_own_save)) }
         }
     }
 }

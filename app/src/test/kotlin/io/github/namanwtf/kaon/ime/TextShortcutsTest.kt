@@ -115,11 +115,33 @@ class TextShortcutsTest {
         assertEquals("On my way!", ShortcutOffers.textFor("OMW", omw))
     }
 
+    private val multiLine = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+
     @Test
-    fun anExpansionWithLineBreaksGoesInWhole() {
-        val kb = keyboard(TextShortcut("sig", "Best wishes,\nAsha"))
-        kb.type("thanks sig").pick("Best wishes,\nAsha")
+    fun anExpansionWithLineBreaksGoesInWholeInAMultiLineField() {
+        val kb = keyboard(TextShortcut("sig", "Best wishes,\nAsha"), onSpace = true)
+        kb.field(multiLine).type("thanks sig").pick("Best wishes,\nAsha")
         assertEquals("thanks Best wishes,\nAsha ", kb.text)
+        kb.field(multiLine).type("thanks sig ")
+        assertEquals("thanks Best wishes,\nAsha", kb.text.trimEnd(' '))
+        kb.type("<")
+        assertEquals("thanks sig", kb.text, "backspace brings the shortcut back")
+    }
+
+    @Test
+    fun inASingleLineFieldItsLineBreaksBecomeSpaces() {
+        val kb = keyboard(TextShortcut("sig", "Best wishes,\n  Asha\n"), onSpace = true)
+        kb.type("thanks sig{1}") // the expansion, in the middle slot
+        assertEquals("thanks Best wishes, Asha ", kb.text)
+        kb.field().type("thanks sig ")
+        assertEquals("thanks Best wishes, Asha ", kb.text)
+        kb.type("<")
+        assertEquals("thanks sig", kb.text, "backspace brings the shortcut back")
+        val offer = kb.field().type("thanks sig ").logic.undoOffer()
+        assertTrue(offer != null && kb.logic.performUndo(offer))
+        assertEquals("thanks sig", kb.text, "and so does the Undo chip")
+        assertEquals("a b", ShortcutOffers.forField("a\nb", multiLine = false))
+        assertEquals("a\nb", ShortcutOffers.forField("a\nb", multiLine = true))
     }
 
     @Test
@@ -146,8 +168,58 @@ class TextShortcutsTest {
         val kb = keyboard(omw, onSpace = true)
         kb.type("#omw ")
         assertEquals("#omw ", kb.text)
+        kb.field().type("x.omw ")
+        assertFalse(kb.text.contains("On my way"), kb.text)
+        // the end of a longer word: "omw" typed right after "bl" already in the field ("blomw")
+        kb.field(initial = "bl").type("omw")
+        assertFalse(kb.bar.any { it.kind == CandidateKind.SHORTCUT }, "${kb.bar}")
+        kb.type(" ")
+        assertEquals("blomw ", kb.text)
+        // and a word that only starts like one is not one
         kb.field().type("omwx ")
         assertFalse(kb.text.contains("On my way"), kb.text)
+    }
+
+    @Test
+    fun withSuggestionsAndAutoCorrectOffStillNotInsideATokenOrALongerWord() {
+        val kb = keyboard(omw, onSpace = true)
+        kb.logic.config.suggestions = false
+        kb.logic.config.autoCorrect = false
+        kb.field().type("#omw ")
+        assertEquals("#omw ", kb.text)
+        kb.field().type("see example.omw ")
+        assertEquals("see example.omw ", kb.text)
+        kb.field(initial = "bl").type("omw ")
+        assertEquals("blomw ", kb.text)
+        kb.field().type("ok omw ")
+        assertEquals("ok On my way! ", kb.text, "a word of its own is still expanded")
+    }
+
+    @Test
+    fun startingDictationLeavesATypedShortcutAsItIs() {
+        val kb = keyboard(omw, onSpace = true)
+        kb.type("ok omw")
+        kb.logic.insertDictation("see you soon")
+        assertFalse(kb.text.contains("On my way"), kb.text)
+        assertTrue(kb.text.startsWith("ok omw "), kb.text)
+        // a swipe after it still finishes it as a space would
+        kb.field().type("ok omw")
+        kb.logic.onSwipeWords(listOf("soon"))
+        assertTrue(kb.text.startsWith("ok On my way! "), kb.text)
+    }
+
+    @Test
+    fun nothingIsOfferedOrExpandedWhileThePhoneIsLocked() {
+        val kb = keyboard(omw, onSpace = true)
+        var locked = true
+        kb.logic.shortcuts!!.locked = { locked }
+        kb.type("ok omw")
+        assertFalse(kb.bar.any { it.kind == CandidateKind.SHORTCUT }, "${kb.bar}")
+        kb.type(" ")
+        assertEquals("ok omw ", kb.text)
+        locked = false
+        kb.field().type("ok omw ")
+        assertEquals("ok On my way! ", kb.text)
     }
 
     @Test

@@ -236,6 +236,116 @@ class InlineAutofillTest {
         assertEquals(listOf("hello"), stripCandidates().map { it.text }, "the latest suggestions are back")
     }
 
+    private fun logic(): InputLogic =
+        KaonInputMethodService::class.java.getDeclaredField("logic").apply { isAccessible = true }.get(service) as InputLogic
+
+    @Test
+    fun theChipsStepAsideWhileAWordIsTypedSoItsCorrectionIsSeen() {
+        startService()
+        field()
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        assertTrue(strip.autofillShown)
+        logic().onText("h")
+        logic().onText("e")
+        idle()
+        layout()
+        assertFalse(service.autofill.shown, "a word is being typed")
+        assertFalse(strip.autofillShown)
+        assertEquals(View.GONE, row!!.visibility)
+        logic().onSpace()
+        idle()
+        layout()
+        assertTrue(service.autofill.shown, "the word is done: the chips are back")
+        assertEquals(View.VISIBLE, row!!.visibility)
+        // a password field composes no words: its chips stay while typing
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, fieldId = 2)
+        service.autofill.show(listOf(chip()))
+        idle()
+        logic().onText("x")
+        idle()
+        assertTrue(service.autofill.shown)
+    }
+
+    /** An answer of the system, made with its test factories: suggestions with nothing behind them, of [heightPx]. */
+    private fun response(n: Int, heightPx: Int, pinned: Boolean = false): android.view.inputmethod.InlineSuggestionsResponse {
+        val spec = android.widget.inline.InlinePresentationSpec.Builder(android.util.Size(1, heightPx), android.util.Size(500, heightPx)).build()
+        val infoFactory = android.view.inputmethod.InlineSuggestionInfo::class.java.declaredMethods.first { it.name == "newInlineSuggestionInfo" }
+        // (spec, source, autofill hints, type, pinned, ...): the first string is the source, the second the type
+        val strings = ArrayDeque(listOf(android.view.inputmethod.InlineSuggestionInfo.SOURCE_AUTOFILL, android.view.inputmethod.InlineSuggestionInfo.TYPE_SUGGESTION))
+        val args = infoFactory.parameterTypes.map { t ->
+            when (t) {
+                android.widget.inline.InlinePresentationSpec::class.java -> spec
+                String::class.java -> strings.removeFirstOrNull()
+                Array<String>::class.java -> arrayOf<String>()
+                java.lang.Boolean.TYPE -> pinned
+                else -> null
+            }
+        }.toTypedArray()
+        val info = infoFactory.invoke(null, *args)
+        val one = android.view.inputmethod.InlineSuggestion::class.java.declaredMethods.first { it.name == "newInlineSuggestion" }
+        val list = List(n) { one.invoke(null, info) }
+        val make = android.view.inputmethod.InlineSuggestionsResponse::class.java.declaredMethods.first { it.name == "newInlineSuggestionsResponse" }
+        return make.invoke(null, list) as android.view.inputmethod.InlineSuggestionsResponse
+    }
+
+    @Test
+    fun anAnswerMadeForAnotherScreenDensityNeverCrashesTheKeyboard() {
+        startService()
+        field()
+        // the chips' height of the spec is not what the screen's density gives now (it changed between request and answer)
+        val odd = (InlineAutofill.CHIP_HEIGHT_DP * density).toInt() + 17
+        service.onInlineSuggestionsResponse(response(2, odd))
+        idle()
+        layout()
+        // nothing behind these stand-ins, so no chip can be made: none shown, and the bar is the bar
+        assertFalse(service.autofill.shown)
+        assertFalse(strip.autofillShown)
+    }
+
+    @Test
+    fun anAnswerWhileTheBarIsCoveredIsTurnedDownSoTheServiceShowsItsOwnList() {
+        startService()
+        field()
+        layout()
+        strip.toolbarItems = listOf(ToolbarItem(1, "Settings", R.drawable.ic_tb_toggle))
+        strip.toolbarOpen = true
+        assertFalse(service.onInlineSuggestionsResponse(response(1, (InlineAutofill.CHIP_HEIGHT_DP * density).toInt())))
+        assertFalse(service.autofill.shown)
+        strip.toolbarOpen = false
+        strip.setVoiceStatus(VoiceStripStatus("Listening", transcript = false))
+        assertFalse(service.onInlineSuggestionsResponse(response(1, (InlineAutofill.CHIP_HEIGHT_DP * density).toInt())))
+        strip.setVoiceStatus(null)
+        assertTrue(service.onInlineSuggestionsResponse(response(1, (InlineAutofill.CHIP_HEIGHT_DP * density).toInt())), "the bar is free")
+    }
+
+    @Test
+    fun theKeyboardTellsAndroidItCanShowAutofillChips() {
+        // without this attribute Android never asks for chips at all (and the setting would do nothing)
+        val supports = inputMethodAttribute(android.R.attr.supportsInlineSuggestions)
+        assertEquals(true, supports, "method.xml: android:supportsInlineSuggestions")
+        // and not with TalkBack: there the autofill service's own list stays
+        assertNull(inputMethodAttribute(android.R.attr.supportsInlineSuggestionsWithTouchExploration))
+        // as Android reads it: the service's meta-data in the merged manifest points at that file
+        val pm = app.packageManager
+        val info = pm.getServiceInfo(android.content.ComponentName(app, KaonInputMethodService::class.java), android.content.pm.PackageManager.GET_META_DATA)
+        assertEquals(R.xml.method, info.metaData.getInt("android.view.im"))
+    }
+
+    /** The value of [attr] on the `input-method` element of method.xml, or null when it is not there. */
+    private fun inputMethodAttribute(attr: Int): Boolean? {
+        val parser = app.resources.getXml(R.xml.method)
+        while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType != org.xmlpull.v1.XmlPullParser.START_TAG || parser.name != "input-method") continue
+            for (i in 0 until parser.attributeCount) {
+                if (parser.getAttributeNameResource(i) == attr) return parser.getAttributeBooleanValue(i, false)
+            }
+            return null
+        }
+        return null
+    }
+
     @Test
     fun leavingTheFieldOrTurningTheSettingOffTakesTheChipsAway() {
         startService()

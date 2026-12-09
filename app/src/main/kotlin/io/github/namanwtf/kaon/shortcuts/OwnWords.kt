@@ -162,9 +162,15 @@ class OwnWords private constructor(val shortcuts: List<TextShortcut>, val words:
         }
 
         /** A trigger's key: lower case (the root rules, the same on every phone), with the straight apostrophe. */
-        fun key(trigger: String): String = trigger.trim().replace('\u2019', '\'').lowercase(Locale.ROOT)
+        fun key(trigger: String): String = fold(trigger.trim().replace('\u2019', '\''))
 
-        private fun wordKey(word: String): String = word.trim().lowercase(Locale.ROOT)
+        /**
+         * Lower case that does not depend on the language: both Turkish i's fold with the Latin ones ("İ" and "ı" as "i"), so a
+         * shortcut written on a Turkish layout matches whichever i the keyboard types.
+         */
+        private fun fold(s: String): String = s.lowercase(Locale.ROOT).replace("i\u0307", "i").replace('\u0131', 'i')
+
+        private fun wordKey(word: String): String = fold(word.trim())
 
         /** A word as the keyboard composes it: a letter, then letters, marks, digits or apostrophes. */
         fun isTrigger(t: String): Boolean {

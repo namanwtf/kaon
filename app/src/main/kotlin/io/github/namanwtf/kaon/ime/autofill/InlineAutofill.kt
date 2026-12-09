@@ -50,6 +50,18 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
     var shown = false
         private set
 
+    /**
+     * A word is being typed: the chips step aside, so that the bar's suggestions and its auto-correction are seen, and come back
+     * when the word is done (the service sends new chips for what is typed, or none). Fields where words are not composed (a
+     * password, an email address, a number) keep their chips while typing.
+     */
+    var composing = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (views.isNotEmpty()) refresh()
+        }
+
     /** Counts answers, so that the views of an older one, made late, are dropped. */
     private var answer = 0
     private var views: List<View> = emptyList()
@@ -131,14 +143,25 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
 
     /**
      * The service's answer, from [android.inputmethodservice.InputMethodService.onInlineSuggestionsResponse]: true when its
-     * chips will be on the bar. An empty answer takes the chips away (and gives the bar back to the suggestions).
+     * chips will be on the bar. An empty answer takes the chips away (and gives the bar back to the suggestions). False, and no
+     * chips, while the bar cannot show them ([SuggestionStripView.autofillCovered]: an open toolbar, the voice status, the emoji
+     * search): the service then shows its own list under the field instead of nothing.
      */
     @RequiresApi(Build.VERSION_CODES.R)
     fun onResponse(response: InlineSuggestionsResponse): Boolean {
-        val density = context.resources.displayMetrics.density
-        val size = Size(ViewGroup.LayoutParams.WRAP_CONTENT, (CHIP_HEIGHT_DP * density).toInt())
+        if (strip?.autofillCovered != false) {
+            clear()
+            return false
+        }
         val chips = response.inlineSuggestions.map { s ->
-            Chip(s.info.isPinned) { done -> s.inflate(context, size, context.mainExecutor) { v -> done(v) } }
+            Chip(s.info.isPinned) { done ->
+                // the size the spec of this very suggestion allows (the screen's density may have changed since the request);
+                // a chip that cannot be made is left out, never a crash of the keyboard
+                runCatching {
+                    val size = Size(ViewGroup.LayoutParams.WRAP_CONTENT, s.info.inlinePresentationSpec.maxSize.height)
+                    s.inflate(context, size, context.mainExecutor) { v -> done(v) }
+                }.onFailure { done(null) }
+            }
         }
         return show(chips)
     }
@@ -177,9 +200,8 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
 
     private fun put(list: List<View>) {
         views = list
-        shown = list.isNotEmpty()
         var r = row
-        if (r == null && shown) {
+        if (r == null && list.isNotEmpty()) {
             val f = frame
             if (f != null) {
                 r = AutofillChipRow(context)
@@ -188,6 +210,12 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
             }
         }
         r?.setChips(list)
+        refresh()
+    }
+
+    /** Shows the chips held, or steps them aside while a word is typed. */
+    private fun refresh() {
+        shown = views.isNotEmpty() && !composing
         strip?.autofillShown = shown
         place()
         onChanged()

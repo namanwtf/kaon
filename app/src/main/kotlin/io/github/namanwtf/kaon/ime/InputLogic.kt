@@ -1349,7 +1349,8 @@ class InputLogic(
      * The expansion of a text shortcut replaces the word being typed and gets a space after it, as a picked word does. It is the
      * user's own text, not a word they typed: nothing is shown to the provider's learning and nothing is counted.
      */
-    private fun insertExpansion(ed: TextEditor, text: String) {
+    private fun insertExpansion(ed: TextEditor, expansion: String) {
+        val text = ShortcutOffers.forField(expansion, profile.multiLine)
         lastAutoCorrect = null
         lastSwipe = null
         lastDictation = null
@@ -1376,7 +1377,12 @@ class InputLogic(
     private fun shortcutFor(typed: String): io.github.namanwtf.kaon.shortcuts.TextShortcut? {
         val sc = shortcuts ?: return null
         if (typed.isEmpty() || !profile.composing || profile.isPassword || composingGlued || composingInCode || composingFragment) return null
-        return sc.find(KdicDictionaries.languageOf(languageId), typed)
+        val s = sc.find(KdicDictionaries.languageOf(languageId), typed) ?: return null
+        // where the word sits, read here too: with suggestions and auto-correct both off the bar never looked ("#omw", "x.omw",
+        // code, the end of a longer word). Only for a word that is a shortcut, so it costs nothing on other keys.
+        val before = editor?.textBefore(WORD_LOOKBACK) ?: return null
+        if (TextUtil.gluedToToken(before, typed.length) || TextUtil.looksLikeCode(before, typed.length) || TextUtil.continuesWord(before, typed.length)) return null
+        return s
     }
 
     private fun pickWord(ed: TextEditor, text: String, picked: Boolean) {
@@ -1638,10 +1644,11 @@ class InputLogic(
     /** Commits the composing word, auto-correcting it if allowed and a correction exists. */
     private fun finishWord(ed: TextEditor, separator: String, allowCorrection: Boolean, completion: String? = null) {
         val typed = composing.toString()
-        if (separator == " " && completion == null && typed != rejectedWord && shortcuts?.expandOnSpace == true) {
+        // (only where a correction may be made: a space a swipe or the keyboard put, not one before dictation starts)
+        if (allowCorrection && separator == " " && completion == null && typed != rejectedWord && shortcuts?.expandOnSpace == true) {
             val s = shortcutFor(typed)
             if (s != null) {
-                expandOnSpace(ed, typed, ShortcutOffers.textFor(typed, s), separator)
+                expandOnSpace(ed, typed, ShortcutOffers.forField(ShortcutOffers.textFor(typed, s), profile.multiLine), separator)
                 return
             }
         }

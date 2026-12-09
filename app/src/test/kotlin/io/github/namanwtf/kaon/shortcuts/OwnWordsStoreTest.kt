@@ -84,14 +84,90 @@ class OwnWordsStoreTest {
     }
 
     @Test
-    fun aFileThatCanNeverBeOpenedAgainStartsEmpty() {
+    fun aFileThatCanNeverBeOpenedAgainIsKeptUntilTheUserDeletesIt() {
         val (s, _) = store()
         s.update { it.withShortcut(omw) }
+        val before = file.readBytes()
         val lost = FakeSealer().also { it.loseKey() }
-        val (fresh, _) = store(s = lost)
-        assertEquals(OwnWords.EMPTY, fresh.read())
+        val (fresh, sch) = store(s = lost)
+        fresh.now()
+        sch.runAll()
+        assertEquals(OwnWords.EMPTY, fresh.now(), "the keyboard has none of it")
+        assertTrue(fresh.isUnreadable)
+        assertFailsWith<OwnWordsUnreadable> { fresh.read() }
+        assertFailsWith<OwnWordsUnreadable> { fresh.update { it.withWord(OwnWord("Kaon")) } }
+        assertTrue(before.contentEquals(file.readBytes()), "never written over by an add")
+        // "Delete all" is the way out
+        fresh.clear()
+        assertFalse(fresh.isUnreadable)
+        assertFalse(file.exists())
         fresh.update { it.withWord(OwnWord("Kaon")) }
         assertEquals(listOf(OwnWord("Kaon")), fresh.read().words)
+    }
+
+    @Test
+    fun aFileOfANewerFormatIsKeptUntilTheUserDeletesIt() {
+        // sealed properly, but its own header is not one this version knows
+        val newer = SealedFile(sealer, OwnWordsStore.LABEL, "KAON-OWN 2")
+        newer.write(file, "KAON-OWN 2\nX\tsomething new\n".toByteArray())
+        val before = file.readBytes()
+        val (s, _) = store()
+        assertFailsWith<OwnWordsUnreadable> { s.read() }
+        assertFailsWith<OwnWordsUnreadable> { s.update { it.withShortcut(omw) } }
+        assertTrue(before.contentEquals(file.readBytes()), "never written over by an add")
+    }
+
+    /** A store whose reads, on the background thread, stop after reading the file until [release] is opened. */
+    private class SlowRead(sealed: SealedFile) {
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        @Volatile var slow = true
+        val read: (File) -> ByteArray = { f ->
+            val b = sealed.read(f)
+            if (slow && Thread.currentThread().name == "own-read") {
+                slow = false
+                entered.countDown()
+                release.await()
+            }
+            b
+        }
+    }
+
+    private fun raceStore(): Triple<OwnWordsStore, SlowRead, Thread> {
+        val sealed = SealedFile(sealer, OwnWordsStore.LABEL, OwnWords.HEADER)
+        val slow = SlowRead(sealed)
+        val sch = ManualScheduler()
+        val s = OwnWordsStore(dir, readBytes = slow.read, writeBytes = sealed::write, deleted = sealed::deleted, scheduler = sch)
+        s.prepare() // the keyboard starts: the read is queued
+        val t = Thread({ sch.runAll() }, "own-read")
+        t.start()
+        assertTrue(slow.entered.await(10, java.util.concurrent.TimeUnit.SECONDS), "the background read started")
+        return Triple(s, slow, t)
+    }
+
+    @Test
+    fun aBackgroundReadThatStartedBeforeAnEditDoesNotUndoIt() {
+        store().first.update { it.withShortcut(omw) }
+        val (s, slow, t) = raceStore()
+        // the background read holds the old file; meanwhile the settings add a word
+        val brb = TextShortcut("brb", "Be right back")
+        s.update { it.withShortcut(brb) }
+        slow.release.countDown()
+        t.join(10_000)
+        assertEquals(listOf(omw, brb), s.now().shortcuts, "the edit stays")
+        assertEquals(listOf(omw, brb), s.read().shortcuts)
+    }
+
+    @Test
+    fun aBackgroundReadThatStartedBeforeDeleteAllDoesNotBringItBack() {
+        store().first.update { it.withShortcut(omw).withWord(OwnWord("Kaon")) }
+        val (s, slow, t) = raceStore()
+        s.clear()
+        slow.release.countDown()
+        t.join(10_000)
+        assertEquals(OwnWords.EMPTY, s.now(), "what the user deleted stays deleted")
+        assertEquals(OwnWords.EMPTY, s.read())
+        assertFalse(file.exists())
     }
 
     @Test

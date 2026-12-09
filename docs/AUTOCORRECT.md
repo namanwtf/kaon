@@ -81,7 +81,9 @@ all at once. The bar's middle slot (and, with auto-correct, what space puts in) 
 
 A shortcut is never auto-corrected into another word. Words you added yourself are never corrected away, in their language
 or in all of them, as a learned word is not. Shortcuts are only offered where the keyboard composes words: never in password,
-email, web address, number or no-suggestion fields, never in a word glued to a token ("#omw") or in code.
+email, web address, number or no-suggestion fields, never in a word glued to a token ("#omw"), at the end of a longer word or
+in code (also with suggestions and auto-correct both off), and never while the phone is locked. Only a space expands one: not
+punctuation, and not the space put in when dictation starts.
 
 ## Privacy
 
