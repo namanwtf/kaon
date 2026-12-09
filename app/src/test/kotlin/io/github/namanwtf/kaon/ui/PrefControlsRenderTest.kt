@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -113,14 +114,20 @@ class PrefControlsRenderTest {
      */
     @Test
     fun everySwitchAndSliderOnAScreenIsInTheRegistry() {
-        var current by mutableStateOf(Route.TYPING)
-        rule.setContent { KaonTheme(theme) { ScreenOf(current, rememberPrefsModel(prefs)) } }
+        var current by mutableStateOf<Route?>(null)
+        // each screen in a composition of its own (nothing of the screen before, its state or its loads, is carried over)
+        rule.setContent { KaonTheme(theme) { current?.let { r -> key(r) { ScreenOf(r, rememberPrefsModel(prefs)) } } } }
         val unregistered = ArrayList<String>()
         assertTrue(controlRoutes.size >= 7, "the routes with controls were not found: $controlRoutes")
         for (route in controlRoutes) {
+            // the settings first, with no screen on: the screen is then drawn once, from them, instead of the screen before
+            // changing under the new settings while it is being replaced
+            current = null
+            rule.waitForIdle()
             prefs.resetAll()
             // switch on every switch that reveals more rows, so that all rows are shown
             for (e in SettingsRegistry.entries) if (e.route == route) prefs.revealFor(e)
+            rule.waitForIdle()
             current = route
             rule.waitForIdle()
             val known = SettingsRegistry.entries.filter { it.route == route }.mapNotNull { e -> e.anchorRes?.let { context.getString(it) } }.toSet()

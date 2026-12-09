@@ -277,6 +277,8 @@ val kaonBenchRequested = gradle.startParameter.taskNames.any { it == "kaonBench"
 tasks.withType<Test>().configureEach {
     // the Robolectric tests load several Android versions into one worker; 512 MB (Gradle's default) ran out in CI
     maxHeapSize = "2g"
+    // a test that fails on CI shows its message, causes and stack in the job log (the reports are not always at hand)
+    testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     if (name == "testDebugUnitTest" && kaonBenchRequested) {
         filter.includeTestsMatching("io.github.namanwtf.kaon.bench.*")
         systemProperty("kaon.bench", "run")
