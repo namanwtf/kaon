@@ -379,6 +379,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val restart = restarting || configRestart
         configRestartPending = false
         inputViewStarted = true
+        InputViewEvents.note("start restarting=$restarting field=${if (field == lastField) "same" else "other"}", started = true)
         // a key held while the input finished (see onFinishInputView): kept when the same field starts again at once, for its
         // lift to type there; any other field abandons it now
         if (heldKeysPending) {
@@ -448,6 +449,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         configRestartPending = false
         carriedShift = null
         inputViewStarted = false
+        InputViewEvents.note("finish finishingInput=$finishingInput", started = false)
         if (finishingInput) dictation.cancel()
         // a key still held is abandoned once this message is done, unless the same field starts again in it: an app that
         // gives its field a new connection (the system finishes the input and starts it again in one go, the keyboard staying
@@ -535,6 +537,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean = chipsDeclared && autofill.onResponse(response)
 
     override fun onWindowHidden() {
+        InputViewEvents.note("window hidden", started = false)
         configRestartPending = false
         carriedShift = null
         inputViewStarted = false

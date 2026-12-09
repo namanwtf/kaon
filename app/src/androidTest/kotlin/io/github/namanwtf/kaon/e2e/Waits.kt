@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Choreographer
+import io.github.namanwtf.kaon.ime.InputViewEvents
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -41,11 +42,15 @@ object Waits {
             val last = read()
             if (last == expected) return
             if (SystemClock.uptimeMillis() >= deadline) {
-                throw AssertionError("$what: expected <$expected> but was <$last> after $timeoutMs ms")
+                throw AssertionError("$what: expected <$expected> but was <$last> after $timeoutMs ms\n${inputViewHistory()}")
             }
             SystemClock.sleep(POLL_MS)
         }
     }
+
+    /** What the keyboard's input view did lately (its starts and ends, with their times), for a failure message. */
+    fun inputViewHistory(): String =
+        "--- the keyboard's input view, newest last (uptime now ${SystemClock.uptimeMillis()}) ---\n" + InputViewEvents.recent()
 
     /**
      * Returns after the app's main thread has drawn [count] more frames. The keyboard re-lays itself out in the frame

@@ -9,6 +9,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.dictation.voiceOffered
+import io.github.namanwtf.kaon.ime.InputViewEvents
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.KeyType
@@ -72,6 +73,16 @@ class KeyboardRobot(
                 since = t
                 null
             } else if (t - since >= STABLE_MS) now else null
+        }
+        // the field settled: its input view started and the system has not finished or started it again for a while (an app
+        // or the system may give the field a new connection just after the keyboard appears; keys touched across that used
+        // to be lost)
+        try {
+            Waits.until("the field's input to settle") {
+                InputViewEvents.started && SystemClock.uptimeMillis() - InputViewEvents.lastAtMs >= SETTLE_MS
+            }
+        } catch (e: AssertionError) {
+            throw AssertionError(e.message + "\n" + Waits.inputViewHistory(), e)
         }
         // the first frames after the window appears are where auto-capitalisation and the layout settle
         Waits.frames(2)
@@ -262,6 +273,9 @@ class KeyboardRobot(
         // KeyboardView.updateMetrics()
         private const val SENTINEL = "z"
         private const val STABLE_MS = 300L
+
+        /** How long the field's input view must have stayed started before a test touches the keys. */
+        private const val SETTLE_MS = 300L
         const val PAD_TOP_DP = 4f
         const val PAD_BOTTOM_DP = 6f
 
