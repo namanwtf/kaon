@@ -380,7 +380,7 @@ class PredictionEngine(
         val sureTaps = if (taps != null && otherZipf < 0f && spells(taps, tapOffset, typedKey) && !inSpatialGuards(typed)) taps else null
         var auto = if (config.autoCorrect) decideAutoCorrect(typed, typedKey, style, typedValid, typedZipf, otherZipf, ranked, atSentenceStart, sureTaps, tapOffset) else null
         // "wont" is a word too ("as was his wont"): after a possessive or "the" it is that word; "won't" stays first on the bar
-        if (auto != null && auto.first.forced && typedKey == "wont" && prevKey != null && prevKey.lowercase(Locale.ROOT) in WONT_AS_NOUN_AFTER) auto = null
+        if (auto != null && auto.first.forced && typedKey == "wont" && prevKey != null && prevKey.lowercase(Locale.ROOT) in MissingApostrophes.WONT_AS_NOUN_AFTER) auto = null
         // the user undid exactly this correction before and kept their spelling: it stays a suggestion, it is not applied again
         if (auto != null && user != null && config.honourReverted && user.isReverted(typedKey, auto.first.toSuggestion(style, auto.second).text)) auto = null
 
@@ -487,28 +487,32 @@ class PredictionEngine(
     /**
      * [p] (a [predict] result for the word it was asked about, or the bar of several languages merged) with "Fix missing
      * apostrophes" ([MissingApostrophes]), for an engine whose language is English or Hinglish; any other returns [p] itself.
+     * [previousWords]: the words of the sentence before the word, oldest first (empty at its start).
      *
      *  * A form that always means a contraction ("dont", "im", "cant"; "lets" at the start of a sentence or after "ok") becomes the
      *    auto-correction, ahead of what the dictionary decided: on Hinglish too, whose dictionary has these forms as words. Not
-     *    when the user taught the typed form as a word of their own, nor (with [PredictionConfig.honourReverted]) when they undid
-     *    exactly this correction before: then it is only offered first.
-     *  * A form that is a common word as typed ("its", "were", "well", "ill") is never replaced: its contraction is offered first.
+     *    when [force] is false (the caller found a reason: a word the user taught a language of the mix), not when the user
+     *    taught the typed form as a word of their own, nor (with [PredictionConfig.honourReverted]) when they undid exactly
+     *    this correction before: then it is only offered first.
+     *  * A form that is a common word as typed ("its", "were", "well", "ill") is never replaced: its contraction is offered first
+     *    ("id" not where [hinglish], nor on a Hinglish engine: "email id").
      *
      * Words in capitals or in mixed case are left alone, as is a word the bar already corrects into something else (except by
      * the first rule). Call it before [withHabits]: the user's own corrections and chat shorthand come after it and win.
      */
-    fun withMissingApostrophes(p: Prediction, previousWord: String?, atSentenceStart: Boolean): Prediction {
-        if (!MissingApostrophes.applies(dictionaries.first().language)) return p
+    fun withMissingApostrophes(p: Prediction, previousWords: List<String>, force: Boolean = true, hinglish: Boolean = false): Prediction {
+        val language = dictionaries.first().language
+        if (!MissingApostrophes.applies(language)) return p
         val typed = p.typed
         if (typed.isEmpty() || typed.any { !Character.isLetter(it) }) return p
         val style = CaseStyle.of(typed)
         if (style != CaseStyle.LOWER && style != CaseStyle.CAPITALISED) return p
         val key = typed.lowercase(Locale.ROOT)
-        val automatic = MissingApostrophes.automatic(key, previousWord, atSentenceStart)
-        val target = automatic ?: MissingApostrophes.AMBIGUOUS[key] ?: return p
+        val automatic = MissingApostrophes.automatic(key, previousWords)
+        val target = automatic ?: MissingApostrophes.offered(key, hinglish || language == MissingApostrophes.HINGLISH) ?: return p
         var text = MissingApostrophes.shown(target)
         if (style == CaseStyle.CAPITALISED) text = text.replaceFirstChar { it.uppercaseChar() }
-        val makeAuto = automatic != null && user?.isLearnedWord(key) != true &&
+        val makeAuto = automatic != null && force && user?.isLearnedWord(key) != true &&
             !(config.honourReverted && user?.isReverted(key, text) == true)
         if (!makeAuto && p.autoCorrect != null) return p
         val first = if (makeAuto) {
@@ -1421,9 +1425,6 @@ class PredictionEngine(
          * normal rule at a tiny cost.)
          */
         private val FORCED_CONTRACTIONS = mapOf("cant" to "can't", "wont" to "won't", "whats" to "what's")
-
-        /** After these, "wont" is the noun ("his wont", "the wont"), so it is not made "won't" by itself. */
-        private val WONT_AS_NOUN_AFTER = setOf("his", "her", "their", "my", "your", "our", "its", "the", "one's")
 
         /**
          * The English contractions that get the small [PredictionConfig.contractionMargin] when typed without the apostrophe.

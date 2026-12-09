@@ -40,7 +40,8 @@ class SwipeDownMotionTest {
 
     @Test
     fun aQuickFlickOfTwoThirdsOfAKeyOrMoreTypesTheSymbolInEverySetup() {
-        // the motion the Gestures page describes: a little more than half a key, quickly, at the shipped sensitivity
+        // the motion the Gestures page describes: about two thirds of a key or more, quickly, at the shipped sensitivity
+        // (the heights are the key's own, as drawn: the rectangle the gesture rules measure)
         for (swipe in listOf(true, false)) for (flickUp in listOf(true, false)) {
             val r = rig(swipe, flickUp, GestureSensitivity.NORMAL)
             for ((heights, ms) in listOf(0.7f to 80L, 1f to 100L, 1.2f to 100L, 1f to 200L, 1.5f to 150L)) {
@@ -59,6 +60,7 @@ class SwipeDownMotionTest {
             val firm = rig(swipe, true, GestureSensitivity.FIRM)
             for ((letter, out) in expected) {
                 assertEquals(out, flick(firm, letter, 1f, 100), "firm: a whole key on $letter")
+                assertEquals(out, flick(firm, letter, 0.8f, 90), "firm: 0.8 of a key on $letter")
                 assertEquals("text:$letter", flick(firm, letter, 0.7f, 80), "firm: 0.7H is a tap on $letter")
             }
         }
@@ -95,7 +97,7 @@ class SwipeDownMotionTest {
     @Test
     fun theGesturesPageSaysHowToDoIt() {
         val summary = GestureRig().context.getString(io.github.namanwtf.kaon.R.string.ui_g_symbols_summary)
-        for (words in listOf("flick it down quickly", "half a key", "1 to 0", "A slow slide types a letter")) {
+        for (words in listOf("flick it down quickly", "two thirds of a key", "Light", "Firm", "1 to 0", "A slow slide types a letter")) {
             kotlin.test.assertTrue(words in summary, "'$words' is not in: $summary")
         }
     }

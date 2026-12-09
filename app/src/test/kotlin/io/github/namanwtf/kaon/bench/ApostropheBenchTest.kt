@@ -11,19 +11,22 @@ import kotlin.test.assertTrue
  * "Fix missing apostrophes" measured off (exactly 0.1.24) and on (the default), with the definitions of the auto-correct part
  * of Kaon Bench: every corpus (English, Hinglish, German, French) typed clean and at the three touch-noise levels, and the
  * simulated person of [HabitsBench] who leaves out 85 % of apostrophes, on the English layout and on the Hinglish layout
- * with English mixed in. Writes build/kaon-bench/apostrophes.md; docs/AUTOCORRECT.md quotes it. Runs with
- * `./gradlew kaonBench` (or KAON_APOSTROPHE_BENCH=1 for this part only).
+ * with English mixed in. Writes build/kaon-bench/apostrophes.md; docs/AUTOCORRECT.md quotes it. `./gradlew kaonBench` runs
+ * the person only (a few seconds); the corpora sweep (about a quarter of an hour) runs only with KAON_APOSTROPHE_BENCH=1,
+ * which also runs this test without the rest of the bench.
  */
 class ApostropheBenchTest {
     @Test fun apostrophes() {
-        assumeTrue("run with ./gradlew kaonBench", System.getProperty("kaon.bench") == "run" || System.getenv("KAON_APOSTROPHE_BENCH") == "1")
+        val sweep = System.getenv("KAON_APOSTROPHE_BENCH") == "1"
+        assumeTrue("run with ./gradlew kaonBench", System.getProperty("kaon.bench") == "run" || sweep)
         val dictionaries = KdicDictionaries(PredictionTestSupport.source)
         val md = StringBuilder()
         val problems = ArrayList<String>()
 
         md.append("Auto-correct on the bench corpora (false corrections / committed WER, %):\n\n")
-        md.append("| corpus | setting | clean | n1 | n2 | n3 |\n|---|---|---|---|---|---|\n")
-        for (c in BenchText.corpora()) {
+        if (!sweep) md.append("(not measured in this run: KAON_APOSTROPHE_BENCH=1 measures it)\n")
+        else md.append("| corpus | setting | clean | n1 | n2 | n3 |\n|---|---|---|---|---|---|\n")
+        for (c in if (sweep) BenchText.corpora() else emptyList()) {
             val results = HashMap<Boolean, List<Typist.Correction>>()
             for (fix in listOf(false, true)) {
                 val typist = Typist(dictionaries, PredictionTestSupport.tempDir(), fixApostrophes = fix)

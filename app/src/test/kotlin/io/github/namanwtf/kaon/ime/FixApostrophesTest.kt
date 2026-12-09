@@ -118,6 +118,15 @@ class FixApostrophesTest {
             assertEquals("chalo let's go ", typed(s, careful, "chalo lets go "), "$s careful=$careful")
             assertEquals("done. let's go ", typed(s, careful, "done. lets go "), "$s careful=$careful")
             assertEquals("Done. Let's go ", typed(s, careful, "Done. Lets go "), "$s careful=$careful")
+            assertEquals("come on let's go ", typed(s, careful, "come on lets go "), "$s careful=$careful")
+            assertEquals("ok so let's go ", typed(s, careful, "ok so lets go "), "$s careful=$careful")
+            assertEquals("hey guys let's go ", typed(s, careful, "hey guys lets go "), "$s careful=$careful")
+            // "on", "so", "ok" or "please" further on in a sentence: the verb, left alone
+            for (t in listOf("Turning it on lets you choose ", "Leaving the light on lets him sleep ", "Doing so lets you skip the queue ",
+                "he said ok lets see ", "the app now lets you ")) {
+                val out = typed(s, careful, t)
+                assertTrue(" lets " in out && "let's" !in out, "$s careful=$careful: \"$t\" gave \"$out\"")
+            }
             // a verb after its subject: left alone, with "let's" first on the bar
             val k = keyboard(s, careful).type("he lets")
             assertEquals("let's", k.bar.getOrNull(1)?.text, "$s careful=$careful: ${k.bar}")
@@ -178,22 +187,109 @@ class FixApostrophesTest {
         }
     }
 
+    /** What the keyboard has learned for [language], all of it: words and their boosts, pairs, corrections, undone ones. */
+    private fun learnt(k: HabitsKeyboard, language: String): List<Int> {
+        val d = k.store.dictionary(language)
+        return listOf(d.wordCount, d.bigramTotal, d.correctionCount, d.revertedCount, d.learnedWords().size)
+    }
+
     @Test
     fun aPrivateFieldLearnsNothing() {
-        val incognito = keyboard(hinglish[0], false)
+        // the same typing in a normal field learns: the words, their pair, the undone fix
+        val normal = keyboard(hinglish[1], false)
+        normal.type("i dont ")
+        normal.logic.onDelete(0)
+        normal.type(" know ")
+        normal.field()
+        assertTrue(learnt(normal, "hi-latn").sum() > 0, "a normal field learns: ${learnt(normal, "hi-latn")}")
+
+        val incognito = keyboard(hinglish[1], false)
         incognito.field(imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING).type("i dont ")
         assertEquals("I don't ", incognito.text)
         incognito.logic.onDelete(0)
-        incognito.type(" ")
-        assertEquals("I dont ", incognito.text)
-        assertFalse(incognito.store.dictionaryNow("hi-latn").isReverted("dont", "don't"), "incognito: the undo is not remembered")
-        assertFalse(incognito.store.dictionaryNow("hi-latn").isLearnedWord("dont"))
+        incognito.type(" know ")
+        assertEquals("I dont know ", incognito.text)
+        incognito.field()
+        for (language in listOf("hi-latn", "en")) {
+            assertEquals(listOf(0, 0, 0, 0, 0), learnt(incognito, language), "incognito: nothing learned or boosted in $language")
+            assertEquals(0f, incognito.store.dictionary(language).boostFor("dont"), language)
+        }
+        assertEquals(emptyList(), incognito.store.learnedWordList())
         assertEquals("I don't ", incognito.field().type("i dont ").text, "a normal field still fixes it")
 
-        val password = keyboard(hinglish[0], false)
+        val password = keyboard(hinglish[1], false)
         password.field(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD).type("i dont ")
         assertEquals("i dont ", password.text, "a password is never corrected")
-        assertFalse(password.store.dictionaryNow("hi-latn").isReverted("dont", "don't"))
-        assertTrue(password.store.dictionaryNow("hi-latn").learnedWords().isEmpty())
+        password.field()
+        for (language in listOf("hi-latn", "en")) assertEquals(listOf(0, 0, 0, 0, 0), learnt(password, language), language)
+    }
+
+    // ---- the mix: the likeliest language decides, and another language's word stays its word ----
+
+    @Test
+    fun anotherLanguagesWordStaysAsIn0124InAMix() {
+        val cases = listOf(
+            Setup("en_qwerty", listOf("en_qwerty", "de_qwertz"), true) to listOf("ich bin im ", "Im Sommer ", "wir sind im Garten "),
+            Setup("en_qwerty", listOf("en_qwerty", "fr_azerty"), true) to listOf("la femme dont ", "Dont il parle "),
+            Setup("hi_latn_qwerty", listOf("hi_latn_qwerty", "en_qwerty", "fr_azerty"), true) to listOf("la femme dont ", "le livre dont "),
+            Setup("en_qwerty", listOf("en_qwerty", "hi_latn_qwerty", "de_qwertz"), true) to listOf("ich bin im ", "Im Sommer "),
+        )
+        for ((s, texts) in cases) for (careful in listOf(false, true)) for (t in texts) {
+            assertEquals(typed(s, careful, t, fix = false), typed(s, careful, t), "$s careful=$careful: \"$t\" as with the setting off")
+        }
+        // on the Hinglish layout the French word itself is kept, as in 0.1.24 (on the English layout 0.1.24 already made "im"
+        // after "ich bin" and "dont" after "la femme" the English contractions, by the layout's own rule; that stays as it was)
+        assertEquals("la femme dont ", typed(cases[2].first, false, "la femme dont "))
+    }
+
+    @Test
+    fun englishAndHinglishMixesStillFixAndOffIsAsIn0124() {
+        val hiEn = hinglish[1]
+        val enHi = english[1]
+        for (careful in listOf(false, true)) {
+            for (s in listOf(hiEn, enHi)) {
+                assertEquals("I don't know ", typed(s, careful, "i dont know "), "$s careful=$careful")
+                assertEquals("mujhe nahi pata but I don't know ", typed(s, careful, "mujhe nahi pata but i dont know "), "$s careful=$careful")
+            }
+            // off: what 0.1.24 typed with each mix
+            val old = mapOf(
+                hiEn to listOf("i dont know " to "I dont know ", "im going home " to "im going home ", "i cant do it " to "I cant do it ",
+                    "lets go " to "lets go ", "its fine " to "its fine ", "mujhe nahi pata but i dont know " to "mujhe nahi pata but I dont know "),
+                enHi to listOf("i dont know " to "I don't know ", "im going home " to "I'm going home ", "i cant do it " to "I can't do it ",
+                    "lets go " to "lets go ", "its fine " to "its fine ", "mujhe nahi pata but i dont know " to "mujhe nahi pata but I don't know "),
+            )
+            for ((s, pairs) in old) for ((input, out) in pairs) {
+                assertEquals(out, typed(s, careful, input, fix = false), "$s careful=$careful off: \"$input\"")
+            }
+        }
+    }
+
+    @Test
+    fun aWordTheUserAddedToAnyLanguageOfTheMixIsNotForced() {
+        for (s in listOf(hinglish[1], english[1])) {
+            val k = keyboard(s, false)
+            // added in Settings for English only ("Your words and shortcuts")
+            k.store.ownWords = { language -> if (language == "en") listOf("dont") else emptyList() }
+            k.store.dictionary("en")
+            k.store.ownWordsChanged()
+            assertTrue(k.store.dictionary("en").isOwnWord("dont"))
+            k.type("i dont")
+            assertEquals("don't", k.bar.getOrNull(1)?.text, "$s: offered first: ${k.bar.map { it.text }}")
+            assertTrue(k.bar.none { it.autoCorrect }, "$s: ${k.bar}")
+            assertEquals("I dont ", k.type(" ").text, "$s")
+        }
+    }
+
+    @Test
+    fun idIsNotPutFirstOnHinglish() {
+        // "email id", "fb id": with Hinglish the setting leaves the bar of "id" as it was (no "I'd" moved first)
+        for (s in hinglish + english[1]) for (t in listOf("my email id", "fb id", "so id")) {
+            val on = keyboard(s, false).type(t)
+            val off = keyboard(s, false, fix = false).type(t)
+            assertEquals(off.bar.map { it.text }, on.bar.map { it.text }, "$s \"$t\"")
+            assertEquals("$t ", on.type(" ").text, "$s")
+        }
+        // English alone offers it first
+        assertEquals("I'd", keyboard(english[0], false).type("so id").bar.getOrNull(1)?.text)
     }
 }

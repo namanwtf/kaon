@@ -85,21 +85,24 @@ There is no separate "older, more sensitive flick up" switch any more: Normal is
 Swipe down (type the key's number or symbol) works in every setup: swipe typing on or off, flick up on or off, every
 sensitivity, every row, and with the number hints on the keys hidden (it does not read the drawing; a key without a hint
 takes the character at the same place of the symbols page). What makes it feel unreliable is the motion, which is a flick
-and not a slide. Measured on a phone (`SwipeDownMotionTest`, 411 dp wide at 420 dpi, letter keys about 47 dp high, rows
-52 dp apart):
+and not a slide.
+
+The distances are in key heights, and a key height here is the height of the key itself as drawn (the key's rectangle,
+`KeyTouch.bounds`, without the gap between rows; `GestureClassifier`: `0.6 x key height / sensitivity`, never below 1.5 x the
+tap slop of 0.3 key heights, nor below 24 dp / sensitivity). It grows with *Key height*. Measured on a phone
+(`SwipeDownMotionTest`, 411 dp wide at 420 dpi, keys about 47 dp high):
 
 | | Normal (shipped) | Light | Firm |
 |---|---|---|---|
-| distance down | at least 0.6 of a row (31 dp, about 5 mm: two thirds of a key) | 0.48 of a row (25 dp, about half a key) | 0.75 of a row (39 dp, most of a key) |
+| distance down | at least 0.6 of the key height (28 dp, about 4.5 mm); two thirds of a key is sure | 0.48 of the key height by the rule; on the test phone half a key was not yet enough, 0.6 was | 0.75 of the key height (35 dp); 0.7 is a tap, a whole key is sure |
 | speed | that distance within 250 ms of touching the key | same | same |
 | lift | within 500 ms of touching | same | same |
 | direction | straight down, at most about 33 degrees off the vertical, straightness at least 0.75 | same | same |
 | end | not slid back: the lift at least 80 % of the farthest point | same | same |
 
-So: put the finger on the key and flick it down quickly, a little more than half a key. Half a key or less is a tap and
-types the letter; a slide that takes 400 ms types the letter (or, with swipe typing on, the key it ends on). The distance is
-measured in rows (the row pitch, 52 dp at 100 % key height), so it grows with *Key height*. The Gestures page says this
-under *Swipe down for symbols*.
+So: put the finger on the key and flick it down quickly, about two thirds of a key at Normal. Half a key or less is a tap and
+types the letter; a slide that takes 400 ms types the letter (or, with swipe typing on, the key it ends on). The Gestures page
+says this under *Swipe down for symbols*, for all three sensitivities.
 
 ## Long flick up (0.1.7)
 

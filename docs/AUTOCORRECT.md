@@ -102,19 +102,32 @@ What the setting does:
 * **Always fixed on space**: dont, cant, wont, didnt, doesnt, isnt, arent, wasnt, werent, havent, hasnt, hadnt, couldnt,
   wouldnt, shouldnt, im, ive, youre, youve, youll, theyre, theyve, thats, whats, wouldve, shouldve, couldve ("i" is "I" as
   before). "wont" after "his", "her", "the" and the like is the noun and stays.
-* **"lets"** becomes "let's" only at the start of a sentence or after a word that asks ("ok", "so", "yeah", "please", "come
-  on", "chalo", "acha", "haan" ...). "he lets him" stays, with "let's" first on the bar.
+* **"lets"** becomes "let's" only at the start of a sentence, after "hey", "guys", "chalo", "acha", "haan" and the like
+  anywhere, or after "ok", "so", "yeah", "please", "come on" and the like when they start the sentence ("ok so lets go").
+  "he lets him", "Turning it on lets you choose", "Doing so lets you skip the queue" stay, with "let's" first on the bar. A
+  new line counts as the start of a sentence, a line of a list too ("lets" there becomes "let's"): the keyboard cannot
+  tell them apart, and accepts that.
 * **Words that are words**: its, were, well, ill, id, hell, shell, wed are never replaced; the contraction is the first
-  suggestion on the bar (the middle slot), one tap away. The dictionaries' word pairs hold no contractions (they are built
+  suggestion on the bar (the middle slot), one tap away. "id" is left alone where Hinglish is the layout or one of the mix
+  ("email id", "fb id"). The dictionaries' word pairs hold no contractions (they are built
   from text split at apostrophes), so they cannot tell "were here" from "we're here", and the word that would tell is not
   typed yet when space decides.
 * Hinglish words (kya, hai, nahi), chat shorthand (u, ur, pls) and the other corrections (teh, recieve, adn on English) are
   unchanged. French, Italian and Dutch apostrophes and German "im" are unchanged: the rule follows the layout's language.
+* **Several languages at once**: the rule acts only while the sentence is most likely English or Hinglish, and not when
+  another language of the mix (German, French, ...) has the typed word and is likely: at the start of a sentence, or with
+  at least half the share of the likeliest language. There the keyboard does exactly what 0.1.24 did: "ich bin im", "Im
+  Sommer" and "la femme dont" with English mixed in. So with a third language that has the word ("dont" with French on), a
+  sentence that starts with "dont" is left as 0.1.24 left it. A word you added yourself to any language of the mix is only
+  offered its contraction, never changed.
+* **Swiped words** are not changed: swipe typing puts in a whole word from the dictionary, and this rule acts only on space
+  after typed letters.
 * **Undo and learning**: backspace straight after the fix puts the word back, and with *Learn from your corrections* (or
   *Careful auto-correct*) it is not fixed again, as for every correction. A word you added yourself is never fixed. In
   password fields nothing is corrected; in incognito fields the fix happens but nothing is learned or remembered.
 
-Kaon Bench (`ApostropheBenchTest`, build/kaon-bench/apostrophes.md), off (0.1.24) and on:
+Kaon Bench (`ApostropheBenchTest`, build/kaon-bench/apostrophes.md), off (0.1.24) and on; `./gradlew kaonBench` measures the
+person below, and the corpora sweep runs with `KAON_APOSTROPHE_BENCH=1`:
 
 The person of the typing-habits bench who leaves out 85 % of apostrophes (habits_eval_en.txt, n1 touch noise):
 
