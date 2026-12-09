@@ -1,0 +1,42 @@
+# English and French mixed in one message, everyday chat. Written for Kaon, CC0 1.0.
+# Tuning set of the mixed-language bench (the evaluation set is mixed_fr_eval.txt, written separately). One message per line.
+on se voit ce soir, I will bring the wine
+the meeting is at ten, ne sois pas en retard
+je suis tellement fatigué, long day at work
+can you buy du pain on your way
+c'est la vie, we will try again tomorrow
+my boss is being so pénible today
+tu viens à la soirée, everyone will be there
+I love this café, le croissant est parfait
+merci beaucoup for the gift
+the train is late encore une fois
+on mange où ce soir
+I miss you, tu me manques
+the weather is horrible, il pleut tout le temps
+je ne sais pas what to wear
+let us go to the cinéma tonight
+my sister lives à Paris now
+bonne nuit, sleep well
+the kids are à l'école until four
+I forgot mon téléphone at home
+ça va, and you
+we need to talk about les vacances
+the cheese was délicieux
+il fait trop chaud today
+can you call me quand tu arrives
+the party was super sympa
+je t'appelle later, I am driving
+my French is not très bon
+the museum is fermé on Mondays
+I bought une nouvelle robe
+see you demain at the gare
+the dog is sleeping sur le canapé
+attends, I am coming
+the dinner was magnifique, thank you
+I have so much travail this week
+on y va, it is getting late
+my mom says bonjour
+the test was difficile but okay
+pas de problème, I can wait
+the flowers are très jolies
+bon week-end, have fun

@@ -16,6 +16,10 @@ import io.github.namanwtf.kaon.ime.SuggestionRequest
 import io.github.namanwtf.kaon.ime.UserDictionaryStore
 import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
 import io.github.namanwtf.kaon.keyboard.touch.WordTaps
+import io.github.namanwtf.kaon.gesture.NoFlickWords
+import io.github.namanwtf.kaon.ime.KdicFlickPredictor
+import io.github.namanwtf.kaon.prediction.KdicDictionary
+import io.github.namanwtf.kaon.prediction.MixConfig
 import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import java.io.File
@@ -42,7 +46,24 @@ class Typist(
     private val shorthand: Boolean = KaonPrefs.Defaults.CHAT_SHORTHAND,
     /** "Learn from your corrections" (on by default; each sentence starts with nothing learned, so only undone corrections count). */
     private val corrections: Boolean = KaonPrefs.Defaults.LEARN_CORRECTIONS,
+    /** "Type in several languages at once" (only matters for a corpus with more than one language switched on). */
+    private val mix: Boolean = KaonPrefs.Defaults.MIX_LANGUAGES,
+    /** The tuning of the language mix (as shipped by default; the mixed bench's tuning tries others). */
+    private val mixConfig: MixConfig = MixConfig(),
+    /**
+     * Also ask what the keyboard asks on every key besides the bar: the flick-up words (with the sentence's language) and the
+     * emoji question ([SuggestionProvider.isOtherLanguageWord]), and time each key whole ([keyNanos]). The bar is the same.
+     */
+    private val wholeKey: Boolean = false,
 ) {
+    /** CPU time of each key while [timing] is on and [wholeKey] asked for it: the typing logic, the bar, flick words, emoji. */
+    val keyNanos = ArrayList<Long>()
+
+    /** The flick-up words, kept from field to field as the keyboard keeps them (its engines are built once). */
+    private val flick: KdicFlickPredictor? by lazy {
+        if (wholeKey) KdicFlickPredictor(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), NoFlickWords) else null
+    }
+
     /** The keyboard each layout is typed on, laid out once. */
     private val boards = HashMap<String, TouchModel.Board>()
     fun board(layoutId: String): TouchModel.Board = boards.getOrPut(layoutId) { TouchModel.Board(layoutId) }
@@ -69,12 +90,18 @@ class Typist(
     private val debug = System.getProperty("kaon.benchDebug") == "true"
 
     /** A field with the keyboard up on [layoutId], as the service sets it up for a plain text field with sentence capitals. */
-    inner class Field(layoutId: String, locale: String) {
+    inner class Field(layoutId: String, locale: String, enabled: List<String> = listOf(layoutId)) {
+        constructor(corpus: BenchCorpus) : this(corpus.layoutId, corpus.locale, corpus.enabled)
+
         val editor = FakeTextEditor()
-        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config))
+        private val provider = Timed(KdicSuggestionProvider(dictionaries, UserDictionaryStore(learnedDir, PredictionTestSupport.ManualScheduler(), 30_000L), config = config, mixConfig = mixConfig))
         private val listener = object : InputLogic.Listener {
             override fun onSuggestions(candidates: List<Candidate>) {}
             override fun onAutoShift(shift: AutoShift) {}
+            override fun onEmojiContext(word: String, completed: Boolean, startsSentence: Boolean, sentence: List<String>) {
+                // what the service asks before it looks up emoji for the word
+                if (word.isNotEmpty()) provider.isOtherLanguageWord(word, sentence, layoutId, completed)
+            }
         }
         val logic = InputLogic(provider, listener) { clockMs }
 
@@ -90,10 +117,17 @@ class Typist(
             logic.config.spatialCorrection = spatial
             logic.config.chatShorthand = shorthand
             logic.config.learnCorrections = corrections
+            logic.config.mixLanguages = mix
+            flick?.let { f ->
+                f.setLanguageHint { provider.currentLanguage() }
+                logic.flickPredictor = f
+                logic.config.flickWords = true
+                logic.config.emojiContext = true
+            }
             logic.languageId = layoutId
             logic.locale = locale
-            logic.enabledLanguages = listOf(layoutId)
-            provider.onEnabledLanguages(listOf(layoutId))
+            logic.enabledLanguages = enabled
+            provider.onEnabledLanguages(enabled)
             provider.onCarefulCorrection(false)
             provider.onWordsWanted(true)
             provider.onLetterKeys(SwipeTestSupport.geometry(layoutId).first)
@@ -107,7 +141,7 @@ class Typist(
             val k = if (c.isLetter()) board.keyOf(c.lowercaseChar().toString()) else -1
             if (k >= 0) tap(c, k, board.g.centerX(k), board.g.centerY(k)) else {
                 clockMs += 180
-                if (c == ' ') logic.onSpace() else logic.onText(c.toString())
+                timed { if (c == ' ') logic.onSpace() else logic.onText(c.toString()) }
             }
         }
 
@@ -115,7 +149,17 @@ class Typist(
         fun tap(c: Char, k: Int, x: Float, y: Float) {
             clockMs += 180
             taps.onTap(k, x, y, board.g, board.layout)
-            logic.onText(c.toString())
+            timed { logic.onText(c.toString()) }
+        }
+
+        /** The first key of a field builds its engines (the keyboard does that when the field starts): not counted. */
+        private var keys = 0
+
+        private inline fun timed(key: () -> Unit) {
+            if (!timing || !wholeKey || keys++ == 0) return key()
+            val t0 = now()
+            key()
+            keyNanos += now() - t0
         }
 
         val bar: List<Candidate> get() = logic.currentCandidates
@@ -143,7 +187,7 @@ class Typist(
     fun predict(corpus: BenchCorpus): Prediction {
         val p = Prediction()
         for (s in corpus.sentences) {
-            val f = Field(corpus.layoutId, corpus.locale)
+            val f = Field(corpus)
             val words = BenchText.words(s).associateBy { it.start }
             var current: BenchText.Word? = null
             var first = true
@@ -195,7 +239,7 @@ class Typist(
     fun savings(corpus: BenchCorpus): Savings {
         val r = Savings()
         for (s in corpus.sentences) {
-            val f = Field(corpus.layoutId, corpus.locale)
+            val f = Field(corpus)
             val words = BenchText.words(s)
             r.sentences++
             r.keystrokesFull += s.length
@@ -231,6 +275,11 @@ class Typist(
         return r
     }
 
+    private val unkept = HashMap<String, KdicDictionary?>()
+
+    /** The dictionary of another switched-on layout, read for the bench's own checks only. */
+    private fun other(layoutId: String): KdicDictionary? = unkept.getOrPut(KdicDictionaries.languageOf(layoutId)) { dictionaries.readUnkept(layoutId) }
+
     /** Text compared without case and without the spaces before punctuation (French spacing, the auto space at the end). */
     private fun loose(t: String) = t.lowercase().replace(Regex("\\s+([.,!?;:])"), "$1").replace(Regex("\\s+"), " ").trim()
 
@@ -261,9 +310,11 @@ class Typist(
         val r = Correction()
         val board = board(corpus.layoutId)
         val dict = dictionaries.get(corpus.layoutId) ?: error("no dictionary for ${corpus.layoutId}")
+        // a typed word is valid when it is a word of any language switched on (read apart, so what the keyboard holds stays)
+        val valid = listOf(dict) + corpus.enabled.drop(1).mapNotNull { other(it) }
         val rnd = Random(seed)
         for (s in corpus.sentences) {
-            val f = Field(corpus.layoutId, corpus.locale)
+            val f = Field(corpus)
             val typed = StringBuilder(s.length)
             for (c in s) {
                 var t = c
@@ -301,7 +352,7 @@ class Typist(
                 if (!okTyped && okOut) r.fixed++
                 if (okTyped && !okOut) r.broken++
                 if (!okTyped && !okOut && !BenchText.same(out[j], got[j])) r.changedToOtherWrong++
-                if (dict.contains(got[j].lowercase(dict.locale))) {
+                if (valid.any { d -> d.contains(got[j].lowercase(d.locale)) }) {
                     r.typedValid++
                     if (BenchText.same(out[j], got[j])) r.typedValidKept++
                     if (!okTyped) r.realWordErrors++

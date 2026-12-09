@@ -77,11 +77,38 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         text.replace(start, end, with.toString())
     }
 
+    /** The field's length limit (an InputFilter.LengthFilter): text put in is cut to what fits. */
+    var maxLength = Int.MAX_VALUE
+
+    /** True models an InputFilter that refuses to delete: text replaced by nothing stays. */
+    var refusesDeletion = false
+
+    /** The field's own change to text put in (a TextWatcher that reformats it), or null. */
+    var transform: ((String) -> String)? = null
+
+    /** True makes the next commit fail with an exception (a field whose connection breaks partway). */
+    var failNextCommit = false
+
     override fun commitText(text: CharSequence) {
         calls += "commit"
+        if (failNextCommit) {
+            failNextCommit = false
+            throw IllegalStateException("the field went away")
+        }
         val (s, e) = if (compStart >= 0) compStart to compEnd else selStart to selEnd
-        replaceRegion(s, e, text)
-        selStart = s + text.length
+        var put = transform?.invoke(text.toString()) ?: text.toString()
+        val room = maxLength - (this.text.length - (e - s))
+        if (put.length > room) put = put.substring(0, maxOf(0, room))
+        if (refusesDeletion && put.isEmpty() && e > s) {
+            // a filter that keeps the text: nothing changes, the caret goes after it
+            selStart = e
+            selEnd = e
+            compStart = -1
+            compEnd = -1
+            return
+        }
+        replaceRegion(s, e, put)
+        selStart = s + put.length
         selEnd = selStart
         compStart = -1
         compEnd = -1
@@ -153,10 +180,12 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         deletes++
         val s = maxOf(0, selStart - before)
         val e = minOf(text.length, selEnd + after)
+        val width = selEnd - selStart
         text.delete(selEnd, e)
         text.delete(s, selStart)
+        // as BaseInputConnection: the selection stays, moved back by what went before it
         selStart = s
-        selEnd = s
+        selEnd = s + width
     }
 
     /** True models a field whose backspace takes a whole cluster (a vowel sign with its letter), unlike Android's own fields. */
@@ -261,12 +290,21 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
 
     override fun confirmSelection(start: Int, end: Int): Boolean = selStart == start && selEnd == end
 
+    /** True models BaseInputConnection, whose setSelection keeps a composing span (by default the fake ends it). */
+    var keepsComposingOnSetSelection = false
+
+    /** The app marks [start]..[end] as composing itself (a span the keyboard did not make). */
+    fun appComposes(start: Int, end: Int) {
+        compStart = start
+        compEnd = end
+    }
+
     override fun setSelection(start: Int, end: Int): Boolean {
         if (ignoresSetSelection) return true
         if (!setSelectionWorks) return false
         // as BaseInputConnection: a selection outside the text is answered yes and does nothing; the ends in either order
         if (start < 0 || end < 0 || start > text.length || end > text.length) return true
-        finishComposingText()
+        if (!keepsComposingOnSetSelection) finishComposingText()
         selStart = minOf(start, end)
         selEnd = maxOf(start, end)
         selectionsSet += selStart to selEnd

@@ -1,5 +1,76 @@
 # Changelog
 
+## 0.1.19
+
+Type in several languages at once without switching the keyboard, and two more Undo safety checks. Everything that worked in
+0.1.18 still works, and the new default has a setting that brings back the 0.1.18 behaviour. As before, nothing here has been
+tried on a real phone yet; it is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
+
+### Changed (new default)
+
+- **Type in several languages at once.** If you have two or more languages of the same alphabet switched on (for example
+  English and Hinglish, or English and Spanish), Kaon now suggests and corrects the words of all of them, whichever layout is
+  on screen: "kal meeting hai at 5" on the English layout no longer turns "hai" into "hi". Up to three languages; the space
+  bar shows which ones are mixed ("English · Hinglish").
+  - When two languages offer words that are close, both go on the bar and neither is applied for you.
+  - Your own shorthand stays: "toh" and "theek" are not corrected into English, and "mjhe" is only expanded when you pick it.
+  - **German joins only once you type it**: about ten German words typed on the German layout. Until then English typing is
+    exactly as before, because many German words are one key away from English ones ("habe" for "have").
+  - Measured on English typos one key from a word of the other language: with Hinglish, Spanish, French or Italian also on,
+    1.0 to 1.6 % of English fixes are left as typed (they are real words of the other language). With one language switched
+    on nothing changes.
+  - Suggestions take about 0.6 ms per key instead of 0.3 ms with two languages mixed. No extra background work, no network.
+  - Forget removes a word from every language of the mix it was learned into; nothing is learned in incognito or password
+    fields.
+  - Setting: Settings, Languages and layouts, **Type in several languages at once**. Off is exactly 0.1.18.
+
+### Fixed
+
+- Undo is now stricter when an undo of several steps cannot be finished: what it already put back is taken away only if it
+  is exactly as Undo left it and the text after it is unchanged, so no character of yours is lost and nothing is put in
+  twice, even in fields with a length limit or that refuse a deletion. If it stops halfway, nothing stays selected.
+
+Details: [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md), [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### Known limits
+
+- With several languages mixed, a typo that is also a real word of another language of the mix stays as you typed it; the
+  bar offers the fix.
+- How it feels on your phone still needs your phone.
+
+## 0.1.18
+
+Text shortcuts and your own words, and a fix for Undo. Everything that worked in 0.1.17 still works, and each new feature
+has a setting that brings back the 0.1.17 behaviour. As before, nothing here has been tried on a real phone yet; it is checked
+by unit tests and by the emulators in CI.
+
+### Fixed
+
+- **Undo never replaces the wrong text.** In 0.1.17, in an app that marks part of its own text as being typed, Undo could
+  replace that marked text instead of what it was undoing. Undo now ends that marking first. It also never leaves an undo
+  half done: if a later step cannot be checked, the steps already taken are put back, and they are put back only if they are
+  exactly as Undo left them, so a field that shortens or reformats text never loses your own characters.
+- Undo no longer goes grey after you select a word right where you stopped typing.
+
+### New
+
+- **Your words and shortcuts** (Settings, Typing). Add words of your own, which are never corrected away, and text shortcuts
+  such as "omw" for "On my way!", for one language or for all of them.
+  - Typing a shortcut offers its text in the middle of the bar. **Offer your shortcuts** is on; off, no shortcut is offered.
+  - **Expand shortcuts with space** (off by default): space puts the text in, and backspace straight after brings the
+    shortcut back. Never in password, email or web address fields.
+  - Kept encrypted on the phone, included in **Export learned words**, never used in password fields, and they work in
+    incognito fields without anything being learned.
+  - Turkish and Azeri shortcuts follow their own capital letters (I and ı, İ and i).
+- **Autofill chips on the bar** are built but switched off in this version: Android's own autofill list under a field works
+  exactly as before. They may come in a later version.
+
+Details: [docs/AUTOCORRECT.md](docs/AUTOCORRECT.md), [docs/PRIVACY.md](docs/PRIVACY.md), [docs/SETTINGS.md](docs/SETTINGS.md).
+
+### Known limits
+
+- How it feels on your phone still needs your phone.
+
 ## 0.1.17
 
 Editing tools: undo and redo, keys for moving the cursor and selecting text, selecting with the space-bar trackpad, and a

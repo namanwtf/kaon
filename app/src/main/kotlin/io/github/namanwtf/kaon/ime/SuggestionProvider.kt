@@ -18,6 +18,9 @@ enum class CandidateKind {
 
     /** A learned email address, phone number or postal address ([PersonalChips]); never from the provider. */
     PERSONAL,
+
+    /** The expansion of one of the user's text shortcuts ([ShortcutOffers]); never from the provider. */
+    SHORTCUT,
 }
 
 /**
@@ -32,7 +35,9 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  * What the keyboard asks the prediction engine.
  *
  * @property composing the word being typed (empty between words: then next-word predictions are wanted)
- * @property previousWords up to two words typed before, oldest first, lower or mixed case as typed
+ * @property previousWords the words typed before in the same sentence, oldest first, lower or mixed case as typed: up to two,
+ *   or up to six with [mixLanguages] (they tell which language the sentence is in); never part of a word cut off by the
+ *   text the field gave
  * @property languageId layout id such as "en_qwerty", so the provider can pick a dictionary
  * @property locale BCP-47 tag such as "en-US"
  * @property maxResults how many candidates fit in the strip (3)
@@ -48,6 +53,9 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  *   another word and its full forms are offered. False is 0.1.10
  * @property learnCorrections "Learn from your corrections" is on (and the field is not one for names or personal details): the
  *   corrections the user taught by fixing words by hand are made, and undone corrections are remembered. False is 0.1.10
+ * @property mixLanguages "Type in several languages at once" is on: the words of the other enabled languages of the same
+ *   alphabet are suggested, corrected and predicted as well, chosen per word from the sentence (docs/MULTILANGUAGE.md).
+ *   False is 0.1.13
  */
 data class SuggestionRequest(
     val composing: String,
@@ -63,6 +71,7 @@ data class SuggestionRequest(
     val spatial: Boolean = false,
     val shorthand: Boolean = false,
     val learnCorrections: Boolean = false,
+    val mixLanguages: Boolean = false,
 )
 
 /**
@@ -183,6 +192,30 @@ interface SuggestionProvider {
      * yet. "Learn how you type" learns only from such words, so a slip left in the text teaches nothing.
      */
     fun knowsWord(word: String, languageId: String): Boolean = false
+
+    /**
+     * With "Type in several languages at once" ([SuggestionRequest.mixLanguages]): the language (a dictionary code such as
+     * "fr") the sentence is in at the cursor, as the last request judged it from the words before it. Null when only one
+     * language is typed (the setting off, or no other language to mix): the layout's.
+     */
+    fun currentLanguage(): String? = null
+
+    /**
+     * With "Type in several languages at once": true when [word] (after [previousWords] in its sentence) is judged a word of
+     * another language than the layout's ([languageId]), so that what only the layout's language knows (its emoji words) is not
+     * offered for it. A word not [finished] yet is in the sentence's language ([currentLanguage]); a finished one is judged by
+     * itself too. Always false when the setting is off.
+     */
+    fun isOtherLanguageWord(word: String, previousWords: List<String>, languageId: String, finished: Boolean = true): Boolean = false
+
+    /**
+     * The languages (dictionary codes) typed at once with [languageId]'s now, in the user's order: empty unless "Type in
+     * several languages at once" is on and their dictionaries are in. What the space bar names.
+     */
+    fun mixPartners(languageId: String): List<String> = emptyList()
+
+    /** "Type in several languages at once" for the field that starts ([SuggestionRequest.mixLanguages] says it per request). */
+    fun onMixLanguages(on: Boolean) {}
 
     /** The letter keys of the layout on screen changed; providers use their positions to tell likely slips from unlikely ones. */
     fun onLetterKeys(geometry: LetterKeyGeometry) {}

@@ -64,7 +64,7 @@ import io.github.namanwtf.kaon.ui.state.SettingGroups
 import io.github.namanwtf.kaon.ui.state.UiThemeSpec
 
 @Composable
-fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
+fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () -> Unit) {
     SettingsScaffold(stringResource(R.string.ui_typing_title), onBack) {
         SectionTitle(stringResource(R.string.ui_typing_section_help))
         SettingsGroup {
@@ -80,12 +80,22 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_next_word_data, KaonPrefs::nextWordLanguageData, summary = R.string.ui_next_word_data_summary, enabled = model.read { suggestions })
             RowDivider()
+            // the autofill chips on the bar: Android 11 and later only (the system asks the keyboard for them from then on), and
+            // only in a build that declares them (R.bool.kaon_inline_autofill)
+            if (io.github.namanwtf.kaon.ime.autofill.InlineAutofill.declared(androidx.compose.ui.platform.LocalContext.current)) {
+                PrefSwitchRow(model, R.string.ui_inline_autofill, KaonPrefs::inlineAutofill, summary = R.string.ui_inline_autofill_summary)
+                RowDivider()
+            }
             PrefSwitchRow(model, R.string.ui_double_space, KaonPrefs::doubleSpacePeriod, summary = R.string.ui_double_space_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_smart_punct, KaonPrefs::smartPunctuation, summary = R.string.ui_smart_punct_summary)
         }
         SectionTitle(stringResource(R.string.ui_learning_section))
         SettingsGroup { LearningRows(model) }
+        // the words and shortcuts the user adds by hand: their own screen (a list, an editor), linked from here
+        SettingsGroup {
+            ActionRow(title = stringResource(R.string.ui_own_title), summary = stringResource(R.string.ui_own_open_summary), onClick = onOpenOwnWords)
+        }
         SectionTitle(stringResource(R.string.ui_typing_section_keys))
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_number_row, KaonPrefs::numberRow, summary = R.string.ui_number_row_summary)

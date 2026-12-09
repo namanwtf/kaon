@@ -94,6 +94,7 @@ class PrefControlsRenderTest {
                 )
                 Route.STATS -> StatsScreen(TypingStats.UNATTACHED, NoLearnedData) {}
                 Route.LEARNED_WORDS -> LearnedWordsScreen(NoLearnedData) {}
+                Route.OWN_WORDS -> io.github.namanwtf.kaon.ui.screens.OwnWordsScreen(model, NoLearnedData) {}
                 Route.UPDATES -> UpdatesScreen(NoUpdates, "1", {}, {})
                 Route.ABOUT -> AboutScreen("1", {}, {}, {}) {}
                 else -> error("$route holds no preference controls: add it to ScreenOf in PrefControlsRenderTest")
@@ -140,7 +141,7 @@ class PrefControlsRenderTest {
             KaonTheme(theme) { ScreenOf(current.route, rememberPrefsModel(prefs)) }
         }
         val missing = ArrayList<String>()
-        for (c in PREF_CONTROLS) {
+        for (c in offeredControls(context)) {
             prefs.resetAll()
             c.setUp(prefs)
             current = c
@@ -166,6 +167,7 @@ class PrefControlsRenderTest {
         val missing = ArrayList<String>()
         for (e in SettingsRegistry.entries) {
             val res = e.anchorRes ?: continue
+            if (!offeredByThisBuild(e, context)) continue
             if (e.route == Route.LANGUAGES && e.kind == SettingEntry.Kind.SETTING && e.id != "languages.in_use") continue
             prefs.resetAll()
             prefs.revealFor(e)
@@ -206,7 +208,7 @@ class PrefControlsRenderTest {
         rule.setContent { KaonTheme(theme) { ScreenOf(current.route, rememberPrefsModel(prefs), closed) } }
         val wrong = ArrayList<String>()
         for (e in SettingsRegistry.entries) {
-            if (e.kind == SettingEntry.Kind.PAGE || e.route == Route.LANGUAGES) continue
+            if (e.kind == SettingEntry.Kind.PAGE || e.route == Route.LANGUAGES || !offeredByThisBuild(e, context)) continue
             prefs.resetAll()
             prefs.revealFor(e)
             current = e
@@ -230,7 +232,7 @@ class PrefControlsRenderTest {
         }
         val deaf = ArrayList<String>()
         for (e in SettingsRegistry.entries) {
-            if (e.kind == SettingEntry.Kind.PAGE) continue
+            if (e.kind == SettingEntry.Kind.PAGE || !offeredByThisBuild(e, context)) continue
             if (e.route == Route.LANGUAGES && e.id != "languages.in_use") continue
             prefs.resetAll()
             prefs.revealFor(e)

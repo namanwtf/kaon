@@ -9,6 +9,7 @@ import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.personal.PersonalDetailsStore
+import io.github.namanwtf.kaon.shortcuts.OwnWordsStore
 import io.github.namanwtf.kaon.vault.Vault
 import java.io.File
 
@@ -67,7 +68,14 @@ object KaonPrediction {
             it.correctionCheck = { language -> importCheck(words, language, KaonPrefs.from(app).enabledLayouts) }
             // every plain file of 0.1.8 goes sealed now, on the key's background thread (also a language no longer enabled)
             it.migratePlainFiles(io.github.namanwtf.kaon.vault.EnvelopeSealer::runInBackground)
+            // the words the user added by hand count as learned words that never fade (kept in a file of their own)
+            val own = ownWords(app)
+            it.ownWords = { language -> own.now().wordsFor(language) }
+            own.listeners += Runnable { it.ownWordsChanged() }
         }
+
+    /** The user's own words and text shortcuts (Settings, "Your words and shortcuts"), in the same folder, sealed. */
+    fun ownWords(context: Context): OwnWordsStore = OwnWordsStore.get(context)
 
     /**
      * How the pairs of [language] in an imported backup are checked: against its dictionary and those of the other [enabled]
@@ -88,7 +96,7 @@ object KaonPrediction {
         personal ?: PersonalDetailsStore(File(context.applicationContext.filesDir, "learned"), Vault.sealer(context)).also { personal = it }
 
     /** What the settings screen binds its "clear / export / import learned words" actions to. */
-    fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context), personalDetails(context))
+    fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context), personalDetails(context), ownWords(context))
 
     /** The same actions in the form the settings screen takes (see `KaonUiHooks.learnedData`). */
     fun settingsLearnedData(context: Context): io.github.namanwtf.kaon.ui.state.LearnedDataActions =

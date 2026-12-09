@@ -112,6 +112,9 @@ class InputLogic(
 
         /** "Learn from your corrections" (`KaonPrefs.Keys.LEARN_CORRECTIONS`): off gives the behaviour of 0.1.10. */
         var learnCorrections = false
+
+        /** "Type in several languages at once" (`KaonPrefs.Keys.MIX_LANGUAGES`): off gives the behaviour of 0.1.13. */
+        var mixLanguages = false
     }
 
     /** Where the flick-up words come from; null = none. */
@@ -125,6 +128,9 @@ class InputLogic(
 
     /** Learned email addresses, phone numbers and postal addresses: learned and offered in matching fields ([PersonalChips]); null = none. */
     var personal: PersonalChips? = null
+
+    /** The user's text shortcuts, offered on the bar and (when asked) expanded on space ([ShortcutOffers]); null = none. */
+    var shortcuts: ShortcutOffers? = null
 
     val config = Config()
     var languageId: String = "en_qwerty"
@@ -151,8 +157,8 @@ class InputLogic(
     private var composingGeneration = 0
     private var candidates: List<Candidate> = emptyList()
 
-    /** The last word the user auto-corrected, while backspace can still undo it. */
-    private class AutoCorrection(val typed: String, val corrected: String, val separator: String)
+    /** The last word the user auto-corrected (or [shortcut]: a shortcut expanded on space), while backspace can still undo it. */
+    private class AutoCorrection(val typed: String, val corrected: String, val separator: String, val shortcut: Boolean = false)
     private var lastAutoCorrect: AutoCorrection? = null
 
     /** The last word committed by a swipe (with its trailing space), while backspace can still remove it and the strip can swap it. */
@@ -267,6 +273,8 @@ class InputLogic(
 
     val isComposing: Boolean get() = composing.isNotEmpty()
     val composingText: String get() = composing.toString()
+    /** The length of the word being typed, in chars (no allocation, unlike [composingText]). */
+    val composingLength: Int get() = composing.length
     val currentCandidates: List<Candidate> get() = candidates
     val incognito: Boolean get() = profile.incognito || config.incognitoForce
 
@@ -307,6 +315,7 @@ class InputLogic(
         this.profile = profile
         if (!sameField) personal?.start(profile, { learns }, edits)
         provider.onCarefulCorrection(config.carefulCorrection)
+        provider.onMixLanguages(config.mixLanguages)
         provider.onWordsWanted(config.suggestions)
         provider.onEnabledLanguages(enabledLanguages)
         provider.onInputStarted(languageId, !learns)
@@ -419,7 +428,8 @@ class InputLogic(
             val joins = closes || text == "-"
             if (config.smartPunctuation && smartText && spaceAutoInserted && joins && ed.textBefore(1).lastOrNull() == ' ') {
                 // French keeps the space before ! ? ; : (as when the space was typed); the next word still gets one after it
-                if (!TextUtil.keepsSpaceBefore(locale, text[0])) ed.deleteSurroundingText(1, 0)
+                // (several languages typed at once: as the sentence's language, so "!" after an English word has no space)
+                if (!TextUtil.keepsSpaceBefore(provider.currentLanguage() ?: locale, text[0])) ed.deleteSurroundingText(1, 0)
                 smartClosed = true
             } else if (!closes || pendingSpaceAfter == null) {
                 restorePendingSpace(ed, text)
@@ -599,6 +609,11 @@ class InputLogic(
         replaceComposing(ac.typed)
         ed.setComposingText(composing)
         rejectedWord = ac.typed
+        if (ac.shortcut) {
+            // a shortcut taken back: nothing to learn from, nothing to count; it is left as typed while it stays the word
+            rejectedCorrection = null
+            return true
+        }
         rejectedCorrection = ac.corrected
         handFixes.undone(ac.typed)
         counter?.autocorrectUndone()
@@ -1313,6 +1328,11 @@ class InputLogic(
             return
         }
         cancelDeleteSlideForTap() // (the word tapped is the one shown: the cancel refreshes the strip)
+        if (cand.kind == CandidateKind.SHORTCUT) {
+            ed.batch { insertExpansion(ed, cand.text) }
+            afterEdit()
+            return
+        }
         if (replaceSwipeWord(ed, cand)) return
         ed.batch { pickWord(ed, cand.text, picked = true) }
         afterEdit()
@@ -1326,6 +1346,7 @@ class InputLogic(
     fun onCandidateLongPress(index: Int): String? {
         val ed = editor ?: return null
         val cand = candidates.getOrNull(index) ?: return null
+        if (cand.kind == CandidateKind.SHORTCUT) return null // the user's own shortcut: changed in the settings, not here
         personal?.forget(cand)?.let { refreshSuggestions(); return it } // a learned email address, phone number or address
         if (!provider.forgetWord(cand.text, languageId)) return null
         // the strip now shows what the field's text asks for, not the swipe's alternatives: a tap must not swap the swiped word
@@ -1366,6 +1387,46 @@ class InputLogic(
         clearFlagsAfterPlainCommit()
         previousWordsCache = null
         contextWords = null
+    }
+
+    /**
+     * The expansion of a text shortcut replaces the word being typed and gets a space after it, as a picked word does. It is the
+     * user's own text, not a word they typed: nothing is shown to the provider's learning and nothing is counted.
+     */
+    private fun insertExpansion(ed: TextEditor, expansion: String) {
+        val text = ShortcutOffers.forField(expansion, profile.multiLine)
+        lastAutoCorrect = null
+        lastSwipe = null
+        lastDictation = null
+        rejectedWord = null
+        handFixes.forget()
+        val next = ed.textAfter(1)
+        val spaceWanted = next.isEmpty() || !(next[0].isWhitespace() || TextUtil.SMART_CLOSERS.indexOf(next[0]) >= 0)
+        replaceComposing()
+        ed.commitText(if (spaceWanted && smartText) "$text " else text)
+        spaceAutoInserted = spaceWanted && smartText
+        pendingSpaceAfter = null
+        lastSpaceAt = NEVER
+        previousWordsCache = null
+        composingGlued = false
+        composingInCode = false
+        composingFragment = false
+        composingBeforeWord = false
+    }
+
+    /**
+     * The user's shortcut [typed] stands for here, or null: none, shortcuts off, a field where words are not composed, or a
+     * word that is a piece of a token, of code or of a longer word ([ShortcutOffers]).
+     */
+    private fun shortcutFor(typed: String): io.github.namanwtf.kaon.shortcuts.TextShortcut? {
+        val sc = shortcuts ?: return null
+        if (typed.isEmpty() || !profile.composing || profile.isPassword || composingGlued || composingInCode || composingFragment) return null
+        val s = sc.find(KdicDictionaries.languageOf(languageId), typed) ?: return null
+        // where the word sits, read here too: with suggestions and auto-correct both off the bar never looked ("#omw", "x.omw",
+        // code, the end of a longer word). Only for a word that is a shortcut, so it costs nothing on other keys.
+        val before = editor?.textBefore(WORD_LOOKBACK) ?: return null
+        if (TextUtil.gluedToToken(before, typed.length) || TextUtil.looksLikeCode(before, typed.length) || TextUtil.continuesWord(before, typed.length)) return null
+        return s
     }
 
     private fun pickWord(ed: TextEditor, text: String, picked: Boolean) {
@@ -1731,11 +1792,20 @@ class InputLogic(
     /** Commits the composing word, auto-correcting it if allowed and a correction exists. */
     private fun finishWord(ed: TextEditor, separator: String, allowCorrection: Boolean, completion: String? = null) {
         val typed = composing.toString()
+        // (only where a correction may be made: a space a swipe or the keyboard put, not one before dictation starts)
+        if (allowCorrection && separator == " " && completion == null && typed != rejectedWord && shortcuts?.expandOnSpace == true) {
+            val s = shortcutFor(typed)
+            if (s != null) {
+                expandOnSpace(ed, typed, ShortcutOffers.forField(ShortcutOffers.textFor(typed, s), profile.multiLine), separator)
+                return
+            }
+        }
         var out = completion ?: typed
         val rejected = rejectedWord
         val rejectedAs = rejectedCorrection
         if (allowCorrection && config.autoCorrect && profile.autoCorrect && typed != rejectedWord) {
-            val fix = candidates.firstOrNull { it.autoCorrect }
+            // (an expansion goes in on a space only, above; a shortcut is never corrected into another word)
+            val fix = candidates.firstOrNull { it.autoCorrect && it.kind != CandidateKind.SHORTCUT }
             // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence, and before a
             // bracket it is a list marker ("i)")
             val loneI = (separator == "." || separator == ")") && typed.codePointCount(0, typed.length) == 1 && fix?.text.equals(typed, ignoreCase = true)
@@ -1762,6 +1832,19 @@ class InputLogic(
             else counter?.wordTapped(out, corrected = out != typed)
         }
         if (composingFragment || composingGlued) handFixes.forget() else handFixes.finished(out)
+        composingGlued = false
+        composingBeforeWord = false
+        composingInCode = false
+        composingFragment = false
+    }
+
+    /** A space put the expansion of [typed] in its place: backspace right after brings [typed] back. Nothing is learned or counted. */
+    private fun expandOnSpace(ed: TextEditor, typed: String, text: String, separator: String) {
+        replaceComposing()
+        ed.commitText(text)
+        lastAutoCorrect = AutoCorrection(typed, text, separator, shortcut = true)
+        rejectedWord = null
+        handFixes.forget()
         composingGlued = false
         composingBeforeWord = false
         composingInCode = false
@@ -1806,8 +1889,18 @@ class InputLogic(
         var previous = previousWordsCache?.takeIf { typed.isNotEmpty() }
         var before: CharSequence? = null
         if (previous == null) {
-            before = ed.textBefore(WORD_LOOKBACK)
-            previous = TextUtil.previousWords(before, typed.length, 2)
+            // (one character more with the mix: if the field has more than [WORD_LOOKBACK] characters before the cursor, the
+            // text begins inside a word or at its start, and only then is its first word left out; everything else reads
+            // the same [WORD_LOOKBACK] characters as before)
+            val wide = ed.textBefore(if (config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
+            before = if (wide.length > WORD_LOOKBACK) wide.subSequence(wide.length - WORD_LOOKBACK, wide.length) else wide
+            // several languages at once: a few more words tell which language the sentence is in
+            previous = if (config.mixLanguages) {
+                // the text asked for may begin inside a word: that fragment is no word of the sentence
+                TextUtil.previousWords(wide, typed.length, MIX_CONTEXT_WORDS, cutAtStart = wide.length > WORD_LOOKBACK)
+            } else {
+                TextUtil.previousWords(before, typed.length, 2)
+            }
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
@@ -1835,12 +1928,19 @@ class InputLogic(
             spatial = config.spatialCorrection && wordTaps != null,
             shorthand = config.chatShorthand,
             learnCorrections = ownCorrections,
+            mixLanguages = config.mixLanguages,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
+        // the user's own shortcut comes first: its expansion takes the middle slot, and the word is never corrected into another
+        // (after a backspace took an expansion back, it is still offered, but a space leaves the word as typed)
+        val shortcut = shortcutFor(typed)
+        val bar = if (shortcut != null) shortcuts!!.onBar(typed, shortcut, result, SLOTS, profile.multiLine).let { b ->
+            if (typed == rejectedWord) b.map { if (it.autoCorrect) it.copy(autoCorrect = false) else it } else b
+        } else result
         if (!keepStrip) {
-            candidates = result
-            publish(if (config.suggestions) result else emptyList())
+            candidates = bar
+            publish(if (config.suggestions) bar else emptyList())
         }
         publishFlickWords(request, result)
         publishEmojiContext(typed, previous, before)
@@ -1954,6 +2054,13 @@ class InputLogic(
         const val DOUBLE_SPACE_MS = 1100L
         private const val NEVER = Long.MIN_VALUE
         private const val WORD_LOOKBACK = 64
+
+        /**
+         * Words before the cursor the provider sees when several languages are typed at once (else 2): they tell which
+         * language the sentence is in. Not tuned: the language model forgets a word's language within about three words
+         * (`MixConfig.stay` 0.8), so more add little, and all six fit in [WORD_LOOKBACK] characters of ordinary text.
+         */
+        private const val MIX_CONTEXT_WORDS = 6
 
         /** Words before the one at the cursor told to the emoji suggestions (phrases and the topic of the sentence). */
         private const val EMOJI_SENTENCE_WORDS = 5

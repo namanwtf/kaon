@@ -52,6 +52,13 @@ interface FlickPredictor {
      * most frequent words; false is the fill of 0.1.15 for every language. The default implementation ignores it.
      */
     fun setNextWordData(on: Boolean) {}
+
+    /**
+     * Where the language of the sentence comes from when several languages are typed at once ("Type in several languages at
+     * once"): [hint] gives a dictionary code ("hi-latn") or null for the layout's. The flick-up words then come from that
+     * language, as the strip's do. The default ignores it.
+     */
+    fun setLanguageHint(hint: (() -> String?)?) {}
 }
 
 /** Where the keyboard gets its [FlickPredictor]: the prediction engine's, unless a test or tool replaces [factory]. */

@@ -240,11 +240,11 @@ object SettingsBackup {
         K.CURRENT_LAYOUT -> (value as? String)?.takeIf { it.isNotEmpty() && (layouts == null || it in layouts) }
         // "" is the default look; the photo theme is never saved or restored (the photo is not in the file)
         K.KEYBOARD_THEME -> (value as? String)?.takeIf { it.isEmpty() || (it != ThemeGallery.PHOTO && ThemeGallery.byId(it) != null) }
-        // the buttons this version has, in the file's order ("" is an empty toolbar); a button it does not have is left out,
-        // and a file naming only such buttons (a newer version's) is skipped: the default buttons, not an empty toolbar
+        // the buttons this version has, in the file's order ("" or "," is an empty toolbar); a button it does not have is left
+        // out, and a file naming only such buttons (a newer version's) is skipped: the default buttons, not an empty toolbar
         K.TOOLBAR_ITEMS -> (value as? String)?.let { v ->
             val items = ToolbarChoice.parse(v)
-            if (items.isEmpty() && v.isNotBlank()) null else ToolbarChoice.format(items)
+            if (items.isEmpty() && v.any { it != ',' && !it.isWhitespace() }) null else ToolbarChoice.format(items)
         }
         else -> value as? Boolean
     }

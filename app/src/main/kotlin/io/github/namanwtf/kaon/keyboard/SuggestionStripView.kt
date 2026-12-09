@@ -501,6 +501,7 @@ class SuggestionStripView(context: Context) : View(context) {
         voice = status
         voicePillPressed = false
         relayoutVoice()
+        reportAutofill()
         a11y.invalidateRoot()
         invalidate()
         // the live transcript changes many times a second: only the state words are announced
@@ -588,10 +589,50 @@ class SuggestionStripView(context: Context) : View(context) {
     private var voiceLeft = 0f
 
     fun setCandidates(list: List<Candidate>) {
-        candidates = list
+        given = list
+        candidates = if (autofillShown) emptyList() else list
         a11y.invalidateRoot()
         relayoutAll()
         invalidate()
+    }
+
+    /** The suggestions the keyboard gave last, kept while the autofill chips stand in their place (see [autofillShown]). */
+    private var given: List<Candidate> = emptyList()
+
+    /**
+     * Autofill chips from the user's autofill service are shown over the suggestion slots (views of their own, drawn by that
+     * service: see `ime/autofill`). While they are, the suggestions, the emoji chips and the incognito marker step aside; the
+     * copied-text chip, the Undo chip, the toolbar toggle and the microphone stay where they are. [onAutofillArea] says where
+     * the chips may go.
+     */
+    var autofillShown = false
+        set(value) {
+            if (field == value) return
+            field = value
+            candidates = if (value) emptyList() else given
+            pressedSlot = -1
+            relayoutAll()
+            a11y.invalidateRoot()
+            invalidate()
+        }
+
+    /** Told after every layout whether the autofill chips have room now and, if so, between which x of this view. */
+    var onAutofillArea: ((room: Boolean, left: Int, right: Int) -> Unit)? = null
+    private var autofillReported = Triple(false, 0, 0)
+
+    private fun reportAutofill() {
+        val tell = onAutofillArea ?: return
+        var l = slotsLeft
+        var r = contentRight
+        if (toggleShown) {
+            if (rtl) r = minOf(r, toggleHit.left) else l = maxOf(l, toggleHit.right)
+        }
+        if (chipShown && !rtl) r = minOf(r, chipRect.left)
+        val room = autofillShown && voice == null && search == null && !buttonsInline && width > 0 && r - l >= MIN_HIT_DP * density
+        val now = if (room) Triple(true, l.toInt(), r.toInt()) else Triple(false, 0, 0)
+        if (now == autofillReported) return
+        autofillReported = now
+        tell(now.first, now.second, now.third)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -608,6 +649,7 @@ class SuggestionStripView(context: Context) : View(context) {
         relayoutRow()
         relayoutText()
         relayoutSearch()
+        reportAutofill()
     }
 
     /**
@@ -623,7 +665,7 @@ class SuggestionStripView(context: Context) : View(context) {
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
         val hasToolbar = toolbarItems.isNotEmpty()
-        val hasCandidates = candidates.isNotEmpty()
+        val hasCandidates = candidates.isNotEmpty() || autofillShown
         buttonsInline = hasToolbar && (!hasCandidates || toolbarOpen)
         toggleShown = hasToolbar && hasCandidates
         toggleIsClose = toggleShown && toolbarOpen
@@ -659,7 +701,7 @@ class SuggestionStripView(context: Context) : View(context) {
         }
         // the emoji chips: not over the Undo chip, and not while the toolbar is open over the suggestions
         val room = if (w >= WIDE_DP * density) MAX_EMOJI else 1
-        emojiVisible = if (chipShown || (hasToolbar && hasCandidates && toolbarOpen)) 0 else minOf(emojiGlyphs.size, room)
+        emojiVisible = if (chipShown || autofillShown || (hasToolbar && hasCandidates && toolbarOpen)) 0 else minOf(emojiGlyphs.size, room)
         var areaRight = endX
         if (emojiVisible > 0) {
             val cw = 40f * density
@@ -689,7 +731,8 @@ class SuggestionStripView(context: Context) : View(context) {
             val ch = 32f * density
             val frame = 12f * density + icon + 6f * density + 14f * density
             val maxW = ((right - startX) * 0.42f).coerceAtLeast(MIN_HIT_DP * density)
-            clipShownText = TextUtils.ellipsize(clipLabel, clipTextPaint.also { it.set(paint) }, (maxW - frame).coerceAtLeast(0f), TextUtils.TruncateAt.END).toString()
+            // beside autofill chips, only the clipboard icon (a tap still pastes), to leave them room
+            clipShownText = if (autofillShown) "" else TextUtils.ellipsize(clipLabel, clipTextPaint.also { it.set(paint) }, (maxW - frame).coerceAtLeast(0f), TextUtils.TruncateAt.END).toString()
             val cw = if (clipShownText.isEmpty()) 12f * density * 2f + icon else frame + paint.measureText(clipShownText)
             clipRect.set(startX + pad, (h - ch) / 2f, startX + pad + cw, (h + ch) / 2f)
             setHit(clipHit, clipRect, endX, h)
@@ -815,7 +858,9 @@ class SuggestionStripView(context: Context) : View(context) {
             val avail = slotTextRight[i] - slotTextLeft[i] - 16f * density
             shown[i] = if (c == null || avail <= 0f || i >= visibleSlots) null else {
                 paint.typeface = if (c.autoCorrect) boldFace else Typeface.DEFAULT
-                TextUtils.ellipsize(c.text, android.text.TextPaint(paint), avail, TextUtils.TruncateAt.END).toString()
+                // a text shortcut's text may have line breaks: on the bar it is one line
+                val text = if (c.kind == CandidateKind.SHORTCUT) c.text.replace('\n', ' ') else c.text
+                TextUtils.ellipsize(text, android.text.TextPaint(paint), avail, TextUtils.TruncateAt.END).toString()
             }
         }
     }
@@ -869,7 +914,7 @@ class SuggestionStripView(context: Context) : View(context) {
             drawCandidates(canvas)
         }
         if (toggleShown) drawToggle(canvas)
-        if (!any && !buttonsInline && incognito) drawIncognito(canvas, slotsLeft, contentRight, true)
+        if (!any && !buttonsInline && incognito && !autofillShown) drawIncognito(canvas, slotsLeft, contentRight, true)
         if (!any && buttonsInline && incognito) drawIncognito(canvas, freeFrom, freeTo, false)
         if (chipShown) drawChip(canvas)
         if (emojiVisible > 0) drawEmojiChips(canvas)

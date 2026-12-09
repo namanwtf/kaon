@@ -68,6 +68,20 @@ forget step 5, `SettingsBackupTest` does.
   emptied when Search itself is left.
 - It works offline and reads nothing but Kaon's own strings.
 
+### Settings that change what the keyboard did before
+
+The owner's rule: a new behaviour that changes what an existing user sees gets a setting that brings back what 0.1.13 did. The
+ones added with text shortcuts and inline autofill (`registry/ShortcutsEntries.kt`):
+
+| Id | Where | Stored key | Default | Off means |
+|---|---|---|---|---|
+| `typing.inline_autofill` | Typing, under Suggestions (Android 11 and later only); **not shown in this version**: the chips are built but switched off (`kaon_inline_autofill` false in `res/values/bools.xml`), so Android's own autofill list is as in 0.1.13 | `inline_autofill` | on | the autofill service's own list under the field, as in 0.1.13 |
+| `own.text_shortcuts` | Typing, *Your words and shortcuts* | `text_shortcuts` | on | shortcuts are not offered on the bar (none exist until you add one, so nothing changes for a user who has none) |
+| `own.shortcuts_on_space` | the same screen, shown while `own.text_shortcuts` is on | `shortcuts_on_space` | off | a shortcut is only offered on the bar; space types the shortcut as written |
+
+`page.own_words` is the *Your words and shortcuts* screen (`Route.OWN_WORDS`, opened from Typing) and `own.delete_all` its
+**Delete all your words and shortcuts** button. Words you add there have no switch: they change nothing until you add one.
+
 ## Collapsible groups: `DisclosureGroup`
 
 A card with a title, a summary and an arrow that folds the settings under it. What the user chose is stored in `UiPrefs`
@@ -105,8 +119,8 @@ new default when switching the toolbar on. The undo history exists only while Un
 from the toolbar (Edit, Undo or Redo chosen, the toolbar on and not classic) and only where the keyboard learns; see
 [PRIVACY.md](PRIVACY.md). Where it does not exist (a password, incognito or "no suggestions" field, the incognito
 switch), Undo and Redo stay where they are, greyed out, on the toolbar and in the editing keys, as in any field with
-nothing to take back. One limit: typing over a selection the app made (a word long-pressed in the app, a browser's
-address completion) forgets the history before it, and the new word is held as new text only. One Undo takes the whole new
+nothing to take back. One limit: typing over a selection the app made (a word long-pressed in the app) forgets the
+history before it, and the new word is held as new text only. One Undo takes the whole new
 word away, but the selected text it replaced was never read, so Undo cannot bring it back. Letters typed into the app's own
 completion of the word (a search or web field that selects the rest of the word after each letter) are not held at all, and
 Undo stays greyed there. Every undo and redo also checks that the text after it is still what followed it. A selection made by the keyboard

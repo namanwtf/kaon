@@ -61,6 +61,20 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
     /** The keyboard in this column, which gets the row height boost. */
     var keyboard: KeyboardView? = null
 
+    /**
+     * A view laid over the strip (the first child), as wide and as tall as it: the autofill chips. It is added last, so the
+     * strip, the keys and the emoji panel keep their places (and their indexes), and it takes no room of its own in the
+     * column: it is measured and placed here, over the strip. Null (the default): nothing, and nothing is added.
+     */
+    var overStrip: View? = null
+        set(value) {
+            if (field === value) return
+            field?.let { removeView(it) }
+            field = value
+            // no room of its own in the column (0 by 0, and not MATCH_PARENT, so the margins below leave it alone)
+            if (value != null) addView(value, LayoutParams(0, 0))
+        }
+
     /** The display's smallest side in dp; -1 reads it from the configuration (tests set it). */
     var smallestWidthDp = -1
 
@@ -135,6 +149,24 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         // measured next, in this same pass, so no extra layout is asked for
         keyboard?.setRowBoost(plan.rowBoost)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val over = overStrip
+        val strip = if (childCount > 0) getChildAt(0) else null
+        if (over != null && over.visibility != GONE && strip != null && strip !== over) {
+            over.measure(MeasureSpec.makeMeasureSpec(strip.measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(strip.measuredHeight, MeasureSpec.EXACTLY))
+        }
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+        val over = overStrip
+        val strip = if (childCount > 0) getChildAt(0) else null
+        if (over != null && over.visibility != GONE && strip != null && strip !== over) {
+            // the strip may have just given it its room (laying the strip out tells it): measured again here, in this pass
+            if (over.isLayoutRequested || over.measuredWidth != strip.width || over.measuredHeight != strip.height) {
+                over.measure(MeasureSpec.makeMeasureSpec(strip.width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(strip.height, MeasureSpec.EXACTLY))
+            }
+            over.layout(strip.left, strip.top, strip.left + over.measuredWidth, strip.top + over.measuredHeight)
+        }
     }
 
     // the screen read for the configuration it was read in: a measure with the same configuration reuses it (reading asks

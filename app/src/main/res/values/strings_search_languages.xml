@@ -3,4 +3,5 @@
 <resources>
     <string name="ui_kw_languages">language, layout, layouts, keyboard language, globe, qwerty, azerty, qwertz, add language, switch language, multilingual, bilingual</string>
     <string name="ui_kw_one_language_globe">globe key, language key, space bar name, language name, one layout, one language, single language</string>
+    <string name="ui_kw_mix_languages">multilingual typing, mixed languages, code mixing, two languages, bilingual, hinglish, spanglish, no switching, several languages, languages at once</string>
 </resources>
