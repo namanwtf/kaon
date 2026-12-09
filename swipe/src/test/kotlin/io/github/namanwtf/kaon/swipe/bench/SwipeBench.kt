@@ -175,6 +175,8 @@ class SwipeBench {
             }
         }
         sentences(lang, dict, lex, neural)
+        previewLatency(lang, lex, neural)
+        if (lang == "en") userPairs(dict, lex, neural)
     }
 
     /** The held-out sentences swiped word by word: no context (0.1.13) against the sentence context, and what the context costs. */
@@ -225,6 +227,84 @@ class SwipeBench {
         out.put("swipe.$lang.neural.decode_context_cpu_ms_p95", p(withCtx, 95))
         out.put("swipe.$lang.context_build_cpu_ms_p50", p(build, 50))
         out.put("swipe.$lang.context_build_cpu_ms_p95", p(build, 95))
+    }
+
+    /**
+     * Two words with one stroke ("to" / "too", "of" / "off") after a word the user's own pairs know, and one case the dictionary
+     * alone decides: of 40 strokes of the shared path, how often the expected word comes first without and with the context.
+     * The user's pairs are given with the weights the user dictionary would hold (one use each, no decay).
+     */
+    private fun userPairs(dict: KdicDictionary, lex: SwipeLexicon, engine: SwipeEngine) {
+        class PairCase(val id: String, val previous: String, val user: List<Pair<String, Float>>, val path: String, val expect: String)
+        val cases = listOf(
+            PairCase("going_to6_too1", "going", listOf("to" to 6f, "too" to 1f), "to", "to"),
+            PairCase("one_of5_off1", "one", listOf("of" to 5f, "off" to 1f), "of", "of"),
+            PairCase("going_too6_to1", "going", listOf("too" to 6f, "to" to 1f), "to", "too"),
+            PairCase("dict_turn_off", "turn", emptyList(), "of", "off"),
+        )
+        val params = SwipeContextPrior.Params()
+        for ((i, c) in cases.withIndex()) {
+            val gen = SyntheticSwipes(layout, 20261210L + i, levels[0].landingSd, levels[0].overshoot)
+            val prior = SentenceSwipes.prior(dict, c.previous, params, c.user)
+            var base = 0
+            var ctx = 0
+            repeat(40) {
+                val t = gen.generate(c.path) ?: return@repeat
+                val cands = engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, SentenceSwipes.POOL)
+                if (cands.firstOrNull()?.let { same(it.surface, c.expect) } == true) base++
+                if (SentenceSwipes.withPrior(cands, prior).firstOrNull()?.let { same(it.surface, c.expect) } == true) ctx++
+            }
+            out.put("swipe.en.userpairs.${c.id}.base", base.toDouble())
+            out.put("swipe.en.userpairs.${c.id}.ctx", ctx.toDouble())
+            println("SWIPE-BENCH user pairs ${c.id}: '${c.expect}' first $base/40 without context, $ctx/40 with")
+        }
+    }
+
+    /**
+     * What showing the word above the finger costs at the lift. The stroke is replayed in its own time (the trace's
+     * timestamps): as in `SwipeTypingController`, every 90 ms, when no preview is being decoded and the stroke is long enough,
+     * the stroke so far is decoded (its real CPU time measured), one at a time on the one worker. At the lift the stroke's own
+     * decode starts when the worker is free: the wait is what the preview adds. Standard noise, the held-out words.
+     */
+    private fun previewLatency(lang: String, lex: SwipeLexicon, engine: SwipeEngine) {
+        val gen = SyntheticSwipes(layout, 20261211L + lang.hashCode(), levels[0].landingSd, levels[0].overshoot)
+        val off = ArrayList<Double>()
+        val on = ArrayList<Double>()
+        val waits = ArrayList<Double>()
+        var waited = 0
+        for ((_, w) in SentenceSwipes.pairs(heldOutLines(lang)).take(1500)) {
+            val path = WordFolding.fold(w, lex::columnOf) ?: continue
+            if (path.toSet().size < 2) continue
+            val t = gen.generate(path) ?: continue
+            val t0 = t.ts[0]
+            var last = t0
+            var busyUntil = Double.NEGATIVE_INFINITY // ms since the stroke began
+            for (k in 1 until t.size - 1) {
+                val at = (t.ts[k] - t0).toDouble()
+                if (at < busyUntil || t.ts[k] - last < 90) continue
+                last = t.ts[k]
+                if (SwipeEngine.isTap(t.xs, t.ys, k + 1, layout)) continue
+                val c0 = now()
+                engine.decode(t.xs, t.ys, t.ts, k + 1, layout, lex, 1)
+                busyUntil = at + (now() - c0) / 1e6
+            }
+            val lift = (t.ts[t.size - 1] - t0).toDouble()
+            val c0 = now()
+            engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3)
+            val d = (now() - c0) / 1e6
+            val wait = maxOf(0.0, busyUntil - lift)
+            if (wait > 0.0) waited++
+            off += d
+            on += wait + d
+            waits += wait
+        }
+        fun p(list: ArrayList<Double>, q: Int) = list.sorted().let { it[(it.size * q / 100).coerceAtMost(it.size - 1)] }
+        out.put("swipe.$lang.neural.lift_preview_off_ms_p50", p(off, 50))
+        out.put("swipe.$lang.neural.lift_preview_off_ms_p95", p(off, 95))
+        out.put("swipe.$lang.neural.lift_preview_on_ms_p50", p(on, 50))
+        out.put("swipe.$lang.neural.lift_preview_on_ms_p95", p(on, 95))
+        out.put("swipe.$lang.neural.lift_preview_wait_share", 100.0 * waited / off.size.coerceAtLeast(1))
+        out.put("swipe.$lang.neural.lift_preview_wait_ms_max", waits.maxOrNull() ?: 0.0)
     }
 
     private fun heldOutFiles(lang: String) = when (lang) {

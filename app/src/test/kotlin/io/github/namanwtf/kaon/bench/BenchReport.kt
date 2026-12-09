@@ -164,6 +164,14 @@ object BenchReport {
         append("\nSentence context, words it put first that were wrong without it / words it took from first place (standard, sloppy): ")
         append(listOf("en", "hi-latn").joinToString("; ") { l -> "$l " + listOf("std", "sloppy").joinToString(", ") { lvl -> "${f("swipe.$l.neural.$lvl.sentences.ctx.fixed", 0)} / ${f("swipe.$l.neural.$lvl.sentences.ctx.broken", 0)}" } })
         append(" (of ${f("swipe.en.neural.std.sentences.n", 0)} en and ${f("swipe.hi-latn.neural.std.sentences.n", 0)} Hinglish swiped words).\n")
+        append("\nSentence context with the user's own word pairs, English, 40 strokes of one path each (standard noise), times the expected word came first without / with the context: ")
+        append(listOf(
+            "going_to6_too1" to "\"to\" after \"going\" (user wrote \"going to\" 6 times, \"going too\" once)",
+            "one_of5_off1" to "\"of\" after \"one\" (\"one of\" 5, \"one off\" 1)",
+            "going_too6_to1" to "\"too\" after \"going\" (\"going too\" 6, \"going to\" 1)",
+            "dict_turn_off" to "\"off\" after \"turn\" (no user pairs, the dictionary's alone)",
+        ).joinToString("; ") { (id, what) -> "$what ${f("swipe.en.userpairs.$id.base", 0)} / ${f("swipe.en.userpairs.$id.ctx", 0)}" })
+        append(".\n")
 
         append("\n### Flick-up words on the keys (English, contextual rule as shipped)\n\n")
         header("held-out text", listOf("start of sentence: hit / keys / wrong", "after a word", "1 letter typed", "2 letters typed"))
@@ -188,11 +196,18 @@ object BenchReport {
                 if (m.containsKey("swipe.$lang.lexicon_build_ms")) "${f("swipe.$lang.lexicon_build_ms", 0)} / ${f("swipe.$lang.lexicon_mb")}" else "-",
             ))
         }
-        append("\nSwipe decode CPU p50 / p95 on the same strokes without / with the sentence context: ")
+        append("\nSwipe decode CPU p50 / p95 on the strokes of the held-out sentences (another set of strokes than the table's) without / with the sentence context: ")
         append(listOf("en", "hi-latn").joinToString("; ") { l ->
             "$l ${f("swipe.$l.neural.decode_nocontext_cpu_ms_p50", 2)} / ${f("swipe.$l.neural.decode_nocontext_cpu_ms_p95", 2)} ms, " +
                 "${f("swipe.$l.neural.decode_context_cpu_ms_p50", 2)} / ${f("swipe.$l.neural.decode_context_cpu_ms_p95", 2)} ms, " +
                 "building the context once per stroke ${f("swipe.$l.context_build_cpu_ms_p50", 3)} / ${f("swipe.$l.context_build_cpu_ms_p95", 3)} ms"
+        })
+        append(".\n")
+        append("\nShowing the word above the finger, time from the lift to the swiped word (the stroke's own decode, plus the wait for a preview still being decoded), p50 / p95 with the preview off and on: ")
+        append(listOf("en", "hi-latn").joinToString("; ") { l ->
+            "$l ${f("swipe.$l.neural.lift_preview_off_ms_p50", 2)} / ${f("swipe.$l.neural.lift_preview_off_ms_p95", 2)} ms off, " +
+                "${f("swipe.$l.neural.lift_preview_on_ms_p50", 2)} / ${f("swipe.$l.neural.lift_preview_on_ms_p95", 2)} ms on " +
+                "(${f("swipe.$l.neural.lift_preview_wait_share", 1)} % of strokes wait, at most ${f("swipe.$l.neural.lift_preview_wait_ms_max", 2)} ms)"
         })
         append(".\n")
         append("\nAll ${f("cost.load.all.count", 0)} shipped dictionaries: parse median ${f("cost.load.all.parse_ms_median")} ms (max ${f("cost.load.all.parse_ms_max")}), ")

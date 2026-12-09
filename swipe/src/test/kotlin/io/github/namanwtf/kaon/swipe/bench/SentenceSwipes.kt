@@ -63,16 +63,20 @@ object SentenceSwipes {
         return out
     }
 
-    /** The prior the keyboard would build for [previous] from [dict] alone (no learned pairs in a bench). */
-    fun prior(dict: KdicDictionary, previous: String?, params: SwipeContextPrior.Params): SwipeContextPrior {
-        val followers = if (previous == null) dict.sentenceStarters() else dict.followersOf(previous.replace('’', '\'').lowercase(dict.locale))
-        val next = HashMap<String, Float>(followers.size * 2)
-        for (f in followers) {
-            val k = SwipeContextPrior.key(f.word)
-            if ((next[k] ?: 0f) < f.probability) next[k] = f.probability
-        }
-        return SwipeContextPrior(next, emptyMap(), params)
+    /**
+     * The prior the keyboard builds for [previous] (`SwipeContextSource` in the app): the dictionary's followers of the word
+     * (or its sentence starters), and [user], the user's own followers of it with their weights (none in the text benches).
+     */
+    fun prior(
+        dict: KdicDictionary, previous: String?, params: SwipeContextPrior.Params, user: List<Pair<String, Float>> = emptyList(),
+    ): SwipeContextPrior? {
+        val prev = previous?.let { normalisePrevious(java.text.Normalizer.normalize(it, java.text.Normalizer.Form.NFC)) }
+            ?.takeIf { it.isNotEmpty() }?.lowercase(dict.locale)
+        val followers = if (prev == null) dict.sentenceStarters() else dict.followersOf(prev)
+        return SwipeContextPrior.fromPairs(followers.map { it.word to it.probability }, user, dict.locale, params)
     }
+
+    private fun normalisePrevious(w: String): String = w.trim().replace('\u2019', '\'').trimEnd('.', ',', '!', '?', ';', ':')
 
     class Result(val n: Int, val top1: Int, val top3: Int, val fixed: Int, val broken: Int) {
         fun pct(k: Int) = 100.0 * k / n.coerceAtLeast(1)
@@ -87,11 +91,12 @@ object SentenceSwipes {
         var top3 = 0
         var fixed = 0
         var broken = 0
-        val priors = HashMap<String?, SwipeContextPrior>()
+        val priors = HashMap<String?, SwipeContextPrior?>()
         for (c in cases) {
             val base = rankOf(c.candidates, c.word)
             val r = if (params == null) base else {
-                val p = priors.getOrPut(c.previous?.lowercase()) { prior(dict, c.previous, params) }
+                val key = c.previous?.lowercase()
+                val p = if (priors.containsKey(key)) priors[key] else prior(dict, c.previous, params).also { priors[key] = it }
                 rankOf(withPrior(c.candidates, p), c.word)
             }
             if (r == 0) top1++
@@ -102,6 +107,7 @@ object SentenceSwipes {
         return Result(cases.size, top1, top3, fixed, broken)
     }
 
-    fun withPrior(candidates: List<SwipeCandidate>, prior: SwipeContextPrior): List<SwipeCandidate> =
-        candidates.map { it.copy(score = it.score + prior.bonus(it.surface, it.freq)) }.sortedByDescending { it.score }
+    /** [candidates] reordered as [SwipeEngine.decode] does with [prior] (none: unchanged). */
+    fun withPrior(candidates: List<SwipeCandidate>, prior: SwipeContextPrior?): List<SwipeCandidate> =
+        if (prior == null) candidates else SwipeEngine.withPrior(candidates, prior, candidates.size)
 }

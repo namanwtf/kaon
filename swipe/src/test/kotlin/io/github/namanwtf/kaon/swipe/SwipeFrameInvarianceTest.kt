@@ -9,11 +9,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The same swipe on the same keys gives the same words whatever the keyboard's size and place: the one-handed keyboard (smaller,
- * moved to a side), an unfolded foldable (wider and taller), a keyboard lower on the screen. The decoder works in the frame of
- * the letter keys, so only the frame may change, never the answer.
+ * The same stroke, scaled and moved together with the letter keys' frame, gives the same words: the decoder works in the frame
+ * of the letter keys, so a frame the size of the one-handed keyboard (0.8, moved to a side), of an unfolded foldable (wider
+ * and taller) or lower on the screen changes nothing. This scales the frame uniformly per axis; it does not use the real
+ * one-handed or unfolded key geometry of the app (different gaps and row heights), which only a device or the app's own
+ * layout code would give.
  */
-class SwipeGeometryInvarianceTest {
+class SwipeFrameInvarianceTest {
 
     private fun layout(originX: Float, originY: Float, width: Float, height: Float): SwipeLayout {
         val n = SwipeTestData.goldenLayout
@@ -21,7 +23,7 @@ class SwipeGeometryInvarianceTest {
     }
 
     @Test
-    fun scaledAndMovedKeyboardsDecodeTheSameWords() {
+    fun scaledAndMovedFramesDecodeTheSameWords() {
         val phone = layout(0f, 0f, 1080f, 480f)
         val frames = listOf(
             layout(216f, 40f, 864f, 384f), // one-handed: 0.8, to the right, a little lower

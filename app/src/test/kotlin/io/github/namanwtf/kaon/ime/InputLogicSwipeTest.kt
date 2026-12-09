@@ -15,8 +15,13 @@ class InputLogicSwipeTest {
         override fun suggest(request: SuggestionRequest): List<Candidate> =
             if (request.composing.isEmpty()) emptyList() else listOf(Candidate(request.composing, CandidateKind.TYPED))
 
+        val replaced = ArrayList<Pair<String, String?>>()
         override fun onWordCommitted(word: String, previousWord: String?, languageId: String) {
             committed += word to previousWord
+        }
+
+        override fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) {
+            replaced += swiped to previousWord
         }
     }
 
@@ -155,6 +160,31 @@ class InputLogicSwipeTest {
         assertEquals("so hallo |", ed.dump())
         logic.onDelete(0)
         assertEquals("so |", ed.dump())
+    }
+
+    @Test
+    fun replacingASwipedWordTakesBackThePairItTaught() {
+        start()
+        type("going ")
+        logic.onSwipeWords(listOf("too", "to"))
+        assertEquals(("too" to "going"), provider.committed.last())
+        logic.onCandidate(1)
+        assertEquals("going to |", ed.dump())
+        assertEquals(listOf<Pair<String, String?>>("too" to "going"), provider.replaced, "the wrong pair is taken back")
+        assertEquals(("to" to "going"), provider.committed.last(), "and the right one learned")
+    }
+
+    @Test
+    fun theContextOfASwipeIsReadWithoutAskingTheAppAgain() {
+        start()
+        type("we are ")
+        val calls = ed.textBeforeCalls
+        assertEquals("are", logic.swipeContextWord())
+        assertEquals(calls, ed.textBeforeCalls, "the words before the cursor are known already")
+        logic.onSwipeWords(listOf("here"))
+        val after = ed.textBeforeCalls
+        assertEquals("here", logic.swipeContextWord())
+        assertEquals(after, ed.textBeforeCalls)
     }
 
     @Test

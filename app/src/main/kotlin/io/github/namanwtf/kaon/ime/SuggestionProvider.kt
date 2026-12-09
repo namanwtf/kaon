@@ -110,6 +110,13 @@ interface SuggestionProvider {
     fun onWordSwiped(word: String, languageId: String) {}
 
     /**
+     * The swiped word [swiped], which followed [previousWord], was replaced from the strip by another (the swipe picked the
+     * wrong one): the word pair learned for it is taken back, so a mistake does not teach the next swipe. The replacement
+     * is learned through [onWordCommitted] as usual. Only called where words are learned.
+     */
+    fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) {}
+
+    /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user
      * taught and the pairs it is part of. Returns whether there was anything to forget (a word of the dictionary that was
      * never picked has nothing to forget).

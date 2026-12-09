@@ -60,6 +60,9 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
 
     override fun onWordSwiped(word: String, languageId: String) = swallow { inner.onWordSwiped(word, languageId) }
 
+    override fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) =
+        swallow { inner.onSwipeWordReplaced(swiped, previousWord, languageId) }
+
     override fun forgetWord(word: String, languageId: String): Boolean = orElse(false) { inner.forgetWord(word, languageId) }
 
     override fun release() = swallow { inner.release() }

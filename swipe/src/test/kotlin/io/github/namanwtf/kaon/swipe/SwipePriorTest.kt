@@ -7,6 +7,7 @@ import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.WordFlags
 import org.junit.AfterClass
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -15,67 +16,115 @@ import kotlin.math.ln
 /** The sentence-context prior ([SwipeContextPrior]) and how [SwipeEngine.decode] applies a [SwipePrior]. */
 class SwipePriorTest {
 
-    private val freqThe = 7 * 32 + 23 // about Zipf 7.7
+    private fun prior(vararg p: Pair<String, Float>, params: SwipeContextPrior.Params = SwipeContextPrior.Params()) =
+        SwipeContextPrior(mapOf(*p), params)
 
     @Test
     fun aWordTheTablesDoNotListGetsNothing() {
-        val p = SwipeContextPrior(mapOf("are" to 0.3f))
+        val p = prior("are" to 0.3f)
         assertEquals(0.0, p.bonus("were", 200), 0.0)
         assertEquals(0.0, SwipeContextPrior(emptyMap()).bonus("are", 200), 0.0)
         assertTrue(SwipeContextPrior(emptyMap()).isEmpty)
+        assertNull(SwipeContextPrior.fromPairs(emptyList(), emptyList()))
     }
 
     @Test
-    fun theBonusIsTheInterpolatedLogRatio() {
-        val params = SwipeContextPrior.Params(weight = 1.0, alpha = 0.05, cap = 100.0)
-        val p = SwipeContextPrior(mapOf("are" to 0.2f), params = params)
-        val freq = 6 * 32 // Zipf 6: P = 1e-3
-        val expected = ln(1.0 + 0.05 / 0.95 * 0.2 / 1e-3)
-        assertEquals(expected, p.bonus("are", freq), 1e-6)
+    fun theBonusIsTheLogOfTheScaledProbability() {
+        val p = prior("are" to 0.2f, params = SwipeContextPrior.Params(weight = 1.0, scale = 10.0, cap = 100.0))
+        assertEquals(ln(1.0 + 10.0 * 0.2), p.bonus("are", 200), 1e-6)
     }
 
+    /** The bonus follows P(w | previous) alone: a rare word gets no more than a common one for the same probability. */
     @Test
-    fun aRareWordGainsMoreThanACommonOneForTheSamePairProbability() {
-        val p = SwipeContextPrior(mapOf("off" to 0.01f, "of" to 0.01f), params = SwipeContextPrior.Params(cap = 100.0))
-        assertTrue(p.bonus("off", 5 * 32) > p.bonus("of", freqThe))
+    fun theBonusDoesNotDependOnHowRareTheWordIs() {
+        val p = prior("off" to 0.01f, "of" to 0.01f, params = SwipeContextPrior.Params(cap = 100.0))
+        assertEquals(p.bonus("of", 7 * 32 + 23), p.bonus("off", 5 * 32), 0.0)
+    }
+
+    /** Of two followers of the same word, the likelier one never gets less, whatever the parameters and frequencies. */
+    @Test
+    fun theBonusIsMonotoneInTheProbability() {
+        val probs = listOf(0f, 0.001f, 0.01f, 0.05f, 0.14f, 0.3f, 0.86f, 1f)
+        for (w in listOf(0.25, 1.0, 4.0)) for (k in listOf(1.0, 10.0, 1000.0)) for (cap in listOf(0.25, 1.5, 5.0)) {
+            val params = SwipeContextPrior.Params(w, k, cap)
+            val p = SwipeContextPrior(probs.withIndex().associate { "w${it.index}" to it.value }, params)
+            for (i in 1 until probs.size) {
+                assertTrue("w=$w k=$k cap=$cap at ${probs[i]}", p.bonus("w$i", 10) >= p.bonus("w${i - 1}", 250))
+            }
+        }
     }
 
     @Test
     fun theBonusIsCapped() {
-        val p = SwipeContextPrior(mapOf("zebra" to 0.9f))
+        val p = prior("zebra" to 0.9f)
         assertEquals(SwipeContextPrior.DEFAULT_CAP, p.bonus("zebra", 40), 1e-9)
     }
 
     @Test
     fun weightZeroChangesNothing() {
-        val p = SwipeContextPrior(mapOf("are" to 0.9f), params = SwipeContextPrior.Params(weight = 0.0))
+        val p = prior("are" to 0.9f, params = SwipeContextPrior.Params(weight = 0.0))
         assertEquals(0.0, p.bonus("are", 100), 0.0)
     }
 
     @Test
     fun lookupIgnoresCaseAndCurlyApostrophes() {
-        val p = SwipeContextPrior(mapOf("don't" to 0.1f))
+        val p = prior("don't" to 0.1f)
         val b = p.bonus("don't", 150)
         assertTrue(b > 0.0)
-        assertEquals(b, p.bonus("Don’t", 150), 0.0)
-        assertEquals("don't", SwipeContextPrior.key("DON’T"))
+        assertEquals(b, p.bonus("Don\u2019t", 150), 0.0)
+        assertEquals("don't", SwipeContextPrior.key("DON\u2019T"))
     }
 
     @Test
-    fun theUsersOwnPairsCountByTheirShare() {
-        val user = mapOf("kaon" to 3f, "there" to 1f)
-        val p = SwipeContextPrior(emptyMap(), user, SwipeContextPrior.Params(cap = 100.0))
-        val unigram = SwipeContextPrior.unigramProbability(100)
-        val ratio = SwipeContextPrior.DEFAULT_ALPHA / (1 - SwipeContextPrior.DEFAULT_ALPHA)
-        assertEquals(ln(1 + ratio * 0.75 / unigram), p.bonus("kaon", 100), 1e-6)
-        // the larger of the dictionary's and the user's probability is used
-        val both = SwipeContextPrior(mapOf("there" to 0.9f), user, SwipeContextPrior.Params(cap = 100.0))
-        assertEquals(ln(1 + ratio * 0.9 / unigram), both.bonus("there", 100), 1e-5)
+    fun turkishKeysKeepTheDotlessI() {
+        val tr = java.util.Locale.forLanguageTag("tr")
+        assertEquals("ılık", SwipeContextPrior.key("ILIK", tr))
+        val p = nn(SwipeContextPrior.fromPairs(listOf("ılık" to 0.2f), emptyList(), tr))
+        assertTrue(p.bonus("ILIK", 100) > 0.0)
     }
 
+    /** The user's pairs count by their share of ALL the user's followers of the word, and the larger of theirs and the dictionary's wins. */
+    @Test
+    fun theUsersOwnPairsCountByTheirShareOfEveryUse() {
+        val user = listOf("kaon" to 3f, "there" to 1f) + (1..20).map { "w$it" to 1f }
+        val p = nn(SwipeContextPrior.fromPairs(emptyList(), user))
+        assertEquals(3.0 / 24.0, p.probability("kaon"), 1e-6)
+        val both = nn(SwipeContextPrior.fromPairs(listOf("there" to 0.9f), user))
+        assertEquals(0.9, both.probability("there"), 1e-6)
+    }
+
+    /** "going to" six times and "going too" once: the context must not put "too" ahead (it did with the unigram ratio). */
+    @Test
+    fun theUsersPreferenceIsNeverTurnedAround() {
+        val dict = loadDictionary()
+        val lex = lexicon(dict)
+        val g = SwipeTestData.goldenLayout
+        val layout = SwipeLayout(g.letters, g.centersX, g.centersY, 0f, 0f, 1080f, 480f, 108f)
+        for ((prev, user, path, expect) in listOf(
+            Quad("going", listOf("to" to 6f, "too" to 1f), "to", "to"),
+            Quad("one", listOf("of" to 5f, "off" to 1f), "of", "of"),
+        )) {
+            val prior = nn(SwipeContextPrior.fromPairs(dict.followersOf(prev).map { it.word to it.probability }, user, dict.locale))
+            assertTrue(prior.bonus(expect, 0) >= prior.bonus(if (expect == "to") "too" else "off", 0))
+            val gen = SyntheticSwipes(layout, 41L, 0.18, 0.0)
+            var right = 0
+            repeat(40) {
+                val t = gen.generate(path)!!
+                val got = engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3, prior)
+                if (got.first().surface == expect) right++
+            }
+            assertTrue("$prev $expect first $right of 40", right >= 36)
+        }
+        // the dictionary alone: after "turn" the pair says "off"
+        val turn = nn(SwipeContextPrior.fromPairs(dict.followersOf("turn").map { it.word to it.probability }, emptyList(), dict.locale))
+        assertTrue(turn.bonus("off", 0) > turn.bonus("of", 0))
+    }
+
+    private data class Quad(val prev: String, val user: List<Pair<String, Float>>, val path: String, val expect: String)
+
     @Test(expected = IllegalArgumentException::class)
-    fun alphaMustBeBelowOne() {
-        SwipeContextPrior.Params(alpha = 1.0)
+    fun scaleMustBePositive() {
+        SwipeContextPrior.Params(scale = 0.0)
     }
 
     @Test
@@ -117,28 +166,40 @@ class SwipePriorTest {
         assertTrue(plain.first().surface in boosted.take(3).map { it.surface })
     }
 
-    /** With the shipped dictionary: after "we", the word pairs prefer "are" to "art"; a swipe of "dont" gives "don't". */
+    /** With the shipped dictionary: after "we", the word pairs prefer "are" to "art"; a swipe of "dont" has "don't" among the first three. */
     @Test
     fun theShippedDictionaryDrivesThePriorAndApostrophes() {
-        val file = File("../app/src/main/assets/dicts/en.kdic")
-        if (!file.exists()) return
-        val dict = KdicDictionary.read(file.readBytes())
-        val followers = dict.followersOf("we").associate { SwipeContextPrior.key(it.word) to it.probability }
-        val prior = SwipeContextPrior(followers)
+        val dict = loadDictionary()
+        val prior = nn(SwipeContextPrior.fromPairs(dict.followersOf("we").map { it.word to it.probability }, emptyList(), dict.locale))
         assertTrue(prior.bonus("are", dict.frequency("are")) > prior.bonus("art", dict.frequency("art")))
 
         val g = SwipeTestData.goldenLayout
         val layout = SwipeLayout(g.letters, g.centersX, g.centersY, 0f, 0f, 1080f, 480f, 108f)
-        val words = ArrayList<Pair<String, Int>>()
-        dict.forEachEntry { _, display, f, flags -> if (flags and WordFlags.OFFENSIVE == 0 && f > 0) words += display to f }
-        words.sortByDescending { it.second }
-        val lex = SwipeLexiconBuilder.build(layout.letters, words)
+        val lex = lexicon(dict)
         val gen = SyntheticSwipes(layout, 7L, 0.18, 0.0)
         for ((path, expect) in listOf("dont" to "don't", "cant" to "can't", "im" to "I'm")) {
             val t = gen.generate(path)!!
             val got = engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3).map { it.surface }
             assertTrue("$path: $got", expect in got)
         }
+    }
+
+    private fun loadDictionary(): KdicDictionary {
+        val file = File("../app/src/main/assets/dicts/en.kdic")
+        assertTrue("the shipped English dictionary is at $file", file.isFile)
+        return KdicDictionary.read(file.readBytes())
+    }
+
+    private fun lexicon(dict: KdicDictionary): SwipeLexicon {
+        val words = ArrayList<Pair<String, Int>>()
+        dict.forEachEntry { _, display, f, flags -> if (flags and WordFlags.OFFENSIVE == 0 && f > 0) words += display to f }
+        words.sortByDescending { it.second }
+        return SwipeLexiconBuilder.build(SwipeTestData.goldenLayout.letters, words)
+    }
+
+    private fun <T> nn(v: T?): T {
+        assertTrue("expected a value", v != null)
+        return v!!
     }
 
     private fun cand(s: String, score: Double) = SwipeCandidate(s, score, 100)

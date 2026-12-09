@@ -278,6 +278,38 @@ class UserDictionary(
     }
 
     /**
+     * Takes back one [learnBigram] of [previousIn] then [nextIn] (a swiped word the user replaced from the bar was not meant):
+     * a pair not kept yet loses that sighting; a kept one loses one use and goes once it falls below [Config.minWeight].
+     * Returns true when something changed. Only while [learningEnabled].
+     */
+    @Synchronized
+    fun unlearnBigram(previousIn: String, nextIn: String): Boolean {
+        if (!learningEnabled) return false
+        val a = lower(nfc(previousIn))
+        val b = lower(nfc(nextIn))
+        val key = a + '\u0000' + b
+        val p = pendingBigrams[key]
+        if (p != null) {
+            p.count--
+            if (p.count <= 0) pendingBigrams.remove(key)
+            return true
+        }
+        val m = bigrams[a] ?: return false
+        val e = m[b] ?: return false
+        val today = clock()
+        val w = effective(e, today) - 1f
+        if (w < config.minWeight) {
+            m.remove(b)
+            if (m.isEmpty()) bigrams.remove(a)
+            recount()
+        } else {
+            e.weight = w
+            e.lastDay = today
+        }
+        return true
+    }
+
+    /**
      * Call after [learnTypedWord] / [learnPick] for every word ([wordIn], as typed) that followed [previousIn] in the same
      * sentence. When the word is one of the user's names (a learned word written with a capital first letter), [previousIn] is
      * counted as a word names follow ("hi", "with", "to"...); from then on every word after it is counted too, so the share of

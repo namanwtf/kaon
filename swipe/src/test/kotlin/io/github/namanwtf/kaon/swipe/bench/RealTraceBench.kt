@@ -14,6 +14,7 @@ import io.github.namanwtf.kaon.swipe.SwipeLexiconBuilder
 import io.github.namanwtf.kaon.swipe.SwipeTestData
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
@@ -47,7 +48,8 @@ import java.util.zip.GZIPInputStream
  * decode time. Output: stdout, and KAON_SWIPE_REAL_OUT if set.
  */
 class RealTraceBench {
-    class Row(val word: String, val previous: String?, val xs: FloatArray, val ys: FloatArray, val ts: LongArray)
+    /** One trace; [hasContext] is false when the row has no sentence (no context is applied to it then). */
+    class Row(val word: String, val previous: String?, val hasContext: Boolean, val xs: FloatArray, val ys: FloatArray, val ts: LongArray)
 
     class Geometry(val id: String, val width: Float, val height: Float)
 
@@ -112,7 +114,7 @@ class RealTraceBench {
         var broken = 0
         val times = ArrayList<Double>()
         val params = SwipeContextPrior.Params()
-        val priors = HashMap<String?, SwipeContextPrior>()
+        val priors = HashMap<String?, SwipeContextPrior?>()
         for (r in rows) {
             val xs = FloatArray(r.xs.size) { r.xs[it] * g.width }
             val ys = FloatArray(r.ys.size) { r.ys[it] * g.height }
@@ -122,7 +124,9 @@ class RealTraceBench {
             val known = dict.contains(SwipeContextPrior.key(r.word))
             if (!known) oov++
             val b = rank(cands, r.word)
-            val prior = priors.getOrPut(r.previous) { SentenceSwipes.prior(dict, r.previous, params) }
+            val prior = if (!r.hasContext) null
+            else if (priors.containsKey(r.previous)) priors[r.previous]
+            else SentenceSwipes.prior(dict, r.previous, params).also { priors[r.previous] = it }
             val c = rank(SentenceSwipes.withPrior(cands, prior), r.word)
             base.add(b)
             ctx.add(c)
@@ -188,13 +192,16 @@ class RealTraceBench {
             ys[i] = q["y"]?.jsonPrimitive?.doubleOrNull?.toFloat() ?: return null
             ts[i] = q["t"]?.jsonPrimitive?.doubleOrNull?.toLong() ?: return null
         }
-        return Row(word, previous(o), xs, ys, ts)
+        val known = sentenceOf(o) != null && (o["word_idx"] as? JsonPrimitive)?.intOrNull != null
+        return Row(word, if (known) previous(o) else null, known, xs, ys, ts)
     }
 
-    /** The word before this one in the row's sentence; null at the start of a sentence (or when the sentence is not known). */
+    private fun sentenceOf(o: JsonObject): String? = (o["sentence"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+
+    /** The word before this one in the row's sentence; null at the start of a sentence. */
     private fun previous(o: JsonObject): String? {
-        val sentence = o["sentence"]?.jsonPrimitive?.content ?: return null
-        val idx = o["word_idx"]?.jsonPrimitive?.intOrNull ?: return null
+        val sentence = sentenceOf(o) ?: return null
+        val idx = (o["word_idx"] as? JsonPrimitive)?.intOrNull ?: return null
         if (idx <= 0) return null
         val tokens = sentence.split(Regex("\\s+")).filter { it.isNotEmpty() }
         val prev = tokens.getOrNull(idx - 1) ?: return null

@@ -917,6 +917,10 @@ class KeyboardView(context: Context) : View(context) {
     /** The word shown above the finger (for tests), or null. */
     internal val swipePreviewWord: String? get() = swipeBubble.word
 
+    /** Where the word above the finger is drawn (for tests), and whether it went below the finger. */
+    internal val swipePreviewBounds: android.graphics.RectF get() = swipeBubble.bounds
+    internal val swipePreviewBelow: Boolean get() = swipeBubble.below
+
     /**
      * Shows [word] above the finger while a swipe is under way; null hides it. A word that arrives after the finger lifted is
      * not shown.

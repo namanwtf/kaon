@@ -114,7 +114,32 @@ class UserDictionaryTest {
         assertEquals(3, u.bigramTotal)
     }
 
-    @Test fun incognitoDisablesAllLearning() {
+    @Test fun aPairCanBeTakenBack() {
+        val u = dict()
+        // seen once (not kept yet): taking it back leaves nothing to keep after a second sighting
+        u.learnBigram("going", "too", true, true)
+        assertTrue(u.unlearnBigram("going", "too"))
+        u.learnBigram("going", "too", true, true)
+        assertTrue(u.followersOf("going").isEmpty())
+        // kept: each take-back removes one use, and the pair goes when too little is left
+        repeat(3) { u.learnBigram("going", "to", true, true) }
+        assertEquals(3f, u.followersOf("going").single().second)
+        assertTrue(u.unlearnBigram("Going", "TO"))
+        assertEquals(2f, u.followersOf("going").single().second)
+        assertTrue(u.unlearnBigram("going", "to"))
+        assertTrue(u.unlearnBigram("going", "to"))
+        assertTrue(u.followersOf("going").isEmpty())
+        assertEquals(0, u.bigramTotal)
+        assertFalse(u.unlearnBigram("going", "to"), "nothing left to take back")
+        // never while learning is off
+        repeat(3) { u.learnBigram("one", "of", true, true) }
+        u.learningEnabled = false
+        assertFalse(u.unlearnBigram("one", "of"))
+        u.learningEnabled = true
+        assertEquals(listOf("of"), u.followersOf("one").map { it.first })
+    }
+
+        @Test fun incognitoDisablesAllLearning() {
         val u = UserDictionary(learningEnabled = false) { day }
         repeat(5) {
             u.learnTypedWord("secretword", false)

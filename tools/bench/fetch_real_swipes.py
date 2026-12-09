@@ -20,6 +20,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -27,20 +28,36 @@ API = "https://datasets-server.huggingface.co/rows"
 DATASET = "futo-org/swipe.futo.org"
 CONFIG = "swipe-1"
 PAGE = 100
+TRIES = 5
+
+
+class FetchError(Exception):
+    pass
 
 
 def fetch(split, offset, length):
     query = urllib.parse.urlencode({"dataset": DATASET, "config": CONFIG, "split": split, "offset": offset, "length": length})
     req = urllib.request.Request(API + "?" + query, headers={"User-Agent": "swipe-bench-fetch"})
-    for attempt in range(5):
+    for attempt in range(TRIES):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.load(r)
-        except Exception as e:  # rate limits and hiccups: wait and try again
-            if attempt == 4:
-                raise
-            print(f"retry after {e}", file=sys.stderr)
-            time.sleep(5 * (attempt + 1))
+        except urllib.error.HTTPError as e:
+            # a bad request, a missing split, no access: asking again changes nothing (429, too many requests, is retried)
+            if 400 <= e.code < 500 and e.code != 429:
+                raise FetchError(f"{API} answered {e.code} {e.reason} for split '{split}' at row {offset}") from e
+            err = e
+        except urllib.error.URLError as e:
+            if offset == 0 and attempt == 0:
+                # the very first request: no network (or no route to the host) is said at once, not after a minute of retries
+                raise FetchError(f"cannot reach {API}: {e.reason}. This tool needs network access.") from e
+            err = e
+        except (TimeoutError, OSError, ValueError) as e:  # a hiccup or a cut-off answer: wait and try again
+            err = e
+        if attempt == TRIES - 1:
+            raise FetchError(f"giving up at row {offset} after {TRIES} tries: {err}")
+        print(f"retry after {err}", file=sys.stderr)
+        time.sleep(5 * (attempt + 1))
     return None
 
 
@@ -51,19 +68,29 @@ def main():
     ap.add_argument("--out", default="~/.cache/kaon-swipe/futo_swipe1_test.jsonl.gz")
     a = ap.parse_args()
     out = os.path.expanduser(a.out)
-    os.makedirs(os.path.dirname(out), exist_ok=True)
+    part = out + ".part"
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     n = 0
-    with gzip.open(out + ".part", "wt", encoding="utf-8") as f:
-        while n < a.rows:
-            page = fetch(a.split, n, min(PAGE, a.rows - n))
-            rows = (page or {}).get("rows") or []
-            if not rows:
-                break
-            for r in rows:
-                f.write(json.dumps(r.get("row", r), ensure_ascii=False) + "\n")
-            n += len(rows)
-            print(f"{n} rows", file=sys.stderr)
-    os.replace(out + ".part", out)
+    try:
+        with gzip.open(part, "wt", encoding="utf-8") as f:
+            while n < a.rows:
+                page = fetch(a.split, n, min(PAGE, a.rows - n))
+                rows = (page or {}).get("rows") or []
+                if not rows:
+                    break
+                for r in rows:
+                    f.write(json.dumps(r.get("row", r), ensure_ascii=False) + "\n")
+                n += len(rows)
+                print(f"{n} rows", file=sys.stderr)
+        if n == 0:
+            raise FetchError(f"no rows came back for split '{a.split}'")
+    except (FetchError, KeyboardInterrupt) as e:
+        # nothing half-written is left behind, and a good file from an earlier run is kept as it is
+        if os.path.exists(part):
+            os.remove(part)
+        kept = " (the earlier file is kept)" if os.path.exists(out) else ""
+        sys.exit(f"fetch_real_swipes: {e or 'interrupted'}{kept}")
+    os.replace(part, out)
     print(f"wrote {n} rows of {DATASET} ({CONFIG}, {a.split}) to {out}")
     print(f"run: KAON_SWIPE_REAL={out} ./gradlew :swipe:test --tests '*RealTraceBench*' -i")
 

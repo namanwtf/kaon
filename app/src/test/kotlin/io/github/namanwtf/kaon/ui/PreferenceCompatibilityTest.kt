@@ -398,8 +398,9 @@ class PreferenceCompatibilityTest {
         val p = KaonPrefs.from(context)
         assertEquals(swipe0113["swipe_preview"], p.swipePreview)
         assertEquals(swipe0113["swipe_context"], p.swipeContext)
-        // swipe typing itself stays off until the user turns it on
-        assertEquals(false, p.swipeTyping)
+        // swipe typing itself keeps the default of the build type (off in release and debug, see SwipeDefaultTest)
+        assertEquals(io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT, p.swipeTyping)
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
         file.edit().putBoolean("swipe_preview", false).putBoolean("swipe_context", false).commit()
         assertEquals(false, KaonPrefs.from(context).swipePreview, "the user's own choice is kept")
         assertEquals(false, KaonPrefs.from(context).swipeContext, "the user's own choice is kept")

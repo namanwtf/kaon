@@ -6,7 +6,6 @@ package io.github.namanwtf.kaon.swipe
 import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.min
-import kotlin.math.pow
 
 /**
  * A score adjustment for one decoded word, in the units of [SwipeCandidate.score] (natural-log points). [SwipeEngine.decode]
@@ -19,69 +18,93 @@ fun interface SwipePrior {
 }
 
 /**
- * The sentence so far as a [SwipePrior]: a word that is likely after the previous word gains what the next-word tables say
- * about it, so "were" and "we're", "its" and "it's", "of" and "off", which a stroke cannot tell apart, follow the sentence.
+ * The sentence so far as a [SwipePrior]: a word that is likely after the previous word gains a little, so "were" and "we're",
+ * "its" and "it's", "of" and "off", which a stroke cannot tell apart, follow the sentence.
  *
- * The decoder already carries a frequency prior, `lambda * ln(freq)`; this adds the bigram in the form of an interpolated
- * language model: the word's probability becomes `alpha * P(w | previous) + (1 - alpha) * P(w)` instead of `P(w)`, so the
- * bonus is
+ * [probabilities] holds `P(w | previous)` for the words known to follow the previous word (keys: [key]). The bonus is
  *
- *     weight * ln(1 + alpha / (1 - alpha) * P(w | previous) / P(w))
+ *     min(cap, weight * ln(1 + scale * P(w | previous)))
  *
- * capped at [cap]. A word the tables do not list after the previous word gets nothing (the constant `ln(1 - alpha)` that
- * the formula gives every other word would change no order). `P(w)` comes from the dictionary frequency, which is Zipf x 32
- * (`P = 10^(freq / 32 - 9)`). The user's own word pairs (the same encrypted table the bar's next words use) count as
- * `P(w | previous)` too, by the share of their weight among the user's followers of that word; the larger of the two is used.
+ * and a word not listed gets nothing. It grows with `P(w | previous)` alone and never with how rare the word is: of two
+ * candidates after the same word, the more likely follower always gets at least the bonus of the less likely one, so the
+ * context can promote a word that fits the sentence over one that does not, but never turn the user's own preference
+ * around ("going to" six times and "going too" once keeps "to" ahead of "too"). [cap] keeps a strong pair from outvoting a
+ * stroke that clearly drew another word.
  *
- * Keys of [next] and [user] are lower case with straight apostrophes (see [key]).
+ * Build it with [fromPairs] from the dictionary's word pairs and the user's own (the data the strip's next words use).
  */
 class SwipeContextPrior(
-    private val next: Map<String, Float>,
-    private val user: Map<String, Float> = emptyMap(),
+    private val probabilities: Map<String, Float>,
     val params: Params = Params(),
+    private val locale: Locale = Locale.ROOT,
 ) : SwipePrior {
 
     /**
-     * @property weight natural-log points per unit of the log ratio (the decoder's own frequency weight is 4).
-     * @property alpha the share of the bigram in the interpolated probability.
-     * @property cap the largest bonus, so a strong pair cannot outvote a stroke that clearly drew another word.
+     * @property weight natural-log points per unit of `ln(1 + scale * P)` (the decoder's own frequency weight is 4 per ln of
+     *   the 0..255 frequency).
+     * @property scale how fast the bonus rises with `P(w | previous)`: 1 / scale is the probability at which it reaches
+     *   `weight * ln 2`.
+     * @property cap the largest bonus.
      */
-    data class Params(val weight: Double = DEFAULT_WEIGHT, val alpha: Double = DEFAULT_ALPHA, val cap: Double = DEFAULT_CAP) {
+    data class Params(val weight: Double = DEFAULT_WEIGHT, val scale: Double = DEFAULT_SCALE, val cap: Double = DEFAULT_CAP) {
         init {
             require(weight >= 0.0 && weight.isFinite()) { "weight must be finite and >= 0" }
-            require(alpha > 0.0 && alpha < 1.0) { "alpha must be in (0, 1)" }
+            require(scale > 0.0 && scale.isFinite()) { "scale must be finite and > 0" }
             require(cap >= 0.0 && cap.isFinite()) { "cap must be finite and >= 0" }
         }
     }
 
-    private val ratio = params.alpha / (1.0 - params.alpha)
-    private val userTotal = user.values.sum().toDouble()
-
     /** True when nothing is known about the context: the prior changes no score. */
-    val isEmpty: Boolean get() = next.isEmpty() && user.isEmpty()
+    val isEmpty: Boolean get() = probabilities.isEmpty()
+
+    /** `P(w | previous)` as this prior sees it (0 when the word is not listed). */
+    fun probability(surface: String): Double = probabilities[key(surface, locale)]?.toDouble() ?: 0.0
 
     override fun bonus(surface: String, freq: Int): Double {
         if (isEmpty || params.weight == 0.0) return 0.0
-        val k = key(surface)
-        var p = next[k]?.toDouble() ?: 0.0
-        val u = user[k]
-        if (u != null && userTotal > 0.0) p = maxOf(p, u / userTotal)
+        val p = probability(surface)
         if (p <= 0.0) return 0.0
-        val unigram = unigramProbability(freq)
-        return min(params.cap, params.weight * ln(1.0 + ratio * p / unigram))
+        return min(params.cap, params.weight * ln(1.0 + params.scale * p))
     }
 
     companion object {
         const val DEFAULT_WEIGHT = 1.0
-        const val DEFAULT_ALPHA = 0.01
-        const val DEFAULT_CAP = 1.5
+        const val DEFAULT_SCALE = 30.0
+        const val DEFAULT_CAP = 0.5
 
-        /** The probability a 0..255 dictionary frequency stands for (Zipf x 32; a missing frequency counts as Zipf 2). */
+        /** How words are looked up: lower case in [locale] (Turkish keeps its dotless i), curly apostrophes straight. */
         @JvmStatic
-        fun unigramProbability(freq: Int): Double = 10.0.pow((if (freq > 0) freq else 64) / 32.0 - 9.0)
+        @JvmOverloads
+        fun key(word: String, locale: Locale = Locale.ROOT): String = word.replace('\u2019', '\'').lowercase(locale)
 
-        /** How words are looked up: lower case (root locale), curly apostrophes straight. */
+        /**
+         * The prior after one previous word: [dictionary] is the dictionary's followers with their probability, [user] the
+         * user's own followers of the same word with their weight, ALL of them (not a top few: the probability of each is
+         * its weight over the total, so the share is over every use of the previous word the user's pairs know). Where both
+         * know a word the larger probability counts. Returns null when neither knows anything.
+         */
         @JvmStatic
-        fun key(word: String): String = word.replace('’', '\'').lowercase(Locale.ROOT)
+        fun fromPairs(
+            dictionary: Iterable<Pair<String, Float>>,
+            user: Iterable<Pair<String, Float>>,
+            locale: Locale = Locale.ROOT,
+            params: Params = Params(),
+        ): SwipeContextPrior? {
+            val map = HashMap<String, Float>()
+            for ((w, p) in dictionary) {
+                if (!(p > 0f)) continue
+                val k = key(w, locale)
+                if (p > (map[k] ?: 0f)) map[k] = p
+            }
+            var total = 0.0
+            for ((_, weight) in user) if (weight > 0f) total += weight
+            if (total > 0.0) for ((w, weight) in user) {
+                if (!(weight > 0f)) continue
+                val k = key(w, locale)
+                val p = (weight / total).toFloat()
+                if (p > (map[k] ?: 0f)) map[k] = p
+            }
+            return if (map.isEmpty()) null else SwipeContextPrior(map, params, locale)
+        }
     }
 }

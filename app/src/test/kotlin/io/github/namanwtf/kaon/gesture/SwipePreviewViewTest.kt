@@ -56,6 +56,30 @@ class SwipePreviewViewTest {
     }
 
     @Test
+    fun onTheTopRowTheWordStaysPutAndNeverCoversTheFinger() {
+        for (room in listOf(0f, 2f)) {
+            val r = GestureRig(swipeTyping = true)
+            // room: how many key heights of window are above the keys (the strip), as in the keyboard's window
+            r.view.top = (room * r.keyHeight).toInt()
+            val below = ArrayList<Boolean>()
+            r.events.onPoint = {
+                r.view.showSwipePreview("hello")
+                if (r.view.swipePreviewWord != null) {
+                    below += r.view.swipePreviewBelow
+                    val b = r.view.swipePreviewBounds
+                    assertTrue(b.top >= -r.view.top - 0.5f, "within the window: $b")
+                    assertTrue(b.bottom <= r.events.pointY || b.top >= r.events.pointY, "not on the finger at ${r.events.pointY}: $b")
+                }
+            }
+            // along the top row, q towards p
+            r.dragFrom(r.indexOfLetter("q"), 6f, 0f, durationMs = 600)
+            assertTrue(below.isNotEmpty())
+            assertEquals(1, below.distinct().size, "no flicker between above and below: $below")
+            if (room > 0f) assertEquals(false, below.first(), "with the strip above, it stays above the finger")
+        }
+    }
+
+    @Test
     fun aSwipeTellsItsHostWhetherCapsLockIsOn() {
         val r = GestureRig(swipeTyping = true)
         r.dragFrom(r.indexOfLetter("g"), -3f, 0f, durationMs = 400)

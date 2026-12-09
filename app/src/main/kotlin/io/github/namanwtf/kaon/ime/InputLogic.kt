@@ -208,6 +208,10 @@ class InputLogic(
     /** The words before the composing word, computed when the word starts and reused while it grows (saves a binder call per key). */
     private var previousWordsCache: List<String>? = null
 
+    /** The words before the caret as the last suggestion refresh read them, with no word being typed, and where the caret was. */
+    private var contextWords: List<String>? = null
+    private var contextAt = -1
+
     /**
      * The composing word is a piece of a larger token (it follows a digit, "@", "#", "/", "." and the like directly, see
      * [TextUtil.gluedToToken]) so it is not auto-corrected. Computed with [previousWordsCache].
@@ -331,6 +335,7 @@ class InputLogic(
         pendingSpaceAfter = null
         lastSpaceAt = NEVER
         previousWordsCache = null
+        contextWords = null
         composingGlued = false
         composingInCode = false
         composingFragment = false
@@ -708,6 +713,7 @@ class InputLogic(
             lastWordDeletion = null
             rejectedWord = null
             previousWordsCache = null // the word before the next one typed is the swiped one
+            contextWords = null
             if (ed.hasSelection() && composing.isEmpty()) ed.commitText("")
             if (composing.isNotEmpty()) {
                 finishWord(ed, " ", allowCorrection = true)
@@ -740,10 +746,17 @@ class InputLogic(
 
     /**
      * The word a swipe made now would follow (the word being typed, or the last word before the cursor), for "Pick swiped words
-     * by the sentence"; null at the start of a sentence or of the field.
+     * by the sentence"; null at the start of a sentence or of the field. Taken from what the last suggestion refresh read while
+     * the caret is still where it was then, so a swipe does not ask the app for its text again; the field is read only when
+     * nothing was read for this place (suggestions and auto-correct both off).
      */
     fun swipeContextWord(): String? {
         val ed = editor ?: return null
+        if (composing.isNotEmpty()) return composing.toString()
+        val cached = contextWords
+        if (cached != null && contextAt >= 0 && ed.expectedSelection(probe) && probe[0] == contextAt && probe[1] == contextAt) {
+            return cached.lastOrNull()
+        }
         return TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), 0, 1).lastOrNull()
     }
 
@@ -766,11 +779,13 @@ class InputLogic(
             lastSpaceAt = NEVER
             if (learns) {
                 val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
+                provider.onSwipeWordReplaced(sw.word, previous, languageId) // the pair the swipe taught was not meant
                 provider.onWordCommitted(cand.text, previous, languageId)
                 provider.onWordSwiped(cand.text, languageId)
             }
         }
         previousWordsCache = null
+        contextWords = null
         refreshSuggestions(keepStrip = true) // the emoji and flick-up words follow the word swapped in
         updateAutoShift()
         return true
@@ -1061,6 +1076,7 @@ class InputLogic(
         lastDictation = null
         rejectedWord = null
         previousWordsCache = null
+        contextWords = null
         slideUnits = DeleteSlide.boundaries(then, byCharacter = profile.isPassword, out = slideChars).coerceAtLeast(0)
         slideText = then
         slideAnchor = c0
@@ -1138,6 +1154,7 @@ class InputLogic(
             lastSpaceAt = armLastSpaceAt
         }
         previousWordsCache = null
+        contextWords = null
         afterEdit()
         if (restore) lastWordDeletion = wordDeletion // after afterEdit(), which forgets it
         return false
@@ -1198,6 +1215,7 @@ class InputLogic(
             pendingSpaceAfter = null
             lastSpaceAt = NEVER
             previousWordsCache = null
+            contextWords = null
         }
         afterEdit()
         return true
@@ -1222,6 +1240,7 @@ class InputLogic(
             pendingSpaceAfter = null
             lastSpaceAt = NEVER
             previousWordsCache = null
+            contextWords = null
         }
         afterEdit()
         return true
@@ -1338,6 +1357,7 @@ class InputLogic(
         ed.commitText(offer.text)
         clearFlagsAfterPlainCommit()
         previousWordsCache = null
+        contextWords = null
     }
 
     private fun pickWord(ed: TextEditor, text: String, picked: Boolean) {
@@ -1451,6 +1471,7 @@ class InputLogic(
         pendingSpaceAfter = null
         lastSpaceAt = NEVER
         previousWordsCache = null
+        contextWords = null
     }
 
     /**
@@ -1681,6 +1702,10 @@ class InputLogic(
             composingBeforeWord = typed.isNotEmpty() && config.emojiContext && TextUtil.startsWithWordChar(ed.textAfter(1))
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
+        if (typed.isEmpty()) {
+            contextWords = previous
+            contextAt = if (ed.expectedSelection(probe) && probe[0] == probe[1]) probe[0] else -1
+        }
         val request = SuggestionRequest(
             composing = typed,
             previousWords = previous,

@@ -1,7 +1,11 @@
 package io.github.namanwtf.kaon.ime.swipe
 
 import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
+import io.github.namanwtf.kaon.swipe.EmissionModel
+import io.github.namanwtf.kaon.swipe.Emissions
+import io.github.namanwtf.kaon.swipe.GeometricEmissionModel
 import io.github.namanwtf.kaon.swipe.SwipeEngine
+import io.github.namanwtf.kaon.swipe.SwipeFeaturizer
 import io.github.namanwtf.kaon.swipe.SwipePrior
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
@@ -21,6 +25,7 @@ import kotlin.test.assertTrue
  */
 class SwipePreviewAndContextTest {
 
+    /** Decodes the engine ran (each runs the emission model once). */
     private val decodes = AtomicInteger()
     private var executor: ExecutorService? = null
     private val deliveries = ArrayList<Runnable>()
@@ -35,9 +40,19 @@ class SwipePreviewAndContextTest {
         words = source,
         guard = OpenNeuralGuard,
         deliver = { r -> synchronized(deliveries) { deliveries += r } },
-        engineFactory = { SwipeEngine.geometricOnly() },
+        engineFactory = { countingEngine() },
         executorFactory = { SwipeTypingController.singleThread().also { executor = it } },
     )
+
+    private fun countingEngine(): SwipeEngine {
+        val inner = GeometricEmissionModel()
+        return SwipeEngine(null, object : EmissionModel {
+            override fun emit(features: FloatArray, paddedLayout: SwipeFeaturizer.PaddedLayout): Emissions {
+                decodes.incrementAndGet()
+                return inner.emit(features, paddedLayout)
+            }
+        })
+    }
 
     private val outputs = ArrayList<List<String>>()
 
@@ -50,8 +65,10 @@ class SwipePreviewAndContextTest {
         ctl.output = SwipeTypingController.Output { outputs += it }
         ctl.preview = { shown += it }
         ctl.allowed = true
+        ctl.contextAllowed = true
         ctl.languageId = "en_qwerty"
         ctl.onLetterKeys(geo)
+        settle() // the warm-up
     }
 
     @AfterTest
@@ -102,8 +119,38 @@ class SwipePreviewAndContextTest {
         ctl.previewEnabled = false
         var asked = 0
         ctl.preview = { asked++ }
-        assertTrue(stroke("something"))
+        val before = decodes.get()
+        stroke("something", end = false)
+        assertEquals(before, decodes.get(), "no decode while the finger moves")
+        val last = SwipeTestSupport.trace(geo, "something").last()
+        assertTrue(ctl.onStrokeEnd(last.first, last.second, last.third, false, false))
+        settle()
+        assertEquals(before + 1, decodes.get(), "one decode when the finger lifts")
         assertEquals(0, asked)
+        assertEquals("something", outputs.single().first())
+    }
+
+    @Test
+    fun withThePreviewOnTheStrokeIsDecodedWhileSwiping() {
+        ctl.previewEnabled = true
+        val before = decodes.get()
+        stroke("something", end = false)
+        assertTrue(decodes.get() > before)
+    }
+
+    @Test
+    fun aPreviewThatHasNotStartedWhenTheFingerLiftsIsSkipped() {
+        ctl.previewEnabled = true
+        // the worker is busy: the previews of this stroke wait behind it
+        val gate = CountDownLatch(1)
+        executor!!.execute { gate.await(30, TimeUnit.SECONDS) }
+        val before = decodes.get()
+        stroke("something", settleEachPoint = false, end = false)
+        val last = SwipeTestSupport.trace(geo, "something").last()
+        assertTrue(ctl.onStrokeEnd(last.first, last.second, last.third, false, false))
+        gate.countDown()
+        settle()
+        assertEquals(before + 1, decodes.get(), "only the finished stroke is decoded, its queued preview is not")
         assertEquals("something", outputs.single().first())
     }
 
@@ -162,6 +209,65 @@ class SwipePreviewAndContextTest {
         assertTrue(stroke("there"))
         assertEquals(second, outputs.single().first())
         assertEquals(1, asked, "the context is read once per stroke, previews included")
+    }
+
+    @Test
+    fun theContextIsNotReadWhereItIsNotAllowed() {
+        assertTrue(stroke("there"))
+        val plain = outputs.single()
+        outputs.clear()
+        var asked = 0
+        ctl.priorSource = { asked++; SwipePrior { s, _ -> if (s == plain[1]) 50.0 else 0.0 } }
+        ctl.contextAllowed = false // off, incognito, or a field that asks for no learning
+        ctl.previewEnabled = true
+        assertTrue(stroke("there"))
+        assertEquals(0, asked)
+        assertEquals(plain, outputs.single())
+    }
+
+    @Test
+    fun whileTheLastSwipedWordIsStillBeingDecodedTheNextStrokeHasNoContext() {
+        var asked = 0
+        ctl.priorSource = { asked++; null }
+        // the first word is decoded but not yet typed (its word has not come back to the main thread)
+        stroke("hello", settleEachPoint = false, end = false)
+        val a = SwipeTestSupport.trace(geo, "hello").last()
+        assertTrue(ctl.onStrokeEnd(a.first, a.second, a.third, false, false))
+        assertEquals(1, asked, "the first stroke reads the context")
+        asked = 0
+        ctl.previewEnabled = true
+        // the second stroke follows at once: the word before the cursor is not the word it follows
+        val pts = SwipeTestSupport.trace(geo, "there")
+        ctl.onStrokeStart(pts.first().first, pts.first().second, 1_000, false, false)
+        for ((i, p) in pts.subList(1, pts.size - 1).withIndex()) ctl.onStrokePoint(p.first, p.second, 1_000 + (i + 1) * 100L)
+        val b = pts.last()
+        assertTrue(ctl.onStrokeEnd(b.first, b.second, 1_000 + pts.size * 100L, false, false))
+        assertEquals(0, asked, "no context while a word is in flight")
+        settle()
+        assertEquals(2, outputs.size)
+        // once the word is in, the next stroke reads the context again
+        assertTrue(stroke("hello"))
+        assertEquals(1, asked, "read once for the stroke, previews included")
+    }
+
+    @Test
+    fun aKeyHeldDownWithThePreviewOnAllocatesNothing() {
+        ctl.previewEnabled = true
+        val bean = java.lang.management.ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
+        val id = Thread.currentThread().id
+        val (x, y) = SwipeTestSupport.centre(geo, 'g')
+        fun hold(t0: Long) {
+            ctl.onStrokeStart(x, y, t0, false, false)
+            // a finger held still: the stroke never gets long enough to be a swipe
+            for (i in 1..400) ctl.onStrokePoint(x, y, t0 + i * 16L)
+        }
+        repeat(5) { hold(it * 100_000L); ctl.onStrokeCancel() } // warm up the code paths
+        val start = bean.getThreadAllocatedBytes(id)
+        hold(1_000_000L)
+        val used = bean.getThreadAllocatedBytes(id) - start
+        ctl.onStrokeCancel()
+        assertEquals(0L, used, "bytes allocated while a key is held with the preview on")
+        assertTrue(shown.isEmpty())
     }
 
     @Test

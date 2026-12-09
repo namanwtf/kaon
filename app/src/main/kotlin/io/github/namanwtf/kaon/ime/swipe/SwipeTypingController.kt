@@ -78,9 +78,15 @@ class SwipeTypingController(
 
     /**
      * The sentence context of the next swiped word for a layout id, asked on the main thread once per stroke (when its first
-     * preview or its end needs it); null or a null answer decodes without context.
+     * preview or its end needs it), only while [contextAllowed]; null or a null answer decodes without context.
      */
     var priorSource: ((languageId: String) -> SwipePrior?)? = null
+
+    /**
+     * "Pick swiped words by the sentence" is on and the field may use what was learned (not incognito, not a field that asks
+     * for no suggestions or no personalised learning). Set by the service with the field; main thread.
+     */
+    var contextAllowed = false
 
     /**
      * Switched by the service from the swipe preference and the field type; the view asks through [isEnabled]. Turning it
@@ -146,6 +152,14 @@ class SwipeTypingController(
     private var previewBusy = false
     private var previewShown = false
 
+    /** Finished strokes handed to the worker, and those whose word has come back (main thread). */
+    private var finalsSent = 0
+    private var finalsBack = 0
+
+    /** [strokeId] as the worker may read it: a preview that has not started when its stroke ended is skipped. */
+    @Volatile
+    private var liveStroke = 0
+
     override fun isEnabled(): Boolean = allowed && layout != null && words.isAvailable(languageId)
 
     override fun onLetterKeys(geometry: LetterKeyGeometry) {
@@ -167,7 +181,10 @@ class SwipeTypingController(
 
     override fun onStrokePoint(x: Float, y: Float, timeMs: Long) {
         buffer.add(x, y, timeMs)
-        if (previewEnabled && !previewBusy && timeMs - lastPreviewAt >= PREVIEW_INTERVAL_MS) previewNow(timeMs)
+        if (previewEnabled && !previewBusy && timeMs - lastPreviewAt >= PREVIEW_INTERVAL_MS) {
+            lastPreviewAt = timeMs
+            previewNow()
+        }
     }
 
     override fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean): Boolean =
@@ -192,10 +209,20 @@ class SwipeTypingController(
         val lang = languageId
         val gen = generation
         val allCaps = capsLock && shifted
+        val n = ++finalsSent
         val ok = submit { w ->
-            val result = decodeJob(w, stroke, l, lang, shifted, allCaps, prior)
-            if (result.isNotEmpty()) deliver(Runnable { if (gen == generation) output?.onSwipeWords(result) })
+            var result: List<String> = emptyList()
+            try {
+                result = decodeJob(w, stroke, l, lang, shifted, allCaps, prior)
+            } finally {
+                val words = result
+                deliver(Runnable {
+                    if (n > finalsBack) finalsBack = n
+                    if (words.isNotEmpty() && gen == generation) output?.onSwipeWords(words)
+                })
+            }
         }
+        if (!ok) finalsBack = finalsSent
         return ok
     }
 
@@ -206,22 +233,30 @@ class SwipeTypingController(
 
     /** The prior of the stroke in progress, asked for once (main thread). */
     private fun priorOfStroke(): SwipePrior? {
-        if (!strokePriorAsked) {
+        if (!strokePriorAsked && finalsBack >= finalsSent) {
             strokePriorAsked = true
             strokePrior = askPrior()
         }
         return strokePrior
     }
 
-    private fun askPrior(): SwipePrior? = try {
-        priorSource?.invoke(languageId)
-    } catch (_: RuntimeException) {
-        null // the context is a help, never a reason to lose the swipe
+    /**
+     * What the sentence says about the stroke's word, or null. Nothing while the word of an earlier stroke is still being
+     * decoded: that word is not in the text yet, so the word before the cursor is not the word this one follows.
+     */
+    private fun askPrior(): SwipePrior? {
+        if (!contextAllowed || finalsBack < finalsSent) return null
+        return try {
+            priorSource?.invoke(languageId)
+        } catch (_: RuntimeException) {
+            null // the context is a help, never a reason to lose the swipe
+        }
     }
 
     /** The stroke is over (or a new one starts): its previews are stale, the word above the finger goes. */
     private fun endStroke() {
         strokeId++
+        liveStroke = strokeId
         previewBusy = false
         strokePrior = null
         strokePriorAsked = false
@@ -231,14 +266,15 @@ class SwipeTypingController(
         }
     }
 
-    /** Decodes the stroke so far in the background and shows its best word above the finger (one decode at a time). */
-    private fun previewNow(timeMs: Long) {
+    /**
+     * Decodes the stroke so far in the background and shows its best word above the finger (one decode at a time). Nothing is
+     * copied or allocated until the stroke is long enough to be a swipe: a key held down costs nothing.
+     */
+    private fun previewNow() {
         val l = layout ?: return
         val show = preview ?: return
-        if (!isEnabled() || buffer.size < SwipeEngine.MIN_POINTS) return
+        if (buffer.size < SwipeEngine.MIN_POINTS || buffer.isTap(l) || !isEnabled()) return
         val stroke = buffer.snapshot()
-        if (SwipeEngine.isTap(stroke.xs, stroke.ys, stroke.size, l)) return
-        lastPreviewAt = timeMs
         val prior = priorOfStroke()
         val lang = languageId
         val id = strokeId
@@ -248,7 +284,9 @@ class SwipeTypingController(
         val ok = submit { w ->
             var word: String? = null
             try {
-                word = decodeJob(w, stroke, l, lang, shifted, allCaps, prior, top = 1).firstOrNull()
+                // the finger lifted before this preview started: its word would be thrown away, and the stroke's own decode
+                // must not wait for it
+                if (id == liveStroke) word = decodeJob(w, stroke, l, lang, shifted, allCaps, prior, top = 1).firstOrNull()
             } finally {
                 val found = word
                 deliver(Runnable {
@@ -290,6 +328,7 @@ class SwipeTypingController(
     /** Drops results of swipes that are still being decoded, e.g. when the field or the language changed. */
     fun invalidate() {
         generation++
+        finalsBack = finalsSent
         endStroke()
         buffer.clear()
     }

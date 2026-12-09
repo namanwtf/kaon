@@ -1,5 +1,8 @@
 package io.github.namanwtf.kaon.ime.swipe
 
+import io.github.namanwtf.kaon.swipe.SwipeEngine
+import io.github.namanwtf.kaon.swipe.SwipeLayout
+
 /** An immutable copy of a finished stroke, safe to hand to another thread. Only the first [size] entries are valid. */
 class Stroke(val xs: FloatArray, val ys: FloatArray, val ts: LongArray, val size: Int)
 
@@ -72,6 +75,9 @@ class StrokeBuffer(val capacity: Int = DEFAULT_CAPACITY) {
         step *= 2
         offered = 0
     }
+
+    /** Whether the stroke so far is too short for the decoder ([SwipeEngine.isTap]), read in place: no copy, no allocation. */
+    fun isTap(layout: SwipeLayout): Boolean = SwipeEngine.isTap(xs, ys, size, layout)
 
     /** Copies the stroke so far. */
     fun snapshot(): Stroke = Stroke(xs.copyOf(size), ys.copyOf(size), ts.copyOf(size), size)

@@ -326,6 +326,16 @@ class KdicSuggestionProvider(
         store.changed(lang)
     }
 
+    override fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) {
+        if (!store.learningEnabled) return
+        val lang = KdicDictionaries.languageOf(languageId)
+        val dict = dictionaries.peek(languageId) ?: return
+        val w = learnable(swiped, lang, dict)
+        if (w.isEmpty()) return
+        val prev = previousWord?.let { learnable(it, lang, dict) }.orEmpty()
+        if (store.dictionaryNow(lang).unlearnBigram(prev, w)) store.changed(lang)
+    }
+
     override fun onAutoCorrectRejected(typed: String, corrected: String, languageId: String) {
         if (!store.learningEnabled) return
         val lang = KdicDictionaries.languageOf(languageId)

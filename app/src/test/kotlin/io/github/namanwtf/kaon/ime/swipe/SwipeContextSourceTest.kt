@@ -47,4 +47,33 @@ class SwipeContextSourceTest {
         SwipeContextSource(dicts, store).priorFor("en_qwerty", "zorblax")
         assertEquals(before, user.followersOf("zorblax"))
     }
+
+    private fun storeWith(vararg pairs: Triple<String, String, Int>): UserDictionaryStore {
+        val store = UserDictionaryStore(PredictionTestSupport.tempDir(), PredictionTestSupport.ManualScheduler(), 30_000L)
+        val user = store.dictionaryNow("en")
+        for ((a, b, n) in pairs) repeat(n) { user.learnBigram(a, b, previousKnown = true, nextKnown = true) }
+        return store
+    }
+
+    @Test
+    fun whatTheUserWritesMostAfterAWordGetsTheLargestBonus() {
+        val dict = assertNotNull(dicts.get("en_qwerty"))
+        // "going to" six times and "going too" once: "to" must not lose to "too"
+        val going = assertNotNull(SwipeContextSource(dicts, storeWith(Triple("going", "to", 6), Triple("going", "too", 1))).priorFor("en_qwerty", "going"))
+        assertTrue(going.bonus("to", dict.frequency("to")) >= going.bonus("too", dict.frequency("too")))
+        // "one of" five times and "one off" once
+        val one = assertNotNull(SwipeContextSource(dicts, storeWith(Triple("one", "of", 5), Triple("one", "off", 1))).priorFor("en_qwerty", "One"))
+        assertTrue(one.bonus("of", dict.frequency("of")) >= one.bonus("off", dict.frequency("off")))
+        // and the other way round: what the user writes more often wins the tie
+        val too = assertNotNull(SwipeContextSource(dicts, storeWith(Triple("going", "too", 6), Triple("going", "to", 1))).priorFor("en_qwerty", "going"))
+        assertTrue(too.bonus("too", dict.frequency("too")) >= too.bonus("to", dict.frequency("to")))
+    }
+
+    @Test
+    fun thePreviousWordIsReadLikeTheSuggestionBarReadsIt() {
+        val store = storeWith(Triple("don't", "worry", 6))
+        // a curly apostrophe and a decomposed accent are the same word as the bar sees it
+        val curly = assertNotNull(SwipeContextSource(dicts, store).priorFor("en_qwerty", "Don\u2019t"))
+        assertTrue(curly.bonus("worry", 0) > 0.0)
+    }
 }

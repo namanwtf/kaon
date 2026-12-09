@@ -77,7 +77,11 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     override fun isEnabled() = swipeEnabled
     override fun onLetterKeys(geometry: LetterKeyGeometry) {}
     override fun onStrokeStart(x: Float, y: Float, timeMs: Long) { strokeStarts++ }
-    override fun onStrokePoint(x: Float, y: Float, timeMs: Long) { strokePoints++; onPoint?.invoke() }
+    override fun onStrokePoint(x: Float, y: Float, timeMs: Long) { strokePoints++; pointX = x; pointY = y; onPoint?.invoke() }
+
+    /** Where the last stroke point was, in the view's coordinates. */
+    var pointX = 0f
+    var pointY = 0f
 
     /** Called on each stroke point (a host that shows the word above the finger does it from here). */
     var onPoint: (() -> Unit)? = null
