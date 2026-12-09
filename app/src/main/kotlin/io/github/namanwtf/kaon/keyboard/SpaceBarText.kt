@@ -18,12 +18,17 @@ class SpaceBarText(val language: String, val variant: String, val layoutName: St
         /** The older look: the whole layout name on the bar ("English (QWERTY)"), no second part. */
         fun full(layout: KeyboardLayout): SpaceBarText = SpaceBarText(layout.name, "", layoutOf(layout.name))
 
+        /** The start of the bracket of a layout that types a language in Latin letters and writes it in its own script. */
+        private const val TRANSLIT_BRACKET = "Latin →"
+
         /** Layout words: a bracket that names one of these (or is all capitals, like QWERTY, ЙЦУКЕН, БДС) is a layout, not a region. */
         private val LAYOUT_WORDS = setOf("dvorak", "colemak", "workman", "bepo", "bépo", "neo", "inscript", "standard", "phonetic", "abnt2", "jcuken")
 
         private fun isLayoutWord(bracket: String): Boolean {
             val first = bracket.substringBefore(',').trim()
             if (first.isEmpty()) return false
+            // "Hindi (Latin → देवनागरी)": typed in Latin letters, written in another script, a way of typing the language
+            if (first.startsWith(TRANSLIT_BRACKET, ignoreCase = true)) return true
             if (first.lowercase() in LAYOUT_WORDS) return true
             return first.any { it.isLetter() } && first.all { !it.isLetter() || it.isUpperCase() }
         }

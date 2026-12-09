@@ -674,6 +674,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.chatShorthand = prefs.chatShorthand
         c.learnCorrections = prefs.learnCorrections
         c.mixLanguages = prefs.mixLanguages
+        c.translitSpace = prefs.translitSpace
+        c.translitSwipe = prefs.translitSwipe
         c.suggestions = prefs.suggestions
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation
@@ -1008,7 +1010,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             keyboardView?.setDictationLevel(level)
         }
         override fun openVoiceSetup(problem: DictationProblem): Boolean = VoiceSetupLauncher.open(this@KaonInputMethodService, problem)
-        override fun style(): DictationStyle = session.language().let { hinglishVoice.style(it.locale, it.script, prefs.voiceHindiLatin, prefs.voiceAutoLanguage) }
+        // "Hindi (Latin to Devanagari)" writes Devanagari: its voice typing is the Devanagari Hindi of hi-IN, not Hinglish's
+        override fun style(): DictationStyle = session.language().let {
+            hinglishVoice.style(it.locale, Transliteration.voiceScript(it.id, it.script), prefs.voiceHindiLatin, prefs.voiceAutoLanguage)
+        }
     }
 
     /** Voice typing on the Hinglish layout in Latin letters (its word table is read only at its first such dictation). */

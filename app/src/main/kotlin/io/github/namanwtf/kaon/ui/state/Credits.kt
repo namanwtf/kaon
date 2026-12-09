@@ -50,7 +50,7 @@ object Credits {
             licence = "CC BY-SA 4.0",
             url = "https://github.com/google-research-datasets/dakshina",
             usedFor = "How native speakers write Hindi in English letters, which shaped the spellings of the Hinglish dictionary " +
-                "and of voice typing on the Hinglish keyboard.",
+                "and of voice typing on the Hinglish keyboard, and the Devanagari words of the layout Hindi (Latin → देवनागरी).",
         ),
         Credit(
             name = "Mozilla Common Voice",

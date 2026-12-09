@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.namanwtf.kaon.R
+import io.github.namanwtf.kaon.ime.Transliteration
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -47,6 +48,9 @@ fun rememberLanguageLayouts(): List<Pair<String, String>> {
     val context = LocalContext.current
     return remember { LayoutRepository(AssetLayoutSource(context.assets)).languages() }
 }
+
+/** True if the switches of "Hindi (Latin → देवनागरी)" are shown: one of the [enabled] layouts is that layout. */
+internal fun showsTranslitSwitches(enabled: List<String>): Boolean = enabled.any { Transliteration.isLayout(it) }
 
 @Composable
 fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
@@ -88,6 +92,16 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_lang_mix, KaonPrefs::mixLanguages, summary = R.string.ui_lang_mix_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_lang_one_globe, KaonPrefs::oneLanguageGlobe, summary = R.string.ui_lang_one_globe_summary)
+        }
+        // the switches of "Hindi (Latin → देवनागरी)" (they change nothing on any other layout): shown only while that layout is
+        // in use, so the screen is as before for everyone else (search still finds them, and lands here, where it can be added)
+        if (showsTranslitSwitches(selection.enabled)) {
+            SectionTitle(stringResource(R.string.ui_translit_heading))
+            SettingsGroup {
+                PrefSwitchRow(model, R.string.ui_translit_space, KaonPrefs::translitSpace, summary = R.string.ui_translit_space_summary)
+                RowDivider()
+                PrefSwitchRow(model, R.string.ui_translit_swipe, KaonPrefs::translitSwipe, summary = R.string.ui_translit_swipe_summary)
+            }
         }
         AppLanguageSection(model)
 

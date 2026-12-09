@@ -115,6 +115,19 @@ class InputLogic(
 
         /** "Type in several languages at once" (`KaonPrefs.Keys.MIX_LANGUAGES`): off gives the behaviour of 0.1.13. */
         var mixLanguages = false
+
+        /**
+         * On "Hindi (Latin to Devanagari)" ([Transliteration]) only: a space writes the Devanagari word of the Latin word typed
+         * (`KaonPrefs.Keys.TRANSLIT_SPACE`), in place of [autoCorrect], which the layout does not read. Off: the Latin word stays
+         * as typed and the Devanagari words are on the strip to tap. Every other layout ignores it.
+         */
+        var translitSpace = true
+
+        /**
+         * On "Hindi (Latin to Devanagari)" only: a swipe writes the Devanagari word of the Latin word swiped
+         * (`KaonPrefs.Keys.TRANSLIT_SWIPE`). Off: the swiped Latin word, as on the other Latin layouts.
+         */
+        var translitSwipe = true
     }
 
     /** Where the flick-up words come from; null = none. */
@@ -158,7 +171,13 @@ class InputLogic(
     private var candidates: List<Candidate> = emptyList()
 
     /** The last word the user auto-corrected (or [shortcut]: a shortcut expanded on space), while backspace can still undo it. */
-    private class AutoCorrection(val typed: String, val corrected: String, val separator: String, val shortcut: Boolean = false)
+    /**
+     * [conversion]: the Latin word written in Devanagari by "Hindi (Latin to Devanagari)" ([Transliteration]), what that layout
+     * does on every space, not a correction: no Undo chip and not counted as a correction (backspace still takes it back).
+     */
+    private class AutoCorrection(
+        val typed: String, val corrected: String, val separator: String, val shortcut: Boolean = false, val conversion: Boolean = false,
+    )
     private var lastAutoCorrect: AutoCorrection? = null
 
     /** The last word committed by a swipe (with its trailing space), while backspace can still remove it and the strip can swap it. */
@@ -284,6 +303,13 @@ class InputLogic(
      * hook goes through this one check.
      */
     private val learns: Boolean get() = learnsIn(profile, config.incognitoForce)
+
+    /**
+     * Whether a space (or punctuation) may put another word in place of the one typed: auto-correct, and on "Hindi (Latin to
+     * Devanagari)" ([Transliteration]) its own switch instead, since writing the Devanagari word is what that layout is for.
+     */
+    private val spaceChangesWords: Boolean
+        get() = if (Transliteration.isLayout(languageId)) config.translitSpace else config.autoCorrect
 
     /** Words the user fixes by hand ("Learn from your corrections"). */
     private val handFixes = HandFixes()
@@ -551,7 +577,7 @@ class InputLogic(
                     removed = swiped.orEmpty() + " "
                 }
                 repeatCount == 0 && undoAutoCorrect(ed) -> {
-                    lastDeleteUndo = DeleteUndo.AUTO_CORRECT
+                    lastDeleteUndo = if (autoCorrect?.conversion == true) DeleteUndo.CONVERSION else DeleteUndo.AUTO_CORRECT
                     if (autoCorrect != null) {
                         removed = autoCorrect.corrected + autoCorrect.separator
                         left = autoCorrect.typed
@@ -616,7 +642,7 @@ class InputLogic(
         }
         rejectedCorrection = ac.corrected
         handFixes.undone(ac.typed)
-        counter?.autocorrectUndone()
+        if (ac.conversion) counter?.conversionUndone() else counter?.autocorrectUndone()
         // nothing is learned yet: the user may be about to fix the word by hand. It counts as chosen only if the word is
         // finished as it is (see finishWord)
         return true
@@ -728,8 +754,10 @@ class InputLogic(
      * any word being typed; all of them go to the strip so a tap can swap the choice. Backspace right after removes the
      * word again. Learning happens only where [learns] (not in incognito or no-suggestion fields). Does nothing unless this is a plain text field.
      */
-    fun onSwipeWords(words: List<String>) {
+    fun onSwipeWords(swiped: List<String>) {
         val ed = editor ?: return
+        // "Hindi (Latin to Devanagari)": the Latin spellings swiped become the Devanagari words they stand for
+        val words = if (config.translitSwipe && Transliteration.isLayout(languageId)) provider.swipeWords(swiped, languageId) else swiped
         val best = words.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return
         if (!smartText) return
         personal?.typed(best) // a swiped word is the user's own typing
@@ -821,7 +849,7 @@ class InputLogic(
 
     /** After deleting into a word, make the rest of the word composing again so suggestions follow the edit. */
     private fun reopenWord(ed: TextEditor) {
-        if (!profile.composing || !config.suggestions && !config.autoCorrect) return
+        if (!profile.composing || !config.suggestions && !spaceChangesWords) return
         if (ed.hasSelection()) return
         val after = ed.textAfter(1)
         if (after.isNotEmpty() && TextUtil.isWordCodePoint(Character.codePointAt(after, 0), false)) return
@@ -937,7 +965,7 @@ class InputLogic(
     private var slideWord = ""
 
     /** Which take-back the last first backspace did (it is given back to the stats when the slide undoes that backspace). */
-    private enum class DeleteUndo { NONE, SWIPE, AUTO_CORRECT, DICTATION }
+    private enum class DeleteUndo { NONE, SWIPE, AUTO_CORRECT, CONVERSION, DICTATION }
     private var lastDeleteUndo = DeleteUndo.NONE
     private var lastDeleteUndoWord = ""
 
@@ -1081,6 +1109,7 @@ class InputLogic(
             when (lastDeleteUndo) {
                 DeleteUndo.SWIPE -> counter?.swipeRestored(lastDeleteUndoWord)
                 DeleteUndo.AUTO_CORRECT -> counter?.autocorrectUndoTakenBack()
+                DeleteUndo.CONVERSION -> counter?.conversionUndoTakenBack()
                 else -> {}
             }
             lastDeleteUndo = DeleteUndo.NONE
@@ -1273,7 +1302,8 @@ class InputLogic(
     fun undoOffer(): UndoOffer? {
         lastWordDeletion?.let { return UndoOffer(UndoKind.WORD_DELETION, it) }
         val ac = lastAutoCorrect
-        if (ac != null && composing.isEmpty()) return UndoOffer(UndoKind.AUTO_CORRECTION, ac)
+        // (a Latin word written in Devanagari on the transliterating layout is what every space does there: no chip for it)
+        if (ac != null && composing.isEmpty() && !ac.conversion) return UndoOffer(UndoKind.AUTO_CORRECTION, ac)
         return null
     }
 
@@ -1686,7 +1716,7 @@ class InputLogic(
         rejectedWord = ac.typed
         rejectedCorrection = ac.corrected
         handFixes.undone(ac.typed)
-        counter?.autocorrectUndone()
+        if (ac.conversion) counter?.conversionUndone() else counter?.autocorrectUndone()
         afterEdit()
     }
 
@@ -1803,7 +1833,7 @@ class InputLogic(
         var out = completion ?: typed
         val rejected = rejectedWord
         val rejectedAs = rejectedCorrection
-        if (allowCorrection && config.autoCorrect && profile.autoCorrect && typed != rejectedWord) {
+        if (allowCorrection && spaceChangesWords && profile.autoCorrect && typed != rejectedWord) {
             // (an expansion goes in on a space only, above; a shortcut is never corrected into another word)
             val fix = candidates.firstOrNull { it.autoCorrect && it.kind != CandidateKind.SHORTCUT }
             // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence, and before a
@@ -1815,7 +1845,8 @@ class InputLogic(
         replaceComposing()
         if (learns) listener.onWordFinished(typed, asTyped = out == typed, known = out == typed && provider.knowsWord(typed, languageId))
         ed.commitText(out)
-        lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator) else null
+        val conversion = out != typed && Transliteration.isLayout(languageId) && Transliteration.isLatinWord(typed) && Transliteration.isDevanagari(out)
+        lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator, conversion = conversion) else null
         rejectedWord = null
         // a fragment of a word that is already in the text ("ing" after "work") is not a word of its own: nothing to learn
         if (learns && !composingFragment) {
@@ -1829,7 +1860,7 @@ class InputLogic(
             }
             // a word an emoji finished ("birthd" to "birthday") counts as a picked suggestion, not as a correction
             if (completion != null && out == completion && out != typed) counter?.wordChosen(out, typed.codePointCount(0, typed.length), byFlick = false)
-            else counter?.wordTapped(out, corrected = out != typed)
+            else counter?.wordTapped(out, corrected = out != typed && !conversion)
         }
         if (composingFragment || composingGlued) handFixes.forget() else handFixes.finished(out)
         composingGlued = false
@@ -1875,7 +1906,7 @@ class InputLogic(
             publishEmojiContext("", emptyList(), null)
             return
         }
-        if (ed == null || !profile.composing || (!config.suggestions && !config.autoCorrect)) {
+        if (ed == null || !profile.composing || (!config.suggestions && !spaceChangesWords)) {
             if (!keepStrip) {
                 candidates = emptyList()
                 publish(emptyList())
@@ -1919,7 +1950,7 @@ class InputLogic(
             maxResults = SLOTS,
             incognito = incognito,
             careful = config.carefulCorrection,
-            allowAutoCorrect = config.autoCorrect && profile.autoCorrect && typed != rejectedWord &&
+            allowAutoCorrect = spaceChangesWords && profile.autoCorrect && typed != rejectedWord &&
                 !(typed.isNotEmpty() && (composingGlued || composingInCode || composingFragment)),
             // sentence-start words (the strip's and the flick-up keys') are capitalised only where the keyboard would
             // capitalise the sentence itself
