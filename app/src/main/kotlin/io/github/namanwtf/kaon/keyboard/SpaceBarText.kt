@@ -53,6 +53,18 @@ class SpaceBarText(val language: String, val variant: String, val layoutName: St
         /** The short form shown on the bar: "InScript, experimental" -> "InScript". */
         fun shortVariant(variant: String): String = variant.substringBefore(',').trim()
 
+        /**
+         * [base] with the languages typed at once with it ("Type in several languages at once"): their names ([partnerNames],
+         * layout names such as "Hinglish" or "Español (QWERTY)") as the second, quieter part, after a variant [base] already
+         * had: "English · Hinglish". The label names every language the keys type now; it does not change from word to word.
+         */
+        fun mixed(base: SpaceBarText, partnerNames: List<String>): SpaceBarText {
+            val names = partnerNames.map { languageOf(it) }.filter { it.isNotEmpty() && it != base.language }.distinct()
+            if (names.isEmpty()) return base
+            val variant = (listOf(base.variant).filter { it.isNotEmpty() } + names).joinToString(SEPARATOR)
+            return SpaceBarText(base.language, variant, base.layoutName)
+        }
+
         /** "el_greek" -> "Greek": the part of the id after the language, for layouts that have no name of their own to show. */
         private fun idTail(id: String): String = id.substringAfter('_', "").replace('_', ' ').replaceFirstChar { it.titlecase() }
 

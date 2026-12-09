@@ -12,6 +12,8 @@
     <string name="key_space">Space</string>
     <string name="key_space_language">Space, %1$s</string>
     <string name="key_layout_description">%1$s, %2$s layout</string>
+    <!-- The space bar read aloud when several languages are typed at once: "English, QWERTY layout, also Hinglish" -->
+    <string name="key_mixed_description">%1$s, also %2$s</string>
     <string name="key_comma">Comma</string>
     <string name="key_period">Period</string>
     <string name="key_enter">Enter</string>

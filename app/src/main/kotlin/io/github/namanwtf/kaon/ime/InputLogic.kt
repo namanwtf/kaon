@@ -112,6 +112,9 @@ class InputLogic(
 
         /** "Learn from your corrections" (`KaonPrefs.Keys.LEARN_CORRECTIONS`): off gives the behaviour of 0.1.10. */
         var learnCorrections = false
+
+        /** "Type in several languages at once" (`KaonPrefs.Keys.MIX_LANGUAGES`): off gives the behaviour of 0.1.13. */
+        var mixLanguages = false
     }
 
     /** Where the flick-up words come from; null = none. */
@@ -312,6 +315,7 @@ class InputLogic(
         this.profile = profile
         if (!sameField) personal?.start(profile, { learns }, edits)
         provider.onCarefulCorrection(config.carefulCorrection)
+        provider.onMixLanguages(config.mixLanguages)
         provider.onWordsWanted(config.suggestions)
         provider.onEnabledLanguages(enabledLanguages)
         provider.onInputStarted(languageId, !learns)
@@ -424,7 +428,8 @@ class InputLogic(
             val joins = closes || text == "-"
             if (config.smartPunctuation && smartText && spaceAutoInserted && joins && ed.textBefore(1).lastOrNull() == ' ') {
                 // French keeps the space before ! ? ; : (as when the space was typed); the next word still gets one after it
-                if (!TextUtil.keepsSpaceBefore(locale, text[0])) ed.deleteSurroundingText(1, 0)
+                // (several languages typed at once: as the sentence's language, so "!" after an English word has no space)
+                if (!TextUtil.keepsSpaceBefore(provider.currentLanguage() ?: locale, text[0])) ed.deleteSurroundingText(1, 0)
                 smartClosed = true
             } else if (!closes || pendingSpaceAfter == null) {
                 restorePendingSpace(ed, text)
@@ -1884,8 +1889,18 @@ class InputLogic(
         var previous = previousWordsCache?.takeIf { typed.isNotEmpty() }
         var before: CharSequence? = null
         if (previous == null) {
-            before = ed.textBefore(WORD_LOOKBACK)
-            previous = TextUtil.previousWords(before, typed.length, 2)
+            // (one character more with the mix: if the field has more than [WORD_LOOKBACK] characters before the cursor, the
+            // text begins inside a word or at its start, and only then is its first word left out; everything else reads
+            // the same [WORD_LOOKBACK] characters as before)
+            val wide = ed.textBefore(if (config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
+            before = if (wide.length > WORD_LOOKBACK) wide.subSequence(wide.length - WORD_LOOKBACK, wide.length) else wide
+            // several languages at once: a few more words tell which language the sentence is in
+            previous = if (config.mixLanguages) {
+                // the text asked for may begin inside a word: that fragment is no word of the sentence
+                TextUtil.previousWords(wide, typed.length, MIX_CONTEXT_WORDS, cutAtStart = wide.length > WORD_LOOKBACK)
+            } else {
+                TextUtil.previousWords(before, typed.length, 2)
+            }
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
@@ -1913,6 +1928,7 @@ class InputLogic(
             spatial = config.spatialCorrection && wordTaps != null,
             shorthand = config.chatShorthand,
             learnCorrections = ownCorrections,
+            mixLanguages = config.mixLanguages,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }
@@ -2038,6 +2054,13 @@ class InputLogic(
         const val DOUBLE_SPACE_MS = 1100L
         private const val NEVER = Long.MIN_VALUE
         private const val WORD_LOOKBACK = 64
+
+        /**
+         * Words before the cursor the provider sees when several languages are typed at once (else 2): they tell which
+         * language the sentence is in. Not tuned: the language model forgets a word's language within about three words
+         * (`MixConfig.stay` 0.8), so more add little, and all six fit in [WORD_LOOKBACK] characters of ordinary text.
+         */
+        private const val MIX_CONTEXT_WORDS = 6
 
         /** Words before the one at the cursor told to the emoji suggestions (phrases and the topic of the sentence). */
         private const val EMOJI_SENTENCE_WORDS = 5

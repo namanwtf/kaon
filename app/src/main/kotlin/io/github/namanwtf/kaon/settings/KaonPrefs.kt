@@ -277,6 +277,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LEARN_CORRECTIONS = "learn_corrections"
 
         /**
+         * Boolean. "Type in several languages at once": with two or more languages of one alphabet switched on, the words of up
+         * to three of them are suggested, corrected and predicted together, the language chosen per word from the sentence
+         * (docs/MULTILANGUAGE.md). Off is exactly as before: only the layout's language is typed, the others only keep their words
+         * from being corrected. Changes nothing with one language.
+         */
+        const val MIX_LANGUAGES = "mix_languages"
+
+        /**
          * Boolean. "Learn names and places": a capital that only the start of a sentence gave does not make a learned word a
          * name, the user's names are offered after the words names follow in their own typing ("hi", "with"...), and learned
          * words can be swiped. On by default; off is the learned-word behaviour of 0.1.8.
@@ -369,6 +377,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             CHAT_SHORTHAND, LEARN_CORRECTIONS,
             TEXT_SHORTCUTS, SHORTCUTS_ON_SPACE, INLINE_AUTOFILL,
             SPATIAL_CORRECTION,
+            MIX_LANGUAGES,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
             TOOLBAR_ITEMS, TOOLBAR_CLASSIC, GESTURE_TRACKPAD_SELECT,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
@@ -488,6 +497,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val LEARN_PERSONAL = true
         const val CHAT_SHORTHAND = true
         const val LEARN_CORRECTIONS = true
+        const val MIX_LANGUAGES = true
 
         /** On: nothing changes until the user adds a shortcut, and then it is only offered on the bar. */
         const val TEXT_SHORTCUTS = true
@@ -809,6 +819,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var inlineAutofill: Boolean
         get() = prefs.getBoolean(Keys.INLINE_AUTOFILL, Defaults.INLINE_AUTOFILL)
         set(v) = put(Keys.INLINE_AUTOFILL, v)
+
+    var mixLanguages: Boolean
+        get() = prefs.getBoolean(Keys.MIX_LANGUAGES, Defaults.MIX_LANGUAGES)
+        set(v) = put(Keys.MIX_LANGUAGES, v)
 
     // ---- the theme gallery (0.1.9); the ids are checked where they are used (ThemeGallery, KeyCorners, KeyGap, PhotoBlur) ----
     var keyboardTheme: String

@@ -376,6 +376,36 @@ class PreferenceCompatibilityTest {
         file.edit().clear().commit()
     }
 
+    /** Keys new after 0.1.13 for typing several languages at once (added, never changed later): key to the default an empty store reads. */
+    private val mix: Map<String, Any> = linkedMapOf(
+        "mix_languages" to true,
+    )
+
+    @Test
+    fun theMixLanguagesKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in mix.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(
+                key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap,
+                "'$key' is also a key of an older feature",
+            )
+        }
+        assertEquals("mix_languages", KaonPrefs.Keys.MIX_LANGUAGES)
+        val p = KaonPrefs.from(context)
+        assertEquals(mix["mix_languages"], p.mixLanguages)
+        // the settings it works with keep their keys and defaults
+        assertEquals(spatial["spatial_correction"], p.spatialCorrection)
+        assertEquals(false, p.carefulCorrection)
+        file.edit().putBoolean("mix_languages", false).commit()
+        assertEquals(false, KaonPrefs.from(context).mixLanguages, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
+
     /** Keys new in 0.1.17 for the editing tools (added, never changed later): key to the default an empty store reads. */
     private val editing014: Map<String, Any> = linkedMapOf(
         "toolbar_items" to "edit,undo,redo,emoji,settings",

@@ -1,0 +1,42 @@
+# English and Spanish mixed in one message, everyday chat. Written for Kaon, CC0 1.0.
+# Tuning set of the mixed-language bench (the evaluation set is mixed_es_eval.txt, written separately). One message per line.
+vamos a la playa this weekend, are you coming
+I need to buy leche y pan on the way home
+mi mamá says hi, she misses you
+the party was increíble, gracias por todo
+no sé what time the movie starts
+we can meet en el centro at six
+estoy muy cansada, I worked all day
+can you call me cuando llegues
+my abuela made tamales for everyone
+qué hora es over there
+I forgot mi cartera at your house
+la reunión is tomorrow morning
+he is so guapo, I can't even
+let me know si necesitas algo
+the weather is horrible, hace mucho frío
+nos vemos mañana, take care
+I love this song, es mi favorita
+the kids are en la escuela until three
+ya terminé the report, finally
+do you want to get tacos para la cena
+mi hermano is visiting next week
+tengo que trabajar on Saturday
+the bus never came, qué desastre
+she is my mejor amiga
+happy birthday, que cumplas muchos más
+I will be there en cinco minutos
+the dog ate my zapatos again
+no te preocupes, it is fine
+we need más sillas for the party
+my phone is dying, te llamo luego
+the concert was amazing, la música was so good
+quiero ir but I have to study
+how was your día today
+perdón, I did not see your message
+el examen was easier than I thought
+let us go to the mercado tomorrow
+you are always tarde, come on
+the house looks muy bonita now
+I made café, do you want some
+buenas noches, sleep well

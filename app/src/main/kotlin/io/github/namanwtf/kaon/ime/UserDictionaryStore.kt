@@ -235,6 +235,21 @@ class UserDictionaryStore(
         }
     }
 
+    /** True if [language]'s learned data has been read (and is not held: the Keystore ready), as [dictionary] gives it. */
+    fun isRead(language: String): Boolean {
+        val lang = checkedLanguage(language)
+        return synchronized(lock) { lang in loaded && lang !in unread && lang !in held }
+    }
+
+    /**
+     * True if [dictionary] would read [language]'s file now: never read, given out unread, or held while the sealer is ready
+     * again. A language held while it is not (the Keystore before the first unlock) is false: reading it would hold it again.
+     */
+    fun readsNow(language: String): Boolean {
+        val lang = checkedLanguage(language)
+        return synchronized(lock) { lang !in loaded || lang in unread || (lang in held && heldMayRetry()) }
+    }
+
     /**
      * The learned data of [language] for the main thread: never reads a file and never waits for the Keystore. A language not
      * read yet gets an empty dictionary at once, which learns in memory; its file is read in the background and merged in.

@@ -14,13 +14,15 @@ class BenchCorpus(
     val locale: String,
     val title: String,
     val sentences: List<String>,
+    /** The layouts switched on (the user's languages), [layoutId] first; only it by default. */
+    val enabled: List<String> = listOf(layoutId),
 )
 
 object BenchText {
     private val dir: File = listOf("../prediction/src/test/resources", "prediction/src/test/resources").map(::File).first { it.isDirectory }
 
     /** The lines of a resource: '#' lines are comments, and a line starting "## " ends the text (the Hinglish typo pairs). */
-    private fun lines(name: String): List<String> = File(dir, name).readLines()
+    fun lines(name: String): List<String> = File(dir, name).readLines()
         .takeWhile { !it.startsWith("## ") }
         .map { it.trim().replace('’', '\'') }
         .filter { it.isNotEmpty() && !it.startsWith("#") }

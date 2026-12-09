@@ -45,6 +45,13 @@ interface FlickPredictor {
      * (the default) for words only where the sentence so far speaks for them. The default implementation ignores it.
      */
     fun setFillEveryKey(on: Boolean) {}
+
+    /**
+     * Where the language of the sentence comes from when several languages are typed at once ("Type in several languages at
+     * once"): [hint] gives a dictionary code ("hi-latn") or null for the layout's. The flick-up words then come from that
+     * language, as the strip's do. The default ignores it.
+     */
+    fun setLanguageHint(hint: (() -> String?)?) {}
 }
 
 /** Where the keyboard gets its [FlickPredictor]: the prediction engine's, unless a test or tool replaces [factory]. */

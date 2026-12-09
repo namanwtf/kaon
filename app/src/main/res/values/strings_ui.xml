@@ -154,6 +154,8 @@
     <string name="ui_lang_more">More layouts</string>
     <string name="ui_lang_last_used">Last used</string>
     <string name="ui_lang_last_cannot">At least one layout stays on.</string>
+    <string name="ui_lang_mix">Type in several languages at once</string>
+    <string name="ui_lang_mix_summary">Suggests and corrects the words of up to three of your languages in one sentence, without switching: each word in the language the sentence is in, and a word of one language is never changed into another\'s. For languages with the same letters; the space bar names them. Off types one language at a time.</string>
     <string name="ui_lang_move_up">Move %1$s up</string>
     <string name="ui_lang_move_down">Move %1$s down</string>
     <string name="ui_lang_remove">Turn off %1$s</string>
