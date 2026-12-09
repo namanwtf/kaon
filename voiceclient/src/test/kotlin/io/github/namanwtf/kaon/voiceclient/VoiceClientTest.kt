@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
+import android.content.pm.ServiceInfo
 import android.content.pm.Signature
 import android.os.Bundle
 import android.os.Handler
@@ -34,12 +35,20 @@ class VoiceClientTest {
         install(app.packageName, keyboardSignature)
     }
 
-    private fun install(pkg: String, signature: String) {
+    private fun install(pkg: String, signature: String, readsTextLanguage: Boolean? = null) {
+        val appInfo = ApplicationInfo().apply { packageName = pkg; uid = Process.myUid() }
         val info = PackageInfo().apply {
             packageName = pkg
-            applicationInfo = ApplicationInfo().apply { packageName = pkg; uid = Process.myUid() }
+            applicationInfo = appInfo
             @Suppress("DEPRECATION")
             signatures = arrayOf(Signature(signature))
+            // the add-on's service, with the capability <meta-data> of the add-ons that read the text language
+            services = arrayOf(ServiceInfo().apply {
+                name = VoiceProtocol.SERVICE_CLASS
+                packageName = pkg
+                applicationInfo = appInfo
+                if (readsTextLanguage != null) metaData = Bundle().apply { putBoolean(VoiceProtocol.META_TEXT_LANGUAGE, readsTextLanguage) }
+            })
         }
         shadowOf(app.packageManager).installPackage(info)
     }
@@ -258,6 +267,30 @@ class VoiceClientTest {
         val old = DictationOptions(language = "en").toBundle().apply { remove(VoiceProtocol.KEY_QUIET_SPEECH) }
         assertEquals(true, DictationOptions.fromBundle(old).quietSpeech)
         assertEquals(true, DictationOptions().quietSpeech)
+    }
+
+    @Test fun theTextLanguageRoundTripsAndIsLeftOutWhenNotSet() {
+        val hinglish = DictationOptions(language = "en", prompt = "haan bhai", textLanguage = "hinglish")
+        assertEquals(hinglish, DictationOptions.fromBundle(hinglish.toBundle()))
+        assertEquals("hinglish", hinglish.toBundle().getString(VoiceProtocol.KEY_TEXT_LANGUAGE))
+        // a keyboard that does not set it sends the same bundle as before the option existed
+        assertFalse(DictationOptions(language = "hi").toBundle().containsKey(VoiceProtocol.KEY_TEXT_LANGUAGE))
+        assertNull(DictationOptions.fromBundle(DictationOptions(language = "hi").toBundle()).textLanguage)
+    }
+
+    @Test fun onlyAnAddonWhoseServiceSaysSoReadsTheTextLanguage() {
+        assertFalse(VoiceClient(app).readsTextLanguage(), "no add-on")
+        install(VoiceProtocol.ADDON_PACKAGE, keyboardSignature) // 0.1.13's: no <meta-data>
+        assertFalse(VoiceClient(app).readsTextLanguage())
+        install(VoiceProtocol.ADDON_PACKAGE, keyboardSignature, readsTextLanguage = false)
+        assertFalse(VoiceClient(app).readsTextLanguage())
+        install(VoiceProtocol.ADDON_PACKAGE, keyboardSignature, readsTextLanguage = true)
+        assertTrue(VoiceClient(app).readsTextLanguage())
+    }
+
+    @Test fun anAddonSignedByAnotherKeyIsNotAskedAboutTheTextLanguage() {
+        install(VoiceProtocol.ADDON_PACKAGE, "cc33dd44", readsTextLanguage = true)
+        assertFalse(VoiceClient(app).readsTextLanguage())
     }
 
     @Test fun errorAndReasonCodesRoundTrip() {

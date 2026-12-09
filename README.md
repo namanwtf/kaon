@@ -359,7 +359,8 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
   trusted with, or where it crashed once, the simpler decoder is used and the settings say so.
 * **One language at a time** for suggestions; other enabled languages only protect their words from auto-correct.
 * **Voice typing uses the small base model**, so accuracy is lower than larger models, especially with accents and noise. On the
-  Hinglish layout it writes Hindi in Devanagari for now.
+  Hinglish layout it writes Hindi in Latin letters as you would type it (or in Devanagari, in Settings); the spelling follows
+  the Hinglish dictionary, and a sentence spoken mostly in Hindi is sometimes written in English instead.
 * The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
 * **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
   the thumbs, still need checking on the phone itself.

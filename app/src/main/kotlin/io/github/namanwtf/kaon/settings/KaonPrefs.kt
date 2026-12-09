@@ -170,6 +170,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val VOICE_QUIET_SPEECH = "voice_quiet_speech"
 
+        /**
+         * String (new after 0.1.13): "latin" or "devanagari". What voice typing writes on the Hinglish layout: Hindi in Latin
+         * letters, as the layout types it ("kal milte hain"), or in Devanagari ("कल मिलते हैं"), exactly as 0.1.13 did.
+         */
+        const val VOICE_HINDI_SCRIPT = "voice_hindi_script"
+
         /** Int ms. How long a key must be held to open its popup. */
         const val LONG_PRESS_DELAY_MS = "long_press_delay_ms"
 
@@ -314,7 +320,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
             GESTURE_BACKSPACE_SLIDE,
             STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY, FEWER_EMOJI,
-            VOICE_QUIET_SPEECH,
+            VOICE_QUIET_SPEECH, VOICE_HINDI_SCRIPT,
             SPLIT_KEYBOARD, SPLIT_REPEAT_MIDDLE,
             SPLIT_GAP,
             LEARN_TOUCH, LEARN_NAMES,
@@ -405,6 +411,17 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On: a voice at arm's length reaches a voice-recognition microphone at RMS 0.002-0.005, too quiet to be heard reliably. */
         const val VOICE_QUIET_SPEECH = true
+
+        /** The two values of [Keys.VOICE_HINDI_SCRIPT]. */
+        const val VOICE_SCRIPT_LATIN = "latin"
+        const val VOICE_SCRIPT_DEVANAGARI = "devanagari"
+
+        /**
+         * Latin letters: the Hinglish layout types Hindi in Latin letters, and its dictionary, suggestions and corrections are in
+         * them; asked for Hindi, the base speech model writes Hindi speech in Urdu letters more often than in Devanagari
+         * (docs/VOICE.md, "Hinglish in Latin letters").
+         */
+        const val VOICE_HINDI_SCRIPT = VOICE_SCRIPT_LATIN
         const val LONG_PRESS_DELAY_MS = 350
         const val ENABLED_LAYOUTS = "en_qwerty"
         const val CURRENT_LAYOUT = "en_qwerty"
@@ -609,6 +626,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var voiceQuietSpeech: Boolean
         get() = prefs.getBoolean(Keys.VOICE_QUIET_SPEECH, Defaults.VOICE_QUIET_SPEECH)
         set(v) = put(Keys.VOICE_QUIET_SPEECH, v)
+
+    /** True: voice typing on the Hinglish layout writes Hindi in Latin letters; false: in Devanagari, as in 0.1.13. */
+    var voiceHindiLatin: Boolean
+        get() = prefs.getString(Keys.VOICE_HINDI_SCRIPT, Defaults.VOICE_HINDI_SCRIPT) != Defaults.VOICE_SCRIPT_DEVANAGARI
+        set(v) = put(Keys.VOICE_HINDI_SCRIPT, if (v) Defaults.VOICE_SCRIPT_LATIN else Defaults.VOICE_SCRIPT_DEVANAGARI)
     var longPressDelayMs: Int
         get() = prefs.getInt(Keys.LONG_PRESS_DELAY_MS, Defaults.LONG_PRESS_DELAY_MS).coerceIn(150, 1000)
         set(v) = put(Keys.LONG_PRESS_DELAY_MS, v.coerceIn(150, 1000))

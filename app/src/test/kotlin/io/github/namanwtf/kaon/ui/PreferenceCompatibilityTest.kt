@@ -417,4 +417,38 @@ class PreferenceCompatibilityTest {
         assertEquals("battery_saver", KaonPrefs.from(context).lightMode)
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.13 for voice typing on the Hinglish layout (added, never changed later): key to the default an empty store reads. */
+    private val hinglishVoice: Map<String, Any> = linkedMapOf(
+        "voice_hindi_script" to "latin",
+    )
+
+    @Test
+    fun theHindiScriptOfVoiceTypingIsRegisteredWithItsDefaultAndDevanagariGivesTheOldBehaviourBack() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in hinglishVoice.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        assertEquals("voice_hindi_script", KaonPrefs.Keys.VOICE_HINDI_SCRIPT)
+        assertEquals(hinglishVoice["voice_hindi_script"], KaonPrefs.Defaults.VOICE_HINDI_SCRIPT)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.voiceHindiLatin)
+        // the voice switches of 0.1.13 keep their keys and defaults
+        assertEquals(voice018["voice_quiet_speech"], p.voiceQuietSpeech)
+        assertEquals(v015["voice_auto_language"], p.voiceAutoLanguage)
+        // stored by name; Devanagari (0.1.13) is kept; a value this version does not know reads as the default
+        p.voiceHindiLatin = false
+        assertEquals("devanagari", file.getString("voice_hindi_script", null))
+        assertEquals(false, KaonPrefs.from(context).voiceHindiLatin, "the user's own choice is kept")
+        p.voiceHindiLatin = true
+        assertEquals("latin", file.getString("voice_hindi_script", null))
+        file.edit().putString("voice_hindi_script", "cyrillic").commit()
+        assertEquals(true, KaonPrefs.from(context).voiceHindiLatin)
+        file.edit().clear().commit()
+    }
 }

@@ -100,6 +100,13 @@ class KeyboardVoiceEngine(
         }
     }
 
+    /** Of the route [setupNeeded] chose: the built-in engine always, the add-on only when it says so (0.1.13's does not). */
+    override fun readsTextLanguage(): Boolean = when (route) {
+        VoiceRoute.ADDON -> addon.readsTextLanguage()
+        VoiceRoute.BUILT_IN -> builtIn.readsTextLanguage()
+        VoiceRoute.NEEDS_MODEL -> false
+    }
+
     override fun stop() {
         if (route == VoiceRoute.ADDON) addon.stop() else builtIn.stop()
     }
