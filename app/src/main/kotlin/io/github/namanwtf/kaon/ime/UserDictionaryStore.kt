@@ -114,7 +114,10 @@ class UserDictionaryStore(
     /** Languages given out by [dictionaryNow] before their file was read: learned in memory, never written until it is. */
     private val unread = HashSet<String>()
 
-    /** What the user removed from a held or unread language: removed from the file's words too when they are merged in. */
+    /**
+     * What the user removed from a held or unread language, or from one whose file was not read at all ([forgetTaughtWord]):
+     * removed from the file's words too when they are merged in (or, for a file not read at all, at the next save).
+     */
     private val removedMeanwhile = HashMap<String, MutableList<Pair<String, String?>>>()
 
     /**
@@ -124,6 +127,13 @@ class UserDictionaryStore(
      */
     private var heldRetryAt = 0L
     private var heldRetryDelay = RETRY_MIN_MS
+
+    /**
+     * The same pause for [purgeUnread], kept apart: a file that cannot be written back (a full disk) does not delay reading a
+     * held language, nor the other way round. Starts again at [RETRY_MIN_MS] once a write back succeeds.
+     */
+    private var purgeRetryAt = 0L
+    private var purgeRetryDelay = RETRY_MIN_MS
     private var pendingSave: Runnable? = null
 
     /** Counts [dictionary] calls, so [release] can tell whether the keyboard came back before it freed the memory. */
@@ -174,6 +184,12 @@ class UserDictionaryStore(
     private var clears = 0L
 
     /**
+     * Counts the files [purgeUnread] wrote back without what the user removed (its notes then gone), so a first read that
+     * overlapped one is read again instead of bringing back the old file's words.
+     */
+    private var purges = 0L
+
+    /**
      * The learned data of [language] (a dictionary language code such as "en"), loaded on first use. Reads the file, so call it
      * off the main thread ([dictionaryNow] is for the main thread). The file is read outside the lock, so [changed] and
      * [learningEnabled] (called on the typing thread) never wait for it; two threads that ask at the same moment may both read,
@@ -183,24 +199,29 @@ class UserDictionaryStore(
     fun dictionary(language: String): UserDictionary {
         val lang = checkedLanguage(language)
         while (true) {
-            val (epoch, existing) = synchronized(lock) {
+            val (epoch, purged, existing) = synchronized(lock) {
                 uses++
                 val d = loaded[lang]
                 if (d != null && lang !in unread && !(lang in held && heldMayRetry())) return d
-                clears to d
+                Triple(clears, purges, d)
             }
             val result = readFile(lang)
             synchronized(lock) {
                 if (clears != epoch) return@synchronized // cleared meanwhile: what was read may be gone, read again
                 val current = loaded[lang]
                 if (current == null) {
+                    // a file written back by the save without what the user removed, after this read: its notes are gone, so
+                    // what was read may still hold those words: read again
+                    if (purges != purged) return@synchronized
                     val read = result.dictionary
+                    // what the user removed before the file was ever read ([forgetTaughtWord]) stays removed, on disk too
+                    val dropped = !result.hold && removedMeanwhile.remove(lang)?.let { applyRemoved(read, it) } == true
                     read.learningEnabled = learningEnabled
                     giveOwnWords(lang, read)
                     loaded[lang] = read
                     if (result.hold) hold(lang) else held -= lang
                     // a plain file to replace with a sealed one, or a sealed one that never opens again: written at the next save
-                    if (result.rewrite) markDirty(lang)
+                    if (result.rewrite || dropped) markDirty(lang)
                     return read
                 }
                 if (current !== existing || (lang !in unread && lang !in held)) {
@@ -215,21 +236,11 @@ class UserDictionaryStore(
                 // what the file holds, without what was removed meanwhile, merged into what was learned meanwhile: a word
                 // removed and then learned again before the file was read is kept (only the file's copy is removed)
                 val fromFile = result.dictionary
-                removedMeanwhile.remove(lang)?.forEach { (word, undoneTo) ->
-                    when {
-                        undoneTo == null -> fromFile.forget(word)
-                        undoneTo == ALL_UNDONE -> fromFile.forgetRevertedFor(word)
-                        // one of the user's corrections (an empty word: every one into that word)
-                        undoneTo.startsWith(FIXED) && word.isEmpty() -> fromFile.forgetCorrectionsTo(undoneTo.substring(1))
-                        undoneTo.startsWith(FIXED) -> fromFile.forgetCorrection(word, undoneTo.substring(1))
-                        undoneTo == SLIP -> fromFile.unlearnSlip(word)
-                        else -> fromFile.forgetRevertedPair(word, undoneTo)
-                    }
-                }
+                val dropped = removedMeanwhile.remove(lang)?.let { applyRemoved(fromFile, it) } == true
                 current.load(fromFile.serialize(), merge = true)
                 held -= lang
                 if (held.isEmpty()) heldRetryDelay = RETRY_MIN_MS
-                if (result.rewrite || lang in dirty) markDirty(lang)
+                if (result.rewrite || dropped || lang in dirty) markDirty(lang)
                 return current
             }
         }
@@ -294,6 +305,26 @@ class UserDictionaryStore(
         }
     }
 
+    /** Removes from [d] (a file's words) what the user removed meanwhile ([noteRemoved]); true if anything went. */
+    private fun applyRemoved(d: UserDictionary, removals: List<Pair<String, String?>>): Boolean {
+        var any = false
+        for ((word, undoneTo) in removals) {
+            val gone = when {
+                undoneTo == null -> d.forget(word)
+                undoneTo == ALL_UNDONE -> d.forgetRevertedFor(word)
+                // only a word the user taught that language: its dictionary's words (and the corrections into them) stay
+                undoneTo == LEARNED -> d.isLearnedWord(word) && d.forget(word)
+                // one of the user's corrections (an empty word: every one into that word)
+                undoneTo.startsWith(FIXED) && word.isEmpty() -> d.forgetCorrectionsTo(undoneTo.substring(1))
+                undoneTo.startsWith(FIXED) -> d.forgetCorrection(word, undoneTo.substring(1))
+                undoneTo == SLIP -> d.unlearnSlip(word)
+                else -> d.forgetRevertedPair(word, undoneTo)
+            }
+            if (gone) any = true
+        }
+        return any
+    }
+
     /** Marks [lang] dirty and schedules the save (under [lock]). */
     private fun markDirty(lang: String) {
         dirty += lang
@@ -329,6 +360,56 @@ class UserDictionaryStore(
                     synchronized(lock) { dirty += lang } // the key could not be used now: try again with the next change
                 }
             }
+            purgeUnread() // (after the regular writes, which nothing here can stop)
+        }
+    }
+
+    /**
+     * The files [purgeUnread] may read now: the key ready (no Keystore call that may take long or fail before the first unlock)
+     * and no pause after a failed write back running ([purgeRetryAt]) (under [lock]).
+     */
+    private fun purgeMayRun(): Boolean = (sealer == null || sealer.isReady) && nowMs() >= purgeRetryAt
+
+    /** True if [purgeUnread] has a file to write back now (under [lock]). */
+    private fun purgeDue(): Boolean = removedMeanwhile.keys.any { it !in loaded } && purgeMayRun()
+
+    /**
+     * The words the user removed from a language whose file was not read at all ([forgetTaughtWord]): the file is read here
+     * (in the save, never on the main thread), the words dropped and the file written back; it is not kept in memory. A file
+     * that cannot be opened now keeps them noted until a later save (under [ioLock]).
+     */
+    private fun purgeUnread() {
+        val work = synchronized(lock) {
+            if (!purgeMayRun()) return
+            removedMeanwhile.filterKeys { it !in loaded }.map { (l, list) -> l to list.toList() }
+        }
+        for ((lang, removals) in work) {
+            val ok = try {
+                val result = readFile(lang)
+                if (!result.hold && (applyRemoved(result.dictionary, removals) || result.rewrite)) {
+                    val bytes = result.dictionary.serialize()
+                    writeAtomically(fileFor(lang), if (sealer != null) sealer.seal(bytes, label(lang)) else bytes)
+                    if (sealer != null) plainFileFor(lang).delete()
+                }
+                !result.hold
+            } catch (e: Exception) {
+                false // (the file or the key failed: tried again later)
+            }
+            synchronized(lock) {
+                if (!ok) {
+                    // the notes stay; the next try waits, longer each time while it keeps failing (its own pause, as a held file has)
+                    purgeRetryAt = nowMs() + purgeRetryDelay
+                    purgeRetryDelay = (purgeRetryDelay * 2).coerceAtMost(RETRY_MAX_MS)
+                    return
+                }
+                purgeRetryDelay = RETRY_MIN_MS
+                // (read meanwhile: the read took them, applying them again changes nothing)
+                val list = removedMeanwhile[lang] ?: return@synchronized
+                if (lang in loaded) return@synchronized
+                list.subList(0, minOf(removals.size, list.size)).clear()
+                if (list.isEmpty()) removedMeanwhile.remove(lang)
+                purges++
+            }
         }
     }
 
@@ -337,7 +418,7 @@ class UserDictionaryStore(
         val has = synchronized(lock) {
             pendingSave?.run()
             pendingSave = null
-            dirty.isNotEmpty()
+            dirty.isNotEmpty() || purgeDue()
         }
         if (has) scheduler.run { saveNow() }
     }
@@ -360,7 +441,8 @@ class UserDictionaryStore(
                     heldRetryDelay = RETRY_MIN_MS
                     unread.clear()
                     dirty.clear()
-                    removedMeanwhile.clear()
+                    // what the user removed stays noted (a file the save could not open or write keeps the words until it
+                    // can): the next read, or a later save, drops them
                 }
             }
             scheduler.shutdown()
@@ -472,6 +554,30 @@ class UserDictionaryStore(
     }
 
     /**
+     * Forgets [word] of [language] if the user taught it to that language (a learned word, not one of its dictionary's: those
+     * and the corrections into them stay), on the main thread, without reading a file or waiting for the Keystore and without
+     * keeping anything new in memory: the copy in memory, if any, forgets it now; a file not read yet, held, or not asked for
+     * at all drops it when it is read, or at the next save (read then in the background, written back, not kept). True if it
+     * was forgotten from memory.
+     */
+    fun forgetTaughtWord(language: String, word: String): Boolean {
+        val lang = checkedLanguage(language)
+        val d = synchronized(lock) {
+            val d = loaded[lang]
+            if (d == null || lang in unread || lang in held) {
+                val list = removedMeanwhile.getOrPut(lang) { ArrayList() }
+                if (list.size < MAX_REMOVED_MEANWHILE) list += word to LEARNED
+                if (d == null && pendingSave == null && purgeMayRun()) pendingSave = scheduler.schedule(saveDelayMs, Runnable { saveNow() })
+            }
+            d
+        }
+        if (d == null || !d.isLearnedWord(word) || !d.forget(word)) return false
+        changed(lang)
+        clearListeners.forEach { it.onForgotten(word) }
+        return true
+    }
+
+    /**
      * [word] of [language] was a slip the user fixed by hand again and again: forgotten if it was learned only from such typing
      * ([UserDictionary.unlearnSlip]), on the main thread ([dictionaryNow]). A file not read yet is merged in by the same rule,
      * so the slip does not come back from it; the swipe lexicon and the recent words hear of it. True if it was forgotten.
@@ -549,6 +655,8 @@ class UserDictionaryStore(
                 heldRetryDelay = RETRY_MIN_MS
                 unread.clear()
                 removedMeanwhile.clear()
+                purgeRetryAt = 0L
+                purgeRetryDelay = RETRY_MIN_MS
                 clears++
                 pendingSave?.run()
                 pendingSave = null
@@ -785,6 +893,9 @@ class UserDictionaryStore(
 
         /** For [noteRemoved]: a slip fixed by hand ([unlearnSlip]), forgotten from the file by the same rule. */
         private const val SLIP = "\u0002"
+
+        /** For [forgetTaughtWord]: the word only if the file holds it as one the user taught ([UserDictionary.isLearnedWord]). */
+        private const val LEARNED = "\u0003"
         private val LANGUAGE = Regex("[a-z]{2,3}(-[A-Za-z0-9]{2,8})?")
         private val MAGIC = "KAONLRN1".toByteArray(Charsets.US_ASCII)
     }

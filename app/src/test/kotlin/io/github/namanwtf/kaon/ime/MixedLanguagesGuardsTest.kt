@@ -247,6 +247,53 @@ class MixedLanguagesGuardsTest {
     }
 
     @Test
+    fun germanReadOnceThePhoneIsUnlockedJoinsAtTheNextRelayout() {
+        val sealer = io.github.namanwtf.kaon.vault.FakeSealer()
+        val sealed = UserDictionaryStore(storeDir, PredictionTestSupport.ManualScheduler(), 30_000L, sealer = sealer)
+        val typing = PredictionTestSupport.provider(sealed, dicts)
+        typing.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+        typing.onCarefulCorrection(false)
+        typing.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
+        typing.onInputStarted("de_qwertz", false)
+        repeat(2) {
+            var prev: String? = null
+            for (w in "ich habe heute leider keine zeit aber morgen kann ich gerne mit dir in die stadt gehen".split(' ')) {
+                typing.suggest(request(w, listOfNotNull(prev), layout = "de_qwertz"))
+                typing.onWordCommitted(w, prev, "de_qwertz")
+                prev = w
+            }
+        }
+        sealed.saveNow()
+        typing.release()
+        // the phone restarts: the Keystore cannot be used before the first unlock, German's learned data is held
+        sealer.ready = false
+        sealer.unavailable = true
+        val coldScheduler = PredictionTestSupport.ManualScheduler()
+        val cold = UserDictionaryStore(storeDir, coldScheduler, 30_000L, sealer = sealer)
+        val ex = Counting()
+        val keyboard = KdicSuggestionProvider(KdicDictionaries(PredictionTestSupport.source), cold, loadOnCaller = false, executorFactory = { ex })
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            keyboard.onCarefulCorrection(false)
+            keyboard.onMixLanguages(true)
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.onInputStarted("en_qwerty", false)
+            assertEquals(emptyList(), keyboard.mixPartners("en_qwerty"))
+            // unlocked: the store reads the held file in the background (as when a field starts), then the keys are laid out
+            // again before any new field: German joins there and then
+            sealer.unavailable = false
+            sealer.ready = true
+            cold.retryHeld()
+            coldScheduler.runQueued()
+            assertTrue(cold.isRead("de"))
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            assertEquals(listOf("de"), keyboard.mixPartners("en_qwerty"))
+        } finally {
+            keyboard.release()
+        }
+    }
+
+    @Test
     fun germanNotMixedYetLearnsAsWithTheSettingOff() {
         // only the mix asks for other languages (spatial and Careful auto-correct off): German not typed yet is not held for
         // it, so a fix into a German word is learned (or not) exactly as with the setting off
@@ -271,22 +318,33 @@ class MixedLanguagesGuardsTest {
 
     @Test
     fun germanStaysOnceJoinedUntilMostOfWhatShowedItIsGone() {
-        setup("en_qwerty", "de_qwertz")
-        provider.suggest(request("ha", emptyList()))
-        val words = (1..10).map { "qzx" + "abcdefghij"[it - 1] + "wort" }
-        // ten words learned in German (typed twice each on its layout): German joins
-        provider.suggest(request("ha", emptyList(), layout = "de_qwertz"))
-        for (w in words) repeat(2) { provider.onWordCommitted(w, null, "de_qwertz") }
-        assertEquals(10, store.dictionary("de").wordCount)
-        provider.suggest(request("ha", emptyList()))
-        assertEquals(listOf("de"), provider.mixPartners("en_qwerty"))
-        // five forgotten: it stays (a word or two forgotten does not rebuild the engines), below five it goes
-        for (w in words.take(5)) store.forgetLearnedWord("de", w, now = true)
-        provider.suggest(request("ha", emptyList()))
-        assertEquals(listOf("de"), provider.mixPartners("en_qwerty"))
-        store.forgetLearnedWord("de", words[5], now = true)
-        provider.suggest(request("ha", emptyList()))
-        assertEquals(emptyList(), provider.mixPartners("en_qwerty"))
+        // the background loads run in order, at once (as on the keyboard's one loading thread): with the class's provider the
+        // English load queued by the letter keys may finish after the German engine this thread builds, and then the main
+        // dictionary is English's and nothing typed on the German layout is learned (a test-only order: on the keyboard
+        // every engine is built on that one thread, and a switch back to German queues its load after the English one)
+        val keyboard = KdicSuggestionProvider(dicts, store, executorFactory = { Inline() })
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            keyboard.onCarefulCorrection(false)
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.suggest(request("ha", emptyList()))
+            val words = (1..10).map { "qzx" + "abcdefghij"[it - 1] + "wort" }
+            // ten words learned in German (typed twice each on its layout): German joins
+            keyboard.suggest(request("ha", emptyList(), layout = "de_qwertz"))
+            for (w in words) repeat(2) { keyboard.onWordCommitted(w, null, "de_qwertz") }
+            assertEquals(10, store.dictionary("de").wordCount)
+            keyboard.suggest(request("ha", emptyList()))
+            assertEquals(listOf("de"), keyboard.mixPartners("en_qwerty"))
+            // five forgotten: it stays (a word or two forgotten does not rebuild the engines), below five it goes
+            for (w in words.take(5)) store.forgetLearnedWord("de", w, now = true)
+            keyboard.suggest(request("ha", emptyList()))
+            assertEquals(listOf("de"), keyboard.mixPartners("en_qwerty"))
+            store.forgetLearnedWord("de", words[5], now = true)
+            keyboard.suggest(request("ha", emptyList()))
+            assertEquals(emptyList(), keyboard.mixPartners("en_qwerty"))
+        } finally {
+            keyboard.release()
+        }
     }
 
     @Test
@@ -543,6 +601,109 @@ class MixedLanguagesGuardsTest {
         assertTrue(store.dictionary("es").isLearnedWord("flurbito"), "learned into Spanish")
         assertTrue(provider.forgetWord("flurbito", "en_qwerty"))
         assertFalse(store.dictionary("es").isLearnedWord("flurbito"))
+    }
+
+    @Test
+    fun forgetDropsAWordTaughtToALanguageNotReadYetWithoutReadingItsFile() {
+        // an earlier session taught Italian a word, and a correction into one of Italian's own words
+        val italian = store.dictionary("it")
+        italian.learnPick("zorblatto", false)
+        repeat(2) { italian.learnCorrection("cioa", "ciao") }
+        store.changed("it")
+        store.saveNow()
+        assertTrue(italian.isLearnedWord("zorblatto"))
+        assertTrue(("cioa" to "ciao") in italian.correctionPairs())
+        var itReads = 0
+        fun freshStore(scheduler: PredictionTestSupport.ManualScheduler) = UserDictionaryStore(storeDir, scheduler, 30_000L, readBytes = { f ->
+            if (f.name.contains("_it.")) itReads++
+            f.readBytes()
+        })
+        fun keyboardOn(s: UserDictionaryStore) = PredictionTestSupport.provider(s, KdicDictionaries(PredictionTestSupport.source)).also { k ->
+            // Italian last, outside what the mix and spatial auto-correct hold
+            k.onEnabledLanguages(listOf("en_qwerty", "de_qwertz", "fr_azerty", "es_qwerty", "it_qwerty"))
+            k.onCarefulCorrection(false)
+            k.onMixLanguages(true)
+            k.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            k.onInputStarted("en_qwerty", false)
+            k.suggest(request("ciao", listOf("the")))
+        }
+
+        // forgotten on the English layout, Italian's file not read this session
+        val scheduler = PredictionTestSupport.ManualScheduler()
+        val fresh = freshStore(scheduler)
+        val keyboard = keyboardOn(fresh)
+        try {
+            assertFalse(fresh.isRead("it"))
+            keyboard.forgetWord("zorblatto", "en_qwerty")
+            keyboard.forgetWord("ciao", "en_qwerty")
+            scheduler.runQueued()
+            assertEquals(0, itReads, "nothing read for Italian on the press")
+            // read later in the session: the word stays gone, Italian's own correction into "ciao" stays
+            val later = fresh.dictionary("it")
+            assertFalse(later.isLearnedWord("zorblatto"))
+            assertTrue(("cioa" to "ciao") in later.correctionPairs())
+            fresh.saveNow()
+            assertFalse(freshStore(PredictionTestSupport.ManualScheduler()).dictionary("it").isLearnedWord("zorblatto"), "gone from the file")
+        } finally {
+            keyboard.release()
+        }
+    }
+
+    @Test
+    fun aWordForgottenFromALanguageNeverReadIsDroppedFromItsFileAtTheNextSave() {
+        val italian = store.dictionary("it")
+        italian.learnPick("zorblatto", false)
+        store.changed("it")
+        store.saveNow()
+        val scheduler = PredictionTestSupport.ManualScheduler()
+        val fresh = UserDictionaryStore(storeDir, scheduler, 30_000L)
+        val keyboard = PredictionTestSupport.provider(fresh, KdicDictionaries(PredictionTestSupport.source))
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz", "fr_azerty", "es_qwerty", "it_qwerty"))
+            keyboard.onCarefulCorrection(false)
+            keyboard.onMixLanguages(true)
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.onInputStarted("en_qwerty", false)
+            keyboard.suggest(request("ciao", listOf("the")))
+            keyboard.forgetWord("zorblatto", "en_qwerty")
+            // Italian never read this session: the save (in the background) drops it from the file, and keeps nothing
+            scheduler.runQueued()
+            fresh.saveNow()
+            assertFalse(fresh.isRead("it"))
+            assertFalse(PredictionTestSupport.store(storeDir).dictionary("it").isLearnedWord("zorblatto"))
+        } finally {
+            keyboard.release()
+        }
+    }
+
+    @Test
+    fun withTheSettingOffForgetNotesNothingForAnotherLanguage() {
+        store.dictionary("it").learnPick("zorblatto", false)
+        store.changed("it")
+        store.saveNow()
+        var itReads = 0
+        val scheduler = PredictionTestSupport.ManualScheduler()
+        val fresh = UserDictionaryStore(storeDir, scheduler, 30_000L, readBytes = { f ->
+            if (f.name.contains("_it.")) itReads++
+            f.readBytes()
+        })
+        val keyboard = PredictionTestSupport.provider(fresh, KdicDictionaries(PredictionTestSupport.source))
+        try {
+            keyboard.onEnabledLanguages(listOf("en_qwerty", "de_qwertz", "fr_azerty", "es_qwerty", "it_qwerty"))
+            keyboard.onCarefulCorrection(false)
+            keyboard.onMixLanguages(false)
+            keyboard.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            keyboard.onInputStarted("en_qwerty", false)
+            keyboard.suggest(request("ciao", listOf("the"), mix = false))
+            keyboard.forgetWord("zorblatto", "en_qwerty")
+            fresh.saveInBackground()
+            scheduler.runAll()
+            fresh.saveNow()
+            assertEquals(0, itReads, "Italian's file is not touched")
+            assertTrue(PredictionTestSupport.store(storeDir).dictionary("it").isLearnedWord("zorblatto"), "Italian keeps its word, as before")
+        } finally {
+            keyboard.release()
+        }
     }
 
     private fun weight(u: UserDictionary, typed: String, meant: String): Float {
