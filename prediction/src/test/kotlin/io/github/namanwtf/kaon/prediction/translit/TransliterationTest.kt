@@ -89,6 +89,27 @@ class TransliterationTest {
         assertEquals("नहीं", best("nhi"))
         assertEquals("बहुत", best("bahut"))
         assertEquals("ठीक", best("theek"))
+        // where chat writes a spelling for another word than the word list's frequencies say
+        assertEquals("उससे", best("usse"), "usse is 'from him' in chat; उसे is 'use'")
+        assertEquals(listOf("उससे", "उसे"), table.lookup("usse").map { it.word }.take(2))
+        assertEquals("का", table.lookup("ka").first().word)
+        assertEquals("का", best("ka"))
+        assertTrue(translit.choices("aaj", 3).bestFromTable)
+        assertTrue(!translit.choices("kaon", 3).bestFromTable, "only the rules wrote it")
+    }
+
+    @Test
+    fun theTableHoldsWordsNotFragmentsOfWords() {
+        // one consonant with a virama, a lone vowel with a nasal sign, a digit or the abbreviation sign: pieces of words
+        val fragment = Regex("^[क-ह][़]?्$|^[ऄ-औ][ँंः]+$|[०-९॰]")
+        val found = ArrayList<String>()
+        table.forEachSpelling { s, _ -> for (e in table.lookup(s)) if (fragment.containsMatchIn(e.word)) found += "$s=${e.word}" }
+        assertEquals(emptyList(), found)
+        for (s in listOf("k", "v", "w", "ch", "sh", "e", "o", "an", "va")) {
+            val words = table.lookup(s).map { it.word }
+            assertTrue(words.none { fragment.containsMatchIn(it) }, "$s: $words")
+        }
+        assertEquals(emptyList(), table.lookup("k"), "k is chat for ok: no क्")
     }
 
     @Test
@@ -117,14 +138,27 @@ class TransliterationTest {
 
     @Test
     fun whatTheUserChoseBeforeComesFirst() {
-        val plain = translit.choices("hai", 3)
-        assertEquals("है", plain.best)
-        val picked = translit.choices("hai", 3) { w -> if (w == "हैं") 1.6f else 0f }
-        assertEquals("हैं", picked.best)
+        val plain = translit.choices("gaye", 3)
+        assertEquals("गए", plain.best)
+        val picked = translit.choices("gaye", 3) { w -> if (w == "गये") 1.6f else 0f }
+        assertEquals("गये", picked.best, "a spelling of about the same frequency the user prefers")
         // a name the user taught comes first
         val name = translit.choices("kaon", 3) { w -> if (w == "कओन") 3f else 0f }
         assertEquals("कओन", name.best)
         assertEquals("कओन", name.ranked.first())
+    }
+
+    @Test
+    fun whatTheUserPickedForOneSpellingDoesNotTakeOverAnother() {
+        // डॉ picked often for "dr" (the most a pick gives): "dr" writes it, but "do" still writes दो, ten times more common there
+        val drPicked = { w: String -> if (w == "डॉ") 1.6f else 0f }
+        assertEquals("डॉ", translit.choices("dr", 3, drPicked).best)
+        val doo = translit.choices("do", 3, drPicked)
+        assertEquals("दो", doo.best)
+        assertTrue("डॉ" in doo.ranked, "still on the strip, to tap")
+        assertEquals("दो", translit.choices("do", 3).best)
+        // "hai": है is more than ten times as common as हैं there, so a pick of हैं elsewhere does not change it
+        assertEquals("है", translit.choices("hai", 3) { w -> if (w == "हैं") 1.6f else 0f }.best)
     }
 
     @Test

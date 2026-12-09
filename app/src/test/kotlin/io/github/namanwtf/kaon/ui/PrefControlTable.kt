@@ -51,9 +51,19 @@ fun uiPrefKeys(): Set<String> =
         .map { it.isAccessible = true; it.get(null) as String }
         .toSet()
 
+/**
+ * Rows a layout reveals rather than a switch: the switches of "Hindi (Latin → देवनागरी)" are on the Languages screen only while
+ * that layout is in use, so the check adds it to the layouts in use first.
+ */
+val SHOWN_WITH_LAYOUT: Map<String, KaonPrefs.() -> Unit> = listOf(KaonPrefs.Keys.TRANSLIT_SPACE, KaonPrefs.Keys.TRANSLIT_SWIPE)
+    .associateWith { { enabledLayouts = enabledLayouts + io.github.namanwtf.kaon.ime.Transliteration.LAYOUT_ID } }
+
 val PREF_CONTROLS: List<PrefControl> = SettingsRegistry.entries.mapNotNull { e ->
     val key = e.prefKey ?: return@mapNotNull null
-    PrefControl(key, e.route, CONTROL_TEXT[key] ?: e.anchorRes ?: e.title, { revealFor(e) })
+    PrefControl(key, e.route, CONTROL_TEXT[key] ?: e.anchorRes ?: e.title, {
+        revealFor(e)
+        SHOWN_WITH_LAYOUT[key]?.invoke(this)
+    })
 }
 
 /**

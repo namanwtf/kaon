@@ -222,6 +222,186 @@ class HindiTransliterationTest {
         assertTrue(hindi().correctionPairs().isEmpty(), hindi().correctionPairs().toString())
     }
 
+    @Test
+    fun aMixedScriptWordIsNeverLearned() {
+        assertFalse(Transliteration.isDevanagari("क्याh"))
+        assertFalse(Transliteration.isDevanagari("hक्या"))
+        assertTrue(Transliteration.isDevanagari("क्या"))
+        assertTrue(Transliteration.isDevanagari("क्या।"))
+        provider.suggest(request(""))
+        repeat(3) { provider.onWordCommitted("कओनh", null, id) }
+        repeat(3) { provider.onSuggestionPicked("कओनh", null, id) }
+        assertFalse(hindi().isLearnedWord("कओनh"))
+        assertFalse(hindi().isLearnedWord("कओन"))
+        // its suggestions come from the Hindi words, with nothing written by a space
+        assertTrue(provider.suggest(request("कओनh")).none { it.autoCorrect })
+    }
+
+    @Test
+    fun anUndoneRulesWordIsNotLearnedEvenWithBothCorrectionSwitchesOff() {
+        provider.suggest(request("kaon", learnCorrections = false)) // careful is off too
+        provider.onWordCommitted("कओन", null, id) // the space wrote it: one sighting
+        provider.onAutoCorrectRejected("kaon", "कओन", id) // backspace, and kaon kept
+        provider.onWordCommitted("कओन", null, id) // written once more later
+        assertFalse(hindi().isLearnedWord("कओन"), "the undone space was no use of the word")
+        provider.onWordCommitted("कओन", null, id)
+        assertTrue(hindi().isLearnedWord("कओन"), "two real uses still teach it")
+    }
+
+    @Test
+    fun aTapOnTheLatinWordKeepsItLikeABackspaceDoes() {
+        assertEquals("नमन", provider.suggest(request("naman")).single { it.autoCorrect }.text)
+        provider.onWordCommitted("naman", null, id)
+        provider.onSuggestionPicked("naman", null, id) // the strip's Latin word, tapped
+        val again = provider.suggest(request("naman"))
+        assertTrue(again.none { it.autoCorrect }, again.toString())
+        assertTrue(again.any { it.text == "नमन" })
+        assertFalse(hindi().isLearnedWord("naman"))
+        // a tap on the Latin word where a space would write nothing remembers nothing
+        provider.suggest(request("kal", autoCorrect = false))
+        provider.onSuggestionPicked("kal", null, id)
+        assertTrue(provider.suggest(request("kal")).any { it.autoCorrect })
+    }
+
+    // ---- the table: before it is read, freed, read again ----
+
+    /** An executor that runs nothing until asked: the table's background read waits. */
+    private class HeldExecutor : java.util.concurrent.AbstractExecutorService() {
+        val tasks = ArrayList<Runnable>()
+        private var down = false
+        override fun execute(command: Runnable) {
+            tasks += command
+        }
+        fun runAll() {
+            val t = tasks.toList()
+            tasks.clear()
+            t.forEach { it.run() }
+        }
+        override fun shutdown() {
+            down = true
+        }
+        override fun shutdownNow(): MutableList<Runnable> = tasks.toMutableList().also { down = true }
+        override fun isShutdown() = down
+        override fun isTerminated() = down
+        override fun awaitTermination(timeout: Long, unit: java.util.concurrent.TimeUnit) = true
+    }
+
+    @Test
+    fun beforeTheTableIsReadTheRulesOfferWordsButASpaceWritesNone() {
+        val held = HeldExecutor()
+        val own = TranslitTables { File("src/main/assets/translit/hi.tsv").inputStream() }
+        val p = TransliteratingSuggestionProvider(KdicSuggestionProvider(dictionaries, store), store, own, loadOnCaller = false) { held }
+        try {
+            p.onInputStarted(id, incognito = false)
+            for (w in listOf("kuch", "nahi")) {
+                val r = p.suggest(request(w))
+                assertTrue(r.none { it.autoCorrect }, "$w before the table: ${r.map { it.text }}")
+                assertEquals(w, r[0].text)
+                assertTrue(r.size > 1, "the rules' word is still offered")
+            }
+            held.runAll()
+            assertNotNull(own.peek())
+            assertEquals("कुछ", p.suggest(request("kuch")).single { it.autoCorrect }.text)
+            assertEquals("नहीं", p.suggest(request("nahi")).single { it.autoCorrect }.text)
+        } finally {
+            p.release()
+        }
+        // no table at all (missing or damaged): the rules' word is written, as before
+        for (broken in listOf(TranslitTables { null }, TranslitTables { "hai\tnot devanagari 3\n".byteInputStream() })) {
+            val q = TransliteratingSuggestionProvider(KdicSuggestionProvider(dictionaries, store), store, broken)
+            try {
+                q.onInputStarted(id, incognito = false)
+                assertEquals("कओन", q.suggest(request("kaon")).single { it.autoCorrect }.text)
+                assertFalse(broken.isAvailable())
+            } finally {
+                q.release()
+            }
+        }
+    }
+
+    @Test
+    fun theTableIsKeptOnlyWhileTheLayoutIsInUseAndReadAgainWhenItComesBack() {
+        provider.onInputStarted(id, incognito = false)
+        val first = tables.peek()
+        assertNotNull(first)
+        provider.onInputStarted("en_qwerty", incognito = false)
+        assertEquals(null, tables.peek(), "another layout: freed")
+        // the swipe thread coming late (its word list built after the switch) gets the words, but nothing is kept
+        val source = TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries), tables)
+        assertTrue(source.load(id).isNotEmpty())
+        assertEquals(null, tables.peek())
+        provider.onInputStarted(id, incognito = false)
+        assertNotNull(tables.peek())
+        assertEquals("है", provider.suggest(request("hai")).single { it.autoCorrect }.text)
+        provider.release()
+        assertEquals(null, tables.peek(), "released with the keyboard")
+        assertTrue(source.load(id).isNotEmpty())
+        assertEquals(null, tables.peek(), "and not read back in by a late swipe")
+    }
+
+    @Test
+    fun releaseNeverWaitsForAReadInProgress() {
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val go = java.util.concurrent.CountDownLatch(1)
+        val bytes = File("src/main/assets/translit/hi.tsv").readBytes()
+        val slow = TranslitTables {
+            object : java.io.InputStream() {
+                private val inner = bytes.inputStream()
+                private var first = true
+                override fun read(): Int {
+                    if (first) {
+                        first = false
+                        reading.countDown()
+                        go.await()
+                    }
+                    return inner.read()
+                }
+            }
+        }
+        slow.use(true)
+        val result = java.util.concurrent.atomic.AtomicReference<Any?>()
+        val reader = Thread { result.set(slow.get()) }.apply { start() }
+        assertTrue(reading.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        val t0 = System.nanoTime()
+        slow.release()
+        assertTrue(System.nanoTime() - t0 < 1_000_000_000L, "release returned at once")
+        go.countDown()
+        reader.join(30_000)
+        assertNotNull(result.get(), "the reader still gets its table")
+        assertEquals(null, slow.peek(), "but it is not kept after the release")
+    }
+
+    // ---- offensive words ----
+
+    @Test
+    fun noOffensiveWordIsOfferedCompletedOrSwiped() {
+        val hinglish = dictionaries.get("hi_latn_qwerty")!!
+        val offensiveLatin = HashSet<String>()
+        hinglish.forEachEntry { _, display, _, flags -> if (flags and io.github.namanwtf.kaon.prediction.WordFlags.OFFENSIVE != 0) offensiveLatin += display.lowercase() }
+        assertTrue(offensiveLatin.size > 50 && "chutiya" in offensiveLatin)
+        val offensiveDeva = File("../tools/dicts/offensive/hi.extra.txt").readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+        assertTrue(offensiveDeva.size > 20)
+        val table = tables.get()!!
+        val found = ArrayList<String>()
+        table.forEachSpelling { s, _ ->
+            if (s in offensiveLatin) found += s
+            for (e in table.lookup(s)) if (e.word in offensiveDeva) found += "$s=${e.word}"
+        }
+        assertEquals(emptyList(), found)
+        val words = HashSet<String>()
+        table.forEachSpelling { s, _ -> table.lookup(s).forEach { words += it.word } }
+        for (w in listOf("चुतिया", "चुत", "गान्ड", "रांड", "भड़वा", "चूची", "गश्ती")) assertFalse(w in words, w)
+        // nothing on the strip from a prefix, nothing a swipe can draw
+        for (prefix in listOf("chuti", "chut", "gaan", "bhad", "raan")) {
+            val r = provider.suggest(request(prefix)).map { it.text }
+            assertTrue(r.none { it in setOf("चुतिया", "चुतिये", "गान्ड", "भड़वा", "रांड") }, "$prefix: $r")
+        }
+        val swipe = TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries), tables).load(id).map { it.first }.toSet()
+        for (w in listOf("chutiya", "chut", "gaand", "raand", "bhadva", "chinaal", "choochi", "gashti")) assertFalse(w in swipe, w)
+        // typed in full, the rules may still write it, as the Hinglish layout keeps a word typed in full
+        assertFalse(table.contains("chut"))
+    }
+
     // ---- swipe ----
 
     @Test
@@ -303,6 +483,67 @@ class HindiTransliterationTest {
         assertEquals("क्या haal hai |", editor.dump(), "Hinglish swipes stay Latin")
     }
 
+    @Test
+    fun aConversionIsNoCorrectionNoChipAndNotCountedButBackspaceStillUndoesIt() {
+        val stats = io.github.namanwtf.kaon.stats.TypingStats(io.github.namanwtf.kaon.stats.MemoryStatsStore(enabled = true))
+        logic.stats = stats
+        start()
+        type("kya ")
+        assertEquals("क्या |", editor.dump())
+        assertEquals(null, logic.undoOffer(), "no Undo chip after every space of the layout")
+        val snap = stats.snapshot()
+        assertEquals(0L, snap[io.github.namanwtf.kaon.stats.Counter.AUTOCORRECTED], "a conversion is not a correction")
+        assertEquals(1L, snap[io.github.namanwtf.kaon.stats.Counter.WORDS_TAPPED])
+        logic.onDelete(0)
+        assertEquals("[kya|]", editor.dump(), "backspace still brings the Latin word back")
+        type(" ")
+        val after = stats.snapshot()
+        assertEquals(0L, after[io.github.namanwtf.kaon.stats.Counter.AUTOCORRECT_UNDONE])
+        assertEquals(1L, after[io.github.namanwtf.kaon.stats.Counter.WORDS_TAPPED], "the word is counted once")
+        // a real correction on another layout still gets its chip and its count
+        logic.config.autoCorrect = true
+        start("en_qwerty", "en-US")
+        type("teh ")
+        assertNotNull(logic.undoOffer())
+        assertEquals(1L, stats.snapshot()[io.github.namanwtf.kaon.stats.Counter.AUTOCORRECTED])
+    }
+
+    @Test
+    fun aOneLetterWordIsNotWrittenInDevanagariByASpace() {
+        start()
+        type("k ")
+        assertEquals("k |", editor.dump(), "k is chat for ok: no क्, no क")
+        val r = provider.suggest(request("k"))
+        assertTrue(r.none { it.autoCorrect || it.text == "क्" }, r.toString())
+        for (s in listOf("v", "w", "ch", "sh", "e", "o", "an")) {
+            val c = provider.suggest(request(s))
+            assertTrue(c.none { it.text.endsWith("्") || it.text in setOf("एं", "ओं", "अं") }, "$s: $c")
+        }
+    }
+
+    @Test
+    fun switchingTheLayoutMidWordKeepsTheWordAsTypedAndFreesTheTable() {
+        start()
+        type("kya")
+        assertEquals("[kya|]", editor.dump())
+        assertNotNull(tables.peek())
+        logic.languageId = "en_qwerty"
+        logic.locale = "en-US"
+        logic.startInput(editor, InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_UNSPECIFIED, null, 0), sameField = true)
+        assertEquals("kya|", editor.dump(), "the word stays as it was typed")
+        assertEquals(null, tables.peek(), "another layout: the table is freed")
+        logic.config.autoCorrect = true
+        type(" teh ")
+        assertEquals("kya the |", editor.dump(), "English types as English")
+        // and back: read again, and the layout writes Devanagari again
+        logic.languageId = id
+        logic.locale = "hi-IN"
+        logic.startInput(editor, InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_UNSPECIFIED, null, 0), sameField = true)
+        type("hai ")
+        assertEquals("kya the है |", editor.dump())
+        assertNotNull(tables.peek())
+    }
+
     // ---- settings ----
 
     @Test
@@ -312,5 +553,10 @@ class HindiTransliterationTest {
         assertTrue(KaonPrefs.Keys.TRANSLIT_SPACE in KaonPrefs.Keys.ALL && KaonPrefs.Keys.TRANSLIT_SWIPE in KaonPrefs.Keys.ALL)
         val c = InputLogic.Config()
         assertTrue(c.translitSpace && c.translitSwipe)
+        // the Languages screen shows the two switches only while the layout is in use; search finds them either way
+        assertFalse(io.github.namanwtf.kaon.ui.screens.showsTranslitSwitches(listOf("en_qwerty", "hi_latn_qwerty", "hi_inscript")))
+        assertTrue(io.github.namanwtf.kaon.ui.screens.showsTranslitSwitches(listOf("en_qwerty", id)))
+        val searchable = io.github.namanwtf.kaon.ui.state.SettingsRegistry.entries.mapNotNull { it.prefKey }
+        assertTrue(KaonPrefs.Keys.TRANSLIT_SPACE in searchable && KaonPrefs.Keys.TRANSLIT_SWIPE in searchable)
     }
 }

@@ -163,6 +163,34 @@ class TypingStats(
         }
     }
 
+    /**
+     * Backspace right after a space wrote a Latin word in Devanagari ("Hindi (Latin to Devanagari)"): that is the layout at work,
+     * not a correction, so no correction is counted as undone; only the word's tapped count is given back, as for
+     * [autocorrectUndone] (it comes round again when the word is finished).
+     */
+    @Synchronized
+    fun conversionUndone() {
+        try {
+            if (!enabled) return
+            take(Counter.WORDS_TAPPED, 1)
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
+    }
+
+    /** [conversionUndone] was taken back (a slide from the delete key put the Devanagari word back). */
+    @Synchronized
+    fun conversionUndoTakenBack() {
+        try {
+            if (!enabled) return
+            counts[Counter.WORDS_TAPPED.ordinal]++
+            touched()
+        } catch (_: RuntimeException) {
+            // a stats failure must never reach typing
+        }
+    }
+
     /** [autocorrectUndone] was taken back (a slide from the delete key put the correction back, 0.1.7). */
     @Synchronized
     fun autocorrectUndoTakenBack() {

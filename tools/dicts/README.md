@@ -296,15 +296,20 @@ committed `hi.kdic` (wordfreq, CC BY-SA 4.0), the (word, spelling) counts of Dak
 the chat spellings of `hinglish/chat_words.tsv` (CC0), the spellings of `hinglish_rules.py` (CC0, for the frequent words
 Dakshina lacks) and the chat shorthand of `hinglish/translit_extra.tsv` (CC0, written for Kaon). For each Devanagari word
 it keeps up to four spellings that make up at least 8 % of the word's romanisations, and for each spelling the four best
-words by word frequency and spelling share. Words flagged offensive, words with doubled marks (a damaged spelling of the
-source) and pairs below zipf 1.25 (`MIN_FREQ`) are left out.
+words by word frequency and spelling share. Left out: offensive words (a word flagged in `hi.kdic`, a word of
+`offensive/hi.extra.txt`, a word whose best spelling is on `offensive/hi.txt` less the everyday words
+`build_hinglish.UNFLAG_HINGLISH` keeps, and every pair whose spelling `hi-latn.kdic` flags as offensive), fragments that are
+not words (one consonant with a virama, a lone vowel with a nasal sign, a Devanagari digit or the abbreviation sign), words
+with doubled marks (a damaged spelling of the source) and pairs below zipf 1.25 (`MIN_FREQ`). `PREFER` puts the chat word
+first where the word frequencies give the other order ("usse": उससे before उसे). It reads the committed `hi-latn.kdic`, so
+build Hinglish first (the default run of `build_dicts.py` does).
 
     python build_translit.py          # writes ../../app/src/main/assets/translit/hi.tsv
     python build_translit.py --check  # exits 1 if the committed table is not what the sources give
 
 Format: a `#` header (sources and licence), then one line per Latin spelling (a-z, sorted), with its Devanagari words and
 a frequency of 1-255 each, tab separated (`hai\tहै 241\tहैं 203\t...`). The app reads it into a compact table
-(`prediction/.../translit/TranslitTable.kt`, which refuses a damaged file). 46,178 spellings, 1.5 MB, about 360 KB
+(`prediction/.../translit/TranslitTable.kt`, which refuses a damaged file). 46,134 spellings, 1.5 MB, about 360 KB
 compressed in the APK.
 
 ## Evaluation of the flick-up words (`eval/`)

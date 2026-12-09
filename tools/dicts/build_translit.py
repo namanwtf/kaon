@@ -15,6 +15,17 @@ Inputs (all licences in README.md and app/src/main/assets/dicts/NOTICE.txt):
   spellings (hinglish/chat_words.tsv, CC0), here with a few more spellings per word (MAX_SPELLINGS, MIN_SHARE);
 * hinglish/translit_extra.tsv: chat shorthand that has a Devanagari word (nhi, bht, kr, rha), written for Kaon (CC0).
 
+Left out, so they are never offered, completed, written by a space or swiped (the rules may still write one typed in full, as
+the Hinglish layout keeps a word typed in full):
+
+* offensive words: a word flagged in hi.kdic; a word of offensive/hi.extra.txt (Devanagari); a word whose best spelling is on
+  offensive/hi.txt (romanised, less the everyday words build_hinglish.UNFLAG_HINGLISH keeps); and any pair whose spelling is
+  flagged offensive in hi-latn.kdic (the Hinglish dictionary's own judgement, English words included: "chut", "paki");
+* fragments, not words: one consonant with a virama (क्, व्, श्), a lone vowel with a nasal sign (एं, ओं, अं), and any word
+  with the abbreviation sign or a Devanagari digit (ई०).
+
+PREFER puts a word first for a spelling where the word frequencies give the other order than chat does ("usse" is उससे).
+
 The table is the other direction of the Hinglish dictionary: for every Latin spelling, the Devanagari words written that way,
 each with the frequency of that word written that way (the word's frequency times the spelling's share of it), on the
 dictionaries' scale (32 x zipf, 1..255). So "hai" gives है far ahead of हैं, and "mein" and "me" give में.
@@ -35,6 +46,7 @@ import unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import build_dicts  # noqa: E402
 import build_hinglish  # noqa: E402
 import hinglish_rules  # noqa: E402
 import kdic  # noqa: E402
@@ -52,6 +64,15 @@ EXTRA_SHARE = 0.3      # a chat shorthand of translit_extra.tsv gets this share 
 MAX_WORDS = 4          # Devanagari words kept per spelling
 MIN_FREQ = 40          # a (spelling, word) below this (zipf 1.25) is dropped
 MAX_LEN = 20
+OFFENSIVE_DIR = os.path.join(HERE, "offensive")
+
+# spelling -> the word it is written for first in chat, where the word list's frequencies say otherwise (usse: उसे is "use",
+# far more frequent in the web text, but "usse" in chat is उससे; उसे is "use" or "usey"). The word must be one of the
+# spelling's words; it gets the first place and the first word's frequency.
+PREFER = {
+    "usse": "उससे",
+    "ka": "का",
+}
 
 
 NUKTA = "़"
@@ -73,6 +94,27 @@ def well_formed(w):
         if is_mark(a) and is_mark(b) and not (a == NUKTA or (b in NASALS and a not in NASALS and a != VIRAMA)):
             return False
     return True
+
+
+def is_fragment(w):
+    """A piece of a word, not a word: one consonant (with a nukta) and a virama (क्, क़्), a lone vowel letter with nasal signs
+    only (एं, ओं, अं), or anything with the abbreviation sign or a digit (ई०, written with a zero)."""
+    if any(c == "॰" or "०" <= c <= "९" for c in w):
+        return True
+    core = w.replace(NUKTA, "")
+    if len(core) == 2 and core[1] == VIRAMA:
+        return True
+    return len(w) >= 2 and "ऄ" <= w[0] <= "औ" and all(c in NASALS for c in w[1:])
+
+
+def offensive_sets(dicts=DICTS):
+    """(Latin spellings never to write, Devanagari words never to offer): see the module's docstring."""
+    hl = kdic.KdicFile(open(os.path.join(dicts, "hi-latn.kdic"), "rb").read())
+    latin = {w for w, _, fl in hl.words if fl & kdic.FLAG_OFFENSIVE}
+    listed = set(build_dicts.load_list(os.path.join(OFFENSIVE_DIR, "hi.txt"))) | set(build_hinglish.FLAG_HINGLISH)
+    listed -= set(build_hinglish.UNFLAG_HINGLISH)
+    deva = {unicodedata.normalize("NFC", w) for w in build_dicts.load_list(os.path.join(OFFENSIVE_DIR, "hi.extra.txt"))}
+    return latin | listed, listed, deva
 
 
 def mixed(word, evidence, max_spellings=MAX_SPELLINGS, min_share=MIN_SHARE):
@@ -135,18 +177,26 @@ def build(dicts=DICTS):
     reader = kdic.KdicFile(open(os.path.join(dicts, "hi.kdic"), "rb").read())
     evidence = build_hinglish.load_evidence()
     chat, _ = build_hinglish.load_chat()
+    off_latin, off_listed, off_deva = offensive_sets(dicts)
     words = {}
     for w, f, fl in reader.words:
-        if fl & kdic.FLAG_OFFENSIVE or not well_formed(w):
+        if fl & kdic.FLAG_OFFENSIVE or not well_formed(w) or is_fragment(w) or w in off_deva:
             continue
         words[w] = f
     mass = collections.defaultdict(lambda: collections.defaultdict(float))
     for w in sorted(words):
         f = 10 ** (words[w] / 32.0) * (CHAT_BOOST if w in chat else 1.0)
-        for s, share in spellings(w, evidence, chat):
+        sp = spellings(w, evidence, chat)
+        if sp and sp[0][0] in off_listed:
+            continue  # the Devanagari form of a word on the offensive list (चुतिया for chutiya)
+        for s, share in sp:
+            if s in off_latin:
+                continue
             if 0 < len(s) <= MAX_LEN and s.isascii() and s.isalpha() and s.islower():
                 mass[s][w] += f * share
     for latin, devas in load_extra():
+        if latin in off_latin:
+            raise SystemExit("translit_extra.tsv: %s is offensive in hi-latn.kdic" % latin)
         for i, d in enumerate(devas):
             if d not in words:
                 raise SystemExit("translit_extra.tsv: %s is not a word of hi.kdic (or is flagged)" % d)
@@ -154,13 +204,21 @@ def build(dicts=DICTS):
     lines = []
     for s in sorted(mass, key=lambda x: x.encode("ascii")):
         ranked = sorted(mass[s].items(), key=lambda kv: (-kv[1], kv[0]))
+        if s in PREFER:
+            want = PREFER[s]
+            if want not in mass[s]:
+                raise SystemExit("PREFER: %s is not a word of %s" % (want, s))
+            top = ranked[0][1]
+            ranked = [(want, max(top, mass[s][want]))] + [kv for kv in ranked if kv[0] != want]
         kept = []
         for d, m in ranked[:MAX_WORDS]:
             freq = max(1, min(255, int(round(32 * math.log10(m)))))
             if freq >= MIN_FREQ:
-                kept.append("%s %d" % (d, freq))
+                kept.append([d, freq])
+        if s in PREFER and len(kept) > 1 and kept[0][1] <= kept[1][1]:
+            kept[0][1] = min(255, kept[1][1] + 1)  # first, not tied
         if kept:
-            lines.append(s + "\t" + "\t".join(kept))
+            lines.append(s + "\t" + "\t".join("%s %d" % (d, f) for d, f in kept))
     return lines
 
 

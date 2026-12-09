@@ -98,7 +98,7 @@ there. Hinglish, whose pairs the new data changed, reads its pairs of 0.1.16 ins
 `assets/dicts/older/hi-latn.kdp`, 51 kB, `tools/dicts/older_pairs.py`; seven violent pairs of 0.1.16 left out), so off it is
 0.1.16 there too; English uses its pairs either way.
 The Languages screen has, after the language-mix group, a group *Hindi (Latin → देवनागरी)* with two switches that act only on
-that layout (opt-in: it is used only by someone who adds it): "Space writes the Devanagari word" (`languages.translit_space`,
+that layout, shown only while that layout is in use (search finds them either way; `showsTranslitSwitches`): "Space writes the Devanagari word" (`languages.translit_space`,
 `translit_space`, on; off, a space keeps the Latin word and the Devanagari words are on the strip to tap) and "Swipes write
 Devanagari" (`languages.translit_swipe`, `translit_swipe`, on; off, a swiped word stays in Latin letters). Both are booleans, so
 the settings file carries them as it carries the other switches. See docs/MULTILANGUAGE.md, "Hindi in Latin letters, written in
