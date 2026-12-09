@@ -84,6 +84,8 @@ class KdicSuggestionProvider(
         val others: List<KdicDictionary>,
         /** The languages typed at once, the layout's first ("Type in several languages at once"); null when off or alone. */
         val mixed: Mixed? = null,
+        /** The "Next-word suggestions from the new language data" setting this was built with (every language of [mixed] follows it). */
+        val nextWordData: Boolean = true,
     ) {
         /**
          * The engine of 0.1.5: no guards, no memory of undone corrections, no recent-word boost, no other languages. Used while
@@ -1030,7 +1032,9 @@ class KdicSuggestionProvider(
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         val a = active
         return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.source &&
-            a.pairs == KdicDictionaries.usesNewPairs(lang, nextWordData) && a.othersSig == othersPlan(lang).signature
+            a.pairs == KdicDictionaries.usesNewPairs(lang, nextWordData) && a.othersSig == othersPlan(lang).signature &&
+            // the other languages of a mix read their pairs by the setting too, whatever the layout's language does (English)
+            (a.mixed == null || a.nextWordData == nextWordData)
         ) a else null
     }
 
@@ -1061,7 +1065,7 @@ class KdicSuggestionProvider(
             val others = othersPlan(lang)
             val otherDictionaries = dictionaries.getOthers(lang, others.codes) // a few ms each, on the loading thread
             val engine = PredictionEngine(listOf(dict), user, nb, config, session, otherDictionaries)
-            val mixed = if (others.partners.isEmpty()) null else buildMix(lang, dict, user, nb, engine, others.partners, otherDictionaries)
+            val mixed = if (others.partners.isEmpty()) null else buildMix(lang, dict, user, nb, engine, others.partners, otherDictionaries, on)
             val built = Active(
                 lang, source, pairs, dict, nb,
                 engine,
@@ -1070,6 +1074,7 @@ class KdicSuggestionProvider(
                 config,
                 otherDictionaries,
                 mixed,
+                on,
             )
             if (mixed != null) {
                 // the layout's member shares the engines of the Active (the plain one is built on first use)
@@ -1093,7 +1098,7 @@ class KdicSuggestionProvider(
      */
     private fun buildMix(
         lang: String, dict: KdicDictionary, user: UserDictionary, nb: KeyNeighbours, engine: PredictionEngine,
-        partners: List<String>, held: List<KdicDictionary>,
+        partners: List<String>, held: List<KdicDictionary>, nextWordData: Boolean,
     ): Mixed? {
         val members = ArrayList<Member>()
         members += Member(lang, dict, user, engine) { error("set once built") }

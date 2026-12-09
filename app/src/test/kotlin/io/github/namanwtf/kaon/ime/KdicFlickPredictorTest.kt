@@ -278,6 +278,10 @@ class KdicFlickPredictorTest {
         val es = byLetter(predictor(NoFlickWords).predict(request("ac", previous = listOf("la"), language = "es_qwerty"), emptyList()))
         assertEquals("acci\u00f3n", es["c"], es.toString())
         for ((letter, w) in es) assertEquals(CaseText.lower(w[2].toString(), java.util.Locale.ROOT), letter, w)
+        // at a sentence start, as before the new language data (the setting off)
+        val esOff = byLetter(predictor(NoFlickWords).also { it.setNextWordData(false) }.predict(request("ac", language = "es_qwerty"), emptyList()))
+        assertEquals("acci\u00f3n", esOff["c"], esOff.toString())
+        for ((letter, w) in esOff) assertEquals(CaseText.lower(w[2].toString(), java.util.Locale.ROOT), letter, w)
         // and with the 0.1.6 rule
         val esEvery = byLetter(predictor(NoFlickWords).also { it.setFillEveryKey(true) }.predict(request("ac", language = "es_qwerty"), emptyList()))
         assertEquals("\u00e1cido", esEvery["i"], esEvery.toString())

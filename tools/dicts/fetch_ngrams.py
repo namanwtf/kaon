@@ -41,7 +41,7 @@ Output, ngrams/<lang>.tsv.gz, one record per line, tab-separated:
     = <TAB> Form <TAB> cap <TAB> mid <TAB> det
                                           casing: of the mid sentences occurrences (mid) of the word lower(Form), cap were
                                           capitalised, most often as Form; det of them came right after an article or
-                                          determiner (German only, see DETERMINERS). Only words capitalised in at least
+                                          determiner, number or numeral (German only, see DETERMINERS). Only words capitalised in at least
                                           half of 3 or more occurrences; build_dicts.py uses it to keep names out of the
                                           tables and to give the words it offers their usual case.
 Only words of the language's shipped dictionary (app/src/main/assets/dicts/<lang>.kdic: its word list, which does not depend
@@ -182,11 +182,18 @@ EXTRA_SHARE = 0.01
 MIN_TOTAL = 3
 STARTERS = 60
 CASE_MIN = 3  # occurrences mid sentence before a word's casing is written
-# German: words after these are nouns rather than names (names rarely take an article)
+# German: words after these are nouns rather than names (names rarely take an article, a number or a numeral: "drei
+# Wochen", "10 Minuten", "im sechsten Lebensjahr", "meines Erachtens"); a number is the gap "" it leaves in the sentence
+# (sentences_of)
 DETERMINERS = {"de": set("der die das den dem des ein eine einen einem einer eines im am zum zur vom beim ins ans "
                          "diese dieser diesem diesen dieses jede jeder jedem jeden jedes kein keine keinen keinem keiner "
                          "mein meine meinen meinem meiner dein deine sein seine seinen seinem seiner ihr ihre ihren ihrem "
-                         "ihrer unser unsere unseren unserem unserer euer eure welche welcher welches alle viele".split())}
+                         "ihrer unser unsere unseren unserem unserer euer eure welche welcher welches alle viele "
+                         "meines deines seines ihres unseres eures zwei drei vier fünf sechs sieben acht neun zehn elf "
+                         "zwölf zwanzig dreißig vierzig fünfzig hundert tausend beide beiden mehrere mehreren einige "
+                         "einigen wenige wenigen paar vielen etliche etlichen".split())
+               | {o + e for o in "erst zweit dritt viert fünft sechst siebt acht neunt zehnt elft zwölft letzt".split()
+                  for e in ("e", "en", "er", "em", "es")} | {""}}
 MIN_SENTENCES = 2000  # a language with fewer counted sentences gets no table (too little text to say what comes next)
 BUCKETS = 20
 HELDOUT, TUNE = 0, 1

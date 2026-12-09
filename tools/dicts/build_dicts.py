@@ -597,12 +597,15 @@ def next_word_blocked(lang):
 # text capitalises in the middle of a sentence at least PROPER_SHARE of the time is taken for one (fetch_ngrams writes how
 # often); German capitalises its nouns, so there it takes NAME_SHARE_DE capitalised and fewer than NAME_DET_DE of the times
 # after an article or determiner ("die Stadt", never "die Berlin"), or fewer than NAME_DET_ELSEWHERE_DE[n] when it is a name
-# in n or more other languages' text too ("Thomas", "Ludwig", "Europa"; German nouns are rarely capitalised elsewhere). The
-# lists of never_next_langs.txt do the rest.
+# in n or more other languages' text too ("Thomas", "Ludwig", "Europa"; German nouns are rarely capitalised elsewhere) and
+# German text capitalises it at least NAME_SHARE_ELSEWHERE_DE of the time (a name is all but never written small; "Gold" and
+# "Stahl", names in other languages' text, are written small in "gold-" and "stahl-" words often enough). The lists of
+# never_next_langs.txt do the rest.
 PROPER_SHARE = 0.8
 NAME_SHARE_DE = 0.9
 NAME_DET_DE = 0.03
 NAME_DET_ELSEWHERE_DE = ((5, 0.2), (3, 0.08))
+NAME_SHARE_ELSEWHERE_DE = 0.98
 _names_elsewhere = {}
 
 
@@ -638,7 +641,11 @@ def proper_noun(lang, casing, w):
     _, cap, mid, det = c
     n = len(names_elsewhere().get(w, set()) - {lang})
     if lang == "de":
-        return cap >= NAME_SHARE_DE * mid and (det < NAME_DET_DE * mid or any(n >= k and det < s * mid for k, s in NAME_DET_ELSEWHERE_DE))
+        if cap < NAME_SHARE_DE * mid:
+            return False
+        if det < NAME_DET_DE * mid:
+            return True
+        return cap >= NAME_SHARE_ELSEWHERE_DE * mid and any(n >= k and det < s * mid for k, s in NAME_DET_ELSEWHERE_DE)
     return cap >= PROPER_SHARE * mid
 
 

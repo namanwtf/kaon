@@ -74,11 +74,14 @@ class KdicDictionary private constructor(
 
     /**
      * This dictionary with no word pairs and no sentence starters, sharing the same bytes: the same words, frequencies,
-     * flags and cased forms. Returns this dictionary when it has no pairs.
+     * flags and cased forms. Returns this dictionary when it has no pairs. Made once and kept with this dictionary (its word
+     * index is about the size of the dictionary's own), so an engine built again on it costs nothing more.
      */
-    fun withoutPairs(): KdicDictionary = if (!hasBigrams) this else KdicDictionary(
-        language, data, alphabet, trieStart, trieEnd, bigramStart, bigramStart, casedStart, casedEnd, wordCount,
-    )
+    fun withoutPairs(): KdicDictionary = if (!hasBigrams) this else noPairs
+
+    private val noPairs: KdicDictionary by lazy {
+        KdicDictionary(language, data, alphabet, trieStart, trieEnd, bigramStart, bigramStart, casedStart, casedEnd, wordCount)
+    }
 
     /**
      * This dictionary with the word pairs and sentence starters of [pairsFile] in place of its own: the same words,

@@ -97,6 +97,45 @@ class FetchNgramsTest(unittest.TestCase):
         self.assertEqual(casing["paris"], ("Paris", 3, 3, 0))
         self.assertNotIn("chat", casing)
 
+    def test_german_counts_a_number_or_numeral_before_a_noun_as_a_determiner(self):
+        vocab = {w: 200 for w in "er sie es war ist vor wochen drei monate im sechsten lebensjahr meines erachtens mit hans da "
+                                 "hier dort".split()}
+        real = fn.dictionary_words, fn.excluded_sentences, fn.held_out_anywhere
+        try:
+            fn.dictionary_words = lambda lang: (vocab, set(vocab))
+            fn.excluded_sentences = lambda but=lambda n: False: set()
+            fn.held_out_anywhere = lambda line: False
+            lines = [p + " " + s + "." for s in ("vor 3 Wochen da", "drei Monate da", "im sechsten Lebensjahr",
+                                                 "meines Erachtens da", "mit Hans da")
+                     for p in ("Er war", "Sie war", "Es ist")] + ["Er war vor Wochen hier.", "Sie war vor Wochen dort."]
+            casing = fn.count("de", lines)[7]
+        finally:
+            fn.dictionary_words, fn.excluded_sentences, fn.held_out_anywhere = real
+        self.assertEqual(casing["wochen"], ("Wochen", 5, 5, 3))  # after a number, not after "vor"
+        self.assertEqual(casing["monate"], ("Monate", 3, 3, 3))
+        self.assertEqual(casing["lebensjahr"], ("Lebensjahr", 3, 3, 3))
+        self.assertEqual(casing["erachtens"], ("Erachtens", 3, 3, 3))
+        self.assertEqual(casing["hans"], ("Hans", 3, 3, 0))
+
+    def test_a_german_name_is_rarely_after_a_determiner_and_all_but_never_written_small(self):
+        import build_dicts
+
+        real = build_dicts.names_elsewhere
+        try:
+            five = {"en", "fr", "es", "it", "nl"}
+            build_dicts.names_elsewhere = lambda: {"gold": five, "ludwig": five, "hans": five, "stahl": {"en", "fr", "nl"}}
+            casing = {"wochen": ("Wochen", 1750, 1750, 1484), "hans": ("Hans", 1662, 1662, 95),
+                      "ludwig": ("Ludwig", 1255, 1255, 173), "gold": ("Gold", 1123, 1199, 141),
+                      "stahl": ("Stahl", 384, 394, 30), "hälfte": ("Hälfte", 49, 100, 0)}
+            self.assertFalse(build_dicts.proper_noun("de", casing, "wochen"))  # after a determiner or number most of the time
+            self.assertTrue(build_dicts.proper_noun("de", casing, "hans"))
+            self.assertTrue(build_dicts.proper_noun("de", casing, "ludwig"))  # a name elsewhere, never written small
+            self.assertFalse(build_dicts.proper_noun("de", casing, "gold"))  # a name elsewhere, but written small at times
+            self.assertFalse(build_dicts.proper_noun("de", casing, "stahl"))
+            self.assertFalse(build_dicts.proper_noun("de", casing, "hälfte"))
+        finally:
+            build_dicts.names_elsewhere = real
+
     def test_a_colon_typed_as_a_visarga_is_the_word_before_it(self):
         vocab = {"दिल्ली": 200, "अतः": 150, "अत": 10}
         self.assertEqual(fn.visarga_colon("दिल्लीः", vocab), "दिल्ली")

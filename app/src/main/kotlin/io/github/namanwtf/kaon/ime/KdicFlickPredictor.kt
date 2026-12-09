@@ -91,8 +91,16 @@ class KdicFlickPredictor(
     override fun setNextWordData(on: Boolean) {
         val was = nextWordData
         nextWordData = on
-        if (on != was) built?.let { b -> if (b.language in KdicDictionaries.OLDER_PAIRS) prepare(b.language) }
+        if (on == was) return
+        // the engine built, or the one being built (the keyboard prepares a field's language before it reads the settings):
+        // a build already running uses the old value, so another is queued after it
+        val lang = built?.language ?: preparedLanguage ?: return
+        if (lang in KdicDictionaries.OLDER_PAIRS) prepare(lang)
     }
+
+    /** The language of the last [prepare] (dictionary code), so a setting changed while its engine is built can build it again. */
+    @Volatile
+    private var preparedLanguage: String? = null
 
     override fun setReadyListener(listener: Runnable?) {
         readyListener = listener
@@ -236,6 +244,7 @@ class KdicFlickPredictor(
 
     override fun prepare(languageId: String) {
         if (!dictionaries.isAvailable(languageId)) return
+        preparedLanguage = KdicDictionaries.languageOf(languageId)
         runInBackground { gen ->
             if (gen != generation) return@runInBackground // released since: do not build for nobody
             val d = dictionaries.get(languageId) ?: return@runInBackground
@@ -271,6 +280,7 @@ class KdicFlickPredictor(
         val ex: ExecutorService?
         synchronized(stateLock) {
             built = null
+            preparedLanguage = null
             partners.clear()
             partnersBuilding.clear()
             generation++

@@ -8,6 +8,7 @@ import java.io.InputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
@@ -216,6 +217,65 @@ class NextWordDataSettingTest {
         assertEquals(1, goodReads)
     }
 
+    /** A source of the shipped dictionaries whose 0.1.16 pairs file is read through [olderPairs], counted in [reads]. */
+    private class CountingSource(val olderPairs: (Int) -> java.io.InputStream) : DictionarySource {
+        @Volatile var reads = 0
+        override fun has(language: String) = PredictionTestSupport.source.has(language)
+        override fun open(language: String) = PredictionTestSupport.source.open(language)
+        override fun openOlderPairs(language: String): java.io.InputStream = synchronized(this) { ++reads }.let(olderPairs)
+    }
+
+    private val pairsFile by lazy { java.io.File("src/main/assets/dicts/older/hi-latn.kdp").readBytes() }
+
+    /** Short of memory while reading the pairs file is not taken for a damaged file: the next question reads it again. */
+    @Test
+    fun aPairsReadCutShortByLowMemoryIsTriedAgain() {
+        val src = CountingSource { n -> if (n == 1) throw OutOfMemoryError("test") else pairsFile.inputStream() }
+        val dicts = KdicDictionaries(src)
+        val h = dicts.get("hi_latn_qwerty")!!
+        assertEquals(null, dicts.olderPairs(h))
+        assertTrue(dicts.olderPairs(h)!!.hasBigrams)
+        assertEquals(2, src.reads)
+    }
+
+    /**
+     * The copy with the 0.1.16 pairs is read once while its dictionary is held, main or "other" (en -> Hinglish -> en keeps
+     * it), read once when two threads ask together, and let go once the dictionary is held nowhere.
+     */
+    @Test
+    fun theOlderPairsAreReadOnceAndLetGoWithTheirDictionary() {
+        val src = CountingSource { pairsFile.inputStream() }
+        val dicts = KdicDictionaries(src)
+        val h = dicts.get("hi_latn_qwerty")!!
+        val view = dicts.olderPairs(h)!!
+        dicts.get("en_qwerty") // Hinglish is parked as an "other" dictionary
+        assertSame(h, dicts.peekOther("hi-latn"))
+        assertSame(view, dicts.olderPairsNow(h))
+        assertSame(h, dicts.get("hi_latn_qwerty"))
+        assertSame(view, dicts.forNextWordData(h, on = false))
+        assertEquals(1, src.reads)
+        // as a partner of a mix, then dropped from it: the copy goes with it
+        dicts.get("en_qwerty")
+        dicts.getOthers("en", listOf("hi-latn"))
+        assertSame(view, dicts.olderPairsNow(h))
+        dicts.getOthers("en", emptyList())
+        assertEquals(null, dicts.olderPairsNow(h))
+        assertEquals(null, dicts.peekOther("hi-latn"))
+
+        // two threads at keyboard start: one read
+        val slow = CountingSource { Thread.sleep(150); pairsFile.inputStream() }
+        val both = KdicDictionaries(slow)
+        val d = both.get("hi_latn_qwerty")!!
+        val start = java.util.concurrent.CountDownLatch(1)
+        val got = java.util.concurrent.ConcurrentLinkedQueue<Any>()
+        val threads = List(2) { Thread { start.await(); got += both.olderPairs(d) ?: "none" } }
+        threads.forEach { it.start() }
+        start.countDown()
+        threads.forEach { it.join(5000) }
+        assertEquals(1, slow.reads)
+        assertEquals(1, got.toList().map { System.identityHashCode(it) }.distinct().size, "both get the same copy")
+    }
+
     @Test
     fun hinglishFollowsTheSettingBothWaysOnTheNextQuestion() {
         val provider = PredictionTestSupport.provider()
@@ -233,6 +293,63 @@ class NextWordDataSettingTest {
         provider.onNextWordData(true)
         assertEquals(shipped, asks.map { provider.suggest(it) })
     }
+    /**
+     * "Type in several languages at once" on the English layout, whose own pairs the setting does not change: the other
+     * languages of the mix (Hinglish, Spanish) still follow it, on the next question, both ways.
+     */
+    @Test
+    fun theOtherLanguagesOfAMixFollowTheSettingBothWays() {
+        val enabled = listOf("en_qwerty", "hi_latn_qwerty", "es_qwerty")
+        fun mixed(dicts: KdicDictionaries) = PredictionTestSupport.provider(PredictionTestSupport.store(), dicts).also { it.onEnabledLanguages(enabled) }
+        val provider = mixed(KdicDictionaries(PredictionTestSupport.source))
+        val now = mixed(KdicDictionaries(PredictionTestSupport.source))
+        val then = mixed(KdicDictionaries(as0116))
+        val asks = listOf(listOf("muchas"), listOf("yo", "quiero"), listOf("tum", "kya"), listOf("mujhe", "lagta"), listOf("thank")).map {
+            SuggestionRequest("", it, "en_qwerty", "en-US", 3, spatial = true, mixLanguages = true)
+        }
+        val shipped = asks.map { now.suggest(it) }
+        val older = asks.map { then.suggest(it) }
+        assertNotEquals(shipped, older)
+        assertEquals(shipped, asks.map { provider.suggest(it) })
+        provider.onNextWordData(false)
+        assertEquals(older, asks.map { provider.suggest(it) })
+        provider.onNextWordData(true)
+        assertEquals(shipped, asks.map { provider.suggest(it) })
+        for (p in listOf(provider, now, then)) p.release()
+    }
+
+    /**
+     * The keyboard prepares a field's flick-up words before it reads the settings, so the setting can change while Hinglish's
+     * engine is being built with the old value: the engine is built again with the new one, and the keys are not left empty
+     * (an engine built for the other value is never used). Here the build is held while it reads the 0.1.16 pairs (setting
+     * off) and the setting turns on meanwhile; the keyboard's own order (on while building, then off) takes the same path.
+     */
+    @Test
+    fun theSettingChangedWhileTheFlickEngineIsBuiltIsTakenUp() {
+        val store = PredictionTestSupport.store()
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val gate = java.util.concurrent.CountDownLatch(1)
+        val src = CountingSource { reading.countDown(); gate.await(); pairsFile.inputStream() }
+        val held = KdicFlickPredictor(KdicDictionaries(src), store, io.github.namanwtf.kaon.gesture.NoFlickWords, loadOnCaller = false)
+        held.setNextWordData(false)
+        val shipped = KdicFlickPredictor(KdicDictionaries(PredictionTestSupport.source), store, io.github.namanwtf.kaon.gesture.NoFlickWords)
+        val r = PredictionTestSupport.request("", previous = listOf("mera"), language = "hi_latn_qwerty")
+        val expected = shipped.predict(r, emptyList())
+        assertTrue(expected.isNotEmpty())
+        held.prepare("hi_latn_qwerty")
+        assertTrue(reading.await(20, java.util.concurrent.TimeUnit.SECONDS), "the build reads the 0.1.16 pairs")
+        held.setNextWordData(true) // nothing built yet: the build under way has the old value
+        gate.countDown()
+        val until = System.nanoTime() + 20_000_000_000L
+        var got = held.predict(r, emptyList())
+        while (got != expected && System.nanoTime() < until) {
+            Thread.sleep(20)
+            got = held.predict(r, emptyList())
+        }
+        assertEquals(expected, got)
+        held.release()
+    }
+
     /** Flick up and the swipe context read the same pairs as the strip: off, Hinglish's of 0.1.16. */
     @Test
     fun hinglishFlickKeysAndSwipeContextOffAreThoseOf0116() {

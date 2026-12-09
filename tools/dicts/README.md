@@ -122,9 +122,10 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
      blocks the others; a stem is used only where nothing common shares it (Polish lists the forms of "zabić", since
      "zabi" also starts "zabierać"). Besides the list, a word the text capitalises in the middle of a
      sentence 80 % of the time or more is taken for a name (`proper_noun`, from the casing counts of `fetch_ngrams.py`);
-     German capitalises every noun, so there a word must be capitalised 90 % of the time and come after an article under 3 %
-     of the time ("die Stadt", never "die Merkel"), or under 8 % (20 %) when it is a name in 3 (5) or more other languages'
-     text too ("Ludwig", "Thomas", "Europa"). Hinglish applies the same lists (`build_hinglish.py`), on both its Latin
+     German capitalises every noun, so there a word must be capitalised 90 % of the time and come after an article, a
+     number or a numeral under 3 % of the time ("die Stadt", "drei Wochen", "im sechsten Lebensjahr", never "die Merkel"),
+     or under 8 % (20 %) when it is a name in 3 (5) or more other languages' text too and German text writes it small under
+     2 % of the time ("Ludwig", "Thomas", "Europa"; not "Gold", "Stahl"). Hinglish applies the same lists (`build_hinglish.py`), on both its Latin
      words and the Hindi pairs before they are romanised. Such words still complete when typed. A line may also hold pairs
      `a>b`: b is never offered after a but may follow other words ("ayodhya>vivad", "lance>flammes", "dritten>reich").
      After a name, a word the text capitalises in the middle of a sentence half the time or more is not offered either

@@ -116,7 +116,7 @@ class KdicDictionaries(private val source: DictionarySource) {
                 others.remove(lang)
                 parkOld(held)
                 slot = Slot(lang, reuse)
-                if (older?.source !== reuse) older = null
+                dropOlderIfUnheld()
                 return reuse
             }
         }
@@ -136,19 +136,35 @@ class KdicDictionaries(private val source: DictionarySource) {
             if (gen == generation) {
                 parkOld(held)
                 slot = Slot(lang, d)
-                if (older?.source !== d) older = null
+                dropOlderIfUnheld()
             }
         }
         d
     }
 
-    /** The main dictionary being replaced stays available as an "other" one (the language may be wanted next); [getOthers] prunes. Guarded by [stateLock]. */
+    /**
+     * The main dictionary being replaced stays available as an "other" one (the language may be wanted next); [getOthers] prunes.
+     * The caller sets the new main dictionary, then calls [dropOlderIfUnheld]. Guarded by [stateLock].
+     */
     private fun parkOld(old: Slot) {
         val lang = old.language ?: return
         val d = old.dictionary ?: return
         others.remove(lang)
         others[lang] = d
         while (others.size > MAX_OTHERS) others.remove(others.keys.first())
+    }
+
+    /** Whether [d] is held, as the main dictionary or as an "other" one. Guarded by [stateLock]. */
+    private fun isHeld(d: KdicDictionary): Boolean = slot.dictionary === d || others.values.any { it === d }
+
+    /**
+     * Lets the copy with the 0.1.16 pairs ([older], about the size of its dictionary) go once its dictionary is held nowhere
+     * (neither main nor "other"): not on every change of the main dictionary, since an engine of a mix may still read it.
+     * Guarded by [stateLock].
+     */
+    private fun dropOlderIfUnheld() {
+        val o = older ?: return
+        if (!isHeld(o.source)) older = null
     }
 
     /** Dictionaries of other enabled languages, by language code, oldest request first. Guarded by [stateLock]. */
@@ -186,6 +202,7 @@ class KdicDictionaries(private val source: DictionarySource) {
                 if (gen == generation) {
                     others[lang] = d
                     while (others.size > MAX_OTHERS) others.remove(others.keys.first())
+                    dropOlderIfUnheld()
                 }
             }
             return d
@@ -202,7 +219,10 @@ class KdicDictionaries(private val source: DictionarySource) {
         val wanted = codes.map { languageOf(it) }.filter { it != mainLang }.distinct().take(MAX_OTHERS)
         val out = ArrayList<KdicDictionary>(wanted.size)
         for (l in wanted) getOther(l)?.let { out += it }
-        synchronized(stateLock) { others.keys.retainAll(wanted.toSet()) }
+        synchronized(stateLock) {
+            others.keys.retainAll(wanted.toSet())
+            dropOlderIfUnheld()
+        }
         return out
     }
 
@@ -223,7 +243,7 @@ class KdicDictionaries(private val source: DictionarySource) {
     /**
      * [dictionary] with the word pairs and sentence starters its language had in 0.1.16 ([OLDER_PAIRS]: Hinglish), for "Next-word
      * suggestions from the new language data" off. Reads the small pairs file on first use (call it off the main thread) and
-     * keeps the result for this dictionary until another one is asked for or [release]. Null for the other languages, and if
+     * keeps the result while this dictionary is held (main or other) and until [release]. Null for the other languages, and if
      * the file is missing or damaged (then the setting off reads no pairs of the dictionary in that language, and the file is
      * not tried again: [olderFailed]).
      */
@@ -231,23 +251,32 @@ class KdicDictionaries(private val source: DictionarySource) {
         older?.let { if (it.source === dictionary) return it.view }
         val lang = dictionary.language
         if (lang !in OLDER_PAIRS || lang in olderFailed) return null
-        val gen = generation
-        val view = try {
-            source.openOlderPairs(lang)?.use { dictionary.withPairsFrom(it.readBytes()) }
-        } catch (e: IOException) {
-            null
-        } catch (e: RuntimeException) {
-            null
-        } catch (e: OutOfMemoryError) {
-            return null // perhaps not the file: tried again next time
+        // one read at a time: the bar's loading thread and the flick-up words' thread ask at the same moment at keyboard start
+        synchronized(olderLock) {
+            older?.let { if (it.source === dictionary) return it.view }
+            if (lang in olderFailed) return null
+            val gen = generation
+            val view = try {
+                source.openOlderPairs(lang)?.use { dictionary.withPairsFrom(it.readBytes()) }
+            } catch (e: IOException) {
+                null
+            } catch (e: RuntimeException) {
+                null
+            } catch (e: OutOfMemoryError) {
+                return null // perhaps not the file: tried again next time
+            }
+            if (view == null) {
+                synchronized(stateLock) { olderFailed = olderFailed + lang }
+                return null
+            }
+            // kept only while its dictionary is held ([dropOlderIfUnheld]); the caller gets it either way
+            synchronized(stateLock) { if (gen == generation && isHeld(dictionary)) older = Older(dictionary, view) }
+            return view
         }
-        if (view == null) {
-            synchronized(stateLock) { olderFailed = olderFailed + lang }
-            return null
-        }
-        synchronized(stateLock) { if (gen == generation) older = Older(dictionary, view) }
-        return view
     }
+
+    /** Serialises [olderPairs]' reads; taken before [stateLock], never after. */
+    private val olderLock = Any()
 
     /** [olderPairs] if it is in memory already for [dictionary], else null. Never reads a file. */
     fun olderPairsNow(dictionary: KdicDictionary): KdicDictionary? = older?.takeIf { it.source === dictionary }?.view
@@ -330,9 +359,6 @@ class KdicDictionaries(private val source: DictionarySource) {
          * read none, as in 0.1.15.
          */
         val PAIRS_IN_0_1_15: Set<String> = setOf("en", "hi-latn")
-
-        /** Whether [language]'s word pairs and sentence starters are read, with the new language data [on] or off. */
-        fun readsPairs(language: String, on: Boolean): Boolean = on || languageOf(language) in PAIRS_IN_0_1_15
 
         /**
          * The languages of [PAIRS_IN_0_1_15] whose pairs the new language data changed (Hinglish): with the setting off they read
