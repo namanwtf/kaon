@@ -65,6 +65,16 @@ class EmojiPanelView(context: Context) : View(context) {
 
     var longPressDelayMs = 350L
 
+    /** "Key label size" in percent: the emoji and the kaomoji grow and shrink with the key labels, within their cells. */
+    var labelSizePercent = io.github.namanwtf.kaon.keyboard.LabelSize.DEFAULT
+        set(value) {
+            if (field != value) {
+                field = value
+                relayout()
+                invalidate()
+            }
+        }
+
     var rtl = false
         set(value) {
             if (field != value) {
@@ -90,6 +100,10 @@ class EmojiPanelView(context: Context) : View(context) {
     private var sections: List<EmojiSection> = emptyList()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val emojiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+
+    /** The kaomoji: text in the keys' colour, each at the size worked out in [relayout] ([textSizes]). */
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private var textSizes: Array<FloatArray?> = emptyArray()
     private val fm = Paint.FontMetrics()
     private val rect = RectF()
     private val boldFace: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
@@ -102,7 +116,9 @@ class EmojiPanelView(context: Context) : View(context) {
     private var gridBottom = 0f
     private var cellW = 0f
     private var gridW = 0f
-    private var tabCount = 0
+    /** How many tabs the panel shows (the categories, the recents when there are some, the kaomoji tab when it is on). */
+    var tabCount = 0
+        private set
 
     /** The bottom row: ABC key, search pill, backspace key. */
     private val abcRect = RectF()
@@ -152,6 +168,10 @@ class EmojiPanelView(context: Context) : View(context) {
 
     private val tabLabels = ArrayList<String>()
 
+    /** The section each tab scrolls to; a section with no tab of its own belongs to the tab before it ([EmojiSection.tab]). */
+    private var tabFirst = IntArray(0)
+    private var tabOfSection = IntArray(0)
+
     init {
         isClickable = true
         searchIcon.setTint(fieldHint)
@@ -167,8 +187,18 @@ class EmojiPanelView(context: Context) : View(context) {
         sections = list
         if (!keepScroll) pendingOffset = null
         tabLabels.clear()
-        for (s in list) tabLabels += s.title
-        tabCount = list.size
+        val first = ArrayList<Int>(list.size)
+        tabOfSection = IntArray(list.size)
+        for (i in list.indices) {
+            val s = list[i]
+            if (s.tab.isNotEmpty() || first.isEmpty()) {
+                first += i
+                tabLabels += s.tabTitle ?: s.title
+            }
+            tabOfSection[i] = first.size - 1
+        }
+        tabFirst = first.toIntArray()
+        tabCount = tabFirst.size
         if (!keepScroll) offset = 0f
         scroller.forceFinished(true)
         dismissTones()
@@ -194,8 +224,16 @@ class EmojiPanelView(context: Context) : View(context) {
 
     private var pendingOffset: Float? = null
 
-    /** Index of the section being read, which the tab bar highlights. */
+    /** Index of the section being read. */
     fun currentSection(): Int = if (sections.isEmpty()) -1 else model.sectionAt(offset)
+
+    /** Index of the tab the tab bar highlights: the one of the section being read. */
+    fun currentTab(): Int = currentSection().let { if (it < 0) -1 else tabOfSection.getOrElse(it) { -1 } }
+
+    /** Scrolls to the start of tab [index] (its first section). */
+    fun scrollToTab(index: Int, animate: Boolean = true) {
+        scrollToSection(tabFirst.getOrNull(index) ?: return, animate)
+    }
 
     fun scrollToSection(index: Int, animate: Boolean = true) {
         if (index !in sections.indices) return
@@ -253,7 +291,8 @@ class EmojiPanelView(context: Context) : View(context) {
         cellW = w / columns
         val cellH = minOf(cellW, (gridH / 2.4f).coerceAtLeast(30f * density))
         model.layout(sections, columns, cellH, HEADER_DP * density)
-        emojiPaint.textSize = minOf(cellW, cellH) * 0.62f
+        emojiPaint.textSize = minOf(cellW, cellH) * io.github.namanwtf.kaon.keyboard.LabelSize.emojiShare(0.62f, labelSizePercent)
+        fitTexts(w, cellH)
         // the bottom row: ABC (left), search (middle), backspace (right); mirrored for right-to-left
         val gap = 4f * density
         val side = (w * 0.2f).coerceAtMost(86f * density)
@@ -267,6 +306,26 @@ class EmojiPanelView(context: Context) : View(context) {
         searchRect.set(leftKey.right + gap, top, rightKey.left - gap, bottom)
         pendingOffset?.let { if (model.rows > 0) { offset = it; pendingOffset = null } }
         clampOffset()
+    }
+
+    /**
+     * Sizes every text cell (kaomoji) once per layout: one size for all, [TEXT_SHARE] of the cell height (following the label
+     * size), a wide one shrunk to fit its cell with a margin. Drawing then only reads [textSizes].
+     */
+    private fun fitTexts(w: Float, cellH: Float) {
+        textPaint.typeface = Typeface.DEFAULT
+        val scale = io.github.namanwtf.kaon.keyboard.LabelSize.scale(labelSizePercent)
+        val base = minOf(cellH * TEXT_SHARE * scale, cellH * 0.5f)
+        textSizes = Array(sections.size) { si ->
+            val sec = sections[si]
+            if (!sec.isText) return@Array null
+            val slot = w / model.perRow(si) - 2f * TEXT_PAD_DP * density
+            FloatArray(sec.items.size) { i ->
+                textPaint.textSize = base
+                val width = textPaint.measureText(sec.items[i].display)
+                if (width <= slot || width <= 0f) base else maxOf(base * slot / width, base * 0.5f)
+            }
+        }
     }
 
     private fun maxOffset() = model.maxScroll(gridBottom - gridTop)
@@ -339,6 +398,10 @@ class EmojiPanelView(context: Context) : View(context) {
                 continue
             }
             val firstItem = model.firstItemOfRow(r)
+            if (s.isText) {
+                drawTextRow(canvas, model.sectionOfRow(r), s, firstItem, top, rtlNow)
+                continue
+            }
             emojiPaint.getFontMetrics(fm)
             val base = top + model.cellHeight / 2f - (fm.ascent + fm.descent) / 2f
             for (c in 0 until columns) {
@@ -358,11 +421,34 @@ class EmojiPanelView(context: Context) : View(context) {
         canvas.restoreToCount(save)
     }
 
+    /** A row of text cells (kaomoji): each on a key-coloured pill, in the keys' text colour, pressed like a key. */
+    private fun drawTextRow(canvas: Canvas, si: Int, s: EmojiSection, firstItem: Int, top: Float, rtlNow: Boolean) {
+        val n = model.perRow(si)
+        val slot = gridW / n
+        val sizes = textSizes.getOrNull(si)
+        val inset = 3f * density
+        val radius = minOf(model.cellHeight * 0.3f, 12f * density)
+        for (c in 0 until n) {
+            val i = firstItem + c
+            if (i >= s.items.size) break
+            val col = if (rtlNow) n - 1 - c else c
+            val left = col * slot
+            val pressed = si == pressedSection && i == pressedItem
+            paint.color = if (pressed) theme.keyFillPressed else theme.keyFill
+            rect.set(left + inset, top + inset, left + slot - inset, top + model.cellHeight - inset)
+            canvas.drawRoundRect(rect, radius, radius, paint)
+            textPaint.color = theme.keyText
+            textPaint.textSize = sizes?.getOrNull(i) ?: (model.cellHeight * TEXT_SHARE)
+            textPaint.getFontMetrics(fm)
+            canvas.drawText(s.items[i].display, left + slot / 2f, top + model.cellHeight / 2f - (fm.ascent + fm.descent) / 2f, textPaint)
+        }
+    }
+
     private fun drawTabs(canvas: Canvas) {
         paint.color = theme.stripBackground
         canvas.drawRect(0f, 0f, width.toFloat(), gridTop, paint)
         if (tabCount == 0) return
-        val cur = currentSection()
+        val cur = currentTab()
         val tabW = width.toFloat() / tabCount
         val rtlNow = isRtl()
         emojiPaint.getFontMetrics(fm)
@@ -374,7 +460,22 @@ class EmojiPanelView(context: Context) : View(context) {
             val col = if (rtlNow) tabCount - 1 - i else i
             val cx = (col + 0.5f) * tabW
             emojiPaint.alpha = if (i == cur) 255 else 150
-            canvas.drawText(sections[i].tab, cx, base, emojiPaint)
+            val sec = sections[tabFirst[i]]
+            if (sec.isText) {
+                // a text tab (the kaomoji): the strip's text colour, fitted to the tab
+                paint.typeface = boldFace
+                paint.color = if (i == cur) theme.stripAccentText else theme.stripText
+                paint.alpha = if (i == cur) 255 else 190
+                paint.textSize = barH * 0.32f
+                val tw = paint.measureText(sec.tab)
+                if (tw > tabW * 0.86f) paint.textSize *= tabW * 0.86f / tw
+                paint.getFontMetrics(fm)
+                canvas.drawText(sec.tab, cx, barH / 2f - (fm.ascent + fm.descent) / 2f - 1f * density, paint)
+                paint.alpha = 255
+                emojiPaint.getFontMetrics(fm)
+            } else {
+                canvas.drawText(sec.tab, cx, base, emojiPaint)
+            }
             if (i == cur) {
                 paint.color = theme.stripAccentText
                 val half = minOf(tabW * 0.3f, 14f * density)
@@ -571,7 +672,7 @@ class EmojiPanelView(context: Context) : View(context) {
                     listener?.onEmoji(item, s)
                 }
             }
-            REGION_TAB -> if (tabIndexAt(e.x) == regionIndex) scrollToSection(regionIndex)
+            REGION_TAB -> if (tabIndexAt(e.x) == regionIndex) scrollToTab(regionIndex)
             REGION_ABC -> if (abcRect.contains(e.x, e.y)) listener?.onClose()
             REGION_SEARCH -> if (searchRect.contains(e.x, e.y)) listener?.onSearch()
         }
@@ -628,7 +729,7 @@ class EmojiPanelView(context: Context) : View(context) {
         for (t in 0 until 5) toneTexts[t + 1] = toneText(entry, t)
         // where the pressed cell is on the screen
         val rowIndex = rowOfItem(sectionIndex, itemIndex)
-        val colRaw = itemIndex % model.columns
+        val colRaw = itemIndex % model.perRow(sectionIndex)
         val col = if (isRtl()) model.columns - 1 - colRaw else colRaw
         val cellTop = model.rowTopOf(rowIndex) - offset + gridTop
         val cx = (col + 0.5f) * cellW
@@ -645,7 +746,7 @@ class EmojiPanelView(context: Context) : View(context) {
 
     private fun rowOfItem(sectionIndex: Int, itemIndex: Int): Int {
         // the row whose first item is the largest multiple of the column count not above the item
-        val y = model.sectionTop(sectionIndex) + model.headerHeight + (itemIndex / model.columns) * model.cellHeight + 1f
+        val y = model.sectionTop(sectionIndex) + model.headerHeight + (itemIndex / model.perRow(sectionIndex)) * model.cellHeight + 1f
         return model.rowAt(y)
     }
 
@@ -698,7 +799,9 @@ class EmojiPanelView(context: Context) : View(context) {
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean = a11y.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
 
-    private fun itemDescription(item: EmojiItem): String {
+    private fun itemDescription(s: EmojiSection, index: Int, item: EmojiItem): String {
+        // a kaomoji read out as its characters is a string of punctuation: say what it is, its feeling and where it is
+        if (s.isText) return context.getString(R.string.emoji_kaomoji_description, s.title, index + 1, s.items.size)
         val entry = item.entry ?: return item.display
         if (item.tone in 0..4) {
             return context.getString(R.string.emoji_with_tone, entry.name.ifEmpty { item.display }, context.getString(TONE_NAMES[item.tone]))
@@ -706,7 +809,12 @@ class EmojiPanelView(context: Context) : View(context) {
         return entry.name.ifEmpty { item.display }
     }
 
+    /** The virtual views a screen reader walks now, in order (for tests). */
+    internal fun virtualViewsForTest(): List<Int> = ArrayList<Int>().also { a11y.visible(it) }
+
     private inner class Access : ExploreByTouchHelper(this@EmojiPanelView) {
+        fun visible(out: MutableList<Int>) = getVisibleVirtualViews(out)
+
         private fun gridId(section: Int, item: Int) = ID_CELLS + section * SECTION_SPAN + item
 
         override fun getVirtualViewAt(x: Float, y: Float): Int {
@@ -715,7 +823,10 @@ class EmojiPanelView(context: Context) : View(context) {
                 REGION_ABC -> ID_ABC
                 REGION_SEARCH -> ID_SEARCH
                 REGION_BACKSPACE -> ID_BACKSPACE
-                REGION_GRID -> if (model.cellAt(x, y - gridTop + offset, gridW, isRtl(), cellOut)) gridId(cellOut[0], cellOut[1]) else INVALID_ID
+                REGION_GRID -> when {
+                    model.cellAt(x, y - gridTop + offset, gridW, isRtl(), cellOut) -> gridId(cellOut[0], cellOut[1])
+                    else -> textHeaderAt(model.rowAt(y - gridTop + offset))
+                }
                 else -> if (r == REGION_NONE) INVALID_ID else INVALID_ID
             }
         }
@@ -726,11 +837,15 @@ class EmojiPanelView(context: Context) : View(context) {
                 val first = model.rowAt(offset).coerceAtLeast(0)
                 val last = model.rowAt(offset + (gridBottom - gridTop) - 1f).let { if (it < 0) model.rows - 1 else it }
                 for (r in first..last) {
-                    if (model.isHeader(r)) continue
+                    if (model.isHeader(r)) {
+                        val h = textHeaderAt(r)
+                        if (h != INVALID_ID) ids += h
+                        continue
+                    }
                     val si = model.sectionOfRow(r)
                     val s = sections[si]
                     val from = model.firstItemOfRow(r)
-                    for (i in from until minOf(from + model.columns, s.items.size)) ids += gridId(si, i)
+                    for (i in from until minOf(from + model.perRow(si), s.items.size)) ids += gridId(si, i)
                 }
             }
             ids += ID_ABC
@@ -754,7 +869,7 @@ class EmojiPanelView(context: Context) : View(context) {
                         node.setBoundsInParent(r)
                         return
                     }
-                    node.contentDescription = itemDescription(item)
+                    node.contentDescription = itemDescription(s, i, item)
                     cellBounds(section, i, r)
                     if (s.isRecents) {
                         node.addAction(AccessibilityActionCompat(ACTION_REMOVE, context.getString(R.string.emoji_remove_recent)))
@@ -770,13 +885,27 @@ class EmojiPanelView(context: Context) : View(context) {
                         }
                     }
                 }
+                id >= ID_HEADERS -> {
+                    // a kaomoji group's title: a heading, so TalkBack can move from feeling to feeling
+                    val section = id - ID_HEADERS
+                    node.className = "android.widget.TextView"
+                    node.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
+                    node.isClickable = false
+                    node.isHeading = true
+                    node.contentDescription = sections.getOrNull(section)?.title ?: ""
+                    val row = model.sectionStartRow(section)
+                    if (row >= 0) {
+                        val top = model.rowTopOf(row) - offset + gridTop
+                        r.set(0, top.toInt(), gridW.toInt(), (top + model.headerHeight).toInt())
+                    }
+                }
                 id >= ID_TABS && id < ID_TABS + 100 -> {
                     val i = id - ID_TABS
                     node.contentDescription = tabLabels.getOrNull(i) ?: ""
                     val tabW = width / maxOf(tabCount, 1)
                     val col = if (isRtl()) tabCount - 1 - i else i
                     r.set(col * tabW, 0, (col + 1) * tabW, gridTop.toInt())
-                    node.isSelected = i == currentSection()
+                    node.isSelected = i == currentTab()
                 }
                 id == ID_ABC -> {
                     node.contentDescription = context.getString(R.string.emoji_back_to_letters)
@@ -810,7 +939,7 @@ class EmojiPanelView(context: Context) : View(context) {
                 }
                 id >= ID_TABS && id < ID_TABS + 100 -> {
                     if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
-                    scrollToSection(id - ID_TABS, animate = false)
+                    scrollToTab(id - ID_TABS, animate = false)
                     a11y.invalidateRoot()
                     return true
                 }
@@ -823,12 +952,21 @@ class EmojiPanelView(context: Context) : View(context) {
             return true
         }
 
+        /** The heading id of title row [row] when it is a kaomoji group's title, or [INVALID_ID]. */
+        private fun textHeaderAt(row: Int): Int {
+            if (row < 0 || !model.isHeader(row)) return INVALID_ID
+            val si = model.sectionOfRow(row)
+            return if (sections.getOrNull(si)?.isText == true) ID_HEADERS + si else INVALID_ID
+        }
+
         private fun cellBounds(section: Int, item: Int, out: Rect) {
             val row = rowOfItem(section, item)
-            val colRaw = item % model.columns
-            val col = if (isRtl()) model.columns - 1 - colRaw else colRaw
+            val n = model.perRow(section)
+            val colRaw = item % n
+            val col = if (isRtl()) n - 1 - colRaw else colRaw
             val top = model.rowTopOf(row) - offset + gridTop
-            out.set((col * cellW).toInt(), top.toInt(), ((col + 1) * cellW).toInt(), (top + model.cellHeight).toInt())
+            val w = gridW / n
+            out.set((col * w).toInt(), top.toInt(), ((col + 1) * w).toInt(), (top + model.cellHeight).toInt())
         }
     }
 
@@ -844,6 +982,7 @@ class EmojiPanelView(context: Context) : View(context) {
         private const val ID_ABC = 200
         private const val ID_SEARCH = 201
         private const val ID_BACKSPACE = 202
+        private const val ID_HEADERS = 300
         private const val ID_CELLS = 1000
         private const val SECTION_SPAN = 4096
         private val ACTION_REMOVE = R.id.emoji_action_remove
@@ -855,6 +994,10 @@ class EmojiPanelView(context: Context) : View(context) {
         private val TONE_NAMES = intArrayOf(R.string.emoji_tone_0, R.string.emoji_tone_1, R.string.emoji_tone_2, R.string.emoji_tone_3, R.string.emoji_tone_4)
 
         private const val CELL_DP = 46f
+
+        /** A kaomoji's text size, as a share of the cell height at 100 % label size; and its margin in its cell. */
+        private const val TEXT_SHARE = 0.34f
+        private const val TEXT_PAD_DP = 6f
         private const val MIN_COLUMNS = 6
         private const val MAX_COLUMNS = 14
         private const val HEADER_DP = 28f

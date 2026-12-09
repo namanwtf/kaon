@@ -214,9 +214,9 @@
     <string name="ui_priv_learned_intro_unavailable">Kaon remembers the words you use so it can suggest them. Clearing, exporting and importing them is not available in this build yet.</string>
     <string name="ui_priv_learned_count">Learned words: %1$d</string>
     <string name="ui_priv_clear">Clear learned words</string>
-    <string name="ui_priv_clear_summary">Forget everything Kaon has learned, including your recent emoji and skin tones. That covers words, word pairs, the corrections you undid, the words you typed lately, and email addresses, phone numbers and addresses. Your typing totals are kept.</string>
+    <string name="ui_priv_clear_summary">Forget everything Kaon has learned, including your recent emoji and skin tones. That covers words, word pairs, the corrections you undid, the words you typed lately, and email addresses, phone numbers and addresses, and the language remembered for each app. Your typing totals are kept.</string>
     <string name="ui_priv_clear_confirm_title">Clear learned words?</string>
-    <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing: words, word pairs, the corrections you undid, email addresses, phone numbers and addresses, and your recent emoji and chosen skin tones. It cannot be undone.</string>
+    <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing: words, word pairs, the corrections you undid, email addresses, phone numbers and addresses, your recent emoji and chosen skin tones, and the language remembered for each app. It cannot be undone.</string>
     <string name="ui_priv_clear_confirm_yes">Clear</string>
     <string name="ui_priv_export">Export learned words</string>
     <string name="ui_priv_export_summary">Save them to a file you choose. The file is not encrypted: it holds the words you typed, the word pairs, your own corrections and the corrections you undid in plain text, so keep it private. Email addresses, phone numbers and addresses are never exported.</string>

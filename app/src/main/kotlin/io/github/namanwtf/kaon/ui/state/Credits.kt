@@ -67,7 +67,7 @@ object Credits {
             name = "Unicode emoji data and CLDR",
             licence = "Unicode License v3",
             url = "https://github.com/unicode-org/cldr",
-            usedFor = "The emoji, their names and the search keywords of the emoji panel and the emoji suggestions.",
+            usedFor = "The emoji, their names and the search keywords of the emoji panel (in every layout language) and the emoji suggestions.",
         ),
         Credit(
             name = "Jetpack Compose and AndroidX",

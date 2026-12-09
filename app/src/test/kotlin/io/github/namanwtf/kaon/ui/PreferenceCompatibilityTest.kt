@@ -390,6 +390,7 @@ class PreferenceCompatibilityTest {
         val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
         for (key in editing014.keys) {
             assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key !in comfort, "'$key' is also a comfort key")
             assertTrue(key in registered, "'$key' has no control in the settings")
             assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
             assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
@@ -413,6 +414,49 @@ class PreferenceCompatibilityTest {
         file.edit().putBoolean("gesture_trackpad_select", false).putBoolean("toolbar_classic", true).commit()
         assertEquals(false, KaonPrefs.from(context).gestureTrackpadSelect, "the user's own choice is kept")
         assertEquals(true, KaonPrefs.from(context).toolbarClassic, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
+
+    /** Keys new after 0.1.13 for the comfort settings (added, never changed later): key to the default an empty store reads. */
+    private val comfort: Map<String, Any> = linkedMapOf(
+        "key_label_size" to 100,
+        "light_mode" to "battery_saver",
+        "remember_app_language" to false,
+        "emoji_local_search" to true,
+        "kaomoji_tab" to true,
+    )
+
+    @Test
+    fun theComfortKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in comfort.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key !in editing014, "'$key' is also an editing-tools key")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        val p = KaonPrefs.from(context)
+        assertEquals(comfort["key_label_size"], p.keyLabelSize)
+        assertEquals(comfort["light_mode"], p.lightMode)
+        assertEquals(comfort["remember_app_language"], p.rememberAppLanguage)
+        assertEquals(comfort["emoji_local_search"], p.emojiLocalSearch)
+        assertEquals(comfort["kaomoji_tab"], p.kaomojiTab)
+        // the old settings the lighter keyboard and the letter size act on keep their keys and defaults
+        assertEquals(v015["key_sound"], p.sound)
+        assertEquals(v015["haptics_enabled"], p.haptics)
+        assertEquals(v015["key_preview"], p.keyPreview)
+        assertEquals(v015["key_height_percent"], p.keyHeightPercent)
+        // a user's choice is kept; a size out of range is clamped; a choice this version does not know reads as the default
+        file.edit().putInt("key_label_size", 130).putString("light_mode", "off").putBoolean("kaomoji_tab", false).commit()
+        assertEquals(130, KaonPrefs.from(context).keyLabelSize)
+        assertEquals("off", KaonPrefs.from(context).lightMode)
+        assertEquals(false, KaonPrefs.from(context).kaomojiTab)
+        file.edit().putInt("key_label_size", 400).putString("light_mode", "turbo").commit()
+        assertEquals(KaonPrefs.MAX_LABEL_SIZE, KaonPrefs.from(context).keyLabelSize)
+        assertEquals("battery_saver", KaonPrefs.from(context).lightMode)
         file.edit().clear().commit()
     }
 }

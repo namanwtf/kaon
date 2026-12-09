@@ -3,6 +3,7 @@ package io.github.namanwtf.kaon.ui.state
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.ui.state.registry.aboutSettings
 import io.github.namanwtf.kaon.ui.state.registry.appearanceSettings
+import io.github.namanwtf.kaon.ui.state.registry.comfortSettings
 import io.github.namanwtf.kaon.ui.state.registry.emojiSettings
 import io.github.namanwtf.kaon.ui.state.registry.gesturesSettings
 import io.github.namanwtf.kaon.ui.state.registry.languagesSettings
@@ -62,6 +63,8 @@ object SettingsRegistry {
             styleSettings,
             //
             themeSettings,
+            //
+            comfortSettings,
         ).flatten()
     }
 

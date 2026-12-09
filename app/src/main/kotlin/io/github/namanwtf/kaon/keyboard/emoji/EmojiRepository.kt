@@ -18,7 +18,23 @@ class EmojiData(
     val suggest: EmojiWordIndex? = null,
     /** The chat words and short phrases that suggest an emoji ("happy birthday", "omw"), for the same languages as [suggest]. */
     val chat: EmojiWordIndex? = null,
+    /**
+     * The names language this was loaded for: the layout's ("hi_latn" for Hinglish) with "Emoji search in your language" on,
+     * "en" with it off (the names of 0.1.13). [nameLanguage] is what was found for it.
+     */
+    val namesWanted: String = nameLanguage,
+    /** Every kaomoji group of the file ([Kaomoji]); empty when there is no file. */
+    private val kaomojiAll: List<KaomojiGroup> = emptyList(),
 ) {
+    /**
+     * The kaomoji groups of the panel's kaomoji tab, with only the kaomoji this phone can draw. Checked the first time they are
+     * asked for: on the loading thread when the tab is on ([EmojiRepository.kaomojiWanted]), never when it is off.
+     */
+    val kaomoji: List<KaomojiGroup> by lazy { Kaomoji.drawable(kaomojiAll, probe) }
+
+    /** The kaomoji tab's label this phone can draw ([Kaomoji.tabLabel]); asked for with [kaomoji]. */
+    val kaomojiTab: String by lazy { Kaomoji.tabLabel(probe) }
+
     @Volatile
     private var built: EmojiSearch? = null
 
@@ -90,13 +106,33 @@ class EmojiRepository(
     fun languageOf(layoutId: String): String = layoutId.substringBefore('_').lowercase()
 
     /**
+     * "Emoji search in your language" (on by default): the names and search keywords of the layout's language, English words
+     * still finding every emoji. Off: English names only, as in 0.1.13. Main thread; data for the other choice is read again.
+     */
+    var localNames = true
+
+    /** The kaomoji tab is on: the kaomoji are checked against the fonts while the data is read, off the main thread. */
+    @Volatile
+    var kaomojiWanted = false
+
+    /** The names file wanted for [layoutId]: its language, with the script when the layout gives one ("hi_latn"), or English. */
+    fun namesFor(layoutId: String): String = if (localNames) namesLanguageOf(layoutId) else FALLBACK_LANGUAGE
+
+    /** Whether [d] is the data for [layoutId] as things are set now. */
+    fun isFor(d: EmojiData, layoutId: String): Boolean = d.layoutLanguage == languageOf(layoutId) && d.namesWanted == namesFor(layoutId)
+
+    private fun keyOf(layoutId: String) = languageOf(layoutId) + "|" + namesFor(layoutId)
+
+    /**
      * Makes the data for [layoutId]'s language available; [onReady] runs on the main thread when it is (at once if it is). Names fall
      * back to English when there is no names file for the language. Main thread only.
      */
     fun ensureLoaded(layoutId: String, onReady: () -> Unit = {}) {
-        val wanted = languageOf(layoutId)
+        val wanted = keyOf(layoutId)
+        val lang = languageOf(layoutId)
+        val names = namesFor(layoutId)
         val current = data
-        if (current != null && current.layoutLanguage == wanted) {
+        if (current != null && isFor(current, layoutId)) {
             onReady()
             return
         }
@@ -110,7 +146,7 @@ class EmojiRepository(
         loadingLanguage = wanted
         val gen = ++generation
         executor.execute {
-            val loaded = try { read(wanted) } catch (_: IOException) { null } catch (_: RuntimeException) { null }
+            val loaded = try { read(lang, names) } catch (_: IOException) { null } catch (_: RuntimeException) { null }
             post(Runnable {
                 if (gen != generation) return@Runnable // released, or another language asked for meanwhile
                 loadingLanguage = null
@@ -124,7 +160,7 @@ class EmojiRepository(
     }
 
     /** Whether the last read for [layoutId]'s language failed (and none has been tried since). */
-    fun hasFailed(layoutId: String): Boolean = failedLanguage == languageOf(layoutId)
+    fun hasFailed(layoutId: String): Boolean = failedLanguage == keyOf(layoutId)
 
     /** Allows a new try after a failed read: a new field, another language, or the user opening the panel again. */
     fun clearFailure() {
@@ -155,15 +191,23 @@ class EmojiRepository(
         data = null
     }
 
-    private fun read(lang: String): EmojiData {
+    private fun read(lang: String, namesWanted: String): EmojiData {
         val list = (source.open("emoji.txt") ?: throw IOException("emoji.txt is missing")).use { EmojiParser.parseList(InputStreamReader(it, Charsets.UTF_8)) }
-        var language = lang
-        for (candidate in listOf(lang, FALLBACK_LANGUAGE).distinct()) {
-            val names = source.open("names_$candidate.txt")?.use { EmojiParser.parseNames(InputStreamReader(it, Charsets.UTF_8)) } ?: continue
-            if (list.applyNames(names)) {
-                language = candidate
-                break
+        fun names(l: String) = source.open("names_$l.txt")?.use { EmojiParser.parseNames(InputStreamReader(it, Charsets.UTF_8)) }
+        var language = namesWanted
+        if (namesWanted != FALLBACK_LANGUAGE) {
+            // the layout's language first, English beside it (so English words still find an emoji) and where it has no name;
+            // a language that has no file of its own (or a file for another emoji list) gets English, as before
+            val own = names(namesWanted)
+            val english = names(FALLBACK_LANGUAGE)
+            language = when {
+                own != null && english != null && list.applyNames(english) && list.applyLocalNames(own) -> namesWanted
+                english != null && list.applyNames(english) -> FALLBACK_LANGUAGE
+                own != null && list.applyNames(own) -> namesWanted // no English file (tests, tools): the file as it is
+                else -> namesWanted
             }
+        } else {
+            names(FALLBACK_LANGUAGE)?.let { list.applyNames(it) }
         }
         val (sdk, fingerprint, font) = keyParts()
         val flags = EmojiSupport.load(list, EmojiSupport.cacheKey(sdk, fingerprint, list.setHash, font), cacheFile, probe)
@@ -173,10 +217,22 @@ class EmojiRepository(
         val chat = if (suggest != null && source.has("chat_$lang.txt")) {
             source.open("chat_$lang.txt")?.use { EmojiWordIndex.parse(InputStreamReader(it, Charsets.UTF_8), list.setHash, list.entries.size) }
         } else null
-        return EmojiData(list, flags, language, probe, lang, suggest, chat)
+        val kaomoji = source.open(Kaomoji.FILE)?.use { Kaomoji.parse(InputStreamReader(it, Charsets.UTF_8)) }.orEmpty()
+        return EmojiData(list, flags, language, probe, lang, suggest, chat, namesWanted, kaomoji).also {
+            if (kaomojiWanted) {
+                it.kaomoji
+                it.kaomojiTab
+            }
+        }
     }
 
     companion object {
         const val FALLBACK_LANGUAGE = "en"
+
+        /** "hi_latn" for "hi_latn_qwerty" (Hinglish, Hindi in Latin letters), "de" for "de_qwertz". */
+        fun namesLanguageOf(layoutId: String): String {
+            val parts = layoutId.lowercase().split('_')
+            return if (parts.size >= 2 && parts[1] == "latn") parts[0] + "_latn" else parts[0]
+        }
     }
 }

@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.1.14
+
+Kaon is more comfortable to use: bigger letters if you want them, a lighter keyboard for Battery Saver, emoji search in your
+own language, kaomoji, a settings file, and an optional language per app. Everything that worked in 0.1.13 still works. Each
+new default has a setting that brings back the 0.1.13 behaviour, and a setting you chose yourself is kept. As before, nothing
+here has been tried on a real phone yet; it is checked by unit tests and by the emulators in CI.
+
+### Added
+
+- **Letter size.** Settings, Appearance, Size, **Letter size**: 80 % to 140 %. The keys keep their size; the letters, the
+  digit hints, the flick words and the key bubbles grow with it, and a letter never spills out of its key. 100 % (the
+  default) is exactly the letters of 0.1.13.
+- **Emoji search in your language.** The emoji search knows the emoji's names in each keyboard language (from the Unicode
+  CLDR), as well as in English: "Herz" on the German keyboard and "दिल" on the Hindi one find the heart. Your keyboard's own
+  language ranks first. Setting: Typing, Emoji, **Emoji names in your language** (on). Off: English names only, as in
+  0.1.13. On an English keyboard the search is exactly as before.
+- **Kaomoji.** A kaomoji tab in the emoji panel, ( ^‿^ ) and friends, in groups. Setting: Typing, Emoji, **Kaomoji tab**
+  (on). Off: no tab, as in 0.1.13. TalkBack reads each one as "Kaomoji" with its group.
+- **A settings file.** Settings, Privacy, **Save settings to a file** and **Restore settings from a file**, through the
+  system's file picker, so Kaon needs no storage permission. The file holds only the settings you changed; never anything
+  Kaon learned, your recent emoji, your typing totals or a background photo. A restore asks first, checks everything it
+  reads, and never loosens a privacy switch (Never learn, the Learn switches, Show recently copied text) that the file
+  leaves out.
+- **Remember the language for each app** (off). When on, Kaon opens in the language you last used in each app. It keeps
+  only app names and languages, on the phone, never in password or no-learning fields; turning it off forgets them.
+
+### Changed (new default)
+
+- **A lighter keyboard while Battery Saver is on.** No key sound, no vibration, no key bubbles, no animations, while the
+  phone's Battery Saver is on. Your own sound, vibration and bubble settings are not changed. Setting: Appearance, Feedback,
+  **Lighter keyboard**: Off (exactly 0.1.13), While Battery Saver is on (the new default), or Always.
+
+Details: [docs/SETTINGS.md](docs/SETTINGS.md), [docs/EMOJI.md](docs/EMOJI.md), [docs/PRIVACY.md](docs/PRIVACY.md).
+
+### The Kaon Voice add-on
+
+- Nothing changed in the add-on. It is released again as 0.1.14 so that its version matches the keyboard's.
+
+### Known limits
+
+- The emoji names in other languages add about 1 MB to the app, and about 1.2 to 1.6 MB of memory while the emoji panel is
+  open on a keyboard that is not English.
+- How the bigger letters and the lighter keyboard feel still needs your phone.
+
 ## 0.1.13
 
 The split keyboard's empty middle is narrower, and you can choose how wide it is. Everything that worked in 0.1.12 still
