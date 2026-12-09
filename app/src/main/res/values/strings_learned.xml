@@ -18,7 +18,7 @@
     <string name="ui_learned_delete_all">Clear learned words</string>
     <string name="ui_learned_delete_all_summary">Forgets the words, the word pairs, your corrections, the corrections you undid, the words you typed lately, where your taps land on the keys, and the email addresses, phone numbers and addresses.</string>
     <string name="ui_learned_delete_all_title">Clear learned words?</string>
-    <string name="ui_learned_delete_all_body">This removes every learned word, word pair, correction of yours, undone correction, email address, phone number and address, and where your taps land on the keys, from this phone. It cannot be undone.</string>
+    <string name="ui_learned_delete_all_body">This removes every learned word, word pair, correction of yours, undone correction, email address, phone number and address, and where your taps land on the keys, from this phone. It cannot be undone. The words and shortcuts you added yourself stay.</string>
     <string name="ui_learned_delete_all_yes">Clear</string>
     <string name="ui_learned_loading">Loading…</string>
     <string name="ui_learned_undone_count">%1$d corrections you undid</string>

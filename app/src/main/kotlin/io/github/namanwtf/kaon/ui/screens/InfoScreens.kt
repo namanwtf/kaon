@@ -196,7 +196,7 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
     val context = androidx.compose.ui.platform.LocalContext.current
 
     fun describe(result: DataActionResult, @StringRes done: Int): PrivacyMessage = when (result) {
-        is DataActionResult.Done -> PrivacyMessage(done, result.detail)
+        is DataActionResult.Done -> PrivacyMessage(done, result.detail, result.notice)
         DataActionResult.NotAvailable -> PrivacyMessage(R.string.ui_priv_not_available)
         // the reason is for logs and tests; the user gets one plain sentence, never a raw exception message
         DataActionResult.Failed -> PrivacyMessage(R.string.ui_priv_failed_generic)
@@ -362,12 +362,15 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
     }
 }
 
-/** The outcome line under the buttons: a string resource and an optional detail (resolved while composing). */
-private data class PrivacyMessage(@StringRes val res: Int, val detail: String? = null) {
+/**
+ * The outcome line under the buttons: a string resource, an optional detail and an optional notice after it (a string resource,
+ * 0 for none), resolved while composing.
+ */
+private data class PrivacyMessage(@StringRes val res: Int, val detail: String? = null, @StringRes val notice: Int = 0) {
     @Composable
-    fun text(): String = when {
-        detail != null -> stringResource(res) + " " + detail
-        else -> stringResource(res)
+    fun text(): String {
+        val main = if (detail != null) stringResource(res) + " " + detail else stringResource(res)
+        return if (notice != 0) main + (if (detail != null) ". " else " ") + stringResource(notice) else main
     }
 }
 

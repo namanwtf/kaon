@@ -12,6 +12,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 |---|---|---|
 | Learned words, word pairs, words typed lately, corrections you undid, your own corrections (per language) | `files/learned/userdict_<language>.sealed` | encrypted |
 | Learned email addresses, phone numbers and postal addresses | `files/learned/personal.sealed` | encrypted |
+| Your words and shortcuts: the words and text shortcuts you added yourself in Settings | `files/learned/own_words.sealed` | encrypted |
 | How you type: per-key tap offsets and counts | `files/learned/touch_model.txt` | encrypted |
 | Recent emoji and the skin tone chosen per emoji | `shared_prefs/kaon_emoji.xml`, values `recents` and `tones` | encrypted (each value) |
 | The wrapped data key (see below) | `files/learned/vault.key` | wrapped by the Keystore key |
@@ -45,6 +46,24 @@ word is forgotten if it was learned only from such typing; a file not read yet i
 merged in, and nothing is forgotten from a fix made while nothing may be learned. A learned name is never forgotten by a fix,
 and a word you also use on purpose is kept. A backup you import is checked pair by pair by the same rules, with dictionaries
 read for the check only.
+
+**Your words and shortcuts** (Settings, Typing, *Your words and shortcuts*) are only what you wrote there yourself: words to
+add to the dictionary, and shortcuts such as "omw" for "On my way!", each for one language or for all of them. Nothing is ever
+added to them by typing. They are sealed like the learned words (label `own`), read once in the background when the keyboard
+starts, and held in memory while it runs; only the settings write them, at once, when you save, remove or delete. A shortcut's
+text is refused if it looks like a secret (a number shaped like a US social security number, a card number, an IBAN, a run of
+12 or more digits or a token: the same checks as for personal details below), so a card number cannot be kept as a shortcut.
+Using a shortcut learns nothing: it works in incognito fields and while **Never learn** is on, and neither the shortcut nor its
+text reaches the learning or the typing stats. Shortcuts are never offered or expanded in password fields, or in email, web
+address, number or no-suggestion fields (the keyboard does not compose words there), and never while the phone is locked
+(the keyguard is up), as with the learned personal details, so a shortcut's text never shows over the lock screen. A shortcut
+is 2 to 24 letters or digits starting with a letter, and its text at most 1000 characters: the editor's fields stop taking
+characters just past those limits and say what is wrong. In a single-line field a text's line breaks go in as spaces.
+
+If the file of your words and shortcuts can never be read again (it is damaged, its key is gone, or a newer Kaon wrote it),
+the keyboard has none of them, and the settings say "Your words and shortcuts file could not be read". The file is kept as it
+is and never written over: nothing can be added until **Delete all your words and shortcuts** removes it. An export then
+leaves them out (they cannot be read) and keeps the rest.
 
 **The language of each app** (Settings, Languages, *Remember the language for each app*, off by default) keeps, for each app
 you switched the keyboard's language in, its package name and the layout you switched to (`com.example.chat` and
@@ -209,7 +228,10 @@ or force the data to wait in plain text. The cost is stated below.
 
 What Kaon learned does not move to a new phone: not by cloud backup, and not by a device-to-device transfer when you set up
 the new phone from the old one. Its key lives in the old phone's Keystore, so a copy could not be opened anyway. To move your
-learned words, use **Export learned words** on the old phone and **Import** on the new one. Email addresses, phone numbers and
+learned words, use **Export learned words** on the old phone and **Import** on the new one. The export includes your words and
+shortcuts (at the end of the file, where Kaon 0.1.13 and earlier ignore them, so an older Kaon still imports the rest). Kaon
+0.1.13 and earlier refuse a backup file larger than 4 MB as a whole, so a backup whose learned words are close to that size
+and that carries many long shortcuts may import only on this version and later. Email addresses, phone numbers and
 addresses are deliberately not exported: they are learned again on the new phone as you type them. How you type is not
 exported either: it belongs to one phone's screens and is learned again on the new one. If some learned words
 cannot be read at the moment of an export or import (the Keystore failed), it stops and says so, and nothing is written or
@@ -249,6 +271,10 @@ learned word does. Holding the word one of your corrections writes ("the") forge
 in the list, one by one or with **Remove all corrections** (which asks first, keeps your learned words, is hidden while a
 search shows only some corrections, and also drops the fixes seen only once from memory), or with **Clear learned words**.
 Turning on **Never learn** also drops the fixes seen only once from memory.
+
+Settings, Typing, **Your words and shortcuts** lists the words and shortcuts you added: tap one to edit it, Remove to delete
+it, or **Delete all your words and shortcuts** (it asks first). **Clear learned words** does not delete them: they are not
+learned, you wrote them, so they stay until you remove them there (or uninstall Kaon).
 
 Settings, Privacy, **Learn email addresses, phone numbers and addresses** (on by default) turns that learning off: nothing more
 is learned or offered, and values seen only once are dropped. It does not delete what was learned; **Delete email addresses,
@@ -304,3 +330,41 @@ key included.
   or without the country code), addresses only in address fields.
 * Ranked by use and recency: each use adds one, and the weight halves after 120 days without use, like the learned words; at
   most 20 of each kind.
+
+## Autofill on the bar (Android 11 and later)
+
+**Switched off in this version.** The chips are built and tested, but Kaon does not declare them to Android
+(`kaon_inline_autofill` is false in `res/values/bools.xml`): Android never asks Kaon about autofill, your autofill service's
+own list under the field is exactly as before, and the setting is not shown. Shipping them later is that one value set to
+true; the rest of this section describes them as they will then work. Text shortcuts are on.
+
+With *Autofill on the bar* on (Settings, Typing; on by default), the passwords, addresses and one-time codes your autofill
+service (Google, Bitwarden, a browser's...) offers for a field show as chips on Kaon's suggestion bar instead of in a list
+under the field. Each chip is drawn by Android for the autofill service, inside a surface Kaon places but cannot look into:
+Kaon never receives what a chip holds, never reads it, never stores it and never learns from it, and the text is put into the
+field by the autofill service, not typed by Kaon. All Kaon tells Android is the size and colours the chips should have and
+the language of the keyboard. Kaon keeps nothing about the chips: they are dropped when you leave the field, close the
+keyboard or turn the setting off. Off, Android shows the service's own list under the field, as with Kaon 0.1.13.
+
+The chips step aside only while the bar holds something for the word being typed that they would hide: your shortcut, or,
+in a multi-line field such as a message, its auto-correction. They stay aside while that word grows, and come back when it
+is done or no longer has anything they would hide (after a backspace, say). In a single-line field (a login's username, a
+search box, an address line) a correction never hides them; in a password, name or email field, or with suggestions off,
+they stay while you type. Chips that arrive while something covers their place (an open toolbar, the voice
+status, the emoji search) are kept and shown when it closes. With TalkBack on, the service's own list stays: from Android 14
+because Kaon does not declare `supportsInlineSuggestionsWithTouchExploration`, and on Android 11 to 13 because Kaon answers no
+when touch exploration is on. The chips' colours are those of the theme when the field was opened (for the first field
+after the keyboard starts, read from the theme settings); a theme changed while a field is open applies to its chips from
+the next field.
+
+**What declaring chips costs when they are not used.** To get chips at all, Kaon tells Android it can show them
+(`supportsInlineSuggestions`). Android then asks Kaon first for every field an autofill service wants to fill, even with the
+setting off, and the service's own list waits for Kaon's answer. Kaon answers at once, before anything else it does for that
+field (no when the setting is off, for a field without a text editor, and for TalkBack below Android 14), so the list usually
+comes a few milliseconds later than with 0.1.13; if Kaon's main thread is busy at that moment (for example drawing the
+keyboard for the first time after it was started), the list waits until that work is done. Android asks only once the
+keyboard has started input for the very view being filled, and it has no time limit: a view that the autofill service can
+fill but that never starts input in the keyboard would get no list at all while Kaon is the keyboard. This has not been seen
+on a phone yet; if it happens, switching to another keyboard for that field brings the list back. The declaration is one
+value in the build (`kaon_inline_autofill` in `res/values/bools.xml`): a build with it false never declares chips, does
+not show the setting and never runs the chip code.

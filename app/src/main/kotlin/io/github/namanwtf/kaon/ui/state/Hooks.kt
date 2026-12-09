@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ui.state
 
 import android.content.Context
+import androidx.annotation.StringRes
 import android.content.Intent
 import java.io.InputStream
 import java.io.OutputStream
@@ -66,8 +67,11 @@ object VoiceAddon {
 
 /** Outcome of a learned-data action, shown to the user as a short message. */
 sealed interface DataActionResult {
-    /** Done; [detail] is an optional extra such as "132 words". */
-    data class Done(val detail: String? = null) : DataActionResult
+    /**
+     * Done; [detail] is an optional extra such as "132 words", and [notice] an optional string resource said after it (0: none),
+     * such as that the user's own words and shortcuts were left out.
+     */
+    data class Done(val detail: String? = null, @StringRes val notice: Int = 0) : DataActionResult
 
     /** This build cannot do it (the prediction engine is not connected). */
     data object NotAvailable : DataActionResult
@@ -118,6 +122,22 @@ interface LearnedDataActions {
 
     /** Forgets every learned email address, phone number and address (and nothing else). */
     fun clearPersonal(): DataActionResult = DataActionResult.NotAvailable
+
+    /**
+     * The words and text shortcuts the user added themselves ("Your words and shortcuts"), or null if they cannot be read now.
+     * Off the main thread. The default (a build without them) has none.
+     */
+    fun ownWords(): io.github.namanwtf.kaon.shortcuts.OwnWords? = io.github.namanwtf.kaon.shortcuts.OwnWords.EMPTY
+
+    /** Changes them with [change] (given what is kept now) and writes them at once. Off the main thread. */
+    fun changeOwnWords(change: (io.github.namanwtf.kaon.shortcuts.OwnWords) -> io.github.namanwtf.kaon.shortcuts.OwnWords): DataActionResult =
+        DataActionResult.NotAvailable
+
+    /** Deletes every one of them (and nothing else), also a file of them that cannot be read. */
+    fun clearOwnWords(): DataActionResult = DataActionResult.NotAvailable
+
+    /** After [ownWords] gave null: their file is there but can never be read, and only deleting it ([clearOwnWords]) helps. */
+    fun ownWordsUnreadable(): Boolean = false
 }
 
 /** One learned email address, phone number or postal address, as the user wrote it. */

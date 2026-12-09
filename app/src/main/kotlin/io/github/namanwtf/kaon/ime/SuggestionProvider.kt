@@ -18,6 +18,9 @@ enum class CandidateKind {
 
     /** A learned email address, phone number or postal address ([PersonalChips]); never from the provider. */
     PERSONAL,
+
+    /** The expansion of one of the user's text shortcuts ([ShortcutOffers]); never from the provider. */
+    SHORTCUT,
 }
 
 /**

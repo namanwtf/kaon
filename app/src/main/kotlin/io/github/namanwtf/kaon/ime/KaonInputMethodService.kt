@@ -7,6 +7,11 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.Bundle
+import android.view.inputmethod.InlineSuggestionsRequest
+import android.view.inputmethod.InlineSuggestionsResponse
+import androidx.annotation.RequiresApi
+import io.github.namanwtf.kaon.ime.autofill.InlineAutofill
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -125,11 +130,24 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var editPanel: EditingPanelView? = null
 
     private var profile: InputProfile = InputProfile.NONE
-    private var theme: KeyboardTheme? = null
+    internal var theme: KeyboardTheme? = null
+        private set
 
     /** Learned email addresses, phone numbers and addresses (see [PersonalChips]); [personalShown]: they are on the strip now. */
     private lateinit var personal: PersonalChips
     private var personalShown = false
+
+    /** Asks for the bar again when the user's own words and shortcuts are read or changed (removed when the service ends). */
+    private var ownReady: Runnable? = null
+
+    /** The autofill chips on the bar (Android 11+, see [InlineAutofill]); the strip is shown while they are. */
+    internal val autofill by lazy { InlineAutofill(this) { updateStrip() } }
+
+    /**
+     * Whether method.xml tells Android this keyboard shows autofill chips (R.bool.kaon_inline_autofill); read once. False: no
+     * chip code runs at all (Android never asks). Tests of the chip code set it before the views are made.
+     */
+    internal var chipsDeclared = false
 
     // Several preferences can change in one go ("reset all" removes every key, one notification each): apply them once.
     private val applyRunnable = Runnable { applySettings(animateTheme = true) }
@@ -165,6 +183,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
         personal.locked = { keyguard != null && (keyguard.isKeyguardLocked || keyguard.isDeviceLocked) } // nothing learned or offered
         logic.personal = personal
+        // the user's own text shortcuts (Settings, "Your words and shortcuts"): read in the background, offered on the bar
+        val own = KaonPrediction.ownWords(this)
+        logic.shortcuts = ShortcutOffers { own.now() }.also { it.locked = personal.locked } // nor over the lock screen
+        own.listeners += askAgain
+        ownReady = askAgain
         val timer = HandlerTimer(main)
         swipe = SwipeTypingController(
             KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer, guard = NeuralGuards.get(this),
@@ -187,6 +210,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // where the letters of the word being typed were tapped, for spatial auto-correct (memory only, one word at a time)
         WordTaps().also { touch.wordTaps = it; logic.wordTaps = it }
         prefs.addListener(prefListener)
+        chipsDeclared = InlineAutofill.declared(this)
+        if (chipsDeclared) chipThemeCache = SystemPalette.resolve(this, prefs)
     }
 
     override fun onDestroy() {
@@ -194,6 +219,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         mainHandler.removeCallbacks(releaseEmoji)
         emoji.release()
         prefs.removeListener(prefListener)
+        ownReady?.let { KaonPrediction.ownWords(this).listeners.remove(it) }
         mainHandler.removeCallbacks(applyRunnable)
         dictation.release()
         swipe.release()
@@ -301,6 +327,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         container = root
         keyboardView = kv
         strip = sv
+        if (chipsDeclared) autofill.attach(root, sv)
         panel = pv
         editPanel = ep
         shownSections = null
@@ -421,8 +448,76 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         stats.flush()
         refreshUndo() // nothing to undo once the field is gone
         if (finishingInput) hideClip()
+        if (chipsDeclared) autofill.clear() // the chips belong to the field; the next field's come with its own answer
         super.onFinishInputView(finishingInput)
     }
+
+    // ---- autofill chips (Android 11+): the system asks how they should look, then hands them over; see InlineAutofill ----
+
+    /**
+     * Android asks this when a field the autofill service can fill starts input here (before [onStartInput] of that field), and
+     * the service's own list under the field waits for the answer, with no time limit. So it is answered first thing, with no
+     * other work: no (null, the service's list) when the setting is off, for a field without a text editor (TYPE_NULL: a
+     * spinner, a custom view; no keys, so nowhere for chips), and with TalkBack on below Android 14 (from 14 Android itself keeps
+     * the list for TalkBack, as method.xml does not declare touch exploration). The chips' colours come from the theme the
+     * keyboard shows, or, before its views are made (the first field after the service starts), from the theme settings:
+     * colours only, no view is made here.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
+        if (!chipsDeclared || !prefs.inlineAutofill) return null
+        val info = currentInputEditorInfo ?: return null
+        if (info.inputType and android.text.InputType.TYPE_MASK_CLASS == android.text.InputType.TYPE_NULL) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && touchExploring()) return null
+        return autofill.request(uiExtras, true, chipTheme(), java.util.Locale.forLanguageTag(session.language().locale))
+    }
+
+    /**
+     * The theme for the chips: the one on the keys, or, before any view has been themed, the one the settings name, resolved
+     * when the service starts and again when a setting or the configuration changes ([applySettings]), never on the request.
+     */
+    internal fun chipTheme(): KeyboardTheme = theme ?: chipThemeCache ?: SystemPalette.resolve(this, prefs).also { chipThemeCache = it }
+
+    /** [chipTheme] while the keyboard has no views yet. */
+    private var chipThemeCache: KeyboardTheme? = null
+
+    private fun touchExploring(): Boolean =
+        (getSystemService(Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)?.isTouchExplorationEnabled == true
+
+    /**
+     * Whether the autofill chips step aside for the word being typed: only when the bar is shown and holds what they would hide.
+     * In a multi-line field (a message) that is the word's auto-correction or the user's shortcut, and once aside the chips stay
+     * aside while letters are added to the word, so they do not come and go as its correction does letter by letter; a
+     * deletion (or anything else that does not add to the word) checks again. In a single-line field (often a login's
+     * username, which may auto-correct and never gets a space) only while the word itself is one of the user's shortcuts: a
+     * correction never hides the password manager's chips there, and typing on past a short shortcut ("me", then "meghan")
+     * brings them back. No allocation: this runs on every key.
+     */
+    private fun chipsStepAside(candidates: List<Candidate>): Boolean {
+        val length = logic.composingLength
+        val grew = length > asideLength
+        asideLength = 0
+        if (!logic.config.suggestions || length == 0) return false
+        val multiLine = profile.multiLine
+        for (i in candidates.indices) {
+            val c = candidates[i]
+            if (c.kind == CandidateKind.SHORTCUT || (multiLine && c.autoCorrect)) {
+                asideLength = length
+                return true
+            }
+        }
+        if (multiLine && autofill.stepAside && grew) {
+            asideLength = length
+            return true
+        }
+        return false
+    }
+
+    /** The length of the word being typed when the chips last stood aside for it (0: they are not aside). */
+    private var asideLength = 0
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean = chipsDeclared && autofill.onResponse(response)
 
     override fun onWindowHidden() {
         configRestartPending = false
@@ -487,7 +582,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- settings ----
 
     private fun applySettings(animateTheme: Boolean) {
-        val kv = keyboardView ?: return
+        val kv = keyboardView ?: run {
+            // no views yet: only the chips' colours for the first field follow the settings (see chipTheme)
+            if (chipsDeclared) chipThemeCache = SystemPalette.resolve(this, prefs)
+            return
+        }
         val light = Comfort.lightNow(prefs, kv.feedback) { mainHandler.post(applyRunnable) }
         kv.keyPreviewEnabled = prefs.keyPreview && !profile.isPassword && !light
         kv.lightMode = light
@@ -532,6 +631,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.incognitoForce = prefs.incognitoForce
         editing.settingsChanged() // the undo history stops where it is no longer wanted (incognito, no Undo on the toolbar)
         personal.enabled = prefs.learnPersonal
+        logic.shortcuts?.let {
+            it.enabled = prefs.textShortcuts
+            it.expandOnSpace = prefs.shortcutsOnSpace
+        }
+        if (chipsDeclared && !prefs.inlineAutofill) autofill.clear()
         // emoji suggested for what is typed: needs suggestions on, and is told nothing in password, incognito and similar fields (see InputLogic)
         c.emojiContext = prefs.suggestEmoji && prefs.suggestions
         emoji.suggestEnabled = c.emojiContext
@@ -631,7 +735,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         sv.incognito = logic.incognito
         val show = (prefs.suggestions && profile.composing) || (logic.incognito && profile.layer == LayerKind.LETTERS) ||
             dictation.ui.phase != DictationPhase.IDLE || toolbarApplied || undoShown || emoji.mode == EmojiController.Mode.SEARCH ||
-            sv.micShown || sv.clipLabel != null || personalShown
+            sv.micShown || sv.clipLabel != null || personalShown || (chipsDeclared && autofill.shown)
         // INVISIBLE, not GONE: the keyboard keeps one height from field to field (an address bar, a password field and a text
         // box would otherwise differ by a strip and make the app behind it re-layout), and a preview over a top-row key
         // has the strip's space to rise into
@@ -935,6 +1039,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- InputLogic.Listener ----
 
     override fun onSuggestions(candidates: List<Candidate>) {
+        if (chipsDeclared) autofill.stepAside = chipsStepAside(candidates)
         strip?.setCandidates(candidates)
         // learned addresses and numbers also show in email and phone fields, where the strip is otherwise empty
         val p = candidates.any { it.kind == CandidateKind.PERSONAL }

@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.18
+
+Text shortcuts and your own words, and a fix for Undo. Everything that worked in 0.1.17 still works, and each new feature
+has a setting that brings back the 0.1.17 behaviour. As before, nothing here has been tried on a real phone yet; it is checked
+by unit tests and by the emulators in CI.
+
+### Fixed
+
+- **Undo never replaces the wrong text.** In 0.1.17, in an app that marks part of its own text as being typed, Undo could
+  replace that marked text instead of what it was undoing. Undo now ends that marking first. It also never leaves an undo
+  half done: if a later step cannot be checked, the steps already taken are put back, and they are put back only if they are
+  exactly as Undo left them, so a field that shortens or reformats text never loses your own characters.
+- Undo no longer goes grey after you select a word right where you stopped typing.
+
+### New
+
+- **Your words and shortcuts** (Settings, Typing). Add words of your own, which are never corrected away, and text shortcuts
+  such as "omw" for "On my way!", for one language or for all of them.
+  - Typing a shortcut offers its text in the middle of the bar. **Offer your shortcuts** is on; off, no shortcut is offered.
+  - **Expand shortcuts with space** (off by default): space puts the text in, and backspace straight after brings the
+    shortcut back. Never in password, email or web address fields.
+  - Kept encrypted on the phone, included in **Export learned words**, never used in password fields, and they work in
+    incognito fields without anything being learned.
+  - Turkish and Azeri shortcuts follow their own capital letters (I and ı, İ and i).
+- **Autofill chips on the bar** are built but switched off in this version: Android's own autofill list under a field works
+  exactly as before. They may come in a later version.
+
+Details: [docs/AUTOCORRECT.md](docs/AUTOCORRECT.md), [docs/PRIVACY.md](docs/PRIVACY.md), [docs/SETTINGS.md](docs/SETTINGS.md).
+
+### Known limits
+
+- How it feels on your phone still needs your phone.
+
 ## 0.1.17
 
 Editing tools: undo and redo, keys for moving the cursor and selecting text, selecting with the space-bar trackpad, and a

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Typing > Your words and shortcuts (shortcuts/, ui/screens/OwnWordsScreen.kt) and the autofill chips on the bar (ime/autofill/). -->
+<resources>
+    <string name="ui_own_title">Your words and shortcuts</string>
+    <string name="ui_own_open_summary">Add words Kaon should know, and shortcuts like omw for On my way!</string>
+    <string name="ui_own_intro">Words you add are never corrected away and are offered as you type. A shortcut offers its text on the bar when you type it.</string>
+    <string name="ui_own_privacy">Kept encrypted on this phone and never sent anywhere. Exporting learned words includes them. Deleting learned words leaves them here.</string>
+    <string name="ui_text_shortcuts">Offer your shortcuts</string>
+    <string name="ui_text_shortcuts_summary">Typing a shortcut offers its text in the middle of the bar. Off, shortcuts are not offered, as in Kaon 0.1.13.</string>
+    <string name="ui_shortcuts_on_space">Expand shortcuts with space</string>
+    <string name="ui_shortcuts_on_space_summary">Space puts the text in for you. Backspace straight after brings the shortcut back. Never in password, email or web address fields.</string>
+    <string name="ui_own_section_shortcuts">Shortcuts</string>
+    <string name="ui_own_section_words">Your words</string>
+    <string name="ui_own_add_shortcut">Add a shortcut</string>
+    <string name="ui_own_add_shortcut_summary">For example omw for On my way!</string>
+    <string name="ui_own_add_word">Add a word</string>
+    <string name="ui_own_add_word_summary">A name, a place or a word of your own.</string>
+    <string name="ui_own_none_shortcuts">No shortcuts yet.</string>
+    <string name="ui_own_none_words">No words of your own yet.</string>
+    <string name="ui_own_loading">Loading…</string>
+    <string name="ui_own_unavailable">Your words and shortcuts cannot be read right now. Unlock the phone and try again.</string>
+    <string name="ui_own_search">Search your words and shortcuts</string>
+    <string name="ui_own_no_match">Nothing matches.</string>
+    <string name="ui_own_shown">Showing the first %1$d. Search to find the others.</string>
+    <string name="ui_own_edit_shortcut">Edit shortcut</string>
+    <string name="ui_own_edit_word">Edit word</string>
+    <string name="ui_own_field_trigger">Shortcut</string>
+    <string name="ui_own_field_expansion">Text it stands for</string>
+    <string name="ui_own_field_word">Word</string>
+    <string name="ui_own_language">Language</string>
+    <string name="ui_own_all_languages">All languages</string>
+    <string name="ui_own_save">Save</string>
+    <string name="ui_own_edit_description">Edit %1$s</string>
+    <string name="ui_own_remove_description">Remove %1$s</string>
+    <string name="ui_own_remove_title">Remove %1$s?</string>
+    <string name="ui_own_remove_body">Kaon will stop offering it. You can add it again at any time.</string>
+    <string name="ui_own_removed">Removed %1$s.</string>
+    <string name="ui_own_saved">Saved %1$s.</string>
+    <string name="ui_own_unreadable">Your words and shortcuts file could not be read. If you went back to an older Kaon, update it to read them again. Otherwise Delete all removes the file, and you can add new ones or import them from a backup.</string>
+    <string name="ui_own_failed">Could not save the change. Try again.</string>
+    <string name="ui_own_delete_all">Delete all your words and shortcuts</string>
+    <string name="ui_own_delete_all_summary">Learned words stay. They have their own delete.</string>
+    <string name="ui_own_delete_all_title">Delete all your words and shortcuts?</string>
+    <string name="ui_own_delete_all_body">Every word and shortcut you added is removed from this phone. It cannot be undone.</string>
+    <string name="ui_own_delete_all_body_unread">Your words and shortcuts cannot be read right now, so they are not listed. This removes their file, with every word and shortcut in it, from this phone. It cannot be undone.</string>
+    <!-- Said after "Exported." when the file of the user's own words and shortcuts could not be read -->
+    <string name="ui_own_export_left_out">Your words and shortcuts were left out: their file can\'t be read. See the Your words and shortcuts page.</string>
+    <!-- Said after "Imported. 12 words." when the file of the user's own words and shortcuts could not be read -->
+    <string name="ui_own_import_not_added">Your words and shortcuts file can\'t be read, so the backup\'s words and shortcuts were not added. If you went back to an older Kaon, update it first. See the Your words and shortcuts page.</string>
+    <string name="ui_own_delete_all_yes">Delete all</string>
+    <string name="ui_own_cleared">Your words and shortcuts are deleted.</string>
+    <string name="ui_own_problem_no_trigger">Type the shortcut.</string>
+    <string name="ui_own_problem_bad_trigger">Use 2 to 24 letters or digits, starting with a letter, and no spaces.</string>
+    <string name="ui_own_problem_no_expansion">Type the text it stands for.</string>
+    <string name="ui_own_problem_bad_expansion">At most 1000 characters.</string>
+    <string name="ui_own_problem_secret">This looks like a card number, a code or a key. Kaon never keeps those.</string>
+    <string name="ui_own_problem_no_word">Type the word.</string>
+    <string name="ui_own_problem_bad_word">Use a single word, without spaces or symbols.</string>
+    <string name="ui_own_problem_duplicate">You already have this one for this language.</string>
+    <string name="ui_own_problem_full">The list is full. Remove one first.</string>
+    <string name="ui_inline_autofill">Autofill on the bar</string>
+    <string name="ui_inline_autofill_summary">Passwords, addresses and codes from your autofill service show as chips on the bar. Kaon never sees what they hold. Off, they show as a list under the field, as in Kaon 0.1.13.</string>
+</resources>

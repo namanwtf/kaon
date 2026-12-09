@@ -151,6 +151,25 @@ class UserDictionaryStore(
     @Volatile
     var activeLanguage: String = "en"
 
+    /**
+     * The words the user added by hand for a language (theirs and those for every language; see `OwnWordsStore`), given to each
+     * dictionary when it is made and again on [ownWordsChanged]. Must answer from memory at once (it is asked under this store's
+     * lock). Null (tests): none. They are never written to this store's files ([UserDictionary.setOwnWords]).
+     */
+    @Volatile
+    var ownWords: ((language: String) -> Collection<String>)? = null
+
+    /** The user's own words changed (or were read): every dictionary in memory takes them again. */
+    fun ownWordsChanged() {
+        val all = synchronized(lock) { loaded.entries.map { it.key to it.value } }
+        for ((lang, d) in all) giveOwnWords(lang, d)
+    }
+
+    private fun giveOwnWords(language: String, d: UserDictionary) {
+        val source = ownWords ?: return
+        d.setOwnWords(source(language))
+    }
+
     /** Counts [clearAll] calls, so a file read that overlapped one is read again instead of bringing back what was cleared. */
     private var clears = 0L
 
@@ -177,6 +196,7 @@ class UserDictionaryStore(
                 if (current == null) {
                     val read = result.dictionary
                     read.learningEnabled = learningEnabled
+                    giveOwnWords(lang, read)
                     loaded[lang] = read
                     if (result.hold) hold(lang) else held -= lang
                     // a plain file to replace with a sealed one, or a sealed one that never opens again: written at the next save
@@ -226,6 +246,7 @@ class UserDictionaryStore(
             loaded[lang]?.let { return it }
             UserDictionary(locale = java.util.Locale.forLanguageTag(lang)).also {
                 it.learningEnabled = learningEnabled
+                giveOwnWords(lang, it)
                 loaded[lang] = it
                 unread += lang
             }

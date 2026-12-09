@@ -37,10 +37,14 @@ class HabitsKeyboard(
         provider.onLetterKeys(PredictionTestSupport.keys(language))
     }
 
-    /** A new field of [inputType] (plain text with sentence capitals by default). */
-    fun field(inputType: Int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, imeOptions: Int = EditorInfo.IME_ACTION_SEND): HabitsKeyboard {
+    /** A new field of [inputType] (plain text with sentence capitals by default), holding [initial] with the cursor at its end. */
+    fun field(
+        inputType: Int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES,
+        imeOptions: Int = EditorInfo.IME_ACTION_SEND,
+        initial: String = "",
+    ): HabitsKeyboard {
         logic.finishInput()
-        editor = FakeTextEditor()
+        editor = FakeTextEditor(initial)
         logic.startInput(editor, InputProfile.from(inputType, imeOptions, null, 0))
         return this
     }
