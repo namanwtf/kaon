@@ -100,11 +100,26 @@ class KdicSuggestionProvider(
      */
     private var ownAuto: Pair<String, String>? = null
 
+    /**
+     * What the last swiped word changed in what is learned, until another word is committed, the field changes, the keyboard
+     * hides, learning is switched off or learned data is forgotten or cleared (it holds the word and the word before it).
+     */
+    private class SwipeReceipt(val lang: String, val word: String, val receipt: UserDictionary.Receipt)
+    @Volatile
+    private var swipeReceipt: SwipeReceipt? = null
+
     init {
         // "Clear learned words" and removing a word also empty what is only kept in memory
         store.addClearListener(object : UserDictionaryStore.ClearListener {
-            override fun onForgotten(word: String) = session.forget(word.lowercase())
-            override fun onClearedAll() = session.clear()
+            override fun onForgotten(word: String) {
+                swipeReceipt = null
+                session.forget(word.lowercase())
+            }
+
+            override fun onClearedAll() {
+                swipeReceipt = null
+                session.clear()
+            }
         })
     }
 
@@ -215,6 +230,7 @@ class KdicSuggestionProvider(
 
     override fun suggest(request: SuggestionRequest): List<Candidate> {
         ownAuto = null
+        if (request.incognito) swipeReceipt = null
         store.learningEnabled = !request.incognito
         session.recording = !request.incognito
         careful = request.careful
@@ -283,6 +299,7 @@ class KdicSuggestionProvider(
     // ---- learning ----
 
     override fun onWordCommitted(word: String, previousWord: String?, languageId: String) {
+        swipeReceipt = null // another word is in the text: the last swiped word can no longer be replaced
         if (!store.learningEnabled) return
         val lang = KdicDictionaries.languageOf(languageId)
         val dict = dictionaries.peek(languageId) ?: return
@@ -295,8 +312,7 @@ class KdicSuggestionProvider(
         ownAuto?.let { (typed, meant) -> if (learnFixes && w.lowercase(dict.locale) == meant) user.usedCorrection(typed, meant) }
         ownAuto = null
         // pairs are kept only when both words are real words (dictionary or already learned) and were seen twice
-        val prev = previousWord?.let { learnable(it, lang, dict) }.orEmpty()
-        if (previousWord != null && previousWord.isNotEmpty() && prev.isEmpty() && Elision.content(previousWord, lang).isNotEmpty()) return // a cut word: no pair
+        val prev = pairPrevious(previousWord, lang, dict) ?: return // a cut word: no pair
         user.learnBigram(prev, w, previousKnown = prev.isNotEmpty() && known(dict, prev), nextKnown = known(dict, w))
         if (learnNames && prev.isNotEmpty()) user.learnNameAfter(prev, w)
         store.changed(lang)
@@ -324,6 +340,40 @@ class KdicSuggestionProvider(
         if (w.isEmpty() || known(dict, w)) return
         store.dictionaryNow(lang).confirm(w)
         store.changed(lang)
+    }
+
+    override fun onSwipeWordCommitted(word: String, previousWord: String?, languageId: String) {
+        val receipt = swipeReceiptFor(word, previousWord, languageId)
+        onWordCommitted(word, previousWord, languageId)
+        onWordSwiped(word, languageId)
+        if (receipt != null) store.dictionaryNow(receipt.lang).seal(receipt.receipt) // any change from here on voids it
+        swipeReceipt = receipt
+    }
+
+    /** What learning the swiped [word] is about to change, recorded so that a replacement from the bar can take it back. */
+    private fun swipeReceiptFor(word: String, previousWord: String?, languageId: String): SwipeReceipt? {
+        if (!store.learningEnabled) return null
+        val lang = KdicDictionaries.languageOf(languageId)
+        val dict = dictionaries.peek(languageId) ?: return null
+        val w = learnable(word, lang, dict)
+        if (w.isEmpty()) return null
+        return SwipeReceipt(lang, word, store.dictionaryNow(lang).receipt(w, pairPrevious(previousWord, lang, dict)))
+    }
+
+    override fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) {
+        val r = swipeReceipt ?: return
+        swipeReceipt = null
+        // exactly what the swipe taught goes back: its word pair, its use, whether it was confirmed (nothing it did not add);
+        // refused by the dictionary when anything else changed it since (a file merged in, a word forgotten)
+        if (!store.learningEnabled || r.word != swiped || r.lang != KdicDictionaries.languageOf(languageId)) return
+        if (store.dictionaryNow(r.lang).takeBack(r.receipt)) store.changed(r.lang)
+    }
+
+    /** The word a pair is learned after: "" at the start of a sentence, null for a cut word ("po'"), which starts no pair. */
+    private fun pairPrevious(previousWord: String?, lang: String, dict: KdicDictionary): String? {
+        val prev = previousWord?.let { learnable(it, lang, dict) }.orEmpty()
+        if (previousWord != null && previousWord.isNotEmpty() && prev.isEmpty() && Elision.content(previousWord, lang).isNotEmpty()) return null
+        return prev
     }
 
     override fun onAutoCorrectRejected(typed: String, corrected: String, languageId: String) {
@@ -428,6 +478,7 @@ class KdicSuggestionProvider(
     // ---- lifecycle ----
 
     override fun onInputStarted(languageId: String, incognito: Boolean) {
+        swipeReceipt = null // another field: the swiped word is no longer the one before the cursor
         store.learningEnabled = !incognito
         session.recording = !incognito
         store.activeLanguage = KdicDictionaries.languageOf(languageId)
@@ -457,12 +508,14 @@ class KdicSuggestionProvider(
     }
 
     override fun onHidden() {
+        swipeReceipt = null
         // what was learned is written in the background; the dictionary and the learned words stay in memory for the next
         // time the keyboard is shown, which is then instant (the service calls release() when the system is short of memory)
         store.saveInBackground()
     }
 
     override fun release() {
+        swipeReceipt = null
         val ex: ExecutorService?
         synchronized(stateLock) {
             generation++

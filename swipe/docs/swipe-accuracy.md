@@ -183,3 +183,130 @@ points lower than before on this layout (97.8% against 98.6%), the only cell tha
 - The shape weight was tuned on synthetic strokes. Real swipes cut and overshoot differently, and
   a weight that is too high would punish sloppy but intended words; the plateau around 3.0 and the
   noisy results are the only evidence against that.
+
+## Sentence context, the word above the finger, caps lock
+
+### Sentence context ("Pick swiped words by the sentence", on by default)
+
+A stroke cannot tell "were" from "we're", "its" from "it's", "to" from "too": they share their keys, so only frequency
+ordered them. The keyboard now asks, once per stroke on the main thread, what the word pairs say about the next word
+(`SwipeContextSource` in the app: the dictionary's followers of the word before the cursor, or its sentence starters at the
+start of a sentence, and the user's own learned pairs, the same data the bar uses between words). The word before the
+cursor comes from the input logic's cache of the words before the cursor (no call to the app on the lift path) and is
+normalised as the bar normalises it (NFC, curly apostrophes, lower case in the dictionary's locale). `SwipeEngine.decode`
+adds the bonus to its best 12 candidates after the shape rescoring and sorts them again (`SwipeContextPrior`):
+
+    bonus = min(cap, weight * ln(1 + scale * P(w | previous)))
+
+`P(w | previous)` is the larger of the dictionary's follower probability and the user's share: the weight of the user's
+pair over the weights of ALL the user's pairs after that word. A word not listed after the previous word gets nothing. The
+bonus grows with `P(w | previous)` alone, never with how rare the word is, so of two followers of the same word the more
+likely one always gets at least the bonus of the other: the context cannot turn a user's own habit around. (A first
+version divided by the word's unigram probability, which favoured rare words: with "going to" written six times and
+"going too" once, it put "too" first on 40 of 40 strokes.)
+
+Parameters: weight 1.0, scale 30, cap 0.5 natural-log points (the decoder weighs `4 * ln(freq)`, so the cap is worth a
+0..255 frequency value about 1.13 times higher: the context decides near-ties only). They were chosen on tuning text only
+(`SwipeContextTuning`: the Common Voice tuning split and the typing-habits tuning text, 2,839 words, two noise levels;
+grid weight 0.25-4, scale 1-1000, cap 0.25-5). Without context: top-1 91.90 % and 90.00 %. The chosen setting: 92.04 %
+(5 fixed / 1 broken) and 90.28 % (8 / 0). Neighbours: cap 0.25 fixed fewer (2 / 0, 4 / 0), cap 0.75 broke more (5 / 3,
+8 / 3), cap 1.5 broke as many as it fixed (6 / 7, 9 / 6). Several weight and scale pairs on the same curve tie.
+
+What this means in practice: the bonus reaches its cap at `P(w | previous)` = (e^0.5 - 1) / 30, about 2 %, so every word
+that follows the previous word at least that often gets the same bonus, and only rare followers get less. The context
+settles near-ties between a word that fits the sentence and one that does not; it does not say how much more likely one
+follower is than another. "No reversal" holds as "never less": two likely followers tie, and the decoder's own order (shape
+and frequency) decides between them.
+
+Held-out sentences (the bench's text, never used for tuning), each word swiped in order, the same strokes with and without:
+
+| | en top-1 | en top-3 | Hinglish top-1 | Hinglish top-3 |
+|---|---|---|---|---|
+| standard noise, no context (0.1.13) | 93.1 % | 97.6 % | 86.6 % | 96.8 % |
+| standard noise, with context | 93.2 % | 97.6 % | 87.8 % | 96.9 % |
+| sloppy, no context (0.1.13) | 91.2 % | 97.3 % | 82.9 % | 95.6 % |
+| sloppy, with context | 91.4 % | 97.3 % | 85.3 % | 95.6 % |
+
+Fixed / broken top-1: English 10 / 5 and 22 / 8 of 5,553 words, Hinglish 8 / 0 and 17 / 1 of 678.
+
+The user's own pairs (`SwipeBench.userPairs`, 40 strokes of one path each, standard noise; how often the expected word comes
+first without / with the context):
+
+| case | without | with |
+|---|---|---|
+| "to" after "going", the user wrote "going to" 6 times and "going too" once | 40 | 40 |
+| "of" after "one", "one of" 5 times and "one off" once | 40 | 40 |
+| "too" after "going", "going too" 6 times and "going to" once | 0 | 0 |
+| "off" after "turn", the dictionary's pairs alone | 0 | 0 |
+
+The first two are the cases the first version got wrong (0 of 40 with it). The last two show the limit of a low cap: a
+word much rarer than the word sharing its stroke is not lifted over it by the context; the bar offers it.
+
+When the user replaces a swiped word from the bar, what learning the swiped word changed is put back exactly and the right
+word is learned, so a wrong swipe does not teach the context (or the swipe lexicon) the wrong habit. Before the swiped word
+is learned, `UserDictionary.receipt` records the state it may change: the word (weight, uses, case votes, whether it was
+confirmed as one the user means, or that it was only pending or not learned), its last sighting, the pair with the previous
+word (kept or pending) and that word's name context; `takeBack` restores it. So a pair seen once before stays pending (not
+kept at weight 1), a weight at the cap loses nothing it did not gain, and a learned word the swipe confirmed is
+unconfirmed again (it can still be taken back as a slip). Tapping the swiped word itself changes nothing. A fix, with or
+without the setting; never in incognito or fields that ask for no learning.
+
+The receipt is sealed right after the word is learned and is good for that dictionary only, once, and only while nothing
+else changed it: a file read or merged in (a language whose file was not read yet when the swipe came), a word forgotten,
+"Clear learned words", a correction learned or removed, an import, more typing. Then the take-back is refused and what is
+there stays (a merged weight is never overwritten, a forgotten word never brought back). The keyboard also drops the
+receipt when another word is committed, the field changes, the keyboard hides, an incognito field starts, or learned data
+is forgotten or cleared, so it never keeps the swiped word and the word before it longer than the swipe's alternatives are
+on the bar.
+
+Deliberately not undone: words or pairs the size limits dropped while the swiped word was learned (the weakest go when a
+limit is reached), the session's own boost of the word in careful mode (memory only, gone with the session), and the
+personal-details store's note that the word was typed (it only learns email addresses, phone numbers and addresses).
+
+Where it does not run: in incognito (the switch or the field's own flag), in fields that ask for no personalised learning,
+and in fields without suggestions, the context is not read at all (`SwipeTypingController.contextAllowed`); the stroke is
+decoded as in 0.1.13. This is stricter than the bar, which still reads the learned pairs in those fields without learning.
+While the word of the previous stroke is still being decoded (back-to-back swipes), that word is not in the text yet, so
+the word before the cursor is not the word this stroke follows: the stroke is decoded without context.
+
+Cost: decode CPU p95 with and without context the same within noise on the same strokes (the decoder already rescored 12
+candidates); building the context about 0.05 ms per stroke at p95 (desktop JVM).
+
+Evidence against a large gain on real strokes: the project the encoder comes from replayed 3,744 strokes of the FUTO
+swipe-1 test split through its own context rescoring and found 0 fixed / 6 broken, and 1 fixed / 3 broken with a static
+language model, at its settings. That is why the bonus is small and capped, and why it has a switch. Real strokes are not
+measured here yet (docs/BENCHMARK.md, "Swipe: strokes drawn by people").
+
+### The word above the finger ("Show the word as you swipe", on by default)
+
+While a swipe is drawn the controller decodes the stroke so far on the swipe thread, at most every 90 ms and never two at
+once, and the view draws the best word in a pill above the last point of the trail (in the key previews' colours). Near the
+top of the window the pill is pushed down to the top and stays above the finger; it goes below the finger only when even
+then it would cover the fingertip (less than a quarter of a row above the touch point), and comes back above only with
+clearly more room, so it does not flicker on the top row. A word that arrives after the finger lifted, or for an earlier
+stroke, is dropped; the end, a cancel, a second finger or hiding the keyboard hide it. Nothing runs between swipes and
+nothing is scheduled. Nothing is copied or allocated until the stroke is long enough to be a swipe: a key held down with
+the preview on allocates nothing (a unit test measures 0 bytes).
+
+At the lift: a preview that has not started yet is skipped; one being decoded cannot be stopped, so the stroke's own decode
+waits for it. The bench replays each stroke in its own time with the controller's rule and measures that wait: 2.1 % of
+English strokes and 3.1 % of Hinglish wait, by at most one decode (about 2 ms); p95 from lift to word 2.30 ms with the
+preview against 2.26 ms without (desktop JVM, a busy machine).
+
+### Caps lock
+
+With caps lock on, a swiped word is now typed in capitals ("HELLO"); before, only its first letter was ("Hello"). A bug
+fix, so no switch.
+
+### Checked and left alone
+
+- Geometry: the encoder works in the frame of the letter keys, so a stroke scaled and moved with that frame (the size
+  of the one-handed keyboard, of an unfolded foldable, lower on the screen) gives the same top 3
+  (`SwipeFrameInvarianceTest`; uniform scaling only, not the real key gaps and row heights of those layouts, which only
+  a device would give); the split keyboard's gap is closed before the decoder sees the stroke
+  (`KeyboardGeometry.toUnsplitX`). The number row is outside the letter frame.
+- Apostrophes: "dont", "cant", "im" decode to "don't", "can't", "I'm" (`SwipePriorTest`).
+- Words of two adjacent keys ("as", "we", "re") are shorter than the decoder's minimum path (1.2 key widths) and are typed
+  as a tap; unchanged.
+- Beam width, sampling and the first and last points: no change was measured to help on synthetic strokes, and without real
+  strokes there is no evidence to tune them on.

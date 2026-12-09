@@ -451,4 +451,35 @@ class PreferenceCompatibilityTest {
         assertEquals(true, KaonPrefs.from(context).voiceHindiLatin)
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.13 for swipe typing (added, never changed later): key to the default an empty store reads. */
+    private val swipe0113: Map<String, Any> = linkedMapOf(
+        "swipe_preview" to true,
+        "swipe_context" to true,
+    )
+
+    @Test
+    fun theSwipeKeysAreRegisteredWithTheirDefaultsAndSwipeTypingStaysOptIn() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in swipe0113.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        assertEquals("swipe_preview", KaonPrefs.Keys.SWIPE_PREVIEW)
+        assertEquals("swipe_context", KaonPrefs.Keys.SWIPE_CONTEXT)
+        val p = KaonPrefs.from(context)
+        assertEquals(swipe0113["swipe_preview"], p.swipePreview)
+        assertEquals(swipe0113["swipe_context"], p.swipeContext)
+        // swipe typing itself keeps the default of the build type (off in release and debug, see SwipeDefaultTest)
+        assertEquals(io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT, p.swipeTyping)
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
+        file.edit().putBoolean("swipe_preview", false).putBoolean("swipe_context", false).commit()
+        assertEquals(false, KaonPrefs.from(context).swipePreview, "the user's own choice is kept")
+        assertEquals(false, KaonPrefs.from(context).swipeContext, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
 }

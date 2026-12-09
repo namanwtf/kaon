@@ -68,24 +68,27 @@ class SwipeEngine(
      * Decodes a swipe; [ts] are timestamps in milliseconds. Never throws: invalid input (too
      * few points, `n` larger than an array, non-finite coordinates only) or an internal error
      * yields an empty list.
+     *
+     * [prior], when given, adjusts the scores of the best candidates (at least [PRIOR_POOL]) after
+     * the shape rescoring ([SwipePrior]: the sentence so far); null decodes exactly as without it.
      */
     @Synchronized
     fun decode(
         xs: FloatArray, ys: FloatArray, ts: LongArray, n: Int,
-        layout: SwipeLayout, lexicon: SwipeLexicon, topK: Int = DEFAULT_TOP_K,
+        layout: SwipeLayout, lexicon: SwipeLexicon, topK: Int = DEFAULT_TOP_K, prior: SwipePrior? = null,
     ): List<SwipeCandidate> = guarded {
         if (n > ts.size) return@guarded emptyList()
-        decodeInternal(xs, ys, n, layout, lexicon, topK) { ts[it] - ts[0] }
+        decodeInternal(xs, ys, n, layout, lexicon, topK, prior) { ts[it] - ts[0] }
     }
 
     /** Decodes a swipe; [ts] are timestamps in milliseconds. Never throws (see the other overload). */
     @Synchronized
     fun decode(
         xs: FloatArray, ys: FloatArray, ts: IntArray, n: Int,
-        layout: SwipeLayout, lexicon: SwipeLexicon, topK: Int = DEFAULT_TOP_K,
+        layout: SwipeLayout, lexicon: SwipeLexicon, topK: Int = DEFAULT_TOP_K, prior: SwipePrior? = null,
     ): List<SwipeCandidate> = guarded {
         if (n > ts.size) return@guarded emptyList()
-        decodeInternal(xs, ys, n, layout, lexicon, topK) { ts[it].toLong() - ts[0].toLong() }
+        decodeInternal(xs, ys, n, layout, lexicon, topK, prior) { ts[it].toLong() - ts[0].toLong() }
     }
 
     private inline fun guarded(block: () -> List<SwipeCandidate>): List<SwipeCandidate> =
@@ -104,7 +107,7 @@ class SwipeEngine(
 
     private inline fun decodeInternal(
         xs: FloatArray, ys: FloatArray, n: Int,
-        layout: SwipeLayout, lexicon: SwipeLexicon, topK: Int,
+        layout: SwipeLayout, lexicon: SwipeLexicon, topK: Int, prior: SwipePrior?,
         time: (Int) -> Long,
     ): List<SwipeCandidate> {
         if (n < MIN_POINTS || n > xs.size || n > ys.size || topK <= 0) return emptyList()
@@ -164,9 +167,15 @@ class SwipeEngine(
         }
         if (emissions == null) emissions = fallback.emit(features, padded)
         val remapped = emissions.remap(columnMap(layout, lexicon))
-        if (rescorer == null) return decoder.decode(remapped, lexicon, topK)
-        val pool = maxOf(topK, rescorer.config.pool)
-        return rescorer.rescore(decoder.decode(remapped, lexicon, pool), nx, ny, m, layout, lexicon, topK)
+        if (prior == null) {
+            if (rescorer == null) return decoder.decode(remapped, lexicon, topK)
+            val pool = maxOf(topK, rescorer.config.pool)
+            return rescorer.rescore(decoder.decode(remapped, lexicon, pool), nx, ny, m, layout, lexicon, topK)
+        }
+        val pool = maxOf(topK, rescorer?.config?.pool ?: 0, PRIOR_POOL)
+        var candidates = decoder.decode(remapped, lexicon, pool)
+        if (rescorer != null) candidates = rescorer.rescore(candidates, nx, ny, m, layout, lexicon, pool)
+        return withPrior(candidates, prior, topK)
     }
 
     private fun disableNeural(e: Throwable) {
@@ -193,6 +202,21 @@ class SwipeEngine(
 
     companion object {
         const val DEFAULT_TOP_K = 6
+
+        /** How many of the best candidates a [SwipePrior] is applied to, at least. */
+        const val PRIOR_POOL = 12
+
+        /** [candidates] with [prior]'s bonus added, best first (stable for equal scores), at most [topK]. */
+        internal fun withPrior(candidates: List<SwipeCandidate>, prior: SwipePrior, topK: Int): List<SwipeCandidate> {
+            if (candidates.isEmpty()) return candidates
+            val out = ArrayList<SwipeCandidate>(candidates.size)
+            for (c in candidates) {
+                val b = prior.bonus(c.surface, c.freq)
+                out += if (b == 0.0 || !b.isFinite()) c else c.copy(score = c.score + b)
+            }
+            out.sortByDescending { it.score }
+            return if (out.size > topK) out.subList(0, topK).toList() else out
+        }
 
         /** Fewer samples than this is a tap. */
         const val MIN_POINTS = 3

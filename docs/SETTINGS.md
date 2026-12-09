@@ -145,7 +145,7 @@ The message says how many settings were restored and how many entries of the fil
   space bar, the key bubbles and the popups are sized from the letter, so they follow; icons follow at half the rate and the
   emoji of the panel grow with it up to 80 % of their cell. The keys keep their size; `KeyTextPlan` still fits the letter, the
   digit and the word into each key (shrinking the word first), and a long label still shrinks to the key's width.
-- **Lighter keyboard** (`keyboard/LightMode.kt`): no key sound, no vibration, no key bubbles, no animations (fades end at once,
+- **Lighter keyboard** (`keyboard/LightMode.kt`): no key sound, no vibration, no key bubbles, no swipe word preview, no animations (fades end at once,
   no swipe trail, no microphone halo). The user's own sound, vibration and bubble settings are not changed. Battery Saver is
   read from `PowerManager.isPowerSaveMode` when the keyboard is shown or its settings change, and on a key press at most once a
   minute (after the key's own feedback). No broadcast receiver: a hidden keyboard reads nothing. Battery Saver turned on while

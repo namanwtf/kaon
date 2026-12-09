@@ -220,6 +220,10 @@ interface SwipeTypingHost {
     fun onLetterKeys(geometry: LetterKeyGeometry)
 
     fun onStrokeStart(x: Float, y: Float, timeMs: Long)
+
+    /** [onStrokeStart] with the shift state the stroke starts in ([capsLock]: caps lock is on), for the word shown while swiping. */
+    fun onStrokeStart(x: Float, y: Float, timeMs: Long, shifted: Boolean, capsLock: Boolean) = onStrokeStart(x, y, timeMs)
+
     fun onStrokePoint(x: Float, y: Float, timeMs: Long)
 
     /**
@@ -228,6 +232,9 @@ interface SwipeTypingHost {
      * [shifted] is true when shift was on, so the word can be capitalised.
      */
     fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean): Boolean
+
+    /** [onStrokeEnd] knowing whether caps lock is on (the whole word is then typed in capitals). */
+    fun onStrokeEnd(x: Float, y: Float, timeMs: Long, shifted: Boolean, capsLock: Boolean): Boolean = onStrokeEnd(x, y, timeMs, shifted)
 
     /** The stroke was abandoned (second finger, cancel). */
     fun onStrokeCancel()

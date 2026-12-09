@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.1.16
+
+Swipe typing picks the right word more often when a swipe could be either of two words, shows the word as you draw it, and
+types in capitals with caps lock on. Everything that worked in 0.1.15 still works, and each new default has a setting that
+brings back the 0.1.15 behaviour. As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by
+the emulators in CI, and by swipes generated on a computer.
+
+### Changed (new defaults)
+
+- **Swipe picks words by the sentence.** When a swipe fits two words about as well ("were" / "we're", "its" / "it's",
+  "to" / "too"), the word before it decides, using the same word pairs the suggestion bar uses, your own included. The bonus
+  is small and capped, so it only settles near-ties and never turns your own habits around.
+  - Measured on synthetic swipes of held-out sentences: English 93.1 to 93.2 % right first time (91.2 to 91.4 % for sloppy
+    swipes); Hinglish 86.6 to 87.8 % (82.9 to 85.3 % sloppy). It costs about 0.05 ms per swipe.
+  - Not used in incognito, in fields that ask for no learning, or in fields without suggestions.
+  - Setting: Settings, Gestures, swipe typing, **Pick swiped words by the sentence**. Off is exactly 0.1.15.
+- **The word floats above your finger while you swipe.** It uses the colours of the key previews. The swipe so far is
+  checked at most every 90 ms and nothing runs between swipes; at the lift it delays the word on 2 to 3 % of swipes, by
+  about 2 ms at most.
+  - The lighter keyboard (Battery Saver) does not show it.
+  - Setting: Settings, Gestures, swipe typing, **Show the word as you swipe**. Off is exactly 0.1.15.
+
+### Fixed
+
+- With caps lock on, a swiped word is typed in capitals ("HELLO"); before, only its first letter was.
+- Replacing a swiped word from the suggestion bar now takes back exactly what that swipe taught Kaon, so a wrong swipe is
+  not learned.
+
+Details: [docs/GESTURES.md](docs/GESTURES.md) and [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+### Known limits
+
+- The numbers above come from swipes generated on a computer. A bench for swipes drawn by people is in the repository, but
+  its data could not be downloaded on the build machine, so how much this helps on real swipes is not measured yet.
+- How it feels on your phone still needs your phone.
+
 ## 0.1.15
 
 Voice typing on the Hinglish keyboard writes Hindi in Latin letters, the way Hinglish is typed in chat, and keeps English
