@@ -181,9 +181,13 @@ class SwipeTypingController(
 
     override fun onStrokePoint(x: Float, y: Float, timeMs: Long) {
         buffer.add(x, y, timeMs)
+        // the interval counts from the last preview (or the start of the stroke): a stroke that becomes long enough to be a
+        // swipe gets its first word at once
         if (previewEnabled && !previewBusy && timeMs - lastPreviewAt >= PREVIEW_INTERVAL_MS) {
+            val l = layout ?: return
+            if (!buffer.mayBeSwipe(l)) return
             lastPreviewAt = timeMs
-            previewNow()
+            previewNow(l)
         }
     }
 
@@ -209,20 +213,22 @@ class SwipeTypingController(
         val lang = languageId
         val gen = generation
         val allCaps = capsLock && shifted
-        val n = ++finalsSent
+        // counted only where the next stroke may read the context (see askPrior); otherwise an empty result posts nothing
+        val track = contextAllowed
+        val n = if (track) ++finalsSent else 0
         val ok = submit { w ->
             var result: List<String> = emptyList()
             try {
                 result = decodeJob(w, stroke, l, lang, shifted, allCaps, prior)
             } finally {
                 val words = result
-                deliver(Runnable {
+                if (track || words.isNotEmpty()) deliver(Runnable {
                     if (n > finalsBack) finalsBack = n
                     if (words.isNotEmpty() && gen == generation) output?.onSwipeWords(words)
                 })
             }
         }
-        if (!ok) finalsBack = finalsSent
+        if (!ok && track) finalsBack = finalsSent
         return ok
     }
 
@@ -270,10 +276,9 @@ class SwipeTypingController(
      * Decodes the stroke so far in the background and shows its best word above the finger (one decode at a time). Nothing is
      * copied or allocated until the stroke is long enough to be a swipe: a key held down costs nothing.
      */
-    private fun previewNow() {
-        val l = layout ?: return
+    private fun previewNow(l: SwipeLayout) {
         val show = preview ?: return
-        if (buffer.size < SwipeEngine.MIN_POINTS || buffer.isTap(l) || !isEnabled()) return
+        if (!isEnabled()) return
         val stroke = buffer.snapshot()
         val prior = priorOfStroke()
         val lang = languageId

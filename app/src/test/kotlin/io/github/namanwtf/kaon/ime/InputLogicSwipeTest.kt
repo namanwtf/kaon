@@ -176,6 +176,7 @@ class InputLogicSwipeTest {
 
     @Test
     fun theContextOfASwipeIsReadWithoutAskingTheAppAgain() {
+        logic.keepSwipeContext = true // swipe typing with the sentence context on
         start()
         type("we are ")
         val calls = ed.textBeforeCalls
@@ -185,6 +186,26 @@ class InputLogicSwipeTest {
         val after = ed.textBeforeCalls
         assertEquals("here", logic.swipeContextWord())
         assertEquals(after, ed.textBeforeCalls)
+    }
+
+    @Test
+    fun withSwipeTypingOffTheContextIsStillRightWhenAsked() {
+        logic.keepSwipeContext = false // nothing kept per key
+        start()
+        type("we are ")
+        assertEquals("are", logic.swipeContextWord())
+    }
+
+    @Test
+    fun tappingTheSwipedWordItselfChangesNothing() {
+        start()
+        type("so ")
+        logic.onSwipeWords(listOf("hello", "hells"))
+        val committed = provider.committed.size
+        logic.onCandidate(0)
+        assertEquals("so hello |", ed.dump())
+        assertTrue(provider.replaced.isEmpty())
+        assertEquals(committed, provider.committed.size)
     }
 
     @Test

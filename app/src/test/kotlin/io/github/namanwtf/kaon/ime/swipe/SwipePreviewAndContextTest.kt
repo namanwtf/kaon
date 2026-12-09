@@ -139,6 +139,23 @@ class SwipePreviewAndContextTest {
     }
 
     @Test
+    fun theFirstWordShowsAsSoonAsTheStrokeIsLongEnough() {
+        ctl.previewEnabled = true
+        val (x0, y0) = SwipeTestSupport.centre(geo, 'g')
+        val (x1, _) = SwipeTestSupport.centre(geo, 'k')
+        ctl.onStrokeStart(x0, y0, 0, false, false)
+        // the finger rests for 200 ms (a tap so far: nothing decoded), then moves three keys in 50 ms
+        for (i in 1..20) ctl.onStrokePoint(x0, y0, i * 10L)
+        settle()
+        val before = decodes.get()
+        for (i in 1..10) ctl.onStrokePoint(x0 + (x1 - x0) * i / 10f, y0, 200 + i * 5L)
+        settle()
+        assertTrue(decodes.get() > before, "the stroke so far is decoded once it is a swipe, without waiting another interval")
+        assertTrue(shown.any { it != null })
+        ctl.onStrokeCancel()
+    }
+
+    @Test
     fun aPreviewThatHasNotStartedWhenTheFingerLiftsIsSkipped() {
         ctl.previewEnabled = true
         // the worker is busy: the previews of this stroke wait behind it

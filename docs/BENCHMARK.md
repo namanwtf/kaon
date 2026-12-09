@@ -260,9 +260,9 @@ All 35 shipped dictionaries: parse median 1.4 ms (max 2.4), ready (parse, engine
   English words that were wrong without it and took first place from 5 and 8; Hinglish 8 / 0 and 17 / 1. The bonus grows
   only with how often a word follows the previous one (never with how rare the word is), so it cannot turn a user's own
   habit around: with "going to" written six times and "going too" once, "to" stays first on all 40 strokes (before this
-  fix the context put "too" first on all 40; "one of" / "one off" the same). It is capped low, so it decides near-ties
-  only: a word much rarer than its rival ("too" after six "going too", "off" after "turn") is not lifted over it by the
-  context (0 of 40); the bar offers the other word, and replacing a swiped word from the bar takes back the pair it taught.
+  fix the context put "too" first on all 40; "one of" / "one off" the same). It is capped low (every follower seen after the word at least about 2 % of the time gets the same bonus), so it
+  decides near-ties only: a word much rarer than its rival ("too" after six "going too", "off" after "turn") is not lifted over it by the
+  context (0 of 40); the bar offers the other word, and replacing a swiped word from the bar takes back what the swipe taught.
   Decode time with and without context is the same within noise and building the context costs about 0.05 ms per stroke at
   p95. These are synthetic strokes; on strokes drawn by people the gain is not measured yet (see "Swipe: strokes drawn by
   people").

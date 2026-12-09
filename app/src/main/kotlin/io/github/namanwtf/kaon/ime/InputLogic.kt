@@ -210,6 +210,12 @@ class InputLogic(
 
     /** The words before the caret as the last suggestion refresh read them, with no word being typed, and where the caret was. */
     private var contextWords: List<String>? = null
+
+    /**
+     * Keep the words before the cursor of each suggestion refresh for [swipeContextWord] (set by the service while swipe typing
+     * with the sentence context is on); off, a refresh does nothing for it.
+     */
+    var keepSwipeContext = false
     private var contextAt = -1
 
     /**
@@ -728,10 +734,7 @@ class InputLogic(
             spaceAutoInserted = true
             pendingSpaceAfter = null
             lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
-            if (learns) {
-                provider.onWordCommitted(best, previous, languageId)
-                provider.onWordSwiped(best, languageId)
-            }
+            if (learns) provider.onSwipeWordCommitted(best, previous, languageId)
             counter?.wordSwiped(best)
             candidates = words.take(SLOTS).mapIndexed { i, w ->
                 Candidate(w, if (i == 0) CandidateKind.TYPED else CandidateKind.CORRECTION)
@@ -764,6 +767,7 @@ class InputLogic(
     private fun replaceSwipeWord(ed: TextEditor, cand: Candidate): Boolean {
         val sw = lastSwipe ?: return false
         if (composing.isNotEmpty()) return false
+        if (cand.text == sw.word) return true // the swiped word itself: nothing to replace, nothing to learn again
         val tail = sw.word + " "
         if (ed.textBefore(tail.length).toString() != tail) {
             lastSwipe = null
@@ -779,9 +783,8 @@ class InputLogic(
             lastSpaceAt = NEVER
             if (learns) {
                 val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
-                provider.onSwipeWordReplaced(sw.word, previous, languageId) // the pair the swipe taught was not meant
-                provider.onWordCommitted(cand.text, previous, languageId)
-                provider.onWordSwiped(cand.text, languageId)
+                provider.onSwipeWordReplaced(sw.word, previous, languageId) // what the swipe taught was not meant
+                provider.onSwipeWordCommitted(cand.text, previous, languageId)
             }
         }
         previousWordsCache = null
@@ -1671,6 +1674,7 @@ class InputLogic(
      */
     private fun refreshSuggestions(keepStrip: Boolean = false) {
         val ed = editor
+        if (contextWords != null) contextWords = null // whatever this refresh reads (or not), the old words are stale
         // learned email addresses, phone numbers and addresses where the field asks for one: they take the strip
         val mine = if (ed != null && !keepStrip) personal?.offers(ed) else null
         if (mine != null && config.suggestions) {
@@ -1702,7 +1706,7 @@ class InputLogic(
             composingBeforeWord = typed.isNotEmpty() && config.emojiContext && TextUtil.startsWithWordChar(ed.textAfter(1))
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
-        if (typed.isEmpty()) {
+        if (typed.isEmpty() && keepSwipeContext) {
             contextWords = previous
             contextAt = if (ed.expectedSelection(probe) && probe[0] == probe[1]) probe[0] else -1
         }

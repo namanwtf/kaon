@@ -26,7 +26,7 @@ class SwipeContextSource(
         val followers = if (prev == null) dict.sentenceStarters() else dict.followersOf(prev)
         val user = store?.dictionaryNow(KdicDictionaries.languageOf(languageId))
         // every learned follower of the word: the share of each is over all of them
-        val userPairs = user?.followersOf(prev.orEmpty(), Int.MAX_VALUE).orEmpty()
+        val userPairs = user?.followerWeights(prev.orEmpty()).orEmpty()
         return SwipeContextPrior.fromPairs(followers.map { it.word to it.probability }, userPairs, user?.locale ?: dict.locale, params)
     }
 

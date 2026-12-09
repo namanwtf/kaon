@@ -93,7 +93,12 @@ class SwipePriorTest {
         assertEquals(0.9, both.probability("there"), 1e-6)
     }
 
-    /** "going to" six times and "going too" once: the context must not put "too" ahead (it did with the unigram ratio). */
+    /**
+     * "going to" six times and "going too" once: the context must not put "too" ahead. The decoder alone already puts "to"
+     * first (it is far more frequent); what is checked is that the context changes nothing here, where the first version
+     * (a ratio to the word's unigram, which favoured rare words) put "too" first on all 40 strokes. Both bonuses may be at the
+     * cap (a tie); the probability decides which is larger.
+     */
     @Test
     fun theUsersPreferenceIsNeverTurnedAround() {
         val dict = loadDictionary()
@@ -105,15 +110,19 @@ class SwipePriorTest {
             Quad("one", listOf("of" to 5f, "off" to 1f), "of", "of"),
         )) {
             val prior = nn(SwipeContextPrior.fromPairs(dict.followersOf(prev).map { it.word to it.probability }, user, dict.locale))
-            assertTrue(prior.bonus(expect, 0) >= prior.bonus(if (expect == "to") "too" else "off", 0))
+            val other = if (expect == "to") "too" else "off"
+            assertTrue(prior.probability(expect) > prior.probability(other))
+            assertTrue("no reversal (a tie at the cap is allowed)", prior.bonus(expect, 0) >= prior.bonus(other, 0))
             val gen = SyntheticSwipes(layout, 41L, 0.18, 0.0)
             var right = 0
+            var without = 0
             repeat(40) {
                 val t = gen.generate(path)!!
-                val got = engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3, prior)
-                if (got.first().surface == expect) right++
+                if (engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3, prior).first().surface == expect) right++
+                if (engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3).first().surface == expect) without++
             }
-            assertTrue("$prev $expect first $right of 40", right >= 36)
+            assertTrue("$prev $expect first $without of 40 without context", without >= 36)
+            assertEquals("$prev: the context takes no stroke from $expect", without, right)
         }
         // the dictionary alone: after "turn" the pair says "off"
         val turn = nn(SwipeContextPrior.fromPairs(dict.followersOf("turn").map { it.word to it.probability }, emptyList(), dict.locale))

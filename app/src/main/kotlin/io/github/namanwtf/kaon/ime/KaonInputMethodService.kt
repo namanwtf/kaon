@@ -556,6 +556,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.previewEnabled = prefs.swipePreview
         // what was learned is not used where nothing may be learned (incognito, incognito forced, no personalised learning)
         swipe.contextAllowed = prefs.swipeContext && !logic.incognito && !profile.noSuggestions
+        logic.keepSwipeContext = swipe.allowed && swipe.contextAllowed // with swipe typing off, no work per key for it
     }
 
     private fun refreshLayout() {

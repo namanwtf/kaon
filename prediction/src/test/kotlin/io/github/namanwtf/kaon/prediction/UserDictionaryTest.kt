@@ -114,32 +114,70 @@ class UserDictionaryTest {
         assertEquals(3, u.bigramTotal)
     }
 
-    @Test fun aPairCanBeTakenBack() {
+    /** What a swipe commits learns, then the swipe is replaced: [UserDictionary.takeBack] puts back exactly what it changed. */
+    private fun swipe(u: UserDictionary, previous: String, word: String, known: Boolean = true): UserDictionary.Receipt {
+        val r = u.receipt(word, previous)
+        u.learnTypedWord(word, known)
+        u.learnBigram(previous, word, true, true)
+        u.confirm(word)
+        return r
+    }
+
+    @Test fun aPairSeenOnceStaysPendingWhenTheSwipeThatKeptItIsTakenBack() {
         val u = dict()
-        // seen once (not kept yet): taking it back leaves nothing to keep after a second sighting
-        u.learnBigram("going", "too", true, true)
-        assertTrue(u.unlearnBigram("going", "too"))
-        u.learnBigram("going", "too", true, true)
-        assertTrue(u.followersOf("going").isEmpty())
-        // kept: each take-back removes one use, and the pair goes when too little is left
-        repeat(3) { u.learnBigram("going", "to", true, true) }
-        assertEquals(3f, u.followersOf("going").single().second)
-        assertTrue(u.unlearnBigram("Going", "TO"))
-        assertEquals(2f, u.followersOf("going").single().second)
-        assertTrue(u.unlearnBigram("going", "to"))
-        assertTrue(u.unlearnBigram("going", "to"))
+        u.learnBigram("going", "too", true, true) // seen once: pending
+        val r = swipe(u, "going", "too")
+        assertEquals(listOf("too" to 2f), u.followersOf("going"), "the swipe's sighting kept it")
+        assertTrue(u.takeBack(r))
         assertTrue(u.followersOf("going").isEmpty())
         assertEquals(0, u.bigramTotal)
-        assertFalse(u.unlearnBigram("going", "to"), "nothing left to take back")
-        // never while learning is off
-        repeat(3) { u.learnBigram("one", "of", true, true) }
+        u.learnBigram("going", "too", true, true) // the user's own sighting is still counted
+        assertEquals(listOf("too" to 2f), u.followersOf("going"))
+    }
+
+    @Test fun takingBackAtTheWeightCapRemovesOnlyWhatWasAdded() {
+        val u = dict(UserDictionary.Config(maxWeight = 4f))
+        repeat(6) { u.learnBigram("one", "of", true, true) }
+        assertEquals(4f, u.followersOf("one").single().second)
+        val r = swipe(u, "one", "of")
+        assertEquals(4f, u.followersOf("one").single().second)
+        assertTrue(u.takeBack(r))
+        assertEquals(4f, u.followersOf("one").single().second, "the swipe added nothing at the cap, so nothing goes")
+    }
+
+    @Test fun aLearnedWordIsNoLongerConfirmedAndLosesTheSwipesUse() {
+        val u = dict()
+        repeat(2) { u.learnTypedWord("kaonic", false) }
+        val before = String(u.serialize())
+        val r = swipe(u, "the", "kaonic", known = false)
+        assertTrue(String(u.serialize()) != before)
+        assertTrue(u.takeBack(r))
+        assertEquals(before, String(u.serialize()))
+        assertTrue(u.retractSighting("kaonic", name = false), "not shielded as a confirmed word")
+    }
+
+    @Test fun aWordTheSwipeMadeIsForgottenAgain() {
+        val u = dict()
+        u.learnTypedWord("kaonic", false) // seen once
+        val r = swipe(u, "", "kaonic", known = false)
+        assertTrue(u.isLearnedWord("kaonic"))
+        assertTrue(u.takeBack(r))
+        assertFalse(u.isLearnedWord("kaonic"))
+        u.learnTypedWord("kaonic", false) // the user's own sighting still counts
+        assertTrue(u.isLearnedWord("kaonic"))
+    }
+
+    @Test fun nothingIsTakenBackWhileLearningIsOff() {
+        val u = dict()
+        u.learnBigram("one", "of", true, true)
+        val r = swipe(u, "one", "of")
         u.learningEnabled = false
-        assertFalse(u.unlearnBigram("one", "of"))
+        assertFalse(u.takeBack(r))
         u.learningEnabled = true
         assertEquals(listOf("of"), u.followersOf("one").map { it.first })
     }
 
-        @Test fun incognitoDisablesAllLearning() {
+    @Test fun incognitoDisablesAllLearning() {
         val u = UserDictionary(learningEnabled = false) { day }
         repeat(5) {
             u.learnTypedWord("secretword", false)

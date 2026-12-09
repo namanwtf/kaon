@@ -278,35 +278,86 @@ class UserDictionary(
     }
 
     /**
-     * Takes back one [learnBigram] of [previousIn] then [nextIn] (a swiped word the user replaced from the bar was not meant):
-     * a pair not kept yet loses that sighting; a kept one loses one use and goes once it falls below [Config.minWeight].
-     * Returns true when something changed. Only while [learningEnabled].
+     * What learning one committed word may change, recorded before it is learned, so that [takeBack] can put it back exactly
+     * (a swiped word the user then replaced from the bar was not meant). Opaque; memory only.
+     */
+    class Receipt internal constructor(internal val restore: () -> Unit)
+
+    /**
+     * Records the state that [learnTypedWord] / [learnPick] / [confirm] of [wordIn] and [learnBigram] / [learnNameAfter] of
+     * [previousIn] then [wordIn] may change: the word (its weight, uses, case votes, whether it was chosen, or that it was only
+     * pending or not there), its last sighting, the pair (kept or pending) and the name context of [previousIn]. Call it right
+     * before learning the word; [previousIn] null when no pair is learned (a cut word), "" for the start of a sentence.
+     * [takeBack] restores exactly that, so a pair seen once before stays pending, a weight at [Config.maxWeight] loses only what
+     * was really added, and a word confirmed by the swipe goes back to unconfirmed.
      */
     @Synchronized
-    fun unlearnBigram(previousIn: String, nextIn: String): Boolean {
+    fun receipt(wordIn: String, previousIn: String?): Receipt {
+        val key = lower(nfc(wordIn))
+        val word = words[key]?.let { copyOf(it) }
+        val wordEntry = words[key]
+        val pend = pending[key]?.let { copyOf(it) }
+        val sighting = sightings[key]
+        val a = previousIn?.let { lower(nfc(it)) }
+        val pairKey = a?.let { it + '\u0000' + key }
+        val pair = a?.let { bigrams[it]?.get(key) }?.let { copyOf(it) }
+        val pendPair = pairKey?.let { pendingBigrams[it] }?.let { copyOf(it) }
+        val names = a?.let { nameContexts[it] }?.let { NameContext(it.names, it.total, it.lastDay) }
+        return Receipt {
+            // the word
+            val now = words[key]
+            if (word == null) {
+                if (now != null) {
+                    words.remove(key)
+                    wordsVersion = VERSIONS.incrementAndGet()
+                }
+            } else if (now != null && now === wordEntry) {
+                setFrom(now, word)
+            } else {
+                words[key] = word
+                wordsVersion = VERSIONS.incrementAndGet()
+            }
+            if (pend == null) pending.remove(key) else pending[key] = pend
+            if (sighting == null) sightings.remove(key) else sightings[key] = sighting
+            if (a != null && pairKey != null) {
+                // the pair
+                val m = bigrams[a]
+                if (pair == null) {
+                    if (m?.remove(key) != null) {
+                        if (m.isEmpty()) bigrams.remove(a)
+                        recount()
+                    }
+                } else {
+                    val cur = m?.get(key)
+                    if (cur != null) setFrom(cur, pair) else {
+                        bigrams.getOrPut(a) { HashMap() }[key] = pair
+                        recount()
+                    }
+                }
+                if (pendPair == null) pendingBigrams.remove(pairKey) else pendingBigrams[pairKey] = pendPair
+                if (names == null) nameContexts.remove(a) else nameContexts[a] = names
+            }
+        }
+    }
+
+    /** Puts back what [receipt] recorded. Returns false while learning is off (then nothing was learned either). */
+    @Synchronized
+    fun takeBack(receipt: Receipt): Boolean {
         if (!learningEnabled) return false
-        val a = lower(nfc(previousIn))
-        val b = lower(nfc(nextIn))
-        val key = a + '\u0000' + b
-        val p = pendingBigrams[key]
-        if (p != null) {
-            p.count--
-            if (p.count <= 0) pendingBigrams.remove(key)
-            return true
-        }
-        val m = bigrams[a] ?: return false
-        val e = m[b] ?: return false
-        val today = clock()
-        val w = effective(e, today) - 1f
-        if (w < config.minWeight) {
-            m.remove(b)
-            if (m.isEmpty()) bigrams.remove(a)
-            recount()
-        } else {
-            e.weight = w
-            e.lastDay = today
-        }
+        receipt.restore()
         return true
+    }
+
+    private fun copyOf(e: Entry) = Entry(e.weight, e.lastDay, e.inDictionary, e.form, e.caps, e.uses, e.chosen)
+    private fun copyOf(p: Pending) = Pending(p.count, p.lastDay).also { it.form = p.form }
+    private fun setFrom(e: Entry, from: Entry) {
+        e.weight = from.weight
+        e.lastDay = from.lastDay
+        e.inDictionary = from.inDictionary
+        e.form = from.form
+        e.caps = from.caps
+        e.uses = from.uses
+        e.chosen = from.chosen
     }
 
     /**
@@ -845,6 +896,22 @@ class UserDictionary(
             .filter { it.second >= config.minWeight }
             .sortedByDescending { it.second }
             .take(limit)
+    }
+
+    /**
+     * Every word the user typed after [previous] with its weight (>= minWeight), in no order: one pass, nothing sorted (the
+     * swipe's sentence context needs each word's share of all of them, not a ranking).
+     */
+    @Synchronized
+    fun followerWeights(previous: String): List<Pair<String, Float>> {
+        val m = bigrams[lower(previous)] ?: return emptyList()
+        val today = clock()
+        val out = ArrayList<Pair<String, Float>>(m.size)
+        for ((w, e) in m) {
+            val v = effective(e, today)
+            if (v >= config.minWeight) out += w to v
+        }
+        return out
     }
 
     /** The learned words (not in the main dictionaries) with their spelling and frequency, strongest first (for swipe typing). */

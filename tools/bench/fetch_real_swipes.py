@@ -16,6 +16,7 @@ This is a developer tool: run it by hand. It is not part of the build, the tests
 
 import argparse
 import gzip
+import http.client
 import json
 import os
 import sys
@@ -52,13 +53,18 @@ def fetch(split, offset, length):
                 # the very first request: no network (or no route to the host) is said at once, not after a minute of retries
                 raise FetchError(f"cannot reach {API}: {e.reason}. This tool needs network access.") from e
             err = e
-        except (TimeoutError, OSError, ValueError) as e:  # a hiccup or a cut-off answer: wait and try again
+        except (TimeoutError, OSError, ValueError, http.client.HTTPException) as e:
+            # a hiccup or a cut-off answer (IncompleteRead): wait and try again
             err = e
         if attempt == TRIES - 1:
             raise FetchError(f"giving up at row {offset} after {TRIES} tries: {err}")
         print(f"retry after {err}", file=sys.stderr)
         time.sleep(5 * (attempt + 1))
     return None
+
+
+def kept_note(out):
+    return " (the earlier file is kept)" if os.path.exists(out) else ""
 
 
 def main():
@@ -84,13 +90,15 @@ def main():
                 print(f"{n} rows", file=sys.stderr)
         if n == 0:
             raise FetchError(f"no rows came back for split '{a.split}'")
-    except (FetchError, KeyboardInterrupt) as e:
-        # nothing half-written is left behind, and a good file from an earlier run is kept as it is
+        os.replace(part, out)
+    except FetchError as e:
+        sys.exit(f"fetch_real_swipes: {e}{kept_note(out)}")
+    except KeyboardInterrupt:
+        sys.exit(f"fetch_real_swipes: interrupted{kept_note(out)}")
+    finally:
+        # whatever happened, nothing half-written is left behind (a good file from an earlier run is only ever replaced whole)
         if os.path.exists(part):
             os.remove(part)
-        kept = " (the earlier file is kept)" if os.path.exists(out) else ""
-        sys.exit(f"fetch_real_swipes: {e or 'interrupted'}{kept}")
-    os.replace(part, out)
     print(f"wrote {n} rows of {DATASET} ({CONFIG}, {a.split}) to {out}")
     print(f"run: KAON_SWIPE_REAL={out} ./gradlew :swipe:test --tests '*RealTraceBench*' -i")
 

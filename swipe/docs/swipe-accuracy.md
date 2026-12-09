@@ -212,6 +212,12 @@ grid weight 0.25-4, scale 1-1000, cap 0.25-5). Without context: top-1 91.90 % an
 (5 fixed / 1 broken) and 90.28 % (8 / 0). Neighbours: cap 0.25 fixed fewer (2 / 0, 4 / 0), cap 0.75 broke more (5 / 3,
 8 / 3), cap 1.5 broke as many as it fixed (6 / 7, 9 / 6). Several weight and scale pairs on the same curve tie.
 
+What this means in practice: the bonus reaches its cap at `P(w | previous)` = (e^0.5 - 1) / 30, about 2 %, so every word
+that follows the previous word at least that often gets the same bonus, and only rare followers get less. The context
+settles near-ties between a word that fits the sentence and one that does not; it does not say how much more likely one
+follower is than another. "No reversal" holds as "never less": two likely followers tie, and the decoder's own order (shape
+and frequency) decides between them.
+
 Held-out sentences (the bench's text, never used for tuning), each word swiped in order, the same strokes with and without:
 
 | | en top-1 | en top-3 | Hinglish top-1 | Hinglish top-3 |
@@ -236,9 +242,14 @@ first without / with the context):
 The first two are the cases the first version got wrong (0 of 40 with it). The last two show the limit of a low cap: a
 word much rarer than the word sharing its stroke is not lifted over it by the context; the bar offers it.
 
-When the user replaces a swiped word from the bar, the pair the swipe taught (previous word, swiped word) is taken back
-(`UserDictionary.unlearnBigram`) and the right one learned, so a wrong swipe does not teach the context the wrong habit (a
-fix, with or without the setting; never in incognito or fields that ask for no learning).
+When the user replaces a swiped word from the bar, what learning the swiped word changed is put back exactly and the right
+word is learned, so a wrong swipe does not teach the context (or the swipe lexicon) the wrong habit. Before the swiped word
+is learned, `UserDictionary.receipt` records the state it may change: the word (weight, uses, case votes, whether it was
+confirmed as one the user means, or that it was only pending or not learned), its last sighting, the pair with the previous
+word (kept or pending) and that word's name context; `takeBack` restores it. So a pair seen once before stays pending (not
+kept at weight 1), a weight at the cap loses nothing it did not gain, and a learned word the swipe confirmed is
+unconfirmed again (it can still be taken back as a slip). Tapping the swiped word itself changes nothing. A fix, with or
+without the setting; never in incognito or fields that ask for no learning.
 
 Where it does not run: in incognito (the switch or the field's own flag), in fields that ask for no personalised learning,
 and in fields without suggestions, the context is not read at all (`SwipeTypingController.contextAllowed`); the stroke is

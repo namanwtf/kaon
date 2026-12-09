@@ -110,9 +110,20 @@ interface SuggestionProvider {
     fun onWordSwiped(word: String, languageId: String) {}
 
     /**
+     * A swiped word [word] (the swipe's best, or an alternative tapped in its place) is committed after [previousWord]: learned
+     * as [onWordCommitted] then [onWordSwiped] learn it. A provider that learns records what that changes, so that
+     * [onSwipeWordReplaced] can take it back.
+     */
+    fun onSwipeWordCommitted(word: String, previousWord: String?, languageId: String) {
+        onWordCommitted(word, previousWord, languageId)
+        onWordSwiped(word, languageId)
+    }
+
+    /**
      * The swiped word [swiped], which followed [previousWord], was replaced from the strip by another (the swipe picked the
-     * wrong one): the word pair learned for it is taken back, so a mistake does not teach the next swipe. The replacement
-     * is learned through [onWordCommitted] as usual. Only called where words are learned.
+     * wrong one): what [onSwipeWordCommitted] learned for it is taken back exactly (its use, its word pair, whether it was
+     * confirmed), so a mistake does not teach the next swipe. The replacement is learned through [onSwipeWordCommitted]. Only
+     * called where words are learned.
      */
     fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) {}
 

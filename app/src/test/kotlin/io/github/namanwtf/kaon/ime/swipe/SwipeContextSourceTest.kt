@@ -3,7 +3,9 @@ package io.github.namanwtf.kaon.ime.swipe
 import io.github.namanwtf.kaon.ime.PredictionTestSupport
 import io.github.namanwtf.kaon.ime.UserDictionaryStore
 import kotlin.test.Test
+import io.github.namanwtf.kaon.swipe.SwipeContextPrior
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -55,18 +57,33 @@ class SwipeContextSourceTest {
         return store
     }
 
+    /**
+     * The user's habits are never turned around: the word written more often after the previous one has the larger
+     * probability, and never a smaller bonus. Both can be at the cap (every follower above about 2 % is): a tie, which leaves
+     * the decoder's own order, is allowed; a reversal is not.
+     */
     @Test
-    fun whatTheUserWritesMostAfterAWordGetsTheLargestBonus() {
+    fun whatTheUserWritesMoreOftenAfterAWordIsNeverPutBehind() {
         val dict = assertNotNull(dicts.get("en_qwerty"))
-        // "going to" six times and "going too" once: "to" must not lose to "too"
-        val going = assertNotNull(SwipeContextSource(dicts, storeWith(Triple("going", "to", 6), Triple("going", "too", 1))).priorFor("en_qwerty", "going"))
-        assertTrue(going.bonus("to", dict.frequency("to")) >= going.bonus("too", dict.frequency("too")))
-        // "one of" five times and "one off" once
-        val one = assertNotNull(SwipeContextSource(dicts, storeWith(Triple("one", "of", 5), Triple("one", "off", 1))).priorFor("en_qwerty", "One"))
-        assertTrue(one.bonus("of", dict.frequency("of")) >= one.bonus("off", dict.frequency("off")))
-        // and the other way round: what the user writes more often wins the tie
-        val too = assertNotNull(SwipeContextSource(dicts, storeWith(Triple("going", "too", 6), Triple("going", "to", 1))).priorFor("en_qwerty", "going"))
-        assertTrue(too.bonus("too", dict.frequency("too")) >= too.bonus("to", dict.frequency("to")))
+        fun check(store: UserDictionaryStore, previous: String, more: String, less: String) {
+            val prior = assertIs<SwipeContextPrior>(SwipeContextSource(dicts, store).priorFor("en_qwerty", previous))
+            assertTrue(prior.probability(more) > prior.probability(less), "$previous: P($more) > P($less)")
+            assertTrue(prior.bonus(more, dict.frequency(more)) >= prior.bonus(less, dict.frequency(less)), "$previous: $less not ahead of $more")
+        }
+        // "going to" six times and "going too" once ("too" was put ahead by the first version of the context)
+        check(storeWith(Triple("going", "to", 6), Triple("going", "too", 1)), "going", "to", "too")
+        check(storeWith(Triple("one", "of", 5), Triple("one", "off", 1)), "One", "of", "off")
+        // and the other way round
+        check(storeWith(Triple("going", "too", 6), Triple("going", "to", 1)), "going", "too", "to")
+    }
+
+    @Test
+    fun theUsersShareIsOverAllTheirUsesOfThePreviousWord() {
+        // ten followers of "zorblax" used twice each and one used four times: its share is 4 / 24, not a share of the top 8
+        val ten = listOf("apple", "bread", "chair", "dance", "eagle", "fable", "grape", "house", "igloo", "jelly")
+        val pairs = ten.map { Triple("zorblax", it, 2) } + Triple("zorblax", "quibble", 4)
+        val prior = assertIs<SwipeContextPrior>(SwipeContextSource(dicts, storeWith(*pairs.toTypedArray())).priorFor("en_qwerty", "zorblax"))
+        assertEquals(4.0 / 24.0, prior.probability("quibble"), 1e-6)
     }
 
     @Test
