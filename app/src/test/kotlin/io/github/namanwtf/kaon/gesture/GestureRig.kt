@@ -50,6 +50,9 @@ class Events : KeyboardListener, GestureHost, SwipeTypingHost {
     override fun onTrackpadStart() { log += "trackStart" }
     override fun onTrackpadMove(columns: Int, rows: Int) { log += "track:$columns,$rows"; moves += columns to rows }
     override fun onTrackpadEnd() { log += "trackEnd" }
+    override fun onTrackpadSelect() { log += "trackSelect" }
+    var selectAllowed = true
+    override fun trackpadSelectAllowed(): Boolean = selectAllowed
     val moves = ArrayList<Pair<Int, Int>>()
 
     // slide left from backspace: each unit stands for a 4-char word, the text holds [slideWords] of them
@@ -310,6 +313,13 @@ class GestureRig(
     }
 
     companion object {
+        /** The gesture switches of a new user in a plain text field (the settings' defaults). */
+        val SHIPPED: GestureConfig
+            get() = GestureConfig.from(
+                io.github.namanwtf.kaon.settings.KaonPrefs(io.github.namanwtf.kaon.settings.FakeSharedPreferences()),
+                io.github.namanwtf.kaon.ime.InputProfile.from(android.text.InputType.TYPE_CLASS_TEXT, 0, null, 0),
+            )
+
         val ALL_ON = GestureConfig(
             flickUp = true, hints = true, flickDown = true, swipeLeftDelete = true,
             swipeRightUndo = false, spaceTrackpad = true, longPressTrackpad = false,

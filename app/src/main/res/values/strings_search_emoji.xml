@@ -7,4 +7,6 @@
     <string name="ui_kw_emoji_clear">recent emoji, emoji history, forget emoji, skin tone, clear, delete, privacy</string>
     <string name="ui_kw_emoji_key">emoji key, smiley key, bottom row, emoji button, key next to comma</string>
     <string name="ui_kw_comma_settings">comma key, long press, hold comma, settings shortcut, gear</string>
+    <string name="ui_kw_toolbar_classic">toolbar, old toolbar, emoji and settings only, classic, simple, 0.1.13</string>
+    <string name="ui_kw_toolbar_items">toolbar, buttons, edit, editing keys, undo, redo, paste, one-handed, incognito, order, customise, customize, quick actions</string>
 </resources>

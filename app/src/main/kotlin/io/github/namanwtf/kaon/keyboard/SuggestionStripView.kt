@@ -30,8 +30,15 @@ import io.github.namanwtf.kaon.keyboard.theme.KeyboardThemes
  */
 class VoiceStripStatus(val text: String, val transcript: Boolean, val actionLabel: String? = null)
 
-/** One button of the toolbar: an [id] its owner understands, the [label] of its pill and its [iconRes] (a vector drawable, tinted). */
-class ToolbarItem(val id: Int, val label: String, val iconRes: Int)
+/**
+ * One button of the toolbar: an [id] its owner understands, the [label] of its pill and its [iconRes] (a vector drawable, tinted).
+ * A button that has nothing to do now is not [enabled] (drawn faint, a tap does nothing); a switch has [checked] (on: drawn in
+ * the accent colour), null for a plain button.
+ */
+class ToolbarItem(val id: Int, val label: String, val iconRes: Int, val enabled: Boolean = true, val checked: Boolean? = null) {
+    internal fun sameButton(o: ToolbarItem) = id == o.id && label == o.label && iconRes == o.iconRes
+    internal fun sameState(o: ToolbarItem) = enabled == o.enabled && checked == o.checked
+}
 
 /**
  * What the strip shows while the user searches emoji: the [query] typed so far and the [results] to tap (what is drawn and
@@ -107,7 +114,16 @@ class SuggestionStripView(context: Context) : View(context) {
      */
     var toolbarItems: List<ToolbarItem> = emptyList()
         set(value) {
+            val old = field
             field = value
+            if (value.size == old.size && value.indices.all { value[it].sameButton(old[it]) }) {
+                // the same buttons: only what they show (enabled, on or off) may have changed
+                if (!value.indices.all { value[it].sameState(old[it]) }) {
+                    invalidate()
+                    a11y.invalidateRoot()
+                }
+                return
+            }
             toolbarIcons = value.map { ContextCompat.getDrawable(context, it.iconRes)!!.mutate().also { d -> d.setTint(theme.specialKeyText) } }
             pressedTarget = TARGET_NONE
             relayoutAll()
@@ -395,8 +411,19 @@ class SuggestionStripView(context: Context) : View(context) {
                 }
                 id >= ID_PILLS -> {
                     val i = id - ID_PILLS
-                    node.contentDescription = toolbarItems.getOrNull(i)?.label ?: ""
+                    val item = toolbarItems.getOrNull(i)
+                    node.contentDescription = item?.label ?: ""
                     pillHit.getOrNull(i)?.let { setBounds(node, it) }
+                    if (item != null && !item.enabled) {
+                        node.isEnabled = false
+                        node.isClickable = false
+                        node.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
+                    }
+                    if (item?.checked != null) {
+                        node.className = "android.widget.ToggleButton"
+                        node.isCheckable = true
+                        node.isChecked = item.checked
+                    }
                 }
                 else -> {
                     val c = candidates.getOrNull(id)
@@ -439,7 +466,7 @@ class SuggestionStripView(context: Context) : View(context) {
                     if (id - ID_EMOJI >= emojiVisible) return false
                     onEmojiSuggestion?.invoke(id - ID_EMOJI)
                 }
-                id >= ID_PILLS -> toolbarItems.getOrNull(id - ID_PILLS)?.let { onToolbarItem?.invoke(it.id) } ?: return false
+                id >= ID_PILLS -> toolbarItems.getOrNull(id - ID_PILLS)?.takeIf { it.enabled }?.let { onToolbarItem?.invoke(it.id) } ?: return false
                 else -> {
                     if (candidates.getOrNull(id) == null) return false
                     onCandidateClick?.invoke(id)
@@ -925,18 +952,31 @@ class SuggestionStripView(context: Context) : View(context) {
         val icon = 18f * density
         for (i in toolbarItems.indices) {
             val r = pillRects[i]
-            paint.color = if (pressedTarget == TARGET_PILL + i) theme.specialKeyFillPressed else theme.specialKeyFill
+            val item = toolbarItems[i]
+            val on = item.checked == true
+            val down = pressedTarget == TARGET_PILL + i && item.enabled
+            paint.color = when {
+                on -> if (down) theme.accentKeyFillPressed else theme.accentKeyFill
+                down -> theme.specialKeyFillPressed
+                else -> theme.specialKeyFill
+            }
             canvas.drawRoundRect(r, r.height() / 2f, r.height() / 2f, paint)
+            val ink = if (on) theme.accentKeyText else theme.specialKeyText
+            val alpha = if (item.enabled) 255 else DISABLED_ALPHA
             val d = toolbarIcons[i]
+            d.setTint(ink)
+            d.alpha = alpha
             val iconCx = if (pillTextVisible) r.left + 14f * density + icon / 2f else r.centerX()
             d.setBounds((iconCx - icon / 2f).toInt(), (r.centerY() - icon / 2f).toInt(), (iconCx + icon / 2f).toInt(), (r.centerY() + icon / 2f).toInt())
             d.draw(canvas)
             if (pillTextVisible) {
-                paint.color = theme.specialKeyText
+                paint.color = ink
+                paint.alpha = alpha
                 paint.textAlign = Paint.Align.LEFT
                 paint.getFontMetrics(fm)
                 canvas.drawText(toolbarItems[i].label, r.left + 14f * density + icon + 6f * density, r.centerY() - (fm.ascent + fm.descent) / 2f, paint)
                 paint.textAlign = Paint.Align.CENTER
+                paint.alpha = 255
             }
         }
     }
@@ -1122,7 +1162,7 @@ class SuggestionStripView(context: Context) : View(context) {
                         hit == TARGET_MIC -> onMic?.invoke()
                         hit == TARGET_CLIP -> onClipChip?.invoke()
                         hit in TARGET_EMOJI until TARGET_EMOJI + MAX_EMOJI -> onEmojiSuggestion?.invoke(hit - TARGET_EMOJI)
-                        hit >= TARGET_PILL -> toolbarItems.getOrNull(hit - TARGET_PILL)?.let { onToolbarItem?.invoke(it.id) }
+                        hit >= TARGET_PILL -> toolbarItems.getOrNull(hit - TARGET_PILL)?.takeIf { it.enabled }?.let { onToolbarItem?.invoke(it.id) }
                         slot >= 0 -> onCandidateClick?.invoke(slot)
                     }
                     performClick()
@@ -1261,6 +1301,9 @@ class SuggestionStripView(context: Context) : View(context) {
         /** A strip at least this wide (dp) has room for two emoji chips. */
         private const val WIDE_DP = 520f
         private const val TARGET_PILL = 100
+
+        /** How faint a toolbar button with nothing to do is drawn (of 255). */
+        private const val DISABLED_ALPHA = 90
 
         // virtual view ids: 0..2 are the suggestion slots (and 0 the voice pill), as before
         private const val ID_TOGGLE = 20

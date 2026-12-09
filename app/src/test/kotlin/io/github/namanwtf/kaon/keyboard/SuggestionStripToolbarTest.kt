@@ -86,6 +86,8 @@ class SuggestionStripToolbarTest {
         return r
     }
 
+    private fun picture(s: SuggestionStripView): Bitmap = Bitmap.createBitmap(s.width, s.height, Bitmap.Config.ARGB_8888).also { s.draw(Canvas(it)) }
+
     /** How many pixels of the drawn row differ from the strip's background. */
     private fun inked(s: SuggestionStripView): Int {
         val bmp = Bitmap.createBitmap(s.width, s.height, Bitmap.Config.ARGB_8888)
@@ -199,6 +201,60 @@ class SuggestionStripToolbarTest {
         val provider = ViewCompat.getAccessibilityDelegate(s)!!.getAccessibilityNodeProvider(s)!!
         assertTrue(provider.performAction(101, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null))
         assertEquals(listOf(2), got)
+    }
+
+    @Test
+    fun aDisabledButtonIsDimmedTellsAScreenReaderAndIgnoresTaps() {
+        val s = strip()
+        s.toolbarItems = listOf(ToolbarItem(3, "Undo", R.drawable.ic_tb_undo, enabled = false), items[0])
+        relayout(s, 360)
+        val got = ArrayList<Int>()
+        s.onToolbarItem = { got += it }
+        tapCentre(s, bounds(s, 100))
+        assertEquals(emptyList(), got, "a disabled button does nothing")
+        assertFalse(node(s, 100)!!.isEnabled)
+        assertTrue(node(s, 101)!!.isEnabled)
+        val provider = ViewCompat.getAccessibilityDelegate(s)!!.getAccessibilityNodeProvider(s)!!
+        assertFalse(provider.performAction(100, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null))
+        // enabled again with the same button: the same place, and taps work
+        val before = bounds(s, 100)
+        s.toolbarItems = listOf(ToolbarItem(3, "Undo", R.drawable.ic_tb_undo, enabled = true), items[0])
+        relayout(s, 360)
+        assertEquals(before, bounds(s, 100))
+        tapCentre(s, bounds(s, 100))
+        assertEquals(listOf(3), got)
+    }
+
+    @Test
+    fun aSwitchButtonIsAToggleWithItsStateAndIsDrawnFilledWhenOn() {
+        val s = strip()
+        s.toolbarItems = listOf(ToolbarItem(5, "Incognito", R.drawable.ic_tb_incognito, checked = false))
+        relayout(s, 360)
+        val off = node(s, 100)!!
+        assertEquals("android.widget.ToggleButton", off.className.toString())
+        assertTrue(off.isCheckable)
+        assertFalse(off.isChecked)
+        val offPicture = picture(s)
+        val pill = bounds(s, 100)
+        s.toolbarItems = listOf(ToolbarItem(5, "Incognito", R.drawable.ic_tb_incognito, checked = true))
+        relayout(s, 360)
+        assertTrue(node(s, 100)!!.isChecked)
+        assertEquals(pill, bounds(s, 100), "the same place")
+        val onPicture = picture(s)
+        // off, the pill has the plain button fill; on, the accent fill
+        fun count(b: Bitmap, colour: Int): Int {
+            var n = 0
+            for (y in 0 until b.height) for (x in 0 until b.width) if (b.getPixel(x, y) == colour) n++
+            return n
+        }
+        assertNotEquals(theme.accentKeyFill, theme.specialKeyFill)
+        assertEquals(0, count(offPicture, theme.accentKeyFill), "off: no accent")
+        assertTrue(count(onPicture, theme.accentKeyFill) > 200, "on: filled with the accent")
+        assertTrue(count(offPicture, theme.specialKeyFill) > 200, "off: the plain fill")
+        // a plain button is not a toggle
+        s.toolbarItems = items
+        relayout(s, 360)
+        assertFalse(node(s, 100)!!.isCheckable)
     }
 
     @Test

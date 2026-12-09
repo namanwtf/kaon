@@ -102,6 +102,8 @@ class ImeRule(private val configure: KaonPrefs.() -> Unit = {}) : TestRule {
         /** The settings every test starts from: nothing that could change what a key press types. */
         fun applyBaseline(prefs: KaonPrefs) {
             prefs.resetAll()
+            // as a new install whose keyboard has started once: the one-time upgrade of older settings is done
+            prefs.migrate()
             prefs.haptics = false
             prefs.sound = false
             prefs.keyPreview = false

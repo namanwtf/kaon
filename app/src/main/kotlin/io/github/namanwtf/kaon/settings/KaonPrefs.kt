@@ -200,6 +200,21 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val TOOLBAR_BUTTON = "toolbar_button"
 
+        /**
+         * String. The toolbar's buttons, in order, by id (see [ToolbarChoice]): the user picks and orders them. Read only while
+         * [TOOLBAR_CLASSIC] is off.
+         */
+        const val TOOLBAR_ITEMS = "toolbar_items"
+
+        /** Boolean. The toolbar of 0.1.13 exactly: Emoji and Settings, nothing else. Off by default. */
+        const val TOOLBAR_CLASSIC = "toolbar_classic"
+
+        /**
+         * Boolean. Select text with the trackpad: a second finger put down during a space-bar drag (or shift held as it starts)
+         * selects instead of moving the caret. On by default; off, a second finger types its key, as in 0.1.13.
+         */
+        const val GESTURE_TRACKPAD_SELECT = "gesture_trackpad_select"
+
         /** Boolean. Suggest an emoji for a word that names one ("love", "pizza") as a small chip in the suggestion strip. On by default. */
         const val SUGGEST_EMOJI = "suggest_emoji"
 
@@ -346,6 +361,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SPATIAL_CORRECTION,
             MIX_LANGUAGES,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
+            TOOLBAR_ITEMS, TOOLBAR_CLASSIC, GESTURE_TRACKPAD_SELECT,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
             SWIPE_PREVIEW, SWIPE_CONTEXT,
         )
@@ -448,6 +464,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val CURRENT_LAYOUT = "en_qwerty"
         /** Off from 0.1.7 (on in 0.1.6): the strip shows words, with the microphone at its end; a user who switched it on keeps it. */
         const val TOOLBAR_BUTTON = false
+        val TOOLBAR_ITEMS: String = ToolbarChoice.DEFAULT.joinToString(",")
+        const val TOOLBAR_CLASSIC = false
+        const val GESTURE_TRACKPAD_SELECT = true
         const val SUGGEST_EMOJI = true
         const val FEWER_EMOJI = false
         const val STRIP_MIC = true
@@ -676,6 +695,31 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(Keys.TOOLBAR_BUTTON, Defaults.TOOLBAR_BUTTON)
         set(v) = put(Keys.TOOLBAR_BUTTON, v)
 
+    /** The toolbar's buttons in their order (known ids only, each once); see [ToolbarChoice]. */
+    var toolbarItems: List<String>
+        get() {
+            val raw = prefs.getString(Keys.TOOLBAR_ITEMS, null)
+            // asked after every key: parsed again only when the stored value changed (the same list is returned until then)
+            if (!toolbarItemsParsed || raw != toolbarItemsRaw) {
+                toolbarItemsRaw = raw
+                toolbarItemsCache = ToolbarChoice.parse(raw)
+                toolbarItemsParsed = true
+            }
+            return toolbarItemsCache
+        }
+        set(v) = put(Keys.TOOLBAR_ITEMS, ToolbarChoice.format(v))
+    private var toolbarItemsRaw: String? = null
+    private var toolbarItemsCache: List<String> = ToolbarChoice.DEFAULT
+    private var toolbarItemsParsed = false
+
+    var toolbarClassic: Boolean
+        get() = prefs.getBoolean(Keys.TOOLBAR_CLASSIC, Defaults.TOOLBAR_CLASSIC)
+        set(v) = put(Keys.TOOLBAR_CLASSIC, v)
+
+    var gestureTrackpadSelect: Boolean
+        get() = prefs.getBoolean(Keys.GESTURE_TRACKPAD_SELECT, Defaults.GESTURE_TRACKPAD_SELECT)
+        set(v) = put(Keys.GESTURE_TRACKPAD_SELECT, v)
+
     var suggestEmoji: Boolean
         get() = prefs.getBoolean(Keys.SUGGEST_EMOJI, Defaults.SUGGEST_EMOJI)
         set(v) = put(Keys.SUGGEST_EMOJI, v)
@@ -777,14 +821,37 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         set(v) = put(Keys.KAOMOJI_TAB, v)
 
     /**
+     * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the
+     * version done is kept under [PREFS_VERSION], which is not a setting).
+     *
+     * Version 1: the toolbar got more buttons. A user who ever set the toolbar switch (on, or on and then off again) keeps
+     * exactly the two buttons it had (Emoji, then Settings), now or whenever the toolbar is switched back on; a new user
+     * gets the new default ones.
+     */
+    fun migrate() {
+        val done = prefs.getInt(PREFS_VERSION, 0)
+        if (done >= CURRENT_PREFS_VERSION) return
+        val editor = prefs.edit()
+        if (done < 1 && prefs.contains(Keys.TOOLBAR_BUTTON) && !prefs.contains(Keys.TOOLBAR_ITEMS)) {
+            editor.putString(Keys.TOOLBAR_ITEMS, ToolbarChoice.format(ToolbarChoice.CLASSIC))
+        }
+        editor.putInt(PREFS_VERSION, CURRENT_PREFS_VERSION)
+        editor.apply()
+    }
+
+    /**
      * Restores every setting to its default. Every stored key is removed one by one instead of calling
      * [SharedPreferences.Editor.clear]: `clear()` only notifies change listeners from Android 11, while removed keys are
      * reported to the listeners of every [KaonPrefs] instance (the keyboard service and the settings each have their own)
      * on every Android version.
+     *
+     * [PREFS_VERSION] is kept: the settings left are this version's defaults, so nothing is left to bring up to date (a
+     * toolbar switched on after a reset gets the new default buttons, also after the keyboard restarts).
      */
     fun resetAll() {
         val editor = prefs.edit()
-        for (key in prefs.all.keys.toList()) editor.remove(key)
+        for (key in prefs.all.keys.toList()) if (key != PREFS_VERSION) editor.remove(key)
+        editor.putInt(PREFS_VERSION, CURRENT_PREFS_VERSION)
         editor.apply()
     }
 
@@ -794,6 +861,10 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
     companion object {
         const val FILE_NAME = "kaon_prefs"
+
+        /** Int. The last [migrate] step done on these settings (not a setting: not in [Keys.ALL], never shown or exported). */
+        const val PREFS_VERSION = "prefs_version"
+        const val CURRENT_PREFS_VERSION = 1
         const val MIN_KEY_HEIGHT = 60
         const val MAX_KEY_HEIGHT = 150
         const val MIN_PHOTO_DIM = 20

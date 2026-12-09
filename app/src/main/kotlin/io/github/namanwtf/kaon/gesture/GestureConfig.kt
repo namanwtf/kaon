@@ -21,7 +21,8 @@ import io.github.namanwtf.kaon.gestures.GestureSettings
  *    must not delete text. Swipe right (undo) is on by default but only acts together with swipe left, and only while a
  *    deleted word is waiting ([io.github.namanwtf.kaon.keyboard.GestureHost.canUndoWordDeletion]): with nothing to put
  *    back it would only swallow a slide to the neighbouring key.
- *  - The hold-a-key trackpad is off unless the user turns it on; it also needs the trackpad switch.
+ *  - The hold-a-key trackpad is off unless the user turns it on; it also needs the trackpad switch. Selecting with the
+ *    trackpad (a second finger, or shift held) has its own switch, on by default, and needs the trackpad switch too.
  *
  *  - Several quick swipes left delete more than one word each only with their own switch (off by default) and only with swipe left.
  *  - Flick up has its own profile per sensitivity (Normal is the rules flick up has always had, Firm is stricter, Light looser).
@@ -45,6 +46,11 @@ data class GestureConfig(
     val deleteSlide: Boolean = false,
     /** The slide from backspace selects characters, not words (a password field); its step is then half as long. */
     val deleteSlideByCharacter: Boolean = false,
+    /**
+     * The trackpad selects text: a second finger put down during a drag, or the drag started while shift is held, moves one
+     * end of a selection instead of the caret (see [KaonPrefs.gestureTrackpadSelect]). Off: a second finger types its key.
+     */
+    val trackpadSelect: Boolean = false,
 ) {
     /** True when the typing logic should ask the [FlickPredictor] for words. */
     val predictsWords: Boolean get() = flickUp
@@ -92,6 +98,7 @@ data class GestureConfig(
                 sensitivity = GestureSensitivity.fromId(prefs.gestureSensitivity),
                 deleteSlide = prefs.gestureBackspaceSlide,
                 deleteSlideByCharacter = profile.isPassword,
+                trackpadSelect = prefs.gestureTrackpad && prefs.gestureTrackpadSelect,
             )
         }
     }
