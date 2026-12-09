@@ -39,8 +39,9 @@ object SettingsBackup {
     const val FORMAT = "kaon-settings"
 
     /**
-     * The file's version. 1: 0.1.14, whose toolbar had no choice of buttons. 2: `toolbar_items` exists (a file without it
-     * means the default buttons). A version 1 file is restored as an upgrade from that version would leave it (see [restore]).
+     * The file's version. 1: 0.1.14 and 0.1.15, whose toolbar had no choice of buttons. 2: `toolbar_items` exists (a file
+     * without it means the default buttons). A version 1 file is restored as an upgrade from that version would leave it (see
+     * [restore]).
      */
     const val VERSION = 2
 

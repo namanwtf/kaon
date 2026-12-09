@@ -136,7 +136,7 @@ the keys of `KaonPrefs.Keys.ALL` that differ from their defaults, as JSON:
 { "format": "kaon-settings", "version": 2, "settings": { "key_label_size": 120, "light_mode": "always", "toolbar_items": "edit,undo,emoji" } }
 ```
 
-`version` 1 is the file of 0.1.14, whose toolbar had no choice of buttons; 2 knows `toolbar_items`
+`version` 1 is the file of 0.1.14 and 0.1.15, whose toolbar had no choice of buttons; 2 knows `toolbar_items`
 (`SettingsBackup.TOOLBAR_ITEMS_SINCE`).
 
 Never in it: what Kaon learned (learned words have their own export, which says it is plain text), the recent emoji, the language
