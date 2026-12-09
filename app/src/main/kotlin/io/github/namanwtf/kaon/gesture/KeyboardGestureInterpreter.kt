@@ -249,6 +249,21 @@ class KeyboardGestureInterpreter(
         abortGesture(host)
     }
 
+    override fun onInputEnding(pointerId: Int, host: GestureHost): Boolean {
+        if (pointerId != this.pointerId) return true
+        // a slide, the trackpad or a gesture already decided: ended now, the selection of a slide put back
+        if (sliding || trackpad || outcome != Outcome.NOTHING) {
+            abortGesture(host)
+            return false
+        }
+        // a backspace held with its slide possible: it stays a held backspace (its repeat goes on), the slide is given up
+        if (slideArmed) {
+            host.onDeleteSlideDisarm()
+            slideArmed = false
+        }
+        return true
+    }
+
     /** True while the stroke can still become a flick in a direction that is switched on for the key. */
     override fun holdsKeyPress(sample: TouchSample): Boolean {
         if (sample.pointerId != pointerId || classifier.phase != GestureClassifier.Phase.PENDING) {

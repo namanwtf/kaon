@@ -67,6 +67,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.coroutines.CoroutineContext
 
 /** One small card of the grid: what it shows is a total, what it says is a label. */
 private class StatCardSpec(val tag: String, val value: Long, @StringRes val label: Int)
@@ -93,15 +94,23 @@ private fun FitNumber(text: String, style: TextStyle, color: Color, modifier: Mo
 
 private const val MIN_NUMBER_SCALE = 0.45f
 
+/** Where [StatsScreen] counts the learned words: off the main thread, as they are in files. */
+internal val StatsCountContext: CoroutineContext = Dispatchers.IO
+
 /**
  * Settings, Typing stats: a few totals about how you type, kept on this phone (see [TypingStats]). A large card for the words
  * Kaon has learned (read from the learned words, not copied), the share of words typed by swiping with a thin bar, then a grid
  * of small cards. The grid is two columns, and one column where the font is large or the window narrow, so a number never has
  * to be squeezed. The numbers are read when the screen opens and again each time it comes back to the front; the master switch
- * and Reset are at the bottom.
+ * and Reset are at the bottom. [countIn] is where the learned words are counted (tests count them in place).
  */
 @Composable
-fun StatsScreen(stats: TypingStats, learned: LearnedDataActions, onBack: () -> Unit) {
+fun StatsScreen(
+    stats: TypingStats,
+    learned: LearnedDataActions,
+    countIn: CoroutineContext = StatsCountContext,
+    onBack: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     var snapshot by remember { mutableStateOf(stats.snapshot()) }
     var enabled by remember { mutableStateOf(stats.enabled) }
@@ -112,12 +121,12 @@ fun StatsScreen(stats: TypingStats, learned: LearnedDataActions, onBack: () -> U
         snapshot = stats.snapshot()
         enabled = stats.enabled
         // the words are counted by the learned-words store, in files: asked off the main thread
-        scope.launch { learnedCount = withContext(Dispatchers.IO) { runCatching { learned.learnedWordCount() }.getOrNull() } }
+        scope.launch { learnedCount = withContext(countIn) { runCatching { learned.learnedWordCount() }.getOrNull() } }
     }
-    LaunchedEffect(stats, learned) { refresh() }
+    LaunchedEffect(stats, learned, countIn) { refresh() }
     // numbers are counted while another app is in front: read them again when this screen comes back
     val view = LocalView.current
-    DisposableEffect(view, stats) {
+    DisposableEffect(view, stats, learned, countIn) {
         val owner = view.findViewTreeLifecycleOwner()
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) refresh() }
         owner?.lifecycle?.addObserver(observer)

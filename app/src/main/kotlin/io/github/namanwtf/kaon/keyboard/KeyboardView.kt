@@ -308,6 +308,10 @@ class KeyboardView(context: Context) : View(context) {
         var pressX = 0f
         var pressY = 0f
         var longPressArmed = false
+
+        /** When [longPress] and [repeat] are due (uptime ms; 0: not posted), to post them again after a hold ([holdTouches]). */
+        var longPressAt = 0L
+        var repeatAt = 0L
         var repeatCount = 0
         var onSideButton = false
         var popupOpen = false
@@ -1568,6 +1572,7 @@ class KeyboardView(context: Context) : View(context) {
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (layout == null) return false
+        if (touchesOnHold) cancelAllPointers()
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 // ACTION_DOWN is the first finger of a new touch sequence: no pointer can genuinely be down. A tracker that is
@@ -1688,14 +1693,14 @@ class KeyboardView(context: Context) : View(context) {
                 touchKeys?.onDelete()
                 noteTyped()
                 listener?.onDelete(0)
-                postDelayed(t.repeat, BackspaceRepeat.startMs(fasterBackspace))
+                postTimer(t, t.repeat, BackspaceRepeat.startMs(fasterBackspace))
             }
             else -> {
                 if (keyPreviewEnabled && key.isTypingKey && key.label.isNotBlank()) showPreview(t, k, key)
                 if (key.popups.isNotEmpty() || key.type == KeyType.LANGUAGE_SWITCH) {
                     t.pressX = t.lastX; t.pressY = t.lastY
                     t.longPressArmed = true
-                    postDelayed(t.longPress, longPressDelayMs)
+                    postTimer(t, t.longPress, longPressDelayMs)
                 }
             }
         }
@@ -1749,6 +1754,7 @@ class KeyboardView(context: Context) : View(context) {
             if (mx * mx + my * my > longPressSlop * longPressSlop) {
                 t.longPressArmed = false
                 removeCallbacks(t.longPress)
+                t.longPressAt = 0L
             }
         }
         val claim = touchInterpreter.onMove(sample, gestureHost)
@@ -1966,6 +1972,8 @@ class KeyboardView(context: Context) : View(context) {
         if (t.swipeCandidate) cancelSwipe(t)
         removeCallbacks(t.longPress)
         removeCallbacks(t.repeat)
+        t.longPressAt = 0L
+        t.repeatAt = 0L
         if (t.popupOpen) {
             t.popupOpen = false
             invalidateRect(t.popup.left - 4f * density, t.popup.top - 4f * density, t.popup.right + 4f * density, t.popup.bottom + 4f * density)
@@ -1989,10 +1997,57 @@ class KeyboardView(context: Context) : View(context) {
         hidePreview(t)
         removeCallbacks(t.longPress)
         removeCallbacks(t.repeat)
+        t.longPressAt = 0L
+        t.repeatAt = 0L
     }
 
     /** Abandons every touch in progress (auto repeat, popups, swipes) without typing anything. For when the keyboard is hidden. */
     fun cancelTouches() = cancelAllPointers()
+
+    /**
+     * The field's input ended with a key still held: the touches are kept until the keyboard says what becomes of them
+     * ([keepHeldTouches] when the same field starts again at once, else [cancelTouches]). A touch event that comes before
+     * that abandons them, so nothing is typed while there is no field.
+     */
+    fun holdTouches() {
+        for (t in trackers) {
+            if (!t.active) continue
+            // only a plain press (a key, its long-press popup, a held backspace) can wait: a gesture (a delete slide, the
+            // trackpad) or a swiped word is ended now, while the field is still there to put things back (the slide's
+            // selection is undone, not left selected; a stroke is never decoded from its second half)
+            val plain = !t.claimed && !t.swiping && !t.dropOnUp && touchInterpreter.onInputEnding(t.pointerId, gestureHost)
+            if (!plain) {
+                cancelPointer(t)
+                continue
+            }
+            if (t.swipeCandidate) cancelSwipe(t) // what was collected of a stroke is gone with the field: a press, not a word
+            // nothing fires while there is no field (the language key's picker, a repeat of backspace); posted again if kept
+            removeCallbacks(t.longPress)
+            removeCallbacks(t.repeat)
+        }
+        touchesOnHold = activePointers > 0
+    }
+
+    /** The touches kept by [holdTouches] go on: their lift types into the field that started again, their timers run again. */
+    fun keepHeldTouches() {
+        if (!touchesOnHold) return
+        touchesOnHold = false
+        val now = SystemClock.uptimeMillis()
+        for (t in trackers) {
+            if (!t.active) continue
+            if (t.longPressAt > 0L && t.longPressArmed && !t.popupOpen && !t.longPressFired) {
+                postDelayed(t.longPress, (t.longPressAt - now).coerceAtLeast(0L))
+            } else {
+                t.longPressAt = 0L
+            }
+            if (t.repeatAt > 0L) postDelayed(t.repeat, (t.repeatAt - now).coerceAtLeast(0L))
+        }
+    }
+
+    /** Whether a touch is kept by [holdTouches] (the keyboard then leaves the shift as it is). */
+    val holdingTouches: Boolean get() = touchesOnHold
+
+    private var touchesOnHold = false
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
@@ -2017,20 +2072,31 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun cancelAllPointers() {
-        for (t in trackers) {
-            if (t.active) {
-                touchInterpreter.onCancel(t.pointerId, gestureHost)
-                if (t.swipeCandidate) cancelSwipe(t)
-                releasePointer(t, cancelled = true)
-            }
-        }
+        touchesOnHold = false
+        for (t in trackers) if (t.active) cancelPointer(t)
         activePointers = 0
         if (pressCount.isNotEmpty()) pressCount.fill(0)
         clearTrail()
         startAnimation()
     }
 
+    /** Abandons the touch of [t] without typing anything. */
+    private fun cancelPointer(t: Tracker) {
+        touchInterpreter.onCancel(t.pointerId, gestureHost)
+        if (t.swipeCandidate) cancelSwipe(t)
+        releasePointer(t, cancelled = true)
+    }
+
+    /** Posts [timer] of [t] in [delayMs], and notes when it is due (see [Tracker.longPressAt]). */
+    private fun postTimer(t: Tracker, timer: Runnable, delayMs: Long) {
+        val at = SystemClock.uptimeMillis() + delayMs
+        if (timer === t.longPress) t.longPressAt = at else t.repeatAt = at
+        postDelayed(timer, delayMs)
+    }
+
     private fun onLongPress(t: Tracker) {
+        if (touchesOnHold) return // posted again if the touch is kept (keepHeldTouches)
+        t.longPressAt = 0L
         if (!t.active || t.claimed || t.swiping) return
         val key = t.key ?: return
         val k = t.keyIndex
@@ -2064,11 +2130,13 @@ class KeyboardView(context: Context) : View(context) {
     }
 
     private fun onRepeat(t: Tracker) {
+        if (touchesOnHold) return // posted again if the touch is kept (keepHeldTouches)
+        t.repeatAt = 0L
         if (!t.active || t.key?.type != KeyType.DELETE) return
         t.repeatCount++
         noteTyped()
         listener?.onDelete(t.repeatCount)
-        postDelayed(t.repeat, BackspaceRepeat.delayAfter(t.repeatCount, fasterBackspace))
+        postTimer(t, t.repeat, BackspaceRepeat.delayAfter(t.repeatCount, fasterBackspace))
     }
 
     // ---- the flick cue: while the finger is down and a lift now would insert the key's word, the word rises above the key ----

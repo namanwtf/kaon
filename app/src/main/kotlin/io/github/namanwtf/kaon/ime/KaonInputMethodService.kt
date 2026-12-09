@@ -227,6 +227,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onDestroy() {
         mainHandler.removeCallbacks(undoTick)
         mainHandler.removeCallbacks(releaseEmoji)
+        mainHandler.removeCallbacks(cancelHeldKeys)
         emoji.release()
         prefs.removeListener(prefListener)
         ownReady?.let { KaonPrediction.ownWords(this).listeners.remove(it) }
@@ -388,6 +389,25 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val restart = restarting || configRestart
         configRestartPending = false
         inputViewStarted = true
+        InputViewEvents.note("start restarting=$restarting field=${if (field == lastField) "same" else "other"}", started = true)
+        // a key held while the input finished (see onFinishInputView): kept when the very same field starts again at once, for
+        // its lift to type there; anything else abandons it now (a key lost is better than a key in the wrong box: rows of a
+        // list, or the boxes of a code, can share the kind, id and app, and the focus may move on while the key is held)
+        var keptHeldKeys = false
+        if (heldKeysPending) {
+            heldKeysPending = false
+            mainHandler.removeCallbacks(cancelHeldKeys)
+            if (field == lastField && info != null && sameFieldAsEnded(info)) {
+                // only a finger still down keeps the shift; a plain reconnect resets it as any start does
+                keptHeldKeys = keyboardView?.holdingTouches == true
+                keyboardView?.keepHeldTouches()
+            } else {
+                keyboardView?.cancelTouches()
+            }
+        }
+        endedField = null
+        lastSelStart = info?.initialSelStart ?: -1
+        lastSelEnd = info?.initialSelEnd ?: -1
         if (!restart) {
             // a new field starts on the letters: the emoji panel, the search and the toolbar close, nothing to undo carries over
             emoji.reset()
@@ -426,7 +446,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val shiftToKeep = carriedShift
         carriedShift = null
         keyboardView?.let {
-            if (!restart) it.resetShift() else if (shiftToKeep != null) it.restoreShift(shiftToKeep)
+            // a key held across the field's new connection keeps the shift it was pressed with (a held shift, a capital)
+            if (!restart && !keptHeldKeys) it.resetShift() else if (shiftToKeep != null) it.restoreShift(shiftToKeep)
             it.setEnterAction(profile.enter)
         }
         applySettings(animateTheme = false) // ends in logic.refresh()
@@ -450,8 +471,16 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         configRestartPending = false
         carriedShift = null
         inputViewStarted = false
+        InputViewEvents.note("finish finishingInput=$finishingInput", started = false)
         if (finishingInput) dictation.cancel()
-        keyboardView?.cancelTouches()
+        // a key still held is abandoned once this message is done, unless the same field starts again in it: an app that
+        // gives its field a new connection (the system finishes the input and starts it again in one go, the keyboard staying
+        // on screen) must not swallow the key the user is holding, such as a comma held for its popup
+        endedField = lastEditorInfo?.let { EndedField(it.imeOptions, it.hintText?.toString(), it.label?.toString(), lastSelStart, lastSelEnd) }
+        keyboardView?.holdTouches()
+        mainHandler.removeCallbacks(cancelHeldKeys)
+        mainHandler.post(cancelHeldKeys)
+        heldKeysPending = true
         swipe.invalidate()
         logic.finishInput()
         touch.onInputFinished()
@@ -497,15 +526,16 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /**
      * Whether the autofill chips step aside for the word being typed: only when the bar is shown and holds what they would hide.
      * In a multi-line field (a message) that is the word's auto-correction or the user's shortcut, and once aside the chips stay
-     * aside while letters are added to the word, so they do not come and go as its correction does letter by letter; a
-     * deletion (or anything else that does not add to the word) checks again. In a single-line field (often a login's
+     * aside until the word is done or gets shorter, so they do not come and go as its correction does letter by letter, nor when the bar
+     * is asked again for the same word (a refresh when something read in the background comes in, at any moment); a deletion
+     * checks again. In a single-line field (often a login's
      * username, which may auto-correct and never gets a space) only while the word itself is one of the user's shortcuts: a
      * correction never hides the password manager's chips there, and typing on past a short shortcut ("me", then "meghan")
      * brings them back. No allocation: this runs on every key.
      */
     private fun chipsStepAside(candidates: List<Candidate>): Boolean {
         val length = logic.composingLength
-        val grew = length > asideLength
+        val shorter = length < asideLength
         asideLength = 0
         if (!logic.config.suggestions || length == 0) return false
         val multiLine = profile.multiLine
@@ -516,20 +546,21 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
                 return true
             }
         }
-        if (multiLine && autofill.stepAside && grew) {
+        if (multiLine && autofill.stepAside && !shorter) {
             asideLength = length
             return true
         }
         return false
     }
 
-    /** The length of the word being typed when the chips last stood aside for it (0: they are not aside). */
+    /** The length of the word being typed when the chips last stood aside for it, or were asked again (0: they are not aside). */
     private var asideLength = 0
 
     @RequiresApi(Build.VERSION_CODES.R)
     override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean = chipsDeclared && autofill.onResponse(response)
 
     override fun onWindowHidden() {
+        InputViewEvents.note("window hidden", started = false)
         configRestartPending = false
         carriedShift = null
         inputViewStarted = false
@@ -568,6 +599,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int,
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        lastSelStart = newSelStart
+        lastSelEnd = newSelEnd
         logic.onSelectionUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         editing.onSelection(newSelStart, newSelEnd)
         refreshUndo()
@@ -1205,6 +1238,34 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var undoShown = false
     private val undoTick = Runnable { refreshUndo() }
     private val releaseEmoji = Runnable { if (!inputViewStarted) emoji.release() }
+
+    /** Abandons the keys held when the input finished (see [onFinishInputView]). */
+    private val cancelHeldKeys = Runnable {
+        heldKeysPending = false
+        keyboardView?.cancelTouches()
+    }
+
+    /** [cancelHeldKeys] is posted and has not run yet. */
+    private var heldKeysPending = false
+
+    /** The selection the field reported last (the field's start, then each [onUpdateSelection]). */
+    private var lastSelStart = -1
+    private var lastSelEnd = -1
+
+    /** What told the field that ended with keys held apart from its kind, id and app (see [sameFieldAsEnded]). */
+    private class EndedField(val imeOptions: Int, val hint: String?, val label: String?, val selStart: Int, val selEnd: Int)
+
+    private var endedField: EndedField? = null
+
+    /**
+     * Whether [info] is the field that just ended (its kind, id and app are compared by the caller): the same options, hint
+     * and label, and its selection where the old connection last reported it. Unsure is no.
+     */
+    private fun sameFieldAsEnded(info: EditorInfo): Boolean {
+        val e = endedField ?: return false
+        return e.selStart >= 0 && info.initialSelStart == e.selStart && info.initialSelEnd == e.selEnd &&
+            info.imeOptions == e.imeOptions && info.hintText?.toString() == e.hint && info.label?.toString() == e.label
+    }
 
     private fun applyToolbar() {
         val sv = strip ?: return

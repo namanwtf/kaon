@@ -185,6 +185,13 @@ interface TouchInterpreter {
     fun onCancel(pointerId: Int, host: GestureHost) {}
 
     /**
+     * The field's input is ending while pointer [pointerId] is down (the keyboard may keep the press for the same field
+     * starting again at once). True when the pointer is a plain press that can wait; false when it was a gesture, which is
+     * then ended here (while the field is still there) and the keyboard abandons the pointer.
+     */
+    fun onInputEnding(pointerId: Int, host: GestureHost): Boolean = true
+
+    /**
      * True while the movement of this pointer so far still looks like a flick: the view then keeps the key the finger went
      * down on pressed instead of letting the press follow the finger onto a neighbouring key (and its preview).
      */

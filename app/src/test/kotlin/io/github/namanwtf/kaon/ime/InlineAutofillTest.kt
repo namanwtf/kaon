@@ -363,6 +363,55 @@ class InlineAutofillTest {
         assertFalse(typeAndCheck("ghan"), "multi-line: aside until the word is done")
     }
 
+    /**
+     * The bar is asked again for the same word whenever something the keyboard reads in the background comes in (the
+     * dictionary, the learned details, your words and shortcuts), at any moment while a word is typed. Such a refresh changes
+     * nothing the user did: chips that stood aside for the word stay aside, and only a deletion checks again.
+     */
+    @Test
+    fun aRefreshOfTheSameWordLeavesTheChipsWhereTheyAre() {
+        SuggestionProviders.factory = { Correcting() }
+        startService()
+        // a message: aside for the shortcut "me", and while "meghan" grows from it
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        assertFalse(typeAndCheck("me"))
+        assertFalse(typeAndCheck("gh"))
+        logic().refresh()
+        idle()
+        assertFalse(service.autofill.shown, "\"megh\" asked again: still aside")
+        assertFalse(typeAndCheck("an"))
+        logic().refresh()
+        idle()
+        assertFalse(service.autofill.shown, "\"meghan\" asked again: still aside")
+        assertTrue(deleteAndCheck(), "a deletion checks again: \"megha\" holds nothing the chips would hide")
+        logic().refresh()
+        idle()
+        assertTrue(service.autofill.shown, "and a refresh of that word leaves them shown")
+        // a correction in a message: aside for "teh", and still aside when "teh" is asked again
+        logic().onSpace()
+        idle()
+        assertFalse(typeAndCheck("teh"))
+        logic().refresh()
+        idle()
+        assertFalse(service.autofill.shown, "\"teh\" asked again: still aside")
+        // in a single line a refresh changes nothing either: the chips stay for a word that is no shortcut
+        field(InputType.TYPE_CLASS_TEXT, fieldId = 2)
+        service.autofill.show(listOf(chip()))
+        idle()
+        layout()
+        assertFalse(typeAndCheck("me"))
+        logic().refresh()
+        idle()
+        assertFalse(service.autofill.shown, "\"me\" asked again: still aside, it is still a shortcut")
+        assertTrue(typeAndCheck("g"))
+        logic().refresh()
+        idle()
+        assertTrue(service.autofill.shown, "\"meg\" asked again: still shown")
+    }
+
     @Test
     fun theChipsStayWhileTypingWhereNothingWouldBeHidden() {
         SuggestionProviders.factory = { Correcting() }

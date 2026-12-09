@@ -35,6 +35,7 @@ import io.github.namanwtf.kaon.stats.MemoryStatsStore
 import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.ui.screens.HomeScreen
 import io.github.namanwtf.kaon.ui.screens.PrivacyScreen
+import io.github.namanwtf.kaon.ui.screens.StatsCountContext
 import io.github.namanwtf.kaon.ui.screens.StatsScreen
 import io.github.namanwtf.kaon.ui.components.rememberPrefsModel
 import io.github.namanwtf.kaon.ui.state.ImeStatus
@@ -47,6 +48,10 @@ import io.github.namanwtf.kaon.ui.state.VoiceAddonState
 import io.github.namanwtf.kaon.ui.state.VoiceAddonStatus
 import io.github.namanwtf.kaon.ui.theme.KaonTheme
 import androidx.compose.material3.MaterialTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
+import java.util.concurrent.Executor
+import kotlin.coroutines.CoroutineContext
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -58,6 +63,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** The Typing stats screen under Robolectric: every card, light and dark, 1x and 2x font, the switch, reset, and recreation. */
@@ -73,15 +79,27 @@ class StatsScreenTest {
     private lateinit var context: Context
     private lateinit var stats: TypingStats
 
-    /** The learned-words store; [delayMs]: how long it takes to count them (the screen asks off the main thread). */
-    private class Learned(var count: Int? = 5003, private val delayMs: Long = 0) : LearnedDataActions {
-        @Volatile
+    /** The learned-words store, which answers [count]. */
+    private class Learned(var count: Int? = 5003) : LearnedDataActions {
         var answers = 0
         override val isAvailable get() = true
-        override fun learnedWordCount(): Int? {
-            if (delayMs > 0) Thread.sleep(delayMs)
-            return count.also { answers++ }
-        }
+        override fun learnedWordCount(): Int? = count.also { answers++ }
+    }
+
+    /**
+     * Where the screen counts the learned words in these tests. On a phone that is a background thread, which waitForIdle does
+     * not wait for (and a wall-clock wait for it can run out on a busy machine), so the tests count in place: the count is on
+     * the card once the screen is idle. [Later] holds the counting back until the test lets it run.
+     */
+    private val inPlace: CoroutineContext = Dispatchers.Unconfined
+
+    /** Counting that waits until [run]: the card before and after the store answers. */
+    private class Later : Executor {
+        private val queued = ArrayDeque<Runnable>()
+        val dispatcher = asCoroutineDispatcher()
+        val pending get() = queued.size
+        override fun execute(command: Runnable) { queued.addLast(command) }
+        fun run() { while (queued.isNotEmpty()) queued.removeFirst().run() }
     }
 
     @Before
@@ -99,24 +117,21 @@ class StatsScreenTest {
         repeat(2) { stats.autocorrectUndone(); stats.wordTapped("fixed", false) }
     }
 
-    private fun show(theme: UiThemeSpec = dark, fontScale: Float = 1f, learned: LearnedDataActions = Learned()) {
+    private fun show(
+        theme: UiThemeSpec = dark,
+        fontScale: Float = 1f,
+        learned: LearnedDataActions = Learned(),
+        countIn: CoroutineContext = inPlace,
+    ) {
         rule.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale)) {
-                KaonTheme(theme) { StatsScreen(stats, learned) {} }
+                KaonTheme(theme) { StatsScreen(stats, learned, countIn) {} }
             }
         }
         rule.waitForIdle()
-        // the learned words are counted off the main thread, which waitForIdle does not wait for: wait until the count was
-        // read and is on the card (a known count replaces "Not available")
-        if (learned is Learned) {
-            rule.waitUntil(5_000) { learned.answers > 0 }
-            if (learned.count != null) {
-                val unknown = context.getString(io.github.namanwtf.kaon.R.string.ui_stats_unknown)
-                rule.waitUntil(5_000) { !description("stat_learned").startsWith(unknown) }
-            }
-            rule.waitForIdle()
-        }
+        // counted in place: by now the store was asked, and what it answered is on the card
+        if (learned is Learned && countIn === inPlace) assertTrue(learned.answers > 0, "the learned words were counted")
     }
 
     private fun description(tag: String): String =
@@ -138,8 +153,16 @@ class StatsScreenTest {
     fun numbersAreReadAsNumberThenLabelWithGrouping() {
         fill()
         stats.record(Counter.TAPS_SAVED, 12_345)
-        // a store that takes a moment to count, as on a phone: the card shows the count once it is read
-        show(learned = Learned(delayMs = 300))
+        // a store that takes a moment to count, as on a phone: the card says so until the count is read, then shows it
+        val later = Later()
+        val learned = Learned()
+        show(learned = learned, countIn = later.dispatcher)
+        assertEquals("Not available Words learned", description("stat_learned"))
+        assertEquals(0, learned.answers)
+        assertTrue(later.pending > 0, "the count was asked for")
+        later.run()
+        rule.waitForIdle()
+        assertTrue(learned.answers > 0)
         assertEquals("5,003 Words learned", description("stat_learned"))
         assertEquals("106 Words typed", description("stat_words"))
         assertEquals("30 Words swiped", description("stat_swiped"))
@@ -157,6 +180,11 @@ class StatsScreenTest {
         stats.record(Counter.EMOJI_PICKED, 3)
         show()
         assertEquals("3 Emoji picked", description("stat_emoji"))
+    }
+
+    @Test
+    fun onAPhoneTheLearnedWordsAreCountedOffTheMainThread() {
+        assertSame(Dispatchers.IO, StatsCountContext)
     }
 
     @Test
@@ -228,7 +256,7 @@ class StatsScreenTest {
             KaonTheme(dark) {
                 headline = MaterialTheme.typography.headlineMedium.fontSize.value
                 display = MaterialTheme.typography.displaySmall.fontSize.value
-                StatsScreen(stats, Learned()) {}
+                StatsScreen(stats, Learned(), inPlace) {}
             }
         }
         rule.waitForIdle()
@@ -366,7 +394,7 @@ class StatsScreenTest {
     fun theResetQuestionSurvivesTheScreenBeingRecreated() {
         fill()
         val tester = StateRestorationTester(rule)
-        tester.setContent { KaonTheme(dark) { StatsScreen(stats, Learned()) {} } }
+        tester.setContent { KaonTheme(dark) { StatsScreen(stats, Learned(), inPlace) {} } }
         rule.onNodeWithText("Reset stats").performScrollTo().performClick()
         rule.onNodeWithText("Reset typing stats?").assertExists()
         tester.emulateSavedInstanceStateRestore()
@@ -515,7 +543,7 @@ class StatsScreenTest {
         rule.setContent {
             KaonTheme(theme) {
                 expected = MaterialTheme.colorScheme.surfaceContainer
-                StatsScreen(stats, Learned()) {}
+                StatsScreen(stats, Learned(), inPlace) {}
             }
         }
         rule.waitForIdle()
