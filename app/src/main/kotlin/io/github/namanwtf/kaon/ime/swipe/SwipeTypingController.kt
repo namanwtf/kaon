@@ -83,6 +83,13 @@ class SwipeTypingController(
     var priorSource: ((languageId: String) -> SwipePrior?)? = null
 
     /**
+     * "Sharper swipe matching" is off: strokes are decoded as in 0.1.22 ([SwipeEngine.classic]). Set by the service; read on the
+     * worker for each decode.
+     */
+    @Volatile
+    var classicMatching = false
+
+    /**
      * "Pick swiped words by the sentence" is on and the field may use what was learned (not incognito, not a field that asks
      * for no suggestions or no personalised learning). Set by the service with the field; main thread.
      */
@@ -433,6 +440,7 @@ class SwipeTypingController(
         eng: SwipeEngine, xs: FloatArray, ys: FloatArray, ts: LongArray, n: Int,
         layout: SwipeLayout, lex: SwipeLexicon, topK: Int = SwipeEngine.DEFAULT_TOP_K, prior: SwipePrior? = null,
     ): List<io.github.namanwtf.kaon.swipe.SwipeCandidate> {
+        eng.classic = classicMatching
         val first = eng.usesNeuralModel && !guard.proven
         if (first) guard.beginFirstUse()
         try {

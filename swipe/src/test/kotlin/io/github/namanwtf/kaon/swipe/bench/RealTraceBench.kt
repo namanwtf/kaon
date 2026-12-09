@@ -36,16 +36,17 @@ import java.util.zip.GZIPInputStream
  * The file is what `tools/bench/fetch_real_swipes.py` writes: one row per line of the FUTO swipe-1 data set (MIT licence,
  * `futo-org/swipe.futo.org`), as its rows come: `word`, `data` (points `x`, `y` in 0..1 over the letter area of the keyboard
  * the person used, `t` in ms), `sentence`, `word_idx`, `potentially_invalid_sentence`. Its `test` split is the held-out
- * part: the bundled encoder was not trained on it (its `dev` split may have been used to pick the encoder's checkpoint, so it
- * is not reported here). Rows whose sentence is marked possibly invalid, with fewer than three points or a word that is not
+ * part: the bundled encoder was not trained on it (its `validation` split may have been used to pick the encoder's checkpoint,
+ * so it is not reported here; Kaon's own parameters were chosen on it, with SwipeLab). Rows whose sentence is marked possibly invalid, with fewer than three points or a word that is not
  * letters and apostrophes are skipped.
  *
  * Each trace is mapped from its 0..1 frame onto the letter keys of Kaon's QWERTY (the frame the encoder works in, rows at
  * 1/6, 1/2, 5/6, the middle row half a key in and the bottom row one and a half) at the sizes of a phone, an unfolded foldable
  * and the one-handed keyboard, and decoded with the lexicon the keyboard builds from the shipped English dictionary. Reported:
- * top-1 and top-3 without the sentence context (Kaon 0.1.13) and with it (the previous word of the row's sentence), by word
- * length, for words with a doubled letter and with an apostrophe, the share of words the dictionary does not have, and the
- * decode time. Output: stdout, and KAON_SWIPE_REAL_OUT if set.
+ * top-1 and top-3 without the sentence context and with it (the previous word of the row's sentence), by word length, for
+ * words with a doubled letter and with an apostrophe, the share of words the dictionary does not have, and the decode time,
+ * for the matching of Kaon 0.1.22 ("Sharper swipe matching" off, the context's cap of 0.1.16) and the matching now. Set
+ * KAON_SWIPE_REAL_GEOMETRIES=phone to run the phone geometry only (the encoder's frame makes the others give the same words). Output: stdout, and KAON_SWIPE_REAL_OUT if set.
  */
 class RealTraceBench {
     /** One trace; [hasContext] is false when the row has no sentence (no context is applied to it then). */
@@ -75,7 +76,9 @@ class RealTraceBench {
         val engine = SwipeEngine.withBundledModel()
         try {
             check(engine.usesNeuralModel) { "the bundled model did not load: ${engine.neuralFailure}" }
+            val only = System.getenv("KAON_SWIPE_REAL_GEOMETRIES")?.split(',')
             for (g in geometries) {
+                if (only != null && g.id !in only) continue
                 val layout = layout(g)
                 val lex = SwipeLexiconBuilder.build(layout.letters, words)
                 report.append(run(g, layout, lex, dict, rows, engine))
@@ -101,7 +104,15 @@ class RealTraceBench {
         fun cell() = if (n == 0) "-" else "%.1f / %.1f (%d)".format(100.0 * top1 / n, 100.0 * top3 / n, n)
     }
 
-    private fun run(g: Geometry, layout: SwipeLayout, lex: SwipeLexicon, dict: KdicDictionary, rows: List<Row>, engine: SwipeEngine): String {
+    /** One matching: 0.1.22 ([SwipeEngine.classic], the context's 0.1.16 cap) or now (sharper matching, its cap). */
+    private class Matching(val id: String, val classic: Boolean, val params: SwipeContextPrior.Params)
+
+    private val matchings = listOf(
+        Matching("0.1.22", true, SwipeContextPrior.Params()),
+        Matching("now", false, SwipeContextPrior.Params.SHARPER),
+    )
+
+    private class Result(val m: Matching) {
         val base = Tally()
         val ctx = Tally()
         val inDict = Tally()
@@ -109,52 +120,61 @@ class RealTraceBench {
         val ctxBuckets = linkedMapOf("1-2" to Tally(), "3-4" to Tally(), "5-7" to Tally(), "8+" to Tally())
         val doubled = Tally()
         val apostrophe = Tally()
-        var oov = 0
         var fixed = 0
         var broken = 0
         val times = ArrayList<Double>()
-        val params = SwipeContextPrior.Params()
         val priors = HashMap<String?, SwipeContextPrior?>()
+        fun q(p: Int) = if (times.isEmpty()) 0.0 else times.sorted()[(times.size * p / 100).coerceAtMost(times.size - 1)]
+    }
+
+    private fun run(g: Geometry, layout: SwipeLayout, lex: SwipeLexicon, dict: KdicDictionary, rows: List<Row>, engine: SwipeEngine): String {
+        val results = matchings.map { Result(it) }
+        var oov = 0
         for (r in rows) {
             val xs = FloatArray(r.xs.size) { r.xs[it] * g.width }
             val ys = FloatArray(r.ys.size) { r.ys[it] * g.height }
-            val c0 = now()
-            val cands = engine.decode(xs, ys, r.ts, xs.size, layout, lex, SentenceSwipes.POOL)
-            times += (now() - c0) / 1e6
             val known = dict.contains(SwipeContextPrior.key(r.word))
             if (!known) oov++
-            val b = rank(cands, r.word)
-            val prior = if (!r.hasContext) null
-            else if (priors.containsKey(r.previous)) priors[r.previous]
-            else SentenceSwipes.prior(dict, r.previous, params).also { priors[r.previous] = it }
-            val c = rank(SentenceSwipes.withPrior(cands, prior), r.word)
-            base.add(b)
-            ctx.add(c)
-            if (known) inDict.add(b)
-            if (c == 0 && b != 0) fixed++
-            if (c != 0 && b == 0) broken++
             val len = r.word.count { it.isLetter() }
             val key = when { len <= 2 -> "1-2"; len <= 4 -> "3-4"; len <= 7 -> "5-7"; else -> "8+" }
-            buckets[key]!!.add(b)
-            ctxBuckets[key]!!.add(c)
-            if (r.word.zipWithNext().any { (a, z) -> a == z && a.isLetter() }) doubled.add(b)
-            if ('\'' in r.word || '’' in r.word) apostrophe.add(b)
+            for (res in results) {
+                engine.classic = res.m.classic
+                val c0 = now()
+                val cands = engine.decode(xs, ys, r.ts, xs.size, layout, lex, SentenceSwipes.POOL)
+                res.times += (now() - c0) / 1e6
+                val b = rank(cands, r.word)
+                val prior = if (!r.hasContext) null
+                else if (res.priors.containsKey(r.previous)) res.priors[r.previous]
+                else SentenceSwipes.prior(dict, r.previous, res.m.params).also { res.priors[r.previous] = it }
+                val c = rank(SentenceSwipes.withPrior(cands, prior), r.word)
+                res.base.add(b)
+                res.ctx.add(c)
+                if (known) res.inDict.add(b)
+                if (c == 0 && b != 0) res.fixed++
+                if (c != 0 && b == 0) res.broken++
+                res.buckets[key]!!.add(b)
+                res.ctxBuckets[key]!!.add(c)
+                if (r.word.zipWithNext().any { (a, z) -> a == z && a.isLetter() }) res.doubled.add(b)
+                if ('\'' in r.word || '’' in r.word) res.apostrophe.add(b)
+            }
         }
-        times.sort()
-        fun q(p: Int) = if (times.isEmpty()) 0.0 else times[(times.size * p / 100).coerceAtMost(times.size - 1)]
+        engine.classic = false
         return buildString {
             appendLine()
             appendLine("## ${g.id} (${g.width.toInt()} x ${g.height.toInt()} px letter area)")
-            appendLine("| set | top-1 / top-3 % (n) |")
-            appendLine("|---|---|")
-            appendLine("| all, no sentence context (0.1.13) | ${base.cell()} |")
-            appendLine("| all, with sentence context | ${ctx.cell()} |")
-            appendLine("| words the dictionary has, no context | ${inDict.cell()} |")
-            for ((k, t) in buckets) appendLine("| length $k, no context / with context | ${t.cell()} / ${ctxBuckets[k]!!.cell()} |")
-            appendLine("| doubled letter, no context | ${doubled.cell()} |")
-            appendLine("| apostrophe, no context | ${apostrophe.cell()} |")
+            appendLine("| set | " + results.joinToString(" | ") { "${it.m.id}: top-1 / top-3 % (n)" } + " |")
+            appendLine("|---|" + results.joinToString("") { "---|" })
+            fun line(name: String, cell: (Result) -> String) = appendLine("| $name | " + results.joinToString(" | ") { cell(it) } + " |")
+            line("all, no sentence context") { it.base.cell() }
+            line("all, with sentence context") { it.ctx.cell() }
+            line("words the dictionary has, no context") { it.inDict.cell() }
+            for (k in results[0].buckets.keys) line("length $k, no context / with context") { "${it.buckets[k]!!.cell()} / ${it.ctxBuckets[k]!!.cell()}" }
+            line("doubled letter, no context") { it.doubled.cell() }
+            line("apostrophe, no context") { it.apostrophe.cell() }
+            line("context fixed / broke") { "${it.fixed} / ${it.broken}" }
+            line("decode CPU p50 / p95 (ms)") { "%.2f / %.2f".format(it.q(50), it.q(95)) }
             appendLine()
-            appendLine("Not in the dictionary: %.1f %%. Context fixed %d, broke %d. Decode CPU p50 / p95 %.2f / %.2f ms.".format(100.0 * oov / rows.size.coerceAtLeast(1), fixed, broken, q(50), q(95)))
+            appendLine("Not in the dictionary: %.1f %%.".format(100.0 * oov / rows.size.coerceAtLeast(1)))
         }
     }
 

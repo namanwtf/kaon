@@ -586,6 +586,38 @@ class PreferenceCompatibilityTest {
         file.edit().clear().commit()
     }
 
+    /** Keys new after 0.1.22 for swipe matching (added, never changed later): key to the default an empty store reads. */
+    private val swipe0122: Map<String, Any> = linkedMapOf(
+        "swipe_sharper" to true,
+    )
+
+    @Test
+    fun theSharperSwipeMatchingKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in swipe0122.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+            assertTrue(key !in swipe0113 && key !in nextWordData && key !in shortcuts0113, "'$key' is also a key of another new feature")
+        }
+        assertEquals("swipe_sharper", KaonPrefs.Keys.SWIPE_SHARPER)
+        assertEquals(swipe0122["swipe_sharper"], KaonPrefs.Defaults.SWIPE_SHARPER)
+        val p = KaonPrefs.from(context)
+        assertEquals(swipe0122["swipe_sharper"], p.swipeSharper)
+        // the swipe switches next to it keep their keys and defaults
+        assertEquals(swipe0113["swipe_preview"], p.swipePreview)
+        assertEquals(swipe0113["swipe_context"], p.swipeContext)
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
+        file.edit().putBoolean("swipe_sharper", false).commit()
+        assertEquals(false, KaonPrefs.from(context).swipeSharper, "the user's own choice is kept")
+        p.swipeSharper = true
+        assertEquals(true, file.getBoolean("swipe_sharper", false))
+        file.edit().clear().commit()
+    }
+
     /** Keys new after 0.1.13 for text shortcuts and autofill on the bar (added, never changed later): key to the default an empty store reads. */
     private val shortcuts0113: Map<String, Any> = linkedMapOf(
         "text_shortcuts" to true,

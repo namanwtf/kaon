@@ -89,6 +89,7 @@ import io.github.namanwtf.kaon.keyboard.touch.WordTaps
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
+import io.github.namanwtf.kaon.swipe.SwipeContextPrior
 import io.github.namanwtf.kaon.vault.Vault
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 import java.io.File
@@ -207,6 +208,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.preview = { keyboardView?.showSwipePreview(it) }
         val swipeContext = SwipeContextSource(
             KaonPrediction.dictionaries(this), KaonPrediction.learnedData(this), nextWordData = { prefs.nextWordLanguageData },
+            params = { if (prefs.swipeSharper) SwipeContextPrior.Params.SHARPER else SwipeContextPrior.Params() },
         )
         swipe.priorSource = { lang -> swipeContext.priorFor(lang, logic.swipeContextWord()) }
         voice = VoiceClient(this)
@@ -752,6 +754,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.previewEnabled = prefs.swipePreview && keyboardView?.lightMode != true
         // what was learned is not used where nothing may be learned (incognito, incognito forced, no personalised learning)
         swipe.contextAllowed = prefs.swipeContext && !logic.incognito && !profile.noSuggestions
+        swipe.classicMatching = !prefs.swipeSharper
         logic.keepSwipeContext = swipe.allowed && swipe.contextAllowed // with swipe typing off, no work per key for it
     }
 

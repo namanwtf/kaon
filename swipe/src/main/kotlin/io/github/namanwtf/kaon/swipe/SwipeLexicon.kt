@@ -47,12 +47,22 @@ class SwipeLexicon internal constructor(
         }
     }
 
+    /** Keys a finger visits to reach each node: its depth with every doubled letter counted once ("hell" is 3). */
+    private val nodeVisits = ByteArray(nodeColumn.size).also { v ->
+        // breadth-first ids: a parent always comes before its children
+        for (n in 1 until nodeColumn.size) {
+            val p = nodeParent[n]
+            v[n] = (v[p] + if (p > 0 && nodeColumn[p] == nodeColumn[n]) 0 else 1).toByte()
+        }
+    }
+
     val nodeCount: Int get() = nodeColumn.size
     val wordCount: Int get() = entryFreq.size
 
     fun columnOf(ch: Char): Int = columnOfChar[ch] ?: -1
 
     internal fun depth(node: Int): Int = nodeDepth[node].toInt()
+    internal fun visits(node: Int): Int = nodeVisits[node].toInt()
     internal fun column(node: Int): Int = nodeColumn[node].toInt()
     internal fun children(node: Int): Int = childCount[node].toInt() and 0xFF
     internal fun isWord(node: Int): Boolean = entryStart[node] < entryStart[node + 1]
@@ -119,7 +129,7 @@ class SwipeLexicon internal constructor(
     fun approxMemoryBytes(): Long {
         val n = nodeCount.toLong()
         val e = wordCount.toLong()
-        return n * (1 + 1 + 4 + 4 + 1 + 4) + n / 8 + 4 + e * (1 + 4) + 4 + pool.size * 2L + alphabet.size * 2L
+        return n * (1 + 1 + 1 + 4 + 4 + 1 + 4) + n / 8 + 4 + e * (1 + 4) + 4 + pool.size * 2L + alphabet.size * 2L
     }
 
     /** Visits every (surface, frequency) entry. */

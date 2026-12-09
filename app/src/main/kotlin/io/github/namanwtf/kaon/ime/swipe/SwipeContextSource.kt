@@ -21,8 +21,9 @@ import java.text.Normalizer
 class SwipeContextSource(
     private val dictionaries: KdicDictionaries,
     private val store: UserDictionaryStore?,
-    private val params: SwipeContextPrior.Params = SwipeContextPrior.Params(),
     private val nextWordData: () -> Boolean = { true },
+    /** The prior's parameters, asked once per stroke: "Sharper swipe matching" on or off ([SwipeContextPrior.Params.SHARPER]). */
+    private val params: () -> SwipeContextPrior.Params = { SwipeContextPrior.Params() },
 ) {
     /** The prior for a word swiped after [previous] (null: at the start of a sentence or field), or null if nothing is known. */
     fun priorFor(languageId: String, previous: String?): SwipePrior? {
@@ -42,7 +43,7 @@ class SwipeContextSource(
         val user = store?.dictionaryNow(KdicDictionaries.languageOf(languageId))
         // every learned follower of the word: the share of each is over all of them
         val userPairs = user?.followerWeights(prev.orEmpty()).orEmpty()
-        return SwipeContextPrior.fromPairs(followers.map { it.word to it.probability }, userPairs, user?.locale ?: dict.locale, params)
+        return SwipeContextPrior.fromPairs(followers.map { it.word to it.probability }, userPairs, user?.locale ?: dict.locale, params())
     }
 
     private companion object {

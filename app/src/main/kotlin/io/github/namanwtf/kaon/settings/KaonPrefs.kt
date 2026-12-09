@@ -107,6 +107,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_CONTEXT = "swipe_context"
 
         /**
+         * Boolean (after 0.1.22). "Sharper swipe matching": a doubled letter counts once in a swiped word's length, as the finger
+         * draws it ("son" is no longer beaten by "soon", "kam" by "kaam"), and the sentence may settle a close call more often
+         * (with [SWIPE_CONTEXT] on). On by default; off is the swipe matching of 0.1.22.
+         */
+        const val SWIPE_SHARPER = "swipe_sharper"
+
+        /**
          * Boolean. Gesture: flick up on a letter key inserts the word shown on it. Off in password, incognito and
          * no-suggestion fields and whenever the suggestion strip is switched off, whatever this says.
          */
@@ -390,6 +397,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             TOOLBAR_ITEMS, TOOLBAR_CLASSIC, GESTURE_TRACKPAD_SELECT,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
             SWIPE_PREVIEW, SWIPE_CONTEXT,
+            SWIPE_SHARPER,
         )
     }
 
@@ -434,6 +442,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         val SWIPE_TYPING: Boolean = io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT
         const val SWIPE_PREVIEW = true
         const val SWIPE_CONTEXT = true
+        const val SWIPE_SHARPER = true
         const val GESTURE_FLICK_UP = true
         const val GESTURE_FLICK_UP_HINTS = true
 
@@ -653,6 +662,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeContext: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_CONTEXT, Defaults.SWIPE_CONTEXT)
         set(v) = put(Keys.SWIPE_CONTEXT, v)
+    var swipeSharper: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_SHARPER, Defaults.SWIPE_SHARPER)
+        set(v) = put(Keys.SWIPE_SHARPER, v)
     var gestureFlickUp: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP, Defaults.GESTURE_FLICK_UP)
         set(v) = put(Keys.GESTURE_FLICK_UP, v)

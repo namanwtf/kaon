@@ -168,21 +168,43 @@ object BenchReport {
         }
 
         append("\n### Swipe (synthetic strokes, neural decoder as shipped; QWERTY 1080 x 480 px)\n\n")
+        append("Each cell: now (\"Sharper swipe matching\" on, the default), and in brackets the same strokes matched as in Kaon 0.1.22 (the setting off).\n\n")
+        // now, then the same strokes with the matching of 0.1.22 (key [id] with ".classic" before the last part, or [old])
+        fun pc(id: String, old: String = id.substringBeforeLast('.') + ".classic." + id.substringAfterLast('.')) = "${p(id)} (${p(old)})"
         header("set", listOf("en top-1", "en top-3", "Hinglish top-1", "Hinglish top-3"))
         for ((lvl, name) in listOf("std" to "standard noise (sd 0.18 key)", "sloppy" to "sloppy (sd 0.30 key, overshoot)")) {
-            row("10k most frequent words, each once, $name", listOf(p("swipe.en.neural.$lvl.top10k.top1"), p("swipe.en.neural.$lvl.top10k.top3"), p("swipe.hi-latn.neural.$lvl.top10k.top1"), p("swipe.hi-latn.neural.$lvl.top10k.top3")))
-            row("same, weighted by word frequency, $name", listOf(p("swipe.en.neural.$lvl.top10k.usage_top1"), p("swipe.en.neural.$lvl.top10k.usage_top3"), p("swipe.hi-latn.neural.$lvl.top10k.usage_top1"), p("swipe.hi-latn.neural.$lvl.top10k.usage_top3")))
-            row("words of the held-out sentences, $name", listOf(p("swipe.en.neural.$lvl.heldout.top1"), p("swipe.en.neural.$lvl.heldout.top3"), p("swipe.hi-latn.neural.$lvl.heldout.top1"), p("swipe.hi-latn.neural.$lvl.heldout.top3")))
+            row("10k most frequent words, each once, $name", listOf("en", "hi-latn").flatMap { l -> listOf(pc("swipe.$l.neural.$lvl.top10k.top1"), pc("swipe.$l.neural.$lvl.top10k.top3")) })
+            row("same, weighted by word frequency, $name", listOf("en", "hi-latn").flatMap { l -> listOf(pc("swipe.$l.neural.$lvl.top10k.usage_top1"), pc("swipe.$l.neural.$lvl.top10k.usage_top3")) })
+            row("words of the held-out sentences, $name", listOf("en", "hi-latn").flatMap { l -> listOf(pc("swipe.$l.neural.$lvl.heldout.top1"), pc("swipe.$l.neural.$lvl.heldout.top3")) })
             for ((v, what) in listOf("base" to "held-out sentences in order, no sentence context (0.1.13)", "ctx" to "same strokes, with sentence context (default)")) {
-                row("$what, $name", listOf("en", "hi-latn").flatMap { l -> listOf(p("swipe.$l.neural.$lvl.sentences.$v.top1"), p("swipe.$l.neural.$lvl.sentences.$v.top3")) })
+                row("$what, $name", listOf("en", "hi-latn").flatMap { l ->
+                    listOf("top1", "top3").map { r -> pc("swipe.$l.neural.$lvl.sentences.$v.$r", "swipe.$l.neural.$lvl.sentences.classic_$v.$r") }
+                })
             }
         }
-        row("model-free fallback, 10k words, standard noise", listOf(p("swipe.en.geometric.std.top10k.top1"), p("swipe.en.geometric.std.top10k.top3"), "-", "-"))
+        row("model-free fallback, 10k words, standard noise", listOf(pc("swipe.en.geometric.std.top10k.top1"), pc("swipe.en.geometric.std.top10k.top3"), "-", "-"))
         row("recorded strokes in the repository (count right of ${f("swipe.en.recorded.n", 0)})", listOf(f("swipe.en.recorded.top1", 0), f("swipe.en.recorded.top3", 0), "-", "-"))
         append("\nHeld-out swipe words: en ${f("swipe.en.heldout_words", 0)} (${f("swipe.en.heldout_oov_pct")} % not in the dictionary), Hinglish ${f("swipe.hi-latn.heldout_words", 0)}.\n")
-        append("\nSentence context, words it put first that were wrong without it / words it took from first place (standard, sloppy): ")
-        append(listOf("en", "hi-latn").joinToString("; ") { l -> "$l " + listOf("std", "sloppy").joinToString(", ") { lvl -> "${f("swipe.$l.neural.$lvl.sentences.ctx.fixed", 0)} / ${f("swipe.$l.neural.$lvl.sentences.ctx.broken", 0)}" } })
+        append("\nSentence context, words it put first that were wrong without it / words it took from first place (standard, sloppy), now and as in 0.1.22: ")
+        append(listOf("en", "hi-latn").joinToString("; ") { l ->
+            "$l " + listOf("std", "sloppy").joinToString(", ") { lvl ->
+                "${f("swipe.$l.neural.$lvl.sentences.ctx.fixed", 0)} / ${f("swipe.$l.neural.$lvl.sentences.ctx.broken", 0)} " +
+                    "(${f("swipe.$l.neural.$lvl.sentences.classic_ctx.fixed", 0)} / ${f("swipe.$l.neural.$lvl.sentences.classic_ctx.broken", 0)})"
+            }
+        })
         append(" (of ${f("swipe.en.neural.std.sentences.n", 0)} en and ${f("swipe.hi-latn.neural.std.sentences.n", 0)} Hinglish swiped words).\n")
+
+        val langs = m.keys.mapNotNull { Regex("swipe\\.lang\\.(.+)\\.top2000\\.top1").matchEntire(it)?.groupValues?.get(1) }.sorted()
+        if (langs.isNotEmpty()) {
+            append("\n### Swipe in every language with a letter layout (synthetic strokes, neural decoder)\n\n")
+            append("The layout's own key geometry; the 2 000 most frequent words of the language's dictionary that are a swipe, each once, standard noise; ")
+            append("and up to 1 500 words of its held-out sentences in order, with the sentence context. Now (in brackets: as in 0.1.22).\n\n")
+            header("layout", listOf("2 000 words top-1", "2 000 words top-3", "sentences, standard: top-1", "sentences, sloppy: top-1", "sentence words"))
+            for (n in langs) {
+                val k = "swipe.lang.$n"
+                row("`$n`", listOf(pc("$k.top2000.top1"), pc("$k.top2000.top3"), pc("$k.std.sentences.top1"), pc("$k.sloppy.sentences.top1"), f("$k.std.sentences.n", 0)))
+            }
+        }
         append("\nSentence context with the user's own word pairs, English, 40 strokes of one path each (standard noise), times the expected word came first without / with the context: ")
         append(listOf(
             "going_to6_too1" to "\"to\" after \"going\" (user wrote \"going to\" 6 times, \"going too\" once)",
@@ -211,10 +233,21 @@ object BenchReport {
                 "${f("cost.load.$lang.parse_ms")} / ${f("cost.load.$lang.ready_ms")}",
                 f("cost.load.$lang.file_kb", 0),
                 f("cost.mem.$lang.engine_mb"),
-                if (m.containsKey("swipe.$lang.neural.decode_cpu_ms_p50")) "${f("swipe.$lang.neural.decode_cpu_ms_p50", 2)} / ${f("swipe.$lang.neural.decode_cpu_ms_p95", 2)}" else "-",
+                if (m.containsKey("swipe.$lang.neural.decode_cpu_ms_p50")) {
+                    "${f("swipe.$lang.neural.decode_cpu_ms_p50", 2)} / ${f("swipe.$lang.neural.decode_cpu_ms_p95", 2)} " +
+                        "(0.1.22: ${f("swipe.$lang.neural.classic.decode_cpu_ms_p50", 2)} / ${f("swipe.$lang.neural.classic.decode_cpu_ms_p95", 2)})"
+                } else {
+                    "-"
+                },
                 if (m.containsKey("swipe.$lang.lexicon_build_ms")) "${f("swipe.$lang.lexicon_build_ms", 0)} / ${f("swipe.$lang.lexicon_mb")}" else "-",
             ))
         }
+        append("\nSwipe decode CPU p50 / p95 on the sloppy strokes, now / as in 0.1.22: ")
+        append(listOf("en", "hi-latn").joinToString("; ") { l ->
+            "$l ${f("swipe.$l.neural.sloppy.decode_cpu_ms_p50", 2)} / ${f("swipe.$l.neural.sloppy.decode_cpu_ms_p95", 2)} ms, " +
+                "${f("swipe.$l.neural.sloppy.classic.decode_cpu_ms_p50", 2)} / ${f("swipe.$l.neural.sloppy.classic.decode_cpu_ms_p95", 2)} ms"
+        })
+        append(".\n")
         append("\nSwipe decode CPU p50 / p95 on the strokes of the held-out sentences (another set of strokes than the table's) without / with the sentence context: ")
         append(listOf("en", "hi-latn").joinToString("; ") { l ->
             "$l ${f("swipe.$l.neural.decode_nocontext_cpu_ms_p50", 2)} / ${f("swipe.$l.neural.decode_nocontext_cpu_ms_p95", 2)} ms, " +

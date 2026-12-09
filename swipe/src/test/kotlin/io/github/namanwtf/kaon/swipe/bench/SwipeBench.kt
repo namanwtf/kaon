@@ -39,6 +39,12 @@ import kotlin.math.pow
  * sentence", [SwipeContextPrior] with its default parameters, built from the dictionary's word pairs as the keyboard builds it,
  * without learned pairs) can be compared with no context (Kaon 0.1.13) on the same strokes. The parameters were chosen on
  * other text ([SwipeContextTuning]).
+ *
+ * Every stroke is decoded twice: with the matching the keyboard uses now ("Sharper swipe matching" on: a doubled letter counts
+ * once in the length terms, [SwipeScoringParams.tunedV4], and the context's cap [SwipeContextPrior.Params.SHARPER]) and with
+ * the matching of Kaon 0.1.22 (the setting off: [SwipeEngine.classic], the context's default parameters). The ids of the
+ * second carry `.classic` (`classic_base`, `classic_ctx` for the sentences). [languages] does the same for every language that
+ * has a letter layout, on that layout's own key geometry ([BenchLayouts]).
  */
 class SwipeBench {
     private val out = BenchOut("swipe")
@@ -80,8 +86,14 @@ class SwipeBench {
         }
     }
 
-    private fun rank(engine: SwipeEngine, t: SyntheticSwipes.Trace, lex: SwipeLexicon, word: String, layout: SwipeLayout = this.layout): Int =
-        engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 5).indexOfFirst { same(it.surface, word) }
+    private fun rank(engine: SwipeEngine, t: SyntheticSwipes.Trace, lex: SwipeLexicon, word: String, layout: SwipeLayout = this.layout, classic: Boolean = false): Int {
+        engine.classic = classic
+        try {
+            return engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 5).indexOfFirst { same(it.surface, word) }
+        } finally {
+            engine.classic = false
+        }
+    }
 
     /** The same word: case ignored, a curly apostrophe is a straight one. */
     private fun same(a: String, b: String) = SwipeContextPrior.key(a) == SwipeContextPrior.key(b)
@@ -94,6 +106,7 @@ class SwipeBench {
             check(neural.usesNeuralModel) { "the bundled model did not load: ${neural.neuralFailure}" }
             for (lang in listOf("en", "hi-latn")) run(lang, neural, geometric)
             recorded(neural)
+            languages(neural)
         } finally {
             neural.close()
             geometric.close()
@@ -140,38 +153,52 @@ class SwipeBench {
             if (engineId == "geometric" && lang != "en") continue
             for ((li, level) in levels.withIndex()) {
                 val gen = SyntheticSwipes(layout, 20261207L + li * 101 + lang.hashCode(), level.landingSd, level.overshoot)
+                // now (sharper matching) and 0.1.22 ("Sharper swipe matching" off) decode the same strokes
                 val s = Score()
+                val sc = Score()
                 val times = ArrayList<Double>()
+                val timesClassic = ArrayList<Double>()
                 // warm up (JIT, native session)
-                for ((w, p) in top.take(30)) gen.generate(p)?.let { rank(engine, it, lex, w) }
+                for ((w, p) in top.take(30)) gen.generate(p)?.let { rank(engine, it, lex, w); rank(engine, it, lex, w, classic = true) }
                 for ((w, p) in top) {
                     val t = gen.generate(p) ?: continue
-                    val c0 = now()
-                    val r = rank(engine, t, lex, w)
+                    val weight = 10.0.pow(freq[w]!! / 32.0)
+                    var c0 = now()
+                    s.add(rank(engine, t, lex, w), weight)
                     times += (now() - c0) / 1e6
-                    s.add(r, 10.0.pow(freq[w]!! / 32.0))
+                    c0 = now()
+                    sc.add(rank(engine, t, lex, w, classic = true), weight)
+                    timesClassic += (now() - c0) / 1e6
                 }
                 val key = "swipe.$lang.$engineId.$level.top10k".replace("$level", level.id)
-                out.put("$key.top1", 100.0 * s.top1 / s.n)
-                out.put("$key.top3", 100.0 * s.top3 / s.n)
-                out.put("$key.usage_top1", 100.0 * s.w1 / s.w)
-                out.put("$key.usage_top3", 100.0 * s.w3 / s.w)
-                out.put("$key.n", s.n.toDouble())
-                if (level.id == "std") {
-                    times.sort()
-                    out.put("swipe.$lang.$engineId.decode_cpu_ms_p50", times[times.size / 2])
-                    out.put("swipe.$lang.$engineId.decode_cpu_ms_p95", times[(times.size * 95) / 100])
+                for ((k, sco) in listOf(key to s, "$key.classic" to sc)) {
+                    out.put("$k.top1", 100.0 * sco.top1 / sco.n)
+                    out.put("$k.top3", 100.0 * sco.top3 / sco.n)
+                    out.put("$k.usage_top1", 100.0 * sco.w1 / sco.w)
+                    out.put("$k.usage_top3", 100.0 * sco.w3 / sco.w)
+                    out.put("$k.n", sco.n.toDouble())
                 }
+                times.sort()
+                timesClassic.sort()
+                val tk = if (level.id == "std") "swipe.$lang.$engineId" else "swipe.$lang.$engineId.${level.id}"
+                out.put("${tk}.decode_cpu_ms_p50", times[times.size / 2])
+                out.put("${tk}.decode_cpu_ms_p95", times[(times.size * 95) / 100])
+                out.put("${tk}.classic.decode_cpu_ms_p50", timesClassic[timesClassic.size / 2])
+                out.put("${tk}.classic.decode_cpu_ms_p95", timesClassic[(timesClassic.size * 95) / 100])
                 val h = Score()
+                val hc = Score()
                 for ((w, p) in running) {
                     val t = gen.generate(p) ?: continue
                     h.add(rank(engine, t, lex, w))
+                    hc.add(rank(engine, t, lex, w, classic = true))
                 }
                 val hk = "swipe.$lang.$engineId.${level.id}.heldout"
-                out.put("$hk.top1", 100.0 * h.top1 / h.n.coerceAtLeast(1))
-                out.put("$hk.top3", 100.0 * h.top3 / h.n.coerceAtLeast(1))
-                out.put("$hk.n", h.n.toDouble())
-                println("SWIPE-BENCH $lang $engineId ${level.id}: top10k ${s.top1}/${s.top3} of ${s.n}, held-out ${h.top1}/${h.top3} of ${h.n}")
+                for ((k, sco) in listOf(hk to h, "$hk.classic" to hc)) {
+                    out.put("$k.top1", 100.0 * sco.top1 / sco.n.coerceAtLeast(1))
+                    out.put("$k.top3", 100.0 * sco.top3 / sco.n.coerceAtLeast(1))
+                    out.put("$k.n", sco.n.toDouble())
+                }
+                println("SWIPE-BENCH $lang $engineId ${level.id}: top10k ${s.top1}/${s.top3} (0.1.22 ${sc.top1}/${sc.top3}) of ${s.n}, held-out ${h.top1}/${h.top3} (0.1.22 ${hc.top1}/${hc.top3}) of ${h.n}")
             }
         }
         sentences(lang, dict, lex, neural)
@@ -182,21 +209,32 @@ class SwipeBench {
     /** The held-out sentences swiped word by word: no context (0.1.13) against the sentence context, and what the context costs. */
     private fun sentences(lang: String, dict: KdicDictionary, lex: SwipeLexicon, engine: SwipeEngine) {
         val pairs = SentenceSwipes.pairs(heldOutLines(lang))
-        val params = SwipeContextPrior.Params()
+        val params = SwipeContextPrior.Params.SHARPER
         for ((li, level) in levels.withIndex()) {
-            val gen = SyntheticSwipes(layout, 20261208L + li * 101 + lang.hashCode(), level.landingSd, level.overshoot)
-            val cases = SentenceSwipes.decode(pairs, engine, layout, lex, gen)
+            val seed = 20261208L + li * 101 + lang.hashCode()
+            val cases = SentenceSwipes.decode(pairs, engine, layout, lex, SyntheticSwipes(layout, seed, level.landingSd, level.overshoot))
+            // 0.1.22: the same strokes (same seed), its matching and the context's cap of 0.1.16
+            engine.classic = true
+            val classicCases = try {
+                SentenceSwipes.decode(pairs, engine, layout, lex, SyntheticSwipes(layout, seed, level.landingSd, level.overshoot))
+            } finally {
+                engine.classic = false
+            }
             val base = SentenceSwipes.score(cases, dict, null)
             val ctx = SentenceSwipes.score(cases, dict, params)
+            val classicBase = SentenceSwipes.score(classicCases, dict, null)
+            val classicCtx = SentenceSwipes.score(classicCases, dict, SwipeContextPrior.Params())
             val k = "swipe.$lang.neural.${level.id}.sentences"
             out.put("$k.n", base.n.toDouble())
-            out.put("$k.base.top1", base.pct(base.top1))
-            out.put("$k.base.top3", base.pct(base.top3))
-            out.put("$k.ctx.top1", ctx.pct(ctx.top1))
-            out.put("$k.ctx.top3", ctx.pct(ctx.top3))
+            for ((v, r) in listOf("base" to base, "ctx" to ctx, "classic_base" to classicBase, "classic_ctx" to classicCtx)) {
+                out.put("$k.$v.top1", r.pct(r.top1))
+                out.put("$k.$v.top3", r.pct(r.top3))
+            }
             out.put("$k.ctx.fixed", ctx.fixed.toDouble())
             out.put("$k.ctx.broken", ctx.broken.toDouble())
-            println("SWIPE-BENCH $lang sentences ${level.id}: none $base / context $ctx")
+            out.put("$k.classic_ctx.fixed", classicCtx.fixed.toDouble())
+            out.put("$k.classic_ctx.broken", classicCtx.broken.toDouble())
+            println("SWIPE-BENCH $lang sentences ${level.id}: none $base / context $ctx; 0.1.22 none $classicBase / context $classicCtx")
         }
         // cost, standard noise: building the context once per stroke (the main thread) and decoding with it (the swipe thread)
         val gen = SyntheticSwipes(layout, 20261209L + lang.hashCode(), levels[0].landingSd, levels[0].overshoot)
@@ -242,7 +280,7 @@ class SwipeBench {
             PairCase("going_too6_to1", "going", listOf("too" to 6f, "to" to 1f), "to", "too"),
             PairCase("dict_turn_off", "turn", emptyList(), "of", "off"),
         )
-        val params = SwipeContextPrior.Params()
+        val params = SwipeContextPrior.Params.SHARPER
         for ((i, c) in cases.withIndex()) {
             val gen = SyntheticSwipes(layout, 20261210L + i, levels[0].landingSd, levels[0].overshoot)
             val prior = SentenceSwipes.prior(dict, c.previous, params, c.user)
@@ -305,6 +343,63 @@ class SwipeBench {
         out.put("swipe.$lang.neural.lift_preview_on_ms_p95", p(on, 95))
         out.put("swipe.$lang.neural.lift_preview_wait_share", 100.0 * waited / off.size.coerceAtLeast(1))
         out.put("swipe.$lang.neural.lift_preview_wait_ms_max", waits.maxOrNull() ?: 0.0)
+    }
+
+    /**
+     * Swipe in every language with a letter layout ([BenchLayouts]): the 2 000 most frequent words of its dictionary that are a
+     * swipe, each once (standard noise), and up to 1 500 words of its held-out sentences in order with the sentence context
+     * (both noise levels), now and with the matching of 0.1.22 (and the context's cap of 0.1.16), on the same strokes.
+     */
+    private fun languages(engine: SwipeEngine) {
+        for (name in BenchLayouts.letterLayouts()) {
+            val lang = BenchLayouts.languageOf(name)
+            if (name == "en_dvorak" || !File(dictDir, "$lang.kdic").isFile) continue
+            val l = BenchLayouts.load(name) ?: continue
+            val dict = KdicDictionary.read(File(dictDir, "$lang.kdic").readBytes())
+            val list = words(dict)
+            val lex = SwipeLexiconBuilder.build(l.letters, list)
+            val top = ArrayList<String>()
+            for ((w, _) in list) {
+                if (top.size >= 2000) break
+                val path = WordFolding.fold(w, lex::columnOf) ?: continue
+                if (path.toSet().size >= 2) top += w
+            }
+            val gen = SyntheticSwipes(l, 20261212L + name.hashCode(), levels[0].landingSd, levels[0].overshoot)
+            val now = Score()
+            val old = Score()
+            for (w in top) {
+                val t = gen.generate(WordFolding.fold(w, lex::columnOf)!!) ?: continue
+                now.add(rank(engine, t, lex, w, l))
+                old.add(rank(engine, t, lex, w, l, classic = true))
+            }
+            val k = "swipe.lang.$name"
+            out.put("$k.top2000.top1", 100.0 * now.top1 / now.n.coerceAtLeast(1))
+            out.put("$k.top2000.top3", 100.0 * now.top3 / now.n.coerceAtLeast(1))
+            out.put("$k.top2000.classic.top1", 100.0 * old.top1 / old.n.coerceAtLeast(1))
+            out.put("$k.top2000.classic.top3", 100.0 * old.top3 / old.n.coerceAtLeast(1))
+            val file = File(corpusDir, if (lang == "hi-latn") "hinglish_corpus.txt" else "bench/cv_$lang.txt")
+            if (file.isFile) {
+                val pairs = SentenceSwipes.pairs(SentenceSwipes.lines(file)).take(1500)
+                for ((li, level) in levels.withIndex()) {
+                    val seed = 20261213L + li * 101 + name.hashCode()
+                    val cases = SentenceSwipes.decode(pairs, engine, l, lex, SyntheticSwipes(l, seed, level.landingSd, level.overshoot))
+                    engine.classic = true
+                    val classicCases = try {
+                        SentenceSwipes.decode(pairs, engine, l, lex, SyntheticSwipes(l, seed, level.landingSd, level.overshoot))
+                    } finally {
+                        engine.classic = false
+                    }
+                    val r = SentenceSwipes.score(cases, dict, SwipeContextPrior.Params.SHARPER)
+                    val rc = SentenceSwipes.score(classicCases, dict, SwipeContextPrior.Params())
+                    out.put("$k.${level.id}.sentences.n", r.n.toDouble())
+                    out.put("$k.${level.id}.sentences.top1", r.pct(r.top1))
+                    out.put("$k.${level.id}.sentences.top3", r.pct(r.top3))
+                    out.put("$k.${level.id}.sentences.classic.top1", rc.pct(rc.top1))
+                    out.put("$k.${level.id}.sentences.classic.top3", rc.pct(rc.top3))
+                }
+            }
+            println("SWIPE-BENCH language $name: top2000 ${now.top1}/${now.n} (0.1.22 ${old.top1})")
+        }
     }
 
     private fun heldOutFiles(lang: String) = when (lang) {

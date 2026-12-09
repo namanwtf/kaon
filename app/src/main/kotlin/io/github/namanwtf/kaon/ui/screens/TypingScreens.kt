@@ -232,6 +232,8 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_swipe_preview, KaonPrefs::swipePreview, summary = R.string.ui_swipe_preview_summary, enabled = model.read { swipeTyping })
             RowDivider()
             PrefSwitchRow(model, R.string.ui_swipe_context, KaonPrefs::swipeContext, summary = R.string.ui_swipe_context_summary, enabled = model.read { swipeTyping })
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_swipe_sharper, KaonPrefs::swipeSharper, summary = R.string.ui_swipe_sharper_summary, enabled = model.read { swipeTyping })
         }
         // Where the neural swipe model is off on this phone (see NeuralGuard) say so plainly, and without alarm.
         val appContext = LocalContext.current.applicationContext
