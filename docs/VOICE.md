@@ -961,7 +961,7 @@ is what people asked to stop. And base asked for `hi` mostly does not write Deva
 below), which neither choice wants, so asking for Latin letters is also the more accurate request with this model.
 
 **Measured with real speech** (whisper.cpp v1.9.6 on a desktop CPU, `ggml-base-q5_1.bin`, the same parameters as the app's
-final pass: greedy, `no_context`, single segment, 4 threads; 11 recordings of Hindi speech, 7 different sentences, men and
+final pass: greedy, `no_context`, `single_segment` off, temperature fallback 0.2, 4 threads (2 for the shipped prompt below); 11 recordings of Hindi speech, 7 different sentences, men and
 women, 3 s to 30 s; the recordings are not in the repository):
 
 | request | what base wrote |
@@ -971,14 +971,43 @@ women, 3 s to 30 s; the recordings are not in the repository):
 | `hi` with a romanised prompt | Latin for 4, Urdu or mixed for 7 |
 | `en`, no prompt | an **English translation** for 10 of 11 ("We all met in the evening and talked..."): the words said are lost |
 | `en` with a two-word romanised prompt | romanised Hindi for 7, an English translation for 3 |
-| `en` with the first prompt ("haan bhai, main theek hoon. tum kya kar rahe ho? kal office mein meeting hai.") | **romanised Hindi for 10 of 11**, English words kept in English ("settings", "personal details", "update address", "save button"); one (a 24 s customer-care message) came out as a shortened English translation |
+| `en` with the first prompt ("haan bhai, main theek hoon. tum kya kar rahe ho? kal office mein meeting hai.") | **romanised Hindi for 10 of 11**, English words kept in English ("settings", "personal details", "update address", "save button"); one (a 21 s customer-care message) came out as a shortened English translation |
 
-**The shipped prompt was not measured.** The prompt above was replaced twice after review: when it came back on noise it read
-like a real message ("Kal office mein meeting hai."), and the second version's last sentence was too close to speech. The
-shipped one has the same form (romanised Hindi spelled as the dictionary spells it, English words inside, about the same
-length, two sentences instead of three), but it could not be run on the recordings again (whisper models are not run on the
-machine where this was changed). **Running the same 11 recordings with it is the release gate**, with a phone check: if it
-does worse than the first prompt (10 of 11 romanised), the wording has to change before release.
+**The shipped prompt, measured** (2026-12-09, the same 11 recordings, model and parameters, 2 threads, one clip at a time;
+the text after the clean-up and step 2 is what the keyboard's own code made of it: `DefaultDictationCleaner`, the Latin style
+and `DictationText.prepare`, run on the JVM). **It does as well as the first prompt: romanised Hindi for 10 of 11, and the
+same clip translated.** The two give almost the same words for every clip; the shipped one starts sentences with a capital,
+the first often did not (the clean-up capitalises both the same way). Otherwise the clean-up only turned a lone "i" into "I"
+("jankar I dharj", a mis-heard syllable). Base wrote no Devanagari with either prompt, so step 2 had nothing to romanise, and
+nothing was dropped as an echo.
+
+| recording | length | `en` + shipped prompt, as typed | `en` + first prompt | `hi` (0.1.13) |
+| --- | --- | --- | --- | --- |
+| restaurant review, English words inside | 20.6 s | romanised: "May shahir mein kholne wale ne restorant kholikar, sach mein utsahit hum. We authentic south Indian vianjan paroste hai aur sab reviews bhi shandar hai. ..." | romanised, nearly the same words | Urdu script |
+| app help, English words inside | 23.7 s | romanised, English kept: "Man nishchitrupp se is mein madad kar sakti ho. Bus app khole aur settings per press kare, fir personal details per jai. Vaha aapko update address ka vikalp mile ga. ..." | romanised, nearly the same words | Latin with one Urdu word ("Man Nishchit Rupse اس میں Madadkar ...") |
+| evening in the garden (woman) | 3.5 s | romanised: "Sham ko hamsab milkar baghi ce mein deer tag bathe karte tete." | romanised: "Sham ko ham sab milkar bhagi ce me deer tak bata karte karte te." | Urdu script |
+| evening in the garden (man) | 3.6 s | romanised: "Shams ko hamsam milkar bhaji chhe mein deer tag bhaati karte the." | romanised | Urdu script |
+| morning sun, 4 speakers | 5.0-6.8 s | romanised, 4 of 4: "Subay ki dhob ki garmahad din ke liye shanti aur ispastita ka asas lati hai." | romanised, 4 of 4, nearly the same words | Urdu script for 3, Urdu and Latin mixed for 1 |
+| democracy | 20.0 s | romanised: "Lug tantra wahpranali hai, jis mein janta khud neernei lehti hai. ..." | romanised ("Loktandra vahpranali hai, ...") | Urdu and Tamil script mixed |
+| affirmations | 29.4 s | romanised: "Sakaraat makbatoon ko dohrae. Khod se kahi ki, mein masbut hum. Me shant hum. ..." | romanised | Urdu script |
+| customer-care message | 21.3 s | **English translation**: "Sir, I have asked you the Bihl Bhuktan. If you have any questions, then please contact us on our customer care. ..." | **English translation**, nearly the same | Urdu script |
+
+Time per clip on the desktop CPU, 2 threads: 3.7-8.4 s with the shipped prompt, 2.2-14.7 s with the first, 2.1-10.0 s with
+`hi` (a shared machine; the spread is the machine, not the prompt).
+
+**Noise, with the speech detection skipped** (the clips were given to the model directly; in the keyboard the speech detectors
+come first): 2 s near-silence, a cough-like burst in 2 s of near-silence, 3 s of low white noise.
+
+| clip | `en` + shipped prompt | `en` + first prompt | `hi` (0.1.13) |
+| --- | --- | --- | --- |
+| near-silence | "You" | "You" | a run of one Chinese character, 38 s |
+| cough | "You" | "You" | "Raat. ta Cut.", 49 s |
+| low white noise | "English" | "You" | Devanagari, Latin, Cyrillic and Turkish letters mixed, 65 s |
+
+Neither prompt came back whole or as its last sentence, so `isEcho` had nothing to drop. One word of the shipped prompt came
+back on white noise ("English") and is typed: one word of the prompt is not an echo by step 3's rule, on purpose, since a
+single word can be what was said. "You" is base's usual answer to silence with any English request and is typed too. Both
+are less than 0.1.13 typed on the same clips. Still to do before release: the same check on a phone.
 
 **For the CHANGELOG at release.** People who upgrade the keyboard but keep the Kaon Voice add-on of 0.1.13 (used when they
 chose it during setup, or after the built-in engine was switched off) get the same request as before on the Hinglish layout,
