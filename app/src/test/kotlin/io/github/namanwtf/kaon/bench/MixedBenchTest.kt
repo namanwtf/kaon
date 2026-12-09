@@ -15,6 +15,12 @@ class MixedBenchTest {
     private companion object {
         /** The other languages whose words the English typo sweep tries. */
         val SWEPT = listOf("hi_latn_qwerty", "es_qwerty", "fr_azerty", "de_qwertz", "it_qwerty")
+
+        /**
+         * The most English one-key fixes the mix may cost per language (fixed with it off less fixed with it on): one above
+         * what it costs today (4, 3, 4, 26, 4); German's short words are often one key from English ones ("wege", "auch").
+         */
+        val SWEEP_LIMITS = mapOf("hi_latn_qwerty" to 5, "es_qwerty" to 4, "fr_azerty" to 5, "de_qwertz" to 27, "it_qwerty" to 5)
     }
 
     @Test fun mixed() {
@@ -69,9 +75,11 @@ class MixedBenchTest {
         val out = File(System.getProperty("kaon.benchOut") ?: File(File("..").canonicalFile, "build/kaon-bench").path).also { it.mkdirs() }
         File(out, "mixed.md").writeText(all)
         for (w in sweeps) {
-            // a typo that is also a common word of the other language (Hinglish "ise", Spanish "pasa", German "auch") is left as
-            // typed when it is about as likely as the fix: on the tuning text 1 to 3 % of the fixes, 6 % with German
-            assertTrue(w.offFixed - w.onFixed <= w.offFixed / 12 + 1, "${w.partner}: the mix keeps the English one-key fixes (${w.lost})")
+            // a typo that is also a common word of the other language (Hinglish "ise", Spanish "hace", German "auch") is left as
+            // typed when it is about as likely as the fix. Each language's limit is just above what the mix loses on this text
+            // (docs/MULTILANGUAGE.md), so a change that loses more fixes fails here
+            val limit = SWEEP_LIMITS.getValue(w.partner)
+            assertTrue(w.offFixed - w.onFixed <= limit, "${w.partner}: the mix loses at most $limit English one-key fixes (${w.lost})")
         }
         for (s in MixedBench.evaluation) {
             val off = results.getValue("${s.id}.false")

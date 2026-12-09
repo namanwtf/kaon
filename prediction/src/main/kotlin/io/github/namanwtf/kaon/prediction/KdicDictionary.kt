@@ -183,6 +183,9 @@ class KdicDictionary private constructor(
     /** The size of the dictionary's data in bytes; with [language] and [wordCount], tells one dictionary file from another. */
     val byteSize: Int get() = data.size
 
+    /** The CRC-32 the file's header gives for its content: tells two versions of a dictionary apart without reading them. */
+    val checksum: Long get() = int32(data, trieStart - 4).toLong() and 0xFFFFFFFFL
+
     /** Likely first words of a sentence (empty if the dictionary has none), most likely first. Built once, then shared. */
     fun sentenceStarters(): List<BigramFollower> = starters
 

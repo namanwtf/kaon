@@ -155,6 +155,7 @@ ach = accha
 bhai = -
 yaar = -
 arre = -
+toh = -
 
 # Missing apostrophes in the languages with elision: the word without its apostrophe is kept as typed (several are words of
 # their own, or common enough in chat to be in the dictionary) and the elided form is offered on the bar.

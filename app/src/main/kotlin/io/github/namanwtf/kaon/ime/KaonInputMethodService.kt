@@ -45,6 +45,7 @@ import io.github.namanwtf.kaon.keyboard.SpaceBarText
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.GestureHost
 import io.github.namanwtf.kaon.keyboard.KeyDef
+import io.github.namanwtf.kaon.keyboard.KeyboardLayout
 import io.github.namanwtf.kaon.keyboard.KeyboardListener
 import io.github.namanwtf.kaon.keyboard.KeyboardSession
 import io.github.namanwtf.kaon.keyboard.KeyboardView
@@ -148,16 +149,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val main = Handler(Looper.getMainLooper())
         mainHandler = main
         // the dictionary and the learned words are read on a background thread: when they are in, ask for suggestions again
-        val askAgain = Runnable {
+        val askAgain = Runnable { main.post { if (inputViewStarted) logic.refresh() } }
+        // the languages typed at once are known for sure once their dictionaries are in: the space bar changes only if they differ
+        val providerReady = Runnable {
             main.post {
                 if (inputViewStarted) {
                     logic.refresh()
-                    // the languages typed at once are known once their dictionaries are in
-                    keyboardView?.let { if (prefs.mixLanguages) applySpaceBar(it) }
+                    keyboardView?.let { if (prefs.mixLanguages && spaceBarPartners() != shownPartners) applySpaceBar(it) }
                 }
             }
         }
-        (provider as? ReadyNotifier)?.setReadyListener(askAgain)
+        (provider as? ReadyNotifier)?.setReadyListener(providerReady)
         (logic.flickPredictor as? ReadyNotifier)?.setReadyListener(askAgain)
         Vault.warmUp(this) // the learned-data key, unwrapped on a background thread: nothing on the main thread waits for it
         personal = PersonalChips(KaonPrediction.personalDetails(this).also { it.onReady = askAgain })
@@ -566,6 +568,18 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         applySpaceBar(kv)
     }
 
+    /** The other languages' names the space bar shows: what the provider mixes, in a field where it is asked at all. */
+    private var shownPartners: List<String> = emptyList()
+
+    private fun spaceBarPartners(usable: List<KeyboardLayout> = usableLanguages()): List<String> {
+        // the provider mixes wherever it is asked: for the bar or for auto-correct, not in a password or no-suggestion field
+        if (!prefs.mixLanguages || !(prefs.suggestions || prefs.autoCorrect) || !profile.composing || profile.isPassword || profile.noSuggestions) {
+            return emptyList()
+        }
+        val current = session.language()
+        return provider.mixPartners(current.id).mapNotNull { l -> usable.firstOrNull { KdicDictionaries.languageOf(it.id) == l }?.name }
+    }
+
     /** The language's own name on the space bar, the layout only when two enabled layouts share a language,. */
     private fun applySpaceBar(kv: KeyboardView) {
         val current = session.language()
@@ -581,15 +595,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         val usable = usableLanguages()
         val base = SpaceBarText.of(current, usable)
-        // several languages typed at once: their names after the layout's ("English · Hinglish"), the languages the provider
-        // really mixes (their dictionaries in), and only in a field where it suggests words
-        var partners = emptyList<String>()
-        if (prefs.mixLanguages && prefs.suggestions && profile.composing && !profile.isPassword && !profile.noSuggestions) {
-            val langs = provider.mixPartners(current.id)
-            if (langs.isNotEmpty()) {
-                partners = langs.mapNotNull { l -> usable.firstOrNull { KdicDictionaries.languageOf(it.id) == l }?.name }
-            }
-        }
+        // several languages typed at once: their names after the layout's ("English · Hinglish")
+        val partners = spaceBarPartners(usable)
+        shownPartners = partners
         val text = SpaceBarText.mixed(base, partners)
         var description = if (text.layoutName.isEmpty()) text.language else getString(R.string.key_layout_description, text.language, text.layoutName)
         if (text !== base) description = getString(R.string.key_mixed_description, description, partners.joinToString(", ") { SpaceBarText.languageOf(it) })

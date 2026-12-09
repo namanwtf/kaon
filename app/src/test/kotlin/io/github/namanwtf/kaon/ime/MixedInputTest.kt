@@ -62,4 +62,13 @@ class MixedInputTest {
         // a text known to be whole keeps its first word
         assertEquals(listOf("lothere", "my"), TextUtil.previousWords("lothere my ", 0, 6))
     }
+
+    @Test
+    fun aWholeFirstWordIsKeptWhenTheTextIsExactlyAsLongAsTheLookBack() {
+        start(true)
+        // 64 characters before the cursor, the field's whole text: its first word is a word
+        val first = "w".repeat(62 - " hello there ".length)
+        type("$first hello there fi")
+        assertEquals(listOf(first, "hello", "there"), provider.requests.last().previousWords)
+    }
 }

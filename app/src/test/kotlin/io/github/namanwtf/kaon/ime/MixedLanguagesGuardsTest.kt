@@ -48,6 +48,40 @@ class MixedLanguagesGuardsTest {
     }
 
     @Test
+    fun aPartnersShorthandIsNeverExpandedByItself() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        for (previous in listOf(emptyList(), listOf("ok"), listOf("sounds", "good"), listOf("mujhe", "lagta", "hai"))) {
+            // (an English correction of it in an English sentence, "pta" -> "pat", is the layout's, as with the setting off)
+            for ((w, full) in listOf("mjhe" to "mujhe", "krna" to "karna", "kro" to "karo", "kch" to "kuch", "nhi" to "nahi", "pta" to "pata")) {
+                val bar = provider.suggest(request(w, previous))
+                assertTrue(bar.none { it.autoCorrect && it.text.lowercase() == full }, "$w after $previous: $bar")
+            }
+        }
+        // with "Leave chat shorthand as you type it" off, the full form is made as before
+        assertEquals("mujhe", provider.suggest(request("mjhe", listOf("mujhe", "lagta", "hai"), shorthand = false)).firstOrNull { it.autoCorrect }?.text)
+    }
+
+    @Test
+    fun commonHinglishWordsStayAfterEnglishOnes() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        for (previous in listOf(listOf("sounds", "good"), listOf("I", "am", "at", "home"), emptyList(), listOf("ok"))) {
+            for (w in listOf("toh", "theek", "yaar", "kya", "hai", "nahi", "accha", "bahut")) {
+                assertNull(auto(w, previous), "$w after $previous")
+            }
+        }
+        // "toh" is a word Hinglish keeps as typed: never "tho", with the shorthand setting off too
+        assertNull(provider.suggest(request("toh", listOf("sounds", "good"), shorthand = false)).firstOrNull { it.autoCorrect }?.text)
+    }
+
+    @Test
+    fun theWordBeforeHelpsTellAnEnglishSlipFromAWordOfAnotherLanguage() {
+        // "they were" is an English pair: "wege" and "werd" after "they" are slips of "were", not German "wegen", "werden"
+        setup("en_qwerty", "de_qwertz")
+        assertEquals("were", auto("wege", listOf("that", "they")))
+        assertEquals("were", auto("werd", listOf("because", "they")))
+    }
+
+    @Test
     fun englishContractionsAreNotMadeOfWordsOfAnotherLayout() {
         setup("fr_azerty", "en_qwerty")
         assertNull(auto("dont", listOf("la", "femme"), "fr_azerty"), "French \"dont\"")
@@ -160,6 +194,8 @@ class MixedLanguagesGuardsTest {
         provider.onMixLanguages(true)
         provider.suggest(request("a", emptyList()))
         assertEquals(listOf("hi-latn"), provider.mixPartners("en_qwerty"))
+        // a layout switched to, before its dictionaries are in: the languages it will mix (the space bar does not change later)
+        assertEquals(listOf("en"), provider.mixPartners("hi_latn_qwerty"))
         provider.onMixLanguages(false)
         assertEquals(emptyList(), provider.mixPartners("en_qwerty"))
         provider.onMixLanguages(true)
@@ -169,15 +205,33 @@ class MixedLanguagesGuardsTest {
     }
 
     @Test
-    fun aWordLearnedIntoAPartnerIsForgottenWithTheSettingOff() {
+    fun withTheSettingOffForgetIsAsIn0113() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        provider.onMixLanguages(false)
+        // the same word learned on the Hinglish layout and on the English one, the setting never on
+        for (layout in listOf("hi_latn_qwerty", "en_qwerty")) {
+            provider.onInputStarted(layout, false)
+            repeat(3) {
+                provider.suggest(request("jhakkas", listOf("bahut"), layout = layout, mix = false))
+                provider.onWordCommitted("jhakkas", "bahut", layout)
+            }
+        }
+        assertTrue(store.dictionary("hi-latn").isLearnedWord("jhakkas"))
+        assertTrue(store.dictionary("en").isLearnedWord("jhakkas"))
+        // forgotten on the English layout: gone from English only, Hinglish keeps its own word
+        assertTrue(provider.forgetWord("jhakkas", "en_qwerty"))
+        assertFalse(store.dictionary("en").isLearnedWord("jhakkas"))
+        assertTrue(store.dictionary("hi-latn").isLearnedWord("jhakkas"))
+    }
+
+    @Test
+    fun withTheSettingOnForgetTakesTheWordFromEveryLanguageOfTheMix() {
         setup("en_qwerty", "hi_latn_qwerty")
         repeat(2) {
             provider.suggest(request("jhakkas", listOf("mujhe", "bahut")))
             provider.onWordCommitted("jhakkas", "bahut", "en_qwerty")
         }
         assertTrue(store.dictionary("hi-latn").isLearnedWord("jhakkas"))
-        provider.suggest(request("x", emptyList(), mix = false))
-        provider.onMixLanguages(false)
         assertTrue(provider.forgetWord("jhakkas", "en_qwerty"))
         assertFalse(store.dictionary("hi-latn").isLearnedWord("jhakkas"))
     }

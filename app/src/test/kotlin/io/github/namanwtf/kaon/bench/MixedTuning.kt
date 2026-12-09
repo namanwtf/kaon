@@ -34,7 +34,11 @@ class MixedTuning {
         }
     }
 
-    private fun label(g: MixConfig) = g.toString().removePrefix("MixConfig").replace("unknownZipf=1.5, pairWeight=0.5, guardMargin=0.5, leadMargin=0.5, ", "").take(48)
+    /** The fields of [g] that differ from the shipped tuning ("shipped" if none). */
+    private fun label(g: MixConfig): String {
+        val shipped = MixConfig().toString().removePrefix("MixConfig(").removeSuffix(")").split(", ").toSet()
+        return g.toString().removePrefix("MixConfig(").removeSuffix(")").split(", ").filter { it !in shipped }.joinToString(",").ifEmpty { "shipped" }.take(48)
+    }
 
     private fun line(r: MixedBench.Result) = "ksr %.1f  clean-false %.2f  n1 wer %.2f fixed %.1f false %.2f  n2 wer %.2f false %.2f".format(
         r.ksr, r.cleanFalse, r.n1Wer, r.n1Fixed, r.n1False, r.n2Wer, r.n2False,
@@ -55,6 +59,7 @@ class MixedTuning {
                 "pairWeight" -> c.copy(pairWeight = f)
                 "guardMargin" -> c.copy(guardMargin = f)
                 "leadMargin" -> c.copy(leadMargin = f)
+                "guardPairWeight" -> c.copy(guardPairWeight = f)
                 else -> error("unknown $k")
             }
         }

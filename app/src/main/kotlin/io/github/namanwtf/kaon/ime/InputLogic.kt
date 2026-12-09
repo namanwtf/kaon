@@ -1669,11 +1669,13 @@ class InputLogic(
         var previous = previousWordsCache?.takeIf { typed.isNotEmpty() }
         var before: CharSequence? = null
         if (previous == null) {
-            before = ed.textBefore(WORD_LOOKBACK)
+            // (one character more with the mix: if the field has more than [WORD_LOOKBACK] characters before the cursor, the
+            // text begins inside a word or at its start, and only then is its first word left out)
+            before = ed.textBefore(if (config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
             // several languages at once: a few more words tell which language the sentence is in
             previous = if (config.mixLanguages) {
                 // the text asked for may begin inside a word: that fragment is no word of the sentence
-                TextUtil.previousWords(before, typed.length, MIX_CONTEXT_WORDS, cutAtStart = before.length >= WORD_LOOKBACK)
+                TextUtil.previousWords(before, typed.length, MIX_CONTEXT_WORDS, cutAtStart = before.length > WORD_LOOKBACK)
             } else {
                 TextUtil.previousWords(before, typed.length, 2)
             }

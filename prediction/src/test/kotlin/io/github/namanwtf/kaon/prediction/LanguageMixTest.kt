@@ -69,11 +69,10 @@ class LanguageMixTest {
 
     @Test fun aWordOfEitherLanguageIsNeverTurnedIntoTheOther() {
         val mix = mixOf(en, hi)
-        for (w in listOf("hai", "yaar", "nahi", "accha", "kya", "bahut", "abhi", "mujhe")) {
+        for (w in listOf("hai", "yaar", "nahi", "accha", "kya", "bahut", "abhi", "mujhe", "theek")) {
             assertNull(predict(mix, w, listOf("the", "meeting")).autoCorrect, "$w in an English sentence")
             assertNull(predict(mix, w, listOf("kal")).autoCorrect, "$w in a Hinglish sentence")
         }
-        // a Hinglish word one slip from a frequent English word is judged by the sentence: in a Hinglish one it stays
         assertNull(predict(mix, "theek", listOf("kal", "sab")).autoCorrect)
         for (w in listOf("meeting", "late", "please", "tomorrow", "office")) assertNull(predict(mix, w, listOf("kal", "subah")).autoCorrect, w)
         val es2 = mixOf(en, es)
@@ -199,5 +198,9 @@ class LanguageMixTest {
         // the user's own pair still applies
         val own = Prediction("holaa", listOf(Suggestion("hola", Float.MAX_VALUE, SuggestionKind.CORRECTION, fromUser = true)), Suggestion("hola", Float.MAX_VALUE, SuggestionKind.CORRECTION, fromUser = true), true)
         assertEquals("hola", mix.merge("holaa", listOf(own, results[1]), listOf("holaa", "holaa"), listOf("", ""), shares, 3).autoCorrect?.text)
+        // a word the user only picked or typed (boosted by their dictionary, so marked as theirs) is no taught correction
+        val picked = Suggestion("hola", 6f, SuggestionKind.CORRECTION, fromUser = true)
+        val boosted = Prediction("holaa", listOf(picked), picked, false)
+        assertNull(mix.merge("holaa", listOf(boosted, results[1]), listOf("holaa", "holaa"), listOf("", ""), shares, 3).autoCorrect)
     }
 }

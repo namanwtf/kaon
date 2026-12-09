@@ -139,6 +139,9 @@ class KdicSuggestionProvider(
     @Volatile
     private var sharesCache: SharesCache? = null
 
+    @Volatile
+    private var olderShares: SharesCache? = null
+
     /**
      * The language each of the last words committed was learned into (lower case -> language), so that a word fixed by hand
      * right after is taken back from the dictionary that counted it. Only filled while several languages are typed at once;
@@ -293,7 +296,10 @@ class KdicSuggestionProvider(
         if (a == null) return if (typed.isEmpty() || max < 1) emptyList() else listOf(Candidate(typed, CandidateKind.TYPED))
         val m = a.mixed
         if (m != null && request.mixLanguages) return mixedSuggest(a, m, request)
-        if (request.mixLanguages) sharesCache = null
+        if (request.mixLanguages) {
+            sharesCache = null
+            olderShares = null
+        }
 
         val previous = request.previousWords.lastOrNull()
             ?.let { Elision.content(it, a.language) }?.takeIf { it.isNotEmpty() }
@@ -333,9 +339,18 @@ class KdicSuggestionProvider(
 
     /** The languages' shares for the word after [previous] ([LanguageMix.context]), worked out once per list of words. */
     private fun sharesOf(m: Mixed, lang: String, previous: List<String>): FloatArray {
+        fun SharesCache?.fits() = this != null && mix === m.mix && (this.previous === previous || this.previous == previous)
         val c = sharesCache
-        if (c != null && c.mix === m.mix && (c.previous === previous || c.previous == previous)) return c.shares
+        if (c.fits()) return c!!.shares
+        // two entries: the bar's sentence and the one the emoji question asks about a finished word take turns
+        val o = olderShares
+        if (o.fits()) {
+            olderShares = c
+            sharesCache = o
+            return o!!.shares
+        }
         val shares = m.mix.context(previous.map { Elision.content(it, lang).ifEmpty { it } })
+        olderShares = c
         sharesCache = SharesCache(m.mix, previous, shares)
         return shares
     }
@@ -392,11 +407,19 @@ class KdicSuggestionProvider(
                 continue
             }
             val prev = previous.lastOrNull()?.let { Elision.content(it, member.language) }?.takeIf { it.isNotEmpty() }
-            results += engineOf(member, request.careful).predict(word, prev, max + MIX_EXTRA, atStart, request.taps, typed.length - word.length)
+            var r = engineOf(member, request.careful).predict(word, prev, max + MIX_EXTRA, atStart, request.taps, typed.length - word.length)
+            // chat shorthand is left as typed: a word that is shorthand of a language of the mix is never turned into another
+            // word by that language ("mjhe" is not made "mujhe"); its full forms are offered only while the sentence is in it
+            if (request.shorthand && r.autoCorrect?.fromUser == false && member !== members[0] &&
+                shorthand()?.fullForms(member.language, word) != null
+            ) {
+                r = r.copy(autoCorrect = null)
+            }
+            results += r
         }
         if (results.all { it == null }) return emptyList() // "l'" : nothing to complete yet
         // the keys on screen say which slips are likely
-        var prediction = m.mix.merge(typed, results, words, heads, shares, max + MIX_EXTRA, a.keys)
+        var prediction = m.mix.merge(typed, results, words, heads, shares, max + MIX_EXTRA, a.keys, previous.lastOrNull())
         // the user's typing habits: the shorthand of the layout's language, and of another language of the mix only while the
         // sentence is in it (a Hinglish "rhe" must not stop "rhe" -> "the" in an English sentence); the corrections they taught
         // on this layout, for the word after an elided article as with one language
@@ -417,6 +440,15 @@ class KdicSuggestionProvider(
                 lead.withHabits(prediction, forms, request.learnCorrections, visible)
             } else {
                 withHead(head, prediction, words[0]) { lead.withHabits(it, forms, request.learnCorrections, visible) }
+            }
+        }
+        // a word another language of the mix keeps as typed (the "-" entries of its shorthand table: Hinglish "toh", "yaar") is
+        // that language's word and is never turned into another one ("toh" -> "tho" after English words), whether the
+        // shorthand setting is on or off; only a correction the user taught changes it
+        if (prediction.autoCorrect?.fromUser == false) {
+            val table = shorthand()
+            if (table != null && (1 until n).any { words[it].isNotEmpty() && table.fullForms(members[it].language, words[it])?.isEmpty() == true }) {
+                prediction = prediction.copy(autoCorrect = null)
             }
         }
         var auto = prediction.autoCorrect?.takeIf { request.allowAutoCorrect }
@@ -474,8 +506,11 @@ class KdicSuggestionProvider(
     override fun mixPartners(languageId: String): List<String> {
         if (!mixOn) return emptyList()
         val lang = KdicDictionaries.languageOf(languageId)
-        val m = active?.takeIf { it.language == lang }?.mixed ?: return emptyList()
-        return m.members.drop(1).map { it.language }
+        val a = active?.takeIf { it.language == lang }
+        // the languages the bar mixes once their dictionaries are in; until then (a layout just switched to) the ones it will
+        // mix, so that the space bar does not change when they arrive (unless one of them cannot be read)
+        if (a == null) return KdicDictionaries.mixPartners(languageId, enabled) { dictionaries.isAvailable(it) }
+        return a.mixed?.members?.drop(1)?.map { it.language }.orEmpty()
     }
 
     override fun onMixLanguages(on: Boolean) {
@@ -534,7 +569,7 @@ class KdicSuggestionProvider(
         val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
         if (careful && known(dict, w)) session.use(w.lowercase(dict.locale))
         user.learnTypedWord(w, known(dict, w), atSentenceStart = capitalisedByKeyboard(previousWord))
-        if (mixOn) recentLanguages[w.lowercase(dict.locale)] = lang
+        if (mixOn) recentLanguages[recentKey(word)] = lang
         // the user's own correction made by itself and kept: the pair is in use, so it does not decay away. The pair is the
         // layout's (where it was taught), whichever language the word is learned into
         val layoutLang = KdicDictionaries.languageOf(languageId)
@@ -619,22 +654,24 @@ class KdicSuggestionProvider(
         if (t.isEmpty() || m.isEmpty() || t.equals(m, ignoreCase = true)) return
         val user = store.dictionaryNow(lang) // the main thread: never reads a file or waits for the Keystore
         // several languages at once: the typed word was counted by the language it was judged to be in when it was committed
-        val recent = if (committed) recentLanguages[t.lowercase(dict.locale)] else null
+        // (keyed by the word as typed: "l'homme" was learned as French "homme", and is "l'homme" to the English layout)
+        val recent = if (committed) recentLanguages[recentKey(typed)] else null
         val otherDict = recent?.takeIf { it != lang }?.let { heldDictionary(languageId, it) }
         val seen: String = if (otherDict != null && recent != null) recent else lang
         val seenDict = otherDict ?: dict
         val seenUser = if (otherDict != null) store.dictionaryNow(seen) else user
-        val name = CorrectionRules.isName(t, !previousWord.isNullOrEmpty(), seenDict, seenUser)
+        val ts = if (otherDict != null) learnable(typed, seen, seenDict).ifEmpty { t } else t // the form that language counted
+        val name = CorrectionRules.isName(ts, !previousWord.isNullOrEmpty(), seenDict, seenUser)
         // the typed word was committed and counted, then fixed: that sighting was no use of it (a name keeps its uses' word)
-        var seenChanged = committed && seenUser.retractSighting(t, name)
+        var seenChanged = committed && seenUser.retractSighting(ts, name)
         // the fix is counted with the layout's pairs, which it may become one of
         val times = user.noteFix(t, m)
         // the same slip fixed again, one key away from a word of the dictionary: if it was learned only from such typing, it
         // is no word of the user's (never a name: switching between Arun and Arjun forgets neither)
         if (times >= 2 && !name && CorrectionRules.isSlipFix(t, m)) {
             val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
-            val slip = UserDictionary.oneSlipFrom(t.lowercase(seenDict.locale), nb) { seenDict.contains(it) || dict.contains(it) }
-            if (slip && store.unlearnSlip(seen, t)) seenChanged = true
+            val slip = UserDictionary.oneSlipFrom(ts.lowercase(seenDict.locale), nb) { seenDict.contains(it) || dict.contains(it) }
+            if (slip && store.unlearnSlip(seen, ts)) seenChanged = true
         }
         var changed = false
         if (seenChanged) if (seen == lang) changed = true else store.changed(seen)
@@ -659,14 +696,19 @@ class KdicSuggestionProvider(
         return stripped
     }
 
+    /** How [recentLanguages] knows a committed word: as typed (any language's form of it), lower case. */
+    private fun recentKey(word: String): String = word.replace('\u2019', '\'').lowercase(java.util.Locale.ROOT)
+
     override fun forgetWord(word: String, languageId: String): Boolean {
         val main = KdicDictionaries.languageOf(languageId)
         var forgotten = forgetIn(word, languageId, main)
-        // the word may have been learned into another language typed at once with this one (also while the setting was on
-        // before): a word the user taught one of them goes from there too
-        for (other in KdicDictionaries.mixPartners(languageId, enabled) { dictionaries.isAvailable(it) }) {
-            val w = learnable(word, other)
-            if (w.isNotEmpty() && store.dictionaryNow(other).isLearnedWord(w) && forgetIn(word, languageId, other)) forgotten = true
+        // typing several languages at once: the word may have been learned into another of them, and goes from there too.
+        // With the setting off, exactly as 0.1.13: only the layout's language (another language's words are its own, and its
+        // learned words are not even read)
+        if (mixOn) {
+            for (other in KdicDictionaries.mixPartners(languageId, enabled) { dictionaries.isAvailable(it) }) {
+                if (forgetIn(word, languageId, other)) forgotten = true
+            }
         }
         return forgotten
     }
@@ -723,6 +765,7 @@ class KdicSuggestionProvider(
     override fun onInputStarted(languageId: String, incognito: Boolean) {
         mixState = null
         sharesCache = null
+        olderShares = null
         recentLanguages.clear()
         store.learningEnabled = !incognito
         session.recording = !incognito
@@ -770,6 +813,7 @@ class KdicSuggestionProvider(
         session.clear()
         mixState = null
         sharesCache = null
+        olderShares = null
         recentLanguages.clear()
         ex?.shutdown() // a queued load still runs, sees the new generation and does nothing
         dictionaries.release()
