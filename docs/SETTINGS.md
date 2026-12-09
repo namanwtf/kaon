@@ -100,7 +100,9 @@ from the toolbar (Edit, Undo or Redo chosen, the toolbar on and not classic) and
 switch), Undo and Redo stay where they are, greyed out, on the toolbar and in the editing keys, as in any field with
 nothing to take back. One limit: typing over a selection the app made (a word long-pressed in the app, a browser's
 address completion) forgets the history before it, and the new word is held as new text only. One Undo takes the whole new
-word away, but the selected text it replaced was never read, so Undo cannot bring it back. A selection made by the keyboard
+word away, but the selected text it replaced was never read, so Undo cannot bring it back. Letters typed into the app's own
+completion of the word (a search or web field that selects the rest of the word after each letter) are not held at all, and
+Undo stays greyed there. Every undo and redo also checks that the text after it is still what followed it. A selection made by the keyboard
 (Select word, Select all, the editing keys, the trackpad) is undone to the text it replaced.
 
 ## "What Kaon does in the background"

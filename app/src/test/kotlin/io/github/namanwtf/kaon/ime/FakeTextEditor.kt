@@ -85,10 +85,35 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         selEnd = selStart
         compStart = -1
         compEnd = -1
+        complete()
+    }
+
+    /**
+     * Set, the field completes what is typed itself (a search or web field's inline autocomplete): after each text put in, the
+     * rest of the first of these that starts with the whole text is added after the caret and selected. Moving the selection
+     * keeps it (the field accepts its completion); typing replaces it.
+     */
+    var completions: List<String> = emptyList()
+
+    private fun complete() {
+        if (completions.isEmpty()) return
+        expectedOverride = null
+        if (selStart != text.length) return
+        val typed = text.toString()
+        val c = completions.firstOrNull { it.length > typed.length && it.startsWith(typed) } ?: return
+        // the keyboard expects the caret after what it put in; the field's report of its completion is news to it
+        expectedOverride = intArrayOf(selStart, selStart, compStart, compEnd)
+        text.append(c.substring(typed.length))
+        selEnd = text.length
     }
 
     override fun setComposingText(text: CharSequence) {
         calls += "compose"
+        // a field's own completion after the word being composed goes when the word changes (it completes it again)
+        if (completions.isNotEmpty() && compStart >= 0 && selStart == compEnd && selEnd > selStart) {
+            this.text.delete(selStart, selEnd)
+            selEnd = selStart
+        }
         val (s, e) = if (compStart >= 0) compStart to compEnd else selStart to selEnd
         replaceRegion(s, e, text)
         selStart = s + text.length
@@ -100,6 +125,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
             compStart = s
             compEnd = selStart
         }
+        complete()
     }
 
     /** False models a field that does not take a composing region from the keyboard. */

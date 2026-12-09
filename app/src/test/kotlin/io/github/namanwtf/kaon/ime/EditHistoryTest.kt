@@ -316,6 +316,65 @@ class EditHistoryTest {
         assertTrue(t.count { it == 'g' } <= 2 && t.count { it == 'o' } <= 3 && t.endsWith("le.com"), ed.dump())
     }
 
+    /** A search or web field completes the word itself: the rest of it, selected after the caret, after every letter. */
+    @Test
+    fun aFieldsOwnCompletionIsNeverUndoneWrongly() {
+        for (p in listOf(profile, noSuggestions)) {
+            val (ed, _) = field(p = p)
+            ed.completions = listOf("wikipedia")
+            for (c in "wi") {
+                type(c.toString())
+                logic.onSelectionUpdate(ed.selStart, ed.selEnd, ed.compositionRange().first, ed.compositionRange().second)
+            }
+            assertEquals("wikipedia", ed.text.toString(), "$p")
+            assertEquals(2 to 9, ed.selStart to ed.selEnd, "$p: the rest of the word, selected")
+            // letters committed into the app's completion: nothing of it is held, as before, and Undo stays greyed. A word the
+            // field keeps composing is held, but Undo finds the completion after it and changes nothing
+            if (p == noSuggestions) assertFalse(logic.canUndo(), "$p: ${ed.dump()}")
+            assertFalse(logic.undo())
+            assertEquals("wikipedia", ed.text.toString(), "$p: never a letter taken out of the word")
+        }
+    }
+
+    @Test
+    fun theFirstLetterBeforeTheAppCompletedItIsNotTakenBackFromTheCompletion() {
+        val (ed, _) = field(p = noSuggestions)
+        ed.completions = listOf("wikipedia")
+        type("w")
+        logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        assertTrue(logic.canUndo())
+        // Undo moves the selection, and the field takes its completion: the "w" is no longer followed by what followed it
+        assertFalse(logic.undo())
+        assertEquals("wikipedia", ed.text.toString(), ed.dump())
+    }
+
+    @Test
+    fun aWordIsNotTakenBackWhereTheAppPutTextAfterIt() {
+        val (ed, _) = field("one ", p = noSuggestions)
+        logic.onSelectionUpdate(4, 4, -1, -1)
+        type("go")
+        assertEquals("one go|", ed.dump())
+        // the app adds its own text after the caret, the caret staying where it is
+        ed.text.append("ogle.com")
+        assertFalse(logic.undo())
+        assertEquals("one google.com", ed.text.toString())
+    }
+
+    @Test
+    fun aWordTypedOverTheAppsSelectAllIsNotRedoneOverTextTheAppPutBack() {
+        val (ed, _) = field("abc")
+        ed.select(0, 3) // Select all from the app's own menu
+        logic.onSelectionUpdate(0, 3, -1, -1)
+        type("hi")
+        assertEquals("hi", ed.text.toString(), ed.dump())
+        assertTrue(logic.undo())
+        assertEquals("|", ed.dump())
+        // the app puts its text back (its own undo), the caret at the start
+        ed.text.append("abc")
+        assertFalse(logic.redo(), "the start of the field is no longer what it was")
+        assertEquals("abc", ed.text.toString())
+    }
+
     @Test
     fun aDeletionIsNotPutBackWhereTheAppPutOtherTextAfterIt() {
         val (ed, _) = field("go ", p = noSuggestions)
@@ -562,7 +621,10 @@ class EditHistoryTest {
             type("ed over")
             return ed.calls.toList()
         }
-        assertEquals(run(false), run(true))
+        val with = run(true)
+        // what follows the caret is read once, where typing starts (each undo checks it is still there); never again per key
+        assertEquals(1, with.count { it.startsWith("textAfter") }, "$with")
+        assertEquals(run(false), with.filterNot { it.startsWith("textAfter") })
     }
 
     @Test

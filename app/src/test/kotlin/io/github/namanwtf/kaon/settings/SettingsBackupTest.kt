@@ -139,6 +139,13 @@ class SettingsBackupTest {
         SettingsBackup.restore(file("""{"toolbar_items": "undo, future_button,emoji,undo"}""", version = 2), raw, layouts)
         assertEquals(listOf(ToolbarChoice.UNDO, ToolbarChoice.EMOJI), prefs.toolbarItems)
         assertEquals(SettingsBackup.Result.Restored(0, 1), SettingsBackup.restore(file("""{"toolbar_items": 5}""", version = 2), raw, layouts))
+        // only buttons of a newer version: the default buttons, never an empty toolbar
+        prefs.toolbarItems = listOf(ToolbarChoice.PASTE)
+        val r = SettingsBackup.restore(file("""{"toolbar_button": true, "toolbar_items": "future_button,another"}""", version = 3), raw, layouts)
+        assertEquals(SettingsBackup.Result.Restored(1, 1), r)
+        assertEquals(ToolbarChoice.DEFAULT, prefs.toolbarItems)
+        SettingsBackup.restore(file("""{"toolbar_button": true, "toolbar_items": "future_button"}"""), raw, layouts)
+        assertEquals(ToolbarChoice.DEFAULT, prefs.toolbarItems, "a version 1 file naming buttons chose them: not the two of 0.1.13")
     }
 
     @Test fun aFileFromBeforeTheToolbarButtonsKeepsItsTwoButtons() {

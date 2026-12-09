@@ -91,6 +91,12 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     /** The selection is one the keyboard made (select word, select all, the trackpad, Select): typing over it is recorded. */
     private var ownSelection = false
+
+    /**
+     * Where the text the keyboard put in last ends (written down or not), or -1: a selection the app makes from exactly there
+     * is its own completion of what is being typed (a search or web field's inline autocomplete).
+     */
+    private var insertEnd = -1
     private var selectAllPending = false
 
     /** Where the caret should be after a key delete of the keyboard's own, until the field next reports (-1: none). */
@@ -150,6 +156,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         open = null
         if (samePosition) return
         epoch++
+        insertEnd = -1
         known = false
         cacheValid = false
         compText = null
@@ -224,12 +231,11 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         val at = e.at
         val context = e.context
         if (at < 0 || !setSelection(at, at + expect.length)) return false
-        if (expect.isEmpty()) {
-            val after = e.after
-            if (after != null && inner.textAfter(CONTEXT).toString() != after) return false
-            // the start of an empty field looks like the start of any other: only trusted over the same connection
-            if (at == 0 && context.isEmpty() && after.isNullOrEmpty() && e.epoch != epoch) return false
-        }
+        // what follows must still be what followed the edit (an app's own text there: a completion it added, or accepted)
+        val after = e.after
+        if (after != null && inner.textAfter(CONTEXT).toString() != after) return false
+        // the start of an empty field looks like the start of any other: only trusted over the same connection
+        if (expect.isEmpty() && at == 0 && context.isEmpty() && after.isNullOrEmpty() && e.epoch != epoch) return false
         if (expect.isNotEmpty()) {
             val got = inner.selectedText() ?: return false
             if (got.toString() != expect) return false
@@ -364,17 +370,12 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         }
     }
 
-    private fun record(at: Int, removed: String, inserted: String, context: String, readAfter: Boolean = true) {
+    private fun record(at: Int, removed: String, inserted: String, context: String) {
         if (replaying || removed == inserted || !recording || lostInBatch) return
-        // a deletion is put back only where the text after it is still the same: what follows it is read once, now (or
-        // taken from the deletion just before, which this one runs back from: deleting before it changed nothing after it).
-        // So is text typed at the very start, where there is no text before it to check
-        val after = when {
-            !readAfter -> null
-            inserted.isEmpty() -> afterOfRun(at + removed.length) ?: inner.textAfter(CONTEXT).toString()
-            at == 0 && removed.isEmpty() -> inner.textAfter(CONTEXT).toString()
-            else -> null
-        }
+        // an edit is undone or redone only where the text after it is still what followed it (an app may put text there,
+        // a completion it may accept). That text is read once, now, or taken from the edit just before when this one ends
+        // where that one ends: typing on at the end of a word, or a backspace run, changes nothing after it
+        val after = afterOfRun(at + removed.length) ?: inner.textAfter(CONTEXT).toString()
         val e = Edit(at, removed, inserted, context, after, epoch)
         val last = batch.lastOrNull()
         if (last == null || !merge(last, e)) batch += e
@@ -382,12 +383,14 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     }
 
     /**
-     * What follows [end] when the deletion recorded last ends there too, so that a held backspace reads it once a run: null
-     * when it does not (then it is read).
+     * What follows [end] when the edit recorded last (in this batch, or the entry still being typed) ends there too, so that a
+     * word or a held backspace reads it once: null when it does not (then it is read). It is what was read then: an app that
+     * changes the text after the caret without moving the caret is not seen here, and the undo is then refused by its check
+     * (safe, not wrong); a report of a change from the field ends the entry ([syncSelection]), so the next edit reads again.
      */
     private fun afterOfRun(end: Int): String? {
         val last = batch.lastOrNull() ?: open?.takeIf { it === undoStack.lastOrNull() && clock() - it.lastAt <= PAUSE_MS }?.edits?.last()
-        return last?.takeIf { it.inserted.isEmpty() && it.at == end && it.epoch == epoch }?.after
+        return last?.takeIf { it.at + it.inserted.length == end && it.epoch == epoch }?.after
     }
 
     /** Lost track of the text (an edit whose effect cannot be told): what was written down can no longer be trusted. */
@@ -523,6 +526,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         val removed = textOf(a, b)
         val context = contextBefore(a)
         inner.commitText(text)
+        insertEnd = a + text.length
         if (removed == null) return lostAfter(a, text, false)
         replaced(a, b, text, composing = false)
         record(a, removed, text.toString(), context)
@@ -542,6 +546,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
         val removed = textOf(a, b)
         val context = contextBefore(a)
         inner.setComposingText(text)
+        insertEnd = a + text.length
         if (removed == null) return lostAfter(a, text, true)
         replaced(a, b, text, composing = true)
         record(a, removed, text.toString(), context)
@@ -556,12 +561,19 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     /**
      * [text] typed over a selection the keyboard did not make ([foreignSelection]): the history is forgotten, and the edit is
      * written down as [text] put in where the selection began, with nothing removed (the selected text was never read). The
-     * word typed on from there joins it, so one undo takes the whole new word away and never leaves its first letter.
+     * word typed on from there joins it, so one undo takes the whole new word away and never leaves its first letter. Over the
+     * app's own completion of the word being typed (a selection from where the keyboard's last text ended), nothing is written
+     * down at all, as before: the history is forgotten and Undo stays greyed until the next word is typed.
      */
     private fun typedOverForeign(text: CharSequence, composing: Boolean) {
         val a = selS
+        val completion = a == insertEnd
         if (composing) inner.setComposingText(text) else inner.commitText(text)
+        insertEnd = a + text.length
         lost()
+        // the app's completion of what is being typed (selected from where the last letter ended): each letter lands on a new
+        // one, which the field may also accept when the selection moves, so nothing typed into it is written down
+        if (completion) return
         // the field replaced the selection with the text: where the caret is now is known, only the old text is not
         lostInBatch = false
         known = true
@@ -573,7 +585,7 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
             cache.append(t)
             cacheValid = true
         }
-        record(a, "", text.toString(), contextBefore(a), readAfter = false)
+        record(a, "", text.toString(), contextBefore(a))
     }
 
     /** An edit whose removed text could not be told: the position is still followed, the history is forgotten. */
