@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.1.24
+
+A new layout to type Hindi in Latin letters and get Devanagari. Everything that worked in 0.1.23 still works, nothing
+changes unless you add the new layout, and nothing is sent anywhere. As before, nothing here has been tried on a real phone
+yet; it is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
+
+### Added
+
+- **Hindi (Latin → देवनागरी).** Add it under Languages like any other layout. You type on the usual QWERTY keys, and a
+  space writes the Hindi word in Devanagari: "kya haal hai" becomes क्या हाल है, "namaste" becomes नमस्ते.
+  - The word as you typed it is always first on the suggestion bar, so English words and names stay easy to type.
+  - Backspace right after the space brings your Latin word back, and a space then keeps it. Tapping the Latin word keeps it
+    too, and Kaon remembers that choice for next time.
+  - Next-word suggestions, swipe typing and voice typing on this layout write Devanagari. The danda (।) is first on the
+    full-stop long press.
+  - It works offline from a table of about 46 000 Latin spellings built from openly licensed data (credited in Settings ›
+    Credits). Offensive words are left out of the table and never offered; one typed out in full is still written.
+  - It learns the Hindi words you use with the usual rules: nothing from password, private or incognito fields, a word you
+    take back is not learned, and removed words stay removed. A Latin word is never learned into Hindi.
+  - It makes the app about 0.5 MB larger and uses about 1 MB of memory only while the layout is in use.
+- **Two settings** under Languages, shown once the layout is added: "Space writes the Devanagari word" and "Swipes write
+  Devanagari" (both on). Off, a space or a swipe keeps the Latin word.
+
+### Measured
+
+- On everyday chat sentences it had not seen, the right Devanagari word comes first 96 % of the time.
+
+### Known limits
+
+- Rare words, names and English loanwords come from spelling rules and can be misspelt ("kaon" gives कओन); tap or backspace
+  to keep the Latin word.
+- Typos in the Latin spelling are not corrected, and this layout suggests Hindi only, not English.
+- The shortest words (है, में) keep their usual order even if you often pick another spelling.
+- No native speaker has checked the table yet.
+- How it feels on your phone still needs your phone.
+
 ## 0.1.23
 
 Swipe typing matches a little more sharply, most of all in Hinglish, Finnish, Arabic and Hebrew. Everything that worked in
