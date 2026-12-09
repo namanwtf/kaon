@@ -850,7 +850,17 @@ class KdicSuggestionProvider(
             for (other in enabled) {
                 if (other == main || KdicDictionaries.scriptOf(other) != script || !dictionaries.isAvailable(other)) continue
                 val w = learnable(word, other)
-                if (w.isNotEmpty() && store.dictionaryNow(other).isLearnedWord(w) && forgetIn(word, languageId, other)) forgotten = true
+                if (w.isEmpty()) continue
+                if (!store.isRead(other)) {
+                    // its learned data not read this session (or held): nothing is read, opened or kept for it on this press;
+                    // the file drops the word when it is read (or at the next save, in the background)
+                    if (store.forgetTaughtWord(other, w)) {
+                        forgotten = true
+                        session.forget(w.lowercase(heldDictionary(languageId, other)?.locale ?: java.util.Locale.forLanguageTag(other)))
+                    }
+                } else if (store.dictionaryNow(other).isLearnedWord(w) && forgetIn(word, languageId, other)) {
+                    forgotten = true
+                }
             }
         }
         if (forgotten) refreshTyped(read = false)
@@ -912,7 +922,6 @@ class KdicSuggestionProvider(
         olderShares = null
         recentLanguages.clear()
         swipeReceipt = null // another field: the swiped word is no longer the one before the cursor
-        refreshTyped(read = false) // (what was read or learned since, as the next field starts)
         store.learningEnabled = !incognito
         session.recording = !incognito
         store.activeLanguage = KdicDictionaries.languageOf(languageId)
@@ -969,6 +978,9 @@ class KdicSuggestionProvider(
     }
 
     private fun preload(layoutId: String) {
+        // what was read or learned since (a file read in the background once the phone was unlocked), before deciding whether
+        // the engine ready is the right one: a field start or relayout then builds the one with it at once
+        refreshTyped(read = false)
         if (!dictionaries.isAvailable(layoutId)) return
         // (the learned data of a language that joins the mix only once typed is read first, in the background, even when an
         // engine is ready: whether that language is in decides which engine is the right one)
