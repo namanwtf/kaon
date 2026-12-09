@@ -359,3 +359,80 @@ keys are exactly those of 0.1.15 (the engine is built on the dictionary without 
 its pairs of 0.1.16 (`assets/dicts/older/hi-latn.kdp`, `KdicDictionaries.olderPairs`, less seven violent pairs). English uses its
 pairs either way. With several languages typed at once, each language of the mix reads its pairs
 by the same rule, on the bar and on the flick-up keys.
+
+## Hindi in Latin letters, written in Devanagari
+
+Status: built, opt-in. A layout of its own, **Hindi (Latin → देवनागरी)** (`hi_translit_qwerty`), added in Settings >
+Languages and layouts like any other. Nothing changes for anyone who does not add it; the Hinglish layout (`hi_latn_qwerty`)
+writes Hindi in Latin letters exactly as before (`HindiTransliterationTest.hinglishAndEnglishTypeAsBefore`, `everyOtherLayoutGetsExactlyWhatItGotBefore`).
+
+### What it does
+
+The keys are QWERTY with Latin letters, as on Hinglish. The words are Devanagari Hindi: "kya haal hai" gives क्या हाल है,
+"namaste" नमस्ते, "mein" and "me" में, "nhi" नहीं. While a word is typed the bar shows the Latin word as typed first, then
+the Devanagari words for it, best first. A space writes the best Devanagari word; backspace right after it brings the Latin
+word back (as an undone auto-correct does), and a space then keeps the Latin word ("ok", "meeting" and names stay as typed when
+the user wants them so). A word that is not Hindi at all ("don't", digits) is left as typed. Between words the bar offers the
+next Devanagari words of the Hindi dictionary, as on the InScript layout. The full stop key has the danda (।) first on long
+press, and voice typing on this layout writes Devanagari.
+
+### Where the words come from
+
+1. A table of Latin spellings to Devanagari words, `app/src/main/assets/translit/hi.tsv` (46,178 spellings, about 52,000
+   pairs, 23,800 Devanagari words), built offline by `tools/dicts/build_translit.py`: the romanisations native speakers wrote
+   for each word in [Dakshina](https://github.com/google-research-datasets/dakshina) (CC BY-SA 4.0), weighted by how often
+   each spelling is used for the word, and by the word's frequency in the Hindi dictionary (wordfreq, CC BY-SA 4.0), so the
+   common spelling wins ("hai" है before हैं, "mein" में); plus the chat spellings of the Hinglish word list
+   (`tools/dicts/hinglish/chat_words.tsv`, CC0) and a short hand-written list of chat shorthand
+   (`tools/dicts/hinglish/translit_extra.tsv`, CC0: "nhi", "bht", "pta", "kr", "kyu"). Offensive words of the dictionary are
+   left out. Up to 4 spellings per word and 4 words per spelling are kept.
+2. Rules (`prediction/.../translit/LatinToDevanagari.kt`) for a word the table does not have: longest match of the usual
+   Latin spellings of consonants and vowels ("kh", "chh", "aa", "ee"), a virama between consonants, a final "a" as ा, a final
+   "n" after a long vowel as an anusvara. "kaon" gives कओन, "naman" नमन. A rule word scores below a table word, so it leads only
+   when the table has nothing.
+3. Completions: a Latin prefix of two letters or more also offers the best table words of longer spellings ("namas" offers
+   नमस्ते), ranked below exact matches and never written by a space.
+
+The table is read once, when the layout is first used (about 1.1 MB in memory while the layout is in use, released with the
+keyboard); a lookup costs a few microseconds (`TransliterationTest.lookupsAreFast`). The APK grows by about
+360 KB (the table compresses to that).
+
+### Learning
+
+The layout learns into the Hindi (Devanagari) words, the same store as the InScript layout, and only Devanagari words: a
+Latin word typed or kept is never learned as Hindi, and a pick of a Devanagari word for a Latin one is not a correction pair.
+The usual rules hold: nothing is learned in password, private or incognito fields; an unknown word needs two sightings; a
+word removed with a long press stays removed. A spelling the user picks for a Latin word ("gaye": गये rather than गए) comes
+first from then on. A Devanagari word undone with backspace after a space is not written for that Latin word again (it
+stays on the bar), when *Careful auto-correct* or *Learn from your corrections* is on, as for other auto-corrections.
+
+### Swipe
+
+Swiping works on the Latin keys: the swipe word list of this layout is the table's Latin spellings, weighted by their best
+word. The swiped word is written in Devanagari (the Latin word and the other choices on the bar).
+
+### Settings
+
+Settings > Languages and layouts > *Hindi (Latin → देवनागरी)*:
+
+* **Space writes the Devanagari word** (`translit_space`, on): off, a space keeps the Latin word and the Devanagari words are only
+  offered on the bar, to tap.
+* **Swipes write Devanagari** (`translit_swipe`, on): off, a swipe writes the Latin word, as on the Hinglish layout.
+
+Both act only on this layout. *Auto-correct* does not change what the space does here (the space writes Devanagari even with
+auto-correct off; the switch above is the one for that).
+
+### Known limits
+
+* The table holds the words of Dakshina's word lists and the most frequent words of the Hindi dictionary; a rarer word, an
+  English loan word ("busy", "actually") or a name comes from the rules and may be spelled differently from the usual
+  Devanagari spelling: tap the Latin word, or switch to InScript for it. On held-out sentences 96 % of the words are right
+  first and 97 % among the first three (`TransliterationTest`); the misses were "ki", "busy", "intezaar", "darwaza",
+  "janamdin", "chhata", "aayegi", "actually", "seriously".
+* Words of one Devanagari letter with marks (है, में, हैं) are not learned (the store needs two letters), so a pick does not
+  move them; the order of the table holds for them.
+* Very short Latin words have more than one meaning ("ki" की or कि, "hai" है or हैं): the more frequent comes first, the
+  other is one tap away.
+* Typos in the Latin spelling are not corrected; a misspelt word goes through the rules.
+* Several languages at once: this layout predicts Hindi only (the English words are kept as typed, not suggested).
+* Not yet checked by native speakers.

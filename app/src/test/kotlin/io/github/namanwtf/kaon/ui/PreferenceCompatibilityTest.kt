@@ -654,4 +654,42 @@ class PreferenceCompatibilityTest {
         assertEquals(false, q.inlineAutofill, "the user's own choice is kept")
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.23 for the layout Hindi (Latin → देवनागरी) (added, never changed later): key to the default an empty store reads. */
+    private val translit0123: Map<String, Any> = linkedMapOf(
+        "translit_space" to true,
+        "translit_swipe" to true,
+    )
+
+    @Test
+    fun theHindiTransliterationKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113)
+        for (key in translit0123.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("translit_space", KaonPrefs.Keys.TRANSLIT_SPACE)
+        assertEquals("translit_swipe", KaonPrefs.Keys.TRANSLIT_SWIPE)
+        assertEquals(translit0123["translit_space"], KaonPrefs.Defaults.TRANSLIT_SPACE)
+        assertEquals(translit0123["translit_swipe"], KaonPrefs.Defaults.TRANSLIT_SWIPE)
+        val p = KaonPrefs.from(context)
+        assertEquals(translit0123["translit_space"], p.translitSpace)
+        assertEquals(translit0123["translit_swipe"], p.translitSwipe)
+        // the switches they sit next to, and the ones that act on every other layout, keep their keys and defaults
+        assertEquals(mix["mix_languages"], p.mixLanguages)
+        assertEquals(KaonPrefs.Defaults.AUTO_CORRECT, p.autoCorrect)
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
+        file.edit().putBoolean("translit_space", false).putBoolean("translit_swipe", false).commit()
+        val q = KaonPrefs.from(context)
+        assertEquals(false, q.translitSpace, "the user's own choice is kept")
+        assertEquals(false, q.translitSwipe, "the user's own choice is kept")
+        p.translitSpace = true
+        assertEquals(true, file.getBoolean("translit_space", false))
+        file.edit().clear().commit()
+    }
 }

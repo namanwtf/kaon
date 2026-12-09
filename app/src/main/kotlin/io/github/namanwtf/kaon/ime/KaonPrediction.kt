@@ -6,6 +6,7 @@ import io.github.namanwtf.kaon.gesture.SeedFlickPredictor
 import io.github.namanwtf.kaon.ime.swipe.KdicSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.LearnedSwipeWordSource
 import io.github.namanwtf.kaon.ime.swipe.SwipeWordSource
+import io.github.namanwtf.kaon.ime.swipe.TranslitSwipeWordSource
 import io.github.namanwtf.kaon.keyboard.touch.TouchModelStore
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.personal.PersonalDetailsStore
@@ -45,6 +46,13 @@ object KaonPrediction {
             cleared()
         }
     }
+
+    private var translitTables: TranslitTables? = null
+
+    /** The table of "Hindi (Latin to Devanagari)" ([Transliteration]), shared by the suggestions and the swipe words. */
+    @Synchronized
+    fun translitTables(context: Context): TranslitTables =
+        translitTables ?: TranslitTables.fromAssets(context.applicationContext.assets).also { translitTables = it }
 
     @Synchronized
     fun dictionaries(context: Context): KdicDictionaries =
@@ -102,8 +110,10 @@ object KaonPrediction {
     fun settingsLearnedData(context: Context): io.github.namanwtf.kaon.ui.state.LearnedDataActions =
         SettingsLearnedDataActions(learnedDataActions(context))
 
-    fun suggestionProvider(context: Context): SuggestionProvider =
-        KdicSuggestionProvider(dictionaries(context), learnedData(context), loadOnCaller = false)
+    fun suggestionProvider(context: Context): SuggestionProvider = TransliteratingSuggestionProvider(
+        KdicSuggestionProvider(dictionaries(context), learnedData(context), loadOnCaller = false),
+        learnedData(context), translitTables(context), loadOnCaller = false,
+    )
 
     /**
      * The words behind the flick-up gesture: the prediction engine's per-letter best words. For a language without a
@@ -116,14 +126,15 @@ object KaonPrediction {
     }
 
     /**
-     * The swipe words: the dictionary of the layout's language, and with "Learn names and places" on the user's learned words of
-     * that language too (read when the lexicon is built, again in the background whenever the learned words change).
+     * The swipe words: the dictionary of the layout's language (on "Hindi (Latin to Devanagari)" the Latin spellings of its table,
+     * [TranslitSwipeWordSource]), and with "Learn names and places" on the user's learned words of that language too (read when the lexicon is built, again in the background whenever the learned words change).
      */
     fun swipeWordSource(context: Context): SwipeWordSource {
         val app = context.applicationContext
         val prefs = KaonPrefs.from(app)
         val store = learnedData(app)
-        return learnedSwipeWords(store, KdicSwipeWordSource(dictionaries(app)), { prefs.learnNames }, synchronized(this) { learnedEpoch!! })
+        val base = TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app))
+        return learnedSwipeWords(store, base, { prefs.learnNames }, synchronized(this) { learnedEpoch!! })
     }
 
     /** [swipeWordSource] on [store] and [base]: the swipe threads read the learned words of [store] (never the main thread). */

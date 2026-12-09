@@ -115,6 +115,19 @@ class InputLogic(
 
         /** "Type in several languages at once" (`KaonPrefs.Keys.MIX_LANGUAGES`): off gives the behaviour of 0.1.13. */
         var mixLanguages = false
+
+        /**
+         * On "Hindi (Latin to Devanagari)" ([Transliteration]) only: a space writes the Devanagari word of the Latin word typed
+         * (`KaonPrefs.Keys.TRANSLIT_SPACE`), in place of [autoCorrect], which the layout does not read. Off: the Latin word stays
+         * as typed and the Devanagari words are on the strip to tap. Every other layout ignores it.
+         */
+        var translitSpace = true
+
+        /**
+         * On "Hindi (Latin to Devanagari)" only: a swipe writes the Devanagari word of the Latin word swiped
+         * (`KaonPrefs.Keys.TRANSLIT_SWIPE`). Off: the swiped Latin word, as on the other Latin layouts.
+         */
+        var translitSwipe = true
     }
 
     /** Where the flick-up words come from; null = none. */
@@ -284,6 +297,13 @@ class InputLogic(
      * hook goes through this one check.
      */
     private val learns: Boolean get() = learnsIn(profile, config.incognitoForce)
+
+    /**
+     * Whether a space (or punctuation) may put another word in place of the one typed: auto-correct, and on "Hindi (Latin to
+     * Devanagari)" ([Transliteration]) its own switch instead, since writing the Devanagari word is what that layout is for.
+     */
+    private val spaceChangesWords: Boolean
+        get() = if (Transliteration.isLayout(languageId)) config.translitSpace else config.autoCorrect
 
     /** Words the user fixes by hand ("Learn from your corrections"). */
     private val handFixes = HandFixes()
@@ -728,8 +748,10 @@ class InputLogic(
      * any word being typed; all of them go to the strip so a tap can swap the choice. Backspace right after removes the
      * word again. Learning happens only where [learns] (not in incognito or no-suggestion fields). Does nothing unless this is a plain text field.
      */
-    fun onSwipeWords(words: List<String>) {
+    fun onSwipeWords(swiped: List<String>) {
         val ed = editor ?: return
+        // "Hindi (Latin to Devanagari)": the Latin spellings swiped become the Devanagari words they stand for
+        val words = if (config.translitSwipe && Transliteration.isLayout(languageId)) provider.swipeWords(swiped, languageId) else swiped
         val best = words.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return
         if (!smartText) return
         personal?.typed(best) // a swiped word is the user's own typing
@@ -821,7 +843,7 @@ class InputLogic(
 
     /** After deleting into a word, make the rest of the word composing again so suggestions follow the edit. */
     private fun reopenWord(ed: TextEditor) {
-        if (!profile.composing || !config.suggestions && !config.autoCorrect) return
+        if (!profile.composing || !config.suggestions && !spaceChangesWords) return
         if (ed.hasSelection()) return
         val after = ed.textAfter(1)
         if (after.isNotEmpty() && TextUtil.isWordCodePoint(Character.codePointAt(after, 0), false)) return
@@ -1803,7 +1825,7 @@ class InputLogic(
         var out = completion ?: typed
         val rejected = rejectedWord
         val rejectedAs = rejectedCorrection
-        if (allowCorrection && config.autoCorrect && profile.autoCorrect && typed != rejectedWord) {
+        if (allowCorrection && spaceChangesWords && profile.autoCorrect && typed != rejectedWord) {
             // (an expansion goes in on a space only, above; a shortcut is never corrected into another word)
             val fix = candidates.firstOrNull { it.autoCorrect && it.kind != CandidateKind.SHORTCUT }
             // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence, and before a
@@ -1875,7 +1897,7 @@ class InputLogic(
             publishEmojiContext("", emptyList(), null)
             return
         }
-        if (ed == null || !profile.composing || (!config.suggestions && !config.autoCorrect)) {
+        if (ed == null || !profile.composing || (!config.suggestions && !spaceChangesWords)) {
             if (!keepStrip) {
                 candidates = emptyList()
                 publish(emptyList())
@@ -1919,7 +1941,7 @@ class InputLogic(
             maxResults = SLOTS,
             incognito = incognito,
             careful = config.carefulCorrection,
-            allowAutoCorrect = config.autoCorrect && profile.autoCorrect && typed != rejectedWord &&
+            allowAutoCorrect = spaceChangesWords && profile.autoCorrect && typed != rejectedWord &&
                 !(typed.isNotEmpty() && (composingGlued || composingInCode || composingFragment)),
             // sentence-start words (the strip's and the flick-up keys') are capitalised only where the keyboard would
             // capitalise the sentence itself

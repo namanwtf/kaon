@@ -135,6 +135,14 @@ binary format (prediction/docs/kdic-format.md).
 8. Words excluded by project policy: a few entries (for example given names that wordfreq lists) are left out of every
    dictionary by tools/dicts/build_dicts.py.
 
+9. Hindi in Latin letters, written in Devanagari (assets/translit/hi.tsv, for the layout "Hindi (Latin → देवनागरी)"): a
+   table of Latin spellings and the Devanagari Hindi words they stand for, built by tools/dicts/build_translit.py from the
+   Hindi words and frequencies of hi.kdic (source 1, wordfreq, CC BY-SA 4.0), the Dakshina (Hindi word, spelling) counts of
+   source 6 (CC BY-SA 4.0), the hand-written chat spellings of tools/dicts/hinglish/chat_words.tsv and
+   tools/dicts/hinglish/translit_extra.tsv and the rules of tools/dicts/hinglish_rules.py (all three CC0). What was
+   changed: the spellings and word frequencies were reduced to at most four spellings per word and four words per spelling,
+   with a frequency for each; offensive words were left out. The table is licensed under CC BY-SA 4.0.
+
 These dictionaries are statistical: they contain misspellings that are common in the source texts and miss many names.
 They are provided without any warranty.
 

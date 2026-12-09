@@ -1,0 +1,36 @@
+# Chat shorthand that stands for a Hindi word, for "Hindi (Latin to Devanagari)" (tools/dicts/build_translit.py). Written for
+# Kaon (CC0): the chat words of chat_words.tsv that have a Devanagari form, and a few more vowel-less spellings people type.
+# Format: <latin> TAB <devanagari> [<devanagari> ...], best first. Every word must be a word of hi.kdic.
+nhi	नहीं
+nhin	नहीं
+bht	बहुत
+bhot	बहुत
+hn	हाँ हां
+pta	पता
+mtlb	मतलब
+kch	कुछ
+rha	रहा
+rhi	रही
+rhe	रहे
+kro	करो
+kr	कर
+krna	करना
+krte	करते
+krta	करता
+jldi	जल्दी
+shyd	शायद
+parso	परसों
+kahaan	कहाँ
+dawai	दवाई
+tm	तुम
+hm	हम
+kb	कब
+jb	जब
+tb	तब
+sb	सब
+ab	अब
+ky	क्या
+kyu	क्यों
+kyun	क्यों
+mko	मुझको
+tko	तुझको

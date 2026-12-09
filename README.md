@@ -71,8 +71,8 @@ the background, under the GPL. **We found no other keyboard with all of these.**
 * ⌫ **Fewer taps.** Slide left from backspace to delete word by word, and drag the space bar to move the cursor.
 * 📱 **Made for foldables.** A split keyboard on the unfolded inner screen, one half under each thumb, the full width on the
   cover screen, and rebuilt in place when you fold or unfold.
-* 🌏 **34 layouts for 33 languages**, including Hindi and Hinglish (Hindi in English letters). The keyboard can remember the
-  language you use in each app.
+* 🌏 **35 layouts for 33 languages**, including Hindi, Hinglish (Hindi in English letters) and Hindi typed in English
+  letters and written in Devanagari. The keyboard can remember the language you use in each app.
 * 🎨 **24 themes**, every one checked for readable text: Kaon's own colours or your wallpaper's, solid colours, soft
   gradients, high contrast, textures, or your own photo, dimmed and softened. Calm Material 3 design, pure black for OLED.
 * 🔓 **Open source** (GPL-3.0), built in public CI, with signed releases you can check yourself.
@@ -153,11 +153,14 @@ loaded only while you dictate. *Hear quieter speech* (on by default) lets you ta
 
 ### Languages
 
-34 keyboard layouts for 33 languages, each with its own word list: English (QWERTY and Dvorak), most European languages,
-Russian, Ukrainian, Bulgarian, Greek, Turkish, Arabic, Hebrew, Hindi, Hinglish (Hindi in English letters), Indonesian, Malay and
-Filipino. Accents are on long press. With one layout there is no globe key; with more, the globe and the space bar switch
-between them. Many of the newer layouts and the Hinglish word list have not yet been checked by native speakers. Plans for
-typing in two languages at once: [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md).
+35 keyboard layouts for 33 languages, each with its own word list: English (QWERTY and Dvorak), most European languages,
+Russian, Ukrainian, Bulgarian, Greek, Turkish, Arabic, Hebrew, Hindi (InScript), Hinglish (Hindi in English letters), Indonesian,
+Malay and Filipino. **Hindi (Latin → देवनागरी)** is Hindi typed in English letters on QWERTY and written in Devanagari:
+"kya haal hai" gives क्या हाल है, the word as typed stays on the bar, and backspace after a space brings it back; swipe works
+too. It is opt-in (add the layout) and works offline; details in [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md). Accents
+are on long press. With one layout there is no globe key; with more, the globe and the space bar switch between them. Many
+of the newer layouts and the Hinglish and Latin-to-Devanagari word lists have not yet been checked by native speakers. Plans
+for typing in two languages at once: [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md).
 
 ### Big screens and foldables
 
@@ -363,8 +366,9 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
 * [wordfreq](https://github.com/rspeer/wordfreq) (word-frequency data, CC BY-SA 4.0): the word lists behind the
   dictionaries and the swipe test lexicon.
 * [Dakshina](https://github.com/google-research-datasets/dakshina) (Roark et al., Google, CC BY-SA 4.0): the Hindi
-  romanisations that native speakers wrote, which shaped the spellings of the Hinglish dictionary (changed: reduced to word
-  counts and word pairs).
+  romanisations that native speakers wrote, which shaped the spellings of the Hinglish dictionary and the Latin-to-Devanagari
+  table of the layout Hindi (Latin → देवनागरी) (changed: reduced to word counts and word pairs, and to at most four
+  spellings per word).
 * Next-word data of the languages other than English: [Mozilla Common Voice](https://github.com/common-voice/common-voice)
   sentences (CC0), [Universal Dependencies](https://universaldependencies.org) treebanks (CC BY-SA 4.0 / CC BY 4.0, the
   treebanks and their authors in `tools/dicts/ngrams/README.md`) and, for Hinglish,

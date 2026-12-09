@@ -19,7 +19,7 @@ class ShippedLayoutsTest {
         "en_qwerty", "en_dvorak", "de_qwertz", "fr_azerty", "es_qwerty", "ru_jcuken", "el_greek", "he_standard", "ar_standard", "hi_inscript",
         "it_qwerty", "pt_qwerty", "tr_q", "nl_qwerty", "pl_qwerty", "sv_qwerty", "da_qwerty", "nb_qwerty", "fi_qwerty", "cs_qwertz", "sk_qwertz",
         "sl_qwertz", "hu_qwertz", "ro_qwerty", "ca_qwerty", "id_qwerty", "ms_qwerty", "fil_qwerty", "lt_qwerty", "lv_qwerty", "is_qwerty",
-        "uk_jcuken", "bg_bds", "hi_latn_qwerty",
+        "uk_jcuken", "bg_bds", "hi_latn_qwerty", "hi_translit_qwerty",
     )
 
     @Test

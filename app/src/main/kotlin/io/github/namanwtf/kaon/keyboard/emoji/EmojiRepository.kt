@@ -229,10 +229,13 @@ class EmojiRepository(
     companion object {
         const val FALLBACK_LANGUAGE = "en"
 
-        /** "hi_latn" for "hi_latn_qwerty" (Hinglish, Hindi in Latin letters), "de" for "de_qwertz". */
+        /**
+         * "hi_latn" for "hi_latn_qwerty" (Hinglish, Hindi in Latin letters), "de" for "de_qwertz". "hi_translit_qwerty" (Hindi
+         * typed in Latin letters, written in Devanagari) searches with Hinglish's names too: the search is typed on its Latin keys.
+         */
         fun namesLanguageOf(layoutId: String): String {
             val parts = layoutId.lowercase().split('_')
-            return if (parts.size >= 2 && parts[1] == "latn") parts[0] + "_latn" else parts[0]
+            return if (parts.size >= 2 && (parts[1] == "latn" || parts[1] == "translit")) parts[0] + "_latn" else parts[0]
         }
     }
 }

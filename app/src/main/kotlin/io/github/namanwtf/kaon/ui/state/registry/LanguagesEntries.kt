@@ -10,6 +10,9 @@ internal val languagesSettings: List<SettingEntry> = listOf(
     // the list of layouts in use sits under the heading "In use"; every layout by name is added to the index when search opens
     setting(id = "languages.in_use", route = Route.LANGUAGES, title = R.string.ui_search_languages_in_use, summary = R.string.ui_lang_intro, keywords = R.string.ui_kw_languages, key = KaonPrefs.Keys.ENABLED_LAYOUTS, anchor = R.string.ui_lang_in_use),
     setting(id = "languages.mix_languages", route = Route.LANGUAGES, title = R.string.ui_lang_mix, summary = R.string.ui_lang_mix_summary, keywords = R.string.ui_kw_mix_languages, key = KaonPrefs.Keys.MIX_LANGUAGES),
+    // "Hindi (Latin → देवनागरी)": the two switches of that layout, under its own heading
+    setting(id = "languages.translit_space", route = Route.LANGUAGES, title = R.string.ui_translit_space, summary = R.string.ui_translit_space_summary, keywords = R.string.ui_kw_translit_space, key = KaonPrefs.Keys.TRANSLIT_SPACE),
+    setting(id = "languages.translit_swipe", route = Route.LANGUAGES, title = R.string.ui_translit_swipe, summary = R.string.ui_translit_swipe_summary, keywords = R.string.ui_kw_translit_swipe, key = KaonPrefs.Keys.TRANSLIT_SWIPE),
     setting(id = "languages.one_language_globe", route = Route.LANGUAGES, title = R.string.ui_lang_one_globe, summary = R.string.ui_lang_one_globe_summary, keywords = R.string.ui_kw_one_language_globe, key = KaonPrefs.Keys.ONE_LANGUAGE_GLOBE),
     setting(id = "languages.last_used", route = Route.LANGUAGES, title = R.string.ui_lang_last_used, summary = null, keywords = null, key = KaonPrefs.Keys.CURRENT_LAYOUT, searchable = false),
 )

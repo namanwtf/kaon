@@ -137,6 +137,13 @@ interface SuggestionProvider {
     fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) {}
 
     /**
+     * The words a swipe made ([words], best first, as the swipe lexicon spells them) as this layout writes them, best first. The
+     * same words on every layout but "Hindi (Latin to Devanagari)" ([Transliteration]), where the Latin spellings become Devanagari
+     * words ([TransliteratingSuggestionProvider.swipeWords]). Never reads a file.
+     */
+    fun swipeWords(words: List<String>, languageId: String): List<String> = words
+
+    /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user
      * taught and the pairs it is part of. Returns whether there was anything to forget (a word of the dictionary that was
      * never picked has nothing to forget).

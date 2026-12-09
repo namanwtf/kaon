@@ -300,6 +300,20 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val MIX_LANGUAGES = "mix_languages"
 
         /**
+         * Boolean (after 0.1.23). On "Hindi (Latin to Devanagari)" (the layout `hi_translit_qwerty`, which only a user who adds it
+         * ever sees): a space writes the Devanagari word of the Latin word typed ("hai" + space gives है). It takes the place of
+         * [AUTO_CORRECT] on that layout only. On by default; off, the Latin word stays as typed and the Devanagari words are on
+         * the strip to tap. No other layout reads it.
+         */
+        const val TRANSLIT_SPACE = "translit_space"
+
+        /**
+         * Boolean (after 0.1.23). On "Hindi (Latin to Devanagari)": a swipe writes the Devanagari word of the Latin word swiped.
+         * On by default; off, the swiped word stays in Latin letters, as on the other Latin layouts. No other layout reads it.
+         */
+        const val TRANSLIT_SWIPE = "translit_swipe"
+
+        /**
          * Boolean. "Learn names and places": a capital that only the start of a sentence gave does not make a learned word a
          * name, the user's names are offered after the words names follow in their own typing ("hi", "with"...), and learned
          * words can be swiped. On by default; off is the learned-word behaviour of 0.1.8.
@@ -398,6 +412,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
             SWIPE_PREVIEW, SWIPE_CONTEXT,
             SWIPE_SHARPER,
+            TRANSLIT_SPACE, TRANSLIT_SWIPE,
         )
     }
 
@@ -516,6 +531,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val CHAT_SHORTHAND = true
         const val LEARN_CORRECTIONS = true
         const val MIX_LANGUAGES = true
+        const val TRANSLIT_SPACE = true
+        const val TRANSLIT_SWIPE = true
 
         /** On: nothing changes until the user adds a shortcut, and then it is only offered on the bar. */
         const val TEXT_SHORTCUTS = true
@@ -847,6 +864,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var mixLanguages: Boolean
         get() = prefs.getBoolean(Keys.MIX_LANGUAGES, Defaults.MIX_LANGUAGES)
         set(v) = put(Keys.MIX_LANGUAGES, v)
+
+    /** "Hindi (Latin to Devanagari)": a space writes the Devanagari word ([Keys.TRANSLIT_SPACE]). */
+    var translitSpace: Boolean
+        get() = prefs.getBoolean(Keys.TRANSLIT_SPACE, Defaults.TRANSLIT_SPACE)
+        set(v) = put(Keys.TRANSLIT_SPACE, v)
+
+    /** "Hindi (Latin to Devanagari)": a swipe writes the Devanagari word ([Keys.TRANSLIT_SWIPE]). */
+    var translitSwipe: Boolean
+        get() = prefs.getBoolean(Keys.TRANSLIT_SWIPE, Defaults.TRANSLIT_SWIPE)
+        set(v) = put(Keys.TRANSLIT_SWIPE, v)
 
     // ---- the theme gallery (0.1.9); the ids are checked where they are used (ThemeGallery, KeyCorners, KeyGap, PhotoBlur) ----
     var keyboardTheme: String

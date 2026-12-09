@@ -89,6 +89,13 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_lang_one_globe, KaonPrefs::oneLanguageGlobe, summary = R.string.ui_lang_one_globe_summary)
         }
+        // the switches of "Hindi (Latin → देवनागरी)" (they change nothing on any other layout)
+        SectionTitle(stringResource(R.string.ui_translit_heading))
+        SettingsGroup {
+            PrefSwitchRow(model, R.string.ui_translit_space, KaonPrefs::translitSpace, summary = R.string.ui_translit_space_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_translit_swipe, KaonPrefs::translitSwipe, summary = R.string.ui_translit_swipe_summary)
+        }
         AppLanguageSection(model)
 
         val more = selection.disabled

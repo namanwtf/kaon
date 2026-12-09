@@ -46,6 +46,18 @@ class SpaceBarTextTest {
         assertEquals("English", SpaceBarText.languageOf("English (Dvorak)"))
     }
 
+    @Test fun hindiInLatinLettersSaysHindiAndItsWayOfTyping() {
+        // "Hindi (Latin → देवनागरी)": the bracket is how it is typed, not a region, so the space bar says the language
+        assertEquals("Hindi", SpaceBarText.languageOf("Hindi (Latin → देवनागरी)"))
+        assertEquals("Latin → देवनागरी", SpaceBarText.layoutOf("Hindi (Latin → देवनागरी)"))
+        val t = layout("hi_translit_qwerty")
+        assertEquals("Hindi", SpaceBarText.of(t, listOf(t)).full)
+        // the names of the other Hindi layouts read as before
+        assertEquals("Hinglish", SpaceBarText.languageOf("Hinglish"))
+        assertEquals("हिन्दी", SpaceBarText.languageOf("हिन्दी (InScript, experimental)"))
+        assertEquals("Português (Brasil)", SpaceBarText.languageOf("Português (Brasil)"))
+    }
+
     @Test fun twoLayoutsOfOneLanguageAreDistinguishableEvenWithoutABracketOnOne() {
         val both = listOf("el_greek" to "Ελληνικά", "el_qwerty" to "Ελληνικά (QWERTY)")
         assertEquals("Ελληνικά", SpaceBarText.ofNames("el_greek", "Ελληνικά", both).full)

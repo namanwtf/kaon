@@ -911,7 +911,9 @@ chat ("kal milte hain"), and keeps English words in English ("meeting", "office"
 typing in**: *Latin letters* (the default) or *Devanagari*. Key `voice_hindi_script`, values `latin` / `devanagari`
 (`KaonPrefs.voiceHindiLatin`). *Devanagari* gives back exactly what 0.1.13 did. Every other layout is unchanged whatever the
 choice: the keyboard only changes anything when the active layout's language is Hindi and its script is Latin
-(`HinglishVoice.isHinglish`). The Hindi (Devanagari) layout still dictates with `hi`.
+(`HinglishVoice.isHinglish`). The Hindi (Devanagari) layout still dictates with `hi`. So does the layout Hindi (Latin → देवनागरी)
+(`hi_translit_qwerty`): its keys are Latin but it writes Devanagari, so the keyboard passes its script as Devanagari to the
+style and voice typing there writes Devanagari whatever this choice (`HindiTransliterationTest`, docs/MULTILANGUAGE.md).
 
 **How.** `app/.../dictation/HinglishVoice.kt` gives the dictation a style (`DictationStyle`), taken once when the dictation
 starts (`DictationController.begin`). The plain style changes nothing. The Latin style does two things:
