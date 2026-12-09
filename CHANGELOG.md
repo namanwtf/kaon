@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.1.17
+
+Editing tools: undo and redo, keys for moving the cursor and selecting text, selecting with the space-bar trackpad, and a
+toolbar whose buttons you choose. Everything that worked in 0.1.16 still works: the toolbar stays off by default, a toolbar you
+already had keeps its two buttons, and each new default has a setting that brings back the 0.1.16 behaviour. As before, nothing
+here has been tried on a real phone yet; it is checked by unit tests and by the emulators in CI.
+
+### New
+
+- **Undo and redo** on the toolbar: a word, a run of backspaces, a correction, a suggestion you picked or a paste at a time.
+  - Kept in memory only for the field you are typing in, and dropped when you leave it. Never kept in password fields, in
+    incognito, or in fields that ask for no suggestions; there Undo and Redo stay greyed out.
+  - Before undoing or redoing, Kaon checks that the text around it is still what it was, so it never takes back the wrong text.
+    Where it cannot be sure (an app that completes your word as you type, text the app changed meanwhile) it does nothing.
+- **Editing keys**: the toolbar's Edit button shows arrows, Home and End, select, select word, select all, and the app's own
+  copy, cut and paste in place of the letters. Kaon still never reads or changes the clipboard itself.
+- **Choose the toolbar's buttons**: Settings, Typing, **Toolbar buttons**. Pick and order Edit, Undo, Redo, Paste, one-handed
+  mode, incognito, Emoji and Settings. A new toolbar gets Edit, Undo, Redo, Emoji and Settings.
+  - If you had the toolbar on (or ever switched it on), you keep Emoji and Settings, exactly as before.
+  - **Classic toolbar** shows exactly the toolbar of 0.1.16, whatever is chosen.
+- **Select text with the trackpad**: while dragging the space bar, put a second finger down (or hold shift as you start the
+  drag) and the drag selects instead of moving the cursor.
+  - Setting: Settings, Gestures, trackpad card, **Select text with the trackpad** (on). Off: a second finger types its key,
+    as in 0.1.16.
+
+### Settings file
+
+- The settings file now saves the toolbar's buttons (file version 2). A file saved by 0.1.14 to 0.1.16 restores as before,
+  with the toolbar you had. An older Kaon reading a new file restores everything it knows and says what it skipped.
+
+Details: [docs/SETTINGS.md](docs/SETTINGS.md), [docs/GESTURES.md](docs/GESTURES.md), [docs/PRIVACY.md](docs/PRIVACY.md).
+
+### Known limits
+
+- Typing over a selection the app made (a word the app selected, a browser's address completion) cannot be undone back to
+  the selected text, because Kaon never read it; one Undo removes the new word.
+- How it feels on your phone still needs your phone.
+
 ## 0.1.16
 
 Swipe typing picks the right word more often when a swipe could be either of two words, shows the word as you draw it, and

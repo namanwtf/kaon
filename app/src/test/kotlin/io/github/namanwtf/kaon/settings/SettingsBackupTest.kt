@@ -31,7 +31,7 @@ class SettingsBackupTest {
         context.getSharedPreferences(AppLanguages.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
     }
 
-    private fun file(settings: String) = """{"format":"kaon-settings","version":1,"settings":$settings}"""
+    private fun file(settings: String, version: Int = 1) = """{"format":"kaon-settings","version":$version,"settings":$settings}"""
 
     /** Every key with the type of its default, read from [KaonPrefs.Defaults] (the test may use reflection, the app does not). */
     private fun defaults(): Map<String, Any> {
@@ -83,7 +83,7 @@ class SettingsBackupTest {
         prefs.haptics = false // something changed since: the restore puts it back to its default
         val r = SettingsBackup.restore(ByteArrayInputStream(out.toByteArray()), raw, layouts)
         assertEquals(SettingsBackup.Result.Restored(before.size, 0), r)
-        assertEquals(before, raw.all)
+        assertEquals(before, raw.all.filterKeys { it in KaonPrefs.Keys.ALL })
         assertTrue(prefs.haptics)
     }
 
@@ -115,6 +115,79 @@ class SettingsBackupTest {
         assertFalse(raw.contains(K.HAPTICS), "not a switch")
         assertFalse(raw.contains("from_the_future"))
         assertEquals("always", prefs.lightMode)
+    }
+
+    // ---- the toolbar's buttons (editing tools) ----
+
+    @Test fun theToolbarSettingsAreSavedAndRestored() {
+        prefs.toolbarButton = true
+        prefs.toolbarItems = listOf(ToolbarChoice.PASTE, ToolbarChoice.UNDO)
+        prefs.toolbarClassic = true
+        prefs.gestureTrackpadSelect = false
+        val json = JSONObject(SettingsBackup.save(raw))
+        assertEquals(SettingsBackup.VERSION, json.getInt("version"))
+        assertEquals("paste,undo", json.getJSONObject("settings").getString(K.TOOLBAR_ITEMS))
+        raw.edit().clear().commit()
+        SettingsBackup.restore(json.toString(), raw, layouts)
+        assertEquals(listOf(ToolbarChoice.PASTE, ToolbarChoice.UNDO), prefs.toolbarItems)
+        assertTrue(prefs.toolbarButton)
+        assertTrue(prefs.toolbarClassic)
+        assertFalse(prefs.gestureTrackpadSelect)
+        // an empty toolbar is a choice too; a button this version does not have is left out
+        SettingsBackup.restore(file("""{"toolbar_items": ""}""", version = 2), raw, layouts)
+        assertEquals(emptyList(), prefs.toolbarItems)
+        SettingsBackup.restore(file("""{"toolbar_items": "undo, future_button,emoji,undo"}""", version = 2), raw, layouts)
+        assertEquals(listOf(ToolbarChoice.UNDO, ToolbarChoice.EMOJI), prefs.toolbarItems)
+        assertEquals(SettingsBackup.Result.Restored(0, 1), SettingsBackup.restore(file("""{"toolbar_items": 5}""", version = 2), raw, layouts))
+        // only buttons of a newer version: the default buttons, never an empty toolbar
+        prefs.toolbarItems = listOf(ToolbarChoice.PASTE)
+        val r = SettingsBackup.restore(file("""{"toolbar_button": true, "toolbar_items": "future_button,another"}""", version = 3), raw, layouts)
+        assertEquals(SettingsBackup.Result.Restored(1, 1), r)
+        assertEquals(ToolbarChoice.DEFAULT, prefs.toolbarItems)
+        SettingsBackup.restore(file("""{"toolbar_button": true, "toolbar_items": "future_button"}"""), raw, layouts)
+        assertEquals(ToolbarChoice.DEFAULT, prefs.toolbarItems, "a version 1 file naming buttons chose them: not the two of 0.1.13")
+    }
+
+    @Test fun aFileFromBeforeTheToolbarButtonsKeepsItsTwoButtons() {
+        // saved by 0.1.14 (file version 1), with the toolbar on: the toolbar of that version, Emoji then Settings
+        val r = SettingsBackup.restore(file("""{"toolbar_button": true}"""), raw, layouts)
+        assertEquals(SettingsBackup.Result.Restored(1, 0), r, "the two buttons are not an entry of the file")
+        assertTrue(prefs.toolbarButton)
+        assertEquals(ToolbarChoice.CLASSIC, prefs.toolbarItems)
+        assertFalse(prefs.toolbarClassic, "their own buttons, which they can change")
+        // on and then off again (the switch is in the file): switched on later, it is the toolbar they knew
+        SettingsBackup.restore(file("""{"toolbar_button": false}"""), raw, layouts)
+        assertFalse(prefs.toolbarButton)
+        prefs.toolbarButton = true
+        assertEquals(ToolbarChoice.CLASSIC, prefs.toolbarItems)
+        // never touched in that version: the new default
+        SettingsBackup.restore(file("""{"key_sound": true}"""), raw, layouts)
+        prefs.toolbarButton = true
+        assertEquals(ToolbarChoice.DEFAULT, prefs.toolbarItems)
+        // a file of this version without buttons had the default ones
+        SettingsBackup.restore(file("""{"toolbar_button": true}""", version = 2), raw, layouts)
+        assertEquals(ToolbarChoice.DEFAULT, prefs.toolbarItems)
+        // and buttons a version 1 file does name (a test build) are kept
+        SettingsBackup.restore(file("""{"toolbar_button": true, "toolbar_items": "paste"}"""), raw, layouts)
+        assertEquals(listOf(ToolbarChoice.PASTE), prefs.toolbarItems)
+    }
+
+    @Test fun aRestoreNeverLeavesTheSettingsToBeUpgradedAgain() {
+        // settings never brought up to date (no prefs_version), then a file of this version with the toolbar on, default buttons
+        assertFalse(raw.contains(KaonPrefs.PREFS_VERSION))
+        SettingsBackup.restore(file("""{"toolbar_button": true}""", version = 2), raw, layouts)
+        assertEquals(KaonPrefs.CURRENT_PREFS_VERSION, raw.getInt(KaonPrefs.PREFS_VERSION, 0))
+        KaonPrefs(raw).migrate() // the next start of the keyboard or the settings
+        assertEquals(ToolbarChoice.DEFAULT, KaonPrefs(raw).toolbarItems, "not turned into the two buttons of 0.1.13")
+        // also a file of the old version, and a file with nothing usable in it
+        raw.edit().clear().commit()
+        SettingsBackup.restore(file("""{"toolbar_button": true}"""), raw, layouts)
+        assertEquals(KaonPrefs.CURRENT_PREFS_VERSION, raw.getInt(KaonPrefs.PREFS_VERSION, 0))
+        raw.edit().clear().commit()
+        SettingsBackup.restore(file("""{"from_the_future": 1}"""), raw, layouts)
+        assertEquals(KaonPrefs.CURRENT_PREFS_VERSION, raw.getInt(KaonPrefs.PREFS_VERSION, 0))
+        // and it is never in the file
+        assertFalse(KaonPrefs.PREFS_VERSION in JSONObject(SettingsBackup.save(raw)).getJSONObject("settings").keys().asSequence().toList())
     }
 
     @Test fun languagesThisVersionDoesNotHaveAreLeftOut() {

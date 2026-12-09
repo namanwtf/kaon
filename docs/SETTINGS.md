@@ -84,6 +84,34 @@ there. Hinglish, whose pairs the new data changed, reads its pairs of 0.1.16 ins
 `assets/dicts/older/hi-latn.kdp`, 51 kB, `tools/dicts/older_pairs.py`; seven violent pairs of 0.1.16 left out), so off it is
 0.1.16 there too; English uses its pairs either way.
 
+## Choosing and ordering the toolbar's buttons
+
+Settings, Typing, under "Show toolbar button": "Classic toolbar" (`toolbar_classic`, off) and "Toolbar buttons"
+(`toolbar_items`, an `ActionRow` that opens a dialog). The choice is stored as one comma-separated list of ids in the order shown
+(`ToolbarChoice`: `edit`, `undo`, `redo`, `paste`, `one_handed`, `incognito`, `emoji`, `settings`); never set, it reads as the
+default `edit,undo,redo,emoji,settings`, and an id this version does not know is skipped, so a newer value does no harm. The dialog
+has a check box and up and down buttons per row (each with its own TalkBack label), Done, and Default. "Classic toolbar" shows
+exactly the toolbar of 0.1.16 (Emoji, then Settings) whatever is chosen, and dims "Toolbar buttons". Both rows are dimmed while
+"Show toolbar button" is off (it stays off by default, as since 0.1.7). The trackpad's selecting has its own switch on the
+trackpad card of Gestures ("Select text with the trackpad", `gesture_trackpad_select`, on); see [GESTURES.md](GESTURES.md).
+
+The upgrade keeps an existing toolbar as it was: `KaonPrefs.migrate()` runs once, when the keyboard or the settings start
+(the step done is kept as `prefs_version`, which is not a setting: not in `Keys.ALL`, never shown; "Reset all" keeps it, as
+the defaults it leaves need no upgrade). A user who ever set "Show toolbar button" (0.1.13 stores it only once it is
+touched: on, or on and then off again) and never chose buttons gets `toolbar_items` = `emoji,settings`, exactly the two
+buttons of 0.1.13, in that order, now or when they switch the toolbar back on (their own choice, which they can change;
+"Classic toolbar" stays off). A new install, a user who never touched the switch, or one who reset all settings, gets the
+new default when switching the toolbar on. The undo history exists only while Undo or Redo can be reached
+from the toolbar (Edit, Undo or Redo chosen, the toolbar on and not classic) and only where the keyboard learns; see
+[PRIVACY.md](PRIVACY.md). Where it does not exist (a password, incognito or "no suggestions" field, the incognito
+switch), Undo and Redo stay where they are, greyed out, on the toolbar and in the editing keys, as in any field with
+nothing to take back. One limit: typing over a selection the app made (a word long-pressed in the app, a browser's
+address completion) forgets the history before it, and the new word is held as new text only. One Undo takes the whole new
+word away, but the selected text it replaced was never read, so Undo cannot bring it back. Letters typed into the app's own
+completion of the word (a search or web field that selects the rest of the word after each letter) are not held at all, and
+Undo stays greyed there. Every undo and redo also checks that the text after it is still what followed it. A selection made by the keyboard
+(Select word, Select all, the editing keys, the trackpad) is undone to the text it replaced.
+
 ## "What Kaon does in the background"
 
 Settings, Privacy, `BackgroundScreen`. Every list on it comes from `BackgroundFacts`, and `BackgroundFactsTest` holds the lists
@@ -112,8 +140,11 @@ system's file picker (`CreateDocument` / `OpenDocument`), so Kaon needs no stora
 the keys of `KaonPrefs.Keys.ALL` that differ from their defaults, as JSON:
 
 ```json
-{ "format": "kaon-settings", "version": 1, "settings": { "key_label_size": 120, "light_mode": "always", "key_sound": true } }
+{ "format": "kaon-settings", "version": 2, "settings": { "key_label_size": 120, "light_mode": "always", "toolbar_items": "edit,undo,emoji" } }
 ```
+
+`version` 1 is the file of 0.1.14 to 0.1.16, whose toolbar had no choice of buttons; 2 knows `toolbar_items`
+(`SettingsBackup.TOOLBAR_ITEMS_SINCE`).
 
 Never in it: what Kaon learned (learned words have their own export, which says it is plain text), the recent emoji, the language
 remembered for each app, typing totals, the settings app's own state, and a photo used as the keyboard's background (the file
@@ -133,6 +164,11 @@ rotation, fold or unfold, and the file is read again on yes), then applies it in
 - a setting the file does not mention goes back to its default, so the keyboard is as it was when the file was saved, except
   the privacy switches (`SettingsBackup.KEEP_WHEN_MISSING`: Never learn, the four Learn switches and Show recently copied text),
   which stay as they are: a file can set them but never loosens them by leaving them out;
+- the toolbar's buttons (`toolbar_items`): the buttons this version has, in the file's order (an empty value is an empty
+  toolbar). A version 1 file that has `toolbar_button` (on, or off after being on) and no `toolbar_items` gets Emoji, then
+  Settings, the toolbar of that version, as the upgrade gives it (`KaonPrefs.migrate()`); in a version 2 file, no
+  `toolbar_items` means the default buttons;
+- the restored settings are this version's: `prefs_version` is set to the current step, so the upgrade never runs over them;
 - when *Remember the language for each app* is off afterwards, the remembered apps are forgotten (`AppLanguages.forgetIfOff`,
   also called by the switch and by Reset all settings).
 

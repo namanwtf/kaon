@@ -37,7 +37,16 @@ import java.io.OutputStream
 object SettingsBackup {
 
     const val FORMAT = "kaon-settings"
-    const val VERSION = 1
+
+    /**
+     * The file's version. 1: 0.1.14 to 0.1.16, whose toolbar had no choice of buttons. 2: `toolbar_items` exists (a file
+     * without it means the default buttons). A version 1 file is restored as an upgrade from that version would leave it (see
+     * [restore]).
+     */
+    const val VERSION = 2
+
+    /** The first version of the file that knows `toolbar_items`. */
+    const val TOOLBAR_ITEMS_SINCE = 2
 
     /** The name the file picker suggests. */
     const val FILE_NAME = "kaon-settings.json"
@@ -72,8 +81,8 @@ object SettingsBackup {
         K.VOICE_HINDI_SCRIPT to setOf(KaonPrefs.Defaults.VOICE_SCRIPT_LATIN, KaonPrefs.Defaults.VOICE_SCRIPT_DEVANAGARI),
     )
 
-    /** The other text settings, each checked on its own: the languages and the keyboard theme. */
-    val TEXTS: Set<String> = setOf(K.ENABLED_LAYOUTS, K.CURRENT_LAYOUT, K.KEYBOARD_THEME)
+    /** The other text settings, each checked on its own: the languages, the keyboard theme and the toolbar's buttons. */
+    val TEXTS: Set<String> = setOf(K.ENABLED_LAYOUTS, K.CURRENT_LAYOUT, K.KEYBOARD_THEME, K.TOOLBAR_ITEMS)
 
     /**
      * The privacy switches ("Never learn", what Kaon learns, the copied-text chip): a file that does not mention one leaves it
@@ -127,6 +136,10 @@ object SettingsBackup {
     /**
      * Restores the settings from a file's [text] into [prefs], in one edit. [layouts] are the language layouts this version
      * has; a language of the file that is not among them is left out.
+     *
+     * A file from before `toolbar_items` (its "version" below [TOOLBAR_ITEMS_SINCE]) that has the toolbar switch, on or off,
+     * gets the two buttons of that toolbar (Emoji, then Settings), as [KaonPrefs.migrate] gives a user upgrading from it. The
+     * settings restored are this version's, so [KaonPrefs.PREFS_VERSION] is set: nothing in them is upgraded again.
      */
     fun restore(text: String, prefs: SharedPreferences, layouts: Set<String>): Result {
         if (tooDeep(text)) return Result.NotSettings
@@ -149,6 +162,10 @@ object SettingsBackup {
         if (moved) accepted.remove(K.CURRENT_LAYOUT)
         val applied = accepted.size
         if (((accepted[K.CURRENT_LAYOUT] as? String) ?: KaonPrefs.Defaults.CURRENT_LAYOUT) !in enabled) accepted[K.CURRENT_LAYOUT] = enabled.first()
+        // a file from a toolbar without a choice of buttons keeps that toolbar's two
+        if (root.optInt("version", 1) < TOOLBAR_ITEMS_SINCE && K.TOOLBAR_BUTTON in accepted && !settings.has(K.TOOLBAR_ITEMS)) {
+            accepted[K.TOOLBAR_ITEMS] = ToolbarChoice.format(ToolbarChoice.CLASSIC)
+        }
 
         val editor = prefs.edit()
         for (key in KaonPrefs.Keys.ALL) {
@@ -161,6 +178,7 @@ object SettingsBackup {
                 null -> if (key !in KEEP_WHEN_MISSING && !(key == K.KEYBOARD_THEME && skippedPhoto(settings))) editor.remove(key)
             }
         }
+        editor.putInt(KaonPrefs.PREFS_VERSION, KaonPrefs.CURRENT_PREFS_VERSION)
         editor.apply()
         return Result.Restored(applied, skipped, moved)
     }
@@ -222,6 +240,12 @@ object SettingsBackup {
         K.CURRENT_LAYOUT -> (value as? String)?.takeIf { it.isNotEmpty() && (layouts == null || it in layouts) }
         // "" is the default look; the photo theme is never saved or restored (the photo is not in the file)
         K.KEYBOARD_THEME -> (value as? String)?.takeIf { it.isEmpty() || (it != ThemeGallery.PHOTO && ThemeGallery.byId(it) != null) }
+        // the buttons this version has, in the file's order ("" is an empty toolbar); a button it does not have is left out,
+        // and a file naming only such buttons (a newer version's) is skipped: the default buttons, not an empty toolbar
+        K.TOOLBAR_ITEMS -> (value as? String)?.let { v ->
+            val items = ToolbarChoice.parse(v)
+            if (items.isEmpty() && v.isNotBlank()) null else ToolbarChoice.format(items)
+        }
         else -> value as? Boolean
     }
 

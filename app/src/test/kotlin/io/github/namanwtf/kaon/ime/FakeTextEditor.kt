@@ -68,7 +68,10 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         selectionChecks++
         return selStart != selEnd
     }
-    override fun selectedText(): CharSequence? = if (selStart < selEnd) text.substring(selStart, selEnd) else null
+    override fun selectedText(): CharSequence? {
+        calls += "selectedText"
+        return if (selStart < selEnd) text.substring(selStart, selEnd) else null
+    }
 
     private fun replaceRegion(start: Int, end: Int, with: CharSequence) {
         text.replace(start, end, with.toString())
@@ -82,10 +85,35 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         selEnd = selStart
         compStart = -1
         compEnd = -1
+        complete()
+    }
+
+    /**
+     * Set, the field completes what is typed itself (a search or web field's inline autocomplete): after each text put in, the
+     * rest of the first of these that starts with the whole text is added after the caret and selected. Moving the selection
+     * keeps it (the field accepts its completion); typing replaces it.
+     */
+    var completions: List<String> = emptyList()
+
+    private fun complete() {
+        if (completions.isEmpty()) return
+        expectedOverride = null
+        if (selStart != text.length) return
+        val typed = text.toString()
+        val c = completions.firstOrNull { it.length > typed.length && it.startsWith(typed) } ?: return
+        // the keyboard expects the caret after what it put in; the field's report of its completion is news to it
+        expectedOverride = intArrayOf(selStart, selStart, compStart, compEnd)
+        text.append(c.substring(typed.length))
+        selEnd = text.length
     }
 
     override fun setComposingText(text: CharSequence) {
         calls += "compose"
+        // a field's own completion after the word being composed goes when the word changes (it completes it again)
+        if (completions.isNotEmpty() && compStart >= 0 && selStart == compEnd && selEnd > selStart) {
+            this.text.delete(selStart, selEnd)
+            selEnd = selStart
+        }
         val (s, e) = if (compStart >= 0) compStart to compEnd else selStart to selEnd
         replaceRegion(s, e, text)
         selStart = s + text.length
@@ -97,6 +125,7 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
             compStart = s
             compEnd = selStart
         }
+        complete()
     }
 
     /** False models a field that does not take a composing region from the keyboard. */
@@ -130,13 +159,19 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         selEnd = s
     }
 
+    /** True models a field whose backspace takes a whole cluster (a vowel sign with its letter), unlike Android's own fields. */
+    var backspaceWholeClusters = false
+
     override fun sendBackspace() {
         calls += "backspace"
         if (selStart != selEnd) {
             text.delete(selStart, selEnd)
             selEnd = selStart
         } else if (selStart > 0) {
-            val n = Character.charCount(Character.codePointBefore(text, selStart))
+            val android = Character.charCount(Character.codePointBefore(text, selStart))
+            val n = if (backspaceWholeClusters) selStart - io.github.namanwtf.kaon.gestures.Graphemes.prevBoundary(text, selStart) else android
+            // the keyboard's own editor expects Android's rule, as a real one does: the field's report then tells it otherwise
+            if (n != android) expectedOverride = intArrayOf(selStart - android, selStart - android, -1, -1)
             text.delete(selStart - n, selStart)
             selStart -= n
             selEnd = selStart
@@ -172,7 +207,14 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         return 0
     }
 
+    /**
+     * Where the keyboard expects the selection to be, when that is not where it is (a field that did not do what the keyboard
+     * predicted): set, it is what [expectedSelection] says (selection start and end, composing start and end).
+     */
+    var expectedOverride: IntArray? = null
+
     override fun expectedSelection(out: IntArray): Boolean {
+        expectedOverride?.let { it.copyInto(out); return true }
         out[0] = selStart
         out[1] = selEnd
         out[2] = compStart
@@ -221,11 +263,13 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
 
     override fun setSelection(start: Int, end: Int): Boolean {
         if (ignoresSetSelection) return true
-        if (!setSelectionWorks || start < 0 || end > text.length || start > end) return false
+        if (!setSelectionWorks) return false
+        // as BaseInputConnection: a selection outside the text is answered yes and does nothing; the ends in either order
+        if (start < 0 || end < 0 || start > text.length || end > text.length) return true
         finishComposingText()
-        selStart = start
-        selEnd = end
-        selectionsSet += start to end
+        selStart = minOf(start, end)
+        selEnd = maxOf(start, end)
+        selectionsSet += selStart to selEnd
         return true
     }
 
@@ -242,4 +286,55 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
     }
 
     fun compositionRange(): Pair<Int, Int> = compStart to compEnd
+
+    /** What the field's own copy and cut put on the clipboard and its paste takes from it (a field's clipboard, for tests). */
+    var clipboard: String? = null
+
+    /** True models a field that answers its cut and does nothing (it will not copy this text, so it does not cut it). */
+    var refusesCut = false
+
+    /** False models a field without the context-menu commands (select all, cut, copy, paste). */
+    var contextMenuWorks = true
+    val contextActions = ArrayList<Int>()
+
+    override fun selectionAction(action: Int): Boolean {
+        contextActions += action
+        if (!contextMenuWorks) return false
+        when (action) {
+            TextEditor.ACTION_SELECT_ALL -> {
+                finishComposingText()
+                selStart = 0
+                selEnd = text.length
+            }
+            TextEditor.ACTION_COPY -> if (selStart < selEnd) clipboard = text.substring(selStart, selEnd)
+            TextEditor.ACTION_CUT -> if (selStart < selEnd && !refusesCut) {
+                clipboard = text.substring(selStart, selEnd)
+                text.delete(selStart, selEnd)
+                selEnd = selStart
+            }
+            TextEditor.ACTION_PASTE -> {
+                val c = clipboard ?: return true
+                finishComposingText()
+                text.replace(selStart, selEnd, c)
+                selStart += c.length
+                selEnd = selStart
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    /** Home and End: the start or end of the text's own line. */
+    override fun moveToLineEdge(end: Boolean): Boolean {
+        finishComposingText()
+        var p = selStart
+        if (end) {
+            while (p < text.length && text[p] != '\n') p++
+        } else {
+            while (p > 0 && text[p - 1] != '\n') p--
+        }
+        selStart = p
+        selEnd = p
+        return true
+    }
 }

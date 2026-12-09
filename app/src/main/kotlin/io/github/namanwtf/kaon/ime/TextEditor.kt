@@ -97,6 +97,22 @@ interface TextEditor {
      * what this editor knows from its own edits and the field's reports.
      */
     fun confirmSelection(start: Int, end: Int): Boolean = false
+
+    /**
+     * Runs one of the field's own commands on its text: [ACTION_SELECT_ALL], [ACTION_CUT], [ACTION_COPY] or [ACTION_PASTE],
+     * as its context menu would (so the app's own rules apply: a password field copies nothing). False when it did not.
+     */
+    fun selectionAction(action: Int): Boolean = false
+
+    /** Moves the caret to the start ([end] false) or the end of its line, as the Home and End keys do. False when it cannot. */
+    fun moveToLineEdge(end: Boolean): Boolean = false
+
+    companion object {
+        const val ACTION_SELECT_ALL = android.R.id.selectAll
+        const val ACTION_CUT = android.R.id.cut
+        const val ACTION_COPY = android.R.id.copy
+        const val ACTION_PASTE = android.R.id.paste
+    }
 }
 
 /**
@@ -332,6 +348,18 @@ class InputConnectionEditor(
             return liveS == start && liveE == end
         }
         return known && selS == start && selE == end
+    }
+
+    override fun selectionAction(action: Int): Boolean {
+        // select all, cut and paste change what the field holds or where its selection is: it reports the result
+        if (action != TextEditor.ACTION_COPY) known = false
+        return ic.performContextMenuAction(action)
+    }
+
+    override fun moveToLineEdge(end: Boolean): Boolean {
+        known = false
+        sendKey(if (end) KeyEvent.KEYCODE_MOVE_END else KeyEvent.KEYCODE_MOVE_HOME)
+        return true
     }
 
     override fun moveCursorLines(lines: Int) {

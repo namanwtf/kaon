@@ -15,4 +15,5 @@
     <string name="ui_kw_sensitivity">sensitivity, light, firm, normal, gestures, flick, swipe, how far, accidental, too easy, too hard</string>
     <string name="ui_kw_backspace_slide">backspace slide, delete key slide, select words, delete words, slide left, erase, remove words</string>
     <string name="ui_kw_delete_run">delete words, repeated swipes, swipe delete, faster, several words, run</string>
+    <string name="ui_kw_trackpad_select">select, selection, highlight, second finger, two fingers, shift, trackpad, cursor, copy</string>
 </resources>
