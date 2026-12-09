@@ -405,4 +405,111 @@ class PreferenceCompatibilityTest {
         assertEquals(false, KaonPrefs.from(context).mixLanguages, "the user's own choice is kept")
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.13 for the comfort settings (added, never changed later): key to the default an empty store reads. */
+    private val comfort: Map<String, Any> = linkedMapOf(
+        "key_label_size" to 100,
+        "light_mode" to "battery_saver",
+        "remember_app_language" to false,
+        "emoji_local_search" to true,
+        "kaomoji_tab" to true,
+    )
+
+    @Test
+    fun theComfortKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in comfort.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        val p = KaonPrefs.from(context)
+        assertEquals(comfort["key_label_size"], p.keyLabelSize)
+        assertEquals(comfort["light_mode"], p.lightMode)
+        assertEquals(comfort["remember_app_language"], p.rememberAppLanguage)
+        assertEquals(comfort["emoji_local_search"], p.emojiLocalSearch)
+        assertEquals(comfort["kaomoji_tab"], p.kaomojiTab)
+        // the old settings the lighter keyboard and the letter size act on keep their keys and defaults
+        assertEquals(v015["key_sound"], p.sound)
+        assertEquals(v015["haptics_enabled"], p.haptics)
+        assertEquals(v015["key_preview"], p.keyPreview)
+        assertEquals(v015["key_height_percent"], p.keyHeightPercent)
+        // a user's choice is kept; a size out of range is clamped; a choice this version does not know reads as the default
+        file.edit().putInt("key_label_size", 130).putString("light_mode", "off").putBoolean("kaomoji_tab", false).commit()
+        assertEquals(130, KaonPrefs.from(context).keyLabelSize)
+        assertEquals("off", KaonPrefs.from(context).lightMode)
+        assertEquals(false, KaonPrefs.from(context).kaomojiTab)
+        file.edit().putInt("key_label_size", 400).putString("light_mode", "turbo").commit()
+        assertEquals(KaonPrefs.MAX_LABEL_SIZE, KaonPrefs.from(context).keyLabelSize)
+        assertEquals("battery_saver", KaonPrefs.from(context).lightMode)
+        file.edit().clear().commit()
+    }
+
+    /** Keys new after 0.1.13 for voice typing on the Hinglish layout (added, never changed later): key to the default an empty store reads. */
+    private val hinglishVoice: Map<String, Any> = linkedMapOf(
+        "voice_hindi_script" to "latin",
+    )
+
+    @Test
+    fun theHindiScriptOfVoiceTypingIsRegisteredWithItsDefaultAndDevanagariGivesTheOldBehaviourBack() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in hinglishVoice.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        assertEquals("voice_hindi_script", KaonPrefs.Keys.VOICE_HINDI_SCRIPT)
+        assertEquals(hinglishVoice["voice_hindi_script"], KaonPrefs.Defaults.VOICE_HINDI_SCRIPT)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.voiceHindiLatin)
+        // the voice switches of 0.1.13 keep their keys and defaults
+        assertEquals(voice018["voice_quiet_speech"], p.voiceQuietSpeech)
+        assertEquals(v015["voice_auto_language"], p.voiceAutoLanguage)
+        // stored by name; Devanagari (0.1.13) is kept; a value this version does not know reads as the default
+        p.voiceHindiLatin = false
+        assertEquals("devanagari", file.getString("voice_hindi_script", null))
+        assertEquals(false, KaonPrefs.from(context).voiceHindiLatin, "the user's own choice is kept")
+        p.voiceHindiLatin = true
+        assertEquals("latin", file.getString("voice_hindi_script", null))
+        file.edit().putString("voice_hindi_script", "cyrillic").commit()
+        assertEquals(true, KaonPrefs.from(context).voiceHindiLatin)
+        file.edit().clear().commit()
+    }
+
+    /** Keys new after 0.1.13 for swipe typing (added, never changed later): key to the default an empty store reads. */
+    private val swipe0113: Map<String, Any> = linkedMapOf(
+        "swipe_preview" to true,
+        "swipe_context" to true,
+    )
+
+    @Test
+    fun theSwipeKeysAreRegisteredWithTheirDefaultsAndSwipeTypingStaysOptIn() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        for (key in swipe0113.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(key !in v015 && key !in gestures017 && key !in emoji018 && key !in voice018, "'$key' is not new")
+            assertTrue(key !in split019 && key !in learn019 && key !in personal019 && key !in themes019 && key !in spatial && key !in habits && key !in splitGap, "'$key' is also a key of an older feature")
+        }
+        assertEquals("swipe_preview", KaonPrefs.Keys.SWIPE_PREVIEW)
+        assertEquals("swipe_context", KaonPrefs.Keys.SWIPE_CONTEXT)
+        val p = KaonPrefs.from(context)
+        assertEquals(swipe0113["swipe_preview"], p.swipePreview)
+        assertEquals(swipe0113["swipe_context"], p.swipeContext)
+        // swipe typing itself keeps the default of the build type (off in release and debug, see SwipeDefaultTest)
+        assertEquals(io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT, p.swipeTyping)
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
+        file.edit().putBoolean("swipe_preview", false).putBoolean("swipe_context", false).commit()
+        assertEquals(false, KaonPrefs.from(context).swipePreview, "the user's own choice is kept")
+        assertEquals(false, KaonPrefs.from(context).swipeContext, "the user's own choice is kept")
+        file.edit().clear().commit()
+    }
 }

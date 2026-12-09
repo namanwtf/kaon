@@ -133,6 +133,25 @@ class DictationSessionTest {
         assertEquals(false, rec.calls.last(), "the last model run is the full-quality final")
     }
 
+    @Test fun theCleanerGetsTheTextLanguageWhenOneIsGivenAndTheModelsLanguageOtherwise() {
+        fun languagesSeen(config: SessionConfig): List<String?> {
+            val seen = java.util.Collections.synchronizedList(mutableListOf<String?>())
+            val rec = FakeRecognizer()
+            val l = Recorder(rec)
+            DictationSession(config, ScriptedMic(listOf(Seg.Speech(3000), Seg.Silence(2000))), EnergyVad(512), { rec },
+                DictationTextCleaner { raw, language -> seen += language; raw.trim() }, l).start()
+            await(l)
+            assertEquals(listOf("hello world"), l.finals)
+            return seen.toList()
+        }
+        val hinglish = languagesSeen(SessionConfig(language = "en", partials = true, textLanguage = "hinglish"))
+        assertTrue(hinglish.isNotEmpty())
+        assertTrue(hinglish.all { it == "hinglish" }, "partials and the final are cleaned as Hinglish: $hinglish")
+        val plain = languagesSeen(SessionConfig(language = "en", partials = true))
+        assertTrue(plain.isNotEmpty())
+        assertTrue(plain.all { it == "en" }, "without a text language the model's language is used, as before: $plain")
+    }
+
     @Test fun partialsCanBeDisabled() {
         val rec = FakeRecognizer()
         val l = Recorder(rec)

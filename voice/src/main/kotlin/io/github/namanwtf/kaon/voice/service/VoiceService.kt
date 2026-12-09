@@ -184,7 +184,7 @@ class VoiceService : Service() {
                 SessionConfig(
                     language = opts.language, partials = opts.partials, continuous = opts.continuous,
                     maxSeconds = opts.maxSeconds, threads = opts.threads, prompt = opts.prompt,
-                    quietSpeech = opts.quietSpeech,
+                    quietSpeech = opts.quietSpeech, textLanguage = opts.textLanguage,
                 ),
                 listener,
             )
@@ -206,6 +206,7 @@ class VoiceService : Service() {
         maxSeconds = o.maxSeconds.coerceIn(5, 300),
         threads = o.threads.coerceIn(0, 8),
         prompt = o.prompt?.take(200)?.takeIf { it.isNotBlank() },
+        textLanguage = o.textLanguage?.takeIf { TEXT_LANGUAGE.matches(it) },
     )
 
     private fun replyStatus(to: Messenger) {
@@ -247,5 +248,7 @@ class VoiceService : Service() {
         val KEYBOARD_PACKAGES = setOf(P.KEYBOARD_PACKAGE, P.KEYBOARD_DEBUG_PACKAGE)
         const val MAX_VERDICTS = 64
         val LANGUAGE = Regex("^(auto|[a-z]{2,3})$")
+        /** What the clean-up accepts as a language: a code ("hi") or a short tag ("hinglish", "en-in"). */
+        val TEXT_LANGUAGE = Regex("^[a-z]{2,8}(-[a-z]{2,4})?$")
     }
 }

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewConfiguration
 import io.github.namanwtf.kaon.ime.Candidate
@@ -85,5 +86,17 @@ class SuggestionStripLongPressTest {
         hold(s, WIDTH / 6f, 60)
         assertEquals(listOf(0), picked)
         assertEquals(0, held)
+    }
+
+    @Test
+    fun holdingBuzzesOnlyWithLongPressHaptics() {
+        for (haptics in listOf(true, false)) {
+            val s = strip()
+            s.longPressHaptics = haptics
+            s.onCandidateLongClick = { true }
+            hold(s, WIDTH / 2f, longPressMs)
+            assertEquals(if (haptics) HapticFeedbackConstants.LONG_PRESS else -1, shadowOf(s).lastHapticFeedbackPerformed(), "haptics $haptics")
+        }
+        assertTrue(strip().longPressHaptics, "on by default, as in 0.1.13")
     }
 }

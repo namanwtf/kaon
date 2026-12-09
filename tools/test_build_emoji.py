@@ -176,5 +176,63 @@ class ChatTest(unittest.TestCase):
                 self.assertFalse(any(be.fold_word(w) in deny for w in words), l)
 
 
+ANN = """<ldml><annotations>
+<annotation cp="🍕">Essen | Pizza | Pizzastück</annotation>
+<annotation cp="🍕" type="tts">Pizza</annotation>
+<annotation cp="🌮">↑↑↑</annotation>
+<annotation cp="🌮" type="tts">↑↑↑</annotation>
+<annotation cp="🛶">Boot | Kanu</annotation>
+</annotations></ldml>"""
+
+
+class OtherNamesTest(unittest.TestCase):
+    def setUp(self):
+        self.order = [("🍕", None), ("🌮", None), ("🛶", None), ("🦁", None)]
+        self.english = {"digest": "abc", "lines": {"🍕": ("pizza", ["cheese"]), "🌮": ("taco", ["mexican"]),
+                                                   "🛶": ("canoe", ["boat"]), "🦁": ("lion", ["leo"])}}
+        self._fetch = be.fetch
+        be.fetch = lambda rel, sha, cache: ANN if rel.endswith("/annotations/de.xml") else "<ldml/>"
+
+    def tearDown(self):
+        be.fetch = self._fetch
+
+    def lines(self, locale="de"):
+        text = be.other_names("de", locale, "x", "y", self.order, self.english, None)
+        return text.splitlines()[4:]
+
+    def test_names_keywords_and_english_where_cldr_has_none(self):
+        be.INHERITS_ENGLISH.add("de")
+        try:
+            lines = self.lines()
+        finally:
+            be.INHERITS_ENGLISH.discard("de")
+        self.assertEqual(lines[0], "Pizza\tEssen|Pizzastück", "the keyword that is the name is left out")
+        self.assertEqual(lines[1], "", "inherited (the marker) means: use English")
+        self.assertEqual(lines[2], "canoe\tBoot|Kanu", "keywords without a spoken name keep the English name")
+        self.assertEqual(lines[3], "", "not in CLDR: English")
+
+    def test_a_language_cldr_hardly_names_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.lines()
+
+    def test_lean_keywords_drop_only_what_the_name_says(self):
+        self.assertEqual(be.lean_keywords("rotes Herz", ["Herz", "rotes Herz", "Liebe"]), ["Liebe"])
+        self.assertEqual(be.lean_keywords("pizza", ["pizzeria"]), ["pizzeria"], "a longer word is kept")
+
+    def test_every_layout_language_is_listed_with_pins(self):
+        layouts = os.listdir(os.path.join(_here, "..", "app", "src", "main", "assets", "layouts"))
+        langs = set()
+        for f in layouts:
+            parts = f.split(".")[0].split("_")
+            if parts[0] in ("numeric", "phone", "symbols1", "symbols2"):
+                continue
+            langs.add(parts[0] + "_latn" if len(parts) > 1 and parts[1] == "latn" else parts[0])
+        langs.discard("en")
+        self.assertEqual(langs, set(be.NAME_LANGS))
+        for lang, entry in be.NAME_LANGS.items():
+            for sha in entry[1:]:
+                self.assertRegex(sha, "^[0-9a-f]{64}$", lang)
+
+
 if __name__ == "__main__":
     unittest.main()

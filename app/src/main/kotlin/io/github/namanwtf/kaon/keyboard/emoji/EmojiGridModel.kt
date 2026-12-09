@@ -6,10 +6,27 @@ package io.github.namanwtf.kaon.keyboard.emoji
  */
 class EmojiItem(val display: String, val entry: EmojiEntry?, val tone: Int = -1)
 
-/** A titled run of cells: a category, or the recent emoji. [tab] is the glyph on its tab. */
-class EmojiSection(val key: Int, val title: String, val tab: String, val items: List<EmojiItem>, val isRecents: Boolean = false) {
+/**
+ * A titled run of cells: a category, the recent emoji, or a group of kaomoji. [tab] is the glyph on its tab; an empty [tab]
+ * puts the section under the tab of the section before it (the kaomoji groups share one tab), [tabTitle] being what that
+ * tab is called when it is not [title]. A cell is [span] columns wide (a kaomoji is wider than an emoji); [isText] cells
+ * are text drawn in the key colour, not emoji.
+ */
+class EmojiSection(
+    val key: Int,
+    val title: String,
+    val tab: String,
+    val items: List<EmojiItem>,
+    val isRecents: Boolean = false,
+    val span: Int = 1,
+    val isText: Boolean = false,
+    val tabTitle: String? = null,
+) {
     companion object {
         const val RECENTS_KEY = -1
+
+        /** The first kaomoji group's key; the others follow. */
+        const val KAOMOJI_KEY = 1000
     }
 }
 
@@ -33,6 +50,7 @@ class EmojiGridModel {
         private set
 
     // one entry per row
+    private var perRow = IntArray(0)
     private var rowTop = FloatArray(0)
     private var rowSection = IntArray(0)
 
@@ -46,8 +64,12 @@ class EmojiGridModel {
         this.columns = columns.coerceAtLeast(1)
         this.cellHeight = cellHeight
         this.headerHeight = headerHeight
+        perRow = IntArray(sections.size) { (this.columns / sections[it].span.coerceAtLeast(1)).coerceAtLeast(1) }
         var rows = 0
-        for (s in sections) if (s.items.isNotEmpty()) rows += 1 + (s.items.size + this.columns - 1) / this.columns
+        for (si in sections.indices) {
+            val s = sections[si]
+            if (s.items.isNotEmpty()) rows += 1 + (s.items.size + perRow[si] - 1) / perRow[si]
+        }
         rowTop = FloatArray(rows + 1)
         rowSection = IntArray(rows)
         rowFirst = IntArray(rows)
@@ -67,7 +89,7 @@ class EmojiGridModel {
             while (i < s.items.size) {
                 rowTop[r] = y; rowSection[r] = si; rowFirst[r] = i; r++
                 y += cellHeight
-                i += this.columns
+                i += perRow[si]
             }
         }
         rowTop[r] = y
@@ -81,6 +103,9 @@ class EmojiGridModel {
     fun rowBottomOf(row: Int): Float = rowTop[row + 1]
     fun isHeader(row: Int): Boolean = rowFirst[row] < 0
     fun sectionOfRow(row: Int): Int = rowSection[row]
+
+    /** How many cells a row of section [index] holds: [columns], or fewer for wide cells. */
+    fun perRow(index: Int): Int = perRow.getOrNull(index) ?: columns
 
     /** First item (index in its section) of cell row [row], or -1 for a title row. */
     fun firstItemOfRow(row: Int): Int = rowFirst[row]
@@ -101,8 +126,9 @@ class EmojiGridModel {
     fun cellAt(x: Float, y: Float, width: Float, rtl: Boolean, out: IntArray): Boolean {
         val row = rowAt(y)
         if (row < 0 || rowFirst[row] < 0 || width <= 0f || x < 0f || x >= width) return false
-        var col = (x / (width / columns)).toInt().coerceIn(0, columns - 1)
-        if (rtl) col = columns - 1 - col
+        val n = perRow[rowSection[row]]
+        var col = (x / (width / n)).toInt().coerceIn(0, n - 1)
+        if (rtl) col = n - 1 - col
         val section = sections[rowSection[row]]
         val item = rowFirst[row] + col
         if (item >= section.items.size) return false
@@ -110,6 +136,9 @@ class EmojiGridModel {
         out[1] = item
         return true
     }
+
+    /** The title row of section [index], or -1 for a section that is empty or unknown. */
+    fun sectionStartRow(index: Int): Int = sectionStart.getOrNull(index) ?: -1
 
     /** Where section [index] starts (the top of its title row), or 0 for a section that is empty or unknown. */
     fun sectionTop(index: Int): Float {

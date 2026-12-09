@@ -89,6 +89,7 @@ fun LanguagesScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_lang_one_globe, KaonPrefs::oneLanguageGlobe, summary = R.string.ui_lang_one_globe_summary)
         }
+        AppLanguageSection(model)
 
         val more = selection.disabled
         if (more.isNotEmpty()) {

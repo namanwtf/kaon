@@ -62,6 +62,17 @@ object VoiceProtocol {
     const val KEY_PROMPT = "prompt"
     /** Since 0.1.8, optional: an add-on that does not know it ignores it, and a missing value means true. */
     const val KEY_QUIET_SPEECH = "quietSpeech"
+    /**
+     * Optional (voice typing on the Hinglish layout): the language the clean-up treats the text as. An add-on that does not
+     * know it ignores it, so the keyboard sends it only to an add-on whose service declares [META_TEXT_LANGUAGE].
+     */
+    const val KEY_TEXT_LANGUAGE = "textLanguage"
+
+    /**
+     * A `<meta-data>` of the add-on's service, `true` when it reads [KEY_TEXT_LANGUAGE]. Read by the keyboard from the
+     * package manager before a dictation (no round trip to the add-on); the add-on of 0.1.13 and older does not have it.
+     */
+    const val META_TEXT_LANGUAGE = "io.github.namanwtf.kaon.voice.TEXT_LANGUAGE"
     const val KEY_TEXT = "text"
     const val KEY_DETECTED_LANGUAGE = "detectedLanguage"
     const val KEY_UTTERANCE = "utterance"
@@ -96,6 +107,11 @@ data class DictationOptions(
      * On unless the user switched it off in Settings, Voice typing.
      */
     val quietSpeech: Boolean = true,
+    /**
+     * The language the clean-up treats the text as when it is not [language] ("hinglish" while the model is asked for "en" with
+     * a Hinglish [prompt]); null: the language the model reports.
+     */
+    val textLanguage: String? = null,
 ) {
     fun toBundle(): Bundle = Bundle().apply {
         putInt(VoiceProtocol.KEY_VERSION, VoiceProtocol.VERSION)
@@ -106,6 +122,7 @@ data class DictationOptions(
         putInt(VoiceProtocol.KEY_THREADS, threads)
         if (prompt != null) putString(VoiceProtocol.KEY_PROMPT, prompt)
         putBoolean(VoiceProtocol.KEY_QUIET_SPEECH, quietSpeech)
+        if (textLanguage != null) putString(VoiceProtocol.KEY_TEXT_LANGUAGE, textLanguage)
     }
 
     companion object {
@@ -120,6 +137,7 @@ data class DictationOptions(
                 threads = b.getInt(VoiceProtocol.KEY_THREADS, d.threads),
                 prompt = b.getString(VoiceProtocol.KEY_PROMPT),
                 quietSpeech = b.getBoolean(VoiceProtocol.KEY_QUIET_SPEECH, d.quietSpeech),
+                textLanguage = b.getString(VoiceProtocol.KEY_TEXT_LANGUAGE),
             )
         }
     }

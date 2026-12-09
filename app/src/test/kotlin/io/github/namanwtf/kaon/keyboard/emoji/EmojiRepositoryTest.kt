@@ -52,12 +52,17 @@ class EmojiRepositoryTest {
     @Test
     fun namesFallBackToEnglishButSuggestionsDoNot() {
         val repo = EmojiTestSupport.repository()
-        repo.ensureLoaded("de_qwertz")
+        // a language without a names file of its own (every layout language has one since CLDR names were added)
+        repo.ensureLoaded("xx_qwerty")
         val d = repo.data!!
         assertEquals("en", d.nameLanguage)
-        assertEquals("de", d.layoutLanguage)
+        assertEquals("xx", d.layoutLanguage)
         assertEquals("pizza", d.list.find("🍕")!!.name)
         assertNull(d.suggest)
+        // German has its names, and still no suggestions
+        repo.ensureLoaded("de_qwertz")
+        assertEquals("de", repo.data!!.nameLanguage)
+        assertNull(repo.data!!.suggest)
         repo.ensureLoaded("en_qwerty")
         assertNotNull(repo.data!!.suggest)
         assertEquals("en", repo.data!!.layoutLanguage)

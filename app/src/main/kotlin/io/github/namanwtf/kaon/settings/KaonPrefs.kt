@@ -97,6 +97,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Glide over the letters to type a word. */
         const val SWIPE_TYPING = "swipe_typing"
 
+        /** Boolean. While a swipe is under way, the word it would type floats above the finger. On by default; off is 0.1.13. */
+        const val SWIPE_PREVIEW = "swipe_preview"
+
+        /**
+         * Boolean. A swiped word that the stroke leaves open ("were" or "we're", "of" or "off") is chosen by the word before it, with
+         * the same word pairs the bar's next words use (the dictionary's and the user's own). On by default; off is 0.1.13.
+         */
+        const val SWIPE_CONTEXT = "swipe_context"
+
         /**
          * Boolean. Gesture: flick up on a letter key inserts the word shown on it. Off in password, incognito and
          * no-suggestion fields and whenever the suggestion strip is switched off, whatever this says.
@@ -169,6 +178,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          * and recognised. Off: the microphone's samples reach the detector and the model unchanged, as in 0.1.7.
          */
         const val VOICE_QUIET_SPEECH = "voice_quiet_speech"
+
+        /**
+         * String (new after 0.1.13): "latin" or "devanagari". What voice typing writes on the Hinglish layout: Hindi in Latin
+         * letters, as the layout types it ("kal milte hain"), or in Devanagari ("कल मिलते हैं"), exactly as 0.1.13 did.
+         */
+        const val VOICE_HINDI_SCRIPT = "voice_hindi_script"
 
         /** Int ms. How long a key must be held to open its popup. */
         const val LONG_PRESS_DELAY_MS = "long_press_delay_ms"
@@ -289,6 +304,30 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** String (0.1.9): "light", "medium" or "strong". How much the user's photo is softened behind the keys. */
         const val PHOTO_BLUR = "photo_blur"
 
+        // ---- comfort (after 0.1.13): label size, emoji search languages, kaomoji, per-app language, Battery Saver ----
+
+        /** Int 80..140 (after 0.1.13). Size of the key labels in percent; hints, popups and the emoji panel follow. 100 is exactly 0.1.13. */
+        const val KEY_LABEL_SIZE = "key_label_size"
+
+        /**
+         * String (after 0.1.13): "off", "battery_saver" (the default) or "always" ([io.github.namanwtf.kaon.keyboard.LightMode]). A
+         * lighter keyboard (no key sound, no vibration, no key previews, no animations) while Android's Battery Saver is on, always,
+         * or never (off: exactly 0.1.13).
+         */
+        const val LIGHT_MODE = "light_mode"
+
+        /**
+         * Boolean (after 0.1.13). Remember the language last used in each app and switch to it when that app's field opens. Only
+         * app package names and layout ids are kept, in the app's own storage; never in incognito fields. Off by default.
+         */
+        const val REMEMBER_APP_LANGUAGE = "remember_app_language"
+
+        /** Boolean (after 0.1.13). Emoji names and search in the keyboard's language (English words still find them). Off: English only, as 0.1.13. */
+        const val EMOJI_LOCAL_SEARCH = "emoji_local_search"
+
+        /** Boolean (after 0.1.13). A kaomoji tab at the end of the emoji panel. Off: the panel of 0.1.13. */
+        const val KAOMOJI_TAB = "kaomoji_tab"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -298,7 +337,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             ENABLED_LAYOUTS, CURRENT_LAYOUT, TOOLBAR_BUTTON, SUGGEST_EMOJI,
             GESTURE_BACKSPACE_SLIDE,
             STRIP_MIC, ONE_LANGUAGE_GLOBE, CLIPBOARD_SUGGEST, COMMA_SETTINGS, EMOJI_KEY, FEWER_EMOJI,
-            VOICE_QUIET_SPEECH,
+            VOICE_QUIET_SPEECH, VOICE_HINDI_SCRIPT,
             SPLIT_KEYBOARD, SPLIT_REPEAT_MIDDLE,
             SPLIT_GAP,
             LEARN_TOUCH, LEARN_NAMES,
@@ -307,6 +346,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SPATIAL_CORRECTION,
             MIX_LANGUAGES,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
+            KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
+            SWIPE_PREVIEW, SWIPE_CONTEXT,
         )
     }
 
@@ -349,6 +390,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          * native code runs when the keyboard opens. Only the `qa` build type (CI) turns it on.
          */
         val SWIPE_TYPING: Boolean = io.github.namanwtf.kaon.BuildConfig.SWIPE_TYPING_DEFAULT
+        const val SWIPE_PREVIEW = true
+        const val SWIPE_CONTEXT = true
         const val GESTURE_FLICK_UP = true
         const val GESTURE_FLICK_UP_HINTS = true
 
@@ -389,6 +432,17 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /** On: a voice at arm's length reaches a voice-recognition microphone at RMS 0.002-0.005, too quiet to be heard reliably. */
         const val VOICE_QUIET_SPEECH = true
+
+        /** The two values of [Keys.VOICE_HINDI_SCRIPT]. */
+        const val VOICE_SCRIPT_LATIN = "latin"
+        const val VOICE_SCRIPT_DEVANAGARI = "devanagari"
+
+        /**
+         * Latin letters: the Hinglish layout types Hindi in Latin letters, and its dictionary, suggestions and corrections are in
+         * them; asked for Hindi, the base speech model writes Hindi speech in Urdu letters more often than in Devanagari
+         * (docs/VOICE.md, "Hinglish in Latin letters").
+         */
+        const val VOICE_HINDI_SCRIPT = VOICE_SCRIPT_LATIN
         const val LONG_PRESS_DELAY_MS = 350
         const val ENABLED_LAYOUTS = "en_qwerty"
         const val CURRENT_LAYOUT = "en_qwerty"
@@ -415,6 +469,20 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val KEY_GAP = "default"
         const val PHOTO_DIM = 40
         const val PHOTO_BLUR = "light"
+
+        /** 100 %: the labels of 0.1.13. */
+        const val KEY_LABEL_SIZE = io.github.namanwtf.kaon.keyboard.LabelSize.DEFAULT
+
+        /**
+         * Only while Battery Saver is on: the user (or the phone, at low battery) asked to save power, and the key sound, the
+         * vibration motor and the frames of previews and animations are what a keyboard spends; it ends with Battery Saver.
+         */
+        const val LIGHT_MODE = "battery_saver"
+
+        /** Off: which apps the user types in is kept nowhere unless they ask for it. */
+        const val REMEMBER_APP_LANGUAGE = false
+        const val EMOJI_LOCAL_SEARCH = true
+        const val KAOMOJI_TAB = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -521,6 +589,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeTyping: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_TYPING, Defaults.SWIPE_TYPING)
         set(v) = put(Keys.SWIPE_TYPING, v)
+    var swipePreview: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_PREVIEW, Defaults.SWIPE_PREVIEW)
+        set(v) = put(Keys.SWIPE_PREVIEW, v)
+    var swipeContext: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_CONTEXT, Defaults.SWIPE_CONTEXT)
+        set(v) = put(Keys.SWIPE_CONTEXT, v)
     var gestureFlickUp: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP, Defaults.GESTURE_FLICK_UP)
         set(v) = put(Keys.GESTURE_FLICK_UP, v)
@@ -580,6 +654,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var voiceQuietSpeech: Boolean
         get() = prefs.getBoolean(Keys.VOICE_QUIET_SPEECH, Defaults.VOICE_QUIET_SPEECH)
         set(v) = put(Keys.VOICE_QUIET_SPEECH, v)
+
+    /** True: voice typing on the Hinglish layout writes Hindi in Latin letters; false: in Devanagari, as in 0.1.13. */
+    var voiceHindiLatin: Boolean
+        get() = prefs.getString(Keys.VOICE_HINDI_SCRIPT, Defaults.VOICE_HINDI_SCRIPT) != Defaults.VOICE_SCRIPT_DEVANAGARI
+        set(v) = put(Keys.VOICE_HINDI_SCRIPT, if (v) Defaults.VOICE_SCRIPT_LATIN else Defaults.VOICE_SCRIPT_DEVANAGARI)
     var longPressDelayMs: Int
         get() = prefs.getInt(Keys.LONG_PRESS_DELAY_MS, Defaults.LONG_PRESS_DELAY_MS).coerceIn(150, 1000)
         set(v) = put(Keys.LONG_PRESS_DELAY_MS, v.coerceIn(150, 1000))
@@ -679,6 +758,24 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getString(Keys.PHOTO_BLUR, Defaults.PHOTO_BLUR) ?: Defaults.PHOTO_BLUR
         set(v) = put(Keys.PHOTO_BLUR, v)
 
+    // ---- comfort (after 0.1.13) ----
+    var keyLabelSize: Int
+        get() = prefs.getInt(Keys.KEY_LABEL_SIZE, Defaults.KEY_LABEL_SIZE).coerceIn(MIN_LABEL_SIZE, MAX_LABEL_SIZE)
+        set(v) = put(Keys.KEY_LABEL_SIZE, v.coerceIn(MIN_LABEL_SIZE, MAX_LABEL_SIZE))
+    /** One of the ids of [io.github.namanwtf.kaon.keyboard.LightMode]; a value this version does not know reads as the default. */
+    var lightMode: String
+        get() = io.github.namanwtf.kaon.keyboard.LightMode.fromId(prefs.getString(Keys.LIGHT_MODE, Defaults.LIGHT_MODE)).id
+        set(v) = put(Keys.LIGHT_MODE, io.github.namanwtf.kaon.keyboard.LightMode.fromId(v).id)
+    var rememberAppLanguage: Boolean
+        get() = prefs.getBoolean(Keys.REMEMBER_APP_LANGUAGE, Defaults.REMEMBER_APP_LANGUAGE)
+        set(v) = put(Keys.REMEMBER_APP_LANGUAGE, v)
+    var emojiLocalSearch: Boolean
+        get() = prefs.getBoolean(Keys.EMOJI_LOCAL_SEARCH, Defaults.EMOJI_LOCAL_SEARCH)
+        set(v) = put(Keys.EMOJI_LOCAL_SEARCH, v)
+    var kaomojiTab: Boolean
+        get() = prefs.getBoolean(Keys.KAOMOJI_TAB, Defaults.KAOMOJI_TAB)
+        set(v) = put(Keys.KAOMOJI_TAB, v)
+
     /**
      * Restores every setting to its default. Every stored key is removed one by one instead of calling
      * [SharedPreferences.Editor.clear]: `clear()` only notifies change listeners from Android 11, while removed keys are
@@ -701,6 +798,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val MAX_KEY_HEIGHT = 150
         const val MIN_PHOTO_DIM = 20
         const val MAX_PHOTO_DIM = 80
+        const val MIN_LABEL_SIZE = io.github.namanwtf.kaon.keyboard.LabelSize.MIN
+        const val MAX_LABEL_SIZE = io.github.namanwtf.kaon.keyboard.LabelSize.MAX
 
         fun from(context: Context): KaonPrefs =
             KaonPrefs(context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE))

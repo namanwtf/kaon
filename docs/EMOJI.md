@@ -19,7 +19,30 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 * **Emoji panel.** Replaces the keys at the same height (inner screen and landscape included). Nine category tabs and a
   Recents tab (30 at most, long-press to remove one, "Clear recent emoji" in Settings, Typing). Long-press an emoji that has
   skin tones to choose one; the choice is remembered for that emoji. Search by name and keyword. A back-to-letters key and a
-  backspace key. Content descriptions for TalkBack, mirrored for right-to-left layouts.
+  backspace key. Content descriptions for TalkBack, mirrored for right-to-left layouts. The emoji grow and shrink with
+  *Letter size* (Appearance), up to 80 % of their cell.
+* **Names in the keyboard's language.** Settings, Typing, "Emoji names in your language" (default on): the names and search
+  keywords of the layout's language, from CLDR, for every layout language (Hindi in Devanagari for the InScript layout,
+  Hinglish for the Hinglish layout); the English name and keywords stay as second keywords, so "pizza" and "पिज़्ज़ा" both find
+  🍕, and words of the language rank first. An emoji the language has no name for keeps its English name (Hinglish names about a
+  third of them; most languages all). Off: English only, exactly as in 0.1.13.
+  How the two languages are searched (`EmojiSearch`): the keyboard's own language first. In order: a whole word of the name, the
+  start of a word of the name, a whole word of the English name, a whole keyword, the start of a keyword, then the rest of
+  English in the order of 0.1.13. So on a German keyboard "rot" finds "rotes Herz" and the other red things first, "Boot" and
+  "Gift" are a boat and poison before English boots and gifts, "see" is the seal (Seehund), and "dog" still finds the dog by
+  its English name before the hot dog. A query that is an emoji's whole name ranks it first, and equal scores go to the
+  shorter name, then to the emoji whose own keywords are most nearly the query ("दिल" puts the red heart first, "चेहरा" the
+  faces with the shortest names). Accents are folded only on Latin, Greek and Cyrillic letters; Devanagari vowel signs, viramas and other marks stay in
+  their words ("दिल" is not "द" + "ल"), and only optional marks are folded: the nukta ("पिज्जा" finds "पिज़्ज़ा"),
+  candrabindu as anusvara ("चांद" is "चाँद"), Arabic short vowels and tanwin, Hebrew points. On an English layout, or with the
+  setting off, the scores and the order are exactly those of 0.1.13 (`EmojiSearchScriptsTest` compares with a copy of the
+  0.1.13 search over thousands of queries).
+* **Kaomoji tab.** Settings, Typing, "Kaomoji tab" (default on): a last tab, `^‿^`, with 152 kaomoji in eleven groups by feeling
+  (happy, love, hello and goodbye, cheering, shy, unsure, surprised, sad, angry, sleepy, animals), drawn on key-coloured pills,
+  three emoji columns wide. Tapping one types it. Kaomoji are not added to the recent emoji, are not searched, and a kaomoji with a
+  character the phone's fonts lack is left out (each character, combining accents included, is checked once, on the loading
+  thread; the tab shows `^_^` where the fonts lack `‿`). TalkBack reads each as "Kaomoji, Joy, 3 of 14" rather than its
+  punctuation, and the group titles are headings. Off: the panel of 0.1.13.
 * **Undo chip.** About 3 seconds after a gesture word-delete or an autocorrect, an "Undo" chip appears in the strip. It uses
   the existing undo path, is kept in memory only, and goes away when you type or move the cursor.
 * **Emoji suggestions.** Settings, Typing, "Suggest emoji" (default on). While typing a word from a short, reviewed list (pizza,
@@ -38,11 +61,14 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 |---|---|---|
 | Unicode emoji data, `emoji-test.txt` (emoji 18.0) | the emoji, their order, groups, English names, skin-tone variants | Unicode License v3 (Unicode-3.0) |
 | Unicode CLDR 49 annotations, `annotations/en.xml` and `annotationsDerived/en.xml` | search keywords | Unicode License v3 (Unicode-3.0) |
+| Unicode CLDR 49 annotations of 32 more locales (`annotations/<locale>.xml`, `annotationsDerived/<locale>.xml`) | names and keywords in the layout languages | Unicode License v3 (Unicode-3.0) |
+| `app/src/main/assets/emoji/kaomoji.txt` | the kaomoji tab | written for Kaon, CC0 |
 | `tools/emoji/curated_suggest_en.txt` | hand-written emoji suggestion words | written for Kaon, CC0 |
 | `tools/emoji/curated_chat_en.txt` | hand-written chat words, phrases and topics (190 entries) | written for Kaon, CC0 |
 
-Both Unicode files are fetched from the `unicode-org/cldr` repository at the tag `release-49` and pinned by SHA-256 in the
-generator. The licence text is in `app/src/main/assets/emoji/NOTICE.txt` and in the credits screen. No keyword table,
+The Unicode files are fetched from the `unicode-org/cldr` repository at the tag `release-49` and pinned by SHA-256 in the
+generator. The Unicode License v3 is a permissive licence (OSI approved, listed by the FSF as GPL-compatible), so the data may
+ship in a GPL-3.0 app with its notice. The licence text is in `app/src/main/assets/emoji/NOTICE.txt` and in the credits screen. No keyword table,
 emoji list or icon of any other keyboard was used.
 
 ## Generator
@@ -55,6 +81,8 @@ differ from a fresh build.
 |---|---|---|
 | `emoji.txt` | 38,160 B | 1,923 emoji by category; skin-tone variants after a tab |
 | `names_en.txt` | 98,361 B | per emoji (same order): name and keywords |
+| `names_<lang>.txt`, 32 files | 29,371 B (Hinglish) to 237,097 B (Hindi); 3,454,592 B together, about 1.0 MB in the APK | per emoji: name and keywords in that language, an empty line where it has none |
+| `kaomoji.txt` (hand-written, not generated) | about 3 KB | `kaon-kaomoji 1`, then `=<group>` lines and one kaomoji per line |
 | `suggest_en.txt` | 7,881 B | 523 suggestion words (199 curated) with one or two emoji each, the shortest allowed prefix of some, and which wait for their space |
 | `chat_en.txt` | 4,078 B | 190 chat words and phrases (125 phrases, 34 topics, 1 that offers nothing) with one or two emoji each |
 
@@ -70,10 +98,15 @@ the keycap `#` emoji starts with a bare `#`).
 
 Mixed-tone variants (a handshake of a light and a dark hand) are left out; only the five uniform tones are kept.
 
+In a `names_<lang>.txt` other than English an empty line means "no name in this language" (the English one is used), and a
+keyword that is the name or one of its words is left out (the name is searched anyway); both keep the files small. The
+generator keeps a language only if CLDR names at least 60 % of the emoji, except Hinglish (`hi_Latn`), which CLDR defines as
+inheriting English. `nb` (Norwegian Bokmål) is read from CLDR's `no`.
+
 ### Adding a language
 
-Names: add the language code to `LANGS` in the generator (the CLDR file must exist) and rebuild; the panel uses
-`names_<lang>.txt` for the layout language and falls back to English. Suggestions: add `curated_suggest_<lang>.txt` and `deny_suggest_<lang>.txt` (and, for the most frequent words of the language, a
+Names: add the language to `NAME_LANGS` in the generator (the CLDR locale and the SHA-256 of its two files) and rebuild; the
+panel uses `names_<lang>.txt` for the layout language (`hi_latn` for a layout id `hi_latn_...`) and falls back to English. Suggestions: add `curated_suggest_<lang>.txt` and `deny_suggest_<lang>.txt` (and, for the most frequent words of the language, a
 frequency list like the English one in the generator)
 and the code to `LANGS`. Suggestions are offered only for a layout whose language has its own `suggest_<lang>.txt`, because
 English words must not trigger on, say, German text. Today only English exists; Hinglish can be added the same way.
@@ -180,7 +213,12 @@ No permission, no network code, no service, receiver or job was added (`tools/pr
   again when the keyboard comes back.
 * **Memory** (measured on a desktop JVM, so only the order of magnitude counts): the word index is about 30 KiB of heap and the chat index about 11 KiB; the whole
   `EmojiData` (1,923 emoji with names and keywords, the search index and the word index) is about 2.0 MiB, of which about 1.0 MiB is
-  the list with names alone. It exists only while the keyboard is shown (and for the grace period).
+  the list with names alone. It exists only while the keyboard is shown (and for the grace period). With names in another
+  language, the English names and keywords are kept beside them for the search. Measured (heap after loading the data and
+  building the search, desktop JVM under Robolectric): English 2.1 MiB; German with the setting off 1.9 MiB, on 3.1 MiB;
+  Hinglish 2.3 MiB (it names about a third of the emoji); Hindi 3.4 MiB; Russian 3.4 MiB; Arabic 3.5 MiB. So about 1.2 to 1.6 MiB
+  more while the keyboard is shown; with "Emoji names in your language" off, or on an English layout, nothing changes. The
+  kaomoji file is 2.6 KB.
 * **Suggestion index** (measured by `EmojiSuggestMeasureTest` on a desktop JVM, so a phone is several times slower): the word
   file `suggest_en.txt` is 7,881 B (523 words; 7,463 B in 0.1.6, down from 27,177 B and 2,136 words), parsed in about 1 ms into
   about 30 KiB of heap; the chat file `chat_en.txt` is 4,078 B (190 words and phrases), parsed in about 0.3 ms into about 11 KiB.
@@ -196,6 +234,7 @@ No permission, no network code, no service, receiver or job was added (`tools/pr
 
 ## Not verified without a real phone
 
-The real glyph probe on the phone's font (tofu boxes), TalkBack speech, haptics of the long-press popup, the feel of the
+The real glyph probe on the phone's font (tofu boxes, also for the kaomoji's characters), how the names of each language read
+to a native speaker, TalkBack speech, haptics of the long-press popup, the feel of the
 scrolling, fold and unfold on the foldable (the tests recreate the view and check that state survives), and the load time of
 the first panel opening on a slow phone.
