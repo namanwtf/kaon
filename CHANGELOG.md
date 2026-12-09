@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.1.22
+
+Words you type right after the keyboard opens or after switching layout are now learned. Everything that worked in 0.1.21
+still works, no setting changed its default, and nothing is sent anywhere. As before, nothing here has been tried on a real
+phone yet; it is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
+
+### Fixed
+
+- **The first words after the keyboard opens, or after you switch layout, are learned.** For a moment after that, the
+  layout's dictionary is still loading, and the words typed in that moment were dropped without being learned. Now they wait,
+  in memory only, until the dictionary is ready, and are then learned in the order you typed them, with the same rules as
+  any other word:
+  - nothing is kept from a password, private or incognito field, or with learning off;
+  - a typo you fix by hand while it waits is never learned;
+  - a word you remove while it waits is not learned, and neither is a word pair starting from it;
+  - with several languages typed at once, each word goes to the language it belongs to;
+  - at most 64 words wait; they are dropped when the keyboard hides (after learning what can be), when you clear what Kaon
+    has learned, and when Android frees memory.
+  - A swiped word never waits: one swiped in that moment is not learned, as before.
+
+### Known limits
+
+- If you clear everything Kaon has learned in Settings at the very moment a waiting word is being learned, that one word can
+  stay, as a word typed at that moment always could.
+- How it feels on your phone still needs your phone.
+
 ## 0.1.21
 
 Next-word suggestions for every language, not just English and Hinglish. Everything that worked in 0.1.20 still works, and
