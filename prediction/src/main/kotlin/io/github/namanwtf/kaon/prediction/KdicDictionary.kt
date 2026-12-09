@@ -80,6 +80,49 @@ class KdicDictionary private constructor(
         language, data, alphabet, trieStart, trieEnd, bigramStart, bigramStart, casedStart, casedEnd, wordCount,
     )
 
+    /**
+     * This dictionary with the word pairs and sentence starters of [pairsFile] in place of its own: the same words,
+     * frequencies, flags and cased forms. [pairsFile] is a `.kdp` file (`tools/dicts/older_pairs.py`): "KDPS", version 1,
+     * the language, the CRC-32 of the word trie its pairs belong to, the length of its bigram section, the section, the
+     * CRC-32 of everything before. It is refused ([KdicFormatException]) unless it is whole, for this language and for this
+     * very word trie (a pair names its words by their place in the trie), and its section passes the checks of a dictionary's.
+     * The bytes are copied (about the size of the dictionary).
+     */
+    fun withPairsFrom(pairsFile: ByteArray): KdicDictionary {
+        val b = pairsFile
+        try {
+            if (b.size < 18 || b[0] != 'K'.code.toByte() || b[1] != 'D'.code.toByte() || b[2] != 'P'.code.toByte() ||
+                b[3] != 'S'.code.toByte()
+            ) {
+                throw KdicFormatException("not a KDPS file")
+            }
+            if (b[4].toInt() != PAIRS_VERSION) throw KdicFormatException("unsupported KDPS version ${b[4]}")
+            val langLen = b[5].toInt() and 0xFF
+            if (String(b, 6, langLen, Charsets.US_ASCII) != language) throw KdicFormatException("pairs of another language")
+            var pos = 6 + langLen
+            val trieCrc = int32(b, pos).toLong() and 0xFFFFFFFFL
+            val len = int32(b, pos + 4)
+            pos += 8
+            if (len < 0 || pos.toLong() + len + 4 != b.size.toLong()) throw KdicFormatException("length mismatch")
+            val crc = CRC32().apply { update(b, 0, b.size - 4) }.value
+            if (crc != (int32(b, b.size - 4).toLong() and 0xFFFFFFFFL)) throw KdicFormatException("checksum mismatch")
+            val own = CRC32().apply { update(data, trieStart, trieEnd - trieStart) }.value
+            if (own != trieCrc) throw KdicFormatException("pairs of another word list")
+            val cased = casedEnd - casedStart
+            val out = ByteArray(trieEnd + len + cased)
+            System.arraycopy(data, 0, out, 0, trieEnd)
+            System.arraycopy(b, pos, out, trieEnd, len)
+            System.arraycopy(data, casedStart, out, trieEnd + len, cased)
+            return KdicDictionary(
+                language, out, alphabet, trieStart, trieEnd, trieEnd, trieEnd + len, trieEnd + len, out.size, wordCount,
+            )
+        } catch (e: KdicFormatException) {
+            throw e
+        } catch (e: RuntimeException) {
+            throw KdicFormatException("truncated or corrupt pairs file")
+        }
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Public lookups
 
@@ -444,6 +487,9 @@ class KdicDictionary private constructor(
 
     companion object {
         const val VERSION = 1
+
+        /** The version of the `.kdp` files [withPairsFrom] reads. */
+        const val PAIRS_VERSION = 1
         const val FILE_HAS_BIGRAMS = 1
         const val FILE_HAS_CASED = 2
 

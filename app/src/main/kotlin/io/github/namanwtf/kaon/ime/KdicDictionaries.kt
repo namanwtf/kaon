@@ -16,6 +16,12 @@ interface DictionarySource {
 
     /** The chat shorthand file (`assets/shorthand/shorthand.txt`, see [Shorthand]), or null if there is none. */
     fun openShorthand(): InputStream? = null
+
+    /**
+     * The word pairs [language] had in 0.1.16 (`<language>.kdp`, see [KdicDictionary.withPairsFrom]), or null if there are none:
+     * only the languages of [KdicDictionaries.OLDER_PAIRS] have them.
+     */
+    fun openOlderPairs(language: String): InputStream? = null
 }
 
 /** Reads `assets/dicts/<language>.kdic` from the APK (stored uncompressed, see `noCompress` in the app's build file). */
@@ -27,6 +33,7 @@ class AssetDictionarySource(private val assets: AssetManager) : DictionarySource
     override fun has(language: String) = language in present
     override fun open(language: String): InputStream = assets.open("$DIR/$language$SUFFIX")
     override fun openShorthand(): InputStream? = try { assets.open(SHORTHAND) } catch (_: IOException) { null }
+    override fun openOlderPairs(language: String): InputStream? = try { assets.open("$DIR/older/$language.kdp") } catch (_: IOException) { null }
 
     private companion object {
         const val DIR = "dicts"
@@ -109,6 +116,7 @@ class KdicDictionaries(private val source: DictionarySource) {
                 others.remove(lang)
                 parkOld(held)
                 slot = Slot(lang, reuse)
+                if (older?.source !== reuse) older = null
                 return reuse
             }
         }
@@ -128,6 +136,7 @@ class KdicDictionaries(private val source: DictionarySource) {
             if (gen == generation) {
                 parkOld(held)
                 slot = Slot(lang, d)
+                if (older?.source !== d) older = null
             }
         }
         d
@@ -197,6 +206,50 @@ class KdicDictionaries(private val source: DictionarySource) {
         return out
     }
 
+    /** A dictionary and the same with its 0.1.16 word pairs ([olderPairs]); at most one is kept. */
+    private class Older(val source: KdicDictionary, val view: KdicDictionary)
+
+    @Volatile
+    private var older: Older? = null
+
+    /**
+     * [dictionary] with the word pairs and sentence starters its language had in 0.1.16 ([OLDER_PAIRS]: Hinglish), for "Next-word
+     * suggestions from the new language data" off. Reads the small pairs file on first use (call it off the main thread) and
+     * keeps the result for this dictionary until another one is asked for or [release]. Null for the other languages, and if
+     * the file is missing or damaged (then the setting off reads no pairs of the dictionary in that language).
+     */
+    fun olderPairs(dictionary: KdicDictionary): KdicDictionary? {
+        older?.let { if (it.source === dictionary) return it.view }
+        if (dictionary.language !in OLDER_PAIRS) return null
+        val gen = generation
+        val view = try {
+            source.openOlderPairs(dictionary.language)?.use { dictionary.withPairsFrom(it.readBytes()) }
+        } catch (e: IOException) {
+            null
+        } catch (e: RuntimeException) {
+            null
+        } catch (e: OutOfMemoryError) {
+            null
+        } ?: return null
+        synchronized(stateLock) { if (gen == generation) older = Older(dictionary, view) }
+        return view
+    }
+
+    /** [olderPairs] if it is in memory already for [dictionary], else null. Never reads a file. */
+    fun olderPairsNow(dictionary: KdicDictionary): KdicDictionary? = older?.takeIf { it.source === dictionary }?.view
+
+    /**
+     * The dictionary whose word pairs and sentence starters are read for [dictionary]'s language with "Next-word suggestions
+     * from the new language data" [on] or off: the dictionary itself when on, and in English either way; off, Hinglish's
+     * 0.1.16 pairs ([olderPairs]) and in the other languages none ([KdicDictionary.withoutPairs]), as in 0.1.16. May read the
+     * pairs file: off the main thread.
+     */
+    fun forNextWordData(dictionary: KdicDictionary, on: Boolean): KdicDictionary = when {
+        usesNewPairs(dictionary.language, on) -> dictionary
+        dictionary.language in OLDER_PAIRS -> olderPairs(dictionary) ?: dictionary.withoutPairs()
+        else -> dictionary.withoutPairs()
+    }
+
     /** How many dictionaries are in memory now (the main one and the others); for tests and the memory note in the docs. */
     fun heldCount(): Int = synchronized(stateLock) {
         val set = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<KdicDictionary, Boolean>())
@@ -249,6 +302,7 @@ class KdicDictionaries(private val source: DictionarySource) {
             generation++
             slot = Slot(null, null)
             others.clear()
+            older = null
         }
     }
 
@@ -265,6 +319,19 @@ class KdicDictionaries(private val source: DictionarySource) {
 
         /** Whether [language]'s word pairs and sentence starters are read, with the new language data [on] or off. */
         fun readsPairs(language: String, on: Boolean): Boolean = on || languageOf(language) in PAIRS_IN_0_1_15
+
+        /**
+         * The languages of [PAIRS_IN_0_1_15] whose pairs the new language data changed (Hinglish): with the setting off they read
+         * the pairs of 0.1.16, shipped next to the dictionary in `assets/dicts/older/<language>.kdp` ([olderPairs]).
+         */
+        val OLDER_PAIRS: Set<String> = setOf("hi-latn")
+
+        /**
+         * Whether [language] reads the word pairs of the dictionary as shipped with the setting [on] or off: always in English,
+         * which the new language data did not change; otherwise only with the setting on.
+         */
+        fun usesNewPairs(language: String, on: Boolean): Boolean =
+            on || languageOf(language).let { it in PAIRS_IN_0_1_15 && it !in OLDER_PAIRS }
 
         private val ALIASES = mapOf("no" to "nb", "nn" to "nb", "iw" to "he", "tl" to "fil", "in" to "id")
         private val CYRILLIC = setOf("bg", "mk", "ru", "uk", "sr", "be")

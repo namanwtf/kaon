@@ -35,8 +35,9 @@ import java.util.concurrent.RejectedExecutionException
  *  - The dictionaries of the user's other enabled languages (same writing system) only say that a typed word is a real word
  *    there, so it is not "corrected" into the current language (see `docs/MULTILANGUAGE.md`).
  *  - With "Next-word suggestions from the new language data" off ([onNextWordData]) the engine of a language that got its
- *    word pairs after 0.1.15 is built on its dictionary without them ([KdicDictionary.withoutPairs]): the dictionary of 0.1.15,
- *    so the words between words and the ranking are those of 0.1.15.
+ *    word pairs after 0.1.15 is built on its dictionary without them ([KdicDictionary.withoutPairs]), and Hinglish's on its
+ *    dictionary with the pairs of 0.1.16 ([KdicDictionaries.olderPairs]): the dictionaries of 0.1.16, so the words between
+ *    words and the ranking are those of 0.1.16 ([KdicDictionaries.forNextWordData]).
  *
  * The strip shows the typed word first (tap it to keep or learn it), then the suggestions, best first.
  */
@@ -60,9 +61,9 @@ class KdicSuggestionProvider(
         val language: String,
         /** The dictionary as [KdicDictionaries] holds it, to tell whether it is still the one in use. */
         val source: KdicDictionary,
-        /** Whether [dictionary] keeps the word pairs and sentence starters of [source] ([KdicDictionaries.readsPairs]). */
+        /** Whether [dictionary] has the word pairs and sentence starters of [source] ([KdicDictionaries.usesNewPairs]). */
         val pairs: Boolean,
-        /** The dictionary the engines read: [source], or [source] without its word pairs. */
+        /** The dictionary the engines read: [source], or [source] without its word pairs or with those of 0.1.16. */
         val dictionary: KdicDictionary,
         val keys: KeyNeighbours,
         val engine: PredictionEngine,
@@ -588,7 +589,7 @@ class KdicSuggestionProvider(
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         val a = active
         return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.source &&
-            a.pairs == KdicDictionaries.readsPairs(lang, nextWordData) && a.othersSig == othersPlan(lang).signature
+            a.pairs == KdicDictionaries.usesNewPairs(lang, nextWordData) && a.othersSig == othersPlan(lang).signature
         ) a else null
     }
 
@@ -608,8 +609,9 @@ class KdicSuggestionProvider(
         synchronized(this) {
             val gen = generation
             val source = dictionaries.get(layoutId) ?: return null
-            val pairs = KdicDictionaries.readsPairs(lang, nextWordData)
-            val dict = if (pairs) source else source.withoutPairs()
+            val on = nextWordData
+            val pairs = KdicDictionaries.usesNewPairs(lang, on)
+            val dict = dictionaries.forNextWordData(source, on)
             val user: UserDictionary = store.dictionary(lang)
             dictionaries.shorthand() // a few KB, read once, here off the main thread
             val others = othersPlan(lang)

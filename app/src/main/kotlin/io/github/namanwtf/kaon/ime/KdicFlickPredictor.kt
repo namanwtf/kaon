@@ -81,20 +81,31 @@ class KdicFlickPredictor(
      * 0.1.15 ([KdicDictionaries.PAIRS_IN_0_1_15]: English, Hinglish) keep their rule either way. The others got a next-word
      * table after 0.1.15: on, the table picks the words with nothing typed and the keys it leaves empty get the language's most
      * frequent words (as 0.1.15 filled them), so a key is never left empty after a word the table does not know; off, the table
-     * is not read for flick-up words and the keys are filled exactly as in 0.1.15.
+     * is not read for flick-up words and the keys are filled exactly as in 0.1.15. Hinglish, whose pairs the new data changed
+     * ([KdicDictionaries.OLDER_PAIRS]), reads its pairs of 0.1.16 with the setting off ([KdicDictionaries.olderPairs]): its
+     * engine is built again, in the background, when the setting changes.
      */
     @Volatile
     private var nextWordData = true
 
     override fun setNextWordData(on: Boolean) {
+        val was = nextWordData
         nextWordData = on
+        if (on != was) built?.let { b -> if (b.language in KdicDictionaries.OLDER_PAIRS) prepare(b.language) }
     }
 
     override fun setReadyListener(listener: Runnable?) {
         readyListener = listener
     }
 
-    private class Built(val language: String, val dictionary: KdicDictionary, val user: UserDictionary, val engine: PredictionEngine)
+    /** [dictionary] as [KdicDictionaries] holds it; [newPairs]: the engine reads its pairs ([KdicDictionaries.usesNewPairs]). */
+    private class Built(
+        val language: String,
+        val dictionary: KdicDictionary,
+        val newPairs: Boolean,
+        val user: UserDictionary,
+        val engine: PredictionEngine,
+    )
 
     @Volatile
     private var built: Built? = null
@@ -212,20 +223,27 @@ class KdicFlickPredictor(
     /** The engine built by [prepare] if it is for this dictionary; no waiting, no building. */
     private fun builtFor(languageId: String, dictionary: KdicDictionary): Built? {
         val b = built ?: return null
-        return if (b.language == KdicDictionaries.languageOf(languageId) && b.dictionary === dictionary) b else null
+        val lang = KdicDictionaries.languageOf(languageId)
+        return if (b.language == lang && b.dictionary === dictionary && b.newPairs == newPairs(lang)) b else null
     }
 
     /** The engine for this dictionary, built if need be; kept only if [release] was not called since [gen]. */
     private fun engineFor(languageId: String, dictionary: KdicDictionary, gen: Int = generation): Built = synchronized(buildLock) {
         val lang = KdicDictionaries.languageOf(languageId)
         val user = store.dictionary(lang)
-        built?.let { if (it.language == lang && it.dictionary === dictionary && it.user === user) return it }
-        val engine = PredictionEngine(listOf(dictionary), user)
+        val newPairs = newPairs(lang)
+        built?.let { if (it.language == lang && it.dictionary === dictionary && it.newPairs == newPairs && it.user === user) return it }
+        // Hinglish with the setting off: its pairs of 0.1.16; the other languages read or skip the pairs by the flags of [predict]
+        val pairs = if (newPairs || lang !in KdicDictionaries.OLDER_PAIRS) dictionary else dictionaries.forNextWordData(dictionary, false)
+        val engine = PredictionEngine(listOf(pairs), user)
         engine.warmUp(fillEveryKey = fillEveryKey, frequentFill = lang !in KdicDictionaries.PAIRS_IN_0_1_15)
-        val b = Built(lang, dictionary, user, engine)
+        val b = Built(lang, dictionary, newPairs, user, engine)
         synchronized(stateLock) { if (gen == generation) built = b }
         b
     }
+
+    /** Whether the engine for [lang] reads the pairs of the dictionary as shipped (only Hinglish's engine depends on it). */
+    private fun newPairs(lang: String): Boolean = lang !in KdicDictionaries.OLDER_PAIRS || nextWordData
 
     /** One engine is built at a time; [release] never takes it. */
     private val buildLock = Any()

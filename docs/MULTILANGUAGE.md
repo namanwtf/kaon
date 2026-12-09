@@ -110,4 +110,6 @@ exactly as it reads the English one. With nothing typed, the flick-up keys of th
 never empty after a word the table does not know. *Next-word suggestions from the new language data* (Settings, Typing, on
 by default) off makes these languages read no pairs at all: the strip after a space, the ranking of suggestions and the flick-up
 keys are exactly those of 0.1.15 (the engine is built on the dictionary without its pair section, `KdicDictionary.withoutPairs`;
-`NextWordDataSettingTest`, `FlickFollowPreviousTest`). English and Hinglish use their pairs either way.
+`NextWordDataSettingTest`, `FlickFollowPreviousTest`). Hinglish had pairs before and the new data changed them: off, it reads
+its pairs of 0.1.16 (`assets/dicts/older/hi-latn.kdp`, `KdicDictionaries.olderPairs`, less seven violent pairs). English uses its
+pairs either way.

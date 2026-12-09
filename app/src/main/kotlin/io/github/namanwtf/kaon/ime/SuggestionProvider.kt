@@ -172,9 +172,9 @@ interface SuggestionProvider {
     fun onLearnTouch(on: Boolean) {}
 
     /**
-     * The user's "Next-word suggestions from the new language data" setting (on by default). Off: the languages that got word
-     * pairs and sentence starters after 0.1.15 read none of them, so the words between words and the ranking of suggestions are
-     * those of 0.1.15; English and Hinglish keep theirs either way ([KdicDictionaries.PAIRS_IN_0_1_15]).
+     * The user's "Next-word suggestions from the new language data" setting (on by default). Off: the words between words and
+     * the ranking of suggestions are those of 0.1.16. The languages that got word pairs and sentence starters after 0.1.15 read
+     * none of them, Hinglish reads its pairs of 0.1.16, English its own either way ([KdicDictionaries.forNextWordData]).
      */
     fun onNextWordData(on: Boolean) {}
 

@@ -80,7 +80,9 @@ its hints switch and "Fill every key with a word". The Typing screen has, after 
 language data" (`typing.next_word_data`, `next_word_language_data`, on; greyed out while suggestions are off): off, the languages
 that got word pairs and sentence starters after 0.1.15 read none, so the strip after a space, the ranking of suggestions and the
 flick-up words are exactly those of 0.1.15, and "Pick swiped words by the sentence" (0.1.16) reads only the user's own pairs
-there (English and Hinglish, which had pairs then, use theirs either way).
+there. Hinglish, whose pairs the new data changed, reads its pairs of 0.1.16 instead (shipped next to its dictionary in
+`assets/dicts/older/hi-latn.kdp`, 51 kB, `tools/dicts/older_pairs.py`; seven violent pairs of 0.1.16 left out), so off it is
+0.1.16 there too; English uses its pairs either way.
 
 ## "What Kaon does in the background"
 

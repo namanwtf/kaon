@@ -14,8 +14,9 @@ import java.text.Normalizer
  * no context and the swipe decodes as before. Reads only; nothing is learned or kept here. The keyboard does not ask at all in
  * incognito fields, fields that ask for no suggestions or no personalised learning (`SwipeTypingController.contextAllowed`).
  *
- * With "Next-word suggestions from the new language data" off ([nextWordData] false), the dictionary's pairs are read only in
- * the languages that had them in 0.1.15 ([KdicDictionaries.readsPairs]), as the strip does; the user's own pairs count either way.
+ * With "Next-word suggestions from the new language data" off ([nextWordData] false) the pairs are those of 0.1.16, as on the
+ * strip ([KdicDictionaries.forNextWordData]): English its own, Hinglish its pairs of 0.1.16 (once the keyboard has read them,
+ * [KdicDictionaries.olderPairsNow]; until then none), the other languages none. The user's own pairs count either way.
  */
 class SwipeContextSource(
     private val dictionaries: KdicDictionaries,
@@ -27,10 +28,16 @@ class SwipeContextSource(
     fun priorFor(languageId: String, previous: String?): SwipePrior? {
         val dict = dictionaries.peek(languageId) ?: return null
         val prev = previous?.let { normalisePrevious(nfc(it)) }?.takeIf { it.isNotEmpty() }?.lowercase(dict.locale)
+        val on = nextWordData()
+        val pairs = when {
+            KdicDictionaries.usesNewPairs(languageId, on) -> dict
+            KdicDictionaries.languageOf(languageId) in KdicDictionaries.OLDER_PAIRS -> dictionaries.olderPairsNow(dict)
+            else -> null
+        }
         val followers = when {
-            !KdicDictionaries.readsPairs(languageId, nextWordData()) -> emptyList()
-            prev == null -> dict.sentenceStarters()
-            else -> dict.followersOf(prev)
+            pairs == null -> emptyList()
+            prev == null -> pairs.sentenceStarters()
+            else -> pairs.followersOf(prev)
         }
         val user = store?.dictionaryNow(KdicDictionaries.languageOf(languageId))
         // every learned follower of the word: the share of each is over all of them

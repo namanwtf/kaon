@@ -111,31 +111,7 @@ def write_kdic(lang, words, bigrams=None, starts=None, cased=None):
     bigram_bytes = b""
     if bigrams or starts:
         flags |= FILE_HAS_BIGRAMS
-        out = bytearray()
-        starts = [(ids[w], wt) for w, wt in (starts or []) if w in ids]
-        out += varint(len(starts))
-        for wid, wt in starts:
-            out += varint(wid) + bytes([wt])
-        entries = []
-        for first, fols in (bigrams or {}).items():
-            if first not in ids:
-                continue
-            fols = [(ids[n], wt) for n, wt in fols if n in ids]
-            if fols:
-                entries.append((ids[first], sorted(fols)))
-        entries.sort()
-        out += varint(len(entries))
-        prev = 0
-        for fid, fols in entries:
-            blob = bytearray()
-            blob += varint(len(fols))
-            pn = 0
-            for nid, wt in fols:
-                blob += varint(nid - pn) + bytes([wt])
-                pn = nid
-            out += varint(fid - prev) + varint(len(blob)) + blob
-            prev = fid
-        bigram_bytes = bytes(out)
+        bigram_bytes = bigram_section(ids, bigrams, starts)
 
     cased_bytes = b""
     if cased:
@@ -161,6 +137,36 @@ def write_kdic(lang, words, bigrams=None, starts=None, cased=None):
     head += struct.pack("<III", len(trie), len(bigram_bytes), len(cased_bytes))
     crc = zlib.crc32(body, zlib.crc32(bytes(head))) & 0xFFFFFFFF
     return bytes(head) + struct.pack("<I", crc) + body
+
+
+def bigram_section(ids, bigrams, starts):
+    """The bigram section of a KDIC file: [ids] maps each word to its id (its rank in sorted order), [bigrams] and [starts]
+    as in write_kdic. Pairs whose words have no id are left out."""
+    out = bytearray()
+    starts = [(ids[w], wt) for w, wt in (starts or []) if w in ids]
+    out += varint(len(starts))
+    for wid, wt in starts:
+        out += varint(wid) + bytes([wt])
+    entries = []
+    for first, fols in (bigrams or {}).items():
+        if first not in ids:
+            continue
+        fols = [(ids[n], wt) for n, wt in fols if n in ids]
+        if fols:
+            entries.append((ids[first], sorted(fols)))
+    entries.sort()
+    out += varint(len(entries))
+    prev = 0
+    for fid, fols in entries:
+        blob = bytearray()
+        blob += varint(len(fols))
+        pn = 0
+        for nid, wt in fols:
+            blob += varint(nid - pn) + bytes([wt])
+            pn = nid
+        out += varint(fid - prev) + varint(len(blob)) + blob
+        prev = fid
+    return bytes(out)
 
 
 class KdicFile:
