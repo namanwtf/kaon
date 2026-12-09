@@ -177,6 +177,12 @@ class UserDictionaryStore(
     private var clears = 0L
 
     /**
+     * Counts the files [purgeUnread] wrote back without what the user removed (its notes then gone), so a first read that
+     * overlapped one is read again instead of bringing back the old file's words.
+     */
+    private var purges = 0L
+
+    /**
      * The learned data of [language] (a dictionary language code such as "en"), loaded on first use. Reads the file, so call it
      * off the main thread ([dictionaryNow] is for the main thread). The file is read outside the lock, so [changed] and
      * [learningEnabled] (called on the typing thread) never wait for it; two threads that ask at the same moment may both read,
@@ -186,17 +192,20 @@ class UserDictionaryStore(
     fun dictionary(language: String): UserDictionary {
         val lang = checkedLanguage(language)
         while (true) {
-            val (epoch, existing) = synchronized(lock) {
+            val (epoch, purged, existing) = synchronized(lock) {
                 uses++
                 val d = loaded[lang]
                 if (d != null && lang !in unread && !(lang in held && heldMayRetry())) return d
-                clears to d
+                Triple(clears, purges, d)
             }
             val result = readFile(lang)
             synchronized(lock) {
                 if (clears != epoch) return@synchronized // cleared meanwhile: what was read may be gone, read again
                 val current = loaded[lang]
                 if (current == null) {
+                    // a file written back by the save without what the user removed, after this read: its notes are gone, so
+                    // what was read may still hold those words: read again
+                    if (purges != purged) return@synchronized
                     val read = result.dictionary
                     // what the user removed before the file was ever read ([forgetTaughtWord]) stays removed, on disk too
                     val dropped = !result.hold && removedMeanwhile.remove(lang)?.let { applyRemoved(read, it) } == true
@@ -334,7 +343,6 @@ class UserDictionaryStore(
                 dirty.removeAll(langs.toSet())
                 langs.mapNotNull { l -> loaded[l]?.let { l to it.serialize() } }
             }
-            purgeUnread()
             for ((lang, bytes) in work) {
                 try {
                     writeAtomically(fileFor(lang), if (sealer != null) sealer.seal(bytes, label(lang)) else bytes)
@@ -345,8 +353,18 @@ class UserDictionaryStore(
                     synchronized(lock) { dirty += lang } // the key could not be used now: try again with the next change
                 }
             }
+            purgeUnread() // (after the regular writes, which nothing here can stop)
         }
     }
+
+    /**
+     * The files [purgeUnread] may read now: the key ready (no Keystore call that may take long or fail before the first unlock)
+     * and no pause after a failed read running (under [lock]).
+     */
+    private fun purgeMayRun(): Boolean = (sealer == null || sealer.isReady) && nowMs() >= heldRetryAt
+
+    /** True if [purgeUnread] has a file to write back now (under [lock]). */
+    private fun purgeDue(): Boolean = removedMeanwhile.keys.any { it !in loaded } && purgeMayRun()
 
     /**
      * The words the user removed from a language whose file was not read at all ([forgetTaughtWord]): the file is read here
@@ -354,27 +372,35 @@ class UserDictionaryStore(
      * that cannot be opened now keeps them noted until a later save (under [ioLock]).
      */
     private fun purgeUnread() {
-        val work = synchronized(lock) { removedMeanwhile.filterKeys { it !in loaded }.map { (l, list) -> l to list.toList() } }
+        val work = synchronized(lock) {
+            if (!purgeMayRun()) return
+            removedMeanwhile.filterKeys { it !in loaded }.map { (l, list) -> l to list.toList() }
+        }
         for ((lang, removals) in work) {
-            val result = readFile(lang)
-            if (result.hold) continue
-            try {
-                if (applyRemoved(result.dictionary, removals) || result.rewrite) {
+            val ok = try {
+                val result = readFile(lang)
+                if (!result.hold && (applyRemoved(result.dictionary, removals) || result.rewrite)) {
                     val bytes = result.dictionary.serialize()
                     writeAtomically(fileFor(lang), if (sealer != null) sealer.seal(bytes, label(lang)) else bytes)
                     if (sealer != null) plainFileFor(lang).delete()
                 }
-            } catch (e: java.io.IOException) {
-                continue // tried again with the next save
-            } catch (e: VaultUnavailable) {
-                continue
+                !result.hold
+            } catch (e: Exception) {
+                false // (the file or the key failed: tried again later)
             }
             synchronized(lock) {
+                if (!ok) {
+                    // the notes stay; the next try waits, longer each time while it keeps failing (the same pause as a held file)
+                    heldRetryAt = nowMs() + heldRetryDelay
+                    heldRetryDelay = (heldRetryDelay * 2).coerceAtMost(RETRY_MAX_MS)
+                    return
+                }
                 // (read meanwhile: the read took them, applying them again changes nothing)
                 val list = removedMeanwhile[lang] ?: return@synchronized
                 if (lang in loaded) return@synchronized
                 list.subList(0, minOf(removals.size, list.size)).clear()
                 if (list.isEmpty()) removedMeanwhile.remove(lang)
+                purges++
             }
         }
     }
@@ -384,7 +410,7 @@ class UserDictionaryStore(
         val has = synchronized(lock) {
             pendingSave?.run()
             pendingSave = null
-            dirty.isNotEmpty() || removedMeanwhile.keys.any { it !in loaded }
+            dirty.isNotEmpty() || purgeDue()
         }
         if (has) scheduler.run { saveNow() }
     }
@@ -407,7 +433,8 @@ class UserDictionaryStore(
                     heldRetryDelay = RETRY_MIN_MS
                     unread.clear()
                     dirty.clear()
-                    removedMeanwhile.clear()
+                    // what the user removed stays noted (a file the save could not open or write keeps the words until it
+                    // can): the next read, or a later save, drops them
                 }
             }
             scheduler.shutdown()
@@ -532,7 +559,7 @@ class UserDictionaryStore(
             if (d == null || lang in unread || lang in held) {
                 val list = removedMeanwhile.getOrPut(lang) { ArrayList() }
                 if (list.size < MAX_REMOVED_MEANWHILE) list += word to LEARNED
-                if (d == null && pendingSave == null) pendingSave = scheduler.schedule(saveDelayMs, Runnable { saveNow() })
+                if (d == null && pendingSave == null && purgeMayRun()) pendingSave = scheduler.schedule(saveDelayMs, Runnable { saveNow() })
             }
             d
         }

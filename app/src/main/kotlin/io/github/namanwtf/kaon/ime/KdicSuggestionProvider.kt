@@ -854,10 +854,8 @@ class KdicSuggestionProvider(
                 if (!store.isRead(other)) {
                     // its learned data not read this session (or held): nothing is read, opened or kept for it on this press;
                     // the file drops the word when it is read (or at the next save, in the background)
-                    if (store.forgetTaughtWord(other, w)) {
-                        forgotten = true
-                        session.forget(w.lowercase(heldDictionary(languageId, other)?.locale ?: java.util.Locale.forLanguageTag(other)))
-                    }
+                    // (the store's listener takes it from the recent words)
+                    if (store.forgetTaughtWord(other, w)) forgotten = true
                 } else if (store.dictionaryNow(other).isLearnedWord(w) && forgetIn(word, languageId, other)) {
                     forgotten = true
                 }
