@@ -346,9 +346,10 @@ length bonus for a letter the finger never drew. "soon" (frequency 150) beat "so
    (`SwipeLexicon.visits`), so the decoder does no extra work per frame; memory grows by one byte per node (English lexicon
    2.49 to 2.63 MB). Two spellings of one stroke are now ordered by frequency alone.
 2. **The sentence context's cap is 1.0** (`SwipeContextPrior.Params.SHARPER`, was 0.5): a follower the word pairs give at
-   least about 6 % gets the full bonus. Chosen on the FUTO validation split, where 0.5 / 1.0 / 1.5 gave 90.6 / 90.6 / 90.7 %
-   top-1 and 98.83 / 98.98 / 99.11 % weighted by use, and on the synthetic held-out sentences, where 1.0 was best for
-   Hinglish; 1.5 was 0.1 point better on people's strokes only, and 1.0 is the smaller step from 0.5.
+   least about 6 % gets the full bonus. Plainly: on the FUTO validation split cap 0.5 and cap 1.0 gave the same top-1
+   (90.6 / 90.6 %; 1.5 gave 90.7 %). Only the score weighted by use (98.83 / 98.98 / 99.11 %) and, afterwards, the fixed /
+   broken counts on the test split (66 / 10 against 47 / 5) favour 1.0; on the synthetic held-out sentences 1.0 was best for
+   Hinglish. 1.0 was taken as the smaller step from 0.5 than 1.5.
    The synthetic tuning of 0.1.16 (`SwipeContextTuning`, above) had preferred 0.5, 0.75 breaking more words than it fixed; on
    people's strokes the larger cap fixes more and breaks a few more (66 / 10 against 47 / 5 on the test split), and on the
    bench's synthetic English sentences it fixes 16 and breaks 12 against 10 / 5, the same net gain.
@@ -358,8 +359,9 @@ people"): all words 88.8 to 88.9 % without the context, 89.1 to 89.3 % with it; 
 letter 83.1 to 81.8 %, the one group that lost (the old bonus had favoured them); the context fixed 66 words and broke 10
 (47 / 5 with the old cap). Synthetic, standard noise: English 89.1 to 89.4 %, Hinglish 72.6 to 74.6 % (held-out words 86.1 to
 89.8 %), the model-free fallback 74.8 to 77.3 %; every other language with a letter layout up or within 0.1 point on its
-2 000 most frequent words (Finnish +4.0, Hindi in Latin letters +2.8, Arabic +2.4, Hebrew +1.7). English weighted by use is
-0.2 lower (96.1 to 95.9 %). Decode time is the same within noise (2.19 / 2.79 ms p50 / p95 against 2.15 / 2.72 ms).
+2 000 most frequent words (Finnish +4.0, Hindi in Latin letters +2.8, Arabic +2.4, Hebrew +1.7): the real gains are there.
+English is about neutral: weighted by use 96.09 to 95.90 %, held-out words -0.1, six held-out-sentence cells across languages
+-0.1 to -0.3. Decode time is the same within noise (2.19 / 2.79 ms p50 / p95 against 2.15 / 2.72 ms).
 `SwipeAccuracyBenchmarkTest` now: neural 93.5 / 98.6 / 99.2 % (usage-weighted), 84.0 / 95.0 / 96.7 % (raw frequency);
 geometric 79.7 % and 73.1 % top-1.
 

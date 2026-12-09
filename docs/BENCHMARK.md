@@ -346,24 +346,27 @@ All 35 shipped dictionaries: parse median 1.9 ms (max 3.4), ready (parse, engine
 * **Swipe is good on English, weaker on Hinglish's long tail**: 89 % top-1 on 10 000 words each once (96 % weighted by use),
   75 % on Hinglish. The model-free fallback reaches 77 %. On swipes drawn by people (FUTO swipe-1 test split, "Swipe: strokes
   drawn by people" below) English is 89.3 % top-1 with the sentence context.
-* **"Sharper swipe matching" (on by default after 0.1.22) helps every language a little and Hinglish and Finnish most.**
-  Two changes, each cell above shows now and (in brackets) the same strokes matched as in 0.1.22: a doubled letter counts
-  once in the length the decoder rewards (it used to give "soon" a bonus over "son", "kaam" over "kam", for a letter the
-  finger never draws), and the sentence context's cap is 1.0 instead of 0.5. Synthetic, standard noise: English 10k words
-  89.1 to 89.4 %, Hinglish 72.6 to 74.6 % (held-out words 86.1 to 89.8 %); the fallback 74.8 to 77.3 %. Every language with a
-  letter layout is up or within 0.1 point on its 2 000 most frequent words (Finnish 82.1 to 86.1 %, Arabic 66.7 to 69.1 %,
-  Hindi in Latin letters 78.6 to 81.4 %, Hebrew 81.4 to 83.1 %; Greek 87.3 to 87.2 %); on held-out sentences six cells are
-  0.1 to 0.3 below (standard noise: Hebrew and Hungarian 0.3, Lithuanian 0.2, English, Spanish and Italian 0.1). Not everything moved up: English weighted by use is 0.2 lower (96.1 to 95.9 %,
-  94.6 to 94.4 % sloppy) and English held-out words standard 93.3 to 93.2 %; on people's strokes words with a doubled letter
-  are 1.3 points lower (83.1 to 81.8 %, 1 483 words) while the rest gain more, 88.8 to 88.9 % overall without the context and
+* **"Sharper swipe matching" (on by default after 0.1.22): the real gains are Hinglish, Finnish, Arabic and Hebrew; English
+  is about neutral.** Two changes, each cell above shows now and (in brackets) the same strokes matched as in 0.1.22: a
+  doubled letter counts once in the length the decoder rewards (it used to give "soon" a bonus over "son", "kaam" over
+  "kam", for a letter the finger never draws), and the sentence context's cap is 1.0 instead of 0.5. Gains, synthetic,
+  standard noise: Hinglish 10k words 72.6 to 74.6 % (held-out words 86.1 to 89.8 %, sentences with context 87.9 to 90.4 %);
+  on the 2 000 most frequent words Finnish 82.1 to 86.1 %, Arabic 66.7 to 69.1 %, Hindi in Latin letters 78.6 to 81.4 %,
+  Hebrew 81.4 to 83.1 %; the model-free fallback 74.8 to 77.3 %. Most other letter layouts move up by 0.1 to 1.3 points on
+  their 2 000 words (Greek 87.3 to 87.2 %). English: 10k words 89.1 to 89.4 %, but weighted by use 96.09 to 95.90 % (94.6 to
+  94.4 % sloppy), held-out words 93.3 to 93.2 %, and six held-out-sentence cells are 0.1 to 0.3 lower (standard noise: Hebrew
+  and Hungarian 0.3, Lithuanian 0.2, English, Spanish and Italian 0.1). On people's strokes (English) words with a doubled
+  letter drop from 83.1 to 81.8 % (1 483 words) while the rest gain slightly: 88.8 to 88.9 % overall without the context,
   89.1 to 89.3 % with it. Decode time is the same within noise (2.19 / 2.79 ms against 2.15 / 2.72 ms p50 / p95), memory one
-  byte more per trie node (lexicon 2.5 to 2.6 MB for English, 2.2 to 2.4 MB for Hinglish, as the bench rounds it). Off gives back 0.1.22's matching exactly (`SwipeSharperMatchingTest`).
+  byte more per trie node (lexicon 2.5 to 2.6 MB for English, 2.2 to 2.4 MB for Hinglish, as the bench rounds it). Off gives
+  back 0.1.22's matching exactly (`SwipeSharperMatchingTest`).
 * **The sentence context helps swipe a little in English and more in Hinglish** (*Pick swiped words by the sentence*, on by
   default): on the held-out sentences swiped word by word, top-1 goes from 93.2 to 93.3 % (standard noise) and 91.3 to
   91.5 % (sloppy) in English, 89.4 to 90.4 % and 84.7 to 87.2 % in Hinglish, top-3 unchanged or up. It put first 16 and 26
   English words that were wrong without it and took first place from 12 and 13 (with the cap of 0.1.22: 10 / 5 and 22 / 8);
   Hinglish 8 / 1 and 18 / 1. On people's strokes it fixed 66 words and broke 10 (47 / 5 with the old cap), +0.4 points of
-  top-1. The bonus grows only with how often a word follows the previous one (never with how rare the word is), so it cannot
+  top-1. The cap of 1.0 is a judgement call: on the validation split 0.5 and 1.0 gave the same top-1 (90.6 / 90.6 %); only the
+  score weighted by use (98.83 against 98.98 %) and the fixed / broken counts on the test split favour 1.0. The bonus grows only with how often a word follows the previous one (never with how rare the word is), so it cannot
   turn a user's own habit around: with "going to" written six times and "going too" once, "to" stays first on all 40
   strokes; "one of" / "one off" the same. It is capped (every follower seen after the word at least about 6 % of the time
   gets the same bonus), so it decides close calls only: "too" after six "going too" and one "going to" is not lifted over the

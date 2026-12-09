@@ -7,6 +7,7 @@ import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.WordFlags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -65,10 +66,20 @@ class SwipeSharperMatchingTest {
         val old = SwipeBeamDecoder(SwipeScoringParams.tunedV3()).decode(e, lex, 3)
         val now = SwipeBeamDecoder(SwipeScoringParams.tunedV4()).decode(e, lex, 3)
         for (w in listOf("son", "sun")) {
-            val a = old.firstOrNull { it.surface == w }?.score
-            val b = now.firstOrNull { it.surface == w }?.score
-            if (a != null && b != null) assertEquals(w, a, b, 1e-9)
+            val a = old.firstOrNull { it.surface == w }
+            val b = now.firstOrNull { it.surface == w }
+            assertNotNull("$w in $old", a)
+            assertNotNull("$w in $now", b)
+            assertEquals(w, a!!.score, b!!.score, 1e-9)
         }
+    }
+
+    @Test
+    fun keyVisitsWithoutFreeDoubledLettersAreRefused() {
+        val e = runCatching { SwipeScoringParams.tunedV2().copy(doubledLetterLength = DoubledLength.KEY_VISITS) }.exceptionOrNull()
+        assertTrue("$e", e is IllegalArgumentException)
+        // with free doubled letters it is accepted
+        assertEquals(DoubledLength.KEY_VISITS, SwipeScoringParams.tunedV4().doubledLetterLength)
     }
 
     @Test
@@ -131,6 +142,24 @@ class SwipeSharperMatchingTest {
         engine(fixedModel("son")).use { e ->
             e.classic = true
             assertEquals(decode(old, lex), decode(e, lex))
+        }
+        old.close()
+    }
+
+    /** The model-free fallback: classic is [SwipeScoringParams.geometricV3], as in 0.1.22. */
+    @Test
+    fun classicIsExactlyTheMatchingOf0122OnTheFallbackToo() {
+        val lex = SwipeLexiconBuilder.build(letters, listOf("son" to 151, "soon" to 150, "sin" to 140, "seen" to 160, "sooner" to 90))
+        val old = SwipeEngine(null, fallbackParams = SwipeScoringParams.geometricV3())
+        SwipeEngine.geometricOnly().use { e ->
+            assertFalse(e.usesNeuralModel)
+            e.classic = true
+            val classic = decode(e, lex)
+            assertTrue(classic.isNotEmpty())
+            assertEquals(decode(old, lex), classic)
+            // and the default is geometricV4
+            e.classic = false
+            assertEquals(decode(SwipeEngine(null, fallbackParams = SwipeScoringParams.geometricV4()), lex), decode(e, lex))
         }
         old.close()
     }

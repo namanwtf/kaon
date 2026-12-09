@@ -105,24 +105,32 @@ class SwipePriorTest {
         val lex = lexicon(dict)
         val g = SwipeTestData.goldenLayout
         val layout = SwipeLayout(g.letters, g.centersX, g.centersY, 0f, 0f, 1080f, 480f, 108f)
-        for ((prev, user, path, expect) in listOf(
-            Quad("going", listOf("to" to 6f, "too" to 1f), "to", "to"),
-            Quad("one", listOf("of" to 5f, "off" to 1f), "of", "of"),
-        )) {
-            val prior = nn(SwipeContextPrior.fromPairs(dict.followersOf(prev).map { it.word to it.probability }, user, dict.locale))
-            val other = if (expect == "to") "too" else "off"
-            assertTrue(prior.probability(expect) > prior.probability(other))
-            assertTrue("no reversal (a tie at the cap is allowed)", prior.bonus(expect, 0) >= prior.bonus(other, 0))
-            val gen = SyntheticSwipes(layout, 41L, 0.18, 0.0)
-            var right = 0
-            var without = 0
-            repeat(40) {
-                val t = gen.generate(path)!!
-                if (engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3, prior).first().surface == expect) right++
-                if (engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3).first().surface == expect) without++
+        // both settings of "Sharper swipe matching": the context's parameters with the matching they go with
+        for ((params, classic) in listOf(SwipeContextPrior.Params() to true, SwipeContextPrior.Params.SHARPER to false)) {
+            engine.classic = classic
+            try {
+                for ((prev, user, path, expect) in listOf(
+                    Quad("going", listOf("to" to 6f, "too" to 1f), "to", "to"),
+                    Quad("one", listOf("of" to 5f, "off" to 1f), "of", "of"),
+                )) {
+                    val prior = nn(SwipeContextPrior.fromPairs(dict.followersOf(prev).map { it.word to it.probability }, user, dict.locale, params))
+                    val other = if (expect == "to") "too" else "off"
+                    assertTrue(prior.probability(expect) > prior.probability(other))
+                    assertTrue("no reversal (a tie at the cap is allowed)", prior.bonus(expect, 0) >= prior.bonus(other, 0))
+                    val gen = SyntheticSwipes(layout, 41L, 0.18, 0.0)
+                    var right = 0
+                    var without = 0
+                    repeat(40) {
+                        val t = gen.generate(path)!!
+                        if (engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3, prior).first().surface == expect) right++
+                        if (engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 3).first().surface == expect) without++
+                    }
+                    assertTrue("$prev $expect first $without of 40 without context (cap ${params.cap})", without >= 36)
+                    assertEquals("$prev: the context takes no stroke from $expect (cap ${params.cap})", without, right)
+                }
+            } finally {
+                engine.classic = false
             }
-            assertTrue("$prev $expect first $without of 40 without context", without >= 36)
-            assertEquals("$prev: the context takes no stroke from $expect", without, right)
         }
         // the dictionary alone: after "turn" the pair says "off"
         val turn = nn(SwipeContextPrior.fromPairs(dict.followersOf("turn").map { it.word to it.probability }, emptyList(), dict.locale))
