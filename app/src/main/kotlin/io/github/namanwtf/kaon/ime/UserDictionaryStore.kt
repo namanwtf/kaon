@@ -189,6 +189,16 @@ class UserDictionaryStore(
      */
     private var purges = 0L
 
+    /** Counts what the user removed (a word forgotten, everything cleared): see [removalEpoch]. */
+    private var removals = 0L
+
+    /**
+     * Changes whenever the user removes learned data, before it is removed: a learned word forgotten (asking to forget a word
+     * that was not learned changes nothing), everything cleared. Something held to be learned later
+     * (a word typed while its dictionary was loading) is not learned once this changed.
+     */
+    val removalEpoch: Long get() = synchronized(lock) { removals }
+
     /**
      * The learned data of [language] (a dictionary language code such as "en"), loaded on first use. Reads the file, so call it
      * off the main thread ([dictionaryNow] is for the main thread). The file is read outside the lock, so [changed] and
@@ -540,6 +550,8 @@ class UserDictionaryStore(
      */
     fun forgetLearnedWord(language: String, word: String, undoneTo: String? = null, now: Boolean = false, fixedTo: String? = null): Boolean {
         val d = if (now) dictionaryNow(language) else dictionary(language)
+        // before the word goes, and only for a word that is there to go ([removalEpoch])
+        if (undoneTo == null && fixedTo == null && d.isLearnedWord(word)) synchronized(lock) { removals++ }
         val removed = when {
             fixedTo != null -> d.forgetCorrection(word, fixedTo)
             undoneTo != null -> d.forgetRevertedPair(word, undoneTo)
@@ -571,7 +583,9 @@ class UserDictionaryStore(
             }
             d
         }
-        if (d == null || !d.isLearnedWord(word) || !d.forget(word)) return false
+        if (d == null || !d.isLearnedWord(word)) return false
+        synchronized(lock) { removals++ } // before the word goes ([removalEpoch])
+        if (!d.forget(word)) return false
         changed(lang)
         clearListeners.forEach { it.onForgotten(word) }
         return true
@@ -647,6 +661,7 @@ class UserDictionaryStore(
     fun clearAll() {
         synchronized(ioLock) {
             synchronized(lock) {
+                removals++ // before anything is cleared ([removalEpoch])
                 val all = languages()
                 for (l in all) loaded[l]?.clear()
                 dirty.clear()

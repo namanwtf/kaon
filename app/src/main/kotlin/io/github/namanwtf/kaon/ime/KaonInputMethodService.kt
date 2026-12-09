@@ -180,6 +180,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val providerReady = Runnable {
             main.post {
                 if (inputViewStarted) {
+                    provider.onLoadDone() // what was typed while it loaded is learned, whether or not the bar asks again
                     logic.refresh()
                     keyboardView?.let { if (prefs.mixLanguages && spaceBarPartners() != shownPartners) applySpaceBar(it) }
                 }

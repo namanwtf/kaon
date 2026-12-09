@@ -132,7 +132,16 @@ Envelope encryption, so that a save costs no trip to secure hardware:
   one is under way or during a pause after a failure (below). The keyboard's main thread never waits for the Keystore and
   never reads a learned file: until the key is ready, the emoji panel shows the recent emoji it already read (or none) and
   writes nothing; a word learned before its language's file was read is learned in memory and merged with the file once a
-  background thread has read it; personal details are read on their own background thread.
+  background thread has read it; personal details are read on their own background thread. A word typed before the
+  layout's dictionary is loaded (at the keyboard's start, or right after a switch to another layout) waits in memory, at most
+  64 words, and is learned by the same rules once that layout's dictionary is loaded while it is the layout in use (with
+  several languages at once, into the language it belongs to); never in a field that learns nothing (incognito,
+  a password, no suggestions). A word fixed by hand while it waits is not learned. A swiped word never waits: one
+  swiped while the dictionary loads, while typed words wait, or (several languages at once) before the keyboard can tell
+  which language it belongs to, is not learned at all. A word typed in that last moment waits like the others.
+  The waiting words are dropped when such a field starts, when the keyboard is hidden (what can be learned by then is
+  learned first), when all learned data is cleared or any learned word is removed, when the word is forgotten (and no pair
+  starts from it), when its dictionary cannot be read, and when the keyboard is let go.
 * Each file is `KAONSEAL` (8 bytes), a format version (1), a fresh random 12-byte IV, then the ciphertext with its 16-byte
   tag. The header and a label (`userdict:en`, `personal`, `touch`, `emoji:recents`...) are authenticated, so a file copied over another
   one, or changed by a single bit, does not open. A preference value is `kaon-sealed:` and the same blob in Base64.

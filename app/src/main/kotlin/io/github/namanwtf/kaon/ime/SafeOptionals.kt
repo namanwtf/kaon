@@ -46,6 +46,8 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
 
     override fun onLetterKeys(geometry: LetterKeyGeometry) = swallow { inner.onLetterKeys(geometry) }
 
+    override fun onLoadDone() = swallow { inner.onLoadDone() }
+
     override fun onEnabledLanguages(languageIds: List<String>) = swallow { inner.onEnabledLanguages(languageIds) }
 
     override fun onCarefulCorrection(on: Boolean) = swallow { inner.onCarefulCorrection(on) }
