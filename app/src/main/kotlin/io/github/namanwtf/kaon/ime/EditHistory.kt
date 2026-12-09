@@ -18,8 +18,9 @@ import io.github.namanwtf.kaon.gestures.Graphemes
  * The app may change the text too (a chat app empties its field after sending, autofill, an app's own undo, a browser's
  * address completion). Every undo and redo therefore first checks that the text where it acts is still exactly what it
  * expects (by selecting it and reading it back with a few characters before it, and for text put back, the characters after
- * it too); if not, nothing changes and the history is forgotten. Typing over a selection the keyboard did not make is not
- * written down (the history is forgotten), and neither is anything the keyboard cannot tell exactly.
+ * it too); if not, nothing changes and the history is forgotten, and so is anything the keyboard cannot tell exactly.
+ * Typing over a selection the keyboard did not make forgets the history too, and what is typed there is written down as new
+ * text only: one undo takes the new word away, but the selected text it replaced is never read, so it cannot come back.
  *
  * The history is held in memory only, for one field; it is never written anywhere. [EditingTools] makes one only where the
  * keyboard may learn from what is typed (not in a password, incognito or no-suggestions field) and only while Undo or Redo
@@ -365,12 +366,28 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     private fun record(at: Int, removed: String, inserted: String, context: String, readAfter: Boolean = true) {
         if (replaying || removed == inserted || !recording || lostInBatch) return
-        // a deletion is put back only where the text after it is still the same: what follows it is read once, now
-        val after = if (readAfter && inserted.isEmpty()) inner.textAfter(CONTEXT).toString() else null
+        // a deletion is put back only where the text after it is still the same: what follows it is read once, now (or
+        // taken from the deletion just before, which this one runs back from: deleting before it changed nothing after it).
+        // So is text typed at the very start, where there is no text before it to check
+        val after = when {
+            !readAfter -> null
+            inserted.isEmpty() -> afterOfRun(at + removed.length) ?: inner.textAfter(CONTEXT).toString()
+            at == 0 && removed.isEmpty() -> inner.textAfter(CONTEXT).toString()
+            else -> null
+        }
         val e = Edit(at, removed, inserted, context, after, epoch)
         val last = batch.lastOrNull()
         if (last == null || !merge(last, e)) batch += e
         if (depth == 0) flushBatch()
+    }
+
+    /**
+     * What follows [end] when the deletion recorded last ends there too, so that a held backspace reads it once a run: null
+     * when it does not (then it is read).
+     */
+    private fun afterOfRun(end: Int): String? {
+        val last = batch.lastOrNull() ?: open?.takeIf { it === undoStack.lastOrNull() && clock() - it.lastAt <= PAUSE_MS }?.edits?.last()
+        return last?.takeIf { it.inserted.isEmpty() && it.at == end && it.epoch == epoch }?.after
     }
 
     /** Lost track of the text (an edit whose effect cannot be told): what was written down can no longer be trusted. */
@@ -494,16 +511,14 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     override fun commitText(text: CharSequence) {
         if (!recording) return inner.commitText(text)
-        if (foreignSelection()) {
-            inner.commitText(text)
-            return lost()
-        }
-        if (known && compS < 0 && selS != selE) overSelection = true
+        if (foreignSelection()) return typedOverForeign(text, composing = false)
         if (!region(reg)) {
             inner.commitText(text)
             lost()
             return
         }
+        // (after [region], which resolves a pending cut or paste: what is selected now is known)
+        if (known && compS < 0 && selS != selE) overSelection = true
         val (a, b) = reg[0] to reg[1]
         val removed = textOf(a, b)
         val context = contextBefore(a)
@@ -515,16 +530,14 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
 
     override fun setComposingText(text: CharSequence) {
         if (!recording) return inner.setComposingText(text)
-        if (foreignSelection()) {
-            inner.setComposingText(text)
-            return lost()
-        }
-        if (known && compS < 0 && selS != selE) overSelection = true
+        if (foreignSelection()) return typedOverForeign(text, composing = true)
         if (!region(reg)) {
             inner.setComposingText(text)
             lost()
             return
         }
+        // (after [region], which resolves a pending cut or paste: what is selected now is known)
+        if (known && compS < 0 && selS != selE) overSelection = true
         val (a, b) = reg[0] to reg[1]
         val removed = textOf(a, b)
         val context = contextBefore(a)
@@ -535,10 +548,33 @@ class EditHistory(inner: TextEditor, private val clock: () -> Long = System::cur
     }
 
     /**
-     * Text is selected that the keyboard did not select (the app did, or the user in the app): typing over it is not written
+     * Text is selected that the keyboard did not select (the app did, or the user in the app): what it replaces is not written
      * down. An app may select text it put in itself (a browser's address completion), which would come back doubled.
      */
     private fun foreignSelection(): Boolean = pendingPaste == null && known && compS < 0 && selS != selE && !ownSelection && !replaying
+
+    /**
+     * [text] typed over a selection the keyboard did not make ([foreignSelection]): the history is forgotten, and the edit is
+     * written down as [text] put in where the selection began, with nothing removed (the selected text was never read). The
+     * word typed on from there joins it, so one undo takes the whole new word away and never leaves its first letter.
+     */
+    private fun typedOverForeign(text: CharSequence, composing: Boolean) {
+        val a = selS
+        if (composing) inner.setComposingText(text) else inner.commitText(text)
+        lost()
+        // the field replaced the selection with the text: where the caret is now is known, only the old text is not
+        lostInBatch = false
+        known = true
+        replaced(a, a, text, composing)
+        // the text before it, so that a redo can check where it puts the word again (one small read, on this rare path only)
+        val t = inner.textBefore(CONTEXT + text.length)
+        if (t.endsWith(text)) {
+            cache.setLength(0)
+            cache.append(t)
+            cacheValid = true
+        }
+        record(a, "", text.toString(), contextBefore(a), readAfter = false)
+    }
 
     /** An edit whose removed text could not be told: the position is still followed, the history is forgotten. */
     private fun lostAfter(a: Int, text: CharSequence, composing: Boolean) {

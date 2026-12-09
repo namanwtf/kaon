@@ -710,34 +710,37 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         set(v) = put(Keys.PHOTO_BLUR, v)
 
     /**
-     * Restores every setting to its default. Every stored key is removed one by one instead of calling
-     * [SharedPreferences.Editor.clear]: `clear()` only notifies change listeners from Android 11, while removed keys are
-     * reported to the listeners of every [KaonPrefs] instance (the keyboard service and the settings each have their own)
-     * on every Android version.
-     */
-    /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the
      * version done is kept under [PREFS_VERSION], which is not a setting).
      *
-     * Version 1: the toolbar got more buttons. A user who had the toolbar on keeps exactly the two buttons it had (Emoji,
-     * then Settings); a new user, or one who switches the toolbar on later, gets the new default ones.
+     * Version 1: the toolbar got more buttons. A user who ever set the toolbar switch (on, or on and then off again) keeps
+     * exactly the two buttons it had (Emoji, then Settings), now or whenever the toolbar is switched back on; a new user
+     * gets the new default ones.
      */
     fun migrate() {
         val done = prefs.getInt(PREFS_VERSION, 0)
         if (done >= CURRENT_PREFS_VERSION) return
         val editor = prefs.edit()
-        if (done < 1 && prefs.contains(Keys.TOOLBAR_BUTTON) && prefs.getBoolean(Keys.TOOLBAR_BUTTON, false) &&
-            !prefs.contains(Keys.TOOLBAR_ITEMS)
-        ) {
+        if (done < 1 && prefs.contains(Keys.TOOLBAR_BUTTON) && !prefs.contains(Keys.TOOLBAR_ITEMS)) {
             editor.putString(Keys.TOOLBAR_ITEMS, ToolbarChoice.format(ToolbarChoice.CLASSIC))
         }
         editor.putInt(PREFS_VERSION, CURRENT_PREFS_VERSION)
         editor.apply()
     }
 
+    /**
+     * Restores every setting to its default. Every stored key is removed one by one instead of calling
+     * [SharedPreferences.Editor.clear]: `clear()` only notifies change listeners from Android 11, while removed keys are
+     * reported to the listeners of every [KaonPrefs] instance (the keyboard service and the settings each have their own)
+     * on every Android version.
+     *
+     * [PREFS_VERSION] is kept: the settings left are this version's defaults, so nothing is left to bring up to date (a
+     * toolbar switched on after a reset gets the new default buttons, also after the keyboard restarts).
+     */
     fun resetAll() {
         val editor = prefs.edit()
-        for (key in prefs.all.keys.toList()) editor.remove(key)
+        for (key in prefs.all.keys.toList()) if (key != PREFS_VERSION) editor.remove(key)
+        editor.putInt(PREFS_VERSION, CURRENT_PREFS_VERSION)
         editor.apply()
     }
 

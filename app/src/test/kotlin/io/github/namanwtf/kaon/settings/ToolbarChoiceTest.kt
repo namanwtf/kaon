@@ -87,13 +87,43 @@ class ToolbarChoiceTest {
         prefs.migrate()
         prefs.toolbarButton = true // switched on later, in the settings
         assertEquals(ToolbarChoice.DEFAULT, prefs.toolbarItems)
-        // and one who had it off
+        prefs.migrate()
+        assertEquals(ToolbarChoice.DEFAULT, prefs.toolbarItems, "the upgrade is done once, before the switch was stored")
+    }
+
+    @Test
+    fun aUserWhoSwitchedTheToolbarOnAndOffAgainGetsItsTwoButtonsBack() {
+        // 0.1.13 stores the switch only once it is touched: stored off is a user who had it on, then switched it off
         val off = FakeSharedPreferences()
         off.edit().putBoolean(KaonPrefs.Keys.TOOLBAR_BUTTON, false).apply()
         KaonPrefs(off).migrate()
         val p = KaonPrefs(off)
+        assertFalse(p.toolbarButton)
         p.toolbarButton = true
+        assertEquals(listOf(ToolbarChoice.EMOJI, ToolbarChoice.SETTINGS), p.toolbarItems, "the toolbar they knew")
+    }
+
+    @Test
+    fun resetAllKeepsTheSettingsUpToDate() {
+        val file = FakeSharedPreferences()
+        val p = KaonPrefs(file)
+        p.migrate() // a current install
+        p.toolbarButton = true
+        p.toolbarItems = listOf(ToolbarChoice.PASTE)
+        p.resetAll()
+        assertEquals(KaonPrefs.CURRENT_PREFS_VERSION, file.getInt(KaonPrefs.PREFS_VERSION, 0), "nothing left to bring up to date")
+        p.toolbarButton = true // switched on again after the reset, in the same settings session
         assertEquals(ToolbarChoice.DEFAULT, p.toolbarItems)
+        KaonPrefs(file).migrate() // the next start of the keyboard or the settings
+        assertEquals(ToolbarChoice.DEFAULT, KaonPrefs(file).toolbarItems, "the toolbar the user had before the restart")
+        // a reset before the first start of this version (an older one's settings) leaves nothing to upgrade either
+        val old = FakeSharedPreferences()
+        old.edit().putBoolean(KaonPrefs.Keys.TOOLBAR_BUTTON, true).apply()
+        KaonPrefs(old).resetAll()
+        KaonPrefs(old).migrate()
+        val q = KaonPrefs(old)
+        q.toolbarButton = true
+        assertEquals(ToolbarChoice.DEFAULT, q.toolbarItems)
     }
 
     @Test

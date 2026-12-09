@@ -242,9 +242,17 @@ class EditingTools(
 
     // ---- the editing keys ----
 
+    /** Whether the text runs right to left where the arrow held now was pressed (asked once a press, not on every repeat). */
+    private var heldRtl = false
+
     fun onEditKey(key: Int, repeat: Int) {
         // the arrows point at the screen's left and right: in text that runs right to left there, left is forwards in the text
-        val rtl = if (key in ARROWS) logic.rtlAtCaret() else false
+        val rtl = if (key in ARROWS) {
+            if (repeat == 0) heldRtl = logic.rtlAtCaret()
+            heldRtl
+        } else {
+            false
+        }
         when (key) {
             EditingPanelView.KEY_LEFT -> move(-1, 0, rtl)
             EditingPanelView.KEY_RIGHT -> move(1, 0, rtl)

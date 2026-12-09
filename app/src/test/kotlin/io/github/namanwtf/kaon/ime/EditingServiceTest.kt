@@ -77,11 +77,11 @@ class EditingServiceTest {
         EmojiHooks.executorFactory = { EmojiTestSupport.direct }
         EmojiHooks.probeFactory = { EmojiTestSupport.FakeProbe() }
         prefs = KaonPrefs.from(app)
-        prefs.migrate() // a new install: the keyboard has already started once when the user switches the toolbar on
+        // a new install: the keyboard starts (and brings the settings up to date) before the user switches the toolbar on
+        service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         prefs.toolbarButton = true // off by default (0.1.7); the user switches it on
         prefs.themeMode = ThemeMode.DARK
         prefs.dynamicColor = false
-        service = Robolectric.buildService(KaonInputMethodService::class.java).create().get()
         root = service.onCreateInputView() as ViewGroup
         startField()
     }
@@ -426,6 +426,7 @@ class EditingServiceTest {
         assertTrue(logic().deleteWord(1))
         sync()
         assertEquals("|", text())
+        assertTrue(logic().canUndo(), "the deletion is held in field A")
         // the focus moves to field B of the same page: a web view restarts input for the same view (same id and type)
         startField(restarting = true)
         assertFalse(logic().canUndo())

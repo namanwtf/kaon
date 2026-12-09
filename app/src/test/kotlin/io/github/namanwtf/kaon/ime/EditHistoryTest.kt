@@ -87,6 +87,59 @@ class EditHistoryTest {
     }
 
     @Test
+    fun aHeldBackspaceReadsWhatFollowsOnceARun() {
+        val start = "hello there world"
+        fun backspaces(wrapped: Boolean): FakeTextEditor {
+            val ed = FakeTextEditor(start, start.length)
+            ed.capsEnabled = false
+            logic.startInput(if (wrapped) EditHistory(ed) { now } else ed, profile)
+            logic.onSelectionUpdate(start.length, start.length, -1, -1)
+            ed.textAfterCalls = 0
+            ed.textBeforeCalls = 0
+            repeat(5) { i ->
+                now += 60
+                logic.onDelete(i)
+                logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+            }
+            assertEquals("hello there |", ed.dump())
+            return ed
+        }
+        val plain = backspaces(wrapped = false)
+        val held = backspaces(wrapped = true)
+        val reads = "text after, text before: ${plain.textAfterCalls}, ${plain.textBeforeCalls} without the history; " +
+            "${held.textAfterCalls}, ${held.textBeforeCalls} with it"
+        // deleting before the caret changes nothing after it: what follows is read for the first backspace only
+        assertEquals(plain.textAfterCalls + 1, held.textAfterCalls, reads)
+        assertTrue(held.textBeforeCalls <= plain.textBeforeCalls + 1, reads)
+        assertTrue(logic.undo())
+        assertEquals("hello there world|", held.dump(), "the run is still put back where what follows is the same")
+    }
+
+    @Test
+    fun aRedoAtTheStartChecksWhatFollows() {
+        val (ed, _) = field()
+        type("hi")
+        assertTrue(logic.undo())
+        assertEquals("|", ed.dump())
+        // the app puts text of its own after the caret (an address it completes); the caret stays at the start
+        ed.text.append("xyz")
+        assertFalse(logic.redo(), "the start of the field is no longer what it was")
+        assertEquals("|xyz", ed.dump())
+    }
+
+    @Test
+    fun aRedoAtTheStartOfAnUnchangedFieldStillWorks() {
+        val (ed, _) = field("", 0)
+        type("hi there")
+        assertTrue(logic.undo())
+        assertTrue(logic.undo())
+        assertEquals("|", ed.dump())
+        assertTrue(logic.redo())
+        assertTrue(logic.redo())
+        assertEquals("hi there|", ed.dump())
+    }
+
+    @Test
     fun aTypoTakenBackWhileTypingIsPartOfTheWord() {
         val (ed, _) = field()
         type("helx")
@@ -228,17 +281,19 @@ class EditHistoryTest {
     }
 
     @Test
-    fun typingOverASelectionTheKeyboardDidNotMakeIsNotWrittenDown() {
+    fun typingOverASelectionTheAppMadeIsUndoneAsNewTextOnly() {
         val (ed, _) = field("say hi there")
         type(" ok ")
-        ed.select(4, 6) // the user selected it in the app
+        ed.select(4, 6) // the user selected the word in the app
         logic.onSelectionUpdate(4, 6, -1, -1)
         type("hello")
         assertEquals("say hello there ok ", ed.text.toString())
-        // what it replaced is not known to be the user's: the history is forgotten, and that text never comes back
-        while (logic.undo()) { /* everything held */ }
-        assertFalse(ed.text.contains("hi"), ed.dump())
-        assertTrue(ed.text.startsWith("say h"), ed.dump())
+        // one undo takes the whole new word away (never a stray "h"); the selected word was never read, so it does not come back
+        assertTrue(logic.undo())
+        assertEquals("say | there ok ", ed.dump().replace("[", "").replace("]", ""))
+        assertFalse(logic.canUndo(), "what was held before the app's selection is forgotten")
+        assertTrue(logic.redo())
+        assertEquals("say hello there ok ", ed.text.toString())
     }
 
     /** A browser completes the address in its own bar: the rest of the address, selected after the caret. */
@@ -348,10 +403,14 @@ class EditHistoryTest {
         ed.backspaceWholeClusters = true
         logic.onSelectionUpdate(5, 5, -1, -1)
         backspace()
-        logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
         assertEquals("ab |", ed.dump())
-        logic.undo()
-        assertTrue(ed.text.toString() == start || ed.text.toString() == "ab ", "never a wrong text: ${ed.dump()}")
+        // the keyboard expected Android's rule (the vowel sign alone: the caret at 4), so the field's report is news to it
+        assertEquals(4, ed.expectedOverride?.get(0))
+        logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        ed.expectedOverride = null
+        assertFalse(logic.canUndo(), "the caret a cluster off from where the history put it: what it wrote down is dropped")
+        assertFalse(logic.undo())
+        assertEquals("ab |", ed.dump(), "never a wrong text")
     }
 
     @Test
@@ -361,9 +420,12 @@ class EditHistoryTest {
         type(" one")
         logic.edit { it.selectionAction(TextEditor.ACTION_SELECT_ALL) }
         logic.onSelectionUpdate(0, ed.text.length, -1, -1)
+        ed.calls.clear()
         type("x")
         assertEquals("x", ed.text.toString())
         assertFalse(logic.canUndo(), "too big to hold: forgotten, not read")
+        assertFalse("selectedText" in ed.calls, "the selection was never read: ${ed.calls}")
+        assertTrue(ed.calls.none { it.startsWith("text") && it.substringAfter(':').toInt() > EditHistory.MAX_CHARS }, "${ed.calls}")
     }
 
     @Test

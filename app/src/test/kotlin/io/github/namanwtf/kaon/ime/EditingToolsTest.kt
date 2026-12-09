@@ -166,6 +166,27 @@ class EditingToolsTest {
     }
 
     @Test
+    fun aWordTypedOverASelectionWhoseCutWasRefusedIsOneUndoStep() {
+        val ed = field("say hi there")
+        for (c in " ok") {
+            type(c.toString())
+            logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        }
+        ed.refusesCut = true
+        logic.edit { it.setSelection(4, 6) }
+        logic.onSelectionUpdate(4, 6, -1, -1)
+        key(EditingPanelView.KEY_CUT)
+        // the field did nothing and says nothing: the next letter finds "hi" still selected, and types over it
+        for (c in "yo") {
+            type(c.toString())
+            logic.onSelectionUpdate(ed.selStart, ed.selEnd, -1, -1)
+        }
+        assertEquals("say yo there ok", ed.text.toString(), ed.dump())
+        assertTrue(logic.undo(), ed.dump())
+        assertEquals("say hi there ok", ed.text.toString(), "the whole word and what it replaced: ${ed.dump()}")
+    }
+
+    @Test
     fun aCutBeforeTheFieldSaysWhereItsCaretWentIsStillOneUndoStep() {
         val ed = field("keep this word")
         logic.edit { it.setSelection(5, 10) }
@@ -269,6 +290,10 @@ class EditingToolsTest {
             field(profile = p)
             type("hi ")
             assertFalse(logic.canUndo(), "nothing held in $p")
+            // Undo and Redo stay on the toolbar, greyed, as in any field with nothing to take back
+            val shown = tools.toolbarItems().filter { it.id == EditingTools.idOf(ToolbarChoice.UNDO) || it.id == EditingTools.idOf(ToolbarChoice.REDO) }
+            assertEquals(2, shown.size, "$p")
+            assertTrue(shown.none { it.enabled }, "greyed in $p")
             val ed = FakeTextEditor()
             assertTrue(tools.wrap(ed, p, false) === ed, "no history in $p")
         }
@@ -467,6 +492,24 @@ class EditingToolsTest {
         key(EditingPanelView.KEY_LEFT)
         key(EditingPanelView.KEY_LEFT)
         assertEquals(3, he.selStart)
+    }
+
+    @Test
+    fun aHeldArrowKeepsTheDirectionOfItsPress() {
+        // the caret in Hebrew just after Latin text: a held right arrow goes on backwards in the text, past the Latin's edge
+        val ed = field("abc \u05D0\u05D1\u05D2", cursor = 5)
+        logic.rtl = false
+        tools.onEditKey(EditingPanelView.KEY_RIGHT, 0)
+        assertEquals(4, ed.selStart)
+        val directionReads = ed.calls.count { it == "textBefore:32" }
+        assertTrue(directionReads > 0)
+        tools.onEditKey(EditingPanelView.KEY_RIGHT, 1)
+        tools.onEditKey(EditingPanelView.KEY_RIGHT, 2)
+        assertEquals(2, ed.selStart, "the repeats go the way the press went")
+        assertEquals(directionReads, ed.calls.count { it == "textBefore:32" }, "the direction is not asked again on every repeat")
+        // a new press asks again: in Latin text, right is forwards
+        tools.onEditKey(EditingPanelView.KEY_RIGHT, 0)
+        assertEquals(3, ed.selStart)
     }
 
     @Test

@@ -84,12 +84,19 @@ exactly the toolbar of 0.1.13 (Emoji, then Settings) whatever is chosen, and dim
 trackpad card of Gestures ("Select text with the trackpad", `gesture_trackpad_select`, on); see [GESTURES.md](GESTURES.md).
 
 The upgrade keeps an existing toolbar as it was: `KaonPrefs.migrate()` runs once, when the keyboard or the settings start
-(the step done is kept as `prefs_version`, which is not a setting: not in `Keys.ALL`, never shown). A user who had "Show
-toolbar button" on and never chose buttons gets `toolbar_items` = `emoji,settings`, exactly the two buttons of 0.1.13, in
-that order (their own choice, which they can change; "Classic toolbar" stays off). A new install, or a user who had the
-toolbar off and switches it on later, gets the new default. The undo history exists only while Undo or Redo can be reached
+(the step done is kept as `prefs_version`, which is not a setting: not in `Keys.ALL`, never shown; "Reset all" keeps it, as
+the defaults it leaves need no upgrade). A user who ever set "Show toolbar button" (0.1.13 stores it only once it is
+touched: on, or on and then off again) and never chose buttons gets `toolbar_items` = `emoji,settings`, exactly the two
+buttons of 0.1.13, in that order, now or when they switch the toolbar back on (their own choice, which they can change;
+"Classic toolbar" stays off). A new install, a user who never touched the switch, or one who reset all settings, gets the
+new default when switching the toolbar on. The undo history exists only while Undo or Redo can be reached
 from the toolbar (Edit, Undo or Redo chosen, the toolbar on and not classic) and only where the keyboard learns; see
-[PRIVACY.md](PRIVACY.md).
+[PRIVACY.md](PRIVACY.md). Where it does not exist (a password, incognito or "no suggestions" field, the incognito
+switch), Undo and Redo stay where they are, greyed out, on the toolbar and in the editing keys, as in any field with
+nothing to take back. One limit: typing over a selection the app made (a word long-pressed in the app, a browser's
+address completion) forgets the history before it, and the new word is held as new text only. One Undo takes the whole new
+word away, but the selected text it replaced was never read, so Undo cannot bring it back. A selection made by the keyboard
+(Select word, Select all, the editing keys, the trackpad) is undone to the text it replaced.
 
 ## "What Kaon does in the background"
 

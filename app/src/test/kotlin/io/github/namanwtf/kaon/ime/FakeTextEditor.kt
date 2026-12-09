@@ -68,7 +68,10 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         selectionChecks++
         return selStart != selEnd
     }
-    override fun selectedText(): CharSequence? = if (selStart < selEnd) text.substring(selStart, selEnd) else null
+    override fun selectedText(): CharSequence? {
+        calls += "selectedText"
+        return if (selStart < selEnd) text.substring(selStart, selEnd) else null
+    }
 
     private fun replaceRegion(start: Int, end: Int, with: CharSequence) {
         text.replace(start, end, with.toString())
@@ -139,8 +142,10 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
             text.delete(selStart, selEnd)
             selEnd = selStart
         } else if (selStart > 0) {
-            val n = if (backspaceWholeClusters) selStart - io.github.namanwtf.kaon.gestures.Graphemes.prevBoundary(text, selStart)
-            else Character.charCount(Character.codePointBefore(text, selStart))
+            val android = Character.charCount(Character.codePointBefore(text, selStart))
+            val n = if (backspaceWholeClusters) selStart - io.github.namanwtf.kaon.gestures.Graphemes.prevBoundary(text, selStart) else android
+            // the keyboard's own editor expects Android's rule, as a real one does: the field's report then tells it otherwise
+            if (n != android) expectedOverride = intArrayOf(selStart - android, selStart - android, -1, -1)
             text.delete(selStart - n, selStart)
             selStart -= n
             selEnd = selStart
@@ -176,7 +181,14 @@ class FakeTextEditor(initial: String = "", cursor: Int = initial.length) : TextE
         return 0
     }
 
+    /**
+     * Where the keyboard expects the selection to be, when that is not where it is (a field that did not do what the keyboard
+     * predicted): set, it is what [expectedSelection] says (selection start and end, composing start and end).
+     */
+    var expectedOverride: IntArray? = null
+
     override fun expectedSelection(out: IntArray): Boolean {
+        expectedOverride?.let { it.copyInto(out); return true }
         out[0] = selStart
         out[1] = selEnd
         out[2] = compStart
