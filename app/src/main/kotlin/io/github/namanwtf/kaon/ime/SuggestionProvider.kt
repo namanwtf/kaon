@@ -214,6 +214,12 @@ interface SuggestionProvider {
     fun onLetterKeys(geometry: LetterKeyGeometry) {}
 
     /**
+     * On the main thread, after the [ReadyNotifier] listener said a background load is done: what waited for it (words typed
+     * while it loaded) is learned now, also when nothing asks for suggestions (suggestions and auto-correct off).
+     */
+    fun onLoadDone() {}
+
+    /**
      * The keyboard window is hidden: save what was learned. What is held in memory stays for the next time the keyboard is
      * shown (loading it again is the slow part), until [release] is called. The default frees everything, like [release].
      */

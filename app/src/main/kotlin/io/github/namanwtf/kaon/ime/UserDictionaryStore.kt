@@ -193,8 +193,8 @@ class UserDictionaryStore(
     private var removals = 0L
 
     /**
-     * Changes whenever the user removes learned data: a word forgotten (once it is gone from memory; asking to forget a word
-     * that was not there changes nothing), everything cleared (before anything is cleared). Something held to be learned later
+     * Changes whenever the user removes learned data, before it is removed: a learned word forgotten (asking to forget a word
+     * that was not learned changes nothing), everything cleared. Something held to be learned later
      * (a word typed while its dictionary was loading) is not learned once this changed.
      */
     val removalEpoch: Long get() = synchronized(lock) { removals }
@@ -550,6 +550,8 @@ class UserDictionaryStore(
      */
     fun forgetLearnedWord(language: String, word: String, undoneTo: String? = null, now: Boolean = false, fixedTo: String? = null): Boolean {
         val d = if (now) dictionaryNow(language) else dictionary(language)
+        // before the word goes, and only for a word that is there to go ([removalEpoch])
+        if (undoneTo == null && fixedTo == null && d.isLearnedWord(word)) synchronized(lock) { removals++ }
         val removed = when {
             fixedTo != null -> d.forgetCorrection(word, fixedTo)
             undoneTo != null -> d.forgetRevertedPair(word, undoneTo)
@@ -557,7 +559,6 @@ class UserDictionaryStore(
         }
         noteRemoved(language, word, fixedTo?.let { FIXED + it } ?: undoneTo)
         if (removed) {
-            if (undoneTo == null && fixedTo == null) synchronized(lock) { removals++ }
             changed(language)
             if (undoneTo == null && fixedTo == null) clearListeners.forEach { it.onForgotten(word) }
         }
@@ -582,8 +583,9 @@ class UserDictionaryStore(
             }
             d
         }
-        if (d == null || !d.isLearnedWord(word) || !d.forget(word)) return false
-        synchronized(lock) { removals++ }
+        if (d == null || !d.isLearnedWord(word)) return false
+        synchronized(lock) { removals++ } // before the word goes ([removalEpoch])
+        if (!d.forget(word)) return false
         changed(lang)
         clearListeners.forEach { it.onForgotten(word) }
         return true

@@ -786,6 +786,7 @@ class KdicSuggestionProvider(
                 return
             }
             var i = 0
+            var rebuildAsked = false
             while (i < pendingWords.size) {
                 val p = pendingWords[i]
                 if (p.removals != store.removalEpoch || unloadable(p.languageId)) {
@@ -793,8 +794,21 @@ class KdicSuggestionProvider(
                     continue
                 }
                 // its layout's engine not built yet (still loading, or another layout typed in now): it waits for it
-                val done = ready(p.languageId) != null &&
-                    learnCommitted(p.word, p.previousWord, p.languageId, replay = true, atSentenceStart = p.atSentenceStart, pair = !p.pairless)
+                val lang = KdicDictionaries.languageOf(p.languageId)
+                if (active?.language != lang) {
+                    i++
+                    continue
+                }
+                if (ready(p.languageId) == null) {
+                    // the engine is this layout's but out of date (the letter keys changed while it was built, a language
+                    // joined): the rebuild is asked for here, since the bar may never ask (suggestions and auto-correct off,
+                    // personal details on the strip); [onLoadDone] learns the word once it is built
+                    if (!rebuildAsked) readyOrLoad(p.languageId)
+                    rebuildAsked = true
+                    i++
+                    continue
+                }
+                val done = learnCommitted(p.word, p.previousWord, p.languageId, replay = true, atSentenceStart = p.atSentenceStart, pair = !p.pairless)
                 if (done) pendingWords.removeAt(i) else i++
             }
         }
@@ -832,17 +846,15 @@ class KdicSuggestionProvider(
     }
 
     /**
-     * The last waiting word [word] of [languageId] (after [previousWord] if given) no longer stands: fixed by hand, or a swiped
-     * word replaced from the bar, before it was learned. Taken out, so that it is not counted when the load is done. True if it
-     * waited.
+     * The last waiting word [word] of [languageId] no longer stands: fixed by hand before it was learned. Taken out, so that it
+     * is not counted when the load is done. True if it waited.
      */
-    private fun dropLastPending(word: String, languageId: String, previousWord: String? = null, checkPrevious: Boolean = false): Boolean {
+    private fun dropLastPending(word: String, languageId: String): Boolean {
         val lang = KdicDictionaries.languageOf(languageId)
         synchronized(pendingWords) {
             for (i in pendingWords.indices.reversed()) {
                 val p = pendingWords[i]
                 if (p.languageId != languageId || !sameWord(p.word, word, lang)) continue
-                if (checkPrevious && p.previousWord != previousWord) continue
                 pendingWords.removeAt(i)
                 return true
             }
@@ -857,7 +869,9 @@ class KdicSuggestionProvider(
 
     override fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {
         if (!store.learningEnabled) return
-        if (waiting(languageId)) return // the word picked waits to be learned ([onWordCommitted]): as while its dictionary loads
+        // the word picked waits to be learned ([onWordCommitted]): as while its dictionary loads, the pick is not counted. (Also
+        // a tap on the typed word to keep it as typed: under-learning only, it is still learned from the commit)
+        if (waiting(languageId)) return
         val lang = learningLanguage(word, previousWord, languageId)
         val dict = heldDictionary(languageId, lang) ?: return
         val w = learnable(word, lang, dict)
@@ -885,16 +899,18 @@ class KdicSuggestionProvider(
     }
 
     override fun onSwipeWordCommitted(word: String, previousWord: String?, languageId: String) {
-        if (store.learningEnabled) flushPending() // before the receipt: taking the swipe back must not take those words too
-        if (waiting(languageId)) {
-            // words of this layout still wait for its engine: so does the swiped word, behind them, with no receipt (taken back,
-            // it leaves the list instead: [onSwipeWordReplaced]) and not confirmed, as while its dictionary loads
-            swipeReceipt = null
-            onWordCommitted(word, previousWord, languageId)
+        swipeReceipt = null
+        if (!store.learningEnabled) {
+            dropPending()
             return
         }
+        flushPending() // before the receipt: taking the swipe back must not take those words too
+        // a swipe never waits: while typed words of this layout wait for its engine, or while its dictionary loads, the swiped
+        // word is not learned at all (as before words waited), so nothing of it is learned that the bar could no longer take
+        // back. A swipe is always a word the keyboard knows: little is lost
+        if (waiting(languageId)) return
         val receipt = swipeReceiptFor(word, previousWord, languageId)
-        onWordCommitted(word, previousWord, languageId)
+        learnCommitted(word, previousWord, languageId, replay = false)
         confirmSwiped(word, previousWord, languageId) // (the word before as the receipt's: the same language)
         if (receipt != null) store.dictionaryNow(receipt.lang).seal(receipt.receipt) // any change from here on voids it
         swipeReceipt = receipt
@@ -912,12 +928,7 @@ class KdicSuggestionProvider(
     }
 
     override fun onSwipeWordReplaced(swiped: String, previousWord: String?, languageId: String) {
-        val r = swipeReceipt
-        if (r == null) {
-            // swiped while the dictionary was loading (no receipt): the swiped word waits to be learned, and goes
-            if (store.learningEnabled) dropLastPending(swiped, languageId, previousWord, checkPrevious = true)
-            return
-        }
+        val r = swipeReceipt ?: return
         swipeReceipt = null
         // exactly what the swipe taught goes back: its word pair, its use, whether it was confirmed (nothing it did not add);
         // refused by the dictionary when anything else changed it since (a file merged in, a word forgotten)
@@ -1137,6 +1148,8 @@ class KdicSuggestionProvider(
         }
         preload(geometry.layoutId)
     }
+
+    override fun onLoadDone() = flushPending()
 
     override fun onHidden() {
         swipeReceipt = null

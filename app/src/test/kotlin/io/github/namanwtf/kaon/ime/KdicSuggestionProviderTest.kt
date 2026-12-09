@@ -1,6 +1,7 @@
 package io.github.namanwtf.kaon.ime
 
 import io.github.namanwtf.kaon.ime.PredictionTestSupport.request
+import io.github.namanwtf.kaon.keyboard.LetterKeyGeometry
 import io.github.namanwtf.kaon.prediction.MixConfig
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -188,6 +189,71 @@ class KdicSuggestionProviderTest {
             ex.runAll()
             k.suggest(request(""))
             assertFalse(store.dictionary("en").isLearnedWord("teh"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun withSuggestionsAndAutoCorrectOffWordsTypedWhileTheKeysChangedDuringTheLoadAreLearnedOnceTheRebuildLands() {
+        val base = PredictionTestSupport.keys("en_qwerty")
+        // the keyboard laid out again (other letters on the keys) while the load runs: the engine is built with the old keys
+        val relaid = LetterKeyGeometry(base.letters.reversed(), base.left, base.top, base.right, base.bottom, base.viewWidth, base.viewHeight, base.layoutId)
+        var keyboard: KdicSuggestionProvider? = null
+        val source = object : DictionarySource {
+            override fun has(language: String) = PredictionTestSupport.source.has(language)
+            override fun open(language: String): java.io.InputStream {
+                if (language == "en") keyboard?.onLetterKeys(relaid)
+                return PredictionTestSupport.source.open(language)
+            }
+        }
+        val ex = Held()
+        val k = KdicSuggestionProvider(KdicDictionaries(source), store, loadOnCaller = false, executorFactory = { ex })
+        keyboard = k
+        var loads = 0
+        k.setReadyListener { loads++ } // the service posts to the main thread and calls onLoadDone (below)
+        val logic = InputLogic(k, object : InputLogic.Listener {
+            override fun onSuggestions(candidates: List<Candidate>) = Unit
+            override fun onAutoShift(shift: AutoShift) = Unit
+        })
+        logic.config.suggestions = false
+        logic.config.autoCorrect = false
+        try {
+            k.onEnabledLanguages(listOf("en_qwerty"))
+            k.onLetterKeys(base)
+            logic.startInput(FakeTextEditor(), InputProfile.from(android.text.InputType.TYPE_CLASS_TEXT, android.view.inputmethod.EditorInfo.IME_ACTION_UNSPECIFIED, null, 0))
+            for (ch in "zorblax zorblax ") if (ch == ' ') logic.onSpace() else logic.onText(ch.toString())
+            assertEquals(2, k.pendingWordCount)
+            ex.runAll()
+            assertEquals(1, loads)
+            k.onLoadDone()
+            assertFalse(store.dictionary("en").isLearnedWord("zorblax"), "not with the engine of the old keys")
+            assertEquals(1, ex.tasks.size, "the rebuild is asked for, though the bar never asks")
+            ex.runAll()
+            assertEquals(2, loads)
+            k.onLoadDone()
+            assertTrue(store.dictionary("en").isLearnedWord("zorblax"))
+            assertEquals(0, k.pendingWordCount)
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun aSwipeWhileTypedWordsWaitIsNotLearnedThoughTheLoadLandsBeforeItIsReplaced() {
+        store.dictionary("en").learnTypedWord("zorblax", false) // seen once before: one more use would make it a word
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("flurbo", "flurbo"))
+            k.onSwipeWordCommitted("zorblax", "flurbo", "en_qwerty")
+            ex.runAll()
+            k.suggest(request("")) // the load lands, and the bar asks again, before the user taps the alternative
+            k.onSwipeWordReplaced("zorblax", "flurbo", "en_qwerty")
+            val en = store.dictionary("en")
+            assertTrue(en.isLearnedWord("flurbo"))
+            assertFalse(en.isLearnedWord("zorblax"))
+            assertEquals(0, k.pendingWordCount)
         } finally {
             k.release()
         }
