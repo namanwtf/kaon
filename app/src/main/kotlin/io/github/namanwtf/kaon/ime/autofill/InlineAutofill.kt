@@ -38,13 +38,13 @@ import java.util.Locale
  * while chips are shown, and come back as soon as the service has nothing to offer (it sends an empty answer, for example when
  * what is typed matches none of them) or the field is left. An open toolbar, the voice status and the emoji search cover them.
  *
- * Where they show depends on the field ([ChipField]): in a login or personal-details field as soon as the service offers
- * them; in prose (a message, a note) only once something is typed there and the service still offers chips for it
- * ([waitForTyping]); never in a password field, where Kaon answers Android with no and the service keeps its own list.
+ * Where they show depends on the field ([ChipField]): in a login or personal-details field (a password included) as soon as
+ * the service offers them; in prose (a message, a note) and search boxes only once something is typed there and the service
+ * still offers chips for it ([waitForTyping], [gate]).
  *
  * Nothing runs in between: no timer, no thread, no polling. Off ([KaonPrefs.inlineAutofill][io.github.namanwtf.kaon.settings.KaonPrefs.inlineAutofill]),
- * no request is made and the service shows its suggestions in its own drop-down under the field, as with Kaon 0.1.24
- * (and every version before it).
+ * no request is made and the service shows its suggestions in its own drop-down under the field, as before chips (a moment
+ * later than Kaon 0.1.24, which did not declare them: Android now asks the keyboard first).
  */
 class InlineAutofill(private val context: Context, private val onChanged: () -> Unit) {
 
@@ -71,19 +71,44 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
         }
 
     /**
-     * The field is prose ([ChipField.ONCE_TYPED]: a message, a note) and nothing has been typed in it since it was opened, or
-     * it is empty again: the chips wait. An answer that arrives meanwhile is dropped, its views never made (it holds the chips
-     * for an empty field, all of the service's entries); so is one already shown when this turns true. Only an answer that
-     * arrives once something is typed, which Android has filtered by that text, is shown. Set by the keyboard
-     * ([io.github.namanwtf.kaon.ime.KaonInputMethodService]) before each answer is taken and whenever the text changes.
-     * Always false in other fields, where the chips show at once.
+     * The field is prose or a search box ([ChipField.ONCE_TYPED]) and nothing has been typed in it since it was opened, or
+     * there is no text before the caret (as far as the keyboard knows): the chips wait. An answer that arrives meanwhile is
+     * dropped, its views never made (it holds the chips for an empty field, all of the service's entries). Only an answer that
+     * arrives once something is typed, which Android has filtered by that text, is shown. Set with [gate]. Always false in other
+     * fields, where the chips show at once.
      */
     var waitForTyping = false
-        set(value) {
-            if (field == value) return
-            field = value
-            if (value) clear()
+        private set
+
+    /** The latest [gate] stamp: the field's text as the keyboard knows it. */
+    private var textStamp = -1L
+
+    /** [textStamp] when the answer whose chips are held arrived: the text they were filtered for. */
+    private var chipsStamp = -1L
+
+    /**
+     * Sets [waitForTyping], from the keyboard ([io.github.namanwtf.kaon.ime.KaonInputMethodService]) before each answer is
+     * taken and whenever the text or the caret changes. [stamp] names the field's text as the keyboard knows it (it changes with
+     * every edit of the text, never with a move of the caret). Chips that were shown when the wait began are hidden but kept
+     * while the text is the one they were made for: when the wait ends with it unchanged (the caret went to the start and back,
+     * nothing was typed), they show again at once. Once the text has changed they are dropped, and the next answer, which
+     * Android sends for every change, brings the chips.
+     */
+    fun gate(wait: Boolean, stamp: Long) {
+        textStamp = stamp
+        if (wait) {
+            if (!waitForTyping) {
+                waitForTyping = true
+                answer++ // an answer still being made is dropped
+                refresh()
+            }
+            if (views.isNotEmpty() && chipsStamp != stamp) put(emptyList())
+            return
         }
+        if (!waitForTyping) return
+        waitForTyping = false
+        if (views.isNotEmpty() && chipsStamp != stamp) put(emptyList()) else refresh()
+    }
 
     /** Counts answers, so that the views of an older one, made late, are dropped. */
     private var answer = 0
@@ -199,6 +224,7 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
             put(emptyList())
             return chips.isNotEmpty()
         }
+        val forText = textStamp // the text this answer was filtered for
         val ordered = chips.filter { it.pinned } + chips.filter { !it.pinned }
         val take = ordered.take(MAX_CHIPS)
         val made = arrayOfNulls<View>(take.size)
@@ -208,7 +234,10 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
                 if (id == answer) {
                     made[i] = v
                     waiting--
-                    if (waiting == 0) put(made.filterNotNull())
+                    if (waiting == 0) {
+                        chipsStamp = forText
+                        put(made.filterNotNull())
+                    }
                 }
             }
         }
@@ -238,7 +267,7 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
 
     /** Shows the chips held, or steps them aside while a word is typed. */
     private fun refresh() {
-        shown = views.isNotEmpty() && !stepAside
+        shown = views.isNotEmpty() && !stepAside && !waitForTyping
         strip?.autofillShown = shown
         place()
         onChanged()

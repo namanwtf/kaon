@@ -412,8 +412,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             }
         }
         endedField = null
-        lastSelStart = info?.initialSelStart ?: -1
-        lastSelEnd = info?.initialSelEnd ?: -1
+        // an editor info seen before (the window rebuilt by a rotation or fold, or the input restarted with the same info) holds
+        // the selection of when it was made: the field's later reports are kept instead
+        if (freshInfo) {
+            lastSelStart = info?.initialSelStart ?: -1
+            lastSelEnd = info?.initialSelEnd ?: -1
+        }
         if (!restart) {
             // a new field starts on the letters: the emoji panel, the search and the toolbar close, nothing to undo carries over
             emoji.reset()
@@ -431,8 +435,16 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // readied, or in its pause after a failure) and, once it is ready, read the held languages again in the background
         Vault.warmUp(this)
         KaonPrediction.learnedData(this).retryHeld()
-        // what the keyboard has edited in this field so far: in prose the autofill chips wait until it has typed something here
-        if (!restart || field != lastField) chipEditsAtStart = logic.edits
+        // autofill chips: a different field (also one started without the old one finishing, or a web page's other text box in
+        // the same view, told apart by its hint or name) takes the old chips away, and in prose or a search box they wait until
+        // something is typed here; the same field going on (a restart, a rotation) keeps both
+        chipField = ChipField.of(info?.inputType ?: 0, info?.imeOptions ?: 0)
+        val chipName = info?.let { (it.hintText?.toString() ?: "") + "\u0000" + (it.fieldName ?: "") }
+        if (!restart || field != lastField || chipName != lastChipName) {
+            chipEditsAtStart = logic.edits
+            if (chipsDeclared) autofill.clear()
+        }
+        lastChipName = chipName
         val ic = currentInputConnection
         logic.startInput(
             editing.wrap(
@@ -459,7 +471,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             it.setEnterAction(profile.enter)
         }
         applySettings(animateTheme = false) // ends in logic.refresh()
-        if (chipsDeclared) autofill.waitForTyping = chipsWait()
+        if (chipsDeclared) chipGate()
         refreshLayout()
         renderEmoji()
         renderEditing()
@@ -504,12 +516,14 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     /**
      * Android asks this when a field the autofill service can fill starts input here (before [onStartInput] of that field), and
-     * the service's own list under the field waits for the answer, with no time limit. So it is answered first thing, with no
-     * other work: no (null, the service's list) when the setting is off, for a password field (chips are never shown there; this
-     * answer is all Android asks of the keyboard), for a field without a text editor (TYPE_NULL: a spinner, a custom view; no
-     * keys, so nowhere for chips), and with TalkBack on below Android 14 (from 14 Android itself keeps the list for TalkBack, as
-     * method.xml does not declare touch exploration); see [ChipField]. In prose (a message) chips are asked for, but shown only
-     * once something is typed ([chipsWait]). The chips' colours come from the theme the
+     * the service's own list under the field waits for the answer. So it is answered first thing, with no other work: no (null,
+     * the service's list) when the setting is off, for a field without a text editor (TYPE_NULL: a spinner, a custom view; no
+     * keys, so nowhere for chips), on Android 11 for prose and search boxes ([ChipField.ONCE_TYPED]: chips there wait for
+     * typing, which needs the filtered answers of Android 12 and later; Android 11 keeps the service's list, as before), and
+     * with TalkBack on below Android 14 (from 14 Android itself keeps the list for TalkBack, as method.xml does not declare
+     * touch exploration); see [ChipField]. A password field gets chips like the rest of its login form: one autofill session
+     * covers the whole form. In prose chips are asked for, but shown only once something is typed ([chipsWait]). The chips'
+     * colours come from the theme the
      * keyboard shows, or, before its views are made (the first field after the service starts), from the theme settings:
      * colours only, no view is made here.
      */
@@ -517,7 +531,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
         if (!chipsDeclared || !prefs.inlineAutofill) return null
         val info = currentInputEditorInfo ?: return null
-        if (ChipField.of(info.inputType) == ChipField.NONE) return null
+        when (ChipField.of(info.inputType, info.imeOptions)) {
+            ChipField.NONE -> return null
+            ChipField.ONCE_TYPED -> if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+            ChipField.AT_ONCE -> Unit
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && touchExploring()) return null
         return autofill.request(uiExtras, true, chipTheme(), java.util.Locale.forLanguageTag(session.language().locale))
     }
@@ -569,22 +587,32 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var asideLength = 0
 
     /**
-     * Whether the autofill chips wait for typing ([InlineAutofill.waitForTyping]): in prose ([ChipField.ONCE_TYPED]: a message,
-     * a note) until the keyboard has edited this field since it was opened and the field holds text before the caret, and again
-     * whenever it is empty. Asks the field nothing: the word being typed, the caret this keyboard expects after its own edits, or
-     * the field's last selection report. Checked before each answer is taken, so the answer to a letter just typed is shown.
+     * Whether the autofill chips wait for typing ([InlineAutofill.waitForTyping]): in prose and search boxes
+     * ([ChipField.ONCE_TYPED]) until the keyboard has edited this field since it was opened and the field holds text before the
+     * caret, and again whenever there is none. Asks the field nothing: the word being typed, the caret this keyboard expects
+     * after its own edits, or the field's last selection report; where none of these is known (the field never said where its
+     * caret is), the chips wait. Checked before each answer is taken, so the answer to a letter just typed is shown.
      */
     private fun chipsWait(): Boolean =
-        ChipField.of(profile.inputType) == ChipField.ONCE_TYPED &&
+        chipField == ChipField.ONCE_TYPED &&
             !(logic.edits != chipEditsAtStart && logic.textBeforeCaret(maxOf(lastSelStart, lastSelEnd)))
+
+    /** Applies [chipsWait]; the text's stamp ([InputLogic.textEdits]) lets chips hidden by a caret moved to the start come back. */
+    private fun chipGate() = autofill.gate(chipsWait(), logic.textEdits)
+
+    /** What the current field is, for the autofill chips (from its input type and action, when it started). */
+    private var chipField = ChipField.AT_ONCE
 
     /** [InputLogic.edits] when the current field was opened (kept across a restart of the same field). */
     private var chipEditsAtStart = 0L
 
+    /** The hint and name of the current field, which tell apart a web page's text boxes that share one view and kind. */
+    private var lastChipName: String? = null
+
     @RequiresApi(Build.VERSION_CODES.R)
     override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean {
         if (!chipsDeclared) return false
-        autofill.waitForTyping = chipsWait()
+        chipGate()
         return autofill.onResponse(response)
     }
 
@@ -631,7 +659,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         lastSelStart = newSelStart
         lastSelEnd = newSelEnd
         logic.onSelectionUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        if (chipsDeclared) autofill.waitForTyping = chipsWait() // emptied by the app (sent) or by the user: the chips wait again
+        if (chipsDeclared) chipGate() // emptied by the app (sent) or by the user: the chips wait again
         editing.onSelection(newSelStart, newSelEnd)
         refreshUndo()
     }
@@ -1142,7 +1170,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onSuggestions(candidates: List<Candidate>) {
         if (chipsDeclared) {
-            autofill.waitForTyping = chipsWait()
+            chipGate()
             autofill.stepAside = chipsStepAside(candidates)
         }
         strip?.setCandidates(candidates)

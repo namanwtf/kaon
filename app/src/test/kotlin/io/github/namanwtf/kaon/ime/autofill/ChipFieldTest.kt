@@ -1,6 +1,8 @@
 package io.github.namanwtf.kaon.ime.autofill
 
 import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import io.github.namanwtf.kaon.ime.InputProfile
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -11,16 +13,47 @@ class ChipFieldTest {
     private val text = InputType.TYPE_CLASS_TEXT
     private val multi = InputType.TYPE_TEXT_FLAG_MULTI_LINE
 
+    private val passwords = listOf(
+        text or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+        text or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+        text or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+        text or InputType.TYPE_TEXT_VARIATION_PASSWORD or multi,
+        InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
+    )
+
     @Test
-    fun passwordFieldsAndFieldsWithoutAnEditorGetNoChips() {
-        for (t in listOf(
-            InputType.TYPE_NULL,
-            text or InputType.TYPE_TEXT_VARIATION_PASSWORD,
-            text or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
-            text or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-            text or InputType.TYPE_TEXT_VARIATION_PASSWORD or multi,
-            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
-        )) assertEquals(ChipField.NONE, ChipField.of(t), "input type $t")
+    fun onlyAFieldWithoutAnEditorGetsNoChips() {
+        assertEquals(ChipField.NONE, ChipField.of(InputType.TYPE_NULL))
+        assertEquals(ChipField.NONE, ChipField.of(InputType.TYPE_NULL, EditorInfo.IME_ACTION_SEARCH))
+    }
+
+    @Test
+    fun passwordFieldsShowChipsAtOnceLikeTheRestOfTheirLoginForm() {
+        for (t in passwords) {
+            assertEquals(ChipField.AT_ONCE, ChipField.of(t), "input type $t")
+            assertTrue(InputProfile.isPasswordType(t), "the one password test: $t")
+            assertTrue(InputProfile.from(t, 0, null, 0).isPassword, "the keyboard's password check is the same test: $t")
+        }
+        for (t in listOf(text, text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_PHONE)) {
+            assertFalse(InputProfile.isPasswordType(t), "input type $t")
+            assertFalse(InputProfile.from(t, 0, null, 0).isPassword, "input type $t")
+        }
+    }
+
+    @Test
+    fun searchBoxesShowChipsOnlyOnceSomethingIsTyped() {
+        assertEquals(ChipField.ONCE_TYPED, ChipField.of(text, EditorInfo.IME_ACTION_SEARCH))
+        assertEquals(ChipField.ONCE_TYPED, ChipField.of(text or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI))
+        assertEquals(ChipField.ONCE_TYPED, ChipField.of(text or InputType.TYPE_TEXT_VARIATION_FILTER))
+        assertEquals(ChipField.ONCE_TYPED, ChipField.of(text or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT, EditorInfo.IME_ACTION_SEARCH))
+        // other actions on a plain single line (a username's Next, a login's Go or Done) stay at once
+        for (a in listOf(EditorInfo.IME_ACTION_NEXT, EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_DONE, EditorInfo.IME_ACTION_SEND, 0)) {
+            assertEquals(ChipField.AT_ONCE, ChipField.of(text, a), "action $a")
+        }
+        // a personal kind or a number with the action Search is still that kind
+        assertEquals(ChipField.AT_ONCE, ChipField.of(text or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, EditorInfo.IME_ACTION_SEARCH))
+        assertEquals(ChipField.AT_ONCE, ChipField.of(InputType.TYPE_CLASS_NUMBER, EditorInfo.IME_ACTION_SEARCH))
+        assertFalse(ChipField.isProse(text or InputType.TYPE_TEXT_VARIATION_FILTER), "a search box is a single line: a correction does not hide its chips")
     }
 
     @Test
@@ -41,7 +74,7 @@ class ChipFieldTest {
             text or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
             text or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT,
             text or InputType.TYPE_TEXT_FLAG_CAP_WORDS,
-        )) assertEquals(ChipField.AT_ONCE, ChipField.of(t), "input type $t")
+        )) assertEquals(ChipField.AT_ONCE, ChipField.of(t, EditorInfo.IME_ACTION_NEXT), "input type $t")
     }
 
     @Test

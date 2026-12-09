@@ -430,6 +430,7 @@ class InlineAutofillTest {
             "name" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME),
             "username" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS),
             "email" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS),
+            "password" to (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD),
         )
         for ((i, f) in fields.withIndex()) {
             field(f.second, fieldId = 10 + i)
@@ -544,25 +545,25 @@ class InlineAutofillTest {
     }
 
     @Test
-    fun aPasswordFieldIsAnsweredNoAndKeepsTheServicesOwnList() {
+    fun aPasswordFieldGetsChipsAtOnceLikeTheRestOfItsLoginForm() {
         startService()
         val extras = uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)
-        for (t in listOf(
+        // one autofill session covers the whole login form: its password field asks for chips like its username, so the form
+        // never ends up with chips for one field and the service's list for the other
+        val passwords = listOf(
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
             InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD,
-        )) {
+        )
+        for ((i, t) in passwords.withIndex()) {
             startedInput(EditorInfo().apply { inputType = t; packageName = "login.app" })
-            assertNull(service.onCreateInlineSuggestionsRequest(extras), "password field $t: no chips, the service's own list")
-        }
-        // the login's other field, and a message, do ask (a message shows them only once something is typed)
-        for (t in listOf(
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE,
-        )) {
-            startedInput(EditorInfo().apply { inputType = t; packageName = "login.app" })
-            assertNotNull(service.onCreateInlineSuggestionsRequest(extras), "field $t")
+            assertNotNull(service.onCreateInlineSuggestionsRequest(extras), "password field $t: chips")
+            field(t, fieldId = 60 + i, emptyCaret = true)
+            countMade()
+            assertTrue(answer(1))
+            assertTrue(service.autofill.shown, "password field $t: chips when it is opened")
+            service.onFinishInputView(true)
         }
     }
 
@@ -706,6 +707,225 @@ class InlineAutofillTest {
         assertFalse(service.autofill.shown, "aside while the word grows")
     }
 
+    private val message = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+
+    /** The text box the app gives the keyboard (kept across a rotation, as the app's own view is). */
+    private var connection: BaseInputConnection? = null
+
+    /**
+     * Starts input in a field holding [text], whose caret the app reports at [sel] (-1: unknown); [info] again (the same
+     * object) for a restart or a rotation.
+     */
+    private fun open(
+        inputType: Int = message, fieldId: Int = 1, text: String = "", sel: Int = text.length, hint: String? = null,
+        imeOptions: Int = EditorInfo.IME_ACTION_NONE, restarting: Boolean = false, info: EditorInfo? = null,
+    ): EditorInfo {
+        if (info == null) {
+            val c = BaseInputConnection(root, true)
+            if (text.isNotEmpty()) c.commitText(text, 1)
+            connection = c
+        }
+        val c = connection!!
+        var k: Class<*>? = service.javaClass
+        outer@ while (k != null) {
+            for (f in k.declaredFields) {
+                if (f.name == "mInputConnection" && InputConnection::class.java.isAssignableFrom(f.type)) {
+                    f.isAccessible = true
+                    f.set(service, c)
+                    break@outer
+                }
+            }
+            k = k.superclass
+        }
+        val e = info ?: EditorInfo().apply {
+            this.inputType = inputType
+            this.fieldId = fieldId
+            this.imeOptions = imeOptions
+            packageName = "chat.app"
+            hintText = hint
+            initialSelStart = sel
+            initialSelEnd = sel
+        }
+        startedInput(e)
+        service.onStartInputView(e, restarting)
+        idle()
+        layout()
+        return e
+    }
+
+    /** A rotation or a fold: the system rebuilds the keyboard's window and starts the same field again, with the same info. */
+    private fun rotate(info: EditorInfo) {
+        service.onConfigurationChanged(android.content.res.Configuration(app.resources.configuration))
+        root = service.onCreateInputView() as ViewGroup
+        open(info = info)
+    }
+
+    /** What the app reports after the text or the caret changed: the caret at [sel], the word being typed from [compStart]. */
+    private fun report(sel: Int, compStart: Int = -1, compEnd: Int = -1) {
+        service.onUpdateSelection(-1, -1, sel, sel, compStart, compEnd)
+        idle()
+        layout()
+    }
+
+    @Test
+    fun aDraftDeletedToEmptyStaysWithoutChipsAfterARotation() {
+        startService()
+        countMade()
+        val info = open(text = "Hi") // a draft: the field's info says the caret is after "Hi"
+        logic().onDelete(0)
+        logic().onDelete(0)
+        report(0) // the app: the field is empty now
+        assertTrue(answer(2))
+        assertFalse(service.autofill.shown, "empty: no chips")
+        rotate(info) // the same info, whose caret is still after "Hi"
+        assertTrue(answer(2))
+        assertFalse(service.autofill.shown, "still empty after the rotation: the old info's caret is not taken")
+    }
+
+    @Test
+    fun typedTextKeepsItsChipsThroughARotation() {
+        startService()
+        countMade()
+        val info = open(sel = 0)
+        logic().onText("h")
+        logic().onText("i")
+        report(2, 0, 2)
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        rotate(info) // the info still says the field is empty
+        assertTrue(service.autofill.shown, "the chips stay on the new views")
+        assertEquals(View.VISIBLE, row!!.visibility)
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown, "and the next answer shows too")
+    }
+
+    @Test
+    fun aFieldThatNeverSaysWhereItsCaretIsWaitsUnlessAWordIsBeingTyped() {
+        startService()
+        countMade()
+        open(sel = -1)
+        assertTrue(answer(2))
+        assertFalse(service.autofill.shown, "opened: no chips")
+        logic().onText("a")
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown, "a word is being typed: there is text")
+        logic().onSpace()
+        idle()
+        assertTrue(answer(1))
+        assertFalse(service.autofill.shown, "the word is done and the caret is unknown: the chips wait")
+        report(2)
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown, "the app said where the caret is: text before it, so the chips show")
+    }
+
+    @Test
+    fun movingTheCaretToTheStartAndBackBringsTheChipsBack() {
+        startService()
+        val made = countMade()
+        open(sel = 0)
+        logic().onText("a")
+        logic().onText("b")
+        report(2, 0, 2)
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        report(0) // the user put the caret before "ab"
+        assertFalse(service.autofill.shown, "nothing before the caret: the chips wait")
+        report(2) // and after it again
+        assertTrue(service.autofill.shown, "the same text: the chips are back at once, with no new answer")
+        assertEquals(1, made[0])
+        // but once the text has changed, the chips held for the old text are not brought back
+        report(0)
+        logic().onText("x")
+        logic().onDelete(0)
+        report(2)
+        assertFalse(service.autofill.shown, "the text changed meanwhile: the next answer brings the chips")
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+    }
+
+    @Test
+    fun anotherFieldTakesTheChipsAwayEvenWithoutTheOldOneFinishing() {
+        startService()
+        countMade()
+        open(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, fieldId = 1)
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        // the app moves the focus on and the system starts the next field directly
+        open(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME, fieldId = 2)
+        assertFalse(service.autofill.shown, "the old field's chips are gone")
+        // a restart of the same field keeps them
+        assertTrue(answer(1))
+        open(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME, fieldId = 2, restarting = true)
+        assertTrue(service.autofill.shown, "the same field going on keeps its chips")
+    }
+
+    @Test
+    fun aWebPagesOtherTextBoxInTheSameViewStartsAfresh() {
+        startService()
+        countMade()
+        // two text areas of one web page share the view, its id and kind; the page's placeholders tell them apart
+        open(fieldId = 7, sel = 0, hint = "Comment")
+        logic().onText("a")
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        open(fieldId = 7, sel = 0, hint = "Reply", restarting = true)
+        assertFalse(service.autofill.shown, "the other text box: the chips are gone")
+        assertTrue(answer(2))
+        assertFalse(service.autofill.shown, "and it waits for typing afresh")
+        // the same text box restarted (the page re-reading it) goes on
+        logic().onText("b")
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        open(fieldId = 7, sel = 1, hint = "Reply", restarting = true)
+        assertTrue(service.autofill.shown, "the same text box going on keeps them")
+    }
+
+    @Test
+    fun aSearchBoxShowsChipsOnlyOnceSomethingIsTyped() {
+        startService()
+        countMade()
+        open(InputType.TYPE_CLASS_TEXT, imeOptions = EditorInfo.IME_ACTION_SEARCH, sel = 0)
+        assertTrue(answer(2))
+        assertFalse(service.autofill.shown, "a search box: no chips when it is opened")
+        logic().onText("a")
+        assertTrue(answer(1))
+        assertTrue(service.autofill.shown)
+        // a plain single line with another action (a username) shows them at once
+        open(InputType.TYPE_CLASS_TEXT, fieldId = 2, imeOptions = EditorInfo.IME_ACTION_NEXT, sel = 0)
+        assertTrue(answer(2))
+        assertTrue(service.autofill.shown)
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun onAndroid11ProseAndSearchBoxesKeepTheServicesOwnList() {
+        startService()
+        val extras = uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)
+        for (e in listOf(
+            EditorInfo().apply { inputType = message },
+            EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE },
+            EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT; imeOptions = EditorInfo.IME_ACTION_SEARCH },
+        )) {
+            startedInput(e.apply { packageName = "chat.app" })
+            assertNull(service.onCreateInlineSuggestionsRequest(extras), "Android 11, ${e.inputType}: the service's own list, as before")
+        }
+        for (t in listOf(
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            InputType.TYPE_CLASS_TEXT,
+        )) {
+            startedInput(EditorInfo().apply { inputType = t; packageName = "login.app" })
+            assertNotNull(service.onCreateInlineSuggestionsRequest(extras), "Android 11, $t: chips")
+        }
+    }
+
+    @Test
+    fun fromAndroid12ProseAsksForChips() {
+        startService()
+        startedInput(EditorInfo().apply { inputType = message; packageName = "chat.app" })
+        assertNotNull(service.onCreateInlineSuggestionsRequest(uiExtras(androidx.autofill.inline.UiVersions.INLINE_UI_VERSION_1)))
+    }
+
     @Test
     fun theShippedBuildAsksForChipsOnlyWithTheSwitchOn() {
         // the build as it ships (the chips declared by R.bool.kaon_inline_autofill), not forced by the test
@@ -722,9 +942,6 @@ class InlineAutofillTest {
         idle()
         assertNull(service.onCreateInlineSuggestionsRequest(extras))
         assertFalse(service.autofill.shown)
-        // a choice stored by an earlier build is kept: off stays off
-        val again = KaonPrefs.from(app)
-        assertFalse(again.inlineAutofill)
     }
 
     @Test
@@ -902,6 +1119,8 @@ class InlineAutofillTest {
         idle()
         val old = row!!
         val views = (0 until old.childCount).map { old.getChildAt(it) }
+        // the system rebuilds the keyboard's window and starts the same field again (as new, although it is the same)
+        service.onConfigurationChanged(android.content.res.Configuration(app.resources.configuration))
         root = service.onCreateInputView() as ViewGroup
         field()
         idle()

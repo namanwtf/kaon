@@ -290,6 +290,13 @@ class InputLogic(
     var edits = 0L
         private set
 
+    /**
+     * Counts the edits of [edits] that may have changed the text (all but moves of the caret or the selection). Only ever
+     * grows; the autofill chips use it to tell a caret that moved from text that changed.
+     */
+    var textEdits = 0L
+        private set
+
     val isComposing: Boolean get() = composing.isNotEmpty()
     val composingText: String get() = composing.toString()
     /** The length of the word being typed, in chars (no allocation, unlike [composingText]). */
@@ -1073,7 +1080,7 @@ class InputLogic(
         val n = slideChars[units.coerceIn(0, slideUnits)]
         if (n == slideSelected) return n
         var ok = false
-        ed.batch { ok = ed.setSelection(slideAnchor - n, slideAnchor) }
+        ed.batch(text = false) { ok = ed.setSelection(slideAnchor - n, slideAnchor) }
         if (ok) slideSelected = n
         return slideSelected
     }
@@ -1602,7 +1609,7 @@ class InputLogic(
         val lines = if (rows != 0 && profile.multiLine) rowsWithinText(ed, rows) else 0
         if (columns == 0 && lines == 0) return
         lastWordDeletion = null
-        ed.batch {
+        ed.batch(text = false) {
             if (composing.isNotEmpty()) {
                 replaceComposing()
                 ed.finishComposingText()
@@ -2075,7 +2082,8 @@ class InputLogic(
         listener.onAutoShift(advice)
     }
 
-    private inline fun TextEditor.batch(block: () -> Unit) {
+    /** [text] false: the block only moves the caret or the selection (counted in [edits], not in [textEdits]). */
+    private inline fun TextEditor.batch(text: Boolean = true, block: () -> Unit) {
         regionPending = false
         beginBatchEdit()
         try {
@@ -2084,6 +2092,7 @@ class InputLogic(
             endBatchEdit()
             recordOwnState()
             edits++
+            if (text) textEdits++
         }
     }
 
