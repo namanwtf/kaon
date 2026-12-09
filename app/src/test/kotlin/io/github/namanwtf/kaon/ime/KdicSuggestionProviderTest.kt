@@ -240,6 +240,71 @@ class KdicSuggestionProviderTest {
     }
 
     @Test
+    fun anotherLayoutsStaleEngineIsNotRebuiltWhileTheUserTypesOnThisOne() {
+        var keyboard: KdicSuggestionProvider? = null
+        // the switch to German comes while the English load runs: English's engine lands built for keys no longer on screen
+        val source = object : DictionarySource {
+            override fun has(language: String) = PredictionTestSupport.source.has(language)
+            override fun open(language: String): java.io.InputStream {
+                if (language == "en") keyboard?.let {
+                    it.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
+                    it.onInputStarted("de_qwertz", false)
+                }
+                return PredictionTestSupport.source.open(language)
+            }
+        }
+        val ex = Held()
+        val d = KdicDictionaries(source)
+        val k = KdicSuggestionProvider(d, store, loadOnCaller = false, executorFactory = { ex })
+        try {
+            k.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            k.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            k.onInputStarted("en_qwerty", false)
+            typeWhileLoading(k, listOf("zorblax", "zorblax"))
+            keyboard = k
+            ex.tasks.removeAt(0).run() // English's load: the switch to German queues German's after it
+            k.onLoadDone() // English's engine is there (the ready listener), stale
+            assertEquals(1, ex.tasks.size, "German's load only: English's is not queued again while German is typed")
+            ex.runAll()
+            k.onLoadDone()
+            assertTrue(k.suggest(SuggestionRequest("hau", emptyList(), "de_qwertz", "de-DE", 3)).size > 1, "German's bar")
+            assertNotNull(d.peek("de_qwertz"), "German's dictionary in use")
+            assertEquals(2, k.pendingWordCount, "English's words wait for English")
+            assertFalse(store.dictionary("en").isLearnedWord("zorblax"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun withSeveralLanguagesAtOnceAGermanWordTypedBeforeTheEngineIsBuiltWithNothingWaitingIsLearnedAsGerman() {
+        val ex = Held()
+        val k = KdicSuggestionProvider(dicts, store, loadOnCaller = false, mixConfig = MixConfig(typedFirst = emptySet()), executorFactory = { ex })
+        try {
+            k.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+            k.onMixLanguages(true)
+            k.onLetterKeys(PredictionTestSupport.keys("en_qwerty"))
+            k.onInputStarted("en_qwerty", false)
+            // the English dictionary is read but the engine (the mix) is not built yet, and nothing waits
+            assertNotNull(dicts.get("en_qwerty"))
+            assertEquals(0, k.pendingWordCount)
+            var prev: String? = null
+            for (w in listOf("ich", "habe", "qzxwort", "ich", "habe", "qzxwort")) {
+                k.onWordCommitted(w, prev, "en_qwerty")
+                prev = w
+            }
+            assertFalse(store.dictionary("en").isLearnedWord("qzxwort"), "not learned without the mix's judgement")
+            ex.runAll()
+            k.onLoadDone()
+            assertEquals(0, k.pendingWordCount)
+            assertTrue(store.dictionary("de").isLearnedWord("qzxwort"), "learned as German")
+            assertFalse(store.dictionary("en").isLearnedWord("qzxwort"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
     fun aSwipeWhileTypedWordsWaitIsNotLearnedThoughTheLoadLandsBeforeItIsReplaced() {
         store.dictionary("en").learnTypedWord("zorblax", false) // seen once before: one more use would make it a word
         val ex = Held()

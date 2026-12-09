@@ -689,12 +689,21 @@ class KdicSuggestionProvider(
             return
         }
         flushPending() // what waited for a load first: the words are learned in the order typed
-        // while words of this layout still wait (its engine is not built yet), this one waits behind them, judged as they are
-        if (waiting(languageId) || !learnCommitted(word, previousWord, languageId, replay = false)) holdPending(word, previousWord, languageId)
+        // while words of this layout still wait (its engine is not built yet), this one waits behind them, judged as they are;
+        // so does one the language mix must judge before its engine is built
+        if (waiting(languageId) || unjudged(languageId) || !learnCommitted(word, previousWord, languageId, replay = false)) {
+            holdPending(word, previousWord, languageId)
+        }
     }
 
     /** True if a [PendingWord] of [languageId] still waits to be learned. */
     private fun waiting(languageId: String): Boolean = synchronized(pendingWords) { pendingWords.any { it.languageId == languageId } }
+
+    /**
+     * True if [languageId]'s words are typed with other languages at once but the engine that judges which one a word belongs
+     * to is not built yet (the dictionary may be held already): learned now, the word would go to the layout's language.
+     */
+    private fun unjudged(languageId: String): Boolean = mixOn && ready(languageId) == null && partnersOf(languageId).isNotEmpty()
 
     /**
      * Learns a committed [word] as [onWordCommitted] does; false (nothing learned) if the dictionary it needs is not held yet
@@ -802,9 +811,13 @@ class KdicSuggestionProvider(
                 if (ready(p.languageId) == null) {
                     // the engine is this layout's but out of date (the letter keys changed while it was built, a language
                     // joined): the rebuild is asked for here, since the bar may never ask (suggestions and auto-correct off,
-                    // personal details on the strip); [onLoadDone] learns the word once it is built
-                    if (!rebuildAsked) readyOrLoad(p.languageId)
-                    rebuildAsked = true
+                    // personal details on the strip); [onLoadDone] learns the word once it is built. Only for the layout in use
+                    // (its letter keys on screen): another layout's words wait until it is back or the keyboard hides, and its
+                    // dictionary is not put back in place of the one typed in now
+                    if (!rebuildAsked && keysLanguage == lang) {
+                        readyOrLoad(p.languageId)
+                        rebuildAsked = true
+                    }
                     i++
                     continue
                 }
@@ -907,8 +920,8 @@ class KdicSuggestionProvider(
         flushPending() // before the receipt: taking the swipe back must not take those words too
         // a swipe never waits: while typed words of this layout wait for its engine, or while its dictionary loads, the swiped
         // word is not learned at all (as before words waited), so nothing of it is learned that the bar could no longer take
-        // back. A swipe is always a word the keyboard knows: little is lost
-        if (waiting(languageId)) return
+        // back. A swipe is always a word the keyboard knows: little is lost. Nor one the language mix cannot judge yet
+        if (waiting(languageId) || unjudged(languageId)) return
         val receipt = swipeReceiptFor(word, previousWord, languageId)
         learnCommitted(word, previousWord, languageId, replay = false)
         confirmSwiped(word, previousWord, languageId) // (the word before as the receipt's: the same language)

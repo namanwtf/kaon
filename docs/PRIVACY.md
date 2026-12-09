@@ -137,7 +137,8 @@ Envelope encryption, so that a save costs no trip to secure hardware:
   64 words, and is learned by the same rules once that layout's dictionary is loaded while it is the layout in use (with
   several languages at once, into the language it belongs to); never in a field that learns nothing (incognito,
   a password, no suggestions). A word fixed by hand while it waits is not learned. A swiped word never waits: one
-  swiped while the dictionary loads, or while typed words wait, is not learned at all.
+  swiped while the dictionary loads, while typed words wait, or (several languages at once) before the keyboard can tell
+  which language it belongs to, is not learned at all. A word typed in that last moment waits like the others.
   The waiting words are dropped when such a field starts, when the keyboard is hidden (what can be learned by then is
   learned first), when all learned data is cleared or any learned word is removed, when the word is forgotten (and no pair
   starts from it), when its dictionary cannot be read, and when the keyboard is let go.
