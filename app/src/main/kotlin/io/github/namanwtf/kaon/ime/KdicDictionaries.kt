@@ -256,6 +256,16 @@ class KdicDictionaries(private val source: DictionarySource) {
         /** How many other-language dictionaries are held next to the main one (about 1 MB each of heap). */
         const val MAX_OTHERS = 3
 
+        /**
+         * The languages whose dictionaries had word pairs and sentence starters in 0.1.15: they use them whatever the "Next-word
+         * suggestions from the new language data" setting says. The other languages got theirs later, and with the setting off
+         * read none, as in 0.1.15.
+         */
+        val PAIRS_IN_0_1_15: Set<String> = setOf("en", "hi-latn")
+
+        /** Whether [language]'s word pairs and sentence starters are read, with the new language data [on] or off. */
+        fun readsPairs(language: String, on: Boolean): Boolean = on || languageOf(language) in PAIRS_IN_0_1_15
+
         private val ALIASES = mapOf("no" to "nb", "nn" to "nb", "iw" to "he", "tl" to "fil", "in" to "id")
         private val CYRILLIC = setOf("bg", "mk", "ru", "uk", "sr", "be")
         private val ARABIC = setOf("ar", "fa", "ur")

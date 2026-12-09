@@ -154,6 +154,13 @@ interface SuggestionProvider {
     fun onLearnTouch(on: Boolean) {}
 
     /**
+     * The user's "Next-word suggestions from the new language data" setting (on by default). Off: the languages that got word
+     * pairs and sentence starters after 0.1.15 read none of them, so the words between words and the ranking of suggestions are
+     * those of 0.1.15; English and Hinglish keep theirs either way ([KdicDictionaries.PAIRS_IN_0_1_15]).
+     */
+    fun onNextWordData(on: Boolean) {}
+
+    /**
      * Whether [word] is a real word of [languageId]'s language: in its dictionary or learned. False when not known or not loaded
      * yet. "Learn how you type" learns only from such words, so a slip left in the text teaches nothing.
      */

@@ -29,7 +29,9 @@ Macedonian and Persian have dictionaries but no layout, so they are not shipped 
   language has other text (`PARLIAMENT_SHARE`; Polish had 205 000 Europarl lines against 23 000 others, Dutch 251 000
   against 66 000). The Hindi collection is mostly news headlines ("... को गोली मारी"): only its lines that end like a
   sentence (। ? ! .) are counted (`SENTENCES_ONLY`, 5 282 lines), and a colon typed as a visarga ("दिल्लीः") is read as the
-  word before it.
+  word before it. A question in the style of a headline (a colon, comma, dash, quotes or Latin letters in it, opening with
+  जानिए, जानें or आखिर, or ending with a noun rather than a verb: "क्या भाजपा को मिलेगा फायदा?") counts for the word pairs
+  but gives no sentence starter (`headline_question`, `HEADLINE_QUESTIONS`).
 * **Universal Dependencies** treebanks (the `# text` lines, plain sentences), only where Common Voice has little text, and only
   treebanks without a non-commercial clause (Arabic-PADT, Bulgarian-BTB, Greek-GDT, Hebrew-HTB, Hindi-HDTB and
   Russian-SynTagRus were left out for theirs). Licence CC BY-SA 4.0 unless noted; repositories

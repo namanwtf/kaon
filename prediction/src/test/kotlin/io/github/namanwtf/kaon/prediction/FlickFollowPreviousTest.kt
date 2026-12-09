@@ -5,19 +5,19 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The flick-up words of the languages that got a next-word table after 0.1.13 (the "Flick-up words follow the previous word"
- * setting, KdicFlickPredictor): [PredictionEngine.flickWords] with `dictionaryPairs = false` is the fill of 0.1.13, and with
+ * The flick-up words of the languages that got a next-word table after 0.1.15 (the "Next-word suggestions from the new language data"
+ * setting, KdicFlickPredictor): [PredictionEngine.flickWords] with `dictionaryPairs = false` is the fill of 0.1.15, and with
  * `topUp = true` a key the pairs leave empty gets the language's most frequent word, so the keys are never left empty.
  *
- * The dictionaries of 0.1.13 had the same words, frequencies and flags as the shipped ones, and no pairs or starters (checked
- * when the tables were added; `tools/dicts/build_dicts.py` changed only the bigram section of these languages): [as0113]
+ * The dictionaries of 0.1.15 had the same words, frequencies and flags as the shipped ones, and no pairs or starters (checked
+ * when the tables were added; `tools/dicts/build_dicts.py` changed only the bigram section of these languages): [as0115]
  * writes the shipped dictionary again without them.
  */
 class FlickFollowPreviousTest {
     private val languages = listOf("de", "fr", "hi")
 
-    /** The shipped dictionary of [lang] without its word pairs and sentence starters: the dictionary of 0.1.13. */
-    private fun as0113(lang: String): KdicDictionary {
+    /** The shipped dictionary of [lang] without its word pairs and sentence starters: the dictionary of 0.1.15. */
+    private fun as0115(lang: String): KdicDictionary {
         val d = TestDicts.load(lang)
         val words = ArrayList<WordEntry>(d.wordCount)
         TrieSearch.allWords(d, object : CandidateSink {
@@ -45,10 +45,10 @@ class FlickFollowPreviousTest {
 
     private fun texts(list: List<Suggestion>) = list.map { it.text to it.fromUser }
 
-    @Test fun offIsThe0113FillForEveryRuleAndContext() {
+    @Test fun offIsThe0115FillForEveryRuleAndContext() {
         for (lang in languages) {
             val now = PredictionEngine(listOf(TestDicts.load(lang)), null)
-            val then = PredictionEngine(listOf(as0113(lang)), null)
+            val then = PredictionEngine(listOf(as0115(lang)), null)
             for (every in listOf(false, true)) for (t in typed.getValue(lang)) for (prev in contexts.getValue(lang)) {
                 for (start in if (prev == null) listOf(false, true) else listOf(false)) for (cap in listOf(true, false)) {
                     val expected = texts(then.flickWords(t, prev, atSentenceStart = start, fillEveryKey = every, capitalise = cap))
@@ -59,9 +59,9 @@ class FlickFollowPreviousTest {
         }
     }
 
-    @Test fun offKeepsTheUsersOwnPairsAsIn0113() {
+    @Test fun offKeepsTheUsersOwnPairsAsIn0115() {
         for (lang in languages) {
-            val old = as0113(lang)
+            val old = as0115(lang)
             val prev = contexts.getValue(lang)[0]!!
             val next = TestDicts.engine(lang).flickWords("", null, atSentenceStart = true).last().text.lowercase(old.locale)
             fun user() = UserDictionary(true, locale = old.locale) { 20000L }.also { u ->
@@ -80,12 +80,12 @@ class FlickFollowPreviousTest {
             val e = TestDicts.engine(lang)
             val unknown = contexts.getValue(lang)[4]!!
             assertTrue(d.followersOf(unknown).isEmpty(), "$lang: $unknown has no followers")
-            // without the top-up (the rule of a language that had pairs in 0.1.13, English) the keys stay empty
+            // without the top-up (the rule of a language that had pairs in 0.1.15, English) the keys stay empty
             assertEquals(emptyList(), e.flickWords("", unknown))
             assertEquals(emptyList(), e.flickWords("", null))
-            val fill = texts(PredictionEngine(listOf(as0113(lang)), null).flickWords("", unknown))
+            val fill = texts(PredictionEngine(listOf(as0115(lang)), null).flickWords("", unknown))
             assertTrue(fill.size >= 12, "$lang: $fill")
-            // topped up: the 0.1.13 fill, word for word
+            // topped up: the 0.1.15 fill, word for word
             assertEquals(fill, texts(e.flickWords("", unknown, topUp = true)), lang)
             assertEquals(fill, texts(e.flickWords("", null, topUp = true)), lang)
         }
@@ -102,11 +102,11 @@ class FlickFollowPreviousTest {
                 assertTrue(pairs.isNotEmpty(), "$lang after $prev")
                 // the words the pairs put on keys are still there, on the same keys and first, in the same order
                 assertEquals(pairs.map { it.text }, topped.take(pairs.size).map { it.text }, "$lang after $prev")
-                val fill = PredictionEngine(listOf(as0113(lang)), null).flickWords("", prev, atSentenceStart = start)
+                val fill = PredictionEngine(listOf(as0115(lang)), null).flickWords("", prev, atSentenceStart = start)
                 assertTrue(topped.size >= fill.size, "$lang after $prev: $topped")
                 val keys = topped.map { it.text[0].lowercaseChar() }
                 assertEquals(keys.distinct(), keys, "one word per key")
-                // every other key has the word 0.1.13 put there
+                // every other key has the word 0.1.15 put there
                 val pairKeys = pairs.map { it.text[0].lowercaseChar() }.toSet()
                 for (s in fill) if (s.text[0].lowercaseChar() !in pairKeys) assertTrue(s.text in topped.map { it.text }, "$lang after $prev: ${s.text}")
                 // and never a word that may not be offered unprompted or is flagged
@@ -129,7 +129,7 @@ class FlickFollowPreviousTest {
     }
 
     @Test fun englishIsAsBefore() {
-        // English had its table in 0.1.13 and is asked with the defaults (pairs read, no top-up): after a word it does not
+        // English had its table in 0.1.15 and is asked with the defaults (pairs read, no top-up): after a word it does not
         // know, the keys stay empty, as they did
         val en = TestDicts.engine("en")
         assertEquals(emptyList(), en.flickWords("", "zwxq"))

@@ -106,14 +106,20 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
      `curated/never_unprompted_langs.txt` (CC0, written for Kaon: words for sexual orientation, religion and ethnicity, a few
      sexual words, and for the 13 languages with no LDNOOBW list of their own the strongest profanity), on the offensive list
      of any language unless it is one of the language's own 1 000 most frequent words (Spanish "con"), and does not contain
-     a sexual stem (`SEXUAL`: sexu, seksu, porn... in Latin, Cyrillic, Greek and Devanagari letters). `NextWordDataTest`
+     a sexual stem (`SEXUAL`: sexu, seksu, sessu, cinsel, szexu, porn... in Latin, Cyrillic, Greek and Devanagari letters). `NextWordDataTest`
      checks every shipped table.
    * **No violence and no names as a next word or starter**: `curated/never_next_langs.txt` (CC0, written for Kaon) lists per
-     language (and for every language, `*`) the words never offered unprompted: killing, death, corpses, weapons, terror,
-     sexual violence and prostitution, people of politics and history (Hitler, Merkel, Putin, Modi, Erdoğan, Öcalan...),
-     parties (AfD, BJP, Congress...), ethnic slurs and ethnic groups where the text used them in news of violence; `word*`
-     is a stem, and `lang ^:` lines are kept from starting a sentence only (places of the news: Delhi, UP, Pakistan; names
-     of the read-aloud sentences: Tom, Mary, Sami, Layla). Besides the list, a word the text capitalises in the middle of a
+     language (and for every language, `*`) the words never offered unprompted: killing, death and dying, corpses, blood,
+     weapons, terror, sexual violence and prostitution, breasts and nudity, drugs, people of politics, film and history
+     (Hitler, Merkel, Putin, Modi, Trump, Erdoğan, Öcalan, and the surnames of Hindi and Hebrew Wikipedia), parties (AfD,
+     BJP, Congress, the word "party" in Hindi and Hinglish, which names them), religion, caste and ethnic words that the
+     news sets against each other (Hindi, Hinglish, Arabic, Czech, Hebrew), places of the news in Hindi, the conflict words
+     of Hebrew, and the words of parliament proceedings (Fraktion, fractie, rapporteur, amendments, "I voted"); `word*` is a
+     stem, and `lang ^:` lines are kept from starting a sentence only (headline openers: जानिए, जानें, आखिर; Wikipedia
+     openers in Hebrew; names of the read-aloud sentences: Tom, Mary, Sami, Layla). Devanagari words are matched with their
+     spelling variants made one (`deva_key`: नरेंद्र and नरेन्द्र, ट्रंप and ट्रम्प, हिंदू and हिन्दू), so one spelling on the list
+     blocks the others; a stem is used only where nothing common shares it (Polish lists the forms of "zabić", since
+     "zabi" also starts "zabierać"). Besides the list, a word the text capitalises in the middle of a
      sentence 80 % of the time or more is taken for a name (`proper_noun`, from the casing counts of `fetch_ngrams.py`);
      German capitalises every noun, so there a word must be capitalised 90 % of the time and come after an article under 3 %
      of the time ("die Stadt", never "die Merkel"), or under 8 % (20 %) when it is a name in 3 (5) or more other languages'
@@ -129,7 +135,7 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
      first words against 6 000 and 20 000 (6 000: 1 to 2 points of top-3 lost; 20 000: under 1 point gained for 35 % more
      bytes), a minimum of 2 against 3 (3 loses up to 1.2 points on the small languages), 6 followers against 8 (no gain).
    Bigram bytes per language: fr 351 KB, de 335, ca 318, it 299, es 294, cs 211, tr 182, hu 136, ru 131, pt 92, lt 90,
-   uk 84, nl 59, nb 43, ro 41, hi 39, sl 39, lv 38, sv 37, fi 35, bg 34, is 32, da 30, pl 29, id 27, ar 23, he 15, sk 13,
+   uk 84, nl 59, nb 43, ro 41, sl 39, lv 38, hi 38, sv 37, fi 35, bg 34, is 32, da 30, pl 29, id 27, ar 22, he 14, sk 13,
    el 11; Hinglish 55 (51 in 0.1.13). Together 3.07 MB more in the APK (the dictionaries are stored uncompressed).
 8. **Write and verify**: `kdic.write_kdic` writes the file, then the independent reader `kdic.KdicFile` decodes it and
    the build asserts that every word, frequency, flag, bigram and cased form round-trips and the list is sorted.

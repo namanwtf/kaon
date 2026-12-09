@@ -113,5 +113,21 @@ class FetchNgramsTest(unittest.TestCase):
         self.assertFalse(set(it) & no_cv_it)
         self.assertEqual(every - set(it), no_cv_it - set(it))
 
+    def test_hindi_headline_questions_give_no_sentence_starter(self):
+        for line in ["जानिए, कौन है मसरत आलम?", "क्या भाजपा को मिलेगा फायदा?", "आखिर क्यों हुआ ऐसा?",
+                     "शहडोल लोकसभा सीट: क्या उपचुनाव की हार का बदला ले पाएगी कांग्रेस?"]:
+            self.assertTrue(fn.headline_question(line, "hi"), line)
+        for line in ["आप कहाँ रहते हैं?", "भारत की जनसंख्या क्या है?", "तुम वापस कब आओगे?", "मैं घर जा रहा हूँ।"]:
+            self.assertFalse(fn.headline_question(line, "hi"), line)
+        self.assertFalse(fn.headline_question("Was ist das: ein Test?", "de"))
+        # (a line of the held-out buckets is never counted: the counted ones are picked)
+        heads = [l for l in ("क्या भाजपा को मिलेगा फायदा?", "क्या कांग्रेस को मिलेगा फायदा?", "क्या मोदी को मिलेगा फायदा?")
+                 if not fn.held_out_anywhere(fn.norm(l))]
+        asks = [l for l in ("क्या आप कल आओगे?", "क्या तुम कल आओगे?", "क्या वे कल आएँगे?", "क्या हम कल चलें?")
+                if not fn.held_out_anywhere(fn.norm(l))]
+        self.assertTrue(heads and asks)
+        self.assertEqual(0, fn.count("hi", heads)[6]["क्या"])
+        self.assertEqual(len(asks), fn.count("hi", asks)[6]["क्या"])
+
 if __name__ == "__main__":
     unittest.main()

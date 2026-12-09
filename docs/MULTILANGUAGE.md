@@ -96,7 +96,7 @@ Switching the other language off, or turning "Careful auto-correct" off, restore
 
 ## Next-word data of every language
 
-Until 0.1.13 only English and Hinglish had a table of word pairs, so the other languages offered next words only from what the
+Until 0.1.15 only English and Hinglish had a table of word pairs, so the other languages offered next words only from what the
 user had typed before. Every shipped language with enough openly licensed text now has one (all but Malay and Filipino):
 counted in Mozilla Common Voice sentences (CC0) and, where those are few, Universal Dependencies treebanks (CC BY-SA 4.0), with
 the same rules as English (no offensive, sexual or identity word is ever offered unprompted) and more: no word of violence,
@@ -107,5 +107,7 @@ sources and sizes: `tools/dicts/README.md` (step 7b) and `tools/dicts/ngrams/REA
 docs/BENCHMARK.md ("Every language" and "Next-word data per language"). This is data only: the engine reads these tables
 exactly as it reads the English one. With nothing typed, the flick-up keys of these languages show the followers of the previous word
 (or the sentence starters) first and the language's most frequent words on the keys the table leaves empty, so they are
-never empty after a word the table does not know; *Flick-up words follow the previous word* (Settings, Gestures, on by
-default) off fills them exactly as 0.1.13 did (docs/GESTURES.md).
+never empty after a word the table does not know. *Next-word suggestions from the new language data* (Settings, Typing, on
+by default) off makes these languages read no pairs at all: the strip after a space, the ranking of suggestions and the flick-up
+keys are exactly those of 0.1.15 (the engine is built on the dictionary without its pair section, `KdicDictionary.withoutPairs`;
+`NextWordDataSettingTest`, `FlickFollowPreviousTest`). English and Hinglish use their pairs either way.

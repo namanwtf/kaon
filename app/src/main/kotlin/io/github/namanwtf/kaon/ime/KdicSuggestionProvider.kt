@@ -34,6 +34,9 @@ import java.util.concurrent.RejectedExecutionException
  *    the user undid and kept their spelling against is remembered with the learned words and not made again.
  *  - The dictionaries of the user's other enabled languages (same writing system) only say that a typed word is a real word
  *    there, so it is not "corrected" into the current language (see `docs/MULTILANGUAGE.md`).
+ *  - With "Next-word suggestions from the new language data" off ([onNextWordData]) the engine of a language that got its
+ *    word pairs after 0.1.15 is built on its dictionary without them ([KdicDictionary.withoutPairs]): the dictionary of 0.1.15,
+ *    so the words between words and the ranking are those of 0.1.15.
  *
  * The strip shows the typed word first (tap it to keep or learn it), then the suggestions, best first.
  */
@@ -55,6 +58,11 @@ class KdicSuggestionProvider(
 
     private class Active(
         val language: String,
+        /** The dictionary as [KdicDictionaries] holds it, to tell whether it is still the one in use. */
+        val source: KdicDictionary,
+        /** Whether [dictionary] keeps the word pairs and sentence starters of [source] ([KdicDictionaries.readsPairs]). */
+        val pairs: Boolean,
+        /** The dictionary the engines read: [source], or [source] without its word pairs. */
         val dictionary: KdicDictionary,
         val keys: KeyNeighbours,
         val engine: PredictionEngine,
@@ -148,6 +156,14 @@ class KdicSuggestionProvider(
 
     override fun onCarefulCorrection(on: Boolean) {
         careful = on
+    }
+
+    /** "Next-word suggestions from the new language data" ([onNextWordData]); on, as until told, is what ships. */
+    @Volatile
+    private var nextWordData = true
+
+    override fun onNextWordData(on: Boolean) {
+        nextWordData = on
     }
 
     /** "Learn names and places" ([onLearnNames]); off (as until told) is 0.1.8. */
@@ -518,8 +534,8 @@ class KdicSuggestionProvider(
         val lang = KdicDictionaries.languageOf(layoutId)
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         val a = active
-        return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.dictionary &&
-            a.othersSig == othersPlan(lang).signature
+        return if (a != null && a.language == lang && a.keys === nb && dictionaries.peek(layoutId) === a.source &&
+            a.pairs == KdicDictionaries.readsPairs(lang, nextWordData) && a.othersSig == othersPlan(lang).signature
         ) a else null
     }
 
@@ -538,13 +554,15 @@ class KdicSuggestionProvider(
         val nb = if (keysLanguage == lang) keys else KeyNeighbours.NONE
         synchronized(this) {
             val gen = generation
-            val dict = dictionaries.get(layoutId) ?: return null
+            val source = dictionaries.get(layoutId) ?: return null
+            val pairs = KdicDictionaries.readsPairs(lang, nextWordData)
+            val dict = if (pairs) source else source.withoutPairs()
             val user: UserDictionary = store.dictionary(lang)
             dictionaries.shorthand() // a few KB, read once, here off the main thread
             val others = othersPlan(lang)
             val otherDictionaries = dictionaries.getOthers(lang, others.codes) // a few ms each, on the loading thread
             val built = Active(
-                lang, dict, nb,
+                lang, source, pairs, dict, nb,
                 PredictionEngine(listOf(dict), user, nb, config, session, otherDictionaries),
                 others.signature,
                 user,

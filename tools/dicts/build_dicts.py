@@ -444,9 +444,25 @@ def never_unprompted_for(lang):
     return out
 
 
-# Sexual words in any language, by their stem (sexual, sexuel, homosexualité, seksualny, pornografía, порно, सेक्स, यौन): never a
-# next word of a corpus table (corpus_bigrams), as the sexual words of curated/never_unprompted.txt in English.
-SEXUAL = regex.compile(r"sexu|seksu|σεξ|секс|^porn|^порн|^πορν|सेक्स|^यौन|^पोर्न|^sex$|^sexy$|^seks$")
+# Sexual words in any language, by their stem (sexual, sexuel, homosexualité, seksualny, sessuale, cinsel, szexuális,
+# pornografía, порно, सेक्स, यौन): never a next word of a corpus table (corpus_bigrams), as the sexual words of
+# curated/never_unprompted.txt in English.
+SEXUAL = regex.compile(r"sexu|seksu|sessu|^cinsel|szexu|σεξ|секс|^porn|^порн|^πορν|सेक्स|^यौन|^पोर्न|^sex$|^sexy$|^seks$|^seksi$|^szex$")
+
+# Devanagari spellings of one word differ in ways a list cannot all hold: an anusvara or a nasal consonant with virama
+# (नरेंद्र, नरेन्द्र), a candrabindu or an anusvara (हैँ, हैं), a nukta or none (क़त्ल, कत्ल), a long or a short i or u (ट्रम्प
+# and its variants; हिंदू, हिन्दू). deva_key maps them to one form, and the lists are matched in that form, so listing one
+# spelling blocks the others.
+_DEVA_NASAL_HALF = regex.compile("[ङञणनम]\u094d(?=[\u0915-\u0939\u0958-\u095f])")
+
+
+def deva_key(w):
+    """[w] with its Devanagari spelling variants made one (see _DEVA_NASAL_HALF); a word in other scripts is unchanged."""
+    if not any("\u0900" <= c <= "\u097f" for c in w):
+        return w
+    w = unicodedata.normalize("NFD", w).replace("\u093c", "")  # nukta
+    w = _DEVA_NASAL_HALF.sub("\u0902", w).replace("\u0901", "\u0902")
+    return unicodedata.normalize("NFC", w.replace("\u0940", "\u093f").replace("\u0942", "\u0941"))
 
 NEVER_NEXT = os.path.join(HERE, "curated", "never_next_langs.txt")
 
@@ -461,7 +477,7 @@ def never_next_for(lang):
         if key.rstrip("^").strip() not in ("*", lang):
             continue
         for w in rest.split():
-            w = unicodedata.normalize("NFC", w.lower())
+            w = deva_key(unicodedata.normalize("NFC", w.lower()))
             if only_start:
                 starters.add(w)
             elif w.endswith("*"):
@@ -476,7 +492,12 @@ def next_word_blocked(lang):
     the words and stems of never_next_langs.txt and the SEXUAL stems."""
     unprompted = never_unprompted_for(lang)
     words, stems, _ = never_next_for(lang)
-    return lambda w: w in unprompted or w in words or w.startswith(stems) or bool(SEXUAL.search(w))
+
+    def blocked(w):
+        k = deva_key(w)
+        return w in unprompted or k in words or k.startswith(stems) or bool(SEXUAL.search(w))
+
+    return blocked
 
 
 # Names (people, places, parties) are never a next word or starter either. In the languages written with capitals a word the
@@ -632,7 +653,7 @@ def corpus_bigrams(lang, entries, flags, cased=None):
     _, _, starter_only = never_next_for(lang)
     n = t.sentences or sum(c for _, c in t.starts) or 1
     starts = [(w, _enc(c / n)) for w, c in t.starts
-              if w in follower_ok and w not in starter_only and c >= STARTER_MIN_SHARE * n][:CORPUS_STARTERS]
+              if w in follower_ok and deva_key(w) not in starter_only and c >= STARTER_MIN_SHARE * n][:CORPUS_STARTERS]
     if cased is not None and lang in CASED_LANGS:
         offered = {b for fols in table.values() for b, _ in fols} | {w for w, _ in starts}
         for w in offered:

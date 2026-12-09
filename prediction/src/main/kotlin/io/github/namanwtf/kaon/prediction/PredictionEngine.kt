@@ -577,7 +577,7 @@ class PredictionEngine(
      * word instead of 7. Which words may appear is as in 0.1.7: the typed letters are evidence of their own, so a name
      * ("January", "I'm"), an abbreviation or a word of that list typed so far is an ordinary word.
      *
-     * A dictionary with no word pairs and no sentence starters at all (Malay, Filipino; until 0.1.13 all but English and
+     * A dictionary with no word pairs and no sentence starters at all (Malay, Filipino; until 0.1.15 all but English and
      * Hinglish) has nothing to rank by with nothing typed; there the keys a context does not fill show that language's most
      * frequent words, one per letter, if they are frequent enough ([PredictionConfig.flickFallbackZipf]): the function words
      * ("der", "und", "ich"), as 0.1.6 did, but not its long tail.
@@ -586,7 +586,7 @@ class PredictionEngine(
      * its most frequent words, one per letter, below every word the context speaks for, so the keys are never left empty
      * after a word the pairs know nothing about. [dictionaryPairs] = false reads none of the dictionaries' pairs and sentence
      * starters (the user's own pairs still count), as for a language that has none: the rule of a language whose table is
-     * newer than the person's setting ("Flick-up words follow the previous word" off, see KdicFlickPredictor).
+     * newer than the person's setting ("Next-word suggestions from the new language data" off, see KdicFlickPredictor).
      *
      * [fillEveryKey] = true is the 0.1.6 rule (the "Fill every key with a word" setting): the best word of every letter, with
      * the pairs and the user's evidence as a bonus and plain frequency everywhere else, so most keys have a word; rare words

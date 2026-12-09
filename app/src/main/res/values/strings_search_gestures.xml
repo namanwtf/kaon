@@ -4,7 +4,6 @@
     <string name="ui_kw_swipe_typing">glide, gesture typing, slide, swipe, word gesture, trace, draw words, shape writing</string>
     <string name="ui_kw_flick">flick, quick word, predicted word, swipe up, insert word, shortcut, up</string>
     <string name="ui_kw_flick_hints">hint, hints, labels, small words, words on keys, predicted words</string>
-    <string name="ui_kw_flick_follow">previous word, next word, word pairs, follow, context, other languages, most common words, flick words</string>
     <string name="ui_kw_flick_fill">fill keys, every key, all keys, more words, fewer words, random words, words on keys, sentence, next word</string>
     <string name="ui_kw_symbols">numbers, digits, special characters, punctuation, swipe down, symbol, down</string>
     <string name="ui_kw_trackpad">cursor, caret, move cursor, space bar, spacebar, slide, pointer, touchpad, trackpad, edit text</string>

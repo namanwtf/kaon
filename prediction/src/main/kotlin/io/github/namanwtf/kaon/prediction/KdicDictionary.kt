@@ -72,6 +72,14 @@ class KdicDictionary private constructor(
 
     val hasBigrams: Boolean get() = bigramEnd > bigramStart
 
+    /**
+     * This dictionary with no word pairs and no sentence starters, sharing the same bytes: the same words, frequencies,
+     * flags and cased forms. Returns this dictionary when it has no pairs.
+     */
+    fun withoutPairs(): KdicDictionary = if (!hasBigrams) this else KdicDictionary(
+        language, data, alphabet, trieStart, trieEnd, bigramStart, bigramStart, casedStart, casedEnd, wordCount,
+    )
+
     // ---------------------------------------------------------------------------------------------------------------
     // Public lookups
 

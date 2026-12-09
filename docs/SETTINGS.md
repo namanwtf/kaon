@@ -76,8 +76,10 @@ starts open** (`defaultOpen = true`): the owner's rule for 0.1.6 is that nothing
 sit in a group that starts closed. Groups today: `typing_fine_tuning` (long-press delay), `gestures_advanced` (the "Delete and undo swipes" card: swipe left to
 delete words with its undo; its summary says how many of the two are on, undo counting only while it can act). The gesture cards are
 in the order they always had, and "Hold a key to move the cursor" stays on the space-bar trackpad card. The flick-up card lists, after
-its hints switch, "Fill every key with a word" and then "Flick-up words follow the previous word" (`gestures.flick_follow`,
-`gesture_flick_follow_previous`, on; off restores the 0.1.13 flick-up words of the languages that got a next-word table later).
+its hints switch and "Fill every key with a word". The Typing screen has, after "Suggestions", "Next-word suggestions from the new
+language data" (`typing.next_word_data`, `next_word_language_data`, on; greyed out while suggestions are off): off, the languages
+that got word pairs and sentence starters after 0.1.15 read none, so the strip after a space, the ranking of suggestions and the
+flick-up words are exactly those of 0.1.15 (English and Hinglish, which had pairs then, use theirs either way).
 
 ## "What Kaon does in the background"
 

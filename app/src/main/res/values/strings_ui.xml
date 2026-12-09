@@ -44,6 +44,8 @@
     <string name="ui_spatial_correct_summary">Auto-correct also looks at where your finger landed on each key, so a tap on the edge between two keys can become either letter. Used only for the word you are typing, never stored. Off, Kaon corrects by the letters alone, as in 0.1.9.</string>
     <string name="ui_suggestions">Suggestions</string>
     <string name="ui_suggestions_summary">Show word suggestions above the keys.</string>
+    <string name="ui_next_word_data">Next-word suggestions from the new language data</string>
+    <string name="ui_next_word_data_summary">Uses each language\'s word pairs to suggest the next word, rank suggestions and choose the flick-up words. When off, languages other than English and Hinglish suggest as before.</string>
     <string name="ui_double_space">Double space for a full stop</string>
     <string name="ui_double_space_summary">Tap the space bar twice to end a sentence.</string>
     <string name="ui_smart_punct">Smart punctuation</string>
@@ -80,8 +82,6 @@
     <string name="ui_g_hints">Show predicted words on the keys</string>
     <string name="ui_g_hints_summary">A small hint on each letter shows the word a flick up would insert.</string>
     <string name="ui_g_fill_keys">Fill every key with a word</string>
-    <string name="ui_g_follow_previous">Flick-up words follow the previous word</string>
-    <string name="ui_g_follow_previous_summary">Uses each language\'s word pairs to choose the words on the keys, with its most common words on the rest. When off, languages other than English and Hinglish show their most common words, as before.</string>
     <string name="ui_g_fill_keys_summary">Puts a word on every letter key, as before, even where it does not fit the sentence. When off, keys only show words that fit what you are writing.</string>
     <string name="ui_g_undo">Swipe right to bring the word back</string>
     <string name="ui_g_undo_summary">Slide right to put back the last word you deleted by swiping left. Works together with swipe left.</string>

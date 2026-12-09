@@ -36,16 +36,30 @@ class NextWordDataTest {
             val head = line.substringBefore(':').trim().split(Regex("\\s+"))
             if (head[0] != lang && head[0] != "*") continue
             val words = line.substringAfter(':').trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-                .map { Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC) }
+                .map { devaKey(Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC)) }
             (if (head.getOrNull(1) == "^") starts else all) += words
         }
         return all to starts
     }
 
-    private fun matches(w: String, list: Set<String>) =
-        w in list || list.any { it.endsWith("*") && w.startsWith(it.dropLast(1)) }
+    /**
+     * Devanagari spelling variants made one, as build_dicts.deva_key: no nukta, a candrabindu or a nasal consonant with virama
+     * before a consonant as an anusvara, a long i or u as a short one ("नरेन्द्र" and "नरेंद्र", "ट्रम्प" and "ट्रंप").
+     */
+    private fun devaKey(w: String): String {
+        if (w.none { it in '\u0900'..'\u097F' }) return w
+        val d = Normalizer.normalize(w, Normalizer.Form.NFD).replace("\u093C", "")
+            .replace(Regex("[ङञणनम]\u094D(?=[\u0915-\u0939\u0958-\u095F])"), "\u0902").replace('\u0901', '\u0902')
+            .replace('\u0940', '\u093F').replace('\u0942', '\u0941')
+        return Normalizer.normalize(d, Normalizer.Form.NFC)
+    }
 
-    private val sexual = Regex("sexu|seksu|σεξ|секс|^porn|^порн|^πορν|सेक्स|^यौन|^पोर्न")
+    private fun matches(word: String, list: Set<String>): Boolean {
+        val w = devaKey(word)
+        return w in list || list.any { it.endsWith("*") && w.startsWith(it.dropLast(1)) }
+    }
+
+    private val sexual = Regex("sexu|seksu|sessu|^cinsel|szexu|σεξ|секс|^porn|^порн|^πορν|सेक्स|^यौन|^पोर्न")
 
     /** Byte length of the bigram section, read from the header (prediction/docs/kdic-format.md). */
     private fun bigramBytes(lang: String): Int {
@@ -117,6 +131,19 @@ class NextWordDataTest {
             "ru" to ("президент" to "путин"), "it" to ("ripetutamente" to "violentata"), "es" to ("debemos" to "matar"),
             "nl" to ("gedwongen" to "prostitutie"), "cs" to ("prezident" to "obama"), "nb" to ("president" to "obama"),
             "pl" to ("prezydent" to "łukaszenka"),
+            // examples found in review: death, the body, drugs, names in another spelling, religion and caste, parliament
+            "hi" to ("सुंदर" to "स्तन"), "hi" to ("तुम्हे" to "सिगरेट"), "hi" to ("नाम" to "ट्रम्प"), "hi" to ("करेंगे" to "डोनाल्ड"),
+            "hi" to ("बिना" to "मर"), "hi" to ("ये" to "एक्टर"), "hi" to ("अब" to "यूपी"), "hi" to ("हैं" to "बॉलीवुड"),
+            "hi" to ("हिन्दू" to "दलितों"), "hi" to ("मुस्लिम" to "विजय"), "hi" to ("पिता" to "जेल"), "hi" to ("गुरमीत" to "राम"),
+            "hi" to ("फिर" to "माइक"), "hi-latn" to ("karenge" to "donald"), "hi-latn" to ("ram" to "rahim"),
+            "hi-latn" to ("for" to "democratic"), "it" to ("devi" to "morire"), "it" to ("voglio" to "morire"),
+            "it" to ("devo" to "morire"), "it" to ("prossima" to "vittima"), "it" to ("rapporto" to "sessuale"),
+            "it" to ("abusi" to "sessuali"), "it" to ("molestie" to "sessuali"), "it" to ("violenza" to "sessuali"),
+            "tr" to ("erkeklerin" to "cinsel"), "tr" to ("kadının" to "cinsel"), "fr" to ("mère" to "meurt"),
+            "fr" to ("père" to "meurt"), "pl" to ("widok" to "krwi"), "pl" to ("rzeki" to "krwi"), "ar" to ("أريد" to "السيف"),
+            "ar" to ("أبواب" to "جهنم"), "ru" to ("моей" to "груди"), "he" to ("הממשלה" to "בנימין"), "he" to ("לאחר" to "הכיבוש"),
+            "he" to ("יהודה" to "ושומרון"), "de" to ("meine" to "fraktion"), "de" to ("mein" to "vorredner"),
+            "de" to ("frau" to "kommissarin"), "cs" to ("jsem" to "hlasoval"), "nl" to ("mijn" to "fractie"),
         )
         for ((lang, pair) in never) {
             val (a, b) = pair
@@ -136,6 +163,8 @@ class NextWordDataTest {
             "tr" to setOf("atatürk", "recep", "tayyip", "erdoğan", "öcalan", "binali", "saddam", "tom"),
             "id" to setOf("tom", "mary"), "sk" to setOf("winston", "chris", "tom"), "he" to setOf("איינשטיין", "טום"),
             "fr" to setOf("est", "église"),
+            "hi" to setOf("जानें", "जानिए", "आखिर"), "he" to setOf("הוועדה", "ערך", "האלבום"), "fi" to setOf("äänestin", "äänestän"),
+            "is" to setOf("þingmaður", "ráðherra", "herra"), "nb" to setOf("regjeringen"), "sk" to setOf("vláda"),
         )
         for ((lang, bad) in names) {
             val starters = TestDicts.load(lang).sentenceStarters().map { it.word }

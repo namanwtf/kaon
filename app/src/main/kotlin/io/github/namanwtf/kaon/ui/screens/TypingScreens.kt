@@ -78,6 +78,8 @@ fun TypingScreen(model: PrefsModel, onBack: () -> Unit) {
             RowDivider()
             PrefSwitchRow(model, R.string.ui_suggestions, KaonPrefs::suggestions, summary = R.string.ui_suggestions_summary)
             RowDivider()
+            PrefSwitchRow(model, R.string.ui_next_word_data, KaonPrefs::nextWordLanguageData, summary = R.string.ui_next_word_data_summary, enabled = model.read { suggestions })
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_double_space, KaonPrefs::doubleSpacePeriod, summary = R.string.ui_double_space_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_smart_punct, KaonPrefs::smartPunctuation, summary = R.string.ui_smart_punct_summary)
@@ -230,8 +232,6 @@ fun GesturesScreen(model: PrefsModel, onBack: () -> Unit) {
             PrefSwitchRow(model, R.string.ui_g_hints, KaonPrefs::gestureFlickUpHints, summary = R.string.ui_g_hints_summary, enabled = model.read { gestureFlickUp })
             RowDivider()
             PrefSwitchRow(model, R.string.ui_g_fill_keys, KaonPrefs::gestureFlickFillEveryKey, summary = R.string.ui_g_fill_keys_summary, enabled = model.read { gestureFlickUp })
-            RowDivider()
-            PrefSwitchRow(model, R.string.ui_g_follow_previous, KaonPrefs::gestureFlickFollowPrevious, summary = R.string.ui_g_follow_previous_summary, enabled = model.read { gestureFlickUp })
         }
         // The gesture that can delete by surprise is off by default. It and its undo sit in a group that can be folded away; the
         // group starts open (so nothing that existed is hidden) and remembers what the user chose. The order of the cards is the

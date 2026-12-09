@@ -117,6 +117,31 @@ PARLIAMENT = re.compile(r"europarl")
 PARLIAMENT_SHARE = 0.25
 # languages whose Common Voice text is counted only where a line ends like a sentence (Hindi: the rest are news headlines)
 SENTENCES_ONLY = {"hi": "।?!."}
+# languages whose questions that read like a news headline (headline_question) count for the word pairs but give no sentence
+# starter ("जानिए, कौन है ...?", "क्या भाजपा को मिलेगा फायदा?"): the keys at the start of a sentence are for the user's own
+# sentences
+HEADLINE_QUESTIONS = {"hi"}
+# Hindi: a question that ends with one of these words, or a word with one of these endings, ends with its verb (or a question
+# word) as a spoken question does; a headline ends with a noun ("... सगाई?", "... कांग्रेस?")
+HI_QUESTION_END_WORDS = set("है हैं था थी थे हो हूँ हूं क्या नहीं न ना कहाँ कहां कौन कब कैसे".split())
+HI_QUESTION_ENDINGS = ("गा", "गी", "गे", "ता", "ती", "ते", "या", "ये", "यी", "ई", "ए", "एं", "ें", "ीं", "ो", "ाओ", "ूं", "ूँ")
+HEADLINE_MARKS = re.compile(r"[:ः,\-–'‘’\"“”A-Za-z]|\.\.\.|^(जानिए|जानें|जाने|आखिर|आख़िर)")
+
+
+def headline_question(line, lang):
+    """A line of a HEADLINE_QUESTIONS language that is a question in the style of a news headline: it has a headline's
+    punctuation (a colon, comma, dash, quotes, "..."), Latin letters, starts like one, or its last word is not a verb."""
+    if lang not in HEADLINE_QUESTIONS:
+        return False
+    l = line.strip().rstrip("\"'”’ ")
+    if not l.endswith("?"):
+        return False
+    body = l[:-1].strip()
+    if HEADLINE_MARKS.search(body):
+        return True
+    words = body.split()
+    last = words[-1] if words else ""
+    return not (last in HI_QUESTION_END_WORDS or last.endswith(HI_QUESTION_ENDINGS))
 
 FIRSTS = 14000
 MIN_PAIR = 2
@@ -363,8 +388,9 @@ def count(lang, lines, cache=None):
         if lang != "hi-latn" and held_out_anywhere(n):
             continue
         used += 1
+        may_start = not headline_question(line, lang)
         for s in tokens_of(n, lang):
-            sents.append(s)
+            sents.append((s, may_start))
             unigrams.update(w for w, _, _ in s if w)
     vocab, firsts = dictionary_words(lang)
     pairs = collections.Counter()
@@ -376,12 +402,12 @@ def count(lang, lines, cache=None):
     det = collections.Counter()
     forms = collections.defaultdict(collections.Counter)
     dets = DETERMINERS.get(lang, set())
-    for s in sents:
+    for s, may_start in sents:
         if lang == "hi":
             s = [(visarga_colon(w, vocab), t, e) for w, t, e in s]
         words = [w for w, _, _ in s]
         # a sentence that starts with an elided word ("C'est") starts with the elision head, not with "est"
-        if words[0] in vocab and not s[0][2]:
+        if may_start and words[0] in vocab and not s[0][2]:
             starts[words[0]] += 1
         for a, b in zip(words, words[1:]):
             if a in firsts and b:
