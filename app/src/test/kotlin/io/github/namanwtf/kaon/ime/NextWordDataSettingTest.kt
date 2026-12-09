@@ -350,6 +350,42 @@ class NextWordDataSettingTest {
         held.release()
     }
 
+    /**
+     * The same while the engine built is another language's, of the field before (English): the setting changed while the
+     * next field's Hinglish engine is being built rebuilds Hinglish's, not English's.
+     */
+    @Test
+    fun theSettingChangedWhileTheNextLanguagesFlickEngineIsBuiltIsTakenUp() {
+        val store = PredictionTestSupport.store()
+        val reading = java.util.concurrent.CountDownLatch(1)
+        val gate = java.util.concurrent.CountDownLatch(1)
+        val src = CountingSource { reading.countDown(); gate.await(); pairsFile.inputStream() }
+        val held = KdicFlickPredictor(KdicDictionaries(src), store, io.github.namanwtf.kaon.gesture.NoFlickWords, loadOnCaller = false)
+        held.setNextWordData(false)
+        fun waitFor(r: SuggestionRequest, until: (List<io.github.namanwtf.kaon.gesture.FlickWord>) -> Boolean): List<io.github.namanwtf.kaon.gesture.FlickWord> {
+            val end = System.nanoTime() + 20_000_000_000L
+            var got = held.predict(r, emptyList())
+            while (!until(got) && System.nanoTime() < end) {
+                Thread.sleep(20)
+                got = held.predict(r, emptyList())
+            }
+            return got
+        }
+        val en = PredictionTestSupport.request("", previous = listOf("thank"), language = "en_qwerty")
+        held.prepare("en_qwerty")
+        assertTrue(waitFor(en) { it.isNotEmpty() }.isNotEmpty(), "English built first")
+        val shipped = KdicFlickPredictor(KdicDictionaries(PredictionTestSupport.source), store, io.github.namanwtf.kaon.gesture.NoFlickWords)
+        val r = PredictionTestSupport.request("", previous = listOf("mera"), language = "hi_latn_qwerty")
+        val expected = shipped.predict(r, emptyList())
+        assertTrue(expected.isNotEmpty())
+        held.prepare("hi_latn_qwerty")
+        assertTrue(reading.await(20, java.util.concurrent.TimeUnit.SECONDS), "the build reads the 0.1.16 pairs")
+        held.setNextWordData(true) // English is the engine built; Hinglish's is under way with the old value
+        gate.countDown()
+        assertEquals(expected, waitFor(r) { it == expected })
+        held.release()
+    }
+
     /** Flick up and the swipe context read the same pairs as the strip: off, Hinglish's of 0.1.16. */
     @Test
     fun hinglishFlickKeysAndSwipeContextOffAreThoseOf0116() {

@@ -618,14 +618,17 @@ def names_elsewhere():
         for lang in sorted(fetch_ngrams.LANGS):
             if lang in ("de", "hi", "hi-latn"):
                 continue
-            for w, (_, cap, mid, _) in fetch_ngrams.read_table(lang).casing.items():
-                if cap >= PROPER_SHARE * mid:
+            for w, c in fetch_ngrams.read_table(lang).casing.items():
+                if c[1] >= PROPER_SHARE * c[2]:
                     _names_elsewhere.setdefault(w, set()).add(lang)
     return _names_elsewhere
 
 
 # After a name, a word the text capitalises in the middle of a sentence at least SURNAME_SHARE of the time is not offered: it
-# is nearly always the rest of a person's name ("Hans" -> "Eichel", where German capitalises every noun).
+# is nearly always the rest of a person's name ("Hans" -> "Eichel", where German capitalises every noun). The name here is
+# the wider test of may_be_first_name: in German the numbers and numerals are not counted as determiners and no share
+# written small is asked, since a first name now and then follows one ("der zweite Uwe", "zwei Jochen") or is written small
+# in another word, and a surname after it would be offered.
 SURNAME_SHARE = 0.5
 
 
@@ -635,18 +638,30 @@ def capitalised(casing, w, share):
 
 
 def proper_noun(lang, casing, w):
+    """Whether [w] is taken for a name: never a next word or starter (see above)."""
+    return _name(lang, casing, w, numbers=True)
+
+
+def may_be_first_name(lang, casing, w):
+    """Whether a surname may follow [w] (SURNAME_SHARE): proper_noun, wider in German."""
+    return _name(lang, casing, w, numbers=False)
+
+
+def _name(lang, casing, w, numbers):
     c = casing.get(w)
     if not c:
         return False
-    _, cap, mid, det = c
+    cap, mid = c[1], c[2]
+    if lang != "de":
+        return cap >= PROPER_SHARE * mid
+    det = c[3] if numbers else c[3] - c[4]
     n = len(names_elsewhere().get(w, set()) - {lang})
-    if lang == "de":
-        if cap < NAME_SHARE_DE * mid:
-            return False
-        if det < NAME_DET_DE * mid:
-            return True
-        return cap >= NAME_SHARE_ELSEWHERE_DE * mid and any(n >= k and det < s * mid for k, s in NAME_DET_ELSEWHERE_DE)
-    return cap >= PROPER_SHARE * mid
+    if cap < NAME_SHARE_DE * mid:
+        return False
+    if det < NAME_DET_DE * mid:
+        return True
+    small_ok = cap >= NAME_SHARE_ELSEWHERE_DE * mid or not numbers
+    return small_ok and any(n >= k and det < s * mid for k, s in NAME_DET_ELSEWHERE_DE)
 
 
 # The words of a CASED_LANGS table capitalised in at least CASED_SHARE of CASED_MIN or more occurrences in the middle of a
@@ -663,6 +678,37 @@ STARTER_MIN_SHARE = 0.002
 
 # see corpus_bigrams: a word among this many of the language's most frequent ones is never treated as another language's slur
 OWN_COMMON = 1000
+
+# English function words: in another language's table one is never a next word unless it is a word of that language too,
+# that is wordfreq counts it there no more than ENGLISH_GAP (zipf) below its English frequency (Dutch "of", Italian "a",
+# French "or", Polish "to", German "was"). The texts quote English titles and names ("Zeitung The", "Museum of", "titulado
+# The"), which would put "the" on the T key after a German noun; their being among a language's OWN_COMMON most frequent
+# words says nothing (wordfreq's German counts "the" among its 250 most frequent). English words with a meaning of their own
+# are left alone ("Social Media", "Open Source").
+ENGLISH_GAP = 1.5
+ENGLISH_FUNCTION = frozenset(
+    "the a an and or but nor of to in on at by for from with without into onto over under about as than then so if not no "
+    "is are was were be been being am do does did have has had will would can could shall should may might must "
+    "i you he she it we they me him her us them my your his its our their this that these those who whom whose which what "
+    "when where why how there here all any some".split())
+# ... and the ones that are a rarer word of the language, which its own text pairs: Catalan "or" (gold, "bota d'or"), "all"
+# (garlic, "sopa d'all") and "so" (sound), French "over" ("pull-over"), Turkish "his" (feeling), Danish, Norwegian and
+# Swedish "is" (ice, "et stykke is"), Swedish "for" (went, "pojken for")
+ENGLISH_FUNCTION_OWN = {"ca": {"or", "all", "so"}, "fr": {"over"}, "tr": {"his"}, "da": {"is"}, "nb": {"is"},
+                        "sv": {"is", "for"}}
+
+
+def english_followers_dropped(lang):
+    """The ENGLISH_FUNCTION words that are not a word of [lang] (ENGLISH_GAP, ENGLISH_FUNCTION_OWN): never its next words."""
+    if lang == "en":
+        return frozenset()
+    import wordfreq
+
+    def own(w):
+        gap = wordfreq.zipf_frequency(w, "en", wordlist="best") - wordfreq.zipf_frequency(w, lang, wordlist="best")
+        return gap <= ENGLISH_GAP or w in ENGLISH_FUNCTION_OWN.get(lang, ())
+
+    return frozenset(w for w in ENGLISH_FUNCTION if not own(w))
 
 
 def offensive_anywhere():
@@ -734,8 +780,8 @@ def corpus_followers_ok(lang, entries, flags, casing):
 
 def corpus_bigrams(lang, entries, flags, cased=None):
     """Next-word table from the counts of openly licensed text (fetch_ngrams.py). Both words must be in the dictionary and
-    not offensive, the next word one corpus_followers_ok allows and the pair one visible_rules allows, and after a name
-    (proper_noun) not a word capitalised SURNAME_SHARE of the time. Empty when the language has no counts. The words a
+    not offensive, the next word one corpus_followers_ok allows, not an English function word (ENGLISH_FUNCTION) and the
+    pair one visible_rules allows, and after a name (may_be_first_name) not a word capitalised SURNAME_SHARE of the time. Empty when the language has no counts. The words a
     CASED_LANGS table offers get their usual capital in [cased]."""
     import fetch_ngrams
 
@@ -745,13 +791,14 @@ def corpus_bigrams(lang, entries, flags, cased=None):
     follower_ok, ranked = corpus_followers_ok(lang, entries, flags, t.casing)
     first_ok, pair_ok, starter_ok = visible_rules(lang, ranked, t.everyday)
     firsts = set(ranked[:CORPUS_FIRSTS])
+    english = english_followers_dropped(lang)
     probs = corpus_probabilities(lang, t)
     table = {}
     for a, d in probs.items():
         if a not in firsts or not first_ok(a):
             continue
-        name = proper_noun(lang, t.casing, a)
-        kept = sorted(((b, p) for b, p in d.items() if b in follower_ok and b != a and pair_ok(a, b)
+        name = may_be_first_name(lang, t.casing, a)
+        kept = sorted(((b, p) for b, p in d.items() if b in follower_ok and b != a and b not in english and pair_ok(a, b)
                        and not (name and capitalised(t.casing, b, SURNAME_SHARE))),
                       key=lambda t: (-t[1], t[0]))
         if not kept:

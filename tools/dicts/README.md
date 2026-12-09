@@ -130,7 +130,14 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
      `a>b`: b is never offered after a but may follow other words ("ayodhya>vivad", "lance>flammes", "dritten>reich").
      After a name, a word the text capitalises in the middle of a sentence half the time or more is not offered either
      (`SURNAME_SHARE`): it is nearly always the rest of the name ("Hans" -> "Eichel", "Georg" -> "Elser"; German nouns are
-     capitalised, so no German noun follows a first name).
+     capitalised, so no German noun follows a first name). In German the name here is the wider test of
+     `may_be_first_name`, with articles only (a first name now and then follows a number: "der zweite Uwe", "zwei Jochen").
+   * **English function words only where they are the language's own** (`ENGLISH_FUNCTION`): the texts quote English titles
+     and names ("Zeitung The", "Museum of", "titulado The"), so in every table but English's, "the", "of", "and", "you" and
+     the other articles, pronouns, prepositions, conjunctions and auxiliaries are never a next word unless wordfreq counts
+     the word in that language no more than 1.5 zipf below English (`ENGLISH_GAP`: Dutch "of", Italian "a", French "or",
+     German "was") or `ENGLISH_FUNCTION_OWN` names it (Catalan "or", Turkish "his", Swedish "is"). English words with a
+     meaning of their own stay ("Social Media", "Open Source").
    * **Sensitive words keep to their own corner** (`curated/sensitive_langs.txt`, CC0, written for Kaon; `visible_rules`):
      per language, *harm* words (death, injury, weapons, crime, courts, the intimate body) and *identity* words (religion,
      ethnic group, conflict nationality, party; for every language the terror groups: qaeda, kaida, kayda, taliban, isis,

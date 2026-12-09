@@ -76,8 +76,10 @@ class FetchNgramsTest(unittest.TestCase):
         self.assertIn("^\tx\t5\t0", rows)
 
     def test_casing_rows_are_written_and_read_back(self):
-        rows = fn.table(collections.Counter(), collections.Counter(), collections.Counter(), casing={"merkel": ("Merkel", 40, 41, 1)})
-        self.assertIn("=\tMerkel\t40\t41\t1", rows)
+        rows = fn.table(collections.Counter(), collections.Counter(), collections.Counter(),
+                        casing={"merkel": ("Merkel", 40, 41, 1, 0), "wochen": ("Wochen", 50, 50, 40, 30)})
+        self.assertIn("=\tMerkel\t40\t41\t1", rows)  # no numbers before it: no num column
+        self.assertIn("=\tWochen\t50\t50\t40\t30", rows)
 
     def test_count_records_casing_skips_elided_starters_and_bench_sentences(self):
         vocab = {w: 200 for w in "le chat est noir c paris aime il".split()}
@@ -94,7 +96,7 @@ class FetchNgramsTest(unittest.TestCase):
         self.assertEqual(used, 3)  # the bench sentence (in any case or punctuation, alone or in a longer line) and the near-duplicate are not counted
         self.assertEqual(starts, collections.Counter({"il": 1, "le": 1}))  # "est" of "C'est" does not start a sentence
         self.assertEqual(pairs["aime\tparis"], 2)
-        self.assertEqual(casing["paris"], ("Paris", 3, 3, 0))
+        self.assertEqual(casing["paris"], ("Paris", 3, 3, 0, 0))
         self.assertNotIn("chat", casing)
 
     def test_german_counts_a_number_or_numeral_before_a_noun_as_a_determiner(self):
@@ -111,11 +113,11 @@ class FetchNgramsTest(unittest.TestCase):
             casing = fn.count("de", lines)[7]
         finally:
             fn.dictionary_words, fn.excluded_sentences, fn.held_out_anywhere = real
-        self.assertEqual(casing["wochen"], ("Wochen", 5, 5, 3))  # after a number, not after "vor"
-        self.assertEqual(casing["monate"], ("Monate", 3, 3, 3))
-        self.assertEqual(casing["lebensjahr"], ("Lebensjahr", 3, 3, 3))
-        self.assertEqual(casing["erachtens"], ("Erachtens", 3, 3, 3))
-        self.assertEqual(casing["hans"], ("Hans", 3, 3, 0))
+        self.assertEqual(casing["wochen"], ("Wochen", 5, 5, 3, 3))  # after a number, not after "vor"
+        self.assertEqual(casing["monate"], ("Monate", 3, 3, 3, 3))
+        self.assertEqual(casing["lebensjahr"], ("Lebensjahr", 3, 3, 3, 3))
+        self.assertEqual(casing["erachtens"], ("Erachtens", 3, 3, 3, 0))  # after a determiner, not a number
+        self.assertEqual(casing["hans"], ("Hans", 3, 3, 0, 0))
 
     def test_a_german_name_is_rarely_after_a_determiner_and_all_but_never_written_small(self):
         import build_dicts
@@ -124,17 +126,39 @@ class FetchNgramsTest(unittest.TestCase):
         try:
             five = {"en", "fr", "es", "it", "nl"}
             build_dicts.names_elsewhere = lambda: {"gold": five, "ludwig": five, "hans": five, "stahl": {"en", "fr", "nl"}}
-            casing = {"wochen": ("Wochen", 1750, 1750, 1484), "hans": ("Hans", 1662, 1662, 95),
-                      "ludwig": ("Ludwig", 1255, 1255, 173), "gold": ("Gold", 1123, 1199, 141),
-                      "stahl": ("Stahl", 384, 394, 30), "hälfte": ("Hälfte", 49, 100, 0)}
+            casing = {"wochen": ("Wochen", 1750, 1750, 1484, 1464), "hans": ("Hans", 1662, 1662, 95, 0),
+                      "ludwig": ("Ludwig", 1255, 1255, 173, 0), "gold": ("Gold", 1123, 1199, 141, 40),
+                      "stahl": ("Stahl", 384, 394, 30, 0), "hälfte": ("Hälfte", 49, 100, 0, 0),
+                      "uwe": ("Uwe", 144, 144, 5, 1), "jochen": ("Jochen", 138, 138, 40, 39)}
             self.assertFalse(build_dicts.proper_noun("de", casing, "wochen"))  # after a determiner or number most of the time
             self.assertTrue(build_dicts.proper_noun("de", casing, "hans"))
             self.assertTrue(build_dicts.proper_noun("de", casing, "ludwig"))  # a name elsewhere, never written small
             self.assertFalse(build_dicts.proper_noun("de", casing, "gold"))  # a name elsewhere, but written small at times
             self.assertFalse(build_dicts.proper_noun("de", casing, "stahl"))
             self.assertFalse(build_dicts.proper_noun("de", casing, "hälfte"))
+            # a surname may still follow a first name that now and then follows a number ("der zweite Uwe", "zwei Jochen")
+            self.assertFalse(build_dicts.proper_noun("de", casing, "uwe") or build_dicts.proper_noun("de", casing, "jochen"))
+            self.assertTrue(build_dicts.may_be_first_name("de", casing, "uwe") and build_dicts.may_be_first_name("de", casing, "jochen"))
+            self.assertTrue(build_dicts.may_be_first_name("de", casing, "gold"))  # written small at times: no matter here
         finally:
             build_dicts.names_elsewhere = real
+
+    def test_english_function_words_follow_only_where_they_are_words_of_the_language(self):
+        import build_dicts
+
+        self.assertEqual(build_dicts.english_followers_dropped("en"), frozenset())
+        de = build_dicts.english_followers_dropped("de")
+        self.assertTrue({"the", "of", "and", "you", "for"} <= de)  # "Zeitung The", "Museum of"
+        self.assertFalse({"in", "was", "so", "an"} & de)  # German words too
+        self.assertFalse({"of", "is", "was", "we"} & build_dicts.english_followers_dropped("nl"))
+        self.assertFalse({"a", "in", "no"} & build_dicts.english_followers_dropped("it"))
+        self.assertFalse({"a", "no", "me", "has"} & build_dicts.english_followers_dropped("es"))
+        self.assertFalse({"a", "or", "as", "on", "over"} & build_dicts.english_followers_dropped("fr"))
+        self.assertFalse({"i", "to", "do", "by"} & build_dicts.english_followers_dropped("pl"))
+        self.assertFalse({"his", "her"} & build_dicts.english_followers_dropped("tr"))
+        self.assertFalse({"or", "all", "so"} & build_dicts.english_followers_dropped("ca"))
+        self.assertFalse({"is", "for"} & build_dicts.english_followers_dropped("sv"))
+        self.assertIn("the", build_dicts.english_followers_dropped("fr"))
 
     def test_a_colon_typed_as_a_visarga_is_the_word_before_it(self):
         vocab = {"दिल्ली": 200, "अतः": 150, "अत": 10}

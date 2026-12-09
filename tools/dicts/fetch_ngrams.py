@@ -38,10 +38,11 @@ Output, ngrams/<lang>.tsv.gz, one record per line, tab-separated:
     ^ <TAB> word <TAB> count              a sentence starter
     word <TAB> * <TAB> count              how often the word was followed by any word (the denominator of its pairs)
     ^ <TAB> * <TAB> count                 how many sentences were counted (the denominator of the starters)
-    = <TAB> Form <TAB> cap <TAB> mid <TAB> det
+    = <TAB> Form <TAB> cap <TAB> mid <TAB> det [<TAB> num]
                                           casing: of the mid sentences occurrences (mid) of the word lower(Form), cap were
                                           capitalised, most often as Form; det of them came right after an article or
-                                          determiner, number or numeral (German only, see DETERMINERS). Only words capitalised in at least
+                                          determiner, number or numeral, num of those after a number or numeral (German
+                                          only, see DETERMINERS and NUMBER_WORDS; num left out when 0). Only words capitalised in at least
                                           half of 3 or more occurrences; build_dicts.py uses it to keep names out of the
                                           tables and to give the words it offers their usual case.
 Only words of the language's shipped dictionary (app/src/main/assets/dicts/<lang>.kdic: its word list, which does not depend
@@ -182,18 +183,20 @@ EXTRA_SHARE = 0.01
 MIN_TOTAL = 3
 STARTERS = 60
 CASE_MIN = 3  # occurrences mid sentence before a word's casing is written
-# German: words after these are nouns rather than names (names rarely take an article, a number or a numeral: "drei
-# Wochen", "10 Minuten", "im sechsten Lebensjahr", "meines Erachtens"); a number is the gap "" it leaves in the sentence
-# (sentences_of)
+# German: words after these are nouns rather than names (names rarely take an article: "die Stadt", never "die Merkel")
 DETERMINERS = {"de": set("der die das den dem des ein eine einen einem einer eines im am zum zur vom beim ins ans "
                          "diese dieser diesem diesen dieses jede jeder jedem jeden jedes kein keine keinen keinem keiner "
                          "mein meine meinen meinem meiner dein deine sein seine seinen seinem seiner ihr ihre ihren ihrem "
                          "ihrer unser unsere unseren unserem unserer euer eure welche welcher welches alle viele "
-                         "meines deines seines ihres unseres eures zwei drei vier fünf sechs sieben acht neun zehn elf "
-                         "zwölf zwanzig dreißig vierzig fünfzig hundert tausend beide beiden mehrere mehreren einige "
-                         "einigen wenige wenigen paar vielen etliche etlichen".split())
-               | {o + e for o in "erst zweit dritt viert fünft sechst siebt acht neunt zehnt elft zwölft letzt".split()
-                  for e in ("e", "en", "er", "em", "es")} | {""}}
+                         "meines deines seines ihres unseres eures".split())}
+# German: nor a number, a numeral or an ordinal ("drei Wochen", "10 Minuten", "im sechsten Lebensjahr"); a number is the gap
+# "" it leaves in the sentence (sentences_of). Counted apart (the num of the casing rows): a first name now and then follows
+# one ("der zweite Uwe"), so the surname test of build_dicts.py leaves them out
+NUMBER_WORDS = {"de": set("zwei drei vier fünf sechs sieben acht neun zehn elf zwölf zwanzig dreißig vierzig fünfzig "
+                          "hundert tausend beide beiden mehrere mehreren einige einigen wenige wenigen paar vielen etliche "
+                          "etlichen".split())
+                | {o + e for o in "erst zweit dritt viert fünft sechst siebt acht neunt zehnt elft zwölft letzt".split()
+                   for e in ("e", "en", "er", "em", "es")} | {""}}
 MIN_SENTENCES = 2000  # a language with fewer counted sentences gets no table (too little text to say what comes next)
 BUCKETS = 20
 HELDOUT, TUNE = 0, 1
@@ -453,8 +456,10 @@ def count(lang, lines, cache=None):
     mid = collections.Counter()
     cap = collections.Counter()
     det = collections.Counter()
+    num = collections.Counter()
     forms = collections.defaultdict(collections.Counter)
-    dets = DETERMINERS.get(lang, set())
+    numbers = NUMBER_WORDS.get(lang, set())
+    dets = DETERMINERS.get(lang, set()) | numbers
     for s, may_start, formal in sents:
         if lang == "hi":
             s = [(visarga_colon(w, vocab), t, e) for w, t, e in s]
@@ -479,17 +484,19 @@ def count(lang, lines, cache=None):
                         mid[w] += 1
                         if words[i - 1] in dets:
                             det[w] += 1
+                            num[w] += words[i - 1] in numbers
                     continue
                 mid[w] += 1
                 cap[w] += 1
                 forms[w][t] += 1
                 if words[i - 1] in dets:
                     det[w] += 1
+                    num[w] += words[i - 1] in numbers
     casing = {}
     for w, c in cap.items():
         if mid[w] >= CASE_MIN and 2 * c >= mid[w]:
             form = sorted(forms[w].items(), key=lambda t: (-t[1], t[0]))[0][0]
-            casing[w] = (form, c, mid[w], det[w])
+            casing[w] = (form, c, mid[w], det[w], num[w])
     return used, len(sents), unigrams, vocab, pairs, totals, starts, casing, everyday
 
 
@@ -524,8 +531,8 @@ def table(pairs, totals, starts, n_sentences=0, casing=None, everyday=None):
     for w, c in sorted(starts.items(), key=lambda t: (-t[1], t[0]))[:STARTERS]:
         rows.append("^\t%s\t%d\t%d" % (w, c, everyday.get("^\t" + w, 0)))
     for w in sorted(casing or {}):
-        form, c, m, d = casing[w]
-        rows.append("=\t%s\t%d\t%d\t%d" % (form, c, m, d))
+        form, c, m, d, n = casing[w]
+        rows.append("=\t%s\t%d\t%d\t%d" % (form, c, m, d) + ("\t%d" % n if n else ""))
     return rows
 
 
@@ -539,7 +546,7 @@ def write_gz(path, rows):
 
 class Table:
     """A read ngrams/<lang>.tsv.gz: pairs {a: [(b, count)]}, totals {a: n}, starts [(w, count)], sentences (the starters'
-    denominator), casing {word: (form, cap, mid, det)} and everyday {(a, b): count in everyday text} (a = "^": a starter);
+    denominator), casing {word: (form, cap, mid, det, num)} and everyday {(a, b): count in everyday text} (a = "^": a starter);
     empty if there is none."""
 
     def __init__(self):
@@ -561,7 +568,8 @@ def read_table(lang):
             parts = line.rstrip("\n").split("\t")
             a, b = parts[0], parts[1]
             if a == "=":
-                t.casing[b.lower() if lang != "tr" else lower(b, lang)] = (b, int(parts[2]), int(parts[3]), int(parts[4]))
+                t.casing[b.lower() if lang != "tr" else lower(b, lang)] = (b, int(parts[2]), int(parts[3]), int(parts[4]),
+                                                                          int(parts[5]) if len(parts) > 5 else 0)
             elif a == "^" and b == "*":
                 t.sentences = int(parts[2])
             elif a == "^":

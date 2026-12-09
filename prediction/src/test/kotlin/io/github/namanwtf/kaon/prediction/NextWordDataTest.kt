@@ -118,6 +118,28 @@ class NextWordDataTest {
         }
     }
 
+    /**
+     * English titles and names quoted in the texts ("Zeitung The", "Museum of", "titulado The") give no English function word
+     * as a next word in another language's table, while a word of the language spelt the same stays (build_dicts.py,
+     * ENGLISH_FUNCTION).
+     */
+    @Test fun englishFunctionWordsFollowOnlyInTheirOwnLanguage() {
+        for (lang in counted() - setOf("en", "hi-latn")) { // Hinglish mixes in English words of its own
+            val d = TestDicts.load(lang)
+            for (a in d.words()) {
+                val bad = d.followersOf(a).map { it.word }.filter { it == "the" || it == "you" || it == "with" }
+                assertTrue(bad.isEmpty(), "$lang: $bad after $a")
+            }
+        }
+        fun follows(lang: String, a: String, b: String) =
+            assertTrue(TestDicts.load(lang).followersOf(a).any { it.word == b }, "$lang: $b after $a: ${TestDicts.load(lang).followersOf(a).map { it.word }}")
+        assertTrue(TestDicts.load("de").followersOf("zeitung").none { it.word == "the" })
+        follows("nl", "afvragen", "of") // Dutch "of" ("whether")
+        follows("fr", "tu", "as")
+        follows("it", "grazie", "a")
+        follows("is", "of", "lengi") // Icelandic "of" ("too")
+    }
+
     @Test fun commonPairsAreThere() {
         fun follows(lang: String, a: String, b: String) =
             assertTrue(TestDicts.load(lang).followersOf(a).any { it.word == b }, "$lang: $b after $a: ${TestDicts.load(lang).followersOf(a).map { it.word }}")

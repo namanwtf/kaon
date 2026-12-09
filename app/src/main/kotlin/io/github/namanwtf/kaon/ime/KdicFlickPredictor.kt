@@ -92,9 +92,10 @@ class KdicFlickPredictor(
         val was = nextWordData
         nextWordData = on
         if (on == was) return
-        // the engine built, or the one being built (the keyboard prepares a field's language before it reads the settings):
-        // a build already running uses the old value, so another is queued after it
-        val lang = built?.language ?: preparedLanguage ?: return
+        // the language last prepared, whose engine may still be being built with the old value (the keyboard prepares a
+        // field's language before it reads the settings; the engine built may be another language's, of the field before),
+        // else the one built: another build is queued after any running one
+        val lang = preparedLanguage ?: built?.language ?: return
         if (lang in KdicDictionaries.OLDER_PAIRS) prepare(lang)
     }
 
