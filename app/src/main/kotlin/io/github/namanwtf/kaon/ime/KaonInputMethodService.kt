@@ -53,7 +53,7 @@ import io.github.namanwtf.kaon.keyboard.KeyboardSession
 import io.github.namanwtf.kaon.keyboard.KeyboardView
 import io.github.namanwtf.kaon.keyboard.LayerKind
 import io.github.namanwtf.kaon.keyboard.KeyType
-import io.github.namanwtf.kaon.keyboard.ToolbarItem
+import io.github.namanwtf.kaon.keyboard.EditingPanelView
 import io.github.namanwtf.kaon.keyboard.emoji.AssetEmojiSource
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiCategory
 import io.github.namanwtf.kaon.keyboard.emoji.EmojiController
@@ -120,6 +120,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var panel: EmojiPanelView? = null
     private lateinit var emoji: EmojiController
 
+    /** Undo and redo, the toolbar's buttons, the editing keys and selecting with the trackpad (see [EditingTools]). */
+    private lateinit var editing: EditingTools
+    private var editPanel: EditingPanelView? = null
+
     private var profile: InputProfile = InputProfile.NONE
     private var theme: KeyboardTheme? = null
 
@@ -140,6 +144,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onCreate() {
         super.onCreate()
         prefs = KaonPrefs.from(this)
+        prefs.migrate() // settings stored by an older version, brought up to date once
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
@@ -176,6 +181,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             { Triple(Build.VERSION.SDK_INT, Build.FINGERPRINT, EmojiSupport.fontStamp()) },
         )
         emoji = EmojiController(emojiRepo, EmojiStore.from(this), EmojiHost())
+        editing = EditingTools(this, logic, prefs, EditingHost())
         val touchStore = TouchModelStore.get(this).also { it.load() }
         touch = TouchKeys(touchStore.model, ready = { touchStore.loaded }, onLearned = touchStore::changed)
         // where the letters of the word being typed were tapped, for spatial auto-correct (memory only, one word at a time)
@@ -252,9 +258,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         pv.tonesAvailable = { emoji.data?.hasTones(it) == true }
         pv.toneText = { e, t -> emoji.data?.textFor(e, t) ?: e.text }
         pv.visibility = View.GONE
+        val ep = EditingPanelView(this)
+        ep.sizeSource = kv
+        ep.listener = EditingPanelView.Listener { key, repeat -> dictation.onUserTyped(); editing.onEditKey(key, repeat); refreshUndo() }
+        ep.feedback = { kv.feedback.keyDown(ep, KeyType.TEXT) }
+        ep.visibility = View.GONE
         kv.themeObserver = { t ->
             sv.setTheme(t)
             pv.setTheme(t)
+            ep.setTheme(t)
             container?.let { BackdropDrawable.applyTo(it, t) }
         }
 
@@ -269,6 +281,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             addView(kv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // the emoji panel takes the keys' place while it is open (see renderEmoji)
             addView(pv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            // and so do the editing keys (see renderEditing)
+            addView(ep, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // the microphone stops with the screen, and nothing is written while nobody looks
             onScreenOff = { dictation.cancel() }
         }
@@ -288,6 +302,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView = kv
         strip = sv
         panel = pv
+        editPanel = ep
         shownSections = null
         toolbarApplied = false
         sv.toolbarOpen = toolbarOpen
@@ -298,6 +313,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // a dictation that is running or has failed is shown on the new mic key and strip as well
         renderDictation(dictation.ui)
         renderEmoji()
+        renderEditing()
         showEmojiSuggestions(emoji.suggestions)
         refreshUndo()
         showClip() // a fold or unfold keeps the copied-text chip that was on the old strip
@@ -331,7 +347,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // A rotation, fold or unfold makes the system rebuild the keyboard window and start the input view again with
         // restarting = false, although nothing about the field changed: that is a restart, not a new field.
         val field = Triple(info?.inputType ?: 0, info?.fieldId ?: 0, info?.packageName)
-        val restart = restarting || (configRestartPending && field == lastField)
+        val configRestart = configRestartPending && field == lastField
+        val restart = restarting || configRestart
         configRestartPending = false
         inputViewStarted = true
         if (!restart) {
@@ -353,9 +370,16 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         KaonPrediction.learnedData(this).retryHeld()
         val ic = currentInputConnection
         logic.startInput(
-            ic?.let {
-                InputConnectionEditor.forField(it, info?.inputType ?: 0, info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1, freshInfo)
-            },
+            editing.wrap(
+                ic?.let {
+                    InputConnectionEditor.forField(it, info?.inputType ?: 0, info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1, freshInfo)
+                },
+                profile,
+                sameField = restart && field == lastField,
+                // only the window rebuilt over the same field keeps the undo history: an app that restarts its input may be
+                // a new field behind the same id (a web page's fields share one view)
+                keepHistory = configRestart,
+            ),
             profile,
         )
         // a new field is a new place to write: a dictation of the old one must not land here. A restart in the same field
@@ -371,6 +395,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         applySettings(animateTheme = false) // ends in logic.refresh()
         refreshLayout()
         renderEmoji()
+        renderEditing()
         refreshUndo()
         swipe.invalidate()
         updateSwipe()
@@ -408,6 +433,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         keyboardView?.cancelTouches()
         dictation.cancel() // never record while the keyboard is not on screen
         hideClip() // the copied text is not kept while the keyboard is hidden
+        editing.hidden() // nor the undo history
         swipe.hide()
         // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
         // otherwise read them again) until the system says it needs the memory, see onTrimMemory
@@ -438,6 +464,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         logic.onSelectionUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        editing.onSelection(newSelStart, newSelEnd)
         refreshUndo()
     }
 
@@ -479,6 +506,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             it.oneHanded = kv.oneHanded
             it.splitMode = SplitMode.fromId(prefs.splitKeyboard)
         }
+        // the editing keys follow the keyboard's shape (one-handed switched from their own toolbar while they are open)
+        editPanel?.takeIf { it.visibility == View.VISIBLE }?.requestLayout()
         kv.splitRepeatMiddle = prefs.splitRepeatMiddle
         kv.splitGap = SplitGap.fromId(prefs.splitGap)
         swallow { kv.feedback.refreshSystemSettings() }
@@ -501,6 +530,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.doubleSpacePeriod = prefs.doubleSpacePeriod
         c.smartPunctuation = prefs.smartPunctuation
         c.incognitoForce = prefs.incognitoForce
+        editing.settingsChanged() // the undo history stops where it is no longer wanted (incognito, no Undo on the toolbar)
         personal.enabled = prefs.learnPersonal
         // emoji suggested for what is typed: needs suggestions on, and is told nothing in password, incognito and similar fields (see InputLogic)
         c.emojiContext = prefs.suggestEmoji && prefs.suggestions
@@ -630,7 +660,12 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         emoji.languageChanged()
         val ic = currentInputConnection
         // the same field goes on: a half-typed personal detail is not counted as a use (only leaving the field or its action is)
-        logic.startInput(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile, sameField = true)
+        // the undo history goes on too: the field, and where its caret is, are the same
+        logic.startInput(
+            editing.wrap(ic?.let { InputConnectionEditor(it, currentInputEditorInfo?.inputType ?: 0) }, profile, sameField = true, samePosition = true),
+            profile,
+            sameField = true,
+        )
         keyboardView?.resetShift()
         refreshLayout()
         applyToolbar()
@@ -868,6 +903,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onEmojiKey() {
         toolbarOpen = false
         strip?.toolbarOpen = false
+        editing.closePanel()
         if (emoji.mode == EmojiController.Mode.CLOSED) emoji.openPanel() else emoji.closeAll()
     }
 
@@ -988,14 +1024,22 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         override fun onTrackpadStart() {
             touch.onDelete() // the cursor goes elsewhere, perhaps to fix a word: what was just typed is not learned
+            editing.trackpadStart()
             if (!searching) logic.beginCursorBurst()
         }
 
         override fun onTrackpadMove(columns: Int, rows: Int) {
-            if (!searching) logic.moveCursor(columns, rows)
+            if (!searching && !editing.trackpadMove(columns, rows)) logic.moveCursor(columns, rows)
         }
 
+        override fun onTrackpadSelect() {
+            if (!searching) editing.trackpadSelect()
+        }
+
+        override fun trackpadSelectAllowed(): Boolean = !searching
+
         override fun onTrackpadEnd() {
+            editing.trackpadEnd()
             if (!searching) logic.endCursorBurst()
             refreshUndo()
         }
@@ -1030,25 +1074,57 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // (and the letters page: the symbols pages keep their strip as it was)
         val want = prefs.toolbarButton && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT && !profile.isPassword &&
             session.layer == LayerKind.LETTERS
-        if (want == toolbarApplied) return
+        if (want == toolbarApplied) {
+            // the same toolbar: its buttons may still have changed (the settings) or show another state
+            if (want) sv.toolbarItems = editing.toolbarItems()
+            return
+        }
         toolbarApplied = want
-        sv.toolbarItems = if (want) listOf(
-            ToolbarItem(TOOLBAR_EMOJI, getString(R.string.toolbar_emoji), R.drawable.ic_tb_emoji),
-            ToolbarItem(TOOLBAR_SETTINGS, getString(R.string.toolbar_settings), R.drawable.ic_tb_settings),
-        ) else emptyList()
+        // the buttons: those of 0.1.13 (Emoji, Settings) or the user's choice (see EditingTools)
+        sv.toolbarItems = if (want) editing.toolbarItems() else emptyList()
         if (!want) {
             toolbarOpen = false
             sv.toolbarOpen = false
+            editing.closePanel() // opened from the toolbar only
         }
     }
 
     private fun onToolbarItem(id: Int) {
-        when (id) {
-            TOOLBAR_EMOJI -> if (emoji.mode == EmojiController.Mode.CLOSED) emoji.openPanel() else emoji.closeAll()
-            TOOLBAR_SETTINGS -> openSettings()
-        }
+        if (editing.onToolbarItem(id)) return // undo, redo and the switches leave the toolbar open
         toolbarOpen = false
         strip?.toolbarOpen = false
+    }
+
+    /** What the toolbar's buttons show (undo possible, a switch flipped); nothing to do unless one of them can change. */
+    private fun refreshToolbar() {
+        if (toolbarApplied && editing.toolbarIsLive()) strip?.toolbarItems = editing.toolbarItems()
+    }
+
+    /** The editing keys in place of the letters while they are open (the emoji panel and they never show together). */
+    private fun renderEditing() {
+        val ep = editPanel ?: return
+        val kv = keyboardView ?: return
+        val on = editing.panelOpen
+        ep.selecting = editing.selectMode
+        ep.hasSelection = editing.hasSelection
+        ep.canUndo = logic.canUndo()
+        ep.canRedo = logic.canRedo()
+        if (on && emoji.mode != EmojiController.Mode.CLOSED) emoji.closeAll()
+        if (on == (ep.visibility == View.VISIBLE)) return
+        if (on) kv.cancelTouches()
+        ep.visibility = if (on) View.VISIBLE else View.GONE
+        kv.visibility = if (on || emoji.mode == EmojiController.Mode.PANEL) View.GONE else View.VISIBLE
+        if (on) ep.relayout()
+    }
+
+    private inner class EditingHost : EditingTools.Host {
+        override fun toggleEmoji() = if (emoji.mode == EmojiController.Mode.CLOSED) emoji.openPanel() else emoji.closeAll()
+        override fun openSettings() = this@KaonInputMethodService.openSettings()
+        override fun editingChanged() = renderEditing()
+        override fun toolbarChanged() {
+            refreshToolbar()
+            renderEditing()
+        }
     }
 
     /**
@@ -1094,8 +1170,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             else -> getString(R.string.emoji_loading)
         }
         if (panelOn) kv.cancelTouches()
+        if (panelOn) editing.closePanel()
         pv.visibility = if (panelOn) View.VISIBLE else View.GONE
-        kv.visibility = if (panelOn) View.GONE else View.VISIBLE
+        kv.visibility = if (panelOn || editing.panelOpen) View.GONE else View.VISIBLE
         strip?.setSearch(if (mode == EmojiController.Mode.SEARCH) emoji.searchState() else null)
         updateStrip()
         updateSwipe()
@@ -1104,6 +1181,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** Looks at what can be undone and shows, moves or removes the chip; one timer for the next change, and none while nothing is offered. */
     private fun refreshUndo() {
         if (clipOffer != null && logic.edits != clipEdits) hideClip() // something was typed: the offer is over
+        refreshToolbar()
+        if (editing.panelOpen) renderEditing()
         val sv = strip ?: return
         val now = SystemClock.uptimeMillis()
         val offer = if (inputViewStarted) logic.undoOffer() else null
@@ -1285,9 +1364,6 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
         /** How long the emoji data stays in memory after the keyboard hides (as for the swipe model). */
         const val EMOJI_GRACE_MS = 45_000L
-
-        private const val TOOLBAR_EMOJI = 1
-        private const val TOOLBAR_SETTINGS = 2
 
         /** How long after announcing a language to the system its answers are not read as a choice made in the picker. */
         private const val ANNOUNCE_WINDOW_MS = 1500L
