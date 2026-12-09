@@ -73,10 +73,79 @@ class MixedLanguagesGuardsTest {
         assertNull(provider.suggest(request("toh", listOf("sounds", "good"), shorthand = false)).firstOrNull { it.autoCorrect }?.text)
     }
 
+    /** German typed on its layout, as a person who writes German does: words and word pairs learned in it. */
+    private fun typeGerman() {
+        val text = "ich habe heute leider keine zeit aber morgen kann ich gerne mit dir in die stadt gehen"
+        provider.onInputStarted("de_qwertz", false)
+        repeat(2) {
+            var prev: String? = null
+            for (w in text.split(' ')) {
+                provider.suggest(request(w, listOfNotNull(prev), layout = "de_qwertz"))
+                provider.onWordCommitted(w, prev, "de_qwertz")
+                prev = w
+            }
+        }
+        provider.onInputStarted("en_qwerty", false)
+    }
+
+    @Test
+    fun germanJoinsTheMixOnlyOnceTheUserTypesIt() {
+        setup("en_qwerty", "de_qwertz")
+        // an English typist with the German layout switched on: as with the setting off ("habe" -> "have"), and German is not
+        // on the space bar
+        assertEquals("have", auto("habe", emptyList(), mix = false))
+        assertEquals("have", auto("habe", emptyList()))
+        assertEquals(emptyList(), provider.mixPartners("en_qwerty"))
+        // once they type German, it is typed at once with English: a German word is left alone
+        typeGerman()
+        assertEquals(listOf("de"), provider.mixPartners("en_qwerty"))
+        assertNull(auto("habe", emptyList()))
+        // with the setting off nothing changed
+        assertEquals("have", auto("habe", emptyList(), mix = false))
+    }
+
+    @Test
+    fun aWordOncePickedIsNoReasonToExpandShorthandOrToChangeAWordKeptAsTyped() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        // the user tapped "mujhe" and "tho" on the bar once: the engines boost those words and mark them as the user's
+        provider.suggest(request("mujhe", listOf("ok")))
+        provider.onSuggestionPicked("mujhe", "ok", "en_qwerty")
+        provider.suggest(request("tho", listOf("good")))
+        provider.onSuggestionPicked("tho", "good", "en_qwerty")
+        for (previous in listOf(emptyList(), listOf("ok"))) {
+            assertTrue(provider.suggest(request("mjhe", previous)).none { it.autoCorrect && it.text.lowercase() == "mujhe" }, "mjhe after $previous")
+        }
+        assertNull(auto("toh", listOf("sounds", "good")))
+    }
+
+    @Test
+    fun theLayoutsOwnKeptWordsFollowTheShorthandSetting() {
+        // Hinglish takes English's "-" entries ("lol", "omg"): on the English layout they are English's, and with the
+        // shorthand setting off they are corrected or not as with the setting of the mix off
+        setup("en_qwerty", "hi_latn_qwerty")
+        for (w in listOf("lol", "lmao", "lmfao", "rofl", "omg", "haha", "hahaha", "hehe", "xd", "lolz", "omgg")) {
+            val off = provider.suggest(request(w, listOf("that", "was"), mix = false, shorthand = false)).firstOrNull { it.autoCorrect }?.text
+            val on = provider.suggest(request(w, listOf("that", "was"), shorthand = false)).firstOrNull { it.autoCorrect }?.text
+            assertEquals(off, on, w)
+        }
+    }
+
+    @Test
+    fun forgettingADictionaryWordLeavesAnotherLanguagesCorrectionsIntoItAlone() {
+        setup("en_qwerty", "hi_latn_qwerty")
+        provider.suggest(request("the", emptyList()))
+        val hi = store.dictionary("hi-latn")
+        repeat(2) { hi.learnCorrection("thw", "the") }
+        assertEquals("the", hi.correctionFor("thw"))
+        provider.forgetWord("the", "en_qwerty")
+        assertEquals("the", hi.correctionFor("thw"), "Hinglish's own correction into \"the\" is kept")
+    }
+
     @Test
     fun theWordBeforeHelpsTellAnEnglishSlipFromAWordOfAnotherLanguage() {
         // "they were" is an English pair: "wege" and "werd" after "they" are slips of "were", not German "wegen", "werden"
         setup("en_qwerty", "de_qwertz")
+        typeGerman()
         assertEquals("were", auto("wege", listOf("that", "they")))
         assertEquals("were", auto("werd", listOf("because", "they")))
     }

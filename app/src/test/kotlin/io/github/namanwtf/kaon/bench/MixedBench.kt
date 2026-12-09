@@ -38,7 +38,13 @@ object MixedBench {
     val englishAlone: List<Setup> = listOf(
         Setup("en.kaon+hi", "English (Kaon text), Hinglish also on", "", "en_qwerty", "en-US", listOf("en_qwerty", "hi_latn_qwerty")),
         Setup("en.kaon+fr", "English (Kaon text), French also on", "", "en_qwerty", "en-US", listOf("en_qwerty", "fr_azerty")),
+        Setup("en.kaon+es", "English (Kaon text), Spanish also on", "", "en_qwerty", "en-US", listOf("en_qwerty", "es_qwerty")),
+        Setup("en.kaon+de", "English (Kaon text), German also on", "", "en_qwerty", "en-US", listOf("en_qwerty", "de_qwertz")),
+        Setup("en.kaon+it", "English (Kaon text), Italian also on", "", "en_qwerty", "en-US", listOf("en_qwerty", "it_qwerty")),
     )
+
+    /** The tuning with every language mixed from the start ([MixConfig.typedFirst] empty): as for a user who has typed German. */
+    val mixedFromTheStart: MixConfig = MixConfig(typedFirst = emptySet())
 
     /** English only, the Common Voice tuning split, with another language switched on: the cost of the mix, for tuning. */
     val englishTuning: List<Setup> = listOf(

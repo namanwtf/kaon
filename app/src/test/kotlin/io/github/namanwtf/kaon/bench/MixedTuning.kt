@@ -36,7 +36,7 @@ class MixedTuning {
 
     /** The fields of [g] that differ from the shipped tuning ("shipped" if none). */
     private fun label(g: MixConfig): String {
-        val shipped = MixConfig().toString().removePrefix("MixConfig(").removeSuffix(")").split(", ").toSet()
+        val shipped = MixedBench.mixedFromTheStart.toString().removePrefix("MixConfig(").removeSuffix(")").split(", ").toSet()
         return g.toString().removePrefix("MixConfig(").removeSuffix(")").split(", ").filter { it !in shipped }.joinToString(",").ifEmpty { "shipped" }.take(48)
     }
 
@@ -45,7 +45,7 @@ class MixedTuning {
     )
 
     private fun parse(s: String): MixConfig {
-        var c = MixConfig()
+        var c = MixedBench.mixedFromTheStart // every language mixed, as for a user who types them all
         if (s.isEmpty()) return c
         for (kv in s.split(',')) {
             val (k, v) = kv.split('=').map { it.trim() }

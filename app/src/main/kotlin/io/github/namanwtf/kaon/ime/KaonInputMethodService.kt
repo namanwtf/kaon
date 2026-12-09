@@ -572,8 +572,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private var shownPartners: List<String> = emptyList()
 
     private fun spaceBarPartners(usable: List<KeyboardLayout> = usableLanguages()): List<String> {
-        // the provider mixes wherever it is asked: for the bar or for auto-correct, not in a password or no-suggestion field
-        if (!prefs.mixLanguages || !(prefs.suggestions || prefs.autoCorrect) || !profile.composing || profile.isPassword || profile.noSuggestions) {
+        // the provider mixes wherever it is asked: for the bar or for auto-correct (where the field allows it), not in a password
+        // or no-suggestion field
+        val asked = prefs.suggestions || (prefs.autoCorrect && profile.autoCorrect)
+        if (!prefs.mixLanguages || !asked || !profile.composing || profile.isPassword || profile.noSuggestions) {
             return emptyList()
         }
         val current = session.language()
