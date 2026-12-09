@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.1.21
+
+Next-word suggestions for every language, not just English and Hinglish. Everything that worked in 0.1.20 still works, and
+the new default has a setting that brings back the 0.1.20 suggestions. Nothing is sent anywhere: the word pairs ship inside
+the app. As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by the emulators in CI,
+and by typing tests on a computer.
+
+### Changed (new default)
+
+- **Every language now suggests the next word.** Until now only English and Hinglish knew which words tend to follow which;
+  the other 29 languages (German, French, Spanish, Italian, Portuguese, Dutch, Swedish, Danish, Norwegian, Finnish, Polish,
+  Czech, Russian, Ukrainian, Greek, Turkish, Hebrew, Arabic, Hindi, Catalan, Bulgarian, Hungarian, Romanian, Indonesian,
+  Slovak, Slovenian, Lithuanian, Latvian, Icelandic) guessed the next word only from how common a word is. Now each has its
+  own table of word pairs, used for the bar between words, for ranking what you are typing, and for the flick-up words.
+  Hinglish's table is rebuilt too.
+  - How often the next word is among the 3 on the bar, measured on held-out sentences: German 5 % to 14 %, French 7 % to 15 %,
+    Spanish 13 % to 25 %, Italian 7 % to 19 %, Hindi 8 % to 22 %, Romanian 7 % to 26 %, Hinglish 17 % to 23 %; every
+    language gains (Hebrew least, 5 % to 8 %). Keystrokes saved go up by 1 to 7 points. Auto-correct is unchanged.
+  - The tables are filtered so the bar never suggests a slur, a sexual word, or a harm word after an ordinary word, and no
+    word about religion, ethnicity or nationality is put forward on its own; every pair a person could see was reviewed.
+    English filler words ("the", "of") no longer turn up after words of other languages.
+  - With several languages typed at once, each language of the mix uses its own table.
+  - The app is about 2.7 MB larger.
+  - Setting: Settings, Typing, **Next-word suggestions from the new language data**. Off gives the 0.1.20 suggestions; for
+    Hinglish it gives the older table, minus 7 pairs that were removed for being offensive.
+
+Details: [docs/BENCHMARK.md](docs/BENCHMARK.md) ("Next-word data per language").
+
+### Known limits
+
+- The tables are built from formal written text, so they know chat phrases less well than
+  English's; your own typing still teaches Kaon your phrases on the device.
+- How it feels on your phone still needs your phone.
+
 ## 0.1.20
 
 Fixes only: a held key that typed nothing, and words you removed that could come back. Everything that worked in 0.1.19 still
