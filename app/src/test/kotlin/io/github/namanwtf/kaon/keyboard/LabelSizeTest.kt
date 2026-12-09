@@ -71,6 +71,7 @@ class LabelSizeTest {
         val layout = SwipeTestSupport.repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, numberRow)
         val v = KeyboardView(ctx)
         v.labelSizePercent = label
+        v.digitHintsVisible = true // the digits in the corners drawn (as in 0.1.24), so that the letters are checked against them
         configure(v)
         v.setLayout(layout)
         v.setFlickWords(layout.keys.filter { it.type == KeyType.LETTER }.map { FlickWord(it.text, "Wonderful") })
@@ -86,6 +87,7 @@ class LabelSizeTest {
             Triple("cover screen", 411f, {}),
             Triple("cover screen, one-handed", 411f, { it.oneHanded = OneHandedMode.RIGHT }),
             Triple("narrow phone", 320f, {}),
+            Triple("narrow phone, top row digits hidden", 320f, { it.digitHintsVisible = false }),
             Triple("inner screen, split", 840f, { it.setSplit(true) }),
             Triple("inner screen, split, narrow gap", 840f, { it.setSplit(true); it.splitGap = SplitGap.NARROW }),
         )

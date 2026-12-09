@@ -47,6 +47,8 @@ class GestureTest : KeyboardTestBase() {
     @Test
     fun flickDownOnALetterInsertsItsNumber() {
         prefs.gestureSwipeDownSymbols = true
+        // the digit is not drawn on the key (the default since "Show numbers on the top row"): the swipe down types it all the same
+        prefs.topRowNumberHints = false
         val keyboard = openEditor()
         keyboard.dragFrom(keyboard.indexOfText("e"), 0f, 1.2f, durationMs = 100)
         keyboard.assertText("3")

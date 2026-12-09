@@ -1,12 +1,15 @@
 package io.github.namanwtf.kaon.e2e
 
+import android.graphics.Rect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.settings.KaonPrefs
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -78,5 +81,45 @@ class NewDefaultsTest : KeyboardTestBase() {
         val r = comma!!.visibleBounds
         TouchInjector(instrumentation.uiAutomation).hold(r.exactCenterX(), r.exactCenterY(), prefs.longPressDelayMs + 350L)
         Waits.untilEquals("the field after holding the comma", ",") { robot.text() }
+    }
+
+    /**
+     * "Show numbers on the top row" is off on a new install: the top right corner of the e key has no digit drawn in it.
+     * Switched on, the 3 appears there, on the open keyboard. Measured as the content in that corner with the switch off and on
+     * (the same letter, the same key, so only the digit makes the difference).
+     */
+    @Test
+    fun theTopRowShowsNoDigitsUntilTheyAreSwitchedOn() {
+        assertEquals(false, prefs.topRowNumberHints)
+        openEditor()
+        val key = Waits.poll("the e key in the accessibility tree") {
+            (device.findObject(By.desc("e")) ?: device.findObject(By.desc("E")))?.visibleBounds?.takeIf { it.width() > 0 && it.height() > 0 }
+        }
+        // where the digit is drawn: the right part of the key's upper half
+        val corner = Rect(
+            key.right - key.width() * 2 / 5, key.top + key.height() / 25,
+            key.right - key.width() / 25, key.top + key.height() * 2 / 5,
+        )
+        fun settledInk(): Int {
+            var last = -1
+            return Waits.poll("the corner of the e key to stop changing") {
+                Waits.frames(3)
+                val now = StripBand.ink(instrumentation, corner)
+                if (now == last) now else { last = now; null }
+            }
+        }
+        val off = settledInk()
+        prefs.topRowNumberHints = true
+        val on = Waits.poll("the digit to be drawn in the corner of the e key (off: $off pixels)") {
+            settledInk().takeIf { it > off + MIN_DIGIT_INK }
+        }
+        assertTrue("the digit appeared: $off then $on pixels", on > off + MIN_DIGIT_INK)
+        prefs.topRowNumberHints = false
+        Waits.poll("the digit to go away again (off: $off, on: $on)") { settledInk().takeIf { it < on - MIN_DIGIT_INK } }
+    }
+
+    private companion object {
+        /** Fewer pixels than the smallest digit draws on any emulator the tests run on. */
+        const val MIN_DIGIT_INK = 15
     }
 }

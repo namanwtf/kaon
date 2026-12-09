@@ -52,6 +52,8 @@
     <string name="ui_smart_punct_summary">Tidy the spaces around punctuation after you pick a suggestion.</string>
     <string name="ui_number_row">Number row</string>
     <string name="ui_number_row_summary">Show the digits above the letters.</string>
+    <string name="ui_top_row_numbers">Show numbers on the top row</string>
+    <string name="ui_top_row_numbers_summary">Draw the small digit in the corner of each key of the top row. Off, the digits are hidden, and a swipe down or a long press on those keys still types them.</string>
     <string name="ui_key_preview">Key preview</string>
     <string name="ui_key_preview_summary">Show a bubble above the key you press.</string>
     <string name="ui_long_press">Long-press delay</string>

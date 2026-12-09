@@ -32,6 +32,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean. Show a row of digits above the letters. */
         const val NUMBER_ROW = "number_row"
 
+        /**
+         * Boolean (after 0.1.24). "Show numbers on the top row": draw the small digit in the corner of the letter keys that
+         * carry one (q to p on QWERTY, the digit a swipe down or a long press on that key types). Off by default: the digits
+         * are not drawn, but a swipe down and the long-press popup still type them. On: drawn exactly as in 0.1.24. With
+         * [NUMBER_ROW] on there are no corner digits to draw (the row above has them), so it changes nothing then.
+         */
+        const val TOP_ROW_NUMBER_HINTS = "top_row_number_hints"
+
         /** String: "system", "light" or "dark". */
         const val THEME_MODE = "theme_mode"
 
@@ -413,6 +421,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SWIPE_PREVIEW, SWIPE_CONTEXT,
             SWIPE_SHARPER,
             TRANSLIT_SPACE, TRANSLIT_SWIPE,
+            TOP_ROW_NUMBER_HINTS,
         )
     }
 
@@ -424,6 +433,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SOUND_VOLUME = 50
         const val KEY_PREVIEW = true
         const val NUMBER_ROW = false
+        const val TOP_ROW_NUMBER_HINTS = false
         const val THEME_MODE = "system"
         const val DYNAMIC_COLOR = true
         const val AMOLED_BLACK = false
@@ -616,6 +626,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var numberRow: Boolean
         get() = prefs.getBoolean(Keys.NUMBER_ROW, Defaults.NUMBER_ROW)
         set(v) = put(Keys.NUMBER_ROW, v)
+    var topRowNumberHints: Boolean
+        get() = prefs.getBoolean(Keys.TOP_ROW_NUMBER_HINTS, Defaults.TOP_ROW_NUMBER_HINTS)
+        set(v) = put(Keys.TOP_ROW_NUMBER_HINTS, v)
     var themeMode: ThemeMode
         get() = ThemeMode.fromId(prefs.getString(Keys.THEME_MODE, Defaults.THEME_MODE))
         set(v) = put(Keys.THEME_MODE, v.id)

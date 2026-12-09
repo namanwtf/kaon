@@ -9,6 +9,7 @@
     <string name="ui_kw_double_space">period, full stop, dot, space twice, two spaces, end sentence</string>
     <string name="ui_kw_smart_punct">punctuation, comma, commas, spacing, spaces, tidy, clean up</string>
     <string name="ui_kw_number_row">digits, numbers, numeric, top row, figures, 1234</string>
+    <string name="ui_kw_top_row_numbers">small numbers, small digits, numbers on keys, digits on keys, number hints, corner numbers, qwerty numbers, swipe down number, hide numbers</string>
     <string name="ui_kw_key_preview">popup, pop-up, bubble, magnify, bigger letter, preview, key press</string>
     <string name="ui_kw_long_press">hold, held, delay, accents, extra characters, popup, timing, how long, speed, slow, fast</string>
     <string name="ui_kw_faster_backspace">backspace, delete, hold, repeat, speed, faster, quick delete</string>

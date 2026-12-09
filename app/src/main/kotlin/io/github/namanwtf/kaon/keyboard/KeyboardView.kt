@@ -636,6 +636,27 @@ class KeyboardView(context: Context) : View(context) {
         applyFlickWords(l)
     }
 
+    /**
+     * Draw the small digit in the corner of the keys that carry one (the top row of a letters page: the digit a swipe down or
+     * a long press types). Only the drawing: the digit stays on the key ([KeyDef.hint]), so the swipe down and the long-press
+     * popup type it either way, and the flick words and their places are the same with and without it. Off by default
+     * ([io.github.namanwtf.kaon.settings.KaonPrefs.Defaults.TOP_ROW_NUMBER_HINTS]); on draws them as 0.1.24 did.
+     */
+    var digitHintsVisible = io.github.namanwtf.kaon.settings.KaonPrefs.Defaults.TOP_ROW_NUMBER_HINTS
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
+    /** The corner hint of [key] as it is drawn, or null when none is drawn (see [digitHintsVisible]). */
+    private fun drawnHint(key: KeyDef): String? {
+        val h = key.hint ?: return null
+        val digit = h.length == 1 && h[0] in '0'..'9'
+        return if (digit && !digitHintsVisible) null else h
+    }
+
     /** Draw the predicted words on their keys (they are inserted either way). */
     var flickHintsVisible = true
         set(value) {
@@ -847,7 +868,8 @@ class KeyboardView(context: Context) : View(context) {
      * placement by how much of its word the key shows. No allocation.
      */
     private fun placeLetter(i: Int, key: KeyDef, top: Float, bottom: Float, size: Float, state: ShiftState) {
-        val adjusted = textPlan.plainAdjusted && key.hint != null
+        // a key whose digit is not drawn sits where a key without one does (nothing above the letter to clear)
+        val adjusted = textPlan.plainAdjusted && drawnHint(key) != null
         val keyH = bottom - top
         var ls = if (adjusted) minOf(size, textPlan.plainLetterSize) else size
         var lb: Float
@@ -1223,7 +1245,7 @@ class KeyboardView(context: Context) : View(context) {
                     }
                 }
                 if (letter && textPlan.hintFits && flickFader.level[i] > 0f) drawFlickHint(c, i, cx, t, shifted)
-                val hint = key.hint
+                val hint = drawnHint(key)
                 if (hint != null) {
                     hintPaint.color = theme.hintText
                     if (letter) {
@@ -2444,7 +2466,7 @@ class KeyboardView(context: Context) : View(context) {
         placeLetter(i, key, top, bottom, if (state != ShiftState.OFF) sizeUpper[i] else sizeLower[i], state)
         val scratch = Paint(textPaint).apply { textAlign = Paint.Align.LEFT; textSize = placedLetterSize }
         if (label.isNotEmpty()) inkOf(scratch, label, cx - scratch.measureText(label) / 2f, placedLetterBase, letterOut)
-        key.hint?.let {
+        drawnHint(key)?.let {
             val p = Paint(hintPaint).apply { textAlign = Paint.Align.LEFT; textSize = placedDigitSize }
             val right = geometry.right[i] - 0.12f * geometry.keyWidth(i)
             inkOf(p, it, right - p.measureText(it), placedDigitBase, digitOut)

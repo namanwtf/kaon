@@ -204,7 +204,8 @@ The message says how many settings were restored and how many entries of the fil
 | Kaomoji tab | Typing, Emoji | `kaomoji_tab` | on | off: no kaomoji tab |
 | Remember the language for each app | Languages | `remember_app_language` | off | off |
 
-- **Letter size** (`keyboard/LabelSize.kt`) scales the letters (`rowHeight × 0.40 × size`); the digit hints, the flick words, the
+- **Letter size** (`keyboard/LabelSize.kt`) scales the letters (`rowHeight × 0.40 × size`); the digit hints (drawn only with
+  *Show numbers on the top row* on, see below), the flick words, the
   space bar, the key bubbles and the popups are sized from the letter, so they follow; icons follow at half the rate and the
   emoji of the panel grow with it up to 80 % of their cell. The keys keep their size; `KeyTextPlan` still fits the letter, the
   digit and the word into each key (shrinking the word first), and a long label still shrinks to the key's width.
@@ -215,3 +216,20 @@ The message says how many settings were restored and how many entries of the fil
   the keyboard is hidden is seen when the next field starts.
 - **Remember the language for each app** (`ime/AppLanguages.kt`): see docs/PRIVACY.md. A remembered layout that is no longer
   in use is ignored; Kaon's own settings are never remembered.
+
+## The digits on the top row
+
+| Setting | Screen | Key | Default | On / 0.1.24 |
+|---|---|---|---|---|
+| Show numbers on the top row | Typing, Keys (under Number row) | `top_row_number_hints` | off | on: the small digits in the corners of the top row, exactly as 0.1.24 drew them |
+
+- Only the drawing changes (`KeyboardView.digitHintsVisible`, set from the setting by the keyboard and by the preview in the
+  settings; the open keyboard redraws when it changes). The digit stays on its key (`KeyDef.hint`): a swipe down types it, the
+  long-press popup offers it, and the flick words and letters keep their places. The number pages, the phone pad and the number
+  row show their digits whatever this says.
+- Dimmed while *Number row* is on: the number row takes the digits off the letter keys (`LayoutTransforms.withNumberRow`), so
+  there is nothing to show or hide. The switch keeps its value meanwhile.
+- A new key with nothing to migrate: a user who never touched it gets the default, one who switched it on keeps that
+  (`PreferenceCompatibilityTest`). Tested by `TopRowDigitHintsTest` (every letters layout draws no digit by default and every
+  digit in its corner when on; swipe down and long press still type the digit), `KeyTextRenderTest`, `LabelSizeTest`,
+  `PrefControlsRenderTest`, `SettingsRegistryTest`, `SettingsIndexTest`, and on a device by `NewDefaultsTest`.
