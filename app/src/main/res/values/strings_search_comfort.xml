@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synonyms of the comfort entries of the settings registry (ui/state/registry/ComfortEntries.kt): comma separated, lower case. -->
+<resources>
+    <string name="ui_kw_label_size">letter size, label size, font size, text size, bigger letters, smaller letters, big letters, large text, readable, eyesight, key labels</string>
+    <string name="ui_kw_light_mode">battery, battery saver, power saving, save battery, lighter, low power, fewer effects, animations, smoother, performance, no vibration, no haptic feedback, no sound, no key sound</string>
+    <string name="ui_kw_emoji_local_search">emoji search, emoji names, emoji language, hindi emoji, hinglish emoji, local emoji, translated emoji, find emoji, annotations</string>
+    <string name="ui_kw_kaomoji">kaomoji, emoticons, text faces, japanese emoticons, shrug, faces, smileys, ascii faces</string>
+    <string name="ui_kw_app_language">language per app, app language, each app, remember language, automatic language, switch language, per app</string>
+    <string name="ui_kw_app_language_forget">forget app languages, clear app languages, delete, reset, language per app</string>
+    <string name="ui_kw_backup_save">backup, back up, save settings, export settings, settings file, new phone, copy settings, json</string>
+    <string name="ui_kw_backup_restore">restore, import settings, load settings, settings file, new phone, backup</string>
+</resources>

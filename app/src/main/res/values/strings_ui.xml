@@ -197,6 +197,10 @@
     <string name="ui_voice_quiet_speech_summary">Helps when your phone is not close to your mouth by making quiet speech louder before it is recognised.</string>
     <string name="ui_voice_auto_language">Detect the language</string>
     <string name="ui_voice_auto_language_summary">Let voice typing work out which language you speak, instead of using the keyboard\'s current language. Slower, and less sure for short phrases.</string>
+    <string name="ui_voice_hindi_script">Write Hindi voice typing in</string>
+    <string name="ui_voice_hindi_script_summary">On the Hinglish keyboard: Latin letters, as you type it (kal milte hain), or Devanagari (कल मिलते हैं).</string>
+    <string name="ui_voice_script_latin">Latin letters</string>
+    <string name="ui_voice_script_devanagari">Devanagari</string>
     <string name="ui_voice_how_title">How it works</string>
     <string name="ui_voice_how_body">Tap the microphone key, speak, and tap it again when you are done. The text is typed where the cursor is, and never sent for you. One backspace right after removes all of it. Nothing is dictated into a password field, and nothing from a dictation is learned in an incognito field.</string>
     <string name="ui_voice_privacy_title">Why it is a separate app</string>
@@ -216,9 +220,9 @@
     <string name="ui_priv_learned_intro_unavailable">Kaon remembers the words you use so it can suggest them. Clearing, exporting and importing them is not available in this build yet.</string>
     <string name="ui_priv_learned_count">Learned words: %1$d</string>
     <string name="ui_priv_clear">Clear learned words</string>
-    <string name="ui_priv_clear_summary">Forget everything Kaon has learned, including your recent emoji and skin tones. That covers words, word pairs, the corrections you undid, the words you typed lately, and email addresses, phone numbers and addresses. Your typing totals are kept.</string>
+    <string name="ui_priv_clear_summary">Forget everything Kaon has learned, including your recent emoji and skin tones. That covers words, word pairs, the corrections you undid, the words you typed lately, and email addresses, phone numbers and addresses, and the language remembered for each app. Your typing totals are kept.</string>
     <string name="ui_priv_clear_confirm_title">Clear learned words?</string>
-    <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing: words, word pairs, the corrections you undid, email addresses, phone numbers and addresses, and your recent emoji and chosen skin tones. It cannot be undone.</string>
+    <string name="ui_priv_clear_confirm_body">This removes everything Kaon has learned from your typing: words, word pairs, the corrections you undid, email addresses, phone numbers and addresses, your recent emoji and chosen skin tones, and the language remembered for each app. It cannot be undone.</string>
     <string name="ui_priv_clear_confirm_yes">Clear</string>
     <string name="ui_priv_export">Export learned words</string>
     <string name="ui_priv_export_summary">Save them to a file you choose. The file is not encrypted: it holds the words you typed, the word pairs, your own corrections and the corrections you undid in plain text, so keep it private. Email addresses, phone numbers and addresses are never exported.</string>

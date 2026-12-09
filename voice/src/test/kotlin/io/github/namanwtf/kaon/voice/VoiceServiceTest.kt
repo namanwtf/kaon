@@ -322,12 +322,25 @@ class VoiceServiceTest {
         assertEquals(8, cfg.threads)
         assertNull(cfg.prompt)
         assertEquals(true, cfg.quietSpeech, "the add-on hears quieter speech by default")
+        assertNull(cfg.textLanguage, "no text language unless the keyboard sends one")
     }
 
     @Test fun theKeyboardsQuietSpeechChoiceReachesTheSession() {
         val c = Client()
         startOk(c, options = DictationOptions(quietSpeech = false))
         assertEquals(false, configs.single().quietSpeech)
+    }
+
+    @Test fun theKeyboardsTextLanguageReachesTheSessionAndIsSanitised() {
+        val c = Client()
+        startOk(c, options = DictationOptions(language = "en", textLanguage = "hinglish"))
+        assertEquals("hinglish", configs.single().textLanguage)
+        assertEquals("en", configs.single().language)
+    }
+
+    @Test fun aBadTextLanguageIsDropped() {
+        startOk(Client(), options = DictationOptions(textLanguage = "../../x"))
+        assertNull(configs.single().textLanguage)
     }
 
     // --- cancel / stop ---------------------------------------------------------------------------------

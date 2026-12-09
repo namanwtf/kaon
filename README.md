@@ -64,11 +64,15 @@ the background, under the GPL. **We found no other keyboard with all of these.**
 * 🔒 **Nothing you type leaves your phone.** No account, no analytics, no crash reports, no clipboard history. Kaon only
   goes online when you tap **Check for updates** or download the speech model, and CI checks every build to keep it that way.
 * 🔋 **Zero background battery.** No services, scheduled jobs, alarms, wake locks or polling. The speech and swipe models are
-  in memory only while you use them.
+  in memory only while you use them. While Battery Saver is on the keyboard is lighter: no key sound, vibration, key bubbles or
+  animations.
+* 🔠 **Letters your size.** *Letter size* makes the letters on the keys bigger or smaller without changing the keys.
+* 💾 **Your settings in a file.** Save them and restore them on a new phone; nothing you typed is in it.
 * ⌫ **Fewer taps.** Slide left from backspace to delete word by word, and drag the space bar to move the cursor.
 * 📱 **Made for foldables.** A split keyboard on the unfolded inner screen, one half under each thumb, the full width on the
   cover screen, and rebuilt in place when you fold or unfold.
-* 🌏 **34 layouts for 33 languages**, including Hindi and Hinglish (Hindi in English letters).
+* 🌏 **34 layouts for 33 languages**, including Hindi and Hinglish (Hindi in English letters). The keyboard can remember the
+  language you use in each app.
 * 🎨 **24 themes**, every one checked for readable text: Kaon's own colours or your wallpaper's, solid colours, soft
   gradients, high contrast, textures, or your own photo, dimmed and softened. Calm Material 3 design, pure black for OLED.
 * 🔓 **Open source** (GPL-3.0), built in public CI, with signed releases you can check yourself.
@@ -108,7 +112,9 @@ Every gesture has its own switch, and *Gesture sensitivity* makes them lighter o
 
 <p align="center"><img src="docs/images/strip-emoji-panel.webp" width="260" alt="The emoji panel with categories and search"></p>
 
-An emoji key on the bottom row opens a panel with categories, search, recent emoji and remembered skin tones. While you
+An emoji key on the bottom row opens a panel with categories, search, recent emoji, remembered skin tones and a kaomoji tab
+of faces made of letters (`(^‿^)`, `¯\_(ツ)_/¯`), grouped by feeling. Search finds emoji in the keyboard's language too, in
+every layout language, Hindi and Hinglish included, with the English words still working. While you
 type, the suggestion bar offers emoji for words and whole phrases: "happy birthday" gives 🎂🎉, "good night" 😴🌙. A topic
 such as rain or coffee keeps its emoji for a few more words of the sentence, and after "not" there is none. *Fewer emoji
 suggestions* brings back the stricter rules of 0.1.6. The emoji data is in the app; nothing goes online. Phrases and topics are
@@ -209,6 +215,8 @@ disk. There is no clipboard history and nothing watches the clipboard.
 * The speech model and the microphone are used only during a dictation. The swipe model (if you turn swipe typing on) and the
   emoji data are freed 45 seconds after the keyboard hides, with one timer.
 * *Pure black* in Appearance gives a true black background in dark mode, which saves power on OLED screens.
+* *Lighter keyboard* (Appearance, on while Battery Saver is on by default, or always, or never): no key sound, vibration, key
+  bubbles or animations. Battery Saver is read when the keyboard is shown, never in the background.
 
 Battery use has not been measured on a real phone yet.
 
@@ -345,7 +353,7 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
   English next-word table and the filter for typo-like entries. Full terms of every dictionary source:
   `app/src/main/assets/dicts/NOTICE.txt`.
 * [Unicode emoji data and CLDR annotations](https://github.com/unicode-org/cldr) (Unicode License v3): the emoji, their names
-  and search keywords. Provenance and the licence text: [docs/EMOJI.md](docs/EMOJI.md), `app/src/main/assets/emoji/NOTICE.txt`.
+  and search keywords in 33 languages. The kaomoji are Kaon's own list (CC0). Provenance and the licence text: [docs/EMOJI.md](docs/EMOJI.md), `app/src/main/assets/emoji/NOTICE.txt`.
 
 ## Roadmap and known limits
 
@@ -356,7 +364,8 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
   trusted with, or where it crashed once, the simpler decoder is used and the settings say so.
 * **One language at a time** for suggestions; other enabled languages only protect their words from auto-correct.
 * **Voice typing uses the small base model**, so accuracy is lower than larger models, especially with accents and noise. On the
-  Hinglish layout it writes Hindi in Devanagari for now.
+  Hinglish layout it writes Hindi in Latin letters as you would type it (or in Devanagari, in Settings); the spelling follows
+  the Hinglish dictionary, and a sentence spoken mostly in Hindi is sometimes written in English instead.
 * The emoji phrases are English only, and several layouts are waiting for a native speaker's review.
 * **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
   the thumbs, still need checking on the phone itself.

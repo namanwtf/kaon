@@ -23,6 +23,10 @@ class EmojiController(
         fun layoutId(): String
 
         fun categoryTitle(category: EmojiCategory): String
+
+        /** The title of kaomoji group [id] ("joy", "love"... see [Kaomoji.GROUPS]); the tab's name is [kaomojiTabTitle]. */
+        fun kaomojiTitle(id: String): String = id
+        val kaomojiTabTitle: String get() = "Kaomoji"
         val recentsTitle: String
         val searchHint: String
         val searchEmpty: String
@@ -55,7 +59,25 @@ class EmojiController(
     private var cachedResults: List<EmojiItem>? = null
 
     /** The loaded data, if it is for the language of the layout in use (after a language switch it is null until the new one is read). */
-    val data: EmojiData? get() = repo.data?.takeIf { it.layoutLanguage == repo.languageOf(host.layoutId()) }
+    val data: EmojiData? get() = repo.data?.takeIf { repo.isFor(it, host.layoutId()) }
+
+    /** "Kaomoji tab" (the service sets it from the preference): the panel ends with the kaomoji. Off: the panel of 0.1.13. */
+    var kaomojiTab = false
+        set(value) {
+            if (field == value) return
+            field = value
+            repo.kaomojiWanted = value
+            invalidate(notify = mode != Mode.CLOSED)
+        }
+
+    /** "Emoji search in your language" (the service sets it from the preference): the names are read again when it changes. */
+    var localNames: Boolean
+        get() = repo.localNames
+        set(value) {
+            if (repo.localNames == value) return
+            repo.localNames = value
+            languageChanged()
+        }
 
     /** The data could not be read (and has not been tried again since): the panel says so instead of "loading" forever. */
     val loadFailed: Boolean get() = repo.hasFailed(host.layoutId())
@@ -307,6 +329,15 @@ class EmojiController(
             }
             if (items.isNotEmpty()) out += EmojiSection(c.ordinal, host.categoryTitle(c), c.tabGlyph, items)
         }
+        if (kaomojiTab) {
+            // one tab for all the kaomoji, a title for each feeling; nothing about them is remembered
+            for ((g, group) in d.kaomoji.withIndex()) {
+                out += EmojiSection(
+                    EmojiSection.KAOMOJI_KEY + g, host.kaomojiTitle(group.id), if (g == 0) d.kaomojiTab else "",
+                    group.items.map { EmojiItem(it, null) }, span = KAOMOJI_SPAN, isText = true, tabTitle = host.kaomojiTabTitle,
+                )
+            }
+        }
         cachedSections = out
         return out
     }
@@ -330,7 +361,8 @@ class EmojiController(
 
     fun choose(item: EmojiItem) {
         if (!host.insertEmoji(item.display)) return
-        if (host.mayRemember()) store.addRecent(item.display)
+        // a kaomoji (no emoji entry) is typed and not remembered: the recents are emoji
+        if (host.mayRemember() && item.entry != null) store.addRecent(item.display)
     }
 
     /** [tone] 0..4 chosen for [item] on the tone popup (or -1 for the plain emoji): inserted, and remembered for this emoji. */
@@ -412,6 +444,10 @@ class EmojiController(
 
     companion object {
         const val RECENTS_TAB = "🕒"
+
+        /** The kaomoji tab's label (where the fonts have its "‿", see [Kaomoji.tabLabel]), and how many emoji columns a kaomoji takes. */
+        const val KAOMOJI_TAB = Kaomoji.TAB
+        const val KAOMOJI_SPAN = 3
         const val MAX_QUERY = 40
         private val NONE: List<EmojiItem> = emptyList()
         private val NO_WORDS: List<String> = emptyList()

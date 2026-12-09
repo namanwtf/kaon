@@ -106,6 +106,9 @@ binary format (prediction/docs/kdic-format.md).
    The Hindi list of the offensive-word source (3) is already romanised and is used for the flags of this dictionary too.
    Next-word pairs: the Dakshina pairs above and a hand-written conversational table (tools/dicts/curated/hinglish_bigrams.txt,
    CC0).
+   Voice typing on the Hinglish keyboard writes Hindi in Latin letters with the same spellings: voice/hi-latn-voice.tsv is
+   the spelling this dictionary prefers for each Hindi word where it differs from the rules (CC BY-SA 4.0, built by
+   tools/voice/build_hinglish_voice.py).
 
 7. Next-word tables of the other languages (every .kdic but en.kdic that has one; hi-latn.kdic in part): counts of which
    word follows which, made by tools/dicts/fetch_ngrams.py from the sources below (the text itself is not included; sources,

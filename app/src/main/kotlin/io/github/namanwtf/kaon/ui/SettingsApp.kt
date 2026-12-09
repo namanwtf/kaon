@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
@@ -114,6 +115,7 @@ fun SettingsApp(
     builtInVoice: BuiltInVoice? = null,
 ) {
     val model = rememberPrefsModel(prefs)
+    val resetScope = androidx.compose.runtime.rememberCoroutineScope()
     val voiceInstallUrl = voice.installUrl()
     val systemDark = isSystemInDarkTheme()
     val spec = model.read { UiThemeSpec.resolve(themeMode, systemDark, dynamicColor, amoledBlack, Build.VERSION.SDK_INT) }
@@ -243,7 +245,14 @@ fun SettingsApp(
                         onOpenLicences = { nav = nav.push(Route.LICENCES) },
                         onOpenUrl = platform::openUrl,
                         // the photo theme's picture goes with the settings: nothing is kept that no setting uses
-                        onReset = { prefs.resetAll(); io.github.namanwtf.kaon.ui.state.ThemeChoice.removePhoto(context, prefs) },
+                        onReset = {
+                            prefs.resetAll()
+                            io.github.namanwtf.kaon.ui.state.ThemeChoice.removePhoto(context, prefs)
+                            // the remembered apps go with the switch (off by default), read and written off the main thread
+                            resetScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                runCatching { io.github.namanwtf.kaon.ime.AppLanguages.forgetIfOff(context, prefs) }
+                            }
+                        },
                         onBack = { nav = nav.pop() },
                     )
                     Route.LICENCES -> LicencesScreen(platform::openUrl) { nav = nav.pop() }

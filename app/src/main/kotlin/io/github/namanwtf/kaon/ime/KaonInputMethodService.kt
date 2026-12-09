@@ -24,9 +24,11 @@ import io.github.namanwtf.kaon.dictation.DictationController
 import io.github.namanwtf.kaon.dictation.DictationHost
 import io.github.namanwtf.kaon.dictation.DictationPhase
 import io.github.namanwtf.kaon.dictation.DictationProblem
+import io.github.namanwtf.kaon.dictation.DictationStyle
 import io.github.namanwtf.kaon.dictation.DictationTexts
 import io.github.namanwtf.kaon.dictation.DictationTimer
 import io.github.namanwtf.kaon.dictation.DictationUi
+import io.github.namanwtf.kaon.dictation.HinglishVoice
 import io.github.namanwtf.kaon.dictation.KeyboardVoiceEngine
 import io.github.namanwtf.kaon.dictation.VoiceSetupLauncher
 import io.github.namanwtf.kaon.dictation.dictationLanguage
@@ -335,6 +337,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             toolbarOpen = false
             strip?.toolbarOpen = false
             undoState.update(null, SystemClock.uptimeMillis())
+            // "Remember the language for each app" (off by default): the language last used in this app
+            Comfort.appLanguage(prefs, { appLanguages }, info?.packageName, packageName, profile, session.languageId) { usableLanguages().map { it.id } }?.let(::openInAppLanguage)
         }
         session.startField(profile.layer, profile.variant, keepPage = restart)
         applyLanguageToLogic()
@@ -453,7 +457,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     private fun applySettings(animateTheme: Boolean) {
         val kv = keyboardView ?: return
-        kv.keyPreviewEnabled = prefs.keyPreview && !profile.isPassword
+        val light = Comfort.lightNow(prefs, kv.feedback) { mainHandler.post(applyRunnable) }
+        kv.keyPreviewEnabled = prefs.keyPreview && !profile.isPassword && !light
+        kv.lightMode = light
+        kv.labelSizePercent = prefs.keyLabelSize
+        panel?.labelSizePercent = prefs.keyLabelSize
         kv.longPressDelayMs = prefs.longPressDelayMs.toLong()
         kv.fasterBackspace = prefs.fasterBackspace
         kv.heightPercent = prefs.keyHeightPercent
@@ -470,9 +478,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         kv.splitRepeatMiddle = prefs.splitRepeatMiddle
         kv.splitGap = SplitGap.fromId(prefs.splitGap)
         swallow { kv.feedback.refreshSystemSettings() }
-        kv.feedback.haptics = prefs.haptics
+        kv.feedback.haptics = prefs.haptics && !light
+        // holding a suggestion buzzed as the system says in 0.1.13, whatever "Vibrate on key press" is: still so, except when light
+        strip?.longPressHaptics = !light
         kv.feedback.strength = prefs.vibrationStrength
-        kv.feedback.sound = prefs.sound
+        kv.feedback.sound = prefs.sound && !light
         kv.feedback.volume = prefs.soundVolume
 
         val c = logic.config
@@ -492,6 +502,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.emojiContext = prefs.suggestEmoji && prefs.suggestions
         emoji.suggestEnabled = c.emojiContext
         emoji.fewerSuggestions = prefs.fewerEmoji
+        emoji.localNames = prefs.emojiLocalSearch
+        emoji.kaomojiTab = prefs.kaomojiTab
         // "Learn how you type": taps are kept only where words are learned, never in a password field
         touch.enabled = prefs.learnTouch
         touch.recording = prefs.learnTouch && profile.composing && !profile.isPassword && !profile.noSuggestions && !logic.incognito
@@ -604,6 +616,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private fun setLanguage(id: String, announce: Boolean = true) {
         session.setLanguage(id)
         prefs.currentLayout = session.languageId
+        if (inputViewStarted) Comfort.languageChosen(prefs, { appLanguages }, lastEditorInfo?.packageName, packageName, profile, session.languageId)
         if (announce) announceLanguage(session.languageId)
         applyLanguageToLogic()
         emoji.languageChanged()
@@ -618,6 +631,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         updateSwipe()
         swipe.warmUp()
     }
+
+    /** A new field of an app whose language is remembered: only the state changes here, the field's start does the rest. */
+    private fun openInAppLanguage(id: String) {
+        session.setLanguage(id)
+        prefs.currentLayout = session.languageId
+        announceLanguage(session.languageId)
+        emoji.languageChanged()
+    }
+
+    // opened the first time "Remember the language for each app" is used: never while it is off
+    private val appLanguages by lazy { AppLanguages.from(this) }
 
     /** The language the settings app stored is not the one on the keyboard (any more): switch to it. */
     private fun followStoredLanguage() {
@@ -765,7 +789,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             keyboardView?.setDictationLevel(level)
         }
         override fun openVoiceSetup(problem: DictationProblem): Boolean = VoiceSetupLauncher.open(this@KaonInputMethodService, problem)
+        override fun style(): DictationStyle = session.language().let { hinglishVoice.style(it.locale, it.script, prefs.voiceHindiLatin, prefs.voiceAutoLanguage) }
     }
+
+    /** Voice typing on the Hinglish layout in Latin letters (its word table is read only at its first such dictation). */
+    private val hinglishVoice by lazy { HinglishVoice.forKeyboard(this) }
 
     private class HandlerTimer(private val handler: Handler) : DictationTimer, SwipeTypingController.SwipeReleaseTimer {
         override fun postDelayed(delayMs: Long, task: Runnable) {
@@ -1235,6 +1263,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             },
         )
 
+        override fun kaomojiTitle(id: String): String = Comfort.kaomojiTitle(this@KaonInputMethodService, id)
+        override val kaomojiTabTitle: String get() = getString(R.string.emoji_kaomoji)
         override val recentsTitle: String get() = getString(R.string.emoji_cat_recents)
         override val searchHint: String get() = getString(R.string.emoji_search_hint)
         override val searchEmpty: String get() = getString(R.string.emoji_empty_search)

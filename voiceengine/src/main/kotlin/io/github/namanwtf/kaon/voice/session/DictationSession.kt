@@ -91,6 +91,12 @@ data class SessionConfig(
      * as in 0.1.7.
      */
     val quietSpeech: Boolean = true,
+    /**
+     * The language the clean-up treats the text as (fillers, repeated words, question marks), when it is not the one the model
+     * was asked for: "hinglish" while the model is asked for "en" with a Hinglish prompt, so that Hindi words keep their
+     * doubling ("bahut bahut") and "kya ..." gets its question mark. Null: the language the model reports, as before.
+     */
+    val textLanguage: String? = null,
 )
 
 /**
@@ -382,7 +388,7 @@ class DictationSession(
                 val res = rec.transcribe(pcm, pcm.size, config.language, config.threads, true, config.prompt, gen)
                 if (res != null) modelRan()
                 if (res != null && gen == generation && !cancelled.get()) {
-                    val text = cleaner.clean(res.text, res.language)
+                    val text = cleaner.clean(res.text, config.textLanguage ?: res.language)
                     if (text.isNotEmpty()) emit { listener.onPartial(text) }
                 }
             } catch (t: Throwable) {
@@ -405,7 +411,7 @@ class DictationSession(
                 val res = rec.transcribe(pcm, length, config.language, config.threads, false, config.prompt)
                 if (res != null) modelRan()
                 if (res != null && !cancelled.get()) {
-                    val text = cleaner.clean(res.text, res.language)
+                    val text = cleaner.clean(res.text, config.textLanguage ?: res.language)
                     if (text.isNotEmpty()) {
                         delivered.incrementAndGet()
                         emit { listener.onFinal(text, res.language, index) }

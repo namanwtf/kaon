@@ -80,6 +80,50 @@ LANGS = {
 }
 UNICODE_VERSION = "18.0"
 
+# The names and search keywords in the other languages of Kaon's layouts: layout language -> (CLDR locale, sha-256 of
+# common/annotations/<locale>.xml, sha-256 of common/annotationsDerived/<locale>.xml), all from the same CLDR tag and under
+# the same licence as the English files. The file written is names_<layout language>.txt; the keyboard reads the one of its
+# layout's language (names_hi_latn.txt for Hinglish) and falls back to English. Norwegian Bokmål is CLDR's "no". The name of
+# an emoji is CLDR's spoken name ("tts") in that language; an emoji the language has no annotation for (or one marked to
+# inherit, "↑↑↑", as Hinglish does for many) gets the English name and keywords, so no emoji is nameless.
+NAME_LANGS = {
+    "ar": ("ar", "818b10e50a5e81a05603f088aba6746584f88a03bb290b1fcf78b792b916de43", "a4260d541919c459b8adc9e125e7410a42114dee12f75b32766cca3dba54290d"),
+    "bg": ("bg", "090ee3d749929105e07d829ca9d6eecff5e7c637dcf0869984426f29e6b104fc", "4e852c1273bd10886f6772c014e11a15537c4e99c664d2ac6b1471ffd5934aee"),
+    "ca": ("ca", "687bdc0f4723228fd1d2f953f71179e28287c44d6c486b786d08bcecdfc8e793", "8e36d8ff57c9f3ca51288411ed0845a8107673f9328f374a745a709a4f0db46f"),
+    "cs": ("cs", "89a1f9db41e310fd71d0e2fdde63d9b0d783d5c2f2373d00f83639cfca90ce78", "4e34aa1e3d9fa5f8cdfaf6360f66c3e0f8fe7b48785811292c8302195f9223a8"),
+    "da": ("da", "ea70ab0e6e254760fefb3b4ba5e042ed769244959dc739564b613dd09a4dc14d", "723e6053b7667801e80595bab697b142cdf46e7962aedebdff86d9c10e9090fb"),
+    "de": ("de", "af724a245fc334274db3f6c0b15189d54d1fb339bc60599407baab6079925b88", "d2b2d279c353cd2b0e29c908339b5536e665436c3fe362e38554ee3a2d15f7d8"),
+    "el": ("el", "69ad259c476bf64f21394d25bf57ca29b6a5561ff750226fd4ca049d20802739", "618aaaa2c6116b4e8f711f112b1715e813852ea72ff0e4c60d0f2a9d575e574f"),
+    "es": ("es", "af090fb0b18517b5692a710e74ff52dcbffe1c18ff5de54e35d8e5f3ba97edd7", "f436e202a35e123c53afce849662bb6ac8b14bc4225a378394cc00502c5c4aa8"),
+    "fi": ("fi", "ddcdc2d4226ab81900d29bfcc837654078b4c56068c7823e415613aa3014db6c", "1688513ce95ef8f0c711e26f55b5a9449627f5ce027ffc9e1431b054f72191d9"),
+    "fil": ("fil", "842914f44c41cdd8c191a66dac7259122669ff6aebe6f4b787f1a641a5f72d5b", "270605dd93fb2daf84793696c75c4e4f7507c454382e0781f8c9b61c019a31d4"),
+    "fr": ("fr", "0260cb3610c3c3a0aea24093f679f18e8e8f4bb42c8093aac7608ebbde70a6d5", "68162c5d006c308b1ed99c6dfc8cdebe611e55ccd0addddfe375dce2510d0fcc"),
+    "he": ("he", "3e5495988601ecbb31e7ddfe048766f0439467b6281b9b3cb3736d73087caf06", "bf9c80527cb63cdf198160cff449198ecb0a56f4edaf971718da392d47310ed8"),
+    "hi": ("hi", "c86d28c1ad8aadc2e087d230ac3dab36bd974798782d24d8583dfb6ad9ff99a0", "0efcaeca75876119d93cb09630ab6af55453a9281feff823a542b0688fe8fdd7"),
+    "hi_latn": ("hi_Latn", "e1f42ccc4bc11658cf136d673b43fd5e44d8117c947caaed0940b3f0ee8849c5", "eae6eb13461896bd235c8b6013a13cd4dd97041ffcb0d296ba4619b85d8c4b75"),
+    "hu": ("hu", "25727079e3328262e72beed62d1a4a574bbc1fbb88778eadbf2e8dcb194f47c1", "6aec7f7ebca4a6b18125fb395218da524611c630f38246bbda996e5697f853cc"),
+    "id": ("id", "05aca0ed4d49fbdf231e658d9d3956a7896527cad6444fcd912f0dc2346d6f64", "1f369ed34456ec7ee3f2597bbd48536d8c71590810683f1acc82c312ffc5e4d8"),
+    "is": ("is", "4a05b31186043a38c90c4f76b63932070d99b278719d490eb315aed75c910c65", "229562c0e542ba409c4c650263e504bca98d54e15686ce54c3afa3b8f0d83e26"),
+    "it": ("it", "80488694c4a6428d725de005a875fb8dd199f1c5d290522648a988a724aaf1ff", "4da3e936bf05488b07139ba6f67703c53de2a53e5393c50a4f7b035a4689c5fd"),
+    "lt": ("lt", "0a0fd3c479c8d1070d03cf510dc4e453688f1dc5f4123048bf72bcef9f887fdc", "c03367925d70bb3ce11f60dbeba0f2f7e12163e533cf01a662df4daba86c563b"),
+    "lv": ("lv", "72ddc075f1cd7f2351bf99705ecde7059c93add61f3608c4cd36c593d77caf60", "5b4d7c6d04521edcb4ed209a8660d42b2f3a8274083211165f4c08c82d2f2da1"),
+    "ms": ("ms", "361d1f784ae5de82297024f280e0f703467e03a3d330db8d71be9493e4f8b2d1", "887085c6c58307ef858849bc63e1956fb0e77c1d6b57283d190c91f0e239de55"),
+    "nb": ("no", "505919747510fb8685f3b920ff8478449e93d17c9a71693784d2a803098d0d21", "2e3aa74170cfbd78d2a2e363a4d86ce07cda0e6830430cd2e68591f682e3c777"),
+    "nl": ("nl", "3a5cb016c557a2175855c392d753eb7d28a2b11f817d6c0e151a0bba50cfa162", "0dfd098f7358030d96046bf005b90a1e7f146456934fb40a93e29ff1c9f712d2"),
+    "pl": ("pl", "eeec2511a6552995f294ed113fe977f8fdc66df34410ed0463380d14ad0376a6", "c40d0eb42e699fcf739e775775dfc680912dd7210f635ed6d439d72c8e65104b"),
+    "pt": ("pt", "aa680b9ef75ac15843cb39cada6b7fd7f0bb1a8084bd237252bbc79fe1a8a336", "253bfeefb239a8b92d6987abc2c9ea29b254123679e30b98a4045dedd7e47ab0"),
+    "ro": ("ro", "00da0cb6944195b3bf187fc59c96761b6db9c28c920e64300d157f2769604d29", "0c830db1341e75fc231a28bf3b18e64231f40e71c60af44d6f2070814ecedf64"),
+    "ru": ("ru", "4567afe74b0b65a1f07ce259867cd9b4b30901d56b8464be5d748873f97e792c", "509fc079decc3ae19a0fbdd7426d5cdd8dfc3d3038dc473115882f052b23f5f3"),
+    "sk": ("sk", "25f2eaa7e9fb50e7a08bfa848fac3b8b1bcedca1089dbf414b832c8a10150fb1", "987e39708f77272eaf0d7413620628239c22125bab90c708f530037713279c11"),
+    "sl": ("sl", "14c3744fe86602a537396ce83e7f36a1eeb64b1d39b8bd99a799b8f075d809d3", "f33bd523288da02e01fd712aa0d50e405be5c49436cfce996522f04828fa4a9a"),
+    "sv": ("sv", "b74f191fc6df0f947f767252a4b2a37e87e02709d98e0ebd757f45d0b8e8b92a", "de1ee29791d9bc2f448c688612a4a1c4620def79849c5d0621da796ab0d86ac3"),
+    "tr": ("tr", "903d227cefd905301157fe2f3fac20db905b173ce254586d727d5efee4570909", "a85c756e6736963d17e4a3c63ee90378ec6f565be712155174571601c75c7f13"),
+    "uk": ("uk", "1247fc11f058a65a7c63c1766d611b58e5f22d3ec6e47d8656e195b1c1ac70cc", "387eb4b9d70cb7e049856b3cba2e504610080c5d9889351f7a07d22826c46d1f"),
+}
+INHERIT = "↑↑↑"
+# Locales whose parent is English: CLDR names only what differs (Hinglish names 618 of the 1,923 emoji itself), the rest is English.
+INHERITS_ENGLISH = {"hi_Latn"}
+
 # Unicode group name -> Kaon category, in the order the panel shows them.
 GROUPS = [
     ("Smileys & Emotion", "smileys"),
@@ -178,6 +222,73 @@ def parse_annotations(src):
         cp = a.get("cp", "").replace(text_of([VS16]), "")
         out[cp] = [k.strip() for k in (a.text or "").split("|") if k.strip()]
     return out
+
+
+def parse_tts(src):
+    """CLDR spoken names: {emoji without variation selectors: name}."""
+    root = ET.fromstring(src)
+    out = {}
+    for a in root.iter("annotation"):
+        if a.get("type") != "tts":
+            continue
+        cp = a.get("cp", "").replace(text_of([VS16]), "")
+        name = (a.text or "").strip()
+        if name:
+            out[cp] = name
+    return out
+
+
+def clean_keywords(kws):
+    return [k for k in kws if "\t" not in k and "|" not in k and "\n" not in k]
+
+
+def lean_keywords(name, kws):
+    """The keywords without those the name already says: a keyword that is the name, or one word of it, is found by the name.
+    The keyboard's search splits names and keywords into words the same way (letters and digits), so nothing is lost."""
+    words = set(w for w in re.split(r"[^\w]+", name.lower()) if w)
+    out = []
+    for k in kws:
+        kl = k.lower()
+        if kl == name.lower() or kl in words:
+            continue
+        out.append(k)
+    return out
+
+
+def other_names(lang, locale, ann_sha, derived_sha, order, english, cache):
+    """names_<lang>.txt for a language other than English: CLDR's spoken name and keywords, English where it has none."""
+    ann, tts = {}, {}
+    for d, sha in (("annotations", ann_sha), ("annotationsDerived", derived_sha)):
+        src = fetch("common/%s/%s.xml" % (d, locale), sha, cache)
+        for k, v in parse_annotations(src).items():
+            if v and v != [INHERIT]:
+                ann.setdefault(k, v)
+        for k, v in parse_tts(src).items():
+            if v != INHERIT:
+                tts.setdefault(k, v)
+    out = [
+        "# Kaon emoji names and search keywords (%s), generated by tools/emoji/build_emoji.py. Do not edit by hand." % lang,
+        "# Source: CLDR %s annotations/%s.xml and annotationsDerived/%s.xml, English (names_en.txt) for emoji it does not name;"
+        " Unicode emoji %s. Licence: Unicode License v3, see NOTICE.txt." % (CLDR_TAG, locale, locale, UNICODE_VERSION),
+        "# An empty line: the emoji has no name in this language, the English one is used.",
+        "set %d %s" % (len(order), english["digest"]),
+    ]
+    own = 0
+    for s, _ in order:
+        key = s.replace(text_of([VS16]), "")
+        en_name, en_kws = english["lines"][s]
+        kws = ann.get(key)
+        name = tts.get(key)
+        if kws is None and name is None:
+            out.append("")  # an empty line: the keyboard uses the English name and keywords (it reads names_en.txt too)
+            continue
+        own += 1
+        name = (name or en_name).replace("\t", " ")
+        out.append(name + "\t" + "|".join(lean_keywords(name, clean_keywords(kws if kws is not None else en_kws))))
+    if own < len(order) * 0.6 and locale not in INHERITS_ENGLISH:
+        sys.exit("%s: only %d of %d emoji are named in CLDR %s" % (lang, own, len(order), locale))
+    print("%s: %d emoji, %d named in CLDR %s, the rest in English" % (lang, len(order), own, locale))
+    return "\n".join(out) + "\n"
 
 
 # Words that are too common (function words, very general words) to suggest an emoji, in every language file the same
@@ -481,6 +592,7 @@ def build(cache):
     files = {"emoji.txt": "\n".join(lines) + "\n"}
     digest = hashlib.sha1("\n".join(e for e, _ in order).encode("utf-8")).hexdigest()[:12]
 
+    english_lines = {}
     for lang, sources in sorted(LANGS.items()):
         ann = {}
         for path, sha in sources:
@@ -499,6 +611,7 @@ def build(cache):
                 kws = []
             kws = [k for k in kws if "\t" not in k and "|" not in k]
             out.append(name + "\t" + "|".join(kws))
+            english_lines[s] = (name, kws)
         if missing > len(order) // 50:
             sys.exit("%s: %d emoji have no annotation" % (lang, missing))
         print("%s: %d emoji, %d without keywords" % (lang, len(order), missing))
@@ -550,6 +663,9 @@ def build(cache):
                 lang, len(chat), sum(1 for k in chat if " " in k), sum(1 for v in chat.values() if v[1]), len(allowed),
                 ", ".join(sorted(allowed))))
             files["chat_%s.txt" % lang] = "\n".join(lines_chat) + "\n"
+    english = {"digest": digest, "lines": english_lines}
+    for lang, (locale, ann_sha, derived_sha) in sorted(NAME_LANGS.items()):
+        files["names_%s.txt" % lang] = other_names(lang, locale, ann_sha, derived_sha, order, english, cache)
     return files
 
 
