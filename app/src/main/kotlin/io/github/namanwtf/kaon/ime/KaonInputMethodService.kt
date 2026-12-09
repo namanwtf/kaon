@@ -487,7 +487,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /**
      * Whether the autofill chips step aside for the word being typed: only when the bar is shown and holds what they would hide.
      * In a multi-line field (a message) that is the word's auto-correction or the user's shortcut, and once aside the chips stay
-     * aside until the word gets shorter, so they do not come and go as its correction does letter by letter, nor when the bar
+     * aside until the word is done or gets shorter, so they do not come and go as its correction does letter by letter, nor when the bar
      * is asked again for the same word (a refresh when something read in the background comes in, at any moment); a deletion
      * checks again. In a single-line field (often a login's
      * username, which may auto-correct and never gets a space) only while the word itself is one of the user's shortcuts: a

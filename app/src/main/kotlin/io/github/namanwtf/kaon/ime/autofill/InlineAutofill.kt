@@ -52,9 +52,9 @@ class InlineAutofill(private val context: Context, private val onChanged: () -> 
 
     /**
      * The bar holds something for the word being typed that the chips would hide (in a message, its auto-correction; in any
-     * field, the user's shortcut): the chips step aside (in a message, until the word is done or gets shorter; in a single
-     * line, while the word is the shortcut), and come back once it no longer has anything they would hide (the service sends
-     * new chips for what is typed, or none). Set by the keyboard
+     * field, the user's shortcut): the chips step aside. In a message they stay aside until the word is done or gets shorter;
+     * in a single line only while the word is the shortcut, and they come back once it no longer is (the service sends new
+     * chips for what is typed, or none). Set by the keyboard
      * ([io.github.namanwtf.kaon.ime.KaonInputMethodService.onSuggestions]); in single-line fields (a login's username, an
      * address) a correction never hides them, and where nothing is suggested (a password, a name, suggestions off) they stay.
      */

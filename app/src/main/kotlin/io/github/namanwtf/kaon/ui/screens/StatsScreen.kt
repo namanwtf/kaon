@@ -126,7 +126,7 @@ fun StatsScreen(
     LaunchedEffect(stats, learned, countIn) { refresh() }
     // numbers are counted while another app is in front: read them again when this screen comes back
     val view = LocalView.current
-    DisposableEffect(view, stats) {
+    DisposableEffect(view, stats, learned, countIn) {
         val owner = view.findViewTreeLifecycleOwner()
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) refresh() }
         owner?.lifecycle?.addObserver(observer)

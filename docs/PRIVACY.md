@@ -348,11 +348,11 @@ keyboard or turn the setting off. Off, Android shows the service's own list unde
 
 The chips step aside only while the bar holds something for the word being typed that they would hide: your shortcut, or,
 in a multi-line field such as a message, its auto-correction. In a message they stay aside while that word grows (or the bar
-is asked again for it) and come back when it is done or a backspace leaves nothing they would hide; in a single line they
-step aside only while the word is your shortcut. In a single-line field (a login's username, a
-search box, an address line) a correction never hides them; in a password, name or email field, or with suggestions off,
-they stay while you type. Chips that arrive while something covers their place (an open toolbar, the voice
-status, the emoji search) are kept and shown when it closes. With TalkBack on, the service's own list stays: from Android 14
+is asked again for it) and come back when it is done or a backspace leaves nothing they would hide. In a single-line field
+(a login's username, a search box, an address line) they step aside only while the word is your shortcut, and a correction
+never hides them; in a password, name or email field, or with suggestions off, they stay while you type. Chips that
+arrive while something covers their place (an open toolbar, the voice status, the emoji search) are kept and shown when
+it closes. With TalkBack on, the service's own list stays: from Android 14
 because Kaon does not declare `supportsInlineSuggestionsWithTouchExploration`, and on Android 11 to 13 because Kaon answers no
 when touch exploration is on. The chips' colours are those of the theme when the field was opened (for the first field
 after the keyboard starts, read from the theme settings); a theme changed while a field is open applies to its chips from
