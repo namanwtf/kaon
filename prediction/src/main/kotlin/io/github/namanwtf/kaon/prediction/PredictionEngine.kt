@@ -112,6 +112,16 @@ data class PredictionConfig(
      */
     val flickMinStart: Float = 0.004f,
     /**
+     * With nothing typed and the keys topped up ([PredictionEngine.flickWords] with `topUp`: the languages whose tables are
+     * built from news, Wikipedia and parliament text, with the setting on), a word of the dictionary's pairs or sentence
+     * starters goes on a key only if the table gives it at least this probability (its own count over all the words seen after
+     * the previous word, as stored), so a pair seen a few times in the text of one subject does not own a key; the key then
+     * shows that letter's frequent word, as in 0.1.16. 0 = every pair, as before. On the held-out Common Voice samples of
+     * the 29 languages (keys after a word): 0 hits 26.0 % of next words, 2 % 24.5, 5 % 22.4, 10 % 20.7; 2 % costs 1.4 points
+     * and leaves out the long tail (a word that follows the previous one less than once in 50).
+     */
+    val flickMinTablePair: Float = 0.02f,
+    /**
      * With 1 letter typed, a key shows a word only if the estimated probability that it is the word being typed (its share of
      * all the ways the prefix can go on, given the previous word: [contextualFlickWords]) is at least this. The keys are for
      * likely completions, not for every word the letter could start (the owner on 0.1.7: "not that relevant while I am
@@ -584,7 +594,8 @@ class PredictionEngine(
      *
      * [topUp] (with nothing typed) fills the keys the context leaves empty in the same way in a language that has word pairs:
      * its most frequent words, one per letter, below every word the context speaks for, so the keys are never left empty
-     * after a word the pairs know nothing about. [dictionaryPairs] = false reads none of the dictionaries' pairs and sentence
+     * after a word the pairs know nothing about. With it a pair of the dictionary takes a key only if the table gives it at
+     * least [PredictionConfig.flickMinTablePair]. [dictionaryPairs] = false reads none of the dictionaries' pairs and sentence
      * starters (the user's own pairs still count), as for a language that has none: the rule of a language whose table is
      * newer than the person's setting ("Next-word suggestions from the new language data" off, see KdicFlickPredictor).
      *
@@ -705,6 +716,7 @@ class PredictionEngine(
                 val fold = foldString(f.word)
                 if (!fold.startsWith(typedFold)) continue
                 dictPrefix += p
+                if (topUp && n == 0 && f.probability < config.flickMinTablePair) continue // the letter's frequent word instead
                 if (!continuation(f.word) || n == 0 && UnpromptedWords.blocked(f.word)) continue
                 val node = dict.find(f.word)
                 if (node < 0 || (config.suppressOffensive && dict.flagsAt(node) and WordFlags.OFFENSIVE != 0)) continue

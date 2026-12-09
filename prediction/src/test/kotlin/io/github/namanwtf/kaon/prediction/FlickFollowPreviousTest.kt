@@ -7,7 +7,8 @@ import kotlin.test.assertTrue
 /**
  * The flick-up words of the languages that got a next-word table after 0.1.15 (the "Next-word suggestions from the new language data"
  * setting, KdicFlickPredictor): [PredictionEngine.flickWords] with `dictionaryPairs = false` is the fill of 0.1.15, and with
- * `topUp = true` a key the pairs leave empty gets the language's most frequent word, so the keys are never left empty.
+ * `topUp = true` a key the pairs leave empty gets the language's most frequent word, so the keys are never left empty; a pair
+ * the table gives less than [PredictionConfig.flickMinTablePair] leaves its key to that word too.
  *
  * The dictionaries of 0.1.15 had the same words, frequencies and flags as the shipped ones, and no pairs or starters (checked
  * when the tables were added; `tools/dicts/build_dicts.py` changed only the bigram section of these languages): [as0115]
@@ -94,7 +95,8 @@ class FlickFollowPreviousTest {
     @Test fun onThePairsComeFirstAndTheMostFrequentWordsFillTheOtherKeys() {
         for (lang in languages) {
             val d = TestDicts.load(lang)
-            val e = TestDicts.engine(lang)
+            // every pair may take a key (the minimum of the table's probability is tested below)
+            val e = TestDicts.engine(lang, config = PredictionConfig(flickMinTablePair = 0f))
             for (prev in contexts.getValue(lang).take(4) + null) {
                 val start = prev == null
                 val pairs = e.flickWords("", prev, atSentenceStart = start)
@@ -116,6 +118,42 @@ class FlickFollowPreviousTest {
                     assertTrue(!UnpromptedWords.blocked(s.text.lowercase(d.locale)), s.text)
                 }
             }
+        }
+    }
+
+    @Test fun onAPairBelowTheMinimumGivesItsKeyBackToTheFrequentWord() {
+        val min = PredictionConfig().flickMinTablePair
+        assertTrue(min > 0f)
+        for (lang in languages) {
+            val d = TestDicts.load(lang)
+            val e = TestDicts.engine(lang)
+            val all = TestDicts.engine(lang, config = PredictionConfig(flickMinTablePair = 0f))
+            val then = PredictionEngine(listOf(as0115(lang)), null)
+            var below = 0
+            for (prev in contexts.getValue(lang).take(4) + null) {
+                val start = prev == null
+                val table = (if (start) d.sentenceStarters() else d.followersOf(prev!!)).associate { it.word to it.probability }
+                val fill = then.flickWords("", prev, atSentenceStart = start).associateBy { it.text[0].lowercaseChar() }
+                val topped = e.flickWords("", prev, atSentenceStart = start, topUp = true)
+                for (s in topped) {
+                    val w = s.text.lowercase(d.locale)
+                    val key = w[0]
+                    // a word of the table on its key has at least the minimum; any other word is the fill of 0.1.15
+                    if (fill[key]?.text?.lowercase(d.locale) != w) assertTrue((table[w] ?: 0f) >= min, "$lang after $prev: $w ${table[w]}")
+                }
+                // a key that every pair leaves below the minimum shows the word of 0.1.15, or nothing
+                val shown = topped.associateBy { it.text[0].lowercaseChar() }
+                for (s in all.flickWords("", prev, atSentenceStart = start, topUp = true)) {
+                    val w = s.text.lowercase(d.locale)
+                    val p = table[w] ?: continue
+                    if (p >= min) continue
+                    val key = w[0]
+                    if (table.any { (x, q) -> x[0] == key && q >= min }) continue
+                    below++
+                    assertEquals(fill[key]?.text, shown[key]?.text, "$lang after $prev: $w ($p)")
+                }
+            }
+            assertTrue(below > 0, "$lang: some pair is below the minimum")
         }
     }
 

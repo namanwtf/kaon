@@ -73,7 +73,7 @@ class FetchNgramsTest(unittest.TestCase):
         self.assertEqual(fol, ["a%02d" % i for i in range(fn.MAX_FOLLOWERS)] + ["big"])
         self.assertIn("x\t*\t%d" % totals["x"], rows)
         self.assertIn("^\t*\t9", rows)
-        self.assertIn("^\tx\t5", rows)
+        self.assertIn("^\tx\t5\t0", rows)
 
     def test_casing_rows_are_written_and_read_back(self):
         rows = fn.table(collections.Counter(), collections.Counter(), collections.Counter(), casing={"merkel": ("Merkel", 40, 41, 1)})
@@ -88,7 +88,7 @@ class FetchNgramsTest(unittest.TestCase):
             fn.held_out_anywhere = lambda line: False
             lines = ["Il aime Paris.", "Le chat aime Paris.", "C'est Paris.", "le chat est noir", "Le chat aime Paris !",
                      "Il aime le chat. Le chat est noir !"]
-            used, n, _, _, pairs, totals, starts, casing = fn.count("fr", lines)
+            used, n, _, _, pairs, totals, starts, casing, _ = fn.count("fr", lines)
         finally:
             fn.dictionary_words, fn.excluded_sentences, fn.held_out_anywhere = real
         self.assertEqual(used, 3)  # the bench sentence (in any case or punctuation, alone or in a longer line) and the near-duplicate are not counted
@@ -128,6 +128,95 @@ class FetchNgramsTest(unittest.TestCase):
         self.assertTrue(heads and asks)
         self.assertEqual(0, fn.count("hi", heads)[6]["क्या"])
         self.assertEqual(len(asks), fn.count("hi", asks)[6]["क्या"])
+
+    def test_formal_text_is_counted_apart_and_written_next_to_the_count(self):
+        vocab = {w: 200 for w in "il aime paris le chat".split()}
+        real = fn.dictionary_words, fn.excluded_sentences, fn.held_out_anywhere
+        try:
+            fn.dictionary_words = lambda lang: (vocab, set(vocab))
+            fn.excluded_sentences = lambda but=lambda n: False: set()
+            fn.held_out_anywhere = lambda line: False
+            lines = [("Il aime Paris.", True), ("Il aime le chat.", False), ("Il aime Paris !", True), "Il aime le chat !",
+                     ("Le chat aime Paris.", False)]
+            used, n, _, _, pairs, totals, starts, casing, everyday = fn.count("fr", lines)
+        finally:
+            fn.dictionary_words, fn.excluded_sentences, fn.held_out_anywhere = real
+        self.assertEqual(pairs["aime\tparis"], 1 + 0 + 1)  # "Il aime Paris !" is a near-duplicate of the first
+        self.assertEqual(everyday["aime\tparis"], 1)
+        self.assertEqual(everyday["aime\tle"], 1)
+        self.assertEqual(starts["il"], 2)
+        self.assertEqual(everyday["^\til"], 1)
+        rows = fn.table(pairs + collections.Counter({"aime\tle": 1}), totals, starts, n, everyday=everyday)
+        self.assertIn("aime\tle\t2\t1", rows)
+        self.assertIn("^\til\t2\t1", rows)
+
+    def test_formal_files_and_scripture(self):
+        for name in ("wiki.de.txt", "europarl-v7-pl.txt", "setimes.txt", "dogc.txt", "gencat_web.txt"):
+            self.assertTrue(fn.FORMAL_FILE.search(name) or fn.PARLIAMENT.search(name), name)
+        for name in ("sentence-collector.txt", "frasi.txt", "ukrlib.com.ua-sampled-sentences.txt", "covost2-ca.txt"):
+            self.assertFalse(fn.FORMAL_FILE.search(name), name)
+        self.assertTrue(fn.scripture_line("أفحسب الذين كفروا أن يتخذوا عبادي من دوني أولياء", "ar"))
+        self.assertTrue(fn.scripture_line("يا عِبادِيَ الَّذينَ آمَنوا إِنَّ أَرضي واسِعَةٌ", "ar"))
+        self.assertFalse(fn.scripture_line("أحتاج مساعدة طبية.", "ar"))
+        self.assertFalse(fn.scripture_line("كفروا", "fa"))
+        part = ["p%d" % i for i in range(1000)]
+        rest = ["r%d" % i for i in range(100)]
+        kept = fn.capped(part, rest, 0.25)
+        self.assertLess(abs(len(kept) / (len(kept) + len(rest)) - 0.25), 0.05)
+        self.assertEqual(fn.capped(part[:10], rest, 0.25), part[:10])
+        # verses written without their vowels, by their words
+        self.assertTrue(fn.scripture_line("الذين كذبوا بآياتنا", "ar"))
+        self.assertTrue(fn.scripture_line("فيها زفير", "ar"))
+        self.assertFalse(fn.scripture_line("قالوا إنهم ذاهبون إلى المدرسة", "ar"))
+
+
+class VisibleRulesTest(unittest.TestCase):
+    """build_dicts.visible_rules: which pairs and starters a table may offer (the lists are those of curated/)."""
+
+    def rules(self, lang, ranked, everyday):
+        import build_dicts
+
+        return build_dicts.visible_rules(lang, ranked, everyday)
+
+    def test_formal_text_alone_offers_only_common_next_words(self):
+        ranked = ["de", "la", "el"] + ["w%d" % i for i in range(3000)]
+        first_ok, pair_ok, starter_ok = self.rules("es", ranked, {("de", "w2999"): 1, ("^", "w2999"): 1})
+        self.assertTrue(pair_ok("de", "la"))  # formal text, among the most frequent words
+        self.assertFalse(pair_ok("de", "w2000"))  # formal text only, a rarer word
+        self.assertTrue(pair_ok("de", "w2999"))  # seen in everyday text
+        self.assertTrue(starter_ok("el") and starter_ok("w2999") and not starter_ok("w2000"))
+
+    def test_sensitive_words_stay_in_their_corner(self):
+        ranked = ["personas", "miles", "murieron", "víctimas", "muertos", "iglesia", "la", "de"]
+        everyday = {(a, b): 1 for a in ranked for b in ranked}
+        everyday.update({("^", w): 1 for w in ranked})
+        first_ok, pair_ok, starter_ok = self.rules("es", ranked, everyday)
+        self.assertFalse(pair_ok("personas", "murieron"))  # harm after an ordinary word
+        self.assertFalse(pair_ok("miles", "muertos"))
+        self.assertTrue(pair_ok("víctimas", "muertos"))  # harm after harm
+        self.assertFalse(pair_ok("víctimas", "de"))  # a harm word is followed only by harm words
+        self.assertFalse(pair_ok("la", "iglesia") or first_ok("iglesia"))  # identity: neither a next word nor a first
+        self.assertFalse(starter_ok("murieron") or starter_ok("iglesia"))
+        self.assertTrue(pair_ok("personas", "de") and first_ok("personas") and starter_ok("la"))
+
+    def test_pairs_of_the_never_next_list(self):
+        ranked = ["al", "qaeda", "ayodhya", "vivad", "kayda", "hai"]
+        everyday = {(a, b): 1 for a in ranked for b in ranked}
+        _, pair_ok, _ = self.rules("hi-latn", ranked, everyday)
+        self.assertFalse(pair_ok("ayodhya", "vivad"))
+        self.assertFalse(pair_ok("al", "kayda"))
+        self.assertTrue(pair_ok("ayodhya", "hai"))
+        _, pair_ok, _ = self.rules("pt", ["al", "qaeda"], {("al", "qaeda"): 1})
+        self.assertFalse(pair_ok("al", "qaeda"))  # an identity word of every language too
+
+    def test_devanagari_variants_are_one(self):
+        import build_dicts
+
+        harm, identity = build_dicts.sensitive_for("hi")
+        self.assertTrue(identity("हिंदू") and identity("हिन्दू"))
+        self.assertFalse(harm("जाती") or identity("जाती"))  # the passive "is done", not caste
+        self.assertFalse(harm("जानें"))  # "know", and "lives" only after a harm word
+
 
 if __name__ == "__main__":
     unittest.main()

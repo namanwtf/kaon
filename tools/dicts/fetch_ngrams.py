@@ -115,6 +115,28 @@ CV_SKIP = re.compile(r"addresses|cities|singleword|toponym|wikidata")
 # Common Voice files of parliament proceedings: at most PARLIAMENT_SHARE of the counted lines where there is other text
 PARLIAMENT = re.compile(r"europarl")
 PARLIAMENT_SHARE = 0.25
+# Formal text: Wikipedia, parliament, news, official gazettes and encyclopedias (Common Voice files by name), every Universal
+# Dependencies treebank but the spoken one (EVERYDAY_TREEBANKS), Hindi Common Voice (news headlines) and scripture
+# (scripture_line). Its pairs count for how likely a word is after another, but on their own they may not put a word in the
+# slots a user sees: build_dicts.py takes a pair from formal text alone only for the most frequent words (see FORMAL_TOP there).
+# The count of each pair and starter in the other text, the everyday text (sentences people wrote or collected for others to
+# read aloud, books, translated everyday sentences, Hinglish requests), is written next to its count in all text.
+FORMAL_FILE = re.compile(r"^wiki|europarl|^setimes|^dogc|^dogv|^gencat|enciclopedia")
+FORMAL_CV = {"hi"}
+EVERYDAY_TREEBANKS = {"UD_Slovenian-SST"}
+# Arabic Common Voice has verses of the Quran among its sentences, written with the short vowels or without: scripture is
+# formal text and, like parliament, at most SCRIPTURE_SHARE of the counted lines.
+SCRIPTURE_SHARE = 0.25
+AR_VOWELS = regex.compile("[\u064b-\u0652\u0670]")
+AR_LETTERS = regex.compile(r"\p{Arabic}")
+AR_SCRIPTURE = set("الله لله بالله والله ربك ربهم ربنا ربكم كفروا الكافرين للكافرين آمنوا المؤمنين للمؤمنين عذاب عذابا العذاب "
+                   "جهنم الآخرة القيامة يؤمنون يعملون تعملون الصالحات المتقين سبحان رسوله الرسول أنزلنا "
+                   # the words of verses written without their vowels (the scripture of the everyday files)
+                   "كذبوا ظلموا اشتروا أنعمت خسروا يقيمون خالدون خالدين زفير إبليس يبعثون صالحا ظالمة تولوا آياته "
+                   "آياتنا يختلفون الإله وسلموا بعدا يومئذ أنزلناه أنزل فصلت للعالمين فرعون لوط أواب الغيب المبين "
+                   "بالباطل نذير يرجعون يكسبون صادقين أقسم أرسلنا نفصل الرحيم الحكيم العليم الرحمن أدراك ينظرون "
+                   "يشعرون مثقال يستطيعون صدورهم الفلك يتساءلون ويقدر يشاء الجنة "
+                   "المشركين الظالمين المفسدين لعنة الأولين".split())
 # languages whose Common Voice text is counted only where a line ends like a sentence (Hindi: the rest are news headlines)
 SENTENCES_ONLY = {"hi": "।?!."}
 # languages whose questions that read like a news headline (headline_question) count for the word pairs but give no sentence
@@ -126,6 +148,16 @@ HEADLINE_QUESTIONS = {"hi"}
 HI_QUESTION_END_WORDS = set("है हैं था थी थे हो हूँ हूं क्या नहीं न ना कहाँ कहां कौन कब कैसे".split())
 HI_QUESTION_ENDINGS = ("गा", "गी", "गे", "ता", "ती", "ते", "या", "ये", "यी", "ई", "ए", "एं", "ें", "ीं", "ो", "ाओ", "ूं", "ूँ")
 HEADLINE_MARKS = re.compile(r"[:ः,\-–'‘’\"“”A-Za-z]|\.\.\.|^(जानिए|जानें|जाने|आखिर|आख़िर)")
+
+
+def scripture_line(line, lang):
+    """Arabic: a line of scripture (most of its letters carry short vowels, or it has a word of AR_SCRIPTURE)."""
+    if lang != "ar":
+        return False
+    letters = len(AR_LETTERS.findall(line))
+    if letters and len(AR_VOWELS.findall(line)) >= 0.3 * letters:
+        return True
+    return any(w in AR_SCRIPTURE for w in regex.findall(r"\p{L}+", line))
 
 
 def headline_question(line, lang):
@@ -295,19 +327,30 @@ def cv_lines(locale, cache, files=False):
     return out if files else [l for _, ls in out for l in ls]
 
 
+def capped(part, rest, cap):
+    """[part] cut (by a stable hash of each line) to at most [cap] of the lines of [part] and [rest] together."""
+    if part and rest and len(part) > cap * (len(part) + len(rest)):
+        share = cap * len(rest) / ((1 - cap) * len(part))
+        part = [l for l in part if kept_share(l, share)]
+    return part
+
+
 def counted_cv_lines(lang, locale, cache):
-    """The Common Voice lines a table counts (before the held-out buckets): parliament files down to PARLIAMENT_SHARE of the
-    lines where there is other text, and for SENTENCES_ONLY languages only the lines that end like a sentence."""
+    """The Common Voice lines a table counts (before the held-out buckets), each with whether it is formal text (FORMAL_FILE,
+    FORMAL_CV, scripture_line): parliament files down to PARLIAMENT_SHARE of the lines where there is other text, scripture
+    down to SCRIPTURE_SHARE, and for SENTENCES_ONLY languages only the lines that end like a sentence."""
     files = cv_lines(locale, cache, files=True)
     ends = SENTENCES_ONLY.get(lang)
     if ends:
         files = [(n, [l for l in ls if l.rstrip("\"'”’ ")[-1:] in ends]) for n, ls in files]
     parl = [l for n, ls in files if PARLIAMENT.search(n) for l in ls]
-    other = [l for n, ls in files if not PARLIAMENT.search(n) for l in ls]
-    if parl and other and len(parl) > PARLIAMENT_SHARE * (len(parl) + len(other)):
-        share = PARLIAMENT_SHARE * len(other) / ((1 - PARLIAMENT_SHARE) * len(parl))
-        parl = [l for l in parl if kept_share(l, share)]
-    return other + parl
+    other = [(l, lang in FORMAL_CV or bool(FORMAL_FILE.search(n))) for n, ls in files if not PARLIAMENT.search(n) for l in ls]
+    parl = capped(parl, other, PARLIAMENT_SHARE)
+    holy = [l for l, _ in other if scripture_line(l, lang)]
+    if holy:
+        rest = [(l, f) for l, f in other if not scripture_line(l, lang)]
+        other = rest + [(l, True) for l in capped(holy, rest, SCRIPTURE_SHARE)]
+    return other + [(l, True) for l in parl]
 
 
 def ud_lines(tb, cache, splits=("train", "dev", "test")):
@@ -337,12 +380,13 @@ def hinglish_top(cache, split):
 
 
 def source_lines(lang, cache):
+    """The lines counted for [lang], each with whether it is formal text."""
     if lang == "hi-latn":
-        return hinglish_top(cache, "train")
+        return [(l, False) for l in hinglish_top(cache, "train")]
     locale, tbs = LANGS[lang]
     lines = counted_cv_lines(lang, locale, cache) if locale else []
     for tb in tbs:
-        lines += ud_lines(tb, cache)
+        lines += [(l, tb not in EVERYDAY_TREEBANKS) for l in ud_lines(tb, cache)]
     return lines
 
 
@@ -378,7 +422,8 @@ def count(lang, lines, cache=None):
     unigrams = collections.Counter()
     sents = []
     used = 0
-    for line in lines:
+    for item in lines:
+        line, formal = (item, False) if isinstance(item, str) else item
         n = norm(line)
         key = loose(n)
         if key in seen or key in skip or any(loose(p) in skip for p in SPLIT.split(n)):
@@ -390,10 +435,11 @@ def count(lang, lines, cache=None):
         used += 1
         may_start = not headline_question(line, lang)
         for s in tokens_of(n, lang):
-            sents.append((s, may_start))
+            sents.append((s, may_start, formal))
             unigrams.update(w for w, _, _ in s if w)
     vocab, firsts = dictionary_words(lang)
     pairs = collections.Counter()
+    everyday = collections.Counter()  # pairs and starters ("^\tword") in everyday text
     totals = collections.Counter()
     starts = collections.Counter()
     cased = lang != "hi-latn"
@@ -402,18 +448,22 @@ def count(lang, lines, cache=None):
     det = collections.Counter()
     forms = collections.defaultdict(collections.Counter)
     dets = DETERMINERS.get(lang, set())
-    for s, may_start in sents:
+    for s, may_start, formal in sents:
         if lang == "hi":
             s = [(visarga_colon(w, vocab), t, e) for w, t, e in s]
         words = [w for w, _, _ in s]
         # a sentence that starts with an elided word ("C'est") starts with the elision head, not with "est"
         if may_start and words[0] in vocab and not s[0][2]:
             starts[words[0]] += 1
+            if not formal:
+                everyday["^\t" + words[0]] += 1
         for a, b in zip(words, words[1:]):
             if a in firsts and b:
                 totals[a] += 1
                 if b in vocab and a != b:
                     pairs[a + "\t" + b] += 1
+                    if not formal:
+                        everyday[a + "\t" + b] += 1
         if cased:
             for i in range(1, len(s)):
                 w, t, _ = s[i]
@@ -433,10 +483,11 @@ def count(lang, lines, cache=None):
         if mid[w] >= CASE_MIN and 2 * c >= mid[w]:
             form = sorted(forms[w].items(), key=lambda t: (-t[1], t[0]))[0][0]
             casing[w] = (form, c, mid[w], det[w])
-    return used, len(sents), unigrams, vocab, pairs, totals, starts, casing
+    return used, len(sents), unigrams, vocab, pairs, totals, starts, casing, everyday
 
 
-def table(pairs, totals, starts, n_sentences=0, casing=None):
+def table(pairs, totals, starts, n_sentences=0, casing=None, everyday=None):
+    everyday = everyday or {}
     by_first = collections.defaultdict(list)
     for k, c in pairs.items():
         if c >= MIN_PAIR:
@@ -449,6 +500,9 @@ def table(pairs, totals, starts, n_sentences=0, casing=None):
             continue
         lst = sorted(by_first[a], key=lambda t: (-t[1], t[0]))
         keep = lst[:MAX_FOLLOWERS]
+        # and the followers most seen in everyday text, which the build may prefer to formal ones
+        daily = sorted((t for t in lst if everyday.get(a + "\t" + t[0], 0)), key=lambda t: (-everyday[a + "\t" + t[0]], -t[1], t[0]))
+        keep += [t for t in daily[:MAX_FOLLOWERS] if t not in keep]
         letters = {b[0] for b, _ in keep}
         for b, c in lst[MAX_FOLLOWERS:]:
             if c / tot < EXTRA_SHARE:
@@ -457,11 +511,11 @@ def table(pairs, totals, starts, n_sentences=0, casing=None):
                 keep.append((b, c))
                 letters.add(b[0])
         rows.append("%s\t*\t%d" % (a, tot))
-        rows += ["%s\t%s\t%d" % (a, b, c) for b, c in sorted(keep, key=lambda t: (-t[1], t[0]))]
+        rows += ["%s\t%s\t%d\t%d" % (a, b, c, everyday.get(a + "\t" + b, 0)) for b, c in sorted(keep, key=lambda t: (-t[1], t[0]))]
     if n_sentences:
         rows.append("^\t*\t%d" % n_sentences)
     for w, c in sorted(starts.items(), key=lambda t: (-t[1], t[0]))[:STARTERS]:
-        rows.append("^\t%s\t%d" % (w, c))
+        rows.append("^\t%s\t%d\t%d" % (w, c, everyday.get("^\t" + w, 0)))
     for w in sorted(casing or {}):
         form, c, m, d = casing[w]
         rows.append("=\t%s\t%d\t%d\t%d" % (form, c, m, d))
@@ -478,10 +532,12 @@ def write_gz(path, rows):
 
 class Table:
     """A read ngrams/<lang>.tsv.gz: pairs {a: [(b, count)]}, totals {a: n}, starts [(w, count)], sentences (the starters'
-    denominator) and casing {word: (form, cap, mid, det)}; empty if there is none."""
+    denominator), casing {word: (form, cap, mid, det)} and everyday {(a, b): count in everyday text} (a = "^": a starter);
+    empty if there is none."""
 
     def __init__(self):
         self.pairs, self.totals, self.starts, self.sentences, self.casing = collections.defaultdict(list), {}, [], 0, {}
+        self.everyday = {}
 
     def __iter__(self):  # pairs, totals, starts = read_table(lang)
         return iter((self.pairs, self.totals, self.starts))
@@ -503,10 +559,14 @@ def read_table(lang):
                 t.sentences = int(parts[2])
             elif a == "^":
                 t.starts.append((b, int(parts[2])))
+                if len(parts) > 3:
+                    t.everyday[("^", b)] = int(parts[3])
             elif b == "*":
                 t.totals[a] = int(parts[2])
             else:
                 t.pairs[a].append((b, int(parts[2])))
+                if len(parts) > 3:
+                    t.everyday[(a, b)] = int(parts[3])
     return t
 
 
@@ -517,14 +577,14 @@ def main():
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     for lang in args.langs.split(","):
-        used, n_sent, uni, vocab, pairs, totals, starts, casing = count(lang, source_lines(lang, args.cache), args.cache)
+        used, n_sent, uni, vocab, pairs, totals, starts, casing, everyday = count(lang, source_lines(lang, args.cache), args.cache)
         path = os.path.join(OUT, lang + ".tsv.gz")
         if n_sent < MIN_SENTENCES:
             if os.path.exists(path):
                 os.remove(path)
             print("%-7s %d sentences: too few, no table" % (lang, n_sent))
             continue
-        rows = table(pairs, totals, starts, n_sent, casing)
+        rows = table(pairs, totals, starts, n_sent, casing, everyday)
         write_gz(path, rows)
         print("%-7s lines %8d  sentences %8d  tokens %9d  rows %7d  %8d bytes" % (
             lang, used, n_sent, sum(uni.values()), len(rows), os.path.getsize(path)))

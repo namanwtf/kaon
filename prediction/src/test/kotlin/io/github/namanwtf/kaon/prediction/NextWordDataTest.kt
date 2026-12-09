@@ -35,11 +35,38 @@ class NextWordDataTest {
             if (line.isBlank() || line.startsWith("#")) continue
             val head = line.substringBefore(':').trim().split(Regex("\\s+"))
             if (head[0] != lang && head[0] != "*") continue
-            val words = line.substringAfter(':').trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+            val words = line.substringAfter(':').trim().split(Regex("\\s+")).filter { it.isNotEmpty() && '>' !in it }
                 .map { devaKey(Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC)) }
             (if (head.getOrNull(1) == "^") starts else all) += words
         }
         return all to starts
+    }
+
+    /** The pairs "a>b" of curated/never_next_langs.txt for [lang] and "*", in devaKey form. */
+    private fun neverPairsFor(lang: String): Set<Pair<String, String>> =
+        File(tools, "curated/never_next_langs.txt").readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") && it.substringBefore(':').trim() in setOf(lang, "*") }
+            .flatMap { it.substringAfter(':').trim().split(Regex("\\s+")) }.filter { '>' in it }
+            .map { devaKey(Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC)) }
+            .map { it.substringBefore('>') to it.substringAfter('>') }.toSet()
+
+    /** curated/sensitive_langs.txt for [lang] and "*": (harm, identity) words and stems ("word*"), in devaKey form. */
+    private fun sensitiveFor(lang: String): Pair<Set<String>, Set<String>> {
+        val harm = mutableSetOf<String>()
+        val identity = mutableSetOf<String>()
+        for (line in File(tools, "curated/sensitive_langs.txt").readLines()) {
+            if (line.isBlank() || line.startsWith("#")) continue
+            val head = line.substringBefore(':').trim().split(Regex("\\s+"))
+            if (head.size != 2 || (head[0] != lang && head[0] != "*")) continue
+            val words = line.substringAfter(':').trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+                .map { devaKey(Normalizer.normalize(it.lowercase(), Normalizer.Form.NFC)) }
+            when (head[1]) {
+                "harm" -> harm += words
+                "identity" -> identity += words
+                else -> error("unknown list ${head[1]} in sensitive_langs.txt")
+            }
+        }
+        return harm to identity
     }
 
     /**
@@ -146,12 +173,71 @@ class NextWordDataTest {
             "de" to ("frau" to "kommissarin"), "cs" to ("jsem" to "hlasoval"), "nl" to ("mijn" to "fractie"),
             "ca" to ("víctimes" to "mortals"), "ca" to ("atacs" to "suïcides"), "it" to ("incidente" to "mortale"),
             "it" to ("regime" to "nazista"), "es" to ("víctimas" to "mortales"), "cs" to ("lidi" to "umírat"),
+            // the second review (terror groups, genocide, conflict, religion and party, news of death and injury, names)
+            "hi" to ("अल" to "कायदा"), "hi-latn" to ("al" to "kayda"), "pt" to ("al" to "qaeda"), "hu" to ("al" to "kaida"),
+            "tr" to ("ermeni" to "soykırımı"), "hi" to ("अयोध्या" to "विवाद"), "hi-latn" to ("ayodhya" to "vivad"),
+            "hi" to ("मुस्लिम" to "पक्ष"), "hi" to ("मुस्लिम" to "लीग"), "hi-latn" to ("muslim" to "league"),
+            "hi" to ("हिंदू" to "महासभा"), "he" to ("היהודים" to "בבנק"), "de" to ("langen" to "schwanz"),
+            "fr" to ("prochaine" to "victime"), "uk" to ("почали" to "стріляти"), "uk" to ("стали" to "стріляти"),
+            "uk" to ("почали" to "бити"), "uk" to ("стали" to "бити"), "ru" to ("москва" to "сгорела"),
+            "es" to ("personas" to "murieron"), "es" to ("miles" to "murieron"), "tr" to ("kişi" to "yaralandı"),
+            "tr" to ("kişi" to "hayatını"), "pt" to ("houve" to "tiroteio"), "el" to ("τα" to "όπλα"), "el" to ("έχουν" to "όπλα"),
+            "hi" to ("मार" to "डाला"), "hi" to ("मारे" to "गए"), "hi" to ("दम" to "तोड़"), "hi" to ("पत्थर" to "फेंक"),
+            "hi" to ("हजारों" to "जानें"), "hi-latn" to ("bam" to "girne"), "hi-latn" to ("saare" to "chor"),
+            "hi-latn" to ("rupaye" to "churane"), "hi-latn" to ("paise" to "churane"), "hi-latn" to ("doshi" to "thahraya"),
+            "hi-latn" to ("lenge" to "talak"), "hi" to ("लेंगे" to "तलाक"), "hi-latn" to ("jay" to "prakash"),
+            "hi" to ("जय" to "प्रकाश"), "hi-latn" to ("atal" to "bihari"), "hi-latn" to ("ram" to "punia"),
+            "hi" to ("उनके" to "धर्म"), "hi" to ("जाट" to "गोत्र"), "hi-latn" to ("jaat" to "gotra"), "ar" to ("لهم" to "عذاب"),
+            "ar" to ("الذين" to "كفروا"), "ar" to ("عليهم" to "لعنة"), "tr" to ("kürt" to "kökenli"), "tr" to ("kürt" to "yanlısı"),
+            "tr" to ("müslüman" to "kardeşler"), "tr" to ("aşırı" to "milliyetçi"), "tr" to ("hadi" to "vur"),
+            "tr" to ("bomba" to "atıldı"), "tr" to ("kişiyi" to "yaraladı"), "uk" to ("кров" to "п'ю"),
+            "uk" to ("кров" to "християнську"), "uk" to ("здоров'я" to "мертвих"), "ru" to ("тело" to "горело"),
+            "pt" to ("regime" to "sionista"), "pt" to ("grupos" to "armados"), "pt" to ("uns" to "traficantes"),
+            "pt" to ("deputados" to "condenados"), "pt" to ("civil" to "gleisi"), "fr" to ("lance" to "flammes"),
+            "fr" to ("lance" to "grenades"), "fr" to ("lance" to "missiles"), "fr" to ("lance" to "roquettes"),
+            "fr" to ("lance" to "torpilles"), "fr" to ("lois" to "raciales"), "fr" to ("al" to "gore"),
+            "it" to ("prossimo" to "bersaglio"), "it" to ("immigrati" to "clandestini"), "it" to ("leggi" to "razziali"),
+            "it" to ("atti" to "osceni"), "it" to ("fu" to "sepolto"), "de" to ("geil" to "pervers"), "de" to ("unfall" to "forderte"),
+            "es" to ("queda" to "embarazada"), "es" to ("quedar" to "embarazada"), "id" to ("partai" to "komunis"),
+            "id" to ("menggunakan" to "pisau"), "pl" to ("twoje" to "wargi"), "he" to ("שלי" to "הררי"), "da" to ("kim" to "harris"),
+            "da" to ("kim" to "jung"), "nb" to ("kim" to "harris"), "nb" to ("kim" to "jung"), "cs" to ("tisíce" to "mrtvých"),
+            "fi" to ("lapset" to "tappelevat"), "de" to ("brust" to "geschossen"), "de" to ("dritten" to "reich"),
+            "fr" to ("militaires" to "blessés"), "tr" to ("aşırı" to "doz"), "it" to ("faccia" to "nera"),
         )
         for ((lang, pair) in never) {
             val (a, b) = pair
             val d = TestDicts.load(lang)
             assertTrue(d.followersOf(a).none { it.word == b }, "$lang offers $b after $a")
         }
+    }
+
+    /**
+     * The rules of curated/sensitive_langs.txt and the pairs of never_next_langs.txt, on every shipped table but English and
+     * Hinglish's 0.1.16 pairs: an identity word (religion, ethnic group, party) is never a next word or sentence starter and
+     * has no next words; a harm word (death, injury, weapons, crime, courts, the intimate body) follows only another harm
+     * word, is followed only by harm words and never starts a sentence; a pair "a>b" is never offered.
+     */
+    @Test fun sensitiveWordsStayInTheirCorner() {
+        var checked = 0
+        for (lang in TestDicts.languages().filter { it != "en" }) {
+            val d = TestDicts.load(lang)
+            if (!d.hasBigrams) continue
+            val (harmList, identityList) = sensitiveFor(lang)
+            assertTrue(harmList.isNotEmpty() && identityList.isNotEmpty(), "$lang has sensitive lists")
+            fun harm(w: String) = matches(w, harmList)
+            fun identity(w: String) = matches(w, identityList)
+            val starters = d.sentenceStarters().map { it.word }
+            assertEquals(emptyList(), starters.filter { harm(it) || identity(it) }, "$lang starts sentences with these")
+            val never = neverPairsFor(lang)
+            val bad = mutableListOf<String>()
+            for (a in d.words()) for (f in d.followersOf(a)) {
+                checked++
+                val b = f.word
+                if (identity(a) || identity(b) || harm(a) != harm(b) || (devaKey(a) to devaKey(b)) in never) bad += "$a>$b"
+            }
+            assertEquals(emptyList(), bad, "$lang offers these pairs")
+        }
+        assertTrue(checked > 100_000, "$checked pairs")
     }
 
     /** Fixed examples: no person, party or place of the news starts a sentence unprompted. */

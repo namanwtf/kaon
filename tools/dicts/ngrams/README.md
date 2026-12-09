@@ -32,6 +32,12 @@ Macedonian and Persian have dictionaries but no layout, so they are not shipped 
   word before it. A question in the style of a headline (a colon, comma, dash, quotes or Latin letters in it, opening with
   जानिए, जानें or आखिर, or ending with a noun rather than a verb: "क्या भाजपा को मिलेगा फायदा?") counts for the word pairs
   but gives no sentence starter (`headline_question`, `HEADLINE_QUESTIONS`).
+  Each pair and starter row carries a fourth column: its count in everyday text. Formal are the files of Wikipedia,
+  parliament, news and encyclopaedias (`FORMAL_FILE`: wiki*, *europarl*, setimes*, dogc*, dogv*, gencat*, *enciclopedia*),
+  all of Hindi (`FORMAL_CV`), the treebanks but the spoken Slovenian one, and Arabic verse (`scripture_line`: a line most of
+  whose letters carry short vowels, or with a word of `AR_SCRIPTURE`), which is cut to at most 25 % of the Arabic lines
+  (`SCRIPTURE_SHARE`); the rest (sentence-collector and the like, Hinglish-TOP) is everyday. The build offers a pair seen
+  only in formal text only for the most frequent next words (`../README.md`, step 7b).
 * **Universal Dependencies** treebanks (the `# text` lines, plain sentences), only where Common Voice has little text, and only
   treebanks without a non-commercial clause (Arabic-PADT, Bulgarian-BTB, Greek-GDT, Hebrew-HTB, Hindi-HDTB and
   Russian-SynTagRus were left out for theirs). Licence CC BY-SA 4.0 unless noted; repositories

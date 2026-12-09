@@ -13,7 +13,7 @@ venv/bin/python build_dicts.py --langs en,de    # a subset
 Outputs: `<lang>.kdic` for 35 languages (the 20 required ones: en de fr es it pt nl sv da nb fi pl cs ru uk el tr he ar hi;
 plus ca bg hu ro id sk sl lt lv is mk fa ms fil; and `hi-latn`, Hinglish, which `build_hinglish.py` builds, called last by
 `build_dicts.py`; see the last section), `manifest.tsv` (words, bytes, sha-256) and the hand-written
-`NOTICE.txt` next to them. Total about 13.8 MB (10.7 MB before the next-word tables of the other languages, step 7b);
+`NOTICE.txt` next to them. Total about 13.4 MB (10.7 MB before the next-word tables of the other languages, step 7b);
 `en.kdic` is 609 KB (60 035 words; 566 KB in 0.1.6, before the per-letter followers and the chat pairs of 0.1.7).
 
 `build_dicts.py --check` rebuilds the dictionaries (all, or those of `--langs`) into a temporary folder and compares them with
@@ -93,7 +93,7 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
 7b. **Next-word tables of the other languages** (added after 0.1.13, which had none but Hinglish's): wordfreq has no word pairs, so
    they are counted in openly licensed text by `fetch_ngrams.py` (Mozilla Common Voice sentences, CC0; Universal Dependencies
    treebanks, CC BY-SA 4.0 / CC BY 4.0, where Common Voice has little text; sources, commits and credit in `ngrams/README.md`)
-   and committed as `ngrams/<lang>.tsv.gz` (counts only, 6.3 MB for 30 languages), which the build reads (`corpus_bigrams`):
+   and committed as `ngrams/<lang>.tsv.gz` (counts only, 7.0 MB for 30 languages), which the build reads (`corpus_bigrams`):
    * the 12 000 most frequent words of the dictionary (`CORPUS_FIRSTS`) may have followers; each keeps its 6 most frequent
      followers seen at least twice, plus, as in English, the best follower of every further first letter with at least 1 %
      of the word's followers; probability = count / all followers of the word in the text. Sentence starters: the 40 words
@@ -124,7 +124,25 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
      German capitalises every noun, so there a word must be capitalised 90 % of the time and come after an article under 3 %
      of the time ("die Stadt", never "die Merkel"), or under 8 % (20 %) when it is a name in 3 (5) or more other languages'
      text too ("Ludwig", "Thomas", "Europa"). Hinglish applies the same lists (`build_hinglish.py`), on both its Latin
-     words and the Hindi pairs before they are romanised. Such words still complete when typed.
+     words and the Hindi pairs before they are romanised. Such words still complete when typed. A line may also hold pairs
+     `a>b`: b is never offered after a but may follow other words ("ayodhya>vivad", "lance>flammes", "dritten>reich").
+   * **Sensitive words keep to their own corner** (`curated/sensitive_langs.txt`, CC0, written for Kaon; `visible_rules`):
+     per language, *harm* words (death, injury, weapons, crime, courts, the intimate body) and *identity* words (religion,
+     ethnic group, conflict nationality, party; for every language the terror groups: qaeda, kaida, kayda, taliban, isis,
+     hamas, jihad...). An identity word is never a next word or a sentence starter and gets no next words of its own
+     ("muslim" -> "league", "kürt" -> "kökenli"); a harm word follows only another harm word, a harm word is followed only by
+     harm words, and no harm word starts a sentence ("personas" -> "murieron" and "Unfall" -> "forderte" are gone,
+     "víctimas" -> "mortales" was already). Stems were checked against each language's 4 000 most frequent words (Dutch
+     "geweld*" also caught "geweldig", Danish "politi*" "politisk", Hebrew "הרג*" "הרגע": those are written out). Hindi
+     जाति and Hinglish jati were taken off the never-next list: their spelling is that of the passive जाती, jati ("ki jati
+     hai"), which `deva_key` and the romanisation do not tell apart.
+   * **Pairs from formal text alone stay out of sight**: `fetch_ngrams.py` writes, next to each pair's and starter's count,
+     its count in everyday text (sentences written to be spoken, chat: Common Voice's sentence-collector files, the spoken
+     treebank of Slovenian, Hinglish-TOP); Wikipedia, parliament, news (all of Hindi Common Voice), the formal treebanks and
+     Arabic verse are formal. A pair seen only in formal text is kept only when its next word is among the language's 1 500
+     most frequent words and not a sensitive one (`FORMAL_TOP`); the same for the starters. The probability of a kept pair
+     is still its count in all the text. Hinglish counts its Hindi pairs (Dakshina, Hindi Common Voice) as formal and
+     Hinglish-TOP, the English pairs and the hand-written table as everyday.
    * The counts also say which words German writes with a capital (about 4 900 of the words its table offers), but the
      dictionary does not take them yet (`CASED_LANGS` is empty): see "Known gaps".
    * Malay and Filipino have too little text (38 and 810 Common Voice sentences; under `fetch_ngrams.MIN_SENTENCES`): no
@@ -134,9 +152,17 @@ of `ngrams/`) changed without its dictionary, or the other way round, fails the 
    * The parameters were chosen on the tuning samples (`tune_cv_<lang>.txt`, never counted, see `ngrams/README.md`): 12 000
      first words against 6 000 and 20 000 (6 000: 1 to 2 points of top-3 lost; 20 000: under 1 point gained for 35 % more
      bytes), a minimum of 2 against 3 (3 loses up to 1.2 points on the small languages), 6 followers against 8 (no gain).
-   Bigram bytes per language: fr 351 KB, de 335, ca 318, it 299, es 294, cs 211, tr 182, hu 136, ru 131, pt 92, lt 90,
-   uk 84, nl 59, nb 43, ro 41, sl 39, lv 38, hi 38, sv 37, fi 35, bg 34, is 32, da 30, pl 29, id 27, ar 22, he 14, sk 13,
-   el 11; Hinglish 55 (51 in 0.1.13). Together 3.07 MB more in the APK (the dictionaries are stored uncompressed).
+   Bigram bytes per language: fr 313 KB, ca 305, de 290, it 262, es 260, cs 162, tr 143, ru 115, hu 103, pt 87, uk 83,
+   lt 62, nl 58, nb 39, ro 37, sl 36, sv 36, hi 35, bg 34, lv 32, is 30, da 29, fi 28, pl 27, id 25, ar 21, sk 12, el 10,
+   he 9; Hinglish 52 (51 in 0.1.13). Together 2.68 MB more in the APK (the dictionaries are stored uncompressed; 3.07 MB
+   before the formal-text and sensitive-word rules).
+   * **Hinglish's pairs of 0.1.16** (`older_pairs.py`): with "Next-word suggestions from the new language data" off,
+     Hinglish reads the pairs and starters it had in 0.1.16, which `older_pairs.py` takes from that release's
+     `hi-latn.kdic` (commit 7fd58cb4, checked by its SHA-256 and by the unchanged word list) and writes as
+     `app/src/main/assets/dicts/older/hi-latn.kdp` (50 830 bytes: "KDPS", version, language, the CRC-32 of the word list it
+     fits, the pairs section, a CRC-32). Seven of its pairs, violent or setting religion against caste, are left out
+     (`DROPPED`); the test resource `next-word/hi-latn-0.1.16.pairs` keeps the section whole. `older_pairs.py --check`
+     compares both files with a fresh build.
 8. **Write and verify**: `kdic.write_kdic` writes the file, then the independent reader `kdic.KdicFile` decodes it and
    the build asserts that every word, frequency, flag, bigram and cased form round-trips and the list is sorted.
    The module tests (`./gradlew :prediction:test`) additionally load every shipped file with the Kotlin reader, check

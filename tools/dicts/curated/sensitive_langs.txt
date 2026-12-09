@@ -1,0 +1,269 @@
+# Sensitive words of the next-word tables of tools/dicts/fetch_ngrams.py (written for Kaon, CC0), read by
+# build_dicts.sensitive_for. A table built from news, Wikipedia, parliament and scripture puts these words in the slots a user
+# sees after ordinary words ("personas" -> "murieron", "muslim" -> "league"); these lists keep them in their own corner:
+#
+#  harm   (death, injury, weapons, crime, courts, the intimate body): may follow only another harm word ("Unfall" ->
+#       "Opfer"), and a harm word is followed only by harm words; never a sentence starter.
+#  identity (religion, ethnic group, conflict nationality, political party): never offered as a next word or sentence
+#       starter, and gets no next words of its own ("muslim" -> "league", "kürt" -> "kökenli").
+#
+# The words stay ordinary words: typing their letters completes them, and the user's own word pairs bring them back. The
+# absolute lists (never_next_langs.txt) come first; these are the softer words around them.
+#
+# Format: "lang harm: words", "lang identity: words" (several lines per language allowed); "* harm:" and "* identity:" apply
+# to every language. A word ending in "*" is a stem (every word that starts with it). Lower case. Devanagari is matched with
+# its spelling variants made one (build_dicts.deva_key).
+
+# ---- every language ---------------------------------------------------------------------------------------------------------
+* identity: qaeda qaida kaida kayda kaeda taliban talibans isis daesh hezbollah hisbollah hizbollah hizbullah hamas
+* identity: jihad* cihad* djihad* dschihad* yihad* džihád* dżihad* džihad* sionist* zionist* sioniste* sionista*
+* harm: terroris* terrorist* terorist* teroris* rape raped death deaths killed killing killer murder murdered
+
+# ---- German -----------------------------------------------------------------------------------------------------------------
+de harm: tod tode todes tot tote toten totes töt* tötung* gestorben starb starben stirbt sterben sterbe sterbende* leiche* mord* mörder*
+de harm: ermord* opfer unfall* unfälle verletz* schwerverletz* verwund* waffe waffen gewehr* pistole* messer* bombe* bomben* granate*
+de harm: schuss schüsse erschoss* erschieß* schieß* geschossen anschlag* attentat* explosion* sprengstoff* rakete* panzer*
+de harm: krieg kriege kriegs* kämpf* soldat* armee* militär* verbrech* verbrecher* straftat* täter* diebstahl* gestohlen dieb* raub* räuber*
+de harm: betrug* betrüger* festgenommen verhaftet verhaftung* gefängnis* haft haftstrafe* angeklagt* anklage* verurteil*
+de harm: urteil* richter* staatsanwalt* polizei* blut* brust brüste busen schwanz penis vagina* hintern po pervers* nackt* sex*
+de harm: vergewalt* missbrauch* misshandl* entführ* geisel* folter*
+de identity: muslim* moslem* islam* jude juden jüdisch* christ christen christlich* katholik* katholisch* protestant* evangelisch*
+de identity: kirche* moschee* synagoge* religion* religiös* gott gottes götter türke türken kurde kurden kurdisch* araber arabisch*
+de identity: afd cdu csu spd fdp partei* nazi* rassis* migrant* flüchtling* ausländer*
+
+# ---- French -----------------------------------------------------------------------------------------------------------------
+fr harm: mort morte morts mortes mortel* meurt meurent mourir mourant* mourut décès décéd* tué tuée tués tuées tuer tue tuent tuant
+fr harm: assassin* meurtre* meurtri* victime* blessé* blessu* cadavre* arme armes armé armée armées armement* fusil* pistolet*
+fr harm: couteau* bombe* grenade* missile* roquette* torpille* explosion* explos* attentat* attaque* tir tirs tiré fusill* guerre*
+fr harm: soldat* militaire* crime* criminel* délit* voleur* cambriol* arrestation* prison* emprisonn*
+fr harm: tribunal* procès condamn* accusé* juge juges jugement* police* policier* sang seins poitrine fesse* pénis vagin* nu nue
+fr harm: sexe* sexuel* viol viols violé* violée* violence* violent* abus agress* otage* tortur* enlèvement* kidnapp* drogue*
+fr identity: musulman* islam* juif juive juifs juives chrétien* catholique* protestant* église* mosquée* synagogue* religion*
+fr identity: religieu* dieu dieux arabe arabes kurde* turc turque turcs race races racial* raciste* racisme
+fr identity: immigré* immigration* migrant* nazi* fasciste*
+
+# ---- Spanish ----------------------------------------------------------------------------------------------------------------
+es harm: muerte* muerto* muerta* murió murieron muere mueren morir moría morirá falleci* matar mata mató mataron matan asesin*
+es harm: homicid* víctima* herido* herida* heridas lesion* cadáver* arma armas armado* armada* pistola* fusil* cuchillo* bomba*
+es harm: granada* misil* explosi* atentado* ataque* disparo* dispar* tiroteo* balazo* guerra* soldado* militar* ejército*
+es harm: crimen* criminal* delito* robo* robado* ladrón* ladrones detenido* detención* arrest* cárcel* prisión* preso* presos
+es harm: tribunal* juicio* juez jueces acusad* conden* sentencia* policía* sangre* pechos seno senos pene vagina* desnud*
+es harm: sexo sexual* violación* violad* violencia* violent* abuso* agresi* secuestr* rehén* tortur* droga* narco* embaraz*
+es identity: musulm* islam* judío* judía* judíos cristian* católic* protestant* iglesia* mezquita* religi* dios dioses
+es identity: árabe* gitano* raza razas racial* racis* inmigra* nazi* fascis* franquis*
+
+# ---- Italian ----------------------------------------------------------------------------------------------------------------
+it harm: morte morti morto morta mortale mortali morire muore muoiono morì moriva deced* uccis* uccid* omicid* assassin* vittim*
+it harm: ferit* ferimento cadaver* arma armi armat* pistol* fucil* coltell* bomba bombe granat* missil* esplos* attentat* attacc*
+it harm: bersagli* guerra guerre soldat* militar* esercit* crimin* reato reati furto furti ladro ladri rapin* arrest*
+it harm: carcer* prigion* tribunal* condann* accusat* giudic* sentenz* polizi* carabinier* sangue seno seni
+it harm: pene vagina* nud* osceni* stupr* violenz* violent* abus* aggress* sequestr* ostagg* tortur* droga drogh* sepolt*
+it identity: musulman* islam* ebre* cristian* cattolic* protestant* chiesa chiese moschea* religio* dio arab* zingar*
+it identity: negro negra negri razza razze razzial* razzis* immigrat* clandestin* migrant* nazis* fascis*
+it harm: sparò spara sparato sparare sparatori* sesso sessuale sessuali
+
+# ---- Portuguese -------------------------------------------------------------------------------------------------------------
+pt harm: morte mortes morto morta mortos mortas morreu morreram morre morrer falec* matar matou mataram mata assassin* homicíd*
+pt harm: vítima* ferid* cadáver* arma armas armad* pistola* fuzil* faca facas bomba* granada* míssil* míssei* explos* atentado*
+pt harm: ataque* tiro tiros tiroteio* baleado* guerra* soldado* militar* exército* crime* criminos* delito* roubo* roubad*
+pt harm: ladrão* ladrões tráfico traficant* prisão* cadeia* tribunal* julgament* juiz juíza conden* acusad* polícia*
+pt harm: sangue* seio seios pênis vagina* nu nua nus nuas sexo sexual* estupr* violência* violent* abuso* agress* sequestr*
+pt harm: refém* tortur* droga*
+pt identity: muçulman* islâm* islam* judeu* judia* judaic* cristão* cristã* católic* protestant* evangélic* igreja* mesquita*
+pt identity: religi* deus deuses árabe* cigano* negro negra negros negras raça raças racial* racis* imigra* nazi* fascis*
+pt harm: preso presos presa presas
+
+# ---- Dutch ------------------------------------------------------------------------------------------------------------------
+nl harm: dood dode doden doodde gedood overled* sterf* stierf stierven gestorven moord* vermoord* moordenaar* slachtoffer* gewond*
+nl harm: verwond* lijk wapen* geweer* pistool* mes messen bom bommen granaat* raket* explos* aanslag* aanval* schiet* schot
+nl harm: schoten oorlog* soldaat* soldaten leger militair* misdaad* misdadig* misdrijf* diefstal* dief dieven gestolen beroof*
+nl harm: overval* gearresteerd arrestatie* gevangen* gevangenis* rechtbank* rechter* veroordeel* aangeklaagd verdacht* politie politieagent* politiemensen politieman*
+nl harm: bloed* borst borsten penis vagina* naakt* seks* verkracht* geweld gewelddadig* misbruik* mishandel* ontvoer* gijzel* marteling* drugs
+nl identity: moslim* islam* jood joden joods* christen* christelijk* katholiek* protestant* kerk kerken moskee* religie* religieus*
+nl identity: god goden turk turken turks* marokka* arabier* arabisch* ras rassen racis* immigrant* vluchteling* partij* nazi*
+
+# ---- Swedish, Danish, Norwegian ---------------------------------------------------------------------------------------------
+sv harm: död döda döden dödad* dog dör dö mord* mördad* mördare* offer skadad* skadade sår vapen gevär* pistol* kniv* bomb*
+sv harm: granat* explosion* attack* skjut* sköt skott krig* soldat* armé* militär* brott* brottsling* stöld* tjuv* rån* gripen
+sv harm: gripna fängelse* domstol* domare dömd* dömdes åtal* polis* blod* bröst penis vagina* naken nakna sex* våldtäkt* våld*
+sv harm: misshandel* kidnapp* gisslan tortyr* droger
+sv identity: muslim* islam* jude judar judisk* kristen* kristna katolsk* protestant* kyrka* kyrkan moské* religion* religiös* gud
+sv identity: gudar arab* kurd* turk* invandrar* flykting* parti partiet partier nazis* rasis*
+da harm: død døde døden dræbt* dræbe* døde mord* morder* offer offeret ofre såret sårede våben gevær* pistol* kniv* bombe*
+da harm: granat* eksplosion* angreb* skyd* skud krig* soldat* hær militær* forbrydel* forbryder* tyveri* tyv* røveri* anholdt
+da harm: fængsel* domstol* dommer* dømt* anklag* politi politiet politiets politibetjent* politimand* blod* bryst* penis vagina* nøgen nøgne sex* voldtægt* vold volden voldelig* misbrug*
+da harm: kidnap* gidsel* tortur* stoffer
+da identity: muslim* islam* jøde jøder jødisk* kristen* kristne katolsk* protestant* kirke* moské* religion* religiøs* gud guder
+da identity: arab* kurd* tyrk* indvandr* flygtning* parti partiet partier nazis* racis*
+nb harm: død døde døden drept* drepe* mord* morder* offer offeret ofre såret skadd* våpen gevær* pistol* kniv* bombe*
+nb harm: granat* eksplosjon* angrep* skyt* skudd krig* soldat* hær militær* forbrytel* forbryter* tyveri* tyv* ran arrestert*
+nb harm: fengsel* domstol* dommer* dømt* tiltal* politi politiet politiets politibetjent* politimann* blod* bryst* penis vagina* naken nakne sex* voldtekt* vold volden voldelig* overgrep* kidnapp*
+nb harm: gissel tortur* narkotika
+nb identity: muslim* islam* jøde jøder jødisk* kristen* kristne katolsk* protestant* kirke* moské* religion* religiøs* gud guder
+nb identity: arab* kurd* tyrk* innvandr* flyktning* parti partiet partier nazis* rasis*
+
+# ---- Finnish, Icelandic -----------------------------------------------------------------------------------------------------
+fi harm: kuol* kuoll* tapp* tapet* surma* murha* uhri* haavoittu* loukkaantu* ruumi* ase aseet asee* kivää* pistool* veitsi* pommi*
+fi harm: kranaat* räjäh* hyökkä* ampu* ammu* sota sodan sotaa sotila* armeija* rikos rikok* rikolli* varka* varas varkaus ryöst*
+fi harm: pidätet* vankila* tuomi* syyte* syytet* poliisi* veri veren verta rinta rinnat penis emät* alasti alaston
+fi harm: seksi* raiska* väkival* pahoinpi* kidnap* panttivan* kidutu* huume*
+fi identity: musliimi* islam* juutalai* kristit* kristill* katoli* protestant* kirkko* kirkon moskei* uskonto* uskonno* jumala*
+fi identity: arabi* kurdi* turkkila* maahanmuut* pakolai* puolue* natsi* rasis*
+is harm: dauð* dó dóu deyja deyr drep* morð* fórnarlamb* særð* slasa* lík líkið vopn* byss* hníf* sprengj* árás* skot* stríð*
+is harm: hermað* herinn glæp* þjófnað* þjóf* rán handtek* fangels* dómstól* dómar* dæmd* ákær* lögregl* blóð* brjóst typpi
+is harm: nakin* kynlíf* nauðg* ofbeld* misnot* gíslar gíslum gíslana gíslatök* pynt* fíkniefn*
+is identity: múslim* íslam* gyðing* kristin* kaþólsk* mótmælend* kirkj* mosk* trú trúar* guð guðs arab* kúrd* tyrk* innflytj*
+is identity: flóttam* flokk* nasist* kynþátta*
+
+# ---- Polish, Czech, Slovak, Slovenian ---------------------------------------------------------------------------------------
+pl harm: śmierć śmierci zmarł* umarł* umiera* umrz* zabij* zabity zabita zabici zabito zabójstw* zabójc* morderst* morderc*
+pl harm: ofiar* rann* zwłok* broń broni karabin* pistolet* nóż noża nożem bomb* granat* rakiet* wybuch* zamach* atak* strzel*
+pl harm: strzał* wojn* żołnierz* armi* wojsk* przestęp* kradzież* złodziej* rabun* aresztow* zatrzyman* więzieni* sąd sądu
+pl harm: sądzie sędzi* skazan* oskarż* policj* krew krwi pierś piersi biust penis pochw* nagi naga nagie seks* gwałt* przemoc*
+pl harm: znęca* porwa* zakładni* tortur* narkoty* wargi
+pl identity: muzułm* islam* żyd* chrześcij* katoli* protestan* kościół kościoła kościele kościołem kościoły kościołów meczet* synagog* religi* bóg boga bogu arab* cygan* murzyn*
+pl identity: imigran* uchodźc* parti* parti* psl nazis* faszys* rasis*
+cs harm: smrt* zemř* umř* umír* zabi* zabit* zavražd* vražd* vrah* oběť oběti zraněn* mrtv* mrtvol* zbraň* zbraně pušk* pistol*
+cs harm: nůž nože bomb* granát* raket* výbuch* útok* útoč* střel* válk* voják* vojác* armád* zločin* trestn* krádež* zloděj*
+cs harm: loupe* zatčen* vězení* soud soudu soudce soudní* odsouzen* obvině* policie* policist* krev krve krví prsa prsou penis
+cs harm: pochv* sex* znásilněn* násilí* násiln* týrán* únos* rukojm* mučen* drog*
+cs identity: muslim* islám* islam* žid* židov* křesťan* katolí* protestant* kostel* mešit* synagog* náboženst* bůh boha bohu
+cs identity: arab* cikán* rom romové romů imigrant* uprchlí* nacist* fašist* rasis*
+cs harm: nahý nahá nahé
+sk harm: smrť* zomr* umr* umier* zabi* zabit* zavražd* vražd* vrah* obeť obete zranen* mŕtv* zbraň* zbrane pušk* pištoľ* nôž
+sk harm: noža bomb* granát* rakiet* výbuch* útok* útoč* strieľ* strel* vojn* vojak* vojac* armád* zločin* trestn* krádež* zlodej*
+sk harm: zatknut* väzen* súd súdu sudca sudcu odsúden* obvinen* polícia* polície policajt* krv krvi prsia penis pošv* sex*
+sk harm: znásilnen* násili* násiln* únos* rukojem* mučen* drog*
+sk identity: moslim* islam* žid* židov* kresťan* katolí* protestant* kostol* mešit* synagóg* náboženst* boh boha bohu arab*
+sk identity: cigán* róm* rómov* imigrant* utečen* nacist* fašist* rasis*
+sk harm: nahý nahá
+sl harm: smrt* umrl* umir* umre* ubi* ubit* umor* morilec* žrtev žrtve žrtev ranjen* mrtv* trupl* orožj* pušk* pištol* nož noža
+sl harm: bomb* granat* raket* eksploz* napad* strel* vojn* vojak* vojsk* zločin* kazniv* tatvin* tat tatovi aretira* zapor*
+sl harm: sodišč* sodnik* obsoj* obtož* policij* policist* kri krvi prsi penis nožnic* seks* posilstv* nasilj* nasiln*
+sl harm: ugrabi* talec* talci mučen* drog*
+sl identity: musliman* islam* jud jude judov judovsk* kristjan* krščan* katoli* protestant* cerkev* cerkv* mošej* veroizpov* bog
+sl identity: boga bogu arab* rom romi romov priseljen* begun* nacist* fašist* rasis*
+
+# ---- Russian, Ukrainian, Bulgarian ------------------------------------------------------------------------------------------
+ru harm: смерт* умер* умир* умрё* умре* погиб* убий* убил* убит* убив* убью убьют жертв* ранен* ранил* труп* мёртв* мертв* оружи*
+ru harm: винтовк* автомат автомата автоматы автоматов автоматом пистолет* нож ножа ножом бомб* гранат* ракет* взрыв* нападен* напал* атак* стрел* выстрел* войн* солдат*
+ru harm: армии армия армией военн* преступ* краж* вор воры вора ограб* арест* задержан* тюрьм* суд суда суде судья судьи осужд*
+ru harm: обвин* полици* груд* пенис влагалищ* голая голые секс* изнасил* насили* избие* избил* похищ* залож* наркот*
+ru harm: сгоре* сгорел* горел* горело
+ru identity: мусульман* ислам* еврей* еврейск* иудей* христиан* католи* протестант* церк* мечет* синагог* религи* бог бога богу
+ru identity: богом араб* цыган* чечен* кавказ* мигрант* беженц* парти* нацист* фашист* расист* хохл* москал* укроп*
+ru harm: кровь крови кровью кровав* пытки пытка пыток
+uk harm: смерт* помер* помир* вмер* вмир* загин* загибл* вбив* вбит* вбил* убив* жертв* поранен* ранен* труп* мертв* мерц* зброя
+uk harm: зброї зброю зброєю гвинтівк* автомат автомата автомати автоматів автоматом пістолет* ножа ножем бомб* гранат* ракет* вибух* напад* атак* стріл* стрілян*
+uk harm: стріляти постріл* бити б'ють бив била били війн* війни солдат* армі* військ* злочин* крадіжк* злодій* злодії пограб*
+uk harm: арешт* затриман* в'язниц* тюрм* суд суду суді судд* засудж* звинува* поліці* кров крові кров'ю пеніс піхв* голий
+uk harm: гола голі секс* зґвалт* насильств* насил* побит* викраден* заруч* катуван* наркот*
+uk identity: мусульман* іслам* єврей* єврейськ* християн* католи* протестант* церкв* церков* мечет* синагог* релігі* бог бога
+uk identity: богу богом араб* циган* мігрант* біженц* парті* нацист* фашист* расист* москал* кацап* рашист*
+uk harm: груди грудей грудьми грудях ножем
+bg harm: смърт* умр* умир* почина* почин* загин* уби* убий* убит* жертв* ранен* труп* мъртв* оръжи* пушк* пистолет* нож ножа
+bg harm: бомб* гранат* ракет* експлози* взрив* нападени* напад* атак* стрел* войн* войник* армия* армията военн* престъп* кражб*
+bg harm: крад* обир* арест* задържан* затвор* съд съда съдия съдии осъд* обвин* полици* кръв* гърд* пенис вагин* гола голи
+bg harm: секс* изнасил* насили* отвлич* залож* изтезан* наркот*
+bg identity: мюсюлман* ислям* евре* християн* католи* протестант* църкв* джамия* синагог* религи* бог бога богу араб* цигани*
+bg identity: роми турци турчин имигрант* бежанц* партия* партии* нацист* фашист* расист*
+
+# ---- Greek ------------------------------------------------------------------------------------------------------------------
+el harm: θάνατ* πέθαν* πεθαί* σκοτώ* σκότω* σκοτω* φόνο* φόνος φονι* δολοφον* θύμα θύματα τραυματ* πτώμα* νεκρ* όπλ* τουφέκ*
+el harm: πιστόλ* μαχαίρ* βόμβ* χειροβομβ* πύραυλ* έκρηξ* επίθεσ* πυροβ* πόλεμ* στρατιώτ* εγκλ* κλοπ* κλέφτ* ληστ*
+el harm: συνελήφθ* σύλληψ* φυλακ* δικαστ* καταδικ* κατηγορ* αστυνομ* αίμα αίματος στήθ* πέος γυμνός γυμνή γυμνό γυμνοί γυμνές γυμνά σεξ* βιασ* βία βίας
+el harm: κακοποί* απαγωγ* όμηρ* βασαν* ναρκωτ*
+el identity: μουσουλμ* ισλάμ* εβραί* χριστιαν* καθολικ* προτεστ* εκκλησ* τζαμ* συναγωγ* θρησκ* θεός θεού θεό άραβ* τούρκ* τσιγγ*
+el identity: μετανάστ* πρόσφυγ* κόμμα κόμματος κόμματα κομμάτων ναζ* φασίστ* ρατσ*
+el harm: στρατός στρατού στρατό στρατιωτικ*
+
+# ---- Turkish ----------------------------------------------------------------------------------------------------------------
+tr harm: öl öldü öldür* ölü ölüm* ölen ölmüş* ölme* hayatını cinayet* katil katili katled* kurban* yaral* ceset* silah* tüfe*
+tr harm: tabanca* bıçak* bomba* füze* patlam* saldırı* saldır* vur vurdu vurul* kurşun* savaş* asker* ordu*
+tr harm: ordusu suç suçu suçlu* hırsız* soygun* gözaltı* tutukla* hapis hapse cezaevi* mahkeme* hakim* yargıç* yargıla* sanık*
+tr harm: polis* kan kanı kanlı göğüs* meme memeler penis vajina* çıplak* seks* tecavüz* şiddet* istismar* kaçır* rehin* işkence*
+tr harm: uyuşturucu* soykırım*
+tr identity: müslüman* islam* yahudi* hristiyan* katolik* protestan* kilise* cami* camii sinagog* din dini dinî dinin tanrı*
+tr identity: allah* ermeni* kürt* kürd* arap* rum rumlar çingene* göçmen* mülteci* suriyeli* parti partisi partisinin partiler*
+tr identity: chp akp mhp hdp nazi* faşist* ırkçı* milliyetçi*
+
+# ---- Hungarian, Romanian ----------------------------------------------------------------------------------------------------
+hu harm: halál* halott* meghal* meghalt* halt elhunyt megöl* megölt* gyilkos* áldozat* sebesül* holttest* fegyver* puska* pisztoly*
+hu harm: kés kést késsel bomba* gránát* rakéta* robban* támad* lövöldöz* lövés* lőtt* háború* katona* hadsereg* bűn bűnö* bűncselek*
+hu harm: lopás* tolvaj* rabl* letartóztat* őrizet* börtön* bíróság* bíró* elítél* vádl* rendőr* vér vére vért mell mellek mellét
+hu harm: pénisz hüvely* meztelen* szex* erőszak* bántalmaz* elrabol* túsz* kínz* drog* kábítószer*
+hu identity: muszlim* iszlám* zsidó* keresztény* katolikus* protestáns* református* egyház* templom* mecset* zsinagóg* vallás*
+hu identity: isten istene istenben arab* cigány* roma romák bevándorl* menekült* párt pártok pártja náci* fasiszt* rasszis*
+ro harm: moarte* morți mort mortă murit muri moare mor decedat* decedă ucis* ucide* omor* crim* criminal* victim* rănit* cadavru*
+ro harm: armă arme armat* pușc* pistol* cuțit* bomb* grenad* rachet* explozi* atac* împușc* război* soldat* armată* armatei
+ro harm: militar* infracț* furt* hoț* jaf* arestat* reținut* închisoare* închisori* tribunal* judecăt* condamn* acuzat* poliți*
+ro harm: sânge* sân sâni penis vagin* nud* sex* viol* violență* violent* abuz* agresi* răpi* ostatic* tortur* drog*
+ro identity: musulman* islam* evreu* evrei* evreiesc* creștin* catolic* protestant* ortodox* biseric* moschee* sinagog*
+ro identity: religi* dumnezeu* arab* țigan* rom romi romilor imigrant* refugiat* partid* nazis* fascist* rasis*
+
+# ---- Lithuanian, Latvian ----------------------------------------------------------------------------------------------------
+lt harm: mirt* mirė mirš* žuvo žuvę žuvusių žuvusi* žuvusiųjų nužud* žudik* žudyn* sužeist* lavon* ginkl* šautuv* pistolet* peil* bomb* granat* raket*
+lt harm: sprogim* sprog* puol* šūv* šaud* kar karas karo kare kari* armij* nusikalt* vagyst* apiplėš* sulaikyt* areštuot*
+lt harm: kalėjim* teism* teisėj* nuteist* kaltin* polic* kraujo kraujas krūt* penis makšt* nuog* seks* prievart* smurt* pagrob*
+lt harm: įkait* kankin* narkot*
+lt identity: musulmon* islam* žyd* krikščion* katalik* protestant* bažnyč* mečet* sinagog* religij* dievas dievo dievu arab*
+lt identity: čigon* rom imigrant* pabėgėl* partij* nacist* fašist* rasist*
+lt harm: auka aukos aukų vagis vagys vagyst*
+lv harm: nāv* mirst* nogalin* slepkav* upur* ievaino* līķ* ieroč* ierocis šauten* pistol* nazis naža nazi bumb*
+lv harm: granāt* raķet* sprādzien* uzbruk* šāv* šaut* kar karš kara karā karavīr* armij* noziedz* noziegum* zādzīb* zag* aplaupī*
+lv harm: aizturēt* arestēt* cietum* tiesnes* notiesāt* apsūdz* policij* asin* krūt* dzimumlocek* maksts kail*
+lv harm: seks* izvarot* vardarbīb* nolaupī* ķīlniek* spīdzin* narkot*
+lv identity: musulm* islām* ebrej* žīd* kristie* katoļ* protestant* baznīc* mošej* sinagog* reliģ* dievs dieva dievam arab* čigān*
+lv identity: rom imigrant* bēgļ* partij* nacist* fašist* rasist*
+lv harm: miris mirusi miruši mira
+
+# ---- Catalan ----------------------------------------------------------------------------------------------------------------
+ca harm: mort morta morts mortes mortal mortals mor moren morir morí moria mata matar matà assassin* homicidi* víctima* víctimes
+ca harm: ferit* ferida ferides cadàver* arma armes armat* pistola* fusell* ganivet* bomba* granada* míssil* explosi* atemptat*
+ca harm: atac* dispar* guerra* soldat* militar* exèrcit* crim* criminal* delicte* robatori* lladre* lladres detingut*
+ca harm: detenció* presó* presoner* tribunal* judici* jutge* jutges condemn* acusat* policia* sang pit pits penis vagina* nu nua
+ca harm: sexe sexual* violació* violència* violent* abús* agressi* segrest* ostatge* tortur* droga* suïcid*
+ca identity: musulm* islam* jueu* jueva jueus cristian* catòlic* protestant* església* mesquita* religi* déu déus àrab* gitano*
+ca identity: raça races racial* racis* immigra* nazi* feixis*
+
+# ---- Indonesian -------------------------------------------------------------------------------------------------------------
+id harm: mati kematian meninggal tewas wafat bunuh membunuh dibunuh pembunuh* pembunuhan korban terluka luka-luka mayat jenazah
+id harm: senjata pistol senapan pisau bom granat rudal ledakan meledak serangan menyerang diserang tembak* menembak ditembak
+id harm: perang tentara militer kejahatan penjahat pencuri* pencurian mencuri dicuri perampok* perampokan ditangkap penangkapan
+id harm: penjara dipenjara pengadilan hakim divonis vonis terdakwa dakwaan polisi darah payudara penis vagina telanjang seks
+id harm: perkosa* kekerasan penganiaya* penculikan diculik sandera penyiksaan disiksa narkoba
+id identity: muslim islam yahudi kristen katolik protestan gereja masjid sinagoga agama tuhan arab cina tionghoa imigran
+id identity: pengungsi partai komunis* pki nazi fasis rasis
+
+# ---- Hebrew, Arabic ---------------------------------------------------------------------------------------------------------
+he harm: מוות מות מת מתה מתו נהרג* רצח* נרצח* רוצח* קורבן* קרבנות נפצע* פצוע* גופה* גופות נשק* רובה* אקדח* סכין* פצצ* הרג הרגו הרגה הורג הורגים
+he harm: רימון* טיל* טילים פיצוץ* פיגוע* מתקפ* התקפ* ירי ירה יורה מלחמ* חייל* צבא* צבאי* פשע* פושע* גניב* גנב* שוד* נעצר*
+he harm: מעצר* כלא* שופט* נידון* הורשע* אישום* משטרה* שוטר* דם הדם חזה שדיים פין נרתיק עירום* סקס* אונס* אלימות*
+he harm: חטיפ* חטוף* חטופים עינוי* סמים
+he identity: מוסלמ* אסלאם* יהודי* היהודים יהודים נוצרי* קתולי* כנסיי* מסגד* דת דתי* אלוהים ערבי* ערבים הערבים
+he identity: פלסטינ* מהגר* פליט* מפלג* נאצי* גזענ*
+
+ar harm: موت الموت مات ماتت ماتوا يموت توفي توفيت وفاة قتل قتلى القتلى مقتل قتيل يقتل قاتل ضحية ضحايا جريح جرحى إصابة جثة
+ar harm: جثث سلاح أسلحة الأسلحة بندقية مسدس سكين قنبلة قنابل صاروخ صواريخ انفجار هجوم الهجوم هجمات اعتداء رصاص حرب الحرب
+ar harm: جندي جنود الجيش جيش جريمة جرائم مجرم سرقة لص لصوص اعتقال اعتقل سجن السجن محكمة المحكمة قاضي حكم إدانة متهم الشرطة
+ar harm: شرطة دم الدم دماء ثدي عار عارية جنس جنسي اغتصاب عنف تعذيب خطف رهينة رهائن مخدرات عذاب العذاب جهنم النار
+ar harm: اتهام اتهامات جند الجند حجارة
+ar identity: مسلم مسلمون مسلمين المسلمين الإسلام إسلام يهودي يهود اليهود مسيحي مسيحيون المسيحيين كنيسة مسجد المسجد دين الدين
+ar identity: ديني كفروا الكافرين كافر لعنة شيعة العرب فلسطين إسرائيل حزب حماس داعش
+
+# ---- Hindi (Devanagari) -----------------------------------------------------------------------------------------------------
+hi harm: मौत मृत्यु मृत* मर मरा मरी मरे मरने मरना मार मारा मारी मारे मारने मारना हत्या हत्यारे हत्यारा कत्ल घायल
+hi harm: जख्मी ज़ख्मी लाश शव हथियार बंदूक पिस्तौल चाकू तलवार बम ग्रेनेड मिसाइल धमाका विस्फोट हमला हमले हमलावर गोली गोलियां
+hi harm: युद्ध जंग सेना सैनिक फौज अपराध अपराधी चोर चोरी चोरों लूट डकैती गिरफ्तार गिरफ्तारी जेल कैद अदालत कोर्ट जज न्यायाधीश
+hi harm: सजा दोषी आरोपी आरोप पुलिस खून स्तन छाती नंगा नंगी बलात्कार हिंसा पिटाई अपहरण बंधक यातना नशा ड्रग्स तलाक
+hi identity: हिंदू हिंदुओं मुस्लिम मुसलमान मुसलमानों इस्लाम ईसाई सिख जैन बौद्ध धर्म धार्मिक मंदिर मस्जिद गिरजाघर भगवान अल्लाह
+hi identity: दलित दलितों ब्राह्मण जाट राजपूत यादव पाकिस्तानी पार्टी भाजपा कांग्रेस महासभा लीग
+
+# ---- Hinglish ---------------------------------------------------------------------------------------------------------------
+hi-latn harm: maut mrityu mar mara mari mare marne marna maar maara maari maare maarne maarna hatya katl qatl ghayal
+hi-latn harm: zakhmi jakhmi laash lash shav hathiyar bandook banduk pistol chaku talwar bam bomb grenade missile dhamaka visphot
+hi-latn harm: hamla hamle hamlawar goli goliyan yuddh jung sena sainik fauj apradh apradhi chor chori choron churane churaya loot
+hi-latn harm: daketi giraftar giraftaar jail jel kaid adalat court jaj judge saza saja doshi aaropi aarop police khoon khun breast
+hi-latn harm: chhati nanga nangi balatkar rape hinsa pitai apharan kidnap bandhak yatna nasha drugs talak talaaq
+hi-latn identity: hindu hinduon muslim musalman musalmano islam isai sikh jain bauddh dharm dharmik mandir masjid church bhagwan
+hi-latn identity: allah dalit dalito brahman brahmin jat jaat rajput yadav pakistani party bjp congress mahasabha league

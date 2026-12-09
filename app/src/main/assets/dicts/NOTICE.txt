@@ -129,8 +129,8 @@ binary format (prediction/docs/kdic-format.md).
      queries, reduced to counts of word pairs, give part of the Hinglish next-word table.
    - The Dakshina Hindi pairs of source 6 (CC BY-SA 4.0) also give part of the Hindi next-word table of hi.kdic.
    The never-unprompted word lists (tools/dicts/curated/never_unprompted*.txt) and the list of words never offered as a next
-   word (tools/dicts/curated/never_next_langs.txt: names, violence, death, weapons, sexual violence) were written for Kaon
-   (CC0).
+   word (tools/dicts/curated/never_next_langs.txt: names, violence, death, weapons, sexual violence) and the sensitive
+   words (tools/dicts/curated/sensitive_langs.txt) were written for Kaon (CC0).
 
 8. Words excluded by project policy: a few entries (for example given names that wordfreq lists) are left out of every
    dictionary by tools/dicts/build_dicts.py.

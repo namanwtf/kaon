@@ -102,11 +102,13 @@ counted in Mozilla Common Voice sentences (CC0) and, where those are few, Univer
 the same rules as English (no offensive, sexual or identity word is ever offered unprompted) and more: no word of violence,
 death or weapons, and no name of a person, party or ethnic group (a hand-written list for every language and, where the
 text has capitals, any word it mostly capitalises), is offered as a next word or sentence start; they still complete when
-typed. How they are built, their
+typed. Words of religion, ethnic group or party get no next words either, words of death, injury, weapons, crime, courts and
+the intimate body follow only one another, and a pair seen only in Wikipedia, parliament, news or scripture text is offered
+only when its next word is one of the language's most frequent (`tools/dicts/curated/sensitive_langs.txt`). How they are built, their
 sources and sizes: `tools/dicts/README.md` (step 7b) and `tools/dicts/ngrams/README.md`; what they do on held-out text:
 docs/BENCHMARK.md ("Every language" and "Next-word data per language"). This is data only: the engine reads these tables
 exactly as it reads the English one. With nothing typed, the flick-up keys of these languages show the followers of the previous word
-(or the sentence starters) first and the language's most frequent words on the keys the table leaves empty, so they are
+(or the sentence starters) that make up at least 2 % of what follows it first and the language's most frequent words on the keys the table leaves empty, so they are
 never empty after a word the table does not know. *Next-word suggestions from the new language data* (Settings, Typing, on
 by default) off makes these languages read no pairs at all: the strip after a space, the ranking of suggestions and the flick-up
 keys are exactly those of 0.1.15 (the engine is built on the dictionary without its pair section, `KdicDictionary.withoutPairs`;

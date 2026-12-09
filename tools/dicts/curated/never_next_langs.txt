@@ -250,7 +250,7 @@ hi: रहमान बच्चन प्रीतम चव्हाण रज
 hi: पांडे पाण्डेय मुहम्मद द्विवेदी बिस्मिल अब्बास निक अम्बेडकर टेरेसा तिवारी बनर्जी रणजीत प्रताप चौधरी बब्बर आप्टे लक्ष्मीबाई जोशी
 hi: लाजपत धवन पवार दत्त तेंदुलकर देओल अली मल्होत्रा ग्रोवर कोइराला पटेल पॉटर शेट्टी शंकर रामानंद शिवानंद उमर अब्राहम लक्ष्मण
 hi: सरन विक्रमादित्य सांगा मसीह राजन रंजन डेमोक्रेटिक रिपब्लिकन अटैक कारावास डाकू
-hi: मुसलमान मुसलमानों ईसाई ईसाइयों सिख सिखों ब्राह्मण ब्राह्मणों जाति जातियों धर्मांतरण मंदिर मस्जिद
+hi: मुसलमान मुसलमानों ईसाई ईसाइयों सिख सिखों ब्राह्मण ब्राह्मणों जातियों धर्मांतरण मंदिर मस्जिद
 hi ^: भारत
 hi: दिल्ली दिल्लीः पाक पाकिस्तान चीन अमेरिका मुंबई बिहार कश्मीर गुजरात पंजाब बंगाल राजस्थान मध्यप्रदेश लखनऊ पटना
 hi: कोलकाता चेन्नई बेंगलुरु हैदराबाद नोएडा गाजियाबाद गुरुग्राम जम्मू केरल असम ओडिशा झारखंड उत्तराखंड हरियाणा महाराष्ट्र
@@ -272,7 +272,7 @@ hi-latn: aamir amitabh kohli dhoni sachin tom mary john rajnath jaitley sushma u
 hi-latn: vajpayee advani nehru indira rajiv sanjay
 hi-latn: shishn yoni ling
 hi-latn: donald gurmeet rahim democratic republican cigarette sigret ganja charas drugs nasha sharab daru khoon khun
-hi-latn: hindu hinduon muslim muslims musalman dalit dalito brahmin jaati jati mandir masjid
+hi-latn: hindu hinduon muslim muslims musalman dalit dalito brahmin mandir masjid
 hi-latn: stan party
 hi-latn: singh kumar prasad mishra khan sharma yadav ramchandra shastri dwivedi patel bismil chopra rahman kajol pramod shukl
 hi-latn: shukla devgan khusro kapoor ghosh chavhan gil nutan rai gupta datta datt ahmad shankar arjun narayan kishan abraham
@@ -283,3 +283,33 @@ hi-latn ^: delhi dilli pak pakistan bharat china america amerika mumbai bihar ka
 
 # ---- the other names of Tatoeba-style text, as sentence starters ---------------------------------------------------------------
 * ^: tom mary john chris winston sami layla
+
+# ---- names the tables put after a first name (jay prakash, atal bihari), and pairs "a>b": b is never the next word of a -------
+# (b may still follow other words). Mostly the headlines of the news text around a place, a group or a word of grief.
+hi: प्रकाश पुनिया बिहारी
+hi-latn: prakash punia bihari
+pt: gleisi
+fr: gore
+da: harris jung
+nb: harris jung
+he: הררי
+hi: अयोध्या>विवाद अल>कायदा मुस्लिम>पक्ष मुस्लिम>लीग हिंदू>महासभा जय>प्रकाश अटल>बिहारी राम>पुनिया लेंगे>तलाक
+hi-latn: ayodhya>vivad ayodhya>vivaad al>kayda al>qaida jay>prakash jai>prakash atal>bihari ram>punia lenge>talak
+pt: al>qaeda civil>gleisi regime>sionista
+hu: al>kaida al>kaidát
+fr: lance>flammes lance>grenades lance>missiles lance>roquettes lance>torpilles al>gore lois>raciales
+it: leggi>razziali
+tr: kişi>hayatını kişi>yaralandı hadi>vur
+he: היהודים>בבנק
+hi: दम>तोड़ दम>तोड़ा दम>तोड़ी पत्थर>फेंक पत्थर>फेंके पत्थर>फेंका
+hi-latn: dam>tod dum>tod dam>toda dum>toda patthar>phenk pathar>phenk patthar>fenk pathar>fenk
+de: dritten>reich brust>geschossen polizei>festgenommen
+fr: militaires>blessés
+ca: soldat>ferit
+hu: halálos>áldozata
+nl: gewelddadige>aanvallen
+uk: кров>била
+tr: el>ateş alıp>ateş aşırı>doz
+pt: mulher>asiática
+it: mario>monti faccia>nera
+ar: عليهم>حجارة

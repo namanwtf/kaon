@@ -248,7 +248,8 @@ def build(out_dir, verbose=True):
 
 def hinglish_bigrams(entries, flags, primary, en_reader):
     """Next-word table: Dakshina Hindi bigrams (romanised with each word's best spelling), English pairs of en.kdic scaled
-    down, and the hand-written chat table. Both words must be in the dictionary and not offensive."""
+    down, and the hand-written chat table. Both words must be in the dictionary and not offensive, and the pair one
+    build_dicts.visible_rules allows (the Hindi pairs are formal text)."""
     ok = {w for w in entries if not flags[w] & kdic.FLAG_OFFENSIVE}
     firsts = set(sorted(ok, key=lambda w: (-entries[w], w))[:BIGRAM_FIRSTS])
     table = collections.defaultdict(dict)
@@ -263,27 +264,37 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
     # the Hindi pairs are filtered in Devanagari too, before they are romanised
     hi_blocked = build_dicts.next_word_blocked("hi")
     hi_off = build_dicts.offensive_anywhere()
+    hi_harm, hi_identity = build_dicts.sensitive_for("hi")
+    hi_never = build_dicts.never_pairs_for("hi")
     hi_ok = lambda w: w not in hi_off and not hi_blocked(w)
+    # and by the sensitive words and never pairs of Hindi (build_dicts.visible_rules) in Devanagari
+    hi_pair_ok = lambda a, b: (hi_ok(b) and not hi_identity(a) and not hi_identity(b) and hi_harm(a) == hi_harm(b)
+                               and (build_dicts.deva_key(a), build_dicts.deva_key(b)) not in hi_never)
+    # the pairs seen in everyday text (Hinglish-TOP, the English pairs, the hand-written table); the Hindi pairs are from
+    # Wikipedia and news (formal: build_dicts.FORMAL_TOP)
+    everyday = {}
 
-    def put(a, b, p):
+    def put(a, b, p, formal=False):
         if a in firsts and b in follower_ok and a != b:
             table[a][b] = max(table[a].get(b, 0.0), p)
+            if not formal:
+                everyday[(a, b)] = 1
 
     hi = collections.defaultdict(collections.Counter)
     for a, b, n in read_tsv_gz("dakshina_hi_bigrams.tsv.gz"):
-        if a in primary and b in primary and hi_ok(b):
+        if a in primary and b in primary and hi_pair_ok(a, b):
             hi[primary[a]][primary[b]] += int(n)
     # the Hindi pairs of Common Voice (ngrams/hi.tsv.gz, CC0), romanised the same way
     cv_pairs, _, _ = fetch_ngrams.read_table("hi")
     for a, fols in cv_pairs.items():
         for b, n in fols:
-            if a in primary and b in primary and hi_ok(b):
+            if a in primary and b in primary and hi_pair_ok(a, b):
                 hi[primary[a]][primary[b]] += n
     for a, fols in hi.items():
         top = fols.most_common(6)
         tot = sum(n for _, n in top)
         for b, n in top:
-            put(a, b, 0.8 * n / tot)
+            put(a, b, 0.8 * n / tot, formal=True)
     # Hinglish as typed: the code-switched requests of Hinglish-TOP (ngrams/hi-latn.tsv.gz, Apache-2.0). They are requests to
     # an assistant (alarms, reminders, weather), so their pairs come in below the others (TOP_SCALE) and fill gaps
     top_pairs, top_totals, _ = fetch_ngrams.read_table(LANG)
@@ -296,6 +307,10 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
     for a, fols in en_table.items():
         for b, wt in fols:
             put(a, b, 0.55 * 2 ** ((wt - 255) / 28.0))
+    # the rules of build_dicts.visible_rules; the hand-written starters count as everyday text
+    first_ok, pair_ok, _ = build_dicts.visible_rules(LANG, ranked, everyday)
+    harm, identity = build_dicts.sensitive_for(LANG)
+    starter_ok = lambda w: not harm(w) and not identity(w)
     starts = []
     cur = os.path.join(HERE, "curated", "hinglish_bigrams.txt")
     for line in build_dicts.load_list(cur):
@@ -304,14 +319,20 @@ def hinglish_bigrams(entries, flags, primary, en_reader):
         fols = [x.lower() for x in rest.split()]
         if key == "^":
             starts = [(w, build_dicts._enc(max(0.12, 0.45 - 0.05 * i)))
-                      for i, w in enumerate([f for f in fols if f in follower_ok and f not in starter_only])][:12]
+                      for i, w in enumerate([f for f in fols if f in follower_ok and f not in starter_only
+                                             and starter_ok(f)])][:12]
             continue
         for i, w in enumerate(f for f in fols if f in follower_ok):
             if key in firsts and w != key:
                 table[key][w] = max(table[key].get(w, 0.0), max(0.12, 0.5 - 0.07 * i))
+                everyday[(key, w)] = 1
     out = {}
     for a, d in table.items():
-        top = sorted(d.items(), key=lambda t: (-t[1], t[0]))[:6]
+        if not first_ok(a):
+            continue
+        top = sorted(((b, p) for b, p in d.items() if pair_ok(a, b)), key=lambda t: (-t[1], t[0]))[:6]
+        if not top:
+            continue
         out[a] = [(b, build_dicts._enc(p)) for b, p in top]
     return out, starts
 

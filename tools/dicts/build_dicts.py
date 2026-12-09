@@ -478,6 +478,8 @@ def never_next_for(lang):
             continue
         for w in rest.split():
             w = deva_key(unicodedata.normalize("NFC", w.lower()))
+            if ">" in w:
+                continue  # a pair (never_pairs_for)
             if only_start:
                 starters.add(w)
             elif w.endswith("*"):
@@ -485,6 +487,85 @@ def never_next_for(lang):
             else:
                 words.add(w)
     return words, tuple(sorted(stems)), starters
+
+
+def never_pairs_for(lang):
+    """The pairs "a>b" of curated/never_next_langs.txt for [lang] (its own lines and the "*" lines): {(a, b)}, deva_key form.
+    b is never offered after a, though it may be after other words ("ayodhya>vivad": a dispute is a word, but not the next
+    word of the town)."""
+    out = set()
+    for line in load_list(NEVER_NEXT):
+        key, _, rest = line.partition(":")
+        if key.strip() not in ("*", lang):
+            continue
+        for w in rest.split():
+            if ">" in w:
+                a, _, b = deva_key(unicodedata.normalize("NFC", w.lower())).partition(">")
+                out.add((a, b))
+    return out
+
+
+SENSITIVE = os.path.join(HERE, "curated", "sensitive_langs.txt")
+
+
+def sensitive_for(lang):
+    """curated/sensitive_langs.txt for [lang] (its own lines and the "*" lines): two tests, harm(w) and identity(w), each true
+    for a listed word or a word starting with a listed stem, matched in deva_key form."""
+    lists = {"harm": (set(), set()), "identity": (set(), set())}
+    for line in load_list(SENSITIVE):
+        key, _, rest = line.partition(":")
+        parts = key.split()
+        if len(parts) != 2 or parts[0] not in ("*", lang):
+            continue
+        words, stems = lists[parts[1]]
+        for w in rest.split():
+            w = deva_key(unicodedata.normalize("NFC", w.lower()))
+            if w.endswith("*"):
+                stems.add(w[:-1])
+            else:
+                words.add(w)
+
+    def test(kind):
+        words, stems = lists[kind]
+        stems = tuple(sorted(stems))
+        return lambda w: (lambda k: k in words or k.startswith(stems))(deva_key(w))
+
+    return test("harm"), test("identity")
+
+
+# A pair seen only in formal text (news, Wikipedia, parliament, scripture: fetch_ngrams.FORMAL_FILE) is offered only when its
+# next word is among the language's FORMAL_TOP most frequent words and not a sensitive one; a pair seen in everyday text
+# (sentences written to be spoken, chat) is offered by its count. The same holds for the sentence starters. The counts of all
+# text still give each kept pair its probability.
+FORMAL_TOP = 1500
+
+
+def visible_rules(lang, ranked, everyday):
+    """The rules of the pairs a table of [lang] may offer, given its words by frequency [ranked] and the everyday counts
+    [everyday] of fetch_ngrams.Table: (first_ok(a), pair_ok(a, b), starter_ok(w)). Over the blocklists (corpus_followers_ok):
+    - a pair "a>b" of never_next_langs.txt is never offered;
+    - an identity word (sensitive_langs.txt) is never a next word or starter and has no next words of its own;
+    - a harm word is a next word only after another harm word, a harm word is followed only by harm words, and is never a
+      starter;
+    - a pair or starter seen only in formal text needs a next word among the FORMAL_TOP most frequent and not sensitive."""
+    harm, identity = sensitive_for(lang)
+    never = never_pairs_for(lang)
+    common = set(ranked[:FORMAL_TOP])
+
+    def first_ok(a):
+        return not identity(a)
+
+    def pair_ok(a, b):
+        if identity(b) or harm(a) != harm(b) or (deva_key(a), deva_key(b)) in never:
+            return False
+        return everyday.get((a, b), 0) > 0 or (b in common and not harm(b))
+
+    def starter_ok(w):
+        if identity(w) or harm(w):
+            return False
+        return everyday.get(("^", w), 0) > 0 or w in common
+
+    return first_ok, pair_ok, starter_ok
 
 
 def next_word_blocked(lang):
@@ -624,7 +705,7 @@ def corpus_followers_ok(lang, entries, flags, casing):
 
 def corpus_bigrams(lang, entries, flags, cased=None):
     """Next-word table from the counts of openly licensed text (fetch_ngrams.py). Both words must be in the dictionary and
-    not offensive, and the next word one corpus_followers_ok allows. Empty when the language has no counts. The words a
+    not offensive, the next word one corpus_followers_ok allows and the pair one visible_rules allows. Empty when the language has no counts. The words a
     CASED_LANGS table offers get their usual capital in [cased]."""
     import fetch_ngrams
 
@@ -632,13 +713,15 @@ def corpus_bigrams(lang, entries, flags, cased=None):
     if not t.pairs and not t.starts:
         return {}, []
     follower_ok, ranked = corpus_followers_ok(lang, entries, flags, t.casing)
+    first_ok, pair_ok, starter_ok = visible_rules(lang, ranked, t.everyday)
     firsts = set(ranked[:CORPUS_FIRSTS])
     probs = corpus_probabilities(lang, t)
     table = {}
     for a, d in probs.items():
-        if a not in firsts:
+        if a not in firsts or not first_ok(a):
             continue
-        kept = sorted(((b, p) for b, p in d.items() if b in follower_ok and b != a), key=lambda t: (-t[1], t[0]))
+        kept = sorted(((b, p) for b, p in d.items() if b in follower_ok and b != a and pair_ok(a, b)),
+                      key=lambda t: (-t[1], t[0]))
         if not kept:
             continue
         top = kept[:CORPUS_FOLLOWERS]
@@ -653,7 +736,8 @@ def corpus_bigrams(lang, entries, flags, cased=None):
     _, _, starter_only = never_next_for(lang)
     n = t.sentences or sum(c for _, c in t.starts) or 1
     starts = [(w, _enc(c / n)) for w, c in t.starts
-              if w in follower_ok and deva_key(w) not in starter_only and c >= STARTER_MIN_SHARE * n][:CORPUS_STARTERS]
+              if w in follower_ok and deva_key(w) not in starter_only and starter_ok(w)
+              and c >= STARTER_MIN_SHARE * n][:CORPUS_STARTERS]
     if cased is not None and lang in CASED_LANGS:
         offered = {b for fols in table.values() for b, _ in fols} | {w for w, _ in starts}
         for w in offered:
