@@ -29,6 +29,134 @@ class KdicSuggestionProviderTest {
         override fun awaitTermination(timeout: Long, unit: java.util.concurrent.TimeUnit) = true
     }
 
+    /** A keyboard just started (or just switched): the loads are queued in [ex] and have not run. */
+    private fun startedKeyboard(ex: Held, layout: String = "en_qwerty", incognito: Boolean = false): KdicSuggestionProvider {
+        val k = KdicSuggestionProvider(dicts, store, loadOnCaller = false, executorFactory = { ex })
+        k.onEnabledLanguages(listOf("en_qwerty", "de_qwertz"))
+        k.onLetterKeys(PredictionTestSupport.keys(layout))
+        k.onInputStarted(layout, incognito)
+        return k
+    }
+
+    /** Typed and committed with the bar as it is while loading: the typed word only. */
+    private fun typeWhileLoading(k: KdicSuggestionProvider, words: List<String>, layout: String = "en_qwerty", incognito: Boolean = false) {
+        var prev: String? = null
+        for (w in words) {
+            assertEquals(listOf(w), k.suggest(request(w, listOfNotNull(prev), language = layout, incognito = incognito)).map { it.text }, "still loading")
+            k.onWordCommitted(w, prev, layout)
+            prev = w
+        }
+    }
+
+    @Test
+    fun wordsTypedBeforeTheLoadRunsAreLearnedAfterItInTheOrderTyped() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("zorblax", "zorblax", "the", "zorblax", "the", "zorblax"))
+            assertEquals(0, store.dictionary("en").wordCount, "nothing learned before the dictionary is held")
+            ex.runAll()
+            k.suggest(request("")) // the keyboard asks again once the load is done
+            val en = store.dictionary("en")
+            assertTrue(en.isLearnedWord("zorblax"))
+            // the pair learned as typed: "the zorblax" seen twice, after "zorblax" was learned
+            assertTrue(en.followersOf("the").any { it.first == "zorblax" }, "${en.followersOf("the")}")
+            // and not learned twice: committing on afterwards counts on from there
+            assertEquals(1, en.wordCount)
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun wordsTypedRightAfterASwitchAreLearnedInTheLanguageSwitchedTo() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            ex.runAll()
+            k.onLetterKeys(PredictionTestSupport.keys("de_qwertz"))
+            k.onInputStarted("de_qwertz", false)
+            typeWhileLoading(k, listOf("qzxwort", "qzxwort"), layout = "de_qwertz")
+            ex.runAll()
+            k.suggest(request("", language = "de_qwertz"))
+            assertTrue(store.dictionary("de").isLearnedWord("qzxwort"))
+            assertFalse(store.dictionary("en").isLearnedWord("qzxwort"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun aPasswordFieldsWordsAreNeverKeptAndItDropsWhatWaited() {
+        val ex = Held()
+        val k = startedKeyboard(ex, incognito = true) // a password field (no learning): its provider is told incognito
+        try {
+            typeWhileLoading(k, listOf("hunter2x", "hunter2x", "zorblax", "zorblax"), incognito = true)
+            // a plain field next: nothing of the password field is learned
+            k.onInputStarted("en_qwerty", false)
+            typeWhileLoading(k, listOf("flurbo", "flurbo"))
+            // then a password field again before the load ran: what waited from the plain field goes too
+            k.onInputStarted("en_qwerty", true)
+            ex.runAll()
+            k.onInputStarted("en_qwerty", false)
+            k.suggest(request(""))
+            val en = store.dictionary("en")
+            assertEquals(0, en.wordCount, "${en.learnedWords()}")
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun clearingEverythingLearnedDropsTheWordsWaitingForTheLoad() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("zorblax", "zorblax"))
+            store.clearAll()
+            ex.runAll()
+            k.suggest(request(""))
+            assertFalse(store.dictionary("en").isLearnedWord("zorblax"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun aWordForgottenWhileItWaitedIsNotLearned() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            typeWhileLoading(k, listOf("zorblax", "zorblax", "flurbo", "flurbo"))
+            k.forgetWord("zorblax", "en_qwerty") // a long press on the typed word, still loading
+            ex.runAll()
+            k.suggest(request(""))
+            val en = store.dictionary("en")
+            assertFalse(en.isLearnedWord("zorblax"))
+            assertTrue(en.isLearnedWord("flurbo"))
+        } finally {
+            k.release()
+        }
+    }
+
+    @Test
+    fun atMost64WordsWaitTheFirstOnes() {
+        val ex = Held()
+        val k = startedKeyboard(ex)
+        try {
+            val words = (0 until 40).map { "zq" + ('a' + it / 26) + ('a' + it % 26) + "lex" }
+            typeWhileLoading(k, words.flatMap { listOf(it, it) }) // 80 commits
+            ex.runAll()
+            k.suggest(request(""))
+            val en = store.dictionary("en")
+            assertEquals(32, en.wordCount, "the first 64 commits: 32 words seen twice")
+            assertTrue(en.isLearnedWord(words[31]))
+            assertFalse(en.isLearnedWord(words[32]))
+        } finally {
+            k.release()
+        }
+    }
+
     @Test
     fun aSwitchBackToALayoutQueuesItsLoadAfterTheOneLeftSoNothingTypedIsLost() {
         val ex = Held()
