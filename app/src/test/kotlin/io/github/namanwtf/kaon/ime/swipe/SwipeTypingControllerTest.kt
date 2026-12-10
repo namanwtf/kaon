@@ -455,4 +455,23 @@ class SwipeTypingControllerTest {
         assertTrue("people" in await().orEmpty())
         assertEquals(false, engine.classic)
     }
+
+    /** "Better short words" off decodes as in 0.1.26: the setting reaches the engine before each stroke, apart from the other. */
+    @Test
+    fun theShortWordsSettingReachesTheEngine() {
+        enable()
+        swipe("hello")
+        assertTrue("hello" in await().orEmpty())
+        val engine = assertNotNull(lastEngine)
+        assertEquals(true, engine.shortWords, "better short words is the default")
+        ctl.shortWords = false
+        swipe("world")
+        assertTrue("world" in await().orEmpty())
+        assertEquals(false, engine.shortWords)
+        assertEquals(false, engine.classic, "sharper matching is its own switch")
+        ctl.shortWords = true
+        swipe("people")
+        assertTrue("people" in await().orEmpty())
+        assertEquals(true, engine.shortWords)
+    }
 }

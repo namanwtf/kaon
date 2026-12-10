@@ -42,7 +42,8 @@ import kotlin.math.pow
  *
  * Every stroke is decoded twice: with the matching the keyboard uses now ("Sharper swipe matching" on: a doubled letter counts
  * once in the length terms, [SwipeScoringParams.tunedV4], and the context's cap [SwipeContextPrior.Params.SHARPER]) and with
- * the matching of Kaon 0.1.22 (the setting off: [SwipeEngine.classic], the context's default parameters). The ids of the
+ * the matching of Kaon 0.1.22 (the setting off: [SwipeEngine.classic], the context's default parameters; "Better short words",
+ * [SwipeEngine.shortWords], which came after it, off as well). The matching now has "Better short words" on. The ids of the
  * second carry `.classic` (`classic_base`, `classic_ctx` for the sentences). [languages] does the same for every language that
  * has a letter layout, on that layout's own key geometry ([BenchLayouts]).
  */
@@ -88,10 +89,12 @@ class SwipeBench {
 
     private fun rank(engine: SwipeEngine, t: SyntheticSwipes.Trace, lex: SwipeLexicon, word: String, layout: SwipeLayout = this.layout, classic: Boolean = false): Int {
         engine.classic = classic
+        engine.shortWords = !classic
         try {
             return engine.decode(t.xs, t.ys, t.ts, t.size, layout, lex, 5).indexOfFirst { same(it.surface, word) }
         } finally {
             engine.classic = false
+            engine.shortWords = true
         }
     }
 
@@ -215,10 +218,12 @@ class SwipeBench {
             val cases = SentenceSwipes.decode(pairs, engine, layout, lex, SyntheticSwipes(layout, seed, level.landingSd, level.overshoot))
             // 0.1.22: the same strokes (same seed), its matching and the context's cap of 0.1.16
             engine.classic = true
+            engine.shortWords = false
             val classicCases = try {
                 SentenceSwipes.decode(pairs, engine, layout, lex, SyntheticSwipes(layout, seed, level.landingSd, level.overshoot))
             } finally {
                 engine.classic = false
+                engine.shortWords = true
             }
             val base = SentenceSwipes.score(cases, dict, null)
             val ctx = SentenceSwipes.score(cases, dict, params)
@@ -384,10 +389,12 @@ class SwipeBench {
                     val seed = 20261213L + li * 101 + name.hashCode()
                     val cases = SentenceSwipes.decode(pairs, engine, l, lex, SyntheticSwipes(l, seed, level.landingSd, level.overshoot))
                     engine.classic = true
+                    engine.shortWords = false
                     val classicCases = try {
                         SentenceSwipes.decode(pairs, engine, l, lex, SyntheticSwipes(l, seed, level.landingSd, level.overshoot))
                     } finally {
                         engine.classic = false
+                        engine.shortWords = true
                     }
                     val r = SentenceSwipes.score(cases, dict, SwipeContextPrior.Params.SHARPER)
                     val rc = SentenceSwipes.score(classicCases, dict, SwipeContextPrior.Params())

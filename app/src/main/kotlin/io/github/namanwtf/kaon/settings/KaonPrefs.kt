@@ -155,6 +155,13 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_SHARPER = "swipe_sharper"
 
         /**
+         * Boolean (after 0.1.26). "Better short words": on a short stroke (under 5 key widths, words of two to four letters) the
+         * stroke's shape counts two thirds as much against the keys' straight path, as people's short swipes overshoot and round off
+         * ("is", "on", "of" are read right more often). On by default; off is the swipe matching of 0.1.26.
+         */
+        const val SWIPE_SHORT_WORDS = "swipe_short_words"
+
+        /**
          * Boolean. Gesture: flick up on a letter key inserts the word shown on it. Off in password, incognito and
          * no-suggestion fields and whenever the suggestion strip is switched off, whatever this says.
          */
@@ -455,6 +462,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
             SWIPE_PREVIEW, SWIPE_CONTEXT,
             SWIPE_SHARPER,
+            SWIPE_SHORT_WORDS,
             TRANSLIT_SPACE, TRANSLIT_SWIPE,
             TOP_ROW_NUMBER_HINTS,
             FLOATING_KEYBOARD, FLOATING_PLACE,
@@ -514,6 +522,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val SWIPE_PREVIEW = true
         const val SWIPE_CONTEXT = true
         const val SWIPE_SHARPER = true
+        /** On: a short stroke's shape weighs two thirds as much (off is the swipe matching of 0.1.26). */
+        const val SWIPE_SHORT_WORDS = true
         const val GESTURE_FLICK_UP = true
         const val GESTURE_FLICK_UP_HINTS = true
 
@@ -766,6 +776,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var swipeSharper: Boolean
         get() = prefs.getBoolean(Keys.SWIPE_SHARPER, Defaults.SWIPE_SHARPER)
         set(v) = put(Keys.SWIPE_SHARPER, v)
+
+    /** "Better short words" under "Sharper swipe matching" ([Keys.SWIPE_SHORT_WORDS]). */
+    var swipeShortWords: Boolean
+        get() = prefs.getBoolean(Keys.SWIPE_SHORT_WORDS, Defaults.SWIPE_SHORT_WORDS)
+        set(v) = put(Keys.SWIPE_SHORT_WORDS, v)
     var gestureFlickUp: Boolean
         get() = prefs.getBoolean(Keys.GESTURE_FLICK_UP, Defaults.GESTURE_FLICK_UP)
         set(v) = put(Keys.GESTURE_FLICK_UP, v)

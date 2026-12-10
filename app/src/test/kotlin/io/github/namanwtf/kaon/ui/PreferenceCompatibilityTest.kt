@@ -847,4 +847,43 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("fix_apostrophes_swipe", false))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.26 for matching short swipes (added, never changed later). */
+    private val swipe0126: Map<String, Any> = linkedMapOf(
+        "swipe_short_words" to true,
+    )
+
+    @Test
+    fun theShortWordsSwipeKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125)
+        for (key in swipe0126.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("swipe_short_words", KaonPrefs.Keys.SWIPE_SHORT_WORDS)
+        assertEquals(swipe0126["swipe_short_words"], KaonPrefs.Defaults.SWIPE_SHORT_WORDS)
+        val p = KaonPrefs.from(context)
+        assertEquals(swipe0126["swipe_short_words"], p.swipeShortWords)
+        // the swipe switches next to it keep their keys and defaults
+        assertEquals(swipe0122["swipe_sharper"], p.swipeSharper)
+        assertEquals(swipe0113["swipe_context"], p.swipeContext)
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(!file.contains("swipe_short_words"), "nothing is written for a user who never chose")
+        file.edit().putBoolean("swipe_short_words", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.swipeShortWords, "the user's own choice is kept")
+        assertEquals(true, q.swipeSharper, "and sharper matching is its own switch")
+        q.swipeShortWords = true
+        assertEquals(true, file.getBoolean("swipe_short_words", false))
+        file.edit().clear().commit()
+    }
 }

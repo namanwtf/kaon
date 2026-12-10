@@ -45,7 +45,8 @@ import java.util.zip.GZIPInputStream
  * and the one-handed keyboard, and decoded with the lexicon the keyboard builds from the shipped English dictionary. Reported:
  * top-1 and top-3 without the sentence context and with it (the previous word of the row's sentence), by word length, for
  * words with a doubled letter and with an apostrophe, the share of words the dictionary does not have, and the decode time,
- * for the matching of Kaon 0.1.22 ("Sharper swipe matching" off, the context's cap of 0.1.16) and the matching now. Set
+ * for the matching of Kaon 0.1.22 ("Sharper swipe matching" off, the context's cap of 0.1.16), of Kaon 0.1.26 ("Better short
+ * words" off) and the matching now, with the swipes each one gets right that the one before it missed and the reverse. Set
  * KAON_SWIPE_REAL_GEOMETRIES=phone to run the phone geometry only (the encoder's frame makes the others give the same words). Output: stdout, and KAON_SWIPE_REAL_OUT if set.
  */
 class RealTraceBench {
@@ -104,24 +105,34 @@ class RealTraceBench {
         fun cell() = if (n == 0) "-" else "%.1f / %.1f (%d)".format(100.0 * top1 / n, 100.0 * top3 / n, n)
     }
 
-    /** One matching: 0.1.22 ([SwipeEngine.classic], the context's 0.1.16 cap) or now (sharper matching, its cap). */
-    private class Matching(val id: String, val classic: Boolean, val params: SwipeContextPrior.Params)
+    /**
+     * One matching: 0.1.22 ([SwipeEngine.classic], the context's 0.1.16 cap), 0.1.26 (sharper matching, its cap) or now (and
+     * [SwipeEngine.shortWords]).
+     */
+    private class Matching(val id: String, val classic: Boolean, val short: Boolean, val params: SwipeContextPrior.Params)
 
     private val matchings = listOf(
-        Matching("0.1.22", true, SwipeContextPrior.Params()),
-        Matching("now", false, SwipeContextPrior.Params.SHARPER),
+        Matching("0.1.22", true, false, SwipeContextPrior.Params()),
+        Matching("0.1.26", false, false, SwipeContextPrior.Params.SHARPER),
+        Matching("now", false, true, SwipeContextPrior.Params.SHARPER),
     )
+
+    /** Word lengths in letters. */
+    private fun bucketOf(len: Int) = when { len <= 2 -> "1-2"; len == 3 -> "3"; len == 4 -> "4"; len <= 7 -> "5-7"; else -> "8+" }
 
     private class Result(val m: Matching) {
         val base = Tally()
         val ctx = Tally()
         val inDict = Tally()
-        val buckets = linkedMapOf("1-2" to Tally(), "3-4" to Tally(), "5-7" to Tally(), "8+" to Tally())
-        val ctxBuckets = linkedMapOf("1-2" to Tally(), "3-4" to Tally(), "5-7" to Tally(), "8+" to Tally())
+        val buckets = linkedMapOf("1-2" to Tally(), "3" to Tally(), "4" to Tally(), "5-7" to Tally(), "8+" to Tally())
+        val ctxBuckets = linkedMapOf("1-2" to Tally(), "3" to Tally(), "4" to Tally(), "5-7" to Tally(), "8+" to Tally())
         val doubled = Tally()
         val apostrophe = Tally()
         var fixed = 0
         var broken = 0
+        /** Without the context: right here and wrong with the matching before, and the reverse. */
+        var gained = 0
+        var lost = 0
         val times = ArrayList<Double>()
         val priors = HashMap<String?, SwipeContextPrior?>()
         fun q(p: Int) = if (times.isEmpty()) 0.0 else times.sorted()[(times.size * p / 100).coerceAtMost(times.size - 1)]
@@ -136,9 +147,11 @@ class RealTraceBench {
             val known = dict.contains(SwipeContextPrior.key(r.word))
             if (!known) oov++
             val len = r.word.count { it.isLetter() }
-            val key = when { len <= 2 -> "1-2"; len <= 4 -> "3-4"; len <= 7 -> "5-7"; else -> "8+" }
+            val key = bucketOf(len)
+            var before = -2
             for (res in results) {
                 engine.classic = res.m.classic
+                engine.shortWords = res.m.short
                 val c0 = now()
                 val cands = engine.decode(xs, ys, r.ts, xs.size, layout, lex, SentenceSwipes.POOL)
                 res.times += (now() - c0) / 1e6
@@ -152,6 +165,9 @@ class RealTraceBench {
                 if (known) res.inDict.add(b)
                 if (c == 0 && b != 0) res.fixed++
                 if (c != 0 && b == 0) res.broken++
+                if (before != -2 && b == 0 && before != 0) res.gained++
+                if (before != -2 && b != 0 && before == 0) res.lost++
+                before = b
                 res.buckets[key]!!.add(b)
                 res.ctxBuckets[key]!!.add(c)
                 if (r.word.zipWithNext().any { (a, z) -> a == z && a.isLetter() }) res.doubled.add(b)
@@ -159,6 +175,7 @@ class RealTraceBench {
             }
         }
         engine.classic = false
+        engine.shortWords = true
         return buildString {
             appendLine()
             appendLine("## ${g.id} (${g.width.toInt()} x ${g.height.toInt()} px letter area)")
@@ -172,6 +189,7 @@ class RealTraceBench {
             line("doubled letter, no context") { it.doubled.cell() }
             line("apostrophe, no context") { it.apostrophe.cell() }
             line("context fixed / broke") { "${it.fixed} / ${it.broken}" }
+            line("no context, right / wrong where the column before was not") { if (it === results[0]) "-" else "${it.gained} / ${it.lost}" }
             line("decode CPU p50 / p95 (ms)") { "%.2f / %.2f".format(it.q(50), it.q(95)) }
             appendLine()
             appendLine("Not in the dictionary: %.1f %%.".format(100.0 * oov / rows.size.coerceAtLeast(1)))

@@ -36,7 +36,18 @@ import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** Development lab, run by hand with KAON_SWIPE_LAB set; not part of the bench. */
+/**
+ * Development lab, run by hand with KAON_SWIPE_LAB set (modes, comma separated); not part of the bench. KAON_SWIPE_REAL adds
+ * the FUTO strokes of that file (tools/bench/fetch_real_swipes.py), KAON_SWIPE_LAB_OUT names the report.
+ *
+ * - `diag`, `exp`, `langs`, `offset`: the measurements behind "Sharper swipe matching" (swipe/docs/swipe-accuracy.md).
+ * - `shortdiag`: the short words (2 to 4 keys) each set misses, by kind, with the parts of their scores.
+ * - `short`: variants of the final score for short strokes (groups in KAON_SWIPE_LAB_SHORT, sets in KAON_SWIPE_LAB_SETS),
+ *   top-1 / top-3 by length of the key path and fixed / broken against "shipped", the rescoring of 0.1.26 (shape weight 3
+ *   everywhere); KAON_SWIPE_LAB_BYRANK adds a table by frequency rank.
+ * - `probe` (KAON_SWIPE_LAB_PROBE words), `pairs`, `ends`: one word's strokes, the dictionary's word pairs, where people's
+ *   strokes start and end against the word's keys.
+ */
 class SwipeLab {
     private val dictDir = listOf("../app/src/main/assets/dicts", "app/src/main/assets/dicts").map(::File).first { it.isDirectory }
     private val layoutDir = BenchLayouts.dir
@@ -128,6 +139,23 @@ class SwipeLab {
             return ox to oy
         }
 
+        /** [wordPoly] with its last segment carried on [ext] keys past the last key (how far people overshoot), and its first segment started [pre] keys early. */
+        fun wordPolyExt(surface: String, ext: Double, pre: Double = 0.0): Pair<DoubleArray, DoubleArray>? {
+            val (x, y) = wordPoly(surface) ?: return null
+            if (x.size < 2) return x to y
+            val k = x.size
+            val ox = x.copyOf(); val oy = y.copyOf()
+            run {
+                val dx = x[k - 1] - x[k - 2]; val dy = y[k - 1] - y[k - 2]; val l = hypot(dx, dy)
+                if (l > 1e-9) { ox[k - 1] = x[k - 1] + ext * dx / l; oy[k - 1] = y[k - 1] + ext * dy / l }
+            }
+            if (pre != 0.0) {
+                val dx = x[0] - x[1]; val dy = y[0] - y[1]; val l = hypot(dx, dy)
+                if (l > 1e-9) { ox[0] = x[0] + pre * dx / l; oy[0] = y[0] + pre * dy / l }
+            }
+            return ox to oy
+        }
+
         fun wordPoly(surface: String): Pair<DoubleArray, DoubleArray>? {
             val path = WordFolding.fold(surface, lex::columnOf) ?: return null
             val xs = ArrayList<Double>(); val ys = ArrayList<Double>()
@@ -143,8 +171,8 @@ class SwipeLab {
             return xs.toDoubleArray() to ys.toDoubleArray()
         }
 
-        fun cost(c: Case, surface: String, s: Shape, stroke: Pair<DoubleArray, DoubleArray>): Double {
-            val (wx0, wy0) = wordPoly(surface) ?: return -1.0
+        fun cost(c: Case, surface: String, s: Shape, stroke: Pair<DoubleArray, DoubleArray>, ext: Double = 0.0, pre: Double = 0.0): Double {
+            val (wx0, wy0) = (if (ext == 0.0 && pre == 0.0) wordPoly(surface) else wordPolyExt(surface, ext, pre)) ?: return -1.0
             val (wx, wy) = resample(wx0, wy0, wx0.size, s.points) ?: return -1.0
             val (sx, sy) = stroke
             val n = s.points
@@ -353,6 +381,11 @@ class SwipeLab {
         if ("exp" in modes) exp()
         if ("langs" in modes) langs()
         if ("offset" in modes) offsets()
+        if ("shortdiag" in modes) shortDiag()
+        if ("short" in modes) shortExp()
+        if ("probe" in modes) probe()
+        if ("pairs" in modes) pairs()
+        if ("ends" in modes) endsProbe()
         File(System.getenv("KAON_SWIPE_LAB_OUT") ?: "build/swipe-lab.md").writeText(report.toString())
     }
 
@@ -638,6 +671,315 @@ class SwipeLab {
         for ((k, t) in oracle) say("oracle $k: $t")
         for ((k, t) in online) say("online $k: $t")
     }
+
+    // ---------------------------------------------------------------- short words (after 0.1.26)
+
+    private fun keyVisits(path: String) = collapse(path).length
+
+    /** Length of the stroke in key units (x by key width, y by row pitch). */
+    private fun strokeKeys(c: Case, r: Rescorer): Double {
+        var s = 0.0
+        for (i in 1 until c.m) s += hypot((c.nx[i] - c.nx[i - 1]) / r.kw, (c.ny[i] - c.ny[i - 1]) / r.rh)
+        return s
+    }
+
+    /** Length of a word's ideal path (key centres) in key units. */
+    private fun wordKeys(surface: String, r: Rescorer): Double {
+        val (wx, wy) = r.wordPoly(surface) ?: return -1.0
+        var s = 0.0
+        for (i in 1 until wx.size) s += hypot(wx[i] - wx[i - 1], wy[i] - wy[i - 1])
+        return s
+    }
+
+    private fun shortSets(d: LangData, lang: String): List<Pair<String, () -> List<Case>>> {
+        val ws = d.top.take(System.getenv("KAON_SWIPE_LAB_TOP")?.toIntOrNull() ?: 10_000)
+        val out = ArrayList<Pair<String, () -> List<Case>>>()
+        val only = System.getenv("KAON_SWIPE_LAB_SETS")?.split(',')
+        fun add(name: String, make: () -> List<Case>) { if (only == null || only.any { name.contains(it) }) out += name to make }
+        if (lang == "en" && System.getenv("KAON_SWIPE_REAL") != null) {
+            add("en real") { realCases(d.lex, d.rank, d.freq, System.getenv("KAON_SWIPE_LAB_REAL_MAX")?.toIntOrNull() ?: 20_000) }
+        }
+        add("$lang top${ws.size} std") { synthetic(ws, d.rank, d.freq, qwerty, d.lex, 20261207L + lang.hashCode(), 0.18, 0.0) }
+        add("$lang top${ws.size} sloppy") { synthetic(ws, d.rank, d.freq, qwerty, d.lex, 20261308L + lang.hashCode(), 0.30, 0.35) }
+        val held = heldOut(lang).map { Triple(it.second, it.first, 0) }
+        if (held.isNotEmpty()) add("$lang held-out std") { synthetic(held, d.rank, d.freq, qwerty, d.lex, 20261611L + lang.hashCode(), 0.18, 0.0) }
+        return out
+    }
+
+    /** Where the short words lose: the shipped matching (tunedV4, shape 3, context cap 1.0), misses of 2 to 4 key visits. */
+    private fun shortDiag() {
+        val v = Variant("now", SwipeScoringParams.tunedV4(), ctx = true, ctxParams = SwipeContextPrior.Params.SHARPER)
+        val p = v.params
+        for (lang in (System.getenv("KAON_SWIPE_LAB_LANGS") ?: "en").split(',')) {
+            val d = langData(lang, qwerty, 10_000)
+            val r = Rescorer(qwerty, d.lex)
+            for ((name, make) in shortSets(d, lang)) {
+                val cases = make()
+                say("\n### $name (${cases.size}): short-word misses")
+                val byLen = sortedMapOf<Int, Tally>()
+                val conf = HashMap<String, Int>()
+                val ex = HashMap<String, MutableList<String>>()
+                // component sums winner - expected, per confusion kind: ctc/len^g, beta*len, lambda*lnf, -w*shape, ctx
+                val comp = HashMap<String, DoubleArray>()
+                var inPool = 0; var inWide = 0; var miss = 0
+                val ratioOk = ArrayList<Double>(); val ratioWin = ArrayList<Double>()
+                for (c in cases) {
+                    val k = keyVisits(c.path)
+                    val useCtx = c.prev != null || name.contains("real") || name.contains("held")
+                    val res = run(v.copy(ctx = useCtx), c, r, d.dict, 12)
+                    val rk = res.indexOfFirst { same(it.surface, c.word) }
+                    byLen.getOrPut(minOf(k, 8)) { Tally() }.add(rk)
+                    if (k > 4 || rk == 0) continue
+                    miss++
+                    val kind = "len $k " + confusion(c, res.firstOrNull(), rk in 0..4, d.lex).replace(" [not in top5]", "") + if (rk in 0..2) " (top3)" else if (rk >= 0) " (top12)" else " (out)"
+                    conf[kind] = (conf[kind] ?: 0) + 1
+                    val e = ex.getOrPut(kind) { ArrayList() }
+                    if (e.size < 10) e += "${c.word}->${res.firstOrNull()?.surface}"
+                    val dec = decoders.getOrPut(p) { SwipeBeamDecoder(p) }
+                    val raw = dec.decode(c.em, d.lex, 30)
+                    if (raw.any { same(it.surface, c.word) }) inPool++
+                    if (SwipeBeamDecoder(SwipeScoringParams.tunedV4(400)).decode(c.em, d.lex, 100).any { same(it.surface, c.word) }) inWide++
+                    val win = res.firstOrNull() ?: continue
+                    val exp = raw.firstOrNull { same(it.surface, c.word) } ?: continue
+                    val winRaw = raw.firstOrNull { it.surface == win.surface } ?: continue
+                    fun parts(cand: SwipeCandidate): DoubleArray? {
+                        val path = WordFolding.fold(cand.surface, d.lex::columnOf) ?: return null
+                        val len = keyVisits(path)
+                        val lnf = kotlin.math.ln(cand.freq + 1e-10)
+                        val ctcN = cand.score - p.beta * len - p.lambda * lnf
+                        val stroke = r.resample(DoubleArray(c.m) { c.nx[it] / r.kw }, DoubleArray(c.m) { c.ny[it] / r.rh }, c.m, 32) ?: return null
+                        val shape = r.cost(c, cand.surface, Shape(), stroke)
+                        val ctx = if (useCtx) SentenceSwipes.prior(d.dict, c.prev, v.ctxParams)?.bonus(cand.surface, cand.freq) ?: 0.0 else 0.0
+                        return doubleArrayOf(ctcN, p.beta * len, p.lambda * lnf, -3.0 * shape, ctx, ctcN * Math.pow(len.toDouble(), p.gamma))
+                    }
+                    val a = parts(winRaw) ?: continue
+                    val b = parts(exp) ?: continue
+                    val sums = comp.getOrPut(kind) { DoubleArray(7) }
+                    for (i in 0 until 6) sums[i] += a[i] - b[i]
+                    sums[6] += 1.0
+                    val sk = strokeKeys(c, r)
+                    ratioOk += sk / wordKeys(c.word, r).coerceAtLeast(0.3)
+                    ratioWin += sk / wordKeys(win.surface, r).coerceAtLeast(0.3)
+                }
+                say("by key visits: " + byLen.entries.joinToString("; ") { "${it.key}: ${it.value}" })
+                say("short misses $miss; expected in decoder pool 30: $inPool; in beam 400 / 100: $inWide")
+                say("stroke length / ideal length, median: expected %.2f, winner %.2f".format(ratioOk.sorted().getOrElse(ratioOk.size / 2) { 0.0 }, ratioWin.sorted().getOrElse(ratioWin.size / 2) { 0.0 }))
+                say("  kind | n | winner - expected: ctc/len^g, beta*len, lambda*lnf, -3*shape, ctx, raw ctc | examples")
+                for ((kind, n) in conf.entries.sortedByDescending { it.value }.take(30)) {
+                    val s = comp[kind]
+                    val cell = if (s == null || s[6] == 0.0) "-" else (0 until 6).joinToString(" ") { "%+.2f".format(s[it] / s[6]) }
+                    say("  %-52s %4d  %s  %s".format(kind, n, cell, ex[kind]!!.joinToString(", ")))
+                }
+            }
+        }
+    }
+
+    /** Every case of the words in KAON_SWIPE_LAB_PROBE: previous word, rank, top 3 and the context bonus of each. */
+    private fun probe() {
+        val words = System.getenv("KAON_SWIPE_LAB_PROBE")!!.split(',').map { SwipeContextPrior.key(it) }.toSet()
+        val v = Variant("now", SwipeScoringParams.tunedV4())
+        val d = langData("en", qwerty, 10_000)
+        val r = Rescorer(qwerty, d.lex)
+        for ((name, make) in shortSets(d, "en")) {
+            say("\n### probe $name")
+            val hist = HashMap<String, Int>()
+            for (c in make()) {
+                if (SwipeContextPrior.key(c.word) !in words) continue
+                val res = run(v, c, r, d.dict, 12)
+                val p = SentenceSwipes.prior(d.dict, c.prev, SwipeContextPrior.Params.SHARPER)
+                val rk = SentenceSwipes.withPrior(res, p).indexOfFirst { same(it.surface, c.word) }
+                val top = res.take(3).joinToString(" ") { "%s(%.2f f%d b%.2f p%.4f)".format(it.surface, it.score, it.freq, p?.bonus(it.surface, it.freq) ?: 0.0, p?.probability(it.surface) ?: 0.0) }
+                say("  ${c.word} prev=${c.prev} rank=$rk  $top")
+                val k = "${c.word.lowercase()} rank ${if (rk == 0) "1" else "miss"}"
+                hist[k] = (hist[k] ?: 0) + 1
+            }
+            say("  $hist")
+        }
+    }
+
+    /** One candidate of the decoder's pool with what each part of the score says about it. */
+    class CF(
+        val surface: String, val dec: Double, val ctc: Double, val len: Int, val lnf: Double, val shape: Double,
+        val p: Double, val ideal: Double, val freq: Int, val endD: Double, val startD: Double,
+        val ext: DoubleArray = DoubleArray(0),
+    )
+
+    class CaseF(val word: String, val visits: Int, val pathLen: Int, val stroke: Double, val ctx: Boolean, val cands: List<CF>, val rank: Int = 0)
+
+    private val EXTS = doubleArrayOf(0.1, 0.2, 0.3, 0.45)
+
+    class SV(val name: String, val pool: Int = 12, val score: (CaseF, CF) -> Double)
+
+    private fun bonus(p: Double, cap: Double, weight: Double = 1.0, scale: Double = 30.0) =
+        if (p <= 0.0) 0.0 else min(cap, weight * kotlin.math.ln(1.0 + scale * p))
+
+    private fun features(c: Case, r: Rescorer, d: LangData, ctx: Boolean, priors: HashMap<String?, SwipeContextPrior?>): CaseF {
+        val params = SwipeScoringParams.tunedV4()
+        val dec = decoders.getOrPut(params) { SwipeBeamDecoder(params) }
+        val raw = dec.decode(c.em, d.lex, 30)
+        val stroke = r.resample(DoubleArray(c.m) { c.nx[it] / r.kw }, DoubleArray(c.m) { c.ny[it] / r.rh }, c.m, 32)
+        val prior = if (!ctx) null else {
+            val key = c.prev?.lowercase()
+            if (priors.containsKey(key)) priors[key] else SentenceSwipes.prior(d.dict, c.prev, SwipeContextPrior.Params.SHARPER).also { priors[key] = it }
+        }
+        val out = ArrayList<CF>(raw.size)
+        for (cand in raw) {
+            val path = WordFolding.fold(cand.surface, d.lex::columnOf) ?: continue
+            val len = keyVisits(path)
+            val lnf = kotlin.math.ln(cand.freq + 1e-10)
+            val ctcN = cand.score - params.beta * len - params.lambda * lnf
+            var shape = 0.0; var endD = 0.0; var startD = 0.0
+            if (stroke != null) {
+                shape = r.cost(c, cand.surface, Shape(), stroke).coerceAtLeast(0.0)
+                val wp = r.wordPoly(cand.surface)
+                if (wp != null) {
+                    val (sx, sy) = stroke
+                    startD = min(hypot(sx[0] - wp.first[0], sy[0] - wp.second[0]), 3.0)
+                    endD = min(hypot(sx[31] - wp.first.last(), sy[31] - wp.second.last()), 3.0)
+                }
+            }
+            val ext = if (stroke == null) DoubleArray(EXTS.size) { shape } else DoubleArray(EXTS.size) { r.cost(c, cand.surface, Shape(), stroke, EXTS[it]).coerceAtLeast(0.0) }
+            out += CF(cand.surface, cand.score, ctcN * Math.pow(len.toDouble(), params.gamma), len, lnf, shape,
+                prior?.probability(cand.surface) ?: 0.0, wordKeys(cand.surface, r), cand.freq, endD, startD, ext)
+        }
+        return CaseF(c.word, keyVisits(c.path), c.path.length, strokeKeys(c, r), ctx, out, c.rank)
+    }
+
+    private fun base(f: CaseF, c: CF, w: Double = 3.0, cap: Double = 1.0) = c.dec - w * c.shape + (if (f.ctx) bonus(c.p, cap) else 0.0)
+
+    /** Final score recomputed from the raw CTC with other length terms. */
+    private fun refinal(c: CF, gamma: Double = 0.9, beta: Double = 0.25, lambda: Double = 4.0) =
+        c.ctc / Math.pow(c.len.coerceAtLeast(1).toDouble(), gamma) + beta * c.len + lambda * c.lnf
+
+    private fun shortVariants(): List<SV> {
+        val out = ArrayList<SV>()
+        out += SV("shipped") { f, c -> base(f, c) }
+        for (g in (System.getenv("KAON_SWIPE_LAB_SHORT") ?: "").split(',')) when (g.trim()) {
+            "lamstroke" -> for (lim in listOf(2.5, 3.5, 5.0)) for (dl in listOf(0.5, 1.0, 2.0)) out += SV("lambda +$dl stroke<$lim") { f, c -> base(f, c) + (if (f.stroke < lim) dl * c.lnf else 0.0) }
+            "lamcand" -> for (k in listOf(2, 3)) for (dl in listOf(0.5, 1.0, 2.0)) out += SV("lambda +$dl cand<=$k") { f, c -> base(f, c) + (if (c.len <= k) dl * c.lnf else 0.0) }
+            "shapestroke" -> for (lim in listOf(2.5, 3.5, 5.0)) for (w in listOf(1.5, 2.0, 4.0, 5.0)) out += SV("shape $w stroke<$lim") { f, c -> base(f, c, if (f.stroke < lim) w else 3.0) }
+            "ctxstroke" -> for (lim in listOf(2.5, 3.5, 5.0)) for (cap in listOf(1.5, 2.0, 3.0)) out += SV("ctx cap $cap stroke<$lim") { f, c -> base(f, c, cap = if (f.stroke < lim) cap else 1.0) }
+            "gamma" -> for (gm in listOf(0.7, 0.8, 1.0, 1.1)) out += SV("gamma $gm") { f, c -> base(f, c) - c.dec + refinal(c, gamma = gm) }
+            "beta" -> for (b in listOf(0.0, 0.1, 0.4)) out += SV("beta $b") { f, c -> base(f, c) - c.dec + refinal(c, beta = b) }
+            "betashort" -> for (lim in listOf(3.5, 5.0)) for (b in listOf(0.0, 0.1, 0.5)) out += SV("beta $b stroke<$lim") { f, c -> base(f, c) - c.dec + refinal(c, beta = if (f.stroke < lim) b else 0.25) }
+            "gammashort" -> for (lim in listOf(3.5, 5.0)) for (gm in listOf(0.7, 1.1, 1.3)) out += SV("gamma $gm stroke<$lim") { f, c -> base(f, c) - c.dec + refinal(c, gamma = if (f.stroke < lim) gm else 0.9) }
+            "ratio" -> for (w in listOf(0.5, 1.0, 2.0)) out += SV("length ratio $w") { f, c -> base(f, c) - w * kotlin.math.abs(kotlin.math.ln(f.stroke.coerceAtLeast(0.3) / c.ideal.coerceAtLeast(0.3))) }
+            "ratioshort" -> for (lim in listOf(3.5, 5.0)) for (w in listOf(0.5, 1.0, 2.0)) out += SV("length ratio $w stroke<$lim") { f, c -> base(f, c) - (if (f.stroke < lim) w * kotlin.math.abs(kotlin.math.ln(f.stroke.coerceAtLeast(0.3) / c.ideal.coerceAtLeast(0.3))) else 0.0) }
+            "pool" -> for (pl in listOf(6, 20, 30)) out += SV("pool $pl", pool = pl) { f, c -> base(f, c) }
+            "endsshort" -> for (lim in listOf(3.5, 5.0)) for (w in listOf(0.5, 1.0)) out += SV("ends $w stroke<$lim") { f, c -> base(f, c) - (if (f.stroke < lim) 3.0 * w * (c.startD + c.endD) / 2 else 0.0) }
+            "linf" -> for (mu in listOf(0.015, 0.02, 0.025, 0.03, 0.04)) out += SV("linear f $mu") { f, c -> base(f, c) - 4.0 * c.lnf + mu * c.freq }
+            "mixf" -> for (l in listOf(2.0, 3.0)) for (mu in listOf(0.005, 0.01, 0.015)) out += SV("ln f $l + linear $mu") { f, c -> base(f, c) - (4.0 - l) * c.lnf + mu * c.freq }
+            "linfshort" -> for (lim in listOf(3.5, 5.0, 7.0)) for (mu in listOf(0.02, 0.03)) out += SV("linear f $mu stroke<$lim") { f, c -> base(f, c) + (if (f.stroke < lim) -4.0 * c.lnf + mu * c.freq else 0.0) }
+            "lamlow" -> for (lim in listOf(3.5, 5.0, 7.0)) for (l in listOf(2.5, 3.0, 3.5)) out += SV("lambda $l stroke<$lim") { f, c -> base(f, c) + (if (f.stroke < lim) (l - 4.0) * c.lnf else 0.0) }
+            "ext" -> for ((i, e) in EXTS.withIndex()) out += SV("overshoot $e") { f, c -> base(f, c) + 3.0 * (c.shape - c.ext[i]) }
+            "extshort" -> for (lim in listOf(3.5, 5.0, 7.0)) for ((i, e) in EXTS.withIndex()) out += SV("overshoot $e stroke<$lim") { f, c -> base(f, c) + (if (f.stroke < lim) 3.0 * (c.shape - c.ext[i]) else 0.0) }
+            "ctcw" -> for (lim in listOf(3.5, 5.0, 7.0)) for (k in listOf(0.8, 1.25, 1.5)) out += SV("ctc x$k stroke<$lim") { f, c -> base(f, c) + (if (f.stroke < lim) (k - 1.0) * (c.dec - 0.25 * c.len - 4.0 * c.lnf) else 0.0) }
+            "ctcvis" -> for (vis in listOf(2, 3, 4)) for (k in listOf(0.8, 1.25)) out += SV("ctc x$k top visits<=$vis") { f, c -> base(f, c) + (if (f.cands.isNotEmpty() && f.cands[0].len <= vis) (k - 1.0) * (c.dec - 0.25 * c.len - 4.0 * c.lnf) else 0.0) }
+            "combo" -> {
+                out += SV("mixf2/0.01 + overshoot 0.2") { f, c -> base(f, c) - 2.0 * c.lnf + 0.01 * c.freq + 3.0 * (c.shape - c.ext[1]) }
+                out += SV("mixf2/0.01 + gamma 0.8") { f, c -> base(f, c) - c.dec + refinal(c, gamma = 0.8) - 2.0 * c.lnf + 0.01 * c.freq }
+                out += SV("gamma 0.8 + overshoot 0.2") { f, c -> base(f, c) - c.dec + refinal(c, gamma = 0.8) + 3.0 * (c.shape - c.ext[1]) }
+                out += SV("overshoot 0.1 + shape 2 stroke<5") { f, c -> base(f, c, if (f.stroke < 5.0) 2.0 else 3.0) + (if (f.stroke < 5.0) 2.0 else 3.0) * (c.shape - c.ext[0]) }
+            }
+            "grid" -> for (lim in listOf(4.0, 5.0, 6.0)) for (w in listOf(1.5, 2.0, 2.5, 3.0)) for (ei in listOf(-1, 0, 1)) {
+                if (w == 3.0 && ei == -1) continue
+                val e = if (ei < 0) 0.0 else EXTS[ei]
+                out += SV("short<$lim shape $w overshoot $e") { f, c -> if (f.stroke >= lim) base(f, c) else base(f, c, w) + w * (c.shape - (if (ei < 0) c.shape else c.ext[ei])) }
+            }
+            "final" -> {
+                out += SV("A: short<5 shape 1.5 overshoot 0.1") { f, c -> if (f.stroke >= 5.0) base(f, c) else base(f, c, 1.5) + 1.5 * (c.shape - c.ext[0]) }
+                out += SV("overshoot 0.2 (all)") { f, c -> base(f, c) + 3.0 * (c.shape - c.ext[1]) }
+                out += SV("gamma 0.8 (all)") { f, c -> base(f, c) - c.dec + refinal(c, gamma = 0.8) }
+                out += SV("ln f 2 + linear 0.01 (all)") { f, c -> base(f, c) - 2.0 * c.lnf + 0.01 * c.freq }
+            }
+            "", "base" -> {}
+            else -> error("unknown short variant group $g")
+        }
+        return out
+    }
+
+    private fun pairs() {
+        val dict = KdicDictionary.read(File(dictDir, "en.kdic").readBytes())
+        say("starters: " + dict.sentenceStarters().take(25).joinToString { "%s %.4f".format(it.word, it.probability) })
+        say("starters with it: " + dict.sentenceStarters().filter { it.word.lowercase().startsWith("it") }.joinToString { "%s %.4f".format(it.word, it.probability) })
+        for (w in listOf("of", "in", "and", "to", "for", "but", "on", "that")) {
+            val f = dict.followersOf(w)
+            say("$w: ${f.size} followers; " + f.take(12).joinToString { "%s %.3f".format(it.word, it.probability) } + " | it*: " + f.filter { it.word.lowercase().startsWith("it") }.joinToString { "%s %.4f".format(it.word, it.probability) })
+        }
+    }
+
+    /** Where people's strokes start and end against the word's first and last keys, along and across the first / last segment. */
+    private fun endsProbe() {
+        val d = langData("en", qwerty, 10_000)
+        val r = Rescorer(qwerty, d.lex)
+        val v = Variant("now", SwipeScoringParams.tunedV4())
+        for ((name, make) in shortSets(d, "en")) {
+            val groups = linkedMapOf<String, MutableList<DoubleArray>>()
+            for (c in make()) {
+                val (wx, wy) = r.wordPoly(c.word) ?: continue
+                if (wx.size < 2) continue
+                val k = wx.size
+                val px = DoubleArray(c.m) { c.nx[it] / r.kw }; val py = DoubleArray(c.m) { c.ny[it] / r.rh }
+                fun along(ax: Double, ay: Double, bx: Double, by: Double, qx: Double, qy: Double): DoubleArray {
+                    val dx = bx - ax; val dy = by - ay; val l = hypot(dx, dy).coerceAtLeast(1e-9)
+                    val ex = qx - bx; val ey = qy - by
+                    return doubleArrayOf((ex * dx + ey * dy) / l, (-ex * dy + ey * dx) / l)
+                }
+                val e = along(wx[k - 2], wy[k - 2], wx[k - 1], wy[k - 1], px[c.m - 1], py[c.m - 1])
+                val s0 = along(wx[1], wy[1], wx[0], wy[0], px[0], py[0]) // positive = before the first key, away from the second
+                val rk = run(v, c, r, d.dict, 5).indexOfFirst { same(it.surface, c.word) }
+                val g = (if (k <= 4) "visits ${k}" else "visits 5+") + if (rk == 0) " hit" else " miss"
+                groups.getOrPut(g) { ArrayList() } += doubleArrayOf(e[0], kotlin.math.abs(e[1]), s0[0], kotlin.math.abs(s0[1]))
+            }
+            say("\n### ends $name: stroke end past the last key along the last segment (+ overshoot), across; start before the first key, across (key units; median, quartiles)")
+            for ((g, l) in groups.toSortedMap()) {
+                fun q(i: Int): String { val x = l.map { it[i] }.sorted(); return "%.2f [%.2f, %.2f]".format(x[x.size / 2], x[x.size / 4], x[3 * x.size / 4]) }
+                say("  %-16s n=%5d  end along %s  across %s | start before %s  across %s".format(g, l.size, q(0), q(1), q(2), q(3)))
+            }
+        }
+    }
+
+    private fun shortExp() {
+        val vs = shortVariants()
+        for (lang in (System.getenv("KAON_SWIPE_LAB_LANGS") ?: "en,hi-latn").split(',')) {
+            val d = langData(lang, qwerty, 10_000)
+            val r = Rescorer(qwerty, d.lex)
+            for ((name, make) in shortSets(d, lang)) {
+                val priors = HashMap<String?, SwipeContextPrior?>()
+                val feats = make().map { features(it, r, d, it.prev != null || name.contains("real") || name.contains("held"), priors) }
+                val buckets = listOf("2", "3", "4", "5-6", "7-9", "10+")
+                say("\n### $name (${feats.size}) — top-1 / top-3 by key path length (letters, as in the 0.1.22 analysis)")
+                say("| variant | all | " + buckets.joinToString(" | ") + " | fixed / broken vs shipped |")
+                var baseRanks: IntArray? = null
+                for (v in vs) {
+                    val all = Tally(); val by = buckets.associateWith { Tally() }
+                    val ranks = IntArray(feats.size)
+                    for ((i, f) in feats.withIndex()) {
+                        val pool = f.cands.take(v.pool)
+                        val sorted = pool.sortedByDescending { v.score(f, it) }
+                        val rk = sorted.indexOfFirst { same(it.surface, f.word) }
+                        ranks[i] = rk
+                        all.add(rk); by[lenBucket("x".repeat(f.pathLen))]!!.add(rk)
+                    }
+                    val fb = baseRanks?.let { b -> var fx = 0; var br = 0; for (i in b.indices) { if (b[i] != 0 && ranks[i] == 0) fx++; if (b[i] == 0 && ranks[i] != 0) br++ }; "$fx / $br" } ?: "-"
+                    if (baseRanks == null) baseRanks = ranks
+                    fun cell(t: Tally) = if (t.n == 0) "-" else "%.2f / %.2f".format(100.0 * t.t1 / t.n, 100.0 * t.t3 / t.n)
+                    say("| ${v.name} | ${cell(all)} | " + buckets.joinToString(" | ") { cell(by[it]!!) } + " | $fb |")
+                }
+                say("bucket sizes: " + buckets.joinToString(", ") { b -> "$b: ${feats.count { lenBucket("x".repeat(it.pathLen)) == b }}" })
+                if (System.getenv("KAON_SWIPE_LAB_BYRANK") != null) {
+                    val v = vs[0]
+                    val tab = sortedMapOf<String, Tally>()
+                    for (f in feats) {
+                        val rk = f.cands.take(v.pool).sortedByDescending { v.score(f, it) }.indexOfFirst { same(it.surface, f.word) }
+                        tab.getOrPut(lenBucket("x".repeat(f.pathLen)) + " | " + freqBucket(f.rank)) { Tally() }.add(rk)
+                    }
+                    for ((k, t) in tab) say("  ${v.name} $k: $t")
+                }
+            }
+        }
+    }
+
 
     private fun sd(x: List<Double>): Double { val m = x.average(); return sqrt(x.sumOf { (it - m) * (it - m) } / x.size.coerceAtLeast(1)) }
     @Suppress("unused") private fun sq(x: Double) = sqrt(x)

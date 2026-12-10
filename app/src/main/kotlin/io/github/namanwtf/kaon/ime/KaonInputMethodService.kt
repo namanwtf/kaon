@@ -1052,6 +1052,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // what was learned is not used where nothing may be learned (incognito, incognito forced, no personalised learning)
         swipe.contextAllowed = prefs.swipeContext && !logic.incognito && !profile.noSuggestions
         swipe.classicMatching = !prefs.swipeSharper
+        swipe.shortWords = prefs.swipeShortWords
         logic.keepSwipeContext = swipe.allowed && swipe.contextAllowed // with swipe typing off, no work per key for it
     }
 

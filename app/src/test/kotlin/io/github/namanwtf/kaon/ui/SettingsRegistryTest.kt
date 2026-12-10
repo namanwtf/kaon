@@ -187,6 +187,19 @@ class SettingsRegistryTest {
         assertEquals(typing.indexOf("typing.fix_apostrophes") + 1, typing.indexOf("typing.fix_apostrophes_swipe"), "$typing")
     }
 
+    @Test
+    fun betterShortWordsIsAGesturesSwitchRightAfterSharperMatching() {
+        val e = assertNotNull(SettingsRegistry.byId("gestures.swipe_short_words"), "the setting is gone from the registry")
+        assertEquals(KaonPrefs.Keys.SWIPE_SHORT_WORDS, e.prefKey)
+        assertEquals(Route.GESTURES, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("0.1.26" in summary, "the description says what off does: $summary")
+        // right under "Sharper swipe matching"
+        val gestures = entries.filter { it.route == Route.GESTURES }.map { it.id }
+        assertEquals(gestures.indexOf("gestures.swipe_sharper") + 1, gestures.indexOf("gestures.swipe_short_words"), "$gestures")
+    }
+
     // ---- the registry files ----
 
     private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()

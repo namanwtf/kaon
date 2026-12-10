@@ -182,6 +182,18 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun shortSwipedWordsFindTheShortWordsSwitch() {
+        for (q in listOf("short words", "better short words", "short swiped words")) {
+            assertEquals("gestures.swipe_short_words", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("swipe accuracy", "two letter words", "short swipe")) {
+            assertTrue(index().search(q).any { it.item.id == "gestures.swipe_short_words" }, "$q: ${titles(q)}")
+        }
+        // the words that found the sharper matching still find it first
+        assertEquals("gestures.swipe_sharper", index().search("doubled letters").firstOrNull()?.item?.id, titles("doubled letters").toString())
+    }
+
+    @Test
     fun privacyFindsLearnedDataAndUpdates() {
         val t = titles("privacy")
         assertEquals("Privacy", t.first())

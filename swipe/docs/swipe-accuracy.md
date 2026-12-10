@@ -385,3 +385,115 @@ All measured with `SwipeLab` on the FUTO validation split (16 437 swipes) and on
   on every set; the full change is best for Hinglish and on people's strokes.
 - Learning each person's offset from their own strokes (132 people, 8 000 swipes): no offset 89.3 %, the best fixed offset per
   person known in advance 89.4 %, learned online 89.1 to 89.4 %. Not worth a learned state.
+
+## Short words (after 0.1.26)
+
+"Better short words" (`swipe_short_words`, Settings, Gestures and swipe, under "Sharper swipe matching"; on by default) makes
+one change: a stroke shorter than 5 key units is checked against the keys' straight path with a shape weight of 2 instead
+of 3. Off, every stroke is matched exactly as in 0.1.26: `SwipeEngine.shortWords` false rescores with `neuralShape` alone, and
+`SwipeShortWordsTest.offIsExactlyTheMatchingOf0126` compares the candidate lists, scores included, with an engine that has
+no short-word rescoring at all (87 words, clean and sloppy strokes, two layouts, sharper and classic matching). The two
+switches are independent; both off is the matching of 0.1.22 (`SwipeSharperMatchingTest.classicIsExactlyTheMatchingOf0122`).
+
+### Measured first
+
+With `SwipeLab` (modes `short`, `shortdiag`, `ends`, `probe`) on the FUTO validation split (16 437 swipes) and on synthetic
+strokes. By length of the key path (letters, a doubled letter once), shipped 0.1.26 with the sentence context:
+
+- **People's short words are already the most accurate.** 2 keys 97.1 / 99.0 % top-1 / top-3, 3 keys 93.9 / 98.9 %, 4 keys
+  92.0 / 96.7 %, 5-6 keys 86.4 %, 7-9 keys 86.3 %, 10 or more 83.3 %; all 90.65 / 95.01 %. The weakness of short words in
+  the synthetic table above (2 keys 85 %, 3 keys 73 %, 4 keys 78 %) comes from drawing each of 10 000 words once: a rare
+  short word loses to a common one with almost the same stroke. Rare short words are weak on people's strokes too (3-key
+  words of frequency rank 3 000 to 9 999: 40.5 %; 1 000 to 2 999: 63.8 %), but people rarely swipe them.
+- **The largest single miss is "its" read as "it's"**: 69 of 71. The two have the same stroke, "it's" is a little more
+  frequent (203 against 196), and the English word pairs never offer "its" as a follower (after "of" there are seven
+  followers), so neither the stroke nor the sentence can decide. A dictionary and context limit, left alone here.
+- Then another last key ("has" / "had", "jam" / "jan"), another first key on two-key words that the shape check, not the
+  frequency, gets wrong ("is" / "us", "on" / "in", "of" / "if": the word expected is the more frequent one and was second),
+  and a key more or fewer ("four" / "for", "three" / "the").
+- **People overshoot the last key**: the stroke ends a median 0.18 key past it on two-key words, 0.08 to 0.15 on longer
+  ones (synthetic strokes: 0), and starts and ends spread about a third of a key. On a short stroke that is a large share of
+  the path, so the mean distance to the keys' path (the shape check, `SwipeShapeRescorer`) punishes the right word's sloppy
+  stroke more than on a long word.
+- 1.3 % of the validation rows are shorter than the decoder's minimum of 1.2 key widths: mostly "a" (163, a tap in all but
+  name) and "as" (31 of 156, median 1.08 key widths). Left alone: the keyboard view starts a stroke only after about one key
+  height, so a lower minimum in the decoder would not reach them.
+
+### The change
+
+`ShapeRescoring.withBetterShortWords()`: a stroke shorter than `SHORT_STROKE` = 5 key units (x in key widths, y in row
+pitches, the units of the shape check) is rescored with `SHORT_WEIGHT` = 2.0 instead of `weight` 3.0, so on a short stroke
+the encoder and the word's frequency say a little more. Most two-key words and the shorter three-key ones fall under it. The
+stroke's length is the one the shape check's resampling measures anyway: no extra work per decode. Only the decoding with the
+encoder's model changes; the model-free fallback is as before.
+
+Chosen on the validation split (people's strokes) and the synthetic sets of `SwipeLab` (same strokes for every variant):
+
+| shape weight below the limit | people: all | 2 keys | 3 keys | fixed / broken | English 10k | English, 2 keys | Hinglish 10k |
+|---|---|---|---|---|---|---|---|
+| 0.1.26 (3 everywhere) | 90.65 % | 97.11 % | 93.92 % | - | 89.36 % | 85.34 % | 74.34 % |
+| 1.5 below 4 units | 90.69 % | 97.28 % | 93.95 % | 6 / 0 | 89.15 % | 79.06 % | 74.23 % |
+| 1.5 below 5 units | 90.73 % | 97.45 % | 94.00 % | 13 / 0 | 89.07 % | 77.49 % | 74.18 % |
+| **2.0 below 5 units** | **90.70 %** | **97.35 %** | **93.98 %** | **9 / 0** | **89.24 %** | **81.15 %** | **74.25 %** |
+| 2.5 below 5 units | 90.67 % | 97.21 % | 93.95 % | 4 / 0 | 89.29 % | 83.25 % | 74.29 % |
+| 1.5 below 6 units | 90.72 % | 97.49 % | 93.98 % | 15 / 4 | 88.97 % | 75.92 % | 74.05 % |
+
+1.5 fixed four more of the 16 437 swipes than 2.0, within noise, but on clean strokes of the shipped dictionary it read
+"us" as "is" and "st" as "at", and it cost the synthetic sets twice as much. At 2.0 each of the 400 most frequent English
+words of two to four letters still comes first on a clean stroke, as with the switch off
+(`SwipeShortWordsTest.commonShortWordsStayFirstOnCleanStrokes`). Longer words are not touched: a stroke of 5 key units or more
+is rescored exactly as before.
+
+**Reported on the test split** (`RealTraceBench`, 16 719 swipes, phone letter area, by word length in letters; a word typed as
+a tap counts as a miss):
+
+| set | 0.1.26 | now |
+|---|---|---|
+| all, no context | 88.9 / 93.8 % | 89.0 / 93.8 % |
+| all, with context | 89.3 / 93.9 % | 89.4 / 93.9 % |
+| 1-2 letters (3 152), no context / with context | 87.9 / 88.9 % | 88.5 / 89.3 % |
+| 3 letters (3 787), with context | 94.8 / 99.0 % | 94.8 / 99.0 % |
+| 4 letters (2 302), with context | 91.1 / 96.8 % | 91.1 / 96.8 % |
+| 5-7 letters (4 749), with context | 85.9 / 92.3 % | 85.9 / 92.3 % |
+| 8 letters or more (2 729), with context | 86.4 / 90.8 % | 86.4 / 90.8 % |
+| right now and wrong in 0.1.26 / the reverse, no context | | 21 / 3 |
+| decode CPU p50 / p95 | 1.57 / 2.09 ms | 1.55 / 2.08 ms |
+
+The gain is on two-letter words; three- and four-letter words neither gain nor lose. (Before the clean-stroke check above, a
+first candidate, weight 1.5 below 5 units and an ideal path extended 0.1 key past its last key, was run once on the test
+split: 2 letters +0.6 point, 3 and 4 letters -0.03 and -0.04, 23 fixed / 8 broken. It was not taken for the reasons above;
+the test split was not used to choose between the two.)
+
+**Synthetic strokes lose a little** (`SwipeLab`, same strokes; Kaon Bench in docs/BENCHMARK.md): English 10 000 words,
+standard noise, 89.36 to 89.24 % (2 keys 85.3 to 81.2 %, 3 keys 72.8 to 72.0 %, 4 keys unchanged), sloppy 87.48 to 87.42 %,
+held-out words 93.77 to 93.73 %; Hinglish 74.34 to 74.25 %, sloppy 72.19 to 72.09 %, held-out words unchanged (91.74 %). The
+words lost are rare short words drawn once each: with the shape check weighing less, a more frequent neighbour wins, and a
+synthetic stroke neither overshoots nor rounds off, so it gains nothing back. People's strokes decide here.
+
+### Tried and left out
+
+All on the validation split and the synthetic sets above; none was better on people's short words by more than the change
+shipped, and most lost on synthetic strokes:
+
+- **Frequency weight by stroke or word length** (more frequency below 2.5 to 5 key units: +0.03 at most; more frequency for
+  candidates of two or three key visits: 3- and 4-key words collapse, to 20 % and 24 % at +2.0), **less frequency** below 3.5
+  to 7 units (worse), a **linear frequency term** instead of or beside the logarithm (`ln f` weight 2 plus 0.01 per frequency
+  step: +0.10 overall on people's strokes and up on synthetic ones, but 2 and 4 keys down 0.1; linear alone loses up to 0.8
+  on two-key words).
+- **A heavier shape weight** on short strokes (4 or 5: -0.2 to -0.7 on two-key words); **the CTC score weighed more** on
+  short strokes (x1.25, x1.5: worse).
+- Two alternatives tie with the change on people's strokes: **a larger context cap below 5 units** (1.5 to 3: 90.70 %, 9
+  fixed / 1 broken) and **the CTC score weighed 0.8 below 5 units** (90.70 %, 11 / 2). They cost the synthetic sets less
+  (English 10k 89.36 and 89.30 %), but the context cap acts only where the sentence is known and the pairs know the word,
+  and isolated synthetic words cannot show what it costs; the CTC weight needs a second final score in the decoder. The
+  lighter shape weight broke nothing on the validation split, kept the best top-3 and is one number in the existing check.
+- **The length exponent and length bonus** (`gamma` 0.7 to 1.3, `beta` 0 to 0.5, for every stroke or only short ones):
+  nothing on short words. `gamma` 0.7 and 0.8 for every stroke help people's long words (+0.36 and +0.23 points overall,
+  words of 10 keys or more +1.1), but Hinglish synthetic loses 0.3 to 1.0 point; out of scope here and worth its own look.
+- **A penalty for a stroke much shorter or longer than the word's path** (0.5 to 2 times the log of the ratio): -0.2 to -0.6
+  on two-key words. **A candidate pool of 6, 20 or 30**: no change. **More weight on the first and last points of short
+  strokes**: -0.3 to -1.0 on two-key words (people end sloppily, as above).
+- **An ideal path extended past its last key** (0.1 to 0.45 key, the overshoot measured above): for every stroke 0.2 gives
+  +0.10 on people's strokes (3-key words +0.27, 2-key words -0.10) but -0.2 to -0.5 on synthetic sets; on short strokes only it
+  adds nothing to the lighter shape weight (14 fixed / 0 broken against 13 / 0 at weight 1.5). Left out for simplicity.
+- **Taps and very short strokes**, **"its" / "it's"**: see above; neither is a matching problem.
