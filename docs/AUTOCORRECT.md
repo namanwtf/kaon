@@ -190,17 +190,24 @@ their apostrophes, the Hinglish one has none of these forms, and German and Fren
 Settings, Typing, *Pick its or it's by the sentence* (`its_by_sentence`, on by default, under *Also for swiped words*; off is
 exactly 0.1.28), English layouts only (`ApostropheTwins`, prediction module). A swipe cannot tell "its" from "it's", and the
 decoder used to put "it's" in almost always ("the dog changed it's"). Now, after a word that takes a noun and never a new
-sentence part, "its" goes in and "it's" is next on the bar: a preposition (of, in, on, for, with, within, during, to...; not
-like, as, after, before, since, until, than, but or so), a word the dictionary's word pairs list "its" after, or a word whose
-followers in those pairs include the, a, my, their... and none of I, we, he, she, they, that, if, what, how, is, was, are,
-will... ("changed", "lost", "has", "got"; not "think", "said", "know", nor the "fact" of "in fact"). At the start of a
-sentence, after a comma, and after any other word, nothing changes; nor where your own word pairs hold "it's" after that
-word more often. People's swipes (FUTO test split, swipe/docs/swipe-accuracy.md): 26 swipes fixed, none broken; the
-hand-made and chat sentences of the repository: no "it's" turned into "its" (0 of 89).
+sentence part, "its" goes in and "it's" is next on the bar: a preposition (of, for, with, from, into, within, during, to...;
+not like, as, after, before, since, until, than, but or so), or a word whose followers in the dictionary's word pairs are
+the, a, my, their... for at least a fifth and never I, we, he, she, they, that, if, what, how, is, was, are, will...
+("changed", "opened", "has"; not "think", "said", "know", nor the "fact" of "in fact"). Never after a preposition that
+also ends a phrasal verb in chat without commas (on, in, at, by, about, over, up, down, out...: "come on it's fine", "come
+in it's cold"), a conjunction or wh-word (and, because, cuz, when, where, how, that...), or a chat word that stands on its
+own (no, ok, yeah, omg, lol, well, now, just...: "No it's not"). Among the 3000 most common words it fires after 92, pinned
+in a test and reviewed by hand. At the start of a sentence, after a comma or any other mark, and after any other word,
+nothing changes; nor where your own word pairs clearly hold "it's" after that word (at least twice "its" and at least 4, so
+a few pairs 0.1.28 taught by putting "it's" in do not count). People's swipes (FUTO test split,
+swipe/docs/swipe-accuracy.md): 18 swipes fixed, none broken (validation 20 / 0); the hand-made sentences: no "it's" turned
+into "its" (0 of 36).
 
 For a typed word the rule changes only the bar: a typed "its" is never replaced (as before), and after such a word "it's"
 moves from the middle slot to the next one, so a tap there does not put in the wrong word; a slip the bar would correct into
-"it's" there is corrected into "its" (slips of "its" are rarely corrected at all, as "its" and "it's" score alike).
+"it's" there is corrected into "its" (slips of "its" are rarely corrected at all, as "its" and "it's" score alike). It reads
+the same word before as a swipe (none after a comma: "Come on, its" is as before), and a word typed with an apostrophe
+("it'") is left as it is.
 `ApostropheBenchTest` gives the same numbers, to the hundredth, with it off (0.1.28) and on: on every corpus clean and at
 n1, n2, n3, and for the person who leaves out apostrophes (English and Hinglish + English). Only "its" / "it's": the other
 words in the list above stay as they were, as nothing could measure a gain for them.

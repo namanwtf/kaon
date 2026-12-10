@@ -105,8 +105,9 @@ typing is off): off, every stroke is matched exactly as in 0.1.27 (`SwipeEngine.
 independent: all off is the matching of 0.1.22.
 The Typing screen has, after "Also for swiped words", "Pick its or it's by the sentence" (`typing.its_by_sentence`,
 `its_by_sentence`, on; never dimmed, as it acts on typed words too): on an English layout, a swiped "it's" goes in as "its"
-after a word that takes a noun ("of", "in", "changed"), with "it's" next on the bar, and for a typed "its" there "it's" leaves
-the bar's middle slot. Off, swiped and typed words are exactly as in 0.1.28 (`SwipeItsTest.offIsExactly0128`;
+right after a word that takes a noun ("of", "for", "changed"; not after a comma, nor after "on", "in", a conjunction or a chat
+word such as "no" or "ok"), with "it's" next on the bar, and for a typed "its" there "it's" leaves the bar's middle slot. Off,
+swiped and typed words are exactly as in 0.1.28 (`ItsOffGoldenTest`, against outputs recorded from tag v0.1.28;
 docs/AUTOCORRECT.md, swipe/docs/swipe-accuracy.md).
 The Languages screen has, after the language-mix group, a group *Hindi (Latin → देवनागरी)* with two switches that act only on
 that layout, shown only while that layout is in use (search finds them either way; `showsTranslitSwitches`): "Space writes the Devanagari word" (`languages.translit_space`,

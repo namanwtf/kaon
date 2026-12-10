@@ -535,8 +535,12 @@ class PredictionEngine(
     fun plainWanted(plain: String, previous: String?): Boolean {
         val dict = dictionaries.firstOrNull() ?: return false
         if (!ApostropheTwins.applies(dict.language)) return false
-        return ApostropheTwins.plainWanted(plain, previous, dict, user?.let { u -> { w: String -> u.followerWeights(w) } })
+        return ApostropheTwins.plainWanted(plain, previous, dict, user?.let { u -> { w: String -> u.followerWeights(w) } }, userMin())
     }
+
+    /** [ApostropheTwins.userMinWeight] by the user dictionary's own learn threshold. */
+    private fun userMin(): Float =
+        ApostropheTwins.userMinWeight(user?.config?.learnThreshold ?: UserDictionary.Config().learnThreshold)
 
     /**
      * "Pick its or it's by the sentence" for a swiped word: [words] (best first, as they are to be shown) with the plain word
@@ -546,7 +550,7 @@ class PredictionEngine(
     fun swipeTwins(words: List<String>, previous: String?): List<String> {
         val dict = dictionaries.firstOrNull() ?: return words
         if (!ApostropheTwins.applies(dict.language)) return words
-        return ApostropheTwins.reorder(words, previous, dict, user?.let { u -> { w: String -> u.followerWeights(w) } })
+        return ApostropheTwins.reorder(words, previous, dict, user?.let { u -> { w: String -> u.followerWeights(w) } }, userMin())
     }
 
     /**
@@ -558,13 +562,17 @@ class PredictionEngine(
      *  * typed as neither ("itz", a slip), with the plain word on the bar too: the plain word goes first, and becomes the
      *    auto-correction where the contraction was one.
      *
-     * Call it after [withMissingApostrophes]. Otherwise, and for a word typed as the contraction, [p] itself.
+     * Call it after [withMissingApostrophes], with [previous] the word right before the one typed when only spaces part them
+     * (null after a comma or any other mark). Otherwise, and for a word typed with an apostrophe ("it'", "it's"), [p] itself.
      */
     fun withTwinsBySentence(p: Prediction, previous: String?): Prediction {
         val first = p.suggestions.firstOrNull() ?: return p
-        val plain = ApostropheTwins.plainOf(ApostropheTwins.clean(first.text)) ?: return p
+        // cheap: only "it's" (or "It's", "IT'S", with either apostrophe) may be first here
+        val head = first.text
+        if (head.length !in 3..4 || (head[0] != 'i' && head[0] != 'I')) return p
+        if (p.typed.indexOf('\'') >= 0 || p.typed.indexOf('’') >= 0) return p
+        val plain = ApostropheTwins.plainOf(ApostropheTwins.clean(head)) ?: return p
         val typed = ApostropheTwins.clean(p.typed)
-        if (typed == ApostropheTwins.PAIRS[plain]) return p
         if (typed == plain) {
             if (p.autoCorrect != null || p.suggestions.size < 2 || !plainWanted(plain, previous)) return p
             val out = ArrayList<Suggestion>(p.suggestions.size)

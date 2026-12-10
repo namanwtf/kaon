@@ -453,8 +453,9 @@ class KdicSuggestionProvider(
         var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length)
         // "Fix missing apostrophes" (English and Hinglish only): before the habits, so the user's own corrections still win
         if (request.fixApostrophes && head.isEmpty()) prediction = engine.withMissingApostrophes(prediction, request.previousWords)
-        // "Pick its or it's by the sentence" (English only): after "of", "it's" leaves the middle slot for a typed "its"
-        if (request.twinsBySentence && head.isEmpty()) prediction = engine.withTwinsBySentence(prediction, request.previousWords.lastOrNull())
+        // "Pick its or it's by the sentence" (English only): after "of", "it's" leaves the middle slot for a typed "its"; the word
+        // right before only (none after a comma: "Come on, itz"), as for a swipe
+        if (request.twinsBySentence && head.isEmpty()) prediction = engine.withTwinsBySentence(prediction, request.adjacentWord)
         // the user's typing habits: their own corrections, and shorthand left as typed with its full forms offered
         val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
         if (forms != null || request.learnCorrections) {
@@ -689,7 +690,7 @@ class KdicSuggestionProvider(
             )
         }
         // "Pick its or it's by the sentence", by the layout's language (English only)
-        if (request.twinsBySentence && head.isEmpty()) prediction = lead.withTwinsBySentence(prediction, previous.lastOrNull())
+        if (request.twinsBySentence && head.isEmpty()) prediction = lead.withTwinsBySentence(prediction, request.adjacentWord)
         if (forms != null || request.learnCorrections) {
             val visible = if (max >= 2) max - 1 else max
             prediction = if (head.isEmpty()) {
