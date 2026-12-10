@@ -232,6 +232,29 @@ bouncer() {
   return 1
 }
 
+# Before typing the password: when the lock screen's password box is not focused (the emulator's lock screen sometimes
+# falls back to the notification shade while it waits, and then the typed keys go nowhere), swipe the lock screen up and tap
+# the box, as a person would. Only the typing is helped: whether Kaon was shown on the lock screen is checked before.
+focus_password_box() {
+  local box size w h
+  box="$(password_box)"
+  case "$box" in *'focused="true"'*) return 0 ;; esac
+  if [ -z "$box" ]; then
+    size="$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o -E '[0-9]+x[0-9]+' | tail -1)"
+    w="${size%x*}"; h="${size#*x}"
+    if [ -n "$w" ] && [ -n "$h" ]; then
+      adb shell input swipe $((w / 2)) $((h * 9 / 10)) $((w / 2)) $((h * 3 / 10)) 300
+      sleep 2
+    fi
+  fi
+  if tap_password_box; then
+    sleep 2
+    log "unlock, try $1: the password box was not focused: tapped it [$(password_box)]"
+  else
+    log "unlock, try $1: the password box was not focused and could not be found to tap"
+  fi
+}
+
 # What the log says about the lock screen and the injected keys, in the job's own output (for an unlock that did not work).
 unlock_diag() {
   log "--- the lock screen: password box [$(password_box)], keyguard $(keyguard_showing && echo shown || echo gone), focus: $(adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -m1 -E 'mCurrentFocus' | sed 's/^ *//')"
@@ -249,6 +272,7 @@ unlock() {
   local try
   for try in 1 2 3; do
     bouncer || log "unlock, try $try: no keyboard is shown on the password box (typing anyway: the keys go to the focused box)"
+    focus_password_box "$try"
     adb shell input keyevent KEYCODE_MOVE_END $(for _ in $(seq 1 16); do printf 'KEYCODE_DEL '; done)
     adb shell input text "$password"
     sleep 1
