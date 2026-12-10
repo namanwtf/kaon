@@ -114,10 +114,60 @@ class AppStorageTest {
         assertTrue(AppStorage.isUnlocked(app))
     }
 
+    /** A context whose user manager is missing, or fails. */
+    private fun noAnswer(fails: Boolean) = object : android.content.ContextWrapper(app) {
+        override fun getApplicationContext(): Context = this
+        override fun getSystemService(name: String): Any? = when {
+            name != Context.USER_SERVICE -> super.getSystemService(name)
+            fails -> throw IllegalStateException("no user manager here")
+            else -> null
+        }
+    }
+
+    @Test
+    fun noAnswerAboutTheUnlockCountsAsLockedAndIsAskedAgain() {
+        AppStorage.strict = true
+        locked(false)
+        for (fails in listOf(false, true)) {
+            assertFalse(AppStorage.isUnlocked(noAnswer(fails)), "fails=$fails: refusing the storage for a moment is safe, opening it before the unlock is not")
+        }
+        assertTrue(AppStorage.isUnlocked(app), "not kept: the real answer is asked for next time")
+    }
+
+    @Test
+    fun aStoreMadeBeforeTheUnlockIsNeverKeptForTheProcess() {
+        AppStorage.strict = false // a release build: before the unlock the stores get a file in memory or a folder that cannot exist
+        val stats = { io.github.namanwtf.kaon.stats.TypingStats.get(app) }
+        val touch = { io.github.namanwtf.kaon.keyboard.touch.TouchModelStore.get(app) }
+        val own = { io.github.namanwtf.kaon.shortcuts.OwnWordsStore.get(app) }
+        val guard = { io.github.namanwtf.kaon.ime.swipe.NeuralGuards.get(app) }
+        fun forget() {
+            io.github.namanwtf.kaon.stats.TypingStats.replaceForTests(null)
+            io.github.namanwtf.kaon.keyboard.touch.TouchModelStore.replaceForTests(null)
+            io.github.namanwtf.kaon.shortcuts.OwnWordsStore.replaceForTests(null)
+            io.github.namanwtf.kaon.ime.swipe.NeuralGuards.install(null)
+        }
+        forget()
+        try {
+            locked(true)
+            val before = listOf(stats(), touch(), own(), guard())
+            val again = listOf(stats(), touch(), own(), guard())
+            for (i in before.indices) assertTrue(before[i] !== again[i], "made again each time before the unlock: ${before[i]}")
+            assertTrue(AppStorage.lockedAccesses.isNotEmpty(), "they were refused the real storage")
+            locked(false)
+            val after = listOf(stats(), touch(), own(), guard())
+            for (i in before.indices) assertTrue(after[i] !== before[i] && after[i] !== again[i], "after the unlock a store on the real storage: ${after[i]}")
+            assertEquals(after.map { System.identityHashCode(it) }, listOf(stats(), touch(), own(), guard()).map { System.identityHashCode(it) }, "and that one is kept")
+        } finally {
+            forget()
+        }
+    }
+
     /**
      * Nothing in the app opens its storage but through the door: no preferences file, no folder of the app, no database, no
-     * other way to the storage, anywhere in app/src/main (comments aside). So what may run before the first unlock is decided
-     * in [AppStorage] alone.
+     * other way to the storage, in the main sources (Kotlin and Java, comments aside) of every module that goes into Kaon's
+     * APK. So what may run before the first unlock is decided in [AppStorage] alone. The one module left out is `:voice`, the
+     * older Kaon Voice add-on: a separate app with its own storage, never direct boot aware.
      */
     @Test
     fun noCodeOpensTheAppsStorageButThroughTheDoor() {
@@ -129,17 +179,22 @@ class AppStorageTest {
             ".externalCacheDir", "getExternalCacheDir(", "createDeviceProtectedStorageContext(", "createCredentialProtectedStorageContext(",
             "/data/data/", "/data/user/",
         )
-        val root = File(repoRoot(), "app/src/main/kotlin")
-        assertTrue(root.isDirectory, root.path)
-        val door = File(root, "io/github/namanwtf/kaon/directboot/AppStorage.kt")
+        val root = repoRoot()
+        val separateApps = setOf("voice")
+        val mains = root.listFiles()!!.filter { File(it, "src/main").isDirectory && it.name !in separateApps }.map { File(it, "src/main") }
+        assertTrue(mains.map { it.parentFile.parentFile.name }.containsAll(listOf("app", "prediction", "swipe", "gestures", "updater", "voiceclient", "voiceengine", "voicecleanup")), "$mains")
+        val door = File(root, "app/src/main/kotlin/io/github/namanwtf/kaon/directboot/AppStorage.kt")
         assertTrue(door.isFile)
         val found = ArrayList<String>()
-        root.walkTopDown().filter { it.isFile && it.name.endsWith(".kt") && it != door }.forEach { f ->
+        var scanned = 0
+        mains.flatMap { it.walkTopDown().toList() }.filter { it.isFile && (it.name.endsWith(".kt") || it.name.endsWith(".java")) && it != door }.forEach { f ->
+            scanned++
             withoutKotlinComments(f.readText()).lines().forEachIndexed { i, raw ->
                 val line = raw.replace(Regex("AppStorage\\.\\w+"), "AppStorage") // (the door's own functions have the same names)
                 for (token in forbidden) if (line.contains(token)) found += "${f.relativeTo(root)}:${i + 1}: $token"
             }
         }
+        assertTrue(scanned > 250, "only $scanned sources scanned")
         assertEquals(emptyList(), found, "open the app's storage through AppStorage (directboot/AppStorage.kt) only")
     }
 }

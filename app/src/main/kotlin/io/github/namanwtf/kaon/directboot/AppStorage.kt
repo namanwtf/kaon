@@ -58,10 +58,12 @@ object AppStorage {
      */
     fun isUnlocked(context: Context): Boolean {
         if (unlockedSeen) return true
+        // no answer (no user manager, or it fails) counts as locked, and is asked again next time: refusing the storage for a
+        // moment is safe, opening it before the unlock is not
         val unlocked = try {
-            (context.applicationContext ?: context).getSystemService(UserManager::class.java)?.isUserUnlocked ?: true
+            (context.applicationContext ?: context).getSystemService(UserManager::class.java)?.isUserUnlocked ?: false
         } catch (_: RuntimeException) {
-            true // no answer: as before this existed (the keyboard was never started before the unlock then)
+            false
         }
         if (unlocked) unlockedSeen = true
         return unlocked

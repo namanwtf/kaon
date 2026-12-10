@@ -219,6 +219,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             // the look and layout the user chose (the copy in device-protected storage), in memory; with the switch off, every default
             val allowed = BeforeUnlock.allowed(this)
             steppingAside = !allowed
+            // one line, no user data: what the switch said (the emulator check reads it)
+            swallow { android.util.Log.i("KaonDirectBoot", if (allowed) "before the first unlock: working with the copy" else "before the first unlock: switch off, handing over") }
             prefs = KaonPrefs(BeforeUnlock.settingsBeforeUnlock(this, withCopy = allowed))
             watchUnlock()
         } else {
@@ -335,7 +337,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         stats.flush() // last, and it never throws: nothing above can be skipped because of it
     }
 
+    /** The service has ended: nothing posted before may build it again. */
+    private var destroyed = false
+
     override fun onDestroy() {
+        destroyed = true
         teardown()
         super.onDestroy()
     }
@@ -347,7 +353,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (unlockWatch != null) return
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (intent.action == Intent.ACTION_USER_UNLOCKED) mainHandler.post { becomeUnlocked() }
+                // a post that comes after the service ended does nothing (destroyed)
+                if (intent.action == Intent.ACTION_USER_UNLOCKED) mainHandler.post { if (!destroyed) becomeUnlocked() }
             }
         }
         swallow {
@@ -372,7 +379,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * full one. Main thread.
      */
     internal fun becomeUnlocked(restart: Boolean = true) {
-        if (!beforeUnlock || !AppStorage.isUnlocked(this)) return
+        if (destroyed || !beforeUnlock || !AppStorage.isUnlocked(this)) return
         val field = if (restart && inputViewStarted) lastEditorInfo else null
         if (inputViewStarted) {
             logic.finishInput() // the word being typed stays in the field as it is
@@ -380,6 +387,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         keyboardView?.cancelTouches()
         teardown()
+        appLanguagesMade = null
         build()
         if (container != null) swallow { setInputView(onCreateInputView()) }
         if (field != null) onStartInputView(field, false)
@@ -400,25 +408,21 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
     }
 
-    /** A keyboard was handed the field by [stepAside] in this run (the hand-over is asked for once per run of the service). */
-    private var steppedAside = false
-
     /**
      * "Work before first unlock after a restart" is off and the phone has not been unlocked since it started: hands the field to
-     * another enabled keyboard that works before the unlock, preferring one that came with the phone, as Android itself did
-     * while Kaon could not run then (0.1.25). Android keeps a change of keyboard made before the first unlock in memory only, so
-     * after the unlock Kaon is the keyboard again, as with 0.1.25. With no other such keyboard, Kaon stays and shows its plain
-     * keyboard with every default (nothing read but the switch itself, nothing learned): a phone locked with a password must
-     * keep a keyboard to unlock it.
+     * another enabled keyboard that can type ([canType]), preferring one that came with the phone, as Android itself did while
+     * Kaon could not run then (0.1.25). Android keeps a change of keyboard made before the first unlock in memory only, so after
+     * the unlock Kaon is the keyboard again, as with 0.1.25. Asked once per start of the phone ([steppedAside], for the whole
+     * process): if the user brings Kaon back before the unlock, it stays. With no other keyboard that can type, Kaon stays and
+     * shows its plain keyboard with every default (nothing read but the switch itself, nothing learned): a phone locked with a
+     * password must keep a keyboard to unlock it.
      */
     private fun stepAside() {
         if (!steppingAside || steppedAside) return
         steppedAside = true
         swallow {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager ?: return@swallow
-            val other = imm.enabledInputMethodList.filter { it.packageName != packageName }
-                .sortedByDescending { (it.serviceInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 }
-                .firstOrNull() ?: return@swallow
+            val other = handOverTo(imm.enabledInputMethodList, packageName) ?: return@swallow
             switchKeyboard(other.id)
         }
     }
@@ -1102,13 +1106,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** A new field of an app whose language is remembered: only the state changes here, the field's start does the rest. */
     private fun openInAppLanguage(id: String) {
         session.setLanguage(id)
-        prefs.currentLayout = session.languageId
+        // the keyboard's own switch: not the language it opens in before the next unlock (BeforeUnlock keeps the user's choice)
+        BeforeUnlock.automatic { prefs.currentLayout = session.languageId }
         announceLanguage(session.languageId)
         emoji.languageChanged()
     }
 
-    // opened the first time "Remember the language for each app" is used: never while it is off
-    private val appLanguages by lazy { AppLanguages.from(this) }
+    // opened the first time "Remember the language for each app" is used: never while it is off. Never kept when made before
+    // the first unlock (a release build would get a file in memory there), and let go when the keyboard is built again
+    private var appLanguagesMade: AppLanguages? = null
+    private val appLanguages: AppLanguages
+        get() = appLanguagesMade ?: AppLanguages.from(this).also { if (AppStorage.isUnlocked(this)) appLanguagesMade = it }
 
     /** The language the settings app stored is not the one on the keyboard (any more): switch to it. */
     private fun followStoredLanguage() {
@@ -1822,6 +1830,26 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     }
 
     companion object {
+        /**
+         * The field was handed to another keyboard before the first unlock ([stepAside]): once per process, which before the
+         * unlock is once per start of the phone, so a keyboard brought back by the user is not handed over again.
+         */
+        @Volatile
+        internal var steppedAside = false
+
+        /**
+         * The keyboard to hand a field to before the first unlock, of [enabled] (not of [ownPackage]): one that can type, that is
+         * one with a keyboard subtype that is not auxiliary, or with no subtypes at all (a keyboard that declares none is
+         * one); a voice-only or handwriting-only input method is never picked. One that came with the phone first. Null: none.
+         */
+        internal fun handOverTo(enabled: List<android.view.inputmethod.InputMethodInfo>, ownPackage: String): android.view.inputmethod.InputMethodInfo? =
+            enabled.filter { it.packageName != ownPackage && canType(it) }
+                .sortedByDescending { (it.serviceInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 }
+                .firstOrNull()
+
+        private fun canType(info: android.view.inputmethod.InputMethodInfo): Boolean =
+            info.subtypeCount == 0 || (0 until info.subtypeCount).map(info::getSubtypeAt).any { it.mode == "keyboard" && !it.isAuxiliary }
+
         /** Key in a subtype's extra value that names the layout, e.g. `KeyboardLayoutSet=de_qwertz`. */
         const val SUBTYPE_LAYOUT_KEY = "KeyboardLayoutSet"
 

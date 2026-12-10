@@ -20,7 +20,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 | A note that the data key did not open in a run (a random run id, nothing else) | `files/learned/vault.key.lost` | plain, holds no data |
 | Typing stats: whole-number totals (words typed, letters, emoji picked...) | `shared_prefs/kaon_stats.xml` | plain, on purpose (below) |
 | The language of each app (*Remember the language for each app*, off by default): an app's package name and a layout id, at most 200 apps | `shared_prefs/kaon_app_languages.xml` | plain, holds no typed text (below) |
-| A copy of the look and layout settings only, for the keyboard before the first unlock after a restart (*Work before first unlock after a restart*, on by default) | device-protected storage: `/data/user_de/<user>/<package>/shared_prefs/kaon_before_unlock.xml` | plain, holds no typed text (see [Before the first unlock after a restart](#before-the-first-unlock-after-a-restart)) |
+| A copy of the look, layout and key feel settings only, for the keyboard before the first unlock after a restart (*Work before first unlock after a restart*, on by default) | device-protected storage: `/data/user_de/<user>/<package>/shared_prefs/kaon_before_unlock.xml` | plain, holds no typed text (see [Before the first unlock after a restart](#before-the-first-unlock-after-a-restart)) |
 
 **How you type** (*Learn how you type*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) is, per keyboard (layout, key arrangement
 and screen width), for each letter key: the average offset of your taps from the key's centre, their spread, and how many
@@ -136,15 +136,20 @@ readable before the first unlock (device-protected storage, DE). Kaon keeps exac
   `big_screen_width`, `split_keyboard`, `split_repeat_middle`, `split_gap`;
 * the look: `theme_mode`, `dynamic_color`, `amoled_black`, `keyboard_theme`, `key_borders`, `key_corners`, `key_gap`,
   `key_preview`;
+* how the keys feel and sound: `haptics_enabled`, `vibration_strength`, `key_sound`, `sound_volume`, and how long a key is
+  held for its popup, `long_press_delay_ms`;
 * and the switch itself, `work_before_unlock`.
 
-A setting you never changed is not written there (the keyboard uses its default). The photo theme is not: neither the photo nor even the name
+A setting you never changed is not written there (the keyboard uses its default). The language is the one you chose
+last: a language the keyboard opens by itself in an app (*Remember the language for each app*) is not copied. The photo theme is not: neither the photo nor even the name
 `photo` goes there, so with a photo theme the keyboard has its default look until the unlock. Never copied, in any version:
 learned words, corrections, how you type, personal details, your words and shortcuts, recent emoji, copied text, typing
 stats, the languages of apps, any other setting. The copy is made in the keyboard's settings code (`directboot/BeforeUnlock.kt`)
 from that fixed list, written only while the phone is unlocked (when a setting changes, and when the settings are read after
 an unlock), and only when it differs from what is there. It is not encrypted beyond Android's own device encryption, because
-it holds nothing typed. `android:allowBackup="false"` keeps it out of backups like everything else.
+it holds nothing typed. `android:allowBackup="false"` keeps it out of cloud and adb backups, and the data extraction rules
+leave it out of cloud backup and of a device-to-device transfer too (`device_sharedpref`, `kaon_before_unlock.xml`): a new
+phone makes its own copy from its own settings.
 
 **What the keyboard does before the unlock.** It types letters, numbers and symbols with the layouts, theme, key height and
 the other settings above. It suggests and corrects from the dictionaries inside the app only, and offers the flick words
@@ -168,8 +173,10 @@ being typed stays in the field as typed. Nothing typed before the unlock is lear
 
 **Turning it off.** Settings, Privacy, *Work before first unlock after a restart* (on by default). Off: the copy above is
 removed and the file holds only the switch, `work_before_unlock = false` (it has to be readable before the unlock to be
-obeyed), and before the first unlock Kaon hands each field to another keyboard you have turned on, preferring one that came
-with the phone, which is what Android itself did with 0.1.25. A change of keyboard before the first unlock is kept by Android in
+obeyed). Before the first unlock Kaon's service still starts, reads only that switch, and hands the field to another keyboard
+you have turned on that can type (one with a keyboard subtype: never a voice-only or handwriting-only input method),
+preferring one that came with the phone, which is what Android itself did with 0.1.25. It asks once per start of the phone:
+if you pick Kaon again on the lock screen, it stays. A change of keyboard before the first unlock is kept by Android in
 memory only, so after the unlock Kaon is your keyboard again, as with 0.1.25. One difference remains, and it cannot be
 avoided: Kaon's service now has to be direct boot aware to obey the switch at all, so if Kaon is the *only* keyboard turned
 on, it stays and shows its plain keyboard with every default (nothing read but the switch, nothing learned), so that a phone

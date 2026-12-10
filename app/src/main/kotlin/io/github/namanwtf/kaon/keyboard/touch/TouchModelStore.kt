@@ -178,9 +178,11 @@ class TouchModelStore(
          * back sealed, and one that cannot be opened now (the Keystore failed) is never written over.
          */
         fun get(context: Context): TouchModelStore = instance ?: synchronized(this) {
+            // never kept when made before the first unlock (its folder would be one that cannot exist, see AppStorage)
+            val keep = io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)
             instance ?: SealedFile.of(context, LABEL, TouchModel.HEADER).let { s ->
                 TouchModelStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
-            }.also { instance = it }
+            }.also { if (keep) instance = it }
         }
 
         /** Puts [store] in place of the one of the process, or with null lets [get] build it again (tests only). */

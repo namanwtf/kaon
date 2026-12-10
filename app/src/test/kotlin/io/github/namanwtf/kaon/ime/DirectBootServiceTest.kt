@@ -64,6 +64,7 @@ class DirectBootServiceTest {
         AppStorage.strict = true
         AppStorage.resetForTests()
         BeforeUnlock.resetForTests()
+        KaonInputMethodService.steppedAside = false // a new start of the phone
         app.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE).edit().clear().commit()
         AppStorage.deviceProtectedPrefs(app, BeforeUnlock.FILE_NAME).edit().clear().commit()
         SuggestionProviders.factory = { Recording("full") }
@@ -143,6 +144,29 @@ class DirectBootServiceTest {
 
     private fun ime(pkg: String, cls: String, system: Boolean): InputMethodInfo =
         InputMethodInfo(pkg, cls, cls, null).also { if (system) it.serviceInfo.applicationInfo.flags = it.serviceInfo.applicationInfo.flags or ApplicationInfo.FLAG_SYSTEM }
+
+    /** An input method with these subtypes (a keyboard, a voice input, ...), built as Android builds one from its manifest. */
+    private fun ime(pkg: String, cls: String, system: Boolean, vararg subtypes: android.view.inputmethod.InputMethodSubtype): InputMethodInfo {
+        val ri = android.content.pm.ResolveInfo().apply {
+            serviceInfo = android.content.pm.ServiceInfo().apply {
+                packageName = pkg
+                name = cls
+                applicationInfo = ApplicationInfo().apply { packageName = pkg; flags = if (system) ApplicationInfo.FLAG_SYSTEM else 0 }
+            }
+        }
+        // the constructor Android's own tests use (hidden): ResolveInfo, isAuxIme, settings activity, subtypes, default res id, ...
+        val c = InputMethodInfo::class.java.declaredConstructors.first { k ->
+            val t = k.parameterTypes
+            t.size >= 6 && t[0] == android.content.pm.ResolveInfo::class.java && t[1] == Boolean::class.javaPrimitiveType && t[3] == List::class.java &&
+                t[4] == Int::class.javaPrimitiveType && t.drop(5).all { it == Boolean::class.javaPrimitiveType }
+        }
+        c.isAccessible = true
+        val args: List<Any?> = listOf<Any?>(ri, false, null, subtypes.toList(), 0) + List(c.parameterTypes.size - 5) { false }
+        return c.newInstance(*args.toTypedArray()) as InputMethodInfo
+    }
+
+    private fun subtype(mode: String, auxiliary: Boolean = false) =
+        android.view.inputmethod.InputMethodSubtype.InputMethodSubtypeBuilder().setSubtypeMode(mode).setIsAuxiliary(auxiliary).build()
 
     private fun enabledKeyboards(vararg list: InputMethodInfo) {
         shadowOf(app.getSystemService(InputMethodManager::class.java)).setEnabledInputMethodInfoList(list.toList())
@@ -320,6 +344,70 @@ class DirectBootServiceTest {
         idle()
         assertFalse(service.steppingAside)
         assertFalse(service.beforeUnlock)
+    }
+
+    @Test
+    fun offItNeverHandsOverToAnInputMethodThatCannotType() {
+        KaonPrefs.from(app).workBeforeUnlock = false
+        idle()
+        enabledKeyboards(
+            ime(app.packageName, KaonInputMethodService::class.java.name, system = false),
+            // a voice input that came with the phone: it cannot type a password, and would hand the field back
+            ime("com.phone.voice", "com.phone.voice.VoiceIme", true, subtype("voice", auxiliary = true)),
+            ime("com.phone.pen", "com.phone.pen.HandwritingIme", true, subtype("keyboard", auxiliary = true)),
+            ime("com.other.keyboard", "com.other.keyboard.Ime", false, subtype("keyboard"), subtype("voice", auxiliary = true)),
+        )
+        locked(true)
+        startService()
+        val asked = mutableListOf<String>()
+        service.switchKeyboard = { asked += it }
+        field()
+        assertEquals(listOf("com.other.keyboard/.Ime"), asked, "the one that can type, though not the phone's own")
+        // with only input methods that cannot type, Kaon stays (as when it is the only keyboard)
+        assertEquals(null, KaonInputMethodService.handOverTo(listOf(
+            ime("com.phone.voice", "com.phone.voice.VoiceIme", true, subtype("voice", auxiliary = true)),
+            ime("com.phone.voice2", "com.phone.voice2.VoiceIme", true, subtype("voice")),
+        ), app.packageName))
+        // one that declares no subtypes is a keyboard
+        assertEquals("com.plain/.Ime", KaonInputMethodService.handOverTo(listOf(ime("com.plain", "com.plain.Ime", false)), app.packageName)?.id)
+    }
+
+    @Test
+    fun offAKeyboardBroughtBackBeforeTheUnlockIsNotHandedOverAgain() {
+        KaonPrefs.from(app).workBeforeUnlock = false
+        idle()
+        enabledKeyboards(
+            ime(app.packageName, KaonInputMethodService::class.java.name, system = false),
+            ime("com.phone.keyboard", "com.phone.keyboard.LatinIme", system = true),
+        )
+        locked(true)
+        startService()
+        val asked = mutableListOf<String>()
+        service.switchKeyboard = { asked += it }
+        field()
+        assertEquals(1, asked.size)
+        service.onDestroy()
+        // the user picks Kaon again on the lock screen: Android starts a new service in the same process
+        startService()
+        service.switchKeyboard = { asked += it }
+        field()
+        assertEquals(1, asked.size, "handed over once per start of the phone, not once per service")
+        assertTrue(service.steppingAside)
+        typeText("pin1234")
+        assertEquals("pin1234", text())
+    }
+
+    @Test
+    fun anUnlockThatComesAfterTheServiceEndedDoesNothing() {
+        locked(true)
+        startService()
+        field()
+        service.onDestroy()
+        locked(false)
+        service.becomeUnlocked() // as a post of the unlock broadcast that runs after the end
+        idle()
+        assertTrue(service.beforeUnlock, "not built again")
+        assertEquals(listOf("beforeUnlock"), made)
     }
 
     @Test

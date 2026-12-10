@@ -82,7 +82,10 @@ class BeforeUnlockTest {
         p.swipeTyping = true
         p.voiceKey = true
         p.rememberAppLanguage = true
+        // how the keys feel and sound, and the long-press delay: copied too (nothing of what is typed)
         p.haptics = false
+        p.soundVolume = 80
+        p.longPressDelayMs = 500
         idle()
         val stored = copy.all
         assertEquals("de_qwertz,en_qwerty", stored[K.ENABLED_LAYOUTS])
@@ -95,6 +98,9 @@ class BeforeUnlockTest {
         assertEquals(true, stored[K.ONE_HANDED])
         assertEquals("off", stored[K.SPLIT_KEYBOARD])
         assertEquals(true, stored[K.WORK_BEFORE_UNLOCK])
+        assertEquals(false, stored[K.HAPTICS])
+        assertEquals(80, stored[K.SOUND_VOLUME])
+        assertEquals(500, stored[K.LONG_PRESS_DELAY_MS])
         for (key in stored.keys) assertTrue(key in BeforeUnlock.COPIED || key == K.WORK_BEFORE_UNLOCK, "'$key' must not be in the copy")
         for (key in notCopied) assertFalse(key in stored, "'$key' must not be in the copy")
         // a setting left at its default is not written there either
@@ -150,6 +156,35 @@ class BeforeUnlockTest {
         p.resetAll()
         idle()
         assertEquals(mapOf<String, Any>(K.WORK_BEFORE_UNLOCK to true), copy.all, "back to the defaults: nothing copied")
+    }
+
+    @Test
+    fun aLanguageTheKeyboardOpensByItselfForAnAppIsNotCopied() {
+        val p = KaonPrefs.from(app)
+        p.enabledLayouts = listOf("en_qwerty", "de_qwertz", "fr_azerty")
+        p.currentLayout = "de_qwertz"
+        idle()
+        assertEquals("de_qwertz", copy.getString(K.CURRENT_LAYOUT, null))
+        // "Remember the language for each app": the keyboard opens French in an app by itself
+        BeforeUnlock.automatic { p.currentLayout = "fr_azerty" }
+        idle()
+        assertEquals("de_qwertz", copy.getString(K.CURRENT_LAYOUT, null), "the user's own choice stays the language before the unlock")
+        // another setting changes meanwhile: copied, and the language still is the user's
+        p.keyHeightPercent = 115
+        idle()
+        assertEquals(115, copy.getInt(K.KEY_HEIGHT_PERCENT, -1))
+        assertEquals("de_qwertz", copy.getString(K.CURRENT_LAYOUT, null))
+        // the user switches language: that is copied
+        p.currentLayout = "en_qwerty"
+        idle()
+        assertEquals("en_qwerty", copy.getString(K.CURRENT_LAYOUT, null))
+        // and an automatic switch when nothing was copied yet leaves the language out (the default before the unlock)
+        p.resetAll()
+        idle()
+        BeforeUnlock.automatic { p.currentLayout = "fr_azerty" }
+        p.keyHeightPercent = 120
+        idle()
+        assertFalse(K.CURRENT_LAYOUT in copy.all)
     }
 
     @Test

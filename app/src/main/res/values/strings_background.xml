@@ -27,7 +27,7 @@
     <string name="ui_bg_section_runs">What runs, and when</string>
     <string name="ui_bg_runs_intro">These are all the parts of Kaon that Android knows about.</string>
     <string name="ui_bg_c_keyboard">The keyboard</string>
-    <string name="ui_bg_c_keyboard_what">A service that Android starts when a text field needs the keyboard you chose, also on the lock screen before the first unlock after a restart (Privacy can switch that off). It has no alarms, jobs or background timers; the only timers are short ones while you type. It does not check anything on its own. Started before that first unlock, it waits for the unlock to read your settings and words; only Android can tell it.</string>
+    <string name="ui_bg_c_keyboard_what">A service that Android starts when a text field needs the keyboard you chose, also on the lock screen before the first unlock after a restart. With Work before first unlock after a restart off (Privacy) it still starts then, reads only that switch and hands the field to another keyboard you have turned on; if Kaon is your only keyboard it stays with its plain defaults. It has no alarms, jobs or background timers; the only timers are short ones while you type. It does not check anything on its own. Started before that first unlock, it waits for the unlock to read your settings and words; only Android can tell it.</string>
     <string name="ui_bg_c_settings">The settings</string>
     <string name="ui_bg_c_settings_what">The screens you are looking at. They run only while they are open.</string>
     <string name="ui_bg_c_voice_setup">Voice typing setup</string>

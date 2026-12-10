@@ -65,6 +65,8 @@ object KaonPrediction {
     @Synchronized
     fun learnedData(context: Context): UserDictionaryStore =
         store ?: UserDictionaryStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), sealer = Vault.sealer(context)).also {
+            // never kept when made before the first unlock (its folder would be one that cannot exist, see AppStorage)
+            if (!io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)) return it
             store = it
             val app = context.applicationContext
             val epoch = LearnedEpoch { TouchModelStore.get(app).reset() }
@@ -101,7 +103,10 @@ object KaonPrediction {
     /** The learned email addresses, phone numbers and postal addresses, in the same folder, sealed. */
     @Synchronized
     fun personalDetails(context: Context): PersonalDetailsStore =
-        personal ?: PersonalDetailsStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), Vault.sealer(context)).also { personal = it }
+        personal ?: PersonalDetailsStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), Vault.sealer(context)).also {
+            // never kept when made before the first unlock (see learnedData)
+            if (io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)) personal = it
+        }
 
     /** What the settings screen binds its "clear / export / import learned words" actions to. */
     fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context), personalDetails(context), ownWords(context))

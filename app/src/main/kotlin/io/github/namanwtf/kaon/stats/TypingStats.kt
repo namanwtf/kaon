@@ -290,12 +290,17 @@ class TypingStats(
          */
         fun get(context: Context): TypingStats =
             shared ?: synchronized(this) {
-                shared ?: TypingStats(
-                    PrefsStatsStore(
-                        io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, PrefsStatsStore.FILE_NAME),
-                    ),
-                ).also { shared = it }
+                shared ?: run {
+                    // never kept when made before the first unlock (a release build then gets a file in memory, see AppStorage)
+                    val keep = io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)
+                    TypingStats(PrefsStatsStore(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, PrefsStatsStore.FILE_NAME))).also { if (keep) shared = it }
+                }
             }
+
+        /** With null lets [get] build the process's instance again (tests only). */
+        internal fun replaceForTests(stats: TypingStats?) {
+            synchronized(this) { shared = stats }
+        }
 
         /** Counts nothing and keeps nothing between runs: for previews, and the default of screens that take a [TypingStats]. */
         val UNATTACHED: TypingStats by lazy { TypingStats(MemoryStatsStore()) }

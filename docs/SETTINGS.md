@@ -240,15 +240,16 @@ The message says how many settings were restored and how many entries of the fil
 
 | Setting | Screen | Key | Default | Off / 0.1.25 |
 |---|---|---|---|---|
-| Work before first unlock after a restart | Privacy, under Show recently copied text (`privacy.before_unlock`) | `work_before_unlock` | on | off: nothing is kept for before the unlock, and until the first unlock Kaon hands each field to another keyboard that is turned on, as Android did while 0.1.25 could not run then |
+| Work before first unlock after a restart | Privacy, under Show recently copied text (`privacy.before_unlock`) | `work_before_unlock` | on | off: only the switch is kept for before the unlock; until the first unlock Kaon's service still starts, reads only the switch and hands each field to another keyboard that is turned on and can type, as Android did while 0.1.25 could not run then; if there is none, Kaon stays with its defaults (not as 0.1.25) |
 
 - On: the keyboard service is direct boot aware and works on the lock screen before the first unlock with the user's
-  layouts and look, from a copy of those settings only, kept in device-protected storage (`kaon_before_unlock.xml`); nothing
+  layouts and look (and vibration, key sound and long-press delay), from a copy of those settings only, kept in device-protected storage (`kaon_before_unlock.xml`); nothing
   typed then is learned. What is copied, what runs and what does not, and the switch to the full keyboard on unlock:
   [PRIVACY.md](PRIVACY.md#before-the-first-unlock-after-a-restart).
 - Off: the copy is deleted and the file keeps only `work_before_unlock = false`, which must be readable before the unlock for
   the keyboard to obey it. Before the first unlock the keyboard then asks Android to switch to another enabled keyboard,
-  preferring one that came with the phone (`InputMethodService.switchInputMethod`); Android keeps a switch made before the
+  that can type (a non-auxiliary keyboard subtype, or no subtypes), preferring one that came with the phone
+  (`InputMethodService.switchInputMethod`), once per start of the phone (`KaonInputMethodService.steppedAside`); Android keeps a switch made before the
   first unlock in memory only, so after the unlock Kaon is the keyboard again, as with 0.1.25. 0.1.25 itself was simply not
   direct boot aware, and a service cannot change that while it runs, so this is the closest the same app can come: the one
   difference is a phone where Kaon is the only keyboard turned on, where Kaon stays (with every default, nothing read or
