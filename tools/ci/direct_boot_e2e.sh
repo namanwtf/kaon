@@ -88,6 +88,25 @@ check_copy() {
   done
 }
 
+# Enables and selects Kaon (again after a force-stop: Android then resets the selected keyboard to its default one).
+select_kaon() {
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    adb shell ime enable "$ime" > /dev/null 2>&1
+    adb shell ime set "$ime" > /dev/null 2>&1
+    [ "$(adb shell settings get secure default_input_method | tr -d '\r')" = "$ime" ] && return 0
+    sleep 2
+  done
+  fail "could not select Kaon"
+}
+
+# What the log says about the app and the keyboards, in the job's own output (for a failure).
+diag() {
+  log "--- $1: log lines of the app, crashes and the input method service ---"
+  adb logcat -d -b all 2>/dev/null | tr -d '\r' | grep -E "FATAL|AndroidRuntime|KaonStorage|LockedStorage|InputMethodManagerService|$pkg" | tail -40
+  log "--- $1: input method state ---"
+  adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -E "mCurMethodId|mCurId|mInputShown|mSystemReady|mBoundToMethod|mCurClient|mCurFocusedWindow" | head -12
+}
+
 # Writes the app's settings file while the app is stopped (a debuggable app: run-as).
 write_settings() {
   adb shell am force-stop "$pkg"
@@ -96,6 +115,7 @@ write_settings() {
   adb shell run-as "$pkg" cp /data/local/tmp/kaon-direct-boot-prefs.xml shared_prefs/kaon_prefs.xml \
     || adb shell "run-as $pkg sh -c 'cat > shared_prefs/kaon_prefs.xml'" < "$1"
   adb shell rm -f /data/local/tmp/kaon-direct-boot-prefs.xml
+  select_kaon
 }
 
 # Opens the debug app's text box, so that the keyboard starts (and writes the copy) and is shown.
@@ -153,12 +173,7 @@ adb shell wm dismiss-keyguard
 log "installing $apk"
 adb uninstall "$pkg" > /dev/null 2>&1 || true
 adb install -r "$apk" || { fail "adb install failed"; exit 1; }
-for _ in 1 2 3 4 5 6 7 8 9 10; do
-  adb shell ime enable "$ime" > /dev/null 2>&1
-  adb shell ime set "$ime" > /dev/null 2>&1
-  [ "$(adb shell settings get secure default_input_method | tr -d '\r')" = "$ime" ] && break
-  sleep 2
-done
+select_kaon
 log "default keyboard: $(adb shell settings get secure default_input_method | tr -d '\r'); enabled: $(adb shell ime list -s | tr -d '\r' | tr '\n' ' ')"
 
 # ---- 1: on (the default) ----------------------------------------------------------------------------------------------
@@ -178,10 +193,12 @@ EOF
 write_settings "$out/prefs-on.xml"
 adb logcat -c
 open_editor || fail "on: the keyboard did not show in the app"
+[ "$(current_ime)" = "$ime" ] || fail "on: Kaon is not the keyboard in the app before the restart (current: $(current_ime))"
 wait_copy key_height_percent || fail "on: the look and layout settings were not copied to device-protected storage"
 check_copy on
 case " $copy_keys" in *" key_height_percent "*" theme_mode "*) ;; *) fail "on: the copy lacks the key height or the theme: $copy_keys" ;; esac
 grep -q 'name="work_before_unlock" value="true"' "$out/copy-on.xml" || fail "on: the switch is not in the copy"
+[ "$failures" -eq 0 ] || diag "on, before the restart"
 adb shell input keyevent KEYCODE_HOME
 adb shell locksettings set-password "$password" || fail "could not set a password"
 
@@ -191,12 +208,13 @@ if restart_locked on; then
     if keyboard_shown && [ "$(current_ime)" = "$ime" ]; then shown=1; break; fi
     sleep 1
   done
-  adb shell screencap -p /sdcard/kaon-locked.png && adb pull /sdcard/kaon-locked.png "$out/on-lock-screen.png" > /dev/null 2>&1
+  adb shell screencap -p /data/local/tmp/kaon-locked.png && adb pull /data/local/tmp/kaon-locked.png "$out/on-lock-screen.png" > /dev/null 2>&1
   log "on, before the unlock: keyboard $(current_ime), shown $(keyboard_shown && echo yes || echo no), user $(user_state)"
   [ "$shown" = 1 ] || fail "on: Kaon is not the keyboard shown on the lock screen before the first unlock (current: $(current_ime))"
   before="$(process_id)"
   [ -n "$before" ] || fail "on: Kaon's process is not running before the first unlock"
   [ "$(user_state)" = RUNNING_LOCKED ] || fail "on: the user was unlocked before the password was typed"
+  [ "$failures" -eq 0 ] || diag "on, before the unlock"
   adb logcat -d -b all > "$out/logcat-on-locked.txt"
   if crashed; then fail "on: crash before the unlock"; fi
   if grep -q "KaonStorage" "$out/logcat-on-locked.txt"; then fail "on: credential-encrypted storage was asked for before the unlock: $(grep -m3 KaonStorage "$out/logcat-on-locked.txt")"; fi
@@ -232,6 +250,7 @@ EOF
 write_settings "$out/prefs-off.xml"
 adb logcat -c
 open_editor || fail "off: the keyboard did not show in the app"
+[ "$(current_ime)" = "$ime" ] || fail "off: Kaon is not the keyboard in the app before the restart (current: $(current_ime))"
 wait_copy 'name="work_before_unlock" value="false"' || fail "off: the switch was not written to device-protected storage"
 check_copy off
 [ "$copy_keys" = "work_before_unlock " ] || fail "off: the copy must hold only the switch, it holds: $copy_keys"
@@ -245,9 +264,10 @@ elif restart_locked off; then
     cur="$(current_ime)"; [ -n "$cur" ] && [ "$cur" != "$ime" ] && keyboard_shown && break
     sleep 1
   done
-  adb shell screencap -p /sdcard/kaon-locked.png && adb pull /sdcard/kaon-locked.png "$out/off-lock-screen.png" > /dev/null 2>&1
+  adb shell screencap -p /data/local/tmp/kaon-locked.png && adb pull /data/local/tmp/kaon-locked.png "$out/off-lock-screen.png" > /dev/null 2>&1
   log "off, before the unlock: keyboard $(current_ime), shown $(keyboard_shown && echo yes || echo no)"
   [ "$(current_ime)" != "$ime" ] && [ -n "$(current_ime)" ] || fail "off: Kaon did not hand the lock screen to another keyboard (current: $(current_ime))"
+  [ "$failures" -eq 0 ] || diag "off, before the unlock"
   adb logcat -d -b all > "$out/logcat-off-locked.txt"
   if crashed; then fail "off: crash before the unlock"; fi
   if grep -q "KaonStorage" "$out/logcat-off-locked.txt"; then fail "off: credential-encrypted storage was asked for before the unlock"; fi
@@ -264,5 +284,5 @@ elif restart_locked off; then
   if crashed; then fail "off: crash after the unlock"; fi
 fi
 
-if [ "$failures" -ne 0 ]; then log "FAILED ($failures)"; exit 1; fi
+if [ "$failures" -ne 0 ]; then diag "at the end"; log "FAILED ($failures)"; exit 1; fi
 log "ok"
