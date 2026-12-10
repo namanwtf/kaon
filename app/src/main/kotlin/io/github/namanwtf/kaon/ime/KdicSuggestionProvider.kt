@@ -531,6 +531,54 @@ class KdicSuggestionProvider(
     }
 
     /**
+     * "Fix missing apostrophes" for a swiped word, by the same rules, engines and mix checks as a typed one ([suggest]): the
+     * swiped word is a word finished as it stands, so the rule is asked about it alone (no other suggestion takes part). In a
+     * mix, only where [apostrophesFixable] lets a typed word be fixed, a word the user added is only offered its contraction,
+     * and a word another language of the mix keeps as typed is not changed ([keptAsTyped]); a contraction the user took back
+     * is not made again (with "Learn from your corrections" or "Careful auto-correct", as on space).
+     */
+    override fun swipeApostrophes(words: List<String>, request: SuggestionRequest): List<String> {
+        val word = words.firstOrNull() ?: return words
+        if (!request.fixApostrophes || word.isEmpty() || word.any { !Character.isLetter(it) }) return words
+        val a = (if (loadOnCaller) ensure(request.languageId) else ready(request.languageId)) ?: return words
+        val previous = request.previousWords
+        val asked = Prediction(word, emptyList(), null, true)
+        val m = a.mixed
+        val p = if (m != null && request.mixLanguages) {
+            val members = m.members
+            val shares = sharesOf(m, a.language, previous)
+            val top = m.mix.likeliest(shares)
+            val ws = List(members.size) { word }
+            if (!apostrophesFixable(m, ws, shares, top, previous.isEmpty())) return words
+            var r = engineOf(members[0], request.careful).withMissingApostrophes(
+                asked, previous, force = !m.mix.learnedByAny(ws), hinglish = members.any { it.language == MissingApostrophes.HINGLISH },
+            )
+            val proposed = r.autoCorrect
+            if (proposed != null && !LanguageMix.isUsersOwnPair(proposed)) {
+                val table = shorthand()
+                if (table != null && (1 until members.size).any { keptAsTyped(table, members[it].language, word, members[0].language, word) }) {
+                    r = r.copy(autoCorrect = null)
+                }
+            }
+            r
+        } else {
+            engineOf(a, request.careful).withMissingApostrophes(asked, previous)
+        }
+        val contraction = p.suggestions.firstOrNull()?.text?.takeIf { it != word } ?: return words
+        val auto = p.autoCorrect != null && request.allowAutoCorrect &&
+            !((request.learnCorrections || request.careful) && a.user.isReverted(word, contraction))
+        val out = ArrayList<String>(words.size + 1)
+        if (auto) out += contraction
+        out += word
+        if (!auto) out += contraction
+        for (w in words) if (w !in out) out += w
+        return out
+    }
+
+    /** The engine of the layout's language that the request's "Careful auto-correct" asks for. */
+    private fun engineOf(a: Active, careful: Boolean) = if (careful) a.engine else a.plain
+
+    /**
      * [suggest] with several languages typed at once: every language's engine is asked (each with its own elided article, as
      * French "l'h" -> "h"), and [LanguageMix] puts the answers on one bar, weighing each language by how likely the sentence so
      * far makes it. The user's habits (their corrections, chat shorthand) then apply as with one language: the corrections they

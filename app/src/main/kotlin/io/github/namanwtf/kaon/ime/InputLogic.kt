@@ -120,6 +120,13 @@ class InputLogic(
         var fixApostrophes = false
 
         /**
+         * "Also for swiped words" (`KaonPrefs.Keys.FIX_APOSTROPHES_SWIPE`), read only with [fixApostrophes]: a swiped word gets the
+         * same fix as a typed one ([SuggestionProvider.swipeApostrophes]). Off gives the behaviour of 0.1.25: a swipe commits its
+         * word as the swipe made it.
+         */
+        var fixApostrophesSwipe = false
+
+        /**
          * On "Hindi (Latin to Devanagari)" ([Transliteration]) only: a space writes the Devanagari word of the Latin word typed
          * (`KaonPrefs.Keys.TRANSLIT_SPACE`), in place of [autoCorrect], which the layout does not read. Off: the Latin word stays
          * as typed and the Devanagari words are on the strip to tap. Every other layout ignores it.
@@ -183,8 +190,12 @@ class InputLogic(
     )
     private var lastAutoCorrect: AutoCorrection? = null
 
-    /** The last word committed by a swipe (with its trailing space), while backspace can still remove it and the strip can swap it. */
-    private class SwipeCommit(val word: String)
+    /**
+     * The last word committed by a swipe (with its trailing space), while backspace can still remove it and the strip can swap it.
+     * [plain]: the word as swiped when "Fix missing apostrophes" put its contraction in instead ("im" for "I'm"); picking it on
+     * the strip takes the fix back as backspace takes back a typed word's.
+     */
+    private class SwipeCommit(val word: String, val plain: String? = null)
     private var lastSwipe: SwipeCommit? = null
 
     /** The text of the last dictation (with the spaces added around it), while backspace can still remove it in one step. */
@@ -798,14 +809,17 @@ class InputLogic(
                 addSpaceBeforeWord(ed)
             }
             val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), 0, 1).lastOrNull()
-            ed.commitText("$best ")
-            lastSwipe = SwipeCommit(best)
+            // "Fix missing apostrophes" for swiped words: "im" becomes "I'm" with "im" second on the strip, "its" stays with "it's"
+            val shown = swipeApostrophes(ed, words)
+            val word = shown.first()
+            ed.commitText("$word ")
+            lastSwipe = SwipeCommit(word, plain = best.takeIf { it != word })
             spaceAutoInserted = true
             pendingSpaceAfter = null
             lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
-            if (learns) provider.onSwipeWordCommitted(best, previous, languageId)
-            counter?.wordSwiped(best)
-            candidates = words.take(SLOTS).mapIndexed { i, w ->
+            if (learns) provider.onSwipeWordCommitted(word, previous, languageId)
+            counter?.wordSwiped(word)
+            candidates = shown.take(SLOTS).mapIndexed { i, w ->
                 Candidate(w, if (i == 0) CandidateKind.TYPED else CandidateKind.CORRECTION)
             }
             publish(if (config.suggestions) candidates else emptyList())
@@ -814,6 +828,37 @@ class InputLogic(
         // strip keeps the swipe's alternatives
         refreshSuggestions(keepStrip = true)
         updateAutoShift()
+    }
+
+    /**
+     * The swipe's [words] (best first) as "Fix missing apostrophes" and its "Also for swiped words" make them, read where the
+     * swiped word is about to go (the words of its sentence, as the bar asks the provider for a typed word); [words] unchanged
+     * with either switch off, on "Hindi (Latin to Devanagari)", or where the provider has nothing to say.
+     */
+    private fun swipeApostrophes(ed: TextEditor, words: List<String>): List<String> {
+        if (!config.fixApostrophes || !config.fixApostrophesSwipe || Transliteration.isLayout(languageId)) return words
+        val wide = ed.textBefore(if (config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
+        val before = if (wide.length > WORD_LOOKBACK) wide.subSequence(wide.length - WORD_LOOKBACK, wide.length) else wide
+        val previous = if (config.mixLanguages) {
+            TextUtil.previousWords(wide, 0, MIX_CONTEXT_WORDS, cutAtStart = wide.length > WORD_LOOKBACK)
+        } else {
+            TextUtil.previousWords(before, 0, 2)
+        }
+        val request = SuggestionRequest(
+            composing = words.first(),
+            previousWords = previous,
+            languageId = languageId,
+            locale = locale,
+            maxResults = SLOTS,
+            incognito = incognito,
+            careful = config.carefulCorrection,
+            // put in by itself only where a space would put it in for a typed word; otherwise it is offered on the strip
+            allowAutoCorrect = spaceChangesWords && profile.autoCorrect,
+            learnCorrections = ownCorrections,
+            mixLanguages = config.mixLanguages,
+            fixApostrophes = true,
+        )
+        return provider.swipeApostrophes(words, request).ifEmpty { words }
     }
 
     /**
@@ -853,6 +898,9 @@ class InputLogic(
             if (learns) {
                 val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
                 provider.onSwipeWordReplaced(sw.word, previous, languageId) // what the swipe taught was not meant
+                // the word as swiped, picked over the apostrophe put in for it: kept, and that fix is not made again (as when
+                // backspace takes back a typed word's fix and the word is finished as typed)
+                if (cand.text == sw.plain) provider.onAutoCorrectRejected(cand.text, sw.word, languageId)
                 provider.onSwipeWordCommitted(cand.text, previous, languageId)
             }
         }

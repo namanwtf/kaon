@@ -312,4 +312,41 @@ class PrefControlsRenderTest {
         row.assertIsOff()
         assertEquals(false, KaonPrefs.from(context).fixApostrophes)
     }
+
+    /** "Also for swiped words": right under "Fix missing apostrophes", on at first, and dimmed while that switch or swipe typing is off. */
+    @Test
+    fun theSwipedWordsApostropheSwitchIsUnderTheFixAndDimmedWithoutItOrSwipeTyping() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.FIX_APOSTROPHES_SWIPE && it.route == Route.TYPING })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_fix_apostrophes_swipe)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label, substring = true)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.fixApostrophesSwipe, "the click is stored")
+        rule.onNode(row).assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.fixApostrophesSwipe)
+        // dimmed (and keeps its value) while the fix itself is off, and while swipe typing is off
+        prefs.fixApostrophes = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsNotEnabled().assertIsOn()
+        prefs.fixApostrophes = true
+        rule.waitForIdle()
+        rule.onNode(row).assertIsEnabled()
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsNotEnabled().assertIsOn()
+        prefs.swipeTyping = true
+        rule.waitForIdle()
+        rule.onNode(row).assertIsEnabled()
+        // right under "Fix missing apostrophes"
+        val fix = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_fix_apostrophes), substring = true))
+            .fetchSemanticsNode().boundsInRoot
+        val swiped = rule.onNode(row).fetchSemanticsNode().boundsInRoot
+        assertTrue(swiped.top >= fix.bottom - 1f && swiped.top - fix.bottom < fix.height, "under the fix: $fix, $swiped")
+    }
 }

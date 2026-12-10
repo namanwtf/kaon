@@ -149,6 +149,17 @@ interface SuggestionProvider {
     fun swipeWords(words: List<String>, languageId: String): List<String> = words
 
     /**
+     * "Fix missing apostrophes" for a swiped word (its "Also for swiped words" switch): [words] (a swipe's, best first, already
+     * cased) as they are to be committed and shown, by the rules of [SuggestionRequest.fixApostrophes] for a typed word. When
+     * the best is a form that always means a contraction ("im", "dont"; "lets" where the sentence says so) and
+     * [SuggestionRequest.allowAutoCorrect], the contraction ("I'm", "don't") comes first and the word as swiped second; for a
+     * word that is common as swiped ("its", "were"), the contraction is put second, after it. Otherwise [words] unchanged.
+     * [request] gives the sentence ([SuggestionRequest.previousWords], as for [suggest]), the layout and the switches, with the
+     * swiped word as [SuggestionRequest.composing]. Never reads a file and learns nothing.
+     */
+    fun swipeApostrophes(words: List<String>, request: SuggestionRequest): List<String> = words
+
+    /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user
      * taught and the pairs it is part of. Returns whether there was anything to forget (a word of the dictionary that was
      * never picked has nothing to forget).

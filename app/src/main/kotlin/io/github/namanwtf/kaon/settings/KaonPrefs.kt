@@ -102,6 +102,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val FIX_APOSTROPHES = "fix_apostrophes"
 
+        /**
+         * Boolean (after 0.1.25). "Also for swiped words", under [FIX_APOSTROPHES] and read only while it is on: a swiped "im",
+         * "dont", "thats" is put in as "I'm", "don't", "that's" (the word as swiped second on the bar, a tap keeps it), and a swiped
+         * "its", "were", "well" stays with the contraction second on the bar, by the same rules, languages and mix as a typed word.
+         * On by default; off, a swipe puts in its word exactly as 0.1.25 did.
+         */
+        const val FIX_APOSTROPHES_SWIPE = "fix_apostrophes_swipe"
+
         /** Boolean. Show the suggestion strip. */
         const val SUGGESTIONS = "suggestions"
 
@@ -425,6 +433,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SPATIAL_CORRECTION,
             MIX_LANGUAGES,
             FIX_APOSTROPHES,
+            FIX_APOSTROPHES_SWIPE,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
             TOOLBAR_ITEMS, TOOLBAR_CLASSIC, GESTURE_TRACKPAD_SELECT,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
@@ -463,6 +472,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val CAREFUL_CORRECTION = false
         /** On: the missing-apostrophe forms are fixed on English and Hinglish layouts (off is 0.1.24). */
         const val FIX_APOSTROPHES = true
+        /** On: swiped words get the same apostrophe fix as typed ones (off is 0.1.25). */
+        const val FIX_APOSTROPHES_SWIPE = true
 
         /**
          * On: on the bench's tuning split and held-out text it fixes far more slips; false corrections, summed over every
@@ -691,6 +702,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var fixApostrophes: Boolean
         get() = prefs.getBoolean(Keys.FIX_APOSTROPHES, Defaults.FIX_APOSTROPHES)
         set(v) = put(Keys.FIX_APOSTROPHES, v)
+
+    /** "Also for swiped words" under "Fix missing apostrophes" ([Keys.FIX_APOSTROPHES_SWIPE]). */
+    var fixApostrophesSwipe: Boolean
+        get() = prefs.getBoolean(Keys.FIX_APOSTROPHES_SWIPE, Defaults.FIX_APOSTROPHES_SWIPE)
+        set(v) = put(Keys.FIX_APOSTROPHES_SWIPE, v)
     var suggestions: Boolean
         get() = prefs.getBoolean(Keys.SUGGESTIONS, Defaults.SUGGESTIONS)
         set(v) = put(Keys.SUGGESTIONS, v)

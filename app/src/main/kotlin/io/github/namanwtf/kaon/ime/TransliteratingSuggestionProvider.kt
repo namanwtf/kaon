@@ -136,6 +136,10 @@ class TransliteratingSuggestionProvider(
         return out.toList()
     }
 
+    /** The apostrophe rules are for English and Hinglish: this layout's swiped words are left as they are. */
+    override fun swipeApostrophes(words: List<String>, request: SuggestionRequest): List<String> =
+        if (translit(request.languageId)) words else inner.swipeApostrophes(words, request)
+
     private fun preload() {
         if (tables.peek() != null || loading) return
         loading = true

@@ -762,4 +762,42 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("fix_apostrophes", false))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.25 for fixing missing apostrophes in swiped words (added, never changed later). */
+    private val swipeApostrophes0125: Map<String, Any> = linkedMapOf(
+        "fix_apostrophes_swipe" to true,
+    )
+
+    @Test
+    fun theSwipedWordsApostropheKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124)
+        for (key in swipeApostrophes0125.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("fix_apostrophes_swipe", KaonPrefs.Keys.FIX_APOSTROPHES_SWIPE)
+        assertEquals(swipeApostrophes0125["fix_apostrophes_swipe"], KaonPrefs.Defaults.FIX_APOSTROPHES_SWIPE)
+        val p = KaonPrefs.from(context)
+        assertEquals(swipeApostrophes0125["fix_apostrophes_swipe"], p.fixApostrophesSwipe)
+        // the switches it depends on keep their keys and defaults
+        assertEquals(apostrophes0124["fix_apostrophes"], p.fixApostrophes)
+        assertEquals(KaonPrefs.Defaults.SWIPE_TYPING, p.swipeTyping)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(!file.contains("fix_apostrophes_swipe"), "nothing is written for a user who never chose")
+        file.edit().putBoolean("fix_apostrophes_swipe", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.fixApostrophesSwipe, "the user's own choice is kept")
+        assertEquals(true, q.fixApostrophes, "and the typed words' switch is its own")
+        q.fixApostrophesSwipe = true
+        assertEquals(true, file.getBoolean("fix_apostrophes_swipe", false))
+        file.edit().clear().commit()
+    }
 }

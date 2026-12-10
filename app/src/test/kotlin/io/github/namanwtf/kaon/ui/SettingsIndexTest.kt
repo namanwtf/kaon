@@ -174,6 +174,14 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun swipedApostrophesFindTheSwitchForSwipedWords() {
+        for (q in listOf("swiped words", "apostrophe swipe", "swipe apostrophe", "swiped apostrophes")) {
+            assertEquals("typing.fix_apostrophes_swipe", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("apostrophe").any { it.item.id == "typing.fix_apostrophes_swipe" }, titles("apostrophe").toString())
+    }
+
+    @Test
     fun privacyFindsLearnedDataAndUpdates() {
         val t = titles("privacy")
         assertEquals("Privacy", t.first())
