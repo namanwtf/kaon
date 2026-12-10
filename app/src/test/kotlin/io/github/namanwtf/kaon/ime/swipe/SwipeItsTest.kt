@@ -107,7 +107,7 @@ class SwipeItsTest {
     @Test
     fun aSwipedItsAfterAWordThatTakesANounIsIts() {
         for (careful in listOf(false, true)) {
-            for (before in listOf("most of ", "the town changed ", "proud of ", "known for ", "in ", "within ")) {
+            for (before in listOf("most of ", "the town changed ", "proud of ", "known for ", "opened ", "within ")) {
                 val old = rig(false, careful = careful).type(before).swipeIts()
                 assertEquals("${before}it's ", old.text, "0.1.28 careful=$careful")
                 val r = rig(true, careful = careful).type(before).swipeIts()
@@ -122,7 +122,13 @@ class SwipeItsTest {
     @Test
     fun elsewhereTheSwipeIsAsIn0128() {
         for (careful in listOf(false, true)) {
-            for (before in listOf("", "I think ", "but ", "and ", "yeah ", "the dog wagged ", "the house is nice, ", "I know. ", "because ", "like ")) {
+            for (before in listOf(
+                "", "I think ", "but ", "and ", "yeah ", "the dog wagged ", "the house is nice, ", "I know. ", "because ", "like ",
+                // chat without commas: a preposition that ends a phrasal verb, and the words that stand on their own
+                "come on ", "hold on ", "come in ", "it's over ", "No ", "no ", "ok ", "omg ", "where ", "well ", "in ",
+                // a mark before
+                "Come on, ", "The film I went to, ", "most of, ", "most of (",
+            )) {
                 val old = rig(false, careful = careful).type(before).swipeIts()
                 val r = rig(true, careful = careful).type(before).swipeIts()
                 assertEquals(old.text, r.text, "\"$before\" careful=$careful")
@@ -146,18 +152,11 @@ class SwipeItsTest {
     }
 
     @Test
-    fun offIsExactly0128() {
-        // the logic's default (what 0.1.28 ran) and the switch off give the same text, strip and learning for every case
-        val cases = listOf("most of " to "its", "the town changed " to "its", "" to "its", "I think " to "its", "of " to "the", "we " to "were", "I " to "dont")
-        for ((before, word) in cases) {
-            val old = rig(null).type(before).let { if (word == "its") it.swipeIts() else it.swipe(word) }
-            val off = rig(false).type(before).let { if (word == "its") it.swipeIts() else it.swipe(word) }
-            assertEquals(old.text, off.text, "$before$word")
-            assertEquals(old.bar, off.bar, "$before$word")
-            val d0 = old.k.store.dictionary("en")
-            val d1 = off.k.store.dictionary("en")
-            assertEquals(listOf(d0.wordCount, d0.bigramTotal, d0.learnedWords()), listOf(d1.wordCount, d1.bigramTotal, d1.learnedWords()), "$before$word")
+    fun chatPhrasesKeepTheirContraction() {
+        for (phrase in listOf("come on ", "hold on ", "come in ", "it's over ", "No ", "ok ", "where ")) {
+            assertEquals("${phrase}it's ", rig(true).type(phrase).swipeIts().text, phrase)
         }
+        assertEquals("come on it's fine ", rig(true).type("come on ").swipeIts().type("fine ").text)
     }
 
     @Test
@@ -170,10 +169,15 @@ class SwipeItsTest {
     }
 
     @Test
-    fun theUsersOwnPairsWin() {
+    fun theUsersOwnPairsWinByAClearMargin() {
         val store = PredictionTestSupport.store()
         val d = store.dictionary("en")
-        repeat(4) { d.learnBigram("of", "it's", previousKnown = true, nextKnown = true) }
+        // three uses, as 0.1.28 could have taught by putting "it's" in after "of": not enough
+        repeat(3) { d.learnBigram("of", "it's", previousKnown = true, nextKnown = true) }
+        store.changed("en")
+        assertEquals("most of its ", rig(true, store = store).type("most of ").swipeIts().text)
+        // four (twice the learn threshold), and not one "its": theirs
+        d.learnBigram("of", "it's", previousKnown = true, nextKnown = true)
         store.changed("en")
         assertEquals("most of it's ", rig(true, store = store).type("most of ").swipeIts().text)
         // their pairs after another word do not count here
@@ -206,6 +210,58 @@ class SwipeItsTest {
         assertEquals("the town changed its ", old.type(" ").text)
         // where the sentence does not say: as before
         assertEquals(rig(false).type("I think its").bar, rig(true).type("I think its").bar)
+    }
+
+    @Test
+    fun typedItsFollowsTheWordRightBeforeOnlyAsASwipeDoes() {
+        // a comma or another mark before: as in 0.1.28, for typed words too ("Come on, its", "The film I went to, its")
+        for (script in listOf("Come on, its", "The film I went to, its", "most of, its", "most of (its", "come on its", "no its", "Its")) {
+            assertEquals(rig(false).type(script).bar, rig(true).type(script).bar, script)
+        }
+        // the word right before takes a noun: "it's" leaves the middle slot
+        val now = rig(true).type("The film I went to its")
+        assertEquals("its", now.k.bar[0].text, "${now.bar}")
+        assertTrue(now.k.bar[1].text != "it's", "${now.bar}")
+    }
+
+    @Test
+    fun typedItsInCapitals() {
+        for ((script, twin) in listOf("most of Its" to "It's", "most of ITS" to "IT'S", "MOST OF ITS" to "IT'S")) {
+            val old = rig(false).type(script)
+            assertEquals(twin, old.k.bar[1].text, "0.1.28 $script: ${old.bar}")
+            val now = rig(true).type(script)
+            assertTrue(now.k.bar[1].text != twin, "$script: ${now.bar}")
+            assertTrue(twin in now.bar, "$script: ${now.bar}")
+            // a space puts in what was typed, as before
+            assertEquals("$script ", now.type(" ").text, script)
+        }
+    }
+
+    @Test
+    fun typedWithAnApostropheOrASlipIsAsIn0128() {
+        for (script in listOf("most of it'", "most of it' ", "most of it's", "most of it's ", "most of itz", "most of itz ", "most of ots ")) {
+            val old = rig(false).type(script)
+            val now = rig(true).type(script)
+            assertEquals(old.text, now.text, script)
+            assertEquals(old.bar, now.bar, script)
+        }
+        // "itz" is a word the dictionary has: never corrected, and a backspace after the space gives the word back as typed
+        val r = rig(true).type("most of itz ")
+        assertEquals("most of itz ", r.text)
+        assertEquals("most of itz", r.type("<").text)
+        assertFalse("it's" in r.text)
+    }
+
+    @Test
+    fun typedItsWithSeveralLanguagesAtOnce() {
+        val en = listOf("en_qwerty", "hi_latn_qwerty")
+        val now = rig(true, enabled = en, mix = true).type("most of its")
+        assertEquals("its", now.k.bar[0].text, "${now.bar}")
+        assertTrue(now.k.bar[1].text != "it's", "${now.bar}")
+        assertEquals("most of its ", now.type(" ").text)
+        for (script in listOf("come on its", "Come on, its", "its")) {
+            assertEquals(rig(false, enabled = en, mix = true).type(script).bar, rig(true, enabled = en, mix = true).type(script).bar, script)
+        }
     }
 
     private companion object {

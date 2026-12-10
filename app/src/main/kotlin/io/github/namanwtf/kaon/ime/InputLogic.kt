@@ -128,7 +128,7 @@ class InputLogic(
 
         /**
          * "Pick its or it's by the sentence" (`KaonPrefs.Keys.ITS_BY_SENTENCE`): on an English layout, a swiped "it's" after a word
-         * that takes a noun ("of", "in", "changed") goes in as "its" ([SuggestionProvider.swipeTwins]), "it's" leaves the bar's
+         * that takes a noun ("of", "for", "changed") goes in as "its" ([SuggestionProvider.swipeTwins]), "it's" leaves the bar's
          * middle slot for a typed "its" there, and a slip corrected into "it's" there becomes "its". Off gives the behaviour of
          * 0.1.28.
          */
@@ -281,6 +281,12 @@ class InputLogic(
 
     /** The words before the composing word, computed when the word starts and reused while it grows (saves a binder call per key). */
     private var previousWordsCache: List<String>? = null
+
+    /**
+     * The word right before the one being typed when only spaces part them ([adjacentWord]; null after a comma or any other
+     * mark), for "Pick its or it's by the sentence"; read with [previousWordsCache] and valid while it is.
+     */
+    private var adjacentWordCache: String? = null
 
     /** The words before the caret as the last suggestion refresh read them, with no word being typed, and where the caret was. */
     private var contextWords: List<String>? = null
@@ -2056,6 +2062,7 @@ class InputLogic(
         val typed = composing.toString()
         // the words before the one being typed do not change while it grows: ask the field once per word
         var previous = previousWordsCache?.takeIf { typed.isNotEmpty() }
+        var adjacent = adjacentWordCache
         var before: CharSequence? = null
         if (previous == null) {
             // (one character more with the mix: if the field has more than [WORD_LOOKBACK] characters before the cursor, the
@@ -2070,12 +2077,15 @@ class InputLogic(
             } else {
                 TextUtil.previousWords(before, typed.length, 2)
             }
+            // the same word before as a swipe reads: none after a comma, a full stop or any other mark ("Come on, itz")
+            adjacent = if (config.twinsBySentence) adjacentWord(before.subSequence(0, (before.length - typed.length).coerceAtLeast(0))) else null
             composingGlued = typed.isNotEmpty() && TextUtil.gluedToToken(before, typed.length)
             composingInCode = config.carefulCorrection && typed.isNotEmpty() && TextUtil.looksLikeCode(before, typed.length)
             composingFragment = typed.isNotEmpty() && TextUtil.continuesWord(before, typed.length)
             composingBeforeWord = typed.isNotEmpty() && config.emojiContext && TextUtil.startsWithWordChar(ed.textAfter(1))
         }
         previousWordsCache = if (typed.isNotEmpty()) previous else null
+        adjacentWordCache = if (typed.isNotEmpty()) adjacent else null
         if (typed.isEmpty() && keepSwipeContext) {
             contextWords = previous
             contextAt = if (ed.expectedSelection(probe) && probe[0] == probe[1]) probe[0] else -1
@@ -2100,6 +2110,7 @@ class InputLogic(
             mixLanguages = config.mixLanguages,
             fixApostrophes = config.fixApostrophes,
             twinsBySentence = config.twinsBySentence,
+            adjacentWord = if (config.twinsBySentence) adjacent else null,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }

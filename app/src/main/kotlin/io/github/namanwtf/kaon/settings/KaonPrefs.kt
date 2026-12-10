@@ -130,7 +130,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /**
          * Boolean (after 0.1.28). "Pick its or it's by the sentence", on an English layout: a swiped "it's" goes in as "its" where
-         * the word before takes a noun after it ("of its", "in its", "changed its"; prepositions, and words the dictionary's word
+         * the word before takes a noun after it ("of its", "for its", "changed its"; prepositions, and words the dictionary's word
          * pairs show taking a noun and never a sentence part), with "it's" next on the bar; for a typed "its" there "it's" leaves
          * the bar's middle slot, and a slip corrected into "it's" there becomes "its" ([io.github.namanwtf.kaon.prediction.ApostropheTwins]).
          * On by default; off, swiped and typed words are exactly as in 0.1.28.

@@ -630,46 +630,64 @@ bar, when the decoder's best word is "it's", "its" is among its words, and the w
 between them; not after a comma or a full stop) takes a noun after it and never a new sentence part
 (`ApostropheTwins` in the prediction module, asked from `InputLogic.onSwipeWords` through `SuggestionProvider.swipeTwins`):
 
-- a preposition from a fixed list (of, in, on, at, for, with, from, by, into, within, during, to...), without the ones that
-  also join a sentence part (like, as, after, before, since, until, than, but, so: "like it's nothing", "before it's late");
-- a word the dictionary's word pairs list "its" after ("retains its", "extend its", "celebrates its");
-- a word whose followers in the dictionary's word pairs include a determiner (the, a, an, my, your, his, her, their, our,
-  this) and none of I, we, he, she, they, that, if, what, how, is, was, are, were, will, would, can, has, have: it takes a
-  noun phrase, not a clause, and is not a subject itself ("changed", "lost", "has", "got", "took"; not "think", "said",
-  "know", "sure", "like", nor "fact" of "in fact it's" or "course" of "of course it's").
+- never after a conjunction or a word that starts a sentence part (and, but, so, or, because, cuz, if, when, where, how,
+  what, who, whether, unless, though, while, once, until, then, that...), a pronoun, or a chat word that stands on its own
+  (no, ok, yes, yeah, hey, wow, omg, lol, please, also, just, still, damn, tho, oh, well, now, actually, really...): "No
+  it's not", "ok it's fine". The word pairs are not asked for these: they come from web text, which often writes "its" for
+  "it's";
+- never after a preposition that also ends a phrasal verb, as chat without commas has "it's" after it (on, in, at, by,
+  about, over, through, inside, outside, up, down, off, out, around, along, near, behind, across, under...): "come on it's
+  fine", "hold on it's", "come in it's cold", "it's over it's done". So "in its" and "on its" are left as in 0.1.28;
+- a preposition from a fixed list (of, for, with, from, into, onto, upon, within, without, during, against, among, between,
+  despite, toward(s), via, throughout, unlike, per, regarding, including, to), without the ones that also join a sentence
+  part (like, as, after, before, since, until, than, but, so: "like it's nothing", "before it's late");
+- a word whose followers in the dictionary's word pairs are determiners (the, a, an, my, your, his, her, their, our, this,
+  its) for at least a fifth of what follows it, and include none of I, we, he, she, they, you, it, that, if, what, how, is,
+  was, are, were, will, would, can, has, have: it takes a noun phrase, not a clause, and is not a subject itself ("changed",
+  "opened", "received", "has"; not "think", "said", "know", "sure", "like", nor "fact" of "in fact it's" or "course" of "of
+  course it's"). An adverb in -ly never counts ("suddenly it's"), nor the adverbs, adjectives and times the pairs show
+  before a noun but that end a sentence part as often ("so far it's good", "given it's late", "overall it's fine", "on
+  friday it's").
+
+Among the 3000 most common English words the rule fires after 92, pinned in
+`ApostropheTwinsTest.theWordsTheRuleFiresAfterAmongTheMostCommon` and reviewed by hand: the prepositions above and verbs that
+take an object ("has", "had", "become", "include", "received", "changed", "opened", "reached", "joined"...). The review took
+out the words that also end a sentence part in chat ("I quit it's too hard", "let's celebrate it's my birthday", "we lost
+it's over", "after the match it's", "no pain no gain it's", "I'm eating it's good").
 
 At the start of a sentence nothing changes ("Its name" and "It's raining" both start one, and the word that would tell is not
-swiped yet); the keyboard has no safe way to change a word already put in once the next one comes, so none was added. Where
-the user's own word pairs hold "it's" after the word before more often than "its", nothing changes either. English layouts
-only (an English layout with Hinglish mixed in included); Hinglish, other layouts and "Hindi (Latin to Devanagari)" are
-untouched. Off, the swiped words go in exactly as in 0.1.28 (`SwipeItsTest.offIsExactly0128`). The rule costs one look-up
-of the word before's pairs, only for a swipe whose best word is "it's": decode time unchanged (p95 1.98 against 1.99 ms on
-the test split).
+swiped yet); the keyboard has no safe way to change a word already put in once the next one comes, so none was added. The
+user's own word pairs win where they clearly hold "it's" after the word before: at least twice the weight of "its" there and
+at least 4 (twice the 2 uses after which a pair is learned at all), so the few "of it's" pairs 0.1.28 may have taught by
+putting "it's" in do not switch the rule off. English layouts only (an English layout with Hinglish mixed in included);
+Hinglish, other layouts and "Hindi (Latin to Devanagari)" are untouched. The typed path reads the same word before as the
+swipe (none after a comma: "Come on, its"), and leaves a word typed with an apostrophe ("it'") alone. Off, the keyboard is
+exactly 0.1.28: `ItsOffGoldenTest` compares the text, the bar (with the word a space puts in) and what is learned, after each
+of 1791 steps of typed and swiped sentences (several languages at once and careful auto-correct included), with what the
+code of tag v0.1.28 gave for the same steps. The rule costs one look-up of the word before's pairs, only for a swipe whose
+best word is "it's": decode time unchanged (p95 1.89 against 1.90 ms on the test split).
 
-Chosen on the validation split and on hand-made and chat sentences (the repository's chat corpora, flick and replay
-sentences, the typing-habits and Common Voice bench and tuning text: 10 "its" and 53 "it's"; and
-`prediction/src/test/resources/bench/its_context_en.txt`: 60 sentences, 24 "its" and 36 "it's", written before the rule).
-Variants, as the "its" picked and the "it's" turned into "its":
+Chosen on the validation split and on hand-made and chat sentences
+(`prediction/src/test/resources/bench/its_context_en.txt`: 60 sentences, 24 "its" and 36 "it's", written before the rule,
+and the chat phrases of the tests). Variants, as the "its" picked and the "it's" turned into "its":
 
-| rule | validation, "its" mid-sentence (46) | hand-made "its" (24) | other text "its" (10) | "it's" broken (hand-made 36, other text 53) |
+| rule | validation, "its" mid-sentence (46) | hand-made "its" (24) | hand-made "it's" broken (36) | chat phrases ("come on it's", "No it's") |
 |---|---|---|---|---|
-| prepositions only | 27 | 6 | 5 | 0 |
-| and words the pairs list "its" after | 27 | 6 | 6 | 0 |
-| and determiner followers, no subject pronoun after | 38 | 20 | 8 | 8 ("of course" and "in fact" twice each, "I know", "like" twice, "sure") |
-| **and no subject, conjunction or verb after (shipped)** | **34** | **19** | **8** | **0** |
+| prepositions with on, in, at, by, about, over..., pairs listing "its", determiner followers (first version, not released) | 34 | 19 | 0 | broken |
+| **without the particles, the closed words and chat words, determiners a fifth of the followers, reviewed by hand (shipped)** | **20** | **10** | **0** | **kept** |
 
 Measured with `RealTraceBench` (the "now" column against 0.1.28, the bundled model, with the sentence context, phone letter
 area); every swipe the rule changed is listed by the bench with its sentence:
 
 | split | swipes | top-1 with context, 0.1.28 / now | fixed / broken | 3-letter words with context |
 |---|---|---|---|---|
-| validation (tuning) | 16 653 | 89.8 / 89.9 % | 31 / 0 | 94.0 to 94.8 % |
-| test (reported) | 16 719 | 89.6 / 89.7 % | 26 / 0 | 94.8 to 95.5 % |
+| validation (tuning) | 16 653 | 89.8 / 89.9 % | 20 / 0 | 94.0 to 94.5 % |
+| test (reported) | 16 719 | 89.6 / 89.7 % | 18 / 0 | 94.8 to 95.3 % |
 
 The data set takes the apostrophes out of its sentences, so its "its" are mostly the possessive (a few are "it's": "Its a
-terrible idea", "but its too late"), and it has no "it's" to break. The hand-made and chat sentences are where a broken "it's"
-would show: none. What is left: 24 of the test split's "its" start a sentence, and a few follow a word without pairs
-("decapitates", "outgrown", "derives") or a conjunction ("and its", "but its").
+terrible idea", "but its too late"), and it has no "it's" to break. The hand-made sentences and chat phrases are where a
+broken "it's" would show: none. What is left: 24 of the test split's "its" start a sentence, and others follow "in", "on" or
+"near" (left alone for chat), a word without pairs ("decapitates", "outgrown") or a conjunction ("and its", "but its").
 
 The other twins a stroke cannot tell apart ("were" / "we're", "well" / "we'll", "ill" / "I'll", "hell" / "he'll", "shell" /
 "she'll", "id" / "I'd", "wed" / "we'd") were not added: people's strokes hold one or two of each, with the apostrophes taken

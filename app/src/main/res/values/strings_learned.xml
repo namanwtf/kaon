@@ -7,7 +7,7 @@
     <string name="ui_fix_apostrophes_swipe">Also for swiped words</string>
     <string name="ui_fix_apostrophes_swipe_summary">A swiped im, dont or thats goes in as I\'m, don\'t or that\'s, with the word as you swiped it next on the bar to keep it. A swiped its, were or well stays, with it\'s, we\'re or we\'ll next on the bar. Needs swipe typing. Off, as in Kaon 0.1.25.</string>
     <string name="ui_its_by_sentence">Pick its or it\'s by the sentence</string>
-    <string name="ui_its_by_sentence_summary">On English keyboards, after a word that takes a noun, such as of, in, for or changed, a swiped it\'s goes in as its, with it\'s next on the bar. For a typed its there, it\'s is no longer the middle suggestion. At the start of a sentence nothing changes. Off, as in Kaon 0.1.28.</string>
+    <string name="ui_its_by_sentence_summary">On English keyboards, right after a word that takes a noun, such as of, for, with or changed, a swiped it\'s goes in as its, with it\'s next on the bar. For a typed its there, it\'s is no longer the middle suggestion. At the start of a sentence, after a comma, and after words like on, in, no, ok or and, nothing changes. Off, as in Kaon 0.1.28.</string>
     <string name="ui_learned_title">What Kaon has learned</string>
     <string name="ui_learned_open">See what Kaon has learned</string>
     <string name="ui_learned_open_summary">The words, names, email addresses, phone numbers and addresses Kaon has learned. Remove any of them.</string>
