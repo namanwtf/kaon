@@ -87,8 +87,15 @@ object FloatingKeyboard {
     const val MIN_HEIGHT_PERCENT = KeyboardMetrics.MIN_SCALE_PERCENT
     const val MAX_HEIGHT_PERCENT = KeyboardMetrics.MAX_SCALE_PERCENT
 
-    /** A floating keyboard starts a little lower than a docked one (85 % of the default row). */
+    /**
+     * A floating keyboard starts a little lower than the docked one: 85 % of the user's own key height (85 % of the default
+     * row with the default key height), within the range above ([defaultHeightPercent]).
+     */
     const val DEFAULT_HEIGHT_PERCENT = 85
+
+    /** The keys' height a floating keyboard starts with, for a docked key height of [keyHeightPercent]. */
+    fun defaultHeightPercent(keyHeightPercent: Int): Int =
+        (keyHeightPercent * DEFAULT_HEIGHT_PERCENT / 100f).roundToInt().coerceIn(MIN_HEIGHT_PERCENT, MAX_HEIGHT_PERCENT)
 
     /** Upright: 90 % of the usable width, at most [DEFAULT_MAX_WIDTH_DP]. Sideways: 55 %, at most the same. */
     const val DEFAULT_PORTRAIT_SHARE = 0.9f
@@ -101,10 +108,10 @@ object FloatingKeyboard {
     const val HEIGHT_STEP_PERCENT = 10
 
     /** Where a keyboard that was never moved in this orientation floats: centred, at the bottom of the usable area. */
-    fun defaultPlace(landscape: Boolean, areaWidthDp: Float): FloatPlace {
+    fun defaultPlace(landscape: Boolean, areaWidthDp: Float, keyHeightPercent: Int = 100): FloatPlace {
         val share = if (landscape) DEFAULT_LANDSCAPE_SHARE else DEFAULT_PORTRAIT_SHARE
         val width = (areaWidthDp * share).coerceAtMost(DEFAULT_MAX_WIDTH_DP).coerceAtLeast(MIN_WIDTH_DP)
-        return FloatPlace(0.5f, 1f, width, DEFAULT_HEIGHT_PERCENT)
+        return FloatPlace(0.5f, 1f, width, defaultHeightPercent(keyHeightPercent))
     }
 
     /** The panel's width in dp for [place] in an area [areaWidthDp] wide: at least [MIN_WIDTH_DP], never wider than the area. */

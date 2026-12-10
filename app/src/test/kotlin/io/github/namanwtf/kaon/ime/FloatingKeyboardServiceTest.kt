@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Rect
 import android.inputmethodservice.InputMethodService
+import android.os.Binder
+import android.os.IBinder
 import android.os.Looper
 import android.text.Editable
 import android.text.InputType
@@ -15,6 +17,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import androidx.core.view.WindowCompat
 import androidx.test.core.app.ApplicationProvider
 import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.BigScreenFrame
@@ -46,6 +49,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -91,10 +95,28 @@ class FloatingKeyboardServiceTest {
 
     private fun create() {
         root = service.onCreateInputView()
+        service.setInputView(root) // what the system does with it
         col = (root as? BigScreenFrame) ?: (root as FloatingKeyboardFrame).panel.getChildAt(1) as BigScreenFrame
+        showWindow()
         startField()
         idle()
     }
+
+    /** The keyboard's window on screen with its input area shown, as the system shows it. */
+    private fun showWindow() {
+        val w = service.window
+        if (!tokenSet) {
+            // the token the system gives the keyboard's window when it attaches (a hidden method of the window's class)
+            w.javaClass.getDeclaredMethod("setToken", IBinder::class.java).apply { isAccessible = true }.invoke(w, Binder())
+            tokenSet = true
+        }
+        w.show()
+        inputArea().visibility = View.VISIBLE
+    }
+
+    private var tokenSet = false
+
+    private fun inputArea(): View = service.window.window!!.findViewById<View>(android.R.id.inputArea)
 
     private fun startField() {
         val ic = object : BaseInputConnection(col, true) {
@@ -181,7 +203,7 @@ class FloatingKeyboardServiceTest {
         create()
         assertTrue(root is BigScreenFrame, "the column itself is the input view, as before")
         assertFalse(col.floating)
-        assertTrue(col.parent == null, "nothing wraps it")
+        assertSame<Any?>(inputArea(), col.parent, "nothing wraps it: the column is in the system's input area")
         layoutDocked()
         val kv = keyboard()
         assertEquals(prefs.keyHeightPercent, kv.heightPercent)
@@ -421,6 +443,202 @@ class FloatingKeyboardServiceTest {
         idle()
         layoutFloating()
         assertNotNull(prefs.floatingPlaces.portrait)
+    }
+
+    // ---- review fixes: taps, right to left, stale views, the window ----
+
+    @Test
+    fun aTapOnTheHandleOrTheResizeCornerKeepsNothing() {
+        prefs.floatingKeyboard = true
+        create()
+        layoutFloating()
+        val start = panel()
+        drag(frame().bar.grip, 0f, 0f)
+        drag(frame().bar.resize, 0f, 0f)
+        layoutFloating()
+        assertEquals("", prefs.floatingPlace, "a tap is not a move: nothing stored")
+        assertEquals(start, panel())
+    }
+
+    @Test
+    fun aMoveOnlyOffsetsThePanelUntilTheFingerLifts() {
+        prefs.floatingKeyboard = true
+        create()
+        layoutFloating()
+        val start = panel()
+        val grip = frame().bar.grip
+        val down = MotionEvent.obtain(1000L, 1000L, MotionEvent.ACTION_DOWN, 10f, 10f, 0)
+        val move = MotionEvent.obtain(1000L, 1016L, MotionEvent.ACTION_MOVE, -30f, -290f, 0)
+        grip.dispatchTouchEvent(down)
+        grip.dispatchTouchEvent(move)
+        assertEquals(Rect(start).apply { offset(-40, -300) }, panel(), "under the finger")
+        assertFalse(frame().isLayoutRequested, "nothing measured or laid out while it moves")
+        assertEquals("", prefs.floatingPlace, "nothing kept before the finger lifts")
+        val up = MotionEvent.obtain(1000L, 1032L, MotionEvent.ACTION_UP, -30f, -290f, 0)
+        grip.dispatchTouchEvent(up)
+        for (e in listOf(down, move, up)) e.recycle()
+        idle()
+        assertTrue(prefs.floatingPlace.isNotEmpty(), "kept when it lifts")
+        layoutFloating()
+        assertEquals(Rect(start).apply { offset(-40, -300) }, panel(), "and laid out where it was left")
+    }
+
+    @Test
+    fun rightToLeftTheResizeCornerIsOnTheLeftAndTheRightEdgeStays() {
+        prefs.floatingKeyboard = true
+        create()
+        // a right-to-left window (Arabic, Hebrew...): the bar inherits the direction
+        frame().layoutDirection = View.LAYOUT_DIRECTION_RTL
+        frame().bar.requestLayout()
+        layoutFloating()
+        drag(frame().bar.grip, 0f, -400f)
+        layoutFloating()
+        val bar = frame().bar
+        assertTrue(bar.resize.left < bar.dock.left, "the bar is mirrored: resize ${bar.resize.left}, dock ${bar.dock.left}")
+        assertTrue(bar.resize.drawable.isAutoMirrored, "and its arrow with it")
+        val start = panel()
+        // towards the panel (right) is narrower, the lower right corner stays
+        drag(bar.resize, 60f * density, 0f)
+        layoutFloating()
+        assertEquals(start.width() - (60f * density).roundToInt(), panel().width(), "${panel()}")
+        assertEquals(start.right, panel().right)
+        assertEquals(start.bottom, panel().bottom)
+        // away from it (left) is wider again
+        drag(bar.resize, -30f * density, 0f)
+        layoutFloating()
+        assertEquals(start.width() - (30f * density).roundToInt(), panel().width(), "${panel()}")
+        assertEquals(start.right, panel().right)
+    }
+
+    @Test
+    fun aConfigurationChangeWhileHiddenNeverShowsTheOldViews() {
+        create()
+        val old = col
+        // hidden (the system never showed the window): a rotation makes a new window, and the views wait for the next show
+        RuntimeEnvironment.setQualifiers("w891dp-h411dp-land-xxhdpi")
+        service.onConfigurationChanged(Configuration(app.resources.configuration))
+        prefs.floatingKeyboard = true
+        idle()
+        assertNull(inputView(), "the old views are not made the new window's input view")
+        // shown: the system asks for new views
+        for ((name, value) in listOf("mShowInputRequested" to true, "mDecorViewVisible" to true, "mIsInputViewShown" to false)) {
+            InputMethodService::class.java.getDeclaredField(name).apply { isAccessible = true }.setBoolean(service, value)
+        }
+        service.updateInputViewShown()
+        val shown = assertIs<FloatingKeyboardFrame>(inputView(), "floating, as switched while hidden")
+        assertTrue(shown.panel.getChildAt(1) !== old, "with new views: onCreateInputView ran")
+    }
+
+    @Test
+    fun aRotationWhileFloatingKeepsTheNewInputAreaFillingTheWindowAndDockingGivesItBack() {
+        prefs.floatingKeyboard = true
+        create()
+        val old = inputArea()
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, inputAreaHeight())
+        rotate("w891dp-h411dp-land-xxhdpi")
+        assertTrue(inputArea() !== old, "the system made a new input area")
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, inputAreaHeight(), "it fills the window too")
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, windowHeight())
+        prefs.floatingKeyboard = false
+        idle()
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, inputAreaHeight(), "docked: its own height")
+        assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, windowHeight())
+    }
+
+    @Test
+    fun aHiddenFloatingKeyboardTakesNoTouches() {
+        prefs.floatingKeyboard = true
+        create()
+        layoutFloating()
+        assertEquals(InputMethodService.Insets.TOUCHABLE_INSETS_REGION, insets().touchableInsets)
+        inputArea().visibility = View.GONE
+        val i = insets()
+        assertEquals(InputMethodService.Insets.TOUCHABLE_INSETS_VISIBLE, i.touchableInsets, "no rectangle left behind")
+        assertTrue(i.touchableRegion.isEmpty)
+    }
+
+    @Test
+    @Config(sdk = [34])
+    fun whileFloatingTheNavigationBarIsLeftToTheWindow() {
+        val w = service.window.window!!
+        @Suppress("DEPRECATION")
+        val own = w.navigationBarColor
+        val ownLight = WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars
+        val themed = SystemPalette.resolve(app, prefs)
+        create()
+        @Suppress("DEPRECATION")
+        assertEquals(themed.navigationBarColor, w.navigationBarColor, "docked: the keyboard's colour under it, as before")
+        assertTrue(own != themed.navigationBarColor && ownLight == themed.isDark, "the test sees a change")
+        assertEquals(!themed.isDark, WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars)
+        prefs.floatingKeyboard = true
+        idle()
+        @Suppress("DEPRECATION")
+        assertEquals(own, w.navigationBarColor, "floating: the window's own")
+        assertEquals(ownLight, WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars)
+        prefs.floatingKeyboard = false
+        idle()
+        @Suppress("DEPRECATION")
+        assertEquals(themed.navigationBarColor, w.navigationBarColor, "docked again: the keyboard's")
+    }
+
+    @Test
+    fun dockingLetsThePanelLetGoOfTheBackground() {
+        prefs.floatingKeyboard = true
+        create()
+        val f = frame()
+        assertNotNull(f.panel.background, "floating: the panel has the keyboard's background")
+        prefs.floatingKeyboard = false
+        idle()
+        assertNull(f.panel.background)
+        assertNotNull(col.background, "the column has it again")
+    }
+
+    @Test
+    fun theFirstFloatingHeightFollowsTheUsersOwnKeyHeight() {
+        prefs.keyHeightPercent = 120
+        prefs.floatingKeyboard = true
+        create()
+        assertEquals(FloatingKeyboard.defaultHeightPercent(120), keyboard().heightPercent)
+        assertEquals(102, keyboard().heightPercent)
+        prefs.keyHeightPercent = 60
+        idle()
+        assertEquals(FloatingKeyboard.MIN_HEIGHT_PERCENT, keyboard().heightPercent, "within the range")
+    }
+
+    @Test
+    fun theOneHandedButtonIsDimmedWhileFloating() {
+        prefs.toolbarButton = true
+        prefs.toolbarItems = listOf(ToolbarChoice.ONE_HANDED, ToolbarChoice.FLOAT)
+        prefs.floatingKeyboard = true
+        create()
+        val id = EditingTools.idOf(ToolbarChoice.ONE_HANDED)
+        assertFalse(strip().toolbarItems.first { it.id == id }.enabled, "dimmed: one-handed mode waits while it floats")
+        strip().onToolbarItem!!.invoke(id)
+        idle()
+        assertFalse(prefs.oneHanded, "and it does not switch the setting unseen")
+        prefs.floatingKeyboard = false
+        idle()
+        assertTrue(strip().toolbarItems.first { it.id == id }.enabled, "docked: as before")
+    }
+
+    @Test
+    fun talkBackIsToldWhenTheKeyboardCannotMoveOrGrowFurther() {
+        prefs.floatingKeyboard = true
+        create()
+        layoutFloating()
+        val bar = frame().bar
+        val grip = actions(bar.grip)
+        val resize = actions(bar.resize)
+        drag(bar.grip, -50_000f, -50_000f) // the top left corner
+        layoutFloating()
+        assertFalse(bar.grip.performAccessibilityAction(grip.getValue(app.getString(R.string.float_move_up)), null), "at the top")
+        assertFalse(bar.grip.performAccessibilityAction(grip.getValue(app.getString(R.string.float_move_left)), null), "at the left")
+        assertTrue(bar.grip.performAccessibilityAction(grip.getValue(app.getString(R.string.float_move_down)), null))
+        layoutFloating()
+        repeat(30) { bar.resize.performAccessibilityAction(resize.getValue(app.getString(R.string.float_taller)), null) }
+        layoutFloating()
+        assertFalse(bar.resize.performAccessibilityAction(resize.getValue(app.getString(R.string.float_taller)), null), "as tall as can be")
+        assertTrue(bar.resize.performAccessibilityAction(resize.getValue(app.getString(R.string.float_shorter)), null))
     }
 
     // ---- everything else still works while it floats ----

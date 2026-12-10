@@ -37,6 +37,10 @@
     <string name="float_narrower">Narrower</string>
     <string name="float_taller">Taller</string>
     <string name="float_shorter">Shorter</string>
+    <string name="float_moved">Keyboard moved: %1$d percent from the left, %2$d percent from the top</string>
+    <string name="float_cannot_move">The keyboard can\'t move further that way</string>
+    <string name="float_resized">Keyboard %1$d dp wide, keys at %2$d percent</string>
+    <string name="float_cannot_resize">The keyboard can\'t change further that way</string>
     <!-- Settings, Typing: the toolbar -->
     <string name="ui_toolbar_classic">Classic toolbar</string>
     <string name="ui_toolbar_classic_summary">Only Emoji and Settings, as in Kaon 0.1.13. Off, the toolbar has the buttons you choose below.</string>
