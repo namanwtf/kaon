@@ -307,7 +307,7 @@ class UpdateController(
         }
 
         private fun create(app: Context): UpdateController {
-            val workDir = File(app.cacheDir, "updates")
+            val workDir = File(io.github.namanwtf.kaon.directboot.AppStorage.cacheDir(app), "updates")
             return UpdateController(
                 uiPrefs = UiPrefs.from(app),
                 engineFactory = {
@@ -322,7 +322,7 @@ class UpdateController(
         }
 
         private fun createAddon(app: Context): UpdateController {
-            val workDir = File(app.cacheDir, "updates-addon")
+            val workDir = File(io.github.namanwtf.kaon.directboot.AppStorage.cacheDir(app), "updates-addon")
             return UpdateController(
                 uiPrefs = null, // "check when settings open" is the keyboard's switch; the add-on has none
                 engineFactory = {

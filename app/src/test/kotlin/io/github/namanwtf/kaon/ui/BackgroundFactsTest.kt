@@ -193,7 +193,14 @@ class BackgroundFactsTest {
     fun theOnlyReceiverRegisteredWhileRunningIsTheOneWaitingForAnInstallResult() {
         // by path from the repository root, so that a file of the same name in another module does not pass for it
         val users = shippedSources().filter { Regex("\\bregisterReceiver\\s*\\(").containsMatchIn(scanned(it)) }.map { it.relativeTo(root()).invariantSeparatorsPath }
-        assertEquals(listOf(BackgroundFacts.RUNTIME_RECEIVER_FILE), users, "the page lists one receiver that exists only during an install")
+        assertEquals(
+            listOf(BackgroundFacts.UNLOCK_RECEIVER_FILE, BackgroundFacts.RUNTIME_RECEIVER_FILE).sorted(), users.sorted(),
+            "the page lists one receiver that exists only during an install, and the keyboard's wait for the first unlock",
+        )
+        // the keyboard's: only Android's unlock broadcast, and not exported (no other app can send it anything)
+        val service = scanned(file(BackgroundFacts.UNLOCK_RECEIVER_FILE))
+        assertEquals(1, Regex("\\bregisterReceiver\\s*\\(").findAll(service).count())
+        assertTrue("IntentFilter(Intent.ACTION_USER_UNLOCKED)" in service && "RECEIVER_NOT_EXPORTED" in service, "the unlock receiver is not what the page says")
     }
 
     // "The keyboard itself has no network code": pinned by NetworkIsolationTest (:updater) and tools/privacy_check.py, not repeated here.
@@ -267,7 +274,7 @@ class BackgroundFactsTest {
     fun learnedWordsLiveInThePrivateFilesFolderThePageNames() {
         val source = file("app/src/main/kotlin/io/github/namanwtf/kaon/ime/KaonPrediction.kt").readText()
         assertTrue(
-            Regex("filesDir\\s*,\\s*\"${BackgroundFacts.LEARNED_FOLDER}\"").containsMatchIn(source),
+            Regex("filesDir(\\(context\\))?\\s*,\\s*\"${BackgroundFacts.LEARNED_FOLDER}\"").containsMatchIn(source),
             "the page says learned words are in the private folder '${BackgroundFacts.LEARNED_FOLDER}': update BackgroundFacts.LEARNED_FOLDER and the page if they moved",
         )
     }

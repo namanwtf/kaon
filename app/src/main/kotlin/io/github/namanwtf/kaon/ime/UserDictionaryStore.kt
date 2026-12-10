@@ -83,6 +83,8 @@ data class LearnedWord(val language: String, val word: String, val undoneTo: Str
  *  - [dictionaryNow] is for the main thread: it never reads a file. A language not read yet gets an empty dictionary at once
  *    that learns in memory; the file is read in the background and merged into it, as for a held language.
  *  - Without a sealer (tests, previews) the file is the plain `userdict_<language>.txt`, as in 0.1.8.
+ *  - [inMemory] (the keyboard before the first unlock after a restart): no file at all, nothing read or written; what the
+ *    dictionaries hold is gone with the store.
  *
  *  - A language's file is read the first time it is needed.
  *  - [changed] marks a language dirty; the file is written once, [saveDelayMs] after the first change (not on every key),
@@ -100,7 +102,9 @@ class UserDictionaryStore(
     private val sealer: Sealer? = null,
     /** A clock in milliseconds, for the pause between reads of a held file that keeps failing. */
     private val nowMs: () -> Long = { System.nanoTime() / 1_000_000L },
-    /** Reads a learned-data file; replaced in tests to hold a read in progress. */
+    /** False: [dir] is never touched, no file is read or written ([inMemory]). */
+    private val persistent: Boolean = true,
+    /** Reads a learned-data file; replaced in tests to hold a read in progress (last, for a trailing lambda). */
     private val readBytes: (File) -> ByteArray = File::readBytes,
 ) {
     private val lock = Any()
@@ -351,6 +355,14 @@ class UserDictionaryStore(
 
     /** Writes everything that changed, now, on the calling thread. */
     fun saveNow() {
+        if (!persistent) {
+            synchronized(lock) {
+                pendingSave?.run()
+                pendingSave = null
+                dirty.clear()
+            }
+            return
+        }
         synchronized(ioLock) {
             val work = synchronized(lock) {
                 pendingSave?.run() // saving now makes the scheduled save pointless (a no-op when it is the one running)
@@ -378,7 +390,7 @@ class UserDictionaryStore(
      * The files [purgeUnread] may read now: the key ready (no Keystore call that may take long or fail before the first unlock)
      * and no pause after a failed write back running ([purgeRetryAt]) (under [lock]).
      */
-    private fun purgeMayRun(): Boolean = (sealer == null || sealer.isReady) && nowMs() >= purgeRetryAt
+    private fun purgeMayRun(): Boolean = persistent && (sealer == null || sealer.isReady) && nowMs() >= purgeRetryAt
 
     /** True if [purgeUnread] has a file to write back now (under [lock]). */
     private fun purgeDue(): Boolean = removedMeanwhile.keys.any { it !in loaded } && purgeMayRun()
@@ -468,7 +480,7 @@ class UserDictionaryStore(
      * Does nothing without a [sealer] (the plain file is then the store's own format).
      */
     fun migratePlainFiles(background: (Runnable) -> Unit) {
-        if (sealer == null) return
+        if (sealer == null || !persistent) return
         synchronized(lock) {
             if (migrationStarted) return
             migrationStarted = true
@@ -779,6 +791,7 @@ class UserDictionaryStore(
 
     private fun readFile(language: String): ReadResult {
         val locale = java.util.Locale.forLanguageTag(language) // the same case rules as the dictionary of that language
+        if (!persistent) return ReadResult(UserDictionary(locale = locale).also { it.learningEnabled = learningEnabled })
         if (sealer == null) {
             val f = plainFileFor(language)
             val d = try {
@@ -875,6 +888,13 @@ class UserDictionaryStore(
     }
 
     companion object {
+        /**
+         * A store that keeps nothing: no folder, no file read or written, learning off (the keyboard before the first unlock
+         * after a restart, when the learned words cannot be read and nothing typed may be kept; see docs/PRIVACY.md).
+         */
+        fun inMemory(): UserDictionaryStore =
+            UserDictionaryStore(File("/dev/null/kaon-nothing-learned"), persistent = false).also { it.learningEnabled = false }
+
         /** Wait this long after the first unsaved change before writing the file. */
         const val SAVE_DELAY_MS = 30_000L
         /** The largest backup, word list or learned-data file accepted: the engine's own cap, so what is written can be read back. */

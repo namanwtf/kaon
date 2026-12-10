@@ -77,6 +77,6 @@ class VoiceModels(
         private val PIN = Regex("[0-9a-f]{64}")
 
         /** The private folder: no backup, not readable by other apps. */
-        fun folder(context: Context): File = File(context.noBackupFilesDir, "voice")
+        fun folder(context: Context): File = File(io.github.namanwtf.kaon.directboot.AppStorage.noBackupFilesDir(context), "voice")
     }
 }

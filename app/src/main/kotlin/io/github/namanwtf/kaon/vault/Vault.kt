@@ -28,7 +28,7 @@ object Vault {
     @Synchronized
     fun sealer(context: Context): Sealer {
         factory?.let { return it(context) }
-        val dir = File(context.applicationContext.filesDir, FOLDER)
+        val dir = File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), FOLDER)
         return sealers.getOrPut(dir.absolutePath) {
             val master: MasterKey = if (KeystoreMasterKey.available()) KeystoreMasterKey(strongBox = hasStrongBox(context)) else MemoryMasterKey()
             EnvelopeSealer(master, File(dir, KEY_FILE), labelOf = ::labelOf)

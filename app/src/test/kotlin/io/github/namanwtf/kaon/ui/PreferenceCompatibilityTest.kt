@@ -886,4 +886,42 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("swipe_short_words", false))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.25 for working before the first unlock after a restart (added, never changed later): key to the default an empty store reads. */
+    private val beforeUnlock0125: Map<String, Any> = linkedMapOf(
+        "work_before_unlock" to true,
+    )
+
+    @Test
+    fun theBeforeUnlockKeyIsRegisteredOnByDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126)
+        for (key in beforeUnlock0125.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("work_before_unlock", KaonPrefs.Keys.WORK_BEFORE_UNLOCK)
+        assertEquals(beforeUnlock0125["work_before_unlock"], KaonPrefs.Defaults.WORK_BEFORE_UNLOCK)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.workBeforeUnlock, "on unless the user switches it off")
+        // the privacy switches next to it keep their keys and defaults
+        assertEquals(v015["incognito_force"], p.incognitoForce)
+        assertEquals(KaonPrefs.Defaults.CLIPBOARD_SUGGEST, p.clipboardSuggest)
+        assertEquals(personal019["learn_personal"], p.learnPersonal)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(!file.contains("work_before_unlock"), "nothing is written for a user who never chose")
+        file.edit().putBoolean("work_before_unlock", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.workBeforeUnlock, "the user's own choice is kept")
+        q.workBeforeUnlock = true
+        assertEquals(true, file.getBoolean("work_before_unlock", false))
+        file.edit().clear().commit()
+    }
 }

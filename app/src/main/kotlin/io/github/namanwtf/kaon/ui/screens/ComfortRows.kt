@@ -161,7 +161,7 @@ fun SettingsBackupSection() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<BackupMessage?>(null) }
-    val prefs = remember { context.applicationContext.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE) }
+    val prefs = remember { io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, KaonPrefs.FILE_NAME) }
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {

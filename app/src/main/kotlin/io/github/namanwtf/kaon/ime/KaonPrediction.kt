@@ -64,7 +64,9 @@ object KaonPrediction {
      */
     @Synchronized
     fun learnedData(context: Context): UserDictionaryStore =
-        store ?: UserDictionaryStore(File(context.applicationContext.filesDir, "learned"), sealer = Vault.sealer(context)).also {
+        store ?: UserDictionaryStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), sealer = Vault.sealer(context)).also {
+            // never kept when made before the first unlock (its folder would be one that cannot exist, see AppStorage)
+            if (!io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)) return it
             store = it
             val app = context.applicationContext
             val epoch = LearnedEpoch { TouchModelStore.get(app).reset() }
@@ -101,7 +103,10 @@ object KaonPrediction {
     /** The learned email addresses, phone numbers and postal addresses, in the same folder, sealed. */
     @Synchronized
     fun personalDetails(context: Context): PersonalDetailsStore =
-        personal ?: PersonalDetailsStore(File(context.applicationContext.filesDir, "learned"), Vault.sealer(context)).also { personal = it }
+        personal ?: PersonalDetailsStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), Vault.sealer(context)).also {
+            // never kept when made before the first unlock (see learnedData)
+            if (io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)) personal = it
+        }
 
     /** What the settings screen binds its "clear / export / import learned words" actions to. */
     fun learnedDataActions(context: Context): LearnedDataActions = KaonLearnedDataActions(learnedData(context), personalDetails(context), ownWords(context))
@@ -114,6 +119,33 @@ object KaonPrediction {
         KdicSuggestionProvider(dictionaries(context), learnedData(context), loadOnCaller = false),
         learnedData(context), translitTables(context), loadOnCaller = false,
     )
+
+    // ---- before the first unlock after a restart (docs/PRIVACY.md, "Before the first unlock") ----
+
+    /**
+     * The suggestions before the first unlock: the dictionaries in the APK only. The learned words cannot be read then (they
+     * are in credential-encrypted storage), and nothing typed then is learned: the store keeps nothing
+     * ([UserDictionaryStore.inMemory]), so no file of the app is opened.
+     */
+    fun suggestionProviderBeforeUnlock(context: Context): SuggestionProvider {
+        val nothingLearned = UserDictionaryStore.inMemory()
+        return TransliteratingSuggestionProvider(
+            KdicSuggestionProvider(dictionaries(context), nothingLearned, loadOnCaller = false),
+            nothingLearned, translitTables(context), loadOnCaller = false,
+        )
+    }
+
+    /** The flick-up words before the first unlock: from the dictionaries in the APK only (see [suggestionProviderBeforeUnlock]). */
+    fun flickPredictorBeforeUnlock(context: Context): FlickPredictor {
+        val dicts = dictionaries(context)
+        return KdicFlickPredictor(dicts, UserDictionaryStore.inMemory(), SeedFlickPredictor(KdicSwipeWordSource(dicts)), loadOnCaller = false)
+    }
+
+    /** The swipe words before the first unlock: the dictionaries in the APK only, no learned word (see [swipeWordSource]). */
+    fun swipeWordSourceBeforeUnlock(context: Context): SwipeWordSource {
+        val app = context.applicationContext ?: context
+        return TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app))
+    }
 
     /**
      * The words behind the flick-up gesture: the prediction engine's per-letter best words. For a language without a
@@ -134,7 +166,9 @@ object KaonPrediction {
         val prefs = KaonPrefs.from(app)
         val store = learnedData(app)
         val base = TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app))
-        return learnedSwipeWords(store, base, { prefs.learnNames }, synchronized(this) { learnedEpoch!! })
+        // the epoch of this store; a store that is not kept (made before the first unlock) has none: a fresh one, never a crash
+        val epoch = synchronized(this) { learnedEpoch?.takeIf { this.store === store } } ?: LearnedEpoch()
+        return learnedSwipeWords(store, base, { prefs.learnNames }, epoch)
     }
 
     /** [swipeWordSource] on [store] and [base]: the swipe threads read the learned words of [store] (never the main thread). */

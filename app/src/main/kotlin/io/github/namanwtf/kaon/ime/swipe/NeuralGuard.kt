@@ -356,12 +356,14 @@ object NeuralGuards {
     }
 
     fun get(context: Context): NeuralGuard = instance ?: synchronized(this) {
+        // never kept when made before the first unlock (its state would be a file in memory, see AppStorage)
+        val keep = io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)
         instance ?: PersistentNeuralGuard(
-            PrefsGuardState(context.applicationContext.getSharedPreferences(PrefsGuardState.FILE, Context.MODE_PRIVATE)),
+            PrefsGuardState(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, PrefsGuardState.FILE)),
             cpuHasSme = { CpuFeatures.device },
             stamp = stampOf(context.applicationContext),
             note = { android.util.Log.i("KaonSwipe", it) },
             lastExit = ProcessExits.reader(context.applicationContext),
-        ).also { instance = it }
+        ).also { if (keep) instance = it }
     }
 }

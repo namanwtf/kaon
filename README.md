@@ -237,6 +237,15 @@ disk. There is no clipboard history and nothing watches the clipboard.
   the suggestion bar. It is read only then, held in memory only while the chip shows, and never in password or incognito
   fields. Card numbers, codes and text an app marks as sensitive show only as "Paste". *Show recently copied text* in
   Privacy switches it off.
+* **On the lock screen after a restart.** Before you unlock the phone for the first time after a restart, Kaon works with
+  your languages, theme, key height, vibration and key sound, from a copy of those look and layout settings only, kept in the small storage Android
+  lets apps read before that unlock. Nothing typed then is learned or counted, and learned words, personal details, copied
+  text, stats and your shortcuts are never kept there (they stay locked until you unlock). *Work before first unlock after a
+  restart* in Privacy switches it off: then only that switch is kept there, and before the first unlock Kaon still starts,
+  reads only the switch and hands the field to another keyboard you have turned on; after the unlock it is your keyboard
+  again, as before. If Kaon is your only keyboard it stays with its plain defaults (nothing read, nothing learned) so the
+  phone can be unlocked, where 0.1.25 had Android turn on its own keyboard. Details:
+  [docs/PRIVACY.md](docs/PRIVACY.md#before-the-first-unlock-after-a-restart).
 * **How this is held in place.** All network code is in one module, `:updater`, that the keyboard service cannot reach. Android
   grants `INTERNET` to the whole app, so this is a rule enforced by Kaon's tests and by CI (`NetworkIsolationTest`,
   `tools/privacy_check.py`, which reads the finished APK), not by Android itself. Why the permission was added in 0.1.3, and the

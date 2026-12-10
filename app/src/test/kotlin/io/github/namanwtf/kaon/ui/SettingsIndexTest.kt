@@ -222,6 +222,15 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun theBeforeUnlockSwitchIsFoundByWhatPeopleCallIt() {
+        val title = "Work before first unlock after a restart"
+        for (q in listOf("lock screen", "before unlock", "direct boot", "restart", "reboot", "first unlock", "locked")) {
+            assertTrue(title in titles(q).take(3), "$q: ${titles(q)}")
+        }
+        assertEquals(title, titles("work before first unlock").first())
+    }
+
+    @Test
     fun theDigitsOnTheTopRowAreFoundByWhatPeopleCallThem() {
         for (q in listOf("numbers on keys", "small numbers", "hide numbers", "top row numbers", "digits on keys")) {
             assertTrue("Show numbers on the top row" in titles(q).take(3), "$q: ${titles(q)}")

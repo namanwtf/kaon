@@ -192,9 +192,11 @@ class OwnWordsStore(
 
         /** The one store of the process: the keyboard and the settings see the same words and shortcuts. */
         fun get(context: Context): OwnWordsStore = instance ?: synchronized(this) {
+            // never kept when made before the first unlock (its folder would be one that cannot exist, see AppStorage)
+            val keep = io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)
             instance ?: SealedFile.of(context, LABEL, OwnWords.HEADER).let { s ->
-                OwnWordsStore(File(context.applicationContext.filesDir, "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
-            }.also { instance = it }
+                OwnWordsStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
+            }.also { if (keep) instance = it }
         }
 
         /** Puts [store] in place of the one of the process, or with null lets [get] build it again (tests only). */

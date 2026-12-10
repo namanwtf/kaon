@@ -128,6 +128,21 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun theBeforeUnlockSwitchIsOnThePrivacyScreen() {
+        val e = assertNotNull(SettingsRegistry.byId("privacy.before_unlock"), "the before-unlock switch has no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        assertEquals(Route.PRIVACY, e.route)
+        assertEquals(KaonPrefs.Keys.WORK_BEFORE_UNLOCK, e.prefKey)
+        assertEquals("Work before first unlock after a restart", context.getString(e.title))
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("look" in summary && "layout" in summary, "the help says only the look and layout are kept: $summary")
+        assertEquals(null, e.revealedBy)
+        assertEquals(null, e.group)
+        val ids = entries.map { it.id }
+        assertEquals(ids.indexOf("privacy.clipboard_suggest") + 1, ids.indexOf("privacy.before_unlock"), "with the other privacy switches")
+    }
+
+    @Test
     fun theTopRowNumbersSitNextToTheNumberRowOnTheTypingScreen() {
         val e = assertNotNull(SettingsRegistry.byId("typing.top_row_numbers"), "the top row numbers have no registry line")
         assertEquals(SettingEntry.Kind.SETTING, e.kind)

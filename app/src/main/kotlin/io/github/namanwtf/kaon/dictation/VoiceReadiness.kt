@@ -100,16 +100,18 @@ object VoiceEngineGuard {
 
     /** The process's guard (built on first use: a small preferences file, and the exit record only if a sentinel was left). */
     fun get(context: Context): PersistentNeuralGuard = instance ?: synchronized(this) {
+        // never kept when made before the first unlock (its state would be a file in memory, see AppStorage)
+        val keep = io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)
         instance ?: run {
             val app = context.applicationContext ?: context
             PersistentNeuralGuard(
-                PrefsGuardState(app.getSharedPreferences(FILE, Context.MODE_PRIVATE)),
+                PrefsGuardState(io.github.namanwtf.kaon.directboot.AppStorage.prefs(app, FILE)),
                 cpuHasSme = { false }, // whisper.cpp is built without the matrix kernels the swipe model's runtime picks
                 stamp = NeuralGuards.stampOf(app),
                 note = { android.util.Log.i("KaonVoice", it) },
                 lastExit = ProcessExits.reader(app),
             )
-        }.also { instance = it }
+        }.also { if (keep) instance = it }
     }
 
     /**

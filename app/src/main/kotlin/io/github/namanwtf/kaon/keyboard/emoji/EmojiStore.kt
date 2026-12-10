@@ -185,6 +185,6 @@ class EmojiStore(private val prefs: SharedPreferences, private val sealer: Seale
         private const val SEP = '\n'
 
         fun from(context: Context): EmojiStore =
-            EmojiStore(context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE), Vault.sealer(context))
+            EmojiStore(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, FILE_NAME), Vault.sealer(context))
     }
 }

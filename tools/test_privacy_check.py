@@ -268,6 +268,28 @@ class KeyboardPolicy(unittest.TestCase):
         self.assertTrue(self.problems(keyboard_tree(extra=extra)))
         self.assertEqual([], self.problems(keyboard_tree(extra=extra), debug=True))
 
+    DIRECT_BOOT = f"        A: {NS}directBootAware(0x01010505)=true\n"
+
+    def test_only_the_keyboard_service_may_run_before_the_first_unlock(self):
+        tree = keyboard_tree().replace(
+            'KaonInputMethodService" (Raw: "x")\n', 'KaonInputMethodService" (Raw: "x")\n  ' + self.DIRECT_BOOT)
+        comps = pc.parse_components(tree)
+        attrs, _ = pc.parse_application(tree)
+        self.assertEqual([], pc.direct_boot_problems(comps, attrs))
+        self.assertEqual([], self.problems(tree))
+        # the settings activity (or anything else) direct boot aware: refused
+        tree2 = tree.replace('SettingsActivity" (Raw: "x")\n', 'SettingsActivity" (Raw: "x")\n  ' + self.DIRECT_BOOT)
+        problems = pc.direct_boot_problems(pc.parse_components(tree2), pc.parse_application(tree2)[0])
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("SettingsActivity", problems[0])
+
+    def test_the_application_may_not_move_to_device_protected_storage(self):
+        for attr in ("directBootAware", "defaultToDeviceProtectedStorage"):
+            tree = keyboard_tree().replace("        A: " + NS + "label", f"        A: {NS}{attr}(0x01010000)=true\n        A: {NS}label")
+            problems = pc.direct_boot_problems(pc.parse_components(tree), pc.parse_application(tree)[0])
+            self.assertEqual(1, len(problems), (attr, problems))
+            self.assertIn(attr, problems[0])
+
     def test_voice_addon_backup_is_checked_too(self):
         attrs, _ = pc.parse_application(XMLTREE_VOICE_NO_BACKUP)
         self.assertTrue(pc.backup_problems(attrs))

@@ -4,6 +4,8 @@ name: E2E
 # Unit tests, lint and the privacy check are in ci.yml. The keyboard job also downloads voice typing's two model files from the
 # voice-models-1 release (about 60 MB, checked against the pins in the app) and measures the model's memory on the emulator
 # (VoiceModelOnDeviceTest; the numbers are printed at the end of the step and kept in e2e-reports/voice-memory.txt).
+# After the instrumented tests the same job locks the emulator with a password and restarts it, to check the keyboard before the
+# first unlock and the switch to the full keyboard after it (tools/ci/direct_boot_e2e.sh; its logs in e2e-reports/direct-boot).
 on:
   pull_request:
     paths-ignore:
@@ -31,7 +33,8 @@ jobs:
   emulator:
     name: Keyboard on an emulator (API 34)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # the last step restarts the emulator twice (tools/ci/direct_boot_e2e.sh: the keyboard before the first unlock)
+    timeout-minutes: 50
     env:
       # The gesture tests run by default now that the keyboard service has the gesture classifier wired in. To skip them, set the
       # repository variable KAON_E2E_GESTURES to "false" (Settings, Secrets and variables, Actions, Variables).
@@ -87,6 +90,7 @@ jobs:
             adb shell rm -rf /data/local/tmp/kaon-shots
             adb shell rm -f /data/local/tmp/kaon-voice-mem.txt
             ./gradlew --no-daemon -Pkaon.abis=x86_64 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.kaonGestures=$KAON_E2E_GESTURES -Pandroid.testInstrumentationRunnerArguments.kaonScreenshots=true -Pandroid.testInstrumentationRunnerArguments.kaonVoiceModel=true; status=$?; mkdir -p app/build/e2e app/build/ui-screenshots; adb pull /data/local/tmp/kaon-shots/. app/build/ui-screenshots || true; adb logcat -d -s KaonShots > app/build/ui-screenshots/screenshot-log.txt || true; adb shell cat /data/local/tmp/kaon-voice-mem.txt > app/build/e2e/voice-memory.txt || true; adb logcat -d -s KaonVoiceMem:I >> app/build/e2e/voice-memory.txt || true; echo "--- voice typing memory (VoiceModelOnDeviceTest) ---"; cat app/build/e2e/voice-memory.txt || true; echo "--- Kaon Bench cost on the emulator (BenchTimingTest) ---"; adb logcat -d -s KaonBench:I || true; if [ $status -ne 0 ]; then adb logcat -d > app/build/e2e/logcat.txt; adb shell dumpsys input_method > app/build/e2e/dumpsys-input-method.txt; fi; exit $status
+            tools/ci/direct_boot_e2e.sh "$(ls app/build/outputs/apk/debug/*.apk | head -1)" app/build/e2e/direct-boot
 
       - name: Upload test reports
         if: always()

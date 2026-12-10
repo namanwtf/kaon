@@ -208,6 +208,27 @@ class PrefControlsRenderTest {
         assertTrue(missing.isEmpty(), "the jump to these rows would find nothing: $missing")
     }
 
+    /** "Work before first unlock after a restart": on at first on the Privacy screen, and a click stores it. */
+    @Test
+    fun theBeforeUnlockSwitchIsOnAtFirstAndAClickStoresIt() {
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.PRIVACY, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_before_unlock)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.workBeforeUnlock, "the click is stored")
+        rule.onNode(row).assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.workBeforeUnlock)
+        // the help under it says what is kept before the unlock
+        rule.onAllNodesWithText(context.getString(io.github.namanwtf.kaon.R.string.ui_before_unlock_summary), substring = true).fetchSemanticsNodes().let {
+            assertTrue(it.isNotEmpty(), "the help text is shown")
+        }
+    }
+
     /** "Show numbers on the top row": off at first, a click stores it, and dimmed (not hidden) while the number row is on. */
     @Test
     fun theTopRowNumbersSwitchIsOffAtFirstAndDimmedWhileTheNumberRowIsOn() {

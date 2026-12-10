@@ -31,6 +31,9 @@ Checks, per APK:
     setup activity (which must not be exported), androidx start-up's provider (with the profile installer as its only
     initializer) and the profile install receiver, and nothing else (--debug adds the debug-only test and tooling
     activities of the debug build); no component of either APK has a foreground-service type;
+  * only the keyboard's input method service is android:directBootAware (it runs before the first unlock after a restart,
+    with nothing of the app's credential-encrypted storage, see docs/PRIVACY.md), and the application sets neither
+    directBootAware nor defaultToDeviceProtectedStorage;
   * every APK sets android:allowBackup="false";
   * no analytics / crash-reporting / ad SDK class names appear in the dex files;
   * no class of ours changes the clipboard or listens to it (setPrimaryClip, clearPrimaryClip, addPrimaryClipChangedListener,
@@ -226,6 +229,20 @@ def keyboard_problems(components, debug=False):
     for kind, name, attrs in components:
         if name.endswith(KEYBOARD_NOT_EXPORTED) and _is_true(attrs.get("exported", "false")):
             problems.append(f"{kind} must not be exported: {name}")
+    return problems
+
+
+def direct_boot_problems(components, app_attrs):
+    """Only the input method service may run before the first unlock after a restart (android:directBootAware): it opens
+    nothing of the app's credential-encrypted storage then, only a copy of its look and layout settings (docs/PRIVACY.md,
+    "Before the first unlock"). No other component may, and the app may not move its storage to device-protected storage."""
+    problems = []
+    for kind, name, attrs in components:
+        if _is_true(attrs.get("directBootAware", "false")) and not name.endswith(KEYBOARD_COMPONENTS["service"]):
+            problems.append(f"only the keyboard service may be directBootAware, not {kind} {name}")
+    for attr in ("directBootAware", "defaultToDeviceProtectedStorage"):
+        if _is_true(app_attrs.get(attr, "false")):
+            problems.append(f"android:{attr} must not be set on the application")
     return problems
 
 
@@ -621,6 +638,7 @@ def main():
         else:
             problems += keyboard_problems(components, debug=args.debug)
             problems += initializer_problems(initializers)
+            problems += direct_boot_problems(components, app_attrs)
         if args.updater:
             problems += cleartext_problems(app_attrs)
             problems += network_config_problems(aapt2, apk, app_attrs)

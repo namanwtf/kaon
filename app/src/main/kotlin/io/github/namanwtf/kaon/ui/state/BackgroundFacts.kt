@@ -71,6 +71,13 @@ object BackgroundFacts {
      */
     const val RUNTIME_RECEIVER_FILE = "app/src/main/kotlin/io/github/namanwtf/kaon/updates/ApkInstaller.kt"
 
+    /**
+     * The other one: the keyboard, while it runs before the first unlock after a restart, waits for the unlock
+     * (`ACTION_USER_UNLOCKED`, not exported: only Android sends it) to read the user's settings and words. Said in the
+     * keyboard's own sentence on the page.
+     */
+    const val UNLOCK_RECEIVER_FILE = "app/src/main/kotlin/io/github/namanwtf/kaon/ime/KaonInputMethodService.kt"
+
     /** The hosts the update check (and the speech model's one-time download) may talk to (see `HostPolicy.GITHUB` in the updater; the test compares them). */
     val updateHosts: List<String> = listOf("api.github.com", "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
 

@@ -20,6 +20,8 @@ is kept, how it is encrypted, and what that does and does not protect against.
 | A note that the data key did not open in a run (a random run id, nothing else) | `files/learned/vault.key.lost` | plain, holds no data |
 | Typing stats: whole-number totals (words typed, letters, emoji picked...) | `shared_prefs/kaon_stats.xml` | plain, on purpose (below) |
 | The language of each app (*Remember the language for each app*, off by default): an app's package name and a layout id, at most 200 apps | `shared_prefs/kaon_app_languages.xml` | plain, holds no typed text (below) |
+| The language you chose last and the one the keyboard opened by itself for an app: two layout ids, so that the copy below keeps your own choice | `shared_prefs/kaon_layout_chosen.xml` | plain, holds no typed text, written only after an unlock |
+| A copy of the look, layout and key feel settings only, for the keyboard before the first unlock after a restart (*Work before first unlock after a restart*, on by default) | device-protected storage: `/data/user_de/<user>/<package>/shared_prefs/kaon_before_unlock.xml` | plain, holds no typed text (see [Before the first unlock after a restart](#before-the-first-unlock-after-a-restart)) |
 
 **How you type** (*Learn how you type*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) is, per keyboard (layout, key arrangement
 and screen width), for each letter key: the average offset of your taps from the key's centre, their spread, and how many
@@ -117,6 +119,74 @@ Never kept as a personal detail:
     in groups split by single spaces, starting a word, that pass the IBAN check (ISO 13616, remainder 1 modulo 97), such as
     `Acct DE89 3704 0044 0532 0130 00`; and a value that is IBAN-shaped as a whole, checked or not;
   * runs of 12 or more digits, and tokens (20 or more letters and digits in a row that mix both, such as keys and hashes).
+
+## Before the first unlock after a restart
+
+After a restart, Android keeps the app's storage locked (credential-encrypted storage, CE) until the phone is unlocked once:
+nothing in the table above can be read then, by Kaon or anyone else. Up to 0.1.25 Kaon could not run at all before that
+first unlock, so Android showed another keyboard on the lock screen. Now the keyboard itself is *direct boot aware*: only
+the keyboard service, no other part of the app (the settings, the setup and the update check stay locked away), and
+`tools/privacy_check.py` fails the build if any other component, or the whole app, is marked so.
+
+**What is stored where the keyboard can read it before the unlock.** Android gives every app a second, small storage that is
+readable before the first unlock (device-protected storage, DE). Kaon keeps exactly one file there,
+`shared_prefs/kaon_before_unlock.xml`, holding a copy of these settings and nothing else:
+
+* the languages: `enabled_layouts`, `current_layout`;
+* the keys: `number_row`, `top_row_number_hints`, `key_height_percent`, `key_label_size`, `one_handed`, `one_handed_side`,
+  `big_screen_width`, `split_keyboard`, `split_repeat_middle`, `split_gap`;
+* the look: `theme_mode`, `dynamic_color`, `amoled_black`, `keyboard_theme`, `key_borders`, `key_corners`, `key_gap`,
+  `key_preview`;
+* how the keys feel and sound: `haptics_enabled`, `vibration_strength`, `key_sound`, `sound_volume`, and how long a key is
+  held for its popup, `long_press_delay_ms`;
+* and the switch itself, `work_before_unlock`.
+
+A setting you never changed is not written there (the keyboard uses its default). The language is the one you chose
+last: a language the keyboard opens by itself in an app (*Remember the language for each app*) is not copied. To tell the
+two apart, also after the keyboard has been restarted, the keyboard notes the language you chose last and the one it opened by
+itself, two layout ids, in normal storage (`shared_prefs/kaon_layout_chosen.xml`, written only after an unlock, and not part of
+the settings export). The photo theme is not: neither the photo nor even the name
+`photo` goes there, so with a photo theme the keyboard has its default look until the unlock. Never copied, in any version:
+learned words, corrections, how you type, personal details, your words and shortcuts, recent emoji, copied text, typing
+stats, the languages of apps, any other setting. The copy is made in the keyboard's settings code (`directboot/BeforeUnlock.kt`)
+from that fixed list, written only while the phone is unlocked (when a setting changes, and when the settings are read after
+an unlock), and only when it differs from what is there. It is not encrypted beyond Android's own device encryption, because
+it holds nothing typed. `android:allowBackup="false"` keeps it out of cloud and adb backups, and the data extraction rules
+leave it out of cloud backup and of a device-to-device transfer too (`device_sharedpref`, `kaon_before_unlock.xml`): a new
+phone makes its own copy from its own settings.
+
+**What the keyboard does before the unlock.** It types letters, numbers and symbols with the layouts, theme, key height and
+the other settings above. It suggests and corrects from the dictionaries inside the app only, and offers the flick words
+from them too. Everything typed then is treated as incognito, whatever the settings say: nothing is learned or counted, no
+learned word, personal detail, own word or shortcut is offered (none can be read), there is no clipboard chip, no autofill
+chip, no recent emoji, no remembered language per app, no voice typing (the speech model is in CE storage, and the voice
+add-on is not reached), no update check, no settings button and no toolbar (the settings cannot open before the unlock).
+Swipe typing is off until the unlock, because the guard that turns its native engine off after a crash keeps its record in CE
+storage. A password field, such as the lock screen's own, is never learned from, as always. All of this happens in memory:
+the keyboard reads the one file above and writes nothing anywhere.
+
+Every access of the app to its storage goes through one gate (`directboot/AppStorage.kt`). Before the unlock it refuses CE
+storage: in test and debug builds it throws, so a test that opens CE storage before the unlock fails; in a release build it
+logs the refusal and hands back an empty in-memory file or a folder that cannot be created, so a mistake can never crash the
+keyboard on the lock screen. A test also fails if any code opens a preference file or a folder of the app without the gate.
+
+**After the unlock.** When Android says the phone is unlocked (`ACTION_USER_UNLOCKED`), or the next time a field starts if
+that was missed, the keyboard builds itself again in full in place: it reads your real settings and learned words, and from
+then on it is the keyboard as you set it up. If it is on screen, it gets new keys at once and the field goes on; the word
+being typed stays in the field as typed. Nothing typed before the unlock is learned afterwards.
+
+**Turning it off.** Settings, Privacy, *Work before first unlock after a restart* (on by default). Off: the copy above is
+removed and the file holds only the switch, `work_before_unlock = false` (it has to be readable before the unlock to be
+obeyed). Before the first unlock Kaon's service still starts, reads only that switch, and, as soon as its plain keyboard is
+shown (it may be seen for a moment), hands the field to another keyboard
+you have turned on that can type (one with a keyboard subtype: never a voice-only or handwriting-only input method),
+preferring one that came with the phone, which is what Android itself did with 0.1.25. It asks once for as long as its process
+runs, which is usually until the unlock: if you pick Kaon again on the lock screen, it stays, unless Android has ended Kaon's
+process in between (it may end an idle keyboard), in which case the new process hands over once more. A change of keyboard before the first unlock is kept by Android in
+memory only, so after the unlock Kaon is your keyboard again, as with 0.1.25. One difference remains, and it cannot be
+avoided: Kaon's service now has to be direct boot aware to obey the switch at all, so if Kaon is the *only* keyboard turned
+on, it stays and shows its plain keyboard with every default (nothing read but the switch, nothing learned), so that a phone
+locked with a password can still be unlocked. With 0.1.25, Android turned on a keyboard of its own in that case.
 
 ## How it is encrypted
 
@@ -220,6 +290,8 @@ or force the data to wait in plain text. The cost is stated below.
 * **Root file browsing that copies files elsewhere**: the copy cannot be opened on another device or after the Keystore
   is reset.
 * **Before the first unlock after a restart**, Android's own file-based encryption keeps the app's storage locked as well.
+  The keyboard then reads only the copy of its look and layout settings described in
+  [Before the first unlock after a restart](#before-the-first-unlock-after-a-restart).
 
 ## What this does not protect against
 

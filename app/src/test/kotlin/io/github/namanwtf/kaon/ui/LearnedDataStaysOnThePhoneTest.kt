@@ -36,6 +36,8 @@ class LearnedDataStaysOnThePhoneTest {
             }
             assertTrue("file" to "${Vault.FOLDER}/" in excludes, "$section: $excludes")
             assertTrue("sharedpref" to "${EmojiStore.FILE_NAME}.xml" in excludes, "$section: $excludes")
+            // the copy of the look and layout settings for before the first unlock, in device-protected storage
+            assertTrue("device_sharedpref" to "${io.github.namanwtf.kaon.directboot.BeforeUnlock.FILE_NAME}.xml" in excludes, "$section: $excludes")
             val includes = (parts.item(0) as Element).getElementsByTagName("include")
             assertEquals(0, includes.length, "$section: nothing is added back")
         }
