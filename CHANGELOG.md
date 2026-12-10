@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.1.27
+
+Kaon now works on the lock screen right after a restart, and short swiped words are read right a little more often.
+Everything that worked in 0.1.26 still works, each change has a switch, and nothing is sent anywhere. As before, nothing
+here has been tried on a real phone yet; it is checked by unit tests, by the emulators in CI, and by typing tests on a
+computer.
+
+### New
+
+- **Kaon on the lock screen before the first unlock after a restart.** Up to 0.1.26 Android put another keyboard there,
+  because everything Kaon reads is locked until you unlock once. Now Kaon types your password there with your own
+  layouts, theme, key height, letter size, number row, one-handed and split settings, vibration, key sound and long-press
+  delay.
+  - Only those look-and-feel settings are kept in a small file the phone can read before the unlock. Learned words,
+    personal details, own words and shortcuts, copied text, recent emoji and stats never go there. The file is left out of
+    backups and phone-to-phone transfers.
+  - Before the unlock nothing you type is learned or counted, suggestions come only from the dictionaries inside the app,
+    and swipe, voice, the toolbar, settings, clipboard and autofill chips are off. Nothing is written anywhere.
+  - After the unlock the keyboard becomes the full Kaon in place, without a restart, and the field you are in carries on.
+  - Checked on an emulator with a password and a restart: Kaon is on the lock screen, the typed password unlocks the
+    phone, nothing crashes, and nothing locked is touched.
+
+### Changed
+
+- **Short swipes** ("is", "us", "on", "of") are matched more loosely by their shape, as fingers overshoot short words. On
+  people's real swipes (an English test set of 16 719): two-letter words 88.9 to 89.3 % right, all words 89.3 to 89.4 %;
+  3-letter and longer words unchanged. Not slower.
+
+### New settings
+
+- Privacy › "Work before first unlock after a restart" (on). Off: nothing but this switch is kept in the readable file.
+  Before the first unlock Kaon still starts, reads only the switch and hands over to another keyboard you have turned on
+  (its own plain keyboard may show for a moment first), and it is your keyboard again after the unlock, as before.
+  One difference from 0.1.26 can't be avoided: if Kaon is your only keyboard, it stays on the lock screen with plain
+  defaults so you can still unlock, where 0.1.26 had Android bring its own keyboard.
+- Gestures and swipe › "Better short words" (on), under "Sharper swipe matching". Off: swipes are matched exactly as in
+  0.1.26.
+
+### Known limits
+
+- Lock screens of other phone makers (Samsung, newer Pixels), a voice or handwriting keyboard as the other keyboard, and
+  whether vibration and key sound apply on the lock screen still need a real phone.
+- With the switch off, the hand-over happens once per run of Kaon: if Android ends Kaon before the unlock and you pick it
+  again, it hands over once more.
+- Only English has real swipes to measure with; other languages' short words were checked on computer-drawn swipes, where
+  they are within half a point.
+
 ## 0.1.26
 
 Swiped words get their apostrophes back, and the keyboard can float over the app. Everything that worked in 0.1.25 still
