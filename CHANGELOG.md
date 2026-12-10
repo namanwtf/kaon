@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.1.26
+
+Swiped words get their apostrophes back, and the keyboard can float over the app. Everything that worked in 0.1.25 still
+works, each change has a switch, and nothing is sent anywhere. As before, nothing here has been tried on a real phone yet;
+it is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
+
+### Fixed
+
+- **A swiped "im", "dont" or "thats" goes in as "I'm", "don't" or "that's"**, the same words that are fixed when typed in
+  0.1.25. The word as you swiped it is next on the bar, so one tap keeps it.
+  - A swiped "its", "were" or "well" stays as swiped, with "it's", "we're" or "we'll" next on the bar.
+  - Where a typed word is not fixed, a swiped one is not either: glued to the text before it ("x/im"), after code-like text
+    with Careful on, or continuing a word.
+  - If you pick the plain word on the bar and keep it, it is not changed that way again; picking it and then swapping back
+    or deleting it remembers nothing.
+  - Your own corrections and chat shorthand still apply to a fixed word as they do when typing; every other swiped word comes
+    back exactly as before.
+  - The first swipe while a dictionary is still loading is not fixed.
+
+### New
+
+- **Floating keyboard** (off): the keyboard leaves the bottom edge and becomes a smaller panel over the app, which keeps the
+  whole screen; a tap beside the panel reaches the app.
+  - Drag the bar on top to move it; drag its corner to change the width and the key height. It never goes under the status
+    bar, the navigation bar or a camera cutout.
+  - Position and size are kept for portrait and landscape separately, and survive a rotation, a fold or a smaller window.
+  - The dock button, the toolbar's Float button (add it under "Toolbar buttons"; it is not added for you) or the switch puts
+    the docked keyboard back exactly as it was.
+  - While floating, split, one-handed and the big-screen widths are set aside, untouched, and come back when docked. The
+    toolbar's One-handed button is dimmed then.
+  - Typing, swipe, gestures, the suggestion bar, emoji, clipboard, editing and voice work as docked. TalkBack describes the
+    dock button, the grip and the corner, and says where the keyboard moved.
+- **Suggestion bar buttons** that used to run off the screen on a narrow keyboard now shrink to fit; rows that fit look as
+  before.
+
+### New settings
+
+- Typing › "Also for swiped words" (on), under "Fix missing apostrophes". Off: swiped words as in 0.1.25.
+- Appearance › Size › "Floating keyboard" (off). Off: the docked keyboard of 0.1.25. While on, "Reset position and size"
+  forgets where you left it. Not in the settings file (it belongs to a screen).
+
+### Known limits
+
+- How the floating keyboard feels and where it is best placed still needs a real phone, as does the feel of the swipe fixes.
+
 ## 0.1.25
 
 Missing apostrophes are put back, autofill suggestions come to the bar, and the small digits on the top row are gone.
