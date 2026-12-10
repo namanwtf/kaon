@@ -249,7 +249,8 @@ The message says how many settings were restored and how many entries of the fil
   exported). What is copied, what runs and what does not, and the switch to the full keyboard on unlock:
   [PRIVACY.md](PRIVACY.md#before-the-first-unlock-after-a-restart).
 - Off: the copy is deleted and the file keeps only `work_before_unlock = false`, which must be readable before the unlock for
-  the keyboard to obey it. Before the first unlock the keyboard then asks Android to switch to another enabled keyboard,
+  the keyboard to obey it. Before the first unlock the keyboard then asks Android, right after its own plain keyboard is
+  shown (Android shows the new keyboard in its place only for a switch made while one is shown), to switch to another enabled keyboard,
   that can type (a non-auxiliary keyboard subtype, or no subtypes), preferring one that came with the phone
   (`InputMethodService.switchInputMethod`), once per process (`KaonInputMethodService.steppedAside`), usually once until
   the unlock, but again if Android ended Kaon's idle process and the user picked Kaon once more; Android keeps a switch made before the

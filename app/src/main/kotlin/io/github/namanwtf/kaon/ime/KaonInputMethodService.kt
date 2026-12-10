@@ -415,7 +415,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * the unlock Kaon is the keyboard again, as with 0.1.25. Asked once per process ([steppedAside]): if the user brings Kaon
      * back before the unlock, it stays, unless Android ended the process in between (then the new one asks again). With no other keyboard that can type, Kaon stays and
      * shows its plain keyboard with every default (nothing read but the switch itself, nothing learned): a phone locked with a
-     * password must keep a keyboard to unlock it.
+     * password must keep a keyboard to unlock it. Called once Kaon's keyboard is shown (so Android shows the other one in its
+     * place): the plain keyboard may be seen for a moment first.
      */
     private fun stepAside() {
         if (!steppingAside || steppedAside) return
@@ -566,14 +567,16 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         super.onStartInput(attribute, restarting)
         // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
-        // "Work before first unlock" off: another keyboard takes the field before the keyboard is even shown
-        if (steppingAside) stepAside()
+        // ("Work before first unlock" off: the hand-over waits for the keyboard to be shown, see onStartInputView)
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
-        if (steppingAside) stepAside()
+        // "Work before first unlock" off: another keyboard takes the field once this one is on screen, right after this start.
+        // Android shows the new keyboard in its place only when the switch is made while a keyboard is shown (as with the
+        // keyboard picker); a switch made in onStartInput, before the show, left the field with no keyboard on screen.
+        if (steppingAside && !steppedAside) mainHandler.post { if (!destroyed && steppingAside) stepAside() }
         mainHandler.removeCallbacks(releaseEmoji)
         val freshInfo = info == null || info !== lastEditorInfo
         lastEditorInfo = info

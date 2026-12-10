@@ -317,6 +317,30 @@ class DirectBootServiceTest {
     // ---- "Work before first unlock after a restart" off ----
 
     @Test
+    fun offTheHandOverWaitsUntilTheKeyboardIsShownSoTheOtherOneIsShownInItsPlace() {
+        KaonPrefs.from(app).workBeforeUnlock = false
+        idle()
+        enabledKeyboards(
+            ime(app.packageName, KaonInputMethodService::class.java.name, system = false),
+            ime("com.phone.keyboard", "com.phone.keyboard.LatinIme", system = true),
+        )
+        locked(true)
+        startService()
+        val asked = mutableListOf<String>()
+        service.switchKeyboard = { asked += it }
+        // a field is focused but no keyboard is shown yet (Android would not show the other keyboard for a switch made now)
+        val info = EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT; fieldId = 1; packageName = "com.android.systemui" }
+        service.onStartInput(info, false)
+        idle()
+        assertEquals(emptyList(), asked, "not before the keyboard is shown")
+        // the keyboard is shown: right after, the other keyboard takes its place
+        service.onStartInputView(info, false)
+        assertEquals(emptyList(), asked, "not in the middle of the start")
+        idle()
+        assertEquals(listOf("com.phone.keyboard/.LatinIme"), asked)
+    }
+
+    @Test
     fun offItHandsTheFieldToAnotherKeyboardPreferringTheSystemsOwn() {
         KaonPrefs.from(app).workBeforeUnlock = false
         idle()

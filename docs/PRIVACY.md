@@ -177,7 +177,8 @@ being typed stays in the field as typed. Nothing typed before the unlock is lear
 
 **Turning it off.** Settings, Privacy, *Work before first unlock after a restart* (on by default). Off: the copy above is
 removed and the file holds only the switch, `work_before_unlock = false` (it has to be readable before the unlock to be
-obeyed). Before the first unlock Kaon's service still starts, reads only that switch, and hands the field to another keyboard
+obeyed). Before the first unlock Kaon's service still starts, reads only that switch, and, as soon as its plain keyboard is
+shown (it may be seen for a moment), hands the field to another keyboard
 you have turned on that can type (one with a keyboard subtype: never a voice-only or handwriting-only input method),
 preferring one that came with the phone, which is what Android itself did with 0.1.25. It asks once for as long as its process
 runs, which is usually until the unlock: if you pick Kaon again on the lock screen, it stays, unless Android has ended Kaon's
