@@ -146,8 +146,9 @@ against reality:
   changing or watching the clipboard, notifications, accessibility, boot, own services, analytics); the clipboard is read in one file
   only, `app/.../ime/ClipboardChip.kt` (by path), which asks how old the clip is before it reads the text, and the keyboard calls it
   in one place, when an input view starts for a new field (the copied-text chip, "Show recently copied text" in Privacy; `tools/privacy_check.py`
-  also fails an APK whose own classes change or watch the clipboard); the only receiver registered while running is the one
-  waiting for an install result (`app/.../updates/ApkInstaller.kt`, by path); (that the keyboard has no network code is pinned by `NetworkIsolationTest` in `:updater` and by `tools/privacy_check.py`);
+  also fails an APK whose own classes change or watch the clipboard); the only receivers registered while running are the one
+  waiting for an install result (`app/.../updates/ApkInstaller.kt`, by path) and the keyboard's wait for the first unlock after a
+  restart (`app/.../ime/KaonInputMethodService.kt`: `ACTION_USER_UNLOCKED` only, not exported); (that the keyboard has no network code is pinned by `NetworkIsolationTest` in `:updater` and by `tools/privacy_check.py`);
 - the Kaon Voice add-on asks for the microphone and nothing else; learned words are in `files/learned`.
 
 If you add a feature that does any of those things, a test fails on purpose: change the feature, or change the page and the fact
@@ -182,7 +183,8 @@ rotation, fold or unfold, and the file is read again on yes), then applies it in
   after the restore (the file's, or the default when the file has none): otherwise the keyboard opens in the first of them,
   and the message says so;
 - a setting the file does not mention goes back to its default, so the keyboard is as it was when the file was saved, except
-  the privacy switches (`SettingsBackup.KEEP_WHEN_MISSING`: Never learn, the four Learn switches and Show recently copied text),
+  the privacy switches (`SettingsBackup.KEEP_WHEN_MISSING`: Never learn, the four Learn switches, Show recently copied text and Work before
+  first unlock after a restart),
   which stay as they are: a file can set them but never loosens them by leaving them out;
 - the toolbar's buttons (`toolbar_items`): the buttons this version has, in the file's order (an empty value is an empty
   toolbar). A version 1 file that has `toolbar_button` (on, or off after being on) and no `toolbar_items` gets Emoji, then
@@ -233,3 +235,24 @@ The message says how many settings were restored and how many entries of the fil
   (`PreferenceCompatibilityTest`). Tested by `TopRowDigitHintsTest` (every letters layout draws no digit by default and every
   digit in its corner when on; swipe down and long press still type the digit), `KeyTextRenderTest`, `LabelSizeTest`,
   `PrefControlsRenderTest`, `SettingsRegistryTest`, `SettingsIndexTest`, and on a device by `NewDefaultsTest`.
+
+## Working before the first unlock after a restart
+
+| Setting | Screen | Key | Default | Off / 0.1.25 |
+|---|---|---|---|---|
+| Work before first unlock after a restart | Privacy, under Show recently copied text (`privacy.before_unlock`) | `work_before_unlock` | on | off: nothing is kept for before the unlock, and until the first unlock Kaon hands each field to another keyboard that is turned on, as Android did while 0.1.25 could not run then |
+
+- On: the keyboard service is direct boot aware and works on the lock screen before the first unlock with the user's
+  layouts and look, from a copy of those settings only, kept in device-protected storage (`kaon_before_unlock.xml`); nothing
+  typed then is learned. What is copied, what runs and what does not, and the switch to the full keyboard on unlock:
+  [PRIVACY.md](PRIVACY.md#before-the-first-unlock-after-a-restart).
+- Off: the copy is deleted and the file keeps only `work_before_unlock = false`, which must be readable before the unlock for
+  the keyboard to obey it. Before the first unlock the keyboard then asks Android to switch to another enabled keyboard,
+  preferring one that came with the phone (`InputMethodService.switchInputMethod`); Android keeps a switch made before the
+  first unlock in memory only, so after the unlock Kaon is the keyboard again, as with 0.1.25. 0.1.25 itself was simply not
+  direct boot aware, and a service cannot change that while it runs, so this is the closest the same app can come: the one
+  difference is a phone where Kaon is the only keyboard turned on, where Kaon stays (with every default, nothing read or
+  learned) instead of Android turning on a keyboard of its own, so the phone can still be unlocked.
+- A privacy switch: a settings file that leaves it out does not change it (`SettingsBackup.KEEP_WHEN_MISSING`). A new key
+  with nothing to migrate (`PreferenceCompatibilityTest`). Tested by `DirectBootServiceTest`, `BeforeUnlockTest`,
+  `AppStorageTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.

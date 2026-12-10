@@ -81,7 +81,7 @@ class MicPermissionAsk(private val store: Store, private val clock: () -> Long) 
             set(value) { prefs.edit().putBoolean(BLOCKED, value).apply() }
 
         companion object {
-            fun of(context: Context) = PrefsStore((context.applicationContext ?: context).getSharedPreferences(FILE, Context.MODE_PRIVATE))
+            fun of(context: Context) = PrefsStore(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, FILE))
         }
     }
 

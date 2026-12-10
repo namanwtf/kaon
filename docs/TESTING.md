@@ -31,6 +31,18 @@ The same run takes pictures of the keyboard and the settings app (see "Screensho
 When something fails, the job uploads `e2e-reports` (the HTML and XML test results, the emulator's logcat and
 `dumpsys input_method`), pass or fail.
 
+After those tests the same job runs `tools/ci/direct_boot_e2e.sh`, the keyboard before the first unlock after a restart
+([PRIVACY.md](PRIVACY.md#before-the-first-unlock-after-a-restart)): it installs the debug APK, selects Kaon, writes a few
+settings, sets a lock screen password and restarts the emulator twice. With *Work before first unlock after a restart* on, the
+copy in device-protected storage must hold only look and layout keys (the list is the one `BeforeUnlockTest` checks against
+`BeforeUnlock.COPIED`), the user must still be locked after the restart, Kaon must be the keyboard shown on the lock screen's
+password box with its process running, nothing may crash or ask for credential-encrypted storage (`KaonStorage` in the log; the
+debug build throws on it), the password then unlocks the phone with the same Kaon process going on, and Kaon types in an app
+afterwards. Off, the copy must hold only the switch, another keyboard must be the one on the lock screen, and Kaon must be the
+keyboard again after the unlock. Its logs, the copies and pictures of the lock screen are in `e2e-reports` (`direct-boot`).
+The password is typed with key events, not on Kaon's keys: the typing itself before the unlock is covered by
+`DirectBootServiceTest` (Robolectric, the user locked with `ShadowUserManager.setUserUnlocked(false)`).
+
 Locally you need an emulator or a spare device (the tests switch the device's keyboard to Kaon and put it back afterwards,
 and clear Kaon's own settings):
 

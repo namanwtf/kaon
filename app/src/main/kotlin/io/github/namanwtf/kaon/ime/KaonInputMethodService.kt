@@ -92,6 +92,8 @@ import io.github.namanwtf.kaon.settings.KaonPrefs
 import io.github.namanwtf.kaon.stats.TypingStats
 import io.github.namanwtf.kaon.swipe.SwipeContextPrior
 import io.github.namanwtf.kaon.vault.Vault
+import io.github.namanwtf.kaon.directboot.AppStorage
+import io.github.namanwtf.kaon.directboot.BeforeUnlock
 import io.github.namanwtf.kaon.voiceclient.VoiceClient
 import java.io.File
 
@@ -99,11 +101,24 @@ import java.io.File
 object SuggestionProviders {
     @Volatile
     var factory: (Context) -> SuggestionProvider = { KaonPrediction.suggestionProvider(it) }
+
+    /** The keyboard's before the first unlock after a restart: the dictionaries in the APK only, nothing learned (tests may replace it). */
+    @Volatile
+    var beforeUnlock: (Context) -> SuggestionProvider = { KaonPrediction.suggestionProviderBeforeUnlock(it) }
 }
 
 /**
  * Kaon's input method. Owns the keyboard view and suggestion strip, reads the field's [EditorInfo], and wires key presses
  * into [InputLogic]. All typing behaviour lives in [InputLogic]; all drawing in [KeyboardView].
+ *
+ * It is `directBootAware`: it also runs before the first unlock after a restart (the lock screen's password field, apps that
+ * run before the unlock), when the app's credential-encrypted storage cannot be read. It is then built for that ([build],
+ * [beforeUnlock]): its settings are the copy of the look and layout settings in device-protected storage (in memory, see
+ * [BeforeUnlock]), the suggestions come from the dictionaries in the APK only, everything typed is incognito, and no store of
+ * learned or personal data, no stats, no voice typing, no copied text and no settings screen is opened: nothing of the app's
+ * own storage but that one copy ([AppStorage]). When the phone is unlocked ([Intent.ACTION_USER_UNLOCKED], or found unlocked
+ * when a field starts) it is built again in full ([becomeUnlocked]), in place. With "Work before first unlock after a restart"
+ * off it hands the field to another keyboard before the unlock instead ([stepAside]). docs/PRIVACY.md, "Before the first unlock".
  */
 class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogic.Listener {
 
@@ -136,12 +151,37 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     internal var theme: KeyboardTheme? = null
         private set
 
-    /** Learned email addresses, phone numbers and addresses (see [PersonalChips]); [personalShown]: they are on the strip now. */
-    private lateinit var personal: PersonalChips
+    /**
+     * Learned email addresses, phone numbers and addresses (see [PersonalChips]); [personalShown]: they are on the strip now.
+     * Null before the first unlock (nothing personal is read or learned then), and so is [personalStore].
+     */
+    private var personal: PersonalChips? = null
+    private var personalStore: io.github.namanwtf.kaon.personal.PersonalDetailsStore? = null
     private var personalShown = false
 
     /** Asks for the bar again when the user's own words and shortcuts are read or changed (removed when the service ends). */
     private var ownReady: Runnable? = null
+
+    /** The user's own words and shortcuts, and the model of how they type: null before the first unlock (never opened then). */
+    private var ownStore: io.github.namanwtf.kaon.shortcuts.OwnWordsStore? = null
+    private var touchStore: TouchModelStore? = null
+
+    /**
+     * Built for before the first unlock after a restart (see the class comment): nothing of the app's storage is opened but
+     * the copy of the look and layout settings. False once the phone is unlocked (the keyboard is then built again in full).
+     */
+    internal var beforeUnlock = false
+        private set
+
+    /**
+     * Before the first unlock with "Work before first unlock after a restart" off: the keyboard hands each field to another
+     * keyboard that works then (see [stepAside]); its own settings are then every default, nothing is copied.
+     */
+    internal var steppingAside = false
+        private set
+
+    /** Told when the phone is unlocked, while the keyboard is built for before it ([watchUnlock]). */
+    private var unlockWatch: android.content.BroadcastReceiver? = null
 
     /** The autofill chips on the bar (Android 11+, see [InlineAutofill]); the strip is shown while they are. */
     internal val autofill by lazy { InlineAutofill(this) { updateStrip() } }
@@ -164,18 +204,39 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onCreate() {
         super.onCreate()
-        prefs = KaonPrefs.from(this)
-        prefs.migrate() // settings stored by an older version, brought up to date once
+        mainHandler = Handler(Looper.getMainLooper())
+        build()
+    }
+
+    /**
+     * Makes everything the keyboard needs: in full once the phone has been unlocked since it started, otherwise for before the
+     * first unlock (see the class comment), when nothing below may open the app's credential-encrypted storage ([AppStorage]).
+     */
+    private fun build() {
+        beforeUnlock = !AppStorage.isUnlocked(this)
+        val locked = beforeUnlock
+        if (locked) {
+            // the look and layout the user chose (the copy in device-protected storage), in memory; with the switch off, every default
+            val allowed = BeforeUnlock.allowed(this)
+            steppingAside = !allowed
+            prefs = KaonPrefs(BeforeUnlock.settingsBeforeUnlock(this, withCopy = allowed))
+            watchUnlock()
+        } else {
+            steppingAside = false
+            prefs = KaonPrefs.from(this)
+            prefs.migrate() // settings stored by an older version, brought up to date once
+        }
         repo = LayoutRepository(AssetLayoutSource(assets))
         session = KeyboardSession(repo)
         session.setLanguage(prefs.currentLayout)
-        provider = SafeSuggestionProvider(SuggestionProviders.factory(this))
+        provider = SafeSuggestionProvider(if (locked) SuggestionProviders.beforeUnlock(this) else SuggestionProviders.factory(this))
         logic = InputLogic(provider, this)
-        stats = TypingStats.get(this)
-        logic.stats = stats
-        logic.flickPredictor = SafeFlickPredictor(FlickPredictors.factory(this)).also { f -> f.setLanguageHint { provider.currentLanguage() } }
-        val main = Handler(Looper.getMainLooper())
-        mainHandler = main
+        // before the unlock nothing is counted (the totals are in credential-encrypted storage, and nothing typed then is kept)
+        stats = if (locked) TypingStats(io.github.namanwtf.kaon.stats.MemoryStatsStore()) else TypingStats.get(this)
+        if (!locked) logic.stats = stats
+        val flicks = if (locked) FlickPredictors.beforeUnlock(this) else FlickPredictors.factory(this)
+        logic.flickPredictor = SafeFlickPredictor(flicks).also { f -> f.setLanguageHint { provider.currentLanguage() } }
+        val main = mainHandler
         // the dictionary and the learned words are read on a background thread: when they are in, ask for suggestions again
         val askAgain = Runnable { main.post { if (inputViewStarted) logic.refresh() } }
         // the languages typed at once are known for sure once their dictionaries are in: the space bar changes only if they differ
@@ -190,39 +251,64 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         (provider as? ReadyNotifier)?.setReadyListener(providerReady)
         (logic.flickPredictor as? ReadyNotifier)?.setReadyListener(askAgain)
-        Vault.warmUp(this) // the learned-data key, unwrapped on a background thread: nothing on the main thread waits for it
-        personal = PersonalChips(KaonPrediction.personalDetails(this).also { it.onReady = askAgain })
-        personal.enabled = prefs.learnPersonal
-        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
-        personal.locked = { keyguard != null && (keyguard.isKeyguardLocked || keyguard.isDeviceLocked) } // nothing learned or offered
-        logic.personal = personal
-        // the user's own text shortcuts (Settings, "Your words and shortcuts"): read in the background, offered on the bar
-        val own = KaonPrediction.ownWords(this)
-        logic.shortcuts = ShortcutOffers { own.now() }.also { it.locked = personal.locked } // nor over the lock screen
-        own.listeners += askAgain
-        ownReady = askAgain
+        if (!locked) {
+            Vault.warmUp(this) // the learned-data key, unwrapped on a background thread: nothing on the main thread waits for it
+            val details = KaonPrediction.personalDetails(this).also { it.onReady = askAgain }
+            personalStore = details
+            val chips = PersonalChips(details)
+            chips.enabled = prefs.learnPersonal
+            val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager
+            chips.locked = { keyguard != null && (keyguard.isKeyguardLocked || keyguard.isDeviceLocked) } // nothing learned or offered
+            personal = chips
+            logic.personal = chips
+            // the user's own text shortcuts (Settings, "Your words and shortcuts"): read in the background, offered on the bar
+            val own = KaonPrediction.ownWords(this)
+            ownStore = own
+            logic.shortcuts = ShortcutOffers { own.now() }.also { it.locked = chips.locked } // nor over the lock screen
+            own.listeners += askAgain
+            ownReady = askAgain
+        } else {
+            // before the unlock: no personal details, no own words or shortcuts (they could not be read, and nothing is learned)
+            personal = null
+            personalStore = null
+            ownStore = null
+            ownReady = null
+        }
         val timer = HandlerTimer(main)
         swipe = SwipeTypingController(
-            KaonPrediction.swipeWordSource(this), deliver = { main.post(it) }, timer = timer, guard = NeuralGuards.get(this),
+            if (locked) KaonPrediction.swipeWordSourceBeforeUnlock(this) else KaonPrediction.swipeWordSource(this),
+            deliver = { main.post(it) }, timer = timer, guard = if (locked) NoNeuralBeforeUnlock else NeuralGuards.get(this),
         )
         swipe.output = SwipeTypingController.Output { closeToolbarForTyping(); logic.onSwipeWords(it) }
         swipe.preview = { keyboardView?.showSwipePreview(it) }
         val swipeContext = SwipeContextSource(
-            KaonPrediction.dictionaries(this), KaonPrediction.learnedData(this), nextWordData = { prefs.nextWordLanguageData },
+            KaonPrediction.dictionaries(this), if (locked) null else KaonPrediction.learnedData(this), nextWordData = { prefs.nextWordLanguageData },
             params = { if (prefs.swipeSharper) SwipeContextPrior.Params.SHARPER else SwipeContextPrior.Params() },
         )
         swipe.priorSource = { lang -> swipeContext.priorFor(lang, logic.swipeContextWord()) }
         voice = VoiceClient(this)
-        // voice typing: built in (the downloaded model), or the older add-on when the user chose it for now; nothing loads until a tap
-        dictation = DictationController(KeyboardVoiceEngine.forKeyboard(this, voice, main) { prefs.voiceUseAddon }, ServiceDictationHost(), timer)
+        // voice typing: built in (the downloaded model), or the older add-on when the user chose it for now; nothing loads until a tap.
+        // Before the unlock there is none: the speech model is in credential-encrypted storage, and the setup cannot open.
+        val engine = if (locked) NoVoiceBeforeUnlock else KeyboardVoiceEngine.forKeyboard(this, voice, main) { prefs.voiceUseAddon }
+        dictation = DictationController(engine, ServiceDictationHost(), timer)
         val emojiRepo = EmojiRepository(
-            AssetEmojiSource(assets), File(cacheDir, "emoji_support.bin"), EmojiHooks.executor(), { main.post(it) }, EmojiHooks.probe(),
+            // which emoji the phone can draw is cached in credential-encrypted storage: before the unlock it is worked out in memory
+            AssetEmojiSource(assets), if (locked) null else File(AppStorage.cacheDir(this), "emoji_support.bin"), EmojiHooks.executor(),
+            { main.post(it) }, EmojiHooks.probe(),
             { Triple(Build.VERSION.SDK_INT, Build.FINGERPRINT, EmojiSupport.fontStamp()) },
         )
-        emoji = EmojiController(emojiRepo, EmojiStore.from(this), EmojiHost())
+        // the recent emoji: none before the unlock, and none kept (nothing typed then is remembered)
+        val emojiStore = if (locked) EmojiStore(io.github.namanwtf.kaon.directboot.MemoryPreferences()) else EmojiStore.from(this)
+        emoji = EmojiController(emojiRepo, emojiStore, EmojiHost())
         editing = EditingTools(this, logic, prefs, EditingHost())
-        val touchStore = TouchModelStore.get(this).also { it.load() }
-        touch = TouchKeys(touchStore.model, ready = { touchStore.loaded }, onLearned = touchStore::changed)
+        if (locked) {
+            touchStore = null
+            touch = TouchKeys(io.github.namanwtf.kaon.keyboard.touch.TouchModel()) // the keyboard's own key detection, nothing learned
+        } else {
+            val store = TouchModelStore.get(this).also { it.load() }
+            touchStore = store
+            touch = TouchKeys(store.model, ready = { store.loaded }, onLearned = store::changed)
+        }
         // where the letters of the word being typed were tapped, for spatial auto-correct (memory only, one word at a time)
         WordTaps().also { touch.wordTaps = it; logic.wordTaps = it }
         prefs.addListener(prefListener)
@@ -230,21 +316,111 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (chipsDeclared) chipThemeCache = SystemPalette.resolve(this, prefs)
     }
 
-    override fun onDestroy() {
+    /** Lets go of what [build] made (the service ends, or is built again after the unlock). Opens no store that was not open. */
+    private fun teardown() {
         mainHandler.removeCallbacks(undoTick)
         mainHandler.removeCallbacks(releaseEmoji)
         mainHandler.removeCallbacks(cancelHeldKeys)
         emoji.release()
         prefs.removeListener(prefListener)
-        ownReady?.let { KaonPrediction.ownWords(this).listeners.remove(it) }
+        ownReady?.let { r -> ownStore?.listeners?.remove(r) }
+        ownReady = null
         mainHandler.removeCallbacks(applyRunnable)
         dictation.release()
         swipe.release()
         provider.release()
-        KaonPrediction.personalDetails(this).release()
+        personalStore?.release()
         logic.releaseFlickWords()
+        unwatchUnlock()
         stats.flush() // last, and it never throws: nothing above can be skipped because of it
+    }
+
+    override fun onDestroy() {
+        teardown()
         super.onDestroy()
+    }
+
+    // ---- before the first unlock after a restart ----
+
+    /** Listens for the unlock while the keyboard is built for before it (a broadcast only registered receivers get). */
+    private fun watchUnlock() {
+        if (unlockWatch != null) return
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action == Intent.ACTION_USER_UNLOCKED) mainHandler.post { becomeUnlocked() }
+            }
+        }
+        swallow {
+            androidx.core.content.ContextCompat.registerReceiver(
+                this, receiver, android.content.IntentFilter(Intent.ACTION_USER_UNLOCKED), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            unlockWatch = receiver
+        }
+    }
+
+    private fun unwatchUnlock() {
+        val receiver = unlockWatch ?: return
+        unlockWatch = null
+        swallow { unregisterReceiver(receiver) }
+    }
+
+    /**
+     * The phone has been unlocked since the keyboard was built for before the unlock: it is built again in full (the settings,
+     * the learned words, everything), in place. A keyboard on screen gets new views at once and the field it is in starts again
+     * on them; what was being typed is kept in the field (its composing word is committed first). [restart] false: the field is
+     * being started anyway (called from its start). Nothing happens if the phone is still locked or the keyboard is already the
+     * full one. Main thread.
+     */
+    internal fun becomeUnlocked(restart: Boolean = true) {
+        if (!beforeUnlock || !AppStorage.isUnlocked(this)) return
+        val field = if (restart && inputViewStarted) lastEditorInfo else null
+        if (inputViewStarted) {
+            logic.finishInput() // the word being typed stays in the field as it is
+            inputViewStarted = false
+        }
+        keyboardView?.cancelTouches()
+        teardown()
+        build()
+        if (container != null) swallow { setInputView(onCreateInputView()) }
+        if (field != null) onStartInputView(field, false)
+    }
+
+    /** The phone was unlocked without the broadcast being seen (or before it came): checked whenever a field starts. */
+    private fun unlockedMeanwhile(): Boolean = beforeUnlock && AppStorage.isUnlocked(this)
+
+    /** Tells Android which keyboard to switch to (a test replaces it). */
+    internal var switchKeyboard: (String) -> Unit = { id ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            switchInputMethod(id)
+        } else {
+            val token = window?.window?.attributes?.token
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            @Suppress("DEPRECATION")
+            if (token != null) imm?.setInputMethod(token, id)
+        }
+    }
+
+    /** A keyboard was handed the field by [stepAside] in this run (the hand-over is asked for once per run of the service). */
+    private var steppedAside = false
+
+    /**
+     * "Work before first unlock after a restart" is off and the phone has not been unlocked since it started: hands the field to
+     * another enabled keyboard that works before the unlock, preferring one that came with the phone, as Android itself did
+     * while Kaon could not run then (0.1.25). Android keeps a change of keyboard made before the first unlock in memory only, so
+     * after the unlock Kaon is the keyboard again, as with 0.1.25. With no other such keyboard, Kaon stays and shows its plain
+     * keyboard with every default (nothing read but the switch itself, nothing learned): a phone locked with a password must
+     * keep a keyboard to unlock it.
+     */
+    private fun stepAside() {
+        if (!steppingAside || steppedAside) return
+        steppedAside = true
+        swallow {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager ?: return@swallow
+            val other = imm.enabledInputMethodList.filter { it.packageName != packageName }
+                .sortedByDescending { (it.serviceInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 }
+                .firstOrNull() ?: return@swallow
+            switchKeyboard(other.id)
+        }
     }
 
     override fun onEvaluateFullscreenMode(): Boolean = false
@@ -382,8 +558,18 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      */
     private var lastEditorInfo: EditorInfo? = null
 
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
+        if (unlockedMeanwhile()) becomeUnlocked(restart = false)
+        // "Work before first unlock" off: another keyboard takes the field before the keyboard is even shown
+        if (steppingAside) stepAside()
+    }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        if (unlockedMeanwhile()) becomeUnlocked(restart = false)
+        if (steppingAside) stepAside()
         mainHandler.removeCallbacks(releaseEmoji)
         val freshInfo = info == null || info !== lastEditorInfo
         lastEditorInfo = info
@@ -430,11 +616,14 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         }
         session.startField(profile.layer, profile.variant, keepPage = restart)
         applyLanguageToLogic()
-        personal.nextVisit = info // a value is counted once per visit of a field
+        personal?.nextVisit = info // a value is counted once per visit of a field
         // learned data that could not be opened when the keyboard started: warm the key up again (nothing if it is ready, being
-        // readied, or in its pause after a failure) and, once it is ready, read the held languages again in the background
-        Vault.warmUp(this)
-        KaonPrediction.learnedData(this).retryHeld()
+        // readied, or in its pause after a failure) and, once it is ready, read the held languages again in the background.
+        // Before the first unlock there is no learned data at all.
+        if (!beforeUnlock) {
+            Vault.warmUp(this)
+            KaonPrediction.learnedData(this).retryHeld()
+        }
         // autofill chips: a different field (also one started without the old one finishing, or a web page's other text box in
         // the same view, told apart by its hint or name) takes the old chips away, and in prose or a search box they wait until
         // something is typed here; the same field going on (a restart, a rotation) keeps both
@@ -632,8 +821,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // what was learned is saved; the dictionary and the learned words stay in memory (showing the keyboard again would
         // otherwise read them again) until the system says it needs the memory, see onTrimMemory
         provider.onHidden()
-        TouchModelStore.get(this).saveInBackground()
-        KaonPrediction.personalDetails(this).saveInBackground()
+        touchStore?.saveInBackground()
+        personalStore?.saveInBackground()
         stats.flush()
         // the emoji data (names, search, suggestion words) is freed after a short grace period, one timer and no polling
         mainHandler.removeCallbacks(releaseEmoji)
@@ -647,7 +836,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // not while the keyboard is on screen: dropping them then would only make the next key wait for a reload
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && !inputViewStarted) {
             provider.release()
-            KaonPrediction.personalDetails(this).release()
+            personalStore?.release()
             logic.releaseFlickWords()
             emoji.release()
         }
@@ -736,7 +925,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         c.smartPunctuation = prefs.smartPunctuation
         c.incognitoForce = prefs.incognitoForce
         editing.settingsChanged() // the undo history stops where it is no longer wanted (incognito, no Undo on the toolbar)
-        personal.enabled = prefs.learnPersonal
+        personal?.enabled = prefs.learnPersonal
         logic.shortcuts?.let {
             it.enabled = prefs.textShortcuts
             it.expandOnSpace = prefs.shortcutsOnSpace
@@ -1087,6 +1276,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     // ---- KeyboardListener ----
 
     override fun onMic() {
+        if (beforeUnlock) return // no voice typing before the first unlock (no mic is shown then either)
         if (searching) return // the keys write the emoji search while it is open, and a transcript must not land in the field
         dictation.onMicTapped()
     }
@@ -1405,6 +1595,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * is what lets them run the update check the user switched on). The settings are never named here (see docs/UPDATES.md).
      */
     private fun openSettings() {
+        if (beforeUnlock) return // the settings cannot open before the first unlock (they are not direct boot aware)
         val component = packageManager.getLaunchIntentForPackage(packageName)?.component ?: return
         val intent = Intent().setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {

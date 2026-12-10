@@ -292,7 +292,7 @@ class TypingStats(
             shared ?: synchronized(this) {
                 shared ?: TypingStats(
                     PrefsStatsStore(
-                        context.applicationContext.getSharedPreferences(PrefsStatsStore.FILE_NAME, Context.MODE_PRIVATE),
+                        io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, PrefsStatsStore.FILE_NAME),
                     ),
                 ).also { shared = it }
             }

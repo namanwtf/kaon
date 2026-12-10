@@ -357,7 +357,7 @@ object NeuralGuards {
 
     fun get(context: Context): NeuralGuard = instance ?: synchronized(this) {
         instance ?: PersistentNeuralGuard(
-            PrefsGuardState(context.applicationContext.getSharedPreferences(PrefsGuardState.FILE, Context.MODE_PRIVATE)),
+            PrefsGuardState(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, PrefsGuardState.FILE)),
             cpuHasSme = { CpuFeatures.device },
             stamp = stampOf(context.applicationContext),
             note = { android.util.Log.i("KaonSwipe", it) },

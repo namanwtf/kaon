@@ -103,7 +103,7 @@ object VoiceEngineGuard {
         instance ?: run {
             val app = context.applicationContext ?: context
             PersistentNeuralGuard(
-                PrefsGuardState(app.getSharedPreferences(FILE, Context.MODE_PRIVATE)),
+                PrefsGuardState(io.github.namanwtf.kaon.directboot.AppStorage.prefs(app, FILE)),
                 cpuHasSme = { false }, // whisper.cpp is built without the matrix kernels the swipe model's runtime picks
                 stamp = NeuralGuards.stampOf(app),
                 note = { android.util.Log.i("KaonVoice", it) },

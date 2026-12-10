@@ -193,7 +193,7 @@ class OwnWordsStore(
         /** The one store of the process: the keyboard and the settings see the same words and shortcuts. */
         fun get(context: Context): OwnWordsStore = instance ?: synchronized(this) {
             instance ?: SealedFile.of(context, LABEL, OwnWords.HEADER).let { s ->
-                OwnWordsStore(File(context.applicationContext.filesDir, "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
+                OwnWordsStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
             }.also { instance = it }
         }
 

@@ -5,9 +5,11 @@ import android.content.SharedPreferences
 import io.github.namanwtf.kaon.keyboard.theme.ThemeMode
 
 /**
- * Thin typed wrapper over [SharedPreferences] holding every Kaon setting. Plain app storage (the keyboard is only used
- * after the first unlock). The settings screen and the keyboard both use this class; the keyboard listens with
- * [addListener] so changes made in settings apply immediately.
+ * Thin typed wrapper over [SharedPreferences] holding every Kaon setting, in the app's credential-encrypted storage
+ * ([from], through [io.github.namanwtf.kaon.directboot.AppStorage]). The settings screen and the keyboard both use this class;
+ * the keyboard listens with [addListener] so changes made in settings apply immediately. Before the first unlock after a
+ * restart the keyboard reads a wrapper over its settings in memory instead, made from the copy of the look and layout
+ * settings that [io.github.namanwtf.kaon.directboot.BeforeUnlock] keeps in device-protected storage.
  *
  * Every key is a constant in [Keys] with its default in [Defaults]; each property below documents what it does.
  */
@@ -406,6 +408,16 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Boolean (after 0.1.13). A kaomoji tab at the end of the emoji panel. Off: the panel of 0.1.13. */
         const val KAOMOJI_TAB = "kaomoji_tab"
 
+        /**
+         * Boolean (after 0.1.25). "Work before first unlock after a restart" (Settings, Privacy): the keyboard works on the lock
+         * screen and in apps that run before the phone's first unlock after a restart. Its look and layout settings (and only
+         * those, [io.github.namanwtf.kaon.directboot.BeforeUnlock.COPIED]) are copied to device-protected storage for it; what
+         * is typed then is never learned, and nothing learned or personal is read or offered. On by default. Off: no copy is
+         * kept (only this switch, off), and before the first unlock the keyboard hands the field to another enabled keyboard
+         * that works then, as Android did for 0.1.25; see docs/PRIVACY.md, "Before the first unlock".
+         */
+        const val WORK_BEFORE_UNLOCK = "work_before_unlock"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -432,6 +444,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SWIPE_SHARPER,
             TRANSLIT_SPACE, TRANSLIT_SWIPE,
             TOP_ROW_NUMBER_HINTS,
+            WORK_BEFORE_UNLOCK,
         )
     }
 
@@ -589,6 +602,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val REMEMBER_APP_LANGUAGE = false
         const val EMOJI_LOCAL_SEARCH = true
         const val KAOMOJI_TAB = true
+
+        const val WORK_BEFORE_UNLOCK = true
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -943,6 +958,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(Keys.KAOMOJI_TAB, Defaults.KAOMOJI_TAB)
         set(v) = put(Keys.KAOMOJI_TAB, v)
 
+    /** See [Keys.WORK_BEFORE_UNLOCK]. */
+    var workBeforeUnlock: Boolean
+        get() = prefs.getBoolean(Keys.WORK_BEFORE_UNLOCK, Defaults.WORK_BEFORE_UNLOCK)
+        set(v) = put(Keys.WORK_BEFORE_UNLOCK, v)
+
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the
      * version done is kept under [PREFS_VERSION], which is not a setting).
@@ -995,7 +1015,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val MIN_LABEL_SIZE = io.github.namanwtf.kaon.keyboard.LabelSize.MIN
         const val MAX_LABEL_SIZE = io.github.namanwtf.kaon.keyboard.LabelSize.MAX
 
-        fun from(context: Context): KaonPrefs =
-            KaonPrefs(context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE))
+        /**
+         * The settings of the app (credential-encrypted storage: only after the first unlock, see
+         * [io.github.namanwtf.kaon.directboot.AppStorage]). The copy kept for before the unlock follows them from now on.
+         */
+        fun from(context: Context): KaonPrefs {
+            val file = io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, FILE_NAME)
+            io.github.namanwtf.kaon.directboot.BeforeUnlock.follow(context, file)
+            return KaonPrefs(file)
+        }
     }
 }

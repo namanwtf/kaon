@@ -90,7 +90,7 @@ class AppLanguages(private val prefs: SharedPreferences) {
             remembered?.takeIf { it != current && it in usable }
 
         fun from(context: Context): AppLanguages =
-            AppLanguages(context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE))
+            AppLanguages(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, FILE_NAME))
 
         /**
          * Forgets every app when "Remember the language for each app" is off. Called after everything that can turn it off:
@@ -98,7 +98,7 @@ class AppLanguages(private val prefs: SharedPreferences) {
          */
         fun forgetIfOff(context: Context, prefs: KaonPrefs = KaonPrefs.from(context)) {
             if (prefs.rememberAppLanguage) return
-            val stored = context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
+            val stored = io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, FILE_NAME)
             if (stored.contains(KEY)) stored.edit().remove(KEY).apply()
         }
     }

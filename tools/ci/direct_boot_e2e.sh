@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# Kaon before the first unlock after a restart, on a running emulator (docs/PRIVACY.md, "Before the first unlock after a
+# restart"). Installs the debug APK, selects Kaon, gives it a few settings, locks the phone with a password and restarts it:
+#
+#   1. "Work before first unlock after a restart" on (the default): the copy in device-protected storage holds only look and
+#      layout settings; after the restart the user is still locked (credential-encrypted storage not readable), Kaon is the
+#      keyboard on the lock screen's password box, its process runs and nothing crashed or opened credential-encrypted storage
+#      (the debug build throws if it did, see directboot/AppStorage.kt); the password typed into that box unlocks the phone,
+#      the same Kaon process goes on (no restart) and types in an app afterwards.
+#   2. Off: the copy holds only the switch; after the restart another keyboard is the one on the lock screen, and after the
+#      unlock Kaon is the keyboard again (as with 0.1.25).
+#
+# usage: tools/ci/direct_boot_e2e.sh path/to/app-debug.apk [output dir]
+# Needs `adb` with one device (an emulator: it is restarted twice), and python3. Exits 1 on any failure; the logs, the copy
+# and pictures of the lock screen are written to the output dir.
+set -uo pipefail
+
+apk="${1:?usage: $0 apk [outdir]}"
+out="${2:-app/build/e2e/direct-boot}"
+mkdir -p "$out"
+here="$(cd "$(dirname "$0")" && pwd)"
+
+pkg=io.github.namanwtf.kaon.debug
+ime="$pkg/io.github.namanwtf.kaon.ime.KaonInputMethodService"
+password=kaon1234
+copy_path="/data/user_de/0/$pkg/shared_prefs/kaon_before_unlock.xml"
+# the only keys that may ever be in the copy (BeforeUnlock.COPIED and the switch; BeforeUnlockTest checks the same list)
+allowed=" enabled_layouts current_layout number_row top_row_number_hints key_height_percent key_label_size one_handed one_handed_side big_screen_width split_keyboard split_repeat_middle split_gap theme_mode dynamic_color amoled_black keyboard_theme key_borders key_corners key_gap key_preview work_before_unlock "
+failures=0
+
+fail() { echo "::error::direct boot: $*"; failures=$((failures + 1)); }
+log() { echo "[direct-boot] $*"; }
+
+crashed() {
+  adb logcat -d -b all 2>/dev/null | python3 -I "$here/crash_patterns.py" "$pkg"
+  [ "${PIPESTATUS[1]}" -eq 1 ]
+}
+
+process_id() {
+  local pid
+  pid="$(adb shell pidof "$pkg" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+  [ -n "$pid" ] || return 0
+  echo "$pid:$(adb shell cat "/proc/$pid/stat" 2>/dev/null | tr -d '\r' | awk '{print $22}')"
+}
+
+# RUNNING_LOCKED (credential-encrypted storage not unlocked yet), RUNNING_UNLOCKED, ...
+user_state() {
+  local s
+  s="$(adb shell am get-started-user-state 0 2>/dev/null | tr -d '\r' | grep -o -E 'RUNNING_[A-Z_]+' | head -1)"
+  [ -n "$s" ] || s="$(adb shell dumpsys user 2>/dev/null | tr -d '\r' | grep -o -E 'RUNNING_[A-Z_]+' | head -1)"
+  echo "$s"
+}
+
+# the keyboard the system has bound now (also before the first unlock, when the settings are not written)
+current_ime() {
+  adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -o -E '(mCurMethodId|mCurId|getSelectedMethodId\(\))=[^ ]+' | head -1 | sed 's/^[^=]*=//'
+}
+
+keyboard_shown() {
+  adb shell dumpsys input_method 2>/dev/null | grep -qE "mInputShown=true|isInputShown=true|mImeWindowVis=0x[1-9a-f]"
+}
+
+wait_keyboard() {
+  for _ in $(seq 1 30); do keyboard_shown && return 0; sleep 1; done
+  return 1
+}
+
+wait_boot() {
+  adb wait-for-device
+  for _ in $(seq 1 180); do
+    [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && return 0
+    sleep 2
+  done
+  return 1
+}
+
+read_copy() { adb shell run-as "$pkg" cat "$copy_path" 2>/dev/null | tr -d '\r'; }
+
+# Fails unless the copy holds only allowed keys; sets copy_keys (sorted, each followed by a space).
+copy_keys=""
+check_copy() {
+  local what="$1" k
+  read_copy > "$out/copy-$what.xml"
+  copy_keys="$(grep -o -E 'name="[^"]+"' "$out/copy-$what.xml" | sed 's/name="//; s/"$//' | sort | tr '\n' ' ')"
+  log "$what: the copy in device-protected storage holds: ${copy_keys:-nothing}"
+  for k in $copy_keys; do
+    case "$allowed" in *" $k "*) ;; *) fail "$what: '$k' is in the copy in device-protected storage" ;; esac
+  done
+}
+
+# Writes the app's settings file while the app is stopped (a debuggable app: run-as).
+write_settings() {
+  adb shell am force-stop "$pkg"
+  adb push "$1" /data/local/tmp/kaon-direct-boot-prefs.xml > /dev/null
+  adb shell run-as "$pkg" mkdir -p shared_prefs
+  adb shell run-as "$pkg" cp /data/local/tmp/kaon-direct-boot-prefs.xml shared_prefs/kaon_prefs.xml \
+    || adb shell "run-as $pkg sh -c 'cat > shared_prefs/kaon_prefs.xml'" < "$1"
+  adb shell rm -f /data/local/tmp/kaon-direct-boot-prefs.xml
+}
+
+# Opens the debug app's text box, so that the keyboard starts (and writes the copy) and is shown.
+open_editor() {
+  adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.testing.EditorTestActivity" > /dev/null
+  wait_keyboard
+}
+
+# Waits up to 20 s until the copy holds [needle].
+wait_copy() {
+  for _ in $(seq 1 20); do read_copy | grep -q -- "$1" && return 0; sleep 1; done
+  return 1
+}
+
+restart_locked() {
+  log "restarting the emulator"
+  adb reboot
+  if ! wait_boot; then fail "$1: the emulator did not come back after the restart"; return 1; fi
+  adb logcat -c
+  log "$1: back up; crypto type $(adb shell getprop ro.crypto.type | tr -d '\r'), user state $(user_state)"
+  if [ "$(user_state)" != RUNNING_LOCKED ]; then
+    fail "$1: the user is not locked after the restart ($(user_state)): nothing before the first unlock can be checked here"
+    return 1
+  fi
+  # wake up and bring up the password box (the bouncer)
+  adb shell input keyevent KEYCODE_WAKEUP
+  sleep 2
+  adb shell wm dismiss-keyguard
+  adb shell input keyevent KEYCODE_MENU
+  return 0
+}
+
+# Types the password with key events into the bouncer and waits for the unlock (up to 60 s).
+unlock() {
+  adb shell input text "$password"
+  adb shell input keyevent KEYCODE_ENTER
+  for _ in $(seq 1 30); do [ "$(user_state)" = RUNNING_UNLOCKED ] && return 0; sleep 2; done
+  log "the password box did not unlock the phone; unlocking with locksettings to go on"
+  adb shell locksettings verify --old "$password" > /dev/null 2>&1
+  for _ in $(seq 1 15); do [ "$(user_state)" = RUNNING_UNLOCKED ] && return 1; sleep 2; done
+  return 2
+}
+
+cleanup() {
+  adb shell locksettings clear --old "$password" > /dev/null 2>&1 || true
+  adb shell dumpsys input_method > "$out/dumpsys-input-method.txt" 2>&1 || true
+}
+trap cleanup EXIT
+
+adb wait-for-device
+adb shell settings put secure show_ime_with_hard_keyboard 1
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+
+log "installing $apk"
+adb uninstall "$pkg" > /dev/null 2>&1 || true
+adb install -r "$apk" || { fail "adb install failed"; exit 1; }
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  adb shell ime enable "$ime" > /dev/null 2>&1
+  adb shell ime set "$ime" > /dev/null 2>&1
+  [ "$(adb shell settings get secure default_input_method | tr -d '\r')" = "$ime" ] && break
+  sleep 2
+done
+log "default keyboard: $(adb shell settings get secure default_input_method | tr -d '\r'); enabled: $(adb shell ime list -s | tr -d '\r' | tr '\n' ' ')"
+
+# ---- 1: on (the default) ----------------------------------------------------------------------------------------------
+# a look and layout the user chose, and private choices that must never reach the copy
+cat > "$out/prefs-on.xml" <<'EOF'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="enabled_layouts">en_qwerty,de_qwertz</string>
+    <string name="current_layout">en_qwerty</string>
+    <int name="key_height_percent" value="125" />
+    <string name="theme_mode">dark</string>
+    <boolean name="remember_app_language" value="true" />
+    <boolean name="learn_personal" value="true" />
+    <boolean name="clipboard_suggest" value="true" />
+</map>
+EOF
+write_settings "$out/prefs-on.xml"
+adb logcat -c
+open_editor || fail "on: the keyboard did not show in the app"
+wait_copy key_height_percent || fail "on: the look and layout settings were not copied to device-protected storage"
+check_copy on
+case " $copy_keys" in *" key_height_percent "*" theme_mode "*) ;; *) fail "on: the copy lacks the key height or the theme: $copy_keys" ;; esac
+grep -q 'name="work_before_unlock" value="true"' "$out/copy-on.xml" || fail "on: the switch is not in the copy"
+adb shell input keyevent KEYCODE_HOME
+adb shell locksettings set-password "$password" || fail "could not set a password"
+
+if restart_locked on; then
+  shown=0
+  for _ in $(seq 1 30); do
+    if keyboard_shown && [ "$(current_ime)" = "$ime" ]; then shown=1; break; fi
+    sleep 1
+  done
+  adb shell screencap -p /sdcard/kaon-locked.png && adb pull /sdcard/kaon-locked.png "$out/on-lock-screen.png" > /dev/null 2>&1
+  log "on, before the unlock: keyboard $(current_ime), shown $(keyboard_shown && echo yes || echo no), user $(user_state)"
+  [ "$shown" = 1 ] || fail "on: Kaon is not the keyboard shown on the lock screen before the first unlock (current: $(current_ime))"
+  before="$(process_id)"
+  [ -n "$before" ] || fail "on: Kaon's process is not running before the first unlock"
+  [ "$(user_state)" = RUNNING_LOCKED ] || fail "on: the user was unlocked before the password was typed"
+  adb logcat -d -b all > "$out/logcat-on-locked.txt"
+  if crashed; then fail "on: crash before the unlock"; fi
+  if grep -q "KaonStorage" "$out/logcat-on-locked.txt"; then fail "on: credential-encrypted storage was asked for before the unlock: $(grep -m3 KaonStorage "$out/logcat-on-locked.txt")"; fi
+  unlock; how=$?
+  case $how in
+    0) log "on: the password typed into the lock screen's box unlocked the phone" ;;
+    1) log "on: unlocked by locksettings (the key events did not reach the box)" ;;
+    *) fail "on: the phone could not be unlocked" ;;
+  esac
+  sleep 3
+  after="$(process_id)"
+  log "on, after the unlock: keyboard $(current_ime), process $before -> $after"
+  if [ -n "$before" ] && [ "$before" != "$after" ]; then fail "on: Kaon's process changed over the unlock ($before -> $after): it died and was restarted"; fi
+  adb logcat -c
+  open_editor || fail "on: the keyboard did not show in an app after the unlock"
+  [ "$(current_ime)" = "$ime" ] || fail "on: Kaon is not the keyboard after the unlock (current: $(current_ime))"
+  adb shell input keyevent KEYCODE_HOME
+  adb logcat -d -b all > "$out/logcat-on-unlocked.txt"
+  if crashed; then fail "on: crash after the unlock"; fi
+  check_copy on-after
+fi
+
+# ---- 2: off ---------------------------------------------------------------------------------------------------------------
+cat > "$out/prefs-off.xml" <<'EOF'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="enabled_layouts">en_qwerty,de_qwertz</string>
+    <int name="key_height_percent" value="125" />
+    <string name="theme_mode">dark</string>
+    <boolean name="work_before_unlock" value="false" />
+</map>
+EOF
+write_settings "$out/prefs-off.xml"
+adb logcat -c
+open_editor || fail "off: the keyboard did not show in the app"
+wait_copy 'name="work_before_unlock" value="false"' || fail "off: the switch was not written to device-protected storage"
+check_copy off
+[ "$copy_keys" = "work_before_unlock " ] || fail "off: the copy must hold only the switch, it holds: $copy_keys"
+adb shell input keyevent KEYCODE_HOME
+
+other="$(adb shell ime list -s | tr -d '\r' | grep -v "^$pkg/" | head -1)"
+if [ -z "$other" ]; then
+  log "off: no other keyboard is enabled on this emulator: Kaon stays with its defaults (DirectBootServiceTest covers it)"
+elif restart_locked off; then
+  for _ in $(seq 1 30); do
+    cur="$(current_ime)"; [ -n "$cur" ] && [ "$cur" != "$ime" ] && keyboard_shown && break
+    sleep 1
+  done
+  adb shell screencap -p /sdcard/kaon-locked.png && adb pull /sdcard/kaon-locked.png "$out/off-lock-screen.png" > /dev/null 2>&1
+  log "off, before the unlock: keyboard $(current_ime), shown $(keyboard_shown && echo yes || echo no)"
+  [ "$(current_ime)" != "$ime" ] && [ -n "$(current_ime)" ] || fail "off: Kaon did not hand the lock screen to another keyboard (current: $(current_ime))"
+  adb logcat -d -b all > "$out/logcat-off-locked.txt"
+  if crashed; then fail "off: crash before the unlock"; fi
+  if grep -q "KaonStorage" "$out/logcat-off-locked.txt"; then fail "off: credential-encrypted storage was asked for before the unlock"; fi
+  unlock; how=$?
+  [ $how -le 1 ] || fail "off: the phone could not be unlocked"
+  sleep 3
+  adb logcat -c
+  open_editor || fail "off: no keyboard showed in an app after the unlock"
+  log "off, after the unlock: keyboard $(current_ime), default $(adb shell settings get secure default_input_method | tr -d '\r')"
+  [ "$(current_ime)" = "$ime" ] || fail "off: Kaon is not the keyboard again after the unlock (current: $(current_ime))"
+  [ "$(adb shell settings get secure default_input_method | tr -d '\r')" = "$ime" ] || fail "off: the selected keyboard is no longer Kaon after the unlock"
+  adb shell input keyevent KEYCODE_HOME
+  adb logcat -d -b all > "$out/logcat-off-unlocked.txt"
+  if crashed; then fail "off: crash after the unlock"; fi
+fi
+
+if [ "$failures" -ne 0 ]; then log "FAILED ($failures)"; exit 1; fi
+log "ok"

@@ -230,6 +230,8 @@
     <string name="ui_priv_point_none">No analytics, no crash reports, no accounts.</string>
     <string name="ui_priv_incognito">Never learn</string>
     <string name="ui_priv_incognito_summary">Incognito everywhere: Kaon stops learning from anything you type.</string>
+    <string name="ui_before_unlock">Work before first unlock after a restart</string>
+    <string name="ui_before_unlock_summary">Type with Kaon on the lock screen before you unlock the phone for the first time after a restart. Only how the keyboard looks and its layout (languages, theme, key height) are kept in storage readable before the unlock; nothing you type then is learned, and learned words, personal details, copied text and stats are never kept there. Off: nothing is kept there, and until the first unlock Kaon hands over to another keyboard you have turned on, as before.</string>
     <string name="ui_priv_section_learned">What Kaon has learned</string>
     <string name="ui_priv_learned_intro">Kaon remembers the words you use so it can suggest them, and the corrections you undid so it does not make them again. You can clear them, or move them to another phone.</string>
     <string name="ui_priv_learned_intro_unavailable">Kaon remembers the words you use so it can suggest them. Clearing, exporting and importing them is not available in this build yet.</string>

@@ -68,7 +68,7 @@ object PhotoThemeStore : PhotoSource {
         data object TooLarge : Result
     }
 
-    fun file(context: Context): File = File(File(context.noBackupFilesDir, DIR), NAME)
+    fun file(context: Context): File = File(File(io.github.namanwtf.kaon.directboot.AppStorage.noBackupFilesDir(context), DIR), NAME)
 
     fun exists(context: Context): Boolean = file(context).isFile
 
@@ -76,6 +76,9 @@ object PhotoThemeStore : PhotoSource {
 
     /** The backdrop of the stored photo with the user's dim and blur, or null when there is none. */
     fun backdrop(context: Context, dimPercent: Int, blur: PhotoBlur): Backdrop.Photo? {
+        // the photo is in credential-encrypted storage: before the first unlock after a restart there is none (the keyboard on
+        // the lock screen has its default look then, see docs/PRIVACY.md)
+        if (!io.github.namanwtf.kaon.directboot.AppStorage.isUnlocked(context)) return null
         val f = file(context)
         if (!f.isFile) return null
         watchMemory(context)

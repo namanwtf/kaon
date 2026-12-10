@@ -65,6 +65,10 @@ interface FlickPredictor {
 object FlickPredictors {
     @Volatile
     var factory: (Context) -> FlickPredictor = { KaonPrediction.flickPredictor(it) }
+
+    /** The keyboard's before the first unlock after a restart: the dictionaries in the APK only (tests may replace it). */
+    @Volatile
+    var beforeUnlock: (Context) -> FlickPredictor = { KaonPrediction.flickPredictorBeforeUnlock(it) }
 }
 
 /** No words at all: flick up types the key like a tap. */

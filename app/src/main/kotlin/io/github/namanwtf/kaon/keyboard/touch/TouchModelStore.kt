@@ -179,7 +179,7 @@ class TouchModelStore(
          */
         fun get(context: Context): TouchModelStore = instance ?: synchronized(this) {
             instance ?: SealedFile.of(context, LABEL, TouchModel.HEADER).let { s ->
-                TouchModelStore(File(context.applicationContext.filesDir, "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
+                TouchModelStore(File(io.github.namanwtf.kaon.directboot.AppStorage.filesDir(context), "learned"), readBytes = s::read, writeBytes = s::write, deleted = s::deleted)
             }.also { instance = it }
         }
 

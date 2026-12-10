@@ -40,6 +40,6 @@ class UiPrefs(private val prefs: SharedPreferences) {
         const val KEY_GROUP_PREFIX = "group_open_"
 
         fun from(context: Context): UiPrefs =
-            UiPrefs(context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE))
+            UiPrefs(io.github.namanwtf.kaon.directboot.AppStorage.prefs(context, FILE_NAME))
     }
 }
