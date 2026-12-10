@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.1.29
+
+"its" and "it's" are picked by the sentence. Everything that worked in 0.1.28 still works, the change has a switch, and
+nothing is sent anywhere. As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by the
+emulators in CI, and by typing tests on a computer.
+
+### Changed
+
+- **"its" or "it's" by the sentence (English).** Up to 0.1.28 a swiped "its" almost always went in as "it's", also in
+  "for its" or "with its". Now, right after a word that is followed by a noun (such as "of", "for", "with", "from", or a
+  verb like "has", "reached" or "opened"), a swiped "its" stays "its", with "it's" next on the bar.
+  - A typed "its" is no longer pushed aside by "it's" on the bar there, and a typing slip there becomes "its" rather
+    than "it's". What the space bar puts in is unchanged, and a typed apostrophe is always kept.
+  - It does nothing at the start of a sentence, after a comma or other mark, after chat words ("no", "ok", "yeah",
+    "lol"...), after words like "and", "but", "when", "what", or after words that often end a phrase in chat ("on",
+    "in", "up", "over"...): "come on it's fine" and "No it's not" stay as they are. Where you yourself clearly write
+    "it's" after a word, it is left to you. Text you already typed is never changed.
+  - On people's real swipes (an English test set of 16 719): 18 swipes fixed, none broken; three-letter words 94.8 to
+    95.3 % right. The typing tests are unchanged. Not slower.
+- The swipe tests now compare against recorded results of 0.1.27 and 0.1.28, so that a later change can't quietly alter
+  swiping with its switch off.
+
+### New settings
+
+- Typing › "Pick its or it's by the sentence" (on). Off: exactly as in 0.1.28.
+
 ## 0.1.28
 
 Long swiped words are read right a little more often. Everything that worked in 0.1.27 still works, the change has a
