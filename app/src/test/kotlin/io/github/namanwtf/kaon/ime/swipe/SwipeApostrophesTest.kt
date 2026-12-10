@@ -230,6 +230,69 @@ class SwipeApostrophesTest {
     }
 
     @Test
+    fun aFixTakenBackOnTheStripAndThenSwappedInAgainIsNotRemembered() {
+        forEach(listOf(hinglish, hinglishEnglish)) { s, careful ->
+            val r = rig(s, careful).type("ok ").swipe("im")
+            assertEquals("ok im ", r.pick("im").text, "$s careful=$careful")
+            assertEquals("ok I'm ", r.pick("I'm").text, "$s careful=$careful")
+            // the user ended with the fix: it is made again, and nothing about it is remembered
+            assertEquals("ok I'm I'm ", r.swipe("im").text, "$s careful=$careful")
+            for (language in listOf("hi-latn", "en")) assertEquals(0, r.k.store.dictionary(language).revertedCount, "$s careful=$careful $language")
+            // the word as swiped picked, then the swipe taken back by backspace: the word is gone, nothing is remembered
+            val gone = rig(s, careful).type("ok ").swipe("im").pick("im")
+            gone.logic.onDelete(0)
+            assertEquals("ok ", gone.text, "$s careful=$careful")
+            assertEquals("ok I'm ", gone.swipe("im").text, "$s careful=$careful")
+            assertEquals(0, gone.k.store.dictionary("hi-latn").revertedCount, "$s careful=$careful")
+            // the word as swiped picked and kept (the next word typed): remembered, as before
+            val kept = rig(s, careful).type("ok ").swipe("im").pick("im").type("here ")
+            assertEquals("ok im here ", kept.text, "$s careful=$careful")
+            assertEquals("im ", kept.type("im ").text.takeLast(3), "$s careful=$careful: not fixed again")
+        }
+    }
+
+    @Test
+    fun whereATypedWordIsNotCorrectedASwipedOneIsNotEither() {
+        // glued to the token before it ("x/im", "a-dont"), after an opening bracket (which a typed word is corrected after), and
+        // after code with Careful auto-correct: the swipe does what typing the word does
+        val cases = listOf("x/" to "im", "a-" to "dont", "(" to "dont", "my_var = " to "dont", "git --force " to "im")
+        forEach(listOf(hinglish, hinglishEnglish)) { s, careful ->
+            for ((before, w) in cases) {
+                val typed = rig(s, careful).type("$before$w ").text
+                val swiped = rig(s, careful).type(before).swipe(w).text
+                assertEquals(typed, swiped, "$s careful=$careful: \"$before\" + $w")
+            }
+            assertEquals("x/im ", rig(s, careful).type("x/").swipe("im").text, "$s careful=$careful")
+            val bracket = rig(s, careful).type("(").swipe("dont")
+            assertEquals("(don't ", bracket.text, "$s careful=$careful")
+        }
+        // with Careful auto-correct, after text that looks like code, nothing is put in by itself; the contraction is offered
+        val code = rig(hinglish, careful = true).type("my_var = ").swipe("dont")
+        assertTrue(code.text.endsWith(" dont "), code.text)
+        assertEquals("don't", code.bar.getOrNull(1), code.bar.toString())
+    }
+
+    @Test
+    fun theUsersOwnCorrectionStillWinsAsOnSpace() {
+        for (s in listOf(hinglish, hinglishEnglish)) for (careful in listOf(false, true)) {
+            fun taught(): Rig {
+                val r = rig(s, careful)
+                val d = r.k.store.dictionary("hi-latn")
+                repeat(3) { d.learnCorrection("dont", "dot") }
+                r.k.store.changed("hi-latn")
+                assertEquals("dot", d.correctionFor("dont"))
+                return r
+            }
+            // typed: the user's pair is offered over the contraction, and "dont" (a word of the dictionary) stays
+            val typed = taught().type("i dont ").text
+            val swiped = taught().type("i ").swipe("dont")
+            assertEquals(typed, swiped.text, "$s careful=$careful")
+            assertEquals("I dont ", swiped.text, "$s careful=$careful")
+            assertEquals("dot", swiped.bar.getOrNull(1), "$s careful=$careful: ${swiped.bar}")
+        }
+    }
+
+    @Test
     fun theWordAsSwipedPickedOnTheStripIsRememberedLikeAnUndoneFix() {
         forEach(listOf(hinglish, hinglishEnglish)) { s, careful ->
             val r = rig(s, careful).type("ok ").swipe("im")
@@ -301,6 +364,37 @@ class SwipeApostrophesTest {
                     assertEquals(raw, r.bar, "$s careful=$careful fix=$fix swiped=$swiped: $w")
                 }
             }
+        }
+    }
+
+    /** What [r] has learned and remembered, in every language it may write to. */
+    private fun learnedState(r: Rig): List<Any> = listOf("hi-latn", "en").flatMap { language ->
+        val d = r.k.store.dictionary(language)
+        listOf(learnt(r, language), d.learnedWords(), d.revertedPairs(), d.correctionPairs())
+    }
+
+    @Test
+    fun eitherSwitchOffLearnsAndUndoesExactlyAs0125() {
+        // both off is 0.1.25's code path itself (the switch is read before anything else); each switch off alone is the same
+        for (s in listOf(hinglish, hinglishEnglish, english)) for (careful in listOf(false, true)) {
+            fun run(fix: Boolean, swiped: Boolean): List<Any> {
+                val r = rig(s, careful, fix = fix, swiped = swiped)
+                val seen = ArrayList<Any>()
+                r.type("ok ").swipe("im")
+                seen.add(r.text); seen.add(r.bar)
+                r.logic.onDelete(0) // backspace right after takes the swipe back
+                seen.add(r.text)
+                r.swipe("im").pick(r.bar[1]) // swapped on the strip
+                seen.add(r.text)
+                r.type("here ").swipe("dont", shifted = false)
+                seen.add(r.text); seen.add(r.bar)
+                r.k.field()
+                seen.add(learnedState(r))
+                return seen
+            }
+            val old = run(fix = false, swiped = false)
+            assertEquals(old, run(fix = true, swiped = false), "$s careful=$careful: the swipe switch off")
+            assertEquals(old, run(fix = false, swiped = true), "$s careful=$careful: the fix off")
         }
     }
 

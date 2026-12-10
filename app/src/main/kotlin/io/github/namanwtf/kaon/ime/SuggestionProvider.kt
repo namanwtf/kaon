@@ -153,7 +153,9 @@ interface SuggestionProvider {
      * cased) as they are to be committed and shown, by the rules of [SuggestionRequest.fixApostrophes] for a typed word. When
      * the best is a form that always means a contraction ("im", "dont"; "lets" where the sentence says so) and
      * [SuggestionRequest.allowAutoCorrect], the contraction ("I'm", "don't") comes first and the word as swiped second; for a
-     * word that is common as swiped ("its", "were"), the contraction is put second, after it. Otherwise [words] unchanged.
+     * word that is common as swiped ("its", "were"), the contraction is put second, after it. Where the rule acts, the user's
+     * own corrections and chat shorthand count as for a typed word (they may offer or put in their word instead, or leave the
+     * word as swiped). Otherwise [words] unchanged.
      * [request] gives the sentence ([SuggestionRequest.previousWords], as for [suggest]), the layout and the switches, with the
      * swiped word as [SuggestionRequest.composing]. Never reads a file and learns nothing.
      */

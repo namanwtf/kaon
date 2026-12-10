@@ -192,11 +192,38 @@ class InputLogic(
 
     /**
      * The last word committed by a swipe (with its trailing space), while backspace can still remove it and the strip can swap it.
-     * [plain]: the word as swiped when "Fix missing apostrophes" put its contraction in instead ("im" for "I'm"); picking it on
-     * the strip takes the fix back as backspace takes back a typed word's.
+     * [fix]: "Fix missing apostrophes" put another word in for the word as swiped ("I'm" for "im"); it stays with the strip's
+     * swaps. [rejectIn]: [word] is the word as swiped, picked on the strip over that fix in a field that learns, on this layout:
+     * once the swipe is over with the word still so ([swipeKept]), the fix counts as undone, as a typed word's fix taken back by
+     * backspace counts once the word is finished as typed. Swapped again or deleted first, nothing is recorded.
      */
-    private class SwipeCommit(val word: String, val plain: String? = null)
-    private var lastSwipe: SwipeCommit? = null
+    private class SwipeCommit(val word: String, val fix: SwipeFix? = null, val rejectIn: String? = null)
+
+    /** The word as swiped ([plain]) and the word "Fix missing apostrophes" put in for it ([fixed]). */
+    private class SwipeFix(val plain: String, val fixed: String)
+
+    private var swipeCommit: SwipeCommit? = null
+
+    /** [swipeCommit]; a commit replaced or dropped here leaves its word in the text as it is ([swipeKept]). */
+    private var lastSwipe: SwipeCommit?
+        get() = swipeCommit
+        set(v) {
+            val old = swipeCommit
+            swipeCommit = v
+            if (old != null && old !== v) swipeKept(old)
+        }
+
+    /** The swipe [sw] is over and its word stays: the fix the user took back on the strip is remembered as undone. */
+    private fun swipeKept(sw: SwipeCommit) {
+        val fix = sw.fix ?: return
+        val language = sw.rejectIn ?: return
+        if (sw.word == fix.plain) provider.onAutoCorrectRejected(fix.plain, fix.fixed, language)
+    }
+
+    /** Forgets the last swipe without counting its word as kept: the word is being deleted or swapped. */
+    private fun dropSwipe() {
+        swipeCommit = null
+    }
 
     /** The text of the last dictation (with the spaces added around it), while backspace can still remove it in one step. */
     private class DictationCommit(val text: String, val replaced: String?)
@@ -584,14 +611,14 @@ class InputLogic(
             lastSpaceAt = NEVER
             when {
                 composing.isNotEmpty() -> {
-                    lastSwipe = null
+                    dropSwipe()
                     lastDictation = null
                     if (noting) removed = String(Character.toChars(composing.codePointBefore(composing.length)))
                     deleteFromComposing(ed)
                 }
                 ed.hasSelection() -> {
                     lastAutoCorrect = null
-                    lastSwipe = null
+                    dropSwipe()
                     lastDictation = null
                     ed.sendBackspace()
                     if (noting) clearDeleteSlide() // text was selected after all: the delete key keeps its old behaviour
@@ -617,7 +644,7 @@ class InputLogic(
                 }
                 else -> {
                     lastAutoCorrect = null
-                    lastSwipe = null
+                    dropSwipe()
                     lastDictation = null
                     ed.sendBackspace()
                     if (repeatCount == 0) reopenWord(ed)
@@ -683,7 +710,7 @@ class InputLogic(
     /** Backspace right after a swiped word removes the word and its space. */
     private fun undoSwipe(ed: TextEditor): Boolean {
         val sw = lastSwipe ?: return false
-        lastSwipe = null
+        dropSwipe()
         lastDictation = null
         val tail = sw.word + " "
         if (ed.textBefore(tail.length).toString() != tail) return false
@@ -792,8 +819,11 @@ class InputLogic(
         val words = if (config.translitSwipe && Transliteration.isLayout(languageId)) provider.swipeWords(swiped, languageId) else swiped
         val best = words.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return
         if (!smartText) return
-        personal?.typed(best) // a swiped word is the user's own typing
+        // a swiped word is the user's own typing: the word as swiped, as for a typed word the letters typed, not what a fix
+        // ("Fix missing apostrophes") puts in for it; what goes in is told by the editor wrapper ([PersonalChips.inserted])
+        personal?.typed(best)
         ed.batch {
+            lastSwipe = null // the swipe before is over, its word kept (before this one is looked at: a fix undone there counts)
             lastAutoCorrect = null
             lastDictation = null
             lastWordDeletion = null
@@ -808,12 +838,16 @@ class InputLogic(
                 restorePendingSpace(ed, best)
                 addSpaceBeforeWord(ed)
             }
-            val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), 0, 1).lastOrNull()
+            // the text before the word, read once: one character more for the language mix of the apostrophe fix
+            val fixing = swipeFixes()
+            val wide = ed.textBefore(if (fixing && config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
+            val before = if (wide.length > WORD_LOOKBACK) wide.subSequence(wide.length - WORD_LOOKBACK, wide.length) else wide
+            val previous = TextUtil.previousWords(before, 0, 1).lastOrNull()
             // "Fix missing apostrophes" for swiped words: "im" becomes "I'm" with "im" second on the strip, "its" stays with "it's"
-            val shown = swipeApostrophes(ed, words)
+            val shown = if (fixing) swipeApostrophes(wide, before, words) else words
             val word = shown.first()
             ed.commitText("$word ")
-            lastSwipe = SwipeCommit(word, plain = best.takeIf { it != word })
+            lastSwipe = SwipeCommit(word, fix = if (word != best) SwipeFix(best, word) else null)
             spaceAutoInserted = true
             pendingSpaceAfter = null
             lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
@@ -835,17 +869,21 @@ class InputLogic(
      * swiped word is about to go (the words of its sentence, as the bar asks the provider for a typed word); [words] unchanged
      * with either switch off, on "Hindi (Latin to Devanagari)", or where the provider has nothing to say.
      */
-    private fun swipeApostrophes(ed: TextEditor, words: List<String>): List<String> {
-        if (!config.fixApostrophes || !config.fixApostrophesSwipe || Transliteration.isLayout(languageId)) return words
-        val wide = ed.textBefore(if (config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
-        val before = if (wide.length > WORD_LOOKBACK) wide.subSequence(wide.length - WORD_LOOKBACK, wide.length) else wide
+    private fun swipeApostrophes(wide: CharSequence, before: CharSequence, words: List<String>): List<String> {
+        val word = words.first()
         val previous = if (config.mixLanguages) {
             TextUtil.previousWords(wide, 0, MIX_CONTEXT_WORDS, cutAtStart = wide.length > WORD_LOOKBACK)
         } else {
             TextUtil.previousWords(before, 0, 2)
         }
+        // where a typed word is not corrected, a swiped one is not either: glued to the token before it ("x/im"), after text
+        // that looks like code (with Careful auto-correct), or continuing a word
+        val at = StringBuilder(before.length + word.length).append(before).append(word)
+        val glued = TextUtil.gluedToToken(at, word.length)
+        val inCode = config.carefulCorrection && TextUtil.looksLikeCode(at, word.length)
+        val fragment = TextUtil.continuesWord(at, word.length)
         val request = SuggestionRequest(
-            composing = words.first(),
+            composing = word,
             previousWords = previous,
             languageId = languageId,
             locale = locale,
@@ -853,13 +891,17 @@ class InputLogic(
             incognito = incognito,
             careful = config.carefulCorrection,
             // put in by itself only where a space would put it in for a typed word; otherwise it is offered on the strip
-            allowAutoCorrect = spaceChangesWords && profile.autoCorrect,
+            allowAutoCorrect = spaceChangesWords && profile.autoCorrect && !(glued || inCode || fragment),
+            shorthand = config.chatShorthand,
             learnCorrections = ownCorrections,
             mixLanguages = config.mixLanguages,
             fixApostrophes = true,
         )
         return provider.swipeApostrophes(words, request).ifEmpty { words }
     }
+
+    /** "Fix missing apostrophes" and its "Also for swiped words" are both on, and the layout is not "Hindi (Latin to Devanagari)". */
+    private fun swipeFixes(): Boolean = config.fixApostrophes && config.fixApostrophesSwipe && !Transliteration.isLayout(languageId)
 
     /**
      * The word a swipe made now would follow (the word being typed, or the last word before the cursor), for "Pick swiped words
@@ -884,7 +926,7 @@ class InputLogic(
         if (cand.text == sw.word) return true // the swiped word itself: nothing to replace, nothing to learn again
         val tail = sw.word + " "
         if (ed.textBefore(tail.length).toString() != tail) {
-            lastSwipe = null
+            dropSwipe() // the word was changed: whether it was kept is not known
             lastDictation = null
             return false
         }
@@ -892,15 +934,15 @@ class InputLogic(
             ed.deleteSurroundingText(tail.length, 0)
             ed.commitText(cand.text + " ")
             counter?.swipeSwapped(sw.word, cand.text)
-            lastSwipe = SwipeCommit(cand.text)
+            // the swipe goes on with another word (not kept as it was): what a fix undone on the strip waits for goes with it,
+            // and picking the word as swiped over the fix waits for the swipe to be over ([swipeKept])
+            val fix = sw.fix
+            swipeCommit = SwipeCommit(cand.text, fix, rejectIn = languageId.takeIf { fix != null && cand.text == fix.plain && learns })
             spaceAutoInserted = true
             lastSpaceAt = NEVER
             if (learns) {
                 val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
                 provider.onSwipeWordReplaced(sw.word, previous, languageId) // what the swipe taught was not meant
-                // the word as swiped, picked over the apostrophe put in for it: kept, and that fix is not made again (as when
-                // backspace takes back a typed word's fix and the word is finished as typed)
-                if (cand.text == sw.plain) provider.onAutoCorrectRejected(cand.text, sw.word, languageId)
                 provider.onSwipeWordCommitted(cand.text, previous, languageId)
             }
         }
@@ -949,7 +991,7 @@ class InputLogic(
         var deleted: WordDeletion? = null
         ed.batch {
             lastAutoCorrect = null
-            lastSwipe = null
+            dropSwipe() // the word goes: not kept
             lastDictation = null
             pendingSpaceAfter = null
             spaceAutoInserted = false
@@ -1193,7 +1235,7 @@ class InputLogic(
         downRemoved = ""
         downLeft = ""
         lastAutoCorrect = null
-        lastSwipe = null
+        dropSwipe() // the slide deletes: not kept (a cancelled slide puts the swipe back below)
         lastDictation = null
         rejectedWord = null
         previousWordsCache = null

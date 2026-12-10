@@ -533,9 +533,12 @@ class KdicSuggestionProvider(
     /**
      * "Fix missing apostrophes" for a swiped word, by the same rules, engines and mix checks as a typed one ([suggest]): the
      * swiped word is a word finished as it stands, so the rule is asked about it alone (no other suggestion takes part). In a
-     * mix, only where [apostrophesFixable] lets a typed word be fixed, a word the user added is only offered its contraction,
-     * and a word another language of the mix keeps as typed is not changed ([keptAsTyped]); a contraction the user took back
-     * is not made again (with "Learn from your corrections" or "Careful auto-correct", as on space).
+     * mix, only where [apostrophesFixable] lets a typed word be fixed, and a word the user added is only offered its
+     * contraction. Where the rule has something to say, the user's typing habits then apply as on the bar (their own
+     * corrections, chat shorthand left as typed: [PredictionEngine.withHabits]), and in a mix a word another language keeps as
+     * typed is not changed ([keptAsTyped]); a fix the user took back is not made again (with "Learn from your corrections" or
+     * "Careful auto-correct", as on space). Where the rule says nothing, [words] are returned as they are: nothing else about a
+     * swipe changes.
      */
     override fun swipeApostrophes(words: List<String>, request: SuggestionRequest): List<String> {
         val word = words.firstOrNull() ?: return words
@@ -543,6 +546,7 @@ class KdicSuggestionProvider(
         val a = (if (loadOnCaller) ensure(request.languageId) else ready(request.languageId)) ?: return words
         val previous = request.previousWords
         val asked = Prediction(word, emptyList(), null, true)
+        val visible = if (request.maxResults >= 2) request.maxResults - 1 else request.maxResults
         val m = a.mixed
         val p = if (m != null && request.mixLanguages) {
             val members = m.members
@@ -550,9 +554,22 @@ class KdicSuggestionProvider(
             val top = m.mix.likeliest(shares)
             val ws = List(members.size) { word }
             if (!apostrophesFixable(m, ws, shares, top, previous.isEmpty())) return words
-            var r = engineOf(members[0], request.careful).withMissingApostrophes(
+            val lead = engineOf(members[0], request.careful)
+            var r = lead.withMissingApostrophes(
                 asked, previous, force = !m.mix.learnedByAny(ws), hinglish = members.any { it.language == MissingApostrophes.HINGLISH },
             )
+            if (r.suggestions.isEmpty()) return words
+            // the habits as the mix applies them: the shorthand of the layout's language and of the sentence's
+            var forms: List<String>? = null
+            if (request.shorthand) {
+                val table = shorthand()
+                for (i in members.indices) {
+                    if (i != 0 && i != top) continue
+                    val f = table?.fullForms(members[i].language, word) ?: continue
+                    forms = (forms.orEmpty() + f).distinct()
+                }
+            }
+            if (forms != null || request.learnCorrections) r = lead.withHabits(r, forms, request.learnCorrections, visible)
             val proposed = r.autoCorrect
             if (proposed != null && !LanguageMix.isUsersOwnPair(proposed)) {
                 val table = shorthand()
@@ -562,15 +579,22 @@ class KdicSuggestionProvider(
             }
             r
         } else {
-            engineOf(a, request.careful).withMissingApostrophes(asked, previous)
+            val engine = engineOf(a, request.careful)
+            var r = engine.withMissingApostrophes(asked, previous)
+            if (r.suggestions.isEmpty()) return words
+            val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
+            if (forms != null || request.learnCorrections) r = engine.withHabits(r, forms, request.learnCorrections, visible)
+            r
         }
-        val contraction = p.suggestions.firstOrNull()?.text?.takeIf { it != word } ?: return words
-        val auto = p.autoCorrect != null && request.allowAutoCorrect &&
-            !((request.learnCorrections || request.careful) && a.user.isReverted(word, contraction))
+        val auto = p.autoCorrect?.text?.takeIf {
+            it != word && request.allowAutoCorrect && !((request.learnCorrections || request.careful) && a.user.isReverted(word, it))
+        }
+        val offered = if (auto == null) p.suggestions.firstOrNull { it.text != word }?.text else null
+        if (auto == null && offered == null) return words
         val out = ArrayList<String>(words.size + 1)
-        if (auto) out += contraction
+        if (auto != null) out += auto
         out += word
-        if (!auto) out += contraction
+        if (offered != null) out += offered
         for (w in words) if (w !in out) out += w
         return out
     }

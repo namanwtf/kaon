@@ -131,7 +131,7 @@ What the setting does:
 
 A swipe puts in a whole word, so there is no space to decide on: the rule is asked when the swipe's word goes in
 (`InputLogic.onSwipeWords`, through `SuggestionProvider.swipeApostrophes`, which `KdicSuggestionProvider` answers with the same
-`PredictionEngine.withMissingApostrophes`, the same mix checks and the same undo memory as a typed word). The decoder and its
+`PredictionEngine.withMissingApostrophes`, the same mix checks, the same habits and the same undo memory as a typed word). The decoder and its
 lexicon are not changed. A swipe lexicon is the layout's dictionary: the Hinglish one comes from chat text, which writes "im",
 "dont", "thats" without the apostrophe (and has no "I'm" at all), while the English one already holds "I'm" and "don't" under
 the key paths "im" and "dont", so on the English layout a swipe already gave the contraction and nothing changes there. The
@@ -145,12 +145,21 @@ the decoder's choice as it goes in.
 * A swiped word that is a word ("its", "were", "well", "ill", "hell", "shell", "wed"; "id" except with Hinglish; "lets"
   outside its context) goes in as swiped, with the contraction next on the strip, one tap away.
 * Capitals as for a typed word: a swipe with the shift on gives "Don't", "im" is always "I'm"; a swipe in caps lock is left
-  alone. With auto-correct off nothing is put in by itself: the contraction is only offered on the strip.
+  alone. With auto-correct off nothing is put in by itself: the contraction is only offered on the strip. Nor where a typed
+  word would not be corrected: glued to the text before it ("x/im", "a-dont"), after text that looks like code (with
+  *Careful auto-correct*); after an opening bracket it is fixed, as a typed word is ("(don't").
+* Your typing habits count as on space, but only for a word the rule acts on: a correction you taught ("dont" into another
+  word) is offered instead and the word stays as swiped, as when you type it; a word of your chat shorthand is left as
+  swiped. Every other swiped word goes in exactly as before.
 * The languages and the mix as for a typed word: English, Hinglish and their mix only, and in a mix only while the sentence is
   English or Hinglish and no likely other language has the word ("ich bin im", "la femme dont" with German or French mixed in
   stay as 0.1.25 swiped them). "Hindi (Latin → देवनागरी)" and the other layouts are not touched.
-* Backspace right after the swipe still takes the whole word back, and the strip still swaps the swipe's alternatives. In
+* Backspace right after the swipe still takes the whole word back, and the strip still swaps the swipe's alternatives. The
+  word as swiped picked on the strip counts as an undone fix once the swipe is over with that word still there (the next
+  word, a new swipe, a tap elsewhere): swapped back to the contraction, or taken back by backspace, nothing is remembered. In
   password fields nothing is swiped; in incognito fields the fix happens but nothing is learned or remembered.
+* The first swipe after the keyboard opens on a layout whose dictionary is still loading in the background goes in as the
+  decoder made it (nothing is waited for on a swipe); the fix applies as soon as the dictionary is ready.
 * The word shown above the finger while swiping is the decoder's ("im"); the fix is made when the word goes in.
 * Only the swipe's best word is looked at: when the decoder reads a stroke as another word ("is" for "its"), that word goes in
   as before and its alternatives are shown as before.
