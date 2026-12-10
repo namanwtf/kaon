@@ -108,6 +108,7 @@ private fun shortName(id: String): Int = when (id) {
     ToolbarChoice.REDO -> R.string.toolbar_redo
     ToolbarChoice.PASTE -> R.string.toolbar_paste
     ToolbarChoice.ONE_HANDED -> R.string.toolbar_one_handed
+    ToolbarChoice.FLOAT -> R.string.toolbar_float
     ToolbarChoice.INCOGNITO -> R.string.toolbar_incognito
     ToolbarChoice.EMOJI -> R.string.toolbar_emoji
     else -> R.string.toolbar_settings
@@ -119,6 +120,7 @@ private fun longName(id: String): Int = when (id) {
     ToolbarChoice.REDO -> R.string.ui_toolbar_item_redo
     ToolbarChoice.PASTE -> R.string.ui_toolbar_item_paste
     ToolbarChoice.ONE_HANDED -> R.string.ui_toolbar_item_one_handed
+    ToolbarChoice.FLOAT -> R.string.ui_toolbar_item_float
     ToolbarChoice.INCOGNITO -> R.string.ui_toolbar_item_incognito
     ToolbarChoice.EMOJI -> R.string.ui_toolbar_item_emoji
     else -> R.string.ui_toolbar_item_settings

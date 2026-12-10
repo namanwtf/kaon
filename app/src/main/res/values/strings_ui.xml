@@ -126,6 +126,10 @@
     <string name="ui_ap_one_handed">One-handed mode</string>
     <string name="ui_ap_one_handed_summary">Squeeze the keys towards one side of the screen.</string>
     <string name="ui_ap_side">Side</string>
+    <string name="ui_ap_floating">Floating keyboard</string>
+    <string name="ui_ap_floating_summary">The keyboard leaves the bottom of the screen and floats over the app in a smaller panel. Drag the handle on top to move it, drag the corner button to change its width and height, and press the button on the left to dock it again. The app behind keeps the whole screen, and a tap beside the panel reaches it. Its place and size are kept for upright and sideways. While it floats, one-handed mode and the split keyboard are set aside; they come back when it docks. You can also add a Float button to the toolbar (Typing, Toolbar buttons).</string>
+    <string name="ui_ap_floating_reset">Reset position and size</string>
+    <string name="ui_ap_floating_reset_summary">Put the floating keyboard back at the bottom in the middle, at its first size, upright and sideways.</string>
     <string name="ui_side_left">Left</string>
     <string name="ui_side_right">Right</string>
     <string name="ui_ap_big_width">Keyboard width on big screens</string>

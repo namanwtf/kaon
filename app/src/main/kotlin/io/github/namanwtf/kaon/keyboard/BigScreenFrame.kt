@@ -43,6 +43,19 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         }
 
     /**
+     * The keyboard floats ([FloatingKeyboardFrame]): this column is the floating panel's, as wide as the panel. The width on
+     * big screens, one-handed mode and the split keyboard are set aside (planned Full, whole, no boost) and the screen is not
+     * read; the settings stay as they are and apply again once docked. False (the default): exactly as before.
+     */
+    var floating = false
+        set(value) {
+            if (field != value) {
+                field = value
+                requestLayout()
+            }
+        }
+
+    /**
      * The screen's height in dp; -1 reads the whole screen from the window manager ([ScreenShapes]). Tests set it, and then
      * the screen's width is [windowWidthDp] (or the width measured) and its display size scale [sizeScale] (or 1).
      */
@@ -124,6 +137,7 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
         // split (a number pad) is planned centred (Comfortable), so the pads do not jump to one side between two split pages
         var screen: ScreenShape? = null
         verdict = when {
+            floating -> SplitVerdict.OFF // a floating panel is never split (and the last docked decision is left as it was)
             splitMode == SplitMode.OFF -> SplitVerdict.OFF // the 0.1.8 keyboard: the screen is not even read
             kv == null || available <= 0 -> SplitVerdict.UNKNOWN
             else -> {
@@ -131,12 +145,13 @@ class BigScreenFrame(context: Context) : LinearLayout(context) {
                 SplitDecision.decide(splitMode, screen, available / density)
             }
         }
-        if (kv != null && available > 0) publish(screen)
+        if (kv != null && available > 0 && !floating) publish(screen)
         val screenSplits = verdict.splits
         val split = screenSplits && kv!!.splittable
         if (split) BigScreen.planSplit(available, density, plan, kv!!.splitGap)
         // a number pad on a screen that splits: centred, also where a raised display size puts the smallest width under 600 dp
         else if (screenSplits) BigScreen.plan(BigScreenWidth.COMFORTABLE, available, density, maxOf(smallest, BigScreen.MIN_SMALLEST_DP.toInt()), plan)
+        else if (floating) BigScreen.plan(BigScreenWidth.FULL, available, density, smallest, plan) // the panel's own width, edge to edge
         else BigScreen.plan(BigScreen.effectiveMode(widthMode, oneHanded), available, density, smallest, plan)
         kv?.setSplit(screenSplits)
         for (i in 0 until childCount) {

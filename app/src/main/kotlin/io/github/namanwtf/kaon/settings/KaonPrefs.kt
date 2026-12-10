@@ -68,6 +68,22 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val SPLIT_KEYBOARD = "split_keyboard"
 
+        /**
+         * Boolean (after 0.1.25). The floating keyboard: the keys leave the bottom edge and float over the app in a smaller
+         * panel that can be moved and resized; the app behind uses the whole screen and a tap beside the panel reaches it.
+         * One-handed mode, the split keyboard and the width on big screens are set aside while it floats and come back docked.
+         * Off by default: the docked keyboard of 0.1.25 exactly. See docs/BIG_SCREENS.md, "Floating keyboard".
+         */
+        const val FLOATING_KEYBOARD = "floating_keyboard"
+
+        /**
+         * String (after 0.1.25). Where the floating keyboard is and how big, for each orientation ([io.github.namanwtf.kaon.keyboard.FloatPlaces]):
+         * `portrait=x,y,width,height;landscape=...`, an orientation left out where it was never moved or resized. Empty (the
+         * default): the default place. Written by the keyboard when a drag or resize ends; "Reset position and size" empties
+         * it. Not saved in a settings file ([SettingsBackup.NOT_SAVED]): it belongs to this phone's screen.
+         */
+        const val FLOATING_PLACE = "floating_place"
+
         /** Boolean. On a split keyboard, a key the middle cuts in two (G and V on QWERTY) is on both halves. On by default. */
         const val SPLIT_REPEAT_MIDDLE = "split_repeat_middle"
         /** "Space between the halves" of the split keyboard: narrow, medium (default) or wide (the halves of 0.1.11 and 0.1.12). */
@@ -432,6 +448,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             SWIPE_SHARPER,
             TRANSLIT_SPACE, TRANSLIT_SWIPE,
             TOP_ROW_NUMBER_HINTS,
+            FLOATING_KEYBOARD, FLOATING_PLACE,
         )
     }
 
@@ -457,6 +474,12 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         /** Automatic: split on the unfolded inner screen and on a big screen held sideways; Off restores 0.1.8. */
         const val SPLIT_KEYBOARD = "auto"
         const val SPLIT_REPEAT_MIDDLE = true
+
+        /** Off: the docked keyboard of 0.1.25; floating is the user's choice. */
+        const val FLOATING_KEYBOARD = false
+
+        /** Empty: never moved or resized, the default place in each orientation. */
+        const val FLOATING_PLACE = ""
         const val SPLIT_GAP = "medium"
         const val AUTO_CAPITALISE = true
         const val AUTO_CORRECT = true
@@ -669,6 +692,21 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var splitKeyboard: String
         get() = io.github.namanwtf.kaon.keyboard.SplitMode.fromId(prefs.getString(Keys.SPLIT_KEYBOARD, Defaults.SPLIT_KEYBOARD)).id
         set(v) = put(Keys.SPLIT_KEYBOARD, io.github.namanwtf.kaon.keyboard.SplitMode.fromId(v).id)
+    var floatingKeyboard: Boolean
+        get() = prefs.getBoolean(Keys.FLOATING_KEYBOARD, Defaults.FLOATING_KEYBOARD)
+        set(v) = put(Keys.FLOATING_KEYBOARD, v)
+
+    /** The stored text of the floating keyboard's places (see [Keys.FLOATING_PLACE]); [floatingPlaces] reads it. */
+    var floatingPlace: String
+        get() = prefs.getString(Keys.FLOATING_PLACE, Defaults.FLOATING_PLACE) ?: Defaults.FLOATING_PLACE
+        // the default is not stored: "Reset position and size" leaves nothing behind
+        set(v) = if (v.isEmpty()) prefs.edit().remove(Keys.FLOATING_PLACE).apply() else put(Keys.FLOATING_PLACE, v)
+
+    /** The floating keyboard's place in each orientation; an orientation never moved or resized is null (its default place). */
+    var floatingPlaces: io.github.namanwtf.kaon.keyboard.FloatPlaces
+        get() = io.github.namanwtf.kaon.keyboard.FloatPlaces.parse(floatingPlace)
+        set(v) { floatingPlace = v.format() }
+
     var splitRepeatMiddle: Boolean
         get() = prefs.getBoolean(Keys.SPLIT_REPEAT_MIDDLE, Defaults.SPLIT_REPEAT_MIDDLE)
         set(v) = put(Keys.SPLIT_REPEAT_MIDDLE, v)

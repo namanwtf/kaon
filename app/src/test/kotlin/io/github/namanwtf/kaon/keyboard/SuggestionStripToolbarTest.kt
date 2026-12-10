@@ -18,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.assertEquals
@@ -26,6 +27,8 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * The suggestion strip with its toolbar, Undo chip, emoji suggestions and emoji search: never a blank gap, never a change of
@@ -125,6 +128,49 @@ class SuggestionStripToolbarTest {
         relayout(narrow, 150)
         assertTrue(bounds(wide, 100).width() > bounds(narrow, 100).width(), "pills shrink to icons on a very narrow strip")
         assertTrue(bounds(narrow, 101).right <= 150, "and still fit")
+    }
+
+    private val density get() = RuntimeEnvironment.getApplication().resources.displayMetrics.density
+
+    /** Nine buttons (every toolbar choice) with labels too long for a row of words: icons only. */
+    private val nine = (1..9).map { ToolbarItem(it, "Button number $it", R.drawable.ic_tb_emoji) }
+
+    @Test
+    fun iconsThatFitAreDrawnAsTheyAlwaysWereEvenWithLessThanAGapToSpare() {
+        val n = nine.size
+        val pad = 6f * density
+        val icon = 40f * density
+        // the row's padding at both ends, n icons and the n - 1 gaps between them, and 3 dp to spare (less than one gap)
+        val width = ceil(pad + n * icon + (n - 1) * pad + pad + 3f * density).toInt()
+        val s = strip(width)
+        s.toolbarItems = nine
+        relayout(s, width)
+        for (i in 0 until n) {
+            val b = bounds(s, 100 + i)
+            // each icon where it always was: its tap area (48 dp, wider than the icon) centred on it
+            assertEquals(pad + i * (icon + pad) + icon / 2f, b.exactCenterX(), 1f, "button $i at its place of 0.1.25: $b")
+            assertEquals((48f * density).roundToInt().toFloat(), b.width().toFloat(), 1f, "button $i: $b")
+        }
+    }
+
+    @Test
+    fun iconsThatWouldRunPastTheEndShareTheRowAndTheirTapAreasDoNotOverlap() {
+        val n = nine.size
+        val width = ((6f + n * 46f - 40f) * density).toInt()
+        val s = strip(width)
+        s.toolbarItems = nine
+        relayout(s, width)
+        val tapped = ArrayList<Int>()
+        s.onToolbarItem = { tapped += it }
+        var before = 0
+        for (i in 0 until n) {
+            val b = bounds(s, 100 + i)
+            assertTrue(b.width() > 0 && b.right <= width, "button $i on the row: $b of $width")
+            assertTrue(b.left >= before, "button $i does not overlap the one before: $b, that one ends at $before")
+            before = b.right
+            tapCentre(s, b)
+        }
+        assertEquals(nine.map { it.id }, tapped, "each tap reaches its own button")
     }
 
     @Test

@@ -763,11 +763,27 @@ class SuggestionStripView(context: Context) : View(context) {
                 full += pillWidths[i] + pad
             }
             pillTextVisible = x + full <= right
+            // icons only, as they always were; only when even those would run past the end (every button chosen, on a narrow
+            // screen) do they share the row: n icons and the n - 1 gaps between them fill it
+            val iconPill = ph + 8f * density
+            val shared = if (n > 0) (right - x + pad) / n - pad else iconPill
+            val squeezed = !pillTextVisible && shared < iconPill
+            val compact = if (squeezed) shared.coerceAtLeast(ph * 0.75f) else iconPill
             for (i in 0 until n) {
-                val pw = if (pillTextVisible) pillWidths[i] else ph + 8f * density
+                val pw = if (pillTextVisible) pillWidths[i] else compact
                 pillRects[i].set(x, top, x + pw, top + ph)
                 setHit(pillHit[i], pillRects[i], endX, h, pad / 2f)
                 x += pw + pad
+            }
+            // squeezed pills are narrower than a tap area: neighbours share the gap between them at its middle
+            if (squeezed) {
+                for (i in 0 until n - 1) {
+                    if (pillHit[i].right > pillHit[i + 1].left) {
+                        val mid = (pillRects[i].right + pillRects[i + 1].left) / 2f
+                        pillHit[i].right = mid
+                        pillHit[i + 1].left = mid
+                    }
+                }
             }
             pillsEnd = x
         } else {

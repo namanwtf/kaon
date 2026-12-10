@@ -26,7 +26,8 @@ another answer. The input view is also rebuilt on those changes (`ViewRecreation
   Right: right; Comfortable: none). On a phone, as before, both.
 - One-handed mode on a big screen puts the keyboard on its side (Left/Right width, whatever Comfortable was chosen); the
   view's own one-handed squeeze (80 % of that) and its exit button stay. With Full width one-handed mode is as on a phone.
-- A split keyboard is the next section. A floating keyboard is still out of scope (idea: a draggable floating keyboard for tablets).
+- A split keyboard is the next section. The floating keyboard (a panel you move and resize over the app) is its own section,
+  [Floating keyboard](#floating-keyboard); while it floats, none of the widths above applies.
 
 ### Key sizes (dp), `BigScreenTest.keySizesInDp`
 
@@ -423,6 +424,68 @@ the slightly larger or smaller keys of another choice (`TouchKeysSplitTest` lear
   the screen is judged as drawn (302 to 406 dp), and it stays whole.
 - A display that reports dots per inch that agree with its dp but are wrong by a lot is believed; no device in the table
   does.
+
+## Floating keyboard
+
+Off by default (`floating_keyboard`): with it off the keyboard is exactly the docked keyboard of 0.1.25. Turned on (Settings,
+Appearance, Size, "Floating keyboard"; or the toolbar's *Float* button, which is not among the default buttons and is added
+under "Toolbar buttons"), the keyboard leaves the bottom edge and becomes a smaller panel over the app.
+
+- **The app keeps the screen.** The keyboard's window covers the screen, but `onComputeInsets` reports the content and
+  visible tops at the bottom of the window (the app is not pushed up or resized) and the touchable area as
+  `TOUCHABLE_INSETS_REGION` holding only the panel's rectangle, so a tap beside the panel reaches the app. Docked, the
+  insets are the framework's own, as before.
+- **The panel.** A bar on top (`FloatingKeyboardFrame` / `FloatingHandleBar`): the dock button on the left, a grip in the
+  middle, the resize corner on the right. Under it the same column as the docked keyboard (suggestion strip, keys, emoji
+  panel, editing panel, clipboard, voice): it is moved into the panel, not rebuilt, so typing, swipe, gestures, the strip
+  and the panels work as docked. The theme's backdrop (colour, gradient or photo) is drawn on the panel.
+- **Move.** Drag the grip (or anywhere on the bar between the buttons). The panel stops at the edges of the usable area: the
+  window less the system bars and the display cutout, so it never goes under the status bar, the navigation bar or a
+  cutout. While the finger moves the panel is only offset (nothing is measured); the place is kept when it lifts, and a
+  tap on the grip or the corner that moves nothing keeps nothing.
+- **Resize.** Drag the corner: left and right change the width (240 dp up to the usable width), up and down the height of
+  the keys (60 to 150 % of the normal key height, the range of the Key height setting). The keys and the strip scale with
+  it. The corner opposite the handle stays where it is while resizing: the lower-left one, or in a right-to-left language,
+  where the bar is mirrored and the corner is on the left (its arrow mirrored too), the lower-right one.
+- **Dock.** The dock button, the toolbar's *Float* button again, or the switch in Settings. The docked keyboard comes back
+  exactly as it was: same view, same height, width, one-handed side and split.
+- **Remembered** (`floating_place`): position and size, for portrait and landscape separately. The position is kept as a
+  share of the free room in the usable area (0 = left or top, 1 = right or bottom), not in pixels, so after a rotation,
+  a fold or unfold, or a window that gets smaller (multi-window), the panel is put back at the same relative place and is
+  always on screen; a width wider than the new area is narrowed to it (the kept width comes back when there is room). The
+  first time in an orientation: bottom centre, 90 % of the usable width in portrait and 55 % in landscape, at most 480 dp,
+  keys at 85 % of the user's own Key height (85 % with the default), within 60 to 150 %. Settings, "Reset position and size" forgets both. Not in the settings file (it belongs to a screen).
+- **Split, one-handed and the big-screen widths do not apply while floating**: the panel has its own width, so the keyboard
+  never splits, one-handed mode's squeeze and side are set aside, and Comfortable / Left / Right are not used. The settings
+  are untouched and all of it comes back when docked. The toolbar's One-handed button is dimmed while floating (a tap does
+  nothing). The Key height setting is the docked height; the floating height starts from it and is then the corner's.
+- **The window.** While floating the window covers the screen and its input area fills it; docked, both get back their own
+  size. After a rotation, fold or unfold the system makes a new window: the new input area is set up again, and a keyboard
+  that was hidden at the time gets new views when it is shown (the old ones are never put in the new window). The
+  navigation bar's colour (before Android 15) and its light or dark icons are the keyboard's while docked, as before, and
+  the window's own while floating (the bar is under the app then). A frame that is not on screen leaves no touchable area.
+- **TalkBack.** The dock button, the grip ("Move the keyboard") and the corner ("Resize the keyboard") are described. The
+  grip has the actions Move up / down / left / right and Dock; the corner Wider / Narrower / Taller / Shorter and Dock (one
+  step: a tenth of the free room, 24 dp, 10 %). Each says what it did (where the keyboard is now, or its width and key
+  height); an action that cannot do anything (at an edge, at a limit) says so and reports failure.
+- **Battery.** Nothing runs while the panel is still: no timers, no polling; the place is written once at the end of a drag,
+  a move event allocates nothing, and the stored place is read again only when it or the orientation changed.
+- **The toolbar with every button.** When even the icons alone would run past the end of the strip (all nine buttons on a
+  narrow screen), they share the row and their tap areas meet halfway between them; a row that fit before is unchanged.
+
+Tests: `FloatingKeyboardServiceTest` (insets and touchable region, drag and resize limits, each orientation's place, a
+smaller window, reset, docking restores the docked keyboard exactly, typing while floating, the toolbar button, TalkBack),
+`FloatingKeyboardSplitTest` (split set aside and back), `FloatingKeyboardTest` (the stored place and the clamps) and the
+emulator test `e2e/FloatingKeyboardTest` (float, type, move, resize, tap the app beside the panel, dock, type).
+
+### Limits
+
+- The insets and the touchable region need checking on real phones: apps that react to the keyboard's insets see none while
+  it floats (that is the intent), and gesture navigation's bar area is outside the panel.
+- On a foldable the place is per orientation, not per screen: the inner and cover screens in portrait share it (clamped to
+  each).
+- A panel taller than the usable area (very large keys on a small landscape window) keeps its top on screen; its bottom
+  may be cut off until it is made shorter.
 
 ## Space bar
 

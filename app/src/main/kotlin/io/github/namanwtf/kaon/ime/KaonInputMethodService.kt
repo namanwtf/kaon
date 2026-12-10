@@ -16,8 +16,10 @@ import io.github.namanwtf.kaon.ime.autofill.InlineAutofill
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.InputMethodSubtype
@@ -50,6 +52,10 @@ import io.github.namanwtf.kaon.R
 import io.github.namanwtf.kaon.keyboard.AssetLayoutSource
 import io.github.namanwtf.kaon.keyboard.BigScreenFrame
 import io.github.namanwtf.kaon.keyboard.BigScreenWidth
+import io.github.namanwtf.kaon.keyboard.FloatPlace
+import io.github.namanwtf.kaon.keyboard.FloatPlaces
+import io.github.namanwtf.kaon.keyboard.FloatingKeyboard
+import io.github.namanwtf.kaon.keyboard.FloatingKeyboardFrame
 import io.github.namanwtf.kaon.keyboard.SpaceBarText
 import io.github.namanwtf.kaon.keyboard.FieldVariant
 import io.github.namanwtf.kaon.keyboard.GestureHost
@@ -123,6 +129,39 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private lateinit var touch: TouchKeys
 
     private var container: BigScreenFrame? = null
+
+    /**
+     * The floating keyboard (see [applyFloating]): made the first time the keyboard floats, then the input view while it
+     * floats, with [container] in its panel. [floatingApplied]: the input view is it now. [windowFloating]: the window
+     * covers the whole screen for it (see [configureFloatingWindow]). [floatPlaceText]: the stored places the panel's place
+     * was read from or written as (a write of the keyboard's own is not applied again).
+     */
+    private var floatFrame: FloatingKeyboardFrame? = null
+    private var floatingApplied = false
+    private var windowFloating = false
+    private var floatPlaceText: String? = null
+
+    /**
+     * The input area the floating keyboard made fill the window ([floatArea]; the system makes a new one after a configuration
+     * change) and that area's own height before ([inputAreaHeight], given back to it when the keyboard docks).
+     */
+    private var floatArea: View? = null
+    private var inputAreaHeight: Int? = null
+
+    /**
+     * The configuration changed and the system has made a new window that waits for [onCreateInputView]: until then the views
+     * here belong to the old one, so docking or floating only moves them, never makes them the input view.
+     */
+    private var viewsStale = false
+
+    /** The window's own navigation bar colour and icons, given back while the keyboard floats (see [applyWindowNavigation]). */
+    private var ownNavigationBarColor: Int? = null
+    private var ownLightNavigationBars: Boolean? = null
+
+    /** Inside [onCreateInputView]: the system sets the view it returns, so [applyFloating] must not set one itself. */
+    private var creatingInputView = false
+    private val insetLoc = IntArray(2)
+    private val insetRect = Rect()
     private var keyboardView: KeyboardView? = null
     private var strip: SuggestionStripView? = null
     private var panel: EmojiPanelView? = null
@@ -156,6 +195,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     private val applyRunnable = Runnable { applySettings(animateTheme = true) }
 
     private val prefListener = KaonPrefs.Listener { key ->
+        // the floating keyboard's place, as the keyboard itself just stored it at the end of a drag: nothing to apply
+        if (key == KaonPrefs.Keys.FLOATING_PLACE && prefs.floatingPlace == floatPlaceText) return@Listener
         // the settings app (the languages screen, "reset all") changed the current language: the open keyboard follows
         if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
         mainHandler.removeCallbacks(applyRunnable)
@@ -310,7 +351,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             sv.setTheme(t)
             pv.setTheme(t)
             ep.setTheme(t)
-            container?.let { BackdropDrawable.applyTo(it, t) }
+            applyBackdrop(t)
         }
 
         // on a big screen (an unfolded foldable, a tablet) this column keeps the strip and the keys at a comfortable width
@@ -333,7 +374,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // bar, the rounded corners and any display cutout, on every side (landscape puts the bar at the side). Before that
         // the system already places the window above the navigation bar, so adding the inset again would pad twice.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // floating, the panel keeps clear of the bars itself (FloatingKeyboardFrame); the column needs no padding
+            if (floatingApplied) {
+                v.setPadding(0, 0, 0, 0)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                 v.setPadding(bars.left, 0, bars.right, bars.bottom)
             } else {
@@ -349,9 +393,20 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         editPanel = ep
         shownSections = null
         toolbarApplied = false
+        // a floating keyboard of the views before is left behind with them; the settings below make a new one if it floats
+        floatFrame?.listener = null
+        floatFrame = null
+        floatingApplied = false
+        floatPlaceText = null
+        viewsStale = false
         sv.toolbarOpen = toolbarOpen
         sv.rtl = session.language().rtl
-        applySettings(animateTheme = false)
+        creatingInputView = true
+        try {
+            applySettings(animateTheme = false)
+        } finally {
+            creatingInputView = false
+        }
         kv.setEnterAction(profile.enter)
         refreshLayout()
         // a dictation that is running or has failed is shown on the new mic key and strip as well
@@ -361,7 +416,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         showEmojiSuggestions(emoji.suggestions)
         refreshUndo()
         showClip() // a fold or unfold keeps the copied-text chip that was on the old strip
-        return root
+        // floating: the floating keyboard is the input view, the column in its panel; docked: the column, as before
+        return floatFrame?.takeIf { floatingApplied } ?: root
     }
 
     /** Kind, id and app of the field the input view was last started for (a dictation belongs to it). */
@@ -677,6 +733,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onConfigurationChanged(newConfig: Configuration) {
         // only a keyboard that is on screen is started again by the system; a hidden one is simply shown later as a new field
         configRestartPending = inputViewStarted
+        // the system makes a new window now; a keyboard on screen gets its views from onCreateInputView at once (which clears
+        // this), a hidden one when it is shown next
+        viewsStale = true
         super.onConfigurationChanged(newConfig)
         applySettings(animateTheme = true)
     }
@@ -696,8 +755,17 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         panel?.labelSizePercent = prefs.keyLabelSize
         kv.longPressDelayMs = prefs.longPressDelayMs.toLong()
         kv.fasterBackspace = prefs.fasterBackspace
-        kv.heightPercent = prefs.keyHeightPercent
+        // the floating keyboard (off by default): its own place and keys' height; one-handed mode and the split keyboard wait
+        // until it docks again (their settings are kept as they are)
+        val floating = prefs.floatingKeyboard
+        applyFloating(floating)
+        kv.heightPercent = if (floating) {
+            floatFrame?.place?.heightPercent ?: FloatingKeyboard.defaultHeightPercent(prefs.keyHeightPercent)
+        } else {
+            prefs.keyHeightPercent
+        }
         kv.oneHanded = when {
+            floating -> OneHandedMode.OFF
             !prefs.oneHanded -> OneHandedMode.OFF
             prefs.oneHandedRight -> OneHandedMode.RIGHT
             else -> OneHandedMode.LEFT
@@ -706,6 +774,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             it.widthMode = BigScreenWidth.fromId(prefs.bigScreenWidth)
             it.oneHanded = kv.oneHanded
             it.splitMode = SplitMode.fromId(prefs.splitKeyboard)
+            it.floating = floating
         }
         // the editing keys follow the keyboard's shape (one-handed switched from their own toolbar while they are open)
         editPanel?.takeIf { it.visibility == View.VISIBLE }?.requestLayout()
@@ -772,11 +841,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (t != theme) {
             theme = t
             kv.setTheme(t, animateTheme)
-            @Suppress("DEPRECATION")
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) window?.window?.navigationBarColor = t.navigationBarColor
             // the column's background follows through kv.themeObserver, frame by frame with the fade (set once here, a fade
             // from a plain theme to a backdrop would replace the backdrop by the fading colour and prepare it a second time)
-            applyNavigationBarAppearance(t)
+            applyWindowNavigation(t)
         }
         if (session.numberRow != prefs.numberRow) {
             session.numberRow = prefs.numberRow
@@ -790,6 +857,147 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         updateSwipe()
     }
 
+    // ---- the floating keyboard (docs/BIG_SCREENS.md, "Floating keyboard") ----
+
+    private fun landscapeNow(): Boolean = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /**
+     * Floats the keyboard or docks it, as [want] says. Floating, the column (strip, keys, panels) moves into the panel of a
+     * [FloatingKeyboardFrame], which becomes the input view, and the window is made to cover the screen; docked, the column
+     * is the input view again, exactly as it was, and the window is given back its size. Nothing changes when it already is
+     * as wanted, except that the panel follows the stored place (changed in the settings, or another orientation).
+     */
+    private fun applyFloating(want: Boolean) {
+        val column = container ?: return
+        if (want) {
+            val f = floatFrame ?: FloatingKeyboardFrame(this).also {
+                it.listener = FloatListener()
+                floatFrame = it
+                floatPlaceText = null
+            }
+            f.keyHeightPercent = prefs.keyHeightPercent
+            // read again only when the stored places or the orientation changed (not on every field)
+            val landscape = landscapeNow()
+            val stored = prefs.floatingPlace
+            if (f.landscape != landscape || stored != floatPlaceText) {
+                f.landscape = landscape
+                f.place = FloatPlaces.parse(stored).of(landscape)
+                floatPlaceText = stored
+            }
+            if (!floatingApplied) {
+                f.attachColumn(column)
+                floatingApplied = true
+                if (!creatingInputView && !viewsStale) setInputView(f)
+                theme?.let(::applyBackdrop)
+                theme?.let(::applyWindowNavigation)
+                ViewCompat.requestApplyInsets(f)
+            }
+        } else if (floatingApplied) {
+            floatFrame?.detachColumn(column)
+            floatingApplied = false
+            if (!creatingInputView && !viewsStale) setInputView(column)
+            theme?.let(::applyBackdrop)
+            theme?.let(::applyWindowNavigation)
+            ViewCompat.requestApplyInsets(column)
+        }
+        configureFloatingWindow(want)
+    }
+
+    /**
+     * The window covers the whole screen while the keyboard floats (the panel can be anywhere), and the input area fills it;
+     * docked, both get back the size they had (the window wraps the keys, as [onConfigureWindow] makes it). A window that
+     * never floated is never touched.
+     */
+    private fun configureFloatingWindow(on: Boolean) {
+        val w = window?.window
+        val area = w?.findViewById<View>(android.R.id.inputArea)
+        // already so; floating, also for the same input area (after a configuration change the system makes a new one)
+        if (on == windowFloating && (!on || area === floatArea)) return
+        windowFloating = on
+        swallow {
+            if (w == null) return@swallow
+            val lp = area?.layoutParams
+            if (on) {
+                if (area != null && lp != null) {
+                    // the height this area had of its own, given back to it when the keyboard docks
+                    if (area !== floatArea) inputAreaHeight = lp.height
+                    floatArea = area
+                    lp.height = ViewGroup.LayoutParams.MATCH_PARENT
+                    area.layoutParams = lp
+                }
+            } else {
+                // only the area that was changed is given back its height (a new one has its own)
+                if (area != null && lp != null && area === floatArea) {
+                    lp.height = inputAreaHeight ?: ViewGroup.LayoutParams.WRAP_CONTENT
+                    area.layoutParams = lp
+                }
+                floatArea = null
+                inputAreaHeight = null
+            }
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, if (on) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
+    override fun onConfigureWindow(win: Window, isFullscreen: Boolean, isCandidatesOnly: Boolean) {
+        super.onConfigureWindow(win, isFullscreen, isCandidatesOnly)
+        // the system sizes the window to the keys again when it is shown: floating, it keeps covering the screen
+        if (windowFloating) win.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    /**
+     * Docked: as the system computes it (the window's top is the keyboard's). Floating: the app below keeps the whole screen
+     * (the content and visible insets are at the bottom of the window), and only the panel takes touches, so a tap beside it
+     * reaches the app.
+     */
+    override fun onComputeInsets(outInsets: InputMethodService.Insets) {
+        super.onComputeInsets(outInsets)
+        val f = floatFrame
+        // a frame not on screen (hidden, or left behind with old views) leaves no rectangle that would take the app's touches
+        if (!floatingApplied || f == null || !f.isShown || f.width <= 0 || f.height <= 0 || f.panel.width <= 0) return
+        f.getLocationInWindow(insetLoc)
+        val bottom = insetLoc[1] + f.height
+        outInsets.contentTopInsets = bottom
+        outInsets.visibleTopInsets = bottom
+        outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
+        f.panelBounds(insetRect)
+        insetRect.offset(insetLoc[0], insetLoc[1])
+        outInsets.touchableRegion.set(insetRect)
+    }
+
+    /** The keyboard's background: on the column docked (as before), on the floating panel while it floats. */
+    private fun applyBackdrop(t: KeyboardTheme) {
+        val column = container ?: return
+        val f = floatFrame
+        if (floatingApplied && f != null) {
+            f.setTheme(t)
+            if (column.background != null) column.background = null
+            BackdropDrawable.applyTo(f.panel, t)
+        } else {
+            // docked: the panel lets go of its background (a photo would otherwise be held twice)
+            f?.panel?.takeIf { it.background != null }?.background = null
+            BackdropDrawable.applyTo(column, t)
+        }
+    }
+
+    private inner class FloatListener : FloatingKeyboardFrame.Listener {
+        override fun onPlaceChanged(place: FloatPlace) {
+            val landscape = floatFrame?.landscape ?: landscapeNow()
+            val text = prefs.floatingPlaces.with(landscape, place).format()
+            floatPlaceText = text
+            prefs.floatingPlace = text
+        }
+
+        override fun onHeightPercent(percent: Int) {
+            keyboardView?.heightPercent = percent
+        }
+
+        override fun onDock() {
+            prefs.floatingKeyboard = false
+        }
+
+        override fun keysHeightPx(): Int = keyboardView?.height ?: 0
+    }
+
     /**
      * Dark or light icons on the navigation bar under the keyboard, to match the keyboard's own colours rather than the
      * system's day/night setting (the icons would otherwise be unreadable on Kaon Light in a dark system, or the reverse).
@@ -798,6 +1006,35 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swallow {
             val w = window?.window ?: return@swallow
             WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars = !t.isDark
+        }
+    }
+
+    /**
+     * The navigation bar's colour (before Android 15) and icons under the keyboard: the keyboard's own while it is docked, as
+     * before; while it floats the bar is under the app, so the window's own are given back (as they were before the keyboard
+     * first set its own).
+     */
+    private fun applyWindowNavigation(t: KeyboardTheme) {
+        val w = window?.window
+        if (!floatingApplied) {
+            swallow {
+                if (w != null) {
+                    if (ownLightNavigationBars == null) ownLightNavigationBars = WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars
+                    @Suppress("DEPRECATION")
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                        if (ownNavigationBarColor == null) ownNavigationBarColor = w.navigationBarColor
+                        w.navigationBarColor = t.navigationBarColor
+                    }
+                }
+            }
+            applyNavigationBarAppearance(t)
+            return
+        }
+        swallow {
+            if (w == null) return@swallow
+            ownLightNavigationBars?.let { WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars = it }
+            @Suppress("DEPRECATION")
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) ownNavigationBarColor?.let { w.navigationBarColor = it }
         }
     }
 
