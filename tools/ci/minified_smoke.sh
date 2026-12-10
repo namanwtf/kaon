@@ -38,6 +38,14 @@ crashed() {
   [ "${PIPESTATUS[1]}" -eq 1 ]
 }
 
+# After a force-stop: the system binds the selected keyboard again at once, so a new process of the app can start and be ended
+# again while the stop finishes, and its death is logged after the stop returns. Let that settle, then clear every buffer
+# (the events buffer too, where am_proc_died is), so the crash check sees only what happens after.
+settle_and_clear_log() {
+  sleep 3
+  adb logcat -b all -c
+}
+
 # "pid:start time in ticks" of the app's process (the one that runs the keyboard and the settings), or nothing
 process_id() {
   local pid
@@ -274,7 +282,7 @@ fi
 log "scenario 2: plain editor"
 field=""   # the editor focuses its own field (close_voice_setup must not tap where the onboarding's box was)
 adb shell am force-stop "$pkg"
-adb logcat -c
+settle_and_clear_log
 adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.testing.EditorTestActivity" > /dev/null
 before=""
 if wait_keyboard; then
@@ -297,7 +305,7 @@ if crashed; then fail "scenario 2: crash in the log"; fi
 log "scenario 3: the Updates screen renders"
 adb shell am force-stop "$pkg"
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
-adb logcat -c
+settle_and_clear_log
 adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null
 updates_shown=0
 for attempt in $(seq 1 14); do
@@ -343,7 +351,7 @@ if crashed; then fail "scenario 3: crash in the log"; fi
 log "scenario 4: the Voice typing screen renders with the speech model download button"
 adb shell am force-stop "$pkg"
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
-adb logcat -c
+settle_and_clear_log
 adb shell am start -W -n "$pkg/io.github.namanwtf.kaon.ui.SettingsActivity" > /dev/null
 voice_shown=0
 for attempt in $(seq 1 14); do
