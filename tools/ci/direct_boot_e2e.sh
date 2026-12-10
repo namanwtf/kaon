@@ -72,9 +72,11 @@ locked_log() {
   stop_boot_log
 }
 
+# "pid:start time" of Kaon's process (pidof, else the process list), empty when it does not run.
 process_id() {
   local pid
   pid="$(adb shell pidof "$pkg" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+  [ -n "$pid" ] || pid="$(adb shell ps -A -o PID,NAME 2>/dev/null | tr -d '\r' | awk -v p="$pkg" '$2 == p {print $1; exit}')"
   [ -n "$pid" ] || return 0
   echo "$pid:$(adb shell cat "/proc/$pid/stat" 2>/dev/null | tr -d '\r' | awk '{print $22}')"
 }
@@ -139,7 +141,8 @@ select_kaon() {
 # What the log says about the app and the keyboards, in the job's own output (for a failure).
 diag() {
   log "--- $1: log lines of the app, crashes and the input method service ---"
-  adb logcat -d -b all 2>/dev/null | tr -d '\r' | grep -E "FATAL|AndroidRuntime|KaonStorage|LockedStorage|InputMethodManagerService|$pkg" | tail -40
+  adb logcat -d -b all 2>/dev/null | tr -d '\r' | grep -E "FATAL| E AndroidRuntime|KaonStorage|KaonDirectBoot|LockedStorage|InputMethodManagerService|$pkg" \
+    | grep -v -E "SystemServerTiming|SystemServerInitThreadPool| [DIV] AndroidRuntime" | tail -40
   log "--- $1: input method state ---"
   adb shell dumpsys input_method 2>/dev/null | tr -d '\r' | grep -E "mCurMethodId|mCurId|mInputShown|mSystemReady|mBoundToMethod|mCurClient|mCurFocusedWindow" | head -12
 }
@@ -183,7 +186,11 @@ restart_locked() {
     fail "$1: the user is not locked after the restart ($(user_state)): nothing before the first unlock can be checked here"
     return 1
   fi
-  bouncer || log "$1: the password box did not come up yet"
+  # wake up and bring up the password box (the bouncer): the steps that brought it up with its keyboard on 6fb3d2d6
+  adb shell input keyevent KEYCODE_WAKEUP
+  sleep 2
+  adb shell wm dismiss-keyguard
+  adb shell input keyevent KEYCODE_MENU
   return 0
 }
 
@@ -200,20 +207,15 @@ keyguard_showing() {
   adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -q -E 'mKeyguardShowing=true|keyguardShowing=true'
 }
 
-# Wakes the screen and brings up the lock screen's password box (the bouncer) with its keyboard shown: up to 30 s.
+# Brings the lock screen's password box (the bouncer) up again when no keyboard is shown on it, without uiautomator (each
+# dump starts a VM, slow on the emulator): wake, dismiss the keyguard, the menu key; up to about 20 s.
 bouncer() {
-  local size w h
-  size="$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o -E '[0-9]+x[0-9]+' | tail -1)"
-  w="${size%x*}"; h="${size#*x}"; [ -n "$w" ] && [ -n "$h" ] || { w=1080; h=2400; }
-  for i in $(seq 1 10); do
+  for _ in 1 2 3 4; do
+    keyboard_shown && return 0
     adb shell input keyevent KEYCODE_WAKEUP
-    if password_box | grep -q 'focused="true"' && keyboard_shown; then return 0; fi
-    case $((i % 3)) in
-      1) adb shell wm dismiss-keyguard ;;
-      2) adb shell input swipe $((w / 2)) $((h * 4 / 5)) $((w / 2)) $((h / 5)) 300 ;;
-      0) adb shell input keyevent KEYCODE_MENU ;;
-    esac
-    sleep 3
+    adb shell wm dismiss-keyguard
+    adb shell input keyevent KEYCODE_MENU
+    for _ in 1 2 3 4 5; do keyboard_shown && return 0; sleep 1; done
   done
   return 1
 }
@@ -234,7 +236,7 @@ unlock_diag() {
 unlock() {
   local try
   for try in 1 2 3; do
-    bouncer || log "unlock, try $try: the password box is not focused with a keyboard shown"
+    bouncer || log "unlock, try $try: no keyboard is shown on the password box (typing anyway: the keys go to the focused box)"
     adb shell input keyevent KEYCODE_MOVE_END $(for _ in $(seq 1 16); do printf 'KEYCODE_DEL '; done)
     adb shell input text "$password"
     sleep 1
@@ -319,11 +321,18 @@ adb shell locksettings set-password "$password" || fail "could not set a passwor
 
 if restart_locked on; then
   shown=0
+  # the process as soon as the phone is back (before any wait), and again when Kaon is seen on the lock screen
+  early="$(process_id)"
   before=""
-  for _ in $(seq 1 30); do
+  for i in $(seq 1 30); do
     if keyboard_shown && [ "$(current_ime)" = "$ime" ]; then shown=1; before="$(process_id)"; break; fi
+    # no keyboard on the lock screen after 15 s: bring the password box up again (once)
+    [ "$i" = 15 ] && { log "on: no keyboard on the lock screen yet: bringing the password box up again"; bouncer > /dev/null; }
     sleep 1
   done
+  [ -n "$before" ] || before="$(process_id)"
+  log "on: Kaon's process when the phone was back: ${early:-none}; when looked for on the lock screen: ${before:-none}"
+  if [ -n "$early" ] && [ -n "$before" ] && [ "$early" != "$before" ]; then fail "on: Kaon's process changed before the unlock ($early -> $before)"; fi
   adb shell screencap -p /data/local/tmp/kaon-locked.png && adb pull /data/local/tmp/kaon-locked.png "$out/on-lock-screen.png" > /dev/null 2>&1
   log "on, before the unlock: keyboard $(current_ime), shown $([ "$shown" = 1 ] && echo yes || echo no), process $before, user $(user_state)"
   [ "$shown" = 1 ] || fail "on: Kaon is not the keyboard shown on the lock screen before the first unlock (current: $(current_ime))"
@@ -382,13 +391,16 @@ other="$(adb shell ime list -s | tr -d '\r' | grep -v "^$pkg/" | head -1)"
 if [ -z "$other" ]; then
   log "off: no other keyboard is enabled on this emulator: Kaon stays with its defaults (DirectBootServiceTest covers it)"
 elif restart_locked off; then
-  for _ in $(seq 1 30); do
-    cur="$(current_ime)"; [ -n "$cur" ] && [ "$cur" != "$ime" ] && keyboard_shown && break
+  off_shown=0
+  for i in $(seq 1 30); do
+    cur="$(current_ime)"; [ -n "$cur" ] && [ "$cur" != "$ime" ] && keyboard_shown && { off_shown=1; break; }
+    [ "$i" = 15 ] && { log "off: no keyboard on the lock screen yet: bringing the password box up again"; bouncer > /dev/null; }
     sleep 1
   done
   adb shell screencap -p /data/local/tmp/kaon-locked.png && adb pull /data/local/tmp/kaon-locked.png "$out/off-lock-screen.png" > /dev/null 2>&1
-  log "off, before the unlock: keyboard $(current_ime), shown $(keyboard_shown && echo yes || echo no)"
+  log "off, before the unlock: keyboard $(current_ime), shown $([ "$off_shown" = 1 ] && echo yes || echo no)"
   [ "$(current_ime)" != "$ime" ] && [ -n "$(current_ime)" ] || fail "off: Kaon did not hand the lock screen to another keyboard (current: $(current_ime))"
+  [ "$off_shown" = 1 ] || fail "off: no other keyboard was shown on the lock screen's password box (current: $(current_ime))"
   [ "$failures" -eq 0 ] || diag "off, before the unlock"
   locked_log "$out/logcat-off-locked.txt"
   # Kaon started before the unlock, read the switch (off) and handed the field over; its idle process may be reclaimed
