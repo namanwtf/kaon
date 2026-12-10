@@ -196,7 +196,12 @@ open_editor || fail "on: the keyboard did not show in the app"
 [ "$(current_ime)" = "$ime" ] || fail "on: Kaon is not the keyboard in the app before the restart (current: $(current_ime))"
 wait_copy key_height_percent || fail "on: the look and layout settings were not copied to device-protected storage"
 check_copy on
-case " $copy_keys" in *" key_height_percent "*" theme_mode "*) ;; *) fail "on: the copy lacks the key height or the theme: $copy_keys" ;; esac
+for k in enabled_layouts key_height_percent theme_mode; do
+  case " $copy_keys" in *" $k "*) ;; *) fail "on: '$k' (set by the user) is not in the copy: $copy_keys" ;; esac
+done
+for k in remember_app_language learn_personal clipboard_suggest; do
+  case " $copy_keys" in *" $k "*) fail "on: the private setting '$k' is in the copy" ;; esac
+done
 grep -q 'name="work_before_unlock" value="true"' "$out/copy-on.xml" || fail "on: the switch is not in the copy"
 [ "$failures" -eq 0 ] || diag "on, before the restart"
 adb shell input keyevent KEYCODE_HOME
