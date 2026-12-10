@@ -16,7 +16,8 @@ import org.junit.Test
  *
  * - `matching_v0.1.27.txt` was recorded by the code of Kaon 0.1.27 (tag v0.1.27): the matching of 0.1.22, the sharper one
  *   with "Better short words" off and on, the model-free fallback, each without and with a sentence-context prior. Today's
- *   code with "Better long words" off must give the same candidates, frequencies and scores, to the last bit.
+ *   code with "Better long words" off must give the same candidates, frequencies and scores (bit for bit for the
+ *   model-free fallback; within [NEURAL_TOLERANCE] where the encoder is used, see [compare]).
  * - `matching_v0.1.28.txt` was recorded by the code of Kaon 0.1.28 (tag v0.1.28) with "Better long words" on, the default.
  *
  * A failure means the matching changed. If the change is meant, record the defaults file again (see
@@ -24,6 +25,15 @@ import org.junit.Test
  * from newer code.
  */
 class SwipeMatchingGoldenTest {
+
+    companion object {
+        /**
+         * Natural-log points a score that goes through the encoder may differ by between machines. Moving every value the
+         * encoder gives by up to 1024 float ulps moved no score of the set by more than 0.00035 and changed no candidate; a
+         * real change of the matching moves scores by far more.
+         */
+        const val NEURAL_TOLERANCE = 1e-3
+    }
 
     private fun golden(file: String): List<String> =
         checkNotNull(SwipeMatchingGoldenTest::class.java.getResourceAsStream("/swipe/golden/$file")) { "missing golden file $file" }
@@ -34,36 +44,62 @@ class SwipeMatchingGoldenTest {
         val got = SwipeMatchingGolden.record(configs)
         assertEquals("$file: lines", want.size, got.size)
         val diffs = ArrayList<String>()
-        var wordsDiffer = 0
-        var maxDiff = 0.0
+        var maxNeural = 0.0
+        var exact = 0
         for (i in want.indices) {
-            if (sameLine(want[i], got[i])) continue
-            diffs += "want ${want[i]}\n got  ${got[i]}"
-            val a = want[i].split('\t')
-            val b = got[i].split('\t')
-            if (a.size != b.size || (2 until a.size).any { a[it].substringBeforeLast(' ') != b[it].substringBeforeLast(' ') }) wordsDiffer++
-            else for (k in 2 until a.size) maxDiff = maxOf(maxDiff, Math.abs(a[k].substringAfterLast(' ').toDouble() - b[k].substringAfterLast(' ').toDouble()))
+            val (why, worst) = compare(want[i], got[i])
+            maxNeural = maxOf(maxNeural, worst)
+            if (want[i] == got[i]) exact++
+            if (why != null) diffs += "$why\n want ${want[i]}\n got  ${got[i]}"
         }
         if (diffs.isNotEmpty()) {
             fail(
-                "$file: ${diffs.size} of ${want.size} lines differ, $wordsDiffer of them in their candidates, the others by at most " +
-                    "$maxDiff in a score\n" + diffs.take(12).joinToString("\n"),
+                "$file: ${diffs.size} of ${want.size} lines differ ($exact identical; largest encoder score difference within " +
+                    "the tolerance $maxNeural)\n" + diffs.take(12).joinToString("\n"),
             )
         }
     }
 
-    /** Same configuration, case and candidates; scores compared as doubles, bit for bit (the text is only their spelling). */
-    private fun sameLine(a: String, b: String): Boolean {
-        val x = a.split('\t')
-        val y = b.split('\t')
-        if (x.size != y.size || x[0] != y[0] || x[1] != y[1]) return false
-        for (k in 2 until x.size) {
-            val p = x[k].split(' ')
-            val q = y[k].split(' ')
-            if (p.size != 3 || q.size != 3 || p[0] != q[0] || p[1] != q[1]) return false
-            if (p[2].toDouble().toRawBits() != q[2].toDouble().toRawBits()) return false
+    private class Candidate(val surface: String, val freq: String, val score: Double)
+
+    private fun candidates(line: String): List<Candidate> =
+        line.split('\t').drop(2).map { c -> c.split(' ').let { Candidate(it[0], it[1], it[2].toDouble()) } }
+
+    /**
+     * Why [got] is not [want] (null if it is), and the largest score difference allowed through.
+     *
+     * Configuration, case, candidates and frequencies must be the same. The model-free fallback is plain JVM arithmetic, so
+     * its scores must be the same doubles, bit for bit (the text is only their spelling). Scores that go through the encoder
+     * may differ by [NEURAL_TOLERANCE]: ONNX Runtime picks its kernels by CPU, and CI runners differ (the same golden data
+     * matched bit for bit on one runner and not on another). Candidates whose scores lie within the tolerance of each other
+     * may come in either order.
+     */
+    private fun compare(want: String, got: String): Pair<String?, Double> {
+        val a = want.split('\t')
+        val b = got.split('\t')
+        if (a[0] != b[0] || a[1] != b[1]) return "not the same configuration and case" to 0.0
+        val neural = a[0].startsWith("neural ")
+        val x = candidates(want)
+        val y = candidates(got)
+        if (x.size != y.size) return "not as many candidates" to 0.0
+        if (!neural) {
+            for (k in x.indices) {
+                if (x[k].surface != y[k].surface || x[k].freq != y[k].freq) return "other candidates" to 0.0
+                if (x[k].score.toRawBits() != y[k].score.toRawBits()) return "other scores (the fallback must match exactly)" to 0.0
+            }
+            return null to 0.0
         }
-        return true
+        val bySurface = y.associateBy { it.surface + " " + it.freq }
+        if (bySurface.size != y.size) return "a candidate twice" to 0.0
+        var worst = 0.0
+        for (c in x) {
+            val d = bySurface[c.surface + " " + c.freq] ?: return "other candidates" to 0.0
+            val diff = Math.abs(c.score - d.score)
+            if (!(diff <= NEURAL_TOLERANCE)) return "a score off by $diff" to 0.0
+            worst = maxOf(worst, diff)
+        }
+        // same candidates with scores within the tolerance: any change of order is between near-equal scores
+        return null to worst
     }
 
     @Test
