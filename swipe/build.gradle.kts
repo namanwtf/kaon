@@ -35,6 +35,8 @@ tasks.test {
     testLogging {
         events("failed")
         showStandardStreams = false
+        // the assertion's message in the CI log (the golden-data tests say there what differs)
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 }
 

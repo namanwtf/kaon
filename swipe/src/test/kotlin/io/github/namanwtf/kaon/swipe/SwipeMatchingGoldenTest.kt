@@ -34,8 +34,22 @@ class SwipeMatchingGoldenTest {
         val got = SwipeMatchingGolden.record(configs)
         assertEquals("$file: lines", want.size, got.size)
         val diffs = ArrayList<String>()
-        for (i in want.indices) if (!sameLine(want[i], got[i])) diffs += "want ${want[i]}\n got  ${got[i]}"
-        if (diffs.isNotEmpty()) fail("$file: ${diffs.size} of ${want.size} lines differ\n" + diffs.take(12).joinToString("\n"))
+        var wordsDiffer = 0
+        var maxDiff = 0.0
+        for (i in want.indices) {
+            if (sameLine(want[i], got[i])) continue
+            diffs += "want ${want[i]}\n got  ${got[i]}"
+            val a = want[i].split('\t')
+            val b = got[i].split('\t')
+            if (a.size != b.size || (2 until a.size).any { a[it].substringBeforeLast(' ') != b[it].substringBeforeLast(' ') }) wordsDiffer++
+            else for (k in 2 until a.size) maxDiff = maxOf(maxDiff, Math.abs(a[k].substringAfterLast(' ').toDouble() - b[k].substringAfterLast(' ').toDouble()))
+        }
+        if (diffs.isNotEmpty()) {
+            fail(
+                "$file: ${diffs.size} of ${want.size} lines differ, $wordsDiffer of them in their candidates, the others by at most " +
+                    "$maxDiff in a score\n" + diffs.take(12).joinToString("\n"),
+            )
+        }
     }
 
     /** Same configuration, case and candidates; scores compared as doubles, bit for bit (the text is only their spelling). */
