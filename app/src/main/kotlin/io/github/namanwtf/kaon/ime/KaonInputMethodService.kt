@@ -1249,6 +1249,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         swipe.contextAllowed = prefs.swipeContext && !logic.incognito && !profile.noSuggestions
         swipe.classicMatching = !prefs.swipeSharper
         swipe.shortWords = prefs.swipeShortWords
+        swipe.longWords = prefs.swipeLongWords
         logic.keepSwipeContext = swipe.allowed && swipe.contextAllowed // with swipe typing off, no work per key for it
     }
 

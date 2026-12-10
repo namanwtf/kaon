@@ -145,8 +145,12 @@ class SwipeBeamDecoder(val params: SwipeScoringParams = SwipeScoringParams.tuned
     /**
      * Decodes [emissions] against [lexicon]. The emission letter columns must be in the
      * lexicon's alphabet order (see [Emissions.remap]).
+     *
+     * [longWords], when given, weighs the encoder's part of every final score (`ctc / max(len,1)^gamma`) by
+     * [LongWords.ctcWeightFor] the length of the word the plain final score puts first; the beam and its pruning do not
+     * change. Null, or a weight of 1, is the plain final score to the last digit.
      */
-    fun decode(emissions: Emissions, lexicon: SwipeLexicon, topK: Int = 6): List<SwipeCandidate> {
+    fun decode(emissions: Emissions, lexicon: SwipeLexicon, topK: Int = 6, longWords: LongWords? = null): List<SwipeCandidate> {
         require(emissions.alphabetSize == lexicon.alphabet.size) {
             "emissions have ${emissions.alphabetSize} letters, lexicon ${lexicon.alphabet.size}"
         }
@@ -199,7 +203,7 @@ class SwipeBeamDecoder(val params: SwipeScoringParams = SwipeScoringParams.tuned
             }
             prune(lexicon)
         }
-        return finalScores(lexicon, topK)
+        return finalScores(lexicon, topK, if (longWords == null) 1.0 else longWords.ctcWeightFor(bestLength(lexicon)))
     }
 
     private var cleanValues = FloatArray(0)
@@ -329,13 +333,34 @@ class SwipeBeamDecoder(val params: SwipeScoringParams = SwipeScoringParams.tuned
         beamSize = m
     }
 
-    private fun finalScores(lexicon: SwipeLexicon, topK: Int): List<SwipeCandidate> {
-        val best = LinkedHashMap<String, SwipeCandidate>()
+    /** Length ([lengthOf]) of the word the plain final score puts first, or 0 if the beam holds no word. */
+    private fun bestLength(lexicon: SwipeLexicon): Int {
+        var bestScore = Double.NEGATIVE_INFINITY
+        var bestLen = 0
         for (h in 0 until beamSize) {
             val node = beamNode[h]
             if (node == 0 || !lexicon.isWord(node)) continue
             val len = lengthOf(lexicon, node)
             val base = beamScore[h] / finalPow[minOf(len, MAX_DEPTH)] + params.beta * len
+            for (e in lexicon.entryStart[node] until lexicon.entryStart[node + 1]) {
+                val score = base + params.lambda * lexicon.logFreq(e)
+                if (score > bestScore) {
+                    bestScore = score
+                    bestLen = len
+                }
+            }
+        }
+        return bestLen
+    }
+
+    private fun finalScores(lexicon: SwipeLexicon, topK: Int, ctcWeight: Double): List<SwipeCandidate> {
+        val best = LinkedHashMap<String, SwipeCandidate>()
+        for (h in 0 until beamSize) {
+            val node = beamNode[h]
+            if (node == 0 || !lexicon.isWord(node)) continue
+            val len = lengthOf(lexicon, node)
+            val ctc = beamScore[h] / finalPow[minOf(len, MAX_DEPTH)]
+            val base = (if (ctcWeight == 1.0) ctc else ctcWeight * ctc) + params.beta * len
             for (e in lexicon.entryStart[node] until lexicon.entryStart[node + 1]) {
                 val score = base + params.lambda * lexicon.logFreq(e)
                 val surface = lexicon.surface(e, node)

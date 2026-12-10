@@ -107,8 +107,9 @@ class SwipeShortWordsTest {
         }
     }
 
-    /** The engine of 0.1.26, with the encoder's model and the shipped English dictionary. */
-    private fun engines(model: EmissionModel) = SwipeEngine(model) to SwipeEngine(model, neuralShortShape = null)
+    /** The engine of 0.1.26, with the encoder's model and the shipped English dictionary ("Better long words" came later). */
+    private fun engines(model: EmissionModel) =
+        SwipeEngine(model).also { it.longWords = false } to SwipeEngine(model, neuralShortShape = null, neuralLongWords = null)
 
     private val shipped: SwipeLexicon by lazy {
         val file = File("../app/src/main/assets/dicts/en.kdic")

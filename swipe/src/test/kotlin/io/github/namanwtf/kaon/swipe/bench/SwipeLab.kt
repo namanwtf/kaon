@@ -47,6 +47,10 @@ import kotlin.math.sqrt
  *   everywhere); KAON_SWIPE_LAB_BYRANK adds a table by frequency rank.
  * - `probe` (KAON_SWIPE_LAB_PROBE words), `pairs`, `ends`: one word's strokes, the dictionary's word pairs, where people's
  *   strokes start and end against the word's keys.
+ * - `long`: variants of the decoder's final score (groups in KAON_SWIPE_LAB_LONG), top-1 / top-3 by length of the key path and
+ *   fixed / broken against 0.1.27; KAON_SWIPE_LAB_LONG_DIAG names one variant whose fixes and breaks are listed.
+ * - `longlangs`: the same variants on the synthetic strokes of every layout (KAON_SWIPE_LAB_LAYOUTS, KAON_SWIPE_LAB_TOP words).
+ *   "Long words (after 0.1.27)" in swipe/docs/swipe-accuracy.md.
  */
 class SwipeLab {
     private val dictDir = listOf("../app/src/main/assets/dicts", "app/src/main/assets/dicts").map(::File).first { it.isDirectory }
@@ -386,6 +390,8 @@ class SwipeLab {
         if ("probe" in modes) probe()
         if ("pairs" in modes) pairs()
         if ("ends" in modes) endsProbe()
+        if ("long" in modes) longExp()
+        if ("longlangs" in modes) longLangs()
         File(System.getenv("KAON_SWIPE_LAB_OUT") ?: "build/swipe-lab.md").writeText(report.toString())
     }
 
@@ -804,7 +810,7 @@ class SwipeLab {
         val ext: DoubleArray = DoubleArray(0),
     )
 
-    class CaseF(val word: String, val visits: Int, val pathLen: Int, val stroke: Double, val ctx: Boolean, val cands: List<CF>, val rank: Int = 0)
+    class CaseF(val word: String, val visits: Int, val pathLen: Int, val stroke: Double, val ctx: Boolean, val cands: List<CF>, val rank: Int = 0, val freq: Int = 0)
 
     private val EXTS = doubleArrayOf(0.1, 0.2, 0.3, 0.45)
 
@@ -813,7 +819,7 @@ class SwipeLab {
     private fun bonus(p: Double, cap: Double, weight: Double = 1.0, scale: Double = 30.0) =
         if (p <= 0.0) 0.0 else min(cap, weight * kotlin.math.ln(1.0 + scale * p))
 
-    private fun features(c: Case, r: Rescorer, d: LangData, ctx: Boolean, priors: HashMap<String?, SwipeContextPrior?>): CaseF {
+    private fun features(c: Case, r: Rescorer, d: LangData, ctx: Boolean, priors: HashMap<String?, SwipeContextPrior?>, exts: Boolean = true): CaseF {
         val params = SwipeScoringParams.tunedV4()
         val dec = decoders.getOrPut(params) { SwipeBeamDecoder(params) }
         val raw = dec.decode(c.em, d.lex, 30)
@@ -838,11 +844,11 @@ class SwipeLab {
                     endD = min(hypot(sx[31] - wp.first.last(), sy[31] - wp.second.last()), 3.0)
                 }
             }
-            val ext = if (stroke == null) DoubleArray(EXTS.size) { shape } else DoubleArray(EXTS.size) { r.cost(c, cand.surface, Shape(), stroke, EXTS[it]).coerceAtLeast(0.0) }
+            val ext = if (!exts) DoubleArray(0) else if (stroke == null) DoubleArray(EXTS.size) { shape } else DoubleArray(EXTS.size) { r.cost(c, cand.surface, Shape(), stroke, EXTS[it]).coerceAtLeast(0.0) }
             out += CF(cand.surface, cand.score, ctcN * Math.pow(len.toDouble(), params.gamma), len, lnf, shape,
                 prior?.probability(cand.surface) ?: 0.0, wordKeys(cand.surface, r), cand.freq, endD, startD, ext)
         }
-        return CaseF(c.word, keyVisits(c.path), c.path.length, strokeKeys(c, r), ctx, out, c.rank)
+        return CaseF(c.word, keyVisits(c.path), c.path.length, strokeKeys(c, r), ctx, out, c.rank, c.freq)
     }
 
     private fun base(f: CaseF, c: CF, w: Double = 3.0, cap: Double = 1.0) = c.dec - w * c.shape + (if (f.ctx) bonus(c.p, cap) else 0.0)
@@ -980,6 +986,175 @@ class SwipeLab {
         }
     }
 
+
+    // ---------------------------------------------------------------- long words (after 0.1.27)
+
+    /** The final score of 0.1.27: "Better short words" (shape weight 2 below 5 key units), context cap 1.0. */
+    private fun now27(f: CaseF, c: CF) = base(f, c, if (f.stroke < 5.0) 2.0 else 3.0)
+
+    /** A variant of the decoder's final score [dec]: it picks the pool of 12 the rescoring sees and replaces the decoder's score in it. */
+    class LV(val name: String, val dec: (CaseF, CF) -> Double)
+
+    private fun ctcPart(c: CF, gamma: Double) = c.ctc / Math.pow(c.len.coerceAtLeast(1).toDouble(), gamma)
+    private fun rest(c: CF) = 0.25 * c.len + 4.0 * c.lnf
+
+    private fun longVariants(): List<LV> {
+        val out = ArrayList<LV>()
+        out += LV("0.1.27") { _, c -> c.dec }
+        fun ref(f: CaseF) = f.cands.firstOrNull()?.len?.coerceAtLeast(1)?.toDouble() ?: 1.0
+        for (g in (System.getenv("KAON_SWIPE_LAB_LONG") ?: "").split(',')) when (g.trim()) {
+            "gamma" -> for (gm in listOf(0.6, 0.7, 0.8)) out += LV("gamma $gm") { _, c -> ctcPart(c, gm) + rest(c) }
+            // gamma for the whole stroke once the stroke is long enough (key units)
+            "gstroke" -> for (lim in listOf(6.0, 8.0, 10.0, 12.0)) for (gm in listOf(0.7, 0.8)) out += LV("gamma $gm stroke>=$lim") { f, c -> if (f.stroke >= lim) ctcPart(c, gm) + rest(c) else c.dec }
+            // the exponent by the candidate's own key visits: 0.9 up to k visits, gm beyond (a per-candidate normalisation)
+            "gcand" -> for (k in listOf(4, 5, 6, 7)) for (gm in listOf(0.7, 0.8)) out += LV("gamma $gm cand>$k") { _, c -> if (c.len > k) ctcPart(c, gm) * Math.pow(k.toDouble(), gm - 0.9) + rest(c) else c.dec }
+            // the two effects of a lower gamma apart: (a) shorter candidates gain against longer ones, the CTC weight kept at
+            // the stroke's length; (b) the CTC weighs more against frequency and shape on long strokes, no cross-length change
+            "split" -> for (gm in listOf(0.7, 0.8)) {
+                out += LV("gamma $gm cross-length only") { f, c -> ctcPart(c, gm) * Math.pow(ref(f), gm - 0.9) + rest(c) }
+                out += LV("gamma $gm weight only") { f, c -> ctcPart(c, 0.9) * Math.pow(ref(f), 0.9 - gm) + rest(c) }
+            }
+            // the weight effect apart: F = (top candidate's visits)^e scales the CTC term only, the CTC and the frequency (so
+            // shape, length bonus and context lose), or the CTC and the shape (so frequency, length bonus and context lose)
+            "wparts" -> for (e in listOf(0.1, 0.2)) {
+                fun fac(f: CaseF) = Math.pow(ref(f), e)
+                fun sw(f: CaseF) = if (f.stroke < 5.0) 2.0 else 3.0
+                out += LV("w$e ctc") { f, c -> ctcPart(c, 0.9) * fac(f) + rest(c) }
+                out += LV("w$e ctc+freq") { f, c -> (ctcPart(c, 0.9) + 4.0 * c.lnf) * fac(f) + 0.25 * c.len }
+                out += LV("w$e ctc+shape") { f, c -> ctcPart(c, 0.9) * fac(f) + rest(c) - (fac(f) - 1.0) * sw(f) * c.shape }
+                out += LV("w$e ctc+shape+freq") { f, c -> (ctcPart(c, 0.9) + 4.0 * c.lnf) * fac(f) + 0.25 * c.len - (fac(f) - 1.0) * sw(f) * c.shape }
+            }
+            // the weight effect by the stroke's length in key units instead of a candidate's visits
+            "wstroke" -> for (e in listOf(0.1, 0.2)) for (lo in listOf(0.0, 6.0, 10.0)) out += LV("w$e ctc by stroke from $lo") { f, c -> ctcPart(c, 0.9) * Math.pow(maxOf(1.0, f.stroke / maxOf(1.0, lo)), e) + rest(c) }
+            "ctcw" -> for (lim in listOf(0.0, 6.0, 8.0, 10.0)) for (k in listOf(1.15, 1.3, 1.5)) out += LV("ctc x$k stroke>=$lim") { f, c -> if (f.stroke >= lim) k * ctcPart(c, 0.9) + rest(c) else c.dec }
+            "lam" -> for (lim in listOf(0.0, 8.0)) for (l in listOf(3.0, 3.5)) out += LV("lambda $l stroke>=$lim") { f, c -> if (f.stroke >= lim) ctcPart(c, 0.9) + 0.25 * c.len + l * c.lnf else c.dec }
+            "mild" -> {
+                for (e in listOf(0.1, 0.15, 0.2)) for (lo in listOf(6.0, 8.0)) out += LV("w$e ctc by stroke from $lo") { f, c -> ctcPart(c, 0.9) * Math.pow(maxOf(1.0, f.stroke / lo), e) + rest(c) }
+                for (lim in listOf(8.0, 10.0, 12.0)) for (k in listOf(1.1, 1.15, 1.2)) out += LV("ctc x$k stroke>=$lim") { f, c -> if (f.stroke >= lim) k * ctcPart(c, 0.9) + rest(c) else c.dec }
+            }
+            // the weight by the key visits of the decoder's best candidate (its word length as the encoder reads it), with or
+            // without the stroke's length
+            "visits" -> for (v in listOf(5, 6, 7, 8)) for (k in listOf(1.15, 1.2, 1.3)) {
+                out += LV("ctc x$k visits>=$v") { f, c -> if (ref(f) >= v) k * ctcPart(c, 0.9) + rest(c) else c.dec }
+                out += LV("ctc x$k visits>=$v stroke>=10") { f, c -> if (ref(f) >= v && f.stroke >= 10.0) k * ctcPart(c, 0.9) + rest(c) else c.dec }
+            }
+            "visits2" -> for ((v, ks) in listOf(6 to listOf(1.25), 7 to listOf(1.4, 1.5, 1.7, 2.0), 8 to listOf(1.5, 1.7, 2.0))) for (k in ks) {
+                out += LV("ctc x$k visits>=$v") { f, c -> if (ref(f) >= v) k * ctcPart(c, 0.9) + rest(c) else c.dec }
+            }
+            "pick2" -> {
+                out += LV("ctc x1.15 stroke>=10.0") { f, c -> if (f.stroke >= 10.0) 1.15 * ctcPart(c, 0.9) + rest(c) else c.dec }
+                out += LV("ctc x1.5 visits>=7") { f, c -> if (ref(f) >= 7) 1.5 * ctcPart(c, 0.9) + rest(c) else c.dec }
+            }
+            "pick" -> {
+                out += LV("w0.2 ctc") { f, c -> ctcPart(c, 0.9) * Math.pow(ref(f), 0.2) + rest(c) }
+                out += LV("w0.15 ctc by stroke from 6.0") { f, c -> ctcPart(c, 0.9) * Math.pow(maxOf(1.0, f.stroke / 6.0), 0.15) + rest(c) }
+                out += LV("ctc x1.15 stroke>=10.0") { f, c -> if (f.stroke >= 10.0) 1.15 * ctcPart(c, 0.9) + rest(c) else c.dec }
+            }
+            "beta" -> for (b in listOf(0.0, 0.1, 0.4, 0.6)) out += LV("beta $b") { _, c -> ctcPart(c, 0.9) + b * c.len + 4.0 * c.lnf }
+            "", "base" -> {}
+            else -> error("unknown long variant group $g")
+        }
+        return out
+    }
+
+    /** Variants of the length terms on people's and synthetic strokes, by length; KAON_SWIPE_LAB_LONG_DIAG lists what one variant breaks. */
+    private fun longExp() {
+        val vs = longVariants()
+        val diag = System.getenv("KAON_SWIPE_LAB_LONG_DIAG")
+        for (lang in (System.getenv("KAON_SWIPE_LAB_LANGS") ?: "en,hi-latn").split(',')) {
+            val d = langData(lang, qwerty, 10_000)
+            val r = Rescorer(qwerty, d.lex)
+            for ((name, make) in shortSets(d, lang)) {
+                val priors = HashMap<String?, SwipeContextPrior?>()
+                val feats = make().map { features(it, r, d, it.prev != null || name.contains("real") || name.contains("held"), priors) }
+                val buckets = listOf("2", "3", "4", "5-6", "7-9", "10+")
+                say("\n### $name (${feats.size}) — top-1 / top-3 by key path length, with the context where the set has it")
+                say("| variant | all | " + buckets.joinToString(" | ") + " | fixed / broken vs 0.1.27 | usage-weighted top-1 |")
+                var baseRanks: IntArray? = null
+                val tops = HashMap<String, Array<String?>>()
+                for (v in vs) {
+                    val all = Tally(); val by = buckets.associateWith { Tally() }
+                    var uw = 0.0; var uw1 = 0.0
+                    val ranks = IntArray(feats.size)
+                    val top = arrayOfNulls<String>(feats.size)
+                    for ((i, f) in feats.withIndex()) {
+                        val pool = f.cands.sortedByDescending { v.dec(f, it) }.take(12)
+                        val sorted = pool.sortedByDescending { now27(f, it) - it.dec + v.dec(f, it) }
+                        val rk = sorted.indexOfFirst { same(it.surface, f.word) }
+                        ranks[i] = rk; top[i] = sorted.firstOrNull()?.surface
+                        all.add(rk); by[lenBucket("x".repeat(f.pathLen))]!!.add(rk)
+                        val wt = Math.pow(10.0, f.freq / 32.0)
+                        uw += wt; if (rk == 0) uw1 += wt
+                    }
+                    tops[v.name] = top
+                    val fb = baseRanks?.let { b -> var fx = 0; var br = 0; for (i in b.indices) { if (b[i] != 0 && ranks[i] == 0) fx++; if (b[i] == 0 && ranks[i] != 0) br++ }; "$fx / $br" } ?: "-"
+                    if (baseRanks == null) baseRanks = ranks
+                    fun cell(t: Tally) = if (t.n == 0) "-" else "%.2f / %.2f".format(100.0 * t.t1 / t.n, 100.0 * t.t3 / t.n)
+                    val usage = if (name.contains("real") || uw == 0.0) "-" else "%.2f".format(100.0 * uw1 / uw)
+                    say("| ${v.name} | ${cell(all)} | " + buckets.joinToString(" | ") { cell(by[it]!!) } + " | $fb | $usage |")
+                    if (diag != null && v.name == diag) {
+                        val b = baseRanks!!
+                        val base = tops[vs[0].name]!!
+                        val kinds = sortedMapOf<String, IntArray>()
+                        val examples = ArrayList<String>()
+                        for ((i, f) in feats.withIndex()) {
+                            val fixed = b[i] != 0 && ranks[i] == 0
+                            val broken = b[i] == 0 && ranks[i] != 0
+                            if (!fixed && !broken) continue
+                            val other = if (broken) top[i] else base[i]
+                            val ol = other?.let { o -> f.cands.firstOrNull { same(it.surface, o) }?.len } ?: -1
+                            val dl = if (ol < 0) "?" else (ol - f.visits).coerceIn(-3, 3).toString()
+                            val k = "winner visits - word visits $dl"
+                            kinds.getOrPut(k) { IntArray(2) }[if (fixed) 0 else 1]++
+                            if (examples.size < 60 && (broken || examples.size < 30)) examples += (if (fixed) "fixed " else "broken ") + "${f.word} (${f.visits} visits, stroke %.1f) vs $other".format(f.stroke)
+                        }
+                        for ((k, n) in kinds) say("  $k: fixed ${n[0]}, broken ${n[1]}")
+                        for (e in examples) say("  $e")
+                    }
+                }
+            }
+        }
+    }
+
+    /** The long-word variants on synthetic strokes of every layout: common words (std) and held-out sentences (std, sloppy, with context). */
+    private fun longLangs() {
+        val vs = longVariants()
+        val only = System.getenv("KAON_SWIPE_LAB_LAYOUTS")?.split(',')
+        val n = System.getenv("KAON_SWIPE_LAB_TOP")?.toIntOrNull() ?: 1000
+        val layouts = layoutDir.listFiles()!!.map { it.name.removeSuffix(".layout") }.sorted()
+        say("\n### every layout: top-1 of 0.1.27, then each variant's change (top$n std | held-out std | held-out sloppy)")
+        say("| layout | n | " + vs.joinToString(" | ") { it.name } + " |")
+        for (name in layouts) {
+            if (only != null && name !in only) continue
+            val lang = name.substringBefore('_').let { if (name.startsWith("hi_latn")) "hi-latn" else it }
+            if (name == "en_dvorak" || !File(dictDir, "$lang.kdic").isFile) continue
+            val layout = layoutOf(name) ?: continue
+            val d = langData(lang, layout, n)
+            val r = Rescorer(layout, d.lex)
+            val priors = HashMap<String?, SwipeContextPrior?>()
+            val words = heldOut(lang).take(n).map { Triple(it.second, it.first, 0) }
+            val groups = listOf(
+                synthetic(d.top, d.rank, d.freq, layout, d.lex, 99L + lang.hashCode(), 0.18, 0.0).map { features(it, r, d, false, priors, false) },
+                synthetic(words, d.rank, d.freq, layout, d.lex, 555L + lang.hashCode(), 0.18, 0.0).map { features(it, r, d, true, priors, false) },
+                synthetic(words, d.rank, d.freq, layout, d.lex, 556L + lang.hashCode(), 0.30, 0.35).map { features(it, r, d, true, priors, false) },
+            )
+            val cells = vs.map { ArrayList<String>() }
+            for (feats in groups) {
+                var base = 0.0
+                for ((k, v) in vs.withIndex()) {
+                    var t1 = 0
+                    for (f in feats) {
+                        val pool = f.cands.sortedByDescending { v.dec(f, it) }.take(12)
+                        if (pool.maxByOrNull { now27(f, it) - it.dec + v.dec(f, it) }?.let { same(it.surface, f.word) } == true) t1++
+                    }
+                    val pct = if (feats.isEmpty()) Double.NaN else 100.0 * t1 / feats.size
+                    if (k == 0) base = pct
+                    cells[k] += if (feats.isEmpty()) "-" else if (k == 0) "%.1f".format(pct) else "%+.1f".format(pct - base)
+                }
+            }
+            say("| $name | ${groups[0].size}/${groups[1].size} | " + cells.joinToString(" | ") { it.joinToString(" / ") } + " |")
+        }
+    }
 
     private fun sd(x: List<Double>): Double { val m = x.average(); return sqrt(x.sumOf { (it - m) * (it - m) } / x.size.coerceAtLeast(1)) }
     @Suppress("unused") private fun sq(x: Double) = sqrt(x)

@@ -100,7 +100,9 @@ there. Hinglish, whose pairs the new data changed, reads its pairs of 0.1.16 ins
 The swipe typing card of Gestures and swipe has, after "Sharper swipe matching" (`gestures.swipe_sharper`, `swipe_sharper`, on;
 off is the matching of 0.1.22), "Better short words" (`gestures.swipe_short_words`, `swipe_short_words`, on; dimmed while swipe
 typing is off): off, every stroke is matched exactly as in 0.1.26 (`SwipeEngine.shortWords`; docs/GESTURES.md,
-swipe/docs/swipe-accuracy.md). The two switches are independent: both off is the matching of 0.1.22.
+swipe/docs/swipe-accuracy.md), and "Better long words" (`gestures.swipe_long_words`, `swipe_long_words`, on; dimmed while swipe
+typing is off): off, every stroke is matched exactly as in 0.1.27 (`SwipeEngine.longWords`). The three switches are
+independent: all off is the matching of 0.1.22.
 The Languages screen has, after the language-mix group, a group *Hindi (Latin → देवनागरी)* with two switches that act only on
 that layout, shown only while that layout is in use (search finds them either way; `showsTranslitSwitches`): "Space writes the Devanagari word" (`languages.translit_space`,
 `translit_space`, on; off, a space keeps the Latin word and the Devanagari words are on the strip to tap) and "Swipes write

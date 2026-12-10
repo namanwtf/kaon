@@ -75,6 +75,8 @@
     <string name="ui_swipe_sharper_summary">A doubled letter counts once, as your finger draws it, so son is no longer read as soon, and the sentence settles close calls more often. Off, swipes are matched as in Kaon 0.1.22.</string>
     <string name="ui_swipe_short_words">Better short words</string>
     <string name="ui_swipe_short_words_summary">A short swipe of two to four letters is matched more loosely by its shape, as fingers overshoot and round off short words, so is, on and of are read right more often. Off, swipes are matched as in Kaon 0.1.26.</string>
+    <string name="ui_swipe_long_words">Better long words</string>
+    <string name="ui_swipe_long_words_summary">For a long word of seven keys or more, what the swipe model reads from your finger counts more against how common a word is, so complaints is no longer read as complaint. Off, swipes are matched as in Kaon 0.1.27.</string>
     <string name="ui_swipe_off_hint">Off by default for now: turn it on to swipe across the letters.</string>
     <string name="ui_swipe_decoder_simple">Using the simple decoder on this phone. Swipe typing works the same way, a little less precisely.</string>
     <string name="ui_swipe_typing_anim">Animation: a finger glides across the letters h, e, l, o and the word hello appears.</string>

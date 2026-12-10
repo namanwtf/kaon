@@ -138,11 +138,15 @@ class SwipeSharperMatchingTest {
     @Test
     fun classicIsExactlyTheMatchingOf0122() {
         val lex = SwipeLexiconBuilder.build(letters, listOf("son" to 151, "soon" to 150, "sin" to 140, "seen" to 160, "sooner" to 90))
-        // 0.1.22 had neither switch: "Better short words" (after 0.1.26) is off as well
-        val old = SwipeEngine(fixedModel("son"), neuralParams = SwipeScoringParams.tunedV3(), fallbackParams = SwipeScoringParams.geometricV3(), neuralShortShape = null)
+        // 0.1.22 had none of the later switches: "Better short words" (after 0.1.26) and "Better long words" (after 0.1.27) are off
+        val old = SwipeEngine(
+            fixedModel("son"), neuralParams = SwipeScoringParams.tunedV3(), fallbackParams = SwipeScoringParams.geometricV3(),
+            neuralShortShape = null, neuralLongWords = null,
+        )
         engine(fixedModel("son")).use { e ->
             e.classic = true
             e.shortWords = false
+            e.longWords = false
             assertEquals(decode(old, lex), decode(e, lex))
         }
         old.close()
@@ -203,11 +207,12 @@ class SwipeSharperMatchingTest {
             for ((name, l) in RankingEval.layouts) for (step in listOf(0.08, 0.16, 0.32)) {
                 for (w in listOf("well", "week", "hello", "little", "coffee", "balloon", "tomorrow", "all", "see", "good", "need", "book", "pool", "will", "tell", "call", "still", "small", "feel", "keep", "meet", "school", "door", "moon", "room")) {
                     val st = RankingEval.idealStroke(w, l, step)
-                    for (classic in listOf(false, true)) for (short in listOf(true, false)) {
+                    for (classic in listOf(false, true)) for (short in listOf(true, false)) for (long in listOf(true, false)) {
                         e.classic = classic
                         e.shortWords = short
+                        e.longWords = long
                         val got = e.decode(st.xs, st.ys, st.ts, st.size, l, lex, 3).map { it.surface }
-                        assertEquals("$w ($name, step $step, classic $classic, short words $short): $got", w, got.first())
+                        assertEquals("$w ($name, step $step, classic $classic, short words $short, long words $long): $got", w, got.first())
                     }
                 }
             }
