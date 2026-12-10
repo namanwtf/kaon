@@ -127,6 +127,14 @@ class InputLogic(
         var fixApostrophesSwipe = false
 
         /**
+         * "Pick its or it's by the sentence" (`KaonPrefs.Keys.ITS_BY_SENTENCE`): on an English layout, a swiped "it's" after a word
+         * that takes a noun ("of", "in", "changed") goes in as "its" ([SuggestionProvider.swipeTwins]), "it's" leaves the bar's
+         * middle slot for a typed "its" there, and a slip corrected into "it's" there becomes "its". Off gives the behaviour of
+         * 0.1.28.
+         */
+        var twinsBySentence = false
+
+        /**
          * On "Hindi (Latin to Devanagari)" ([Transliteration]) only: a space writes the Devanagari word of the Latin word typed
          * (`KaonPrefs.Keys.TRANSLIT_SPACE`), in place of [autoCorrect], which the layout does not read. Off: the Latin word stays
          * as typed and the Devanagari words are on the strip to tap. Every other layout ignores it.
@@ -843,11 +851,18 @@ class InputLogic(
             val wide = ed.textBefore(if (fixing && config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
             val before = if (wide.length > WORD_LOOKBACK) wide.subSequence(wide.length - WORD_LOOKBACK, wide.length) else wide
             val previous = TextUtil.previousWords(before, 0, 1).lastOrNull()
+            // "Pick its or it's by the sentence": "it's" after "of" or "changed" goes in as "its", the decoder's choice on the strip
+            val ordered = if (config.twinsBySentence && !Transliteration.isLayout(languageId)) {
+                provider.swipeTwins(words, adjacentWord(before), languageId).ifEmpty { words }
+            } else {
+                words
+            }
+            val swipedBest = ordered.first()
             // "Fix missing apostrophes" for swiped words: "im" becomes "I'm" with "im" second on the strip, "its" stays with "it's"
-            val shown = if (fixing) swipeApostrophes(wide, before, words) else words
+            val shown = if (fixing) swipeApostrophes(wide, before, ordered) else ordered
             val word = shown.first()
             ed.commitText("$word ")
-            lastSwipe = SwipeCommit(word, fix = if (word != best) SwipeFix(best, word) else null)
+            lastSwipe = SwipeCommit(word, fix = if (word != swipedBest) SwipeFix(swipedBest, word) else null)
             spaceAutoInserted = true
             pendingSpaceAfter = null
             lastSpaceAt = NEVER // the space is ours, not the user's: it does not start a double space
@@ -898,6 +913,17 @@ class InputLogic(
             fixApostrophes = true,
         )
         return provider.swipeApostrophes(words, request).ifEmpty { words }
+    }
+
+    /**
+     * The word right before the cursor when only spaces part it from the cursor ("of " gives "of"), for "Pick its or it's by the
+     * sentence"; null at the start of the text read, after a comma, a full stop, a line break or any other mark.
+     */
+    private fun adjacentWord(before: CharSequence): String? {
+        var end = before.length
+        while (end > 0 && (before[end - 1] == ' ' || before[end - 1] == '\u00A0')) end--
+        if (end == 0 || !Character.isLetter(before[end - 1])) return null
+        return TextUtil.previousWords(before.subSequence(0, end), 0, 1).lastOrNull()
     }
 
     /** "Fix missing apostrophes" and its "Also for swiped words" are both on, and the layout is not "Hindi (Latin to Devanagari)". */
@@ -2073,6 +2099,7 @@ class InputLogic(
             learnCorrections = ownCorrections,
             mixLanguages = config.mixLanguages,
             fixApostrophes = config.fixApostrophes,
+            twinsBySentence = config.twinsBySentence,
         )
         var result = provider.suggest(request).take(SLOTS)
         if (!request.allowAutoCorrect && result.any { it.autoCorrect }) result = result.map { it.copy(autoCorrect = false) }

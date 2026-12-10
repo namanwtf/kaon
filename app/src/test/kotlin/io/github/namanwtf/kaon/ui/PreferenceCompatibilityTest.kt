@@ -963,4 +963,44 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("swipe_long_words", false))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.28 for picking "its" or "it's" by the sentence (added, never changed later). */
+    private val its0128: Map<String, Any> = linkedMapOf(
+        "its_by_sentence" to true,
+    )
+
+    @Test
+    fun theItsBySentenceKeyIsRegisteredWithItsDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127)
+        for (key in its0128.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("its_by_sentence", KaonPrefs.Keys.ITS_BY_SENTENCE)
+        assertEquals(its0128["its_by_sentence"], KaonPrefs.Defaults.ITS_BY_SENTENCE)
+        val p = KaonPrefs.from(context)
+        assertEquals(its0128["its_by_sentence"], p.itsBySentence)
+        // the apostrophe switches next to it keep their keys and defaults
+        assertEquals(apostrophes0124["fix_apostrophes"], p.fixApostrophes)
+        assertEquals(swipeApostrophes0125["fix_apostrophes_swipe"], p.fixApostrophesSwipe)
+        assertEquals(swipe0113["swipe_context"], p.swipeContext)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(!file.contains("its_by_sentence"), "nothing is written for a user who never chose")
+        file.edit().putBoolean("its_by_sentence", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.itsBySentence, "the user's own choice is kept")
+        assertEquals(true, q.fixApostrophes, "and the apostrophe fix is its own switch")
+        assertEquals(true, q.fixApostrophesSwipe, "as is the swiped words' one")
+        q.itsBySentence = true
+        assertEquals(true, file.getBoolean("its_by_sentence", false))
+        file.edit().clear().commit()
+    }
 }

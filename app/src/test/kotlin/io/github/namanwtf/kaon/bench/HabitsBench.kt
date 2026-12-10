@@ -35,6 +35,8 @@ class HabitsBench(
     private val corrections: Boolean,
     /** "Fix missing apostrophes" (on by default; off is 0.1.24). */
     private val fixApostrophes: Boolean = KaonPrefs.Defaults.FIX_APOSTROPHES,
+    /** "Pick its or it's by the sentence" (on by default; off is 0.1.28). */
+    private val twinsBySentence: Boolean = KaonPrefs.Defaults.ITS_BY_SENTENCE,
     /** The layout typed on, and the layouts switched on (the layout first): English alone by default. */
     private val layout: String = LAYOUT,
     private val enabled: List<String> = listOf(layout),
@@ -88,6 +90,7 @@ class HabitsBench(
         logic.config.chatShorthand = shorthand
         logic.config.learnCorrections = corrections
         logic.config.fixApostrophes = fixApostrophes
+        logic.config.twinsBySentence = twinsBySentence
         logic.config.mixLanguages = enabled.size > 1
         if (enabled.size > 1) provider.onEnabledLanguages(enabled)
         provider.onLetterKeys(PredictionTestSupport.keys(layout))

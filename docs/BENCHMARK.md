@@ -384,6 +384,12 @@ All 35 shipped dictionaries: parse median 1.6 ms (max 2.5), ready (parse, engine
   as common short words such as "gaye" and "apne" draw long strokes on QWERTY; gating by the word's key visits does not touch
   them. The table's brackets (0.1.22) are unchanged to the last digit; decode time is the same. Off gives back 0.1.27's
   matching exactly (`SwipeLongWordsTest`); swipe/docs/swipe-accuracy.md, "Long words (after 0.1.27)".
+* **"Pick its or it's by the sentence" (on by default after 0.1.28): "its" where the word before takes a noun.** A swiped
+  "it's" goes in as "its" after a preposition ("of", "in", "for") or a word the dictionary's word pairs show taking a noun and
+  never a sentence part ("changed", "lost"). On the FUTO test split 26 swipes fixed, none broken (validation: 31 / 0), all words
+  with the context 89.6 to 89.7 %, 3-letter words 94.8 to 95.5 %; in the repository's hand-made and chat sentences no "it's"
+  turned into "its" (0 of 89). Typing: every number of `ApostropheBenchTest` is the same off and on. Decode time the same. Off
+  gives back 0.1.28 exactly (`SwipeItsTest`); swipe/docs/swipe-accuracy.md, "its or it's by the sentence (after 0.1.28)".
 * **The sentence context helps swipe a little in English and more in Hinglish** (*Pick swiped words by the sentence*, on by
   default): on the held-out sentences swiped word by word, top-1 goes from 93.2 to 93.3 % (standard noise) and 91.3 to
   91.5 % (sloppy) in English, 89.4 to 90.4 % and 84.7 to 87.2 % in Hinglish, top-3 unchanged or up. It put first 16 and 26
@@ -556,28 +562,30 @@ them on Kaon's keyboard geometry (`RealTraceBench` in the swipe module's tests) 
   same words, as the encoder works in the frame of the letter keys). Top-1 / top-3; a word typed as a tap, which the swipe
   decoder never sees, counts as a miss:
 
-| set | Kaon 0.1.22 (all three settings off) | Kaon 0.1.26 ("Better short words" off) | Kaon 0.1.27 ("Better long words" off) | now (all on, the defaults) |
-|---|---|---|---|---|
-| all words, no sentence context | 88.8 / 93.7 % | 88.9 / 93.8 % | 89.0 / 93.8 % | 89.3 / 93.9 % |
-| all words, with sentence context | 89.1 / 93.7 % | 89.3 / 93.9 % | 89.4 / 93.9 % | **89.6 / 94.0 %** |
-| words the dictionary has (96.8 %), no context | 91.8 / 96.8 % | 91.9 / 96.9 % | 92.0 / 96.9 % | 92.2 / 97.0 % |
-| 1-2 letters, no context (3 152) | 87.9 / 90.2 % | 87.9 / 90.3 % | 88.5 / 90.5 % | 88.5 / 90.5 % |
-| 1-2 letters, with context | 88.5 / 90.5 % | 88.9 / 90.7 % | 89.3 / 90.9 % | 89.3 / 90.9 % |
-| 3 letters, with context (3 787) | 94.7 / 98.9 % | 94.8 / 99.0 % | 94.8 / 99.0 % | 94.8 / 99.0 % |
-| 4 letters, with context (2 302) | 90.9 / 96.6 % | 91.1 / 96.8 % | 91.1 / 96.8 % | 91.1 / 96.8 % |
-| 5-7 letters, with context (4 749) | 85.7 / 92.1 % | 85.9 / 92.3 % | 85.9 / 92.3 % | 86.2 / 92.4 % |
-| 8 letters or more, with context (2 729) | 86.3 / 90.7 % | 86.4 / 90.8 % | 86.4 / 90.8 % | 87.2 / 91.1 % |
-| words with a doubled letter, no context (1 483) | 83.1 / 90.6 % | 81.8 / 90.4 % | 81.7 / 90.4 % | 82.2 / 90.5 % |
-| context: words fixed / broken | 47 / 5 | 66 / 10 | 63 / 11 | 62 / 10 |
-| no context: right where the column before was wrong / the reverse | - | 43 / 22 | 21 / 3 | 43 / 7 |
-| decode CPU p50 / p95 | 1.62 / 1.99 ms | 1.64 / 2.01 ms | 1.62 / 1.99 ms | 1.61 / 1.98 ms |
+| set | Kaon 0.1.22 (all three settings off) | Kaon 0.1.26 ("Better short words" off) | Kaon 0.1.27 ("Better long words" off) | Kaon 0.1.28 ("Pick its or it's by the sentence" off) | now (all on, the defaults) |
+|---|---|---|---|---|---|
+| all words, no sentence context | 88.8 / 93.7 % | 88.9 / 93.8 % | 89.0 / 93.8 % | 89.3 / 93.9 % | 89.3 / 93.9 % |
+| all words, with sentence context | 89.1 / 93.7 % | 89.3 / 93.9 % | 89.4 / 93.9 % | 89.6 / 94.0 % | **89.7 / 94.0 %** |
+| words the dictionary has (96.8 %), no context | 91.8 / 96.8 % | 91.9 / 96.9 % | 92.0 / 96.9 % | 92.2 / 97.0 % | 92.2 / 97.0 % |
+| 1-2 letters, no context (3 152) | 87.9 / 90.2 % | 87.9 / 90.3 % | 88.5 / 90.5 % | 88.5 / 90.5 % | 88.5 / 90.5 % |
+| 1-2 letters, with context | 88.5 / 90.5 % | 88.9 / 90.7 % | 89.3 / 90.9 % | 89.3 / 90.9 % | 89.3 / 90.9 % |
+| 3 letters, with context (3 787) | 94.7 / 98.9 % | 94.8 / 99.0 % | 94.8 / 99.0 % | 94.8 / 99.0 % | 95.5 / 99.0 % |
+| 4 letters, with context (2 302) | 90.9 / 96.6 % | 91.1 / 96.8 % | 91.1 / 96.8 % | 91.1 / 96.8 % | 91.1 / 96.8 % |
+| 5-7 letters, with context (4 749) | 85.7 / 92.1 % | 85.9 / 92.3 % | 85.9 / 92.3 % | 86.2 / 92.4 % | 86.2 / 92.4 % |
+| 8 letters or more, with context (2 729) | 86.3 / 90.7 % | 86.4 / 90.8 % | 86.4 / 90.8 % | 87.2 / 91.1 % | 87.2 / 91.1 % |
+| words with a doubled letter, no context (1 483) | 83.1 / 90.6 % | 81.8 / 90.4 % | 81.7 / 90.4 % | 82.2 / 90.5 % | 82.2 / 90.5 % |
+| context: words fixed / broken | 47 / 5 | 66 / 10 | 63 / 11 | 62 / 10 | 88 / 10 |
+| no context: right where the column before was wrong / the reverse | - | 43 / 22 | 21 / 3 | 43 / 7 | 0 / 0 |
+| context: right where the column before was wrong / the reverse | - | 62 / 27 | 18 / 4 | 43 / 7 | 26 / 0 |
+| decode CPU p50 / p95 | 1.62 / 1.99 ms | 1.64 / 2.01 ms | 1.62 / 1.99 ms | 1.61 / 1.98 ms | 1.56 / 1.98 ms (0.1.28 in the same run: 1.56 / 1.99) |
 
 * **Where swipe fails on people's strokes**: 3.2 % of the words are not in the dictionary (names mostly: "Wallstreet",
   "Hordaland"), which no swipe can type: without them top-1 is 91.9 %. The misses that are left are mostly a
   different last key (1.6 % of words: "has" / "had", "studied" / "studies", "glass" / "glad"; people's strokes end sloppily: the
   last point spreads 0.55 key sideways (sd) against 0.29 at the start) and a different first key (1.1 %: "is" / "us",
   "of" / "if"), then a key more or fewer in the middle (0.9 %: "county" / "country", "four" / "for"). "its" typed as "it's"
-  is 71 words (0.4 %), which only the sentence can decide. Short words (1-2 letters) and long ones (5 letters or more) are
+  was 71 words (0.4 %), which only the sentence can decide: "Pick its or it's by the sentence" now puts in "its" after a word
+  that takes a noun (26 of them fixed, none broken; the 24 at the start of a sentence stay "it's"; swipe/docs/swipe-accuracy.md). Short words (1-2 letters) and long ones (5 letters or more) are
   the weakest lengths (about 86 to 89 %).
 * **Tried on these strokes and rejected** (all measured on the validation split, then left out because they did not carry
   over from synthetic strokes): weighting the first and last points more in the shape check (+1 to +2 points on synthetic

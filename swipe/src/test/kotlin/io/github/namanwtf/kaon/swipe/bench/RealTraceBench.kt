@@ -3,6 +3,7 @@
  */
 package io.github.namanwtf.kaon.swipe.bench
 
+import io.github.namanwtf.kaon.prediction.ApostropheTwins
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.WordFlags
 import io.github.namanwtf.kaon.swipe.SwipeCandidate
@@ -46,12 +47,21 @@ import java.util.zip.GZIPInputStream
  * top-1 and top-3 without the sentence context and with it (the previous word of the row's sentence), by word length, for
  * words with a doubled letter and with an apostrophe, the share of words the dictionary does not have, and the decode time,
  * for the matching of Kaon 0.1.22 ("Sharper swipe matching" off, the context's cap of 0.1.16), of Kaon 0.1.26 ("Better short
- * words" off), of Kaon 0.1.27 ("Better long words" off) and the matching now, with the swipes each one gets right that the one before it missed and the reverse. Set
+ * words" off), of Kaon 0.1.27 ("Better long words" off), of Kaon 0.1.28 ("Pick its or it's by the sentence" off) and now, with
+ * the swipes each one gets right that the one before it missed and the reverse (and, for "its" / "it's", each swipe the rule
+ * changed with its sentence). Set
  * KAON_SWIPE_REAL_GEOMETRIES=phone to run the phone geometry only (the encoder's frame makes the others give the same words). Output: stdout, and KAON_SWIPE_REAL_OUT if set.
  */
 class RealTraceBench {
-    /** One trace; [hasContext] is false when the row has no sentence (no context is applied to it then). */
-    class Row(val word: String, val previous: String?, val hasContext: Boolean, val xs: FloatArray, val ys: FloatArray, val ts: LongArray)
+    /**
+     * One trace; [hasContext] is false when the row has no sentence (no context is applied to it then). [adjacent] is the word
+     * before when nothing but a space parts it from this one (null after a comma or another mark), as "Pick its or it's by the
+     * sentence" reads it; [sentence] is shown for the swipes that rule changes.
+     */
+    class Row(
+        val word: String, val previous: String?, val hasContext: Boolean, val xs: FloatArray, val ys: FloatArray, val ts: LongArray,
+        val adjacent: String? = previous, val sentence: String? = null,
+    )
 
     class Geometry(val id: String, val width: Float, val height: Float)
 
@@ -109,13 +119,16 @@ class RealTraceBench {
      * One matching: 0.1.22 ([SwipeEngine.classic], the context's 0.1.16 cap), 0.1.26 (sharper matching, its cap), 0.1.27 (and
      * [SwipeEngine.shortWords]) or now (and [SwipeEngine.longWords]).
      */
-    private class Matching(val id: String, val classic: Boolean, val short: Boolean, val long: Boolean, val params: SwipeContextPrior.Params)
+    private class Matching(
+        val id: String, val classic: Boolean, val short: Boolean, val long: Boolean, val params: SwipeContextPrior.Params, val twins: Boolean = false,
+    )
 
     private val matchings = listOf(
         Matching("0.1.22", true, false, false, SwipeContextPrior.Params()),
         Matching("0.1.26", false, false, false, SwipeContextPrior.Params.SHARPER),
         Matching("0.1.27", false, true, false, SwipeContextPrior.Params.SHARPER),
-        Matching("now", false, true, true, SwipeContextPrior.Params.SHARPER),
+        Matching("0.1.28", false, true, true, SwipeContextPrior.Params.SHARPER),
+        Matching("now", false, true, true, SwipeContextPrior.Params.SHARPER, twins = true),
     )
 
     /** Word lengths in letters. */
@@ -134,6 +147,10 @@ class RealTraceBench {
         /** Without the context: right here and wrong with the matching before, and the reverse. */
         var gained = 0
         var lost = 0
+        /** With the context: right here and wrong with the matching before, and the reverse. */
+        var ctxGained = 0
+        var ctxLost = 0
+        val changed = ArrayList<String>()
         val times = ArrayList<Double>()
         val priors = HashMap<String?, SwipeContextPrior?>()
         fun q(p: Int) = if (times.isEmpty()) 0.0 else times.sorted()[(times.size * p / 100).coerceAtMost(times.size - 1)]
@@ -150,6 +167,7 @@ class RealTraceBench {
             val len = r.word.count { it.isLetter() }
             val key = bucketOf(len)
             var before = -2
+            var beforeCtx = -2
             for (res in results) {
                 engine.classic = res.m.classic
                 engine.shortWords = res.m.short
@@ -161,7 +179,14 @@ class RealTraceBench {
                 val prior = if (!r.hasContext) null
                 else if (res.priors.containsKey(r.previous)) res.priors[r.previous]
                 else SentenceSwipes.prior(dict, r.previous, res.m.params).also { res.priors[r.previous] = it }
-                val c = rank(SentenceSwipes.withPrior(cands, prior), r.word)
+                val ranked = SentenceSwipes.withPrior(cands, prior)
+                val c = if (!res.m.twins || !r.hasContext) rank(ranked, r.word) else {
+                    val surfaces = ranked.map { it.surface }
+                    val order = ApostropheTwins.reorder(surfaces, r.adjacent, dict)
+                    val twins = if (order === surfaces) ranked else listOf(ranked.first { it.surface == order[0] }) + ranked.filter { it.surface != order[0] }
+                    if (twins !== ranked) res.changed += "%s -> %s (%s): %s".format(ranked[0].surface, twins[0].surface, r.word, r.sentence ?: "")
+                    rank(twins, r.word)
+                }
                 res.base.add(b)
                 res.ctx.add(c)
                 if (known) res.inDict.add(b)
@@ -169,7 +194,10 @@ class RealTraceBench {
                 if (c != 0 && b == 0) res.broken++
                 if (before != -2 && b == 0 && before != 0) res.gained++
                 if (before != -2 && b != 0 && before == 0) res.lost++
+                if (beforeCtx != -2 && c == 0 && beforeCtx != 0) res.ctxGained++
+                if (beforeCtx != -2 && c != 0 && beforeCtx == 0) res.ctxLost++
                 before = b
+                beforeCtx = c
                 res.buckets[key]!!.add(b)
                 res.ctxBuckets[key]!!.add(c)
                 if (r.word.zipWithNext().any { (a, z) -> a == z && a.isLetter() }) res.doubled.add(b)
@@ -193,9 +221,15 @@ class RealTraceBench {
             line("apostrophe, no context") { it.apostrophe.cell() }
             line("context fixed / broke") { "${it.fixed} / ${it.broken}" }
             line("no context, right / wrong where the column before was not") { if (it === results[0]) "-" else "${it.gained} / ${it.lost}" }
+            line("with context, right / wrong where the column before was not") { if (it === results[0]) "-" else "${it.ctxGained} / ${it.ctxLost}" }
             line("decode CPU p50 / p95 (ms)") { "%.2f / %.2f".format(it.q(50), it.q(95)) }
             appendLine()
             appendLine("Not in the dictionary: %.1f %%.".format(100.0 * oov / rows.size.coerceAtLeast(1)))
+            for (res in results) if (res.m.twins) {
+                appendLine()
+                appendLine("Swipes \"Pick its or it's by the sentence\" changed (${res.changed.size}; first word, expected word, sentence):")
+                for (line in res.changed) appendLine("- $line")
+            }
         }
     }
 
@@ -234,7 +268,17 @@ class RealTraceBench {
             ts[i] = q["t"]?.jsonPrimitive?.doubleOrNull?.toLong() ?: return null
         }
         val known = sentenceOf(o) != null && (o["word_idx"] as? JsonPrimitive)?.intOrNull != null
-        return Row(word, if (known) previous(o) else null, known, xs, ys, ts)
+        val prev = if (known) previous(o) else null
+        return Row(word, prev, known, xs, ys, ts, adjacent = if (known) adjacent(o) else null, sentence = sentenceOf(o))
+    }
+
+    /** The word before this one when only a space parts them (null after a comma or any other mark, or at the start). */
+    private fun adjacent(o: JsonObject): String? {
+        val sentence = sentenceOf(o) ?: return null
+        val idx = (o["word_idx"] as? JsonPrimitive)?.intOrNull ?: return null
+        if (idx <= 0) return null
+        val prev = sentence.split(Regex("\\s+")).filter { it.isNotEmpty() }.getOrNull(idx - 1) ?: return null
+        return prev.takeIf { p -> p.all { it.isLetter() || it == '\'' || it == '’' || it == '-' } }
     }
 
     private fun sentenceOf(o: JsonObject): String? = (o["sentence"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }

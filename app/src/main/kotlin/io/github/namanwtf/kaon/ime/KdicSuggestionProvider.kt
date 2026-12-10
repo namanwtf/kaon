@@ -453,6 +453,8 @@ class KdicSuggestionProvider(
         var prediction = engine.predict(word, previous, max, atStart, request.taps, typed.length - word.length)
         // "Fix missing apostrophes" (English and Hinglish only): before the habits, so the user's own corrections still win
         if (request.fixApostrophes && head.isEmpty()) prediction = engine.withMissingApostrophes(prediction, request.previousWords)
+        // "Pick its or it's by the sentence" (English only): after "of", "it's" leaves the middle slot for a typed "its"
+        if (request.twinsBySentence && head.isEmpty()) prediction = engine.withTwinsBySentence(prediction, request.previousWords.lastOrNull())
         // the user's typing habits: their own corrections, and shorthand left as typed with its full forms offered
         val forms = if (request.shorthand) shorthand()?.fullForms(a.language, word) else null
         if (forms != null || request.learnCorrections) {
@@ -599,6 +601,17 @@ class KdicSuggestionProvider(
         return out
     }
 
+    /**
+     * "Pick its or it's by the sentence" for a swiped word, by the layout's language (English only: its engine says so) and the
+     * user's own word pairs; [words] unchanged while the dictionary is not loaded (the first swipe of a load) or for any other
+     * language.
+     */
+    override fun swipeTwins(words: List<String>, previous: String?, languageId: String): List<String> {
+        if (words.size < 2) return words
+        val a = (if (loadOnCaller) ensure(languageId) else ready(languageId)) ?: return words
+        return a.engine.swipeTwins(words, previous)
+    }
+
     /** The engine of the layout's language that the request's "Careful auto-correct" asks for. */
     private fun engineOf(a: Active, careful: Boolean) = if (careful) a.engine else a.plain
 
@@ -675,6 +688,8 @@ class KdicSuggestionProvider(
                 hinglish = members.any { it.language == MissingApostrophes.HINGLISH },
             )
         }
+        // "Pick its or it's by the sentence", by the layout's language (English only)
+        if (request.twinsBySentence && head.isEmpty()) prediction = lead.withTwinsBySentence(prediction, previous.lastOrNull())
         if (forms != null || request.learnCorrections) {
             val visible = if (max >= 2) max - 1 else max
             prediction = if (head.isEmpty()) {

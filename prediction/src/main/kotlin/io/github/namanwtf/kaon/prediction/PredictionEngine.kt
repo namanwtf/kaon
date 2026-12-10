@@ -527,6 +527,63 @@ class PredictionEngine(
     }
 
     /**
+     * "Pick its or it's by the sentence" ([ApostropheTwins]): true if the plain word [plain] ("its", lower case) is the one the
+     * word right before ([previous], as written; null at the start of a sentence) asks for, by this engine's dictionary and the
+     * user's own word pairs (where they wrote the contraction after it more often, false). False for a language other than
+     * English.
+     */
+    fun plainWanted(plain: String, previous: String?): Boolean {
+        val dict = dictionaries.firstOrNull() ?: return false
+        if (!ApostropheTwins.applies(dict.language)) return false
+        return ApostropheTwins.plainWanted(plain, previous, dict, user?.let { u -> { w: String -> u.followerWeights(w) } })
+    }
+
+    /**
+     * "Pick its or it's by the sentence" for a swiped word: [words] (best first, as they are to be shown) with the plain word
+     * first where the best is its contraction, the plain word is among them and [plainWanted] says so after [previous] (the word
+     * right before, null at the start of a sentence or after a mark). Otherwise [words] itself.
+     */
+    fun swipeTwins(words: List<String>, previous: String?): List<String> {
+        val dict = dictionaries.firstOrNull() ?: return words
+        if (!ApostropheTwins.applies(dict.language)) return words
+        return ApostropheTwins.reorder(words, previous, dict, user?.let { u -> { w: String -> u.followerWeights(w) } })
+    }
+
+    /**
+     * "Pick its or it's by the sentence" for a typed word, where the bar's first word (the middle slot) is a contraction of
+     * [ApostropheTwins] and [plainWanted] says the plain word fits after [previous] ("the dog changed its"):
+     *
+     *  * typed as the plain word ("its", which is never replaced): the contraction moves to the second place, so the middle slot
+     *    does not invite a tap that puts in the wrong word; what a space puts in does not change;
+     *  * typed as neither ("itz", a slip), with the plain word on the bar too: the plain word goes first, and becomes the
+     *    auto-correction where the contraction was one.
+     *
+     * Call it after [withMissingApostrophes]. Otherwise, and for a word typed as the contraction, [p] itself.
+     */
+    fun withTwinsBySentence(p: Prediction, previous: String?): Prediction {
+        val first = p.suggestions.firstOrNull() ?: return p
+        val plain = ApostropheTwins.plainOf(ApostropheTwins.clean(first.text)) ?: return p
+        val typed = ApostropheTwins.clean(p.typed)
+        if (typed == ApostropheTwins.PAIRS[plain]) return p
+        if (typed == plain) {
+            if (p.autoCorrect != null || p.suggestions.size < 2 || !plainWanted(plain, previous)) return p
+            val out = ArrayList<Suggestion>(p.suggestions.size)
+            out += p.suggestions[1]
+            out += first
+            for (i in 2 until p.suggestions.size) out += p.suggestions[i]
+            return p.copy(suggestions = out)
+        }
+        val at = p.suggestions.indexOfFirst { ApostropheTwins.clean(it.text) == plain }
+        if (at <= 0 || !plainWanted(plain, previous)) return p
+        val wasAuto = p.autoCorrect != null && p.autoCorrect.text == first.text
+        val moved = p.suggestions[at].let { if (wasAuto) it.copy(score = maxOf(it.score, p.autoCorrect!!.score), kind = SuggestionKind.CORRECTION) else it }
+        val out = ArrayList<Suggestion>(p.suggestions.size)
+        out += moved
+        for ((i, s) in p.suggestions.withIndex()) if (i != at) out += s
+        return p.copy(suggestions = out, autoCorrect = if (wasAuto) moved else p.autoCorrect)
+    }
+
+    /**
      * True if [word] is a word of this language's dictionary (not of [otherLanguages]: the user's pairs are kept per language);
      * learned words do not count.
      */

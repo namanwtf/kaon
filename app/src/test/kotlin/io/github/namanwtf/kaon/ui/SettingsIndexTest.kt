@@ -182,6 +182,17 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun itsOrItsFindsTheItsBySentenceSwitch() {
+        for (q in listOf("its or it's", "pick its", "possessive", "its it's", "it's or its")) {
+            assertEquals("typing.its_by_sentence", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("apostrophe").any { it.item.id == "typing.its_by_sentence" }, titles("apostrophe").toString())
+        // the words that found the apostrophe switches before it still find them first
+        assertEquals("typing.fix_apostrophes", index().search("apostrophe").firstOrNull()?.item?.id, titles("apostrophe").toString())
+        assertEquals("typing.fix_apostrophes_swipe", index().search("swiped words").firstOrNull()?.item?.id, titles("swiped words").toString())
+    }
+
+    @Test
     fun shortSwipedWordsFindTheShortWordsSwitch() {
         for (q in listOf("short words", "better short words", "short swiped words")) {
             assertEquals("gestures.swipe_short_words", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
