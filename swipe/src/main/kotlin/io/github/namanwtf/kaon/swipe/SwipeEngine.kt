@@ -22,6 +22,10 @@ import kotlin.math.sqrt
  *
  * [classic] switches to the matching of Kaon 0.1.22 ([classicNeuralParams], [classicFallbackParams], the same shape
  * rescoring): "Sharper swipe matching" off. The decoders of either matching are built when first used.
+ *
+ * [shortWords] ("Better short words") rescores a short stroke with the encoder's model by [neuralShortShape] instead of
+ * [neuralShape] (a lighter shape weight, [ShapeRescoring.withBetterShortWords]); off, every stroke is rescored as in Kaon
+ * 0.1.26. The model-free fallback is not changed by it.
  */
 class SwipeEngine(
     neural: EmissionModel?,
@@ -32,6 +36,7 @@ class SwipeEngine(
     fallbackShape: ShapeRescoring? = ShapeRescoring(),
     private val classicNeuralParams: SwipeScoringParams = SwipeScoringParams.tunedV3(),
     private val classicFallbackParams: SwipeScoringParams = SwipeScoringParams.geometricV3(),
+    neuralShortShape: ShapeRescoring? = neuralShape?.withBetterShortWords(),
 ) : Closeable {
 
     @Volatile
@@ -41,6 +46,7 @@ class SwipeEngine(
     private val classicNeuralDecoder by lazy { SwipeBeamDecoder(classicNeuralParams) }
     private val classicFallbackDecoder by lazy { SwipeBeamDecoder(classicFallbackParams) }
     private val neuralRescorer = neuralShape?.let { SwipeShapeRescorer(it) }
+    private val neuralShortRescorer = neuralShortShape?.let { SwipeShapeRescorer(it) }
     private val fallbackRescorer = fallbackShape?.let { SwipeShapeRescorer(it) }
 
     /**
@@ -49,6 +55,13 @@ class SwipeEngine(
      */
     @Volatile
     var classic: Boolean = false
+
+    /**
+     * "Better short words" (on by default): a short stroke decoded with the encoder's model is rescored by `neuralShortShape`.
+     * False rescores every stroke as Kaon 0.1.26 did. Read at the start of each [decode]; may be set from any thread.
+     */
+    @Volatile
+    var shortWords: Boolean = true
 
     // scratch for normalised points, grown on demand
     private var nx = DoubleArray(256)
@@ -160,6 +173,7 @@ class SwipeEngine(
         val padded = layout.padded
 
         val old = classic
+        val short = shortWords
         var emissions: Emissions? = null
         var decoder = if (old) classicFallbackDecoder else fallbackDecoder
         var rescorer = fallbackRescorer
@@ -172,7 +186,7 @@ class SwipeEngine(
                 if (out.isFinite()) {
                     emissions = out
                     decoder = if (old) classicNeuralDecoder else neuralDecoder
-                    rescorer = neuralRescorer
+                    rescorer = if (short && neuralShortRescorer != null) neuralShortRescorer else neuralRescorer
                 }
             } catch (e: Exception) {
                 disableNeural(e)

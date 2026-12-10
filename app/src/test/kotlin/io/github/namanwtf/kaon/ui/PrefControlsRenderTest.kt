@@ -380,4 +380,36 @@ class PrefControlsRenderTest {
         val swiped = rule.onNode(row).fetchSemanticsNode().boundsInRoot
         assertTrue(swiped.top >= fix.bottom - 1f && swiped.top - fix.bottom < fix.height, "under the fix: $fix, $swiped")
     }
+
+    /** "Better short words": right under "Sharper swipe matching" on the gestures screen, on at first, dimmed while swipe typing is off. */
+    @Test
+    fun theShortWordsSwitchIsUnderSharperMatchingAndDimmedWithoutSwipeTyping() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SWIPE_SHORT_WORDS && it.route == Route.GESTURES })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.GESTURES, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_short_words)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label, substring = true)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.swipeShortWords, "the click is stored")
+        assertEquals(true, prefs.swipeSharper, "and only this switch changed")
+        rule.onNode(row).assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.swipeShortWords)
+        // dimmed (and keeps its value) while swipe typing is off
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsNotEnabled().assertIsOn()
+        prefs.swipeTyping = true
+        rule.waitForIdle()
+        rule.onNode(row).assertIsEnabled()
+        // right under "Sharper swipe matching"
+        val sharper = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_sharper), substring = true))
+            .fetchSemanticsNode().boundsInRoot
+        val short = rule.onNode(row).fetchSemanticsNode().boundsInRoot
+        assertTrue(short.top >= sharper.bottom - 1f && short.top - sharper.bottom < sharper.height, "under sharper matching: $sharper, $short")
+    }
 }
