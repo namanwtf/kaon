@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Synonyms of the careful auto-correct, missing apostrophes and learned words entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
+<!-- Synonyms of the careful auto-correct, missing apostrophes (typed and swiped) and learned words entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
 <resources>
     <string name="ui_kw_careful_correct">careful, autocorrect, auto correct, correction, wrong fix, short words, names, languages, mixed languages, undo</string>
     <string name="ui_kw_fix_apostrophes">apostrophe, apostrophes, contraction, contractions, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, autocorrect, auto correct, hinglish</string>
+    <string name="ui_kw_fix_apostrophes_swipe">swipe, swiped, swipe typing, swiped words, glide, glide typing, gesture typing, apostrophe</string>
     <string name="ui_kw_page_learned">dictionary, my words, remove word, forget word, delete word, learned, vocabulary, typo, wrong word, what kaon knows, names, places, email addresses, phone numbers, addresses, personal details, encrypted, privacy</string>
 </resources>

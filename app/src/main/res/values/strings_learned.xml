@@ -4,6 +4,8 @@
     <string name="ui_careful_correct_summary">Off by default, so Kaon corrects exactly as before. Turn on to be more careful: a short word is only fixed for a clear slip, code, words from your other languages and corrections you undid are left alone, and words you typed lately are offered first.</string>
     <string name="ui_fix_apostrophes">Fix missing apostrophes (dont → don\'t)</string>
     <string name="ui_fix_apostrophes_summary">On English and Hinglish keyboards, dont, cant, im and thats become don\'t, can\'t, I\'m and that\'s when you press space, and lets becomes let\'s at the start of a sentence or after ok, so or chalo. Words that are also real words, such as its, were and well, stay as you type them, with the apostrophe form first on the bar. Off, as in Kaon 0.1.24.</string>
+    <string name="ui_fix_apostrophes_swipe">Also for swiped words</string>
+    <string name="ui_fix_apostrophes_swipe_summary">A swiped im, dont or thats goes in as I\'m, don\'t or that\'s, with the word as you swiped it next on the bar to keep it. A swiped its, were or well stays, with it\'s, we\'re or we\'ll next on the bar. Needs swipe typing. Off, as in Kaon 0.1.25.</string>
     <string name="ui_learned_title">What Kaon has learned</string>
     <string name="ui_learned_open">See what Kaon has learned</string>
     <string name="ui_learned_open_summary">The words, names, email addresses, phone numbers and addresses Kaon has learned. Remove any of them.</string>
