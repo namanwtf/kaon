@@ -10,6 +10,7 @@ import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
@@ -154,6 +155,8 @@ class AppStorageTest {
             val again = listOf(stats(), touch(), own(), guard())
             for (i in before.indices) assertTrue(before[i] !== again[i], "made again each time before the unlock: ${before[i]}")
             assertTrue(AppStorage.lockedAccesses.isNotEmpty(), "they were refused the real storage")
+            // the swipe words on a learned store that is not kept (no epoch of its own): a fresh epoch, never a crash
+            assertNotNull(io.github.namanwtf.kaon.ime.KaonPrediction.swipeWordSource(app))
             locked(false)
             val after = listOf(stats(), touch(), own(), guard())
             for (i in before.indices) assertTrue(after[i] !== before[i] && after[i] !== again[i], "after the unlock a store on the real storage: ${after[i]}")

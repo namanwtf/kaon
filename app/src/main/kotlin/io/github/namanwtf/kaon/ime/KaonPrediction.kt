@@ -166,7 +166,9 @@ object KaonPrediction {
         val prefs = KaonPrefs.from(app)
         val store = learnedData(app)
         val base = TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries(app)), translitTables(app))
-        return learnedSwipeWords(store, base, { prefs.learnNames }, synchronized(this) { learnedEpoch!! })
+        // the epoch of this store; a store that is not kept (made before the first unlock) has none: a fresh one, never a crash
+        val epoch = synchronized(this) { learnedEpoch?.takeIf { this.store === store } } ?: LearnedEpoch()
+        return learnedSwipeWords(store, base, { prefs.learnNames }, epoch)
     }
 
     /** [swipeWordSource] on [store] and [base]: the swipe threads read the learned words of [store] (never the main thread). */

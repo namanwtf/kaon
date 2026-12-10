@@ -244,12 +244,15 @@ The message says how many settings were restored and how many entries of the fil
 
 - On: the keyboard service is direct boot aware and works on the lock screen before the first unlock with the user's
   layouts and look (and vibration, key sound and long-press delay), from a copy of those settings only, kept in device-protected storage (`kaon_before_unlock.xml`); nothing
-  typed then is learned. What is copied, what runs and what does not, and the switch to the full keyboard on unlock:
+  typed then is learned. The language copied is the one the user chose last, not one opened by itself for an app
+  (`BeforeUnlock.automatic`; the two layout ids are noted in `kaon_layout_chosen.xml`, normal storage, not a setting and not
+  exported). What is copied, what runs and what does not, and the switch to the full keyboard on unlock:
   [PRIVACY.md](PRIVACY.md#before-the-first-unlock-after-a-restart).
 - Off: the copy is deleted and the file keeps only `work_before_unlock = false`, which must be readable before the unlock for
   the keyboard to obey it. Before the first unlock the keyboard then asks Android to switch to another enabled keyboard,
   that can type (a non-auxiliary keyboard subtype, or no subtypes), preferring one that came with the phone
-  (`InputMethodService.switchInputMethod`), once per start of the phone (`KaonInputMethodService.steppedAside`); Android keeps a switch made before the
+  (`InputMethodService.switchInputMethod`), once per process (`KaonInputMethodService.steppedAside`), usually once until
+  the unlock, but again if Android ended Kaon's idle process and the user picked Kaon once more; Android keeps a switch made before the
   first unlock in memory only, so after the unlock Kaon is the keyboard again, as with 0.1.25. 0.1.25 itself was simply not
   direct boot aware, and a service cannot change that while it runs, so this is the closest the same app can come: the one
   difference is a phone where Kaon is the only keyboard turned on, where Kaon stays (with every default, nothing read or

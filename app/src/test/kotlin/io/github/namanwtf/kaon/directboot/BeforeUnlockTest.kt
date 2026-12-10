@@ -32,6 +32,7 @@ class BeforeUnlockTest {
 
     private val settingsFile get() = app.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
     private val copy get() = AppStorage.deviceProtectedPrefs(app, BeforeUnlock.FILE_NAME)
+    private val note get() = app.getSharedPreferences(BeforeUnlock.LAYOUT_FILE, Context.MODE_PRIVATE)
 
     @Before
     fun setUp() {
@@ -40,6 +41,7 @@ class BeforeUnlockTest {
         BeforeUnlock.resetForTests()
         settingsFile.edit().clear().commit()
         copy.edit().clear().commit()
+        note.edit().clear().commit()
     }
 
     @After
@@ -174,15 +176,26 @@ class BeforeUnlockTest {
         idle()
         assertEquals(115, copy.getInt(K.KEY_HEIGHT_PERCENT, -1))
         assertEquals("de_qwertz", copy.getString(K.CURRENT_LAYOUT, null))
+        // the process starts again (nothing in memory): the note in normal storage still tells the user's language apart
+        assertEquals(mapOf(BeforeUnlock.CHOSEN_LAYOUT to "de_qwertz", BeforeUnlock.AUTOMATIC_LAYOUT to "fr_azerty"), note.all)
+        BeforeUnlock.resetForTests()
+        val again = KaonPrefs.from(app)
+        again.keyHeightPercent = 118
+        idle()
+        assertEquals(118, copy.getInt(K.KEY_HEIGHT_PERCENT, -1))
+        assertEquals("de_qwertz", copy.getString(K.CURRENT_LAYOUT, null), "also after the process started again")
+        // the note is no setting: never in the copy, and only layout ids
+        assertFalse(BeforeUnlock.CHOSEN_LAYOUT in copy.all || BeforeUnlock.AUTOMATIC_LAYOUT in copy.all)
         // the user switches language: that is copied
-        p.currentLayout = "en_qwerty"
+        again.currentLayout = "en_qwerty"
         idle()
         assertEquals("en_qwerty", copy.getString(K.CURRENT_LAYOUT, null))
+        assertEquals(mapOf(BeforeUnlock.CHOSEN_LAYOUT to "en_qwerty"), note.all)
         // and an automatic switch when nothing was copied yet leaves the language out (the default before the unlock)
-        p.resetAll()
+        again.resetAll()
         idle()
-        BeforeUnlock.automatic { p.currentLayout = "fr_azerty" }
-        p.keyHeightPercent = 120
+        BeforeUnlock.automatic { again.currentLayout = "fr_azerty" }
+        again.keyHeightPercent = 120
         idle()
         assertFalse(K.CURRENT_LAYOUT in copy.all)
     }

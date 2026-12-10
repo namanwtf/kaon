@@ -20,6 +20,7 @@ is kept, how it is encrypted, and what that does and does not protect against.
 | A note that the data key did not open in a run (a random run id, nothing else) | `files/learned/vault.key.lost` | plain, holds no data |
 | Typing stats: whole-number totals (words typed, letters, emoji picked...) | `shared_prefs/kaon_stats.xml` | plain, on purpose (below) |
 | The language of each app (*Remember the language for each app*, off by default): an app's package name and a layout id, at most 200 apps | `shared_prefs/kaon_app_languages.xml` | plain, holds no typed text (below) |
+| The language you chose last and the one the keyboard opened by itself for an app: two layout ids, so that the copy below keeps your own choice | `shared_prefs/kaon_layout_chosen.xml` | plain, holds no typed text, written only after an unlock |
 | A copy of the look, layout and key feel settings only, for the keyboard before the first unlock after a restart (*Work before first unlock after a restart*, on by default) | device-protected storage: `/data/user_de/<user>/<package>/shared_prefs/kaon_before_unlock.xml` | plain, holds no typed text (see [Before the first unlock after a restart](#before-the-first-unlock-after-a-restart)) |
 
 **How you type** (*Learn how you type*, see [LEARNING_STYLE.md](LEARNING_STYLE.md)) is, per keyboard (layout, key arrangement
@@ -141,7 +142,10 @@ readable before the first unlock (device-protected storage, DE). Kaon keeps exac
 * and the switch itself, `work_before_unlock`.
 
 A setting you never changed is not written there (the keyboard uses its default). The language is the one you chose
-last: a language the keyboard opens by itself in an app (*Remember the language for each app*) is not copied. The photo theme is not: neither the photo nor even the name
+last: a language the keyboard opens by itself in an app (*Remember the language for each app*) is not copied. To tell the
+two apart, also after the keyboard has been restarted, the keyboard notes the language you chose last and the one it opened by
+itself, two layout ids, in normal storage (`shared_prefs/kaon_layout_chosen.xml`, written only after an unlock, and not part of
+the settings export). The photo theme is not: neither the photo nor even the name
 `photo` goes there, so with a photo theme the keyboard has its default look until the unlock. Never copied, in any version:
 learned words, corrections, how you type, personal details, your words and shortcuts, recent emoji, copied text, typing
 stats, the languages of apps, any other setting. The copy is made in the keyboard's settings code (`directboot/BeforeUnlock.kt`)
@@ -175,8 +179,9 @@ being typed stays in the field as typed. Nothing typed before the unlock is lear
 removed and the file holds only the switch, `work_before_unlock = false` (it has to be readable before the unlock to be
 obeyed). Before the first unlock Kaon's service still starts, reads only that switch, and hands the field to another keyboard
 you have turned on that can type (one with a keyboard subtype: never a voice-only or handwriting-only input method),
-preferring one that came with the phone, which is what Android itself did with 0.1.25. It asks once per start of the phone:
-if you pick Kaon again on the lock screen, it stays. A change of keyboard before the first unlock is kept by Android in
+preferring one that came with the phone, which is what Android itself did with 0.1.25. It asks once for as long as its process
+runs, which is usually until the unlock: if you pick Kaon again on the lock screen, it stays, unless Android has ended Kaon's
+process in between (it may end an idle keyboard), in which case the new process hands over once more. A change of keyboard before the first unlock is kept by Android in
 memory only, so after the unlock Kaon is your keyboard again, as with 0.1.25. One difference remains, and it cannot be
 avoided: Kaon's service now has to be direct boot aware to obey the switch at all, so if Kaon is the *only* keyboard turned
 on, it stays and shows its plain keyboard with every default (nothing read but the switch, nothing learned), so that a phone

@@ -31,17 +31,45 @@ failures=0
 fail() { echo "::error::direct boot: $*"; failures=$((failures + 1)); }
 log() { echo "[direct-boot] $*"; }
 
-# Prints the evidence (and returns 0) when the log, read from the start of the phone, shows a crash of the app. With
-# "reclaimed": a process of Kaon that Android ends (it handed the field over and sits idle in the cache) is not a crash, so
-# the lines saying only that the process died are left out; a crash still shows as FATAL EXCEPTION, am_crash or a signal.
+# Prints the evidence (and returns 0) when the log file $1 shows a crash of the app. With "reclaimed": a process of Kaon
+# that Android ends (it handed the field over and sits idle in the cache) is not a crash, so the lines saying only that the
+# process died are left out; a crash still shows as FATAL EXCEPTION, am_crash or a signal.
 crashed() {
-  if [ "${1:-}" = reclaimed ]; then
-    adb logcat -d -b all 2>/dev/null | grep -v -E "am_proc_died: .*$pkg|Process $pkg \(pid [0-9]+\) has died" | python3 -I "$here/crash_patterns.py" "$pkg"
-    [ "${PIPESTATUS[2]}" -eq 1 ]
-  else
-    adb logcat -d -b all 2>/dev/null | python3 -I "$here/crash_patterns.py" "$pkg"
+  if [ "${2:-}" = reclaimed ]; then
+    grep -v -E "am_proc_died: .*$pkg|Process $pkg \(pid [0-9]+\) has died" "$1" | python3 -I "$here/crash_patterns.py" "$pkg"
     [ "${PIPESTATUS[1]}" -eq 1 ]
+  else
+    python3 -I "$here/crash_patterns.py" "$pkg" < "$1"
+    [ $? -eq 1 ]
   fi
+}
+
+# The log from the start of the phone, streamed to a file from the moment adb sees the emulator again: the one-time lines of
+# the keyboard's first start (and of the system starting it) are kept even if logd's ring buffers turn over before they are
+# read. logcat is started again if it ends early (logd not up yet); the lines it gives twice do no harm.
+boot_log=""
+boot_log_pid=""
+start_boot_log() {
+  stop_boot_log
+  boot_log="$out/boot-$1.txt"
+  : > "$boot_log"
+  ( while :; do adb logcat -b all 2>/dev/null; sleep 1; done ) >> "$boot_log" &
+  boot_log_pid=$!
+}
+stop_boot_log() {
+  [ -n "$boot_log_pid" ] || return 0
+  local kids
+  kids="$(pgrep -P "$boot_log_pid" 2>/dev/null)"
+  kill "$boot_log_pid" 2>/dev/null
+  [ -z "$kids" ] || kill $kids 2>/dev/null
+  wait "$boot_log_pid" 2>/dev/null
+  boot_log_pid=""
+}
+
+# The whole log of this start of the phone so far, into $1: what was streamed since the start, then what logd still holds.
+locked_log() {
+  { cat "$boot_log"; adb logcat -d -b all 2>/dev/null; } > "$1"
+  stop_boot_log
 }
 
 process_id() {
@@ -75,6 +103,7 @@ wait_keyboard() {
 
 wait_boot() {
   adb wait-for-device
+  start_boot_log "$1"
   for _ in $(seq 1 180); do
     [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && return 0
     sleep 2
@@ -140,9 +169,13 @@ wait_copy() {
 
 restart_locked() {
   log "restarting the emulator"
+  # bigger log buffers, kept over the restart where the image allows it (the streamed boot log does not depend on it)
+  adb logcat -G 16M > /dev/null 2>&1 || true
+  adb shell setprop persist.logd.size 16M > /dev/null 2>&1 || true
+  log "$1: log buffer size setting: $(adb shell getprop persist.logd.size | tr -d '\r')"
   adb reboot
-  if ! wait_boot; then fail "$1: the emulator did not come back after the restart"; return 1; fi
-  # (the log is not cleared: it is read from the start of the phone, so the keyboard's very first start is in it)
+  if ! wait_boot "$1"; then fail "$1: the emulator did not come back after the restart"; return 1; fi
+  # (the log is not cleared, and is streamed to a file from the start of the phone: the keyboard's very first start is in it)
   log "$1: back up; crypto type $(adb shell getprop ro.crypto.type | tr -d '\r'), user state $(user_state)"
   if [ "$(user_state)" != RUNNING_LOCKED ]; then
     fail "$1: the user is not locked after the restart ($(user_state)): nothing before the first unlock can be checked here"
@@ -168,6 +201,7 @@ unlock() {
 }
 
 cleanup() {
+  stop_boot_log
   adb shell locksettings clear --old "$password" > /dev/null 2>&1 || true
   adb shell dumpsys input_method > "$out/dumpsys-input-method.txt" 2>&1 || true
 }
@@ -228,8 +262,8 @@ if restart_locked on; then
   [ -n "$before" ] || fail "on: Kaon's process is not running before the first unlock"
   [ "$(user_state)" = RUNNING_LOCKED ] || fail "on: the user was unlocked before the password was typed"
   [ "$failures" -eq 0 ] || diag "on, before the unlock"
-  adb logcat -d -b all > "$out/logcat-on-locked.txt"
-  if crashed; then fail "on: crash before the unlock (log read from the start of the phone)"; fi
+  locked_log "$out/logcat-on-locked.txt"
+  if crashed "$out/logcat-on-locked.txt"; then fail "on: crash before the unlock (log read from the start of the phone)"; fi
   if grep -q "KaonStorage" "$out/logcat-on-locked.txt"; then fail "on: credential-encrypted storage was asked for before the unlock: $(grep -m3 KaonStorage "$out/logcat-on-locked.txt")"; fi
   grep -q "KaonDirectBoot.*working with the copy" "$out/logcat-on-locked.txt" || fail "on: the keyboard did not say it started for before the unlock with the copy"
   [ "$(adb shell pidof "$pkg" | tr -d '\r' | wc -w)" -le 1 ] || fail "on: more than one process of Kaon"
@@ -248,7 +282,7 @@ if restart_locked on; then
   [ "$(current_ime)" = "$ime" ] || fail "on: Kaon is not the keyboard after the unlock (current: $(current_ime))"
   adb shell input keyevent KEYCODE_HOME
   adb logcat -d -b all > "$out/logcat-on-unlocked.txt"
-  if crashed; then fail "on: crash after the unlock"; fi
+  if crashed "$out/logcat-on-unlocked.txt"; then fail "on: crash after the unlock"; fi
   check_copy on-after
 fi
 
@@ -283,11 +317,11 @@ elif restart_locked off; then
   log "off, before the unlock: keyboard $(current_ime), shown $(keyboard_shown && echo yes || echo no)"
   [ "$(current_ime)" != "$ime" ] && [ -n "$(current_ime)" ] || fail "off: Kaon did not hand the lock screen to another keyboard (current: $(current_ime))"
   [ "$failures" -eq 0 ] || diag "off, before the unlock"
-  adb logcat -d -b all > "$out/logcat-off-locked.txt"
+  locked_log "$out/logcat-off-locked.txt"
   # Kaon started before the unlock, read the switch (off) and handed the field over; its idle process may be reclaimed
   grep -q -E "am_proc_start: .*$pkg" "$out/logcat-off-locked.txt" || fail "off: Kaon was not started before the unlock (it must read the switch itself)"
   grep -q "KaonDirectBoot.*switch off, handing over" "$out/logcat-off-locked.txt" || fail "off: the keyboard did not say it read the switch (off) before the unlock"
-  if crashed reclaimed; then fail "off: crash before the unlock (log read from the start of the phone)"; fi
+  if crashed "$out/logcat-off-locked.txt" reclaimed; then fail "off: crash before the unlock (log read from the start of the phone)"; fi
   if grep -q "KaonStorage" "$out/logcat-off-locked.txt"; then fail "off: credential-encrypted storage was asked for before the unlock: $(grep -m3 KaonStorage "$out/logcat-off-locked.txt")"; fi
   unlock; how=$?
   case $how in
@@ -303,7 +337,7 @@ elif restart_locked off; then
   [ "$(adb shell settings get secure default_input_method | tr -d '\r')" = "$ime" ] || fail "off: the selected keyboard is no longer Kaon after the unlock"
   adb shell input keyevent KEYCODE_HOME
   adb logcat -d -b all > "$out/logcat-off-unlocked.txt"
-  if crashed reclaimed; then fail "off: crash after the unlock"; fi
+  if crashed "$out/logcat-off-unlocked.txt" reclaimed; then fail "off: crash after the unlock"; fi
 fi
 
 if [ "$failures" -ne 0 ]; then diag "at the end"; log "FAILED ($failures)"; exit 1; fi

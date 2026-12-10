@@ -412,8 +412,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
      * "Work before first unlock after a restart" is off and the phone has not been unlocked since it started: hands the field to
      * another enabled keyboard that can type ([canType]), preferring one that came with the phone, as Android itself did while
      * Kaon could not run then (0.1.25). Android keeps a change of keyboard made before the first unlock in memory only, so after
-     * the unlock Kaon is the keyboard again, as with 0.1.25. Asked once per start of the phone ([steppedAside], for the whole
-     * process): if the user brings Kaon back before the unlock, it stays. With no other keyboard that can type, Kaon stays and
+     * the unlock Kaon is the keyboard again, as with 0.1.25. Asked once per process ([steppedAside]): if the user brings Kaon
+     * back before the unlock, it stays, unless Android ended the process in between (then the new one asks again). With no other keyboard that can type, Kaon stays and
      * shows its plain keyboard with every default (nothing read but the switch itself, nothing learned): a phone locked with a
      * password must keep a keyboard to unlock it.
      */
@@ -1831,8 +1831,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     companion object {
         /**
-         * The field was handed to another keyboard before the first unlock ([stepAside]): once per process, which before the
-         * unlock is once per start of the phone, so a keyboard brought back by the user is not handed over again.
+         * The field was handed to another keyboard before the first unlock ([stepAside]): once per process, so a keyboard
+         * brought back by the user is not handed over again; a process Android ends and starts again (an idle keyboard may be
+         * ended) asks once more.
          */
         @Volatile
         internal var steppedAside = false

@@ -20,13 +20,22 @@ import java.util.WeakHashMap
  * no other setting, and not the photo of the photo theme (its name is not copied either: the keyboard then has its default
  * look). The copy is written whenever a setting changes and each time the settings are opened after an unlock ([follow],
  * called by [KaonPrefs.from]), only when it differs from what is there; a language the keyboard opens by itself for an app
- * ([automatic]) is not copied.
+ * ([automatic]) is not copied: the one the user chose last is ([LAYOUT_FILE]).
  *
  * With the switch off the file holds only that switch, `false` (it must be readable before the unlock to be obeyed), and no
  * setting.
  */
 object BeforeUnlock {
     const val FILE_NAME = "kaon_before_unlock"
+
+    /**
+     * Which language the user chose last and which one the keyboard opened by itself, in normal (credential-encrypted)
+     * storage, so that a language opened by itself for an app is not copied, also after the process has started again: two
+     * layout ids ([CHOSEN_LAYOUT], [AUTOMATIC_LAYOUT]), not settings (not in the settings export), written only after an unlock.
+     */
+    const val LAYOUT_FILE = "kaon_layout_chosen"
+    internal const val CHOSEN_LAYOUT = "chosen"
+    internal const val AUTOMATIC_LAYOUT = "automatic"
 
     private val K = KaonPrefs.Keys
 
@@ -88,11 +97,35 @@ object BeforeUnlock {
     private var changingAutomatically = false
 
     /**
-     * The open language was last changed by the keyboard itself (a remembered language of an app), not by the user: the copy
-     * keeps the language the user chose last. A process that starts again forgets this, and then copies the open one.
+     * Notes in [LAYOUT_FILE] a change of the open language in [settings]: the user's own choice, or one the keyboard made by
+     * itself ([automatic]; the language chosen before it is kept: from the copy when nothing was noted yet). [key] null: the
+     * settings were cleared, and so is the note. Only after an unlock.
      */
-    @Volatile
-    private var layoutAutomatic = false
+    private fun noteLayout(context: Context, settings: SharedPreferences, key: String?) {
+        if (!AppStorage.isUnlocked(context)) return
+        try {
+            val note = AppStorage.prefs(context, LAYOUT_FILE)
+            val open = settings.getString(K.CURRENT_LAYOUT, null)
+            val e = note.edit()
+            when {
+                key == null -> e.clear()
+                changingAutomatically && open != null -> {
+                    e.putString(AUTOMATIC_LAYOUT, open)
+                    if (!note.contains(CHOSEN_LAYOUT)) {
+                        val copied = AppStorage.deviceProtectedPrefs(context, FILE_NAME).getString(K.CURRENT_LAYOUT, null)
+                        if (copied != null) e.putString(CHOSEN_LAYOUT, copied)
+                    }
+                }
+                else -> {
+                    e.remove(AUTOMATIC_LAYOUT)
+                    if (open != null) e.putString(CHOSEN_LAYOUT, open) else e.remove(CHOSEN_LAYOUT)
+                }
+            }
+            e.apply()
+        } catch (e: RuntimeException) {
+            runCatching { Log.w(TAG, "the language chosen last could not be noted", e) }
+        }
+    }
 
     /**
      * Runs [change], a change of the open language the keyboard makes by itself ("Remember the language for each app"): it does
@@ -115,9 +148,11 @@ object BeforeUnlock {
         try {
             val file = AppStorage.deviceProtectedPrefs(context, FILE_NAME)
             val wanted = copyOf(settings.all).toMutableMap()
-            if (layoutAutomatic && wanted.size > 1) {
-                // the language the keyboard opened by itself is not copied: the one copied before stays
-                when (val kept = file.all[K.CURRENT_LAYOUT]) {
+            val note = AppStorage.prefs(context, LAYOUT_FILE)
+            val automatic = note.getString(AUTOMATIC_LAYOUT, null)
+            if (wanted.size > 1 && automatic != null && wanted[K.CURRENT_LAYOUT] == automatic) {
+                // the language the keyboard opened by itself is not copied: the one the user chose last is (or the copied one)
+                when (val kept = note.getString(CHOSEN_LAYOUT, null) ?: file.all[K.CURRENT_LAYOUT]) {
                     is String -> wanted[K.CURRENT_LAYOUT] = kept
                     else -> wanted.remove(K.CURRENT_LAYOUT)
                 }
@@ -151,8 +186,8 @@ object BeforeUnlock {
             if (followed.containsKey(settings)) return
             // (the listener must not hold the file, or the weak map would never let it go)
             val listener = SharedPreferences.OnSharedPreferenceChangeListener { changed, key ->
-                // (null: everything was removed, a reset: a choice of the user)
-                if (key == K.CURRENT_LAYOUT || key == null) layoutAutomatic = changingAutomatically && key != null
+                // (null: everything was removed)
+                if (key == K.CURRENT_LAYOUT || key == null) noteLayout(app, changed, key)
                 sync(app, changed)
             }
             followed[settings] = listener
@@ -191,7 +226,6 @@ object BeforeUnlock {
 
     /** Tests: let [follow] start again on a settings file (each test has its own). */
     internal fun resetForTests() {
-        layoutAutomatic = false
         changingAutomatically = false
         synchronized(followed) {
             for ((prefs, listener) in followed) prefs.unregisterOnSharedPreferenceChangeListener(listener)
