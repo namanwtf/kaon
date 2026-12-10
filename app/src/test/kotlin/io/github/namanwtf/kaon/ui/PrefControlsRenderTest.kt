@@ -412,4 +412,37 @@ class PrefControlsRenderTest {
         val short = rule.onNode(row).fetchSemanticsNode().boundsInRoot
         assertTrue(short.top >= sharper.bottom - 1f && short.top - sharper.bottom < sharper.height, "under sharper matching: $sharper, $short")
     }
+
+    /** "Better long words": right under "Better short words" on the gestures screen, on at first, dimmed while swipe typing is off. */
+    @Test
+    fun theLongWordsSwitchIsUnderShortWordsAndDimmedWithoutSwipeTyping() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SWIPE_LONG_WORDS && it.route == Route.GESTURES })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.GESTURES, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_long_words)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label, substring = true)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.swipeLongWords, "the click is stored")
+        assertEquals(true, prefs.swipeShortWords, "and only this switch changed")
+        assertEquals(true, prefs.swipeSharper, "and only this switch changed")
+        rule.onNode(row).assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.swipeLongWords)
+        // dimmed (and keeps its value) while swipe typing is off
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsNotEnabled().assertIsOn()
+        prefs.swipeTyping = true
+        rule.waitForIdle()
+        rule.onNode(row).assertIsEnabled()
+        // right under "Better short words"
+        val short = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_swipe_short_words), substring = true))
+            .fetchSemanticsNode().boundsInRoot
+        val long = rule.onNode(row).fetchSemanticsNode().boundsInRoot
+        assertTrue(long.top >= short.bottom - 1f && long.top - short.bottom < short.height, "under better short words: $short, $long")
+    }
 }

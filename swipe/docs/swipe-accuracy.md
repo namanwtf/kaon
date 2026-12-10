@@ -489,7 +489,8 @@ shipped, and most lost on synthetic strokes:
   lighter shape weight broke nothing on the validation split, kept the best top-3 and is one number in the existing check.
 - **The length exponent and length bonus** (`gamma` 0.7 to 1.3, `beta` 0 to 0.5, for every stroke or only short ones):
   nothing on short words. `gamma` 0.7 and 0.8 for every stroke help people's long words (+0.36 and +0.23 points overall,
-  words of 10 keys or more +1.1), but Hinglish synthetic loses 0.3 to 1.0 point; out of scope here and worth its own look.
+  words of 10 keys or more +1.1), but Hinglish synthetic loses 0.3 to 1.0 point; out of scope here (see "Long words (after
+  0.1.27)" below).
 - **A penalty for a stroke much shorter or longer than the word's path** (0.5 to 2 times the log of the ratio): -0.2 to -0.6
   on two-key words. **A candidate pool of 6, 20 or 30**: no change. **More weight on the first and last points of short
   strokes**: -0.3 to -1.0 on two-key words (people end sloppily, as above).
@@ -497,3 +498,124 @@ shipped, and most lost on synthetic strokes:
   +0.10 on people's strokes (3-key words +0.27, 2-key words -0.10) but -0.2 to -0.5 on synthetic sets; on short strokes only it
   adds nothing to the lighter shape weight (14 fixed / 0 broken against 13 / 0 at weight 1.5). Left out for simplicity.
 - **Taps and very short strokes**, **"its" / "it's"**: see above; neither is a matching problem.
+
+## Long words (after 0.1.27)
+
+"Better long words" (`swipe_long_words`, Settings, Gestures and swipe, under "Better short words"; on by default) makes one
+change: when the word the decoder's plain final score puts first visits 7 keys or more (a doubled letter once), the encoder's
+part of every candidate's final score (`ctc / len^gamma`) counts 1.5 times as much against the length bonus and the word's
+frequency (`LongWords`, the `longWords` argument of `SwipeBeamDecoder.decode`). The beam and its pruning, the shape check, the
+context and every stroke whose best word is shorter are as before, and so are the model-free fallback and the matching of
+0.1.22. The best word's length is found in one more pass over the final beam: no measurable time. Off, every stroke is
+matched exactly as in 0.1.27: `SwipeLongWordsTest.offIsExactlyTheMatchingOf0127` compares the candidate lists, scores
+included, with an engine that has no long-word weight at all (41 words of 2 to 12 letters, clean and sloppy strokes, two
+layouts, sharper and classic matching, short words on and off). The three switches are independent; all off is the matching
+of 0.1.22.
+
+### Why a lower length exponent helps people and costs Hinglish
+
+While choosing "Better short words", `gamma` 0.7 (the exponent of `len` in `ctc / len^gamma`) helped people's long words
+(+0.36 point overall on the test split) and cost the synthetic Hinglish sets 0.3 to 1.0 point. Measured again with
+`SwipeLab` (modes `long`, `longlangs`) on the FUTO validation split (16 437 swipes) and on synthetic strokes, by length of the
+key path, with the context where the set has it:
+
+- **A lower `gamma` does two things.** (a) Across candidates of different length, a shorter one gains on a longer one. (b) On
+  a long stroke the encoder's score, which grows with the word, weighs more against the frequency, the shape check and the
+  context. Taken apart (variants that keep one effect and cancel the other): **(b) carries all of people's gain** (validation
+  90.70 to 91.11 %, 97 swipes fixed / 31 broken, against 91.08 % for `gamma` 0.7 itself); **(a) alone loses everywhere**
+  (people 90.67 %, English 10k 89.24 to 88.94 %, Hinglish 10k 74.25 to 73.92 %). The fixes on people's strokes are mostly
+  inflections the frequency got wrong: "complaint" / "complaints", "businessmen" / "businessman", "concludes" / "concluded",
+  "player" / "players".
+- **Hinglish still loses with (b) alone** (74.25 to 73.87 %, sloppy 72.09 to 71.63 %, held-out words 91.74 to 91.45 %; weighted
+  by how often each word is used, 88.74 to 87.65 % and 85.28 to 83.66 %). What it breaks is mostly a word read as a neighbour
+  with fewer key visits (of the 162 swipes `gamma` 0.7 broke, 77 went to a word one visit shorter, 32 two, 13 three or more:
+  "karte" / "kare", "kahte" / "kahe", "dekhte" / "dekhe", "kripya" / "kripa", "kabhi" / "kavi") or as an English word
+  ("evam" / "exam", "pratyek" / "patel", "pustak" / "postal"). Hinglish has many such pairs a key apart among its common
+  words, and the frequency used to settle them.
+- **It is not a Hinglish or a non-English effect.** (b) on the synthetic strokes of every letter layout of the bench (1 000
+  most frequent words and held-out sentences, `longlangs`) loses 0.1 to 3.3 points on the common words of every language,
+  English included (-0.7 on its 1 000 most frequent words, although +0.24 on its 10 000), and Hinglish is among the smaller
+  losses (-0.8). Synthetic strokes are drawn through the key centres, so the shape check and the frequency are more reliable
+  on them than on people's strokes, and anything that moves weight to the encoder costs them. A setting per language family
+  would have no ground: the only evidence for the change is English people's strokes, and the synthetic evidence against it
+  is the same for every language.
+- **Gating by the stroke's drawn length is the wrong gate.** `gamma` 0.7 only from a stroke of 8 key units keeps the people's
+  gain (91.09 %) and the Hinglish loss (73.34 %). A milder dose from 10 key units (CTC x 1.15) looked neutral on the Hinglish
+  10k words counted once each (74.21 %), but weighted by use it cost 0.7 and 1.2 points (88.08 %, 84.10 %; Kaon Bench 88.00 to
+  86.97 %): on QWERTY some of the most common Hinglish words are short words whose keys lie far apart, so their strokes are
+  long ("gaye" read as "gate", "karte" as "kare", "apne" as "some", "hoga" as "jobs").
+- **The word's key visits are the right gate.** The length that matters is the word's, as the decoder reads it: the best
+  candidate's key visits. Short words never reach 7 visits however far apart their keys are, and people's gains are in the
+  words of 7 keys and more.
+
+### The change
+
+Chosen on the validation split by one rule: the largest gain on people's strokes whose Hinglish synthetic sets (10 000
+words, standard and sloppy noise, counted once each and weighted by use) lose no more than 0.1 point and whose held-out
+Hinglish words do not lose. Same strokes for every variant; top-1 with the context where the set has it; "fixed / broken"
+against 0.1.27 on people's strokes; "weighted" is Hinglish 10k standard / sloppy weighted by use (10^(frequency/32), as Kaon
+Bench weighs them):
+
+| variant | people: all | 5-6 keys | 7-9 keys | 10+ keys | fixed / broken | English 10k | sloppy | Hinglish 10k | sloppy | held-out | weighted |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.1.27 | 90.70 % | 86.44 % | 86.32 % | 83.30 % | - | 89.24 % | 87.42 % | 74.25 % | 72.09 % | 91.74 % | 88.74 / 85.28 % |
+| `gamma` 0.7 | 91.08 % | 87.01 % | 87.23 % | 84.42 % | 96 / 34 | 89.03 % | 87.68 % | 73.30 % | 71.19 % | 91.00 % | - |
+| (b) alone (CTC x top candidate's visits^0.2) | 91.11 % | 87.04 % | 87.33 % | 84.53 % | 97 / 31 | 89.48 % | 87.89 % | 73.87 % | 71.63 % | 91.45 % | 87.65 / 83.66 % |
+| CTC x 1.15 from a stroke of 10 key units | 90.86 % | 86.71 % | 86.66 % | 83.52 % | 33 / 8 | 89.34 % | 87.60 % | 74.21 % | 72.01 % | 91.89 % | 88.08 / 84.10 % |
+| CTC x 1.3, best word 6 visits or more | 90.93 % | 86.68 % | 86.98 % | 84.19 % | 41 / 4 | 89.37 % | 87.67 % | 74.14 % | 72.06 % | 91.74 % | 88.65 / 85.23 % |
+| CTC x 1.25, 6 visits or more | 90.90 % | 86.59 % | 86.95 % | 84.19 % | 37 / 4 | 89.34 % | 87.67 % | 74.21 % | 72.08 % | 91.74 % | 88.72 / 85.23 % |
+| CTC x 1.7, 7 visits or more | 90.97 % | 86.47 % | 87.30 % | 84.64 % | 51 / 7 | 89.38 % | 87.73 % | 74.11 % | 72.02 % | 91.74 % | 88.68 / 85.27 % |
+| **CTC x 1.5, 7 visits or more** | **90.94 %** | **86.44 %** | **87.17 %** | **84.64 %** | **43 / 4** | **89.42 %** | **87.63 %** | **74.18 %** | **72.03 %** | **91.74 %** | **88.71 / 85.27 %** |
+| CTC x 1.3, 7 visits or more | 90.87 % | 86.44 % | 86.89 % | 84.30 % | 27 / 0 | 89.35 % | 87.56 % | 74.20 % | 72.08 % | 91.74 % | 88.73 / 85.28 % |
+| CTC x 1.7, 8 visits or more | 90.91 % | 86.47 % | 86.98 % | 84.64 % | 37 / 3 | 89.36 % | 87.67 % | 74.23 % | 72.05 % | 91.74 % | 88.73 / 85.28 % |
+
+Words of 5 or 6 keys change only where the decoder's best word was a longer one. English held-out words: 93.73 to 93.80 %.
+
+**Reported on the test split** (`RealTraceBench`, 16 719 swipes, phone letter area, by word length in letters):
+
+| set | 0.1.27 | now |
+|---|---|---|
+| all, no context | 89.0 / 93.8 % | 89.3 / 93.9 % |
+| all, with context | 89.4 / 93.9 % | 89.6 / 94.0 % |
+| 1-2 letters (3 152), with context | 89.3 / 90.9 % | 89.3 / 90.9 % |
+| 3 letters (3 787), with context | 94.8 / 99.0 % | 94.8 / 99.0 % |
+| 4 letters (2 302), with context | 91.1 / 96.8 % | 91.1 / 96.8 % |
+| 5-7 letters (4 749), with context | 85.9 / 92.3 % | 86.2 / 92.4 % |
+| 8 letters or more (2 729), with context | 86.4 / 90.8 % | 87.2 / 91.1 % |
+| words with a doubled letter (1 483), no context | 81.7 / 90.4 % | 82.2 / 90.5 % |
+| right now and wrong in 0.1.27 / the reverse, no context | | 43 / 7 |
+| decode CPU p50 / p95 | 1.62 / 1.99 ms | 1.61 / 1.98 ms |
+
+By key path (`SwipeLab`, the same split): all 90.79 to 91.01 %, 7-9 keys 86.70 to 87.16 %, 10 keys or more 83.17 to 85.03 %,
+shorter paths unchanged but for 5-6 keys 86.28 to 86.40 %; 43 fixed / 7 broken. The full (b) gave 91.15 % (92 / 33) on the
+same split: the change keeps most of it, without its cost.
+
+**Synthetic strokes** (`SwipeLab`, same strokes): above. Every layout, 1 000 most frequent words / held-out sentences standard /
+sloppy (`longlangs`): Hinglish 0.0 / 0.0 / 0.0, English 0.0 / +0.1 / +0.1, the other letter layouts -0.7 to +0.1 on their common
+words (Lithuanian -0.7; French, Indonesian, Polish, Romanian, Turkish -0.3; most 0.0 or -0.1) and -0.3 to +0.7 on their
+sentences, mostly up. Kaon Bench (docs/BENCHMARK.md): English 10k 89.30 to 89.52 % (sloppy 87.25 to
+87.48 %), held-out words 93.17 to 93.32 %; Hinglish 10k 74.50 to 74.46 % (sloppy 72.55 to 72.49 %), weighted by use 88.00 to
+87.99 % (87.58 to 87.56 %), held-out words unchanged, held-out sentences up to +0.15; the other layouts' 2 000 words -0.4 to
++0.1 (Finnish -0.4, Italian and Portuguese -0.35), their sentences -0.4 to +0.5, mostly up; the 0.1.22 brackets unchanged
+to the last digit.
+
+### Tried and left out
+
+All on the validation split and the synthetic sets above:
+
+- **`gamma` 0.6, 0.7, 0.8 for every stroke**, or only from a stroke of 6, 8, 10 or 12 key units: people +0.2 to +0.4, Hinglish
+  -0.2 to -1.7 (sloppy -0.3 to -1.5).
+- **The exponent by the candidate's own key visits** (0.9 up to 4 to 7 visits, 0.7 or 0.8 beyond; Kaon already counts key
+  visits, not letters, since 0.1.22): +0.13 at most on people's strokes. Weighing every candidate by the best word's length,
+  as shipped, keeps the comparison between candidates fair.
+- **The (b) weight by the top candidate's key visits** (^0.1, ^0.2) on the CTC score alone, on the CTC score and the frequency,
+  on the CTC score and the shape check: with the shape check weighed up as well, people's strokes gain nothing (90.71 %) while
+  the synthetic sets gain (English 10k 90.04 %); weighing the frequency up with it loses on people's strokes (90.80 %).
+- **The CTC weight by the stroke's drawn length** (x 1.1 to 1.5 from 6 to 12 key units, (stroke / 6 or 8)^0.1 to ^0.2): see
+  above; it reaches common short Hinglish words.
+- **Less frequency** (`lambda` 3.0 or 3.5 instead of 4, for every stroke or from 8 units): neutral on people's strokes (52 / 54)
+  but +0.7 to +1.0 on synthetic sets, whose words are drawn once each whatever their frequency: a bias of the synthetic
+  sets, not taken. **The length bonus** (`beta` 0 to 0.6): nothing.
+- **Stronger doses** (x 1.7 or 2.0 from 7 visits, x 1.3 from 5 or 6 visits): at most +0.04 more on people's strokes, while
+  Hinglish 10k loses 0.1 to 0.3 point. They are the next step if strokes drawn by Hinglish typists ever show that the synthetic sets
+  are too pessimistic.

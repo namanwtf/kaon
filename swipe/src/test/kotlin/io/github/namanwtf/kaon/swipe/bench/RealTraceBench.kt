@@ -46,7 +46,7 @@ import java.util.zip.GZIPInputStream
  * top-1 and top-3 without the sentence context and with it (the previous word of the row's sentence), by word length, for
  * words with a doubled letter and with an apostrophe, the share of words the dictionary does not have, and the decode time,
  * for the matching of Kaon 0.1.22 ("Sharper swipe matching" off, the context's cap of 0.1.16), of Kaon 0.1.26 ("Better short
- * words" off) and the matching now, with the swipes each one gets right that the one before it missed and the reverse. Set
+ * words" off), of Kaon 0.1.27 ("Better long words" off) and the matching now, with the swipes each one gets right that the one before it missed and the reverse. Set
  * KAON_SWIPE_REAL_GEOMETRIES=phone to run the phone geometry only (the encoder's frame makes the others give the same words). Output: stdout, and KAON_SWIPE_REAL_OUT if set.
  */
 class RealTraceBench {
@@ -106,15 +106,16 @@ class RealTraceBench {
     }
 
     /**
-     * One matching: 0.1.22 ([SwipeEngine.classic], the context's 0.1.16 cap), 0.1.26 (sharper matching, its cap) or now (and
-     * [SwipeEngine.shortWords]).
+     * One matching: 0.1.22 ([SwipeEngine.classic], the context's 0.1.16 cap), 0.1.26 (sharper matching, its cap), 0.1.27 (and
+     * [SwipeEngine.shortWords]) or now (and [SwipeEngine.longWords]).
      */
-    private class Matching(val id: String, val classic: Boolean, val short: Boolean, val params: SwipeContextPrior.Params)
+    private class Matching(val id: String, val classic: Boolean, val short: Boolean, val long: Boolean, val params: SwipeContextPrior.Params)
 
     private val matchings = listOf(
-        Matching("0.1.22", true, false, SwipeContextPrior.Params()),
-        Matching("0.1.26", false, false, SwipeContextPrior.Params.SHARPER),
-        Matching("now", false, true, SwipeContextPrior.Params.SHARPER),
+        Matching("0.1.22", true, false, false, SwipeContextPrior.Params()),
+        Matching("0.1.26", false, false, false, SwipeContextPrior.Params.SHARPER),
+        Matching("0.1.27", false, true, false, SwipeContextPrior.Params.SHARPER),
+        Matching("now", false, true, true, SwipeContextPrior.Params.SHARPER),
     )
 
     /** Word lengths in letters. */
@@ -152,6 +153,7 @@ class RealTraceBench {
             for (res in results) {
                 engine.classic = res.m.classic
                 engine.shortWords = res.m.short
+                engine.longWords = res.m.long
                 val c0 = now()
                 val cands = engine.decode(xs, ys, r.ts, xs.size, layout, lex, SentenceSwipes.POOL)
                 res.times += (now() - c0) / 1e6
@@ -176,6 +178,7 @@ class RealTraceBench {
         }
         engine.classic = false
         engine.shortWords = true
+        engine.longWords = true
         return buildString {
             appendLine()
             appendLine("## ${g.id} (${g.width.toInt()} x ${g.height.toInt()} px letter area)")

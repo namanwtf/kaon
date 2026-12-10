@@ -120,6 +120,7 @@ class SwipeRankingRegressionTest {
         val lexicons = listOfNotNull("50k test list" to lexicon, RankingEval.appSeedLexicon()?.let { "app seed list" to it })
         after.classic = true
         after.shortWords = false // came after 0.1.22
+        after.longWords = false // as did this
         try {
             for ((lname, lex) in lexicons) for ((name, layout) in RankingEval.layouts) for (step in listOf(0.08, 0.16, 0.32)) {
                 for (w in mustBeFirst) {
@@ -131,6 +132,7 @@ class SwipeRankingRegressionTest {
         } finally {
             after.classic = false
             after.shortWords = true
+            after.longWords = true
         }
     }
 

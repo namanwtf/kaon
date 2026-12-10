@@ -194,6 +194,19 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun longSwipedWordsFindTheLongWordsSwitch() {
+        for (q in listOf("long words", "better long words", "long swiped words")) {
+            assertEquals("gestures.swipe_long_words", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        for (q in listOf("swipe accuracy", "long swipe", "longer words")) {
+            assertTrue(index().search(q).any { it.item.id == "gestures.swipe_long_words" }, "$q: ${titles(q)}")
+        }
+        // the words that found the switches before it still find them first
+        assertEquals("gestures.swipe_short_words", index().search("short words").firstOrNull()?.item?.id, titles("short words").toString())
+        assertEquals("gestures.swipe_sharper", index().search("doubled letters").firstOrNull()?.item?.id, titles("doubled letters").toString())
+    }
+
+    @Test
     fun privacyFindsLearnedDataAndUpdates() {
         val t = titles("privacy")
         assertEquals("Privacy", t.first())

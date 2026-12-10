@@ -168,7 +168,7 @@ object BenchReport {
         }
 
         append("\n### Swipe (synthetic strokes, neural decoder as shipped; QWERTY 1080 x 480 px)\n\n")
-        append("Each cell: now (\"Sharper swipe matching\" and \"Better short words\" on, the defaults), and in brackets the same strokes matched as in Kaon 0.1.22 (both off).\n\n")
+        append("Each cell: now (\"Sharper swipe matching\", \"Better short words\" and \"Better long words\" on, the defaults), and in brackets the same strokes matched as in Kaon 0.1.22 (all three off).\n\n")
         // now, then the same strokes with the matching of 0.1.22 (key [id] with ".classic" before the last part, or [old])
         fun pc(id: String, old: String = id.substringBeforeLast('.') + ".classic." + id.substringAfterLast('.')) = "${p(id)} (${p(old)})"
         header("set", listOf("en top-1", "en top-3", "Hinglish top-1", "Hinglish top-3"))

@@ -4,6 +4,7 @@
     <string name="ui_kw_swipe_preview">word above finger, floating word, live word, swipe preview, glide preview, see the word while swiping</string>
     <string name="ui_kw_swipe_context">swipe context, sentence, previous word, word pairs, apostrophe, swipe accuracy, smarter swipe</string>
     <string name="ui_kw_swipe_sharper">swipe accuracy, sharper swipe, better swipe, double letters, doubled letters, swipe matching, wrong swiped word</string>
+    <string name="ui_kw_swipe_long_words">long words, long swipe, longer words, big words, swipe accuracy, swipe matching, wrong long word</string>
     <string name="ui_kw_swipe_short_words">short words, short swipe, small words, two letter words, three letter words, swipe accuracy, swipe matching</string>
     <string name="ui_kw_swipe_typing">glide, gesture typing, slide, swipe, word gesture, trace, draw words, shape writing</string>
     <string name="ui_kw_flick">flick, quick word, predicted word, swipe up, insert word, shortcut, up</string>

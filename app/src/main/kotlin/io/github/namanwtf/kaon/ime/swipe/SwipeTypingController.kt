@@ -97,6 +97,13 @@ class SwipeTypingController(
     var shortWords = true
 
     /**
+     * "Better long words" is on ([SwipeEngine.longWords]); off, strokes are decoded as in 0.1.27. Set by the service; read on
+     * the worker for each decode.
+     */
+    @Volatile
+    var longWords = true
+
+    /**
      * "Pick swiped words by the sentence" is on and the field may use what was learned (not incognito, not a field that asks
      * for no suggestions or no personalised learning). Set by the service with the field; main thread.
      */
@@ -449,6 +456,7 @@ class SwipeTypingController(
     ): List<io.github.namanwtf.kaon.swipe.SwipeCandidate> {
         eng.classic = classicMatching
         eng.shortWords = shortWords
+        eng.longWords = longWords
         val first = eng.usesNeuralModel && !guard.proven
         if (first) guard.beginFirstUse()
         try {

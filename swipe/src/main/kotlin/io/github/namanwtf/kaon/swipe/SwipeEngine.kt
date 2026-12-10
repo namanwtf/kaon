@@ -26,6 +26,10 @@ import kotlin.math.sqrt
  * [shortWords] ("Better short words") rescores a short stroke with the encoder's model by [neuralShortShape] instead of
  * [neuralShape] (a lighter shape weight, [ShapeRescoring.withBetterShortWords]); off, every stroke is rescored as in Kaon
  * 0.1.26. The model-free fallback is not changed by it.
+ *
+ * [longWords] ("Better long words") decodes a long word with the encoder's model by [neuralLongWords] (its CTC score
+ * counts more, [LongWords]); off, or with [neuralLongWords] null, every stroke is decoded as in Kaon 0.1.27. Neither the
+ * model-free fallback nor the matching of 0.1.22 ([classic]) is changed by it.
  */
 class SwipeEngine(
     neural: EmissionModel?,
@@ -37,6 +41,7 @@ class SwipeEngine(
     private val classicNeuralParams: SwipeScoringParams = SwipeScoringParams.tunedV3(),
     private val classicFallbackParams: SwipeScoringParams = SwipeScoringParams.geometricV3(),
     neuralShortShape: ShapeRescoring? = neuralShape?.withBetterShortWords(),
+    private val neuralLongWords: LongWords? = LongWords(),
 ) : Closeable {
 
     @Volatile
@@ -62,6 +67,14 @@ class SwipeEngine(
      */
     @Volatile
     var shortWords: Boolean = true
+
+    /**
+     * "Better long words" (on by default): a long word decoded with the encoder's model weighs the encoder's score by
+     * `neuralLongWords`. False decodes every stroke as Kaon 0.1.27 did. Read at the start of each [decode]; may be set from
+     * any thread.
+     */
+    @Volatile
+    var longWords: Boolean = true
 
     // scratch for normalised points, grown on demand
     private var nx = DoubleArray(256)
@@ -174,6 +187,8 @@ class SwipeEngine(
 
         val old = classic
         val short = shortWords
+        val long = if (longWords) neuralLongWords else null
+        var decodeLong: LongWords? = null
         var emissions: Emissions? = null
         var decoder = if (old) classicFallbackDecoder else fallbackDecoder
         var rescorer = fallbackRescorer
@@ -187,6 +202,7 @@ class SwipeEngine(
                     emissions = out
                     decoder = if (old) classicNeuralDecoder else neuralDecoder
                     rescorer = if (short && neuralShortRescorer != null) neuralShortRescorer else neuralRescorer
+                    if (!old) decodeLong = long
                 }
             } catch (e: Exception) {
                 disableNeural(e)
@@ -197,12 +213,12 @@ class SwipeEngine(
         if (emissions == null) emissions = fallback.emit(features, padded)
         val remapped = emissions.remap(columnMap(layout, lexicon))
         if (prior == null) {
-            if (rescorer == null) return decoder.decode(remapped, lexicon, topK)
+            if (rescorer == null) return decoder.decode(remapped, lexicon, topK, decodeLong)
             val pool = maxOf(topK, rescorer.config.pool)
-            return rescorer.rescore(decoder.decode(remapped, lexicon, pool), nx, ny, m, layout, lexicon, topK)
+            return rescorer.rescore(decoder.decode(remapped, lexicon, pool, decodeLong), nx, ny, m, layout, lexicon, topK)
         }
         val pool = maxOf(topK, rescorer?.config?.pool ?: 0, PRIOR_POOL)
-        var candidates = decoder.decode(remapped, lexicon, pool)
+        var candidates = decoder.decode(remapped, lexicon, pool, decodeLong)
         if (rescorer != null) candidates = rescorer.rescore(candidates, nx, ny, m, layout, lexicon, pool)
         return withPrior(candidates, prior, topK)
     }
