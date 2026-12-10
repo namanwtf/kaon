@@ -172,7 +172,9 @@ restart_locked() {
   # bigger log buffers, kept over the restart where the image allows it (the streamed boot log does not depend on it)
   adb logcat -G 16M > /dev/null 2>&1 || true
   adb shell setprop persist.logd.size 16M > /dev/null 2>&1 || true
-  log "$1: log buffer size setting: $(adb shell getprop persist.logd.size | tr -d '\r')"
+  local kept
+  kept="$(adb shell getprop persist.logd.size | tr -d '\r')"
+  log "$1: log buffers over the restart: ${kept:-not settable from adb shell on this image (the emulator sets its own size at boot; the streamed boot log does not depend on it)}"
   adb reboot
   if ! wait_boot "$1"; then fail "$1: the emulator did not come back after the restart"; return 1; fi
   # (the log is not cleared, and is streamed to a file from the start of the phone: the keyboard's very first start is in it)
@@ -181,28 +183,94 @@ restart_locked() {
     fail "$1: the user is not locked after the restart ($(user_state)): nothing before the first unlock can be checked here"
     return 1
   fi
-  # wake up and bring up the password box (the bouncer)
-  adb shell input keyevent KEYCODE_WAKEUP
-  sleep 2
-  adb shell wm dismiss-keyguard
-  adb shell input keyevent KEYCODE_MENU
+  bouncer || log "$1: the password box did not come up yet"
   return 0
 }
 
-# Types the password with key events into the bouncer and waits for the unlock (up to 60 s).
+# The lock screen's password box as the accessibility tree has it (one line: its focus and how many characters it holds),
+# empty when there is none on the screen.
+password_box() {
+  adb shell uiautomator dump /data/local/tmp/kaon-ui.xml > /dev/null 2>&1 || return 0
+  adb shell cat /data/local/tmp/kaon-ui.xml 2>/dev/null | tr -d '\r' | grep -o '<node [^>]*password="true"[^>]*>' | head -1 \
+    | grep -o -E '(text|resource-id|focused)="[^"]*"' | tr '\n' ' '
+}
+
+keyguard_showing() {
+  adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -q -E 'isKeyguardShowing=true|mKeyguardShowing=true|KeyguardShowing=true' && return 0
+  adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -q -E 'mKeyguardShowing=true|keyguardShowing=true'
+}
+
+# Wakes the screen and brings up the lock screen's password box (the bouncer) with its keyboard shown: up to 30 s.
+bouncer() {
+  local size w h
+  size="$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o -E '[0-9]+x[0-9]+' | tail -1)"
+  w="${size%x*}"; h="${size#*x}"; [ -n "$w" ] && [ -n "$h" ] || { w=1080; h=2400; }
+  for i in $(seq 1 10); do
+    adb shell input keyevent KEYCODE_WAKEUP
+    if password_box | grep -q 'focused="true"' && keyboard_shown; then return 0; fi
+    case $((i % 3)) in
+      1) adb shell wm dismiss-keyguard ;;
+      2) adb shell input swipe $((w / 2)) $((h * 4 / 5)) $((w / 2)) $((h / 5)) 300 ;;
+      0) adb shell input keyevent KEYCODE_MENU ;;
+    esac
+    sleep 3
+  done
+  return 1
+}
+
+# What the log says about the lock screen and the injected keys, in the job's own output (for an unlock that did not work).
+unlock_diag() {
+  log "--- the lock screen: password box [$(password_box)], keyguard $(keyguard_showing && echo shown || echo gone), focus: $(adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -m1 -E 'mCurrentFocus' | sed 's/^ *//')"
+  adb logcat -d -b all 2>/dev/null | tr -d '\r' \
+    | grep -i -E 'LockSettings|KeyguardSecurity|KeyguardPassword|KeyguardViewMediator|KeyguardUpdateMonitor|PasswordTextView|BouncerView|InputDispatcher|PrimaryBouncer|AuthenticationRequired|credential' \
+    | tail -30
+}
+
+# Types the password with key events into the lock screen's password box, Enter, and waits for the user to be unlocked.
+# 0: the typed password unlocked the phone. The box is emptied before each try (a key typed before the box was ready may be in
+# it), what it holds is logged, and the injection is tried up to three times (an emulator under load may drop injected keys;
+# each try is a real attempt in the box, and a wrong one would count as one). 1: not by typing; locksettings unlocked the
+# user's storage instead (a failure for the caller: only the rest of the checks can go on). 2: not unlocked at all.
 unlock() {
-  adb shell input text "$password"
-  adb shell input keyevent KEYCODE_ENTER
-  for _ in $(seq 1 30); do [ "$(user_state)" = RUNNING_UNLOCKED ] && return 0; sleep 2; done
+  local try
+  for try in 1 2 3; do
+    bouncer || log "unlock, try $try: the password box is not focused with a keyboard shown"
+    adb shell input keyevent KEYCODE_MOVE_END $(for _ in $(seq 1 16); do printf 'KEYCODE_DEL '; done)
+    adb shell input text "$password"
+    sleep 1
+    log "unlock, try $try: typed into the password box [$(password_box)]"
+    adb shell input keyevent KEYCODE_ENTER
+    for _ in $(seq 1 15); do [ "$(user_state)" = RUNNING_UNLOCKED ] && return 0; sleep 2; done
+    log "unlock, try $try: still $(user_state)"
+    unlock_diag
+  done
   # the password typed into the lock screen's box must unlock the phone: unlocking another way only lets the rest go on
   adb shell locksettings verify --old "$password" > /dev/null 2>&1
   for _ in $(seq 1 15); do [ "$(user_state)" = RUNNING_UNLOCKED ] && return 1; sleep 2; done
   return 2
 }
 
+# After an unlock the lock screen must be gone before an app is opened (behind it an app is paused and shows no keyboard).
+# After a typed unlock it goes by itself; after locksettings the lock screen still asks for the password, so the password
+# is removed (set again before the next restart) and the lock screen dismissed, only so that the rest can be checked.
+password_set=1
+past_keyguard() {
+  local how="$1"
+  if [ "$how" != 0 ] && [ "$password_set" = 1 ]; then
+    adb shell locksettings clear --old "$password" > /dev/null 2>&1 && password_set=0
+  fi
+  for _ in $(seq 1 15); do
+    keyguard_showing || return 0
+    adb shell input keyevent KEYCODE_WAKEUP
+    adb shell wm dismiss-keyguard > /dev/null 2>&1
+    sleep 2
+  done
+  return 1
+}
+
 cleanup() {
   stop_boot_log
-  adb shell locksettings clear --old "$password" > /dev/null 2>&1 || true
+  [ "$password_set" = 1 ] && adb shell locksettings clear --old "$password" > /dev/null 2>&1 || true
   adb shell dumpsys input_method > "$out/dumpsys-input-method.txt" 2>&1 || true
 }
 trap cleanup EXIT
@@ -273,6 +341,7 @@ if restart_locked on; then
     1) fail "on: the password typed into the lock screen's box did not unlock the phone (locksettings did)" ;;
     *) fail "on: the phone could not be unlocked" ;;
   esac
+  past_keyguard "$how" || fail "on: the lock screen is still shown after the unlock"
   sleep 3
   after="$(process_id)"
   log "on, after the unlock: keyboard $(current_ime), process $before -> $after"
@@ -305,6 +374,10 @@ check_copy off
 [ "$copy_keys" = "work_before_unlock " ] || fail "off: the copy must hold only the switch, it holds: $copy_keys"
 adb shell input keyevent KEYCODE_HOME
 
+# (set again when it was removed to get past the lock screen after an unlock that was not typed)
+if [ "$password_set" != 1 ]; then
+  if adb shell locksettings set-password "$password" > /dev/null; then password_set=1; else fail "could not set the password again"; fi
+fi
 other="$(adb shell ime list -s | tr -d '\r' | grep -v "^$pkg/" | head -1)"
 if [ -z "$other" ]; then
   log "off: no other keyboard is enabled on this emulator: Kaon stays with its defaults (DirectBootServiceTest covers it)"
@@ -329,6 +402,7 @@ elif restart_locked off; then
     1) fail "off: the password typed into the lock screen's box did not unlock the phone (locksettings did)" ;;
     *) fail "off: the phone could not be unlocked" ;;
   esac
+  past_keyguard "$how" || fail "off: the lock screen is still shown after the unlock"
   sleep 3
   adb logcat -c
   open_editor || fail "off: no keyboard showed in an app after the unlock"
