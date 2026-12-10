@@ -763,8 +763,10 @@ class SuggestionStripView(context: Context) : View(context) {
                 full += pillWidths[i] + pad
             }
             pillTextVisible = x + full <= right
+            // icons only; when even those do not fit (every button chosen, on a narrow screen) they share the row
+            val compact = minOf(ph + 8f * density, ((right - x) / n.coerceAtLeast(1) - pad).coerceAtLeast(ph * 0.75f))
             for (i in 0 until n) {
-                val pw = if (pillTextVisible) pillWidths[i] else ph + 8f * density
+                val pw = if (pillTextVisible) pillWidths[i] else compact
                 pillRects[i].set(x, top, x + pw, top + ph)
                 setHit(pillHit[i], pillRects[i], endX, h, pad / 2f)
                 x += pw + pad

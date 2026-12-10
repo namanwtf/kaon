@@ -762,4 +762,51 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("fix_apostrophes", false))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.25 for the floating keyboard (added, never changed later): key to the default an empty store reads. */
+    private val floating0125: Map<String, Any> = linkedMapOf(
+        "floating_keyboard" to false,
+        "floating_place" to "",
+    )
+
+    @Test
+    fun theFloatingKeyboardKeysAreRegisteredOffByDefaultAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124)
+        for (key in floating0125.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("floating_keyboard", KaonPrefs.Keys.FLOATING_KEYBOARD)
+        assertEquals("floating_place", KaonPrefs.Keys.FLOATING_PLACE)
+        assertEquals(floating0125["floating_keyboard"], KaonPrefs.Defaults.FLOATING_KEYBOARD)
+        assertEquals(floating0125["floating_place"], KaonPrefs.Defaults.FLOATING_PLACE)
+        val p = KaonPrefs.from(context)
+        assertEquals(false, p.floatingKeyboard, "the docked keyboard of 0.1.25 unless the user asks for it")
+        assertEquals("", p.floatingPlace)
+        assertEquals(io.github.namanwtf.kaon.keyboard.FloatPlaces(), p.floatingPlaces)
+        // the settings it sets aside while floating keep their keys and defaults
+        assertEquals(v015["one_handed"], p.oneHanded)
+        assertEquals(v015["key_height_percent"], p.keyHeightPercent)
+        assertEquals(split019["split_keyboard"], p.splitKeyboard)
+        assertEquals("comfortable", p.bigScreenWidth)
+        // the toolbar a user has (or the default one) gets no new button: Float is only there when added
+        assertTrue(io.github.namanwtf.kaon.settings.ToolbarChoice.FLOAT !in p.toolbarItems)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(!file.contains("floating_keyboard") && !file.contains("floating_place"), "nothing is written for a user who never chose")
+        file.edit().putBoolean("floating_keyboard", true).putString("floating_place", "portrait=0.0000,0.0000,300.0,90").commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(true, q.floatingKeyboard, "the user's own choice is kept")
+        assertEquals(io.github.namanwtf.kaon.keyboard.FloatPlace(0f, 0f, 300f, 90), q.floatingPlaces.portrait, "and where they left it")
+        q.floatingKeyboard = false
+        assertEquals(false, file.getBoolean("floating_keyboard", true))
+        file.edit().clear().commit()
+    }
 }

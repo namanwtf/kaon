@@ -427,6 +427,20 @@ fun AppearanceScreen(model: PrefsModel, onOpenThemes: () -> Unit = {}, onBack: (
                     )
                 }
             }
+            RowDivider()
+            // the floating keyboard (off by default): a panel over the app, moved and resized on the keyboard itself
+            val floating = model.read { floatingKeyboard }
+            PrefSwitchRow(model, R.string.ui_ap_floating, KaonPrefs::floatingKeyboard, summary = R.string.ui_ap_floating_summary)
+            Reveal(floating) {
+                RowDivider()
+                val moved = model.read { floatingPlace.isNotEmpty() }
+                ActionRow(
+                    title = stringResource(R.string.ui_ap_floating_reset),
+                    summary = stringResource(R.string.ui_ap_floating_reset_summary),
+                    onClick = { model.prefs.floatingPlace = "" },
+                    enabled = moved,
+                )
+            }
         }
 
         AnchoredSection(stringResource(R.string.ui_ap_big_width)) {

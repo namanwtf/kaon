@@ -164,6 +164,7 @@ class EditingTools(
         if (logic.canRedo()) flags = flags or 8
         if (prefs.oneHanded) flags = flags or 16
         if (prefs.incognitoForce) flags = flags or 32
+        if (prefs.floatingKeyboard) flags = flags or 64
         if (choice !== shownChoice || flags != shownFlags) {
             shownChoice = choice
             shownFlags = flags
@@ -190,6 +191,7 @@ class EditingTools(
             ToolbarChoice.REDO -> ToolbarItem(id, context.getString(R.string.toolbar_redo), R.drawable.ic_tb_redo, enabled = logic.canRedo())
             ToolbarChoice.PASTE -> ToolbarItem(id, context.getString(R.string.toolbar_paste), R.drawable.ic_tb_paste)
             ToolbarChoice.ONE_HANDED -> ToolbarItem(id, context.getString(R.string.toolbar_one_handed), R.drawable.ic_tb_one_handed, checked = prefs.oneHanded)
+            ToolbarChoice.FLOAT -> ToolbarItem(id, context.getString(R.string.toolbar_float), R.drawable.ic_tb_float, checked = prefs.floatingKeyboard)
             ToolbarChoice.INCOGNITO -> ToolbarItem(id, context.getString(R.string.toolbar_incognito), R.drawable.ic_tb_incognito, checked = prefs.incognitoForce)
             ToolbarChoice.EMOJI -> ToolbarItem(id, context.getString(R.string.toolbar_emoji), R.drawable.ic_tb_emoji)
             else -> ToolbarItem(id, context.getString(R.string.toolbar_settings), R.drawable.ic_tb_settings)
@@ -221,6 +223,12 @@ class EditingTools(
             ToolbarChoice.PASTE -> paste()
             ToolbarChoice.ONE_HANDED -> {
                 prefs.oneHanded = !prefs.oneHanded
+                host.toolbarChanged()
+                return true
+            }
+            ToolbarChoice.FLOAT -> {
+                // the keyboard floats or docks once the setting is read back (KaonInputMethodService.applyFloating)
+                prefs.floatingKeyboard = !prefs.floatingKeyboard
                 host.toolbarChanged()
                 return true
             }

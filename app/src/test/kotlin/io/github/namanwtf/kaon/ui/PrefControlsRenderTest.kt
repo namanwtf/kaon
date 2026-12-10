@@ -234,6 +234,37 @@ class PrefControlsRenderTest {
         assertTrue(topRow.top >= numberRow.bottom - 1f && topRow.top - numberRow.bottom < numberRow.height, "under the number row: $numberRow, $topRow")
     }
 
+    /**
+     * "Floating keyboard": off at first, a click stores it, and only then is "Reset position and size" shown; the reset empties
+     * the stored place (dimmed while there is nothing to reset). The row comes after one-handed mode.
+     */
+    @Test
+    fun theFloatingKeyboardSwitchIsOffAtFirstAndRevealsItsReset() {
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.APPEARANCE, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_ap_floating)
+        val resetLabel = context.getString(io.github.namanwtf.kaon.R.string.ui_ap_floating_reset)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label)
+        rule.onNode(row).performScrollTo().assertIsOff().assertIsEnabled()
+        assertTrue(rule.onAllNodesWithText(resetLabel).fetchSemanticsNodes().isEmpty(), "no reset while it is docked")
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.floatingKeyboard, "the click is stored")
+        rule.onNode(row).assertIsOn()
+        val reset = androidx.compose.ui.test.hasText(resetLabel) and androidx.compose.ui.test.hasClickAction()
+        rule.onNode(reset).performScrollTo().assertIsNotEnabled() // never moved: nothing to reset
+        prefs.floatingPlace = "portrait=0.0000,0.0000,300.0,90"
+        rule.waitForIdle()
+        rule.onNode(reset).assertIsEnabled().performClick()
+        rule.waitForIdle()
+        assertEquals("", prefs.floatingPlace, "the reset is stored")
+        assertEquals(true, prefs.floatingKeyboard, "and the keyboard still floats")
+        // after one-handed mode
+        val oneHanded = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_ap_one_handed)))
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue(rule.onNode(row).fetchSemanticsNode().boundsInRoot.top >= oneHanded.bottom - 1f, "under one-handed mode")
+    }
+
     /** A page is a row somewhere: on Home, or a link inside another screen. */
     @Test
     fun everyPageEntryIsARowOnSomeScreen() {

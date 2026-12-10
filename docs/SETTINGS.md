@@ -108,7 +108,7 @@ Devanagari".
 
 Settings, Typing, under "Show toolbar button": "Classic toolbar" (`toolbar_classic`, off) and "Toolbar buttons"
 (`toolbar_items`, an `ActionRow` that opens a dialog). The choice is stored as one comma-separated list of ids in the order shown
-(`ToolbarChoice`: `edit`, `undo`, `redo`, `paste`, `one_handed`, `incognito`, `emoji`, `settings`); never set, it reads as the
+(`ToolbarChoice`: `edit`, `undo`, `redo`, `paste`, `one_handed`, `float`, `incognito`, `emoji`, `settings`); never set, it reads as the
 default `edit,undo,redo,emoji,settings`, and an id this version does not know is skipped, so a newer value does no harm. The dialog
 has a check box and up and down buttons per row (each with its own TalkBack label), Done, and Default. "Classic toolbar" shows
 exactly the toolbar of 0.1.16 (Emoji, then Settings) whatever is chosen, and dims "Toolbar buttons". Both rows are dimmed while
@@ -131,6 +131,15 @@ word away, but the selected text it replaced was never read, so Undo cannot brin
 completion of the word (a search or web field that selects the rest of the word after each letter) are not held at all, and
 Undo stays greyed there. Every undo and redo also checks that the text after it is still what followed it. A selection made by the keyboard
 (Select word, Select all, the editing keys, the trackpad) is undone to the text it replaced.
+
+## The floating keyboard
+
+Settings, Appearance, Size, after one-handed mode: "Floating keyboard" (`floating_keyboard`, off: the docked keyboard of
+0.1.25) and, shown while it is on, "Reset position and size" (`floating_place`, an `ActionRow`, dimmed while nothing is kept).
+`floating_place` is one string, `portrait=x,y,width,height;landscape=x,y,width,height` (x and y shares 0..1 of the free room,
+width in dp, height a key-height percent 60..150); "" (the default) means the default place. An unreadable part is skipped
+and the numbers are clamped. The toolbar's `float` button turns the switch on and off. Behaviour:
+[BIG_SCREENS.md](BIG_SCREENS.md#floating-keyboard).
 
 ## "What Kaon does in the background"
 
@@ -191,6 +200,9 @@ rotation, fold or unfold, and the file is read again on yes), then applies it in
 - the restored settings are this version's: `prefs_version` is set to the current step, so the upgrade never runs over them;
 - when *Remember the language for each app* is off afterwards, the remembered apps are forgotten (`AppLanguages.forgetIfOff`,
   also called by the switch and by Reset all settings).
+
+- the floating keyboard's position and size (`floating_place`) are never saved or restored (`SettingsBackup.NOT_SAVED`): they
+  belong to a screen, and a restore keeps the place in use; the switch (`floating_keyboard`) is saved like any other.
 
 The message says how many settings were restored and how many entries of the file could not be used.
 

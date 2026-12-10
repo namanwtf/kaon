@@ -31,7 +31,7 @@ import java.io.OutputStream
  * language the keyboard opens in is always one of the languages in use.
  *
  * Which keys are numbers and which are choices is written out below, not found by reflection (the release build shrinks the
- * classes). Every other key of [KaonPrefs.Keys.ALL] is a switch; SettingsBackupTest checks this against [KaonPrefs.Defaults],
+ * classes). The keys of [NOT_SAVED] are left out on purpose. Every other key of [KaonPrefs.Keys.ALL] is a switch; SettingsBackupTest checks this against [KaonPrefs.Defaults],
  * so a new setting that is not a switch fails the test until it is added here.
  */
 object SettingsBackup {
@@ -91,6 +91,13 @@ object SettingsBackup {
     val KEEP_WHEN_MISSING: Set<String> = setOf(
         K.INCOGNITO_FORCE, K.LEARN_TOUCH, K.LEARN_CORRECTIONS, K.LEARN_NAMES, K.LEARN_PERSONAL, K.CLIPBOARD_SUGGEST,
     )
+
+    /**
+     * Keys of [KaonPrefs.Keys.ALL] that are never written to a file and never read from one: where the floating keyboard is
+     * and how big. They are in this phone's screen's terms and mean nothing on another screen, and they are not a choice made
+     * in the settings but where a finger left the panel. A restore leaves them as they are (and skips them in a file).
+     */
+    val NOT_SAVED: Set<String> = setOf(K.FLOATING_PLACE)
 
     /** A settings file is two objects deep; anything deeper is not one (and is not handed to the parser). */
     private const val MAX_DEPTH = 4
@@ -175,7 +182,8 @@ object SettingsBackup {
                 is String -> editor.putString(key, v)
                 // not in the file: back to the default, so the settings are as they were saved. The exceptions: a privacy
                 // switch stays as it is, and so does a theme photo (the file never names one, so the theme in use stays)
-                null -> if (key !in KEEP_WHEN_MISSING && !(key == K.KEYBOARD_THEME && skippedPhoto(settings))) editor.remove(key)
+                // where the floating keyboard is stays where it is (NOT_SAVED)
+                null -> if (key !in KEEP_WHEN_MISSING && key !in NOT_SAVED && !(key == K.KEYBOARD_THEME && skippedPhoto(settings))) editor.remove(key)
             }
         }
         editor.putInt(KaonPrefs.PREFS_VERSION, KaonPrefs.CURRENT_PREFS_VERSION)
@@ -230,6 +238,7 @@ object SettingsBackup {
      * whole number (clamped into its range), a choice one of its choices. [layouts] null accepts every layout (saving).
      */
     internal fun check(key: String, value: Any?, layouts: Set<String>?): Any? = when (key) {
+        in NOT_SAVED -> null // never in a file, either way
         in NUMBERS -> (value as? Number)?.takeIf { it.toDouble().let { d -> !d.isNaN() && d == Math.floor(d) } }
             ?.toDouble()?.coerceIn(Int.MIN_VALUE.toDouble(), Int.MAX_VALUE.toDouble())?.toInt()
             ?.coerceIn(NUMBERS.getValue(key))

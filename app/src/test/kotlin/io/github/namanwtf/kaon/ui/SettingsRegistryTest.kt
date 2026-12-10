@@ -154,6 +154,25 @@ class SettingsRegistryTest {
         assertTrue(typing.indexOf("typing.fix_apostrophes") > typing.indexOf("typing.careful_correct"), "$typing")
     }
 
+    @Test
+    fun theFloatingKeyboardSitsAfterOneHandedModeWithItsResetRevealedByIt() {
+        val e = assertNotNull(SettingsRegistry.byId("appearance.floating"), "the floating keyboard has no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        assertEquals(Route.APPEARANCE, e.route)
+        assertEquals(KaonPrefs.Keys.FLOATING_KEYBOARD, e.prefKey)
+        assertEquals("Floating keyboard", context.getString(e.title))
+        assertEquals(null, e.revealedBy)
+        assertEquals(null, e.group)
+        val reset = assertNotNull(SettingsRegistry.byId("appearance.floating_place"), "the place of the floating keyboard has no registry line")
+        assertEquals(KaonPrefs.Keys.FLOATING_PLACE, reset.prefKey)
+        assertEquals(Route.APPEARANCE, reset.route)
+        assertEquals("Reset position and size", context.getString(reset.title))
+        assertEquals("appearance.floating", reset.revealedBy?.parentId, "shown while the keyboard floats")
+        val ids = entries.map { it.id }
+        assertEquals(ids.indexOf("appearance.side") + 1, ids.indexOf("appearance.floating"), "after one-handed mode and its side")
+        assertEquals(ids.indexOf("appearance.floating") + 1, ids.indexOf("appearance.floating_place"))
+    }
+
     // ---- the registry files ----
 
     private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()

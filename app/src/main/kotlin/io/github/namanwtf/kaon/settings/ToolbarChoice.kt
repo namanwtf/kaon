@@ -10,12 +10,15 @@ object ToolbarChoice {
     const val REDO = "redo"
     const val PASTE = "paste"
     const val ONE_HANDED = "one_handed"
+
+    /** The floating keyboard on or off (after 0.1.25; in no default toolbar, so a toolbar only has it when the user adds it). */
+    const val FLOAT = "float"
     const val INCOGNITO = "incognito"
     const val EMOJI = "emoji"
     const val SETTINGS = "settings"
 
     /** Every button, in the order the settings list them first. */
-    val ALL = listOf(EDIT, UNDO, REDO, PASTE, ONE_HANDED, INCOGNITO, EMOJI, SETTINGS)
+    val ALL = listOf(EDIT, UNDO, REDO, PASTE, ONE_HANDED, FLOAT, INCOGNITO, EMOJI, SETTINGS)
 
     /** A new user's toolbar: the editing keys, undo and redo, then the two buttons the toolbar always had. */
     val DEFAULT = listOf(EDIT, UNDO, REDO, EMOJI, SETTINGS)

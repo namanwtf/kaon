@@ -7,6 +7,8 @@
     <string name="ui_kw_key_height">size, tall, short, big, small, bigger, taller, scale, height, resize</string>
     <string name="ui_kw_one_handed">one hand, thumb, shrink, small keyboard, narrow, reach, single hand</string>
     <string name="ui_kw_side">left, right, left-handed, right-handed, hand, side, edge</string>
+    <string name="ui_kw_floating">float, floating, floating keyboard, movable, move keyboard, drag keyboard, detach, undock, panel, resize keyboard, small keyboard, keyboard position, mini keyboard</string>
+    <string name="ui_kw_floating_reset">reset position, reset size, move back, floating keyboard position, floating keyboard size, lost keyboard, default place</string>
     <string name="ui_kw_haptics">vibrate, vibration, buzz, haptic, haptics, feedback, tap, rumble</string>
     <string name="ui_kw_strength">vibration, intensity, haptic, strong, weak, buzz, stronger, softer</string>
     <string name="ui_kw_sound">click, noise, audio, tap sound, loud, silent, mute, clicking</string>

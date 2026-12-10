@@ -191,6 +191,17 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun theFloatingKeyboardIsFoundByWhatPeopleCallIt() {
+        for (q in listOf("floating keyboard", "float", "move keyboard", "drag keyboard", "undock", "resize keyboard", "movable")) {
+            assertTrue("Floating keyboard" in titles(q).take(3), "$q: ${titles(q)}")
+        }
+        assertEquals("Floating keyboard", titles("floating keyboard").first())
+        assertTrue("Reset position and size" in titles("reset position").take(3), titles("reset position").toString())
+        // one-handed mode is still found by its own words
+        assertEquals("One-handed mode", titles("one-handed mode").first())
+    }
+
+    @Test
     fun theDigitsOnTheTopRowAreFoundByWhatPeopleCallThem() {
         for (q in listOf("numbers on keys", "small numbers", "hide numbers", "top row numbers", "digits on keys")) {
             assertTrue("Show numbers on the top row" in titles(q).take(3), "$q: ${titles(q)}")

@@ -50,17 +50,19 @@ class SettingsBackupTest {
     @Test fun everySettingIsKnownWithItsType() {
         val d = defaults()
         assertEquals(KaonPrefs.Keys.ALL.toSet(), d.keys, "every key has a default of the same name")
-        for ((key, value) in d) when (value) {
-            is Boolean -> assertTrue(key !in SettingsBackup.NUMBERS && key !in SettingsBackup.CHOICES && key !in SettingsBackup.TEXTS, "$key is a switch")
-            is Int -> assertTrue(SettingsBackup.NUMBERS[key]?.contains(value) == true, "$key: a number, add it to SettingsBackup.NUMBERS with its range")
-            is String -> assertTrue(
+        for ((key, value) in d) when {
+            // left out of a file on purpose (where the floating keyboard is): never saved, never restored
+            key in SettingsBackup.NOT_SAVED -> assertTrue(key !in SettingsBackup.NUMBERS && key !in SettingsBackup.CHOICES && key !in SettingsBackup.TEXTS, "$key is not saved")
+            value is Boolean -> assertTrue(key !in SettingsBackup.NUMBERS && key !in SettingsBackup.CHOICES && key !in SettingsBackup.TEXTS, "$key is a switch")
+            value is Int -> assertTrue(SettingsBackup.NUMBERS[key]?.contains(value) == true, "$key: a number, add it to SettingsBackup.NUMBERS with its range")
+            value is String -> assertTrue(
                 SettingsBackup.CHOICES[key]?.contains(value) == true || key in SettingsBackup.TEXTS,
                 "$key: a text setting, add it to SettingsBackup.CHOICES (with every choice) or TEXTS",
             )
             else -> error("$key has a default of an unexpected type")
         }
         // and each default is accepted as it is
-        for ((key, value) in d) assertEquals(value, SettingsBackup.check(key, value, layouts), key)
+        for ((key, value) in d) if (key !in SettingsBackup.NOT_SAVED) assertEquals(value, SettingsBackup.check(key, value, layouts), key)
     }
 
     @Test fun aSavedFileRestoresExactlyWhatWasSet() {
@@ -338,5 +340,21 @@ class SettingsBackupTest {
         prefs.resetAll()
         AppLanguages.forgetIfOff(context, prefs)
         assertEquals(0, store.count())
+    }
+
+    /** Where the floating keyboard is belongs to this phone's screen: never in a file, and a restore leaves it as it is. */
+    @Test fun theFloatingKeyboardsPlaceIsNeitherSavedNorRestoredButTheSwitchIs() {
+        assertEquals(setOf(K.FLOATING_PLACE), SettingsBackup.NOT_SAVED)
+        prefs.floatingKeyboard = true
+        prefs.floatingPlace = "portrait=0.0000,0.0000,300.0,90"
+        val json = JSONObject(SettingsBackup.save(raw))
+        val saved = json.getJSONObject("settings")
+        assertTrue(saved.getBoolean(K.FLOATING_KEYBOARD), "the switch is a setting like the others")
+        assertTrue(!saved.has(K.FLOATING_PLACE), "the place is not saved")
+        // a file that names a place (hand-made) does not set it, and one that does not name it does not clear it
+        val r = SettingsBackup.restore(file("""{"floating_keyboard":false,"floating_place":"portrait=1,1,500,150"}""", version = 2), raw, layouts)
+        assertEquals(SettingsBackup.Result.Restored(1, 1), r)
+        assertEquals(false, prefs.floatingKeyboard)
+        assertEquals("portrait=0.0000,0.0000,300.0,90", prefs.floatingPlace, "left as it was")
     }
 }

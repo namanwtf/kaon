@@ -179,6 +179,12 @@ why. Where it stays whole (a tablet held upright, or with *Split keyboard* Off),
 screen always use the full width, and the keyboard is rebuilt in place when you fold or unfold. Details:
 [docs/BIG_SCREENS.md](docs/BIG_SCREENS.md).
 
+*Floating keyboard* (off by default, Settings, Appearance, or a *Float* button you can add to the toolbar) lifts the keyboard
+off the bottom edge into a smaller panel over the app: drag its bar to move it, drag its corner to change the width and the
+key height, and tap its dock button to put it back. The app keeps the whole screen and taps beside the panel reach the app.
+Position and size are remembered for portrait and landscape and stay on screen after a rotation or a fold. Split and
+one-handed mode wait while it floats and come back when docked.
+
 ### Themes
 
 <p align="center"><img src="docs/images/strip-themes.webp" width="100%" alt="Six Kaon themes: Dawn, Aurora, a bright photo, Starlight, Linen and a dark photo"></p>
@@ -405,6 +411,8 @@ Kaon is free software under the **GNU General Public License v3.0** ([LICENSE](L
   before, a moment later. In a message, Android matches the
   service's entries against the whole text of the field, so chips come mostly while you type at its start
   ([docs/PRIVACY.md](docs/PRIVACY.md)).
+* **The floating keyboard** has been tested on the emulator; how apps take a keyboard that reports no insets, and the panel
+  on foldables and with TalkBack, still need checking on real phones.
 * **The split keyboard** decides from the window's size; where it starts on a given foldable, and how the halves feel under
   the thumbs, still need checking on the phone itself.
 
