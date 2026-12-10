@@ -466,4 +466,38 @@ class PrefControlsRenderTest {
         val long = rule.onNode(row).fetchSemanticsNode().boundsInRoot
         assertTrue(long.top >= short.bottom - 1f && long.top - short.bottom < short.height, "under better short words: $short, $long")
     }
+
+    /** "Pick its or it's by the sentence": right under "Also for swiped words", on at first, never dimmed (it is for typed words too). */
+    @Test
+    fun theItsBySentenceSwitchIsUnderTheSwipedWordsApostrophes() {
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.ITS_BY_SENTENCE && it.route == Route.TYPING })
+        prefs.resetAll()
+        prefs.swipeTyping = true
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_its_by_sentence)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label, substring = true)
+        rule.onNode(row).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.itsBySentence, "the click is stored")
+        assertEquals(true, prefs.fixApostrophes, "and only this switch changed")
+        assertEquals(true, prefs.fixApostrophesSwipe, "and only this switch changed")
+        rule.onNode(row).assertIsOff()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.itsBySentence)
+        // not dimmed by the other switches: it acts on typed words without them
+        prefs.fixApostrophes = false
+        prefs.swipeTyping = false
+        rule.waitForIdle()
+        rule.onNode(row).assertIsEnabled().assertIsOn()
+        prefs.fixApostrophes = true
+        prefs.swipeTyping = true
+        rule.waitForIdle()
+        // right under "Also for swiped words"
+        val swiped = rule.onNode(androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(io.github.namanwtf.kaon.R.string.ui_fix_apostrophes_swipe), substring = true))
+            .fetchSemanticsNode().boundsInRoot
+        val its = rule.onNode(row).fetchSemanticsNode().boundsInRoot
+        assertTrue(its.top >= swiped.bottom - 1f && its.top - swiped.bottom < swiped.height, "under the swiped words' switch: $swiped, $its")
+    }
 }

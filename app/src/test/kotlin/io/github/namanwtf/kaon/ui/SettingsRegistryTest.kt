@@ -228,6 +228,20 @@ class SettingsRegistryTest {
         assertEquals(gestures.indexOf("gestures.swipe_short_words") + 1, gestures.indexOf("gestures.swipe_long_words"), "$gestures")
     }
 
+    @Test
+    fun itsBySentenceIsATypingSwitchRightAfterTheSwipedApostrophes() {
+        val e = assertNotNull(SettingsRegistry.byId("typing.its_by_sentence"), "the setting is gone from the registry")
+        assertEquals(KaonPrefs.Keys.ITS_BY_SENTENCE, e.prefKey)
+        assertEquals(Route.TYPING, e.route)
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("0.1.28" in summary, "the description says what off does: $summary")
+        assertTrue("it's" in summary && "its" in summary, "and what it picks between: $summary")
+        // right under "Also for swiped words"
+        val typing = entries.filter { it.route == Route.TYPING }.map { it.id }
+        assertEquals(typing.indexOf("typing.fix_apostrophes_swipe") + 1, typing.indexOf("typing.its_by_sentence"), "$typing")
+    }
+
     // ---- the registry files ----
 
     private fun registryFiles() = File(repoRoot(), "app/src/main/kotlin/io/github/namanwtf/kaon/ui/state/registry").listFiles { f -> f.name.endsWith("Entries.kt") }!!.toList()

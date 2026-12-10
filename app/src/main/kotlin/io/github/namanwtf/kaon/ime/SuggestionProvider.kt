@@ -60,6 +60,9 @@ data class Candidate(val text: String, val kind: CandidateKind = CandidateKind.C
  *   that always mean a contraction become it on space (also where the layout's dictionary has them as words, as Hinglish
  *   does), "lets" becomes "let's" where the sentence says so, and "its", "were", "well" and the other words that are common as
  *   typed have their contraction offered first ([io.github.namanwtf.kaon.prediction.MissingApostrophes]). False is 0.1.24
+ * @property twinsBySentence "Pick its or it's by the sentence" is on: on an English layout, where the word before asks for
+ *   "its" ("the dog changed its"), "it's" leaves the bar's middle slot for a typed "its", and a slip the bar would correct
+ *   into "it's" is corrected into "its" ([io.github.namanwtf.kaon.prediction.ApostropheTwins]). False is 0.1.28
  */
 data class SuggestionRequest(
     val composing: String,
@@ -77,6 +80,7 @@ data class SuggestionRequest(
     val learnCorrections: Boolean = false,
     val mixLanguages: Boolean = false,
     val fixApostrophes: Boolean = false,
+    val twinsBySentence: Boolean = false,
 )
 
 /**
@@ -160,6 +164,15 @@ interface SuggestionProvider {
      * swiped word as [SuggestionRequest.composing]. Never reads a file and learns nothing.
      */
     fun swipeApostrophes(words: List<String>, request: SuggestionRequest): List<String> = words
+
+    /**
+     * "Pick its or it's by the sentence" for a swiped word: [words] (a swipe's, best first, already cased) with "its" first where
+     * the best is "it's", "its" is among them, and [previous], the word right before the swipe (null at the start of a sentence
+     * or field, or after a comma or another mark), takes a noun after it ("of", "in", "changed":
+     * [io.github.namanwtf.kaon.prediction.ApostropheTwins]). English layouts only; otherwise [words] unchanged. Never reads a
+     * file and learns nothing.
+     */
+    fun swipeTwins(words: List<String>, previous: String?, languageId: String): List<String> = words
 
     /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user

@@ -619,3 +619,58 @@ All on the validation split and the synthetic sets above:
 - **Stronger doses** (x 1.7 or 2.0 from 7 visits, x 1.3 from 5 or 6 visits): at most +0.04 more on people's strokes, while
   Hinglish 10k loses 0.1 to 0.3 point. They are the next step if strokes drawn by Hinglish typists ever show that the synthetic sets
   are too pessimistic.
+
+## "its" or "it's" by the sentence (after 0.1.28)
+
+The largest single miss on people's strokes was "its" read as "it's" (69 of 71 on the test split, "Short words" above): the
+two share their keys, "it's" is a little more frequent (203 against 196), and the English word pairs, built from text split
+at apostrophes, never list either after a word that could tell them apart. "Pick its or it's by the sentence"
+(`its_by_sentence`, Settings, Typing, under "Also for swiped words"; on by default) puts "its" first, with "it's" next on the
+bar, when the decoder's best word is "it's", "its" is among its words, and the word right before the swipe (only a space
+between them; not after a comma or a full stop) takes a noun after it and never a new sentence part
+(`ApostropheTwins` in the prediction module, asked from `InputLogic.onSwipeWords` through `SuggestionProvider.swipeTwins`):
+
+- a preposition from a fixed list (of, in, on, at, for, with, from, by, into, within, during, to...), without the ones that
+  also join a sentence part (like, as, after, before, since, until, than, but, so: "like it's nothing", "before it's late");
+- a word the dictionary's word pairs list "its" after ("retains its", "extend its", "celebrates its");
+- a word whose followers in the dictionary's word pairs include a determiner (the, a, an, my, your, his, her, their, our,
+  this) and none of I, we, he, she, they, that, if, what, how, is, was, are, were, will, would, can, has, have: it takes a
+  noun phrase, not a clause, and is not a subject itself ("changed", "lost", "has", "got", "took"; not "think", "said",
+  "know", "sure", "like", nor "fact" of "in fact it's" or "course" of "of course it's").
+
+At the start of a sentence nothing changes ("Its name" and "It's raining" both start one, and the word that would tell is not
+swiped yet); the keyboard has no safe way to change a word already put in once the next one comes, so none was added. Where
+the user's own word pairs hold "it's" after the word before more often than "its", nothing changes either. English layouts
+only (an English layout with Hinglish mixed in included); Hinglish, other layouts and "Hindi (Latin to Devanagari)" are
+untouched. Off, the swiped words go in exactly as in 0.1.28 (`SwipeItsTest.offIsExactly0128`). The rule costs one look-up
+of the word before's pairs, only for a swipe whose best word is "it's": decode time unchanged (p95 1.98 against 1.99 ms on
+the test split).
+
+Chosen on the validation split and on hand-made and chat sentences (the repository's chat corpora, flick and replay
+sentences, the typing-habits and Common Voice bench and tuning text: 10 "its" and 53 "it's"; and
+`prediction/src/test/resources/bench/its_context_en.txt`: 60 sentences, 24 "its" and 36 "it's", written before the rule).
+Variants, as the "its" picked and the "it's" turned into "its":
+
+| rule | validation, "its" mid-sentence (46) | hand-made "its" (24) | other text "its" (10) | "it's" broken (hand-made 36, other text 53) |
+|---|---|---|---|---|
+| prepositions only | 27 | 6 | 5 | 0 |
+| and words the pairs list "its" after | 27 | 6 | 6 | 0 |
+| and determiner followers, no subject pronoun after | 38 | 20 | 8 | 8 ("of course" and "in fact" twice each, "I know", "like" twice, "sure") |
+| **and no subject, conjunction or verb after (shipped)** | **34** | **19** | **8** | **0** |
+
+Measured with `RealTraceBench` (the "now" column against 0.1.28, the bundled model, with the sentence context, phone letter
+area); every swipe the rule changed is listed by the bench with its sentence:
+
+| split | swipes | top-1 with context, 0.1.28 / now | fixed / broken | 3-letter words with context |
+|---|---|---|---|---|
+| validation (tuning) | 16 653 | 89.8 / 89.9 % | 31 / 0 | 94.0 to 94.8 % |
+| test (reported) | 16 719 | 89.6 / 89.7 % | 26 / 0 | 94.8 to 95.5 % |
+
+The data set takes the apostrophes out of its sentences, so its "its" are mostly the possessive (a few are "it's": "Its a
+terrible idea", "but its too late"), and it has no "it's" to break. The hand-made and chat sentences are where a broken "it's"
+would show: none. What is left: 24 of the test split's "its" start a sentence, and a few follow a word without pairs
+("decapitates", "outgrown", "derives") or a conjunction ("and its", "but its").
+
+The other twins a stroke cannot tell apart ("were" / "we're", "well" / "we'll", "ill" / "I'll", "hell" / "he'll", "shell" /
+"she'll", "id" / "I'd", "wed" / "we'd") were not added: people's strokes hold one or two of each, with the apostrophes taken
+out, and the repository's text a handful, so no gain can be measured; the decoder's order and the bar stay as they were.

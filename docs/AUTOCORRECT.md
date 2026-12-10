@@ -185,6 +185,26 @@ becomes "I'm", as English always did and as asked. The apostrophes still not put
 n3, for en.kaon, en.cv, hi-latn, de.cv and fr.cv) every number is identical off and on, to the hundredth: those texts have
 their apostrophes, the Hinglish one has none of these forms, and German and French are not touched.
 
+### "its" or "it's" by the sentence
+
+Settings, Typing, *Pick its or it's by the sentence* (`its_by_sentence`, on by default, under *Also for swiped words*; off is
+exactly 0.1.28), English layouts only (`ApostropheTwins`, prediction module). A swipe cannot tell "its" from "it's", and the
+decoder used to put "it's" in almost always ("the dog changed it's"). Now, after a word that takes a noun and never a new
+sentence part, "its" goes in and "it's" is next on the bar: a preposition (of, in, on, for, with, within, during, to...; not
+like, as, after, before, since, until, than, but or so), a word the dictionary's word pairs list "its" after, or a word whose
+followers in those pairs include the, a, my, their... and none of I, we, he, she, they, that, if, what, how, is, was, are,
+will... ("changed", "lost", "has", "got"; not "think", "said", "know", nor the "fact" of "in fact"). At the start of a
+sentence, after a comma, and after any other word, nothing changes; nor where your own word pairs hold "it's" after that
+word more often. People's swipes (FUTO test split, swipe/docs/swipe-accuracy.md): 26 swipes fixed, none broken; the
+hand-made and chat sentences of the repository: no "it's" turned into "its" (0 of 89).
+
+For a typed word the rule changes only the bar: a typed "its" is never replaced (as before), and after such a word "it's"
+moves from the middle slot to the next one, so a tap there does not put in the wrong word; a slip the bar would correct into
+"it's" there is corrected into "its" (slips of "its" are rarely corrected at all, as "its" and "it's" score alike).
+`ApostropheBenchTest` gives the same numbers, to the hundredth, with it off (0.1.28) and on: on every corpus clean and at
+n1, n2, n3, and for the person who leaves out apostrophes (English and Hinglish + English). Only "its" / "it's": the other
+words in the list above stay as they were, as nothing could measure a gain for them.
+
 ## Privacy
 
 The tap positions are held in memory for the word being typed and forgotten when the word is finished, deleted, replaced or

@@ -140,6 +140,10 @@ class TransliteratingSuggestionProvider(
     override fun swipeApostrophes(words: List<String>, request: SuggestionRequest): List<String> =
         if (translit(request.languageId)) words else inner.swipeApostrophes(words, request)
 
+    /** "its" or "it's" is for English: this layout's swiped words are left as they are. */
+    override fun swipeTwins(words: List<String>, previous: String?, languageId: String): List<String> =
+        if (translit(languageId)) words else inner.swipeTwins(words, previous, languageId)
+
     private fun preload() {
         if (tables.peek() != null || loading) return
         loading = true

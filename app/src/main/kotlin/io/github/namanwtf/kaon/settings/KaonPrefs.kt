@@ -128,6 +128,15 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val FIX_APOSTROPHES_SWIPE = "fix_apostrophes_swipe"
 
+        /**
+         * Boolean (after 0.1.28). "Pick its or it's by the sentence", on an English layout: a swiped "it's" goes in as "its" where
+         * the word before takes a noun after it ("of its", "in its", "changed its"; prepositions, and words the dictionary's word
+         * pairs show taking a noun and never a sentence part), with "it's" next on the bar; for a typed "its" there "it's" leaves
+         * the bar's middle slot, and a slip corrected into "it's" there becomes "its" ([io.github.namanwtf.kaon.prediction.ApostropheTwins]).
+         * On by default; off, swiped and typed words are exactly as in 0.1.28.
+         */
+        const val ITS_BY_SENTENCE = "its_by_sentence"
+
         /** Boolean. Show the suggestion strip. */
         const val SUGGESTIONS = "suggestions"
 
@@ -476,6 +485,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             MIX_LANGUAGES,
             FIX_APOSTROPHES,
             FIX_APOSTROPHES_SWIPE,
+            ITS_BY_SENTENCE,
             KEYBOARD_THEME, KEY_BORDERS, KEY_CORNERS, KEY_GAP, PHOTO_DIM, PHOTO_BLUR,
             TOOLBAR_ITEMS, TOOLBAR_CLASSIC, GESTURE_TRACKPAD_SELECT,
             KEY_LABEL_SIZE, LIGHT_MODE, REMEMBER_APP_LANGUAGE, EMOJI_LOCAL_SEARCH, KAOMOJI_TAB,
@@ -526,6 +536,8 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val FIX_APOSTROPHES = true
         /** On: swiped words get the same apostrophe fix as typed ones (off is 0.1.25). */
         const val FIX_APOSTROPHES_SWIPE = true
+        /** On: "its" or "it's" follows the word before it (off is 0.1.28). */
+        const val ITS_BY_SENTENCE = true
 
         /**
          * On: on the bench's tuning split and held-out text it fixes far more slips; false corrections, summed over every
@@ -780,6 +792,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var fixApostrophesSwipe: Boolean
         get() = prefs.getBoolean(Keys.FIX_APOSTROPHES_SWIPE, Defaults.FIX_APOSTROPHES_SWIPE)
         set(v) = put(Keys.FIX_APOSTROPHES_SWIPE, v)
+
+    /** "Pick its or it's by the sentence" under "Also for swiped words" ([Keys.ITS_BY_SENTENCE]). */
+    var itsBySentence: Boolean
+        get() = prefs.getBoolean(Keys.ITS_BY_SENTENCE, Defaults.ITS_BY_SENTENCE)
+        set(v) = put(Keys.ITS_BY_SENTENCE, v)
     var suggestions: Boolean
         get() = prefs.getBoolean(Keys.SUGGESTIONS, Defaults.SUGGESTIONS)
         set(v) = put(Keys.SUGGESTIONS, v)
