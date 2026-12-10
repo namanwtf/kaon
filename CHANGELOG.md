@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.28
+
+Long swiped words are read right a little more often. Everything that worked in 0.1.27 still works, the change has a
+switch, and nothing is sent anywhere. As before, nothing here has been tried on a real phone yet; it is checked by unit
+tests, by the emulators in CI, and by typing tests on a computer.
+
+### Changed
+
+- **Long swipes.** When the best match for a swipe has seven or more keys, the shape of your stroke now counts more
+  against how common each word is, so a long word you drew is less often swapped for a more common one. On people's real
+  swipes (an English test set of 16 719): words of 8 or more letters 86.4 to 87.2 % right, 5 to 7 letters 85.9 to
+  86.2 %, all words 89.4 to 89.6 %; words of 1 to 4 letters unchanged. Not slower.
+  - Hinglish is unchanged on the typing tests, also when weighted by how often each word is used. Those tests use
+    drawn-by-computer strokes; there is no set of real Hinglish swipes to check against.
+  - A few other layouts lose up to 0.4 point on common words in the same computer-drawn tests (Finnish, Italian,
+    Portuguese) and gain on sentences; such tests understate this kind of change.
+
+### New settings
+
+- Gestures and swipe › "Better long words" (on), under "Better short words". Off: swipes are matched exactly as in
+  0.1.27.
+
 ## 0.1.27
 
 Kaon now works on the lock screen right after a restart, and short swiped words are read right a little more often.
