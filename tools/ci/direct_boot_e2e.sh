@@ -366,12 +366,23 @@ if restart_locked on; then
     [ "$i" = 15 ] && { log "on: no keyboard on the lock screen yet: bringing the password box up again"; bouncer > /dev/null; }
     sleep 1
   done
+  if [ "$shown" = 0 ]; then
+    # what a person does when no keyboard is shown: one tap on the box (as for the other keyboard below; the emulator's lock
+    # screen sometimes shows no keyboard until then, whichever keyboard it is)
+    if tap_password_box; then log "on: no keyboard shown after 30 s (current: $(current_ime)): tapped the password box once"
+    else log "on: no keyboard shown after 30 s (current: $(current_ime)) and the password box was not found to tap"; fi
+    for _ in $(seq 1 10); do
+      if keyboard_shown && [ "$(current_ime)" = "$ime" ]; then shown=2; before="$(process_id)"; break; fi
+      sleep 1
+    done
+    [ "$shown" = 2 ] && echo "::warning::direct boot: on: Kaon was shown on the lock screen only after a tap on the password box"
+  fi
   [ -n "$before" ] || before="$(process_id)"
   log "on: Kaon's process when the phone was back: ${early:-none}; when looked for on the lock screen: ${before:-none}"
   if [ -n "$early" ] && [ -n "$before" ] && [ "$early" != "$before" ]; then fail "on: Kaon's process changed before the unlock ($early -> $before)"; fi
   adb shell screencap -p /data/local/tmp/kaon-locked.png && adb pull /data/local/tmp/kaon-locked.png "$out/on-lock-screen.png" > /dev/null 2>&1
-  log "on, before the unlock: keyboard $(current_ime), shown $([ "$shown" = 1 ] && echo yes || echo no), process $before, user $(user_state)"
-  [ "$shown" = 1 ] || fail "on: Kaon is not the keyboard shown on the lock screen before the first unlock (current: $(current_ime))"
+  log "on, before the unlock: keyboard $(current_ime), shown $(case $shown in 1) echo yes ;; 2) echo "only after a tap" ;; *) echo no ;; esac), process $before, user $(user_state)"
+  [ "$shown" != 0 ] || fail "on: Kaon is not the keyboard shown on the lock screen before the first unlock, also after a tap (current: $(current_ime))"
   [ -n "$before" ] || fail "on: Kaon's process is not running before the first unlock"
   [ "$(user_state)" = RUNNING_LOCKED ] || fail "on: the user was unlocked before the password was typed"
   [ "$failures" -eq 0 ] || diag "on, before the unlock"
