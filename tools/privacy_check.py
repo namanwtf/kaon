@@ -27,9 +27,9 @@ Checks, per APK:
     SYSTEM_ALERT_WINDOW, WAKE_LOCK, RECEIVE_BOOT_COMPLETED;
   * with --voice, the manifest may contain only the add-on's dictation service and its onboarding activity: no
     receivers (boot or otherwise), no providers, no other services, and no foreground-service types;
-  * for the keyboard, the manifest declares exactly: the input method service, the settings activity, voice typing's
-    setup activity (which must not be exported), androidx start-up's provider (with the profile installer as its only
-    initializer) and the profile install receiver, and nothing else (--debug adds the debug-only test and tooling
+  * for the keyboard, the manifest declares exactly: the input method service, the spell checker service (guarded by
+    BIND_TEXT_SERVICE), the settings activity, voice typing's setup activity (which must not be exported), androidx start-up's
+    provider (with the profile installer as its only initializer) and the profile install receiver, and nothing else (--debug adds the debug-only test and tooling
     activities of the debug build); no component of either APK has a foreground-service type;
   * only the keyboard's input method service is android:directBootAware (it runs before the first unlock after a restart,
     with nothing of the app's credential-encrypted storage, see docs/PRIVACY.md), and the application sets neither
@@ -88,8 +88,14 @@ VOICE_COMPONENTS = {
 # The components the keyboard APK may declare. Matched on the class name's tail so the debug build's package suffix
 # does not matter. Anything that is not listed here fails the check; not everything listed has to be there (see
 # KEYBOARD_REQUIRED_COMPONENTS), so that a harmless dependency change does not break a release.
+# The input method service: the one component that may run before the first unlock after a restart.
+KEYBOARD_IME = ".ime.KaonInputMethodService"
+# Kaon as Android's spell checker (docs/SPELLCHECK.md): allowed, not required; only Android may bind it (BIND_TEXT_SERVICE),
+# and it is never direct boot aware.
+KEYBOARD_SPELL_CHECKER = ".spell.KaonSpellCheckerService"
+SPELL_CHECKER_PERMISSION = "android.permission.BIND_TEXT_SERVICE"
 KEYBOARD_COMPONENTS = {
-    "service": (".ime.KaonInputMethodService",),
+    "service": (KEYBOARD_IME, KEYBOARD_SPELL_CHECKER),
     "activity": (".ui.SettingsActivity", ".ui.VoiceSetupActivity"),
     "provider": ("androidx.startup.InitializationProvider",),
     "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
@@ -97,7 +103,7 @@ KEYBOARD_COMPONENTS = {
 # What a keyboard APK cannot work without: the input method service and the settings screen that enables it. The start-up
 # provider and the profile installer's receiver come from dependencies and are only allowed, not required.
 KEYBOARD_REQUIRED_COMPONENTS = {
-    "service": KEYBOARD_COMPONENTS["service"],
+    "service": (KEYBOARD_IME,),
     "activity": (".ui.SettingsActivity",),
 }
 # Components of the keyboard that only Kaon itself may start.
@@ -229,6 +235,8 @@ def keyboard_problems(components, debug=False):
     for kind, name, attrs in components:
         if name.endswith(KEYBOARD_NOT_EXPORTED) and _is_true(attrs.get("exported", "false")):
             problems.append(f"{kind} must not be exported: {name}")
+        if kind == "service" and name.endswith(KEYBOARD_SPELL_CHECKER) and attrs.get("permission", "").strip('"') != SPELL_CHECKER_PERMISSION:
+            problems.append(f"the spell checker must be guarded by {SPELL_CHECKER_PERMISSION}: {name}")
     return problems
 
 
@@ -238,7 +246,7 @@ def direct_boot_problems(components, app_attrs):
     "Before the first unlock"). No other component may, and the app may not move its storage to device-protected storage."""
     problems = []
     for kind, name, attrs in components:
-        if _is_true(attrs.get("directBootAware", "false")) and not name.endswith(KEYBOARD_COMPONENTS["service"]):
+        if _is_true(attrs.get("directBootAware", "false")) and not (kind == "service" and name.endswith(KEYBOARD_IME)):
             problems.append(f"only the keyboard service may be directBootAware, not {kind} {name}")
     for attr in ("directBootAware", "defaultToDeviceProtectedStorage"):
         if _is_true(app_attrs.get(attr, "false")):

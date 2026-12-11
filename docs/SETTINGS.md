@@ -160,7 +160,8 @@ against reality:
 
 - the permissions of the merged manifest equal `BackgroundFacts.permissions` (and the manifest file says the same);
 - every service, receiver, provider and activity Android knows about is in `BackgroundFacts.components` and the other way round;
-  the keyboard service needs `BIND_INPUT_METHOD`; the start-up provider runs only the profile installer; the speed-up receiver
+  the keyboard service needs `BIND_INPUT_METHOD`; the spell checker service (docs/SPELLCHECK.md) needs `BIND_TEXT_SERVICE` and is not
+  direct boot aware; the start-up provider runs only the profile installer; the speed-up receiver
   needs `DUMP` and listens for nothing at boot; `allowBackup` is off;
 - the hosts shown equal the updater's `HostPolicy.GITHUB`;
 - no shipped source (comments removed; the removal knows strings, so a string like `"*/*"` does not hide the lines after it) matches the patterns behind each "Kaon does not ..." sentence (alarms and jobs, wake locks,
@@ -285,3 +286,18 @@ The message says how many settings were restored and how many entries of the fil
 - A privacy switch: a settings file that leaves it out does not change it (`SettingsBackup.KEEP_WHEN_MISSING`). A new key
   with nothing to migrate (`PreferenceCompatibilityTest`). Tested by `DirectBootServiceTest`, `BeforeUnlockTest`,
   `AppStorageTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.
+
+## The spell checker's learned words
+
+| Setting | Screen | Key | Default | Off / 0.1.29 |
+|---|---|---|---|---|
+| Spell checker: accept my learned words | Privacy, under Work before first unlock after a restart (`privacy.spell_accept_learned`) | `spell_accept_learned` | off | off: when Kaon is Android's spell checker (new after 0.1.29), words Kaon learned and *Your words* are underlined like any word the dictionary lacks, and the spell checker never touches them |
+
+- On: the spell checker reports a word Kaon learned (only while the keyboard has that language's learned words in memory) or
+  one of *Your words* as known, so it is not underlined. The summary says plainly that apps using the spell checker could then
+  tell whether a word is one you've taught Kaon. On or off, learned words, own words and taught corrections are never
+  offered as spell checker suggestions: they come only from the shipped dictionaries ([SPELLCHECK.md](SPELLCHECK.md)).
+- Read by `SpellResources` on each request (so it applies at once); not copied for before the first unlock (the spell checker
+  does not run then). A privacy switch: a settings file that leaves it out does not change it
+  (`SettingsBackup.KEEP_WHEN_MISSING`). A new key with nothing to migrate (`PreferenceCompatibilityTest`). Tested by
+  `KaonSpellCheckerTest`, `PrefControlsRenderTest`, `SettingsRegistryTest` and `SettingsIndexTest`.

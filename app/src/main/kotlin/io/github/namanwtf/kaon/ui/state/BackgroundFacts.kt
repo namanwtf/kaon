@@ -32,6 +32,7 @@ object BackgroundFacts {
     // the start-up provider is in Kaon's own manifest only to remove the initializers Kaon does not want
     val components: List<Component> = listOf(
         Component(Kind.SERVICE, ".ime.KaonInputMethodService", R.string.ui_bg_c_keyboard, R.string.ui_bg_c_keyboard_what, true),
+        Component(Kind.SERVICE, ".spell.KaonSpellCheckerService", R.string.ui_bg_c_spellcheck, R.string.ui_bg_c_spellcheck_what, true),
         Component(Kind.ACTIVITY, ".ui.SettingsActivity", R.string.ui_bg_c_settings, R.string.ui_bg_c_settings_what, true),
         Component(Kind.ACTIVITY, ".ui.VoiceSetupActivity", R.string.ui_bg_c_voice_setup, R.string.ui_bg_c_voice_setup_what, true),
         Component(Kind.PROVIDER, "androidx.startup.InitializationProvider", R.string.ui_bg_c_startup, R.string.ui_bg_c_startup_what, true),

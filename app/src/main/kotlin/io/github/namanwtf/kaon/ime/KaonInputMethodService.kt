@@ -239,14 +239,25 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (key == KaonPrefs.Keys.FLOATING_PLACE && prefs.floatingPlace == floatPlaceText) return@Listener
         // the settings app (the languages screen, "reset all") changed the current language: the open keyboard follows
         if ((key == null || key == KaonPrefs.Keys.CURRENT_LAYOUT) && prefs.currentLayout != session.languageId) followStoredLanguage()
+        // Kaon's incognito switch changed (the toolbar, the settings): the spell checker follows at once, in this field too
+        if (key == null || key == KaonPrefs.Keys.INCOGNITO_FORCE) updateSpellCheckGate()
         mainHandler.removeCallbacks(applyRunnable)
         mainHandler.post(applyRunnable)
+    }
+
+    /** Whether the field of the last [onStartInput] is one where nothing may be learned (incognito, password). */
+    private var fieldPrivate = false
+
+    /** Tells the spell checker whether the current field may be looked at (see [io.github.namanwtf.kaon.spell.SpellCheckGate]). */
+    private fun updateSpellCheckGate() {
+        io.github.namanwtf.kaon.spell.SpellCheckGate.fieldStarted(fieldPrivate || orElse(true) { prefs.incognitoForce })
     }
 
     override fun onCreate() {
         super.onCreate()
         mainHandler = Handler(Looper.getMainLooper())
         build()
+        io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = true)
     }
 
     /**
@@ -383,6 +394,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onDestroy() {
         destroyed = true
+        io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = false)
         teardown()
         super.onDestroy()
     }
@@ -624,6 +636,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
         // ("Work before first unlock" off: the hand-over waits for the keyboard to be shown, see onStartInputView)
+        // the spell checker answers nothing for a field where nothing may be learned (incognito, password, the incognito switch)
+        fieldPrivate = orElse(true) { InputProfile.from(attribute).incognito }
+        updateSpellCheckGate()
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {

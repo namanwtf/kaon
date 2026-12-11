@@ -85,12 +85,13 @@ object SettingsBackup {
     val TEXTS: Set<String> = setOf(K.ENABLED_LAYOUTS, K.CURRENT_LAYOUT, K.KEYBOARD_THEME, K.TOOLBAR_ITEMS)
 
     /**
-     * The privacy switches ("Never learn", what Kaon learns, the copied-text chip, working before the first unlock): a file that does not mention one leaves it
-     * as it is, so an old or hand-made file never turns learning back on.
+     * The privacy switches ("Never learn", what Kaon learns, the copied-text chip, working before the first unlock, the spell
+     * checker's learned words): a file that does not mention one leaves it as it is, so an old or hand-made file never turns
+     * learning back on.
      */
     val KEEP_WHEN_MISSING: Set<String> = setOf(
         K.INCOGNITO_FORCE, K.LEARN_TOUCH, K.LEARN_CORRECTIONS, K.LEARN_NAMES, K.LEARN_PERSONAL, K.CLIPBOARD_SUGGEST,
-        K.WORK_BEFORE_UNLOCK,
+        K.WORK_BEFORE_UNLOCK, K.SPELL_ACCEPT_LEARNED,
     )
 
     /**

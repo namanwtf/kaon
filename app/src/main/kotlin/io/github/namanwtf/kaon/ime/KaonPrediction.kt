@@ -20,6 +20,7 @@ import java.io.File
  */
 object KaonPrediction {
     private var dictionaries: KdicDictionaries? = null
+    @Volatile
     private var store: UserDictionaryStore? = null
     private var personal: PersonalDetailsStore? = null
 
@@ -83,6 +84,9 @@ object KaonPrediction {
             it.ownWords = { language -> own.now().wordsFor(language) }
             own.listeners += Runnable { it.ownWordsChanged() }
         }
+
+    /** The learned-data store if something in this process made it already ([learnedData]), else null: makes nothing. */
+    fun learnedDataIfMade(): UserDictionaryStore? = store
 
     /** The user's own words and text shortcuts (Settings, "Your words and shortcuts"), in the same folder, sealed. */
     fun ownWords(context: Context): OwnWordsStore = OwnWordsStore.get(context)

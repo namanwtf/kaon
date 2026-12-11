@@ -7,6 +7,7 @@
     <string name="ui_kw_import">restore, transfer, move to this phone, load words, file, learned words, data</string>
     <string name="ui_kw_clipboard_suggest">clipboard, copied text, paste, copy, recently copied, clip</string>
     <string name="ui_kw_before_unlock">lock screen, locked, restart, reboot, after restart, before unlock, first unlock, direct boot, pin, password, unlock screen, boot, encrypted, device protected storage</string>
+    <string name="ui_kw_spell_accept_learned">spell checker, spelling, spell check, red underline, underline, typo, dictionary, learned words, my words, own words, personal dictionary, accept, other apps</string>
     <string name="ui_kw_learn_personal">email, e-mail, email address, phone, phone number, mobile, address, postal address, home address, personal details, contact details, autofill, fill in, remember my email</string>
     <string name="ui_kw_personal_delete">delete email, delete phone number, delete address, forget email, forget address, remove personal details, erase, wipe</string>
 </resources>

@@ -254,6 +254,9 @@ fun PrivacyScreen(model: PrefsModel, actions: LearnedDataActions, onOpenBackgrou
             RowDivider()
             // what the keyboard may keep before the first unlock after a restart: only its look and layout (docs/PRIVACY.md)
             PrefSwitchRow(model, R.string.ui_before_unlock, KaonPrefs::workBeforeUnlock, summary = R.string.ui_before_unlock_summary)
+            RowDivider()
+            // what apps asking Kaon's spell checker may learn about the user's words (docs/SPELLCHECK.md): off by default
+            PrefSwitchRow(model, R.string.ui_spell_accept_learned, KaonPrefs::spellAcceptLearned, summary = R.string.ui_spell_accept_learned_summary)
         }
         SettingsGroup {
             PrefSwitchRow(model, R.string.ui_personal_learn, KaonPrefs::learnPersonal, summary = R.string.ui_personal_learn_summary)

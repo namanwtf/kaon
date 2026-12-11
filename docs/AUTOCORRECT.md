@@ -212,6 +212,13 @@ the same word before as a swipe (none after a comma: "Come on, its" is as before
 n1, n2, n3, and for the person who leaves out apostrophes (English and Hinglish + English). Only "its" / "it's": the other
 words in the list above stay as they were, as nothing could measure a gain for them.
 
+## Outside the keyboard: Android's spell checker
+
+The same engine, without the taps and without anything learned, can serve other apps as Android's spell checker (the red
+underlines and their suggestions): the ranking is the suggestion bar's over the shipped dictionaries only (corrections, never
+completions, and never a learned word, own word or taught correction), the recommended suggestion is what auto-correct would
+type, and nothing is learned from the text. See [SPELLCHECK.md](SPELLCHECK.md).
+
 ## Privacy
 
 The tap positions are held in memory for the word being typed and forgotten when the word is finished, deleted, replaced or

@@ -82,13 +82,13 @@ class UpdaterBoundaryTest {
         // the service pulls in everything it uses transitively; none of it may be in the update glue or the screens
         val service = File(root, "ime/KaonInputMethodService.kt").readText()
         assertTrue(!service.contains("kaon.updat") && !service.contains("kaon.ui."), "the keyboard service refers to the updater or the screens")
-        val imports = sources().filter { topPackage(it) in setOf("ime", "keyboard", "gesture", "dictation", "settings") }
+        val imports = sources().filter { topPackage(it) in setOf("ime", "keyboard", "gesture", "dictation", "settings", "spell") }
             .flatMap { f -> Regex("""^import (io\.github\.namanwtf\.kaon\.\S+)""", RegexOption.MULTILINE).findAll(f.readText()).map { f.name to it.groupValues[1] } }
             .filter { (_, imp) -> imp.startsWith("io.github.namanwtf.kaon.updat") }
         assertTrue(imports.isEmpty(), "imports of the updater from the keyboard's packages: $imports")
     }
 
-    private val keyboardPackages = setOf("ime", "keyboard", "gesture", "dictation", "settings")
+    private val keyboardPackages = setOf("ime", "keyboard", "gesture", "dictation", "settings", "spell")
     private fun isForbiddenForTheKeyboard(path: String) =
         topPackage(File(root, path)) == "updates" || path.endsWith("UpdatesHost.kt") || path.endsWith("UpdatesScreen.kt") ||
             path.endsWith("VoiceAddonCard.kt") // the add-on's download card: it holds the updater's host interface
@@ -146,7 +146,8 @@ class UpdaterBoundaryTest {
         val manifest = File("src/main/AndroidManifest.xml").readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
         assertTrue(!manifest.contains("android:name=\".App") && !Regex("""<application[^>]*android:name=""").containsMatchIn(manifest), "an Application class is declared")
         assertTrue(!manifest.contains("<receiver") && !manifest.contains("BOOT_COMPLETED"), "a receiver or boot hook is declared")
-        assertTrue(Regex("""<service""").findAll(manifest).count() == 1, "only the input method service")
+        val services = Regex("""<service\s+android:name="([^"]+)"""").findAll(manifest).map { it.groupValues[1] }.toList()
+        assertTrue(services == listOf(".ime.KaonInputMethodService", ".spell.KaonSpellCheckerService"), "only the input method service and the spell checker: $services")
         assertTrue(!manifest.contains("WorkManager") && !manifest.contains("JobService") && !manifest.contains("FOREGROUND_SERVICE") && !manifest.contains("WAKE_LOCK"))
         assertTrue(!manifest.contains("ACCESS_NETWORK_STATE") && !manifest.contains("ACCESS_WIFI_STATE"))
     }

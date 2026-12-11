@@ -314,6 +314,18 @@ class EditingToolsTest {
     }
 
     @Test
+    fun theIncognitoButtonShutsTheSpellCheckerAtOnce() {
+        field()
+        io.github.namanwtf.kaon.spell.SpellCheckGate.fieldStarted(false)
+        prefs.toolbarItems = ToolbarChoice.DEFAULT + ToolbarChoice.INCOGNITO
+        tools.onToolbarItem(EditingTools.idOf(ToolbarChoice.INCOGNITO))
+        assertTrue(prefs.incognitoForce)
+        assertTrue(io.github.namanwtf.kaon.spell.SpellCheckGate.privateField, "the spell checker answers nothing from now on")
+        tools.onToolbarItem(EditingTools.idOf(ToolbarChoice.INCOGNITO))
+        io.github.namanwtf.kaon.spell.SpellCheckGate.fieldStarted(false)
+    }
+
+    @Test
     fun theIncognitoButtonForgetsTheHistoryAtOnce() {
         val ed = field()
         prefs.toolbarItems = ToolbarChoice.DEFAULT + ToolbarChoice.INCOGNITO
