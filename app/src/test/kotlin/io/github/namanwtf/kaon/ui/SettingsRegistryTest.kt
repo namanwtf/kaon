@@ -143,6 +143,22 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun theSpellCheckerLearnedWordsSwitchIsOnThePrivacyScreenAndSaysWhatAppsCouldTell() {
+        val e = assertNotNull(SettingsRegistry.byId("privacy.spell_accept_learned"), "the spell checker switch has no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        assertEquals(Route.PRIVACY, e.route)
+        assertEquals(KaonPrefs.Keys.SPELL_ACCEPT_LEARNED, e.prefKey)
+        assertEquals("Spell checker: accept my learned words", context.getString(e.title))
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("app" in summary && "could" in summary && "taught" in summary, "the help says apps could tell a taught word: $summary")
+        assertTrue("never" in summary && "suggestions" in summary, "and that learned words are never suggested: $summary")
+        assertEquals(null, e.revealedBy)
+        assertEquals(null, e.group)
+        val ids = entries.map { it.id }
+        assertEquals(ids.indexOf("privacy.before_unlock") + 1, ids.indexOf("privacy.spell_accept_learned"), "with the other privacy switches")
+    }
+
+    @Test
     fun theTopRowNumbersSitNextToTheNumberRowOnTheTypingScreen() {
         val e = assertNotNull(SettingsRegistry.byId("typing.top_row_numbers"), "the top row numbers have no registry line")
         assertEquals(SettingEntry.Kind.SETTING, e.kind)

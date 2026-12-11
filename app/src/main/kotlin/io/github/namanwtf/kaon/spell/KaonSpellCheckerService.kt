@@ -19,7 +19,9 @@ import io.github.namanwtf.kaon.directboot.AppStorage
  * keyboard runs in the same process, so nothing here may ever take it down.
  *
  * Privacy: the text other apps send is looked at word by word in memory and dropped with the answer. Nothing of it is learned,
- * written, logged or sent anywhere.
+ * written, logged or sent anywhere. Any app may open a session without a permission, so nothing the user taught Kaon is ever
+ * in an answer: suggestions come from the shipped dictionaries only, and learned words count as words only behind
+ * "Spell checker: accept my learned words" (off by default; see [SpellLexicon] and [SpellResources]).
  */
 class KaonSpellCheckerService : SpellCheckerService() {
 
@@ -52,9 +54,6 @@ internal class KaonSpellSession(
     @Volatile
     private var language: String? = null
 
-    @Volatile
-    private var cancelled = false
-
     private var made: Pair<KaonSpellChecker, SpellResources?>? = null
 
     /** The checker, made on the first request (nothing is read when an app only opens a session). Null while locked. */
@@ -83,29 +82,29 @@ internal class KaonSpellSession(
     }
 
     override fun onCancel() {
-        cancelled = true
+        // nothing to stop: Android's calls of one session come one after the other (one-way calls on the same binder), so a
+        // cancel arrives only once the request before it has been answered. Each request is kept short instead
+        // (KaonSpellChecker.Limits.timeBudgetMs).
     }
 
     override fun onGetSuggestions(textInfo: TextInfo, suggestionsLimit: Int): SuggestionsInfo =
         onGetSuggestionsMultiple(arrayOf(textInfo), suggestionsLimit, false)[0]
 
     override fun onGetSuggestionsMultiple(textInfos: Array<TextInfo>, suggestionsLimit: Int, sequentialWords: Boolean): Array<SuggestionsInfo> {
-        cancelled = false
         val answers: List<KaonSpellChecker.Answer?> = guard(emptyList()) {
             val (checker, resources) = checker() ?: return@guard emptyList()
             resources?.touch()
-            checker.checkWords(textInfos.map { it.text.orEmpty() }, language, suggestionsLimit, sequentialWords) { cancelled }
+            checker.checkWords(textInfos.map { it.text.orEmpty() }, language, suggestionsLimit, sequentialWords)
                 .also { resources?.touch() }
         }
         return Array(textInfos.size) { i -> info(answers.getOrNull(i), textInfos[i]) }
     }
 
     override fun onGetSentenceSuggestionsMultiple(textInfos: Array<TextInfo>, suggestionsLimit: Int): Array<SentenceSuggestionsInfo> {
-        cancelled = false
         val results: List<List<KaonSpellChecker.Placed>> = guard(emptyList()) {
             val (checker, resources) = checker() ?: return@guard emptyList()
             resources?.touch()
-            checker.checkSentences(textInfos.map { it.text.orEmpty() }, language, suggestionsLimit) { cancelled }
+            checker.checkSentences(textInfos.map { it.text.orEmpty() }, language, suggestionsLimit)
                 .also { resources?.touch() }
         }
         return Array(textInfos.size) { i ->

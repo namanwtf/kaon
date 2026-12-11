@@ -214,9 +214,10 @@ words in the list above stay as they were, as nothing could measure a gain for t
 
 ## Outside the keyboard: Android's spell checker
 
-The same engine, without the taps, can serve other apps as Android's spell checker (the red underlines and their
-suggestions): the words and the ranking are the suggestion bar's, the recommended suggestion is what auto-correct would type,
-and nothing is learned from the text. See [SPELLCHECK.md](SPELLCHECK.md).
+The same engine, without the taps and without anything learned, can serve other apps as Android's spell checker (the red
+underlines and their suggestions): the ranking is the suggestion bar's over the shipped dictionaries only (corrections, never
+completions, and never a learned word, own word or taught correction), the recommended suggestion is what auto-correct would
+type, and nothing is learned from the text. See [SPELLCHECK.md](SPELLCHECK.md).
 
 ## Privacy
 

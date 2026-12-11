@@ -13,9 +13,6 @@ import io.github.namanwtf.kaon.keyboard.LayoutRepository
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.KeyCentre
 import io.github.namanwtf.kaon.prediction.KeyNeighbours
-import io.github.namanwtf.kaon.prediction.PredictionConfig
-import io.github.namanwtf.kaon.prediction.PredictionEngine
-import io.github.namanwtf.kaon.prediction.UserDictionary
 import io.github.namanwtf.kaon.prediction.neighbours
 import io.github.namanwtf.kaon.settings.KaonPrefs
 
@@ -25,35 +22,39 @@ import io.github.namanwtf.kaon.settings.KaonPrefs
  *  - **Dictionaries.** A dictionary the keyboard holds (the language being typed, or one of the other switched-on languages it
  *    keeps next to it) is used as it is: nothing is read and nothing is held twice. Any other is read for the spell checker
  *    alone ([KdicDictionaries.readUnkept]), never into the keyboard's slots, so what the keyboard holds, and how fast it types,
- *    does not change; at most [MAX_OWN] such copies are held, and a copy goes as soon as the keyboard holds the same language.
- *  - **Learned words and own words** come from the keyboard's store ([KaonPrediction.learnedData]), read only: the spell checker
- *    never learns, never saves and never forgets a word. While the keyboard service runs it decides when they leave memory;
- *    when it does not (another keyboard is in use), the spell checker frees what it read when it is idle.
+ *    does not change. At most [MAX_OWN] such copies are held in all (the lexicons made only use those, or the keyboard's), and
+ *    a copy goes as soon as the keyboard holds the same language.
+ *  - **Learned words and own words** are never read for suggestions. Only with "Spell checker: accept my learned words" on
+ *    ([Settings.acceptLearned], off by default) does [learnedWord] say whether a word is one the user taught Kaon, and the app's
+ *    answers that from memory alone: the keyboard's learned words only if the keyboard has them in memory already (nothing is
+ *    read or kept for the spell checker, so the keyboard still frees them when it is hidden), the user's own words from their
+ *    small store. With the setting off nothing of either is touched.
  *  - **Idle.** [IDLE_MS] after the last request, [CLOSED_MS] after the last session closes, or when Android asks for memory
  *    ([trimMemory]), everything the spell checker holds of its own is dropped ([release]). One delayed message on the main
  *    thread, replaced at each request; no polling, no alarm, nothing that wakes the phone.
  *
- * Nothing here runs before the first unlock: the spell checker service is not direct boot aware, and [lexicon] answers
+ * Nothing here runs before the first unlock: the spell checker service is not direct boot aware, and the session answers
  * nothing while the phone is locked (see [AppStorage]). Thread safe; dictionaries are read on the caller's thread (Android's
  * binder threads, never the main thread).
  */
 class SpellResources internal constructor(
     /** The keyboard's dictionaries (for those it holds, and to read others without keeping them there). */
     private val keyboard: KdicDictionaries,
-    /** The user's learned and own words of a language, read only; null when they cannot be read (locked phone, tests). */
-    private val learned: (String) -> UserDictionary?,
-    /** The user's switched-on layouts and "Learn from your corrections". */
+    /**
+     * Asked only with [Settings.acceptLearned] on: whether the user taught Kaon this word of this language (a learned or own
+     * word), from memory only. Never a source of suggestions.
+     */
+    private val learnedWord: (language: String, word: String) -> Boolean,
+    /** The user's switched-on layouts and "Spell checker: accept my learned words". */
     private val settings: () -> Settings,
     /** The layouts, for which keys neighbour which ([neighboursOf]); null: every substitution costs the same. */
     private val layouts: LayoutRepository?,
-    /** Frees the learned words read for the spell checker, when the keyboard is not running (see the class comment). */
-    private val releaseLearned: () -> Unit = {},
     /** Runs [Runnable] after a delay, replacing the one posted before; null: no idle release (tests call [release]). */
     private val idle: IdleTimer? = null,
 ) : SpellLexicons {
 
     /** The two settings the spell checker reads. */
-    class Settings(val enabledLayouts: List<String>, val learnCorrections: Boolean)
+    class Settings(val enabledLayouts: List<String>, val acceptLearned: Boolean = false)
 
     /** One delayed task at a time: [post] replaces the one posted before. */
     interface IdleTimer {
@@ -65,24 +66,24 @@ class SpellResources internal constructor(
     private val readLock = Any()
     private val keysLock = Any()
 
-    /** Dictionaries read for the spell checker alone, by language, least recently used first. Guarded by [lock]. */
+    /**
+     * Dictionaries read for the spell checker alone, by language, least recently used first: every copy of its own it holds
+     * (a lexicon in [built] only ever uses these or the keyboard's). Guarded by [lock].
+     */
     private val own = LinkedHashMap<String, KdicDictionary>(4, 0.75f, true)
 
     /** Languages whose dictionary could not be read: not tried again until [release]. Guarded by [lock]. */
     private val unreadable = HashSet<String>()
 
-    private class Built(
-        val main: KdicDictionary, val others: List<KdicDictionary>, val user: UserDictionary?, val ownCorrections: Boolean,
-        val lexicon: SpellLexicon,
-    )
+    /** A lexicon made, with the dictionaries it uses, by language. */
+    private class Built(val dictionaries: List<Pair<String, KdicDictionary>>, val lexicon: SpellLexicon) {
+        fun uses(d: KdicDictionary) = dictionaries.any { it.second === d }
+    }
 
-    /** The lexicons made, by plan; rebuilt when a dictionary or the learned words they use changed. Guarded by [lock]. */
-    private val built = LinkedHashMap<SpellLanguages.Plan, Built>()
+    /** The lexicons made, by plan, least recently used first. Guarded by [lock]. */
+    private val built = LinkedHashMap<SpellLanguages.Plan, Built>(4, 0.75f, true)
 
     private val keys = HashMap<String, KeyNeighbours>()
-
-    @Volatile
-    private var learnedRead = false
 
     private var sessions = 0
 
@@ -92,30 +93,45 @@ class SpellResources internal constructor(
         SpellLanguages.enabledLanguages(settings().enabledLayouts) { keyboard.isAvailable(it) }
 
     override fun lexicon(plan: SpellLanguages.Plan): SpellLexicon? {
-        val main = dictionary(plan.main) ?: return null
-        val others = plan.others.mapNotNull { dictionary(it) }
-        val user = learned(plan.main)
-        if (user != null) learnedRead = true
-        val ownCorrections = settings().learnCorrections
+        val accept = settings().acceptLearned
+        // the lexicon made before, while its dictionaries are still the ones to use: nothing is looked up or read again
         synchronized(lock) {
-            built[plan]?.let { b ->
-                if (b.main === main && b.user === user && b.ownCorrections == ownCorrections && sameDictionaries(b.others, others)) return b.lexicon
+            val b = built[plan]
+            if (b != null) {
+                if (b.lexicon.acceptsLearned == accept && isCurrent(b)) return b.lexicon
+                built.remove(plan)
             }
         }
-        val engine = PredictionEngine(listOf(main), user, neighboursFor(plan.main), PredictionConfig(), session = null, otherLanguages = others)
-        val lexicon = SpellLexicon(plan.main, engine, ownCorrections)
+        val main = dictionary(plan.main) ?: return null
+        val dictionaries = ArrayList<Pair<String, KdicDictionary>>(1 + plan.others.size)
+        dictionaries += plan.main to main
+        for (o in plan.others) dictionary(o)?.let { dictionaries += o to it }
+        val language = plan.main
+        val learned: ((String) -> Boolean)? = if (accept) ({ w: String -> learnedWord(language, w) }) else null
+        val lexicon = SpellLexicon(language, main, dictionaries.drop(1).map { it.second }, neighboursFor(language), learned)
         synchronized(lock) {
-            built.remove(plan)
-            built[plan] = Built(main, others, user, ownCorrections, lexicon)
-            while (built.size > MAX_BUILT) built.remove(built.keys.first())
+            val b = Built(dictionaries, lexicon)
+            // kept only while every copy it uses is still held (another call may have let one go meanwhile)
+            if (isCurrent(b)) {
+                built[plan] = b
+                while (built.size > MAX_BUILT) built.remove(built.keys.first())
+            }
+            // the keyboard's dictionaries a lexicon holds are not counted as the spell checker's: drop those it no longer holds
+            built.values.removeAll { !isCurrent(it) }
         }
         return lexicon
+    }
+
+    /** True if each dictionary [b] uses is still the one to use: the keyboard's, or the spell checker's own copy. Under [lock]. */
+    private fun isCurrent(b: Built): Boolean = b.dictionaries.all { (lang, d) ->
+        val shared = shared(lang)
+        if (shared != null) shared === d else own[lang] === d
     }
 
     /** The dictionary of [language]: the keyboard's if it holds it, else the spell checker's own copy, read on first use. */
     internal fun dictionary(language: String): KdicDictionary? {
         shared(language)?.let { d ->
-            synchronized(lock) { own.remove(language) }
+            synchronized(lock) { dropOwn(language) }
             return d
         }
         synchronized(lock) {
@@ -132,11 +148,17 @@ class SpellResources internal constructor(
                     unreadable += language
                 } else {
                     own[language] = d
-                    while (own.size > MAX_OWN) own.remove(own.keys.first())
+                    while (own.size > MAX_OWN) dropOwn(own.keys.first())
                 }
             }
             return d
         }
+    }
+
+    /** Lets go of the own copy of [language] and of every lexicon using it. Under [lock]. */
+    private fun dropOwn(language: String) {
+        val d = own.remove(language) ?: return
+        built.values.removeAll { it.uses(d) }
     }
 
     private fun shared(language: String): KdicDictionary? = keyboard.peek(language) ?: keyboard.peekOther(language)
@@ -144,8 +166,16 @@ class SpellResources internal constructor(
     /** How many dictionaries the spell checker holds of its own (not the keyboard's); for tests and the docs. */
     internal fun ownCount(): Int = synchronized(lock) { own.size }
 
-    private fun sameDictionaries(a: List<KdicDictionary>, b: List<KdicDictionary>): Boolean =
-        a.size == b.size && a.indices.all { a[it] === b[it] }
+    /**
+     * Every dictionary the spell checker keeps from being freed, its own copies and those its lexicons use that the keyboard
+     * no longer holds (for tests: at most [MAX_OWN] after any call).
+     */
+    internal fun heldCount(): Int = synchronized(lock) {
+        val held = java.util.IdentityHashMap<KdicDictionary, Unit>()
+        for (d in own.values) held[d] = Unit
+        for (b in built.values) for ((lang, d) in b.dictionaries) if (shared(lang) !== d) held[d] = Unit
+        held.size
+    }
 
     private fun neighboursFor(language: String): KeyNeighbours {
         val repo = layouts ?: return KeyNeighbours.NONE
@@ -187,8 +217,8 @@ class SpellResources internal constructor(
     }
 
     /**
-     * Drops everything the spell checker holds of its own: its dictionary copies, the lexicons, and (when the keyboard is not
-     * running) the learned words it read. The keyboard's dictionaries and, while it runs, its learned words are not touched.
+     * Drops everything the spell checker holds of its own: its dictionary copies and the lexicons. The keyboard's dictionaries
+     * and learned words are not touched (the spell checker never holds the learned words).
      */
     fun release() {
         synchronized(lock) {
@@ -197,10 +227,6 @@ class SpellResources internal constructor(
             unreadable.clear()
         }
         synchronized(keysLock) { keys.clear() }
-        if (learnedRead && !SpellCheckGate.keyboardRunning) {
-            learnedRead = false
-            runCatching { releaseLearned() }
-        }
     }
 
     companion object {
@@ -233,35 +259,38 @@ class SpellResources internal constructor(
 
                 override fun cancel(task: Runnable) = main.removeCallbacks(task)
             }
-            var ownWordsTried = false
             // made once, after the unlock (KaonPrefs.from also keeps the copy for before the unlock in step: not per word)
             var prefs: KaonPrefs? = null
             return SpellResources(
                 keyboard = KaonPrediction.dictionaries(app),
-                learned = { language ->
-                    if (!AppStorage.isUnlocked(app)) {
-                        null
-                    } else {
-                        // the user's own words first (read now, on this thread), so the learned words come with them
-                        if (!ownWordsTried) {
-                            ownWordsTried = true
-                            runCatching { KaonPrediction.ownWords(app).read() }
-                        }
-                        runCatching { KaonPrediction.learnedData(app).dictionary(language) }.getOrNull()
-                    }
-                },
+                learnedWord = { language, word -> AppStorage.isUnlocked(app) && learnedInMemory(app, language, word) },
                 settings = {
                     if (!AppStorage.isUnlocked(app)) {
                         Settings(emptyList(), false)
                     } else {
                         val p = prefs ?: KaonPrefs.from(app).also { prefs = it }
-                        Settings(p.enabledLayouts, p.learnCorrections)
+                        Settings(p.enabledLayouts, p.spellAcceptLearned)
                     }
                 },
                 layouts = LayoutRepository(AssetLayoutSource(app.assets)),
-                releaseLearned = { KaonPrediction.learnedData(app).release() },
                 idle = timer,
             )
+        }
+
+        /**
+         * Whether the user taught Kaon [word] in [language], from memory only (asked only with the setting on):
+         *  - learned words: only if the keyboard has that language's learned words in memory now
+         *    ([io.github.namanwtf.kaon.ime.UserDictionaryStore.peek]); nothing is read, made or counted as a use, so the keyboard
+         *    still frees them when it is hidden. Not in memory (another keyboard in use, or not typed in that language lately):
+         *    no learned word counts.
+         *  - own words: from their store's memory ([io.github.namanwtf.kaon.shortcuts.OwnWordsStore.now]), which reads its
+         *    small file in the background the first time, and while it cannot be opened tries again at most every
+         *    [io.github.namanwtf.kaon.shortcuts.OwnWordsStore.RETRY_MS] (never on every word).
+         */
+        private fun learnedInMemory(app: Context, language: String, word: String): Boolean {
+            val learned = runCatching { KaonPrediction.learnedDataIfMade()?.peek(language)?.isLearnedWord(word) == true }.getOrDefault(false)
+            if (learned) return true
+            return runCatching { KaonPrediction.ownWords(app).now().wordsFor(language).any { it.equals(word, ignoreCase = true) } }.getOrDefault(false)
         }
 
         /**

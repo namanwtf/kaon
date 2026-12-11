@@ -9,6 +9,7 @@ import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
 import android.view.textservice.TextServicesManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import io.github.namanwtf.kaon.settings.KaonPrefs
@@ -31,6 +32,7 @@ import org.junit.runner.RunWith
  * the log (tag KaonSpellCheck, printed by the E2E job). The device's spell checker settings are put back afterwards.
  */
 @RunWith(AndroidJUnit4::class)
+@SdkSuppress(minSdkVersion = 31) // SpellCheckerSessionParams and newSpellCheckerSession(params, ...) are Android 12+
 class SpellCheckerDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
@@ -76,13 +78,12 @@ class SpellCheckerDeviceTest {
                         SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY,
                 )
                 .build()
-            val s = tsm.newSpellCheckerSession(params, executor, listener)
-            assertNotNull("no session: Android did not offer Kaon for English", s)
+            val s = checkNotNull(tsm.newSpellCheckerSession(params, executor, listener)) { "no session: Android did not offer Kaon for English" }
             session = s
 
             val text = "This is a smple sentence, see https://kaon.example and teh end"
             val t0 = System.nanoTime()
-            s!!.getSentenceSuggestions(arrayOf(TextInfo(text, 0, 1)), 5)
+            s.getSentenceSuggestions(arrayOf(TextInfo(text, 0, 1)), 5)
             val first = answers.poll(30, TimeUnit.SECONDS)
             val coldMs = (System.nanoTime() - t0) / 1_000_000.0
             assertNotNull("no answer from Kaon's spell checker", first)
@@ -104,7 +105,7 @@ class SpellCheckerDeviceTest {
             val warm = ArrayList<Double>()
             repeat(5) { k ->
                 val t = System.nanoTime()
-                s!!.getSentenceSuggestions(arrayOf(TextInfo("Definately one of the most beautifull places I have seen $k", 0, 2 + k)), 5)
+                s.getSentenceSuggestions(arrayOf(TextInfo("Definately one of the most beautifull places I have seen $k", 0, 2 + k)), 5)
                 assertNotNull(answers.poll(10, TimeUnit.SECONDS))
                 warm += (System.nanoTime() - t) / 1_000_000.0
             }

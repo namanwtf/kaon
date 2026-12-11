@@ -260,6 +260,16 @@ class UserDictionaryStore(
         }
     }
 
+    /**
+     * The learned data of [language] if it is in memory and read already ([isRead]), else null: never reads a file, never
+     * makes a dictionary and does not count as a use, so it never keeps [release] from freeing the memory. For the spell
+     * checker, which must not load learned words for itself (docs/SPELLCHECK.md).
+     */
+    fun peek(language: String): UserDictionary? {
+        val lang = checkedLanguage(language)
+        return synchronized(lock) { loaded[lang]?.takeIf { lang !in unread && lang !in held } }
+    }
+
     /** True if [language]'s learned data has been read (and is not held: the Keystore ready), as [dictionary] gives it. */
     fun isRead(language: String): Boolean {
         val lang = checkedLanguage(language)

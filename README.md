@@ -107,10 +107,11 @@ kept encrypted, included in **Export learned words**, never used in password fie
 without learning anything.
 
 **Spell checker for other apps**: choose Kaon in Android's settings (System, Languages and input, Spell checker) and apps
-that underline misspelled words use Kaon's dictionaries, your learned and own words and its auto-correct engine for the
-underlines and their suggestions, offline, in the languages you switched on. It learns and keeps nothing of what it checks,
-answers nothing in password and incognito fields, and lets go of its memory a minute after the last check
-([docs/SPELLCHECK.md](docs/SPELLCHECK.md)).
+that underline misspelled words use Kaon's shipped dictionaries and its auto-correct engine for the underlines and their
+suggestions, offline, in the languages you switched on. Its suggestions never include words you taught Kaon, and your
+learned words count as correct only if you turn that on (Settings, Privacy). It learns and keeps nothing of what it checks,
+answers nothing in password and incognito fields while Kaon is your keyboard, and lets go of its memory a minute after the
+last check ([docs/SPELLCHECK.md](docs/SPELLCHECK.md)).
 
 **Autofill on the bar** (Settings, Typing; Android 11 and later; on by default): the logins, addresses and codes your
 autofill service offers show as chips on the suggestion bar, in the keyboard's colours. They come only where the field calls

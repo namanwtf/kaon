@@ -1,55 +1,89 @@
 package io.github.namanwtf.kaon.spell
 
 import io.github.namanwtf.kaon.ime.Elision
+import io.github.namanwtf.kaon.prediction.KdicDictionary
+import io.github.namanwtf.kaon.prediction.KeyNeighbours
+import io.github.namanwtf.kaon.prediction.PredictionConfig
 import io.github.namanwtf.kaon.prediction.PredictionEngine
+import io.github.namanwtf.kaon.prediction.SuggestionKind
 
 /**
- * One language's words for the spell checker: Kaon's prediction engine over the language's dictionary, the user's learned
- * words and own words of that language ([user], read only: nothing is ever learned here), and the other switched-on
- * languages of the same alphabet (they only make a word known, see [SpellLanguages.plan]).
+ * One language's words for the spell checker: the dictionary shipped with the app for the language ([main]), and the other
+ * switched-on languages of the same alphabet ([others]; they only make a word known, see [SpellLanguages.plan]).
+ *
+ * Any app may ask a spell checker about any word, without a permission, so nothing the user taught Kaon may come out of it.
+ * The engine here is made without the user's learned data (it has no way to reach it): suggestions are only words of the
+ * shipped dictionaries, only corrections (never completions of what was typed), never a learned word, own word, taught
+ * correction or habit. [learned] (only with "Spell checker: accept my learned words" on) makes a word known and nothing else.
  */
 class SpellLexicon(
     val language: String,
-    private val engine: PredictionEngine,
-    /** Whether the user's own corrections ("Learn from your corrections") are offered first, as on the suggestion bar. */
-    private val ownCorrections: Boolean = false,
-) {
+    main: KdicDictionary,
+    others: List<KdicDictionary> = emptyList(),
+    neighbours: KeyNeighbours = KeyNeighbours.NONE,
     /**
-     * True if [word] is a word: in the dictionary (any case: "Paris" and "paris"), learned, one of the user's own words, or a
-     * word of another switched-on language. Also "l'homme" when "homme" is (elision, see [Elision]) and "John's" when "John" is.
+     * With "Spell checker: accept my learned words" on: true for a word the user taught Kaon in this language (learned, or one
+     * of their own words). It only stops the word being marked; null (the setting off) leaves learned words out entirely.
+     */
+    private val learned: ((String) -> Boolean)? = null,
+) {
+    // no UserDictionary is given (nor any session of words typed lately): nothing it says can come from what the user typed
+    private val engine = PredictionEngine(listOf(main), user = null, neighbours = neighbours, config = PredictionConfig(), session = null, otherLanguages = others)
+
+    /** Whether learned words count ([learned] given): the lexicon is made again when the setting changes. */
+    val acceptsLearned: Boolean get() = learned != null
+
+    /**
+     * True if [word] is a word: in the dictionary (any case: "Paris" and "paris"), a word of another switched-on language, or,
+     * with [learned], a word the user taught Kaon. Also "l'homme" when "homme" is (elision, see [Elision]) and "John's" when
+     * "John" is.
      */
     fun isKnown(word: String): Boolean {
         val w = word.replace('’', '\'')
-        if (engine.isValidWord(w)) return true
-        Elision.split(w, language)?.let { if (it.tail.isNotEmpty() && engine.isValidWord(it.tail)) return true }
-        if (w.length > 3 && (w.endsWith("'s") || w.endsWith("'S")) && engine.isValidWord(w.dropLast(2))) return true
-        return false
+        if (forms(w).any { engine.isValidWord(it) }) return true
+        val l = learned ?: return false
+        return forms(w).any { runCatching { l(it) }.getOrDefault(false) }
+    }
+
+    /** [w], then the word after an elided article ("homme" in "l'homme"), then the name before a possessive ("John"). */
+    private fun forms(w: String): Sequence<String> = sequence {
+        yield(w)
+        Elision.split(w, language)?.let { if (it.tail.isNotEmpty()) yield(it.tail) }
+        if (w.length > 3 && (w.endsWith("'s") || w.endsWith("'S"))) yield(w.dropLast(2))
     }
 
     /**
-     * Kaon's suggestions for [word] (not known, see [isKnown]): at most [max], in the case it was typed in, and whether the first
-     * would be applied by auto-correct while typing ([Answer.recommended]). [previous] is the word before it in the sentence.
+     * Corrections for [word] (not known, see [isKnown]) from the shipped dictionaries: at most [max], in the case it was typed
+     * in, and whether the first would be applied by auto-correct while typing ([Answer.recommended]). [previous] is the word
+     * before it in the sentence. Completions of the word typed are never offered (a spelling fix is not a guess of what comes
+     * next).
      */
     fun suggest(word: String, previous: String?, max: Int, atSentenceStart: Boolean): Answer {
         val parts = Elision.split(word, language)?.takeIf { it.tail.isNotEmpty() }
         val typed = parts?.tail ?: word
         val head = parts?.head.orEmpty()
-        var p = engine.predict(typed, previous, maxOf(max, 1), atSentenceStart)
-        if (ownCorrections) p = engine.withHabits(p, fullForms = null, ownCorrections = true, visible = maxOf(max, 1))
+        // more than wanted: the completions among them are dropped
+        val p = engine.predict(typed, previous, maxOf(max, 1) + CANDIDATES_EXTRA, atSentenceStart)
         if (p.typedIsValid) return Answer(known = true, suggestions = emptyList(), recommended = false)
         val out = ArrayList<String>(max)
         for (s in p.suggestions) {
             if (out.size >= max) break
+            if (s.kind != SuggestionKind.CORRECTION) continue
             val text = head + s.text
             if (text == word || text in out) continue
             out += text
         }
-        val recommended = p.autoCorrect != null && out.isNotEmpty() && out[0] == head + p.autoCorrect!!.text
+        val auto = p.autoCorrect
+        val recommended = auto != null && auto.kind == SuggestionKind.CORRECTION && out.isNotEmpty() && out[0] == head + auto.text
         return Answer(known = false, suggestions = out, recommended = recommended)
     }
 
     /** What [suggest] found: the word is [known] after all (a word of another language), or its [suggestions]. */
     class Answer(val known: Boolean, val suggestions: List<String>, val recommended: Boolean)
+
+    private companion object {
+        const val CANDIDATES_EXTRA = 10
+    }
 }
 
 /** Where the spell checker gets its words; the app's is [SpellResources], tests give their own. */
@@ -68,9 +102,11 @@ interface SpellLexicons {
  * The spell checker itself: what Android's spell checker service asks, answered with Kaon's dictionaries and auto-correct
  * engine, without Android types (the service turns the answers into Android's `SuggestionsInfo`).
  *
- * Nothing is learned, logged or kept from the text: it is looked at word by word, in memory, for the call only. In a field
- * where the keyboard learns nothing (incognito, password, and Kaon's own incognito switch; [isPrivate]) there is no answer
- * at all. The work per call is capped ([Limits]) so a long text cannot keep the phone busy: words past the cap get no answer.
+ * Nothing is learned, logged or kept from the text: it is looked at word by word, in memory, for the call only. Suggestions
+ * come only from the shipped dictionaries ([SpellLexicon]). While Kaon is the keyboard and its current field is one where it
+ * learns nothing (incognito, password, Kaon's own incognito switch; [isPrivate], see [SpellCheckGate] for its limits) there
+ * is no answer at all. The work per call is capped ([Limits]) so a long text cannot keep the phone busy: words past the cap
+ * get no answer.
  */
 class KaonSpellChecker(
     private val lexicons: SpellLexicons,
@@ -90,8 +126,11 @@ class KaonSpellChecker(
         val maxSuggestions: Int = 5,
         /** Characters of a text looked at; the rest of a longer text gets no answer. */
         val maxTextLength: Int = 4000,
-        /** Time per call after which typos get no more suggestions, and after twice that no more words are looked at. */
-        val timeBudgetMs: Long = 250,
+        /**
+         * Time per call after which typos get no more suggestions, and after twice that no more words are looked at. Small:
+         * Android's calls of one session come one after the other, so a long call delays the next text and cannot be cancelled.
+         */
+        val timeBudgetMs: Long = 150,
     )
 
     /** The answer for one word: [Verdict.UNKNOWN] (not checked), [Verdict.KNOWN], or [Verdict.TYPO] with [suggestions]. */
@@ -104,7 +143,7 @@ class KaonSpellChecker(
     /** One word of a sentence and its answer: the characters [start] to [start] + [length] of the text. */
     class Placed(val start: Int, val length: Int, val answer: Answer)
 
-    /** One call's budget: words, suggestions and time. [cancelled] stops it early (Android's cancel). */
+    /** One call's budget: words, suggestions and time. [cancelled] stops it early (for callers that can cancel; tests). */
     private inner class Budget(private val cancelled: () -> Boolean) {
         private val startNs = nanoTime()
         var words = 0

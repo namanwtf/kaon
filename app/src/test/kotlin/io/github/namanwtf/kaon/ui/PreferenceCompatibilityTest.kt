@@ -1003,4 +1003,41 @@ class PreferenceCompatibilityTest {
         assertEquals(true, file.getBoolean("its_by_sentence", false))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.29 for Kaon as Android's spell checker (added, never changed later). */
+    private val spell0129: Map<String, Any> = linkedMapOf(
+        "spell_accept_learned" to false,
+    )
+
+    @Test
+    fun theSpellAcceptLearnedKeyIsRegisteredOffAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128)
+        for (key in spell0129.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("spell_accept_learned", KaonPrefs.Keys.SPELL_ACCEPT_LEARNED)
+        assertEquals(spell0129["spell_accept_learned"], KaonPrefs.Defaults.SPELL_ACCEPT_LEARNED)
+        val p = KaonPrefs.from(context)
+        assertEquals(false, p.spellAcceptLearned, "off for everyone who never chose")
+        // the privacy switches next to it keep their keys and defaults
+        assertEquals(beforeUnlock0125["work_before_unlock"], p.workBeforeUnlock)
+        assertEquals(personal019["learn_personal"], p.learnPersonal)
+        // an update finds nothing to bring up to date for it
+        p.migrate()
+        assertTrue(!file.contains("spell_accept_learned"), "nothing is written for a user who never chose")
+        file.edit().putBoolean("spell_accept_learned", true).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(true, q.spellAcceptLearned, "the user's own choice is kept")
+        q.spellAcceptLearned = false
+        assertEquals(false, file.getBoolean("spell_accept_learned", true))
+        file.edit().clear().commit()
+    }
 }

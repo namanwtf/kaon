@@ -2,10 +2,13 @@ package io.github.namanwtf.kaon.spell
 
 import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
+import io.github.namanwtf.kaon.ime.DictionarySource
 import io.github.namanwtf.kaon.ime.KdicDictionaries
 import io.github.namanwtf.kaon.ime.PredictionTestSupport
 import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
 import io.github.namanwtf.kaon.prediction.UserDictionary
+import io.github.namanwtf.kaon.settings.KaonPrefs.Defaults as KaonPrefsDefaults
+import java.io.InputStream
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -17,22 +20,35 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * The spell checker on Kaon's shipped dictionaries: typos are marked with suggestions, words (dictionary, learned, own) are
- * not, links and numbers are left alone, the places in the sentence are right, a private field gets no answer, and the
- * keyboard's dictionaries are shared but never displaced. Then Android's form of the answers, through the real session.
+ * The spell checker on Kaon's shipped dictionaries: typos are marked with suggestions, dictionary words are not, learned and
+ * own words never come out of it (and are words only behind their setting), links and numbers are left alone, the places in
+ * the sentence are right, a private field gets no answer, and the keyboard's dictionaries are shared but never displaced.
+ * Then Android's form of the answers, through the real session.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class KaonSpellCheckerTest {
-    private val keyboard = KdicDictionaries(PredictionTestSupport.source)
+    /** Every dictionary file read, by language. */
+    private val reads = ArrayList<String>()
+    private val keyboard = KdicDictionaries(object : DictionarySource by PredictionTestSupport.source {
+        override fun open(language: String): InputStream {
+            synchronized(reads) { reads += language }
+            return PredictionTestSupport.source.open(language)
+        }
+    })
     private val users = HashMap<String, UserDictionary>()
     private var layouts = listOf("en_qwerty")
-    private var learnCorrections = false
+    private var acceptLearned = false
+    /** How often the spell checker asked about learned words. */
+    private var learnedAsked = 0
 
     private val resources = SpellResources(
         keyboard = keyboard,
-        learned = { lang -> users.getOrPut(lang) { UserDictionary(locale = java.util.Locale.forLanguageTag(lang)) } },
-        settings = { SpellResources.Settings(layouts, learnCorrections) },
+        learnedWord = { lang, word ->
+            learnedAsked++
+            users[lang]?.isLearnedWord(word) == true
+        },
+        settings = { SpellResources.Settings(layouts, acceptLearned) },
         layouts = SwipeTestSupport.repo,
     )
     private var privateField = false
@@ -81,17 +97,66 @@ class KaonSpellCheckerTest {
         assertTrue(all[2].none { it.answer.verdict == KaonSpellChecker.Verdict.TYPO })
     }
 
-    @Test
-    fun learnedAndOwnWordsAreWords() {
+    /** A user who taught Kaon "zorblax" (learned), "Kaonverse" (an own word) and "qwzzt" -> "zorblax" (a correction pair). */
+    private fun teach(): UserDictionary {
         val user = users.getOrPut("en") { UserDictionary(locale = java.util.Locale.ENGLISH) }
         repeat(6) { user.learnTypedWord("zorblax", knownInDictionary = false) }
-        assertTrue(user.isLearnedWord("zorblax"))
         user.setOwnWords(listOf("Kaonverse"))
+        repeat(5) { user.learnCorrection("qwzzt", "zorblax") }
+        repeat(5) { user.learnCorrection("helo", "zorblax") }
+        assertTrue(user.isLearnedWord("zorblax") && user.isLearnedWord("Kaonverse"))
+        assertEquals("zorblax", user.correctionFor("qwzzt"), "the pair is taught")
+        assertEquals("zorblax", user.correctionFor("helo"))
+        return user
+    }
+
+    /** Every suggestion the spell checker gives for [words], word by word and in a sentence. */
+    private fun allSuggestions(words: List<String>): List<String> =
+        checker.checkWords(words, "en_US", 5, sequential = false).flatMap { it?.suggestions.orEmpty() } +
+            sentence(words.joinToString(" "), max = 5).flatMap { it.answer.suggestions }
+
+    @Test
+    fun withTheSettingOffLearnedWordsAreTyposAndNeverSuggested() {
+        teach()
+        assertTrue(!KaonPrefsDefaults.SPELL_ACCEPT_LEARNED, "off by default")
+        val text = "my zorblax and Kaonverse and qwzzt"
+        val placed = sentence(text)
+        assertEquals(KaonSpellChecker.Verdict.TYPO, at(placed, text, "zorblax").answer.verdict, "a learned-only word is marked")
+        assertEquals(KaonSpellChecker.Verdict.TYPO, at(placed, text, "Kaonverse").answer.verdict, "an own word is marked")
+        assertEquals(KaonSpellChecker.Verdict.TYPO, at(placed, text, "qwzzt").answer.verdict)
+        assertEquals(0, learnedAsked, "with the setting off the learned words are not even asked about")
+        // near the learned words, their beginnings, and the typed side of a taught pair: never a learned word
+        val suggested = allSuggestions(listOf("zorblx", "zorblac", "zorb", "zorbla", "Kaonvers", "Kaonv", "qwzzt", "helo", "zor"))
+        assertTrue(suggested.none { it.equals("zorblax", true) || it.equals("Kaonverse", true) }, suggested.toString())
+        // the typed side of a taught pair still gets the dictionary's fixes
+        assertTrue(checker.checkWords(listOf("helo"), "en_US", 5, sequential = false).single()!!.suggestions.isNotEmpty())
+    }
+
+    @Test
+    fun withTheSettingOnLearnedWordsAreWordsButStillNeverSuggested() {
+        teach()
+        acceptLearned = true
         val text = "my zorblax and Kaonverse and qwzzt"
         val placed = sentence(text)
         assertEquals(KaonSpellChecker.Verdict.KNOWN, at(placed, text, "zorblax").answer.verdict)
         assertEquals(KaonSpellChecker.Verdict.KNOWN, at(placed, text, "Kaonverse").answer.verdict)
-        assertEquals(KaonSpellChecker.Verdict.TYPO, at(placed, text, "qwzzt").answer.verdict)
+        assertEquals(KaonSpellChecker.Verdict.TYPO, at(placed, text, "qwzzt").answer.verdict, "a taught pair's typed side is no word")
+        assertTrue(learnedAsked > 0)
+        val suggested = allSuggestions(listOf("zorblx", "zorblac", "zorb", "zorbla", "Kaonvers", "Kaonv", "qwzzt", "helo", "zor"))
+        assertTrue(suggested.none { it.equals("zorblax", true) || it.equals("Kaonverse", true) }, suggested.toString())
+        // and off again: marked again at once
+        acceptLearned = false
+        assertEquals(KaonSpellChecker.Verdict.TYPO, at(sentence(text), text, "zorblax").answer.verdict)
+    }
+
+    @Test
+    fun completionsOfTheWordTypedAreNeverOffered() {
+        // a spelling fix is a word of the same length give or take an edit, never a guess of how the word goes on
+        for (typed in listOf("beautifu", "recie", "tomorro", "definatel")) {
+            val a = checker.checkWords(listOf(typed), "en_US", 5, sequential = false).single()!!
+            assertEquals(KaonSpellChecker.Verdict.TYPO, a.verdict, typed)
+            assertTrue(a.suggestions.none { it.length > typed.length + 2 }, "$typed: ${a.suggestions}")
+        }
     }
 
     @Test
@@ -182,6 +247,46 @@ class KaonSpellCheckerTest {
     }
 
     @Test
+    fun sixLanguagesInTurnReadEachDictionaryOncePerTurnAndHoldAtMostThree() {
+        keyboard.release()
+        val languages = listOf("de", "fr", "es", "it", "pt", "nl")
+        repeat(2) {
+            for (lang in languages) {
+                val plan = SpellLanguages.Plan(lang, emptyList())
+                val before = reads.size
+                val first = assertNotNull(resources.lexicon(plan), lang)
+                // every word after the first: the same lexicon, nothing read again
+                repeat(25) { assertSame(first, resources.lexicon(plan), lang) }
+                assertEquals(1, reads.size - before, "$lang: read once for its turn, not once per word: ${reads.takeLast(5)}")
+                assertTrue(resources.heldCount() <= SpellResources.MAX_OWN, "$lang: ${resources.heldCount()} dictionaries held")
+                assertTrue(resources.ownCount() <= SpellResources.MAX_OWN)
+            }
+        }
+        // the last three stay: going back to one of them reads nothing
+        val before = reads.size
+        for (lang in languages.takeLast(3)) repeat(10) { resources.lexicon(SpellLanguages.Plan(lang, emptyList())) }
+        assertEquals(before, reads.size)
+        // a plan with other languages counts its copies against the same cap
+        resources.lexicon(SpellLanguages.Plan("de", listOf("nl", "pt")))
+        assertTrue(resources.heldCount() <= SpellResources.MAX_OWN, "${resources.heldCount()} dictionaries held")
+        assertEquals(0, keyboard.heldCount(), "the keyboard's slots were never used")
+        resources.release()
+        assertEquals(0, resources.heldCount())
+    }
+
+    @Test
+    fun aDictionaryTheKeyboardLetGoIsNotKeptByALexicon() {
+        val en = assertNotNull(keyboard.get("en_qwerty"))
+        val plan = SpellLanguages.Plan("en", emptyList())
+        val lexicon = resources.lexicon(plan)
+        assertEquals(0, resources.heldCount(), "the keyboard's dictionary is not counted as the spell checker's")
+        keyboard.release()
+        assertTrue(resources.lexicon(plan) !== lexicon, "made again from the spell checker's own copy")
+        assertTrue(resources.dictionary("en") !== en)
+        assertEquals(1, resources.heldCount())
+    }
+
+    @Test
     fun releaseLetsGoOfTheSpellCheckersOwnCopies() {
         keyboard.release()
         sentence("one two three")
@@ -232,10 +337,24 @@ class KaonSpellCheckerTest {
         )
         repeat(20) { checker.checkSentences(texts, "en_US", 5) }
         val n = 200
+        val cpu = java.lang.management.ManagementFactory.getThreadMXBean()
+        val c1 = cpu.currentThreadCpuTime
         val t1 = System.nanoTime()
         repeat(n) { checker.checkSentences(texts, "en_US", 5) }
         val perSentenceMs = (System.nanoTime() - t1) / 1e6 / (n * texts.size)
-        println("spell check cost: cold first check %.1f ms, dictionary held %d KB, warm %.3f ms per sentence".format(coldMs, held / 1024, perSentenceMs))
+        // one request of the three sentences, as an app sends a paragraph: CPU time on the calling thread
+        val cpuPerRequestMs = (cpu.currentThreadCpuTime - c1) / 1e6 / n
+        // word by word, as an app asks while the user types: one word per request
+        val words = listOf("recieve", "mail", "evrey", "morning", "brekfast", "places")
+        repeat(50) { for (w in words) checker.checkWords(listOf(w), "en_US", 5, sequential = false) }
+        val c2 = cpu.currentThreadCpuTime
+        repeat(n) { for (w in words) checker.checkWords(listOf(w), "en_US", 5, sequential = false) }
+        val cpuPerWordMs = (cpu.currentThreadCpuTime - c2) / 1e6 / (n * words.size)
+        println(
+            "spell check cost: cold first check %.1f ms, dictionary held %d KB, warm %.3f ms per sentence, CPU %.3f ms per request of 3 sentences, %.3f ms per single-word request"
+                .format(coldMs, held / 1024, perSentenceMs, cpuPerRequestMs, cpuPerWordMs),
+        )
+        assertEquals(0, learnedAsked, "the setting off: learned words never asked about")
         assertTrue(perSentenceMs < 200.0, "a sentence takes $perSentenceMs ms")
         resources.release()
     }

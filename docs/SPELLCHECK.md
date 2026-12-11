@@ -1,23 +1,30 @@
 # Kaon as Android's spell checker
 
 Apps that use Android's spell checker (the red underline under a misspelled word in a text field, and the suggestions shown
-when you tap it) can use Kaon's: its dictionaries, your learned words and its auto-correct engine, on the phone, offline.
+when you tap it) can use Kaon's: the dictionaries shipped with Kaon and its auto-correct engine, on the phone, offline.
 Turn it on in Android's settings: **Settings, System, Languages and input, Spell checker** (the path differs a little between
 phones), choose **Kaon**, and pick a language or leave *Use system language*. Android decides whether the spell checker is
-used at all; Kaon has no switch of its own for it. The spell checker's settings entry opens Kaon's settings.
+used at all; Kaon has no switch of its own for that. The spell checker's settings entry opens Kaon's settings, where one
+setting belongs to it: *Spell checker: accept my learned words* (Settings, Privacy; see Privacy below).
 
 ## What it does
 
-- **Marks typos, with suggestions.** A word that is not in the language's dictionary, not learned and not one of your own
-  words is marked as a typo (`RESULT_ATTR_LOOKS_LIKE_TYPO`) with up to five suggestions from the same engine that fills the
-  suggestion bar: edits weighed by how near the keys are on the language's layout, word frequency, and the word before it in
-  the sentence. When auto-correct would replace the word while typing ("teh" -> "the"), the first suggestion is flagged as
-  recommended (`RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS`); an app may show it first. Suggestions keep the case the word was
-  typed in ("Recieve" -> "Receive"). With *Learn from your corrections* on, your own corrections come first, as on the bar.
-- **Leaves words alone.** A word in the dictionary (in any case), a word you taught Kaon (learned words), one of *Your words*
-  (Settings, Typing, Your words and shortcuts), or a word of another switched-on language of the same alphabet is reported as
-  known (`RESULT_ATTR_IN_THE_DICTIONARY`), which also removes an old underline. French, Italian and Catalan elision
-  ("l'homme", "dell'arte") and English possessives ("John's") are words when their word is.
+- **Marks typos, with suggestions.** A word that is not in the language's dictionary is marked as a typo
+  (`RESULT_ATTR_LOOKS_LIKE_TYPO`) with up to five corrections from the same engine that fills the suggestion bar, run over
+  the shipped dictionaries alone: edits weighed by how near the keys are on the language's layout, word frequency, and the
+  word before it in the sentence. Only corrections are offered, never completions of what was typed (a spelling fix is not a
+  guess of how the word goes on). When auto-correct would replace the word with the first suggestion while typing
+  ("teh" -> "the"), it is flagged as recommended (`RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS`); an app may show it first.
+  Suggestions keep the case the word was typed in ("Recieve" -> "Receive").
+- **Never suggests anything of yours.** Suggestions come only from the dictionaries shipped with Kaon: never a word Kaon
+  learned from you, never one of *Your words*, never a correction you taught it (*Learn from your corrections*), never
+  anything from your typing habits, whatever the settings. The engine the spell checker uses is made without your learned
+  data at all (`SpellLexicon` has no way to reach it), so this does not depend on filtering.
+- **Leaves words alone.** A word in the dictionary (in any case) or a word of another switched-on language of the same
+  alphabet is reported as known (`RESULT_ATTR_IN_THE_DICTIONARY`), which also removes an old underline. French, Italian and
+  Catalan elision ("l'homme", "dell'arte") and English possessives ("John's") are words when their word is. Your learned
+  words and *Your words* are marked like any other unknown word, unless you turn on *Spell checker: accept my learned words*
+  (see Privacy).
 - **Never checks** links (`https://...`, `www.`, `example.com`), email addresses, @mentions, #tags, paths and code-like text,
   numbers and words with a digit (`2nd`, `mp3`), single letters, acronyms and other words in capitals (`NASA`), and words
   with a capital after a small letter (`iPhone`, `McDonald`): they are reported as neither typo nor word.
@@ -51,16 +58,31 @@ How a word finds its dictionary (`spell/SpellLanguages.kt`):
 A spell checker is sent text from other apps, so it is held to more than the keyboard:
 
 - **Nothing is learned, stored or logged.** The text is looked at word by word, in memory, for the one call, and dropped with
-  the answer. The learned words and your own words are only read (`UserDictionary` reads; no learning, saving or forgetting
-  call exists in `spell/`): checking a word a hundred times teaches Kaon nothing (`KaonSpellCheckerTest`). Nothing of the text
-  goes to the log, a file or the network: the spell checker has no network code and Kaon asks for no new permission
-  (`tools/privacy_check.py` and `BackgroundFactsTest` hold the permission list and the components).
-- **Incognito and password fields get no answer at all.** Android does not tell a spell checker what kind of field a text
-  comes from, so Kaon's keyboard tells it, in memory: when the field it was last started in is one where nothing may be
-  learned (a password or PIN field, an app that asks for no personalised learning such as an incognito tab, or Kaon's own
-  incognito switch), every answer is empty until the next field starts (`SpellCheckGate`). This works while Kaon is the
-  keyboard; with another keyboard, Kaon cannot know the field. Android's own text boxes never ask a spell checker about a
-  password field.
+  the answer. No learning, saving or forgetting call exists in `spell/`: checking a word a hundred times teaches Kaon nothing
+  (`KaonSpellCheckerTest`). Nothing of the text goes to the log, a file or the network: the spell checker has no network code
+  and Kaon asks for no new permission (`tools/privacy_check.py` and `BackgroundFactsTest` hold the permission list and the
+  components).
+- **Your learned words stay yours.** Any app on the phone may open a spell checker session and ask about any word, without a
+  permission. So suggestions never contain your learned words, your own words or your taught corrections (above), and by
+  default a word you taught Kaon is underlined like any other unknown word: an app cannot tell from the answers which words
+  you taught Kaon. *Spell checker: accept my learned words* (Settings, Privacy; `spell_accept_learned`, **off by default**)
+  stops underlining them: a word Kaon learned from you or one of *Your words* is then reported as known. With it on, an app
+  using the spell checker **could tell whether a word is one you've taught Kaon** (a made-up word or a rare name that is not
+  underlined is one), which is why it is off unless you turn it on. Even with it on, learned words are never offered as
+  suggestions. With it off, the spell checker never touches your learned words or own words at all: nothing of them is read,
+  asked or kept for it. With it on, it looks only at what is in memory already: your learned words of a language only while
+  Kaon's keyboard has them loaded (nothing is read from disk or kept for the spell checker, so the keyboard still frees them
+  when it is hidden; with another keyboard in use, or a language not typed in lately, learned words do not count), and *Your
+  words* from their small store (read once in the background, and tried again at most every 30 seconds while it cannot be
+  opened).
+- **Incognito and password fields get no answer at all, while Kaon is the keyboard.** Android does not tell a spell checker
+  what kind of field a text comes from, so Kaon's keyboard tells it, in memory (`SpellCheckGate`): when the field it is in
+  is one where nothing may be learned (a password or PIN field, an app that asks for no personalised learning such as an
+  incognito tab, or Kaon's own incognito switch, including when the switch is turned on in the middle of a field), every
+  answer is empty. Its limits: it works only while Kaon is the active keyboard (with another keyboard, Kaon cannot know the
+  field); it is one value for the whole process, following the field the keyboard was last started in, whichever app asks;
+  and it starts open, and is open again whenever Kaon's process restarts or the keyboard service ends, until the keyboard
+  is next started in a field. Android's own text boxes never ask a spell checker about a password field.
 - **Before the first unlock after a restart** the spell checker does not run: it is not direct boot aware (only the keyboard
   service is, and `tools/privacy_check.py` fails the build otherwise), so Android binds it only after the unlock. Should a
   session ever be asked anyway, it reads nothing and answers nothing while `AppStorage.isUnlocked` is false.
@@ -71,36 +93,49 @@ A spell checker is sent text from other apps, so it is held to more than the key
 - **Shared with the keyboard.** A dictionary the keyboard holds (the language being typed, or one of the other switched-on
   languages it keeps next to it) is used as it is: with Kaon as the keyboard, checking the language you type in costs no extra
   memory. Any other dictionary is read for the spell checker alone (`KdicDictionaries.readUnkept`), never into the keyboard's
-  slots, so the keyboard keeps its dictionary and types exactly as before; at most three such copies (0.2 to 0.7 MB of file
-  each, about 1 MB of heap with its objects) are held, and a copy is dropped as soon as the keyboard holds the same language.
-  Learned words come from the keyboard's own store; while the keyboard service runs, it decides when they leave memory.
+  slots, so the keyboard keeps its dictionary and types exactly as before. At most three such copies (0.2 to 0.7 MB of file
+  each) are held in all, counting those the spell checker's prepared engines use, and a copy is dropped as soon as the
+  keyboard holds the same language. A prepared engine is reused for every word of its language: switching between more
+  languages than that reads a dictionary again once per switch, never once per word (`KaonSpellCheckerTest`, six languages in
+  turn). An engine that still points at a dictionary the keyboard has let go is dropped at the next request.
+- **Out of the keyboard's way.** With the setting off, the spell checker never touches the keyboard's learned-words store, so
+  checking shares no lock with typing on it; it shares only the keyboard's dictionary cache, looked up once per word. With
+  the setting on, it asks the store whether a word is learned (a short lock, the same as one keystroke's lookup), and never
+  counts as a use of it, so it never keeps the keyboard from freeing the learned words when it is hidden.
 - **Let go when idle.** A minute after the last request, ten seconds after the last session closes, or as soon as Android
-  asks for memory, the spell checker drops its dictionary copies and engines (and, with another keyboard in use, the learned
-  words it read). That is one delayed message on the main thread, replaced at each request: no polling, no alarm, no wake
-  lock, nothing that runs while no app is checking.
+  asks for memory, the spell checker drops its dictionary copies and engines. That is one delayed message on the main
+  thread, replaced at each request: no polling, no alarm, no wake lock, nothing that runs while no app is checking.
 - **Off the main thread, capped.** Android calls the spell checker on its binder threads; dictionaries are read there. One
   call looks at most at 400 words and 4,000 characters per text, gives suggestions to at most 40 typos (later ones are still
-  marked), stops giving suggestions after 250 ms and stops looking after 500 ms, and stops at once when Android cancels.
+  marked), stops giving suggestions after 150 ms and stops looking after 300 ms. Android's cancel cannot interrupt a call in
+  progress: the calls of one session arrive one after the other (one-way calls on the same binder), so a cancel is only
+  delivered once the call before it has been answered. Keeping each call short is what keeps an app's next request from
+  waiting.
 - **Measured.** On a desktop JVM (`KaonSpellCheckerTest.whatItCostsOnTheJvm`, under Robolectric): the first check, which reads
-  the English dictionary, took about 90 ms and left about 1.5 MB more heap in use (the dictionary, its engine and the
-  learned words of the test); after that a sentence with three or four typos took about 2 ms, a sentence without typos far
-  less (a known word is one lookup per dictionary, a typo is a search of the dictionary for suggestions). The E2E job measures
-  the same on its Android 14 emulator (`SpellCheckerDeviceTest`: the first answer with the service bound and the dictionary
-  read, then warm answers) and prints the numbers under "spell checker answers on the emulator".
+  the English dictionary, took about 65 ms; after that a sentence with three or four typos took about 2.2 ms, and CPU time
+  on the calling thread was about 6.6 ms for a request of three such sentences and about 0.5 ms for a request of one word (a
+  known word is one lookup per dictionary, a typo is a search of the dictionary for corrections). On the E2E job's Android 14
+  emulator (`SpellCheckerDeviceTest`, through `TextServicesManager`): the first answer, with the service bound and the
+  dictionary read, came after about 64 ms, later sentence requests after 6 to 7 ms; the job prints its numbers under "spell
+  checker answers on the emulator".
 
 ## Safety
 
 The keyboard runs in the same process, so nothing in the spell checker may take it down: every session call catches every
-failure and answers nothing instead (`KaonSpellSession.guard`). The keyboard's own code changed in three lines only: it tells
-`SpellCheckGate` when it is made, when it ends, and whether the field it starts in is private.
+failure and answers nothing instead (`KaonSpellSession.guard`). The keyboard's own code changed only to tell `SpellCheckGate`
+when it ends and whether the field it is in is private (when a field starts, and when the incognito switch changes); the
+learned-words store gained one read-only call (`UserDictionaryStore.peek`) that the keyboard does not use.
 
 ## Limits
 
 - Android's system personal dictionary (Settings, Languages and input, Personal dictionary) is not read: Kaon's keyboard does
-  not use it either. Words you add in Kaon (Your words and shortcuts) and words it learned count.
-- Incognito fields are recognised only while Kaon is the keyboard (see Privacy).
-- A capitalised word in the middle of a sentence that no dictionary has (most names) is marked, as other spell checkers do;
-  teach it to Kaon (type it a few times, or add it to Your words) and it is not.
+  not use it either. Words you add in Kaon (Your words and shortcuts) and words it learned count only with *Spell checker:
+  accept my learned words* on, and learned words then only while the keyboard has them in memory.
+- Incognito fields are recognised only while Kaon is the keyboard, and the gate is one value for the whole process (see
+  Privacy).
+- A capitalised word in the middle of a sentence that no dictionary has (most names) is marked, as other spell checkers do.
+- Words are corrected, never completed: a word missing its last letters ("tomorro") gets only corrections of about its own
+  length.
 - No grammar checking (`RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR` is never set), and words are judged alone apart from the word
   before them for ranking.
 - A language picked in Android's spell checker settings that is not switched on in Kaon gets no underlines.
@@ -108,10 +143,11 @@ failure and answers nothing instead (`KaonSpellSession.guard`). The keyboard's o
 ## Code
 
 - `spell/KaonSpellCheckerService.kt`: the service and `KaonSpellSession`, Android's types in and out.
-- `spell/SpellChecker.kt`: `KaonSpellChecker` (the rules, the caps) and `SpellLexicon` (one language's words over
-  `PredictionEngine`).
+- `spell/SpellChecker.kt`: `KaonSpellChecker` (the rules, the caps) and `SpellLexicon` (one language's words over a
+  `PredictionEngine` made from the shipped dictionaries only).
 - `spell/SpellText.kt`: words and their places, and what is never checked. `spell/SpellLanguages.kt`: locales and alphabets.
-- `spell/SpellResources.kt`: dictionaries shared with the keyboard or read alone, the idle release.
+- `spell/SpellResources.kt`: dictionaries shared with the keyboard or read alone, the one cap on copies, the learned-words
+  question behind the setting, the idle release.
 - `spell/SpellCheckGate.kt`: what the keyboard tells the spell checker.
 - Tests: `SpellTextTest`, `KaonSpellCheckerTest`, `SpellCheckGateServiceTest` (unit, Robolectric), `SpellCheckerDeviceTest`
   (emulator, through `TextServicesManager`), `tools/test_privacy_check.py`.

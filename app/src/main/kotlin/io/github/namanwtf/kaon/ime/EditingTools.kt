@@ -114,6 +114,8 @@ class EditingTools(
     /** A setting changed (the incognito switch, the toolbar): the history stops, and forgets everything, where it is no longer wanted. */
     fun settingsChanged() {
         history?.recording = historyWanted(profile)
+        // the incognito switch on: the spell checker stops answering at once (the service opens it again when it goes off)
+        if (prefs.incognitoForce) io.github.namanwtf.kaon.spell.SpellCheckGate.fieldStarted(true)
     }
 
     /** The keyboard is hidden: the history goes (it is kept only while the field is being edited). */

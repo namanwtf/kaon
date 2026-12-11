@@ -329,11 +329,22 @@ not a Kaon settings file, and asks before it changes anything. A file that leave
 
 If you choose Kaon as Android's spell checker (Settings, System, Languages and input, Spell checker), other apps send it the
 text of their fields to check. That text is looked at word by word, in memory, and dropped with the answer: it is never
-learned from, never written anywhere, never logged and never sent; nothing is added to the table above. Your learned words
-and your own words are only read, so that they are not marked as typos. In password and incognito fields (and with Kaon's
-incognito switch on) the spell checker answers nothing at all; that is known while Kaon is your keyboard, because Android
-does not tell a spell checker what kind of field a text is in. It does not run before the first unlock after a restart (it
-is not direct boot aware). Details: [SPELLCHECK.md](SPELLCHECK.md).
+learned from, never written anywhere, never logged and never sent; nothing is added to the table above.
+
+Any app may ask a spell checker about any word, without a permission, so the spell checker gives away nothing you taught
+Kaon. Its suggestions come only from the dictionaries shipped with Kaon: never your learned words, never your own words,
+never your taught corrections or typing habits, whatever the settings. By default your learned words and own words are
+underlined like any other word the dictionary does not have, and the spell checker does not touch them at all.
+**Spell checker: accept my learned words** (Settings, Privacy, off by default) stops underlining them; with it on, an app
+using the spell checker could tell whether a word is one you've taught Kaon, and your learned words are still never offered
+as suggestions. Even then the spell checker reads nothing from disk for it: it looks only at the learned words Kaon's keyboard
+already has in memory, and at your own words.
+
+In password and incognito fields (and with Kaon's incognito switch on, also when you turn it on in the middle of a field) the
+spell checker answers nothing at all, but only while Kaon is your active keyboard: Android does not tell a spell checker what
+kind of field a text is in, so Kaon's keyboard tells it. That note is one value for the whole app, follows the field the
+keyboard was last in, and starts open again when Kaon restarts, until the keyboard is next in a field. The spell checker does
+not run before the first unlock after a restart (it is not direct boot aware). Details: [SPELLCHECK.md](SPELLCHECK.md).
 
 ## Seeing and deleting it
 

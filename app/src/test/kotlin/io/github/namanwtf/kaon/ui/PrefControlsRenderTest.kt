@@ -229,6 +229,27 @@ class PrefControlsRenderTest {
         }
     }
 
+    /** "Spell checker: accept my learned words": off at first on the Privacy screen, and a click stores it. */
+    @Test
+    fun theSpellCheckerLearnedWordsSwitchIsOffAtFirstAndAClickStoresIt() {
+        prefs.resetAll()
+        assertTrue(PREF_CONTROLS.any { it.key == KaonPrefs.Keys.SPELL_ACCEPT_LEARNED && it.route == Route.PRIVACY })
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.PRIVACY, rememberPrefsModel(prefs)) } }
+        val label = context.getString(io.github.namanwtf.kaon.R.string.ui_spell_accept_learned)
+        val row = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(label)
+        rule.onNode(row).performScrollTo().assertIsOff().assertIsEnabled()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.spellAcceptLearned, "the click is stored")
+        rule.onNode(row).assertIsOn()
+        rule.onNode(row).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.spellAcceptLearned)
+        rule.onAllNodesWithText(context.getString(io.github.namanwtf.kaon.R.string.ui_spell_accept_learned_summary), substring = true).fetchSemanticsNodes().let {
+            assertTrue(it.isNotEmpty(), "the help text is shown")
+        }
+    }
+
     /** "Show numbers on the top row": off at first, a click stores it, and dimmed (not hidden) while the number row is on. */
     @Test
     fun theTopRowNumbersSwitchIsOffAtFirstAndDimmedWhileTheNumberRowIsOn() {

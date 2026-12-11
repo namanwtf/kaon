@@ -465,6 +465,14 @@ class KaonPrefs(private val prefs: SharedPreferences) {
          */
         const val WORK_BEFORE_UNLOCK = "work_before_unlock"
 
+        /**
+         * Boolean (after 0.1.29). "Spell checker: accept my learned words" (Settings, Privacy): when Kaon is Android's spell
+         * checker, the words the keyboard learned and the user's own words are not underlined. Off by default: any app may ask
+         * a spell checker about a word, so with it on an app could tell whether a word is one the user taught Kaon. Learned
+         * words are never offered as spell checker suggestions, on or off (docs/SPELLCHECK.md).
+         */
+        const val SPELL_ACCEPT_LEARNED = "spell_accept_learned"
+
         val ALL = listOf(
             HAPTICS, VIBRATION_STRENGTH, SOUND, SOUND_VOLUME, KEY_PREVIEW, NUMBER_ROW, THEME_MODE, DYNAMIC_COLOR,
             AMOLED_BLACK, KEY_HEIGHT_PERCENT, ONE_HANDED, ONE_HANDED_SIDE, BIG_SCREEN_WIDTH, AUTO_CAPITALISE, AUTO_CORRECT, CAREFUL_CORRECTION, SUGGESTIONS,
@@ -497,6 +505,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
             TOP_ROW_NUMBER_HINTS,
             FLOATING_KEYBOARD, FLOATING_PLACE,
             WORK_BEFORE_UNLOCK,
+            SPELL_ACCEPT_LEARNED,
         )
     }
 
@@ -670,6 +679,9 @@ class KaonPrefs(private val prefs: SharedPreferences) {
         const val KAOMOJI_TAB = true
 
         const val WORK_BEFORE_UNLOCK = true
+
+        /** Off: apps using the spell checker cannot tell which words the user taught Kaon. */
+        const val SPELL_ACCEPT_LEARNED = false
     }
 
     /** Called with the key that changed (or null when everything was cleared). */
@@ -1063,6 +1075,11 @@ class KaonPrefs(private val prefs: SharedPreferences) {
     var workBeforeUnlock: Boolean
         get() = prefs.getBoolean(Keys.WORK_BEFORE_UNLOCK, Defaults.WORK_BEFORE_UNLOCK)
         set(v) = put(Keys.WORK_BEFORE_UNLOCK, v)
+
+    /** "Spell checker: accept my learned words" ([Keys.SPELL_ACCEPT_LEARNED]). */
+    var spellAcceptLearned: Boolean
+        get() = prefs.getBoolean(Keys.SPELL_ACCEPT_LEARNED, Defaults.SPELL_ACCEPT_LEARNED)
+        set(v) = put(Keys.SPELL_ACCEPT_LEARNED, v)
 
     /**
      * Brings what an older version stored up to date, once (the keyboard and the settings call it when they start; the

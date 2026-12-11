@@ -127,8 +127,10 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   settings, as Android's Settings app does, opens a session through `TextServicesManager` and checks Android's own answers: a
   typo with suggestions at its place in the sentence, known words, a link left alone, a recommended correction; it times the
   first and later answers (tag `KaonSpellCheck`, printed by the job) and puts the device's settings back. JVM tests:
-  `SpellTextTest`, `KaonSpellCheckerTest` (the real dictionaries and the real session class), `SpellCheckGateServiceTest`
-  (the real keyboard service tells the spell checker about incognito and password fields).
+  `SpellTextTest`, `KaonSpellCheckerTest` (the real dictionaries and the real session class; learned words, own words and
+  taught corrections never suggested, and known only with their setting on; six languages in turn within the dictionary
+  cap), `SpellCheckGateServiceTest` (the real keyboard service tells the spell checker about incognito and password fields,
+  and about the incognito switch changed in the middle of a field). The device test needs Android 12 (`@SdkSuppress`).
 
 ## The minified build (first run)
 

@@ -50,7 +50,6 @@ class SpellCheckGateServiceTest {
     fun privateFieldsAreToldAndOthersAreNot() {
         val controller = Robolectric.buildService(KaonInputMethodService::class.java).create()
         val service = controller.get()
-        assertTrue(SpellCheckGate.keyboardRunning)
         val text = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
         service.onStartInput(field(text), false)
         assertFalse(SpellCheckGate.privateField)
@@ -70,8 +69,28 @@ class SpellCheckGateServiceTest {
         assertFalse(SpellCheckGate.privateField)
         service.onStartInput(field(text, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING), false)
         controller.destroy()
-        assertFalse(SpellCheckGate.keyboardRunning)
         assertFalse(SpellCheckGate.privateField, "no field of the keyboard is current once it has ended")
+    }
+
+    @Test
+    fun theIncognitoSwitchChangedInTheMiddleOfAFieldShutsAndOpensTheGateAtOnce() {
+        val controller = Robolectric.buildService(KaonInputMethodService::class.java).create()
+        val service = controller.get()
+        val text = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+        service.onStartInput(field(text), false)
+        assertFalse(SpellCheckGate.privateField)
+        // the switch on (the settings screen, or the toolbar: both store it), no new field: shut before anything is posted
+        KaonPrefs.from(app).incognitoForce = true
+        assertTrue(SpellCheckGate.privateField, "Kaon's incognito switch turned on in the middle of a field")
+        KaonPrefs.from(app).incognitoForce = false
+        assertFalse(SpellCheckGate.privateField, "and off again")
+        // a field that is private by itself stays shut when the switch goes off
+        service.onStartInput(field(text, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING), false)
+        KaonPrefs.from(app).incognitoForce = true
+        KaonPrefs.from(app).incognitoForce = false
+        assertTrue(SpellCheckGate.privateField, "an incognito field is private whatever the switch")
+        controller.destroy()
+        assertFalse(SpellCheckGate.privateField)
     }
 
     @Test

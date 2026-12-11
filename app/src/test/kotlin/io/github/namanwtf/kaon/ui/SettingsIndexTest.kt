@@ -182,6 +182,14 @@ class SettingsSearchScenarioTest {
     }
 
     @Test
+    fun spellCheckerFindsTheLearnedWordsSwitch() {
+        for (q in listOf("spell checker", "spell check", "red underline")) {
+            assertEquals("privacy.spell_accept_learned", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
+        }
+        assertTrue(index().search("learned words").any { it.item.id == "privacy.spell_accept_learned" }, titles("learned words").toString())
+    }
+
+    @Test
     fun itsOrItsFindsTheItsBySentenceSwitch() {
         for (q in listOf("its or it's", "pick its", "possessive", "its it's", "it's or its")) {
             assertEquals("typing.its_by_sentence", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
