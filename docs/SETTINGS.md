@@ -160,7 +160,8 @@ against reality:
 
 - the permissions of the merged manifest equal `BackgroundFacts.permissions` (and the manifest file says the same);
 - every service, receiver, provider and activity Android knows about is in `BackgroundFacts.components` and the other way round;
-  the keyboard service needs `BIND_INPUT_METHOD`; the start-up provider runs only the profile installer; the speed-up receiver
+  the keyboard service needs `BIND_INPUT_METHOD`; the spell checker service (docs/SPELLCHECK.md) needs `BIND_TEXT_SERVICE` and is not
+  direct boot aware; the start-up provider runs only the profile installer; the speed-up receiver
   needs `DUMP` and listens for nothing at boot; `allowBackup` is off;
 - the hosts shown equal the updater's `HostPolicy.GITHUB`;
 - no shipped source (comments removed; the removal knows strings, so a string like `"*/*"` does not hide the lines after it) matches the patterns behind each "Kaon does not ..." sentence (alarms and jobs, wake locks,

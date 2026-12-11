@@ -106,6 +106,12 @@ shortcuts come before your learned corrections and the chat shorthand ([docs/AUT
 kept encrypted, included in **Export learned words**, never used in password fields, and they work in incognito fields
 without learning anything.
 
+**Spell checker for other apps**: choose Kaon in Android's settings (System, Languages and input, Spell checker) and apps
+that underline misspelled words use Kaon's dictionaries, your learned and own words and its auto-correct engine for the
+underlines and their suggestions, offline, in the languages you switched on. It learns and keeps nothing of what it checks,
+answers nothing in password and incognito fields, and lets go of its memory a minute after the last check
+([docs/SPELLCHECK.md](docs/SPELLCHECK.md)).
+
 **Autofill on the bar** (Settings, Typing; Android 11 and later; on by default): the logins, addresses and codes your
 autofill service offers show as chips on the suggestion bar, in the keyboard's colours. They come only where the field calls
 for them: at once in a login or personal-details field (a password, email, phone, address, name, web address, a code, or a
@@ -343,6 +349,7 @@ Why Kaon is built the way it is, decision by decision: [docs/DECISIONS.md](docs/
 | [docs/GESTURES.md](docs/GESTURES.md) | Every gesture, its switches and the rules that tell them apart |
 | [docs/LEARNING_STYLE.md](docs/LEARNING_STYLE.md) | Learn how you type and learn names and places: what is learned, from what, and how it is measured |
 | [docs/MULTILANGUAGE.md](docs/MULTILANGUAGE.md) | Typing in more than one language: the plan and the first step that is built |
+| [docs/SPELLCHECK.md](docs/SPELLCHECK.md) | Kaon as Android's spell checker: underlines and suggestions in other apps, languages, privacy, memory |
 | [docs/SETTINGS.md](docs/SETTINGS.md) | For contributors: the settings registry, search and the background page |
 | [docs/PRIVACY.md](docs/PRIVACY.md) | What Kaon keeps, how it is encrypted, what that protects against, and how to see and delete it |
 | [docs/STATS.md](docs/STATS.md) | Typing stats: what is counted, what is not, and what it costs |

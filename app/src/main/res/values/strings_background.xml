@@ -28,6 +28,8 @@
     <string name="ui_bg_runs_intro">These are all the parts of Kaon that Android knows about.</string>
     <string name="ui_bg_c_keyboard">The keyboard</string>
     <string name="ui_bg_c_keyboard_what">A service that Android starts when a text field needs the keyboard you chose, also on the lock screen before the first unlock after a restart. With Work before first unlock after a restart off (Privacy) it still starts then, reads only that switch and hands the field to another keyboard you have turned on; if Kaon is your only keyboard it stays with its plain defaults. It has no alarms, jobs or background timers; the only timers are short ones while you type. It does not check anything on its own. Started before that first unlock, it waits for the unlock to read your settings and words; only Android can tell it.</string>
+    <string name="ui_bg_c_spellcheck">The spell checker</string>
+    <string name="ui_bg_c_spellcheck_what">A service that Android starts only when you chose Kaon as the spell checker (Android\'s settings, Languages and input) and an app checks the spelling of a text field, never before the first unlock after a restart. It looks at the words it is sent, in memory, with Kaon\'s dictionaries and your learned words, and answers which look misspelled; it learns, keeps and logs nothing of them, and answers nothing in password and incognito fields. A minute after the last check it lets go of the words it read; that one timer is all it runs.</string>
     <string name="ui_bg_c_settings">The settings</string>
     <string name="ui_bg_c_settings_what">The screens you are looking at. They run only while they are open.</string>
     <string name="ui_bg_c_voice_setup">Voice typing setup</string>

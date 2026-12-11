@@ -123,6 +123,12 @@ The suite compiles without a device: `./gradlew :app:assembleDebugAndroidTest`.
   preference the keyboard reads. The screen texts are looked up by string resource name (`ui_home_tagline`,
   `ui_nav_gestures`, `ui_gestures_title`, `ui_g_flick`); a missing string or node fails the test. Each switch row is one
   toggleable node whose merged text holds its title and summary, which is what the test matches.
+* `SpellCheckerDeviceTest`: Kaon as Android's spell checker ([SPELLCHECK.md](SPELLCHECK.md)). It selects Kaon in the secure
+  settings, as Android's Settings app does, opens a session through `TextServicesManager` and checks Android's own answers: a
+  typo with suggestions at its place in the sentence, known words, a link left alone, a recommended correction; it times the
+  first and later answers (tag `KaonSpellCheck`, printed by the job) and puts the device's settings back. JVM tests:
+  `SpellTextTest`, `KaonSpellCheckerTest` (the real dictionaries and the real session class), `SpellCheckGateServiceTest`
+  (the real keyboard service tells the spell checker about incognito and password fields).
 
 ## The minified build (first run)
 

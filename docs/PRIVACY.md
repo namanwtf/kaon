@@ -325,6 +325,16 @@ recent emoji, not the language of each app, not the theme photo. A restore check
 not a Kaon settings file, and asks before it changes anything. A file that leaves out **Never learn**, a **Learn** switch or
 **Show recently copied text** never turns them back on; see [SETTINGS.md](SETTINGS.md).
 
+## Kaon as Android's spell checker
+
+If you choose Kaon as Android's spell checker (Settings, System, Languages and input, Spell checker), other apps send it the
+text of their fields to check. That text is looked at word by word, in memory, and dropped with the answer: it is never
+learned from, never written anywhere, never logged and never sent; nothing is added to the table above. Your learned words
+and your own words are only read, so that they are not marked as typos. In password and incognito fields (and with Kaon's
+incognito switch on) the spell checker answers nothing at all; that is known while Kaon is your keyboard, because Android
+does not tell a spell checker what kind of field a text is in. It does not run before the first unlock after a restart (it
+is not direct boot aware). Details: [SPELLCHECK.md](SPELLCHECK.md).
+
 ## Seeing and deleting it
 
 Settings, Privacy, **See what Kaon has learned** lists the words (names and places apart from other words, your own

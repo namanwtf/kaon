@@ -268,6 +268,38 @@ class KeyboardPolicy(unittest.TestCase):
         self.assertTrue(self.problems(keyboard_tree(extra=extra)))
         self.assertEqual([], self.problems(keyboard_tree(extra=extra), debug=True))
 
+    SPELL = """          E: service (line=50)
+            A: {ns}name(0x01010003)="io.github.namanwtf.kaon.spell.KaonSpellCheckerService" (Raw: "x")
+            A: {ns}exported(0x01010010)=true
+{permission}              E: intent-filter (line=55)
+                  E: action (line=56)
+                    A: {ns}name(0x01010003)="android.service.textservice.SpellCheckerService" (Raw: "x")
+"""
+
+    def spell(self, permission="android.permission.BIND_TEXT_SERVICE", extra=""):
+        line = f'            A: {NS}permission(0x01010006)="{permission}" (Raw: "{permission}")\n' if permission else ""
+        return self.SPELL.format(ns=NS, permission=line + extra)
+
+    def test_the_spell_checker_is_allowed_and_not_required(self):
+        self.assertEqual([], self.problems(keyboard_tree(extra=self.spell())))
+        self.assertEqual([], self.problems(keyboard_tree()))
+
+    def test_the_spell_checker_must_be_bound_by_android_only(self):
+        for permission in (None, "android.permission.BIND_INPUT_METHOD"):
+            problems = self.problems(keyboard_tree(extra=self.spell(permission)))
+            self.assertEqual(1, len(problems), (permission, problems))
+            self.assertIn("BIND_TEXT_SERVICE", problems[0])
+
+    def test_the_spell_checker_may_not_run_before_the_first_unlock(self):
+        tree = keyboard_tree(extra=self.spell(extra=self.DIRECT_BOOT.replace("        A:", "            A:")))
+        problems = pc.direct_boot_problems(pc.parse_components(tree), pc.parse_application(tree)[0])
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("KaonSpellCheckerService", problems[0])
+
+    def test_the_spell_checker_does_not_stand_in_for_the_keyboard(self):
+        problems = self.problems(keyboard_tree(drop=("service",), extra=self.spell()))
+        self.assertTrue(any("missing" in p and "KaonInputMethodService" in p for p in problems), problems)
+
     DIRECT_BOOT = f"        A: {NS}directBootAware(0x01010505)=true\n"
 
     def test_only_the_keyboard_service_may_run_before_the_first_unlock(self):

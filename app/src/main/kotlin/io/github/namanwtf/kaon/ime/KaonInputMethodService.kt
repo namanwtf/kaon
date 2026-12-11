@@ -247,6 +247,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         super.onCreate()
         mainHandler = Handler(Looper.getMainLooper())
         build()
+        io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = true) // the spell checker leaves the learned words to it
     }
 
     /**
@@ -383,6 +384,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     override fun onDestroy() {
         destroyed = true
+        io.github.namanwtf.kaon.spell.SpellCheckGate.keyboard(running = false)
         teardown()
         super.onDestroy()
     }
@@ -624,6 +626,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // unlocked since the keyboard was built for before the unlock (the broadcast not seen yet): the full keyboard now
         if (unlockedMeanwhile()) becomeUnlocked(restart = false)
         // ("Work before first unlock" off: the hand-over waits for the keyboard to be shown, see onStartInputView)
+        // the spell checker answers nothing for a field where nothing may be learned (incognito, password, the incognito switch)
+        io.github.namanwtf.kaon.spell.SpellCheckGate.fieldStarted(orElse(true) { InputProfile.from(attribute).incognito || prefs.incognitoForce })
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {

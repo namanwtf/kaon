@@ -1,0 +1,84 @@
+package io.github.namanwtf.kaon.spell
+
+import io.github.namanwtf.kaon.ime.KdicDictionaries
+
+/**
+ * Which of Kaon's dictionaries check a word: from the language Android asks for (the spell checker language chosen in
+ * Android's settings, or the system language) and the languages switched on in Kaon. Pure Kotlin.
+ */
+object SpellLanguages {
+    /** How many other languages of the same alphabet count a word as known, as when typing ([KdicDictionaries.MAX_MIX]). */
+    const val MAX_OTHERS = KdicDictionaries.MAX_MIX
+
+    /**
+     * The dictionary language of the locale Android hands the spell checker ("en_US" -> "en", "iw_IL" -> "he", "nb_NO" ->
+     * "nb"), or null for none. Hinglish arrives as the subtype's locale "hi_ZZ", or as "hi-Latn" / "hi_IN_#Latn" (Hindi in
+     * Latin letters): all give "hi-latn", Hindi in Devanagari stays "hi".
+     */
+    fun ofLocale(locale: String?): String? {
+        val s = locale?.trim().orEmpty()
+        if (s.isEmpty()) return null
+        val parts = s.split('_', '-')
+        val lang = parts[0].lowercase()
+        if (!lang.all { it in 'a'..'z' } || lang.length !in 2..3) return null
+        val rest = parts.drop(1).filter { it.isNotEmpty() }.map { it.removePrefix("#").lowercase() }
+        val latin = "latn" in rest || (lang == "hi" && "zz" in rest)
+        val base = KdicDictionaries.languageOf(lang)
+        return if (latin && KdicDictionaries.scriptOf(base) != LATIN) "$base-latn" else base
+    }
+
+    /**
+     * The alphabet a word is written in, as [KdicDictionaries.scriptOf] names them ("latn", "cyrl", "grek", "hebr", "arab",
+     * "deva"), from its first letter; null for any other alphabet (the word is then not checked: Kaon has no dictionary for it).
+     */
+    fun scriptOfWord(word: String): String? {
+        for (c in word) {
+            if (!c.isLetter()) continue
+            return when (Character.UnicodeScript.of(c.code)) {
+                Character.UnicodeScript.LATIN -> LATIN
+                Character.UnicodeScript.CYRILLIC -> "cyrl"
+                Character.UnicodeScript.GREEK -> "grek"
+                Character.UnicodeScript.HEBREW -> "hebr"
+                Character.UnicodeScript.ARABIC -> "arab"
+                Character.UnicodeScript.DEVANAGARI -> "deva"
+                else -> null
+            }
+        }
+        return null
+    }
+
+    /** The dictionaries that check a word: [main] is searched for suggestions, [others] only make a word known. */
+    data class Plan(val main: String, val others: List<String>)
+
+    /**
+     * The dictionaries for a word in [script], in a text Android asks about in [session] (a dictionary language from
+     * [ofLocale], or null when it gives none), with the user's [enabled] languages (dictionary languages that have a dictionary,
+     * in the user's order). Null: the word is not checked.
+     *
+     *  - A word in the session language's alphabet is checked in the session language, if it is switched on in Kaon. A
+     *    language that is not switched on is not checked at all: Kaon's dictionaries say nothing about a language the user does
+     *    not type in, and German checked with English words would be red all over.
+     *  - A word in another alphabet (a Russian word in an English text), or any word when there is no session language, is
+     *    checked in the first switched-on language of its alphabet; none: not checked.
+     *  - The other switched-on languages of the same alphabet (at most [MAX_OTHERS]) count a word as known, as when typing in
+     *    two languages: a Hinglish word in an English text is not a typo.
+     */
+    fun plan(session: String?, script: String, enabled: List<String>): Plan? {
+        val main = if (session != null && KdicDictionaries.scriptOf(session) == script) {
+            session.takeIf { it in enabled } ?: return null
+        } else {
+            enabled.firstOrNull { KdicDictionaries.scriptOf(it) == script } ?: return null
+        }
+        val others = enabled.filter { it != main && KdicDictionaries.scriptOf(it) == script }.take(MAX_OTHERS)
+        return Plan(main, others)
+    }
+
+    /**
+     * The user's switched-on languages as dictionary languages, in their order, each once, only those with a dictionary
+     * ([available]): `en_qwerty, en_dvorak, hi_latn_qwerty` -> `en, hi-latn`.
+     */
+    fun enabledLanguages(layouts: List<String>, available: (String) -> Boolean): List<String> =
+        layouts.map { KdicDictionaries.languageOf(it) }.distinct().filter(available)
+
+    private const val LATIN = "latn"
+}

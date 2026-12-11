@@ -95,8 +95,17 @@ class BackgroundFactsTest {
 
     @Test
     fun theKeyboardServiceIsGuardedByTheSystemsInputMethodPermission() {
-        val service = info(PackageManager.GET_SERVICES).services!!.single()
+        val service = info(PackageManager.GET_SERVICES).services!!.single { it.name.endsWith(".ime.KaonInputMethodService") }
         assertEquals("android.permission.BIND_INPUT_METHOD", service.permission, "only Android may bind the keyboard")
+    }
+
+    @Test
+    fun theSpellCheckerIsBoundOnlyByAndroidAndNeverBeforeTheFirstUnlock() {
+        val services = info(PackageManager.GET_SERVICES).services!!
+        assertEquals(2, services.size, "the keyboard and the spell checker, nothing else")
+        val spell = services.single { it.name.endsWith(".spell.KaonSpellCheckerService") }
+        assertEquals("android.permission.BIND_TEXT_SERVICE", spell.permission, "only Android may bind the spell checker")
+        assertTrue(!spell.directBootAware, "the page says the spell checker never runs before the first unlock")
     }
 
     @Test
