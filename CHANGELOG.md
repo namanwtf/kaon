@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.1.30
+
+Kaon can now be Android's spell checker. Everything that worked in 0.1.29 still works, the keyboard itself is unchanged,
+and nothing is sent anywhere. As before, nothing here has been tried on a real phone yet; it is checked by unit tests, by
+the emulators in CI, and by typing tests on a computer.
+
+### New
+
+- **Kaon as the phone's spell checker.** Apps that underline misspelt words (messages, mail, notes and others) can use
+  Kaon's dictionaries and typo model. Choose it in Android's settings: System › Languages & input › Spell checker (the
+  exact place differs between phones). Nothing changes until you do.
+  - It knows the languages you switched on in Kaon, 33 in all, Hinglish included. It skips links, email addresses,
+    numbers, @names, #tags, words in capitals and mixed case like "iPhone".
+  - Suggestions come only from the dictionaries inside the app. Words Kaon learned from you, your own words and your
+    corrections are never shown to other apps.
+  - What apps send it to check is never learned, stored or logged. In password fields and with incognito on it answers
+    nothing, as long as Kaon is your keyboard.
+  - It loads its dictionaries only when first asked, shares the keyboard's where it can, and lets them go after a minute
+    without use. On the emulator: about 20 ms for the first answer, 5 to 8 ms after that.
+
+### New settings
+
+- Privacy › "Spell checker: accept my learned words" (off). Off: words you taught Kaon are underlined in other apps like
+  any unknown word, and the spell checker doesn't look at them. On: they are not underlined, but are still never
+  suggested; apps using the spell checker could then tell whether a word is one you taught Kaon.
+
+### Fixed
+
+- Two of the automatic checks could fail by chance on a slow test machine (a swipe test, and the emulator's lock screen
+  sometimes showing no keyboard until its password box is tapped). The keyboard itself is unchanged.
+
 ## 0.1.29
 
 "its" and "it's" are picked by the sentence. Everything that worked in 0.1.28 still works, the change has a switch, and
