@@ -233,6 +233,8 @@ dependencies {
     implementation(project(":voicecleanup"))
     implementation(project(":voiceclient")) // the client of the older Kaon Voice add-on: no permissions, only <queries> for it
     implementation(project(":voiceengine")) // voice typing built in: whisper.cpp (JNI), voice detector, microphone, session
+    implementation(project(":translate"))       // offline translation: model catalog and pins, model store, text preparation
+    implementation(project(":translateengine")) // and its engine, Bergamot (JNI), run in the app's own :translate process
     implementation(project(":updater"))     // the user-tapped update check: the only network code (reached from the settings screens only)
 
     implementation("androidx.core:core-ktx:1.19.1")

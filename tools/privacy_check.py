@@ -94,8 +94,10 @@ KEYBOARD_IME = ".ime.KaonInputMethodService"
 # and it is never direct boot aware.
 KEYBOARD_SPELL_CHECKER = ".spell.KaonSpellCheckerService"
 SPELL_CHECKER_PERMISSION = "android.permission.BIND_TEXT_SERVICE"
+# Offline translation's engine (docs/TRANSLATE.md): a bound service in its own process, allowed, not required, never exported.
+KEYBOARD_TRANSLATION = ".translation.TranslationService"
 KEYBOARD_COMPONENTS = {
-    "service": (KEYBOARD_IME, KEYBOARD_SPELL_CHECKER),
+    "service": (KEYBOARD_IME, KEYBOARD_SPELL_CHECKER, KEYBOARD_TRANSLATION),
     "activity": (".ui.SettingsActivity", ".ui.VoiceSetupActivity"),
     "provider": ("androidx.startup.InitializationProvider",),
     "receiver": ("androidx.profileinstaller.ProfileInstallReceiver",),
@@ -107,7 +109,7 @@ KEYBOARD_REQUIRED_COMPONENTS = {
     "activity": (".ui.SettingsActivity",),
 }
 # Components of the keyboard that only Kaon itself may start.
-KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity",)
+KEYBOARD_NOT_EXPORTED = (".ui.VoiceSetupActivity", KEYBOARD_TRANSLATION)
 # Added by the debug build only (--debug): the bare editor of the emulator tests, Compose's preview host and the
 # empty activity of ui-test-manifest.
 KEYBOARD_DEBUG_COMPONENTS = {

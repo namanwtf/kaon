@@ -99,6 +99,15 @@
             android:taskAffinity=""
             android:theme="@style/Theme.Kaon.Setup" />
 
+        <!-- Offline translation (docs/TRANSLATE.md): the engine runs in this service, in a process of its own (":translate"), so
+             that its memory (40 to 120 MB while models are open) is given back when the keyboard lets it go, and a native
+             crash ends only that process. Not exported: only Kaon's keyboard binds it, while its translation bar is used. It
+             never touches the network; the models are downloaded by Settings, Translation. -->
+        <service
+            android:name=".translation.TranslationService"
+            android:exported="false"
+            android:process=":translate" />
+
         <!-- androidx start-up runs the initializers its libraries declare at every process start. Two of them are
              not wanted: EmojiCompat can ask a system font provider for a downloadable emoji font (the keyboard
              never needs a downloadable font, and draws emoji with the system font), and ProcessLifecycle only exists to

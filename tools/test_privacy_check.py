@@ -268,6 +268,21 @@ class KeyboardPolicy(unittest.TestCase):
         self.assertTrue(self.problems(keyboard_tree(extra=extra)))
         self.assertEqual([], self.problems(keyboard_tree(extra=extra), debug=True))
 
+    TRANSLATION = """          E: service (line=70)
+            A: {ns}name(0x01010003)="io.github.namanwtf.kaon.translation.TranslationService" (Raw: "x")
+            A: {ns}exported(0x01010010)={exported}
+            A: {ns}process(0x01010011)=":translate" (Raw: ":translate")
+"""
+
+    def test_the_translation_service_is_allowed_only_when_not_exported(self):
+        self.assertEqual([], self.problems(keyboard_tree(extra=self.TRANSLATION.format(ns=NS, exported="false"))))
+        problems = self.problems(keyboard_tree(extra=self.TRANSLATION.format(ns=NS, exported="true")))
+        self.assertEqual(1, len(problems), problems)
+        self.assertIn("must not be exported", problems[0])
+        self.assertIn("TranslationService", problems[0])
+        # and a keyboard without translation still passes
+        self.assertEqual([], self.problems(keyboard_tree()))
+
     SPELL = """          E: service (line=50)
             A: {ns}name(0x01010003)="io.github.namanwtf.kaon.spell.KaonSpellCheckerService" (Raw: "x")
             A: {ns}exported(0x01010010)=true
