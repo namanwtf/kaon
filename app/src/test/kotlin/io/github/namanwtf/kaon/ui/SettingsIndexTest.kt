@@ -205,7 +205,7 @@ class SettingsSearchScenarioTest {
         for (q in listOf("we're or were", "then or than", "lose or loose", "affect or effect", "confused words")) {
             assertEquals("typing.pairs_by_sentence", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
         }
-        for (q in listOf("light grammar", "a or an", "should of", "alot", "doubled word")) {
+        for (q in listOf("light grammar", "an apple", "should of", "alot", "doubled word")) {
             assertEquals("typing.light_grammar", index().search(q).firstOrNull()?.item?.id, "$q: ${titles(q)}")
         }
         assertTrue(index().search("grammar").any { it.item.id == "typing.light_grammar" }, titles("grammar").toString())
