@@ -579,7 +579,11 @@ Each layout types at least 99.5 % of its dictionary's words (`AddedLanguageLayou
 reviewed by a native speaker. Swipe typing works on the Latin and Cyrillic layouts (an accented letter folds onto its base
 key, as in Polish). On the Georgian and Armenian layouts a swipe passes only the letter keys, so a word with a letter on shift
 (Georgian: ჭ ღ თ შ ჟ ძ ჩ, in 37 % of the dictionary's words) or on a long press (Armenian: է և թ փ ձ ժ, 27 %) has to be
-tapped.
+tapped. Kaon Bench (synthetic swipes of the 2 000 most frequent words that are a swipe, top 1 / top 3): Azerbaijani 96 / 99 %,
+Georgian 95 / 99 %, Armenian 95 / 98 %, Basque 94 / 99 %, Galician 93 / 99 %, Uzbek 92 / 98 %, Swahili 92 / 98 %,
+Croatian, Bosnian and Latin Serbian 90-91 / 97 %, Serbian Cyrillic 90 / 97 %, Welsh 89 / 98 %, Vietnamese 36 / 70 % (a swipe
+cannot tell the tones apart: ma, má, mà, mả, mã and mạ are one path). The Kaon Bench numbers of every language of 0.1.30 are
+unchanged.
 
 ### Not added
 

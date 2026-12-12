@@ -18,8 +18,15 @@ object BenchLayouts {
     /** The layout names that type letters (not symbols, numbers or the phone pad), sorted. */
     fun letterLayouts(): List<String> = dir.listFiles()!!.map { it.name.removeSuffix(".layout") }.filter { load(it) != null }.sorted()
 
-    /** The dictionary language of a layout name ("hi_latn_qwerty" is "hi-latn", "de_qwertz" is "de"). */
-    fun languageOf(name: String): String = if (name.startsWith("hi_latn")) "hi-latn" else name.substringBefore('_')
+    /**
+     * The dictionary language of a layout name ("hi_latn_qwerty" is "hi-latn", "de_qwertz" is "de"; Croatian, Bosnian and
+     * Serbian in Latin letters type with the Serbo-Croatian "sh", as in the app's KdicDictionaries.languageOf).
+     */
+    fun languageOf(name: String): String = when {
+        name.startsWith("hi_latn") -> "hi-latn"
+        name.startsWith("sr_latn") -> "sh"
+        else -> name.substringBefore('_').let { if (it == "hr" || it == "bs") "sh" else it }
+    }
 
     fun load(name: String, w: Float = 1080f, h: Float = 480f): SwipeLayout? {
         val f = File(dir, "$name.layout")
