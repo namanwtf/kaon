@@ -134,6 +134,26 @@ class KdicFormatTest {
         "fa" to listOf("و", "در", "که", "سلام", "ممنون", "این", "من"),
         "ms" to listOf("yang", "dan", "terima", "kasih", "tidak", "selamat", "saya"),
         "fil" to listOf("ang", "sa", "mga", "salamat", "hindi", "ako", "kumusta"),
+        "bn" to listOf("এবং", "আমি", "না", "ধন্যবাদ", "কি", "করে", "তুমি"),
+        "mr" to listOf("आणि", "आहे", "नाही", "मी", "धन्यवाद", "काय", "होते"),
+        "ta" to listOf("ஒரு", "மற்றும்", "இல்லை", "நன்றி", "நான்", "என்ன", "அவர்"),
+        "te" to listOf("ఒక", "మరియు", "లేదు", "ధన్యవాదాలు", "నేను", "ఏమి", "అతను"),
+        "gu" to listOf("અને", "છે", "નથી", "આભાર", "હું", "શું", "તે"),
+        "kn" to listOf("ಮತ್ತು", "ಒಂದು", "ಇಲ್ಲ", "ಧನ್ಯವಾದ", "ನಾನು", "ಏನು", "ಅವರು"),
+        "ml" to listOf("ഒരു", "എന്ന", "ഇല്ല", "നന്ദി", "ഞാൻ", "എന്ത്", "അവൻ"),
+        "pa" to listOf("ਅਤੇ", "ਹੈ", "ਨਹੀਂ", "ਧੰਨਵਾਦ", "ਮੈਂ", "ਕੀ", "ਦੇ"),
+        "ur" to listOf("اور", "ہے", "نہیں", "شکریہ", "میں", "کیا", "کے"),
+        "vi" to listOf("không", "người", "và", "của", "được", "việt", "những"),
+        "sh" to listOf("hvala", "i", "je", "što", "nije", "beograd", "hrvatska"),
+        "sr" to listOf("хвала", "и", "је", "што", "није", "београд", "србија"),
+        "az" to listOf("və", "bu", "azərbaycan", "salam", "çox", "üçün", "ilə"),
+        "cy" to listOf("diolch", "yn", "mae", "cymru", "ddim", "gyda", "chi"),
+        "eu" to listOf("eta", "da", "euskara", "ez", "bat", "eskerrak", "baina"),
+        "gl" to listOf("grazas", "que", "non", "galicia", "unha", "moito", "pero"),
+        "sw" to listOf("asante", "na", "ya", "kwa", "tanzania", "ni", "wa"),
+        "uz" to listOf("rahmat", "va", "bu", "o'zbekiston", "bilan", "uchun", "men"),
+        "ka" to listOf("და", "არ", "გამარჯობა", "საქართველო", "ქართული", "რომ", "თბილისი"),
+        "hy" to listOf("և", "այս", "շնորհակալություն", "հայաստանի", "որ", "եմ", "չի"),
     )
 
     @Test fun everyShippedDictionaryLoadsAndHasItsCommonWords() {
@@ -142,7 +162,9 @@ class KdicFormatTest {
         for (lang in sampleWords.keys.filter { it in langs }) {
             val d = TestDicts.load(lang)
             assertEquals(lang, d.language)
-            assertTrue(d.wordCount in 20_000..75_000, "$lang has ${d.wordCount} words")
+            // Vietnamese writes a syllable per word (10 000 words); Swahili, Basque and Welsh have 15 000-20 000 (Common Voice)
+            val least = if (lang in setOf("vi", "sw", "eu", "cy")) 10_000 else 20_000
+            assertTrue(d.wordCount in least..75_000, "$lang has ${d.wordCount} words")
             val missing = sampleWords.getValue(lang).filter { !d.contains(it) }
             // at most one sample word may be absent (a language's own spelling of a rarer word), never a pattern
             assertTrue(missing.size <= 1, "$lang is missing $missing")
@@ -164,7 +186,10 @@ class KdicFormatTest {
             total += file.length()
         }
         assertEquals(manifest.size, TestDicts.languages().size)
-        assertTrue(total < 15_000_000, "assets are $total bytes")
+        // 13.4 MB for the 35 languages of 0.1.30, 3.2 MB more for the nine Indian languages after Hindi and 2.1 MB for the 11
+        // dictionaries of the next 12 languages; a dictionary is packaged only with a layout of its language
+        // (app/build.gradle.kts), and is read only when that layout is enabled
+        assertTrue(total < 22_000_000, "assets are $total bytes")
         assertTrue(File(TestDicts.dir, "en.kdic").length() < 1_500_000)
     }
 

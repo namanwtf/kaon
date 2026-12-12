@@ -139,6 +139,20 @@ class InputProfileTest {
 
 class TextUtilTest {
     @Test
+    fun aJoinerBetweenTwoLettersIsInTheWordOnlyWhenAsked() {
+        // as in 0.1.30: the joiner ends the word (and an emoji sequence or Hindi text is no different)
+        assertEquals("ষ", TextUtil.trailingWord("ক্\u200Cষ"))
+        assertEquals("ष", TextUtil.trailingWord("क्\u200Dष"))
+        // on the layouts added after 0.1.30
+        assertEquals("ক্\u200Cষ", TextUtil.trailingWord("ক্\u200Cষ", joiners = true))
+        assertEquals("ক্\u200Dষ", TextUtil.trailingWord("আমি ক্\u200Dষ", joiners = true))
+        assertEquals("", TextUtil.trailingWord("ক্\u200C", joiners = true))
+        assertEquals("ক", TextUtil.trailingWord("\uD83D\uDC69\u200Dক", joiners = true))
+        assertEquals("ক", TextUtil.trailingWord(" \u200Cক", joiners = true))
+        assertTrue(TextUtil.hasJoiner("ক্\u200Cষ") && !TextUtil.hasJoiner("ক্ষ"))
+    }
+
+    @Test
     fun trailingWordFindsTheWordAtTheCursor() {
         assertEquals("world", TextUtil.trailingWord("hello world"))
         assertEquals("", TextUtil.trailingWord("hello "))

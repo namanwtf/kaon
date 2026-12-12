@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Synonyms of the languages entries of the settings registry (ui/state/registry/): comma separated, lower case, one word or short phrase each. -->
 <resources>
-    <string name="ui_kw_languages">language, layout, layouts, keyboard language, globe, qwerty, azerty, qwertz, add language, switch language, multilingual, bilingual</string>
+    <string name="ui_kw_languages">language, layout, layouts, keyboard language, globe, qwerty, azerty, qwertz, add language, switch language, multilingual, bilingual, inscript, indian languages, bangla, marathi, tamil, telugu, gujarati, kannada, malayalam, punjabi, gurmukhi, urdu, vietnamese, croatian, bosnian, serbian, cyrillic, azerbaijani, uzbek, swahili, basque, galician, welsh, georgian, armenian</string>
     <string name="ui_kw_one_language_globe">globe key, language key, space bar name, language name, one layout, one language, single language</string>
     <string name="ui_kw_mix_languages">multilingual typing, mixed languages, code mixing, two languages, bilingual, hinglish, spanglish, no switching, several languages, languages at once</string>
-    <string name="ui_kw_translit_space">hindi, devanagari, transliteration, transliterate, hindi in english letters, roman hindi, latin to devanagari, type hindi phonetically, space converts, convert to hindi</string>
-    <string name="ui_kw_translit_swipe">hindi, devanagari, transliteration, swipe hindi, glide hindi, swipe in english letters, latin to devanagari, swipe converts</string>
+    <string name="ui_kw_translit_space">hindi, devanagari, transliteration, transliterate, hindi in english letters, roman hindi, latin to devanagari, type hindi phonetically, space converts, convert to hindi, bengali, bangla, marathi, tamil, telugu, gujarati, kannada, indian languages in english letters, native script</string>
+    <string name="ui_kw_translit_swipe">hindi, devanagari, transliteration, swipe hindi, glide hindi, swipe in english letters, latin to devanagari, swipe converts, bengali, bangla, marathi, tamil, telugu, gujarati, kannada</string>
 </resources>

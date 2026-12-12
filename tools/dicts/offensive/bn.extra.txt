@@ -1,0 +1,27 @@
+# Bengali, written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they are
+# accepted). Everyday words that are only sometimes used as an insult (শালা brother-in-law, কুত্তা dog, বাল hair) are not listed.
+চোদা
+চোদ
+চুদি
+চুদে
+চুদির
+চুদিরভাই
+চোদন
+চোদাচুদি
+বোকাচোদা
+মাদারচোদ
+বানচোদ
+খানকি
+খানকির
+মাগী
+মাগি
+মাগীর
+হারামি
+হারামজাদা
+হারামজাদি
+গাণ্ডু
+বাঁড়া
+ধোন
+গুদ
+ভোদা
+বেশ্যা

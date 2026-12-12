@@ -6,10 +6,14 @@ import java.io.InputStream
  * The table of "Hindi (Latin to Devanagari)": for every Latin spelling of a Hindi word, the Devanagari words written that way,
  * each with how often that word is written that way (on the dictionaries' scale, 32 x zipf, 1..255), best first. Built by
  * `tools/dicts/build_translit.py` into `assets/translit/hi.tsv` (format there; licence CC BY-SA 4.0, see dicts/NOTICE.txt).
+ * The other Indian languages' tables (`build_translit_indic.py`, `assets/translit/<lang>.tsv`) have the same format, with the
+ * words in their own script: every word of a table is in one 128-letter Unicode block (Devanagari U+0900, Bengali U+0980,
+ * Tamil U+0B80, ...), the block of its first word ([base]).
  *
  * Held compactly (about 0.9 MB for the 46 000 spellings): the spellings as one byte array of ASCII letters in sorted order, the
- * 24 000 Devanagari words once each, one byte per letter (the Devanagari block, U+0900..U+097F, less 0x900), and per spelling
- * its words as numbers. A lookup is a binary search; nothing is decoded but the words it returns. Immutable, thread safe.
+ * 24 000 Devanagari words once each, one byte per letter (the script's block, U+0900..U+097F for Devanagari, less its start), and
+ * per spelling its words as numbers. A lookup is a binary search; nothing is decoded but the words it returns. Immutable, thread
+ * safe.
  */
 class TranslitTable private constructor(
     private val keys: ByteArray,
@@ -21,6 +25,8 @@ class TranslitTable private constructor(
     private val candFreq: ByteArray,
     private val words: ByteArray,
     private val wordStart: IntArray,
+    /** The first code point of the Unicode block the words are in (0x900 for Devanagari). */
+    val base: Int = DEVANAGARI,
 ) {
     /** A Devanagari word and how often it is written with the spelling asked for (32 x zipf, 1..255). */
     data class Entry(val word: String, val frequency: Int)
@@ -35,7 +41,7 @@ class TranslitTable private constructor(
         val from = wordStart[id]
         val to = wordStart[id + 1]
         val ch = CharArray(to - from)
-        for (k in ch.indices) ch[k] = (BASE + (words[from + k].toInt() and 0xFF)).toChar()
+        for (k in ch.indices) ch[k] = (base + (words[from + k].toInt() and 0xFF)).toChar()
         return String(ch)
     }
 
@@ -127,7 +133,8 @@ class TranslitTable private constructor(
     }
 
     companion object {
-        private const val BASE = 0x900
+        private const val DEVANAGARI = 0x900
+        private const val BLOCK = 0x80
         const val MAX_SPELLING = 40
         const val DEFAULT_SCAN = 4000
 
@@ -146,6 +153,7 @@ class TranslitTable private constructor(
             val wordOut = java.io.ByteArrayOutputStream()
             val wordStart = IntList()
             var previous: String? = null
+            var base = -1
             var pos = 0
             while (pos < text.length) {
                 var end = text.indexOf('\n', pos)
@@ -167,10 +175,12 @@ class TranslitTable private constructor(
                     val w = fields[f].substring(0, sp)
                     val freq = fields[f].substring(sp + 1).toIntOrNull()
                     require(freq != null && freq in 1..255) { "bad frequency" }
-                    require(w.all { it.code in BASE..BASE + 0x7F }) { "not a Devanagari word" }
+                    require(w.isNotEmpty()) { "bad entry" }
+                    if (base < 0) base = w[0].code and (BLOCK - 1).inv()
+                    require(base in 0x900..0xD80 && w.all { it.code in base until base + BLOCK }) { "not a word of the table's script" }
                     val id = wordIds.getOrPut(w) {
                         wordStart.add(wordOut.size())
-                        for (ch in w) wordOut.write(ch.code - BASE)
+                        for (ch in w) wordOut.write(ch.code - base)
                         wordIds.size
                     }
                     require(id <= Char.MAX_VALUE.code) { "too many words" }
@@ -183,7 +193,10 @@ class TranslitTable private constructor(
             wordStart.add(wordOut.size())
             val cw = CharArray(candWord.length)
             candWord.getChars(0, candWord.length, cw, 0)
-            return TranslitTable(keyOut.toByteArray(), keyStart.toArray(), candStart.toArray(), cw, candFreq.toByteArray(), wordOut.toByteArray(), wordStart.toArray())
+            return TranslitTable(
+                keyOut.toByteArray(), keyStart.toArray(), candStart.toArray(), cw, candFreq.toByteArray(), wordOut.toByteArray(),
+                wordStart.toArray(), if (base < 0) DEVANAGARI else base,
+            )
         }
     }
 

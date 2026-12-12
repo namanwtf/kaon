@@ -503,7 +503,7 @@ class InputLogic(
             lastSwipe = null
             lastDictation = null
             val inWord = composing.isNotEmpty()
-            if (profile.composing && TextUtil.isWordText(text, inWord)) {
+            if (profile.composing && (TextUtil.isWordText(text, inWord) || inWord && TextUtil.isJoiner(text))) {
                 typeWordChar(ed, text)
             } else if (!profile.composing && TextUtil.isWordText(text, false)) {
                 wordTaps?.dropPending()
@@ -1032,7 +1032,10 @@ class InputLogic(
         if (ed.hasSelection()) return
         val after = ed.textAfter(1)
         if (after.isNotEmpty() && TextUtil.isWordCodePoint(Character.codePointAt(after, 0), false)) return
-        val word = TextUtil.trailingWord(ed.textBefore(WORD_LOOKBACK))
+        // on a layout added after 0.1.30 a joiner between two letters is inside the word (ক্‌ষ), on every other one as before
+        val joiners = languageId in AddedLayouts.AFTER_0_1_30
+        if (joiners && TextUtil.isJoiner(after.toString())) return
+        val word = TextUtil.trailingWord(ed.textBefore(WORD_LOOKBACK), joiners = joiners)
         if (word.isEmpty()) return
         // mark the word as composing where it stands: nothing is deleted and typed again, so the field keeps whatever it
         // attached to the text (spans, links) and sees no edit; where that is not possible, rewrite it
@@ -2108,7 +2111,9 @@ class InputLogic(
         var out = completion ?: typed
         val rejected = rejectedWord
         val rejectedAs = rejectedCorrection
-        if (allowCorrection && spaceChangesWords && profile.autoCorrect && typed != rejectedWord) {
+        // a word with a joiner (ক্‌ষ, only on the layouts added after 0.1.30) is spelled so on purpose: the dictionaries have
+        // no joiners, so a correction would only take it out
+        if (allowCorrection && spaceChangesWords && profile.autoCorrect && typed != rejectedWord && !TextUtil.hasJoiner(typed)) {
             // (an expansion goes in on a space only, above; a shortcut is never corrected into another word)
             val fix = candidates.firstOrNull { it.autoCorrect && it.kind != CandidateKind.SHORTCUT }
             // a lone "i" before a period is more likely the start of "i.e." than the pronoun at the end of a sentence, and before a
@@ -2120,7 +2125,7 @@ class InputLogic(
         replaceComposing()
         if (learns) listener.onWordFinished(typed, asTyped = out == typed, known = out == typed && provider.knowsWord(typed, languageId))
         ed.commitText(out)
-        val conversion = out != typed && Transliteration.isLayout(languageId) && Transliteration.isLatinWord(typed) && Transliteration.isDevanagari(out)
+        val conversion = out != typed && Transliteration.isLatinWord(typed) && Transliteration.language(languageId).let { it != null && Transliteration.isNative(out, it) }
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator, conversion = conversion) else null
         rejectedWord = null
         // a fragment of a word that is already in the text ("ing" after "work") is not a word of its own: nothing to learn

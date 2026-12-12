@@ -170,11 +170,11 @@
     <string name="ui_lang_last_cannot">At least one layout stays on.</string>
     <string name="ui_lang_mix">Type in several languages at once</string>
     <string name="ui_lang_mix_summary">Suggests and corrects the words of up to three of your languages in one sentence, without switching: each word in the language the sentence is in, and a word of one language is never changed into another\'s. For languages with the same letters; the space bar names them. Off types one language at a time.</string>
-    <string name="ui_translit_heading">Hindi (Latin → देवनागरी)</string>
-    <string name="ui_translit_space">Space writes the Devanagari word</string>
-    <string name="ui_translit_space_summary">On the layout Hindi (Latin → देवनागरी), typing kya and a space writes क्या. Backspace right after brings back what you typed, and the strip always offers it as typed. Off, the word stays in Latin letters and the Devanagari words are on the strip to tap.</string>
-    <string name="ui_translit_swipe">Swipes write Devanagari</string>
-    <string name="ui_translit_swipe_summary">On the layout Hindi (Latin → देवनागरी), a swiped word is written in Devanagari, with the Latin spelling on the strip to swap in. Off, swiped words stay in Latin letters.</string>
+    <string name="ui_translit_heading">Latin letters → Indian scripts</string>
+    <string name="ui_translit_space">Space writes the word in the script</string>
+    <string name="ui_translit_space_summary">On the layouts that type Latin letters and write an Indian script, such as Hindi (Latin → देवनागरी), typing kya and a space writes क्या. Backspace right after brings back what you typed, and the strip always offers it as typed. Off, the word stays in Latin letters and the words in the script are on the strip to tap.</string>
+    <string name="ui_translit_swipe">Swipes write the script</string>
+    <string name="ui_translit_swipe_summary">On the layouts that type Latin letters and write an Indian script, such as Hindi (Latin → देवनागरी), a swiped word is written in that script (Devanagari there), with the Latin spelling on the strip to swap in. Off, swiped words stay in Latin letters.</string>
     <string name="ui_lang_move_up">Move %1$s up</string>
     <string name="ui_lang_move_down">Move %1$s down</string>
     <string name="ui_lang_remove">Turn off %1$s</string>

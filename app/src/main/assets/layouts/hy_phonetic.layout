@@ -1,0 +1,12 @@
+# Հայերեն (Eastern Armenian, phonetic: each letter near the Latin key of its sound). The rarer letters are on a long press:
+# է և on ե, թ on տ, փ on պ, ձ on ծ, ժ on զ. EXPERIMENTAL: not reviewed by a native speaker.
+name: Հայերեն (experimental)
+locale: hy-AM
+script: armenian
+lettersLabel: ԱԲԳ
+letters: քոեռտըւիօպխծասդֆգհյկլշջրզղցվբնմչճ
+---
+ք[1] ո[2] ե[3էև] ռ[4] տ[5թ] ը[6] ւ[7] ի[8] օ[9] պ[0փ] խ ծ[ձ]
+ա ս դ ֆ գ հ յ կ լ շ ջ ր
+{shift}*1.5 զ[ժ] ղ ց վ բ ն մ չ ճ {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period:։}[.,՞՜՝?!:;'"-…] {enter}*1.5

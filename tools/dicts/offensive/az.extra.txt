@@ -1,0 +1,7 @@
+# Strong profanity of Azerbaijani, written for Kaon (CC0): these words are flagged offensive in az.kdic and so never suggested
+# unprompted (they still complete when typed). Everyday words that can be rude are not listed.
+amcıq
+qəhbə
+sikim
+sikdir
+götverən

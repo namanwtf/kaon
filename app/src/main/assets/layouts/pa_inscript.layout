@@ -1,0 +1,14 @@
+# ਪੰਜਾਬੀ (Punjabi, Gurmukhi InScript). Shift gives the second form of each key (written key^shifted); the nukta ਼ (shift of
+# ੱ) makes ਖ਼ ਗ਼ ਫ਼ after its letter. Long-press the top row for Gurmukhi digits. EXPERIMENTAL: not reviewed by a native speaker.
+# A long press of the virama gives the zero-width non-joiner and joiner (ZWNJ, ZWJ), which keep or change the joined form.
+name: ਪੰਜਾਬੀ (InScript, experimental)
+locale: pa-IN
+script: gurmukhi
+lettersLabel: ਕਖਗ
+digits: ੧੨੩੪੫੬੭੮੯੦
+letters: ੌੈਾੀੂਬਹਗਦਜਡੋੇ੍ਿੁਪਰਕਤਚਟੱਂਮਨਵਲਸਯ
+---
+ੌ^ਔ[੧] ੈ^ਐ[੨] ਾ^ਆ[੩] ੀ^ਈ[੪] ੂ^ਊ[੫] ਬ^ਭ[੬] ਹ^ਙ[੭] ਗ^ਘ[੮] ਦ^ਧ[੯] ਜ^ਝ[੦] ਡ^ਢ[ਞ]
+ੋ^ਓ ੇ^ਏ ੍^ਅ[‌‍] ਿ^ਇ ੁ^ਉ ਪ^ਫ ਰ^ੜ ਕ^ਖ ਤ^ਥ ਚ^ਛ ਟ^ਠ
+{shift}*1.5 ੱ^਼ ਂ^ੰ ਮ^ਣ ਨ^ੲ ਵ^ੳ ਲ^{ਲ਼} ਸ^{ਸ਼} ਯ^{ਜ਼} {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

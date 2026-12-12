@@ -1,0 +1,4 @@
+# Strong profanity of Uzbek, written for Kaon (CC0): these words are flagged offensive in uz.kdic and so never suggested
+# unprompted (they still complete when typed). Everyday words that can be rude are not listed.
+jalab
+qo'taq

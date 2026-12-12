@@ -64,7 +64,7 @@ class HinglishLanguageTest {
         val names = repo.languages().toMap()
         assertEquals("Hinglish", names[id])
         assertTrue(names.getValue("hi_inscript").startsWith("हिन्दी"))
-        assertEquals(35, names.size, "33 languages and layouts of before, Hinglish, and Hindi (Latin → देवनागरी)")
+        assertEquals(63, names.size, "33 languages and layouts of before, Hinglish, Hindi (Latin → देवनागरी), and after 0.1.30 nine Indian languages, six of their Latin-letters layouts and 13 layouts of 12 more languages")
         assertEquals("Hindi (Latin → देवनागरी)", names["hi_translit_qwerty"])
     }
 
@@ -118,7 +118,15 @@ class HinglishLanguageTest {
             val parts = it.name.split('_', '-')
             if (parts.size >= 2 && parts[1].equals("latn", ignoreCase = true)) "${parts[0].lowercase()}-latn" else it.name.substringBefore('_')
         }.toSet()
-        assertEquals(setOf("hi-latn"), packaged.filter { it.endsWith("-latn") }.toSet(), "the one Latin-script layout of today")
+        // Hinglish and Serbian in Latin letters (sr_latn_qwertz, which types with the Serbo-Croatian "sh" of Croatian and Bosnian)
+        assertEquals(setOf("hi-latn", "sr-latn"), packaged.filter { it.endsWith("-latn") }.toSet(), "the Latin-script layouts of today")
+        assertEquals("sh", KdicDictionaries.languageOf("sr_latn_qwertz"))
+        assertEquals("sr", KdicDictionaries.languageOf("sr_cyrillic"))
+        // the aliases of the packaging rule are those of the code
+        val aliases = Regex("val dictionaryAliases = mapOf\\(([^)]*)\\)").find(gradle)!!.groupValues[1]
+        val pairs = Regex("\"([a-z-]+)\" to \"([a-z-]+)\"").findAll(aliases).map { it.groupValues[1] to it.groupValues[2] }.toList()
+        assertEquals(listOf("hr" to "sh", "bs" to "sh", "sr-latn" to "sh"), pairs)
+        for ((from, to) in pairs) assertEquals(to, KdicDictionaries.languageOf(from.replace("-latn", "_latn_qwertz")), from)
         assertTrue(KdicDictionaries.languageOf(id) in packaged, "the code and the packaging rule give the same language")
     }
 

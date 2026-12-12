@@ -1,0 +1,9 @@
+# Strong profanity of Vietnamese, written for Kaon (CC0): these words are flagged offensive in vi.kdic and so never suggested
+# unprompted (they still complete when typed). Everyday words that can be rude are not listed.
+địt
+đụ
+đéo
+lồn
+cặc
+buồi
+đĩ

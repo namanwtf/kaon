@@ -312,6 +312,93 @@ a frequency of 1-255 each, tab separated (`hai\tहै 241\tहैं 203\t...`)
 (`prediction/.../translit/TranslitTable.kt`, which refuses a damaged file). 46,134 spellings, 1.5 MB, about 360 KB
 compressed in the APK.
 
+## The other Indian languages (after 0.1.30)
+
+Bengali (`bn`), Tamil (`ta`) and Urdu (`ur`) are built from wordfreq like every other language. wordfreq has no list for
+Marathi, Telugu, Gujarati, Kannada, Malayalam or Punjabi, so for them `build_dicts.py` reads word counts instead
+(`source="corpus"` in `LANGS`): `corpus/<lang>.tsv.gz`, made by `fetch_corpus.py` from the native-script Wikipedia text of the
+Dakshina dataset (CC BY-SA 4.0; train and validation splits, less the sentences of the romanised test split, which the tests
+use as held-out text). The text is normalised (NFC, Malayalam's old chillu sequences to the atomic letters, joiners
+removed), and words seen fewer than three times are dropped (at most 120 000 words per language kept). Every file of the
+Dakshina archive that is read is pinned by its SHA-256 (`dakshina_pins.py`). `nodigits` leaves out words with digits of any
+script; offensive words are flagged from the hand-written `offensive/<lang>.extra.txt` (no open list has these languages).
+None of them has a next-word table (no sensitive-word list and no capitals to find names by).
+
+    python fetch_corpus.py --dakshina /path/to/dakshina_dataset_v1.0   # writes corpus/{mr,te,gu,kn,ml,pa}.tsv.gz
+    python build_dicts.py --langs bn,mr,ta,te,gu,kn,ml,pa,ur
+
+| Language | Source | Words | `.kdic` | Corpus tokens | Kept counts (`corpus/`) |
+|---|---|---|---|---|---|
+| bn | wordfreq | 50 000 | 298 505 | | |
+| mr | Dakshina Wikipedia | 50 000 | 338 415 | 3.42 M | 86 985 (461 KB) |
+| ta | wordfreq | 64 552 | 476 780 | | |
+| te | Dakshina Wikipedia | 65 000 | 457 980 | 7.88 M | 120 000 (685 KB) |
+| gu | Dakshina Wikipedia | 40 000 | 237 218 | 2.26 M | 57 691 (293 KB) |
+| kn | Dakshina Wikipedia | 65 000 | 476 310 | 6.88 M | 120 000 (687 KB) |
+| ml | Dakshina Wikipedia | 65 000 | 544 773 | 5.99 M | 120 000 (740 KB) |
+| pa | Dakshina Wikipedia | 40 000 | 230 138 | 4.10 M | 51 840 (254 KB) |
+| ur | wordfreq | 22 188 | 110 850 | | |
+
+Odia and Nepali are not built: wordfreq has neither, Common Voice has too little text, and the Wikipedia dumps
+(`dumps.wikimedia.org`) and the Hugging Face copies of Wikipedia were not reachable from the build machine. With either, a
+`corpus/<lang>.tsv.gz` (same format: `# total<TAB>N`, then `word<TAB>count`) is all a new language needs here.
+
+### Latin letters, written in the script (`assets/translit/<lang>.tsv`)
+
+The layouts "Bengali (Latin → বাংলা)" and so on (bn, mr, ta, te, gu, kn) work as Hindi's. `fetch_dakshina.py --langs
+bn,mr,ta,te,gu,kn` reduces Dakshina's lexicons and romanised development sentences to (word, spelling) counts
+(`translit/dakshina_<lang>_pairs.tsv.gz`) and writes 300 sentences of the test split, never used for a table, to
+`prediction/src/test/resources/translit/<lang>_heldout.tsv` (`IndicTransliterationTest`). `build_translit_indic.py` makes the
+tables from those counts and the committed `<lang>.kdic` (only words of the dictionary that Dakshina has a spelling for, at
+most four spellings per word with at least 8 % of its romanisations, four words per spelling, no offensive word):
+
+    python build_translit_indic.py          # writes ../../app/src/main/assets/translit/{bn,mr,ta,te,gu,kn}.tsv
+    python build_translit_indic.py --check  # exits 1 if a committed table is not what the sources give (CI)
+
+| Language | Spellings | Table | Compressed |
+|---|---|---|---|
+| bn | 61 932 | 2.21 MB | 460 KB |
+| mr | 46 118 | 1.66 MB | 349 KB |
+| ta | 57 918 | 2.52 MB | 443 KB |
+| te | 60 071 | 2.37 MB | 447 KB |
+| gu | 66 479 | 2.32 MB | 433 KB |
+| kn | 52 320 | 2.18 MB | 406 KB |
+
+The rules for a word the table lacks are hand-written, a few lines per language (`assets/translit/<lang>.rules`, CC0, read
+by `prediction/.../translit/IndicRules.kt`, whose comment gives the format).
+
+## More languages (after the Indian ones)
+
+Vietnamese (`vi`) and Serbo-Croatian (`sh`, for the Croatian, Bosnian and Latin Serbian layouts) come from wordfreq; Serbian
+in Cyrillic (`sr`, `source="sh-cyrillic"`) is the `sh` list written in Cyrillic by `SerbianCyrillic` (lj, nj, dž are љ, њ, џ;
+a word with q, w, x or y is left out), with the frequencies of the Latin words. Azerbaijani, Welsh, Basque, Galician, Swahili,
+Uzbek (Latin), Georgian and Armenian have no wordfreq list: their counts come from Mozilla Common Voice's sentences (CC0)
+through `fetch_corpus.py` (the same `common-voice` commit as `fetch_ngrams.py`; see `corpus/README.md`). Uzbek keeps up to
+three apostrophes inside a word (`apostrophes=3`: o'g'il). Offensive words are flagged from `offensive/<lang>.extra.txt`.
+The lists of the languages added after 0.1.30 (`LANGS_AFTER_0_1_30`) flag only their own words: they are not read into
+`offensive_anywhere`, so the next-word tables of the languages of 0.1.30 stay byte for byte as they were (an Azerbaijani
+list would otherwise take pairs out of Turkish).
+
+    python fetch_corpus.py --langs az,cy,eu,gl,sw,uz,ka,hy   # writes corpus/<lang>.tsv.gz from Common Voice
+    python build_dicts.py --langs vi,sh,sr,az,cy,eu,gl,sw,uz,ka,hy
+
+| Language | Source | Words | `.kdic` |
+|---|---|---|---|
+| vi | wordfreq | 10 000 | 52 943 |
+| sh | wordfreq | 50 000 | 253 097 |
+| sr | wordfreq `sh`, in Cyrillic | 50 000 | 249 706 |
+| az | Common Voice | 23 383 | 148 050 |
+| cy | Common Voice | 19 177 | 142 615 |
+| eu | Common Voice | 16 977 | 112 769 |
+| gl | Common Voice | 24 513 | 169 697 |
+| sw | Common Voice | 15 888 | 138 408 |
+| uz | Common Voice | 34 767 | 233 292 |
+| ka | Common Voice | 36 782 | 267 254 |
+| hy | Common Voice | 43 916 | 310 018 |
+
+Estonian, Albanian, Kazakh, Afrikaans, Irish and Maltese are not built: wordfreq has none of them and Common Voice has 1 500
+to 10 000 sentences each.
+
 ## Evaluation of the flick-up words (`eval/`)
 
 `PredictionEngine.flickWords` is measured by `FlickEvaluationTest` (module `:prediction`) on held-out text:

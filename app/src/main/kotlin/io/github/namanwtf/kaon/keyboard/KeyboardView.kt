@@ -1527,8 +1527,9 @@ class KeyboardView(context: Context) : View(context) {
                 drawPopupIcon(c, item, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f, textPaint.color)
                 continue
             }
-            textPaint.textSize = baseTextSize * 1.05f
-            drawCenteredText(c, item, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
+            val shown = PopupLabels.shown(item)
+            textPaint.textSize = baseTextSize * if (PopupLabels.isName(item)) 0.55f else 1.05f
+            drawCenteredText(c, shown, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
         }
     }
 
@@ -2773,6 +2774,15 @@ class KeyboardView(context: Context) : View(context) {
             Character.UnicodeScript.DEVANAGARI to "कृष्णा हिंदी ऐऑ द्ध ट्ट",
             Character.UnicodeScript.ARABIC to "أبجدهوزخ ئؤ آ ًٌ",
             Character.UnicodeScript.HEBREW to "שלום ץךףק",
+            Character.UnicodeScript.BENGALI to "কৃষ্ণ ক্ষ ঐ ঔ ড়ৌ",
+            Character.UnicodeScript.GURMUKHI to "ਖ਼ੁਸ਼ੀ ਪ੍ਰ ਨੂੰ ਐ",
+            Character.UnicodeScript.GUJARATI to "કૃષ્ણ ક્ષ ઐ ઔ દ્ધ",
+            Character.UnicodeScript.TAMIL to "ஸ்ரீ கௌ ஞூ ழு",
+            Character.UnicodeScript.TELUGU to "కృష్ణ క్ష్మ ఐ ఔ స్త్రీ",
+            Character.UnicodeScript.KANNADA to "ಕೃಷ್ಣ ಕ್ಷ್ಮ ಐ ಔ ಸ್ತ್ರೀ",
+            Character.UnicodeScript.MALAYALAM to "കൃഷ്ണ ക്ഷ ഐ ഔ സ്ത്രീ",
+            Character.UnicodeScript.GEORGIAN to "ქართული ჭღთშჟძჩ ფყ",
+            Character.UnicodeScript.ARMENIAN to "ՀԱՅԵՐԵՆ Քփժծ ջյ և",
         )
         private const val ROLE_NORMAL: Byte = 0
         private const val ROLE_SPECIAL: Byte = 1

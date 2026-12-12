@@ -1,0 +1,17 @@
+# Tamil, written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they are
+# accepted). Everyday words that are only sometimes used as an insult (நாய் dog, பன்றி pig, மயிர் hair) are not listed.
+புண்டை
+புண்ட
+சுன்னி
+ஓம்மால
+ஓத்தா
+ஓத்த
+ஓழ்
+ஓக்க
+தேவடியா
+தேவடியாள்
+தேவுடியா
+கூதி
+பூல்
+தாயோளி
+கம்மனாட்டி

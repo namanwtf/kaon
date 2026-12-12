@@ -20,7 +20,14 @@ class ShippedLayoutsTest {
         "it_qwerty", "pt_qwerty", "tr_q", "nl_qwerty", "pl_qwerty", "sv_qwerty", "da_qwerty", "nb_qwerty", "fi_qwerty", "cs_qwertz", "sk_qwertz",
         "sl_qwertz", "hu_qwertz", "ro_qwerty", "ca_qwerty", "id_qwerty", "ms_qwerty", "fil_qwerty", "lt_qwerty", "lv_qwerty", "is_qwerty",
         "uk_jcuken", "bg_bds", "hi_latn_qwerty", "hi_translit_qwerty",
+        "bn_inscript", "mr_inscript", "ta_inscript", "te_inscript", "gu_inscript", "kn_inscript", "ml_inscript", "pa_inscript", "ur_standard",
+        "bn_translit_qwerty", "mr_translit_qwerty", "ta_translit_qwerty", "te_translit_qwerty", "gu_translit_qwerty", "kn_translit_qwerty",
+        "vi_qwerty", "hr_qwertz", "bs_qwertz", "sr_latn_qwertz", "sr_cyrillic", "az_qwerty", "uz_qwerty", "sw_qwerty", "eu_qwerty",
+        "gl_qwerty", "cy_qwerty", "ka_qwerty", "hy_phonetic",
     )
+
+    /** The InScript layouts of the Indian scripts: no case, a second (shift) form on most keys instead. */
+    private val inscript = languages.filter { it.endsWith("_inscript") }
 
     @Test
     fun theLayoutDirectoryIsWhereTheTestsExpectIt() {
@@ -79,6 +86,7 @@ class ShippedLayoutsTest {
     @Test
     fun hindiIsMarkedExperimentalUntilNativeSpeakersHaveReviewedIt() {
         assertTrue("experimental" in repo.get("hi_inscript").name)
+        for (id in inscript + "ur_standard") assertTrue("experimental" in repo.get(id).name, id)
     }
 
     @Test
@@ -105,6 +113,8 @@ class ShippedLayoutsTest {
     fun rightToLeftScriptsAreMarked() {
         assertTrue(repo.get("he_standard").rtl)
         assertTrue(repo.get("ar_standard").rtl)
+        assertTrue(repo.get("ur_standard").rtl)
+        for (id in languages.filter { it != "ur_standard" && repo.get(it).script !in setOf("hebrew", "arabic") }) assertTrue(!repo.get(id).rtl, id)
         assertTrue(!repo.get("en_qwerty").rtl)
     }
 
@@ -142,12 +152,15 @@ class ShippedLayoutsTest {
 
     @Test
     fun shiftedFormsExistForCasedScripts() {
-        for (id in languages.filter { it != "hi_inscript" && repo.get(it).script !in setOf("hebrew", "arabic") }) {
+        // Georgian has no case either: its shift writes seven other letters (ka_qwerty)
+        for (id in languages.filter { it !in inscript && repo.get(it).script !in setOf("hebrew", "arabic", "georgian") }) {
             val l = repo.get(id)
             assertTrue(l.keys.filter { it.type == KeyType.LETTER && it.text != "ß" }.all { it.hasCase }, "$id has an uncased letter")
         }
         // Devanagari has no case, but every InScript key has an explicit second (shift) form
         assertTrue(repo.get("hi_inscript").keys.filter { it.type == KeyType.LETTER }.count { it.hasCase } >= 30)
+        // the other Indian scripts: most keys (Tamil has fewer letters, so fewer second forms)
+        for (id in inscript) assertTrue(repo.get(id).keys.filter { it.type == KeyType.LETTER }.count { it.hasCase } >= 15, id)
     }
 
     @Test

@@ -1,0 +1,19 @@
+# Urdu, written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they are
+# accepted). Everyday words that are only sometimes used as an insult (کتا dog, سالا brother-in-law) are not listed.
+چوت
+چوتیا
+لوڑا
+لن
+گانڈ
+گانڈو
+بھڑوا
+بھڑوے
+رنڈی
+حرامی
+حرامزادہ
+حرامزادے
+مادرچود
+بہنچود
+کنجر
+کنجری
+چدائی

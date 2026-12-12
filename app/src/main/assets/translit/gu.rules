@@ -1,0 +1,54 @@
+# Gujarati typed in Latin letters, written in Gujarati: the rules for a word the table (gu.tsv) does not have. Read by
+# prediction/.../translit/IndicRules.kt (format there). Written for Kaon (CC0). As Hindi's, with z for ઝ ("zadpi" ઝડપી).
+virama ્
+nasal ં
+nasal-after ai ei e o oo uu au ou
+final-a ા
+final-i ી
+final-i-letter ઈ
+c ksh ક્ષ
+c chh છ
+c kh ખ
+c gh ઘ
+c ch ચ
+c jh ઝ
+c th થ
+c dh ધ
+c ph ફ
+c bh ભ
+c sh શ
+c k ક
+c g ગ
+c c ક
+c j જ
+c t ત
+c d દ
+c n ન
+c p પ
+c b બ
+c m મ
+c y ય
+c r ર
+c l લ
+c v વ
+c w વ
+c s સ
+c h હ
+c f ફ
+c z ઝ
+c q ક
+c x ક્સ
+v aa આ ા
+v ai ઐ ૈ
+v au ઔ ૌ
+v ee ઈ ી
+v ei એ ે
+v ii ઈ ી
+v oo ઊ ૂ
+v ou ઔ ૌ
+v uu ઊ ૂ
+v a અ -
+v e એ ે
+v i ઇ િ
+v o ઓ ો
+v u ઉ ુ

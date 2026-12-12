@@ -232,9 +232,11 @@ class EmojiRepository(
         /**
          * "hi_latn" for "hi_latn_qwerty" (Hinglish, Hindi in Latin letters), "de" for "de_qwertz". "hi_translit_qwerty" (Hindi
          * typed in Latin letters, written in Devanagari) searches with Hinglish's names too: the search is typed on its Latin keys.
+         * The other Latin-letters layouts of the Indian languages ("bn_translit_qwerty") have no such names: English.
          */
         fun namesLanguageOf(layoutId: String): String {
             val parts = layoutId.lowercase().split('_')
+            if (parts.size >= 2 && parts[1] == "translit" && parts[0] != "hi") return FALLBACK_LANGUAGE
             return if (parts.size >= 2 && (parts[1] == "latn" || parts[1] == "translit")) parts[0] + "_latn" else parts[0]
         }
     }

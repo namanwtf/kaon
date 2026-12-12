@@ -1,0 +1,12 @@
+# ქართული (Georgian, the phonetic layout: each letter on the Latin key of its sound). Georgian has no case: shift writes the
+# seven letters of the shifted keys (ჭ ღ თ შ ჟ ძ ჩ), also on a long press. EXPERIMENTAL: not reviewed by a native speaker.
+name: ქართული (experimental)
+locale: ka-GE
+script: georgian
+lettersLabel: აბგ
+letters: ქწერტყუიოპასდფგჰჯკლზხცვბნმ
+---
+ქ^ქ[1] წ^ჭ[2ჭ] ე^ე[3] რ^ღ[4ღ] ტ^თ[5თ] ყ^ყ[6] უ^უ[7] ი^ი[8] ო^ო[9] პ^პ[0]
+{gap:0.5} ა^ა ს^შ[შ] დ^დ ფ^ფ გ^გ ჰ^ჰ ჯ^ჟ[ჟ] კ^კ ლ^ლ {gap:0.5}
+{shift}*1.5 ზ^ძ[ძ] ხ^ხ ც^ჩ[ჩ] ვ^ვ ბ^ბ ნ^ნ მ^მ {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

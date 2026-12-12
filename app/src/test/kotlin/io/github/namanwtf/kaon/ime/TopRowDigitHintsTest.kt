@@ -108,15 +108,17 @@ class TopRowDigitHintsTest {
     }
 
     private val letterLayouts: List<String> get() = repo.languages().map { it.first }
+    /** The layouts whose top row offers the script's own digits (not ASCII ones) on a long press. */
+    private val withoutHints = setOf("ar_standard", "hi_inscript", "ur_standard", "bn_inscript", "mr_inscript", "gu_inscript", "pa_inscript")
 
     @Test
     fun everyLetterLayoutHasItsTopRowDigitsOnTheKeysButDrawsNoneByDefault() {
         // the layouts that carry digit hints: QWERTY, AZERTY, QWERTZ, the other Latin layouts, Hinglish, Hindi (Latin → देवनागरी),
-        // Dvorak (on its ' , . keys too), Cyrillic, Greek, Hebrew. Arabic and InScript have none: their top row offers the
-        // script's own digits on a long press, and a swipe down there types the symbol at the same place of the symbols page
+        // Dvorak (on its ' , . keys too), Cyrillic, Greek, Hebrew. Arabic, Urdu and the InScript layouts of the scripts with their own digits have none: their top row
+        // offers the script's own digits on a long press, and a swipe down there types the symbol at the same place of the
+        // symbols page
         val ids = letterLayouts
         assertTrue(ids.size >= 35, "the layouts were not read: $ids")
-        val withoutHints = setOf("ar_standard", "hi_inscript")
         for (id in ids) {
             val layout = repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, false)
             val withHint = layout.keys.indices.filter { layout.keys[it].hint != null }
@@ -145,7 +147,7 @@ class TopRowDigitHintsTest {
             val layout = repo.resolve(id, LayerKind.LETTERS, FieldVariant.TEXT, false)
             val v = viewWith(layout) { it.digitHintsVisible = true }
             val expected = layout.keys.indices.filter { layout.keys[it].hint != null }.associateWith { layout.keys[it].hint!! }
-            if (id != "ar_standard" && id != "hi_inscript") assertTrue(expected.size >= 9, id)
+            if (id !in withoutHints) assertTrue(expected.size >= 9, id)
             assertEquals(expected, digitsDrawnInCorners(v, layout), "$id: every digit in the top right corner of its key")
         }
     }

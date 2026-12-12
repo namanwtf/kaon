@@ -23,7 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # lang -> dict(n=max words, script=regex script name, apostrophe=bool, single=letters allowed as one-letter words,
 #              extra=letters always kept, banned=letters that put a word out (words of a neighbouring language that
-#              wordfreq mixes in), middot=True keeps Catalan "l·l" words such as col·legi)
+#              wordfreq mixes in), middot=True keeps Catalan "l·l" words such as col·legi, nodigits=True drops words with a
+#              digit of the script (the languages added after 0.1.30; the older lists keep what they had), source="corpus"
+#              reads the word counts of corpus/<lang>.tsv.gz instead of wordfreq)
 LANGS = {
     "en": dict(n=60000, script="Latin", apostrophe=True, single="ai", extra="àáâäçèéêëìíîïñòóôöùúûü"),
     "de": dict(n=60000, script="Latin", single="", extra="ß", eszett=True),
@@ -61,6 +63,31 @@ LANGS = {
     "fa": dict(n=31000, script="Arabic", single=""),
     "ms": dict(n=28000, script="Latin", single=""),
     "fil": dict(n=30000, script="Latin", single=""),
+    # Indian languages (after 0.1.30). source="corpus": the word counts of corpus/<lang>.tsv.gz (fetch_corpus.py: Dakshina's
+    # Wikipedia text), where wordfreq has no list; the others are wordfreq's.
+    "bn": dict(n=50000, script="Bengali", single="ওএ", nodigits=True),
+    "mr": dict(n=50000, script="Devanagari", single="व", nodigits=True, source="corpus"),
+    "ta": dict(n=65000, script="Tamil", single="", nodigits=True),
+    "te": dict(n=65000, script="Telugu", single="ఈఆ", nodigits=True, source="corpus"),
+    "gu": dict(n=40000, script="Gujarati", single="આએ", nodigits=True, source="corpus"),
+    "kn": dict(n=65000, script="Kannada", single="ಈಆ", nodigits=True, source="corpus"),
+    "ml": dict(n=65000, script="Malayalam", single="ഈആ", nodigits=True, source="corpus"),
+    "pa": dict(n=40000, script="Gurmukhi", single="", nodigits=True, source="corpus"),
+    "ur": dict(n=40000, script="Arabic", single="", nodigits=True, banned="كيىة"),  # Arabic kaf, yeh, alef maksura, teh marbuta: Arabic spellings
+    # after 0.1.30, the second group (docs/MULTILANGUAGE.md, "More languages"): wordfreq's Vietnamese (its list has about
+    # 10 000 words: Vietnamese writes one syllable per word) and Serbo-Croatian ("sh": Croatian, Bosnian and Serbian in Latin
+    # letters share it; Serbian in Cyrillic is the same list transliterated, "sr"), and Common Voice's sentences (corpus/)
+    "vi": dict(n=10000, script="Latin", single="aàáạảãâăeèéẹẻẽêiìíịỉĩoòóọỏõôơuùúụủũưyỳýỵỷỹ", nodigits=True, banned="ð"),
+    "sh": dict(n=50000, script="Latin", single="aiosuk"),
+    "sr": dict(n=50000, script="Cyrillic", single="аиосук", source="sh-cyrillic"),
+    "az": dict(n=40000, script="Latin", single="o", source="corpus"),
+    "cy": dict(n=40000, script="Latin", single="aiy", source="corpus"),
+    "eu": dict(n=40000, script="Latin", single="", source="corpus"),
+    "gl": dict(n=40000, script="Latin", single="aoeé", source="corpus"),
+    "sw": dict(n=40000, script="Latin", single="", source="corpus"),
+    "uz": dict(n=40000, script="Latin", single="u", apostrophe=True, apostrophes=3, source="corpus"),
+    "ka": dict(n=40000, script="Georgian", single="", source="corpus"),
+    "hy": dict(n=50000, script="Armenian", single="և", source="corpus"),
 }
 
 # Words from the offensive lists that are everyday vocabulary: kept suggestible.
@@ -76,6 +103,107 @@ MIDDOT_WORD = regex.compile(r"[^\u00b7]*l\u00b7l[^\u00b7]*")
 
 MIN_CHAR_SHARE = 0.00003  # beyond the explicit `extra` letters, a letter must carry this share of all letters
 MAX_LEN = 25
+
+
+class SerbianCyrillic:
+    """wordfreq's Serbo-Croatian ("sh", in Latin letters: wordfreq writes Serbian's Cyrillic text in Latin letters too) in
+    Serbian Cyrillic, letter for letter (lj, nj and dž are one letter each: љ, њ, џ). A word with a letter Serbian does not
+    write (q, w, x, y) is left out; frequencies are those of the Latin word.
+
+    Two exceptions. Where a prefix ends in n or d before j or ž the pair is two letters (injekcija инјекција, konjunktura
+    конјунктура, nadživeti надживети): SPLIT lists the word beginnings where that happens ("konj" alone stays коњ). And a
+    few everyday Croatian words that Serbian does not use (tko, kruh, tjedan, ...) are left out (CROATIAN_ONLY); the
+    list is short, so other Croatian words of the shared list can still come up in Cyrillic."""
+
+    PAIRS = {"lj": "љ", "nj": "њ", "dž": "џ"}
+    LETTERS = dict(zip("abcčćdđefghijklmnoprsštuvzž", "абцчћдђефгхијклмнопрсштувзж"))
+    # a word beginning, and where in it the pair splits (the prefix's length)
+    SPLIT = {"injek": 2, "injic": 2, "konjug": 3, "konjunk": 3, "konjuk": 3, "konjekt": 3, "vanjezi": 3, "panjeli": 3,
+             "nadživ": 3, "nadžnj": 3, "nadžup": 3, "podžanr": 3, "podžup": 3, "odžal": 2, "odživ": 2, "predživ": 4}
+    CROATIAN_ONLY = {
+        "tko", "netko", "nitko", "itko", "svatko", "kruh", "kruha", "kruhom", "tjedan", "tjedna", "tjednu", "tjedno",
+        "tjedni", "tjednima", "tisuća", "tisuću", "tisuće", "tisućama", "glazba", "glazbe", "glazbu", "glazbi",
+        "glazbeni", "povijest", "povijesti", "obitelj", "obitelji", "znanost", "znanosti", "sveučilište", "sveučilišta",
+        "općina", "općine", "općini", "točno", "točka", "točke", "točku", "vlak", "vlaka", "vlakom", "nogomet",
+        "nogometa", "nogometni", "zrakoplov", "zrakoplova", "kolodvor", "kolodvora", "tvrtka", "tvrtke", "tvrtku",
+        "siječanj", "siječnja", "veljača", "veljače", "ožujak", "ožujka", "travanj", "travnja", "svibanj", "svibnja",
+        "lipanj", "lipnja", "srpanj", "srpnja", "rujan", "rujna", "listopad", "listopada",
+        "prosinac", "prosinca", "vanjski", "vanjske", "vanjskih", "kava", "kave",
+        "kavu", "uopće"}
+
+    def __init__(self, wf):
+        self.wf = wf
+        self.latin = {}
+
+    def cyrillic(self, w):
+        for start, k in self.SPLIT.items():
+            if w.startswith(start):
+                a, b = self._letters(w[:k]), self._letters(w[k:])
+                return a + b if a is not None and b is not None else None
+        return self._letters(w)
+
+    def _letters(self, w):
+        out = []
+        i = 0
+        while i < len(w):
+            two = w[i:i + 2]
+            if two in self.PAIRS:
+                out.append(self.PAIRS[two])
+                i += 2
+                continue
+            c = self.LETTERS.get(w[i])
+            if c is None:
+                return None
+            out.append(c)
+            i += 1
+        return "".join(out)
+
+    def top_n_list(self, lang, n, wordlist="best"):
+        out = []
+        for w in self.wf.top_n_list("sh", n, wordlist=wordlist):
+            w = unicodedata.normalize("NFC", w)
+            if w in self.CROATIAN_ONLY:
+                continue
+            c = self.cyrillic(w)
+            if c and c not in self.latin:
+                self.latin[c] = w
+                out.append(c)
+        return out
+
+    def zipf_frequency(self, w, lang, wordlist="best"):
+        lat = self.latin.get(w)
+        return self.wf.zipf_frequency(lat, "sh", wordlist=wordlist) if lat else 0.0
+
+
+class CorpusFreq:
+    """The word counts of corpus/<lang>.tsv.gz (fetch_corpus.py) with the two calls of wordfreq the build uses: the most
+    frequent words, and a word's frequency on the Zipf scale (log10 of its count per billion words; 0 for a word not counted,
+    rounded to two decimals so the build is the same on every machine)."""
+
+    def __init__(self, lang):
+        import gzip
+
+        self.lang = lang
+        self.words = []
+        self.counts = {}
+        self.total = 0
+        with gzip.open(os.path.join(HERE, "corpus", lang + ".tsv.gz"), "rt", encoding="utf-8") as f:
+            for line in f:
+                line = line.rstrip("\n")
+                if line.startswith("# total\t"):
+                    self.total = int(line.split("\t")[1])
+                elif line and not line.startswith("#"):
+                    w, n = line.split("\t")[:2]
+                    self.words.append(w)
+                    self.counts[w] = int(n)
+        assert self.total > 0, lang
+
+    def top_n_list(self, lang, n, wordlist="best"):
+        return self.words[:n]
+
+    def zipf_frequency(self, w, lang, wordlist="best"):
+        n = self.counts.get(w, 0)
+        return round(math.log10(n * 1e9 / self.total), 2) if n else 0.0
 
 
 def zipf_to_freq(z):
@@ -134,7 +262,9 @@ def candidate_words(lang, cfg, wf):
         core = core.replace("\u00b7", "")
         if not core or not all(letter.fullmatch(c) for c in core):
             continue
-        if "'" in w and (not apostrophe or w.startswith("'") or w.endswith("'") or w.count("'") != 1):
+        if cfg.get("nodigits") and any(unicodedata.category(c) == "Nd" for c in core):
+            continue  # a digit of the script (Bengali ১, Kannada ೦): not a word
+        if "'" in w and (not apostrophe or w.startswith("'") or w.endswith("'") or w.count("'") > cfg.get("apostrophes", 1)):
             continue
         if len(core) == 1 and "'" not in w and core not in single:
             continue
@@ -711,13 +841,22 @@ def english_followers_dropped(lang):
     return frozenset(w for w in ENGLISH_FUNCTION if not own(w))
 
 
+# The languages added after 0.1.30. Their offensive lists flag their own words only: read into offensive_anywhere they would
+# take pairs out of the next-word tables of the languages of 0.1.30 (an Azerbaijani word in Turkish), and those tables, so
+# the typing of anyone who does not add a new language, stay exactly as they were. None of them has a next-word table.
+LANGS_AFTER_0_1_30 = frozenset("bn mr ta te gu kn ml pa ur vi sh sr az cy eu gl sw uz ka hy".split())
+
+
 def offensive_anywhere():
-    """Every word of every offensive list (offensive/*.txt, NFC, lower case). UNFLAG (English words that are not flagged
-    offensive, such as "suck" or "genitals") is not taken off: none of them is offered as a next word either."""
+    """Every word of every offensive list (offensive/*.txt, NFC, lower case) but those of LANGS_AFTER_0_1_30. UNFLAG (English
+    words that are not flagged offensive, such as "suck" or "genitals") is not taken off: none of them is offered as a next
+    word either."""
     import glob
 
     out = set()
     for p in sorted(glob.glob(os.path.join(HERE, "offensive", "*.txt"))):
+        if os.path.basename(p).split(".")[0] in LANGS_AFTER_0_1_30:
+            continue
         out.update(unicodedata.normalize("NFC", w.lower()) for w in load_list(p))
     return out
 
@@ -858,6 +997,16 @@ def wordfreq_version():
 SPECIAL = ("hi-latn",)
 
 
+def source_of(lang, cfg, wf):
+    """Where [lang]'s words come from: wordfreq, the counts of corpus/ or wordfreq's Serbo-Croatian in Cyrillic."""
+    source = cfg.get("source")
+    if source == "corpus":
+        return CorpusFreq(lang)
+    if source == "sh-cyrillic":
+        return SerbianCyrillic(wf)
+    return wf
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "..", "..", "app", "src", "main", "assets", "dicts"))
@@ -882,7 +1031,7 @@ def main():
         else:
             cfg = dict(LANGS[lang])
             cfg["n"] = int(cfg["n"] * args.scale)
-            info = build_one(lang, cfg, wf, args.out, cache)
+            info = build_one(lang, cfg, source_of(lang, cfg, wf), args.out, cache)
         infos.append(info)
         print("%-4s %6d words %8d bytes  off=%d cased=%d bigramFirsts=%d  alphabet=%s" % (
             lang, info["words"], info["bytes"], info["offensive"], info["cased"], info["bigram_firsts"],

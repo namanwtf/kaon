@@ -59,11 +59,16 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
 
 ## Languages
 
-The 33 languages Kaon has a layout and a dictionary for, the same as the keyboard's: Arabic, Bulgarian, Catalan, Czech,
-Danish, Dutch, English, Finnish, Filipino, French, German, Greek, Hebrew, Hindi (Devanagari), Hinglish (Hindi in Latin
-letters), Hungarian, Icelandic, Indonesian, Italian, Latvian, Lithuanian, Malay, Norwegian Bokmål, Polish, Portuguese,
-Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Turkish, Ukrainian. `res/xml/spellchecker.xml` declares one subtype
-each; Hinglish is `hi_ZZ` (language tag `hi-Latn`) so that it is not taken for Hindi in Devanagari.
+The 54 languages Kaon has a layout and a dictionary for, the same as the keyboard's: Arabic, Armenian, Azerbaijani, Basque,
+Bengali, Bosnian, Bulgarian, Catalan, Croatian, Czech, Danish, Dutch, English, Finnish, Filipino, French, Galician, Georgian,
+German, Greek, Gujarati, Hebrew, Hindi (Devanagari), Hinglish (Hindi in Latin letters), Hungarian, Icelandic, Indonesian,
+Italian, Kannada, Latvian, Lithuanian, Malay, Malayalam, Marathi, Norwegian Bokmål, Polish, Portuguese, Punjabi (Gurmukhi),
+Romanian, Russian, Serbian (Cyrillic and Latin), Slovak, Slovenian, Spanish, Swahili, Swedish, Tamil, Telugu, Turkish,
+Ukrainian, Urdu, Uzbek, Vietnamese, Welsh. Each Indian script is an alphabet of its own (`beng`, `taml`, `telu`, `gujr`,
+`knda`, `mlym`, `guru`; Marathi shares Devanagari with Hindi, Urdu Arabic with Arabic and Persian), and so are Georgian
+(`geor`) and Armenian (`armn`). `res/xml/spellchecker.xml` declares one subtype each; Hinglish is `hi_ZZ` (language tag
+`hi-Latn`) so that it is not taken for Hindi in Devanagari, and Serbian in Latin letters is `sr_ZZ` (`sr-Latn`). Croatian,
+Bosnian and Serbian in Latin letters are checked with one Serbo-Croatian dictionary (`sh`).
 
 How a word finds its dictionary (`spell/SpellLanguages.kt`):
 
@@ -71,7 +76,12 @@ How a word finds its dictionary (`spell/SpellLanguages.kt`):
   dictionary language (`en_US` -> `en`, `iw_IL` -> `he`, `nb_NO` -> `nb`, `hi_ZZ` / `hi-Latn` -> `hi-latn`).
 - **Only the languages switched on in Kaon are checked** (Settings, Languages). A word in the session language's alphabet is
   checked in that language if it is switched on; if it is not, the word is not checked at all (German text checked against
-  English words would be red all over).
+  English words would be red all over). For a session language that is not switched on, its alphabet is the one 0.1.30
+  gave it (`KdicDictionaries.legacyScriptOf`: Latin for every language that had no other alphabet then, such as Bengali,
+  Tamil, Marathi, Nepali or Georgian), so a phone that does not use the languages added after 0.1.30 gets exactly the
+  answers of 0.1.30 (`SpellPlanCompatibilityTest` holds a table recorded from 0.1.30: a Bengali phone with only English
+  leaves Latin words unchecked, a Marathi or Nepali phone with Hindi checks Devanagari words in Hindi). Once the language is
+  switched on, its own alphabet counts: Bengali words in Bengali, Latin words in the first Latin-letters language.
 - A word in another alphabet (a Russian word in an English text), or any word when Android gives no locale, is checked in
   the first switched-on language of its alphabet, and is not checked when there is none.
 - Up to two other switched-on languages of the same alphabet count a word as known, as when typing in two languages: with

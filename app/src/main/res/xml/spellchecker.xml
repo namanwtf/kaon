@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Kaon as Android's spell checker (spell/KaonSpellCheckerService.kt, docs/SPELLCHECK.md): one subtype per language Kaon has a
      layout and a dictionary for, the same languages as the keyboard's subtypes in method.xml. Hinglish (Hindi in Latin letters)
-     is "hi_ZZ", so that it is not taken for Hindi in Devanagari ("hi_IN"). Only the languages switched on in Kaon are checked;
-     another language chosen here gets no underlines. The settings entry opens Kaon's settings. -->
+     is "hi_ZZ", so that it is not taken for Hindi in Devanagari ("hi_IN"); Serbian in Latin letters is "sr_ZZ" in the same way.
+     Only the languages switched on in Kaon are checked; another language chosen here gets no underlines. The settings entry
+     opens Kaon's settings. -->
 <spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
     android:label="@string/app_name"
     android:settingsActivity="io.github.namanwtf.kaon.ui.SettingsActivity">
@@ -137,4 +138,92 @@
         android:label="@string/subtype_hi_latn"
         android:subtypeLocale="hi_ZZ"
         android:languageTag="hi-Latn" />
+    <subtype
+        android:label="@string/subtype_bn"
+        android:subtypeLocale="bn_IN"
+        android:languageTag="bn-IN" />
+    <subtype
+        android:label="@string/subtype_mr"
+        android:subtypeLocale="mr_IN"
+        android:languageTag="mr-IN" />
+    <subtype
+        android:label="@string/subtype_ta"
+        android:subtypeLocale="ta_IN"
+        android:languageTag="ta-IN" />
+    <subtype
+        android:label="@string/subtype_te"
+        android:subtypeLocale="te_IN"
+        android:languageTag="te-IN" />
+    <subtype
+        android:label="@string/subtype_gu"
+        android:subtypeLocale="gu_IN"
+        android:languageTag="gu-IN" />
+    <subtype
+        android:label="@string/subtype_kn"
+        android:subtypeLocale="kn_IN"
+        android:languageTag="kn-IN" />
+    <subtype
+        android:label="@string/subtype_ml"
+        android:subtypeLocale="ml_IN"
+        android:languageTag="ml-IN" />
+    <subtype
+        android:label="@string/subtype_pa"
+        android:subtypeLocale="pa_IN"
+        android:languageTag="pa-IN" />
+    <subtype
+        android:label="@string/subtype_ur"
+        android:subtypeLocale="ur"
+        android:languageTag="ur" />
+    <subtype
+        android:label="@string/subtype_vi"
+        android:subtypeLocale="vi_VN"
+        android:languageTag="vi-VN" />
+    <subtype
+        android:label="@string/subtype_hr"
+        android:subtypeLocale="hr_HR"
+        android:languageTag="hr-HR" />
+    <subtype
+        android:label="@string/subtype_bs"
+        android:subtypeLocale="bs_BA"
+        android:languageTag="bs-BA" />
+    <subtype
+        android:label="@string/subtype_sr"
+        android:subtypeLocale="sr_RS"
+        android:languageTag="sr-RS" />
+    <subtype
+        android:label="@string/subtype_sr_latn"
+        android:subtypeLocale="sr_ZZ"
+        android:languageTag="sr-Latn" />
+    <subtype
+        android:label="@string/subtype_az"
+        android:subtypeLocale="az_AZ"
+        android:languageTag="az-AZ" />
+    <subtype
+        android:label="@string/subtype_uz"
+        android:subtypeLocale="uz_UZ"
+        android:languageTag="uz-UZ" />
+    <subtype
+        android:label="@string/subtype_sw"
+        android:subtypeLocale="sw"
+        android:languageTag="sw" />
+    <subtype
+        android:label="@string/subtype_eu"
+        android:subtypeLocale="eu_ES"
+        android:languageTag="eu-ES" />
+    <subtype
+        android:label="@string/subtype_gl"
+        android:subtypeLocale="gl_ES"
+        android:languageTag="gl-ES" />
+    <subtype
+        android:label="@string/subtype_cy"
+        android:subtypeLocale="cy_GB"
+        android:languageTag="cy-GB" />
+    <subtype
+        android:label="@string/subtype_ka"
+        android:subtypeLocale="ka_GE"
+        android:languageTag="ka-GE" />
+    <subtype
+        android:label="@string/subtype_hy"
+        android:subtypeLocale="hy_AM"
+        android:languageTag="hy-AM" />
 </spell-checker>

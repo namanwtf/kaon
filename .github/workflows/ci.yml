@@ -63,7 +63,8 @@ jobs:
 
   # Every dictionary is rebuilt from its committed inputs (word lists, hand-written word pairs and sentence starters, the
   # never-unprompted lists, the next-word counts of tools/dicts/ngrams/) and compared with the shipped files, so an input
-  # changed without its dictionary (or the other way round) fails here. So is the Latin-to-Devanagari table of Hindi.
+  # changed without its dictionary (or the other way round) fails here. So are the Latin-letters tables of Hindi and the other
+  # Indian languages (build_translit_indic.py).
   dicts:
     name: Dictionaries match their inputs
     runs-on: ubuntu-latest
@@ -76,7 +77,7 @@ jobs:
       - name: Rebuild every dictionary and compare
         run: |
           python -m pip install --quiet -r tools/dicts/requirements.txt
-          cd tools/dicts && python test_fetch_ngrams.py && python build_dicts.py --check && python build_translit.py --check
+          cd tools/dicts && python test_fetch_ngrams.py && python build_dicts.py --check && python build_translit.py --check && python build_translit_indic.py --check
 
   # The optional Kaon Voice add-on: a separate APK with the speech model and the only RECORD_AUDIO permission.
   voice:

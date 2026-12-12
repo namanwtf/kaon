@@ -1,0 +1,10 @@
+# Srpski latinicom (Serbian in Latin letters, QWERTZ, the layout of Croatian). EXPERIMENTAL: not reviewed by a native speaker.
+name: Srpski (latinica, experimental)
+locale: sr-Latn-RS
+script: latin
+letters: qwertzuiopšđasdfghjklčćžyxcvbnm
+---
+q[1] w[2] e[3] r[4] t[5] z[6] u[7] i[8] o[9] p[0] š đ
+a s d f g h j k l č ć ž
+{shift}*2 y x c v b n m {delete}*2
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

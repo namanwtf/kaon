@@ -51,6 +51,18 @@ object TextUtil {
         return Character.isDigit(cp) || isApostrophe(cp) || isMiddleDot(cp)
     }
 
+    /**
+     * True if [text] is a zero-width non-joiner or joiner (U+200C, U+200D), which the Indic InScript layouts added after
+     * 0.1.30 offer on a long press of the virama: typed inside a word it stays part of the word (ক্‌ষ is one word, not two).
+     * No layout of 0.1.30 has a key for either.
+     */
+    fun isJoiner(text: String): Boolean = text == "\u200C" || text == "\u200D"
+
+    private fun isJoinerCodePoint(cp: Int): Boolean = cp == 0x200C || cp == 0x200D
+
+    /** True if [word] holds a zero-width non-joiner or joiner (see [isJoiner]). */
+    fun hasJoiner(word: CharSequence): Boolean = word.any { it == '\u200C' || it == '\u200D' }
+
     /** True if [text] is exactly one word character (see [isWordCodePoint]). Longer strings never are. */
     fun isWordText(text: String, inWord: Boolean): Boolean {
         if (text.isEmpty()) return false
@@ -172,12 +184,21 @@ object TextUtil {
 
     private fun isWordish(cp: Int) = isLetterOrMark(cp) || Character.isDigit(cp) || isApostrophe(cp) || isMiddleDot(cp)
 
-    /** The word at the end of [before] (letters, marks, and digits/apostrophes inside it), at most [max] characters. */
-    fun trailingWord(before: CharSequence, max: Int = 48): String {
+    /**
+     * The word at the end of [before] (letters, marks, and digits/apostrophes inside it), at most [max] characters. With
+     * [joiners] (the layouts added after 0.1.30 that type them) a zero-width non-joiner or joiner between two letters is part
+     * of the word (ক্‌ষ is one word); without, as in 0.1.30, it ends the word.
+     */
+    fun trailingWord(before: CharSequence, max: Int = 48, joiners: Boolean = false): String {
         var i = before.length
         while (i > 0 && before.length - i < max) {
             val cp = Character.codePointBefore(before, i)
-            if (!isWordish(cp)) break
+            if (!isWordish(cp)) {
+                // a joiner inside the word: a letter (or mark) after it, already taken, and one before it
+                val inside = joiners && isJoinerCodePoint(cp) && i < before.length && i - 1 > 0 &&
+                    isLetterOrMark(Character.codePointBefore(before, i - 1))
+                if (!inside) break
+            }
             i -= Character.charCount(cp)
         }
         // a word starts with a letter

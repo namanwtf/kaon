@@ -206,9 +206,13 @@ class SwipeWordSourceTest {
     fun everyLayoutLanguageHasADictionaryAndSwipeWords() {
         val dicts = SwipeTestSupport.dictionaries
         val source = KdicSwipeWordSource(dicts)
+        // the dictionaries of fewer than 20 000 words: Vietnamese (10 000 syllables) and the Common Voice ones of Swahili,
+        // Basque and Welsh (docs/MULTILANGUAGE.md, "More languages")
+        val small = setOf("vi_qwerty", "sw_qwerty", "eu_qwerty", "cy_qwerty")
         for (id in SwipeTestSupport.repo.languageIds) {
             assertTrue(source.isAvailable(id), id)
-            assertTrue(source.load(id).size > 20_000, id)
+            val size = source.load(id).size
+            assertTrue(size > (if (id in small) 9_000 else 20_000), "$id: $size")
         }
         assertFalse(source.isAvailable("xx_qwerty"))
         assertTrue(source.load("xx_qwerty").isEmpty())

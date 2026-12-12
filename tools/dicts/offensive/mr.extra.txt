@@ -1,0 +1,28 @@
+# Marathi, written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they are
+# accepted). Everyday words that are only sometimes used as an insult (कुत्रा dog, गाढव donkey) are not listed.
+झवणे
+झवा
+झवाडी
+झवाड्या
+भडवा
+भडवे
+भडव्या
+रांड
+रांडेच्या
+आईघाल्या
+मादरचोद
+चुत
+चूत
+चुतीया
+चुतिया
+गांड
+गांडू
+गांडीत
+लवडा
+लौडा
+भोसडा
+भोसडी
+भोसडीच्या
+हरामखोर
+हरामी
+फोकनीच्या

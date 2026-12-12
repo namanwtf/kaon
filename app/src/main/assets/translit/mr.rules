@@ -1,0 +1,57 @@
+# Marathi typed in Latin letters, written in Devanagari: the rules for a word the table (mr.tsv) does not have. Read by
+# prediction/.../translit/IndicRules.kt (format there). Written for Kaon (CC0). As Hindi's, but z and f are झ and फ (as Marathi
+# chat writes "zala" झाला, "fakt" फक्त) and L is ळ (written "ll").
+virama ्
+nasal ं
+nasal-after ai ei e o oo uu au ou
+final-a ा
+final-i ी
+final-i-letter ई
+c ksh क्ष
+c dny ज्ञ
+c chh छ
+c kh ख
+c gh घ
+c ch च
+c jh झ
+c th थ
+c dh ध
+c ph फ
+c bh भ
+c sh श
+c ll ळ
+c k क
+c g ग
+c c क
+c j ज
+c t त
+c d द
+c n न
+c p प
+c b ब
+c m म
+c y य
+c r र
+c l ल
+c v व
+c w व
+c s स
+c h ह
+c f फ
+c z झ
+c q क
+c x क्स
+v aa आ ा
+v ai ऐ ै
+v au औ ौ
+v ee ई ी
+v ei ए े
+v ii ई ी
+v oo ऊ ू
+v ou औ ौ
+v uu ऊ ू
+v a अ -
+v e ए े
+v i इ ि
+v o ओ ो
+v u उ ु

@@ -1,0 +1,13 @@
+# తెలుగు (Telugu InScript). Shift gives the second form of each key (written key^shifted). EXPERIMENTAL: not reviewed by a
+# native speaker.
+# A long press of the virama gives the zero-width non-joiner and joiner (ZWNJ, ZWJ), which keep or change the joined form.
+name: తెలుగు (InScript, experimental)
+locale: te-IN
+script: telugu
+lettersLabel: అఆఇ
+letters: ౌైాీూబహగదజడోే్ిుపరకతచటెొంమనవలసయ
+---
+ౌ^ఔ[1] ై^ఐ[2] ా^ఆ[3] ీ^ఈ[4] ూ^ఊ[5] బ^భ[6] హ^ఙ[7] గ^ఘ[8] ద^ధ[9] జ^ఝ[0] డ^ఢ[ఞ]
+ో^ఓ ే^ఏ ్^అ[‌‍] ి^ఇ ు^ఉ ప^ఫ ర^ఱ క^ఖ త^థ చ^ఛ ట^ఠ
+{shift}*1.5 ె^ఎ ొ^ఒ ం^ః[ఁ] మ^ణ న వ^ృ[ఋ] ల^ళ స^శ[ష] య {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

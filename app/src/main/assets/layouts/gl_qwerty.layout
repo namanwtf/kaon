@@ -1,0 +1,10 @@
+# Galego (Galician, QWERTY, the Spanish layout). EXPERIMENTAL: not reviewed by a native speaker.
+name: Galego (QWERTY, experimental)
+locale: gl-ES
+script: latin
+letters: qwertyuiopasdfghjklñzxcvbnm
+---
+q[1] w[2] e[3éè] r[4] t[5] y[6] u[7úü] i[8íï] o[9óò] p[0]
+a[áà] s d f g h j k l ñ
+{shift}*1.5 z x c[ç] v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[¿¡,?!:;'"…] {enter}
