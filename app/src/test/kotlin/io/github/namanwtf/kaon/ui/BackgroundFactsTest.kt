@@ -102,7 +102,10 @@ class BackgroundFactsTest {
     @Test
     fun theSpellCheckerIsBoundOnlyByAndroidAndNeverBeforeTheFirstUnlock() {
         val services = info(PackageManager.GET_SERVICES).services!!
-        assertEquals(2, services.size, "the keyboard and the spell checker, nothing else")
+        assertEquals(3, services.size, "the keyboard, the spell checker and the translator, nothing else")
+        val translator = services.single { it.name.endsWith(".translation.TranslationService") }
+        assertTrue(!translator.exported, "the page says no other app can start the translator")
+        assertTrue(translator.processName.endsWith(":translate"), "and that it runs in a process of its own: ${translator.processName}")
         val spell = services.single { it.name.endsWith(".spell.KaonSpellCheckerService") }
         assertEquals("android.permission.BIND_TEXT_SERVICE", spell.permission, "only Android may bind the spell checker")
         assertTrue(!spell.directBootAware, "the page says the spell checker never runs before the first unlock")
