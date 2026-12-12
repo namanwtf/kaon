@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.1.31
+
+Kaon now picks between words like "were" and "we're" by the sentence, fixes a few common grammar slips, and can translate
+offline. Everything that worked in 0.1.30 still works, and nothing you type is sent anywhere. As before, nothing here has
+been tried on a real phone yet; it is checked by unit tests, by the emulators in CI, and by typing tests on a computer.
+
+### New
+
+- **Pairs by the sentence (English).** The word before picks between were/we're, well/we'll, ill/I'll, hell/he'll,
+  shell/she'll, id/I'd, lose/loose, then/than and affect/effect.
+  - A swipe goes in as the word the sentence asks for, with the other word next on the bar. A word with an apostrophe
+    is never turned into the plain word. If you swap it back on the bar, Kaon doesn't do it again.
+  - A typed word is never replaced: the word the sentence asks for is offered in the middle of the bar.
+  - It never acts across a comma, at the start of a sentence, or in a sentence that looks Hinglish.
+  - In tests, swipes of these words come out right first 71 % of the time (0.1.30: 58 %), with no correct sentence
+    changed.
+- **Light grammar fixes (English).** "alot" becomes "a lot" on space (backspace takes it back), and "have" is offered
+  after "should/could/would of".
+- **The spell checker marks grammar** on Android 12 and later: "a apple", a small word typed twice, a small "i",
+  "should of", and mixed-up your/you're, their/there/they're and the pairs above. It uses only the dictionaries inside
+  the app, never what Kaon learned from you.
+- **Offline translation.** A Translate button on the toolbar translates the text you wrote, or a selection, on the
+  phone. Nothing is sent anywhere.
+  - Pick two languages on the bar. Tap Translate, or turn on "As I type". Replace puts the translation in, and Undo
+    takes it back. Nothing translated is learned.
+  - Each language is a download you choose in Settings › Translation: Hindi is 29 MB (42 MB on the phone), the others
+    are about 47 to 50 MB. Downloads are checked against fingerprints built into the app before they are used.
+  - Language downloads are not available yet. Settings › Translation says so, and Kaon doesn't try again by itself.
+    The Translate button appears only once a language is downloaded.
+  - It is never offered in password, email, web address, phone, address or name fields, in incognito, or before the
+    first unlock. It runs in its own process, only while you use it.
+  - It needs Android 9 or later and a 64-bit phone. On phones with less than 3 GB of memory "As I type" is not offered.
+  - The engine is Mozilla's translation engine (MPL-2.0). Its notices are in Settings › About › Open-source licences.
+  - The app is about 8 MB bigger on 64-bit phones because of the engine.
+
+### New settings
+
+- Typing › "Fix it's/its-like pairs by the sentence" (on). Off: typed and swiped words, the bar and the spell checker
+  work as in 0.1.30.
+- Typing › "Light grammar fixes" (on). Off: "alot" stays, no "have" is offered, and the spell checker marks no grammar,
+  as in 0.1.30.
+- Translation › "Translate button" (on). It shows nothing until a language is downloaded. Off: the toolbar of 0.1.30.
+
 ## 0.1.30
 
 Kaon can now be Android's spell checker. Everything that worked in 0.1.29 still works, the keyboard itself is unchanged,
