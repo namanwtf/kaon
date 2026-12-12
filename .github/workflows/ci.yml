@@ -24,6 +24,9 @@ jobs:
       # whisper.cpp, shallow and sparse: only CMakeLists.txt, cmake/, include/, src/ and ggml/ (see the script).
       - name: Check out whisper.cpp
         run: tools/voice/checkout_whisper.sh
+      # The translation engine (mozilla/translations and pcre2), shallow; see the script.
+      - name: Check out the translation engine
+        run: tools/translate/checkout_engine.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -153,6 +156,45 @@ jobs:
       - name: Debug APK (x86_64 only)
         run: tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.abis=x86_64 :voice:assembleDebug
 
+  # The offline translation engine (docs/TRANSLATE.md) on a real model: the JNI library built for the runner from the same
+  # sources as the phone's, the English to Hindi model fetched and checked against the pins compiled into the app, then the
+  # engine's tests with the real-model test required (it is skipped elsewhere). The model comes from the translate-models-1
+  # release when it exists, else from Mozilla's registry on storage.googleapis.com; when neither can be reached the fetch
+  # prints why and the real-model test fails here rather than being skipped silently.
+  translate:
+    name: Translation engine on a real model
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the translation engine
+        run: tools/translate/checkout_engine.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android SDK platform and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.0.13004108" "cmake;3.22.1"
+      - name: Build the engine for the runner
+        run: tools/translate/build_host_engine.sh
+      - name: Fetch the English to Hindi model
+        run: tools/translate/fetch_test_model.sh en-hi
+      - name: Engine and catalog tests, real model required
+        run: |
+          python3 -I tools/translate/make_catalog.py --check
+          tools/ci/retry_on_download_error.sh ./gradlew --no-daemon -Pkaon.translateRequireReal=true :translate:test :translateengine:testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: translate-reports
+          path: |
+            **/build/reports
+            build/translate-host-build.log
+          retention-days: 7
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -162,6 +204,9 @@ jobs:
       # whisper.cpp, shallow and sparse: only CMakeLists.txt, cmake/, include/, src/ and ggml/ (see the script).
       - name: Check out whisper.cpp
         run: tools/voice/checkout_whisper.sh
+      # The translation engine (mozilla/translations and pcre2), shallow; see the script.
+      - name: Check out the translation engine
+        run: tools/translate/checkout_engine.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

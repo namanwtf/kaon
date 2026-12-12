@@ -12,6 +12,7 @@ jobs="$(nproc 2>/dev/null || echo 2)"
 if [ "${1:-}" = "-j" ] && [ -n "${2:-}" ]; then jobs="$2"; fi
 build="$root/build/translate-host-build"
 out="$root/build/translate-host"
+mkdir -p "$root/build"
 
 cmake -S "$root/translateengine/src/main/cpp" -B "$build" -DCMAKE_BUILD_TYPE=Release -Wno-dev > "$build.log" 2>&1 || {
   tail -40 "$build.log" >&2
