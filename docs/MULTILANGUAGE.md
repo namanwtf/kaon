@@ -487,9 +487,10 @@ independent vowel), digits of the script on a long press of the top row (Tamil, 
 digits). Marathi is the Hindi InScript with Marathi's letters on its bottom row (ळ, ृ, ॅ, ॉ; ॲ of ॲप and ऍ on a long press
 of ॅ). Malayalam's chillu letters are on a long press (ൻ also on shift of ന). On all eight InScript layouts (not the Hindi
 one, which is as in 0.1.30) a long press of the virama gives the zero-width non-joiner and joiner (shown as ZWNJ and ZWJ),
-which stay part of the word being typed. Urdu is phonetic (each letter near the Latin key of its sound), right to left, with
+which stay part of the word being typed: a word with one is not auto-corrected on space (the dictionaries have no joiners,
+so a correction would only take it out), and a backspace into it makes all of it the word being typed again. Urdu is phonetic (each letter near the Latin key of its sound), right to left, with
 no shift key and the rarer letters on a long press, as Arabic and Persian are; the harakat (zabar, zer, pesh, shadda, jazm,
-do zabar, khari zabar) are on a long press of ء. Every layout types at least 99.5 % of its
+do zabar, khari zabar) are on a long press of ء, drawn on a dotted circle. Every layout types at least 99.5 % of its
 dictionary's words (`IndicLayoutsTest`). The layouts are marked experimental: none was reviewed by a native speaker.
 
 **Latin letters, written in the script.** Bengali, Marathi, Tamil, Telugu, Gujarati and Kannada also have a layout like

@@ -118,6 +118,11 @@ class IndicLayoutsTest {
         assertEquals("ZWNJ", PopupLabels.shown(PopupLabels.ZWNJ))
         assertEquals("ZWJ", PopupLabels.shown(PopupLabels.ZWJ))
         assertEquals("অ", PopupLabels.shown("অ"))
+        assertEquals("\u25CC\u064E", PopupLabels.shown("\u064E"))
+        assertEquals("\u25CC\u0670", PopupLabels.shown("\u0670"))
+        // every popup of the layouts of 0.1.30 is drawn as it was
+        for (id in listOf("hi_inscript", "ar_standard", "he_standard", "en_qwerty", "ru_jcuken", "el_greek", "tr_q", "hi_translit_qwerty"))
+            for (k in repo.get(id).keys) for (p in k.popups + k.shiftedPopups) assertEquals(p, PopupLabels.shown(p), "$id $p")
         // Marathi's ॲ (ॲप, ॲसिड) first on a long press of ॅ, then Hindi's ऍ
         val candra = repo.get("mr_inscript").keys.single { it.shiftedText == "ॅ" }
         assertEquals(listOf("ॲ", "ऍ"), candra.popups)

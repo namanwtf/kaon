@@ -83,6 +83,41 @@ class InputLogicTest {
     }
 
     @Test
+    fun aWordWithAJoinerIsNotAutoCorrectedOnSpace() {
+        // the dictionaries have no joiners: the joined form would be offered for ক্‌ষ, and a space must not take the joiner out
+        provider.respond = { r -> if (r.composing == "ক্\u200Cষ") listOf(Candidate("ক্ষ", CandidateKind.CORRECTION, autoCorrect = true)) else emptyList() }
+        logic.languageId = "bn_inscript"
+        start()
+        for (t in listOf("ক", "্", "\u200C", "ষ")) logic.onText(t)
+        logic.onSpace()
+        assertEquals("ক্\u200Cষ |", ed.dump())
+        // a word without a joiner is corrected as before
+        provider.respond = { r -> if (r.composing == "কষ") listOf(Candidate("কষা", CandidateKind.CORRECTION, autoCorrect = true)) else emptyList() }
+        for (t in listOf("ক", "ষ")) logic.onText(t)
+        logic.onSpace()
+        assertEquals("ক্\u200Cষ কষা |", ed.dump())
+    }
+
+    @Test
+    fun backspaceIntoAWordWithAJoinerReopensAllOfItOnTheNewLayoutsOnly() {
+        fun reopened(layout: String, text: String): String {
+            val e = FakeTextEditor(text)
+            logic.languageId = layout
+            start(editor = e)
+            logic.onDelete(0)
+            return e.dump()
+        }
+        assertEquals("[ক্\u200Cষ|]", reopened("bn_inscript", "ক্\u200Cষ "))
+        assertEquals("আমি [ক্\u200Dষ|]", reopened("bn_inscript", "আমি ক্\u200Dষ "))
+        // every layout of 0.1.30 (Hindi included) as before: the joiner ends the word
+        assertEquals("क्\u200C[ष|]", reopened("hi_inscript", "क्\u200Cष "))
+        assertEquals("ক্\u200C[ষ|]", reopened("en_qwerty", "ক্\u200Cষ "))
+        // a joiner that is not between two letters (an emoji sequence) is no part of a word
+        assertEquals("\uD83D\uDC68\u200D[ক|]", reopened("bn_inscript", "\uD83D\uDC68\u200Dক "))
+        assertEquals("\u200C[ক|]", reopened("bn_inscript", "\u200Cক "))
+    }
+
+    @Test
     fun spaceCommitsTheWordAndAddsASpace() {
         start()
         type("hello ")

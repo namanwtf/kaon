@@ -1528,7 +1528,7 @@ class KeyboardView(context: Context) : View(context) {
                 continue
             }
             val shown = PopupLabels.shown(item)
-            textPaint.textSize = baseTextSize * if (shown === item) 1.05f else 0.55f
+            textPaint.textSize = baseTextSize * if (PopupLabels.isName(item)) 0.55f else 1.05f
             drawCenteredText(c, shown, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
         }
     }
