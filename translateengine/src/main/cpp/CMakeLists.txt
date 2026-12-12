@@ -14,6 +14,17 @@ set(PCRE2_DIR "${KAON_ROOT}/third_party/pcre2")
 if(NOT EXISTS "${INFERENCE_DIR}/marian-fork/src/3rd_party/sentencepiece/CMakeLists.txt" OR NOT EXISTS "${PCRE2_DIR}/CMakeLists.txt")
     message(FATAL_ERROR "The translation engine's sources are missing. Run: tools/translate/checkout_engine.sh")
 endif()
+# Marian's build depends on <its git dir>/logs/HEAD and finds that dir through the .git file of the checkout, taking a
+# relative path in it from the wrong folder; checkout_engine.sh writes an absolute one. Say so here rather than fail later
+# with "No rule to make target .../logs/HEAD".
+set(TRANSLATIONS_GIT "${KAON_ROOT}/third_party/translations/.git")
+if(NOT IS_DIRECTORY "${TRANSLATIONS_GIT}")
+    file(READ "${TRANSLATIONS_GIT}" TRANSLATIONS_GITDIR)
+    string(REGEX REPLACE "gitdir: (.*)\n" "\\1" TRANSLATIONS_GITDIR "${TRANSLATIONS_GITDIR}")
+    if(NOT IS_ABSOLUTE "${TRANSLATIONS_GITDIR}" OR NOT EXISTS "${TRANSLATIONS_GITDIR}/logs/HEAD")
+        message(FATAL_ERROR "third_party/translations is not checked out the way the build needs. Run: tools/translate/checkout_engine.sh")
+    endif()
+endif()
 
 # ---- PCRE2 (the sentence splitter's regular expressions): static, 8-bit only, no JIT (no executable memory) ----
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)

@@ -24,6 +24,11 @@ git -C "$t" submodule update --init --depth 1 \
   inference/marian-fork/src/3rd_party/simd_utils
 git -C "$t/inference/marian-fork/src/3rd_party/ruy" submodule update --init --depth 1 third_party/cpuinfo
 
+# Marian's build reads its git revision through the .git file of the checkout it sits in, and resolves a relative path in it
+# against the wrong folder (it expects to be the top of its own clone). An absolute path works from anywhere: write that.
+# (Only the pointer file changes: nothing tracked, and git reads either form.)
+printf 'gitdir: %s\n' "$(git -C "$t" rev-parse --absolute-git-dir)" > "$t/.git"
+
 for f in "$t/inference/CMakeLists.txt" "$t/inference/marian-fork/src/3rd_party/sentencepiece/CMakeLists.txt" \
          "$t/inference/marian-fork/src/3rd_party/ruy/third_party/cpuinfo/CMakeLists.txt" third_party/pcre2/CMakeLists.txt; do
   test -f "$f" || { echo "error: $f was not checked out" >&2; exit 1; }
