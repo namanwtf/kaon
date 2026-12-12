@@ -4,7 +4,9 @@ package io.github.namanwtf.kaon.translate
  * The text side of a translation, around a [TranslationEngine]: what is translated, in which form, and along which route.
  *
  *  - Only the text between the leading and trailing white space is translated; that white space is put back around the result.
- *  - At most [MAX_CHARS] characters: a longer text is refused ([Result.TooLong]), never cut silently.
+ *  - At most [MAX_CHARS] characters: a longer text is refused ([Result.TooLong]), never cut silently. The text the engine is
+ *    given (after Hinglish is written in Devanagari, which can be longer) is also refused as too long when it is over
+ *    [MAX_ENGINE_BYTES] in UTF-8, the engine's own limit, rather than failing there.
  *  - Hindi typed in Latin letters (Hinglish: "kal milte hain") is first written in Devanagari with [transliterate] (the keyboard's
  *    own Latin-to-Devanagari table), because the Hindi models were trained on Devanagari: in the tests of docs/TRANSLATE.md the
  *    Latin text came back mostly untranslated, the Devanagari one translated.
@@ -36,6 +38,7 @@ class Translator(
         if (core.length > MAX_CHARS) return Result.TooLong
         val route = store.installedRoute(from, to) ?: return Result.NotInstalled
         val input = if (from == HINDI && transliterate != null) Hinglish.toDevanagari(core, transliterate) else core
+        if (input.toByteArray(Charsets.UTF_8).size > MAX_ENGINE_BYTES) return Result.TooLong
         val t0 = System.nanoTime()
         val out = try {
             engine.translate(input, route)
@@ -48,6 +51,13 @@ class Translator(
 
     companion object {
         const val MAX_CHARS = 2000
+
+        /**
+         * The most UTF-8 bytes the native engine takes in one call (`kMaxTextBytes` in kaon_translate_jni.cpp). Only Hinglish
+         * can reach it within [MAX_CHARS]: other text is at most 3 bytes a character.
+         */
+        const val MAX_ENGINE_BYTES = 4 * MAX_CHARS + 8
+
         const val HINDI = "hi"
     }
 }

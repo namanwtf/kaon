@@ -49,6 +49,21 @@ class TranslatorTest {
     }
 
     @Test
+    fun hinglishThatGrowsPastTheEnginesLimitInDevanagariIsTooLongNotAFailure() {
+        installAll()
+        // under 2000 characters of Latin Hindi, each one-letter word written as three Devanagari characters (9 bytes in UTF-8)
+        val latin = "k ".repeat(Translator.MAX_CHARS / 2).trimEnd()
+        assertTrue(latin.length <= Translator.MAX_CHARS)
+        val t = Translator(engine, store) { w -> if (w == "k") "क्ष" else null }
+        assertEquals(Translator.Result.TooLong, t.translate(latin, "hi", "en"))
+        assertEquals(0, engine.calls, "never sent to the engine")
+        // a shorter one that stays within the limit is translated
+        val short = "k ".repeat(Translator.MAX_CHARS / 4).trimEnd()
+        assertTrue(Hinglish.toDevanagari(short) { "क्ष" }.toByteArray(Charsets.UTF_8).size <= Translator.MAX_ENGINE_BYTES)
+        assertIs<Translator.Result.Done>(t.translate(short, "hi", "en"))
+    }
+
+    @Test
     fun anEngineFailureIsAResultNotACrash() {
         installAll()
         engine.failWith = "damaged"
