@@ -17,8 +17,9 @@ import android.os.RemoteException
  * models and lets the service's process go.
  *
  * Only the newest request counts: an answer to an older one is dropped, and the service skips a request that a newer one
- * follows. If the service's process ends (a crash, Android reclaiming memory), the waiting request is answered with
- * [TranslationProtocol.Kind.FAILED] and the next one binds again.
+ * follows. If the service's process ends (a crash, Android reclaiming memory), the client unbinds at once (so Android does not
+ * start the process again by itself), the waiting request is answered with [TranslationProtocol.Kind.FAILED] and the next one
+ * binds again.
  */
 class TranslationClient(
     private val context: Context,
@@ -46,8 +47,10 @@ class TranslationClient(
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
-            // the process ended: Android binds it again by itself, but the request it had is lost
-            service = null
+            // the process ended (a crash, the low-memory killer): unbind, or Android would start an empty :translate process
+            // again by itself and keep it while the keyboard shows; the request it had is lost, and the next one binds anew
+            main.removeCallbacks(unbindLater)
+            unbind()
             failWaiting()
         }
 
