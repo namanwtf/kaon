@@ -188,10 +188,12 @@ interface SuggestionProvider {
     /**
      * "Fix it's/its-like pairs by the sentence" for a swiped word: [words] (best first) with the word of the best one's pair that
      * [previous] (the word right before, only spaces between; null otherwise) asks for first, where it is among [words]
-     * ("I think we're", "was ill", "your id"; [io.github.namanwtf.kaon.prediction.ContextPairs]). English layouts only;
-     * otherwise [words] unchanged. Never reads a file or waits.
+     * ("I think we're", "to lose"; [io.github.namanwtf.kaon.prediction.ContextPairs]). English layouts only, and with several
+     * languages mixed ([mix]) only while the words before ([sentence], last last) make the layout's language the likeliest;
+     * never where the user took this change back before (a reverted fix of the best word into that one). Otherwise [words]
+     * unchanged. Never reads a file or waits.
      */
-    fun swipePairs(words: List<String>, previous: String?, languageId: String): List<String> = words
+    fun swipePairs(words: List<String>, previous: String?, languageId: String, sentence: List<String> = emptyList(), mix: Boolean = false): List<String> = words
 
     /**
      * The user asked to forget [word] (a long press on it in the strip): drops it from what was learned, a word the user

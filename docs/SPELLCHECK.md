@@ -29,22 +29,28 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
   numbers and words with a digit (`2nd`, `mp3`), single letters, acronyms and other words in capitals (`NASA`), and words
   with a capital after a small letter (`iPhone`, `McDonald`): they are reported as neither typo nor word.
 - **Grammar marks (Android 12 and later).** In an English sentence, with *Light grammar fixes* on: "a" or "an" before the
-  wrong sound ("a apple" -> "an", "an great" -> "a"; "an hour", "a university" are right), a small word typed twice ("the the"
-  -> "the", one mark over both words), "should of" -> "have" (also could, would, must, might), a small "i" before a word, and
+  wrong sound ("a apple" -> "an", "an great" -> "a"; "an hour", "a university" are right; letters spelled out and words
+  without a vowel are not judged: "a url", "a UK number", "an MRI"), a small word typed twice ("the the"
+  -> "the", one mark over both words; not "on on" or "in in", which are often right: "turn it on on Monday"), "should of" -> "have" (also could, would, must, might), a small "i" before a word, and
   "alot" -> "a lot". With *Fix it's/its-like pairs by the sentence* on: the pairs the word before decides (were/we're,
   well/we'll, ill/I'll, hell/he'll, shell/she'll, id/I'd, lose/loose, then/than, affect/effect: "I think were" -> "we're",
-  "better then" -> "than"), and three the word after decides: "your" before welcome (at the end), not, so, the, a, gonna,
-  kidding... -> "you're"; "their" before is, are, was, were -> "there" and before gonna, not, so, really -> "they're"; "me to" and
-  "you to" at the end of a sentence -> "too". Each is marked `RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR` with what should stand
+  "better then" -> "than"; a contraction is never marked as its plain word, and the word after can say the plain word was
+  meant: "think ill of me", "hell exists", "shell scripting", "id is null" are not marked), and three the word after decides:
+  "your" before welcome (at the end), not, so, the, a, gonna, kidding, joking, too, such -> "you're"; "their" before is, are,
+  was, were -> "there" and before gonna, not, so -> "they're" (never before a hyphen compound: "their so-called experts",
+  "your A-game"); "me to" as a sentence of its own ("Me to!") and "love you to" / "miss you to" at the end of a sentence ->
+  "too" ("Do you want me to?", "I told you to." are right and not marked). Each is marked `RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR` with what should stand
   there as its one, recommended, suggestion. A word that is a typo stays a typo, nothing is judged across a comma or a full
   stop, and only words of the shipped English dictionary count (`SentenceCheck`, prediction module: no learned word, no word
   pair, nothing of yours is read). On Android before 12, where an app cannot show a grammar mark, and with both switches off,
   every answer is the one 0.1.30 gave (`SpellSentencesOffGoldenTest`, against outputs recorded from tag v0.1.30).
-  On the evaluation sentences of docs/AUTOCORRECT.md, the grammar marks find 22 of 22 mistakes (tune) and 24 of 24 (test)
-  and mark none of the right sentences (0 of 86) nor any of the 3479 corpus sentences; the pairs, with each pair word of the
-  hand-written sentences swapped for its other word, mark 62 of 116 (tune) and 63 of 115 (test) and none of the right
-  sentences (0 of 272, 0 of 271, corpora 0 of 3479). The misses are mostly at the start of a sentence or after a comma,
-  where nothing is judged.
+  On the evaluation sentences of docs/AUTOCORRECT.md, the grammar marks find 22 of 22 mistakes (tune) and 23 of 24 (test:
+  "on on" is no longer marked) and mark none of the right sentences (0 of 86, and 0 of the 43 right sentences added after
+  the review) nor any of the 3479 corpus sentences; the pairs, with each pair word of the hand-written sentences swapped for
+  its other word, mark 39 of 116 (tune) and 40 of 115 (test) and none of the right sentences (0 of 272, 0 of 271, corpora 0
+  of 3479). Before the review they marked 62 and 63: the difference is a contraction written for well, ill, hell, shell
+  or id ("She was I'll"), which is no longer marked, so that a right contraction never is. The other misses are mostly at
+  the start of a sentence or after a comma, where nothing is judged.
 - **Sentences.** Android's sentence-level call (`onGetSentenceSuggestionsMultiple`) is answered by Kaon itself, not by Android's
   default word splitter, so the rules above see a link or an address whole, and every answer carries the word's exact place
   (offset and length) in the text and the app's cookie and sequence. The word-level calls (`onGetSuggestions`,

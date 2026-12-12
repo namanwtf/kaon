@@ -116,7 +116,7 @@ then/than and affect/effect: a swipe of a pair whose words share their keys goes
 "to lose"), and for a typed word the bar offers the word asked for first, never putting it in by itself ("better then" offers
 "than"). The second turns "alot" into "a lot" on space and offers "have" for an "of" typed after should, could, would, must
 or might. Both also drive the spell checker's grammar marks (Android 12 and later: a or an, a small word typed twice, should
-of, a small i, alot, the pairs, and your welcome, their is, me to). Nothing is ever changed in text already written. Off,
+of, a small i, alot, the pairs, and your welcome, their is, me to as a sentence of its own). Nothing is ever changed in text already written. Off,
 typed and swiped words, the bar and what is learned are exactly as in 0.1.30 (`PairsOffGoldenTest`), and the spell checker's
 answers too (`SpellSentencesOffGoldenTest`), both against outputs recorded from tag v0.1.30 (docs/AUTOCORRECT.md,
 docs/SPELLCHECK.md).

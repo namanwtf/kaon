@@ -316,3 +316,33 @@ It had a big effect on me.
 Special effects were amazing.
 it won't start again
 I can't find my keys
+# Added after the review of the first version (2026-12-12): sentences written correctly that it changed, or that the spell
+# checker marked; every pair word here must stay as written. Reported on their own, not part of tune or test.
+[review]
+tell her I'll call
+I told her she'll love it
+I told her I'd come
+the email I'd sent was lost
+the order I'd placed never came
+the ticket I'd booked was refunded
+It made her lose weight.
+I kinda lose track of time
+Look I'll do it
+it seems I'll have to wait
+I feel I'll regret it
+all I know is I'll be there
+the thing is he'll never listen
+I have a feeling we'll win
+once it's done we'll go
+because well idk
+don't think ill of me
+do you think hell exists
+I know shell scripting
+if shell fails try again
+if id is null return
+the screw came loose
+he played well today
+she was ill all week
+what the hell
+my user id is here
+a lose-lose situation

@@ -86,6 +86,7 @@ class PairsSwipeBench {
             val sets = listOf(
                 "hand-written, tune" to part(File(res, "bench/context_pairs_en.txt"), "tune"),
                 "hand-written, test" to part(File(res, "bench/context_pairs_en.txt"), "test"),
+                "written right, after the review" to part(File(res, "bench/context_pairs_en.txt"), "review"),
                 "corpora" to CORPORA.flatMap { f -> File(res, f).readLines().filter { it.isNotBlank() && !it.startsWith("#") } } +
                     File("../app/src/test/resources/emoji/chat_heldout_en.txt").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.substringBefore('\t') },
             )

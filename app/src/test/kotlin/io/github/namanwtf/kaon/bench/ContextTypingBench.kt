@@ -99,6 +99,7 @@ class ContextTypingBench {
         val all = ArrayList<Trial>()
         all += trials("tune", part(pairsFile, "tune"))
         all += trials("test", part(pairsFile, "test"))
+        all += trials("review", part(pairsFile, "review"))
         val corpus = ArrayList<String>()
         for (f in listOf("bench/cv_en.txt", "bench/tune_cv_en.txt", "replay_chat_en.txt", "replay_prose_en.txt", "flick_eval_play_en.txt", "bench/its_context_en.txt")) {
             corpus += File(res, f).readLines().filter { it.isNotBlank() && !it.startsWith("#") }
@@ -116,7 +117,7 @@ class ContextTypingBench {
         // grammar: each mistake typed as written, word by word; right when the sentence comes out as meant
         md.append("\nGrammar mistakes typed as written (the whole sentence as meant, after the space that follows each word):\n\n")
         val gfile = File(res, "bench/grammar_en.txt")
-        for (p in listOf("tune", "test")) {
+        for (p in listOf("tune", "test", "review")) {
             val lines = part(gfile, p)
             for ((name, flag) in listOf("0.1.30" to false, "on" to true)) {
                 var fixed = 0

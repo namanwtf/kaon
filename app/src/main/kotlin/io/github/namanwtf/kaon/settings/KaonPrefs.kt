@@ -139,7 +139,7 @@ class KaonPrefs(private val prefs: SharedPreferences) {
 
         /**
          * Boolean (after 0.1.30). "Fix it's/its-like pairs by the sentence", on an English layout: where the word right before
-         * says which word of a pair is meant ("I think we're", "you were", "was ill", "your id", "to lose", "is loose", "rather
+         * says which word of a pair is meant ("I think we're", "you were", "I hope I'll", "to lose", "is loose", "rather
          * than", "the effect"), a swiped word goes in as that one with the other next on the bar, and for a typed one the bar
          * offers it first or keeps the other out of the middle slot; the spell checker underlines the other one in a sentence
          * ([io.github.namanwtf.kaon.prediction.ContextPairs]). On by default; off, swiped and typed words and the spell checker

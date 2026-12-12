@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.ime.PredictionTestSupport
 import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -32,10 +33,10 @@ class SpellSentencesOffGoldenTest {
         "Je pense que c'est une erreur", "I think were, well, going",
     )
 
-    private fun resources(layouts: List<String>, on: Boolean) = SpellResources(
+    private fun resources(layouts: List<String>, on: Boolean, pairs: Boolean = on, grammar: Boolean = on) = SpellResources(
         keyboard = KdicDictionaries(PredictionTestSupport.source),
         learnedWord = { _, _ -> false },
-        settings = { SpellResources.Settings(layouts, false, pairs = on, grammar = on) }, // not in 0.1.30
+        settings = { SpellResources.Settings(layouts, false, pairs = pairs, grammar = grammar) }, // not in 0.1.30
         // settings = { SpellResources.Settings(layouts, false) }, // 0.1.30
         layouts = SwipeTestSupport.repo,
     )
@@ -77,5 +78,34 @@ class SpellSentencesOffGoldenTest {
             assertEquals(want.size, got.size, "$name: answers") // not in 0.1.30
             for (i in want.indices) assertEquals(want[i], got[i], "$name: answer ${i + 1}") // not in 0.1.30
         } // not in 0.1.30
+    }
+
+    private val placed = Regex("(\\d+)\\+(\\d+):(\\w+)\\[([^\\]]*)\\](!?)")
+
+    /** Each switch on its own: every answer but its grammar marks is 0.1.30's (the words a mark covers aside). */
+    @Test
+    fun eachSwitchAloneChangesOnlyItsGrammarMarks() {
+        val want = File("src/test/resources/context/spell_off_0130.txt").readLines().filter { it.isNotEmpty() }
+        for ((pairs, grammar) in listOf(true to false, false to true)) {
+            val got = all { KaonSpellChecker(resources(it, on = true, pairs = pairs, grammar = grammar), isPrivate = { false }, grammarShown = true) }
+            assertEquals(want.size, got.size)
+            var marks = 0
+            for (i in want.indices) {
+                if (want[i] == got[i]) continue
+                val head = want[i].substringBeforeLast(" || ")
+                assertEquals(head, got[i].substringBeforeLast(" || "), "answer ${i + 1}")
+                val g = placed.findAll(got[i].substringAfterLast(" || ")).toList()
+                val spans = g.filter { it.groupValues[3] == "GRAMMAR" }.map { val a = it.groupValues[1].toInt(); a until a + it.groupValues[2].toInt() }
+                marks += spans.size
+                fun outside(m: MatchResult): Boolean {
+                    val a = m.groupValues[1].toInt()
+                    return spans.none { a in it }
+                }
+                val kept = placed.findAll(want[i].substringAfterLast(" || ")).filter(::outside).map { it.value }.toList()
+                val rest = g.filter { it.groupValues[3] != "GRAMMAR" }.map { it.value }
+                assertEquals(kept, rest, "pairs=$pairs grammar=$grammar, answer ${i + 1}: ${got[i]}")
+            }
+            assertTrue(marks > 0, "pairs=$pairs grammar=$grammar marks something")
+        }
     }
 }

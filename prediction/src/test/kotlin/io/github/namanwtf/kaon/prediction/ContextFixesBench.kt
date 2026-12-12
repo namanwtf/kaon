@@ -135,6 +135,7 @@ class ContextFixesBench {
         val grammarFile = File("src/test/resources/bench/grammar_en.txt")
         pairTable("Pairs, hand-written, tune", part(pairsFile, "tune"), sb)
         pairTable("Pairs, hand-written, test", part(pairsFile, "test"), sb)
+        pairTable("Pairs, written right, added after the review", part(pairsFile, "review"), sb)
         val corpus = ArrayList<String>()
         val corpusCased = ArrayList<String>()
         for ((_, path, lower) in CORPORA) {
@@ -145,6 +146,7 @@ class ContextFixesBench {
         pairTable("Pairs, the repository's corpora (${corpus.size} sentences)", corpus, sb)
         grammarTable("Grammar, hand-written, tune", part(grammarFile, "tune"), sb, pairs = false, grammar = true)
         grammarTable("Grammar, hand-written, test", part(grammarFile, "test"), sb, pairs = false, grammar = true)
+        grammarTable("Grammar and pairs, written right, added after the review", part(grammarFile, "review") + part(pairsFile, "review"), sb, pairs = true, grammar = true)
         grammarTable("Grammar, corpora with their capitals (${corpusCased.size} sentences)", corpusCased, sb, pairs = false, grammar = true)
         grammarTable("Grammar, corpora in small letters on purpose (${corpus.size - corpusCased.size}), without the capital I rule", corpus - corpusCased.toSet(), sb, pairs = false, grammar = true, skip = setOf("capital-i"))
         // the spell checker's pairs: each pair word of the hand-written sentences swapped for its other word is a mistake

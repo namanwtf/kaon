@@ -99,4 +99,47 @@ class ContextFixesTypingTest {
         assertNotEquals("have", keyboard(grammar = false).type("I should of").middle())
         assertNotEquals("have", keyboard().type("the smell of").middle())
     }
+
+    @Test
+    fun aSwipedPairSwappedBackOnTheStripIsNotPutInAgain() {
+        val k = keyboard().type("I think ")
+        k.logic.onSwipeWords(listOf("were", "we're", "wee"))
+        assertEquals("I think we're ", k.text)
+        k.pick("were")
+        assertEquals("I think were ", k.text)
+        k.logic.onSwipeWords(listOf("going", "growing"))
+        assertTrue(("were" to "we're") in k.store.dictionary("en").revertedPairs(), "the swap back is a fix undone")
+        k.type("home. I think ")
+        k.logic.onSwipeWords(listOf("were", "we're", "wee"))
+        assertTrue(k.text.endsWith("I think were "), k.text)
+        // kept, it is remembered as nothing else: no undone fix
+        val kept = keyboard().type("I think ")
+        kept.logic.onSwipeWords(listOf("were", "we're", "wee"))
+        kept.logic.onSwipeWords(listOf("going", "growing"))
+        assertTrue(kept.store.dictionary("en").revertedPairs().isEmpty())
+    }
+
+    @Test
+    fun aSwipeInASentenceOfAnotherLanguageOfTheMixIsLeftAlone() {
+        fun mixed(text: String): HabitsKeyboard {
+            val k = HabitsKeyboard(store = PredictionTestSupport.store(), language = "en_qwerty")
+            k.logic.enabledLanguages = listOf("en_qwerty", "hi_latn_qwerty")
+            k.logic.config.mixLanguages = true
+            k.logic.config.fixApostrophes = true
+            k.logic.config.fixApostrophesSwipe = true
+            k.logic.config.twinsBySentence = true
+            k.logic.config.pairsBySentence = true
+            k.logic.config.lightGrammar = true
+            // the sentence already written
+            k.field(initial = text)
+            return k
+        }
+        // Hinglish "to" ("nahi hai to", then): the sentence is Hinglish, so the English rule says nothing
+        val hi = mixed("abhi mera mood nahi hai to ")
+        hi.logic.onSwipeWords(listOf("loose", "lose", "love"))
+        assertTrue(hi.text.endsWith("to loose "), hi.text)
+        val en = mixed("I really want to ")
+        en.logic.onSwipeWords(listOf("loose", "lose", "love"))
+        assertTrue(en.text.endsWith("to lose "), en.text)
+    }
 }

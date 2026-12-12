@@ -13,10 +13,11 @@ import java.util.Locale
  * how the words are used and then cut to what the evaluation sentences and people's swipes showed safe (docs/AUTOCORRECT.md,
  * "Pairs by the sentence"):
  *
- *  * apostrophe twins a stroke cannot tell apart, as "its" / "it's": "were" / "we're" ("you were", "I think we're"), "well" /
- *    "we'll" ("very well", "I hope we'll"), "ill" / "I'll" ("was ill"), "hell" / "he'll" ("the hell", "I think he'll"),
- *    "shell" / "she'll" ("a shell", "maybe she'll"), "id" / "I'd" ("your id"); and "lose" / "loose", which a stroke cannot
- *    tell apart either (the doubled letter is one key): "to lose", "is loose";
+ *  * apostrophe twins a stroke cannot tell apart, as "its" / "it's": "were" / "we're" ("you were", "I think we're"), and,
+ *    only ever from the plain word to the contraction, "well" / "we'll" ("I hope we'll"), "ill" / "I'll" ("I think I'll"),
+ *    "hell" / "he'll", "shell" / "she'll" ("maybe she'll"), "id" / "I'd" ("I guess I'd"): a contraction is never turned into
+ *    its plain word, as the word before cannot rule out a new sentence part ("tell her I'll call", "the ticket I'd booked");
+ *    and "lose" / "loose", which a stroke cannot tell apart either (the doubled letter is one key): "to lose", "is loose";
  *  * words a typist mixes up: "then" / "than" ("rather than", "and then"), "affect" / "effect" ("the effect", "will affect").
  *
  * Never after an interjection or a particle of chat ("ok", "lol", "yeah", "oh", "hey": no list names one, as people leave
@@ -56,8 +57,11 @@ object ContextPairs {
     /** The forms of "to be" and the verbs of becoming: an adjective follows them ("was ill", "is loose", "was hell"). */
     private val BE = setOf("is", "was", "are", "were", "be", "been", "being", "am", "it's", "that's", "he's", "she's", "i'm", "you're", "they're", "we're")
 
-    /** Determiners and possessives: a noun or an adjective follows them, never a subject and its verb. */
-    private val DETERMINERS = setOf("the", "a", "an", "my", "your", "his", "her", "their", "our", "its")
+    /**
+     * Determiners and possessives: a noun or an adjective follows them, never a subject and its verb. Not "her", which is an
+     * object as often ("made her lose weight", "tell her I'll call").
+     */
+    private val DETERMINERS = setOf("the", "a", "an", "my", "your", "his", "their", "our", "its")
 
     /** Subject pronouns: their verb follows ("you were", "they were", "I lose"). */
     private val SUBJECTS = setOf("i", "you", "he", "she", "it", "we", "they")
@@ -81,50 +85,42 @@ object ContextPairs {
         ),
         Pair(
             "well", "we'll",
-            firstAfter = setOf(
-                "very", "pretty", "really", "quite", "too", "did", "do", "does", "done", "doing", "went", "go", "goes",
-                "going", "gone", "play", "plays", "played", "playing", "work", "works", "worked", "working", "sleep", "slept",
-                "sleeping", "feel", "feels", "felt", "feeling", "get", "gets", "sing", "sings", "sang", "speak", "speaks", "spoke",
-                "cook", "cooks", "write", "writes", "eat", "ate", "eating", "paid", "pays", "perform", "performs", "performed",
-                "fairly", "extremely", "equally", "remarkably", "perfectly", "reasonably", "relatively", "exceptionally",
-                "incredibly", "surprisingly", "particularly",
-            ),
-            secondAfter = CLAUSE_START + setOf("then", "now", "tomorrow", "tonight", "later", "soon", "otherwise"),
+            // never "well" for a "we'll" ("I have a feeling we'll win", "once it's done we'll go"), as for the twins below
+            firstAfter = emptySet(),
+            // not "because": "because well idk"
+            secondAfter = CLAUSE_START - setOf("because", "cause", "cuz", "coz", "cos") + setOf("then", "now", "tomorrow", "tonight", "later", "soon", "otherwise"),
             swipe = true,
         ),
         Pair(
             "ill", "i'll",
-            firstAfter = BE + DETERMINERS + setOf(
-                "feel", "feels", "felt", "feeling", "fell", "fall", "falls", "falling", "got", "get", "gets", "getting", "became",
-                "become", "becomes", "becoming", "look", "looks", "looked", "seem", "seems", "seemed", "seriously", "mentally",
-                "critically", "terminally", "chronically", "gravely", "very", "quite",
-            ),
+            // never "ill" for an "I'll": "tell her I'll call", "Look I'll do it", "all I know is I'll be there"
+            firstAfter = emptySet(),
             // not "if", "when", "probably", "definitely", "surely": "if ill, stay home", "he is probably ill"
             secondAfter = CLAUSE_START - setOf("if", "when", "whenever", "probably", "definitely", "surely") + setOf("then", "now"),
             swipe = true,
         ),
         Pair(
             "hell", "he'll",
-            firstAfter = BE + setOf("the", "a", "to", "of", "in", "from", "through", "bloody", "living"),
-            // not "when", "until", "unless", "once": "when hell freezes over"
-            secondAfter = CLAUSE_START - HELL_IDIOM + setOf("so", "then", "now", "know"),
+            // never "hell" for a "he'll": "the thing is he'll come"
+            firstAfter = emptySet(),
+            // not "when", "until", "unless", "once" ("when hell freezes over"), nor "if"
+            secondAfter = CLAUSE_START - HELL_IDIOM - setOf("if") + setOf("so", "then", "now", "know"),
             swipe = true,
         ),
         Pair(
             "shell", "she'll",
-            firstAfter = DETERMINERS + setOf("this", "egg", "sea", "outer", "hard", "turtle", "snail", "crab", "bash", "command", "empty"),
-            secondAfter = CLAUSE_START + setOf("so", "then", "now", "know"),
+            // never "shell" for a "she'll": "told her she'll love it"
+            firstAfter = emptySet(),
+            // not "if" ("if shell fails") nor "know" ("I know shell scripting")
+            secondAfter = CLAUSE_START - setOf("if") + setOf("so", "then", "now"),
             swipe = true,
         ),
         Pair(
             "id", "i'd",
-            firstAfter = DETERMINERS + setOf(
-                "this", "user", "email", "login", "caller", "order", "apple", "student", "photo", "session", "transaction",
-                "tracking", "device", "account", "employee", "customer", "product", "game", "player", "chat", "valid", "unique",
-                "insta", "fb", "gmail", "steam", "discord", "google", "ticket", "voter", "aadhar", "aadhaar", "national",
-                "company", "staff", "membership", "member", "booking", "reference", "application", "network",
-            ),
-            secondAfter = setOf("think", "guess", "knew", "thought", "hope", "if", "when", "so", "said"),
+            // never "id" for an "I'd": "told her I'd come", "the ticket I'd booked"
+            firstAfter = emptySet(),
+            // not "if" or "when": "if id is null", "when id is missing"
+            secondAfter = setOf("think", "guess", "knew", "thought", "hope", "so", "said"),
             swipe = true,
         ),
         Pair(
@@ -132,7 +128,7 @@ object ContextPairs {
             firstAfter = VERB_BEFORE + SUBJECTS - setOf("it", "not") + setOf("always"),
             secondAfter = BE + DETERMINERS + setOf(
                 "too", "so", "very", "came", "come", "comes", "coming", "broke", "break", "breaks", "breaking", "cut", "let",
-                "hang", "set", "turned", "got", "get", "gets", "getting", "fairly", "quite", "bit", "pretty", "kinda", "of",
+                "hang", "set", "turned", "got", "get", "gets", "getting", "fairly", "quite", "bit", "pretty", "of",
             ),
             swipe = true,
         ),

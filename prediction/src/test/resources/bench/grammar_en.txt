@@ -91,3 +91,22 @@ We could of course wait.
 I gave a eulogy at the funeral.
 A one way ticket please.
 For i in range of ten.
+# Added after the review of the first version (2026-12-12): right sentences that were changed or marked; none may change.
+# Reported on their own, not part of tune or test.
+[review]
+Do you want me to?
+I told you to.
+I'll do it if you want me to.
+their so-called experts
+your so-called friend
+bring your A-game
+a lose-lose situation
+their really cute dog
+your really old phone
+turn it on on Monday
+plug it in in the kitchen
+paste a url here
+a uk number
+a ufo sighting
+an MRI scan and a mri
+Me too!

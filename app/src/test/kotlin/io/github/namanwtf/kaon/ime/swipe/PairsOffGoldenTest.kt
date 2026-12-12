@@ -5,6 +5,7 @@ import io.github.namanwtf.kaon.ime.PredictionTestSupport
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * "Fix it's/its-like pairs by the sentence" and "Light grammar fixes" off are Kaon 0.1.30: the text, the bar (with the word
@@ -68,15 +69,15 @@ class PairsOffGoldenTest {
         return out
     }
 
-    private fun run(c: Case): List<String> {
+    private fun run(c: Case, pairs: Boolean = false, grammar: Boolean = false): List<String> {
         val k = HabitsKeyboard(store = PredictionTestSupport.store(), careful = c.careful, language = c.enabled.first())
         k.logic.enabledLanguages = c.enabled
         k.logic.config.mixLanguages = c.mix
         k.logic.config.fixApostrophes = true
         k.logic.config.fixApostrophesSwipe = true
         k.logic.config.twinsBySentence = c.twins
-        k.logic.config.pairsBySentence = false
-        k.logic.config.lightGrammar = false
+        k.logic.config.pairsBySentence = pairs
+        k.logic.config.lightGrammar = grammar
         k.field()
         val lines = ArrayList<String>()
         for (step in c.steps) {
@@ -100,5 +101,52 @@ class PairsOffGoldenTest {
         val want = File("src/test/resources/context/pairs_off_0130.txt").readLines().filter { it.isNotEmpty() }
         assertEquals(want.size, got.size, "steps")
         for (i in want.indices) assertEquals(want[i], got[i], "step ${i + 1}")
+    }
+
+    /** The recorded outputs of each case (its steps and the learned line), in the order of [cases]. */
+    private fun recorded(): List<List<String>> {
+        val want = File("src/test/resources/context/pairs_off_0130.txt").readLines().filter { it.isNotEmpty() }
+        val out = ArrayList<List<String>>()
+        var at = 0
+        for (c in cases()) {
+            out += want.subList(at, at + c.steps.size + 1)
+            at += c.steps.size + 1
+        }
+        assertEquals(want.size, at, "steps")
+        return out
+    }
+
+    private val token = Regex("[\\p{L}][\\p{L}'’]*")
+
+    /** The words of a case's steps, in small letters (a swipe's words too). */
+    private fun words(c: Case): Set<String> = c.steps.flatMap { st -> token.findAll(st.removePrefix("T:").removePrefix("S:")).map { it.value.lowercase() }.toList() }.toSet()
+
+    /** Words of the pairs, and the slips the bar corrects into one, as the cases type them. */
+    private val pairWords: Set<String> =
+        io.github.namanwtf.kaon.prediction.ContextPairs.PAIRS.flatMap { listOf(it.first, it.second) }.toSet() + setOf("thn", "wel")
+
+    @Test
+    fun grammarAloneOnLeavesEveryCaseWithoutAGrammarWordAs0130() {
+        val want = recorded()
+        var compared = 0
+        for ((i, c) in cases().withIndex()) {
+            val w = words(c)
+            if ("alot" in w || "of" in w) continue
+            assertEquals(want[i], run(c, pairs = false, grammar = true), c.name)
+            compared++
+        }
+        assertTrue(compared > 500, "$compared cases")
+    }
+
+    @Test
+    fun pairsAloneOnLeaveEveryCaseWithoutAPairWordAs0130() {
+        val want = recorded()
+        var compared = 0
+        for ((i, c) in cases().withIndex()) {
+            if (words(c).any { it in pairWords }) continue
+            assertEquals(want[i], run(c, pairs = true, grammar = false), c.name)
+            compared++
+        }
+        assertTrue(compared > 50, "$compared cases")
     }
 }

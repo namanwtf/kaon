@@ -136,7 +136,7 @@ class InputLogic(
 
         /**
          * "Fix it's/its-like pairs by the sentence" (`KaonPrefs.Keys.PAIRS_BY_SENTENCE`): on an English layout, a swiped word of a
-         * pair goes in as the one the word right before asks for ("I think we're", "was ill", "to lose";
+         * pair goes in as the one the word right before asks for ("I think we're", "I hope I'll", "to lose";
          * [SuggestionProvider.swipePairs]), and for a typed one the bar follows the same rule. Off gives the behaviour of 0.1.30.
          */
         var pairsBySentence = false
@@ -878,11 +878,14 @@ class InputLogic(
             }
             // "Fix it's/its-like pairs by the sentence": "were" after "I think" goes in as "we're", the decoder's choice on the strip
             val paired = if (config.pairsBySentence && !Transliteration.isLayout(languageId)) {
-                provider.swipePairs(ordered, adjacentWord(before), languageId).ifEmpty { ordered }
+                val sentence = if (config.mixLanguages) TextUtil.previousWords(wide, 0, MIX_CONTEXT_WORDS, cutAtStart = wide.length > WORD_LOOKBACK) else emptyList()
+                provider.swipePairs(ordered, adjacentWord(before), languageId, sentence, config.mixLanguages).ifEmpty { ordered }
             } else {
                 ordered
             }
-            val swipedBest = paired.first()
+            // the word as swiped, for a fix the strip can take back: the decoder's best (after "its or it's", as in 0.1.30), so a
+            // pair's word swapped back is remembered as undone and not put in again ([swipeKept])
+            val swipedBest = ordered.first()
             // "Fix missing apostrophes" for swiped words: "im" becomes "I'm" with "im" second on the strip, "its" stays with "it's"
             val shown = if (fixing) swipeApostrophes(wide, before, paired) else paired
             val word = shown.first()

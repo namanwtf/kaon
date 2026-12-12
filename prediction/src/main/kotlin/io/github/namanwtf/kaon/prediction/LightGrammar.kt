@@ -23,9 +23,9 @@ import java.util.Locale
  */
 object LightGrammar {
 
-    /** Small words that are never meant twice in a row. */
+    /** Small words that are never meant twice in a row (not "on" or "in": "turn it on on Monday", "plug it in in the kitchen"). */
     val DOUBLED: Set<String> = setOf(
-        "the", "a", "an", "to", "of", "in", "on", "at", "for", "with", "from", "by", "and", "or", "my", "your", "his", "our",
+        "the", "a", "an", "to", "of", "at", "for", "with", "from", "by", "and", "or", "my", "your", "his", "our",
         "their", "its", "you",
     )
 
@@ -51,19 +51,23 @@ object LightGrammar {
     /** Interjections that may follow an article ("a uh problem"). */
     private val FILLERS = setOf("uh", "um", "umm", "uhh", "uhm", "er", "erm", "eh", "ah", "oh")
 
+    /** Words said letter by letter, or two ways, in small letters too ("a url", "a uk number", "a ufo", "an mri", "a faq"): not judged. */
+    private val SPELLED_OUT = setOf("url", "urls", "uk", "ufo", "ufos", "usb", "usa", "uv", "ui", "ux", "uri", "uris", "uae", "ucla", "utc", "un", "uber", "mri", "mba", "fbi", "faq", "sql")
+
     /** Words in "h" whose "h" is silent: "an hour". */
     private val SILENT_H = listOf("hour", "honest", "honor", "honour", "heir")
 
     /**
      * Whether [word] starts with a vowel sound: true ("apple", "hour", "umbrella"), false ("car", "university", "one", "euro"),
      * or null where the rule does not judge (a word in capitals, a single letter, a number, a filler, a word in "x", a word in
-     * "h" whose "h" may be said or not).
+     * "h" whose "h" may be said or not, a word said letter by letter: "url", "uk", "ufo", "mri").
      */
     fun vowelSound(word: String): Boolean? {
         if (word.length < 2 || word.any { it.isDigit() } || !word.all { it.isLetter() || it == '\'' || it == '’' }) return null
         if (word.count { it.isUpperCase() } >= 2) return null // an acronym or a word in capitals
         val w = word.lowercase(Locale.ROOT)
-        if (w in FILLERS) return null
+        if (w in FILLERS || w in SPELLED_OUT) return null
+        if (w.none { it in "aeiouy" }) return null // said letter by letter: "mri", "nba", "html"
         if (SILENT_H.any { w.startsWith(it) }) return true
         val c = w[0]
         if (c == 'h' || c == 'x') return null
@@ -131,7 +135,19 @@ object SentenceCheck {
     }
 
     /** After "your" one of these means "you're" ("your welcome" only at the end or before a mark, see [check]). */
-    private val YOURE_NEXT = setOf("not", "so", "the", "a", "an", "gonna", "kidding", "joking", "really", "too", "such", "always", "never")
+    private val YOURE_NEXT = setOf("not", "so", "the", "a", "an", "gonna", "kidding", "joking", "too", "such")
+
+    /** After "their" these mean "they're" (not "really", "always", "never": "their really cute dog"). */
+    private val THEYRE_NEXT = setOf("gonna", "not", "so")
+
+    /**
+     * Words that never follow "I'll", "he'll", "I'd" and the other contractions with a verb: a word after them says the plain
+     * word was meant ("think ill of me", "if id is null", "hell exists"); so does a word in -ing ("shell scripting").
+     */
+    private val NOT_AFTER_CONTRACTION = setOf(
+        "is", "was", "are", "were", "has", "does", "isn't", "wasn't", "doesn't", "of", "exists", "fails", "works", "and", "or",
+        "number", "card", "script", "scripts",
+    )
 
     /** After "welcome" these keep "your welcome" a "you're welcome" ("your welcome to join", "your welcome bro"). */
     private val WELCOME_NEXT = setOf("to", "bro", "man", "dude", "buddy", "guys", "babe", "dear", "lol", "haha", "mate", "sir", "again")
@@ -166,10 +182,10 @@ object SentenceCheck {
                     if (LightGrammar.isSmallI(w.text) && smallIIsPronoun(text, i, words, isWord)) return@run Finding(i, i, LightGrammar.capitalI(w.text), "capital-i")
                     if (LightGrammar.isALot(w.text) && w.text.count { it.isUpperCase() } <= 1) return@run Finding(i, i, LightGrammar.aLot(w.text), "a-lot")
                 }
-                if (pairs) {
+                if (pairs && !partOfAWord(text, w.start, w.end)) {
                     val p = prev(i)
                     val want = ContextPairs.wanted(w.text, p)
-                    if (want != null && want != low && w.text.count { it.isUpperCase() } <= 1) {
+                    if (want != null && want != low && w.text.count { it.isUpperCase() } <= 1 && !nextSaysPlain(want, next(i))) {
                         return@run Finding(i, i, sameCase(w.text, MissingApostrophes.shown(want)), "pair")
                     }
                     nextWordPair(i, words, text)?.let { return@run it }
@@ -186,12 +202,23 @@ object SentenceCheck {
         return out
     }
 
+    /** True if [want], a contraction, cannot stand before [next] (the word after, joined by spaces), so the plain word was meant. */
+    private fun nextSaysPlain(want: String, next: Word?): Boolean {
+        if ('\'' !in want || next == null) return false
+        val n = LightGrammar.clean(next.text)
+        // "we'll going" is never right, "we're going" is: only a will / would contraction is ruled out by an -ing word
+        val willOrWould = want.endsWith("'ll") || want.endsWith("'d")
+        return n in NOT_AFTER_CONTRACTION || (willOrWould && n.length > 4 && n.endsWith("ing"))
+    }
+
     /** "your" / "their" / "there" / "to" by the word after them. */
     private fun nextWordPair(i: Int, words: List<Word>, text: CharSequence): Finding? {
         val w = words[i]
         if (w.text.count { it.isUpperCase() } > 1) return null
         val low = LightGrammar.clean(w.text)
         val nx = if (i + 1 < words.size && words[i + 1].joined) words[i + 1] else null
+        // the word after is the start of a compound: "their so-called experts", "your A-game"
+        if (nx != null && partOfAWord(text, nx.start, nx.end)) return null
         val nlow = nx?.let { LightGrammar.clean(it.text) }
         when (low) {
             "your" -> {
@@ -204,18 +231,32 @@ object SentenceCheck {
             }
             "their" -> {
                 if (nlow in setOf("is", "are", "was", "were")) return Finding(i, i, sameCase(w.text, "there"), "pair")
-                if (nlow in setOf("gonna", "not", "so", "really", "always", "never")) return Finding(i, i, sameCase(w.text, "they're"), "pair")
+                if (nlow in THEYRE_NEXT) return Finding(i, i, sameCase(w.text, "they're"), "pair")
             }
             "to" -> {
-                // "me to!", "love you to." at the end of a sentence: "too"
+                // only "Me to!" on its own and "love you to" / "miss you to" at the end of a sentence: "too" ("Do you want me
+                // to?", "I told you to." are right)
                 val prevLow = if (i > 0 && w.joined) LightGrammar.clean(words[i - 1].text) else null
-                if (prevLow == "me" || prevLow == "you") {
-                    val end = endsSentenceAfter(text, w.end, if (i + 1 < words.size) words[i + 1].start else text.length)
-                    if (end) return Finding(i, i, sameCase(w.text, "too"), "pair")
-                }
+                val end = endsSentenceAfter(text, w.end, if (i + 1 < words.size) words[i + 1].start else text.length)
+                if (!end) return null
+                val meAlone = prevLow == "me" && !words[i - 1].joined && sentenceStartsAt(text, words[i - 1].start)
+                val loveYou = prevLow == "you" && words[i - 1].joined && LightGrammar.clean(words[i - 2].text) in setOf("love", "miss")
+                if (meAlone || loveYou) return Finding(i, i, sameCase(w.text, "too"), "pair")
             }
         }
         return null
+    }
+
+    /** True if nothing but spaces and quotes stands before [at] since the start of the text or the last mark that ends a sentence. */
+    private fun sentenceStartsAt(text: CharSequence, at: Int): Boolean {
+        var k = at - 1
+        while (k >= 0) {
+            val c = text[k]
+            if (c == '.' || c == '!' || c == '?' || c == '…' || c == '\n') return true
+            if (!c.isWhitespace() && c !in "\"'(“‘") return false
+            k--
+        }
+        return true
     }
 
     /** True if the text from [from] to [to] (between a word and the next, or the end) closes a sentence: a mark or the end. */

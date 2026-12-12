@@ -706,7 +706,7 @@ of a sentence, after an interjection of chat ("ok", "lol", "oh", "hey") or in a 
 affect/effect are for typed words only: their strokes differ.
 
 People's strokes cannot show the gain: the FUTO sentences have their apostrophes taken out and almost no "we're" or "loose"
-(`RealTraceBench`, "now" against 0.1.30, phone letter area, bundled model, with the context):
+(`RealTraceBench`, "now" against 0.1.30, phone letter area, bundled model, with the context; measured before the review below):
 
 | split | swipes | top-1 with context, 0.1.30 / now | changed | decode p95 |
 |---|---|---|---|---|
@@ -720,11 +720,19 @@ context_pairs_en.txt`) and of the repository's English corpora:
 
 | set | swipes of pair words | top-1, 0.1.30 / now | fixed / broken |
 |---|---|---|---|
-| hand-written, tune | 1 160 | 54.1 / 71.5 % | 201 / 0 |
-| hand-written, test | 1 150 | 58.3 / 76.5 % | 209 / 0 |
-| repository corpora | 2 680 | 87.5 / 88.6 % | 29 / 0 |
+| hand-written, tune | 1 160 | 54.1 / 64.9 % | 125 / 0 |
+| hand-written, test | 1 150 | 58.3 / 71.4 % | 150 / 0 |
+| right sentences added after the review | 280 | 59.3 / 55.4 % | 9 / 20 |
+| repository corpora | 2 680 | 87.5 / 87.5 % | 0 / 0 |
 
-The fixed swipes are "I think we're", "maybe we'll", "was ill", "I hope he'll", "your id", "is loose" and the like. Off, the
+The fixed swipes are "I think we're", "maybe we'll", "I hope he'll", "is loose" and the like. Before the review the rule also
+asked for well, ill, hell, shell and id plain ("was ill", "your id": 71.5 %, 76.5 % and 88.6 %), and so turned right
+contractions into words ("tell her I'll call" to "ill"); now those five only go from the word to the contraction. The broken
+swipes of the review set are "do you think hell exists" and "a lose-lose situation", where only the word after tells (the
+spell checker, which sees it, leaves both alone). The FUTO change above ("member id") was such a plain word: it cannot happen
+now (not re-run). A swipe put in by the rule is remembered as a fix: swapped back on the strip, the word is not learned and
+the swap is remembered as an undone fix, so that word is not replaced again; with *Mix languages* the rule acts only where
+English is the likeliest language of the sentence. Off, the
 keyboard is exactly 0.1.30: `PairsOffGoldenTest` compares the text, the bar and what is learned after each of 2116 steps of
 typed and swiped sentences (careful auto-correct, the "its" rule off, several languages at once included) with what the code
 of tag v0.1.30 gave.

@@ -60,6 +60,40 @@ class ContextFixesTest {
     }
 
     @Test
+    fun aContractionIsNeverTurnedIntoItsPlainWord() {
+        for (line in listOf(
+            "tell her I'll call", "I told her she'll love it", "I told her I'd come", "the email I'd sent", "the order I'd placed",
+            "the ticket I'd booked", "Look I'll do it", "it seems I'll have to wait", "I feel I'll regret it",
+            "all I know is I'll be there", "the thing is he'll never listen", "I have a feeling we'll win", "once it's done we'll go",
+            "she was so ill", "the egg shell", "your user id", "very well done",
+        )) assertEquals(line, fixed(line), line)
+        for (w in listOf("i'll", "she'll", "he'll", "we'll", "i'd")) {
+            for (prev in listOf("her", "is", "look", "feel", "seems", "feeling", "done", "email", "ticket", "the", "very", "was")) {
+                val plain = ContextPairs.pairOf(w)!!.other(w)
+                assertNull(ContextPairs.wanted(w, prev).takeIf { it == plain }, "$prev $w")
+            }
+        }
+        // "her" is an object as often as a possessive: "made her lose weight"
+        assertEquals("It made her lose weight.", fixed("It made her lose weight."))
+        assertEquals("I kinda lose track of time", fixed("I kinda lose track of time"))
+        assertEquals(listOf("lose", "loose"), ContextPairs.reorder(listOf("lose", "loose"), "her"))
+        assertEquals(listOf("I'll", "ill"), ContextPairs.reorder(listOf("I'll", "ill"), "her"))
+        // the plain word still becomes the contraction where the sentence asks for it
+        assertEquals("I think I'll go", fixed("I think ill go"))
+        assertEquals(listOf("we'll", "well"), ContextPairs.reorder(listOf("well", "we'll"), "hope"))
+    }
+
+    @Test
+    fun theWordAfterCanSayThePlainWordWasMeant() {
+        for (line in listOf(
+            "because well idk", "don't think ill of me", "do you think hell exists", "I know shell scripting", "if shell fails",
+            "if id is null", "a lose-lose situation",
+        )) assertEquals(line, fixed(line), line)
+        assertEquals("I think I'll call", fixed("I think ill call"))
+        assertEquals("I guess I'd say yes", fixed("I guess id say yes"))
+    }
+
+    @Test
     fun aCommaOrAMarkCutsTheSentence() {
         assertEquals("I think, were going", fixed("I think, were going"))
         assertEquals("I think we're going", fixed("I think were going"))
@@ -147,6 +181,20 @@ class ContextFixesTest {
         for (line in listOf("your car", "their car is red", "give it to me to keep", "you to go", "talk to you tomorrow")) {
             assertEquals(line, fixed(line), line)
         }
+    }
+
+    @Test
+    fun compoundsAndCommonRightSentencesAreLeftAlone() {
+        for (line in listOf(
+            "Do you want me to?", "I told you to.", "I'll do it if you want me to.", "Yes, me to", "their so-called experts",
+            "your so-called friend", "bring your A-game", "their really cute dog", "your really old phone", "their always late bus",
+            "turn it on on Monday", "plug it in in the kitchen", "paste a url here", "a uk number", "a ufo sighting", "an MRI scan",
+            "a mri", "a usb stick",
+        )) assertEquals(line, fixed(line), line)
+        assertEquals("Me too!", fixed("Me to!"))
+        assertEquals("I miss you too", fixed("I miss you to"))
+        assertEquals("They're so cute", fixed("Their so cute"))
+        for (w in listOf("url", "uk", "ufo", "usb", "mri", "html")) assertNull(LightGrammar.vowelSound(w), w)
     }
 
     @Test

@@ -62,8 +62,8 @@ class SafeSuggestionProvider(private val inner: SuggestionProvider) : Suggestion
         words
     }
 
-    override fun swipePairs(words: List<String>, previous: String?, languageId: String): List<String> = try {
-        inner.swipePairs(words, previous, languageId).ifEmpty { words }
+    override fun swipePairs(words: List<String>, previous: String?, languageId: String, sentence: List<String>, mix: Boolean): List<String> = try {
+        inner.swipePairs(words, previous, languageId, sentence, mix).ifEmpty { words }
     } catch (_: Throwable) {
         words
     }

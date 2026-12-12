@@ -223,15 +223,21 @@ sentence) says which word of a pair is meant, from fixed lists written down for 
 | pair | the first is asked for after | the second is asked for after |
 |---|---|---|
 | were / we're | I, you, he, she, it, we, they, there, these, those | think, hope, guess, bet, maybe, hopefully, if, because, cuz, unless, until, once, promise, mean, glad, since |
-| well / we'll | very, pretty, really, quite, too, did, do, done, went, go, played, worked, feel, felt, sing, speak, cook, write, eat, paid, perform, fairly, extremely, perfectly... | the words that start a sentence part above, and when, sure, probably, definitely, then, now, tomorrow, tonight, later, soon, otherwise |
-| ill / I'll | is, was, are, were, be, been, am, it's, he's, she's..., the, a, my, your..., feel, fell, got, became, look, seem, seriously, mentally, critically, terminally, very, quite | think, hope, guess, bet, sure, maybe, hopefully, because, cuz, unless, until, once, promise, then, now |
-| hell / he'll | the forms of "to be", the, a, to, of, in, from, through, bloody, living | think, hope, guess, sure, maybe, if, because..., so, then, now, know (not when, until, unless, once: "when hell freezes over") |
-| shell / she'll | the, a, my, your..., this, egg, sea, outer, hard, turtle, snail, crab, bash, command, empty | as for he'll, with when and until |
-| id / I'd | the, a, my, your..., this, user, email, login, order, student, account, customer, player, ticket, voter, aadhaar... | think, guess, knew, thought, hope, if, when, so, said |
-| lose / loose | to, will, would, could, can, don't, never, might, may, must, should, gonna, wanna, I, you, he, she, we, they, always | the forms of "to be", the, a, my..., too, so, very, came, come, broke, cut, let, hang, set, turned, got, get, fairly, quite, bit, pretty, kinda, of |
+| well / we'll | (never: "well" is a word wherever it stands) | the words that start a sentence part above (not because, cause, cuz: "because well idk"), and when, sure, probably, definitely, then, now, tomorrow, tonight, later, soon, otherwise |
+| ill / I'll | (never) | think, hope, guess, bet, sure, maybe, hopefully, because, cuz, unless, until, once, promise, then, now |
+| hell / he'll | (never) | think, hope, guess, sure, maybe, because..., so, then, now, know (not if, when, until, unless, once: "if hell", "when hell freezes over") |
+| shell / she'll | (never) | as for he'll, with when and until, without if and know ("if shell fails", "I know shell scripting") |
+| id / I'd | (never) | think, guess, knew, thought, hope, so, said (not if, when: "if id is null") |
+| lose / loose | to, will, would, could, can, don't, never, might, may, must, should, gonna, wanna, I, you, he, she, we, they, always | the forms of "to be", the, a, my..., too, so, very, came, come, broke, cut, let, hang, set, turned, got, get, fairly, quite, bit, pretty, of |
 | then / than | and, since, until, till, by, back, just, but, from, even, only | rather, other, more, less, fewer, better, worse, bigger, smaller, older, faster, higher, cheaper, easier, harder, longer, sooner... |
 | affect(s) / effect(s) | will, would, could, can, don't, never, might, may, must, should..., negatively, directly, adversely | the, a, my..., no, side, positive, negative, big, huge, any, greenhouse, domino, butterfly, placebo, ripple, adverse, lasting, overall, same, in, into, take, took... |
 
+Five words of the apostrophe twins (well, ill, hell, shell, id) are only ever asked for as the contraction: a word before
+can say "I'll" is meant ("I hope ill"), but none says the plain word is meant without also fitting a correct contraction
+("tell her I'll call", "the email I'd sent", "I feel I'll regret it", "once it's done we'll go"), so a contraction is never
+turned into its plain word. "her" is not a determiner for lose/loose ("made her lose weight"). These were found in review
+after 0.1.30 and are kept, with the other right sentences of the review, as a part of their own of the evaluation sentences
+(`[review]`), which must not change.
 The lists were cut where a sentence could go either way: never after an interjection or particle of chat (ok, lol, yeah,
 oh, hey, well, fine, damn: people leave out the comma after them, "ok we'll see", "oh we'll", "hey were you there"),
 never "when were you born", "they sure were", "they probably were", "he is probably ill", "if ill, stay home", "they mean
@@ -245,6 +251,9 @@ What it does:
 - **A swipe** of a pair whose two words a stroke cannot tell apart (the apostrophe twins and lose/loose, whose doubled letter is
   one key) goes in as the word asked for, with the other next on the bar, where the decoder found both
   (`ContextPairs.reorder`, from `InputLogic.onSwipeWords` through `SuggestionProvider.swipePairs`, after the "its" rule).
+  It is remembered as a fix of the decoder's word: swapped back on the strip, the replaced word is not learned, the swap is
+  remembered as an undone fix (where fixes are learned, or with careful correction), and that word is not replaced again. With
+  *Mix languages* on, it only acts where English is the likeliest language of the sentence, as for typed words.
 - **A typed word** is never replaced by its other word. Typed as the other word ("better then", "I would rather loose",
   "it will effect"), the word asked for is offered first, in the middle slot; typed as the word asked for ("you were"), the
   other word leaves the middle slot (0.1.30 offered "we're" first after any word); a slip the bar corrects into a word of a
@@ -253,10 +262,19 @@ What it does:
 Measured on evaluation sentences written before any tuning (`prediction/src/test/resources/bench/context_pairs_en.txt`: chat
 and prose using both words of every pair, a tune and a test half) and on every English sentence of the repository's corpora
 (3479), the rule never asks for the wrong word: tune 0 of 91 pair words after a word, test 0 of 90, corpora 0 of 149
-(`ContextFixesBench`; it asks for the right one for 62, 63 and 98 of them and says nothing for the rest). Synthetic swipes
-of the same sentences (bundled model, sentence context, `PairsSwipeBench`): tune top-1 of the pair words 54.1 to 71.5 %
-(201 swipes fixed, none broken), test 58.3 to 76.5 % (209 / 0), corpora 87.5 to 88.6 % (29 / 0). People's strokes (FUTO,
-Wikipedia-like sentences with the apostrophes taken out, so almost no contractions): on the test split no swipe changed (top-1 with context 89.7 % either way), on the validation split one, wrong either way ("member I'd" for "member of" became "member id"); decode time the same (p95 2.40 against 2.39 ms). Typed with exact taps
+(`ContextFixesBench`; it asks for the right one for 39, 41 and 78 of them and says nothing for the rest; before the
+review, when the five words above could also be asked for plain, 62, 63 and 98). On the right sentences of the review
+(`[review]`, 27 pair words after a word) it asks for the wrong word 3 times, all where only the word after tells: "don't
+think ill of me", "do you think hell exists", "a lose-lose situation" (the spell checker, which sees the word after, leaves
+all three alone). Synthetic swipes of the same sentences (bundled model, sentence context, `PairsSwipeBench`): tune top-1 of
+the pair words 54.1 to 64.9 % (125 swipes fixed, none broken), test 58.3 to 71.4 % (150 / 0), corpora 87.5 % either way;
+review 59.3 to 55.4 % (9 fixed, 20 broken: "think hell exists" and "a lose-lose", 10 draws each). Before the review the
+numbers were 71.5 % (201 / 0), 76.5 % (209 / 0) and 88.6 % (29 / 0): the difference is the plain words ("was ill", "your
+id"), given up so that a right contraction is never turned into a word. People's strokes (FUTO, Wikipedia-like sentences
+with the apostrophes taken out, so almost no contractions): before the review no swipe changed on the test split (top-1 with
+context 89.7 % either way) and one on the validation split, wrong either way ("member I'd" for "member of" became "member
+id"); that change was a plain word, which the rule no longer asks for, and the review only took words out of the lists, so
+no swipe of either split can change now (not re-run); decode time the same (p95 2.40 against 2.39 ms). Typed with exact taps
 (`ContextTypingBench`, every pair word of the sentences typed after the sentence before it, once as written and once as its
 other word or without its apostrophe): what a space puts in is the same as 0.1.30 for every word, and the word meant is in
 the middle slot for 53 of 58 such mistakes against 37 in 0.1.30 (tune), 48 of 54 against 34 (test) and 50 of 64 against 17 (corpora): the gain is then/than, lose/loose and affect/effect, as 0.1.30 already offered the apostrophe twins first.
@@ -275,10 +293,11 @@ only what the word being typed allows:
 The rest is for the spell checker (below), which marks a whole sentence: "a" or "an" before the wrong sound ("a apple", "an
 great day"; "an hour", "an honest", "a university", "a one-time", "a euro"; never before a word in capitals, a letter, a
 number, a word in "h" or "x" other than hour/honest/honour/heir, a word the dictionary lacks, nor after plan, vitamin, type,
-grade, part...: "Plan A", "vitamin a"), a small word typed twice ("the the", "to to"; not "that that", "had had", nor "in
-in-house"), "should of", a small "i" before a word ("i think"; not "for i in", "int i", "part i"), and "alot".
-On the grammar evaluation sentences (`bench/grammar_en.txt`, written before tuning): tune 22 of 22 mistakes found, test 24 of
-24, and no change to any of the right sentences next to them (0 of 42, 0 of 44) nor to any sentence of the corpora (0 of
+grade, part...: "Plan A", "vitamin a"; nor before a word said letter by letter in small letters, "a url", "a uk number"), a
+small word typed twice ("the the", "to to"; not "that that", "had had", "on on", "in in", nor "in in-house"), "should of", a small "i" before a word ("i think"; not "for i in", "int i", "part i"), and "alot".
+On the grammar evaluation sentences (`bench/grammar_en.txt`, written before tuning): tune 22 of 22 mistakes found, test 23 of
+24 (24 before the review: "put it on on the table" is no longer marked, as "on on" and "in in" are often right), none of
+the 43 right sentences of the review marked, and no change to any of the right sentences next to them (0 of 42, 0 of 44) nor to any sentence of the corpora (0 of
 2876 written with their capitals, 0 of 603 written in small letters on purpose, there without the small-i rule). Typed with
 exact taps (`ContextTypingBench`): "have" is in the middle slot for every "should of" (3 of 3 tune, 4 of 4 test; 0.1.30
 none), "alot" becomes "a lot", and no right sentence is typed differently from 0.1.30.

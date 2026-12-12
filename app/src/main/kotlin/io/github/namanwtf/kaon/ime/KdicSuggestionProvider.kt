@@ -617,13 +617,19 @@ class KdicSuggestionProvider(
     }
 
     /**
-     * "Fix it's/its-like pairs by the sentence" for a swiped word, by the layout's language (English only: its engine says so);
-     * [words] unchanged while the dictionary is not loaded or for any other language. Reads nothing the user taught.
+     * "Fix it's/its-like pairs by the sentence" for a swiped word, by the layout's language (English only: its engine says so),
+     * only while that language is the sentence's likeliest of a mix (as for a typed word); [words] unchanged while the
+     * dictionary is not loaded, for any other language, and where the user undid this very change before (a swipe swapped
+     * back on the strip: [onAutoCorrectRejected] of the decoder's word into the one put in).
      */
-    override fun swipePairs(words: List<String>, previous: String?, languageId: String): List<String> {
+    override fun swipePairs(words: List<String>, previous: String?, languageId: String, sentence: List<String>, mix: Boolean): List<String> {
         if (words.size < 2 || previous == null) return words
         val a = (if (loadOnCaller) ensure(languageId) else ready(languageId)) ?: return words
-        return a.engine.swipePairs(words, previous)
+        val m = a.mixed
+        if (mix && m != null && m.mix.likeliest(sharesOf(m, a.language, sentence)) != 0) return words
+        val out = a.engine.swipePairs(words, previous)
+        if (out === words || out.first() == words.first()) return out
+        return if (a.user.isReverted(words.first(), out.first())) words else out
     }
 
     /** The engine of the layout's language that the request's "Careful auto-correct" asks for. */

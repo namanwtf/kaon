@@ -395,11 +395,12 @@ All 35 shipped dictionaries: parse median 1.6 ms (max 2.5), ready (parse, engine
 * **"Fix it's/its-like pairs by the sentence" and "Light grammar fixes" (on by default after 0.1.30).** The word right before
   picks a word of were/we're, well/we'll, ill/I'll, hell/he'll, shell/she'll, id/I'd, lose/loose, then/than, affect/effect. On
   evaluation sentences written before tuning, the rule never asks for the wrong word (0 of 91 tune, 0 of 90 test, 0 of 149 in
-  the corpora); synthetic swipes of the pair words: tune 54.1 to 71.5 % top-1 (201 fixed, 0 broken), test 58.3 to 76.5 % (209
-  / 0), corpora 87.5 to 88.6 % (29 / 0); people's strokes (FUTO) unchanged (test 0 swipes changed). Typed words are never
+  the corpora); synthetic swipes of the pair words: tune 54.1 to 64.9 % top-1 (125 fixed, 0 broken), test 58.3 to 71.4 % (150
+  / 0), corpora 87.5 % either way (before the review, which made well/ill/hell/shell/id go only from the word to the
+  contraction: 71.5, 76.5 and 88.6 %); people's strokes (FUTO) unchanged (test 0 swipes changed). Typed words are never
   replaced: the word meant is in the middle slot for 48 of 54 test mistakes against 34 in 0.1.30. Light grammar: "alot"
   becomes "a lot", "have" is offered for "should of" (4 of 4 test), and the spell checker marks a/an, doubled small words,
-  should of, a small i and alot (24 of 24 test mistakes, none of the 3479 corpus sentences marked). Every number of
+  should of, a small i and alot (23 of 24 test mistakes, none of the 3479 corpus sentences marked). Every number of
   `ApostropheBenchTest` is the same with both off (0.1.30) and on, and of the whole Kaon Bench only English (Common Voice)
   completion top-1 after 2 letters moved (36.4 to 36.5 %); the cost numbers of that run were all about a quarter higher,
   dictionary loading and the untouched geometric decoder alike, as other jobs shared the machine. Off gives back 0.1.30 exactly (`PairsOffGoldenTest`,
