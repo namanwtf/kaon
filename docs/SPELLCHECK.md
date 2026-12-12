@@ -35,7 +35,8 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
   "alot" -> "a lot". With *Fix it's/its-like pairs by the sentence* on: the pairs the word before decides (were/we're,
   well/we'll, ill/I'll, hell/he'll, shell/she'll, id/I'd, lose/loose, then/than, affect/effect: "I think were" -> "we're",
   "better then" -> "than"; a contraction is never marked as its plain word, and the word after can say the plain word was
-  meant: "think ill of me", "hell exists", "shell scripting", "id is null" are not marked), and three the word after decides:
+  meant: "think ill of me", "hell exists", "shell scripting", "id is null", "so hell yeah", "hell broke loose", and "worth"
+  or a participle after a will contraction, "now well known", "well worth it", "well maintained", are not marked), and three the word after decides:
   "your" before welcome (at the end), not, so, the, a, gonna, kidding, joking, too, such -> "you're"; "their" before is, are,
   was, were -> "there" and before gonna, not, so -> "they're" (never before a hyphen compound: "their so-called experts",
   "your A-game"); "me to" as a sentence of its own ("Me to!") and "love you to" / "miss you to" at the end of a sentence ->
@@ -45,9 +46,9 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
   pair, nothing of yours is read). On Android before 12, where an app cannot show a grammar mark, and with both switches off,
   every answer is the one 0.1.30 gave (`SpellSentencesOffGoldenTest`, against outputs recorded from tag v0.1.30).
   On the evaluation sentences of docs/AUTOCORRECT.md, the grammar marks find 22 of 22 mistakes (tune) and 23 of 24 (test:
-  "on on" is no longer marked) and mark none of the right sentences (0 of 86, and 0 of the 43 right sentences added after
-  the review) nor any of the 3479 corpus sentences; the pairs, with each pair word of the hand-written sentences swapped for
-  its other word, mark 39 of 116 (tune) and 40 of 115 (test) and none of the right sentences (0 of 272, 0 of 271, corpora 0
+  "on on" is no longer marked) and mark none of the right sentences (0 of 86, and 0 of the 54 right sentences added after
+  the reviews) nor any of the 3479 corpus sentences; the pairs, with each pair word of the hand-written sentences swapped for
+  its other word, mark 38 of 116 (tune) and 39 of 115 (test) and none of the right sentences (0 of 272, 0 of 271, corpora 0
   of 3479). Before the review they marked 62 and 63: the difference is a contraction written for well, ill, hell, shell
   or id ("She was I'll"), which is no longer marked, so that a right contraction never is. The other misses are mostly at
   the start of a sentence or after a comma, where nothing is judged.

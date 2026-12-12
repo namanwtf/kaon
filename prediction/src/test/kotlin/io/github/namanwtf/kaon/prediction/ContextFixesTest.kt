@@ -88,7 +88,21 @@ class ContextFixesTest {
         for (line in listOf(
             "because well idk", "don't think ill of me", "do you think hell exists", "I know shell scripting", "if shell fails",
             "if id is null", "a lose-lose situation",
+            // the second review
+            "it's definitely well worth it", "it's probably well worth the money", "the method is now well known",
+            "the brand is now well established", "if well maintained it lasts for years", "when well rested I work much better",
+            "so hell yeah", "it was probably hell", "and then hell broke loose", "my laces are always loose",
+            "I mean were you even there?",
         )) assertEquals(line, fixed(line), line)
+        // by the word before alone too (a swipe, the bar)
+        for ((w, prev) in listOf(
+            "well" to "definitely", "well" to "probably", "well" to "now", "well" to "if", "well" to "when", "well" to "once",
+            "well" to "until", "well" to "sure", "hell" to "so", "hell" to "then", "hell" to "probably", "loose" to "always",
+            "were" to "mean",
+        )) assertNull(ContextPairs.wanted(w, prev), "$prev $w")
+        // the will contraction is still marked before a verb, and "we'll need" is a verb
+        assertEquals("I hope we'll need less", fixed("I hope well need less"))
+        assertEquals("I think we'll win", fixed("I think well win"))
         assertEquals("I think I'll call", fixed("I think ill call"))
         assertEquals("I guess I'd say yes", fixed("I guess id say yes"))
     }

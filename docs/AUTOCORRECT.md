@@ -222,13 +222,13 @@ sentence) says which word of a pair is meant, from fixed lists written down for 
 
 | pair | the first is asked for after | the second is asked for after |
 |---|---|---|
-| were / we're | I, you, he, she, it, we, they, there, these, those | think, hope, guess, bet, maybe, hopefully, if, because, cuz, unless, until, once, promise, mean, glad, since |
-| well / we'll | (never: "well" is a word wherever it stands) | the words that start a sentence part above (not because, cause, cuz: "because well idk"), and when, sure, probably, definitely, then, now, tomorrow, tonight, later, soon, otherwise |
+| were / we're | I, you, he, she, it, we, they, there, these, those | think, hope, guess, bet, maybe, hopefully, if, because, cuz, unless, until, once, promise, glad, since (not mean: "I mean were you even there?") |
+| well / we'll | (never: "well" is a word wherever it stands) | think, hope, guess, bet, maybe, hopefully, unless, promise, then, tomorrow, tonight, later, soon, otherwise (not because, if, when, once, until, sure, probably, definitely, now: "because well idk", "definitely well worth it", "now well known", "if well maintained") |
 | ill / I'll | (never) | think, hope, guess, bet, sure, maybe, hopefully, because, cuz, unless, until, once, promise, then, now |
-| hell / he'll | (never) | think, hope, guess, sure, maybe, because..., so, then, now, know (not if, when, until, unless, once: "if hell", "when hell freezes over") |
-| shell / she'll | (never) | as for he'll, with when and until, without if and know ("if shell fails", "I know shell scripting") |
+| hell / he'll | (never) | think, hope, guess, sure, maybe, because..., now, know (not if, when, until, unless, once, so, then, probably, definitely: "when hell freezes over", "so hell yeah", "it was probably hell") |
+| shell / she'll | (never) | think, hope, guess, bet, sure, maybe, hopefully, probably, definitely, surely, because..., when, whenever, unless, until, once, promise, so, then, now (not if, know: "if shell fails", "I know shell scripting") |
 | id / I'd | (never) | think, guess, knew, thought, hope, so, said (not if, when: "if id is null") |
-| lose / loose | to, will, would, could, can, don't, never, might, may, must, should, gonna, wanna, I, you, he, she, we, they, always | the forms of "to be", the, a, my..., too, so, very, came, come, broke, cut, let, hang, set, turned, got, get, fairly, quite, bit, pretty, of |
+| lose / loose | to, will, would, could, can, don't, never, might, may, must, should, gonna, wanna, I, you, he, she, we, they (not always: "my laces are always loose") | the forms of "to be", the, a, my..., too, so, very, came, come, broke, cut, let, hang, set, turned, got, get, fairly, quite, bit, pretty, of |
 | then / than | and, since, until, till, by, back, just, but, from, even, only | rather, other, more, less, fewer, better, worse, bigger, smaller, older, faster, higher, cheaper, easier, harder, longer, sooner... |
 | affect(s) / effect(s) | will, would, could, can, don't, never, might, may, must, should..., negatively, directly, adversely | the, a, my..., no, side, positive, negative, big, huge, any, greenhouse, domino, butterfly, placebo, ripple, adverse, lasting, overall, same, in, into, take, took... |
 
@@ -252,7 +252,9 @@ What it does:
   one key) goes in as the word asked for, with the other next on the bar, where the decoder found both
   (`ContextPairs.reorder`, from `InputLogic.onSwipeWords` through `SuggestionProvider.swipePairs`, after the "its" rule).
   It is remembered as a fix of the decoder's word: swapped back on the strip, the replaced word is not learned, the swap is
-  remembered as an undone fix (where fixes are learned, or with careful correction), and that word is not replaced again. With
+  remembered as an undone fix (where fixes are learned, or with careful correction), and that word is not replaced by that
+  other word again. One swap back turns that pair off everywhere, after any word before and in any sentence, not only where
+  it was undone; the undone fix is listed with the learned words, where removing it turns the pair back on. With
   *Mix languages* on, it only acts where English is the likeliest language of the sentence, as for typed words.
 - **A typed word** is never replaced by its other word. Typed as the other word ("better then", "I would rather loose",
   "it will effect"), the word asked for is offered first, in the middle slot; typed as the word asked for ("you were"), the
@@ -262,13 +264,13 @@ What it does:
 Measured on evaluation sentences written before any tuning (`prediction/src/test/resources/bench/context_pairs_en.txt`: chat
 and prose using both words of every pair, a tune and a test half) and on every English sentence of the repository's corpora
 (3479), the rule never asks for the wrong word: tune 0 of 91 pair words after a word, test 0 of 90, corpora 0 of 149
-(`ContextFixesBench`; it asks for the right one for 39, 41 and 78 of them and says nothing for the rest; before the
+(`ContextFixesBench`; it asks for the right one for 38, 40 and 78 of them and says nothing for the rest; before the
 review, when the five words above could also be asked for plain, 62, 63 and 98). On the right sentences of the review
-(`[review]`, 27 pair words after a word) it asks for the wrong word 3 times, all where only the word after tells: "don't
+(`[review]`, both reviews, 40 pair words after a word) it asks for the wrong word 3 times, all where only the word after tells: "don't
 think ill of me", "do you think hell exists", "a lose-lose situation" (the spell checker, which sees the word after, leaves
 all three alone). Synthetic swipes of the same sentences (bundled model, sentence context, `PairsSwipeBench`): tune top-1 of
-the pair words 54.1 to 64.9 % (125 swipes fixed, none broken), test 58.3 to 71.4 % (150 / 0), corpora 87.5 % either way;
-review 59.3 to 55.4 % (9 fixed, 20 broken: "think hell exists" and "a lose-lose", 10 draws each). Before the review the
+the pair words 54.1 to 64.9 % (125 swipes fixed, none broken), test 58.3 to 70.6 % (141 / 0), corpora 87.5 % either way;
+review 65.9 to 64.9 % (16 fixed, 20 broken: "think hell exists" and "a lose-lose", 10 draws each). Before the review the
 numbers were 71.5 % (201 / 0), 76.5 % (209 / 0) and 88.6 % (29 / 0): the difference is the plain words ("was ill", "your
 id"), given up so that a right contraction is never turned into a word. People's strokes (FUTO, Wikipedia-like sentences
 with the apostrophes taken out, so almost no contractions): before the review no swipe changed on the test split (top-1 with
@@ -297,7 +299,7 @@ grade, part...: "Plan A", "vitamin a"; nor before a word said letter by letter i
 small word typed twice ("the the", "to to"; not "that that", "had had", "on on", "in in", nor "in in-house"), "should of", a small "i" before a word ("i think"; not "for i in", "int i", "part i"), and "alot".
 On the grammar evaluation sentences (`bench/grammar_en.txt`, written before tuning): tune 22 of 22 mistakes found, test 23 of
 24 (24 before the review: "put it on on the table" is no longer marked, as "on on" and "in in" are often right), none of
-the 43 right sentences of the review marked, and no change to any of the right sentences next to them (0 of 42, 0 of 44) nor to any sentence of the corpora (0 of
+the 54 right sentences of the reviews marked, and no change to any of the right sentences next to them (0 of 42, 0 of 44) nor to any sentence of the corpora (0 of
 2876 written with their capitals, 0 of 603 written in small letters on purpose, there without the small-i rule). Typed with
 exact taps (`ContextTypingBench`): "have" is in the middle slot for every "should of" (3 of 3 tune, 4 of 4 test; 0.1.30
 none), "alot" becomes "a lot", and no right sentence is typed differently from 0.1.30.

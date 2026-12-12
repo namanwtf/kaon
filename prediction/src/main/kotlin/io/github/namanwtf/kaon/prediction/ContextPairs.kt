@@ -72,6 +72,12 @@ object ContextPairs {
         "shouldn't", "not", "never", "might", "may", "must", "should", "gonna", "wanna", "gotta",
     )
 
+    /** Words before an adverb "well" as often as before "we'll": "definitely well worth it", "if well maintained". */
+    private val WELL_ADVERB_BEFORE = setOf(
+        "because", "cause", "cuz", "coz", "cos", "probably", "definitely", "surely", "sure", "if", "when", "whenever", "once",
+        "until", "till",
+    )
+
     /** Words before "hell freezes over". */
     private val HELL_IDIOM = setOf("when", "whenever", "until", "till", "unless", "once")
 
@@ -79,16 +85,18 @@ object ContextPairs {
         Pair(
             "were", "we're",
             firstAfter = SUBJECTS + setOf("there", "these", "those"),
-            // not "when" ("when were you born?"), "sure", "probably", "definitely" ("they sure were"), nor any interjection
-            secondAfter = CLAUSE_START - setOf("when", "whenever", "sure", "probably", "definitely", "surely") + setOf("mean", "glad", "since"),
+            // not "when" ("when were you born?"), "sure", "probably", "definitely" ("they sure were"), nor any interjection; not
+            // "mean" either ("I mean were you even there?")
+            secondAfter = CLAUSE_START - setOf("when", "whenever", "sure", "probably", "definitely", "surely") + setOf("glad", "since"),
             swipe = true,
         ),
         Pair(
             "well", "we'll",
             // never "well" for a "we'll" ("I have a feeling we'll win", "once it's done we'll go"), as for the twins below
             firstAfter = emptySet(),
-            // not "because": "because well idk"
-            secondAfter = CLAUSE_START - setOf("because", "cause", "cuz", "coz", "cos") + setOf("then", "now", "tomorrow", "tonight", "later", "soon", "otherwise"),
+            // not "because" ("because well idk"), nor the words an adverb "well" follows: "definitely well worth it", "now well
+            // known", "if well maintained", "when well rested", "once well established"
+            secondAfter = CLAUSE_START - WELL_ADVERB_BEFORE + setOf("then", "tomorrow", "tonight", "later", "soon", "otherwise"),
             swipe = true,
         ),
         Pair(
@@ -103,8 +111,9 @@ object ContextPairs {
             "hell", "he'll",
             // never "hell" for a "he'll": "the thing is he'll come"
             firstAfter = emptySet(),
-            // not "when", "until", "unless", "once" ("when hell freezes over"), nor "if"
-            secondAfter = CLAUSE_START - HELL_IDIOM - setOf("if") + setOf("so", "then", "now", "know"),
+            // not "when", "until", "unless", "once" ("when hell freezes over"), nor "if", nor "probably", "definitely", "surely"
+            // ("it was probably hell"); not "so" or "then" ("so hell yeah", "and then hell broke loose")
+            secondAfter = CLAUSE_START - HELL_IDIOM - setOf("if", "probably", "definitely", "surely") + setOf("now", "know"),
             swipe = true,
         ),
         Pair(
@@ -125,7 +134,8 @@ object ContextPairs {
         ),
         Pair(
             "lose", "loose",
-            firstAfter = VERB_BEFORE + SUBJECTS - setOf("it", "not") + setOf("always"),
+            // not "always": "my laces are always loose"
+            firstAfter = VERB_BEFORE + SUBJECTS - setOf("it", "not"),
             secondAfter = BE + DETERMINERS + setOf(
                 "too", "so", "very", "came", "come", "comes", "coming", "broke", "break", "breaks", "breaking", "cut", "let",
                 "hang", "set", "turned", "got", "get", "gets", "getting", "fairly", "quite", "bit", "pretty", "of",

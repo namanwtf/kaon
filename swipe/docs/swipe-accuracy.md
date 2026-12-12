@@ -721,8 +721,8 @@ context_pairs_en.txt`) and of the repository's English corpora:
 | set | swipes of pair words | top-1, 0.1.30 / now | fixed / broken |
 |---|---|---|---|
 | hand-written, tune | 1 160 | 54.1 / 64.9 % | 125 / 0 |
-| hand-written, test | 1 150 | 58.3 / 71.4 % | 150 / 0 |
-| right sentences added after the review | 280 | 59.3 / 55.4 % | 9 / 20 |
+| hand-written, test | 1 150 | 58.3 / 70.6 % | 141 / 0 |
+| right sentences added after the reviews | 410 | 65.9 / 64.9 % | 16 / 20 |
 | repository corpora | 2 680 | 87.5 / 87.5 % | 0 / 0 |
 
 The fixed swipes are "I think we're", "maybe we'll", "I hope he'll", "is loose" and the like. Before the review the rule also

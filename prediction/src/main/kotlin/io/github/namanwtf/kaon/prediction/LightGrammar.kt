@@ -149,6 +149,16 @@ object SentenceCheck {
         "number", "card", "script", "scripts",
     )
 
+    /** Words that never follow "he'll": "so hell yeah", "and then hell broke loose". */
+    private val NOT_AFTER_HELL = setOf("yeah", "yes", "no", "nah", "broke", "breaks", "freezes", "froze")
+
+    /** Participles in -n that never follow a will contraction: "now well known", "a well done steak". */
+    private val PARTICIPLES_N = setOf(
+        "known", "shown", "grown", "drawn", "thrown", "flown", "blown", "sown", "done", "given", "taken", "written", "broken",
+        "eaten", "beaten", "forgotten", "chosen", "driven", "hidden", "stolen", "frozen", "spoken", "woken", "proven", "ridden",
+        "worn", "torn", "sworn", "born", "made", "paid", "said", "kept", "spent", "built", "meant", "sent", "thought",
+    )
+
     /** After "welcome" these keep "your welcome" a "you're welcome" ("your welcome to join", "your welcome bro"). */
     private val WELCOME_NEXT = setOf("to", "bro", "man", "dude", "buddy", "guys", "babe", "dear", "lol", "haha", "mate", "sir", "again")
 
@@ -207,8 +217,13 @@ object SentenceCheck {
         if ('\'' !in want || next == null) return false
         val n = LightGrammar.clean(next.text)
         // "we'll going" is never right, "we're going" is: only a will / would contraction is ruled out by an -ing word
-        val willOrWould = want.endsWith("'ll") || want.endsWith("'d")
-        return n in NOT_AFTER_CONTRACTION || (willOrWould && n.length > 4 && n.endsWith("ing"))
+        val will = want.endsWith("'ll")
+        val willOrWould = will || want.endsWith("'d")
+        if (n in NOT_AFTER_CONTRACTION || (willOrWould && n.length > 4 && n.endsWith("ing"))) return true
+        if (want == "he'll" && n in NOT_AFTER_HELL) return true
+        // "well worth it", "well maintained", "well known": a will contraction takes a verb, never "worth" or a participle
+        // (not "I'd": "I'd tried", "I'd known" are right; nor "-eed": "we'll need")
+        return will && (n == "worth" || n in PARTICIPLES_N || (n.length > 4 && n.endsWith("ed") && !n.endsWith("eed")))
     }
 
     /** "your" / "their" / "there" / "to" by the word after them. */

@@ -395,7 +395,7 @@ All 35 shipped dictionaries: parse median 1.6 ms (max 2.5), ready (parse, engine
 * **"Fix it's/its-like pairs by the sentence" and "Light grammar fixes" (on by default after 0.1.30).** The word right before
   picks a word of were/we're, well/we'll, ill/I'll, hell/he'll, shell/she'll, id/I'd, lose/loose, then/than, affect/effect. On
   evaluation sentences written before tuning, the rule never asks for the wrong word (0 of 91 tune, 0 of 90 test, 0 of 149 in
-  the corpora); synthetic swipes of the pair words: tune 54.1 to 64.9 % top-1 (125 fixed, 0 broken), test 58.3 to 71.4 % (150
+  the corpora); synthetic swipes of the pair words: tune 54.1 to 64.9 % top-1 (125 fixed, 0 broken), test 58.3 to 70.6 % (141
   / 0), corpora 87.5 % either way (before the review, which made well/ill/hell/shell/id go only from the word to the
   contraction: 71.5, 76.5 and 88.6 %); people's strokes (FUTO) unchanged (test 0 swipes changed). Typed words are never
   replaced: the word meant is in the middle slot for 48 of 54 test mistakes against 34 in 0.1.30. Light grammar: "alot"
