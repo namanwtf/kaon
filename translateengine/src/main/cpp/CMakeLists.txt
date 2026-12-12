@@ -46,6 +46,10 @@ set(SSPLIT_USE_INTERNAL_PCRE2 OFF CACHE BOOL "" FORCE)
 set(PCRE2_LIBRARIES pcre2-8-static CACHE STRING "" FORCE)
 set(PCRE2_INCLUDE_DIRS "${CMAKE_CURRENT_BINARY_DIR}/pcre2" CACHE PATH "" FORCE)
 
+# Eigen (under onnxjs, x86_64's float products) turns Fortran on when a test project with the build machine's own compilers
+# finds one (gfortran on CI runners), then fails to use it with the NDK's flags. Nothing here is Fortran: make that test fail.
+set(ENV{FC} "${CMAKE_CURRENT_BINARY_DIR}/no-fortran-compiler")
+
 # ---- Bergamot: the library only, the browser-compatible sources (no MKL, no FBGEMM, no exceptions-only paths) ----
 set(USE_WASM_COMPATIBLE_SOURCE ON CACHE BOOL "" FORCE)
 set(COMPILE_UNIT_TESTS OFF CACHE BOOL "" FORCE)

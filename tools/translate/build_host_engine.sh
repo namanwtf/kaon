@@ -14,11 +14,17 @@ build="$root/build/translate-host-build"
 out="$root/build/translate-host"
 mkdir -p "$root/build"
 
-cmake -S "$root/translateengine/src/main/cpp" -B "$build" -DCMAKE_BUILD_TYPE=Release -Wno-dev > "$build.log" 2>&1 || {
+# The CMake the Android build uses (3.22.1 of the SDK) when it is there; a CMake 4 also works with the policy minimum, which
+# the older CMakeLists files of PCRE2 and Eigen need.
+cmake=cmake
+for c in "${ANDROID_HOME:-}/cmake/3.22.1/bin/cmake" "${ANDROID_SDK_ROOT:-}/cmake/3.22.1/bin/cmake"; do
+  if [ -x "$c" ]; then cmake="$c"; break; fi
+done
+"$cmake" -S "$root/translateengine/src/main/cpp" -B "$build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -Wno-dev > "$build.log" 2>&1 || {
   tail -40 "$build.log" >&2
   exit 1
 }
-cmake --build "$build" --target kaontranslate -j "$jobs" >> "$build.log" 2>&1 || {
+"$cmake" --build "$build" --target kaontranslate -j "$jobs" >> "$build.log" 2>&1 || {
   grep -E "error|Error" "$build.log" | head -40 >&2
   exit 1
 }
