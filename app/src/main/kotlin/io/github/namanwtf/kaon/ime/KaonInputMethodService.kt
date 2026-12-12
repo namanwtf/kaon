@@ -86,6 +86,7 @@ import io.github.namanwtf.kaon.keyboard.SplitMode
 import io.github.namanwtf.kaon.keyboard.PopupActions
 import io.github.namanwtf.kaon.keyboard.ShiftState
 import io.github.namanwtf.kaon.keyboard.SuggestionStripView
+import io.github.namanwtf.kaon.keyboard.TranslateBarView
 import io.github.namanwtf.kaon.keyboard.SwipeTypingHost
 import io.github.namanwtf.kaon.keyboard.VoiceStripStatus
 import io.github.namanwtf.kaon.keyboard.theme.BackdropDrawable
@@ -185,6 +186,9 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     /** Undo and redo, the toolbar's buttons, the editing keys and selecting with the trackpad (see [EditingTools]). */
     private lateinit var editing: EditingTools
     private var editPanel: EditingPanelView? = null
+
+    /** The translation bar (docs/TRANSLATE.md): closed, and nothing of it made but this object, until its toolbar button is tapped. */
+    private lateinit var translateBar: TranslateBar
 
     private var profile: InputProfile = InputProfile.NONE
     internal var theme: KeyboardTheme? = null
@@ -355,6 +359,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         val emojiStore = if (locked) EmojiStore(io.github.namanwtf.kaon.directboot.MemoryPreferences()) else EmojiStore.from(this)
         emoji = EmojiController(emojiRepo, emojiStore, EmojiHost())
         editing = EditingTools(this, logic, prefs, EditingHost())
+        translateBar = TranslateBar(this, logic, TranslateHost())
         if (locked) {
             touchStore = null
             touch = TouchKeys(io.github.namanwtf.kaon.keyboard.touch.TouchModel()) // the keyboard's own key detection, nothing learned
@@ -381,6 +386,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         ownReady = null
         mainHandler.removeCallbacks(applyRunnable)
         dictation.release()
+        translateBar.release()
         swipe.release()
         provider.release()
         personalStore?.release()
@@ -540,10 +546,15 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         ep.listener = EditingPanelView.Listener { key, repeat -> dictation.onUserTyped(); editing.onEditKey(key, repeat); refreshUndo() }
         ep.feedback = { kv.feedback.keyDown(ep, KeyType.TEXT) }
         ep.visibility = View.GONE
+        // the translation bar above the strip, hidden until the toolbar's Translate button opens it
+        val tb = TranslateBarView(this)
+        tb.visibility = View.GONE
+        translateBar.attach(tb)
         kv.themeObserver = { t ->
             sv.setTheme(t)
             pv.setTheme(t)
             ep.setTheme(t)
+            tb.setTheme(t)
             applyBackdrop(t)
         }
 
@@ -554,6 +565,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             // previews and popups of the top row rise into the strip
             clipChildren = false
             clipToPadding = false
+            addView(tb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(sv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(kv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             // the emoji panel takes the keys' place while it is open (see renderEmoji)
@@ -688,6 +700,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             strip?.setEmojiSuggestions(emptyList())
             toolbarOpen = false
             strip?.toolbarOpen = false
+            translateBar.close() // the bar translates this field's text: a new field closes it
             undoState.update(null, SystemClock.uptimeMillis())
             // "Remember the language for each app" (off by default): the language last used in this app
             Comfort.appLanguage(prefs, { appLanguages }, info?.packageName, packageName, profile, session.languageId) { usableLanguages().map { it.id } }?.let(::openInAppLanguage)
@@ -760,7 +773,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         carriedShift = null
         inputViewStarted = false
         InputViewEvents.note("finish finishingInput=$finishingInput", started = false)
-        if (finishingInput) dictation.cancel()
+        if (finishingInput) {
+            dictation.cancel()
+            translateBar.close()
+        }
         // a key still held is abandoned once this message is done, unless the same field starts again in it: an app that
         // gives its field a new connection (the system finishes the input and starts it again in one go, the keyboard staying
         // on screen) must not swallow the key the user is holding, such as a comma held for its popup
@@ -893,6 +909,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         // was learned is saved and the dictionary freed
         keyboardView?.cancelTouches()
         dictation.cancel() // never record while the keyboard is not on screen
+        translateBar.release() // nor any text in the translation bar; the translation service is let go
         hideClip() // the copied text is not kept while the keyboard is hidden
         editing.hidden() // nor the undo history
         swipe.hide()
@@ -929,6 +946,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         logic.onSelectionUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         if (chipsDeclared) chipGate() // emptied by the app (sent) or by the user: the chips wait again
         editing.onSelection(newSelStart, newSelEnd)
+        translateBar.fieldChanged()
         refreshUndo()
     }
 
@@ -1799,6 +1817,11 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
 
     private fun applyToolbar() {
         val sv = strip ?: return
+        // the Translate button: only where translation is allowed; an open bar closes where it is not (a password shown)
+        val translate = translationAllowed()
+        if (!translate && translateBar.open) translateBar.close()
+        editing.translateOffered = translate
+        editing.translateOpen = translateBar.open
         // plain text fields only: a web address, an email address or a password is no place for emoji, and those fields keep the strip hidden as before
         // (and the letters page: the symbols pages keep their strip as it was)
         val want = prefs.toolbarButton && profile.layer == LayerKind.LETTERS && profile.variant == FieldVariant.TEXT && !profile.isPassword &&
@@ -1815,6 +1838,30 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
             toolbarOpen = false
             sv.toolbarOpen = false
             editing.closePanel() // opened from the toolbar only
+        }
+    }
+
+    /**
+     * Whether this field offers translation (docs/TRANSLATE.md): the *Translate button* switch is on, a language is on the
+     * phone (asked only then, and answered from memory after the first time), the phone can run the engine, it has been
+     * unlocked since it started, and the field may learn: never in a password, incognito (the app's flag or Kaon's switch) or
+     * no-suggestions field. The toolbar itself shows only in plain text fields.
+     */
+    private fun translationAllowed(): Boolean = TranslateBar.allowedIn(
+        profile, prefs.incognitoForce, beforeUnlock, prefs.translateButton,
+        supported = io.github.namanwtf.kaon.translation.TranslationModels::supported,
+        installed = { io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(this) },
+    )
+
+    private inner class TranslateHost : TranslateBar.Host {
+        override fun keyboardLanguage(): String? = io.github.namanwtf.kaon.translate.LanguagePairs.languageOf(KdicDictionaries.languageOf(session.languageId))
+        override fun barChanged() {
+            editing.translateOpen = translateBar.open
+            refreshToolbar()
+        }
+        override fun textReplaced() {
+            refreshUndo()
+            refreshToolbar()
         }
     }
 
@@ -1853,6 +1900,10 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         override fun toolbarChanged() {
             refreshToolbar()
             renderEditing()
+        }
+        override fun toggleTranslate() {
+            if (!translationAllowed()) return
+            translateBar.toggle(io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(this@KaonInputMethodService))
         }
     }
 

@@ -407,6 +407,7 @@ class InputLogic(
      */
     fun startInput(editor: TextEditor?, profile: InputProfile, sameField: Boolean = false) {
         this.editor?.finishComposingText()
+        if (!sameField) translationEnd = null
         if (!sameField) personal?.finish(edits)
         history = editor as? EditHistory
         // what Kaon itself writes is told to the personal-details learning, so that text from elsewhere stands out from it
@@ -781,7 +782,7 @@ class InputLogic(
             spaceAutoInserted = spaceWanted
             pendingSpaceAfter = null
             lastSpaceAt = NEVER
-            if (learns) learnFrom(text, TextUtil.previousWords(before, 0, 1).lastOrNull())
+            if (learns) learnFrom(text, learnedPrevious(before, 0))
         }
         afterEdit()
         lastDictation = DictationCommit(inserted, replaced) // after afterEdit(), which does not touch it
@@ -856,7 +857,7 @@ class InputLogic(
             val fixing = swipeFixes()
             val wide = ed.textBefore(if (fixing && config.mixLanguages) WORD_LOOKBACK + 1 else WORD_LOOKBACK)
             val before = if (wide.length > WORD_LOOKBACK) wide.subSequence(wide.length - WORD_LOOKBACK, wide.length) else wide
-            val previous = TextUtil.previousWords(before, 0, 1).lastOrNull()
+            val previous = learnedPrevious(before, 0)
             // "Pick its or it's by the sentence": "it's" after "of" or "changed" goes in as "its", the decoder's choice on the strip
             val ordered = if (config.twinsBySentence && !Transliteration.isLayout(languageId)) {
                 provider.swipeTwins(words, adjacentWord(before), languageId).ifEmpty { words }
@@ -973,7 +974,7 @@ class InputLogic(
             spaceAutoInserted = true
             lastSpaceAt = NEVER
             if (learns) {
-                val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1, 1).lastOrNull()
+                val previous = learnedPrevious(ed.textBefore(WORD_LOOKBACK), cand.text.length + 1)
                 provider.onSwipeWordReplaced(sw.word, previous, languageId) // what the swipe taught was not meant
                 provider.onSwipeWordCommitted(cand.text, previous, languageId)
             }
@@ -1612,7 +1613,7 @@ class InputLogic(
         val sameAsTyped = composing.isNotEmpty() && text.contentEquals(composing) // the strip's own "as typed" slot
         val typedWord = composing.toString().takeIf { it.isNotEmpty() && !composingFragment && !composingGlued }
         if (learns && composing.isNotEmpty()) listener.onWordFinished(composing.toString(), asTyped = sameAsTyped, known = sameAsTyped && provider.knowsWord(composing.toString(), languageId))
-        val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), composing.length, 1).lastOrNull()
+        val previous = learnedPrevious(ed.textBefore(WORD_LOOKBACK), composing.length)
         if (before) restorePendingSpace(ed, text)
         val next = ed.textAfter(1)
         val spaceWanted = next.isEmpty() || !(next[0].isWhitespace() || TextUtil.SMART_CLOSERS.indexOf(next[0]) >= 0)
@@ -1867,6 +1868,73 @@ class InputLogic(
      * Whether the text at the caret runs right to left (the nearest letter with a direction, before the caret, else after it;
      * the language's direction when there is none): the editing keys' arrows then move the caret the way they point.
      */
+    // ---- the translation bar (docs/TRANSLATE.md) ----
+
+    /** What the translation bar translates: the selection, or the field's whole text around the caret ([before], [after] chars). */
+    class FieldText(val text: String, val selection: Boolean, val before: Int, val after: Int)
+
+    /**
+     * The field's text for the translation bar, read through the field's connection and nothing else, changing nothing (the
+     * word being typed stays as it is): the selection when there is one, else the text before and after the caret, at most
+     * [max] + 1 characters each way (so a longer text is seen to be longer). Null when no field is attached.
+     */
+    fun fieldText(max: Int): FieldText? {
+        val ed = editor ?: return null
+        val sel = ed.selectedText()?.toString()
+        if (sel != null) return FieldText(sel, selection = true, before = 0, after = 0)
+        val before = ed.textBefore(max + 1).toString()
+        val after = ed.textAfter(max + 1).toString()
+        return FieldText(before + after, selection = false, before = before.length, after = after.length)
+    }
+
+    /**
+     * Puts [translation] in place of what was translated ([source]) as one edit, which Undo takes back, when the field still
+     * holds [source] where it was read; false otherwise (the text changed meanwhile) or with no field. Nothing of it is shown
+     * to the prediction engine: no word of a translation is learned, and the first word typed after it is not learned with
+     * the translation's last word as the word before it ([learnedPrevious]).
+     */
+    fun replaceWithTranslation(source: FieldText, translation: String): Boolean {
+        var replaced = false
+        edit { ed ->
+            replaced = if (source.selection) {
+                if (ed.selectedText()?.toString() == source.text) {
+                    ed.commitText(translation)
+                    true
+                } else {
+                    false
+                }
+            } else {
+                val b = ed.textBefore(source.before + 1).toString()
+                val a = ed.textAfter(source.after + 1).toString()
+                if (b.length == source.before && a.length == source.after && b + a == source.text) {
+                    ed.deleteSurroundingText(b.length, a.length)
+                    ed.commitText(translation)
+                    true
+                } else {
+                    false
+                }
+            }
+            replaced
+        }
+        if (replaced) translationEnd = translation.trimEnd().takeLast(TRANSLATION_TAIL).ifEmpty { null }
+        return replaced
+    }
+
+    /**
+     * The end of the last translation the bar wrote into this field (null when none): a word typed right after it is learned
+     * without it as the word before. Kept until the field changes; null for everyone who never used the bar, so the typing path
+     * is the one of 0.1.30 then.
+     */
+    private var translationEnd: String? = null
+
+    /** The word before the word being learned, from [before] without its last [skip] characters (see [translationEnd]). */
+    private fun learnedPrevious(before: CharSequence, skip: Int): String? {
+        val word = TextUtil.previousWords(before, skip, 1).lastOrNull() ?: return null
+        val end = translationEnd ?: return word
+        val upTo = (before.length - skip).coerceIn(0, before.length)
+        return if (before.subSequence(0, upTo).toString().trimEnd().endsWith(end)) null else word
+    }
+
     fun rtlAtCaret(): Boolean {
         val ed = editor ?: return rtl
         strongRtl(ed.textBefore(DIRECTION_LOOK), fromEnd = true)?.let { return it }
@@ -1985,7 +2053,7 @@ class InputLogic(
             val loneI = (separator == "." || separator == ")") && typed.codePointCount(0, typed.length) == 1 && fix?.text.equals(typed, ignoreCase = true)
             if (fix != null && fix.text != typed && !loneI) out = fix.text
         }
-        val previous = TextUtil.previousWords(ed.textBefore(WORD_LOOKBACK), typed.length, 1).lastOrNull()
+        val previous = learnedPrevious(ed.textBefore(WORD_LOOKBACK), typed.length)
         replaceComposing()
         if (learns) listener.onWordFinished(typed, asTyped = out == typed, known = out == typed && provider.knowsWord(typed, languageId))
         ed.commitText(out)
@@ -2239,6 +2307,9 @@ class InputLogic(
         const val DOUBLE_SPACE_MS = 1100L
         private const val NEVER = Long.MIN_VALUE
         private const val WORD_LOOKBACK = 64
+
+        /** How much of a written translation's end [translationEnd] keeps. */
+        private const val TRANSLATION_TAIL = 32
 
         /**
          * Words before the cursor the provider sees when several languages are typed at once (else 2): they tell which
