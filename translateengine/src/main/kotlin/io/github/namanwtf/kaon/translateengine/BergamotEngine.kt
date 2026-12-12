@@ -1,0 +1,70 @@
+package io.github.namanwtf.kaon.translateengine
+
+import io.github.namanwtf.kaon.translate.Direction
+import io.github.namanwtf.kaon.translate.EngineConfig
+import io.github.namanwtf.kaon.translate.FileKind
+import io.github.namanwtf.kaon.translate.ModelCatalog
+import io.github.namanwtf.kaon.translate.ModelStore
+import io.github.namanwtf.kaon.translate.TranslationEngine
+import io.github.namanwtf.kaon.translate.TranslationException
+
+/**
+ * [TranslationEngine] on Bergamot. A direction's model is opened on first use (its files are read into memory: about 20 MB for
+ * the small models, 35 MB for the others, plus Marian's workspace) and stays open until [close]; at most [MAX_OPEN] are open at
+ * once, the one used longest ago is closed first. Not thread safe: one caller thread.
+ *
+ * [libraryPath]: a host build of the library (JVM tests); null on a phone.
+ */
+class BergamotEngine(
+    private val store: ModelStore,
+    private val catalog: ModelCatalog = ModelCatalog.BUILT_IN,
+    private val libraryPath: String? = null,
+    private val workspaceMb: Int = EngineConfig.DEFAULT_WORKSPACE_MB,
+) : TranslationEngine {
+
+    private val open = LinkedHashMap<Direction, Long>(4, 0.75f, true)
+
+    /** Whether the native library is there and loads (see [BergamotNative.load]). */
+    fun available(): Boolean = BergamotNative.load(libraryPath)
+
+    private fun handle(d: Direction): Long {
+        open[d]?.let { return it }
+        if (!available()) throw TranslationException("no engine on this phone")
+        val model = catalog.model(d) ?: throw TranslationException("no model for $d")
+        if (!store.installed(d)) throw TranslationException("$d is not installed")
+        while (open.size >= MAX_OPEN) {
+            val oldest = open.keys.first()
+            BergamotNative.nativeClose(open.remove(oldest)!!)
+        }
+        val yaml = EngineConfig.yaml(
+            store.file(model, FileKind.MODEL), store.file(model, FileKind.VOCAB), store.file(model, FileKind.LEX), workspaceMb,
+        )
+        val h = BergamotNative.nativeOpen(yaml.toByteArray(Charsets.UTF_8))
+        if (h == 0L) throw TranslationException("$d could not be opened")
+        open[d] = h
+        return h
+    }
+
+    override fun translate(text: String, route: List<Direction>): String {
+        require(route.size in 1..2) { "a route is one or two directions" }
+        // the first is opened (or touched) first, so opening the second never closes it (the least recently used goes)
+        val first = handle(route[0])
+        val second = if (route.size == 2) handle(route[1]) else 0L
+        val out = BergamotNative.nativeTranslate(first, second, text.toByteArray(Charsets.UTF_8))
+            ?: throw TranslationException("the engine failed")
+        return String(out, Charsets.UTF_8)
+    }
+
+    /** Which directions are open now (for the tests and the memory report). */
+    fun openDirections(): Set<Direction> = open.keys.toSet()
+
+    override fun close() {
+        for (h in open.values) BergamotNative.nativeClose(h)
+        open.clear()
+    }
+
+    companion object {
+        /** Two: a route through English needs both of its models at once. */
+        const val MAX_OPEN = 2
+    }
+}

@@ -24,4 +24,5 @@ include(":voiceclient")  // keyboard-side client for the Kaon Voice add-on (Andr
 include(":voiceengine")  // offline dictation engine: whisper.cpp (JNI), voice activity, microphone, session (Android library)
 include(":voice")        // the older Kaon Voice add-on app (separate APK, model bundled); the keyboard has voice built in now
 include(":translate")    // offline translation: model catalog and pins, model store, routes, text preparation (pure Kotlin)
+include(":translateengine") // the offline translation engine: Bergamot (JNI), run in its own process by the keyboard app (Android library)
 include(":updater")      // the user-tapped update check and download (pure Kotlin): the only module with network code
