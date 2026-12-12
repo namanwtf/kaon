@@ -46,5 +46,8 @@
     <string name="ui_translate_delete_body">Frees %1$d MB. Translating with it stops until you download it again.</string>
     <string name="ui_translate_delete_yes">Delete</string>
     <string name="ui_translate_failed">%1$s: the download stopped. %2$s</string>
+    <string name="ui_translate_notice_title">Translation engine licences</string>
+    <string name="ui_translate_notice_intro">The offline translation engine is built, unchanged, from Mozilla\'s Firefox Translations (MPL-2.0) and the libraries it includes. Each with its source, copyright and licence, in full:</string>
+    <string name="ui_translate_notice_show">Show the notices</string>
     <string name="ui_translate_models_note">The models are Mozilla\'s Firefox Translations models, under the Mozilla Public License 2.0.</string>
 </resources>

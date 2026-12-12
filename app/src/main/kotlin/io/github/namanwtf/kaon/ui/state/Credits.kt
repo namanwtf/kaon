@@ -39,6 +39,75 @@ object Credits {
             url = "https://github.com/snakers4/silero-vad",
             usedFor = "Used by the optional Kaon Voice add-on: detects when you start and stop speaking.",
         ),
+        // offline translation (docs/TRANSLATE.md): the engine's components, each with its licence text in assets/translate/NOTICE.txt
+        Credit(
+            name = "Firefox Translations (Bergamot)",
+            licence = "MPL-2.0",
+            url = "https://github.com/mozilla/translations/tree/69c16b73f5e907466799d79e14b8df2241479c41/inference",
+            usedFor = "The offline translation engine, built unchanged from the folder inference/ of mozilla/translations at the " +
+                "commit linked here (in Kaon's source as the submodule third_party/translations).",
+        ),
+        Credit(
+            name = "Firefox Translations models",
+            licence = "MPL-2.0",
+            url = "https://github.com/mozilla/translations",
+            usedFor = "The translation models you can download in Settings, Translation (Mozilla's files, unchanged).",
+        ),
+        Credit(
+            name = "Marian",
+            licence = "MIT",
+            url = "https://github.com/marian-nmt/marian-dev",
+            usedFor = "The translation decoder inside the engine (the fork in mozilla/translations, inference/marian-fork).",
+        ),
+        Credit(
+            name = "SentencePiece",
+            licence = "Apache-2.0",
+            url = "https://github.com/google/sentencepiece",
+            usedFor = "Splits text into the translation models' word pieces.",
+        ),
+        Credit(
+            name = "ssplit-cpp",
+            licence = "Apache-2.0",
+            url = "https://github.com/browsermt/ssplit-cpp",
+            usedFor = "Splits the text to translate into sentences.",
+        ),
+        Credit(
+            name = "PCRE2",
+            licence = "BSD-3-Clause",
+            url = "https://github.com/PCRE2Project/pcre2",
+            usedFor = "The regular expressions of the sentence splitter.",
+        ),
+        Credit(
+            name = "intgemm",
+            licence = "MIT",
+            url = "https://github.com/kpu/intgemm",
+            usedFor = "Fast 8-bit maths of the translation engine on x86_64.",
+        ),
+        Credit(
+            name = "ruy",
+            licence = "Apache-2.0",
+            url = "https://github.com/google/ruy",
+            usedFor = "Fast maths of the translation engine on ARM phones.",
+        ),
+        Credit(
+            name = "cpuinfo",
+            licence = "BSD-2-Clause",
+            url = "https://github.com/pytorch/cpuinfo",
+            usedFor = "Tells the translation engine which instructions the phone's processor has.",
+        ),
+        Credit(
+            name = "simd_utils",
+            licence = "BSD-2-Clause",
+            url = "https://github.com/JishinMaster/simd_utils",
+            usedFor = "Vector maths of the translation engine on ARM.",
+        ),
+        Credit(
+            name = "Eigen",
+            licence = "MPL-2.0",
+            url = "https://gitlab.com/libeigen/eigen",
+            usedFor = "Matrix code of the translation engine on x86_64 (through ONNX.js, MIT). The smaller parts of the engine, " +
+                "with their licences, are in the translation engine's notices below.",
+        ),
         Credit(
             name = "wordfreq",
             licence = "CC BY-SA 4.0",

@@ -43,3 +43,19 @@ object DictionaryNotice {
             "SUBTLEX, Wikipedia and the LDNOOBW list (CC BY 4.0). The full text is in the file assets/dicts/NOTICE.txt " +
             "of the source code: https://github.com/namanwtf/kaon"
 }
+
+/**
+ * The licence notices of the offline translation engine (`assets/translate/NOTICE.txt`, written from the engine's sources by
+ * tools/translate/make_notice.py): every component compiled into it, with its copyright and licence text, and the full
+ * texts of the MPL-2.0 and the Apache License 2.0. Shown on the open-source licences screen, as shipped.
+ */
+object TranslationNotice {
+    const val ASSET = "translate/NOTICE.txt"
+
+    /** The notice as shipped (its line breaks kept: licence texts are laid out by line); a pointer to the source if it cannot be read. */
+    fun load(context: Context): String = try {
+        context.assets.open(ASSET).use { it.readBytes() }.toString(Charsets.UTF_8).trim()
+    } catch (e: java.io.IOException) {
+        "The translation engine's licences are in its source: https://github.com/mozilla/translations"
+    }
+}
