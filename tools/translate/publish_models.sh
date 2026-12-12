@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# The owner's step for translation (docs/TRANSLATE.md, "Where the models come from"): puts the files of the catalog compiled
+# into the app (translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv) on Kaon's release translate-models-1,
+# the only place the app downloads them from.
+#
+# Without --run it only prepares: it downloads every file of the catalog from Mozilla's model registry (the URL in the
+# catalog's last column; files already in DIR with the right SHA-256 are kept), checks each against its pin and size, writes
+# the release notes and Mozilla's licence next to them, and prints the command that would create the release. Nothing is
+# uploaded and nothing on GitHub changes.
+#
+# With --run (the repository owner, signed in with gh) it creates the release: a pre-release that is never "latest", so the
+# update check (GitHub's /releases/latest) never sees it, the same as voice-models-1. It refuses when the release exists
+# already. Afterwards it downloads every file back from github.com the way the phone does and checks it against the pins.
+#
+# Usage: tools/translate/publish_models.sh [--dest DIR] [--run]
+#   DIR defaults to build/translate-release (about 460 MB).
+#
+# Licence: Mozilla's Firefox Translations models are under the Mozilla Public License 2.0, which allows passing them on
+# unchanged; the release carries the licence text and says where each file comes from.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+catalog="$root/translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv"
+mozilla="https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data"
+repo="namanwtf/kaon"
+tag="translate-models-1"
+dest="$root/build/translate-release"
+run=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dest) dest="$2"; shift 2 ;;
+    --run) run=1; shift ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
+python3 "$root/tools/translate/make_catalog.py" --check
+mkdir -p "$dest"
+
+fetch() { # url output
+  curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --retry 2 --max-time 600 \
+    --max-filesize 67108864 --output "$2" "$1"
+}
+
+names=()
+total=0
+while IFS=$'\t' read -r direction arch kind name sha bytes unpacked source; do
+  case "$direction" in \#*|"") continue ;; esac
+  names+=("$name")
+  total=$((total + bytes))
+  f="$dest/$name"
+  if [ -f "$f" ] && [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$sha" ]; then continue; fi
+  echo "fetching $name ($direction, $arch, $kind, $bytes bytes)"
+  fetch "$mozilla/$source" "$f.part"
+  got="$(sha256sum "$f.part" | cut -d' ' -f1)"
+  size="$(stat -c %s "$f.part")"
+  if [ "$got" != "$sha" ] || [ "$size" != "$bytes" ]; then
+    rm -f "$f.part"
+    echo "error: $name from Mozilla is not the pinned file (sha256 $got, $size bytes); rebuild the catalog with make_catalog.py" >&2
+    exit 1
+  fi
+  # the app checks the size of the unpacked file too (ModelStore): check it here as well
+  out="$(gunzip -c "$f.part" | wc -c)"
+  if [ "$out" != "$unpacked" ]; then
+    rm -f "$f.part"
+    echo "error: $name unpacks to $out bytes, the catalog says $unpacked" >&2
+    exit 1
+  fi
+  mv "$f.part" "$f"
+done < "$catalog"
+
+cp "$root/third_party/translations/LICENSE" "$dest/LICENSE-models.txt" 2>/dev/null || \
+  fetch "https://raw.githubusercontent.com/mozilla/translations/main/LICENSE" "$dest/LICENSE-models.txt"
+grep -q "Mozilla Public License Version 2.0" "$dest/LICENSE-models.txt"
+
+{
+  echo "Translation models for Kaon's offline translation. Not an app release: the keyboard downloads the files of one language"
+  echo "only when the user taps Download for it in Settings, Translation, and keeps a file only if its SHA-256 is the one compiled"
+  echo "into the app (translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv)."
+  echo
+  echo "The files are Mozilla's Firefox Translations models, unchanged, from Mozilla's model registry"
+  echo "($mozilla/db/models.json), under the Mozilla Public License 2.0 (LICENSE-models.txt)."
+  echo
+  echo "| Direction | Model | File | SHA-256 | Source |"
+  echo "| --- | --- | --- | --- | --- |"
+  awk -F'\t' '!/^#/ && NF == 8 { printf "| %s | %s | `%s` | `%s` | `%s` |\n", $1, $2, $4, $5, $8 }' "$catalog"
+} > "$dest/notes.md"
+
+echo
+echo "Ready in $dest: ${#names[@]} model files, $((total / 1048576)) MB, plus LICENSE-models.txt and notes.md."
+cmd=(gh release create "$tag" --repo "$repo" --prerelease --latest=false --title "Translation models"
+  --notes-file "$dest/notes.md")
+echo "The release would be created with:"
+echo "  (cd $dest && $(printf '%q ' "${cmd[@]}")LICENSE-models.txt ${names[*]})"
+
+if [ "$run" != 1 ]; then
+  echo "Nothing was uploaded. Run again with --run to create the release (the repository owner's decision)."
+  exit 0
+fi
+
+if gh api "repos/$repo/releases/tags/$tag" > /dev/null 2>&1; then
+  echo "error: the release $tag exists already; this script does not change it" >&2
+  exit 1
+fi
+(cd "$dest" && "${cmd[@]}" LICENSE-models.txt "${names[@]}")
+
+echo "Checking the published files against the pins, the way the phone downloads them"
+check="$(mktemp -d)"
+trap 'rm -rf "$check"' EXIT
+while IFS=$'\t' read -r direction _ _ name sha _ _ _; do
+  case "$direction" in \#*|"") continue ;; esac
+  fetch "https://github.com/$repo/releases/download/$tag/$name" "$check/$name"
+  [ "$(sha256sum "$check/$name" | cut -d' ' -f1)" = "$sha" ] || { echo "error: published $name does not match its pin" >&2; exit 1; }
+  rm -f "$check/$name"
+done < "$catalog"
+echo "Published https://github.com/$repo/releases/tag/$tag"
