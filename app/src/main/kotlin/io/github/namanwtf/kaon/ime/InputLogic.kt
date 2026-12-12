@@ -1989,7 +1989,7 @@ class InputLogic(
         replaceComposing()
         if (learns) listener.onWordFinished(typed, asTyped = out == typed, known = out == typed && provider.knowsWord(typed, languageId))
         ed.commitText(out)
-        val conversion = out != typed && Transliteration.isLayout(languageId) && Transliteration.isLatinWord(typed) && Transliteration.isDevanagari(out)
+        val conversion = out != typed && Transliteration.isLatinWord(typed) && Transliteration.language(languageId).let { it != null && Transliteration.isNative(out, it) }
         lastAutoCorrect = if (out != typed) AutoCorrection(typed, out, separator, conversion = conversion) else null
         rejectedWord = null
         // a fragment of a word that is already in the text ("ing" after "work") is not a word of its own: nothing to learn

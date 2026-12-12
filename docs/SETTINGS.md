@@ -109,10 +109,12 @@ right after a word that takes a noun ("of", "for", "changed"; not after a comma,
 word such as "no" or "ok"), with "it's" next on the bar, and for a typed "its" there "it's" leaves the bar's middle slot. Off,
 swiped and typed words are exactly as in 0.1.28 (`ItsOffGoldenTest`, against outputs recorded from tag v0.1.28;
 docs/AUTOCORRECT.md, swipe/docs/swipe-accuracy.md).
-The Languages screen has, after the language-mix group, a group *Hindi (Latin → देवनागरी)* with two switches that act only on
-that layout, shown only while that layout is in use (search finds them either way; `showsTranslitSwitches`): "Space writes the Devanagari word" (`languages.translit_space`,
-`translit_space`, on; off, a space keeps the Latin word and the Devanagari words are on the strip to tap) and "Swipes write
-Devanagari" (`languages.translit_swipe`, `translit_swipe`, on; off, a swiped word stays in Latin letters). Both are booleans, so
+The Languages screen has, after the language-mix group, a group *Latin letters → Indian scripts* (until 0.1.30 named
+*Hindi (Latin → देवनागरी)*) with two switches that act only on the layouts that type Latin letters and write an Indian script
+(Hindi's and, after 0.1.30, Bengali's, Marathi's, Tamil's, Telugu's, Gujarati's and Kannada's), shown only while one of them is
+enabled (search finds them either way; `showsTranslitSwitches`): "Space writes the word in the script" (`languages.translit_space`,
+`translit_space`, on; off, a space keeps the Latin word and the words in the script are on the strip to tap) and "Swipes write
+the script" (`languages.translit_swipe`, `translit_swipe`, on; off, a swiped word stays in Latin letters). Both are booleans, so
 the settings file carries them as it carries the other switches. See docs/MULTILANGUAGE.md, "Hindi in Latin letters, written in
 Devanagari".
 

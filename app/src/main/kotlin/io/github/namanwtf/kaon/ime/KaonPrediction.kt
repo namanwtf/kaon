@@ -50,7 +50,7 @@ object KaonPrediction {
 
     private var translitTables: TranslitTables? = null
 
-    /** The table of "Hindi (Latin to Devanagari)" ([Transliteration]), shared by the suggestions and the swipe words. */
+    /** The tables of "Hindi (Latin to Devanagari)" and the other transliterating layouts ([Transliteration]), shared by the suggestions and the swipe words. */
     @Synchronized
     fun translitTables(context: Context): TranslitTables =
         translitTables ?: TranslitTables.fromAssets(context.applicationContext.assets).also { translitTables = it }

@@ -1,0 +1,20 @@
+# Gujarati, written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they are
+# accepted). Everyday words that are only sometimes used as an insult (કૂતરો dog) are not listed, nor ગાંડુ, which is "mad".
+ચોદ
+ચોદુ
+ચોદવું
+ભોસડી
+ભોસડીના
+ભોસડીનો
+ગાંડ
+લોડો
+લોડા
+લવડો
+રંડી
+ચુત
+ચૂત
+મદારચોદ
+માદરચોદ
+બેનચોદ
+હરામી
+હરામખોર

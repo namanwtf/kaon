@@ -1,0 +1,14 @@
+# Tamil typed in Latin letters and written in தமிழ்'s script, on a plain QWERTY keyboard (the keys of English (QWERTY)), as
+# "Hindi (Latin → देवनागरी)" is for Hindi. The strip shows the Latin word as typed first, then its Tamil words; a space writes the
+# best one (Settings, Languages, "Space writes the native-script word"), backspace right after it brings the Latin word back.
+# The words are learned with the Tamil of the InScript layout. See docs/MULTILANGUAGE.md and ime/Transliteration.kt.
+# The top row writes digits on a long press; the full stop key offers the danda and the usual punctuation.
+name: Tamil (Latin → தமிழ்)
+locale: ta-IN
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3] r[4] t[5] y[6] u[7] i[8] o[9] p[0]
+{gap:0.5} a s d f g h j k l {gap:0.5}
+{shift}*1.5 z x c v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[।,?!:;'"-…] {enter}

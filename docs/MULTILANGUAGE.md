@@ -455,3 +455,79 @@ auto-correct off; the switch above is the one for that).
 * Typos in the Latin spelling are not corrected; a misspelt word goes through the rules.
 * Several languages at once: this layout predicts Hindi only (the English words are kept as typed, not suggested).
 * Not yet checked by native speakers.
+
+## The other Indian languages
+
+Status: built, opt-in, experimental (after 0.1.30). Nine more languages of India, each off until the user adds one of its
+layouts in Settings, Languages; nothing changes for anyone who does not (the layouts of 0.1.30, their dictionaries and the
+way they type are untouched).
+
+| Language | Native-script layout | Latin-letters layout | Dictionary | Words | `.kdic` | Words of held-out text it has |
+|---|---|---|---|---|---|---|
+| Bengali | `bn_inscript` বাংলা (InScript) | `bn_translit_qwerty` Bengali (Latin → বাংলা) | wordfreq | 50 000 | 299 KB | 89.2 % |
+| Marathi | `mr_inscript` मराठी (InScript) | `mr_translit_qwerty` Marathi (Latin → देवनागरी) | Wikipedia text | 50 000 | 338 KB | 86.2 % |
+| Tamil | `ta_inscript` தமிழ் (InScript) | `ta_translit_qwerty` Tamil (Latin → தமிழ்) | wordfreq | 64 552 | 477 KB | 75.9 % |
+| Telugu | `te_inscript` తెలుగు (InScript) | `te_translit_qwerty` Telugu (Latin → తెలుగు) | Wikipedia text | 65 000 | 458 KB | 80.3 % |
+| Gujarati | `gu_inscript` ગુજરાતી (InScript) | `gu_translit_qwerty` Gujarati (Latin → ગુજરાતી) | Wikipedia text | 40 000 | 237 KB | 87.1 % |
+| Kannada | `kn_inscript` ಕನ್ನಡ (InScript) | `kn_translit_qwerty` Kannada (Latin → ಕನ್ನಡ) | Wikipedia text | 65 000 | 476 KB | 79.0 % |
+| Malayalam | `ml_inscript` മലയാളം (InScript) | none | Wikipedia text | 65 000 | 545 KB | 72.5 % |
+| Punjabi (Gurmukhi) | `pa_inscript` ਪੰਜਾਬੀ (InScript) | none | Wikipedia text | 40 000 | 230 KB | 94.7 % |
+| Urdu | `ur_standard` اردو (phonetic, right to left) | none | wordfreq | 22 188 | 111 KB | 89.4 % |
+
+"Wikipedia text": wordfreq has no list for these languages, so the words are counted in the native-script Wikipedia text that
+the Dakshina dataset ships (CC BY-SA 4.0; `tools/dicts/fetch_corpus.py`, `tools/dicts/corpus/`), and built like every other
+dictionary (`tools/dicts/build_dicts.py`, `source="corpus"`). The last column is the share of the words of Dakshina's held-out
+sentences (never counted) that the dictionary has; the Dravidian languages (Tamil, Telugu, Kannada, Malayalam) join many words
+into one, so they get 65 000 words and still have fewer of a text's words. The nine files add 3.2 MB to the dictionaries; each
+is packaged with its layouts and read only when one of them is in use.
+
+**Native-script layouts.** InScript, as the Hindi one: the same key positions, each script's letters in the place of their
+Devanagari counterparts (the Unicode blocks of the Indian scripts are parallel), a second form on shift (the aspirate, the
+independent vowel), digits of the script on a long press of the top row (Tamil, Telugu, Kannada and Malayalam write ASCII
+digits). Marathi is the Hindi InScript with Marathi's letters on its bottom row (ळ, ृ, ॅ, ॉ). Malayalam's chillu letters are
+on a long press (ൻ also on shift of ന). Urdu is phonetic (each letter near the Latin key of its sound), right to left, with
+no shift key and the rarer letters on a long press, as Arabic and Persian are. Every layout types at least 99.5 % of its
+dictionary's words (`IndicLayoutsTest`). The layouts are marked experimental: none was reviewed by a native speaker.
+
+**Latin letters, written in the script.** Bengali, Marathi, Tamil, Telugu, Gujarati and Kannada also have a layout like
+"Hindi (Latin → देवनागरी)": a QWERTY keyboard whose words are written in the language's script (`ime/Transliteration.kt`). It is
+the same engine with each language's data: a table of Latin spellings (`assets/translit/<lang>.tsv`, built by
+`tools/dicts/build_translit_indic.py` from the dictionary's words and the spellings native speakers wrote for them in
+Dakshina) and rules for a word the table lacks (`assets/translit/<lang>.rules`, read by `IndicRules`; a few lines per
+language: Bengali's typed "a" is the vowel sign া and its "o" the inherent vowel, Tamil's "n" is ந at the start of a word and ன
+elsewhere, a Tamil word that ends in a consonant writes its pulli). Hindi keeps its own rules (`LatinToDevanagari`); written as a
+rules file they give exactly the same words (`IndicTransliterationTest`). Everything said above for Hindi holds for these
+layouts: the Latin word first on the strip, a space writes the best word ("Space writes the word in the script"), backspace
+brings the Latin word back, swipes write the script ("Swipes write the script"), only words in the script are learned, with
+the words of the native-script layout. Measured on 300 held-out sentences per language that native speakers romanised
+(Dakshina's test split, not used for any table):
+
+| Language | Words | A space writes the right word | Among the first three | Spelling in the table |
+|---|---|---|---|---|
+| Bengali | 3 508 | 73.6 % | 76.3 % | 76.9 % |
+| Marathi | 2 666 | 73.7 % | 75.1 % | 75.2 % |
+| Tamil | 2 636 | 62.1 % | 63.8 % | 57.5 % |
+| Telugu | 2 802 | 61.7 % | 64.2 % | 62.0 % |
+| Gujarati | 4 519 | 74.5 % | 80.0 % | 73.9 % |
+| Kannada | 3 240 | 67.3 % | 68.3 % | 67.3 % |
+
+These are Wikipedia sentences (long, formal, many names), so the numbers are lower than for chat; Hindi's held-out chat
+sentences get 96 % (above), its Wikipedia ones were not measured. A lookup takes about 10 to 20 µs; a table is 1.7 to 2.5 MB
+of text (kept as 1.2 to 1.8 MB while its layout is in use, freed when another layout is used) and is read on a background
+thread when a field starts on its layout. Malayalam and Punjabi have no Latin-letters layout yet; Dakshina has their
+romanisations, so they can be added the same way.
+
+### Known limits
+
+* No next-word data: these languages offer next words only from what the user has typed (as Malay and Filipino). Their text
+  has no capitals to find names by and there is no hand-written list of their sensitive words yet, so no pairs are shipped.
+* The dictionaries of Marathi, Telugu, Gujarati, Kannada, Malayalam and Punjabi come from Wikipedia: formal, with names and
+  few chat words. Odia and Nepali are not added: wordfreq has no list for them, Common Voice has too little text (Odia about
+  5 800 sentences, Nepali about 1 100), and the Wikipedia dumps (`dumps.wikimedia.org`) and the Wikipedia dataset files on the
+  Hugging Face CDN were not reachable from the build machine.
+* Offensive words are flagged from short hand-written lists; the open lists Kaon uses for other languages have none of
+  these languages.
+* Emoji names: the native-script layouts have CLDR's names in their language (`assets/emoji/names_<lang>.txt`); the
+  Latin-letters layouts use the English ones (CLDR has no Latin-letter names for these languages).
+* Typing in several languages at once mixes only languages of one script: Marathi with Hindi, Urdu with Arabic and Persian;
+  the others have no partner.

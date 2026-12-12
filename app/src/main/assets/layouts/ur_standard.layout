@@ -1,0 +1,14 @@
+# اردو (Urdu, phonetic: the letters sit near the Latin key of their sound). Right-to-left script: no shift key; the rarer
+# letters are on a long press. Long-press the top row for Urdu digits. EXPERIMENTAL: not reviewed by a native speaker.
+name: اردو (experimental)
+locale: ur
+script: arabic
+dir: rtl
+lettersLabel: ابپ
+digits: ۱۲۳۴۵۶۷۸۹۰
+letters: قوعرتٹےءیہپاسدڈفگحجکلھخزشڑچطبنںم
+---
+ق[۱] و[۲ؤ] ع[۳] ر[۴] ت[۵] ٹ[۶] ے[۷ۓ] ء[۸] ی[۹ئ] ہ[۰ۃۂ] پ
+ا[آأإ] س[صث] د[ذ] ڈ ف گ[غ] ح ج ک ل ھ خ
+ز[ظضژ] ش ڑ چ ط ب ن ں م {delete}*2
+{layer:symbols}*1.5 {lang} {comma:،} {space}*5 {period:۔}[؟.,!:;'"-…] {enter}*1.5

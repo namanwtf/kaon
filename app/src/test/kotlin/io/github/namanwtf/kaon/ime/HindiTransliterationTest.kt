@@ -64,7 +64,11 @@ class HindiTransliterationTest {
 
     @Test
     fun onlyThisLayoutTransliteratesAndTheOthersKeepTheirDictionaries() {
-        for (layout in repo.languageIds) assertEquals(layout == id, Transliteration.isLayout(layout), layout)
+        for (layout in repo.languageIds) assertEquals(layout.split('_').getOrNull(1) == "translit", Transliteration.isLayout(layout), layout)
+        // one transliterating layout per language that has one, each writing its own language
+        assertEquals(Transliteration.LANGUAGES.map { "${it}_translit_qwerty" }.toSet(), repo.languageIds.filter { Transliteration.isLayout(it) }.toSet())
+        for (lang in Transliteration.LANGUAGES) assertEquals(lang, Transliteration.language("${lang}_translit_qwerty"))
+        assertEquals(null, Transliteration.language("hi_inscript"))
         assertEquals("hi-latn", KdicDictionaries.languageOf("hi_latn_qwerty"))
         assertEquals("hi", KdicDictionaries.languageOf("hi_inscript"))
         assertFalse(Transliteration.isLayout(null))
@@ -300,7 +304,7 @@ class HindiTransliterationTest {
                 assertTrue(r.size > 1, "the rules' word is still offered")
             }
             held.runAll()
-            assertNotNull(own.peek())
+            assertNotNull(own.peek("hi"))
             assertEquals("कुछ", p.suggest(request("kuch")).single { it.autoCorrect }.text)
             assertEquals("नहीं", p.suggest(request("nahi")).single { it.autoCorrect }.text)
         } finally {
@@ -312,7 +316,7 @@ class HindiTransliterationTest {
             try {
                 q.onInputStarted(id, incognito = false)
                 assertEquals("कओन", q.suggest(request("kaon")).single { it.autoCorrect }.text)
-                assertFalse(broken.isAvailable())
+                assertFalse(broken.isAvailable("hi"))
             } finally {
                 q.release()
             }
@@ -322,21 +326,21 @@ class HindiTransliterationTest {
     @Test
     fun theTableIsKeptOnlyWhileTheLayoutIsInUseAndReadAgainWhenItComesBack() {
         provider.onInputStarted(id, incognito = false)
-        val first = tables.peek()
+        val first = tables.peek("hi")
         assertNotNull(first)
         provider.onInputStarted("en_qwerty", incognito = false)
-        assertEquals(null, tables.peek(), "another layout: freed")
+        assertEquals(null, tables.peek("hi"), "another layout: freed")
         // the swipe thread coming late (its word list built after the switch) gets the words, but nothing is kept
         val source = TranslitSwipeWordSource(KdicSwipeWordSource(dictionaries), tables)
         assertTrue(source.load(id).isNotEmpty())
-        assertEquals(null, tables.peek())
+        assertEquals(null, tables.peek("hi"))
         provider.onInputStarted(id, incognito = false)
-        assertNotNull(tables.peek())
+        assertNotNull(tables.peek("hi"))
         assertEquals("है", provider.suggest(request("hai")).single { it.autoCorrect }.text)
         provider.release()
-        assertEquals(null, tables.peek(), "released with the keyboard")
+        assertEquals(null, tables.peek("hi"), "released with the keyboard")
         assertTrue(source.load(id).isNotEmpty())
-        assertEquals(null, tables.peek(), "and not read back in by a late swipe")
+        assertEquals(null, tables.peek("hi"), "and not read back in by a late swipe")
     }
 
     @Test
@@ -358,9 +362,9 @@ class HindiTransliterationTest {
                 }
             }
         }
-        slow.use(true)
+        slow.use("hi")
         val result = java.util.concurrent.atomic.AtomicReference<Any?>()
-        val reader = Thread { result.set(slow.get()) }.apply { start() }
+        val reader = Thread { result.set(slow.get("hi")) }.apply { start() }
         assertTrue(reading.await(10, java.util.concurrent.TimeUnit.SECONDS))
         val t0 = System.nanoTime()
         slow.release()
@@ -368,7 +372,7 @@ class HindiTransliterationTest {
         go.countDown()
         reader.join(30_000)
         assertNotNull(result.get(), "the reader still gets its table")
-        assertEquals(null, slow.peek(), "but it is not kept after the release")
+        assertEquals(null, slow.peek("hi"), "but it is not kept after the release")
     }
 
     // ---- offensive words ----
@@ -381,7 +385,7 @@ class HindiTransliterationTest {
         assertTrue(offensiveLatin.size > 50 && "chutiya" in offensiveLatin)
         val offensiveDeva = File("../tools/dicts/offensive/hi.extra.txt").readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
         assertTrue(offensiveDeva.size > 20)
-        val table = tables.get()!!
+        val table = tables.get("hi")!!
         val found = ArrayList<String>()
         table.forEachSpelling { s, _ ->
             if (s in offensiveLatin) found += s
@@ -526,12 +530,12 @@ class HindiTransliterationTest {
         start()
         type("kya")
         assertEquals("[kya|]", editor.dump())
-        assertNotNull(tables.peek())
+        assertNotNull(tables.peek("hi"))
         logic.languageId = "en_qwerty"
         logic.locale = "en-US"
         logic.startInput(editor, InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_UNSPECIFIED, null, 0), sameField = true)
         assertEquals("kya|", editor.dump(), "the word stays as it was typed")
-        assertEquals(null, tables.peek(), "another layout: the table is freed")
+        assertEquals(null, tables.peek("hi"), "another layout: the table is freed")
         logic.config.autoCorrect = true
         type(" teh ")
         assertEquals("kya the |", editor.dump(), "English types as English")
@@ -541,7 +545,7 @@ class HindiTransliterationTest {
         logic.startInput(editor, InputProfile.from(InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_UNSPECIFIED, null, 0), sameField = true)
         type("hai ")
         assertEquals("kya the है |", editor.dump())
-        assertNotNull(tables.peek())
+        assertNotNull(tables.peek("hi"))
     }
 
     // ---- settings ----

@@ -134,6 +134,15 @@ class KdicFormatTest {
         "fa" to listOf("و", "در", "که", "سلام", "ممنون", "این", "من"),
         "ms" to listOf("yang", "dan", "terima", "kasih", "tidak", "selamat", "saya"),
         "fil" to listOf("ang", "sa", "mga", "salamat", "hindi", "ako", "kumusta"),
+        "bn" to listOf("এবং", "আমি", "না", "ধন্যবাদ", "কি", "করে", "তুমি"),
+        "mr" to listOf("आणि", "आहे", "नाही", "मी", "धन्यवाद", "काय", "होते"),
+        "ta" to listOf("ஒரு", "மற்றும்", "இல்லை", "நன்றி", "நான்", "என்ன", "அவர்"),
+        "te" to listOf("ఒక", "మరియు", "లేదు", "ధన్యవాదాలు", "నేను", "ఏమి", "అతను"),
+        "gu" to listOf("અને", "છે", "નથી", "આભાર", "હું", "શું", "તે"),
+        "kn" to listOf("ಮತ್ತು", "ಒಂದು", "ಇಲ್ಲ", "ಧನ್ಯವಾದ", "ನಾನು", "ಏನು", "ಅವರು"),
+        "ml" to listOf("ഒരു", "എന്ന", "ഇല്ല", "നന്ദി", "ഞാൻ", "എന്ത്", "അവൻ"),
+        "pa" to listOf("ਅਤੇ", "ਹੈ", "ਨਹੀਂ", "ਧੰਨਵਾਦ", "ਮੈਂ", "ਕੀ", "ਦੇ"),
+        "ur" to listOf("اور", "ہے", "نہیں", "شکریہ", "میں", "کیا", "کے"),
     )
 
     @Test fun everyShippedDictionaryLoadsAndHasItsCommonWords() {
@@ -164,7 +173,9 @@ class KdicFormatTest {
             total += file.length()
         }
         assertEquals(manifest.size, TestDicts.languages().size)
-        assertTrue(total < 15_000_000, "assets are $total bytes")
+        // 13.4 MB for the 35 languages of 0.1.30, 3.2 MB more for the nine Indian languages after Hindi; a dictionary is packaged
+        // only with a layout of its language (app/build.gradle.kts), and is read only when that layout is enabled
+        assertTrue(total < 20_000_000, "assets are $total bytes")
         assertTrue(File(TestDicts.dir, "en.kdic").length() < 1_500_000)
     }
 

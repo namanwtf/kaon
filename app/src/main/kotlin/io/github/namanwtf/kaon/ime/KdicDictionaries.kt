@@ -397,6 +397,12 @@ class KdicDictionaries(private val source: DictionarySource) {
         private val CYRILLIC = setOf("bg", "mk", "ru", "uk", "sr", "be")
         private val ARABIC = setOf("ar", "fa", "ur")
 
+        /** The Indian languages with a script of their own (Urdu is [ARABIC]); Hindi, Marathi and Nepali share Devanagari. */
+        private val INDIC = mapOf(
+            "hi" to "deva", "mr" to "deva", "ne" to "deva", "bn" to "beng", "as" to "beng", "pa" to "guru", "gu" to "gujr",
+            "or" to "orya", "ta" to "taml", "te" to "telu", "kn" to "knda", "ml" to "mlym",
+        )
+
         /**
          * The writing system of a dictionary language, in four letters, enough to tell which languages can be typed on the same
          * letter keys: Latin words can only be typed on a Latin layout, so a Russian dictionary says nothing about English typing.
@@ -408,7 +414,7 @@ class KdicDictionaries(private val source: DictionarySource) {
                 lang in ARABIC -> "arab"
                 lang == "el" -> "grek"
                 lang == "he" -> "hebr"
-                lang == "hi" -> "deva"
+                lang in INDIC -> INDIC.getValue(lang)
                 else -> "latn"
             }
         }

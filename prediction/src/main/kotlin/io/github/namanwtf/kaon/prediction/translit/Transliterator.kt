@@ -11,8 +11,14 @@ package io.github.namanwtf.kaon.prediction.translit
  * belongs to the Devanagari word, not to a spelling, so it may reorder words of about the same frequency ("gaye": गये over
  * गए) but never lifts a word of the table above one of the same spelling that is [BOOST_REACH] or more more common: picking
  * डॉ for "dr" does not make "do" write डॉ in place of दो.
+ *
+ * The other Indian languages' layouts give their own table and rules ([rules]: [IndicRules.transliterate]); the default is
+ * Hindi's [LatinToDevanagari], so Hindi is as before.
  */
-class Transliterator(private val table: TranslitTable?) {
+class Transliterator(
+    private val table: TranslitTable?,
+    private val rules: (String) -> List<String> = LatinToDevanagari::transliterate,
+) {
 
     /**
      * What a typed word gives.
@@ -49,8 +55,8 @@ class Transliterator(private val table: TranslitTable?) {
             val score = base + user(e.word)
             put(e.word, if (ceiling != null) minOf(score, maxOf(base, ceiling - CEILING_GAP)) else score, writesTyped = true, fromTable = true)
         }
-        val rules = LatinToDevanagari.transliterate(typed)
-        for ((i, w) in rules.withIndex()) {
+        val ruled = rules(typed)
+        for ((i, w) in ruled.withIndex()) {
             if (all.containsKey(w)) continue
             put(w, (if (i == 0) RULE_SCORE else RULE_SCORE - 0.5f) + user(w), writesTyped = true)
         }

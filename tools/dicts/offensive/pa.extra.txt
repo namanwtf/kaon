@@ -1,0 +1,15 @@
+# Punjabi (Gurmukhi), written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they
+# are accepted). Everyday words that are only sometimes used as an insult (ਕੁੱਤਾ dog, ਸਾਲਾ brother-in-law) are not listed.
+ਭੈਣਚੋਦ
+ਮਾਂਚੋਦ
+ਚੋਦ
+ਫੁੱਦੀ
+ਫੁਦੀ
+ਲੁੱਲ
+ਲੌੜਾ
+ਗਾਂਡ
+ਕੰਜਰ
+ਕੰਜਰੀ
+ਰੰਡੀ
+ਹਰਾਮੀ
+ਹਰਾਮਜ਼ਾਦਾ

@@ -23,7 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # lang -> dict(n=max words, script=regex script name, apostrophe=bool, single=letters allowed as one-letter words,
 #              extra=letters always kept, banned=letters that put a word out (words of a neighbouring language that
-#              wordfreq mixes in), middot=True keeps Catalan "l·l" words such as col·legi)
+#              wordfreq mixes in), middot=True keeps Catalan "l·l" words such as col·legi, nodigits=True drops words with a
+#              digit of the script (the languages added after 0.1.30; the older lists keep what they had), source="corpus"
+#              reads the word counts of corpus/<lang>.tsv.gz instead of wordfreq)
 LANGS = {
     "en": dict(n=60000, script="Latin", apostrophe=True, single="ai", extra="àáâäçèéêëìíîïñòóôöùúûü"),
     "de": dict(n=60000, script="Latin", single="", extra="ß", eszett=True),
@@ -61,6 +63,17 @@ LANGS = {
     "fa": dict(n=31000, script="Arabic", single=""),
     "ms": dict(n=28000, script="Latin", single=""),
     "fil": dict(n=30000, script="Latin", single=""),
+    # Indian languages (after 0.1.30). source="corpus": the word counts of corpus/<lang>.tsv.gz (fetch_corpus.py: Dakshina's
+    # Wikipedia text), where wordfreq has no list; the others are wordfreq's.
+    "bn": dict(n=50000, script="Bengali", single="ওএ", nodigits=True),
+    "mr": dict(n=50000, script="Devanagari", single="व", nodigits=True, source="corpus"),
+    "ta": dict(n=65000, script="Tamil", single="", nodigits=True),
+    "te": dict(n=65000, script="Telugu", single="ఈఆ", nodigits=True, source="corpus"),
+    "gu": dict(n=40000, script="Gujarati", single="આએ", nodigits=True, source="corpus"),
+    "kn": dict(n=65000, script="Kannada", single="ಈಆ", nodigits=True, source="corpus"),
+    "ml": dict(n=65000, script="Malayalam", single="ഈആ", nodigits=True, source="corpus"),
+    "pa": dict(n=40000, script="Gurmukhi", single="", nodigits=True, source="corpus"),
+    "ur": dict(n=40000, script="Arabic", single="", nodigits=True, banned="كيىة"),  # Arabic kaf, yeh, alef maksura, teh marbuta: Arabic spellings
 }
 
 # Words from the offensive lists that are everyday vocabulary: kept suggestible.
@@ -76,6 +89,37 @@ MIDDOT_WORD = regex.compile(r"[^\u00b7]*l\u00b7l[^\u00b7]*")
 
 MIN_CHAR_SHARE = 0.00003  # beyond the explicit `extra` letters, a letter must carry this share of all letters
 MAX_LEN = 25
+
+
+class CorpusFreq:
+    """The word counts of corpus/<lang>.tsv.gz (fetch_corpus.py) with the two calls of wordfreq the build uses: the most
+    frequent words, and a word's frequency on the Zipf scale (log10 of its count per billion words; 0 for a word not counted,
+    rounded to two decimals so the build is the same on every machine)."""
+
+    def __init__(self, lang):
+        import gzip
+
+        self.lang = lang
+        self.words = []
+        self.counts = {}
+        self.total = 0
+        with gzip.open(os.path.join(HERE, "corpus", lang + ".tsv.gz"), "rt", encoding="utf-8") as f:
+            for line in f:
+                line = line.rstrip("\n")
+                if line.startswith("# total\t"):
+                    self.total = int(line.split("\t")[1])
+                elif line and not line.startswith("#"):
+                    w, n = line.split("\t")[:2]
+                    self.words.append(w)
+                    self.counts[w] = int(n)
+        assert self.total > 0, lang
+
+    def top_n_list(self, lang, n, wordlist="best"):
+        return self.words[:n]
+
+    def zipf_frequency(self, w, lang, wordlist="best"):
+        n = self.counts.get(w, 0)
+        return round(math.log10(n * 1e9 / self.total), 2) if n else 0.0
 
 
 def zipf_to_freq(z):
@@ -134,6 +178,8 @@ def candidate_words(lang, cfg, wf):
         core = core.replace("\u00b7", "")
         if not core or not all(letter.fullmatch(c) for c in core):
             continue
+        if cfg.get("nodigits") and any(unicodedata.category(c) == "Nd" for c in core):
+            continue  # a digit of the script (Bengali ১, Kannada ೦): not a word
         if "'" in w and (not apostrophe or w.startswith("'") or w.endswith("'") or w.count("'") != 1):
             continue
         if len(core) == 1 and "'" not in w and core not in single:
@@ -882,7 +928,7 @@ def main():
         else:
             cfg = dict(LANGS[lang])
             cfg["n"] = int(cfg["n"] * args.scale)
-            info = build_one(lang, cfg, wf, args.out, cache)
+            info = build_one(lang, cfg, CorpusFreq(lang) if cfg.get("source") == "corpus" else wf, args.out, cache)
         infos.append(info)
         print("%-4s %6d words %8d bytes  off=%d cased=%d bigramFirsts=%d  alphabet=%s" % (
             lang, info["words"], info["bytes"], info["offensive"], info["cased"], info["bigram_firsts"],

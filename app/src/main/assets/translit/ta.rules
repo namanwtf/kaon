@@ -1,0 +1,62 @@
+# Tamil typed in Latin letters, written in Tamil: the rules for a word the table (ta.tsv) does not have. Read by
+# prediction/.../translit/IndicRules.kt (format there). Written for Kaon (CC0). Tamil has one letter for k and g, for t and d,
+# for p and b: th and dh are த, t and d ட; n is ந at the start of a word and ன elsewhere, ng and nj are ங்க and ஞ்ச ("konjam" கொஞ்சம்), nth ந்த, nd ண்ட and ttr ற்ற; zh is ழ; a word that ends in a
+# consonant writes its pulli (கல் for "kal"); a final a is the inherent vowel ("enna" என்ன).
+virama ்
+final-a -
+final-i -
+final-virama yes
+c ksh க்ஷ
+c nth ந்த
+c ndh ந்த
+c nd ண்ட
+c ttr ற்ற
+c ng ங்க
+c nj ஞ்ச
+c zh ழ
+c th த
+c dh த
+c ch ச
+c sh ஷ
+c kh க
+c gh க
+c jh ஜ
+c ph ப
+c bh ப
+c k க
+c g க
+c c ச
+c j ஜ
+c t ட
+c d ட
+c^ n ந
+c n ன
+c p ப
+c b ப
+c m ம
+c y ய
+c r ர
+c l ல
+c v வ
+c w வ
+c s ச
+c h ஹ
+c f ப
+c z ழ
+c q க
+c x க்ஸ
+v aa ஆ ா
+v ai ஐ ை
+v au ஔ ௌ
+v ee ஈ ீ
+v ae ஏ ே
+v ii ஈ ீ
+v oo ஊ ூ
+v oa ஓ ோ
+v ou ஔ ௌ
+v uu ஊ ூ
+v a அ -
+v e எ ெ
+v i இ ி
+v o ஒ ொ
+v u உ ு

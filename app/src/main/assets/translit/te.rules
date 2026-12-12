@@ -1,0 +1,55 @@
+# Telugu typed in Latin letters, written in Telugu: the rules for a word the table (te.tsv) does not have. Read by
+# prediction/.../translit/IndicRules.kt (format there). Written for Kaon (CC0). th and dh are the dental త ద, t and d the
+# retroflex ట డ; a final m is the anusvara ("manam" మనం); a final a is long in the first spelling ("ela" ఎలా).
+virama ్
+nasal ం
+nasal-m yes
+final-a ా
+final-i -
+c ksh క్ష
+c chh ఛ
+c kh ఖ
+c gh ఘ
+c ch చ
+c jh ఝ
+c th త
+c dh ద
+c ph ఫ
+c bh భ
+c sh శ
+c k క
+c g గ
+c c క
+c j జ
+c t ట
+c d డ
+c n న
+c p ప
+c b బ
+c m మ
+c y య
+c r ర
+c l ల
+c v వ
+c w వ
+c s స
+c h హ
+c f ఫ
+c z జ
+c q క
+c x క్స
+v aa ఆ ా
+v ai ఐ ై
+v au ఔ ౌ
+v ee ఈ ీ
+v ae ఏ ే
+v ii ఈ ీ
+v oo ఊ ూ
+v oa ఓ ో
+v ou ఔ ౌ
+v uu ఊ ూ
+v a అ -
+v e ఎ ె
+v i ఇ ి
+v o ఒ ొ
+v u ఉ ు

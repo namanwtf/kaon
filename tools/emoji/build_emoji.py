@@ -119,6 +119,16 @@ NAME_LANGS = {
     "sv": ("sv", "b74f191fc6df0f947f767252a4b2a37e87e02709d98e0ebd757f45d0b8e8b92a", "de1ee29791d9bc2f448c688612a4a1c4620def79849c5d0621da796ab0d86ac3"),
     "tr": ("tr", "903d227cefd905301157fe2f3fac20db905b173ce254586d727d5efee4570909", "a85c756e6736963d17e4a3c63ee90378ec6f565be712155174571601c75c7f13"),
     "uk": ("uk", "1247fc11f058a65a7c63c1766d611b58e5f22d3ec6e47d8656e195b1c1ac70cc", "387eb4b9d70cb7e049856b3cba2e504610080c5d9889351f7a07d22826c46d1f"),
+    # the Indian languages after Hindi (after 0.1.30); their Latin-letters layouts (bn_translit_qwerty...) use the English names
+    "bn": ("bn", "9b7bf4bd7b5deafd4370c5085d9a6a5e04029e21c005ace782fbd54c937fca1d", "46aafaaf8b74f17773cce1bac76dbd09d23611a5cfa34915fd017fd9ef26295e"),
+    "mr": ("mr", "7b0c2df1cb4248cb1fed35a1f52db668505e6b88749efae79435a6d569f61cbf", "308430dc2de3f7f45823d6c765f919023d8b239309ce35f4ec15e48418166239"),
+    "ta": ("ta", "2b3d93c8ef4e1f185c74900cb1141992728fd956d14d41bd0eaa84b5decc3302", "0dcffbea9d83416655a511d88c73b322fa641bce62268d35562978e12f699c82"),
+    "te": ("te", "dcd5beaa30b90cc2c59babfc3e45fef3b48b0425ed19e016a349d6cfee438cf9", "5fbdc7afef9ad247b572b6de22bcba18eccf50f14b4c2d96b3d6fa555e373508"),
+    "gu": ("gu", "4398e53da8d62137fa9c8994ad7b6d8e01c76d92c318154865f6a7eb59e47cc1", "c031ea8e3be30a2b91b6de8ddcba5103a5bec3077270b146bceb4cd51bdcfe24"),
+    "kn": ("kn", "546fe8077fb22506ecc4b805c33c8c9de46533cb0e435c2c771561de108f74ed", "40386459f58bdd71971b886989448131876b22d78627b723abd77714d3573519"),
+    "ml": ("ml", "dc715654a2505f407a1c6cd82ac312b7c60f6a1fb814484662c2e693a71b96ec", "c13a064ef79c2eaf88f9fd80604ef7107678511ea49ce6497d99084cd17a4729"),
+    "pa": ("pa", "33b67a25a4c0a2f80cdab7ba364c87e6045b80cd0d9cb28e1f2c8c298eece366", "beed435c472a878bb17a7ef662404d4b5d5f3a3e577b13c2e6e757c24237d08c"),
+    "ur": ("ur", "05c34a364bbeff1e6cbcfd0bab6a29675a6bef5eec79294efe827527e4c97e39", "a227f55e228c352f0914946ee5b10cffebc656f76fd1b949472aaee8573609db"),
 }
 INHERIT = "↑↑↑"
 # Locales whose parent is English: CLDR names only what differs (Hinglish names 618 of the 1,923 emoji itself), the rest is English.

@@ -41,6 +41,14 @@ object SpellLanguages {
                 Character.UnicodeScript.HEBREW -> "hebr"
                 Character.UnicodeScript.ARABIC -> "arab"
                 Character.UnicodeScript.DEVANAGARI -> "deva"
+                Character.UnicodeScript.BENGALI -> "beng"
+                Character.UnicodeScript.GURMUKHI -> "guru"
+                Character.UnicodeScript.GUJARATI -> "gujr"
+                Character.UnicodeScript.ORIYA -> "orya"
+                Character.UnicodeScript.TAMIL -> "taml"
+                Character.UnicodeScript.TELUGU -> "telu"
+                Character.UnicodeScript.KANNADA -> "knda"
+                Character.UnicodeScript.MALAYALAM -> "mlym"
                 else -> null
             }
         }

@@ -35,10 +35,12 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
 
 ## Languages
 
-The 33 languages Kaon has a layout and a dictionary for, the same as the keyboard's: Arabic, Bulgarian, Catalan, Czech,
-Danish, Dutch, English, Finnish, Filipino, French, German, Greek, Hebrew, Hindi (Devanagari), Hinglish (Hindi in Latin
-letters), Hungarian, Icelandic, Indonesian, Italian, Latvian, Lithuanian, Malay, Norwegian Bokmål, Polish, Portuguese,
-Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Turkish, Ukrainian. `res/xml/spellchecker.xml` declares one subtype
+The 42 languages Kaon has a layout and a dictionary for, the same as the keyboard's: Arabic, Bengali, Bulgarian, Catalan,
+Czech, Danish, Dutch, English, Finnish, Filipino, French, German, Greek, Gujarati, Hebrew, Hindi (Devanagari), Hinglish (Hindi
+in Latin letters), Hungarian, Icelandic, Indonesian, Italian, Kannada, Latvian, Lithuanian, Malay, Malayalam, Marathi,
+Norwegian Bokmål, Polish, Portuguese, Punjabi (Gurmukhi), Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Tamil,
+Telugu, Turkish, Ukrainian, Urdu. Each Indian script is an alphabet of its own (`beng`, `taml`, `telu`, `gujr`, `knda`,
+`mlym`, `guru`; Marathi shares Devanagari with Hindi, Urdu Arabic with Arabic and Persian). `res/xml/spellchecker.xml` declares one subtype
 each; Hinglish is `hi_ZZ` (language tag `hi-Latn`) so that it is not taken for Hindi in Devanagari.
 
 How a word finds its dictionary (`spell/SpellLanguages.kt`):

@@ -1,0 +1,12 @@
+# தமிழ் (Tamil InScript). Shift gives the second form of each key (written key^shifted): ற ன ழ ள are shift of ர ந வ ல.
+# EXPERIMENTAL: not reviewed by a native speaker.
+name: தமிழ் (InScript, experimental)
+locale: ta-IN
+script: tamil
+lettersLabel: அஆஇ
+letters: ௌைாீூஞஹஜஷஸஃோே்ிுபரகதசடெொமநவலய
+---
+ௌ^ஔ[1] ை^ஐ[2] ா^ஆ[3] ீ^ஈ[4] ூ^ஊ[5] ஞ[6] ஹ^ங[7] ஜ[8] ஷ[9ஶ] ஸ[0{ஸ்ரீ}] ஃ
+ோ^ஓ ே^ஏ ்^அ ி^இ ு^உ ப ர^ற க த ச ட
+{shift}*1.5 ெ^எ ொ^ஒ ம^ண ந^ன வ^ழ ல^ள ய {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

@@ -7,10 +7,12 @@ import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
 /**
- * The suggestions of "Hindi (Latin to Devanagari)" ([Transliteration]) in front of the keyboard's own provider [inner]. Every
- * other layout goes straight to [inner], untouched.
+ * The suggestions of "Hindi (Latin to Devanagari)" and the other layouts that type Latin letters and write an Indian script
+ * ([Transliteration]) in front of the keyboard's own provider [inner]. Every other layout goes straight to [inner], untouched.
+ * What follows says Devanagari and Hindi; on `bn_translit_qwerty` it is Bengali and its script, and so on (the layout's
+ * language, [Transliteration.language]).
  *
- * On the transliterating layout:
+ * On a transliterating layout:
  *  - a word being typed in Latin letters gets its Devanagari words ([Transliterator]: the table, so the common spelling wins,
  *    and the rules for a word the table lacks), the Latin word as typed first on the strip, so English words and names can still
  *    be written; the best Devanagari word is the one a space writes (when the request allows it: the user's "Space writes the
@@ -64,17 +66,26 @@ class TransliteratingSuggestionProvider(
         (inner as? ReadyNotifier)?.setReadyListener(listener)
     }
 
-    private fun translit(languageId: String) = Transliteration.isLayout(languageId)
+    /** The language the layout writes, while it is a transliterating one: the one of the last request or input started. */
+    @Volatile
+    private var language: String = Transliteration.HINDI
+
+    private fun translit(languageId: String) = Transliteration.language(languageId) != null
+
+    /** True if [word] is in the script of the transliterating layout [languageId]. */
+    private fun native(word: String, languageId: String) = Transliteration.isNative(word, Transliteration.language(languageId) ?: Transliteration.HINDI)
 
     // ---- suggestions ----
 
     override fun suggest(request: SuggestionRequest): List<Candidate> {
-        if (!translit(request.languageId)) {
-            tables.use(false) // another layout: the table is not kept (cheap when it is not held)
+        val lang = Transliteration.language(request.languageId)
+        if (lang == null) {
+            tables.use(null) // another layout: the table is not kept (cheap when it is not held)
             lastOffer = null
             return inner.suggest(request)
         }
-        tables.use(true)
+        language = lang
+        tables.use(lang)
         lastOffer = null
         careful = request.careful
         learnFixes = request.learnCorrections
@@ -89,14 +100,14 @@ class TransliteratingSuggestionProvider(
         inner.suggest(request.copy(composing = "", maxResults = 0, taps = null, spatial = false))
         val max = request.maxResults
         if (max < 1) return emptyList()
-        val table = if (loadOnCaller) tables.get() else tables.peek().also { if (it == null) preload() }
-        val r = Transliterator(table).choices(typed, if (max >= 2) max - 1 else max) { userScore(it) }
+        val table = if (loadOnCaller) tables.get(lang) else tables.peek(lang).also { if (it == null) preload(lang) }
+        val r = Transliterator(table, tables.rules(lang)).choices(typed, if (max >= 2) max - 1 else max) { userScore(it) }
         val out = ArrayList<Candidate>(max)
         if (max >= 2) out += Candidate(typed, CandidateKind.TYPED)
         val lower = typed.lowercase(java.util.Locale.ROOT)
         // a space writes the best word only when it can be trusted: not the rules' guess while the table is still loading, nor
         // for one letter ("k" for ok), and not a word the user took back for this Latin word before
-        val tableLoading = table == null && tables.isAvailable()
+        val tableLoading = table == null && tables.isAvailable(lang)
         val auto = r.best?.takeIf {
             request.allowAutoCorrect && !tableLoading && (r.bestFromTable || typed.length >= MIN_RULES_SPACE) &&
                 !(remembersUndone(request) && hindi().isReverted(lower, it))
@@ -111,7 +122,7 @@ class TransliteratingSuggestionProvider(
 
     private fun remembersUndone(request: SuggestionRequest) = request.careful || request.learnCorrections
 
-    private fun hindi() = store.dictionaryNow(LANGUAGE) // the main thread: never reads a file
+    private fun hindi() = store.dictionaryNow(language) // the main thread: never reads a file (the layout's language, not only Hindi)
 
     /** What the user's learning adds to [word] (Zipf): a picked word's boost, or a learned word's own weight. */
     private fun userScore(word: String): Float {
@@ -124,9 +135,10 @@ class TransliteratingSuggestionProvider(
 
     /** [words] of a swipe (Latin spellings) as the layout writes them: the best Devanagari word first, then the Latin swiped, then the others. */
     override fun swipeWords(words: List<String>, languageId: String): List<String> {
-        if (!translit(languageId) || words.isEmpty()) return inner.swipeWords(words, languageId)
-        val table = tables.peek() ?: return words
-        val t = Transliterator(table)
+        val lang = Transliteration.language(languageId)
+        if (lang == null || words.isEmpty()) return inner.swipeWords(words, languageId)
+        val table = tables.peek(lang) ?: return words
+        val t = Transliterator(table, tables.rules(lang))
         val out = LinkedHashSet<String>()
         val first = t.choices(words[0], 2) { userScore(it) }
         first.best?.let { out += it }
@@ -144,14 +156,14 @@ class TransliteratingSuggestionProvider(
     override fun swipeTwins(words: List<String>, previous: String?, languageId: String): List<String> =
         if (translit(languageId)) words else inner.swipeTwins(words, previous, languageId)
 
-    private fun preload() {
-        if (tables.peek() != null || loading) return
+    private fun preload(lang: String) {
+        if (tables.peek(lang) != null || loading) return
         loading = true
         val ex = executor ?: executorFactory().also { executor = it }
         try {
             ex.execute {
                 try {
-                    if (tables.get() != null) readyListener?.run()
+                    if (tables.get(lang) != null) readyListener?.run()
                 } finally {
                     loading = false
                 }
@@ -164,12 +176,12 @@ class TransliteratingSuggestionProvider(
     // ---- learning: only Devanagari words reach the Hindi words ----
 
     override fun onWordCommitted(word: String, previousWord: String?, languageId: String) {
-        if (translit(languageId) && !Transliteration.isDevanagari(word)) return
+        if (translit(languageId) && !native(word, languageId)) return
         inner.onWordCommitted(word, previousWord, languageId)
     }
 
     override fun onSuggestionPicked(word: String, previousWord: String?, languageId: String) {
-        if (translit(languageId) && !Transliteration.isDevanagari(word)) {
+        if (translit(languageId) && !native(word, languageId)) {
             // the Latin word tapped where a space would have written a Devanagari one: kept, as a backspace after the space
             // keeps it ([onAutoCorrectRejected])
             val offer = lastOffer
@@ -184,11 +196,11 @@ class TransliteratingSuggestionProvider(
         if (!translit(languageId)) return inner.onAutoCorrectRejected(typed, corrected, languageId)
         // the Latin word is what the user wants here: that space's Devanagari word is not written for it again (and the Latin
         // word is not a Hindi word to learn)
-        if (!Transliteration.isLatinWord(typed) || !Transliteration.isDevanagari(corrected)) return
+        if (!Transliteration.isLatinWord(typed) || !native(corrected, languageId)) return
         if (!store.learningEnabled) return
         // the Devanagari word was counted when the space wrote it: that was no use of it (a rules word such as कओन is never
         // learned from a space the user took back), whatever the switches say
-        if (hindi().retractSighting(corrected, name = false)) store.changed(LANGUAGE)
+        if (hindi().retractSighting(corrected, name = false)) store.changed(language)
         keepLatin(typed, corrected)
     }
 
@@ -196,22 +208,22 @@ class TransliteratingSuggestionProvider(
     private fun keepLatin(latin: String, devanagari: String) {
         if (!store.learningEnabled || !(careful || learnFixes)) return
         hindi().rememberReverted(latin.lowercase(java.util.Locale.ROOT), devanagari)
-        store.changed(LANGUAGE)
+        store.changed(language)
     }
 
     override fun onWordFixed(typed: String, meant: String, previousWord: String?, viaBar: Boolean, languageId: String, committed: Boolean) {
         // picking a Devanagari word for a Latin one is the layout at work, not a typo fixed: only a fix within Devanagari counts
-        if (translit(languageId) && !(Transliteration.isDevanagari(typed) && Transliteration.isDevanagari(meant))) return
+        if (translit(languageId) && !(native(typed, languageId) && native(meant, languageId))) return
         inner.onWordFixed(typed, meant, previousWord, viaBar, languageId, committed)
     }
 
     override fun onWordSwiped(word: String, languageId: String) {
-        if (translit(languageId) && !Transliteration.isDevanagari(word)) return
+        if (translit(languageId) && !native(word, languageId)) return
         inner.onWordSwiped(word, languageId)
     }
 
     override fun onSwipeWordCommitted(word: String, previousWord: String?, languageId: String) {
-        if (translit(languageId) && !Transliteration.isDevanagari(word)) return
+        if (translit(languageId) && !native(word, languageId)) return
         inner.onSwipeWordCommitted(word, previousWord, languageId)
     }
 
@@ -221,7 +233,8 @@ class TransliteratingSuggestionProvider(
     override fun forgetWord(word: String, languageId: String): Boolean = inner.forgetWord(word, languageId)
 
     override fun knowsWord(word: String, languageId: String): Boolean {
-        if (translit(languageId) && Transliteration.isLatinWord(word)) return tables.peek()?.contains(word) == true
+        val lang = Transliteration.language(languageId)
+        if (lang != null && Transliteration.isLatinWord(word)) return tables.peek(lang)?.contains(word) == true
         return inner.knowsWord(word, languageId)
     }
 
@@ -230,11 +243,13 @@ class TransliteratingSuggestionProvider(
     override fun onInputStarted(languageId: String, incognito: Boolean) {
         inner.onInputStarted(languageId, incognito)
         lastOffer = null
-        if (translit(languageId)) {
-            tables.use(true)
-            if (loadOnCaller) tables.get() else preload()
+        val lang = Transliteration.language(languageId)
+        if (lang != null) {
+            language = lang
+            tables.use(lang)
+            if (loadOnCaller) tables.get(lang) else preload(lang)
         } else {
-            tables.use(false) // another layout: the table is freed (read again when the layout comes back)
+            tables.use(null) // another layout: the table is freed (read again when the layout comes back)
         }
     }
 
@@ -267,8 +282,5 @@ class TransliteratingSuggestionProvider(
     private companion object {
         /** A word of fewer letters that only the rules wrote is offered but not written by a space ("k" is chat for ok). */
         const val MIN_RULES_SPACE = 2
-
-        /** The dictionary language of the layout: the words it writes are Devanagari Hindi. */
-        const val LANGUAGE = "hi"
     }
 }

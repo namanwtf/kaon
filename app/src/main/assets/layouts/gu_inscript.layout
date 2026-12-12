@@ -1,0 +1,13 @@
+# ગુજરાતી (Gujarati InScript). Shift gives the second form of each key (written key^shifted). Long-press the top row for
+# Gujarati digits. EXPERIMENTAL: not reviewed by a native speaker.
+name: ગુજરાતી (InScript, experimental)
+locale: gu-IN
+script: gujarati
+lettersLabel: કખગ
+digits: ૧૨૩૪૫૬૭૮૯૦
+letters: ૌૈાીૂબહગદજડોે્િુપરકતચટૉંમનવલસય
+---
+ૌ^ઔ[૧] ૈ^ઐ[૨] ા^આ[૩] ી^ઈ[૪] ૂ^ઊ[૫] બ^ભ[૬] હ^ઙ[૭] ગ^ઘ[૮] દ^ધ[૯] જ^ઝ[૦{જ્ઞ}] ડ^ઢ[ઞ]
+ો^ઓ ે^એ ્^અ િ^ઇ ુ^ઉ પ^ફ ર^ૃ[ઋ] ક^ખ ત^થ ચ^છ ટ^ઠ
+{shift}*1.5 ૉ^ઑ ં^ઁ[ઃ] મ^ણ ન વ^ૅ[ઍ] લ^ળ સ^શ[ષ] ય {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

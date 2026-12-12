@@ -1,0 +1,15 @@
+# Malayalam, written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they are
+# accepted). Everyday words that are only sometimes used as an insult (പട്ടി dog, പന്നി pig) are not listed, nor വെടി (a shot).
+പൂറ്
+പൂറി
+പൂറിമോൻ
+പൂറിമോനെ
+കുണ്ണ
+തായോളി
+മൈര്
+മൈരൻ
+കഴുവേറി
+പുലയാടി
+പുലയാടിമോൻ
+ഊമ്പ്
+ഊമ്പി

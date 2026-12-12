@@ -1,0 +1,55 @@
+# Hindi's rules (LatinToDevanagari) written as a rules file: IndicRulesTest checks that IndicRules writes with it exactly what
+# LatinToDevanagari writes, so the rules of the other languages are applied the way Hindi's are. Not shipped.
+virama ्
+nasal ं
+nasal-after ai ei e o oo uu au ou
+final-a ा
+final-i ी
+final-i-letter ई
+c ksh क्ष
+c chh छ
+c cch च्छ
+c kh ख
+c gh घ
+c ch च
+c jh झ
+c th थ
+c dh ध
+c ph फ
+c bh भ
+c sh श
+c k क
+c g ग
+c c क
+c j ज
+c t त
+c d द
+c n न
+c p प
+c b ब
+c m म
+c y य
+c r र
+c l ल
+c v व
+c w व
+c s स
+c h ह
+c f फ़
+c z ज़
+c q क़
+c x क्स
+v aa आ ा
+v ai ऐ ै
+v au औ ौ
+v ee ई ी
+v ei ए े
+v ii ई ी
+v oo ऊ ू
+v ou औ ौ
+v uu ऊ ू
+v a अ -
+v e ए े
+v i इ ि
+v o ओ ो
+v u उ ु

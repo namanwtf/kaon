@@ -1,0 +1,14 @@
+# Kannada, written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they are
+# accepted). Everyday words that are only sometimes used as an insult (ನಾಯಿ dog, ಹಂದಿ pig) are not listed.
+ಸೂಳೆ
+ಸೂಳೆಮಗ
+ಸೂಳೆಮಗನೆ
+ಸೂಳೆಮಕ್ಕಳು
+ಬೋಳಿಮಗ
+ಬೋಳಿಮಗನೆ
+ತುಣ್ಣೆ
+ತುಲ್ಲು
+ಕೇಯ್
+ಶಾಟ
+ಬೇವರ್ಸಿ
+ಗಾಂಡು

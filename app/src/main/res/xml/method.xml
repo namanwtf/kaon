@@ -249,4 +249,103 @@
         android:imeSubtypeMode="keyboard"
         android:imeSubtypeExtraValue="KeyboardLayoutSet=hi_translit_qwerty"
         android:isAsciiCapable="true" />
+    <!-- The Indian languages after Hindi (and Urdu): each is one more language, off until the user adds it; the subtypes above are
+         unchanged. The native-script layouts are InScript (Urdu: phonetic); the "Latin →" ones type Latin letters and write the
+         script, as hi_translit_qwerty does. -->
+    <subtype
+        android:label="@string/subtype_bn"
+        android:imeSubtypeLocale="bn_IN"
+        android:languageTag="bn-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=bn_inscript" />
+    <subtype
+        android:label="@string/subtype_mr"
+        android:imeSubtypeLocale="mr_IN"
+        android:languageTag="mr-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=mr_inscript" />
+    <subtype
+        android:label="@string/subtype_ta"
+        android:imeSubtypeLocale="ta_IN"
+        android:languageTag="ta-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ta_inscript" />
+    <subtype
+        android:label="@string/subtype_te"
+        android:imeSubtypeLocale="te_IN"
+        android:languageTag="te-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=te_inscript" />
+    <subtype
+        android:label="@string/subtype_gu"
+        android:imeSubtypeLocale="gu_IN"
+        android:languageTag="gu-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=gu_inscript" />
+    <subtype
+        android:label="@string/subtype_kn"
+        android:imeSubtypeLocale="kn_IN"
+        android:languageTag="kn-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=kn_inscript" />
+    <subtype
+        android:label="@string/subtype_ml"
+        android:imeSubtypeLocale="ml_IN"
+        android:languageTag="ml-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ml_inscript" />
+    <subtype
+        android:label="@string/subtype_pa"
+        android:imeSubtypeLocale="pa_IN"
+        android:languageTag="pa-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=pa_inscript" />
+    <subtype
+        android:label="@string/subtype_ur"
+        android:imeSubtypeLocale="ur"
+        android:languageTag="ur"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ur_standard" />
+    <subtype
+        android:label="@string/subtype_bn_translit"
+        android:imeSubtypeLocale="bn_IN"
+        android:languageTag="bn-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=bn_translit_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_mr_translit"
+        android:imeSubtypeLocale="mr_IN"
+        android:languageTag="mr-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=mr_translit_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_ta_translit"
+        android:imeSubtypeLocale="ta_IN"
+        android:languageTag="ta-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ta_translit_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_te_translit"
+        android:imeSubtypeLocale="te_IN"
+        android:languageTag="te-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=te_translit_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_gu_translit"
+        android:imeSubtypeLocale="gu_IN"
+        android:languageTag="gu-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=gu_translit_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_kn_translit"
+        android:imeSubtypeLocale="kn_IN"
+        android:languageTag="kn-IN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=kn_translit_qwerty"
+        android:isAsciiCapable="true" />
 </input-method>

@@ -1,0 +1,15 @@
+# Telugu, written for Kaon (CC0): strongly abusive words, flagged so they are never suggested (typed in full they are
+# accepted). Everyday words that are only sometimes used as an insult (కుక్క dog, పంది pig, బొక్క hole) are not listed.
+దెంగు
+దెంగ
+దెంగేయ్
+దెంగడం
+లంజ
+లంజా
+లంజకొడుకు
+లంజాకొడుకు
+పూకు
+మొడ్డ
+ముండ
+కొజ్జా
+నీయమ్మ

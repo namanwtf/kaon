@@ -16,7 +16,8 @@ class LayoutParseException(val line: Int, message: String) : Exception(if (line 
  * dir: ltr                 ltr | rtl                                           (default ltr)
  * lettersLabel: ABC        label of the "back to letters" key                   (default ABC)
  * digits: 1234567890       digits used by the number row                        (default Latin)
- * letters: qwerty...       optional; must equal the letter keys in reading order
+ * letters: qwerty...       optional; must equal the letter keys in reading order (separated by spaces if a letter is two
+ *                          code points)
  * ---
  * q[1] w[2] e[3éèê] ...    one row per line, keys separated by white space
  * {shift}*1.5 z x c {delete}*1.5
@@ -80,7 +81,8 @@ object LayoutParser {
         if (rows.isEmpty()) throw LayoutParseException(0, "no rows")
 
         val derived = rows.flatMap { r -> r.keys.filter { it.type == KeyType.LETTER }.map { it.text } }
-        val declared = header["letters"]?.let { codePoints(it) }
+        // one letter per code point; with spaces, one letter per word (a letter of two code points: Bengali য় is য and ়)
+        val declared = header["letters"]?.let { h -> if (h.any { it.isWhitespace() }) h.split(Regex("\\s+")).filter { it.isNotEmpty() } else codePoints(h) }
         if (declared != null && declared != derived) {
             throw LayoutParseException(0, "'letters' header does not match the letter keys (expected ${derived.joinToString("")})")
         }

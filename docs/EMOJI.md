@@ -28,7 +28,8 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
   *Letter size* (Appearance), up to 80 % of their cell.
 * **Names in the keyboard's language.** Settings, Typing, "Emoji names in your language" (default on): the names and search
   keywords of the layout's language, from CLDR, for every layout language (Hindi in Devanagari for the InScript layout,
-  Hinglish for the Hinglish layout); the English name and keywords stay as second keywords, so "pizza" and "पिज़्ज़ा" both find
+  Hinglish for the Hinglish layout; English on the Latin-letters layouts of the other Indian languages, such as Bengali
+  (Latin → বাংলা), which CLDR has no Latin names for); the English name and keywords stay as second keywords, so "pizza" and "पिज़्ज़ा" both find
   🍕, and words of the language rank first. An emoji the language has no name for keeps its English name (Hinglish names about a
   third of them; most languages all). Off: English only, exactly as in 0.1.13.
   How the two languages are searched (`EmojiSearch`): the keyboard's own language first. In order: a whole word of the name, the
@@ -66,7 +67,7 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 |---|---|---|
 | Unicode emoji data, `emoji-test.txt` (emoji 18.0) | the emoji, their order, groups, English names, skin-tone variants | Unicode License v3 (Unicode-3.0) |
 | Unicode CLDR 49 annotations, `annotations/en.xml` and `annotationsDerived/en.xml` | search keywords | Unicode License v3 (Unicode-3.0) |
-| Unicode CLDR 49 annotations of 32 more locales (`annotations/<locale>.xml`, `annotationsDerived/<locale>.xml`) | names and keywords in the layout languages | Unicode License v3 (Unicode-3.0) |
+| Unicode CLDR 49 annotations of 41 more locales (`annotations/<locale>.xml`, `annotationsDerived/<locale>.xml`) | names and keywords in the layout languages | Unicode License v3 (Unicode-3.0) |
 | `app/src/main/assets/emoji/kaomoji.txt` | the kaomoji tab | written for Kaon, CC0 |
 | `tools/emoji/curated_suggest_en.txt` | hand-written emoji suggestion words | written for Kaon, CC0 |
 | `tools/emoji/curated_chat_en.txt` | hand-written chat words, phrases and topics (190 entries) | written for Kaon, CC0 |
@@ -86,7 +87,7 @@ differ from a fresh build.
 |---|---|---|
 | `emoji.txt` | 38,160 B | 1,923 emoji by category; skin-tone variants after a tab |
 | `names_en.txt` | 98,361 B | per emoji (same order): name and keywords |
-| `names_<lang>.txt`, 32 files | 29,371 B (Hinglish) to 237,097 B (Hindi); 3,454,592 B together, about 1.0 MB in the APK | per emoji: name and keywords in that language, an empty line where it has none |
+| `names_<lang>.txt`, 41 files | 29,371 B (Hinglish) to 352,893 B (Telugu); 5,927,961 B together, about 1.5 MB in the APK | per emoji: name and keywords in that language, an empty line where it has none |
 | `kaomoji.txt` (hand-written, not generated) | about 3 KB | `kaon-kaomoji 1`, then `=<group>` lines and one kaomoji per line |
 | `suggest_en.txt` | 7,881 B | 523 suggestion words (199 curated) with one or two emoji each, the shortest allowed prefix of some, and which wait for their space |
 | `chat_en.txt` | 4,078 B | 190 chat words and phrases (125 phrases, 34 topics, 1 that offers nothing) with one or two emoji each |

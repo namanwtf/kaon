@@ -1,0 +1,54 @@
+# Kannada typed in Latin letters, written in Kannada: the rules for a word the table (kn.tsv) does not have. Read by
+# prediction/.../translit/IndicRules.kt (format there). Written for Kaon (CC0). th and dh are the dental ತ ದ, t and d the
+# retroflex ಟ ಡ; a final a is the inherent vowel ("illa" ಇಲ್ಲ).
+virama ್
+nasal ಂ
+final-a -
+final-i -
+c ksh ಕ್ಷ
+c chh ಛ
+c kh ಖ
+c gh ಘ
+c ch ಚ
+c jh ಝ
+c th ತ
+c dh ದ
+c ph ಫ
+c bh ಭ
+c sh ಶ
+c k ಕ
+c g ಗ
+c c ಕ
+c j ಜ
+c t ಟ
+c d ಡ
+c n ನ
+c p ಪ
+c b ಬ
+c m ಮ
+c y ಯ
+c r ರ
+c l ಲ
+c v ವ
+c w ವ
+c s ಸ
+c h ಹ
+c f ಫ
+c z ಜ
+c q ಕ
+c x ಕ್ಸ
+v aa ಆ ಾ
+v ai ಐ ೈ
+v au ಔ ೌ
+v ee ಈ ೀ
+v ae ಏ ೇ
+v ii ಈ ೀ
+v oo ಊ ೂ
+v oa ಓ ೋ
+v ou ಔ ೌ
+v uu ಊ ೂ
+v a ಅ -
+v e ಎ ೆ
+v i ಇ ಿ
+v o ಒ ೊ
+v u ಉ ು
