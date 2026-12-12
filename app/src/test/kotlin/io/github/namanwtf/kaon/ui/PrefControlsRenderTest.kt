@@ -521,4 +521,50 @@ class PrefControlsRenderTest {
         val its = rule.onNode(row).fetchSemanticsNode().boundsInRoot
         assertTrue(its.top >= swiped.bottom - 1f && its.top - swiped.bottom < swiped.height, "under the swiped words' switch: $swiped, $its")
     }
+
+    /** "Fix it's/its-like pairs by the sentence" and "Light grammar fixes": right under "Pick its or it's", on at first, never dimmed. */
+    @Test
+    fun thePairsAndGrammarSwitchesAreUnderItsOrIts() {
+        for (key in listOf(KaonPrefs.Keys.PAIRS_BY_SENTENCE, KaonPrefs.Keys.LIGHT_GRAMMAR)) {
+            assertTrue(PREF_CONTROLS.any { it.key == key && it.route == Route.TYPING }, key)
+        }
+        prefs.resetAll()
+        rule.setContent { KaonTheme(theme) { ScreenOf(Route.TYPING, rememberPrefsModel(prefs)) } }
+        fun row(id: Int) = androidx.compose.ui.test.isToggleable() and androidx.compose.ui.test.hasText(context.getString(id), substring = true)
+        val pairs = row(io.github.namanwtf.kaon.R.string.ui_pairs_by_sentence)
+        val grammar = row(io.github.namanwtf.kaon.R.string.ui_light_grammar)
+        rule.onNode(pairs).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(pairs).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.pairsBySentence, "the click is stored")
+        assertEquals(true, prefs.lightGrammar, "and only this switch changed")
+        assertEquals(true, prefs.itsBySentence, "and only this switch changed")
+        rule.onNode(pairs).assertIsOff()
+        rule.onNode(grammar).performScrollTo().assertIsOn().assertIsEnabled()
+        rule.onNode(grammar).performClick()
+        rule.waitForIdle()
+        assertEquals(false, prefs.lightGrammar, "the click is stored")
+        rule.onNode(grammar).assertIsOff()
+        rule.onNode(pairs).performScrollTo().performClick()
+        rule.onNode(grammar).performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(true, prefs.pairsBySentence)
+        assertEquals(true, prefs.lightGrammar)
+        // not dimmed by the other switches
+        prefs.fixApostrophes = false
+        prefs.itsBySentence = false
+        rule.waitForIdle()
+        rule.onNode(pairs).assertIsEnabled().assertIsOn()
+        rule.onNode(grammar).assertIsEnabled().assertIsOn()
+        prefs.fixApostrophes = true
+        prefs.itsBySentence = true
+        rule.waitForIdle()
+        // right under "Pick its or it's by the sentence", in this order
+        val its = rule.onNode(row(io.github.namanwtf.kaon.R.string.ui_its_by_sentence)).performScrollTo().fetchSemanticsNode().boundsInRoot
+        val p = rule.onNode(pairs).fetchSemanticsNode().boundsInRoot
+        val g = rule.onNode(grammar).performScrollTo().fetchSemanticsNode().boundsInRoot
+        val p2 = rule.onNode(pairs).fetchSemanticsNode().boundsInRoot
+        assertTrue(p.top >= its.bottom - 1f && p.top - its.bottom < its.height, "under its or it's: $its, $p")
+        assertTrue(g.top >= p2.bottom - 1f && g.top - p2.bottom < p2.height, "under the pairs: $p2, $g")
+    }
 }

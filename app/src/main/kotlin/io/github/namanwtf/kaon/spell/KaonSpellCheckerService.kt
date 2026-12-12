@@ -1,7 +1,9 @@
 package io.github.namanwtf.kaon.spell
 
+import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
 import android.content.Context
+import android.os.Build
 import android.service.textservice.SpellCheckerService
 import android.view.textservice.SentenceSuggestionsInfo
 import android.view.textservice.SuggestionsInfo
@@ -45,7 +47,8 @@ internal class KaonSpellSession(
     /** The checker; the service's reads Kaon's words, a test gives its own. */
     private val make: (Context) -> Pair<KaonSpellChecker, SpellResources?> = { c ->
         val r = SpellResources.get(c)
-        KaonSpellChecker(r) to r
+        // the sentence checks only where an app can show a grammar mistake as one (Android 12 and later)
+        KaonSpellChecker(r, grammarShown = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) to r
     },
     /** Whether the phone has been unlocked since it started (see [AppStorage]). */
     private val unlocked: (Context) -> Boolean = AppStorage::isUnlocked,
@@ -129,16 +132,21 @@ internal class KaonSpellSession(
          * Android's form of an [answer] for [ti] (its cookie and sequence, so the app can match it): a typo
          * ([SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO], with [SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS] when
          * the first suggestion is what auto-correct would type), a known word ([SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY]:
-         * an app removes an old underline), or no answer (no attribute: not a word to check, or not checked).
+         * an app removes an old underline), a grammar mistake ([SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR], Android 12
+         * and later only, with what should stand there as the recommended suggestion), or no answer (no attribute: not a word to
+         * check, or not checked).
          */
+        @SuppressLint("InlinedApi") // a grammar verdict is only ever made on Android 12 and later (KaonSpellChecker.grammarShown)
         internal fun info(answer: KaonSpellChecker.Answer?, ti: TextInfo): SuggestionsInfo {
             val attrs = when (answer?.verdict) {
                 KaonSpellChecker.Verdict.KNOWN -> SuggestionsInfo.RESULT_ATTR_IN_THE_DICTIONARY
                 KaonSpellChecker.Verdict.TYPO -> SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO or
                     (if (answer.recommended) SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS else 0)
+                KaonSpellChecker.Verdict.GRAMMAR -> SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR or
+                    SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS
                 else -> 0
             }
-            val suggestions = if (answer?.verdict == KaonSpellChecker.Verdict.TYPO) answer.suggestions.toTypedArray() else emptyArray()
+            val suggestions = if (answer?.verdict == KaonSpellChecker.Verdict.TYPO || answer?.verdict == KaonSpellChecker.Verdict.GRAMMAR) answer.suggestions.toTypedArray() else emptyArray()
             return SuggestionsInfo(attrs, suggestions, ti.cookie, ti.sequence)
         }
     }

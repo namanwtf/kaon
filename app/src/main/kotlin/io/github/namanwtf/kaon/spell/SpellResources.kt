@@ -53,8 +53,11 @@ class SpellResources internal constructor(
     private val idle: IdleTimer? = null,
 ) : SpellLexicons {
 
-    /** The two settings the spell checker reads. */
-    class Settings(val enabledLayouts: List<String>, val acceptLearned: Boolean = false)
+    /**
+     * The settings the spell checker reads: the switched-on layouts, "Spell checker: accept my learned words", and the sentence
+     * checks of "Fix it's/its-like pairs by the sentence" ([pairs]) and "Light grammar fixes" ([grammar]).
+     */
+    class Settings(val enabledLayouts: List<String>, val acceptLearned: Boolean = false, val pairs: Boolean = false, val grammar: Boolean = false)
 
     /** One delayed task at a time: [post] replaces the one posted before. */
     interface IdleTimer {
@@ -88,6 +91,8 @@ class SpellResources internal constructor(
     private var sessions = 0
 
     private val releaseTask = Runnable { release() }
+
+    override fun sentenceChecks(): SentenceChecks = settings().let { SentenceChecks(it.pairs, it.grammar) }
 
     override fun enabledLanguages(): List<String> =
         SpellLanguages.enabledLanguages(settings().enabledLayouts) { keyboard.isAvailable(it) }
@@ -269,7 +274,7 @@ class SpellResources internal constructor(
                         Settings(emptyList(), false)
                     } else {
                         val p = prefs ?: KaonPrefs.from(app).also { prefs = it }
-                        Settings(p.enabledLayouts, p.spellAcceptLearned)
+                        Settings(p.enabledLayouts, p.spellAcceptLearned, p.pairsBySentence, p.lightGrammar)
                     }
                 },
                 layouts = LayoutRepository(AssetLayoutSource(app.assets)),

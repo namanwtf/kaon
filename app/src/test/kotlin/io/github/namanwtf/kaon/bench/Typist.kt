@@ -59,6 +59,10 @@ class Typist(
     private val fixApostrophes: Boolean = KaonPrefs.Defaults.FIX_APOSTROPHES,
     /** "Pick its or it's by the sentence" (on by default): off measures exactly the corrections of 0.1.28. */
     private val twinsBySentence: Boolean = KaonPrefs.Defaults.ITS_BY_SENTENCE,
+    /** "Fix it's/its-like pairs by the sentence" (on by default): off measures exactly the corrections of 0.1.30. */
+    private val pairsBySentence: Boolean = KaonPrefs.Defaults.PAIRS_BY_SENTENCE,
+    /** "Light grammar fixes" (on by default): off measures exactly the corrections of 0.1.30. */
+    private val lightGrammar: Boolean = KaonPrefs.Defaults.LIGHT_GRAMMAR,
 ) {
     /** CPU time of each key while [timing] is on and [wholeKey] asked for it: the typing logic, the bar, flick words, emoji. */
     val keyNanos = ArrayList<Long>()
@@ -124,6 +128,8 @@ class Typist(
             logic.config.mixLanguages = mix
             logic.config.fixApostrophes = fixApostrophes
             logic.config.twinsBySentence = twinsBySentence
+            logic.config.pairsBySentence = pairsBySentence
+            logic.config.lightGrammar = lightGrammar
             flick?.let { f ->
                 f.setLanguageHint { provider.currentLanguage() }
                 logic.flickPredictor = f

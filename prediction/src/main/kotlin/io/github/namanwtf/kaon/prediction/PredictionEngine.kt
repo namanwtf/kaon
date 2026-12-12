@@ -592,6 +592,116 @@ class PredictionEngine(
     }
 
     /**
+     * "Fix it's/its-like pairs by the sentence" ([ContextPairs]) for a swiped word: [words] (best first, as they are to be shown)
+     * with the word of the best one's pair that the word right before ([previous], null at the start of a sentence or after a
+     * mark) asks for first, where the decoder found it too. Otherwise, and for a language other than English, [words] itself.
+     */
+    fun swipePairs(words: List<String>, previous: String?): List<String> {
+        val dict = dictionaries.firstOrNull() ?: return words
+        if (!ContextPairs.applies(dict.language)) return words
+        return ContextPairs.reorder(words, previous)
+    }
+
+    /**
+     * "Fix it's/its-like pairs by the sentence" ([ContextPairs]) for a typed word, by the word right before it ([previous], only
+     * spaces between; null after a comma or any other mark):
+     *
+     *  * typed as the word the sentence asks for ("you were"): its other word ("we're", which [withMissingApostrophes] offers
+     *    first) leaves the middle slot; what a space puts in does not change;
+     *  * typed as the other word of the pair ("rather then", "I think were"): the word asked for is offered first, in the
+     *    middle slot; a typed word is never replaced by it;
+     *  * typed as neither (a slip): where the bar's first word is of a pair and its other word, the one asked for, is on the bar
+     *    too, that one goes first, and becomes the auto-correction where the first was one.
+     *
+     * English only; words in capitals or in mixed case and words typed with an apostrophe are left alone. Call it after
+     * [withTwinsBySentence].
+     */
+    fun withSentencePairs(p: Prediction, previous: String?): Prediction {
+        val dict = dictionaries.firstOrNull() ?: return p
+        if (!ContextPairs.applies(dict.language) || previous == null) return p
+        val typed = p.typed
+        if (typed.isEmpty() || typed.indexOf('\'') >= 0 || typed.indexOf('’') >= 0) return p
+        val style = CaseStyle.of(typed)
+        if (style != CaseStyle.LOWER && style != CaseStyle.CAPITALISED) return p
+        val key = typed.lowercase(Locale.ROOT)
+        val own = ContextPairs.pairOf(key)
+        if (own != null) {
+            val want = ContextPairs.wanted(key, previous) ?: return p
+            val other = own.other(key)
+            val first = p.suggestions.firstOrNull()
+            if (want == key) {
+                // the other word leaves the middle slot (only if nothing is put in instead: a word typed is a word)
+                if (first == null || p.autoCorrect != null || p.suggestions.size < 2 || ContextPairs.clean(first.text) != other) return p
+                val out = ArrayList<Suggestion>(p.suggestions.size)
+                out += p.suggestions[1]
+                out += first
+                for (i in 2 until p.suggestions.size) out += p.suggestions[i]
+                return p.copy(suggestions = out)
+            }
+            // the other word is asked for: first on the bar, never put in by itself
+            if (p.autoCorrect != null && ContextPairs.clean(p.autoCorrect.text) != want) return p
+            var text = MissingApostrophes.shown(want)
+            if (style == CaseStyle.CAPITALISED) text = text.replaceFirstChar { it.uppercaseChar() }
+            if (first != null && first.text == text) return p
+            val offered = p.suggestions.firstOrNull { it.text == text } ?: Suggestion(text, first?.score ?: 0f, SuggestionKind.CORRECTION)
+            val out = ArrayList<Suggestion>(p.suggestions.size + 1)
+            out += offered
+            for (s in p.suggestions) if (s.text != text) out += s
+            return p.copy(suggestions = out)
+        }
+        // a slip: the bar's first word, of a pair, and its other word asked for and on the bar
+        val first = p.suggestions.firstOrNull() ?: return p
+        val pair = ContextPairs.pairOf(first.text) ?: return p
+        if (CaseStyle.of(first.text) == CaseStyle.UPPER) return p
+        val want = ContextPairs.wanted(first.text, previous) ?: return p
+        if (want == ContextPairs.clean(first.text) || want != pair.other(ContextPairs.clean(first.text))) return p
+        val at = p.suggestions.indexOfFirst { ContextPairs.clean(it.text) == want }
+        if (at <= 0) return p
+        val wasAuto = p.autoCorrect != null && p.autoCorrect.text == first.text
+        val moved = p.suggestions[at].let { if (wasAuto) it.copy(score = maxOf(it.score, p.autoCorrect!!.score), kind = SuggestionKind.CORRECTION) else it }
+        val out = ArrayList<Suggestion>(p.suggestions.size)
+        out += moved
+        for ((i, s) in p.suggestions.withIndex()) if (i != at) out += s
+        return p.copy(suggestions = out, autoCorrect = if (wasAuto) moved else p.autoCorrect)
+    }
+
+    /**
+     * "Light grammar fixes" ([LightGrammar]) for a typed word, by the word right before it ([previous], only spaces between):
+     * "alot" becomes "a lot" on space (offered only, where the user taught "alot" as a word of their own or undid this fix
+     * before), and an "of" typed after "should", "could", "would", "must" or "might" has "have" offered first (never put in by
+     * itself: "I could of course"). English only; anything else returns [p] itself.
+     */
+    fun withLightGrammar(p: Prediction, previous: String?): Prediction {
+        val dict = dictionaries.firstOrNull() ?: return p
+        if (!ContextPairs.applies(dict.language)) return p
+        val typed = p.typed
+        if (typed.length !in 2..4) return p
+        val style = CaseStyle.of(typed)
+        if (style != CaseStyle.LOWER && style != CaseStyle.CAPITALISED) return p
+        val key = typed.lowercase(Locale.ROOT)
+        if (key == "alot") {
+            val text = LightGrammar.aLot(typed)
+            val makeAuto = user?.isLearnedWord(key) != true && !(config.honourReverted && user?.isReverted(key, text) == true)
+            if (!makeAuto && p.autoCorrect != null) return p
+            val first = if (makeAuto) Suggestion(text, FORCED_SCORE, SuggestionKind.CORRECTION) else Suggestion(text, p.suggestions.firstOrNull()?.score ?: 0f, SuggestionKind.CORRECTION)
+            val out = ArrayList<Suggestion>(p.suggestions.size + 1)
+            out += first
+            for (s in p.suggestions) if (s.text != text) out += s
+            return p.copy(suggestions = out, autoCorrect = if (makeAuto) first else null)
+        }
+        if (key == "of" && LightGrammar.haveAfter(previous)) {
+            if (p.autoCorrect != null) return p
+            val text = if (style == CaseStyle.CAPITALISED) "Have" else "have"
+            val offered = p.suggestions.firstOrNull { it.text == text } ?: Suggestion(text, p.suggestions.firstOrNull()?.score ?: 0f, SuggestionKind.CORRECTION)
+            val out = ArrayList<Suggestion>(p.suggestions.size + 1)
+            out += offered
+            for (s in p.suggestions) if (s.text != text) out += s
+            return p.copy(suggestions = out)
+        }
+        return p
+    }
+
+    /**
      * True if [word] is a word of this language's dictionary (not of [otherLanguages]: the user's pairs are kept per language);
      * learned words do not count.
      */

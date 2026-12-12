@@ -144,6 +144,9 @@ class TransliteratingSuggestionProvider(
     override fun swipeTwins(words: List<String>, previous: String?, languageId: String): List<String> =
         if (translit(languageId)) words else inner.swipeTwins(words, previous, languageId)
 
+    override fun swipePairs(words: List<String>, previous: String?, languageId: String, sentence: List<String>, mix: Boolean): List<String> =
+        if (translit(languageId)) words else inner.swipePairs(words, previous, languageId, sentence, mix)
+
     private fun preload() {
         if (tables.peek() != null || loading) return
         loading = true

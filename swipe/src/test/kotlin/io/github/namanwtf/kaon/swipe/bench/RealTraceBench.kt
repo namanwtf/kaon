@@ -4,6 +4,7 @@
 package io.github.namanwtf.kaon.swipe.bench
 
 import io.github.namanwtf.kaon.prediction.ApostropheTwins
+import io.github.namanwtf.kaon.prediction.ContextPairs
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.prediction.WordFlags
 import io.github.namanwtf.kaon.swipe.SwipeCandidate
@@ -47,9 +48,9 @@ import java.util.zip.GZIPInputStream
  * top-1 and top-3 without the sentence context and with it (the previous word of the row's sentence), by word length, for
  * words with a doubled letter and with an apostrophe, the share of words the dictionary does not have, and the decode time,
  * for the matching of Kaon 0.1.22 ("Sharper swipe matching" off, the context's cap of 0.1.16), of Kaon 0.1.26 ("Better short
- * words" off), of Kaon 0.1.27 ("Better long words" off), of Kaon 0.1.28 ("Pick its or it's by the sentence" off) and now, with
- * the swipes each one gets right that the one before it missed and the reverse (and, for "its" / "it's", each swipe the rule
- * changed with its sentence). Set
+ * words" off), of Kaon 0.1.27 ("Better long words" off), of Kaon 0.1.28 ("Pick its or it's by the sentence" off), of Kaon
+ * 0.1.30 ("Fix it's/its-like pairs by the sentence" off) and now, with the swipes each one gets right that the one before it
+ * missed and the reverse (and, for "its" / "it's" and for the pairs, each swipe the rule changed with its sentence). Set
  * KAON_SWIPE_REAL_GEOMETRIES=phone to run the phone geometry only (the encoder's frame makes the others give the same words). Output: stdout, and KAON_SWIPE_REAL_OUT if set.
  */
 class RealTraceBench {
@@ -121,6 +122,7 @@ class RealTraceBench {
      */
     private class Matching(
         val id: String, val classic: Boolean, val short: Boolean, val long: Boolean, val params: SwipeContextPrior.Params, val twins: Boolean = false,
+        val pairs: Boolean = false,
     )
 
     private val matchings = listOf(
@@ -128,7 +130,8 @@ class RealTraceBench {
         Matching("0.1.26", false, false, false, SwipeContextPrior.Params.SHARPER),
         Matching("0.1.27", false, true, false, SwipeContextPrior.Params.SHARPER),
         Matching("0.1.28", false, true, true, SwipeContextPrior.Params.SHARPER),
-        Matching("now", false, true, true, SwipeContextPrior.Params.SHARPER, twins = true),
+        Matching("0.1.30", false, true, true, SwipeContextPrior.Params.SHARPER, twins = true),
+        Matching("now", false, true, true, SwipeContextPrior.Params.SHARPER, twins = true, pairs = true),
     )
 
     /** Word lengths in letters. */
@@ -184,8 +187,15 @@ class RealTraceBench {
                     val surfaces = ranked.map { it.surface }
                     val order = ApostropheTwins.reorder(surfaces, r.adjacent, dict)
                     val twins = if (order === surfaces) ranked else listOf(ranked.first { it.surface == order[0] }) + ranked.filter { it.surface != order[0] }
-                    if (twins !== ranked) res.changed += "%s -> %s (%s): %s".format(ranked[0].surface, twins[0].surface, r.word, r.sentence ?: "")
-                    rank(twins, r.word)
+                    if (twins !== ranked && !res.m.pairs) res.changed += "%s -> %s (%s): %s".format(ranked[0].surface, twins[0].surface, r.word, r.sentence ?: "")
+                    if (!res.m.pairs) rank(twins, r.word) else {
+                        // "Fix it's/its-like pairs by the sentence", after "its or it's"
+                        val s2 = twins.map { it.surface }
+                        val o2 = ContextPairs.reorder(s2, r.adjacent)
+                        val paired = if (o2 === s2) twins else listOf(twins.first { it.surface == o2[0] }) + twins.filter { it.surface != o2[0] }
+                        if (paired !== twins) res.changed += "%s -> %s (%s): %s".format(twins[0].surface, paired[0].surface, r.word, r.sentence ?: "")
+                        rank(paired, r.word)
+                    }
                 }
                 res.base.add(b)
                 res.ctx.add(c)
@@ -227,7 +237,7 @@ class RealTraceBench {
             appendLine("Not in the dictionary: %.1f %%.".format(100.0 * oov / rows.size.coerceAtLeast(1)))
             for (res in results) if (res.m.twins) {
                 appendLine()
-                appendLine("Swipes \"Pick its or it's by the sentence\" changed (${res.changed.size}; first word, expected word, sentence):")
+                appendLine("Swipes ${if (res.m.pairs) "\"Fix it's/its-like pairs by the sentence\"" else "\"Pick its or it's by the sentence\""} changed in ${res.m.id} (${res.changed.size}; first word, expected word, sentence):")
                 for (line in res.changed) appendLine("- $line")
             }
         }

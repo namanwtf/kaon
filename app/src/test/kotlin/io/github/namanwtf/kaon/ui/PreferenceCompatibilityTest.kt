@@ -1040,4 +1040,51 @@ class PreferenceCompatibilityTest {
         assertEquals(false, file.getBoolean("spell_accept_learned", true))
         file.edit().clear().commit()
     }
+
+    /** Keys new after 0.1.30 for the pairs by the sentence and the light grammar fixes (added, never changed later). */
+    private val context0130: Map<String, Any> = linkedMapOf(
+        "pairs_by_sentence" to true,
+        "light_grammar" to true,
+    )
+
+    @Test
+    fun thePairsAndGrammarKeysAreRegisteredWithTheirDefaultsAndAUsersChoiceIsKept() {
+        val file = context.getSharedPreferences(KaonPrefs.FILE_NAME, Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val registered = SettingsRegistry.entries.mapNotNull { it.prefKey }.toSet()
+        val older = listOf(v015, gestures017, emoji018, voice018, split019, learn019, personal019, themes019, spatial, habits,
+            splitGap, mix, editing014, comfort, hinglishVoice, nextWordData, swipe0113, swipe0122, shortcuts0113, translit0123,
+            topRow0124, apostrophes0124, floating0125, swipeApostrophes0125, swipe0126, beforeUnlock0125, swipe0127, its0128,
+            spell0129)
+        for (key in context0130.keys) {
+            assertTrue(key in KaonPrefs.Keys.ALL, "'$key' is missing from KaonPrefs.Keys.ALL")
+            assertTrue(key in registered, "'$key' has no control in the settings")
+            assertTrue(older.none { key in it }, "'$key' is also a key of an older feature")
+        }
+        assertEquals("pairs_by_sentence", KaonPrefs.Keys.PAIRS_BY_SENTENCE)
+        assertEquals("light_grammar", KaonPrefs.Keys.LIGHT_GRAMMAR)
+        assertEquals(context0130["pairs_by_sentence"], KaonPrefs.Defaults.PAIRS_BY_SENTENCE)
+        assertEquals(context0130["light_grammar"], KaonPrefs.Defaults.LIGHT_GRAMMAR)
+        val p = KaonPrefs.from(context)
+        assertEquals(true, p.pairsBySentence)
+        assertEquals(true, p.lightGrammar)
+        // the switches next to them keep their keys and defaults
+        assertEquals(its0128["its_by_sentence"], p.itsBySentence)
+        assertEquals(apostrophes0124["fix_apostrophes"], p.fixApostrophes)
+        assertEquals(spell0129["spell_accept_learned"], p.spellAcceptLearned)
+        // an update finds nothing to bring up to date for them
+        p.migrate()
+        assertTrue(!file.contains("pairs_by_sentence") && !file.contains("light_grammar"), "nothing is written for a user who never chose")
+        file.edit().putBoolean("pairs_by_sentence", false).putBoolean("light_grammar", false).commit()
+        val q = KaonPrefs.from(context)
+        q.migrate()
+        assertEquals(false, q.pairsBySentence, "the user's own choice is kept")
+        assertEquals(false, q.lightGrammar, "the user's own choice is kept")
+        assertEquals(true, q.itsBySentence, "and its/it's is its own switch")
+        q.pairsBySentence = true
+        q.lightGrammar = true
+        assertEquals(true, file.getBoolean("pairs_by_sentence", false))
+        assertEquals(true, file.getBoolean("light_grammar", false))
+        file.edit().clear().commit()
+    }
 }

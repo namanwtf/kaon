@@ -4,6 +4,8 @@
     <string name="ui_kw_careful_correct">careful, autocorrect, auto correct, correction, wrong fix, short words, names, languages, mixed languages, undo</string>
     <string name="ui_kw_fix_apostrophes">apostrophe, apostrophes, contraction, contractions, dont, don\'t, cant, can\'t, im, i\'m, its, it\'s, lets, let\'s, autocorrect, auto correct, hinglish</string>
     <string name="ui_kw_fix_apostrophes_swipe">swipe, swiped, swipe typing, swiped words, glide, glide typing, gesture typing, apostrophe</string>
+    <string name="ui_kw_pairs_by_sentence">were or we\'re, well or we\'ll, ill or i\'ll, hell or he\'ll, shell or she\'ll, id or i\'d, lose or loose, then or than, affect or effect, your or you\'re, their or there, pairs, confused words, word before, sentence context, by the sentence, apostrophe</string>
+    <string name="ui_kw_light_grammar">grammar, grammar check, a or an, an apple, article, doubled word, repeated word, the the, should of, could of, would of, should have, alot, a lot, capital i, lowercase i, grammar fixes</string>
     <string name="ui_kw_its_by_sentence">its or it\'s, its vs it\'s, possessive, possessive its, it is, grammar, by the sentence, word before, sentence context, wrong its, apostrophe</string>
     <string name="ui_kw_page_learned">dictionary, my words, remove word, forget word, delete word, learned, vocabulary, typo, wrong word, what kaon knows, names, places, email addresses, phone numbers, addresses, personal details, encrypted, privacy</string>
 </resources>

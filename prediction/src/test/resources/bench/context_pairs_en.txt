@@ -1,0 +1,360 @@
+# Hand-written sentences for "Fix it's/its-like pairs by the sentence" (ContextPairs) and the pairs a swipe or a typist mixes
+# up: each line is one sentence as it should be written, chat and prose. Written for Kaon (CC0 1.0) before any rule was
+# chosen, and never edited to fit one. The "tune" part may be looked at while choosing the rules; the "test" part is only
+# reported. ContextFixesBench also reads every English sentence of the repository's other corpora (see there).
+[tune]
+We were at the beach all day.
+you were right about the movie
+They were late again lol
+There were so many people at the mall
+Where were you last night?
+The kids were asleep by nine.
+if I were you I'd call her
+were you at work today
+My parents were happy with it.
+Those shoes were way too expensive
+We're almost there.
+we're going to be late
+I think we're lost lol
+ok we're here
+Hurry up, we're leaving!
+So we're meeting at six?
+I hope we're still on for tonight
+we're out of milk again
+Now we're talking.
+Guess we're doing this
+Well, that was fun.
+She sings really well.
+I don't feel well today
+Get well soon!
+well I guess so
+The party went well.
+You did so well
+He knows me well.
+oh well, next time
+As well as the cake we got ice cream.
+We'll see.
+we'll be there at 8
+Don't worry, we'll figure it out.
+I think we'll make it
+ok we'll talk later
+Maybe we'll go next week.
+If it rains we'll stay home.
+we'll miss you
+Hopefully we'll win tomorrow.
+so we'll meet at the station
+She was ill for a week.
+I feel ill after that meal
+He fell ill last winter.
+My dad is ill so I'm staying home.
+The ill effects of smoking are well known.
+I'll call you later
+ok I'll be there
+I'll do it tomorrow.
+I think I'll stay home
+Don't worry, I'll fix it.
+Maybe I'll come too
+I'll send you the photos.
+yeah I'll ask him
+If you want I'll drive.
+lol I'll try
+What the hell was that?
+hell yeah
+It was hell at work today
+Go to hell.
+The traffic was hell this morning.
+He'll be here soon.
+I think he'll like it
+Don't worry, he'll call you.
+hopefully he'll win
+If you ask him he'll help.
+I found a shell on the beach.
+The egg shell cracked.
+She came out of her shell.
+The turtle hid in its shell.
+Run the shell script again.
+She'll be here at six.
+I think she'll love it
+Don't worry, she'll be fine.
+maybe she'll call back
+If you ask nicely she'll say yes.
+What's your user id?
+Send me your email id.
+I lost my id card.
+The id number is on the back.
+Enter your login id here.
+I'd love to come!
+I'd rather stay home tonight
+If I were you I'd go.
+I think I'd like that
+I'd say yes.
+Is this your phone?
+your mom called
+Thanks for your help!
+What's your name?
+Bring your charger.
+I love your new haircut
+Did you finish your homework?
+Wash your hands.
+Is your car fixed yet?
+Say hi to your sister
+You're welcome!
+you're so funny
+I think you're right.
+you're the best
+If you're hungry there's pizza.
+You're going to love it.
+you're late again
+Let me know when you're home.
+lol you're crazy
+You're not alone.
+They lost their keys again.
+Their house is huge.
+the kids love their new school
+They sold their car.
+We went to their wedding.
+There is a problem.
+I'll be there in five
+Is anyone there?
+There are two cars outside.
+put it over there
+They're coming tonight.
+I think they're lost
+they're so cute
+If they're late we'll leave.
+They're not home yet.
+See you then!
+We had dinner and then watched a movie.
+If you're tired then go to bed.
+ok then
+Back then we had no phones.
+She is taller than me.
+This is better than the last one.
+more than ten people came
+I'd rather walk than drive.
+It took longer than I thought.
+I want to go home.
+give it to me
+We went to the park.
+Nice to meet you!
+I need to sleep
+Me too!
+That's too bad.
+It's too hot today
+I love you too
+Can I come too?
+Don't lose your keys.
+I always lose at this game
+We can't lose this match.
+You have nothing to lose.
+My tooth is loose.
+This shirt is too loose.
+The dog got loose again
+There's a loose wire somewhere.
+Will this affect my grade?
+The weather can affect your mood.
+It doesn't affect me.
+The medicine had no effect.
+What's the effect of sugar on teeth?
+The new rules take effect today.
+I won't tell anyone.
+He can't come tonight.
+[test]
+You were so funny last night
+they were already gone when we got there
+There were no seats left
+We were going to call you
+The tickets were sold out in an hour.
+were they nice to you
+What were you thinking?
+His jokes were terrible lol
+All of us were tired.
+The roads were icy this morning.
+we're on our way
+I think we're good now
+If we're late, start without us.
+lol we're so dumb
+We're having pizza tonight.
+yeah we're fine
+because we're friends
+I know we're busy but call me
+omg we're famous
+When we're done we can eat.
+well that's weird
+It works pretty well.
+hope you're doing well
+She speaks French well.
+Well done!
+I didn't sleep well last night
+They played very well.
+well maybe tomorrow then
+It's well worth the money.
+We know each other well.
+we'll call you when we land
+I guess we'll find out
+We'll be fine.
+Then we'll go home.
+maybe we'll get lucky
+lol we'll see about that
+I promise we'll be quiet
+We'll need more chairs.
+When we get there we'll text you
+I'm sure we'll find it.
+I got ill on the trip
+she's been ill all week
+He became seriously ill in May.
+I felt ill this morning
+They were ill with the flu.
+I'll text you when I'm home
+I'll be right back.
+sure I'll bring snacks
+I guess I'll wait
+Then I'll see you Monday.
+I'll let you know
+Fine, I'll go.
+I promise I'll be on time
+I'll have the pasta please.
+When I'm done I'll call you.
+what the hell lol
+hell no
+That exam was hell.
+I had a hell of a day
+It's hot as hell outside.
+he'll be fine
+I'm sure he'll understand.
+maybe he'll come later
+I hope he'll say yes
+He'll love the present.
+Look at this shell I found
+The shell was empty.
+He finally came out of his shell
+Put the shell on the shelf.
+I cracked the shell open.
+she'll be late again lol
+I hope she'll come
+I'm sure she'll understand.
+She'll text you later.
+ok she'll meet us there
+my id expired last month
+Can you check the order id?
+Bring your id to the club
+the caller id said unknown
+Type the id in the box.
+I'd be happy to help.
+honestly I'd skip it
+I'd like a coffee please
+I knew I'd forget
+yeah I'd do that
+where's your car
+I like your idea.
+Is that your dog?
+Text me your address.
+your shoes are by the door
+How was your day?
+Mind your own business.
+Put your coat on, it's cold.
+I got your message.
+What's your plan for tomorrow?
+you're welcome
+I hope you're ok
+You're right, sorry.
+you're kidding me
+If you're free, call me.
+Are you sure you're fine?
+You're such a good friend.
+you're gonna be late
+I know you're busy.
+You're always on time.
+they forgot their tickets
+Their dog is so cute.
+I met their parents yesterday.
+The team won their last game.
+they did their best
+There was a lot of traffic.
+I'm almost there
+Are there any snacks left?
+Look over there!
+there's no way
+they're here!
+I hope they're ok
+They're going to the beach.
+lol they're crazy
+Tell me when they're ready.
+I'll shower and then call you
+What happened then?
+Fine then, do it your way.
+then we went home
+Since then I haven't seen him.
+he's older than you
+It's cheaper than the other shop.
+less than an hour left
+Better late than never.
+I like tea more than coffee.
+talk to you later
+I have to work tomorrow
+She walked to school.
+Do you want to come?
+From Monday to Friday.
+you too!
+This is way too expensive.
+I'm too tired lol
+She was there too.
+Don't stay up too late.
+I don't want to lose you
+did we lose again
+Try not to lose the ticket.
+I'm going to lose my mind
+the screw is loose
+Wear something loose and comfy.
+One of the wheels came loose.
+her hair was loose
+how does it affect us
+Stress can affect your sleep.
+This won't affect the price.
+the side effects are bad
+It had a big effect on me.
+Special effects were amazing.
+it won't start again
+I can't find my keys
+# Added after the review of the first version (2026-12-12): sentences written correctly that it changed, or that the spell
+# checker marked; every pair word here must stay as written. Reported on their own, not part of tune or test.
+[review]
+tell her I'll call
+I told her she'll love it
+I told her I'd come
+the email I'd sent was lost
+the order I'd placed never came
+the ticket I'd booked was refunded
+It made her lose weight.
+I kinda lose track of time
+Look I'll do it
+it seems I'll have to wait
+I feel I'll regret it
+all I know is I'll be there
+the thing is he'll never listen
+I have a feeling we'll win
+once it's done we'll go
+because well idk
+don't think ill of me
+do you think hell exists
+I know shell scripting
+if shell fails try again
+if id is null return
+the screw came loose
+he played well today
+she was ill all week
+what the hell
+my user id is here
+a lose-lose situation
+# Added after the second review (2026-12-12), the same way:
+it's definitely well worth it
+it's probably well worth the money
+the method is now well known
+the brand is now well established
+if well maintained it lasts for years
+when well rested I work much better
+so hell yeah
+it was probably hell
+and then hell broke loose
+my laces are always loose
+I mean were you even there?

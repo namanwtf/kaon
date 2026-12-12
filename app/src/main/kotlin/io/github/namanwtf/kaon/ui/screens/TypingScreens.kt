@@ -84,6 +84,11 @@ fun TypingScreen(model: PrefsModel, onOpenOwnWords: () -> Unit = {}, onBack: () 
             // "its" or "it's" by the word before: for swiped and typed words alike, so it needs neither switch above
             PrefSwitchRow(model, R.string.ui_its_by_sentence, KaonPrefs::itsBySentence, summary = R.string.ui_its_by_sentence_summary)
             RowDivider()
+            // the other pairs and the light grammar: typed and swiped words and the spell checker alike, so never dimmed
+            PrefSwitchRow(model, R.string.ui_pairs_by_sentence, KaonPrefs::pairsBySentence, summary = R.string.ui_pairs_by_sentence_summary)
+            RowDivider()
+            PrefSwitchRow(model, R.string.ui_light_grammar, KaonPrefs::lightGrammar, summary = R.string.ui_light_grammar_summary)
+            RowDivider()
             PrefSwitchRow(model, R.string.ui_suggestions, KaonPrefs::suggestions, summary = R.string.ui_suggestions_summary)
             RowDivider()
             PrefSwitchRow(model, R.string.ui_next_word_data, KaonPrefs::nextWordLanguageData, summary = R.string.ui_next_word_data_summary, enabled = model.read { suggestions })

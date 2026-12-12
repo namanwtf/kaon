@@ -690,5 +690,49 @@ broken "it's" would show: none. What is left: 24 of the test split's "its" start
 "near" (left alone for chat), a word without pairs ("decapitates", "outgrown") or a conjunction ("and its", "but its").
 
 The other twins a stroke cannot tell apart ("were" / "we're", "well" / "we'll", "ill" / "I'll", "hell" / "he'll", "shell" /
-"she'll", "id" / "I'd", "wed" / "we'd") were not added: people's strokes hold one or two of each, with the apostrophes taken
-out, and the repository's text a handful, so no gain can be measured; the decoder's order and the bar stay as they were.
+"she'll", "id" / "I'd", "wed" / "we'd") were not added then: people's strokes hold one or two of each, with the apostrophes
+taken out, and the repository's text a handful, so no gain could be measured there. They came after 0.1.30, measured on
+hand-written sentences instead (next section); "wed" / "we'd" is still left alone.
+
+## Pairs by the sentence (after 0.1.30)
+
+"Fix it's/its-like pairs by the sentence" (`pairs_by_sentence`, Settings, Typing, under "Pick its or it's by the sentence"; on
+by default) does for were/we're, well/we'll, ill/I'll, hell/he'll, shell/she'll, id/I'd and lose/loose (one key for the
+doubled letter, so a stroke cannot tell them apart either) what the rule above does for its/it's: where the decoder's best
+word is one of a pair, the other is among its words and the word right before asks for the other (`ContextPairs`, prediction
+module, word lists in docs/AUTOCORRECT.md, "Pairs by the sentence"), the other goes first, with the decoder's word next on the
+bar (`InputLogic.onSwipeWords` through `SuggestionProvider.swipePairs`, after the "its" rule). Never after a comma, at the start
+of a sentence, after an interjection of chat ("ok", "lol", "oh", "hey") or in a language other than English. then/than and
+affect/effect are for typed words only: their strokes differ.
+
+People's strokes cannot show the gain: the FUTO sentences have their apostrophes taken out and almost no "we're" or "loose"
+(`RealTraceBench`, "now" against 0.1.30, phone letter area, bundled model, with the context; measured before the review below):
+
+| split | swipes | top-1 with context, 0.1.30 / now | changed | decode p95 |
+|---|---|---|---|---|
+| validation (tuning) | 16 653 | 89.9 / 89.9 % | 1, wrong either way ("member I'd" to "member id", meant "of") | 2.70 / 2.70 ms |
+| test (reported) | 16 719 | 89.7 / 89.7 % | 0 | 2.39 / 2.40 ms |
+
+So the gain is measured on synthetic strokes (`PairsSwipeBench`: every pair word of the sentences swiped at two noise levels,
+five draws each, after the sentence before it; the bundled model, the sentence context and the "its" rule as shipped, with the
+pairs rule off and on) of the evaluation sentences written before the lists (`prediction/src/test/resources/bench/
+context_pairs_en.txt`) and of the repository's English corpora:
+
+| set | swipes of pair words | top-1, 0.1.30 / now | fixed / broken |
+|---|---|---|---|
+| hand-written, tune | 1 160 | 54.1 / 64.9 % | 125 / 0 |
+| hand-written, test | 1 150 | 58.3 / 70.6 % | 141 / 0 |
+| right sentences added after the reviews | 410 | 65.9 / 64.9 % | 16 / 20 |
+| repository corpora | 2 680 | 87.5 / 87.5 % | 0 / 0 |
+
+The fixed swipes are "I think we're", "maybe we'll", "I hope he'll", "is loose" and the like. Before the review the rule also
+asked for well, ill, hell, shell and id plain ("was ill", "your id": 71.5 %, 76.5 % and 88.6 %), and so turned right
+contractions into words ("tell her I'll call" to "ill"); now those five only go from the word to the contraction. The broken
+swipes of the review set are "do you think hell exists" and "a lose-lose situation", where only the word after tells (the
+spell checker, which sees it, leaves both alone). The FUTO change above ("member id") was such a plain word: it cannot happen
+now (not re-run). A swipe put in by the rule is remembered as a fix: swapped back on the strip, the word is not learned and
+the swap is remembered as an undone fix, so that word is not replaced again; with *Mix languages* the rule acts only where
+English is the likeliest language of the sentence. Off, the
+keyboard is exactly 0.1.30: `PairsOffGoldenTest` compares the text, the bar and what is learned after each of 2116 steps of
+typed and swiped sentences (careful auto-correct, the "its" rule off, several languages at once included) with what the code
+of tag v0.1.30 gave.

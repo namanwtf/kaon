@@ -1,0 +1,112 @@
+# Hand-written sentences for "Light grammar fixes" (LightGrammar), written for Kaon (CC0 1.0) before any rule was chosen and
+# never edited to fit one. "wrong => right" is a mistake and the sentence it should be (a fix is counted when the rule
+# turns the first into the second, a miss otherwise); a line without "=>" is right as it stands, and any change to it
+# counts as broken. The "tune" part may be looked at while choosing the rules; the "test" part is only reported.
+# ContextFixesBench also checks that no sentence of the repository's other English corpora is changed.
+[tune]
+I ate a apple. => I ate an apple.
+She is a amazing cook. => She is an amazing cook.
+It was an great day. => It was a great day.
+We waited a hour. => We waited an hour.
+I have a idea => I have an idea
+There's a error in the code. => There's an error in the code.
+lol what a idiot => lol what an idiot
+That's an university. => That's a university.
+I need an new phone => I need a new phone
+She's a honest person. => She's an honest person.
+I went to the the store. => I went to the store.
+Can you you help me? => Can you help me?
+I want to to go home => I want to go home
+It's in the the car => It's in the car
+I should of known. => I should have known.
+You could of told me! => You could have told me!
+We would of won if he played. => We would have won if he played.
+i think so => I think so
+can i come too => can I come too
+i'm on my way => I'm on my way
+Thanks alot! => Thanks a lot!
+I like it alot => I like it a lot
+I waited for an hour.
+She goes to a university in Leeds.
+It was a one-time thing.
+He is an honest man.
+I need a USB cable.
+She works for an NGO.
+It's a European car.
+I bought an umbrella.
+It was a useful tip.
+He drives an SUV.
+Send me a URL.
+I had had enough.
+bye bye
+no no no
+It was very very good.
+ha ha
+I could of course ask him.
+Is it a yes or a no?
+That was a once in a lifetime trip.
+He is an heir to the throne.
+[test]
+He gave me an banana. => He gave me a banana.
+What a interesting story. => What an interesting story.
+it's a easy fix => it's an easy fix
+I need a umbrella => I need an umbrella
+She has an car now. => She has a car now.
+I got a email from him => I got an email from him
+we stayed for a hour => we stayed for an hour
+I want a orange => I want an orange
+he is a old friend => he is an old friend
+It's an big problem. => It's a big problem.
+Did you see the the news? => Did you see the news?
+I put it on on the table. => I put it on the table.
+We went to a a party. => We went to a party.
+the end of of the day => the end of the day
+You should of called me. => You should have called me.
+I must of left it at home. => I must have left it at home.
+they might of gone => they might have gone
+we could of been friends => we could have been friends
+i love it => I love it
+yes i know => yes I know
+i'll call you => I'll call you
+i've been busy => I've been busy
+That helps alot. => That helps a lot.
+we laughed alot => we laughed a lot
+An hour later we left.
+It was a unique idea.
+She wore a uniform.
+I took an X-ray of it.
+He's a user of the app.
+We drove a yellow car.
+An apple a day.
+I saw a UFO.
+He is an FBI agent.
+I had an MRI scan.
+It was a historic day.
+It took an hour and a half.
+Knock knock.
+I'm so so tired.
+Really really nice.
+What it is is a mess.
+We could of course wait.
+I gave a eulogy at the funeral.
+A one way ticket please.
+For i in range of ten.
+# Added after the review of the first version (2026-12-12): right sentences that were changed or marked; none may change.
+# Reported on their own, not part of tune or test.
+[review]
+Do you want me to?
+I told you to.
+I'll do it if you want me to.
+their so-called experts
+your so-called friend
+bring your A-game
+a lose-lose situation
+their really cute dog
+your really old phone
+turn it on on Monday
+plug it in in the kitchen
+paste a url here
+a uk number
+a ufo sighting
+an MRI scan and a mri
+Me too!
