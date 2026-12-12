@@ -40,7 +40,7 @@ translated (`Hinglish` in `:translate`). English loanwords suffer ("wait" become
 **Speed and memory (measured on this computer, estimated for a phone).** The engine ran here on an x86_64 server core
 (Xeon 2.1 GHz, AVX-512, one thread): loading en-hi and translating one short sentence took 0.19 s; 50 sentences of 8–12
 words in one call took 0.13 s more (about 3 ms a sentence); the process peaked at 119 MB with Firefox's 128 MB workspace.
-The phone figures of "Performance" below come from the host library through JNI (one sentence per call, as the keyboard
+The figures of "Performance" below come from the host library through JNI (one sentence per call, as the keyboard
 calls it) and an assumed factor for a mid-range phone; no phone or ARM emulator was available here.
 
 ## Where the models come from
@@ -54,8 +54,12 @@ github.com redirects to its download hosts: the same hosts as the updater, no ne
 (gzip compressed, as Mozilla publishes them); MPL-2.0 allows the redistribution, and the release carries Mozilla's licence
 text and a note of where each file comes from. **Creating the release is the owner's step**:
 `tools/translate/make_catalog.py --stage DIR` downloads the chosen models from Mozilla's registry, checks them against the
-registry's hashes and writes the catalog with the pins; `tools/translate/publish_models.sh DIR` prints (and with `--run`
-runs) the `gh release create` command. Until the release exists, Download fails with an HTTP error and nothing else changes.
+registry's hashes and writes the catalog with the pins (already done: the catalog is committed).
+`tools/translate/publish_models.sh [--dest DIR]` fetches the 66 files of the catalog (458 MB) from Mozilla's bucket, checks
+each against its pin, its size and its unpacked size, adds Mozilla's licence and a note, and prints the `gh release create
+translate-models-1 --prerelease --latest=false ...` command; with `--run` it creates the release itself (refusing when it
+exists) and checks every published file against its pin again. **Until the release exists, Download fails with HTTP 404**
+("the download stopped") and nothing else changes.
 
 **Checked against pins in the app.** The catalog, `translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv`,
 is compiled into the app: for every file its name, its SHA-256 and its size. The download reuses the updater's
@@ -74,9 +78,10 @@ Android's backup leaves it out. Settings, Translation shows each language's size
   the service then closes the models and the process ends, so the 40–120 MB the engine needs is given back. A native crash,
   an out-of-memory kill or Marian's own error handlers (it installs signal handlers) stay in that process: the keyboard only
   sees the service go away and says so on the bar. The text goes to it over Binder, inside the app, and nothing is kept.
-- **The button.** A Translate button joins the toolbar (at its end) once at least one language is on the phone and the
-  *Translate button* switch is on (it is on by default, and off is exactly 0.1.30's toolbar). It is never in password,
-  email or web address fields, or where the toolbar is not shown.
+- **The button.** A Translate button joins the toolbar (at its end, after the user's own buttons, in the classic toolbar too)
+  once at least one language is on the phone and the *Translate button* switch is on (it is on by default, and off is
+  exactly 0.1.30's toolbar). It is on the toolbar, so it shows where the toolbar does: with *Show toolbar button* on, in plain
+  text fields (never in password, email, web address, number or phone fields).
 - **The bar** (above the strip): the two languages (tap to change, ⇄ to swap), **Translate** (the field's text, or the
   selection), **As I type** (translates the field's text again after each pause of 0.6 s), the translation, and **Replace**,
   which puts the translation in place of what was translated, through the field's InputConnection, as one edit that Undo
@@ -86,9 +91,59 @@ Android's backup leaves it out. Settings, Translation shows each language's size
   offered (the models are in credential-encrypted storage).
 - **Nothing is learned.** The translation is written with the editing path the toolbar's tools use, which never shows text
   to the prediction engine: no word of a translation is learned, and the text that was translated is not learned again.
+  The next word typed after it is learned as a word, but not as a pair with the translation's last word (`learnedPrevious`
+  in `InputLogic`, at all five places that learn a pair). The field's text is read only through its InputConnection (the
+  selection, or at most 2001 characters either side of the caret), only on Translate or, with *As I type*, after a pause.
+- **Only the newest request counts.** Each request has an id; the service skips a request when a newer one is already
+  queued and the keyboard ignores an answer that is not for the newest one. Replace checks that the field still holds the
+  text that was translated, and otherwise says "The text changed".
+- **The bar closes** when another field starts, the keyboard hides, or the field becomes one where translation is off (a
+  language deleted in Settings counts from the next field on). The connection to the service is dropped when the keyboard hides.
 - **Phones.** 64-bit ARM (arm64-v8a) and x86_64, Android 9 and later (Marian's file code needs `iconv` and `glob`, which
   Android has from 9). On a 32-bit phone or Android 8 Settings, Translation says it is not available, and nothing else
   changes.
+
+## Performance
+
+Measured with the real engine through the same JNI library (built for this computer by `tools/translate/build_host_engine.sh`)
+and the real en-hi model, in the JVM test `BergamotEngineTest` (one thread, Firefox's options, a 64 MB workspace), on an
+x86_64 server core (Xeon 2.1 GHz):
+
+| | Measured here | Expected on a mid-range phone (estimate, 2–4× slower) |
+|---|---|---|
+| First translation (loading the model and one sentence) | 149–155 ms | 0.3–0.6 s |
+| One sentence, per call | median 8.3 ms, at most 13 ms | 20–50 ms |
+| A paragraph of 10 sentences, one call | 30 ms | 60–120 ms |
+| Memory of the engine with one direction open | about 92 MB (the process: 105 MB before, 197 MB after) | about the same; in the `:translate` process, never the keyboard's |
+| Peak of the test process (JVM included) | 214 MB | |
+
+The keyboard's own process does not grow: it holds only the bar and a Binder connection. The engine process is started on
+the first Translate, keeps at most two models (a pair through English needs two) and ends a minute after the last
+translation. No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
+measurement.
+
+**Sizes.** The engine adds 7.9 MB to the arm64-v8a APK (stripped `libkaontranslate.so`, no network imports, 16 KB aligned)
+and about as much on x86_64; nothing on armeabi-v7a. A language is 29 MB to download for Hindi (42 MB on the phone) and
+about 47–50 MB (68–72 MB) for the base-memory languages.
+
+## Settings
+
+| Key | Default | Where | What |
+|---|---|---|---|
+| `translate_button` | on | Settings, Translation, *Translate button* | The Translate button on the toolbar once a language is on the phone. Off, or with no language: exactly the toolbar of 0.1.30 (`TranslateToolbarTest.offIsExactlyTheToolbarOf0130`) |
+
+The languages themselves are not settings: they are the files in `no_backup/translate/`, listed with their sizes in Settings,
+Translation, each with Download (after a confirmation with the sizes), Cancel while it downloads, and Delete.
+
+## Limits
+
+- The release `translate-models-1` does not exist yet: the owner creates it with `tools/translate/publish_models.sh --run`.
+  Until then Download fails with HTTP 404 and nothing else changes.
+- The phone numbers above are estimates from a server core, not measurements on a phone.
+- Hinglish is transliterated word by word first; English words inside Hinglish are sometimes transliterated too.
+- 2000 characters per translation; longer text must be selected in parts.
+- Not on 32-bit phones or before Android 9; not before the first unlock after a restart.
+- *As I type* translates the whole field again after each pause (the field's text at most 2000 characters).
 
 ## Code
 

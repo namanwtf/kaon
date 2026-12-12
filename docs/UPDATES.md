@@ -36,6 +36,7 @@ trusts only the system certificate authorities):
 | Download | `GET` of `SHA256SUMS.txt` and of `kaon-<version>-<abi>.apk` from the release | `github.com`, which redirects to `release-assets.githubusercontent.com` or `objects.githubusercontent.com` |
 | Download add-on, Update add-on (Voice typing) | the same release request, then `GET` of `SHA256SUMS.txt` and of `kaon-voice-<version>-<abi>.apk` | the same hosts |
 | Download speech model (voice typing's setup, or Settings, Voice typing), once | `GET` of `ggml-base-q5_1.bin` and `ggml-silero-v6.2.0.bin` from the fixed release `voice-models-1` (no request for the release itself); a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
+| Download a language (Settings, Translation), on a tap after a confirmation | `GET` of that language's model files (six: model, vocabulary and shortlist for each direction with English, gzip) from the fixed release `translate-models-1`; a `Range` header when an interrupted download continues | `github.com`, which redirects to the same download hosts |
 
 Every request carries `User-Agent: Kaon-Updater`, an `Accept` header and `Accept-Encoding: identity`. No cookies (none
 are stored or sent), no account, no token, no device or install identifier, no version of Kaon, no locale, no list of
@@ -48,6 +49,10 @@ Not sent, ever: anything you type or say, your learned words, your settings, whi
 The speech model's files are accepted only when their SHA-256 matches the pin compiled into the app from
 `tools/voice/models.sha256` (see [VOICE.md](VOICE.md), "Built in"); the release `voice-models-1` is a pre-release that is never
 marked latest, so the check above (`/releases/latest`) never sees it.
+
+The translation models are accepted the same way, against the SHA-256 of the catalog compiled into the app
+(`translate/src/main/resources/io/github/namanwtf/kaon/translate/models.tsv`, see [TRANSLATE.md](TRANSLATE.md)); then they are
+unpacked (gzip, with a size limit). `translate-models-1` is a pre-release that is never marked latest too.
 
 ## How the download is checked
 
