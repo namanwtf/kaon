@@ -321,4 +321,19 @@ class SettingsRegistryTest {
         val prop: kotlin.reflect.KProperty1<KaonPrefs, Boolean> = KaonPrefs::haptics
         assertEquals("a", io.github.namanwtf.kaon.ui.state.SettingEntry.Reveal("a", prop).parentId)
     }
+
+    @Test
+    fun theTranslateButtonIsOnTheTranslationScreenAndSaysOffIsTheOldToolbar() {
+        val e = assertNotNull(SettingsRegistry.byId("translation.button"), "the Translate button switch has no registry line")
+        assertEquals(SettingEntry.Kind.SETTING, e.kind)
+        assertEquals(Route.TRANSLATION, e.route)
+        assertEquals(KaonPrefs.Keys.TRANSLATE_BUTTON, e.prefKey)
+        assertEquals("Translate button", context.getString(e.title))
+        val summary = context.getString(assertNotNull(e.summary))
+        assertTrue("password" in summary && "incognito" in summary, "the help says where it never is: $summary")
+        assertTrue("0.1.30" in summary, "and what off means: $summary")
+        assertEquals(null, e.revealedBy)
+        assertNotNull(SettingsRegistry.byId("page.translation"))
+        assertEquals(Route.TRANSLATION, SettingsRegistry.byId("translation.languages")?.route)
+    }
 }

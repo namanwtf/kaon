@@ -1,0 +1,69 @@
+package io.github.namanwtf.kaon.ui.state
+
+import io.github.namanwtf.kaon.updater.UpdateError
+
+/** Where one translation language (both directions with English) is: not on the phone, downloading, on it, or what went wrong. */
+sealed interface LanguageModelState {
+    data object Missing : LanguageModelState
+
+    /** Downloading: bytes so far of about [total]. */
+    data class Downloading(val done: Long, val total: Long) : LanguageModelState {
+        val percent: Int get() = if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
+    }
+
+    /** On the phone and verified; [bytes] is the room it takes. */
+    data class Ready(val bytes: Long) : LanguageModelState
+
+    /** The last download stopped: [error] says why (what was downloaded is kept, so Download again continues it). */
+    data class Failed(val error: UpdateError) : LanguageModelState
+}
+
+/** A row of Settings, Translation: the language, what it costs, and where it is. */
+data class TranslationLanguage(
+    val code: String,
+    val downloadBytes: Long,
+    val diskBytes: Long,
+    val state: LanguageModelState,
+)
+
+/**
+ * What Settings, Translation needs from the model downloads (docs/TRANSLATE.md). Everything happens on a tap; nothing here
+ * runs in the keyboard service, which only looks which languages are on the phone.
+ */
+interface TranslationHost {
+    /** This phone can run the engine (Android 9 or later, 64-bit ARM or x86-64). */
+    val supported: Boolean
+
+    /** Every language of the catalog, in its order. Backed by Compose state. */
+    val languages: List<TranslationLanguage>
+
+    /** A download is under way (one at a time). */
+    val busy: Boolean get() = languages.any { it.state is LanguageModelState.Downloading }
+
+    /** Downloads both directions of [code] from Kaon's GitHub release, verified against the pins in the app. */
+    fun download(code: String)
+
+    /** Stops the running download and deletes what it had downloaded. */
+    fun cancel()
+
+    /** Deletes [code] from the phone. */
+    fun remove(code: String)
+
+    /** Clears an error. */
+    fun dismiss(code: String)
+
+    /** Looks at the files again (when the screen comes back). */
+    fun refresh()
+}
+
+/** A stand-in for previews and tests: nothing on the phone, nothing happens. */
+object NoTranslation : TranslationHost {
+    override val supported: Boolean = true
+    override val languages: List<TranslationLanguage> =
+        io.github.namanwtf.kaon.translate.ModelCatalog.BUILT_IN.languages.map { TranslationLanguage(it.code, it.downloadBytes, it.diskBytes, LanguageModelState.Missing) }
+    override fun download(code: String) {}
+    override fun cancel() {}
+    override fun remove(code: String) {}
+    override fun dismiss(code: String) {}
+    override fun refresh() {}
+}

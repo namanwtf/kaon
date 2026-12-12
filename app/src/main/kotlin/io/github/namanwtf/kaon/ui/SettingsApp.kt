@@ -1,5 +1,8 @@
 package io.github.namanwtf.kaon.ui
 
+import io.github.namanwtf.kaon.ui.state.NoTranslation
+import io.github.namanwtf.kaon.ui.state.TranslationHost
+import io.github.namanwtf.kaon.ui.screens.TranslationScreen
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
@@ -114,6 +117,8 @@ fun SettingsApp(
     stats: TypingStats = TypingStats.UNATTACHED,
     /** Voice typing built into the keyboard (the app passes it); null: Voice typing is the add-on's screen, as in 0.1.6. */
     builtInVoice: BuiltInVoice? = null,
+    /** Settings, Translation's downloads, made when that screen first opens (the app passes the real one). */
+    translation: () -> TranslationHost = { NoTranslation },
 ) {
     val model = rememberPrefsModel(prefs)
     val resetScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -207,6 +212,7 @@ fun SettingsApp(
                         model, imeStatus, voiceState, voiceInstallUrl != null, versionName,
                         updateVersion = (updates.state as? UpdateState.Available)?.offer?.release?.version?.toString(),
                         voiceModelReady = builtInVoice?.let { it.speech.state is SpeechModelState.Ready },
+                        translationLanguages = remember(nav) { io.github.namanwtf.kaon.translation.TranslationModels.installedLanguages(context).size },
                     ) { nav = nav.push(it) }
                     Route.ONBOARDING -> OnboardingScreen(
                         state = onboarding,
@@ -258,6 +264,7 @@ fun SettingsApp(
                         onBack = { nav = nav.pop() },
                     )
                     Route.LICENCES -> LicencesScreen(platform::openUrl) { nav = nav.pop() }
+                    Route.TRANSLATION -> TranslationScreen(model, remember(translation) { translation() }) { nav = nav.pop() }
                 }
             }
         }

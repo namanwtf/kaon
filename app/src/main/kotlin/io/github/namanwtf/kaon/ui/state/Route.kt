@@ -20,7 +20,8 @@ enum class Route(val id: String) {
     BACKGROUND("background"),
     SEARCH("search"),
     THEMES("themes"),
-    OWN_WORDS("own_words");
+    OWN_WORDS("own_words"),
+    TRANSLATION("translation");
 
     companion object {
         fun fromId(id: String): Route? = entries.firstOrNull { it.id == id }

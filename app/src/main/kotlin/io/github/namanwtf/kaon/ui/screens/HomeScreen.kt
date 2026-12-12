@@ -31,6 +31,8 @@ fun HomeScreen(
     updateVersion: String? = null,
     /** Voice typing built in: whether its speech model is on the phone (null: the add-on's summary, as before). */
     voiceModelReady: Boolean? = null,
+    /** How many translation languages are on the phone (0: none yet, the row says how to start). */
+    translationLanguages: Int = 0,
     onNavigate: (Route) -> Unit,
 ) {
     SettingsScaffold(
@@ -76,6 +78,12 @@ fun HomeScreen(
             stringResource(R.string.ui_nav_voice),
             stringResource(voiceSummary(voiceModelReady, voice, voiceInstallable, model.read { voiceUseAddon })),
             { onNavigate(Route.VOICE) },
+        )
+        NavRow(
+            Glyph.GLOBE,
+            stringResource(R.string.ui_nav_translate),
+            if (translationLanguages > 0) stringResource(R.string.ui_nav_translate_ready, translationLanguages) else stringResource(R.string.ui_nav_translate_summary),
+            { onNavigate(Route.TRANSLATION) },
         )
         NavRow(Glyph.SHIELD, stringResource(R.string.ui_nav_privacy), stringResource(R.string.ui_nav_privacy_summary), { onNavigate(Route.PRIVACY) })
         NavRow(Glyph.STATS, stringResource(R.string.ui_nav_stats), stringResource(R.string.ui_nav_stats_summary), { onNavigate(Route.STATS) })

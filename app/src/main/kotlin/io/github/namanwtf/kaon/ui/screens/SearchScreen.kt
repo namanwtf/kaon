@@ -213,6 +213,7 @@ private fun screenTitle(item: SearchItem): Int = when (item.route) {
     Route.STATS -> R.string.ui_stats_title
     Route.LEARNED_WORDS -> R.string.ui_learned_title
     Route.OWN_WORDS -> R.string.ui_own_title
+    Route.TRANSLATION -> R.string.ui_translate_title
     Route.UPDATES -> R.string.ui_upd_title
     Route.ABOUT -> R.string.ui_about_title
     Route.LICENCES -> R.string.ui_licences_title
