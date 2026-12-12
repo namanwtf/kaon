@@ -46,10 +46,31 @@ class AddedLanguageLayoutsTest {
         "is_qwerty" to "abcdefghijklmnopqrstuvwxyzáðéíóöúýþæ",
         "uk_jcuken" to "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя",
         "bg_bds" to "абвгдежзийклмнопрстуфхцчшщъьюя",
+        // after 0.1.30
+        "vi_qwerty" to "abcdđefghijklmnopqrstuvwxyzàáâãèéêìíòóôõùúýăĩũơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ",
+        "hr_qwertz" to "abcčćdđefghijklmnoprsštuvzžqwxy",
+        "bs_qwertz" to "abcčćdđefghijklmnoprsštuvzžqwxy",
+        "sr_latn_qwertz" to "abcčćdđefghijklmnoprsštuvzžqwxy",
+        "sr_cyrillic" to "абвгдђежзијклљмнњопрстћуфхцчџш",
+        "az_qwerty" to "abcçdeəfgğhxıijkqlmnoöprsştuüvyz",
+        "uz_qwerty" to "abcdefghijklmnopqrstuvxyz",
+        "sw_qwerty" to "abcdefghijklmnopqrstuvwxyz",
+        "eu_qwerty" to "abcdefghijklmnñopqrstuvwxyz",
+        "gl_qwerty" to "abcdefghijklmnñopqrstuvwxyzáéíóúü",
+        "cy_qwerty" to "abcdefghijklmnopqrstuvwxyzâêîôûŵŷáéíóúẃýàèìòùẁỳäëïöüẅÿ",
     )
 
     /** Languages whose layouts are not reviewed by a native speaker. */
-    private val experimental = setOf("is_qwerty", "bg_bds")
+    private val experimental = setOf(
+        "is_qwerty", "bg_bds", "vi_qwerty", "hr_qwertz", "bs_qwertz", "sr_latn_qwertz", "sr_cyrillic", "az_qwerty", "uz_qwerty",
+        "sw_qwerty", "eu_qwerty", "gl_qwerty", "cy_qwerty",
+    )
+
+    /**
+     * The dictionaries of fewer than 20 000 words: Vietnamese writes one syllable per word (wordfreq's list has 10 000), and
+     * the Common Voice sentences of Swahili, Basque and Welsh give 16 000-19 000.
+     */
+    private val smallDictionaries = mapOf("vi_qwerty" to 10_000, "sw_qwerty" to 15_000, "eu_qwerty" to 15_000, "cy_qwerty" to 15_000)
 
     private val ids = alphabets.keys.toList()
 
@@ -107,10 +128,14 @@ class AddedLanguageLayoutsTest {
     @Test
     fun accentPopupsBelongToTheirBaseLetter() {
         // an accented popup on a Latin key is a variant of that key's letter: no e under the a key and the like
+        // (Vietnamese: the tones on a, ă, â, e, ê, i, o, ô, ơ, u, ư and y; Welsh: the w and y with accents)
+        val more = mapOf(
+            'a' to "ạảấầẩẫậắằẳẵặ", 'e' to "ẹẻẽếềểễệ", 'i' to "ĩỉị", 'o' to "ơọỏốồổỗộớờởỡợ", 'u' to "ũưụủứừửữự", 'y' to "ỳỵỷỹŷ", 'w' to "ŵẃẁẅ",
+        )
         val family = mapOf(
             'a' to "áàâãäåāăąæ", 'c' to "çćčĉ", 'd' to "ďđ", 'e' to "éèêëēėęě€", 'g' to "ģğ", 'i' to "íìîïīįı", 'k' to "ķ", 'l' to "ĺľļł·",
             'n' to "ñńňņ", 'o' to "óòôõöøőœ", 'r' to "ŕř", 's' to "śšșßş", 't' to "ťț", 'u' to "úùûüūųűů", 'y' to "ýÿ", 'z' to "žźż", 'ö' to "ø", 'ä' to "æ",
-        )
+        ).let { f -> (f.keys + more.keys).associateWith { (f[it] ?: "") + (more[it] ?: "") } }
         for (id in ids.filter { repo.get(it).script == "latin" }) {
             for (k in repo.get(id).keys.filter { it.type == KeyType.LETTER }) {
                 val base = k.text[0]
@@ -150,7 +175,7 @@ class AddedLanguageLayoutsTest {
     @Test
     fun everyLayoutHasItsDictionaryAndItIsPackaged() {
         // the build rule (app/build.gradle.kts): a dictionary ships with the app when a layout of its language exists
-        val layoutLanguages = layoutDir.listFiles().orEmpty().map { it.name.substringBefore('_') }.toSet()
+        val layoutLanguages = layoutDir.listFiles().orEmpty().map { KdicDictionaries.languageOf(it.name.removeSuffix(".layout")) }.toSet()
         for (id in ids) {
             val lang = KdicDictionaries.languageOf(id)
             assertTrue(lang in layoutLanguages, id)
@@ -158,7 +183,7 @@ class AddedLanguageLayoutsTest {
             assertTrue(file.isFile, "no dictionary for $id")
             val d = KdicDictionary.read(file.readBytes())
             assertEquals(lang, d.language, id)
-            assertTrue(d.wordCount >= 20_000, "$id: ${d.wordCount} words")
+            assertTrue(d.wordCount >= (smallDictionaries[id] ?: 20_000), "$id: ${d.wordCount} words")
             assertTrue(SwipeTestSupport.dictionaries.isAvailable(id), id)
         }
         val gradle = File("build.gradle.kts").readText()

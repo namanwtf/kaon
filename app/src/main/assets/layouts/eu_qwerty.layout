@@ -1,0 +1,10 @@
+# Euskara (Basque, QWERTY, the Spanish layout). EXPERIMENTAL: not reviewed by a native speaker.
+name: Euskara (QWERTY, experimental)
+locale: eu-ES
+script: latin
+letters: qwertyuiopasdfghjklñzxcvbnm
+---
+q[1] w[2] e[3é] r[4] t[5] y[6] u[7úü] i[8í] o[9ó] p[0]
+a[á] s d f g h j k l ñ
+{shift}*1.5 z x c[ç] v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[¿¡,?!:;'"…] {enter}

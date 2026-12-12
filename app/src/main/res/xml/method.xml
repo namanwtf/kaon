@@ -348,4 +348,94 @@
         android:imeSubtypeMode="keyboard"
         android:imeSubtypeExtraValue="KeyboardLayoutSet=kn_translit_qwerty"
         android:isAsciiCapable="true" />
+    <!-- More languages after the Indian ones: each is one more language, off until the user adds it; the subtypes above are
+         unchanged. Croatian, Bosnian and Serbian in Latin letters type with one Serbo-Croatian dictionary. -->
+    <subtype
+        android:label="@string/subtype_vi"
+        android:imeSubtypeLocale="vi_VN"
+        android:languageTag="vi-VN"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=vi_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_hr"
+        android:imeSubtypeLocale="hr_HR"
+        android:languageTag="hr-HR"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=hr_qwertz"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_bs"
+        android:imeSubtypeLocale="bs_BA"
+        android:languageTag="bs-BA"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=bs_qwertz"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_sr"
+        android:imeSubtypeLocale="sr_RS"
+        android:languageTag="sr-RS"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=sr_cyrillic" />
+    <subtype
+        android:label="@string/subtype_sr_latn"
+        android:imeSubtypeLocale="sr_RS"
+        android:languageTag="sr-Latn-RS"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=sr_latn_qwertz"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_az"
+        android:imeSubtypeLocale="az_AZ"
+        android:languageTag="az-AZ"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=az_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_uz"
+        android:imeSubtypeLocale="uz_UZ"
+        android:languageTag="uz-Latn-UZ"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=uz_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_sw"
+        android:imeSubtypeLocale="sw"
+        android:languageTag="sw"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=sw_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_eu"
+        android:imeSubtypeLocale="eu_ES"
+        android:languageTag="eu-ES"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=eu_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_gl"
+        android:imeSubtypeLocale="gl_ES"
+        android:languageTag="gl-ES"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=gl_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_cy"
+        android:imeSubtypeLocale="cy_GB"
+        android:languageTag="cy-GB"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=cy_qwerty"
+        android:isAsciiCapable="true" />
+    <subtype
+        android:label="@string/subtype_ka"
+        android:imeSubtypeLocale="ka_GE"
+        android:languageTag="ka-GE"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=ka_qwerty" />
+    <subtype
+        android:label="@string/subtype_hy"
+        android:imeSubtypeLocale="hy_AM"
+        android:languageTag="hy-AM"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=hy_phonetic" />
 </input-method>

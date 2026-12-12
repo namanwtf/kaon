@@ -13,7 +13,8 @@ object SpellLanguages {
     /**
      * The dictionary language of the locale Android hands the spell checker ("en_US" -> "en", "iw_IL" -> "he", "nb_NO" ->
      * "nb"), or null for none. Hinglish arrives as the subtype's locale "hi_ZZ", or as "hi-Latn" / "hi_IN_#Latn" (Hindi in
-     * Latin letters): all give "hi-latn", Hindi in Devanagari stays "hi".
+     * Latin letters): all give "hi-latn", Hindi in Devanagari stays "hi". Serbian in Latin letters ("sr_ZZ", "sr-Latn") gives
+     * the Serbo-Croatian "sh" of Croatian and Bosnian, Serbian in Cyrillic stays "sr".
      */
     fun ofLocale(locale: String?): String? {
         val s = locale?.trim().orEmpty()
@@ -22,9 +23,9 @@ object SpellLanguages {
         val lang = parts[0].lowercase()
         if (!lang.all { it in 'a'..'z' } || lang.length !in 2..3) return null
         val rest = parts.drop(1).filter { it.isNotEmpty() }.map { it.removePrefix("#").lowercase() }
-        val latin = "latn" in rest || (lang == "hi" && "zz" in rest)
+        val latin = "latn" in rest || (lang in ZZ_LATIN && "zz" in rest)
         val base = KdicDictionaries.languageOf(lang)
-        return if (latin && KdicDictionaries.scriptOf(base) != LATIN) "$base-latn" else base
+        return if (latin && KdicDictionaries.scriptOf(base) != LATIN) KdicDictionaries.languageOf("$base-latn") else base
     }
 
     /**
@@ -49,6 +50,8 @@ object SpellLanguages {
                 Character.UnicodeScript.TELUGU -> "telu"
                 Character.UnicodeScript.KANNADA -> "knda"
                 Character.UnicodeScript.MALAYALAM -> "mlym"
+                Character.UnicodeScript.GEORGIAN -> "geor"
+                Character.UnicodeScript.ARMENIAN -> "armn"
                 else -> null
             }
         }
@@ -89,4 +92,7 @@ object SpellLanguages {
         layouts.map { KdicDictionaries.languageOf(it) }.distinct().filter(available)
 
     private const val LATIN = "latn"
+
+    /** The languages whose spell checker subtype in Latin letters is "<language>_ZZ" (res/xml/spellchecker.xml). */
+    private val ZZ_LATIN = setOf("hi", "sr")
 }

@@ -367,6 +367,38 @@ most four spellings per word with at least 8 % of its romanisations, four words 
 The rules for a word the table lacks are hand-written, a few lines per language (`assets/translit/<lang>.rules`, CC0, read
 by `prediction/.../translit/IndicRules.kt`, whose comment gives the format).
 
+## More languages (after the Indian ones)
+
+Vietnamese (`vi`) and Serbo-Croatian (`sh`, for the Croatian, Bosnian and Latin Serbian layouts) come from wordfreq; Serbian
+in Cyrillic (`sr`, `source="sh-cyrillic"`) is the `sh` list written in Cyrillic by `SerbianCyrillic` (lj, nj, dž are љ, њ, џ;
+a word with q, w, x or y is left out), with the frequencies of the Latin words. Azerbaijani, Welsh, Basque, Galician, Swahili,
+Uzbek (Latin), Georgian and Armenian have no wordfreq list: their counts come from Mozilla Common Voice's sentences (CC0)
+through `fetch_corpus.py` (the same `common-voice` commit as `fetch_ngrams.py`; see `corpus/README.md`). Uzbek keeps up to
+three apostrophes inside a word (`apostrophes=3`: o'g'il). Offensive words are flagged from `offensive/<lang>.extra.txt`.
+The lists of the languages added after 0.1.30 (`LANGS_AFTER_0_1_30`) flag only their own words: they are not read into
+`offensive_anywhere`, so the next-word tables of the languages of 0.1.30 stay byte for byte as they were (an Azerbaijani
+list would otherwise take pairs out of Turkish).
+
+    python fetch_corpus.py --langs az,cy,eu,gl,sw,uz,ka,hy   # writes corpus/<lang>.tsv.gz from Common Voice
+    python build_dicts.py --langs vi,sh,sr,az,cy,eu,gl,sw,uz,ka,hy
+
+| Language | Source | Words | `.kdic` |
+|---|---|---|---|
+| vi | wordfreq | 10 000 | 52 943 |
+| sh | wordfreq | 50 000 | 253 097 |
+| sr | wordfreq `sh`, in Cyrillic | 50 000 | 249 706 |
+| az | Common Voice | 23 383 | 148 050 |
+| cy | Common Voice | 19 177 | 142 615 |
+| eu | Common Voice | 16 977 | 112 769 |
+| gl | Common Voice | 24 513 | 169 697 |
+| sw | Common Voice | 15 888 | 138 408 |
+| uz | Common Voice | 34 767 | 233 292 |
+| ka | Common Voice | 36 782 | 267 254 |
+| hy | Common Voice | 43 916 | 310 018 |
+
+Estonian, Albanian, Kazakh, Afrikaans, Irish and Maltese are not built: wordfreq has none of them and Common Voice has 1 500
+to 10 000 sentences each.
+
 ## Evaluation of the flick-up words (`eval/`)
 
 `PredictionEngine.flickWords` is measured by `FlickEvaluationTest` (module `:prediction`) on held-out text:

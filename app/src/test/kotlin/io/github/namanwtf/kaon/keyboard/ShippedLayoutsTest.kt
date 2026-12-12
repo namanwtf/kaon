@@ -22,6 +22,8 @@ class ShippedLayoutsTest {
         "uk_jcuken", "bg_bds", "hi_latn_qwerty", "hi_translit_qwerty",
         "bn_inscript", "mr_inscript", "ta_inscript", "te_inscript", "gu_inscript", "kn_inscript", "ml_inscript", "pa_inscript", "ur_standard",
         "bn_translit_qwerty", "mr_translit_qwerty", "ta_translit_qwerty", "te_translit_qwerty", "gu_translit_qwerty", "kn_translit_qwerty",
+        "vi_qwerty", "hr_qwertz", "bs_qwertz", "sr_latn_qwertz", "sr_cyrillic", "az_qwerty", "uz_qwerty", "sw_qwerty", "eu_qwerty",
+        "gl_qwerty", "cy_qwerty", "ka_qwerty", "hy_phonetic",
     )
 
     /** The InScript layouts of the Indian scripts: no case, a second (shift) form on most keys instead. */
@@ -150,7 +152,8 @@ class ShippedLayoutsTest {
 
     @Test
     fun shiftedFormsExistForCasedScripts() {
-        for (id in languages.filter { it !in inscript && repo.get(it).script !in setOf("hebrew", "arabic") }) {
+        // Georgian has no case either: its shift writes seven other letters (ka_qwerty)
+        for (id in languages.filter { it !in inscript && repo.get(it).script !in setOf("hebrew", "arabic", "georgian") }) {
             val l = repo.get(id)
             assertTrue(l.keys.filter { it.type == KeyType.LETTER && it.text != "ß" }.all { it.hasCase }, "$id has an uncased letter")
         }

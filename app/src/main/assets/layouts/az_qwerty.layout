@@ -1,0 +1,11 @@
+# Azərbaycanca (Azerbaijani, the national layout: Q Ü E R T Y). Shift writes İ for i and I for ı. EXPERIMENTAL: not reviewed
+# by a native speaker.
+name: Azərbaycanca (QÜERTY, experimental)
+locale: az-AZ
+script: latin
+letters: qüertyuiopöğasdfghjklıəzxcvbnmçş
+---
+q[1] ü[2] e[3] r[4] t[5] y[6] u[7] i[8] o[9] p[0] ö ğ
+{gap:0.5} a s d f g h j k l ı ə {gap:0.5}
+{shift}*1.5 z x c v b n m ç ş {delete}*1.5
+{layer:symbols}*1.5 {lang} {comma} {space}*6 {period}[,?!:;'"-…] {enter}*1.5

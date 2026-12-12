@@ -1,0 +1,11 @@
+# Српски (Serbian in Cyrillic, the national layout). EXPERIMENTAL: not reviewed by a native speaker.
+name: Српски (ћирилица, experimental)
+locale: sr-RS
+script: cyrillic
+lettersLabel: АБВ
+letters: љњертзуиопшђасдфгхјклчћжџцвбнм
+---
+љ[1] њ[2] е[3] р[4] т[5] з[6] у[7] и[8] о[9] п[0] ш ђ
+а с д ф г х ј к л ч ћ ж
+{shift}*2.5 џ ц в б н м {delete}*2.5
+{layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[,?!:;'"-…] {enter}*1.5

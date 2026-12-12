@@ -14,10 +14,13 @@ val splitAbis = project.findProperty("kaon.splitAbis")?.toString() == "true"
 val shipAllDictionaries = project.findProperty("kaon.allDictionaries")?.toString() == "true"
 // A layout of a language in Latin letters (hi_latn_qwerty, Hinglish) uses the dictionary "hi-latn", not the one of its script's "hi".
 // The same rule as KdicDictionaries.languageOf (a test compares the two): the second part of the name is "latn".
+// Croatian, Bosnian and Serbian in Latin letters are typed with one dictionary, "sh" (KdicDictionaries.ALIASES, which a test
+// compares with this map).
+val dictionaryAliases = mapOf("hr" to "sh", "bs" to "sh", "sr-latn" to "sh")
 val layoutLanguages = file("src/main/assets/layouts").listFiles().orEmpty().map {
     val parts = it.name.split('_', '-')
     if (parts.size >= 2 && parts[1].equals("latn", ignoreCase = true)) "${parts[0].lowercase()}-latn" else it.name.substringBefore('_')
-}.toSet()
+}.map { dictionaryAliases[it] ?: it }.toSet()
 val unusedDictionaries = file("src/main/assets/dicts").listFiles().orEmpty()
     .filter { it.name.endsWith(".kdic") && it.name.removeSuffix(".kdic") !in layoutLanguages }
     .map { it.name }.sorted()

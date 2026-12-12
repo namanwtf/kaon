@@ -531,3 +531,70 @@ romanisations, so they can be added the same way.
   Latin-letters layouts use the English ones (CLDR has no Latin-letter names for these languages).
 * Typing in several languages at once mixes only languages of one script: Marathi with Hindi, Urdu with Arabic and Persian;
   the others have no partner.
+
+## More languages
+
+Status: built, opt-in, experimental (after 0.1.30). Twelve more languages, each off until the user adds its layout in
+Settings, Languages; nothing changes for anyone who does not.
+
+| Language | Layout | Dictionary | Words | `.kdic` |
+|---|---|---|---|---|
+| Vietnamese | `vi_qwerty` Tiếng Việt (QWERTY) | wordfreq | 10 000 | 53 KB |
+| Croatian | `hr_qwertz` Hrvatski (QWERTZ) | wordfreq, Serbo-Croatian (`sh`) | 50 000 | 253 KB |
+| Bosnian | `bs_qwertz` Bosanski (QWERTZ) | the same `sh` | | |
+| Serbian, Latin | `sr_latn_qwertz` Srpski (latinica) | the same `sh` | | |
+| Serbian, Cyrillic | `sr_cyrillic` Српски (ћирилица) | `sh` in Cyrillic (`sr`) | 50 000 | 250 KB |
+| Azerbaijani | `az_qwerty` Azərbaycanca (QÜERTY) | Common Voice | 23 383 | 148 KB |
+| Uzbek (Latin) | `uz_qwerty` Oʻzbekcha (QWERTY, an apostrophe key) | Common Voice | 34 767 | 233 KB |
+| Swahili | `sw_qwerty` Kiswahili (QWERTY) | Common Voice | 15 888 | 138 KB |
+| Basque | `eu_qwerty` Euskara (QWERTY) | Common Voice | 16 977 | 113 KB |
+| Galician | `gl_qwerty` Galego (QWERTY) | Common Voice | 24 513 | 170 KB |
+| Welsh | `cy_qwerty` Cymraeg (QWERTY) | Common Voice | 19 177 | 143 KB |
+| Georgian | `ka_qwerty` ქართული (phonetic) | Common Voice | 36 782 | 267 KB |
+| Armenian | `hy_phonetic` Հայերեն (phonetic) | Common Voice | 43 916 | 310 KB |
+
+The eleven files add 2.1 MB to the dictionaries; each is packaged with its layouts and read only when one of them is in use.
+"Common Voice": wordfreq has no list for these languages, so the words are counted in Mozilla Common Voice's sentence
+collection (CC0; `tools/dicts/fetch_corpus.py`, `tools/dicts/corpus/`). These are a few hundred thousand to 1.6 million
+words of read-aloud sentences per language, so the lists are smaller than those of wordfreq and miss many everyday words.
+
+* **Croatian, Bosnian and Serbian** type with one dictionary: wordfreq's Serbo-Croatian list (`sh`), which holds Croatian,
+  Bosnian and Serbian text in Latin letters. The three Latin layouts are the national QWERTZ with š đ č ć ž on their own
+  keys, and share their learned words. Serbian in Cyrillic (`sr_cyrillic`, the national layout with љ њ џ) has its own
+  dictionary, the same list written in Cyrillic letter for letter (`tools/dicts/build_dicts.py`, `SerbianCyrillic`); it is
+  mixed only with the other Cyrillic languages. `KdicDictionaries.ALIASES` and `app/build.gradle.kts` map `hr`, `bs` and
+  `sr-latn` to `sh`. A Serbian word in the ekavian form and its Croatian ijekavian form are both in the list.
+* **Vietnamese**: the tones are on a long press of the vowels (a: ă â à á ả ã ạ and the tones of ă and â; e and ê; i; o, ô and
+  ơ; u and ư; y) and đ on a long press of d. There is no Telex or VNI typing (aa → â, as → á) yet: that needs a composing
+  layer that rewrites the word while it is typed, which the keyboard does not have for Latin layouts; it is the next step for
+  Vietnamese. wordfreq's list has 10 000 words because Vietnamese writes each syllable as a word.
+* **Azerbaijani**: the national QÜERTY layout with ö ğ ı ə ç ş on their own keys; shift writes İ for i and I for ı.
+* **Uzbek** (Latin): QWERTY with an apostrophe key for oʻ, gʻ and the tutuq belgisi ʼ, which the dictionary writes as `'`
+  (o'zbek). Uzbek in Cyrillic is not added.
+* **Georgian** has no capital letters: shift writes the seven letters of the shifted keys of the Georgian phonetic layout
+  (ჭ ღ თ შ ჟ ძ ჩ), which are also on a long press; the capitals Unicode added in 2018 (Mtavruli) are not typed. **Armenian**
+  (Eastern) is phonetic, with the rarer letters on a long press and its own full stop ։ on the period key.
+
+Each layout types at least 99.5 % of its dictionary's words (`AddedLanguageLayoutsTest`, `MoreLanguagesTest`); none was
+reviewed by a native speaker. Swipe typing works on the Latin and Cyrillic layouts (an accented letter folds onto its base
+key, as in Polish). On the Georgian and Armenian layouts a swipe passes only the letter keys, so a word with a letter on shift
+(Georgian: ჭ ღ თ შ ჟ ძ ჩ, in 37 % of the dictionary's words) or on a long press (Armenian: է և թ փ ձ ժ, 27 %) has to be
+tapped.
+
+### Not added
+
+* Estonian, Albanian, Kazakh, Afrikaans, Irish and Maltese: wordfreq has no list for them and Common Voice has 1 500 to
+  10 000 sentences each, too few for a dictionary. Kazakh and Albanian would be the next ones with a larger open source.
+* Slovenian was already there (`sl_qwertz`).
+* Thai: no open word list here, and Thai writes no spaces between words, so every feature that works word by word (the
+  suggestions, learning, autocorrection, swipe) would need a word segmenter first.
+* CJK: out of scope.
+
+### Known limits
+
+* No next-word data for any of them, and no Telex/VNI for Vietnamese.
+* Swipe on Georgian and Armenian misses the words with a shifted or long-press letter (above).
+* The Common Voice lists are small (16 000 to 44 000 words) and come from sentences written for reading aloud.
+* Offensive words are flagged from short hand-written lists (`tools/dicts/offensive/<lang>.extra.txt`).
+* Emoji names and search keywords are CLDR's in each language (`assets/emoji/names_<lang>.txt`; Croatian, Bosnian, Serbian
+  and Serbian in Latin letters each have their own).

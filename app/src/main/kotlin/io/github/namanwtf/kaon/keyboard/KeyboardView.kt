@@ -2780,6 +2780,8 @@ class KeyboardView(context: Context) : View(context) {
             Character.UnicodeScript.TELUGU to "కృష్ణ క్ష్మ ఐ ఔ స్త్రీ",
             Character.UnicodeScript.KANNADA to "ಕೃಷ್ಣ ಕ್ಷ್ಮ ಐ ಔ ಸ್ತ್ರೀ",
             Character.UnicodeScript.MALAYALAM to "കൃഷ്ണ ക്ഷ ഐ ഔ സ്ത്രീ",
+            Character.UnicodeScript.GEORGIAN to "ქართული ჭღთშჟძჩ ფყ",
+            Character.UnicodeScript.ARMENIAN to "ՀԱՅԵՐԵՆ Քփժծ ջյ և",
         )
         private const val ROLE_NORMAL: Byte = 0
         private const val ROLE_SPECIAL: Byte = 1

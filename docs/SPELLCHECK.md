@@ -35,13 +35,16 @@ setting belongs to it: *Spell checker: accept my learned words* (Settings, Priva
 
 ## Languages
 
-The 42 languages Kaon has a layout and a dictionary for, the same as the keyboard's: Arabic, Bengali, Bulgarian, Catalan,
-Czech, Danish, Dutch, English, Finnish, Filipino, French, German, Greek, Gujarati, Hebrew, Hindi (Devanagari), Hinglish (Hindi
-in Latin letters), Hungarian, Icelandic, Indonesian, Italian, Kannada, Latvian, Lithuanian, Malay, Malayalam, Marathi,
-Norwegian Bokmål, Polish, Portuguese, Punjabi (Gurmukhi), Romanian, Russian, Slovak, Slovenian, Spanish, Swedish, Tamil,
-Telugu, Turkish, Ukrainian, Urdu. Each Indian script is an alphabet of its own (`beng`, `taml`, `telu`, `gujr`, `knda`,
-`mlym`, `guru`; Marathi shares Devanagari with Hindi, Urdu Arabic with Arabic and Persian). `res/xml/spellchecker.xml` declares one subtype
-each; Hinglish is `hi_ZZ` (language tag `hi-Latn`) so that it is not taken for Hindi in Devanagari.
+The 54 languages Kaon has a layout and a dictionary for, the same as the keyboard's: Arabic, Armenian, Azerbaijani, Basque,
+Bengali, Bosnian, Bulgarian, Catalan, Croatian, Czech, Danish, Dutch, English, Finnish, Filipino, French, Galician, Georgian,
+German, Greek, Gujarati, Hebrew, Hindi (Devanagari), Hinglish (Hindi in Latin letters), Hungarian, Icelandic, Indonesian,
+Italian, Kannada, Latvian, Lithuanian, Malay, Malayalam, Marathi, Norwegian Bokmål, Polish, Portuguese, Punjabi (Gurmukhi),
+Romanian, Russian, Serbian (Cyrillic and Latin), Slovak, Slovenian, Spanish, Swahili, Swedish, Tamil, Telugu, Turkish,
+Ukrainian, Urdu, Uzbek, Vietnamese, Welsh. Each Indian script is an alphabet of its own (`beng`, `taml`, `telu`, `gujr`,
+`knda`, `mlym`, `guru`; Marathi shares Devanagari with Hindi, Urdu Arabic with Arabic and Persian), and so are Georgian
+(`geor`) and Armenian (`armn`). `res/xml/spellchecker.xml` declares one subtype each; Hinglish is `hi_ZZ` (language tag
+`hi-Latn`) so that it is not taken for Hindi in Devanagari, and Serbian in Latin letters is `sr_ZZ` (`sr-Latn`). Croatian,
+Bosnian and Serbian in Latin letters are checked with one Serbo-Croatian dictionary (`sh`).
 
 How a word finds its dictionary (`spell/SpellLanguages.kt`):
 

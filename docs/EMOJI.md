@@ -67,7 +67,7 @@ What was added in 0.1.6, where the data comes from, and what it costs. Everythin
 |---|---|---|
 | Unicode emoji data, `emoji-test.txt` (emoji 18.0) | the emoji, their order, groups, English names, skin-tone variants | Unicode License v3 (Unicode-3.0) |
 | Unicode CLDR 49 annotations, `annotations/en.xml` and `annotationsDerived/en.xml` | search keywords | Unicode License v3 (Unicode-3.0) |
-| Unicode CLDR 49 annotations of 41 more locales (`annotations/<locale>.xml`, `annotationsDerived/<locale>.xml`) | names and keywords in the layout languages | Unicode License v3 (Unicode-3.0) |
+| Unicode CLDR 49 annotations of 54 more locales (`annotations/<locale>.xml`, `annotationsDerived/<locale>.xml`) | names and keywords in the layout languages | Unicode License v3 (Unicode-3.0) |
 | `app/src/main/assets/emoji/kaomoji.txt` | the kaomoji tab | written for Kaon, CC0 |
 | `tools/emoji/curated_suggest_en.txt` | hand-written emoji suggestion words | written for Kaon, CC0 |
 | `tools/emoji/curated_chat_en.txt` | hand-written chat words, phrases and topics (190 entries) | written for Kaon, CC0 |
@@ -87,7 +87,7 @@ differ from a fresh build.
 |---|---|---|
 | `emoji.txt` | 38,160 B | 1,923 emoji by category; skin-tone variants after a tab |
 | `names_en.txt` | 98,361 B | per emoji (same order): name and keywords |
-| `names_<lang>.txt`, 41 files | 29,371 B (Hinglish) to 352,893 B (Telugu); 5,927,961 B together, about 1.5 MB in the APK | per emoji: name and keywords in that language, an empty line where it has none |
+| `names_<lang>.txt`, 54 files | 29,371 B (Hinglish) to 352,893 B (Telugu); 7,119,535 B together, about 1.9 MB in the APK | per emoji: name and keywords in that language, an empty line where it has none |
 | `kaomoji.txt` (hand-written, not generated) | about 3 KB | `kaon-kaomoji 1`, then `=<group>` lines and one kaomoji per line |
 | `suggest_en.txt` | 7,881 B | 523 suggestion words (199 curated) with one or two emoji each, the shortest allowed prefix of some, and which wait for their space |
 | `chat_en.txt` | 4,078 B | 190 chat words and phrases (125 phrases, 34 topics, 1 that offers nothing) with one or two emoji each |

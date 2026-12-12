@@ -10,7 +10,7 @@ If you redistribute these files or build on them you must credit the sources bel
 share your version under CC BY-SA 4.0 (or a compatible licence).
 
 What was changed: words were filtered (no numbers, URLs, symbols or one-letter junk; typo-like tails and
-apostrophe-less duplicates of contractions removed for English), limited to the most frequent 20 000-65 000 words per
+apostrophe-less duplicates of contractions removed for English), limited to the most frequent 10 000-65 000 words per
 language, the frequency was rescaled to 0..255, offensive words were flagged, and everything was packed into the KDIC
 binary format (prediction/docs/kdic-format.md).
 
@@ -164,6 +164,16 @@ binary format (prediction/docs/kdic-format.md).
    only words of the dictionary that Dakshina has a spelling for, at most four spellings per word and four words per
    spelling, with a frequency for each; offensive words were left out. The tables are licensed under CC BY-SA 4.0. The
    rules files beside them (assets/translit/<language>.rules) were written for Kaon (CC0).
+
+12. More languages (after 0.1.30). vi.kdic (Vietnamese) and sh.kdic (Serbo-Croatian in Latin letters, for Croatian,
+   Bosnian and Serbian): the wordfreq data of source 1; sr.kdic (Serbian in Cyrillic) is the same Serbo-Croatian list
+   written in Serbian Cyrillic letter for letter (lj, nj, dž as љ, њ, џ; words with q, w, x or y left out). az.kdic
+   (Azerbaijani), cy.kdic (Welsh), eu.kdic (Basque), gl.kdic (Galician), sw.kdic (Swahili), uz.kdic (Uzbek, Latin),
+   ka.kdic (Georgian) and hy.kdic (Armenian): word counts of the Mozilla Common Voice sentences
+   (https://github.com/common-voice/common-voice, server/data, commit 607e8059), CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), counted by tools/dicts/fetch_corpus.py into
+   tools/dicts/corpus/<language>.tsv.gz (changes listed in tools/dicts/corpus/README.md). Offensive words are flagged from
+   hand-written lists (tools/dicts/offensive/<language>.extra.txt, CC0). These dictionaries have no next-word table.
 
 These dictionaries are statistical: they contain misspellings that are common in the source texts and miss many names.
 They are provided without any warranty.

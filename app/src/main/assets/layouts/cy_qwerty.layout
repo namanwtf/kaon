@@ -1,0 +1,10 @@
+# Cymraeg (Welsh, QWERTY). The circumflex and the other accents are on a long press. EXPERIMENTAL: not reviewed by a native speaker.
+name: Cymraeg (QWERTY, experimental)
+locale: cy-GB
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2ŵẃẁẅ] e[3êéèë] r[4] t[5] y[6ŷýỳÿ] u[7ûúùü] i[8îíìï] o[9ôóòö] p[0]
+{gap:0.5} a[âáàä] s d f g h j k l {gap:0.5}
+{shift}*1 z x c v b n m ' {delete}*1
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}

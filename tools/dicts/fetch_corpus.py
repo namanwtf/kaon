@@ -48,6 +48,7 @@ import regex
 
 import dakshina_pins
 import fetch_ngrams
+from build_dicts import excluded
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "corpus")
@@ -64,7 +65,21 @@ LANGS = {
     "kn": ("Kannada", "kn", None),
     "ml": ("Malayalam", "ml", None),
     "pa": ("Gurmukhi", "pa", None),
+    # the languages of Common Voice's sentences alone (CC0): enough text for a first dictionary of 17 000-47 000 words
+    "az": ("Latin", None, "az"),
+    "cy": ("Latin", None, "cy"),
+    "eu": ("Latin", None, "eu"),
+    "gl": ("Latin", None, "gl"),
+    "sw": ("Latin", None, "sw"),
+    "uz": ("Latin", None, "uz"),
+    "ka": ("Georgian", None, "ka"),
+    "hy": ("Armenian", None, "hy-AM"),
 }
+
+# Uzbek writes oʻ and gʻ with a turned comma and a glottal stop with an apostrophe, in a text as any of these marks: all are
+# the one apostrophe of the keyboard here, and a word may carry it inside (oʻzbek -> o'zbek, oʻgʻil -> o'g'il)
+APOSTROPHE_LANGS = {"uz"}
+APOSTROPHES = regex.compile("[‘’ʻʼ`´']")
 
 MIN_COUNT = 3
 KEEP = 120000
@@ -127,13 +142,18 @@ def lines_of(lang, args):
                     yield sources, line
     if cv:
         sources.append("Common Voice server/data/%s at %s" % (cv, fetch_ngrams.CV[1]))
-        for line in fetch_ngrams.cv_lines(cv, args.cache):
+        for line in fetch_ngrams.cv_lines(cv, os.path.join(args.cache, cv)):
             yield sources, line
 
 
+NOT_LETTER = regex.compile("[^\\p{L}\\p{M}']+")
+
+
 def count(lang, args):
-    script = LANGS[lang][0]
+    script, dak, _ = LANGS[lang]
     word_re = regex.compile(r"[\p{Script=%s}\p{M}‌‍]+" % script)
+    if lang in APOSTROPHE_LANGS:
+        word_re = regex.compile(r"[\p{Script=%s}\p{M}]+(?:'[\p{Script=%s}\p{M}]+)*" % (script, script))
     cased = script in ("Latin", "Cyrillic", "Greek", "Armenian")
     counts = collections.Counter()
     total = 0
@@ -141,11 +161,23 @@ def count(lang, args):
     for sources, line in lines_of(lang, args):
         if fetch_ngrams.bucket(line) in (fetch_ngrams.HELDOUT, fetch_ngrams.TUNE):
             continue
+        if lang in APOSTROPHE_LANGS:
+            line = APOSTROPHES.sub("'", line)
         for m in word_re.finditer(line):
             raw = m.group(0)
+            if not dak and NOT_LETTER.search(raw):
+                # the Common Voice languages: a script's punctuation and digits (Armenian ։ ՝ ՞) end a word there
+                for part in NOT_LETTER.split(raw):
+                    if part and regex.match(r"\p{L}", part):
+                        w = part.lower() if cased else part
+                        counts[normalise(w)] += 1
+                        total += 1
+                continue
             if not regex.match(r"\p{L}", raw):
                 continue  # a stray mark
             w = normalise(raw)
+            if lang == "az":
+                w = w.replace("I", "ı").replace("İ", "i")  # the dotless and dotted i of Azerbaijani, as Turkish
             if cased:
                 w = w.lower()
             if w:
@@ -156,7 +188,8 @@ def count(lang, args):
 
 def write(lang, sources, counts, total):
     os.makedirs(OUT, exist_ok=True)
-    rows = sorted(((w, n) for w, n in counts.items() if n >= MIN_COUNT), key=lambda x: (-x[1], x[0]))[:KEEP]
+    # the words left out by project policy (build_dicts.excluded) are not written; the total still counts them
+    rows = sorted(((w, n) for w, n in counts.items() if n >= MIN_COUNT and not excluded(w)), key=lambda x: (-x[1], x[0]))[:KEEP]
     lines = ["# word counts of %s by tools/dicts/fetch_corpus.py; sources:" % lang]
     lines += ["# " + s for s in sources]
     lines.append("# total\t%d" % total)

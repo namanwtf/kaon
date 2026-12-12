@@ -393,7 +393,15 @@ class KdicDictionaries(private val source: DictionarySource) {
                 .take(MAX_MIX)
         }
 
-        private val ALIASES = mapOf("no" to "nb", "nn" to "nb", "iw" to "he", "tl" to "fil", "in" to "id")
+        /**
+         * Languages typed with another language's dictionary. Croatian, Bosnian and Serbian in Latin letters share one,
+         * Serbo-Croatian ("sh"; app/build.gradle.kts packages it for their layouts by the same aliases); Serbian in Cyrillic
+         * ("sr") has its own.
+         */
+        private val ALIASES = mapOf(
+            "no" to "nb", "nn" to "nb", "iw" to "he", "tl" to "fil", "in" to "id",
+            "hr" to "sh", "bs" to "sh", "sr-$LATIN_SCRIPT" to "sh",
+        )
         private val CYRILLIC = setOf("bg", "mk", "ru", "uk", "sr", "be")
         private val ARABIC = setOf("ar", "fa", "ur")
 
@@ -415,6 +423,8 @@ class KdicDictionaries(private val source: DictionarySource) {
                 lang == "el" -> "grek"
                 lang == "he" -> "hebr"
                 lang in INDIC -> INDIC.getValue(lang)
+                lang == "ka" -> "geor"
+                lang == "hy" -> "armn"
                 else -> "latn"
             }
         }
@@ -422,12 +432,13 @@ class KdicDictionaries(private val source: DictionarySource) {
         /**
          * `en_qwerty` -> `en`, `de-CH_qwertz` -> `de`: the dictionary language of a layout id or language tag. A language in
          * Latin letters whose own script is another one carries it: `hi_latn_qwerty` and `hi-Latn-IN` -> `hi-latn` (Hinglish),
-         * so that it does not share the dictionary and the learned words of the Devanagari `hi`.
+         * so that it does not share the dictionary and the learned words of the Devanagari `hi`. [ALIASES] apply to both forms:
+         * `hr_qwertz` and `sr_latn_qwertz` -> `sh`.
          */
         fun languageOf(layoutId: String): String {
             val lang = layoutId.substringBefore('_').substringBefore('-').lowercase()
             val parts = layoutId.split('_', '-')
-            if (parts.size >= 2 && parts[1].equals(LATIN_SCRIPT, ignoreCase = true)) return "$lang-$LATIN_SCRIPT"
+            if (parts.size >= 2 && parts[1].equals(LATIN_SCRIPT, ignoreCase = true)) return "$lang-$LATIN_SCRIPT".let { ALIASES[it] ?: it }
             return ALIASES[lang] ?: lang
         }
 

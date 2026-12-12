@@ -1,0 +1,11 @@
+# Tiếng Việt (Vietnamese, QWERTY). The vowels with their tones and the letters ă â ê ô ơ ư are on a long press of a, e, i, o, u
+# and y, đ on a long press of d; there is no telex or VNI typing yet. EXPERIMENTAL: not reviewed by a native speaker.
+name: Tiếng Việt (QWERTY, experimental)
+locale: vi-VN
+script: latin
+letters: qwertyuiopasdfghjklzxcvbnm
+---
+q[1] w[2] e[3êèéẻẽẹềếểễệ] r[4] t[5] y[6ỳýỷỹỵ] u[7ưùúủũụừứửữự] i[8ìíỉĩị] o[9ôơòóỏõọồốổỗộờớởỡợ] p[0]
+{gap:0.5} a[ăâàáảãạằắẳẵặầấẩẫậ] s d[đ] f g h j k l {gap:0.5}
+{shift}*1.5 z x c v b n m {delete}*1.5
+{layer:symbols} {lang} {comma} {space} {period}[,?!:;'"-…] {enter}
