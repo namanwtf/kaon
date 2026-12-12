@@ -21,22 +21,28 @@ android {
 
     defaultConfig {
         minSdk = 26
-        ndk { abiFilters += kaonAbis }
-        externalNativeBuild {
-            cmake {
-                // 16 KB page alignment and a static C++ runtime, as voice typing's engine. API 28: Marian's path library needs
-                // iconv and glob, which Android has from 9; the app loads the library only there (TranslationSupport).
-                arguments += listOf("-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DANDROID_PLATFORM=android-28")
-                targets += "kaontranslate"
+        if (kaonAbis.isNotEmpty()) {
+            ndk { abiFilters += kaonAbis }
+            externalNativeBuild {
+                cmake {
+                    // 16 KB page alignment and a static C++ runtime, as voice typing's engine. API 28: Marian's path library
+                    // needs iconv and glob, which Android has from 9; the app loads the library only there (TranslationSupport).
+                    arguments += listOf("-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DANDROID_PLATFORM=android-28")
+                    targets += "kaontranslate"
+                }
             }
         }
         consumerProguardFiles("consumer-rules.pro")
     }
 
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
+    // No engine ABI asked for (e.g. -Pkaon.abis=armeabi-v7a): no native build at all, rather than an empty filter that would
+    // build every ABI. The app then has no libkaontranslate.so and Settings says translation is not available.
+    if (kaonAbis.isNotEmpty()) {
+        externalNativeBuild {
+            cmake {
+                path = file("src/main/cpp/CMakeLists.txt")
+                version = "3.22.1"
+            }
         }
     }
 

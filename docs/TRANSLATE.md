@@ -66,7 +66,10 @@ is compiled into the app: for every file its name, its SHA-256 and its size. The
 `ModelDownloader` (`:updater`): HTTPS only, github.com and its two download hosts only (every redirect checked), a size
 limit per file, `<name>.part` while it downloads, kept on a failed connection and continued with a `Range` request, deleted
 on Cancel, on a wrong SHA-256 or when too big. Only after the SHA-256 matched is the file unpacked (gzip, its own CRC and a
-size limit) into its final name, with a pin note next to it; a file without a matching note counts as missing.
+size limit) into its final name, with a pin note next to it; a file without a matching note, or whose size is not the
+unpacked size in the catalog (cut short or changed on the phone), counts as missing, so the next Download fetches it again.
+A file that unpacks to another size is refused. Delete, and refreshing the list, run on a thread of their own: deleting one
+language does not wait for the download of another (deleting the language being downloaded cancels it first).
 
 **Stored** in the app's private no-backup folder, `no_backup/translate/<direction>/`: other apps cannot read it and
 Android's backup leaves it out. Settings, Translation shows each language's size on the phone and deletes it.
@@ -75,9 +78,11 @@ Android's backup leaves it out. Settings, Translation shows each language's size
 
 - **Its own process.** The engine runs in `TranslationService`, a bound service of the app in the process `:translate`, not
   exported. The keyboard binds it only while the translation bar is open and unbinds a minute after the last translation;
-  the service then closes the models and the process ends, so the 40–120 MB the engine needs is given back. A native crash,
+  the service is then destroyed, closing the models and freeing their native memory, so the 40–120 MB the engine needs is
+  given back (Android removes the empty `:translate` process when it needs the room). A native crash,
   an out-of-memory kill or Marian's own error handlers (it installs signal handlers) stay in that process: the keyboard only
-  sees the service go away and says so on the bar. The text goes to it over Binder, inside the app, and nothing is kept.
+  sees the service go away, says so on the bar and unbinds at once, so Android does not start the process again on its own (the
+  next Translate binds anew). The text goes to it over Binder, inside the app, and nothing is kept.
 - **The button.** A Translate button joins the toolbar (at its end, after the user's own buttons, in the classic toolbar too)
   once at least one language is on the phone and the *Translate button* switch is on (it is on by default, and off is
   exactly 0.1.30's toolbar). It is on the toolbar, so it shows where the toolbar does: with *Show toolbar button* on, in plain
@@ -86,11 +91,13 @@ Android's backup leaves it out. Settings, Translation shows each language's size
   selection), **As I type** (translates the field's text again after each pause of 0.6 s), the translation, and **Replace**,
   which puts the translation in place of what was translated, through the field's InputConnection, as one edit that Undo
   takes back. Text over 2000 characters is refused, not cut.
-- **Where it is off.** In password fields, incognito fields (the app's flag or Kaon's incognito switch) and fields that ask
-  for no suggestions, the button is not shown and an open bar closes. Before the first unlock after a restart it is not
+- **Where it is off.** In password fields, incognito fields (the app's flag or Kaon's incognito switch), fields that ask
+  for no suggestions and personal-detail fields (postal address, person's name, email, phone), the button is not shown and
+  an open bar closes. Before the first unlock after a restart it is not
   offered (the models are in credential-encrypted storage).
 - **Nothing is learned.** The translation is written with the editing path the toolbar's tools use, which never shows text
   to the prediction engine: no word of a translation is learned, and the text that was translated is not learned again.
+  Replace also counts the field visit as not the user's own typing, so no personal detail (an address) is learned from it.
   The next word typed after it is learned as a word, but not as a pair with the translation's last word (`learnedPrevious`
   in `InputLogic`, at all five places that learn a pair). The field's text is read only through its InputConnection (the
   selection, or at most 2001 characters either side of the caret), only on Translate or, with *As I type*, after a pause.
@@ -99,9 +106,18 @@ Android's backup leaves it out. Settings, Translation shows each language's size
   text that was translated, and otherwise says "The text changed".
 - **The bar closes** when another field starts, the keyboard hides, or the field becomes one where translation is off (a
   language deleted in Settings counts from the next field on). The connection to the service is dropped when the keyboard hides.
+- **Phones short of memory.** On a phone with Android's low-RAM flag or less than 3 GB in all, the engine runs with a 32 MB
+  workspace (not 64 MB) and the bar offers no *As I type*: translating at every pause could make the low-memory killer end
+  the engine's process and the next pause load the model again, over and over. Translate and Replace work as elsewhere.
+- **Under the strip.** The bar sits above the strip; the autofill chips (passwords, addresses from the autofill service)
+  still cover the strip, not the bar (`BigScreenFrame.strip`).
 - **Phones.** 64-bit ARM (arm64-v8a) and x86_64, Android 9 and later (Marian's file code needs `iconv` and `glob`, which
   Android has from 9). On a 32-bit phone or Android 8 Settings, Translation says it is not available, and nothing else
-  changes.
+  changes. A build with no engine ABI (`-Pkaon.abis=armeabi-v7a`) builds no native engine at all.
+- **Licences.** Settings, About, Open-source licences lists the engine's parts (Bergamot, Marian, SentencePiece, ssplit,
+  PCRE2, intgemm, ruy, cpuinfo, simd_utils, Eigen) and the models, with their sources, and shows the full notice
+  (`app/src/main/assets/translate/NOTICE.txt`): every licence text the vendored sources carry, made from the submodules by
+  `tools/translate/make_notice.py` (CI checks it is current). Eigen is built with `EIGEN_MPL2_ONLY`.
 
 ## Performance
 
@@ -118,8 +134,8 @@ x86_64 server core (Xeon 2.1 GHz):
 | Peak of the test process (JVM included) | 214 MB | |
 
 The keyboard's own process does not grow: it holds only the bar and a Binder connection. The engine process is started on
-the first Translate, keeps at most two models (a pair through English needs two) and ends a minute after the last
-translation. No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
+the first Translate, keeps at most two models (a pair through English needs two) and is destroyed, its native memory
+freed, a minute after the last translation. No phone, KVM or ARM emulator was available where this was built, so the phone column is an estimate, not a
 measurement.
 
 **Sizes.** The engine adds 7.9 MB to the arm64-v8a APK (stripped `libkaontranslate.so`, no network imports, 16 KB aligned)
@@ -143,7 +159,9 @@ Translation, each with Download (after a confirmation with the sizes), Cancel wh
 - Hinglish is transliterated word by word first; English words inside Hinglish are sometimes transliterated too.
 - 2000 characters per translation; longer text must be selected in parts.
 - Not on 32-bit phones or before Android 9; not before the first unlock after a restart.
-- *As I type* translates the whole field again after each pause (the field's text at most 2000 characters).
+- *As I type* translates the whole field again after each pause (the field's text at most 2000 characters); it is not
+  offered on phones short of memory.
+- The native side refuses more than 8008 bytes of text (4 × 2000 + 8), whatever the caller.
 
 ## Code
 
@@ -153,4 +171,4 @@ Translation, each with Download (after a confirmation with the sizes), Cancel wh
 | `:translateengine` (Android library, NDK) | `src/main/cpp`: the CMake build of Bergamot from `third_party/translations` (mozilla/translations, pinned) and PCRE2 (`third_party/pcre2`, 10.42, no JIT), and the JNI glue; `BergamotEngine` |
 | `:updater` | `ModelDownloader` downloads, verifies and now also unpacks (`ModelFile.unpackTo`) |
 | app, `translation/` | `TranslationService` (the `:translate` process), `TranslationClient` (the keyboard's side), the bar, the settings screen and its download controller |
-| `tools/translate/` | `checkout_engine.sh` (the sources), `make_catalog.py` (catalog and staging), `publish_models.sh` (the release, owner only), `build_host_engine.sh` and `fetch_test_model.sh` (the real-model test) |
+| `tools/translate/` | `checkout_engine.sh` (the sources), `make_catalog.py` (catalog and staging), `publish_models.sh` (the release, owner only), `make_notice.py` (the licence notice), `build_host_engine.sh` and `fetch_test_model.sh` (the real-model test) |

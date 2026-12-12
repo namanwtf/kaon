@@ -43,9 +43,7 @@ jobs:
         run: tools/voice/checkout_whisper.sh
 
       # The translation engine (mozilla/translations and pcre2), shallow; see the script.
-
       - name: Check out the translation engine
-
         run: tools/translate/checkout_engine.sh
 
       - name: Enable KVM
