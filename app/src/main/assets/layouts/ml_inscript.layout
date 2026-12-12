@@ -1,5 +1,6 @@
 # മലയാളം (Malayalam InScript). Shift gives the second form of each key (written key^shifted); the chillu letters are
 # on a long press (ൻ is shift of ന). EXPERIMENTAL: not reviewed by a native speaker.
+# A long press of the virama gives the zero-width non-joiner and joiner (ZWNJ, ZWJ), which keep or change the joined form.
 name: മലയാളം (InScript, experimental)
 locale: ml-IN
 script: malayalam
@@ -7,6 +8,6 @@ lettersLabel: അആഇ
 letters: ൌൈാീൂബഹഗദജഡോേ്ിുപരകതചടെൊംമനവലസയ
 ---
 ൌ^ഔ[1{ൗ}] ൈ^ഐ[2] ാ^ആ[3] ീ^ഈ[4] ൂ^ഊ[5] ബ^ഭ[6] ഹ^ങ[7] ഗ^ഘ[8] ദ^ധ[9] ജ^ഝ[0] ഡ^ഢ[ഞ]
-ോ^ഓ േ^ഏ ്^അ ി^ഇ ു^ഉ പ^ഫ ര^റ[ർ] ക^ഖ ത^ഥ ച^ഛ ട^ഠ
+ോ^ഓ േ^ഏ ്^അ[‌‍] ി^ഇ ു^ഉ പ^ഫ ര^റ[ർ] ക^ഖ ത^ഥ ച^ഛ ട^ഠ
 {shift}*1.5 െ^എ ൊ^ഒ ം^ഃ മ^ണ[ൺ] ന^ൻ വ^ഴ ല^ള[ൽൾ] സ^ശ[ഷ] യ^ൃ[ഋ] {delete}*1.5
 {layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

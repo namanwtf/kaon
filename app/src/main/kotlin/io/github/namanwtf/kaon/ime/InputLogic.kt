@@ -489,7 +489,7 @@ class InputLogic(
             lastSwipe = null
             lastDictation = null
             val inWord = composing.isNotEmpty()
-            if (profile.composing && TextUtil.isWordText(text, inWord)) {
+            if (profile.composing && (TextUtil.isWordText(text, inWord) || inWord && TextUtil.isJoiner(text))) {
                 typeWordChar(ed, text)
             } else if (!profile.composing && TextUtil.isWordText(text, false)) {
                 wordTaps?.dropPending()

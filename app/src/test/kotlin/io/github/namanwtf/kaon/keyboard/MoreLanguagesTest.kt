@@ -1,16 +1,21 @@
 package io.github.namanwtf.kaon.keyboard
 
+import io.github.namanwtf.kaon.gesture.FlickCase
 import io.github.namanwtf.kaon.ime.CandidateKind
+import io.github.namanwtf.kaon.ime.CaseText
 import io.github.namanwtf.kaon.ime.KdicDictionaries
 import io.github.namanwtf.kaon.ime.KdicSuggestionProvider
 import io.github.namanwtf.kaon.ime.PredictionTestSupport
 import io.github.namanwtf.kaon.ime.SuggestionRequest
 import io.github.namanwtf.kaon.ime.swipe.SwipeLayouts
+import io.github.namanwtf.kaon.ime.swipe.SwipeResults
 import io.github.namanwtf.kaon.ime.swipe.SwipeTestSupport
 import io.github.namanwtf.kaon.prediction.KdicDictionary
 import io.github.namanwtf.kaon.spell.SpellLanguages
+import io.github.namanwtf.kaon.swipe.SwipeCandidate
 import io.github.namanwtf.kaon.swipe.WordFolding
 import java.io.File
+import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -132,6 +137,16 @@ class MoreLanguagesTest {
             assertTrue(sh.contains(latin), latin)
             assertTrue(sr.contains(cyrillic), cyrillic)
         }
+        // a prefix before j writes н and ј, not њ (konj alone stays коњ)
+        assertTrue(sr.contains("инјекција"))
+        assertTrue(!sr.contains("ињекција"))
+        assertTrue(sr.contains("коњ"))
+        // everyday Croatian words Serbian does not use are left out of the Cyrillic list (the Latin one keeps them)
+        for ((latin, cyrillic) in listOf("tko" to "тко", "kruh" to "крух", "tjedan" to "тједан")) {
+            assertTrue(sh.contains(latin), latin)
+            assertTrue(!sr.contains(cyrillic), cyrillic)
+        }
+        for (w in listOf("ко", "хлеб", "недеља")) assertTrue(sr.contains(w), w)
         // the spell checker: the locales of the subtypes and those Android may hand it
         for ((locale, lang) in mapOf("hr" to "sh", "hr_HR" to "sh", "bs" to "sh", "sr_ZZ" to "sh", "sr_Latn_RS" to "sh", "sr-Latn" to "sh", "sr" to "sr", "sr_RS" to "sr"))
             assertEquals(lang, SpellLanguages.ofLocale(locale), locale)
@@ -147,6 +162,30 @@ class MoreLanguagesTest {
         assertEquals("geor", SpellLanguages.scriptOfWord("გამარჯობა"))
         assertEquals("armn", SpellLanguages.scriptOfWord("բարև"))
         for (lang in listOf("vi", "az", "uz", "sw", "eu", "gl", "cy")) assertEquals("latn", KdicDictionaries.scriptOf(lang), lang)
+    }
+
+    @Test
+    fun georgianHasNoCapitalsAtTheStartOfASentenceArmenianDoes() {
+        val ka = CaseText.localeOf("ka_qwerty")
+        // Mkhedruli has no capitals: shift and a sentence start leave it as it is (Mtavruli is for all-caps text only)
+        assertEquals("გამარჯობა", CaseText.capitalizeFirst("გამარჯობა", ka))
+        assertEquals("ჿ", CaseText.capitalizeFirst("ჿ", ka))
+        assertEquals("გამარჯობა", FlickCase.apply("გამარჯობა", ShiftState.ONCE, ka))
+        assertEquals(listOf("გამარჯობა"), SwipeResults.format(listOf(SwipeCandidate("გამარჯობა", 0.0, 1)), shifted = true, locale = ka))
+        // caps lock still writes Mtavruli, as before
+        assertEquals("გამარჯობა".uppercase(ka), FlickCase.apply("გამარჯობა", ShiftState.LOCKED, ka))
+        // every other script capitalises exactly as before
+        assertEquals("Բարև", CaseText.capitalizeFirst("բարև", CaseText.localeOf("hy_phonetic")))
+        assertEquals("Привет", CaseText.capitalizeFirst("привет", Locale.ROOT))
+        assertEquals("Ǆep", CaseText.capitalizeFirst("ǆep", Locale.ROOT))
+        assertEquals("Hello", CaseText.capitalizeFirst("hello", Locale.ROOT))
+        assertEquals("İyi", CaseText.capitalizeFirst("iyi", CaseText.localeOf("tr_q")))
+        assertEquals("Ẽ", CaseText.capitalizeFirst("ẽ", Locale.ROOT))
+        assertEquals("Ωμέγα", CaseText.capitalizeFirst("ωμέγα", Locale.ROOT))
+        for (cp in 0x10A0..0x10FF) {
+            val c = String(Character.toChars(cp))
+            if (CaseText.isMkhedruli(cp)) assertEquals(c, CaseText.capitalizeFirst(c, ka))
+        }
     }
 
     @Test

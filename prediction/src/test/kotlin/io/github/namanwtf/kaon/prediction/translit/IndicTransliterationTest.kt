@@ -53,7 +53,9 @@ class IndicTransliterationTest {
     @Test
     fun theRulesWriteEachScript() {
         val cases = mapOf(
-            "bn" to listOf("ami" to "আমি", "kemon" to "কেমন", "valo" to "ভাল", "kheye" to "খেয়ে", "tumi" to "তুমি"),
+            "bn" to listOf("ami" to "আমি", "kemon" to "কেমন", "valo" to "ভাল", "kheye" to "খেয়ে", "tumi" to "তুমি",
+                // y: য at the start, the য-phala after a consonant, য় after a vowel
+                "kya" to "ক্যা", "byokti" to "ব্যক্তি", "jaoya" to "জাওয়া", "yatra" to "যাত্রা"),
             "mr" to listOf("mi" to "मी", "kaay" to "काय", "zaalaa" to "झाला", "naahi" to "नाही", "kasa" to "कसा"),
             "ta" to listOf("naan" to "நான்", "enna" to "என்ன", "konjam" to "கொஞ்சம்", "avan" to "அவன்", "thamizh" to "தமிழ்"),
             "te" to listOf("manam" to "మనం", "ela" to "ఎలా", "cheppu" to "చెప్పు", "illu" to "ఇల్లు"),

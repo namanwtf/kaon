@@ -49,14 +49,17 @@ object Credits {
             name = "Dakshina dataset",
             licence = "CC BY-SA 4.0",
             url = "https://github.com/google-research-datasets/dakshina",
-            usedFor = "How native speakers write Hindi in English letters, which shaped the spellings of the Hinglish dictionary " +
-                "and of voice typing on the Hinglish keyboard, and the Devanagari words of the layout Hindi (Latin → देवनागरी).",
+            usedFor = "How native speakers write Hindi and other Indian languages in English letters, which shaped the spellings " +
+                "of the Hinglish dictionary and of voice typing on the Hinglish keyboard, and the words the Latin-letters " +
+                "layouts of Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati and Kannada write; and its Wikipedia text, " +
+                "behind the Marathi, Telugu, Gujarati, Kannada, Malayalam and Punjabi dictionaries.",
         ),
         Credit(
             name = "Mozilla Common Voice",
             licence = "CC0 1.0",
             url = "https://github.com/common-voice/common-voice",
-            usedFor = "Sentences behind the next-word suggestions of most languages.",
+            usedFor = "Sentences behind the next-word suggestions of most languages, and the words of the Azerbaijani, " +
+                "Welsh, Basque, Galician, Swahili, Uzbek, Georgian and Armenian dictionaries.",
         ),
         Credit(
             name = "Universal Dependencies",

@@ -65,6 +65,24 @@ class InputLogicTest {
     }
 
     @Test
+    fun aZeroWidthJoinerOrNonJoinerTypedInAWordStaysInTheWord() {
+        start()
+        logic.onText("ক")
+        logic.onText("্")
+        logic.onText("\u200C")
+        logic.onText("ষ")
+        assertEquals("[ক্\u200Cষ|]", ed.dump())
+        assertTrue(logic.isComposing)
+        assertEquals("ক্\u200Cষ", provider.requests.last().composing)
+        logic.onText("\u200D")
+        assertEquals("[ক্\u200Cষ\u200D|]", ed.dump())
+        // outside a word it is typed as it always was, as text that starts no word
+        logic.onSpace()
+        logic.onText("\u200C")
+        assertFalse(logic.isComposing)
+    }
+
+    @Test
     fun spaceCommitsTheWordAndAddsASpace() {
         start()
         type("hello ")

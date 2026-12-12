@@ -17,15 +17,41 @@ object SpellLanguages {
      * the Serbo-Croatian "sh" of Croatian and Bosnian, Serbian in Cyrillic stays "sr".
      */
     fun ofLocale(locale: String?): String? {
+        val (lang, rest) = split(locale) ?: return null
+        val latin = "latn" in rest || (lang in ZZ_LATIN && "zz" in rest)
+        val base = KdicDictionaries.languageOf(lang)
+        return if (latin && KdicDictionaries.scriptOf(base) != LATIN) KdicDictionaries.languageOf("$base-latn") else base
+    }
+
+    /**
+     * The session language for [locale] with the user's [enabled] languages: [ofLocale] when that language is switched on,
+     * otherwise the language 0.1.30 made of the locale ([legacyOfLocale]), so that a phone that does not use the
+     * languages added after 0.1.30 is checked exactly as before.
+     */
+    fun sessionOf(locale: String?, enabled: List<String>): String? {
+        val now = ofLocale(locale) ?: return null
+        return if (now in enabled) now else legacyOfLocale(locale)
+    }
+
+    /**
+     * What 0.1.30 made of [locale]: [ofLocale], except for the Serbo-Croatian "sh" added after it. 0.1.30 kept Croatian and
+     * Bosnian as "hr" and "bs", Serbian as "sr" ("sr_ZZ" was not Latin then) and Serbian in Latin letters as "sr-latn".
+     */
+    fun legacyOfLocale(locale: String?): String? {
+        val now = ofLocale(locale)
+        if (now != "sh") return now
+        val (lang, rest) = split(locale) ?: return null
+        return if (lang == "sr") (if ("latn" in rest) "sr-latn" else "sr") else lang
+    }
+
+    /** The language subtag of [locale] in lower case and its other subtags, or null when it has no language. */
+    private fun split(locale: String?): Pair<String, List<String>>? {
         val s = locale?.trim().orEmpty()
         if (s.isEmpty()) return null
         val parts = s.split('_', '-')
         val lang = parts[0].lowercase()
         if (!lang.all { it in 'a'..'z' } || lang.length !in 2..3) return null
-        val rest = parts.drop(1).filter { it.isNotEmpty() }.map { it.removePrefix("#").lowercase() }
-        val latin = "latn" in rest || (lang in ZZ_LATIN && "zz" in rest)
-        val base = KdicDictionaries.languageOf(lang)
-        return if (latin && KdicDictionaries.scriptOf(base) != LATIN) KdicDictionaries.languageOf("$base-latn") else base
+        return lang to parts.drop(1).filter { it.isNotEmpty() }.map { it.removePrefix("#").lowercase() }
     }
 
     /**
@@ -73,9 +99,14 @@ object SpellLanguages {
      *    checked in the first switched-on language of its alphabet; none: not checked.
      *  - The other switched-on languages of the same alphabet (at most [MAX_OTHERS]) count a word as known, as when typing in
      *    two languages: a Hinglish word in an English text is not a typo.
+     *
+     * The alphabet of a session language that is not switched on is the one of 0.1.30 ([KdicDictionaries.legacyScriptOf]): a
+     * phone in Marathi with Hindi switched on checks Devanagari words in Hindi, one in Bengali with English switched on leaves
+     * Latin words unchecked, as before the languages after 0.1.30 were added.
      */
     fun plan(session: String?, script: String, enabled: List<String>): Plan? {
-        val main = if (session != null && KdicDictionaries.scriptOf(session) == script) {
+        val sessionScript = session?.let { if (it in enabled) KdicDictionaries.scriptOf(it) else KdicDictionaries.legacyScriptOf(it) }
+        val main = if (session != null && sessionScript == script) {
             session.takeIf { it in enabled } ?: return null
         } else {
             enabled.firstOrNull { KdicDictionaries.scriptOf(it) == script } ?: return null

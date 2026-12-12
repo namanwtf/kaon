@@ -1,5 +1,6 @@
 # বাংলা (Bengali InScript). Shift gives the second form of each key (written key^shifted). Long-press the top row for Bengali
 # digits. EXPERIMENTAL: not reviewed by a native speaker.
+# A long press of the virama gives the zero-width non-joiner and joiner (ZWNJ, ZWJ), which keep or change the joined form.
 name: বাংলা (InScript, experimental)
 locale: bn-IN
 script: bengali
@@ -8,6 +9,6 @@ digits: ১২৩৪৫৬৭৮৯০
 letters: ৌ ৈ া ী ূ ব হ গ দ জ ড ো ে ্ ি ু প র ক ত চ ট ৃ ং ম ন য় ল স য
 ---
 ৌ^ঔ[১] ৈ^ঐ[২] া^আ[৩] ী^ঈ[৪] ূ^ঊ[৫] ব^ভ[৬] হ^ঙ[৭] গ^ঘ[৮] দ^ধ[৯] জ^ঝ[০] ড^ঢ[ঞ]
-ো^ও ে^এ ্^অ ি^ই ু^উ প^ফ র^{ড়} ক^খ ত^থ চ^ছ ট^ঠ
+ো^ও ে^এ ্^অ[‌‍] ি^ই ু^উ প^ফ র^{ড়} ক^খ ত^থ চ^ছ ট^ঠ
 {shift}*1.5 ৃ^ঋ ং^ঁ[ঃ] ম^ণ ন^ৎ য়^{ঢ়} ল স^শ[ষ] য {delete}*1.5
 {layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

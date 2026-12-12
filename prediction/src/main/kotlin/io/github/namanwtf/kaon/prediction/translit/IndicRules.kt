@@ -24,6 +24,7 @@ package io.github.namanwtf.kaon.prediction.translit
  * final-virama yes             a word-final consonant keeps the virama (Tamil: கல் for "kal")
  * c kh ख                       a consonant: Latin, then the script
  * c^ n ந                       a consonant only at the start of a word (Tamil n: ந at the start, ன elsewhere)
+ * c+ y য                       a consonant only right after a consonant (Bengali y: the য-phala ্য of ক্যা)
  * v aa आ ा                     a vowel: Latin, letter, sign after a consonant (- for none: the inherent vowel)
  * ```
  * Anything but the letters a-z gives nothing. Written for Kaon.
@@ -40,8 +41,8 @@ class IndicRules private constructor(private val scheme: Scheme) {
         val finalI: String?,
         val finalILetter: String?,
         val finalVirama: Boolean,
-        /** (Latin, script, only at the start of a word), longest Latin first. */
-        val consonants: List<Triple<String, String, Boolean>>,
+        /** (Latin, script, where: [ANYWHERE], [AT_START] of a word or [AFTER_CONSONANT]), longest Latin first. */
+        val consonants: List<Triple<String, String, Int>>,
         /** (Latin, letter, sign), longest Latin first. */
         val vowels: List<Triple<String, String, String>>,
     )
@@ -61,7 +62,10 @@ class IndicRules private constructor(private val scheme: Scheme) {
                 i += v.first.length
                 continue
             }
-            val c = scheme.consonants.firstOrNull { (l, _, start) -> (!start || i == 0) && latin.startsWith(l, i) } ?: return null
+            val afterConsonant = out.lastOrNull() is Unit.C
+            val c = scheme.consonants.firstOrNull { (l, _, where) ->
+                (where == ANYWHERE || (where == AT_START && i == 0) || (where == AFTER_CONSONANT && afterConsonant)) && latin.startsWith(l, i)
+            } ?: return null
             out += Unit.C(c.first, c.second)
             i += c.first.length
         }
@@ -128,7 +132,7 @@ class IndicRules private constructor(private val scheme: Scheme) {
             var finalI: String? = null
             var finalILetter: String? = null
             var finalVirama = false
-            val consonants = ArrayList<Triple<String, String, Boolean>>()
+            val consonants = ArrayList<Triple<String, String, Int>>()
             val vowels = ArrayList<Triple<String, String, String>>()
             for ((n, raw) in text.lines().withIndex()) {
                 val line = raw.trim()
@@ -145,10 +149,10 @@ class IndicRules private constructor(private val scheme: Scheme) {
                     "final-i" -> { need(2); finalI = if (f[1] == "-") null else f[1] }
                     "final-i-letter" -> { need(2); finalILetter = f[1] }
                     "final-virama" -> { need(2); finalVirama = f[1] == "yes" }
-                    "c", "c^" -> {
+                    "c", "c^", "c+" -> {
                         need(3)
                         require(f[1].all { it in 'a'..'z' }) { "line ${n + 1}: $line" }
-                        consonants += Triple(f[1], f[2], f[0] == "c^")
+                        consonants += Triple(f[1], f[2], when (f[0]) { "c^" -> AT_START; "c+" -> AFTER_CONSONANT; else -> ANYWHERE })
                     }
                     "v" -> {
                         need(4)
@@ -161,9 +165,13 @@ class IndicRules private constructor(private val scheme: Scheme) {
             val v = requireNotNull(virama) { "no virama" }
             require(consonants.isNotEmpty() && vowels.isNotEmpty()) { "no letters" }
             // longest first; of the same length the file's order (a start-of-word consonant before the plain one)
-            val c = consonants.withIndex().sortedWith(compareByDescending<IndexedValue<Triple<String, String, Boolean>>> { it.value.first.length }.thenBy { it.index }).map { it.value }
+            val c = consonants.withIndex().sortedWith(compareByDescending<IndexedValue<Triple<String, String, Int>>> { it.value.first.length }.thenBy { it.index }).map { it.value }
             val w = vowels.withIndex().sortedWith(compareByDescending<IndexedValue<Triple<String, String, String>>> { it.value.first.length }.thenBy { it.index }).map { it.value }
             return IndicRules(Scheme(v, nasal, nasalAfter, nasalM, finalA, finalI, finalILetter, finalVirama, c, w))
         }
+
+        const val ANYWHERE = 0
+        const val AT_START = 1
+        const val AFTER_CONSONANT = 2
     }
 }

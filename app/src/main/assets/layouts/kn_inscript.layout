@@ -1,5 +1,6 @@
 # ಕನ್ನಡ (Kannada InScript). Shift gives the second form of each key (written key^shifted). EXPERIMENTAL: not reviewed by a
 # native speaker.
+# A long press of the virama gives the zero-width non-joiner and joiner (ZWNJ, ZWJ), which keep or change the joined form.
 name: ಕನ್ನಡ (InScript, experimental)
 locale: kn-IN
 script: kannada
@@ -7,6 +8,6 @@ lettersLabel: ಅಆಇ
 letters: ೌೈಾೀೂಬಹಗದಜಡೋೇ್ಿುಪರಕತಚಟೆೊಂಮನವಲಸಯ
 ---
 ೌ^ಔ[1] ೈ^ಐ[2] ಾ^ಆ[3] ೀ^ಈ[4] ೂ^ಊ[5] ಬ^ಭ[6] ಹ^ಙ[7] ಗ^ಘ[8] ದ^ಧ[9] ಜ^ಝ[0] ಡ^ಢ[ಞ]
-ೋ^ಓ ೇ^ಏ ್^ಅ ಿ^ಇ ು^ಉ ಪ^ಫ ರ^ಱ ಕ^ಖ ತ^ಥ ಚ^ಛ ಟ^ಠ
+ೋ^ಓ ೇ^ಏ ್^ಅ[‌‍] ಿ^ಇ ು^ಉ ಪ^ಫ ರ^ಱ ಕ^ಖ ತ^ಥ ಚ^ಛ ಟ^ಠ
 {shift}*1.5 ೆ^ಎ ೊ^ಒ ಂ^ಃ ಮ^ಣ ನ ವ^ೃ[ಋ] ಲ^ಳ ಸ^ಶ[ಷ] ಯ {delete}*1.5
 {layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

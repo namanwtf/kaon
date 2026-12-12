@@ -51,6 +51,13 @@ object TextUtil {
         return Character.isDigit(cp) || isApostrophe(cp) || isMiddleDot(cp)
     }
 
+    /**
+     * True if [text] is a zero-width non-joiner or joiner (U+200C, U+200D), which the Indic InScript layouts added after
+     * 0.1.30 offer on a long press of the virama: typed inside a word it stays part of the word (ক্‌ষ is one word, not two).
+     * No layout of 0.1.30 has a key for either.
+     */
+    fun isJoiner(text: String): Boolean = text == "\u200C" || text == "\u200D"
+
     /** True if [text] is exactly one word character (see [isWordCodePoint]). Longer strings never are. */
     fun isWordText(text: String, inWord: Boolean): Boolean {
         if (text.isEmpty()) return false

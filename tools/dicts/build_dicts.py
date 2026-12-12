@@ -108,16 +108,41 @@ MAX_LEN = 25
 class SerbianCyrillic:
     """wordfreq's Serbo-Croatian ("sh", in Latin letters: wordfreq writes Serbian's Cyrillic text in Latin letters too) in
     Serbian Cyrillic, letter for letter (lj, nj and dž are one letter each: љ, њ, џ). A word with a letter Serbian does not
-    write (q, w, x, y) is left out; frequencies are those of the Latin word."""
+    write (q, w, x, y) is left out; frequencies are those of the Latin word.
+
+    Two exceptions. Where a prefix ends in n or d before j or ž the pair is two letters (injekcija инјекција, konjunktura
+    конјунктура, nadživeti надживети): SPLIT lists the word beginnings where that happens ("konj" alone stays коњ). And a
+    few everyday Croatian words that Serbian does not use (tko, kruh, tjedan, ...) are left out (CROATIAN_ONLY); the
+    list is short, so other Croatian words of the shared list can still come up in Cyrillic."""
 
     PAIRS = {"lj": "љ", "nj": "њ", "dž": "џ"}
     LETTERS = dict(zip("abcčćdđefghijklmnoprsštuvzž", "абцчћдђефгхијклмнопрсштувзж"))
+    # a word beginning, and where in it the pair splits (the prefix's length)
+    SPLIT = {"injek": 2, "injic": 2, "konjug": 3, "konjunk": 3, "konjuk": 3, "konjekt": 3, "vanjezi": 3, "panjeli": 3,
+             "nadživ": 3, "nadžnj": 3, "nadžup": 3, "podžanr": 3, "podžup": 3, "odžal": 2, "odživ": 2, "predživ": 4}
+    CROATIAN_ONLY = {
+        "tko", "netko", "nitko", "itko", "svatko", "kruh", "kruha", "kruhom", "tjedan", "tjedna", "tjednu", "tjedno",
+        "tjedni", "tjednima", "tisuća", "tisuću", "tisuće", "tisućama", "glazba", "glazbe", "glazbu", "glazbi",
+        "glazbeni", "povijest", "povijesti", "obitelj", "obitelji", "znanost", "znanosti", "sveučilište", "sveučilišta",
+        "općina", "općine", "općini", "točno", "točka", "točke", "točku", "vlak", "vlaka", "vlakom", "nogomet",
+        "nogometa", "nogometni", "zrakoplov", "zrakoplova", "kolodvor", "kolodvora", "tvrtka", "tvrtke", "tvrtku",
+        "siječanj", "siječnja", "veljača", "veljače", "ožujak", "ožujka", "travanj", "travnja", "svibanj", "svibnja",
+        "lipanj", "lipnja", "srpanj", "srpnja", "rujan", "rujna", "listopad", "listopada",
+        "prosinac", "prosinca", "vanjski", "vanjske", "vanjskih", "kava", "kave",
+        "kavu", "uopće"}
 
     def __init__(self, wf):
         self.wf = wf
         self.latin = {}
 
     def cyrillic(self, w):
+        for start, k in self.SPLIT.items():
+            if w.startswith(start):
+                a, b = self._letters(w[:k]), self._letters(w[k:])
+                return a + b if a is not None and b is not None else None
+        return self._letters(w)
+
+    def _letters(self, w):
         out = []
         i = 0
         while i < len(w):
@@ -136,7 +161,10 @@ class SerbianCyrillic:
     def top_n_list(self, lang, n, wordlist="best"):
         out = []
         for w in self.wf.top_n_list("sh", n, wordlist=wordlist):
-            c = self.cyrillic(unicodedata.normalize("NFC", w))
+            w = unicodedata.normalize("NFC", w)
+            if w in self.CROATIAN_ONLY:
+                continue
+            c = self.cyrillic(w)
             if c and c not in self.latin:
                 self.latin[c] = w
                 out.append(c)

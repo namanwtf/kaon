@@ -105,6 +105,29 @@ class IndicLayoutsTest {
     }
 
     @Test
+    fun theViramaGivesTheJoinersOnALongPressMarathiHasItsCandraAUrduItsHarakat() {
+        val joiners = listOf(PopupLabels.ZWNJ, PopupLabels.ZWJ)
+        val viramas = mapOf("bn" to "্", "mr" to "्", "gu" to "્", "ta" to "்", "te" to "్", "kn" to "್", "ml" to "്", "pa" to "੍")
+        for ((lang, virama) in viramas) {
+            val key = repo.get("${lang}_inscript").keys.single { it.text == virama }
+            assertEquals(joiners, key.popups, lang)
+            assertEquals(joiners, key.shiftedPopups, lang)
+        }
+        // Hindi's layout is as it was: no joiners on any key
+        assertTrue(repo.get("hi_inscript").keys.none { k -> (k.popups + k.shiftedPopups).any { it in joiners } })
+        assertEquals("ZWNJ", PopupLabels.shown(PopupLabels.ZWNJ))
+        assertEquals("ZWJ", PopupLabels.shown(PopupLabels.ZWJ))
+        assertEquals("অ", PopupLabels.shown("অ"))
+        // Marathi's ॲ (ॲप, ॲसिड) first on a long press of ॅ, then Hindi's ऍ
+        val candra = repo.get("mr_inscript").keys.single { it.shiftedText == "ॅ" }
+        assertEquals(listOf("ॲ", "ऍ"), candra.popups)
+        assertTrue("ॲ" in reachable("mr_inscript"))
+        // Urdu's harakat on a long press of ء, after its digit
+        val hamza = repo.get("ur_standard").keys.single { it.text == "ء" }
+        assertEquals(listOf("۸", "\u064E", "\u0650", "\u064F", "\u0651", "\u0652", "\u064B", "\u0670"), hamza.popups)
+    }
+
+    @Test
     fun urduIsRightToLeftWithNoShiftAndUrduDigitsAndPunctuation() {
         val ur = repo.get("ur_standard")
         assertTrue(ur.rtl)

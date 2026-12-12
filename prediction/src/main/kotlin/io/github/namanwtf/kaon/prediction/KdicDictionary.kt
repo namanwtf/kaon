@@ -610,7 +610,8 @@ class KdicDictionary private constructor(
             Math.pow(2.0, (w - 255) / 28.0).toFloat()
 
         internal fun capitalise(word: String, locale: Locale): String {
-            if (word.isEmpty()) return word
+            // Georgian (Mkhedruli) has no capitals: its Unicode upper case (Mtavruli) is for all-caps text only
+            if (word.isEmpty() || word[0] in '\u10D0'..'\u10FA' || word[0] in '\u10FD'..'\u10FF') return word
             val first = word.substring(0, 1).uppercase(locale)
             return first + word.substring(1)
         }

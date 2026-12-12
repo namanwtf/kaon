@@ -430,6 +430,24 @@ class KdicDictionaries(private val source: DictionarySource) {
         }
 
         /**
+         * The alphabet [scriptOf] gave [language] in 0.1.30, before the Indian scripts, Georgian and Armenian had their own:
+         * Cyrillic, Arabic, Greek, Hebrew and Hindi's Devanagari, every other language Latin. The spell checker reads a session
+         * language the user has not switched on with it ([io.github.namanwtf.kaon.spell.SpellLanguages.plan]), so that a phone
+         * in Marathi, Nepali or Bengali is checked exactly as in 0.1.30 until the user adds that language.
+         */
+        fun legacyScriptOf(language: String): String {
+            val lang = languageOf(language)
+            return when {
+                lang in CYRILLIC -> "cyrl"
+                lang in ARABIC -> "arab"
+                lang == "el" -> "grek"
+                lang == "he" -> "hebr"
+                lang == "hi" -> "deva"
+                else -> "latn"
+            }
+        }
+
+        /**
          * `en_qwerty` -> `en`, `de-CH_qwertz` -> `de`: the dictionary language of a layout id or language tag. A language in
          * Latin letters whose own script is another one carries it: `hi_latn_qwerty` and `hi-Latn-IN` -> `hi-latn` (Hinglish),
          * so that it does not share the dictionary and the learned words of the Devanagari `hi`. [ALIASES] apply to both forms:

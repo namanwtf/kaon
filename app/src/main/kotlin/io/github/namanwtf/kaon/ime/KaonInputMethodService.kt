@@ -938,6 +938,8 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
         if (id.isEmpty() || id == session.languageId) return
         // the system answering an earlier request of ours (see [announceLanguage]) with a language we have already left
         if (SystemClock.uptimeMillis() - announcedAt < ANNOUNCE_WINDOW_MS) return
+        // a layout of a language added after 0.1.30 that the user has not switched on: the system chose it, not the user
+        if (!AddedLayouts.followsSubtype(id, prefs.enabledLayouts)) return
         setLanguage(id, announce = false)
     }
 
@@ -1650,7 +1652,7 @@ class KaonInputMethodService : InputMethodService(), KeyboardListener, InputLogi
     override fun onTextEnded() = touch.onTextEnded()
 
     override fun onAutoShift(shift: AutoShift) {
-        keyboardView?.applyAutoShift(shift)
+        keyboardView?.applyAutoShift(AddedLayouts.autoShift(session.languageId, shift))
     }
 
     /** The view publishes its letter keys to one host; swipe typing, the suggestion provider and the flick words all need them. */

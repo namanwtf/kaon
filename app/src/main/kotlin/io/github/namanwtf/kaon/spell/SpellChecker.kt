@@ -164,8 +164,8 @@ class KaonSpellChecker(
     fun checkWords(words: List<String>, locale: String?, max: Int, sequential: Boolean, cancelled: () -> Boolean = { false }): List<Answer?> {
         if (isPrivate()) return words.map { null }
         val budget = Budget(cancelled)
-        val session = SpellLanguages.ofLocale(locale)
         val enabled = lexicons.enabledLanguages()
+        val session = SpellLanguages.sessionOf(locale, enabled)
         var previous: String? = null
         return words.map { raw ->
             if (!budget.mayLook()) return@map null
@@ -198,8 +198,8 @@ class KaonSpellChecker(
     fun checkSentences(texts: List<String>, locale: String?, max: Int, cancelled: () -> Boolean = { false }): List<List<Placed>> {
         if (isPrivate()) return texts.map { emptyList() }
         val budget = Budget(cancelled)
-        val session = SpellLanguages.ofLocale(locale)
         val enabled = lexicons.enabledLanguages()
+        val session = SpellLanguages.sessionOf(locale, enabled)
         return texts.map { full ->
             val text = if (full.length > limits.maxTextLength) full.substring(0, limits.maxTextLength) else full
             val out = ArrayList<Placed>()

@@ -1,6 +1,7 @@
 # Bengali typed in Latin letters, written in Bengali: the rules for a word the table (bn.tsv) does not have. Read by
 # prediction/.../translit/IndicRules.kt (format there). Written for Kaon (CC0). Bengali chat writes v for ভ ("valo" ভালো), y
-# for য at the start of a word and য় elsewhere ("kheye" খেয়ে), "ei" for এই, and a final i short ("ami" আমি).
+# for য at the start of a word, the য-phala ্য after a consonant ("kya" ক্যা) and য় after a vowel ("kheye" খেয়ে), "ei" for
+# এই, and a final i short ("ami" আমি).
 # Bengali's inherent vowel is said o, so a typed a is the vowel sign া ("bhalo" ভাল, "amar" আমার) and a typed o after a consonant
 # is the inherent vowel ("kemon" কেমন): measured on held-out sentences this writes 36 % of words right against 14 % for Hindi's a and o.
 virama ্
@@ -29,6 +30,7 @@ c p প
 c b ব
 c m ম
 c^ y য
+c+ y য
 c y য়
 c r র
 c l ল

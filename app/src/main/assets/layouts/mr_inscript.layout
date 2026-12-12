@@ -1,6 +1,8 @@
 # मराठी (Devanagari InScript, the keys of the Hindi InScript layout with Marathi's letters). Shift gives the second form of each
-# key (written key^shifted). Long-press the top row for Devanagari digits; ळ is shift of ल, ृ ॅ ॉ on the bottom row.
+# key (written key^shifted). Long-press the top row for Devanagari digits; ळ is shift of ल, ृ ॅ ॉ on the bottom row,
+# ॲ (Marathi's ॲप, ॲसिड) and ऍ on a long press of ॅ.
 # EXPERIMENTAL: not reviewed by a native speaker.
+# A long press of the virama gives the zero-width non-joiner and joiner (ZWNJ, ZWJ), which keep or change the joined form.
 name: मराठी (InScript, experimental)
 locale: mr-IN
 script: devanagari
@@ -8,6 +10,6 @@ lettersLabel: कखग
 letters: ौैाीूबहगदजडोे्िुपरकतचटृंमनवलसय
 ---
 ौ^औ[१] ै^ऐ[२] ा^आ[३] ी^ई[४] ू^ऊ[५] ब^भ[६] ह^ङ[७] ग^घ[८] द^ध[९] ज^झ[०{ज्ञ}] ड^ढ[ञ]
-ो^ओ े^ए ्^अ ि^इ ु^उ प^फ र^ऱ क^ख त^थ च^छ ट^ठ
-{shift}*1.5 ृ^ऋ ं^ँ[ः] म^ण न^ॅ[ऍ] व^ॉ[ऑ] ल^ळ स^श[ष] य {delete}*1.5
+ो^ओ े^ए ्^अ[‌‍] ि^इ ु^उ प^फ र^ऱ क^ख त^थ च^छ ट^ठ
+{shift}*1.5 ृ^ऋ ं^ँ[ः] म^ण न^ॅ[ॲऍ] व^ॉ[ऑ] ल^ळ स^श[ष] य {delete}*1.5
 {layer:symbols}*1.5 {lang} {comma} {space}*5 {period}[।,?!:;'"-…] {enter}*1.5

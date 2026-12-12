@@ -105,6 +105,29 @@ class IndicTransliterationLayoutsTest {
     }
 
     @Test
+    fun whatIsLearnedGoesToTheLanguageOfTheCallbackEvenAfterAnotherLayoutStarted() {
+        // Bengali offers আমি for "aami"; the user switches to Tamil before the backspace that takes it back arrives
+        provider.onInputStarted(id("bn"), incognito = false)
+        assertEquals("আমি", provider.suggest(request("aami", "bn")).single { it.autoCorrect }.text)
+        provider.onInputStarted(id("ta"), incognito = false)
+        provider.suggest(request("naan", "ta"))
+        provider.onAutoCorrectRejected("aami", "আমি", id("bn"))
+        assertTrue(store.dictionaryNow("bn").isReverted("aami", "আমি"), "remembered for Bengali")
+        assertFalse(store.dictionaryNow("ta").isReverted("aami", "আমি"), "not for Tamil")
+        assertFalse(store.dictionaryNow("hi").isReverted("aami", "আমি"))
+        // and the other way: Tamil's offer, taken back with a tap on the Latin word, after Bengali started again
+        assertEquals("நான்", provider.suggest(request("naan", "ta")).single { it.autoCorrect }.text)
+        provider.onSuggestionPicked("naan", null, id("ta"))
+        provider.onInputStarted(id("bn"), incognito = false)
+        assertTrue(store.dictionaryNow("ta").isReverted("naan", "நான்"))
+        assertFalse(store.dictionaryNow("bn").isReverted("naan", "நான்"))
+        provider.onInputStarted(id("ta"), incognito = false)
+        assertTrue(provider.suggest(request("naan", "ta")).none { it.autoCorrect }, "a space keeps naan Latin in Tamil")
+        provider.onInputStarted(id("bn"), incognito = false)
+        assertTrue(provider.suggest(request("aami", "bn")).none { it.autoCorrect }, "and aami in Bengali")
+    }
+
+    @Test
     fun oneTableIsKeptAtATimeAndAnotherLayoutFreesIt() {
         provider.onInputStarted(id("bn"), incognito = false)
         assertNotNull(tables.peek("bn"))

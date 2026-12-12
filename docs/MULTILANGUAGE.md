@@ -484,9 +484,12 @@ is packaged with its layouts and read only when one of them is in use.
 **Native-script layouts.** InScript, as the Hindi one: the same key positions, each script's letters in the place of their
 Devanagari counterparts (the Unicode blocks of the Indian scripts are parallel), a second form on shift (the aspirate, the
 independent vowel), digits of the script on a long press of the top row (Tamil, Telugu, Kannada and Malayalam write ASCII
-digits). Marathi is the Hindi InScript with Marathi's letters on its bottom row (ळ, ृ, ॅ, ॉ). Malayalam's chillu letters are
-on a long press (ൻ also on shift of ന). Urdu is phonetic (each letter near the Latin key of its sound), right to left, with
-no shift key and the rarer letters on a long press, as Arabic and Persian are. Every layout types at least 99.5 % of its
+digits). Marathi is the Hindi InScript with Marathi's letters on its bottom row (ळ, ृ, ॅ, ॉ; ॲ of ॲप and ऍ on a long press
+of ॅ). Malayalam's chillu letters are on a long press (ൻ also on shift of ന). On all eight InScript layouts (not the Hindi
+one, which is as in 0.1.30) a long press of the virama gives the zero-width non-joiner and joiner (shown as ZWNJ and ZWJ),
+which stay part of the word being typed. Urdu is phonetic (each letter near the Latin key of its sound), right to left, with
+no shift key and the rarer letters on a long press, as Arabic and Persian are; the harakat (zabar, zer, pesh, shadda, jazm,
+do zabar, khari zabar) are on a long press of ء. Every layout types at least 99.5 % of its
 dictionary's words (`IndicLayoutsTest`). The layouts are marked experimental: none was reviewed by a native speaker.
 
 **Latin letters, written in the script.** Bengali, Marathi, Tamil, Telugu, Gujarati and Kannada also have a layout like
@@ -494,7 +497,7 @@ dictionary's words (`IndicLayoutsTest`). The layouts are marked experimental: no
 the same engine with each language's data: a table of Latin spellings (`assets/translit/<lang>.tsv`, built by
 `tools/dicts/build_translit_indic.py` from the dictionary's words and the spellings native speakers wrote for them in
 Dakshina) and rules for a word the table lacks (`assets/translit/<lang>.rules`, read by `IndicRules`; a few lines per
-language: Bengali's typed "a" is the vowel sign া and its "o" the inherent vowel, Tamil's "n" is ந at the start of a word and ன
+language: Bengali's typed "a" is the vowel sign া and its "o" the inherent vowel, its "y" the য-phala after a consonant ("kya" ক্যা) and য় after a vowel, Tamil's "n" is ந at the start of a word and ன
 elsewhere, a Tamil word that ends in a consonant writes its pulli). Hindi keeps its own rules (`LatinToDevanagari`); written as a
 rules file they give exactly the same words (`IndicTransliterationTest`). Everything said above for Hindi holds for these
 layouts: the Latin word first on the strip, a space writes the best word ("Space writes the word in the script"), backspace
@@ -504,7 +507,7 @@ the words of the native-script layout. Measured on 300 held-out sentences per la
 
 | Language | Words | A space writes the right word | Among the first three | Spelling in the table |
 |---|---|---|---|---|
-| Bengali | 3 508 | 73.6 % | 76.3 % | 76.9 % |
+| Bengali | 3 508 | 73.8 % | 76.5 % | 76.9 % |
 | Marathi | 2 666 | 73.7 % | 75.1 % | 75.2 % |
 | Tamil | 2 636 | 62.1 % | 63.8 % | 57.5 % |
 | Telugu | 2 802 | 61.7 % | 64.2 % | 62.0 % |
@@ -531,6 +534,17 @@ romanisations, so they can be added the same way.
   Latin-letters layouts use the English ones (CLDR has no Latin-letter names for these languages).
 * Typing in several languages at once mixes only languages of one script: Marathi with Hindi, Urdu with Arabic and Persian;
   the others have no partner.
+
+**Nothing changes for a phone that does not use them.** A layout added after 0.1.30 (`ime/AddedLayouts.kt`) is followed
+when Android switches to its subtype only if the user has switched it on in Kaon: Android can pick one of the new subtypes
+for a system language that matched none in 0.1.30, and Kaon then stays on the layout it was on, as 0.1.30 did. The spell
+checker treats a phone language whose layout is not switched on as 0.1.30 did (`KdicDictionaries.legacyScriptOf`): a Bengali
+or Georgian phone with only English leaves its Latin words unchecked, a Marathi or Nepali one with Hindi checks Devanagari
+words in Hindi (`SpellPlanCompatibilityTest` compares every answer with one recorded from 0.1.30). The automatic shift at a
+sentence start is off on the eight new InScript layouts and on Georgian: a shifted key there is another letter, not a
+capital (the Hindi InScript layout keeps 0.1.30's behaviour, where the shift at a sentence start types the second form of
+the first key). Georgian words are not capitalised at a sentence start or as names (`CaseText.capitalizeFirst`,
+`KdicDictionary.capitalise`): Mkhedruli has no capitals.
 
 ## More languages
 
@@ -563,7 +577,11 @@ words of read-aloud sentences per language, so the lists are smaller than those 
   keys, and share their learned words. Serbian in Cyrillic (`sr_cyrillic`, the national layout with љ њ џ) has its own
   dictionary, the same list written in Cyrillic letter for letter (`tools/dicts/build_dicts.py`, `SerbianCyrillic`); it is
   mixed only with the other Cyrillic languages. `KdicDictionaries.ALIASES` and `app/build.gradle.kts` map `hr`, `bs` and
-  `sr-latn` to `sh`. A Serbian word in the ekavian form and its Croatian ijekavian form are both in the list.
+  `sr-latn` to `sh`. A Serbian word in the ekavian form and its Croatian ijekavian form are both in the list. Where a prefix
+  ends in n or d before j or ž the pair stays two letters (injekcija инјекција, konjunktura конјунктура, nadživeti
+  надживети: a short list of word beginnings, `SPLIT`), and about 80 everyday Croatian words and forms Serbian does not use
+  (tko, kruh, tjedan, glazba, the Croatian month names, ...: `CROATIAN_ONLY`) are left out of the Cyrillic list. That list is
+  short: other words that are only Croatian can still be suggested in Cyrillic.
 * **Vietnamese**: the tones are on a long press of the vowels (a: ă â à á ả ã ạ and the tones of ă and â; e and ê; i; o, ô and
   ơ; u and ư; y) and đ on a long press of d. There is no Telex or VNI typing (aa → â, as → á) yet: that needs a composing
   layer that rewrites the word while it is typed, which the keyboard does not have for Latin layouts; it is the next step for

@@ -24,7 +24,10 @@ word counted), then `word<TAB>count`, most frequent first. Only words seen at le
 | `ka.tsv.gz` | Georgian | same (`ka`) | 0.90 M | 36 786 |
 | `hy.tsv.gz` | Armenian | same (`hy-AM`) | 1.65 M | 43 953 |
 
-Licence: CC BY-SA 4.0, as their source. Dakshina: Brian Roark, Lawrence Wolf-Sonkin, Christo Kirov, Sabrina J. Mielke,
+Licence: each file has its source's licence. The Dakshina files (`mr`, `te`, `gu`, `kn`, `ml`, `pa`) are CC BY-SA 4.0;
+the Common Voice files (`az`, `cy`, `eu`, `gl`, `sw`, `uz`, `ka`, `hy`) are CC0 1.0.
+
+Dakshina: Brian Roark, Lawrence Wolf-Sonkin, Christo Kirov, Sabrina J. Mielke,
 Cibu Johny, Isin Demirsahin and Keith Hall, "Processing South Asian Languages Written in the Latin Script: the Dakshina
 Dataset", LREC 2020, https://github.com/google-research-datasets/dakshina (CC BY-SA 4.0; its text is from Wikipedia, CC
 BY-SA). What was changed: the sentences were reduced to word counts (NFC; Malayalam chillu letters in their atomic form;

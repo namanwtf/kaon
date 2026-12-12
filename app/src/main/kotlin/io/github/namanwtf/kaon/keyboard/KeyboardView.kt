@@ -1527,8 +1527,9 @@ class KeyboardView(context: Context) : View(context) {
                 drawPopupIcon(c, item, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f, textPaint.color)
                 continue
             }
-            textPaint.textSize = baseTextSize * 1.05f
-            drawCenteredText(c, item, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
+            val shown = PopupLabels.shown(item)
+            textPaint.textSize = baseTextSize * if (shown === item) 1.05f else 0.55f
+            drawCenteredText(c, shown, cl + p.cellWidth * 0.5f, ct + p.cellHeight * 0.5f)
         }
     }
 
